@@ -8,6 +8,7 @@ import {
   documentProblems,
   documentProperties,
   figureAlign,
+  headingAttrs,
   imageSourceWith,
   splitImageSource,
   documentSettings,
@@ -90,7 +91,7 @@ describe('documenti: blocchi', () => {
       ]
     })
     expect(blocks[7]).toMatchObject({ text: '{non markup}' })
-    expect(blocks[8]).toMatchObject({ level: 3, text: 'Quarto livello' })
+    expect(blocks[8]).toMatchObject({ level: 4, text: 'Quarto livello' })
   })
 
   it('una riga con sole immagini è una figura, con la posizione di ogni immagine', () => {
@@ -655,5 +656,27 @@ describe('allineamento dei paragrafi', () => {
     expect(a).toMatchObject({ kind: 'paragraph', align: 'center', text: '[*Notte.*]{.flavor}' })
     expect(b).toMatchObject({ kind: 'paragraph', text: '{cuore} due' })
     expect('align' in b && b.align).toBeFalsy()
+  })
+})
+
+describe('headingAttrs', () => {
+  it('usa solo gli stili heading definiti nel progetto', () => {
+    // heading1 predefinito (150%) vale per le carte, non per i titoli dei documenti
+    expect(headingAttrs(1, {})).toBeNull()
+    expect(headingAttrs(3, { heading2: 'color=red' })).toBeNull()
+  })
+
+  it('risolve lo stile, anche quando ne usa altri', () => {
+    const styles = { accent: 'color=#c00 italic', heading3: '.accent size=120% center' }
+    expect(headingAttrs(3, styles)).toMatchObject({
+      color: '#c00',
+      italic: true,
+      size: '120%',
+      align: 'center'
+    })
+    expect(headingAttrs(6, { heading6: 'upper weight=400' })).toMatchObject({
+      transform: 'upper',
+      weight: 400
+    })
   })
 })

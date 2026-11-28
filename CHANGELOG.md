@@ -8,12 +8,22 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### New
+
+- **Heading styles in documents**: a project style named `heading1`, `heading2`, `heading3`… up to `heading6` now sets the look of the `#`, `##`, `###`… headings of documents (font, size, color, weight, italic, capitals, alignment), in the preview and in PDF, HTML and Word exports. What the style does not set still comes from the document settings; a percentage size is of the body text. The built-in `heading1` and `heading2`, meant for cards, leave document headings as they are until you redefine them.
+- **Headings `####` to `######`** in documents are now levels of their own, with smaller sizes, in the index too. Before they all became `###`.
+
 #### Fixed
 
 - **Repeat (tile) with SVG icons**: an SVG with `width="1em"`, as Iconify writes it, was tiled as if it were 1 pixel wide. Units are now read (1em = 16 px, also pt, mm, cm, in); a missing or percentage size falls back to the viewBox. Tiles of these icons get larger: check the zoom of textures made with them.
 - **Repeat with an image variable that has a background**: each tile is now the whole variable, background included, as in the text. Before, a single background covered the whole layer and the tiles were drawn inside its margin.
 
 ### Italiano
+
+#### Novità
+
+- **Stili dei titoli nei documenti**: uno stile del progetto chiamato `heading1`, `heading2`, `heading3`… fino a `heading6` ora dà l'aspetto ai titoli `#`, `##`, `###`… dei documenti (font, dimensione, colore, peso, corsivo, maiuscole, allineamento), nell'anteprima e negli export PDF, HTML e Word. Quello che lo stile non dice viene ancora dalle impostazioni del documento; una dimensione in percentuale è del corpo del testo. `heading1` e `heading2` predefiniti, pensati per le carte, lasciano i titoli dei documenti come sono finché non li ridefinisci.
+- **Titoli da `####` a `######`** nei documenti ora sono livelli a sé, più piccoli, anche nell'indice. Prima diventavano tutti `###`.
 
 #### Corretto
 

@@ -2,7 +2,7 @@ import JSZip from 'jszip'
 import type { DocExportFile } from '../../../shared/api'
 import type { ProjectFont } from '../../../shared/project'
 import type { HAlign } from '../../../shared/model/template'
-import { parseInline, resolveStyles, type Inline } from '../../../shared/model/markup'
+import { parseInline, resolveStyles, type Attrs, type Inline } from '../../../shared/model/markup'
 import { resolveAsset } from '../../../shared/model/assets'
 import { imageVariable, palette, resolveColor, resolveFont } from '../../../shared/model/variables'
 import {
@@ -10,6 +10,7 @@ import {
   documentText,
   captionOnTop,
   figureAlign,
+  headingAttrs,
   isCardSource,
   parseDocument,
   type DocSettings,
@@ -80,6 +81,8 @@ function runProps(r: Run): string {
   if (r.font)
     p.push(`<w:rFonts w:ascii="${esc(r.font)}" w:hAnsi="${esc(r.font)}" w:cs="${esc(r.font)}"/>`)
   if (r.bold) p.push('<w:b/>')
+  // weight=400 nei titoli, che in Word sono in grassetto
+  else if (r.bold === false) p.push('<w:b w:val="0"/>')
   if (r.italic) p.push('<w:i/>')
   if (r.smallCaps) p.push('<w:smallCaps/>')
   if (r.strike) p.push('<w:strike/>')
@@ -113,6 +116,31 @@ export async function documentDocx(
   const media: Media[] = []
   let drawings = 0
   const baseSize = settings.size
+
+  /** Gli attributi del markup sopra quelli del testo intorno */
+  const runOf = (a: Attrs, base: Run): Run => {
+    const r: Run = { ...base }
+    if (a.weight !== undefined) r.bold = a.weight >= 600
+    if (a.italic !== undefined) r.italic = a.italic
+    if (a.underline !== undefined) r.underline = a.underline
+    if (a.strike !== undefined) r.strike = a.strike
+    if (a.color) r.color = hex(resolveColor(a.color, pal)) ?? r.color
+    if (a.font) r.font = resolveFont(a.font, ctx.variables)
+    if (a.script) r.script = a.script
+    if (a.transform === 'smallcaps') r.smallCaps = true
+    if (a.transform === 'upper') r.upper = true
+    if (a.transform === 'lower') r.lower = true
+    if (a.size) {
+      const cur = base.size ?? baseSize
+      const s = a.size.trim()
+      r.size = s.endsWith('%')
+        ? (cur * parseFloat(s)) / 100
+        : /^[+-]/.test(s)
+          ? cur + parseFloat(s)
+          : parseFloat(s) || cur
+    }
+    return r
+  }
 
   /** Un'immagine nel testo o da sola, larga w e alta h millimetri */
   const picture = (data: Uint8Array, w: number, h: number): string => {
@@ -184,28 +212,7 @@ export async function documentDocx(
         const one = await icon(n.name, base.size ?? baseSize, n.image?.tint, base.color)
         out += one ? one.repeat(n.count) : textRun(n.raw, base)
       } else {
-        const a = resolveStyles(n.attrs, styles)
-        const r: Run = { ...base }
-        if (a.weight !== undefined) r.bold = a.weight >= 600
-        if (a.italic !== undefined) r.italic = a.italic
-        if (a.underline !== undefined) r.underline = a.underline
-        if (a.strike !== undefined) r.strike = a.strike
-        if (a.color) r.color = hex(resolveColor(a.color, pal)) ?? r.color
-        if (a.font) r.font = resolveFont(a.font, ctx.variables)
-        if (a.script) r.script = a.script
-        if (a.transform === 'smallcaps') r.smallCaps = true
-        if (a.transform === 'upper') r.upper = true
-        if (a.transform === 'lower') r.lower = true
-        if (a.size) {
-          const cur = base.size ?? baseSize
-          const s = a.size.trim()
-          r.size = s.endsWith('%')
-            ? (cur * parseFloat(s)) / 100
-            : /^[+-]/.test(s)
-              ? cur + parseFloat(s)
-              : parseFloat(s) || cur
-        }
-        out += await runs(n.children, r, figs)
+        out += await runs(n.children, runOf(resolveStyles(n.attrs, styles), base), figs)
       }
     }
     return out
@@ -305,14 +312,17 @@ export async function documentDocx(
       }
     }
     switch (b.kind) {
-      case 'heading':
+      case 'heading': {
+        // lo stile heading1, heading2… del progetto, sopra lo stile Heading di Word
+        const a = headingAttrs(b.level, styles)
         body.push(
           para(
-            await inline(b.text, {}, b.from),
-            `<w:pStyle w:val="Heading${b.level}"/>${paraJc(b.align)}`
+            await inline(b.text, a ? runOf(a, {}) : {}, b.from),
+            `<w:pStyle w:val="Heading${b.level}"/>${paraJc(b.align ?? a?.align)}`
           )
         )
         break
+      }
       case 'paragraph':
         body.push(para(await inline(b.text, {}, b.from), paraJc(b.align)))
         break
@@ -608,6 +618,9 @@ function stylesXml(s: DocSettings, ctx: DocumentContext): string {
     heading(1, 1.8) +
     heading(2, 1.36) +
     heading(3, 1.14) +
+    heading(4, 1) +
+    heading(5, 0.92) +
+    heading(6, 0.85) +
     `<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/>` +
     `<w:pPr><w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="B8B8B2"/></w:pBdr>` +
     `<w:shd w:val="clear" w:color="auto" w:fill="F3F3F0"/><w:ind w:left="227" w:right="113"/></w:pPr></w:style>` +

@@ -67,6 +67,7 @@ function mergeUsages(u: Usages, x: ExtraUsage, sets: OverviewProject['sets']): U
     templates,
     sets: [...bySet.values()].sort((a, b) => a.index - b.index),
     variables: add(u.variables, x.variables),
+    documents: add(u.documents, x.documents),
     notes: add(u.notes, x.notes)
   }
 }

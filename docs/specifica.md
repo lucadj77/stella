@@ -76,7 +76,7 @@ Il testo si salva, nel progetto e nel foglio, con un unico markup: Markdown per 
 | `<br>`                       | a capo dove il testo sta su una riga sola (celle delle tabelle dei documenti, etichette dell'anatomia, testi dello schema del tavolo); è l'unico HTML letto, `\<br>` lo scrive com'è |
 | `_testo_`                    | non va mai a capo, come `[testo]{nowrap}`                                                                                                                                            |
 
-Gli stili `heading1`, `heading2` e `note` esistono in ogni progetto e si modificano come gli altri.
+Gli stili `heading1`, `heading2` e `note` esistono in ogni progetto e si modificano come gli altri. Da `heading1` a `heading6`, se il progetto li definisce, danno l'aspetto anche ai titoli `#`…`######` dei documenti (`headingAttrs` in model/document.ts): gli attributi dello stile prevalgono sulle impostazioni del documento, `size=` in percentuale è del corpo del testo, `{center}` sul titolo prevale sullo stile; quelli predefiniti valgono solo per le carte. In Word lo stile va nei run del titolo, sopra lo stile Heading N; l'export Markdown non lo porta.
 
 Diversamente dal Markdown, ogni a capo inizia un nuovo paragrafo: è ciò che ci si aspetta scrivendo in una cella di Excel con Alt+Invio. Gli asterischi staccati dal testo (`3 * 4`) restano asterischi.
 
@@ -245,7 +245,7 @@ Il pulsante **Gestisci il progetto** in cima alla barra laterale (anche nella ba
 - **Template** e **Set**: miniatura, misure, base, set che usano il template; righe e carte del set. Le azioni sono quelle del menu ⋯ della barra; **Apri nell'editor** e **Apri la griglia** chiudono la finestra.
 - Il contrario degli usi (`usesIndex` in `model/overview.ts`) dice per ogni template, set e documento quali variabili, stili e immagini richiama.
 
-- Usi calcolati (`model/computedUsage.ts`), aggiunti a quelli di `findUsages`: per ogni riga di ogni set si lega la carta (`bindRow`) e si cercano nei valori dei livelli visibili `{nome}`, il nome da solo e, nelle formule, `"nome"`; un nome uguale a un campo del template o a una colonna non conta. `heading1`, `heading2` e `note` sono usati dai paragrafi `#`, `##` e `>` nei testi dei livelli, nelle celle delle colonne di testo, nelle variabili di testo e nelle note.
+- Usi calcolati (`model/computedUsage.ts`), aggiunti a quelli di `findUsages`: per ogni riga di ogni set si lega la carta (`bindRow`) e si cercano nei valori dei livelli visibili `{nome}`, il nome da solo e, nelle formule, `"nome"`; un nome uguale a un campo del template o a una colonna non conta. `heading1`, `heading2` e `note` sono usati dai paragrafi `#`, `##` e `>` nei testi dei livelli, nelle celle delle colonne di testo, nelle variabili di testo e nelle note; `heading1`…`heading6` definiti nel progetto anche dai titoli dei documenti.
 - Ogni nome di un altro elemento è un collegamento alla sua scheda, con quell'elemento selezionato.
 
 ## 4. Forma

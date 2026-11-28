@@ -69,4 +69,16 @@ describe('usi calcolati', () => {
     expect(styles.get('heading2')!.variables).toEqual(['regole'])
     expect(styles.get('note')!.sets[0].cards).toEqual([3])
   })
+  it('gli stili heading del progetto nei titoli dei documenti', () => {
+    const p = {
+      ...project,
+      styles: { heading3: 'color=red', heading4: 'italic' },
+      documents: [{ name: 'Regolamento', text: '# Uno\n\n### Tre\n\ntesto' }]
+    }
+    const styles = definitionUsages(p, 'style', ['heading1', 'heading3', 'heading4'])
+    expect(styles.get('heading3')!.documents).toEqual(['Regolamento'])
+    expect(isUnused(styles.get('heading4')!)).toBe(true)
+    // heading1 predefinito non vale per i documenti
+    expect(styles.get('heading1')!.documents).toEqual([])
+  })
 })
