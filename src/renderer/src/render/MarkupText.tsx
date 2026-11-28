@@ -26,9 +26,7 @@ import {
   mergeImageSettings,
   palette,
   resolveColor,
-  resolveFont,
-  type ImageSettings,
-  type Variables
+  type ImageSettings
 } from '../../../shared/model/variables'
 import {
   AssetsContext,
@@ -41,22 +39,10 @@ import {
 import { useImageSize } from './imageSize'
 import { imageBackdrop, shapePath } from '../../../shared/model/shapes'
 import { TextOutline } from './outline'
+import { textStyle, type Scale } from './textStyle'
 
 // Disegna il markup del testo (docs/specifica.md, 2.1) come HTML dentro il foreignObject del
 // livello. Le misure sono nel sistema scalato del livello: `unit` pixel per millimetro.
-
-const PT_TO_MM = 25.4 / 72
-
-interface Scale {
-  /** Pixel per millimetro */
-  unit: number
-  /** Riduzione applicata da "riduci per stare nel riquadro", per le dimensioni assolute */
-  ratio: number
-  /** Colori con nome del progetto */
-  pal: Record<string, string>
-  /** Variabili del progetto, per i font scritti come {variabile} negli stili */
-  vars?: Variables
-}
 
 export default function MarkupText({
   text,
@@ -553,52 +539,3 @@ function ImageOutline({
 }
 
 /** Proprietà del carattere come stile CSS */
-function textStyle(a: Attrs, k: Scale): CSSProperties {
-  const pt = PT_TO_MM * k.unit
-  const s: CSSProperties = {}
-  if (a.color) s.color = resolveColor(a.color, k.pal)
-  if (a.highlight) {
-    s.backgroundColor = resolveColor(a.highlight, k.pal)
-    s.boxDecorationBreak = 'clone'
-    s.WebkitBoxDecorationBreak = 'clone'
-  }
-  if (a.size) {
-    const v = parseFloat(a.size)
-    s.fontSize = a.size.endsWith('%')
-      ? `${v / 100}em`
-      : /^[+-]/.test(a.size)
-        ? `calc(1em + ${v * pt * k.ratio}px)`
-        : `${v * pt * k.ratio}px`
-  }
-  if (a.font) s.fontFamily = `'${resolveFont(a.font, k.vars)}', sans-serif`
-  if (a.weight) s.fontWeight = a.weight
-  if (a.italic) s.fontStyle = 'italic'
-  const deco = [a.underline && 'underline', a.strike && 'line-through'].filter(Boolean)
-  if (deco.length) s.textDecorationLine = deco.join(' ')
-  if (a.script) {
-    s.verticalAlign = a.script === 'sup' ? 'super' : 'sub'
-    if (!a.size) s.fontSize = '0.7em'
-    s.lineHeight = 0
-  }
-  if (a.stroke) {
-    const w =
-      typeof a.stroke.width === 'string'
-        ? `${(parseFloat(a.stroke.width) / 100) * 2}em`
-        : `${a.stroke.width * 2 * k.unit}px`
-    s.WebkitTextStroke = `${w} ${resolveColor(a.stroke.color, k.pal)}`
-    s.paintOrder = 'stroke fill'
-  }
-  if (a.spacing !== undefined) {
-    s.letterSpacing = `${a.spacing / 1000}em`
-    ;(s as Record<string, string>)['--gc-ls'] = `${a.spacing / 1000}em`
-  }
-  if (a.raise) {
-    s.position = 'relative'
-    s.top = `${-a.raise * pt}px`
-  }
-  if (a.transform === 'upper') s.textTransform = 'uppercase'
-  if (a.transform === 'lower') s.textTransform = 'lowercase'
-  if (a.transform === 'smallcaps') s.fontVariant = 'small-caps'
-  if (a.nowrap) s.whiteSpace = 'nowrap'
-  return s
-}

@@ -143,7 +143,7 @@ function titleBefore(n: Node, k: number): HTMLElement | null {
     prev instanceof HTMLElement &&
     prev.matches('.doc-block') &&
     prev.children.length === 1 &&
-    prev.firstElementChild?.matches('h1, h2, h3') &&
+    prev.firstElementChild?.matches('h1, h2, h3, h4, h5, h6') &&
     prev.style.breakBefore !== 'page'
   )
     return prev

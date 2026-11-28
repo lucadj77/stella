@@ -1,5 +1,6 @@
 import type { LoadedSet, ProjectNote } from '../project'
 import { bindRow } from './bind'
+import { parseDocument } from './document'
 import { BLOCK_STYLE, parseMarkup } from './markup'
 import { walkLayers } from './normalize'
 import type { Layer, Template } from './template'
@@ -11,7 +12,8 @@ import type { Variables } from './variables'
 //   immagini, e si guardano i valori che ne escono ({alfa}, o «alfa» da solo in un campo), più
 //   i nomi tra virgolette nelle formule (=IF(...;"alfa";"beta"));
 // - gli stili dei paragrafi creati con #, ## e > (heading1, heading2, note), nei testi dei
-//   componenti e nelle note. I titoli dei documenti hanno le impostazioni del documento.
+//   componenti e nelle note; heading1…heading6, se il progetto li definisce, anche nei titoli
+//   dei documenti (#…######).
 // Funzioni pure.
 
 export interface ComputedProject {
@@ -20,6 +22,7 @@ export interface ComputedProject {
   variables: Variables
   styles: Record<string, string>
   assets?: string[]
+  documents?: ProjectNote[]
   notes?: ProjectNote[]
 }
 
@@ -28,6 +31,7 @@ export interface ExtraUsage {
   /** Nome del set → numeri delle carte (da 1) */
   sets: Map<string, Set<number>>
   variables: Set<string>
+  documents: Set<string>
   notes: Set<string>
 }
 
@@ -35,6 +39,7 @@ const empty = (): ExtraUsage => ({
   templates: new Set(),
   sets: new Map(),
   variables: new Set(),
+  documents: new Set(),
   notes: new Set()
 })
 
@@ -109,8 +114,23 @@ export function computedVariableUsages(
 /** Stili dei paragrafi con #, ## e >: dove si scrivono paragrafi così */
 export function blockStyleUsages(p: ComputedProject, names: string[]): Map<string, ExtraUsage> {
   const kinds = new Map(Object.entries(BLOCK_STYLE).map(([k, s]) => [s, k]))
-  const out = new Map(names.filter((n) => kinds.has(n)).map((n) => [n, empty()]))
+  /** Stili dei titoli dei documenti: solo quelli che il progetto definisce */
+  const headingLevel = (n: string): number | null => {
+    const m = /^heading([1-6])$/.exec(n)
+    return m && p.styles[n] !== undefined ? Number(m[1]) : null
+  }
+  const out = new Map(
+    names.filter((n) => kinds.has(n) || headingLevel(n) !== null).map((n) => [n, empty()])
+  )
   if (!out.size) return out
+  for (const d of p.documents ?? []) {
+    if (!/(^|\n)\s{0,3}#/.test(d.text)) continue
+    for (const b of parseDocument(d.text)) {
+      if (b.kind !== 'heading') continue
+      const s = `heading${b.level}`
+      if (out.has(s) && headingLevel(s) !== null) out.get(s)!.documents.add(d.name)
+    }
+  }
   const used = (text: string): string[] => {
     if (!/(^|\n)\s*(\{[^}\n]*\}\s*)?(#|>)/.test(text)) return []
     const found = new Set<string>()

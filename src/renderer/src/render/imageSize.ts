@@ -15,19 +15,64 @@ const cache = new Map<string, Promise<ImageSize | null>>()
 /** Immagini che non si sono caricate: per quelle collegate da internet, un link rotto */
 const failed = new Set<string>()
 
-function parseSvgSize(text: string): ImageSize | null {
-  const root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement
-  const vb = root
-    .getAttribute('viewBox')
+/** Pixel CSS per unità di misura di width e height in un SVG */
+const SVG_UNITS: Record<string, number> = {
+  '': 1,
+  px: 1,
+  in: 96,
+  cm: 96 / 2.54,
+  mm: 96 / 25.4,
+  q: 96 / 101.6,
+  pt: 96 / 72,
+  pc: 16,
+  // un'immagine non eredita il corpo del testo: vale quello predefinito, 16 px
+  em: 16,
+  rem: 16,
+  ex: 8,
+  ch: 8
+}
+
+/**
+ * Larghezza o altezza di un SVG in pixel CSS; null se manca o non è una misura assoluta
+ * (le percentuali dipendono da chi contiene l'immagine: si usa il viewBox). Iconify scrive
+ * width="1em": 16 px, non 1 px.
+ */
+export function svgLength(value: string | null | undefined): number | null {
+  const m = /^\s*([+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z]*)\s*$/i.exec(value ?? '')
+  if (!m) return null
+  const unit = SVG_UNITS[m[2].toLowerCase()]
+  const n = parseFloat(m[1]) * (unit ?? NaN)
+  return n > 0 && isFinite(n) ? n : null
+}
+
+/** Misura naturale di un SVG dagli attributi della radice */
+export function svgNaturalSize(
+  width: string | null,
+  height: string | null,
+  viewBox: string | null
+): { w: number; h: number } | null {
+  const vb = viewBox
     ?.trim()
     .split(/[\s,]+/)
     .map(Number)
-  const w = parseFloat(root.getAttribute('width') ?? '')
-  const h = parseFloat(root.getAttribute('height') ?? '')
-  if (w > 0 && h > 0) return { w, h, mmPerUnit: 25.4 / 96 }
-  if (vb && vb.length === 4 && vb[2] > 0 && vb[3] > 0)
-    return { w: vb[2], h: vb[3], mmPerUnit: 25.4 / 96 }
-  return null
+  const box = vb && vb.length === 4 && vb[2] > 0 && vb[3] > 0 ? { w: vb[2], h: vb[3] } : null
+  const w = svgLength(width)
+  const h = svgLength(height)
+  if (w && h) return { w, h }
+  // una sola misura: l'altra segue le proporzioni del viewBox
+  if (box && w) return { w, h: (w * box.h) / box.w }
+  if (box && h) return { w: (h * box.w) / box.h, h }
+  return box
+}
+
+function parseSvgSize(text: string): ImageSize | null {
+  const root = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement
+  const size = svgNaturalSize(
+    root.getAttribute('width'),
+    root.getAttribute('height'),
+    root.getAttribute('viewBox')
+  )
+  return size ? { ...size, mmPerUnit: 25.4 / 96 } : null
 }
 
 function load(url: string): Promise<ImageSize | null> {

@@ -1,6 +1,6 @@
 import type { LoadedSet, ProjectFile } from '../project'
 import { msg, type Message } from '../messages'
-import { looksLikeAttrs, markupProblems, markupRefs } from './markup'
+import { looksLikeAttrs, markupProblems, markupRefs, resolveStyles, type Attrs } from './markup'
 import { substituteFields } from './bind'
 import { imageVariable, variableFields, type Variables } from './variables'
 import { inlineHeightText, inlineImages, parseInlineHeight, type InlineHeight } from './docInline'
@@ -58,6 +58,23 @@ export interface DocListItem {
   number: number
 }
 
+/** Livello di un titolo: #, ##… fino a ###### */
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
+
+/**
+ * Lo stile dei titoli di livello `level` (heading1, heading2…), se il progetto lo definisce. Gli
+ * stili predefiniti heading1 e heading2 sono per i testi delle carte: i titoli dei documenti senza
+ * uno stile del progetto seguono le impostazioni del documento.
+ */
+export function headingAttrs(
+  level: HeadingLevel,
+  styles: Record<string, string> | undefined
+): Attrs | null {
+  const name = `heading${level}`
+  if (styles?.[name] === undefined) return null
+  return resolveStyles({ styles: [name] }, styles)
+}
+
 export type DocBlock = {
   from: number
   /** Riquadro colorato in cui sta il blocco (docBox.ts); lo stesso oggetto per tutti i suoi blocchi */
@@ -65,7 +82,7 @@ export type DocBlock = {
   /** Il blocco riparte sotto quelli messi a lato (riga <!-- clear --> prima) */
   clear?: boolean
 } & (
-  | { kind: 'heading'; level: 1 | 2 | 3; text: string; align?: HAlign }
+  | { kind: 'heading'; level: HeadingLevel; text: string; align?: HAlign }
   | { kind: 'paragraph'; text: string; align?: HAlign }
   | { kind: 'list'; items: DocListItem[] }
   | { kind: 'quote'; text: string; align?: HAlign }
@@ -407,7 +424,7 @@ export function parseDocument(source: string): DocBlock[] {
     }
     const heading = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line)
     if (heading) {
-      const level = Math.min(3, heading[1].length) as 1 | 2 | 3
+      const level = heading[1].length as HeadingLevel
       blocks.push({ kind: 'heading', level, ...leadingAttrs(heading[2]), from })
       i++
       continue

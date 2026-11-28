@@ -34,6 +34,7 @@ import {
   documentSettings,
   documentText,
   figureAlign,
+  headingAttrs,
   blockWrap,
   imageProblem,
   captionOnTop,
@@ -54,6 +55,7 @@ import {
   type InlineHeight
 } from '../../../shared/model/docInline'
 import { MarkupInline } from './MarkupText'
+import { headingTextStyle } from './textStyle'
 import {
   AssetsContext,
   InlineFigureContext,
@@ -377,8 +379,15 @@ function Block({
   }
   switch (b.kind) {
     case 'heading': {
-      const H = `h${b.level}` as 'h1' | 'h2' | 'h3'
-      return <H style={alignStyle(b.align)}>{inline(b.text)}</H>
+      const H = `h${b.level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+      const a = headingAttrs(b.level, ctx.styles)
+      const style = a
+        ? {
+            ...headingTextStyle(a, DOC_UNIT, palette(ctx.variables), ctx.variables),
+            ...alignStyle(b.align)
+          }
+        : alignStyle(b.align)
+      return <H style={style}>{inline(b.text)}</H>
     }
     case 'paragraph':
       return <p style={alignStyle(b.align)}>{inline(b.text)}</p>

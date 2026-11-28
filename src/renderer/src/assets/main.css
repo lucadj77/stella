@@ -6847,7 +6847,10 @@ body[data-vision] .preview-card-inner > svg {
 
 .doc-page h1,
 .doc-page h2,
-.doc-page h3 {
+.doc-page h3,
+.doc-page h4,
+.doc-page h5,
+.doc-page h6 {
   break-after: avoid;
 }
 
@@ -6902,7 +6905,10 @@ body[data-vision] .preview-card-inner > svg {
 
 .doc-page h1,
 .doc-page h2,
-.doc-page h3 {
+.doc-page h3,
+.doc-page h4,
+.doc-page h5,
+.doc-page h6 {
   line-height: 1.2;
   margin: 1.1em 0 0.4em;
   font-family: var(--doc-heading-font);
@@ -6920,6 +6926,18 @@ body[data-vision] .preview-card-inner > svg {
 
 .doc-page h3 {
   font-size: 1.14em;
+}
+
+.doc-page h4 {
+  font-size: 1em;
+}
+
+.doc-page h5 {
+  font-size: 0.92em;
+}
+
+.doc-page h6 {
+  font-size: 0.85em;
 }
 
 .doc-page .doc-block:first-child > :first-child {
@@ -9093,9 +9111,24 @@ button.wide {
   padding-left: 18px;
 }
 
-.document-outline li.level-3 button {
+.document-outline li.level-3 button,
+.document-outline li.level-4 button,
+.document-outline li.level-5 button,
+.document-outline li.level-6 button {
   padding-left: 30px;
   font-size: 12px;
+}
+
+.document-outline li.level-4 button {
+  padding-left: 42px;
+}
+
+.document-outline li.level-5 button {
+  padding-left: 54px;
+}
+
+.document-outline li.level-6 button {
+  padding-left: 66px;
 }
 
 .zoom-controls select.grid-mode {
