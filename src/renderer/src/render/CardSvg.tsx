@@ -718,6 +718,8 @@ function zoomRect<B extends { x: number; y: number; w: number; h: number }>(
 }
 
 function ImageView({ layer, id }: { layer: ImageLayer; id: string }): React.JSX.Element | null {
+  // con la texture lo sfondo della variabile si ripete con ogni piastrella (ImageBody)
+  if (layer.fit === 'tile') return <ImageBody layer={layer} id={id} />
   // con lo sfondo di una variabile l'immagine sta nel quadrato interno, sopra la forma
   const l = layer.backdrop ? { ...layer, ...backdropInner(layer, layer.backdrop) } : layer
   const view = <ImageBody layer={l} id={id} />
@@ -817,11 +819,20 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
   const filter = adjusted ? `url(#${id}-fx)` : undefined
   const tile = l.fit === 'tile' && size
   const outline = l.stroke ? strokeWidth(l.stroke) : 0
-  const place = tile ? { x: 0, y: 0, width: r.w, height: r.h } : rect
+  // ogni piastrella è la variabile intera, come nel testo: lo sfondo riempie la piastrella e
+  // l'immagine si restringe del margine dello sfondo, intorno al centro
+  const tileBackdrop = tile ? l.backdrop : undefined
+  const pad = tileBackdrop ? tileBackdrop.pad : 0
+  const place = tile
+    ? { x: r.w * pad, y: r.h * pad, width: r.w * (1 - 2 * pad), height: r.h * (1 - 2 * pad) }
+    : rect
+  // con lo sfondo la tinta e le regolazioni valgono solo per l'immagine, non per la forma
+  const tileFilter = tile && tileBackdrop ? filter : undefined
+  const outerFilter = tile && tileBackdrop ? undefined : filter
   const image =
     crop && natural ? (
       // la parte ritagliata è il viewBox di un svg annidato che contiene l'immagine intera
-      <g filter={tile ? undefined : filter}>
+      <g filter={tile ? tileFilter : filter}>
         <svg
           {...place}
           viewBox={`${crop.x * natural.w} ${crop.y * natural.h} ${crop.w * natural.w} ${crop.h * natural.h}`}
@@ -841,7 +852,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         href={assetUrl(res.path)}
         {...place}
         preserveAspectRatio={size ? 'none' : PRESERVE[l.fit]}
-        filter={tile ? undefined : filter}
+        filter={tile ? tileFilter : filter}
       />
     )
   return (
@@ -862,6 +873,9 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
             height={r.h}
             patternTransform={turn}
           >
+            {tileBackdrop && (
+              <SvgBackdrop box={{ x: 0, y: 0, w: r.w, h: r.h }} backdrop={tileBackdrop} />
+            )}
             {image}
           </pattern>
         )}
@@ -893,7 +907,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
               height={l.h}
               fill={`url(#${id}-tile)`}
               transform={flip}
-              filter={filter}
+              filter={outerFilter}
             />
           ) : (
             <g transform={flip}>

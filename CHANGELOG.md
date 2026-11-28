@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixed
+
+- **Repeat (tile) with SVG icons**: an SVG with `width="1em"`, as Iconify writes it, was tiled as if it were 1 pixel wide. Units are now read (1em = 16 px, also pt, mm, cm, in); a missing or percentage size falls back to the viewBox. Tiles of these icons get larger: check the zoom of textures made with them.
+- **Repeat with an image variable that has a background**: each tile is now the whole variable, background included, as in the text. Before, a single background covered the whole layer and the tiles were drawn inside its margin.
+
+### Italiano
+
+#### Corretto
+
+- **Ripeti (texture) con icone SVG**: un SVG con `width="1em"`, come lo scrive Iconify, veniva ripetuto come se fosse largo 1 pixel. Ora le unità vengono lette (1em = 16 px, anche pt, mm, cm, in); se la misura manca o è in percentuale vale il viewBox. Le piastrelle di queste icone diventano più grandi: controlla lo zoom delle texture fatte con loro.
+- **Ripeti con una variabile immagine che ha uno sfondo**: ogni piastrella ora è la variabile intera, sfondo compreso, come nel testo. Prima un solo sfondo copriva tutto il livello e le piastrelle stavano dentro il suo margine.
+
 ## 1.15.0-beta.1
 
 ### English
