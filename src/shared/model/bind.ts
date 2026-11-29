@@ -873,6 +873,26 @@ export function substituteFields(
   images: Record<string, string> = {},
   missing?: (name: string, n: number) => void
 ): string {
+  // il testo di un campo ({A} che richiama il livello A, {testo} di una variabile) può a sua
+  // volta richiamare campi e variabili, anche con parametri ({pt:2}): si ripete, fino a cinque
+  // livelli, finché il testo non cambia più
+  let out = text
+  for (let depth = 0; depth < MAX_NESTING; depth++) {
+    const next = substituteOnce(out, fields, images, missing)
+    if (next === out) break
+    out = next
+  }
+  return out
+}
+
+const MAX_NESTING = 5
+
+function substituteOnce(
+  text: string,
+  fields: Record<string, string>,
+  images: Record<string, string>,
+  missing?: (name: string, n: number) => void
+): string {
   const has = (name: string): boolean => Object.prototype.hasOwnProperty.call(fields, name.trim())
   const image = (name: string): string | undefined =>
     Object.prototype.hasOwnProperty.call(images, name.trim()) ? images[name.trim()] : undefined

@@ -136,3 +136,42 @@ describe('variabili con nomi di sole cifre', () => {
     expect(isValidVariableName('d6')).toBe(true)
   })
 })
+
+describe('variabili di testo nei testi richiamati', () => {
+  const vars: Variables = {
+    pt: { type: 'text', text: '[{1}]{bg=circle}' },
+    coppia: { type: 'text', text: '[AB]{color=#C00000}' },
+    stellina: { type: 'image', src: 'icons/stella' },
+    testo_var: { type: 'text', text: 'V: {pt:2} {coppia} {stellina}' },
+    testo_par: { type: 'text', text: 'P: {pt:2} {coppia} {stellina}{1|}' }
+  }
+  const t = normalizeTemplate({
+    name: 't',
+    front: [
+      { type: 'text', name: 'A', text: 'A: {pt:2} {coppia} {stellina}' },
+      { type: 'text', name: 'B', text: '{A}' },
+      { type: 'text', name: 'C', text: '{testo_var}' },
+      { type: 'text', name: 'D', text: '{testo_par:x}' }
+    ]
+  })
+  const bound = bindCard(t, rowToCard([], []), {
+    variables: vars,
+    assets: ['icons/stella.svg'],
+    styles: {}
+  })
+  const text = (i: number): string => (bound.template.front[i] as TextLayer).text
+
+  it('espande le variabili nel livello richiamato con {A}', () => {
+    expect(text(0)).toBe('A: [2]{bg=circle} [AB]{color=#C00000} {stellina}')
+    expect(text(1)).toBe(text(0))
+  })
+
+  it('espande le variabili con parametri in una variabile richiamata senza parametri', () => {
+    expect(text(2)).toBe('V: [2]{bg=circle} [AB]{color=#C00000} {stellina}')
+    expect(text(3)).toBe('P: [2]{bg=circle} [AB]{color=#C00000} {stellina}')
+  })
+
+  it('il controllo non segnala {pt:2} come campo sconosciuto', () => {
+    expect(bound.problems).toEqual([])
+  })
+})

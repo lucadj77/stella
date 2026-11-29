@@ -875,6 +875,8 @@ Il livello **Valore** (strumento #) non si disegna: contiene un valore del compo
 
 Un livello valore può dare anche un colore: nei campi colore (riempimento, colore del testo, contorno, ombra, tinta) si scrive `{nome}` del livello, che il menu del campo propone. Il valore calcolato può essere un codice come `#A33A2A`, un nome di colore o una variabile colore, per esempio `=IF({forza}>3; "rosso"; "blu")`. Se il valore è vuoto il colore è trasparente.
 
+Anche un livello di testo si richiama con `{nome}`: un altro testo dello stesso componente lo ripete com'è su quella carta, con le sue variabili, anche con parametri, e i suoi campi. Per esempio il fronte di un regolamento da piegare può ripetere un testo del retro con `{pagina2}`. Il testo richiamato può a sua volta richiamarne altri, fino a cinque livelli.
+
 Un campo vale, in ordine di precedenza: il livello valore calcolato, la cella non vuota della riga, il valore scritto nel template. Gli errori delle formule compaiono sotto il componente e nel pannello delle proprietà.
 
 ### 9.1 L'assistente formule
