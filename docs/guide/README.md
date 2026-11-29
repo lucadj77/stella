@@ -875,6 +875,8 @@ The **Value** layer (# tool) is not drawn: it holds a component value to use in 
 
 A value layer can also provide a colour: in colour fields (fill, text colour, stroke, shadow, tint) write the layer's `{name}`, which the field's menu suggests. The calculated value can be a code such as `#A33A2A`, a colour name or a colour variable, for example `=IF({strength}>3; "red"; "blue")`. An empty value gives a transparent colour.
 
+A text layer can be referenced with `{name}` too: another text of the same component repeats it as it is on that card, with its variables, including those with parameters, and its fields. For example the front of a fold-out rulebook can repeat a text of the back with `{page2}`. The referenced text can reference others in turn, up to five levels deep.
+
 A field's value is, in order of precedence: the calculated value layer, the non-empty cell of the row, the value written in the template. Formula errors are shown under the component and in the properties panel.
 
 ### 9.1 The formula assistant

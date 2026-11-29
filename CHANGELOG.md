@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.15.0-beta.3
+
+### English
+
+#### Fixed
+
+- **Text variables in referenced texts**: a text layer referenced with `{name}` in another text now shows its text variables, also those with parameters (`{pt:2}`), and not only image variables and fields. Likewise a text variable used without parameters now expands the variables with parameters it contains. Before, these stayed written as `{pt:2}` and the check reported them as unknown.
+
+### Italiano
+
+#### Corretto
+
+- **Variabili di testo nei testi richiamati**: un livello di testo richiamato con `{nome}` in un altro testo ora mostra le sue variabili di testo, anche quelle con parametri (`{pt:2}`), e non solo le variabili immagine e i campi. Allo stesso modo una variabile di testo usata senza parametri ora espande le variabili con parametri che contiene. Prima restavano scritte come `{pt:2}` e il controllo le segnalava come sconosciute.
+
 ## 1.15.0-beta.2
 
 ### English

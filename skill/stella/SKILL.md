@@ -244,7 +244,7 @@ Equal cells drawn inside the box: `cell` (`square`, `circle`, `hex`, `triangle`,
 
 ### value
 
-`value`: a hidden per-card value, usable as `{name}` in texts and formulas of other layers. A column with the same name changes it per card; it can have a formula. Value layers are computed in order.
+`value`: a hidden per-card value, usable as `{name}` in texts and formulas of other layers. A column with the same name changes it per card; it can have a formula. Value layers are computed in order. A text layer can be referenced as `{name}` too: another text repeats it as it is on that card, with its variables (also with parameters) and fields, up to five levels deep (e.g. the front of a fold-out rulebook repeating a back text with `{page2}`).
 
 ### snap and Tabletop Simulator tags
 
