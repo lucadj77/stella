@@ -679,4 +679,15 @@ describe('headingAttrs', () => {
       weight: 400
     })
   })
+
+  it('{balance} a inizio paragrafo o titolo bilancia le righe del blocco', () => {
+    const [h, p] = parseDocument('## {balance center} Titolo lungo\n\n{balance} Testo')
+    expect(h).toMatchObject({
+      kind: 'heading',
+      text: 'Titolo lungo',
+      align: 'center',
+      balance: true
+    })
+    expect(p).toMatchObject({ kind: 'paragraph', text: 'Testo', balance: true })
+  })
 })

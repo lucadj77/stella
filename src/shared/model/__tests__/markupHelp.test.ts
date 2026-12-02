@@ -18,7 +18,7 @@ describe('aiuto alla scrittura del markup', () => {
 
   it('dopo ] propone gli attributi che cominciano con quanto scritto', () => {
     expect(labels('[a]{co')).toEqual(['color=', 'bg-color='])
-    expect(labels('[a]{b')).toEqual(['bg=', 'bold', 'border=', 'bg-size=', 'bg-color='])
+    expect(labels('[a]{b')).toEqual(['bg=', 'bold', 'border=', 'balance', 'bg-size=', 'bg-color='])
   })
 
   it('propone i valori: colori, forme e immagini', () => {

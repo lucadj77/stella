@@ -370,7 +370,10 @@ At the top of every layer are its **name**, which is also the name of the sheet 
 
 The main properties by layer type:
 
-- **Text**: content, style, font, weight, size, color, horizontal and vertical alignment, line height, fit (shrink to fit the box, cut off at the box, spill out). Under Advanced: spacing, indent, padding, case, underline, strikethrough, wrapping and letter outline.
+- **Text**: content, style, font, weight, size, color, horizontal and vertical alignment, line height, fit (shrink to fit the box, cut off at the box, spill out). Under Advanced: spacing, indent, padding, case, underline, strikethrough, wrapping, balanced lines and letter outline.
+
+  **Balance lines** makes wrapped lines roughly the same length, instead of filling the first line and leaving the rest below. In a box three icons wide, three icons stay on one line, four go on two lines of two, five on three above and two below. It works for words too: a title on two lines looks more even. Balancing works up to six lines. It is on in new text layers; in those created before this version, turn it on under Advanced.
+
 - **Image**: file or variable name, fit (fill by cropping, fill letting the part outside the frame show, fit inside, stretch, original size, tile), alignment, zoom, rotation of the image inside its frame, shift, tint and crop.
 
   **Crop…** shows the whole image with a rectangle to move and resize: the layer uses only that part, and the file is not changed. The rectangle can keep the proportions of the layer's frame; × removes the crop. When the image name comes from a column, the crop is tried on the image of the component shown and applies to all components.
@@ -426,7 +429,8 @@ A variant is a derived template that stays inside its template: use it when the 
 - one row per variant, with its thumbnail and, in the first row, the default template;
 - one column for each layer the variants change: pick an image by clicking its thumbnail, a color with the swatch, type a text or a value; ↺ goes back to the template's value. **+ Layer…** adds the column of another layer (for a group, its visibility);
 - **Add variant** creates a new one identical to the template; **Open** opens it in the editor to change anything else, as in a derived template; ✕ deletes it, as does Delete on the selected row;
-- variants are reordered by dragging the row or with the ↑ and ↓ arrows; the order is the one of the thumbnails in the card form and of the names in the editor. Right-clicking a row opens a menu with Open, Move up, Move down and Delete.
+- **Rename**, or a double-click on the name, changes the variant's name: Enter or a click elsewhere confirms it, Esc cancels it. The name also changes in the sets, in the **template** column of the components and in saved generations; the file is renamed when you save;
+- variants are reordered by dragging the row or with the ↑ and ↓ arrows; the order is the one of the thumbnails in the card form and of the names in the editor. Right-clicking a row opens a menu with Open, Rename, Move up, Move down and Delete.
 
 When you delete a template that has variants, or that other templates derive from, Stella asks whether to delete them along with it or make them independent: they become regular templates that look as they do now. If a set uses one of those templates, they can only be made independent.
 
@@ -632,22 +636,23 @@ Component text is written with a simple markup, the same in the app and in the s
 
 ### 6.1 Markdown
 
-| Write                                  | You get                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------- |
-| `**text**`                             | bold                                                                      |
-| `*text*`                               | italic                                                                    |
-| `++text++`                             | underline                                                                 |
-| `~~text~~`                             | strikethrough                                                             |
-| `==text==`                             | highlight                                                                 |
-| `^text^` / `~text~`                    | superscript / subscript                                                   |
-| `# Title`, `## Subtitle`               | paragraph with the `heading1` or `heading2` style                         |
-| `> text`                               | paragraph with the `note` style                                           |
-| `{center} text`, `## {center} Heading` | a centered paragraph or heading; also `{right}`, `{left}` and `{justify}` |
-| `- item` / `1. item`                   | bulleted / numbered list                                                  |
-| `---`                                  | divider line                                                              |
-| `\` at the end of a line               | line break without a new paragraph                                        |
-| `<br>`                                 | line break where the text is on a single line                             |
-| `_4{coin}_`                            | never breaks across lines                                                 |
+| Write                                     | You get                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| `**text**`                                | bold                                                                      |
+| `*text*`                                  | italic                                                                    |
+| `++text++`                                | underline                                                                 |
+| `~~text~~`                                | strikethrough                                                             |
+| `==text==`                                | highlight                                                                 |
+| `^text^` / `~text~`                       | superscript / subscript                                                   |
+| `# Title`, `## Subtitle`                  | paragraph with the `heading1` or `heading2` style                         |
+| `> text`                                  | paragraph with the `note` style                                           |
+| `{center} text`, `## {center} Heading`    | a centered paragraph or heading; also `{right}`, `{left}` and `{justify}` |
+| `{balance} text`, `{center balance} text` | a paragraph whose lines have a similar length when it wraps               |
+| `- item` / `1. item`                      | bulleted / numbered list                                                  |
+| `---`                                     | divider line                                                              |
+| `\` at the end of a line                  | line break without a new paragraph                                        |
+| `<br>`                                    | line break where the text is on a single line                             |
+| `_4{coin}_`                               | never breaks across lines                                                 |
 
 Every line break starts a new paragraph, as when you type in an Excel cell with Alt+Enter. To keep a piece of text on one line, so that `4` and its icon never end up on different lines, wrap it in underscores: `_4{coin}_`. It is the same as `[4{coin}]{nowrap}`. An underscore inside a word (`file_name`) stays as it is; write `\_` for a lone one.
 
@@ -847,6 +852,7 @@ The functions, with an example on the cards of this guide (Dragon, strength 4, c
 | `CONCAT`                                           | joins texts (like `&`)                                                                                                      | `=CONCAT({name}; " "; {strength})` → Dragon 4                      |
 | `ISBLANK`                                          | true if the value is empty                                                                                                  | `=IF(ISBLANK({note}); "-"; {note})` → -                            |
 | `COUNTIN(text; wanted)`                            | how many times a text contains another                                                                                      | `=COUNTIN({cost}; "gold")` → 2                                     |
+| `COUNTICONS(text)`                                 | how many icons the text holds: `{fire}` counts 1, `{fire*3}` counts 3                                                       | `=COUNTICONS({cost})` → 3                                          |
 | `INLIST(value; list)`                              | true if the value is in the list; `1-5` stands for the numbers 1 to 5                                                       | `=INLIST({type}; "dragon, orc")` → true for an orc                 |
 | `MOD(number; divisor)`                             | the remainder of a division                                                                                                 | `=MOD({cell.index}; 10)` → 0 on every tenth cell                   |
 | `PICK(n; value1; value2; …)`                       | the n-th value, starting again after the last                                                                               | `=PICK({strength}; "sword"; "shield"; "hand")` → sword             |
@@ -1163,6 +1169,8 @@ The text is Markdown, with Stella's markup from [chapter 6](#6-text-and-markup) 
 | `![](icons/map.png?width=40&align=right)`    | an image 40 mm wide, on the right                                |
 
 To center a paragraph, write `{center}` at its start, as in component texts: `{center} *The castle will not fall tonight.*`. It also works for headings (`## {center} Setup`) and notes (`> {center} text`); `{right}` aligns it to the right, and `{left}` or `{justify}` change the alignment chosen in **Settings** for that paragraph only. The same braces can hold a style and other attributes, which apply to the whole paragraph: `{.flavor center} Text`. The PDF, HTML and Word exports keep the alignment, the Markdown export does not.
+
+Headings, anatomy labels and setup texts wrap with lines of similar length: a heading on two lines does not leave a single word below. For a paragraph or a note, write `{balance}` at its start, alone or with the alignment (`{center balance} text`). The PDF and HTML exports keep the balancing, the Word and Markdown exports do not. `{balance}` also works in component texts, and a style can hold it.
 
 ### 12.2 Components and images
 

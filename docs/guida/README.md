@@ -370,7 +370,10 @@ In cima a ogni livello ci sono il **nome**, che è anche il nome della colonna d
 
 Le proprietà principali per tipo di livello:
 
-- **Testo**: contenuto, stile, font, peso, dimensione, colore, allineamento orizzontale e verticale, interlinea, adattamento (riduci per stare nel riquadro, taglia al bordo, lascia uscire). In Avanzate spaziature, rientro, margini interni, maiuscole, sottolineato, barrato, a capo automatico e contorno delle lettere.
+- **Testo**: contenuto, stile, font, peso, dimensione, colore, allineamento orizzontale e verticale, interlinea, adattamento (riduci per stare nel riquadro, taglia al bordo, lascia uscire). In Avanzate spaziature, rientro, margini interni, maiuscole, sottolineato, barrato, a capo automatico, righe bilanciate e contorno delle lettere.
+
+  **Righe bilanciate** fa sì che, quando il testo va a capo, le righe abbiano più o meno la stessa lunghezza, invece di riempire la prima e lasciare il resto sotto. Con un riquadro largo tre icone, tre icone stanno su una riga, quattro vanno su due righe da due, cinque su tre sopra e due sotto. Vale anche per le parole: un titolo su due righe viene più equilibrato. Il bilanciamento arriva fino a sei righe. È attivo nei testi nuovi; in quelli creati prima di questa versione si accende in Avanzate.
+
 - **Immagine**: nome del file o della variabile, adattamento (riempi ritagliando, riempi lasciando uscire la parte fuori dal riquadro, adatta dentro, allunga, dimensione originale, ripeti), allineamento, zoom, rotazione dell'immagine dentro il riquadro, spostamento, colorazione e ritaglio.
 
   **Ritaglia…** mostra l'immagine intera con un rettangolo da spostare e ridimensionare: il livello usa solo quella parte, senza modificare il file. Il rettangolo può tenere le proporzioni del riquadro del livello; × toglie il ritaglio. Se il nome dell'immagine viene da una colonna, il ritaglio si prova sull'immagine del componente mostrato e vale per tutti i componenti.
@@ -426,7 +429,8 @@ Una variante è un derivato che resta dentro il suo template: serve quando le ca
 - una riga per variante, con la miniatura e, nella prima riga, il template di base;
 - una colonna per ogni livello che le varianti cambiano: l'immagine si sceglie con un clic sulla miniatura, un colore con il campione, un testo o un valore si scrive; ↺ torna al valore del template. **+ Livello…** aggiunge la colonna di un altro livello (per un gruppo, la sua visibilità);
 - **Aggiungi variante** ne crea una nuova uguale al template; **Apri** la apre nell'editor per cambiare qualunque altra cosa, come in un derivato; ✕ la elimina, come Canc sulla riga selezionata;
-- le varianti si riordinano trascinando la riga o con le frecce ↑ e ↓; l'ordine è quello delle miniature nella scheda della carta e dei nomi nell'editor. Il tasto destro su una riga apre un menu con Apri, Sposta su, Sposta giù ed Elimina.
+- **Rinomina**, o un doppio clic sul nome, cambia il nome della variante: Invio o un clic fuori lo confermano, Esc lo annulla. Il nome cambia anche nei set, nella colonna **template** dei componenti e nelle generazioni salvate; il file cambia nome al salvataggio;
+- le varianti si riordinano trascinando la riga o con le frecce ↑ e ↓; l'ordine è quello delle miniature nella scheda della carta e dei nomi nell'editor. Il tasto destro su una riga apre un menu con Apri, Rinomina, Sposta su, Sposta giù ed Elimina.
 
 Eliminando un template che ha varianti, o da cui derivano altri template, Stella chiede se eliminarli insieme o renderli indipendenti: diventano template normali, con l'aspetto che hanno ora. Se un set usa uno di quei template, si possono solo rendere indipendenti.
 
@@ -632,22 +636,23 @@ Il testo dei componenti si scrive con un markup semplice, uguale nell'app e nell
 
 ### 6.1 Markdown
 
-| Scrivi                                 | Ottieni                                                                    |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| `**testo**`                            | grassetto                                                                  |
-| `*testo*`                              | corsivo                                                                    |
-| `++testo++`                            | sottolineato                                                               |
-| `~~testo~~`                            | barrato                                                                    |
-| `==testo==`                            | evidenziato                                                                |
-| `^testo^` / `~testo~`                  | apice / pedice                                                             |
-| `# Titolo`, `## Sottotitolo`           | paragrafo con lo stile `heading1` o `heading2`                             |
-| `> testo`                              | paragrafo con lo stile `note`                                              |
-| `{center} testo`, `## {center} Titolo` | un paragrafo o un titolo centrato; anche `{right}`, `{left}` e `{justify}` |
-| `- voce` / `1. voce`                   | elenco puntato / numerato                                                  |
-| `---`                                  | linea separatrice                                                          |
-| `\` a fine riga                        | a capo senza nuovo paragrafo                                               |
-| `<br>`                                 | a capo dove il testo sta su una riga sola                                  |
-| `_4{moneta}_`                          | non va mai a capo                                                          |
+| Scrivi                                      | Ottieni                                                                    |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| `**testo**`                                 | grassetto                                                                  |
+| `*testo*`                                   | corsivo                                                                    |
+| `++testo++`                                 | sottolineato                                                               |
+| `~~testo~~`                                 | barrato                                                                    |
+| `==testo==`                                 | evidenziato                                                                |
+| `^testo^` / `~testo~`                       | apice / pedice                                                             |
+| `# Titolo`, `## Sottotitolo`                | paragrafo con lo stile `heading1` o `heading2`                             |
+| `> testo`                                   | paragrafo con lo stile `note`                                              |
+| `{center} testo`, `## {center} Titolo`      | un paragrafo o un titolo centrato; anche `{right}`, `{left}` e `{justify}` |
+| `{balance} testo`, `{center balance} testo` | un paragrafo con le righe di lunghezza simile quando va a capo             |
+| `- voce` / `1. voce`                        | elenco puntato / numerato                                                  |
+| `---`                                       | linea separatrice                                                          |
+| `\` a fine riga                             | a capo senza nuovo paragrafo                                               |
+| `<br>`                                      | a capo dove il testo sta su una riga sola                                  |
+| `_4{moneta}_`                               | non va mai a capo                                                          |
 
 Ogni a capo inizia un nuovo paragrafo, come quando si scrive in una cella di Excel con Alt+Invio. Per tenere un pezzo di testo sulla stessa riga, così che `4` e la sua icona non finiscano su righe diverse, lo si chiude tra due trattini bassi: `_4{moneta}_`. È lo stesso di `[4{moneta}]{nowrap}`. Un trattino basso dentro una parola (`nome_file`) resta com'è; per scriverne uno isolato si usa `\_`.
 
@@ -847,6 +852,7 @@ Le funzioni, con un esempio sulle carte della guida (Drago, forza 4, costo `{oro
 | `CONCAT`                                               | unisce i testi (come `&`)                                                                                                     | `=CONCAT({nome}; " "; {forza})` → Drago 4                          |
 | `ISBLANK`                                              | vero se il valore è vuoto                                                                                                     | `=IF(ISBLANK({nota}); "-"; {nota})` → -                            |
 | `COUNTIN(testo; cercato)`                              | quante volte un testo ne contiene un altro                                                                                    | `=COUNTIN({costo}; "oro")` → 2                                     |
+| `COUNTICONS(testo)`                                    | quante icone ci sono nel testo: `{fuoco}` conta 1, `{fuoco*3}` conta 3                                                        | `=COUNTICONS({costo})` → 3                                         |
 | `INLIST(valore; elenco)`                               | vero se il valore è nell'elenco; `1-5` vale per i numeri da 1 a 5                                                             | `=INLIST({tipo}; "drago, orco")` → vero per un orco                |
 | `MOD(numero; divisore)`                                | il resto della divisione                                                                                                      | `=MOD({cell.index}; 10)` → 0 ogni dieci caselle                    |
 | `PICK(n; valore1; valore2; …)`                         | l'n-esimo valore, ricominciando dopo l'ultimo                                                                                 | `=PICK({forza}; "spada"; "scudo"; "mano")` → spada                 |
@@ -1163,6 +1169,8 @@ Il testo è Markdown, con il markup di Stella del [capitolo 6](#6-testo-e-markup
 | `![](icone/mappa.png?width=40&align=right)` | un'immagine larga 40 mm, a destra                                   |
 
 Per centrare un paragrafo si scrive `{center}` all'inizio, come nei testi dei componenti: `{center} *Il castello non cadrà stanotte.*`. Vale anche per i titoli (`## {center} Preparazione`) e per le note (`> {center} testo`); `{right}` lo allinea a destra, e `{left}` o `{justify}` cambiano l'allineamento scelto in **Impostazioni** solo per quel paragrafo. Nelle stesse graffe si possono mettere uno stile e altri attributi, che valgono per tutto il paragrafo: `{.flavor center} Testo`. Le esportazioni PDF, HTML e Word mantengono l'allineamento, quella in Markdown no.
+
+I titoli, le etichette dell'anatomia e i testi dello schema del tavolo vanno a capo con righe di lunghezza simile: un titolo su due righe non lascia una parola sola sotto. Per un paragrafo o una nota si scrive `{balance}` all'inizio, da solo o con l'allineamento (`{center balance} testo`). Le esportazioni PDF e HTML mantengono il bilanciamento, quelle in Word e Markdown no. `{balance}` funziona anche nei testi dei componenti, e uno stile può contenerlo.
 
 ### 12.2 Componenti e immagini
 

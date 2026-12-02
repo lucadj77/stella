@@ -1679,6 +1679,15 @@ function TextProperties({
             onChange={(wrap) => set({ wrap })}
           />
         </P>
+        <P id="balance" adv>
+          <CheckField
+            label={t('prop.balance')}
+            hint={col('balance')}
+            value={l.balance}
+            disabled={!l.wrap}
+            onChange={(balance) => set({ balance })}
+          />
+        </P>
         <P id="stroke" adv>
           <StrokeField
             label={t('prop.stroke')}

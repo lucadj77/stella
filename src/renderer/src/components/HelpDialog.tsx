@@ -58,6 +58,7 @@ const FUNCTIONS = [
   'CONCAT',
   'ISBLANK',
   'COUNTIN',
+  'COUNTICONS',
   'INLIST',
   'MOD',
   'PICK',

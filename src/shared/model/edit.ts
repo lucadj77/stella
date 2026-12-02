@@ -772,6 +772,7 @@ export function newLayer(
           type,
           name: uniqueName(t, names.text ?? 'text'),
           text: names.sample ?? 'Text',
+          balance: true,
           ...base
         },
         0

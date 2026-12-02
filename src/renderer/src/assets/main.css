@@ -10407,6 +10407,22 @@ button.wide {
   gap: 8px;
 }
 
+.variant-rename {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.variant-rename input {
+  width: 14em;
+}
+
+.variant-rename input[aria-invalid='true'] {
+  border-color: var(--danger, #c0392b);
+}
+
 .variants-table tr.variant-base > * {
   background: var(--accent-soft);
 }

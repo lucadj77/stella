@@ -42,6 +42,8 @@ export interface Attrs {
   textRaise?: number
   // solo per i paragrafi
   align?: HAlign
+  /** Righe di lunghezza simile quando il paragrafo va a capo: {balance} */
+  balance?: boolean
 }
 
 export type Inline =
@@ -118,7 +120,8 @@ export const ATTRIBUTES = {
   left: 'flag',
   center: 'flag',
   right: 'flag',
-  justify: 'flag'
+  justify: 'flag',
+  balance: 'flag'
 } as const
 
 export type AttributeName = keyof typeof ATTRIBUTES
@@ -168,6 +171,7 @@ export function parseAttrs(src: string, offset = 0): { attrs: Attrs; problems: M
       else if (key === 'strike') attrs.strike = true
       else if (key === 'upper' || key === 'lower' || key === 'smallcaps') attrs.transform = key
       else if (key === 'nowrap') attrs.nowrap = true
+      else if (key === 'balance') attrs.balance = true
       else attrs.align = key as HAlign
       continue
     }
@@ -251,7 +255,11 @@ export function looksLikeAttrs(src: string): boolean {
     tokens.length > 0 &&
     tokens[0] !== '' &&
     tokens.every(
-      (tk) => tk.startsWith('.') || tk.includes('=') || (ALIGNS as readonly string[]).includes(tk)
+      (tk) =>
+        tk.startsWith('.') ||
+        tk.includes('=') ||
+        tk === 'balance' ||
+        (ALIGNS as readonly string[]).includes(tk)
     )
   )
 }
@@ -687,6 +695,7 @@ export function serializeAttrs(a: Attrs): string {
   kv('bg-size', a.bgSize)
   kv('text-raise', a.textRaise)
   if (a.align) out.push(a.align)
+  if (a.balance) out.push('balance')
   return out.join(' ')
 }
 

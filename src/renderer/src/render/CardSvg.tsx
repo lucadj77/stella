@@ -1085,7 +1085,7 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
       document.fonts.removeEventListener('loadingerror', arrived)
     }
   }, [arrived])
-  const fitKey = `${arrivals}|${l.text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.lineHeight}|${l.fit}|${l.minSize}|${l.maxSize}|${l.padding}|${l.paddingSides}|${l.indent}|${l.wrap}|${l.letterSpacing}|${l.transform}|${l.align}|${l.stroke?.width ?? ''}`
+  const fitKey = `${arrivals}|${l.text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.lineHeight}|${l.fit}|${l.minSize}|${l.maxSize}|${l.padding}|${l.paddingSides}|${l.indent}|${l.wrap}|${l.balance}|${l.letterSpacing}|${l.transform}|${l.align}|${l.stroke?.width ?? ''}`
   const growMin = Math.max(0.5, Math.min(l.minSize, l.maxSize))
   const growMax = Math.max(l.minSize, l.maxSize)
   const current = fitted && fitted.key === fitKey ? fitted : null
@@ -1255,7 +1255,9 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
               [l.underline && 'underline', l.strike && 'line-through'].filter(Boolean).join(' ') ||
               undefined,
             whiteSpace: l.wrap ? 'pre-wrap' : 'pre',
-            overflowWrap: l.wrap ? 'break-word' : 'normal'
+            overflowWrap: l.wrap ? 'break-word' : 'normal',
+            // righe di lunghezza simile: 4 icone in un riquadro da 3 vanno 2+2
+            ...(l.wrap && l.balance ? ({ textWrap: 'balance' } as React.CSSProperties) : null)
           }}
         >
           <div style={empty ? { opacity: 0.35, fontStyle: 'italic' } : undefined}>

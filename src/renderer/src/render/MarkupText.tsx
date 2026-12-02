@@ -121,6 +121,7 @@ function BlockView({
     marginTop,
     ...textStyle(attrs, k),
     textAlign: attrs.align,
+    ...(attrs.balance ? ({ textWrap: 'balance' } as CSSProperties) : null),
     ...(marker ? { paddingLeft: '1.2em', textIndent: '-1.2em' } : null)
   }
   return (

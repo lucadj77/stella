@@ -336,9 +336,14 @@ function boxStyle(s: BoxStyle, variables: Variables): React.CSSProperties {
   }
 }
 
-/** Allineamento di un paragrafo dato con {center} a inizio testo */
-const alignStyle = (align?: HAlign): React.CSSProperties | undefined =>
-  align ? { textAlign: align } : undefined
+/** Allineamento e bilanciamento di un paragrafo dati con {center balance} a inizio testo */
+const alignStyle = (align?: HAlign, balance?: boolean): React.CSSProperties | undefined =>
+  align || balance
+    ? ({
+        ...(align ? { textAlign: align } : null),
+        ...(balance ? { textWrap: 'balance' } : null)
+      } as React.CSSProperties)
+    : undefined
 
 /** Frazione della riga per anatomie e schemi: width:, o metà se il testo scorre accanto */
 const blockWidth = (b: { width?: number | null; wrap?: unknown }): number =>
@@ -381,18 +386,19 @@ function Block({
     case 'heading': {
       const H = `h${b.level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
       const a = headingAttrs(b.level, ctx.styles)
+      // i titoli sono sempre bilanciati: su due righe non lasciano una parola sola sotto
       const style = a
         ? {
             ...headingTextStyle(a, DOC_UNIT, palette(ctx.variables), ctx.variables),
-            ...alignStyle(b.align)
+            ...alignStyle(b.align, true)
           }
-        : alignStyle(b.align)
+        : alignStyle(b.align, true)
       return <H style={style}>{inline(b.text)}</H>
     }
     case 'paragraph':
-      return <p style={alignStyle(b.align)}>{inline(b.text)}</p>
+      return <p style={alignStyle(b.align, b.balance)}>{inline(b.text)}</p>
     case 'quote':
-      return <blockquote style={alignStyle(b.align)}>{inline(b.text)}</blockquote>
+      return <blockquote style={alignStyle(b.align, b.balance)}>{inline(b.text)}</blockquote>
     case 'rule':
       return <hr />
     case 'code':

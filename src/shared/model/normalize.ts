@@ -64,7 +64,9 @@ const TEXT_DEFAULTS: Omit<TextLayer, keyof LayerBase | 'type'> = {
   maxSize: 72,
   underline: false,
   strike: false,
-  wrap: true
+  wrap: true,
+  // i progetti di prima restano come sono; i livelli nuovi nascono bilanciati (edit.ts newLayer)
+  balance: false
 }
 
 const IMAGE_DEFAULTS: Omit<ImageLayer, keyof LayerBase | 'type'> = {

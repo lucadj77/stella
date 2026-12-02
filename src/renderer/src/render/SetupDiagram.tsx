@@ -203,6 +203,8 @@ function Label({
             fontSize: font * ZOOM,
             lineHeight: LINE,
             textAlign: align,
+            // testi su più righe di lunghezza simile (la proprietà passa anche ai figli)
+            ...({ textWrap: 'balance' } as React.CSSProperties),
             ...(color ? { color } : {}),
             // allineato a destra, una parola troppo lunga esce a sinistra, non sopra ciò che ha
             // accanto
