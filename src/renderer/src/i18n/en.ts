@@ -2257,7 +2257,7 @@ export const en = {
   'documents.setupFrom': 'Starts from',
   'documents.setupTo': 'Points to',
   'documents.setupAttachHint':
-    'Drop an end of the arrow on an element to attach it: the arrow follows the element when it moves.',
+    'Drop an end of the arrow on an element to attach it at that point: the arrow follows the element when it moves. Hold Alt to leave it free.',
   'documents.setupName': 'Name',
   'documents.setupNameHint':
     'Name used by arrows and by tokens placed on a board (letters, digits, - and _)',
@@ -2322,6 +2322,10 @@ export const en = {
     'Below all the other elements. The order can also be changed by dragging in the layers panel',
   'documents.blockWidth': 'Width (% of line)',
   'documents.blockFont': 'Captions (%)',
+  'documents.blockLabels': 'Caption width (mm, 0 = automatic)',
+  'documents.anatomyLabels': 'Label width (mm)',
+  'documents.anatomyLabelsHint':
+    'Width of every label; empty = 42 mm. On a narrow page the labels still shrink to fit.',
   'documents.blockSizeHint':
     'In the document the drawing takes at most this share of the line width; the captions keep the size you choose here.',
   'documents.pickCard': 'Choose a component',

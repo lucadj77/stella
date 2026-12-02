@@ -321,6 +321,30 @@ export function cellAt(
 }
 
 /**
+ * Il riquadro a cui si aggancia una freccia: per un testo le righe scritte, non il riquadro largo
+ * che lo contiene (serve il corpo); per gli altri elementi il loro riquadro
+ */
+export function inkBox(it: SetupItem, box: Box, font?: number): Box {
+  if (it.kind !== 'text' || font === undefined) return box
+  const e = textExtent(it.text, it.w, font)
+  const w = Math.min(it.w, Math.max(e.w, font))
+  const h = Math.max(1, e.lines) * font * SETUP_LINE
+  const x =
+    it.align === 'right' ? it.x + it.w - w : it.align === 'left' ? it.x : it.x + (it.w - w) / 2
+  // sopra la prima riga e sotto l'ultima c'è metà interlinea vuota: non fa parte delle lettere
+  const lead = ((SETUP_LINE - 1) / 2) * font
+  if (!it.rotate) return { x, y: it.y + lead, w, h: h - 2 * lead }
+  // ruotato: attorno al centro del riquadro intero, come lo disegna lo schema
+  const cx = it.x + it.w / 2
+  const cy = it.y + h / 2
+  const r = (it.rotate * Math.PI) / 180
+  const dx = x + w / 2 - cx
+  const nx = cx + dx * Math.cos(r)
+  const ny = cy + dx * Math.sin(r)
+  return turnedBox({ x: nx - w / 2, y: ny - h / 2, w, h }, it.rotate)
+}
+
+/**
  * Gli elementi con le posizioni che dipendono da altri: i segnalini sulle caselle di una plancia
  * e le frecce agganciate. Restituisce gli elementi e i loro riquadri, nello stesso ordine.
  */
@@ -333,27 +357,7 @@ export function resolveItems(
   const out = items.slice()
   const boxes = items.map((it) => itemBox(it, sets, templates))
   // per le frecce un testo vale per le righe scritte, non per il riquadro largo che lo contiene
-  const ink = (k: number): Box => {
-    const it = out[k]
-    if (it.kind !== 'text' || font === undefined) return boxes[k]
-    const e = textExtent(it.text, it.w, font)
-    const w = Math.min(it.w, Math.max(e.w, font))
-    const h = Math.max(1, e.lines) * font * SETUP_LINE
-    const x =
-      it.align === 'right' ? it.x + it.w - w : it.align === 'left' ? it.x : it.x + (it.w - w) / 2
-    // sopra la prima riga e sotto l'ultima c'è metà interlinea vuota: non fa parte delle lettere
-    const lead = ((SETUP_LINE - 1) / 2) * font
-    if (!it.rotate) return { x, y: it.y + lead, w, h: h - 2 * lead }
-    // ruotato: attorno al centro del riquadro intero, come lo disegna lo schema
-    const cx = it.x + it.w / 2
-    const cy = it.y + h / 2
-    const r = (it.rotate * Math.PI) / 180
-    const dx = x + w / 2 - cx
-    const nx = cx + dx * Math.cos(r)
-    const ny = cy + dx * Math.sin(r)
-    return turnedBox({ x: nx - w / 2, y: ny - h / 2, w, h }, it.rotate)
-  }
-  // i segnalini: al centro della casella, ruotati come vogliono
+  const ink = (k: number): Box => inkBox(out[k], boxes[k], font)
   // i segnalini, e ogni altro elemento sopra una casella: il centro al centro della casella
   out.forEach((it, i) => {
     if (it.kind === 'arrow' || !it.on) return
@@ -383,14 +387,22 @@ export function resolveItems(
       const r = ink(k)
       return { x: r.x + r.w / 2, y: r.y + r.h / 2 }
     }
-    const p0 = a >= 0 ? center(a) : { x: it.x, y: it.y }
-    const p2 = b >= 0 ? center(b) : { x: it.x2, y: it.y2 }
+    // un punto scelto dell'elemento (`@nome:30%,70%`): la freccia arriva lì, senza margine
+    const chosen = (k: number, at?: { x: number; y: number }): { x: number; y: number } | null => {
+      if (k < 0 || !at) return null
+      const r = ink(k)
+      return { x: r.x + at.x * r.w, y: r.y + at.y * r.h }
+    }
+    const ca = chosen(a, it.fromAt)
+    const cb = chosen(b, it.toAt)
+    const p0 = ca ?? (a >= 0 ? center(a) : { x: it.x, y: it.y })
+    const p2 = cb ?? (b >= 0 ? center(b) : { x: it.x2, y: it.y2 })
     // con la curva la freccia esce verso il suo centro, non verso l'altro estremo
     const mid = arrowCurve({ x: p0.x, y: p0.y, x2: p2.x, y2: p2.y, bend: it.bend, shift: it.shift })
     // dal testo, che non ha un bordo, la freccia parte più vicina
     const gap = (k: number): number => (out[k].kind === 'text' ? TEXT_ARROW_GAP : ARROW_GAP)
-    const s = a >= 0 ? edgePoint(ink(a), it.bend ? mid.control : p2, gap(a)) : p0
-    const e = b >= 0 ? edgePoint(ink(b), it.bend ? mid.control : p0, gap(b)) : p2
+    const s = ca ?? (a >= 0 ? edgePoint(ink(a), it.bend ? mid.control : p2, gap(a)) : p0)
+    const e = cb ?? (b >= 0 ? edgePoint(ink(b), it.bend ? mid.control : p0, gap(b)) : p2)
     out[i] = { ...it, x: s.x, y: s.y, x2: e.x, y2: e.y }
     boxes[i] = itemBox(out[i], sets, templates)
   })
@@ -480,6 +492,9 @@ export function textExtent(
   return { lines, w: widest }
 }
 
+/** Larghezza della didascalia di una freccia, in mm: quella scelta (`labels:`) o 50 */
+export const arrowLabelWidth = (labels?: number | null): number => labels ?? 50
+
 /** Larghezza del riquadro di un'etichetta messa a sinistra o a destra, in mm */
 const SIDE_LABEL_W = 40
 
@@ -491,7 +506,9 @@ export function cardLabelPlace(
   box: Box,
   at: SetupLabelAt | undefined,
   text: string,
-  font: number
+  font: number,
+  /** Larghezza scelta per le didascalie (`labels:`), in mm */
+  labels?: number | null
 ): { x: number; y: number; w: number; align: 'left' | 'center' | 'right' } {
   if (at === 'left' || at === 'right') {
     // il riquadro cresce con il corpo e con la parola più lunga: non entra mai nell'oggetto
@@ -499,19 +516,21 @@ export function cardLabelPlace(
       0,
       ...text.split(/\s+/).map((word) => textExtent(word, Infinity, font).w * 1.15)
     )
-    const w = Math.max(SIDE_LABEL_W, font * 12, longest)
+    const w = labels ? Math.max(labels, longest) : Math.max(SIDE_LABEL_W, font * 12, longest)
     const lines = textExtent(text, w, font).lines
     const y = box.y + box.h / 2 - (lines * font * SETUP_LINE) / 2
     return at === 'left'
       ? { x: box.x - 1.5 - w, y, w, align: 'right' }
       : { x: box.x + box.w + 1.5, y, w, align: 'left' }
   }
-  const w = box.w + 30
+  // sopra e sotto la didascalia è centrata sul riquadro
+  const w = labels ?? box.w + 30
+  const x = box.x + box.w / 2 - w / 2
   if (at === 'top') {
     const lines = textExtent(text, w, font).lines
-    return { x: box.x - 15, y: box.y - 1 - lines * font * SETUP_LINE, w, align: 'center' }
+    return { x, y: box.y - 1 - lines * font * SETUP_LINE, w, align: 'center' }
   }
-  return { x: box.x - 15, y: box.y + box.h + 1, w, align: 'center' }
+  return { x, y: box.y + box.h + 1, w, align: 'center' }
 }
 
 /** Il riquadro del testo scritto in un posto, secondo il suo allineamento */
@@ -536,9 +555,11 @@ export function textBoxes(setup: Setup, boxes: Box[], font: number): Box[] {
       (it.kind === 'card' || it.kind === 'deck' || it.kind === 'row' || it.kind === 'hand') &&
       it.label
     )
-      return [placedText(cardLabelPlace(box, it.labelAt, it.label, font), it.label, font)]
+      return [
+        placedText(cardLabelPlace(box, it.labelAt, it.label, font, setup.labels), it.label, font)
+      ]
     if (it.kind === 'arrow' && it.label) {
-      const e = textExtent(it.label, 50, font)
+      const e = textExtent(it.label, arrowLabelWidth(setup.labels), font)
       const { mid } = arrowCurve(it)
       const cx = mid.x
       const cy = mid.y - (font * SETUP_LINE) / 2

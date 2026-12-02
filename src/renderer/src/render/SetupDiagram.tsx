@@ -1,5 +1,5 @@
 import type { ProjectMeta } from '../../../shared/model/system'
-import { useContext, useId } from 'react'
+import { createContext, useContext, useId } from 'react'
 import type { LoadedSet } from '../../../shared/project'
 import type { ShapeLayer, Template } from '../../../shared/model/template'
 import { anatomyCardSource } from '../../../shared/model/document'
@@ -29,6 +29,7 @@ import { useBoundCard } from './useBoundCard'
 import {
   DECK_LAYERS,
   DECK_STEP,
+  arrowLabelWidth,
   cardLabelPlace,
   itemCardSize,
   spreadCards,
@@ -110,59 +111,64 @@ export default function SetupDiagram({
   const order = items.map((it, i) => ({ it, i }))
   if (!setup.free) order.sort((a, b) => setupLayer(a.it.kind) - setupLayer(b.it.kind) || a.i - b.i)
   return (
-    <svg
-      ref={svgRef}
-      xmlns="http://www.w3.org/2000/svg"
-      width={px}
-      height={(px * area.h) / area.w}
-      viewBox={`${area.x} ${area.y} ${area.w} ${area.h}`}
-      style={{ display: 'block', overflow: 'visible' }}
-    >
-      {setup.size && (
-        <rect
-          x={0}
-          y={0}
-          width={setup.size.w}
-          height={setup.size.h}
-          rx={4}
-          fill="none"
-          stroke="#c8c8c2"
-          strokeWidth={0.3}
-        />
-      )}
-      {order.map(({ it, i }) =>
-        it.hidden ? null : it.kind === 'card' || it.kind === 'deck' ? (
-          <CardItem
-            key={i}
-            i={i}
-            it={it}
-            box={boxes[i]}
-            font={font}
-            sets={sets}
-            templates={templates}
-            project={project}
-            scale={scale}
+    <LabelsContext.Provider value={setup.labels ?? null}>
+      <svg
+        ref={svgRef}
+        xmlns="http://www.w3.org/2000/svg"
+        width={px}
+        height={(px * area.h) / area.w}
+        viewBox={`${area.x} ${area.y} ${area.w} ${area.h}`}
+        style={{ display: 'block', overflow: 'visible' }}
+      >
+        {setup.size && (
+          <rect
+            x={0}
+            y={0}
+            width={setup.size.w}
+            height={setup.size.h}
+            rx={4}
+            fill="none"
+            stroke="#c8c8c2"
+            strokeWidth={0.3}
           />
-        ) : it.kind === 'row' || it.kind === 'hand' ? (
-          <SpreadItem
-            key={i}
-            i={i}
-            it={it}
-            box={boxes[i]}
-            font={font}
-            sets={sets}
-            templates={templates}
-            project={project}
-            scale={scale}
-          />
-        ) : (
-          <Item key={i} i={i} it={it} font={font} />
-        )
-      )}
-      {children}
-    </svg>
+        )}
+        {order.map(({ it, i }) =>
+          it.hidden ? null : it.kind === 'card' || it.kind === 'deck' ? (
+            <CardItem
+              key={i}
+              i={i}
+              it={it}
+              box={boxes[i]}
+              font={font}
+              sets={sets}
+              templates={templates}
+              project={project}
+              scale={scale}
+            />
+          ) : it.kind === 'row' || it.kind === 'hand' ? (
+            <SpreadItem
+              key={i}
+              i={i}
+              it={it}
+              box={boxes[i]}
+              font={font}
+              sets={sets}
+              templates={templates}
+              project={project}
+              scale={scale}
+            />
+          ) : (
+            <Item key={i} i={i} it={it} font={font} />
+          )
+        )}
+        {children}
+      </svg>
+    </LabelsContext.Provider>
   )
 }
+
+/** Larghezza delle didascalie scelta nello schema (`labels:`), in mm */
+const LabelsContext = createContext<number | null>(null)
 
 /** Un testo con il markup in un riquadro, centrato, a sinistra o a destra */
 function Label({
@@ -246,8 +252,9 @@ function CardLabel({
   it: Extract<SetupItem, { kind: 'card' | 'deck' | 'row' | 'hand' }>
   font: number
 }): React.JSX.Element | null {
+  const labels = useContext(LabelsContext)
   if (!it.label) return null
-  const p = cardLabelPlace(box, it.labelAt, it.label, font)
+  const p = cardLabelPlace(box, it.labelAt, it.label, font, labels)
   return <Label x={p.x} y={p.y} w={p.w} font={font} text={it.label} align={p.align} />
 }
 
@@ -502,6 +509,7 @@ function Item({
   font: number
 }): React.JSX.Element | null {
   const color = useColor()
+  const labels = useContext(LabelsContext)
   switch (it.kind) {
     case 'zone':
     case 'shape':
@@ -629,9 +637,9 @@ function Item({
           ))}
           {it.label && (
             <Label
-              x={mid.x - 25}
+              x={mid.x - arrowLabelWidth(labels) / 2}
               y={mid.y - (font * LINE) / 2}
-              w={50}
+              w={arrowLabelWidth(labels)}
               font={font}
               text={it.label}
               background

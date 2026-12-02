@@ -145,6 +145,8 @@ export interface Anatomy {
   width: number | null
   /** Corpo delle etichette in frazione di quello di base (`font: 90%`); null = di base */
   font: number | null
+  /** Larghezza delle etichette in mm (`labels: 60`); null = quella di base */
+  labels: number | null
   /** Didascalia del disegno (`caption: testo`); vuota = nessuna */
   caption: string
   /** Didascalia sopra il disegno (`caption-position: top`); di base sotto */
@@ -176,6 +178,7 @@ function parseAnatomy(lines: string[], starts: number[]): Anatomy {
     callouts: [],
     width: null,
     font: null,
+    labels: null,
     caption: '',
     captionTop: false,
     wrap: null,
@@ -252,6 +255,7 @@ export function anatomySource(
   size: {
     width?: number | null
     font?: number | null
+    labels?: number | null
     caption?: string
     captionTop?: boolean
     wrap?: BlockWrap | null

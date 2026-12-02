@@ -22,6 +22,7 @@ import {
   layerOrdered,
   sortByLayer,
   arrowCurve,
+  BLOCK_LABELS,
   bendTowards,
   canReorderSetupItem,
   distributeSetupItems,
@@ -52,6 +53,7 @@ import {
   SETUP_MARGIN,
   boardCells,
   cellAt,
+  inkBox,
   itemBox,
   namedItem,
   setupView,
@@ -255,6 +257,8 @@ export default function SetupDialog({
   // come nel documento: uno schema con il testo accanto e senza larghezza ne prende metà
   const [blockWidth, setBlockWidth] = useState(initial?.width ?? (initial?.wrap ? WRAP_WIDTH : 1))
   const [blockFont, setBlockFont] = useState(initial?.font ?? 1)
+  /** Larghezza delle didascalie in mm (labels:); null = quella di base */
+  const [blockLabels, setBlockLabels] = useState<number | null>(initial?.labels ?? null)
   const [caption, setCaption] = useState(initial?.caption ?? '')
   const [captionTop, setCaptionTop] = useState(initial?.captionTop ?? false)
   /** Testo che scorre accanto, con lo schema a sinistra o a destra */
@@ -298,6 +302,7 @@ export default function SetupDialog({
     items,
     width: blockWidth,
     font: blockFont,
+    labels: blockLabels,
     caption,
     captionTop,
     wrap,
@@ -313,6 +318,7 @@ export default function SetupDialog({
     setMargin(b.margin ?? null)
     setBlockWidth(b.width ?? 1)
     setBlockFont(b.font ?? 1)
+    setBlockLabels(b.labels ?? null)
     setCaption(b.caption ?? '')
     setCaptionTop(b.captionTop ?? false)
     setWrapSide(b.wrap ?? null)
@@ -320,13 +326,14 @@ export default function SetupDialog({
     return true
   }
   useUndo(
-    [items, size, blockWidth, blockFont, caption, captionTop, margin],
-    ([i, s, w, f, c, ct, m]) => {
+    [items, size, blockWidth, blockFont, caption, captionTop, margin, blockLabels],
+    ([i, s, w, f, c, ct, m, l]) => {
       setItems(i)
       setSize(s)
       setMargin(m)
       setBlockWidth(w)
       setBlockFont(f)
+      setBlockLabels(l)
       setCaption(c)
       setCaptionTop(ct)
       setSelection((sel) => sel.filter((k) => k < i.length))
@@ -344,7 +351,7 @@ export default function SetupDialog({
   }
 
   // nella finestra vale sempre l'ordine delle righe: quelle vecchie sono già in ordine di strato
-  const setup: Setup = { size, margin, items, bad: [], free: true }
+  const setup: Setup = { size, margin, items, labels: blockLabels, bad: [], free: true }
   const view = setupView(
     setup,
     sets,
@@ -711,9 +718,14 @@ export default function SetupDialog({
     }
     let patch: Partial<Item> | null = null
     if (d.handle === 'start' && ro.kind === 'arrow')
-      patch = { x: snap(ro.x + dx), y: snap(ro.y + dy), fromItem: undefined }
+      patch = { x: snap(ro.x + dx), y: snap(ro.y + dy), fromItem: undefined, fromAt: undefined }
     else if (d.handle === 'end' && ro.kind === 'arrow')
-      patch = { x2: snap(ro.x2 + dx), y2: snap(ro.y2 + dy), toItem: undefined }
+      patch = {
+        x2: snap(ro.x2 + dx),
+        y2: snap(ro.y2 + dy),
+        toItem: undefined,
+        toAt: undefined
+      }
     else if (d.handle === 'bend' && ro.kind === 'arrow') {
       // la maniglia va dove si vuole: lontano dalla retta curva, lungo la freccia sposta il centro;
       // vicino alla retta torna dritta
@@ -810,13 +822,26 @@ export default function SetupDialog({
     const d = drag.current
     if (d?.mode === 'item' && d.only) setSelection([d.index])
     if (d?.mode === 'item' && d.drop) setSelection(chosen.filter((k) => k !== d.index))
-    // l'estremo di una freccia lasciato su un elemento si aggancia a lui
-    if (d?.mode === 'item' && (d.handle === 'start' || d.handle === 'end')) {
+    // l'estremo di una freccia lasciato su un elemento si aggancia a lui, nel punto in cui lo si
+    // lascia; con ⌥ / Alt resta libero
+    if (d?.mode === 'item' && (d.handle === 'start' || d.handle === 'end') && !e.altKey) {
       const k = itemAt(e.clientX, e.clientY, false, d.index, true)
+      const p = toMm(e.clientX, e.clientY)
       if (k !== null) {
         const n = named(items, k)
         const key = d.handle === 'start' ? 'fromItem' : 'toItem'
-        setItems(n.items.map((it, j) => (j === d.index ? ({ ...it, [key]: n.name } as Item) : it)))
+        const atKey = d.handle === 'start' ? 'fromAt' : 'toAt'
+        const r = inkBox(placed[k], view.boxes[k], view.font)
+        const frac = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 100) / 100
+        const at =
+          p && r.w > 0 && r.h > 0
+            ? { x: frac((p.x - r.x) / r.w), y: frac((p.y - r.y) / r.h) }
+            : undefined
+        setItems(
+          n.items.map((it, j) =>
+            j === d.index ? ({ ...it, [key]: n.name, [atKey]: at } as Item) : it
+          )
+        )
       }
     }
     // lasciato sopra una casella: ci si aggancia, e la segue
@@ -1121,13 +1146,19 @@ export default function SetupDialog({
     if (k < 0) {
       const free =
         end === 'fromItem'
-          ? { x: placedSel.x, y: placedSel.y, fromItem: undefined }
-          : { x2: placedSel.x2, y2: placedSel.y2, toItem: undefined }
+          ? { x: placedSel.x, y: placedSel.y, fromItem: undefined, fromAt: undefined }
+          : { x2: placedSel.x2, y2: placedSel.y2, toItem: undefined, toAt: undefined }
       change(free)
       return
     }
     const n = named(items, k)
-    setItems(n.items.map((it, j) => (j === single ? ({ ...it, [end]: n.name } as Item) : it)))
+    // dal menu si aggancia al bordo, verso l'altro estremo
+    const at = end === 'fromItem' ? 'fromAt' : 'toAt'
+    setItems(
+      n.items.map((it, j) =>
+        j === single ? ({ ...it, [end]: n.name, [at]: undefined } as Item) : it
+      )
+    )
   }
   /** Mette il segnalino sulla casella della plancia k, o lo toglie (k = -1) */
   const putOn = (k: number): void => {
@@ -1873,6 +1904,14 @@ export default function SetupDialog({
                     blockFont * 100,
                     (n) => setBlockFont(Math.min(300, Math.max(30, n)) / 100),
                     30
+                  )}
+                  {num(
+                    t('documents.blockLabels'),
+                    blockLabels ?? 0,
+                    // sotto i 10 mm torna quella di base
+                    (n) =>
+                      setBlockLabels(n < BLOCK_LABELS.min ? null : Math.min(BLOCK_LABELS.max, n)),
+                    0
                   )}
                 </div>
                 <div className="dialog-row">

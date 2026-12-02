@@ -181,6 +181,12 @@ export type SetupItem = Common &
         /** Coda e punta agganciate agli elementi con questo nome: x, y e x2, y2 non contano */
         fromItem?: string
         toItem?: string
+        /**
+         * Punto dell'elemento a cui si aggancia la coda o la punta, in frazioni del suo riquadro
+         * (`@carta:30%,70%`); assente = sul bordo, verso l'altro estremo
+         */
+        fromAt?: { x: number; y: number }
+        toAt?: { x: number; y: number }
       }
     | { kind: 'image'; src: string; x: number; y: number; w: number; rotate: number }
   )
@@ -202,6 +208,8 @@ export interface Setup {
   width?: number | null
   /** Corpo delle didascalie in frazione di quello di base; null = di base */
   font?: number | null
+  /** Larghezza delle didascalie, in mm (`labels: 60`); null = quella di base */
+  labels?: number | null
   /** Didascalia dello schema (`caption: testo`); vuota = nessuna */
   caption?: string
   /** Didascalia sopra lo schema (`caption-position: top`); di base sotto */
@@ -217,6 +225,8 @@ export interface Setup {
 /** Limiti di `width:` e `font:` negli schemi del tavolo e nelle anatomie (model/document.ts), in frazione */
 export const BLOCK_WIDTH = { min: 0.1, max: 1 }
 export const BLOCK_FONT = { min: 0.3, max: 3 }
+/** Limiti di `labels:` (larghezza delle etichette e delle didascalie), in mm */
+export const BLOCK_LABELS = { min: 10, max: 200 }
 
 /**
  * Righe `width: 60%` e `font: 90%` dell'anatomia e dello schema del tavolo (anche senza i due
@@ -224,7 +234,13 @@ export const BLOCK_FONT = { min: 0.3, max: 3 }
  */
 export function blockSizeLine(
   line: string
-): { key: 'width' | 'font'; value: number | null } | null {
+): { key: 'width' | 'font' | 'labels'; value: number | null } | null {
+  // `labels: 60` (anche `60mm`): larghezza delle etichette in mm
+  const lab = /^\s*labels\s*:?\s*(\S*?)\s*(?:mm)?\s*$/i.exec(line)
+  if (lab) {
+    const n = /^\d+(?:[.,]\d+)?$/.test(lab[1]) ? Number(lab[1].replace(',', '.')) : NaN
+    return { key: 'labels', value: n >= BLOCK_LABELS.min && n <= BLOCK_LABELS.max ? n : null }
+  }
   const m = /^\s*(width|font)\s*:?\s*(\S*)\s*$/i.exec(line)
   if (!m) return null
   const key = m[1].toLowerCase() as 'width' | 'font'
@@ -235,11 +251,16 @@ export function blockSizeLine(
 }
 
 /** Le righe `width:` e `font:` da scrivere nel blocco */
-export function blockSizeLines(o: { width?: number | null; font?: number | null }): string[] {
+export function blockSizeLines(o: {
+  width?: number | null
+  font?: number | null
+  labels?: number | null
+}): string[] {
   const pct = (n: number): string => `${Math.round(n * 1000) / 10}%`
   return [
     ...(o.width && o.width < 1 ? [`width: ${pct(o.width)}`] : []),
-    ...(o.font && o.font !== 1 ? [`font: ${pct(o.font)}`] : [])
+    ...(o.font && o.font !== 1 ? [`font: ${pct(o.font)}`] : []),
+    ...(o.labels ? [`labels: ${Math.round(o.labels * 10) / 10}`] : [])
   ]
 }
 
@@ -468,6 +489,8 @@ function parseItem(line: string, from: number): SetupItem | null {
   if (!KINDS.has(kind)) return null
   /** I punti: coordinate o `@nome` di un elemento */
   const points: ({ x: number; y: number } | string)[] = []
+  /** Il punto dell'elemento scritto dopo `@nome:`, per ogni estremo */
+  const ats: ({ x: number; y: number } | undefined)[] = []
   let size: [number, number] | null = null
   let name = ''
   let label: string | null = null
@@ -484,10 +507,15 @@ function parseItem(line: string, from: number): SetupItem | null {
     const kv = /^([a-z]+)=(.*)$/i.exec(p.text)
     const opt = kv && !p.text.includes('/') ? OPTIONS[kv[1].toLowerCase()] : undefined
     const flag = OPTIONS[p.text.toLowerCase()]
-    if (pair) points.push({ x: num(pair[1]), y: num(pair[2]) })
-    else if (sz && !size) size = [num(sz[1]), num(sz[2])]
-    else if (/^@[\p{L}\p{N}_-]+$/u.test(p.text) && kind === 'arrow') points.push(p.text.slice(1))
-    else if (flag?.type === 'flag') {
+    const ref = /^@([\p{L}\p{N}_-]+)(?::(-?\d+(?:[.,]\d+)?)%,(-?\d+(?:[.,]\d+)?)%)?$/u.exec(p.text)
+    if (pair) {
+      points.push({ x: num(pair[1]), y: num(pair[2]) })
+      ats.push(undefined)
+    } else if (sz && !size) size = [num(sz[1]), num(sz[2])]
+    else if (ref && kind === 'arrow') {
+      points.push(ref[1])
+      ats.push(ref[2] !== undefined ? { x: num(ref[2]) / 100, y: num(ref[3]) / 100 } : undefined)
+    } else if (flag?.type === 'flag') {
       if (!flag.kinds.includes(kind)) return null
       opts[p.text.toLowerCase()] = true
     } else if (opt && kv) {
@@ -677,6 +705,8 @@ function parseItem(line: string, from: number): SetupItem | null {
         label: label ?? '',
         ...(typeof a === 'string' ? { fromItem: a } : {}),
         ...(typeof b === 'string' ? { toItem: b } : {}),
+        ...(typeof a === 'string' && ats[0] ? { fromAt: ats[0] } : {}),
+        ...(typeof b === 'string' && ats[1] ? { toAt: ats[1] } : {}),
         ...(bend ? { bend } : {}),
         ...(bend && shift ? { shift } : {}),
         ...(thickness && thickness > 0 ? { thickness } : {}),
@@ -709,6 +739,7 @@ export function parseSetup(lines: string[], starts: number[]): Setup {
     items: [],
     width: null,
     font: null,
+    labels: null,
     caption: '',
     captionTop: false,
     wrap: null,
@@ -811,8 +842,10 @@ export function setupLine(it: SetupItem): string {
     case 'text':
       return `text ${at(it)} width=${r(it.w)}${it.align && it.align !== 'center' ? ` align=${it.align}` : ''}${it.color ? ` color=${it.color}` : ''}${it.stroke ? ` stroke=${it.stroke}${it.thickness ? ` thickness=${r(it.thickness)}` : ''}` : ''}${rot(it.rotate)}${commonOpts(it)} ${quote(it.text.replace(/\n/g, ' '))}`
     case 'arrow': {
-      const a = it.fromItem ? `@${it.fromItem}` : `${r(it.x)},${r(it.y)}`
-      const b = it.toItem ? `@${it.toItem}` : `${r(it.x2)},${r(it.y2)}`
+      const where = (at?: { x: number; y: number }): string =>
+        at ? `:${Math.round(at.x * 100)}%,${Math.round(at.y * 100)}%` : ''
+      const a = it.fromItem ? `@${it.fromItem}${where(it.fromAt)}` : `${r(it.x)},${r(it.y)}`
+      const b = it.toItem ? `@${it.toItem}${where(it.toAt)}` : `${r(it.x2)},${r(it.y2)}`
       return `arrow ${a} -> ${b}${it.bend ? ` bend=${r(it.bend)}` : ''}${it.bend && it.shift ? ` shift=${r(it.shift)}` : ''}${it.heads && it.heads !== 'end' ? ` heads=${it.heads}` : ''}${it.size && it.size !== 1 ? ` size=${Math.round(it.size * 100)}%` : ''}${it.thickness ? ` thickness=${r(it.thickness)}` : ''}${it.color ? ` color=${it.color}` : ''}${it.line && it.line !== 'solid' ? ` line=${it.line}` : ''}${end(it.label)}`
     }
     case 'image':
@@ -822,7 +855,10 @@ export function setupLine(it: SetupItem): string {
 
 /** Il testo del blocco ```setup */
 export function setupSource(
-  s: Pick<Setup, 'size' | 'items' | 'width' | 'font' | 'caption' | 'captionTop' | 'wrap'> & {
+  s: Pick<
+    Setup,
+    'size' | 'items' | 'width' | 'font' | 'labels' | 'caption' | 'captionTop' | 'wrap'
+  > & {
     margin?: number | null
     free?: boolean
   }

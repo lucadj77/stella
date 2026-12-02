@@ -19,7 +19,7 @@ import {
   type Anatomy,
   type CardRef
 } from '../../../shared/model/document'
-import { BLOCK_FONT, BLOCK_WIDTH, WRAP_WIDTH } from '../../../shared/model/setup'
+import { BLOCK_FONT, BLOCK_LABELS, BLOCK_WIDTH, WRAP_WIDTH } from '../../../shared/model/setup'
 import { gridSize } from '../../../shared/model/grid'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
@@ -181,6 +181,8 @@ export default function InsertCardDialog({
   /** Larghezza massima dell'anatomia nel documento e corpo delle etichette, in % (width: e font:) */
   const [blockWidth, setBlockWidth] = useState(String(Math.round((initial?.width ?? 1) * 100)))
   const [blockFont, setBlockFont] = useState(String(Math.round((initial?.font ?? 1) * 100)))
+  /** Larghezza delle etichette in mm (labels:); vuoto = quella di base */
+  const [blockLabels, setBlockLabels] = useState(initial?.labels ? String(initial.labels) : '')
   /** Etichette dell'anatomia per faccia e livello (labelKey); un livello senza voce non si spiega */
   const [labels, setLabels] = useState<Map<string, string>>(
     () =>
@@ -356,6 +358,7 @@ export default function InsertCardDialog({
             {
               width: percent(blockWidth, BLOCK_WIDTH),
               font: percent(blockFont, BLOCK_FONT),
+              labels: millimeters(blockLabels, BLOCK_LABELS),
               caption: caption ?? '',
               captionTop,
               wrap
@@ -592,6 +595,18 @@ export default function InsertCardDialog({
               max={300}
               value={blockFont}
               onChange={(e) => setBlockFont(e.target.value)}
+            />
+          </label>
+          <label title={t('documents.anatomyLabelsHint')}>
+            {t('documents.anatomyLabels')}
+            <NumInput
+              allowEmpty
+              className="num"
+              min={BLOCK_LABELS.min}
+              max={BLOCK_LABELS.max}
+              value={blockLabels}
+              placeholder="42"
+              onChange={(e) => setBlockLabels(e.target.value)}
             />
           </label>
         </div>
@@ -832,6 +847,12 @@ export default function InsertCardDialog({
 }
 
 /** Un campo in % come frazione dentro i limiti, o null se è vuoto o fuori */
+/** Misura in mm scritta in un campo; null se vuota o fuori dai limiti */
+function millimeters(text: string, lim: { min: number; max: number }): number | null {
+  const n = Number(text.replace(',', '.'))
+  return text.trim() !== '' && n >= lim.min && n <= lim.max ? n : null
+}
+
 function percent(text: string, lim: { min: number; max: number }): number | null {
   const n = Number(text.replace(',', '.')) / 100
   return text.trim() !== '' && n >= lim.min && n <= lim.max ? n : null

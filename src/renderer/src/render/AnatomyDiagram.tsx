@@ -157,7 +157,7 @@ export default function AnatomyDiagram({
   const gaps = (faces.length - 1) * CARD_GAP
   // prima si stringono le etichette, poi le carte (se la larghezza non è scritta)
   let width = card.ref.width ?? t.width
-  let labelW = LABEL_W
+  let labelW = anatomy.labels ?? LABEL_W
   const room = (): number => (maxWidth - gaps - columns * (labelW + GAP)) / faces.length
   if (width > room())
     labelW = Math.max(
