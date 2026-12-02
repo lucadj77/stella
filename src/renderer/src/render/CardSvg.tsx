@@ -17,6 +17,7 @@ import { isQrImage } from '../../../shared/model/qr'
 import { AssetsContext, InlineImageReadyContext, ShowEmptyContext, assetUrl } from './assets'
 import { fitRect, imageFailed, useImageSize } from './imageSize'
 import { SvgBackdrop } from './backdrop'
+import { tileOrigins } from './tiles'
 import { convertForeignObject } from '../export/toSvg'
 import { backdropInner } from '../../../shared/model/shapes'
 import { cropRect } from '../../../shared/model/crop'
@@ -829,10 +830,29 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
   // con lo sfondo la tinta e le regolazioni valgono solo per l'immagine, non per la forma
   const tileFilter = tile && tileBackdrop ? filter : undefined
   const outerFilter = tile && tileBackdrop ? undefined : filter
+  // le piastrelle che coprono il riquadro, se non sono troppe (altrimenti il pattern)
+  const origins = tile ? tileOrigins(l, { x: r.x, y: r.y, w: r.w, h: r.h }, angle, cx, cy) : null
+  // con la sola tinta (niente scala di grigi né regolazioni) si usa una maschera al posto del filtro
+  const tintOnly =
+    !!origins &&
+    !!filter &&
+    !!l.tint &&
+    !l.grayscale &&
+    l.brightness === 1 &&
+    l.contrast === 1 &&
+    l.saturation === 1
+  const spread = origins?.length
+    ? {
+        x: Math.min(...origins.map((o) => o.x)),
+        y: Math.min(...origins.map((o) => o.y)),
+        width: Math.max(...origins.map((o) => o.x)) - Math.min(...origins.map((o) => o.x)) + r.w,
+        height: Math.max(...origins.map((o) => o.y)) - Math.min(...origins.map((o) => o.y)) + r.h
+      }
+    : null
   const image =
     crop && natural ? (
       // la parte ritagliata è il viewBox di un svg annidato che contiene l'immagine intera
-      <g filter={tile ? tileFilter : filter}>
+      <g filter={tile ? (origins ? undefined : tileFilter) : filter}>
         <svg
           {...place}
           viewBox={`${crop.x * natural.w} ${crop.y * natural.h} ${crop.w * natural.w} ${crop.h * natural.h}`}
@@ -852,7 +872,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         href={assetUrl(res.path)}
         {...place}
         preserveAspectRatio={size ? 'none' : PRESERVE[l.fit]}
-        filter={tile ? tileFilter : filter}
+        filter={tile ? (origins ? undefined : tileFilter) : filter}
       />
     )
   return (
@@ -862,7 +882,18 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
           <rect x={l.x} y={l.y} width={l.w} height={l.h} rx={l.radius} />
         </clipPath>
         {adjusted && <ImageFilter id={`${id}-fx`} layer={l} />}
-        {tile && (
+        {tile && origins && (
+          // una piastrella, ripetuta con <use> una per una: resta vettoriale anche nel PDF
+          <>
+            {tileBackdrop && (
+              <g id={`${id}-cellbg`}>
+                <SvgBackdrop box={{ x: 0, y: 0, w: r.w, h: r.h }} backdrop={tileBackdrop} />
+              </g>
+            )}
+            <g id={`${id}-cell`}>{image}</g>
+          </>
+        )}
+        {tile && !origins && (
           // la piastrella parte dalla posizione dell'immagine allineata e si ripete in ogni verso
           <pattern
             id={`${id}-tile`}
@@ -899,7 +930,36 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
       <g filter={outline > 0 ? `url(#${id}-outline)` : undefined}>
         {/* "lascia uscire": la parte fuori dal riquadro resta visibile (la carta ritaglia comunque) */}
         <g clipPath={l.fit === 'overflow' ? undefined : `url(#${id}-clip)`}>
-          {tile ? (
+          {tile && origins ? (
+            // gli sfondi sotto, le immagini sopra. Le regolazioni valgono una volta sola per tutte
+            // le immagini: un filtro per piastrella nel PDF diventerebbe un'immagine per
+            // piastrella. La sola tinta si stende con una maschera, che nel PDF resta vettoriale
+            // (il filtro diventerebbe un'immagine a 300 dpi grande quanto il livello)
+            <g transform={flip}>
+              <g transform={turn}>
+                {tileBackdrop &&
+                  origins.map((o, i) => <use key={i} href={`#${id}-cellbg`} x={o.x} y={o.y} />)}
+                <g id={`${id}-tiles`} filter={tintOnly ? undefined : filter}>
+                  {origins.map((o, i) => (
+                    <use key={i} href={`#${id}-cell`} x={o.x} y={o.y} />
+                  ))}
+                </g>
+                {tintOnly && spread && (
+                  <>
+                    <mask
+                      id={`${id}-tint`}
+                      maskUnits="userSpaceOnUse"
+                      {...spread}
+                      style={{ maskType: 'alpha' }}
+                    >
+                      <use href={`#${id}-tiles`} />
+                    </mask>
+                    <rect {...spread} fill={l.tint!} mask={`url(#${id}-tint)`} />
+                  </>
+                )}
+              </g>
+            </g>
+          ) : tile ? (
             <rect
               x={l.x}
               y={l.y}

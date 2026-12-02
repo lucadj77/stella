@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixed
+
+- **Repeat (tile) in PDF**: the texture came out blurred and with shapes larger than on screen, because Chromium turned the repeated image into a 72 dpi picture. Tiles are now drawn one by one and stay vector; a tint is applied with a mask, so the PDF does not grow. With very small tiles (over 2,500 in a layer) Stella keeps the previous way.
+
+### Italiano
+
+#### Corretto
+
+- **Ripeti (texture) nel PDF**: la texture usciva sfocata e con le forme più grandi che a schermo, perché Chromium trasformava l'immagine ripetuta in una figura a 72 dpi. Ora le piastrelle vengono disegnate una per una e restano vettoriali; la tinta si applica con una maschera, quindi il PDF non diventa più pesante. Con piastrelle molto piccole (oltre 2.500 in un livello) resta il modo di prima.
+
 ## 1.15.0-beta.4
 
 ### English
