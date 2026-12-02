@@ -1,5 +1,6 @@
 import { waitForAll, within, type Pending } from '../../../shared/exportWait'
 import { imageSize } from '../render/imageSize'
+import { pendingTints } from '../render/tintedImage'
 
 // Attesa che una pagina disegnata per l'esportazione sia completa: immagini e font caricati,
 // testi adattati. La usano la finestra nascosta delle carte e quella dei documenti.
@@ -70,6 +71,8 @@ function loading(root: HTMLElement): Pending[] {
   const items: Pending[] = [...srcs]
     .filter((src) => !ready.has(src))
     .map((src) => ({ label: imageName(src), promise: load(src) }))
+  // le PNG colorate delle texture: finché non arrivano le piastrelle usano il filtro
+  for (const p of pendingTints()) items.push({ label: 'tinted texture', promise: p.then(() => {}) })
   document.fonts.forEach((f) => {
     if (f.status === 'loading') items.push({ label: `font ${f.family}`, promise: f.loaded })
   })

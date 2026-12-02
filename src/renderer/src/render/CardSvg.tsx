@@ -18,6 +18,7 @@ import { AssetsContext, InlineImageReadyContext, ShowEmptyContext, assetUrl } fr
 import { fitRect, imageFailed, useImageSize } from './imageSize'
 import { SvgBackdrop } from './backdrop'
 import { tileOrigins } from './tiles'
+import { useTintedImage } from './tintedImage'
 import { convertForeignObject } from '../export/toSvg'
 import { backdropInner } from '../../../shared/model/shapes'
 import { cropRect } from '../../../shared/model/crop'
@@ -832,23 +833,17 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
   const outerFilter = tile && tileBackdrop ? undefined : filter
   // le piastrelle che coprono il riquadro, se non sono troppe (altrimenti il pattern)
   const origins = tile ? tileOrigins(l, { x: r.x, y: r.y, w: r.w, h: r.h }, angle, cx, cy) : null
-  // con la sola tinta (niente scala di grigi né regolazioni) si usa una maschera al posto del filtro
+  // con la sola tinta (niente scala di grigi né regolazioni) le piastrelle usano una PNG già
+  // colorata al posto del filtro
   const tintOnly =
     !!origins &&
     !!filter &&
     !!l.tint &&
+    !crop &&
     !l.grayscale &&
     l.brightness === 1 &&
     l.contrast === 1 &&
     l.saturation === 1
-  const spread = origins?.length
-    ? {
-        x: Math.min(...origins.map((o) => o.x)),
-        y: Math.min(...origins.map((o) => o.y)),
-        width: Math.max(...origins.map((o) => o.x)) - Math.min(...origins.map((o) => o.x)) + r.w,
-        height: Math.max(...origins.map((o) => o.y)) - Math.min(...origins.map((o) => o.y)) + r.h
-      }
-    : null
   const image =
     crop && natural ? (
       // la parte ritagliata è il viewBox di un svg annidato che contiene l'immagine intera
@@ -875,11 +870,6 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         filter={tile ? (origins ? undefined : tileFilter) : filter}
       />
     )
-  const tileImages = origins?.map((o, i) => (
-    <g key={i} transform={`translate(${o.x} ${o.y})`}>
-      {image}
-    </g>
-  ))
   return (
     <>
       <defs>
@@ -925,12 +915,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         {/* "lascia uscire": la parte fuori dal riquadro resta visibile (la carta ritaglia comunque) */}
         <g clipPath={l.fit === 'overflow' ? undefined : `url(#${id}-clip)`}>
           {tile && origins ? (
-            // gli sfondi sotto, le immagini sopra, ogni piastrella con i suoi elementi (con <use>
-            // l'app a volte non ridisegnava parte delle piastrelle). Le regolazioni valgono una
-            // volta sola per tutte le immagini: un filtro per piastrella nel PDF diventerebbe
-            // un'immagine per piastrella. La sola tinta si stende con una maschera, che nel PDF
-            // resta vettoriale (il filtro diventerebbe un'immagine a 300 dpi grande quanto il
-            // livello)
+            // gli sfondi sotto, le immagini sopra, ogni piastrella con i suoi elementi
             <g transform={flip}>
               <g transform={turn}>
                 {tileBackdrop &&
@@ -939,20 +924,14 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
                       <SvgBackdrop box={{ x: 0, y: 0, w: r.w, h: r.h }} backdrop={tileBackdrop} />
                     </g>
                   ))}
-                <g filter={tintOnly ? undefined : filter}>{tileImages}</g>
-                {tintOnly && spread && (
-                  <>
-                    <mask
-                      id={`${id}-tint`}
-                      maskUnits="userSpaceOnUse"
-                      {...spread}
-                      style={{ maskType: 'alpha' }}
-                    >
-                      {tileImages}
-                    </mask>
-                    <rect {...spread} fill={l.tint!} mask={`url(#${id}-tint)`} />
-                  </>
-                )}
+                <TileImages
+                  origins={origins}
+                  url={assetUrl(res.path)}
+                  tint={tintOnly ? l.tint : null}
+                  place={place}
+                  image={image}
+                  filter={filter}
+                />
               </g>
             </g>
           ) : tile ? (
@@ -973,6 +952,54 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         </g>
       </g>
     </>
+  )
+}
+
+/**
+ * Le immagini delle piastrelle. Con la sola tinta ognuna è la stessa PNG già colorata (nel PDF
+ * entra una volta); altrimenti le regolazioni valgono una volta sola per tutte, perché un filtro
+ * per piastrella nel PDF diventerebbe un'immagine per piastrella.
+ */
+function TileImages({
+  origins,
+  url,
+  tint,
+  place,
+  image,
+  filter
+}: {
+  origins: { x: number; y: number }[]
+  url: string
+  tint: string | null
+  place: { x: number; y: number; width: number; height: number }
+  image: React.JSX.Element
+  filter: string | undefined
+}): React.JSX.Element {
+  const tinted = useTintedImage(url, tint, place.width, place.height)
+  if (tinted)
+    return (
+      <>
+        {origins.map((o, i) => (
+          <image
+            key={i}
+            href={tinted}
+            x={o.x + place.x}
+            y={o.y + place.y}
+            width={place.width}
+            height={place.height}
+            preserveAspectRatio="none"
+          />
+        ))}
+      </>
+    )
+  return (
+    <g filter={filter}>
+      {origins.map((o, i) => (
+        <g key={i} transform={`translate(${o.x} ${o.y})`}>
+          {image}
+        </g>
+      ))}
+    </g>
   )
 }
 

@@ -10,13 +10,13 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Fixed
 
-- **Repeat (tile) in PDF**: the texture came out blurred and with shapes larger than on screen, because Chromium turned the repeated image into a 72 dpi picture. Tiles are now drawn one by one and stay vector; a tint is applied with a mask, so the PDF does not grow. With very small tiles (over 1,500 in a layer) Stella keeps the previous way.
+- **Repeat (tile) in PDF**: the texture came out blurred and with shapes larger than on screen, because Chromium turned the repeated image into a 72 dpi picture. Tiles are now drawn one by one; a tinted image becomes a single 600 dpi PNG, stored once in the PDF and repeated, so the file gets smaller and macOS Preview shows every tile. With very small tiles (over 1,500 in a layer) Stella keeps the previous way.
 
 ### Italiano
 
 #### Corretto
 
-- **Ripeti (texture) nel PDF**: la texture usciva sfocata e con le forme più grandi che a schermo, perché Chromium trasformava l'immagine ripetuta in una figura a 72 dpi. Ora le piastrelle vengono disegnate una per una e restano vettoriali; la tinta si applica con una maschera, quindi il PDF non diventa più pesante. Con piastrelle molto piccole (oltre 1.500 in un livello) resta il modo di prima.
+- **Ripeti (texture) nel PDF**: la texture usciva sfocata e con le forme più grandi che a schermo, perché Chromium trasformava l'immagine ripetuta in una figura a 72 dpi. Ora le piastrelle vengono disegnate una per una; un'immagine con la tinta diventa una sola PNG a 600 dpi, salvata una volta nel PDF e ripetuta, così il file è più leggero e Anteprima di macOS mostra tutte le piastrelle. Con piastrelle molto piccole (oltre 1.500 in un livello) resta il modo di prima.
 
 ## 1.15.0-beta.4
 
