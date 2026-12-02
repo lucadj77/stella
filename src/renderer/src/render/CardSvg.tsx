@@ -875,6 +875,11 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         filter={tile ? (origins ? undefined : tileFilter) : filter}
       />
     )
+  const tileImages = origins?.map((o, i) => (
+    <g key={i} transform={`translate(${o.x} ${o.y})`}>
+      {image}
+    </g>
+  ))
   return (
     <>
       <defs>
@@ -882,17 +887,6 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
           <rect x={l.x} y={l.y} width={l.w} height={l.h} rx={l.radius} />
         </clipPath>
         {adjusted && <ImageFilter id={`${id}-fx`} layer={l} />}
-        {tile && origins && (
-          // una piastrella, ripetuta con <use> una per una: resta vettoriale anche nel PDF
-          <>
-            {tileBackdrop && (
-              <g id={`${id}-cellbg`}>
-                <SvgBackdrop box={{ x: 0, y: 0, w: r.w, h: r.h }} backdrop={tileBackdrop} />
-              </g>
-            )}
-            <g id={`${id}-cell`}>{image}</g>
-          </>
-        )}
         {tile && !origins && (
           // la piastrella parte dalla posizione dell'immagine allineata e si ripete in ogni verso
           <pattern
@@ -931,19 +925,21 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         {/* "lascia uscire": la parte fuori dal riquadro resta visibile (la carta ritaglia comunque) */}
         <g clipPath={l.fit === 'overflow' ? undefined : `url(#${id}-clip)`}>
           {tile && origins ? (
-            // gli sfondi sotto, le immagini sopra. Le regolazioni valgono una volta sola per tutte
-            // le immagini: un filtro per piastrella nel PDF diventerebbe un'immagine per
-            // piastrella. La sola tinta si stende con una maschera, che nel PDF resta vettoriale
-            // (il filtro diventerebbe un'immagine a 300 dpi grande quanto il livello)
+            // gli sfondi sotto, le immagini sopra, ogni piastrella con i suoi elementi (con <use>
+            // l'app a volte non ridisegnava parte delle piastrelle). Le regolazioni valgono una
+            // volta sola per tutte le immagini: un filtro per piastrella nel PDF diventerebbe
+            // un'immagine per piastrella. La sola tinta si stende con una maschera, che nel PDF
+            // resta vettoriale (il filtro diventerebbe un'immagine a 300 dpi grande quanto il
+            // livello)
             <g transform={flip}>
               <g transform={turn}>
                 {tileBackdrop &&
-                  origins.map((o, i) => <use key={i} href={`#${id}-cellbg`} x={o.x} y={o.y} />)}
-                <g id={`${id}-tiles`} filter={tintOnly ? undefined : filter}>
-                  {origins.map((o, i) => (
-                    <use key={i} href={`#${id}-cell`} x={o.x} y={o.y} />
+                  origins.map((o, i) => (
+                    <g key={i} transform={`translate(${o.x} ${o.y})`}>
+                      <SvgBackdrop box={{ x: 0, y: 0, w: r.w, h: r.h }} backdrop={tileBackdrop} />
+                    </g>
                   ))}
-                </g>
+                <g filter={tintOnly ? undefined : filter}>{tileImages}</g>
                 {tintOnly && spread && (
                   <>
                     <mask
@@ -952,7 +948,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
                       {...spread}
                       style={{ maskType: 'alpha' }}
                     >
-                      <use href={`#${id}-tiles`} />
+                      {tileImages}
                     </mask>
                     <rect {...spread} fill={l.tint!} mask={`url(#${id}-tint)`} />
                   </>

@@ -4,7 +4,7 @@
 // vettoriali; oltre un certo numero si torna al pattern, che a schermo regge meglio.
 
 /** Oltre questo numero di piastrelle si usa il pattern */
-export const MAX_TILES = 2500
+export const MAX_TILES = 1500
 
 interface Box {
   x: number
