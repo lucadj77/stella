@@ -327,6 +327,22 @@ export function usesRandom(text: string): boolean {
   return /\b(?:RAND|RANDBETWEEN|DEAL)\s*\(|\{\s*cell\.random\s*\}/i.test(text)
 }
 
+/** Icone di un testo per COUNTICONS: {nome}, {nome*3}, {nome*campo}, anche con attributi */
+export function countIcons(text: string, fields: Record<string, string> = {}): number {
+  let n = 0
+  for (const m of text.matchAll(/(?<!\\)\{([^{}]+)\}/g)) {
+    const [name, times] = m[1].trim().split(/\s+/)[0].split('*')
+    if (!name) continue
+    if (times === undefined) {
+      n++
+      continue
+    }
+    const k = readNumber(times) ?? readNumber(fields[times] ?? '')
+    if (k !== null && k > 0) n += Math.floor(k)
+  }
+  return n
+}
+
 /** Funzioni disponibili; gli argomenti si valutano solo se servono (IF non calcola il ramo scartato) */
 const FUNCTIONS: Record<string, Fn> = {
   IF: (a) => {
@@ -588,6 +604,12 @@ const FUNCTIONS: Record<string, Fn> = {
         return m !== null && m === n
       })
   },
+  /**
+   * Quante icone ci sono in un testo: ogni {nome} conta uno, {nome*3} tre, {nome*forza} quanto vale
+   * il campo forza. COUNTICONS("{fuoco}{acqua*2}") = 3. Conta i richiami tra graffe, quindi anche
+   * una variabile di testo; \{ è una graffa scritta e non conta
+   */
+  COUNTICONS: (a, fields) => countIcons(toText(a[0]?.() ?? ''), fields),
   /** Quante volte compare un testo: COUNTIN({risorse}; "legno") */
   COUNTIN: (a) => {
     const text = toText(a[0]()).toLowerCase()

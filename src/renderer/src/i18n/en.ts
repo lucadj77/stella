@@ -777,7 +777,7 @@ export const en = {
   'layerType.image': 'Image',
   'layerType.shape': 'Shape',
   'source.formulaHelp':
-    'Start with = for an Excel-style expression: =IF({strength}>3; "Strong"; "Weak"). Functions: IF, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (how many times a text contains another: COUNTIN({cost}; "gold")), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & joins text. The fx button builds the formula step by step.',
+    'Start with = for an Excel-style expression: =IF({strength}>3; "Strong"; "Weak"). Functions: IF, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (how many times a text contains another: COUNTIN({cost}; "gold")), COUNTICONS (how many icons a text holds, {fire*3} counts 3), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & joins text. The fx button builds the formula step by step.',
   'source.formulaError': 'Formula error: {error}',
   'source.formulaPreviewDefaults': 'With the template values: {value}',
   'source.computedHint': 'Calculated by the formula above',
@@ -819,6 +819,9 @@ export const en = {
   'variants.addColumn': '+ Layer…',
   'variants.addColumnHint': 'Show a column to change this layer in the variants',
   'variants.open': 'Open',
+  'variants.rename': 'Rename',
+  'variants.renameHint':
+    'Change the name of the variant, also in the sets and components that use it (double-click the name)',
   'variants.openHint': 'Open this variant in the editor',
   'variants.baseHint': 'The template the variants come from',
   'variants.delete': 'Delete this variant',
@@ -997,6 +1000,7 @@ export const en = {
   'prop.underline': 'Underline',
   'prop.strike': 'Strikethrough',
   'prop.wrap': 'Wrap lines',
+  'prop.balance': 'Balance lines',
   'imageFit.tile': 'Tile',
   'prop.imageAlign': 'Alignment',
   'prop.grayscale': 'Grayscale',
@@ -1541,6 +1545,7 @@ export const en = {
   'markupHelp.attr.lower': 'lowercase',
   'markupHelp.attr.smallcaps': 'Small capitals',
   'markupHelp.attr.nowrap': 'Never breaks across lines',
+  'markupHelp.attr.balance': 'Paragraph lines of similar length when it wraps',
   'markupHelp.attr.left': 'Paragraph aligned left',
   'markupHelp.attr.center': 'Paragraph centered',
   'markupHelp.attr.right': 'Paragraph aligned right',
@@ -2808,6 +2813,7 @@ export const en = {
   'help.fn.PICK':
     'The nth item of a list, starting again after the last; a single text with commas is a list',
   'help.fn.COUNTIN': 'How many times a text contains another: COUNTIN({cost}; "gold")',
+  'help.fn.COUNTICONS': 'How many icons a text holds: {fire} counts 1, {fire*3} counts 3',
   'help.fn.INLIST':
     'True if the value is in the list; 1-5 stands for every number from 1 to 5: INLIST({cell.index}; "3, 8, 11")',
   'help.fn.CELLNUMBER':
@@ -2832,6 +2838,7 @@ export const en = {
   'help.ex.MOD': '=MOD({strength}; 3) → 1',
   'help.ex.PICK': '=PICK({strength}; "sword"; "shield"; "hand") → sword',
   'help.ex.COUNTIN': '=COUNTIN({cost}; "gold") → 2',
+  'help.ex.COUNTICONS': '=COUNTICONS("{fire}{water*2}") → 3',
   'help.ex.INLIST': '=INLIST({cell.index}; "2, 4, 10-12") → true in cells 2, 4, 10, 11 and 12',
   'help.fn.DEAL':
     'Deals values at random in the visible cells, each as many times as you say: a number, a range like "3-5", "2-" (at least), "-3" (at most) or empty (as needed)',
@@ -3884,6 +3891,7 @@ export const en = {
   'fx.fn.LEN': 'Length',
   'fx.fn.CONCAT': 'Join texts',
   'fx.fn.COUNTIN': 'Count occurrences',
+  'fx.fn.COUNTICONS': 'Count icons',
   'fx.fn.INLIST': 'Is in the list',
   'fx.fn.RAND': 'Random number from 0 to 1',
   'fx.fn.RANDBETWEEN': 'Random whole number',
@@ -3947,6 +3955,8 @@ export const en = {
   'fx.entry.len.hint': 'How many characters the text has',
   'fx.entry.countin': 'Count occurrences',
   'fx.entry.countin.hint': 'How many times a text contains another one',
+  'fx.entry.counticons': 'Count icons',
+  'fx.entry.counticons.hint': 'How many icons a text holds, repetitions included',
   'fx.entry.notEmpty': 'Only if not empty',
   'fx.entry.notEmpty.hint': 'Nothing when a value is empty, something else when it is there',
   'fx.entry.byRange': 'By range',

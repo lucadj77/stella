@@ -82,10 +82,10 @@ export type DocBlock = {
   /** Il blocco riparte sotto quelli messi a lato (riga <!-- clear --> prima) */
   clear?: boolean
 } & (
-  | { kind: 'heading'; level: HeadingLevel; text: string; align?: HAlign }
-  | { kind: 'paragraph'; text: string; align?: HAlign }
+  | { kind: 'heading'; level: HeadingLevel; text: string; align?: HAlign; balance?: boolean }
+  | { kind: 'paragraph'; text: string; align?: HAlign; balance?: boolean }
   | { kind: 'list'; items: DocListItem[] }
-  | { kind: 'quote'; text: string; align?: HAlign }
+  | { kind: 'quote'; text: string; align?: HAlign; balance?: boolean }
   | {
       kind: 'table'
       /** Vuota in una tabella senza intestazione (le proprietà del documento) */
@@ -619,16 +619,19 @@ const PARA_ALIGNS: readonly string[] = ['left', 'center', 'right', 'justify']
  * `{.flavor center} Testo`. L'allineamento va al blocco; stili e altri attributi valgono per
  * tutto il testo, che diventa `[Testo]{.flavor}`.
  */
-export function leadingAttrs(text: string): { text: string; align?: HAlign } {
+export function leadingAttrs(text: string): { text: string; align?: HAlign; balance?: boolean } {
   const m = /^\{([^{}\n]*)\}[ \t]*/.exec(text)
   if (!m || !looksLikeAttrs(m[1])) return { text }
   const tokens = m[1].trim().split(/\s+/)
   const align = tokens.filter((tk) => PARA_ALIGNS.includes(tk)).pop() as HAlign | undefined
-  const rest = tokens.filter((tk) => !PARA_ALIGNS.includes(tk))
+  // {balance}: righe di lunghezza simile, come l'allineamento vale per il blocco
+  const balance = tokens.includes('balance')
+  const rest = tokens.filter((tk) => !PARA_ALIGNS.includes(tk) && tk !== 'balance')
   const body = text.slice(m[0].length)
   return {
     text: rest.length && body ? `[${body}]{${rest.join(' ')}}` : body,
-    ...(align ? { align } : null)
+    ...(align ? { align } : null),
+    ...(balance ? { balance } : null)
   }
 }
 

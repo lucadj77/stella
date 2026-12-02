@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { isValidTemplateName, walkLayers } from '../../../shared/model/normalize'
 import { patchLayer } from '../../../shared/model/edit'
 import {
@@ -49,6 +49,7 @@ export default function VariantsDialog({
   onDelete,
   onDetach,
   onReorder,
+  onRename,
   onClose
 }: {
   base: Template
@@ -64,6 +65,8 @@ export default function VariantsDialog({
   onDetach(name: string): void
   /** Nuovo ordine delle varianti, per nome */
   onReorder(names: string[]): void
+  /** Nuovo nome di una variante, anche nei set e nelle carte che la usano */
+  onRename(from: string, to: string): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -72,6 +75,27 @@ export default function VariantsDialog({
   const [picking, setPicking] = useState<{ variant: string; column: Column } | null>(null)
   // la variante selezionata: Canc la elimina
   const [selected, setSelected] = useState<string | null>(null)
+  // la variante di cui si sta cambiando il nome, con il nome scritto finora
+  const [renaming, setRenaming] = useState<{ from: string; to: string } | null>(null)
+  const renameError = (from: string, to: string): string | null =>
+    !to.trim() || to.trim() === from
+      ? null
+      : !isValidTemplateName(to.trim())
+        ? t('newTemplate.invalidName')
+        : names.includes(to.trim())
+          ? t('newTemplate.exists')
+          : null
+  // Invio o uscita dal campo applicano, Esc annulla; un nome vuoto o non valido lascia il vecchio
+  // Esc toglie il campo: un blur che arriva dopo non deve applicare il nome scritto
+  const cancelled = useRef(false)
+  const applyRename = (): void => {
+    if (!renaming || cancelled.current) return
+    const to = renaming.to.trim()
+    setRenaming(null)
+    if (!to || to === renaming.from || renameError(renaming.from, to)) return
+    onRename(renaming.from, to)
+    if (selected === renaming.from) setSelected(to)
+  }
   const menu = useContextMenu()
   const order = variants.map((v) => v.name)
   const move = (from: number, to: number): void => {
@@ -81,6 +105,11 @@ export default function VariantsDialog({
   const drag = useDragReorder(move)
   const rowMenu = (v: Template, i: number): Parameters<typeof menu.open>[1] => [
     { label: t('variants.open'), title: t('variants.openHint'), onClick: () => onOpen(v.name) },
+    {
+      label: t('variants.rename'),
+      title: t('variants.renameHint'),
+      onClick: () => setRenaming({ from: v.name, to: v.name })
+    },
     'sep',
     { label: t('variants.up'), disabled: i === 0, onClick: () => move(i, i - 1) },
     {
@@ -313,7 +342,45 @@ export default function VariantsDialog({
                         ⠿
                       </span>
                       {thumb(v)}
-                      <span className="variant-name">{v.name}</span>
+                      {renaming?.from === v.name ? (
+                        <span className="variant-rename">
+                          <input
+                            autoFocus
+                            value={renaming.to}
+                            aria-label={t('variants.rename')}
+                            aria-invalid={!!renameError(v.name, renaming.to)}
+                            onFocus={(e) => {
+                              cancelled.current = false
+                              e.currentTarget.select()
+                            }}
+                            onChange={(e) => setRenaming({ from: v.name, to: e.target.value })}
+                            onBlur={applyRename}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault()
+                                applyRename()
+                              } else if (e.key === 'Escape') {
+                                // Esc chiude solo il campo, non la finestra
+                                e.preventDefault()
+                                e.stopPropagation()
+                                cancelled.current = true
+                                setRenaming(null)
+                              }
+                            }}
+                          />
+                          {renameError(v.name, renaming.to) && (
+                            <span className="field-error">{renameError(v.name, renaming.to)}</span>
+                          )}
+                        </span>
+                      ) : (
+                        <span
+                          className="variant-name"
+                          title={t('variants.renameHint')}
+                          onDoubleClick={() => setRenaming({ from: v.name, to: v.name })}
+                        >
+                          {v.name}
+                        </span>
+                      )}
                     </span>
                   </th>
                   {columns.map((c) => cell(v, c))}
@@ -343,6 +410,14 @@ export default function VariantsDialog({
                       onClick={() => onOpen(v.name)}
                     >
                       {t('variants.open')}
+                    </button>
+                    <button
+                      type="button"
+                      className="small-btn"
+                      title={t('variants.renameHint')}
+                      onClick={() => setRenaming({ from: v.name, to: v.name })}
+                    >
+                      {t('variants.rename')}
                     </button>
                     <button
                       type="button"

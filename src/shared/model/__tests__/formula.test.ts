@@ -100,4 +100,13 @@ describe('MOD e PICK', () => {
     expect(evaluateFormula('=PICK(4; "a"; "b"; "c")', {}).value).toBe('a')
     expect(evaluateFormula('=PICK({n}; {lista})', { n: '3', lista: 'a, b, c' }).value).toBe('c')
   })
+
+  it('COUNTICONS conta le icone, con le ripetizioni', () => {
+    expect(evaluateFormula('=COUNTICONS("{fuoco}{acqua}")', {}).value).toBe('2')
+    expect(evaluateFormula('=COUNTICONS("{fuoco*3} e {acqua tint=red}")', {}).value).toBe('4')
+    expect(evaluateFormula('=COUNTICONS("{fuoco*forza}")', { forza: '2' }).value).toBe('2')
+    expect(evaluateFormula('=COUNTICONS("\\{fuoco} {acqua}")', {}).value).toBe('1')
+    expect(evaluateFormula('=COUNTICONS({seq})', { seq: '{a}{b}{c}{d}' }).value).toBe('4')
+    expect(evaluateFormula('=COUNTICONS("")', {}).value).toBe('0')
+  })
 })

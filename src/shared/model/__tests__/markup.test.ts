@@ -249,4 +249,12 @@ describe('porzioni da non spezzare', () => {
       attrs: { nowrap: true }
     })
   })
+
+  it('legge {balance} come attributo del paragrafo', () => {
+    expect(parseAttrs('balance').attrs.balance).toBe(true)
+    expect(parseAttrs('balance').problems).toEqual([])
+    expect(serializeAttrs({ styles: [], balance: true, align: 'center' })).toBe('center balance')
+    const p = parseMarkup('{center balance} {fuoco}{acqua}')
+    expect(p.blocks[0].attrs).toMatchObject({ align: 'center', balance: true })
+  })
 })

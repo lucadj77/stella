@@ -786,7 +786,7 @@ export const it: Record<MessageKey, string> = {
   'layerType.image': 'Immagine',
   'layerType.shape': 'Forma',
   'source.formulaHelp':
-    'Inizia con = per un\'espressione come in Excel: =IF({forza}>3; "Forte"; "Debole"). Funzioni: IF, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (quante volte un testo ne contiene un altro: COUNTIN({costo}; "oro")), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & unisce i testi. Il tasto fx costruisce la formula passo per passo.',
+    'Inizia con = per un\'espressione come in Excel: =IF({forza}>3; "Forte"; "Debole"). Funzioni: IF, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (quante volte un testo ne contiene un altro: COUNTIN({costo}; "oro")), COUNTICONS (quante icone ci sono in un testo, {fuoco*3} conta 3), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & unisce i testi. Il tasto fx costruisce la formula passo per passo.',
   'source.formulaError': 'Errore nella formula: {error}',
   'source.formulaPreviewDefaults': 'Con i valori del template: {value}',
   'source.computedHint': 'Calcolato dalla formula sopra',
@@ -828,6 +828,9 @@ export const it: Record<MessageKey, string> = {
   'variants.addColumn': '+ Livello…',
   'variants.addColumnHint': 'Mostra una colonna per cambiare questo livello nelle varianti',
   'variants.open': 'Apri',
+  'variants.rename': 'Rinomina',
+  'variants.renameHint':
+    'Cambia il nome della variante, anche nei set e nei componenti che la usano (doppio clic sul nome)',
   'variants.openHint': "Apri questa variante nell'editor",
   'variants.baseHint': 'Il template da cui vengono le varianti',
   'variants.delete': 'Elimina questa variante',
@@ -1010,6 +1013,7 @@ export const it: Record<MessageKey, string> = {
   'prop.underline': 'Sottolineato',
   'prop.strike': 'Barrato',
   'prop.wrap': 'A capo automatico',
+  'prop.balance': 'Righe bilanciate',
   'imageFit.tile': 'Ripeti',
   'prop.imageAlign': 'Allineamento',
   'prop.grayscale': 'Scala di grigi',
@@ -1566,6 +1570,7 @@ export const it: Record<MessageKey, string> = {
   'markupHelp.attr.lower': 'tutto minuscolo',
   'markupHelp.attr.smallcaps': 'Maiuscoletto',
   'markupHelp.attr.nowrap': 'Non va mai a capo',
+  'markupHelp.attr.balance': 'Righe del paragrafo di lunghezza simile quando va a capo',
   'markupHelp.attr.left': 'Paragrafo allineato a sinistra',
   'markupHelp.attr.center': 'Paragrafo centrato',
   'markupHelp.attr.right': 'Paragrafo allineato a destra',
@@ -2848,6 +2853,7 @@ export const it: Record<MessageKey, string> = {
   'help.fn.PICK':
     "L'n-esima voce di un elenco, ricominciando dopo l'ultima; un solo testo con le virgole è un elenco",
   'help.fn.COUNTIN': 'Quante volte un testo ne contiene un altro: COUNTIN({costo}; "oro")',
+  'help.fn.COUNTICONS': 'Quante icone ci sono in un testo: {fuoco} conta 1, {fuoco*3} conta 3',
   'help.fn.INLIST':
     'Vero se il valore è nell\'elenco; 1-5 vale per tutti i numeri da 1 a 5: INLIST({cell.index}; "3, 8, 11")',
   'help.fn.CELLNUMBER':
@@ -2872,6 +2878,7 @@ export const it: Record<MessageKey, string> = {
   'help.ex.MOD': '=MOD({forza}; 3) → 1',
   'help.ex.PICK': '=PICK({forza}; "spada"; "scudo"; "mano") → spada',
   'help.ex.COUNTIN': '=COUNTIN({costo}; "oro") → 2',
+  'help.ex.COUNTICONS': '=COUNTICONS("{fuoco}{acqua*2}") → 3',
   'help.ex.INLIST': '=INLIST({cell.index}; "2, 4, 10-12") → vero nelle caselle 2, 4, 10, 11 e 12',
   'help.fn.DEAL':
     'Distribuisce a caso dei valori nelle caselle visibili, ognuno quante volte dici: un numero, un intervallo come "3-5", "2-" (almeno), "-3" (al massimo) o vuoto (quanti servono)',
@@ -3936,6 +3943,7 @@ export const it: Record<MessageKey, string> = {
   'fx.fn.LEN': 'Lunghezza',
   'fx.fn.CONCAT': 'Unisci testi',
   'fx.fn.COUNTIN': 'Conta le ripetizioni',
+  'fx.fn.COUNTICONS': 'Conta le icone',
   'fx.fn.INLIST': "È nell'elenco",
   'fx.fn.RAND': 'Numero a caso da 0 a 1',
   'fx.fn.RANDBETWEEN': 'Numero intero a caso',
@@ -3999,6 +4007,8 @@ export const it: Record<MessageKey, string> = {
   'fx.entry.len.hint': 'Quanti caratteri ha il testo',
   'fx.entry.countin': 'Conta le ripetizioni',
   'fx.entry.countin.hint': 'Quante volte un testo ne contiene un altro',
+  'fx.entry.counticons': 'Conta le icone',
+  'fx.entry.counticons.hint': 'Quante icone ci sono in un testo, ripetizioni comprese',
   'fx.entry.notEmpty': 'Solo se non vuoto',
   'fx.entry.notEmpty.hint': "Niente quando un valore è vuoto, altro quando c'è",
   'fx.entry.byRange': 'Per fasce',

@@ -320,7 +320,9 @@ export default function AnatomyDiagram({
                 fontSize: font * ZOOM,
                 lineHeight: LINE,
                 textAlign: side === 'left' ? 'right' : 'left',
-                color: 'inherit'
+                color: 'inherit',
+                // etichette su più righe di lunghezza simile
+                ...({ textWrap: 'balance' } as React.CSSProperties)
               }}
             >
               <MarkupInline text={p.label} unit={ZOOM} />

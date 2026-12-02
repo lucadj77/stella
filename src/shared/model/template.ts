@@ -180,6 +180,11 @@ export interface TextLayer extends LayerBase {
   /** A capo automatico; senza, ogni paragrafo resta su una riga */
   wrap: boolean
   /**
+   * Righe bilanciate: andando a capo le righe hanno più o meno la stessa lunghezza (5 icone in un
+   * riquadro largo 3 danno 3+2, 4 danno 2+2). Vale solo con wrap; il browser bilancia fino a 6 righe
+   */
+  balance: boolean
+  /**
    * Testo nelle altre lingue del progetto (lingua → testo), per i livelli con fonte fissa: una
    * lingua che manca o un testo vuoto usano `text`. Vedi model/language.ts
    */

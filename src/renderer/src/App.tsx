@@ -4472,6 +4472,7 @@ function App(): React.JSX.Element {
                                 onDelete={(name) => void deleteTemplate(name)}
                                 onDetach={(name) => void detachTemplate(name)}
                                 onReorder={(names) => orderVariants(base.name, names)}
+                                onRename={renameTemplateTo}
                                 onClose={() => {
                                   setVariantsFor(null)
                                   setEditorRev((r) => r + 1)

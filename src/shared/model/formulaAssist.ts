@@ -60,6 +60,7 @@ export const FUNCTION_SPECS: Record<string, FunctionSpec> = {
   LEN: { args: [a('text', 'text')] },
   CONCAT: { args: [a('text', 'text')], variadic: true, min: 1 },
   COUNTIN: { args: [a('text', 'text'), a('wanted', 'text')] },
+  COUNTICONS: { args: [a('text', 'text')] },
   INLIST: { args: [a('value', 'value'), a('list', 'text')], variadic: true, min: 2 },
   RAND: { args: [] },
   RANDBETWEEN: { args: [a('lowest', 'number'), a('highest', 'number')] }
@@ -174,7 +175,8 @@ export const CATALOG: Record<FormulaCategory, CatalogEntry[]> = {
     { id: 'upper', fn: 'UPPER', make: () => call('UPPER', E) },
     { id: 'lower', fn: 'LOWER', make: () => call('LOWER', E) },
     { id: 'len', fn: 'LEN', make: () => call('LEN', E) },
-    { id: 'countin', fn: 'COUNTIN', make: () => call('COUNTIN', E, E) }
+    { id: 'countin', fn: 'COUNTIN', make: () => call('COUNTIN', E, E) },
+    { id: 'counticons', fn: 'COUNTICONS', make: () => call('COUNTICONS', E) }
   ],
   recipes: [
     everyN,

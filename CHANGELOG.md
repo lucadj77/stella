@@ -4,6 +4,26 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.15.0-beta.4
+
+### English
+
+#### New
+
+- **Balanced lines**: a new **Balance lines** option for text layers (under Advanced) makes wrapped lines roughly the same length. In a box three icons wide, four icons go on two lines of two and five on three above and two below, with no formula. It works on words too. New text layers have it on; layers made before keep their look until you turn it on.
+- **`{balance}`** at the start of a paragraph balances its lines in component texts and in documents, also inside a style. Document headings, anatomy labels and setup texts are always balanced.
+- **COUNTICONS**: a new formula function that counts the icons in a text, repetitions included: `=COUNTICONS("{fire}{water*2}")` gives 3.
+- **Rename variants**: in the variants window, **Rename** (or a double-click on the name) changes a variant's name, also in the sets, in the components' **template** column and in saved generations.
+
+### Italiano
+
+#### Novità
+
+- **Righe bilanciate**: la nuova opzione **Righe bilanciate** dei livelli di testo (in Avanzate) fa sì che le righe che vanno a capo abbiano più o meno la stessa lunghezza. In un riquadro largo tre icone, quattro icone vanno su due righe da due e cinque su tre sopra e due sotto, senza formule. Vale anche per le parole. I livelli di testo nuovi la hanno attiva; quelli creati prima restano come sono finché non la si accende.
+- **`{balance}`** all'inizio di un paragrafo ne bilancia le righe nei testi dei componenti e nei documenti, anche dentro uno stile. I titoli dei documenti, le etichette dell'anatomia e i testi dello schema del tavolo sono sempre bilanciati.
+- **COUNTICONS**: una nuova funzione delle formule che conta le icone di un testo, ripetizioni comprese: `=COUNTICONS("{fuoco}{acqua*2}")` dà 3.
+- **Rinomina delle varianti**: nella finestra delle varianti, **Rinomina** (o un doppio clic sul nome) cambia il nome di una variante, anche nei set, nella colonna **template** dei componenti e nelle generazioni salvate.
+
 ## 1.15.0-beta.3
 
 ### English

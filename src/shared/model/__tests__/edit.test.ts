@@ -484,4 +484,16 @@ describe('contenuto della griglia dalla lista', () => {
     // il resto del gruppo non si sposta
     expect(kept).toMatchObject({ x: before.x, y: before.y })
   })
+
+  it('i testi nuovi nascono con le righe bilanciate, quelli letti dal file no', () => {
+    const l = newLayer(base, 'text')
+    expect(l.type === 'text' && l.balance).toBe(true)
+    const old = normalizeTemplate({
+      name: 'v',
+      width: 63,
+      height: 88,
+      front: [{ type: 'text', name: 't', text: 'x' }]
+    } as never).front[0]
+    expect(old.type === 'text' && old.balance).toBe(false)
+  })
 })
