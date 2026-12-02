@@ -2291,7 +2291,7 @@ export const it: Record<MessageKey, string> = {
   'documents.setupFrom': 'Parte da',
   'documents.setupTo': 'Arriva a',
   'documents.setupAttachHint':
-    'Lascia un estremo della freccia su un elemento per agganciarla: la freccia lo segue quando si sposta.',
+    'Lascia un estremo della freccia su un elemento per agganciarla nel punto in cui la lasci: la freccia lo segue quando si sposta. Con Alt la freccia resta libera.',
   'documents.setupName': 'Nome',
   'documents.setupNameHint':
     'Nome usato dalle frecce e dai segnalini messi su una plancia (lettere, cifre, - e _)',
@@ -2356,6 +2356,10 @@ export const it: Record<MessageKey, string> = {
     "Sotto tutti gli altri elementi. L'ordine si cambia anche trascinando nel pannello dei livelli",
   'documents.blockWidth': 'Larghezza (% riga)',
   'documents.blockFont': 'Didascalie (%)',
+  'documents.labelWidth': 'Larghezza didascalia (mm, 0 = automatica)',
+  'documents.anatomyLabels': 'Larghezza etichette (mm)',
+  'documents.anatomyLabelsHint':
+    'Larghezza di tutte le etichette; vuoto = 42 mm. Su una pagina stretta le etichette si riducono comunque per starci.',
   'documents.blockSizeHint':
     'Nel documento il disegno occupa al massimo questa parte della larghezza della riga; le didascalie mantengono la dimensione scelta qui.',
   'documents.pickCard': 'Scegli un componente',

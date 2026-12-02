@@ -690,4 +690,10 @@ describe('headingAttrs', () => {
     })
     expect(p).toMatchObject({ kind: 'paragraph', text: 'Testo', balance: true })
   })
+
+  it("legge e scrive la larghezza delle etichette dell'anatomia", () => {
+    const [b] = parseDocument('```anatomy\ncard: Eroi/1\nlabels: 60\n- nome: Il nome\n```')
+    expect(b).toMatchObject({ kind: 'anatomy', labels: 60, bad: [] })
+    expect(anatomySource('Eroi/1', [], false, { labels: 60 })).toContain('labels: 60')
+  })
 })

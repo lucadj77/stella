@@ -29,6 +29,7 @@ import { useBoundCard } from './useBoundCard'
 import {
   DECK_LAYERS,
   DECK_STEP,
+  arrowLabelWidth,
   cardLabelPlace,
   itemCardSize,
   spreadCards,
@@ -247,7 +248,7 @@ function CardLabel({
   font: number
 }): React.JSX.Element | null {
   if (!it.label) return null
-  const p = cardLabelPlace(box, it.labelAt, it.label, font)
+  const p = cardLabelPlace(box, it.labelAt, it.label, font, it.labelWidth)
   return <Label x={p.x} y={p.y} w={p.w} font={font} text={it.label} align={p.align} />
 }
 
@@ -629,9 +630,9 @@ function Item({
           ))}
           {it.label && (
             <Label
-              x={mid.x - 25}
+              x={mid.x - arrowLabelWidth(it.labelWidth) / 2}
               y={mid.y - (font * LINE) / 2}
-              w={50}
+              w={arrowLabelWidth(it.labelWidth)}
               font={font}
               text={it.label}
               background

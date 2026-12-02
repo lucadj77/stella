@@ -134,6 +134,31 @@ describe('file, mani, caselle e frecce agganciate', () => {
     expect(a.x2).toBeCloseTo(98.5)
   })
 
+  it("aggancia la freccia al punto scelto dell'elemento", () => {
+    const s = setup('zone 0,0 20x20 name=a\nzone 100,0 20x20 name=b\narrow @a:50%,0% -> @b:0%,100%')
+    const v = setupView(s, sets, templates, 1000, 3)
+    const a = v.items![2]
+    expect(a).toMatchObject({ kind: 'arrow', x: 10, y: 0, x2: 100, y2: 20 })
+    expect(setupSource(s)).toContain('arrow @a:50%,0% -> @b:0%,100%')
+  })
+
+  it('usa la larghezza scelta per ogni didascalia (labelwidth)', () => {
+    const s = setup(
+      'card set/1 0,0 labelwidth=80 "Didascalia"\narrow 0,0 -> 50,0 labelwidth=30 "Freccia"'
+    )
+    expect(s.items[0]).toMatchObject({ labelWidth: 80 })
+    expect(s.items[1]).toMatchObject({ labelWidth: 30 })
+    const src = setupSource(s)
+    expect(src).toContain('labelwidth=80')
+    expect(src).toContain('labelwidth=30')
+    const box = { x: 0, y: 0, w: 20, h: 30 }
+    expect(cardLabelPlace(box, undefined, 'x', 3, 80)).toMatchObject({ x: -30, w: 80 })
+    expect(cardLabelPlace(box, 'right', 'x', 3, 80).w).toBe(80)
+    expect(cardLabelPlace(box, undefined, 'x', 3).w).toBe(50)
+    // la larghezza generale vale solo per l'anatomia
+    expect(setup('labels: 60').bad.length).toBe(1)
+  })
+
   it('mette su una casella anche immagini e forme, con il centro', () => {
     const s = setup(
       'card Plance/1 10,10 name=p\nimage cubo.png on=@p cell=2,1 width=8\nshape rect on=@p cell=1,1 10x6'

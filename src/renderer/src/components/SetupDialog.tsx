@@ -22,6 +22,7 @@ import {
   layerOrdered,
   sortByLayer,
   arrowCurve,
+  BLOCK_LABELS,
   bendTowards,
   canReorderSetupItem,
   distributeSetupItems,
@@ -52,6 +53,7 @@ import {
   SETUP_MARGIN,
   boardCells,
   cellAt,
+  inkBox,
   itemBox,
   namedItem,
   setupView,
@@ -711,9 +713,14 @@ export default function SetupDialog({
     }
     let patch: Partial<Item> | null = null
     if (d.handle === 'start' && ro.kind === 'arrow')
-      patch = { x: snap(ro.x + dx), y: snap(ro.y + dy), fromItem: undefined }
+      patch = { x: snap(ro.x + dx), y: snap(ro.y + dy), fromItem: undefined, fromAt: undefined }
     else if (d.handle === 'end' && ro.kind === 'arrow')
-      patch = { x2: snap(ro.x2 + dx), y2: snap(ro.y2 + dy), toItem: undefined }
+      patch = {
+        x2: snap(ro.x2 + dx),
+        y2: snap(ro.y2 + dy),
+        toItem: undefined,
+        toAt: undefined
+      }
     else if (d.handle === 'bend' && ro.kind === 'arrow') {
       // la maniglia va dove si vuole: lontano dalla retta curva, lungo la freccia sposta il centro;
       // vicino alla retta torna dritta
@@ -810,13 +817,26 @@ export default function SetupDialog({
     const d = drag.current
     if (d?.mode === 'item' && d.only) setSelection([d.index])
     if (d?.mode === 'item' && d.drop) setSelection(chosen.filter((k) => k !== d.index))
-    // l'estremo di una freccia lasciato su un elemento si aggancia a lui
-    if (d?.mode === 'item' && (d.handle === 'start' || d.handle === 'end')) {
+    // l'estremo di una freccia lasciato su un elemento si aggancia a lui, nel punto in cui lo si
+    // lascia; con ⌥ / Alt resta libero
+    if (d?.mode === 'item' && (d.handle === 'start' || d.handle === 'end') && !e.altKey) {
       const k = itemAt(e.clientX, e.clientY, false, d.index, true)
+      const p = toMm(e.clientX, e.clientY)
       if (k !== null) {
         const n = named(items, k)
         const key = d.handle === 'start' ? 'fromItem' : 'toItem'
-        setItems(n.items.map((it, j) => (j === d.index ? ({ ...it, [key]: n.name } as Item) : it)))
+        const atKey = d.handle === 'start' ? 'fromAt' : 'toAt'
+        const r = inkBox(placed[k], view.boxes[k], view.font)
+        const frac = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 100) / 100
+        const at =
+          p && r.w > 0 && r.h > 0
+            ? { x: frac((p.x - r.x) / r.w), y: frac((p.y - r.y) / r.h) }
+            : undefined
+        setItems(
+          n.items.map((it, j) =>
+            j === d.index ? ({ ...it, [key]: n.name, [atKey]: at } as Item) : it
+          )
+        )
       }
     }
     // lasciato sopra una casella: ci si aggancia, e la segue
@@ -1121,13 +1141,19 @@ export default function SetupDialog({
     if (k < 0) {
       const free =
         end === 'fromItem'
-          ? { x: placedSel.x, y: placedSel.y, fromItem: undefined }
-          : { x2: placedSel.x2, y2: placedSel.y2, toItem: undefined }
+          ? { x: placedSel.x, y: placedSel.y, fromItem: undefined, fromAt: undefined }
+          : { x2: placedSel.x2, y2: placedSel.y2, toItem: undefined, toAt: undefined }
       change(free)
       return
     }
     const n = named(items, k)
-    setItems(n.items.map((it, j) => (j === single ? ({ ...it, [end]: n.name } as Item) : it)))
+    // dal menu si aggancia al bordo, verso l'altro estremo
+    const at = end === 'fromItem' ? 'fromAt' : 'toAt'
+    setItems(
+      n.items.map((it, j) =>
+        j === single ? ({ ...it, [end]: n.name, [at]: undefined } as Item) : it
+      )
+    )
   }
   /** Mette il segnalino sulla casella della plancia k, o lo toglie (k = -1) */
   const putOn = (k: number): void => {
@@ -1232,6 +1258,18 @@ export default function SetupDialog({
       />
     </label>
   )
+
+  /** Larghezza della didascalia dell'elemento scelto, in mm; 0 = quella di base */
+  const labelWidthField = (value: number | undefined): React.JSX.Element =>
+    num(
+      t('documents.labelWidth'),
+      value ?? 0,
+      (n) =>
+        change({
+          labelWidth: n < BLOCK_LABELS.min ? undefined : Math.min(BLOCK_LABELS.max, n)
+        } as Partial<Item>),
+      0
+    )
 
   return (
     <Dialog title={t(initial ? 'documents.editSetup' : 'documents.insertSetup')} onClose={onClose}>
@@ -1517,6 +1555,7 @@ export default function SetupDialog({
                       </div>
                     )}
                     <p className="muted small">{t('documents.setupAttachHint')}</p>
+                    {sel.label && labelWidthField(sel.labelWidth)}
                     <div className="dialog-row">
                       {num(t('documents.setupBend'), sel.bend ?? 0, (n) =>
                         change({ bend: n ? n : undefined, ...(n ? {} : { shift: undefined }) })
@@ -1739,6 +1778,7 @@ export default function SetupDialog({
                           ]}
                         />
                       </div>
+                      {labelWidthField(sel.labelWidth)}
                     </>
                   )}
                 {sel.kind !== 'arrow' && sel.kind !== 'row' && sel.kind !== 'hand' && (

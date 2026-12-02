@@ -1225,7 +1225,7 @@ card: Characters/name=Wizard?width=50
 
 `card:` is the component, written as in component references (also with `side=back` and `width`). Each `- layer: label` line explains a layer; `(left)` or `(right)` after the name chooses the side. With **Front and back** in the window (the `sides: both` line in the text) the two faces stand side by side, with the front labels on the left and the back labels on the right; back layers are written with `(back)`, for example `- logo (back): The game logo`. Labels can use markup. A layer the template does not have is reported under the text and by `stella check`.
 
-**Width (% of line)** and **Captions (%)**, below the component choice (the `width: 60%` and `font: 90%` lines in the text), make the anatomy take at most that share of the line width and change the size of the labels relative to the base size. When the anatomy gets narrower the labels shrink first, then the component, unless it has a width written with `width=`.
+**Width (% of line)** and **Captions (%)**, below the component choice (the `width: 60%` and `font: 90%` lines in the text), make the anatomy take at most that share of the line width and change the size of the labels relative to the base size. When the anatomy gets narrower the labels shrink first, then the component, unless it has a width written with `width=`. **Label width (mm)** (the `labels: 60` line) widens or narrows all the labels together; empty means 42 mm. On a narrow page the labels still shrink to fit.
 
 Elements inside a grid can be explained too: in the list of layers they appear under the grid, with the group repeated in the cells. Next to the label, **Cell** chooses the cell the arrow points at (from 1, counting row by row), and **+ Another cell** adds a label for another cell of the same element. In the text it is `(cell 7)` after the name, as in `- token (cell 7): the treasure`; without it, the first cell. **Caption**, below the sizes, gives the anatomy a title below or above the drawing (`caption:` and `caption-position: top` lines).
 
@@ -1253,7 +1253,7 @@ Click an element to select it and drag it to move it, or use the arrow keys (1 m
 
 With several elements selected, dragging one moves them all, and the panel on the right aligns them (sides, centers) and distributes them with equal gaps horizontally or vertically; the handle at the bottom right resizes zones, shapes, texts and images (with Shift it keeps the proportions), the handles at the two ends move the ends of an arrow, and the round one in its middle curves it: it moves in any direction, away from the straight line to curve the arrow and along it to move the middle of the curve (**Curve (mm)** and **Curve shift (mm)** on the right; in the text `bend=8 shift=3`, negative to go the other way). **Arrowheads** puts the tips at the end, at the start, at both ends or nowhere (`heads=both`), and **Size (%)** makes line and tips thicker or thinner (`size=150%`); **Thickness (mm)** sets only the line (`thickness=1`). An arrow is chosen with a click near its line, a text anywhere in its lines. Components, decks, images, zones, shapes and texts have a round handle above them that rotates them around their center (with Shift in 15° steps); in the panel on the right **Rotation** takes the exact degrees and **+90°** turns by a quarter.
 
-**Attached arrows.** If you drop an end of an arrow on an element, the arrow attaches to it: it starts from the edge of the element and follows it when it moves. In the panel on the right **Starts from** and **Points to** choose the element or remove it. An attached element gets a **Name**, which you can change: the arrows that use it are updated. You can attach as many arrows as you need to the same element, and an arrow attached to a text starts from the edge of its written lines.
+**Attached arrows.** If you drop an end of an arrow on an element, the arrow attaches to it at the point where you drop it and follows the element when it moves; drag the end again to change the point. Hold Alt while dropping the end to leave the arrow free, even over an element. Attached from the menu, the arrow starts from the edge of the element, toward the other end. In the panel on the right **Starts from** and **Points to** choose the element or remove it. An attached element gets a **Name**, which you can change: the arrows that use it are updated. You can attach as many arrows as you need to the same element, and an arrow attached to a text starts from the edge of its written lines.
 
 **Elements on spaces.** An element (component, deck, image, shape, zone, text, row or hand) can sit on a space of a board in the drawing: drag it over the space, which lights up, and drop it (holding ⌥ / Alt it doesn't attach). Or, on the right, in **On a space of** choose the board, then **Row of the space** and **Column of the space**, counting from 1. The element's center goes to the center of the space and follows the board when it moves or rotates; moved by hand, it leaves the space. The board's template needs a grid layer: the first one is used.
 
@@ -1286,7 +1286,7 @@ The cards of a row or a hand are separated by commas: `Market/1-3,7,Heroes/name=
 - components, decks, rows and hands: `scale=150%` (the zoom) and `label=top|bottom|left|right`;
 - rows: `gap=` in mm and `direction=down`; hands: `spread=` in degrees;
 - all: `name=` (letters, digits, `-` and `_`) and `lock`;
-- attached arrows: `arrow @deck -> @board`, or one end attached and the other with coordinates;
+- attached arrows: `arrow @deck -> @board`, or one end attached and the other with coordinates; `@deck:30%,70%` attaches at that point of the element (from the left and from the top);
 - elements on spaces: `on=@board cell=2,3` instead of the coordinates, for example `card Tokens/1 on=@board cell=2,3` or `image icons/cube.png on=@board cell=1,1 width=8`.
 
 For example:
@@ -1302,7 +1302,7 @@ arrow @board -> 120,20 color=#e5484d line=dash "reward"
 ```
 ````
 
-`size WxH` fixes the size of the table, `width 60%` makes the drawing take at most 60% of the line and `font 90%` gives the captions 90% of the base size. Instead of an image file you can write an image variable, such as `image {coin} 270,75 width=12`. Texts and labels can use markup. Lines that are not understood and components that are not found are reported under the text and by `stella check`.
+`size WxH` fixes the size of the table, `width 60%` makes the drawing take at most 60% of the line and `font 90%` gives the captions 90% of the base size. `labelwidth=60` on a component, deck, row, hand or arrow gives its caption a width of 60 mm (**Caption width** in the element's panel; 0 goes back to the automatic one). Instead of an image file you can write an image variable, such as `image {coin} 270,75 width=12`. Texts and labels can use markup. Lines that are not understood and components that are not found are reported under the text and by `stella check`.
 
 ### 12.6 Properties and page
 
