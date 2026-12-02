@@ -257,8 +257,6 @@ export default function SetupDialog({
   // come nel documento: uno schema con il testo accanto e senza larghezza ne prende metà
   const [blockWidth, setBlockWidth] = useState(initial?.width ?? (initial?.wrap ? WRAP_WIDTH : 1))
   const [blockFont, setBlockFont] = useState(initial?.font ?? 1)
-  /** Larghezza delle didascalie in mm (labels:); null = quella di base */
-  const [blockLabels, setBlockLabels] = useState<number | null>(initial?.labels ?? null)
   const [caption, setCaption] = useState(initial?.caption ?? '')
   const [captionTop, setCaptionTop] = useState(initial?.captionTop ?? false)
   /** Testo che scorre accanto, con lo schema a sinistra o a destra */
@@ -302,7 +300,6 @@ export default function SetupDialog({
     items,
     width: blockWidth,
     font: blockFont,
-    labels: blockLabels,
     caption,
     captionTop,
     wrap,
@@ -318,7 +315,6 @@ export default function SetupDialog({
     setMargin(b.margin ?? null)
     setBlockWidth(b.width ?? 1)
     setBlockFont(b.font ?? 1)
-    setBlockLabels(b.labels ?? null)
     setCaption(b.caption ?? '')
     setCaptionTop(b.captionTop ?? false)
     setWrapSide(b.wrap ?? null)
@@ -326,14 +322,13 @@ export default function SetupDialog({
     return true
   }
   useUndo(
-    [items, size, blockWidth, blockFont, caption, captionTop, margin, blockLabels],
-    ([i, s, w, f, c, ct, m, l]) => {
+    [items, size, blockWidth, blockFont, caption, captionTop, margin],
+    ([i, s, w, f, c, ct, m]) => {
       setItems(i)
       setSize(s)
       setMargin(m)
       setBlockWidth(w)
       setBlockFont(f)
-      setBlockLabels(l)
       setCaption(c)
       setCaptionTop(ct)
       setSelection((sel) => sel.filter((k) => k < i.length))
@@ -351,7 +346,7 @@ export default function SetupDialog({
   }
 
   // nella finestra vale sempre l'ordine delle righe: quelle vecchie sono già in ordine di strato
-  const setup: Setup = { size, margin, items, labels: blockLabels, bad: [], free: true }
+  const setup: Setup = { size, margin, items, bad: [], free: true }
   const view = setupView(
     setup,
     sets,
@@ -1264,6 +1259,18 @@ export default function SetupDialog({
     </label>
   )
 
+  /** Larghezza della didascalia dell'elemento scelto, in mm; 0 = quella di base */
+  const labelWidthField = (value: number | undefined): React.JSX.Element =>
+    num(
+      t('documents.labelWidth'),
+      value ?? 0,
+      (n) =>
+        change({
+          labelWidth: n < BLOCK_LABELS.min ? undefined : Math.min(BLOCK_LABELS.max, n)
+        } as Partial<Item>),
+      0
+    )
+
   return (
     <Dialog title={t(initial ? 'documents.editSetup' : 'documents.insertSetup')} onClose={onClose}>
       <div className={full ? 'dialog-form setup-dialog setup-full' : 'dialog-form setup-dialog'}>
@@ -1548,6 +1555,7 @@ export default function SetupDialog({
                       </div>
                     )}
                     <p className="muted small">{t('documents.setupAttachHint')}</p>
+                    {sel.label && labelWidthField(sel.labelWidth)}
                     <div className="dialog-row">
                       {num(t('documents.setupBend'), sel.bend ?? 0, (n) =>
                         change({ bend: n ? n : undefined, ...(n ? {} : { shift: undefined }) })
@@ -1770,6 +1778,7 @@ export default function SetupDialog({
                           ]}
                         />
                       </div>
+                      {labelWidthField(sel.labelWidth)}
                     </>
                   )}
                 {sel.kind !== 'arrow' && sel.kind !== 'row' && sel.kind !== 'hand' && (
@@ -1904,14 +1913,6 @@ export default function SetupDialog({
                     blockFont * 100,
                     (n) => setBlockFont(Math.min(300, Math.max(30, n)) / 100),
                     30
-                  )}
-                  {num(
-                    t('documents.blockLabels'),
-                    blockLabels ?? 0,
-                    // sotto i 10 mm torna quella di base
-                    (n) =>
-                      setBlockLabels(n < BLOCK_LABELS.min ? null : Math.min(BLOCK_LABELS.max, n)),
-                    0
                   )}
                 </div>
                 <div className="dialog-row">

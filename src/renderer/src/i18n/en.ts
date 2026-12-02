@@ -2322,7 +2322,7 @@ export const en = {
     'Below all the other elements. The order can also be changed by dragging in the layers panel',
   'documents.blockWidth': 'Width (% of line)',
   'documents.blockFont': 'Captions (%)',
-  'documents.blockLabels': 'Caption width (mm, 0 = automatic)',
+  'documents.labelWidth': 'Caption width (mm, 0 = automatic)',
   'documents.anatomyLabels': 'Label width (mm)',
   'documents.anatomyLabelsHint':
     'Width of every label; empty = 42 mm. On a narrow page the labels still shrink to fit.',

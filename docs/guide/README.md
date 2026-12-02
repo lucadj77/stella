@@ -1302,7 +1302,7 @@ arrow @board -> 120,20 color=#e5484d line=dash "reward"
 ```
 ````
 
-`size WxH` fixes the size of the table, `width 60%` makes the drawing take at most 60% of the line and `font 90%` gives the captions 90% of the base size. `labels 60` gives every component and arrow caption a width of 60 mm (**Caption width** in the window; 0 goes back to the automatic one). Instead of an image file you can write an image variable, such as `image {coin} 270,75 width=12`. Texts and labels can use markup. Lines that are not understood and components that are not found are reported under the text and by `stella check`.
+`size WxH` fixes the size of the table, `width 60%` makes the drawing take at most 60% of the line and `font 90%` gives the captions 90% of the base size. `labelwidth=60` on a component, deck, row, hand or arrow gives its caption a width of 60 mm (**Caption width** in the element's panel; 0 goes back to the automatic one). Instead of an image file you can write an image variable, such as `image {coin} 270,75 width=12`. Texts and labels can use markup. Lines that are not understood and components that are not found are reported under the text and by `stella check`.
 
 ### 12.6 Properties and page
 

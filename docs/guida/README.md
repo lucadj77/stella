@@ -1302,7 +1302,7 @@ arrow @plancia -> 120,20 color=#e5484d line=dash "premio"
 ```
 ````
 
-`size LxA` fissa la misura del tavolo, `width 60%` fa occupare allo schema al massimo il 60% della riga e `font 90%` dà alle didascalie il 90% del corpo di base. `labels 60` dà a tutte le didascalie dei componenti e delle frecce una larghezza di 60 mm (nella finestra **Larghezza didascalie**; 0 torna a quella automatica). Al posto del file di un'immagine si può scrivere una variabile immagine, come `image {moneta} 270,75 width=12`. Nei testi e nelle etichette si può usare il markup. Le righe che non si capiscono e i componenti che non si trovano vengono segnalati sotto il testo e da `stella check`.
+`size LxA` fissa la misura del tavolo, `width 60%` fa occupare allo schema al massimo il 60% della riga e `font 90%` dà alle didascalie il 90% del corpo di base. `labelwidth=60` su un componente, un mazzo, una fila, una mano o una freccia dà alla sua didascalia una larghezza di 60 mm (nel pannello dell'elemento **Larghezza didascalia**; 0 torna a quella automatica). Al posto del file di un'immagine si può scrivere una variabile immagine, come `image {moneta} 270,75 width=12`. Nei testi e nelle etichette si può usare il markup. Le righe che non si capiscono e i componenti che non si trovano vengono segnalati sotto il testo e da `stella check`.
 
 ### 12.6 Proprietà e pagina
 

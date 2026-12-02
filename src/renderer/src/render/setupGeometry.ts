@@ -492,7 +492,7 @@ export function textExtent(
   return { lines, w: widest }
 }
 
-/** Larghezza della didascalia di una freccia, in mm: quella scelta (`labels:`) o 50 */
+/** Larghezza della didascalia di una freccia, in mm: quella scelta (`labelwidth=`) o 50 */
 export const arrowLabelWidth = (labels?: number | null): number => labels ?? 50
 
 /** Larghezza del riquadro di un'etichetta messa a sinistra o a destra, in mm */
@@ -507,7 +507,7 @@ export function cardLabelPlace(
   at: SetupLabelAt | undefined,
   text: string,
   font: number,
-  /** Larghezza scelta per le didascalie (`labels:`), in mm */
+  /** Larghezza scelta per la didascalia (`labelwidth=`), in mm */
   labels?: number | null
 ): { x: number; y: number; w: number; align: 'left' | 'center' | 'right' } {
   if (at === 'left' || at === 'right') {
@@ -556,10 +556,10 @@ export function textBoxes(setup: Setup, boxes: Box[], font: number): Box[] {
       it.label
     )
       return [
-        placedText(cardLabelPlace(box, it.labelAt, it.label, font, setup.labels), it.label, font)
+        placedText(cardLabelPlace(box, it.labelAt, it.label, font, it.labelWidth), it.label, font)
       ]
     if (it.kind === 'arrow' && it.label) {
-      const e = textExtent(it.label, arrowLabelWidth(setup.labels), font)
+      const e = textExtent(it.label, arrowLabelWidth(it.labelWidth), font)
       const { mid } = arrowCurve(it)
       const cx = mid.x
       const cy = mid.y - (font * SETUP_LINE) / 2

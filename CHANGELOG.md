@@ -11,7 +11,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Label width in anatomies**: a **Label width (mm)** field (the `labels: 60` line) widens or narrows all the labels of an anatomy together; empty keeps 42 mm.
-- **Caption width in setups**: a **Caption width** field (the `labels: 60` line) sets the width of every component and arrow caption in the table setup; 0 keeps the automatic one.
+- **Caption width in setups**: a **Caption width** field in the panel of a component, deck, row, hand or arrow (`labelwidth=60`) sets the width of its caption in the table setup; 0 keeps the automatic one.
 - **Arrows attached where you want**: in the table setup an arrow end dropped on an element now attaches at that point (`@deck:30%,70%`) and keeps following the element; drag the end again to move the point. Hold Alt while dropping to leave the arrow free, even over an element.
 
 #### Fixed
@@ -23,7 +23,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Novità
 
 - **Larghezza delle etichette nelle anatomie**: il campo **Larghezza etichette (mm)** (riga `labels: 60`) allarga o stringe tutte le etichette di un'anatomia insieme; vuoto resta 42 mm.
-- **Larghezza delle didascalie negli schemi**: il campo **Larghezza didascalie** (riga `labels: 60`) dà la stessa larghezza a tutte le didascalie di componenti e frecce dello schema del tavolo; 0 lascia quella automatica.
+- **Larghezza delle didascalie negli schemi**: il campo **Larghezza didascalia** nel pannello di un componente, mazzo, fila, mano o freccia (`labelwidth=60`) sceglie la larghezza della sua didascalia nello schema del tavolo; 0 lascia quella automatica.
 - **Frecce agganciate dove vuoi**: nello schema del tavolo l'estremo di una freccia lasciato su un elemento ora si aggancia in quel punto (`@mazzo:30%,70%`) e continua a seguire l'elemento; per spostare il punto si trascina di nuovo l'estremo. Tenendo premuto Alt mentre lo si lascia, la freccia resta libera anche sopra un elemento.
 
 #### Corretto

@@ -142,15 +142,21 @@ describe('file, mani, caselle e frecce agganciate', () => {
     expect(setupSource(s)).toContain('arrow @a:50%,0% -> @b:0%,100%')
   })
 
-  it('usa la larghezza scelta per le didascalie (labels)', () => {
-    const s = setup('labels: 80\ncard set/1 0,0 "Didascalia"')
-    expect(s.labels).toBe(80)
-    expect(setupSource(s)).toContain('labels: 80')
+  it('usa la larghezza scelta per ogni didascalia (labelwidth)', () => {
+    const s = setup(
+      'card set/1 0,0 labelwidth=80 "Didascalia"\narrow 0,0 -> 50,0 labelwidth=30 "Freccia"'
+    )
+    expect(s.items[0]).toMatchObject({ labelWidth: 80 })
+    expect(s.items[1]).toMatchObject({ labelWidth: 30 })
+    const src = setupSource(s)
+    expect(src).toContain('labelwidth=80')
+    expect(src).toContain('labelwidth=30')
     const box = { x: 0, y: 0, w: 20, h: 30 }
     expect(cardLabelPlace(box, undefined, 'x', 3, 80)).toMatchObject({ x: -30, w: 80 })
     expect(cardLabelPlace(box, 'right', 'x', 3, 80).w).toBe(80)
     expect(cardLabelPlace(box, undefined, 'x', 3).w).toBe(50)
-    expect(setup('labels: 5').bad.length).toBe(1)
+    // la larghezza generale vale solo per l'anatomia
+    expect(setup('labels: 60').bad.length).toBe(1)
   })
 
   it('mette su una casella anche immagini e forme, con il centro', () => {

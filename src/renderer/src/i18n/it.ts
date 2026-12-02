@@ -2356,7 +2356,7 @@ export const it: Record<MessageKey, string> = {
     "Sotto tutti gli altri elementi. L'ordine si cambia anche trascinando nel pannello dei livelli",
   'documents.blockWidth': 'Larghezza (% riga)',
   'documents.blockFont': 'Didascalie (%)',
-  'documents.blockLabels': 'Larghezza didascalie (mm, 0 = automatica)',
+  'documents.labelWidth': 'Larghezza didascalia (mm, 0 = automatica)',
   'documents.anatomyLabels': 'Larghezza etichette (mm)',
   'documents.anatomyLabelsHint':
     'Larghezza di tutte le etichette; vuoto = 42 mm. Su una pagina stretta le etichette si riducono comunque per starci.',

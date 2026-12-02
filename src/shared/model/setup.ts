@@ -74,6 +74,8 @@ interface Cards {
   /** Misura rispetto a quella del template: 1 = 100% */
   scale?: number
   labelAt?: SetupLabelAt
+  /** Larghezza della didascalia in mm (`labelwidth=60`); assente = quella di base */
+  labelWidth?: number
 }
 
 export type SetupItem = Common &
@@ -187,6 +189,8 @@ export type SetupItem = Common &
          */
         fromAt?: { x: number; y: number }
         toAt?: { x: number; y: number }
+        /** Larghezza della didascalia in mm (`labelwidth=60`); assente = 50 */
+        labelWidth?: number
       }
     | { kind: 'image'; src: string; x: number; y: number; w: number; rotate: number }
   )
@@ -208,8 +212,6 @@ export interface Setup {
   width?: number | null
   /** Corpo delle didascalie in frazione di quello di base; null = di base */
   font?: number | null
-  /** Larghezza delle didascalie, in mm (`labels: 60`); null = quella di base */
-  labels?: number | null
   /** Didascalia dello schema (`caption: testo`); vuota = nessuna */
   caption?: string
   /** Didascalia sopra lo schema (`caption-position: top`); di base sotto */
@@ -453,6 +455,7 @@ const OPTIONS: Record<string, { type: OptKind; kinds: SetupKind[]; words?: strin
     kinds: ['card', 'deck', 'row', 'hand'],
     words: ['top', 'bottom', 'left', 'right']
   },
+  labelwidth: { type: 'num', kinds: ['card', 'deck', 'row', 'hand', 'arrow'] },
   on: { type: 'ref', kinds: ['card', 'deck', 'row', 'hand', 'zone', 'shape', 'text', 'image'] },
   cell: { type: 'cell', kinds: ['card', 'deck', 'row', 'hand', 'zone', 'shape', 'text', 'image'] },
   gap: { type: 'num', kinds: ['row'] },
@@ -577,9 +580,13 @@ function parseItem(line: string, from: number): SetupItem | null {
   const [x, y] = coords[0] ? [coords[0].x, coords[0].y] : on ? [0, 0] : [NaN, NaN]
   const placed = coords.length === (on ? 0 : 1)
   const rotate = ((Math.round(n('rotate') ?? 0) % 360) + 360) % 360
+  const lw = n('labelwidth')
+  const labelWidth =
+    lw !== undefined && lw >= BLOCK_LABELS.min && lw <= BLOCK_LABELS.max ? { labelWidth: lw } : {}
   const cards = {
     ...(n('scale') && n('scale') !== 1 ? { scale: n('scale') } : {}),
-    ...(s('label') && s('label') !== 'bottom' ? { labelAt: s('label') as SetupLabelAt } : {})
+    ...(s('label') && s('label') !== 'bottom' ? { labelAt: s('label') as SetupLabelAt } : {}),
+    ...labelWidth
   }
   const paint = {
     ...(s('fill') ? { fill: s('fill') } : {}),
@@ -712,6 +719,7 @@ function parseItem(line: string, from: number): SetupItem | null {
         ...(thickness && thickness > 0 ? { thickness } : {}),
         ...(s('heads') && s('heads') !== 'end' ? { heads: s('heads') as ArrowHeads } : {}),
         ...(scale !== undefined && scale > 0 && scale !== 1 ? { size: scale } : {}),
+        ...labelWidth,
         ...(s('color') ? { color: s('color') } : {}),
         ...(s('line') && s('line') !== 'solid' ? { line: s('line') as SetupLineStyle } : {}),
         ...common
@@ -739,7 +747,6 @@ export function parseSetup(lines: string[], starts: number[]): Setup {
     items: [],
     width: null,
     font: null,
-    labels: null,
     caption: '',
     captionTop: false,
     wrap: null,
@@ -757,7 +764,9 @@ export function parseSetup(lines: string[], starts: number[]): Setup {
     }
     const block = blockSizeLine(l)
     if (block) {
-      if (block.value === null) out.bad.push({ from, to: from + l.length })
+      // la larghezza delle didascalie dello schema si sceglie per ogni elemento (labelwidth=)
+      if (block.value === null || block.key === 'labels')
+        out.bad.push({ from, to: from + l.length })
       else out[block.key] = block.value
       return
     }
@@ -820,8 +829,9 @@ function paintOpts(it: Paint): string {
   ].join('')
 }
 function cardOpts(it: Cards): string {
-  return `${it.scale && it.scale !== 1 ? ` scale=${pct(it.scale)}` : ''}${it.labelAt && it.labelAt !== 'bottom' ? ` label=${it.labelAt}` : ''}`
+  return `${it.scale && it.scale !== 1 ? ` scale=${pct(it.scale)}` : ''}${it.labelAt && it.labelAt !== 'bottom' ? ` label=${it.labelAt}` : ''}${labelWidthOpt(it.labelWidth)}`
 }
+const labelWidthOpt = (w?: number): string => (w ? ` labelwidth=${r(w)}` : '')
 
 /** La riga di un elemento */
 export function setupLine(it: SetupItem): string {
@@ -846,7 +856,7 @@ export function setupLine(it: SetupItem): string {
         at ? `:${Math.round(at.x * 100)}%,${Math.round(at.y * 100)}%` : ''
       const a = it.fromItem ? `@${it.fromItem}${where(it.fromAt)}` : `${r(it.x)},${r(it.y)}`
       const b = it.toItem ? `@${it.toItem}${where(it.toAt)}` : `${r(it.x2)},${r(it.y2)}`
-      return `arrow ${a} -> ${b}${it.bend ? ` bend=${r(it.bend)}` : ''}${it.bend && it.shift ? ` shift=${r(it.shift)}` : ''}${it.heads && it.heads !== 'end' ? ` heads=${it.heads}` : ''}${it.size && it.size !== 1 ? ` size=${Math.round(it.size * 100)}%` : ''}${it.thickness ? ` thickness=${r(it.thickness)}` : ''}${it.color ? ` color=${it.color}` : ''}${it.line && it.line !== 'solid' ? ` line=${it.line}` : ''}${end(it.label)}`
+      return `arrow ${a} -> ${b}${it.bend ? ` bend=${r(it.bend)}` : ''}${it.bend && it.shift ? ` shift=${r(it.shift)}` : ''}${it.heads && it.heads !== 'end' ? ` heads=${it.heads}` : ''}${it.size && it.size !== 1 ? ` size=${Math.round(it.size * 100)}%` : ''}${it.thickness ? ` thickness=${r(it.thickness)}` : ''}${it.color ? ` color=${it.color}` : ''}${it.line && it.line !== 'solid' ? ` line=${it.line}` : ''}${labelWidthOpt(it.labelWidth)}${end(it.label)}`
     }
     case 'image':
       return `image ${it.src.replace(/%/g, '%25').replace(/ /g, '%20')} ${at(it)} width=${r(it.w)}${rot(it.rotate)}${commonOpts(it)}`
@@ -855,10 +865,7 @@ export function setupLine(it: SetupItem): string {
 
 /** Il testo del blocco ```setup */
 export function setupSource(
-  s: Pick<
-    Setup,
-    'size' | 'items' | 'width' | 'font' | 'labels' | 'caption' | 'captionTop' | 'wrap'
-  > & {
+  s: Pick<Setup, 'size' | 'items' | 'width' | 'font' | 'caption' | 'captionTop' | 'wrap'> & {
     margin?: number | null
     free?: boolean
   }
