@@ -155,16 +155,28 @@ export default function AnatomyDiagram({
       : (c.c.side ?? (c.b!.x + c.b!.w / 2 < t.width / 2 ? 'left' : 'right'))
   const columns = new Set(found.map(sideOf)).size
   const gaps = (faces.length - 1) * CARD_GAP
-  // prima si stringono le etichette, poi le carte (se la larghezza non è scritta)
+  // di base si stringono prima le etichette, poi le carte (se la larghezza non è scritta); con la
+  // larghezza delle etichette scelta (`labels:`) si stringono prima le carte
   let width = card.ref.width ?? t.width
   let labelW = anatomy.labels ?? LABEL_W
   const room = (): number => (maxWidth - gaps - columns * (labelW + GAP)) / faces.length
-  if (width > room())
-    labelW = Math.max(
-      LABEL_MIN,
-      (maxWidth - gaps - width * faces.length) / Math.max(1, columns) - GAP
-    )
-  if (width > room() && !card.ref.width) width = Math.max(CARD_MIN, room())
+  const shrinkLabels = (): void => {
+    if (width > room())
+      labelW = Math.max(
+        LABEL_MIN,
+        (maxWidth - gaps - width * faces.length) / Math.max(1, columns) - GAP
+      )
+  }
+  const shrinkCards = (): void => {
+    if (width > room() && !card.ref.width) width = Math.max(CARD_MIN, room())
+  }
+  if (anatomy.labels) {
+    shrinkCards()
+    shrinkLabels()
+  } else {
+    shrinkLabels()
+    shrinkCards()
+  }
   const s = width / t.width
   const height = t.height * s
 
