@@ -1077,6 +1077,14 @@ On the canvas the crosshair has a small arrow showing where the top side of the 
 
 Sheets are referenced by local addresses, so the deck works on the computer that exported it. To play online, upload the images to a web service and change the addresses in Tabletop Simulator.
 
+**Recording a playtest.** The **Playtest** button in the top bar records a game played on Tabletop Simulator: the moves and the notes, with a summary at the end. Load the game with the table in Tabletop Simulator, then press **Playtest** in Stella with the game's project open. The window checks that Tabletop Simulator answers, that the project was exported for Tabletop Simulator and that the open table holds its components, and shows how many it recognizes per set. **Start recording** adds the recorder to the open game, without reloading it and without changing the saved table.
+
+While recording, a red bar at the top shows the recorded moves and the time. Notes are written in the Tabletop Simulator chat: `note:` followed by the text for a private note, which the others don't see, and `note+:` for one everyone sees. Text written in the Tabletop Simulator notebook during the game also becomes a note. When you are done, press **End test**: recording stops only this way, not when the game ends, so notes written after the end still count.
+
+Stella writes two files with the date and time in the project's `playtest` folder: the summary (`.md`), with a table per player, the notes with a link to their move, every move numbered (notes appear there too, at the moment they were written) and the cards left in hand; and the full log (`.jsonl`), one move per line, for statistics and for an AI agent (`stella playtests` command). After the first recording the **Playtest** section appears in the sidebar, with the summaries; **Open the log** opens the full file; **Regenerate summary** rewrites it from the recorded events (kept in a hidden file next to it), with the current component names.
+
+Cards and pieces are recognized from the exported images, and the name is the template's **Name** field or the `title`/`name` column. Exports made with this version or later also put a hidden label with the set and the row on every component. Objects taken from Tabletop Simulator, such as standard dice and pawns, are recorded with their name in Tabletop Simulator, or with their type and a short code (`d6 3fa1c2`, `meeple 14e45c`); dice with the value rolled. The recorder uses port 39998 on the computer: if it is taken (for example by Atom or VS Code with the Tabletop Simulator extension) Stella says so.
+
 ![Exporting for Tabletop Simulator](img/esporta-tts.png)
 
 ### 11.5 Cutting plotters

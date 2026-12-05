@@ -14,6 +14,7 @@ import { readSpreadsheet, xlsxLosses } from './spreadsheet'
 import { listAssets } from './assets'
 import { readProjectFonts } from './fonts'
 import { readDocuments, readNotes } from './notes'
+import { completeInterrupted, readPlaytests } from '../playtest/files'
 import { readSources } from '../library/sources'
 import { duplicateNames, normalizeTemplate } from '../../shared/model/normalize'
 import { resolveTemplates } from '../../shared/model/inherit'
@@ -90,6 +91,7 @@ export async function loadProject(folder: string): Promise<LoadedProject> {
     sources: await readSources(folder),
     notes: await readNotes(folder),
     documents: await readDocuments(folder),
+    playtests: await loadPlaytests(folder),
     dataFileLosses,
     warnings
   }
@@ -140,4 +142,10 @@ async function loadTemplates(folder: string, warnings: Message[]): Promise<Templ
       warnings.push(msg('load.duplicateLayers', { template: t.name, names: dup.join(', ') }))
   }
   return resolved.templates
+}
+
+/** Riassunti dei playtest; prima completa le registrazioni rimaste a metà */
+async function loadPlaytests(folder: string): Promise<{ name: string; text: string }[]> {
+  await completeInterrupted(folder, 'Stella').catch(() => undefined)
+  return readPlaytests(folder)
 }

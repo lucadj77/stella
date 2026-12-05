@@ -17,6 +17,27 @@ import type { NumberSettings } from './model/numberFormat'
 import type { SheetInspection } from './dataCheck'
 import type { Message } from './messages'
 import type { SkillKind } from './skill'
+import type { PlaytestCatalog, PlaytestLang } from './playtest'
+
+/** Esito dei controlli prima di registrare un playtest */
+export interface PlaytestCheck {
+  /** Cartella del progetto in Saved Objects di TTS */
+  exportFolder: string
+  /** Il progetto è stato esportato per TTS (in Saved Objects o in export/tts) */
+  exported: boolean
+  /** Componenti del progetto riconosciuti sul tavolo aperto, per set */
+  sets: { name: string; count: number }[]
+  /** Oggetti sul tavolo (mazzi e sacchetti contano uno) */
+  objects: number
+}
+
+export interface PlaytestStatus {
+  recording: boolean
+  name?: string
+  /** ISO */
+  started?: string
+  moves?: number
+}
 
 /** Un'IA sta lavorando sul progetto: vedi main/project/agentLock.ts */
 export interface AgentLock {
@@ -299,6 +320,26 @@ export interface Api {
   setUiZoom(factor: number): void
   /** Tema chiaro, scuro o quello del sistema: vale anche per menu e controlli nativi */
   setTheme(theme: Theme): void
+  /** Controlli prima di registrare un playtest su Tabletop Simulator (solo desktop) */
+  playtestCheck(catalog: PlaytestCatalog, ttsFolder: string): Promise<PlaytestCheck>
+  /** Avvia la registrazione del playtest; lo stato arriva anche a onPlaytestStatus */
+  playtestStart(
+    catalog: PlaytestCatalog,
+    ttsFolder: string,
+    lang: PlaytestLang
+  ): Promise<PlaytestStatus>
+  /** "Fine test": scrive log e riassunto; restituisce il riassunto */
+  playtestStop(): Promise<{ name: string; text: string } | null>
+  playtestStatus(): Promise<PlaytestStatus>
+  /** Riscrive log e riassunto dagli eventi registrati; null se gli eventi non ci sono */
+  playtestRegenerate(
+    name: string,
+    catalog: PlaytestCatalog,
+    lang: PlaytestLang
+  ): Promise<string | null>
+  onPlaytestStatus(cb: (s: PlaytestStatus) => void): () => void
+  /** Apre il log (jsonl) o mostra il riassunto nella cartella */
+  openPlaytestFile(name: string, what: 'log' | 'folder'): Promise<void>
   /** Esporta immagini, PDF o Tabletop Simulator; l'avanzamento arriva a onExportProgress */
   runExport(job: ExportJob, context: ExportContext): Promise<ExportResult>
   cancelExport(): void

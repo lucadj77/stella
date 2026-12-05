@@ -845,6 +845,8 @@ export interface TtsDeckCard {
   /** Indice del foglio (da 0) e posizione nel foglio */
   sheet: number
   slot: number
+  /** Etichetta nascosta (Memo) con progetto, set e riga: la legge il registratore dei playtest */
+  memo?: string
   nickname: string
   description: string
   /** Tag e snap point della carta, da ttsExtras */
@@ -1033,6 +1035,7 @@ export function ttsSavedObject(
     Nickname: c.nickname,
     Description: c.description,
     CardID: cardId(c),
+    ...(c.memo ? { Memo: c.memo } : {}),
     CustomDeck: customDeck(c.sheet),
     Locked: false,
     Grid: true,
@@ -1098,6 +1101,8 @@ export interface TtsPiece {
   backUrl: string
   nickname: string
   description: string
+  /** Etichetta nascosta (Memo), come in TtsDeckCard */
+  memo?: string
   /** Quante copie mettere nel sacchetto */
   count: number
   /** Tag e snap point, da ttsExtras */
@@ -1156,6 +1161,7 @@ export function ttsSavedPieces(
     Transform: transform(1, false, scale, x, kind === 'standee'),
     Nickname: p.nickname,
     Description: p.description,
+    ...(p.memo ? { Memo: p.memo } : {}),
     // nelle tessere e nelle plance la tinta colora solo i lati, non le immagini
     ColorDiffuse: isTokenLike(kind) ? { r: 1, g: 1, b: 1 } : ttsColor(settings.edgeColor),
     Locked: false,

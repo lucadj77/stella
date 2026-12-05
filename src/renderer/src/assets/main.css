@@ -10783,3 +10783,118 @@ button.wide {
   gap: 10px;
   margin-bottom: 12px;
 }
+
+/* ——— Playtest su Tabletop Simulator ——— */
+
+/* barra fissa in alto durante la registrazione: resta visibile qualunque cosa si stia facendo */
+.playtest-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: color-mix(in srgb, #e5484d 14%, var(--panel));
+  border-bottom: 1px solid color-mix(in srgb, #e5484d 45%, var(--border));
+}
+
+.playtest-bar .spacer {
+  flex: 1;
+}
+
+.playtest-bar button {
+  font-weight: 600;
+  padding: 6px 16px;
+}
+
+.playtest-dot {
+  color: #e5484d;
+  animation: playtest-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes playtest-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.playtest-check {
+  max-width: 520px;
+  overflow-wrap: anywhere;
+}
+
+.playtest-check ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.playtest-check li {
+  margin: 8px 0;
+}
+
+.playtest-check li .small {
+  margin: 2px 0 0 20px;
+}
+
+.playtest-ok {
+  color: inherit;
+}
+
+.playtest-warn {
+  color: #b7791f;
+}
+
+.playtest-bad {
+  color: #e5484d;
+}
+
+.playtest-dialog .dialog {
+  width: min(860px, 92vw);
+  max-width: none;
+}
+
+.playtest-summary {
+  max-height: 62vh;
+  overflow: auto;
+  line-height: 1.45;
+}
+
+.playtest-summary h2 {
+  font-size: 1.25em;
+  margin: 0 0 6px;
+}
+
+.playtest-summary h3 {
+  font-size: 1.05em;
+  margin: 18px 0 6px;
+}
+
+.playtest-summary table {
+  border-collapse: collapse;
+}
+
+.playtest-summary th,
+.playtest-summary td {
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  text-align: left;
+}
+
+.playtest-summary td:not(:first-child) {
+  text-align: right;
+}
+
+.playtest-moves li {
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.playtest-moves li.flash {
+  animation: playtest-flash 1.8s ease-out;
+}
+
+@keyframes playtest-flash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+}

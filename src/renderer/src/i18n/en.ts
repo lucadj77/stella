@@ -4502,7 +4502,47 @@ export const en = {
     'The images of a backup are not in the zip but in the assets folder next to it. To restore it use Import > Stella backup on the start screen, or Backup… in the Project menu.',
   'importProject.backup': 'Stella backup',
   'importProject.backupText':
-    'A zip from the backup folder, even of a project that no longer opens. It is extracted to a new folder.'
+    'A zip from the backup folder, even of a project that no longer opens. It is extracted to a new folder.',
+  'playtest.button': 'Playtest',
+  'playtest.buttonHint':
+    'Record a playtest on Tabletop Simulator: moves and notes, with a summary at the end',
+  'playtest.title': 'Record a playtest',
+  'playtest.checking': 'Checking Tabletop Simulator…',
+  'playtest.checkTts': 'Tabletop Simulator answers',
+  'playtest.checkExport': 'Project exported for Tabletop Simulator',
+  'playtest.checkExportMissing':
+    'No export found in {folder}. If you exported elsewhere you can record anyway, but the components may not be recognized.',
+  'playtest.checkTable': 'The open table holds components of {project}',
+  'playtest.checkTableCounts': 'Recognized: {list}',
+  'playtest.checkTableNone':
+    'The open table holds no components of {project} ({objects} objects on the table). Is the right game loaded?',
+  'playtest.howTo':
+    'During the game: write note: followed by the text in the chat for a private note, note+: for one everyone sees. Pages written in the TTS notebook are read at the end. When you are done, press End test in Stella.',
+  'playtest.start': 'Start recording',
+  'playtest.startAnyway': 'Record anyway',
+  'playtest.retry': 'Check again',
+  'playtest.recording': 'Recording playtest',
+  'playtest.moves': '{n} moves',
+  'playtest.stop': 'End test',
+  'playtest.stopHint':
+    'Stops recording, reads the TTS notebook and writes the summary in the playtest folder',
+  'playtest.stopping': 'Writing the summary…',
+  'playtest.openLog': 'Open the log',
+  'playtest.openLogHint': 'The full log, one move per line (jsonl): for statistics and AI tools',
+  'playtest.showFolder': 'Show in folder',
+  'playtest.portBusy':
+    'Port {port} is taken by another program. Close Atom or VS Code if they have the Tabletop Simulator extension, then try again.',
+  'playtest.ttsClosed':
+    'Tabletop Simulator does not answer. Open it and load the game, then try again.',
+  'playtest.noAnswer':
+    'Tabletop Simulator did not answer in time. Make sure a game is loaded (not the main menu), then try again.',
+  'playtest.regenerate': 'Regenerate summary',
+  'playtest.regenerateHint':
+    'Rewrites the summary and the log from the recorded events, with the current component names',
+  'playtest.noRaw':
+    'This playtest has no recorded events to start from (it was recorded with an earlier version).',
+  'playtest.already': 'A playtest is already being recorded.',
+  'sidebar.playtest': 'Playtest'
 }
 
 export type MessageKey = keyof typeof en

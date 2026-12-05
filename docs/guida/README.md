@@ -1077,6 +1077,14 @@ Sulla tela il mirino ha una freccetta che indica dove va il lato alto dell'ogget
 
 I fogli si richiamano con indirizzi locali, quindi il mazzo funziona sul computer che l'ha esportato. Per giocare online bisogna caricare le immagini su un servizio web e cambiare gli indirizzi in Tabletop Simulator.
 
+**Registrare un playtest.** Il pulsante **Playtest** nella barra in alto registra una partita giocata su Tabletop Simulator: le mosse e le note, con un riassunto alla fine. Apri in Tabletop Simulator la partita con il tavolo del gioco, poi premi **Playtest** in Stella con il progetto del gioco aperto. La finestra controlla che Tabletop Simulator risponda, che il progetto sia stato esportato per Tabletop Simulator e che il tavolo aperto contenga i suoi componenti, e mostra quanti ne riconosce per set. **Avvia registrazione** aggiunge il registratore alla partita aperta, senza ricaricarla e senza cambiare il tavolo salvato.
+
+Durante la registrazione in alto c'è una barra rossa con le mosse registrate e il tempo. Le note si scrivono nella chat di Tabletop Simulator: `note:` seguito dal testo per una nota privata, che gli altri non vedono, e `note+:` per una che vedono tutti. Anche il testo scritto durante la partita nel notebook di Tabletop Simulator diventa una nota. Quando hai finito, premi **Fine test**: la registrazione si ferma solo così, non quando finisce la partita, quindi le note scritte dopo la fine contano ancora.
+
+Stella scrive nella cartella `playtest` del progetto due file con la data e l'ora: il riassunto (`.md`), con una tabella per giocatore, le note con il collegamento alla mossa, tutte le mosse numerate (le note compaiono anche lì, nel momento in cui sono state scritte) e le carte rimaste in mano; e il log completo (`.jsonl`), una mossa per riga, per le statistiche e per un agente IA (comando `stella playtests`). Dopo la prima registrazione compare nella barra laterale la sezione **Playtest**, con i riassunti; **Apri il log** apre il file completo; **Rigenera riassunto** lo riscrive dagli eventi registrati (in un file nascosto accanto), con i nomi attuali dei componenti.
+
+Le carte e i pezzi si riconoscono dalle immagini esportate, e il nome è il campo **Nome dei componenti** del template o la colonna `titolo`/`nome`. Le esportazioni fatte con questa versione o con le successive mettono su ogni componente anche un'etichetta nascosta con il set e la riga. Gli oggetti presi da Tabletop Simulator, come dadi standard e pedine, si registrano con il nome che hanno in Tabletop Simulator, o con il tipo e un codice corto (`d6 3fa1c2`, `meeple 14e45c`); i dadi con il valore uscito. Il registratore usa la porta 39998 del computer: se è occupata (per esempio da Atom o VS Code con l'estensione di Tabletop Simulator) Stella lo dice.
+
 ![Esportazione per Tabletop Simulator](img/esporta-tts.png)
 
 ### 11.5 Plotter da taglio
