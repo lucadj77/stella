@@ -1,7 +1,7 @@
 // File dei playtest nella cartella del progetto (vedi recorder.ts): niente rete qui, così il
 // caricamento del progetto li legge anche nella versione web.
 
-import { appendFile, readFile, readdir, rename, writeFile } from 'fs/promises'
+import { readFile, readdir, rm, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { exists } from '../fs'
 import {
@@ -112,11 +112,11 @@ export const rawEventsFile = (folder: string, name: string): string =>
  * modo di descrivere le mosse cambia, il riassunto si rigenera senza rigiocare
  */
 export async function keepEvents(file: string, name: string, ended?: string): Promise<void> {
-  await appendFile(
-    file,
-    JSON.stringify({ at: ended ?? new Date().toISOString(), ev: 'stop' }) + '\n'
-  )
-  await rename(file, join(file, '..', `.${name}.raw.jsonl`))
+  // niente appendFile: il codice di questa cartella gira anche nella versione web, che non l'ha
+  const stop = JSON.stringify({ at: ended ?? new Date().toISOString(), ev: 'stop' })
+  const target = join(file, '..', `.${name}.raw.jsonl`)
+  await writeFile(target, (await readFile(file, 'utf8')).trimEnd() + '\n' + stop + '\n')
+  if (target !== file) await rm(file, { force: true })
 }
 
 /**
