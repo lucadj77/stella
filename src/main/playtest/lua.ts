@@ -38,6 +38,7 @@ function stellaObj(o)
     if d.CardID then r.cardId = d.CardID end
     for _, v in pairs(d.CustomDeck or {}) do r.face = v.FaceURL; break end
     if d.CustomImage and d.CustomImage.ImageURL then r.face = d.CustomImage.ImageURL end
+    if d.CustomMesh and d.CustomMesh.DiffuseURL then r.face = d.CustomMesh.DiffuseURL end
   end)
   if o.type == 'Card' then
     pcall(function() r.down = o.is_face_down end)
@@ -113,6 +114,7 @@ local function add(d)
   if d.CardID then r.cardId = d.CardID end
   for _, v in pairs(d.CustomDeck or {}) do r.face = v.FaceURL; break end
   if d.CustomImage and d.CustomImage.ImageURL then r.face = d.CustomImage.ImageURL end
+  if d.CustomMesh and d.CustomMesh.DiffuseURL then r.face = d.CustomMesh.DiffuseURL end
   if r.memo or r.face then table.insert(list, r) end
   for _, c in ipairs(d.ContainedObjects or {}) do add(c) end
 end

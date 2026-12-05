@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixed
+
+- **Playtest**: dice and coins exported by Stella are now recognized on the table and named in the summary, also on tables exported before this version. New exports also give them the hidden label.
+
+### Italiano
+
+#### Correzioni
+
+- **Playtest**: i dadi e le monete esportati da Stella sono ora riconosciuti sul tavolo e nominati nel riassunto, anche sui tavoli esportati prima di questa versione. Le nuove esportazioni mettono anche su di loro l'etichetta nascosta.
+
 ## 1.16.0-beta.1
 
 ### English

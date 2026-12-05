@@ -1,4 +1,4 @@
-import { playtestMemo } from '../../shared/playtest'
+import { playtestDieMemo, playtestMemo } from '../../shared/playtest'
 import { DIE_ROWS, dieOf, isCubeDie } from '../../shared/model/dice'
 import { dieColliderObj, dieObj, dieSolid } from '../../shared/model/solids'
 import { mkdir, readdir, rm, writeFile } from 'fs/promises'
@@ -404,7 +404,7 @@ async function exportTts(
       continue
     }
     if (plan.dice.length) {
-      await exportDice(ctx, o, plan, stems[index], targets)
+      await exportDice(ctx, o, plan, stems[index], targets, project)
       continue
     }
     const { set, chunks, uniqueBack: unique } = plan
@@ -565,7 +565,8 @@ async function exportDice(
   o: TtsOptions,
   plan: TtsSetPlan,
   stem: string,
-  targets: string[]
+  targets: string[],
+  project: string
 ): Promise<void> {
   const images: Buffer[] = []
   for (const die of plan.dice) {
@@ -635,7 +636,8 @@ async function exportDice(
         ...(upFor ? { rotations: ttsRotations(values, upFor) } : {}),
         nickname: plan.dice.length === 1 ? plan.set.name : `${plan.set.name} ${i + 1}`,
         description: fieldText(first, o.description),
-        count: die.count
+        count: die.count,
+        memo: playtestDieMemo(project, plan.set.name, i + 1)
       })
     }
     const object = ttsSavedDice(
