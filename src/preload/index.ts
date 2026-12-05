@@ -59,6 +59,17 @@ const api: Api = {
     ipcRenderer.on('export:progress', listener)
     return () => ipcRenderer.removeListener('export:progress', listener)
   },
+  playtestCheck: (catalog, ttsFolder) => ipcRenderer.invoke('playtest:check', catalog, ttsFolder),
+  playtestStart: (catalog, ttsFolder, lang) =>
+    ipcRenderer.invoke('playtest:start', catalog, ttsFolder, lang),
+  playtestStop: () => ipcRenderer.invoke('playtest:stop'),
+  playtestStatus: () => ipcRenderer.invoke('playtest:status'),
+  onPlaytestStatus: (cb) => {
+    const listener = (_: unknown, s: Parameters<typeof cb>[0]): void => cb(s)
+    ipcRenderer.on('playtest:status', listener)
+    return () => ipcRenderer.removeListener('playtest:status', listener)
+  },
+  openPlaytestFile: (name, what) => ipcRenderer.invoke('playtest:open', name, what),
   chooseExportFolder: (current) => ipcRenderer.invoke('export:choose-folder', current),
   saveExportProfiles: (profiles) => ipcRenderer.invoke('export:save-profiles', profiles),
   defaultExportFolders: () => ipcRenderer.invoke('export:default-folders'),

@@ -4559,5 +4559,40 @@ export const it: Record<MessageKey, string> = {
     'Le immagini di un backup non sono nello zip ma nella cartella assets accanto. Per ripristinarlo usa Importa > Backup di Stella nella schermata iniziale, o Backup… nel menu Progetto.',
   'importProject.backup': 'Backup di Stella',
   'importProject.backupText':
-    'Uno zip della cartella dei backup, anche di un progetto che non si apre più. Viene estratto in una cartella nuova.'
+    'Uno zip della cartella dei backup, anche di un progetto che non si apre più. Viene estratto in una cartella nuova.',
+  'playtest.button': 'Playtest',
+  'playtest.buttonHint':
+    'Registra un playtest su Tabletop Simulator: mosse e note, con un riassunto alla fine',
+  'playtest.title': 'Registra un playtest',
+  'playtest.checking': 'Controllo Tabletop Simulator…',
+  'playtest.checkTts': 'Tabletop Simulator risponde',
+  'playtest.checkExport': 'Progetto esportato per Tabletop Simulator',
+  'playtest.checkExportMissing':
+    'Nessuna esportazione in {folder}. Se hai esportato altrove puoi registrare lo stesso, ma i componenti potrebbero non essere riconosciuti.',
+  'playtest.checkTable': 'Il tavolo aperto contiene componenti di {project}',
+  'playtest.checkTableCounts': 'Riconosciuti: {list}',
+  'playtest.checkTableNone':
+    'Il tavolo aperto non contiene componenti di {project} ({objects} oggetti sul tavolo). È caricata la partita giusta?',
+  'playtest.howTo':
+    'Durante la partita: scrivi in chat note: seguito dal testo per una nota privata, note+: per una che vedono tutti. Le pagine scritte nel notebook di TTS si leggono alla fine. Quando hai finito, premi Fine test in Stella.',
+  'playtest.start': 'Avvia registrazione',
+  'playtest.startAnyway': 'Registra lo stesso',
+  'playtest.retry': 'Controlla di nuovo',
+  'playtest.recording': 'Registrazione playtest',
+  'playtest.moves': '{n} mosse',
+  'playtest.stop': 'Fine test',
+  'playtest.stopHint':
+    'Ferma la registrazione, legge il notebook di TTS e scrive il riassunto nella cartella playtest',
+  'playtest.stopping': 'Scrivo il riassunto…',
+  'playtest.openLog': 'Apri il log',
+  'playtest.openLogHint':
+    'Il log completo, una mossa per riga (jsonl): per statistiche e strumenti di IA',
+  'playtest.showFolder': 'Mostra nella cartella',
+  'playtest.portBusy':
+    "La porta {port} è occupata da un altro programma. Chiudi Atom o VS Code se hanno l'estensione di Tabletop Simulator, poi riprova.",
+  'playtest.ttsClosed': 'Tabletop Simulator non risponde. Aprilo e carica la partita, poi riprova.',
+  'playtest.noAnswer':
+    'Tabletop Simulator non ha risposto in tempo. Controlla che sia caricata una partita (non il menu principale), poi riprova.',
+  'playtest.already': 'È già in corso la registrazione di un playtest.',
+  'sidebar.playtest': 'Playtest'
 }

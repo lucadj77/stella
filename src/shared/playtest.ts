@@ -1,0 +1,877 @@
+// Registrazione di un playtest su Tabletop Simulator: gli eventi che il registratore Lua manda
+// dal tavolo diventano mosse leggibili (playtest/<nome>.jsonl) e un riassunto (playtest/<nome>.md).
+// Qui c'è solo la parte senza rete né file: riconoscere i componenti del progetto, mettere
+// insieme gli eventi (staccare una carta dal mazzo e posarla = pescarla) e scrivere il riassunto.
+
+import { safeName } from './export'
+
+/** Cartella del progetto con i playtest registrati */
+export const PLAYTEST_DIR = 'playtest'
+
+/** Un oggetto del tavolo come lo descrive il registratore */
+export interface PlaytestObj {
+  guid: string
+  name?: string
+  type?: string
+  /** Nome del modello in TTS (Die_6, PlayerPawn, Figurine_Custom…) */
+  model?: string
+  /** Carte: CardID di TTS (foglio * 100 + posizione nel foglio) */
+  cardId?: number
+  /** Carte: immagine del foglio dei fronti; segnalini e tessere: immagine del fronte */
+  face?: string
+  /** Etichetta nascosta scritta da Stella all'esportazione (vedi playtestMemo) */
+  memo?: string
+  /** Mazzi e sacchetti: quanti oggetti contengono */
+  count?: number
+  /** Dadi: valore in alto */
+  value?: number | string
+}
+
+/** Un evento ricevuto dal tavolo */
+export interface PlaytestEvent {
+  /** Quando è arrivato, ISO */
+  at: string
+  ev: string
+  player?: string
+  /** Nome Steam del giocatore seduto a quel colore */
+  pname?: string
+  obj?: PlaytestObj
+  from?: PlaytestObj
+  into?: PlaytestObj
+  zone?: string
+  zoneType?: string
+  /** Colore del proprietario della mano, se TTS lo dice */
+  zoneColor?: string
+  flip?: number
+  text?: string
+  shared?: boolean
+  tabs?: { title?: string; body?: string; color?: string }[]
+}
+
+/** Una riga di un set, per dare un nome ai componenti sul tavolo */
+export interface PlaytestRow {
+  /** Posizione nel set, da 1 (come ExportCard.n) */
+  n: number
+  /** Codice breve: la colonna id se c'è, se no il numero */
+  id: string
+  /** Nome leggibile: etichetta del template, o la colonna titolo/nome */
+  name: string
+  /** Copie: le righe con 0 copie non vanno sul tavolo */
+  count: number
+}
+
+export interface PlaytestSet {
+  name: string
+  /** Nome dei file esportati (safeName del set, reso unico) */
+  stem: string
+  rows: PlaytestRow[]
+}
+
+/** Cosa sa Stella del progetto per riconoscere i componenti sul tavolo */
+export interface PlaytestCatalog {
+  /** Nome del progetto: è anche la cartella in Saved Objects di TTS */
+  project: string
+  sets: PlaytestSet[]
+  /**
+   * Per i tavoli esportati prima dell'etichetta nascosta: le carte distinte di ogni mazzo
+   * esportato, in ordine, come "foglio:posizione" (letto da <stem>.json in Saved Objects)
+   */
+  deckOrders?: Record<string, string[]>
+}
+
+/** Componente riconosciuto */
+export interface PlaytestComponent {
+  /** set/id per le righe riconosciute; altrimenti il nome o il GUID */
+  ref: string
+  label: string
+  kind: 'card' | 'deck' | 'piece' | 'die' | 'other'
+  set?: string
+  count?: number
+  known: boolean
+}
+
+export type PlaytestActionKind =
+  | 'start'
+  | 'end'
+  | 'draw'
+  | 'take'
+  | 'play'
+  | 'return'
+  | 'move'
+  | 'flip'
+  | 'shuffle'
+  | 'roll'
+  | 'seat'
+  | 'reload'
+  | 'note'
+  | 'notebook'
+
+export interface PlaytestAction {
+  n: number
+  /** ISO */
+  time: string
+  player?: string
+  action: PlaytestActionKind
+  component?: string
+  source?: string
+  to?: string
+  hidden?: boolean
+  faceUp?: boolean
+  shared?: boolean
+  note?: string
+  value?: string
+  text: string
+}
+
+export type PlaytestLang = 'it' | 'en'
+
+/** Etichetta nascosta (Memo di TTS) che l'esportazione mette su carte e pezzi */
+export function playtestMemo(project: string, set: string, n: number): string {
+  return JSON.stringify({ stella: { project, set, n } })
+}
+
+function parseMemo(memo: string | undefined): { project: string; set: string; n: number } | null {
+  if (!memo || !memo.startsWith('{')) return null
+  try {
+    const m = JSON.parse(memo).stella
+    return m && typeof m.set === 'string' && typeof m.n === 'number' ? m : null
+  } catch {
+    return null
+  }
+}
+
+/** Parti di un indirizzo file:/// o di un percorso, con / o \ */
+function pathParts(url: string): string[] {
+  return url.replace(/^file:\/*/i, '').split(/[\\/]+/)
+}
+
+/**
+ * Immagine esportata da Stella per questo progetto? Le immagini stanno in
+ * <Saved Objects>/<progetto>/[lingua/]images/ o in <progetto>/export/[lingua/]tts/images/
+ */
+function imageOf(url: string | undefined, catalog: PlaytestCatalog): { file: string } | null {
+  if (!url) return null
+  const parts = pathParts(url)
+  const i = parts.lastIndexOf('images')
+  if (i < 1 || i !== parts.length - 2) return null
+  const folder = safeFolder(catalog.project)
+  const near = parts.slice(Math.max(0, i - 3), i)
+  if (!near.includes(folder) && !near.includes('tts')) return null
+  return { file: parts[i + 1] }
+}
+
+const safeFolder = (s: string): string => safeName(s || 'Stella')
+
+const rowLabel = (r: PlaytestRow): string => r.name || r.id
+
+function fromRow(
+  set: PlaytestSet,
+  row: PlaytestRow | undefined,
+  kind: PlaytestComponent['kind']
+): PlaytestComponent {
+  if (!row) return { ref: `${set.name}/?`, label: set.name, kind, set: set.name, known: false }
+  return { ref: `${set.name}/${row.id}`, label: rowLabel(row), kind, set: set.name, known: true }
+}
+
+/** k-esima riga del set con almeno una copia (le altre non sono state esportate) */
+function nthPresent(set: PlaytestSet, k: number): PlaytestRow | undefined {
+  return set.rows.filter((r) => r.count > 0)[k]
+}
+
+/** Riga del progetto di un oggetto del tavolo, se è un componente esportato da Stella */
+export function findRow(
+  o: Pick<PlaytestObj, 'memo' | 'face' | 'cardId'>,
+  catalog: PlaytestCatalog
+): { set: PlaytestSet; row?: PlaytestRow } | null {
+  const memo = parseMemo(o.memo)
+  if (memo) {
+    const set = catalog.sets.find((s) => s.name === memo.set)
+    if (set && memo.project === catalog.project)
+      return { set, row: set.rows.find((r) => r.n === memo.n) }
+    return null
+  }
+  const img = imageOf(o.face, catalog)
+  if (!img) return null
+  const card = /^(.+)_faces_(\d+)\.png$/i.exec(img.file)
+  if (card && o.cardId != null) {
+    const set = catalog.sets.find((s) => s.stem === card[1])
+    if (!set) return null
+    const sheet = Number(card[2])
+    const slot = o.cardId % 100
+    const order = catalog.deckOrders?.[set.stem]
+    const k = order ? order.indexOf(`${sheet}:${slot}`) : sheet === 1 ? slot : -1
+    return { set, row: k >= 0 ? nthPresent(set, k) : undefined }
+  }
+  const piece = /^(.+)_(\d+)(_back)?\.png$/i.exec(img.file)
+  if (piece) {
+    const set = catalog.sets.find((s) => s.stem === piece[1])
+    if (!set) return null
+    return { set, row: nthPresent(set, Number(piece[2]) - 1) }
+  }
+  return null
+}
+
+/** Nome e riferimento di un oggetto del tavolo */
+export function describe(
+  o: PlaytestObj | undefined,
+  catalog: PlaytestCatalog,
+  lang: PlaytestLang
+): PlaytestComponent {
+  const T = TEXT[lang]
+  if (!o) return { ref: '?', label: '?', kind: 'other', known: false }
+  const type = o.type ?? ''
+  if (type === 'Deck' || type === 'Bag' || type === 'Infinite') {
+    const label = o.name || T.unnamedDeck(o.guid)
+    return { ref: o.name || o.guid, label, kind: 'deck', count: o.count, known: !!o.name }
+  }
+  const hit = findRow(o, catalog)
+  const kind: PlaytestComponent['kind'] =
+    type === 'Card' ? 'card' : type === 'Dice' ? 'die' : hit ? 'piece' : 'other'
+  if (hit) return fromRow(hit.set, hit.row, kind)
+  if (o.name) return { ref: o.name, label: o.name, kind, known: false }
+  if (type === 'Card') return { ref: o.guid, label: T.unnamedCard(o.guid), kind, known: false }
+  const die = /^Die_(\d+)/.exec(o.model ?? '')
+  if (die) return { ref: o.guid, label: `d${die[1]} ${o.guid}`, kind: 'die', known: false }
+  if (type === 'Dice')
+    return { ref: o.guid, label: T.unnamedDie(o.guid), kind: 'die', known: false }
+  if (/pawn/i.test(o.model ?? ''))
+    return { ref: o.guid, label: T.unnamedPawn(o.guid), kind: 'piece', known: false }
+  if (type === 'Figurine')
+    return { ref: o.guid, label: T.unnamedMeeple(o.guid), kind: 'piece', known: false }
+  return { ref: o.guid, label: T.unnamedPiece(o.guid), kind, known: false }
+}
+
+/** Oggetti visti su un tavolo e quanti sono del progetto, per set */
+export function countKnown(
+  objects: Pick<PlaytestObj, 'memo' | 'face' | 'cardId'>[],
+  catalog: PlaytestCatalog
+): { sets: { name: string; count: number }[]; total: number } {
+  const by = new Map<string, number>()
+  for (const o of objects) {
+    const hit = findRow(o, catalog)
+    if (hit) by.set(hit.set.name, (by.get(hit.set.name) ?? 0) + 1)
+  }
+  const sets = catalog.sets
+    .filter((s) => by.has(s.name))
+    .map((s) => ({ name: s.name, count: by.get(s.name) ?? 0 }))
+  return { sets, total: objects.length }
+}
+
+/**
+ * Carte distinte di un mazzo salvato da Stella (<stem>.json in Saved Objects), in ordine, come
+ * "foglio:posizione": servono a riconoscere le carte dei tavoli esportati prima dell'etichetta
+ */
+export function deckOrder(saved: unknown): string[] {
+  const objects = (saved as { ObjectStates?: Record<string, unknown>[] })?.ObjectStates ?? []
+  const ids: number[] = []
+  for (const o of objects) {
+    const contained = (o.ContainedObjects as { CardID?: number }[] | undefined) ?? [o]
+    for (const c of contained) if (typeof c.CardID === 'number') ids.push(c.CardID)
+  }
+  const seen: string[] = []
+  for (const id of ids) {
+    const key = `${Math.floor(id / 100)}:${id % 100}`
+    if (!seen.includes(key)) seen.push(key)
+  }
+  return seen
+}
+
+// ——— Dagli eventi alle mosse ———
+
+interface Pending {
+  comp: PlaytestComponent
+  deck: string
+  left: number
+  time: string
+}
+
+const WITHIN_MS = 2500
+
+/** Mette insieme gli eventi del tavolo in mosse numerate */
+export function buildActions(
+  events: PlaytestEvent[],
+  catalog: PlaytestCatalog,
+  lang: PlaytestLang
+): PlaytestAction[] {
+  const T = TEXT[lang]
+  const actions: PlaytestAction[] = []
+  const names = new Map<string, string>()
+  const drawn = new Map<string, Pending>()
+  const picker = new Map<string, string>()
+  /** Carte in mano: GUID → colore */
+  const inHand = new Map<string, string>()
+  const zoneOwner = new Map<string, string>()
+  let seat: string | undefined
+  /** Nome Steam → colore dove siede */
+  const colorOf = new Map<string, string>()
+  /** Ultimo colore che ha fatto qualcosa: per le mani di cui TTS non dice il proprietario */
+  let lastActor: string | undefined
+  let lastKey = ''
+  const add = (a: Omit<PlaytestAction, 'n'>): PlaytestAction => {
+    const full = { n: actions.length + 1, ...a }
+    actions.push(full)
+    return full
+  }
+  const desc = (o: PlaytestObj | undefined): PlaytestComponent => describe(o, catalog, lang)
+
+  for (const e of events) {
+    // lo stesso evento due volte di fila (registratore aggiunto due volte): conta una volta sola
+    const key = JSON.stringify({ ...e, at: '' })
+    if (key === lastKey) continue
+    lastKey = key
+    if (e.player && e.pname) names.set(e.player, e.pname)
+    if (e.player && e.player !== 'Grey' && e.ev !== 'color') lastActor = e.player
+    const p = e.player
+    switch (e.ev) {
+      case 'pickup':
+        if (e.obj && p) picker.set(e.obj.guid, p)
+        break
+      case 'leave': {
+        if (!e.obj || !e.from) break
+        const from = desc(e.from)
+        drawn.set(e.obj.guid, {
+          comp: desc(e.obj),
+          deck: from.label,
+          left: Math.max(0, (e.from.count ?? 1) - 1),
+          time: e.at
+        })
+        break
+      }
+      case 'drop': {
+        if (!e.obj) break
+        const c = desc(e.obj)
+        const who = p ?? seat
+        const pending = drawn.get(e.obj.guid)
+        if (pending) {
+          drawn.delete(e.obj.guid)
+          add({
+            time: e.at,
+            player: who,
+            action: 'draw',
+            component: c.ref,
+            source: pending.deck,
+            to: 'table',
+            text: T.drawTable(who, c.label, pending.deck, pending.left)
+          })
+        } else if (inHand.has(e.obj.guid)) {
+          inHand.delete(e.obj.guid)
+          add({
+            time: e.at,
+            player: who,
+            action: 'play',
+            component: c.ref,
+            to: 'table',
+            text: T.play(who, c.label)
+          })
+        } else if (c.kind === 'deck') {
+          add({
+            time: e.at,
+            player: who,
+            action: 'move',
+            component: c.ref,
+            text: T.moveDeck(who, c.label, c.count)
+          })
+        } else {
+          add({
+            time: e.at,
+            player: who,
+            action: 'move',
+            component: c.ref,
+            text: T.move(who, c.label, c.kind)
+          })
+        }
+        break
+      }
+      case 'enter': {
+        // un oggetto posato su un mazzo o in un sacchetto: la mossa appena scritta diventa "mette nel"
+        if (!e.obj || !e.into) break
+        const into = desc(e.into)
+        const c = desc(e.obj)
+        const last = actions[actions.length - 1]
+        const owner = inHand.get(e.obj.guid)
+        if (owner) {
+          inHand.delete(e.obj.guid)
+          add({
+            time: e.at,
+            player: owner,
+            action: 'return',
+            component: c.ref,
+            to: into.label,
+            hidden: true,
+            text: T.returnHidden(owner, into.label)
+          })
+        } else if (
+          last &&
+          last.component === c.ref &&
+          (last.action === 'move' || last.action === 'play') &&
+          Date.parse(e.at) - Date.parse(last.time) < WITHIN_MS
+        ) {
+          last.action = 'return'
+          last.to = into.label
+          last.text = T.returnTo(last.player, c.label, into.label)
+        }
+        break
+      }
+      case 'enterZone': {
+        if (e.zoneType !== 'Hand' || !e.obj) break
+        const c = desc(e.obj)
+        if (e.zoneColor) zoneOwner.set(e.zone ?? '', e.zoneColor)
+        // da soli si gioca per tutti: la mano è del colore dove si siede; in più persone di chi ha agito
+        const solo = new Set(colorOf.keys()).size <= 1
+        const owner =
+          e.zoneColor ??
+          zoneOwner.get(e.zone ?? '') ??
+          picker.get(e.obj.guid) ??
+          (solo ? (seat ?? lastActor) : (lastActor ?? seat))
+        const holder = owner ?? '?'
+        if (inHand.get(e.obj.guid) === holder) break
+        inHand.set(e.obj.guid, holder)
+        const pending = drawn.get(e.obj.guid)
+        if (pending) {
+          drawn.delete(e.obj.guid)
+          add({
+            time: e.at,
+            player: owner,
+            action: 'draw',
+            component: c.ref,
+            source: pending.deck,
+            to: `hand:${owner ?? '?'}`,
+            hidden: true,
+            text: T.drawHand(owner, pending.deck)
+          })
+        } else {
+          add({
+            time: e.at,
+            player: owner,
+            action: 'take',
+            component: c.ref,
+            to: `hand:${owner ?? '?'}`,
+            hidden: true,
+            text: T.take(owner)
+          })
+        }
+        break
+      }
+      case 'randomize': {
+        const c = desc(e.obj)
+        if (c.kind === 'die') break
+        const last = actions[actions.length - 1]
+        if (last && last.action === 'shuffle' && last.component === c.ref) break
+        add({
+          time: e.at,
+          player: p,
+          action: 'shuffle',
+          component: c.ref,
+          text: T.shuffle(p, c.label, c.count)
+        })
+        break
+      }
+      case 'roll': {
+        const c = desc(e.obj)
+        const value = String(e.obj?.value ?? '?')
+        add({
+          time: e.at,
+          player: p,
+          action: 'roll',
+          component: c.ref,
+          value,
+          text: T.roll(p, c.label, value)
+        })
+        break
+      }
+      case 'flip': {
+        if (!e.obj) break
+        const c = desc(e.obj)
+        // una carta in mano si gira senza che gli altri vedano niente
+        if (inHand.has(e.obj.guid)) break
+        const up = e.flip === 0 || e.flip === 360
+        add({
+          time: e.at,
+          player: p,
+          action: 'flip',
+          component: c.ref,
+          faceUp: up,
+          text: T.flip(p, c.label, up, c.kind)
+        })
+        break
+      }
+      case 'color': {
+        if (!p || p === 'Grey') break
+        // la stessa persona che cambia colore (nelle prove da soli si gioca per tutti)
+        const who = e.pname
+        if (who) {
+          const prev = colorOf.get(who)
+          if (prev && prev !== p)
+            add({ time: e.at, player: p, action: 'seat', text: T.seat(who, p) })
+          colorOf.set(who, p)
+        } else if (seat && p !== seat) {
+          add({ time: e.at, player: p, action: 'seat', text: T.seat(names.get(seat) ?? '', p) })
+        }
+        seat = p
+        break
+      }
+      case 'reload':
+        add({ time: e.at, action: 'reload', text: T.reload })
+        break
+      case 'note': {
+        const note = (e.text ?? '').replace(/^\s*note\+?:\s*/i, '').trim()
+        if (!note) break
+        add({
+          time: e.at,
+          player: p,
+          action: 'note',
+          shared: !!e.shared,
+          note,
+          text: T.note(p, !!e.shared, note)
+        })
+        break
+      }
+    }
+  }
+  return actions
+}
+
+/** Testo nuovo di ogni pagina del notebook rispetto all'inizio della registrazione */
+export function notebookAdditions(
+  before: PlaytestEvent['tabs'],
+  after: PlaytestEvent['tabs']
+): { color: string; title: string; text: string }[] {
+  const out: { color: string; title: string; text: string }[] = []
+  for (const tab of after ?? []) {
+    const body = (tab.body ?? '').trim()
+    if (!body) continue
+    const old = (before ?? []).find((b) => b.title === tab.title && b.color === tab.color)
+    const was = (old?.body ?? '').trim()
+    if (body === was) continue
+    const text = was && body.startsWith(was) ? body.slice(was.length).trim() : body
+    if (text) out.push({ color: tab.color || '', title: tab.title || '', text })
+  }
+  return out
+}
+
+export interface PlaytestRecord {
+  game: string
+  /** ISO */
+  started: string
+  ended: string
+  actions: PlaytestAction[]
+  /** Colore → nome Steam */
+  names: Record<string, string>
+  /** Carte in mano a fine registrazione: colore → nomi */
+  hands: Record<string, string[]>
+}
+
+/** Mosse complete: eventi, pagine del notebook scritte durante la prova, carte rimaste in mano */
+export function buildRecord(
+  game: string,
+  events: PlaytestEvent[],
+  catalog: PlaytestCatalog,
+  lang: PlaytestLang,
+  ended?: string
+): PlaytestRecord {
+  const T = TEXT[lang]
+  const sorted = [...events].sort((a, b) => a.at.localeCompare(b.at))
+  const nbStart = sorted.find((e) => e.ev === 'notebook-start')
+  const nbEnd = [...sorted].reverse().find((e) => e.ev === 'notebook')
+  const actions = buildActions(sorted, catalog, lang)
+  if (nbEnd)
+    for (const a of notebookAdditions(nbStart?.tabs, nbEnd.tabs)) {
+      const player = a.color && a.color !== 'Grey' ? a.color : undefined
+      actions.push({
+        n: actions.length + 1,
+        time: nbEnd.at,
+        player,
+        action: 'notebook',
+        note: a.text,
+        shared: false,
+        text: T.notebook(player, a.title, a.text)
+      })
+    }
+  const names: Record<string, string> = {}
+  for (const e of sorted) if (e.player && e.pname) names[e.player] = e.pname
+  // carte in mano alla fine: chi le ha pescate o prese e non le ha più giocate né rimesse
+  const hands: Record<string, string[]> = {}
+  const held = new Map<string, { owner: string; ref: string }>()
+  for (const a of actions) {
+    if ((a.action === 'draw' || a.action === 'take') && a.to?.startsWith('hand:') && a.component)
+      held.set(`${a.n}`, { owner: a.to.slice(5), ref: a.component })
+    if ((a.action === 'play' || a.action === 'return') && a.component)
+      for (const [k, h] of held)
+        if (h.ref === a.component) {
+          held.delete(k)
+          break
+        }
+  }
+  for (const h of held.values()) (hands[h.owner] ??= []).push(labelOfRef(h.ref, catalog))
+  const started = sorted[0]?.at ?? new Date().toISOString()
+  return {
+    game,
+    started,
+    ended: ended ?? sorted[sorted.length - 1]?.at ?? started,
+    actions,
+    names,
+    hands
+  }
+}
+
+function labelOfRef(ref: string, catalog: PlaytestCatalog): string {
+  const i = ref.lastIndexOf('/')
+  if (i > 0) {
+    const set = catalog.sets.find((s) => s.name === ref.slice(0, i))
+    const row = set?.rows.find((r) => r.id === ref.slice(i + 1))
+    // il codice si aggiunge al nome solo se è un vero codice, non il numero di riga
+    if (row)
+      return row.name ? (row.id === String(row.n) ? row.name : `${row.name} (${row.id})`) : row.id
+  }
+  return ref
+}
+
+// ——— File ———
+
+const pad = (n: number): string => String(n).padStart(2, '0')
+
+/** Ora locale hh:mm:ss */
+export function clock(iso: string, seconds = true): string {
+  const d = new Date(iso)
+  const s = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return seconds ? `${s}:${pad(d.getSeconds())}` : s
+}
+
+/** Nome dei file di una registrazione: "2026-12-05 14.06 Rising Stars" */
+export function playtestName(game: string, started: Date): string {
+  const d = started
+  const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  return `${date} ${pad(d.getHours())}.${pad(d.getMinutes())} ${safeFolder(game)}`
+}
+
+/** Il log: la prima riga dice cos'è, poi una mossa per riga, l'ultima chiude */
+export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
+  const head = {
+    n: 0,
+    action: 'start',
+    time: r.started,
+    game: r.game,
+    table: 'Tabletop Simulator',
+    recorder,
+    players: r.names
+  }
+  const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
+  return [head, ...r.actions, end].map((x) => JSON.stringify(x)).join('\n') + '\n'
+}
+
+const escapeMd = (s: string): string => s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+
+/** Il riassunto in Markdown */
+export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: PlaytestLang): string {
+  const T = TEXT[lang]
+  const players = [
+    ...new Set(r.actions.map((a) => a.player).filter((p): p is string => !!p && p !== 'Grey'))
+  ]
+  const minutes = Math.max(0, Math.round((Date.parse(r.ended) - Date.parse(r.started)) / 60000))
+  const count = (p: string, ...kinds: PlaytestActionKind[]): number =>
+    r.actions.filter((a) => a.player === p && kinds.includes(a.action)).length
+  const rolls = r.actions.some((a) => a.action === 'roll')
+  const who = players.map((p) => (r.names[p] ? `${p} (${r.names[p]})` : p))
+  const L: string[] = []
+  L.push(`# ${T.title(r.game, new Date(r.started))}`, '')
+  L.push(
+    T.info(clock(r.started, false), clock(r.ended, false), minutes, who.join(', ') || '—', logFile),
+    ''
+  )
+  L.push(`## ${T.inShort}`, '')
+  const cols = [
+    T.colPlayer,
+    T.colDraws,
+    T.colMoves,
+    T.colFlips,
+    T.colShuffles,
+    ...(rolls ? [T.colRolls] : []),
+    T.colNotes
+  ]
+  L.push(`| ${cols.join(' | ')} |`, `| ${cols.map(() => '---').join(' | ')} |`)
+  for (const p of players) {
+    const cells = [
+      p,
+      count(p, 'draw', 'take'),
+      count(p, 'move', 'play', 'return'),
+      count(p, 'flip'),
+      count(p, 'shuffle'),
+      ...(rolls ? [count(p, 'roll')] : []),
+      count(p, 'note', 'notebook')
+    ]
+    L.push(`| ${cells.join(' | ')} |`)
+  }
+  L.push('')
+  const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
+  if (notes.length) {
+    L.push(`## ${T.notes}`, '')
+    for (const a of notes) {
+      const kind =
+        a.action === 'notebook' ? T.kindNotebook : a.shared ? T.kindShared : T.kindPrivate
+      L.push(
+        `- **${clock(a.time, false)} ${a.player ?? '—'}** (${kind}): ${escapeMd(a.note ?? '')} [${T.goTo(a.n)}](#${T.anchor}-${a.n})`
+      )
+    }
+    L.push('')
+  }
+  L.push(`## ${T.moves}`, '')
+  if (!r.actions.length) L.push(T.noMoves)
+  for (const a of r.actions)
+    L.push(
+      `${a.n}. ${clock(a.time)} ${a.action === 'note' || a.action === 'notebook' ? '📝 ' : ''}${escapeMd(a.text)}`
+    )
+  L.push('')
+  const hands = Object.entries(r.hands).filter(([, cards]) => cards.length)
+  if (hands.length) {
+    L.push(`## ${T.hands}`, '')
+    for (const [p, cards] of hands) L.push(`- ${p}: ${cards.map(escapeMd).join(', ')}`)
+    L.push('')
+  }
+  return L.join('\n')
+}
+
+// ——— Testi ———
+
+const IT_MONTHS = [
+  'gennaio',
+  'febbraio',
+  'marzo',
+  'aprile',
+  'maggio',
+  'giugno',
+  'luglio',
+  'agosto',
+  'settembre',
+  'ottobre',
+  'novembre',
+  'dicembre'
+]
+const EN_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+]
+
+const q = (s: string): string => `«${s}»`
+const qe = (s: string): string => `"${s}"`
+const P = (p: string | undefined): string => p ?? '?'
+
+const TEXT = {
+  it: {
+    title: (game: string, d: Date) =>
+      `${game}, playtest del ${d.getDate()} ${IT_MONTHS[d.getMonth()]} ${d.getFullYear()}`,
+    info: (from: string, to: string, min: number, players: string, file: string) =>
+      `Registrato da Stella su Tabletop Simulator, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
+    inShort: 'In breve',
+    colPlayer: 'Giocatore',
+    colDraws: 'Pescate',
+    colMoves: 'Spostamenti',
+    colFlips: 'Carte girate',
+    colShuffles: 'Mescolate',
+    colRolls: 'Tiri di dado',
+    colNotes: 'Note',
+    notes: 'Note',
+    kindNotebook: 'notebook',
+    kindShared: 'chat, condivisa',
+    kindPrivate: 'chat, privata',
+    goTo: (n: number) => `vai alla mossa ${n}`,
+    anchor: 'mossa',
+    moves: 'Mosse',
+    noMoves: 'Nessuna mossa registrata.',
+    hands: 'Carte in mano a fine registrazione',
+    unnamedDeck: (g: string) => `mazzo ${g}`,
+    unnamedCard: (g: string) => `carta ${g}`,
+    unnamedDie: (g: string) => `dado ${g}`,
+    unnamedMeeple: (g: string) => `meeple ${g}`,
+    unnamedPawn: (g: string) => `pedina ${g}`,
+    unnamedPiece: (g: string) => `pezzo ${g}`,
+    drawTable: (p: string | undefined, c: string, deck: string, left: number) =>
+      `${P(p)} pesca ${q(c)} dal mazzo ${deck} e la mette sul tavolo (nel mazzo ne restano ${left})`,
+    drawHand: (p: string | undefined, deck: string) =>
+      `${P(p)} pesca in mano una carta dal mazzo ${deck}`,
+    take: (p: string | undefined) => `${P(p)} prende in mano una carta`,
+    play: (p: string | undefined, c: string) => `${P(p)} gioca ${q(c)} dalla mano`,
+    returnHidden: (p: string | undefined, into: string) =>
+      `${P(p)} rimette una carta della mano in ${into}`,
+    returnTo: (p: string | undefined, c: string, into: string) =>
+      `${P(p)} mette ${q(c)} in ${into}`,
+    move: (p: string | undefined, c: string, kind: string) =>
+      kind === 'card' ? `${P(p)} sposta ${q(c)}` : `${P(p)} sposta ${c}`,
+    moveDeck: (p: string | undefined, c: string, n?: number) =>
+      `${P(p)} sposta il mazzo ${c}${n != null ? ` (${n === 1 ? '1 carta' : `${n} carte`})` : ''}`,
+    shuffle: (p: string | undefined, c: string, n?: number) =>
+      `${P(p)} mescola il mazzo ${c}${n != null ? ` (${n === 1 ? '1 carta' : `${n} carte`})` : ''}`,
+    roll: (p: string | undefined, c: string, v: string) => `${P(p)} tira ${c}: esce ${v}`,
+    flip: (p: string | undefined, c: string, up: boolean, kind: string) =>
+      `${P(p)} gira ${kind === 'card' ? q(c) : c} a faccia ${up ? 'in su' : 'in giù'}`,
+    seat: (name: string, p: string) => `${name || 'Il giocatore'} passa al posto ${p}`,
+    reload: 'La partita è stata ricaricata in TTS: il registratore è stato rimesso',
+    note: (p: string | undefined, shared: boolean, t: string) =>
+      `${P(p)} (chat, ${shared ? 'condivisa' : 'privata'}): ${t}`,
+    notebook: (p: string | undefined, title: string, t: string) =>
+      `${p ?? title ?? '?'} (notebook${title && title !== p ? `, ${title}` : ''}): ${t}`
+  },
+  en: {
+    title: (game: string, d: Date) =>
+      `${game}, playtest of ${EN_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
+    info: (from: string, to: string, min: number, players: string, file: string) =>
+      `Recorded by Stella on Tabletop Simulator, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
+    inShort: 'At a glance',
+    colPlayer: 'Player',
+    colDraws: 'Draws',
+    colMoves: 'Moves',
+    colFlips: 'Cards flipped',
+    colShuffles: 'Shuffles',
+    colRolls: 'Die rolls',
+    colNotes: 'Notes',
+    notes: 'Notes',
+    kindNotebook: 'notebook',
+    kindShared: 'chat, shared',
+    kindPrivate: 'chat, private',
+    goTo: (n: number) => `go to move ${n}`,
+    anchor: 'move',
+    moves: 'Moves',
+    noMoves: 'No moves recorded.',
+    hands: 'Cards in hand at the end',
+    unnamedDeck: (g: string) => `deck ${g}`,
+    unnamedCard: (g: string) => `card ${g}`,
+    unnamedDie: (g: string) => `die ${g}`,
+    unnamedMeeple: (g: string) => `meeple ${g}`,
+    unnamedPawn: (g: string) => `pawn ${g}`,
+    unnamedPiece: (g: string) => `piece ${g}`,
+    drawTable: (p: string | undefined, c: string, deck: string, left: number) =>
+      `${P(p)} draws ${qe(c)} from the ${deck} deck and puts it on the table (${left} left in the deck)`,
+    drawHand: (p: string | undefined, deck: string) =>
+      `${P(p)} draws a card from the ${deck} deck into their hand`,
+    take: (p: string | undefined) => `${P(p)} takes a card into their hand`,
+    play: (p: string | undefined, c: string) => `${P(p)} plays ${qe(c)} from their hand`,
+    returnHidden: (p: string | undefined, into: string) =>
+      `${P(p)} puts a card from their hand into ${into}`,
+    returnTo: (p: string | undefined, c: string, into: string) =>
+      `${P(p)} puts ${qe(c)} into ${into}`,
+    move: (p: string | undefined, c: string, kind: string) =>
+      kind === 'card' ? `${P(p)} moves ${qe(c)}` : `${P(p)} moves ${c}`,
+    moveDeck: (p: string | undefined, c: string, n?: number) =>
+      `${P(p)} moves the ${c} deck${n != null ? ` (${n === 1 ? '1 card' : `${n} cards`})` : ''}`,
+    shuffle: (p: string | undefined, c: string, n?: number) =>
+      `${P(p)} shuffles the ${c} deck${n != null ? ` (${n === 1 ? '1 card' : `${n} cards`})` : ''}`,
+    roll: (p: string | undefined, c: string, v: string) => `${P(p)} rolls ${c}: ${v}`,
+    flip: (p: string | undefined, c: string, up: boolean, kind: string) =>
+      `${P(p)} flips ${kind === 'card' ? qe(c) : c} face ${up ? 'up' : 'down'}`,
+    seat: (name: string, p: string) => `${name || 'The player'} moves to the ${p} seat`,
+    reload: 'The game was reloaded in TTS: the recorder was put back',
+    note: (p: string | undefined, shared: boolean, t: string) =>
+      `${P(p)} (chat, ${shared ? 'shared' : 'private'}): ${t}`,
+    notebook: (p: string | undefined, title: string, t: string) =>
+      `${p ?? title ?? '?'} (notebook${title && title !== p ? `, ${title}` : ''}): ${t}`
+  }
+} satisfies Record<PlaytestLang, unknown>

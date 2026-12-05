@@ -18,6 +18,15 @@ import icon from '../../resources/icon.png?asset'
 import { loadProject } from './project/load'
 import { saveTemplate, trashTemplate } from './project/templates'
 import { saveDocument, saveNote, trashDocument, trashNote } from './project/notes'
+import {
+  checkPlaytest,
+  onPlaytestStatus,
+  playtestStatus,
+  startPlaytest,
+  stopPlaytest
+} from './playtest/recorder'
+import { playtestFile } from './playtest/files'
+import type { PlaytestCatalog, PlaytestLang } from '../shared/playtest'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf, previewPdf } from './export/docPdf'
 import { dropDeleted, listDeleted, readDeleted } from './project/trash'
@@ -632,6 +641,40 @@ function registerIpc(): void {
     return {
       export: folder ? join(folder, 'export') : '',
       tts: defaultTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
+    }
+  })
+
+  // ——— Playtest su Tabletop Simulator ———
+  const ttsRoot = (folder: string): string =>
+    folder.trim() ||
+    defaultTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
+  onPlaytestStatus((s) => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('playtest:status', s)
+  })
+  ipcMain.handle('playtest:check', (_, catalog: PlaytestCatalog, ttsFolder: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    return checkPlaytest(catalog, ttsRoot(ttsFolder), folder)
+  })
+  ipcMain.handle(
+    'playtest:start',
+    (_, catalog: PlaytestCatalog, ttsFolder: string, lang: PlaytestLang) => {
+      const folder = getProjectFolder()
+      if (!folder) throw new MessageError(msg('template.noProject'))
+      return startPlaytest(folder, catalog, ttsRoot(ttsFolder), lang)
+    }
+  )
+  ipcMain.handle('playtest:stop', () => stopPlaytest(`Stella ${app.getVersion()}`))
+  ipcMain.handle('playtest:status', () => playtestStatus())
+  ipcMain.handle('playtest:open', async (_, name: string, what: 'log' | 'folder') => {
+    const folder = getProjectFolder()
+    if (!folder) return
+    if (what === 'log') {
+      const file = await playtestFile(folder, name, 'jsonl')
+      if (file) await shell.openPath(file)
+    } else {
+      const file = await playtestFile(folder, name, 'md')
+      if (file) shell.showItemInFolder(file)
     }
   })
 

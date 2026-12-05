@@ -120,6 +120,9 @@ Commands:
                                        each turn, without reshuffling; --with mixes other sets in
   notes <project> [<name>]             The project notes (notes/*.md), all or one: the user's
                                        reminders, also for you; write them as Markdown files there
+  playtests <project> [<name>]         Playtests recorded on Tabletop Simulator, newest first:
+                                       the summary (playtest/*.md), all or one; the full log is
+                                       playtest/<name>.jsonl, one move per line (read-only)
   docs <project> [<name>]              The project documents (docs/*.md: rules, sell sheet,
                                        appendix), all or one, with their problems (cards or
                                        images not found); write them as Markdown files there
@@ -137,7 +140,7 @@ Commands:
   help                                 This text
 
 <project> is the project folder (the one with stella.json).
-Add --json to info, check, check-data, template, stats, notes and docs for machine-readable output.`
+Add --json to info, check, check-data, template, stats, notes, playtests and docs for machine-readable output.`
 
 const print = (s = ''): void => {
   process.stdout.write(s + '\n')
@@ -1089,6 +1092,30 @@ async function notes(p: Parsed): Promise<number> {
   return 0
 }
 
+async function playtests(p: Parsed): Promise<number> {
+  const project = await open(p.positional[0])
+  const name = p.positional[1]
+  const list = (project.playtests ?? []).filter((n) => !name || n.name === name)
+  if (name && !list.length) throw new CliError(`no playtest named "${name}"`)
+  if (p.flags.json) {
+    print(
+      JSON.stringify(
+        list.map((x) => ({ ...x, log: `playtest/${x.name}.jsonl` })),
+        null,
+        2
+      )
+    )
+    return 0
+  }
+  if (!list.length) print('No playtests. They are recorded from the Stella app (Playtest button).')
+  for (const n of list) {
+    print(`=== ${n.name} (playtest/${n.name}.md; full log playtest/${n.name}.jsonl) ===`)
+    print(n.text.trimEnd())
+    print()
+  }
+  return 0
+}
+
 async function end(p: Parsed): Promise<number> {
   const project = await open(p.positional[0])
   await endAgent(project.folder)
@@ -1109,6 +1136,7 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   export: exportProfile,
   new: create,
   notes,
+  playtests,
   docs,
   'export-doc': exportDoc,
   stats,

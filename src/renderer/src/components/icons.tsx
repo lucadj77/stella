@@ -163,6 +163,16 @@ export function NotesIcon(): React.JSX.Element {
   )
 }
 
+/** Playtest: un dado con un punto di registrazione */
+export function PlaytestIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <path d="M2.5 4.5h7v7h-7zM5 7h.01M7 9h.01" />
+      <circle cx="12.5" cy="4" r="1.8" />
+    </Outline>
+  )
+}
+
 /** Documenti: un libretto aperto, come un regolamento */
 export function DocumentsIcon(): React.JSX.Element {
   return (

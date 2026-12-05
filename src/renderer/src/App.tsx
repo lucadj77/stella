@@ -158,6 +158,7 @@ import {
   TemplateIcon,
   VariablesIcon,
   NotesIcon,
+  PlaytestIcon,
   DocumentsIcon,
   CollapseAllIcon,
   AccordionIcon
@@ -239,6 +240,10 @@ import Tooltip from './components/Tooltip'
 import SidebarPreview from './components/SidebarPreview'
 import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
+import PlaytestDialog from './components/PlaytestDialog'
+import PlaytestView from './components/PlaytestView'
+import PlaytestBar from './components/PlaytestBar'
+import type { PlaytestStatus } from '../../shared/api'
 import DocumentView from './components/DocumentView'
 import { useDocuments } from './components/useDocuments'
 import { BUILTIN_STYLES, parseAttrs, serializeAttrs } from '../../shared/model/markup'
@@ -534,6 +539,16 @@ function App(): React.JSX.Element {
   const [openRow, setOpenRow] = useState<{ for: Selected; row: number } | null>(null)
   /** Nota aperta nel pannello accanto alla schermata */
   const [openNote, setOpenNote] = useState<string | null>(null)
+  // playtest su Tabletop Simulator: finestra dei controlli, stato della registrazione, riassunto aperto
+  const [playtestDialog, setPlaytestDialog] = useState(false)
+  const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
+  const [playtestStopping, setPlaytestStopping] = useState(false)
+  const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
+  useEffect(() => {
+    if (window.api.isWeb) return undefined
+    void window.api.playtestStatus().then(setPlaytest)
+    return window.api.onPlaytestStatus(setPlaytest)
+  }, [])
   const [loading, setLoading] = useState(false)
   /** Template modificati e non ancora salvati */
   const [dirty, setDirty] = useState<Set<string>>(new Set())
@@ -1535,6 +1550,28 @@ function App(): React.JSX.Element {
     const old = noteTimers.current.get(name)
     if (old) window.clearTimeout(old.timer)
     noteTimers.current.set(name, { text, timer: window.setTimeout(() => flushNote(name), 600) })
+  }
+  /** "Fine test": scrive il riassunto, lo aggiunge alla sezione Playtest e lo apre */
+  const stopPlaytest = async (): Promise<void> => {
+    setPlaytestStopping(true)
+    try {
+      const done = await window.api.playtestStop()
+      setPlaytest({ recording: false })
+      if (done) {
+        setProject(
+          (p) =>
+            p && {
+              ...p,
+              playtests: [done, ...(p.playtests ?? []).filter((x) => x.name !== done.name)]
+            }
+        )
+        setViewingPlaytest(done.name)
+      }
+    } catch (e) {
+      setError(messageFromError(e))
+    } finally {
+      setPlaytestStopping(false)
+    }
   }
   const newNote = async (): Promise<void> => {
     const names = new Set((project?.notes ?? []).map((n) => n.name))
@@ -3115,7 +3152,15 @@ function App(): React.JSX.Element {
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
     ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
-    ['notes', <NotesIcon key="notes" />, t('sidebar.notes')]
+    ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
+    // compare dopo la prima registrazione
+    ...(project?.playtests?.length
+      ? ([['playtest', <PlaytestIcon key="playtest" />, t('sidebar.playtest')]] as [
+          string,
+          React.ReactNode,
+          string
+        ][])
+      : [])
   ]
   const sidebar =
     project && sidebarCompact ? (
@@ -3501,6 +3546,28 @@ function App(): React.JSX.Element {
               </button>
             )}
           </SidebarSection>
+          {!!project.playtests?.length && (
+            <SidebarSection
+              id="playtest"
+              icon={<PlaytestIcon />}
+              title={t('sidebar.playtest')}
+              open={sectionOpen('playtest')}
+              onToggle={(open) => toggleSection('playtest', open)}
+            >
+              <ul>
+                {project.playtests.map((p) => (
+                  <li key={p.name}>
+                    <button
+                      className={viewingPlaytest === p.name ? 'active' : ''}
+                      onClick={() => setViewingPlaytest(p.name)}
+                    >
+                      <span>{p.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </SidebarSection>
+          )}
           {project.unusedSheets.length > 0 && (
             <p className="muted small">
               {t('sidebar.unusedSheets', { names: project.unusedSheets.join(', ') })}
@@ -4018,6 +4085,28 @@ function App(): React.JSX.Element {
                       <div className="app">
                         <Tooltip />
                         {contextMenu.node}
+                        {playtest.recording && (
+                          <PlaytestBar
+                            status={playtest}
+                            stopping={playtestStopping}
+                            onStop={() => void stopPlaytest()}
+                          />
+                        )}
+                        {playtestDialog && project && (
+                          <PlaytestDialog
+                            project={project}
+                            onClose={() => setPlaytestDialog(false)}
+                          />
+                        )}
+                        {viewingPlaytest && project && (
+                          <PlaytestView
+                            name={viewingPlaytest}
+                            text={
+                              project.playtests?.find((p) => p.name === viewingPlaytest)?.text ?? ''
+                            }
+                            onClose={() => setViewingPlaytest(null)}
+                          />
+                        )}
                         {!window.api.isWeb && <UpdateNotice dirty={anyDirty} />}
                         {help && (
                           <HelpDialog
@@ -4109,6 +4198,15 @@ function App(): React.JSX.Element {
                                 items={exportMenu}
                               />
                             </span>
+                            {!window.api.isWeb && (
+                              <button
+                                title={t('playtest.buttonHint')}
+                                disabled={playtest.recording}
+                                onClick={() => setPlaytestDialog(true)}
+                              >
+                                {t('playtest.button')}
+                              </button>
+                            )}
                             <Menu
                               label={`${t('app.projectMenu')} ▾`}
                               title={t('tip.projectMenu')}

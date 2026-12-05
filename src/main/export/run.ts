@@ -1,3 +1,4 @@
+import { playtestMemo } from '../../shared/playtest'
 import { DIE_ROWS, dieOf, isCubeDie } from '../../shared/model/dice'
 import { dieColliderObj, dieObj, dieSolid } from '../../shared/model/solids'
 import { mkdir, readdir, rm, writeFile } from 'fs/promises'
@@ -399,7 +400,7 @@ async function exportTts(
   const stems = uniqueNames(plans.map((p) => safeName(p.set.name)))
   for (const [index, plan] of plans.entries()) {
     if (plan.pieces.length) {
-      await exportPieces(ctx, o, plan, stems[index], targets)
+      await exportPieces(ctx, o, plan, stems[index], targets, project)
       continue
     }
     if (plan.dice.length) {
@@ -448,6 +449,7 @@ async function exportTts(
             slot,
             nickname: fieldText(card, o.nickname),
             description: fieldText(card, o.description),
+            memo: playtestMemo(project, set.name, card.n),
             extras: ttsExtras(card.template, setTags(plan.object.tags, card))
           })
       })
@@ -490,7 +492,8 @@ async function exportPieces(
   o: TtsOptions,
   plan: TtsSetPlan,
   stem: string,
-  targets: string[]
+  targets: string[],
+  project: string
 ): Promise<void> {
   const kind = plan.object.type as TtsPieceKind
   const images: { face: Buffer; back: Buffer | null }[] = []
@@ -534,6 +537,7 @@ async function exportPieces(
         backUrl,
         nickname: fieldText(p.card, o.nickname),
         description: fieldText(p.card, o.description),
+        memo: playtestMemo(project, plan.set.name, p.card.n),
         count: p.count,
         extras: ttsExtras(p.card.template, setTags(plan.object.tags, p.card)),
         card: { w: p.card.template.width, h: p.card.template.height }
