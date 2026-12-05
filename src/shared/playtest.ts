@@ -176,7 +176,10 @@ function fromRow(
   kind: PlaytestComponent['kind']
 ): PlaytestComponent {
   if (!row) return { ref: `${set.name}/?`, label: set.name, kind, set: set.name, known: false }
-  return { ref: `${set.name}/${row.id}`, label: rowLabel(row), kind, set: set.name, known: true }
+  // un nome che è solo un numero (o nessun nome) dice poco: si aggiunge il set, "biglietti 4"
+  const name = rowLabel(row)
+  const label = /^\d+$/.test(name) ? `${set.name} ${name}` : name
+  return { ref: `${set.name}/${row.id}`, label, kind, set: set.name, known: true }
 }
 
 /** k-esima riga del set con almeno una copia (le altre non sono state esportate) */
@@ -287,6 +290,8 @@ export function deckOrder(saved: unknown): string[] {
 interface Pending {
   comp: PlaytestComponent
   deck: string
+  /** Da dove: "dal mazzo X", "dal sacchetto X", "da una pila" */
+  from: string
   left: number
   time: string
 }
@@ -306,8 +311,12 @@ export function buildActions(
   const picker = new Map<string, string>()
   /** Oggetti presi in mano e non ancora posati: girarli fa parte della stessa mossa */
   const held = new Set<string>()
-  /** Carta presa dal tavolo: era coperta? Una carta scoperta presa in mano si nomina */
-  const pickedDown = new Map<string, boolean>()
+  /**
+   * Ultimo stato noto di ogni carta (coperta?), da prese, rilasci e giri: una carta scoperta sul
+   * tavolo messa in mano si nomina. TTS non manda la presa quando una carta va in mano con un
+   * tasto o un trascinamento di gruppo, quindi conta anche il rilascio o il giro di prima
+   */
+  const lastDown = new Map<string, boolean>()
   /** Carte girate mentre erano prese (non pescate): il giro si scrive quando vengono posate */
   const heldFlip = new Map<string, boolean>()
   /** Carte in mano: GUID → colore */
@@ -342,7 +351,7 @@ export function buildActions(
         if (e.obj && p) picker.set(e.obj.guid, p)
         if (e.obj) {
           held.add(e.obj.guid)
-          if (e.obj.down != null) pickedDown.set(e.obj.guid, e.obj.down)
+          if (e.obj.down != null) lastDown.set(e.obj.guid, e.obj.down)
         }
         break
       case 'leave': {
@@ -352,6 +361,7 @@ export function buildActions(
         drawn.set(e.obj.guid, {
           comp: desc(e.obj),
           deck: from.label,
+          from: T.fromWhere(e.from.type, from.label, from.known),
           left: Math.max(0, (e.from.count ?? 1) - 1),
           time: e.at
         })
@@ -376,6 +386,7 @@ export function buildActions(
           })
         const pending = drawn.get(e.obj.guid)
         const faceUp = e.obj.down == null ? undefined : !e.obj.down
+        if (e.obj.down != null) lastDown.set(e.obj.guid, e.obj.down)
         if (pending) {
           drawn.delete(e.obj.guid)
           add({
@@ -388,7 +399,10 @@ export function buildActions(
             left: pending.left,
             to: 'table',
             ...(faceUp != null ? { faceUp } : {}),
-            text: T.drawTable(D(who), c.label, pending.deck, pending.left, faceUp)
+            text:
+              c.kind === 'card'
+                ? T.drawTable(D(who), c.label, pending.deck, pending.left, faceUp)
+                : T.takeOut(D(who), c.label, pending.from)
           })
         } else if (inHand.has(e.obj.guid)) {
           inHand.delete(e.obj.guid)
@@ -439,7 +453,7 @@ export function buildActions(
             label: c.label,
             to: into.label,
             hidden: true,
-            text: T.returnHidden(D(owner), into.label)
+            text: T.returnHidden(D(owner), T.intoWhere(e.into.type, into.label, into.known))
           })
         } else if (
           last &&
@@ -447,9 +461,13 @@ export function buildActions(
           (last.action === 'move' || last.action === 'play') &&
           Date.parse(e.at) - Date.parse(last.time) < WITHIN_MS
         ) {
-          last.action = 'return'
+          const where = T.intoWhere(e.into.type, into.label, into.known)
           last.to = into.label
-          last.text = T.returnTo(D(last.player), c.label, into.label)
+          if (last.action === 'play') last.text = T.playInto(D(last.player), c.label, where)
+          else {
+            last.action = 'return'
+            last.text = T.returnTo(D(last.player), c.label, where)
+          }
         }
         break
       }
@@ -483,7 +501,7 @@ export function buildActions(
           })
         } else {
           // presa dal tavolo scoperta: tutti l'hanno vista
-          const visible = pickedDown.get(e.obj.guid) === false
+          const visible = lastDown.get(e.obj.guid) === false
           add({
             time: e.at,
             player: owner,
@@ -529,6 +547,7 @@ export function buildActions(
       case 'flip': {
         if (!e.obj) break
         const c = desc(e.obj)
+        lastDown.set(e.obj.guid, !(e.flip === 0 || e.flip === 360))
         // una carta in mano si gira senza che gli altri vedano niente; una carta presa e non ancora
         // posata si gira come parte della mossa (pescarla, spostarla): la dice la mossa
         if (inHand.has(e.obj.guid)) break
@@ -812,7 +831,7 @@ export function groupActions(actions: PlaytestAction[]): PlaytestAction[][] {
       a.label != null &&
       last.label != null &&
       // si spostano insieme solo le carte, non mazzi o pedine
-      (a.action !== 'move' || a.component?.includes('/')) &&
+      (a.action !== 'move' || (!!a.component?.includes('/') && !!last.component?.includes('/'))) &&
       Date.parse(a.time) - Date.parse(last.time) <= GROUP_MS
     if (same) g.push(a)
     else out.push([a])
@@ -834,7 +853,7 @@ function groupText(g: PlaytestAction[], lang: PlaytestLang, names: Record<string
   if (a.action === 'take')
     return a.hidden ? T.takeMany(who, g.length) : T.takeManyCards(who, labels)
   if (a.action === 'flip') return T.flipMany(who, labels, a.faceUp !== false)
-  return T.moveMany(who, labels)
+  return T.moveMany(who, [...new Set(labels)])
 }
 
 // ——— Testi ———
@@ -926,10 +945,32 @@ const TEXT = {
     takeManyCards: (p: string | undefined, cs: string[]) =>
       `${P(p)} prende in mano ${cs.length} carte: ${cs.map(q).join(', ')}`,
     play: (p: string | undefined, c: string) => `${P(p)} gioca ${q(c)} dalla mano`,
-    returnHidden: (p: string | undefined, into: string) =>
-      `${P(p)} rimette una carta della mano in ${into}`,
-    returnTo: (p: string | undefined, c: string, into: string) =>
-      `${P(p)} mette ${q(c)} in ${into}`,
+    returnHidden: (p: string | undefined, where: string) =>
+      `${P(p)} mette una carta della mano ${where}`,
+    returnTo: (p: string | undefined, c: string, where: string) => `${P(p)} mette ${q(c)} ${where}`,
+    playInto: (p: string | undefined, c: string, where: string) =>
+      `${P(p)} gioca ${q(c)} dalla mano e la mette ${where}`,
+    takeOut: (p: string | undefined, c: string, from: string) => `${P(p)} prende ${c} ${from}`,
+    fromWhere: (type: string | undefined, label: string, known: boolean) =>
+      type === 'Deck'
+        ? known
+          ? `dal mazzo ${label}`
+          : 'da una pila di carte'
+        : type === 'Bag' || type === 'Infinite'
+          ? known
+            ? `dal sacchetto ${label}`
+            : 'da un sacchetto'
+          : 'da una pila',
+    intoWhere: (type: string | undefined, label: string, known: boolean) =>
+      type === 'Deck'
+        ? known
+          ? `nel mazzo ${label}`
+          : 'in una pila di carte'
+        : type === 'Bag' || type === 'Infinite'
+          ? known
+            ? `nel sacchetto ${label}`
+            : 'in un sacchetto'
+          : 'in una pila',
     move: (p: string | undefined, c: string, kind: string) =>
       kind === 'card' ? `${P(p)} sposta ${q(c)}` : `${P(p)} sposta ${c}`,
     moveDeck: (p: string | undefined, c: string, n?: number) =>
@@ -999,10 +1040,32 @@ const TEXT = {
     takeManyCards: (p: string | undefined, cs: string[]) =>
       `${P(p)} takes ${cs.length} cards into their hand: ${cs.map(qe).join(', ')}`,
     play: (p: string | undefined, c: string) => `${P(p)} plays ${qe(c)} from their hand`,
-    returnHidden: (p: string | undefined, into: string) =>
-      `${P(p)} puts a card from their hand into ${into}`,
-    returnTo: (p: string | undefined, c: string, into: string) =>
-      `${P(p)} puts ${qe(c)} into ${into}`,
+    returnHidden: (p: string | undefined, where: string) =>
+      `${P(p)} puts a card from their hand ${where}`,
+    returnTo: (p: string | undefined, c: string, where: string) => `${P(p)} puts ${qe(c)} ${where}`,
+    playInto: (p: string | undefined, c: string, where: string) =>
+      `${P(p)} plays ${qe(c)} from their hand ${where}`,
+    takeOut: (p: string | undefined, c: string, from: string) => `${P(p)} takes ${c} ${from}`,
+    fromWhere: (type: string | undefined, label: string, known: boolean) =>
+      type === 'Deck'
+        ? known
+          ? `from the ${label} deck`
+          : 'from a pile of cards'
+        : type === 'Bag' || type === 'Infinite'
+          ? known
+            ? `from the ${label} bag`
+            : 'from a bag'
+          : 'from a stack',
+    intoWhere: (type: string | undefined, label: string, known: boolean) =>
+      type === 'Deck'
+        ? known
+          ? `into the ${label} deck`
+          : 'onto a pile of cards'
+        : type === 'Bag' || type === 'Infinite'
+          ? known
+            ? `into the ${label} bag`
+            : 'into a bag'
+          : 'onto a stack',
     move: (p: string | undefined, c: string, kind: string) =>
       kind === 'card' ? `${P(p)} moves ${qe(c)}` : `${P(p)} moves ${c}`,
     moveDeck: (p: string | undefined, c: string, n?: number) =>
