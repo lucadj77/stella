@@ -191,6 +191,31 @@ export function ExpandIcon(): React.JSX.Element {
   )
 }
 
+/** Comprimi tutto: due frecce che si chiudono verso una linea; aperte, frecce che si allontanano */
+export function CollapseAllIcon({ expand = false }: { expand?: boolean }): React.JSX.Element {
+  return (
+    <Outline>
+      <path d="M3 8h10" />
+      {expand ? (
+        <path d="M5 4.5 8 1.5l3 3M5 11.5l3 3 3-3" />
+      ) : (
+        <path d="M5 1.5l3 3 3-3M5 14.5l3-3 3 3" />
+      )}
+    </Outline>
+  )
+}
+
+/** Un gruppo alla volta: due fasce chiuse e una aperta in mezzo */
+export function AccordionIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <rect x="2" y="1.5" width="12" height="2.5" rx="0.8" />
+      <rect x="2" y="5.5" width="12" height="5" rx="0.8" />
+      <rect x="2" y="12" width="12" height="2.5" rx="0.8" />
+    </Outline>
+  )
+}
+
 /** Freccia di una sezione: in basso se aperta, a destra se chiusa */
 export function ChevronIcon({ open }: { open: boolean }): React.JSX.Element {
   return (

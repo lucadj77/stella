@@ -3963,6 +3963,18 @@ button.big {
   padding: 3px 4px;
 }
 
+/* comprimi tutto e un gruppo alla volta: acceso si vede con lo sfondo */
+.sidebar-bar .sidebar-bar-btn {
+  font-size: 15px;
+  padding: 4px 5px;
+  border-radius: 5px;
+}
+
+.sidebar-bar .sidebar-bar-btn.on {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+
 /* titolo della sezione come fascia, per distinguere set, template, stili e variabili */
 .sidebar-section h2 {
   margin: 0 -4px 6px;

@@ -158,7 +158,9 @@ import {
   TemplateIcon,
   VariablesIcon,
   NotesIcon,
-  DocumentsIcon
+  DocumentsIcon,
+  CollapseAllIcon,
+  AccordionIcon
 } from './components/icons'
 import TemplateEditor from './editor/TemplateEditor'
 import { Dialog, NewTemplateDialog, type NewTemplate } from './editor/dialogs'
@@ -684,6 +686,8 @@ function App(): React.JSX.Element {
   const [sidebarSide, toggleSidebarSide] = usePanelSide('sidebar', 'left')
   const [sidebarCompact, setSidebarCompact] = usePanelCompact('sidebar')
   const [closedSections, setSectionClosed] = useClosedSections('sidebar')
+  /** "Un gruppo alla volta": aprendo una sezione della barra laterale le altre si chiudono */
+  const [oneSection, setOneSection] = usePanelCompact('sidebarOneSection')
   // stili e variabili: aperti o chiusi per progetto, chiusi da soli se l'elenco è lungo
   const [projectSectionOpen, setProjectSectionOpen] = useProjectSections(project?.folder ?? null)
   /** Testo per filtrare stili e variabili nella barra laterale */
@@ -3086,6 +3090,24 @@ function App(): React.JSX.Element {
         A–Z
       </button>
     )
+  /** Sezione della barra laterale aperta? Stili e variabili si ricordano per progetto */
+  const sectionOpen = (id: string): boolean =>
+    id === 'styles'
+      ? projectSectionOpen('styles', styleList.length <= LONG_LIST)
+      : id === 'variables'
+        ? projectSectionOpen('variables', variableList.length <= LONG_LIST)
+        : !closedSections.has(id)
+  const setSection = (id: string, open: boolean): void => {
+    if (id === 'styles' || id === 'variables') setProjectSectionOpen(id, open)
+    else setSectionClosed(id, !open)
+  }
+  /** Apre o chiude una sezione; con "un gruppo alla volta" aprendola chiude le altre */
+  const toggleSection = (id: string, open: boolean): void => {
+    if (open && oneSection)
+      for (const [other] of sidebarSections)
+        if (other !== id && sectionOpen(other)) setSection(other, false)
+    setSection(id, open)
+  }
   // sezioni della barra laterale, per la versione ridotta a icone
   const sidebarSections: [string, React.ReactNode, string][] = [
     ['sets', <SetsIcon key="sets" />, t('sidebar.sets')],
@@ -3119,8 +3141,7 @@ function App(): React.JSX.Element {
             title={title}
             onClick={() => {
               // apre il pannello sulla sezione scelta
-              setSectionClosed(id, false)
-              if (id === 'styles' || id === 'variables') setProjectSectionOpen(id, true)
+              toggleSection(id, true)
               setSidebarCompact(false)
               requestAnimationFrame(() =>
                 document.getElementById(`sidebar-${id}`)?.scrollIntoView({ block: 'start' })
@@ -3150,6 +3171,30 @@ function App(): React.JSX.Element {
               <ExpandIcon />
               {t('manage.button')}
             </button>
+            {(() => {
+              // tutte chiuse: lo stesso pulsante le riapre
+              const allClosed = sidebarSections.every(([id]) => !sectionOpen(id))
+              const label = allClosed ? t('sidebar.expandAll') : t('sidebar.collapseAll')
+              return (
+                <button
+                  className="icon-btn sidebar-bar-btn"
+                  title={label}
+                  aria-label={label}
+                  onClick={() => sidebarSections.forEach(([id]) => setSection(id, allClosed))}
+                >
+                  <CollapseAllIcon expand={allClosed} />
+                </button>
+              )
+            })()}
+            <button
+              className={`icon-btn sidebar-bar-btn${oneSection ? ' on' : ''}`}
+              title={oneSection ? t('sidebar.oneSectionOn') : t('sidebar.oneSectionOff')}
+              aria-label={t('sidebar.oneSection')}
+              aria-pressed={oneSection}
+              onClick={() => setOneSection(!oneSection)}
+            >
+              <AccordionIcon />
+            </button>
             <PanelSideButton side={sidebarSide} onToggle={toggleSidebarSide} />
           </div>
           <SidebarSection
@@ -3157,8 +3202,8 @@ function App(): React.JSX.Element {
             onManage={() => openManage('sets')}
             icon={<SetsIcon />}
             title={t('sidebar.sets')}
-            open={!closedSections.has('sets')}
-            onToggle={(open) => setSectionClosed('sets', !open)}
+            open={sectionOpen('sets')}
+            onToggle={(open) => toggleSection('sets', open)}
             actions={
               <>
                 {project &&
@@ -3213,8 +3258,8 @@ function App(): React.JSX.Element {
             onManage={() => openManage('templates')}
             icon={<TemplateIcon />}
             title={t('sidebar.templates')}
-            open={!closedSections.has('templates')}
-            onToggle={(open) => setSectionClosed('templates', !open)}
+            open={sectionOpen('templates')}
+            onToggle={(open) => toggleSection('templates', open)}
             actions={
               <>
                 {sortButton(
@@ -3297,8 +3342,8 @@ function App(): React.JSX.Element {
             icon={<StylesIcon />}
             title={t('sidebar.styles')}
             count={styleList.length}
-            open={projectSectionOpen('styles', styleList.length <= LONG_LIST)}
-            onToggle={(open) => setProjectSectionOpen('styles', open)}
+            open={sectionOpen('styles')}
+            onToggle={(open) => toggleSection('styles', open)}
             actions={
               <>
                 {sortButton(styleList, () => setListOrder('styles', null))}
@@ -3332,8 +3377,8 @@ function App(): React.JSX.Element {
             icon={<VariablesIcon />}
             title={t('sidebar.variables')}
             count={variableList.length}
-            open={projectSectionOpen('variables', variableList.length <= LONG_LIST)}
-            onToggle={(open) => setProjectSectionOpen('variables', open)}
+            open={sectionOpen('variables')}
+            onToggle={(open) => toggleSection('variables', open)}
             actions={
               <>
                 {sortButton(
@@ -3372,8 +3417,8 @@ function App(): React.JSX.Element {
             onManage={() => openManage('documents')}
             icon={<DocumentsIcon />}
             title={t('sidebar.documents')}
-            open={!closedSections.has('documents')}
-            onToggle={(open) => setSectionClosed('documents', !open)}
+            open={sectionOpen('documents')}
+            onToggle={(open) => toggleSection('documents', open)}
             actions={
               <button
                 className="icon-btn"
@@ -3419,8 +3464,8 @@ function App(): React.JSX.Element {
             onManage={() => openManage('notes')}
             icon={<NotesIcon />}
             title={t('sidebar.notes')}
-            open={!closedSections.has('notes')}
-            onToggle={(open) => setSectionClosed('notes', !open)}
+            open={sectionOpen('notes')}
+            onToggle={(open) => toggleSection('notes', open)}
             actions={
               <button
                 className="icon-btn"

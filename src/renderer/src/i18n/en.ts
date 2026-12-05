@@ -2378,6 +2378,13 @@ export const en = {
   'documents.insert': 'Insert',
   'sidebar.compact': 'Collapse panel to icons',
   'sidebar.expand': 'Expand panel',
+  'sidebar.collapseAll': 'Collapse all sections',
+  'sidebar.expandAll': 'Expand all sections',
+  'sidebar.oneSection': 'One section at a time',
+  'sidebar.oneSectionOff':
+    'One section at a time: off. Click so that opening a section closes the others',
+  'sidebar.oneSectionOn':
+    'One section at a time: on. Opening a section closes the others. Click to keep several open',
   'sidebar.newVariable': 'New variable',
   'variable.title': 'Variable',
   'variable.name': 'Name',

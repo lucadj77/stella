@@ -229,7 +229,7 @@ If a screen fails, a message with **Try again** and **Copy the details** (to sen
 
 ![Project info, with a card chosen as cover](img/informazioni-progetto.png)
 
-**The sidebar.** Items are reordered by dragging them; the + next to each heading creates a new item. The button at the top left collapses the sidebar to icons, and the arrows next to panel headings move panels to the other side of the window. Hovering over an item shows a preview: the first components of a set, the front and back of a template, a sentence in a style, the icon or color of a variable.
+**The sidebar.** Items are reordered by dragging them; the + next to each heading creates a new item. The button at the top left collapses the sidebar to icons, and the arrows next to panel headings move panels to the other side of the window. Next to **Manage the project**, the button with two arrows collapses all sections (Sets, Templates, Styles, Variables, Documents, Notes) at once; if they are all closed already, it opens them again. The button beside it, **One section at a time**, when on (highlighted) makes opening a section close the others; click it again to keep several open. Stella remembers the choice. Hovering over an item shows a preview: the first components of a set, the front and back of a template, a sentence in a style, the icon or color of a variable.
 
 The ⋯ button next to the name of the open set or template opens a menu to rename it, duplicate it, delete it and, for a template, create a derived one (**Derive**). The same menu opens from the ⋯ that appears when you hover an item in the sidebar, or with a right click on the item.
 

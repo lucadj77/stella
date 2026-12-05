@@ -2413,6 +2413,13 @@ export const it: Record<MessageKey, string> = {
   'documents.insert': 'Inserisci',
   'sidebar.compact': 'Riduci il pannello a icone',
   'sidebar.expand': 'Mostra il pannello',
+  'sidebar.collapseAll': 'Comprimi tutti i gruppi',
+  'sidebar.expandAll': 'Espandi tutti i gruppi',
+  'sidebar.oneSection': 'Un gruppo alla volta',
+  'sidebar.oneSectionOff':
+    'Un gruppo alla volta: spento. Clicca perché aprendo un gruppo gli altri si chiudano',
+  'sidebar.oneSectionOn':
+    'Un gruppo alla volta: acceso. Aprendo un gruppo gli altri si chiudono. Clicca per tenerne aperti più di uno',
   'sidebar.newVariable': 'Nuova variabile',
   'variable.title': 'Variabile',
   'variable.name': 'Nome',
