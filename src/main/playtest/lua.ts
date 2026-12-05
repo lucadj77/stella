@@ -39,6 +39,9 @@ function stellaObj(o)
     for _, v in pairs(d.CustomDeck or {}) do r.face = v.FaceURL; break end
     if d.CustomImage and d.CustomImage.ImageURL then r.face = d.CustomImage.ImageURL end
   end)
+  if o.type == 'Card' then
+    pcall(function() r.down = o.is_face_down end)
+  end
   if o.type == 'Deck' or o.type == 'Bag' then
     pcall(function() r.count = #o.getObjects() end)
   elseif o.type == 'Dice' then

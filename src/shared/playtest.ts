@@ -23,6 +23,8 @@ export interface PlaytestObj {
   memo?: string
   /** Mazzi e sacchetti: quanti oggetti contengono */
   count?: number
+  /** Carte: coperta (faccia in giù) */
+  down?: boolean
   /** Dadi: valore in alto */
   value?: number | string
 }
@@ -113,7 +115,11 @@ export interface PlaytestAction {
   player?: string
   action: PlaytestActionKind
   component?: string
+  /** Nome leggibile del componente */
+  label?: string
   source?: string
+  /** Pescate: carte rimaste nel mazzo */
+  left?: number
   to?: string
   hidden?: boolean
   faceUp?: boolean
@@ -298,6 +304,10 @@ export function buildActions(
   const names = new Map<string, string>()
   const drawn = new Map<string, Pending>()
   const picker = new Map<string, string>()
+  /** Oggetti presi in mano e non ancora posati: girarli fa parte della stessa mossa */
+  const held = new Set<string>()
+  /** Carte girate mentre erano prese (non pescate): il giro si scrive quando vengono posate */
+  const heldFlip = new Map<string, boolean>()
   /** Carte in mano: GUID → colore */
   const inHand = new Map<string, string>()
   const zoneOwner = new Map<string, string>()
@@ -325,10 +335,12 @@ export function buildActions(
     switch (e.ev) {
       case 'pickup':
         if (e.obj && p) picker.set(e.obj.guid, p)
+        if (e.obj) held.add(e.obj.guid)
         break
       case 'leave': {
         if (!e.obj || !e.from) break
         const from = desc(e.from)
+        held.add(e.obj.guid)
         drawn.set(e.obj.guid, {
           comp: desc(e.obj),
           deck: from.label,
@@ -341,7 +353,21 @@ export function buildActions(
         if (!e.obj) break
         const c = desc(e.obj)
         const who = p ?? seat
+        held.delete(e.obj.guid)
+        const flipped = heldFlip.get(e.obj.guid)
+        heldFlip.delete(e.obj.guid)
+        if (flipped != null && !drawn.has(e.obj.guid))
+          add({
+            time: e.at,
+            player: who,
+            action: 'flip',
+            component: c.ref,
+            label: c.label,
+            faceUp: flipped,
+            text: T.flip(who, c.label, flipped, c.kind)
+          })
         const pending = drawn.get(e.obj.guid)
+        const faceUp = e.obj.down == null ? undefined : !e.obj.down
         if (pending) {
           drawn.delete(e.obj.guid)
           add({
@@ -349,9 +375,12 @@ export function buildActions(
             player: who,
             action: 'draw',
             component: c.ref,
+            label: c.label,
             source: pending.deck,
+            left: pending.left,
             to: 'table',
-            text: T.drawTable(who, c.label, pending.deck, pending.left)
+            ...(faceUp != null ? { faceUp } : {}),
+            text: T.drawTable(who, c.label, pending.deck, pending.left, faceUp)
           })
         } else if (inHand.has(e.obj.guid)) {
           inHand.delete(e.obj.guid)
@@ -360,6 +389,7 @@ export function buildActions(
             player: who,
             action: 'play',
             component: c.ref,
+            label: c.label,
             to: 'table',
             text: T.play(who, c.label)
           })
@@ -369,6 +399,7 @@ export function buildActions(
             player: who,
             action: 'move',
             component: c.ref,
+            label: c.label,
             text: T.moveDeck(who, c.label, c.count)
           })
         } else {
@@ -377,6 +408,7 @@ export function buildActions(
             player: who,
             action: 'move',
             component: c.ref,
+            label: c.label,
             text: T.move(who, c.label, c.kind)
           })
         }
@@ -396,6 +428,7 @@ export function buildActions(
             player: owner,
             action: 'return',
             component: c.ref,
+            label: c.label,
             to: into.label,
             hidden: true,
             text: T.returnHidden(owner, into.label)
@@ -434,6 +467,7 @@ export function buildActions(
             player: owner,
             action: 'draw',
             component: c.ref,
+            label: c.label,
             source: pending.deck,
             to: `hand:${owner ?? '?'}`,
             hidden: true,
@@ -445,6 +479,7 @@ export function buildActions(
             player: owner,
             action: 'take',
             component: c.ref,
+            label: c.label,
             to: `hand:${owner ?? '?'}`,
             hidden: true,
             text: T.take(owner)
@@ -462,6 +497,7 @@ export function buildActions(
           player: p,
           action: 'shuffle',
           component: c.ref,
+          label: c.label,
           text: T.shuffle(p, c.label, c.count)
         })
         break
@@ -474,6 +510,7 @@ export function buildActions(
           player: p,
           action: 'roll',
           component: c.ref,
+          label: c.label,
           value,
           text: T.roll(p, c.label, value)
         })
@@ -482,14 +519,20 @@ export function buildActions(
       case 'flip': {
         if (!e.obj) break
         const c = desc(e.obj)
-        // una carta in mano si gira senza che gli altri vedano niente
+        // una carta in mano si gira senza che gli altri vedano niente; una carta presa e non ancora
+        // posata si gira come parte della mossa (pescarla, spostarla): la dice la mossa
         if (inHand.has(e.obj.guid)) break
+        if (held.has(e.obj.guid)) {
+          if (!drawn.has(e.obj.guid)) heldFlip.set(e.obj.guid, e.flip === 0 || e.flip === 360)
+          break
+        }
         const up = e.flip === 0 || e.flip === 360
         add({
           time: e.at,
           player: p,
           action: 'flip',
           component: c.ref,
+          label: c.label,
           faceUp: up,
           text: T.flip(p, c.label, up, c.kind)
         })
@@ -716,10 +759,13 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   }
   L.push(`## ${T.moves}`, '')
   if (!r.actions.length) L.push(T.noMoves)
-  for (const a of r.actions)
-    L.push(
-      `${a.n}. ${clock(a.time)} ${a.action === 'note' || a.action === 'notebook' ? '📝 ' : ''}${escapeMd(a.text)}`
-    )
+  for (const g of groupActions(r.actions)) {
+    const a = g[0]
+    const text =
+      g.length > 1 ? `${groupText(g, lang)} (${T.range(a.n, g[g.length - 1].n)})` : a.text
+    const mark = a.action === 'note' || a.action === 'notebook' ? '📝 ' : ''
+    L.push(`${a.n}. ${clock(a.time)} ${mark}${escapeMd(text)}`)
+  }
   L.push('')
   const hands = Object.entries(r.hands).filter(([, cards]) => cards.length)
   if (hands.length) {
@@ -728,6 +774,49 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push('')
   }
   return L.join('\n')
+}
+
+/** Mosse uguali di fila (stesso giocatore, stessa azione, stesso mazzo, a pochi secondi) */
+const GROUP_MS = 4000
+const GROUPABLE: PlaytestActionKind[] = ['draw', 'flip', 'move']
+
+export function groupActions(actions: PlaytestAction[]): PlaytestAction[][] {
+  const out: PlaytestAction[][] = []
+  for (const a of actions) {
+    const g = out[out.length - 1]
+    const last = g?.[g.length - 1]
+    const same =
+      last &&
+      GROUPABLE.includes(a.action) &&
+      a.action === last.action &&
+      a.player === last.player &&
+      a.source === last.source &&
+      (a.to ?? '') === (last.to ?? '') &&
+      a.faceUp === last.faceUp &&
+      a.hidden === last.hidden &&
+      a.label != null &&
+      last.label != null &&
+      // si spostano insieme solo le carte, non mazzi o pedine
+      (a.action !== 'move' || a.component?.includes('/')) &&
+      Date.parse(a.time) - Date.parse(last.time) <= GROUP_MS
+    if (same) g.push(a)
+    else out.push([a])
+  }
+  return out
+}
+
+/** Una riga per un gruppo di mosse uguali */
+function groupText(g: PlaytestAction[], lang: PlaytestLang): string {
+  const T = TEXT[lang]
+  const a = g[0]
+  const labels = g.map((x) => x.label ?? '?')
+  if (a.action === 'draw' && a.hidden) return T.drawHandMany(a.player, g.length, a.source ?? '?')
+  if (a.action === 'draw') {
+    const left = g[g.length - 1].left ?? 0
+    return T.drawTableMany(a.player, labels, a.source ?? '?', left, a.faceUp)
+  }
+  if (a.action === 'flip') return T.flipMany(a.player, labels, a.faceUp !== false)
+  return T.moveMany(a.player, labels)
 }
 
 // ——— Testi ———
@@ -794,8 +883,23 @@ const TEXT = {
     unnamedMeeple: (g: string) => `meeple ${g}`,
     unnamedPawn: (g: string) => `pedina ${g}`,
     unnamedPiece: (g: string) => `pezzo ${g}`,
-    drawTable: (p: string | undefined, c: string, deck: string, left: number) =>
-      `${P(p)} pesca ${q(c)} dal mazzo ${deck} e la mette sul tavolo (nel mazzo ne restano ${left})`,
+    drawTable: (p: string | undefined, c: string, deck: string, left: number, up?: boolean) =>
+      `${P(p)} pesca ${q(c)} dal mazzo ${deck} e la mette sul tavolo${up === false ? ' coperta' : up ? ' scoperta' : ''} (nel mazzo ne restano ${left})`,
+    drawTableMany: (
+      p: string | undefined,
+      cs: string[],
+      deck: string,
+      left: number,
+      up?: boolean
+    ) =>
+      `${P(p)} pesca ${cs.length} carte dal mazzo ${deck} e le mette sul tavolo${up === false ? ' coperte' : up ? ' scoperte' : ''} (nel mazzo ne restano ${left}): ${cs.map(q).join(', ')}`,
+    drawHandMany: (p: string | undefined, n: number, deck: string) =>
+      `${P(p)} pesca in mano ${n} carte dal mazzo ${deck}`,
+    flipMany: (p: string | undefined, cs: string[], up: boolean) =>
+      `${P(p)} gira ${cs.length} carte a faccia ${up ? 'in su' : 'in giù'}: ${cs.map(q).join(', ')}`,
+    moveMany: (p: string | undefined, cs: string[]) =>
+      `${P(p)} sposta ${cs.length} carte: ${cs.map(q).join(', ')}`,
+    range: (a: number, b: number) => `mosse ${a}–${b}`,
     drawHand: (p: string | undefined, deck: string) =>
       `${P(p)} pesca in mano una carta dal mazzo ${deck}`,
     take: (p: string | undefined) => `${P(p)} prende in mano una carta`,
@@ -848,8 +952,23 @@ const TEXT = {
     unnamedMeeple: (g: string) => `meeple ${g}`,
     unnamedPawn: (g: string) => `pawn ${g}`,
     unnamedPiece: (g: string) => `piece ${g}`,
-    drawTable: (p: string | undefined, c: string, deck: string, left: number) =>
-      `${P(p)} draws ${qe(c)} from the ${deck} deck and puts it on the table (${left} left in the deck)`,
+    drawTable: (p: string | undefined, c: string, deck: string, left: number, up?: boolean) =>
+      `${P(p)} draws ${qe(c)} from the ${deck} deck and puts it on the table${up === false ? ' face down' : up ? ' face up' : ''} (${left} left in the deck)`,
+    drawTableMany: (
+      p: string | undefined,
+      cs: string[],
+      deck: string,
+      left: number,
+      up?: boolean
+    ) =>
+      `${P(p)} draws ${cs.length} cards from the ${deck} deck and puts them on the table${up === false ? ' face down' : up ? ' face up' : ''} (${left} left in the deck): ${cs.map(qe).join(', ')}`,
+    drawHandMany: (p: string | undefined, n: number, deck: string) =>
+      `${P(p)} draws ${n} cards from the ${deck} deck into their hand`,
+    flipMany: (p: string | undefined, cs: string[], up: boolean) =>
+      `${P(p)} flips ${cs.length} cards face ${up ? 'up' : 'down'}: ${cs.map(qe).join(', ')}`,
+    moveMany: (p: string | undefined, cs: string[]) =>
+      `${P(p)} moves ${cs.length} cards: ${cs.map(qe).join(', ')}`,
+    range: (a: number, b: number) => `moves ${a}–${b}`,
     drawHand: (p: string | undefined, deck: string) =>
       `${P(p)} draws a card from the ${deck} deck into their hand`,
     take: (p: string | undefined) => `${P(p)} takes a card into their hand`,

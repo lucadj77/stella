@@ -50,8 +50,11 @@ const cells = (line: string): string[] =>
 export function PlaytestMarkdown({ text }: { text: string }): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null)
   const go = (id: string): void => {
-    const n = /(\d+)$/.exec(id)?.[1]
-    const el = ref.current?.querySelector<HTMLElement>(`[data-move="${n}"]`)
+    const n = Number(/(\d+)$/.exec(id)?.[1])
+    // una riga può valere più mosse: "(mosse 10–18)"
+    const el = [...(ref.current?.querySelectorAll<HTMLElement>('[data-move]') ?? [])].find(
+      (li) => Number(li.dataset.move) <= n && n <= Number(li.dataset.last ?? li.dataset.move)
+    )
     if (!el) return
     el.scrollIntoView({ block: 'center', behavior: 'smooth' })
     el.classList.remove('flash')
@@ -106,8 +109,10 @@ export function PlaytestMarkdown({ text }: { text: string }): React.JSX.Element 
         <List key={i} className={ordered ? 'playtest-moves' : undefined}>
           {items.map((it, k) => {
             const n = /^(\d+)\. /.exec(it)?.[1]
+            const last = /(\d+)\)$/.exec(it)?.[1]
+            const range = n && /\((?:mosse|moves) \d+–\d+\)$/.test(it) ? last : undefined
             return (
-              <li key={k} data-move={n} value={n ? Number(n) : undefined}>
+              <li key={k} data-move={n} data-last={range} value={n ? Number(n) : undefined}>
                 <Inline text={it.replace(/^(- |\d+\. )/, '')} onAnchor={go} />
               </li>
             )

@@ -133,6 +133,35 @@ describe('dagli eventi alle mosse', () => {
   })
 })
 
+it('nove carte prese insieme, girate e posate: una riga sola', () => {
+  const names = Array.from({ length: 9 }, (_, i) => ({
+    n: i + 1,
+    id: `P${i + 1}`,
+    name: `Carta ${i + 1}`,
+    count: 1
+  }))
+  const cat: PlaytestCatalog = {
+    project: 'Gioco',
+    sets: [{ name: 'carte', stem: 'carte', rows: names }]
+  }
+  const cards = names.map((_, i) => card(`g${i}`, i))
+  const events: PlaytestEvent[] = [
+    ...cards.map((c, i) => ev({ ev: 'leave', from: deck(69 - i), obj: c })),
+    ...cards.map((c) => ev({ ev: 'flip', player: 'White', obj: c, flip: 0 })),
+    ...cards.map((c) => ev({ ev: 'drop', player: 'White', obj: { ...c, down: false } }))
+  ]
+  // nella stessa frazione di secondo, come succede in TTS
+  for (const e of events) e.at = events[0].at
+  const r = buildRecord('Gioco', events, cat, 'it')
+  expect(r.actions.map((a) => a.action)).toEqual(Array(9).fill('draw'))
+  const md = playtestMarkdown(r, 'x.jsonl', 'it')
+  expect(md).toContain(
+    'White pesca 9 carte dal mazzo carte e le mette sul tavolo scoperte (nel mazzo ne restano 60): «Carta 1», «Carta 2»'
+  )
+  expect(md).toContain('(mosse 1–9)')
+  expect(md).not.toMatch(/^2\. /m)
+})
+
 it('notebook: solo il testo aggiunto durante la prova', () => {
   expect(
     notebookAdditions(
