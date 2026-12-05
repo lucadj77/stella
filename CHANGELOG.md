@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0-beta.4
+
+### English
+
+#### Improved
+
+- **Playtest summary**: Tabletop Simulator pawns and meeples are named by their color ("red pawn") instead of a code; a code is added only when two of them share a color. Rolls of dice exported by Stella show the name of the face (from the label field or a `face` column) instead of its number. **Regenerate summary** applies the face names to past recordings too; pawn colors need a new recording.
+
+### Italiano
+
+#### Migliorie
+
+- **Riassunto dei playtest**: le pedine e i meeple di Tabletop Simulator sono chiamati col loro colore ("pedina rossa") invece che con un codice; il codice si aggiunge solo se due hanno lo stesso colore. I lanci dei dadi esportati da Stella mostrano il nome della faccia (dal campo etichetta o da una colonna `face`/`faccia`) invece del numero. **Rigenera riassunto** applica i nomi delle facce anche alle registrazioni passate; per i colori delle pedine serve una nuova registrazione.
+
 ## 1.16.0-beta.3
 
 ### English

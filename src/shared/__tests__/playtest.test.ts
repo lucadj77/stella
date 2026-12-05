@@ -4,6 +4,7 @@ import {
   countKnown,
   deckOrder,
   describe as describeObj,
+  dieFace,
   notebookAdditions,
   playtestJsonl,
   playtestMarkdown,
@@ -83,6 +84,53 @@ describe('riconoscimento dei componenti', () => {
     expect(countKnown([{ face: url }], dice).sets).toEqual([{ name: 'Dado', count: 1 }])
   })
 
+  it('pedine e meeple di Tabletop Simulator col loro colore', () => {
+    const pawn = {
+      guid: 'p1',
+      type: 'Generic',
+      model: 'PlayerPawn',
+      tint: { r: 0.85, g: 0.1, b: 0.1 }
+    }
+    expect(describeObj(pawn, catalog, 'it').label).toBe('pedina rossa')
+    expect(describeObj(pawn, catalog, 'en').label).toBe('red pawn')
+    const meeple = { guid: 'm1', type: 'Figurine', tint: { r: 0.12, g: 0.53, b: 1 } }
+    expect(describeObj(meeple, catalog, 'it').label).toBe('meeple blu')
+    // con un nome dato in TTS vale il nome
+    expect(describeObj({ ...pawn, name: 'Capitano' }, catalog, 'it').label).toBe('Capitano')
+  })
+
+  it('il lancio di un dado di Stella dà il nome della faccia', () => {
+    const dice: PlaytestCatalog = {
+      ...catalog,
+      sets: [
+        ...catalog.sets,
+        {
+          name: 'Die',
+          stem: 'Die',
+          die: 'd6',
+          rows: ['wheat', 'carrot', 'corn', 'apple', 'grape', '6'].map((name, k) => ({
+            n: k + 1,
+            id: String(k + 1),
+            name,
+            count: 1
+          }))
+        }
+      ]
+    }
+    const die = (value: number): PlaytestObj => ({
+      guid: 'd',
+      type: 'Dice',
+      name: 'Die',
+      memo: playtestDieMemo('Gioco', 'Die', 1),
+      value
+    })
+    expect(dieFace(die(1), dice)).toBe('wheat')
+    expect(dieFace(die(5), dice)).toBe('grape')
+    // un nome che è solo un numero lascia il valore
+    expect(dieFace(die(6), dice)).toBe('6')
+    expect(dieFace({ guid: 'x', type: 'Dice', value: 3 }, dice)).toBe('3')
+  })
+
   it('con l’ordine del mazzo salvato riconosce anche i fogli successivi', () => {
     const order = deckOrder({
       ObjectStates: [{ ContainedObjects: [{ CardID: 100 }, { CardID: 100 }, { CardID: 200 }] }]
@@ -101,6 +149,27 @@ describe('riconoscimento dei componenti', () => {
 })
 
 describe('dagli eventi alle mosse', () => {
+  it('due pedine dello stesso colore: la seconda porta anche il GUID', () => {
+    const pawn = (guid: string): PlaytestObj => ({
+      guid,
+      type: 'Generic',
+      model: 'PlayerPawn',
+      tint: { r: 0.85, g: 0.1, b: 0.1 }
+    })
+    const r = buildRecord(
+      'Gioco',
+      [
+        ev({ ev: 'pickup', player: 'Red', obj: pawn('a1') }),
+        ev({ ev: 'drop', player: 'Red', obj: pawn('a1') }),
+        ev({ ev: 'pickup', player: 'Red', obj: pawn('b2') }),
+        ev({ ev: 'drop', player: 'Red', obj: pawn('b2') })
+      ],
+      catalog,
+      'it'
+    )
+    expect(r.actions.map((a) => a.label)).toEqual(['pedina rossa', 'pedina rossa b2'])
+  })
+
   const events: PlaytestEvent[] = [
     ev({ ev: 'color', player: 'Red', pname: 'Luca' }),
     ev({ ev: 'leave', from: deck(3), obj: card('c1', 0) }),
