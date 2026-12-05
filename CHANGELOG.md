@@ -4,21 +4,47 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## 1.15.0-beta.6
+## 1.15.0
 
 ### English
 
 #### New
 
-- **Collapse all sections**: a button at the top of the sidebar, next to **Manage the project**, closes Sets, Templates, Styles, Variables, Documents and Notes at once; when they are all closed it opens them again.
-- **One section at a time**: a switch beside it makes opening a sidebar section close the others. Click it again to keep several sections open. Stella remembers the choice.
+- **Images and components inline with the text** in documents: an image or a component written in the middle of a paragraph, heading, note or list item sits in the line like an icon, as tall as the text or as `height=8` (mm) or `height=150%` says. **Insert component** and **Image** have **Inline with the text** to put them at the cursor. PDF, HTML and Word keep them in the line; Markdown writes them as PNG.
+- **Heading styles in documents**: a project style named `heading1`, `heading2`… up to `heading6` now gives its look to the `#`, `##`… headings of documents (font, size, color, weight, italic, capitals, alignment), in the preview and in PDF, HTML and Word exports. Headings from `####` to `######` are now levels of their own, also in the table of contents.
+- **Balanced lines**: the new **Balanced lines** option of text layers (in Advanced) makes wrapped lines about the same length, for icons and words, without formulas. New text layers have it on; existing ones stay as they are until you turn it on. **`{balance}`** at the start of a paragraph balances it in component texts, documents and styles.
+- **COUNTICONS**: a new formula function that counts the icons in a text, repeats included: `=COUNTICONS("{fire}{water*2}")` gives 3.
+- **Rename variants**: in the variants window, **Rename** (or a double click on the name) changes a variant's name, also in sets, in the **template** column and in saved generations.
+- **Label and caption width**: a **Label width (mm)** field (`labels: 60`) for all the labels of an anatomy, and a **Caption width** field (`labelwidth=60`) for each element of a table setup.
+- **Arrows attached where you want**: in the table setup an arrow end dropped on an element attaches at that point (`@deck:30%,70%`) and follows the element. Hold Alt while dropping to leave it free.
+- **Collapse all sections** and **One section at a time**: two buttons at the top of the sidebar, next to **Manage the project**. The first closes Sets, Templates, Styles, Variables, Documents and Notes at once (and opens them again when they are all closed); the second, when on, makes opening a section close the others. Stella remembers the choice.
+
+#### Fixed
+
+- **Search in documents**: moving to the next or previous match now scrolls to it, and matches are highlighted.
+- **Text variables in recalled texts**: a text layer recalled with `{name}` now shows its text variables, also those with parameters (`{pt:2}`).
+- **Repeat (tile) with SVG icons**: an SVG with `width="1em"`, as Iconify writes it, was repeated as if it were 1 pixel wide. Units are now read, so tiles made with these icons get bigger: check the zoom of those textures. An image variable with a background now repeats whole, background included, in each tile.
+- **Repeat (tile) in PDF**: the texture was blurred and its shapes larger than on screen. Tiles are now drawn one by one and a tinted image becomes a single 600 dpi PNG, so the file is smaller and macOS Preview shows every tile.
 
 ### Italiano
 
 #### Novità
 
-- **Comprimi tutti i gruppi**: un pulsante in cima alla barra laterale, accanto a **Gestisci il progetto**, chiude in un colpo Set, Template, Stili, Variabili, Documenti e Note; quando sono già tutti chiusi li riapre.
-- **Un gruppo alla volta**: un interruttore accanto fa sì che aprendo un gruppo della barra laterale gli altri si chiudano. Ripremendolo si possono tenere aperti più gruppi. Stella ricorda la scelta.
+- **Immagini e componenti in linea con il testo** nei documenti: un'immagine o un componente scritti in mezzo a un paragrafo, a un titolo, a una nota o a una voce di elenco stanno nella riga come un'icona, alti quanto il testo o quanto dice `height=8` (mm) o `height=150%`. **Inserisci componente** e **Immagine** hanno **In linea con il testo** per metterli al cursore. PDF, HTML e Word li tengono nella riga; Markdown li scrive come PNG.
+- **Stili dei titoli nei documenti**: uno stile del progetto chiamato `heading1`, `heading2`… fino a `heading6` ora dà l'aspetto ai titoli `#`, `##`… dei documenti (font, dimensione, colore, peso, corsivo, maiuscole, allineamento), nell'anteprima e negli export PDF, HTML e Word. I titoli da `####` a `######` ora sono livelli a sé, anche nell'indice.
+- **Righe bilanciate**: la nuova opzione **Righe bilanciate** dei livelli di testo (in Avanzate) fa sì che le righe che vanno a capo abbiano più o meno la stessa lunghezza, per le icone e per le parole, senza formule. I livelli di testo nuovi la hanno attiva; quelli creati prima restano come sono finché non la si accende. **`{balance}`** all'inizio di un paragrafo lo bilancia nei testi dei componenti, nei documenti e negli stili.
+- **COUNTICONS**: una nuova funzione delle formule che conta le icone di un testo, ripetizioni comprese: `=COUNTICONS("{fuoco}{acqua*2}")` dà 3.
+- **Rinomina delle varianti**: nella finestra delle varianti, **Rinomina** (o un doppio clic sul nome) cambia il nome di una variante, anche nei set, nella colonna **template** e nelle generazioni salvate.
+- **Larghezza di etichette e didascalie**: il campo **Larghezza etichette (mm)** (`labels: 60`) per tutte le etichette di un'anatomia, e il campo **Larghezza didascalia** (`labelwidth=60`) per ogni elemento dello schema del tavolo.
+- **Frecce agganciate dove vuoi**: nello schema del tavolo l'estremo di una freccia lasciato su un elemento si aggancia in quel punto (`@mazzo:30%,70%`) e segue l'elemento. Tenendo premuto Alt mentre lo si lascia, resta libero.
+- **Comprimi tutti i gruppi** e **Un gruppo alla volta**: due pulsanti in cima alla barra laterale, accanto a **Gestisci il progetto**. Il primo chiude in un colpo Set, Template, Stili, Variabili, Documenti e Note (e li riapre quando sono già tutti chiusi); il secondo, quando è acceso, fa sì che aprendo un gruppo gli altri si chiudano. Stella ricorda la scelta.
+
+#### Corretto
+
+- **Cerca nei documenti**: passando all'occorrenza successiva o precedente il testo ora scorre fino a lei, e le occorrenze sono evidenziate.
+- **Variabili di testo nei testi richiamati**: un livello di testo richiamato con `{nome}` ora mostra le sue variabili di testo, anche quelle con parametri (`{pt:2}`).
+- **Ripeti (texture) con icone SVG**: un SVG con `width="1em"`, come lo scrive Iconify, veniva ripetuto come se fosse largo 1 pixel. Ora le unità vengono lette, quindi le piastrelle di queste icone diventano più grandi: controlla lo zoom delle texture fatte con loro. Una variabile immagine con uno sfondo ora si ripete intera, sfondo compreso, in ogni piastrella.
+- **Ripeti (texture) nel PDF**: la texture usciva sfocata e con le forme più grandi che a schermo. Ora le piastrelle vengono disegnate una per una e un'immagine con la tinta diventa una sola PNG a 600 dpi, così il file è più leggero e Anteprima di macOS mostra tutte le piastrelle.
 
 ## 1.15.0-beta.5
 
