@@ -1,6 +1,6 @@
 import { playtestDieMemo, playtestMemo } from '../../shared/playtest'
 import { DIE_ROWS, dieOf, isCubeDie } from '../../shared/model/dice'
-import { dieColliderObj, dieObj, dieSolid } from '../../shared/model/solids'
+import { dieColliderObj, dieObj, dieRotations, dieSolid } from '../../shared/model/solids'
 import { mkdir, readdir, rm, writeFile } from 'fs/promises'
 import { dirname, join, resolve } from 'path'
 import {
@@ -616,7 +616,7 @@ async function exportDice(
     { width: t0.width * TTS_UNITS_PER_MM, height: t0.height * TTS_UNITS_PER_MM },
     plan.object.thickness * TTS_UNITS_PER_MM
   )
-  const upFor = isCubeDie(die) ? null : dieSolid(die, t0).upFor
+  const rotations = isCubeDie(die) ? null : dieRotations(die, dieSolid(die, t0))
   for (const target of targets) {
     const meshFile = join(target, 'models', `${stem}_${die}.obj`)
     await write(ctx, meshFile, Buffer.from(mesh))
@@ -633,7 +633,7 @@ async function exportDice(
       dice.push({
         imageUrl: imageUrl(env, file),
         values,
-        ...(upFor ? { rotations: ttsRotations(values, upFor) } : {}),
+        ...(rotations ? { rotations: ttsRotations(values, rotations) } : {}),
         nickname: plan.dice.length === 1 ? plan.set.name : `${plan.set.name} ${i + 1}`,
         description: fieldText(first, o.description),
         count: die.count,

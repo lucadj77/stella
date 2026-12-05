@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0-beta.3
+
+### English
+
+#### Fixed
+
+- **Dice in Tabletop Simulator**: when you press a number key, the chosen face now comes up straight for the player, on every kind of die and on coins. Before, only some faces were upright (on the d6 only the 5). Export the dice set again to update the table.
+
+### Italiano
+
+#### Correzioni
+
+- **Dadi in Tabletop Simulator**: premendo un tasto numerico la faccia scelta ora va in alto dritta per il giocatore, su ogni tipo di dado e sulle monete. Prima solo alcune facce erano dritte (sul d6 solo la 5). Riesporta il set del dado per aggiornare il tavolo.
+
 ## 1.16.0-beta.2
 
 ### English
