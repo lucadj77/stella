@@ -331,6 +331,12 @@ export interface Api {
   /** "Fine test": scrive log e riassunto; restituisce il riassunto */
   playtestStop(): Promise<{ name: string; text: string } | null>
   playtestStatus(): Promise<PlaytestStatus>
+  /** Riscrive log e riassunto dagli eventi registrati; null se gli eventi non ci sono */
+  playtestRegenerate(
+    name: string,
+    catalog: PlaytestCatalog,
+    lang: PlaytestLang
+  ): Promise<string | null>
   onPlaytestStatus(cb: (s: PlaytestStatus) => void): () => void
   /** Apre il log (jsonl) o mostra il riassunto nella cartella */
   openPlaytestFile(name: string, what: 'log' | 'folder'): Promise<void>

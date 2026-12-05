@@ -64,6 +64,8 @@ const api: Api = {
     ipcRenderer.invoke('playtest:start', catalog, ttsFolder, lang),
   playtestStop: () => ipcRenderer.invoke('playtest:stop'),
   playtestStatus: () => ipcRenderer.invoke('playtest:status'),
+  playtestRegenerate: (name, catalog, lang) =>
+    ipcRenderer.invoke('playtest:regenerate', name, catalog, lang),
   onPlaytestStatus: (cb) => {
     const listener = (_: unknown, s: Parameters<typeof cb>[0]): void => cb(s)
     ipcRenderer.on('playtest:status', listener)

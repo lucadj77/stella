@@ -4536,6 +4536,11 @@ export const en = {
     'Tabletop Simulator does not answer. Open it and load the game, then try again.',
   'playtest.noAnswer':
     'Tabletop Simulator did not answer in time. Make sure a game is loaded (not the main menu), then try again.',
+  'playtest.regenerate': 'Regenerate summary',
+  'playtest.regenerateHint':
+    'Rewrites the summary and the log from the recorded events, with the current component names',
+  'playtest.noRaw':
+    'This playtest has no recorded events to start from (it was recorded with an earlier version).',
   'playtest.already': 'A playtest is already being recorded.',
   'sidebar.playtest': 'Playtest'
 }

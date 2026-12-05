@@ -23,7 +23,7 @@ import {
   type PlaytestObj
 } from '../../shared/playtest'
 import type { PlaytestCheck, PlaytestStatus } from '../../shared/api'
-import { finish, setActiveEventsFile } from './files'
+import { finish, keepEvents, setActiveEventsFile } from './files'
 import { RECORDER_LUA, RESTORE_LUA, SCAN_LUA, notebookLua } from './lua'
 
 const TTS_PORT = 39999
@@ -312,8 +312,9 @@ export async function stopPlaytest(
   setActiveEventsFile(null)
   close()
   await s.writing
-  const text = await finish(s.folder, s.name, s.game, s.events, s.catalog, s.lang, recorder)
-  await rm(s.file, { force: true })
+  const ended = new Date().toISOString()
+  const text = await finish(s.folder, s.name, s.game, s.events, s.catalog, s.lang, recorder, ended)
+  await keepEvents(s.file, s.name, ended)
   notify(playtestStatus())
   return { name: s.name, text }
 }

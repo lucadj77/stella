@@ -1,4 +1,4 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 
@@ -138,13 +138,17 @@ export function PlaytestMarkdown({ text }: { text: string }): React.JSX.Element 
 export default function PlaytestView({
   name,
   text,
+  onRegenerate,
   onClose
 }: {
   name: string
   text: string
+  /** Riscrive il riassunto dagli eventi registrati */
+  onRegenerate(): Promise<void>
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
+  const [busy, setBusy] = useState(false)
   return (
     <Dialog title={name} onClose={onClose} className="playtest-dialog">
       <PlaytestMarkdown text={text} />
@@ -157,6 +161,16 @@ export default function PlaytestView({
         </button>
         <button onClick={() => void window.api.openPlaytestFile(name, 'folder')}>
           {t('playtest.showFolder')}
+        </button>
+        <button
+          title={t('playtest.regenerateHint')}
+          disabled={busy}
+          onClick={() => {
+            setBusy(true)
+            void onRegenerate().finally(() => setBusy(false))
+          }}
+        >
+          {t('playtest.regenerate')}
         </button>
         <span className="spacer" />
         <button className="primary" onClick={onClose}>

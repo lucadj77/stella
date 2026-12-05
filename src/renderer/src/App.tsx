@@ -243,6 +243,7 @@ import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PlaytestView from './components/PlaytestView'
 import PlaytestBar from './components/PlaytestBar'
+import { playtestCatalog } from '../../shared/playtestCatalog'
 import type { PlaytestStatus } from '../../shared/api'
 import DocumentView from './components/DocumentView'
 import { useDocuments } from './components/useDocuments'
@@ -1571,6 +1572,30 @@ function App(): React.JSX.Element {
       setError(messageFromError(e))
     } finally {
       setPlaytestStopping(false)
+    }
+  }
+  /** Riscrive il riassunto di un playtest dagli eventi registrati, con i nomi di adesso */
+  const regeneratePlaytest = async (name: string): Promise<void> => {
+    if (!project) return
+    try {
+      const text = await window.api.playtestRegenerate(
+        name,
+        playtestCatalog(project),
+        lang === 'it' ? 'it' : 'en'
+      )
+      if (text == null) {
+        setError(msg('playtest.noRaw'))
+        return
+      }
+      setProject(
+        (p) =>
+          p && {
+            ...p,
+            playtests: (p.playtests ?? []).map((x) => (x.name === name ? { name, text } : x))
+          }
+      )
+    } catch (e) {
+      setError(messageFromError(e))
     }
   }
   const newNote = async (): Promise<void> => {
@@ -4104,6 +4129,7 @@ function App(): React.JSX.Element {
                             text={
                               project.playtests?.find((p) => p.name === viewingPlaytest)?.text ?? ''
                             }
+                            onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
                             onClose={() => setViewingPlaytest(null)}
                           />
                         )}

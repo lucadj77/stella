@@ -25,7 +25,7 @@ import {
   startPlaytest,
   stopPlaytest
 } from './playtest/recorder'
-import { playtestFile } from './playtest/files'
+import { playtestFile, regeneratePlaytest } from './playtest/files'
 import type { PlaytestCatalog, PlaytestLang } from '../shared/playtest'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf, previewPdf } from './export/docPdf'
@@ -666,6 +666,14 @@ function registerIpc(): void {
   )
   ipcMain.handle('playtest:stop', () => stopPlaytest(`Stella ${app.getVersion()}`))
   ipcMain.handle('playtest:status', () => playtestStatus())
+  ipcMain.handle(
+    'playtest:regenerate',
+    (_, name: string, catalog: PlaytestCatalog, lang: PlaytestLang) => {
+      const folder = getProjectFolder()
+      if (!folder) throw new MessageError(msg('template.noProject'))
+      return regeneratePlaytest(folder, name, catalog, lang, `Stella ${app.getVersion()}`)
+    }
+  )
   ipcMain.handle('playtest:open', async (_, name: string, what: 'log' | 'folder') => {
     const folder = getProjectFolder()
     if (!folder) return

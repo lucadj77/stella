@@ -1,7 +1,7 @@
 // File dei playtest nella cartella del progetto (vedi recorder.ts): niente rete qui, così il
 // caricamento del progetto li legge anche nella versione web.
 
-import { readFile, readdir, rm, writeFile } from 'fs/promises'
+import { appendFile, readFile, readdir, rename, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { exists } from '../fs'
 import {
@@ -66,7 +66,7 @@ export async function completeInterrupted(folder: string, recorder: string): Pro
         }
       const last = events[events.length - 1]?.at
       await finish(folder, meta.name, meta.game, events, meta.catalog, meta.lang, recorder, last)
-      await rm(file, { force: true })
+      await keepEvents(file, meta.name, last)
     } catch {
       // file illeggibile: resta dov'è
     }
@@ -102,3 +102,52 @@ export async function playtestFile(
 }
 
 export const playtestDir = (folder: string): string => join(folder, PLAYTEST_DIR)
+
+/** File nascosto con gli eventi grezzi di una registrazione finita: serve a rigenerare il riassunto */
+export const rawEventsFile = (folder: string, name: string): string =>
+  join(folder, PLAYTEST_DIR, `.${name}.raw.jsonl`)
+
+/**
+ * A registrazione finita il file degli eventi resta, con la fine segnata e un altro nome: se il
+ * modo di descrivere le mosse cambia, il riassunto si rigenera senza rigiocare
+ */
+export async function keepEvents(file: string, name: string, ended?: string): Promise<void> {
+  await appendFile(
+    file,
+    JSON.stringify({ at: ended ?? new Date().toISOString(), ev: 'stop' }) + '\n'
+  )
+  await rename(file, join(file, '..', `.${name}.raw.jsonl`))
+}
+
+/**
+ * Riscrive log e riassunto dagli eventi grezzi, con i nomi attuali dei componenti (il catalogo
+ * di adesso) e la lingua scelta; null se gli eventi non ci sono (registrazioni più vecchie)
+ */
+export async function regeneratePlaytest(
+  folder: string,
+  name: string,
+  catalog: PlaytestCatalog,
+  lang: PlaytestLang,
+  recorder: string
+): Promise<string | null> {
+  if (/[\\/]/.test(name) || name.startsWith('.')) return null
+  let text: string
+  try {
+    text = await readFile(rawEventsFile(folder, name), 'utf8')
+  } catch {
+    return null
+  }
+  const lines = text.split('\n').filter((l) => l.trim())
+  const meta = JSON.parse(lines[0]).meta
+  const events: PlaytestEvent[] = []
+  for (const l of lines.slice(1))
+    try {
+      events.push(JSON.parse(l))
+    } catch {
+      // riga tagliata
+    }
+  const ended = events[events.length - 1]?.at
+  // gli ordini dei mazzi letti all'inizio della registrazione valgono ancora per quel tavolo
+  const full = { ...catalog, deckOrders: meta.catalog?.deckOrders ?? catalog.deckOrders }
+  return finish(folder, name, meta.game, events, full, lang, recorder, ended)
+}

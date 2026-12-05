@@ -218,6 +218,7 @@ export const webApi: Api = {
   playtestStart: desktopOnly,
   playtestStop: async () => null,
   playtestStatus: async () => ({ recording: false }),
+  playtestRegenerate: desktopOnly,
   onPlaytestStatus: () => () => undefined,
   openPlaytestFile: async () => undefined,
   previewDocumentPdf: desktopOnly,

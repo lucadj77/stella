@@ -4593,6 +4593,11 @@ export const it: Record<MessageKey, string> = {
   'playtest.ttsClosed': 'Tabletop Simulator non risponde. Aprilo e carica la partita, poi riprova.',
   'playtest.noAnswer':
     'Tabletop Simulator non ha risposto in tempo. Controlla che sia caricata una partita (non il menu principale), poi riprova.',
+  'playtest.regenerate': 'Rigenera riassunto',
+  'playtest.regenerateHint':
+    'Riscrive il riassunto e il log dagli eventi registrati, con i nomi attuali dei componenti',
+  'playtest.noRaw':
+    'Questo playtest non ha gli eventi registrati da cui ripartire (è stato registrato con una versione precedente).',
   'playtest.already': 'È già in corso la registrazione di un playtest.',
   'sidebar.playtest': 'Playtest'
 }

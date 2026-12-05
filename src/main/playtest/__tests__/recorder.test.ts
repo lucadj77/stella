@@ -4,6 +4,7 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { checkPlaytest, startPlaytest, stopPlaytest } from '../recorder'
+import { regeneratePlaytest } from '../files'
 import type { PlaytestCatalog } from '../../../shared/playtest'
 
 // Un finto Tabletop Simulator: ascolta sulla 39999 il Lua che manda Stella e risponde sulla 39998
@@ -73,7 +74,19 @@ describe('registratore con un finto Tabletop Simulator', () => {
       expect(done?.text).toContain('📝 Red (chat, privata): bella')
       expect(done?.text).toContain('Red (notebook): appunto')
       const files = await readdir(join(folder, 'playtest'))
-      expect(files.sort()).toEqual([`${done?.name}.jsonl`, `${done?.name}.md`])
+      expect(files.sort()).toEqual([
+        `.${done?.name}.raw.jsonl`,
+        `${done?.name}.jsonl`,
+        `${done?.name}.md`
+      ])
+      // con un nome nuovo nel progetto il riassunto rigenerato lo usa
+      const renamed = {
+        ...catalog,
+        sets: [{ ...catalog.sets[0], rows: [{ ...catalog.sets[0].rows[0], name: 'Omega' }] }]
+      }
+      const again = await regeneratePlaytest(folder, done!.name, renamed, 'it', 'Stella test')
+      expect(again).toContain('Red pesca «Omega» dal mazzo carte')
+      expect(await regeneratePlaytest(folder, 'nessuno', catalog, 'it', 'x')).toBeNull()
       const log = (await readFile(join(folder, 'playtest', `${done?.name}.jsonl`), 'utf8')).trim()
       expect(log.split('\n')).toHaveLength(5)
       expect(sent.some((s) => s.includes('STELLA_PREV = nil'))).toBe(true)
