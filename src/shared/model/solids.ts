@@ -316,10 +316,12 @@ export function dieSolid(
 // ——— Rotazioni ———
 
 /**
- * Rotazione (gradi, come gli angoli di Eulero di Unity) che porta verso l'alto la direzione
- * data nel file .obj: prima attorno a Z, poi attorno a X
+ * Rotazione (gradi, come gli angoli di Eulero di Unity: prima Z, poi X, poi Y) che porta verso
+ * l'alto la direzione data nel file .obj. Con `imageUp`, l'alto dell'immagine di quella faccia,
+ * il giro attorno all'asse verticale la mette dritta per chi guarda il tavolo: l'alto
+ * dell'immagine va verso +Z, il lato lontano dal giocatore
  */
-export function rotationUp(dir: Vec): { x: number; y: number; z: number } {
+export function rotationUp(dir: Vec, imageUp?: Vec): { x: number; y: number; z: number } {
   // la X del file è la −X del tavolo
   const n = unit([-dir[0], dir[1], dir[2]])
   const deg = (r: number): number => {
@@ -328,7 +330,28 @@ export function rotationUp(dir: Vec): { x: number; y: number; z: number } {
   }
   const z = Math.atan2(n[0], n[1])
   const x = Math.atan2(-n[2], Math.hypot(n[0], n[1]))
-  return { x: deg(x), y: 0, z: deg(z) }
+  let y = 0
+  if (imageUp) {
+    const u = rotateZX([-imageUp[0], imageUp[1], imageUp[2]], z, x)
+    if (Math.hypot(u[0], u[2]) > 1e-9) y = Math.atan2(-u[0], u[2])
+  }
+  return { x: deg(x), y: deg(y), z: deg(z) }
+}
+
+/** Un vettore del tavolo ruotato come fa Unity: prima attorno a Z, poi attorno a X (radianti) */
+function rotateZX(v: Vec, z: number, x: number): Vec {
+  const [cz, sz] = [Math.cos(z), Math.sin(z)]
+  const [cx, sx] = [Math.cos(x), Math.sin(x)]
+  const a: Vec = [v[0] * cz - v[1] * sz, v[0] * sz + v[1] * cz, v[2]]
+  return [a[0], a[1] * cx - a[2] * sx, a[1] * sx + a[2] * cx]
+}
+
+/**
+ * Rotazione di ogni valore del dado, con la faccia dritta per chi guarda. Il d4 si legge su un
+ * vertice, non su una faccia: lì basta che il valore sia in alto
+ */
+export function dieRotations(d: DieType, s: Solid): { x: number; y: number; z: number }[] {
+  return s.upFor.map((dir, k) => rotationUp(dir, d === 'd4' ? undefined : s.faces[k]?.up))
 }
 
 // ——— Modello .obj ———

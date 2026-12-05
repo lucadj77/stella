@@ -4,6 +4,7 @@ import {
   dieAtlas,
   dieColliderObj,
   dieObj,
+  dieRotations,
   dieSolid,
   rotationUp,
   solidFaceCount,
@@ -21,8 +22,16 @@ function rotate(v: Vec, r: { x: number; y: number; z: number }): Vec {
   const rad = (a: number): number => (a * Math.PI) / 180
   const [cz, sz] = [Math.cos(rad(r.z)), Math.sin(rad(r.z))]
   const [cx, sx] = [Math.cos(rad(r.x)), Math.sin(rad(r.x))]
+  const [cy, sy] = [Math.cos(rad(r.y)), Math.sin(rad(r.y))]
   const a: Vec = [v[0] * cz - v[1] * sz, v[0] * sz + v[1] * cz, v[2]]
-  return [a[0], a[1] * cx - a[2] * sx, a[1] * sx + a[2] * cx]
+  const b: Vec = [a[0], a[1] * cx - a[2] * sx, a[1] * sx + a[2] * cx]
+  // Y come in Unity: +90° porta +Z (avanti) su +X (destra)
+  return [b[0] * cy + b[2] * sy, b[1], -b[0] * sy + b[2] * cy]
+}
+/** Dal file .obj al tavolo: la X è specchiata */
+const toTable = (v: Vec): Vec => {
+  const n = Math.hypot(...v)
+  return [-v[0] / n, v[1] / n, v[2] / n]
 }
 
 describe('solidi dei dadi', () => {
@@ -40,14 +49,18 @@ describe('solidi dei dadi', () => {
       }
     })
 
-    it(`${d}: ogni rotazione porta in alto il suo valore`, () => {
+    it(`${d}: ogni rotazione porta in alto il suo valore, con l’immagine dritta`, () => {
       const s = dieSolid(d, size(d))
-      for (const dir of s.upFor) {
-        const n = Math.hypot(...dir)
-        const table: Vec = [-dir[0] / n, dir[1] / n, dir[2] / n]
-        const up = rotate(table, rotationUp(dir))
-        expect(up[1]).toBeCloseTo(1, 6)
-      }
+      const rots = dieRotations(d, s)
+      s.upFor.forEach((dir, k) => {
+        expect(rotate(toTable(dir), rotationUp(dir))[1]).toBeCloseTo(1, 6)
+        expect(rotate(toTable(dir), rots[k])[1]).toBeCloseTo(1, 6)
+        if (d === 'd4') return
+        // l'alto dell'immagine della faccia in alto punta verso il lato lontano (+Z)
+        const up = rotate(toTable(s.faces[k].up), rots[k])
+        expect(up[0]).toBeCloseTo(0, 4)
+        expect(up[2]).toBeGreaterThan(0.5)
+      })
     })
   }
 

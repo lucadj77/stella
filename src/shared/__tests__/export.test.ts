@@ -412,7 +412,8 @@ describe('Tabletop Simulator: plance e dadi', () => {
   it('valori e rotazioni del dado; più dadi in un sacchetto', () => {
     const rot = ttsDieRotations(['A', '', 'C'])
     expect(rot.map((r) => r.Value)).toEqual(['A', '2', 'C', '4', '5', '6'])
-    expect(rot[5]).toMatchObject({ Rotation: { x: 180, y: 0, z: 0 } })
+    expect(rot[5]).toMatchObject({ Rotation: { x: 0, y: 0, z: 180 } })
+    expect(rot[0]).toMatchObject({ Rotation: { x: 0, y: 180, z: 0 } })
     const die = (n: number, count = 1): TtsDie => ({
       imageUrl: `file:///d${n}.png`,
       values: ['1', '2', '3', '4', '5', '6'],

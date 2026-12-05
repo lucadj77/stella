@@ -1,4 +1,4 @@
-import { rotationUp, type Vec } from './model/solids'
+import { dieRotations, dieSolid, type Vec } from './model/solids'
 // Esportazione: opzioni, impaginazione del PDF, nomi dei file, griglia e oggetto di Tabletop
 // Simulator. Vedi docs/specifica.md, sezione 9. Tutte le misure sono in mm.
 
@@ -1253,17 +1253,6 @@ const DIE_FACES: { value: number; normal: Vec; up: Vec }[] = [
   { value: 6, normal: [0, -1, 0], up: [0, 0, 1] }
 ]
 
-/** Rotazione (gradi, come in Unity) che porta in alto la faccia di ogni valore */
-const DIE_ROTATIONS: Record<number, Vec> = {
-  1: [0, 0, 0],
-  6: [180, 0, 0],
-  2: [270, 0, 0],
-  5: [90, 0, 0],
-  // la +X del file è la −X del tavolo
-  3: [0, 0, 270],
-  4: [0, 0, 90]
-}
-
 const cross = (a: Vec, b: Vec): Vec => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
@@ -1334,17 +1323,19 @@ export interface TtsDie {
   memo?: string
 }
 
-/** Valore e rotazione che lo porta in alto, per un solido qualsiasi (direzioni del file .obj) */
-export function ttsRotations(values: string[], upFor: Vec[]): Record<string, unknown>[] {
-  return upFor.map((dir, k) => ({ Value: values[k] || String(k + 1), Rotation: rotationUp(dir) }))
+/** Valore e rotazione che lo porta in alto (e dritto), per un solido qualsiasi */
+export function ttsRotations(
+  values: string[],
+  rotations: { x: number; y: number; z: number }[]
+): Record<string, unknown>[] {
+  return rotations.map((r, k) => ({ Value: values[k] || String(k + 1), Rotation: r }))
 }
 
 /** Per ogni faccia del dado, il valore e la rotazione che la porta in alto */
 export function ttsDieRotations(values: string[]): Record<string, unknown>[] {
-  return DIE_FACES.map((face) => {
-    const [x, y, z] = DIE_ROTATIONS[face.value]
-    return { Value: values[face.value - 1] || String(face.value), Rotation: { x, y, z } }
-  })
+  // con l'immagine dritta per chi guarda: il calcolo è quello degli altri solidi
+  const rotations = dieRotations('d6', dieSolid('d6', { width: 1, height: 1 }))
+  return rotations.map((r, k) => ({ Value: values[k] || String(k + 1), Rotation: r }))
 }
 
 /** Oggetto salvato con i dadi del set: uno solo, o un sacchetto con tutti, copie comprese */
