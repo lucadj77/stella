@@ -104,10 +104,10 @@ describe('dagli eventi alle mosse', () => {
       'notebook'
     ])
     expect(r.actions[0].text).toBe(
-      'Red pesca «Alfa» dal mazzo carte e la mette sul tavolo (nel mazzo ne restano 2)'
+      'Luca (Red) pesca «Alfa» dal mazzo carte e la mette sul tavolo (nel mazzo ne restano 2)'
     )
     expect(r.actions[2]).toMatchObject({ to: 'hand:Red', hidden: true })
-    expect(r.actions[4].text).toBe('Red tira d6 dd: esce 4')
+    expect(r.actions[4].text).toBe('Luca (Red) tira d6 dd: esce 4')
     expect(r.actions[5].note).toBe('nuovo appunto')
     expect(r.hands).toEqual({ Red: ['Gamma (C3)'] })
     expect(r.names).toEqual({ Red: 'Luca' })
@@ -117,9 +117,10 @@ describe('dagli eventi alle mosse', () => {
     const md = playtestMarkdown(r, 'x.jsonl', 'it')
     expect(md).toContain('## Note')
     expect(md).toContain('troppo forte [vai alla mossa 4](#mossa-4)')
-    expect(md).toMatch(/^4\. \d\d:\d\d:\d\d 📝 Red \(chat, privata\): troppo forte$/m)
+    expect(md).toMatch(/^4\. \d\d:\d\d:\d\d 📝 Luca \(Red\), nota privata in chat: troppo forte$/m)
     expect(md).toContain('- Red: Gamma (C3)')
-    expect(md).toContain('Giocatori: Red (Luca)')
+    expect(md).toContain('Giocatori: Luca (Red)')
+    expect(md).toContain('| Luca (Red) |')
   })
 
   it('log: una riga per mossa, più inizio e fine', () => {
@@ -160,6 +161,26 @@ it('nove carte prese insieme, girate e posate: una riga sola', () => {
   )
   expect(md).toContain('(mosse 1–9)')
   expect(md).not.toMatch(/^2\. /m)
+})
+
+it('carte scoperte prese dal tavolo: nominate e in una riga', () => {
+  const events: PlaytestEvent[] = []
+  for (const [g, slot] of [
+    ['t1', 0],
+    ['t2', 1]
+  ] as const) {
+    events.push(ev({ ev: 'pickup', player: 'Red', obj: { ...card(g, slot), down: false } }))
+    events.push(
+      ev({ ev: 'enterZone', zoneType: 'Hand', zone: 'h', zoneColor: 'Red', obj: card(g, slot) })
+    )
+  }
+  events.push(ev({ ev: 'pickup', player: 'Red', obj: { ...card('t3', 0), down: true } }))
+  events.push(
+    ev({ ev: 'enterZone', zoneType: 'Hand', zone: 'h', zoneColor: 'Red', obj: card('t3', 0) })
+  )
+  const md = playtestMarkdown(buildRecord('Gioco', events, catalog, 'it'), 'x.jsonl', 'it')
+  expect(md).toContain('Red prende in mano 2 carte: «Alfa», «Gamma» (mosse 1–2)')
+  expect(md).toMatch(/^3\. .* Red prende in mano una carta$/m)
 })
 
 it('notebook: solo il testo aggiunto durante la prova', () => {

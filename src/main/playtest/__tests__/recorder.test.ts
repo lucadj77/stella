@@ -70,9 +70,9 @@ describe('registratore con un finto Tabletop Simulator', () => {
       await new Promise((r) => setTimeout(r, 200))
 
       const done = await stopPlaytest('Stella test')
-      expect(done?.text).toContain('Red pesca «Alfa» dal mazzo carte')
-      expect(done?.text).toContain('📝 Red (chat, privata): bella')
-      expect(done?.text).toContain('Red (notebook): appunto')
+      expect(done?.text).toContain('Luca (Red) pesca «Alfa» dal mazzo carte')
+      expect(done?.text).toContain('📝 Luca (Red), nota privata in chat: bella')
+      expect(done?.text).toContain('Luca (Red), notebook: appunto')
       const files = await readdir(join(folder, 'playtest'))
       expect(files.sort()).toEqual([
         `.${done?.name}.raw.jsonl`,
@@ -85,7 +85,7 @@ describe('registratore con un finto Tabletop Simulator', () => {
         sets: [{ ...catalog.sets[0], rows: [{ ...catalog.sets[0].rows[0], name: 'Omega' }] }]
       }
       const again = await regeneratePlaytest(folder, done!.name, renamed, 'it', 'Stella test')
-      expect(again).toContain('Red pesca «Omega» dal mazzo carte')
+      expect(again).toContain('Luca (Red) pesca «Omega» dal mazzo carte')
       expect(await regeneratePlaytest(folder, 'nessuno', catalog, 'it', 'x')).toBeNull()
       const log = (await readFile(join(folder, 'playtest', `${done?.name}.jsonl`), 'utf8')).trim()
       expect(log.split('\n')).toHaveLength(5)

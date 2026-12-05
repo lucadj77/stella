@@ -306,6 +306,8 @@ export function buildActions(
   const picker = new Map<string, string>()
   /** Oggetti presi in mano e non ancora posati: girarli fa parte della stessa mossa */
   const held = new Set<string>()
+  /** Carta presa dal tavolo: era coperta? Una carta scoperta presa in mano si nomina */
+  const pickedDown = new Map<string, boolean>()
   /** Carte girate mentre erano prese (non pescate): il giro si scrive quando vengono posate */
   const heldFlip = new Map<string, boolean>()
   /** Carte in mano: GUID → colore */
@@ -317,6 +319,9 @@ export function buildActions(
   /** Ultimo colore che ha fatto qualcosa: per le mani di cui TTS non dice il proprietario */
   let lastActor: string | undefined
   let lastKey = ''
+  /** Chi gioca: il nome in TTS con il colore tra parentesi, o solo il colore */
+  const D = (c: string | undefined): string | undefined =>
+    c && names.get(c) ? `${names.get(c)} (${c})` : c
   const add = (a: Omit<PlaytestAction, 'n'>): PlaytestAction => {
     const full = { n: actions.length + 1, ...a }
     actions.push(full)
@@ -335,7 +340,10 @@ export function buildActions(
     switch (e.ev) {
       case 'pickup':
         if (e.obj && p) picker.set(e.obj.guid, p)
-        if (e.obj) held.add(e.obj.guid)
+        if (e.obj) {
+          held.add(e.obj.guid)
+          if (e.obj.down != null) pickedDown.set(e.obj.guid, e.obj.down)
+        }
         break
       case 'leave': {
         if (!e.obj || !e.from) break
@@ -364,7 +372,7 @@ export function buildActions(
             component: c.ref,
             label: c.label,
             faceUp: flipped,
-            text: T.flip(who, c.label, flipped, c.kind)
+            text: T.flip(D(who), c.label, flipped, c.kind)
           })
         const pending = drawn.get(e.obj.guid)
         const faceUp = e.obj.down == null ? undefined : !e.obj.down
@@ -380,7 +388,7 @@ export function buildActions(
             left: pending.left,
             to: 'table',
             ...(faceUp != null ? { faceUp } : {}),
-            text: T.drawTable(who, c.label, pending.deck, pending.left, faceUp)
+            text: T.drawTable(D(who), c.label, pending.deck, pending.left, faceUp)
           })
         } else if (inHand.has(e.obj.guid)) {
           inHand.delete(e.obj.guid)
@@ -391,7 +399,7 @@ export function buildActions(
             component: c.ref,
             label: c.label,
             to: 'table',
-            text: T.play(who, c.label)
+            text: T.play(D(who), c.label)
           })
         } else if (c.kind === 'deck') {
           add({
@@ -400,7 +408,7 @@ export function buildActions(
             action: 'move',
             component: c.ref,
             label: c.label,
-            text: T.moveDeck(who, c.label, c.count)
+            text: T.moveDeck(D(who), c.label, c.count)
           })
         } else {
           add({
@@ -409,7 +417,7 @@ export function buildActions(
             action: 'move',
             component: c.ref,
             label: c.label,
-            text: T.move(who, c.label, c.kind)
+            text: T.move(D(who), c.label, c.kind)
           })
         }
         break
@@ -431,7 +439,7 @@ export function buildActions(
             label: c.label,
             to: into.label,
             hidden: true,
-            text: T.returnHidden(owner, into.label)
+            text: T.returnHidden(D(owner), into.label)
           })
         } else if (
           last &&
@@ -441,7 +449,7 @@ export function buildActions(
         ) {
           last.action = 'return'
           last.to = into.label
-          last.text = T.returnTo(last.player, c.label, into.label)
+          last.text = T.returnTo(D(last.player), c.label, into.label)
         }
         break
       }
@@ -471,9 +479,11 @@ export function buildActions(
             source: pending.deck,
             to: `hand:${owner ?? '?'}`,
             hidden: true,
-            text: T.drawHand(owner, pending.deck)
+            text: T.drawHand(D(owner), pending.deck)
           })
         } else {
+          // presa dal tavolo scoperta: tutti l'hanno vista
+          const visible = pickedDown.get(e.obj.guid) === false
           add({
             time: e.at,
             player: owner,
@@ -481,8 +491,8 @@ export function buildActions(
             component: c.ref,
             label: c.label,
             to: `hand:${owner ?? '?'}`,
-            hidden: true,
-            text: T.take(owner)
+            hidden: !visible,
+            text: visible ? T.takeCard(D(owner), c.label) : T.take(D(owner))
           })
         }
         break
@@ -498,7 +508,7 @@ export function buildActions(
           action: 'shuffle',
           component: c.ref,
           label: c.label,
-          text: T.shuffle(p, c.label, c.count)
+          text: T.shuffle(D(p), c.label, c.count)
         })
         break
       }
@@ -512,7 +522,7 @@ export function buildActions(
           component: c.ref,
           label: c.label,
           value,
-          text: T.roll(p, c.label, value)
+          text: T.roll(D(p), c.label, value)
         })
         break
       }
@@ -534,7 +544,7 @@ export function buildActions(
           component: c.ref,
           label: c.label,
           faceUp: up,
-          text: T.flip(p, c.label, up, c.kind)
+          text: T.flip(D(p), c.label, up, c.kind)
         })
         break
       }
@@ -565,7 +575,7 @@ export function buildActions(
           action: 'note',
           shared: !!e.shared,
           note,
-          text: T.note(p, !!e.shared, note)
+          text: T.note(D(p), !!e.shared, note)
         })
         break
       }
@@ -617,6 +627,8 @@ export function buildRecord(
   const nbStart = sorted.find((e) => e.ev === 'notebook-start')
   const nbEnd = [...sorted].reverse().find((e) => e.ev === 'notebook')
   const actions = buildActions(sorted, catalog, lang)
+  const names: Record<string, string> = {}
+  for (const e of sorted) if (e.player && e.pname) names[e.player] = e.pname
   if (nbEnd)
     for (const a of notebookAdditions(nbStart?.tabs, nbEnd.tabs)) {
       const player = a.color && a.color !== 'Grey' ? a.color : undefined
@@ -627,11 +639,13 @@ export function buildRecord(
         action: 'notebook',
         note: a.text,
         shared: false,
-        text: T.notebook(player, a.title, a.text)
+        text: T.notebook(
+          player && names[player] ? `${names[player]} (${player})` : player,
+          a.title,
+          a.text
+        )
       })
     }
-  const names: Record<string, string> = {}
-  for (const e of sorted) if (e.player && e.pname) names[e.player] = e.pname
   // carte in mano alla fine: chi le ha pescate o prese e non le ha più giocate né rimesse
   const hands: Record<string, string[]> = {}
   const held = new Map<string, { owner: string; ref: string }>()
@@ -714,7 +728,8 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   const count = (p: string, ...kinds: PlaytestActionKind[]): number =>
     r.actions.filter((a) => a.player === p && kinds.includes(a.action)).length
   const rolls = r.actions.some((a) => a.action === 'roll')
-  const who = players.map((p) => (r.names[p] ? `${p} (${r.names[p]})` : p))
+  const disp = (p: string): string => (r.names[p] ? `${r.names[p]} (${p})` : p)
+  const who = players.map(disp)
   const L: string[] = []
   L.push(`# ${T.title(r.game, new Date(r.started))}`, '')
   L.push(
@@ -734,7 +749,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   L.push(`| ${cols.join(' | ')} |`, `| ${cols.map(() => '---').join(' | ')} |`)
   for (const p of players) {
     const cells = [
-      p,
+      disp(p),
       count(p, 'draw', 'take'),
       count(p, 'move', 'play', 'return'),
       count(p, 'flip'),
@@ -752,7 +767,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
       const kind =
         a.action === 'notebook' ? T.kindNotebook : a.shared ? T.kindShared : T.kindPrivate
       L.push(
-        `- **${clock(a.time, false)} ${a.player ?? '—'}** (${kind}): ${escapeMd(a.note ?? '')} [${T.goTo(a.n)}](#${T.anchor}-${a.n})`
+        `- **${clock(a.time, false)} ${a.player ? disp(a.player) : '—'}** (${kind}): ${escapeMd(a.note ?? '')} [${T.goTo(a.n)}](#${T.anchor}-${a.n})`
       )
     }
     L.push('')
@@ -762,7 +777,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   for (const g of groupActions(r.actions)) {
     const a = g[0]
     const text =
-      g.length > 1 ? `${groupText(g, lang)} (${T.range(a.n, g[g.length - 1].n)})` : a.text
+      g.length > 1 ? `${groupText(g, lang, r.names)} (${T.range(a.n, g[g.length - 1].n)})` : a.text
     const mark = a.action === 'note' || a.action === 'notebook' ? '📝 ' : ''
     L.push(`${a.n}. ${clock(a.time)} ${mark}${escapeMd(text)}`)
   }
@@ -778,7 +793,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
 
 /** Mosse uguali di fila (stesso giocatore, stessa azione, stesso mazzo, a pochi secondi) */
 const GROUP_MS = 4000
-const GROUPABLE: PlaytestActionKind[] = ['draw', 'flip', 'move']
+const GROUPABLE: PlaytestActionKind[] = ['draw', 'take', 'flip', 'move']
 
 export function groupActions(actions: PlaytestAction[]): PlaytestAction[][] {
   const out: PlaytestAction[][] = []
@@ -806,17 +821,20 @@ export function groupActions(actions: PlaytestAction[]): PlaytestAction[][] {
 }
 
 /** Una riga per un gruppo di mosse uguali */
-function groupText(g: PlaytestAction[], lang: PlaytestLang): string {
+function groupText(g: PlaytestAction[], lang: PlaytestLang, names: Record<string, string>): string {
   const T = TEXT[lang]
   const a = g[0]
+  const who = a.player && names[a.player] ? `${names[a.player]} (${a.player})` : a.player
   const labels = g.map((x) => x.label ?? '?')
-  if (a.action === 'draw' && a.hidden) return T.drawHandMany(a.player, g.length, a.source ?? '?')
+  if (a.action === 'draw' && a.hidden) return T.drawHandMany(who, g.length, a.source ?? '?')
   if (a.action === 'draw') {
     const left = g[g.length - 1].left ?? 0
-    return T.drawTableMany(a.player, labels, a.source ?? '?', left, a.faceUp)
+    return T.drawTableMany(who, labels, a.source ?? '?', left, a.faceUp)
   }
-  if (a.action === 'flip') return T.flipMany(a.player, labels, a.faceUp !== false)
-  return T.moveMany(a.player, labels)
+  if (a.action === 'take')
+    return a.hidden ? T.takeMany(who, g.length) : T.takeManyCards(who, labels)
+  if (a.action === 'flip') return T.flipMany(who, labels, a.faceUp !== false)
+  return T.moveMany(who, labels)
 }
 
 // ——— Testi ———
@@ -903,6 +921,10 @@ const TEXT = {
     drawHand: (p: string | undefined, deck: string) =>
       `${P(p)} pesca in mano una carta dal mazzo ${deck}`,
     take: (p: string | undefined) => `${P(p)} prende in mano una carta`,
+    takeCard: (p: string | undefined, c: string) => `${P(p)} prende in mano ${q(c)}`,
+    takeMany: (p: string | undefined, n: number) => `${P(p)} prende in mano ${n} carte`,
+    takeManyCards: (p: string | undefined, cs: string[]) =>
+      `${P(p)} prende in mano ${cs.length} carte: ${cs.map(q).join(', ')}`,
     play: (p: string | undefined, c: string) => `${P(p)} gioca ${q(c)} dalla mano`,
     returnHidden: (p: string | undefined, into: string) =>
       `${P(p)} rimette una carta della mano in ${into}`,
@@ -920,9 +942,9 @@ const TEXT = {
     seat: (name: string, p: string) => `${name || 'Il giocatore'} passa al posto ${p}`,
     reload: 'La partita è stata ricaricata in TTS: il registratore è stato rimesso',
     note: (p: string | undefined, shared: boolean, t: string) =>
-      `${P(p)} (chat, ${shared ? 'condivisa' : 'privata'}): ${t}`,
+      `${P(p)}, nota ${shared ? 'condivisa' : 'privata'} in chat: ${t}`,
     notebook: (p: string | undefined, title: string, t: string) =>
-      `${p ?? title ?? '?'} (notebook${title && title !== p ? `, ${title}` : ''}): ${t}`
+      `${p ?? title ?? '?'}, notebook${title && !p?.includes(title) ? ` (${title})` : ''}: ${t}`
   },
   en: {
     title: (game: string, d: Date) =>
@@ -972,6 +994,10 @@ const TEXT = {
     drawHand: (p: string | undefined, deck: string) =>
       `${P(p)} draws a card from the ${deck} deck into their hand`,
     take: (p: string | undefined) => `${P(p)} takes a card into their hand`,
+    takeCard: (p: string | undefined, c: string) => `${P(p)} takes ${qe(c)} into their hand`,
+    takeMany: (p: string | undefined, n: number) => `${P(p)} takes ${n} cards into their hand`,
+    takeManyCards: (p: string | undefined, cs: string[]) =>
+      `${P(p)} takes ${cs.length} cards into their hand: ${cs.map(qe).join(', ')}`,
     play: (p: string | undefined, c: string) => `${P(p)} plays ${qe(c)} from their hand`,
     returnHidden: (p: string | undefined, into: string) =>
       `${P(p)} puts a card from their hand into ${into}`,
@@ -989,8 +1015,8 @@ const TEXT = {
     seat: (name: string, p: string) => `${name || 'The player'} moves to the ${p} seat`,
     reload: 'The game was reloaded in TTS: the recorder was put back',
     note: (p: string | undefined, shared: boolean, t: string) =>
-      `${P(p)} (chat, ${shared ? 'shared' : 'private'}): ${t}`,
+      `${P(p)}, ${shared ? 'shared' : 'private'} note in chat: ${t}`,
     notebook: (p: string | undefined, title: string, t: string) =>
-      `${p ?? title ?? '?'} (notebook${title && title !== p ? `, ${title}` : ''}): ${t}`
+      `${p ?? title ?? '?'}, notebook${title && !p?.includes(title) ? ` (${title})` : ''}: ${t}`
   }
 } satisfies Record<PlaytestLang, unknown>
