@@ -4,20 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.16.0-beta.1
 
 ### English
 
 #### New
 
-- **Playtest recording on Tabletop Simulator**: the **Playtest** button in the top bar records a game played on the table you already use. It checks that Tabletop Simulator answers, that the project was exported and that the open table holds its components, then records draws, moves, flips, shuffles, die rolls and cards taken into hand, without reloading the game. Notes are written in the chat (`note:` private, `note+:` for everyone) or in the Tabletop Simulator notebook. **End test** writes a summary (moves numbered, notes linked to their move and also shown among the moves, cards left in hand) and the full log, one move per line, in the project's `playtest` folder. The new **Playtest** section of the sidebar lists the summaries; `stella playtests` reads them for an AI agent.
+- **Playtest recording on Tabletop Simulator**: the **Playtest** button in the top bar records a game played on the table you already use. It checks that Tabletop Simulator answers, that the project was exported and that the open table holds its components, then records draws, moves, flips, shuffles, die rolls and cards taken into hand, without reloading the game. Notes are written in the chat (`note:` private, `note+:` for everyone) or in the Tabletop Simulator notebook. **End test** writes a summary (moves numbered, notes linked to their move and also shown among the moves, cards left in hand) and the full log, one move per line, in the project's `playtest` folder. The new **Playtest** section of the sidebar lists the summaries; `stella playtests` reads them for an AI agent. **Regenerate summary** rewrites a summary from the recorded events with the current wording and component names. It works with Tabletop Simulator and Tabletop Simulator 2.
 - Tabletop Simulator exports now put a hidden label (Memo) with project, set and row on every card and piece, so the recorder recognizes them for sure.
 
 ### Italiano
 
 #### Novità
 
-- **Registrazione dei playtest su Tabletop Simulator**: il pulsante **Playtest** nella barra in alto registra una partita giocata sul tavolo che usi già. Controlla che Tabletop Simulator risponda, che il progetto sia stato esportato e che il tavolo aperto ne contenga i componenti, poi registra pescate, spostamenti, carte girate, mescolate, tiri di dado e carte prese in mano, senza ricaricare la partita. Le note si scrivono in chat (`note:` privata, `note+:` per tutti) o nel notebook di Tabletop Simulator. **Fine test** scrive nella cartella `playtest` del progetto un riassunto (mosse numerate, note collegate alla loro mossa e riportate anche tra le mosse, carte rimaste in mano) e il log completo, una mossa per riga. La nuova sezione **Playtest** della barra laterale elenca i riassunti; `stella playtests` li legge per un agente IA.
+- **Registrazione dei playtest su Tabletop Simulator**: il pulsante **Playtest** nella barra in alto registra una partita giocata sul tavolo che usi già. Controlla che Tabletop Simulator risponda, che il progetto sia stato esportato e che il tavolo aperto ne contenga i componenti, poi registra pescate, spostamenti, carte girate, mescolate, tiri di dado e carte prese in mano, senza ricaricare la partita. Le note si scrivono in chat (`note:` privata, `note+:` per tutti) o nel notebook di Tabletop Simulator. **Fine test** scrive nella cartella `playtest` del progetto un riassunto (mosse numerate, note collegate alla loro mossa e riportate anche tra le mosse, carte rimaste in mano) e il log completo, una mossa per riga. La nuova sezione **Playtest** della barra laterale elenca i riassunti; `stella playtests` li legge per un agente IA. **Rigenera riassunto** riscrive un riassunto dagli eventi registrati con il testo e i nomi dei componenti attuali. Funziona con Tabletop Simulator e Tabletop Simulator 2.
 - Le esportazioni per Tabletop Simulator mettono ora su ogni carta e pezzo un'etichetta nascosta (Memo) con progetto, set e riga, così il registratore li riconosce con sicurezza.
 
 ## 1.15.0
