@@ -136,11 +136,20 @@ export function playtestMemo(project: string, set: string, n: number): string {
   return JSON.stringify({ stella: { project, set, n } })
 }
 
-function parseMemo(memo: string | undefined): { project: string; set: string; n: number } | null {
+/** Etichetta nascosta di un dado (o moneta): il numero del dado nel set, da 1 */
+export function playtestDieMemo(project: string, set: string, die: number): string {
+  return JSON.stringify({ stella: { project, set, die } })
+}
+
+function parseMemo(
+  memo: string | undefined
+): { project: string; set: string; n?: number; die?: number } | null {
   if (!memo || !memo.startsWith('{')) return null
   try {
     const m = JSON.parse(memo).stella
-    return m && typeof m.set === 'string' && typeof m.n === 'number' ? m : null
+    return m && typeof m.set === 'string' && (typeof m.n === 'number' || typeof m.die === 'number')
+      ? m
+      : null
   } catch {
     return null
   }
@@ -191,16 +200,22 @@ function nthPresent(set: PlaytestSet, k: number): PlaytestRow | undefined {
 export function findRow(
   o: Pick<PlaytestObj, 'memo' | 'face' | 'cardId'>,
   catalog: PlaytestCatalog
-): { set: PlaytestSet; row?: PlaytestRow } | null {
+): { set: PlaytestSet; row?: PlaytestRow; die?: number } | null {
   const memo = parseMemo(o.memo)
   if (memo) {
     const set = catalog.sets.find((s) => s.name === memo.set)
-    if (set && memo.project === catalog.project)
-      return { set, row: set.rows.find((r) => r.n === memo.n) }
-    return null
+    if (!set || memo.project !== catalog.project) return null
+    if (typeof memo.die === 'number') return { set, die: memo.die }
+    return { set, row: set.rows.find((r) => r.n === memo.n) }
   }
   const img = imageOf(o.face, catalog)
   if (!img) return null
+  // dadi e monete: <set>_die_N.png, N è il numero del dado nel set
+  const die = /^(.+)_die_(\d+)\.png$/i.exec(img.file)
+  if (die) {
+    const set = catalog.sets.find((s) => s.stem === die[1])
+    return set ? { set, die: Number(die[2]) } : null
+  }
   const card = /^(.+)_faces_(\d+)\.png$/i.exec(img.file)
   if (card && o.cardId != null) {
     const set = catalog.sets.find((s) => s.stem === card[1])
@@ -236,6 +251,18 @@ export function describe(
   const hit = findRow(o, catalog)
   const kind: PlaytestComponent['kind'] =
     type === 'Card' ? 'card' : type === 'Dice' ? 'die' : hit ? 'piece' : 'other'
+  if (hit?.die != null) {
+    // il nome dato dall'export ("Dado", "Dado 2") se c'è ancora, se no set e numero
+    const label = o.name || `${hit.set.name} ${hit.die}`
+    const dieKind = type === 'Dice' || type === 'Coin' ? 'die' : kind
+    return {
+      ref: `${hit.set.name}/die${hit.die}`,
+      label,
+      kind: dieKind,
+      set: hit.set.name,
+      known: true
+    }
+  }
   if (hit) return fromRow(hit.set, hit.row, kind)
   if (o.name) return { ref: o.name, label: o.name, kind, known: false }
   if (type === 'Card') return { ref: o.guid, label: T.unnamedCard(o.guid), kind, known: false }

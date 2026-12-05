@@ -1330,6 +1330,8 @@ export interface TtsDie {
   count: number
   /** Rotazioni dei valori; senza, quelle del cubo */
   rotations?: Record<string, unknown>[]
+  /** Etichetta nascosta (Memo), come in TtsDeckCard */
+  memo?: string
 }
 
 /** Valore e rotazione che lo porta in alto, per un solido qualsiasi (direzioni del file .obj) */
@@ -1360,6 +1362,7 @@ export function ttsSavedDice(
     Transform: transform(1, false),
     Nickname: d.nickname,
     Description: d.description,
+    ...(d.memo ? { Memo: d.memo } : {}),
     ColorDiffuse: { r: 1, g: 1, b: 1 },
     Locked: false,
     Grid: true,

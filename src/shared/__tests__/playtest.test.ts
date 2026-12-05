@@ -7,6 +7,7 @@ import {
   notebookAdditions,
   playtestJsonl,
   playtestMarkdown,
+  playtestDieMemo,
   playtestMemo,
   type PlaytestCatalog,
   type PlaytestObj,
@@ -54,6 +55,32 @@ describe('riconoscimento dei componenti', () => {
       'd6 z'
     )
     expect(describeObj({ guid: 'p', type: 'Figurine' }, catalog, 'it').label).toBe('meeple p')
+  })
+
+  it('riconosce i dadi esportati da Stella, dall’etichetta o dall’immagine', () => {
+    const dice: PlaytestCatalog = {
+      ...catalog,
+      sets: [...catalog.sets, { name: 'Dado', stem: 'Dado', rows: [] }]
+    }
+    const byMemo = {
+      guid: 'm',
+      type: 'Dice',
+      name: 'Dado',
+      memo: playtestDieMemo('Gioco', 'Dado', 1)
+    }
+    expect(describeObj(byMemo, dice, 'it')).toMatchObject({
+      ref: 'Dado/die1',
+      label: 'Dado',
+      kind: 'die',
+      known: true
+    })
+    const url = FACE.replace('carte_faces_1', 'Dado_die_2')
+    expect(describeObj({ guid: 'u', type: 'Dice', face: url }, dice, 'it')).toMatchObject({
+      label: 'Dado 2',
+      kind: 'die',
+      known: true
+    })
+    expect(countKnown([{ face: url }], dice).sets).toEqual([{ name: 'Dado', count: 1 }])
   })
 
   it('con l’ordine del mazzo salvato riconosce anche i fogli successivi', () => {
