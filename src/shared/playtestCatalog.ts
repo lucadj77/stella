@@ -2,16 +2,17 @@ import { safeName, uniqueNames } from './export'
 import type { LoadedProject } from './project'
 import { rowToCard } from './model/bind'
 import { cardTemplate } from './model/inherit'
+import { dieOf } from './model/dice'
 import type { PlaytestCatalog } from './playtest'
 
 // Nomi delle righe di ogni set, per riconoscere i componenti sul tavolo di un playtest
 
-const NAME_COLUMNS = /^(titolo|title|nome|name|carta|card)$/i
+const NAME_COLUMNS = /^(titolo|title|nome|name|carta|card|face|faccia)$/i
 const ID_COLUMNS = /^(id|codice|code)$/i
 
 /**
  * Per ogni set il nome dei file esportati e, per riga, codice, nome e copie. Il nome è il campo
- * etichetta del template, se c'è; altrimenti una colonna titolo/nome
+ * etichetta del template, se c'è; altrimenti una colonna titolo/nome (o face/faccia, per i dadi)
  */
 export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
   const usable = project.sets.filter(
@@ -25,9 +26,11 @@ export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
       const tpl = project.templates.find((t) => t.name === s.template)!
       const idCol = headers.find((h) => ID_COLUMNS.test(h.trim()))
       const nameCol = headers.find((h) => NAME_COLUMNS.test(h.trim()))
+      const die = dieOf(tpl)
       return {
         name: s.name,
         stem: stems[i],
+        ...(die ? { die } : {}),
         rows: rows.map((row, k) => {
           const card = rowToCard(headers, row)
           const own = cardTemplate(headers, row, tpl, project.templates).template

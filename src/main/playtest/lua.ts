@@ -48,6 +48,12 @@ function stellaObj(o)
   elseif o.type == 'Dice' then
     pcall(function() r.value = o.getValue() end)
   end
+  if o.type == 'Figurine' or (r.model and string.find(string.lower(r.model), 'pawn')) then
+    pcall(function()
+      local c = o.getColorTint()
+      r.tint = { r = c.r, g = c.g, b = c.b }
+    end)
+  end
   return r
 end
 `

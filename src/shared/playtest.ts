@@ -4,6 +4,7 @@
 // insieme gli eventi (staccare una carta dal mazzo e posarla = pescarla) e scrivere il riassunto.
 
 import { safeName } from './export'
+import { cubeFaces, DIE_ROWS, isCubeDie, type DieType } from './model/dice'
 
 /** Cartella del progetto con i playtest registrati */
 export const PLAYTEST_DIR = 'playtest'
@@ -27,6 +28,8 @@ export interface PlaytestObj {
   down?: boolean
   /** Dadi: valore in alto */
   value?: number | string
+  /** Colore dell'oggetto (0-1), per le pedine e i meeple di Tabletop Simulator */
+  tint?: { r: number; g: number; b: number }
 }
 
 /** Un evento ricevuto dal tavolo */
@@ -64,6 +67,8 @@ export interface PlaytestRow {
 
 export interface PlaytestSet {
   name: string
+  /** Set di dadi: il tipo di dado, per trovare la riga di ogni faccia */
+  die?: DieType
   /** Nome dei file esportati (safeName del set, reso unico) */
   stem: string
   rows: PlaytestRow[]
@@ -90,6 +95,8 @@ export interface PlaytestComponent {
   set?: string
   count?: number
   known: boolean
+  /** Nome dato dal colore ("pedina rossa"): se due oggetti lo condividono si aggiunge il GUID */
+  byColor?: boolean
 }
 
 export type PlaytestActionKind =
@@ -235,6 +242,84 @@ export function findRow(
   return null
 }
 
+/** Colori dei giocatori di Tabletop Simulator (0-1) */
+const PLAYER_COLORS: [PlayerColor, number, number, number][] = [
+  ['White', 1, 1, 1],
+  ['Brown', 0.443, 0.231, 0.09],
+  ['Red', 0.856, 0.1, 0.094],
+  ['Orange', 0.956, 0.392, 0.113],
+  ['Yellow', 0.905, 0.898, 0.172],
+  ['Green', 0.192, 0.701, 0.168],
+  ['Teal', 0.129, 0.694, 0.607],
+  ['Blue', 0.118, 0.53, 1],
+  ['Purple', 0.627, 0.125, 0.941],
+  ['Pink', 0.96, 0.439, 0.807],
+  ['Grey', 0.5, 0.5, 0.5],
+  ['Black', 0.25, 0.25, 0.25]
+]
+type PlayerColor =
+  | 'White'
+  | 'Brown'
+  | 'Red'
+  | 'Orange'
+  | 'Yellow'
+  | 'Green'
+  | 'Teal'
+  | 'Blue'
+  | 'Purple'
+  | 'Pink'
+  | 'Grey'
+  | 'Black'
+
+/** Colori in italiano: femminile (pedina) e maschile (meeple) */
+const IT_COLORS: Record<PlayerColor, [string, string]> = {
+  White: ['bianca', 'bianco'],
+  Brown: ['marrone', 'marrone'],
+  Red: ['rossa', 'rosso'],
+  Orange: ['arancione', 'arancione'],
+  Yellow: ['gialla', 'giallo'],
+  Green: ['verde', 'verde'],
+  Teal: ['verde acqua', 'verde acqua'],
+  Blue: ['blu', 'blu'],
+  Purple: ['viola', 'viola'],
+  Pink: ['rosa', 'rosa'],
+  Grey: ['grigia', 'grigio'],
+  Black: ['nera', 'nero']
+}
+
+/** Il colore di giocatore più vicino alla tinta dell'oggetto */
+function playerColor(t: PlaytestObj['tint']): PlayerColor | null {
+  if (!t || [t.r, t.g, t.b].some((v) => typeof v !== 'number')) return null
+  let best: PlayerColor | null = null
+  let dist = Infinity
+  for (const [name, r, g, b] of PLAYER_COLORS) {
+    const d = (t.r - r) ** 2 + (t.g - g) ** 2 + (t.b - b) ** 2
+    if (d < dist) [best, dist] = [name, d]
+  }
+  return best
+}
+
+/**
+ * Nome della faccia uscita su un dado esportato da Stella: Tabletop Simulator dà il numero della
+ * faccia (da 1), la riga è quella che l'export ha messo su quella faccia. Un nome che è solo un
+ * numero, o nessuna riga, lascia il valore com'è
+ */
+export function dieFace(o: PlaytestObj | undefined, catalog: PlaytestCatalog): string {
+  const value = String(o?.value ?? '?')
+  const v = Number(value)
+  if (!o || !Number.isInteger(v) || v < 1) return value
+  const hit = findRow(o, catalog)
+  const die = hit?.set.die
+  if (!hit || hit.die == null || !die) return value
+  const rows = DIE_ROWS[die]
+  const faces = Array.from({ length: rows }, (_, k) => k)
+  const k = isCubeDie(die) ? cubeFaces(faces, die)[v - 1] : (v - 1) % rows
+  if (k == null) return value
+  const row = nthPresent(hit.set, (hit.die - 1) * rows + k)
+  const name = row ? rowLabel(row) : ''
+  return name && !/^\d+$/.test(name) ? name : value
+}
+
 /** Nome e riferimento di un oggetto del tavolo */
 export function describe(
   o: PlaytestObj | undefined,
@@ -270,10 +355,15 @@ export function describe(
   if (die) return { ref: o.guid, label: `d${die[1]} ${o.guid}`, kind: 'die', known: false }
   if (type === 'Dice')
     return { ref: o.guid, label: T.unnamedDie(o.guid), kind: 'die', known: false }
+  const color = playerColor(o.tint)
   if (/pawn/i.test(o.model ?? ''))
-    return { ref: o.guid, label: T.unnamedPawn(o.guid), kind: 'piece', known: false }
+    return color
+      ? { ref: o.guid, label: T.pawn(color), kind: 'piece', known: false, byColor: true }
+      : { ref: o.guid, label: T.unnamedPawn(o.guid), kind: 'piece', known: false }
   if (type === 'Figurine')
-    return { ref: o.guid, label: T.unnamedMeeple(o.guid), kind: 'piece', known: false }
+    return color
+      ? { ref: o.guid, label: T.meeple(color), kind: 'piece', known: false, byColor: true }
+      : { ref: o.guid, label: T.unnamedMeeple(o.guid), kind: 'piece', known: false }
   return { ref: o.guid, label: T.unnamedPiece(o.guid), kind, known: false }
 }
 
@@ -363,7 +453,16 @@ export function buildActions(
     actions.push(full)
     return full
   }
-  const desc = (o: PlaytestObj | undefined): PlaytestComponent => describe(o, catalog, lang)
+  // due pedine dello stesso colore: dalla seconda in poi il nome porta anche il GUID
+  const colorNames = new Map<string, string>()
+  const desc = (o: PlaytestObj | undefined): PlaytestComponent => {
+    const c = describe(o, catalog, lang)
+    if (!c.byColor || !o) return c
+    const first = colorNames.get(c.label)
+    if (first === undefined) colorNames.set(c.label, o.guid)
+    else if (first !== o.guid) return { ...c, label: `${c.label} ${o.guid}` }
+    return c
+  }
 
   for (const e of events) {
     // lo stesso evento due volte di fila (registratore aggiunto due volte): conta una volta sola
@@ -559,7 +658,7 @@ export function buildActions(
       }
       case 'roll': {
         const c = desc(e.obj)
-        const value = String(e.obj?.value ?? '?')
+        const value = dieFace(e.obj, catalog)
         add({
           time: e.at,
           player: p,
@@ -946,6 +1045,8 @@ const TEXT = {
     unnamedDie: (g: string) => `dado ${g}`,
     unnamedMeeple: (g: string) => `meeple ${g}`,
     unnamedPawn: (g: string) => `pedina ${g}`,
+    pawn: (c: PlayerColor) => `pedina ${IT_COLORS[c][0]}`,
+    meeple: (c: PlayerColor) => `meeple ${IT_COLORS[c][1]}`,
     unnamedPiece: (g: string) => `pezzo ${g}`,
     drawTable: (p: string | undefined, c: string, deck: string, left: number, up?: boolean) =>
       `${P(p)} pesca ${q(c)} dal mazzo ${deck} e la mette sul tavolo${up === false ? ' coperta' : up ? ' scoperta' : ''} (nel mazzo ne restano ${left})`,
@@ -1041,6 +1142,8 @@ const TEXT = {
     unnamedDie: (g: string) => `die ${g}`,
     unnamedMeeple: (g: string) => `meeple ${g}`,
     unnamedPawn: (g: string) => `pawn ${g}`,
+    pawn: (c: PlayerColor) => `${c.toLowerCase()} pawn`,
+    meeple: (c: PlayerColor) => `${c.toLowerCase()} meeple`,
     unnamedPiece: (g: string) => `piece ${g}`,
     drawTable: (p: string | undefined, c: string, deck: string, left: number, up?: boolean) =>
       `${P(p)} draws ${qe(c)} from the ${deck} deck and puts it on the table${up === false ? ' face down' : up ? ' face up' : ''} (${left} left in the deck)`,
