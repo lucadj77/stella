@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Collapse all sections**: a button at the top of the sidebar, next to **Manage the project**, closes Sets, Templates, Styles, Variables, Documents and Notes at once; when they are all closed it opens them again.
+- **One section at a time**: a switch beside it makes opening a sidebar section close the others. Click it again to keep several sections open. Stella remembers the choice.
+
+### Italiano
+
+#### Novità
+
+- **Comprimi tutti i gruppi**: un pulsante in cima alla barra laterale, accanto a **Gestisci il progetto**, chiude in un colpo Set, Template, Stili, Variabili, Documenti e Note; quando sono già tutti chiusi li riapre.
+- **Un gruppo alla volta**: un interruttore accanto fa sì che aprendo un gruppo della barra laterale gli altri si chiudano. Ripremendolo si possono tenere aperti più gruppi. Stella ricorda la scelta.
+
 ## 1.15.0-beta.5
 
 ### English

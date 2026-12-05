@@ -229,7 +229,7 @@ Se una schermata va in errore, al suo posto compare un messaggio con **Riprova**
 
 ![Informazioni progetto, con una carta scelta come copertina](img/informazioni-progetto.png)
 
-**La barra laterale.** Le voci si riordinano trascinandole; il + accanto a ciascun titolo crea un elemento nuovo. Il pulsante in alto a sinistra riduce la barra a sole icone, e le frecce accanto ai titoli dei pannelli li spostano dall'altro lato della finestra. Soffermando il mouse su una voce compare un'anteprima: i primi componenti di un set, fronte e retro di un template, una frase con lo stile, l'icona o il colore di una variabile.
+**La barra laterale.** Le voci si riordinano trascinandole; il + accanto a ciascun titolo crea un elemento nuovo. Il pulsante in alto a sinistra riduce la barra a sole icone, e le frecce accanto ai titoli dei pannelli li spostano dall'altro lato della finestra. Accanto a **Gestisci il progetto**, il pulsante con le due frecce comprime tutti i gruppi (Set, Template, Stili, Variabili, Documenti, Note) in un colpo; se sono già tutti chiusi li riapre. Il pulsante accanto, **Un gruppo alla volta**, quando è acceso (evidenziato) fa sì che aprendo un gruppo gli altri si chiudano; ripremendolo si torna a poterne tenere aperti più di uno. Stella ricorda la scelta. Soffermando il mouse su una voce compare un'anteprima: i primi componenti di un set, fronte e retro di un template, una frase con lo stile, l'icona o il colore di una variabile.
 
 Il pulsante ⋯ accanto al nome del set o del template aperto apre un menu per rinominarlo, duplicarlo, eliminarlo e, per un template, crearne un derivato (**Deriva**). Lo stesso menu si apre dal ⋯ che compare passando col mouse su una voce della barra laterale, o con il tasto destro sulla voce.
 
