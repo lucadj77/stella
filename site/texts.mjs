@@ -914,6 +914,20 @@ export const videos = [
       it: 'progetti/cripta.zip',
       en: 'progetti/crypt.zip'
     }
+  },
+  {
+    n: 34,
+    it: 'Registrare un playtest su Tabletop Simulator',
+    en: 'Recording a playtest on Tabletop Simulator',
+    about: {
+      it: 'Una partita su Tabletop Simulator registrata da Stella: mosse, note in chat e nel notebook, il riassunto alla fine, la sezione Playtest e il log per un agente IA.',
+      en: 'A game on Tabletop Simulator recorded by Stella: moves, notes in the chat and in the notebook, the summary at the end, the Playtest section and the log for an AI agent.'
+    },
+    minutes: 6,
+    url: {
+      it: 'https://www.youtube.com/watch?v=wp63rUw9DKQ',
+      en: 'https://www.youtube.com/watch?v=FJYqhOqZdgg'
+    }
   }
 ]
 
@@ -924,7 +938,7 @@ export const videoGroups = {
   components: [7, 8, 11, 16],
   text: [4, 13],
   data: [10, 12],
-  table: [9, 3, 19, 5],
+  table: [9, 3, 19, 34, 5],
   tools: [6, 17, 18],
   deep: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
 }

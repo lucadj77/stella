@@ -35,6 +35,7 @@ Video tutorials on YouTube, no voice ([whole playlist](https://www.youtube.com/p
 - 9 · [Printing your components](https://www.youtube.com/watch?v=lV4Sccgbm0I) (9 minutes)
 - 3 · [From Stella to Tabletop Simulator](https://www.youtube.com/watch?v=k01RVCPnH1s) (5 minutes)
 - 19 · [Snap points and tags for Tabletop Simulator](https://www.youtube.com/watch?v=XSceyDoLmw8) (6 minutes)
+- 34 · [Recording a playtest on Tabletop Simulator](https://www.youtube.com/watch?v=FJYqhOqZdgg) (6 minutes)
 - 5 · [The rulebook and other documents](https://www.youtube.com/watch?v=skHh2Uz2VxE) (5 minutes)
 
 **Tools**
