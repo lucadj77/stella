@@ -58,7 +58,14 @@ import { TableFace } from './GenericFace'
 import { setupView } from '../render/setupGeometry'
 import { useI18n } from '../i18n/context'
 import TableTray, { type TrayPick } from './TableTray'
-import { schemaSource, writeTableSchema, type TableSchema } from '../../../shared/tableSchema'
+import {
+  anyRule,
+  schemaSource,
+  writeTableSchema,
+  type TableSchema
+} from '../../../shared/tableSchema'
+import { snapPoints, type SnapPoint } from '../../../shared/model/ttsSnap'
+import { bindRow } from '../../../shared/model/bind'
 import SchemaPanel from './SchemaPanel'
 import {
   addElement,
@@ -1025,7 +1032,7 @@ export default function TableView({
     const frame = layout.frames.find(inBox)
     const owner = frame && frame.seat !== null ? ` (${frame.label})` : ''
     let target: TableTarget | null = null
-    for (const tg of layout.targets)
+    for (const tg of allTargets)
       if (tg.name && inBox(tg) && (!target || tg.w * tg.h < target.w * target.h)) target = tg
     const i = s.pieces.indexOf(p)
     const under = s.pieces
@@ -1042,6 +1049,62 @@ export default function TableView({
     if (target) return t('table.where.at', { name: target.name! + owner })
     return frame ? t('table.where.area', { name: frame.label }) : ''
   }
+
+  // ——— gli snap point dei componenti (quelli messi nel template per Tabletop Simulator) ———
+  /**
+   * Gli snap point del fronte di ogni riga dei set il cui template ne ha (le plance, di solito),
+   * nelle coordinate della carta (mm): `set/riga` → punti
+   */
+  const snapTable = useMemo(() => {
+    const out = new Map<string, SnapPoint[]>()
+    for (const set of sets) {
+      const tpl = templates.find((x) => x.name === set.template)
+      if (!set.data || !tpl || !snapPoints(tpl.front).length) continue
+      set.data.rows.forEach((row, i) => {
+        const pts = snapPoints(bindRow(set.data!.headers, row, tpl, templates).template.front)
+        if (pts.length) out.set(`${set.name}/${i + 1}`, pts)
+      })
+    }
+    return out
+  }, [sets, templates])
+  /** Le caselle date dagli snap point delle carte scoperte sul tavolo: si muovono con loro */
+  const boardTargets = ((): TableTarget[] => {
+    if (!state || !snapTable.size) return []
+    const out: TableTarget[] = []
+    for (const p of state.pieces) {
+      if (p.zone || p.kind !== 'card' || !p.faceUp) continue
+      const c = topCard(p)
+      const pts = snapTable.get(`${c.set}/${c.row}`)
+      if (!pts) continue
+      const a = (p.rotate * Math.PI) / 180
+      const name = what(p)
+      for (const pt of pts) {
+        const dx = pt.x - p.w / 2
+        const dy = pt.y - p.h / 2
+        const cx = p.x + dx * Math.cos(a) - dy * Math.sin(a)
+        const cy = p.y + dx * Math.sin(a) + dy * Math.cos(a)
+        const r = 6
+        out.push({
+          x: cx - r,
+          y: cy - r,
+          w: r * 2,
+          h: r * 2,
+          cx,
+          cy,
+          rotate: pt.angle === null ? 0 : (pt.angle + p.rotate) % 360,
+          rule: { ...anyRule(), locked: pt.angle !== null },
+          snap: true,
+          cell: false,
+          name
+        })
+      }
+    }
+    return out
+  })()
+  /** Tutte le caselle: quelle dello schema e quelle degli snap point dei componenti */
+  const allTargets = boardTargets.length
+    ? [...(layout?.targets ?? []), ...boardTargets]
+    : (layout?.targets ?? [])
 
   // ——— vista: zoom e spostamento ———
   // la vista può essere unica o divisa in due riquadri (aree comuni e aree dei giocatori), ognuno
@@ -2373,7 +2436,7 @@ export default function TableView({
       const p = pieceById(state, gesture.id)
       if (gesture.ids.length === 1 || !p) {
         const h = hot
-        const tg = h && layout?.targets[h.index]
+        const tg = h && allTargets[h.index]
         const onto = stackOnto(gesture.id, gesture.x, gesture.y, gesture.moving)
         if (onto) act({ type: 'stack', id: gesture.id, onto: onto.id, bottom: bHeld.current })
         else if (tg && h.ok && tg.snap) {
@@ -3153,14 +3216,13 @@ export default function TableView({
     y: number,
     card: TableCard
   ): { index: number; target: TableTarget; ok: boolean } | null {
-    if (!layout) return null
     let best = -1
-    layout.targets.forEach((c, i) => {
+    allTargets.forEach((c, i) => {
       if (x < c.x || x > c.x + c.w || y < c.y || y > c.y + c.h) return
-      if (best < 0 || c.w * c.h < layout.targets[best].w * layout.targets[best].h) best = i
+      if (best < 0 || c.w * c.h < allTargets[best].w * allTargets[best].h) best = i
     })
     if (best < 0) return null
-    const target = layout.targets[best]
+    const target = allTargets[best]
     return { index: best, target, ok: accepts(target.rule, card) }
   }
   const hot = ((): { index: number; ok: boolean } | null => {
@@ -3929,7 +3991,7 @@ export default function TableView({
                         </g>
                       ))}
                       {otherHands()}
-                      {layout?.targets.map((c, i) =>
+                      {allTargets.map((c, i) =>
                         c.cell ? (
                           <rect
                             key={i}

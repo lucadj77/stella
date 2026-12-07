@@ -4783,6 +4783,8 @@ export const en = {
   'table.edit.buttonWho.anyone': 'Anyone',
   'table.edit.buttonKey': 'Key',
   'table.edit.buttonWhen': 'Only during (phase or step)',
+  'table.flow.phaseHead': 'Phase {n}: name and how it is played',
+  'table.flow.stepsHead': 'Steps of each player’s turn, in order',
   'table.flow.turns': 'Turns',
   'table.flow.hasTurns': 'The game has turns',
   'table.flow.order': 'Order',

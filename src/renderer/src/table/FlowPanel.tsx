@@ -201,6 +201,7 @@ export default function FlowPanel({
           </label>
           {flow.phases.map((p, pi) => (
             <div key={pi} className="table-flow-phase">
+              <span className="muted">{t('table.flow.phaseHead', { n: pi + 1 })}</span>
               <div className="table-edit-row">
                 <Text
                   value={p.name}
@@ -239,6 +240,7 @@ export default function FlowPanel({
                   ✕
                 </button>
               </div>
+              {p.mode === 'turn' && <span className="muted">{t('table.flow.stepsHead')}</span>}
               {p.mode === 'turn' && (
                 <ol className="table-flow-steps">
                   {p.steps.map((st, si) => (
