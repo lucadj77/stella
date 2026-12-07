@@ -4834,6 +4834,9 @@ export const en = {
   'table.game.load': 'Open game…',
   'table.game.loadHint': 'Opens a saved game and goes on from where it was left',
   'table.game.loaded': 'Game «{name}» opened',
+  'table.game.rowsMoved': 'The sheet has changed: {n} cards were found in another row.',
+  'table.game.rowsMissing':
+    '{n} cards are no longer in the sheet (or their name is repeated) and keep their old row: {names}.',
   'table.game.loadedFree':
     'Game «{name}» opened on the free table: its schema is no longer in the documents',
   'table.game.loadFailed': 'The game could not be opened: {error}',

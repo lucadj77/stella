@@ -1,3 +1,4 @@
+import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
 import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
 import {
@@ -610,6 +611,20 @@ export default function TableView({
     setGame({ source: index, seed: randomSeed(), players: n })
   }
 
+  const catalog = useMemo(() => playtestCatalog(project), [project])
+  /** Le impronte delle righe di ogni set adesso: le partite salvate ritrovano così le loro carte */
+  const rowPrints = useMemo<RowPrints>(() => {
+    const out: RowPrints = {}
+    for (const cs of catalog.sets) {
+      const data = project.sets.find((x) => x.name === cs.name)?.data
+      if (!data) continue
+      out[cs.name] = data.rows.map((r, i) => ({
+        name: cs.rows[i]?.name ?? '',
+        data: rowData(data.headers, r)
+      }))
+    }
+    return out
+  }, [catalog, project.sets])
   // ——— partite salvate (games/<nome>.json): dopo il primo salvataggio si salva a ogni mossa ———
   /** Il nome della partita salvata; null = non ancora salvata */
   const [gameName, setGameName] = useState<string | null>(null)
@@ -638,6 +653,19 @@ export default function TableView({
         source: { kind: source.kind, doc: source.doc, index: source.index },
         players,
         seats: seats.slice(0, players),
+        // le righe dei set usati, per ritrovare le carte se il foglio cambia
+        rows: Object.fromEntries(
+          [
+            ...new Set(
+              [
+                ...start.pieces.flatMap((p) => p.cards),
+                ...actions.flatMap((a) => (a.type === 'spawn' ? a.piece.cards : []))
+              ]
+                .map((c) => c.set)
+                .filter((x) => rowPrints[x])
+            )
+          ].map((x) => [x, rowPrints[x]])
+        ),
         seed: game.seed,
         start,
         actions
@@ -690,6 +718,7 @@ export default function TableView({
         source?: { kind: string; doc: string; index: number }
         players?: number
         seats?: { name: string; color: string }[]
+        rows?: RowPrints
         seed?: number
         start?: TableState
         actions?: TableAction[]
@@ -706,11 +735,25 @@ export default function TableView({
       setSelected([])
       setGame({ source: Math.max(0, index), seed: g.seed ?? randomSeed(), players: g.players ?? 0 })
       if (Array.isArray(g.seats) && g.seats.length) setSeats(g.seats)
-      setLoadedStart(g.start)
-      setActions(g.actions)
+      // il foglio può essere cambiato: ogni carta torna nella riga dove sta adesso
+      const fixed = g.rows
+        ? remapGame(g.start, g.actions, g.rows, rowPrints)
+        : { start: g.start, actions: g.actions, report: { moved: 0, missing: [] } }
+      setLoadedStart(fixed.start)
+      setActions(fixed.actions)
       setGameName(name)
+      const { moved, missing } = fixed.report
       setGameNotice(
-        i >= 0 ? t('table.game.loaded', { name }) : t('table.game.loadedFree', { name })
+        [
+          i >= 0 ? t('table.game.loaded', { name }) : t('table.game.loadedFree', { name }),
+          moved ? t('table.game.rowsMoved', { n: moved }) : '',
+          missing.length
+            ? t('table.game.rowsMissing', { n: missing.length, names: missing.join(', ') })
+            : ''
+        ]
+          .filter(Boolean)
+          .map((x) => (/[.!?:]$/.test(x) ? x : `${x}.`))
+          .join(' ')
       )
     } catch (err) {
       setGameNotice(t('table.game.loadFailed', { error: String(err) }))
@@ -733,7 +776,6 @@ export default function TableView({
     // con più giocatori si dice di chi è la mano: le carte si possono dare agli altri
     return players > 1 ? `${name.join(':')} (${seatName(Number(seat))})` : name.join(':')
   }
-  const catalog = useMemo(() => playtestCatalog(project), [project])
   /** Le carte di ogni set per riga, per scegliere i pezzi nell'editor dello schema */
   const cardNames = useMemo(
     () =>

@@ -78,7 +78,7 @@ project/
   playtest/<name>.md     # summary of a playtest recorded on Tabletop Simulator or played on Stella's game table (End test) (+ .jsonl full log)
   docs/<name>.md         # documents of the game (rules, sell sheet…) in Markdown, see below
   tables/<name>.table    # game tables (experimental): table schema lines, see below
-  games/<name>.json      # games saved on the game table (written by the app)
+  games/<name>.json      # games saved on the game table (written by the app; `rows` = name + data hash of each row, to find cards again if the sheet changes)
   assets/                # images (svg, png, webp, jpg), any subfolder
   assets/fonts/          # project fonts (ttf, otf, woff, woff2)
   assets/sources.json    # origin and license of imported icons and fonts (written by the app)

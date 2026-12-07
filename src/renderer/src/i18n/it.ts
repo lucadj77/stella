@@ -4897,6 +4897,9 @@ export const it: Record<MessageKey, string> = {
   'table.game.load': 'Apri partita…',
   'table.game.loadHint': 'Apre una partita salvata e riprende da dove era rimasta',
   'table.game.loaded': 'Partita «{name}» aperta',
+  'table.game.rowsMoved': 'Il foglio è cambiato: {n} carte ritrovate in un\'altra riga.',
+  'table.game.rowsMissing':
+    '{n} carte non sono più nel foglio (o il loro nome è ripetuto) e restano nella riga di prima: {names}.',
   'table.game.loadedFree':
     'Partita «{name}» aperta sul tavolo libero: il suo schema non è più nei documenti',
   'table.game.loadFailed': 'Non è stato possibile aprire la partita: {error}',
