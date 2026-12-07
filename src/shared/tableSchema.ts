@@ -171,6 +171,10 @@ export interface TableArea {
   buttons?: TableButton[]
   /** La griglia dell'area (come quella di Tabletop Simulator): `snapgrid …` */
   snapGrid?: SnapGrid
+  /** L'area si allarga attorno ai pezzi lasciati sul suo bordo e sposta le altre (`grow`) */
+  grow?: boolean
+  /** La misura minima dell'area in mm, dal suo angolo (`size=LxA`) */
+  size?: { w: number; h: number }
 }
 
 /**
@@ -443,9 +447,18 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     }
     if (head === 'area') {
       const kind = plain[0]?.toLowerCase()
-      if ((kind !== 'common' && kind !== 'player' && kind !== 'private') || plain.length !== 1)
+      const opts = plain.slice(1).map((o) => o.toLowerCase())
+      const size = opts.map((o) => /^size=(.+)$/.exec(o)?.[1]).find(Boolean)
+      const sz = size ? MM_SIZE.exec(size) : null
+      if (
+        (kind !== 'common' && kind !== 'player' && kind !== 'private') ||
+        (size && !sz) ||
+        opts.some((o) => o !== 'grow' && !o.startsWith('size='))
+      )
         return bad()
       area = newArea(kind, label)
+      if (opts.includes('grow')) area.grow = true
+      if (sz) area.size = { w: num(sz[1]), h: num(sz[2]) }
       out.areas.push(area)
       return
     }
@@ -1134,7 +1147,11 @@ export function schemaSource(schema: TableSchema): string {
   for (const a of schema.automations ?? [])
     lines.push('', `automation${quoted(a.name)}`, ...a.lines.map((l) => `  ${l}`))
   for (const a of schema.areas) {
-    lines.push('', `area ${a.kind}${quoted(a.label)}`, ...areaLines(a))
+    lines.push(
+      '',
+      `area ${a.kind}${quoted(a.label)}${a.size ? ` size=${mm(a.size.w)}x${mm(a.size.h)}` : ''}${a.grow ? ' grow' : ''}`,
+      ...areaLines(a)
+    )
   }
   return lines.join('\n')
 }

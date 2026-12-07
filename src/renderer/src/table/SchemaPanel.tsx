@@ -588,6 +588,53 @@ export default function SchemaPanel({
         </button>
       </div>
       {schema.areas[area] && (
+        <>
+          <h5>{t('table.area.title')}</h5>
+          <label>
+            {t('table.area.size')}
+            <Field
+              type="number"
+              width={64}
+              placeholder="—"
+              value={schema.areas[area].size ? String(schema.areas[area].size!.w) : ''}
+              onCommit={(v) =>
+                edit((d) => {
+                  const x = d.areas[area]
+                  if (Number(v) > 0) x.size = { w: Number(v), h: x.size?.h ?? Number(v) }
+                  else delete x.size
+                })
+              }
+            />
+            <Field
+              type="number"
+              width={64}
+              placeholder="—"
+              value={schema.areas[area].size ? String(schema.areas[area].size!.h) : ''}
+              onCommit={(v) =>
+                edit((d) => {
+                  const x = d.areas[area]
+                  if (Number(v) > 0) x.size = { w: x.size?.w ?? Number(v), h: Number(v) }
+                  else delete x.size
+                })
+              }
+            />
+          </label>
+          <label className="table-edit-check">
+            <input
+              type="checkbox"
+              checked={!!schema.areas[area].grow}
+              onChange={(e) =>
+                edit((d) => {
+                  if (e.target.checked) d.areas[area].grow = true
+                  else delete d.areas[area].grow
+                })
+              }
+            />
+            {t('table.area.grow')}
+          </label>
+        </>
+      )}
+      {schema.areas[area] && (
         <GridEditor
           grid={schema.areas[area].snapGrid}
           seat={schema.areas[area].kind !== 'common'}

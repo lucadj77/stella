@@ -131,6 +131,23 @@ export interface TableState {
   players?: number
   /** A che punto è la partita; manca finché non la si inizia */
   turn?: TurnState
+  /** Le aree del tavolo, se qualcuna cresce (`area … grow`): misura e spostamento di ognuna */
+  areas?: TableAreaBox[]
+}
+
+/** Un'area del tavolo com'è adesso, in mm */
+export interface TableAreaBox {
+  x: number
+  y: number
+  w: number
+  h: number
+  /** La fila: le aree di una fila stanno una accanto all'altra (i posti di un'area) */
+  row: number
+  /** Si allarga attorno ai pezzi lasciati sul suo bordo */
+  grow: boolean
+  /** Di quanto si è spostata dalla posizione iniziale (spinta da un'area cresciuta) */
+  dx: number
+  dy: number
 }
 
 /** Chi ha fatto l'azione, quando e con che numero */
@@ -497,6 +514,124 @@ export function moveEach(
 
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
+  const next = applyOne(s, a)
+  return next.areas && next !== s && a.type !== 'auto' ? growAreas(s, next) : next
+}
+
+/** Spazio tra le aree, in mm (come nella disposizione iniziale del tavolo) */
+const AREA_GAP = 30
+/** Quanto fuori dal bordo un pezzo conta ancora come lasciato nell'area, in mm */
+const GROW_REACH = 10
+/** Il margine tra i pezzi e il bordo di un'area cresciuta, in mm */
+const GROW_PAD = 4
+
+/** Il riquadro di un pezzo sul tavolo, tenendo conto di quanto è ruotato */
+function pieceBox(p: TablePiece): { x: number; y: number; w: number; h: number } {
+  const side = Math.abs(p.rotate % 180) === 90
+  const w = side ? p.h : p.w
+  const h = side ? p.w : p.h
+  return { x: p.x - w / 2, y: p.y - h / 2, w, h }
+}
+
+const inside = (a: TableAreaBox, x: number, y: number): boolean =>
+  x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h
+
+/**
+ * Le aree che crescono si allargano attorno ai pezzi spostati o arrivati sul loro bordo; le aree
+ * che finirebbero sotto si spostano (con i loro pezzi) per lasciare lo spazio tra le aree
+ */
+export function growAreas(before: TableState, s: TableState): TableState {
+  if (!s.areas?.some((a) => a.grow)) return s
+  const old = new Map(before.pieces.map((p) => [p.id, p]))
+  const moved = s.pieces.filter((p) => {
+    if (p.zone) return false
+    const o = old.get(p.id)
+    return !o || o.x !== p.x || o.y !== p.y || o.rotate !== p.rotate || !!o.zone
+  })
+  if (!moved.length) return s
+  let areas = s.areas.map((a) => ({ ...a }))
+  let pieces = s.pieces
+  for (const p of moved) {
+    const now = pieces.find((q) => q.id === p.id)
+    if (!now || now.zone) continue
+    const b = pieceBox(now)
+    // l'area dove sta il centro; se no una che cresce e che il pezzo tocca col bordo
+    const home = areas.findIndex((a) => inside(a, now.x, now.y))
+    const i =
+      home >= 0
+        ? areas[home].grow
+          ? home
+          : -1
+        : areas.findIndex(
+            (a) =>
+              a.grow &&
+              b.x < a.x + a.w + GROW_REACH &&
+              b.x + b.w > a.x - GROW_REACH &&
+              b.y < a.y + a.h + GROW_REACH &&
+              b.y + b.h > a.y - GROW_REACH
+          )
+    if (i < 0) continue
+    const a = areas[i]
+    const x1 = Math.min(a.x, b.x - GROW_PAD)
+    const y1 = Math.min(a.y, b.y - GROW_PAD)
+    const x2 = Math.max(a.x + a.w, b.x + b.w + GROW_PAD)
+    const y2 = Math.max(a.y + a.h, b.y + b.h + GROW_PAD)
+    if (x1 === a.x && y1 === a.y && x2 === a.x + a.w && y2 === a.y + a.h) continue
+    const grown = { ...a, x: x1, y: y1, w: x2 - x1, h: y2 - y1 }
+    // chi spostare e di quanto: le file sopra e sotto, le aree accanto nella stessa fila
+    const shift = areas.map(() => ({ dx: 0, dy: 0 }))
+    const boxes = areas.map((x, k) => (k === i ? grown : { ...x }))
+    const rows = [...new Set(boxes.map((x) => x.row))].sort((m, n) => m - n)
+    const ri = rows.indexOf(a.row)
+    const move = (k: number, dx: number, dy: number): void => {
+      boxes[k].x += dx
+      boxes[k].y += dy
+      shift[k].dx += dx
+      shift[k].dy += dy
+    }
+    const top = (r: number): number => Math.min(...boxes.filter((x) => x.row === r).map((x) => x.y))
+    const bottom = (r: number): number =>
+      Math.max(...boxes.filter((x) => x.row === r).map((x) => x.y + x.h))
+    for (let k = ri + 1; k < rows.length; k++) {
+      const need = bottom(rows[k - 1]) + AREA_GAP - top(rows[k])
+      if (need > 0) boxes.forEach((x, j) => x.row === rows[k] && move(j, 0, need))
+    }
+    for (let k = ri - 1; k >= 0; k--) {
+      const need = bottom(rows[k]) + AREA_GAP - top(rows[k + 1])
+      if (need > 0) boxes.forEach((x, j) => x.row === rows[k] && move(j, 0, -need))
+    }
+    const same = boxes
+      .map((x, j) => ({ x, j }))
+      .filter((e) => e.x.row === a.row)
+      .sort((m, n) => m.x.x - n.x.x)
+    const at = same.findIndex((e) => e.j === i)
+    for (let k = at + 1; k < same.length; k++) {
+      const prev = same[k - 1].x
+      const need = prev.x + prev.w + AREA_GAP - same[k].x.x
+      if (need > 0) move(same[k].j, need, 0)
+    }
+    for (let k = at - 1; k >= 0; k--) {
+      const next = same[k + 1].x
+      const need = same[k].x.x + same[k].x.w + AREA_GAP - next.x
+      if (need > 0) move(same[k].j, -need, 0)
+    }
+    // i pezzi delle aree spostate vanno con loro (non quelli che stanno nell'area cresciuta)
+    pieces = pieces.map((q) => {
+      if (q.zone || inside(grown, q.x, q.y)) return q
+      const k = areas.findIndex((x) => inside(x, q.x, q.y))
+      if (k < 0 || (!shift[k].dx && !shift[k].dy)) return q
+      return { ...q, x: q.x + shift[k].dx, y: q.y + shift[k].dy }
+    })
+    areas = boxes.map((x, k) => ({
+      ...x,
+      dx: areas[k].dx + shift[k].dx,
+      dy: areas[k].dy + shift[k].dy
+    }))
+  }
+  return { ...s, pieces, areas }
+}
+
+function applyOne(s: TableState, a: TableAction): TableState {
   if (a.type === 'note') return s
   if (a.type === 'auto')
     return a.steps.reduce<TableState>(

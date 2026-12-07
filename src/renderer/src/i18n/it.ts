@@ -4681,6 +4681,9 @@ export const it: Record<MessageKey, string> = {
   'table.grid.show': 'Mostra le linee',
   'table.grid.help':
     "Un pezzo lasciato nell'area va al punto più vicino della griglia; prima valgono le griglie di caselle, gli snap point e le zone. Tieni ⌘ / Ctrl mentre lo lasci per metterlo libero.",
+  'table.area.title': 'Area ●',
+  'table.area.size': 'Misura minima L, A (mm)',
+  'table.area.grow': 'Cresce attorno ai pezzi lasciati sul bordo (e sposta le altre aree)',
   'table.edit.seatColor': 'Colore del giocatore',
   'table.edit.seatRow': 'Numero del giocatore (riga 1, 2…)',
   'table.edit.defaultColor': 'Predefinito',

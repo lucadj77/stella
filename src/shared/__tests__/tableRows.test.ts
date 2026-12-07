@@ -18,10 +18,9 @@ describe('rowMap', () => {
     expect(rowMap([p('a', '1'), p('b', '2')], [p('b', '3'), p('a', '4')])).toEqual([2, 1])
   })
   it('gives up on deleted rows and repeated names', () => {
-    expect(rowMap([p('a', '1'), p('b', '2')], [p('c', '3'), p('x', '4'), p('b', '5'), p('b', '6')])).toEqual([
-      null,
-      null
-    ])
+    expect(
+      rowMap([p('a', '1'), p('b', '2')], [p('c', '3'), p('x', '4'), p('b', '5'), p('b', '6')])
+    ).toEqual([null, null])
   })
 })
 

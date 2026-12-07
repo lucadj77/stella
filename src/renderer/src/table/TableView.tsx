@@ -92,6 +92,7 @@ import {
   layoutTable,
   setCopies,
   pieceSize,
+  shiftLayout,
   startTable,
   tableLayer,
   tableSources,
@@ -597,7 +598,7 @@ export default function TableView({
   }
   const range = editing ? editing.players : source?.kind === 'table' ? source.schema.players : null
   const players = range ? Math.min(range.max, Math.max(range.min, game.players || 2)) : 1
-  const layout = useMemo<GameLayout | null>(
+  const baseLayout = useMemo<GameLayout | null>(
     () =>
       editing
         ? layoutTable(editing, players, sets, templates, seatName, seatColor)
@@ -615,8 +616,12 @@ export default function TableView({
   const [loadedStart, setLoadedStart] = useState<TableState | null>(null)
   const start = useMemo<TableState | null>(
     () =>
-      layout ? (loadedStart && !editing ? loadedStart : startTable(layout, sets, game.seed)) : null,
-    [layout, sets, game.seed, loadedStart, editing]
+      baseLayout
+        ? loadedStart && !editing
+          ? loadedStart
+          : startTable(baseLayout, sets, game.seed)
+        : null,
+    [baseLayout, sets, game.seed, loadedStart, editing]
   )
   const [actions, setActions] = useState<TableAction[]>([])
   // nell'editor si vede la partita all'inizio, senza le mosse
@@ -630,6 +635,11 @@ export default function TableView({
           : replayTable(start, replayAt === null ? actions : actions.slice(0, replayAt))
         : null,
     [start, actions, editing, replayAt]
+  )
+  /** Il tavolo con le aree com'è adesso: cresciute o spostate dalle mosse */
+  const layout = useMemo(
+    () => (baseLayout ? shiftLayout(baseLayout, state?.areas) : null),
+    [baseLayout, state?.areas]
   )
   // l'amministratore firma come il giocatore di turno (se no il primo), col nome scelto
   const you = seatName(state?.turn?.ended ? 0 : (state?.turn?.active ?? 0))

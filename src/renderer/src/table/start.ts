@@ -26,6 +26,7 @@ import {
   type DealSpot,
   type PieceInit,
   type TableCard,
+  type TableAreaBox,
   type TableState
 } from '../../../shared/table'
 import {
@@ -382,6 +383,8 @@ export interface TableTarget extends Box {
   seat?: number | null
   /** Snap point di un componente: il riquadro del componente (per non agganciarlo a sé stesso) */
   owner?: Box
+  /** L'area del tavolo (indice in frames) dove sta: si sposta con lei */
+  frame?: number
 }
 
 /** Una parte dello schema disegnata fissa, spostata dove sta la sua area */
@@ -403,6 +406,10 @@ export interface TableFrame extends Box {
   /** La griglia dell'area, e dove sta l'origine dell'area sul tavolo */
   grid?: SnapGrid
   origin?: { x: number; y: number }
+  /** L'area si allarga attorno ai pezzi lasciati sul suo bordo (`area … grow`) */
+  grow?: boolean
+  /** La fila dell'area sul tavolo: le aree comuni una per fila, i posti di un'area insieme */
+  row?: number
 }
 
 /** La chiave di un'area privata, per l'azione che la mostra */
@@ -431,7 +438,7 @@ export interface GameLayout {
   /** Le automazioni dello schema */
   automations?: Automation[]
   /** I pulsanti, con il posto dell'area in cui stanno (null = area comune) */
-  buttons?: (TableButton & { seat: number | null })[]
+  buttons?: (TableButton & { seat: number | null; frame?: number })[]
   /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
   placed?: { area: number; seat: number | null; dx: number; dy: number }[]
 }
@@ -542,6 +549,8 @@ export function layoutTable(
       const init = tokenInit(t, sets, templates)
       if (init) boxes.push({ x: init.x - init.w / 2, y: init.y - init.h / 2, w: init.w, h: init.h })
     }
+    // la misura minima dell'area (size=LxA), dal suo angolo
+    if (a.size) boxes.push({ x: 0, y: 0, w: a.size.w, h: a.size.h })
     const u = union(boxes) ?? { x: 0, y: 0, w: 60, h: 40 }
     return { x: u.x - AREA_PAD, y: u.y - AREA_PAD, w: u.w + AREA_PAD * 2, h: u.h + AREA_PAD * 2 }
   })
@@ -589,7 +598,10 @@ export function layoutTable(
       ...(area.kind === 'private' && seat !== null
         ? { hidden: privateKey(schema.areas.indexOf(raw), seat) }
         : {}),
-      ...(area.snapGrid ? { grid: area.snapGrid, origin: { x: dx, y: dy } } : {})
+      ...(area.snapGrid ? { grid: area.snapGrid } : {}),
+      origin: { x: dx, y: dy },
+      ...(area.grow ? { grow: true } : {}),
+      row: schema.areas.indexOf(raw)
     })
     out.layers.push({ setup: area.setup, dx, dy })
     if (seat !== null)
@@ -636,6 +648,7 @@ export function layoutTable(
         const b = view.boxes[0]
         if (!b) return
         out.targets.push({
+          frame: out.frames.length - 1,
           x: b.x + dx,
           y: b.y + dy,
           w: b.w,
@@ -661,6 +674,7 @@ export function layoutTable(
         const rule = g.rules[c.row][c.col]
         if (rule.accepts === 'none') continue
         out.targets.push({
+          frame: out.frames.length - 1,
           x: c.box.x + dx,
           y: c.box.y + dy,
           w: c.box.w,
@@ -684,6 +698,7 @@ export function layoutTable(
     }
     for (const p of area.snaps)
       out.targets.push({
+        frame: out.frames.length - 1,
         x: p.x - 5 + dx,
         y: p.y - 5 + dy,
         w: 10,
@@ -740,7 +755,13 @@ export function layoutTable(
         }
       }
     for (const b of area.buttons ?? [])
-      (out.buttons ??= []).push({ ...b, x: b.x + dx, y: b.y + dy, seat })
+      (out.buttons ??= []).push({
+        ...b,
+        x: b.x + dx,
+        y: b.y + dy,
+        seat,
+        frame: out.frames.length - 1
+      })
     // le riserve
     for (const t of area.tokens) {
       const init = tokenInit(t, sets, templates)
@@ -827,7 +848,65 @@ export function startTable(layout: GameLayout, sets: LoadedSet[], seed: number):
   for (const d of layout.deals) s = dealFrom(s, d.deck, d.spots)
   for (const x of layout.splits ?? []) s = splitDeck(s, x.id, x.n)
   s = boxDecks(s, layout.toBox)
+  // le aree che crescono: il tavolo tiene la loro misura e quanto si sono spostate
+  if (layout.frames.some((f) => f.grow))
+    s = {
+      ...s,
+      areas: layout.frames.map((f) => ({
+        x: f.x,
+        y: f.y,
+        w: f.w,
+        h: f.h,
+        row: f.row ?? 0,
+        grow: !!f.grow,
+        dx: 0,
+        dy: 0
+      }))
+    }
   return layout.flow ? { ...s, flow: layout.flow, players: layout.players ?? 1 } : s
+}
+
+/**
+ * Il tavolo con le aree com'è adesso: quelle cresciute più grandi, le altre spostate con le loro
+ * caselle, i pulsanti, i disegni dello schema e la griglia
+ */
+export function shiftLayout(layout: GameLayout, areas: TableAreaBox[] | undefined): GameLayout {
+  if (!areas?.length || areas.length !== layout.frames.length) return layout
+  const d = (i: number | undefined): { dx: number; dy: number } =>
+    i === undefined ? { dx: 0, dy: 0 } : { dx: areas[i]?.dx ?? 0, dy: areas[i]?.dy ?? 0 }
+  if (
+    areas.every(
+      (a, i) => !a.dx && !a.dy && a.w === layout.frames[i].w && a.h === layout.frames[i].h
+    )
+  )
+    return layout
+  return {
+    ...layout,
+    frames: layout.frames.map((f, i) => {
+      const a = areas[i]
+      return {
+        ...f,
+        x: a.x,
+        y: a.y,
+        w: a.w,
+        h: a.h,
+        ...(f.origin ? { origin: { x: f.origin.x + a.dx, y: f.origin.y + a.dy } } : {})
+      }
+    }),
+    layers: layout.layers.map((l, i) => ({ ...l, dx: l.dx + d(i).dx, dy: l.dy + d(i).dy })),
+    targets: layout.targets.map((t) => {
+      const { dx, dy } = d(t.frame)
+      return dx || dy ? { ...t, x: t.x + dx, y: t.y + dy, cx: t.cx + dx, cy: t.cy + dy } : t
+    }),
+    ...(layout.buttons
+      ? {
+          buttons: layout.buttons.map((b) => {
+            const { dx, dy } = d(b.frame)
+            return dx || dy ? { ...b, x: b.x + dx, y: b.y + dy } : b
+          })
+        }
+      : {})
+  }
 }
 
 /** Lo schema della preparazione come tavolo di un'area sola, senza caselle */

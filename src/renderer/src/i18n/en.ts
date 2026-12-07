@@ -4622,6 +4622,9 @@ export const en = {
   'table.grid.show': 'Show the lines',
   'table.grid.help':
     'A piece dropped in the area moves to the nearest point of the grid; grids of cells, snap points and zones come first. Hold ⌘ / Ctrl while dropping to place it freely.',
+  'table.area.title': 'Area ●',
+  'table.area.size': 'Minimum size W, H (mm)',
+  'table.area.grow': 'Grows around the pieces dropped on its edge (and moves the other areas)',
   'table.edit.seatColor': "Player's color",
   'table.edit.seatRow': "Player's number (row 1, 2…)",
   'table.edit.defaultColor': 'Default',

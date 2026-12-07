@@ -51,4 +51,11 @@ describe('snap grid', () => {
     })
     expect(parseTableSchema(['snapgrid big'], [0]).bad.length).toBe(1)
   })
+  it('area size and grow', () => {
+    const s = parseTableSchema(['area common "T" size=200x120 grow'], [0])
+    expect(s.bad).toEqual([])
+    expect(s.areas[0]).toMatchObject({ grow: true, size: { w: 200, h: 120 } })
+    expect(schemaSource(s)).toContain('area common "T" size=200x120 grow')
+    expect(parseTableSchema(['area common size=big'], [0]).bad.length).toBe(1)
+  })
 })
