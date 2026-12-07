@@ -82,7 +82,7 @@ const FIT_MARGIN = 20
 /** Spostamento in mm sotto il quale un clic resta un clic */
 const DRAG_SLOP = 1
 /** Clic prolungato su un mazzo, una riserva o un sacchetto: dopo quanto si sceglie tutta la pila (ms) */
-const HOLD_MS = 400
+const HOLD_MS = 1000
 /** Pixel sullo schermo entro cui il puntatore può tremare durante il clic prolungato */
 const HOLD_SLOP = 4
 /** Quanto scorre la vista a ogni pressione di W A S D o delle frecce, in pixel */
