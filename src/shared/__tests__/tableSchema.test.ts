@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { parseCells, parseTableSchema, withRow, writeTableSchema } from '../tableSchema'
+import {
+  parseCells,
+  parseTableSchema,
+  schemaSource,
+  withRow,
+  writeTableSchema
+} from '../tableSchema'
 
 const parse = (text: string): ReturnType<typeof parseTableSchema> => {
   const lines = text.split('\n')
@@ -264,5 +270,33 @@ describe('dice, counters and generic pieces in the schema', () => {
     expect(text).toContain('piece cube:red 0,0')
     expect(text).toContain('die d6:white 0,0')
     expect(text).toContain('counter 0,0 value=4 "Gold"')
+  })
+})
+
+describe('schemaSource', () => {
+  it('writes a schema that reads back the same', () => {
+    const more = `${RISING}
+color #2f6b4f
+bag 10,20 cube:red*3 biglietti/valore=2*2 color=#123456 shuffle=no "Sacchetto"
+piece pawn:blue 5,5
+die d6:white 30,5 "Dado"
+counter 50,5 value=3 color=red "Punti"
+snap 70,5 rotate=90 accepts=premi "Punto"
+deck premi?side=back 0,0 shuffle=no`
+    const a = parse(more)
+    expect(a.bad).toEqual([])
+    const text = schemaSource(a)
+    const b = parse(text)
+    expect(b.bad).toEqual([])
+    const strip = (x: typeof a): unknown => ({
+      ...x,
+      bad: [],
+      areas: x.areas.map((ar) => ({
+        ...ar,
+        setup: { ...ar.setup, items: ar.setup.items.map((it) => ({ ...it, from: 0, to: 0 })) }
+      }))
+    })
+    expect(strip(b)).toEqual(strip(a))
+    expect(schemaSource(b)).toBe(text)
   })
 })

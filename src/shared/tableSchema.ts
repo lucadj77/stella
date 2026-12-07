@@ -5,7 +5,7 @@
 // messe nelle caselle all'inizio (fill), le riserve di pezzi uguali (supply) e le mani nascoste.
 // Qui c'è solo la lettura del testo; chi prepara la partita è renderer/src/table/start.ts.
 
-import { parseSetup, type Setup, type SetupItem } from './model/setup'
+import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
 
 export const TABLE_FENCE = 'table'
 
@@ -676,6 +676,116 @@ export function writeTableSchema(
         lines.push(`deck ${ref} ${at}${rot}${scale}${p.cards ? ` count=${p.cards}` : ''}`)
       else lines.push(`card ${ref} ${at}${rot}${scale}`)
     }
+  }
+  return lines.join('\n')
+}
+
+/** Le opzioni di una regola che non sono quelle di base */
+function ruleText(rule: CellRule, base: CellRule): string {
+  const out: string[] = []
+  const list = (a: CellRule['accepts']): string =>
+    typeof a === 'string' ? a : a.map((s) => encodeURIComponent(s)).join(',')
+  if (list(rule.accepts) !== list(base.accepts)) out.push(`accepts=${list(rule.accepts)}`)
+  if (rule.face !== base.face) out.push(`face=${rule.face}`)
+  if (rule.locked !== base.locked) out.push(`rotate=${rule.locked ? 'locked' : 'free'}`)
+  if (rule.tags.join(',') !== base.tags.join(',')) out.push(`tag=${rule.tags.join(',')}`)
+  return out.join(' ')
+}
+
+const quoted = (label: string): string =>
+  label ? ` "${label.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"` : ''
+
+/** Le righe di un'area, in un ordine che si rilegge uguale */
+function areaLines(a: TableArea): string[] {
+  const lines: string[] = []
+  a.setup.items.forEach((it, k) => {
+    const extra = a.extras[k]
+    const opts: string[] = []
+    if (extra?.rule) {
+      const r = ruleText(extra.rule, anyRule())
+      if (r) opts.push(r)
+    }
+    if (extra?.snap) opts.push('snap')
+    if (extra?.toBox) opts.push('leftover=box')
+    if (extra?.ordered) opts.push('shuffle=no')
+    lines.push(setupLine(it) + (opts.length ? ` ${opts.join(' ')}` : ''))
+  })
+  for (const g of a.grids) {
+    const cell = 'set' in g.cell ? refSet(g.cell.set) : `${mm(g.cell.w)}x${mm(g.cell.h)}`
+    lines.push(
+      `grid ${g.name} ${mm(g.x)},${mm(g.y)} ${g.rows}x${g.cols} cell=${cell}${g.gap ? ` gap=${mm(g.gap)}` : ''}${g.snap ? ' snap' : ''}${quoted(g.label)}`
+    )
+  }
+  // le regole delle caselle diverse da quella di base, raccolte per regola uguale
+  for (const g of a.grids) {
+    const base: CellRule = 'set' in g.cell ? { ...anyRule(), accepts: [g.cell.set] } : anyRule()
+    const groups = new Map<string, string[]>()
+    const total = g.rows * g.cols
+    g.rules.forEach((row, r) =>
+      row.forEach((rule, c) => {
+        const text = ruleText(rule, base)
+        if (!text) return
+        groups.set(text, [...(groups.get(text) ?? []), `${r + 1},${c + 1}`])
+      })
+    )
+    for (const [text, cells] of groups)
+      lines.push(`cell ${g.name} ${cells.length === total ? 'all' : cells.join(' ')} ${text}`)
+  }
+  for (const f of a.fills) {
+    const g = a.grids.find((x) => x.name === f.grid)
+    const all = g && f.cells.length === g.rows * g.cols
+    const cells = all ? 'all' : f.cells.map((c) => `${c.row + 1},${c.col + 1}`).join(' ')
+    lines.push(
+      `fill ${f.grid} ${cells} from=@${f.from}${f.face !== 'any' ? ` face=${f.face}` : ''}`
+    )
+  }
+  const pieceRef = (card: string): string => (card.startsWith('@') ? card.slice(1) : card)
+  for (const s of a.supplies) {
+    const where = s.on ? `on=@${s.on} each` : `${mm(s.x)},${mm(s.y)}`
+    lines.push(
+      `supply ${pieceRef(s.card)} ${where}${s.count !== null ? ` count=${s.count}` : ''}${quoted(s.label)}`
+    )
+  }
+  for (const b of a.bags) {
+    const items = b.items.map((i) => `${pieceRef(i.card)}${i.count > 1 ? `*${i.count}` : ''}`)
+    lines.push(
+      [`bag ${mm(b.x)},${mm(b.y)}`, ...items, ...(b.color ? [`color=${b.color}`] : [])]
+        .concat(b.ordered ? ['shuffle=no'] : [])
+        .join(' ') + quoted(b.label)
+    )
+  }
+  for (const t of a.tokens) {
+    const at = `${mm(t.x)},${mm(t.y)}`
+    if (t.kind === 'counter') {
+      const color = t.ref.split(':')[1]
+      lines.push(
+        `counter ${at}${t.value ? ` value=${t.value}` : ''}${color ? ` color=${color}` : ''}${quoted(t.label)}`
+      )
+    } else if (t.kind === 'die') {
+      const ref = t.ref.startsWith('@')
+        ? t.ref.slice(1)
+        : `${refSet(t.ref)}${t.die > 1 ? `/${t.die}` : ''}`
+      lines.push(`die ${ref} ${at}${t.value ? ` value=${t.value}` : ''}${quoted(t.label)}`)
+    } else lines.push(`piece ${t.ref.slice(1)} ${at}${quoted(t.label)}`)
+  }
+  for (const p of a.snaps) {
+    const r = ruleText(p.rule, anyRule())
+    lines.push(
+      `snap ${mm(p.x)},${mm(p.y)}${p.rotate ? ` rotate=${p.rotate}` : ''}${r ? ` ${r}` : ''}${quoted(p.label)}`
+    )
+  }
+  for (const h of a.hands)
+    lines.push(`hand${quoted(h.name)}${h.others !== 'back' ? ` others=${h.others}` : ''}`)
+  return lines
+}
+
+/** Il testo del blocco ```table (senza recinto) di uno schema: si rilegge uguale */
+export function schemaSource(schema: TableSchema): string {
+  const { min, max } = schema.players
+  const lines = [`players ${min === max ? min : `${min}-${max}`}`]
+  if (schema.color) lines.push(`color ${schema.color}`)
+  for (const a of schema.areas) {
+    lines.push('', `area ${a.kind}${quoted(a.label)}`, ...areaLines(a))
   }
   return lines.join('\n')
 }
