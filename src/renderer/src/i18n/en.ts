@@ -4824,6 +4824,7 @@ export const en = {
   'table.undo': 'Undo (⌘Z / Ctrl+Z)',
   'table.undoHint': 'Cancels the last move; ⇧⌘Z / Ctrl+Y redoes it',
   'table.move.remove': '{who} takes {what} off the table',
+  'table.where.cardCell': '{card}, cell {n}',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',

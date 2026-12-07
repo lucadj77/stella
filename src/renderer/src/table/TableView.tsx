@@ -28,6 +28,9 @@ import {
   type TableState
 } from '../../../shared/table'
 import SetupDiagram from '../render/SetupDiagram'
+import { useBoundCard } from '../render/useBoundCard'
+import { anatomyCardSource } from '../../../shared/model/document'
+import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
 import { setupView } from '../render/setupGeometry'
 import { useI18n } from '../i18n/context'
@@ -47,6 +50,7 @@ import {
 import {
   TABLE_FONT,
   accepts,
+  cardSource,
   gridCells,
   replaceTableBlock,
   hasNotes,
@@ -168,6 +172,64 @@ function EyeMark({
   )
 }
 
+/**
+ * Le caselle scrivibili della faccia di una carta scoperta (griglie del template con "Scrivibile
+ * sul tavolo"): il testo scritto e, sotto, il posto dove il doppio clic apre la scrittura
+ */
+function CardWrites({
+  card,
+  id,
+  w,
+  writes,
+  sets,
+  templates,
+  project
+}: {
+  card: TableCard
+  id: string
+  w: number
+  writes: Record<string, string> | undefined
+  sets: LoadedSet[]
+  templates: Template[]
+  project: ProjectMeta
+}): React.JSX.Element | null {
+  const bound = useBoundCard(anatomyCardSource(cardSource(card, true)), sets, templates, project)
+  const t = bound?.template
+  const cells = useMemo(() => (t ? writeCells(t.front) : []), [t])
+  if (!t || !cells.length) return null
+  const k = w / t.width
+  return (
+    <g transform={`scale(${k})`}>
+      {cells.map((c) => {
+        const key = `card:${id}:${c.key}`
+        const text = writes?.[key]
+        return (
+          <g key={c.key} transform={`translate(${c.x} ${c.y}) rotate(${c.angle})`}>
+            <rect
+              data-write={key}
+              x={-c.w / 2}
+              y={-c.h / 2}
+              width={c.w}
+              height={c.h}
+              fill="transparent"
+            />
+            {text && (
+              <text
+                className="table-write"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={Math.min(c.h * 0.45, (c.w * 1.7) / text.length)}
+              >
+                {text}
+              </text>
+            )}
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 const Piece = memo(function Piece({
   piece,
   x,
@@ -177,7 +239,8 @@ const Piece = memo(function Piece({
   eye,
   sets,
   templates,
-  project
+  project,
+  writes
 }: {
   piece: TablePiece
   x: number
@@ -185,6 +248,8 @@ const Piece = memo(function Piece({
   selected: boolean
   rolled?: boolean
   eye?: boolean
+  /** I testi scritti nelle caselle di questa carta */
+  writes?: Record<string, string>
   sets: LoadedSet[]
   templates: Template[]
   project: ProjectMeta
@@ -237,6 +302,17 @@ const Piece = memo(function Piece({
                   : undefined
             }
           />
+          {piece.kind === 'card' && piece.faceUp && !genericOf(top) && (
+            <CardWrites
+              card={top}
+              id={piece.id}
+              w={w}
+              writes={writes}
+              sets={sets}
+              templates={templates}
+              project={project}
+            />
+          )}
           {selected && (
             <rect
               x={-1.2}
@@ -618,6 +694,25 @@ export default function TableView({
       return
     }
     if (coveredAt(at.x, at.y)) return
+    // una casella scrivibile di una carta: sotto il puntatore, anche con il puntatore catturato
+    const cellEl = document
+      .elementsFromPoint(e.clientX, e.clientY)
+      .find((x) => x instanceof SVGElement && x.dataset.write) as SVGElement | undefined
+    if (cellEl) {
+      const r = cellEl.getBoundingClientRect()
+      const a = toTable(r.left, r.top)
+      const b = toTable(r.right, r.bottom)
+      const key = cellEl.dataset.write!
+      setWriting({
+        id: key,
+        x: a.x,
+        y: a.y,
+        w: b.x - a.x,
+        h: b.y - a.y,
+        text: state.writes?.[key] ?? ''
+      })
+      return
+    }
     const c = layout.targets.find(
       (tg) => tg.key && at.x >= tg.x && at.x <= tg.x + tg.w && at.y >= tg.y && at.y <= tg.y + tg.h
     )
@@ -652,6 +747,20 @@ export default function TableView({
             who: a.by,
             area: frameName(a.id)
           })
+        )
+      } else if (a.type === 'write' && a.id.startsWith('card:')) {
+        // una casella di una carta: la carta e il numero della casella
+        const [, id, , cell] = a.id.split(':')
+        const q = pieceById(s, id)
+        if (!q || inCovered(q)) {
+          s = after
+          continue
+        }
+        const where = t('table.where.cardCell', { card: what(q), n: Number(cell) + 1 })
+        lines.push(
+          a.text
+            ? t('table.move.write', { who: a.by, text: a.text, where })
+            : t('table.move.erase', { who: a.by, where })
         )
       } else if (a.type === 'write' && !p) {
         const c = cellOf(a.id)
@@ -2136,6 +2245,16 @@ export default function TableView({
     return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, gesture, covered])
+  /** I testi scritti sulle carte, per carta (chiave `card:<id>:<casella>`) */
+  const cardWrites = useMemo(() => {
+    const out = new Map<string, Record<string, string>>()
+    for (const [key, text] of Object.entries(state?.writes ?? {})) {
+      if (!key.startsWith('card:')) continue
+      const id = key.split(':')[1]
+      out.set(id, { ...out.get(id), [key]: text })
+    }
+    return out
+  }, [state?.writes])
   const [peekOther, setPeekOther] = useState<{ id: string; faceUp: boolean } | null>(null)
   const otherPiece = state && peekOther ? pieceById(state, peekOther.id) : undefined
   const peek = otherPiece
@@ -2713,6 +2832,7 @@ export default function TableView({
                             sets={sets}
                             templates={templates}
                             project={meta}
+                            writes={cardWrites.get(p.id)}
                           />
                         )
                       })}

@@ -239,7 +239,7 @@ export function addElement(
     const names = a.setup.items.map((it) => it.name ?? '')
     const line =
       kind === 'deck'
-        ? `deck ${ref}/1?side=back ${x},${y} name=${freeName(names, 'deck')}`
+        ? `deck ${ref}/1?side=back ${x},${y} name=${freeName(names, (set ?? 'deck').replace(/[^\p{L}\p{N}_-]+/gu, '-') || 'deck')}`
         : kind === 'card'
           ? `card ${ref}/1 ${x},${y}`
           : `zone ${x},${y} 60x40`

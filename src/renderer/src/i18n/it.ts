@@ -4886,6 +4886,7 @@ export const it: Record<MessageKey, string> = {
   'table.undo': 'Annulla (⌘Z / Ctrl+Z)',
   'table.undoHint': "Annulla l'ultima mossa; ⇧⌘Z / Ctrl+Y la rifà",
   'table.move.remove': '{who} toglie {what} dal tavolo',
+  'table.where.cardCell': '{card}, casella {n}',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

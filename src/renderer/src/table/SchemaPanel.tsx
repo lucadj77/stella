@@ -280,6 +280,16 @@ export default function SchemaPanel({
       n && schema.areas.some((x) => x.setup.items.some((it) => it.kind === 'deck' && it.name === n))
   )
 
+  /** Nel menu un mazzo si riconosce dall'etichetta e dal set, oltre che dal nome */
+  const deckLabel = (n: string): string => {
+    for (const x of schema.areas)
+      for (const it of x.setup.items)
+        if (it.kind === 'deck' && it.name === n) {
+          const set = setOf(it.card)
+          return [n, it.label, set !== n ? set : ''].filter(Boolean).join(' · ')
+        }
+    return n
+  }
   /** Il set di un riferimento a una carta (`Set/2?side=back`) */
   const setOf = (card: string): string => decodeURIComponent(card.split(/[/?]/)[0])
   /** C'è già un mazzo dello stesso set prima di questo: prende lui tutte le carte */
@@ -449,7 +459,7 @@ export default function SchemaPanel({
                       <option value="">{t('table.edit.handNoDeck')}</option>
                       {deckNames.map((n) => (
                         <option key={n} value={n}>
-                          {n}
+                          {deckLabel(n)}
                         </option>
                       ))}
                     </select>
@@ -479,7 +489,7 @@ export default function SchemaPanel({
                   <option value="">{t('table.edit.handAddDeck')}</option>
                   {deckNames.map((n) => (
                     <option key={n} value={n}>
-                      {n}
+                      {deckLabel(n)}
                     </option>
                   ))}
                 </select>
@@ -998,7 +1008,7 @@ export default function SchemaPanel({
                   <option value="">{t('table.edit.fillNone')}</option>
                   {deckNames.map((n) => (
                     <option key={n} value={n}>
-                      {n}
+                      {deckLabel(n)}
                     </option>
                   ))}
                 </select>
