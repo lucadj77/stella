@@ -11609,6 +11609,20 @@ button.wide {
 .table-log li {
   cursor: pointer;
 }
+.table-log li[style*='--seat'] {
+  border-left: 3px solid var(--seat);
+  padding-left: 5px;
+  background: color-mix(in srgb, var(--seat) 10%, transparent);
+}
+.table-log-chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--seat);
+  color: var(--seat-text);
+  font-weight: 600;
+  line-height: 1.4;
+}
 .table-log li.later {
   opacity: 0.4;
 }

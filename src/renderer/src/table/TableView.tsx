@@ -707,6 +707,39 @@ export default function TableView({
     setActions((prev) => [...prev, ...out.map((a, k) => ({ ...a, n: prev.length + k + 1 }))])
     if (shown.length) setGameNotice(shown.join(' · '))
   }
+  /** La mossa nel colore del giocatore che l'ha fatta (se è uno dei posti) */
+  const logSeatStyle = (by: string): React.CSSProperties | undefined => {
+    const k = Array.from({ length: players }, (_, n) => n).find((n) => seatName(n) === by)
+    return k === undefined ? undefined : ({ '--seat': seatColor(k) } as React.CSSProperties)
+  }
+  /** I nomi dei giocatori nel testo di una mossa diventano chip nel loro colore */
+  const logChips = (text: string): React.ReactNode => {
+    const names = Array.from({ length: players }, (_, n) => ({ n, name: seatName(n) }))
+      .filter((x) => x.name)
+      .sort((a, b) => b.name.length - a.name.length)
+    if (!names.length) return text
+    const esc = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const re = new RegExp(`(${names.map((x) => esc(x.name)).join('|')})`, 'g')
+    return text.split(re).map((part, k) => {
+      const hit = k % 2 === 1 ? names.find((x) => x.name === part) : undefined
+      return hit ? (
+        <span
+          key={k}
+          className="table-log-chip"
+          style={
+            {
+              '--seat': seatColor(hit.n),
+              '--seat-text': lightColor(seatColor(hit.n)) ? '#1d1d1f' : '#fff'
+            } as React.CSSProperties
+          }
+        >
+          {part}
+        </span>
+      ) : (
+        part
+      )
+    })
+  }
   const lookOnly = useRef(false)
   /** Le azioni annullate con ⌘Z, da rifare con ⇧⌘Z (si perdono alla prima azione nuova) */
   const undone = useRef<TableAction[]>([])
@@ -4057,10 +4090,11 @@ export default function TableView({
                 key={log.length - i}
                 value={log.length - i}
                 className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
+                style={e.a.type === 'turn' ? undefined : logSeatStyle(e.a.by)}
                 title={t('table.replay.goTo')}
                 onClick={() => setReplayAt(e.a.n)}
               >
-                {e.text}
+                {logChips(e.text)}
               </li>
             ))}
           </ol>
