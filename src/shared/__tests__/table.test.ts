@@ -301,6 +301,53 @@ describe('setting up from a table schema', () => {
     expect(topCard(pieceById(s, 'p1')!)).toEqual({ set: 'sponsor', row: 1 })
     expect(pieceById(s, 'p1')!.cards.map((c) => c.row)).toEqual([5, 4, 3, 2, 1])
   })
+  it('a supply limit can change, or become endless', () => {
+    let s = applyAction(start, { ...head(1), type: 'limit', id: 'p2', count: 5 })
+    expect(pieceById(s, 'p2')!.count).toBe(5)
+    s = applyAction(s, { ...head(2), type: 'limit', id: 'p2', count: null })
+    expect(pieceById(s, 'p2')!.count).toBeNull()
+    expect(applyAction(s, { ...head(3), type: 'limit', id: 'p2', count: 0 })).toBe(s)
+  })
+  it('a bag gives the piece picked, takes pieces and decks, and stays when empty', () => {
+    const bag: PieceInit = {
+      kind: 'bag',
+      card: { set: '@bag', row: 1 },
+      x: 300,
+      y: 0,
+      w: 28,
+      h: 28,
+      rotate: 0,
+      faceUp: true,
+      ordered: true,
+      contents: [
+        { card: { set: '@cube:red', row: 0 }, w: 10, h: 10 },
+        { card: { set: 'star', row: 1 }, w: 15, h: 15 }
+      ]
+    }
+    let s = newTable([deck, bag], () => set('sponsor', 2), 1)
+    // in ordine: il primo scritto è in cima
+    expect(pieceById(s, 'p2')!.cards.map((c) => c.set)).toEqual(['star', '@cube:red'])
+    s = applyAction(s, { ...head(1), type: 'take', id: 'p2', x: 0, y: 50, pick: 1 })
+    expect(pieceById(s, 'p3')).toMatchObject({ cards: [{ set: '@cube:red' }], w: 10 })
+    s = applyAction(s, { ...head(2), type: 'take', id: 'p2', x: 0, y: 50 })
+    expect(pieceById(s, 'p4')).toMatchObject({ cards: [{ set: 'star' }], w: 15 })
+    expect(pieceById(s, 'p2')!.cards).toHaveLength(0)
+    s = applyAction(s, { ...head(3), type: 'stack', id: 'p1', onto: 'p2' })
+    expect(pieceById(s, 'p2')!.cards).toHaveLength(2)
+    expect(pieceById(s, 'p2')!.sizes).toEqual([
+      { w: 70, h: 70 },
+      { w: 70, h: 70 }
+    ])
+    s = applyAction(s, {
+      ...head(4),
+      type: 'draw',
+      id: 'p2',
+      zone: 'hand:0:x',
+      count: 1,
+      picks: [0]
+    })
+    expect(s.pieces.filter((p) => p.zone)).toHaveLength(1)
+  })
   it('boxes the named decks', () => {
     expect(pieceById(boxDecks(start, ['sponsor']), 'p1')).toBeUndefined()
   })

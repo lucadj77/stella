@@ -11016,6 +11016,16 @@ button.wide {
   flex: 0 0 calc(var(--pane-ratio) * 100% - 3px);
 }
 
+.table-limit {
+  width: 64px;
+}
+
+.table-bag-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
 .table-pane-split {
   flex: none;
   height: 6px;

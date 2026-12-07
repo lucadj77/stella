@@ -12,6 +12,8 @@ import {
   parseDocument
 } from '../../../shared/model/document'
 import {
+  BAG_SIZE,
+  bagCard,
   boxDecks,
   dealFrom,
   genericDieFaces,
@@ -196,6 +198,8 @@ export function genericSize(c: TableCard): { w: number; h: number } | null {
       return { w: 18, h: 18 }
     case 'counter':
       return { w: 24, h: 18 }
+    case 'bag':
+      return { w: BAG_SIZE, h: BAG_SIZE }
     default:
       return /^d\d+$/.test(g.shape) ? { w: 16, h: 16 } : { w: 12, h: 12 }
   }
@@ -281,6 +285,8 @@ export interface TableTarget extends Box {
   snap: boolean
   /** Casella di una griglia: si disegna */
   cell: boolean
+  /** Come si chiama nel log: `Mercato 1,2`, l'etichetta dello snap point o della zona */
+  name?: string
 }
 
 /** Una parte dello schema disegnata fissa, spostata dove sta la sua area */
@@ -398,6 +404,7 @@ export function layoutTable(
       const { w, h } = r ? pieceSize(r.card, sets, templates) : { w: 10, h: 10 }
       boxes.push({ x: s.x, y: s.y, w, h })
     }
+    for (const b of a.bags) boxes.push({ x: b.x, y: b.y, w: BAG_SIZE, h: BAG_SIZE })
     for (const p of a.snaps) boxes.push({ x: p.x - 5, y: p.y - 5, w: 10, h: 10 })
     for (const t of a.tokens) {
       const init = tokenInit(t, sets, templates)
@@ -480,7 +487,8 @@ export function layoutTable(
           rotate: 0,
           rule: extra.rule ?? { accepts: 'any', face: 'any', locked: false, tags: [] },
           snap: !!extra.snap,
-          cell: false
+          cell: false,
+          ...('label' in it && it.label ? { name: it.label } : {})
         })
       }
     })
@@ -502,7 +510,8 @@ export function layoutTable(
           rotate: 0,
           rule,
           snap: g.snap,
-          cell: true
+          cell: true,
+          name: `${g.label || g.name} ${c.row + 1},${c.col + 1}`
         })
       }
     }
@@ -517,7 +526,8 @@ export function layoutTable(
         rotate: p.rotate,
         rule: p.rule,
         snap: true,
-        cell: false
+        cell: false,
+        ...(p.label ? { name: p.label } : {})
       })
     // le carte pescate all'inizio nelle caselle
     for (const f of area.fills) {
@@ -545,6 +555,30 @@ export function layoutTable(
     for (const t of area.tokens) {
       const init = tokenInit(t, sets, templates)
       if (init) out.inits.push({ ...init, x: init.x + dx, y: init.y + dy })
+    }
+    for (const b of area.bags) {
+      const contents = b.items.flatMap((it) => {
+        const r = it.card.startsWith('@')
+          ? { card: { set: it.card, row: 0 } }
+          : resolveCard(withRow(it.card), sets)
+        if (!r) return []
+        const size = pieceSize(r.card, sets, templates)
+        return Array.from({ length: it.count }, () => ({ card: r.card, ...size }))
+      })
+      out.inits.push({
+        kind: 'bag',
+        card: bagCard(b.color),
+        x: b.x + BAG_SIZE / 2 + dx,
+        y: b.y + BAG_SIZE / 2 + dy,
+        w: BAG_SIZE,
+        h: BAG_SIZE,
+        rotate: 0,
+        faceUp: true,
+        contents,
+        ...(b.color ? { color: b.color } : {}),
+        ...(b.ordered ? { ordered: true } : {}),
+        ...(b.label ? { label: b.label } : {})
+      })
     }
     for (const s of area.supplies) {
       const r = s.card.startsWith('@')

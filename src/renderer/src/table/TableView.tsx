@@ -7,6 +7,8 @@ import { randomSeed } from '../../../shared/model/random'
 import { playtestCatalog } from '../../../shared/playtestCatalog'
 import {
   applyAction,
+  bagContents,
+  BAG_SIZE,
   centerOn,
   arrangePlaces,
   pieceById,
@@ -231,6 +233,7 @@ const Piece = memo(function Piece({
       )}
       {(piece.kind === 'deck' ||
         piece.kind === 'supply' ||
+        piece.kind === 'bag' ||
         (piece.kind === 'die' && piece.label)) && (
         <g transform={`rotate(${-piece.rotate})`}>
           <text
@@ -246,9 +249,11 @@ const Piece = memo(function Piece({
               piece.label,
               piece.kind === 'supply'
                 ? (piece.count ?? '∞')
-                : piece.kind === 'deck'
+                : piece.kind === 'bag'
                   ? piece.cards.length
-                  : ''
+                  : piece.kind === 'deck'
+                    ? piece.cards.length
+                    : ''
             ]
               .filter((x) => x !== undefined && x !== '')
               .join(' · ')}
@@ -258,6 +263,9 @@ const Piece = memo(function Piece({
     </g>
   )
 })
+
+/** Un numero a caso da 0 a n - 1: chi pesca da un sacchetto lo sceglie e lo scrive nell'azione */
+const randomIndex = (n: number): number => Math.floor(Math.random() * n)
 
 export default function TableView({
   project,
@@ -349,15 +357,46 @@ export default function TableView({
     return row?.name || `${c.set} ${row?.id ?? c.row}`
   }
   const what = (p: TablePiece): string =>
-    p.kind === 'counter'
-      ? `${p.label || t('table.shape.counter')} (${p.value ?? 0})`
-      : p.kind === 'die'
-        ? t('table.dieShows', { what: cardName(topCard(p)) })
-        : p.kind === 'deck'
-          ? t('table.deck', { name: p.label || topCard(p).set, n: p.cards.length })
-          : p.faceUp
-            ? cardName(topCard(p))
-            : t('table.faceDown')
+    p.kind === 'bag'
+      ? `${p.label || t('table.bag')} (${p.cards.length})`
+      : p.kind === 'counter'
+        ? `${p.label || t('table.shape.counter')} (${p.value ?? 0})`
+        : p.kind === 'die'
+          ? t('table.dieShows', { what: cardName(topCard(p)) })
+          : p.kind === 'deck'
+            ? t('table.deck', { name: p.label || topCard(p).set, n: p.cards.length })
+            : p.faceUp
+              ? cardName(topCard(p))
+              : t('table.faceDown')
+  /**
+   * Dove sta un pezzo, per il log: la casella o lo snap point con nome, se no l'oggetto più grande
+   * su cui è posato, se no l'area; per le aree dei giocatori si aggiunge di chi è
+   */
+  const whereIs = (s: TableState, id: string): string => {
+    const p = pieceById(s, id)
+    if (!p || p.zone || !layout) return ''
+    const inBox = (b: { x: number; y: number; w: number; h: number }): boolean =>
+      p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h
+    const frame = layout.frames.find(inBox)
+    const owner = frame && frame.seat !== null ? ` (${frame.label})` : ''
+    let target: TableTarget | null = null
+    for (const tg of layout.targets)
+      if (tg.name && inBox(tg) && (!target || tg.w * tg.h < target.w * target.h)) target = tg
+    const i = s.pieces.indexOf(p)
+    const under = s.pieces
+      .slice(0, i)
+      .reverse()
+      .find((q) => !q.zone && q.w * q.h > p.w * p.h && centerOn(p, q))
+    // su una carta che sta in una casella: la carta, e la casella tra parentesi
+    if (under) {
+      const place = target
+        ? ` (${target.name}${frame && frame.seat !== null ? `, ${frame.label}` : ''})`
+        : owner
+      return t('table.where.on', { what: what(under) + place })
+    }
+    if (target) return t('table.where.at', { name: target.name! + owner })
+    return frame ? t('table.where.area', { name: frame.label }) : ''
+  }
   const log = useMemo(() => {
     if (!start) return []
     const lines: string[] = []
@@ -367,14 +406,22 @@ export default function TableView({
       const after = applyAction(s, a)
       if (a.type === 'spawn') {
         const q = pieceById(after, a.id)
-        if (q) lines.push(t('table.move.spawn', { who: a.by, what: what(q) }))
+        const where = whereIs(after, a.id)
+        if (q)
+          lines.push(
+            where
+              ? t('table.move.spawnAt', { who: a.by, what: what(q), where })
+              : t('table.move.spawn', { who: a.by, what: what(q) })
+          )
       } else if (p) {
         const who = a.by
+        const to = a.type === 'move' || a.type === 'moveGroup' ? whereIs(after, a.id) : ''
+        const at = to ? ` ${to}` : ''
         if (a.type === 'move' && p.zone)
           lines.push(
-            t('table.move.play', { who, what: cardName(topCard(p)), hand: zoneName(p.zone) })
+            t('table.move.play', { who, what: cardName(topCard(p)), hand: zoneName(p.zone) }) + at
           )
-        else if (a.type === 'move') lines.push(t('table.move.move', { who, what: what(p) }))
+        else if (a.type === 'move') lines.push(t('table.move.move', { who, what: what(p) }) + at)
         else if (a.type === 'stow' && p.zone !== a.zone)
           lines.push(t('table.move.stow', { who, what: what(p), hand: zoneName(a.zone) }))
         else if (a.type === 'draw') {
@@ -420,7 +467,7 @@ export default function TableView({
           const q = pieceById(after, a.id)
           lines.push(t('table.move.group', { who, n: a.ids.length, what: q ? what(q) : '' }))
         } else if (a.type === 'moveGroup')
-          lines.push(t('table.move.moveGroup', { who, what: what(p), n: a.ids.length - 1 }))
+          lines.push(t('table.move.moveGroup', { who, what: what(p), n: a.ids.length - 1 }) + at)
         else if (a.type === 'flip') {
           const q = pieceById(after, a.id)
           lines.push(t('table.move.flip', { who, what: q ? what(q) : what(p) }))
@@ -435,16 +482,21 @@ export default function TableView({
             t('table.move.take', {
               who,
               what: q.faceUp ? cardName(topCard(q)) : t('table.faceDown'),
-              deck: p.label || topCard(p).set
+              deck: p.kind === 'bag' ? p.label || t('table.bag') : p.label || topCard(p).set
             })
           )
-        }
+        } else if (a.type === 'limit')
+          lines.push(
+            a.count === null
+              ? t('table.move.limitEndless', { who, what: p.label || cardName(topCard(p)) })
+              : t('table.move.limit', { who, what: p.label || cardName(topCard(p)), n: a.count })
+          )
       }
       s = after
     }
     return lines
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, actions, catalog])
+  }, [start, actions, catalog, layout])
 
   // ——— vista: zoom e spostamento ———
   // la vista può essere unica o divisa in due riquadri (aree comuni e aree dei giocatori), ognuno
@@ -684,17 +736,30 @@ export default function TableView({
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
   }
+  /** Da un sacchetto si pesca a caso, chi pesca sceglie (così il replay non tira a sorte) */
+  const bagPick = (p: TablePiece): { pick?: number } =>
+    p.kind === 'bag' && !p.ordered && p.cards.length ? { pick: randomIndex(p.cards.length) } : {}
+  const bagPicks = (p: TablePiece, n: number): { picks?: number[] } => {
+    if (p.kind !== 'bag' || p.ordered) return {}
+    const picks: number[] = []
+    for (let k = 0; k < Math.min(n, p.cards.length); k++)
+      picks.push(randomIndex(p.cards.length - k))
+    return { picks }
+  }
   /**
    * La pila dove torna una carta lasciata in x, y: il mazzo, la riserva dello stesso pezzo o la
    * carta della stessa misura più in alto che contiene il punto
    */
   const stackOnto = (id: string, x: number, y: number, skip: string[] = []): TablePiece | null => {
     const p = state && pieceById(state, id)
-    if (!state || !p || p.kind !== 'card') return null
+    if (!state || !p || (p.kind !== 'card' && p.kind !== 'deck')) return null
     const c = topCard(p)
     const probe = { ...p, x, y }
     for (const q of [...state.pieces].reverse()) {
       if (q.id === id || q.zone || skip.includes(q.id) || !centerOn(probe, q)) continue
+      // in un sacchetto entra qualunque pezzo, anche un mazzo intero
+      if (q.kind === 'bag') return q
+      if (p.kind === 'deck') return null
       if (q.kind === 'supply') {
         if (q.cards[0].set === c.set && q.cards[0].row === c.row) return q
         continue
@@ -740,7 +805,25 @@ export default function TableView({
       if (!state) return
       const id = takenId(state)
       const size = pieceSize(pick.card, sets, templates)
-      if (pick.kind === 'die' || pick.kind === 'counter') {
+      if (pick.kind === 'bag') {
+        // un sacchetto vuoto: ci si lasciano sopra i pezzi
+        act({
+          type: 'spawn',
+          id,
+          piece: {
+            kind: 'bag',
+            cards: [],
+            sizes: [],
+            w: BAG_SIZE,
+            h: BAG_SIZE,
+            x: at.x,
+            y: at.y,
+            rotate: 0,
+            faceUp: true,
+            color: genericOf(pick.card)?.color ?? ''
+          }
+        })
+      } else if (pick.kind === 'die' || pick.kind === 'counter') {
         act({
           type: 'spawn',
           id,
@@ -899,7 +982,16 @@ export default function TableView({
         ...(p.kind === 'deck' ? { cards: p.cards.length } : {}),
         ...(p.kind === 'die' ? { die: Math.floor((p.cards[0].row - 1) / p.cards.length) + 1 } : {}),
         ...(p.kind === 'counter' ? { value: p.value ?? 0 } : {}),
-        ...(p.label && (p.kind === 'counter' || p.kind === 'die') ? { label: p.label } : {})
+        ...(p.label && (p.kind === 'counter' || p.kind === 'die' || p.kind === 'bag')
+          ? { label: p.label }
+          : {}),
+        ...(p.kind === 'bag'
+          ? {
+              contents: bagContents(p),
+              ...(p.color ? { color: p.color } : {}),
+              ...(p.ordered ? { ordered: true } : {})
+            }
+          : {})
       }))
     const body = writeTableSchema(pieces, players, t('table.title'), tableColor ?? undefined)
     const name = await onSaveSchema(`# ${t('table.title')}\n\n\`\`\`table\n${body}\n\`\`\`\n`)
@@ -949,9 +1041,10 @@ export default function TableView({
     )
     // un mazzo o una riserva: si prende il pezzo in cima e si trascina quello (Alt sposta tutta la pila)
     const inGroup = selected.length > 1 && selected.includes(id)
-    if (!e.altKey && !inGroup && (p.kind === 'deck' || p.kind === 'supply')) {
+    const fromBag = p.kind === 'bag' && p.cards.length > 0
+    if (!e.altKey && !inGroup && (p.kind === 'deck' || p.kind === 'supply' || fromBag)) {
       const nid = takenId(state)
-      act({ type: 'take', id, x: p.x, y: p.y })
+      act({ type: 'take', id, x: p.x, y: p.y, ...bagPick(p) })
       id = nid
       ids = [nid]
     }
@@ -1077,12 +1170,14 @@ export default function TableView({
   const rotate = (ps: TablePiece[], deg: number): void =>
     ps.forEach((p) => act({ type: 'rotate', id: p.id, deg }))
   const take = (ps: TablePiece[]): void => {
-    const decks = ps.filter((p) => p.kind === 'deck' || p.kind === 'supply')
+    const decks = ps.filter(
+      (p) => p.kind === 'deck' || p.kind === 'supply' || (p.kind === 'bag' && p.cards.length)
+    )
     if (!state || !decks.length) return
     let next = state.nextId
     const taken: string[] = []
     for (const p of decks) {
-      act({ type: 'take', id: p.id, x: p.x + p.w + 6, y: p.y })
+      act({ type: 'take', id: p.id, x: p.x + p.w + 6, y: p.y, ...bagPick(p) })
       taken.push(`p${next++}`)
     }
     setSelected(taken)
@@ -1213,6 +1308,8 @@ export default function TableView({
   useEffect(() => root.current?.focus(), [])
   // Z tenuto: la lente, uno zoom attorno al puntatore che segue il mouse; al rilascio torna la vista di prima
   const mouse = useRef<{ x: number; y: number } | null>(null)
+  /** Gli oggetti copiati con ⌘C / Ctrl+C */
+  const clip = useRef<TablePiece[]>([])
   const lens = useRef<ViewBox | null>(null)
   const viewNow = useRef(view)
   useEffect(() => {
@@ -1309,6 +1406,34 @@ export default function TableView({
       setSelected(state.pieces.filter((p) => !p.zone).map((p) => p.id))
       return
     }
+    // ⌘C / Ctrl+C copia gli oggetti scelti, ⌘V / Ctrl+V li rimette sotto il mouse (copie nuove)
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'c' && chosen.length) {
+      e.preventDefault()
+      clip.current = chosen.filter((p) => !p.zone)
+      return
+    }
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'v' && state) {
+      const items = clip.current
+      if (!items.length || observer) return
+      e.preventDefault()
+      const cx = (Math.min(...items.map((p) => p.x)) + Math.max(...items.map((p) => p.x))) / 2
+      const cy = (Math.min(...items.map((p) => p.y)) + Math.max(...items.map((p) => p.y))) / 2
+      const at = mouse.current
+        ? toTable(mouse.current.x, mouse.current.y)
+        : { x: cx + 10, y: cy + 10 }
+      let next = state.nextId
+      const ids: string[] = []
+      for (const p of items) {
+        const id = `p${next++}`
+        const piece: Omit<TablePiece, 'id'> = { ...p, x: p.x - cx + at.x, y: p.y - cy + at.y }
+        delete (piece as Partial<TablePiece>).id
+        delete piece.locked
+        act({ type: 'spawn', id, piece })
+        ids.push(id)
+      }
+      setSelected(ids)
+      return
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return
     // W A S D e le frecce scorrono la vista, come in Tabletop Simulator (tenute premute, di continuo)
     const pan: Record<string, [number, number]> = {
@@ -1353,10 +1478,22 @@ export default function TableView({
       const h = state && hovered ? pieceById(state, hovered) : undefined
       const many = selected.length > 1
       if (h && !h.zone && !(many && selected.includes(h.id)) && hand)
-        act({ type: 'draw', id: h.id, zone: hand.zone, count: Number(k) })
+        act({
+          type: 'draw',
+          id: h.id,
+          zone: hand.zone,
+          count: Number(k),
+          ...bagPicks(h, Number(k))
+        })
       else if (targets().length > 1) arrange(targets(), Number(k))
       else if (chosen.length === 1 && !chosen[0].zone && hand)
-        act({ type: 'draw', id: chosen[0].id, zone: hand.zone, count: Number(k) })
+        act({
+          type: 'draw',
+          id: chosen[0].id,
+          zone: hand.zone,
+          count: Number(k),
+          ...bagPicks(chosen[0], Number(k))
+        })
       else return
     } else if ((k === '+' || k === '=') && targets().some((p) => p.kind === 'counter'))
       tally(targets(), 1)
@@ -1592,6 +1729,29 @@ export default function TableView({
                 <button onClick={() => tally(chosen, -1)}>{t('table.countDown')}</button>
                 <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
               </>
+            )}
+            {chosen.length === 1 && chosen[0].kind === 'supply' && (
+              <label className="table-players" title={t('table.limitHint')}>
+                {t('table.limit')}
+                <input
+                  key={`${chosen[0].id}:${chosen[0].count ?? ''}`}
+                  className="table-limit"
+                  type="number"
+                  min={1}
+                  placeholder="∞"
+                  defaultValue={chosen[0].count ?? ''}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                  }}
+                  onBlur={(e) => {
+                    const v = e.currentTarget.value.trim()
+                    const count = v === '' ? null : Math.floor(Number(v))
+                    if (count !== null && !(count >= 1)) return
+                    if (count !== (chosen[0].count ?? null))
+                      act({ type: 'limit', id: chosen[0].id, count })
+                  }}
+                />
+              </label>
             )}
             {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
               <>
@@ -2017,6 +2177,15 @@ export default function TableView({
               <div className="table-peek-name">
                 {peekFlip ? t('table.peekOther', { what: cardName(topCard(peek)) }) : what(peek)}
               </div>
+            )}
+            {peek?.kind === 'bag' && role === 'admin' && peek.cards.length > 0 && (
+              <ul className="table-bag-list">
+                {bagContents(peek).map((c) => (
+                  <li key={`${c.set}:${c.row}`}>
+                    {c.count} × {cardName(c)}
+                  </li>
+                ))}
+              </ul>
             )}
             {peek && !peekFlip && !genericOf(topCard(peek)) && peek.kind !== 'die' && (
               <div className="muted table-help">{t('table.peekHint')}</div>

@@ -169,6 +169,24 @@ export function GenericFace({
           </text>
         </g>
       )
+    case 'bag':
+      // un sacchetto chiuso da un laccio
+      return (
+        <g fill={color} {...EDGE}>
+          <path
+            transform={`scale(${w / 100} ${h / 100})`}
+            strokeWidth={1.2}
+            d="M36 26 C30 18 28 8 36 6 C42 4 46 10 50 10 C54 10 58 4 64 6 C72 8 70 18 64 26 C84 36 96 60 92 80 C89 94 76 98 50 98 C24 98 11 94 8 80 C4 60 16 36 36 26 Z"
+          />
+          <path
+            transform={`scale(${w / 100} ${h / 100})`}
+            d="M34 27 C44 31 56 31 66 27"
+            fill="none"
+            strokeOpacity={0.7}
+            strokeWidth={3}
+          />
+        </g>
+      )
     case 'cube':
       return (
         <g {...EDGE}>

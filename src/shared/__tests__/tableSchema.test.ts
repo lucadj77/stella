@@ -87,6 +87,51 @@ describe('parseTableSchema', () => {
     expect(t.areas[0].extras[1]).toBeUndefined()
     expect(t.bad).toHaveLength(1)
   })
+  it('reads a bag with several kinds of pieces', () => {
+    const t = parse(
+      'bag 10,20 cube:red*3 biglietti/valore=2*2 tile color=#123456 shuffle=no "Sacchetto"'
+    )
+    expect(t.bad).toHaveLength(0)
+    expect(t.areas[0].bags[0]).toEqual({
+      x: 10,
+      y: 20,
+      items: [
+        { card: '@cube:red', count: 3 },
+        { card: 'biglietti/valore=2', count: 2 },
+        { card: 'tile/1', count: 1 }
+      ],
+      color: '#123456',
+      ordered: true,
+      label: 'Sacchetto'
+    })
+    expect(parse('bag 0,0 d6:red').bad).toHaveLength(1)
+  })
+  it('writes a bag back', () => {
+    const text = writeTableSchema(
+      [
+        {
+          kind: 'bag',
+          set: '@bag',
+          row: 1,
+          x: 14,
+          y: 14,
+          w: 28,
+          h: 28,
+          rotate: 0,
+          faceUp: true,
+          contents: [
+            { set: '@cube:red', row: 0, count: 3 },
+            { set: 'star', row: 2, count: 1 }
+          ],
+          ordered: true,
+          label: 'B'
+        }
+      ],
+      1,
+      'T'
+    )
+    expect(text).toContain('bag 0,0 cube:red*3 star/2 shuffle=no "B"')
+  })
   it('marks the lines it cannot read', () => {
     const b = parse(
       'players 0\ngrid g 0,0 2x2\ncell nogrid all\nhand "x"\nfill g all\ndeck x/1 0,0 leftover=table'

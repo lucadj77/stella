@@ -6,13 +6,19 @@ import type { TableCard } from '../../../shared/table'
 import { useI18n } from '../i18n/context'
 import { pieceSize, projectDieFaces, setCopies } from './start'
 import { TableFace } from './GenericFace'
-import { GENERIC_DICE, GENERIC_SHAPES, PIECE_COLORS, genericDieFaces } from '../../../shared/table'
+import {
+  GENERIC_DICE,
+  GENERIC_SHAPES,
+  PIECE_COLORS,
+  bagCard,
+  genericDieFaces
+} from '../../../shared/table'
 
 // Il vassoio dei componenti del tavolo: ogni set del progetto, da cui si trascinano sul tavolo il
 // mazzo intero (tutte le copie, mescolate e coperte) o una carta sola, scoperta.
 
 export interface TrayPick {
-  kind: 'deck' | 'card' | 'die' | 'counter'
+  kind: 'deck' | 'card' | 'die' | 'counter' | 'bag'
   card: TableCard
   /** Le facce di un dado */
   faces?: TableCard[]
@@ -134,6 +140,7 @@ export default function TableTray({
             kind: 'counter',
             card: { set: `@counter:${color}`, row: 0 }
           })}
+          {thumb(bagCard(color), t('table.bagHint'), { kind: 'bag', card: bagCard(color) })}
         </div>
         <div className="table-tray-cards table-tray-generic">
           {GENERIC_DICE.map((d) => {

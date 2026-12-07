@@ -58,7 +58,7 @@ export const genericDieFaces = (sides: number, color: string): TableCard[] =>
  * Un oggetto sul tavolo: una carta sola, una pila (mazzo) o una riserva di pezzi uguali, da cui
  * se ne prende uno alla volta
  */
-export type PieceKind = 'card' | 'deck' | 'supply' | 'die' | 'counter'
+export type PieceKind = 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag'
 
 export interface TablePiece {
   id: string
@@ -89,7 +89,25 @@ export interface TablePiece {
   label?: string
   /** Dado: l'indice della faccia in alto (in `cards`); segnalino: il numero */
   value?: number
+  /**
+   * Sacchetto: le misure dei pezzi dentro (come `cards`, dal fondo alla cima); il sacchetto è
+   * grande `w` x `h` e si disegna da sé, con il colore `color`
+   */
+  sizes?: { w: number; h: number }[]
+  color?: string
+  /** Sacchetto: si pesca in ordine (l'ultimo entrato) invece che a caso */
+  ordered?: boolean
 }
+
+/** Misura di un sacchetto sul tavolo, in mm */
+export const BAG_SIZE = 28
+/** Il colore di base di un sacchetto */
+export const BAG_COLOR = '#8a6d4b'
+/** Come si disegna un sacchetto: un pezzo generico `@bag:<colore>` */
+export const bagCard = (color?: string): TableCard => ({
+  set: `@bag:${color || BAG_COLOR}`,
+  row: 1
+})
 
 export interface TableState {
   /** In ordine di disegno: l'ultimo sta sopra */
@@ -118,7 +136,7 @@ export type TableAction = ActionHead &
     | { type: 'flip'; id: string }
     | { type: 'rotate'; id: string; deg: number }
     /** La carta in cima a un mazzo diventa un oggetto a sé, in x, y */
-    | { type: 'take'; id: string; x: number; y: number }
+    | { type: 'take'; id: string; x: number; y: number; pick?: number }
     /** Il mazzo nell'ordine nuovo: indici delle carte di prima (così il replay non tira a sorte) */
     | { type: 'shuffle'; id: string; order: number[] }
     /** Sopra tutti gli altri oggetti, anche quelli più piccoli */
@@ -142,7 +160,9 @@ export type TableAction = ActionHead &
     /** Nella mano (o in un'altra area nascosta) di un giocatore, in fondo; la carta si vede di fronte */
     | { type: 'stow'; id: string; zone: string; index?: number }
     /** Le prime `n` carte di un mazzo (o pezzi di una riserva, o la carta sola) nella mano */
-    | { type: 'draw'; id: string; zone: string; count: number }
+    | { type: 'draw'; id: string; zone: string; count: number; picks?: number[] }
+    /** Quanti pezzi ha una riserva (null = senza fine) */
+    | { type: 'limit'; id: string; count: number | null }
     /**
      * Un dado tirato: la faccia uscita, scelta da chi tira (così il replay non tira a sorte);
      * con `set` la faccia è stata messa a mano
@@ -180,10 +200,16 @@ export interface PieceInit {
   scale?: number
   label?: string
   name?: string
-  /** Solo per i mazzi: non mescolato, nell'ordine del foglio con la prima riga in cima */
+  /**
+   * Mazzi e sacchetti: non mescolati, nell'ordine scritto con il primo in cima; un sacchetto in
+   * ordine dà sempre quello in cima
+   */
   ordered?: boolean
   /** Solo per le riserve: quanti pezzi, null = senza fine */
   count?: number | null
+  /** Solo per i sacchetti: i pezzi dentro, con le loro misure, e il colore */
+  contents?: { card: TableCard; w: number; h: number }[]
+  color?: string
   /** Dado: tutte le facce (card è quella in alto); segnalino: il numero iniziale */
   faces?: TableCard[]
   value?: number
@@ -265,6 +291,21 @@ export function newTable(
       return { ...base, kind: 'counter', cards: [p.card], value: p.value ?? 0 }
     if (p.kind === 'supply')
       return { ...base, kind: 'supply', cards: [p.card], count: p.count ?? null }
+    if (p.kind === 'bag') {
+      const items = p.contents ?? []
+      // mescolato una volta all'inizio: anche quello in ordine resta ripetibile
+      const order = p.ordered
+        ? items.map((_, k) => items.length - 1 - k)
+        : shuffledOrder(items.length, random)
+      return {
+        ...base,
+        kind: 'bag',
+        cards: order.map((k) => items[k].card),
+        sizes: order.map((k) => ({ w: items[k].w, h: items[k].h })),
+        ...(p.color ? { color: p.color } : {}),
+        ...(p.ordered ? { ordered: true } : {})
+      }
+    }
     const first = !usedSets.has(p.card.set)
     usedSets.add(p.card.set)
     const all = first ? pool(p.card.set) : []
@@ -273,7 +314,10 @@ export function newTable(
       : shuffledOrder(all.length, random).map((k) => all[k])
     return { ...base, kind: cards.length === 1 ? 'card' : 'deck', cards }
   })
-  return { pieces: pieces.filter((p) => p.cards.length > 0), nextId: inits.length + 1 }
+  return {
+    pieces: pieces.filter((p) => p.cards.length > 0 || p.kind === 'bag'),
+    nextId: inits.length + 1
+  }
 }
 
 /** L'oggetto con questo id, o undefined */
@@ -282,10 +326,26 @@ export const pieceById = (s: TableState, id: string): TablePiece | undefined =>
 
 /** La carta in cima, quella che si vede */
 export const topCard = (p: TablePiece): TableCard =>
-  p.kind === 'die' ? (p.cards[p.value ?? 0] ?? p.cards[0]) : p.cards[p.cards.length - 1]
+  p.kind === 'bag'
+    ? bagCard(p.color)
+    : p.kind === 'die'
+      ? (p.cards[p.value ?? 0] ?? p.cards[0])
+      : p.cards[p.cards.length - 1]
+
+/** Cosa c'è in un sacchetto, raccolto per tipo nell'ordine in cui compare la prima volta */
+export function bagContents(p: TablePiece): { set: string; row: number; count: number }[] {
+  const out: { set: string; row: number; count: number }[] = []
+  for (const c of [...p.cards].reverse()) {
+    const same = out.find((x) => x.set === c.set && x.row === c.row)
+    if (same) same.count++
+    else out.push({ set: c.set, row: c.row, count: 1 })
+  }
+  return out
+}
 
 /** Si può girare, mescolare, impilare: carte, mazzi e riserve; i dadi e i segnalini no */
-const cardLike = (p: TablePiece): boolean => p.kind !== 'die' && p.kind !== 'counter'
+const cardLike = (p: TablePiece): boolean =>
+  p.kind !== 'die' && p.kind !== 'counter' && p.kind !== 'bag'
 
 const area = (p: TablePiece): number => p.w * p.h
 
@@ -399,6 +459,12 @@ export function applyAction(s: TableState, a: TableAction): TableState {
     case 'roll':
       if (p.kind !== 'die' || a.value < 0 || a.value >= p.cards.length) return s
       return place(s, { ...p, value: a.value })
+    case 'limit': {
+      if (p.kind !== 'supply') return s
+      const count = a.count === null ? null : Math.floor(a.count)
+      if (count !== null && !(count >= 1)) return s
+      return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, count } : q)) }
+    }
     case 'count':
       if (p.kind !== 'counter' || !Number.isFinite(a.value)) return s
       return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, value: a.value } : q)) }
@@ -422,7 +488,21 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       return moveEach(s, a.places)
     case 'stack': {
       const o = pieceById(s, a.onto)
-      if (p.kind !== 'card' || !o || o.id === p.id || o.zone || p.locked) return s
+      if (!o || o.id === p.id || o.zone || p.locked) return s
+      if (o.kind === 'bag') {
+        // nel sacchetto entra un pezzo o un mazzo intero, con le sue misure
+        if (p.kind !== 'card' && p.kind !== 'deck') return s
+        const bag: TablePiece = {
+          ...o,
+          cards: [...o.cards, ...p.cards],
+          sizes: [...(o.sizes ?? []), ...p.cards.map(() => ({ w: p.w, h: p.h }))]
+        }
+        return {
+          ...s,
+          pieces: s.pieces.filter((q) => q.id !== p.id).map((q) => (q.id === o.id ? bag : q))
+        }
+      }
+      if (p.kind !== 'card') return s
       const card = topCard(p)
       let merged: TablePiece
       if (o.kind === 'supply') {
@@ -481,7 +561,14 @@ export function applyAction(s: TableState, a: TableAction): TableState {
           break
         }
         const before = state
-        state = applyAction(state, { ...a, type: 'take', id: d.id, x: d.x, y: d.y })
+        state = applyAction(state, {
+          ...a,
+          type: 'take',
+          id: d.id,
+          x: d.x,
+          y: d.y,
+          ...(a.picks?.[k] !== undefined ? { pick: a.picks[k] } : {})
+        })
         if (state === before) {
           // l'ultima carta di un mazzo è ormai una carta sola
           continue
@@ -496,6 +583,31 @@ export function applyAction(s: TableState, a: TableAction): TableState {
     case 'lower':
       return { ...s, pieces: [p, ...rest] }
     case 'take': {
+      if (p.kind === 'bag') {
+        // il pezzo scelto da chi pesca (a caso o l'ultimo entrato); il sacchetto vuoto resta
+        if (!p.cards.length) return s
+        const k = a.pick ?? p.cards.length - 1
+        if (k < 0 || k >= p.cards.length) return s
+        const size = p.sizes?.[k] ?? { w: p.w, h: p.h }
+        const piece: TablePiece = {
+          id: `p${s.nextId}`,
+          kind: 'card',
+          cards: [p.cards[k]],
+          x: a.x,
+          y: a.y,
+          w: size.w,
+          h: size.h,
+          rotate: 0,
+          faceUp: true
+        }
+        const bag: TablePiece = {
+          ...p,
+          cards: p.cards.filter((_, j) => j !== k),
+          sizes: (p.sizes ?? []).filter((_, j) => j !== k)
+        }
+        const pieces = s.pieces.map((q) => (q.id === p.id ? bag : q))
+        return { pieces: [...pieces, piece], nextId: s.nextId + 1 }
+      }
       if (p.kind === 'supply') {
         if (p.count === 0) return s
         const count = p.count == null ? null : p.count - 1

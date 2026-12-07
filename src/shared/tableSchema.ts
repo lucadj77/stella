@@ -59,6 +59,20 @@ export interface TableSupply {
   label: string
 }
 
+/**
+ * Un sacchetto, come in Tabletop Simulator: pezzi di tipi diversi, ognuno quante volte, da cui se ne
+ * pesca uno a caso (o in ordine, l'ultimo messo, con shuffle=no)
+ */
+export interface TableBag {
+  x: number
+  y: number
+  /** Riferimenti come in `supply` (pezzo generico con @ o carta del progetto), con quanti */
+  items: { card: string; count: number }[]
+  color: string
+  ordered: boolean
+  label: string
+}
+
 /** Un pezzo che non è una carta: generico (pedina, cubetto…), dado o segnalino */
 export interface TableToken {
   kind: 'piece' | 'die' | 'counter'
@@ -127,6 +141,7 @@ export interface TableArea {
   supplies: TableSupply[]
   snaps: TableSnap[]
   tokens: TableToken[]
+  bags: TableBag[]
   /** Aree nascoste del giocatore (mano, obiettivi…), con quello che ne vedono gli altri */
   hands: TableHand[]
 }
@@ -239,6 +254,7 @@ const newArea = (kind: AreaKind, label: string): TableArea => ({
   supplies: [],
   snaps: [],
   tokens: [],
+  bags: [],
   hands: []
 })
 
@@ -407,10 +423,41 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       current().tokens.push(t)
       return
     }
+    if (head === 'bag') {
+      const [at, ...opts] = plain
+      const p = PAIR.exec(at ?? '')
+      if (!p) return bad()
+      const b: TableBag = {
+        x: num(p[1]),
+        y: num(p[2]),
+        items: [],
+        color: '',
+        ordered: false,
+        label
+      }
+      for (const o of opts) {
+        const kv = /^(color|shuffle)=(.+)$/i.exec(o)
+        if (kv?.[1].toLowerCase() === 'color') b.color = kv[2]
+        else if (kv?.[1].toLowerCase() === 'shuffle') {
+          if (!/^(yes|no)$/i.test(kv[2])) return bad()
+          b.ordered = kv[2].toLowerCase() === 'no'
+        } else {
+          // un pezzo, con *n per quanti
+          const m = /^(.+?)(?:\*(\d+))?$/.exec(o)!
+          const g = genericRef(m[1])
+          if (g && /^@d\d/.test(g)) return bad()
+          const count = m[2] ? Number(m[2]) : 1
+          if (count < 1 || count > 999) return bad()
+          b.items.push({ card: g ?? withRow(m[1]), count })
+        }
+      }
+      current().bags.push(b)
+      return
+    }
     if (head === 'supply') {
       const [card, ...opts] = plain
       if (!card) return bad()
-      if (genericRef(card)?.startsWith('@d')) return bad()
+      if (/^@d\d/.test(genericRef(card) ?? '')) return bad()
       const s: TableSupply = {
         card: genericRef(card) ?? withRow(card),
         x: 0,
@@ -549,7 +596,7 @@ const refSet = (set: string): string => set.replace(/%/g, '%25').replace(/ /g, '
 
 /** Quello che serve per scrivere un pezzo del tavolo nello schema */
 export interface SchemaPiece {
-  kind: 'card' | 'deck' | 'supply' | 'die' | 'counter'
+  kind: 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag'
   set: string
   /** Riga della carta in cima, da 1 */
   row: number
@@ -567,6 +614,10 @@ export interface SchemaPiece {
   die?: number
   value?: number
   label?: string
+  /** Sacchetto: i pezzi dentro, raccolti per tipo, il colore e se si pesca in ordine */
+  contents?: { set: string; row: number; count: number }[]
+  color?: string
+  ordered?: boolean
 }
 
 /**
@@ -599,7 +650,17 @@ export function writeTableSchema(
       const generic = p.set.startsWith('@') ? p.set.slice(1) : null
       const ref = generic ?? `${refSet(p.set)}/${p.row}${side}`
       const caption = p.label ? ` "${p.label.replace(/"/g, '\\"')}"` : ''
-      if (p.kind === 'counter') {
+      if (p.kind === 'bag') {
+        const items = (p.contents ?? []).map((c) => {
+          const g = c.set.startsWith('@') ? c.set.slice(1) : `${refSet(c.set)}/${c.row}`
+          return c.count > 1 ? `${g}*${c.count}` : g
+        })
+        lines.push(
+          ['bag', at, ...items, ...(p.color ? [`color=${p.color}`] : [])]
+            .concat(p.ordered ? ['shuffle=no'] : [])
+            .join(' ') + caption
+        )
+      } else if (p.kind === 'counter') {
         const color = p.set.split(':')[1]
         lines.push(
           `counter ${at}${p.value ? ` value=${p.value}` : ''}${color ? ` color=${color}` : ''}${caption}`
