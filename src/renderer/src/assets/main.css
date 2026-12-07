@@ -11253,6 +11253,17 @@ button.wide {
   border-top: 1px solid var(--border);
 }
 
+/* la mano prende in parte il colore del giocatore a cui appartiene */
+.table-hand[style*='--seat'] {
+  background: color-mix(in srgb, var(--seat) 14%, var(--panel));
+  border-top: 4px solid var(--seat);
+}
+
+.table-hand[style*='--seat'] .table-hand-tabs button.active {
+  background: color-mix(in srgb, var(--seat) 28%, var(--panel));
+  border-color: var(--seat);
+}
+
 .table-rolled {
   transform-box: fill-box;
   transform-origin: center;

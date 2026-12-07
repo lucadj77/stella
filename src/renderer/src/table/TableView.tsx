@@ -1066,6 +1066,13 @@ export default function TableView({
   }
   const player = typeof role === 'number' ? Math.min(role, players - 1) : null
   const viewSeat = observer ? -1 : (player ?? Math.min(seat, players - 1))
+  // l'amministratore vede la mano di chi è di turno: cambia da sola a ogni turno (si può ancora sceglierne un'altra)
+  const activeSeat = state?.turn?.ended ? null : (state?.turn?.active ?? null)
+  const [seenActive, setSeenActive] = useState(activeSeat)
+  if (seenActive !== activeSeat) {
+    setSeenActive(activeSeat)
+    if (activeSeat !== null) setSeat(activeSeat)
+  }
   /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
   const otherHandBoxes = useMemo(() => {
     if (!layout || !state) return []
@@ -3805,7 +3812,12 @@ export default function TableView({
               className={`table-hand${handHot ? ' hot' : ''}`}
               aria-label={hand.name}
               ref={handRef}
-              style={{ '--hand-h': `${handH}px` } as React.CSSProperties}
+              style={
+                {
+                  '--hand-h': `${handH}px`,
+                  ...(viewSeat >= 0 ? { '--seat': seatColor(viewSeat) } : {})
+                } as React.CSSProperties
+              }
             >
               <div
                 className="table-hand-split"
