@@ -367,6 +367,40 @@ More elements and options:
 
 Run `docs` (or `check`) after writing: it lists the references that are not found, with their line.
 
+### Game table schema (experimental)
+
+The game table (still behind the app's lab switch) is set up from a fenced ```` ```table ```` block in a document. It takes the setup lines above (`card`, `deck`, `row`, `hand`, `zone`, `shape`, `text`, `image`, `arrow`), with coordinates in mm from the top left of each area, plus these lines:
+
+```table
+players 2-4
+color #2f6b4f
+area common "Market"
+deck Productions?side=back 250,0 name=prod "Productions"
+grid market 0,0 3x3 cell=Productions gap=3 snap
+fill market all from=@prod face=up
+zone 0,140 63x88 accepts=Productions snap "Discard"
+supply Tokens/star 320,0 count=20 "Stars"
+area player "Your area"
+grid board 0,0 4x4 cell=Productions gap=2 snap
+cell board 1,1 accepts=none
+cell board 1,2-1,4 rotate=locked accepts=Sponsors
+deck Sponsors?side=back 300,0 name=spons hidden
+fill board 1,2-1,4 from=@spons face=up
+hand "Hand"
+```
+
+- `players N` or `N-M` (1-12) sets how many seats the table offers; `color <#hex or name>` the color of the table top.
+- `area common|player "label"` starts an area. Common areas are stacked at the top, centred; a player area is repeated for every seat, side by side below them. Lines before any `area` go in an unnamed common area.
+- `grid <name> x,y RxC cell=<set>|<W>x<H> [gap=<mm>] [snap]` is a grid of cells sized like the set's cards (or in mm). By default a cell sized on a set accepts only that set; `snap` centres a piece dropped on it.
+- `cell <grid> all|r,c|r,c-r,c [accepts=any|none|Set1,Set2] [face=up|down|any] [rotate=locked|free] [tag=a,b]` changes cells (from 1). `accepts=none` removes the cell; `rotate=locked` gives the piece the cell's rotation.
+- `fill <grid> all|r,c|r,c-r,c from=@<deck name> [face=up|down]` deals one card per cell at the start, from the deck with that `name=`.
+- `supply <card> x,y [count=N] ["label"]` is a pile of identical pieces taken one at a time (no `count`: endless); `supply <card> on=@<grid> each [count=N]` puts one on every cell of the grid.
+- `snap x,y [rotate=<deg>] [accepts=…] [face=…]` is a single snap point.
+- `hand "name"` (player areas only) adds a hidden area of the player, such as a hand or objectives.
+- On setup lines: `deck` holds every copy of the set that is not already placed on the table; `name=<id>` names it for `fill` (in a player area each seat gets its own deck); `hidden` or `leftover=box` takes the deck off the table after the fills; `accepts=`, `face=`, `tag=` and `snap` make a `zone` or `card` a target where pieces snap.
+
+The CLI does not check this block yet and the table skips the lines it cannot read, so keep to the syntax above.
+
 ## Formulas
 
 A layer with `source.kind = "formula"`, or a value layer, computes its value:

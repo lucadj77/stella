@@ -381,12 +381,12 @@ export default function TableView({
   // la prima vista, e una nuova a ogni schema, si adatta all'area
   const fitted = useRef<string>('')
   useEffect(() => {
-    const key = `${game.source}:${room.w}x${room.h}`
-    if (!area || fitted.current.startsWith(`${game.source}:`)) return
+    const key = `${game.source}:${players}:${room.w}x${room.h}`
+    if (!area || fitted.current.startsWith(`${game.source}:${players}:`)) return
     fitted.current = key
     setVb(fitView())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [area, room, game.source])
+  }, [area, room, game.source, players])
   const view = vb ?? fitView() ?? { cx: 0, cy: 0, k: 1 }
   const viewBox = `${view.cx - room.w / 2 / view.k} ${view.cy - room.h / 2 / view.k} ${room.w / view.k} ${room.h / view.k}`
   const zoomBy = (f: number, at?: { x: number; y: number }): void =>
