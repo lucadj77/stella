@@ -16,10 +16,46 @@ const set = (name: string, n: number): TableCard[] =>
   Array.from({ length: n }, (_, i) => ({ set: name, row: i + 1 }))
 
 const inits: PieceInit[] = [
-  { kind: 'card', card: { set: 'prod', row: 2 }, x: 10, y: 10, rotate: 0, faceUp: true },
-  { kind: 'card', card: { set: 'prod', row: 5 }, x: 80, y: 10, rotate: 0, faceUp: true },
-  { kind: 'deck', card: { set: 'prod', row: 1 }, x: 200, y: 10, rotate: 0, faceUp: false },
-  { kind: 'card', card: { set: 'premi', row: 1 }, x: 10, y: 100, rotate: 90, faceUp: true }
+  {
+    kind: 'card',
+    card: { set: 'prod', row: 2 },
+    x: 10,
+    y: 10,
+    w: 70,
+    h: 70,
+    rotate: 0,
+    faceUp: true
+  },
+  {
+    kind: 'card',
+    card: { set: 'prod', row: 5 },
+    x: 80,
+    y: 10,
+    w: 70,
+    h: 70,
+    rotate: 0,
+    faceUp: true
+  },
+  {
+    kind: 'deck',
+    card: { set: 'prod', row: 1 },
+    x: 200,
+    y: 10,
+    w: 70,
+    h: 70,
+    rotate: 0,
+    faceUp: false
+  },
+  {
+    kind: 'card',
+    card: { set: 'premi', row: 1 },
+    x: 10,
+    y: 100,
+    w: 70,
+    h: 70,
+    rotate: 90,
+    faceUp: true
+  }
 ]
 const copies = (s: string): TableCard[] => (s === 'prod' ? set('prod', 8) : set('premi', 3))
 const head = (n: number): { n: number; at: string; by: string } => ({ n, at: '', by: 'Luca' })
@@ -109,5 +145,60 @@ describe('actions', () => {
     let s = start
     for (const a of actions) s = applyAction(s, a)
     expect(replayTable(start, actions)).toEqual(s)
+  })
+})
+
+describe('what lies on what', () => {
+  // una carta grande in 0,0 e due token piccoli sopra; un terzo token più in là
+  const big: PieceInit = {
+    kind: 'card',
+    card: { set: 'prod', row: 1 },
+    x: 0,
+    y: 0,
+    w: 70,
+    h: 70,
+    rotate: 0,
+    faceUp: true
+  }
+  const tok = (row: number, x: number, y: number): PieceInit => ({
+    kind: 'card',
+    card: { set: 'star', row },
+    x,
+    y,
+    w: 15,
+    h: 15,
+    rotate: 0,
+    faceUp: true
+  })
+  const start = newTable([big, tok(1, 10, 10), tok(2, -20, 5), tok(3, 200, 0)], () => [], 1)
+  const order = (s: ReturnType<typeof newTable>): string[] => s.pieces.map((p) => p.id)
+
+  it('moving a card carries the smaller pieces lying on it', () => {
+    const s = applyAction(start, { ...head(1), type: 'move', id: 'p1', x: 100, y: 50 })
+    expect(pieceById(s, 'p2')).toMatchObject({ x: 110, y: 60 })
+    expect(pieceById(s, 'p3')).toMatchObject({ x: 80, y: 55 })
+    expect(pieceById(s, 'p4')).toMatchObject({ x: 200, y: 0 })
+    expect(order(s)).toEqual(['p4', 'p1', 'p2', 'p3'])
+  })
+  it('a card dropped onto a token goes under it', () => {
+    const s = applyAction(start, { ...head(1), type: 'move', id: 'p1', x: 195, y: 0 })
+    expect(order(s)).toEqual(['p1', 'p2', 'p3', 'p4'])
+  })
+  it('a token dropped onto a card stays on top', () => {
+    const s = applyAction(start, { ...head(1), type: 'move', id: 'p4', x: 0, y: 0 })
+    expect(order(s).at(-1)).toBe('p4')
+  })
+  it('raise and lower ignore sizes', () => {
+    const up = applyAction(start, { ...head(1), type: 'raise', id: 'p1' })
+    expect(order(up).at(-1)).toBe('p1')
+    const down = applyAction(start, { ...head(1), type: 'lower', id: 'p4' })
+    expect(order(down)[0]).toBe('p4')
+  })
+  it('a rotated card carries what lies inside its turned rectangle', () => {
+    const wide: PieceInit = { ...big, w: 100, h: 20, rotate: 90 }
+    const s0 = newTable([wide, tok(1, 0, 40), tok(2, 40, 0)], () => [], 1)
+    const s = applyAction(s0, { ...head(1), type: 'move', id: 'p1', x: 0, y: 10 })
+    expect(pieceById(s, 'p2')).toMatchObject({ y: 50 })
+    expect(pieceById(s, 'p3')).toMatchObject({ y: 0 })
   })
 })

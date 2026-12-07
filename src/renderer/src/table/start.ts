@@ -73,6 +73,7 @@ export function tableInits(setup: Setup, sets: LoadedSet[], templates: Template[
         card: r.card,
         x: it.x + (box.w - extra) / 2,
         y: it.y + (box.h - extra) / 2,
+        ...pieceSize(r.card, sets, templates, it.scale),
         rotate: it.rotate,
         faceUp: r.faceUp,
         ...(it.scale !== undefined ? { scale: it.scale } : {}),
@@ -87,6 +88,7 @@ export function tableInits(setup: Setup, sets: LoadedSet[], templates: Template[
           card: r.card,
           x: c.cx,
           y: c.cy,
+          ...pieceSize(r.card, sets, templates, it.scale),
           rotate: c.rotate,
           faceUp: r.faceUp,
           ...(it.scale !== undefined ? { scale: it.scale } : {})
@@ -97,11 +99,21 @@ export function tableInits(setup: Setup, sets: LoadedSet[], templates: Template[
   return out
 }
 
-/** Lo schema senza carte, mazzi, file e mani: lo sfondo fisso del tavolo */
-export const tableBackground = (setup: Setup): Setup => ({
+const PIECE_KINDS = new Set(['card', 'deck', 'row', 'hand'])
+/** Testi e frecce: negli schemi del regolamento spiegano, sul tavolo si mostrano a richiesta */
+const NOTE_KINDS = new Set(['text', 'arrow'])
+
+/** Lo schema ha testi o frecce da mostrare a richiesta? */
+export const hasNotes = (setup: Setup): boolean => setup.items.some((it) => NOTE_KINDS.has(it.kind))
+
+/**
+ * Lo schema senza carte, mazzi, file e mani. `background`: zone, forme e immagini, lo sfondo fisso
+ * sotto i pezzi; `notes`: testi e frecce, sopra i pezzi quando si chiede di vederli.
+ */
+export const tableLayer = (setup: Setup, layer: 'background' | 'notes'): Setup => ({
   ...setup,
   items: setup.items.filter(
-    (it) => it.kind !== 'card' && it.kind !== 'deck' && it.kind !== 'row' && it.kind !== 'hand'
+    (it) => !PIECE_KINDS.has(it.kind) && NOTE_KINDS.has(it.kind) === (layer === 'notes')
   )
 })
 

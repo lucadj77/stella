@@ -18,6 +18,9 @@ export interface TablePiece {
   /** Centro in mm, nelle coordinate dello schema */
   x: number
   y: number
+  /** Larghezza e altezza in mm della carta dritta (scala compresa): servono a capire chi sta sopra chi */
+  w: number
+  h: number
   /** Rotazione in gradi, attorno al centro */
   rotate: number
   /** Scoperta: si vede il fronte della carta in cima */
@@ -53,6 +56,10 @@ export type TableAction = ActionHead &
     | { type: 'take'; id: string; x: number; y: number }
     /** Il mazzo nell'ordine nuovo: indici delle carte di prima (così il replay non tira a sorte) */
     | { type: 'shuffle'; id: string; order: number[] }
+    /** Sopra tutti gli altri oggetti, anche quelli più piccoli */
+    | { type: 'raise'; id: string }
+    /** Sotto tutti gli altri oggetti */
+    | { type: 'lower'; id: string }
   )
 
 export type TableActionType = TableAction['type']
@@ -71,6 +78,8 @@ export interface PieceInit {
   card: TableCard
   x: number
   y: number
+  w: number
+  h: number
   rotate: number
   faceUp: boolean
   scale?: number
@@ -135,6 +144,8 @@ export function newTable(
       id: `p${i + 1}`,
       x: p.x,
       y: p.y,
+      w: p.w,
+      h: p.h,
       rotate: p.rotate,
       faceUp: p.faceUp,
       ...(p.scale !== undefined && p.scale !== 1 ? { scale: p.scale } : {}),
@@ -158,26 +169,66 @@ export const pieceById = (s: TableState, id: string): TablePiece | undefined =>
 /** La carta in cima, quella che si vede */
 export const topCard = (p: TablePiece): TableCard => p.cards[p.cards.length - 1]
 
+const area = (p: TablePiece): number => p.w * p.h
+
+/** Il centro di q cade dentro il rettangolo di p (ruotato)? */
+export function centerOn(q: TablePiece, p: TablePiece): boolean {
+  const r = (-p.rotate * Math.PI) / 180
+  const dx = q.x - p.x
+  const dy = q.y - p.y
+  const lx = dx * Math.cos(r) - dy * Math.sin(r)
+  const ly = dx * Math.sin(r) + dy * Math.cos(r)
+  return Math.abs(lx) <= p.w / 2 && Math.abs(ly) <= p.h / 2
+}
+
+/** Gli oggetti più piccoli appoggiati su p: sopra di lui nell'ordine, con il centro dentro */
+export function riders(s: TableState, p: TablePiece): TablePiece[] {
+  const i = s.pieces.findIndex((q) => q.id === p.id)
+  return s.pieces.filter((q, k) => k > i && area(q) < area(p) && centerOn(q, p))
+}
+
+/**
+ * Rimette p nell'ordine di disegno: sopra gli altri, ma sotto gli oggetti più piccoli su cui è
+ * stato appoggiato (un token resta visibile anche se ci si posa sopra una carta). `carried` sono
+ * gli oggetti che p porta con sé, già spostati: restano sopra di lui nel loro ordine.
+ */
+function place(s: TableState, p: TablePiece, carried: TablePiece[] = []): TableState {
+  const moving = new Set([p.id, ...carried.map((q) => q.id)])
+  const others = s.pieces.filter((q) => !moving.has(q.id))
+  const above = others.filter((q) => area(q) < area(p) && centerOn(q, p))
+  const below = others.filter((q) => !above.includes(q))
+  return { ...s, pieces: [...below, p, ...carried, ...above] }
+}
+
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
   const i = s.pieces.findIndex((p) => p.id === a.id)
   if (i < 0) return s
   const p = s.pieces[i]
   const rest = s.pieces.filter((_, k) => k !== i)
-  /** L'oggetto toccato va sopra gli altri */
-  const onTop = (q: TablePiece): TableState => ({ ...s, pieces: [...rest, q] })
   switch (a.type) {
-    case 'move':
-      return onTop({ ...p, x: a.x, y: a.y })
+    case 'move': {
+      // chi sta sopra si sposta con lui
+      const dx = a.x - p.x
+      const dy = a.y - p.y
+      const carried = riders(s, p).map((q) => ({ ...q, x: q.x + dx, y: q.y + dy }))
+      const byId = new Map(carried.map((q) => [q.id, q]))
+      const moved = { ...s, pieces: s.pieces.map((q) => byId.get(q.id) ?? q) }
+      return place(moved, { ...p, x: a.x, y: a.y }, carried)
+    }
     case 'flip':
       // girare una pila la capovolge: la carta in fondo va in cima
-      return onTop({ ...p, faceUp: !p.faceUp, cards: [...p.cards].reverse() })
+      return place(s, { ...p, faceUp: !p.faceUp, cards: [...p.cards].reverse() })
     case 'rotate':
-      return onTop({ ...p, rotate: (((p.rotate + a.deg) % 360) + 360) % 360 })
+      return place(s, { ...p, rotate: (((p.rotate + a.deg) % 360) + 360) % 360 })
     case 'shuffle': {
       if (a.order.length !== p.cards.length) return s
-      return onTop({ ...p, cards: a.order.map((k) => p.cards[k]) })
+      return place(s, { ...p, cards: a.order.map((k) => p.cards[k]) })
     }
+    case 'raise':
+      return { ...s, pieces: [...rest, p] }
+    case 'lower':
+      return { ...s, pieces: [p, ...rest] }
     case 'take': {
       if (p.kind !== 'deck' || p.cards.length < 2) return s
       const card = topCard(p)
@@ -189,6 +240,8 @@ export function applyAction(s: TableState, a: TableAction): TableState {
         cards: [card],
         x: a.x,
         y: a.y,
+        w: p.w,
+        h: p.h,
         rotate: p.rotate,
         faceUp: p.faceUp,
         ...(p.scale !== undefined ? { scale: p.scale } : {})
