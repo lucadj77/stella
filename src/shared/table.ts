@@ -228,6 +228,8 @@ export type TableAction = ActionHead &
         id: string
         name: string
         steps: TableActionBody[]
+        /** Fatta partire da un pulsante (si annulla da sola, non con la mossa prima) */
+        button?: boolean
         messages?: string[]
         logs?: string[]
       }

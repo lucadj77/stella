@@ -11748,3 +11748,25 @@ button.wide {
 .table-turn-fix-panel input[type='number'] {
   width: 60px;
 }
+
+/* pulsante sul tavolo che esegue un'automazione */
+.table-button {
+  cursor: pointer;
+}
+.table-button rect {
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.4;
+}
+.table-button:hover rect {
+  filter: brightness(1.1);
+}
+.table-button:active rect {
+  filter: brightness(0.9);
+}
+.table-button text {
+  font-weight: 600;
+  pointer-events: none;
+}
+.table-button.off {
+  opacity: 0.45;
+}

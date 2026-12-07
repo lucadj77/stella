@@ -35,6 +35,7 @@ import {
   type HandOthers,
   type ItemExtra,
   type TableArea,
+  type TableButton,
   type TableToken,
   type TableSchema
 } from '../../../shared/tableSchema'
@@ -423,6 +424,8 @@ export interface GameLayout {
   players?: number
   /** Le automazioni dello schema */
   automations?: Automation[]
+  /** I pulsanti, con il posto dell'area in cui stanno (null = area comune) */
+  buttons?: (TableButton & { seat: number | null })[]
   /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
   placed?: { area: number; seat: number | null; dx: number; dy: number }[]
 }
@@ -515,6 +518,7 @@ export function layoutTable(
       boxes.push({ x: s.x, y: s.y, w, h })
     }
     for (const b of a.bags) boxes.push({ x: b.x, y: b.y, w: BAG_SIZE, h: BAG_SIZE })
+    for (const b of a.buttons ?? []) boxes.push({ x: b.x, y: b.y, w: b.w, h: b.h })
     for (const p of a.snaps) boxes.push({ x: p.x - 5, y: p.y - 5, w: 10, h: 10 })
     for (const t of a.tokens) {
       const init = tokenInit(t, sets, templates)
@@ -714,6 +718,8 @@ export function layoutTable(
           })
         }
       }
+    for (const b of area.buttons ?? [])
+      (out.buttons ??= []).push({ ...b, x: b.x + dx, y: b.y + dy, seat })
     // le riserve
     for (const t of area.tokens) {
       const init = tokenInit(t, sets, templates)

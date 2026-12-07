@@ -4701,6 +4701,13 @@ export const it: Record<MessageKey, string> = {
   'table.auto.askTitle': 'Eseguire «{name}»?',
   'table.auto.askMessage': "L'automazione sta per fare le sue mosse sul tavolo. Puoi annullarle con ⌘Z / Ctrl+Z.",
   'table.auto.askOk': 'Esegui',
+  'table.button.nothing': '“{name}”: niente da fare adesso.',
+  'table.button.noAuto': 'Non c’è un’automazione che si chiama “{name}”.',
+  'table.button.notYours': 'Questo pulsante lo può premere solo {who}.',
+  'table.button.notNow': 'Questo pulsante funziona solo durante “{when}”.',
+  'table.button.active': 'il giocatore di turno',
+  'table.button.admin': 'l’amministratore',
+  'table.button.title': '{label} — esegue “{name}”',
   'table.players': 'Giocatori',
   'table.sourceSetup': 'Preparazione in {doc}',
   'table.resizeSide':

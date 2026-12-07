@@ -165,7 +165,32 @@ export interface TableArea {
   bags: TableBag[]
   /** Aree nascoste del giocatore (mano, obiettivi…), con quello che ne vedono gli altri */
   hands: TableHand[]
+  /** Pulsanti che eseguono un'automazione */
+  buttons?: TableButton[]
 }
+
+/**
+ * Un pulsante sul tavolo: `button x,y "Etichetta" run "Automazione" [size=WxH] [who=…] [key=…]
+ * [when "passo o fase"] [color=…]`
+ */
+export interface TableButton {
+  x: number
+  y: number
+  w: number
+  h: number
+  label: string
+  /** Il nome dell'automazione che esegue */
+  run: string
+  /** Chi lo può premere: tutti (se manca), chi è di turno, l'amministratore o un posto (da 1) */
+  who?: 'active' | 'admin' | number
+  /** Il tasto che lo preme (una lettera, una cifra o F1-F12) */
+  key?: string
+  /** Si può premere solo in quel passo o in quella fase */
+  when?: string
+  color?: string
+}
+
+export const BUTTON_SIZE = { w: 30, h: 10 }
 
 export interface TableSchema {
   players: { min: number; max: number }
@@ -558,6 +583,49 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       current().tokens.push(t)
       return
     }
+    if (head === 'button') {
+      // le parole chiave seguite da un testo tra virgolette: run "…", when "…"
+      const rest = parts.slice(1)
+      const keyed: Record<string, string> = {}
+      for (const kw of ['run', 'when']) {
+        const j = rest.findIndex(
+          (p, i) => !p.quoted && p.text.toLowerCase() === kw && rest[i + 1]?.quoted
+        )
+        if (j >= 0) {
+          keyed[kw] = rest[j + 1].text
+          rest.splice(j, 2)
+        }
+      }
+      const text = rest.find((p) => p.quoted)?.text ?? ''
+      const [at, ...opts] = rest.filter((p) => !p.quoted).map((p) => p.text)
+      const p = PAIR.exec(at ?? '')
+      if (!p || !keyed.run) return bad()
+      const b: TableButton = {
+        x: num(p[1]),
+        y: num(p[2]),
+        ...BUTTON_SIZE,
+        label: text,
+        run: keyed.run,
+        ...(keyed.when ? { when: keyed.when } : {})
+      }
+      for (const o of opts) {
+        const kv = /^([a-z]+)=(.+)$/i.exec(o)
+        const key = kv?.[1].toLowerCase()
+        const v = kv?.[2] ?? ''
+        const sz = key === 'size' ? MM_SIZE.exec(v) : null
+        if (sz) {
+          b.w = num(sz[1])
+          b.h = num(sz[2])
+        } else if (key === 'who' && (v === 'active' || v === 'admin')) b.who = v
+        else if (key === 'who' && /^\d+$/.test(v) && Number(v) >= 1) b.who = Number(v)
+        else if (key === 'who' && (v === 'anyone' || v === 'all')) continue
+        else if (key === 'key' && /^([a-z0-9]|f([1-9]|1[0-2]))$/i.test(v)) b.key = v.toUpperCase()
+        else if (key === 'color') b.color = v
+        else return bad()
+      }
+      ;(current().buttons ??= []).push(b)
+      return
+    }
     if (head === 'bag') {
       const [at, ...opts] = plain
       const p = PAIR.exec(at ?? '')
@@ -932,6 +1000,17 @@ function areaLines(a: TableArea): string[] {
         .join(' ') + quoted(b.label)
     )
   }
+  for (const b of a.buttons ?? [])
+    lines.push(
+      [
+        `button ${mm(b.x)},${mm(b.y)}${quoted(b.label)} run${quoted(b.run)}`,
+        ...(b.w !== BUTTON_SIZE.w || b.h !== BUTTON_SIZE.h ? [`size=${mm(b.w)}x${mm(b.h)}`] : []),
+        ...(b.who !== undefined ? [`who=${b.who}`] : []),
+        ...(b.key ? [`key=${b.key}`] : []),
+        ...(b.when ? [`when${quoted(b.when)}`] : []),
+        ...(b.color ? [`color=${b.color}`] : [])
+      ].join(' ')
+    )
   for (const t of a.tokens) {
     const at = `${mm(t.x)},${mm(t.y)}${t.name ? ` name=${t.name}` : ''}`
     if (t.kind === 'note') {

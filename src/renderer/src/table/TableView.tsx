@@ -5,7 +5,8 @@ import {
   triggered,
   turnEvents,
   type AutoBox,
-  type AutoWorld
+  type AutoWorld,
+  type Automation
 } from '../../../shared/tableAuto'
 import TurnBar from './TurnBar'
 import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
@@ -640,7 +641,15 @@ export default function TableView({
    * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
    */
-  const runTurn = async (body: TableActionBody): Promise<void> => {
+  const runTurn = (body: TableActionBody): Promise<void> => runChain(body, null)
+  /**
+   * Una mossa dei turni o la pressione di un pulsante, con le automazioni che fanno scattare: tutto
+   * in un colpo solo nel log
+   */
+  const runChain = async (
+    body: TableActionBody | null,
+    pressed: { auto: Automation; seat: number | null } | null
+  ): Promise<void> => {
     if (lookOnly.current || !state) return
     const by = author.current ?? you
     const at = new Date().toISOString()
@@ -656,6 +665,7 @@ export default function TableView({
     // un'automazione con `block` impedisce di lasciare il momento finché la condizione vale
     // (la correzione dell'amministratore passa sempre)
     if (
+      body &&
       st.flow &&
       world &&
       !(body.type === 'turn' && (body.op === 'set' || body.op === 'finish'))
@@ -667,42 +677,57 @@ export default function TableView({
         return
       }
     }
-    add(body)
-    const queue = st.flow && world ? turnEvents(st.flow, before, st.turn) : []
+    if (body) add(body)
+    const queue = body && st.flow && world ? turnEvents(st.flow, before, st.turn) : []
     const shown: string[] = []
     let runs = 0
+    /** Esegue un'automazione; false = non ha fatto niente */
+    const fire = async (
+      auto: Automation,
+      seat: number | null,
+      button = false
+    ): Promise<boolean> => {
+      if (!world || !autoReady(auto, st, world, seat)) return false
+      if (
+        auto.ask &&
+        !(await askConfirm({
+          title: t('table.auto.askTitle', { name: auto.name }),
+          message: t('table.auto.askMessage'),
+          ok: t('table.auto.askOk')
+        }))
+      )
+        return false
+      const run = runAutomation(auto, st, world, seat)
+      // niente da fare (es. mercato già pieno): non si registra nulla
+      if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
+      runs++
+      const was = st.turn
+      add({
+        type: 'auto',
+        id: '',
+        name: auto.name,
+        steps: run.steps,
+        ...(button ? { button: true } : {}),
+        ...(run.messages.length ? { messages: run.messages } : {}),
+        ...(run.logs.length ? { logs: run.logs } : {})
+      })
+      shown.push(...run.messages)
+      // un'automazione che manda avanti il turno fa scattare le altre
+      if (st.flow && st.turn !== was) queue.push(...turnEvents(st.flow, was, st.turn))
+      return true
+    }
+    if (pressed && !(await fire(pressed.auto, pressed.seat, true))) {
+      setGameNotice(t('table.button.nothing', { name: pressed.auto.name }))
+      return
+    }
     while (queue.length && runs < 20) {
       const ev = queue.shift()!
       for (const auto of triggered(autos, ev)) {
         if (runs >= 20) break
-        if (!autoReady(auto, st, world!, ev.seat)) continue
-        if (
-          auto.ask &&
-          !(await askConfirm({
-            title: t('table.auto.askTitle', { name: auto.name }),
-            message: t('table.auto.askMessage'),
-            ok: t('table.auto.askOk')
-          }))
-        )
-          continue
-        const run = runAutomation(auto, st, world!, ev.seat)
-        // niente da fare (es. mercato già pieno): non si registra nulla
-        if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) continue
-        runs++
-        const was = st.turn
-        add({
-          type: 'auto',
-          id: '',
-          name: auto.name,
-          steps: run.steps,
-          ...(run.messages.length ? { messages: run.messages } : {}),
-          ...(run.logs.length ? { logs: run.logs } : {})
-        })
-        shown.push(...run.messages)
-        // un'automazione che manda avanti il turno fa scattare le altre
-        if (st.flow && st.turn !== was) queue.push(...turnEvents(st.flow, was, st.turn))
+        await fire(auto, ev.seat)
       }
     }
+    if (!out.length) return
     undone.current = []
     setActions((prev) => [...prev, ...out.map((a, k) => ({ ...a, n: prev.length + k + 1 }))])
     if (shown.length) setGameNotice(shown.join(' · '))
@@ -750,8 +775,15 @@ export default function TableView({
     if (lookOnly.current || i < 0) return
     // una mossa dei turni si annulla con le automazioni che ha fatto scattare
     let j = i
-    while (j > 0 && actions[j].type === 'auto' && actions[j - 1].type !== 'note') j--
-    if (actions[j].type !== 'turn') j = i
+    const head = (a: TableAction): boolean => a.type === 'auto' && !!a.button
+    while (
+      j > 0 &&
+      actions[j].type === 'auto' &&
+      !head(actions[j]) &&
+      actions[j - 1].type !== 'note'
+    )
+      j--
+    if (actions[j].type !== 'turn' && !head(actions[j])) j = i
     const group = actions.slice(j, i + 1)
     undone.current.push(...[...group].reverse())
     setActions(
@@ -762,8 +794,8 @@ export default function TableView({
     const a = undone.current.pop()
     if (!a) return
     const group = [a]
-    while (undone.current.length && undone.current[undone.current.length - 1].type === 'auto')
-      group.push(undone.current.pop()!)
+    const follows = (x: TableAction | undefined): boolean => x?.type === 'auto' && !x.button
+    while (follows(undone.current[undone.current.length - 1])) group.push(undone.current.pop()!)
     setActions((prev) => [...prev, ...group.map((x, k) => ({ ...x, n: prev.length + k + 1 }))])
   }
   const newGame = (index = game.source, n = game.players): void => {
@@ -1120,6 +1152,44 @@ export default function TableView({
   if (seenActive !== activeSeat) {
     setSeenActive(activeSeat)
     if (activeSeat !== null) setSeat(activeSeat)
+  }
+  type LaidButton = NonNullable<GameLayout['buttons']>[number]
+  /** Se il pulsante si può premere adesso: null = sì, se no il perché */
+  const buttonBlock = (b: LaidButton): string | null => {
+    if (role === 'observer' || replayAt !== null) return t('table.button.notYours', { who: '—' })
+    const tn = state?.turn
+    const active = tn && !tn.ended ? tn.active : null
+    if (role !== 'admin') {
+      if (b.who === 'admin') return t('table.button.notYours', { who: t('table.button.admin') })
+      if (b.who === 'active' && active !== role)
+        return t('table.button.notYours', { who: t('table.button.active') })
+      if (typeof b.who === 'number' && b.who - 1 !== role)
+        return t('table.button.notYours', { who: seatName(b.who - 1) })
+    }
+    if (b.when) {
+      const ph = state?.flow && tn ? flowPhases(state.flow)[tn.phase] : undefined
+      const step = ph?.mode === 'turn' ? ph.steps[tn!.step] : undefined
+      if (!tn || tn.ended || (ph?.name !== b.when && step !== b.when))
+        return t('table.button.notNow', { when: b.when })
+    }
+    return null
+  }
+  const press = (b: LaidButton): void => {
+    const auto = layout?.automations?.find((a) => a.name === b.run)
+    if (!auto) {
+      setGameNotice(t('table.button.noAuto', { name: b.run }))
+      return
+    }
+    const why = buttonBlock(b)
+    if (why) {
+      setGameNotice(why)
+      return
+    }
+    const tn = state?.turn
+    const seat =
+      b.seat ?? (tn && !tn.ended ? tn.active : null) ?? (typeof role === 'number' ? role : null)
+    setGameNotice(null)
+    void runChain(null, { auto, seat })
   }
   /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
   const otherHandBoxes = useMemo(() => {
@@ -2859,6 +2929,20 @@ export default function TableView({
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if ((e.target as HTMLElement).closest('input, select, textarea')) return
     if (editKey(e)) return
+    // il tasto di un pulsante sul tavolo vince sugli altri tasti del tavolo
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && !editing && layout?.buttons?.length) {
+      const k = e.key.length === 1 ? e.key.toUpperCase() : e.key
+      const mine = layout.buttons.filter((b) => b.key === k)
+      const b =
+        mine.find((x) => x.seat === (typeof role === 'number' ? role : state?.turn?.active)) ??
+        mine.find((x) => !buttonBlock(x)) ??
+        mine[0]
+      if (b) {
+        e.preventDefault()
+        press(b)
+        return
+      }
+    }
     // ⏎ passo successivo (o fine turno all'ultimo passo), Maiusc+⏎ fine turno
     if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey && state?.flow && !editing) {
       const r = turnRights(state.flow, state.turn, role, observer || replayAt !== null)
@@ -3798,6 +3882,37 @@ export default function TableView({
                             project={meta}
                             writes={cardWrites.get(p.id)}
                           />
+                        )
+                      })}
+                      {(layout?.buttons ?? []).map((b, k) => {
+                        const fill = b.color ?? (b.seat !== null ? seatColor(b.seat) : '#2f6fde')
+                        const off = !!buttonBlock(b)
+                        const label = b.label || b.run
+                        return (
+                          <g
+                            key={`b${k}`}
+                            className={`table-button${off ? ' off' : ''}`}
+                            data-button
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => press(b)}
+                          >
+                            <title>{t('table.button.title', { label, name: b.run })}</title>
+                            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={fill} />
+                            <text
+                              x={b.x + b.w / 2}
+                              y={b.y + b.h / 2}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize={Math.min(
+                                b.h * 0.42,
+                                (b.w / Math.max(4, label.length + 4)) * 1.8
+                              )}
+                              fill={lightColor(fill) ? '#1d1d1f' : '#fff'}
+                            >
+                              {label}
+                              {b.key ? ` (${b.key})` : ''}
+                            </text>
+                          </g>
                         )
                       })}
                       {notes && layers.notes.map(drawLayer)}

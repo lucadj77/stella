@@ -294,3 +294,25 @@ describe('block', () => {
     expect(blockedBy([a], [{ kind: 'step.start', name: 'Check', seat: 0 }], hand(3), w)).toBeNull()
   })
 })
+
+describe('buttons', () => {
+  it('reads and writes a button line', async () => {
+    const { parseTableSchema, schemaSource } = await import('../tableSchema')
+    const line = 'button 10,20 "Draw 2" run "Draw two" size=40x12 who=active key=D when "Draw"'
+    const s = parseTableSchema([line], [0])
+    expect(s.bad).toEqual([])
+    const b = s.areas[0].buttons![0]
+    expect(b).toMatchObject({
+      x: 10,
+      y: 20,
+      w: 40,
+      h: 12,
+      run: 'Draw two',
+      who: 'active',
+      key: 'D'
+    })
+    expect(b.when).toBe('Draw')
+    expect(schemaSource(s)).toContain(line)
+    expect(parseTableSchema(['button 0,0 "No run"'], [0]).bad.length).toBe(1)
+  })
+})
