@@ -64,7 +64,7 @@ export function freeRole(people: NetPerson[], players: number, except?: string):
 const clean = (s: unknown, max: number): string =>
   typeof s === 'string'
     ? s
-        .replace(/[\u0000-\u001f]/g, ' ')
+        .replace(/\p{Cc}/gu, ' ')
         .trim()
         .slice(0, max)
     : ''
