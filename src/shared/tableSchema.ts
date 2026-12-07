@@ -117,6 +117,12 @@ export interface ItemExtra {
   toBox?: boolean
   /** Il mazzo non si mescola all'inizio: resta nell'ordine del foglio (shuffle=no) */
   ordered?: boolean
+  /** Il mazzo, dopo i fill, si divide in tanti mazzetti quasi uguali, affiancati (split=N) */
+  split?: number
+  /** Il mazzo prende solo le carte con quel valore nella colonna (where=colonna=valore) */
+  where?: { column: string; value: string }
+  /** Altri set le cui carte si mescolano nel mazzo (with=set,set) */
+  with?: string[]
 }
 
 /**
@@ -269,7 +275,7 @@ const newArea = (kind: AreaKind, label: string): TableArea => ({
 })
 
 /** Le opzioni che il tavolo aggiunge alle righe della preparazione */
-const TABLE_OPTS = /^(accepts|face|tag|tags|leftover|shuffle)=|^(snap|hidden)$/i
+const TABLE_OPTS = /^(accepts|face|tag|tags|leftover|shuffle|split|where|with)=|^(snap|hidden)$/i
 
 export function parseTableSchema(lines: string[], starts: number[]): TableSchema {
   const out: TableSchema = { players: { min: 1, max: 4 }, areas: [], bad: [] }
@@ -517,10 +523,30 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     let ok = true
     const rest = parts.filter((p, i) => {
       if (p.quoted || i === 0 || !TABLE_OPTS.test(p.text)) return true
-      const [key, value = ''] = p.text.split('=')
+      const eq = p.text.indexOf('=')
+      const key = eq < 0 ? p.text : p.text.slice(0, eq)
+      const value = eq < 0 ? '' : p.text.slice(eq + 1)
       const k2 = key.toLowerCase()
       if (k2 === 'snap') extra.snap = true
-      else if (k2 === 'hidden') extra.toBox = true
+      else if (k2 === 'split') {
+        if (head !== 'deck' || !/^\d+$/.test(value) || Number(value) < 2) ok = false
+        else extra.split = Math.min(20, Number(value))
+      } else if (k2 === 'where') {
+        const m = /^([^=]+)=(.*)$/.exec(value)
+        if (head !== 'deck' || !m) ok = false
+        else
+          extra.where = {
+            column: decodeURIComponent(m[1]),
+            value: decodeURIComponent(m[2])
+          }
+      } else if (k2 === 'with') {
+        const list = value
+          .split(',')
+          .map((x) => decodeURIComponent(x.trim()))
+          .filter(Boolean)
+        if (head !== 'deck' || !list.length) ok = false
+        else extra.with = list
+      } else if (k2 === 'hidden') extra.toBox = true
       else if (k2 === 'shuffle') {
         if (head !== 'deck' || !/^(yes|no)$/i.test(value)) ok = false
         else if (value.toLowerCase() === 'no') extra.ordered = true
@@ -744,6 +770,10 @@ function areaLines(a: TableArea): string[] {
     if (extra?.snap) opts.push('snap')
     if (extra?.toBox) opts.push('leftover=box')
     if (extra?.ordered) opts.push('shuffle=no')
+    const enc = (x: string): string => encodeURIComponent(x).replace(/%2F/g, '/')
+    if (extra?.where) opts.push(`where=${enc(extra.where.column)}=${enc(extra.where.value)}`)
+    if (extra?.with?.length) opts.push(`with=${extra.with.map(enc).join(',')}`)
+    if (extra?.split) opts.push(`split=${extra.split}`)
     lines.push(setupLine(it) + (opts.length ? ` ${opts.join(' ')}` : ''))
   })
   for (const g of a.grids) {

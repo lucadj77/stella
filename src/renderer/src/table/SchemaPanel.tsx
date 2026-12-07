@@ -287,7 +287,10 @@ export default function SchemaPanel({
     schema.areas.some((x, k) =>
       x.setup.items.some(
         (it, j) =>
-          it.kind === 'deck' && (k < ai || (k === ai && j < i)) && setOf(it.card) === setOf(card)
+          it.kind === 'deck' &&
+          (k < ai || (k === ai && j < i)) &&
+          setOf(it.card) === setOf(card) &&
+          !x.extras[j]?.where
       )
     )
   const tablePart = (
@@ -680,6 +683,71 @@ export default function SchemaPanel({
                 />
                 {t('table.edit.ordered')}
               </label>
+              <label>
+                {t('table.edit.split')}
+                <Field
+                  type="number"
+                  width={52}
+                  value={String(extra.split ?? '')}
+                  placeholder="—"
+                  onCommit={(v) => {
+                    const n = parseInt(v, 10)
+                    setExtra((x) => (x.split = n >= 2 ? Math.min(20, n) : undefined))
+                  }}
+                />
+              </label>
+              <label title={t('table.edit.whereHint')}>
+                {t('table.edit.where')}
+                <select
+                  value={extra.where?.column ?? ''}
+                  onChange={(e) =>
+                    setExtra((x) => {
+                      x.where = e.target.value
+                        ? { column: e.target.value, value: x.where?.value ?? '' }
+                        : undefined
+                    })
+                  }
+                >
+                  <option value="">{t('table.edit.whereAll')}</option>
+                  {(sets.find((x) => x.name === setOf(it.card))?.data?.headers ?? [])
+                    .filter((h) => h.trim())
+                    .map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                </select>
+                {extra.where && (
+                  <Field
+                    value={extra.where.value}
+                    placeholder={t('table.edit.whereValue')}
+                    onCommit={(v) =>
+                      setExtra((x) => (x.where = { column: x.where!.column, value: v.trim() }))
+                    }
+                  />
+                )}
+              </label>
+              <div className="table-edit-with" title={t('table.edit.withHint')}>
+                <span>{t('table.edit.with')}</span>
+                {setNames
+                  .filter((n) => n !== setOf(it.card))
+                  .map((n) => (
+                    <label key={n} className="table-edit-check">
+                      <input
+                        type="checkbox"
+                        checked={!!extra.with?.includes(n)}
+                        onChange={(e) =>
+                          setExtra((x) => {
+                            const now = (x.with ?? []).filter((y) => y !== n)
+                            if (e.target.checked) now.push(n)
+                            x.with = now.length ? now : undefined
+                          })
+                        }
+                      />
+                      {n}
+                    </label>
+                  ))}
+              </div>
             </>
           )}
           {(it.kind === 'card' || it.kind === 'zone') && (

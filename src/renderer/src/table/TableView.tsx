@@ -648,15 +648,15 @@ export default function TableView({
             (x) => c.cx >= x.x && c.cx <= x.x + x.w && c.cy >= x.y && c.cy <= x.y + x.h
           )
         const where = c ? `${c.name}${f && f.seat !== null ? ` (${f.label})` : ''}` : a.id
-        lines.push(
-          c && coveredAt(c.cx, c.cy)
-            ? t('table.move.writeHidden', { who: a.by, where })
-            : a.text
+        // in un'area coperta per chi guarda: nel log non compare niente
+        if (!(c && coveredAt(c.cx, c.cy)))
+          lines.push(
+            a.text
               ? t('table.move.write', { who: a.by, text: a.text, where })
               : t('table.move.erase', { who: a.by, where })
-        )
+          )
       } else if (hiddenMove) {
-        lines.push(t('table.move.hidden', { who: a.by }))
+        // niente per chi non vede l'area: l'azione resta registrata e compare quando la si mostra
       } else if (a.type === 'write' && p) {
         lines.push(t('table.move.writeNote', { who: a.by, text: a.text }))
       } else if (a.type === 'spawn') {

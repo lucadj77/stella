@@ -227,6 +227,10 @@ export interface PieceInit {
   value?: number
   /** Segnalino di testo: il testo iniziale */
   text?: string
+  /** Mazzo: altri set le cui carte ci si mescolano */
+  with?: string[]
+  /** Mazzo: per set, le sole righe (da 1) che prende; un set assente le prende tutte */
+  rows?: Record<string, number[]>
 }
 
 /** Numeri a caso ripetibili dal seme (mulberry32) */
@@ -280,8 +284,6 @@ export function newTable(
     }
     return cards
   }
-  // due mazzi dello stesso set si dividono le carte rimaste: tutte al primo
-  const usedSets = new Set<string>()
   const pieces: TablePiece[] = inits.map((p, i) => {
     const base = {
       id: `p${i + 1}`,
@@ -321,9 +323,16 @@ export function newTable(
         ...(p.ordered ? { ordered: true } : {})
       }
     }
-    const first = !usedSets.has(p.card.set)
-    usedSets.add(p.card.set)
-    const all = first ? pool(p.card.set) : []
+    // ogni mazzo prende dalle carte rimaste del suo set (e degli altri `with`) quelle che gli
+    // toccano: tutte, o solo le righe scelte; quelle prese non vanno ai mazzi dopo
+    const all: TableCard[] = []
+    for (const set of [p.card.set, ...(p.with ?? [])]) {
+      const left = pool(set)
+      const only = p.rows?.[set]
+      const keep: TableCard[] = []
+      for (const c of left) (!only || only.includes(c.row) ? all : keep).push(c)
+      left.splice(0, left.length, ...keep)
+    }
     const cards = p.ordered
       ? [...all].reverse()
       : shuffledOrder(all.length, random).map((k) => all[k])
@@ -758,6 +767,39 @@ export function dealFrom(s: TableState, deck: string, spots: DealSpot[]): TableS
       : place({ pieces, nextId: state.nextId + 1 }, piece)
   }
   return state
+}
+
+/**
+ * Divide un mazzo in `n` mazzetti quasi uguali (i primi hanno una carta in più), affiancati a
+ * destra del primo che resta al suo posto; ognuno tiene nome ed etichetta, con il numero
+ */
+export function splitDeck(s: TableState, id: string, n: number, gap = 4): TableState {
+  const d = pieceById(s, id)
+  if (!d || d.kind !== 'deck' || n < 2) return s
+  const size = Math.floor(d.cards.length / n)
+  const extra = d.cards.length % n
+  let at = 0
+  let nextId = s.nextId
+  const piles: TablePiece[] = []
+  for (let k = 0; k < n; k++) {
+    const cards = d.cards.slice(at, at + size + (k < extra ? 1 : 0))
+    at += cards.length
+    if (!cards.length) continue
+    piles.push({
+      ...d,
+      id: k === 0 ? d.id : `p${nextId++}`,
+      kind: cards.length > 1 ? 'deck' : 'card',
+      cards,
+      x: d.x + k * (d.w + gap),
+      ...(d.label ? { label: `${d.label} ${k + 1}` } : {})
+    })
+  }
+  const i = s.pieces.indexOf(d)
+  return {
+    ...s,
+    pieces: [...s.pieces.slice(0, i), ...piles, ...s.pieces.slice(i + 1)],
+    nextId
+  }
 }
 
 /** Toglie dal tavolo i mazzi con questi nomi (le carte avanzate tornano nella scatola) */

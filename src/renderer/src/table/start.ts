@@ -15,6 +15,7 @@ import {
   BAG_SIZE,
   bagCard,
   boxDecks,
+  splitDeck,
   dealFrom,
   genericDieFaces,
   genericOf,
@@ -30,6 +31,7 @@ import {
   withRow,
   type CellRule,
   type HandOthers,
+  type ItemExtra,
   type TableArea,
   type TableToken,
   type TableSchema
@@ -311,6 +313,26 @@ export function tokenInit(
   }
 }
 
+/** Le righe (da 1) di ogni set che hanno quel valore nella colonna (senza badare alle maiuscole) */
+export function whereRows(
+  names: string[],
+  where: { column: string; value: string },
+  sets: LoadedSet[]
+): Record<string, number[]> {
+  const out: Record<string, number[]> = {}
+  const norm = (x: string): string => x.trim().toLowerCase()
+  for (const name of names) {
+    const data = sets.find((x) => x.name === name)?.data
+    const col = data?.headers.findIndex((h) => norm(h) === norm(where.column)) ?? -1
+    out[name] = []
+    if (!data || col < 0) continue
+    data.rows.forEach((row, i) => {
+      if (norm(row[col] ?? '') === norm(where.value)) out[name].push(i + 1)
+    })
+  }
+  return out
+}
+
 // ——— partite da uno schema del tavolo (```table) ———
 
 type Box = { x: number; y: number; w: number; h: number }
@@ -356,6 +378,8 @@ export interface GameLayout {
   deals: { deck: string; spots: DealSpot[] }[]
   /** Mazzi da togliere dopo aver pescato */
   toBox: string[]
+  /** Mazzi da dividere in mazzetti dopo aver pescato: id del pezzo e quanti */
+  splits: { id: string; n: number }[]
   layers: TableLayer[]
   frames: TableFrame[]
   targets: TableTarget[]
@@ -428,6 +452,7 @@ export function layoutTable(
   const out: GameLayout = {
     inits: [],
     deals: [],
+    splits: [],
     toBox: [],
     layers: [],
     frames: [],
@@ -518,10 +543,23 @@ export function layoutTable(
         return set ? [set.card.set] : []
       })
     )
+    // le opzioni dei mazzi (where, with, split): ogni riga deck al primo mazzo del suo set
+    const deckExtras = new Map<PieceInit, ItemExtra>()
+    items.forEach((it, k) => {
+      const extra = area.extras[k]
+      if (it.kind !== 'deck' || !extra) return
+      const set = resolveCard(it.card, sets)?.card.set
+      const p = inits.find((q) => q.kind === 'deck' && q.card.set === set && !deckExtras.has(q))
+      if (p) deckExtras.set(p, extra)
+    })
     for (const p of inits) {
+      const ex = deckExtras.get(p)
+      if (ex?.split) out.splits.push({ id: `p${out.inits.length + 1}`, n: ex.split })
       out.inits.push({
         ...p,
         ...(p.kind === 'deck' && ordered.has(p.card.set) ? { ordered: true } : {}),
+        ...(ex?.with?.length ? { with: ex.with } : {}),
+        ...(ex?.where ? { rows: whereRows([p.card.set, ...(ex.with ?? [])], ex.where, sets) } : {}),
         x: p.x + dx,
         y: p.y + dy,
         ...(p.name ? { name: nameOf(p.name) } : {})
@@ -713,6 +751,7 @@ export function startTable(layout: GameLayout, sets: LoadedSet[], seed: number):
   // le riserve non tolgono carte ai mazzi
   let s = newTable(layout.inits, setCopies(sets), seed)
   for (const d of layout.deals) s = dealFrom(s, d.deck, d.spots)
+  for (const x of layout.splits ?? []) s = splitDeck(s, x.id, x.n)
   return boxDecks(s, layout.toBox)
 }
 
@@ -727,6 +766,7 @@ export function layoutSetup(
   return {
     inits: tableInits(setup, sets, templates),
     deals: [],
+    splits: [],
     toBox: [],
     layers: [{ setup, dx: 0, dy: 0 }],
     frames: [],
@@ -748,6 +788,7 @@ export function layoutFree(hand: string): GameLayout {
   return {
     inits: [],
     deals: [],
+    splits: [],
     toBox: [],
     layers: [],
     frames: [],

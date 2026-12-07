@@ -3,6 +3,7 @@ import {
   applyAction,
   arrangePlaces,
   boxDecks,
+  splitDeck,
   dealFrom,
   genericDieFaces,
   genericOf,
@@ -309,6 +310,38 @@ describe('setting up from a table schema', () => {
     const s = newTable([{ ...deck, ordered: true }], () => set('sponsor', 5), 1)
     expect(topCard(pieceById(s, 'p1')!)).toEqual({ set: 'sponsor', row: 1 })
     expect(pieceById(s, 'p1')!.cards.map((c) => c.row)).toEqual([5, 4, 3, 2, 1])
+  })
+  it('decks split a set by rows, and mix in other sets', () => {
+    const copies = (n: string): TableCard[] => set(n, n === 'sponsor' ? 6 : 2)
+    const s = newTable(
+      [
+        { ...deck, rows: { sponsor: [1, 2, 3] } },
+        { ...deck, x: 100 },
+        { ...deck, x: 200, card: { set: 'premi', row: 1 }, with: ['extra'] }
+      ],
+      copies,
+      1
+    )
+    const rows = (id: string): number[] =>
+      pieceById(s, id)!
+        .cards.map((c) => c.row)
+        .sort((a, b) => a - b)
+    expect(rows('p1')).toEqual([1, 2, 3])
+    expect(rows('p2')).toEqual([4, 5, 6])
+    expect(
+      pieceById(s, 'p3')!
+        .cards.map((c) => c.set)
+        .sort()
+    ).toEqual(['extra', 'extra', 'premi', 'premi'])
+  })
+  it('splits a deck into nearly equal piles side by side', () => {
+    const s0 = newTable([{ ...deck, label: 'Pesca' }], () => set('sponsor', 7), 1)
+    const s = splitDeck(s0, 'p1', 3)
+    const piles = s.pieces.filter((p) => p.kind === 'deck')
+    expect(piles.map((p) => p.cards.length)).toEqual([3, 2, 2])
+    expect(piles.map((p) => p.x)).toEqual([0, 74, 148])
+    expect(piles.map((p) => p.label)).toEqual(['Pesca 1', 'Pesca 2', 'Pesca 3'])
+    expect(new Set(piles.map((p) => p.id)).size).toBe(3)
   })
   it('a supply limit can change, or become endless', () => {
     let s = applyAction(start, { ...head(1), type: 'limit', id: 'p2', count: 5 })

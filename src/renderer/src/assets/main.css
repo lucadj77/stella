@@ -11549,3 +11549,9 @@ button.wide {
   text-align: center;
   background: #ffffffee;
 }
+.table-edit-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+}

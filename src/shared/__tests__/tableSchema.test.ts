@@ -95,6 +95,18 @@ describe('parseTableSchema', () => {
     expect(back).toContain('note 0,40 color=#fff "Sospetti"')
     expect(parse(back).areas[0].grids[0].rules[0][0].write).toBe(true)
   })
+  it('reads and writes deck splits, filters and mixed sets', () => {
+    const h = parse(
+      'deck produzioni/1?side=back 0,0 name=l1 where=livello=1 split=3\ndeck premi/1 80,0 with=sponsor,meeple%20TTS'
+    )
+    expect(h.bad).toEqual([])
+    expect(h.areas[0].extras[0]).toEqual({ where: { column: 'livello', value: '1' }, split: 3 })
+    expect(h.areas[0].extras[1]).toEqual({ with: ['sponsor', 'meeple TTS'] })
+    const back = schemaSource(h)
+    expect(back).toContain('where=livello=1 split=3')
+    expect(back).toContain('with=sponsor,meeple%20TTS')
+    expect(parse(back).areas[0].extras).toEqual(h.areas[0].extras)
+  })
   it('reads and writes starting cards of a hand', () => {
     const h = parse('area player\nhand "Mano" others=none from=@produzioni count=3 from=@premi')
     expect(h.bad).toEqual([])
