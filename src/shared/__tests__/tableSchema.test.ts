@@ -173,3 +173,43 @@ describe('writeTableSchema', () => {
     ).toEqual([])
   })
 })
+
+describe('dice, counters and generic pieces in the schema', () => {
+  it('reads piece, die, counter and generic supplies', () => {
+    const p = parse(
+      [
+        'piece cube:red 0,0',
+        'die d6:white 20,0 "Attack"',
+        'die Dice/2 40,0',
+        'counter 60,0 value=5 color=#ffffff "Gold"',
+        'supply pawn:blue 80,0 count=4',
+        'supply d6 0,0',
+        'piece d6 0,0'
+      ].join('\n')
+    )
+    const a = p.areas[0]
+    expect(a.tokens.map((t) => [t.kind, t.ref, t.die, t.value, t.label])).toEqual([
+      ['piece', '@cube:red', 1, 0, ''],
+      ['die', '@d6:white', 1, 0, 'Attack'],
+      ['die', 'Dice', 2, 0, ''],
+      ['counter', '@counter:#ffffff', 1, 5, 'Gold']
+    ])
+    expect(a.supplies[0].card).toBe('@pawn:blue')
+    expect(p.bad).toHaveLength(2)
+  })
+  it('writes them back', () => {
+    const base = { x: 10, y: 10, w: 10, h: 10, rotate: 0, faceUp: true, row: 0 }
+    const text = writeTableSchema(
+      [
+        { ...base, kind: 'card', set: '@cube:red' },
+        { ...base, kind: 'die', set: '@d6:white', row: 3 },
+        { ...base, kind: 'counter', set: '@counter', value: 4, label: 'Gold' }
+      ],
+      2,
+      'Table'
+    )
+    expect(text).toContain('piece cube:red 0,0')
+    expect(text).toContain('die d6:white 0,0')
+    expect(text).toContain('counter 0,0 value=4 "Gold"')
+  })
+})

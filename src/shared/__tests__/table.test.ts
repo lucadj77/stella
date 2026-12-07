@@ -4,6 +4,8 @@ import {
   arrangePlaces,
   boxDecks,
   dealFrom,
+  genericDieFaces,
+  genericOf,
   newTable,
   pieceById,
   replayTable,
@@ -551,5 +553,58 @@ describe('putting a card back', () => {
   it('a different piece does not go into a supply', () => {
     const s = applyAction(start, { ...head(1), type: 'take', id: 'p1', x: 100, y: 0 })
     expect(applyAction(s, { ...head(2), type: 'stack', id: 'p3', onto: 'p2' })).toBe(s)
+  })
+})
+
+describe('dice, counters and generic pieces', () => {
+  const die: PieceInit = {
+    kind: 'die',
+    card: { set: '@d6:white', row: 1 },
+    faces: genericDieFaces(6, 'white'),
+    x: 0,
+    y: 0,
+    w: 16,
+    h: 16,
+    rotate: 0,
+    faceUp: true
+  }
+  const counter: PieceInit = {
+    kind: 'counter',
+    card: { set: '@counter', row: 0 },
+    x: 50,
+    y: 0,
+    w: 24,
+    h: 18,
+    rotate: 0,
+    faceUp: true,
+    value: 3,
+    label: 'Gold'
+  }
+  const cube: PieceInit = { ...counter, kind: 'card', card: { set: '@cube:red', row: 0 }, x: 100 }
+  const start = newTable([die, counter, cube], () => [], 1)
+  it('a roll shows the face it names, and replays the same', () => {
+    expect(topCard(pieceById(start, 'p1')!).row).toBe(1)
+    const s = applyAction(start, { ...head(1), type: 'roll', id: 'p1', value: 4 })
+    expect(topCard(pieceById(s, 'p1')!)).toEqual({ set: '@d6:white', row: 5 })
+    expect(applyAction(start, { ...head(1), type: 'roll', id: 'p1', value: 6 })).toBe(start)
+  })
+  it('a counter changes its number; dice and counters do not flip or shuffle', () => {
+    expect(pieceById(start, 'p2')!.value).toBe(3)
+    const s = applyAction(start, { ...head(1), type: 'count', id: 'p2', value: 2 })
+    expect(pieceById(s, 'p2')!.value).toBe(2)
+    expect(applyAction(start, { ...head(1), type: 'flip', id: 'p1' })).toBe(start)
+    expect(
+      applyAction(start, { ...head(1), type: 'shuffle', id: 'p1', order: [5, 4, 3, 2, 1, 0] })
+    ).toBe(start)
+  })
+  it('generic pieces do not make decks', () => {
+    const other = applyAction(start, {
+      ...head(1),
+      type: 'spawn',
+      id: 'p9',
+      piece: { ...pieceById(start, 'p3')!, x: 100 }
+    })
+    expect(applyAction(other, { ...head(2), type: 'stack', id: 'p9', onto: 'p3' })).toBe(other)
+    expect(genericOf({ set: '@cube:red', row: 0 })).toEqual({ shape: 'cube', color: 'red' })
   })
 })

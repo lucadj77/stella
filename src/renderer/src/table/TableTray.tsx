@@ -3,16 +3,19 @@ import type { LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
 import type { TableCard } from '../../../shared/table'
-import { CardFace } from '../render/SetupDiagram'
 import { useI18n } from '../i18n/context'
-import { cardSource, pieceSize, setCopies } from './start'
+import { pieceSize, projectDieFaces, setCopies } from './start'
+import { TableFace } from './GenericFace'
+import { GENERIC_DICE, GENERIC_SHAPES, PIECE_COLORS, genericDieFaces } from '../../../shared/table'
 
 // Il vassoio dei componenti del tavolo: ogni set del progetto, da cui si trascinano sul tavolo il
 // mazzo intero (tutte le copie, mescolate e coperte) o una carta sola, scoperta.
 
 export interface TrayPick {
-  kind: 'deck' | 'card'
+  kind: 'deck' | 'card' | 'die' | 'counter'
   card: TableCard
+  /** Le facce di un dado */
+  faces?: TableCard[]
 }
 
 function Thumb({
@@ -41,14 +44,14 @@ function Thumb({
       onPointerDown={onPointerDown}
     >
       <title>{title}</title>
-      <CardFace
-        card={cardSource(card, faceUp)}
+      <TableFace
+        card={card}
+        faceUp={faceUp}
         w={w}
         h={h}
         sets={sets}
         templates={templates}
         project={project}
-        scale={1}
       />
     </svg>
   )
@@ -71,9 +74,56 @@ export default function TableTray({
   const [open, setOpen] = useState<string | null>(null)
   const copies = setCopies(sets)
   const withCards = sets.filter((s) => (s.data?.rows.length ?? 0) > 0)
+  /** I dadi di un set di facce di dado, uno per gruppo di righe */
+  const dice = (s: LoadedSet): ReturnType<typeof projectDieFaces>[] => {
+    const out: ReturnType<typeof projectDieFaces>[] = []
+    for (let k = 1; k <= 50; k++) {
+      const faces = projectDieFaces(s.name, k, sets, templates)
+      if (!faces.length) break
+      out.push(faces)
+    }
+    return out
+  }
+  const thumb = (card: TableCard, title: string, pick: TrayPick): React.JSX.Element => (
+    <Thumb
+      key={card.set + card.row}
+      card={card}
+      faceUp
+      sets={sets}
+      templates={templates}
+      project={project}
+      title={title}
+      onPointerDown={(e) => onPick(e, pick)}
+    />
+  )
   return (
     <div className="table-tray">
       <p className="muted table-help">{t('table.trayHelp')}</p>
+      <section className="table-tray-set">
+        <header>
+          <span>{t('table.generic')}</span>
+          <span className="muted">{t('table.trayGenericHint')}</span>
+        </header>
+        {GENERIC_SHAPES.map((shape) => (
+          <div className="table-tray-cards table-tray-generic" key={shape}>
+            {PIECE_COLORS.map((color) => {
+              const card = { set: `@${shape}:${color}`, row: 0 }
+              return thumb(card, t(`table.shape.${shape}`), { kind: 'card', card })
+            })}
+          </div>
+        ))}
+        <div className="table-tray-cards table-tray-generic">
+          {GENERIC_DICE.map((d) => {
+            const faces = genericDieFaces(Number(d.slice(1)), '#f4f4f4')
+            const card = faces[faces.length - 1]
+            return thumb(card, d, { kind: 'die', card: faces[0], faces })
+          })}
+          {thumb({ set: '@counter', row: 0 }, t('table.shape.counter'), {
+            kind: 'counter',
+            card: { set: '@counter', row: 0 }
+          })}
+        </div>
+      </section>
       {withCards.map((s) => {
         const all = copies(s.name)
         const first: TableCard = { set: s.name, row: 1 }
@@ -91,6 +141,20 @@ export default function TableTray({
               <span className="muted">{t('table.trayCount', { n: all.length })}</span>
             </header>
             <div className="table-tray-cards">
+              {dice(s).map((faces, k) => (
+                <div className="table-tray-deck" key={`d${k}`}>
+                  <Thumb
+                    card={faces[0]}
+                    faceUp
+                    sets={sets}
+                    templates={templates}
+                    project={project}
+                    title={t('table.trayDie', { n: k + 1 })}
+                    onPointerDown={(e) => onPick(e, { kind: 'die', card: faces[0], faces })}
+                  />
+                  <span>{t('table.trayDie', { n: k + 1 })}</span>
+                </div>
+              ))}
               <div className="table-tray-deck">
                 <Thumb
                   card={first}

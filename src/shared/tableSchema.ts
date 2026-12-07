@@ -59,6 +59,30 @@ export interface TableSupply {
   label: string
 }
 
+/** Un pezzo che non è una carta: generico (pedina, cubetto…), dado o segnalino */
+export interface TableToken {
+  kind: 'piece' | 'die' | 'counter'
+  /**
+   * piece: `@cube:red`; die: `@d6:white` o il set del progetto; counter: `@counter:<colore>`
+   */
+  ref: string
+  /** Dado del progetto: quale dado del set, da 1 */
+  die: number
+  x: number
+  y: number
+  value: number
+  label: string
+}
+
+/**
+ * Un pezzo generico scritto nello schema (`cube:red`, `pawn`, `d6:white`) come riferimento con
+ * `@` davanti, o null se non lo è
+ */
+export function genericRef(text: string): string | null {
+  const m = /^(pawn|meeple|cube|disc|d4|d6|d8|d10|d12|d20)(?::([#\w-]+))?$/i.exec(text)
+  return m ? `@${m[1].toLowerCase()}${m[2] ? `:${m[2]}` : ''}` : null
+}
+
 export interface TableSnap {
   x: number
   y: number
@@ -100,6 +124,7 @@ export interface TableArea {
   fills: TableFill[]
   supplies: TableSupply[]
   snaps: TableSnap[]
+  tokens: TableToken[]
   /** Aree nascoste del giocatore (mano, obiettivi…), con quello che ne vedono gli altri */
   hands: TableHand[]
 }
@@ -211,6 +236,7 @@ const newArea = (kind: AreaKind, label: string): TableArea => ({
   fills: [],
   supplies: [],
   snaps: [],
+  tokens: [],
   hands: []
 })
 
@@ -350,10 +376,47 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       current().snaps.push({ x: num(p[1]), y: num(p[2]), rotate, rule, label })
       return
     }
+    if (head === 'piece' || head === 'die' || head === 'counter') {
+      const [first, ...more] = plain
+      const t: TableToken = { kind: head, ref: '', die: 1, x: 0, y: 0, value: 0, label }
+      const at = head === 'counter' ? first : more.shift()
+      if (head !== 'counter') {
+        const g = genericRef(first ?? '')
+        if (g && (head === 'die') !== /^@d\d/.test(g)) return bad()
+        if (g) t.ref = g
+        else if (head === 'die' && first) {
+          // un dado del progetto: Set o Set/n (quale dado del set)
+          const m = /^(.+?)(?:\/(\d+))?$/.exec(first)!
+          t.ref = decodeURIComponent(m[1])
+          t.die = m[2] ? Number(m[2]) : 1
+        } else return bad()
+      } else t.ref = '@counter'
+      const p = PAIR.exec(at ?? '')
+      if (!p) return bad()
+      t.x = num(p[1])
+      t.y = num(p[2])
+      for (const o of more) {
+        const kv = /^([a-z]+)=(.+)$/i.exec(o)
+        const key = kv?.[1].toLowerCase()
+        if (key === 'value' && /^-?\d+$/.test(kv![2])) t.value = Number(kv![2])
+        else if (key === 'color' && head === 'counter') t.ref = `@counter:${kv![2]}`
+        else return bad()
+      }
+      current().tokens.push(t)
+      return
+    }
     if (head === 'supply') {
       const [card, ...opts] = plain
       if (!card) return bad()
-      const s: TableSupply = { card: withRow(card), x: 0, y: 0, on: null, count: null, label }
+      if (genericRef(card)?.startsWith('@d')) return bad()
+      const s: TableSupply = {
+        card: genericRef(card) ?? withRow(card),
+        x: 0,
+        y: 0,
+        on: null,
+        count: null,
+        label
+      }
       let placed = false
       let each = false
       for (const o of opts) {
@@ -481,7 +544,7 @@ const refSet = (set: string): string => set.replace(/%/g, '%25').replace(/ /g, '
 
 /** Quello che serve per scrivere un pezzo del tavolo nello schema */
 export interface SchemaPiece {
-  kind: 'card' | 'deck' | 'supply'
+  kind: 'card' | 'deck' | 'supply' | 'die' | 'counter'
   set: string
   /** Riga della carta in cima, da 1 */
   row: number
@@ -495,6 +558,10 @@ export interface SchemaPiece {
   scale?: number
   count?: number | null
   cards?: number
+  /** Dado: quale dado del set (da 1); segnalino: il numero */
+  die?: number
+  value?: number
+  label?: string
 }
 
 /**
@@ -524,8 +591,20 @@ export function writeTableSchema(
       const side = p.faceUp ? '' : '?side=back'
       const rot = p.rotate ? ` rotate=${p.rotate}` : ''
       const scale = p.scale && p.scale !== 1 ? ` scale=${Math.round(p.scale * 100)}%` : ''
-      const ref = `${refSet(p.set)}/${p.row}${side}`
-      if (p.kind === 'supply')
+      const generic = p.set.startsWith('@') ? p.set.slice(1) : null
+      const ref = generic ?? `${refSet(p.set)}/${p.row}${side}`
+      const caption = p.label ? ` "${p.label.replace(/"/g, '\\"')}"` : ''
+      if (p.kind === 'counter') {
+        const color = p.set.split(':')[1]
+        lines.push(
+          `counter ${at}${p.value ? ` value=${p.value}` : ''}${color ? ` color=${color}` : ''}${caption}`
+        )
+      } else if (p.kind === 'die')
+        lines.push(
+          `die ${generic ?? `${refSet(p.set)}${p.die && p.die > 1 ? `/${p.die}` : ''}`} ${at}${caption}`
+        )
+      else if (generic && p.kind === 'card') lines.push(`piece ${generic} ${at}`)
+      else if (p.kind === 'supply')
         lines.push(`supply ${ref} ${at}${p.count != null ? ` count=${p.count}` : ''}`)
       else if (p.kind === 'deck')
         lines.push(`deck ${ref} ${at}${rot}${scale}${p.cards ? ` count=${p.cards}` : ''}`)

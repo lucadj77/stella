@@ -16,13 +16,16 @@ import {
   shuffledOrder,
   takenId,
   topCard,
+  genericOf,
+  PIECE_COLOR_NAMES,
   type TableAction,
   type TableActionBody,
   type TableCard,
   type TablePiece,
   type TableState
 } from '../../../shared/table'
-import SetupDiagram, { CardFace } from '../render/SetupDiagram'
+import SetupDiagram from '../render/SetupDiagram'
+import { TableFace } from './GenericFace'
 import { setupView } from '../render/setupGeometry'
 import { useI18n } from '../i18n/context'
 import TableTray, { type TrayPick } from './TableTray'
@@ -30,7 +33,6 @@ import { writeTableSchema } from '../../../shared/tableSchema'
 import {
   TABLE_FONT,
   accepts,
-  cardSource,
   hasNotes,
   layoutFree,
   layoutSetup,
@@ -162,14 +164,16 @@ const Piece = memo(function Piece({
             strokeWidth={0.25}
           />
         ))}
-        <CardFace
-          card={cardSource(top, piece.faceUp)}
+        <TableFace
+          card={top}
+          faceUp={piece.faceUp}
           w={w}
           h={h}
           sets={sets}
           templates={templates}
           project={project}
-          scale={1}
+          value={piece.value}
+          label={piece.kind === 'counter' ? piece.label : undefined}
         />
         {selected && (
           <rect
@@ -197,7 +201,9 @@ const Piece = memo(function Piece({
           </text>
         </g>
       )}
-      {piece.kind !== 'card' && (
+      {(piece.kind === 'deck' ||
+        piece.kind === 'supply' ||
+        (piece.kind === 'die' && piece.label)) && (
         <g transform={`rotate(${-piece.rotate})`}>
           <text
             x={0}
@@ -208,7 +214,14 @@ const Piece = memo(function Piece({
             className="table-piece-name"
             style={{ pointerEvents: 'none' }}
           >
-            {[piece.label, piece.kind === 'supply' ? (piece.count ?? '∞') : piece.cards.length]
+            {[
+              piece.label,
+              piece.kind === 'supply'
+                ? (piece.count ?? '∞')
+                : piece.kind === 'deck'
+                  ? piece.cards.length
+                  : ''
+            ]
               .filter((x) => x !== undefined && x !== '')
               .join(' · ')}
           </text>
@@ -287,15 +300,32 @@ export default function TableView({
   const zoneName = (zone: string): string => zone.split(':').slice(2).join(':')
   const catalog = useMemo(() => playtestCatalog(project), [project])
   const cardName = (c: TableCard): string => {
+    const g = genericOf(c)
+    if (g) {
+      if (/^d\d+$/.test(g.shape)) return `${g.shape} ${c.row}`
+      const shape = t(`table.shape.${g.shape}` as 'table.shape.cube')
+      if (!g.color) return shape
+      const known = PIECE_COLOR_NAMES[g.color.toLowerCase()]
+      // in italiano il colore si accorda: pedina rossa, cubetto rosso
+      const fem = g.shape === 'pawn' && t('table.shapeF.pawn') === 'f'
+      const color = known
+        ? t(`table.${fem ? 'colorF' : 'color'}.${known}` as 'table.color.red')
+        : g.color
+      return t('table.pieceName', { shape, color })
+    }
     const row = catalog.sets.find((s) => s.name === c.set)?.rows[c.row - 1]
     return row?.name || `${c.set} ${row?.id ?? c.row}`
   }
   const what = (p: TablePiece): string =>
-    p.kind === 'deck'
-      ? t('table.deck', { name: p.label || topCard(p).set, n: p.cards.length })
-      : p.faceUp
-        ? cardName(topCard(p))
-        : t('table.faceDown')
+    p.kind === 'counter'
+      ? `${p.label || t('table.shape.counter')} (${p.value ?? 0})`
+      : p.kind === 'die'
+        ? t('table.dieShows', { what: cardName(topCard(p)) })
+        : p.kind === 'deck'
+          ? t('table.deck', { name: p.label || topCard(p).set, n: p.cards.length })
+          : p.faceUp
+            ? cardName(topCard(p))
+            : t('table.faceDown')
   const log = useMemo(() => {
     if (!start) return []
     const lines: string[] = []
@@ -335,7 +365,20 @@ export default function TableView({
               onto: o ? what(o) : ''
             })
           )
-        } else if (a.type === 'lock')
+        } else if (a.type === 'roll') {
+          const q = pieceById(after, a.id)
+          lines.push(
+            t('table.move.roll', {
+              who,
+              what: p.label || t('table.die'),
+              face: q ? cardName(topCard(q)) : ''
+            })
+          )
+        } else if (a.type === 'count')
+          lines.push(
+            t('table.move.count', { who, what: p.label || t('table.shape.counter'), n: a.value })
+          )
+        else if (a.type === 'lock')
           lines.push(t(a.locked ? 'table.move.lock' : 'table.move.unlock', { who, what: what(p) }))
         else if (a.type === 'arrange')
           lines.push(t('table.move.arrange', { who, n: a.places.length }))
@@ -539,6 +582,8 @@ export default function TableView({
         if (q.cards[0].set === c.set && q.cards[0].row === c.row) return q
         continue
       }
+      // i pezzi generici tornano solo nella loro riserva, non fanno mazzi
+      if (genericOf(c) || q.kind === 'die' || q.kind === 'counter') return null
       if (Math.abs(q.w - p.w) < 0.5 && Math.abs(q.h - p.h) < 0.5) return q
       // sopra un pezzo più grande (una plancia, una carta di un'altra misura) la carta si posa e basta
       return null
@@ -571,12 +616,45 @@ export default function TableView({
       (index) => hand && act({ type: 'stow', id: p.id, zone: hand.zone, index })
     )
   /** Dal vassoio: il mazzo intero del set (mescolato, coperto) o una carta sola, scoperta */
-  const pickFromTray = (e: React.PointerEvent, pick: TrayPick): void =>
+  const trayAlt = useRef(false)
+  const pickFromTray = (e: React.PointerEvent, pick: TrayPick): void => {
+    trayAlt.current = e.altKey
     dragOut(e, { card: pick.card, faceUp: pick.kind === 'card' }, (at) => {
       if (!state) return
       const id = takenId(state)
       const size = pieceSize(pick.card, sets, templates)
-      if (pick.kind === 'card') {
+      if (pick.kind === 'die' || pick.kind === 'counter') {
+        act({
+          type: 'spawn',
+          id,
+          piece: {
+            kind: pick.kind,
+            cards: pick.faces ?? [pick.card],
+            ...size,
+            x: at.x,
+            y: at.y,
+            rotate: 0,
+            faceUp: true,
+            value: 0
+          }
+        })
+      } else if (pick.kind === 'card' && genericOf(pick.card) && trayAlt.current) {
+        // Alt: una riserva senza fine di quel pezzo
+        act({
+          type: 'spawn',
+          id,
+          piece: {
+            kind: 'supply',
+            cards: [pick.card],
+            count: null,
+            ...size,
+            x: at.x,
+            y: at.y,
+            rotate: 0,
+            faceUp: true
+          }
+        })
+      } else if (pick.kind === 'card') {
         const spot = landing(pick.card, at)
         act({
           type: 'spawn',
@@ -612,6 +690,7 @@ export default function TableView({
       }
       setSelected([id])
     })
+  }
   /**
    * Le mani degli altri posti, piccole sotto le loro aree: l'amministratore le vede come chi le
    * tiene, un giocatore secondo la regola della mano (niente, retri, fronti o faccia opposta)
@@ -650,14 +729,14 @@ export default function TableView({
                 x += w * OTHER_HAND_SCALE + 1.5
                 return (
                   <g key={p.id} transform={`translate(${at} ${y + 5}) scale(${OTHER_HAND_SCALE})`}>
-                    <CardFace
-                      card={cardSource(c, faceUp)}
+                    <TableFace
+                      card={c}
+                      faceUp={faceUp}
                       w={w}
                       h={ch}
                       sets={sets}
                       templates={templates}
                       project={meta}
-                      scale={1}
                     />
                   </g>
                 )
@@ -688,7 +767,10 @@ export default function TableView({
         faceUp: p.faceUp,
         ...(p.scale !== undefined ? { scale: p.scale } : {}),
         ...(p.kind === 'supply' ? { count: p.count ?? null } : {}),
-        ...(p.kind === 'deck' ? { cards: p.cards.length } : {})
+        ...(p.kind === 'deck' ? { cards: p.cards.length } : {}),
+        ...(p.kind === 'die' ? { die: Math.floor((p.cards[0].row - 1) / p.cards.length) + 1 } : {}),
+        ...(p.kind === 'counter' ? { value: p.value ?? 0 } : {}),
+        ...(p.label && (p.kind === 'counter' || p.kind === 'die') ? { label: p.label } : {})
       }))
     const body = writeTableSchema(pieces, players, t('table.title'), tableColor ?? undefined)
     const name = await onSaveSchema(`# ${t('table.title')}\n\n\`\`\`table\n${body}\n\`\`\`\n`)
@@ -866,7 +948,7 @@ export default function TableView({
   const rotate = (ps: TablePiece[], deg: number): void =>
     ps.forEach((p) => act({ type: 'rotate', id: p.id, deg }))
   const take = (ps: TablePiece[]): void => {
-    const decks = ps.filter((p) => p.kind !== 'card')
+    const decks = ps.filter((p) => p.kind === 'deck' || p.kind === 'supply')
     if (!state || !decks.length) return
     let next = state.nextId
     const taken: string[] = []
@@ -909,6 +991,18 @@ export default function TableView({
     }
     if (loose.length) lower(loose)
   }
+  /** R: i dadi si tirano, i mazzi si mescolano */
+  const roll = (ps: TablePiece[]): void =>
+    ps
+      .filter((p) => p.kind === 'die')
+      .forEach((p) =>
+        act({ type: 'roll', id: p.id, value: Math.floor(Math.random() * p.cards.length) })
+      )
+  /** + e −: il numero dei segnalini */
+  const tally = (ps: TablePiece[], by: number): void =>
+    ps
+      .filter((p) => p.kind === 'counter')
+      .forEach((p) => act({ type: 'count', id: p.id, value: (p.value ?? 0) + by }))
   const shuffle = (ps: TablePiece[]): void =>
     ps
       .filter((p) => p.kind === 'deck')
@@ -1092,8 +1186,10 @@ export default function TableView({
     else if (k === 'q') rotate(targets(), -90)
     else if (k === 'e') rotate(targets(), 90)
     else if (k === 't') take(targets())
-    else if (k === 'r') shuffle(targets())
-    else if (k === 'u') raise(targets())
+    else if (k === 'r') {
+      roll(targets())
+      shuffle(targets())
+    } else if (k === 'u') raise(targets())
     else if (k === 'b') {
       // durante un trascinamento B decide solo dove va la carta lasciata su un mazzo
       if (gesture?.kind === 'drag' || outDrag) return
@@ -1112,7 +1208,10 @@ export default function TableView({
       else if (chosen.length === 1 && !chosen[0].zone && hand)
         act({ type: 'draw', id: chosen[0].id, zone: hand.zone, count: Number(k) })
       else return
-    } else if (k === '+' || k === '=') zoomBy(1.25)
+    } else if ((k === '+' || k === '=') && targets().some((p) => p.kind === 'counter'))
+      tally(targets(), 1)
+    else if (k === '-' && targets().some((p) => p.kind === 'counter')) tally(targets(), -1)
+    else if (k === '+' || k === '=') zoomBy(1.25)
     else if (k === '-') zoomBy(1 / 1.25)
     else if (k === '0') setVb(fitView())
     else return
@@ -1262,7 +1361,16 @@ export default function TableView({
             <button onClick={() => flip(chosen)}>{t('table.flip')}</button>
             <button onClick={() => rotate(chosen, -90)}>{t('table.rotateLeft')}</button>
             <button onClick={() => rotate(chosen, 90)}>{t('table.rotateRight')}</button>
-            {chosen.some((p) => p.kind !== 'card') && (
+            {chosen.some((p) => p.kind === 'die') && (
+              <button onClick={() => roll(chosen)}>{t('table.roll')}</button>
+            )}
+            {chosen.some((p) => p.kind === 'counter') && (
+              <>
+                <button onClick={() => tally(chosen, -1)}>{t('table.countDown')}</button>
+                <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
+              </>
+            )}
+            {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
               <>
                 <button onClick={() => take(chosen)}>{t('table.take')}</button>
                 <button onClick={() => shuffle(chosen)}>{t('table.shuffle')}</button>
@@ -1313,14 +1421,14 @@ export default function TableView({
             const { w, h } = pieceSize(outDrag.card, sets, templates)
             return (
               <svg viewBox={`0 0 ${w} ${h}`} style={{ aspectRatio: `${w} / ${h}` }}>
-                <CardFace
-                  card={cardSource(outDrag.card, outDrag.faceUp)}
+                <TableFace
+                  card={outDrag.card}
+                  faceUp={outDrag.faceUp}
                   w={w}
                   h={h}
                   sets={sets}
                   templates={templates}
                   project={meta}
-                  scale={1}
                 />
               </svg>
             )
@@ -1546,14 +1654,14 @@ export default function TableView({
                       <g
                         transform={`translate(${bw / 2} ${bh / 2}) rotate(${p.rotate}) translate(${-w / 2} ${-h / 2})`}
                       >
-                        <CardFace
-                          card={cardSource(c, p.faceUp)}
+                        <TableFace
+                          card={c}
+                          faceUp={p.faceUp}
                           w={w}
                           h={h}
                           sets={sets}
                           templates={templates}
                           project={meta}
-                          scale={1}
                         />
                       </g>
                     </svg>
@@ -1601,14 +1709,16 @@ export default function TableView({
                 style={{ maxHeight: '75vh' }}
                 aria-label={what(peek)}
               >
-                <CardFace
-                  card={cardSource(peekCard, flipPeek ? !peek.faceUp : peek.faceUp)}
+                <TableFace
+                  card={peekCard}
+                  faceUp={flipPeek ? !peek.faceUp : peek.faceUp}
                   w={peekSize.w}
                   h={peekSize.h}
                   sets={sets}
                   templates={templates}
                   project={meta}
-                  scale={1}
+                  value={peek.value}
+                  label={peek.kind === 'counter' ? peek.label : undefined}
                 />
               </svg>
             ) : (
@@ -1619,7 +1729,9 @@ export default function TableView({
                 {flipPeek ? t('table.peekOther', { what: cardName(topCard(peek)) }) : what(peek)}
               </div>
             )}
-            {peek && !flipPeek && <div className="muted table-help">{t('table.peekHint')}</div>}
+            {peek && !flipPeek && !genericOf(topCard(peek)) && peek.kind !== 'die' && (
+              <div className="muted table-help">{t('table.peekHint')}</div>
+            )}
           </div>
           <h3>{t('table.log')}</h3>
           {log.length === 0 && <p className="muted">{t('table.noMoves')}</p>}

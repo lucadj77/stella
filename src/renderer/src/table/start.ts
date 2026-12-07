@@ -2,6 +2,7 @@ import type { LoadedSet, ProjectNote } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { Setup } from '../../../shared/model/setup'
 import { rowToCard } from '../../../shared/model/bind'
+import { DIE_ROWS, dieOf } from '../../../shared/model/dice'
 import {
   anatomyCardSource,
   cardRefSource,
@@ -13,6 +14,8 @@ import {
 import {
   boxDecks,
   dealFrom,
+  genericDieFaces,
+  genericOf,
   newTable,
   type DealSpot,
   type PieceInit,
@@ -26,6 +29,7 @@ import {
   type CellRule,
   type HandOthers,
   type TableArea,
+  type TableToken,
   type TableSchema
 } from '../../../shared/tableSchema'
 import {
@@ -177,13 +181,91 @@ export function setCopies(sets: LoadedSet[]): (set: string) => TableCard[] {
   }
 }
 
-/** Misure della carta dritta in mm */
+/** Misure in mm dei pezzi generici */
+export function genericSize(c: TableCard): { w: number; h: number } | null {
+  const g = genericOf(c)
+  if (!g) return null
+  switch (g.shape) {
+    case 'cube':
+      return { w: 10, h: 10 }
+    case 'disc':
+      return { w: 14, h: 14 }
+    case 'pawn':
+      return { w: 13, h: 20 }
+    case 'meeple':
+      return { w: 18, h: 18 }
+    case 'counter':
+      return { w: 24, h: 18 }
+    default:
+      return /^d\d+$/.test(g.shape) ? { w: 16, h: 16 } : { w: 12, h: 12 }
+  }
+}
+
+/** Misure della carta dritta in mm (o del pezzo generico) */
 export const pieceSize = (
   c: TableCard,
   sets: LoadedSet[],
   templates: Template[],
   scale = 1
-): { w: number; h: number } => itemCardSize(cardSource(c, true), sets, templates, scale)
+): { w: number; h: number } => {
+  const g = genericSize(c)
+  if (g) return { w: g.w * scale, h: g.h * scale }
+  return itemCardSize(cardSource(c, true), sets, templates, scale)
+}
+
+/** Le facce di un dado del progetto: le righe del dado n-esimo del set (da 1) */
+export function projectDieFaces(
+  set: string,
+  die: number,
+  sets: LoadedSet[],
+  templates: Template[]
+): TableCard[] {
+  const s = sets.find((x) => x.name === set)
+  const type = dieOf(templates.find((t) => t.name === s?.template))
+  if (!s?.data || !type) return []
+  const n = DIE_ROWS[type]
+  const first = (die - 1) * n
+  if (first + n > s.data.rows.length) return []
+  return Array.from({ length: n }, (_, k) => ({ set, row: first + k + 1 }))
+}
+
+/** Un pezzo generico, un dado o un segnalino dello schema, con x, y al centro */
+function tokenInit(t: TableToken, sets: LoadedSet[], templates: Template[]): PieceInit | null {
+  if (t.kind === 'counter') {
+    const card = { set: t.ref, row: 0 }
+    const size = pieceSize(card, sets, templates)
+    return {
+      kind: 'counter',
+      card,
+      x: t.x + size.w / 2,
+      y: t.y + size.h / 2,
+      ...size,
+      rotate: 0,
+      faceUp: true,
+      value: t.value,
+      ...(t.label ? { label: t.label } : {})
+    }
+  }
+  let faces: TableCard[]
+  if (t.kind === 'piece') faces = [{ set: t.ref, row: 0 }]
+  else if (t.ref.startsWith('@')) {
+    const g = genericOf({ set: t.ref, row: 0 })!
+    faces = genericDieFaces(Number(g.shape.slice(1)), g.color || 'white')
+  } else faces = projectDieFaces(t.ref, t.die, sets, templates)
+  if (!faces.length) return null
+  const size = pieceSize(faces[0], sets, templates)
+  return {
+    kind: t.kind === 'piece' ? 'card' : 'die',
+    card: faces[0],
+    ...(t.kind === 'die' ? { faces } : {}),
+    x: t.x + size.w / 2,
+    y: t.y + size.h / 2,
+    ...size,
+    rotate: 0,
+    faceUp: true,
+    ...(t.label ? { label: t.label } : {})
+  }
+}
 
 // ——— partite da uno schema del tavolo (```table) ———
 
@@ -317,6 +399,10 @@ export function layoutTable(
       boxes.push({ x: s.x, y: s.y, w, h })
     }
     for (const p of a.snaps) boxes.push({ x: p.x - 5, y: p.y - 5, w: 10, h: 10 })
+    for (const t of a.tokens) {
+      const init = tokenInit(t, sets, templates)
+      if (init) boxes.push({ x: init.x - init.w / 2, y: init.y - init.h / 2, w: init.w, h: init.h })
+    }
     const u = union(boxes) ?? { x: 0, y: 0, w: 60, h: 40 }
     return { x: u.x - AREA_PAD, y: u.y - AREA_PAD, w: u.w + AREA_PAD * 2, h: u.h + AREA_PAD * 2 }
   })
@@ -449,8 +535,14 @@ export function layoutTable(
       out.deals.push({ deck, spots })
     }
     // le riserve
+    for (const t of area.tokens) {
+      const init = tokenInit(t, sets, templates)
+      if (init) out.inits.push({ ...init, x: init.x + dx, y: init.y + dy })
+    }
     for (const s of area.supplies) {
-      const r = resolveCard(withRow(s.card), sets)
+      const r = s.card.startsWith('@')
+        ? { card: { set: s.card, row: 0 }, faceUp: true }
+        : resolveCard(withRow(s.card), sets)
       if (!r) continue
       const size = pieceSize(r.card, sets, templates)
       const at: { x: number; y: number }[] = s.on

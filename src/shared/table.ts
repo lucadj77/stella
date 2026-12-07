@@ -5,15 +5,60 @@
 
 /** Una carta del progetto: set e riga, da 1 */
 export interface TableCard {
+  /**
+   * Il set del progetto; un pezzo generico (fuori dal progetto) comincia con `@`: `@cube:red`,
+   * `@pawn:#2f6fde`, `@d6:white` (row = numero della faccia), `@counter`
+   */
   set: string
   row: number
 }
+
+/** Le forme dei pezzi generici */
+export const GENERIC_SHAPES = ['pawn', 'meeple', 'cube', 'disc'] as const
+export type GenericShape = (typeof GENERIC_SHAPES)[number]
+/** I colori dei pezzi generici */
+export const PIECE_COLORS = [
+  '#d64541',
+  '#2f6fde',
+  '#2e9e5b',
+  '#f2c230',
+  '#ef7d2d',
+  '#8e5bc8',
+  '#2b2b2b',
+  '#f4f4f4'
+]
+
+/** Il nome di ogni colore della tavolozza, per i testi */
+export const PIECE_COLOR_NAMES: Record<string, string> = {
+  '#d64541': 'red',
+  '#2f6fde': 'blue',
+  '#2e9e5b': 'green',
+  '#f2c230': 'yellow',
+  '#ef7d2d': 'orange',
+  '#8e5bc8': 'purple',
+  '#2b2b2b': 'black',
+  '#f4f4f4': 'white'
+}
+
+/** Dadi generici: facce con i numeri */
+export const GENERIC_DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as const
+
+/** Un pezzo generico: la forma (o il dado) e il colore; null per le carte del progetto */
+export function genericOf(c: TableCard): { shape: string; color: string } | null {
+  if (!c.set.startsWith('@')) return null
+  const [shape, color = ''] = c.set.slice(1).split(':')
+  return { shape, color }
+}
+
+/** Le facce di un dado generico dN, in un colore */
+export const genericDieFaces = (sides: number, color: string): TableCard[] =>
+  Array.from({ length: sides }, (_, k) => ({ set: `@d${sides}:${color}`, row: k + 1 }))
 
 /**
  * Un oggetto sul tavolo: una carta sola, una pila (mazzo) o una riserva di pezzi uguali, da cui
  * se ne prende uno alla volta
  */
-export type PieceKind = 'card' | 'deck' | 'supply'
+export type PieceKind = 'card' | 'deck' | 'supply' | 'die' | 'counter'
 
 export interface TablePiece {
   id: string
@@ -42,6 +87,8 @@ export interface TablePiece {
   scale?: number
   /** Didascalia dello schema (mazzi, scarti…) */
   label?: string
+  /** Dado: l'indice della faccia in alto (in `cards`); segnalino: il numero */
+  value?: number
 }
 
 export interface TableState {
@@ -96,6 +143,10 @@ export type TableAction = ActionHead &
     | { type: 'stow'; id: string; zone: string; index?: number }
     /** Le prime `n` carte di un mazzo (o pezzi di una riserva, o la carta sola) nella mano */
     | { type: 'draw'; id: string; zone: string; count: number }
+    /** Un dado tirato: la faccia uscita, scelta da chi tira (così il replay non tira a sorte) */
+    | { type: 'roll'; id: string; value: number }
+    /** Il numero nuovo di un segnalino (contatore) */
+    | { type: 'count'; id: string; value: number }
   )
 
 export type TableActionType = TableAction['type']
@@ -123,6 +174,9 @@ export interface PieceInit {
   name?: string
   /** Solo per le riserve: quanti pezzi, null = senza fine */
   count?: number | null
+  /** Dado: tutte le facce (card è quella in alto); segnalino: il numero iniziale */
+  faces?: TableCard[]
+  value?: number
 }
 
 /** Numeri a caso ripetibili dal seme (mulberry32) */
@@ -192,6 +246,13 @@ export function newTable(
       ...(p.name ? { name: p.name } : {})
     }
     if (p.kind === 'card') return { ...base, kind: 'card', cards: [p.card] }
+    if (p.kind === 'die') {
+      const faces = p.faces?.length ? p.faces : [p.card]
+      const at = faces.findIndex((f) => sameCard(f, p.card))
+      return { ...base, kind: 'die', cards: faces, value: Math.max(0, at) }
+    }
+    if (p.kind === 'counter')
+      return { ...base, kind: 'counter', cards: [p.card], value: p.value ?? 0 }
     if (p.kind === 'supply')
       return { ...base, kind: 'supply', cards: [p.card], count: p.count ?? null }
     const first = !usedSets.has(p.card.set)
@@ -209,7 +270,11 @@ export const pieceById = (s: TableState, id: string): TablePiece | undefined =>
   s.pieces.find((p) => p.id === id)
 
 /** La carta in cima, quella che si vede */
-export const topCard = (p: TablePiece): TableCard => p.cards[p.cards.length - 1]
+export const topCard = (p: TablePiece): TableCard =>
+  p.kind === 'die' ? (p.cards[p.value ?? 0] ?? p.cards[0]) : p.cards[p.cards.length - 1]
+
+/** Si può girare, mescolare, impilare: carte, mazzi e riserve; i dadi e i segnalini no */
+const cardLike = (p: TablePiece): boolean => p.kind !== 'die' && p.kind !== 'counter'
 
 const area = (p: TablePiece): number => p.w * p.h
 
@@ -318,7 +383,14 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       const rotate = a.rotate ?? p.rotate
       return place(moved, { ...free, x: a.x, y: a.y, rotate }, carried)
     }
+    case 'roll':
+      if (p.kind !== 'die' || a.value < 0 || a.value >= p.cards.length) return s
+      return place(s, { ...p, value: a.value })
+    case 'count':
+      if (p.kind !== 'counter' || !Number.isFinite(a.value)) return s
+      return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, value: a.value } : q)) }
     case 'flip':
+      if (!cardLike(p)) return s
       // girare una pila la capovolge: la carta in fondo va in cima
       return place(s, { ...p, faceUp: !p.faceUp, cards: [...p.cards].reverse() })
     case 'rotate': {
@@ -328,7 +400,7 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       return place(s, q)
     }
     case 'shuffle': {
-      if (a.order.length !== p.cards.length) return s
+      if (!cardLike(p) || a.order.length !== p.cards.length) return s
       return place(s, { ...p, cards: a.order.map((k) => p.cards[k]) })
     }
     case 'moveGroup':
@@ -344,6 +416,7 @@ export function applyAction(s: TableState, a: TableAction): TableState {
         if (o.cards[0].set !== card.set || o.cards[0].row !== card.row) return s
         merged = { ...o, count: o.count == null ? null : o.count + 1 }
       } else {
+        if (genericOf(card) || !cardLike(o)) return s
         // la carta prende la faccia della pila su cui va
         merged = { ...o, kind: 'deck', cards: a.bottom ? [card, ...o.cards] : [...o.cards, card] }
       }
@@ -355,6 +428,7 @@ export function applyAction(s: TableState, a: TableAction): TableState {
     case 'group': {
       const fits = (q: TablePiece): boolean =>
         (q.kind === 'card' || q.kind === 'deck') &&
+        !genericOf(topCard(q)) &&
         !q.zone &&
         !q.locked &&
         Math.abs(q.w - p.w) < 0.5 &&
