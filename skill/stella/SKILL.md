@@ -75,7 +75,7 @@ project/
   data/cards.xlsx        # one sheet per set (.xlsx, .ods, or .csv for a single set)
   templates/<name>.json  # one file per template
   notes/<name>.md        # project notes in Markdown, written by the user in the app
-  playtest/<name>.md     # summary of a playtest recorded on Tabletop Simulator (+ .jsonl full log)
+  playtest/<name>.md     # summary of a playtest recorded on Tabletop Simulator or played on Stella's game table (End test) (+ .jsonl full log)
   docs/<name>.md         # documents of the game (rules, sell sheet…) in Markdown, see below
   tables/<name>.table    # game tables (experimental): table schema lines, see below
   games/<name>.json      # games saved on the game table (written by the app)
