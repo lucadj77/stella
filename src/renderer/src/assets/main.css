@@ -11016,6 +11016,98 @@ button.wide {
   flex: 0 0 calc(var(--pane-ratio) * 100% - 3px);
 }
 
+.table-side.editing > :not(.table-edit-panel) {
+  display: none;
+}
+
+.table-edit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.table-edit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.table-edit-section h4,
+.table-edit-section h5 {
+  margin: 4px 0 0;
+}
+
+.table-edit-section label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-edit-section input:not([type='checkbox']) {
+  min-width: 0;
+  flex: 1 1 80px;
+}
+
+.table-edit-row,
+.table-edit-area {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.table-edit-area.active {
+  font-weight: 600;
+}
+
+.table-edit-pick {
+  padding: 0 6px;
+}
+
+.table-edit-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.table-edit-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.table-edit-line input {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.table-edit-handle {
+  fill: rgb(47 111 222 / 6%);
+  stroke: #2f6fde;
+  stroke-dasharray: 3 2;
+  cursor: move;
+}
+
+.table-edit-handle.active {
+  fill: rgb(47 111 222 / 14%);
+  stroke-dasharray: none;
+}
+
+.table-edit-cell {
+  fill: transparent;
+  stroke: rgb(47 111 222 / 50%);
+  cursor: pointer;
+}
+
+.table-edit-cell.active {
+  fill: rgb(242 194 48 / 45%);
+  stroke: #ef7d2d;
+}
+
 .table-limit {
   width: 64px;
 }

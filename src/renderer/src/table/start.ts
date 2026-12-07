@@ -97,12 +97,32 @@ export function tableBlocks(text: string): TableSchema[] {
   return out
 }
 
+/** Il testo con il blocco ```table numero `index` (da 0) sostituito da `body`; null se non c'è */
+export function replaceTableBlock(text: string, index: number, body: string): string | null {
+  const lines = text.split('\n')
+  let n = 0
+  for (let i = 0; i < lines.length; i++) {
+    const fence = /^\s*(```|~~~)\s*([\w-]*)/.exec(lines[i])
+    if (!fence) continue
+    const first = i + 1
+    i++
+    while (i < lines.length && !lines[i].trimStart().startsWith(fence[1])) i++
+    if (fence[2].toLowerCase() !== TABLE_FENCE) continue
+    if (n++ === index)
+      return [...lines.slice(0, first), ...body.split('\n'), ...lines.slice(i)].join('\n')
+  }
+  return null
+}
+
 /** Il riferimento a una carta, scoperta o coperta, come lo legge il disegno */
 export const cardSource = (c: TableCard, faceUp: boolean): string =>
   cardRefSource({ set: c.set, row: c.row, side: faceUp ? 'front' : 'back' })
 
 /** La carta richiamata nello schema, con il suo lato, o null se non si trova */
-function resolveCard(card: string, sets: LoadedSet[]): { card: TableCard; faceUp: boolean } | null {
+export function resolveCard(
+  card: string,
+  sets: LoadedSet[]
+): { card: TableCard; faceUp: boolean } | null {
   const ref = parseCardRef(anatomyCardSource(card))
   if (isMessage(ref)) return null
   const found = findCard(ref, sets)
@@ -234,7 +254,11 @@ export function projectDieFaces(
 }
 
 /** Un pezzo generico, un dado o un segnalino dello schema, con x, y al centro */
-function tokenInit(t: TableToken, sets: LoadedSet[], templates: Template[]): PieceInit | null {
+export function tokenInit(
+  t: TableToken,
+  sets: LoadedSet[],
+  templates: Template[]
+): PieceInit | null {
   if (t.kind === 'counter') {
     const card = { set: t.ref, row: 0 }
     const size = pieceSize(card, sets, templates)
@@ -318,6 +342,8 @@ export interface GameLayout {
   area: Box
   /** Il colore del piano scelto nello schema */
   color?: string
+  /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
+  placed?: { area: number; seat: number | null; dx: number; dy: number }[]
 }
 
 /** La zona dei pezzi in un'area nascosta di un giocatore */
@@ -348,7 +374,7 @@ function cellSize(
 }
 
 /** Le caselle di una griglia, nelle coordinate dell'area */
-function gridCells(
+export function gridCells(
   g: TableArea['grids'][number],
   sets: LoadedSet[],
   templates: Template[]
@@ -435,6 +461,12 @@ export function layoutTable(
     y += b.h + AREA_GAP
   })
 
+  out.placed = placed.map((p) => ({
+    area: schema.areas.indexOf(p.area),
+    seat: p.seat,
+    dx: p.dx,
+    dy: p.dy
+  }))
   for (const { area, seat, dx, dy, box } of placed) {
     /** I nomi dei mazzi di un'area del giocatore valgono per il suo posto */
     const nameOf = (name: string): string => (seat === null ? name : `${name}#${seat}`)
@@ -535,7 +567,8 @@ export function layoutTable(
       const g = area.grids.find((x) => x.name === f.grid)!
       const spots: DealSpot[] = f.cells.flatMap(({ row, col }) => {
         const c = cells.find((x) => x.row === row && x.col === col)
-        if (!c) return []
+        // una casella tolta (accepts=none) non riceve carte
+        if (!c || g.rules[row][col].accepts === 'none') return []
         const face = f.face !== 'any' ? f.face : g.rules[row][col].face
         return [
           {

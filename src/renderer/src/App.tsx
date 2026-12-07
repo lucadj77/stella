@@ -4147,6 +4147,10 @@ function App(): React.JSX.Element {
                             project={project}
                             onClose={() => setTableOpen(false)}
                             onSaveSchema={(text) => documents.restore(t('table.title'), text)}
+                            onSaveDocument={(name, text) => {
+                              documents.change(name, text)
+                              documents.flush(name)
+                            }}
                           />
                         )}
                         {labNotice && <div className="banner info lab-notice">{labNotice}</div>}

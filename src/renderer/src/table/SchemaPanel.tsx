@@ -1,0 +1,1074 @@
+import { useState } from 'react'
+import type { LoadedSet } from '../../../shared/project'
+import { setupLine } from '../../../shared/model/setup'
+import {
+  anyRule,
+  genericRef,
+  parseTableSchema,
+  withRow,
+  type CellFace,
+  type CellRule,
+  type HandOthers,
+  type TableArea,
+  type TableSchema
+} from '../../../shared/tableSchema'
+import { useI18n } from '../i18n/context'
+import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
+
+// Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
+// loro aree nascoste, e le proprietà dell'elemento scelto. Ogni modifica dà uno schema nuovo.
+
+/** Come si scrive un pezzo nei campi: `cube:red` o `Set/2` */
+const pieceText = (card: string): string => (card.startsWith('@') ? card.slice(1) : card)
+/** Il pezzo scritto in un campo, come lo tiene lo schema */
+const pieceRef = (text: string): string => genericRef(text.trim()) ?? withRow(text.trim())
+
+/** Un campo di testo che cambia lo schema quando si esce o si preme Invio */
+function Field({
+  value,
+  onCommit,
+  placeholder,
+  type = 'text',
+  width
+}: {
+  value: string
+  onCommit(v: string): void
+  placeholder?: string
+  type?: 'text' | 'number'
+  width?: number
+}): React.JSX.Element {
+  return (
+    <input
+      key={value}
+      type={type}
+      defaultValue={value}
+      placeholder={placeholder}
+      style={width ? { width } : undefined}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+        e.stopPropagation()
+      }}
+      onBlur={(e) => {
+        if (e.currentTarget.value !== value) onCommit(e.currentTarget.value)
+      }}
+    />
+  )
+}
+
+/** Le regole di una casella o di un punto di aggancio */
+function RuleEditor({
+  rule,
+  sets,
+  onChange
+}: {
+  rule: CellRule
+  sets: string[]
+  onChange(r: CellRule): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const mode = typeof rule.accepts === 'string' ? rule.accepts : 'sets'
+  return (
+    <div className="table-edit-rule">
+      <label>
+        {t('table.edit.accepts')}
+        <select
+          value={mode}
+          onChange={(e) =>
+            onChange({
+              ...rule,
+              accepts:
+                e.target.value === 'sets' ? sets.slice(0, 1) : (e.target.value as 'any' | 'none')
+            })
+          }
+        >
+          <option value="any">{t('table.edit.acceptsAny')}</option>
+          <option value="none">{t('table.edit.acceptsNone')}</option>
+          <option value="sets">{t('table.edit.acceptsSets')}</option>
+        </select>
+      </label>
+      {typeof rule.accepts !== 'string' && (
+        <div className="table-edit-sets">
+          {sets.map((s) => {
+            const list = rule.accepts as string[]
+            return (
+              <label key={s} className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={list.includes(s)}
+                  onChange={(e) => {
+                    const next = e.target.checked ? [...list, s] : list.filter((x) => x !== s)
+                    onChange({ ...rule, accepts: next.length ? next : 'any' })
+                  }}
+                />
+                {s}
+              </label>
+            )
+          })}
+        </div>
+      )}
+      <label>
+        {t('table.edit.face')}
+        <select
+          value={rule.face}
+          onChange={(e) => onChange({ ...rule, face: e.target.value as CellFace })}
+        >
+          <option value="any">{t('table.edit.faceAny')}</option>
+          <option value="up">{t('table.edit.faceUp')}</option>
+          <option value="down">{t('table.edit.faceDown')}</option>
+        </select>
+      </label>
+      <label className="table-edit-check">
+        <input
+          type="checkbox"
+          checked={rule.locked}
+          onChange={(e) => onChange({ ...rule, locked: e.target.checked })}
+        />
+        {t('table.edit.locked')}
+      </label>
+      <label>
+        {t('table.edit.tags')}
+        <Field
+          value={rule.tags.join(', ')}
+          onCommit={(v) =>
+            onChange({
+              ...rule,
+              tags: v
+                .split(',')
+                .map((x) => x.trim())
+                .filter(Boolean)
+            })
+          }
+        />
+      </label>
+    </div>
+  )
+}
+
+export default function SchemaPanel({
+  schema,
+  area,
+  selected,
+  cells,
+  sets,
+  onChange,
+  onArea,
+  onSelect,
+  onCells
+}: {
+  schema: TableSchema
+  /** L'area dove vanno gli elementi nuovi */
+  area: number
+  selected: ElementRef | null
+  /** Le caselle scelte della griglia scelta, da 0 */
+  cells: { row: number; col: number }[]
+  sets: LoadedSet[]
+  onChange(s: TableSchema): void
+  onArea(i: number): void
+  onSelect(r: ElementRef | null): void
+  onCells(c: { row: number; col: number }[]): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const setNames = sets.map((s) => s.name)
+  const [lineError, setLineError] = useState(false)
+  /** Cambia una copia dello schema */
+  const edit = (f: (d: TableSchema) => void): void => {
+    const d = draft(schema)
+    f(d)
+    onChange(d)
+  }
+  const a: TableArea | undefined = schema.areas[area]
+  const el = selected && schema.areas[selected.area]
+  // tutti i mazzi con nome, per i fill
+  const deckNames = [
+    ...new Set(schema.areas.flatMap((x) => x.setup.items.map((it) => it.name ?? '')))
+  ].filter(
+    (n) =>
+      n && schema.areas.some((x) => x.setup.items.some((it) => it.kind === 'deck' && it.name === n))
+  )
+
+  const tablePart = (
+    <section className="table-edit-section">
+      <h4>{t('table.edit.table')}</h4>
+      <label>
+        {t('table.edit.players')}
+        <Field
+          type="number"
+          width={52}
+          value={String(schema.players.min)}
+          onCommit={(v) =>
+            edit((d) => {
+              const n = Math.max(1, Math.min(12, Math.floor(Number(v)) || 1))
+              d.players = { min: n, max: Math.max(n, d.players.max) }
+            })
+          }
+        />
+        {t('table.edit.to')}
+        <Field
+          type="number"
+          width={52}
+          value={String(schema.players.max)}
+          onCommit={(v) =>
+            edit((d) => {
+              const n = Math.max(1, Math.min(12, Math.floor(Number(v)) || 1))
+              d.players = { min: Math.min(n, d.players.min), max: n }
+            })
+          }
+        />
+      </label>
+    </section>
+  )
+
+  const areasPart = (
+    <section className="table-edit-section">
+      <h4>{t('table.edit.areas')}</h4>
+      {schema.areas.map((x, i) => (
+        <div key={i} className={`table-edit-area${i === area ? ' active' : ''}`}>
+          <button className="table-edit-pick" onClick={() => onArea(i)}>
+            {i === area ? '●' : '○'}
+          </button>
+          <select
+            value={x.kind}
+            onChange={(e) =>
+              edit((d) => {
+                d.areas[i].kind = e.target.value as TableArea['kind']
+                if (d.areas[i].kind === 'common') d.areas[i].hands = []
+              })
+            }
+          >
+            <option value="common">{t('table.edit.common')}</option>
+            <option value="player">{t('table.edit.player')}</option>
+          </select>
+          <Field
+            value={x.label}
+            placeholder={t('table.edit.label')}
+            onCommit={(v) => edit((d) => (d.areas[i].label = v))}
+          />
+          <button
+            title={t('table.edit.up')}
+            disabled={i === 0}
+            onClick={() =>
+              edit((d) => {
+                ;[d.areas[i - 1], d.areas[i]] = [d.areas[i], d.areas[i - 1]]
+                onArea(i - 1)
+                onSelect(null)
+              })
+            }
+          >
+            ↑
+          </button>
+          <button
+            title={t('table.edit.delete')}
+            disabled={schema.areas.length < 2}
+            onClick={() =>
+              edit((d) => {
+                d.areas.splice(i, 1)
+                onArea(0)
+                onSelect(null)
+              })
+            }
+          >
+            ✕
+          </button>
+        </div>
+      ))}
+      <div className="table-edit-row">
+        <button
+          onClick={() =>
+            edit((d) => {
+              d.areas.push(emptyArea('common', ''))
+              onArea(d.areas.length - 1)
+            })
+          }
+        >
+          {t('table.edit.addCommon')}
+        </button>
+        <button
+          onClick={() =>
+            edit((d) => {
+              d.areas.push(emptyArea('player', ''))
+              onArea(d.areas.length - 1)
+            })
+          }
+        >
+          {t('table.edit.addPlayer')}
+        </button>
+      </div>
+      {a?.kind === 'player' && (
+        <>
+          <h5>{t('table.edit.hands')}</h5>
+          {a.hands.map((h, k) => (
+            <div key={k} className="table-edit-row">
+              <Field
+                value={h.name}
+                onCommit={(v) => v.trim() && edit((d) => (d.areas[area].hands[k].name = v.trim()))}
+              />
+              <select
+                value={h.others}
+                title={t('table.edit.others')}
+                onChange={(e) =>
+                  edit((d) => (d.areas[area].hands[k].others = e.target.value as HandOthers))
+                }
+              >
+                {(['none', 'back', 'front', 'flip'] as const).map((o) => (
+                  <option key={o} value={o}>
+                    {t(`table.edit.others.${o}`)}
+                  </option>
+                ))}
+              </select>
+              <button
+                title={t('table.edit.delete')}
+                onClick={() => edit((d) => d.areas[area].hands.splice(k, 1))}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+    </section>
+  )
+
+  /** Posizione dell'elemento: x, y nella sua area */
+  const position = (
+    o: { x: number; y: number },
+    set: (x: number, y: number) => void
+  ): React.JSX.Element => (
+    <label>
+      X, Y (mm)
+      <Field
+        type="number"
+        width={64}
+        value={String(o.x)}
+        onCommit={(v) => !isNaN(Number(v)) && set(Number(v), o.y)}
+      />
+      <Field
+        type="number"
+        width={64}
+        value={String(o.y)}
+        onCommit={(v) => !isNaN(Number(v)) && set(o.x, Number(v))}
+      />
+    </label>
+  )
+
+  const elementPart = ((): React.ReactNode => {
+    if (!selected || !el) return <p className="muted table-help">{t('table.edit.nothing')}</p>
+    const i = selected.index
+    const ai = selected.area
+    const del = (
+      <button
+        className="danger"
+        onClick={() => {
+          onChange(removeElement(schema, selected))
+          onSelect(null)
+        }}
+      >
+        {t('table.edit.delete')} (Del)
+      </button>
+    )
+    if (selected.kind === 'item') {
+      const it = el.setup.items[i]
+      if (!it) return null
+      const extra = el.extras[i] ?? {}
+      const setExtra = (f: (x: NonNullable<TableArea['extras'][number]>) => void): void =>
+        edit((d) => {
+          const x = { ...(d.areas[ai].extras[i] ?? {}) }
+          f(x)
+          d.areas[ai].extras[i] = x
+        })
+      const line = setupLine(it)
+      return (
+        <>
+          <h4>
+            {t(
+              `table.edit.kind.${it.kind === 'deck' || it.kind === 'card' || it.kind === 'zone' ? it.kind : 'item'}`
+            )}
+          </h4>
+          {position(it, (x, y) =>
+            edit((d) => {
+              const target = d.areas[ai].setup.items[i]
+              target.x = x
+              target.y = y
+              delete target.on
+            })
+          )}
+          {(it.kind === 'deck' || it.kind === 'card') && (
+            <>
+              <label>
+                {t('table.edit.card')}
+                <Field
+                  value={it.card}
+                  onCommit={(v) =>
+                    edit((d) => {
+                      const target = d.areas[ai].setup.items[i]
+                      if (target.kind === 'deck' || target.kind === 'card') target.card = v.trim()
+                    })
+                  }
+                />
+              </label>
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={/[?&]side=back/.test(it.card)}
+                  onChange={(e) =>
+                    edit((d) => {
+                      const target = d.areas[ai].setup.items[i]
+                      if (target.kind !== 'deck' && target.kind !== 'card') return
+                      const base = target.card.replace(/[?&]side=(back|front)/, '')
+                      target.card = e.target.checked
+                        ? `${base}${base.includes('?') ? '&' : '?'}side=back`
+                        : base
+                    })
+                  }
+                />
+                {t('table.edit.faceDownItem')}
+              </label>
+            </>
+          )}
+          {it.kind === 'zone' && (
+            <label>
+              {t('table.edit.size')}
+              <Field
+                type="number"
+                width={64}
+                value={String(it.w)}
+                onCommit={(v) =>
+                  Number(v) > 0 &&
+                  edit((d) => {
+                    const z = d.areas[ai].setup.items[i]
+                    if (z.kind === 'zone') z.w = Number(v)
+                  })
+                }
+              />
+              <Field
+                type="number"
+                width={64}
+                value={String(it.h)}
+                onCommit={(v) =>
+                  Number(v) > 0 &&
+                  edit((d) => {
+                    const z = d.areas[ai].setup.items[i]
+                    if (z.kind === 'zone') z.h = Number(v)
+                  })
+                }
+              />
+            </label>
+          )}
+          <label>
+            {t('table.edit.name')}
+            <Field
+              value={it.name ?? ''}
+              onCommit={(v) =>
+                edit((d) => {
+                  const target = d.areas[ai].setup.items[i]
+                  if (/^[\p{L}\p{N}_-]+$/u.test(v.trim())) target.name = v.trim()
+                  else if (!v.trim()) delete target.name
+                })
+              }
+            />
+          </label>
+          {'label' in it && (
+            <label>
+              {t('table.edit.label')}
+              <Field
+                value={it.label}
+                onCommit={(v) =>
+                  edit((d) => {
+                    const target = d.areas[ai].setup.items[i]
+                    if ('label' in target) target.label = v
+                  })
+                }
+              />
+            </label>
+          )}
+          {it.kind === 'deck' && (
+            <>
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!extra.toBox}
+                  onChange={(e) => setExtra((x) => (x.toBox = e.target.checked || undefined))}
+                />
+                {t('table.edit.leftover')}
+              </label>
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!extra.ordered}
+                  onChange={(e) => setExtra((x) => (x.ordered = e.target.checked || undefined))}
+                />
+                {t('table.edit.ordered')}
+              </label>
+            </>
+          )}
+          {(it.kind === 'card' || it.kind === 'zone') && (
+            <>
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!extra.snap}
+                  onChange={(e) => setExtra((x) => (x.snap = e.target.checked || undefined))}
+                />
+                {t('table.edit.snap')}
+              </label>
+              {(extra.snap || extra.rule) && (
+                <RuleEditor
+                  rule={extra.rule ?? anyRule()}
+                  sets={setNames}
+                  onChange={(r) => setExtra((x) => (x.rule = r))}
+                />
+              )}
+            </>
+          )}
+          <label className="table-edit-line">
+            {t('table.edit.line')}
+            <Field
+              value={line}
+              onCommit={(v) => {
+                const parsed = parseTableSchema([v], [0])
+                const next = parsed.areas[0]?.setup.items[0]
+                if (parsed.bad.length || !next) {
+                  setLineError(true)
+                  return
+                }
+                setLineError(false)
+                edit((d) => {
+                  d.areas[ai].setup.items[i] = next
+                  const x = parsed.areas[0].extras[0]
+                  if (x) d.areas[ai].extras[i] = x
+                  else delete d.areas[ai].extras[i]
+                })
+              }}
+            />
+          </label>
+          {lineError && <p className="error">{t('table.edit.lineError')}</p>}
+          {del}
+        </>
+      )
+    }
+    if (selected.kind === 'grid') {
+      const g = el.grids[i]
+      if (!g) return null
+      const resize = (rows: number, cols: number): void =>
+        edit((d) => {
+          const x = d.areas[ai].grids[i]
+          const base = (): CellRule =>
+            'set' in x.cell ? { ...anyRule(), accepts: [x.cell.set] } : anyRule()
+          x.rules = Array.from({ length: rows }, (_, r) =>
+            Array.from({ length: cols }, (_, c) => x.rules[r]?.[c] ?? base())
+          )
+          x.rows = rows
+          x.cols = cols
+          // i fill e le caselle scelte fuori dalla griglia si perdono
+          for (const f of d.areas[ai].fills)
+            if (f.grid === x.name) f.cells = f.cells.filter((c) => c.row < rows && c.col < cols)
+          d.areas[ai].fills = d.areas[ai].fills.filter((f) => f.cells.length)
+          onCells([])
+        })
+      const chosen = cells.filter((c) => c.row < g.rows && c.col < g.cols)
+      const first = chosen[0] && g.rules[chosen[0].row][chosen[0].col]
+      const fillOf = (c: { row: number; col: number }): (typeof el.fills)[number] | undefined =>
+        el.fills.find(
+          (f) => f.grid === g.name && f.cells.some((x) => x.row === c.row && x.col === c.col)
+        )
+      const fill = chosen[0] ? fillOf(chosen[0]) : undefined
+      const onGrid = el.supplies.map((s, k) => ({ s, k })).filter(({ s }) => s.on === g.name)
+      return (
+        <>
+          <h4>{t('table.edit.kind.grid')}</h4>
+          <label>
+            {t('table.edit.name')}
+            <Field
+              value={g.name}
+              onCommit={(v) =>
+                /^[\p{L}\p{N}_-]+$/u.test(v) &&
+                !el.grids.some((x) => x.name === v) &&
+                edit((d) => {
+                  const ar = d.areas[ai]
+                  for (const f of ar.fills) if (f.grid === g.name) f.grid = v
+                  for (const s of ar.supplies) if (s.on === g.name) s.on = v
+                  ar.grids[i].name = v
+                })
+              }
+            />
+          </label>
+          {position(g, (x, y) =>
+            edit((d) => {
+              d.areas[ai].grids[i].x = x
+              d.areas[ai].grids[i].y = y
+            })
+          )}
+          <label>
+            {t('table.edit.rows')}
+            <Field
+              type="number"
+              width={52}
+              value={String(g.rows)}
+              onCommit={(v) => {
+                const n = Math.floor(Number(v))
+                if (n >= 1 && n * g.cols <= 400) resize(n, g.cols)
+              }}
+            />
+            {t('table.edit.cols')}
+            <Field
+              type="number"
+              width={52}
+              value={String(g.cols)}
+              onCommit={(v) => {
+                const n = Math.floor(Number(v))
+                if (n >= 1 && n * g.rows <= 400) resize(g.rows, n)
+              }}
+            />
+          </label>
+          <label>
+            {t('table.edit.cellSize')}
+            <select
+              value={'set' in g.cell ? g.cell.set : ''}
+              onChange={(e) =>
+                edit((d) => {
+                  const x = d.areas[ai].grids[i]
+                  x.cell = e.target.value ? { set: e.target.value } : { w: 30, h: 30 }
+                })
+              }
+            >
+              <option value="">{t('table.edit.cellMm')}</option>
+              {setNames.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!('set' in g.cell) && (
+            <label>
+              {t('table.edit.size')}
+              <Field
+                type="number"
+                width={64}
+                value={String(g.cell.w)}
+                onCommit={(v) =>
+                  Number(v) > 0 &&
+                  edit((d) => {
+                    const x = d.areas[ai].grids[i]
+                    if (!('set' in x.cell)) x.cell.w = Number(v)
+                  })
+                }
+              />
+              <Field
+                type="number"
+                width={64}
+                value={String(g.cell.h)}
+                onCommit={(v) =>
+                  Number(v) > 0 &&
+                  edit((d) => {
+                    const x = d.areas[ai].grids[i]
+                    if (!('set' in x.cell)) x.cell.h = Number(v)
+                  })
+                }
+              />
+            </label>
+          )}
+          <label>
+            {t('table.edit.gap')}
+            <Field
+              type="number"
+              width={64}
+              value={String(g.gap)}
+              onCommit={(v) =>
+                Number(v) >= 0 && edit((d) => (d.areas[ai].grids[i].gap = Number(v)))
+              }
+            />
+          </label>
+          <label className="table-edit-check">
+            <input
+              type="checkbox"
+              checked={g.snap}
+              onChange={(e) => edit((d) => (d.areas[ai].grids[i].snap = e.target.checked))}
+            />
+            {t('table.edit.snap')}
+          </label>
+          <label>
+            {t('table.edit.label')}
+            <Field
+              value={g.label}
+              onCommit={(v) => edit((d) => (d.areas[ai].grids[i].label = v))}
+            />
+          </label>
+          <h5>{t('table.edit.cells', { n: chosen.length })}</h5>
+          <p className="muted table-help">{t('table.edit.cellsHint')}</p>
+          <div className="table-edit-row">
+            <button
+              onClick={() =>
+                onCells(
+                  Array.from({ length: g.rows * g.cols }, (_, k) => ({
+                    row: Math.floor(k / g.cols),
+                    col: k % g.cols
+                  }))
+                )
+              }
+            >
+              {t('table.edit.all')}
+            </button>
+            <button onClick={() => onCells([])}>{t('table.edit.none')}</button>
+          </div>
+          {first && (
+            <>
+              <RuleEditor
+                rule={first}
+                sets={setNames}
+                onChange={(r) =>
+                  edit((d) => {
+                    const x = d.areas[ai].grids[i]
+                    for (const c of chosen) x.rules[c.row][c.col] = { ...r, tags: [...r.tags] }
+                  })
+                }
+              />
+              <label>
+                {t('table.edit.fill')}
+                <select
+                  value={fill?.from ?? ''}
+                  onChange={(e) =>
+                    edit((d) => {
+                      const ar = d.areas[ai]
+                      const same = (c: { row: number; col: number }): boolean =>
+                        chosen.some((x) => x.row === c.row && x.col === c.col)
+                      for (const f of ar.fills)
+                        if (f.grid === g.name) f.cells = f.cells.filter((c) => !same(c))
+                      ar.fills = ar.fills.filter((f) => f.cells.length)
+                      if (e.target.value)
+                        ar.fills.push({
+                          grid: g.name,
+                          cells: chosen.map((c) => ({ ...c })),
+                          from: e.target.value,
+                          face: fill?.face ?? 'up'
+                        })
+                    })
+                  }
+                >
+                  <option value="">{t('table.edit.fillNone')}</option>
+                  {deckNames.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {fill && (
+                <label>
+                  {t('table.edit.fillFace')}
+                  <select
+                    value={fill.face}
+                    onChange={(e) =>
+                      edit((d) => {
+                        const f = d.areas[ai].fills.find(
+                          (x) =>
+                            x.grid === fill.grid &&
+                            x.from === fill.from &&
+                            x.cells.length === fill.cells.length
+                        )
+                        if (f) f.face = e.target.value as CellFace
+                      })
+                    }
+                  >
+                    <option value="up">{t('table.edit.faceUp')}</option>
+                    <option value="down">{t('table.edit.faceDown')}</option>
+                    <option value="any">{t('table.edit.faceAny')}</option>
+                  </select>
+                </label>
+              )}
+            </>
+          )}
+          <h5>{t('table.edit.gridSupplies')}</h5>
+          {onGrid.map(({ s, k }) => (
+            <div key={k} className="table-edit-row">
+              <Field
+                value={pieceText(s.card)}
+                onCommit={(v) =>
+                  v.trim() && edit((d) => (d.areas[ai].supplies[k].card = pieceRef(v)))
+                }
+              />
+              <Field
+                type="number"
+                width={52}
+                placeholder="∞"
+                value={s.count === null ? '' : String(s.count)}
+                onCommit={(v) =>
+                  edit(
+                    (d) =>
+                      (d.areas[ai].supplies[k].count =
+                        v.trim() && Number(v) >= 1 ? Math.floor(Number(v)) : null)
+                  )
+                }
+              />
+              <button
+                title={t('table.edit.delete')}
+                onClick={() => edit((d) => d.areas[ai].supplies.splice(k, 1))}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() =>
+              edit((d) =>
+                d.areas[ai].supplies.push({
+                  card: '@cube:red',
+                  x: 0,
+                  y: 0,
+                  on: g.name,
+                  count: 1,
+                  label: ''
+                })
+              )
+            }
+          >
+            {t('table.edit.addGridSupply')}
+          </button>
+          {del}
+        </>
+      )
+    }
+    if (selected.kind === 'supply') {
+      const s = el.supplies[i]
+      if (!s) return null
+      return (
+        <>
+          <h4>{t('table.edit.kind.supply')}</h4>
+          {position(s, (x, y) =>
+            edit((d) => {
+              d.areas[ai].supplies[i].x = x
+              d.areas[ai].supplies[i].y = y
+            })
+          )}
+          <label>
+            {t('table.edit.piece')}
+            <Field
+              value={pieceText(s.card)}
+              placeholder={t('table.edit.pieceHint')}
+              onCommit={(v) =>
+                v.trim() && edit((d) => (d.areas[ai].supplies[i].card = pieceRef(v)))
+              }
+            />
+          </label>
+          <label>
+            {t('table.edit.count')}
+            <Field
+              type="number"
+              width={64}
+              placeholder="∞"
+              value={s.count === null ? '' : String(s.count)}
+              onCommit={(v) =>
+                edit(
+                  (d) =>
+                    (d.areas[ai].supplies[i].count =
+                      v.trim() && Number(v) >= 1 ? Math.floor(Number(v)) : null)
+                )
+              }
+            />
+          </label>
+          <label>
+            {t('table.edit.label')}
+            <Field
+              value={s.label}
+              onCommit={(v) => edit((d) => (d.areas[ai].supplies[i].label = v))}
+            />
+          </label>
+          {del}
+        </>
+      )
+    }
+    if (selected.kind === 'bag') {
+      const b = el.bags[i]
+      if (!b) return null
+      return (
+        <>
+          <h4>{t('table.edit.kind.bag')}</h4>
+          {position(b, (x, y) =>
+            edit((d) => {
+              d.areas[ai].bags[i].x = x
+              d.areas[ai].bags[i].y = y
+            })
+          )}
+          <h5>{t('table.edit.contents')}</h5>
+          {b.items.map((it, k) => (
+            <div key={k} className="table-edit-row">
+              <Field
+                value={pieceText(it.card)}
+                placeholder={t('table.edit.pieceHint')}
+                onCommit={(v) =>
+                  v.trim() && edit((d) => (d.areas[ai].bags[i].items[k].card = pieceRef(v)))
+                }
+              />
+              <Field
+                type="number"
+                width={52}
+                value={String(it.count)}
+                onCommit={(v) =>
+                  Number(v) >= 1 &&
+                  edit(
+                    (d) =>
+                      (d.areas[ai].bags[i].items[k].count = Math.min(999, Math.floor(Number(v))))
+                  )
+                }
+              />
+              <button
+                title={t('table.edit.delete')}
+                onClick={() => edit((d) => d.areas[ai].bags[i].items.splice(k, 1))}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() =>
+              edit((d) => d.areas[ai].bags[i].items.push({ card: '@cube:blue', count: 1 }))
+            }
+          >
+            {t('table.edit.addItem')}
+          </button>
+          <label>
+            {t('table.edit.color')}
+            <Field
+              value={b.color}
+              placeholder="#8a6d4b"
+              onCommit={(v) => edit((d) => (d.areas[ai].bags[i].color = v.trim()))}
+            />
+          </label>
+          <label className="table-edit-check">
+            <input
+              type="checkbox"
+              checked={b.ordered}
+              onChange={(e) => edit((d) => (d.areas[ai].bags[i].ordered = e.target.checked))}
+            />
+            {t('table.edit.ordered')}
+          </label>
+          <label>
+            {t('table.edit.label')}
+            <Field value={b.label} onCommit={(v) => edit((d) => (d.areas[ai].bags[i].label = v))} />
+          </label>
+          {del}
+        </>
+      )
+    }
+    if (selected.kind === 'token') {
+      const tk = el.tokens[i]
+      if (!tk) return null
+      return (
+        <>
+          <h4>{t(`table.edit.kind.${tk.kind}`)}</h4>
+          {position(tk, (x, y) =>
+            edit((d) => {
+              d.areas[ai].tokens[i].x = x
+              d.areas[ai].tokens[i].y = y
+            })
+          )}
+          {tk.kind !== 'counter' && (
+            <label>
+              {t('table.edit.piece')}
+              <Field
+                value={
+                  tk.ref.startsWith('@')
+                    ? tk.ref.slice(1)
+                    : `${tk.ref}${tk.die > 1 ? `/${tk.die}` : ''}`
+                }
+                onCommit={(v) =>
+                  edit((d) => {
+                    const x = d.areas[ai].tokens[i]
+                    const g = genericRef(v.trim())
+                    if (g && (x.kind === 'die') === /^@d\d/.test(g)) x.ref = g
+                    else if (x.kind === 'die' && v.trim()) {
+                      const m = /^(.+?)(?:\/(\d+))?$/.exec(v.trim())!
+                      x.ref = m[1]
+                      x.die = m[2] ? Number(m[2]) : 1
+                    }
+                  })
+                }
+              />
+            </label>
+          )}
+          {tk.kind === 'counter' && (
+            <>
+              <label>
+                {t('table.edit.value')}
+                <Field
+                  type="number"
+                  width={64}
+                  value={String(tk.value)}
+                  onCommit={(v) =>
+                    !isNaN(Number(v)) &&
+                    edit((d) => (d.areas[ai].tokens[i].value = Math.floor(Number(v))))
+                  }
+                />
+              </label>
+              <label>
+                {t('table.edit.color')}
+                <Field
+                  value={tk.ref.split(':')[1] ?? ''}
+                  onCommit={(v) =>
+                    edit(
+                      (d) =>
+                        (d.areas[ai].tokens[i].ref = v.trim() ? `@counter:${v.trim()}` : '@counter')
+                    )
+                  }
+                />
+              </label>
+            </>
+          )}
+          <label>
+            {t('table.edit.label')}
+            <Field
+              value={tk.label}
+              onCommit={(v) => edit((d) => (d.areas[ai].tokens[i].label = v))}
+            />
+          </label>
+          {del}
+        </>
+      )
+    }
+    const p = el.snaps[i]
+    if (!p) return null
+    return (
+      <>
+        <h4>{t('table.edit.kind.snap')}</h4>
+        {position(p, (x, y) =>
+          edit((d) => {
+            d.areas[ai].snaps[i].x = x
+            d.areas[ai].snaps[i].y = y
+          })
+        )}
+        <label>
+          {t('table.edit.rotate')}
+          <Field
+            type="number"
+            width={64}
+            value={String(p.rotate)}
+            onCommit={(v) =>
+              !isNaN(Number(v)) &&
+              edit((d) => (d.areas[ai].snaps[i].rotate = Math.round(Number(v))))
+            }
+          />
+        </label>
+        <RuleEditor
+          rule={p.rule}
+          sets={setNames}
+          onChange={(r) => edit((d) => (d.areas[ai].snaps[i].rule = r))}
+        />
+        <label>
+          {t('table.edit.label')}
+          <Field value={p.label} onCommit={(v) => edit((d) => (d.areas[ai].snaps[i].label = v))} />
+        </label>
+        {del}
+      </>
+    )
+  })()
+
+  return (
+    <div className="table-edit-panel">
+      {schema.bad.length > 0 && (
+        <p className="error">{t('table.edit.bad', { n: schema.bad.length })}</p>
+      )}
+      <section className="table-edit-section">{elementPart}</section>
+      {areasPart}
+      {tablePart}
+    </div>
+  )
+}

@@ -20,6 +20,7 @@ import {
   topCard,
   genericOf,
   PIECE_COLOR_NAMES,
+  PIECE_COLORS,
   type TableAction,
   type TableActionBody,
   type TableCard,
@@ -31,10 +32,23 @@ import { TableFace } from './GenericFace'
 import { setupView } from '../render/setupGeometry'
 import { useI18n } from '../i18n/context'
 import TableTray, { type TrayPick } from './TableTray'
-import { writeTableSchema } from '../../../shared/tableSchema'
+import { schemaSource, writeTableSchema, type TableSchema } from '../../../shared/tableSchema'
+import SchemaPanel from './SchemaPanel'
+import {
+  addElement,
+  areaElements,
+  emptySchema,
+  moveElement,
+  removeElement,
+  sameRef,
+  type ElementRef,
+  type NewKind
+} from './schemaEdit'
 import {
   TABLE_FONT,
   accepts,
+  gridCells,
+  replaceTableBlock,
   hasNotes,
   layoutFree,
   layoutSetup,
@@ -120,6 +134,17 @@ type Gesture =
       moved: boolean
     }
   | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number; k: number }
+  /** Nell'editor dello schema: un elemento trascinato (indice nelle maniglie), in mm del tavolo */
+  | {
+      kind: 'edit'
+      index: number
+      sx: number
+      sy: number
+      x: number
+      y: number
+      /** Partito da una casella della griglia scelta: senza trascinare, la sceglie */
+      cell?: { row: number; col: number; add: boolean }
+    }
   /** Riquadro di selezione, in mm del tavolo; `base` resta scelto (⌘/Ctrl) */
   | { kind: 'box'; sx: number; sy: number; x: number; y: number; base: string[] }
   | null
@@ -270,12 +295,15 @@ const randomIndex = (n: number): number => Math.floor(Math.random() * n)
 export default function TableView({
   project,
   onClose,
-  onSaveSchema
+  onSaveSchema,
+  onSaveDocument
 }: {
   project: LoadedProject
   onClose(): void
   /** Scrive lo schema del tavolo in un documento nuovo; dà il nome del documento */
   onSaveSchema(text: string): Promise<string | null>
+  /** Riscrive un documento del progetto (l'editor dello schema salva il blocco ```table) */
+  onSaveDocument(name: string, text: string): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const { sets, templates } = project
@@ -290,27 +318,49 @@ export default function TableView({
   const sources = useMemo(() => tableSources(project.documents ?? []), [project.documents])
   const [game, setGame] = useState(() => ({ source: 0, seed: randomSeed(), players: 0 }))
   const source = sources[game.source] ?? sources[0]
-  const range = source?.kind === 'table' ? source.schema.players : null
+  // ——— editor dello schema: lo schema in lavorazione sostituisce quello del documento ———
+  const [editing, setEditing] = useState<TableSchema | null>(null)
+  const [editHistory, setEditHistory] = useState<TableSchema[]>([])
+  /** Dove si salva: il documento e quale blocco ```table; null = un documento nuovo */
+  const [editTarget, setEditTarget] = useState<{ doc: string; index: number } | null>(null)
+  const [editSaved, setEditSaved] = useState(true)
+  const [editArea, setEditArea] = useState(0)
+  const [editSel, setEditSel] = useState<ElementRef | null>(null)
+  const [editCells, setEditCells] = useState<{ row: number; col: number }[]>([])
+  const changeSchema = (next: TableSchema): void => {
+    if (!editing) return
+    const before = editing
+    setEditHistory((h) => [...h.slice(-49), before])
+    setEditing(next)
+    setEditSaved(false)
+  }
+  const range = editing ? editing.players : source?.kind === 'table' ? source.schema.players : null
   const players = range ? Math.min(range.max, Math.max(range.min, game.players || 2)) : 1
   const layout = useMemo<GameLayout | null>(
     () =>
-      !source
-        ? null
-        : source.kind === 'table'
-          ? layoutTable(source.schema, players, sets, templates, (n) =>
-              t('table.seat', { n: n + 1 })
-            )
-          : source.kind === 'setup'
-            ? layoutSetup(source.setup, sets, templates, t('table.hand'))
-            : layoutFree(t('table.hand')),
-    [source, players, sets, templates, t]
+      editing
+        ? layoutTable(editing, players, sets, templates, (n) => t('table.seat', { n: n + 1 }))
+        : !source
+          ? null
+          : source.kind === 'table'
+            ? layoutTable(source.schema, players, sets, templates, (n) =>
+                t('table.seat', { n: n + 1 })
+              )
+            : source.kind === 'setup'
+              ? layoutSetup(source.setup, sets, templates, t('table.hand'))
+              : layoutFree(t('table.hand')),
+    [editing, source, players, sets, templates, t]
   )
   const start = useMemo<TableState | null>(
     () => (layout ? startTable(layout, sets, game.seed) : null),
     [layout, sets, game.seed]
   )
   const [actions, setActions] = useState<TableAction[]>([])
-  const state = useMemo(() => (start ? replayTable(start, actions) : null), [start, actions])
+  // nell'editor si vede la partita all'inizio, senza le mosse
+  const state = useMemo(
+    () => (start ? (editing ? start : replayTable(start, actions)) : null),
+    [start, actions, editing]
+  )
   const you = t('table.you')
   const act = (body: TableActionBody): void => {
     // l'osservatore non tocca il tavolo
@@ -756,9 +806,14 @@ export default function TableView({
     const c = topCard(p)
     const probe = { ...p, x, y }
     for (const q of [...state.pieces].reverse()) {
-      if (q.id === id || q.zone || skip.includes(q.id) || !centerOn(probe, q)) continue
-      // in un sacchetto entra qualunque pezzo, anche un mazzo intero
-      if (q.kind === 'bag') return q
+      if (q.id === id || q.zone || skip.includes(q.id)) continue
+      // in un sacchetto entra qualunque pezzo, anche un mazzo intero: basta che lo copra in parte
+      if (q.kind === 'bag') {
+        if (Math.abs(x - q.x) < (q.w + p.w) / 2 - 2 && Math.abs(y - q.y) < (q.h + p.h) / 2 - 2)
+          return q
+        continue
+      }
+      if (!centerOn(probe, q)) continue
       if (p.kind === 'deck') return null
       if (q.kind === 'supply') {
         if (q.cards[0].set === c.set && q.cards[0].row === c.row) return q
@@ -1008,6 +1063,10 @@ export default function TableView({
   const [gesture, setGesture] = useState<Gesture>(null)
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
     if (!state || e.button > 2) return
+    if (editing) {
+      editPointerDown(e)
+      return
+    }
     const el = (e.target as Element).closest('[data-piece]')
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -1075,6 +1134,10 @@ export default function TableView({
       return
     }
     const at = toTable(e.clientX, e.clientY)
+    if (gesture.kind === 'edit') {
+      setGesture({ ...gesture, x: at.x, y: at.y })
+      return
+    }
     if (gesture.kind === 'box') {
       setGesture({ ...gesture, x: at.x, y: at.y })
       return
@@ -1104,6 +1167,10 @@ export default function TableView({
   }
   const onPointerUp = (e: React.PointerEvent): void => {
     setHandHot(false)
+    if (editing) {
+      editPointerUp()
+      return
+    }
     if (
       gesture?.kind === 'drag' &&
       gesture.moved &&
@@ -1155,6 +1222,258 @@ export default function TableView({
       setSelected([...new Set([...gesture.base, ...inside])])
     }
     setGesture(null)
+  }
+
+  // ——— editor dello schema ———
+  /** Gli elementi che si spostano: della prima copia di ogni area, in mm del tavolo */
+  const handles = useMemo(() => {
+    if (!editing || !layout?.placed) return []
+    const out: { ref: ElementRef; box: { x: number; y: number; w: number; h: number } }[] = []
+    const seen = new Set<number>()
+    for (const pl of layout.placed) {
+      if (seen.has(pl.area) || !editing.areas[pl.area]) continue
+      seen.add(pl.area)
+      for (const e of areaElements(editing.areas[pl.area], pl.area, sets, templates))
+        out.push({ ref: e.ref, box: { ...e.box, x: e.box.x + pl.dx, y: e.box.y + pl.dy } })
+    }
+    return out
+  }, [editing, layout, sets, templates])
+  // l'area che si modifica resta ferma sullo schermo anche se il tavolo si ricentra
+  const anchorPlace = useRef<{ area: number; dx: number; dy: number } | null>(null)
+  useEffect(() => {
+    if (!editing || !layout?.placed) {
+      anchorPlace.current = null
+      return
+    }
+    const area = Math.min(editArea, editing.areas.length - 1)
+    const pl = layout.placed.find((p) => p.area === area)
+    const prev = anchorPlace.current
+    anchorPlace.current = pl ? { area, dx: pl.dx, dy: pl.dy } : null
+    if (!pl || !prev || prev.area !== area) return
+    const ddx = pl.dx - prev.dx
+    const ddy = pl.dy - prev.dy
+    if (!ddx && !ddy) return
+    setVbs((vs) => vs.map((v) => (v ? { ...v, cx: v.cx + ddx, cy: v.cy + ddy } : v)))
+  }, [layout, editing, editArea])
+  const placedOf = (area: number): { dx: number; dy: number } | undefined =>
+    layout?.placed?.find((p) => p.area === area)
+  /** Le caselle della griglia scelta, in mm del tavolo */
+  const editGridCells = useMemo(() => {
+    if (!editing || editSel?.kind !== 'grid') return []
+    const g = editing.areas[editSel.area]?.grids[editSel.index]
+    const pl = layout?.placed?.find((p) => p.area === editSel.area)
+    if (!g || !pl) return []
+    return gridCells(g, sets, templates).map((c) => ({
+      row: c.row,
+      col: c.col,
+      x: c.box.x + pl.dx,
+      y: c.box.y + pl.dy,
+      w: c.box.w,
+      h: c.box.h
+    }))
+  }, [editing, editSel, layout, sets, templates])
+  const openEditor = (): void => {
+    if (!source) return
+    const schema: TableSchema =
+      source.kind === 'table'
+        ? structuredClone(source.schema)
+        : source.kind === 'setup'
+          ? {
+              ...emptySchema(''),
+              areas: [{ ...emptySchema('').areas[0], setup: structuredClone(source.setup) }]
+            }
+          : emptySchema('')
+    setEditTarget(source.kind === 'table' ? { doc: source.doc, index: source.index } : null)
+    setEditing(schema)
+    setEditHistory([])
+    setEditSaved(true)
+    setEditArea(0)
+    setEditSel(null)
+    setEditCells([])
+    setSelected([])
+    setTray(false)
+  }
+  const closeEditor = (): void => {
+    // si torna a giocare con lo schema salvato
+    if (editTarget) {
+      const i = sources.findIndex(
+        (x) => x.kind === 'table' && x.doc === editTarget.doc && x.index === editTarget.index
+      )
+      if (i >= 0) newGame(i)
+    }
+    setEditing(null)
+    setEditSel(null)
+    setEditCells([])
+  }
+  const saveEditor = async (): Promise<void> => {
+    if (!editing) return
+    const body = schemaSource(editing)
+    if (editTarget) {
+      const doc = (project.documents ?? []).find((d) => d.name === editTarget.doc)
+      const text = doc && replaceTableBlock(doc.text, editTarget.index, body)
+      if (text === null || text === undefined) return
+      onSaveDocument(editTarget.doc, text)
+      setSaved(editTarget.doc)
+    } else {
+      const name = await onSaveSchema(`# ${t('table.title')}\n\n\`\`\`table\n${body}\n\`\`\`\n`)
+      if (!name) return
+      setEditTarget({ doc: name, index: 0 })
+      setSaved(name)
+    }
+    setEditSaved(true)
+  }
+  const undoEditor = (): void => {
+    const prev = editHistory[editHistory.length - 1]
+    if (!prev) return
+    setEditHistory((h) => h.slice(0, -1))
+    setEditing(prev)
+    setEditSaved(false)
+    setEditSel(null)
+  }
+  const [newSet, setNewSet] = useState('')
+  const addToSchema = (kind: NewKind): void => {
+    if (!editing) return
+    const area = Math.min(editArea, editing.areas.length - 1)
+    const pl = placedOf(area) ?? { dx: 0, dy: 0 }
+    const set = newSet || sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name || null
+    // al centro della vista, nelle coordinate dell'area
+    const at = { x: view.cx - pl.dx - 15, y: view.cy - pl.dy - 15 }
+    const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0])
+    if (r.schema === editing) return
+    changeSchema(r.schema)
+    setEditSel(r.ref)
+    setEditCells([])
+  }
+  const editPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
+    const at = toTable(e.clientX, e.clientY)
+    e.currentTarget.setPointerCapture(e.pointerId)
+    if (e.shiftKey || e.button !== 0) {
+      setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, k: view.k })
+      return
+    }
+    const cell = (e.target as Element).closest('[data-cell]')
+    if (cell) {
+      const [row, col] = cell.getAttribute('data-cell')!.split(',').map(Number)
+      // trascinando si sposta la griglia
+      const index = handles.findIndex((hd) => sameRef(hd.ref, editSel))
+      setGesture({
+        kind: 'edit',
+        index,
+        sx: at.x,
+        sy: at.y,
+        x: at.x,
+        y: at.y,
+        cell: { row, col, add: e.metaKey || e.ctrlKey }
+      })
+      return
+    }
+    const h = (e.target as Element).closest('[data-handle]')
+    if (h) {
+      const index = Number(h.getAttribute('data-handle'))
+      const ref = handles[index].ref
+      if (!sameRef(ref, editSel)) setEditCells([])
+      setEditSel(ref)
+      setEditArea(ref.area)
+      setGesture({ kind: 'edit', index, sx: at.x, sy: at.y, x: at.x, y: at.y })
+      return
+    }
+    // sul vuoto: l'area sotto il puntatore diventa quella dove si aggiunge; il tavolo si sposta
+    setEditSel(null)
+    setEditCells([])
+    const f = layout?.frames.find(
+      (b) => at.x >= b.x && at.x <= b.x + b.w && at.y >= b.y && at.y <= b.y + b.h
+    )
+    const pl = f && layout?.placed?.[layout.frames.indexOf(f)]
+    if (pl) setEditArea(pl.area)
+    setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, k: view.k })
+  }
+  const editPointerUp = (): void => {
+    if (gesture?.kind === 'edit' && editing) {
+      const dx = gesture.x - gesture.sx
+      const dy = gesture.y - gesture.sy
+      const c = gesture.cell
+      if (c && Math.hypot(dx, dy) <= DRAG_SLOP / view.k) {
+        const has = editCells.some((x) => x.row === c.row && x.col === c.col)
+        if (c.add)
+          setEditCells(
+            has
+              ? editCells.filter((x) => x.row !== c.row || x.col !== c.col)
+              : [...editCells, { row: c.row, col: c.col }]
+          )
+        else setEditCells([{ row: c.row, col: c.col }])
+      } else if (gesture.index >= 0 && Math.hypot(dx, dy) > 0.5)
+        changeSchema(moveElement(editing, handles[gesture.index].ref, dx, dy))
+    }
+    setGesture(null)
+  }
+  const editKey = (e: React.KeyboardEvent): boolean => {
+    if (!editing) return false
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault()
+      undoEditor()
+      return true
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault()
+      void saveEditor()
+      return true
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && editSel) {
+      e.preventDefault()
+      changeSchema(removeElement(editing, editSel))
+      setEditSel(null)
+      return true
+    }
+    if (e.key === 'Escape') {
+      if (editSel) setEditSel(null)
+      return true
+    }
+    // nell'editor non si gioca: restano solo i tasti della vista
+    const viewKey =
+      /^(Key[WASD]|Arrow|Equal|Minus|NumpadAdd|NumpadSubtract)/.test(e.code) ||
+      e.code === 'Digit0' ||
+      (e.shiftKey && /^Digit\d$/.test(e.code))
+    return !viewKey
+  }
+  const editOverlay = (): React.ReactNode => {
+    if (!editing) return null
+    const drag = gesture?.kind === 'edit' ? gesture : null
+    return (
+      <g className="table-edit-overlay">
+        {handles.map((hd, i) => {
+          const on = sameRef(hd.ref, editSel)
+          const off =
+            drag && drag.index === i ? { x: drag.x - drag.sx, y: drag.y - drag.sy } : { x: 0, y: 0 }
+          return (
+            <rect
+              key={i}
+              data-handle={i}
+              className={`table-edit-handle${on ? ' active' : ''}`}
+              x={hd.box.x + off.x}
+              y={hd.box.y + off.y}
+              width={hd.box.w}
+              height={hd.box.h}
+              strokeWidth={(on ? 2 : 1) / view.k}
+            />
+          )
+        })}
+        {editGridCells.map((c) => {
+          const on = editCells.some((x) => x.row === c.row && x.col === c.col)
+          return (
+            <rect
+              key={`${c.row},${c.col}`}
+              data-cell={`${c.row},${c.col}`}
+              className={`table-edit-cell${on ? ' active' : ''}`}
+              x={c.x}
+              y={c.y}
+              width={c.w}
+              height={c.h}
+              strokeWidth={1 / view.k}
+            />
+          )
+        })}
+      </g>
+    )
   }
 
   // ——— comandi: sull'oggetto sotto il puntatore se non è nella selezione, se no sulla selezione ———
@@ -1225,7 +1544,10 @@ export default function TableView({
   // i dadi appena tirati si scuotono e si illuminano per un momento (anche quelli tirati da altri)
   const [rolled, setRolled] = useState<{ ids: string[]; n: number }>({ ids: [], n: 0 })
   useEffect(() => {
-    const fresh = actions.filter((a) => a.type === 'roll' && !a.set && a.n > rolled.n)
+    // anche i mazzi mescolati
+    const fresh = actions.filter(
+      (a) => ((a.type === 'roll' && !a.set) || a.type === 'shuffle') && a.n > rolled.n
+    )
     if (!fresh.length) return
     const n = actions[actions.length - 1].n
     const start = setTimeout(() => setRolled({ ids: fresh.map((a) => a.id), n }), 0)
@@ -1386,6 +1708,7 @@ export default function TableView({
     f.seat === null ? f.label || t('table.commonArea') : t('table.seat', { n: f.seat + 1 })
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if ((e.target as HTMLElement).closest('input, select, textarea')) return
+    if (editKey(e)) return
     // Maiusc+1-9: lo zoom su un'area; Maiusc+0 tutto il tavolo
     const digit = /^Digit(\d)$/.exec(e.code)
     if (digit && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -1818,8 +2141,63 @@ export default function TableView({
           })()}
         </div>
       )}
+      {editing && (
+        <nav className="table-areas table-edit-bar" aria-label={t('table.edit.button')}>
+          <select
+            value=""
+            title={t('table.edit.add')}
+            onChange={(e) => e.target.value && addToSchema(e.target.value as NewKind)}
+          >
+            <option value="">{t('table.edit.add')}</option>
+            {(
+              [
+                'grid',
+                'deck',
+                'card',
+                'zone',
+                'supply',
+                'bag',
+                'piece',
+                'die',
+                'counter',
+                'snap',
+                'hand'
+              ] as const
+            ).map((k) => (
+              <option key={k} value={k}>
+                {t(`table.edit.kind.${k}`)}
+              </option>
+            ))}
+          </select>
+          <select value={newSet} onChange={(e) => setNewSet(e.target.value)} title="Set">
+            <option value="">{sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}</option>
+            {sets
+              .filter((x) => (x.data?.rows.length ?? 0) > 0)
+              .slice(1)
+              .map((x) => (
+                <option key={x.name} value={x.name}>
+                  {x.name}
+                </option>
+              ))}
+          </select>
+          <button onClick={undoEditor} disabled={!editHistory.length}>
+            {t('table.edit.undo')} (⌘Z / Ctrl+Z)
+          </button>
+          <button className="primary" onClick={() => void saveEditor()}>
+            {t('table.edit.save')} (⌘S / Ctrl+S)
+          </button>
+          <button onClick={closeEditor}>{t('table.edit.cancel')}</button>
+          <span className="muted">
+            {editSaved
+              ? saved
+                ? t('table.edit.saved', { doc: saved })
+                : ''
+              : t('table.edit.unsaved')}
+          </span>
+        </nav>
+      )}
       <nav className="table-areas" aria-label={t('table.areas')}>
-        {!observer && (
+        {!observer && !editing && (
           <>
             <button
               aria-pressed={tray}
@@ -1828,6 +2206,9 @@ export default function TableView({
               title={t('table.trayHint')}
             >
               {t('table.tray')}
+            </button>
+            <button onClick={openEditor} title={t('table.edit.buttonHint')}>
+              {t('table.edit.button')}
             </button>
             <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
               {t('table.saveSchema')}
@@ -2023,13 +2404,14 @@ export default function TableView({
                           strokeWidth={1 / view.k}
                         />
                       )}
+                      {editOverlay()}
                     </svg>
                   )}
                 </div>
               </Fragment>
             ))}
           </div>
-          {hand && (
+          {hand && !editing && (
             <div
               className={`table-hand${handHot ? ' hot' : ''}`}
               aria-label={hand.name}
@@ -2140,16 +2522,35 @@ export default function TableView({
           }}
           onDoubleClick={() => setSide(SIDE_DEFAULT)}
         />
-        <aside className="table-side" style={{ width: side }}>
-          {tray && !observer && (
-            <TableTray
+        <aside className={`table-side${editing ? ' editing' : ''}`} style={{ width: side }}>
+          {editing && (
+            <SchemaPanel
+              schema={editing}
+              area={Math.min(editArea, editing.areas.length - 1)}
+              selected={editSel}
+              cells={editCells}
               sets={sets}
-              templates={templates}
-              project={meta}
-              cardName={cardName}
-              onPick={pickFromTray}
+              onChange={changeSchema}
+              onArea={setEditArea}
+              onSelect={(r) => {
+                setEditSel(r)
+                setEditCells([])
+              }}
+              onCells={setEditCells}
             />
           )}
+          {editing
+            ? null
+            : tray &&
+              !observer && (
+                <TableTray
+                  sets={sets}
+                  templates={templates}
+                  project={meta}
+                  cardName={cardName}
+                  onPick={pickFromTray}
+                />
+              )}
           <div className="table-peek">
             {peek && peekCard && peekSize ? (
               <svg
