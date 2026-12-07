@@ -11521,3 +11521,31 @@ button.wide {
 .table-edit-deal > input {
   flex: 0 0 60px;
 }
+
+/* area privata di un altro giocatore: coperta finché non la mostra */
+.table-covered rect {
+  fill: #6f7a83;
+  stroke: #4b545b;
+  stroke-width: 0.6;
+}
+.table-covered text {
+  fill: #ffffff;
+  font-weight: 600;
+  pointer-events: none;
+}
+/* testo scritto in una casella scrivibile */
+.table-write {
+  fill: #1f2a44;
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  pointer-events: none;
+}
+.table-write-input {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0.4px solid #2f6fde;
+  border-radius: 1.5px;
+  padding: 0 1px;
+  text-align: center;
+  background: #ffffffee;
+}

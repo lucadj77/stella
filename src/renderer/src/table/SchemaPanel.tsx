@@ -133,10 +133,13 @@ function PiecePicker({
 function RuleEditor({
   rule,
   sets,
+  cells = false,
   onChange
 }: {
   rule: CellRule
   sets: string[]
+  /** Caselle di una griglia: si può renderle scrivibili */
+  cells?: boolean
   onChange(r: CellRule): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -199,6 +202,21 @@ function RuleEditor({
         />
         {t('table.edit.locked')}
       </label>
+      {cells && (
+        <label className="table-edit-check" title={t('table.edit.writeHint')}>
+          <input
+            type="checkbox"
+            checked={!!rule.write}
+            onChange={(e) => {
+              const next = { ...rule }
+              if (e.target.checked) next.write = true
+              else delete next.write
+              onChange(next)
+            }}
+          />
+          {t('table.edit.write')}
+        </label>
+      )}
       <label>
         {t('table.edit.tags')}
         <Field
@@ -317,12 +335,13 @@ export default function SchemaPanel({
             onChange={(e) =>
               edit((d) => {
                 d.areas[i].kind = e.target.value as TableArea['kind']
-                if (d.areas[i].kind === 'common') d.areas[i].hands = []
+                if (d.areas[i].kind !== 'player') d.areas[i].hands = []
               })
             }
           >
             <option value="common">{t('table.edit.common')}</option>
             <option value="player">{t('table.edit.player')}</option>
+            <option value="private">{t('table.edit.private')}</option>
           </select>
           <Field
             value={x.label}
@@ -877,6 +896,7 @@ export default function SchemaPanel({
             <>
               <RuleEditor
                 rule={first}
+                cells
                 sets={setNames}
                 onChange={(r) =>
                   edit((d) => {
@@ -1126,7 +1146,7 @@ export default function SchemaPanel({
               d.areas[ai].tokens[i].y = y
             })
           )}
-          {tk.kind !== 'counter' && (
+          {tk.kind !== 'counter' && tk.kind !== 'note' && (
             <label>
               {t('table.edit.piece')}
               <Field
@@ -1146,6 +1166,19 @@ export default function SchemaPanel({
                       x.die = m[2] ? Number(m[2]) : 1
                     }
                   })
+                }
+              />
+            </label>
+          )}
+          {tk.kind === 'note' && (
+            <label>
+              {t('table.edit.color')}
+              <Field
+                value={tk.ref.split(':')[1] ?? ''}
+                onCommit={(v) =>
+                  edit(
+                    (d) => (d.areas[ai].tokens[i].ref = v.trim() ? `@note:${v.trim()}` : '@note')
+                  )
                 }
               />
             </label>
@@ -1179,7 +1212,7 @@ export default function SchemaPanel({
             </>
           )}
           <label>
-            {t('table.edit.label')}
+            {t(tk.kind === 'note' ? 'table.edit.noteText' : 'table.edit.label')}
             <Field
               value={tk.label}
               onCommit={(v) => edit((d) => (d.areas[ai].tokens[i].label = v))}

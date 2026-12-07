@@ -77,6 +77,24 @@ describe('parseTableSchema', () => {
     expect(p.fills[0]).toMatchObject({ grid: 'griglia', from: 'sponsor', face: 'up' })
     expect(p.hands.map((h) => h.name)).toEqual(['Mano', 'Obiettivi'])
   })
+  it('reads private areas, writable cells and text markers, and writes them back', () => {
+    const src =
+      'area private "Scheda"\ngrid indizi 0,0 3x3 cell=20x10\ncell indizi all write\nnote 0,40 color=#fff "Sospetti"'
+    const h = parse(src)
+    expect(h.bad).toEqual([])
+    expect(h.areas[0].kind).toBe('private')
+    expect(h.areas[0].grids[0].rules[2][2].write).toBe(true)
+    expect(h.areas[0].tokens[0]).toMatchObject({
+      kind: 'note',
+      ref: '@note:#fff',
+      label: 'Sospetti'
+    })
+    const back = schemaSource(h)
+    expect(back).toContain('area private "Scheda"')
+    expect(back).toContain('write')
+    expect(back).toContain('note 0,40 color=#fff "Sospetti"')
+    expect(parse(back).areas[0].grids[0].rules[0][0].write).toBe(true)
+  })
   it('reads and writes starting cards of a hand', () => {
     const h = parse('area player\nhand "Mano" others=none from=@produzioni count=3 from=@premi')
     expect(h.bad).toEqual([])

@@ -18,7 +18,7 @@ import {
 // mazzo intero (tutte le copie, mescolate e coperte) o una carta sola, scoperta.
 
 export interface TrayPick {
-  kind: 'deck' | 'card' | 'die' | 'counter' | 'bag'
+  kind: 'deck' | 'card' | 'die' | 'counter' | 'bag' | 'note'
   card: TableCard
   /** Le facce di un dado */
   faces?: TableCard[]
@@ -141,6 +141,10 @@ export default function TableTray({
             card: { set: `@counter:${color}`, row: 0 }
           })}
           {thumb(bagCard(color), t('table.bagHint'), { kind: 'bag', card: bagCard(color) })}
+          {thumb({ set: `@note:${color}`, row: 0 }, t('table.noteHint'), {
+            kind: 'note',
+            card: { set: `@note:${color}`, row: 0 }
+          })}
         </div>
         <div className="table-tray-cards table-tray-generic">
           {GENERIC_DICE.map((d) => {

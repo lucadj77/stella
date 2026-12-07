@@ -59,6 +59,7 @@ import {
   tableLayer,
   tableSources,
   type GameLayout,
+  type TableFrame,
   type TableTarget
 } from './start'
 
@@ -228,7 +229,13 @@ const Piece = memo(function Piece({
             templates={templates}
             project={project}
             value={piece.value}
-            label={piece.kind === 'counter' ? piece.label : undefined}
+            label={
+              piece.kind === 'counter'
+                ? piece.label
+                : piece.kind === 'note'
+                  ? piece.text
+                  : undefined
+            }
           />
           {selected && (
             <rect
@@ -423,17 +430,19 @@ export default function TableView({
     return row?.name || `${c.set} ${row?.id ?? c.row}`
   }
   const what = (p: TablePiece): string =>
-    p.kind === 'bag'
-      ? `${p.label || t('table.bag')} (${p.cards.length})`
-      : p.kind === 'counter'
-        ? `${p.label || t('table.shape.counter')} (${p.value ?? 0})`
-        : p.kind === 'die'
-          ? t('table.dieShows', { what: cardName(topCard(p)) })
-          : p.kind === 'deck'
-            ? t('table.deck', { name: p.label || topCard(p).set, n: p.cards.length })
-            : p.faceUp
-              ? cardName(topCard(p))
-              : t('table.faceDown')
+    p.kind === 'note'
+      ? `${t('table.shape.note')}${p.text ? ` «${p.text}»` : ''}`
+      : p.kind === 'bag'
+        ? `${p.label || t('table.bag')} (${p.cards.length})`
+        : p.kind === 'counter'
+          ? `${p.label || t('table.shape.counter')} (${p.value ?? 0})`
+          : p.kind === 'die'
+            ? t('table.dieShows', { what: cardName(topCard(p)) })
+            : p.kind === 'deck'
+              ? t('table.deck', { name: p.label || topCard(p).set, n: p.cards.length })
+              : p.faceUp
+                ? cardName(topCard(p))
+                : t('table.faceDown')
   /**
    * Dove sta un pezzo, per il log: la casella o lo snap point con nome, se no l'oggetto più grande
    * su cui è posato, se no l'area; per le aree dei giocatori si aggiunge di chi è
@@ -463,14 +472,194 @@ export default function TableView({
     if (target) return t('table.where.at', { name: target.name! + owner })
     return frame ? t('table.where.area', { name: frame.label }) : ''
   }
+
+  // ——— vista: zoom e spostamento ———
+  // la vista può essere unica o divisa in due riquadri (aree comuni e aree dei giocatori), ognuno
+  // con il suo zoom; i tasti e i pulsanti della vista valgono per il riquadro sotto il mouse
+  const [split, setSplit] = useState<'single' | 'rows' | 'cols'>(
+    () => (localStorage.getItem('stella.tableSplit') as 'rows' | 'cols' | null) ?? 'single'
+  )
+  const [ratio, setRatio] = useState(() => Number(localStorage.getItem('stella.tableRatio')) || 0.5)
+  useEffect(() => localStorage.setItem('stella.tableSplit', split), [split])
+  useEffect(() => localStorage.setItem('stella.tableRatio', String(ratio)), [ratio])
+  const panes = split === 'single' ? [0] : [0, 1]
+  const [pane, setPaneState] = useState(0)
+  const paneRef = useRef(0)
+  const setPane = (i: number): void => {
+    paneRef.current = i
+    setPaneState(i)
+  }
+  const active = Math.min(pane, panes.length - 1)
+  const stages = useRef<(HTMLDivElement | null)[]>([])
+  const svgs = useRef<(SVGSVGElement | null)[]>([])
+  const panesBox = useRef<HTMLDivElement>(null)
+  const [rooms, setRooms] = useState([
+    { w: 800, h: 600 },
+    { w: 800, h: 600 }
+  ])
+  useEffect(() => {
+    const obs = panes.map((i) => {
+      const el = stages.current[i]
+      if (!el) return null
+      const measure = (): void =>
+        setRooms((r) => {
+          const next = [...r]
+          next[i] = { w: el.clientWidth, h: el.clientHeight }
+          return next
+        })
+      const ro = new ResizeObserver(measure)
+      ro.observe(el)
+      return ro
+    })
+    return () => obs.forEach((o) => o?.disconnect())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [split])
+  // chi guarda: l'amministratore vede tutto e sceglie la mano da mostrare; un giocatore la sua
+  // l'osservatore guarda e basta: non tocca il tavolo e delle mani vede quello che vedrebbe un altro
+  const [role, setRole] = useState<'admin' | 'observer' | number>('admin')
+  const [seat, setSeat] = useState(0)
+  const observer = role === 'observer'
+  useEffect(() => {
+    lookOnly.current = observer
+  }, [observer])
+  const player = typeof role === 'number' ? Math.min(role, players - 1) : null
+  const viewSeat = observer ? -1 : (player ?? Math.min(seat, players - 1))
+  /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
+  const otherHandBoxes = useMemo(() => {
+    if (!layout || !state) return []
+    const out: {
+      hand: (typeof layout.hands)[number]
+      x: number
+      y: number
+      w: number
+      h: number
+    }[] = []
+    // una riga per mano, una sotto l'altra, alta quanto le sue carte rimpicciolite
+    const next = new Map<number, number>()
+    for (const h of layout.hands.filter((x) => x.seat !== viewSeat)) {
+      const below = layout.frames.filter((f) => f.seat === h.seat)
+      if (!below.length) continue
+      const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
+      const y = next.get(h.seat) ?? f.y + f.h + 4
+      const sizes = state.pieces
+        .filter((p) => p.zone === h.zone)
+        .map((p) => pieceSize(topCard(p), sets, templates))
+      const w = sizes.reduce((n, z) => n + z.w * OTHER_HAND_SCALE + 1.5, 0)
+      const ch = Math.max(8, ...sizes.map((z) => z.h * OTHER_HAND_SCALE))
+      out.push({ hand: h, x: f.x, y, w: Math.max(w, 40), h: ch + 6 })
+      next.set(h.seat, y + ch + 8)
+    }
+    return out
+  }, [layout, state, viewSeat, sets, templates])
+  // le mani degli altri si vedono sotto le loro aree: la vista ne tiene conto
+  /**
+   * Le aree private che chi guarda non vede: degli altri giocatori e non mostrate da chi le
+   * possiede (l'amministratore vede tutto, l'osservatore nessuna); i pezzi dentro non si disegnano
+   */
+  const covered = useMemo(
+    () =>
+      (layout?.frames ?? []).filter(
+        (f) =>
+          f.hidden &&
+          role !== 'admin' &&
+          (observer || f.seat !== viewSeat) &&
+          !state?.revealed?.includes(f.hidden)
+      ),
+    [layout, role, observer, viewSeat, state?.revealed]
+  )
+  const coveredAt = (x: number, y: number): TableFrame | undefined =>
+    covered.find((f) => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h)
+  const inCovered = (p: TablePiece): boolean => !p.zone && !!coveredAt(p.x, p.y)
+  /** Il testo che si sta scrivendo: in una casella scrivibile (la sua chiave) o su un segnalino */
+  const [writing, setWriting] = useState<{
+    id: string
+    x: number
+    y: number
+    w: number
+    h: number
+    text: string
+  } | null>(null)
+  /** Doppio clic: si scrive nel segnalino di testo o nella casella scrivibile sotto il puntatore */
+  const startWriting = (e: React.MouseEvent): void => {
+    if (!state || !layout || observer || editing) return
+    const at = toTable(e.clientX, e.clientY)
+    // il segnalino di testo più in alto sotto il puntatore
+    const p = [...state.pieces]
+      .reverse()
+      .find(
+        (q) =>
+          q.kind === 'note' &&
+          !q.zone &&
+          Math.abs(at.x - q.x) <= q.w / 2 &&
+          Math.abs(at.y - q.y) <= q.h / 2
+      )
+    if (p) {
+      setWriting({
+        id: p.id,
+        x: p.x - p.w / 2,
+        y: p.y - p.h / 2,
+        w: p.w,
+        h: p.h,
+        text: p.text ?? ''
+      })
+      return
+    }
+    if (coveredAt(at.x, at.y)) return
+    const c = layout.targets.find(
+      (tg) => tg.key && at.x >= tg.x && at.x <= tg.x + tg.w && at.y >= tg.y && at.y <= tg.y + tg.h
+    )
+    if (c?.key)
+      setWriting({ id: c.key, x: c.x, y: c.y, w: c.w, h: c.h, text: state.writes?.[c.key] ?? '' })
+  }
+  const commitWriting = (text: string): void => {
+    if (!writing || !state) return
+    const now = pieceById(state, writing.id)?.text ?? state.writes?.[writing.id] ?? ''
+    if (text.trim() !== now) act({ type: 'write', id: writing.id, text: text.trim() })
+    setWriting(null)
+  }
   const log = useMemo(() => {
     if (!start) return []
     const lines: string[] = []
     let s = start
+    /** Dove sta una casella scrivibile, per il log: il suo nome e l'area */
+    const cellOf = (key: string): TableTarget | undefined =>
+      layout?.targets.find((tg) => tg.key === key)
+    const frameName = (hidden: string): string =>
+      layout?.frames.find((f) => f.hidden === hidden)?.label ?? ''
     for (const a of actions) {
       const p = pieceById(s, a.id)
       const after = applyAction(s, a)
-      if (a.type === 'spawn') {
+      // in un'area privata coperta per chi guarda non si dice cosa succede
+      const before = p && inCovered(p)
+      const q0 = pieceById(after, a.id)
+      const hiddenMove = before || (q0 && inCovered(q0))
+      if (a.type === 'reveal') {
+        lines.push(
+          t(a.shown ? 'table.move.reveal' : 'table.move.unreveal', {
+            who: a.by,
+            area: frameName(a.id)
+          })
+        )
+      } else if (a.type === 'write' && !p) {
+        const c = cellOf(a.id)
+        const f =
+          c &&
+          layout?.frames.find(
+            (x) => c.cx >= x.x && c.cx <= x.x + x.w && c.cy >= x.y && c.cy <= x.y + x.h
+          )
+        const where = c ? `${c.name}${f && f.seat !== null ? ` (${f.label})` : ''}` : a.id
+        lines.push(
+          c && coveredAt(c.cx, c.cy)
+            ? t('table.move.writeHidden', { who: a.by, where })
+            : a.text
+              ? t('table.move.write', { who: a.by, text: a.text, where })
+              : t('table.move.erase', { who: a.by, where })
+        )
+      } else if (hiddenMove) {
+        lines.push(t('table.move.hidden', { who: a.by }))
+      } else if (a.type === 'write' && p) {
+        lines.push(t('table.move.writeNote', { who: a.by, text: a.text }))
+      } else if (a.type === 'spawn') {
         const q = pieceById(after, a.id)
         const where = whereIs(after, a.id)
         if (q)
@@ -571,87 +760,7 @@ export default function TableView({
     }
     return lines
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, actions, catalog, layout])
-
-  // ——— vista: zoom e spostamento ———
-  // la vista può essere unica o divisa in due riquadri (aree comuni e aree dei giocatori), ognuno
-  // con il suo zoom; i tasti e i pulsanti della vista valgono per il riquadro sotto il mouse
-  const [split, setSplit] = useState<'single' | 'rows' | 'cols'>(
-    () => (localStorage.getItem('stella.tableSplit') as 'rows' | 'cols' | null) ?? 'single'
-  )
-  const [ratio, setRatio] = useState(() => Number(localStorage.getItem('stella.tableRatio')) || 0.5)
-  useEffect(() => localStorage.setItem('stella.tableSplit', split), [split])
-  useEffect(() => localStorage.setItem('stella.tableRatio', String(ratio)), [ratio])
-  const panes = split === 'single' ? [0] : [0, 1]
-  const [pane, setPaneState] = useState(0)
-  const paneRef = useRef(0)
-  const setPane = (i: number): void => {
-    paneRef.current = i
-    setPaneState(i)
-  }
-  const active = Math.min(pane, panes.length - 1)
-  const stages = useRef<(HTMLDivElement | null)[]>([])
-  const svgs = useRef<(SVGSVGElement | null)[]>([])
-  const panesBox = useRef<HTMLDivElement>(null)
-  const [rooms, setRooms] = useState([
-    { w: 800, h: 600 },
-    { w: 800, h: 600 }
-  ])
-  useEffect(() => {
-    const obs = panes.map((i) => {
-      const el = stages.current[i]
-      if (!el) return null
-      const measure = (): void =>
-        setRooms((r) => {
-          const next = [...r]
-          next[i] = { w: el.clientWidth, h: el.clientHeight }
-          return next
-        })
-      const ro = new ResizeObserver(measure)
-      ro.observe(el)
-      return ro
-    })
-    return () => obs.forEach((o) => o?.disconnect())
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [split])
-  // chi guarda: l'amministratore vede tutto e sceglie la mano da mostrare; un giocatore la sua
-  // l'osservatore guarda e basta: non tocca il tavolo e delle mani vede quello che vedrebbe un altro
-  const [role, setRole] = useState<'admin' | 'observer' | number>('admin')
-  const [seat, setSeat] = useState(0)
-  const observer = role === 'observer'
-  useEffect(() => {
-    lookOnly.current = observer
-  }, [observer])
-  const player = typeof role === 'number' ? Math.min(role, players - 1) : null
-  const viewSeat = observer ? -1 : (player ?? Math.min(seat, players - 1))
-  /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
-  const otherHandBoxes = useMemo(() => {
-    if (!layout || !state) return []
-    const out: {
-      hand: (typeof layout.hands)[number]
-      x: number
-      y: number
-      w: number
-      h: number
-    }[] = []
-    // una riga per mano, una sotto l'altra, alta quanto le sue carte rimpicciolite
-    const next = new Map<number, number>()
-    for (const h of layout.hands.filter((x) => x.seat !== viewSeat)) {
-      const below = layout.frames.filter((f) => f.seat === h.seat)
-      if (!below.length) continue
-      const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
-      const y = next.get(h.seat) ?? f.y + f.h + 4
-      const sizes = state.pieces
-        .filter((p) => p.zone === h.zone)
-        .map((p) => pieceSize(topCard(p), sets, templates))
-      const w = sizes.reduce((n, z) => n + z.w * OTHER_HAND_SCALE + 1.5, 0)
-      const ch = Math.max(8, ...sizes.map((z) => z.h * OTHER_HAND_SCALE))
-      out.push({ hand: h, x: f.x, y, w: Math.max(w, 40), h: ch + 6 })
-      next.set(h.seat, y + ch + 8)
-    }
-    return out
-  }, [layout, state, viewSeat, sets, templates])
-  // le mani degli altri si vedono sotto le loro aree: la vista ne tiene conto
+  }, [start, actions, catalog, layout, covered])
   const handRoom = layout
     ? Math.max(0, ...otherHandBoxes.map((b) => b.y + b.h + 4 - (layout.area.y + layout.area.h)))
     : 0
@@ -956,6 +1065,21 @@ export default function TableView({
             color: genericOf(pick.card)?.color ?? ''
           }
         })
+      } else if (pick.kind === 'note') {
+        act({
+          type: 'spawn',
+          id,
+          piece: {
+            kind: 'note',
+            cards: [pick.card],
+            ...size,
+            x: at.x,
+            y: at.y,
+            rotate: 0,
+            faceUp: true,
+            text: ''
+          }
+        })
       } else if (pick.kind === 'die' || pick.kind === 'counter') {
         act({
           type: 'spawn',
@@ -1126,6 +1250,7 @@ export default function TableView({
         ...(p.kind === 'deck' ? { cards: p.cards.length } : {}),
         ...(p.kind === 'die' ? { die: Math.floor((p.cards[0].row - 1) / p.cards.length) + 1 } : {}),
         ...(p.kind === 'counter' ? { value: p.value ?? 0 } : {}),
+        ...(p.kind === 'note' ? { text: p.text ?? '' } : {}),
         ...(p.label && (p.kind === 'counter' || p.kind === 'die' || p.kind === 'bag')
           ? { label: p.label }
           : {}),
@@ -1319,7 +1444,7 @@ export default function TableView({
       const y0 = Math.min(gesture.sy, gesture.y)
       const y1 = Math.max(gesture.sy, gesture.y)
       const inside = state.pieces
-        .filter((p) => !p.zone && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)
+        .filter((p) => !p.zone && !inCovered(p) && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)
         .map((p) => p.id)
       setSelected([...new Set([...gesture.base, ...inside])])
     }
@@ -1808,7 +1933,11 @@ export default function TableView({
   }
   const frames = layout?.frames ?? []
   const frameName = (f: (typeof frames)[number]): string =>
-    f.seat === null ? f.label || t('table.commonArea') : t('table.seat', { n: f.seat + 1 })
+    f.seat === null
+      ? f.label || t('table.commonArea')
+      : f.hidden
+        ? f.label
+        : t('table.seat', { n: f.seat + 1 })
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if ((e.target as HTMLElement).closest('input, select, textarea')) return
     if (editKey(e)) return
@@ -1829,7 +1958,7 @@ export default function TableView({
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && state) {
       e.preventDefault()
-      setSelected(state.pieces.filter((p) => !p.zone).map((p) => p.id))
+      setSelected(state.pieces.filter((p) => !p.zone && !inCovered(p)).map((p) => p.id))
       return
     }
     // ⌘C / Ctrl+C copia gli oggetti scelti, ⌘V / Ctrl+V li rimette sotto il mouse (copie nuove)
@@ -1964,11 +2093,12 @@ export default function TableView({
   // durante il trascinamento gli oggetti che si spostano stanno sopra a tutto
   const drawOrder = useMemo(() => {
     if (!state) return []
-    const onTable = state.pieces.filter((p) => !p.zone)
+    const onTable = state.pieces.filter((p) => !p.zone && !inCovered(p))
     if (gesture?.kind !== 'drag' || !gesture.moved) return onTable
     const moving = new Set(gesture.moving)
     return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
-  }, [state, gesture])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, gesture, covered])
   const [peekOther, setPeekOther] = useState<{ id: string; faceUp: boolean } | null>(null)
   const otherPiece = state && peekOther ? pieceById(state, peekOther.id) : undefined
   const peek = otherPiece
@@ -2275,6 +2405,7 @@ export default function TableView({
                 'piece',
                 'die',
                 'counter',
+                'note',
                 'snap',
                 'hand'
               ] as const
@@ -2333,6 +2464,22 @@ export default function TableView({
                 {t('table.newGame')}
               </button>
             )}
+            {!observer &&
+              (layout?.frames ?? [])
+                .filter((f) => f.hidden && f.seat === viewSeat)
+                .map((f) => {
+                  const shown = !!state?.revealed?.includes(f.hidden!)
+                  return (
+                    <button
+                      key={f.hidden}
+                      aria-pressed={shown}
+                      title={t('table.revealHint')}
+                      onClick={() => act({ type: 'reveal', id: f.hidden!, shown: !shown })}
+                    >
+                      {t(shown ? 'table.unrevealButton' : 'table.revealButton', { area: f.label })}
+                    </button>
+                  )
+                })}
           </>
         )}
         <span className="table-areas-sep" />
@@ -2445,6 +2592,7 @@ export default function TableView({
                         setPeekOther(null)
                       }}
                       onContextMenu={(e) => e.preventDefault()}
+                      onDoubleClick={startWriting}
                       className={gesture?.kind === 'pan' ? 'panning' : undefined}
                     >
                       {layers.bg.map(drawLayer)}
@@ -2455,7 +2603,7 @@ export default function TableView({
                             <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
                               {[
                                 f.label,
-                                f.seat !== null && handCount(f.seat)
+                                f.seat !== null && !f.hidden && handCount(f.seat)
                                   ? t('table.handCount', { n: handCount(f.seat) })
                                   : ''
                               ]
@@ -2489,6 +2637,23 @@ export default function TableView({
                           />
                         ) : null
                       )}
+                      {layout?.targets.map((c, i) => {
+                        const text = c.key && state?.writes?.[c.key]
+                        if (!text || writing?.id === c.key || coveredAt(c.cx, c.cy)) return null
+                        return (
+                          <text
+                            key={`w${i}`}
+                            className="table-write"
+                            x={c.cx}
+                            y={c.cy}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fontSize={Math.min(c.h * 0.4, (c.w * 1.7) / text.length)}
+                          >
+                            {text}
+                          </text>
+                        )
+                      })}
                       {drawOrder.map((p) => {
                         const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
                         const lead = drag && pieceById(state!, drag.id)
@@ -2509,6 +2674,43 @@ export default function TableView({
                         )
                       })}
                       {notes && layers.notes.map(drawLayer)}
+                      {covered.map((f) => (
+                        <g key={f.hidden} className="table-covered">
+                          <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                          <text
+                            x={f.x + f.w / 2}
+                            y={f.y + f.h / 2}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fontSize={Math.min(8, f.w / 12)}
+                          >
+                            🔒 {t('table.covered')}
+                          </text>
+                        </g>
+                      ))}
+                      {writing && (
+                        <foreignObject
+                          x={writing.x}
+                          y={writing.y}
+                          width={writing.w}
+                          height={writing.h}
+                        >
+                          <input
+                            className="table-write-input"
+                            autoFocus
+                            defaultValue={writing.text}
+                            maxLength={200}
+                            style={{ fontSize: Math.min(writing.h * 0.4, 8) }}
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => {
+                              e.stopPropagation()
+                              if (e.key === 'Enter') commitWriting(e.currentTarget.value)
+                              else if (e.key === 'Escape') setWriting(null)
+                            }}
+                            onBlur={(e) => commitWriting(e.currentTarget.value)}
+                          />
+                        </foreignObject>
+                      )}
                       {gesture?.kind === 'box' && (
                         <rect
                           className="table-box"
@@ -2689,7 +2891,13 @@ export default function TableView({
                   templates={templates}
                   project={meta}
                   value={peek.value}
-                  label={peek.kind === 'counter' ? peek.label : undefined}
+                  label={
+                    peek.kind === 'counter'
+                      ? peek.label
+                      : peek.kind === 'note'
+                        ? peek.text
+                        : undefined
+                  }
                 />
               </svg>
             ) : (

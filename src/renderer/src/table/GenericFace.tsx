@@ -169,6 +169,32 @@ export function GenericFace({
           </text>
         </g>
       )
+    case 'note':
+      // un cartellino su cui si scrive: il testo si stringe per starci
+      return (
+        <g>
+          <rect
+            x={0.3}
+            y={0.3}
+            width={w - 0.6}
+            height={h - 0.6}
+            rx={1.5}
+            fill={g.color || '#fff8d6'}
+            {...EDGE}
+          />
+          <text
+            x={w / 2}
+            y={h / 2}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={Math.min(h * 0.45, (w * 1.7) / Math.max(1, (label ?? '').length))}
+            fill={inkOn(g.color || '#fff8d6')}
+            opacity={label ? 1 : 0.45}
+          >
+            {label || '✎'}
+          </text>
+        </g>
+      )
     case 'bag':
       // un sacchetto chiuso da un laccio
       return (

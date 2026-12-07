@@ -218,6 +218,8 @@ export function genericSize(c: TableCard): { w: number; h: number } | null {
       return { w: 18, h: 18 }
     case 'counter':
       return { w: 24, h: 18 }
+    case 'note':
+      return { w: 36, h: 14 }
     case 'bag':
       return { w: BAG_SIZE, h: BAG_SIZE }
     default:
@@ -274,6 +276,20 @@ export function tokenInit(
       ...(t.label ? { label: t.label } : {})
     }
   }
+  if (t.kind === 'note') {
+    const card = { set: t.ref, row: 0 }
+    const size = pieceSize(card, sets, templates)
+    return {
+      kind: 'note',
+      card,
+      x: t.x + size.w / 2,
+      y: t.y + size.h / 2,
+      ...size,
+      rotate: 0,
+      faceUp: true,
+      text: t.label
+    }
+  }
   let faces: TableCard[]
   if (t.kind === 'piece') faces = [{ set: t.ref, row: 0 }]
   else if (t.ref.startsWith('@')) {
@@ -311,6 +327,8 @@ export interface TableTarget extends Box {
   cell: boolean
   /** Come si chiama nel log: `Mercato 1,2`, l'etichetta dello snap point o della zona */
   name?: string
+  /** Casella scrivibile: la chiave del suo testo (`<area>:<posto o c>:<griglia>:<r>,<c>`) */
+  key?: string
 }
 
 /** Una parte dello schema disegnata fissa, spostata dove sta la sua area */
@@ -325,7 +343,12 @@ export interface TableFrame extends Box {
   label: string
   /** Posto del giocatore, da 0; null per l'area comune */
   seat: number | null
+  /** Area privata: la chiave per mostrarla (`private:<area>:<posto>`) */
+  hidden?: string
 }
+
+/** La chiave di un'area privata, per l'azione che la mostra */
+export const privateKey = (area: number, seat: number): string => `private:${area}:${seat}`
 
 export interface GameLayout {
   inits: PieceInit[]
@@ -443,7 +466,7 @@ export function layoutTable(
   // tutto centrato sulla fila più larga, così l'area comune resta in mezzo
   const placed: { area: TableArea; seat: number | null; dx: number; dy: number; box: Box }[] = []
   const rowW = (a: TableArea, b: Box): number =>
-    a.kind === 'player' ? players * b.w + (players - 1) * AREA_GAP : b.w
+    a.kind !== 'common' ? players * b.w + (players - 1) * AREA_GAP : b.w
   const W = Math.max(0, ...schema.areas.map((a, i) => rowW(a, bounds[i])))
   let y = 0
   schema.areas.forEach((a, i) => {
@@ -453,7 +476,7 @@ export function layoutTable(
     y += b.h + AREA_GAP
   })
   schema.areas.forEach((a, i) => {
-    if (a.kind !== 'player') return
+    if (a.kind === 'common') return
     const b = bounds[i]
     const x0 = (W - rowW(a, b)) / 2
     for (let seat = 0; seat < players; seat++)
@@ -476,7 +499,10 @@ export function layoutTable(
       w: box.w,
       h: box.h,
       seat,
-      label: seat === null ? area.label : [area.label, seatLabel(seat)].filter(Boolean).join(' · ')
+      label: seat === null ? area.label : [area.label, seatLabel(seat)].filter(Boolean).join(' · '),
+      ...(area.kind === 'private' && seat !== null
+        ? { hidden: privateKey(schema.areas.indexOf(area), seat) }
+        : {})
     })
     out.layers.push({ setup: area.setup, dx, dy })
     if (seat !== null)
@@ -543,7 +569,12 @@ export function layoutTable(
           rule,
           snap: g.snap,
           cell: true,
-          name: `${g.label || g.name} ${c.row + 1},${c.col + 1}`
+          name: `${g.label || g.name} ${c.row + 1},${c.col + 1}`,
+          ...(rule.write
+            ? {
+                key: `${schema.areas.indexOf(area)}:${seat ?? 'c'}:${g.name}:${c.row + 1},${c.col + 1}`
+              }
+            : {})
         })
       }
     }

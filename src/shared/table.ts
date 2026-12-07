@@ -58,7 +58,7 @@ export const genericDieFaces = (sides: number, color: string): TableCard[] =>
  * Un oggetto sul tavolo: una carta sola, una pila (mazzo) o una riserva di pezzi uguali, da cui
  * se ne prende uno alla volta
  */
-export type PieceKind = 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag'
+export type PieceKind = 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag' | 'note'
 
 export interface TablePiece {
   id: string
@@ -97,6 +97,8 @@ export interface TablePiece {
   color?: string
   /** Sacchetto: si pesca in ordine (l'ultimo entrato) invece che a caso */
   ordered?: boolean
+  /** Segnalino di testo: quello che c'è scritto */
+  text?: string
 }
 
 /** Misura di un sacchetto sul tavolo, in mm */
@@ -114,6 +116,10 @@ export interface TableState {
   pieces: TablePiece[]
   /** Numero del prossimo oggetto creato (carte prese da un mazzo) */
   nextId: number
+  /** Le aree private che chi le possiede ha mostrato agli altri: `private:<area>:<posto>` */
+  revealed?: string[]
+  /** Il testo scritto nelle caselle scrivibili: `<area>:<posto o c>:<griglia>:<r>,<c>` → testo */
+  writes?: Record<string, string>
 }
 
 /** Chi ha fatto l'azione, quando e con che numero */
@@ -177,6 +183,10 @@ export type TableAction = ActionHead &
     | { type: 'peek'; id: string }
     /** Il numero nuovo di un segnalino (contatore) */
     | { type: 'count'; id: string; value: number }
+    /** Un'area privata (`id` = `private:<area>:<posto>`) mostrata agli altri o nascosta di nuovo */
+    | { type: 'reveal'; id: string; shown: boolean }
+    /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
+    | { type: 'write'; id: string; text: string }
   )
 
 export type TableActionType = TableAction['type']
@@ -215,6 +225,8 @@ export interface PieceInit {
   /** Dado: tutte le facce (card è quella in alto); segnalino: il numero iniziale */
   faces?: TableCard[]
   value?: number
+  /** Segnalino di testo: il testo iniziale */
+  text?: string
 }
 
 /** Numeri a caso ripetibili dal seme (mulberry32) */
@@ -291,6 +303,7 @@ export function newTable(
     }
     if (p.kind === 'counter')
       return { ...base, kind: 'counter', cards: [p.card], value: p.value ?? 0 }
+    if (p.kind === 'note') return { ...base, kind: 'note', cards: [p.card], text: p.text ?? '' }
     if (p.kind === 'supply')
       return { ...base, kind: 'supply', cards: [p.card], count: p.count ?? null }
     if (p.kind === 'bag') {
@@ -429,6 +442,34 @@ export function moveEach(
 
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
+  if (a.type === 'reveal') {
+    const now = (s.revealed ?? []).filter((k) => k !== a.id)
+    return { ...s, revealed: a.shown ? [...now, a.id] : now }
+  }
+  if (a.type === 'write') {
+    const p = pieceById(s, a.id)
+    const text = a.text.slice(0, 200)
+    if (p)
+      return p.kind === 'note'
+        ? { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, text } : q)) }
+        : s
+    const writes = { ...s.writes }
+    if (text) writes[a.id] = text
+    else delete writes[a.id]
+    return { ...s, writes }
+  }
+  const next = applyPieceAction(s, a)
+  // le azioni sui pezzi non toccano aree mostrate e caselle scritte
+  if (next === s || (next.revealed === s.revealed && next.writes === s.writes)) return next
+  return {
+    ...next,
+    ...(s.revealed ? { revealed: s.revealed } : {}),
+    ...(s.writes ? { writes: s.writes } : {})
+  }
+}
+
+function applyPieceAction(s: TableState, a: TableAction): TableState {
+  if (a.type === 'reveal' || a.type === 'write') return s
   if (a.type === 'spawn') {
     if (s.pieces.some((p) => p.id === a.id)) return s
     const n = Number(a.id.replace(/^p/, ''))

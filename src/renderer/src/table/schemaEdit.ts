@@ -184,6 +184,7 @@ export type NewKind =
   | 'piece'
   | 'die'
   | 'counter'
+  | 'note'
   | 'snap'
   | 'hand'
 
@@ -269,10 +270,17 @@ export function addElement(
     })
     return { schema: next, ref: { area, kind: 'bag', index: a.bags.length - 1 } }
   }
-  if (kind === 'piece' || kind === 'die' || kind === 'counter') {
+  if (kind === 'piece' || kind === 'die' || kind === 'counter' || kind === 'note') {
     a.tokens.push({
       kind,
-      ref: kind === 'piece' ? `@pawn:${color}` : kind === 'die' ? '@d6:white' : `@counter:${color}`,
+      ref:
+        kind === 'piece'
+          ? `@pawn:${color}`
+          : kind === 'die'
+            ? '@d6:white'
+            : kind === 'note'
+              ? '@note'
+              : `@counter:${color}`,
       die: 1,
       x,
       y,

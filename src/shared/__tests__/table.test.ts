@@ -437,6 +437,42 @@ describe('arranging in rows', () => {
   })
 })
 
+describe('private areas and writing', () => {
+  const head = { n: 1, at: '', by: 'Luca' }
+  const s0 = newTable([], () => [], 1)
+  it('remembers which private areas are shown', () => {
+    let s = applyAction(s0, { ...head, type: 'reveal', id: 'private:1:0', shown: true })
+    expect(s.revealed).toEqual(['private:1:0'])
+    s = applyAction(s, { ...head, type: 'reveal', id: 'private:1:0', shown: false })
+    expect(s.revealed).toEqual([])
+  })
+  it('writes in cells and on text markers, and keeps the writing through piece actions', () => {
+    let s = applyAction(s0, {
+      ...head,
+      type: 'spawn',
+      id: 'p1',
+      piece: {
+        kind: 'note',
+        cards: [{ set: '@note', row: 0 }],
+        x: 0,
+        y: 0,
+        w: 36,
+        h: 14,
+        rotate: 0,
+        faceUp: true,
+        text: ''
+      }
+    })
+    s = applyAction(s, { ...head, type: 'write', id: '0:1:indizi:1,2', text: 'X' })
+    s = applyAction(s, { ...head, type: 'write', id: 'p1', text: 'Mostarda' })
+    s = applyAction(s, { ...head, type: 'move', id: 'p1', x: 10, y: 10 })
+    expect(s.writes).toEqual({ '0:1:indizi:1,2': 'X' })
+    expect(pieceById(s, 'p1')!.text).toBe('Mostarda')
+    s = applyAction(s, { ...head, type: 'write', id: '0:1:indizi:1,2', text: '' })
+    expect(s.writes).toEqual({})
+  })
+})
+
 describe('hands', () => {
   const card = (row: number, x: number, w = 70): PieceInit => ({
     kind: 'card',

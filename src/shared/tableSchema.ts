@@ -19,6 +19,8 @@ export interface CellRule {
   /** Bloccata: il pezzo prende la rotazione della casella e non si gira */
   locked: boolean
   tags: string[]
+  /** Ci si scrive un testo breve (doppio clic), per prendere appunti */
+  write?: boolean
 }
 
 export interface TableGrid {
@@ -75,7 +77,8 @@ export interface TableBag {
 
 /** Un pezzo che non è una carta: generico (pedina, cubetto…), dado o segnalino */
 export interface TableToken {
-  kind: 'piece' | 'die' | 'counter'
+  /** note: un segnalino di testo, con il testo in `label` */
+  kind: 'piece' | 'die' | 'counter' | 'note'
   /**
    * piece: `@cube:red`; die: `@d6:white` o il set del progetto; counter: `@counter:<colore>`
    */
@@ -129,7 +132,8 @@ export interface TableHand {
   deals?: { from: string; count: number }[]
 }
 
-export type AreaKind = 'common' | 'player'
+/** private: come player, ma chi non la possiede la vede coperta finché non la mostra */
+export type AreaKind = 'common' | 'player' | 'private'
 
 export interface TableArea {
   kind: AreaKind
@@ -197,6 +201,10 @@ function ruleOption(rule: CellRule, key: string, value: string): boolean {
   } else if (key === 'rotate') {
     if (value !== 'locked' && value !== 'free') return false
     rule.locked = value === 'locked'
+  } else if (key === 'write') {
+    if (value !== 'yes' && value !== 'no') return false
+    if (value === 'yes') rule.write = true
+    else delete rule.write
   } else if (key === 'tag' || key === 'tags') {
     rule.tags = value
       .split(',')
@@ -316,7 +324,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     }
     if (head === 'area') {
       const kind = plain[0]?.toLowerCase()
-      if ((kind !== 'common' && kind !== 'player') || plain.length !== 1) return bad()
+      if ((kind !== 'common' && kind !== 'player' && kind !== 'private') || plain.length !== 1)
+        return bad()
       area = newArea(kind, label)
       out.areas.push(area)
       return
@@ -406,11 +415,13 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       current().snaps.push({ x: num(p[1]), y: num(p[2]), rotate, rule, label })
       return
     }
-    if (head === 'piece' || head === 'die' || head === 'counter') {
+    if (head === 'piece' || head === 'die' || head === 'counter' || head === 'note') {
       const [first, ...more] = plain
       const t: TableToken = { kind: head, ref: '', die: 1, x: 0, y: 0, value: 0, label }
-      const at = head === 'counter' ? first : more.shift()
-      if (head !== 'counter') {
+      const loose = head === 'counter' || head === 'note'
+      const at = loose ? first : more.shift()
+      if (head === 'note') t.ref = '@note'
+      else if (head !== 'counter') {
         const g = genericRef(first ?? '')
         if (g && (head === 'die') !== /^@d\d/.test(g)) return bad()
         if (g) t.ref = g
@@ -429,7 +440,7 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         const kv = /^([a-z]+)=(.+)$/i.exec(o)
         const key = kv?.[1].toLowerCase()
         if (key === 'value' && /^-?\d+$/.test(kv![2])) t.value = Number(kv![2])
-        else if (key === 'color' && head === 'counter') t.ref = `@counter:${kv![2]}`
+        else if (key === 'color' && loose) t.ref = `@${head}:${kv![2]}`
         else return bad()
       }
       current().tokens.push(t)
@@ -554,8 +565,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       bad()
       continue
     }
-    const specs = rest.filter((s) => !s.includes('='))
-    const opts = rest.filter((s) => s.includes('='))
+    // `write` da solo è un'opzione, non una casella
+    const isOpt = (s: string): boolean => s.includes('=') || /^write$/i.test(s)
+    const specs = rest.filter((s) => !isOpt(s))
+    const opts = rest.filter(isOpt)
     const cells = parseCells(specs, grid.rows, grid.cols)
     if (!cells?.length) {
       bad()
@@ -566,7 +579,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const keys = new Set<string>()
       let ok = true
       for (const o of opts) {
-        const [key, value] = o.split('=')
+        // `write` da solo vale `write=yes`
+        const [key, value] = (/^write$/i.test(o) ? 'write=yes' : o).split('=')
         keys.add(key.toLowerCase().replace(/^tags$/, 'tag'))
         if (!ruleOption(changes, key.toLowerCase(), value)) ok = false
       }
@@ -580,6 +594,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (keys.has('face')) r.face = changes.face
         if (keys.has('rotate')) r.locked = changes.locked
         if (keys.has('tag')) r.tags = changes.tags
+        if (keys.has('write')) {
+          if (changes.write) r.write = true
+          else delete r.write
+        }
       }
     } else {
       let deck = ''
@@ -608,7 +626,7 @@ const refSet = (set: string): string => set.replace(/%/g, '%25').replace(/ /g, '
 
 /** Quello che serve per scrivere un pezzo del tavolo nello schema */
 export interface SchemaPiece {
-  kind: 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag'
+  kind: 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag' | 'note'
   set: string
   /** Riga della carta in cima, da 1 */
   row: number
@@ -626,6 +644,8 @@ export interface SchemaPiece {
   die?: number
   value?: number
   label?: string
+  /** Segnalino di testo: il testo */
+  text?: string
   /** Sacchetto: i pezzi dentro, raccolti per tipo, il colore e se si pesca in ordine */
   contents?: { set: string; row: number; count: number }[]
   color?: string
@@ -672,6 +692,9 @@ export function writeTableSchema(
             .concat(p.ordered ? ['shuffle=no'] : [])
             .join(' ') + caption
         )
+      } else if (p.kind === 'note') {
+        const color = p.set.split(':')[1]
+        lines.push(`note ${at}${color ? ` color=${color}` : ''}${quoted(p.text ?? '')}`)
       } else if (p.kind === 'counter') {
         const color = p.set.split(':')[1]
         lines.push(
@@ -701,6 +724,7 @@ function ruleText(rule: CellRule, base: CellRule): string {
   if (rule.face !== base.face) out.push(`face=${rule.face}`)
   if (rule.locked !== base.locked) out.push(`rotate=${rule.locked ? 'locked' : 'free'}`)
   if (rule.tags.join(',') !== base.tags.join(',')) out.push(`tag=${rule.tags.join(',')}`)
+  if (!!rule.write !== !!base.write) out.push(rule.write ? 'write' : 'write=no')
   return out.join(' ')
 }
 
@@ -768,7 +792,10 @@ function areaLines(a: TableArea): string[] {
   }
   for (const t of a.tokens) {
     const at = `${mm(t.x)},${mm(t.y)}`
-    if (t.kind === 'counter') {
+    if (t.kind === 'note') {
+      const color = t.ref.split(':')[1]
+      lines.push(`note ${at}${color ? ` color=${color}` : ''}${quoted(t.label)}`)
+    } else if (t.kind === 'counter') {
       const color = t.ref.split(':')[1]
       lines.push(
         `counter ${at}${t.value ? ` value=${t.value}` : ''}${color ? ` color=${color}` : ''}${quoted(t.label)}`
