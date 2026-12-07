@@ -80,11 +80,16 @@ export type TableAction = ActionHead &
     | { type: 'lower'; id: string }
     /**
      * Una carta posata su un mazzo va in cima; su una carta uguale di misura forma un mazzo; su
-     * una riserva dello stesso pezzo ci torna dentro
+     * una riserva dello stesso pezzo ci torna dentro; con `bottom` la carta va in fondo al mazzo
      */
-    | { type: 'stack'; id: string; onto: string }
+    | { type: 'stack'; id: string; onto: string; bottom?: boolean }
     /** Blocca o sblocca l'oggetto */
     | { type: 'lock'; id: string; locked: boolean }
+    /**
+     * Più carte e mazzi della stessa misura riuniti in un mazzo (G, come in Tabletop Simulator):
+     * resta al posto di `id`, con la sua faccia; gli altri vanno sopra nell'ordine dei livelli
+     */
+    | { type: 'group'; id: string; ids: string[] }
     /** Un oggetto nuovo preso dal vassoio dei componenti, con l'id che avrà */
     | { type: 'spawn'; id: string; piece: Omit<TablePiece, 'id'> }
     /** Nella mano (o in un'altra area nascosta) di un giocatore, in fondo; la carta si vede di fronte */
@@ -307,16 +312,21 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       const carried = riders(s, p).map((q) => ({ ...q, x: q.x + dx, y: q.y + dy }))
       const byId = new Map(carried.map((q) => [q.id, q]))
       const moved = { ...s, pieces: s.pieces.map((q) => byId.get(q.id) ?? q) }
-      // dalla mano al tavolo: la carta esce scoperta e dritta
-      const { zone, ...free } = p
-      const rotate = a.rotate ?? (zone ? 0 : p.rotate)
+      // dalla mano al tavolo: la carta esce con la rotazione che aveva in mano
+      const free: TablePiece = { ...p }
+      delete free.zone
+      const rotate = a.rotate ?? p.rotate
       return place(moved, { ...free, x: a.x, y: a.y, rotate }, carried)
     }
     case 'flip':
       // girare una pila la capovolge: la carta in fondo va in cima
       return place(s, { ...p, faceUp: !p.faceUp, cards: [...p.cards].reverse() })
-    case 'rotate':
-      return place(s, { ...p, rotate: (((p.rotate + a.deg) % 360) + 360) % 360 })
+    case 'rotate': {
+      const q = { ...p, rotate: (((p.rotate + a.deg) % 360) + 360) % 360 }
+      // in mano la carta resta al suo posto
+      if (p.zone) return { ...s, pieces: s.pieces.map((x) => (x.id === p.id ? q : x)) }
+      return place(s, q)
+    }
     case 'shuffle': {
       if (a.order.length !== p.cards.length) return s
       return place(s, { ...p, cards: a.order.map((k) => p.cards[k]) })
@@ -335,18 +345,43 @@ export function applyAction(s: TableState, a: TableAction): TableState {
         merged = { ...o, count: o.count == null ? null : o.count + 1 }
       } else {
         // la carta prende la faccia della pila su cui va
-        merged = { ...o, kind: 'deck', cards: [...o.cards, card] }
+        merged = { ...o, kind: 'deck', cards: a.bottom ? [card, ...o.cards] : [...o.cards, card] }
       }
       return {
         ...s,
         pieces: s.pieces.filter((q) => q.id !== p.id).map((q) => (q.id === o.id ? merged : q))
       }
     }
+    case 'group': {
+      const fits = (q: TablePiece): boolean =>
+        (q.kind === 'card' || q.kind === 'deck') &&
+        !q.zone &&
+        !q.locked &&
+        Math.abs(q.w - p.w) < 0.5 &&
+        Math.abs(q.h - p.h) < 0.5
+      if (!fits(p)) return s
+      const others = s.pieces.filter((q) => q.id !== p.id && a.ids.includes(q.id) && fits(q))
+      if (!others.length) return s
+      // ogni pila entra con le sue carte nello stesso verso del mazzo
+      const cards = others.flatMap((q) =>
+        q.faceUp === p.faceUp ? q.cards : [...q.cards].reverse()
+      )
+      const merged: TablePiece = { ...p, kind: 'deck', cards: [...p.cards, ...cards] }
+      const gone = new Set(others.map((q) => q.id))
+      return place({ ...s, pieces: s.pieces.filter((q) => !gone.has(q.id)) }, merged)
+    }
     case 'lock':
       return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...q, locked: a.locked } : q)) }
     case 'stow': {
       if (p.kind !== 'card' || p.locked) return s
-      const q: TablePiece = { ...p, zone: a.zone, faceUp: p.zone === a.zone ? p.faceUp : true }
+      const same = p.zone === a.zone
+      // entrando in mano la carta si scopre e si raddrizza
+      const q: TablePiece = {
+        ...p,
+        zone: a.zone,
+        faceUp: same ? p.faceUp : true,
+        rotate: same ? p.rotate : 0
+      }
       // al posto `index` tra le carte della stessa area, o in fondo
       const inZone = rest.filter((x) => x.zone === a.zone)
       const before = a.index !== undefined ? inZone[a.index] : undefined

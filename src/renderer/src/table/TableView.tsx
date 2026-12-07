@@ -56,6 +56,8 @@ const FIT_MARGIN = 20
 const DRAG_SLOP = 1
 /** Quanto scorre la vista a ogni pressione di W A S D o delle frecce, in pixel */
 const PAN_STEP = 60
+/** Il colore del piano quando nessuno ne sceglie un altro (come appare sul tema chiaro) */
+const DEFAULT_TABLE_COLOR = '#cbd9d1'
 /** Quanto ingrandisce la lente (Z tenuto) */
 const LENS_ZOOM = 2.5
 /** Larghezza della barra a destra in pixel: di base, minima e massima */
@@ -184,7 +186,7 @@ const Piece = memo(function Piece({
             textAnchor="middle"
             fontSize={4}
             fontWeight={600}
-            fill="#3a3a3c"
+            className="table-piece-name"
             style={{ pointerEvents: 'none' }}
           >
             {[piece.label, piece.kind === 'supply' ? (piece.count ?? '∞') : piece.cards.length]
@@ -307,12 +309,21 @@ export default function TableView({
           lines.push(t('table.move.reorder', { who, hand: zoneName(a.zone) }))
         else if (a.type === 'stack') {
           const o = pieceById(s, a.onto)
-          lines.push(t('table.move.stack', { who, what: what(p), onto: o ? what(o) : '' }))
+          lines.push(
+            t(a.bottom ? 'table.move.stackBottom' : 'table.move.stack', {
+              who,
+              what: what(p),
+              onto: o ? what(o) : ''
+            })
+          )
         } else if (a.type === 'lock')
           lines.push(t(a.locked ? 'table.move.lock' : 'table.move.unlock', { who, what: what(p) }))
         else if (a.type === 'arrange')
           lines.push(t('table.move.arrange', { who, n: a.places.length }))
-        else if (a.type === 'moveGroup')
+        else if (a.type === 'group') {
+          const q = pieceById(after, a.id)
+          lines.push(t('table.move.group', { who, n: a.ids.length, what: q ? what(q) : '' }))
+        } else if (a.type === 'moveGroup')
           lines.push(t('table.move.moveGroup', { who, what: what(p), n: a.ids.length - 1 }))
         else if (a.type === 'flip') {
           const q = pieceById(after, a.id)
@@ -513,7 +524,7 @@ export default function TableView({
       (at) => {
         const onto = stackOnto(p.id, at.x, at.y)
         act({ type: 'move', id: p.id, ...landing(topCard(p), at) })
-        if (onto) act({ type: 'stack', id: p.id, onto: onto.id })
+        if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: bHeld.current })
         setSelected([onto ? onto.id : p.id])
       },
       (index) => hand && act({ type: 'stow', id: p.id, zone: hand.zone, index })
@@ -584,7 +595,7 @@ export default function TableView({
         ...(p.kind === 'supply' ? { count: p.count ?? null } : {}),
         ...(p.kind === 'deck' ? { cards: p.cards.length } : {})
       }))
-    const body = writeTableSchema(pieces, players, t('table.title'))
+    const body = writeTableSchema(pieces, players, t('table.title'), tableColor ?? undefined)
     const name = await onSaveSchema(`# ${t('table.title')}\n\n\`\`\`table\n${body}\n\`\`\`\n`)
     if (name) setSaved(name)
   }
@@ -713,7 +724,7 @@ export default function TableView({
         const h = hot
         const tg = h && layout?.targets[h.index]
         const onto = stackOnto(gesture.id, gesture.x, gesture.y, gesture.moving)
-        if (onto) act({ type: 'stack', id: gesture.id, onto: onto.id })
+        if (onto) act({ type: 'stack', id: gesture.id, onto: onto.id, bottom: bHeld.current })
         else if (tg && h.ok && tg.snap)
           act({
             type: 'move',
@@ -779,9 +790,30 @@ export default function TableView({
     ps.forEach((p) => act({ type: 'lock', id: p.id, locked: on }))
   }
   const raise = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'raise', id: p.id }))
+  /** G: le carte e i mazzi scelti della stessa misura diventano un mazzo, al posto di quello più in basso */
+  const group = (ps: TablePiece[]): void => {
+    if (!state) return
+    const ids = ps
+      .filter((p) => !p.zone && (p.kind === 'card' || p.kind === 'deck'))
+      .map((p) => p.id)
+    const base = state.pieces.find((p) => ids.includes(p.id))
+    if (!base || ids.length < 2) return
+    act({ type: 'group', id: base.id, ids })
+    setSelected([base.id])
+  }
   // si porta sotto partendo dall'ultimo, così la selezione resta nel suo ordine
   const lower = (ps: TablePiece[]): void =>
     [...ps].reverse().forEach((p) => act({ type: 'lower', id: p.id }))
+  /** B: una carta posata su un mazzo (o sulla sua riserva) va in fondo alla pila; il resto scende di livello */
+  const toBottom = (ps: TablePiece[]): void => {
+    const loose: TablePiece[] = []
+    for (const p of ps) {
+      const onto = stackOnto(p.id, p.x, p.y)
+      if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: true })
+      else loose.push(p)
+    }
+    if (loose.length) lower(loose)
+  }
   const shuffle = (ps: TablePiece[]): void =>
     ps
       .filter((p) => p.kind === 'deck')
@@ -792,11 +824,45 @@ export default function TableView({
           order: shuffledOrder(p.cards.length, seededRandom(randomSeed()))
         })
       )
+  // il colore del piano: quello scelto qui (resta per la volta dopo), se no quello dello schema
+  const [ownColor, setOwnColor] = useState<string | null>(() =>
+    localStorage.getItem('stella.tableColor')
+  )
+  useEffect(() => {
+    if (ownColor) localStorage.setItem('stella.tableColor', ownColor)
+    else localStorage.removeItem('stella.tableColor')
+  }, [ownColor])
+  const tableColor = ownColor ?? layout?.color ?? null
+  // su un piano scuro le scritte delle aree diventano chiare
+  const darkTable = (() => {
+    const m = /^#([0-9a-f]{6})$/i.exec(tableColor ?? '')
+    if (!m) return false
+    const n = parseInt(m[1], 16)
+    return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 128
+  })()
   // larghezza della barra a destra, trascinando il bordo; resta per la volta dopo
   const [side, setSide] = useState(
     () => Number(localStorage.getItem('stella.tableSide')) || SIDE_DEFAULT
   )
   useEffect(() => localStorage.setItem('stella.tableSide', String(Math.round(side))), [side])
+  // B tenuto mentre si lascia una carta su un mazzo: va in fondo invece che in cima
+  const bHeld = useRef(false)
+  useEffect(() => {
+    const on = (e: KeyboardEvent): void => {
+      if (e.code === 'KeyB') bHeld.current = e.type === 'keydown'
+    }
+    const off = (): void => {
+      bHeld.current = false
+    }
+    window.addEventListener('keydown', on)
+    window.addEventListener('keyup', on)
+    window.addEventListener('blur', off)
+    return () => {
+      window.removeEventListener('keydown', on)
+      window.removeEventListener('keyup', on)
+      window.removeEventListener('blur', off)
+    }
+  }, [])
   // Maiusc tenuto: l'anteprima mostra l'altra faccia (solo a chi guarda)
   const [flipPeek, setFlipPeek] = useState(false)
   useEffect(() => {
@@ -933,10 +999,14 @@ export default function TableView({
     else if (k === 't') take(targets())
     else if (k === 'r') shuffle(targets())
     else if (k === 'u') raise(targets())
-    else if (k === 'b') lower(targets())
-    else if (k === 'h' && anyNotes) setNotes((v) => !v)
+    else if (k === 'b') {
+      // durante un trascinamento B decide solo dove va la carta lasciata su un mazzo
+      if (gesture?.kind === 'drag' || outDrag) return
+      toBottom(targets())
+    } else if (k === 'h' && anyNotes) setNotes((v) => !v)
     else if (k === 'c') setTray((v) => !v)
     else if (k === 'l') lock(targets())
+    else if (k === 'g') group(chosen)
     else if (/^[1-9]$/.test(k)) {
       // sopra un mazzo, una riserva o una carta (fuori da una selezione di più pezzi): in mano
       const h = state && hovered ? pieceById(state, hovered) : undefined
@@ -1085,13 +1155,18 @@ export default function TableView({
                 <button onClick={() => shuffle(chosen)}>{t('table.shuffle')}</button>
               </>
             )}
+            {chosen.filter((p) => p.kind !== 'supply').length > 1 && (
+              <button onClick={() => group(chosen)} title={t('table.groupHint')}>
+                {t('table.group')}
+              </button>
+            )}
             <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
               {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
             </button>
             <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
               {t('table.raise')}
             </button>
-            <button onClick={() => lower(chosen)} title={t('table.lowerHint')}>
+            <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
               {t('table.lower')}
             </button>
           </span>
@@ -1156,6 +1231,20 @@ export default function TableView({
             {t('table.newGame')}
           </button>
         )}
+        <span className="table-areas-sep" />
+        <label className="table-color" title={t('table.colorHint')}>
+          {t('table.color')}
+          <input
+            type="color"
+            value={tableColor ?? DEFAULT_TABLE_COLOR}
+            onChange={(e) => setOwnColor(e.target.value)}
+          />
+        </label>
+        {ownColor && (
+          <button onClick={() => setOwnColor(null)} title={t('table.colorResetHint')}>
+            {t('table.colorReset')}
+          </button>
+        )}
         {frames.length > 1 && (
           <>
             <span className="table-areas-sep" />
@@ -1171,7 +1260,11 @@ export default function TableView({
       </nav>
       <div className="table-body">
         <div className="table-main">
-          <div className="table-stage" ref={stage}>
+          <div
+            className={`table-stage${darkTable ? ' dark' : ''}`}
+            ref={stage}
+            style={tableColor ? { background: tableColor } : undefined}
+          >
             {!source ? (
               <p className="table-empty">{t('table.noSetup')}</p>
             ) : (
@@ -1301,26 +1394,34 @@ export default function TableView({
                 {handCards.map((p) => {
                   const c = topCard(p)
                   const { w, h } = pieceSize(c, sets, templates)
+                  // ruotata di 90° o 270° la carta occupa il posto di traverso
+                  const side = p.rotate % 180 !== 0
+                  const bw = side ? h : w
+                  const bh = side ? w : h
                   return (
                     <svg
                       key={p.id}
                       className={`table-hand-card${outDrag?.id === p.id ? ' lifted' : ''}`}
-                      viewBox={`0 0 ${w} ${h}`}
-                      style={{ aspectRatio: `${w} / ${h}` }}
+                      viewBox={`0 0 ${bw} ${bh}`}
+                      style={{ aspectRatio: `${bw} / ${bh}` }}
                       data-hand-piece={p.id}
                       onPointerDown={(e) => startFromHand(e, p)}
                       onPointerEnter={() => setHovered(p.id)}
                       onPointerLeave={() => setHovered(null)}
                     >
-                      <CardFace
-                        card={cardSource(c, p.faceUp)}
-                        w={w}
-                        h={h}
-                        sets={sets}
-                        templates={templates}
-                        project={meta}
-                        scale={1}
-                      />
+                      <g
+                        transform={`translate(${bw / 2} ${bh / 2}) rotate(${p.rotate}) translate(${-w / 2} ${-h / 2})`}
+                      >
+                        <CardFace
+                          card={cardSource(c, p.faceUp)}
+                          w={w}
+                          h={h}
+                          sets={sets}
+                          templates={templates}
+                          project={meta}
+                          scale={1}
+                        />
+                      </g>
                     </svg>
                   )
                 })}

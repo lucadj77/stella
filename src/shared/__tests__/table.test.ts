@@ -371,6 +371,15 @@ describe('hands', () => {
     expect(p.zone).toBeUndefined()
     expect(p).toMatchObject({ x: 300, y: 40, rotate: 0, faceUp: true })
   })
+  it('a card turned in the hand keeps its place and is played turned', () => {
+    let s = applyAction(start, { ...head(1), type: 'stow', id: 'p1', zone: 'hand:0:Mano' })
+    s = applyAction(s, { ...head(2), type: 'stow', id: 'p2', zone: 'hand:0:Mano' })
+    const order = s.pieces.map((p) => p.id)
+    s = applyAction(s, { ...head(3), type: 'rotate', id: 'p1', deg: 90 })
+    expect(s.pieces.map((p) => p.id)).toEqual(order)
+    s = applyAction(s, { ...head(4), type: 'move', id: 'p1', x: 300, y: 40 })
+    expect(pieceById(s, 'p1')).toMatchObject({ rotate: 90 })
+  })
 })
 
 describe('spawning from the tray', () => {
@@ -506,6 +515,23 @@ describe('putting a card back', () => {
     expect(pieceById(s, 'p3')).toBeUndefined()
     expect(topCard(pieceById(s, 'p1')!)).toEqual(taken)
     expect(pieceById(s, 'p1')!.cards).toHaveLength(3)
+  })
+  it('with bottom, the card goes to the bottom of the deck', () => {
+    let s = applyAction(start, { ...head(1), type: 'take', id: 'p1', x: 100, y: 0 })
+    const taken = pieceById(s, 'p3')!.cards[0]
+    s = applyAction(s, { ...head(2), type: 'stack', id: 'p3', onto: 'p1', bottom: true })
+    expect(pieceById(s, 'p1')!.cards[0]).toEqual(taken)
+    expect(topCard(pieceById(s, 'p1')!)).not.toEqual(taken)
+  })
+  it('G groups cards and decks of the same size into one deck', () => {
+    let s = applyAction(start, { ...head(1), type: 'take', id: 'p1', x: 100, y: 0 })
+    s = applyAction(s, { ...head(2), type: 'take', id: 'p1', x: 300, y: 0 })
+    // p1 è ormai una carta sola; p3 e p4 le prese; la riserva p2 resta fuori
+    s = applyAction(s, { ...head(3), type: 'group', id: 'p3', ids: ['p3', 'p4', 'p1', 'p2'] })
+    expect(pieceById(s, 'p3')).toMatchObject({ kind: 'deck', x: 100 })
+    expect(pieceById(s, 'p3')!.cards).toHaveLength(3)
+    expect(pieceById(s, 'p1')).toBeUndefined()
+    expect(pieceById(s, 'p2')!.count).toBe(2)
   })
   it('a piece goes back into its supply', () => {
     let s = applyAction(start, { ...head(1), type: 'take', id: 'p2', x: 100, y: 0 })

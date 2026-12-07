@@ -227,6 +227,8 @@ export interface GameLayout {
   hands: { seat: number; name: string; zone: string }[]
   /** Tutto il tavolo, in mm */
   area: Box
+  /** Il colore del piano scelto nello schema */
+  color?: string
 }
 
 /** La zona dei pezzi in un'area nascosta di un giocatore */
@@ -293,7 +295,8 @@ export function layoutTable(
     frames: [],
     targets: [],
     hands: [],
-    area: { x: 0, y: 0, w: 0, h: 0 }
+    area: { x: 0, y: 0, w: 0, h: 0 },
+    ...(schema.color ? { color: schema.color } : {})
   }
   // il riquadro di ogni area nelle sue coordinate
   const bounds = schema.areas.map((a) => {
@@ -316,20 +319,25 @@ export function layoutTable(
     const u = union(boxes) ?? { x: 0, y: 0, w: 60, h: 40 }
     return { x: u.x - AREA_PAD, y: u.y - AREA_PAD, w: u.w + AREA_PAD * 2, h: u.h + AREA_PAD * 2 }
   })
-  // dove va ogni copia di un'area: le comuni una sotto l'altra, poi una fila per i giocatori
+  // dove va ogni copia di un'area: le comuni una sotto l'altra, poi una fila per i giocatori;
+  // tutto centrato sulla fila più larga, così l'area comune resta in mezzo
   const placed: { area: TableArea; seat: number | null; dx: number; dy: number; box: Box }[] = []
+  const rowW = (a: TableArea, b: Box): number =>
+    a.kind === 'player' ? players * b.w + (players - 1) * AREA_GAP : b.w
+  const W = Math.max(0, ...schema.areas.map((a, i) => rowW(a, bounds[i])))
   let y = 0
   schema.areas.forEach((a, i) => {
     if (a.kind !== 'common') return
     const b = bounds[i]
-    placed.push({ area: a, seat: null, dx: -b.x, dy: y - b.y, box: b })
+    placed.push({ area: a, seat: null, dx: (W - b.w) / 2 - b.x, dy: y - b.y, box: b })
     y += b.h + AREA_GAP
   })
   schema.areas.forEach((a, i) => {
     if (a.kind !== 'player') return
     const b = bounds[i]
+    const x0 = (W - rowW(a, b)) / 2
     for (let seat = 0; seat < players; seat++)
-      placed.push({ area: a, seat, dx: seat * (b.w + AREA_GAP) - b.x, dy: y - b.y, box: b })
+      placed.push({ area: a, seat, dx: x0 + seat * (b.w + AREA_GAP) - b.x, dy: y - b.y, box: b })
     y += b.h + AREA_GAP
   })
 

@@ -4623,7 +4623,7 @@ export const it: Record<MessageKey, string> = {
   'table.log': 'Mosse',
   'table.noMoves': 'Ancora nessuna mossa.',
   'table.help':
-    "Trascina un pezzo per spostarlo (con tutti quelli scelti e quello che ci sta sopra); trascina sul tavolo per scegliere più pezzi, ⌘/Ctrl+clic per aggiungerne o toglierne uno, ⌘/Ctrl+A per tutti. Maiusc+trascina (o tasto destro/centrale) sposta il tavolo, la rotella fa lo zoom. Trascinando un mazzo o una riserva si prende il pezzo in cima, Alt+trascina sposta tutta la pila; una carta lasciata su un mazzo, su una carta della stessa misura o sulla sua riserva ci torna sopra. Una carta lasciata su pezzi più piccoli va sotto di loro. Con più pezzi scelti, 1-9 li dispone in quel numero di file. W A S D o le frecce scorrono la vista; Maiusc+1-9 fa lo zoom su un'area, Maiusc+0 su tutto il tavolo. Tieni premuto Z per una lente che segue il mouse.",
+    "Trascina un pezzo per spostarlo (con tutti quelli scelti e quello che ci sta sopra); trascina sul tavolo per scegliere più pezzi, ⌘/Ctrl+clic per aggiungerne o toglierne uno, ⌘/Ctrl+A per tutti. Maiusc+trascina (o tasto destro/centrale) sposta il tavolo, la rotella fa lo zoom. Trascinando un mazzo o una riserva si prende il pezzo in cima, Alt+trascina sposta tutta la pila; una carta lasciata su un mazzo, su una carta della stessa misura o sulla sua riserva ci torna sopra (in cima; tenendo B, o premendo B su una carta posata su un mazzo, va in fondo). Una carta lasciata su pezzi più piccoli va sotto di loro. Con più pezzi scelti, 1-9 li dispone in quel numero di file e G riunisce carte e mazzi in un mazzo. W A S D o le frecce scorrono la vista; Maiusc+1-9 fa lo zoom su un'area, Maiusc+0 su tutto il tavolo. Tieni premuto Z per una lente che segue il mouse.",
   'table.seed': 'Seme del mescolamento: {seed}',
   'table.you': 'Giocatore 1',
   'table.deck': 'mazzo {name} ({n} carte)',
@@ -4631,7 +4631,8 @@ export const it: Record<MessageKey, string> = {
   'table.raise': 'In cima (U)',
   'table.raiseHint': 'Porta sopra tutti gli altri pezzi, anche quelli più piccoli',
   'table.lower': 'Sotto (B)',
-  'table.lowerHint': 'Porta sotto tutti gli altri pezzi',
+  'table.lowerHint':
+    'Porta sotto tutti gli altri pezzi; una carta posata su un mazzo va in fondo al mazzo (lo stesso tenendo B mentre la lasci)',
   'table.showNotes': 'Mostra testi (H)',
   'table.hideNotes': 'Nascondi testi (H)',
   'table.notesHint':
@@ -4680,6 +4681,14 @@ export const it: Record<MessageKey, string> = {
   'table.peekOther': 'Altra faccia di {what}',
   'table.peekHint': "Tieni premuto Maiusc per vedere l'altra faccia (solo tu)",
   'table.move.stack': '{who} rimette {what} su {onto}',
+  'table.move.stackBottom': '{who} mette {what} in fondo a {onto}',
+  'table.group': 'Raggruppa (G)',
+  'table.groupHint': 'Riunisce in un mazzo le carte e i mazzi scelti della stessa misura',
+  'table.move.group': '{who} raggruppa {n} pezzi in {what}',
+  'table.color': 'Colore del tavolo',
+  'table.colorHint': 'Il colore del piano; Salva come schema lo scrive nello schema',
+  'table.colorReset': 'Colore dello schema',
+  'table.colorResetHint': 'Torna al colore scritto nello schema (o a quello predefinito)',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

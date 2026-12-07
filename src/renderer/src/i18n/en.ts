@@ -4566,7 +4566,7 @@ export const en = {
   'table.log': 'Moves',
   'table.noMoves': 'No moves yet.',
   'table.help':
-    'Drag a piece to move it (with everything chosen and what lies on it); drag on the table to choose several pieces, ⌘/Ctrl+click to add or remove one, ⌘/Ctrl+A for all. Shift+drag (or right/middle button) pans, the wheel zooms. Dragging a deck or a supply takes the top piece, Alt+drag moves the whole pile; a card dropped on a deck, on a card of the same size or on its supply goes back on it. A card dropped onto smaller pieces goes under them. With several pieces chosen, 1-9 arranges them in that many rows. W A S D or the arrows scroll the view; Shift+1-9 zooms on an area, Shift+0 on the whole table. Hold Z for a magnifier that follows the mouse.',
+    'Drag a piece to move it (with everything chosen and what lies on it); drag on the table to choose several pieces, ⌘/Ctrl+click to add or remove one, ⌘/Ctrl+A for all. Shift+drag (or right/middle button) pans, the wheel zooms. Dragging a deck or a supply takes the top piece, Alt+drag moves the whole pile; a card dropped on a deck, on a card of the same size or on its supply goes back on it (on top; holding B, or pressing B on a card lying on a deck, puts it at the bottom). A card dropped onto smaller pieces goes under them. With several pieces chosen, 1-9 arranges them in that many rows and G groups cards and decks into one deck. W A S D or the arrows scroll the view; Shift+1-9 zooms on an area, Shift+0 on the whole table. Hold Z for a magnifier that follows the mouse.',
   'table.seed': 'Shuffle seed: {seed}',
   'table.you': 'Player 1',
   'table.deck': 'deck {name} ({n} cards)',
@@ -4574,7 +4574,8 @@ export const en = {
   'table.raise': 'To top (U)',
   'table.raiseHint': 'Bring above every other piece, smaller ones too',
   'table.lower': 'To bottom (B)',
-  'table.lowerHint': 'Send under every other piece',
+  'table.lowerHint':
+    'Send under every other piece; a card lying on a deck goes to the bottom of the deck (hold B while dropping it does the same)',
   'table.showNotes': 'Show texts (H)',
   'table.hideNotes': 'Hide texts (H)',
   'table.notesHint':
@@ -4621,6 +4622,14 @@ export const en = {
   'table.peekOther': 'Other side of {what}',
   'table.peekHint': 'Hold Shift to see the other side (only you)',
   'table.move.stack': '{who} puts {what} back on {onto}',
+  'table.move.stackBottom': '{who} puts {what} at the bottom of {onto}',
+  'table.group': 'Group (G)',
+  'table.groupHint': 'Gather the chosen cards and decks of the same size into one deck',
+  'table.move.group': '{who} groups {n} pieces into {what}',
+  'table.color': 'Table color',
+  'table.colorHint': 'The color of the table top; Save as schema writes it in the schema',
+  'table.colorReset': 'Schema color',
+  'table.colorResetHint': 'Go back to the color set in the schema (or the default one)',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',

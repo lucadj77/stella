@@ -103,6 +103,14 @@ describe('parseCells', () => {
   })
 })
 
+describe('table color', () => {
+  it('reads it and writes it back', () => {
+    expect(parse('players 2\ncolor #2f6b4f').color).toBe('#2f6b4f')
+    expect(parse('color pink lemon').bad).toHaveLength(1)
+    expect(writeTableSchema([], 2, 'Table', '#123456')).toContain('color #123456')
+  })
+})
+
 describe('writeTableSchema', () => {
   it('writes the pieces from the top left corner, and reads back', () => {
     const text = writeTableSchema(

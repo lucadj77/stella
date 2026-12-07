@@ -10958,6 +10958,21 @@ button.wide {
   border-bottom: 1px solid var(--border);
 }
 
+.table-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-color input {
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+}
+
 .table-areas-sep {
   width: 1px;
   align-self: stretch;
@@ -11006,6 +11021,15 @@ button.wide {
   fill: #3a3a3c;
   font-weight: 600;
   pointer-events: none;
+}
+
+.table-piece-name {
+  fill: #3a3a3c;
+}
+
+.table-stage.dark .table-piece-name,
+.table-stage.dark .table-frame text {
+  fill: #f2f2f2;
 }
 
 .table-cell {

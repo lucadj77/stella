@@ -95,6 +95,8 @@ export interface TableArea {
 
 export interface TableSchema {
   players: { min: number; max: number }
+  /** Il colore del piano del tavolo (`color #2f6b4f`) */
+  color?: string
   areas: TableArea[]
   /** Righe che non si capiscono */
   bad: { from: number; to: number }[]
@@ -247,6 +249,12 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const max = m[2] ? Number(m[2]) : min
       if (min < 1 || max < min || max > 12) return bad()
       out.players = { min, max }
+      return
+    }
+    if (head === 'color' || head === 'colour') {
+      const c = plain[0] ?? ''
+      if (plain.length !== 1 || !/^(#[0-9a-f]{3}([0-9a-f]{3})?|[a-z]+)$/i.test(c)) return bad()
+      out.color = c
       return
     }
     if (head === 'area') {
@@ -476,8 +484,18 @@ export interface SchemaPiece {
  * Il blocco ```table che rimette i pezzi dove sono adesso, in un'area comune: carte, mazzi (di tutte
  * le carte del set non già sul tavolo) e riserve. Le coordinate sono l'angolo in alto a sinistra.
  */
-export function writeTableSchema(pieces: SchemaPiece[], players: number, label: string): string {
-  const lines = [`players ${players > 1 ? `1-${players}` : '1'}`, '', `area common "${label}"`]
+export function writeTableSchema(
+  pieces: SchemaPiece[],
+  players: number,
+  label: string,
+  color?: string
+): string {
+  const lines = [
+    `players ${players > 1 ? `1-${players}` : '1'}`,
+    ...(color ? [`color ${color}`] : []),
+    '',
+    `area common "${label}"`
+  ]
   if (pieces.length) {
     const x0 = Math.min(...pieces.map((p) => p.x - (p.rotate % 180 ? p.h : p.w) / 2))
     const y0 = Math.min(...pieces.map((p) => p.y - (p.rotate % 180 ? p.w : p.h) / 2))
