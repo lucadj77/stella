@@ -58,69 +58,113 @@ function Field({
 }
 
 const SHAPES = ['pawn', 'meeple', 'cube', 'disc'] as const
+const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as const
+/** Il colore del giocatore dell'area, sostituito per ogni posto */
+const SEAT_COLOR = '{color}'
+/** La riga del set con il numero del posto */
+const SEAT_ROW = '{seat}'
+
+/**
+ * La scelta di un colore: la tavolozza dei pezzi, il colore del giocatore (solo nelle aree dei
+ * giocatori) e, se c'è, il colore scritto a mano; vuoto = quello predefinito
+ */
+function ColorChoice({
+  value,
+  seat,
+  empty,
+  onChange
+}: {
+  value: string
+  /** L'elemento è in un'area di un giocatore: si può scegliere il suo colore */
+  seat: boolean
+  /** Il testo della scelta vuota; senza, il colore va sempre scelto */
+  empty?: string
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const known = PIECE_COLORS.includes(value) || value === SEAT_COLOR || (!value && empty)
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)}>
+      {empty !== undefined && <option value="">{empty}</option>}
+      {(seat || value === SEAT_COLOR) && (
+        <option value={SEAT_COLOR}>{t('table.edit.seatColor')}</option>
+      )}
+      {PIECE_COLORS.map((c) => (
+        <option key={c} value={c}>
+          {t(`table.color.${PIECE_COLOR_NAMES[c]}` as 'table.color.red')}
+        </option>
+      ))}
+      {!known && <option value={value}>{value || '—'}</option>}
+    </select>
+  )
+}
 
 /**
  * La scelta di un pezzo: un pezzo generico con il suo colore o una carta di un set; il campo di
- * testo accetta anche un riferimento scritto a mano (`biglietti/valore=2`)
+ * testo accetta anche un riferimento scritto a mano (`biglietti/valore=2`). In un'area di un
+ * giocatore si possono scegliere il suo colore e la riga con il suo numero.
  */
 function PiecePicker({
   value,
   names,
+  seat = false,
+  only,
   onChange
 }: {
   /** Come lo tiene lo schema: `@cube:red` o `Set/2` */
   value: string
   /** Le carte di ogni set, per riga (da 1) */
   names: Record<string, string[]>
+  seat?: boolean
+  /** Solo pezzi generici o solo carte */
+  only?: 'shapes' | 'cards'
   onChange(v: string): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const g = value.startsWith('@') ? value.slice(1).split(':') : null
-  const m = !g ? /^(.+?)\/(\d+)$/.exec(value) : null
+  const m = !g ? /^(.+?)\/(\d+|\{seat\})$/.exec(value) : null
   const set = g ? '' : decodeURIComponent((m?.[1] ?? value.split('/')[0]) || '')
-  const row = m ? Number(m[2]) : 0
+  const row = m ? m[2] : ''
   const source = g ? `@${g[0]}` : set
-  const color = g?.[1] ?? ''
+  const color = g?.slice(1).join(':') ?? ''
   const enc = (x: string): string => x.replace(/%/g, '%25').replace(/ /g, '%20')
+  const shapes = only !== 'cards'
+  const cards = only !== 'shapes'
   return (
     <div className="table-edit-picker">
       <select
         value={source}
         onChange={(e) => {
           const v = e.target.value
-          if (v.startsWith('@')) onChange(`${v}:${color || PIECE_COLORS[0]}`)
+          if (v.startsWith('@')) onChange(`${v}:${color || (seat ? SEAT_COLOR : PIECE_COLORS[0])}`)
           else onChange(`${enc(v)}/1`)
         }}
       >
         {!SHAPES.some((x) => `@${x}` === source) && !names[source] && (
           <option value={source}>{source || '—'}</option>
         )}
-        {SHAPES.map((x) => (
-          <option key={x} value={`@${x}`}>
-            {t(`table.shape.${x}`)}
-          </option>
-        ))}
-        {Object.keys(names).map((x) => (
-          <option key={x} value={x}>
-            {x}
-          </option>
-        ))}
-      </select>
-      {g && (
-        <select value={color} onChange={(e) => onChange(`@${g[0]}:${e.target.value}`)}>
-          {!PIECE_COLORS.includes(color) && <option value={color}>{color || '—'}</option>}
-          {PIECE_COLORS.map((c) => (
-            <option key={c} value={c}>
-              {t(`table.color.${PIECE_COLOR_NAMES[c]}` as 'table.color.red')}
+        {shapes &&
+          SHAPES.map((x) => (
+            <option key={x} value={`@${x}`}>
+              {t(`table.shape.${x}`)}
             </option>
           ))}
-        </select>
-      )}
+        {cards &&
+          Object.keys(names).map((x) => (
+            <option key={x} value={x}>
+              {x}
+            </option>
+          ))}
+      </select>
+      {g && <ColorChoice value={color} seat={seat} onChange={(c) => onChange(`@${g[0]}:${c}`)} />}
       {!g && names[set] && (
         <select value={row} onChange={(e) => onChange(`${enc(set)}/${e.target.value}`)}>
-          {!row && <option value={0}>{value.split('/').slice(1).join('/') || '—'}</option>}
+          {!row && <option value="">{value.split('/').slice(1).join('/') || '—'}</option>}
+          {(seat || row === SEAT_ROW) && (
+            <option value={SEAT_ROW}>{t('table.edit.seatRow')}</option>
+          )}
           {names[set].map((n, k) => (
-            <option key={k} value={k + 1}>
+            <option key={k} value={String(k + 1)}>
               {k + 1} · {n}
             </option>
           ))}
@@ -547,6 +591,7 @@ export default function SchemaPanel({
     if (!selected || !el) return <p className="muted table-help">{t('table.edit.nothing')}</p>
     const i = selected.index
     const ai = selected.area
+    const seat = el.kind !== 'common'
     const del = (
       <button
         className="danger"
@@ -615,6 +660,22 @@ export default function SchemaPanel({
                 />
                 {t('table.edit.faceDownItem')}
               </label>
+              {it.kind === 'card' && (
+                <PiecePicker
+                  value={it.card.replace(/[?&]side=(back|front)/, '')}
+                  names={names}
+                  seat={seat}
+                  only="cards"
+                  onChange={(v) =>
+                    edit((d) => {
+                      const target = d.areas[ai].setup.items[i]
+                      if (target.kind !== 'card') return
+                      const back = /[?&]side=back/.test(target.card)
+                      target.card = back ? `${v}${v.includes('?') ? '&' : '?'}side=back` : v
+                    })
+                  }
+                />
+              )}
             </>
           )}
           {it.kind === 'zone' && (
@@ -1045,6 +1106,7 @@ export default function SchemaPanel({
               <PiecePicker
                 value={s.card}
                 names={names}
+                seat={seat}
                 onChange={(v) => edit((d) => (d.areas[ai].supplies[k].card = v))}
               />
               <Field
@@ -1113,6 +1175,7 @@ export default function SchemaPanel({
           <PiecePicker
             value={s.card}
             names={names}
+            seat={seat}
             onChange={(v) => edit((d) => (d.areas[ai].supplies[i].card = v))}
           />
           <label>
@@ -1160,6 +1223,7 @@ export default function SchemaPanel({
               <PiecePicker
                 value={it.card}
                 names={names}
+                seat={seat}
                 onChange={(v) => edit((d) => (d.areas[ai].bags[i].items[k].card = v))}
               />
               <Field
@@ -1191,6 +1255,12 @@ export default function SchemaPanel({
           </button>
           <label>
             {t('table.edit.color')}
+            <ColorChoice
+              value={b.color}
+              seat={seat}
+              empty={t('table.edit.defaultColor')}
+              onChange={(c) => edit((d) => (d.areas[ai].bags[i].color = c))}
+            />
             <Field
               value={b.color}
               placeholder="#8a6d4b"
@@ -1249,9 +1319,60 @@ export default function SchemaPanel({
               />
             </label>
           )}
+          {tk.kind !== 'counter' &&
+            tk.kind !== 'note' &&
+            tk.ref.startsWith('@') &&
+            (/^@d\d/.test(tk.ref) ? (
+              <div className="table-edit-picker">
+                <select
+                  value={tk.ref.slice(1).split(':')[0]}
+                  onChange={(e) =>
+                    edit((d) => {
+                      const x = d.areas[ai].tokens[i]
+                      const c = x.ref.slice(1).split(':').slice(1).join(':')
+                      x.ref = `@${e.target.value}${c ? `:${c}` : ''}`
+                    })
+                  }
+                >
+                  {DICE.map((x) => (
+                    <option key={x} value={x}>
+                      {x}
+                    </option>
+                  ))}
+                </select>
+                <ColorChoice
+                  value={tk.ref.slice(1).split(':').slice(1).join(':')}
+                  seat={seat}
+                  empty={t('table.edit.defaultColor')}
+                  onChange={(c) =>
+                    edit((d) => {
+                      const x = d.areas[ai].tokens[i]
+                      const n = x.ref.slice(1).split(':')[0]
+                      x.ref = `@${n}${c ? `:${c}` : ''}`
+                    })
+                  }
+                />
+              </div>
+            ) : (
+              <PiecePicker
+                value={tk.ref}
+                names={names}
+                seat={seat}
+                only="shapes"
+                onChange={(v) => edit((d) => (d.areas[ai].tokens[i].ref = v))}
+              />
+            ))}
           {tk.kind === 'note' && (
             <label>
               {t('table.edit.color')}
+              <ColorChoice
+                value={tk.ref.split(':').slice(1).join(':')}
+                seat={seat}
+                empty={t('table.edit.defaultColor')}
+                onChange={(c) =>
+                  edit((d) => (d.areas[ai].tokens[i].ref = c ? `@note:${c}` : '@note'))
+                }
+              />
               <Field
                 value={tk.ref.split(':')[1] ?? ''}
                 onCommit={(v) =>
@@ -1298,6 +1419,14 @@ export default function SchemaPanel({
               </label>
               <label>
                 {t('table.edit.color')}
+                <ColorChoice
+                  value={tk.ref.split(':').slice(1).join(':')}
+                  seat={seat}
+                  empty={t('table.edit.defaultColor')}
+                  onChange={(c) =>
+                    edit((d) => (d.areas[ai].tokens[i].ref = c ? `@counter:${c}` : '@counter'))
+                  }
+                />
                 <Field
                   value={tk.ref.split(':')[1] ?? ''}
                   onCommit={(v) =>
@@ -1416,6 +1545,17 @@ export default function SchemaPanel({
           </label>
           <label>
             {t('table.edit.color')}
+            <ColorChoice
+              value={b.color ?? ''}
+              seat={seat}
+              empty={t('table.edit.defaultColor')}
+              onChange={(c) =>
+                edit((d) => {
+                  if (c) btn(d).color = c
+                  else delete btn(d).color
+                })
+              }
+            />
             <Field
               value={b.color ?? ''}
               onCommit={(v) =>

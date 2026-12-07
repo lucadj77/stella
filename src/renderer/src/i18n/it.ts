@@ -4666,6 +4666,9 @@ export const it: Record<MessageKey, string> = {
   'table.seatsHint':
     'Nome e colore di ogni giocatore: li usano i pulsanti delle aree, il log e le note',
   'table.seatName': 'Nome del giocatore {n}',
+  'table.edit.seatColor': 'Colore del giocatore',
+  'table.edit.seatRow': 'Numero del giocatore (riga 1, 2…)',
+  'table.edit.defaultColor': 'Predefinito',
   'table.seatColor': 'Colore del giocatore {n}',
   'table.turn.round': 'Round',
   'table.turn.notStarted': 'La partita ha i turni: iniziala quando siete pronti.',

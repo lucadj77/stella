@@ -216,6 +216,8 @@ export function addElement(
   const next = draft(s)
   const a = next.areas[area]
   if (!a) return { schema: s, ref: null }
+  // nell'area di un giocatore i pezzi nuovi prendono il suo colore
+  if (a.kind !== 'common') color = '{color}'
   const x = tenth(at.x)
   const y = tenth(at.y)
   const ref = set ? set.replace(/%/g, '%25').replace(/ /g, '%20') : null
