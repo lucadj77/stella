@@ -337,17 +337,19 @@ const Piece = memo(function Piece({
               {piece.label}
             </text>
           )}
-          {piece.kind === 'card' && piece.faceUp && !genericOf(top) && (
-            <CardWrites
-              card={top}
-              id={piece.id}
-              w={w}
-              writes={writes}
-              sets={sets}
-              templates={templates}
-              project={project}
-            />
-          )}
+          {(piece.kind === 'card' || (piece.kind === 'supply' && piece.count !== 0)) &&
+            piece.faceUp &&
+            !genericOf(top) && (
+              <CardWrites
+                card={top}
+                id={piece.id}
+                w={w}
+                writes={writes}
+                sets={sets}
+                templates={templates}
+                project={project}
+              />
+            )}
           {selected && (
             <rect
               x={-1.2}

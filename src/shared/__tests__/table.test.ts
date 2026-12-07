@@ -510,6 +510,28 @@ describe('private areas and writing', () => {
     s = applyAction(s, { ...head, type: 'write', id: '0:1:indizi:1,2', text: '' })
     expect(s.writes).toEqual({})
   })
+  it('moves what is written on a supply to the piece taken from it', () => {
+    let s = applyAction(s0, {
+      ...head,
+      type: 'spawn',
+      id: 'p1',
+      piece: {
+        kind: 'supply',
+        cards: [{ set: 'Sheet', row: 1 }],
+        x: 0,
+        y: 0,
+        w: 63,
+        h: 88,
+        rotate: 0,
+        faceUp: true,
+        count: 1
+      }
+    })
+    s = applyAction(s, { ...head, type: 'write', id: 'card:p1:grid:4', text: 'A' })
+    const nid = `p${s.nextId}`
+    s = applyAction(s, { ...head, type: 'take', id: 'p1', x: 5, y: 5 })
+    expect(s.writes).toEqual({ [`card:${nid}:grid:4`]: 'A' })
+  })
 })
 
 describe('hands', () => {

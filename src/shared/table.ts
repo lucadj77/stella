@@ -477,10 +477,20 @@ export function applyAction(s: TableState, a: TableAction): TableState {
   const next = applyPieceAction(s, a)
   // le azioni sui pezzi non toccano aree mostrate e caselle scritte
   if (next === s || (next.revealed === s.revealed && next.writes === s.writes)) return next
+  let writes = s.writes
+  // il foglio preso da una riserva si porta via quello che c'era scritto sopra
+  const from = a.type === 'take' ? pieceById(s, a.id) : undefined
+  if (from?.kind === 'supply' && writes && next.nextId > s.nextId) {
+    const old = `card:${from.id}:`
+    const to = `card:p${s.nextId}:`
+    writes = Object.fromEntries(
+      Object.entries(writes).map(([k, v]) => [k.startsWith(old) ? to + k.slice(old.length) : k, v])
+    )
+  }
   return {
     ...next,
     ...(s.revealed ? { revealed: s.revealed } : {}),
-    ...(s.writes ? { writes: s.writes } : {})
+    ...(writes ? { writes } : {})
   }
 }
 
