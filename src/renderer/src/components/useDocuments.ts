@@ -20,15 +20,23 @@ export interface DocumentActions {
 export function useDocuments(
   project: LoadedProject | null,
   setProject: (u: (p: LoadedProject | null) => LoadedProject | null) => void,
-  setError: (m: Message) => void
+  setError: (m: Message) => void,
+  /** I documenti (docs/*.md) o i tavoli di gioco (tables/*.table), che funzionano allo stesso modo */
+  field: 'documents' | 'tables' = 'documents'
 ): DocumentActions {
+  const save = (name: string, text: string, oldName?: string): Promise<void> =>
+    field === 'tables'
+      ? window.api.saveTable(name, text, oldName)
+      : window.api.saveDocument(name, text, oldName)
+  const del = (name: string): Promise<void> =>
+    field === 'tables' ? window.api.deleteTable(name) : window.api.deleteDocument(name)
   const timers = useRef(new Map<string, { timer: number; text: string }>())
   const set = (change: (docs: ProjectNote[]) => ProjectNote[]): void =>
-    setProject((p) => p && { ...p, documents: change(p.documents ?? []) })
+    setProject((p) => p && { ...p, [field]: change(p[field] ?? []) })
   const sorted = (docs: ProjectNote[]): ProjectNote[] =>
     [...docs].sort((a, b) => a.name.localeCompare(b.name))
   const write = (name: string, text: string): Promise<boolean> =>
-    window.api.saveDocument(name, text).then(
+    save(name, text).then(
       () => true,
       (e) => {
         setError(messageFromError(e))
@@ -42,7 +50,7 @@ export function useDocuments(
     return pending?.text
   }
   const free = (base: string): string => {
-    const names = new Set((project?.documents ?? []).map((d) => d.name))
+    const names = new Set((project?.[field] ?? []).map((d) => d.name))
     let name = base
     for (let i = 2; names.has(name); i++) name = `${base} ${i}`
     return name
@@ -67,9 +75,9 @@ export function useDocuments(
       return name
     },
     async rename(from, to) {
-      const text = cancel(from) ?? project?.documents?.find((d) => d.name === from)?.text ?? ''
+      const text = cancel(from) ?? project?.[field]?.find((d) => d.name === from)?.text ?? ''
       try {
-        await window.api.saveDocument(to, text, from)
+        await save(to, text, from)
       } catch (e) {
         setError(messageFromError(e))
         return false
@@ -79,12 +87,12 @@ export function useDocuments(
     },
     async remove(name) {
       cancel(name)
-      await window.api.deleteDocument(name).catch((e) => setError(messageFromError(e)))
+      await del(name).catch((e) => setError(messageFromError(e)))
       set((docs) => docs.filter((d) => d.name !== name))
     },
     async restore(base, text) {
       const name = free(base)
-      await window.api.saveDocument(name, text)
+      await save(name, text)
       set((docs) => sorted([...docs, { name, text }]))
       return name
     }

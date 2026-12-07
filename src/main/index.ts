@@ -17,7 +17,14 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { loadProject } from './project/load'
 import { saveTemplate, trashTemplate } from './project/templates'
-import { saveDocument, saveNote, trashDocument, trashNote } from './project/notes'
+import {
+  saveDocument,
+  saveNote,
+  saveTable,
+  trashDocument,
+  trashNote,
+  trashTable
+} from './project/notes'
 import { listTableGames, readTableGame, saveTableGame } from './project/tableGames'
 import {
   checkPlaytest,
@@ -529,6 +536,16 @@ function registerIpc(): void {
     await saveDocument(folder, name, text, oldName)
   })
 
+  ipcMain.handle('table:save', async (_, name: string, text: string, oldName?: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await saveTable(folder, name, text, oldName)
+  })
+  ipcMain.handle('table:delete', async (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await trashTable(folder, name)
+  })
   ipcMain.handle('table-game:list', async () => {
     const folder = getProjectFolder()
     return folder ? listTableGames(folder) : []

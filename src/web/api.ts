@@ -8,7 +8,14 @@ import { MessageError, msg } from '../shared/messages'
 import { browserViewable } from '../shared/viewable'
 import { loadProject } from '../main/project/load'
 import { saveTemplate, trashTemplate } from '../main/project/templates'
-import { saveDocument, saveNote, trashDocument, trashNote } from '../main/project/notes'
+import {
+  saveDocument,
+  saveNote,
+  saveTable,
+  trashDocument,
+  trashNote,
+  trashTable
+} from '../main/project/notes'
 import { listTableGames, readTableGame, saveTableGame } from '../main/project/tableGames'
 import { writeDocumentExport } from '../main/project/docExport'
 import { dropDeleted, listDeleted, readDeleted } from '../main/project/trash'
@@ -212,6 +219,8 @@ export const webApi: Api = {
   deleteNote: (name) => trashNote(projectFolder(), name),
   saveDocument: (name, text, oldName) => saveDocument(projectFolder(), name, text, oldName),
   deleteDocument: (name) => trashDocument(projectFolder(), name),
+  saveTable: (name, text, oldName) => saveTable(projectFolder(), name, text, oldName),
+  deleteTable: (name) => trashTable(projectFolder(), name),
   listTableGames: () => listTableGames(projectFolder()),
   readTableGame: (name) => readTableGame(projectFolder(), name),
   saveTableGame: (name, text) => saveTableGame(projectFolder(), name, text),

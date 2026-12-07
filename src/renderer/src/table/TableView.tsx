@@ -58,7 +58,6 @@ import {
   accepts,
   cardSource,
   gridCells,
-  replaceTableBlock,
   hasNotes,
   layoutFree,
   layoutSetup,
@@ -418,15 +417,21 @@ const randomIndex = (n: number): number => Math.floor(Math.random() * n)
 export default function TableView({
   project,
   onClose,
-  onSaveSchema,
-  onSaveDocument
+  onCreateTable,
+  onSaveTable,
+  onRenameTable,
+  initialTable
 }: {
   project: LoadedProject
   onClose(): void
-  /** Scrive lo schema del tavolo in un documento nuovo; dà il nome del documento */
-  onSaveSchema(text: string): Promise<string | null>
-  /** Riscrive un documento del progetto (l'editor dello schema salva il blocco ```table) */
-  onSaveDocument(name: string, text: string): void
+  /** Crea un tavolo nuovo (tables/<nome>.table) con un nome libero; dà il nome */
+  onCreateTable(text: string): Promise<string | null>
+  /** Riscrive un tavolo del progetto */
+  onSaveTable(name: string, text: string): void
+  /** Cambia nome a un tavolo del progetto; false se non si può */
+  onRenameTable(from: string, to: string): Promise<boolean>
+  /** Il tavolo da aprire: quello scelto nella colonna a sinistra */
+  initialTable?: string | null
 }): React.JSX.Element {
   const { t } = useI18n()
   const { sets, templates } = project
@@ -438,9 +443,36 @@ export default function TableView({
     }),
     [project.file.name, project.file.author, project.file.version]
   )
-  const sources = useMemo(() => tableSources(project.documents ?? []), [project.documents])
-  const [game, setGame] = useState(() => ({ source: 0, seed: randomSeed(), players: 0 }))
+  const sources = useMemo(
+    () => tableSources(project.documents ?? [], project.tables ?? []),
+    [project.documents, project.tables]
+  )
+  const [game, setGame] = useState(() => ({
+    source: Math.max(
+      0,
+      sources.findIndex((s) => s.kind === 'table' && s.doc === initialTable)
+    ),
+    seed: randomSeed(),
+    players: 0
+  }))
   const source = sources[game.source] ?? sources[0]
+  // l'elenco cambia (un tavolo nuovo, rinominato): si resta sullo stesso tavolo, senza ricominciare
+  const sourceKey = useRef<string | null>(null)
+  const keyOf = (s: (typeof sources)[number] | undefined): string =>
+    s ? `${s.kind}:${s.doc}:${s.index}` : ''
+  useEffect(() => {
+    const prev = sourceKey.current
+    const now = keyOf(sources[game.source])
+    if (prev && prev !== now) {
+      const i = sources.findIndex((s) => keyOf(s) === prev)
+      if (i >= 0 && i !== game.source) {
+        setGame((g) => ({ ...g, source: i }))
+        return
+      }
+    }
+    sourceKey.current = now
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sources, game.source])
   // ——— editor dello schema: lo schema in lavorazione sostituisce quello del documento ———
   const [editing, setEditing] = useState<TableSchema | null>(null)
   const [editHistory, setEditHistory] = useState<TableSchema[]>([])
@@ -627,7 +659,8 @@ export default function TableView({
     const same = sources.filter((x) => x.doc === s.doc && x.kind === s.kind).length > 1
     const n = same ? ` (${s.index + 1})` : ''
     if (s.kind === 'free') return t('table.sourceFree')
-    return t(s.kind === 'table' ? 'table.sourceTable' : 'table.sourceSetup', { doc: s.doc + n })
+    if (s.kind === 'table') return s.doc
+    return t('table.sourceSetup', { doc: s.doc + n })
   }
 
   // ——— nomi per il log ———
@@ -1535,7 +1568,7 @@ export default function TableView({
           : {})
       }))
     const body = writeTableSchema(pieces, players, t('table.title'), tableColor ?? undefined)
-    const name = await onSaveSchema(`# ${t('table.title')}\n\n\`\`\`table\n${body}\n\`\`\`\n`)
+    const name = await onCreateTable(body + '\n')
     if (name) setSaved(name)
   }
   useEffect(() => {
@@ -1860,6 +1893,8 @@ export default function TableView({
               areas: [{ ...emptySchema('').areas[0], setup: structuredClone(source.setup) }]
             }
           : emptySchema('')
+    // un tavolo appena creato non ha ancora aree: se ne parte con una comune
+    if (!schema.areas.length) schema.areas.push(emptySchema('').areas[0])
     setEditTarget(source.kind === 'table' ? { doc: source.doc, index: source.index } : null)
     setEditing(schema)
     setEditHistory([])
@@ -1905,13 +1940,10 @@ export default function TableView({
     const body = schemaSource(editing)
     let target = editTarget
     if (target) {
-      const doc = (project.documents ?? []).find((d) => d.name === target!.doc)
-      const text = doc && replaceTableBlock(doc.text, target.index, body)
-      if (text === null || text === undefined) return null
-      onSaveDocument(target.doc, text)
+      onSaveTable(target.doc, body + '\n')
       setSaved(target.doc)
     } else {
-      const name = await onSaveSchema(`# ${t('table.title')}\n\n\`\`\`table\n${body}\n\`\`\`\n`)
+      const name = await onCreateTable(body + '\n')
       if (!name) return null
       target = { doc: name, index: 0 }
       setEditTarget(target)
@@ -2649,6 +2681,32 @@ export default function TableView({
           </select>
         )}
         {sources.length === 1 && <span className="muted">{sourceName(sources[0])}</span>}
+        {source?.kind === 'table' && !editing && (
+          <input
+            key={source.doc}
+            className="table-name"
+            aria-label={t('tables.rename')}
+            title={t('tables.rename')}
+            defaultValue={source.doc}
+            onKeyDown={(e) => {
+              e.stopPropagation()
+              if (e.key === 'Enter') e.currentTarget.blur()
+              if (e.key === 'Escape') {
+                e.currentTarget.value = source.doc
+                e.currentTarget.blur()
+              }
+            }}
+            onBlur={(e) => {
+              const to = e.currentTarget.value.trim()
+              const input = e.currentTarget
+              if (to && to !== source.doc)
+                void onRenameTable(source.doc, to).then((ok) => {
+                  if (!ok) input.value = source.doc
+                })
+              else input.value = source.doc
+            }}
+          />
+        )}
         {range && range.max > range.min && (
           <label className="table-players">
             {t('table.players')}
@@ -2915,9 +2973,11 @@ export default function TableView({
             <button onClick={openEditor} title={t('table.edit.buttonHint')}>
               {t('table.edit.button')}
             </button>
-            <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
-              {t('table.saveSchema')}
-            </button>
+            {source?.kind !== 'table' && (
+              <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
+                {t('table.saveSchema')}
+              </button>
+            )}
             <button onClick={undo} disabled={!actions.length} title={t('table.undoHint')}>
               {t('table.undo')}
             </button>

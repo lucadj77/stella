@@ -77,6 +77,8 @@ project/
   notes/<name>.md        # project notes in Markdown, written by the user in the app
   playtest/<name>.md     # summary of a playtest recorded on Tabletop Simulator (+ .jsonl full log)
   docs/<name>.md         # documents of the game (rules, sell sheet…) in Markdown, see below
+  tables/<name>.table    # game tables (experimental): table schema lines, see below
+  games/<name>.json      # games saved on the game table (written by the app)
   assets/                # images (svg, png, webp, jpg), any subfolder
   assets/fonts/          # project fonts (ttf, otf, woff, woff2)
   assets/sources.json    # origin and license of imported icons and fonts (written by the app)
@@ -369,7 +371,7 @@ Run `docs` (or `check`) after writing: it lists the references that are not foun
 
 ### Game table schema (experimental)
 
-The game table (still behind the app's lab switch) is set up from a fenced ```` ```table ```` block in a document. It takes the setup lines above (`card`, `deck`, `row`, `hand`, `zone`, `shape`, `text`, `image`, `arrow`), with coordinates in mm from the top left of each area, plus these lines:
+The game table (still behind the app's lab switch) is set up from a file `tables/<name>.table` (one per table, plain text, the lines below without any fence; documents no longer hold table blocks). It takes the setup lines above (`card`, `deck`, `row`, `hand`, `zone`, `shape`, `text`, `image`, `arrow`), with coordinates in mm from the top left of each area, plus these lines:
 
 ```table
 players 2-4

@@ -48,30 +48,44 @@ import {
 // carte ha ogni mazzo. Le misure vengono dalla geometria dello schema, come nel documento.
 
 /**
- * Da dove parte il tavolo: uno schema del tavolo (```table) o uno schema della preparazione
- * (```setup) di un documento del progetto
+ * Da dove parte il tavolo: un tavolo del progetto (tables/<nome>.table, `doc` è il suo nome) o uno
+ * schema della preparazione (```setup) di un documento
  */
 export type TableSource = {
   doc: string
-  /** Quale schema di quel tipo nel documento, da 0 */
+  /** Quale schema della preparazione nel documento, da 0; 0 per i tavoli */
   index: number
 } & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema } | { kind: 'free' })
 
 /** Corpo delle didascalie in mm, come in un documento a 11 pt */
 export const TABLE_FONT = 3.4
 
-/** Tutti gli schemi del tavolo dei documenti, nell'ordine dei documenti */
-export function tableSources(docs: ProjectNote[]): TableSource[] {
-  const tables: TableSource[] = []
+/** Lo schema di un file tables/<nome>.table */
+export function tableFileSchema(text: string): TableSchema {
+  const lines = text.split('\n')
+  const starts: number[] = []
+  let at = 0
+  for (const l of lines) {
+    starts.push(at)
+    at += l.length + 1
+  }
+  return parseTableSchema(lines, starts)
+}
+
+/** I tavoli del progetto, poi gli schemi della preparazione dei documenti, poi il tavolo libero */
+export function tableSources(docs: ProjectNote[], files: ProjectNote[] = []): TableSource[] {
+  const tables: TableSource[] = files.map((f) => ({
+    doc: f.name,
+    index: 0,
+    kind: 'table',
+    schema: tableFileSchema(f.text)
+  }))
   const setups: TableSource[] = []
   for (const d of docs) {
     let index = 0
     for (const b of parseDocument(d.text))
       if (b.kind === 'setup' && b.items.length)
         setups.push({ doc: d.name, index: index++, kind: 'setup', setup: b })
-    tableBlocks(d.text).forEach((schema, i) =>
-      tables.push({ doc: d.name, index: i, kind: 'table', schema })
-    )
   }
   // prima gli schemi del tavolo, fatti apposta per giocare; in fondo il tavolo vuoto
   return [...tables, ...setups, { doc: '', index: 0, kind: 'free' }]

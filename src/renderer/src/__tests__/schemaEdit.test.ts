@@ -48,7 +48,11 @@ describe('schema editor', () => {
   })
   it('copies and pastes elements with their options, fills and supplies', () => {
     const s = parse(BASE)
-    const deck = copyElement(s, { area: 0, kind: 'item', index: 1 }, { x: 100, y: 0, w: 30, h: 40 })!
+    const deck = copyElement(
+      s,
+      { area: 0, kind: 'item', index: 1 },
+      { x: 100, y: 0, w: 30, h: 40 }
+    )!
     const a = pasteElement(s, deck, 0, 50, 0)
     expect(a.ref).toEqual({ area: 0, kind: 'item', index: 2 })
     expect(a.schema.areas[0].setup.items[2]).toMatchObject({ x: 150, y: 0, name: 'chars2' })

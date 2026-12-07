@@ -160,6 +160,7 @@ import {
   NotesIcon,
   PlaytestIcon,
   DocumentsIcon,
+  TablesIcon,
   CollapseAllIcon,
   AccordionIcon
 } from './components/icons'
@@ -550,6 +551,12 @@ function App(): React.JSX.Element {
   const [lab, setLab] = useState(() => localStorage.getItem('stella.lab') === '1')
   const [labNotice, setLabNotice] = useState<string | null>(null)
   const [tableOpen, setTableOpen] = useState(false)
+  /** Il tavolo da aprire, scelto nella colonna a sinistra */
+  const [tableStart, setTableStart] = useState<string | null>(null)
+  const openTable = (name: string | null): void => {
+    setTableStart(name)
+    setTableOpen(true)
+  }
   useEffect(() => {
     if (!labNotice) return undefined
     const id = setTimeout(() => setLabNotice(null), 3000)
@@ -1649,6 +1656,28 @@ function App(): React.JSX.Element {
   }
 
   const documents = useDocuments(project, setProject, setError)
+  const tables = useDocuments(project, setProject, setError, 'tables')
+  const newTable = async (): Promise<void> => {
+    const name = await tables.restore(t('tables.newName'), 'players 1-4\narea common\n')
+    openTable(name)
+  }
+  const tableMenu = (name: string): MenuItem[] => [
+    { label: t('tables.open'), onClick: () => openTable(name) },
+    {
+      label: t('sidebar.duplicate'),
+      onClick: () =>
+        void tables.restore(name, project?.tables?.find((x) => x.name === name)?.text ?? '')
+    },
+    'sep',
+    {
+      label: t('tables.delete'),
+      danger: true,
+      onClick: () =>
+        void confirmKey(t, 'tables.deleteConfirm', { name }, { danger: true }).then((ok) => {
+          if (ok) void tables.remove(name)
+        })
+    }
+  ]
   const openDocument = selected.kind === 'document' ? selected.name : null
   // i documenti seguono le rinomine (set, colonne, valori delle carte, livelli, variabili,
   // stili), da qualunque parte arrivino: modifica, annulla, file ricaricato
@@ -3196,6 +3225,13 @@ function App(): React.JSX.Element {
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
     ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
+    ...(lab
+      ? ([['tables', <TablesIcon key="tables" />, t('sidebar.tables')]] as [
+          string,
+          React.ReactNode,
+          string
+        ][])
+      : []),
     ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
     // compare dopo la prima registrazione
     ...(project?.playtests?.length
@@ -3548,6 +3584,50 @@ function App(): React.JSX.Element {
               </button>
             )}
           </SidebarSection>
+          {lab && (
+            <SidebarSection
+              id="tables"
+              icon={<TablesIcon />}
+              title={t('sidebar.tables')}
+              open={sectionOpen('tables')}
+              onToggle={(open) => toggleSection('tables', open)}
+              actions={
+                <button
+                  className="icon-btn"
+                  title={t('tables.new')}
+                  onClick={() => void newTable()}
+                >
+                  +
+                </button>
+              }
+            >
+              <ul>
+                {(project.tables ?? []).map((d) => (
+                  <li key={d.name}>
+                    <button
+                      title={t('tables.openHint')}
+                      onClick={() => openTable(d.name)}
+                      onContextMenu={(e) => contextMenu.open(e, tableMenu(d.name))}
+                    >
+                      <span>{d.name}</span>
+                    </button>
+                    <button
+                      className="icon-btn item-dup"
+                      title={t('app.more')}
+                      onClick={(e) => contextMenu.open(e, tableMenu(d.name))}
+                    >
+                      ⋯
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {!project.tables?.length && (
+                <button className="sidebar-add" onClick={() => void newTable()}>
+                  {t('tables.add')}
+                </button>
+              )}
+            </SidebarSection>
+          )}
           <SidebarSection
             id="notes"
             onManage={() => openManage('notes')}
@@ -4146,11 +4226,13 @@ function App(): React.JSX.Element {
                           <TableView
                             project={project}
                             onClose={() => setTableOpen(false)}
-                            onSaveSchema={(text) => documents.restore(t('table.title'), text)}
-                            onSaveDocument={(name, text) => {
-                              documents.change(name, text)
-                              documents.flush(name)
+                            initialTable={tableStart}
+                            onCreateTable={(text) => tables.restore(t('tables.newName'), text)}
+                            onSaveTable={(name, text) => {
+                              tables.change(name, text)
+                              tables.flush(name)
                             }}
+                            onRenameTable={(from, to) => tables.rename(from, to)}
                           />
                         )}
                         {labNotice && <div className="banner info lab-notice">{labNotice}</div>}
@@ -4265,10 +4347,7 @@ function App(): React.JSX.Element {
                               </button>
                             )}
                             {lab && (
-                              <button
-                                title={t('table.buttonHint')}
-                                onClick={() => setTableOpen(true)}
-                              >
+                              <button title={t('table.buttonHint')} onClick={() => openTable(null)}>
                                 {t('table.button')}
                               </button>
                             )}

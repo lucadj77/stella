@@ -13,7 +13,7 @@ import { PROJECT_FOLDERS } from './create'
 import { readSpreadsheet, xlsxLosses } from './spreadsheet'
 import { listAssets } from './assets'
 import { readProjectFonts } from './fonts'
-import { readDocuments, readNotes } from './notes'
+import { readDocuments, readNotes, readTables } from './notes'
 import { completeInterrupted, readPlaytests } from '../playtest/files'
 import { readSources } from '../library/sources'
 import { duplicateNames, normalizeTemplate } from '../../shared/model/normalize'
@@ -91,6 +91,7 @@ export async function loadProject(folder: string): Promise<LoadedProject> {
     sources: await readSources(folder),
     notes: await readNotes(folder),
     documents: await readDocuments(folder),
+    tables: await readTables(folder),
     playtests: await loadPlaytests(folder),
     dataFileLosses,
     warnings
