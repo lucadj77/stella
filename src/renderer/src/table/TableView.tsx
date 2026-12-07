@@ -77,6 +77,10 @@ const MAX_K = 12
 const FIT_MARGIN = 20
 /** Spostamento in mm sotto il quale un clic resta un clic */
 const DRAG_SLOP = 1
+/** Clic prolungato su un mazzo, una riserva o un sacchetto: dopo quanto si sceglie tutta la pila (ms) */
+const HOLD_MS = 400
+/** Pixel sullo schermo entro cui il puntatore può tremare durante il clic prolungato */
+const HOLD_SLOP = 4
 /** Quanto scorre la vista a ogni pressione di W A S D o delle frecce, in pixel */
 const PAN_STEP = 60
 /** Altezza delle carte nella mano, in pixel */
@@ -135,6 +139,10 @@ type Gesture =
       x: number
       y: number
       moved: boolean
+      /** Premuto su un mazzo, una riserva o un sacchetto: si aspetta di capire se è un clic
+       *  prolungato (tutta la pila) o un trascinamento rapido (il pezzo in cima). Punto di partenza
+       *  sullo schermo. */
+      pending?: { sx: number; sy: number }
     }
   | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number; k: number }
   /** Nell'editor dello schema: un elemento trascinato (indice nelle maniglie), in mm del tavolo */
@@ -1399,6 +1407,8 @@ export default function TableView({
   const [selected, setSelected] = useState<string[]>([])
   const [hovered, setHovered] = useState<string | null>(null)
   const [gesture, setGesture] = useState<Gesture>(null)
+  const holdTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(holdTimer.current), [])
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
     if (!state || e.button > 2) return
     if (editing) {
@@ -1440,10 +1450,26 @@ export default function TableView({
     const inGroup = selected.length > 1 && selected.includes(id)
     const fromBag = p.kind === 'bag' && p.cards.length > 0
     if (!e.altKey && !inGroup && (p.kind === 'deck' || p.kind === 'supply' || fromBag)) {
-      const nid = takenId(state)
-      act({ type: 'take', id, x: p.x, y: p.y, ...bagPick(p) })
-      id = nid
-      ids = [nid]
+      // si decide dopo: trascinando subito si prende il pezzo in cima, tenendo premuto si sceglie
+      // tutta la pila (come con Alt)
+      window.clearTimeout(holdTimer.current)
+      holdTimer.current = window.setTimeout(() => {
+        setGesture((g) => (g?.kind === 'drag' && g.pending ? { ...g, pending: undefined } : g))
+        setSelected([id])
+      }, HOLD_MS)
+      setGesture({
+        kind: 'drag',
+        id,
+        ids: [id],
+        moving: [id, ...riders(state, p).map((r) => r.id)],
+        dx: at.x - p.x,
+        dy: at.y - p.y,
+        x: p.x,
+        y: p.y,
+        moved: false,
+        pending: { sx: e.clientX, sy: e.clientY }
+      })
+      return
     }
     setSelected(ids)
     const moving = new Set(ids)
@@ -1480,6 +1506,29 @@ export default function TableView({
       setGesture({ ...gesture, x: at.x, y: at.y })
       return
     }
+    if (gesture.pending) {
+      // trascinamento rapido: si prende il pezzo in cima e si trascina quello
+      if (!state) return
+      const pd = gesture.pending
+      if (Math.hypot(e.clientX - pd.sx, e.clientY - pd.sy) <= HOLD_SLOP) return
+      window.clearTimeout(holdTimer.current)
+      const p = pieceById(state, gesture.id)
+      if (!p) return
+      const nid = takenId(state)
+      act({ type: 'take', id: p.id, x: p.x, y: p.y, ...bagPick(p) })
+      setSelected([nid])
+      setGesture({
+        ...gesture,
+        pending: undefined,
+        id: nid,
+        ids: [nid],
+        moving: [nid],
+        x: at.x - gesture.dx,
+        y: at.y - gesture.dy,
+        moved: true
+      })
+      return
+    }
     setHandHot(gesture.moved && overHand(e.clientX, e.clientY))
     setGiveHot(gesture.moved ? otherHandAt(at) : null)
     setTabHot(gesture.moved ? tabAt(e.clientX, e.clientY) : null)
@@ -1506,6 +1555,13 @@ export default function TableView({
       }).length
   }
   const onPointerUp = (e: React.PointerEvent): void => {
+    window.clearTimeout(holdTimer.current)
+    if (gesture?.kind === 'drag' && gesture.pending) {
+      // clic veloce senza trascinare: si sceglie la pila, senza prendere niente
+      setSelected([gesture.id])
+      setGesture(null)
+      return
+    }
     setHandHot(false)
     setGiveHot(null)
     setTabHot(null)
