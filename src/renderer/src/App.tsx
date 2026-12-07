@@ -4233,6 +4233,18 @@ function App(): React.JSX.Element {
                               tables.flush(name)
                             }}
                             onRenameTable={(from, to) => tables.rename(from, to)}
+                            onPlaytest={(name, text) =>
+                              setProject(
+                                (p) =>
+                                  p && {
+                                    ...p,
+                                    playtests: [
+                                      { name, text },
+                                      ...(p.playtests ?? []).filter((x) => x.name !== name)
+                                    ]
+                                  }
+                              )
+                            }
                           />
                         )}
                         {labNotice && <div className="banner info lab-notice">{labNotice}</div>}

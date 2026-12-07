@@ -1,5 +1,12 @@
 import { askChoice } from '../components/confirm'
 import { WrapText } from './WrapText'
+import {
+  playtestJsonl,
+  playtestMarkdown,
+  playtestName,
+  type PlaytestActionKind,
+  type PlaytestRecord
+} from '../../../shared/playtest'
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
@@ -420,6 +427,7 @@ export default function TableView({
   onCreateTable,
   onSaveTable,
   onRenameTable,
+  onPlaytest,
   initialTable
 }: {
   project: LoadedProject
@@ -428,12 +436,14 @@ export default function TableView({
   onCreateTable(text: string): Promise<string | null>
   /** Riscrive un tavolo del progetto */
   onSaveTable(name: string, text: string): void
+  /** Un playtest scritto con "End test": va nella sezione Playtest */
+  onPlaytest(name: string, text: string): void
   /** Cambia nome a un tavolo del progetto; false se non si può */
   onRenameTable(from: string, to: string): Promise<boolean>
   /** Il tavolo da aprire: quello scelto nella colonna a sinistra */
   initialTable?: string | null
 }): React.JSX.Element {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { sets, templates } = project
   const meta = useMemo<ProjectMeta>(
     () => ({
@@ -905,9 +915,14 @@ export default function TableView({
     if (text.trim() !== now) act({ type: 'write', id: writing.id, text: text.trim() })
     setWriting(null)
   }
-  const log = useMemo(() => {
+  const logEntries = useMemo(() => {
     if (!start) return []
-    const lines: string[] = []
+    /** Le righe del log, ognuna con la sua azione */
+    const lines: { a: TableAction; text: string }[] = []
+    let cur: TableAction | null = null
+    const push = (text: string): void => {
+      if (cur) lines.push({ a: cur, text })
+    }
     let s = start
     /** Dove sta una casella scrivibile, per il log: il suo nome e l'area */
     const cellOf = (key: string): TableTarget | undefined =>
@@ -915,6 +930,7 @@ export default function TableView({
     const frameName = (hidden: string): string =>
       layout?.frames.find((f) => f.hidden === hidden)?.label ?? ''
     for (const a of actions) {
+      cur = a
       const p = pieceById(s, a.id)
       const after = applyAction(s, a)
       // in un'area privata coperta per chi guarda non si dice cosa succede
@@ -922,7 +938,7 @@ export default function TableView({
       const q0 = pieceById(after, a.id)
       const hiddenMove = before || (q0 && inCovered(q0))
       if (a.type === 'reveal') {
-        lines.push(
+        push(
           t(a.shown ? 'table.move.reveal' : 'table.move.unreveal', {
             who: a.by,
             area: frameName(a.id)
@@ -937,7 +953,7 @@ export default function TableView({
           continue
         }
         const where = t('table.where.cardCell', { card: what(q), n: Number(cell) + 1 })
-        lines.push(
+        push(
           a.text
             ? t('table.move.write', { who: a.by, text: a.text, where })
             : t('table.move.erase', { who: a.by, where })
@@ -952,7 +968,7 @@ export default function TableView({
         const where = c ? `${c.name}${f && f.seat !== null ? ` (${f.label})` : ''}` : a.id
         // in un'area coperta per chi guarda: nel log non compare niente
         if (!(c && coveredAt(c.cx, c.cy)))
-          lines.push(
+          push(
             a.text
               ? t('table.move.write', { who: a.by, text: a.text, where })
               : t('table.move.erase', { who: a.by, where })
@@ -960,14 +976,14 @@ export default function TableView({
       } else if (hiddenMove) {
         // niente per chi non vede l'area: l'azione resta registrata e compare quando la si mostra
       } else if (a.type === 'remove' && p) {
-        lines.push(t('table.move.remove', { who: a.by, what: what(p) }))
+        push(t('table.move.remove', { who: a.by, what: what(p) }))
       } else if (a.type === 'write' && p) {
-        lines.push(t('table.move.writeNote', { who: a.by, text: a.text }))
+        push(t('table.move.writeNote', { who: a.by, text: a.text }))
       } else if (a.type === 'spawn') {
         const q = pieceById(after, a.id)
         const where = whereIs(after, a.id)
         if (q)
-          lines.push(
+          push(
             where
               ? t('table.move.spawnAt', { who: a.by, what: what(q), where })
               : t('table.move.spawn', { who: a.by, what: what(q) })
@@ -977,26 +993,26 @@ export default function TableView({
         const to = a.type === 'move' || a.type === 'moveGroup' ? whereIs(after, a.id) : ''
         const at = to ? ` ${to}` : ''
         if (a.type === 'move' && p.zone)
-          lines.push(
+          push(
             t('table.move.play', { who, what: cardName(topCard(p)), hand: zoneName(p.zone) }) + at
           )
-        else if (a.type === 'move') lines.push(t('table.move.move', { who, what: what(p) }) + at)
+        else if (a.type === 'move') push(t('table.move.move', { who, what: what(p) }) + at)
         else if (a.type === 'stow' && p.zone !== a.zone)
-          lines.push(t('table.move.stow', { who, what: what(p), hand: zoneName(a.zone) }))
+          push(t('table.move.stow', { who, what: what(p), hand: zoneName(a.zone) }))
         else if (a.type === 'draw') {
           const n =
             after.pieces.filter((q) => q.zone === a.zone).length -
             s.pieces.filter((q) => q.zone === a.zone).length
-          lines.push(
+          push(
             p.kind === 'card'
               ? t('table.move.stow', { who, what: what(p), hand: zoneName(a.zone) })
               : t('table.move.draw', { who, n, what: what(p), hand: zoneName(a.zone) })
           )
         } else if (a.type === 'stow' && p.zone === a.zone)
-          lines.push(t('table.move.reorder', { who, hand: zoneName(a.zone) }))
+          push(t('table.move.reorder', { who, hand: zoneName(a.zone) }))
         else if (a.type === 'stack') {
           const o = pieceById(s, a.onto)
-          lines.push(
+          push(
             t(a.bottom ? 'table.move.stackBottom' : 'table.move.stack', {
               who,
               what: what(p),
@@ -1005,7 +1021,7 @@ export default function TableView({
           )
         } else if (a.type === 'roll') {
           const q = pieceById(after, a.id)
-          lines.push(
+          push(
             t(a.set ? 'table.move.setFace' : 'table.move.roll', {
               who,
               what: p.label || t('table.die'),
@@ -1013,36 +1029,35 @@ export default function TableView({
             })
           )
         } else if (a.type === 'peek')
-          lines.push(t('table.move.peek', { who, what: what({ ...p, faceUp: true }) }))
+          push(t('table.move.peek', { who, what: what({ ...p, faceUp: true }) }))
         else if (a.type === 'count')
-          lines.push(
+          push(
             t('table.move.count', { who, what: p.label || t('table.shape.counter'), n: a.value })
           )
         else if (a.type === 'lock')
-          lines.push(t(a.locked ? 'table.move.lock' : 'table.move.unlock', { who, what: what(p) }))
-        else if (a.type === 'arrange')
-          lines.push(t('table.move.arrange', { who, n: a.places.length }))
+          push(t(a.locked ? 'table.move.lock' : 'table.move.unlock', { who, what: what(p) }))
+        else if (a.type === 'arrange') push(t('table.move.arrange', { who, n: a.places.length }))
         else if (a.type === 'group') {
           const q = pieceById(after, a.id)
-          lines.push(t('table.move.group', { who, n: a.ids.length, what: q ? what(q) : '' }))
+          push(t('table.move.group', { who, n: a.ids.length, what: q ? what(q) : '' }))
         } else if (a.type === 'moveGroup')
-          lines.push(t('table.move.moveGroup', { who, what: what(p), n: a.ids.length - 1 }) + at)
+          push(t('table.move.moveGroup', { who, what: what(p), n: a.ids.length - 1 }) + at)
         else if (a.type === 'flip') {
           const q = pieceById(after, a.id)
-          lines.push(t('table.move.flip', { who, what: q ? what(q) : what(p) }))
-        } else if (a.type === 'rotate') lines.push(t('table.move.rotate', { who, what: what(p) }))
+          push(t('table.move.flip', { who, what: q ? what(q) : what(p) }))
+        } else if (a.type === 'rotate') push(t('table.move.rotate', { who, what: what(p) }))
         else if (a.type === 'shuffle')
-          lines.push(
+          push(
             t('table.move.shuffle', {
               who,
               deck: p.label || (p.kind === 'bag' ? t('table.bag') : topCard(p).set)
             })
           )
-        else if (a.type === 'raise') lines.push(t('table.move.raise', { who, what: what(p) }))
-        else if (a.type === 'lower') lines.push(t('table.move.lower', { who, what: what(p) }))
+        else if (a.type === 'raise') push(t('table.move.raise', { who, what: what(p) }))
+        else if (a.type === 'lower') push(t('table.move.lower', { who, what: what(p) }))
         else if (a.type === 'take') {
           const q = after.pieces[after.pieces.length - 1]
-          lines.push(
+          push(
             t('table.move.take', {
               who,
               what: q.faceUp ? cardName(topCard(q)) : t('table.faceDown'),
@@ -1050,11 +1065,11 @@ export default function TableView({
             })
           )
         } else if (a.type === 'bagOrder')
-          lines.push(
+          push(
             t(a.ordered ? 'table.move.bagOrdered' : 'table.move.bagRandom', { who, what: what(p) })
           )
         else if (a.type === 'limit')
-          lines.push(
+          push(
             a.count === null
               ? t('table.move.limitEndless', { who, what: p.label || cardName(topCard(p)) })
               : t('table.move.limit', { who, what: p.label || cardName(topCard(p)), n: a.count })
@@ -1065,6 +1080,57 @@ export default function TableView({
     return lines
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start, actions, catalog, layout, covered])
+  const log = useMemo(() => logEntries.map((e) => e.text), [logEntries])
+
+  // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
+  const endTest = async (): Promise<void> => {
+    if (!state || !actions.length || !source) return
+    const kind = (a: TableAction): PlaytestActionKind => {
+      switch (a.type) {
+        case 'take':
+        case 'draw':
+          return 'draw'
+        case 'stow':
+          return 'take'
+        case 'flip':
+          return 'flip'
+        case 'shuffle':
+          return 'shuffle'
+        case 'roll':
+          return 'roll'
+        default:
+          return 'move'
+      }
+    }
+    const hands: Record<string, string[]> = {}
+    for (const p of state.pieces)
+      if (p.zone?.startsWith('hand:')) (hands[zoneName(p.zone)] ??= []).push(what(p))
+    const now = new Date().toISOString()
+    const record: PlaytestRecord = {
+      game: project.file.name,
+      started: actions[0].at,
+      ended: now,
+      actions: logEntries.map((e, i) => ({
+        n: i + 1,
+        time: e.a.at,
+        player: e.a.by,
+        action: kind(e.a),
+        text: e.text
+      })),
+      names: {},
+      hands,
+      table: sourceName(source)
+    }
+    const name = playtestName(project.file.name, new Date(actions[0].at))
+    const md = playtestMarkdown(record, `${name}.jsonl`, lang === 'it' ? 'it' : 'en')
+    try {
+      await window.api.writePlaytest(name, playtestJsonl(record, 'Stella table'), md)
+      onPlaytest(name, md)
+      setGameNotice(t('table.playtestWritten', { name }))
+    } catch (err) {
+      setGameNotice(t('table.game.saveFailed', { error: String(err) }))
+    }
+  }
   const handRoom = layout
     ? Math.max(0, ...otherHandBoxes.map((b) => b.y + b.h + 4 - (layout.area.y + layout.area.h)))
     : 0
@@ -2984,6 +3050,15 @@ export default function TableView({
             {source && (
               <button onClick={() => newGame()} title={t('table.newGameHint')}>
                 {t('table.newGame')}
+              </button>
+            )}
+            {source && (
+              <button
+                onClick={() => void endTest()}
+                disabled={!actions.length}
+                title={t('table.endTestHint')}
+              >
+                {t('table.endTest')}
               </button>
             )}
             {source && (

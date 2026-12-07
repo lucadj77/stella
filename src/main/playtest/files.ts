@@ -1,7 +1,7 @@
 // File dei playtest nella cartella del progetto (vedi recorder.ts): niente rete qui, così il
 // caricamento del progetto li legge anche nella versione web.
 
-import { readFile, readdir, rm, writeFile } from 'fs/promises'
+import { mkdir, readFile, readdir, rm, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { exists } from '../fs'
 import {
@@ -150,4 +150,18 @@ export async function regeneratePlaytest(
   // gli ordini dei mazzi letti all'inizio della registrazione valgono ancora per quel tavolo
   const full = { ...catalog, deckOrders: meta.catalog?.deckOrders ?? catalog.deckOrders }
   return finish(folder, name, meta.game, events, full, lang, recorder, ended)
+}
+
+/** Scrive un playtest già pronto (il tavolo di Stella fa da sé log e riassunto) */
+export async function writePlaytest(
+  folder: string,
+  name: string,
+  jsonl: string,
+  md: string
+): Promise<void> {
+  if (/[\\/]/.test(name) || name.startsWith('.')) throw new Error(`bad name ${name}`)
+  const dir = join(folder, PLAYTEST_DIR)
+  await mkdir(dir, { recursive: true })
+  await writeFile(join(dir, `${name}.jsonl`), jsonl)
+  await writeFile(join(dir, `${name}.md`), md)
 }

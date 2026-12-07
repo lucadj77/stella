@@ -33,7 +33,7 @@ import {
   startPlaytest,
   stopPlaytest
 } from './playtest/recorder'
-import { playtestFile, regeneratePlaytest } from './playtest/files'
+import { playtestFile, regeneratePlaytest, writePlaytest } from './playtest/files'
 import type { PlaytestCatalog, PlaytestLang } from '../shared/playtest'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf, previewPdf } from './export/docPdf'
@@ -545,6 +545,11 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
     await trashTable(folder, name)
+  })
+  ipcMain.handle('playtest:write', async (_, name: string, jsonl: string, md: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await writePlaytest(folder, name, jsonl, md)
   })
   ipcMain.handle('table-game:list', async () => {
     const folder = getProjectFolder()

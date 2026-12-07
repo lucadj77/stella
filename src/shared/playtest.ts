@@ -757,6 +757,8 @@ export interface PlaytestRecord {
   names: Record<string, string>
   /** Carte in mano a fine registrazione: colore → nomi */
   hands: Record<string, string[]>
+  /** Il tavolo di gioco di Stella su cui si è giocato (il suo nome); manca per Tabletop Simulator */
+  table?: string
 }
 
 /** Mosse complete: eventi, pagine del notebook scritte durante la prova, carte rimaste in mano */
@@ -853,7 +855,7 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     action: 'start',
     time: r.started,
     game: r.game,
-    table: 'Tabletop Simulator',
+    table: r.table ? `Stella: ${r.table}` : 'Tabletop Simulator',
     recorder,
     players: r.names
   }
@@ -878,7 +880,14 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   const L: string[] = []
   L.push(`# ${T.title(r.game, new Date(r.started))}`, '')
   L.push(
-    T.info(clock(r.started, false), clock(r.ended, false), minutes, who.join(', ') || '—', logFile),
+    T.info(
+      clock(r.started, false),
+      clock(r.ended, false),
+      minutes,
+      who.join(', ') || '—',
+      logFile,
+      r.table
+    ),
     ''
   )
   L.push(`## ${T.inShort}`, '')
@@ -1021,8 +1030,8 @@ const TEXT = {
   it: {
     title: (game: string, d: Date) =>
       `${game}, playtest del ${d.getDate()} ${IT_MONTHS[d.getMonth()]} ${d.getFullYear()}`,
-    info: (from: string, to: string, min: number, players: string, file: string) =>
-      `Registrato da Stella su Tabletop Simulator, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
+    info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
+      `Registrato da Stella ${table ? `sul tavolo di gioco «${table}»` : 'su Tabletop Simulator'}, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
     inShort: 'In breve',
     colPlayer: 'Giocatore',
     colDraws: 'Pescate',
@@ -1118,8 +1127,8 @@ const TEXT = {
   en: {
     title: (game: string, d: Date) =>
       `${game}, playtest of ${EN_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
-    info: (from: string, to: string, min: number, players: string, file: string) =>
-      `Recorded by Stella on Tabletop Simulator, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
+    info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
+      `Recorded by Stella ${table ? `on the game table «${table}»` : 'on Tabletop Simulator'}, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
     inShort: 'At a glance',
     colPlayer: 'Player',
     colDraws: 'Draws',
