@@ -78,15 +78,19 @@ describe('parseTableSchema', () => {
     expect(p.hands.map((h) => h.name)).toEqual(['Mano', 'Obiettivi'])
   })
   it('reads and writes starting cards of a hand', () => {
-    const h = parse('area player\nhand "Mano" others=none from=@produzioni count=3')
+    const h = parse('area player\nhand "Mano" others=none from=@produzioni count=3 from=@premi')
     expect(h.bad).toEqual([])
     expect(h.areas[0].hands[0]).toEqual({
       name: 'Mano',
       others: 'none',
-      from: 'produzioni',
-      count: 3
+      deals: [
+        { from: 'produzioni', count: 3 },
+        { from: 'premi', count: 1 }
+      ]
     })
-    expect(schemaSource(h)).toContain('hand "Mano" others=none from=@produzioni count=3')
+    expect(schemaSource(h)).toContain(
+      'hand "Mano" others=none from=@produzioni count=3 from=@premi count=1'
+    )
   })
   it('reads supplies', () => {
     const c = s.areas[0]

@@ -11509,3 +11509,15 @@ button.wide {
 .table-edit-hands .table-edit-row > input[type='number'] {
   flex: 0 0 60px;
 }
+.table-edit-deal {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 100%;
+}
+.table-edit-deal > select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.table-edit-deal > input {
+  flex: 0 0 60px;
+}

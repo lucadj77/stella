@@ -587,20 +587,22 @@ export function layoutTable(
     // le carte in mano all'inizio, dopo le caselle
     if (seat !== null)
       for (const h of area.hands) {
-        if (!h.from || !h.count) continue
-        const own = nameOf(h.from)
-        const deck = inits.some((p) => p.name === h.from) ? own : h.from
         const zone = handZone(seat, h.name)
-        out.deals.push({
-          deck,
-          spots: Array.from({ length: h.count }, () => ({
-            x: 0,
-            y: 0,
-            rotate: 0,
-            faceUp: true,
-            zone
-          }))
-        })
+        for (const d of h.deals ?? []) {
+          if (!d.count) continue
+          const own = nameOf(d.from)
+          const deck = inits.some((p) => p.name === d.from) ? own : d.from
+          out.deals.push({
+            deck,
+            spots: Array.from({ length: d.count }, () => ({
+              x: 0,
+              y: 0,
+              rotate: 0,
+              faceUp: true,
+              zone
+            }))
+          })
+        }
       }
     // le riserve
     for (const t of area.tokens) {

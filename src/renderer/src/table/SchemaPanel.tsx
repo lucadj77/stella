@@ -408,41 +408,59 @@ export default function SchemaPanel({
                     </option>
                   ))}
                 </select>
+                {(h.deals ?? []).map((dl, j) => (
+                  <span key={j} className="table-edit-deal">
+                    <select
+                      value={dl.from}
+                      title={t('table.edit.handFrom')}
+                      onChange={(e) =>
+                        edit((d) => {
+                          const hh = d.areas[ai].hands[k]
+                          if (e.target.value) hh.deals![j].from = e.target.value
+                          else {
+                            hh.deals!.splice(j, 1)
+                            if (!hh.deals!.length) delete hh.deals
+                          }
+                        })
+                      }
+                    >
+                      <option value="">{t('table.edit.handNoDeck')}</option>
+                      {deckNames.map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                    <Field
+                      type="number"
+                      width={50}
+                      value={String(dl.count)}
+                      onCommit={(v) => {
+                        const n = parseInt(v, 10)
+                        if (Number.isFinite(n) && n >= 0)
+                          edit((d) => (d.areas[ai].hands[k].deals![j].count = n))
+                      }}
+                    />
+                  </span>
+                ))}
                 <select
-                  value={h.from ?? ''}
+                  value=""
                   title={t('table.edit.handFrom')}
                   onChange={(e) =>
+                    e.target.value &&
                     edit((d) => {
                       const hh = d.areas[ai].hands[k]
-                      if (e.target.value) {
-                        hh.from = e.target.value
-                        hh.count = hh.count ?? 1
-                      } else {
-                        delete hh.from
-                        delete hh.count
-                      }
+                      hh.deals = [...(hh.deals ?? []), { from: e.target.value, count: 1 }]
                     })
                   }
                 >
-                  <option value="">{t('table.edit.handEmpty')}</option>
+                  <option value="">{t('table.edit.handAddDeck')}</option>
                   {deckNames.map((n) => (
                     <option key={n} value={n}>
                       {n}
                     </option>
                   ))}
                 </select>
-                {h.from && (
-                  <Field
-                    type="number"
-                    width={50}
-                    value={String(h.count ?? 1)}
-                    onCommit={(v) => {
-                      const n = parseInt(v, 10)
-                      if (Number.isFinite(n) && n >= 0)
-                        edit((d) => (d.areas[ai].hands[k].count = n))
-                    }}
-                  />
-                )}
                 <button
                   title={t('table.edit.delete')}
                   onClick={() => edit((d) => d.areas[ai].hands.splice(k, 1))}
