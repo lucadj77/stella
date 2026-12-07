@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest'
+import { blankForm, formLine, LINE_KINDS, lineForm } from '../tableAutoForm'
+
+describe('automation line forms', () => {
+  it('round-trips the lines of an automation', () => {
+    for (const line of [
+      'on step.end "Prendi dal mercato"',
+      'on round.start',
+      'ask',
+      'if round > 1',
+      'if empty @mercato',
+      'if count @scarti >= 3',
+      'if counter @punti = 10',
+      'refill @mercato from=@produzioni face=up reshuffle=@scarti',
+      'deal 2 from=@mazzo "Mano" each',
+      'move @scarti to=@mazzo count=3 face=down',
+      'flip @mercato face=up',
+      'shuffle @mazzo',
+      'counter @punti -2',
+      'roll @dado',
+      'message "{player} ha \\"troppe\\" carte"',
+      'block "Scarta"',
+      'log "fatto"',
+      'next step',
+      'end turn',
+      'end game'
+    ]) {
+      const f = lineForm(line)
+      expect(f, line).not.toBeNull()
+      expect(formLine(f!)).toBe(line)
+    }
+  })
+  it('gives a valid line for every blank form with places filled', () => {
+    for (const k of LINE_KINDS) {
+      const f = { ...blankForm(k), ref: '@a', from: '@b', to: '@c', name: 'x' }
+      if (k === 'if') f.subject = 'count'
+      expect(lineForm(formLine(f)), `${k}: ${formLine(f)}`).not.toBeNull()
+    }
+  })
+})

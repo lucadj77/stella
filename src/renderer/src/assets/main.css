@@ -11845,3 +11845,53 @@ button.wide {
     transform: translate(-50%, -46%);
   }
 }
+
+/* editor guidato dei turni e delle automazioni */
+.table-flow-phase,
+.table-flow-auto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.table-flow-auto summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.table-flow-auto[open] {
+  gap: 6px;
+}
+.table-flow-steps,
+.table-flow-lines {
+  margin: 0;
+  padding-left: 8px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.table-flow-line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.table-flow-line.bad select {
+  border-color: var(--danger, #c62828);
+}
+.table-flow-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-left: 8px;
+}
+.table-flow-fields select {
+  max-width: 100%;
+}
+.table-flow-phase .table-edit-row select,
+.table-flow-line .table-edit-row select {
+  min-width: 0;
+  flex: 1 1 auto;
+}

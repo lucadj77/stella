@@ -15,6 +15,7 @@ import {
 import { useI18n } from '../i18n/context'
 import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
 import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
+import FlowPanel from './FlowPanel'
 
 // Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
 // loro aree nascoste, e le proprietà dell'elemento scelto. Ogni modifica dà uno schema nuovo.
@@ -1474,6 +1475,7 @@ export default function SchemaPanel({
       <section className="table-edit-section">{elementPart}</section>
       {areasPart}
       {tablePart}
+      <FlowPanel schema={schema} onChange={onChange} />
     </div>
   )
 }
