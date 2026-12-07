@@ -9,12 +9,21 @@ export interface TableCard {
   row: number
 }
 
-/** Un oggetto sul tavolo: una carta sola o una pila (mazzo) */
+/**
+ * Un oggetto sul tavolo: una carta sola, una pila (mazzo) o una riserva di pezzi uguali, da cui
+ * se ne prende uno alla volta
+ */
+export type PieceKind = 'card' | 'deck' | 'supply'
+
 export interface TablePiece {
   id: string
-  kind: 'card' | 'deck'
-  /** Le carte, dal fondo alla cima: una sola per kind 'card' */
+  kind: PieceKind
+  /** Le carte, dal fondo alla cima: una sola per 'card' e per 'supply' (il pezzo della riserva) */
   cards: TableCard[]
+  /** Nome dello schema (name=), per i mazzi da cui si pesca all'inizio */
+  name?: string
+  /** Pezzi rimasti in una riserva; null = senza fine */
+  count?: number | null
   /** Centro in mm, nelle coordinate dello schema */
   x: number
   y: number
@@ -48,10 +57,13 @@ interface ActionHead {
 }
 
 export type TableAction = ActionHead &
+  /** `rotate`: la casella dove si posa ha la rotazione bloccata */
   (
-    | { type: 'move'; id: string; x: number; y: number }
+    | { type: 'move'; id: string; x: number; y: number; rotate?: number }
     /** Più oggetti spostati insieme dello stesso tratto; `id` è quello afferrato */
     | { type: 'moveGroup'; id: string; ids: string[]; dx: number; dy: number }
+    /** Più oggetti messi ognuno al suo posto (disposti in file); `id` è il primo */
+    | { type: 'arrange'; id: string; places: { id: string; x: number; y: number }[] }
     | { type: 'flip'; id: string }
     | { type: 'rotate'; id: string; deg: number }
     /** La carta in cima a un mazzo diventa un oggetto a sé, in x, y */
@@ -75,7 +87,7 @@ export type TableActionBody = TableAction extends infer A
 
 /** Come sta un oggetto nello schema, prima che la partita lo prepari */
 export interface PieceInit {
-  kind: 'card' | 'deck'
+  kind: PieceKind
   /** Carta richiamata nello schema; per un mazzo: quale set, e la carta della figura */
   card: TableCard
   x: number
@@ -86,6 +98,9 @@ export interface PieceInit {
   faceUp: boolean
   scale?: number
   label?: string
+  name?: string
+  /** Solo per le riserve: quanti pezzi, null = senza fine */
+  count?: number | null
 }
 
 /** Numeri a caso ripetibili dal seme (mulberry32) */
@@ -151,9 +166,12 @@ export function newTable(
       rotate: p.rotate,
       faceUp: p.faceUp,
       ...(p.scale !== undefined && p.scale !== 1 ? { scale: p.scale } : {}),
-      ...(p.label ? { label: p.label } : {})
+      ...(p.label ? { label: p.label } : {}),
+      ...(p.name ? { name: p.name } : {})
     }
     if (p.kind === 'card') return { ...base, kind: 'card', cards: [p.card] }
+    if (p.kind === 'supply')
+      return { ...base, kind: 'supply', cards: [p.card], count: p.count ?? null }
     const first = !usedSets.has(p.card.set)
     usedSets.add(p.card.set)
     const all = first ? pool(p.card.set) : []
@@ -207,11 +225,36 @@ function place(s: TableState, p: TablePiece, carried: TablePiece[] = []): TableS
  * nel suo ordine, ma sotto gli oggetti più piccoli su cui è stato posato.
  */
 export function moveGroup(s: TableState, ids: string[], dx: number, dy: number): TableState {
-  const chosen = s.pieces.filter((p) => ids.includes(p.id))
-  if (!chosen.length) return s
-  const moving = new Set(chosen.map((p) => p.id))
-  for (const p of chosen) for (const q of riders(s, p)) moving.add(q.id)
-  const pieces = s.pieces.map((p) => (moving.has(p.id) ? { ...p, x: p.x + dx, y: p.y + dy } : p))
+  return moveEach(
+    s,
+    s.pieces.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, x: p.x + dx, y: p.y + dy }))
+  )
+}
+
+/**
+ * Mette ogni oggetto al suo posto; quelli appoggiati sopra seguono il loro. Il gruppo va sopra
+ * gli altri, ma sotto gli oggetti più piccoli su cui è stato posato.
+ */
+export function moveEach(
+  s: TableState,
+  places: { id: string; x: number; y: number }[]
+): TableState {
+  const delta = new Map<string, { dx: number; dy: number }>()
+  for (const m of places) {
+    const p = s.pieces.find((q) => q.id === m.id)
+    if (p) delta.set(p.id, { dx: m.x - p.x, dy: m.y - p.y })
+  }
+  if (!delta.size) return s
+  // quelli appoggiati seguono l'oggetto sotto, se non hanno un posto loro
+  for (const [id, d] of [...delta]) {
+    const p = s.pieces.find((q) => q.id === id)!
+    for (const q of riders(s, p)) if (!delta.has(q.id)) delta.set(q.id, d)
+  }
+  const moving = new Set(delta.keys())
+  const pieces = s.pieces.map((p) => {
+    const d = delta.get(p.id)
+    return d ? { ...p, x: p.x + d.dx, y: p.y + d.dy } : p
+  })
   const group = pieces.filter((p) => moving.has(p.id))
   const others = pieces.filter((p) => !moving.has(p.id))
   const above = others.filter((q) => group.some((p) => area(q) < area(p) && centerOn(q, p)))
@@ -233,7 +276,8 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       const carried = riders(s, p).map((q) => ({ ...q, x: q.x + dx, y: q.y + dy }))
       const byId = new Map(carried.map((q) => [q.id, q]))
       const moved = { ...s, pieces: s.pieces.map((q) => byId.get(q.id) ?? q) }
-      return place(moved, { ...p, x: a.x, y: a.y }, carried)
+      const rotate = a.rotate ?? p.rotate
+      return place(moved, { ...p, x: a.x, y: a.y, rotate }, carried)
     }
     case 'flip':
       // girare una pila la capovolge: la carta in fondo va in cima
@@ -246,11 +290,33 @@ export function applyAction(s: TableState, a: TableAction): TableState {
     }
     case 'moveGroup':
       return moveGroup(s, a.ids, a.dx, a.dy)
+    case 'arrange':
+      return moveEach(s, a.places)
     case 'raise':
       return { ...s, pieces: [...rest, p] }
     case 'lower':
       return { ...s, pieces: [p, ...rest] }
     case 'take': {
+      if (p.kind === 'supply') {
+        if (p.count === 0) return s
+        const count = p.count == null ? null : p.count - 1
+        const piece: TablePiece = {
+          id: `p${s.nextId}`,
+          kind: 'card',
+          cards: [p.cards[0]],
+          x: a.x,
+          y: a.y,
+          w: p.w,
+          h: p.h,
+          rotate: p.rotate,
+          faceUp: p.faceUp,
+          ...(p.scale !== undefined ? { scale: p.scale } : {})
+        }
+        // una riserva finita sparisce
+        const pieces =
+          count === 0 ? rest : s.pieces.map((q) => (q.id === p.id ? { ...p, count } : q))
+        return { pieces: [...pieces, piece], nextId: s.nextId + 1 }
+      }
       if (p.kind !== 'deck' || p.cards.length < 2) return s
       const card = topCard(p)
       const left = p.cards.slice(0, -1)
@@ -271,6 +337,84 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       return { pieces: [...pieces, taken], nextId: s.nextId + 1 }
     }
   }
+}
+
+/** Dove va una carta pescata all'inizio della partita (fill) */
+export interface DealSpot {
+  x: number
+  y: number
+  rotate: number
+  faceUp: boolean
+}
+
+/**
+ * Prepara il tavolo: la carta in cima al mazzo con quel nome va in ogni posto, una per posto, finché
+ * ce ne sono. Non è un'azione della partita: fa parte dello stato iniziale.
+ */
+export function dealFrom(s: TableState, deck: string, spots: DealSpot[]): TableState {
+  let state = s
+  for (const spot of spots) {
+    const i = state.pieces.findIndex((p) => p.name === deck && p.kind !== 'supply')
+    if (i < 0) break
+    const d = state.pieces[i]
+    const card = topCard(d)
+    const left = d.cards.slice(0, -1)
+    const piece: TablePiece = {
+      id: `p${state.nextId}`,
+      kind: 'card',
+      cards: [card],
+      x: spot.x,
+      y: spot.y,
+      w: d.w,
+      h: d.h,
+      rotate: spot.rotate,
+      faceUp: spot.faceUp,
+      ...(d.scale !== undefined ? { scale: d.scale } : {})
+    }
+    const pieces = left.length
+      ? state.pieces.map((q, k) =>
+          k === i ? { ...d, cards: left, kind: left.length === 1 ? ('card' as const) : d.kind } : q
+        )
+      : state.pieces.filter((_, k) => k !== i)
+    state = { pieces: [...pieces, piece], nextId: state.nextId + 1 }
+  }
+  return state
+}
+
+/** Toglie dal tavolo i mazzi con questi nomi (le carte avanzate tornano nella scatola) */
+export const boxDecks = (s: TableState, names: string[]): TableState => ({
+  ...s,
+  pieces: s.pieces.filter((p) => !p.name || !names.includes(p.name))
+})
+
+/**
+ * I posti per disporre gli oggetti in `rows` file, come in Tabletop Simulator: le file hanno lo
+ * stesso numero di pezzi, e quelli in più vanno uno a testa alle prime. Si parte dall'angolo in alto a sinistra del gruppo,
+ * nell'ordine in cui stanno (dall'alto, poi da sinistra), con caselle grandi quanto il più grande.
+ */
+export function arrangePlaces(
+  pieces: TablePiece[],
+  rows: number,
+  gap = 3
+): { id: string; x: number; y: number }[] {
+  if (!pieces.length || rows < 1) return []
+  const w = Math.max(...pieces.map((p) => (p.rotate % 180 ? p.h : p.w)))
+  const h = Math.max(...pieces.map((p) => (p.rotate % 180 ? p.w : p.h)))
+  const x0 = Math.min(...pieces.map((p) => p.x)) - w / 2
+  const y0 = Math.min(...pieces.map((p) => p.y)) - h / 2
+  const sorted = [...pieces].sort((a, b) => a.y - b.y || a.x - b.x)
+  // le file non sono più dei pezzi; quelli in più vanno uno a testa alle prime
+  const n = Math.min(rows, sorted.length)
+  const base = Math.floor(sorted.length / n)
+  const extra = sorted.length % n
+  const out: { id: string; x: number; y: number }[] = []
+  let i = 0
+  for (let r = 0; r < n; r++)
+    for (let c = 0; c < base + (r < extra ? 1 : 0); c++) {
+      const p = sorted[i++]
+      out.push({ id: p.id, x: x0 + c * (w + gap) + w / 2, y: y0 + r * (h + gap) + h / 2 })
+    }
+  return out
 }
 
 /** Lo stato dopo tutte le azioni, in ordine */

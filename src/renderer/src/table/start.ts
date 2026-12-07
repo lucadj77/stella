@@ -10,7 +10,23 @@ import {
   parseCardRef,
   parseDocument
 } from '../../../shared/model/document'
-import type { PieceInit, TableCard } from '../../../shared/table'
+import {
+  boxDecks,
+  dealFrom,
+  newTable,
+  type DealSpot,
+  type PieceInit,
+  type TableCard,
+  type TableState
+} from '../../../shared/table'
+import {
+  parseTableSchema,
+  TABLE_FENCE,
+  withRow,
+  type CellRule,
+  type TableArea,
+  type TableSchema
+} from '../../../shared/tableSchema'
 import {
   DECK_LAYERS,
   DECK_STEP,
@@ -22,24 +38,54 @@ import {
 // Dalla preparazione del tavolo (```setup) agli oggetti di una partita: dove stanno le carte, quali
 // carte ha ogni mazzo. Le misure vengono dalla geometria dello schema, come nel documento.
 
-/** Uno schema del tavolo in un documento del progetto */
-export interface TableSource {
+/**
+ * Da dove parte il tavolo: uno schema del tavolo (```table) o uno schema della preparazione
+ * (```setup) di un documento del progetto
+ */
+export type TableSource = {
   doc: string
-  /** Quale schema del documento, da 0 */
+  /** Quale schema di quel tipo nel documento, da 0 */
   index: number
-  setup: Setup
-}
+} & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema })
 
 /** Corpo delle didascalie in mm, come in un documento a 11 pt */
 export const TABLE_FONT = 3.4
 
 /** Tutti gli schemi del tavolo dei documenti, nell'ordine dei documenti */
 export function tableSources(docs: ProjectNote[]): TableSource[] {
-  const out: TableSource[] = []
+  const tables: TableSource[] = []
+  const setups: TableSource[] = []
   for (const d of docs) {
     let index = 0
     for (const b of parseDocument(d.text))
-      if (b.kind === 'setup' && b.items.length) out.push({ doc: d.name, index: index++, setup: b })
+      if (b.kind === 'setup' && b.items.length)
+        setups.push({ doc: d.name, index: index++, kind: 'setup', setup: b })
+    tableBlocks(d.text).forEach((schema, i) =>
+      tables.push({ doc: d.name, index: i, kind: 'table', schema })
+    )
+  }
+  // prima gli schemi del tavolo, fatti apposta per giocare
+  return [...tables, ...setups]
+}
+
+/** I blocchi ```table di un testo, letti */
+export function tableBlocks(text: string): TableSchema[] {
+  const out: TableSchema[] = []
+  const lines = text.split('\n')
+  const starts: number[] = []
+  let at = 0
+  for (const l of lines) {
+    starts.push(at)
+    at += l.length + 1
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const fence = /^\s*(```|~~~)\s*([\w-]*)/.exec(lines[i])
+    if (!fence) continue
+    const first = i + 1
+    i++
+    while (i < lines.length && !lines[i].trimStart().startsWith(fence[1])) i++
+    if (fence[2].toLowerCase() === TABLE_FENCE)
+      out.push(parseTableSchema(lines.slice(first, i), starts.slice(first, i)))
   }
   return out
 }
@@ -77,7 +123,8 @@ export function tableInits(setup: Setup, sets: LoadedSet[], templates: Template[
         rotate: it.rotate,
         faceUp: r.faceUp,
         ...(it.scale !== undefined ? { scale: it.scale } : {}),
-        ...(it.label ? { label: it.label } : {})
+        ...(it.label ? { label: it.label } : {}),
+        ...(it.name ? { name: it.name } : {})
       })
     } else if (it.kind === 'row' || it.kind === 'hand') {
       for (const c of spreadCards(it, sets, templates).cards) {
@@ -136,3 +183,308 @@ export const pieceSize = (
   templates: Template[],
   scale = 1
 ): { w: number; h: number } => itemCardSize(cardSource(c, true), sets, templates, scale)
+
+// ——— partite da uno schema del tavolo (```table) ———
+
+type Box = { x: number; y: number; w: number; h: number }
+
+/** Dove si può posare un pezzo: una casella, una zona o uno snap point, in mm del tavolo */
+export interface TableTarget extends Box {
+  /** Centro e rotazione della casella */
+  cx: number
+  cy: number
+  rotate: number
+  rule: CellRule
+  snap: boolean
+  /** Casella di una griglia: si disegna */
+  cell: boolean
+}
+
+/** Una parte dello schema disegnata fissa, spostata dove sta la sua area */
+export interface TableLayer {
+  setup: Setup
+  dx: number
+  dy: number
+}
+
+/** Il riquadro di un'area sul tavolo, con il suo nome */
+export interface TableFrame extends Box {
+  label: string
+  /** Posto del giocatore, da 0; null per l'area comune */
+  seat: number | null
+}
+
+export interface GameLayout {
+  inits: PieceInit[]
+  /** Carte da pescare all'inizio: nome del mazzo e posti */
+  deals: { deck: string; spots: DealSpot[] }[]
+  /** Mazzi da togliere dopo aver pescato */
+  toBox: string[]
+  layers: TableLayer[]
+  frames: TableFrame[]
+  targets: TableTarget[]
+  /** Tutto il tavolo, in mm */
+  area: Box
+}
+
+/** Spazio tra le aree e intorno a ciò che contengono, in mm */
+const AREA_GAP = 30
+const AREA_PAD = 8
+
+const union = (boxes: Box[]): Box | null => {
+  if (!boxes.length) return null
+  const x0 = Math.min(...boxes.map((b) => b.x))
+  const y0 = Math.min(...boxes.map((b) => b.y))
+  const x1 = Math.max(...boxes.map((b) => b.x + b.w))
+  const y1 = Math.max(...boxes.map((b) => b.y + b.h))
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
+/** Misura di una casella della griglia */
+function cellSize(
+  cell: TableArea['grids'][number]['cell'],
+  sets: LoadedSet[],
+  templates: Template[]
+): { w: number; h: number } {
+  if ('w' in cell) return cell
+  const r = resolveCard(`${cell.set}/1`, sets)
+  return r ? pieceSize(r.card, sets, templates) : { w: 63, h: 88 }
+}
+
+/** Le caselle di una griglia, nelle coordinate dell'area */
+function gridCells(
+  g: TableArea['grids'][number],
+  sets: LoadedSet[],
+  templates: Template[]
+): { row: number; col: number; box: Box }[] {
+  const { w, h } = cellSize(g.cell, sets, templates)
+  const out: { row: number; col: number; box: Box }[] = []
+  for (let r = 0; r < g.rows; r++)
+    for (let c = 0; c < g.cols; c++)
+      out.push({
+        row: r,
+        col: c,
+        box: { x: g.x + c * (w + g.gap), y: g.y + r * (h + g.gap), w, h }
+      })
+  return out
+}
+
+/**
+ * Dispone le aree sul tavolo e calcola i pezzi: l'area comune in alto, sotto quella di ogni
+ * giocatore, una accanto all'altra. Le griglie diventano caselle dove i pezzi si agganciano.
+ */
+export function layoutTable(
+  schema: TableSchema,
+  players: number,
+  sets: LoadedSet[],
+  templates: Template[],
+  seatLabel: (seat: number) => string
+): GameLayout {
+  const out: GameLayout = {
+    inits: [],
+    deals: [],
+    toBox: [],
+    layers: [],
+    frames: [],
+    targets: [],
+    area: { x: 0, y: 0, w: 0, h: 0 }
+  }
+  // il riquadro di ogni area nelle sue coordinate
+  const bounds = schema.areas.map((a) => {
+    const boxes: Box[] = []
+    // i mazzi che escono dal tavolo non contano
+    const shown = a.setup.items.filter((_, k) => !a.extras[k]?.toBox)
+    if (shown.length)
+      boxes.push(setupView({ ...a.setup, items: shown }, sets, templates, 100000, TABLE_FONT).area)
+    for (const g of a.grids) {
+      const u = union(gridCells(g, sets, templates).map((c) => c.box))
+      if (u) boxes.push(u)
+    }
+    for (const s of a.supplies) {
+      if (s.on) continue
+      const r = resolveCard(s.card, sets)
+      const { w, h } = r ? pieceSize(r.card, sets, templates) : { w: 10, h: 10 }
+      boxes.push({ x: s.x, y: s.y, w, h })
+    }
+    for (const p of a.snaps) boxes.push({ x: p.x - 5, y: p.y - 5, w: 10, h: 10 })
+    const u = union(boxes) ?? { x: 0, y: 0, w: 60, h: 40 }
+    return { x: u.x - AREA_PAD, y: u.y - AREA_PAD, w: u.w + AREA_PAD * 2, h: u.h + AREA_PAD * 2 }
+  })
+  // dove va ogni copia di un'area: le comuni una sotto l'altra, poi una fila per i giocatori
+  const placed: { area: TableArea; seat: number | null; dx: number; dy: number; box: Box }[] = []
+  let y = 0
+  schema.areas.forEach((a, i) => {
+    if (a.kind !== 'common') return
+    const b = bounds[i]
+    placed.push({ area: a, seat: null, dx: -b.x, dy: y - b.y, box: b })
+    y += b.h + AREA_GAP
+  })
+  schema.areas.forEach((a, i) => {
+    if (a.kind !== 'player') return
+    const b = bounds[i]
+    for (let seat = 0; seat < players; seat++)
+      placed.push({ area: a, seat, dx: seat * (b.w + AREA_GAP) - b.x, dy: y - b.y, box: b })
+    y += b.h + AREA_GAP
+  })
+
+  for (const { area, seat, dx, dy, box } of placed) {
+    /** I nomi dei mazzi di un'area del giocatore valgono per il suo posto */
+    const nameOf = (name: string): string => (seat === null ? name : `${name}#${seat}`)
+    out.frames.push({
+      x: box.x + dx,
+      y: box.y + dy,
+      w: box.w,
+      h: box.h,
+      seat,
+      label: seat === null ? area.label : [area.label, seatLabel(seat)].filter(Boolean).join(' · ')
+    })
+    out.layers.push({ setup: area.setup, dx, dy })
+    // carte e mazzi dello schema
+    const inits = tableInits(area.setup, sets, templates)
+    const items = area.setup.items
+    for (const p of inits) {
+      out.inits.push({
+        ...p,
+        x: p.x + dx,
+        y: p.y + dy,
+        ...(p.name ? { name: nameOf(p.name) } : {})
+      })
+    }
+    items.forEach((it, k) => {
+      const extra = area.extras[k]
+      if (!extra) return
+      if (extra.toBox && it.name) out.toBox.push(nameOf(it.name))
+      if (extra.rule || extra.snap) {
+        const view = setupView({ ...area.setup, items: [it] }, sets, templates, 100000, TABLE_FONT)
+        const b = view.boxes[0]
+        if (!b) return
+        out.targets.push({
+          x: b.x + dx,
+          y: b.y + dy,
+          w: b.w,
+          h: b.h,
+          cx: b.x + b.w / 2 + dx,
+          cy: b.y + b.h / 2 + dy,
+          rotate: 0,
+          rule: extra.rule ?? { accepts: 'any', face: 'any', locked: false, tags: [] },
+          snap: !!extra.snap,
+          cell: false
+        })
+      }
+    })
+    // le caselle delle griglie
+    const cellsOf = new Map<string, ReturnType<typeof gridCells>>()
+    for (const g of area.grids) {
+      const cells = gridCells(g, sets, templates)
+      cellsOf.set(g.name, cells)
+      for (const c of cells) {
+        const rule = g.rules[c.row][c.col]
+        if (rule.accepts === 'none') continue
+        out.targets.push({
+          x: c.box.x + dx,
+          y: c.box.y + dy,
+          w: c.box.w,
+          h: c.box.h,
+          cx: c.box.x + c.box.w / 2 + dx,
+          cy: c.box.y + c.box.h / 2 + dy,
+          rotate: 0,
+          rule,
+          snap: g.snap,
+          cell: true
+        })
+      }
+    }
+    for (const p of area.snaps)
+      out.targets.push({
+        x: p.x - 5 + dx,
+        y: p.y - 5 + dy,
+        w: 10,
+        h: 10,
+        cx: p.x + dx,
+        cy: p.y + dy,
+        rotate: p.rotate,
+        rule: p.rule,
+        snap: true,
+        cell: false
+      })
+    // le carte pescate all'inizio nelle caselle
+    for (const f of area.fills) {
+      const cells = cellsOf.get(f.grid) ?? []
+      const g = area.grids.find((x) => x.name === f.grid)!
+      const spots: DealSpot[] = f.cells.flatMap(({ row, col }) => {
+        const c = cells.find((x) => x.row === row && x.col === col)
+        if (!c) return []
+        const face = f.face !== 'any' ? f.face : g.rules[row][col].face
+        return [
+          {
+            x: c.box.x + c.box.w / 2 + dx,
+            y: c.box.y + c.box.h / 2 + dy,
+            rotate: 0,
+            faceUp: face !== 'down'
+          }
+        ]
+      })
+      // prima il mazzo del posto, se c'è, se no quello comune
+      const own = nameOf(f.from)
+      const deck = inits.some((p) => p.name === f.from) ? own : f.from
+      out.deals.push({ deck, spots })
+    }
+    // le riserve
+    for (const s of area.supplies) {
+      const r = resolveCard(withRow(s.card), sets)
+      if (!r) continue
+      const size = pieceSize(r.card, sets, templates)
+      const at: { x: number; y: number }[] = s.on
+        ? (cellsOf.get(s.on) ?? [])
+            .filter(
+              (c) => area.grids.find((g) => g.name === s.on)?.rules[c.row][c.col].accepts !== 'none'
+            )
+            .map((c) => ({ x: c.box.x + c.box.w / 2, y: c.box.y + c.box.h / 2 }))
+        : [{ x: s.x + size.w / 2, y: s.y + size.h / 2 }]
+      for (const p of at)
+        out.inits.push({
+          // un solo pezzo è una carta qualunque
+          kind: s.count === 1 ? 'card' : 'supply',
+          card: r.card,
+          x: p.x + dx,
+          y: p.y + dy,
+          ...size,
+          rotate: 0,
+          faceUp: r.faceUp,
+          ...(s.count !== 1 ? { count: s.count } : {}),
+          ...(s.label ? { label: s.label } : {})
+        })
+    }
+  }
+  out.area = union(out.frames) ?? out.area
+  return out
+}
+
+/** La partita all'inizio: i pezzi, i mazzi mescolati, le carte già pescate */
+export function startTable(layout: GameLayout, sets: LoadedSet[], seed: number): TableState {
+  // le riserve non tolgono carte ai mazzi
+  let s = newTable(layout.inits, setCopies(sets), seed)
+  for (const d of layout.deals) s = dealFrom(s, d.deck, d.spots)
+  return boxDecks(s, layout.toBox)
+}
+
+/** Lo schema della preparazione come tavolo di un'area sola, senza caselle */
+export function layoutSetup(setup: Setup, sets: LoadedSet[], templates: Template[]): GameLayout {
+  const area = setupView(setup, sets, templates, 100000, TABLE_FONT).area
+  return {
+    inits: tableInits(setup, sets, templates),
+    deals: [],
+    toBox: [],
+    layers: [{ setup, dx: 0, dy: 0 }],
+    frames: [],
+    targets: [],
+    area
+  }
+}
+
+/** Il pezzo può stare su quella casella? */
+export function accepts(rule: CellRule, card: TableCard): boolean {
+  if (rule.accepts === 'any') return true
+  if (rule.accepts === 'none') return false
+  return rule.accepts.some((a) => a.toLowerCase() === card.set.toLowerCase())
+}

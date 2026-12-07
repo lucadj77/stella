@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import { parseCells, parseTableSchema, withRow } from '../tableSchema'
+
+const parse = (text: string): ReturnType<typeof parseTableSchema> => {
+  const lines = text.split('\n')
+  let at = 0
+  const starts = lines.map((l) => {
+    const s = at
+    at += l.length + 1
+    return s
+  })
+  return parseTableSchema(lines, starts)
+}
+
+const RISING = `players 2-4
+
+area common "Centro del tavolo"
+deck produzioni?side=back 236,0 name=produzioni "Mazzo produzioni"
+grid mercato 0,0 3x3 cell=produzioni gap=3 snap
+cell mercato all accepts=produzioni face=up
+fill mercato all from=@produzioni face=up
+zone 323,6 70x70 "Scarti" accepts=produzioni snap
+deck premi?side=back 400,0 name=premi leftover=box
+grid premi-mostra 227,94 1x3 cell=premi gap=6 snap
+fill premi-mostra all from=@premi face=up
+supply biglietti/valore=4 on=@premi-mostra each count=1
+supply meeple%20TTS/tipo=comico 290,205 count=9
+supply biglietti/valore=2 340,205
+deck sponsor?side=back 0,-100 name=sponsor leftover=box hidden
+
+area player "La tua area"
+grid griglia 0,0 4x4 cell=sponsor gap=3 snap
+cell griglia 1,1 accepts=none
+cell griglia 1,2-1,4 2,1-4,1 accepts=sponsor face=up rotate=locked
+cell griglia 2,2-4,4 accepts=produzioni face=up
+fill griglia 1,2-1,4 2,1-4,1 from=@sponsor face=up
+hand "Mano"
+hand "Obiettivi"`
+
+describe('parseTableSchema', () => {
+  const s = parse(RISING)
+  it('reads the Rising Stars schema without bad lines', () => {
+    expect(s.bad).toEqual([])
+    expect(s.players).toEqual({ min: 2, max: 4 })
+    expect(s.areas.map((a) => [a.kind, a.label])).toEqual([
+      ['common', 'Centro del tavolo'],
+      ['player', 'La tua area']
+    ])
+  })
+  it('keeps the setup lines as items, with the table options apart', () => {
+    const c = s.areas[0]
+    expect(c.setup.items.map((i) => i.kind)).toEqual(['deck', 'zone', 'deck', 'deck'])
+    expect(c.extras[1]).toEqual({
+      snap: true,
+      rule: { accepts: ['produzioni'], face: 'any', locked: false, tags: [] }
+    })
+    expect(c.extras[2]).toEqual({ toBox: true })
+    expect(c.extras[3]).toEqual({ toBox: true })
+    const deck = c.setup.items[0]
+    expect(deck.kind === 'deck' && deck.card).toBe('produzioni/1?side=back')
+  })
+  it('reads grids, cell rules and fills', () => {
+    const p = s.areas[1]
+    const g = p.grids[0]
+    expect(g).toMatchObject({ name: 'griglia', rows: 4, cols: 4, cell: { set: 'sponsor' }, gap: 3 })
+    expect(g.rules[0][0].accepts).toBe('none')
+    expect(g.rules[0][1]).toEqual({ accepts: ['sponsor'], face: 'up', locked: true, tags: [] })
+    expect(g.rules[3][0].locked).toBe(true)
+    expect(g.rules[2][2]).toEqual({ accepts: ['produzioni'], face: 'up', locked: false, tags: [] })
+    expect(p.fills[0].cells).toHaveLength(6)
+    expect(p.fills[0]).toMatchObject({ grid: 'griglia', from: 'sponsor', face: 'up' })
+    expect(p.hands).toEqual(['Mano', 'Obiettivi'])
+  })
+  it('reads supplies', () => {
+    const c = s.areas[0]
+    expect(c.supplies).toEqual([
+      { card: 'biglietti/valore=4', x: 0, y: 0, on: 'premi-mostra', count: 1, label: '' },
+      { card: 'meeple%20TTS/tipo=comico', x: 290, y: 205, on: null, count: 9, label: '' },
+      { card: 'biglietti/valore=2', x: 340, y: 205, on: null, count: null, label: '' }
+    ])
+  })
+  it('marks the lines it cannot read', () => {
+    const b = parse(
+      'players 0\ngrid g 0,0 2x2\ncell nogrid all\nhand "x"\nfill g all\ndeck x/1 0,0 leftover=table'
+    )
+    expect(b.bad).toHaveLength(6)
+  })
+})
+
+describe('parseCells', () => {
+  it('reads single cells, rectangles and all', () => {
+    expect(parseCells(['1,2-1,3', '2,1'], 3, 3)).toEqual([
+      { row: 0, col: 1 },
+      { row: 0, col: 2 },
+      { row: 1, col: 0 }
+    ])
+    expect(parseCells(['all'], 2, 2)).toHaveLength(4)
+    expect(parseCells(['4,1'], 3, 3)).toBeNull()
+  })
+  it('adds the first row to a set-only reference', () => {
+    expect(withRow('produzioni?side=back')).toBe('produzioni/1?side=back')
+    expect(withRow('premi/id=PR1')).toBe('premi/id=PR1')
+  })
+})

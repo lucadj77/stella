@@ -1,0 +1,451 @@
+// Lo schema del tavolo di gioco: un blocco ```table in un documento del progetto. Riprende le
+// righe dello schema della preparazione (```setup: card, deck, row, hand, zone, shape, text,
+// image, arrow) e ne aggiunge altre per giocare: le aree (comune e del giocatore, ripetuta per
+// ogni posto), le griglie di caselle con le regole di ciò che accettano, gli snap point, le carte
+// messe nelle caselle all'inizio (fill), le riserve di pezzi uguali (supply) e le mani nascoste.
+// Qui c'è solo la lettura del testo; chi prepara la partita è renderer/src/table/start.ts.
+
+import { parseSetup, type Setup, type SetupItem } from './model/setup'
+
+export const TABLE_FENCE = 'table'
+
+export type CellFace = 'up' | 'down' | 'any'
+
+/** Cosa accetta una casella o uno snap point, e come */
+export interface CellRule {
+  /** Nomi dei set accettati; 'any' tutto, 'none' niente (la casella non c'è) */
+  accepts: string[] | 'any' | 'none'
+  face: CellFace
+  /** Bloccata: il pezzo prende la rotazione della casella e non si gira */
+  locked: boolean
+  tags: string[]
+}
+
+export interface TableGrid {
+  name: string
+  x: number
+  y: number
+  rows: number
+  cols: number
+  /** Misura di una casella: quella di un set (della sua prima carta) o in mm */
+  cell: { set: string } | { w: number; h: number }
+  gap: number
+  snap: boolean
+  label: string
+  /** Una regola per casella, [riga][colonna] da 0 */
+  rules: CellRule[][]
+}
+
+/** All'inizio della partita: carte pescate da un mazzo con nome, una per casella */
+export interface TableFill {
+  grid: string
+  /** Caselle, da 0 */
+  cells: { row: number; col: number }[]
+  /** Nome del mazzo (name= nella riga deck) */
+  from: string
+  face: CellFace
+}
+
+/** Una riserva di pezzi uguali: si prende uno alla volta */
+export interface TableSupply {
+  /** Riferimento alla carta, come in `card` */
+  card: string
+  x: number
+  y: number
+  /** Una riserva su ogni casella della griglia invece che in x,y */
+  on: string | null
+  /** Quanti pezzi; null = senza fine */
+  count: number | null
+  label: string
+}
+
+export interface TableSnap {
+  x: number
+  y: number
+  rotate: number
+  rule: CellRule
+  label: string
+}
+
+/** Le opzioni del tavolo scritte su una riga dello schema della preparazione */
+export interface ItemExtra {
+  /** Zona o carta che fa da casella: dove si aggancia ciò che accetta */
+  rule?: CellRule
+  snap?: boolean
+  /** Il mazzo, dopo i fill, esce dal tavolo (leftover=box o hidden) */
+  toBox?: boolean
+}
+
+export type AreaKind = 'common' | 'player'
+
+export interface TableArea {
+  kind: AreaKind
+  label: string
+  /** Gli elementi dello schema della preparazione, con le coordinate dell'area */
+  setup: Setup
+  /** Le opzioni del tavolo degli elementi, per indice in setup.items */
+  extras: Record<number, ItemExtra>
+  grids: TableGrid[]
+  fills: TableFill[]
+  supplies: TableSupply[]
+  snaps: TableSnap[]
+  /** Aree nascoste del giocatore (mano, obiettivi…), per nome */
+  hands: string[]
+}
+
+export interface TableSchema {
+  players: { min: number; max: number }
+  areas: TableArea[]
+  /** Righe che non si capiscono */
+  bad: { from: number; to: number }[]
+}
+
+const PAIR = /^(-?\d+(?:[.,]\d+)?),(-?\d+(?:[.,]\d+)?)$/
+const GRID_SIZE = /^(\d+)x(\d+)$/i
+const MM_SIZE = /^(\d+(?:[.,]\d+)?)x(\d+(?:[.,]\d+)?)$/i
+const NAME = /^[\p{L}\p{N}_-]+$/u
+const num = (s: string): number => Number(s.replace(',', '.'))
+
+/** Le parole di una riga: le virgolette tengono insieme un testo */
+function words(line: string): { text: string; quoted: boolean }[] | null {
+  const out: { text: string; quoted: boolean }[] = []
+  const re = /"((?:[^"\\]|\\.)*)"|(\S+)/g
+  let m: RegExpExecArray | null
+  while ((m = re.exec(line))) {
+    if (m[1] !== undefined) out.push({ text: m[1].replace(/\\(["\\])/g, '$1'), quoted: true })
+    else if (m[2].startsWith('"')) return null
+    else out.push({ text: m[2], quoted: false })
+  }
+  return out
+}
+
+export const anyRule = (): CellRule => ({ accepts: 'any', face: 'any', locked: false, tags: [] })
+
+/** Applica a una regola le opzioni accepts=, face=, rotate=, tag=; false se una non va */
+function ruleOption(rule: CellRule, key: string, value: string): boolean {
+  if (key === 'accepts') {
+    const v = value.trim()
+    if (v === 'any' || v === 'none') rule.accepts = v
+    else {
+      const list = v
+        .split(',')
+        .map((s) => decodeURIComponent(s.trim()))
+        .filter(Boolean)
+      if (!list.length) return false
+      rule.accepts = list
+    }
+  } else if (key === 'face') {
+    if (value !== 'up' && value !== 'down' && value !== 'any') return false
+    rule.face = value
+  } else if (key === 'rotate') {
+    if (value !== 'locked' && value !== 'free') return false
+    rule.locked = value === 'locked'
+  } else if (key === 'tag' || key === 'tags') {
+    rule.tags = value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  } else return false
+  return true
+}
+
+/**
+ * Le caselle scritte come `all`, `r,c` o un rettangolo `r,c-r,c` (da 1); in uscita da 0.
+ * null se una non va o esce dalla griglia.
+ */
+export function parseCells(
+  specs: string[],
+  rows: number,
+  cols: number
+): { row: number; col: number }[] | null {
+  const out: { row: number; col: number }[] = []
+  const add = (r: number, c: number): void => {
+    if (!out.some((x) => x.row === r && x.col === c)) out.push({ row: r, col: c })
+  }
+  for (const s of specs) {
+    if (s.toLowerCase() === 'all') {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) add(r, c)
+      continue
+    }
+    const m = /^(\d+),(\d+)(?:-(\d+),(\d+))?$/.exec(s)
+    if (!m) return null
+    const r0 = Number(m[1])
+    const c0 = Number(m[2])
+    const r1 = m[3] ? Number(m[3]) : r0
+    const c1 = m[4] ? Number(m[4]) : c0
+    for (const v of [r0, r1]) if (v < 1 || v > rows) return null
+    for (const v of [c0, c1]) if (v < 1 || v > cols) return null
+    for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++)
+      for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) add(r - 1, c - 1)
+  }
+  return out
+}
+
+/** Un riferimento con il solo set (`produzioni?side=back`) prende la prima carta */
+export function withRow(ref: string): string {
+  const q = ref.indexOf('?')
+  const path = q < 0 ? ref : ref.slice(0, q)
+  if (path.includes('/')) return ref
+  return `${path}/1${q < 0 ? '' : ref.slice(q)}`
+}
+
+const newArea = (kind: AreaKind, label: string): TableArea => ({
+  kind,
+  label,
+  setup: { size: null, margin: null, items: [], bad: [], free: false },
+  extras: {},
+  grids: [],
+  fills: [],
+  supplies: [],
+  snaps: [],
+  hands: []
+})
+
+/** Le opzioni che il tavolo aggiunge alle righe della preparazione */
+const TABLE_OPTS = /^(accepts|face|tag|tags|leftover)=|^(snap|hidden)$/i
+
+export function parseTableSchema(lines: string[], starts: number[]): TableSchema {
+  const out: TableSchema = { players: { min: 1, max: 4 }, areas: [], bad: [] }
+  let area: TableArea | null = null
+  const current = (): TableArea => {
+    if (!area) {
+      area = newArea('common', '')
+      out.areas.push(area)
+    }
+    return area
+  }
+  /** Righe fill e cell lette alla fine: la griglia può venire dopo */
+  const later: {
+    kind: 'cell' | 'fill'
+    area: TableArea
+    parts: string[]
+    from: number
+    to: number
+  }[] = []
+
+  lines.forEach((line, k) => {
+    const from = starts[k]
+    const to = from + line.length
+    const bad = (): void => {
+      out.bad.push({ from, to })
+    }
+    const l = line.trim()
+    if (!l || l.startsWith('#')) return
+    const parts = words(l)
+    if (!parts?.length || parts[0].quoted) return bad()
+    const head = parts[0].text.toLowerCase()
+    const label = parts.find((p) => p.quoted)?.text ?? ''
+    const plain = parts
+      .slice(1)
+      .filter((p) => !p.quoted)
+      .map((p) => p.text)
+
+    if (head === 'players') {
+      const m = /^(\d+)(?:-(\d+))?$/.exec(plain[0] ?? '')
+      if (!m || plain.length !== 1) return bad()
+      const min = Number(m[1])
+      const max = m[2] ? Number(m[2]) : min
+      if (min < 1 || max < min || max > 12) return bad()
+      out.players = { min, max }
+      return
+    }
+    if (head === 'area') {
+      const kind = plain[0]?.toLowerCase()
+      if ((kind !== 'common' && kind !== 'player') || plain.length !== 1) return bad()
+      area = newArea(kind, label)
+      out.areas.push(area)
+      return
+    }
+    if (head === 'hand') {
+      const a = current()
+      if (a.kind !== 'player' || plain.length) return bad()
+      a.hands.push(label || `hand ${a.hands.length + 1}`)
+      return
+    }
+    if (head === 'grid') {
+      const [name, at, size, ...opts] = plain
+      const p = PAIR.exec(at ?? '')
+      const g = GRID_SIZE.exec(size ?? '')
+      if (!name || !NAME.test(name) || !p || !g) return bad()
+      const rows = Number(g[1])
+      const cols = Number(g[2])
+      if (rows < 1 || cols < 1 || rows * cols > 400) return bad()
+      let cell: TableGrid['cell'] | null = null
+      let gap = 0
+      let snap = false
+      for (const o of opts) {
+        const kv = /^([a-z]+)=(.+)$/i.exec(o)
+        if (o.toLowerCase() === 'snap') snap = true
+        else if (kv && kv[1].toLowerCase() === 'cell') {
+          const mm = MM_SIZE.exec(kv[2])
+          cell = mm
+            ? { w: num(mm[1]), h: num(mm[2]) }
+            : { set: decodeURIComponent(kv[2].replace(/^@/, '')) }
+        } else if (kv && kv[1].toLowerCase() === 'gap' && !isNaN(num(kv[2]))) gap = num(kv[2])
+        else return bad()
+      }
+      if (!cell) return bad()
+      const a = current()
+      if (a.grids.some((x) => x.name === name)) return bad()
+      // di base una casella della misura di un set accetta quel set
+      const base = (): CellRule =>
+        'set' in cell! ? { ...anyRule(), accepts: [cell!.set] } : anyRule()
+      a.grids.push({
+        name,
+        x: num(p[1]),
+        y: num(p[2]),
+        rows,
+        cols,
+        cell,
+        gap,
+        snap,
+        label,
+        rules: Array.from({ length: rows }, () => Array.from({ length: cols }, base))
+      })
+      return
+    }
+    if (head === 'cell' || head === 'fill') {
+      later.push({ kind: head, area: current(), parts: plain, from, to })
+      return
+    }
+    if (head === 'snap') {
+      const p = PAIR.exec(plain[0] ?? '')
+      if (!p) return bad()
+      const rule = anyRule()
+      let rotate = 0
+      for (const o of plain.slice(1)) {
+        const kv = /^([a-z]+)=(.+)$/i.exec(o)
+        if (!kv) return bad()
+        const key = kv[1].toLowerCase()
+        if (key === 'rotate' && /^-?\d+$/.test(kv[2])) rotate = Number(kv[2])
+        else if (key === 'rotate') {
+          if (!ruleOption(rule, key, kv[2])) return bad()
+        } else if (!ruleOption(rule, key, kv[2])) return bad()
+      }
+      current().snaps.push({ x: num(p[1]), y: num(p[2]), rotate, rule, label })
+      return
+    }
+    if (head === 'supply') {
+      const [card, ...opts] = plain
+      if (!card) return bad()
+      const s: TableSupply = { card: withRow(card), x: 0, y: 0, on: null, count: null, label }
+      let placed = false
+      let each = false
+      for (const o of opts) {
+        const p = PAIR.exec(o)
+        const kv = /^([a-z]+)=(.+)$/i.exec(o)
+        if (p && !placed) {
+          s.x = num(p[1])
+          s.y = num(p[2])
+          placed = true
+        } else if (o.toLowerCase() === 'each') each = true
+        else if (kv?.[1].toLowerCase() === 'on' && /^@[\p{L}\p{N}_-]+$/u.test(kv[2])) {
+          s.on = kv[2].slice(1)
+          placed = true
+        } else if (kv?.[1].toLowerCase() === 'count' && /^\d+$/.test(kv[2])) s.count = Number(kv[2])
+        else return bad()
+      }
+      if (!placed || (each && !s.on) || (s.on && !each)) return bad()
+      current().supplies.push(s)
+      return
+    }
+
+    // le altre sono righe dello schema della preparazione, con le opzioni del tavolo tolte
+    const extra: ItemExtra = {}
+    const rule = anyRule()
+    let ruled = false
+    let ok = true
+    const rest = parts.filter((p, i) => {
+      if (p.quoted || i === 0 || !TABLE_OPTS.test(p.text)) return true
+      const [key, value = ''] = p.text.split('=')
+      const k2 = key.toLowerCase()
+      if (k2 === 'snap') extra.snap = true
+      else if (k2 === 'hidden') extra.toBox = true
+      else if (k2 === 'leftover') {
+        if (value !== 'box') ok = false
+        else extra.toBox = true
+      } else {
+        ruled = true
+        if (!ruleOption(rule, k2, value)) ok = false
+      }
+      return false
+    })
+    if (!ok) return bad()
+    if (ruled) extra.rule = rule
+    const text = rest
+      .map((p, i) =>
+        p.quoted
+          ? `"${p.text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+          : i === 1 && (head === 'deck' || head === 'card')
+            ? withRow(p.text)
+            : p.text
+      )
+      .join(' ')
+    const parsed = parseSetup([text], [from])
+    const a = current()
+    if (parsed.bad.length) return bad()
+    if (parsed.free) a.setup.free = true
+    const items: SetupItem[] = parsed.items
+    for (const it of items) {
+      if (Object.keys(extra).length) a.extras[a.setup.items.length] = extra
+      a.setup.items.push(it)
+    }
+  })
+
+  for (const l of later) {
+    const bad = (): void => {
+      out.bad.push({ from: l.from, to: l.to })
+    }
+    const [name, ...rest] = l.parts
+    const grid = l.area.grids.find((g) => g.name === name)
+    if (!grid) {
+      bad()
+      continue
+    }
+    const specs = rest.filter((s) => !s.includes('='))
+    const opts = rest.filter((s) => s.includes('='))
+    const cells = parseCells(specs, grid.rows, grid.cols)
+    if (!cells?.length) {
+      bad()
+      continue
+    }
+    if (l.kind === 'cell') {
+      const changes = anyRule()
+      const keys = new Set<string>()
+      let ok = true
+      for (const o of opts) {
+        const [key, value] = o.split('=')
+        keys.add(key.toLowerCase().replace(/^tags$/, 'tag'))
+        if (!ruleOption(changes, key.toLowerCase(), value)) ok = false
+      }
+      if (!ok) {
+        bad()
+        continue
+      }
+      for (const c of cells) {
+        const r = grid.rules[c.row][c.col]
+        if (keys.has('accepts')) r.accepts = changes.accepts
+        if (keys.has('face')) r.face = changes.face
+        if (keys.has('rotate')) r.locked = changes.locked
+        if (keys.has('tag')) r.tags = changes.tags
+      }
+    } else {
+      let deck = ''
+      let face: CellFace = 'any'
+      let ok = true
+      for (const o of opts) {
+        const [key, value] = o.split('=')
+        if (key.toLowerCase() === 'from' && /^@[\p{L}\p{N}_-]+$/u.test(value)) deck = value.slice(1)
+        else if (key.toLowerCase() === 'face' && ['up', 'down', 'any'].includes(value))
+          face = value as CellFace
+        else ok = false
+      }
+      if (!ok || !deck) {
+        bad()
+        continue
+      }
+      l.area.fills.push({ grid: grid.name, cells, from: deck, face })
+    }
+  }
+  return out
+}

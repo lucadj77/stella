@@ -4623,7 +4623,7 @@ export const it: Record<MessageKey, string> = {
   'table.log': 'Mosse',
   'table.noMoves': 'Ancora nessuna mossa.',
   'table.help':
-    'Trascina un pezzo per spostarlo (con tutti quelli scelti e quello che ci sta sopra); trascina sul tavolo per scegliere più pezzi, ⌘/Ctrl+clic per aggiungerne o toglierne uno, ⌘/Ctrl+A per tutti. Maiusc+trascina (o tasto destro/centrale) sposta il tavolo, la rotella fa lo zoom. Alt+trascina su un mazzo prende la carta in cima. Una carta lasciata su pezzi più piccoli va sotto di loro.',
+    'Trascina un pezzo per spostarlo (con tutti quelli scelti e quello che ci sta sopra); trascina sul tavolo per scegliere più pezzi, ⌘/Ctrl+clic per aggiungerne o toglierne uno, ⌘/Ctrl+A per tutti. Maiusc+trascina (o tasto destro/centrale) sposta il tavolo, la rotella fa lo zoom. Alt+trascina su un mazzo prende la carta in cima. Una carta lasciata su pezzi più piccoli va sotto di loro. Con più pezzi scelti, 1-9 li dispone in quel numero di file.',
   'table.seed': 'Seme del mescolamento: {seed}',
   'table.you': 'Giocatore 1',
   'table.deck': 'mazzo {name} ({n} carte)',
@@ -4640,6 +4640,13 @@ export const it: Record<MessageKey, string> = {
   'table.move.lower': '{who} porta sotto {what}',
   'table.chosen': '{n} scelti',
   'table.move.moveGroup': '{who} sposta {what} e altri {n}',
+  'table.seat': 'Giocatore {n}',
+  'table.players': 'Giocatori',
+  'table.sourceTable': 'Tavolo di {doc}',
+  'table.sourceSetup': 'Preparazione in {doc}',
+  'table.resizeSide':
+    'Trascina per allargare o restringere il pannello; doppio clic per la larghezza di base',
+  'table.move.arrange': '{who} dispone {n} pezzi in file',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

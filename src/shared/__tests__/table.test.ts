@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyAction,
+  arrangePlaces,
+  boxDecks,
+  dealFrom,
   newTable,
   pieceById,
   replayTable,
@@ -241,5 +244,102 @@ describe('moving several pieces', () => {
       dy: 0
     })
     expect(pieceById(s, 'p3')).toMatchObject({ x: 15 })
+  })
+})
+
+describe('setting up from a table schema', () => {
+  const deck: PieceInit = {
+    kind: 'deck',
+    card: { set: 'sponsor', row: 1 },
+    x: 0,
+    y: 0,
+    w: 70,
+    h: 70,
+    rotate: 0,
+    faceUp: false,
+    name: 'sponsor'
+  }
+  const supply: PieceInit = {
+    kind: 'supply',
+    card: { set: 'star', row: 1 },
+    x: 100,
+    y: 0,
+    w: 15,
+    h: 15,
+    rotate: 0,
+    faceUp: true,
+    count: 2
+  }
+  const start = newTable([deck, supply], () => set('sponsor', 5), 1)
+  it('deals the top cards of a named deck to the spots', () => {
+    const spots = [0, 1, 2].map((k) => ({ x: k * 80, y: 100, rotate: 0, faceUp: true }))
+    const s = dealFrom(start, 'sponsor', spots)
+    const dealt = s.pieces.filter((p) => p.y === 100)
+    expect(dealt).toHaveLength(3)
+    expect(dealt.every((p) => p.faceUp && p.kind === 'card' && p.w === 70)).toBe(true)
+    expect(pieceById(s, 'p1')!.cards).toHaveLength(2)
+    // le carte date sono quelle che erano in cima, dall'ultima
+    const top = pieceById(start, 'p1')!.cards
+    expect(dealt.map((p) => p.cards[0])).toEqual([top[4], top[3], top[2]])
+  })
+  it('stops when the deck runs out, and the deck goes away', () => {
+    const spots = Array.from({ length: 7 }, (_, k) => ({ x: k, y: 100, rotate: 0, faceUp: true }))
+    const s = dealFrom(start, 'sponsor', spots)
+    expect(s.pieces.filter((p) => p.y === 100)).toHaveLength(5)
+    expect(pieceById(s, 'p1')).toBeUndefined()
+  })
+  it('boxes the named decks', () => {
+    expect(pieceById(boxDecks(start, ['sponsor']), 'p1')).toBeUndefined()
+  })
+  it('a supply gives one piece at a time and disappears when empty', () => {
+    let s = applyAction(start, { ...head(1), type: 'take', id: 'p2', x: 5, y: 5 })
+    expect(pieceById(s, 'p2')!.count).toBe(1)
+    expect(pieceById(s, 'p3')).toMatchObject({ kind: 'card', x: 5, w: 15 })
+    s = applyAction(s, { ...head(2), type: 'take', id: 'p2', x: 6, y: 6 })
+    expect(pieceById(s, 'p2')).toBeUndefined()
+    expect(s.pieces).toHaveLength(3)
+  })
+  it('a move onto a locked cell takes its rotation', () => {
+    const s = applyAction(start, { ...head(1), type: 'move', id: 'p2', x: 0, y: 0, rotate: 90 })
+    expect(pieceById(s, 'p2')!.rotate).toBe(90)
+  })
+})
+
+describe('arranging in rows', () => {
+  const four = [0, 1, 2, 3].map((k) => ({
+    id: `p${k + 1}`,
+    kind: 'card' as const,
+    cards: [{ set: 'a', row: 1 }],
+    x: 100 - k * 20,
+    y: k,
+    w: 10,
+    h: 20,
+    rotate: 0,
+    faceUp: true
+  }))
+  const rowsOf = (places: { y: number }[]): number[] => {
+    const ys = [...new Set(places.map((p) => p.y))].sort((a, b) => a - b)
+    return ys.map((y) => places.filter((p) => p.y === y).length)
+  }
+  it('splits the pieces in rows like Tabletop Simulator', () => {
+    expect(rowsOf(arrangePlaces(four, 1))).toEqual([4])
+    expect(rowsOf(arrangePlaces(four, 2))).toEqual([2, 2])
+    expect(rowsOf(arrangePlaces(four, 3))).toEqual([2, 1, 1])
+  })
+  it('starts at the top left corner of the group, with a gap', () => {
+    const p = arrangePlaces(four, 1)
+    expect(p[0]).toEqual({ id: 'p1', x: 40, y: 0 })
+    expect(p[1].x).toBe(53)
+  })
+  it('the arrange action moves each piece and what lies on it', () => {
+    const tok = { ...four[0], id: 'p5', w: 5, h: 5, x: 100, y: 0 }
+    const s0 = { pieces: [...four, tok], nextId: 6 }
+    const s = applyAction(s0, {
+      ...head(1),
+      type: 'arrange',
+      id: 'p1',
+      places: [{ id: 'p1', x: 0, y: 0 }]
+    })
+    expect(pieceById(s, 'p5')).toMatchObject({ x: 0, y: 0 })
   })
 })

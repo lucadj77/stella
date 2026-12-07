@@ -7,7 +7,7 @@ import { randomSeed } from '../../../shared/model/random'
 import { playtestCatalog } from '../../../shared/playtestCatalog'
 import {
   applyAction,
-  newTable,
+  arrangePlaces,
   pieceById,
   replayTable,
   seededRandom,
@@ -26,13 +26,17 @@ import { setupView } from '../render/setupGeometry'
 import { useI18n } from '../i18n/context'
 import {
   TABLE_FONT,
+  accepts,
   cardSource,
   hasNotes,
+  layoutSetup,
+  layoutTable,
   pieceSize,
-  setCopies,
+  startTable,
   tableLayer,
-  tableInits,
-  tableSources
+  tableSources,
+  type GameLayout,
+  type TableTarget
 } from './start'
 
 // Il tavolo di gioco (laboratorio): la preparazione di uno schema del tavolo diventa una partita.
@@ -45,6 +49,10 @@ const MAX_K = 12
 const FIT_MARGIN = 20
 /** Spostamento in mm sotto il quale un clic resta un clic */
 const DRAG_SLOP = 1
+/** Larghezza della barra a destra in pixel: di base, minima e massima */
+const SIDE_DEFAULT = 300
+const SIDE_MIN = 200
+const SIDE_MAX = 720
 
 interface ViewBox {
   /** Centro della vista in mm */
@@ -57,6 +65,8 @@ interface ViewBox {
 /** Una parte dello schema disegnata come immagine fissa, con la sua geometria */
 interface Layer {
   setup: Setup
+  dx: number
+  dy: number
   view: ReturnType<typeof setupView>
 }
 
@@ -99,7 +109,8 @@ const Piece = memo(function Piece({
 }): React.JSX.Element {
   const top = topCard(piece)
   const { w, h } = pieceSize(top, sets, templates, piece.scale)
-  const layers = piece.kind === 'deck' ? Math.min(piece.cards.length - 1, 3) : 0
+  const layers =
+    piece.kind === 'deck' ? Math.min(piece.cards.length - 1, 3) : piece.kind === 'supply' ? 2 : 0
   return (
     <g
       className="table-piece"
@@ -143,7 +154,7 @@ const Piece = memo(function Piece({
           />
         )}
       </g>
-      {piece.kind === 'deck' && (
+      {piece.kind !== 'card' && (
         <g transform={`rotate(${-piece.rotate})`}>
           <text
             x={0}
@@ -154,7 +165,9 @@ const Piece = memo(function Piece({
             fill="#3a3a3c"
             style={{ pointerEvents: 'none' }}
           >
-            {piece.label ? `${piece.label} · ${piece.cards.length}` : piece.cards.length}
+            {[piece.label, piece.kind === 'supply' ? (piece.count ?? '∞') : piece.cards.length]
+              .filter((x) => x !== undefined && x !== '')
+              .join(' · ')}
           </text>
         </g>
       )}
@@ -180,14 +193,24 @@ export default function TableView({
     [project.file.name, project.file.author, project.file.version]
   )
   const sources = useMemo(() => tableSources(project.documents ?? []), [project.documents])
-  const [game, setGame] = useState(() => ({ source: 0, seed: randomSeed() }))
+  const [game, setGame] = useState(() => ({ source: 0, seed: randomSeed(), players: 0 }))
   const source = sources[game.source] ?? sources[0]
-  const start = useMemo<TableState | null>(
+  const range = source?.kind === 'table' ? source.schema.players : null
+  const players = range ? Math.min(range.max, Math.max(range.min, game.players || 2)) : 1
+  const layout = useMemo<GameLayout | null>(
     () =>
-      source
-        ? newTable(tableInits(source.setup, sets, templates), setCopies(sets), game.seed)
-        : null,
-    [source, sets, templates, game.seed]
+      !source
+        ? null
+        : source.kind === 'table'
+          ? layoutTable(source.schema, players, sets, templates, (n) =>
+              t('table.seat', { n: n + 1 })
+            )
+          : layoutSetup(source.setup, sets, templates),
+    [source, players, sets, templates, t]
+  )
+  const start = useMemo<TableState | null>(
+    () => (layout ? startTable(layout, sets, game.seed) : null),
+    [layout, sets, game.seed]
   )
   const [actions, setActions] = useState<TableAction[]>([])
   const state = useMemo(() => (start ? replayTable(start, actions) : null), [start, actions])
@@ -197,10 +220,17 @@ export default function TableView({
       ...prev,
       { ...body, n: prev.length + 1, at: new Date().toISOString(), by: you } as TableAction
     ])
-  const newGame = (index = game.source): void => {
+  const newGame = (index = game.source, n = game.players): void => {
     setActions([])
     setSelected([])
-    setGame({ source: index, seed: randomSeed() })
+    setGame({ source: index, seed: randomSeed(), players: n })
+  }
+
+  /** Nome di uno schema nell'elenco: tavolo o preparazione, documento, e quale se ce n'è più d'uno */
+  const sourceName = (s: (typeof sources)[number]): string => {
+    const same = sources.filter((x) => x.doc === s.doc && x.kind === s.kind).length > 1
+    const n = same ? ` (${s.index + 1})` : ''
+    return t(s.kind === 'table' ? 'table.sourceTable' : 'table.sourceSetup', { doc: s.doc + n })
   }
 
   // ——— nomi per il log ———
@@ -225,6 +255,8 @@ export default function TableView({
       if (p) {
         const who = a.by
         if (a.type === 'move') lines.push(t('table.move.move', { who, what: what(p) }))
+        else if (a.type === 'arrange')
+          lines.push(t('table.move.arrange', { who, n: a.places.length }))
         else if (a.type === 'moveGroup')
           lines.push(t('table.move.moveGroup', { who, what: what(p), n: a.ids.length - 1 }))
         else if (a.type === 'flip') {
@@ -264,10 +296,7 @@ export default function TableView({
     setRoom({ w: el.clientWidth, h: el.clientHeight })
     return () => ro.disconnect()
   }, [])
-  const area = useMemo(
-    () => (source ? setupView(source.setup, sets, templates, 100000, TABLE_FONT).area : null),
-    [source, sets, templates]
-  )
+  const area = layout?.area ?? null
   const fitView = (): ViewBox | null =>
     area
       ? {
@@ -354,8 +383,8 @@ export default function TableView({
     }
     // si trascina tutta la selezione se l'oggetto ne fa parte, altrimenti lui solo
     let ids = selected.includes(id) ? selected : [id]
-    // Alt sul mazzo: si prende la prima carta e si trascina quella
-    if (e.altKey && p.kind === 'deck') {
+    // Alt sul mazzo, o una riserva: si prende la prima carta e si trascina quella (Alt sposta la riserva)
+    if ((e.altKey && p.kind === 'deck') || (!e.altKey && p.kind === 'supply')) {
       const nid = takenId(state)
       act({ type: 'take', id, x: p.x, y: p.y })
       id = nid
@@ -402,9 +431,19 @@ export default function TableView({
   const onPointerUp = (): void => {
     if (gesture?.kind === 'drag' && gesture.moved && state) {
       const p = pieceById(state, gesture.id)
-      if (gesture.ids.length === 1 || !p)
-        act({ type: 'move', id: gesture.id, x: gesture.x, y: gesture.y })
-      else
+      if (gesture.ids.length === 1 || !p) {
+        const h = hot
+        const tg = h && layout?.targets[h.index]
+        if (tg && h.ok && tg.snap)
+          act({
+            type: 'move',
+            id: gesture.id,
+            x: tg.cx,
+            y: tg.cy,
+            ...(tg.rule.locked ? { rotate: tg.rotate } : {})
+          })
+        else act({ type: 'move', id: gesture.id, x: gesture.x, y: gesture.y })
+      } else
         act({
           type: 'moveGroup',
           id: gesture.id,
@@ -441,7 +480,7 @@ export default function TableView({
   const rotate = (ps: TablePiece[], deg: number): void =>
     ps.forEach((p) => act({ type: 'rotate', id: p.id, deg }))
   const take = (ps: TablePiece[]): void => {
-    const decks = ps.filter((p) => p.kind === 'deck')
+    const decks = ps.filter((p) => p.kind !== 'card')
     if (!state || !decks.length) return
     let next = state.nextId
     const taken: string[] = []
@@ -450,6 +489,10 @@ export default function TableView({
       taken.push(`p${next++}`)
     }
     setSelected(taken)
+  }
+  const arrange = (ps: TablePiece[], rows: number): void => {
+    const places = arrangePlaces(ps, rows)
+    if (places.length) act({ type: 'arrange', id: places[0].id, places })
   }
   const raise = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'raise', id: p.id }))
   // si porta sotto partendo dall'ultimo, così la selezione resta nel suo ordine
@@ -465,6 +508,11 @@ export default function TableView({
           order: shuffledOrder(p.cards.length, seededRandom(randomSeed()))
         })
       )
+  // larghezza della barra a destra, trascinando il bordo; resta per la volta dopo
+  const [side, setSide] = useState(
+    () => Number(localStorage.getItem('stella.tableSide')) || SIDE_DEFAULT
+  )
+  useEffect(() => localStorage.setItem('stella.tableSide', String(Math.round(side))), [side])
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => root.current?.focus(), [])
   const onKeyDown = (e: React.KeyboardEvent): void => {
@@ -488,13 +536,32 @@ export default function TableView({
     else if (k === 'r') shuffle(targets())
     else if (k === 'u') raise(targets())
     else if (k === 'b') lower(targets())
-    else if (k === 'h' && source && hasNotes(source.setup)) setNotes((v) => !v)
+    else if (k === 'h' && anyNotes) setNotes((v) => !v)
+    else if (/^[1-9]$/.test(k) && targets().length > 1) arrange(targets(), Number(k))
     else if (k === '+' || k === '=') zoomBy(1.25)
     else if (k === '-') zoomBy(1 / 1.25)
     else if (k === '0') setVb(fitView())
     else return
     e.preventDefault()
   }
+
+  /** La casella sotto il pezzo trascinato (uno solo), e se lo accetta */
+  const hot = ((): { index: number; ok: boolean } | null => {
+    const g = gesture
+    if (g?.kind !== 'drag' || !g.moved || g.ids.length !== 1 || !state || !layout) return null
+    const p = pieceById(state, g.id)
+    if (!p) return null
+    const inside = (c: TableTarget): boolean =>
+      g.x >= c.x && g.x <= c.x + c.w && g.y >= c.y && g.y <= c.y + c.h
+    // la più piccola che contiene il centro: uno snap point dentro una zona vince sulla zona
+    let best = -1
+    layout.targets.forEach((c, i) => {
+      if (!inside(c)) return
+      if (best < 0 || c.w * c.h < layout.targets[best].w * layout.targets[best].h) best = i
+    })
+    return best < 0 ? null : { index: best, ok: accepts(layout.targets[best].rule, topCard(p)) }
+  })()
+  const anyNotes = (layout?.layers ?? []).some((l) => hasNotes(l.setup))
 
   // durante il trascinamento gli oggetti che si spostano stanno sopra a tutto
   const drawOrder = useMemo(() => {
@@ -507,19 +574,29 @@ export default function TableView({
     ]
   }, [state, gesture])
   const peek = state ? (pieceById(state, hovered ?? '') ?? chosen[0] ?? null) : null
-  const layer = (which: 'background' | 'notes'): Layer | null => {
-    if (!source) return null
-    const setup = tableLayer(source.setup, which)
-    return setup.items.length
-      ? { setup, view: setupView(setup, sets, templates, 100000, TABLE_FONT) }
-      : null
-  }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const bg = useMemo(() => layer('background'), [source, sets, templates])
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const noteLayer = useMemo(() => layer('notes'), [source, sets, templates])
-  const drawLayer = (l: Layer): React.JSX.Element => (
-    <g transform={`translate(${l.view.area.x} ${l.view.area.y})`} style={{ pointerEvents: 'none' }}>
+  const layers = useMemo(() => {
+    const make = (which: 'background' | 'notes'): Layer[] =>
+      (layout?.layers ?? []).flatMap((l) => {
+        const setup = tableLayer(l.setup, which)
+        return setup.items.length
+          ? [
+              {
+                setup,
+                dx: l.dx,
+                dy: l.dy,
+                view: setupView(setup, sets, templates, 100000, TABLE_FONT)
+              }
+            ]
+          : []
+      })
+    return { bg: make('background'), notes: make('notes') }
+  }, [layout, sets, templates])
+  const drawLayer = (l: Layer, key: number): React.JSX.Element => (
+    <g
+      key={key}
+      transform={`translate(${l.view.area.x + l.dx} ${l.view.area.y + l.dy})`}
+      style={{ pointerEvents: 'none' }}
+    >
       <SetupDiagram
         setup={l.setup}
         view={l.view}
@@ -555,13 +632,26 @@ export default function TableView({
           >
             {sources.map((s, i) => (
               <option key={i} value={i}>
-                {s.doc}
-                {sources.filter((x) => x.doc === s.doc).length > 1 ? ` (${s.index + 1})` : ''}
+                {sourceName(s)}
               </option>
             ))}
           </select>
         )}
-        {sources.length === 1 && <span className="muted">{sources[0].doc}</span>}
+        {sources.length === 1 && <span className="muted">{sourceName(sources[0])}</span>}
+        {range && range.max > range.min && (
+          <label className="table-players">
+            {t('table.players')}
+            <select value={players} onChange={(e) => newGame(game.source, Number(e.target.value))}>
+              {Array.from({ length: range.max - range.min + 1 }, (_, k) => range.min + k).map(
+                (n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                )
+              )}
+            </select>
+          </label>
+        )}
         {chosen.length > 0 && (
           <span className="table-tools">
             {chosen.length > 1 && (
@@ -570,7 +660,7 @@ export default function TableView({
             <button onClick={() => flip(chosen)}>{t('table.flip')}</button>
             <button onClick={() => rotate(chosen, -90)}>{t('table.rotateLeft')}</button>
             <button onClick={() => rotate(chosen, 90)}>{t('table.rotateRight')}</button>
-            {chosen.some((p) => p.kind === 'deck') && (
+            {chosen.some((p) => p.kind !== 'card') && (
               <>
                 <button onClick={() => take(chosen)}>{t('table.take')}</button>
                 <button onClick={() => shuffle(chosen)}>{t('table.shuffle')}</button>
@@ -585,7 +675,7 @@ export default function TableView({
           </span>
         )}
         <span className="spacer" />
-        {source && hasNotes(source.setup) && (
+        {anyNotes && (
           <button
             aria-pressed={notes}
             className={notes ? 'active' : undefined}
@@ -632,7 +722,40 @@ export default function TableView({
               onContextMenu={(e) => e.preventDefault()}
               className={gesture?.kind === 'pan' ? 'panning' : undefined}
             >
-              {bg && drawLayer(bg)}
+              {layers.bg.map(drawLayer)}
+              {layout?.frames.map((f, i) => (
+                <g key={i} className="table-frame">
+                  <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                  {f.label && (
+                    <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
+                      {f.label}
+                    </text>
+                  )}
+                </g>
+              ))}
+              {layout?.targets.map((c, i) =>
+                c.cell ? (
+                  <rect
+                    key={i}
+                    className={`table-cell${hot?.index === i ? (hot.ok ? ' ok' : ' no') : ''}`}
+                    x={c.x}
+                    y={c.y}
+                    width={c.w}
+                    height={c.h}
+                    rx={2}
+                  />
+                ) : hot?.index === i ? (
+                  <rect
+                    key={i}
+                    className={`table-cell ${hot.ok ? 'ok' : 'no'}`}
+                    x={c.x}
+                    y={c.y}
+                    width={c.w}
+                    height={c.h}
+                    rx={2}
+                  />
+                ) : null
+              )}
               {drawOrder.map((p) => {
                 const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
                 const lead = drag && pieceById(state!, drag.id)
@@ -650,7 +773,7 @@ export default function TableView({
                   />
                 )
               })}
-              {notes && noteLayer && drawLayer(noteLayer)}
+              {notes && layers.notes.map(drawLayer)}
               {gesture?.kind === 'box' && (
                 <rect
                   className="table-box"
@@ -664,7 +787,27 @@ export default function TableView({
             </svg>
           )}
         </div>
-        <aside className="table-side">
+        <div
+          className="table-split"
+          role="separator"
+          aria-orientation="vertical"
+          title={t('table.resizeSide')}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            const sx = e.clientX
+            const w0 = side
+            const move = (ev: PointerEvent): void =>
+              setSide(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w0 + sx - ev.clientX)))
+            const up = (): void => {
+              window.removeEventListener('pointermove', move)
+              window.removeEventListener('pointerup', up)
+            }
+            window.addEventListener('pointermove', move)
+            window.addEventListener('pointerup', up)
+          }}
+          onDoubleClick={() => setSide(SIDE_DEFAULT)}
+        />
+        <aside className="table-side" style={{ width: side }}>
           <div className="table-peek">
             {peek && peekCard && peekSize ? (
               <svg
