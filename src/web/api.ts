@@ -16,7 +16,7 @@ import {
   trashNote,
   trashTable
 } from '../main/project/notes'
-import { writePlaytest } from '../main/playtest/files'
+import { renamePlaytest, trashPlaytest, writePlaytest } from '../main/playtest/files'
 import { listTableGames, readTableGame, saveTableGame } from '../main/project/tableGames'
 import { writeDocumentExport } from '../main/project/docExport'
 import { dropDeleted, listDeleted, readDeleted } from '../main/project/trash'
@@ -223,6 +223,8 @@ export const webApi: Api = {
   saveTable: (name, text, oldName) => saveTable(projectFolder(), name, text, oldName),
   deleteTable: (name) => trashTable(projectFolder(), name),
   writePlaytest: (name, jsonl, md) => writePlaytest(projectFolder(), name, jsonl, md),
+  renamePlaytest: (from, to) => renamePlaytest(projectFolder(), from, to),
+  deletePlaytest: (name) => trashPlaytest(projectFolder(), name),
   listTableGames: () => listTableGames(projectFolder()),
   readTableGame: (name) => readTableGame(projectFolder(), name),
   saveTableGame: (name, text) => saveTableGame(projectFolder(), name, text),

@@ -33,7 +33,13 @@ import {
   startPlaytest,
   stopPlaytest
 } from './playtest/recorder'
-import { playtestFile, regeneratePlaytest, writePlaytest } from './playtest/files'
+import {
+  playtestFile,
+  regeneratePlaytest,
+  renamePlaytest,
+  trashPlaytest,
+  writePlaytest
+} from './playtest/files'
 import type { PlaytestCatalog, PlaytestLang } from '../shared/playtest'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf, previewPdf } from './export/docPdf'
@@ -550,6 +556,16 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
     await writePlaytest(folder, name, jsonl, md)
+  })
+  ipcMain.handle('playtest:rename', async (_, from: string, to: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await renamePlaytest(folder, from, to)
+  })
+  ipcMain.handle('playtest:delete', async (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await trashPlaytest(folder, name)
   })
   ipcMain.handle('table-game:list', async () => {
     const folder = getProjectFolder()

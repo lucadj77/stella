@@ -49,6 +49,7 @@ import type {
   ProjectNote,
   Sheet
 } from '../../shared/project'
+import { isValidNoteName } from '../../shared/project'
 import { messageFromError, msg, type Message } from '../../shared/messages'
 import {
   bindCard,
@@ -639,6 +640,11 @@ function App(): React.JSX.Element {
   const [renamingSet, setRenamingSet] = useState<number | null>(null)
   /** Template di cui si sta cambiando il nome */
   const [renamingTemplate, setRenamingTemplate] = useState<string | null>(null)
+  // nome nuovo per un tavolo di gioco o un playtest (dal menu della barra laterale)
+  const [renamingItem, setRenamingItem] = useState<{
+    kind: 'table' | 'playtest'
+    name: string
+  } | null>(null)
   /** Template da cui si sta creando un derivato */
   const [deriving, setDeriving] = useState<string | null>(null)
   /** Template di cui si guardano le varianti */
@@ -1663,6 +1669,7 @@ function App(): React.JSX.Element {
   }
   const tableMenu = (name: string): MenuItem[] => [
     { label: t('tables.open'), onClick: () => openTable(name) },
+    { label: t('rename.ok'), onClick: () => setRenamingItem({ kind: 'table', name }) },
     {
       label: t('sidebar.duplicate'),
       onClick: () =>
@@ -1676,6 +1683,49 @@ function App(): React.JSX.Element {
         void confirmKey(t, 'tables.deleteConfirm', { name }, { danger: true }).then((ok) => {
           if (ok) void tables.remove(name)
         })
+    }
+  ]
+  const renamePlaytest = async (from: string, to: string): Promise<boolean> => {
+    try {
+      await window.api.renamePlaytest(from, to)
+    } catch (e) {
+      setError(messageFromError(e))
+      return false
+    }
+    setProject(
+      (p) =>
+        p && {
+          ...p,
+          playtests: (p.playtests ?? [])
+            .map((x) => (x.name === from ? { ...x, name: to } : x))
+            .sort((a, b) => b.name.localeCompare(a.name))
+        }
+    )
+    setViewingPlaytest((v) => (v === from ? to : v))
+    return true
+  }
+  const playtestMenu = (name: string): MenuItem[] => [
+    { label: t('rename.ok'), onClick: () => setRenamingItem({ kind: 'playtest', name }) },
+    'sep',
+    {
+      label: t('sidebar.delete'),
+      danger: true,
+      onClick: () =>
+        void confirmKey(t, 'playtest.deleteConfirm', { name }, { danger: true }).then(
+          async (ok) => {
+            if (!ok) return
+            try {
+              await window.api.deletePlaytest(name)
+            } catch (e) {
+              setError(messageFromError(e))
+              return
+            }
+            setProject(
+              (p) => p && { ...p, playtests: (p.playtests ?? []).filter((x) => x.name !== name) }
+            )
+            setViewingPlaytest((v) => (v === name ? null : v))
+          }
+        )
     }
   ]
   const openDocument = selected.kind === 'document' ? selected.name : null
@@ -3225,6 +3275,7 @@ function App(): React.JSX.Element {
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
     ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
+    ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
     ...(lab
       ? ([['tables', <TablesIcon key="tables" />, t('sidebar.tables')]] as [
           string,
@@ -3232,7 +3283,6 @@ function App(): React.JSX.Element {
           string
         ][])
       : []),
-    ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
     // compare dopo la prima registrazione
     ...(project?.playtests?.length
       ? ([['playtest', <PlaytestIcon key="playtest" />, t('sidebar.playtest')]] as [
@@ -3584,6 +3634,48 @@ function App(): React.JSX.Element {
               </button>
             )}
           </SidebarSection>
+          <SidebarSection
+            id="notes"
+            onManage={() => openManage('notes')}
+            icon={<NotesIcon />}
+            title={t('sidebar.notes')}
+            open={sectionOpen('notes')}
+            onToggle={(open) => toggleSection('notes', open)}
+            actions={
+              <button
+                className="icon-btn"
+                title={t('sidebar.newNote')}
+                onClick={() => void newNote()}
+              >
+                +
+              </button>
+            }
+          >
+            <ul>
+              {(project.notes ?? []).map((n) => (
+                <li key={n.name}>
+                  <button
+                    className={openNote === n.name ? 'active' : ''}
+                    onClick={() => {
+                      if (openNote && openNote !== n.name) flushNote(openNote)
+                      setOpenNote(openNote === n.name ? null : n.name)
+                    }}
+                  >
+                    <span>{n.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!project.notes?.length && (
+              <button
+                className="sidebar-add"
+                title={t('sidebar.noNotes')}
+                onClick={() => void newNote()}
+              >
+                {t('sidebar.addNote')}
+              </button>
+            )}
+          </SidebarSection>
           {lab && (
             <SidebarSection
               id="tables"
@@ -3628,48 +3720,6 @@ function App(): React.JSX.Element {
               )}
             </SidebarSection>
           )}
-          <SidebarSection
-            id="notes"
-            onManage={() => openManage('notes')}
-            icon={<NotesIcon />}
-            title={t('sidebar.notes')}
-            open={sectionOpen('notes')}
-            onToggle={(open) => toggleSection('notes', open)}
-            actions={
-              <button
-                className="icon-btn"
-                title={t('sidebar.newNote')}
-                onClick={() => void newNote()}
-              >
-                +
-              </button>
-            }
-          >
-            <ul>
-              {(project.notes ?? []).map((n) => (
-                <li key={n.name}>
-                  <button
-                    className={openNote === n.name ? 'active' : ''}
-                    onClick={() => {
-                      if (openNote && openNote !== n.name) flushNote(openNote)
-                      setOpenNote(openNote === n.name ? null : n.name)
-                    }}
-                  >
-                    <span>{n.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!project.notes?.length && (
-              <button
-                className="sidebar-add"
-                title={t('sidebar.noNotes')}
-                onClick={() => void newNote()}
-              >
-                {t('sidebar.addNote')}
-              </button>
-            )}
-          </SidebarSection>
           {!!project.playtests?.length && (
             <SidebarSection
               id="playtest"
@@ -3684,8 +3734,16 @@ function App(): React.JSX.Element {
                     <button
                       className={viewingPlaytest === p.name ? 'active' : ''}
                       onClick={() => setViewingPlaytest(p.name)}
+                      onContextMenu={(e) => contextMenu.open(e, playtestMenu(p.name))}
                     >
                       <span>{p.name}</span>
+                    </button>
+                    <button
+                      className="icon-btn item-dup"
+                      title={t('app.more')}
+                      onClick={(e) => contextMenu.open(e, playtestMenu(p.name))}
+                    >
+                      ⋯
                     </button>
                   </li>
                 ))}
@@ -4652,6 +4710,38 @@ function App(): React.JSX.Element {
                             templateNames={templateList.map((x) => x.name)}
                             actions={manageActions}
                             onClose={() => setManaging(null)}
+                          />
+                        )}
+                        {renamingItem && project && (
+                          <DuplicateDialog
+                            title={t(
+                              renamingItem.kind === 'table'
+                                ? 'rename.tableTitle'
+                                : 'rename.playtestTitle'
+                            )}
+                            okLabel={t('rename.ok')}
+                            initial={renamingItem.name}
+                            validate={(name) => {
+                              const list =
+                                renamingItem.kind === 'table' ? project.tables : project.playtests
+                              return !isValidNoteName(name)
+                                ? t('rename.invalidName')
+                                : name !== renamingItem.name &&
+                                    (list ?? []).some((x) => x.name === name)
+                                  ? t('rename.exists')
+                                  : null
+                            }}
+                            onDuplicate={(name) => {
+                              const { kind, name: from } = renamingItem
+                              setRenamingItem(null)
+                              if (name === from) return
+                              if (kind === 'playtest') void renamePlaytest(from, name)
+                              else
+                                void tables.rename(from, name).then((ok) => {
+                                  if (ok && tableStart === from) setTableStart(name)
+                                })
+                            }}
+                            onClose={() => setRenamingItem(null)}
                           />
                         )}
                         {renamingTemplate !== null && project && (

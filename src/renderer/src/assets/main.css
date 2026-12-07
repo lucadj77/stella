@@ -11158,19 +11158,27 @@ button.wide {
   stroke-width: 0.4;
 }
 
+/* scritte sul piano: scure su un piano chiaro, chiare su uno scuro; senza un colore scelto il
+   piano segue il tema dell'app (il colore scelto imposta --table-label sul posto) */
+.table-stage {
+  --table-label: #3a3a3c;
+}
+:root[data-theme='dark'] .table-stage {
+  --table-label: #f2f2f2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .table-stage {
+    --table-label: #f2f2f2;
+  }
+}
 .table-frame text {
-  fill: #3a3a3c;
+  fill: var(--table-label);
   font-weight: 600;
   pointer-events: none;
 }
 
 .table-piece-name {
-  fill: #3a3a3c;
-}
-
-.table-stage.dark .table-piece-name,
-.table-stage.dark .table-frame text {
-  fill: #f2f2f2;
+  fill: var(--table-label);
 }
 
 .table-cell {
@@ -11592,4 +11600,54 @@ button.wide {
 }
 .table-log li.later {
   opacity: 0.4;
+}
+
+/* pulsante di zoom sull'area di un giocatore, nel suo colore */
+.table-seat-btn {
+  background: var(--seat);
+  color: var(--seat-text);
+  border-color: color-mix(in srgb, var(--seat) 70%, #000);
+}
+.table-seat-btn:hover {
+  background: color-mix(in srgb, var(--seat) 85%, #000);
+}
+/* nomi e colori dei giocatori */
+.table-seats {
+  position: relative;
+}
+.table-seats > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.table-seats-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+.table-seats-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.table-seats-row input[type='color'] {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.table-seats-row input[type='text'] {
+  width: 160px;
 }

@@ -421,6 +421,14 @@ const Piece = memo(function Piece({
 /** Un numero a caso da 0 a n - 1: chi pesca da un sacchetto lo sceglie e lo scrive nell'azione */
 const randomIndex = (n: number): number => Math.floor(Math.random() * n)
 
+/** Un colore #rrggbb chiaro, su cui serve una scritta scura */
+function lightColor(hex: string): boolean {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex)
+  if (!m) return true
+  const n = parseInt(m[1], 16)
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) >= 128
+}
+
 export default function TableView({
   project,
   onClose,
@@ -466,6 +474,30 @@ export default function TableView({
     players: 0
   }))
   const source = sources[game.source] ?? sources[0]
+  // nome e colore di ogni giocatore: restano per la volta dopo e vanno nella partita salvata
+  const [seats, setSeats] = useState<{ name: string; color: string }[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('stella.tableSeats') ?? '[]')
+      return Array.isArray(v) ? v : []
+    } catch {
+      return []
+    }
+  })
+  useEffect(() => localStorage.setItem('stella.tableSeats', JSON.stringify(seats)), [seats])
+  /** Il nome di un giocatore: quello scelto, se no «Giocatore N» */
+  const seatName = (n: number): string => seats[n]?.name?.trim() || t('table.seat', { n: n + 1 })
+  /** Il colore di un giocatore: quello scelto, se no uno della tavolozza */
+  const seatColor = (n: number): string =>
+    seats[n]?.color || PIECE_COLORS[n % (PIECE_COLORS.length - 2)]
+  // cambia solo con i nomi: le aree si chiamano come i giocatori
+  const seatKey = seats.map((x) => x.name).join('\n')
+  const setSeatField = (n: number, field: 'name' | 'color', value: string): void =>
+    setSeats((prev) => {
+      const next = [...prev]
+      for (let i = 0; i <= n; i++) next[i] ??= { name: '', color: seatColor(i) }
+      next[n] = { ...next[n], [field]: value }
+      return next
+    })
   // l'elenco cambia (un tavolo nuovo, rinominato): si resta sullo stesso tavolo, senza ricominciare
   const sourceKey = useRef<string | null>(null)
   const keyOf = (s: (typeof sources)[number] | undefined): string =>
@@ -504,17 +536,16 @@ export default function TableView({
   const layout = useMemo<GameLayout | null>(
     () =>
       editing
-        ? layoutTable(editing, players, sets, templates, (n) => t('table.seat', { n: n + 1 }))
+        ? layoutTable(editing, players, sets, templates, seatName)
         : !source
           ? null
           : source.kind === 'table'
-            ? layoutTable(source.schema, players, sets, templates, (n) =>
-                t('table.seat', { n: n + 1 })
-              )
+            ? layoutTable(source.schema, players, sets, templates, seatName)
             : source.kind === 'setup'
               ? layoutSetup(source.setup, sets, templates, t('table.hand'))
               : layoutFree(t('table.hand')),
-    [editing, source, players, sets, templates, t]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [editing, source, players, sets, templates, t, seatKey]
   )
   /** Una partita riaperta da un file: parte dallo stato salvato, non dallo schema di oggi */
   const [loadedStart, setLoadedStart] = useState<TableState | null>(null)
@@ -606,6 +637,7 @@ export default function TableView({
         savedAt: new Date().toISOString(),
         source: { kind: source.kind, doc: source.doc, index: source.index },
         players,
+        seats: seats.slice(0, players),
         seed: game.seed,
         start,
         actions
@@ -657,6 +689,7 @@ export default function TableView({
         format?: string
         source?: { kind: string; doc: string; index: number }
         players?: number
+        seats?: { name: string; color: string }[]
         seed?: number
         start?: TableState
         actions?: TableAction[]
@@ -672,6 +705,7 @@ export default function TableView({
       undone.current = []
       setSelected([])
       setGame({ source: Math.max(0, index), seed: g.seed ?? randomSeed(), players: g.players ?? 0 })
+      if (Array.isArray(g.seats) && g.seats.length) setSeats(g.seats)
       setLoadedStart(g.start)
       setActions(g.actions)
       setGameName(name)
@@ -697,9 +731,7 @@ export default function TableView({
   const zoneName = (zone: string): string => {
     const [, seat, ...name] = zone.split(':')
     // con più giocatori si dice di chi è la mano: le carte si possono dare agli altri
-    return players > 1
-      ? `${name.join(':')} (${t('table.seat', { n: Number(seat) + 1 })})`
-      : name.join(':')
+    return players > 1 ? `${name.join(':')} (${seatName(Number(seat))})` : name.join(':')
   }
   const catalog = useMemo(() => playtestCatalog(project), [project])
   /** Le carte di ogni set per riga, per scegliere i pezzi nell'editor dello schema */
@@ -819,11 +851,7 @@ export default function TableView({
   const observer = role === 'observer'
   /** Chi firma le note: il ruolo con cui si guarda il tavolo */
   const noteAuthor =
-    role === 'admin'
-      ? you
-      : role === 'observer'
-        ? t('table.observer')
-        : t('table.seat', { n: role + 1 })
+    role === 'admin' ? you : role === 'observer' ? t('table.observer') : seatName(role)
   useEffect(() => {
     author.current = noteAuthor
   }, [noteAuthor])
@@ -1165,7 +1193,7 @@ export default function TableView({
     }
     return lines
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, actions, catalog, layout, covered, role, noteAuthor])
+  }, [start, actions, catalog, layout, covered, role, noteAuthor, seatKey])
   const log = useMemo(() => logEntries.map((e) => e.text), [logEntries])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
@@ -2419,12 +2447,7 @@ export default function TableView({
   }, [ownColor])
   const tableColor = ownColor ?? layout?.color ?? null
   // su un piano scuro le scritte delle aree diventano chiare
-  const darkTable = (() => {
-    const m = /^#([0-9a-f]{6})$/i.exec(tableColor ?? '')
-    if (!m) return false
-    const n = parseInt(m[1], 16)
-    return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 128
-  })()
+  const darkTable = !!tableColor && /^#[0-9a-f]{6}$/i.test(tableColor) && !lightColor(tableColor)
   // larghezza della barra a destra, trascinando il bordo; resta per la volta dopo
   const [side, setSide] = useState(
     () => Number(localStorage.getItem('stella.tableSide')) || SIDE_DEFAULT
@@ -2541,11 +2564,16 @@ export default function TableView({
   }
   const frames = layout?.frames ?? []
   const frameName = (f: (typeof frames)[number]): string =>
-    f.seat === null
-      ? f.label || t('table.commonArea')
-      : f.hidden
-        ? f.label
-        : t('table.seat', { n: f.seat + 1 })
+    f.seat === null ? f.label || t('table.commonArea') : f.hidden ? f.label : seatName(f.seat)
+  /** Il testo del pulsante di zoom su un'area: di chi è e quale area, se ce n'è più d'una */
+  const frameButton = (f: (typeof frames)[number]): string => {
+    if (f.seat === null || f.hidden) return frameName(f)
+    const area = f.area?.trim()
+    if (!area) return seatName(f.seat)
+    // senza un nome scelto basta «G1»: il nome dell'area dice il resto
+    const who = seats[f.seat]?.name?.trim() || t('table.seatShort', { n: f.seat + 1 })
+    return players > 1 ? `${who} · ${area}` : area
+  }
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if ((e.target as HTMLElement).closest('input, select, textarea')) return
     if (editKey(e)) return
@@ -2878,6 +2906,30 @@ export default function TableView({
           </label>
         )}
         {players > 1 && source && (
+          <details className="table-seats">
+            <summary title={t('table.seatsHint')}>{t('table.seats')}</summary>
+            <div className="table-seats-list">
+              {Array.from({ length: players }, (_, k) => (
+                <div key={k} className="table-seats-row">
+                  <input
+                    type="color"
+                    value={seatColor(k)}
+                    onChange={(e) => setSeatField(k, 'color', e.target.value)}
+                    aria-label={t('table.seatColor', { n: k + 1 })}
+                  />
+                  <input
+                    type="text"
+                    value={seats[k]?.name ?? ''}
+                    placeholder={t('table.seat', { n: k + 1 })}
+                    onChange={(e) => setSeatField(k, 'name', e.target.value)}
+                    aria-label={t('table.seatName', { n: k + 1 })}
+                  />
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+        {players > 1 && source && (
           <label className="table-players" title={t('table.viewAsHint')}>
             {t('table.viewAs')}
             <select
@@ -2894,7 +2946,7 @@ export default function TableView({
               <option value="observer">{t('table.observer')}</option>
               {Array.from({ length: players }, (_, k) => (
                 <option key={k} value={k}>
-                  {t('table.seat', { n: k + 1 })}
+                  {seatName(k)}
                 </option>
               ))}
             </select>
@@ -3244,11 +3296,26 @@ export default function TableView({
           <>
             <span className="table-areas-sep" />
             <span className="muted">{t('table.areas')}</span>
-            {frames.slice(0, 9).map((f, i) => (
-              <button key={i} onClick={() => zoomTo(f, f.seat)}>
-                {frameName(f)} (⇧{i + 1})
-              </button>
-            ))}
+            {frames.slice(0, 9).map((f, i) => {
+              const color = players > 1 && f.seat !== null ? seatColor(f.seat) : null
+              return (
+                <button
+                  key={i}
+                  className={color ? 'table-seat-btn' : undefined}
+                  style={
+                    color
+                      ? ({
+                          '--seat': color,
+                          '--seat-text': lightColor(color) ? '#1b1b1d' : '#ffffff'
+                        } as React.CSSProperties)
+                      : undefined
+                  }
+                  onClick={() => zoomTo(f, f.seat)}
+                >
+                  {frameButton(f)} (⇧{i + 1})
+                </button>
+              )
+            })}
             <button onClick={fitAll}>{t('table.wholeTable')} (⇧0)</button>
           </>
         )}
@@ -3295,7 +3362,14 @@ export default function TableView({
                   ref={(el) => {
                     stages.current[i] = el
                   }}
-                  style={tableColor ? { background: tableColor } : undefined}
+                  style={
+                    tableColor
+                      ? ({
+                          background: tableColor,
+                          '--table-label': darkTable ? '#f2f2f2' : '#3a3a3c'
+                        } as React.CSSProperties)
+                      : undefined
+                  }
                   onPointerEnter={() => {
                     if (!gesture) setPane(i)
                   }}
@@ -3524,7 +3598,7 @@ export default function TableView({
                     <select value={viewSeat} onChange={(e) => setSeat(Number(e.target.value))}>
                       {Array.from({ length: players }, (_, k) => (
                         <option key={k} value={k}>
-                          {t('table.seat', { n: k + 1 })}
+                          {seatName(k)}
                         </option>
                       ))}
                     </select>

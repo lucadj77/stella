@@ -294,6 +294,10 @@ export interface Api {
   deleteTable(name: string): Promise<void>
   /** Scrive playtest/<name>.jsonl e playtest/<name>.md (il tavolo di Stella) */
   writePlaytest(name: string, jsonl: string, md: string): Promise<void>
+  /** Cambia nome a un playtest (riassunto, log ed eventi grezzi) */
+  renamePlaytest(from: string, to: string): Promise<void>
+  /** Sposta un playtest in deleted/ */
+  deletePlaytest(name: string): Promise<void>
   /** Le partite salvate del tavolo (games/*.json), le più recenti prima */
   listTableGames(): Promise<{ name: string; savedAt: string }[]>
   /** Il testo di games/<name>.json */

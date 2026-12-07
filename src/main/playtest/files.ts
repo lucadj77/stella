@@ -1,9 +1,12 @@
 // File dei playtest nella cartella del progetto (vedi recorder.ts): niente rete qui, così il
 // caricamento del progetto li legge anche nella versione web.
 
-import { mkdir, readFile, readdir, rm, writeFile } from 'fs/promises'
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { exists } from '../fs'
+import { deletedPath } from '../project/deleted'
+import { MessageError, msg } from '../../shared/messages'
+import { isValidNoteName } from '../../shared/project'
 import {
   PLAYTEST_DIR,
   buildRecord,
@@ -164,4 +167,32 @@ export async function writePlaytest(
   await mkdir(dir, { recursive: true })
   await writeFile(join(dir, `${name}.jsonl`), jsonl)
   await writeFile(join(dir, `${name}.md`), md)
+}
+
+/** I file di un playtest: riassunto, log ed eventuali eventi grezzi */
+const playtestFiles = (folder: string, name: string): string[] => [
+  join(folder, PLAYTEST_DIR, `${name}.md`),
+  join(folder, PLAYTEST_DIR, `${name}.jsonl`),
+  rawEventsFile(folder, name)
+]
+
+/** Cambia nome a un playtest (riassunto, log, eventi grezzi) */
+export async function renamePlaytest(folder: string, from: string, to: string): Promise<void> {
+  if (!isValidNoteName(from)) return
+  if (!isValidNoteName(to)) throw new MessageError(msg('document.invalidName', { name: to }))
+  if (from === to) return
+  if (await exists(join(folder, PLAYTEST_DIR, `${to}.md`)))
+    throw new MessageError(msg('document.exists', { name: to }))
+  const src = playtestFiles(folder, from)
+  const dst = playtestFiles(folder, to)
+  for (let i = 0; i < src.length; i++) if (await exists(src[i])) await rename(src[i], dst[i])
+}
+
+/** Sposta un playtest in deleted/ (riassunto, log, eventi grezzi) */
+export async function trashPlaytest(folder: string, name: string): Promise<void> {
+  if (!isValidNoteName(name)) return
+  const exts = ['.playtest.md', '.playtest.jsonl', '.playtest.raw.jsonl']
+  const files = playtestFiles(folder, name)
+  for (let i = 0; i < files.length; i++)
+    if (await exists(files[i])) await rename(files[i], await deletedPath(folder, name, exts[i]))
 }

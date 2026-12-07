@@ -382,6 +382,8 @@ export interface TableLayer {
 /** Il riquadro di un'area sul tavolo, con il suo nome */
 export interface TableFrame extends Box {
   label: string
+  /** Il nome dell'area nello schema, senza il giocatore */
+  area?: string
   /** Posto del giocatore, da 0; null per l'area comune */
   seat: number | null
   /** Area privata: la chiave per mostrarla (`private:<area>:<posto>`) */
@@ -544,6 +546,7 @@ export function layoutTable(
       h: box.h,
       seat,
       label: seat === null ? area.label : [area.label, seatLabel(seat)].filter(Boolean).join(' · '),
+      area: area.label,
       ...(area.kind === 'private' && seat !== null
         ? { hidden: privateKey(schema.areas.indexOf(area), seat) }
         : {})
