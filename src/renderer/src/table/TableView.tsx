@@ -56,6 +56,25 @@ const FIT_MARGIN = 20
 const DRAG_SLOP = 1
 /** Quanto scorre la vista a ogni pressione di W A S D o delle frecce, in pixel */
 const PAN_STEP = 60
+/** Altezza delle carte nella mano, in pixel */
+const HAND_DEFAULT = 120
+const HAND_MIN = 60
+const HAND_MAX = 360
+/** Spazio sotto le aree per le mani degli altri, in mm */
+const OTHER_HAND_ROOM = 40
+/** Le carte delle mani degli altri, rimpicciolite */
+const OTHER_HAND_SCALE = 0.4
+
+const unionBox = (bs: { x: number; y: number; w: number; h: number }[]): (typeof bs)[number] => {
+  const x = Math.min(...bs.map((b) => b.x))
+  const y = Math.min(...bs.map((b) => b.y))
+  return {
+    x,
+    y,
+    w: Math.max(...bs.map((b) => b.x + b.w)) - x,
+    h: Math.max(...bs.map((b) => b.y + b.h)) - y
+  }
+}
 /** Il colore del piano quando nessuno ne sceglie un altro (come appare sul tema chiaro) */
 const DEFAULT_TABLE_COLOR = '#cbd9d1'
 /** Quanto ingrandisce la lente (Z tenuto) */
@@ -362,7 +381,26 @@ export default function TableView({
     setRoom({ w: el.clientWidth, h: el.clientHeight })
     return () => ro.disconnect()
   }, [])
-  const area = layout?.area ?? null
+  // chi guarda: l'amministratore vede tutto e sceglie la mano da mostrare; un giocatore la sua
+  const [role, setRole] = useState<'admin' | number>('admin')
+  const [seat, setSeat] = useState(0)
+  const player = role === 'admin' ? null : Math.min(role, players - 1)
+  const viewSeat = player ?? Math.min(seat, players - 1)
+  // le mani degli altri si vedono sotto le loro aree: la vista ne tiene conto
+  const handRoom = (layout?.hands ?? []).some((h) => h.seat !== viewSeat) ? OTHER_HAND_ROOM : 0
+  const area = ((): { x: number; y: number; w: number; h: number } | null => {
+    if (!layout) return null
+    // un giocatore guarda le aree comuni e la sua
+    const mine = layout.frames.filter((f) => f.seat === null || f.seat === player)
+    const own = layout.frames.filter((f) => f.seat === player)
+    if (player === null || !own.length) return { ...layout.area, h: layout.area.h + handRoom }
+    // centrata sulla propria area: quella comune le sta sopra
+    const b = unionBox(mine)
+    const o = unionBox(own)
+    const cx = o.x + o.w / 2
+    const half = Math.max(cx - b.x, b.x + b.w - cx)
+    return { x: cx - half, y: b.y, w: half * 2, h: b.h + handRoom }
+  })()
   const fitView = (): ViewBox | null =>
     area
       ? {
@@ -381,12 +419,12 @@ export default function TableView({
   // la prima vista, e una nuova a ogni schema, si adatta all'area
   const fitted = useRef<string>('')
   useEffect(() => {
-    const key = `${game.source}:${players}:${room.w}x${room.h}`
-    if (!area || fitted.current.startsWith(`${game.source}:${players}:`)) return
+    const key = `${game.source}:${players}:${role}:${room.w}x${room.h}`
+    if (!area || fitted.current.startsWith(`${game.source}:${players}:${role}:`)) return
     fitted.current = key
     setVb(fitView())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [area, room, game.source, players])
+  }, [area, room, game.source, players, role])
   const view = vb ?? fitView() ?? { cx: 0, cy: 0, k: 1 }
   const viewBox = `${view.cx - room.w / 2 / view.k} ${view.cy - room.h / 2 / view.k} ${room.w / view.k} ${room.h / view.k}`
   const zoomBy = (f: number, at?: { x: number; y: number }): void =>
@@ -421,11 +459,14 @@ export default function TableView({
 
   const [notes, setNotes] = useState(false)
   // ——— mani: si vede quella del posto scelto (per ora chi gioca guarda un posto alla volta) ———
-  const [seat, setSeat] = useState(0)
-  const viewSeat = Math.min(seat, players - 1)
   const seatHands = (layout?.hands ?? []).filter((h) => h.seat === viewSeat)
   const [handTab, setHandTab] = useState(0)
   const handRef = useRef<HTMLDivElement>(null)
+  // altezza delle carte nella mano, trascinando il bordo in alto; resta per la volta dopo
+  const [handH, setHandH] = useState(
+    () => Number(localStorage.getItem('stella.tableHand')) || HAND_DEFAULT
+  )
+  useEffect(() => localStorage.setItem('stella.tableHand', String(Math.round(handH))), [handH])
   /** Una carta trascinata sta sopra la mano */
   const [handHot, setHandHot] = useState(false)
   const hand = seatHands[Math.min(handTab, seatHands.length - 1)] ?? null
@@ -571,6 +612,60 @@ export default function TableView({
       }
       setSelected([id])
     })
+  /**
+   * Le mani degli altri posti, piccole sotto le loro aree: l'amministratore le vede come chi le
+   * tiene, un giocatore secondo la regola della mano (niente, retri, fronti o faccia opposta)
+   */
+  const otherHands = (): React.ReactNode => {
+    if (!layout || !state) return null
+    return layout.hands
+      .filter((h) => h.seat !== viewSeat)
+      .map((h) => {
+        const below = layout.frames.filter((f) => f.seat === h.seat)
+        if (!below.length) return null
+        const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
+        const row = layout.hands.filter((x) => x.seat === h.seat).indexOf(h)
+        const cards = state.pieces.filter((p) => p.zone === h.zone)
+        const y = f.y + f.h + 4 + row * (OTHER_HAND_ROOM / 1.5)
+        const show = player === null ? 'owner' : h.others
+        let x = f.x
+        return (
+          <g key={h.zone} className="table-other-hand" style={{ pointerEvents: 'none' }}>
+            <text x={f.x} y={y + 3} fontSize={4} className="table-piece-name">
+              {h.name} · {cards.length}
+            </text>
+            {show !== 'none' &&
+              cards.map((p) => {
+                const c = topCard(p)
+                const { w, h: ch } = pieceSize(c, sets, templates)
+                const faceUp =
+                  show === 'owner'
+                    ? p.faceUp
+                    : show === 'front'
+                      ? true
+                      : show === 'back'
+                        ? false
+                        : !p.faceUp
+                const at = x
+                x += w * OTHER_HAND_SCALE + 1.5
+                return (
+                  <g key={p.id} transform={`translate(${at} ${y + 5}) scale(${OTHER_HAND_SCALE})`}>
+                    <CardFace
+                      card={cardSource(c, faceUp)}
+                      w={w}
+                      h={ch}
+                      sets={sets}
+                      templates={templates}
+                      project={meta}
+                      scale={1}
+                    />
+                  </g>
+                )
+              })}
+          </g>
+        )
+      })
+  }
   /** Quante carte ha in mano ogni posto, per le etichette delle aree */
   const handCount = (s: number): number =>
     state ? state.pieces.filter((p) => p.zone?.startsWith(`hand:${s}:`)).length : 0
@@ -1141,6 +1236,24 @@ export default function TableView({
             </select>
           </label>
         )}
+        {players > 1 && source && (
+          <label className="table-players" title={t('table.viewAsHint')}>
+            {t('table.viewAs')}
+            <select
+              value={role}
+              onChange={(e) =>
+                setRole(e.target.value === 'admin' ? 'admin' : Number(e.target.value))
+              }
+            >
+              <option value="admin">{t('table.admin')}</option>
+              {Array.from({ length: players }, (_, k) => (
+                <option key={k} value={k}>
+                  {t('table.seat', { n: k + 1 })}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {chosen.length > 0 && (
           <span className="table-tools">
             {chosen.length > 1 && (
@@ -1305,6 +1418,7 @@ export default function TableView({
                     )}
                   </g>
                 ))}
+                {otherHands()}
                 {layout?.targets.map((c, i) =>
                   c.cell ? (
                     <rect
@@ -1364,7 +1478,27 @@ export default function TableView({
               className={`table-hand${handHot ? ' hot' : ''}`}
               aria-label={hand.name}
               ref={handRef}
+              style={{ '--hand-h': `${handH}px` } as React.CSSProperties}
             >
+              <div
+                className="table-hand-split"
+                role="separator"
+                aria-orientation="horizontal"
+                title={t('table.handSize')}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  const sy = e.clientY
+                  const h0 = handH
+                  const move = (ev: PointerEvent): void =>
+                    setHandH(Math.min(HAND_MAX, Math.max(HAND_MIN, h0 + sy - ev.clientY)))
+                  const up = (): void => {
+                    window.removeEventListener('pointermove', move)
+                    window.removeEventListener('pointerup', up)
+                  }
+                  window.addEventListener('pointermove', move)
+                  window.addEventListener('pointerup', up)
+                }}
+              />
               <div className="table-hand-tabs">
                 {seatHands.map((h, i) => (
                   <button
@@ -1376,7 +1510,7 @@ export default function TableView({
                     {h.name} ({state?.pieces.filter((p) => p.zone === h.zone).length ?? 0})
                   </button>
                 ))}
-                {players > 1 && (
+                {players > 1 && player === null && (
                   <label className="table-seat">
                     {t('table.viewSeat')}
                     <select value={viewSeat} onChange={(e) => setSeat(Number(e.target.value))}>

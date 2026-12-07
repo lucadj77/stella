@@ -69,7 +69,7 @@ describe('parseTableSchema', () => {
     expect(g.rules[2][2]).toEqual({ accepts: ['produzioni'], face: 'up', locked: false, tags: [] })
     expect(p.fills[0].cells).toHaveLength(6)
     expect(p.fills[0]).toMatchObject({ grid: 'griglia', from: 'sponsor', face: 'up' })
-    expect(p.hands).toEqual(['Mano', 'Obiettivi'])
+    expect(p.hands.map((h) => h.name)).toEqual(['Mano', 'Obiettivi'])
   })
   it('reads supplies', () => {
     const c = s.areas[0]

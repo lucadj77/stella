@@ -375,13 +375,8 @@ export function applyAction(s: TableState, a: TableAction): TableState {
     case 'stow': {
       if (p.kind !== 'card' || p.locked) return s
       const same = p.zone === a.zone
-      // entrando in mano la carta si scopre e si raddrizza
-      const q: TablePiece = {
-        ...p,
-        zone: a.zone,
-        faceUp: same ? p.faceUp : true,
-        rotate: same ? p.rotate : 0
-      }
+      // entrando in mano la carta tiene la faccia che aveva e si raddrizza
+      const q: TablePiece = { ...p, zone: a.zone, rotate: same ? p.rotate : 0 }
       // al posto `index` tra le carte della stessa area, o in fondo
       const inZone = rest.filter((x) => x.zone === a.zone)
       const before = a.index !== undefined ? inZone[a.index] : undefined

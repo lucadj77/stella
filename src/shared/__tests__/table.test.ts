@@ -357,9 +357,9 @@ describe('hands', () => {
     faceUp: false
   })
   const start = newTable([card(1, 0), card(2, 5, 15)], () => [], 1)
-  it('a card goes into a hand face up, and is no longer on the table', () => {
+  it('a card goes into a hand with the face it had, and is no longer on the table', () => {
     const s = applyAction(start, { ...head(1), type: 'stow', id: 'p1', zone: 'hand:0:Mano' })
-    expect(pieceById(s, 'p1')).toMatchObject({ zone: 'hand:0:Mano', faceUp: true })
+    expect(pieceById(s, 'p1')).toMatchObject({ zone: 'hand:0:Mano', faceUp: false })
     // il token che c'era sopra non è più su niente
     const moved = applyAction(s, { ...head(2), type: 'move', id: 'p2', x: 500, y: 0 })
     expect(pieceById(moved, 'p2')!.x).toBe(500)
@@ -369,7 +369,7 @@ describe('hands', () => {
     s = applyAction(s, { ...head(2), type: 'move', id: 'p1', x: 300, y: 40 })
     const p = pieceById(s, 'p1')!
     expect(p.zone).toBeUndefined()
-    expect(p).toMatchObject({ x: 300, y: 40, rotate: 0, faceUp: true })
+    expect(p).toMatchObject({ x: 300, y: 40, rotate: 0, faceUp: false })
   })
   it('a card turned in the hand keeps its place and is played turned', () => {
     let s = applyAction(start, { ...head(1), type: 'stow', id: 'p1', zone: 'hand:0:Mano' })

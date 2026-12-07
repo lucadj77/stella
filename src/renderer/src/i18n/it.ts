@@ -4689,6 +4689,11 @@ export const it: Record<MessageKey, string> = {
   'table.colorHint': 'Il colore del piano; Salva come schema lo scrive nello schema',
   'table.colorReset': 'Colore dello schema',
   'table.colorResetHint': 'Torna al colore scritto nello schema (o a quello predefinito)',
+  'table.viewAs': 'Guarda come',
+  'table.viewAsHint':
+    "L'amministratore vede tutte le mani; un giocatore la sua e quello che le regole mostrano di quelle degli altri",
+  'table.admin': 'Amministratore',
+  'table.handSize': 'Trascina per ingrandire o rimpicciolire la mano',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

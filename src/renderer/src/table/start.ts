@@ -24,6 +24,7 @@ import {
   TABLE_FENCE,
   withRow,
   type CellRule,
+  type HandOthers,
   type TableArea,
   type TableSchema
 } from '../../../shared/tableSchema'
@@ -224,7 +225,7 @@ export interface GameLayout {
   frames: TableFrame[]
   targets: TableTarget[]
   /** Le aree nascoste dei giocatori (mano…), con la zona dei pezzi che ci stanno */
-  hands: { seat: number; name: string; zone: string }[]
+  hands: { seat: number; name: string; zone: string; others: HandOthers }[]
   /** Tutto il tavolo, in mm */
   area: Box
   /** Il colore del piano scelto nello schema */
@@ -354,9 +355,9 @@ export function layoutTable(
     })
     out.layers.push({ setup: area.setup, dx, dy })
     if (seat !== null)
-      for (const name of area.hands)
+      for (const { name, others } of area.hands)
         if (!out.hands.some((h) => h.seat === seat && h.name === name))
-          out.hands.push({ seat, name, zone: handZone(seat, name) })
+          out.hands.push({ seat, name, zone: handZone(seat, name), others })
     // carte e mazzi dello schema
     const inits = tableInits(area.setup, sets, templates)
     const items = area.setup.items
@@ -501,7 +502,7 @@ export function layoutSetup(
     layers: [{ setup, dx: 0, dy: 0 }],
     frames: [],
     targets: [],
-    hands: [{ seat: 0, name: hand, zone: handZone(0, hand) }],
+    hands: [{ seat: 0, name: hand, zone: handZone(0, hand), others: 'back' }],
     area
   }
 }
@@ -522,7 +523,7 @@ export function layoutFree(hand: string): GameLayout {
     layers: [],
     frames: [],
     targets: [],
-    hands: [{ seat: 0, name: hand, zone: handZone(0, hand) }],
+    hands: [{ seat: 0, name: hand, zone: handZone(0, hand), others: 'back' }],
     area: { x: 0, y: 0, w: 420, h: 280 }
   }
 }

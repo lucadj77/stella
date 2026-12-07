@@ -11094,6 +11094,7 @@ button.wide {
 }
 
 .table-hand {
+  position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -11101,6 +11102,20 @@ button.wide {
   padding: 6px 10px 10px;
   background: var(--panel);
   border-top: 1px solid var(--border);
+}
+
+.table-hand-split {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: row-resize;
+  z-index: 2;
+}
+
+.table-hand-split:hover {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .table-hand.hot {
@@ -11130,12 +11145,12 @@ button.wide {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-height: 120px;
+  min-height: var(--hand-h, 120px);
   overflow-x: auto;
 }
 
 .table-hand-card {
-  height: 120px;
+  height: var(--hand-h, 120px);
   flex: none;
   cursor: grab;
   border-radius: 4px;

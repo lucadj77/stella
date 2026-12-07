@@ -4630,6 +4630,11 @@ export const en = {
   'table.colorHint': 'The color of the table top; Save as schema writes it in the schema',
   'table.colorReset': 'Schema color',
   'table.colorResetHint': 'Go back to the color set in the schema (or the default one)',
+  'table.viewAs': 'View as',
+  'table.viewAsHint':
+    'The administrator sees every hand; a player sees their own hand and what the rules show of the others',
+  'table.admin': 'Administrator',
+  'table.handSize': 'Drag to make the hand bigger or smaller',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',

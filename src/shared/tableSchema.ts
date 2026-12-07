@@ -76,6 +76,17 @@ export interface ItemExtra {
   toBox?: boolean
 }
 
+/**
+ * Cosa vedono gli altri giocatori di una mano: niente (solo quante carte), i retri, i fronti o
+ * la faccia opposta a quella che vede chi la tiene
+ */
+export type HandOthers = 'none' | 'back' | 'front' | 'flip'
+
+export interface TableHand {
+  name: string
+  others: HandOthers
+}
+
 export type AreaKind = 'common' | 'player'
 
 export interface TableArea {
@@ -89,8 +100,8 @@ export interface TableArea {
   fills: TableFill[]
   supplies: TableSupply[]
   snaps: TableSnap[]
-  /** Aree nascoste del giocatore (mano, obiettivi…), per nome */
-  hands: string[]
+  /** Aree nascoste del giocatore (mano, obiettivi…), con quello che ne vedono gli altri */
+  hands: TableHand[]
 }
 
 export interface TableSchema {
@@ -266,8 +277,14 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     }
     if (head === 'hand') {
       const a = current()
-      if (a.kind !== 'player' || plain.length) return bad()
-      a.hands.push(label || `hand ${a.hands.length + 1}`)
+      if (a.kind !== 'player') return bad()
+      let others: HandOthers = 'back'
+      for (const o of plain) {
+        const m = /^others=(none|back|front|flip)$/i.exec(o)
+        if (!m) return bad()
+        others = m[1].toLowerCase() as HandOthers
+      }
+      a.hands.push({ name: label || `hand ${a.hands.length + 1}`, others })
       return
     }
     if (head === 'grid') {
