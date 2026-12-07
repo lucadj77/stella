@@ -291,6 +291,15 @@ describe('setting up from a table schema', () => {
     expect(s.pieces.filter((p) => p.y === 100)).toHaveLength(5)
     expect(pieceById(s, 'p1')).toBeUndefined()
   })
+  it('deals into a hand when the spot names a zone', () => {
+    const zone = 'hand:1:Mano'
+    const spots = [0, 1].map(() => ({ x: 0, y: 0, rotate: 0, faceUp: true, zone }))
+    const s = dealFrom(start, 'sponsor', spots)
+    const inHand = s.pieces.filter((p) => p.zone === zone)
+    expect(inHand).toHaveLength(2)
+    expect(inHand.every((p) => p.kind === 'card' && p.faceUp)).toBe(true)
+    expect(pieceById(s, 'p1')!.cards).toHaveLength(3)
+  })
   it('a dealt card goes under the smaller pieces already on its spot', () => {
     const s = dealFrom(start, 'sponsor', [{ x: 100, y: 0, rotate: 0, faceUp: true }])
     const ids = s.pieces.map((p) => p.id)

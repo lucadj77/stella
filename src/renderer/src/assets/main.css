@@ -11469,3 +11469,11 @@ button.wide {
   font-size: 11px;
   margin: 0;
 }
+
+/* mano di un altro giocatore su cui si sta per lasciare una carta */
+.table-give-hot {
+  fill: rgba(80, 170, 90, 0.18);
+  stroke: #3f9c50;
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1;
+}

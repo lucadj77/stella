@@ -4843,6 +4843,8 @@ export const it: Record<MessageKey, string> = {
   'table.move.bagRandom': '{who} fa pescare {what} a caso',
   'table.edit.sharedDeck':
     'Un altro mazzo di questo set viene prima nello schema e prende tutte le carte: questo parte vuoto e si vede solo il suo posto. Per una pila degli scarti usa una zona.',
+  'table.edit.handFrom': 'Carte iniziali: dal mazzo',
+  'table.edit.handEmpty': "Vuota all'inizio",
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

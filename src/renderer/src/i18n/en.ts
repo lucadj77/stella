@@ -4782,6 +4782,8 @@ export const en = {
   'table.move.bagRandom': '{who} makes {what} draw at random',
   'table.edit.sharedDeck':
     'Another deck of this set comes first in the schema and takes all its cards: this one starts empty and shows only its place. For a discard pile use a zone.',
+  'table.edit.handFrom': 'Starting cards: from deck',
+  'table.edit.handEmpty': 'Empty at start',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',

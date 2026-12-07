@@ -678,6 +678,8 @@ export interface DealSpot {
   y: number
   rotate: number
   faceUp: boolean
+  /** Nella mano di un giocatore (`hand:<posto>:<area>`) invece che sul tavolo */
+  zone?: string
 }
 
 /**
@@ -710,7 +712,9 @@ export function dealFrom(s: TableState, deck: string, spots: DealSpot[]): TableS
         )
       : state.pieces.filter((_, k) => k !== i)
     // sotto i pezzi più piccoli già posati sul posto (un biglietto resta sopra la carta)
-    state = place({ pieces, nextId: state.nextId + 1 }, piece)
+    state = spot.zone
+      ? { pieces: [...pieces, { ...piece, zone: spot.zone, rotate: 0 }], nextId: state.nextId + 1 }
+      : place({ pieces, nextId: state.nextId + 1 }, piece)
   }
   return state
 }

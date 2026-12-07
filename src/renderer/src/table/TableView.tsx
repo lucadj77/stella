@@ -391,7 +391,13 @@ export default function TableView({
 
   // ——— nomi per il log ———
   /** Nome di un'area nascosta, dalla sua zona */
-  const zoneName = (zone: string): string => zone.split(':').slice(2).join(':')
+  const zoneName = (zone: string): string => {
+    const [, seat, ...name] = zone.split(':')
+    // con più giocatori si dice di chi è la mano: le carte si possono dare agli altri
+    return players > 1
+      ? `${name.join(':')} (${t('table.seat', { n: Number(seat) + 1 })})`
+      : name.join(':')
+  }
   const catalog = useMemo(() => playtestCatalog(project), [project])
   /** Le carte di ogni set per riga, per scegliere i pezzi nell'editor dello schema */
   const cardNames = useMemo(
@@ -782,12 +788,14 @@ export default function TableView({
       started = true
       setOutDrag({ ...ghost, x: ev.clientX, y: ev.clientY })
       setHandHot(overHand(ev.clientX, ev.clientY))
+      setGiveHot(ghost.id ? otherHandAt(toTable(ev.clientX, ev.clientY)) : null)
     }
     const up = (ev: PointerEvent): void => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       setOutDrag(null)
       setHandHot(false)
+      setGiveHot(null)
       if (!started) return
       if (overHand(ev.clientX, ev.clientY)) {
         toHand?.(handIndex(ev.clientX, ghost.id))
@@ -866,6 +874,12 @@ export default function TableView({
       e,
       { card: topCard(p), faceUp: p.faceUp, id: p.id },
       (at) => {
+        const other = otherHandAt(at)
+        if (other) {
+          act({ type: 'stow', id: p.id, zone: other })
+          setSelected([])
+          return
+        }
         const onto = stackOnto(p.id, at.x, at.y)
         act({ type: 'move', id: p.id, ...landing(topCard(p), at) })
         if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: bHeld.current })
@@ -971,67 +985,101 @@ export default function TableView({
    * Le mani degli altri posti, piccole sotto le loro aree: l'amministratore le vede come chi le
    * tiene, un giocatore secondo la regola della mano (niente, retri, fronti o faccia opposta)
    */
+  /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
+  const otherHandBoxes = useMemo(() => {
+    if (!layout || !state) return []
+    const out: {
+      hand: (typeof layout.hands)[number]
+      x: number
+      y: number
+      w: number
+      h: number
+    }[] = []
+    for (const h of layout.hands.filter((x) => x.seat !== viewSeat)) {
+      const below = layout.frames.filter((f) => f.seat === h.seat)
+      if (!below.length) continue
+      const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
+      const row = layout.hands.filter((x) => x.seat === h.seat).indexOf(h)
+      const y = f.y + f.h + 4 + row * (OTHER_HAND_ROOM / 1.5)
+      const w = state.pieces
+        .filter((p) => p.zone === h.zone)
+        .reduce((n, p) => n + pieceSize(topCard(p), sets, templates).w * OTHER_HAND_SCALE + 1.5, 0)
+      out.push({ hand: h, x: f.x, y, w: Math.max(w, 40), h: OTHER_HAND_ROOM / 1.5 - 1 })
+    }
+    return out
+  }, [layout, state, viewSeat, sets, templates])
+  /** La mano di un altro posto sotto un punto del tavolo, se c'è */
+  const otherHandAt = (at: { x: number; y: number }): string | null =>
+    otherHandBoxes.find((b) => at.x >= b.x && at.x <= b.x + b.w && at.y >= b.y && at.y <= b.y + b.h)
+      ?.hand.zone ?? null
+  const [giveHot, setGiveHot] = useState<string | null>(null)
   const otherHands = (): React.ReactNode => {
     if (!layout || !state) return null
-    return layout.hands
-      .filter((h) => h.seat !== viewSeat)
-      .map((h) => {
-        const below = layout.frames.filter((f) => f.seat === h.seat)
-        if (!below.length) return null
-        const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
-        const row = layout.hands.filter((x) => x.seat === h.seat).indexOf(h)
-        const cards = state.pieces.filter((p) => p.zone === h.zone)
-        const y = f.y + f.h + 4 + row * (OTHER_HAND_ROOM / 1.5)
-        const show = role === 'admin' ? 'owner' : h.others
-        let x = f.x
-        return (
-          <g key={h.zone} className="table-other-hand">
-            <text
-              x={f.x}
-              y={y + 3}
-              fontSize={4}
-              className="table-piece-name"
-              style={{ pointerEvents: 'none' }}
-            >
-              {h.name} · {cards.length}
-            </text>
-            {show !== 'none' &&
-              cards.map((p) => {
-                const c = topCard(p)
-                const { w, h: ch } = pieceSize(c, sets, templates)
-                const faceUp =
-                  show === 'owner'
-                    ? p.faceUp
-                    : show === 'front'
-                      ? true
-                      : show === 'back'
-                        ? false
-                        : !p.faceUp
-                const at = x
-                x += w * OTHER_HAND_SCALE + 1.5
-                return (
-                  <g
-                    key={p.id}
-                    transform={`translate(${at} ${y + 5}) scale(${OTHER_HAND_SCALE})`}
-                    data-other={p.id}
-                    data-face={faceUp ? 'up' : 'down'}
-                  >
-                    <TableFace
-                      card={c}
-                      faceUp={faceUp}
-                      w={w}
-                      h={ch}
-                      sets={sets}
-                      templates={templates}
-                      project={meta}
-                    />
-                    {eyes.has(p.id) && <EyeMark x={w - 6} y={6} />}
-                  </g>
-                )
-              })}
-          </g>
-        )
-      })
+    return otherHandBoxes.map((box) => {
+      const h = box.hand
+      const f = { x: box.x }
+      const cards = state.pieces.filter((p) => p.zone === h.zone)
+      const y = box.y
+      const show = role === 'admin' ? 'owner' : h.others
+      let x = f.x
+      return (
+        <g key={h.zone} className="table-other-hand">
+          {giveHot === h.zone && (
+            <rect
+              x={box.x - 1}
+              y={box.y - 1}
+              width={box.w + 2}
+              height={box.h + 2}
+              rx={1.5}
+              className="table-give-hot"
+            />
+          )}
+          <text
+            x={f.x}
+            y={y + 3}
+            fontSize={4}
+            className="table-piece-name"
+            style={{ pointerEvents: 'none' }}
+          >
+            {h.name} · {cards.length}
+          </text>
+          {show !== 'none' &&
+            cards.map((p) => {
+              const c = topCard(p)
+              const { w, h: ch } = pieceSize(c, sets, templates)
+              const faceUp =
+                show === 'owner'
+                  ? p.faceUp
+                  : show === 'front'
+                    ? true
+                    : show === 'back'
+                      ? false
+                      : !p.faceUp
+              const at = x
+              x += w * OTHER_HAND_SCALE + 1.5
+              return (
+                <g
+                  key={p.id}
+                  transform={`translate(${at} ${y + 5}) scale(${OTHER_HAND_SCALE})`}
+                  data-other={p.id}
+                  data-face={faceUp ? 'up' : 'down'}
+                >
+                  <TableFace
+                    card={c}
+                    faceUp={faceUp}
+                    w={w}
+                    h={ch}
+                    sets={sets}
+                    templates={templates}
+                    project={meta}
+                  />
+                  {eyes.has(p.id) && <EyeMark x={w - 6} y={6} />}
+                </g>
+              )
+            })}
+        </g>
+      )
+    })
   }
   /** Quante carte ha in mano ogni posto, per le etichette delle aree */
   const handCount = (s: number): number =>
@@ -1164,6 +1212,7 @@ export default function TableView({
       return
     }
     setHandHot(gesture.moved && overHand(e.clientX, e.clientY))
+    setGiveHot(gesture.moved ? otherHandAt(at) : null)
     const p = state && pieceById(state, gesture.id)
     const x = at.x - gesture.dx
     const y = at.y - gesture.dy
@@ -1188,11 +1237,21 @@ export default function TableView({
   }
   const onPointerUp = (e: React.PointerEvent): void => {
     setHandHot(false)
+    setGiveHot(null)
     if (editing) {
       editPointerUp()
       return
     }
-    if (
+    const give =
+      gesture?.kind === 'drag' && gesture.moved && state
+        ? otherHandAt(toTable(e.clientX, e.clientY))
+        : null
+    if (give && gesture?.kind === 'drag' && state) {
+      // lasciate sulla mano di un altro giocatore: gliele si dà (solo le carte sole)
+      for (const id of gesture.ids)
+        if (pieceById(state, id)?.kind === 'card') act({ type: 'stow', id, zone: give })
+      setSelected([])
+    } else if (
       gesture?.kind === 'drag' &&
       gesture.moved &&
       state &&

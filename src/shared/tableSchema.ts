@@ -125,6 +125,9 @@ export type HandOthers = 'none' | 'back' | 'front' | 'flip'
 export interface TableHand {
   name: string
   others: HandOthers
+  /** Le carte in mano all'inizio: `count` dal mazzo con quel nome (del posto, se no comune) */
+  from?: string
+  count?: number
 }
 
 export type AreaKind = 'common' | 'player'
@@ -323,12 +326,22 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const a = current()
       if (a.kind !== 'player') return bad()
       let others: HandOthers = 'back'
+      let from: string | undefined
+      let count: number | undefined
       for (const o of plain) {
         const m = /^others=(none|back|front|flip)$/i.exec(o)
-        if (!m) return bad()
-        others = m[1].toLowerCase() as HandOthers
+        const f = /^from=@(.+)$/i.exec(o)
+        const c = /^count=(\d+)$/i.exec(o)
+        if (m) others = m[1].toLowerCase() as HandOthers
+        else if (f) from = f[1]
+        else if (c) count = Number(c[1])
+        else return bad()
       }
-      a.hands.push({ name: label || `hand ${a.hands.length + 1}`, others })
+      a.hands.push({
+        name: label || `hand ${a.hands.length + 1}`,
+        others,
+        ...(from ? { from, count: count ?? 1 } : {})
+      })
       return
     }
     if (head === 'grid') {
@@ -775,7 +788,11 @@ function areaLines(a: TableArea): string[] {
     )
   }
   for (const h of a.hands)
-    lines.push(`hand${quoted(h.name)}${h.others !== 'back' ? ` others=${h.others}` : ''}`)
+    lines.push(
+      `hand${quoted(h.name)}${h.others !== 'back' ? ` others=${h.others}` : ''}${
+        h.from ? ` from=@${h.from} count=${h.count ?? 1}` : ''
+      }`
+    )
   return lines
 }
 

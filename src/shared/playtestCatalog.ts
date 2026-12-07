@@ -9,10 +9,13 @@ import type { PlaytestCatalog } from './playtest'
 
 const NAME_COLUMNS = /^(titolo|title|nome|name|carta|card|face|faccia)$/i
 const ID_COLUMNS = /^(id|codice|code)$/i
+/** Colonne di servizio: non dicono che cosa è la carta */
+const SERVICE_COLUMNS = /^(amount|template|copie|quantità|quantita)$/i
 
 /**
  * Per ogni set il nome dei file esportati e, per riga, codice, nome e copie. Il nome è il campo
- * etichetta del template, se c'è; altrimenti una colonna titolo/nome (o face/faccia, per i dadi)
+ * etichetta del template, se c'è; altrimenti una colonna titolo/nome (o face/faccia, per i dadi);
+ * altrimenti il set e il primo valore della riga
  */
 export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
   const usable = project.sets.filter(
@@ -36,7 +39,20 @@ export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
           const own = cardTemplate(headers, row, tpl, project.templates).template
           const label = own.labelField ? (card.fields[own.labelField] ?? '').trim() : ''
           const id = (idCol ? card.fields[idCol] : '')?.trim() || String(k + 1)
-          const name = label || (nameCol ? (card.fields[nameCol] ?? '').trim() : '')
+          // senza etichetta né colonna nome: il set seguito dal primo valore che distingue la riga
+          // (biglietti 2, meeple TTS drammatico), invece del numero di riga
+          const other = nameCol
+            ? ''
+            : headers
+                .filter(
+                  (h) => h.trim() && !ID_COLUMNS.test(h.trim()) && !SERVICE_COLUMNS.test(h.trim())
+                )
+                .map((h) => (card.fields[h] ?? '').trim())
+                .find(Boolean)
+          const name =
+            label ||
+            (nameCol ? (card.fields[nameCol] ?? '').trim() : '') ||
+            (other ? `${s.name} ${other}` : '')
           return { n: k + 1, id, name, count: card.amount }
         })
       }

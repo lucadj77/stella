@@ -402,6 +402,41 @@ export default function SchemaPanel({
                   </option>
                 ))}
               </select>
+              <select
+                value={h.from ?? ''}
+                title={t('table.edit.handFrom')}
+                onChange={(e) =>
+                  edit((d) => {
+                    const hh = d.areas[area].hands[k]
+                    if (e.target.value) {
+                      hh.from = e.target.value
+                      hh.count = hh.count ?? 1
+                    } else {
+                      delete hh.from
+                      delete hh.count
+                    }
+                  })
+                }
+              >
+                <option value="">{t('table.edit.handEmpty')}</option>
+                {deckNames.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              {h.from && (
+                <Field
+                  type="number"
+                  width={50}
+                  value={String(h.count ?? 1)}
+                  onCommit={(v) => {
+                    const n = parseInt(v, 10)
+                    if (Number.isFinite(n) && n >= 0)
+                      edit((d) => (d.areas[area].hands[k].count = n))
+                  }}
+                />
+              )}
               <button
                 title={t('table.edit.delete')}
                 onClick={() => edit((d) => d.areas[area].hands.splice(k, 1))}
