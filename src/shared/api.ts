@@ -1,3 +1,4 @@
+import type { NetGame, NetHostEvent, NetPerson, NetRole } from './tableNet'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
 import type {
   DeletedContent,
@@ -356,6 +357,15 @@ export interface Api {
   onPlaytestStatus(cb: (s: PlaytestStatus) => void): () => void
   /** Apre il log (jsonl) o mostra il riassunto nella cartella */
   openPlaytestFile(name: string, what: 'log' | 'folder'): Promise<void>
+  /** Il tavolo di gioco in rete: questo computer fa da host (solo app desktop) */
+  tableNetStart(projectName: string): Promise<TableNetInfo>
+  /** Apre il collegamento pubblico (cloudflared); dà l'indirizzo https */
+  tableNetTunnel(): Promise<string>
+  tableNetStop(): Promise<void>
+  tableNetPublish(game: NetGame): void
+  tableNetNotice(id: string | null, text: string): void
+  tableNetChange(id: string, change: { name?: string; color?: string; role?: NetRole }): void
+  onTableNet(cb: (e: NetHostEvent) => void): () => void
   /** Esporta immagini, PDF o Tabletop Simulator; l'avanzamento arriva a onExportProgress */
   runExport(job: ExportJob, context: ExportContext): Promise<ExportResult>
   cancelExport(): void
@@ -666,4 +676,15 @@ export interface TtcImportResult {
   missingIcons: string[]
   /** Caratteri usati dai testi, da installare nel sistema se mancano */
   fonts: string[]
+}
+
+/** Il tavolo in rete avviato: gli indirizzi a cui gli ospiti si collegano */
+export interface TableNetInfo {
+  port: number
+  local: string
+  lan: string[]
+  /** Il server dà anche la pagina del tavolo (la versione web è nell'app) */
+  servesPage: boolean
+  tunnel: string | null
+  people: NetPerson[]
 }

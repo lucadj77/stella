@@ -57,6 +57,10 @@ import {
 } from './updater'
 import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
+import { startTableHost, type TableHost } from './table/hostServer'
+import { openTunnel, type Tunnel } from './table/tunnel'
+import { networkInterfaces } from 'os'
+import type { NetGame, NetPerson } from '../shared/tableNet'
 import {
   ensureLauncher,
   inspectDropped,
@@ -719,6 +723,65 @@ function registerIpc(): void {
     }
   )
   ipcMain.handle('playtest:stop', () => stopPlaytest(`Stella ${app.getVersion()}`))
+  // ——— il tavolo di gioco in rete: questo computer fa da host ———
+  let tableHost: TableHost | null = null
+  let tunnel: Tunnel | null = null
+  /** La versione web da servire agli ospiti: in sviluppo out/web (npm run build:web) */
+  const tableWebDir = (): string | null => {
+    for (const d of [
+      join(process.resourcesPath ?? '', 'web'),
+      join(app.getAppPath(), 'out', 'web')
+    ])
+      if (existsSync(join(d, 'index.html'))) return d
+    return null
+  }
+  const stopTableHost = async (): Promise<void> => {
+    tunnel?.close()
+    tunnel = null
+    await tableHost?.close()
+    tableHost = null
+  }
+  ipcMain.handle('tableNet:start', async (_, projectName: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    if (!tableHost) {
+      const webDir = tableWebDir()
+      tableHost = await startTableHost({
+        projectName,
+        webDir,
+        zip: () => buildProjectZip(folder),
+        onEvent: (e) => {
+          for (const w of BrowserWindow.getAllWindows()) w.webContents.send('tableNet:event', e)
+        }
+      })
+    }
+    const lan = Object.values(networkInterfaces())
+      .flat()
+      .filter((a) => a && a.family === 'IPv4' && !a.internal)
+      .map((a) => `http://${a!.address}:${tableHost!.port}`)
+    return {
+      port: tableHost.port,
+      local: `http://localhost:${tableHost.port}`,
+      lan,
+      servesPage: !!tableWebDir(),
+      tunnel: tunnel?.url ?? null,
+      people: tableHost.people()
+    }
+  })
+  ipcMain.handle('tableNet:tunnel', async () => {
+    if (!tableHost) throw new Error('not hosting')
+    if (!tunnel) tunnel = await openTunnel(tableHost.port)
+    return tunnel.url
+  })
+  ipcMain.handle('tableNet:stop', () => stopTableHost())
+  ipcMain.on('tableNet:publish', (_, game: NetGame) => tableHost?.publish(game))
+  ipcMain.on('tableNet:notice', (_, id: string | null, text: string) => tableHost?.notice(id, text))
+  ipcMain.on(
+    'tableNet:change',
+    (_, id: string, change: { name?: string; color?: string; role?: NetPerson['role'] }) =>
+      tableHost?.change(id, change)
+  )
+  app.on('before-quit', () => void stopTableHost())
   ipcMain.handle('playtest:status', () => playtestStatus())
   ipcMain.handle(
     'playtest:regenerate',

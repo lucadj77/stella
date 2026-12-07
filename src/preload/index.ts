@@ -80,6 +80,17 @@ const api: Api = {
     return () => ipcRenderer.removeListener('playtest:status', listener)
   },
   openPlaytestFile: (name, what) => ipcRenderer.invoke('playtest:open', name, what),
+  tableNetStart: (projectName) => ipcRenderer.invoke('tableNet:start', projectName),
+  tableNetTunnel: () => ipcRenderer.invoke('tableNet:tunnel'),
+  tableNetStop: () => ipcRenderer.invoke('tableNet:stop'),
+  tableNetPublish: (game) => ipcRenderer.send('tableNet:publish', game),
+  tableNetNotice: (id, text) => ipcRenderer.send('tableNet:notice', id, text),
+  tableNetChange: (id, change) => ipcRenderer.send('tableNet:change', id, change),
+  onTableNet: (cb) => {
+    const listener = (_: unknown, e: Parameters<typeof cb>[0]): void => cb(e)
+    ipcRenderer.on('tableNet:event', listener)
+    return () => ipcRenderer.removeListener('tableNet:event', listener)
+  },
   chooseExportFolder: (current) => ipcRenderer.invoke('export:choose-folder', current),
   saveExportProfiles: (profiles) => ipcRenderer.invoke('export:save-profiles', profiles),
   defaultExportFolders: () => ipcRenderer.invoke('export:default-folders'),
