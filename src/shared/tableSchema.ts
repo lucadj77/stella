@@ -105,7 +105,8 @@ export interface TableToken {
  * `@` davanti, o null se non lo è
  */
 export function genericRef(text: string): string | null {
-  const m = /^(pawn|meeple|cube|disc|d4|d6|d8|d10|d12|d20)(?::([#\w-]+))?$/i.exec(text)
+  // {color}: il colore del giocatore dell'area (si sostituisce per ogni posto)
+  const m = /^(pawn|meeple|cube|disc|d4|d6|d8|d10|d12|d20)(?::([#\w-]+|\{color\}))?$/i.exec(text)
   return m ? `@${m[1].toLowerCase()}${m[2] ? `:${m[2]}` : ''}` : null
 }
 

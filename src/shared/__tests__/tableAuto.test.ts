@@ -316,3 +316,14 @@ describe('buttons', () => {
     expect(parseTableSchema(['button 0,0 "No run"'], [0]).bad.length).toBe(1)
   })
 })
+
+describe('seat placeholders', () => {
+  it('keeps {seat} and {color} in player area lines', async () => {
+    const { parseTableSchema, schemaSource } = await import('../tableSchema')
+    const lines = ['area player "A"', 'card Plance/{seat} 0,0', 'piece cube:{color} 10,10']
+    const s = parseTableSchema(lines, [0, 20, 50])
+    expect(s.bad).toEqual([])
+    expect(s.areas[0].tokens[0].ref).toBe('@cube:{color}')
+    expect(schemaSource(s)).toContain('piece cube:{color} 10,10')
+  })
+})

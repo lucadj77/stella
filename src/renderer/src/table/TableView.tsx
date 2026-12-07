@@ -550,11 +550,11 @@ export default function TableView({
   const layout = useMemo<GameLayout | null>(
     () =>
       editing
-        ? layoutTable(editing, players, sets, templates, seatName)
+        ? layoutTable(editing, players, sets, templates, seatName, seatColor)
         : !source
           ? null
           : source.kind === 'table'
-            ? layoutTable(source.schema, players, sets, templates, seatName)
+            ? layoutTable(source.schema, players, sets, templates, seatName, seatColor)
             : source.kind === 'setup'
               ? layoutSetup(source.setup, sets, templates, t('table.hand'))
               : layoutFree(t('table.hand')),

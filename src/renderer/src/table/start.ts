@@ -430,6 +430,15 @@ export interface GameLayout {
   placed?: { area: number; seat: number | null; dx: number; dy: number }[]
 }
 
+/** Un'area del giocatore per un posto: {seat} diventa il suo numero (da 1), {color} il suo colore */
+function seatArea(a: TableArea, seat: number, color: string): TableArea {
+  const text = JSON.stringify(a)
+  if (!text.includes('{seat}') && !text.includes('{color}')) return a
+  return JSON.parse(
+    text.replaceAll('{seat}', String(seat + 1)).replaceAll('{color}', color || 'white')
+  ) as TableArea
+}
+
 /** La zona dei pezzi in un'area nascosta di un giocatore */
 export const handZone = (seat: number, name: string): string => `hand:${seat}:${name}`
 
@@ -484,7 +493,8 @@ export function layoutTable(
   players: number,
   sets: LoadedSet[],
   templates: Template[],
-  seatLabel: (seat: number) => string
+  seatLabel: (seat: number) => string,
+  seatColor?: (seat: number) => string
 ): GameLayout {
   const out: GameLayout = {
     inits: [],
@@ -555,7 +565,9 @@ export function layoutTable(
     dx: p.dx,
     dy: p.dy
   }))
-  for (const { area, seat, dx, dy, box } of placed) {
+  for (const { area: raw, seat, dx, dy, box } of placed) {
+    // in un'area del giocatore {seat} è il suo numero (da 1) e {color} il suo colore
+    const area = seat === null ? raw : seatArea(raw, seat, seatColor?.(seat) ?? '')
     /** I nomi dei mazzi di un'area del giocatore valgono per il suo posto */
     const nameOf = (name: string): string => (seat === null ? name : `${name}#${seat}`)
     out.frames.push({

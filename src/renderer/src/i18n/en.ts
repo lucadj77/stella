@@ -4859,7 +4859,7 @@ export const en = {
   'table.flow.line.end game': 'End the game',
   'table.edit.kind.grid': 'Grid',
   'table.edit.kind.deck': 'Deck',
-  'table.edit.kind.card': 'Card',
+  'table.edit.kind.card': 'Component',
   'table.edit.kind.zone': 'Zone',
   'table.edit.kind.item': 'Element',
   'table.edit.kind.supply': 'Supply',

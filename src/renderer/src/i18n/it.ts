@@ -4921,7 +4921,7 @@ export const it: Record<MessageKey, string> = {
   'table.flow.line.end game': 'Fine partita',
   'table.edit.kind.grid': 'Griglia',
   'table.edit.kind.deck': 'Mazzo',
-  'table.edit.kind.card': 'Carta',
+  'table.edit.kind.card': 'Componente',
   'table.edit.kind.zone': 'Zona',
   'table.edit.kind.item': 'Elemento',
   'table.edit.kind.supply': 'Riserva',
