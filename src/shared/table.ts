@@ -161,6 +161,8 @@ export type TableAction = ActionHead &
     | { type: 'stow'; id: string; zone: string; index?: number }
     /** Le prime `n` carte di un mazzo (o pezzi di una riserva, o la carta sola) nella mano */
     | { type: 'draw'; id: string; zone: string; count: number; picks?: number[] }
+    /** Un sacchetto da cui si pesca in ordine (l'ultimo messo) o a caso */
+    | { type: 'bagOrder'; id: string; ordered: boolean }
     /** Quanti pezzi ha una riserva (null = senza fine) */
     | { type: 'limit'; id: string; count: number | null }
     /**
@@ -459,6 +461,13 @@ export function applyAction(s: TableState, a: TableAction): TableState {
     case 'roll':
       if (p.kind !== 'die' || a.value < 0 || a.value >= p.cards.length) return s
       return place(s, { ...p, value: a.value })
+    case 'bagOrder': {
+      if (p.kind !== 'bag') return s
+      const q: TablePiece = { ...p }
+      if (a.ordered) q.ordered = true
+      else delete q.ordered
+      return { ...s, pieces: s.pieces.map((x) => (x.id === p.id ? q : x)) }
+    }
     case 'limit': {
       if (p.kind !== 'supply') return s
       const count = a.count === null ? null : Math.floor(a.count)
@@ -479,6 +488,19 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       return place(s, q)
     }
     case 'shuffle': {
+      if (p.kind === 'bag' && a.order.length === p.cards.length)
+        return {
+          ...s,
+          pieces: s.pieces.map((x) =>
+            x.id === p.id
+              ? {
+                  ...p,
+                  cards: a.order.map((k) => p.cards[k]),
+                  sizes: a.order.map((k) => p.sizes?.[k] ?? { w: p.w, h: p.h })
+                }
+              : x
+          )
+        }
       if (!cardLike(p) || a.order.length !== p.cards.length) return s
       return place(s, { ...p, cards: a.order.map((k) => p.cards[k]) })
     }

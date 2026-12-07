@@ -613,6 +613,9 @@ export function layoutTable(
         ...(b.label ? { label: b.label } : {})
       })
     }
+    // più riserve sulla stessa griglia si dividono la casella, una accanto all'altra
+    const onGrid = (s: (typeof area.supplies)[number]): (typeof area.supplies)[number][] =>
+      area.supplies.filter((x) => x.on && x.on === s.on)
     for (const s of area.supplies) {
       const r = s.card.startsWith('@')
         ? { card: { set: s.card, row: 0 }, faceUp: true }
@@ -624,19 +627,28 @@ export function layoutTable(
             .filter(
               (c) => area.grids.find((g) => g.name === s.on)?.rules[c.row][c.col].accepts !== 'none'
             )
-            .map((c) => ({ x: c.box.x + c.box.w / 2, y: c.box.y + c.box.h / 2 }))
+            .map((c) => {
+              const same = onGrid(s)
+              const k = same.indexOf(s)
+              const n = same.length
+              const step = Math.min(c.box.w / n, size.w + 2)
+              return {
+                x: c.box.x + c.box.w / 2 + (k - (n - 1) / 2) * step,
+                y: c.box.y + c.box.h / 2
+              }
+            })
         : [{ x: s.x + size.w / 2, y: s.y + size.h / 2 }]
       for (const p of at)
         out.inits.push({
-          // un solo pezzo è una carta qualunque
-          kind: s.count === 1 ? 'card' : 'supply',
+          // anche un pezzo solo resta una riserva: si prende uno e la riserva sparisce
+          kind: 'supply',
           card: r.card,
           x: p.x + dx,
           y: p.y + dy,
           ...size,
           rotate: 0,
           faceUp: r.faceUp,
-          ...(s.count !== 1 ? { count: s.count } : {}),
+          count: s.count,
           ...(s.label ? { label: s.label } : {})
         })
     }

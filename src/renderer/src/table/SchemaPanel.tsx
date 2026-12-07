@@ -13,6 +13,7 @@ import {
   type TableSchema
 } from '../../../shared/tableSchema'
 import { useI18n } from '../i18n/context'
+import { PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
 import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 
 // Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
@@ -52,6 +53,79 @@ function Field({
         if (e.currentTarget.value !== value) onCommit(e.currentTarget.value)
       }}
     />
+  )
+}
+
+const SHAPES = ['pawn', 'meeple', 'cube', 'disc'] as const
+
+/**
+ * La scelta di un pezzo: un pezzo generico con il suo colore o una carta di un set; il campo di
+ * testo accetta anche un riferimento scritto a mano (`biglietti/valore=2`)
+ */
+function PiecePicker({
+  value,
+  names,
+  onChange
+}: {
+  /** Come lo tiene lo schema: `@cube:red` o `Set/2` */
+  value: string
+  /** Le carte di ogni set, per riga (da 1) */
+  names: Record<string, string[]>
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const g = value.startsWith('@') ? value.slice(1).split(':') : null
+  const m = !g ? /^(.+?)\/(\d+)$/.exec(value) : null
+  const set = g ? '' : decodeURIComponent((m?.[1] ?? value.split('/')[0]) || '')
+  const row = m ? Number(m[2]) : 0
+  const source = g ? `@${g[0]}` : set
+  const color = g?.[1] ?? ''
+  const enc = (x: string): string => x.replace(/%/g, '%25').replace(/ /g, '%20')
+  return (
+    <div className="table-edit-picker">
+      <select
+        value={source}
+        onChange={(e) => {
+          const v = e.target.value
+          if (v.startsWith('@')) onChange(`${v}:${color || PIECE_COLORS[0]}`)
+          else onChange(`${enc(v)}/1`)
+        }}
+      >
+        {!SHAPES.some((x) => `@${x}` === source) && !names[source] && (
+          <option value={source}>{source || '—'}</option>
+        )}
+        {SHAPES.map((x) => (
+          <option key={x} value={`@${x}`}>
+            {t(`table.shape.${x}`)}
+          </option>
+        ))}
+        {Object.keys(names).map((x) => (
+          <option key={x} value={x}>
+            {x}
+          </option>
+        ))}
+      </select>
+      {g && (
+        <select value={color} onChange={(e) => onChange(`@${g[0]}:${e.target.value}`)}>
+          {!PIECE_COLORS.includes(color) && <option value={color}>{color || '—'}</option>}
+          {PIECE_COLORS.map((c) => (
+            <option key={c} value={c}>
+              {t(`table.color.${PIECE_COLOR_NAMES[c]}` as 'table.color.red')}
+            </option>
+          ))}
+        </select>
+      )}
+      {!g && names[set] && (
+        <select value={row} onChange={(e) => onChange(`${enc(set)}/${e.target.value}`)}>
+          {!row && <option value={0}>{value.split('/').slice(1).join('/') || '—'}</option>}
+          {names[set].map((n, k) => (
+            <option key={k} value={k + 1}>
+              {k + 1} · {n}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
   )
 }
 
@@ -150,6 +224,7 @@ export default function SchemaPanel({
   selected,
   cells,
   sets,
+  names,
   onChange,
   onArea,
   onSelect,
@@ -162,6 +237,8 @@ export default function SchemaPanel({
   /** Le caselle scelte della griglia scelta, da 0 */
   cells: { row: number; col: number }[]
   sets: LoadedSet[]
+  /** Le carte di ogni set, per riga, per scegliere i pezzi */
+  names: Record<string, string[]>
   onChange(s: TableSchema): void
   onArea(i: number): void
   onSelect(r: ElementRef | null): void
@@ -186,6 +263,16 @@ export default function SchemaPanel({
       n && schema.areas.some((x) => x.setup.items.some((it) => it.kind === 'deck' && it.name === n))
   )
 
+  /** Il set di un riferimento a una carta (`Set/2?side=back`) */
+  const setOf = (card: string): string => decodeURIComponent(card.split(/[/?]/)[0])
+  /** C'è già un mazzo dello stesso set prima di questo: prende lui tutte le carte */
+  const sharedDeck = (card: string, ai: number, i: number): boolean =>
+    schema.areas.some((x, k) =>
+      x.setup.items.some(
+        (it, j) =>
+          it.kind === 'deck' && (k < ai || (k === ai && j < i)) && setOf(it.card) === setOf(card)
+      )
+    )
   const tablePart = (
     <section className="table-edit-section">
       <h4>{t('table.edit.table')}</h4>
@@ -479,6 +566,9 @@ export default function SchemaPanel({
                 }
               />
             </label>
+          )}
+          {it.kind === 'deck' && sharedDeck(it.card, ai, i) && (
+            <p className="muted table-help">{t('table.edit.sharedDeck')}</p>
           )}
           {it.kind === 'deck' && (
             <>
@@ -780,11 +870,10 @@ export default function SchemaPanel({
           <h5>{t('table.edit.gridSupplies')}</h5>
           {onGrid.map(({ s, k }) => (
             <div key={k} className="table-edit-row">
-              <Field
-                value={pieceText(s.card)}
-                onCommit={(v) =>
-                  v.trim() && edit((d) => (d.areas[ai].supplies[k].card = pieceRef(v)))
-                }
+              <PiecePicker
+                value={s.card}
+                names={names}
+                onChange={(v) => edit((d) => (d.areas[ai].supplies[k].card = v))}
               />
               <Field
                 type="number"
@@ -849,6 +938,11 @@ export default function SchemaPanel({
               }
             />
           </label>
+          <PiecePicker
+            value={s.card}
+            names={names}
+            onChange={(v) => edit((d) => (d.areas[ai].supplies[i].card = v))}
+          />
           <label>
             {t('table.edit.count')}
             <Field
@@ -891,12 +985,10 @@ export default function SchemaPanel({
           <h5>{t('table.edit.contents')}</h5>
           {b.items.map((it, k) => (
             <div key={k} className="table-edit-row">
-              <Field
-                value={pieceText(it.card)}
-                placeholder={t('table.edit.pieceHint')}
-                onCommit={(v) =>
-                  v.trim() && edit((d) => (d.areas[ai].bags[i].items[k].card = pieceRef(v)))
-                }
+              <PiecePicker
+                value={it.card}
+                names={names}
+                onChange={(v) => edit((d) => (d.areas[ai].bags[i].items[k].card = v))}
               />
               <Field
                 type="number"

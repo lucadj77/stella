@@ -348,6 +348,30 @@ describe('setting up from a table schema', () => {
     })
     expect(s.pieces.filter((p) => p.zone)).toHaveLength(1)
   })
+  it('a bag can draw in order and be shuffled', () => {
+    const bag: PieceInit = {
+      kind: 'bag',
+      card: { set: '@bag', row: 1 },
+      x: 0,
+      y: 0,
+      w: 28,
+      h: 28,
+      rotate: 0,
+      faceUp: true,
+      contents: [
+        { card: { set: 'a', row: 1 }, w: 10, h: 10 },
+        { card: { set: 'b', row: 1 }, w: 20, h: 20 }
+      ]
+    }
+    let s = newTable([bag], () => [], 1)
+    s = applyAction(s, { ...head(1), type: 'bagOrder', id: 'p1', ordered: true })
+    expect(pieceById(s, 'p1')!.ordered).toBe(true)
+    const before = pieceById(s, 'p1')!
+    s = applyAction(s, { ...head(2), type: 'shuffle', id: 'p1', order: [1, 0] })
+    const after = pieceById(s, 'p1')!
+    expect(after.cards).toEqual([before.cards[1], before.cards[0]])
+    expect(after.sizes).toEqual([before.sizes![1], before.sizes![0]])
+  })
   it('boxes the named decks', () => {
     expect(pieceById(boxDecks(start, ['sponsor']), 'p1')).toBeUndefined()
   })

@@ -193,7 +193,11 @@ const Piece = memo(function Piece({
   const top = topCard(piece)
   const { w, h } = pieceSize(top, sets, templates, piece.scale)
   const layers =
-    piece.kind === 'deck' ? Math.min(piece.cards.length - 1, 3) : piece.kind === 'supply' ? 2 : 0
+    piece.kind === 'deck'
+      ? Math.min(piece.cards.length - 1, 3)
+      : piece.kind === 'supply' && piece.count !== 1
+        ? 2
+        : 0
   return (
     <g
       className="table-piece"
@@ -257,7 +261,7 @@ const Piece = memo(function Piece({
         </g>
       )}
       {(piece.kind === 'deck' ||
-        piece.kind === 'supply' ||
+        (piece.kind === 'supply' && (piece.count !== 1 || piece.label)) ||
         piece.kind === 'bag' ||
         (piece.kind === 'die' && piece.label)) && (
         <g transform={`rotate(${-piece.rotate})`}>
@@ -389,6 +393,14 @@ export default function TableView({
   /** Nome di un'area nascosta, dalla sua zona */
   const zoneName = (zone: string): string => zone.split(':').slice(2).join(':')
   const catalog = useMemo(() => playtestCatalog(project), [project])
+  /** Le carte di ogni set per riga, per scegliere i pezzi nell'editor dello schema */
+  const cardNames = useMemo(
+    () =>
+      Object.fromEntries(
+        catalog.sets.map((x) => [x.name, x.rows.map((r) => r.name || r.id)])
+      ) as Record<string, string[]>,
+    [catalog]
+  )
   const cardName = (c: TableCard): string => {
     const g = genericOf(c)
     if (g) {
@@ -523,7 +535,12 @@ export default function TableView({
           lines.push(t('table.move.flip', { who, what: q ? what(q) : what(p) }))
         } else if (a.type === 'rotate') lines.push(t('table.move.rotate', { who, what: what(p) }))
         else if (a.type === 'shuffle')
-          lines.push(t('table.move.shuffle', { who, deck: p.label || topCard(p).set }))
+          lines.push(
+            t('table.move.shuffle', {
+              who,
+              deck: p.label || (p.kind === 'bag' ? t('table.bag') : topCard(p).set)
+            })
+          )
         else if (a.type === 'raise') lines.push(t('table.move.raise', { who, what: what(p) }))
         else if (a.type === 'lower') lines.push(t('table.move.lower', { who, what: what(p) }))
         else if (a.type === 'take') {
@@ -535,7 +552,11 @@ export default function TableView({
               deck: p.kind === 'bag' ? p.label || t('table.bag') : p.label || topCard(p).set
             })
           )
-        } else if (a.type === 'limit')
+        } else if (a.type === 'bagOrder')
+          lines.push(
+            t(a.ordered ? 'table.move.bagOrdered' : 'table.move.bagRandom', { who, what: what(p) })
+          )
+        else if (a.type === 'limit')
           lines.push(
             a.count === null
               ? t('table.move.limitEndless', { who, what: p.label || cardName(topCard(p)) })
@@ -1341,6 +1362,7 @@ export default function TableView({
     const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0])
     if (r.schema === editing) return
     changeSchema(r.schema)
+    if (r.area !== undefined) setEditArea(r.area)
     setEditSel(r.ref)
     setEditCells([])
   }
@@ -1565,7 +1587,7 @@ export default function TableView({
       .forEach((p) => act({ type: 'count', id: p.id, value: (p.value ?? 0) + by }))
   const shuffle = (ps: TablePiece[]): void =>
     ps
-      .filter((p) => p.kind === 'deck')
+      .filter((p) => p.kind === 'deck' || (p.kind === 'bag' && p.cards.length > 1))
       .forEach((p) =>
         act({
           type: 'shuffle',
@@ -2053,6 +2075,18 @@ export default function TableView({
                 <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
               </>
             )}
+            {chosen.length === 1 && chosen[0].kind === 'bag' && (
+              <label className="table-players" title={t('table.bagOrderHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!chosen[0].ordered}
+                  onChange={(e) =>
+                    act({ type: 'bagOrder', id: chosen[0].id, ordered: e.target.checked })
+                  }
+                />
+                {t('table.bagOrder')}
+              </label>
+            )}
             {chosen.length === 1 && chosen[0].kind === 'supply' && (
               <label className="table-players" title={t('table.limitHint')}>
                 {t('table.limit')}
@@ -2530,6 +2564,7 @@ export default function TableView({
               selected={editSel}
               cells={editCells}
               sets={sets}
+              names={cardNames}
               onChange={changeSchema}
               onArea={setEditArea}
               onSelect={(r) => {

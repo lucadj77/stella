@@ -204,7 +204,7 @@ export function addElement(
   at: { x: number; y: number },
   set: string | null,
   color: string
-): { schema: TableSchema; ref: ElementRef | null } {
+): { schema: TableSchema; ref: ElementRef | null; area?: number } {
   const next = draft(s)
   const a = next.areas[area]
   if (!a) return { schema: s, ref: null }
@@ -285,14 +285,20 @@ export function addElement(
     a.snaps.push({ x: x + 5, y: y + 5, rotate: 0, rule: anyRule(), label: '' })
     return { schema: next, ref: { area, kind: 'snap', index: a.snaps.length - 1 } }
   }
-  // una mano: solo nelle aree dei giocatori
-  if (a.kind !== 'player') return { schema: s, ref: null }
-  a.hands.push({
+  // una mano: solo nelle aree dei giocatori; se si è in un'area comune va nella prima del
+  // giocatore, che si crea se non c'è
+  let pi = a.kind === 'player' ? area : next.areas.findIndex((x) => x.kind === 'player')
+  if (pi < 0) {
+    next.areas.push(emptyArea('player', ''))
+    pi = next.areas.length - 1
+  }
+  const pa = next.areas[pi]
+  pa.hands.push({
     name: freeName(
-      a.hands.map((h) => h.name),
+      pa.hands.map((h) => h.name),
       'Hand'
     ),
     others: 'back'
   })
-  return { schema: next, ref: null }
+  return { schema: next, ref: null, area: pi }
 }

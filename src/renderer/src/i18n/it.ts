@@ -4836,6 +4836,13 @@ export const it: Record<MessageKey, string> = {
   'table.edit.value': 'Valore',
   'table.edit.rotate': 'Rotazione (gradi)',
   'table.edit.bad': "Questo schema ha {n} righe che l'editor non legge: salvando si perdono.",
+  'table.bagOrder': 'In ordine',
+  'table.bagOrderHint':
+    "Si pesca l'ultimo pezzo messo invece di uno a caso; R mescola il sacchetto",
+  'table.move.bagOrdered': '{who} fa pescare {what} in ordine',
+  'table.move.bagRandom': '{who} fa pescare {what} a caso',
+  'table.edit.sharedDeck':
+    'Un altro mazzo di questo set viene prima nello schema e prende tutte le carte: questo parte vuoto e si vede solo il suo posto. Per una pila degli scarti usa una zona.',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

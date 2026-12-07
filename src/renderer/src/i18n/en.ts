@@ -4776,6 +4776,12 @@ export const en = {
   'table.edit.value': 'Value',
   'table.edit.rotate': 'Rotation (degrees)',
   'table.edit.bad': 'This schema has {n} lines the editor cannot read: saving drops them.',
+  'table.bagOrder': 'In order',
+  'table.bagOrderHint': 'Draw the last piece put in instead of a random one; R shuffles the bag',
+  'table.move.bagOrdered': '{who} makes {what} draw in order',
+  'table.move.bagRandom': '{who} makes {what} draw at random',
+  'table.edit.sharedDeck':
+    'Another deck of this set comes first in the schema and takes all its cards: this one starts empty and shows only its place. For a discard pile use a zone.',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',
