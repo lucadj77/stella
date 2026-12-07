@@ -1,4 +1,5 @@
 import { askChoice } from '../components/confirm'
+import { WrapText } from './WrapText'
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
@@ -229,14 +230,14 @@ function CardWrites({
               fill="transparent"
             />
             {text && (
-              <text
+              <WrapText
                 className="table-write"
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize={Math.min(c.h * 0.45, (c.w * 1.7) / text.length)}
-              >
-                {text}
-              </text>
+                text={text}
+                cx={0}
+                cy={0}
+                w={c.w - 1}
+                h={c.h - 0.6}
+              />
             )}
           </g>
         )
@@ -2987,17 +2988,15 @@ export default function TableView({
                         const text = c.key && state?.writes?.[c.key]
                         if (!text || writing?.id === c.key || coveredAt(c.cx, c.cy)) return null
                         return (
-                          <text
+                          <WrapText
                             key={`w${i}`}
                             className="table-write"
-                            x={c.cx}
-                            y={c.cy}
-                            textAnchor="middle"
-                            dominantBaseline="central"
-                            fontSize={Math.min(c.h * 0.4, (c.w * 1.7) / text.length)}
-                          >
-                            {text}
-                          </text>
+                            text={text}
+                            cx={c.cx}
+                            cy={c.cy}
+                            w={c.w - 1}
+                            h={c.h - 0.6}
+                          />
                         )
                       })}
                       {drawOrder.map((p) => {

@@ -1,4 +1,5 @@
 import { genericOf, type TableCard } from '../../../shared/table'
+import { WrapText } from './WrapText'
 import type { LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
@@ -182,27 +183,15 @@ export function GenericFace({
             fill={g.color || '#fff8d6'}
             {...EDGE}
           />
-          {(() => {
-            const fit = noteLines(label || '✎', w - 2, h - 1.5)
-            const lh = fit.size * 1.15
-            const top = h / 2 - ((fit.lines.length - 1) * lh) / 2
-            return (
-              <text
-                x={w / 2}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize={fit.size}
-                fill={inkOn(g.color || '#fff8d6')}
-                opacity={label ? 1 : 0.45}
-              >
-                {fit.lines.map((l, k) => (
-                  <tspan key={k} x={w / 2} y={top + k * lh}>
-                    {l}
-                  </tspan>
-                ))}
-              </text>
-            )
-          })()}
+          <WrapText
+            text={label || '✎'}
+            cx={w / 2}
+            cy={h / 2}
+            w={w - 2}
+            h={h - 1.5}
+            fill={inkOn(g.color || '#fff8d6')}
+            opacity={label ? 1 : 0.45}
+          />
         </g>
       )
     case 'bag':
@@ -304,46 +293,4 @@ export function TableFace({
       scale={1}
     />
   )
-}
-
-/** Larghezza media di un carattere, in multipli della dimensione del testo */
-const CHAR_W = 0.56
-
-/** Le righe di un testo che va a capo tra le parole */
-function wrap(text: string, max: number): string[] {
-  const out: string[] = []
-  for (const para of text.split('\n')) {
-    let line = ''
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      // una parola troppo lunga si spezza
-      let rest = word
-      while (rest.length > max) {
-        if (line) out.push(line)
-        line = ''
-        out.push(rest.slice(0, max))
-        rest = rest.slice(max)
-      }
-      if (!line) line = rest
-      else if (line.length + 1 + rest.length <= max) line += ' ' + rest
-      else {
-        out.push(line)
-        line = rest
-      }
-    }
-    out.push(line)
-  }
-  return out
-}
-
-/**
- * Il testo di un segnalino di testo nella misura w × h (mm): va a capo e si stringe finché ci sta,
- * con un testo al massimo di 6 mm
- */
-function noteLines(text: string, w: number, h: number): { size: number; lines: string[] } {
-  let lines = [text]
-  for (let size = Math.min(6, h * 0.6); size > 1; size *= 0.92) {
-    lines = wrap(text, Math.max(1, Math.floor(w / (size * CHAR_W))))
-    if (lines.length * size * 1.15 <= h) return { size, lines }
-  }
-  return { size: 1, lines }
 }
