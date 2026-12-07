@@ -4542,7 +4542,40 @@ export const en = {
   'playtest.noRaw':
     'This playtest has no recorded events to start from (it was recorded with an earlier version).',
   'playtest.already': 'A playtest is already being recorded.',
-  'sidebar.playtest': 'Playtest'
+  'sidebar.playtest': 'Playtest',
+  'table.button': 'Game table',
+  'table.buttonHint': 'Lab: play the table schema of a document (pieces, decks, log)',
+  'table.labOn': 'Lab features on (⌥⇧⌘L / Ctrl+Alt+Shift+L to turn off)',
+  'table.labOff': 'Lab features off',
+  'table.title': 'Game table',
+  'table.setupOf': 'Table schema',
+  'table.flip': 'Flip (F)',
+  'table.rotateLeft': 'Rotate left (Q)',
+  'table.rotateRight': 'Rotate right (E)',
+  'table.take': 'Take top card (T)',
+  'table.shuffle': 'Shuffle (R)',
+  'table.zoomOut': 'Zoom out',
+  'table.zoomIn': 'Zoom in',
+  'table.fit': 'Fit',
+  'table.newGame': 'New game',
+  'table.newGameHint': 'Set up the table again with a new shuffle',
+  'table.close': 'Close',
+  'table.noSetup':
+    'No document of this project has a table schema (setup block). Add one in a document to play it here.',
+  'table.preview': 'Point at a card to see it here.',
+  'table.log': 'Moves',
+  'table.noMoves': 'No moves yet.',
+  'table.help':
+    'Drag pieces to move them, drag the table to pan, wheel to zoom. Alt+drag on a deck takes the top card. Keys: F flip, Q/E rotate, T take, R shuffle, Esc deselect.',
+  'table.seed': 'Shuffle seed: {seed}',
+  'table.you': 'Player 1',
+  'table.deck': 'deck {name} ({n} cards)',
+  'table.faceDown': 'a face-down card',
+  'table.move.move': '{who} moves {what}',
+  'table.move.flip': '{who} flips {what}',
+  'table.move.rotate': '{who} rotates {what}',
+  'table.move.take': '{who} takes {what} from {deck}',
+  'table.move.shuffle': '{who} shuffles deck {deck}'
 }
 
 export type MessageKey = keyof typeof en

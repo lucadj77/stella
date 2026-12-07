@@ -242,6 +242,7 @@ import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PlaytestView from './components/PlaytestView'
+import TableView from './table/TableView'
 import PlaytestBar from './components/PlaytestBar'
 import { playtestCatalog } from '../../shared/playtestCatalog'
 import type { PlaytestStatus } from '../../shared/api'
@@ -545,6 +546,15 @@ function App(): React.JSX.Element {
   const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
   const [playtestStopping, setPlaytestStopping] = useState(false)
   const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
+  // funzioni lab (tavolo interno): interruttore nascosto ⌥⇧⌘L / Ctrl+Alt+Shift+L
+  const [lab, setLab] = useState(() => localStorage.getItem('stella.lab') === '1')
+  const [labNotice, setLabNotice] = useState<string | null>(null)
+  const [tableOpen, setTableOpen] = useState(false)
+  useEffect(() => {
+    if (!labNotice) return undefined
+    const id = setTimeout(() => setLabNotice(null), 3000)
+    return () => clearTimeout(id)
+  }, [labNotice])
   useEffect(() => {
     if (window.api.isWeb) return undefined
     void window.api.playtestStatus().then(setPlaytest)
@@ -2862,6 +2872,15 @@ function App(): React.JSX.Element {
       saveAll()
       return
     }
+    if (e.code === 'KeyL' && e.altKey && e.shiftKey) {
+      e.preventDefault()
+      const on = !lab
+      localStorage.setItem('stella.lab', on ? '1' : '0')
+      setLab(on)
+      if (!on) setTableOpen(false)
+      setLabNotice(t(on ? 'table.labOn' : 'table.labOff'))
+      return
+    }
     if (e.code === 'KeyE' && !e.altKey && project) {
       e.preventDefault()
       if (e.shiftKey) void repeatExport()
@@ -4123,6 +4142,10 @@ function App(): React.JSX.Element {
                             onClose={() => setPlaytestDialog(false)}
                           />
                         )}
+                        {tableOpen && project && (
+                          <TableView project={project} onClose={() => setTableOpen(false)} />
+                        )}
+                        {labNotice && <div className="banner info lab-notice">{labNotice}</div>}
                         {viewingPlaytest && project && (
                           <PlaytestView
                             name={viewingPlaytest}
@@ -4231,6 +4254,14 @@ function App(): React.JSX.Element {
                                 onClick={() => setPlaytestDialog(true)}
                               >
                                 {t('playtest.button')}
+                              </button>
+                            )}
+                            {lab && (
+                              <button
+                                title={t('table.buttonHint')}
+                                onClick={() => setTableOpen(true)}
+                              >
+                                {t('table.button')}
                               </button>
                             )}
                             <Menu

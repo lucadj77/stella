@@ -256,7 +256,7 @@ function CardLabel({
  * La faccia di una carta dritta, nel riquadro 0,0 w × h: con un filo attorno, perché una faccia
  * chiara non si perda sul foglio; un riquadro tratteggiato se la carta non si trova
  */
-function CardFace({
+export function CardFace({
   card,
   w,
   h,
