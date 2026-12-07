@@ -1,3 +1,4 @@
+import { askChoice } from '../components/confirm'
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
@@ -1757,11 +1758,28 @@ export default function TableView({
     setSelected([])
     setTray(false)
   }
-  const closeEditor = (): void => {
+  /** Ci sono modifiche non salvate: si chiede se salvarle; false = si resta nell'editor */
+  const leaveEditor = async (): Promise<{ ok: boolean; target: typeof editTarget }> => {
+    if (!editing || editSaved) return { ok: true, target: editTarget }
+    const c = await askChoice({
+      title: t('table.edit.leave.title'),
+      message: t('table.edit.leave'),
+      ok: t('table.edit.leave.save'),
+      alt: t('table.edit.leave.discard'),
+      altDanger: true
+    })
+    if (c === 'cancel') return { ok: false, target: editTarget }
+    if (c === 'alt') return { ok: true, target: editTarget }
+    const target = await saveEditor()
+    return { ok: !!target, target }
+  }
+  const closeEditor = async (): Promise<void> => {
+    const { ok, target } = await leaveEditor()
+    if (!ok) return
     // si torna a giocare con lo schema salvato
-    if (editTarget) {
+    if (target) {
       const i = sources.findIndex(
-        (x) => x.kind === 'table' && x.doc === editTarget.doc && x.index === editTarget.index
+        (x) => x.kind === 'table' && x.doc === target.doc && x.index === target.index
       )
       if (i >= 0) newGame(i)
     }
@@ -1769,22 +1787,26 @@ export default function TableView({
     setEditSel(null)
     setEditCells([])
   }
-  const saveEditor = async (): Promise<void> => {
-    if (!editing) return
+  /** Salva lo schema; dà dove l'ha scritto, null se non l'ha salvato */
+  const saveEditor = async (): Promise<typeof editTarget> => {
+    if (!editing) return null
     const body = schemaSource(editing)
-    if (editTarget) {
-      const doc = (project.documents ?? []).find((d) => d.name === editTarget.doc)
-      const text = doc && replaceTableBlock(doc.text, editTarget.index, body)
-      if (text === null || text === undefined) return
-      onSaveDocument(editTarget.doc, text)
-      setSaved(editTarget.doc)
+    let target = editTarget
+    if (target) {
+      const doc = (project.documents ?? []).find((d) => d.name === target!.doc)
+      const text = doc && replaceTableBlock(doc.text, target.index, body)
+      if (text === null || text === undefined) return null
+      onSaveDocument(target.doc, text)
+      setSaved(target.doc)
     } else {
       const name = await onSaveSchema(`# ${t('table.title')}\n\n\`\`\`table\n${body}\n\`\`\`\n`)
-      if (!name) return
-      setEditTarget({ doc: name, index: 0 })
+      if (!name) return null
+      target = { doc: name, index: 0 }
+      setEditTarget(target)
       setSaved(name)
     }
     setEditSaved(true)
+    return target
   }
   const undoEditor = (): void => {
     const prev = editHistory[editHistory.length - 1]
@@ -2239,7 +2261,7 @@ export default function TableView({
     }
     if (e.key === 'Escape') {
       if (selected.length) setSelected([])
-      else onClose()
+      else void leaveEditor().then((r) => r.ok && onClose())
       return
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && state) {
@@ -2675,7 +2697,10 @@ export default function TableView({
           <button onClick={() => setVb(fitView(paneRef.current))}>{t('table.fit')}</button>
           <button onClick={() => zoomBy(1.25)}>{t('table.zoomIn')}</button>
         </span>
-        <button className="primary" onClick={onClose}>
+        <button
+          className="primary"
+          onClick={() => void leaveEditor().then((r) => r.ok && onClose())}
+        >
           {t('table.close')}
         </button>
       </header>
@@ -2748,7 +2773,7 @@ export default function TableView({
           <button className="primary" onClick={() => void saveEditor()}>
             {t('table.edit.save')} (⌘S / Ctrl+S)
           </button>
-          <button onClick={closeEditor}>{t('table.edit.cancel')}</button>
+          <button onClick={() => void closeEditor()}>{t('table.edit.cancel')}</button>
           <span className="muted">
             {editSaved
               ? saved
