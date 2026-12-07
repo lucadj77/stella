@@ -11804,3 +11804,10 @@ button.wide {
 .table-button.off {
   opacity: 0.45;
 }
+
+/* riassunto di un playtest del tavolo: la mossa nel colore di chi l'ha fatta */
+.playtest-moves li.playtest-seat {
+  border-left: 3px solid var(--seat);
+  padding-left: 5px;
+  background: color-mix(in srgb, var(--seat) 10%, transparent);
+}

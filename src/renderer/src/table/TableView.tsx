@@ -1629,7 +1629,10 @@ export default function TableView({
       })),
       names: {},
       hands,
-      table: sourceName(source)
+      table: sourceName(source),
+      colors: Object.fromEntries(
+        Array.from({ length: players }, (_, n) => [seatName(n), seatColor(n)])
+      )
     }
     const name = playtestName(project.file.name, new Date(actions[0].at))
     const md = playtestMarkdown(record, `${name}.jsonl`, lang === 'it' ? 'it' : 'en')

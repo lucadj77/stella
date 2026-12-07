@@ -761,6 +761,8 @@ export interface PlaytestRecord {
   hands: Record<string, string[]>
   /** Il tavolo di gioco di Stella su cui si è giocato (il suo nome); manca per Tabletop Simulator */
   table?: string
+  /** Tavolo di Stella: nome del giocatore → il suo colore (chip nel riassunto) */
+  colors?: Record<string, string>
 }
 
 /** Mosse complete: eventi, pagine del notebook scritte durante la prova, carte rimaste in mano */
@@ -881,6 +883,9 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   const who = players.map(disp)
   const L: string[] = []
   L.push(`# ${T.title(r.game, new Date(r.started))}`, '')
+  // i colori dei giocatori, per i chip del riassunto (un commento: non si vede altrove)
+  if (r.colors && Object.keys(r.colors).length)
+    L.push(`<!-- colors ${JSON.stringify(r.colors)} -->`, '')
   L.push(
     T.info(
       clock(r.started, false),
