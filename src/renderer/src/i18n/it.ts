@@ -4845,6 +4845,10 @@ export const it: Record<MessageKey, string> = {
     'Un altro mazzo di questo set viene prima nello schema e prende tutte le carte: questo parte vuoto e si vede solo il suo posto. Per una pila degli scarti usa una zona.',
   'table.edit.handFrom': 'Carte iniziali: dal mazzo',
   'table.edit.handEmpty': "Vuota all'inizio",
+  'table.edit.handsNoPlayer':
+    "Aggiungi un'area del giocatore per dare ai giocatori una mano o altre aree nascoste.",
+  'table.edit.addHand': '+ Area nascosta',
+  'table.edit.newHand': 'Mano',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

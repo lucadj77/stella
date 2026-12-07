@@ -11477,3 +11477,35 @@ button.wide {
   stroke-width: 0.6;
   stroke-dasharray: 2 1;
 }
+
+/* linguetta di una mano su cui si sta per lasciare una carta */
+.table-hand-tabs button.drop {
+  outline: 2px dashed #3f9c50;
+  outline-offset: 1px;
+  background: rgba(80, 170, 90, 0.18);
+}
+
+.table-edit-hands {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.table-edit-hands > button {
+  align-self: flex-start;
+}
+.table-edit-hands .table-edit-row {
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border, #ddd);
+}
+.table-edit-hands .table-edit-row > input:first-child {
+  flex: 1 1 100%;
+}
+.table-edit-hands .table-edit-row > select {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+.table-edit-hands .table-edit-row > input[type='number'] {
+  flex: 0 0 60px;
+}

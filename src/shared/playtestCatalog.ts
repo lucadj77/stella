@@ -1,6 +1,8 @@
 import { safeName, uniqueNames } from './export'
 import type { LoadedProject } from './project'
-import { rowToCard } from './model/bind'
+import { bindRow, rowToCard } from './model/bind'
+import { plainText } from './model/markup'
+import { systemOfSet } from './model/system'
 import { cardTemplate } from './model/inherit'
 import { dieOf } from './model/dice'
 import type { PlaytestCatalog } from './playtest'
@@ -9,13 +11,10 @@ import type { PlaytestCatalog } from './playtest'
 
 const NAME_COLUMNS = /^(titolo|title|nome|name|carta|card|face|faccia)$/i
 const ID_COLUMNS = /^(id|codice|code)$/i
-/** Colonne di servizio: non dicono che cosa è la carta */
-const SERVICE_COLUMNS = /^(amount|template|copie|quantità|quantita)$/i
 
 /**
  * Per ogni set il nome dei file esportati e, per riga, codice, nome e copie. Il nome è il campo
- * etichetta del template, se c'è; altrimenti una colonna titolo/nome (o face/faccia, per i dadi);
- * altrimenti il set e il primo valore della riga
+ * etichetta del template, se c'è; altrimenti una colonna titolo/nome (o face/faccia, per i dadi)
  */
 export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
   const usable = project.sets.filter(
@@ -37,22 +36,19 @@ export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
         rows: rows.map((row, k) => {
           const card = rowToCard(headers, row)
           const own = cardTemplate(headers, row, tpl, project.templates).template
-          const label = own.labelField ? (card.fields[own.labelField] ?? '').trim() : ''
+          // il campo nome del template, come nella lista del set: anche un livello calcolato
+          const label = own.labelField
+            ? (card.fields[own.labelField] ?? '').trim() ||
+              plainText(
+                bindRow(headers, row, tpl, project.templates, {
+                  styles: project.file.styles,
+                  variables: project.file.variables,
+                  system: { ...systemOfSet(project.file, s), number: k + 1 }
+                }).label
+              ).trim()
+            : ''
           const id = (idCol ? card.fields[idCol] : '')?.trim() || String(k + 1)
-          // senza etichetta né colonna nome: il set seguito dal primo valore che distingue la riga
-          // (biglietti 2, meeple TTS drammatico), invece del numero di riga
-          const other = nameCol
-            ? ''
-            : headers
-                .filter(
-                  (h) => h.trim() && !ID_COLUMNS.test(h.trim()) && !SERVICE_COLUMNS.test(h.trim())
-                )
-                .map((h) => (card.fields[h] ?? '').trim())
-                .find(Boolean)
-          const name =
-            label ||
-            (nameCol ? (card.fields[nameCol] ?? '').trim() : '') ||
-            (other ? `${s.name} ${other}` : '')
+          const name = label || (nameCol ? (card.fields[nameCol] ?? '').trim() : '')
           return { n: k + 1, id, name, count: card.amount }
         })
       }

@@ -253,7 +253,6 @@ export default function SchemaPanel({
     f(d)
     onChange(d)
   }
-  const a: TableArea | undefined = schema.areas[area]
   const el = selected && schema.areas[selected.area]
   // tutti i mazzi con nome, per i fill
   const deckNames = [
@@ -380,72 +379,93 @@ export default function SchemaPanel({
           {t('table.edit.addPlayer')}
         </button>
       </div>
-      {a?.kind === 'player' && (
-        <>
-          <h5>{t('table.edit.hands')}</h5>
-          {a.hands.map((h, k) => (
-            <div key={k} className="table-edit-row">
-              <Field
-                value={h.name}
-                onCommit={(v) => v.trim() && edit((d) => (d.areas[area].hands[k].name = v.trim()))}
-              />
-              <select
-                value={h.others}
-                title={t('table.edit.others')}
-                onChange={(e) =>
-                  edit((d) => (d.areas[area].hands[k].others = e.target.value as HandOthers))
-                }
-              >
-                {(['none', 'back', 'front', 'flip'] as const).map((o) => (
-                  <option key={o} value={o}>
-                    {t(`table.edit.others.${o}`)}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={h.from ?? ''}
-                title={t('table.edit.handFrom')}
-                onChange={(e) =>
-                  edit((d) => {
-                    const hh = d.areas[area].hands[k]
-                    if (e.target.value) {
-                      hh.from = e.target.value
-                      hh.count = hh.count ?? 1
-                    } else {
-                      delete hh.from
-                      delete hh.count
-                    }
-                  })
-                }
-              >
-                <option value="">{t('table.edit.handEmpty')}</option>
-                {deckNames.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-              {h.from && (
+      <h5>{t('table.edit.hands')}</h5>
+      {schema.areas.every((x) => x.kind !== 'player') && (
+        <p className="muted">{t('table.edit.handsNoPlayer')}</p>
+      )}
+      {schema.areas.map((pa, ai) =>
+        pa.kind !== 'player' ? null : (
+          <div key={ai} className="table-edit-hands">
+            {schema.areas.filter((x) => x.kind === 'player').length > 1 && (
+              <div className="muted">{pa.label || t('table.edit.player')}</div>
+            )}
+            {pa.hands.map((h, k) => (
+              <div key={k} className="table-edit-row">
                 <Field
-                  type="number"
-                  width={50}
-                  value={String(h.count ?? 1)}
-                  onCommit={(v) => {
-                    const n = parseInt(v, 10)
-                    if (Number.isFinite(n) && n >= 0)
-                      edit((d) => (d.areas[area].hands[k].count = n))
-                  }}
+                  value={h.name}
+                  onCommit={(v) => v.trim() && edit((d) => (d.areas[ai].hands[k].name = v.trim()))}
                 />
-              )}
-              <button
-                title={t('table.edit.delete')}
-                onClick={() => edit((d) => d.areas[area].hands.splice(k, 1))}
-              >
-                ✕
-              </button>
-            </div>
-          ))}
-        </>
+                <select
+                  value={h.others}
+                  title={t('table.edit.others')}
+                  onChange={(e) =>
+                    edit((d) => (d.areas[ai].hands[k].others = e.target.value as HandOthers))
+                  }
+                >
+                  {(['none', 'back', 'front', 'flip'] as const).map((o) => (
+                    <option key={o} value={o}>
+                      {t(`table.edit.others.${o}`)}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={h.from ?? ''}
+                  title={t('table.edit.handFrom')}
+                  onChange={(e) =>
+                    edit((d) => {
+                      const hh = d.areas[ai].hands[k]
+                      if (e.target.value) {
+                        hh.from = e.target.value
+                        hh.count = hh.count ?? 1
+                      } else {
+                        delete hh.from
+                        delete hh.count
+                      }
+                    })
+                  }
+                >
+                  <option value="">{t('table.edit.handEmpty')}</option>
+                  {deckNames.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+                {h.from && (
+                  <Field
+                    type="number"
+                    width={50}
+                    value={String(h.count ?? 1)}
+                    onCommit={(v) => {
+                      const n = parseInt(v, 10)
+                      if (Number.isFinite(n) && n >= 0)
+                        edit((d) => (d.areas[ai].hands[k].count = n))
+                    }}
+                  />
+                )}
+                <button
+                  title={t('table.edit.delete')}
+                  onClick={() => edit((d) => d.areas[ai].hands.splice(k, 1))}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            <button
+              onClick={() =>
+                edit((d) => {
+                  const names = new Set(d.areas[ai].hands.map((h) => h.name))
+                  const base = t('table.edit.newHand')
+                  let name = base
+                  for (let n = 2; names.has(name); n++) name = `${base} ${n}`
+                  d.areas[ai].hands.push({ name, others: 'back' })
+                })
+              }
+            >
+              {t('table.edit.addHand')}
+            </button>
+          </div>
+        )
       )}
     </section>
   )
