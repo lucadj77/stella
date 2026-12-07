@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseTableSchema, schemaSource } from '../../../shared/tableSchema'
+import { anyRule, parseTableSchema, schemaSource } from '../../../shared/tableSchema'
 import {
   addElement,
   copyElement,
@@ -7,7 +7,7 @@ import {
   pasteElement,
   removeElement
 } from '../table/schemaEdit'
-import { replaceTableBlock } from '../table/start'
+import { accepts, replaceTableBlock } from '../table/start'
 
 const parse = (text: string): ReturnType<typeof parseTableSchema> => {
   const lines = text.split('\n')
@@ -93,5 +93,22 @@ describe('schema editor', () => {
       'a\n```table\nplayers 1\n```\nb\n```setup\ncard x 0,0\n```\n```table\nplayers 3\n```\n'
     )
     expect(replaceTableBlock(text, 2, 'x')).toBeNull()
+  })
+})
+
+describe('accepts with tags', () => {
+  const rule = { ...anyRule(), tags: ['Worker', 'cube'] }
+  it('needs one tag of the piece', () => {
+    expect(accepts(rule, { set: 'Cards', row: 1 }, ['worker'])).toBe(true)
+    expect(accepts(rule, { set: 'Cards', row: 1 }, ['coin'])).toBe(false)
+    expect(accepts(rule, { set: 'Cards', row: 1 })).toBe(false)
+  })
+  it('a generic piece has its shape as tag', () => {
+    expect(accepts(rule, { set: '@cube:red', row: 1 })).toBe(true)
+    expect(accepts(rule, { set: '@pawn:red', row: 1 })).toBe(false)
+  })
+  it('no tags: anything', () => {
+    expect(accepts(anyRule(), { set: 'Cards', row: 1 })).toBe(true)
+    expect(accepts({ ...anyRule(), accepts: ['Other'] }, { set: 'Cards', row: 1 })).toBe(false)
   })
 })

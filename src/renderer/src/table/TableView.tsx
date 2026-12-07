@@ -64,7 +64,7 @@ import {
   writeTableSchema,
   type TableSchema
 } from '../../../shared/tableSchema'
-import { snapPoints, type SnapPoint } from '../../../shared/model/ttsSnap'
+import { parseTags, snapPoints, type SnapPoint } from '../../../shared/model/ttsSnap'
 import { bindRow } from '../../../shared/model/bind'
 import SchemaPanel from './SchemaPanel'
 import {
@@ -1068,6 +1068,19 @@ export default function TableView({
     }
     return out
   }, [sets, templates])
+  /** I tag TTS di ogni riga dei set il cui template ne ha: `set/riga` → tag */
+  const tagTable = useMemo(() => {
+    const out = new Map<string, string[]>()
+    for (const set of sets) {
+      const tpl = templates.find((x) => x.name === set.template)
+      if (!set.data || !tpl?.ttsTags?.trim()) continue
+      set.data.rows.forEach((row, i) => {
+        const tags = parseTags(bindRow(set.data!.headers, row, tpl, templates).template.ttsTags)
+        if (tags.length) out.set(`${set.name}/${i + 1}`, tags)
+      })
+    }
+    return out
+  }, [sets, templates])
   /** Le caselle date dagli snap point delle carte scoperte sul tavolo: si muovono con loro */
   const boardTargets = ((): TableTarget[] => {
     if (!state || !snapTable.size) return []
@@ -1093,7 +1106,7 @@ export default function TableView({
           cx,
           cy,
           rotate: pt.angle === null ? 0 : (pt.angle + p.rotate) % 360,
-          rule: { ...anyRule(), locked: pt.angle !== null },
+          rule: { ...anyRule(), locked: pt.angle !== null, tags: pt.tags },
           snap: true,
           cell: false,
           name
@@ -3227,7 +3240,11 @@ export default function TableView({
     })
     if (best < 0) return null
     const target = allTargets[best]
-    return { index: best, target, ok: accepts(target.rule, card) }
+    return {
+      index: best,
+      target,
+      ok: accepts(target.rule, card, tagTable.get(`${card.set}/${card.row}`))
+    }
   }
   const hot = ((): { index: number; ok: boolean } | null => {
     const g = gesture

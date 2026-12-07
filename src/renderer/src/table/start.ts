@@ -844,11 +844,21 @@ export function layoutSetup(
   }
 }
 
-/** Il pezzo può stare su quella casella? */
-export function accepts(rule: CellRule, card: TableCard): boolean {
-  if (rule.accepts === 'any') return true
+/**
+ * Il pezzo può stare su quella casella? Con dei tag (come gli snap di Tabletop Simulator) il
+ * pezzo deve averne almeno uno: quelli TTS del suo template, e per un pezzo generico la forma
+ */
+export function accepts(rule: CellRule, card: TableCard, tags: string[] = []): boolean {
   if (rule.accepts === 'none') return false
-  return rule.accepts.some((a) => a.toLowerCase() === card.set.toLowerCase())
+  if (
+    rule.accepts !== 'any' &&
+    !rule.accepts.some((a) => a.toLowerCase() === card.set.toLowerCase())
+  )
+    return false
+  if (!rule.tags.length) return true
+  const own = card.set.startsWith('@') ? [card.set.slice(1).split(':')[0], ...tags] : tags
+  const has = new Set(own.map((x) => x.toLowerCase()))
+  return rule.tags.some((x) => has.has(x.toLowerCase()))
 }
 
 /** Il tavolo vuoto: i pezzi si prendono dal vassoio dei componenti */
