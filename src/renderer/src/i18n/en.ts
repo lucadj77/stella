@@ -4813,6 +4813,17 @@ export const en = {
   'table.edit.whereValue': 'value',
   'table.edit.with': 'Also shuffle in:',
   'table.edit.withHint': 'The cards of these sets go in the same deck',
+  'prop.writable': 'Writable on the table',
+  'editor.writableHint':
+    "On Stella's game table the players double-click a cell of this grid to write a short note in it. To choose only some cells, leave this off and use a cell rule.",
+  'editor.cellRuleWritable': 'Writable on the table',
+  'editor.cellRuleWritableHint':
+    "On Stella's game table the players double-click these cells to write in them.",
+  'table.remove': 'Delete (Del)',
+  'table.removeHint': 'Takes the chosen pieces off the table (locked ones stay)',
+  'table.undo': 'Undo (⌘Z / Ctrl+Z)',
+  'table.undoHint': 'Cancels the last move; ⇧⌘Z / Ctrl+Y redoes it',
+  'table.move.remove': '{who} takes {what} off the table',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',

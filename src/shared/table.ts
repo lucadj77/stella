@@ -185,6 +185,8 @@ export type TableAction = ActionHead &
     | { type: 'count'; id: string; value: number }
     /** Un'area privata (`id` = `private:<area>:<posto>`) mostrata agli altri o nascosta di nuovo */
     | { type: 'reveal'; id: string; shown: boolean }
+    /** L'oggetto esce dal tavolo (eliminato) */
+    | { type: 'remove'; id: string }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
     | { type: 'write'; id: string; text: string }
   )
@@ -524,6 +526,8 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
       if (count !== null && !(count >= 1)) return s
       return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, count } : q)) }
     }
+    case 'remove':
+      return p.locked ? s : { ...s, pieces: rest }
     case 'count':
       if (p.kind !== 'counter' || !Number.isFinite(a.value)) return s
       return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, value: a.value } : q)) }

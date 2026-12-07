@@ -4875,6 +4875,17 @@ export const it: Record<MessageKey, string> = {
   'table.edit.whereValue': 'valore',
   'table.edit.with': 'Mescola anche:',
   'table.edit.withHint': 'Le carte di questi set vanno nello stesso mazzo',
+  'prop.writable': 'Scrivibile sul tavolo',
+  'editor.writableHint':
+    'Sul tavolo di gioco di Stella i giocatori fanno doppio clic su una casella di questa griglia per scriverci un appunto. Per sceglierne solo alcune lasciala spenta e usa una regola delle caselle.',
+  'editor.cellRuleWritable': 'Scrivibile sul tavolo',
+  'editor.cellRuleWritableHint':
+    'Sul tavolo di gioco di Stella i giocatori fanno doppio clic su queste caselle per scriverci.',
+  'table.remove': 'Elimina (Canc)',
+  'table.removeHint': 'Toglie dal tavolo gli oggetti scelti (quelli bloccati restano)',
+  'table.undo': 'Annulla (⌘Z / Ctrl+Z)',
+  'table.undoHint': "Annulla l'ultima mossa; ⇧⌘Z / Ctrl+Y la rifà",
+  'table.move.remove': '{who} toglie {what} dal tavolo',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',

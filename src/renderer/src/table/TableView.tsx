@@ -374,13 +374,26 @@ export default function TableView({
   const act = (body: TableActionBody): void => {
     // l'osservatore non tocca il tavolo
     if (lookOnly.current) return
+    undone.current = []
     setActions((prev) => [
       ...prev,
       { ...body, n: prev.length + 1, at: new Date().toISOString(), by: you } as TableAction
     ])
   }
   const lookOnly = useRef(false)
+  /** Le azioni annullate con ⌘Z, da rifare con ⇧⌘Z (si perdono alla prima azione nuova) */
+  const undone = useRef<TableAction[]>([])
+  const undo = (): void => {
+    if (lookOnly.current || !actions.length) return
+    undone.current.push(actions[actions.length - 1])
+    setActions(actions.slice(0, -1))
+  }
+  const redo = (): void => {
+    const a = undone.current.pop()
+    if (a) setActions((prev) => [...prev, { ...a, n: prev.length + 1 }])
+  }
   const newGame = (index = game.source, n = game.players): void => {
+    undone.current = []
     setActions([])
     setSelected([])
     setGame({ source: index, seed: randomSeed(), players: n })
@@ -657,6 +670,8 @@ export default function TableView({
           )
       } else if (hiddenMove) {
         // niente per chi non vede l'area: l'azione resta registrata e compare quando la si mostra
+      } else if (a.type === 'remove' && p) {
+        lines.push(t('table.move.remove', { who: a.by, what: what(p) }))
       } else if (a.type === 'write' && p) {
         lines.push(t('table.move.writeNote', { who: a.by, text: a.text }))
       } else if (a.type === 'spawn') {
@@ -1738,6 +1753,11 @@ export default function TableView({
     ps.forEach((p) => act({ type: 'lock', id: p.id, locked: on }))
   }
   const raise = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'raise', id: p.id }))
+  /** Canc: gli oggetti escono dal tavolo (non quelli bloccati) */
+  const remove = (ps: TablePiece[]): void => {
+    ps.filter((p) => !p.locked).forEach((p) => act({ type: 'remove', id: p.id }))
+    setSelected([])
+  }
   /** G: le carte e i mazzi scelti della stessa misura diventano un mazzo, al posto di quello più in basso */
   const group = (ps: TablePiece[]): void => {
     if (!state) return
@@ -1987,6 +2007,23 @@ export default function TableView({
         ids.push(id)
       }
       setSelected(ids)
+      return
+    }
+    // ⌘Z / Ctrl+Z annulla l'ultima azione, ⇧⌘Z / Ctrl+Y la rifà
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'z') {
+      e.preventDefault()
+      if (e.shiftKey) redo()
+      else undo()
+      return
+    }
+    if (e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'y') {
+      e.preventDefault()
+      redo()
+      return
+    }
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault()
+      remove(targets())
       return
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -2341,6 +2378,9 @@ export default function TableView({
             <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
               {t('table.lower')}
             </button>
+            <button onClick={() => remove(chosen)} title={t('table.removeHint')}>
+              {t('table.remove')}
+            </button>
           </span>
         )}
         <span className="spacer" />
@@ -2458,6 +2498,9 @@ export default function TableView({
             </button>
             <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
               {t('table.saveSchema')}
+            </button>
+            <button onClick={undo} disabled={!actions.length} title={t('table.undoHint')}>
+              {t('table.undo')}
             </button>
             {source && (
               <button onClick={() => newGame()} title={t('table.newGameHint')}>

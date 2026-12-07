@@ -147,7 +147,8 @@ function cellRuleResults(
     fill: grid.fill,
     stroke: grid.stroke,
     radius: grid.radius,
-    hidden: false
+    hidden: false,
+    ...(grid.writable ? { writable: true } : {})
   }
   const looks: CellLook[] = []
   const values: Record<string, string>[] = []
@@ -176,7 +177,8 @@ function cellRuleResults(
         fill: rule.fill !== undefined ? rule.fill : look.fill,
         stroke: rule.stroke !== undefined ? rule.stroke : look.stroke,
         radius: rule.radius ?? look.radius,
-        hidden: rule.hidden ?? look.hidden
+        hidden: rule.hidden ?? look.hidden,
+        ...((rule.writable ?? look.writable) ? { writable: true } : {})
       }
       if (rule.values) set = { ...set, ...rule.values }
       if (rule.content?.trim()) content = { name: rule.content.trim(), rule: k }

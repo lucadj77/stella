@@ -350,6 +350,8 @@ export interface GridLayer extends LayerBase {
   cellRules: CellRule[]
   /** Solo sulla carta disegnata: l'aspetto di ogni casella dopo le regole, in ordine */
   looks?: CellLook[]
+  /** Sul tavolo di gioco di Stella i giocatori scrivono nelle caselle (doppio clic) */
+  writable?: boolean
 }
 
 /**
@@ -373,6 +375,8 @@ export interface CellRule {
   content?: string
   /** Il gruppo della regola resta centrato sulla prima casella */
   centered?: boolean
+  /** Sul tavolo di gioco si scrive in queste caselle (true) o no (false), qualunque sia la griglia */
+  writable?: boolean
 }
 
 /** Come si disegna una casella sulla carta */
@@ -381,6 +385,8 @@ export interface CellLook {
   stroke: Stroke | null
   radius: number
   hidden: boolean
+  /** Sul tavolo di gioco ci si scrive */
+  writable?: boolean
 }
 
 export type GroupLayout = 'none' | 'row' | 'column' | 'grid'

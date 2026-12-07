@@ -334,6 +334,12 @@ describe('setting up from a table schema', () => {
         .sort()
     ).toEqual(['extra', 'extra', 'premi', 'premi'])
   })
+  it('removes a piece, but not a locked one', () => {
+    const s = applyAction(start, { ...head(1), type: 'remove', id: 'p2' })
+    expect(pieceById(s, 'p2')).toBeUndefined()
+    const locked = applyAction(start, { ...head(1), type: 'lock', id: 'p2', locked: true })
+    expect(applyAction(locked, { ...head(2), type: 'remove', id: 'p2' })).toBe(locked)
+  })
   it('splits a deck into nearly equal piles side by side', () => {
     const s0 = newTable([{ ...deck, label: 'Pesca' }], () => set('sponsor', 7), 1)
     const s = splitDeck(s0, 'p1', 3)
