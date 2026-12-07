@@ -4,8 +4,13 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { checkPlaytest, startPlaytest, stopPlaytest } from '../recorder'
-import { regeneratePlaytest } from '../files'
-import type { PlaytestCatalog } from '../../../shared/playtest'
+import { regeneratePlaytest, writePlaytest } from '../files'
+import {
+  playtestJsonl,
+  playtestNotes,
+  type PlaytestCatalog,
+  type PlaytestRecord
+} from '../../../shared/playtest'
 
 // Un finto Tabletop Simulator: ascolta sulla 39999 il Lua che manda Stella e risponde sulla 39998
 // come farebbe il registratore vero
@@ -90,6 +95,61 @@ describe('registratore con un finto Tabletop Simulator', () => {
       const log = (await readFile(join(folder, 'playtest', `${done?.name}.jsonl`), 'utf8')).trim()
       expect(log.split('\n')).toHaveLength(5)
       expect(sent.some((s) => s.includes('STELLA_PREV = nil'))).toBe(true)
+    } finally {
+      await rm(folder, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('playtest del tavolo di Stella', () => {
+  it('rigenera il riassunto dal log', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'stella-playtest-'))
+    try {
+      const record: PlaytestRecord = {
+        game: 'Gioco',
+        started: '2026-12-08T08:00:00.000Z',
+        ended: '2026-12-08T08:10:00.000Z',
+        actions: [
+          {
+            n: 1,
+            time: '2026-12-08T08:01:00.000Z',
+            player: 'Anna',
+            action: 'move',
+            text: 'Anna sposta Alfa'
+          },
+          {
+            n: 2,
+            time: '2026-12-08T08:02:00.000Z',
+            player: 'Anna',
+            action: 'note',
+            note: 'troppo forte',
+            shared: true,
+            text: 'Anna: troppo forte'
+          }
+        ],
+        names: {},
+        hands: { 'Mano (Anna)': ['Beta'] },
+        table: 'Prova',
+        colors: { Anna: '#c62828' },
+        scores: { players: ['Anna'], rows: [{ label: 'Stelle', values: [3] }], totals: [3] }
+      }
+      await writePlaytest(folder, 'p1', playtestJsonl(record, 'Stella table'), 'vecchio')
+      const md = await regeneratePlaytest(
+        folder,
+        'p1',
+        { sets: [] } as unknown as PlaytestCatalog,
+        'en',
+        'x'
+      )
+      expect(md).toContain('Anna sposta Alfa')
+      expect(md).toContain('## Scores')
+      expect(md).toContain('| Stelle | 3 |')
+      expect(md).toContain('<!-- colors')
+      const notes = playtestNotes(md!)
+      expect(notes).toHaveLength(1)
+      expect(notes[0]).toContain('troppo forte')
+      expect(notes[0]).not.toContain('go to move')
+      expect(await readFile(join(folder, 'playtest', 'p1.md'), 'utf8')).toBe(md)
     } finally {
       await rm(folder, { recursive: true, force: true })
     }

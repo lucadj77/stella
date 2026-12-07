@@ -4555,6 +4555,10 @@ export const en = {
   'playtest.noAnswer':
     'Tabletop Simulator did not answer in time. Make sure a game is loaded (not the main menu), then try again.',
   'playtest.regenerate': 'Regenerate summary',
+  'playtest.collectNotes': "Collect the notes",
+  'playtest.collectNotesHint': "Copies the notes of this playtest into a new note of the project, to work on them",
+  'playtest.notesName': "Playtest notes {name}",
+  'playtest.notesTitle': "Notes from the playtest {name}",
   'playtest.regenerateHint':
     'Rewrites the summary and the log from the recorded events, with the current component names',
   'playtest.noRaw':

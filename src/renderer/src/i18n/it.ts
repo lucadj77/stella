@@ -4613,6 +4613,10 @@ export const it: Record<MessageKey, string> = {
   'playtest.noAnswer':
     'Tabletop Simulator non ha risposto in tempo. Controlla che sia caricata una partita (non il menu principale), poi riprova.',
   'playtest.regenerate': 'Rigenera riassunto',
+  'playtest.collectNotes': "Raccogli le note",
+  'playtest.collectNotesHint': "Copia le note di questo playtest in una nuova nota del progetto, per lavorarci",
+  'playtest.notesName': "Note del playtest {name}",
+  'playtest.notesTitle': "Note dal playtest {name}",
   'playtest.regenerateHint':
     'Riscrive il riassunto e il log dagli eventi registrati, con i nomi attuali dei componenti',
   'playtest.noRaw':

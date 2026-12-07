@@ -7,6 +7,7 @@ import {
   parseAutoLine,
   placeEvents,
   watchesPlaces,
+  type AutoBox,
   type AutoWorld
 } from '../tableAuto'
 import { parseTableSchema, schemaSource } from '../tableSchema'
@@ -24,7 +25,7 @@ const piece = (id: string, x: number, y: number, over: Partial<TablePiece> = {})
   ...over
 })
 
-const box = (x: number, y: number, w: number, h: number) => ({
+const box = (x: number, y: number, w: number, h: number): AutoBox => ({
   x,
   y,
   w,
@@ -207,7 +208,13 @@ describe('trigger sui posti', () => {
     expect(kinds(s0, out)).toEqual(['leave:0'])
     const c = applyAction(s0, { ...head, type: 'count', id: 'c2', value: 5 } as TableAction)
     expect(kinds(s0, c)).toEqual(['counter:1'])
-    const taken = applyAction(s0, { ...head, type: 'move', id: 'd1', x: 400, y: 400 } as TableAction)
+    const taken = applyAction(s0, {
+      ...head,
+      type: 'move',
+      id: 'd1',
+      x: 400,
+      y: 400
+    } as TableAction)
     expect(kinds(s0, taken)).toEqual(['deck.empty:0'])
     expect(watchesPlaces(autos)).toBe(true)
     expect(watchesPlaces([])).toBe(false)

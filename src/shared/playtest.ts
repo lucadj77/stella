@@ -870,10 +870,57 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     table: r.table ? `Stella: ${r.table}` : 'Tabletop Simulator',
     recorder,
     players: r.names,
+    // il tavolo di Stella: quanto serve a riscrivere il riassunto dal solo log
+    ...(r.colors ? { colors: r.colors } : {}),
+    ...(r.table ? { hands: r.hands } : {}),
     ...(r.scores ? { scores: r.scores } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
   return [head, ...r.actions, end].map((x) => JSON.stringify(x)).join('\n') + '\n'
+}
+
+/**
+ * Il record di un playtest del tavolo di Stella riletto dal suo log (.jsonl): le frasi delle mosse
+ * restano quelle scritte allora. null se il log non è di un tavolo di Stella.
+ */
+export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
+  const rows: Record<string, unknown>[] = []
+  for (const l of text.split('\n'))
+    if (l.trim())
+      try {
+        rows.push(JSON.parse(l))
+      } catch {
+        // riga tagliata
+      }
+  const head = rows[0]
+  if (head?.action !== 'start' || typeof head.table !== 'string') return null
+  if (!head.table.startsWith('Stella: ')) return null
+  const end = rows.find((x) => x.action === 'end')
+  const actions = rows.filter((x) => x !== head && x !== end) as unknown as PlaytestAction[]
+  return {
+    game: String(head.game ?? ''),
+    started: String(head.time ?? ''),
+    ended: String(end?.time ?? actions[actions.length - 1]?.time ?? head.time ?? ''),
+    actions,
+    names: (head.players as Record<string, string>) ?? {},
+    hands: (head.hands as Record<string, string[]>) ?? {},
+    table: head.table.slice('Stella: '.length),
+    ...(head.colors ? { colors: head.colors as Record<string, string> } : {}),
+    ...(head.scores ? { scores: head.scores as PlaytestScores } : {})
+  }
+}
+
+/** Le note di un riassunto (la sezione Note/Notes), una per riga, senza il link alla mossa */
+export function playtestNotes(md: string): string[] {
+  const lines = md.split('\n')
+  const start = lines.findIndex((l) => /^## (Note|Notes)\s*$/.test(l))
+  if (start < 0) return []
+  const out: string[] = []
+  for (const l of lines.slice(start + 1)) {
+    if (l.startsWith('## ')) break
+    if (l.startsWith('- ')) out.push(l.replace(/\s*\[[^\]]*\]\(#[^)]*\)\s*$/, ''))
+  }
+  return out
 }
 
 const escapeMd = (s: string): string => s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')

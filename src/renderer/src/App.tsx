@@ -1598,6 +1598,18 @@ function App(): React.JSX.Element {
     }
   }
   /** Riscrive il riassunto di un playtest dagli eventi registrati, con i nomi di adesso */
+  /** Le note di un playtest in una nota nuova del progetto (Raccogli le note) */
+  const collectPlaytestNotes = async (playtest: string, lines: string[]): Promise<void> => {
+    const names = new Set((project?.notes ?? []).map((n) => n.name))
+    const base = t('playtest.notesName', { name: playtest }).replace(/[\\/:*?"<>|]/g, '-')
+    let name = base
+    for (let i = 2; names.has(name); i++) name = `${base} ${i}`
+    const text = `# ${t('playtest.notesTitle', { name: playtest })}\n\n${lines.join('\n')}\n`
+    await writeNote(name, text)
+    setNotes((notes) => [...notes, { name, text }].sort((a, b) => a.name.localeCompare(b.name)))
+    setViewingPlaytest(null)
+    setOpenNote(name)
+  }
   const regeneratePlaytest = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -4313,6 +4325,9 @@ function App(): React.JSX.Element {
                               project.playtests?.find((p) => p.name === viewingPlaytest)?.text ?? ''
                             }
                             onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
+                            onCollectNotes={(lines) =>
+                              void collectPlaytestNotes(viewingPlaytest, lines)
+                            }
                             onClose={() => setViewingPlaytest(null)}
                           />
                         )}

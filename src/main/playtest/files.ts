@@ -12,6 +12,7 @@ import {
   buildRecord,
   playtestJsonl,
   playtestMarkdown,
+  tableRecordFromJsonl,
   type PlaytestCatalog,
   type PlaytestEvent,
   type PlaytestLang
@@ -138,7 +139,17 @@ export async function regeneratePlaytest(
   try {
     text = await readFile(rawEventsFile(folder, name), 'utf8')
   } catch {
-    return null
+    // un playtest del tavolo di Stella non ha eventi grezzi: il riassunto si riscrive dal log
+    try {
+      const log = join(folder, PLAYTEST_DIR, `${name}.jsonl`)
+      const record = tableRecordFromJsonl(await readFile(log, 'utf8'))
+      if (!record) return null
+      const md = playtestMarkdown(record, `${name}.jsonl`, lang)
+      await writeFile(join(folder, PLAYTEST_DIR, `${name}.md`), md)
+      return md
+    } catch {
+      return null
+    }
   }
   const lines = text.split('\n').filter((l) => l.trim())
   const meta = JSON.parse(lines[0]).meta

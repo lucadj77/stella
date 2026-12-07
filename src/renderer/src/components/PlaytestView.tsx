@@ -1,6 +1,7 @@
 import { Fragment, useRef, useState } from 'react'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
+import { playtestNotes } from '../../../shared/playtest'
 
 /** Testo con **grassetto**, `codice` e [collegamenti](#mossa-N) del riassunto */
 function Inline({
@@ -206,14 +207,18 @@ export default function PlaytestView({
   name,
   text,
   onRegenerate,
+  onCollectNotes,
   onClose
 }: {
   name: string
   text: string
   /** Riscrive il riassunto dagli eventi registrati */
   onRegenerate(): Promise<void>
+  /** Copia le note della prova in una nota del progetto */
+  onCollectNotes?(notes: string[]): void
   onClose(): void
 }): React.JSX.Element {
+  const notes = playtestNotes(text)
   const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   return (
@@ -239,6 +244,15 @@ export default function PlaytestView({
         >
           {t('playtest.regenerate')}
         </button>
+        {onCollectNotes && (
+          <button
+            title={t('playtest.collectNotesHint')}
+            disabled={!notes.length}
+            onClick={() => onCollectNotes(notes)}
+          >
+            {t('playtest.collectNotes')}
+          </button>
+        )}
         <span className="spacer" />
         <button className="primary" onClick={onClose}>
           {t('export.close')}
