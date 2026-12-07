@@ -10,6 +10,7 @@ import {
 } from '../../../shared/tableAuto'
 import TurnBar from './TurnBar'
 import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
+import { gridPath, snapToGrid } from '../../../shared/tableGrid'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
 import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
@@ -2017,7 +2018,7 @@ export default function TableView({
     at: { x: number; y: number }
   ): { x: number; y: number; rotate?: number; faceUp?: boolean } => {
     const tg = targetAt(at.x, at.y, card)
-    if (!tg?.ok || !tg.target.snap) return at
+    if (!tg?.ok || !tg.target.snap) return gridSpot(at)
     return {
       x: tg.target.cx,
       y: tg.target.cy,
@@ -2508,7 +2509,7 @@ export default function TableView({
           // face=up|down: una carta si gira da sola come vuole la casella
           if (p?.kind === 'card' && tg.rule.face !== 'any' && p.faceUp !== (tg.rule.face === 'up'))
             act({ type: 'flip', id: gesture.id })
-        } else act({ type: 'move', id: gesture.id, x: gesture.x, y: gesture.y })
+        } else act({ type: 'move', id: gesture.id, ...gridSpot(gesture) })
       } else
         act({
           type: 'moveGroup',
@@ -2745,8 +2746,15 @@ export default function TableView({
           )
         else setEditCells([{ row: c.row, col: c.col }])
       } else if (gesture.index >= 0 && Math.hypot(dx, dy) > 0.5) {
-        // vicino a uno snap point (di una plancia o dello schema) si centra lì
-        const sn = editSnap(gesture.index, dx, dy)
+        // vicino a uno snap point (di una plancia o dello schema) si centra lì, se no sulla griglia
+        const b = handles[gesture.index].box
+        const kind = handles[gesture.index].ref.kind
+        const c = { x: b.x + b.w / 2 + dx, y: b.y + b.h / 2 + dy }
+        const g = kind === 'grid' || kind === 'button' ? c : gridSpot(c)
+        const sn = editSnap(gesture.index, dx, dy) ?? {
+          dx: dx + g.x - c.x,
+          dy: dy + g.y - c.y
+        }
         changeSchema(moveElement(editing, handles[gesture.index].ref, sn?.dx ?? dx, sn?.dy ?? dy))
       }
     }
@@ -3003,6 +3011,19 @@ export default function TableView({
   }, [])
   // Maiusc tenuto: l'anteprima mostra l'altra faccia (solo a chi guarda)
   const [flipPeek, setFlipPeek] = useState(false)
+  /** ⌘ / Ctrl tenuto quando si lascia un pezzo: niente griglia */
+  const noGrid = useRef(false)
+  useEffect(() => {
+    const mark = (e: PointerEvent): void => {
+      noGrid.current = e.metaKey || e.ctrlKey
+    }
+    window.addEventListener('pointerup', mark, true)
+    window.addEventListener('pointermove', mark, true)
+    return () => {
+      window.removeEventListener('pointerup', mark, true)
+      window.removeEventListener('pointermove', mark, true)
+    }
+  }, [])
   useEffect(() => {
     const on = (e: KeyboardEvent): void => setFlipPeek(e.shiftKey)
     const off = (): void => setFlipPeek(false)
@@ -3294,6 +3315,19 @@ export default function TableView({
     }
   }
   /**
+   * Il punto dove va il centro di un pezzo lasciato in `at`: sulla griglia dell'area (snapgrid) se
+   * l'area ne ha una; ⌘ / Ctrl tenuto mentre si lascia il pezzo la ignora
+   */
+  function gridSpot(at: { x: number; y: number }): { x: number; y: number } {
+    if (noGrid.current) return { x: at.x, y: at.y }
+    const f = layout?.frames.find(
+      (b) => b.grid && at.x >= b.x && at.x <= b.x + b.w && at.y >= b.y && at.y <= b.y + b.h
+    )
+    if (!f?.grid || !f.origin) return { x: at.x, y: at.y }
+    const p = snapToGrid(f.grid, { x: at.x - f.origin.x, y: at.y - f.origin.y })
+    return { x: p.x + f.origin.x, y: p.y + f.origin.y }
+  }
+  /**
    * Nell'editor: lo snap (di un componente o dello schema) dove si aggancia l'elemento spostato di
    * dx, dy, e lo spostamento che lo centra lì; null se non ce n'è
    */
@@ -3392,7 +3426,7 @@ export default function TableView({
         (!peek.zone || peek.zone.startsWith(`hand:${player}:`)) &&
         !inCovered(peek)))
   // guardare la faccia nascosta di una carta coperta resta nel registro: niente sbirciate di nascosto
-  const peekedId = peekFlip && peek && !peek.faceUp && !genericOf(topCard(peek)) ? peek.id : null
+  const peekedId = peekFlip && peek && !genericOf(topCard(peek)) ? peek.id : null
   useEffect(() => {
     if (peekedId) act({ type: 'peek', id: peekedId })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -4119,6 +4153,26 @@ export default function TableView({
                       {layout?.frames.map((f, i) => (
                         <g key={i} className="table-frame">
                           <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                          {f.grid?.show && f.origin && (
+                            <>
+                              <clipPath id={`table-grid-${i}`}>
+                                <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                              </clipPath>
+                              <g clipPath={`url(#table-grid-${i})`}>
+                                <path
+                                  className="table-snapgrid"
+                                  transform={`translate(${f.origin.x} ${f.origin.y})`}
+                                  d={gridPath(f.grid, {
+                                    x: f.x - f.origin.x,
+                                    y: f.y - f.origin.y,
+                                    w: f.w,
+                                    h: f.h
+                                  })}
+                                  style={f.grid.color ? { stroke: f.grid.color } : undefined}
+                                />
+                              </g>
+                            </>
+                          )}
                           {(f.label || f.seat !== null) && (
                             <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
                               {[

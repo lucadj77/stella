@@ -14,6 +14,7 @@ import {
 } from '../../../shared/tableSchema'
 import { useI18n } from '../i18n/context'
 import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
+import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid'
 import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 import FlowPanel from './FlowPanel'
 
@@ -171,6 +172,136 @@ function PiecePicker({
         </select>
       )}
     </div>
+  )
+}
+
+/** La griglia dell'area scelta (●): quadrati o esagoni, misure, aggancio, linee */
+function GridEditor({
+  grid,
+  seat,
+  onChange
+}: {
+  grid: SnapGrid | undefined
+  seat: boolean
+  onChange(g: SnapGrid | null): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const set = (f: (g: SnapGrid) => void): void => {
+    if (!grid) return
+    const g = { ...grid }
+    f(g)
+    onChange(g)
+  }
+  const shape = !grid?.hex ? 'square' : grid.flat ? 'flat' : 'hex'
+  return (
+    <>
+      <h5>{t('table.grid.title')}</h5>
+      <label className="table-edit-check">
+        <input
+          type="checkbox"
+          checked={!!grid}
+          onChange={(e) => onChange(e.target.checked ? newSnapGrid() : null)}
+        />
+        {t('table.grid.on')}
+      </label>
+      {grid && (
+        <>
+          <label>
+            {t('table.grid.shape')}
+            <select
+              value={shape}
+              onChange={(e) =>
+                set((g) => {
+                  const v = e.target.value
+                  const was = g.hex
+                  g.hex = v !== 'square'
+                  g.flat = v === 'flat'
+                  // da quadrati a esagoni e viceversa la casella resta regolare
+                  if (g.hex !== was) g.h = g.hex ? hexHeight(g.w) : g.w
+                })
+              }
+            >
+              <option value="square">{t('table.grid.square')}</option>
+              <option value="hex">{t('table.grid.hex')}</option>
+              <option value="flat">{t('table.grid.hexFlat')}</option>
+            </select>
+          </label>
+          <label>
+            {t('table.grid.size')}
+            <Field
+              type="number"
+              width={64}
+              value={String(grid.w)}
+              onCommit={(v) =>
+                Number(v) >= 2 &&
+                set((g) => {
+                  const regular = g.hex ? g.h === hexHeight(g.w) : g.h === g.w
+                  g.w = Number(v)
+                  if (regular) g.h = g.hex ? hexHeight(g.w) : g.w
+                })
+              }
+            />
+            <Field
+              type="number"
+              width={64}
+              value={String(grid.h)}
+              onCommit={(v) => Number(v) >= 2 && set((g) => (g.h = Number(v)))}
+            />
+          </label>
+          <label>
+            {t('table.grid.offset')}
+            <Field
+              type="number"
+              width={64}
+              value={String(grid.ox)}
+              onCommit={(v) => !isNaN(Number(v)) && set((g) => (g.ox = Number(v)))}
+            />
+            <Field
+              type="number"
+              width={64}
+              value={String(grid.oy)}
+              onCommit={(v) => !isNaN(Number(v)) && set((g) => (g.oy = Number(v)))}
+            />
+          </label>
+          <label>
+            {t('table.grid.snap')}
+            <select
+              value={grid.snap}
+              onChange={(e) => set((g) => (g.snap = e.target.value as SnapGrid['snap']))}
+            >
+              <option value="center">{t('table.grid.center')}</option>
+              <option value="lines">{t('table.grid.lines')}</option>
+              <option value="both">{t('table.grid.both')}</option>
+            </select>
+          </label>
+          <label className="table-edit-check">
+            <input
+              type="checkbox"
+              checked={grid.show}
+              onChange={(e) => set((g) => (g.show = e.target.checked))}
+            />
+            {t('table.grid.show')}
+          </label>
+          {grid.show && (
+            <label>
+              {t('table.edit.color')}
+              <ColorChoice
+                value={grid.color ?? ''}
+                seat={seat}
+                empty={t('table.edit.defaultColor')}
+                onChange={(c) =>
+                  set((g) => {
+                    if (c) g.color = c
+                    else delete g.color
+                  })
+                }
+              />
+            </label>
+          )}
+          <p className="muted table-help">{t('table.grid.help')}</p>
+        </>
+      )}
+    </>
   )
 }
 
@@ -456,6 +587,18 @@ export default function SchemaPanel({
           {t('table.edit.addPlayer')}
         </button>
       </div>
+      {schema.areas[area] && (
+        <GridEditor
+          grid={schema.areas[area].snapGrid}
+          seat={schema.areas[area].kind !== 'common'}
+          onChange={(g) =>
+            edit((d) => {
+              if (g) d.areas[area].snapGrid = g
+              else delete d.areas[area].snapGrid
+            })
+          }
+        />
+      )}
       <h5>{t('table.edit.hands')}</h5>
       {schema.areas.every((x) => x.kind !== 'player') && (
         <p className="muted">{t('table.edit.handsNoPlayer')}</p>

@@ -11903,3 +11903,11 @@ button.wide {
   min-width: 0;
   flex: 1 1 auto;
 }
+
+.table-snapgrid {
+  fill: none;
+  stroke: var(--table-label);
+  stroke-opacity: 0.3;
+  stroke-width: 0.3;
+  pointer-events: none;
+}

@@ -8,6 +8,7 @@
 import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
 import type { TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
+import { hexHeight, newSnapGrid, type SnapGrid } from './tableGrid'
 
 export const TABLE_FENCE = 'table'
 
@@ -168,6 +169,8 @@ export interface TableArea {
   hands: TableHand[]
   /** Pulsanti che eseguono un'automazione */
   buttons?: TableButton[]
+  /** La griglia dell'area (come quella di Tabletop Simulator): `snapgrid …` */
+  snapGrid?: SnapGrid
 }
 
 /**
@@ -627,6 +630,39 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       ;(current().buttons ??= []).push(b)
       return
     }
+    if (head === 'snapgrid') {
+      // snapgrid <W>[x<H>] [hex] [flat] [offset=x,y] [snap=center|lines|both] [hide] [color=…]
+      const [size, ...opts] = plain
+      const g = newSnapGrid()
+      const sz = MM_SIZE.exec(size ?? '')
+      const one = /^\d+(?:[.,]\d+)?$/.test(size ?? '') ? num(size!) : null
+      if (!sz && one === null) return bad()
+      const square = !sz
+      g.w = sz ? num(sz[1]) : one!
+      g.h = sz ? num(sz[2]) : one!
+      for (const o of opts) {
+        const kv = /^([a-z]+)=(.+)$/i.exec(o)
+        const key = (kv?.[1] ?? o).toLowerCase()
+        const v = kv?.[2] ?? ''
+        const off = key === 'offset' ? PAIR.exec(v) : null
+        if (!kv && key === 'hex') g.hex = true
+        else if (!kv && key === 'flat') g.flat = true
+        else if (!kv && key === 'hide') g.show = false
+        else if (!kv && key === 'show') g.show = true
+        else if (off) {
+          g.ox = num(off[1])
+          g.oy = num(off[2])
+        } else if (key === 'snap' && /^(center|lines|both)$/i.test(v))
+          g.snap = v.toLowerCase() as SnapGrid['snap']
+        else if (key === 'color') g.color = v
+        else return bad()
+      }
+      // un esagono con una sola misura è regolare
+      if (g.hex && square) g.h = hexHeight(g.w)
+      if (g.w < 2 || g.h < 2) return bad()
+      current().snapGrid = g
+      return
+    }
     if (head === 'bag') {
       const [at, ...opts] = plain
       const p = PAIR.exec(at ?? '')
@@ -941,6 +977,21 @@ const quoted = (label: string): string =>
 /** Le righe di un'area, in un ordine che si rilegge uguale */
 function areaLines(a: TableArea): string[] {
   const lines: string[] = []
+  const sg = a.snapGrid
+  if (sg) {
+    const regular = sg.hex ? sg.h === hexHeight(sg.w) : sg.w === sg.h
+    lines.push(
+      [
+        `snapgrid ${regular ? mm(sg.w) : `${mm(sg.w)}x${mm(sg.h)}`}`,
+        ...(sg.hex ? ['hex'] : []),
+        ...(sg.hex && sg.flat ? ['flat'] : []),
+        ...(sg.ox || sg.oy ? [`offset=${mm(sg.ox)},${mm(sg.oy)}`] : []),
+        ...(sg.snap !== 'center' ? [`snap=${sg.snap}`] : []),
+        ...(sg.show ? [] : ['hide']),
+        ...(sg.color ? [`color=${sg.color}`] : [])
+      ].join(' ')
+    )
+  }
   a.setup.items.forEach((it, k) => {
     const extra = a.extras[k]
     const opts: string[] = []

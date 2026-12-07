@@ -1,5 +1,6 @@
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { Automation } from '../../../shared/tableAuto'
+import type { SnapGrid } from '../../../shared/tableGrid'
 import type { LoadedSet, ProjectNote } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { Setup } from '../../../shared/model/setup'
@@ -399,6 +400,9 @@ export interface TableFrame extends Box {
   seat: number | null
   /** Area privata: la chiave per mostrarla (`private:<area>:<posto>`) */
   hidden?: string
+  /** La griglia dell'area, e dove sta l'origine dell'area sul tavolo */
+  grid?: SnapGrid
+  origin?: { x: number; y: number }
 }
 
 /** La chiave di un'area privata, per l'azione che la mostra */
@@ -583,8 +587,9 @@ export function layoutTable(
       label: seat === null ? area.label : [area.label, seatLabel(seat)].filter(Boolean).join(' · '),
       area: area.label,
       ...(area.kind === 'private' && seat !== null
-        ? { hidden: privateKey(schema.areas.indexOf(area), seat) }
-        : {})
+        ? { hidden: privateKey(schema.areas.indexOf(raw), seat) }
+        : {}),
+      ...(area.snapGrid ? { grid: area.snapGrid, origin: { x: dx, y: dy } } : {})
     })
     out.layers.push({ setup: area.setup, dx, dy })
     if (seat !== null)
