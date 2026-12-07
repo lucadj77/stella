@@ -11236,10 +11236,44 @@ button.wide {
 }
 
 .table-main {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* il tavolo in modalità codice, sopra il tavolo */
+.table-code {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+}
+.table-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.table-code-bad {
+  color: var(--danger, #c62828);
+}
+.table-code-text {
+  flex: 1;
+  resize: none;
+  border: none;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 2;
+  background: var(--bg, transparent);
+  color: inherit;
+  outline: none;
 }
 
 .table-hand {

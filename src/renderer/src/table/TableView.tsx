@@ -87,6 +87,7 @@ import {
   startTable,
   tableLayer,
   tableSources,
+  tableFileSchema,
   type GameLayout,
   type TableFrame,
   type TableTarget
@@ -1118,6 +1119,45 @@ export default function TableView({
     // durante il replay il tavolo si guarda soltanto
     lookOnly.current = observer || replayAt !== null
   }, [observer, replayAt])
+  // ——— il tavolo in modalità codice: il testo del file .table, da leggere e cambiare ———
+  /** Il testo che si sta scrivendo e quello salvato; null = chiuso */
+  const [code, setCode] = useState<{ doc: string; text: string; saved: string } | null>(null)
+  const openCode = (): void => {
+    if (source?.kind !== 'table') return
+    const text = (project.tables ?? []).find((f) => f.name === source.doc)?.text ?? ''
+    setCode({ doc: source.doc, text, saved: text })
+  }
+  /** Le righe che il tavolo non capisce, da 1 */
+  const codeBad = useMemo(() => {
+    if (!code) return []
+    const schema = tableFileSchema(code.text)
+    const out: number[] = []
+    for (const b of schema.bad) out.push(code.text.slice(0, b.from).split('\n').length)
+    return [...new Set(out)]
+  }, [code])
+  const saveCode = (): void => {
+    if (!code) return
+    onSaveTable(code.doc, code.text.endsWith('\n') ? code.text : code.text + '\n')
+    setSaved(code.doc)
+    setCode({ ...code, saved: code.text })
+  }
+  const closeCode = async (): Promise<void> => {
+    if (!code) return
+    if (
+      code.text !== code.saved &&
+      !(await askConfirm({
+        title: t('table.code.unsavedTitle'),
+        message: t('table.code.unsavedMessage'),
+        ok: t('table.code.discard')
+      }))
+    )
+      return
+    const doc = code.doc
+    setCode(null)
+    // si riparte con il tavolo come è adesso
+    const i = sources.findIndex((x) => x.kind === 'table' && x.doc === doc)
+    if (i >= 0) newGame(i)
+  }
   /** "Riprendi da qui": una partita nuova da quel momento, con le mosse fino a lì */
   const resumeHere = async (): Promise<void> => {
     if (replayAt === null) return
@@ -3584,6 +3624,11 @@ export default function TableView({
             <button onClick={openEditor} title={t('table.edit.buttonHint')}>
               {t('table.edit.button')}
             </button>
+            {source?.kind === 'table' && (
+              <button onClick={openCode} title={t('table.code.hint')}>
+                {t('table.code.button')}
+              </button>
+            )}
             {source?.kind !== 'table' && (
               <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
                 {t('table.saveSchema')}
@@ -3699,6 +3744,49 @@ export default function TableView({
       </nav>
       <div className="table-body">
         <div className="table-main">
+          {code && (
+            <div className="table-code">
+              <div className="table-code-bar">
+                <strong>{code.doc}.table</strong>
+                <button className="primary" disabled={code.text === code.saved} onClick={saveCode}>
+                  {t('table.code.save')} (⌘S / Ctrl+S)
+                </button>
+                <button onClick={() => void closeCode()}>{t('table.code.close')} (Esc)</button>
+                <span className={codeBad.length ? 'table-code-bad' : 'muted'}>
+                  {codeBad.length
+                    ? t('table.code.bad', { lines: codeBad.join(', ') })
+                    : code.text === code.saved
+                      ? t('table.code.ok')
+                      : t('table.edit.unsaved')}
+                </span>
+              </div>
+              <textarea
+                className="table-code-text"
+                spellCheck={false}
+                autoFocus
+                value={code.text}
+                onChange={(e) => setCode({ ...code, text: e.target.value })}
+                onKeyDown={(e) => {
+                  e.stopPropagation()
+                  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault()
+                    saveCode()
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault()
+                    void closeCode()
+                  } else if (e.key === 'Tab') {
+                    // Tab rientra di due spazi (le righe delle automazioni)
+                    e.preventDefault()
+                    const el = e.currentTarget
+                    const a = el.selectionStart
+                    const next = code.text.slice(0, a) + '  ' + code.text.slice(el.selectionEnd)
+                    setCode({ ...code, text: next })
+                    requestAnimationFrame(() => el.setSelectionRange(a + 2, a + 2))
+                  }
+                }}
+              />
+            </div>
+          )}
           {state?.flow && !editing && (
             <TurnBar
               flow={state.flow}
