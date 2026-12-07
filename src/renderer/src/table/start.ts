@@ -46,7 +46,7 @@ export type TableSource = {
   doc: string
   /** Quale schema di quel tipo nel documento, da 0 */
   index: number
-} & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema })
+} & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema } | { kind: 'free' })
 
 /** Corpo delle didascalie in mm, come in un documento a 11 pt */
 export const TABLE_FONT = 3.4
@@ -64,8 +64,8 @@ export function tableSources(docs: ProjectNote[]): TableSource[] {
       tables.push({ doc: d.name, index: i, kind: 'table', schema })
     )
   }
-  // prima gli schemi del tavolo, fatti apposta per giocare
-  return [...tables, ...setups]
+  // prima gli schemi del tavolo, fatti apposta per giocare; in fondo il tavolo vuoto
+  return [...tables, ...setups, { doc: '', index: 0, kind: 'free' }]
 }
 
 /** I blocchi ```table di un testo, letti */
@@ -503,4 +503,18 @@ export function accepts(rule: CellRule, card: TableCard): boolean {
   if (rule.accepts === 'any') return true
   if (rule.accepts === 'none') return false
   return rule.accepts.some((a) => a.toLowerCase() === card.set.toLowerCase())
+}
+
+/** Il tavolo vuoto: i pezzi si prendono dal vassoio dei componenti */
+export function layoutFree(hand: string): GameLayout {
+  return {
+    inits: [],
+    deals: [],
+    toBox: [],
+    layers: [],
+    frames: [],
+    targets: [],
+    hands: [{ seat: 0, name: hand, zone: handZone(0, hand) }],
+    area: { x: 0, y: 0, w: 420, h: 280 }
+  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseCells, parseTableSchema, withRow } from '../tableSchema'
+import { parseCells, parseTableSchema, withRow, writeTableSchema } from '../tableSchema'
 
 const parse = (text: string): ReturnType<typeof parseTableSchema> => {
   const lines = text.split('\n')
@@ -100,5 +100,68 @@ describe('parseCells', () => {
   it('adds the first row to a set-only reference', () => {
     expect(withRow('produzioni?side=back')).toBe('produzioni/1?side=back')
     expect(withRow('premi/id=PR1')).toBe('premi/id=PR1')
+  })
+})
+
+describe('writeTableSchema', () => {
+  it('writes the pieces from the top left corner, and reads back', () => {
+    const text = writeTableSchema(
+      [
+        {
+          kind: 'card',
+          set: 'meeple TTS',
+          row: 2,
+          x: 50,
+          y: 60,
+          w: 20,
+          h: 40,
+          rotate: 90,
+          faceUp: true
+        },
+        {
+          kind: 'deck',
+          set: 'prod',
+          row: 1,
+          x: 100,
+          y: 44,
+          w: 63,
+          h: 88,
+          rotate: 0,
+          faceUp: false,
+          cards: 12
+        },
+        {
+          kind: 'supply',
+          set: 'star',
+          row: 1,
+          x: 200,
+          y: 10,
+          w: 10,
+          h: 10,
+          rotate: 0,
+          faceUp: true,
+          count: 9
+        }
+      ],
+      3,
+      'Tavolo'
+    )
+    expect(text).toBe(
+      [
+        'players 1-3',
+        '',
+        'area common "Tavolo"',
+        'card meeple%20TTS/2 0,50 rotate=90',
+        'deck prod/1?side=back 38.5,0 count=12',
+        'supply star/1 165,5 count=9'
+      ].join('\n')
+    )
+    const lines = text.split('\n')
+    expect(
+      parseTableSchema(
+        lines,
+        lines.map(() => 0)
+      ).bad
+    ).toEqual([])
   })
 })

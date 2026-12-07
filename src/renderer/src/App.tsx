@@ -4143,7 +4143,11 @@ function App(): React.JSX.Element {
                           />
                         )}
                         {tableOpen && project && (
-                          <TableView project={project} onClose={() => setTableOpen(false)} />
+                          <TableView
+                            project={project}
+                            onClose={() => setTableOpen(false)}
+                            onSaveSchema={(text) => documents.restore(t('table.title'), text)}
+                          />
                         )}
                         {labNotice && <div className="banner info lab-notice">{labNotice}</div>}
                         {viewingPlaytest && project && (

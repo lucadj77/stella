@@ -26,6 +26,8 @@ export interface TablePiece {
   count?: number | null
   /** Fuori dal tavolo, in un'area nascosta di un giocatore (mano…): `hand:<posto>:<area>` */
   zone?: string
+  /** Bloccato (L): non si sposta, né da solo né portato da ciò su cui sta */
+  locked?: boolean
   /** Centro in mm, nelle coordinate dello schema */
   x: number
   y: number
@@ -76,8 +78,19 @@ export type TableAction = ActionHead &
     | { type: 'raise'; id: string }
     /** Sotto tutti gli altri oggetti */
     | { type: 'lower'; id: string }
+    /**
+     * Una carta posata su un mazzo va in cima; su una carta uguale di misura forma un mazzo; su
+     * una riserva dello stesso pezzo ci torna dentro
+     */
+    | { type: 'stack'; id: string; onto: string }
+    /** Blocca o sblocca l'oggetto */
+    | { type: 'lock'; id: string; locked: boolean }
+    /** Un oggetto nuovo preso dal vassoio dei componenti, con l'id che avrà */
+    | { type: 'spawn'; id: string; piece: Omit<TablePiece, 'id'> }
     /** Nella mano (o in un'altra area nascosta) di un giocatore, in fondo; la carta si vede di fronte */
-    | { type: 'stow'; id: string; zone: string }
+    | { type: 'stow'; id: string; zone: string; index?: number }
+    /** Le prime `n` carte di un mazzo (o pezzi di una riserva, o la carta sola) nella mano */
+    | { type: 'draw'; id: string; zone: string; count: number }
   )
 
 export type TableActionType = TableAction['type']
@@ -209,7 +222,9 @@ export function centerOn(q: TablePiece, p: TablePiece): boolean {
 export function riders(s: TableState, p: TablePiece): TablePiece[] {
   const i = s.pieces.findIndex((q) => q.id === p.id)
   if (p.zone) return []
-  return s.pieces.filter((q, k) => k > i && !q.zone && area(q) < area(p) && centerOn(q, p))
+  return s.pieces.filter(
+    (q, k) => k > i && !q.zone && !q.locked && area(q) < area(p) && centerOn(q, p)
+  )
 }
 
 /**
@@ -247,7 +262,7 @@ export function moveEach(
   const delta = new Map<string, { dx: number; dy: number }>()
   for (const m of places) {
     const p = s.pieces.find((q) => q.id === m.id)
-    if (p) delta.set(p.id, { dx: m.x - p.x, dy: m.y - p.y })
+    if (p && !p.locked) delta.set(p.id, { dx: m.x - p.x, dy: m.y - p.y })
   }
   if (!delta.size) return s
   // quelli appoggiati seguono l'oggetto sotto, se non hanno un posto loro
@@ -271,12 +286,21 @@ export function moveEach(
 
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
+  if (a.type === 'spawn') {
+    if (s.pieces.some((p) => p.id === a.id)) return s
+    const n = Number(a.id.replace(/^p/, ''))
+    return {
+      pieces: [...s.pieces, { ...a.piece, id: a.id }],
+      nextId: Number.isFinite(n) ? Math.max(s.nextId, n + 1) : s.nextId
+    }
+  }
   const i = s.pieces.findIndex((p) => p.id === a.id)
   if (i < 0) return s
   const p = s.pieces[i]
   const rest = s.pieces.filter((_, k) => k !== i)
   switch (a.type) {
     case 'move': {
+      if (p.locked) return s
       // chi sta sopra si sposta con lui
       const dx = a.x - p.x
       const dy = a.y - p.y
@@ -301,10 +325,54 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       return moveGroup(s, a.ids, a.dx, a.dy)
     case 'arrange':
       return moveEach(s, a.places)
+    case 'stack': {
+      const o = pieceById(s, a.onto)
+      if (p.kind !== 'card' || !o || o.id === p.id || o.zone || p.locked) return s
+      const card = topCard(p)
+      let merged: TablePiece
+      if (o.kind === 'supply') {
+        if (o.cards[0].set !== card.set || o.cards[0].row !== card.row) return s
+        merged = { ...o, count: o.count == null ? null : o.count + 1 }
+      } else {
+        // la carta prende la faccia della pila su cui va
+        merged = { ...o, kind: 'deck', cards: [...o.cards, card] }
+      }
+      return {
+        ...s,
+        pieces: s.pieces.filter((q) => q.id !== p.id).map((q) => (q.id === o.id ? merged : q))
+      }
+    }
+    case 'lock':
+      return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...q, locked: a.locked } : q)) }
     case 'stow': {
-      if (p.kind !== 'card') return s
-      // in fondo alla mano: ultimo tra quelli della stessa area
-      return { ...s, pieces: [...rest, { ...p, zone: a.zone, faceUp: true }] }
+      if (p.kind !== 'card' || p.locked) return s
+      const q: TablePiece = { ...p, zone: a.zone, faceUp: p.zone === a.zone ? p.faceUp : true }
+      // al posto `index` tra le carte della stessa area, o in fondo
+      const inZone = rest.filter((x) => x.zone === a.zone)
+      const before = a.index !== undefined ? inZone[a.index] : undefined
+      if (!before) return { ...s, pieces: [...rest, q] }
+      const k = rest.indexOf(before)
+      return { ...s, pieces: [...rest.slice(0, k), q, ...rest.slice(k)] }
+    }
+    case 'draw': {
+      let state = s
+      for (let k = 0; k < a.count; k++) {
+        const d = pieceById(state, a.id)
+        if (!d || d.locked) break
+        if (d.kind === 'card') {
+          state = applyAction(state, { ...a, type: 'stow', id: d.id, zone: a.zone })
+          break
+        }
+        const before = state
+        state = applyAction(state, { ...a, type: 'take', id: d.id, x: d.x, y: d.y })
+        if (state === before) {
+          // l'ultima carta di un mazzo è ormai una carta sola
+          continue
+        }
+        const taken = state.pieces[state.pieces.length - 1]
+        state = applyAction(state, { ...a, type: 'stow', id: taken.id, zone: a.zone })
+      }
+      return state
     }
     case 'raise':
       return { ...s, pieces: [...rest, p] }

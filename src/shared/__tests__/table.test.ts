@@ -9,6 +9,7 @@ import {
   replayTable,
   seededRandom,
   shuffledOrder,
+  takenId,
   topCard,
   type PieceInit,
   type TableAction,
@@ -369,5 +370,160 @@ describe('hands', () => {
     const p = pieceById(s, 'p1')!
     expect(p.zone).toBeUndefined()
     expect(p).toMatchObject({ x: 300, y: 40, rotate: 0, faceUp: true })
+  })
+})
+
+describe('spawning from the tray', () => {
+  it('adds the piece with the given id and moves nextId on', () => {
+    const s0 = newTable([], () => [], 1)
+    const piece = {
+      kind: 'deck' as const,
+      cards: set('a', 3),
+      x: 10,
+      y: 20,
+      w: 63,
+      h: 88,
+      rotate: 0,
+      faceUp: false
+    }
+    const s = applyAction(s0, { ...head(1), type: 'spawn', id: takenId(s0), piece })
+    expect(pieceById(s, 'p1')).toMatchObject({ kind: 'deck', x: 10 })
+    expect(takenId(s)).toBe('p2')
+    expect(applyAction(s, { ...head(2), type: 'spawn', id: 'p1', piece })).toBe(s)
+  })
+})
+
+describe('locked pieces', () => {
+  const card = (row: number, x: number, w = 70): PieceInit => ({
+    kind: 'card',
+    card: { set: 'prod', row },
+    x,
+    y: 0,
+    w,
+    h: w,
+    rotate: 0,
+    faceUp: true
+  })
+  const start = applyAction(
+    newTable([card(1, 0), card(2, 5, 15)], () => [], 1),
+    {
+      ...head(1),
+      type: 'lock',
+      id: 'p2',
+      locked: true
+    }
+  )
+  it('do not move, alone or carried', () => {
+    expect(
+      pieceById(applyAction(start, { ...head(2), type: 'move', id: 'p2', x: 99, y: 0 }), 'p2')!.x
+    ).toBe(5)
+    const s = applyAction(start, { ...head(2), type: 'move', id: 'p1', x: 100, y: 0 })
+    expect(pieceById(s, 'p1')!.x).toBe(100)
+    expect(pieceById(s, 'p2')!.x).toBe(5)
+  })
+  it('move again once unlocked', () => {
+    const s = applyAction(start, { ...head(2), type: 'lock', id: 'p2', locked: false })
+    expect(
+      pieceById(applyAction(s, { ...head(3), type: 'move', id: 'p2', x: 99, y: 0 }), 'p2')!.x
+    ).toBe(99)
+  })
+})
+
+describe('drawing into a hand', () => {
+  const deck: PieceInit = {
+    kind: 'deck',
+    card: { set: 'prod', row: 1 },
+    x: 0,
+    y: 0,
+    w: 70,
+    h: 70,
+    rotate: 0,
+    faceUp: false
+  }
+  const start = newTable([deck], () => set('prod', 3), 1)
+  const inHand = (s: ReturnType<typeof newTable>): string[] =>
+    s.pieces.filter((p) => p.zone === 'hand:0:Mano').map((p) => p.id)
+  it('draws n cards, face up in the hand', () => {
+    const s = applyAction(start, {
+      ...head(1),
+      type: 'draw',
+      id: 'p1',
+      zone: 'hand:0:Mano',
+      count: 2
+    })
+    expect(inHand(s)).toEqual(['p2', 'p3'])
+    expect(pieceById(s, 'p1')!.kind).toBe('card')
+  })
+  it('drawing more than the deck holds takes the last card too', () => {
+    const s = applyAction(start, {
+      ...head(1),
+      type: 'draw',
+      id: 'p1',
+      zone: 'hand:0:Mano',
+      count: 5
+    })
+    expect(inHand(s)).toHaveLength(3)
+    expect(s.pieces.filter((p) => !p.zone)).toHaveLength(0)
+  })
+  it('reorders a card inside the hand', () => {
+    let s = applyAction(start, {
+      ...head(1),
+      type: 'draw',
+      id: 'p1',
+      zone: 'hand:0:Mano',
+      count: 3
+    })
+    expect(inHand(s)).toEqual(['p2', 'p3', 'p1'])
+    s = applyAction(s, { ...head(2), type: 'stow', id: 'p1', zone: 'hand:0:Mano', index: 0 })
+    expect(inHand(s)).toEqual(['p1', 'p2', 'p3'])
+  })
+})
+
+describe('putting a card back', () => {
+  const deck: PieceInit = {
+    kind: 'deck',
+    card: { set: 'prod', row: 1 },
+    x: 0,
+    y: 0,
+    w: 70,
+    h: 70,
+    rotate: 0,
+    faceUp: false
+  }
+  const supply: PieceInit = {
+    ...deck,
+    kind: 'supply',
+    card: { set: 'star', row: 1 },
+    x: 200,
+    count: 2,
+    faceUp: true
+  }
+  const start = newTable([deck, supply], () => set('prod', 3), 1)
+  it('a card taken from a deck goes back on top of it', () => {
+    let s = applyAction(start, { ...head(1), type: 'take', id: 'p1', x: 100, y: 0 })
+    const taken = pieceById(s, 'p3')!.cards[0]
+    s = applyAction(s, { ...head(2), type: 'stack', id: 'p3', onto: 'p1' })
+    expect(pieceById(s, 'p3')).toBeUndefined()
+    expect(topCard(pieceById(s, 'p1')!)).toEqual(taken)
+    expect(pieceById(s, 'p1')!.cards).toHaveLength(3)
+  })
+  it('a piece goes back into its supply', () => {
+    let s = applyAction(start, { ...head(1), type: 'take', id: 'p2', x: 100, y: 0 })
+    expect(pieceById(s, 'p2')!.count).toBe(1)
+    s = applyAction(s, { ...head(2), type: 'stack', id: 'p3', onto: 'p2' })
+    expect(pieceById(s, 'p2')!.count).toBe(2)
+    expect(pieceById(s, 'p3')).toBeUndefined()
+  })
+  it('a card on another card makes a deck', () => {
+    let s = applyAction(start, { ...head(1), type: 'take', id: 'p1', x: 100, y: 0 })
+    s = applyAction(s, { ...head(2), type: 'take', id: 'p1', x: 300, y: 0 })
+    // il mazzo ora è una carta sola: p1; p3 e p4 sono le prese
+    s = applyAction(s, { ...head(3), type: 'stack', id: 'p4', onto: 'p3' })
+    expect(pieceById(s, 'p3')).toMatchObject({ kind: 'deck', x: 100 })
+    expect(pieceById(s, 'p3')!.cards).toHaveLength(2)
+  })
+  it('a different piece does not go into a supply', () => {
+    const s = applyAction(start, { ...head(1), type: 'take', id: 'p1', x: 100, y: 0 })
+    expect(applyAction(s, { ...head(2), type: 'stack', id: 'p3', onto: 'p2' })).toBe(s)
   })
 })

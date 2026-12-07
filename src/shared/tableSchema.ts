@@ -449,3 +449,53 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
   }
   return out
 }
+
+/** Un numero come si scrive nello schema: al decimo, senza zeri inutili */
+const mm = (n: number): string => String(Math.round(n * 10) / 10)
+const refSet = (set: string): string => set.replace(/%/g, '%25').replace(/ /g, '%20')
+
+/** Quello che serve per scrivere un pezzo del tavolo nello schema */
+export interface SchemaPiece {
+  kind: 'card' | 'deck' | 'supply'
+  set: string
+  /** Riga della carta in cima, da 1 */
+  row: number
+  /** Centro in mm */
+  x: number
+  y: number
+  w: number
+  h: number
+  rotate: number
+  faceUp: boolean
+  scale?: number
+  count?: number | null
+  cards?: number
+}
+
+/**
+ * Il blocco ```table che rimette i pezzi dove sono adesso, in un'area comune: carte, mazzi (di tutte
+ * le carte del set non già sul tavolo) e riserve. Le coordinate sono l'angolo in alto a sinistra.
+ */
+export function writeTableSchema(pieces: SchemaPiece[], players: number, label: string): string {
+  const lines = [`players ${players > 1 ? `1-${players}` : '1'}`, '', `area common "${label}"`]
+  if (pieces.length) {
+    const x0 = Math.min(...pieces.map((p) => p.x - (p.rotate % 180 ? p.h : p.w) / 2))
+    const y0 = Math.min(...pieces.map((p) => p.y - (p.rotate % 180 ? p.w : p.h) / 2))
+    for (const p of pieces) {
+      const turned = p.rotate % 180 !== 0
+      const w = turned ? p.h : p.w
+      const h = turned ? p.w : p.h
+      const at = `${mm(p.x - w / 2 - x0)},${mm(p.y - h / 2 - y0)}`
+      const side = p.faceUp ? '' : '?side=back'
+      const rot = p.rotate ? ` rotate=${p.rotate}` : ''
+      const scale = p.scale && p.scale !== 1 ? ` scale=${Math.round(p.scale * 100)}%` : ''
+      const ref = `${refSet(p.set)}/${p.row}${side}`
+      if (p.kind === 'supply')
+        lines.push(`supply ${ref} ${at}${p.count != null ? ` count=${p.count}` : ''}`)
+      else if (p.kind === 'deck')
+        lines.push(`deck ${ref} ${at}${rot}${scale}${p.cards ? ` count=${p.cards}` : ''}`)
+      else lines.push(`card ${ref} ${at}${rot}${scale}`)
+    }
+  }
+  return lines.join('\n')
+}
