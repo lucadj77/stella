@@ -1699,7 +1699,9 @@ export default function TableView({
               deck: p.kind === 'bag' ? p.label || t('table.bag') : p.label || topCard(p).set
             })
           )
-        } else if (a.type === 'bagOrder')
+        } else if (a.type === 'stackable')
+          push(t(a.on ? 'table.move.stackOn' : 'table.move.stackOff', { who, what: what(p) }))
+        else if (a.type === 'bagOrder')
           push(
             t(a.ordered ? 'table.move.bagOrdered' : 'table.move.bagRandom', { who, what: what(p) })
           )
@@ -2016,7 +2018,8 @@ export default function TableView({
         continue
       }
       if (!centerOn(probe, q)) continue
-      if (p.kind === 'deck' || (!explicit && !stackKey)) return null
+      // la pila prende ciò che ci si lascia sopra solo se lo vuole (stack), o con G / B tenuti
+      if (p.kind === 'deck' || (!explicit && !stackKey && !q.stack)) return null
       if (q.kind === 'supply') {
         if (q.cards[0].set === c.set && q.cards[0].row === c.row) return q
         continue
@@ -3287,8 +3290,7 @@ export default function TableView({
       // durante un trascinamento G tenuto fa solo impilare la carta dove la si lascia
       if (gesture?.kind === 'drag' || outDrag) return
       group(chosen)
-    }
-    else if (/^[1-9]$/.test(k)) {
+    } else if (/^[1-9]$/.test(k)) {
       // sopra un mazzo, una riserva o una carta (fuori da una selezione di più pezzi): in mano
       const h = state && hovered ? pieceById(state, hovered) : undefined
       const many = selected.length > 1
@@ -3697,6 +3699,21 @@ export default function TableView({
                 <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
               </>
             )}
+            {chosen.length === 1 &&
+              (chosen[0].kind === 'deck' ||
+                chosen[0].kind === 'card' ||
+                chosen[0].kind === 'supply') && (
+                <label className="table-players" title={t('table.stackHint')}>
+                  <input
+                    type="checkbox"
+                    checked={!!chosen[0].stack}
+                    onChange={(e) =>
+                      act({ type: 'stackable', id: chosen[0].id, on: e.target.checked })
+                    }
+                  />
+                  {t('table.stack')}
+                </label>
+              )}
             {chosen.length === 1 && chosen[0].kind === 'bag' && (
               <label className="table-players" title={t('table.bagOrderHint')}>
                 <input

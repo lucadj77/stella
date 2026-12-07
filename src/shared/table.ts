@@ -104,6 +104,8 @@ export interface TablePiece {
   ordered?: boolean
   /** Segnalino di testo: quello che c'è scritto */
   text?: string
+  /** Mazzo, carta o riserva: ciò che ci si lascia sopra entra nella pila (se no solo con G o B) */
+  stack?: boolean
 }
 
 /** Misura di un sacchetto sul tavolo, in mm */
@@ -197,6 +199,8 @@ export type TableAction = ActionHead &
     | { type: 'draw'; id: string; zone: string; count: number; picks?: number[] }
     /** Un sacchetto da cui si pesca in ordine (l'ultimo messo) o a caso */
     | { type: 'bagOrder'; id: string; ordered: boolean }
+    /** Ciò che si lascia sulla pila ci entra da solo (o no) */
+    | { type: 'stackable'; id: string; on: boolean }
     /** Quanti pezzi ha una riserva (null = senza fine) */
     | { type: 'limit'; id: string; count: number | null }
     /**
@@ -280,6 +284,8 @@ export interface PieceInit {
    * ordine dà sempre quello in cima
    */
   ordered?: boolean
+  /** Ciò che ci si lascia sopra entra nella pila (stack=yes) */
+  stack?: boolean
   /** Solo per le riserve: quanti pezzi, null = senza fine */
   count?: number | null
   /** Solo per i sacchetti: i pezzi dentro, con le loro misure, e il colore */
@@ -358,7 +364,8 @@ export function newTable(
       faceUp: p.faceUp,
       ...(p.scale !== undefined && p.scale !== 1 ? { scale: p.scale } : {}),
       ...(p.label ? { label: p.label } : {}),
-      ...(p.name ? { name: p.name } : {})
+      ...(p.name ? { name: p.name } : {}),
+      ...(p.stack ? { stack: true } : {})
     }
     if (p.kind === 'card') return { ...base, kind: 'card', cards: [p.card] }
     if (p.kind === 'die') {
@@ -695,16 +702,17 @@ function applyOne(s: TableState, a: TableAction): TableState {
   const moved = applyPieceAction(s, a)
   // alcune azioni rifanno lo stato da capo (pezzi e numero): turni e struttura restano
   const next =
-    moved === s || (moved.flow === s.flow && moved.turn === s.turn)
+    moved === s || (moved.flow === s.flow && moved.turn === s.turn && moved.areas === s.areas)
       ? moved
       : {
           ...moved,
+          ...(s.areas && !moved.areas ? { areas: s.areas } : {}),
           ...(s.flow ? { flow: s.flow } : {}),
           ...(s.players !== undefined ? { players: s.players } : {}),
           ...(s.turn ? { turn: s.turn } : {})
         }
   // le azioni sui pezzi non toccano aree mostrate e caselle scritte
-  if (next === s || (next.revealed === s.revealed && next.writes === s.writes)) return next
+  if (next === s) return next
   let writes = s.writes
   // il foglio preso da una riserva si porta via quello che c'era scritto sopra
   const from = a.type === 'take' ? pieceById(s, a.id) : undefined
@@ -715,6 +723,7 @@ function applyOne(s: TableState, a: TableAction): TableState {
       Object.entries(writes).map(([k, v]) => [k.startsWith(old) ? to + k.slice(old.length) : k, v])
     )
   }
+  if (next.revealed === s.revealed && next.writes === writes) return next
   return {
     ...next,
     ...(s.revealed ? { revealed: s.revealed } : {}),
@@ -764,6 +773,12 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
     case 'roll':
       if (p.kind !== 'die' || a.value < 0 || a.value >= p.cards.length) return s
       return place(s, { ...p, value: a.value })
+    case 'stackable': {
+      const q: TablePiece = { ...p }
+      if (a.on) q.stack = true
+      else delete q.stack
+      return { ...s, pieces: s.pieces.map((x) => (x.id === p.id ? q : x)) }
+    }
     case 'bagOrder': {
       if (p.kind !== 'bag') return s
       const q: TablePiece = { ...p }
@@ -943,7 +958,7 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
           sizes: (p.sizes ?? []).filter((_, j) => j !== k)
         }
         const pieces = s.pieces.map((q) => (q.id === p.id ? bag : q))
-        return { pieces: [...pieces, piece], nextId: s.nextId + 1 }
+        return { ...s, pieces: [...pieces, piece], nextId: s.nextId + 1 }
       }
       if (p.kind === 'supply') {
         if (p.count === 0) return s
@@ -963,7 +978,7 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
         // una riserva finita sparisce
         const pieces =
           count === 0 ? rest : s.pieces.map((q) => (q.id === p.id ? { ...p, count } : q))
-        return { pieces: [...pieces, piece], nextId: s.nextId + 1 }
+        return { ...s, pieces: [...pieces, piece], nextId: s.nextId + 1 }
       }
       if (p.kind !== 'deck' || p.cards.length < 2) return s
       const card = topCard(p)
@@ -982,7 +997,7 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
         ...(p.scale !== undefined ? { scale: p.scale } : {})
       }
       const pieces = s.pieces.map((q) => (q.id === p.id ? deck : q))
-      return { pieces: [...pieces, taken], nextId: s.nextId + 1 }
+      return { ...s, pieces: [...pieces, taken], nextId: s.nextId + 1 }
     }
   }
 }
@@ -1028,8 +1043,12 @@ export function dealFrom(s: TableState, deck: string, spots: DealSpot[]): TableS
       : state.pieces.filter((_, k) => k !== i)
     // sotto i pezzi più piccoli già posati sul posto (un biglietto resta sopra la carta)
     state = spot.zone
-      ? { pieces: [...pieces, { ...piece, zone: spot.zone, rotate: 0 }], nextId: state.nextId + 1 }
-      : place({ pieces, nextId: state.nextId + 1 }, piece)
+      ? {
+          ...state,
+          pieces: [...pieces, { ...piece, zone: spot.zone, rotate: 0 }],
+          nextId: state.nextId + 1
+        }
+      : place({ ...state, pieces, nextId: state.nextId + 1 }, piece)
   }
   return state
 }

@@ -4684,6 +4684,12 @@ export const it: Record<MessageKey, string> = {
   'table.area.title': 'Area ●',
   'table.area.size': 'Misura minima L, A (mm)',
   'table.area.grow': 'Cresce attorno ai pezzi lasciati sul bordo (e sposta le altre aree)',
+  'table.stack': 'Pila',
+  'table.stackHint':
+    'I pezzi lasciati sopra entrano da soli nella pila (se no tieni G, o B per il fondo, mentre li lasci)',
+  'table.move.stackOn': '{who} fa di {what} una pila: ciò che ci si lascia sopra ci entra',
+  'table.move.stackOff': '{who} toglie la pila da {what}',
+  'table.edit.stack': 'Pila: ciò che ci si lascia sopra ci entra',
   'table.edit.seatColor': 'Colore del giocatore',
   'table.edit.seatRow': 'Numero del giocatore (riga 1, 2…)',
   'table.edit.defaultColor': 'Predefinito',

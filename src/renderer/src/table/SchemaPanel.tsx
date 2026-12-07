@@ -850,6 +850,14 @@ export default function SchemaPanel({
                 />
                 {t('table.edit.faceDownItem')}
               </label>
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!extra.stack}
+                  onChange={(e) => setExtra((x) => (x.stack = e.target.checked || undefined))}
+                />
+                {t('table.edit.stack')}
+              </label>
               {it.kind === 'card' && (
                 <PiecePicker
                   value={it.card.replace(/[?&]side=(back|front)/, '')}
@@ -1368,6 +1376,19 @@ export default function SchemaPanel({
             seat={seat}
             onChange={(v) => edit((d) => (d.areas[ai].supplies[i].card = v))}
           />
+          <label className="table-edit-check">
+            <input
+              type="checkbox"
+              checked={!!s.stack}
+              onChange={(e) =>
+                edit((d) => {
+                  if (e.target.checked) d.areas[ai].supplies[i].stack = true
+                  else delete d.areas[ai].supplies[i].stack
+                })
+              }
+            />
+            {t('table.edit.stack')}
+          </label>
           <label>
             {t('table.edit.count')}
             <Field

@@ -617,6 +617,15 @@ export function layoutTable(
         return set ? [set.card.set] : []
       })
     )
+    // stack=yes: i mazzi per set, le carte per set e riga
+    const stacking = new Set(
+      items.flatMap((it, k) => {
+        if ((it.kind !== 'deck' && it.kind !== 'card') || !area.extras[k]?.stack) return []
+        const r = resolveCard(it.card, sets)
+        if (!r) return []
+        return [it.kind === 'deck' ? `deck:${r.card.set}` : `card:${r.card.set}/${r.card.row}`]
+      })
+    )
     // le opzioni dei mazzi (where, with, split): ogni riga deck al primo mazzo del suo set
     const deckExtras = new Map<PieceInit, ItemExtra>()
     items.forEach((it, k) => {
@@ -632,6 +641,11 @@ export function layoutTable(
       out.inits.push({
         ...p,
         ...(p.kind === 'deck' && ordered.has(p.card.set) ? { ordered: true } : {}),
+        ...(stacking.has(
+          p.kind === 'deck' ? `deck:${p.card.set}` : `${p.kind}:${p.card.set}/${p.card.row}`
+        )
+          ? { stack: true }
+          : {}),
         ...(ex?.with?.length ? { with: ex.with } : {}),
         ...(ex?.where ? { rows: whereRows([p.card.set, ...(ex.with ?? [])], ex.where, sets) } : {}),
         x: p.x + dx,
@@ -833,7 +847,8 @@ export function layoutTable(
           rotate: 0,
           faceUp: r.faceUp,
           count: s.count,
-          ...(s.label ? { label: s.label } : {})
+          ...(s.label ? { label: s.label } : {}),
+          ...(s.stack ? { stack: true } : {})
         })
     }
   }

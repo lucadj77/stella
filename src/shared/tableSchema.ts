@@ -62,6 +62,8 @@ export interface TableSupply {
   /** Quanti pezzi; null = senza fine */
   count: number | null
   label: string
+  /** I pezzi lasciati sopra ci tornano da soli (stack=yes) */
+  stack?: boolean
 }
 
 /**
@@ -128,6 +130,8 @@ export interface ItemExtra {
   toBox?: boolean
   /** Il mazzo non si mescola all'inizio: resta nell'ordine del foglio (shuffle=no) */
   ordered?: boolean
+  /** Mazzo o carta: ciò che ci si lascia sopra entra nella pila (stack=yes) */
+  stack?: boolean
   /** Il mazzo, dopo i fill, si divide in tanti mazzetti quasi uguali, affiancati (split=N) */
   split?: number
   /** Il mazzo prende solo le carte con quel valore nella colonna (where=colonna=valore) */
@@ -321,7 +325,8 @@ const newArea = (kind: AreaKind, label: string): TableArea => ({
 })
 
 /** Le opzioni che il tavolo aggiunge alle righe della preparazione */
-const TABLE_OPTS = /^(accepts|face|tag|tags|leftover|shuffle|split|where|with)=|^(snap|hidden)$/i
+const TABLE_OPTS =
+  /^(accepts|face|tag|tags|leftover|shuffle|split|where|with|stack)=|^(snap|hidden)$/i
 
 export function parseTableSchema(lines: string[], starts: number[]): TableSchema {
   const out: TableSchema = { players: { min: 1, max: 4 }, areas: [], bad: [] }
@@ -733,7 +738,9 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
           s.on = kv[2].slice(1)
           placed = true
         } else if (kv?.[1].toLowerCase() === 'count' && /^\d+$/.test(kv[2])) s.count = Number(kv[2])
-        else return bad()
+        else if (kv?.[1].toLowerCase() === 'stack' && /^(yes|no)$/i.test(kv[2])) {
+          if (kv[2].toLowerCase() === 'yes') s.stack = true
+        } else return bad()
       }
       if (!placed || (each && !s.on) || (s.on && !each)) return bad()
       current().supplies.push(s)
@@ -771,7 +778,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (head !== 'deck' || !list.length) ok = false
         else extra.with = list
       } else if (k2 === 'hidden') extra.toBox = true
-      else if (k2 === 'shuffle') {
+      else if (k2 === 'stack') {
+        if ((head !== 'deck' && head !== 'card') || !/^(yes|no)$/i.test(value)) ok = false
+        else if (value.toLowerCase() === 'yes') extra.stack = true
+      } else if (k2 === 'shuffle') {
         if (head !== 'deck' || !/^(yes|no)$/i.test(value)) ok = false
         else if (value.toLowerCase() === 'no') extra.ordered = true
       } else if (k2 === 'leftover') {
@@ -1015,6 +1025,7 @@ function areaLines(a: TableArea): string[] {
     if (extra?.snap) opts.push('snap')
     if (extra?.toBox) opts.push('leftover=box')
     if (extra?.ordered) opts.push('shuffle=no')
+    if (extra?.stack) opts.push('stack=yes')
     const enc = (x: string): string => encodeURIComponent(x).replace(/%2F/g, '/')
     if (extra?.where) opts.push(`where=${enc(extra.where.column)}=${enc(extra.where.value)}`)
     if (extra?.with?.length) opts.push(`with=${extra.with.map(enc).join(',')}`)
@@ -1054,7 +1065,7 @@ function areaLines(a: TableArea): string[] {
   for (const s of a.supplies) {
     const where = s.on ? `on=@${s.on} each` : `${mm(s.x)},${mm(s.y)}`
     lines.push(
-      `supply ${pieceRef(s.card)} ${where}${s.count !== null ? ` count=${s.count}` : ''}${quoted(s.label)}`
+      `supply ${pieceRef(s.card)} ${where}${s.count !== null ? ` count=${s.count}` : ''}${s.stack ? ' stack=yes' : ''}${quoted(s.label)}`
     )
   }
   for (const b of a.bags) {

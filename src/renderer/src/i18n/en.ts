@@ -4625,6 +4625,12 @@ export const en = {
   'table.area.title': 'Area ●',
   'table.area.size': 'Minimum size W, H (mm)',
   'table.area.grow': 'Grows around the pieces dropped on its edge (and moves the other areas)',
+  'table.stack': 'Pile',
+  'table.stackHint':
+    'Pieces dropped on it join the pile by themselves (otherwise hold G, or B for the bottom, while dropping)',
+  'table.move.stackOn': '{who} makes {what} a pile: what is dropped on it joins it',
+  'table.move.stackOff': '{who} makes {what} no longer a pile',
+  'table.edit.stack': 'Pile: what is dropped on it joins it',
   'table.edit.seatColor': "Player's color",
   'table.edit.seatRow': "Player's number (row 1, 2…)",
   'table.edit.defaultColor': 'Default',
