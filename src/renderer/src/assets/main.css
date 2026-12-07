@@ -11583,3 +11583,13 @@ button.wide {
   gap: 8px;
   margin-top: 4px;
 }
+.table-replay input[type='range'] {
+  flex: 1;
+  min-width: 160px;
+}
+.table-log li {
+  cursor: pointer;
+}
+.table-log li.later {
+  opacity: 0.4;
+}

@@ -1,4 +1,4 @@
-import { askChoice } from '../components/confirm'
+import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
 import {
   playtestJsonl,
@@ -525,9 +525,16 @@ export default function TableView({
   )
   const [actions, setActions] = useState<TableAction[]>([])
   // nell'editor si vede la partita all'inizio, senza le mosse
+  /** Il replay: quante azioni si vedono (null = la partita com'è adesso) */
+  const [replayAt, setReplayAt] = useState<number | null>(null)
   const state = useMemo(
-    () => (start ? (editing ? start : replayTable(start, actions)) : null),
-    [start, actions, editing]
+    () =>
+      start
+        ? editing
+          ? start
+          : replayTable(start, replayAt === null ? actions : actions.slice(0, replayAt))
+        : null,
+    [start, actions, editing, replayAt]
   )
   const you = t('table.you')
   /** Chi fa le mosse: il giocatore con cui si guarda il tavolo (l'amministratore è il giocatore 1) */
@@ -842,8 +849,35 @@ export default function TableView({
     setNoteText('')
   }
   useEffect(() => {
-    lookOnly.current = observer
-  }, [observer])
+    // durante il replay il tavolo si guarda soltanto
+    lookOnly.current = observer || replayAt !== null
+  }, [observer, replayAt])
+  /** "Riprendi da qui": una partita nuova da quel momento, con le mosse fino a lì */
+  const resumeHere = async (): Promise<void> => {
+    if (replayAt === null) return
+    const after = actions.slice(replayAt)
+    const later = after.filter((a) => a.type !== 'note').length
+    if (
+      later > 0 &&
+      !(await askConfirm({
+        title: t('table.replay.resumeTitle'),
+        message: t('table.replay.resumeMessage', { n: later }),
+        ok: t('table.replay.resume')
+      }))
+    )
+      return
+    undone.current = []
+    // le note scritte dopo restano, in fondo
+    setActions(
+      [...actions.slice(0, replayAt), ...after.filter((a) => a.type === 'note')].map((a, k) => ({
+        ...a,
+        n: k + 1
+      }))
+    )
+    // la partita salvata resta com'era: questa, se la si salva, ha un nome nuovo
+    setGameName(null)
+    setReplayAt(null)
+  }
   const player = typeof role === 'number' ? Math.min(role, players - 1) : null
   const viewSeat = observer ? -1 : (player ?? Math.min(seat, players - 1))
   /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
@@ -3005,6 +3039,32 @@ export default function TableView({
         <div className="banner info lab-notice">{t('table.schemaSaved', { name: saved })}</div>
       )}
       {gameNotice && <div className="banner info lab-notice">{gameNotice}</div>}
+      {replayAt !== null && (
+        <nav className="table-areas table-replay" aria-label={t('table.replay.title')}>
+          <strong>{t('table.replay.title')}</strong>
+          <button onClick={() => setReplayAt(Math.max(0, replayAt - 1))} disabled={replayAt === 0}>
+            ◀
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={actions.length}
+            value={replayAt}
+            onChange={(e) => setReplayAt(Number(e.target.value))}
+          />
+          <button
+            onClick={() => setReplayAt(Math.min(actions.length, replayAt + 1))}
+            disabled={replayAt >= actions.length}
+          >
+            ▶
+          </button>
+          <span>{t('table.replay.at', { n: replayAt, of: actions.length })}</span>
+          <button className="primary" onClick={() => void resumeHere()}>
+            {t('table.replay.resume')}
+          </button>
+          <button onClick={() => setReplayAt(null)}>{t('table.replay.back')}</button>
+        </nav>
+      )}
       {outDrag && (
         <div className="table-ghost" style={{ left: outDrag.x, top: outDrag.y }}>
           {(() => {
@@ -3106,6 +3166,16 @@ export default function TableView({
             {source && (
               <button onClick={() => newGame()} title={t('table.newGameHint')}>
                 {t('table.newGame')}
+              </button>
+            )}
+            {source && (
+              <button
+                onClick={() => setReplayAt(replayAt === null ? actions.length : null)}
+                aria-pressed={replayAt !== null}
+                disabled={!actions.length}
+                title={t('table.replay.hint')}
+              >
+                {t('table.replay.button')}
               </button>
             )}
             {source && (
@@ -3631,9 +3701,15 @@ export default function TableView({
           <h3>{t('table.log')}</h3>
           {log.length === 0 && <p className="muted">{t('table.noMoves')}</p>}
           <ol className="table-log" reversed>
-            {[...log].reverse().map((line, i) => (
-              <li key={log.length - i} value={log.length - i}>
-                {line}
+            {[...logEntries].reverse().map((e, i) => (
+              <li
+                key={log.length - i}
+                value={log.length - i}
+                className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
+                title={t('table.replay.goTo')}
+                onClick={() => setReplayAt(e.a.n)}
+              >
+                {e.text}
               </li>
             ))}
           </ol>
