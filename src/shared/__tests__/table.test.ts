@@ -202,3 +202,44 @@ describe('what lies on what', () => {
     expect(pieceById(s, 'p3')).toMatchObject({ y: 0 })
   })
 })
+
+describe('moving several pieces', () => {
+  const card = (row: number, x: number, w = 70): PieceInit => ({
+    kind: 'card',
+    card: { set: 'prod', row },
+    x,
+    y: 0,
+    w,
+    h: w,
+    rotate: 0,
+    faceUp: true
+  })
+  // due carte, un token sulla prima, una terza carta ferma
+  const start = newTable([card(1, 0), card(2, 100), card(3, 5, 15), card(4, 300)], () => [], 1)
+  it('moves the chosen pieces and what lies on them by the same amount', () => {
+    const s = applyAction(start, {
+      ...head(1),
+      type: 'moveGroup',
+      id: 'p1',
+      ids: ['p1', 'p2'],
+      dx: 10,
+      dy: 20
+    })
+    expect(pieceById(s, 'p1')).toMatchObject({ x: 10, y: 20 })
+    expect(pieceById(s, 'p2')).toMatchObject({ x: 110, y: 20 })
+    expect(pieceById(s, 'p3')).toMatchObject({ x: 15, y: 20 })
+    expect(pieceById(s, 'p4')).toMatchObject({ x: 300, y: 0 })
+    expect(s.pieces.map((p) => p.id)).toEqual(['p4', 'p1', 'p2', 'p3'])
+  })
+  it('a piece that is both chosen and carried moves once', () => {
+    const s = applyAction(start, {
+      ...head(1),
+      type: 'moveGroup',
+      id: 'p1',
+      ids: ['p1', 'p3'],
+      dx: 10,
+      dy: 0
+    })
+    expect(pieceById(s, 'p3')).toMatchObject({ x: 15 })
+  })
+})

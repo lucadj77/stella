@@ -50,6 +50,8 @@ interface ActionHead {
 export type TableAction = ActionHead &
   (
     | { type: 'move'; id: string; x: number; y: number }
+    /** Più oggetti spostati insieme dello stesso tratto; `id` è quello afferrato */
+    | { type: 'moveGroup'; id: string; ids: string[]; dx: number; dy: number }
     | { type: 'flip'; id: string }
     | { type: 'rotate'; id: string; deg: number }
     /** La carta in cima a un mazzo diventa un oggetto a sé, in x, y */
@@ -200,6 +202,23 @@ function place(s: TableState, p: TablePiece, carried: TablePiece[] = []): TableS
   return { ...s, pieces: [...below, p, ...carried, ...above] }
 }
 
+/**
+ * Sposta insieme gli oggetti `ids` e quelli appoggiati su di loro. Il gruppo va sopra gli altri,
+ * nel suo ordine, ma sotto gli oggetti più piccoli su cui è stato posato.
+ */
+export function moveGroup(s: TableState, ids: string[], dx: number, dy: number): TableState {
+  const chosen = s.pieces.filter((p) => ids.includes(p.id))
+  if (!chosen.length) return s
+  const moving = new Set(chosen.map((p) => p.id))
+  for (const p of chosen) for (const q of riders(s, p)) moving.add(q.id)
+  const pieces = s.pieces.map((p) => (moving.has(p.id) ? { ...p, x: p.x + dx, y: p.y + dy } : p))
+  const group = pieces.filter((p) => moving.has(p.id))
+  const others = pieces.filter((p) => !moving.has(p.id))
+  const above = others.filter((q) => group.some((p) => area(q) < area(p) && centerOn(q, p)))
+  const below = others.filter((q) => !above.includes(q))
+  return { ...s, pieces: [...below, ...group, ...above] }
+}
+
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
   const i = s.pieces.findIndex((p) => p.id === a.id)
@@ -225,6 +244,8 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       if (a.order.length !== p.cards.length) return s
       return place(s, { ...p, cards: a.order.map((k) => p.cards[k]) })
     }
+    case 'moveGroup':
+      return moveGroup(s, a.ids, a.dx, a.dy)
     case 'raise':
       return { ...s, pieces: [...rest, p] }
     case 'lower':

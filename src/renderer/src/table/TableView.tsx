@@ -63,9 +63,12 @@ interface Layer {
 type Gesture =
   | {
       kind: 'drag'
+      /** L'oggetto afferrato */
       id: string
-      /** Gli oggetti appoggiati sopra, che si spostano con lui */
-      riders: string[]
+      /** Gli oggetti che si spostano: quelli scelti e quelli appoggiati sopra */
+      moving: string[]
+      /** Scelti, per l'azione: senza quelli appoggiati */
+      ids: string[]
       dx: number
       dy: number
       x: number
@@ -73,6 +76,8 @@ type Gesture =
       moved: boolean
     }
   | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number }
+  /** Riquadro di selezione, in mm del tavolo; `base` resta scelto (⌘/Ctrl) */
+  | { kind: 'box'; sx: number; sy: number; x: number; y: number; base: string[] }
   | null
 
 const Piece = memo(function Piece({
@@ -194,7 +199,7 @@ export default function TableView({
     ])
   const newGame = (index = game.source): void => {
     setActions([])
-    setSelected(null)
+    setSelected([])
     setGame({ source: index, seed: randomSeed() })
   }
 
@@ -220,6 +225,8 @@ export default function TableView({
       if (p) {
         const who = a.by
         if (a.type === 'move') lines.push(t('table.move.move', { who, what: what(p) }))
+        else if (a.type === 'moveGroup')
+          lines.push(t('table.move.moveGroup', { who, what: what(p), n: a.ids.length - 1 }))
         else if (a.type === 'flip') {
           const q = pieceById(after, a.id)
           lines.push(t('table.move.flip', { who, what: q ? what(q) : what(p) }))
@@ -317,36 +324,52 @@ export default function TableView({
     return () => el.removeEventListener('wheel', onWheel)
   })
 
+  const [notes, setNotes] = useState(false)
   // ——— gesti ———
-  const [selected, setSelected] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string[]>([])
   const [hovered, setHovered] = useState<string | null>(null)
   const [gesture, setGesture] = useState<Gesture>(null)
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
-    if (e.button !== 0 || !state) return
+    if (!state || e.button > 2) return
     const el = (e.target as Element).closest('[data-piece]')
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
-    if (!el) {
-      setSelected(null)
+    const add = e.metaKey || e.ctrlKey
+    // Maiusc, o il tasto centrale o destro: si sposta il tavolo
+    if (e.shiftKey || e.button !== 0) {
       setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy })
+      return
+    }
+    if (!el) {
+      if (!add) setSelected([])
+      setGesture({ kind: 'box', sx: at.x, sy: at.y, x: at.x, y: at.y, base: add ? selected : [] })
       return
     }
     let id = el.getAttribute('data-piece')!
     const p = pieceById(state, id)
     if (!p) return
+    if (add) {
+      setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))
+      return
+    }
+    // si trascina tutta la selezione se l'oggetto ne fa parte, altrimenti lui solo
+    let ids = selected.includes(id) ? selected : [id]
     // Alt sul mazzo: si prende la prima carta e si trascina quella
-    let carried: string[] = riders(state, p).map((q) => q.id)
     if (e.altKey && p.kind === 'deck') {
       const nid = takenId(state)
       act({ type: 'take', id, x: p.x, y: p.y })
       id = nid
-      carried = []
+      ids = [nid]
     }
-    setSelected(id)
+    setSelected(ids)
+    const moving = new Set(ids)
+    for (const q of state.pieces)
+      if (ids.includes(q.id)) for (const r of riders(state, q)) moving.add(r.id)
     setGesture({
       kind: 'drag',
       id,
-      riders: carried,
+      ids,
+      moving: [...moving],
       dx: at.x - p.x,
       dy: at.y - p.y,
       x: p.x,
@@ -365,6 +388,10 @@ export default function TableView({
       return
     }
     const at = toTable(e.clientX, e.clientY)
+    if (gesture.kind === 'box') {
+      setGesture({ ...gesture, x: at.x, y: at.y })
+      return
+    }
     const p = state && pieceById(state, gesture.id)
     const x = at.x - gesture.dx
     const y = at.y - gesture.dy
@@ -373,78 +400,113 @@ export default function TableView({
     setGesture({ ...gesture, x, y, moved })
   }
   const onPointerUp = (): void => {
-    if (gesture?.kind === 'drag' && gesture.moved)
-      act({ type: 'move', id: gesture.id, x: gesture.x, y: gesture.y })
+    if (gesture?.kind === 'drag' && gesture.moved && state) {
+      const p = pieceById(state, gesture.id)
+      if (gesture.ids.length === 1 || !p)
+        act({ type: 'move', id: gesture.id, x: gesture.x, y: gesture.y })
+      else
+        act({
+          type: 'moveGroup',
+          id: gesture.id,
+          ids: gesture.ids,
+          dx: gesture.x - p.x,
+          dy: gesture.y - p.y
+        })
+    } else if (gesture?.kind === 'drag' && gesture.ids.length > 1) {
+      // un clic senza trascinare su un oggetto della selezione sceglie lui solo
+      setSelected([gesture.id])
+    } else if (gesture?.kind === 'box' && state) {
+      const x0 = Math.min(gesture.sx, gesture.x)
+      const x1 = Math.max(gesture.sx, gesture.x)
+      const y0 = Math.min(gesture.sy, gesture.y)
+      const y1 = Math.max(gesture.sy, gesture.y)
+      const inside = state.pieces
+        .filter((p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)
+        .map((p) => p.id)
+      setSelected([...new Set([...gesture.base, ...inside])])
+    }
     setGesture(null)
   }
 
-  // ——— comandi sull'oggetto sotto il puntatore, o su quello scelto ———
-  const target = (): TablePiece | null =>
-    (state && pieceById(state, hovered ?? selected ?? '')) ??
-    (state && pieceById(state, selected ?? '')) ??
-    null
-  const flip = (p: TablePiece | null): void => {
-    if (p) act({ type: 'flip', id: p.id })
+  // ——— comandi: sull'oggetto sotto il puntatore se non è nella selezione, se no sulla selezione ———
+  const chosen = useMemo(
+    () => (state ? state.pieces.filter((p) => selected.includes(p.id)) : []),
+    [state, selected]
+  )
+  const targets = (): TablePiece[] => {
+    const h = state && hovered ? pieceById(state, hovered) : undefined
+    return h && !selected.includes(h.id) ? [h] : chosen
   }
-  const rotate = (p: TablePiece | null, deg: number): void => {
-    if (p) act({ type: 'rotate', id: p.id, deg })
+  const flip = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'flip', id: p.id }))
+  const rotate = (ps: TablePiece[], deg: number): void =>
+    ps.forEach((p) => act({ type: 'rotate', id: p.id, deg }))
+  const take = (ps: TablePiece[]): void => {
+    const decks = ps.filter((p) => p.kind === 'deck')
+    if (!state || !decks.length) return
+    let next = state.nextId
+    const taken: string[] = []
+    for (const p of decks) {
+      act({ type: 'take', id: p.id, x: p.x + p.w + 6, y: p.y })
+      taken.push(`p${next++}`)
+    }
+    setSelected(taken)
   }
-  const take = (p: TablePiece | null): void => {
-    if (!p || p.kind !== 'deck' || !state) return
-    const { w } = pieceSize(topCard(p), sets, templates, p.scale)
-    const nid = takenId(state)
-    act({ type: 'take', id: p.id, x: p.x + w + 6, y: p.y })
-    setSelected(nid)
-  }
-  const raise = (p: TablePiece | null): void => {
-    if (p) act({ type: 'raise', id: p.id })
-  }
-  const lower = (p: TablePiece | null): void => {
-    if (p) act({ type: 'lower', id: p.id })
-  }
-  const shuffle = (p: TablePiece | null): void => {
-    if (!p || p.kind !== 'deck') return
-    act({
-      type: 'shuffle',
-      id: p.id,
-      order: shuffledOrder(p.cards.length, seededRandom(randomSeed()))
-    })
-  }
+  const raise = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'raise', id: p.id }))
+  // si porta sotto partendo dall'ultimo, così la selezione resta nel suo ordine
+  const lower = (ps: TablePiece[]): void =>
+    [...ps].reverse().forEach((p) => act({ type: 'lower', id: p.id }))
+  const shuffle = (ps: TablePiece[]): void =>
+    ps
+      .filter((p) => p.kind === 'deck')
+      .forEach((p) =>
+        act({
+          type: 'shuffle',
+          id: p.id,
+          order: shuffledOrder(p.cards.length, seededRandom(randomSeed()))
+        })
+      )
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => root.current?.focus(), [])
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if ((e.target as HTMLElement).closest('input, select, textarea')) return
     if (e.key === 'Escape') {
-      if (selected) setSelected(null)
+      if (selected.length) setSelected([])
       else onClose()
+      return
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && state) {
+      e.preventDefault()
+      setSelected(state.pieces.map((p) => p.id))
       return
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return
     const k = e.key.toLowerCase()
-    if (k === 'f') flip(target())
-    else if (k === 'q') rotate(target(), -90)
-    else if (k === 'e') rotate(target(), 90)
-    else if (k === 't') take(target())
-    else if (k === 'r') shuffle(target())
-    else if (k === 'u') raise(target())
-    else if (k === 'b') lower(target())
+    if (k === 'f') flip(targets())
+    else if (k === 'q') rotate(targets(), -90)
+    else if (k === 'e') rotate(targets(), 90)
+    else if (k === 't') take(targets())
+    else if (k === 'r') shuffle(targets())
+    else if (k === 'u') raise(targets())
+    else if (k === 'b') lower(targets())
+    else if (k === 'h' && source && hasNotes(source.setup)) setNotes((v) => !v)
+    else if (k === '+' || k === '=') zoomBy(1.25)
+    else if (k === '-') zoomBy(1 / 1.25)
+    else if (k === '0') setVb(fitView())
     else return
     e.preventDefault()
   }
 
-  const chosen = state && selected ? pieceById(state, selected) : null
-  // durante il trascinamento l'oggetto e quello che porta stanno sopra a tutto
+  // durante il trascinamento gli oggetti che si spostano stanno sopra a tutto
   const drawOrder = useMemo(() => {
     if (!state) return []
     if (gesture?.kind !== 'drag' || !gesture.moved) return state.pieces
-    const moving = new Set([gesture.id, ...gesture.riders])
+    const moving = new Set(gesture.moving)
     return [
       ...state.pieces.filter((p) => !moving.has(p.id)),
       ...state.pieces.filter((p) => moving.has(p.id))
     ]
   }, [state, gesture])
-  const peek = state ? (pieceById(state, hovered ?? '') ?? chosen) : null
-  const [notes, setNotes] = useState(false)
+  const peek = state ? (pieceById(state, hovered ?? '') ?? chosen[0] ?? null) : null
   const layer = (which: 'background' | 'notes'): Layer | null => {
     if (!source) return null
     const setup = tableLayer(source.setup, which)
@@ -500,16 +562,15 @@ export default function TableView({
           </select>
         )}
         {sources.length === 1 && <span className="muted">{sources[0].doc}</span>}
-        {chosen && (
+        {chosen.length > 0 && (
           <span className="table-tools">
+            {chosen.length > 1 && (
+              <span className="muted">{t('table.chosen', { n: chosen.length })}</span>
+            )}
             <button onClick={() => flip(chosen)}>{t('table.flip')}</button>
-            <button onClick={() => rotate(chosen, -90)} title={t('table.rotateLeft')}>
-              ⟲
-            </button>
-            <button onClick={() => rotate(chosen, 90)} title={t('table.rotateRight')}>
-              ⟳
-            </button>
-            {chosen.kind === 'deck' && (
+            <button onClick={() => rotate(chosen, -90)}>{t('table.rotateLeft')}</button>
+            <button onClick={() => rotate(chosen, 90)}>{t('table.rotateRight')}</button>
+            {chosen.some((p) => p.kind === 'deck') && (
               <>
                 <button onClick={() => take(chosen)}>{t('table.take')}</button>
                 <button onClick={() => shuffle(chosen)}>{t('table.shuffle')}</button>
@@ -535,13 +596,9 @@ export default function TableView({
           </button>
         )}
         <span className="table-zoom">
-          <button onClick={() => zoomBy(1 / 1.25)} title={t('table.zoomOut')}>
-            −
-          </button>
+          <button onClick={() => zoomBy(1 / 1.25)}>{t('table.zoomOut')}</button>
           <button onClick={() => setVb(fitView())}>{t('table.fit')}</button>
-          <button onClick={() => zoomBy(1.25)} title={t('table.zoomIn')}>
-            +
-          </button>
+          <button onClick={() => zoomBy(1.25)}>{t('table.zoomIn')}</button>
         </span>
         {source && (
           <button onClick={() => newGame()} title={t('table.newGameHint')}>
@@ -572,20 +629,21 @@ export default function TableView({
                 )
               }
               onPointerLeave={() => setHovered(null)}
+              onContextMenu={(e) => e.preventDefault()}
               className={gesture?.kind === 'pan' ? 'panning' : undefined}
             >
               {bg && drawLayer(bg)}
               {drawOrder.map((p) => {
                 const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
                 const lead = drag && pieceById(state!, drag.id)
-                const moving = !!lead && (drag.id === p.id || drag.riders.includes(p.id))
+                const moving = !!lead && drag.moving.includes(p.id)
                 return (
                   <Piece
                     key={p.id}
                     piece={p}
                     x={moving ? p.x + drag!.x - lead.x : p.x}
                     y={moving ? p.y + drag!.y - lead.y : p.y}
-                    selected={p.id === selected}
+                    selected={selected.includes(p.id)}
                     sets={sets}
                     templates={templates}
                     project={meta}
@@ -593,6 +651,16 @@ export default function TableView({
                 )
               })}
               {notes && noteLayer && drawLayer(noteLayer)}
+              {gesture?.kind === 'box' && (
+                <rect
+                  className="table-box"
+                  x={Math.min(gesture.sx, gesture.x)}
+                  y={Math.min(gesture.sy, gesture.y)}
+                  width={Math.abs(gesture.x - gesture.sx)}
+                  height={Math.abs(gesture.y - gesture.sy)}
+                  strokeWidth={1 / view.k}
+                />
+              )}
             </svg>
           )}
         </div>
