@@ -379,6 +379,8 @@ export interface TableTarget extends Box {
   ref?: string
   /** Il posto dell'area dove sta; null nell'area comune */
   seat?: number | null
+  /** Snap point di un componente: il riquadro del componente (per non agganciarlo a sé stesso) */
+  owner?: Box
 }
 
 /** Una parte dello schema disegnata fissa, spostata dove sta la sua area */

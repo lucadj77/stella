@@ -4902,7 +4902,7 @@ export const en = {
   'table.edit.size': 'Width, height (mm)',
   'table.edit.leftover': 'Remove from the table after the fills',
   'table.edit.ordered': 'Not shuffled (written order, first on top)',
-  'table.edit.snap': 'Pieces snap to it',
+  'table.edit.snap': 'Cell: centres the pieces dropped on it',
   'table.edit.rows': 'Rows',
   'table.edit.cols': 'columns',
   'table.edit.cellSize': 'Cell as large as',

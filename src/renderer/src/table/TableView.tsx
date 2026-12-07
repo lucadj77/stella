@@ -1109,7 +1109,8 @@ export default function TableView({
           rule: { ...anyRule(), locked: pt.angle !== null, tags: pt.tags },
           snap: true,
           cell: false,
-          name
+          name,
+          owner: { x: p.x - p.w / 2, y: p.y - p.h / 2, w: p.w, h: p.h }
         })
       }
     }
@@ -2700,8 +2701,11 @@ export default function TableView({
               : [...editCells, { row: c.row, col: c.col }]
           )
         else setEditCells([{ row: c.row, col: c.col }])
-      } else if (gesture.index >= 0 && Math.hypot(dx, dy) > 0.5)
-        changeSchema(moveElement(editing, handles[gesture.index].ref, dx, dy))
+      } else if (gesture.index >= 0 && Math.hypot(dx, dy) > 0.5) {
+        // vicino a uno snap point (di una plancia o dello schema) si centra lì
+        const sn = editSnap(gesture.index, dx, dy)
+        changeSchema(moveElement(editing, handles[gesture.index].ref, sn?.dx ?? dx, sn?.dy ?? dy))
+      }
     }
     setGesture(null)
   }
@@ -3246,8 +3250,57 @@ export default function TableView({
       ok: accepts(target.rule, card, tagTable.get(`${card.set}/${card.row}`))
     }
   }
+  /**
+   * Nell'editor: lo snap (di un componente o dello schema) dove si aggancia l'elemento spostato di
+   * dx, dy, e lo spostamento che lo centra lì; null se non ce n'è
+   */
+  function editSnap(
+    index: number,
+    dx: number,
+    dy: number
+  ): { index: number; dx: number; dy: number } | null {
+    const hd = handles[index]
+    const a = hd && editing?.areas[hd.ref.area]
+    if (!a) return null
+    const { kind, index: k } = hd.ref
+    let card: TableCard | null = null
+    if (kind === 'token') card = { set: a.tokens[k]?.ref ?? '', row: 1 }
+    else if (kind === 'supply') card = { set: a.supplies[k]?.card ?? '', row: 1 }
+    else if (kind === 'bag') card = { set: '@bag', row: 1 }
+    else if (kind === 'item') {
+      const it = a.setup.items[k]
+      if (it?.kind !== 'card' && it?.kind !== 'deck') return null
+      const m = /^([^/?]+)(?:\/(\d+))?/.exec(it.card)
+      card = { set: decodeURIComponent(m?.[1] ?? ''), row: Number(m?.[2] ?? 1) }
+    }
+    if (!card) return null
+    if (card.set.startsWith('@')) card.set = card.set.split(':')[0]
+    const b = hd.box
+    const cx = b.x + b.w / 2 + dx
+    const cy = b.y + b.h / 2 + dy
+    const same = (o: { x: number; y: number; w: number; h: number }): boolean =>
+      Math.abs(o.x - b.x) < 0.5 &&
+      Math.abs(o.y - b.y) < 0.5 &&
+      Math.abs(o.w - b.w) < 0.5 &&
+      Math.abs(o.h - b.h) < 0.5
+    let best = -1
+    allTargets.forEach((c, i) => {
+      if (!c.snap || cx < c.x || cx > c.x + c.w || cy < c.y || cy > c.y + c.h) return
+      // non su sé stesso: i propri snap point o la propria zona
+      if (same(c.owner ?? c)) return
+      if (!accepts(c.rule, card, tagTable.get(`${card.set}/${card.row}`))) return
+      if (best < 0 || c.w * c.h < allTargets[best].w * allTargets[best].h) best = i
+    })
+    if (best < 0) return null
+    const t = allTargets[best]
+    return { index: best, dx: dx + t.cx - cx, dy: dy + t.cy - cy }
+  }
   const hot = ((): { index: number; ok: boolean } | null => {
     const g = gesture
+    if (g?.kind === 'edit' && g.index >= 0 && !g.cell) {
+      const sn = editSnap(g.index, g.x - g.sx, g.y - g.sy)
+      return sn ? { index: sn.index, ok: true } : null
+    }
     if (g?.kind !== 'drag' || !g.moved || g.ids.length !== 1 || !state) return null
     const p = pieceById(state, g.id)
     return p ? targetAt(g.x, g.y, topCard(p)) : null

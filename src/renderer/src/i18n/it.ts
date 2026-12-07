@@ -4964,7 +4964,7 @@ export const it: Record<MessageKey, string> = {
   'table.edit.size': 'Larghezza, altezza (mm)',
   'table.edit.leftover': 'Togli dal tavolo dopo i fill',
   'table.edit.ordered': 'Non mescolato (ordine scritto, il primo in cima)',
-  'table.edit.snap': 'I pezzi si agganciano',
+  'table.edit.snap': 'Casella: centra i pezzi lasciati sopra',
   'table.edit.rows': 'Righe',
   'table.edit.cols': 'colonne',
   'table.edit.cellSize': 'Casella grande come',
