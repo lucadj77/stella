@@ -276,11 +276,15 @@ export default function TableView({
   const [actions, setActions] = useState<TableAction[]>([])
   const state = useMemo(() => (start ? replayTable(start, actions) : null), [start, actions])
   const you = t('table.you')
-  const act = (body: TableActionBody): void =>
+  const act = (body: TableActionBody): void => {
+    // l'osservatore non tocca il tavolo
+    if (lookOnly.current) return
     setActions((prev) => [
       ...prev,
       { ...body, n: prev.length + 1, at: new Date().toISOString(), by: you } as TableAction
     ])
+  }
+  const lookOnly = useRef(false)
   const newGame = (index = game.source, n = game.players): void => {
     setActions([])
     setSelected([])
@@ -425,10 +429,15 @@ export default function TableView({
     return () => ro.disconnect()
   }, [])
   // chi guarda: l'amministratore vede tutto e sceglie la mano da mostrare; un giocatore la sua
-  const [role, setRole] = useState<'admin' | number>('admin')
+  // l'osservatore guarda e basta: non tocca il tavolo e delle mani vede quello che vedrebbe un altro
+  const [role, setRole] = useState<'admin' | 'observer' | number>('admin')
   const [seat, setSeat] = useState(0)
-  const player = role === 'admin' ? null : Math.min(role, players - 1)
-  const viewSeat = player ?? Math.min(seat, players - 1)
+  const observer = role === 'observer'
+  useEffect(() => {
+    lookOnly.current = observer
+  }, [observer])
+  const player = typeof role === 'number' ? Math.min(role, players - 1) : null
+  const viewSeat = observer ? -1 : (player ?? Math.min(seat, players - 1))
   // le mani degli altri si vedono sotto le loro aree: la vista ne tiene conto
   const handRoom = (layout?.hands ?? []).some((h) => h.seat !== viewSeat) ? OTHER_HAND_ROOM : 0
   const area = ((): { x: number; y: number; w: number; h: number } | null => {
@@ -706,11 +715,17 @@ export default function TableView({
         const row = layout.hands.filter((x) => x.seat === h.seat).indexOf(h)
         const cards = state.pieces.filter((p) => p.zone === h.zone)
         const y = f.y + f.h + 4 + row * (OTHER_HAND_ROOM / 1.5)
-        const show = player === null ? 'owner' : h.others
+        const show = role === 'admin' ? 'owner' : h.others
         let x = f.x
         return (
-          <g key={h.zone} className="table-other-hand" style={{ pointerEvents: 'none' }}>
-            <text x={f.x} y={y + 3} fontSize={4} className="table-piece-name">
+          <g key={h.zone} className="table-other-hand">
+            <text
+              x={f.x}
+              y={y + 3}
+              fontSize={4}
+              className="table-piece-name"
+              style={{ pointerEvents: 'none' }}
+            >
               {h.name} · {cards.length}
             </text>
             {show !== 'none' &&
@@ -728,7 +743,12 @@ export default function TableView({
                 const at = x
                 x += w * OTHER_HAND_SCALE + 1.5
                 return (
-                  <g key={p.id} transform={`translate(${at} ${y + 5}) scale(${OTHER_HAND_SCALE})`}>
+                  <g
+                    key={p.id}
+                    transform={`translate(${at} ${y + 5}) scale(${OTHER_HAND_SCALE})`}
+                    data-other={p.id}
+                    data-face={faceUp ? 'up' : 'down'}
+                  >
                     <TableFace
                       card={c}
                       faceUp={faceUp}
@@ -791,8 +811,8 @@ export default function TableView({
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
     const add = e.metaKey || e.ctrlKey
-    // Maiusc, o il tasto centrale o destro: si sposta il tavolo
-    if (e.shiftKey || e.button !== 0) {
+    // Maiusc, o il tasto centrale o destro: si sposta il tavolo; l'osservatore lo sposta e basta
+    if (e.shiftKey || e.button !== 0 || observer) {
       setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy })
       return
     }
@@ -1256,7 +1276,19 @@ export default function TableView({
     const moving = new Set(gesture.moving)
     return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
   }, [state, gesture])
-  const peek = state ? (pieceById(state, hovered ?? '') ?? chosen[0] ?? null) : null
+  const [peekOther, setPeekOther] = useState<{ id: string; faceUp: boolean } | null>(null)
+  const otherPiece = state && peekOther ? pieceById(state, peekOther.id) : undefined
+  const peek = otherPiece
+    ? { ...otherPiece, faceUp: peekOther!.faceUp }
+    : state
+      ? (pieceById(state, hovered ?? '') ?? chosen[0] ?? null)
+      : null
+  // Maiusc non svela la faccia nascosta delle carte in mano agli altri
+  // un giocatore la vede solo per le carte della sua mano, l'osservatore mai
+  const peekFlip =
+    flipPeek &&
+    !otherPiece &&
+    (role === 'admin' || (player !== null && !!peek?.zone?.startsWith(`hand:${player}:`)))
   const layers = useMemo(() => {
     const make = (which: 'background' | 'notes'): Layer[] =>
       (layout?.layers ?? []).flatMap((l) => {
@@ -1341,10 +1373,15 @@ export default function TableView({
             <select
               value={role}
               onChange={(e) =>
-                setRole(e.target.value === 'admin' ? 'admin' : Number(e.target.value))
+                setRole(
+                  e.target.value === 'admin' || e.target.value === 'observer'
+                    ? e.target.value
+                    : Number(e.target.value)
+                )
               }
             >
               <option value="admin">{t('table.admin')}</option>
+              <option value="observer">{t('table.observer')}</option>
               {Array.from({ length: players }, (_, k) => (
                 <option key={k} value={k}>
                   {t('table.seat', { n: k + 1 })}
@@ -1353,7 +1390,7 @@ export default function TableView({
             </select>
           </label>
         )}
-        {chosen.length > 0 && (
+        {chosen.length > 0 && !observer && (
           <span className="table-tools">
             {chosen.length > 1 && (
               <span className="muted">{t('table.chosen', { n: chosen.length })}</span>
@@ -1436,21 +1473,25 @@ export default function TableView({
         </div>
       )}
       <nav className="table-areas" aria-label={t('table.areas')}>
-        <button
-          aria-pressed={tray}
-          className={tray ? 'active' : undefined}
-          onClick={() => setTray((v) => !v)}
-          title={t('table.trayHint')}
-        >
-          {t('table.tray')}
-        </button>
-        <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
-          {t('table.saveSchema')}
-        </button>
-        {source && (
-          <button onClick={() => newGame()} title={t('table.newGameHint')}>
-            {t('table.newGame')}
-          </button>
+        {!observer && (
+          <>
+            <button
+              aria-pressed={tray}
+              className={tray ? 'active' : undefined}
+              onClick={() => setTray((v) => !v)}
+              title={t('table.trayHint')}
+            >
+              {t('table.tray')}
+            </button>
+            <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
+              {t('table.saveSchema')}
+            </button>
+            {source && (
+              <button onClick={() => newGame()} title={t('table.newGameHint')}>
+                {t('table.newGame')}
+              </button>
+            )}
+          </>
         )}
         <span className="table-areas-sep" />
         <label className="table-color" title={t('table.colorHint')}>
@@ -1498,13 +1539,24 @@ export default function TableView({
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
-                onPointerOver={(e) =>
-                  setHovered(
-                    (e.target as Element).closest('[data-piece]')?.getAttribute('data-piece') ??
-                      null
+                onPointerOver={(e) => {
+                  const el = e.target as Element
+                  setHovered(el.closest('[data-piece]')?.getAttribute('data-piece') ?? null)
+                  // una carta della mano di un altro: l'anteprima mostra solo la faccia che si vede
+                  const other = el.closest('[data-other]')
+                  setPeekOther(
+                    other
+                      ? {
+                          id: other.getAttribute('data-other')!,
+                          faceUp: other.getAttribute('data-face') === 'up'
+                        }
+                      : null
                   )
-                }
-                onPointerLeave={() => setHovered(null)}
+                }}
+                onPointerLeave={() => {
+                  setHovered(null)
+                  setPeekOther(null)
+                }}
                 onContextMenu={(e) => e.preventDefault()}
                 className={gesture?.kind === 'pan' ? 'panning' : undefined}
               >
@@ -1692,7 +1744,7 @@ export default function TableView({
           onDoubleClick={() => setSide(SIDE_DEFAULT)}
         />
         <aside className="table-side" style={{ width: side }}>
-          {tray && (
+          {tray && !observer && (
             <TableTray
               sets={sets}
               templates={templates}
@@ -1711,7 +1763,7 @@ export default function TableView({
               >
                 <TableFace
                   card={peekCard}
-                  faceUp={flipPeek ? !peek.faceUp : peek.faceUp}
+                  faceUp={peekFlip ? !peek.faceUp : peek.faceUp}
                   w={peekSize.w}
                   h={peekSize.h}
                   sets={sets}
@@ -1726,10 +1778,10 @@ export default function TableView({
             )}
             {peek && (
               <div className="table-peek-name">
-                {flipPeek ? t('table.peekOther', { what: cardName(topCard(peek)) }) : what(peek)}
+                {peekFlip ? t('table.peekOther', { what: cardName(topCard(peek)) }) : what(peek)}
               </div>
             )}
-            {peek && !flipPeek && !genericOf(topCard(peek)) && peek.kind !== 'die' && (
+            {peek && !peekFlip && !genericOf(topCard(peek)) && peek.kind !== 'die' && (
               <div className="muted table-help">{t('table.peekHint')}</div>
             )}
           </div>

@@ -4632,7 +4632,7 @@ export const en = {
   'table.colorResetHint': 'Go back to the color set in the schema (or the default one)',
   'table.viewAs': 'View as',
   'table.viewAsHint':
-    'The administrator sees every hand; a player sees their own hand and what the rules show of the others',
+    'The administrator sees every hand; a player sees their own hand and what the rules show of the others; an observer only looks (zoom and pan) without touching the table',
   'table.admin': 'Administrator',
   'table.handSize': 'Drag to make the hand bigger or smaller',
   'table.shape.cube': 'cube',
@@ -4669,6 +4669,9 @@ export const en = {
   'table.colorF.white': 'white',
   'table.pieceName': '{color} {shape}',
   'table.shapeF.pawn': '',
+  'table.observer': 'Observer',
+  'table.pieceColor': 'Color of the pieces',
+  'table.pieceColorOther': 'Another color',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',

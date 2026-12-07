@@ -72,6 +72,8 @@ export default function TableTray({
 }): React.JSX.Element {
   const { t } = useI18n()
   const [open, setOpen] = useState<string | null>(null)
+  // il colore dei pezzi generici, dei dadi e dei segnalini che si trascinano
+  const [color, setColor] = useState(PIECE_COLORS[0])
   const copies = setCopies(sets)
   const withCards = sets.filter((s) => (s.data?.rows.length ?? 0) > 0)
   /** I dadi di un set di facce di dado, uno per gruppo di righe */
@@ -104,23 +106,40 @@ export default function TableTray({
           <span>{t('table.generic')}</span>
           <span className="muted">{t('table.trayGenericHint')}</span>
         </header>
-        {GENERIC_SHAPES.map((shape) => (
-          <div className="table-tray-cards table-tray-generic" key={shape}>
-            {PIECE_COLORS.map((color) => {
-              const card = { set: `@${shape}:${color}`, row: 0 }
-              return thumb(card, t(`table.shape.${shape}`), { kind: 'card', card })
-            })}
-          </div>
-        ))}
+        <div className="table-tray-colors" role="radiogroup" aria-label={t('table.pieceColor')}>
+          {PIECE_COLORS.map((c) => (
+            <button
+              key={c}
+              role="radio"
+              aria-checked={color === c}
+              className={`table-tray-swatch${color === c ? ' active' : ''}`}
+              style={{ background: c }}
+              title={c}
+              onClick={() => setColor(c)}
+            />
+          ))}
+          <input
+            type="color"
+            value={color}
+            title={t('table.pieceColorOther')}
+            onChange={(e) => setColor(e.target.value)}
+          />
+        </div>
+        <div className="table-tray-cards table-tray-generic">
+          {GENERIC_SHAPES.map((shape) => {
+            const card = { set: `@${shape}:${color}`, row: 0 }
+            return thumb(card, t(`table.shape.${shape}`), { kind: 'card', card })
+          })}
+          {thumb({ set: `@counter:${color}`, row: 0 }, t('table.shape.counter'), {
+            kind: 'counter',
+            card: { set: `@counter:${color}`, row: 0 }
+          })}
+        </div>
         <div className="table-tray-cards table-tray-generic">
           {GENERIC_DICE.map((d) => {
-            const faces = genericDieFaces(Number(d.slice(1)), '#f4f4f4')
+            const faces = genericDieFaces(Number(d.slice(1)), color)
             const card = faces[faces.length - 1]
             return thumb(card, d, { kind: 'die', card: faces[0], faces })
-          })}
-          {thumb({ set: '@counter', row: 0 }, t('table.shape.counter'), {
-            kind: 'counter',
-            card: { set: '@counter', row: 0 }
           })}
         </div>
       </section>

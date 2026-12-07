@@ -11229,8 +11229,37 @@ button.wide {
   box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
 }
 
+.table-tray-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.table-tray-swatch {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 30%);
+  border-radius: 50%;
+}
+
+.table-tray-swatch.active {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.table-tray-colors input {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: none;
+}
+
 .table-tray-generic .table-tray-thumb {
-  height: 26px;
+  height: 34px;
   box-shadow: none;
 }
 

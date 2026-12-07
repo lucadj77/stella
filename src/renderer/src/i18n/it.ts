@@ -4691,7 +4691,7 @@ export const it: Record<MessageKey, string> = {
   'table.colorResetHint': 'Torna al colore scritto nello schema (o a quello predefinito)',
   'table.viewAs': 'Guarda come',
   'table.viewAsHint':
-    "L'amministratore vede tutte le mani; un giocatore la sua e quello che le regole mostrano di quelle degli altri",
+    "L'amministratore vede tutte le mani; un giocatore la sua e quello che le regole mostrano di quelle degli altri; un osservatore guarda soltanto (zoom e spostamento) senza toccare il tavolo",
   'table.admin': 'Amministratore',
   'table.handSize': 'Trascina per ingrandire o rimpicciolire la mano',
   'table.shape.cube': 'cubetto',
@@ -4728,6 +4728,9 @@ export const it: Record<MessageKey, string> = {
   'table.colorF.white': 'bianca',
   'table.pieceName': '{shape} {color}',
   'table.shapeF.pawn': 'f',
+  'table.observer': 'Osservatore',
+  'table.pieceColor': 'Colore dei pezzi',
+  'table.pieceColorOther': 'Un altro colore',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',
