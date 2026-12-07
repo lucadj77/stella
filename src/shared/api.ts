@@ -288,6 +288,12 @@ export interface Api {
   saveDocument(name: string, text: string, oldName?: string): Promise<void>
   /** Sposta il documento in deleted/ */
   deleteDocument(name: string): Promise<void>
+  /** Le partite salvate del tavolo (games/*.json), le più recenti prima */
+  listTableGames(): Promise<{ name: string; savedAt: string }[]>
+  /** Il testo di games/<name>.json */
+  readTableGame(name: string): Promise<string>
+  /** Scrive games/<name>.json */
+  saveTableGame(name: string, text: string): Promise<void>
   /** Scrive in export/docs/ i file esportati di un documento; restituisce la cartella */
   exportDocumentFiles(files: DocExportFile[]): Promise<string>
   /** PDF di una pagina HTML autonoma (solo desktop) */

@@ -18,6 +18,7 @@ import icon from '../../resources/icon.png?asset'
 import { loadProject } from './project/load'
 import { saveTemplate, trashTemplate } from './project/templates'
 import { saveDocument, saveNote, trashDocument, trashNote } from './project/notes'
+import { listTableGames, readTableGame, saveTableGame } from './project/tableGames'
 import {
   checkPlaytest,
   onPlaytestStatus,
@@ -526,6 +527,21 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
     await saveDocument(folder, name, text, oldName)
+  })
+
+  ipcMain.handle('table-game:list', async () => {
+    const folder = getProjectFolder()
+    return folder ? listTableGames(folder) : []
+  })
+  ipcMain.handle('table-game:read', async (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    return readTableGame(folder, name)
+  })
+  ipcMain.handle('table-game:save', async (_, name: string, text: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await saveTableGame(folder, name, text)
   })
 
   ipcMain.handle('document:delete', async (_, name: string) => {

@@ -4804,6 +4804,19 @@ export const en = {
   'table.edit.write': 'Writable',
   'table.edit.writeHint':
     'Players write a short text in these cells with a double-click, to take notes',
+  'table.game.save': 'Save game',
+  'table.game.saveHint':
+    'Saves the game in the project folder (games/); after that it saves itself after every move',
+  'table.game.saved': 'Game saved as «{name}»: from now on it saves itself after every move',
+  'table.game.saveFailed': 'The game could not be saved: {error}',
+  'table.game.load': 'Open game…',
+  'table.game.loadHint': 'Opens a saved game and goes on from where it was left',
+  'table.game.loaded': 'Game «{name}» opened',
+  'table.game.loadedFree':
+    'Game «{name}» opened on the free table: its schema is no longer in the documents',
+  'table.game.loadFailed': 'The game could not be opened: {error}',
+  'table.game.badFile': 'this is not a saved game of the table',
+  'table.game.current': 'Game: {name}',
   'table.edit.noteText': 'Text',
   'table.edit.noteLabel': 'Label (shown above)',
   'table.edit.leave.title': 'Save the changes to the schema?',

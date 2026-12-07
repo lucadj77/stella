@@ -4866,6 +4866,19 @@ export const it: Record<MessageKey, string> = {
   'table.edit.write': 'Scrivibile',
   'table.edit.writeHint':
     'I giocatori ci scrivono un testo breve con un doppio clic, per prendere appunti',
+  'table.game.save': 'Salva partita',
+  'table.game.saveHint':
+    'Salva la partita nella cartella del progetto (games/); da lì in poi si salva da sola dopo ogni mossa',
+  'table.game.saved': 'Partita salvata come «{name}»: da ora si salva da sola dopo ogni mossa',
+  'table.game.saveFailed': 'Non è stato possibile salvare la partita: {error}',
+  'table.game.load': 'Apri partita…',
+  'table.game.loadHint': 'Apre una partita salvata e riprende da dove era rimasta',
+  'table.game.loaded': 'Partita «{name}» aperta',
+  'table.game.loadedFree':
+    'Partita «{name}» aperta sul tavolo libero: il suo schema non è più nei documenti',
+  'table.game.loadFailed': 'Non è stato possibile aprire la partita: {error}',
+  'table.game.badFile': 'non è una partita salvata del tavolo',
+  'table.game.current': 'Partita: {name}',
   'table.edit.noteText': 'Testo',
   'table.edit.noteLabel': 'Etichetta (visibile sopra)',
   'table.edit.leave.title': 'Salvare le modifiche allo schema?',

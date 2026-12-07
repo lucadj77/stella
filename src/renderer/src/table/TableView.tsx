@@ -474,9 +474,12 @@ export default function TableView({
               : layoutFree(t('table.hand')),
     [editing, source, players, sets, templates, t]
   )
+  /** Una partita riaperta da un file: parte dallo stato salvato, non dallo schema di oggi */
+  const [loadedStart, setLoadedStart] = useState<TableState | null>(null)
   const start = useMemo<TableState | null>(
-    () => (layout ? startTable(layout, sets, game.seed) : null),
-    [layout, sets, game.seed]
+    () =>
+      layout ? (loadedStart && !editing ? loadedStart : startTable(layout, sets, game.seed)) : null,
+    [layout, sets, game.seed, loadedStart, editing]
   )
   const [actions, setActions] = useState<TableAction[]>([])
   // nell'editor si vede la partita all'inizio, senza le mosse
@@ -510,7 +513,113 @@ export default function TableView({
     undone.current = []
     setActions([])
     setSelected([])
+    setLoadedStart(null)
+    setGameName(null)
     setGame({ source: index, seed: randomSeed(), players: n })
+  }
+
+  // ——— partite salvate (games/<nome>.json): dopo il primo salvataggio si salva a ogni mossa ———
+  /** Il nome della partita salvata; null = non ancora salvata */
+  const [gameName, setGameName] = useState<string | null>(null)
+  const [savedGames, setSavedGames] = useState<{ name: string; savedAt: string }[]>([])
+  const [gameNotice, setGameNotice] = useState<string | null>(null)
+  const refreshGames = (): void => {
+    void window.api
+      .listTableGames()
+      .then(setSavedGames)
+      .catch(() => setSavedGames([]))
+  }
+  useEffect(refreshGames, [])
+  useEffect(() => {
+    if (!gameNotice) return
+    const id = setTimeout(() => setGameNotice(null), 5000)
+    return () => clearTimeout(id)
+  }, [gameNotice])
+  const gameText = (name: string): string | null => {
+    if (!start || !source) return null
+    return JSON.stringify(
+      {
+        format: 'stella-table-game',
+        version: 1,
+        name,
+        savedAt: new Date().toISOString(),
+        source: { kind: source.kind, doc: source.doc, index: source.index },
+        players,
+        seed: game.seed,
+        start,
+        actions
+      },
+      null,
+      1
+    )
+  }
+  const writeGame = async (name: string): Promise<boolean> => {
+    const text = gameText(name)
+    if (!text) return false
+    try {
+      await window.api.saveTableGame(name, text)
+      return true
+    } catch (err) {
+      setGameNotice(t('table.game.saveFailed', { error: String(err) }))
+      return false
+    }
+  }
+  const saveGame = async (): Promise<void> => {
+    if (editing || !source) return
+    const now = new Date()
+    const pad = (n: number): string => String(n).padStart(2, '0')
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}.${pad(now.getMinutes())}`
+    const base = (source.kind === 'free' ? t('table.sourceFree') : source.doc)
+      .replace(/[\\/:*?"<>|]/g, '-')
+      .replace(/^\./, '')
+    const name = gameName ?? `${base} ${stamp}`
+    if (!(await writeGame(name))) return
+    setGameName(name)
+    setGameNotice(t('table.game.saved', { name }))
+    refreshGames()
+  }
+  // salvata una volta, la partita si riscrive da sola dopo ogni mossa
+  const autoSave = useRef<{ name: string; timer?: number }>({ name: '' })
+  useEffect(() => {
+    if (!gameName || editing) return
+    window.clearTimeout(autoSave.current.timer)
+    autoSave.current = {
+      name: gameName,
+      timer: window.setTimeout(() => void writeGame(gameName), 800)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actions, gameName])
+  const loadGame = async (name: string): Promise<void> => {
+    if (!(await leaveEditor()).ok) return
+    try {
+      const g = JSON.parse(await window.api.readTableGame(name)) as {
+        format?: string
+        source?: { kind: string; doc: string; index: number }
+        players?: number
+        seed?: number
+        start?: TableState
+        actions?: TableAction[]
+      }
+      if (g.format !== 'stella-table-game' || !g.start || !Array.isArray(g.actions))
+        throw new Error(t('table.game.badFile'))
+      const i = sources.findIndex(
+        (x) => x.kind === g.source?.kind && x.doc === g.source?.doc && x.index === g.source?.index
+      )
+      // lo schema non c'è più: la partita si gioca lo stesso sul tavolo libero
+      const index = i >= 0 ? i : sources.findIndex((x) => x.kind === 'free')
+      setEditing(null)
+      undone.current = []
+      setSelected([])
+      setGame({ source: Math.max(0, index), seed: g.seed ?? randomSeed(), players: g.players ?? 0 })
+      setLoadedStart(g.start)
+      setActions(g.actions)
+      setGameName(name)
+      setGameNotice(
+        i >= 0 ? t('table.game.loaded', { name }) : t('table.game.loadedFree', { name })
+      )
+    } catch (err) {
+      setGameNotice(t('table.game.loadFailed', { error: String(err) }))
+    }
   }
 
   /** Nome di uno schema nell'elenco: tavolo o preparazione, documento, e quale se ce n'è più d'uno */
@@ -2317,6 +2426,11 @@ export default function TableView({
       remove(targets())
       return
     }
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 's') {
+      e.preventDefault()
+      void saveGame()
+      return
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return
     // W A S D e le frecce scorrono la vista, come in Tabletop Simulator (tenute premute, di continuo)
     const pan: Record<string, [number, number]> = {
@@ -2710,6 +2824,7 @@ export default function TableView({
       {saved && (
         <div className="banner info lab-notice">{t('table.schemaSaved', { name: saved })}</div>
       )}
+      {gameNotice && <div className="banner info lab-notice">{gameNotice}</div>}
       {outDrag && (
         <div className="table-ghost" style={{ left: outDrag.x, top: outDrag.y }}>
           {(() => {
@@ -2810,6 +2925,27 @@ export default function TableView({
               <button onClick={() => newGame()} title={t('table.newGameHint')}>
                 {t('table.newGame')}
               </button>
+            )}
+            {source && (
+              <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
+                {t('table.game.save')} (⌘S / Ctrl+S)
+              </button>
+            )}
+            <select
+              value=""
+              title={t('table.game.loadHint')}
+              onFocus={refreshGames}
+              onChange={(e) => e.target.value && void loadGame(e.target.value)}
+            >
+              <option value="">{t('table.game.load')}</option>
+              {savedGames.map((g) => (
+                <option key={g.name} value={g.name}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+            {gameName && (
+              <span className="muted">{t('table.game.current', { name: gameName })}</span>
             )}
             {!observer &&
               (layout?.frames ?? [])
