@@ -209,6 +209,28 @@ export type TableAction = ActionHead &
     | { type: 'write'; id: string; text: string }
     /** Turni e fasi: inizio, passo, fine turno, passo, fatto, correzione; `id` vuoto */
     | ({ type: 'turn'; id: string } & TurnOp)
+    /**
+     * Le carte di più pezzi riunite coperte in un mazzo con quel nome, in x, y, nell'ordine dato
+     * (gli scarti rimescolati nel mazzo); un altro pezzo con lo stesso nome lo perde
+     */
+    | {
+        type: 'gather'
+        id: string
+        name: string
+        ids: string[]
+        x: number
+        y: number
+        order: number[]
+      }
+    /** Un'automazione: le mosse che ha fatto, gli avvisi mostrati a tutti e le righe del log */
+    | {
+        type: 'auto'
+        id: string
+        name: string
+        steps: TableActionBody[]
+        messages?: string[]
+        logs?: string[]
+      }
   )
 
 export type TableActionType = TableAction['type']
@@ -474,6 +496,44 @@ export function moveEach(
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
   if (a.type === 'note') return s
+  if (a.type === 'auto')
+    return a.steps.reduce<TableState>(
+      (x, b) => applyAction(x, { ...b, n: a.n, at: a.at, by: a.by } as TableAction),
+      s
+    )
+  if (a.type === 'gather') {
+    const gone = new Set(a.ids)
+    const piles = s.pieces.filter(
+      (p) => gone.has(p.id) && !p.zone && (p.kind === 'card' || p.kind === 'deck')
+    )
+    if (!piles.length) return s
+    // coperte: una pila scoperta si gira, e la sua carta in cima va in fondo
+    const cards = piles.flatMap((p) => (p.faceUp ? [...p.cards].reverse() : p.cards))
+    if (a.order.length !== cards.length) return s
+    const first = piles[0]
+    const deck: TablePiece = {
+      id: `p${s.nextId}`,
+      kind: cards.length > 1 ? 'deck' : 'card',
+      cards: a.order.map((k) => cards[k]),
+      name: a.name,
+      x: a.x,
+      y: a.y,
+      w: first.w,
+      h: first.h,
+      rotate: 0,
+      faceUp: false,
+      ...(first.scale !== undefined ? { scale: first.scale } : {})
+    }
+    const rest = s.pieces
+      .filter((p) => !piles.includes(p))
+      .map((p) => {
+        if (p.name !== a.name) return p
+        const q = { ...p }
+        delete q.name
+        return q
+      })
+    return { ...s, pieces: [deck, ...rest], nextId: s.nextId + 1 }
+  }
   if (a.type === 'turn') {
     if (!s.flow) return s
     const turn = applyTurn(s.flow, s.players ?? 1, s.turn, a)
@@ -495,7 +555,17 @@ export function applyAction(s: TableState, a: TableAction): TableState {
     else delete writes[a.id]
     return { ...s, writes }
   }
-  const next = applyPieceAction(s, a)
+  const moved = applyPieceAction(s, a)
+  // alcune azioni rifanno lo stato da capo (pezzi e numero): turni e struttura restano
+  const next =
+    moved === s || (moved.flow === s.flow && moved.turn === s.turn)
+      ? moved
+      : {
+          ...moved,
+          ...(s.flow ? { flow: s.flow } : {}),
+          ...(s.players !== undefined ? { players: s.players } : {}),
+          ...(s.turn ? { turn: s.turn } : {})
+        }
   // le azioni sui pezzi non toccano aree mostrate e caselle scritte
   if (next === s || (next.revealed === s.revealed && next.writes === s.writes)) return next
   let writes = s.writes
@@ -516,7 +586,15 @@ export function applyAction(s: TableState, a: TableAction): TableState {
 }
 
 function applyPieceAction(s: TableState, a: TableAction): TableState {
-  if (a.type === 'reveal' || a.type === 'write' || a.type === 'note' || a.type === 'turn') return s
+  if (
+    a.type === 'reveal' ||
+    a.type === 'write' ||
+    a.type === 'note' ||
+    a.type === 'turn' ||
+    a.type === 'gather' ||
+    a.type === 'auto'
+  )
+    return s
   if (a.type === 'spawn') {
     if (s.pieces.some((p) => p.id === a.id)) return s
     const n = Number(a.id.replace(/^p/, ''))

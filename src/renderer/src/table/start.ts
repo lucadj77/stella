@@ -1,4 +1,5 @@
 import type { TableFlow } from '../../../shared/tableTurns'
+import type { Automation } from '../../../shared/tableAuto'
 import type { LoadedSet, ProjectNote } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { Setup } from '../../../shared/model/setup'
@@ -371,6 +372,12 @@ export interface TableTarget extends Box {
   name?: string
   /** Casella scrivibile: la chiave del suo testo (`<area>:<posto o c>:<griglia>:<r>,<c>`) */
   key?: string
+  /** La griglia della casella (nome nello schema), per le automazioni */
+  grid?: string
+  /** Il nome (name=) della zona o dell'elemento, per le automazioni */
+  ref?: string
+  /** Il posto dell'area dove sta; null nell'area comune */
+  seat?: number | null
 }
 
 /** Una parte dello schema disegnata fissa, spostata dove sta la sua area */
@@ -414,6 +421,8 @@ export interface GameLayout {
   /** Turni, round e fasi dello schema, e quanti giocatori */
   flow?: TableFlow
   players?: number
+  /** Le automazioni dello schema */
+  automations?: Automation[]
   /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
   placed?: { area: number; seat: number | null; dx: number; dy: number }[]
 }
@@ -485,7 +494,8 @@ export function layoutTable(
     hands: [],
     area: { x: 0, y: 0, w: 0, h: 0 },
     ...(schema.color ? { color: schema.color } : {}),
-    ...(schema.flow ? { flow: schema.flow, players } : {})
+    ...(schema.flow ? { flow: schema.flow, players } : {}),
+    ...(schema.automations?.length ? { automations: schema.automations } : {})
   }
   // il riquadro di ogni area nelle sue coordinate
   const bounds = schema.areas.map((a) => {
@@ -611,7 +621,9 @@ export function layoutTable(
           rule: extra.rule ?? { accepts: 'any', face: 'any', locked: false, tags: [] },
           snap: !!extra.snap,
           cell: false,
-          ...('label' in it && it.label ? { name: it.label } : {})
+          ...('label' in it && it.label ? { name: it.label } : {}),
+          ...(it.name ? { ref: it.name } : {}),
+          seat
         })
       }
     })
@@ -635,6 +647,8 @@ export function layoutTable(
           snap: g.snap,
           cell: true,
           name: `${g.label || g.name} ${c.row + 1},${c.col + 1}`,
+          grid: g.name,
+          seat,
           ...(rule.write
             ? {
                 key: `${schema.areas.indexOf(area)}:${seat ?? 'c'}:${g.name}:${c.row + 1},${c.col + 1}`
@@ -703,7 +717,13 @@ export function layoutTable(
     // le riserve
     for (const t of area.tokens) {
       const init = tokenInit(t, sets, templates)
-      if (init) out.inits.push({ ...init, x: init.x + dx, y: init.y + dy })
+      if (init)
+        out.inits.push({
+          ...init,
+          x: init.x + dx,
+          y: init.y + dy,
+          ...(t.name ? { name: nameOf(t.name) } : {})
+        })
     }
     for (const b of area.bags) {
       const contents = b.items.flatMap((it) => {

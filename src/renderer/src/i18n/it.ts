@@ -4695,6 +4695,12 @@ export const it: Record<MessageKey, string> = {
   'table.turn.log.phase': 'Fase: {name}',
   'table.turn.log.turn': 'Tocca a {who}',
   'table.turn.log.step': '· {name}',
+  'table.auto.by': '⚙ {name}',
+  'table.auto.ran': '⚙ Automazione: {name}',
+  'table.auto.gather': '{who} rimescola le carte in {deck}',
+  'table.auto.askTitle': 'Eseguire «{name}»?',
+  'table.auto.askMessage': "L'automazione sta per fare le sue mosse sul tavolo. Puoi annullarle con ⌘Z / Ctrl+Z.",
+  'table.auto.askOk': 'Esegui',
   'table.players': 'Giocatori',
   'table.sourceSetup': 'Preparazione in {doc}',
   'table.resizeSide':

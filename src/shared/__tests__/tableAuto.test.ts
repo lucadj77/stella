@@ -1,0 +1,276 @@
+import { describe, expect, it } from 'vitest'
+import {
+  newAutomation,
+  parseAutoLine,
+  runAutomation,
+  turnEvents,
+  type AutoWorld
+} from '../tableAuto'
+import {
+  applyAction,
+  replayTable,
+  type TableAction,
+  type TablePiece,
+  type TableState
+} from '../table'
+import { applyTurn, type TableFlow } from '../tableTurns'
+
+const auto = (lines: string[]): ReturnType<typeof newAutomation> => {
+  const a = newAutomation('Test')
+  for (const l of lines) expect(parseAutoLine(a, l), l).toBe(true)
+  return a
+}
+
+const card = (
+  id: string,
+  x: number,
+  y: number,
+  rows: number[],
+  over: Partial<TablePiece> = {}
+): TablePiece => ({
+  id,
+  kind: rows.length > 1 ? 'deck' : 'card',
+  cards: rows.map((row) => ({ set: 'S', row })),
+  x,
+  y,
+  w: 10,
+  h: 10,
+  rotate: 0,
+  faceUp: false,
+  ...over
+})
+
+const cell = (
+  cx: number,
+  cy: number
+): {
+  x: number
+  y: number
+  w: number
+  h: number
+  cx: number
+  cy: number
+  rotate: number
+  faceUp: boolean
+} => ({
+  x: cx - 5,
+  y: cy - 5,
+  w: 10,
+  h: 10,
+  cx,
+  cy,
+  rotate: 0,
+  faceUp: true
+})
+
+const world: AutoWorld = {
+  place(ref) {
+    if (ref === '@market') return { kind: 'cells', cells: [cell(0, 0), cell(20, 0), cell(40, 0)] }
+    if (ref === '@discard') return { kind: 'zone', box: cell(100, 0) }
+    if (ref === '@deck') return { kind: 'piece', name: 'deck', home: { x: 80, y: 0 } }
+    return null
+  },
+  hands: (seat) => [{ name: 'Hand', zone: `hand:${seat}:Hand` }],
+  random: () => 0
+}
+
+const play = (s: TableState, steps: ReturnType<typeof runAutomation>): TableState =>
+  steps!.steps.reduce((x, b) => applyAction(x, { ...b, n: 0, at: '', by: '' } as TableAction), s)
+
+describe('automation lines', () => {
+  it('reads triggers, conditions and actions', () => {
+    const a = auto([
+      'on step.end "Take"',
+      'ask',
+      'if empty @market > 0',
+      'if round >= 2',
+      'refill @market from=@deck face=up reshuffle=@discard',
+      'deal 2 from=@deck "Hand" each',
+      'move @market to=@discard count=1',
+      'counter @fame +3',
+      'message "Check the awards"',
+      'end turn'
+    ])
+    expect(a.on).toEqual([{ kind: 'step.end', name: 'Take' }])
+    expect(a.ask).toBe(true)
+    expect(a.conds).toEqual([
+      { subject: 'empty', ref: '@market', cmp: '>', value: 0 },
+      { subject: 'round', cmp: '>=', value: 2 }
+    ])
+    expect(a.steps.map((s) => s.verb)).toEqual([
+      'refill',
+      'deal',
+      'move',
+      'counter',
+      'message',
+      'end turn'
+    ])
+    const b = newAutomation('x')
+    for (const bad of [
+      'on later',
+      'refill market from=@deck',
+      'deal x from=@deck',
+      'if price > 2',
+      'jump'
+    ])
+      expect(parseAutoLine(b, bad), bad).toBe(false)
+  })
+})
+
+describe('running automations', () => {
+  it('refills empty cells from the deck, face up', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [
+        card('d', 80, 0, [1, 2, 3, 4], { name: 'deck' }),
+        card('m', 20, 0, [9], { faceUp: true })
+      ]
+    }
+    const run = runAutomation(auto(['refill @market from=@deck']), s, world, 0)
+    const after = play(s, run)
+    const inMarket = after.pieces.filter((p) => p.y === 0 && p.x <= 40)
+    expect(inMarket.map((p) => [p.x, p.faceUp])).toEqual(
+      expect.arrayContaining([
+        [0, true],
+        [20, true],
+        [40, true]
+      ])
+    )
+    expect(after.pieces.find((p) => p.id === 'd')?.cards.length).toBe(2)
+  })
+  it('shuffles the discards back when the deck runs out', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [
+        card('d', 80, 0, [1], { name: 'deck' }),
+        card('x1', 100, 0, [5], { faceUp: true }),
+        card('x2', 101, 1, [6], { faceUp: true })
+      ]
+    }
+    const run = runAutomation(auto(['refill @market from=@deck reshuffle=@discard']), s, world, 0)
+    const after = play(s, run)
+    expect(after.pieces.filter((p) => p.x <= 40 && p.y === 0)).toHaveLength(3)
+    expect(after.pieces.filter((p) => p.x === 100)).toHaveLength(0)
+  })
+  it('skips when a condition is false and deals into hands', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [card('d', 80, 0, [1, 2, 3], { name: 'deck' })],
+      players: 2
+    }
+    expect(runAutomation(auto(['if empty @market = 0', 'log "x"']), s, world, 0)).toBeNull()
+    const after = play(s, runAutomation(auto(['deal 1 from=@deck each']), s, world, 1))
+    expect(after.pieces.filter((p) => p.zone).map((p) => p.zone)).toEqual([
+      'hand:1:Hand',
+      'hand:0:Hand'
+    ])
+  })
+  it('replays the automation as one action', () => {
+    const s: TableState = { nextId: 10, pieces: [card('d', 80, 0, [1, 2, 3, 4], { name: 'deck' })] }
+    const run = runAutomation(auto(['refill @market from=@deck']), s, world, 0)!
+    const end = replayTable(s, [
+      { n: 1, at: '', by: '', type: 'auto', id: '', name: 'Test', steps: run.steps }
+    ])
+    expect(end.pieces).toHaveLength(4)
+  })
+})
+
+describe('turn events', () => {
+  it('lists the moments between two points of the game', () => {
+    const f: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: '',
+      maxRounds: 2,
+      phases: [{ name: '', mode: 'turn', steps: ['Take', 'Play'] }]
+    }
+    const t0 = applyTurn(f, 2, undefined, { op: 'start', first: 0 })
+    expect(turnEvents(f, undefined, t0).map((e) => e.kind)).toEqual([
+      'game.start',
+      'round.start',
+      'turn.start',
+      'step.start'
+    ])
+    const t1 = applyTurn(f, 2, t0, { op: 'step' })
+    expect(turnEvents(f, t0, t1)).toEqual([
+      { kind: 'step.end', name: 'Take', seat: 0 },
+      { kind: 'step.start', name: 'Play', seat: 0 }
+    ])
+    const t2 = applyTurn(f, 2, applyTurn(f, 2, t1, { op: 'end' }), { op: 'end' })
+    expect(turnEvents(f, applyTurn(f, 2, t1, { op: 'end' }), t2).map((e) => e.kind)).toEqual([
+      'step.end',
+      'turn.end',
+      'round.end',
+      'round.start',
+      'turn.start',
+      'step.start'
+    ])
+  })
+})
+
+describe('turn state survives piece actions', () => {
+  it('keeps flow and turn after taking a card', () => {
+    const f: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: '',
+      maxRounds: null,
+      phases: []
+    }
+    const s: TableState = {
+      nextId: 5,
+      pieces: [card('d', 0, 0, [1, 2, 3])],
+      flow: f,
+      players: 2,
+      turn: applyTurn(f, 2, undefined, { op: 'start', first: 0 })
+    }
+    const after = applyAction(s, { n: 1, at: '', by: '', type: 'take', id: 'd', x: 50, y: 0 })
+    expect(after.turn).toBe(s.turn)
+    expect(after.flow).toBe(f)
+  })
+})
+
+describe('named counters', () => {
+  it('reads and writes name= on a counter and changes it', async () => {
+    const { parseTableSchema, schemaSource } = await import('../tableSchema')
+    const s = parseTableSchema(['counter 0,0 name=punti value=2 "Punti"'], [0])
+    expect(s.areas[0].tokens[0].name).toBe('punti')
+    expect(schemaSource(s)).toContain('counter 0,0 name=punti value=2 "Punti"')
+    const st: TableState = {
+      pieces: [{ ...card('c1', 0, 0, [0]), kind: 'counter', name: 'punti', value: 2 }],
+      nextId: 2
+    } as TableState
+    const w: AutoWorld = {
+      ...world,
+      place: (ref) => (ref === '@punti' ? { kind: 'piece', name: 'punti' } : null)
+    }
+    const run = runAutomation(auto(['counter @punti +3']), st, w, 0)
+    expect(play(st, run).pieces[0].value).toBe(5)
+  })
+})
+
+describe('auto phases', () => {
+  it('fire phase.start and phase.end even though they pass at once', () => {
+    const flow: TableFlow = {
+      order: 'clockwise',
+      first: 0,
+      pass: false,
+      roundLabel: '',
+      maxRounds: null,
+      phases: [
+        { name: 'Income', mode: 'auto', steps: [] },
+        { name: 'Actions', mode: 'turn', steps: [] }
+      ]
+    } as unknown as TableFlow
+    const t0 = applyTurn(flow, 2, undefined, { op: 'start', first: 0 })
+    const start = turnEvents(flow, undefined, t0).map((e) => `${e.kind} ${e.name ?? ''}`)
+    expect(start).toContain('phase.start Income')
+    const t1 = applyTurn(flow, 2, t0, { op: 'end' })
+    const t2 = applyTurn(flow, 2, t1, { op: 'end' })
+    const next = turnEvents(flow, t1, t2).map((e) => `${e.kind} ${e.name ?? ''}`)
+    expect(next).toContain('round.start ')
+    expect(next).toContain('phase.end Income')
+  })
+})

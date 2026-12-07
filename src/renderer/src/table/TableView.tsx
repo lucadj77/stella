@@ -1,3 +1,11 @@
+import {
+  autoReady,
+  runAutomation,
+  triggered,
+  turnEvents,
+  type AutoBox,
+  type AutoWorld
+} from '../../../shared/tableAuto'
 import TurnBar from './TurnBar'
 import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
@@ -570,7 +578,8 @@ export default function TableView({
         : null,
     [start, actions, editing, replayAt]
   )
-  const you = t('table.you')
+  // l'amministratore firma come il giocatore di turno (se no il primo), col nome scelto
+  const you = seatName(state?.turn?.ended ? 0 : (state?.turn?.active ?? 0))
   /** Chi fa le mosse: il giocatore con cui si guarda il tavolo (l'amministratore è il giocatore 1) */
   const author = useRef<string | null>(null)
   const act = (body: TableActionBody): void => {
@@ -587,6 +596,102 @@ export default function TableView({
       } as TableAction
     ])
   }
+  /** I posti nominati dello schema per le automazioni: griglie, zone, mazzi, mani */
+  const world = useMemo<AutoWorld | null>(() => {
+    if (!layout?.automations?.length) return null
+    const box = (tg: TableTarget): AutoBox => ({
+      x: tg.x,
+      y: tg.y,
+      w: tg.w,
+      h: tg.h,
+      cx: tg.cx,
+      cy: tg.cy,
+      rotate: tg.rotate,
+      ...(tg.rule.face !== 'any' ? { faceUp: tg.rule.face === 'up' } : {})
+    })
+    return {
+      place(ref, seat) {
+        const name = ref.replace(/^@/, '')
+        // prima quello del posto, poi quello comune
+        const mine = (x: { seat?: number | null }): boolean => x.seat === seat
+        const common = (x: { seat?: number | null }): boolean => x.seat === null
+        const cells = layout.targets.filter((tg) => tg.grid === name)
+        const own = cells.filter(mine)
+        const pick = own.length ? own : cells.filter(common)
+        if (pick.length) return { kind: 'cells', cells: pick.map(box) }
+        const zones = layout.targets.filter((tg) => tg.ref === name)
+        const zone = zones.find(mine) ?? zones.find(common)
+        if (zone) return { kind: 'zone', box: box(zone) }
+        const piece =
+          layout.inits.find((p) => p.name === `${name}#${seat}`) ??
+          layout.inits.find((p) => p.name === name)
+        if (piece?.name)
+          return { kind: 'piece', name: piece.name, home: { x: piece.x, y: piece.y } }
+        return null
+      },
+      hands: (seat) => layout.hands.filter((h) => h.seat === seat),
+      random: (n) => Math.floor(Math.random() * n),
+      seatName: (seat) => seatName(seat)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, seatKey])
+  /**
+   * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
+   * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
+   */
+  const runTurn = async (body: TableActionBody): Promise<void> => {
+    if (lookOnly.current || !state) return
+    const by = author.current ?? you
+    const at = new Date().toISOString()
+    const out: TableAction[] = []
+    let st = state
+    const add = (b: TableActionBody, who = by): void => {
+      const a = { ...b, n: 0, at, by: who } as TableAction
+      out.push(a)
+      st = applyAction(st, a)
+    }
+    const before = st.turn
+    add(body)
+    const autos = layout?.automations ?? []
+    const queue = st.flow && world ? turnEvents(st.flow, before, st.turn) : []
+    const shown: string[] = []
+    let runs = 0
+    while (queue.length && runs < 20) {
+      const ev = queue.shift()!
+      for (const auto of triggered(autos, ev)) {
+        if (runs >= 20) break
+        if (!autoReady(auto, st, world!, ev.seat)) continue
+        if (
+          auto.ask &&
+          !(await askConfirm({
+            title: t('table.auto.askTitle', { name: auto.name }),
+            message: t('table.auto.askMessage'),
+            ok: t('table.auto.askOk')
+          }))
+        )
+          continue
+        const run = runAutomation(auto, st, world!, ev.seat)
+        // niente da fare (es. mercato già pieno): non si registra nulla
+        if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) continue
+        runs++
+        const was = st.turn
+        add({
+          type: 'auto',
+          id: '',
+          name: auto.name,
+          steps: run.steps,
+          ...(run.messages.length ? { messages: run.messages } : {}),
+          ...(run.logs.length ? { logs: run.logs } : {})
+        })
+        shown.push(...run.messages)
+        // un'automazione che manda avanti il turno fa scattare le altre
+        if (st.flow && st.turn !== was) queue.push(...turnEvents(st.flow, was, st.turn))
+      }
+    }
+    undone.current = []
+    setActions((prev) => [...prev, ...out.map((a, k) => ({ ...a, n: prev.length + k + 1 }))])
+    if (shown.length) setGameNotice(shown.join(' · '))
+  }
   const lookOnly = useRef(false)
   /** Le azioni annullate con ⌘Z, da rifare con ⇧⌘Z (si perdono alla prima azione nuova) */
   const undone = useRef<TableAction[]>([])
@@ -595,14 +700,23 @@ export default function TableView({
     let i = actions.length - 1
     while (i >= 0 && actions[i].type === 'note') i--
     if (lookOnly.current || i < 0) return
-    undone.current.push(actions[i])
+    // una mossa dei turni si annulla con le automazioni che ha fatto scattare
+    let j = i
+    while (j > 0 && actions[j].type === 'auto' && actions[j - 1].type !== 'note') j--
+    if (actions[j].type !== 'turn') j = i
+    const group = actions.slice(j, i + 1)
+    undone.current.push(...[...group].reverse())
     setActions(
-      [...actions.slice(0, i), ...actions.slice(i + 1)].map((a, k) => ({ ...a, n: k + 1 }))
+      [...actions.slice(0, j), ...actions.slice(i + 1)].map((a, k) => ({ ...a, n: k + 1 }))
     )
   }
   const redo = (): void => {
     const a = undone.current.pop()
-    if (a) setActions((prev) => [...prev, { ...a, n: prev.length + 1 }])
+    if (!a) return
+    const group = [a]
+    while (undone.current.length && undone.current[undone.current.length - 1].type === 'auto')
+      group.push(undone.current.pop()!)
+    setActions((prev) => [...prev, ...group.map((x, k) => ({ ...x, n: prev.length + k + 1 }))])
   }
   const newGame = (index = game.source, n = game.players): void => {
     undone.current = []
@@ -1115,8 +1229,36 @@ export default function TableView({
       layout?.targets.find((tg) => tg.key === key)
     const frameName = (hidden: string): string =>
       layout?.frames.find((f) => f.hidden === hidden)?.label ?? ''
-    for (const a of actions) {
+    // un'automazione: una riga col suo nome, poi le sue mosse come quelle di un giocatore
+    const flat = actions.flatMap((a) =>
+      a.type === 'auto'
+        ? [
+            a,
+            ...a.steps.map(
+              (b) =>
+                ({
+                  ...b,
+                  n: a.n,
+                  at: a.at,
+                  by: t('table.auto.by', { name: a.name })
+                }) as TableAction
+            )
+          ]
+        : [a]
+    )
+    for (const a of flat) {
       cur = a
+      if (a.type === 'auto') {
+        push(t('table.auto.ran', { name: a.name }))
+        for (const m of a.messages ?? []) push(`📣 ${m}`)
+        for (const l of a.logs ?? []) push(l)
+        continue
+      }
+      if (a.type === 'gather') {
+        push(t('table.auto.gather', { who: a.by, deck: a.name }))
+        s = applyAction(s, a)
+        continue
+      }
       const p = pieceById(s, a.id)
       const after = applyAction(s, a)
       // in un'area privata coperta per chi guarda non si dice cosa succede
@@ -2667,8 +2809,8 @@ export default function TableView({
       const r = turnRights(state.flow, state.turn, role, observer || replayAt !== null)
       const ph = state.turn ? flowPhases(state.flow)[state.turn.phase] : null
       const last = !ph || ph.mode !== 'turn' || (state.turn?.step ?? 0) >= ph.steps.length - 1
-      if (!e.shiftKey && r.step && !last) act({ type: 'turn', id: '', op: 'step' })
-      else if (r.end) act({ type: 'turn', id: '', op: 'end' })
+      if (!e.shiftKey && r.step && !last) void runTurn({ type: 'turn', id: '', op: 'step' })
+      else if (r.end) void runTurn({ type: 'turn', id: '', op: 'end' })
       else return
       e.preventDefault()
       return
@@ -3427,7 +3569,7 @@ export default function TableView({
               disabled={observer || replayAt !== null}
               seatName={seatName}
               seatColor={seatColor}
-              onAct={(op) => act({ type: 'turn', id: '', ...op })}
+              onAct={(op) => void runTurn({ type: 'turn', id: '', ...op })}
             />
           )}
           <div

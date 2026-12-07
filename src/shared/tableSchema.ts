@@ -7,6 +7,7 @@
 
 import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
 import type { TableFlow } from './tableTurns'
+import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
 
 export const TABLE_FENCE = 'table'
 
@@ -95,6 +96,8 @@ export interface TableToken {
   /** note: la misura in mm (`size=WxH`), se non è quella di partenza */
   w?: number
   h?: number
+  /** `name=`: come le automazioni lo richiamano (`counter @punti +1`) */
+  name?: string
 }
 
 /**
@@ -170,6 +173,8 @@ export interface TableSchema {
   color?: string
   /** Turni, round, fasi e passi (`turns`, `round`, `phase`, `step`); manca = tavolo libero */
   flow?: TableFlow
+  /** Le automazioni (`automation "nome"` con le righe rientrate sotto) */
+  automations?: Automation[]
   areas: TableArea[]
   /** Righe che non si capiscono */
   bad: { from: number; to: number }[]
@@ -304,6 +309,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     to: number
   }[] = []
 
+  /** L'automazione aperta: le righe rientrate sotto `automation` sono sue */
+  let auto: Automation | null = null
   lines.forEach((line, k) => {
     const from = starts[k]
     const to = from + line.length
@@ -312,6 +319,12 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     }
     const l = line.trim()
     if (!l || l.startsWith('#')) return
+    if (auto && /^\s/.test(line)) {
+      auto.lines.push(l)
+      if (!parseAutoLine(auto, l)) bad()
+      return
+    }
+    auto = null
     const parts = words(l)
     if (!parts?.length || parts[0].quoted) return bad()
     const head = parts[0].text.toLowerCase()
@@ -385,6 +398,12 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const last = f.phases[f.phases.length - 1]
       if (last.mode !== 'turn') return bad()
       last.steps.push(label)
+      return
+    }
+    if (head === 'automation') {
+      if (!label || plain.length) return bad()
+      auto = newAutomation(label)
+      ;(out.automations ??= []).push(auto)
       return
     }
     if (head === 'color' || head === 'colour') {
@@ -533,6 +552,7 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
           t.h = num(sz[2])
         } else if (key === 'value' && /^-?\d+$/.test(kv![2])) t.value = Number(kv![2])
         else if (key === 'color' && loose) t.ref = `@${head}:${kv![2]}`
+        else if (key === 'name' && /^[\w-]+$/.test(kv![2])) t.name = kv![2]
         else return bad()
       }
       current().tokens.push(t)
@@ -913,7 +933,7 @@ function areaLines(a: TableArea): string[] {
     )
   }
   for (const t of a.tokens) {
-    const at = `${mm(t.x)},${mm(t.y)}`
+    const at = `${mm(t.x)},${mm(t.y)}${t.name ? ` name=${t.name}` : ''}`
     if (t.kind === 'note') {
       const color = t.ref.split(':')[1]
       lines.push(
@@ -980,6 +1000,8 @@ export function schemaSource(schema: TableSchema): string {
   const lines = [`players ${min === max ? min : `${min}-${max}`}`]
   if (schema.color) lines.push(`color ${schema.color}`)
   if (schema.flow) lines.push('', ...flowLines(schema.flow))
+  for (const a of schema.automations ?? [])
+    lines.push('', `automation${quoted(a.name)}`, ...a.lines.map((l) => `  ${l}`))
   for (const a of schema.areas) {
     lines.push('', `area ${a.kind}${quoted(a.label)}`, ...areaLines(a))
   }
