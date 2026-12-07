@@ -11203,6 +11203,14 @@ button.wide {
   stroke-width: 0.8;
 }
 
+.table-cell.table-snap-hot {
+  stroke-width: 1.2;
+}
+
+.table-cell.table-snap-hot.ok {
+  fill: rgb(46 160 90 / 45%);
+}
+
 .table-players {
   display: flex;
   align-items: center;

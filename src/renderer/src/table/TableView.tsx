@@ -197,21 +197,62 @@ type Gesture =
   | null
 
 /** L'occhio su una carta di cui qualcuno guarda la faccia nascosta */
+/** Chi sta guardando la faccia nascosta di un pezzo: nome e colore */
+interface Peeker {
+  name: string
+  color: string
+}
+
+/**
+ * L'occhio grande, al centro del pezzo, nel colore di chi guarda la sua faccia nascosta, con il suo
+ * nome sotto: tutti vedono che qualcuno sta sbirciando
+ */
 function EyeMark({
   x,
   y,
+  w,
+  h,
+  who,
   rotate = 0
 }: {
+  /** Centro del pezzo */
   x: number
   y: number
+  w: number
+  h: number
+  who: Peeker
   rotate?: number
 }): React.JSX.Element {
+  const r = Math.max(5, Math.min(w, h) * 0.32)
+  const ink = lightColor(who.color) ? '#1d1d1f' : '#fff'
   return (
-    <g transform={`rotate(${rotate}) translate(${x} ${y})`} style={{ pointerEvents: 'none' }}>
-      <circle cx={0} cy={0} r={5} fill="#ffd23f" stroke="#1d1d1f" strokeWidth={0.4} />
-      <text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontSize={6}>
-        👁
-      </text>
+    <g
+      transform={`rotate(${rotate}) translate(${x} ${y})`}
+      className="table-eye"
+      style={{ pointerEvents: 'none' }}
+    >
+      <circle cx={0} cy={0} r={r} fill={who.color} stroke="#1d1d1f" strokeWidth={r * 0.06} />
+      <path
+        d={`M${-r * 0.7} 0 Q0 ${-r * 0.62} ${r * 0.7} 0 Q0 ${r * 0.62} ${-r * 0.7} 0Z`}
+        fill={ink}
+      />
+      <circle cx={0} cy={0} r={r * 0.24} fill={who.color} />
+      {who.name && (
+        <text
+          x={0}
+          y={r + Math.max(2.5, r * 0.32)}
+          textAnchor="middle"
+          dominantBaseline="hanging"
+          fontSize={Math.max(3.5, r * 0.4)}
+          fontWeight={700}
+          fill={who.color}
+          stroke={ink}
+          strokeWidth={Math.max(0.3, r * 0.04)}
+          paintOrder="stroke"
+        >
+          {who.name}
+        </text>
+      )}
     </g>
   )
 }
@@ -291,7 +332,7 @@ const Piece = memo(function Piece({
   y: number
   selected: boolean
   rolled?: boolean
-  eye?: boolean
+  eye?: Peeker | null
   /** I testi scritti nelle caselle di questa carta */
   writes?: Record<string, string>
   sets: LoadedSet[]
@@ -393,7 +434,7 @@ const Piece = memo(function Piece({
           )}
         </g>
       </g>
-      {eye && <EyeMark x={-w / 2} y={-h / 2} rotate={-piece.rotate} />}
+      {eye && <EyeMark x={0} y={0} w={w} h={h} who={eye} rotate={-piece.rotate} />}
       {piece.locked && (
         <g transform={`rotate(${-piece.rotate})`}>
           <text
@@ -2183,7 +2224,9 @@ export default function TableView({
                     templates={templates}
                     project={meta}
                   />
-                  {eyes.has(p.id) && <EyeMark x={w - 6} y={6} />}
+                  {eyes.has(p.id) && (
+                    <EyeMark x={w / 2} y={ch / 2} w={w} h={ch} who={eyes.get(p.id)!} />
+                  )}
                 </g>
               )
             })}
@@ -3338,12 +3381,16 @@ export default function TableView({
     : state
       ? (pieceById(state, hovered ?? '') ?? chosen[0] ?? null)
       : null
-  // Maiusc non svela la faccia nascosta delle carte in mano agli altri
-  // un giocatore la vede solo per le carte della sua mano, l'osservatore mai
+  // Maiusc svela la faccia nascosta di ogni pezzo, sul tavolo o nella propria mano, ma non delle
+  // carte in mano agli altri né di ciò che sta in un'area coperta; l'osservatore non sbircia
   const peekFlip =
     flipPeek &&
     !otherPiece &&
-    (role === 'admin' || (player !== null && !!peek?.zone?.startsWith(`hand:${player}:`)))
+    !!peek &&
+    (role === 'admin' ||
+      (player !== null &&
+        (!peek.zone || peek.zone.startsWith(`hand:${player}:`)) &&
+        !inCovered(peek)))
   // guardare la faccia nascosta di una carta coperta resta nel registro: niente sbirciate di nascosto
   const peekedId = peekFlip && peek && !peek.faceUp && !genericOf(topCard(peek)) ? peek.id : null
   useEffect(() => {
@@ -3351,12 +3398,19 @@ export default function TableView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [peekedId])
   // l'occhio sulle carte guardate: mentre si guarda e per qualche secondo dopo
-  const [peeked, setPeeked] = useState<{ ids: string[]; n: number }>({ ids: [], n: 0 })
+  const [peeked, setPeeked] = useState<{ ids: [string, string][]; n: number }>({ ids: [], n: 0 })
   useEffect(() => {
     const fresh = actions.filter((a) => a.type === 'peek' && a.n > peeked.n)
     if (!fresh.length) return
     const n = actions[actions.length - 1].n
-    const start = setTimeout(() => setPeeked({ ids: fresh.map((a) => a.id), n }), 0)
+    const start = setTimeout(
+      () =>
+        setPeeked({
+          ids: fresh.map((a) => [(a as { id: string }).id, a.by ?? ''] as [string, string]),
+          n
+        }),
+      0
+    )
     const timer = setTimeout(() => setPeeked((r) => ({ ids: [], n: r.n })), 3000)
     return () => {
       clearTimeout(start)
@@ -3364,7 +3418,22 @@ export default function TableView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actions])
-  const eyes = new Set([...peeked.ids, ...(peekedId ? [peekedId] : [])])
+  /** Chi guarda: il nome e il colore del posto (grigio per chi non ha un posto) */
+  const peeker = (name: string): Peeker => {
+    const k = Array.from({ length: players }, (_, n) => n).find((n) => seatName(n) === name)
+    return { name, color: k === undefined ? '#5b5b63' : seatColor(k) }
+  }
+  const eyes = new Map<string, Peeker>([
+    ...peeked.ids.map(([id, by]) => [id, peeker(by)] as [string, Peeker]),
+    ...(peekedId
+      ? [
+          [
+            peekedId,
+            peeker(actions.findLast((a) => a.type === 'peek' && a.id === peekedId)?.by ?? you)
+          ] as [string, Peeker]
+        ]
+      : [])
+  ])
   const layers = useMemo(() => {
     const make = (which: 'background' | 'notes'): Layer[] =>
       (layout?.layers ?? []).flatMap((l) => {
@@ -4076,16 +4145,6 @@ export default function TableView({
                             height={c.h}
                             rx={2}
                           />
-                        ) : hot?.index === i ? (
-                          <rect
-                            key={i}
-                            className={`table-cell ${hot.ok ? 'ok' : 'no'}`}
-                            x={c.x}
-                            y={c.y}
-                            width={c.w}
-                            height={c.h}
-                            rx={2}
-                          />
                         ) : null
                       )}
                       {layout?.targets.map((c, i) => {
@@ -4120,7 +4179,7 @@ export default function TableView({
                             y={moving ? p.y + drag!.y - lead.y : shown.y}
                             selected={selected.includes(p.id) || stackHot === p.id}
                             rolled={rolled.ids.includes(p.id)}
-                            eye={eyes.has(p.id)}
+                            eye={eyes.get(p.id) ?? null}
                             sets={sets}
                             templates={templates}
                             project={meta}
@@ -4197,6 +4256,17 @@ export default function TableView({
                             onBlur={(e) => commitWriting(e.currentTarget.value)}
                           />
                         </foreignObject>
+                      )}
+                      {/* lo snap o la zona dove andrebbe il pezzo: sopra ai pezzi, che le plance non lo coprano */}
+                      {hot && !allTargets[hot.index]?.cell && (
+                        <rect
+                          className={`table-cell table-snap-hot ${hot.ok ? 'ok' : 'no'}`}
+                          x={allTargets[hot.index].x}
+                          y={allTargets[hot.index].y}
+                          width={allTargets[hot.index].w}
+                          height={allTargets[hot.index].h}
+                          rx={allTargets[hot.index].owner ? allTargets[hot.index].w / 2 : 2}
+                        />
                       )}
                       {gesture?.kind === 'box' && (
                         <rect
@@ -4308,7 +4378,9 @@ export default function TableView({
                           project={meta}
                         />
                       </g>
-                      {eyes.has(p.id) && <EyeMark x={bw - 6} y={6} />}
+                      {eyes.has(p.id) && (
+                        <EyeMark x={bw / 2} y={bh / 2} w={bw} h={bh} who={eyes.get(p.id)!} />
+                      )}
                     </svg>
                   )
                 })}
