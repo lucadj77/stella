@@ -530,22 +530,34 @@ export default function TableView({
     [start, actions, editing]
   )
   const you = t('table.you')
+  /** Chi fa le mosse: il giocatore con cui si guarda il tavolo (l'amministratore è il giocatore 1) */
+  const author = useRef<string | null>(null)
   const act = (body: TableActionBody): void => {
     // l'osservatore non tocca il tavolo
     if (lookOnly.current) return
     undone.current = []
     setActions((prev) => [
       ...prev,
-      { ...body, n: prev.length + 1, at: new Date().toISOString(), by: you } as TableAction
+      {
+        ...body,
+        n: prev.length + 1,
+        at: new Date().toISOString(),
+        by: author.current ?? you
+      } as TableAction
     ])
   }
   const lookOnly = useRef(false)
   /** Le azioni annullate con ⌘Z, da rifare con ⇧⌘Z (si perdono alla prima azione nuova) */
   const undone = useRef<TableAction[]>([])
   const undo = (): void => {
-    if (lookOnly.current || !actions.length) return
-    undone.current.push(actions[actions.length - 1])
-    setActions(actions.slice(0, -1))
+    // le note non si annullano: si toglie l'ultima mossa sul tavolo
+    let i = actions.length - 1
+    while (i >= 0 && actions[i].type === 'note') i--
+    if (lookOnly.current || i < 0) return
+    undone.current.push(actions[i])
+    setActions(
+      [...actions.slice(0, i), ...actions.slice(i + 1)].map((a, k) => ({ ...a, n: k + 1 }))
+    )
   }
   const redo = (): void => {
     const a = undone.current.pop()
@@ -798,6 +810,37 @@ export default function TableView({
   const [role, setRole] = useState<'admin' | 'observer' | number>('admin')
   const [seat, setSeat] = useState(0)
   const observer = role === 'observer'
+  /** Chi firma le note: il ruolo con cui si guarda il tavolo */
+  const noteAuthor =
+    role === 'admin'
+      ? you
+      : role === 'observer'
+        ? t('table.observer')
+        : t('table.seat', { n: role + 1 })
+  useEffect(() => {
+    author.current = noteAuthor
+  }, [noteAuthor])
+  const [noteText, setNoteText] = useState('')
+  const [noteShared, setNoteShared] = useState(false)
+  /** Una nota nel log, legata al momento: anche chi guarda soltanto può scriverne */
+  const addNote = (): void => {
+    const text = noteText.trim()
+    if (!text) return
+    undone.current = []
+    setActions((prev) => [
+      ...prev,
+      {
+        type: 'note',
+        id: '',
+        text,
+        shared: noteShared,
+        n: prev.length + 1,
+        at: new Date().toISOString(),
+        by: noteAuthor
+      } as TableAction
+    ])
+    setNoteText('')
+  }
   useEffect(() => {
     lookOnly.current = observer
   }, [observer])
@@ -937,7 +980,16 @@ export default function TableView({
       const before = p && inCovered(p)
       const q0 = pieceById(after, a.id)
       const hiddenMove = before || (q0 && inCovered(q0))
-      if (a.type === 'reveal') {
+      if (a.type === 'note') {
+        // una nota privata la vedono chi l'ha scritta e gli amministratori
+        if (a.shared || role === 'admin' || a.by === noteAuthor)
+          push(
+            t(a.shared ? 'table.move.noteShared' : 'table.move.notePrivate', {
+              who: a.by,
+              text: a.text
+            })
+          )
+      } else if (a.type === 'reveal') {
         push(
           t(a.shown ? 'table.move.reveal' : 'table.move.unreveal', {
             who: a.by,
@@ -1079,7 +1131,7 @@ export default function TableView({
     }
     return lines
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, actions, catalog, layout, covered])
+  }, [start, actions, catalog, layout, covered, role, noteAuthor])
   const log = useMemo(() => logEntries.map((e) => e.text), [logEntries])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
@@ -1098,6 +1150,8 @@ export default function TableView({
           return 'shuffle'
         case 'roll':
           return 'roll'
+        case 'note':
+          return 'note'
         default:
           return 'move'
       }
@@ -1115,7 +1169,9 @@ export default function TableView({
         time: e.a.at,
         player: e.a.by,
         action: kind(e.a),
-        text: e.text
+        ...(e.a.type === 'note' ? { note: e.a.text, shared: e.a.shared } : {}),
+        // il riassunto mette già il suo segno alle note
+        text: e.text.replace(/^📝 /, '')
       })),
       names: {},
       hands,
@@ -3542,6 +3598,35 @@ export default function TableView({
             {peek && !peekFlip && !genericOf(topCard(peek)) && peek.kind !== 'die' && (
               <div className="muted table-help">{t('table.peekHint')}</div>
             )}
+          </div>
+          <h3>{t('table.notes')}</h3>
+          <div className="table-notes">
+            <textarea
+              value={noteText}
+              rows={2}
+              placeholder={t('table.notePlaceholder')}
+              onChange={(e) => setNoteText(e.target.value)}
+              onKeyDown={(e) => {
+                e.stopPropagation()
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault()
+                  addNote()
+                }
+              }}
+            />
+            <div className="table-notes-row">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={noteShared}
+                  onChange={(e) => setNoteShared(e.target.checked)}
+                />
+                {t('table.noteShared')}
+              </label>
+              <button onClick={addNote} disabled={!noteText.trim()}>
+                {t('table.noteAdd')} (⌘↵ / Ctrl+↵)
+              </button>
+            </div>
           </div>
           <h3>{t('table.log')}</h3>
           {log.length === 0 && <p className="muted">{t('table.noMoves')}</p>}

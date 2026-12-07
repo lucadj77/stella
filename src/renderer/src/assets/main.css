@@ -11570,3 +11570,16 @@ button.wide {
   stroke-width: 0.8px;
   pointer-events: none;
 }
+.table-notes textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+}
+.table-notes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}

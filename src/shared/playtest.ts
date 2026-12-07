@@ -919,7 +919,15 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push(`## ${T.notes}`, '')
     for (const a of notes) {
       const kind =
-        a.action === 'notebook' ? T.kindNotebook : a.shared ? T.kindShared : T.kindPrivate
+        a.action === 'notebook'
+          ? T.kindNotebook
+          : r.table
+            ? a.shared
+              ? T.kindSharedTable
+              : T.kindPrivateTable
+            : a.shared
+              ? T.kindShared
+              : T.kindPrivate
       L.push(
         `- **${clock(a.time, false)} ${a.player ? disp(a.player) : '—'}** (${kind}): ${escapeMd(a.note ?? '')} [${T.goTo(a.n)}](#${T.anchor}-${a.n})`
       )
@@ -1044,6 +1052,8 @@ const TEXT = {
     kindNotebook: 'notebook',
     kindShared: 'chat, condivisa',
     kindPrivate: 'chat, privata',
+    kindSharedTable: 'condivisa',
+    kindPrivateTable: 'privata',
     goTo: (n: number) => `vai alla mossa ${n}`,
     anchor: 'mossa',
     moves: 'Mosse',
@@ -1141,6 +1151,8 @@ const TEXT = {
     kindNotebook: 'notebook',
     kindShared: 'chat, shared',
     kindPrivate: 'chat, private',
+    kindSharedTable: 'shared',
+    kindPrivateTable: 'private',
     goTo: (n: number) => `go to move ${n}`,
     anchor: 'move',
     moves: 'Moves',

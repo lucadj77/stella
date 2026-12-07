@@ -192,6 +192,11 @@ export type TableAction = ActionHead &
     | { type: 'remove'; id: string }
     /** Un segnalino di testo con una misura nuova (mm) e il centro nuovo */
     | { type: 'resize'; id: string; w: number; h: number; x: number; y: number }
+    /**
+     * Una nota di chi prova il gioco, legata a questo momento della partita: privata (la vedono chi
+     * l'ha scritta e gli amministratori) o condivisa con il tavolo. Non cambia il tavolo; `id` vuoto
+     */
+    | { type: 'note'; id: string; text: string; shared: boolean }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
     | { type: 'write'; id: string; text: string }
   )
@@ -458,6 +463,7 @@ export function moveEach(
 
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
+  if (a.type === 'note') return s
   if (a.type === 'reveal') {
     const now = (s.revealed ?? []).filter((k) => k !== a.id)
     return { ...s, revealed: a.shown ? [...now, a.id] : now }
@@ -495,7 +501,7 @@ export function applyAction(s: TableState, a: TableAction): TableState {
 }
 
 function applyPieceAction(s: TableState, a: TableAction): TableState {
-  if (a.type === 'reveal' || a.type === 'write') return s
+  if (a.type === 'reveal' || a.type === 'write' || a.type === 'note') return s
   if (a.type === 'spawn') {
     if (s.pieces.some((p) => p.id === a.id)) return s
     const n = Number(a.id.replace(/^p/, ''))
