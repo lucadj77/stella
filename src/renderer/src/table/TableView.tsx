@@ -1,6 +1,8 @@
 import {
   autoReady,
   runAutomation,
+  placeEvents,
+  watchesPlaces,
   blockedBy,
   triggered,
   turnEvents,
@@ -649,6 +651,11 @@ export default function TableView({
   const act = (body: TableActionBody): void => {
     // l'osservatore non tocca il tavolo
     if (lookOnly.current) return
+    // con automazioni che guardano i posti (on enter @…), la mossa passa da loro
+    if (watchesPlaces(layout?.automations) && body.type !== 'note') {
+      void runChain(body, null)
+      return
+    }
     undone.current = []
     setActions((prev) => [
       ...prev,
@@ -741,8 +748,17 @@ export default function TableView({
         return
       }
     }
+    const was0 = st
     if (body) add(body)
     const queue = body && st.flow && world ? turnEvents(st.flow, before, st.turn) : []
+    // chi ha mosso, per i posti comuni quando non c'è un giocatore di turno
+    const moverSeat = Array.from({ length: players }, (_, n) => n).find((n) => seatName(n) === by)
+    const mover = moverSeat ?? null
+    const placed = (from: TableState): void => {
+      if (world && body?.type !== 'turn')
+        queue.push(...placeEvents(autos, from, st, world, players, mover))
+    }
+    if (body) placed(was0)
     const shown: string[] = []
     let runs = 0
     /** Esegue un'automazione; false = non ha fatto niente */
@@ -766,6 +782,7 @@ export default function TableView({
       if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
       runs++
       const was = st.turn
+      const wasState = st
       add({
         type: 'auto',
         id: '',
@@ -778,6 +795,8 @@ export default function TableView({
       shown.push(...run.messages)
       // un'automazione che manda avanti il turno fa scattare le altre
       if (st.flow && st.turn !== was) queue.push(...turnEvents(st.flow, was, st.turn))
+      // e quelle che guardano i posti che ha cambiato
+      if (world) queue.push(...placeEvents(autos, wasState, st, world, players, mover))
       return true
     }
     if (pressed && !(await fire(pressed.auto, pressed.seat, true))) {

@@ -1,4 +1,4 @@
-import { TRIGGERS, type AutoCond } from '../../../shared/tableAuto'
+import { PLACE_TRIGGERS, TRIGGERS, type AutoCond } from '../../../shared/tableAuto'
 import {
   automationFrom,
   blankForm,
@@ -388,8 +388,11 @@ export default function FlowPanel({
                   value: x,
                   label: t(`table.flow.trigger.${x}`)
                 }))}
-                onChange={(v) => change({ trigger: v as LineForm['trigger'], name: undefined })}
+                onChange={(v) =>
+                  change({ trigger: v as LineForm['trigger'], name: undefined, ref: undefined })
+                }
               />
+              {f.trigger && PLACE_TRIGGERS.includes(f.trigger) && place('ref')}
               {named && (
                 <Pick
                   value={f.name ?? ''}

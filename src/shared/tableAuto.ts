@@ -25,7 +25,14 @@ export type TriggerKind =
   | 'phase.end'
   | 'step.start'
   | 'step.end'
+  | 'enter'
+  | 'leave'
+  | 'counter'
+  | 'deck.empty'
   | 'button'
+
+/** I trigger che guardano un posto o un pezzo (`on enter @mercato`) */
+export const PLACE_TRIGGERS: TriggerKind[] = ['enter', 'leave', 'counter', 'deck.empty']
 
 export const TRIGGERS: TriggerKind[] = [
   'game.start',
@@ -38,6 +45,10 @@ export const TRIGGERS: TriggerKind[] = [
   'phase.end',
   'step.start',
   'step.end',
+  'enter',
+  'leave',
+  'counter',
+  'deck.empty',
   'button'
 ]
 
@@ -45,6 +56,8 @@ export interface Trigger {
   kind: TriggerKind
   /** Per fasi e passi: quale (vuoto = tutti) */
   name?: string
+  /** enter, leave, counter, deck.empty: il posto o il pezzo (`@nome`) */
+  ref?: string
 }
 
 type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
@@ -124,7 +137,13 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   }
   if (head === 'on') {
     const kind = free[0]?.toLowerCase() as TriggerKind
-    if (!TRIGGERS.includes(kind) || free.length !== 1 || Object.keys(opts).length) return false
+    if (!TRIGGERS.includes(kind) || Object.keys(opts).length) return false
+    if (PLACE_TRIGGERS.includes(kind)) {
+      if (free.length !== 2 || !REF.test(free[1]) || text !== undefined) return false
+      a.on.push({ kind, ref: free[1] })
+      return true
+    }
+    if (free.length !== 1) return false
     a.on.push({ kind, ...(text ? { name: text } : {}) })
     return true
   }
@@ -224,6 +243,8 @@ export interface TurnEvent {
   name?: string
   /** Il giocatore di cui si parla (turno, passo) o quello di turno */
   seat: number | null
+  /** enter, leave, counter, deck.empty: il posto o il pezzo dell'automazione */
+  ref?: string
 }
 
 /** I momenti tra un punto della partita e il successivo, nell'ordine in cui accadono */
@@ -291,7 +312,11 @@ export function turnEvents(
 
 /** Le automazioni che scattano in quel momento, nell'ordine dello schema */
 export const triggered = (autos: Automation[], ev: TurnEvent): Automation[] =>
-  autos.filter((a) => a.on.some((o) => o.kind === ev.kind && (!o.name || o.name === ev.name)))
+  autos.filter((a) =>
+    a.on.some(
+      (o) => o.kind === ev.kind && (!o.name || o.name === ev.name) && (!o.ref || o.ref === ev.ref)
+    )
+  )
 
 /**
  * Se un passaggio di turno è vietato: un'automazione con `block` che scatta alla fine del momento
@@ -447,6 +472,81 @@ export const autoReady = (
   world: AutoWorld,
   seat: number | null
 ): boolean => a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, c.value))
+
+// ——— cosa succede nei posti ———
+
+/** Quanti pezzi (le carte di un mazzo una per una) ci sono in un posto, e quali */
+function contents(s: TableState, place: AutoPlace | null): { ids: Set<string>; units: number } {
+  const ps = !place
+    ? []
+    : place.kind === 'piece'
+      ? s.pieces.filter((p) => p.name === place.name && !p.zone)
+      : s.pieces.filter((p) =>
+          place.kind === 'cells' ? place.cells.some((c) => inBox(p, c)) : inBox(p, place.box)
+        )
+  return {
+    ids: new Set(ps.map((p) => p.id)),
+    units: ps.reduce((n, p) => n + (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length), 0)
+  }
+}
+
+/**
+ * I momenti che una mossa fa scattare nei posti delle automazioni: un pezzo entrato o uscito
+ * (`enter`, `leave`), un segnalino cambiato (`counter`), un mazzo finito (`deck.empty`). Per un posto
+ * di un giocatore, il momento è suo; per uno comune, di chi è di turno (se no di chi ha mosso).
+ */
+export function placeEvents(
+  autos: Automation[],
+  was: TableState,
+  now: TableState,
+  world: AutoWorld,
+  players: number,
+  mover: number | null
+): TurnEvent[] {
+  if (was.pieces === now.pieces) return []
+  const out: TurnEvent[] = []
+  const common = now.turn?.active ?? mover
+  const seen = new Set<string>()
+  for (const a of autos)
+    for (const o of a.on) {
+      if (!o.ref || !PLACE_TRIGGERS.includes(o.kind)) continue
+      const key = `${o.kind} ${o.ref}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      // ogni posto diverso una volta: quello di ogni giocatore, o quello comune
+      const places = new Map<string, { place: AutoPlace; seat: number | null }>()
+      for (let seat = 0; seat < Math.max(1, players); seat++) {
+        const place = world.place(o.ref, seat)
+        if (!place) continue
+        const id = JSON.stringify(place)
+        const shared = places.get(id)
+        if (shared) shared.seat = common
+        else places.set(id, { place, seat })
+      }
+      for (const { place, seat } of places.values()) {
+        let fired: boolean
+        if (o.kind === 'enter' || o.kind === 'leave') {
+          const before = contents(was, place)
+          const after = contents(now, place)
+          fired =
+            o.kind === 'enter'
+              ? [...after.ids].some((id) => !before.ids.has(id)) || after.units > before.units
+              : [...before.ids].some((id) => !after.ids.has(id)) || after.units < before.units
+        } else if (o.kind === 'counter') {
+          const name = place.kind === 'piece' ? place.name : null
+          const v = (st: TableState): number | undefined =>
+            st.pieces.find((p) => p.name === name)?.value
+          fired = !!name && v(was) !== v(now)
+        } else fired = !!deckOf(was, place) && !deckOf(now, place)
+        if (fired) out.push({ kind: o.kind, ref: o.ref, seat })
+      }
+    }
+  return out
+}
+
+/** Le automazioni hanno trigger sui posti: ogni mossa va controllata */
+export const watchesPlaces = (autos: Automation[] | undefined): boolean =>
+  !!autos?.some((a) => a.on.some((o) => PLACE_TRIGGERS.includes(o.kind)))
 
 /** Un ordine a caso di n elementi (Fisher-Yates) */
 function shuffled(n: number, random: (n: number) => number): number[] {

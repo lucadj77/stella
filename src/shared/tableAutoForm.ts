@@ -3,6 +3,7 @@
 // Il testo resta il formato salvato: l'editor non fa altro che scriverlo.
 
 import {
+  PLACE_TRIGGERS,
   newAutomation,
   parseAutoLine,
   type AutoCond,
@@ -83,7 +84,13 @@ export function blankForm(kind: LineKind): LineForm {
 export function lineForm(line: string): LineForm | null {
   const a = newAutomation('')
   if (!parseAutoLine(a, line)) return null
-  if (a.on.length) return { kind: 'on', trigger: a.on[0].kind, name: a.on[0].name }
+  if (a.on.length)
+    return {
+      kind: 'on',
+      trigger: a.on[0].kind,
+      name: a.on[0].name,
+      ...(a.on[0].ref ? { ref: a.on[0].ref } : {})
+    }
   if (a.ask) return { kind: 'ask' }
   if (a.conds.length) {
     const c = a.conds[0]
@@ -127,7 +134,8 @@ export function formLine(f: LineForm): string {
   switch (f.kind) {
     case 'on':
       parts.push('on', f.trigger ?? 'turn.start')
-      if (f.name) parts.push(q(f.name))
+      if (f.trigger && PLACE_TRIGGERS.includes(f.trigger)) parts.push(at(f.ref) || '@')
+      else if (f.name) parts.push(q(f.name))
       break
     case 'ask':
       parts.push('ask')

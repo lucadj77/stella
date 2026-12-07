@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { parseScoreLine, scoreLine, scoreSheet, type ScoreWorld } from '../tableScore'
 import { applyAction, type TableAction, type TablePiece, type TableState } from '../table'
-import { newAutomation, parseAutoLine, autoReady, type AutoWorld } from '../tableAuto'
+import {
+  autoReady,
+  newAutomation,
+  parseAutoLine,
+  placeEvents,
+  watchesPlaces,
+  type AutoWorld
+} from '../tableAuto'
 import { parseTableSchema, schemaSource } from '../tableSchema'
 
 const piece = (id: string, x: number, y: number, over: Partial<TablePiece> = {}): TablePiece => ({
@@ -158,5 +165,51 @@ describe('punteggi del tavolo', () => {
     }
     expect(autoReady(a, state, w, 0)).toBe(true)
     expect(autoReady(a, state, w, 1)).toBe(false)
+  })
+})
+
+describe('trigger sui posti', () => {
+  const w: AutoWorld = {
+    place: (ref, seat) =>
+      ref === '@mercato'
+        ? { kind: 'cells', cells: [box(0, 200, 50, 50)] }
+        : ref === '@fama'
+          ? { kind: 'piece', name: `fama#${seat}` }
+          : ref === '@pesca'
+            ? { kind: 'piece', name: 'pesca', home: { x: 300, y: 300 } }
+            : null,
+    hands: () => [],
+    random: () => 0
+  }
+  const autos = [newAutomation('A'), newAutomation('B'), newAutomation('C'), newAutomation('D')]
+  expect(parseAutoLine(autos[0], 'on enter @mercato')).toBe(true)
+  expect(parseAutoLine(autos[1], 'on leave @mercato')).toBe(true)
+  expect(parseAutoLine(autos[2], 'on counter @fama')).toBe(true)
+  expect(parseAutoLine(autos[3], 'on deck.empty @pesca')).toBe(true)
+  const head = { n: 1, at: '', by: 'A' }
+  const s0: TableState = {
+    ...state,
+    pieces: [...state.pieces, piece('d1', 300, 300, { name: 'pesca', faceUp: false })]
+  }
+
+  it('legge le righe', () => {
+    expect(autos[0].on).toEqual([{ kind: 'enter', ref: '@mercato' }])
+    expect(parseAutoLine(newAutomation('x'), 'on enter')).toBe(false)
+    expect(parseAutoLine(newAutomation('x'), 'on turn.start @x')).toBe(false)
+  })
+
+  it('entra, esce, segnalino, mazzo finito', () => {
+    const kinds = (a: TableState, b: TableState): string[] =>
+      placeEvents(autos, a, b, w, 2, 0).map((e) => `${e.kind}:${e.seat}`)
+    const moved = applyAction(s0, { ...head, type: 'move', id: 'p1', x: 20, y: 210 } as TableAction)
+    expect(kinds(s0, moved)).toEqual(['enter:0'])
+    const out = applyAction(s0, { ...head, type: 'move', id: 'p6', x: 120, y: 120 } as TableAction)
+    expect(kinds(s0, out)).toEqual(['leave:0'])
+    const c = applyAction(s0, { ...head, type: 'count', id: 'c2', value: 5 } as TableAction)
+    expect(kinds(s0, c)).toEqual(['counter:1'])
+    const taken = applyAction(s0, { ...head, type: 'move', id: 'd1', x: 400, y: 400 } as TableAction)
+    expect(kinds(s0, taken)).toEqual(['deck.empty:0'])
+    expect(watchesPlaces(autos)).toBe(true)
+    expect(watchesPlaces([])).toBe(false)
   })
 })
