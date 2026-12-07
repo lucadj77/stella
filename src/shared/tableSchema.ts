@@ -9,6 +9,7 @@ import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup
 import type { TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
 import { hexHeight, newSnapGrid, type SnapGrid } from './tableGrid'
+import { parseScoreLine, scoreLine, type TableScore } from './tableScore'
 
 export const TABLE_FENCE = 'table'
 
@@ -101,6 +102,8 @@ export interface TableToken {
   h?: number
   /** `name=`: come le automazioni lo richiamano (`counter @punti +1`) */
   name?: string
+  /** counter: mostra il punteggio totale del giocatore della sua area (`score`) */
+  score?: boolean
 }
 
 /**
@@ -212,6 +215,8 @@ export interface TableSchema {
   flow?: TableFlow
   /** Le automazioni (`automation "nome"` con le righe rientrate sotto) */
   automations?: Automation[]
+  /** Le righe dei punteggi (`score "Etichetta" =formula|manual`), nell'ordine del foglio */
+  scores?: TableScore[]
   areas: TableArea[]
   /** Righe che non si capiscono */
   bad: { from: number; to: number }[]
@@ -363,6 +368,13 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       return
     }
     auto = null
+    // la formula di un punteggio può avere virgolette e spazi: si legge intera
+    if (/^score(\s|$)/i.test(l)) {
+      const sc = parseScoreLine(l)
+      if (!sc) return bad()
+      ;(out.scores ??= []).push(sc)
+      return
+    }
     const parts = words(l)
     if (!parts?.length || parts[0].quoted) return bad()
     const head = parts[0].text.toLowerCase()
@@ -591,6 +603,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       t.x = num(p[1])
       t.y = num(p[2])
       for (const o of more) {
+        if (head === 'counter' && o.toLowerCase() === 'score') {
+          t.score = true
+          continue
+        }
         const kv = /^([a-z]+)=(.+)$/i.exec(o)
         const key = kv?.[1].toLowerCase()
         const sz = key === 'size' && head === 'note' ? MM_SIZE.exec(kv![2]) : null
@@ -1097,7 +1113,7 @@ function areaLines(a: TableArea): string[] {
     } else if (t.kind === 'counter') {
       const color = t.ref.split(':')[1]
       lines.push(
-        `counter ${at}${t.value ? ` value=${t.value}` : ''}${color ? ` color=${color}` : ''}${quoted(t.label)}`
+        `counter ${at}${t.value ? ` value=${t.value}` : ''}${color ? ` color=${color}` : ''}${t.score ? ' score' : ''}${quoted(t.label)}`
       )
     } else if (t.kind === 'die') {
       const ref = t.ref.startsWith('@')
@@ -1155,6 +1171,7 @@ export function schemaSource(schema: TableSchema): string {
   const lines = [`players ${min === max ? min : `${min}-${max}`}`]
   if (schema.color) lines.push(`color ${schema.color}`)
   if (schema.flow) lines.push('', ...flowLines(schema.flow))
+  if (schema.scores?.length) lines.push('', ...schema.scores.map(scoreLine))
   for (const a of schema.automations ?? [])
     lines.push('', `automation${quoted(a.name)}`, ...a.lines.map((l) => `  ${l}`))
   for (const a of schema.areas) {

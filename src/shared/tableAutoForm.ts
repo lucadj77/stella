@@ -40,7 +40,7 @@ export interface LineForm {
   kind: LineKind
   /** on */
   trigger?: TriggerKind
-  /** on: la fase o il passo; deal: la mano; message/log/block: il testo */
+  /** on: la fase o il passo; deal: la mano; message/log/block: il testo; if score: la riga */
   name?: string
   /** if */
   subject?: AutoCond['subject']
@@ -87,7 +87,14 @@ export function lineForm(line: string): LineForm | null {
   if (a.ask) return { kind: 'ask' }
   if (a.conds.length) {
     const c = a.conds[0]
-    return { kind: 'if', subject: c.subject, ref: c.ref, cmp: c.cmp, value: c.value }
+    return {
+      kind: 'if',
+      subject: c.subject,
+      ref: c.ref,
+      cmp: c.cmp,
+      value: c.value,
+      ...(c.label !== undefined ? { name: c.label } : {})
+    }
   }
   const st = a.steps[0]
   if (!st) return null
@@ -128,6 +135,7 @@ export function formLine(f: LineForm): string {
     case 'if':
       parts.push('if', f.subject ?? 'round')
       if (f.subject && COND_REF.includes(f.subject)) parts.push(at(f.ref) || '@')
+      if (f.subject === 'score' && f.name) parts.push(q(f.name))
       if (f.subject !== 'empty') parts.push(f.cmp ?? '>', String(f.value ?? 0))
       break
     case 'refill':

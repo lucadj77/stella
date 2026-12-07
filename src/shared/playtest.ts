@@ -763,6 +763,14 @@ export interface PlaytestRecord {
   table?: string
   /** Tavolo di Stella: nome del giocatore → il suo colore (chip nel riassunto) */
   colors?: Record<string, string>
+  /** Tavolo di Stella: il foglio dei punteggi alla fine (giocatori nell'ordine dei posti) */
+  scores?: PlaytestScores
+}
+
+export interface PlaytestScores {
+  players: string[]
+  rows: { label: string; values: (number | null)[] }[]
+  totals: number[]
 }
 
 /** Mosse complete: eventi, pagine del notebook scritte durante la prova, carte rimaste in mano */
@@ -861,7 +869,8 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     game: r.game,
     table: r.table ? `Stella: ${r.table}` : 'Tabletop Simulator',
     recorder,
-    players: r.names
+    players: r.names,
+    ...(r.scores ? { scores: r.scores } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
   return [head, ...r.actions, end].map((x) => JSON.stringify(x)).join('\n') + '\n'
@@ -921,6 +930,23 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push(`| ${cells.join(' | ')} |`)
   }
   L.push('')
+  if (r.scores?.rows.length) {
+    const sc = r.scores
+    L.push(`## ${T.scores}`, '')
+    L.push(
+      `|  | ${sc.players.map(escapeMd).join(' | ')} |`,
+      `| --- | ${sc.players.map(() => '---:').join(' | ')} |`
+    )
+    for (const row of sc.rows)
+      L.push(
+        `| ${escapeMd(row.label)} | ${row.values.map((v) => (v === null ? '–' : v)).join(' | ')} |`
+      )
+    const best = Math.max(...sc.totals)
+    L.push(
+      `| **${T.total}** | ${sc.totals.map((v) => (v === best ? `**${v}**` : v)).join(' | ')} |`,
+      ''
+    )
+  }
   const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
   if (notes.length) {
     L.push(`## ${T.notes}`, '')
@@ -1048,6 +1074,8 @@ const TEXT = {
     info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
       `Registrato da Stella ${table ? `sul tavolo di gioco «${table}»` : 'su Tabletop Simulator'}, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
     inShort: 'In breve',
+    scores: 'Punteggi',
+    total: 'Totale',
     colPlayer: 'Giocatore',
     colDraws: 'Pescate',
     colMoves: 'Spostamenti',
@@ -1147,6 +1175,8 @@ const TEXT = {
     info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
       `Recorded by Stella ${table ? `on the game table «${table}»` : 'on Tabletop Simulator'}, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
     inShort: 'At a glance',
+    scores: 'Scores',
+    total: 'Total',
     colPlayer: 'Player',
     colDraws: 'Draws',
     colMoves: 'Moves',

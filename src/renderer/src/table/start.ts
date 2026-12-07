@@ -1,3 +1,4 @@
+import type { TableScore } from '../../../shared/tableScore'
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { Automation } from '../../../shared/tableAuto'
 import type { SnapGrid } from '../../../shared/tableGrid'
@@ -294,7 +295,8 @@ export function tokenInit(
       rotate: 0,
       faceUp: true,
       value: t.value,
-      ...(t.label ? { label: t.label } : {})
+      ...(t.label ? { label: t.label } : {}),
+      ...(t.score ? { score: true } : {})
     }
   }
   if (t.kind === 'note') {
@@ -437,6 +439,8 @@ export interface GameLayout {
   players?: number
   /** Le automazioni dello schema */
   automations?: Automation[]
+  /** Le righe dei punteggi dello schema */
+  scores?: TableScore[]
   /** I pulsanti, con il posto dell'area in cui stanno (null = area comune) */
   buttons?: (TableButton & { seat: number | null; frame?: number })[]
   /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
@@ -521,7 +525,8 @@ export function layoutTable(
     area: { x: 0, y: 0, w: 0, h: 0 },
     ...(schema.color ? { color: schema.color } : {}),
     ...(schema.flow ? { flow: schema.flow, players } : {}),
-    ...(schema.automations?.length ? { automations: schema.automations } : {})
+    ...(schema.automations?.length ? { automations: schema.automations } : {}),
+    ...(schema.scores?.length ? { scores: schema.scores } : {})
   }
   // il riquadro di ogni area nelle sue coordinate
   const bounds = schema.areas.map((raw) => {

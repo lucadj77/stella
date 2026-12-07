@@ -12,6 +12,7 @@ import TurnBar from './TurnBar'
 import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
 import { gridPath, snapToGrid } from '../../../shared/tableGrid'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
+import { scoreKey, scoreSheet, type ScoreSheet, type ScoreWorld } from '../../../shared/tableScore'
 import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
 import {
@@ -21,7 +22,7 @@ import {
   type PlaytestActionKind,
   type PlaytestRecord
 } from '../../../shared/playtest'
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
@@ -660,8 +661,8 @@ export default function TableView({
     ])
   }
   /** I posti nominati dello schema per le automazioni: griglie, zone, mazzi, mani */
-  const world = useMemo<AutoWorld | null>(() => {
-    if (!layout?.automations?.length) return null
+  const placesWorld = useMemo<AutoWorld | null>(() => {
+    if (!layout?.automations?.length && !layout?.scores?.length) return null
     const box = (tg: TableTarget): AutoBox => ({
       x: tg.x,
       y: tg.y,
@@ -712,6 +713,8 @@ export default function TableView({
     pressed: { auto: Automation; seat: number | null } | null
   ): Promise<void> => {
     if (lookOnly.current || !state) return
+    // le condizioni `if score` leggono il foglio dei punteggi sullo stato di quel momento
+    const world: AutoWorld | null = placesWorld && { ...placesWorld, score: scoreOf }
     const by = author.current ?? you
     const at = new Date().toISOString()
     const out: TableAction[] = []
@@ -1133,6 +1136,51 @@ export default function TableView({
     }
     return out
   }, [sets, templates])
+  // ——— i punteggi (`score` nello schema) ———
+  /** Quello che le formule dei punteggi leggono: posti, aree dei giocatori, colonne, tag */
+  const scoreWorld = useMemo<ScoreWorld | null>(() => {
+    if (!layout?.scores?.length || !placesWorld) return null
+    const columns = new Map<string, Map<string, number>>()
+    for (const set of sets)
+      if (set.data)
+        columns.set(
+          set.name,
+          new Map(set.data.headers.map((h, k) => [h.trim().toLowerCase(), k] as [string, number]))
+        )
+    return {
+      place: (ref, seat) => placesWorld.place(ref, seat),
+      areas: (seat) =>
+        layout.frames
+          .filter((f) => f.seat === seat)
+          .map((f) => ({ ...f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, rotate: 0 })),
+      field: (card, column) => {
+        const k = columns.get(card.set)?.get(column.trim().toLowerCase())
+        if (k === undefined) return undefined
+        return sets.find((x) => x.name === card.set)?.data?.rows[card.row - 1]?.[k]
+      },
+      tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? []
+    }
+  }, [layout, placesWorld, sets, tagTable])
+  const sheetOf = useCallback(
+    (s: TableState): ScoreSheet | null =>
+      layout?.scores?.length && scoreWorld
+        ? scoreSheet(layout.scores, s, scoreWorld, players)
+        : null,
+    [layout, scoreWorld, players]
+  )
+  const sheet = useMemo(() => (state ? sheetOf(state) : null), [state, sheetOf])
+  /** Il punteggio di un giocatore in uno stato: una riga del foglio o il totale */
+  const scoreOf = (s: TableState, seatN: number, label?: string): number => {
+    const sh = sheetOf(s)
+    if (!sh) return 0
+    if (label === undefined) return sh.totals[seatN] ?? 0
+    return sh.rows.find((r) => r.label === label)?.values[seatN] ?? 0
+  }
+  /** Il posto dell'area in cui sta un pezzo (null = comune o fuori) */
+  const seatAt = (p: TablePiece): number | null =>
+    layout?.frames.find(
+      (f) => f.seat !== null && p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h
+    )?.seat ?? null
   /** Le caselle date dagli snap point delle carte scoperte sul tavolo: si muovono con loro */
   const boardTargets = ((): TableTarget[] => {
     if (!state || !snapTable.size) return []
@@ -1593,6 +1641,15 @@ export default function TableView({
             ? t('table.move.write', { who: a.by, text: a.text, where })
             : t('table.move.erase', { who: a.by, where })
         )
+      } else if (a.type === 'score') {
+        const k = a.id.lastIndexOf(':')
+        const label = a.id.slice(0, k)
+        const whose = seatName(Number(a.id.slice(k + 1)))
+        push(
+          a.value === null
+            ? t('table.move.scoreErase', { who: a.by, label, player: whose })
+            : t('table.move.score', { who: a.by, label, player: whose, value: a.value })
+        )
       } else if (a.type === 'write' && !p) {
         const c = cellOf(a.id)
         const f =
@@ -1765,7 +1822,16 @@ export default function TableView({
       table: sourceName(source),
       colors: Object.fromEntries(
         Array.from({ length: players }, (_, n) => [seatName(n), seatColor(n)])
-      )
+      ),
+      ...(sheet
+        ? {
+            scores: {
+              players: sheet.totals.map((_, n) => seatName(n)),
+              rows: sheet.rows.map((r) => ({ label: r.label, values: r.values })),
+              totals: sheet.totals
+            }
+          }
+        : {})
     }
     const name = playtestName(project.file.name, new Date(actions[0].at))
     const md = playtestMarkdown(record, `${name}.jsonl`, lang === 'it' ? 'it' : 'en')
@@ -1899,6 +1965,24 @@ export default function TableView({
   })
 
   const [notes, setNotes] = useState(false)
+  /** Il foglio dei punteggi aperto; si apre da solo a fine partita */
+  const [scoresOpen, setScoresOpen] = useState(false)
+  const ended = !!state?.turn?.ended
+  const [seenEnded, setSeenEnded] = useState(ended)
+  if (seenEnded !== ended) {
+    setSeenEnded(ended)
+    if (ended && sheet) setScoresOpen(true)
+  }
+  /** Scrive un punteggio a mano (chi guarda soltanto non può) */
+  const writeScore = (label: string, seatN: number, raw: string): void => {
+    const v = raw.trim() === '' ? null : Number(raw.replace(',', '.'))
+    if (v !== null && !Number.isFinite(v)) return
+    const id = scoreKey(label, seatN)
+    if ((state?.scores?.[id] ?? null) === v) return
+    act({ type: 'score', id, value: v })
+  }
+  /** Chi può scrivere i punteggi a mano di un posto: l'amministratore o quel giocatore */
+  const canScore = (seatN: number): boolean => !observer && (player === null || player === seatN)
   // ——— mani: si vede quella del posto scelto (per ora chi gioca guarda un posto alla volta) ———
   const seatHands = (layout?.hands ?? []).filter((h) => h.seat === viewSeat)
   const [handTab, setHandTab] = useState(0)
@@ -3775,6 +3859,16 @@ export default function TableView({
           </span>
         )}
         <span className="spacer" />
+        {sheet && (
+          <button
+            aria-pressed={scoresOpen}
+            className={scoresOpen ? 'active' : undefined}
+            onClick={() => setScoresOpen((v) => !v)}
+            title={t('table.score.hint')}
+          >
+            {t('table.score.button')}
+          </button>
+        )}
         {anyNotes && (
           <button
             aria-pressed={notes}
@@ -3799,6 +3893,77 @@ export default function TableView({
       </header>
       {saved && (
         <div className="banner info lab-notice">{t('table.schemaSaved', { name: saved })}</div>
+      )}
+      {scoresOpen && sheet && (
+        <section className="table-scores" aria-label={t('table.score.title')}>
+          <header>
+            <strong>{t(ended ? 'table.score.final' : 'table.score.title')}</strong>
+            <button onClick={() => setScoresOpen(false)} title={t('table.close')}>
+              ✕
+            </button>
+          </header>
+          <table>
+            <thead>
+              <tr>
+                <th />
+                {sheet.totals.map((_, k) => (
+                  <th key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
+                    <span className="table-score-seat">{seatName(k)}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sheet.rows.map((r) => (
+                <tr key={r.label}>
+                  <th scope="row">
+                    {r.label}
+                    {r.error && (
+                      <span className="table-score-error" title={r.error}>
+                        {' '}
+                        ⚠
+                      </span>
+                    )}
+                  </th>
+                  {r.values.map((v, k) => (
+                    <td key={k}>
+                      {r.manual && canScore(k) && replayAt === null ? (
+                        <input
+                          key={`${r.label}:${k}:${v ?? ''}`}
+                          type="number"
+                          defaultValue={v ?? ''}
+                          aria-label={`${r.label} · ${seatName(k)}`}
+                          onKeyDown={(e) => {
+                            e.stopPropagation()
+                            if (e.key === 'Enter') e.currentTarget.blur()
+                          }}
+                          onBlur={(e) => writeScore(r.label, k, e.currentTarget.value)}
+                        />
+                      ) : (
+                        (v ?? '–')
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">{t('table.score.total')}</th>
+                {sheet.totals.map((v, k) => (
+                  <td
+                    key={k}
+                    className={
+                      ended && v === Math.max(...sheet.totals) ? 'table-score-best' : undefined
+                    }
+                  >
+                    {v}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          </table>
+        </section>
       )}
       {gameNotice && (
         <div
@@ -4271,7 +4436,11 @@ export default function TableView({
                         return (
                           <Piece
                             key={p.id}
-                            piece={shown}
+                            piece={
+                              shown.score && sheet
+                                ? { ...shown, value: sheet.totals[seatAt(shown) ?? 0] ?? 0 }
+                                : shown
+                            }
                             x={moving ? p.x + drag!.x - lead.x : shown.x}
                             y={moving ? p.y + drag!.y - lead.y : shown.y}
                             selected={selected.includes(p.id) || stackHot === p.id}

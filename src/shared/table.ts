@@ -106,6 +106,8 @@ export interface TablePiece {
   text?: string
   /** Mazzo, carta o riserva: ciò che ci si lascia sopra entra nella pila (se no solo con G o B) */
   stack?: boolean
+  /** Segnalino: mostra il punteggio totale del giocatore della sua area (non il suo numero) */
+  score?: boolean
 }
 
 /** Misura di un sacchetto sul tavolo, in mm */
@@ -135,6 +137,8 @@ export interface TableState {
   turn?: TurnState
   /** Le aree del tavolo, se qualcuna cresce (`area … grow`): misura e spostamento di ognuna */
   areas?: TableAreaBox[]
+  /** I punteggi scritti a mano: `<etichetta>:<posto>` → numero (vedi tableScore.ts) */
+  scores?: Record<string, number>
 }
 
 /** Un'area del tavolo com'è adesso, in mm */
@@ -228,6 +232,8 @@ export type TableAction = ActionHead &
     | { type: 'note'; id: string; text: string; shared: boolean }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
     | { type: 'write'; id: string; text: string }
+    /** Un punteggio scritto a mano: `id` = `<etichetta>:<posto>`; null lo cancella */
+    | { type: 'score'; id: string; value: number | null }
     /** Turni e fasi: inizio, passo, fine turno, passo, fatto, correzione; `id` vuoto */
     | ({ type: 'turn'; id: string } & TurnOp)
     /**
@@ -286,6 +292,8 @@ export interface PieceInit {
   ordered?: boolean
   /** Ciò che ci si lascia sopra entra nella pila (stack=yes) */
   stack?: boolean
+  /** Segnalino che mostra il punteggio totale (`counter … score`) */
+  score?: boolean
   /** Solo per le riserve: quanti pezzi, null = senza fine */
   count?: number | null
   /** Solo per i sacchetti: i pezzi dentro, con le loro misure, e il colore */
@@ -365,7 +373,8 @@ export function newTable(
       ...(p.scale !== undefined && p.scale !== 1 ? { scale: p.scale } : {}),
       ...(p.label ? { label: p.label } : {}),
       ...(p.name ? { name: p.name } : {}),
-      ...(p.stack ? { stack: true } : {})
+      ...(p.stack ? { stack: true } : {}),
+      ...(p.score ? { score: true } : {})
     }
     if (p.kind === 'card') return { ...base, kind: 'card', cards: [p.card] }
     if (p.kind === 'die') {
@@ -683,6 +692,12 @@ function applyOne(s: TableState, a: TableAction): TableState {
     const turn = applyTurn(s.flow, s.players ?? 1, s.turn, a)
     return turn === s.turn ? s : { ...s, turn }
   }
+  if (a.type === 'score') {
+    const scores = { ...s.scores }
+    if (a.value === null || !Number.isFinite(a.value)) delete scores[a.id]
+    else scores[a.id] = a.value
+    return { ...s, scores }
+  }
   if (a.type === 'reveal') {
     const now = (s.revealed ?? []).filter((k) => k !== a.id)
     return { ...s, revealed: a.shown ? [...now, a.id] : now }
@@ -709,7 +724,8 @@ function applyOne(s: TableState, a: TableAction): TableState {
           ...(s.areas && !moved.areas ? { areas: s.areas } : {}),
           ...(s.flow ? { flow: s.flow } : {}),
           ...(s.players !== undefined ? { players: s.players } : {}),
-          ...(s.turn ? { turn: s.turn } : {})
+          ...(s.turn ? { turn: s.turn } : {}),
+          ...(s.scores ? { scores: s.scores } : {})
         }
   // le azioni sui pezzi non toccano aree mostrate e caselle scritte
   if (next === s) return next
@@ -735,6 +751,7 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
   if (
     a.type === 'reveal' ||
     a.type === 'write' ||
+    a.type === 'score' ||
     a.type === 'note' ||
     a.type === 'turn' ||
     a.type === 'gather' ||

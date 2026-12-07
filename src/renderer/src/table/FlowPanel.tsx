@@ -11,6 +11,7 @@ import {
 } from '../../../shared/tableAutoForm'
 import { newFlow, type TableSchema } from '../../../shared/tableSchema'
 import type { TableFlow } from '../../../shared/tableTurns'
+import type { TableScore } from '../../../shared/tableScore'
 import { useI18n } from '../i18n/context'
 import { draft } from './schemaEdit'
 
@@ -77,7 +78,15 @@ function Pick({
 }
 
 const CMPS: AutoCond['cmp'][] = ['>', '>=', '=', '!=', '<=', '<']
-const SUBJECTS: AutoCond['subject'][] = ['round', 'hand', 'players', 'count', 'empty', 'counter']
+const SUBJECTS: AutoCond['subject'][] = [
+  'round',
+  'hand',
+  'players',
+  'count',
+  'empty',
+  'counter',
+  'score'
+]
 
 export default function FlowPanel({
   schema,
@@ -402,6 +411,14 @@ export default function FlowPanel({
                 onChange={(v) => change({ subject: v as LineForm['subject'] })}
               />
               {f.subject && COND_REF.includes(f.subject) && place('ref')}
+              {f.subject === 'score' && (
+                <Pick
+                  value={f.name ?? ''}
+                  options={(schema.scores ?? []).map((x) => ({ value: x.label, label: x.label }))}
+                  empty={t('table.score.total')}
+                  onChange={(v) => change({ name: v || undefined })}
+                />
+              )}
               {f.subject !== 'empty' && (
                 <>
                   <Pick
@@ -600,10 +617,120 @@ export default function FlowPanel({
     </section>
   )
 
+  // ——— punteggi ———
+  const scores = schema.scores ?? []
+  const editScore = (i: number, f: (x: TableScore) => void): void =>
+    edit((d) => {
+      if (d.scores?.[i]) f(d.scores[i])
+    })
+  const scoresPart = (
+    <section className="table-edit-section">
+      <h4>{t('table.score.title')}</h4>
+      <ol className="table-flow-lines">
+        {scores.map((sc, i) => (
+          <li key={i} className="table-flow-line">
+            <div className="table-edit-row">
+              <Text
+                value={sc.label}
+                onCommit={(v) =>
+                  v.trim() &&
+                  edit((d) => {
+                    const old = d.scores![i].label
+                    d.scores![i].label = v.trim()
+                    // le condizioni che la leggono la seguono
+                    for (const a of d.automations ?? [])
+                      a.lines = a.lines.map((l) => {
+                        const f = lineForm(l)
+                        return f?.kind === 'if' && f.subject === 'score' && f.name === old
+                          ? formLine({ ...f, name: v.trim() })
+                          : l
+                      })
+                  })
+                }
+              />
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!sc.manual}
+                  onChange={(e) =>
+                    editScore(i, (x) => {
+                      if (e.target.checked) {
+                        x.manual = true
+                        delete x.formula
+                      } else {
+                        delete x.manual
+                        x.formula = '=0'
+                      }
+                    })
+                  }
+                />
+                {t('table.score.manual')}
+              </label>
+              <button
+                disabled={i === 0}
+                onClick={() =>
+                  edit((d) => {
+                    const [x] = d.scores!.splice(i, 1)
+                    d.scores!.splice(i - 1, 0, x)
+                  })
+                }
+                title={t('table.flow.up')}
+              >
+                ↑
+              </button>
+              <button
+                className="danger"
+                onClick={() =>
+                  edit((d) => {
+                    d.scores!.splice(i, 1)
+                    if (!d.scores!.length) delete d.scores
+                  })
+                }
+                title={t('table.flow.remove')}
+              >
+                ✕
+              </button>
+            </div>
+            {!sc.manual && (
+              <div className="table-flow-fields">
+                <Text
+                  value={sc.formula ?? '='}
+                  onCommit={(v) =>
+                    editScore(i, (x) => {
+                      const f = v.trim()
+                      x.formula = f.startsWith('=') ? f : `=${f}`
+                    })
+                  }
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      <button
+        onClick={() =>
+          edit((d) => {
+            const taken = (d.scores ?? []).map((x) => x.label)
+            let n = taken.length + 1
+            while (taken.includes(t('table.score.rowN', { n }))) n++
+            ;(d.scores ??= []).push({
+              label: t('table.score.rowN', { n }),
+              formula: '=COUNT(area)'
+            })
+          })
+        }
+      >
+        + {t('table.score.add')}
+      </button>
+      <p className="muted table-help">{t('table.score.help')}</p>
+    </section>
+  )
+
   return (
     <>
       {turnsPart}
       {autosPart}
+      {scoresPart}
     </>
   )
 }

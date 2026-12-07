@@ -51,8 +51,10 @@ type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 
 /** Una condizione: un numero letto dal tavolo confrontato con un altro */
 export interface AutoCond {
-  subject: 'empty' | 'count' | 'round' | 'hand' | 'counter' | 'players'
+  subject: 'empty' | 'count' | 'round' | 'hand' | 'counter' | 'players' | 'score'
   ref?: string
+  /** score: la riga del foglio (manca = il totale) */
+  label?: string
   cmp: Cmp
   value: number
 }
@@ -148,9 +150,16 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       value = Number(joined.slice(op.length))
       if (!Number.isFinite(value)) return false
     }
-    if (!['empty', 'count', 'round', 'hand', 'counter', 'players'].includes(subject ?? ''))
+    if (!['empty', 'count', 'round', 'hand', 'counter', 'players', 'score'].includes(subject ?? ''))
       return false
-    a.conds.push({ subject: subject as AutoCond['subject'], ...(ref ? { ref } : {}), cmp, value })
+    if (text !== undefined && subject !== 'score') return false
+    a.conds.push({
+      subject: subject as AutoCond['subject'],
+      ...(ref ? { ref } : {}),
+      ...(text !== undefined ? { label: text } : {}),
+      cmp,
+      value
+    })
     return true
   }
   const two = `${head} ${free[0]?.toLowerCase() ?? ''}`
@@ -339,6 +348,8 @@ export interface AutoWorld {
   random(n: number): number
   /** Il nome di un giocatore, per `{player}` nei testi */
   seatName?(seat: number): string
+  /** Il punteggio di un giocatore in quello stato: una riga del foglio o il totale */
+  score?(s: TableState, seat: number, label?: string): number
 }
 
 export interface AutoRun {
@@ -388,6 +399,8 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
       return s.turn?.round ?? 0
     case 'players':
       return s.players ?? 1
+    case 'score':
+      return seat === null ? 0 : (world.score?.(s, seat, c.label) ?? 0)
     case 'empty':
       return emptyCells(s, world.place(c.ref!, seat)).length
     case 'count': {
