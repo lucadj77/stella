@@ -1335,6 +1335,100 @@ export default function SchemaPanel({
         </>
       )
     }
+    if (selected.kind === 'button') {
+      const b = el.buttons?.[i]
+      if (!b) return null
+      const btn = (d: TableSchema): NonNullable<typeof el.buttons>[number] =>
+        d.areas[ai].buttons![i]
+      const autos = (schema.automations ?? []).map((a) => a.name)
+      return (
+        <>
+          <h4>{t('table.edit.kind.button')}</h4>
+          {position(b, (x, y) =>
+            edit((d) => {
+              btn(d).x = x
+              btn(d).y = y
+            })
+          )}
+          <label>
+            {t('table.edit.label')}
+            <Field value={b.label} onCommit={(v) => edit((d) => (btn(d).label = v))} />
+          </label>
+          <label>
+            {t('table.edit.buttonRun')}
+            <select value={b.run} onChange={(e) => edit((d) => (btn(d).run = e.target.value))}>
+              {!autos.includes(b.run) && <option value={b.run}>{b.run}</option>}
+              {autos.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('table.edit.buttonWho')}
+            <select
+              value={b.who === undefined ? '' : String(b.who)}
+              onChange={(e) =>
+                edit((d) => {
+                  const v = e.target.value
+                  if (!v) delete btn(d).who
+                  else btn(d).who = v === 'active' || v === 'admin' ? v : Number(v)
+                })
+              }
+            >
+              <option value="">{t('table.edit.buttonWho.anyone')}</option>
+              <option value="active">{t('table.button.active')}</option>
+              <option value="admin">{t('table.button.admin')}</option>
+              {Array.from({ length: schema.players.max }, (_, n) => (
+                <option key={n} value={String(n + 1)}>
+                  {t('table.seat', { n: n + 1 })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('table.edit.buttonKey')}
+            <Field
+              width={64}
+              value={b.key ?? ''}
+              onCommit={(v) =>
+                edit((d) => {
+                  const k = v.trim()
+                  if (/^([a-z0-9]|f([1-9]|1[0-2]))$/i.test(k)) btn(d).key = k.toUpperCase()
+                  else delete btn(d).key
+                })
+              }
+            />
+          </label>
+          <label>
+            {t('table.edit.buttonWhen')}
+            <Field
+              value={b.when ?? ''}
+              onCommit={(v) =>
+                edit((d) => {
+                  if (v.trim()) btn(d).when = v.trim()
+                  else delete btn(d).when
+                })
+              }
+            />
+          </label>
+          <label>
+            {t('table.edit.color')}
+            <Field
+              value={b.color ?? ''}
+              onCommit={(v) =>
+                edit((d) => {
+                  if (v.trim()) btn(d).color = v.trim()
+                  else delete btn(d).color
+                })
+              }
+            />
+          </label>
+          {del}
+        </>
+      )
+    }
     const p = el.snaps[i]
     if (!p) return null
     return (

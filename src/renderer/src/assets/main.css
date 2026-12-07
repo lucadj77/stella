@@ -11801,6 +11801,9 @@ button.wide {
   font-weight: 600;
   pointer-events: none;
 }
+.table-button.editing {
+  pointer-events: none;
+}
 .table-button.off {
   opacity: 0.45;
 }
@@ -11810,4 +11813,35 @@ button.wide {
   border-left: 3px solid var(--seat);
   padding-left: 5px;
   background: color-mix(in srgb, var(--seat) 10%, transparent);
+}
+
+/* avviso del tavolo (automazioni, blocchi, pulsanti): grande, al centro dello schermo */
+.table-toast {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  z-index: 2000;
+  max-width: min(640px, 80vw);
+  padding: 18px 26px;
+  border-radius: 12px;
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+  cursor: pointer;
+  animation: table-toast-in 0.18s ease-out;
+}
+.table-toast.stop {
+  border-color: var(--danger, #c62828);
+}
+@keyframes table-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%);
+  }
 }

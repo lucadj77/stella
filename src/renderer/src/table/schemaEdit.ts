@@ -8,6 +8,7 @@ import { moveSetupItem, parseSetup, type SetupItem } from '../../../shared/model
 import { BAG_SIZE } from '../../../shared/table'
 import {
   anyRule,
+  BUTTON_SIZE,
   type AreaKind,
   type TableArea,
   type TableSchema
@@ -18,7 +19,7 @@ import { gridCells, pieceSize, resolveCard, TABLE_FONT, tokenInit } from './star
 /** Un elemento dello schema: in quale area, di che tipo, quale nella sua lista */
 export interface ElementRef {
   area: number
-  kind: 'item' | 'grid' | 'supply' | 'bag' | 'token' | 'snap'
+  kind: 'item' | 'grid' | 'supply' | 'bag' | 'token' | 'snap' | 'button'
   index: number
 }
 
@@ -85,6 +86,9 @@ export function areaElements(
   a.snaps.forEach((p, index) =>
     out.push({ ref: { area, kind: 'snap', index }, box: { x: p.x - 5, y: p.y - 5, w: 10, h: 10 } })
   )
+  ;(a.buttons ?? []).forEach((b, index) =>
+    out.push({ ref: { area, kind: 'button', index }, box: { x: b.x, y: b.y, w: b.w, h: b.h } })
+  )
   return out
 }
 
@@ -113,6 +117,7 @@ export function moveElement(s: TableSchema, ref: ElementRef, dx: number, dy: num
   else if (ref.kind === 'supply') shift(a.supplies[ref.index])
   else if (ref.kind === 'bag') shift(a.bags[ref.index])
   else if (ref.kind === 'token') shift(a.tokens[ref.index])
+  else if (ref.kind === 'button') shift((a.buttons ?? [])[ref.index])
   else shift(a.snaps[ref.index])
   return next
 }
@@ -140,6 +145,7 @@ export function removeElement(s: TableSchema, ref: ElementRef): TableSchema {
   } else if (ref.kind === 'supply') a.supplies.splice(ref.index, 1)
   else if (ref.kind === 'bag') a.bags.splice(ref.index, 1)
   else if (ref.kind === 'token') a.tokens.splice(ref.index, 1)
+  else if (ref.kind === 'button') a.buttons?.splice(ref.index, 1)
   else a.snaps.splice(ref.index, 1)
   return next
 }
@@ -186,6 +192,7 @@ export type NewKind =
   | 'counter'
   | 'note'
   | 'snap'
+  | 'button'
   | 'hand'
 
 /** Una riga dello schema della preparazione letta come elemento */
@@ -289,6 +296,17 @@ export function addElement(
     })
     return { schema: next, ref: { area, kind: 'token', index: a.tokens.length - 1 } }
   }
+  if (kind === 'button') {
+    a.buttons ??= []
+    a.buttons.push({
+      x,
+      y,
+      ...BUTTON_SIZE,
+      label: '',
+      run: s.automations?.[0]?.name ?? 'Automation'
+    })
+    return { schema: next, ref: { area, kind: 'button', index: a.buttons.length - 1 } }
+  }
   if (kind === 'snap') {
     a.snaps.push({ x: x + 5, y: y + 5, rotate: 0, rule: anyRule(), label: '' })
     return { schema: next, ref: { area, kind: 'snap', index: a.snaps.length - 1 } }
@@ -340,7 +358,9 @@ export function copyElement(s: TableSchema, ref: ElementRef, box: Box): ElementC
             ? a.bags
             : ref.kind === 'token'
               ? a.tokens
-              : a.snaps
+              : ref.kind === 'button'
+                ? (a.buttons ?? [])
+                : a.snaps
   const el = list[ref.index]
   if (!el) return null
   const clip: ElementClip = { kind: ref.kind, data: structuredClone(el), box: { ...box } }
@@ -399,7 +419,8 @@ export function pasteElement(
     supply: a.supplies,
     bag: a.bags,
     token: a.tokens,
-    snap: a.snaps
+    snap: a.snaps,
+    button: (a.buttons ??= [])
   } as Record<string, { x: number; y: number }[]>
   const list = lists[clip.kind]
   list.push(shift(data))

@@ -836,7 +836,8 @@ export default function TableView({
   useEffect(refreshGames, [])
   useEffect(() => {
     if (!gameNotice) return
-    const id = setTimeout(() => setGameNotice(null), 5000)
+    // un po' di tempo per leggerlo; un clic lo chiude prima
+    const id = setTimeout(() => setGameNotice(null), 7000)
     return () => clearTimeout(id)
   }, [gameNotice])
   const gameText = (name: string): string | null => {
@@ -1227,7 +1228,7 @@ export default function TableView({
     }
     const tn = state?.turn
     const seat =
-      b.seat ?? (tn && !tn.ended ? tn.active : null) ?? (typeof role === 'number' ? role : null)
+      b.seat ?? (tn && !tn.ended ? tn.active : null) ?? (typeof role === 'number' ? role : 0)
     setGameNotice(null)
     void runChain(null, { auto, seat })
   }
@@ -1895,13 +1896,15 @@ export default function TableView({
   const landing = (
     card: TableCard,
     at: { x: number; y: number }
-  ): { x: number; y: number; rotate?: number } => {
+  ): { x: number; y: number; rotate?: number; faceUp?: boolean } => {
     const tg = targetAt(at.x, at.y, card)
     if (!tg?.ok || !tg.target.snap) return at
     return {
       x: tg.target.cx,
       y: tg.target.cy,
-      ...(tg.target.rule.locked ? { rotate: tg.target.rotate } : {})
+      ...(tg.target.rule.locked ? { rotate: tg.target.rotate } : {}),
+      // face=up|down: la carta si gira da sola come vuole la casella
+      ...(tg.target.rule.face !== 'any' ? { faceUp: tg.target.rule.face === 'up' } : {})
     }
   }
   const startFromHand = (e: React.PointerEvent, p: TablePiece): void =>
@@ -1916,7 +1919,9 @@ export default function TableView({
           return
         }
         const onto = stackOnto(p.id, at.x, at.y)
-        act({ type: 'move', id: p.id, ...landing(topCard(p), at) })
+        const spot = landing(topCard(p), at)
+        act({ type: 'move', id: p.id, x: spot.x, y: spot.y, rotate: spot.rotate })
+        if (spot.faceUp !== undefined && spot.faceUp !== p.faceUp) act({ type: 'flip', id: p.id })
         if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: bHeld.current })
         setSelected([onto ? onto.id : p.id])
       },
@@ -2006,7 +2011,7 @@ export default function TableView({
             x: spot.x,
             y: spot.y,
             rotate: spot.rotate ?? 0,
-            faceUp: true
+            faceUp: spot.faceUp ?? true
           }
         })
       } else {
@@ -2371,7 +2376,7 @@ export default function TableView({
         const tg = h && layout?.targets[h.index]
         const onto = stackOnto(gesture.id, gesture.x, gesture.y, gesture.moving)
         if (onto) act({ type: 'stack', id: gesture.id, onto: onto.id, bottom: bHeld.current })
-        else if (tg && h.ok && tg.snap)
+        else if (tg && h.ok && tg.snap) {
           act({
             type: 'move',
             id: gesture.id,
@@ -2379,7 +2384,10 @@ export default function TableView({
             y: tg.cy,
             ...(tg.rule.locked ? { rotate: tg.rotate } : {})
           })
-        else act({ type: 'move', id: gesture.id, x: gesture.x, y: gesture.y })
+          // face=up|down: una carta si gira da sola come vuole la casella
+          if (p?.kind === 'card' && tg.rule.face !== 'any' && p.faceUp !== (tg.rule.face === 'up'))
+            act({ type: 'flip', id: gesture.id })
+        } else act({ type: 'move', id: gesture.id, x: gesture.x, y: gesture.y })
       } else
         act({
           type: 'moveGroup',
@@ -3510,7 +3518,15 @@ export default function TableView({
       {saved && (
         <div className="banner info lab-notice">{t('table.schemaSaved', { name: saved })}</div>
       )}
-      {gameNotice && <div className="banner info lab-notice">{gameNotice}</div>}
+      {gameNotice && (
+        <div
+          className={`table-toast${gameNotice.startsWith('⛔') ? ' stop' : ''}`}
+          role="status"
+          onClick={() => setGameNotice(null)}
+        >
+          {gameNotice}
+        </div>
+      )}
       {replayAt !== null && (
         <nav className="table-areas table-replay" aria-label={t('table.replay.title')}>
           <strong>{t('table.replay.title')}</strong>
@@ -3578,6 +3594,7 @@ export default function TableView({
                 'counter',
                 'note',
                 'snap',
+                'button',
                 'hand'
               ] as const
             ).map((k) => (
@@ -3982,10 +3999,11 @@ export default function TableView({
                         return (
                           <g
                             key={`b${k}`}
-                            className={`table-button${off ? ' off' : ''}`}
+                            className={`table-button${off && !editing ? ' off' : ''}${editing ? ' editing' : ''}`}
                             data-button
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={() => press(b)}
+                            // nell'editor il pulsante si sceglie e si sposta come gli altri elementi
+                            onPointerDown={editing ? undefined : (e) => e.stopPropagation()}
+                            onClick={editing ? undefined : () => press(b)}
                           >
                             <title>{t('table.button.title', { label, name: b.run })}</title>
                             <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={fill} />
