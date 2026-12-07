@@ -313,7 +313,10 @@ export function tokenInit(
   }
 }
 
-/** Le righe (da 1) di ogni set che hanno quel valore nella colonna (senza badare alle maiuscole) */
+/**
+ * Le righe (da 1) di ogni set che hanno quel valore nella colonna (senza badare alle maiuscole);
+ * i set senza la colonna non ci sono, e il mazzo ne prende tutte le carte
+ */
 export function whereRows(
   names: string[],
   where: { column: string; value: string },
@@ -324,8 +327,9 @@ export function whereRows(
   for (const name of names) {
     const data = sets.find((x) => x.name === name)?.data
     const col = data?.headers.findIndex((h) => norm(h) === norm(where.column)) ?? -1
-    out[name] = []
+    // un set senza quella colonna (mescolato con `with`) dà tutte le sue carte
     if (!data || col < 0) continue
+    out[name] = []
     data.rows.forEach((row, i) => {
       if (norm(row[col] ?? '') === norm(where.value)) out[name].push(i + 1)
     })
