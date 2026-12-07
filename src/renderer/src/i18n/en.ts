@@ -4675,6 +4675,13 @@ export const en = {
   'table.face': 'Face',
   'table.move.setFace': '{who} turns {what} to {face}',
   'table.move.peek': '{who} looks at the hidden face of {what}',
+  'table.split': 'View',
+  'table.splitHint':
+    'One view of the whole table, or the common area and the player areas in two views you can zoom and pan on their own. Drag the bar between them to resize.',
+  'table.splitSingle': 'Single',
+  'table.splitRows': 'Split, one above the other',
+  'table.splitCols': 'Split, side by side',
+  'table.paneSize': 'Drag to resize the two views',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',

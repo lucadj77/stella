@@ -79,6 +79,14 @@ describe('parseTableSchema', () => {
       { card: 'biglietti/valore=2', x: 340, y: 205, on: null, count: null, label: '' }
     ])
   })
+  it('reads shuffle=no on a deck', () => {
+    const t = parse(
+      'deck x?side=back 0,0 shuffle=no\ndeck y?side=back 0,0 shuffle=yes\ncard z/1 0,0 shuffle=no'
+    )
+    expect(t.areas[0].extras[0]).toEqual({ ordered: true })
+    expect(t.areas[0].extras[1]).toBeUndefined()
+    expect(t.bad).toHaveLength(1)
+  })
   it('marks the lines it cannot read', () => {
     const b = parse(
       'players 0\ngrid g 0,0 2x2\ncell nogrid all\nhand "x"\nfill g all\ndeck x/1 0,0 leftover=table'

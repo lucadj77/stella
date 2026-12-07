@@ -180,6 +180,8 @@ export interface PieceInit {
   scale?: number
   label?: string
   name?: string
+  /** Solo per i mazzi: non mescolato, nell'ordine del foglio con la prima riga in cima */
+  ordered?: boolean
   /** Solo per le riserve: quanti pezzi, null = senza fine */
   count?: number | null
   /** Dado: tutte le facce (card è quella in alto); segnalino: il numero iniziale */
@@ -266,8 +268,9 @@ export function newTable(
     const first = !usedSets.has(p.card.set)
     usedSets.add(p.card.set)
     const all = first ? pool(p.card.set) : []
-    const order = shuffledOrder(all.length, random)
-    const cards = order.map((k) => all[k])
+    const cards = p.ordered
+      ? [...all].reverse()
+      : shuffledOrder(all.length, random).map((k) => all[k])
     return { ...base, kind: cards.length === 1 ? 'card' : 'deck', cards }
   })
   return { pieces: pieces.filter((p) => p.cards.length > 0), nextId: inits.length + 1 }
@@ -572,7 +575,8 @@ export function dealFrom(s: TableState, deck: string, spots: DealSpot[]): TableS
           k === i ? { ...d, cards: left, kind: left.length === 1 ? ('card' as const) : d.kind } : q
         )
       : state.pieces.filter((_, k) => k !== i)
-    state = { pieces: [...pieces, piece], nextId: state.nextId + 1 }
+    // sotto i pezzi più piccoli già posati sul posto (un biglietto resta sopra la carta)
+    state = place({ pieces, nextId: state.nextId + 1 }, piece)
   }
   return state
 }

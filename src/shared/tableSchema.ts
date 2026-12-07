@@ -98,6 +98,8 @@ export interface ItemExtra {
   snap?: boolean
   /** Il mazzo, dopo i fill, esce dal tavolo (leftover=box o hidden) */
   toBox?: boolean
+  /** Il mazzo non si mescola all'inizio: resta nell'ordine del foglio (shuffle=no) */
+  ordered?: boolean
 }
 
 /**
@@ -241,7 +243,7 @@ const newArea = (kind: AreaKind, label: string): TableArea => ({
 })
 
 /** Le opzioni che il tavolo aggiunge alle righe della preparazione */
-const TABLE_OPTS = /^(accepts|face|tag|tags|leftover)=|^(snap|hidden)$/i
+const TABLE_OPTS = /^(accepts|face|tag|tags|leftover|shuffle)=|^(snap|hidden)$/i
 
 export function parseTableSchema(lines: string[], starts: number[]): TableSchema {
   const out: TableSchema = { players: { min: 1, max: 4 }, areas: [], bad: [] }
@@ -449,7 +451,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const k2 = key.toLowerCase()
       if (k2 === 'snap') extra.snap = true
       else if (k2 === 'hidden') extra.toBox = true
-      else if (k2 === 'leftover') {
+      else if (k2 === 'shuffle') {
+        if (head !== 'deck' || !/^(yes|no)$/i.test(value)) ok = false
+        else if (value.toLowerCase() === 'no') extra.ordered = true
+      } else if (k2 === 'leftover') {
         if (value !== 'box') ok = false
         else extra.toBox = true
       } else {

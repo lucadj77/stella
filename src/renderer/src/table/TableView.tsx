@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
@@ -117,7 +117,7 @@ type Gesture =
       y: number
       moved: boolean
     }
-  | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number }
+  | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number; k: number }
   /** Riquadro di selezione, in mm del tavolo; `base` resta scelto (⌘/Ctrl) */
   | { kind: 'box'; sx: number; sy: number; x: number; y: number; base: string[] }
   | null
@@ -447,17 +447,46 @@ export default function TableView({
   }, [start, actions, catalog])
 
   // ——— vista: zoom e spostamento ———
-  const stage = useRef<HTMLDivElement>(null)
-  const svg = useRef<SVGSVGElement>(null)
-  const [room, setRoom] = useState({ w: 800, h: 600 })
+  // la vista può essere unica o divisa in due riquadri (aree comuni e aree dei giocatori), ognuno
+  // con il suo zoom; i tasti e i pulsanti della vista valgono per il riquadro sotto il mouse
+  const [split, setSplit] = useState<'single' | 'rows' | 'cols'>(
+    () => (localStorage.getItem('stella.tableSplit') as 'rows' | 'cols' | null) ?? 'single'
+  )
+  const [ratio, setRatio] = useState(() => Number(localStorage.getItem('stella.tableRatio')) || 0.5)
+  useEffect(() => localStorage.setItem('stella.tableSplit', split), [split])
+  useEffect(() => localStorage.setItem('stella.tableRatio', String(ratio)), [ratio])
+  const panes = split === 'single' ? [0] : [0, 1]
+  const [pane, setPaneState] = useState(0)
+  const paneRef = useRef(0)
+  const setPane = (i: number): void => {
+    paneRef.current = i
+    setPaneState(i)
+  }
+  const active = Math.min(pane, panes.length - 1)
+  const stages = useRef<(HTMLDivElement | null)[]>([])
+  const svgs = useRef<(SVGSVGElement | null)[]>([])
+  const panesBox = useRef<HTMLDivElement>(null)
+  const [rooms, setRooms] = useState([
+    { w: 800, h: 600 },
+    { w: 800, h: 600 }
+  ])
   useEffect(() => {
-    const el = stage.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setRoom({ w: el.clientWidth, h: el.clientHeight }))
-    ro.observe(el)
-    setRoom({ w: el.clientWidth, h: el.clientHeight })
-    return () => ro.disconnect()
-  }, [])
+    const obs = panes.map((i) => {
+      const el = stages.current[i]
+      if (!el) return null
+      const measure = (): void =>
+        setRooms((r) => {
+          const next = [...r]
+          next[i] = { w: el.clientWidth, h: el.clientHeight }
+          return next
+        })
+      const ro = new ResizeObserver(measure)
+      ro.observe(el)
+      return ro
+    })
+    return () => obs.forEach((o) => o?.disconnect())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [split])
   // chi guarda: l'amministratore vede tutto e sceglie la mano da mostrare; un giocatore la sua
   // l'osservatore guarda e basta: non tocca il tavolo e delle mani vede quello che vedrebbe un altro
   const [role, setRole] = useState<'admin' | 'observer' | number>('admin')
@@ -483,32 +512,69 @@ export default function TableView({
     const half = Math.max(cx - b.x, b.x + b.w - cx)
     return { x: cx - half, y: b.y, w: half * 2, h: b.h + handRoom }
   })()
-  const fitView = (): ViewBox | null =>
-    area
+  /** Cosa inquadra un riquadro: con la vista divisa il primo le aree comuni, il secondo i giocatori */
+  const paneArea = (i: number): typeof area => {
+    if (split === 'single' || !layout) return area
+    const common = layout.frames.filter((f) => f.seat === null)
+    const own = layout.frames.filter(
+      (f) => f.seat !== null && (player === null || f.seat === player)
+    )
+    const list = i === 0 ? common : own
+    if (!list.length) return area
+    const b = unionBox(list)
+    return i === 0 ? b : { ...b, h: b.h + handRoom }
+  }
+  const fitView = (i: number): ViewBox | null => {
+    const a = paneArea(Math.min(i, panes.length - 1))
+    const r = rooms[Math.min(i, panes.length - 1)]
+    return a
       ? {
-          cx: area.x + area.w / 2,
-          cy: area.y + area.h / 2,
+          cx: a.x + a.w / 2,
+          cy: a.y + a.h / 2,
           k: Math.min(
             MAX_K,
-            Math.max(
-              MIN_K,
-              Math.min(room.w / (area.w + FIT_MARGIN * 2), room.h / (area.h + FIT_MARGIN * 2))
-            )
+            Math.max(MIN_K, Math.min(r.w / (a.w + FIT_MARGIN * 2), r.h / (a.h + FIT_MARGIN * 2)))
           )
         }
       : null
-  const [vb, setVb] = useState<ViewBox | null>(null)
+  }
+  const [vbs, setVbs] = useState<(ViewBox | null)[]>([null, null])
+  /** Cambia la vista del riquadro attivo (quello sotto il mouse) */
+  // finché nessuno sposta o ingrandisce la vista, segue le dimensioni dei riquadri
+  const touched = useRef(false)
+  const setVb = (u: ViewBox | null | ((v: ViewBox | null) => ViewBox | null)): void => {
+    touched.current = true
+    setVbs((prev) => {
+      const i = Math.min(paneRef.current, panes.length - 1)
+      const next = [...prev]
+      next[i] = typeof u === 'function' ? u(prev[i]) : u
+      return next
+    })
+  }
   // la prima vista, e una nuova a ogni schema, si adatta all'area
   const fitted = useRef<string>('')
   useEffect(() => {
-    const key = `${game.source}:${players}:${role}:${room.w}x${room.h}`
-    if (!area || fitted.current.startsWith(`${game.source}:${players}:${role}:`)) return
+    const sizes = panes.map((i) => `${rooms[i].w}x${rooms[i].h}`).join(',')
+    const key = `${game.source}:${players}:${role}:${split}:${sizes}`
+    if (!area || fitted.current === key) return
+    if (touched.current && fitted.current.startsWith(`${game.source}:${players}:${role}:${split}:`))
+      return
     fitted.current = key
-    setVb(fitView())
+    touched.current = false
+    setVbs([fitView(0), fitView(1)])
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [area, room, game.source, players, role])
-  const view = vb ?? fitView() ?? { cx: 0, cy: 0, k: 1 }
-  const viewBox = `${view.cx - room.w / 2 / view.k} ${view.cy - room.h / 2 / view.k} ${room.w / view.k} ${room.h / view.k}`
+  }, [area, rooms, game.source, players, role, split])
+  const fitAll = (): void => {
+    touched.current = false
+    setVbs([fitView(0), fitView(1)])
+  }
+  const viewOf = (i: number): ViewBox => vbs[i] ?? fitView(i) ?? { cx: 0, cy: 0, k: 1 }
+  const view = viewOf(active)
+  const viewBoxOf = (i: number): string => {
+    const v = viewOf(i)
+    const r = rooms[i]
+    return `${v.cx - r.w / 2 / v.k} ${v.cy - r.h / 2 / v.k} ${r.w / v.k} ${r.h / v.k}`
+  }
   const zoomBy = (f: number, at?: { x: number; y: number }): void =>
     setVb((v) => {
       const cur = v ?? view
@@ -521,22 +587,34 @@ export default function TableView({
         cy: at.y - ((at.y - cur.cy) * cur.k) / k
       }
     })
-  /** Da un punto dello schermo ai mm del tavolo */
+  /** Il riquadro sotto un punto dello schermo, o quello attivo */
+  const paneAt = (x: number, y: number): number => {
+    for (const i of panes) {
+      const r = stages.current[i]?.getBoundingClientRect()
+      if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return i
+    }
+    return Math.min(paneRef.current, panes.length - 1)
+  }
+  /** Da un punto dello schermo ai mm del tavolo, nel riquadro che sta sotto */
   const toTable = (clientX: number, clientY: number): { x: number; y: number } => {
-    const m = svg.current?.getScreenCTM()
+    const m = svgs.current[paneAt(clientX, clientY)]?.getScreenCTM()
     if (!m) return { x: 0, y: 0 }
     const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse())
     return { x: p.x, y: p.y }
   }
   useEffect(() => {
-    const el = svg.current
-    if (!el) return
-    const onWheel = (e: WheelEvent): void => {
-      e.preventDefault()
-      zoomBy(Math.exp(-e.deltaY * 0.0015), toTable(e.clientX, e.clientY))
-    }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
+    const offs = panes.map((i) => {
+      const el = svgs.current[i]
+      if (!el) return () => {}
+      const onWheel = (e: WheelEvent): void => {
+        e.preventDefault()
+        paneRef.current = i
+        zoomBy(Math.exp(-e.deltaY * 0.0015), toTable(e.clientX, e.clientY))
+      }
+      el.addEventListener('wheel', onWheel, { passive: false })
+      return () => el.removeEventListener('wheel', onWheel)
+    })
+    return () => offs.forEach((off) => off())
   })
 
   const [notes, setNotes] = useState(false)
@@ -592,7 +670,7 @@ export default function TableView({
         toHand?.(handIndex(ev.clientX, ghost.id))
         return
       }
-      const r = stage.current?.getBoundingClientRect()
+      const r = panesBox.current?.getBoundingClientRect()
       if (
         !r ||
         ev.clientX < r.left ||
@@ -844,7 +922,7 @@ export default function TableView({
     const add = e.metaKey || e.ctrlKey
     // Maiusc, o il tasto centrale o destro: si sposta il tavolo; l'osservatore lo sposta e basta
     if (e.shiftKey || e.button !== 0 || observer) {
-      setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy })
+      setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, k: view.k })
       return
     }
     if (!el) {
@@ -897,9 +975,9 @@ export default function TableView({
     if (!gesture) return
     if (gesture.kind === 'pan') {
       setVb({
-        k: view.k,
-        cx: gesture.cx - (e.clientX - gesture.sx) / view.k,
-        cy: gesture.cy - (e.clientY - gesture.sy) / view.k
+        k: gesture.k,
+        cx: gesture.cx - (e.clientX - gesture.sx) / gesture.k,
+        cy: gesture.cy - (e.clientY - gesture.sy) / gesture.k
       })
       return
     }
@@ -1143,7 +1221,7 @@ export default function TableView({
   useEffect(() => {
     /** La vista ingrandita: il punto sotto il puntatore nella vista di partenza resta sotto il puntatore */
     const zoomed = (base: ViewBox, k: number, cx: number, cy: number): ViewBox | null => {
-      const r = stage.current?.getBoundingClientRect()
+      const r = stages.current[paneRef.current]?.getBoundingClientRect()
       if (!r) return null
       const dx = cx - r.left - r.width / 2
       const dy = cy - r.top - r.height / 2
@@ -1190,7 +1268,13 @@ export default function TableView({
     }
   }, [])
   /** Lo zoom su un riquadro del tavolo, con un po' di margine */
-  const zoomTo = (b: { x: number; y: number; w: number; h: number }): void =>
+  const zoomTo = (
+    b: { x: number; y: number; w: number; h: number },
+    seat?: number | null
+  ): void => {
+    // con la vista divisa, un'area comune va nel primo riquadro, quella di un giocatore nel secondo
+    if (split !== 'single' && seat !== undefined) paneRef.current = seat === null ? 0 : 1
+    const room = rooms[Math.min(paneRef.current, panes.length - 1)]
     setVb({
       cx: b.x + b.w / 2,
       cy: b.y + b.h / 2,
@@ -1199,6 +1283,7 @@ export default function TableView({
         Math.max(MIN_K, Math.min(room.w / (b.w + FIT_MARGIN), room.h / (b.h + FIT_MARGIN)))
       )
     })
+  }
   const frames = layout?.frames ?? []
   const frameName = (f: (typeof frames)[number]): string =>
     f.seat === null ? f.label || t('table.commonArea') : t('table.seat', { n: f.seat + 1 })
@@ -1208,8 +1293,8 @@ export default function TableView({
     const digit = /^Digit(\d)$/.exec(e.code)
     if (digit && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const n = Number(digit[1])
-      if (n === 0) setVb(fitView())
-      else if (frames[n - 1]) zoomTo(frames[n - 1])
+      if (n === 0) fitAll()
+      else if (frames[n - 1]) zoomTo(frames[n - 1], frames[n - 1].seat)
       else return
       e.preventDefault()
       return
@@ -1278,7 +1363,7 @@ export default function TableView({
     else if (k === '-' && targets().some((p) => p.kind === 'counter')) tally(targets(), -1)
     else if (k === '+' || k === '=') zoomBy(1.25)
     else if (k === '-') zoomBy(1 / 1.25)
-    else if (k === '0') setVb(fitView())
+    else if (k === '0') setVb(fitView(paneRef.current))
     else return
     e.preventDefault()
   }
@@ -1456,6 +1541,19 @@ export default function TableView({
             </select>
           </label>
         )}
+        {source && (
+          <label className="table-players" title={t('table.splitHint')}>
+            {t('table.split')}
+            <select
+              value={split}
+              onChange={(e) => setSplit(e.target.value as 'single' | 'rows' | 'cols')}
+            >
+              <option value="single">{t('table.splitSingle')}</option>
+              <option value="rows">{t('table.splitRows')}</option>
+              <option value="cols">{t('table.splitCols')}</option>
+            </select>
+          </label>
+        )}
         {chosen.length > 0 && !observer && (
           <span className="table-tools">
             {chosen.length > 1 && (
@@ -1530,7 +1628,7 @@ export default function TableView({
         )}
         <span className="table-zoom">
           <button onClick={() => zoomBy(1 / 1.25)}>{t('table.zoomOut')}</button>
-          <button onClick={() => setVb(fitView())}>{t('table.fit')}</button>
+          <button onClick={() => setVb(fitView(paneRef.current))}>{t('table.fit')}</button>
           <button onClick={() => zoomBy(1.25)}>{t('table.zoomIn')}</button>
         </span>
         <button className="primary" onClick={onClose}>
@@ -1600,128 +1698,176 @@ export default function TableView({
             <span className="table-areas-sep" />
             <span className="muted">{t('table.areas')}</span>
             {frames.slice(0, 9).map((f, i) => (
-              <button key={i} onClick={() => zoomTo(f)}>
+              <button key={i} onClick={() => zoomTo(f, f.seat)}>
                 {frameName(f)} (⇧{i + 1})
               </button>
             ))}
-            <button onClick={() => setVb(fitView())}>{t('table.wholeTable')} (⇧0)</button>
+            <button onClick={fitAll}>{t('table.wholeTable')} (⇧0)</button>
           </>
         )}
       </nav>
       <div className="table-body">
         <div className="table-main">
           <div
-            className={`table-stage${darkTable ? ' dark' : ''}`}
-            ref={stage}
-            style={tableColor ? { background: tableColor } : undefined}
+            className={`table-panes ${split}`}
+            ref={panesBox}
+            style={{ '--pane-ratio': String(ratio) } as React.CSSProperties}
           >
-            {!source ? (
-              <p className="table-empty">{t('table.noSetup')}</p>
-            ) : (
-              <svg
-                ref={svg}
-                width={room.w}
-                height={room.h}
-                viewBox={viewBox}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
-                onPointerOver={(e) => {
-                  const el = e.target as Element
-                  setHovered(el.closest('[data-piece]')?.getAttribute('data-piece') ?? null)
-                  // una carta della mano di un altro: l'anteprima mostra solo la faccia che si vede
-                  const other = el.closest('[data-other]')
-                  setPeekOther(
-                    other
-                      ? {
-                          id: other.getAttribute('data-other')!,
-                          faceUp: other.getAttribute('data-face') === 'up'
-                        }
-                      : null
-                  )
-                }}
-                onPointerLeave={() => {
-                  setHovered(null)
-                  setPeekOther(null)
-                }}
-                onContextMenu={(e) => e.preventDefault()}
-                className={gesture?.kind === 'pan' ? 'panning' : undefined}
-              >
-                {layers.bg.map(drawLayer)}
-                {layout?.frames.map((f, i) => (
-                  <g key={i} className="table-frame">
-                    <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
-                    {(f.label || f.seat !== null) && (
-                      <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
-                        {[
-                          f.label,
-                          f.seat !== null && handCount(f.seat)
-                            ? t('table.handCount', { n: handCount(f.seat) })
-                            : ''
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </text>
-                    )}
-                  </g>
-                ))}
-                {otherHands()}
-                {layout?.targets.map((c, i) =>
-                  c.cell ? (
-                    <rect
-                      key={i}
-                      className={`table-cell${hot?.index === i ? (hot.ok ? ' ok' : ' no') : ''}`}
-                      x={c.x}
-                      y={c.y}
-                      width={c.w}
-                      height={c.h}
-                      rx={2}
-                    />
-                  ) : hot?.index === i ? (
-                    <rect
-                      key={i}
-                      className={`table-cell ${hot.ok ? 'ok' : 'no'}`}
-                      x={c.x}
-                      y={c.y}
-                      width={c.w}
-                      height={c.h}
-                      rx={2}
-                    />
-                  ) : null
-                )}
-                {drawOrder.map((p) => {
-                  const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
-                  const lead = drag && pieceById(state!, drag.id)
-                  const moving = !!lead && drag.moving.includes(p.id)
-                  return (
-                    <Piece
-                      key={p.id}
-                      piece={p}
-                      x={moving ? p.x + drag!.x - lead.x : p.x}
-                      y={moving ? p.y + drag!.y - lead.y : p.y}
-                      selected={selected.includes(p.id) || stackHot === p.id}
-                      rolled={rolled.ids.includes(p.id)}
-                      eye={eyes.has(p.id)}
-                      sets={sets}
-                      templates={templates}
-                      project={meta}
-                    />
-                  )
-                })}
-                {notes && layers.notes.map(drawLayer)}
-                {gesture?.kind === 'box' && (
-                  <rect
-                    className="table-box"
-                    x={Math.min(gesture.sx, gesture.x)}
-                    y={Math.min(gesture.sy, gesture.y)}
-                    width={Math.abs(gesture.x - gesture.sx)}
-                    height={Math.abs(gesture.y - gesture.sy)}
-                    strokeWidth={1 / view.k}
+            {panes.map((i) => (
+              <Fragment key={i}>
+                {i === 1 && (
+                  <div
+                    className="table-pane-split"
+                    role="separator"
+                    aria-orientation={split === 'cols' ? 'vertical' : 'horizontal'}
+                    title={t('table.paneSize')}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId)
+                      const box = panesBox.current?.getBoundingClientRect()
+                      if (!box) return
+                      const move = (ev: PointerEvent): void => {
+                        const f =
+                          split === 'cols'
+                            ? (ev.clientX - box.left) / box.width
+                            : (ev.clientY - box.top) / box.height
+                        setRatio(Math.min(0.85, Math.max(0.15, f)))
+                      }
+                      const up = (): void => {
+                        window.removeEventListener('pointermove', move)
+                        window.removeEventListener('pointerup', up)
+                      }
+                      window.addEventListener('pointermove', move)
+                      window.addEventListener('pointerup', up)
+                    }}
                   />
                 )}
-              </svg>
-            )}
+                <div
+                  className={`table-stage${darkTable ? ' dark' : ''}${
+                    panes.length > 1 && active === i ? ' active' : ''
+                  }`}
+                  ref={(el) => {
+                    stages.current[i] = el
+                  }}
+                  style={tableColor ? { background: tableColor } : undefined}
+                  onPointerEnter={() => {
+                    if (!gesture) setPane(i)
+                  }}
+                >
+                  {!source ? (
+                    <p className="table-empty">{t('table.noSetup')}</p>
+                  ) : (
+                    <svg
+                      ref={(el) => {
+                        svgs.current[i] = el
+                      }}
+                      width={rooms[i].w}
+                      height={rooms[i].h}
+                      viewBox={viewBoxOf(i)}
+                      onPointerDown={(e) => {
+                        setPane(i)
+                        onPointerDown(e)
+                      }}
+                      onPointerMove={onPointerMove}
+                      onPointerUp={onPointerUp}
+                      onPointerCancel={onPointerUp}
+                      onPointerOver={(e) => {
+                        const el = e.target as Element
+                        setHovered(el.closest('[data-piece]')?.getAttribute('data-piece') ?? null)
+                        // una carta della mano di un altro: l'anteprima mostra solo la faccia che si vede
+                        const other = el.closest('[data-other]')
+                        setPeekOther(
+                          other
+                            ? {
+                                id: other.getAttribute('data-other')!,
+                                faceUp: other.getAttribute('data-face') === 'up'
+                              }
+                            : null
+                        )
+                      }}
+                      onPointerLeave={() => {
+                        setHovered(null)
+                        setPeekOther(null)
+                      }}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className={gesture?.kind === 'pan' ? 'panning' : undefined}
+                    >
+                      {layers.bg.map(drawLayer)}
+                      {layout?.frames.map((f, i) => (
+                        <g key={i} className="table-frame">
+                          <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                          {(f.label || f.seat !== null) && (
+                            <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
+                              {[
+                                f.label,
+                                f.seat !== null && handCount(f.seat)
+                                  ? t('table.handCount', { n: handCount(f.seat) })
+                                  : ''
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </text>
+                          )}
+                        </g>
+                      ))}
+                      {otherHands()}
+                      {layout?.targets.map((c, i) =>
+                        c.cell ? (
+                          <rect
+                            key={i}
+                            className={`table-cell${hot?.index === i ? (hot.ok ? ' ok' : ' no') : ''}`}
+                            x={c.x}
+                            y={c.y}
+                            width={c.w}
+                            height={c.h}
+                            rx={2}
+                          />
+                        ) : hot?.index === i ? (
+                          <rect
+                            key={i}
+                            className={`table-cell ${hot.ok ? 'ok' : 'no'}`}
+                            x={c.x}
+                            y={c.y}
+                            width={c.w}
+                            height={c.h}
+                            rx={2}
+                          />
+                        ) : null
+                      )}
+                      {drawOrder.map((p) => {
+                        const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
+                        const lead = drag && pieceById(state!, drag.id)
+                        const moving = !!lead && drag.moving.includes(p.id)
+                        return (
+                          <Piece
+                            key={p.id}
+                            piece={p}
+                            x={moving ? p.x + drag!.x - lead.x : p.x}
+                            y={moving ? p.y + drag!.y - lead.y : p.y}
+                            selected={selected.includes(p.id) || stackHot === p.id}
+                            rolled={rolled.ids.includes(p.id)}
+                            eye={eyes.has(p.id)}
+                            sets={sets}
+                            templates={templates}
+                            project={meta}
+                          />
+                        )
+                      })}
+                      {notes && layers.notes.map(drawLayer)}
+                      {gesture?.kind === 'box' && (
+                        <rect
+                          className="table-box"
+                          x={Math.min(gesture.sx, gesture.x)}
+                          y={Math.min(gesture.sy, gesture.y)}
+                          width={Math.abs(gesture.x - gesture.sx)}
+                          height={Math.abs(gesture.y - gesture.sy)}
+                          strokeWidth={1 / view.k}
+                        />
+                      )}
+                    </svg>
+                  )}
+                </div>
+              </Fragment>
+            ))}
           </div>
           {hand && (
             <div

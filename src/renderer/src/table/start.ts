@@ -447,9 +447,16 @@ export function layoutTable(
     // carte e mazzi dello schema
     const inits = tableInits(area.setup, sets, templates)
     const items = area.setup.items
+    const ordered = new Set(
+      items.flatMap((it, k) => {
+        const set = it.kind === 'deck' && area.extras[k]?.ordered && resolveCard(it.card, sets)
+        return set ? [set.card.set] : []
+      })
+    )
     for (const p of inits) {
       out.inits.push({
         ...p,
+        ...(p.kind === 'deck' && ordered.has(p.card.set) ? { ordered: true } : {}),
         x: p.x + dx,
         y: p.y + dy,
         ...(p.name ? { name: nameOf(p.name) } : {})

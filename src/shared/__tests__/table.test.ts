@@ -291,6 +291,16 @@ describe('setting up from a table schema', () => {
     expect(s.pieces.filter((p) => p.y === 100)).toHaveLength(5)
     expect(pieceById(s, 'p1')).toBeUndefined()
   })
+  it('a dealt card goes under the smaller pieces already on its spot', () => {
+    const s = dealFrom(start, 'sponsor', [{ x: 100, y: 0, rotate: 0, faceUp: true }])
+    const ids = s.pieces.map((p) => p.id)
+    expect(ids.indexOf('p3')).toBeLessThan(ids.indexOf('p2'))
+  })
+  it('an ordered deck keeps the sheet order, first row on top', () => {
+    const s = newTable([{ ...deck, ordered: true }], () => set('sponsor', 5), 1)
+    expect(topCard(pieceById(s, 'p1')!)).toEqual({ set: 'sponsor', row: 1 })
+    expect(pieceById(s, 'p1')!.cards.map((c) => c.row)).toEqual([5, 4, 3, 2, 1])
+  })
   it('boxes the named decks', () => {
     expect(pieceById(boxDecks(start, ['sponsor']), 'p1')).toBeUndefined()
   })

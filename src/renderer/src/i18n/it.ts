@@ -4734,6 +4734,13 @@ export const it: Record<MessageKey, string> = {
   'table.face': 'Faccia',
   'table.move.setFace': '{who} gira {what} su {face}',
   'table.move.peek': '{who} guarda la faccia nascosta di {what}',
+  'table.split': 'Vista',
+  'table.splitHint':
+    "Una vista unica di tutto il tavolo, oppure l'area comune e le aree dei giocatori in due viste con zoom e spostamento separati. Trascina la barra fra le due per cambiarne le dimensioni.",
+  'table.splitSingle': 'Unica',
+  'table.splitRows': "Divisa, una sopra l'altra",
+  'table.splitCols': 'Divisa, affiancate',
+  'table.paneSize': 'Trascina per cambiare le dimensioni delle due viste',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',
