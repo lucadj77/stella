@@ -1100,7 +1100,7 @@ export default function TableView({
       return t('table.where.on', { what: what(under) + place })
     }
     if (target) return t('table.where.at', { name: target.name! + owner })
-    return frame ? t('table.where.area', { name: frame.label }) : ''
+    return frame?.label ? t('table.where.area', { name: frame.label }) : ''
   }
 
   // ——— gli snap point dei componenti (quelli messi nel template per Tabletop Simulator) ———
@@ -1993,9 +1993,16 @@ export default function TableView({
   }
   /**
    * La pila dove torna una carta lasciata in x, y: il mazzo, la riserva dello stesso pezzo o la
-   * carta della stessa misura più in alto che contiene il punto
+   * carta della stessa misura più in alto che contiene il punto. Lasciata sopra, una carta non si
+   * impila da sola: solo con G (in cima) o B (in fondo) tenuti, o con `explicit`; nei sacchetti sì
    */
-  const stackOnto = (id: string, x: number, y: number, skip: string[] = []): TablePiece | null => {
+  const stackOnto = (
+    id: string,
+    x: number,
+    y: number,
+    skip: string[] = [],
+    explicit = false
+  ): TablePiece | null => {
     const p = state && pieceById(state, id)
     if (!state || !p || (p.kind !== 'card' && p.kind !== 'deck')) return null
     const c = topCard(p)
@@ -2009,7 +2016,7 @@ export default function TableView({
         continue
       }
       if (!centerOn(probe, q)) continue
-      if (p.kind === 'deck') return null
+      if (p.kind === 'deck' || (!explicit && !stackKey)) return null
       if (q.kind === 'supply') {
         if (q.cards[0].set === c.set && q.cards[0].row === c.row) return q
         continue
@@ -2940,7 +2947,7 @@ export default function TableView({
   const toBottom = (ps: TablePiece[]): void => {
     const loose: TablePiece[] = []
     for (const p of ps) {
-      const onto = stackOnto(p.id, p.x, p.y)
+      const onto = stackOnto(p.id, p.x, p.y, [], true)
       if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: true })
       else loose.push(p)
     }
@@ -3003,12 +3010,17 @@ export default function TableView({
   useEffect(() => localStorage.setItem('stella.tableSide', String(Math.round(side))), [side])
   // B tenuto mentre si lascia una carta su un mazzo: va in fondo invece che in cima
   const bHeld = useRef(false)
+  /** G o B tenuti: la carta lasciata su un mazzo, una carta uguale o la sua riserva si impila */
+  const [stackKey, setStackKey] = useState(false)
   useEffect(() => {
     const on = (e: KeyboardEvent): void => {
       if (e.code === 'KeyB') bHeld.current = e.type === 'keydown'
+      if ((e.code === 'KeyB' || e.code === 'KeyG') && !e.metaKey && !e.ctrlKey)
+        setStackKey(e.type === 'keydown')
     }
     const off = (): void => {
       bHeld.current = false
+      setStackKey(false)
     }
     window.addEventListener('keydown', on)
     window.addEventListener('keyup', on)
@@ -3271,7 +3283,11 @@ export default function TableView({
     } else if (k === 'h' && anyNotes) setNotes((v) => !v)
     else if (k === 'c') setTray((v) => !v)
     else if (k === 'l') lock(targets())
-    else if (k === 'g') group(chosen)
+    else if (k === 'g') {
+      // durante un trascinamento G tenuto fa solo impilare la carta dove la si lascia
+      if (gesture?.kind === 'drag' || outDrag) return
+      group(chosen)
+    }
     else if (/^[1-9]$/.test(k)) {
       // sopra un mazzo, una riserva o una carta (fuori da una selezione di più pezzi): in mano
       const h = state && hovered ? pieceById(state, hovered) : undefined
