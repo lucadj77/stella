@@ -1,6 +1,7 @@
 import {
   autoReady,
   runAutomation,
+  blockedBy,
   triggered,
   turnEvents,
   type AutoBox,
@@ -651,8 +652,22 @@ export default function TableView({
       st = applyAction(st, a)
     }
     const before = st.turn
-    add(body)
     const autos = layout?.automations ?? []
+    // un'automazione con `block` impedisce di lasciare il momento finché la condizione vale
+    // (la correzione dell'amministratore passa sempre)
+    if (
+      st.flow &&
+      world &&
+      !(body.type === 'turn' && (body.op === 'set' || body.op === 'finish'))
+    ) {
+      const next = applyAction(st, { ...body, n: 0, at, by } as TableAction)
+      const stop = blockedBy(autos, turnEvents(st.flow, before, next.turn), st, world)
+      if (stop) {
+        setGameNotice(`⛔ ${stop}`)
+        return
+      }
+    }
+    add(body)
     const queue = st.flow && world ? turnEvents(st.flow, before, st.turn) : []
     const shown: string[] = []
     let runs = 0

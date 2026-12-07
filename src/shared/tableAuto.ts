@@ -69,6 +69,7 @@ export interface AutoStep {
     | 'roll'
     | 'log'
     | 'message'
+    | 'block'
     | 'next step'
     | 'end turn'
     | 'end game'
@@ -158,7 +159,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     a.steps.push({ verb: two, opts })
     return true
   }
-  if (head === 'log' || head === 'message') {
+  if (head === 'log' || head === 'message' || head === 'block') {
     if (!text) return false
     a.steps.push({ verb: head, text, opts })
     return true
@@ -282,6 +283,31 @@ export function turnEvents(
 /** Le automazioni che scattano in quel momento, nell'ordine dello schema */
 export const triggered = (autos: Automation[], ev: TurnEvent): Automation[] =>
   autos.filter((a) => a.on.some((o) => o.kind === ev.kind && (!o.name || o.name === ev.name)))
+
+/**
+ * Se un passaggio di turno è vietato: un'automazione con `block` che scatta alla fine del momento
+ * che si lascia (passo, turno, fase, round) e le cui condizioni valgono sullo stato di adesso.
+ * Dà il testo del blocco, o null se si può andare avanti.
+ */
+export function blockedBy(
+  autos: Automation[],
+  events: TurnEvent[],
+  state: TableState,
+  world: AutoWorld
+): string | null {
+  for (const ev of events) {
+    if (!ev.kind.endsWith('.end')) continue
+    for (const a of triggered(autos, ev)) {
+      const b = a.steps.find((st) => st.verb === 'block')
+      if (!b || !autoReady(a, state, world, ev.seat)) continue
+      const text = b.text ?? a.name
+      return ev.seat === null || !world.seatName
+        ? text
+        : text.replaceAll('{player}', world.seatName(ev.seat))
+    }
+  }
+  return null
+}
 
 // ——— esecuzione ———
 
@@ -495,7 +521,9 @@ export function runAutomation(
       case 'log':
         logs.push(say(st.text ?? ''))
         break
+      // un blocco, quando non ferma niente (es. all'inizio di un passo), avvisa e basta
       case 'message':
+      case 'block':
         messages.push(say(st.text ?? ''))
         break
       case 'next step':

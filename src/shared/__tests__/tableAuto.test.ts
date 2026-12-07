@@ -274,3 +274,23 @@ describe('auto phases', () => {
     expect(next).toContain('phase.end Income')
   })
 })
+
+describe('block', () => {
+  it('stops leaving a step while the condition holds', async () => {
+    const { blockedBy } = await import('../tableAuto')
+    const a = auto(['on step.end "Check"', 'if hand > 1', 'block "{player}: too many cards"'])
+    const hand = (n: number): TableState =>
+      ({
+        pieces: Array.from({ length: n }, (_, k) => ({
+          ...card(`h${k}`, 0, 0, [k], { faceUp: true }),
+          zone: 'hand:0:Hand'
+        })),
+        nextId: 9
+      }) as unknown as TableState
+    const w: AutoWorld = { ...world, seatName: () => 'Luca' }
+    const ev = [{ kind: 'step.end' as const, name: 'Check', seat: 0 }]
+    expect(blockedBy([a], ev, hand(3), w)).toBe('Luca: too many cards')
+    expect(blockedBy([a], ev, hand(1), w)).toBeNull()
+    expect(blockedBy([a], [{ kind: 'step.start', name: 'Check', seat: 0 }], hand(3), w)).toBeNull()
+  })
+})
