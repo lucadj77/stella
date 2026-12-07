@@ -24,6 +24,8 @@ export interface TablePiece {
   name?: string
   /** Pezzi rimasti in una riserva; null = senza fine */
   count?: number | null
+  /** Fuori dal tavolo, in un'area nascosta di un giocatore (mano…): `hand:<posto>:<area>` */
+  zone?: string
   /** Centro in mm, nelle coordinate dello schema */
   x: number
   y: number
@@ -74,6 +76,8 @@ export type TableAction = ActionHead &
     | { type: 'raise'; id: string }
     /** Sotto tutti gli altri oggetti */
     | { type: 'lower'; id: string }
+    /** Nella mano (o in un'altra area nascosta) di un giocatore, in fondo; la carta si vede di fronte */
+    | { type: 'stow'; id: string; zone: string }
   )
 
 export type TableActionType = TableAction['type']
@@ -204,7 +208,8 @@ export function centerOn(q: TablePiece, p: TablePiece): boolean {
 /** Gli oggetti più piccoli appoggiati su p: sopra di lui nell'ordine, con il centro dentro */
 export function riders(s: TableState, p: TablePiece): TablePiece[] {
   const i = s.pieces.findIndex((q) => q.id === p.id)
-  return s.pieces.filter((q, k) => k > i && area(q) < area(p) && centerOn(q, p))
+  if (p.zone) return []
+  return s.pieces.filter((q, k) => k > i && !q.zone && area(q) < area(p) && centerOn(q, p))
 }
 
 /**
@@ -215,7 +220,7 @@ export function riders(s: TableState, p: TablePiece): TablePiece[] {
 function place(s: TableState, p: TablePiece, carried: TablePiece[] = []): TableState {
   const moving = new Set([p.id, ...carried.map((q) => q.id)])
   const others = s.pieces.filter((q) => !moving.has(q.id))
-  const above = others.filter((q) => area(q) < area(p) && centerOn(q, p))
+  const above = others.filter((q) => !q.zone && area(q) < area(p) && centerOn(q, p))
   const below = others.filter((q) => !above.includes(q))
   return { ...s, pieces: [...below, p, ...carried, ...above] }
 }
@@ -257,7 +262,9 @@ export function moveEach(
   })
   const group = pieces.filter((p) => moving.has(p.id))
   const others = pieces.filter((p) => !moving.has(p.id))
-  const above = others.filter((q) => group.some((p) => area(q) < area(p) && centerOn(q, p)))
+  const above = others.filter(
+    (q) => !q.zone && group.some((p) => area(q) < area(p) && centerOn(q, p))
+  )
   const below = others.filter((q) => !above.includes(q))
   return { ...s, pieces: [...below, ...group, ...above] }
 }
@@ -276,8 +283,10 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       const carried = riders(s, p).map((q) => ({ ...q, x: q.x + dx, y: q.y + dy }))
       const byId = new Map(carried.map((q) => [q.id, q]))
       const moved = { ...s, pieces: s.pieces.map((q) => byId.get(q.id) ?? q) }
-      const rotate = a.rotate ?? p.rotate
-      return place(moved, { ...p, x: a.x, y: a.y, rotate }, carried)
+      // dalla mano al tavolo: la carta esce scoperta e dritta
+      const { zone, ...free } = p
+      const rotate = a.rotate ?? (zone ? 0 : p.rotate)
+      return place(moved, { ...free, x: a.x, y: a.y, rotate }, carried)
     }
     case 'flip':
       // girare una pila la capovolge: la carta in fondo va in cima
@@ -292,6 +301,11 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       return moveGroup(s, a.ids, a.dx, a.dy)
     case 'arrange':
       return moveEach(s, a.places)
+    case 'stow': {
+      if (p.kind !== 'card') return s
+      // in fondo alla mano: ultimo tra quelli della stessa area
+      return { ...s, pieces: [...rest, { ...p, zone: a.zone, faceUp: true }] }
+    }
     case 'raise':
       return { ...s, pieces: [...rest, p] }
     case 'lower':

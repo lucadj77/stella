@@ -223,9 +223,14 @@ export interface GameLayout {
   layers: TableLayer[]
   frames: TableFrame[]
   targets: TableTarget[]
+  /** Le aree nascoste dei giocatori (mano…), con la zona dei pezzi che ci stanno */
+  hands: { seat: number; name: string; zone: string }[]
   /** Tutto il tavolo, in mm */
   area: Box
 }
+
+/** La zona dei pezzi in un'area nascosta di un giocatore */
+export const handZone = (seat: number, name: string): string => `hand:${seat}:${name}`
 
 /** Spazio tra le aree e intorno a ciò che contengono, in mm */
 const AREA_GAP = 30
@@ -287,6 +292,7 @@ export function layoutTable(
     layers: [],
     frames: [],
     targets: [],
+    hands: [],
     area: { x: 0, y: 0, w: 0, h: 0 }
   }
   // il riquadro di ogni area nelle sue coordinate
@@ -339,6 +345,10 @@ export function layoutTable(
       label: seat === null ? area.label : [area.label, seatLabel(seat)].filter(Boolean).join(' · ')
     })
     out.layers.push({ setup: area.setup, dx, dy })
+    if (seat !== null)
+      for (const name of area.hands)
+        if (!out.hands.some((h) => h.seat === seat && h.name === name))
+          out.hands.push({ seat, name, zone: handZone(seat, name) })
     // carte e mazzi dello schema
     const inits = tableInits(area.setup, sets, templates)
     const items = area.setup.items
@@ -469,7 +479,12 @@ export function startTable(layout: GameLayout, sets: LoadedSet[], seed: number):
 }
 
 /** Lo schema della preparazione come tavolo di un'area sola, senza caselle */
-export function layoutSetup(setup: Setup, sets: LoadedSet[], templates: Template[]): GameLayout {
+export function layoutSetup(
+  setup: Setup,
+  sets: LoadedSet[],
+  templates: Template[],
+  hand: string
+): GameLayout {
   const area = setupView(setup, sets, templates, 100000, TABLE_FONT).area
   return {
     inits: tableInits(setup, sets, templates),
@@ -478,6 +493,7 @@ export function layoutSetup(setup: Setup, sets: LoadedSet[], templates: Template
     layers: [{ setup, dx: 0, dy: 0 }],
     frames: [],
     targets: [],
+    hands: [{ seat: 0, name: hand, zone: handZone(0, hand) }],
     area
   }
 }

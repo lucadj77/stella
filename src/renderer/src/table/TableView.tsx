@@ -205,7 +205,7 @@ export default function TableView({
           ? layoutTable(source.schema, players, sets, templates, (n) =>
               t('table.seat', { n: n + 1 })
             )
-          : layoutSetup(source.setup, sets, templates),
+          : layoutSetup(source.setup, sets, templates, t('table.hand')),
     [source, players, sets, templates, t]
   )
   const start = useMemo<TableState | null>(
@@ -234,6 +234,8 @@ export default function TableView({
   }
 
   // ——— nomi per il log ———
+  /** Nome di un'area nascosta, dalla sua zona */
+  const zoneName = (zone: string): string => zone.split(':').slice(2).join(':')
   const catalog = useMemo(() => playtestCatalog(project), [project])
   const cardName = (c: TableCard): string => {
     const row = catalog.sets.find((s) => s.name === c.set)?.rows[c.row - 1]
@@ -254,7 +256,13 @@ export default function TableView({
       const after = applyAction(s, a)
       if (p) {
         const who = a.by
-        if (a.type === 'move') lines.push(t('table.move.move', { who, what: what(p) }))
+        if (a.type === 'move' && p.zone)
+          lines.push(
+            t('table.move.play', { who, what: cardName(topCard(p)), hand: zoneName(p.zone) })
+          )
+        else if (a.type === 'move') lines.push(t('table.move.move', { who, what: what(p) }))
+        else if (a.type === 'stow')
+          lines.push(t('table.move.stow', { who, what: what(p), hand: zoneName(a.zone) }))
         else if (a.type === 'arrange')
           lines.push(t('table.move.arrange', { who, n: a.places.length }))
         else if (a.type === 'moveGroup')
@@ -354,6 +362,60 @@ export default function TableView({
   })
 
   const [notes, setNotes] = useState(false)
+  // ——— mani: si vede quella del posto scelto (per ora chi gioca guarda un posto alla volta) ———
+  const [seat, setSeat] = useState(0)
+  const viewSeat = Math.min(seat, players - 1)
+  const seatHands = (layout?.hands ?? []).filter((h) => h.seat === viewSeat)
+  const [handTab, setHandTab] = useState(0)
+  const hand = seatHands[Math.min(handTab, seatHands.length - 1)] ?? null
+  const handCards = state && hand ? state.pieces.filter((p) => p.zone === hand.zone) : []
+  /** Una carta presa dalla mano e trascinata: segue il puntatore finché si lascia */
+  const [fromHand, setFromHand] = useState<{ id: string; x: number; y: number } | null>(null)
+  const startFromHand = (e: React.PointerEvent, id: string): void => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const sx = e.clientX
+    const sy = e.clientY
+    let started = false
+    const move = (ev: PointerEvent): void => {
+      if (!started && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return
+      started = true
+      setFromHand({ id, x: ev.clientX, y: ev.clientY })
+    }
+    const up = (ev: PointerEvent): void => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      setFromHand(null)
+      if (!started || overHand(ev.clientX, ev.clientY)) return
+      const r = stage.current?.getBoundingClientRect()
+      if (
+        !r ||
+        ev.clientX < r.left ||
+        ev.clientX > r.right ||
+        ev.clientY < r.top ||
+        ev.clientY > r.bottom
+      )
+        return
+      const at = toTable(ev.clientX, ev.clientY)
+      const p = state && pieceById(state, id)
+      const tg = p ? targetAt(at.x, at.y, topCard(p)) : null
+      if (tg?.ok && tg.target.snap)
+        act({
+          type: 'move',
+          id,
+          x: tg.target.cx,
+          y: tg.target.cy,
+          ...(tg.target.rule.locked ? { rotate: tg.target.rotate } : {})
+        })
+      else act({ type: 'move', id, x: at.x, y: at.y })
+      setSelected([id])
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+  /** Quante carte ha in mano ogni posto, per le etichette delle aree */
+  const handCount = (s: number): number =>
+    state ? state.pieces.filter((p) => p.zone?.startsWith(`hand:${s}:`)).length : 0
   // ——— gesti ———
   const [selected, setSelected] = useState<string[]>([])
   const [hovered, setHovered] = useState<string | null>(null)
@@ -428,8 +490,22 @@ export default function TableView({
       gesture.moved || (!!p && Math.hypot(x - p.x, y - p.y) > DRAG_SLOP / Math.min(1, view.k))
     setGesture({ ...gesture, x, y, moved })
   }
-  const onPointerUp = (): void => {
-    if (gesture?.kind === 'drag' && gesture.moved && state) {
+  /** Il puntatore sta sopra la mano in basso? */
+  const overHand = (x: number, y: number): boolean =>
+    document.elementsFromPoint(x, y).some((el) => el.classList.contains('table-hand'))
+  const onPointerUp = (e: React.PointerEvent): void => {
+    if (
+      gesture?.kind === 'drag' &&
+      gesture.moved &&
+      state &&
+      hand &&
+      overHand(e.clientX, e.clientY)
+    ) {
+      // nella mano vanno le carte sole; mazzi e riserve restano dove sono
+      for (const id of gesture.ids)
+        if (pieceById(state, id)?.kind === 'card') act({ type: 'stow', id, zone: hand.zone })
+      setSelected([])
+    } else if (gesture?.kind === 'drag' && gesture.moved && state) {
       const p = pieceById(state, gesture.id)
       if (gesture.ids.length === 1 || !p) {
         const h = hot
@@ -460,7 +536,7 @@ export default function TableView({
       const y0 = Math.min(gesture.sy, gesture.y)
       const y1 = Math.max(gesture.sy, gesture.y)
       const inside = state.pieces
-        .filter((p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)
+        .filter((p) => !p.zone && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)
         .map((p) => p.id)
       setSelected([...new Set([...gesture.base, ...inside])])
     }
@@ -524,7 +600,7 @@ export default function TableView({
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && state) {
       e.preventDefault()
-      setSelected(state.pieces.map((p) => p.id))
+      setSelected(state.pieces.filter((p) => !p.zone).map((p) => p.id))
       return
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -546,32 +622,37 @@ export default function TableView({
   }
 
   /** La casella sotto il pezzo trascinato (uno solo), e se lo accetta */
-  const hot = ((): { index: number; ok: boolean } | null => {
-    const g = gesture
-    if (g?.kind !== 'drag' || !g.moved || g.ids.length !== 1 || !state || !layout) return null
-    const p = pieceById(state, g.id)
-    if (!p) return null
-    const inside = (c: TableTarget): boolean =>
-      g.x >= c.x && g.x <= c.x + c.w && g.y >= c.y && g.y <= c.y + c.h
-    // la più piccola che contiene il centro: uno snap point dentro una zona vince sulla zona
+  /** La casella più piccola che contiene il punto (uno snap point dentro una zona vince), e se accetta la carta */
+  function targetAt(
+    x: number,
+    y: number,
+    card: TableCard
+  ): { index: number; target: TableTarget; ok: boolean } | null {
+    if (!layout) return null
     let best = -1
     layout.targets.forEach((c, i) => {
-      if (!inside(c)) return
+      if (x < c.x || x > c.x + c.w || y < c.y || y > c.y + c.h) return
       if (best < 0 || c.w * c.h < layout.targets[best].w * layout.targets[best].h) best = i
     })
-    return best < 0 ? null : { index: best, ok: accepts(layout.targets[best].rule, topCard(p)) }
+    if (best < 0) return null
+    const target = layout.targets[best]
+    return { index: best, target, ok: accepts(target.rule, card) }
+  }
+  const hot = ((): { index: number; ok: boolean } | null => {
+    const g = gesture
+    if (g?.kind !== 'drag' || !g.moved || g.ids.length !== 1 || !state) return null
+    const p = pieceById(state, g.id)
+    return p ? targetAt(g.x, g.y, topCard(p)) : null
   })()
   const anyNotes = (layout?.layers ?? []).some((l) => hasNotes(l.setup))
 
   // durante il trascinamento gli oggetti che si spostano stanno sopra a tutto
   const drawOrder = useMemo(() => {
     if (!state) return []
-    if (gesture?.kind !== 'drag' || !gesture.moved) return state.pieces
+    const onTable = state.pieces.filter((p) => !p.zone)
+    if (gesture?.kind !== 'drag' || !gesture.moved) return onTable
     const moving = new Set(gesture.moving)
-    return [
-      ...state.pieces.filter((p) => !moving.has(p.id)),
-      ...state.pieces.filter((p) => moving.has(p.id))
-    ]
+    return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
   }, [state, gesture])
   const peek = state ? (pieceById(state, hovered ?? '') ?? chosen[0] ?? null) : null
   const layers = useMemo(() => {
@@ -699,92 +780,179 @@ export default function TableView({
           {t('table.close')}
         </button>
       </header>
-      <div className="table-body">
-        <div className="table-stage" ref={stage}>
-          {!source ? (
-            <p className="table-empty">{t('table.noSetup')}</p>
-          ) : (
-            <svg
-              ref={svg}
-              width={room.w}
-              height={room.h}
-              viewBox={viewBox}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
-              onPointerOver={(e) =>
-                setHovered(
-                  (e.target as Element).closest('[data-piece]')?.getAttribute('data-piece') ?? null
-                )
-              }
-              onPointerLeave={() => setHovered(null)}
-              onContextMenu={(e) => e.preventDefault()}
-              className={gesture?.kind === 'pan' ? 'panning' : undefined}
-            >
-              {layers.bg.map(drawLayer)}
-              {layout?.frames.map((f, i) => (
-                <g key={i} className="table-frame">
-                  <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
-                  {f.label && (
-                    <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
-                      {f.label}
-                    </text>
-                  )}
-                </g>
-              ))}
-              {layout?.targets.map((c, i) =>
-                c.cell ? (
-                  <rect
-                    key={i}
-                    className={`table-cell${hot?.index === i ? (hot.ok ? ' ok' : ' no') : ''}`}
-                    x={c.x}
-                    y={c.y}
-                    width={c.w}
-                    height={c.h}
-                    rx={2}
-                  />
-                ) : hot?.index === i ? (
-                  <rect
-                    key={i}
-                    className={`table-cell ${hot.ok ? 'ok' : 'no'}`}
-                    x={c.x}
-                    y={c.y}
-                    width={c.w}
-                    height={c.h}
-                    rx={2}
-                  />
-                ) : null
-              )}
-              {drawOrder.map((p) => {
-                const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
-                const lead = drag && pieceById(state!, drag.id)
-                const moving = !!lead && drag.moving.includes(p.id)
-                return (
-                  <Piece
-                    key={p.id}
-                    piece={p}
-                    x={moving ? p.x + drag!.x - lead.x : p.x}
-                    y={moving ? p.y + drag!.y - lead.y : p.y}
-                    selected={selected.includes(p.id)}
-                    sets={sets}
-                    templates={templates}
-                    project={meta}
-                  />
-                )
-              })}
-              {notes && layers.notes.map(drawLayer)}
-              {gesture?.kind === 'box' && (
-                <rect
-                  className="table-box"
-                  x={Math.min(gesture.sx, gesture.x)}
-                  y={Math.min(gesture.sy, gesture.y)}
-                  width={Math.abs(gesture.x - gesture.sx)}
-                  height={Math.abs(gesture.y - gesture.sy)}
-                  strokeWidth={1 / view.k}
+      {fromHand && state && pieceById(state, fromHand.id) && (
+        <div className="table-ghost" style={{ left: fromHand.x, top: fromHand.y }}>
+          {(() => {
+            const c = topCard(pieceById(state, fromHand.id)!)
+            const { w, h } = pieceSize(c, sets, templates)
+            return (
+              <svg viewBox={`0 0 ${w} ${h}`} style={{ aspectRatio: `${w} / ${h}` }}>
+                <CardFace
+                  card={cardSource(c, true)}
+                  w={w}
+                  h={h}
+                  sets={sets}
+                  templates={templates}
+                  project={meta}
+                  scale={1}
                 />
-              )}
-            </svg>
+              </svg>
+            )
+          })()}
+        </div>
+      )}
+      <div className="table-body">
+        <div className="table-main">
+          <div className="table-stage" ref={stage}>
+            {!source ? (
+              <p className="table-empty">{t('table.noSetup')}</p>
+            ) : (
+              <svg
+                ref={svg}
+                width={room.w}
+                height={room.h}
+                viewBox={viewBox}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+                onPointerOver={(e) =>
+                  setHovered(
+                    (e.target as Element).closest('[data-piece]')?.getAttribute('data-piece') ??
+                      null
+                  )
+                }
+                onPointerLeave={() => setHovered(null)}
+                onContextMenu={(e) => e.preventDefault()}
+                className={gesture?.kind === 'pan' ? 'panning' : undefined}
+              >
+                {layers.bg.map(drawLayer)}
+                {layout?.frames.map((f, i) => (
+                  <g key={i} className="table-frame">
+                    <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                    {(f.label || f.seat !== null) && (
+                      <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
+                        {[
+                          f.label,
+                          f.seat !== null && handCount(f.seat)
+                            ? t('table.handCount', { n: handCount(f.seat) })
+                            : ''
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </text>
+                    )}
+                  </g>
+                ))}
+                {layout?.targets.map((c, i) =>
+                  c.cell ? (
+                    <rect
+                      key={i}
+                      className={`table-cell${hot?.index === i ? (hot.ok ? ' ok' : ' no') : ''}`}
+                      x={c.x}
+                      y={c.y}
+                      width={c.w}
+                      height={c.h}
+                      rx={2}
+                    />
+                  ) : hot?.index === i ? (
+                    <rect
+                      key={i}
+                      className={`table-cell ${hot.ok ? 'ok' : 'no'}`}
+                      x={c.x}
+                      y={c.y}
+                      width={c.w}
+                      height={c.h}
+                      rx={2}
+                    />
+                  ) : null
+                )}
+                {drawOrder.map((p) => {
+                  const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
+                  const lead = drag && pieceById(state!, drag.id)
+                  const moving = !!lead && drag.moving.includes(p.id)
+                  return (
+                    <Piece
+                      key={p.id}
+                      piece={p}
+                      x={moving ? p.x + drag!.x - lead.x : p.x}
+                      y={moving ? p.y + drag!.y - lead.y : p.y}
+                      selected={selected.includes(p.id)}
+                      sets={sets}
+                      templates={templates}
+                      project={meta}
+                    />
+                  )
+                })}
+                {notes && layers.notes.map(drawLayer)}
+                {gesture?.kind === 'box' && (
+                  <rect
+                    className="table-box"
+                    x={Math.min(gesture.sx, gesture.x)}
+                    y={Math.min(gesture.sy, gesture.y)}
+                    width={Math.abs(gesture.x - gesture.sx)}
+                    height={Math.abs(gesture.y - gesture.sy)}
+                    strokeWidth={1 / view.k}
+                  />
+                )}
+              </svg>
+            )}
+          </div>
+          {hand && (
+            <div className="table-hand" aria-label={hand.name}>
+              <div className="table-hand-tabs">
+                {seatHands.map((h, i) => (
+                  <button
+                    key={h.zone}
+                    className={h === hand ? 'active' : undefined}
+                    aria-pressed={h === hand}
+                    onClick={() => setHandTab(i)}
+                  >
+                    {h.name} ({state?.pieces.filter((p) => p.zone === h.zone).length ?? 0})
+                  </button>
+                ))}
+                {players > 1 && (
+                  <label className="table-seat">
+                    {t('table.viewSeat')}
+                    <select value={viewSeat} onChange={(e) => setSeat(Number(e.target.value))}>
+                      {Array.from({ length: players }, (_, k) => (
+                        <option key={k} value={k}>
+                          {t('table.seat', { n: k + 1 })}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+              <div className="table-hand-cards">
+                {handCards.length === 0 && <span className="muted">{t('table.handEmpty')}</span>}
+                {handCards.map((p) => {
+                  const c = topCard(p)
+                  const { w, h } = pieceSize(c, sets, templates)
+                  return (
+                    <svg
+                      key={p.id}
+                      className={`table-hand-card${fromHand?.id === p.id ? ' lifted' : ''}`}
+                      viewBox={`0 0 ${w} ${h}`}
+                      style={{ aspectRatio: `${w} / ${h}` }}
+                      onPointerDown={(e) => startFromHand(e, p.id)}
+                      onPointerEnter={() => setHovered(p.id)}
+                      onPointerLeave={() => setHovered(null)}
+                    >
+                      <CardFace
+                        card={cardSource(c, true)}
+                        w={w}
+                        h={h}
+                        sets={sets}
+                        templates={templates}
+                        project={meta}
+                        scale={1}
+                      />
+                    </svg>
+                  )
+                })}
+              </div>
+            </div>
           )}
         </div>
         <div

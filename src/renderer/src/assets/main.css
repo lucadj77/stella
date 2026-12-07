@@ -10958,6 +10958,7 @@ button.wide {
 .table-stage {
   position: relative;
   flex: 1;
+  min-height: 0;
   min-width: 0;
   overflow: hidden;
   background: color-mix(in srgb, #2f6b4f 22%, var(--bg));
@@ -11042,6 +11043,74 @@ button.wide {
 
 .table-split:hover {
   background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.table-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-hand {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+
+.table-hand-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-hand-tabs button.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.table-seat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.table-hand-cards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 120px;
+  overflow-x: auto;
+}
+
+.table-hand-card {
+  height: 120px;
+  flex: none;
+  cursor: grab;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+.table-hand-card.lifted {
+  opacity: 0.35;
+}
+
+.table-ghost {
+  position: fixed;
+  z-index: 1100;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 30%));
+}
+
+.table-ghost svg {
+  height: 100%;
 }
 
 .table-side {

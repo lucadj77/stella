@@ -343,3 +343,31 @@ describe('arranging in rows', () => {
     expect(pieceById(s, 'p5')).toMatchObject({ x: 0, y: 0 })
   })
 })
+
+describe('hands', () => {
+  const card = (row: number, x: number, w = 70): PieceInit => ({
+    kind: 'card',
+    card: { set: 'prod', row },
+    x,
+    y: 0,
+    w,
+    h: w,
+    rotate: 90,
+    faceUp: false
+  })
+  const start = newTable([card(1, 0), card(2, 5, 15)], () => [], 1)
+  it('a card goes into a hand face up, and is no longer on the table', () => {
+    const s = applyAction(start, { ...head(1), type: 'stow', id: 'p1', zone: 'hand:0:Mano' })
+    expect(pieceById(s, 'p1')).toMatchObject({ zone: 'hand:0:Mano', faceUp: true })
+    // il token che c'era sopra non è più su niente
+    const moved = applyAction(s, { ...head(2), type: 'move', id: 'p2', x: 500, y: 0 })
+    expect(pieceById(moved, 'p2')!.x).toBe(500)
+  })
+  it('playing it from the hand puts it on the table, upright', () => {
+    let s = applyAction(start, { ...head(1), type: 'stow', id: 'p1', zone: 'hand:0:Mano' })
+    s = applyAction(s, { ...head(2), type: 'move', id: 'p1', x: 300, y: 40 })
+    const p = pieceById(s, 'p1')!
+    expect(p.zone).toBeUndefined()
+    expect(p).toMatchObject({ x: 300, y: 40, rotate: 0, faceUp: true })
+  })
+})

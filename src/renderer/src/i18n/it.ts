@@ -4647,6 +4647,13 @@ export const it: Record<MessageKey, string> = {
   'table.resizeSide':
     'Trascina per allargare o restringere il pannello; doppio clic per la larghezza di base',
   'table.move.arrange': '{who} dispone {n} pezzi in file',
+  'table.hand': 'Mano',
+  'table.handEmpty':
+    'Trascina qui le carte per prenderle in mano; trascinale sul tavolo per giocarle.',
+  'table.handCount': 'in mano: {n}',
+  'table.viewSeat': 'Mano di',
+  'table.move.stow': '{who} mette {what} in {hand}',
+  'table.move.play': '{who} gioca {what} da {hand}',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',
   'table.move.rotate': '{who} ruota {what}',
