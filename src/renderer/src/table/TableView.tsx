@@ -95,6 +95,7 @@ import {
   tableLayer,
   tableSources,
   tableFileSchema,
+  seatArea,
   type GameLayout,
   type TableFrame,
   type TableTarget
@@ -2493,7 +2494,10 @@ export default function TableView({
     for (const pl of layout.placed) {
       if (seen.has(pl.area) || !editing.areas[pl.area]) continue
       seen.add(pl.area)
-      for (const e of areaElements(editing.areas[pl.area], pl.area, sets, templates))
+      // con {seat} i riquadri si misurano sul primo posto
+      const a = editing.areas[pl.area]
+      const shown = a.kind === 'common' ? a : seatArea(a, 0, '')
+      for (const e of areaElements(shown, pl.area, sets, templates))
         out.push({ ref: e.ref, box: { ...e.box, x: e.box.x + pl.dx, y: e.box.y + pl.dy } })
     }
     return out

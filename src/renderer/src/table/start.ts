@@ -431,7 +431,7 @@ export interface GameLayout {
 }
 
 /** Un'area del giocatore per un posto: {seat} diventa il suo numero (da 1), {color} il suo colore */
-function seatArea(a: TableArea, seat: number, color: string): TableArea {
+export function seatArea(a: TableArea, seat: number, color: string): TableArea {
   const text = JSON.stringify(a)
   if (!text.includes('{seat}') && !text.includes('{color}')) return a
   return JSON.parse(
@@ -511,7 +511,9 @@ export function layoutTable(
     ...(schema.automations?.length ? { automations: schema.automations } : {})
   }
   // il riquadro di ogni area nelle sue coordinate
-  const bounds = schema.areas.map((a) => {
+  const bounds = schema.areas.map((raw) => {
+    // con {seat} la misura è quella del primo posto (le righe di solito sono grandi uguali)
+    const a = raw.kind === 'common' ? raw : seatArea(raw, 0, '')
     const boxes: Box[] = []
     // i mazzi che escono dal tavolo non contano
     const shown = a.setup.items.filter((_, k) => !a.extras[k]?.toBox)
