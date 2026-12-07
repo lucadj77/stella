@@ -111,6 +111,8 @@ export type PlaytestActionKind =
   | 'shuffle'
   | 'roll'
   | 'seat'
+  /** Turni e fasi sul tavolo di Stella */
+  | 'turn'
   | 'reload'
   | 'note'
   | 'notebook'

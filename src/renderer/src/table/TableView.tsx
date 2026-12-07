@@ -1,3 +1,5 @@
+import TurnBar from './TurnBar'
+import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
 import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
@@ -1062,6 +1064,43 @@ export default function TableView({
     if (text.trim() !== now) act({ type: 'write', id: writing.id, text: text.trim() })
     setWriting(null)
   }
+  /** Le righe del log per un'azione dei turni: chi ha fatto cosa, poi dove si è arrivati */
+  const turnLog = (
+    a: Extract<TableAction, { type: 'turn' }>,
+    was: TurnState | undefined,
+    now: TurnState | undefined,
+    flow: TableFlow | undefined
+  ): string[] => {
+    if (!flow || !now || was === now) return []
+    const out: string[] = []
+    const ph = flowPhases(flow)
+    if (a.op === 'start') out.push(t('table.turn.log.start', { who: seatName(now.first) }))
+    else if (a.op === 'pass')
+      out.push(t('table.turn.log.pass', { who: seatName(was!.active ?? 0) }))
+    else if (a.op === 'done') out.push(t('table.turn.log.done', { who: seatName(a.seat) }))
+    else if (a.op === 'end' && was?.active !== null && was?.active !== undefined)
+      out.push(t('table.turn.log.end', { who: seatName(was.active) }))
+    else if (a.op === 'set') out.push(t('table.turn.log.set', { who: a.by }))
+    if (now.ended) {
+      out.push(t('table.turn.log.ended'))
+      return out
+    }
+    if (!was || was.round !== now.round)
+      out.push(
+        t('table.turn.log.round', { round: flow.roundLabel || t('table.turn.round'), n: now.round })
+      )
+    const phase = ph[now.phase]
+    if ((!was || was.phase !== now.phase || was.round !== now.round) && phase.name)
+      out.push(t('table.turn.log.phase', { name: phase.name }))
+    if (phase.mode === 'turn' && now.active !== null) {
+      const newTurn =
+        !was || was.active !== now.active || was.phase !== now.phase || was.round !== now.round
+      if (newTurn) out.push(t('table.turn.log.turn', { who: seatName(now.active) }))
+      if (phase.steps.length && (newTurn || was?.step !== now.step))
+        out.push(t('table.turn.log.step', { name: phase.steps[now.step] }))
+    }
+    return out
+  }
   const logEntries = useMemo(() => {
     if (!start) return []
     /** Le righe del log, ognuna con la sua azione */
@@ -1084,7 +1123,9 @@ export default function TableView({
       const before = p && inCovered(p)
       const q0 = pieceById(after, a.id)
       const hiddenMove = before || (q0 && inCovered(q0))
-      if (a.type === 'note') {
+      if (a.type === 'turn') {
+        for (const line of turnLog(a, s.turn, after.turn, after.flow)) push(line)
+      } else if (a.type === 'note') {
         // una nota privata la vedono chi l'ha scritta e gli amministratori
         if (a.shared || role === 'admin' || a.by === noteAuthor)
           push(
@@ -1256,6 +1297,8 @@ export default function TableView({
           return 'roll'
         case 'note':
           return 'note'
+        case 'turn':
+          return 'turn'
         default:
           return 'move'
       }
@@ -2619,6 +2662,17 @@ export default function TableView({
   const onKeyDown = (e: React.KeyboardEvent): void => {
     if ((e.target as HTMLElement).closest('input, select, textarea')) return
     if (editKey(e)) return
+    // ⏎ passo successivo (o fine turno all'ultimo passo), Maiusc+⏎ fine turno
+    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey && state?.flow && !editing) {
+      const r = turnRights(state.flow, state.turn, role, observer || replayAt !== null)
+      const ph = state.turn ? flowPhases(state.flow)[state.turn.phase] : null
+      const last = !ph || ph.mode !== 'turn' || (state.turn?.step ?? 0) >= ph.steps.length - 1
+      if (!e.shiftKey && r.step && !last) act({ type: 'turn', id: '', op: 'step' })
+      else if (r.end) act({ type: 'turn', id: '', op: 'end' })
+      else return
+      e.preventDefault()
+      return
+    }
     // Maiusc+1-9: lo zoom su un'area; Maiusc+0 tutto il tavolo
     const digit = /^Digit(\d)$/.exec(e.code)
     if (digit && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -3364,6 +3418,18 @@ export default function TableView({
       </nav>
       <div className="table-body">
         <div className="table-main">
+          {state?.flow && !editing && (
+            <TurnBar
+              flow={state.flow}
+              turn={state.turn}
+              players={state.players ?? players}
+              role={role}
+              disabled={observer || replayAt !== null}
+              seatName={seatName}
+              seatColor={seatColor}
+              onAct={(op) => act({ type: 'turn', id: '', ...op })}
+            />
+          )}
           <div
             className={`table-panes ${split}`}
             ref={panesBox}

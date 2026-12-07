@@ -3,6 +3,8 @@
 // viaggia in rete. Qui c'è solo il modello, senza disegno né file: le misure in mm vengono dallo
 // schema del tavolo (```setup) e le calcola chi prepara la partita (renderer/src/table/start.ts).
 
+import { applyTurn, type TableFlow, type TurnOp, type TurnState } from './tableTurns'
+
 /** Una carta del progetto: set e riga, da 1 */
 export interface TableCard {
   /**
@@ -123,6 +125,12 @@ export interface TableState {
   revealed?: string[]
   /** Il testo scritto nelle caselle scrivibili: `<area>:<posto o c>:<griglia>:<r>,<c>` → testo */
   writes?: Record<string, string>
+  /** La struttura dei turni dello schema, copiata all'inizio della partita */
+  flow?: TableFlow
+  /** Quanti giocatori al tavolo, per i turni */
+  players?: number
+  /** A che punto è la partita; manca finché non la si inizia */
+  turn?: TurnState
 }
 
 /** Chi ha fatto l'azione, quando e con che numero */
@@ -199,6 +207,8 @@ export type TableAction = ActionHead &
     | { type: 'note'; id: string; text: string; shared: boolean }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
     | { type: 'write'; id: string; text: string }
+    /** Turni e fasi: inizio, passo, fine turno, passo, fatto, correzione; `id` vuoto */
+    | ({ type: 'turn'; id: string } & TurnOp)
   )
 
 export type TableActionType = TableAction['type']
@@ -464,6 +474,11 @@ export function moveEach(
 /** Lo stato dopo l'azione; un'azione su un oggetto che non c'è non cambia niente */
 export function applyAction(s: TableState, a: TableAction): TableState {
   if (a.type === 'note') return s
+  if (a.type === 'turn') {
+    if (!s.flow) return s
+    const turn = applyTurn(s.flow, s.players ?? 1, s.turn, a)
+    return turn === s.turn ? s : { ...s, turn }
+  }
   if (a.type === 'reveal') {
     const now = (s.revealed ?? []).filter((k) => k !== a.id)
     return { ...s, revealed: a.shown ? [...now, a.id] : now }
@@ -501,7 +516,7 @@ export function applyAction(s: TableState, a: TableAction): TableState {
 }
 
 function applyPieceAction(s: TableState, a: TableAction): TableState {
-  if (a.type === 'reveal' || a.type === 'write' || a.type === 'note') return s
+  if (a.type === 'reveal' || a.type === 'write' || a.type === 'note' || a.type === 'turn') return s
   if (a.type === 'spawn') {
     if (s.pieces.some((p) => p.id === a.id)) return s
     const n = Number(a.id.replace(/^p/, ''))

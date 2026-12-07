@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { applyTurn, seatOrder, type TableFlow, type TurnOp, type TurnState } from '../tableTurns'
+import { parseTableSchema, schemaSource } from '../tableSchema'
+
+const flow = (over: Partial<TableFlow> = {}): TableFlow => ({
+  order: 'clockwise',
+  first: 'random',
+  pass: false,
+  roundLabel: '',
+  maxRounds: null,
+  phases: [],
+  ...over
+})
+
+const run = (f: TableFlow, players: number, ops: TurnOp[]): TurnState | undefined =>
+  ops.reduce<TurnState | undefined>((t, op) => applyTurn(f, players, t, op), undefined)
+
+describe('turns', () => {
+  it('orders seats from the first player', () => {
+    expect(seatOrder(flow(), 4, 2)).toEqual([2, 3, 0, 1])
+    expect(seatOrder(flow({ order: 'counterclockwise' }), 4, 2)).toEqual([2, 1, 0, 3])
+  })
+  it('goes through steps, turns and rounds, and ends after the last round', () => {
+    const f = flow({ maxRounds: 2, phases: [{ name: '', mode: 'turn', steps: ['a', 'b'] }] })
+    let t = run(f, 2, [{ op: 'start', first: 1 }])
+    expect(t).toMatchObject({ round: 1, active: 1, step: 0 })
+    t = applyTurn(f, 2, t, { op: 'step' })
+    expect(t).toMatchObject({ active: 1, step: 1 })
+    t = applyTurn(f, 2, t, { op: 'step' })
+    expect(t).toMatchObject({ active: 0, step: 0, round: 1 })
+    t = applyTurn(f, 2, t, { op: 'end' })
+    expect(t).toMatchObject({ active: 1, round: 2 })
+    t = run(f, 2, [
+      { op: 'start', first: 0 },
+      { op: 'end' },
+      { op: 'end' },
+      { op: 'end' },
+      { op: 'end' }
+    ])
+    expect(t?.ended).toBe(true)
+  })
+  it('handles simultaneous and automatic phases', () => {
+    const f = flow({
+      phases: [
+        { name: 'Plan', mode: 'simultaneous', steps: [] },
+        { name: 'Upkeep', mode: 'auto', steps: [] },
+        { name: 'Act', mode: 'turn', steps: [] }
+      ]
+    })
+    let t = run(f, 3, [{ op: 'start', first: 0 }])
+    expect(t).toMatchObject({ phase: 0, active: null })
+    t = applyTurn(f, 3, t, { op: 'done', seat: 2 })
+    t = applyTurn(f, 3, t, { op: 'done', seat: 0 })
+    expect(t?.phase).toBe(0)
+    t = applyTurn(f, 3, t, { op: 'done', seat: 1 })
+    expect(t).toMatchObject({ phase: 2, active: 0 })
+  })
+  it('skips players who passed until the round ends', () => {
+    const f = flow({ pass: true })
+    let t = run(f, 3, [{ op: 'start', first: 0 }, { op: 'pass' }])
+    expect(t?.active).toBe(1)
+    t = run(f, 3, [{ op: 'start', first: 0 }, { op: 'pass' }, { op: 'end' }, { op: 'end' }])
+    expect(t).toMatchObject({ round: 2, active: 0, passed: [] })
+  })
+  it('lets the administrator correct the position', () => {
+    const f = flow({ phases: [{ name: '', mode: 'turn', steps: ['a', 'b', 'c'] }] })
+    let t = run(f, 3, [{ op: 'start', first: 0 }])
+    t = applyTurn(f, 3, t, { op: 'set', round: 4, phase: 0, step: 2, active: 1 })
+    expect(t).toMatchObject({ round: 4, step: 2, active: 1, played: [0] })
+    t = applyTurn(f, 3, t, { op: 'end' })
+    expect(t).toMatchObject({ round: 4, active: 2 })
+  })
+})
+
+describe('turn lines in the schema', () => {
+  const parse = (text: string): ReturnType<typeof parseTableSchema> => {
+    const lines = text.split('\n')
+    const starts: number[] = []
+    let at = 0
+    for (const l of lines) {
+      starts.push(at)
+      at += l.length + 1
+    }
+    return parseTableSchema(lines, starts)
+  }
+  it('reads and writes turns, round, phases and steps', () => {
+    const s = parse(
+      'players 2-4\nturns first=choose pass=yes\nround "Giro" max=9\nstep "Prendi"\nstep "Gioca"\narea common\n'
+    )
+    expect(s.bad).toEqual([])
+    expect(s.flow).toEqual({
+      order: 'clockwise',
+      first: 'choose',
+      pass: true,
+      roundLabel: 'Giro',
+      maxRounds: 9,
+      phases: [{ name: '', mode: 'turn', steps: ['Prendi', 'Gioca'] }]
+    })
+    const again = parse(schemaSource(s))
+    expect(again.flow).toEqual(s.flow)
+    const p = parse('phase "Plan" mode=simultaneous\nphase "Act"\nstep "Move"\nturns order=up')
+    expect(p.flow?.phases.map((x) => x.mode)).toEqual(['simultaneous', 'turn'])
+    expect(p.bad.length).toBe(1)
+    expect(parse(schemaSource(p)).flow).toEqual(p.flow)
+  })
+})

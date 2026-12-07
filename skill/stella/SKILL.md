@@ -392,6 +392,7 @@ hand "Hand"
 ```
 
 - `players N` or `N-M` (1-12) sets how many seats the table offers; `color <#hex or name>` the color of the table top.
+- Turns (optional; without them the table is free): `turns [order=clockwise|counterclockwise] [first=random|choose|<n>] [pass=yes]`, `round ["Name"] [max=<n>]`, `phase "Name" [mode=turn|simultaneous|auto]`, `step "Name"` (steps go in the last turn-based phase, or in the whole turn when there are no phases). Example: `turns first=choose` / `round "Giro" max=9` / `step "Draw"` / `step "Play"`. Derive them from the rulebook's turn sequence.
 - `area common|player|private "label"` starts an area. Common areas are stacked at the top, centred; a player area is repeated for every seat, side by side below them. Lines before any `area` go in an unnamed common area. A `private` area is repeated per seat like a player area, but the other players see it covered (nothing inside is drawn or logged) until its owner shows it; use it for note sheets, as in a deduction game.
 - `grid <name> x,y RxC cell=<set>|<W>x<H> [gap=<mm>] [snap]` is a grid of cells sized like the set's cards (or in mm). By default a cell sized on a set accepts only that set; `snap` centres a piece dropped on it.
 - `cell <grid> all|r,c|r,c-r,c [accepts=any|none|Set1,Set2] [face=up|down|any] [rotate=locked|free] [tag=a,b]` changes cells (from 1). `accepts=none` removes the cell; `rotate=locked` gives the piece the cell's rotation. `write` makes the cells writable: players double-click to type a short note in them.

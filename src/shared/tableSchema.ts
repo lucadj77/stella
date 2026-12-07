@@ -6,6 +6,7 @@
 // Qui c'è solo la lettura del testo; chi prepara la partita è renderer/src/table/start.ts.
 
 import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
+import type { TableFlow } from './tableTurns'
 
 export const TABLE_FENCE = 'table'
 
@@ -167,6 +168,8 @@ export interface TableSchema {
   players: { min: number; max: number }
   /** Il colore del piano del tavolo (`color #2f6b4f`) */
   color?: string
+  /** Turni, round, fasi e passi (`turns`, `round`, `phase`, `step`); manca = tavolo libero */
+  flow?: TableFlow
   areas: TableArea[]
   /** Righe che non si capiscono */
   bad: { from: number; to: number }[]
@@ -325,6 +328,63 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const max = m[2] ? Number(m[2]) : min
       if (min < 1 || max < min || max > 12) return bad()
       out.players = { min, max }
+      return
+    }
+    if (head === 'turns' || head === 'round' || head === 'phase' || head === 'step') {
+      const f = (out.flow ??= newFlow())
+      const opts = new Map<string, string>()
+      for (const o of plain) {
+        const kv = /^([a-z]+)=(.+)$/i.exec(o)
+        if (!kv) return bad()
+        opts.set(kv[1].toLowerCase(), kv[2].toLowerCase())
+      }
+      const allowed: Record<string, string[]> = {
+        turns: ['order', 'first', 'pass'],
+        round: ['max'],
+        phase: ['mode'],
+        step: []
+      }
+      if ([...opts.keys()].some((k) => !allowed[head].includes(k))) return bad()
+      if (head === 'turns') {
+        const order = opts.get('order')
+        if (order) {
+          if (order !== 'clockwise' && order !== 'counterclockwise') return bad()
+          f.order = order
+        }
+        const first = opts.get('first')
+        if (first) {
+          if (first === 'random' || first === 'choose') f.first = first
+          else if (/^\d+$/.test(first) && Number(first) >= 1) f.first = Number(first)
+          else return bad()
+        }
+        const pass = opts.get('pass')
+        if (pass) {
+          if (!['yes', 'no'].includes(pass)) return bad()
+          f.pass = pass === 'yes'
+        }
+        return
+      }
+      if (head === 'round') {
+        if (label) f.roundLabel = label
+        const max = opts.get('max')
+        if (max) {
+          if (!/^\d+$/.test(max) || Number(max) < 1) return bad()
+          f.maxRounds = Number(max)
+        }
+        return
+      }
+      if (head === 'phase') {
+        const mode = opts.get('mode') ?? 'turn'
+        if (mode !== 'turn' && mode !== 'simultaneous' && mode !== 'auto') return bad()
+        f.phases.push({ name: label, mode, steps: [] })
+        return
+      }
+      // un passo va nell'ultima fase a turni; senza fasi, in quella implicita
+      if (!label) return bad()
+      if (!f.phases.length) f.phases.push({ name: '', mode: 'turn', steps: [] })
+      const last = f.phases[f.phases.length - 1]
+      if (last.mode !== 'turn') return bad()
+      last.steps.push(label)
       return
     }
     if (head === 'color' || head === 'colour') {
@@ -887,10 +947,39 @@ function areaLines(a: TableArea): string[] {
 }
 
 /** Il testo del blocco ```table (senza recinto) di uno schema: si rilegge uguale */
+/** Le righe dei turni, come si scrivono nello schema */
+export function flowLines(f: TableFlow): string[] {
+  const opts = [
+    ...(f.order !== 'clockwise' ? [`order=${f.order}`] : []),
+    ...(f.first !== 'random' ? [`first=${f.first}`] : []),
+    ...(f.pass ? ['pass=yes'] : [])
+  ]
+  const lines = [['turns', ...opts].join(' ')]
+  lines.push(`round${quoted(f.roundLabel)}${f.maxRounds !== null ? ` max=${f.maxRounds}` : ''}`)
+  // la fase implicita (senza nome, a turni) non si scrive: solo i suoi passi
+  const implicit = f.phases.length === 1 && !f.phases[0].name && f.phases[0].mode === 'turn'
+  for (const p of f.phases) {
+    if (!implicit) lines.push(`phase${quoted(p.name)}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}`)
+    for (const st of p.steps) lines.push(`step${quoted(st)}`)
+  }
+  return lines
+}
+
+/** Una struttura dei turni vuota: a turni in senso orario, chi inizia a caso */
+export const newFlow = (): TableFlow => ({
+  order: 'clockwise',
+  first: 'random',
+  pass: false,
+  roundLabel: '',
+  maxRounds: null,
+  phases: []
+})
+
 export function schemaSource(schema: TableSchema): string {
   const { min, max } = schema.players
   const lines = [`players ${min === max ? min : `${min}-${max}`}`]
   if (schema.color) lines.push(`color ${schema.color}`)
+  if (schema.flow) lines.push('', ...flowLines(schema.flow))
   for (const a of schema.areas) {
     lines.push('', `area ${a.kind}${quoted(a.label)}`, ...areaLines(a))
   }

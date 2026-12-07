@@ -1,3 +1,4 @@
+import type { TableFlow } from '../../../shared/tableTurns'
 import type { LoadedSet, ProjectNote } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { Setup } from '../../../shared/model/setup'
@@ -410,6 +411,9 @@ export interface GameLayout {
   area: Box
   /** Il colore del piano scelto nello schema */
   color?: string
+  /** Turni, round e fasi dello schema, e quanti giocatori */
+  flow?: TableFlow
+  players?: number
   /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
   placed?: { area: number; seat: number | null; dx: number; dy: number }[]
 }
@@ -480,7 +484,8 @@ export function layoutTable(
     targets: [],
     hands: [],
     area: { x: 0, y: 0, w: 0, h: 0 },
-    ...(schema.color ? { color: schema.color } : {})
+    ...(schema.color ? { color: schema.color } : {}),
+    ...(schema.flow ? { flow: schema.flow, players } : {})
   }
   // il riquadro di ogni area nelle sue coordinate
   const bounds = schema.areas.map((a) => {
@@ -774,7 +779,8 @@ export function startTable(layout: GameLayout, sets: LoadedSet[], seed: number):
   let s = newTable(layout.inits, setCopies(sets), seed)
   for (const d of layout.deals) s = dealFrom(s, d.deck, d.spots)
   for (const x of layout.splits ?? []) s = splitDeck(s, x.id, x.n)
-  return boxDecks(s, layout.toBox)
+  s = boxDecks(s, layout.toBox)
+  return layout.flow ? { ...s, flow: layout.flow, players: layout.players ?? 1 } : s
 }
 
 /** Lo schema della preparazione come tavolo di un'area sola, senza caselle */
