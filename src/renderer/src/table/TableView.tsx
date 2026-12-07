@@ -19,6 +19,7 @@ import {
   takenId,
   topCard,
   genericOf,
+  NOTE_MIN,
   PIECE_COLOR_NAMES,
   PIECE_COLORS,
   type TableAction,
@@ -39,6 +40,9 @@ import { schemaSource, writeTableSchema, type TableSchema } from '../../../share
 import SchemaPanel from './SchemaPanel'
 import {
   addElement,
+  copyElement,
+  pasteElement,
+  type ElementClip,
   areaElements,
   emptySchema,
   moveElement,
@@ -145,6 +149,8 @@ type Gesture =
       pending?: { sx: number; sy: number }
     }
   | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number; k: number }
+  /** Un segnalino di testo che si allarga dall'angolo in basso a destra; x, y = angolo in alto a sinistra */
+  | { kind: 'resize'; id: string; x: number; y: number; w: number; h: number }
   /** Nell'editor dello schema: un elemento trascinato (indice nelle maniglie), in mm del tavolo */
   | {
       kind: 'edit'
@@ -263,7 +269,11 @@ const Piece = memo(function Piece({
   project: ProjectMeta
 }): React.JSX.Element {
   const top = topCard(piece)
-  const { w, h } = pieceSize(top, sets, templates, piece.scale)
+  // un segnalino di testo ha la sua misura, che si cambia
+  const { w, h } =
+    piece.kind === 'note'
+      ? { w: piece.w, h: piece.h }
+      : pieceSize(top, sets, templates, piece.scale)
   const layers =
     piece.kind === 'deck'
       ? Math.min(piece.cards.length - 1, 3)
@@ -310,6 +320,22 @@ const Piece = memo(function Piece({
                   : undefined
             }
           />
+          {piece.kind === 'note' && selected && !piece.locked && !piece.zone && (
+            <rect
+              className="table-resize"
+              data-resize={piece.id}
+              x={w - 2.2}
+              y={h - 2.2}
+              width={4.4}
+              height={4.4}
+              rx={0.8}
+            />
+          )}
+          {piece.kind === 'note' && piece.label && (
+            <text className="table-note-label" x={w / 2} y={-1.2} textAnchor="middle">
+              {piece.label}
+            </text>
+          )}
           {piece.kind === 'card' && piece.faceUp && !genericOf(top) && (
             <CardWrites
               card={top}
@@ -1383,7 +1409,8 @@ export default function TableView({
         ...(p.kind === 'die' ? { die: Math.floor((p.cards[0].row - 1) / p.cards.length) + 1 } : {}),
         ...(p.kind === 'counter' ? { value: p.value ?? 0 } : {}),
         ...(p.kind === 'note' ? { text: p.text ?? '' } : {}),
-        ...(p.label && (p.kind === 'counter' || p.kind === 'die' || p.kind === 'bag')
+        ...(p.label &&
+        (p.kind === 'counter' || p.kind === 'die' || p.kind === 'bag' || p.kind === 'note')
           ? { label: p.label }
           : {}),
         ...(p.kind === 'bag'
@@ -1424,12 +1451,25 @@ export default function TableView({
       setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, k: view.k })
       return
     }
+    const rz = (e.target as Element).closest('[data-resize]')
+    const rp = rz && pieceById(state, rz.getAttribute('data-resize')!)
+    if (rp) {
+      setGesture({
+        kind: 'resize',
+        id: rp.id,
+        x: rp.x - rp.w / 2,
+        y: rp.y - rp.h / 2,
+        w: rp.w,
+        h: rp.h
+      })
+      return
+    }
     if (!el) {
       if (!add) setSelected([])
       setGesture({ kind: 'box', sx: at.x, sy: at.y, x: at.x, y: at.y, base: add ? selected : [] })
       return
     }
-    let id = el.getAttribute('data-piece')!
+    const id = el.getAttribute('data-piece')!
     const p = pieceById(state, id)
     if (!p) return
     if (add) {
@@ -1443,7 +1483,7 @@ export default function TableView({
       return
     }
     // si trascina tutta la selezione se l'oggetto ne fa parte, altrimenti lui solo
-    let ids = (selected.includes(id) ? selected : [id]).filter(
+    const ids = (selected.includes(id) ? selected : [id]).filter(
       (x) => x === id || !pieceById(state, x)?.locked
     )
     // un mazzo o una riserva: si prende il pezzo in cima e si trascina quello (Alt sposta tutta la pila)
@@ -1498,6 +1538,14 @@ export default function TableView({
       return
     }
     const at = toTable(e.clientX, e.clientY)
+    if (gesture.kind === 'resize') {
+      setGesture({
+        ...gesture,
+        w: Math.max(NOTE_MIN, at.x - gesture.x),
+        h: Math.max(NOTE_MIN, at.y - gesture.y)
+      })
+      return
+    }
     if (gesture.kind === 'edit') {
       setGesture({ ...gesture, x: at.x, y: at.y })
       return
@@ -1618,6 +1666,15 @@ export default function TableView({
     } else if (gesture?.kind === 'drag' && gesture.ids.length > 1) {
       // un clic senza trascinare su un oggetto della selezione sceglie lui solo
       setSelected([gesture.id])
+    } else if (gesture?.kind === 'resize') {
+      act({
+        type: 'resize',
+        id: gesture.id,
+        w: gesture.w,
+        h: gesture.h,
+        x: gesture.x + gesture.w / 2,
+        y: gesture.y + gesture.h / 2
+      })
     } else if (gesture?.kind === 'box' && state) {
       const x0 = Math.min(gesture.sx, gesture.x)
       const x1 = Math.max(gesture.sx, gesture.x)
@@ -1738,6 +1795,7 @@ export default function TableView({
     setEditSel(null)
   }
   const [newSet, setNewSet] = useState('')
+  const editClip = useRef<ElementClip | null>(null)
   const addToSchema = (kind: NewKind): void => {
     if (!editing) return
     const area = Math.min(editArea, editing.areas.length - 1)
@@ -1824,6 +1882,49 @@ export default function TableView({
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
       e.preventDefault()
       void saveEditor()
+      return true
+    }
+    // ⌘C / Ctrl+C copia l'elemento scelto, ⌘V / Ctrl+V ne mette una copia sotto il puntatore
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'c') {
+      const hd = editSel && handles.find((x) => sameRef(x.ref, editSel))
+      const pl = editSel && placedOf(editSel.area)
+      if (hd && pl) {
+        e.preventDefault()
+        // il riquadro nelle coordinate dell'area
+        editClip.current = copyElement(editing, editSel!, {
+          ...hd.box,
+          x: hd.box.x - pl.dx,
+          y: hd.box.y - pl.dy
+        })
+      }
+      return true
+    }
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'v') {
+      const clip = editClip.current
+      if (!clip) return true
+      e.preventDefault()
+      const at = mouse.current ? toTable(mouse.current.x, mouse.current.y) : null
+      const f =
+        at &&
+        layout?.frames.findIndex(
+          (b) => at.x >= b.x && at.x <= b.x + b.w && at.y >= b.y && at.y <= b.y + b.h
+        )
+      const fp = f !== null && f !== undefined && f >= 0 ? layout?.placed?.[f] : undefined
+      const area = fp ? fp.area : Math.min(editArea, editing.areas.length - 1)
+      const pl = placedOf(area) ?? { dx: 0, dy: 0 }
+      const d = at
+        ? {
+            x: at.x - pl.dx - clip.box.w / 2 - clip.box.x,
+            y: at.y - pl.dy - clip.box.h / 2 - clip.box.y
+          }
+        : { x: 10, y: 10 }
+      const r = pasteElement(editing, clip, area, d.x, d.y)
+      if (r.ref) {
+        changeSchema(r.schema)
+        setEditArea(area)
+        setEditSel(r.ref)
+        setEditCells([])
+      }
       return true
     }
     if ((e.key === 'Delete' || e.key === 'Backspace') && editSel) {
@@ -2876,12 +2977,17 @@ export default function TableView({
                         const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
                         const lead = drag && pieceById(state!, drag.id)
                         const moving = !!lead && drag.moving.includes(p.id)
+                        const rs =
+                          gesture?.kind === 'resize' && gesture.id === p.id ? gesture : null
+                        const shown = rs
+                          ? { ...p, w: rs.w, h: rs.h, x: rs.x + rs.w / 2, y: rs.y + rs.h / 2 }
+                          : p
                         return (
                           <Piece
                             key={p.id}
-                            piece={p}
-                            x={moving ? p.x + drag!.x - lead.x : p.x}
-                            y={moving ? p.y + drag!.y - lead.y : p.y}
+                            piece={shown}
+                            x={moving ? p.x + drag!.x - lead.x : shown.x}
+                            y={moving ? p.y + drag!.y - lead.y : shown.y}
                             selected={selected.includes(p.id) || stackHot === p.id}
                             rolled={rolled.ids.includes(p.id)}
                             eye={eyes.has(p.id)}

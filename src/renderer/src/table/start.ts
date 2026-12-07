@@ -280,7 +280,7 @@ export function tokenInit(
   }
   if (t.kind === 'note') {
     const card = { set: t.ref, row: 0 }
-    const size = pieceSize(card, sets, templates)
+    const size = t.w && t.h ? { w: t.w, h: t.h } : pieceSize(card, sets, templates)
     return {
       kind: 'note',
       card,
@@ -289,7 +289,8 @@ export function tokenInit(
       ...size,
       rotate: 0,
       faceUp: true,
-      text: t.label
+      text: t.label,
+      ...(t.title ? { label: t.title } : {})
     }
   }
   let faces: TableCard[]

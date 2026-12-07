@@ -58,6 +58,9 @@ export const genericDieFaces = (sides: number, color: string): TableCard[] =>
  * Un oggetto sul tavolo: una carta sola, una pila (mazzo) o una riserva di pezzi uguali, da cui
  * se ne prende uno alla volta
  */
+/** La misura più piccola di un segnalino di testo (mm) */
+export const NOTE_MIN = 8
+
 export type PieceKind = 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag' | 'note'
 
 export interface TablePiece {
@@ -187,6 +190,8 @@ export type TableAction = ActionHead &
     | { type: 'reveal'; id: string; shown: boolean }
     /** L'oggetto esce dal tavolo (eliminato) */
     | { type: 'remove'; id: string }
+    /** Un segnalino di testo con una misura nuova (mm) e il centro nuovo */
+    | { type: 'resize'; id: string; w: number; h: number; x: number; y: number }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
     | { type: 'write'; id: string; text: string }
   )
@@ -528,6 +533,16 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
     }
     case 'remove':
       return p.locked ? s : { ...s, pieces: rest }
+    case 'resize': {
+      if (p.kind !== 'note' || p.locked) return s
+      const w = Math.round(Math.min(400, Math.max(NOTE_MIN, a.w)) * 10) / 10
+      const h = Math.round(Math.min(400, Math.max(NOTE_MIN, a.h)) * 10) / 10
+      if (![w, h, a.x, a.y].every(Number.isFinite)) return s
+      return {
+        ...s,
+        pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, w, h, x: a.x, y: a.y } : q))
+      }
+    }
     case 'count':
       if (p.kind !== 'counter' || !Number.isFinite(a.value)) return s
       return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, value: a.value } : q)) }

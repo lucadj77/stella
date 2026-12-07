@@ -89,6 +89,11 @@ export interface TableToken {
   y: number
   value: number
   label: string
+  /** note: l'etichetta che si vede sopra il segnalino (`label "…"`) */
+  title?: string
+  /** note: la misura in mm (`size=WxH`), se non è quella di partenza */
+  w?: number
+  h?: number
 }
 
 /**
@@ -422,8 +427,25 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       return
     }
     if (head === 'piece' || head === 'die' || head === 'counter' || head === 'note') {
-      const [first, ...more] = plain
-      const t: TableToken = { kind: head, ref: '', die: 1, x: 0, y: 0, value: 0, label }
+      let words = plain
+      let text = label
+      let title = ''
+      if (head === 'note') {
+        // note x,y … ["testo"] [label "etichetta"]
+        const rest = parts.slice(1)
+        const k = rest.findIndex(
+          (p, j) => !p.quoted && p.text.toLowerCase() === 'label' && rest[j + 1]?.quoted
+        )
+        if (k >= 0) {
+          title = rest[k + 1].text
+          rest.splice(k, 2)
+        }
+        text = rest.find((p) => p.quoted)?.text ?? ''
+        words = rest.filter((p) => !p.quoted).map((p) => p.text)
+      }
+      const [first, ...more] = words
+      const t: TableToken = { kind: head, ref: '', die: 1, x: 0, y: 0, value: 0, label: text }
+      if (title) t.title = title
       const loose = head === 'counter' || head === 'note'
       const at = loose ? first : more.shift()
       if (head === 'note') t.ref = '@note'
@@ -445,7 +467,11 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       for (const o of more) {
         const kv = /^([a-z]+)=(.+)$/i.exec(o)
         const key = kv?.[1].toLowerCase()
-        if (key === 'value' && /^-?\d+$/.test(kv![2])) t.value = Number(kv![2])
+        const sz = key === 'size' && head === 'note' ? MM_SIZE.exec(kv![2]) : null
+        if (sz) {
+          t.w = num(sz[1])
+          t.h = num(sz[2])
+        } else if (key === 'value' && /^-?\d+$/.test(kv![2])) t.value = Number(kv![2])
         else if (key === 'color' && loose) t.ref = `@${head}:${kv![2]}`
         else return bad()
       }
@@ -720,7 +746,9 @@ export function writeTableSchema(
         )
       } else if (p.kind === 'note') {
         const color = p.set.split(':')[1]
-        lines.push(`note ${at}${color ? ` color=${color}` : ''}${quoted(p.text ?? '')}`)
+        lines.push(
+          `note ${at}${noteSize(p.w, p.h)}${color ? ` color=${color}` : ''}${quoted(p.text ?? '')}${p.label ? ` label${quoted(p.label)}` : ''}`
+        )
       } else if (p.kind === 'counter') {
         const color = p.set.split(':')[1]
         lines.push(
@@ -753,6 +781,10 @@ function ruleText(rule: CellRule, base: CellRule): string {
   if (!!rule.write !== !!base.write) out.push(rule.write ? 'write' : 'write=no')
   return out.join(' ')
 }
+
+/** ` size=WxH` di un segnalino di testo, niente se ha la misura di partenza (36x14) */
+const noteSize = (w: number, h: number): string =>
+  Math.round(w * 10) === 360 && Math.round(h * 10) === 140 ? '' : ` size=${mm(w)}x${mm(h)}`
 
 const quoted = (label: string): string =>
   label ? ` "${label.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"` : ''
@@ -824,7 +856,9 @@ function areaLines(a: TableArea): string[] {
     const at = `${mm(t.x)},${mm(t.y)}`
     if (t.kind === 'note') {
       const color = t.ref.split(':')[1]
-      lines.push(`note ${at}${color ? ` color=${color}` : ''}${quoted(t.label)}`)
+      lines.push(
+        `note ${at}${t.w && t.h ? noteSize(t.w, t.h) : ''}${color ? ` color=${color}` : ''}${quoted(t.label)}${t.title ? ` label${quoted(t.title)}` : ''}`
+      )
     } else if (t.kind === 'counter') {
       const color = t.ref.split(':')[1]
       lines.push(

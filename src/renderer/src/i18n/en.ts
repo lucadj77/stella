@@ -4805,6 +4805,9 @@ export const en = {
   'table.edit.writeHint':
     'Players write a short text in these cells with a double-click, to take notes',
   'table.edit.noteText': 'Text',
+  'table.edit.noteLabel': 'Label (shown above)',
+  'table.edit.width': 'Width (mm)',
+  'table.edit.height': 'Height (mm)',
   'table.edit.split': 'Split into piles',
   'table.edit.where': 'Only the cards with',
   'table.edit.whereHint':

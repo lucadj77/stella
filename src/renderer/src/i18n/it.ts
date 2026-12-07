@@ -4867,6 +4867,9 @@ export const it: Record<MessageKey, string> = {
   'table.edit.writeHint':
     'I giocatori ci scrivono un testo breve con un doppio clic, per prendere appunti',
   'table.edit.noteText': 'Testo',
+  'table.edit.noteLabel': 'Etichetta (visibile sopra)',
+  'table.edit.width': 'Larghezza (mm)',
+  'table.edit.height': 'Altezza (mm)',
   'table.edit.split': 'Dividi in mazzetti',
   'table.edit.where': 'Solo le carte con',
   'table.edit.whereHint':

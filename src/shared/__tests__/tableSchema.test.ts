@@ -95,6 +95,15 @@ describe('parseTableSchema', () => {
     expect(back).toContain('note 0,40 color=#fff "Sospetti"')
     expect(parse(back).areas[0].grids[0].rules[0][0].write).toBe(true)
   })
+  it('reads and writes the size and the label of a text marker', () => {
+    const h = parse('note 0,0 size=50x30 "Punti" label "Totale"\nnote 0,40 label "Solo etichetta"')
+    expect(h.bad).toEqual([])
+    expect(h.areas[0].tokens[0]).toMatchObject({ label: 'Punti', title: 'Totale', w: 50, h: 30 })
+    expect(h.areas[0].tokens[1]).toMatchObject({ label: '', title: 'Solo etichetta' })
+    const back = schemaSource(h)
+    expect(back).toContain('note 0,0 size=50x30 "Punti" label "Totale"')
+    expect(back).toContain('note 0,40 label "Solo etichetta"')
+  })
   it('reads and writes deck splits, filters and mixed sets', () => {
     const h = parse(
       'deck produzioni/1?side=back 0,0 name=l1 where=livello=1 split=3\ndeck premi/1 80,0 with=sponsor,meeple%20TTS'

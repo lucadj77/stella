@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { parseTableSchema, schemaSource } from '../../../shared/tableSchema'
-import { addElement, moveElement, removeElement } from '../table/schemaEdit'
+import {
+  addElement,
+  copyElement,
+  moveElement,
+  pasteElement,
+  removeElement
+} from '../table/schemaEdit'
 import { replaceTableBlock } from '../table/start'
 
 const parse = (text: string): ReturnType<typeof parseTableSchema> => {
@@ -39,6 +45,22 @@ describe('schema editor', () => {
     const g = removeElement(parse(BASE), { area: 0, kind: 'grid', index: 0 })
     expect(g.areas[0].fills).toHaveLength(0)
     expect(g.areas[0].supplies).toHaveLength(0)
+  })
+  it('copies and pastes elements with their options, fills and supplies', () => {
+    const s = parse(BASE)
+    const deck = copyElement(s, { area: 0, kind: 'item', index: 1 }, { x: 100, y: 0, w: 30, h: 40 })!
+    const a = pasteElement(s, deck, 0, 50, 0)
+    expect(a.ref).toEqual({ area: 0, kind: 'item', index: 2 })
+    expect(a.schema.areas[0].setup.items[2]).toMatchObject({ x: 150, y: 0, name: 'chars2' })
+    expect(a.schema.areas[0].extras[2]).toEqual({ toBox: true })
+    const grid = copyElement(s, { area: 0, kind: 'grid', index: 0 }, { x: 0, y: 50, w: 94, h: 30 })!
+    const b = pasteElement(s, grid, 0, 0, 40)
+    expect(b.schema.areas[0].grids[1]).toMatchObject({ name: 'market2', y: 90 })
+    expect(b.schema.areas[0].fills.map((f) => f.grid)).toEqual(['market', 'market2'])
+    expect(b.schema.areas[0].supplies.map((x) => x.on)).toEqual(['market', 'market2'])
+    expect(parse(schemaSource(b.schema)).bad).toEqual([])
+    const bag = copyElement(s, { area: 0, kind: 'bag', index: 0 }, { x: 200, y: 0, w: 20, h: 20 })!
+    expect(pasteElement(s, bag, 0, 10, 10).schema.areas[0].bags[1]).toMatchObject({ x: 210, y: 10 })
   })
   it('adds elements that write and read back', () => {
     let s = parse(BASE)

@@ -13,7 +13,7 @@ import {
   type TableSchema
 } from '../../../shared/tableSchema'
 import { useI18n } from '../i18n/context'
-import { PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
+import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
 import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 
 // Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
@@ -1261,6 +1261,26 @@ export default function SchemaPanel({
               />
             </label>
           )}
+          {tk.kind === 'note' &&
+            (['w', 'h'] as const).map((k) => (
+              <label key={k}>
+                {t(k === 'w' ? 'table.edit.width' : 'table.edit.height')}
+                <Field
+                  type="number"
+                  width={64}
+                  value={String(tk[k] ?? (k === 'w' ? 36 : 14))}
+                  onCommit={(v) =>
+                    Number(v) >= NOTE_MIN &&
+                    edit((d) => {
+                      const x = d.areas[ai].tokens[i]
+                      x.w = x.w ?? 36
+                      x.h = x.h ?? 14
+                      x[k] = Math.round(Number(v) * 10) / 10
+                    })
+                  }
+                />
+              </label>
+            ))}
           {tk.kind === 'counter' && (
             <>
               <label>
@@ -1296,6 +1316,21 @@ export default function SchemaPanel({
               onCommit={(v) => edit((d) => (d.areas[ai].tokens[i].label = v))}
             />
           </label>
+          {tk.kind === 'note' && (
+            <label>
+              {t('table.edit.noteLabel')}
+              <Field
+                value={tk.title ?? ''}
+                onCommit={(v) =>
+                  edit((d) => {
+                    const x = d.areas[ai].tokens[i]
+                    if (v.trim()) x.title = v.trim()
+                    else delete x.title
+                  })
+                }
+              />
+            </label>
+          )}
           {del}
         </>
       )

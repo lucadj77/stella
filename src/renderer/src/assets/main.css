@@ -11555,3 +11555,18 @@ button.wide {
   gap: 2px 8px;
   align-items: center;
 }
+.table-resize {
+  fill: #ffffff;
+  stroke: #2563eb;
+  stroke-width: 0.5;
+  cursor: nwse-resize;
+}
+.table-note-label {
+  font-size: 3.4px;
+  font-weight: 600;
+  fill: #1f2a44;
+  paint-order: stroke;
+  stroke: #ffffffcc;
+  stroke-width: 0.8px;
+  pointer-events: none;
+}

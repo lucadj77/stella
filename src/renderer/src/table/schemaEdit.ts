@@ -310,3 +310,98 @@ export function addElement(
   })
   return { schema: next, ref: null, area: pi }
 }
+
+/** Un elemento copiato con ⌘C / Ctrl+C nell'editor, con quello che gli va dietro */
+export interface ElementClip {
+  kind: ElementRef['kind']
+  /** L'elemento, già copiato */
+  data: unknown
+  /** Per un elemento della preparazione: le sue opzioni del tavolo */
+  extra?: TableArea['extras'][number]
+  /** Per una griglia: i suoi fill e le riserve sopra */
+  fills?: TableArea['fills']
+  supplies?: TableArea['supplies']
+  /** Il riquadro dell'elemento quando lo si è copiato, nelle coordinate della sua area */
+  box: Box
+}
+
+/** La copia di un elemento, da incollare con pasteElement */
+export function copyElement(s: TableSchema, ref: ElementRef, box: Box): ElementClip | null {
+  const a = s.areas[ref.area]
+  if (!a) return null
+  const list =
+    ref.kind === 'item'
+      ? a.setup.items
+      : ref.kind === 'grid'
+        ? a.grids
+        : ref.kind === 'supply'
+          ? a.supplies
+          : ref.kind === 'bag'
+            ? a.bags
+            : ref.kind === 'token'
+              ? a.tokens
+              : a.snaps
+  const el = list[ref.index]
+  if (!el) return null
+  const clip: ElementClip = { kind: ref.kind, data: structuredClone(el), box: { ...box } }
+  if (ref.kind === 'item' && a.extras[ref.index]) clip.extra = structuredClone(a.extras[ref.index])
+  if (ref.kind === 'grid') {
+    const name = a.grids[ref.index].name
+    clip.fills = structuredClone(a.fills.filter((f) => f.grid === name))
+    clip.supplies = structuredClone(a.supplies.filter((x) => x.on === name))
+  }
+  return clip
+}
+
+/** Lo schema con una copia nuova dell'elemento copiato nell'area, spostata di dx, dy mm */
+export function pasteElement(
+  s: TableSchema,
+  clip: ElementClip,
+  area: number,
+  dx: number,
+  dy: number
+): { schema: TableSchema; ref: ElementRef | null } {
+  const next = draft(s)
+  const a = next.areas[area]
+  if (!a) return { schema: s, ref: null }
+  const data = structuredClone(clip.data) as { x: number; y: number }
+  const shift = <T extends { x: number; y: number }>(o: T): T => {
+    o.x = tenth(o.x + dx)
+    o.y = tenth(o.y + dy)
+    return o
+  }
+  if (clip.kind === 'item') {
+    const it = moveSetupItem(data as unknown as SetupItem, dx, dy)
+    delete it.on
+    if (it.name)
+      it.name = freeName(
+        a.setup.items.map((x) => x.name ?? ''),
+        it.name.replace(/\d+$/, '') || it.name
+      )
+    a.setup.items.push(it)
+    const index = a.setup.items.length - 1
+    if (clip.extra) a.extras[index] = structuredClone(clip.extra)
+    return { schema: next, ref: { area, kind: 'item', index } }
+  }
+  if (clip.kind === 'grid') {
+    const g = shift(data as unknown as TableArea['grids'][number])
+    const old = g.name
+    g.name = freeName(
+      a.grids.map((x) => x.name),
+      old.replace(/\d+$/, '') || old
+    )
+    a.grids.push(g)
+    for (const f of clip.fills ?? []) a.fills.push({ ...structuredClone(f), grid: g.name })
+    for (const x of clip.supplies ?? []) a.supplies.push({ ...structuredClone(x), on: g.name })
+    return { schema: next, ref: { area, kind: 'grid', index: a.grids.length - 1 } }
+  }
+  const lists = {
+    supply: a.supplies,
+    bag: a.bags,
+    token: a.tokens,
+    snap: a.snaps
+  } as Record<string, { x: number; y: number }[]>
+  const list = lists[clip.kind]
+  list.push(shift(data))
+  return { schema: next, ref: { area, kind: clip.kind, index: list.length - 1 } }
+}
