@@ -143,8 +143,16 @@ export type TableAction = ActionHead &
     | { type: 'stow'; id: string; zone: string; index?: number }
     /** Le prime `n` carte di un mazzo (o pezzi di una riserva, o la carta sola) nella mano */
     | { type: 'draw'; id: string; zone: string; count: number }
-    /** Un dado tirato: la faccia uscita, scelta da chi tira (così il replay non tira a sorte) */
-    | { type: 'roll'; id: string; value: number }
+    /**
+     * Un dado tirato: la faccia uscita, scelta da chi tira (così il replay non tira a sorte);
+     * con `set` la faccia è stata messa a mano
+     */
+    | { type: 'roll'; id: string; value: number; set?: boolean }
+    /**
+     * Qualcuno guarda la faccia nascosta di una carta coperta (Maiusc): non cambia niente, ma resta
+     * nel registro e gli altri vedono l'occhio sulla carta
+     */
+    | { type: 'peek'; id: string }
     /** Il numero nuovo di un segnalino (contatore) */
     | { type: 'count'; id: string; value: number }
   )
@@ -383,6 +391,8 @@ export function applyAction(s: TableState, a: TableAction): TableState {
       const rotate = a.rotate ?? p.rotate
       return place(moved, { ...free, x: a.x, y: a.y, rotate }, carried)
     }
+    case 'peek':
+      return s
     case 'roll':
       if (p.kind !== 'die' || a.value < 0 || a.value >= p.cards.length) return s
       return place(s, { ...p, value: a.value })

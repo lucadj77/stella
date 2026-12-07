@@ -11104,6 +11104,35 @@ button.wide {
   border-top: 1px solid var(--border);
 }
 
+.table-rolled {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: table-roll 0.8s ease-out;
+}
+
+@keyframes table-roll {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  20% {
+    transform: rotate(-25deg) scale(1.25);
+    filter: drop-shadow(0 0 3px #ffd23f);
+  }
+  45% {
+    transform: rotate(18deg) scale(1.2);
+    filter: drop-shadow(0 0 4px #ffd23f);
+  }
+  70% {
+    transform: rotate(-8deg) scale(1.1);
+    filter: drop-shadow(0 0 3px #ffd23f);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
 .table-hand-split {
   position: absolute;
   top: -4px;
@@ -11269,6 +11298,8 @@ button.wide {
 }
 
 .table-peek {
+  /* non si stringe per far posto al registro: la barra scorre */
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;

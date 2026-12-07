@@ -122,11 +122,33 @@ type Gesture =
   | { kind: 'box'; sx: number; sy: number; x: number; y: number; base: string[] }
   | null
 
+/** L'occhio su una carta di cui qualcuno guarda la faccia nascosta */
+function EyeMark({
+  x,
+  y,
+  rotate = 0
+}: {
+  x: number
+  y: number
+  rotate?: number
+}): React.JSX.Element {
+  return (
+    <g transform={`rotate(${rotate}) translate(${x} ${y})`} style={{ pointerEvents: 'none' }}>
+      <circle cx={0} cy={0} r={5} fill="#ffd23f" stroke="#1d1d1f" strokeWidth={0.4} />
+      <text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontSize={6}>
+        👁
+      </text>
+    </g>
+  )
+}
+
 const Piece = memo(function Piece({
   piece,
   x,
   y,
   selected,
+  rolled,
+  eye,
   sets,
   templates,
   project
@@ -135,6 +157,8 @@ const Piece = memo(function Piece({
   x: number
   y: number
   selected: boolean
+  rolled?: boolean
+  eye?: boolean
   sets: LoadedSet[]
   templates: Template[]
   project: ProjectMeta
@@ -149,45 +173,49 @@ const Piece = memo(function Piece({
       data-piece={piece.id}
       transform={`translate(${x} ${y}) rotate(${piece.rotate})`}
     >
-      <g transform={`translate(${-w / 2} ${-h / 2})`}>
-        {Array.from({ length: layers }, (_, k) => (
-          <rect
-            key={k}
-            x={(layers - k) * 0.8}
-            y={(layers - k) * 0.8}
-            width={w}
-            height={h}
-            rx={2}
-            fill="#ffffff"
-            stroke="#000000"
-            strokeOpacity={0.5}
-            strokeWidth={0.25}
+      {/* un dado appena tirato si scuote e si illumina */}
+      <g className={rolled ? 'table-rolled' : undefined}>
+        <g transform={`translate(${-w / 2} ${-h / 2})`}>
+          {Array.from({ length: layers }, (_, k) => (
+            <rect
+              key={k}
+              x={(layers - k) * 0.8}
+              y={(layers - k) * 0.8}
+              width={w}
+              height={h}
+              rx={2}
+              fill="#ffffff"
+              stroke="#000000"
+              strokeOpacity={0.5}
+              strokeWidth={0.25}
+            />
+          ))}
+          <TableFace
+            card={top}
+            faceUp={piece.faceUp}
+            w={w}
+            h={h}
+            sets={sets}
+            templates={templates}
+            project={project}
+            value={piece.value}
+            label={piece.kind === 'counter' ? piece.label : undefined}
           />
-        ))}
-        <TableFace
-          card={top}
-          faceUp={piece.faceUp}
-          w={w}
-          h={h}
-          sets={sets}
-          templates={templates}
-          project={project}
-          value={piece.value}
-          label={piece.kind === 'counter' ? piece.label : undefined}
-        />
-        {selected && (
-          <rect
-            x={-1.2}
-            y={-1.2}
-            width={w + 2.4 + layers * 0.8}
-            height={h + 2.4 + layers * 0.8}
-            rx={3}
-            fill="none"
-            stroke="#2f6fde"
-            strokeWidth={0.8}
-          />
-        )}
+          {selected && (
+            <rect
+              x={-1.2}
+              y={-1.2}
+              width={w + 2.4 + layers * 0.8}
+              height={h + 2.4 + layers * 0.8}
+              rx={3}
+              fill="none"
+              stroke="#2f6fde"
+              strokeWidth={0.8}
+            />
+          )}
+        </g>
       </g>
+      {eye && <EyeMark x={-w / 2} y={-h / 2} rotate={-piece.rotate} />}
       {piece.locked && (
         <g transform={`rotate(${-piece.rotate})`}>
           <text
@@ -372,13 +400,15 @@ export default function TableView({
         } else if (a.type === 'roll') {
           const q = pieceById(after, a.id)
           lines.push(
-            t('table.move.roll', {
+            t(a.set ? 'table.move.setFace' : 'table.move.roll', {
               who,
               what: p.label || t('table.die'),
               face: q ? cardName(topCard(q)) : ''
             })
           )
-        } else if (a.type === 'count')
+        } else if (a.type === 'peek')
+          lines.push(t('table.move.peek', { who, what: what({ ...p, faceUp: true }) }))
+        else if (a.type === 'count')
           lines.push(
             t('table.move.count', { who, what: p.label || t('table.shape.counter'), n: a.value })
           )
@@ -758,6 +788,7 @@ export default function TableView({
                       templates={templates}
                       project={meta}
                     />
+                    {eyes.has(p.id) && <EyeMark x={w - 6} y={6} />}
                   </g>
                 )
               })}
@@ -1018,6 +1049,20 @@ export default function TableView({
       .forEach((p) =>
         act({ type: 'roll', id: p.id, value: Math.floor(Math.random() * p.cards.length) })
       )
+  // i dadi appena tirati si scuotono e si illuminano per un momento (anche quelli tirati da altri)
+  const [rolled, setRolled] = useState<{ ids: string[]; n: number }>({ ids: [], n: 0 })
+  useEffect(() => {
+    const fresh = actions.filter((a) => a.type === 'roll' && !a.set && a.n > rolled.n)
+    if (!fresh.length) return
+    const n = actions[actions.length - 1].n
+    const start = setTimeout(() => setRolled({ ids: fresh.map((a) => a.id), n }), 0)
+    const timer = setTimeout(() => setRolled((r) => ({ ids: [], n: r.n })), 900)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actions])
   /** + e −: il numero dei segnalini */
   const tally = (ps: TablePiece[], by: number): void =>
     ps
@@ -1289,6 +1334,27 @@ export default function TableView({
     flipPeek &&
     !otherPiece &&
     (role === 'admin' || (player !== null && !!peek?.zone?.startsWith(`hand:${player}:`)))
+  // guardare la faccia nascosta di una carta coperta resta nel registro: niente sbirciate di nascosto
+  const peekedId = peekFlip && peek && !peek.faceUp && !genericOf(topCard(peek)) ? peek.id : null
+  useEffect(() => {
+    if (peekedId) act({ type: 'peek', id: peekedId })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peekedId])
+  // l'occhio sulle carte guardate: mentre si guarda e per qualche secondo dopo
+  const [peeked, setPeeked] = useState<{ ids: string[]; n: number }>({ ids: [], n: 0 })
+  useEffect(() => {
+    const fresh = actions.filter((a) => a.type === 'peek' && a.n > peeked.n)
+    if (!fresh.length) return
+    const n = actions[actions.length - 1].n
+    const start = setTimeout(() => setPeeked({ ids: fresh.map((a) => a.id), n }), 0)
+    const timer = setTimeout(() => setPeeked((r) => ({ ids: [], n: r.n })), 3000)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actions])
+  const eyes = new Set([...peeked.ids, ...(peekedId ? [peekedId] : [])])
   const layers = useMemo(() => {
     const make = (which: 'background' | 'notes'): Layer[] =>
       (layout?.layers ?? []).flatMap((l) => {
@@ -1400,6 +1466,28 @@ export default function TableView({
             <button onClick={() => rotate(chosen, 90)}>{t('table.rotateRight')}</button>
             {chosen.some((p) => p.kind === 'die') && (
               <button onClick={() => roll(chosen)}>{t('table.roll')}</button>
+            )}
+            {chosen.length === 1 && chosen[0].kind === 'die' && (
+              <label className="table-players">
+                {t('table.face')}
+                <select
+                  value={chosen[0].value ?? 0}
+                  onChange={(e) =>
+                    act({
+                      type: 'roll',
+                      id: chosen[0].id,
+                      value: Number(e.target.value),
+                      set: true
+                    })
+                  }
+                >
+                  {chosen[0].cards.map((c, k) => (
+                    <option key={k} value={k}>
+                      {cardName(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
             {chosen.some((p) => p.kind === 'counter') && (
               <>
@@ -1613,6 +1701,8 @@ export default function TableView({
                       x={moving ? p.x + drag!.x - lead.x : p.x}
                       y={moving ? p.y + drag!.y - lead.y : p.y}
                       selected={selected.includes(p.id) || stackHot === p.id}
+                      rolled={rolled.ids.includes(p.id)}
+                      eye={eyes.has(p.id)}
                       sets={sets}
                       templates={templates}
                       project={meta}
@@ -1716,6 +1806,7 @@ export default function TableView({
                           project={meta}
                         />
                       </g>
+                      {eyes.has(p.id) && <EyeMark x={bw - 6} y={6} />}
                     </svg>
                   )
                 })}
