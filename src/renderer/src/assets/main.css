@@ -12064,14 +12064,18 @@ button.wide {
   border-radius: 6px;
 }
 
+.table-score-builder .table-edit-row {
+  flex-wrap: wrap;
+}
+
 .table-score-builder select,
 .table-score-builder input {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 40%;
 }
 
 .table-score-term {
-  flex: 1;
+  flex: 1 1 100%;
   overflow-wrap: anywhere;
 }
 
