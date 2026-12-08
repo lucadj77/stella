@@ -81,13 +81,12 @@ Domande, aiuto e idee, in italiano e in inglese: il [server Discord di Stella Ga
 10. [Generare i componenti](#10-generare-i-componenti)
 11. [Esportare](#11-esportare)
 12. [Documenti](#12-documenti)
-13. [Il tavolo di gioco](#13-il-tavolo-di-gioco)
-14. [Backup](#14-backup)
-15. [Importare da Tabletop Creator](#15-importare-da-tabletop-creator)
-16. [Lavorare con un agente IA](#16-lavorare-con-un-agente-ia)
-17. [La versione web](#17-la-versione-web)
-18. [I file del progetto](#18-i-file-del-progetto)
-19. [Scorciatoie da tastiera](#19-scorciatoie-da-tastiera)
+13. [Backup](#13-backup)
+14. [Importare da Tabletop Creator](#14-importare-da-tabletop-creator)
+15. [Lavorare con un agente IA](#15-lavorare-con-un-agente-ia)
+16. [La versione web](#16-la-versione-web)
+17. [I file del progetto](#17-i-file-del-progetto)
+18. [Scorciatoie da tastiera](#18-scorciatoie-da-tastiera)
 
 ## Installare Stella
 
@@ -119,7 +118,7 @@ xattr -dr com.apple.quarantine /Applications/Stella.app
 
 La versione **portatile**, `Stella-<versione>-windows-portable.exe`, non si installa: si avvia con un doppio clic, anche da una chiavetta USB, e tiene i suoi dati (progetti recenti, preferenze) nella cartella `Stella data` accanto al file. Anche lei passa da SmartScreen la prima volta. Non si aggiorna da sola: quando esce una versione nuova Stella lo segnala e apre la pagina da cui scaricarla.
 
-Sui computer di lavoro l'amministratore può impedire del tutto i programmi non firmati. In quel caso c'è la [versione web](#17-la-versione-web), che non si installa.
+Sui computer di lavoro l'amministratore può impedire del tutto i programmi non firmati. In quel caso c'è la [versione web](#16-la-versione-web), che non si installa.
 
 ### Linux
 
@@ -140,7 +139,7 @@ Ci sono due versioni: `x86_64` / `amd64` per i PC con processore Intel o AMD, `a
 
 Su un Chromebook ci sono due strade, mai provate finora su un Chromebook vero:
 
-- la [versione web](#17-la-versione-web), che funziona in Chrome come su qualsiasi computer, con i limiti della versione web;
+- la [versione web](#16-la-versione-web), che funziona in Chrome come su qualsiasi computer, con i limiti della versione web;
 - la versione per Linux, dopo aver attivato l'ambiente Linux del Chromebook: **Impostazioni → Informazioni su ChromeOS → Ambiente di sviluppo Linux → Configura** (sui Chromebook gestiti da una scuola o da un'azienda può essere disattivato). Per sapere quale file scaricare, in **Impostazioni → Informazioni su ChromeOS → Ulteriori dettagli** guarda il processore: Intel o AMD vuol dire `amd64`, ARM o MediaTek vuol dire `arm64`. Poi apri il .deb scaricato dall'app **File** con un doppio clic, oppure spostalo in **File Linux** e dal terminale: `sudo apt install ./Stella-<versione>-linux-amd64.deb` (o `-arm64.deb`). Stella compare tra le app del Chromebook. Le cartelle dei progetti devono stare in **File Linux**, oppure vanno condivise con Linux (tasto destro sulla cartella → **Condividi con Linux**), altrimenti Stella non le vede.
 
 ### Disinstallare
@@ -176,12 +175,12 @@ La prima volta, quando non ci sono ancora progetti recenti, la schermata dà il 
 
 - **Nuovo progetto…** crea una cartella vuota con la struttura di un progetto.
 - **Apri progetto…** apre una cartella che contiene `stella.json`. Si aprono anche i progetti creati quando l'app si chiamava Naibi (`naibi.json`) o GameCreator (`gamecreator.json`). Si fa prima trascinando la cartella del progetto nella schermata: si apre subito. Trascinando la cartella di un progetto Tabletop Creator, Stella propone di importarlo.
-- **Importa…** apre la scelta di cosa importare: un **progetto Stella** in ZIP ([capitolo 3.1](#31-gestire-il-progetto)), un progetto di **Tabletop Creator** ([capitolo 15](#15-importare-da-tabletop-creator)), un gioco **nanDECK** ([capitolo 15](#importare-da-nandeck)) o un progetto **Dextrous**, scaricato a pezzi dall'app web ([capitolo 15](#importare-da-dextrous)).
+- **Importa…** apre la scelta di cosa importare: un **progetto Stella** in ZIP ([capitolo 3.1](#31-gestire-il-progetto)), un progetto di **Tabletop Creator** ([capitolo 14](#14-importare-da-tabletop-creator)), un gioco **nanDECK** ([capitolo 14](#importare-da-nandeck)) o un progetto **Dextrous**, scaricato a pezzi dall'app web ([capitolo 14](#importare-da-dextrous)).
 - **Apri il progetto di esempio** apre il progetto usato in questa guida e nei video: tre set (Personaggi, Oggetti, Mercato), icone, variabili e stili. La prima volta lo copia in Documenti/Stella/Esempio, dove si può modificare liberamente; poi apre quella copia. Nella versione web la copia sta nello spazio che il browser riserva al sito: si modifica e si salva senza scegliere una cartella, ma resta solo in quel browser.
 - **Doppio clic sul file `.stella`**: aprendo un progetto, l'app desktop scrive nella sua cartella un file con il nome del progetto e l'estensione `.stella` (per esempio `Il_mio_gioco.stella`). Con un doppio clic su quel file si apre Stella con il progetto. Funziona con l'app installata su Windows (non con la versione portable), su Mac e con il pacchetto `.deb` su Linux (non con l'AppImage).
 - **Progetti recenti** mostra fino a 24 progetti, con il primo componente come miniatura, o la copertina scelta in **Informazioni progetto…** ([capitolo 3](#3-la-finestra-del-progetto)). La × toglie un progetto dall'elenco senza cancellare la cartella.
 
-Il pulsante ⚙ in alto a destra, in ogni schermata, apre le impostazioni: la dimensione dell'interfaccia, l'**unità di misura** (millimetri, centimetri o pollici) per posizioni, misure e margini in tutta l'app (il testo resta in punti, gli spessori delle linee in mm), il tema (chiaro, scuro o quello del sistema), la lingua (inglese o italiano) e **Strumenti IA…**, che prepara un agente IA a lavorare sui progetti ([capitolo 16](#16-lavorare-con-un-agente-ia)).
+Il pulsante ⚙ in alto a destra, in ogni schermata, apre le impostazioni: la dimensione dell'interfaccia, l'**unità di misura** (millimetri, centimetri o pollici) per posizioni, misure e margini in tutta l'app (il testo resta in punti, gli spessori delle linee in mm), il tema (chiaro, scuro o quello del sistema), la lingua (inglese o italiano) e **Strumenti IA…**, che prepara un agente IA a lavorare sui progetti ([capitolo 15](#15-lavorare-con-un-agente-ia)).
 
 Quando esce una versione nuova, all'avvio compare una striscia in cima alla finestra: **Novità** mostra cosa cambia, **Aggiorna e riavvia** scarica la versione nuova, la installa e riapre Stella. Questo vale per Stella installata con il setup su Windows, per l'AppImage su Linux e sul Mac per l'app in Applicazioni (o in un'altra cartella in cui puoi scrivere); se ci sono modifiche non salvate Stella lo chiede prima. La versione portatile di Windows, il pacchetto .deb e un'app aperta dal disco scaricato hanno invece **Scarica**, che apre la pagina da cui scaricarla; lo stesso succede se l'aggiornamento automatico non riesce. **Salta questa versione** non la segnala più, **Ricordamelo più tardi** la nasconde fino al prossimo avvio.
 
@@ -1342,89 +1341,7 @@ Sotto il testo compaiono i problemi: componenti che non si trovano, immagini che
 
 Ogni risultato ha una casella: **Sostituisci in N punti** cambia solo quelli spuntati, e **Tutti** e **Nessuno** li spuntano o li tolgono tutti. Prima di sostituire Stella fa un backup con il nome «Prima di sostituire …», che si trova in **Progetto › Backup**. Documenti e note si salvano subito; le modifiche a dati, template e variabili si salvano con ⌘S / Ctrl+S e ⌘Z / Ctrl+Z le annulla. I nomi di set, template, livelli, colonne e variabili non cambiano: per quelli c'è **Rinomina**, che aggiorna anche i riferimenti.
 
-## 13. Il tavolo di gioco
-
-Il tavolo di gioco serve a giocare il prototipo senza uscire da Stella: da soli per provare una regola, con amici seduti allo stesso computer o con giocatori collegati dal loro browser. I componenti sono quelli del progetto, disegnati come nell'export, e ogni modifica al foglio o a un template si vede la volta dopo che si apre il tavolo. Il tavolo tiene il log di ogni mossa, le note e i punteggi, e alla fine del test scrive lo stesso riassunto di una registrazione su Tabletop Simulator.
-
-Un tavolo è un file `tables/<nome>.table` del progetto, con una riga per elemento: cosa sta sul tavolo e dove, i mazzi, le mani, i turni, le regole automatiche e il foglio dei punteggi. Non serve scriverlo a mano: **Prepara il tavolo** lo costruisce con i menu, e un agente IA può scriverlo dal regolamento ([capitolo 16](#16-lavorare-con-un-agente-ia)). Il formato è descritto in [docs/formato.md](../formato.md).
-
-### 13.1 Aprire un tavolo
-
-La sezione **Tavoli di gioco** della barra laterale elenca i tavoli del progetto: + ne crea uno, un clic lo apre, il menu ⋯ lo rinomina, lo duplica o lo elimina (in `deleted`). Anche il pulsante **Playtest** della barra in alto ha **Gioca su un tavolo di Stella**.
-
-In alto nel tavolo, il menu accanto al titolo sceglie cosa giocare: un tavolo del progetto, il setup di un documento ([capitolo 12.5](#125-schema-del-tavolo)) o il **tavolo libero**, vuoto, dove i componenti li metti tu. Su un tavolo libero o su un setup, **Salva come nuovo tavolo** nel menu **Partita** scrive ciò che sta sul tavolo come un tavolo nuovo da completare. Il campo del nome rinomina il tavolo.
-
-![Il tavolo di gioco con la barra del turno, la mano e i pulsanti della vista](img/tavolo.png)
-
-### 13.2 Muovere i pezzi
-
-Si gioca come su un tavolo vero, col mouse:
-
-- **trascina** un pezzo per spostarlo; trascina sul tavolo vuoto per sceglierne più d'uno, ⌘ / Ctrl+clic ne aggiunge o ne toglie uno;
-- **trascina un mazzo**, una riserva o un sacchetto per prendere il pezzo in cima; una pressione lunga, o Alt+trascina, prende tutta la pila;
-- una carta lasciata su un mazzo ci resta appoggiata sopra; tenendo premuto **G** mentre la lasci entra nella pila, tenendo **B** va in fondo;
-- **F** gira, **Q** ed **E** ruotano, **R** mescola un mazzo o tira un dado, **+** e **−** cambiano un contatore, **L** blocca un pezzo al suo posto, **Canc** lo toglie; i tasti agiscono sul pezzo sotto il puntatore o su quelli scelti;
-- le cifre **1-9** pescano altrettante carte da un mazzo nella mano, oppure dispongono i pezzi scelti in altrettante file;
-- **Maiusc** mostra l'altra faccia di un pezzo (per una carta coperta tutti vedono un segno di chi sta sbirciando), **Z** tenuto premuto è una lente;
-- **⌘Z / Ctrl+Z** annulla l'ultima mossa, ⇧⌘Z / Ctrl+Y la rifà.
-
-Un clic destro su un pezzo, o il pulsante **⋯** che compare accanto al pezzo scelto, apre il suo menu con tutti i comandi, così non serve ricordare i tasti. La scheda **Tasti** del pannello laterale li elenca tutti.
-
-La vista si sposta con Maiusc+trascina (o col tasto destro), la rotella ingrandisce, W A S D o le frecce scorrono. Il riquadro in basso a destra ha la telecamera, che elenca le aree da **Inquadra**re (anche Maiusc+1-9, Maiusc+0 per tutto il tavolo), lo zoom, **Dividi** (due viste del tavolo affiancate o una sopra l'altra, per esempio l'area comune e la tua) e **Guarda come**, che mostra il tavolo come lo vede un giocatore.
-
-La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte dal tavolo e viceversa, le riordini, le giri. − e + cambiano la grandezza delle carte, i menu le dispongono su una fila o su più file e le fanno sovrapporre. Un giocatore può avere più aree nascoste (mano, obiettivi…): ognuna ha la sua linguetta.
-
-### 13.3 Preparare il tavolo
-
-**Prepara il tavolo** (la matita nella barra in alto) passa alla modalità che cambia il tavolo stesso invece di giocarci. Gli elementi diventano riquadri da trascinare; **Aggiungi…** ne aggiunge uno (una griglia, un mazzo, un singolo componente, una zona, una riserva, un sacchetto, un pezzo come una pedina o un cubetto, un dado, un contatore, un punto di aggancio, un segnaposto di testo, un pulsante, un'area nascosta); il pannello a destra mostra le proprietà dell'elemento scelto, in schede:
-
-- **Elemento**: posizione, carta, nome, etichetta e opzioni dell'elemento; quelle che servono meno sono sotto **Altre opzioni**;
-- **Aree**: le aree comuni, una sotto l'altra, e l'area del giocatore, ripetuta per ogni posto, con le sue aree nascoste (**Gli altri vedono** i retri, niente, i fronti…) e la **Dotazione iniziale** distribuita da uno o più mazzi; un'area può avere una griglia a cui agganciare i pezzi e può allargarsi quando si lasciano pezzi sul suo bordo;
-- **Turni**, **Automazioni** e **Punteggi**: vedi le sezioni seguenti;
-- **Giocatori**: in quanti si può giocare.
-
-Una **griglia** di caselle grandi come le carte di un set tiene una carta per casella: scegli quali carte accetta ogni casella, quale faccia è in alto e con **Riempi** quale mazzo la riempie all'inizio. Anche i punti di aggancio dei template fatti per Tabletop Simulator funzionano sul tavolo.
-
-**Codice** mostra il testo del file, per leggerlo o cambiarlo direttamente; **Colore del tavolo** colora il piano; **Salva schema** (⌘S / Ctrl+S) scrive il file, e **Torna a giocare** inizia una partita col tavolo nuovo.
-
-### 13.4 Turni e automazioni
-
-Nella scheda **Turni** descrivi come va la partita: l'ordine dei giocatori e chi inizia, i round (con un nome, come "Anno", e un massimo), le fasi (a turno, simultanee o automatiche) e i passi di un turno. La barra del turno in alto nel tavolo mostra allora il round, la fase, il giocatore nel suo colore e il passo, con **Inizia la partita**, **Passo successivo**, **Fine turno**, **Passo** e, nelle fasi simultanee, **Fatto** per ogni giocatore. L'amministratore può **Correggi…** round, giocatore o passo in ogni momento.
-
-Un'**automazione** è una regola che il tavolo applica da solo: quando succede qualcosa (l'inizio di un round, la fine di un passo, una carta che entra in una zona, un mazzo che finisce), se valgono certe condizioni, fa certe azioni (riempie il mercato, distribuisce carte, gira, mescola, cambia un contatore, mostra un messaggio). Per esempio "alla fine del passo *Prendi dal mercato*, riempi il mercato dal mazzo". Un **blocco** ferma la partita finché una regola non è rispettata, come "non più di 5 carte in mano a fine turno" o "non si lascia il passo *Gioca* senza aver messo una carta nella propria griglia" (la condizione **carte messe in questo passo in**). I testi dei messaggi possono contenere il nome del giocatore, il round e le variabili del progetto. Le automazioni si compongono con i menu della scheda **Automazioni**. Un **pulsante** sul tavolo lancia un'automazione quando lo si preme, da chiunque o solo da alcuni giocatori.
-
-### 13.5 Punteggi
-
-La scheda **Punteggi** elenca le righe del foglio dei punteggi. Una riga si calcola con una formula, che conta i pezzi in un posto o somma una colonna del foglio delle carte che ci stanno (per esempio i punti delle carte coperte nella tua griglia), oppure è **manuale**, scritta durante la partita dal giocatore o dall'amministratore. Il pulsante **Punteggi** sopra il tavolo apre il foglio, con una colonna per giocatore e i totali; si apre da solo alla fine della partita.
-
-### 13.6 Salvare, note e fine del test
-
-Il menu **Partita** ha **Nuova partita**, **Apri partita…**, **Salva partita** (⌘S / Ctrl+S), **Replay**, **Fine test**, **Componenti** e **Nomi e colori**:
-
-- **Salva partita** scrive la partita in `games/<nome>.json`; dopo il primo salvataggio la partita si salva da sola dopo ogni mossa. Una partita riaperta dopo che il foglio è cambiato ritrova ogni carta dove sta adesso;
-- la scheda **Note** del pannello laterale aggiunge una nota, privata o condivisa col tavolo, al log in quel momento;
-- **Replay** ripercorre la partita con un cursore, e **Riprendi da qui** riparte da qualsiasi momento;
-- **Fine test** scrive il riassunto e il log completo in `playtest/`, come descritto nel [capitolo 11.4](#114-tabletop-simulator); nella sezione **Playtest** della barra laterale, **Raccogli le note** riunisce le note di un test in una nota del progetto;
-- **Nomi e colori** dà a ogni giocatore un nome e un colore, usati nel log, nelle note e nelle etichette delle aree; sceglie anche i colori tra cui possono scegliere i giocatori in rete.
-
-### 13.7 Giocare in rete
-
-**Gioca in rete** nella barra in alto apre il tavolo a giocatori su altri computer, tablet o telefoni: non serve Stella né un account, basta un browser e un link. Solo l'app desktop può aprire un tavolo in rete; il tuo computer fa girare la partita e deve restare acceso, con Stella aperta, fino alla fine.
-
-Il pannello prepara la partita: quanti giocano, se giochi anche tu (con nome e colore), i posti tenuti per un bot, il codice per entrare (facoltativo) e, con una partita già sul tavolo, **Continua questa partita** o **Inizia una partita nuova**. Poi scegli dove sono gli altri:
-
-- **Sulla mia rete Wi-Fi**: il link funziona per chi è collegato alla stessa rete;
-- **Altrove, via Internet**: Stella apre un link pubblico attraverso Cloudflare (la prima volta scarica il programma che serve). Prima una finestra spiega i rischi: chi ha il link può entrare, quindi condividilo solo con chi gioca e usa un codice.
-
-Chi apre il link scrive il suo nome, sceglie un posto libero tra i colori ancora disponibili o entra come osservatore. Il pannello elenca le persone collegate: l'host cambia il loro ruolo (giocatore di un posto, **Osservatore**, che guarda soltanto, **Osservatore completo**, che vede anche le carte coperte, o **Amministratore**). Ogni giocatore vede solo ciò che il suo posto può vedere: le mani e le aree coperte degli altri restano nascoste. Tenendo premuto **Tab** mostri a tutti una freccia nel tuo colore dove sta il puntatore. **Chiudi la partita in rete** chiude la partita per tutti.
-
-### 13.8 Tablet e telefoni
-
-Il tavolo si adatta alla grandezza della finestra. Su una finestra stretta i pulsanti meno usati mostrano solo l'icona e il pannello laterale si apre con **Pannello**; su un telefono in verticale la barra in basso passa tra tavolo, mosse, note, punteggi e aree, e in orizzontale la mano è una colonna di lato.
-
-Col dito, trascinare sposta i pezzi, un dito sul tavolo vuoto sposta la vista e due dita ingrandiscono. Toccare una carta della mano e poi un punto del tavolo la posa lì. Tenere premuto un pezzo e lasciarlo senza muoverlo apre il suo menu. **Tocca e posa**, in quel menu, accende lo stesso modo di spostare anche sul tavolo: tocca un pezzo, poi tocca dove va (un mazzo dà solo la carta in cima; tocca di nuovo il pezzo scelto per lasciarlo).
-
-## 14. Backup
+## 13. Backup
 
 **Backup…**, nel menu **Progetto**, apre i backup del progetto. Di base l'app crea un backup automatico all'apertura del progetto (al massimo uno all'ora) e ne tiene gli ultimi 10; quelli fatti con **Crea un backup ora** non si cancellano da soli. Nel campo accanto al pulsante si può dare un nome al backup, per ricordare cosa contiene (per esempio «prima delle nuove regole»); un clic sul nome nell'elenco lo cambia, anche per i backup automatici, che con un nome non si cancellano più.
 
@@ -1436,7 +1353,7 @@ I backup stanno fuori dal progetto, di base in `Documenti/Stella/Backup`. Le imm
 
 Lo stesso si fa da **Importa… › Backup di Stella** nella schermata iniziale, anche con un backup portato da un altro computer: si sceglie lo zip, poi la cartella in cui estrarlo. Le immagini di un backup non sono nello zip ma nella cartella `assets` accanto, che va copiata insieme.
 
-## 15. Importare da Tabletop Creator
+## 14. Importare da Tabletop Creator
 
 **Importa da Tabletop Creator…** converte un progetto di Tabletop Creator in un progetto Stella nuovo: template, set, variabili e immagini. La cartella originale viene solo letta.
 
@@ -1461,7 +1378,7 @@ Ogni script diventa un template e un set:
 - le immagini usate si copiano in `assets`, con le stesse sottocartelle;
 - le righe di stampa (pagina, bordi, `DISPLAY`, `SAVE`) si ignorano: in Stella valgono le impostazioni di esportazione.
 
-L'importazione è parziale: alcuni comandi non hanno un equivalente diretto. L'app scrive nel progetto la nota **Import nanDECK**, con le righe non convertite di ogni script (file, riga, testo e motivo) e ciò che è stato convertito in modo approssimato, e la apre quando si apre il progetto. Per finire il lavoro c'è la **skill nanDECK**, separata da quella di Stella: la finestra di fine importazione la copia o la salva come file (la scarica da GitHub). Un agente IA con la skill di Stella e la skill nanDECK ([capitolo 16](#16-lavorare-con-un-agente-ia)) legge la nota e gli script originali e converte a mano le righe che mancano.
+L'importazione è parziale: alcuni comandi non hanno un equivalente diretto. L'app scrive nel progetto la nota **Import nanDECK**, con le righe non convertite di ogni script (file, riga, testo e motivo) e ciò che è stato convertito in modo approssimato, e la apre quando si apre il progetto. Per finire il lavoro c'è la **skill nanDECK**, separata da quella di Stella: la finestra di fine importazione la copia o la salva come file (la scarica da GitHub). Un agente IA con la skill di Stella e la skill nanDECK ([capitolo 15](#15-lavorare-con-un-agente-ia)) legge la nota e gli script originali e converte a mano le righe che mancano.
 
 ### Importare da Dextrous
 
@@ -1486,7 +1403,7 @@ Ogni componente diventa un template e un set con lo stesso nome:
 
 Al termine l'app elenca ciò che non ha potuto convertire, per esempio il testo curvo, le colonne di stile con valori diversi da mostra e nascondi, i dati e gli script per Tabletop Simulator, e i font usati.
 
-## 16. Lavorare con un agente IA
+## 15. Lavorare con un agente IA
 
 Un agente IA che esegue comandi sul computer (per esempio Claude Code, Codex o Cursor) può leggere e modificare i progetti Stella, cercare i problemi e disegnare i componenti per controllarli. Gli serve la **skill** di Stella, un testo di istruzioni.
 
@@ -1518,7 +1435,7 @@ Il comando `stella` si può usare anche direttamente, per esempio in uno script.
 
 Tutti i dettagli, le opzioni e come lanciare il comando su ogni sistema sono in [docs/cli.md](../cli.md).
 
-## 17. La versione web
+## 16. La versione web
 
 Stella funziona anche nel browser, senza installare nulla, all'indirizzo <https://stella.lucadj.eu/app/> (la versione beta in `/beta/`). Serve dove un programma non si può installare, per esempio sui computer di lavoro che bloccano i programmi non firmati. Lavora sulle cartelle dei progetti del tuo computer: i progetti sono gli stessi file dell'app, e si possono aprire ora con l'una ora con l'altra.
 
@@ -1533,7 +1450,7 @@ Cosa cambia rispetto all'app per computer (l'elenco è anche in fondo alla scher
 - i cataloghi di icone e font sono quelli della versione pubblicata e non si aggiornano;
 - non ci sono il comando `stella` e il controllo degli aggiornamenti (il sito è sempre all'ultima versione), e la dimensione dell'interfaccia si regola con lo zoom del browser.
 
-## 18. I file del progetto
+## 17. I file del progetto
 
 ```
 Esempio/
@@ -1545,16 +1462,13 @@ Esempio/
   assets/               immagini e icone, anche in sottocartelle
   assets/fonts/         font del progetto
   assets/sources.json   provenienza e licenza di icone e font importati
-  tables/<nome>.table   tavoli di gioco: pezzi, mazzi, mani, turni, automazioni, punteggi
-  games/<nome>.json     partite salvate del tavolo di gioco
-  playtest/             riassunti dei playtest (.md) e log delle mosse (.jsonl)
   export/               file esportati, si possono rigenerare
   deleted/              template e fogli dei set eliminati, da cui si possono recuperare
 ```
 
 Il progetto è autonomo: copiando la cartella su un altro computer si vede uguale, a parte i font installati solo sul primo. I dettagli del formato sono in [docs/formato.md](../formato.md).
 
-## 19. Scorciatoie da tastiera
+## 18. Scorciatoie da tastiera
 
 Ogni scorciatoia è scritta prima con il tasto ⌘ del Mac e poi, dopo la barra, con Ctrl per Windows e Linux.
 
@@ -1585,4 +1499,3 @@ Ogni scorciatoia è scritta prima con il tasto ⌘ del Mac e poi, dopo la barra,
 | set               | PagSu, PagGiù                                    | componente precedente o successivo, anche mentre si scrive nel modulo                                        |
 | anteprima         | doppio clic, Ctrl+Invio, Esc                     | modifica un livello sul componente, chiude la modifica, la annulla                                           |
 | anteprima, editor | Alt+clic                                         | seleziona il livello che sta sotto                                                                           |
-| tavolo di gioco   | scheda Tasti                                     | tutti i tasti del tavolo, elencati nella scheda Tasti del pannello laterale                                  |
