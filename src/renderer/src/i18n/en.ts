@@ -5034,6 +5034,7 @@ export const en = {
   'table.mobileSide': 'Panel',
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',
+  'table.variantsHint': 'Variants of this game, chosen in the Game menu when a game starts',
   'table.flow.valueHint':
     'A number, or a calculation such as 6 + {round} (fields {round}, {players}, {seat}, {score}, {@counter}, project variables; a Stella formula after =)',
   'table.flow.subject.placed': 'cards placed this step in',

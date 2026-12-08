@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import {
+  cleanPicks,
+  effectiveTable,
+  mergeEdited,
+  parseWhenLine,
+  variantsOf,
+  type VariantChoice
+} from '../tableVariants'
+
+const text = [
+  'players 2-4',
+  'variant "Modalità" "Base" "Esperta"',
+  'variant "Mercato ridotto"',
+  'area common "Centro"',
+  'grid mercato 0,0 3x3 cell=produzioni',
+  'when players = 2',
+  '  fill mercato 1,1-2,3 from=@produzioni',
+  'when players >= 3',
+  '  fill mercato all from=@produzioni',
+  'when "Esperta" not "Mercato ridotto"',
+  '  supply biglietti/valore=6 0,0',
+  '  automation "Bonus"',
+  '    on round.start',
+  '    message "bonus"',
+  'deck produzioni 236,0 name=produzioni'
+].join('\n')
+
+const choice = (players: number, picks: VariantChoice['picks'] = {}): VariantChoice => ({
+  players,
+  picks: cleanPicks(variantsOf(text), picks)
+})
+
+describe('table variants', () => {
+  it('reads variants and when lines', () => {
+    expect(variantsOf(text)).toEqual([
+      { name: 'Modalità', options: ['Base', 'Esperta'] },
+      { name: 'Mercato ridotto', options: [] }
+    ])
+    expect(parseWhenLine('when players>=3')).toEqual({
+      players: [{ cmp: '>=', value: 3 }],
+      on: [],
+      off: []
+    })
+    expect(parseWhenLine('when banana')).toBeNull()
+  })
+
+  it('keeps only the lines of the chosen case', () => {
+    const two = effectiveTable(text, choice(2)).lines
+    expect(two).toContain('fill mercato 1,1-2,3 from=@produzioni')
+    expect(two).not.toContain('fill mercato all from=@produzioni')
+    expect(two.some((l) => l.startsWith('supply'))).toBe(false)
+    expect(two.some((l) => l.startsWith('variant'))).toBe(false)
+    const hard = effectiveTable(text, choice(3, { Modalità: 'Esperta' })).lines
+    expect(hard).toContain('fill mercato all from=@produzioni')
+    expect(hard).toContain('supply biglietti/valore=6 0,0')
+    // l'automazione esce dal blocco con la sua rientranza
+    expect(hard).toContain('automation "Bonus"')
+    expect(hard).toContain('  on round.start')
+    const off = effectiveTable(text, choice(3, { Modalità: 'Esperta', 'Mercato ridotto': true }))
+    expect(off.lines.some((l) => l.startsWith('supply'))).toBe(false)
+  })
+
+  it('puts edited lines back in their blocks and keeps the other cases', () => {
+    const c = choice(2)
+    const eff = effectiveTable(text, c).lines
+    const edited = eff
+      .map((l) => (l.startsWith('fill') ? 'fill mercato 1,1-2,2 from=@produzioni' : l))
+      .concat(['piece cube:red 10,10'])
+      .join('\n')
+    const out = mergeEdited(text, c, edited)
+    expect(out).toContain('when players = 2\n  fill mercato 1,1-2,2 from=@produzioni')
+    expect(out).toContain('when players >= 3\n  fill mercato all from=@produzioni')
+    expect(out).toContain('variant "Modalità" "Base" "Esperta"')
+    expect(out).toContain('    on round.start')
+    expect(out).toContain('\npiece cube:red 10,10')
+    // la scelta di prima letta di nuovo dà il testo modificato
+    expect(effectiveTable(out, c).lines.join('\n')).toBe(edited)
+  })
+
+  it('moves a line into a when block (Only if…)', () => {
+    const c = choice(3)
+    const eff = effectiveTable(text, c).lines.join('\n')
+    const out = mergeEdited(text, c, eff, (l) =>
+      l.startsWith('deck produzioni') ? 'when "Esperta"' : undefined
+    )
+    expect(out).toContain('when "Esperta"\n  deck produzioni 236,0 name=produzioni')
+  })
+})

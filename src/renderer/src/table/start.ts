@@ -1,3 +1,10 @@
+import {
+  defaultPicks,
+  effectiveTable,
+  hasVariants,
+  variantsOf,
+  type VariantChoice
+} from '../../../shared/tableVariants'
 import type { TableScore } from '../../../shared/tableScore'
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { Automation } from '../../../shared/tableAuto'
@@ -61,21 +68,37 @@ export type TableSource = {
   doc: string
   /** Quale schema della preparazione nel documento, da 0; 0 per i tavoli */
   index: number
-} & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema } | { kind: 'free' })
+} & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema; text: string } | { kind: 'free' })
 
 /** Corpo delle didascalie in mm, come in un documento a 11 pt */
 export const TABLE_FONT = 3.4
 
-/** Lo schema di un file tables/<nome>.table */
-export function tableFileSchema(text: string): TableSchema {
-  const lines = text.split('\n')
-  const starts: number[] = []
+/**
+ * Lo schema di un file tables/<nome>.table: con le varianti, quello della scelta data (di base la
+ * prima voce di ogni variante e il numero minimo di giocatori); 'all' legge le righe di tutti i casi,
+ * per segnalare quelle che non si capiscono
+ */
+export function tableFileSchema(text: string, choice?: VariantChoice | 'all'): TableSchema {
+  const all = text.split('\n')
+  const offsets: number[] = []
   let at = 0
-  for (const l of lines) {
-    starts.push(at)
+  for (const l of all) {
+    offsets.push(at)
     at += l.length + 1
   }
-  return parseTableSchema(lines, starts)
+  if (!hasVariants(text)) return parseTableSchema(all, offsets)
+  const variants = variantsOf(text)
+  let pick = choice
+  if (!pick) {
+    const base = parseTableSchema(effectiveTable(text, 'all').lines, offsets)
+    pick = { players: base.players.min, picks: defaultPicks(variants) }
+  }
+  const eff = effectiveTable(text, pick)
+  const schema = parseTableSchema(
+    eff.lines,
+    eff.source.map((s, k) => offsets[s] + eff.cut[k])
+  )
+  return { ...schema, variants }
 }
 
 /** I tavoli del progetto, poi gli schemi della preparazione dei documenti, poi il tavolo libero */
@@ -84,7 +107,8 @@ export function tableSources(docs: ProjectNote[], files: ProjectNote[] = []): Ta
     doc: f.name,
     index: 0,
     kind: 'table',
-    schema: tableFileSchema(f.text)
+    schema: tableFileSchema(f.text),
+    text: f.text
   }))
   const setups: TableSource[] = []
   for (const d of docs) {

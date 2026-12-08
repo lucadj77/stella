@@ -13040,3 +13040,11 @@ body:has(.table-view) #root > * {
 .table-edit-more > * + * {
   margin-top: 8px;
 }
+
+.table-variant {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--bg-alt, rgba(127, 127, 127, 0.15));
+  white-space: nowrap;
+}

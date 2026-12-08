@@ -5,6 +5,7 @@
 // messe nelle caselle all'inizio (fill), le riserve di pezzi uguali (supply) e le mani nascoste.
 // Qui c'è solo la lettura del testo; chi prepara la partita è renderer/src/table/start.ts.
 
+import type { TableVariant } from './tableVariants'
 import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
 import type { TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
@@ -222,6 +223,8 @@ export interface TableSchema {
   bad: { from: number; to: number }[]
   /** I commenti, per rimetterli al loro posto quando l'editor riscrive il testo */
   comments?: SchemaComments
+  /** Le varianti del file (righe `variant`), da scegliere all'inizio della partita */
+  variants?: TableVariant[]
 }
 
 /** Un commento legato a una riga: quelli sopra di lei e quello in fondo */
