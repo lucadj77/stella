@@ -6,10 +6,11 @@
 import type { TableCard, TablePiece, TableState } from './table'
 import type { NetRole } from './tableNet'
 import type { HandOthers } from './tableSchema'
-import type { Template } from './model/template'
+import type { Layer, Template } from './model/template'
 import type { Sheet } from './project'
 import { backIsFront } from './model/template'
 import { walkLayers } from './model/normalize'
+import { TEMPLATE_COLUMN } from './model/inherit'
 
 /** Quello che serve a filtrare: le aree e le mani del tavolo, e come si disegna un retro */
 export interface ViewInfo {
@@ -125,16 +126,53 @@ export function backColumns(t: Template | undefined, headers: string[]): string[
   if (!t) return []
   if (backIsFront(t)) return null
   const cols = new Set<string>()
-  const layers = walkLayers(t.back)
-  const names = new Set(layers.map((l) => l.name))
-  for (const l of layers) {
-    if (l.source.kind === 'column') cols.add(l.source.column ?? l.name)
-    else if (l.source.kind === 'formula')
-      for (const h of headers) if (mentions(l.source.expr, h)) cols.add(h)
+  const back = walkLayers(t.back)
+  // i livelli che un segnaposto {nome} può citare: prima quelli del retro, poi quelli del fronte
+  const byName = new Map<string, Layer>()
+  for (const l of [...walkLayers(t.front), ...back]) byName.set(l.name, l)
+  const seen = new Set<Layer>()
+  const visit = (l: Layer): void => {
+    if (seen.has(l)) return
+    seen.add(l)
+    const src = l.source as Layer['source'] | undefined
+    if (src?.kind === 'column') cols.add(src.column ?? l.name)
+    else if (src?.kind === 'formula')
+      for (const h of headers) if (mentions(src.expr, h)) cols.add(h)
+    // segnaposti nella formula e nelle proprietà ({titolo}, icons/{fmt}, colore {colore}...)
+    const refs = placeholders(l)
+    if (src?.kind === 'formula') refs.push(...names(src.expr))
+    for (const name of refs) {
+      if (headers.includes(name)) cols.add(name)
+      const ref = byName.get(name.split('.')[0])
+      if (ref) visit(ref)
+    }
   }
+  for (const l of back) visit(l)
   // le proprietà dei livelli del retro scritte nel foglio (livello.proprietà)
-  for (const h of headers) if (names.has(h.split('.')[0])) cols.add(h)
-  return [...cols].filter((c) => headers.includes(c))
+  const own = new Set(back.map((l) => l.name))
+  for (const h of headers) if (h && own.has(h.split('.')[0])) cols.add(h)
+  // una riga può usare un template derivato (colonna template) con un retro diverso
+  if (headers.includes(TEMPLATE_COLUMN)) cols.add(TEMPLATE_COLUMN)
+  return [...cols].filter((c) => c && headers.includes(c))
+}
+
+/** I nomi fra graffe in un testo: {titolo}, icons/{fmt}, {pt:2} -> pt */
+const names = (text: string): string[] =>
+  [...text.matchAll(/\{([^{}:]+)(?::[^{}]*)?\}/g)].map((m) => m[1].trim())
+
+/** I nomi fra graffe nelle proprietà testuali di un livello (non nei figli) */
+function placeholders(l: Layer): string[] {
+  const out: string[] = []
+  const scan = (v: unknown, depth: number): void => {
+    if (typeof v === 'string') out.push(...names(v))
+    else if (Array.isArray(v)) {
+      if (depth < 4) for (const x of v) scan(x, depth + 1)
+    } else if (v && typeof v === 'object' && depth < 4)
+      for (const x of Object.values(v)) scan(x, depth + 1)
+  }
+  for (const [k, v] of Object.entries(l))
+    if (k !== 'children' && k !== 'groups' && k !== 'source') scan(v, 0)
+  return out
 }
 
 /**

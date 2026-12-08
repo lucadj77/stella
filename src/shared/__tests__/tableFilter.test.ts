@@ -108,5 +108,21 @@ describe('il tavolo come lo vede un posto', () => {
       back: [{ type: 'text', name: 'x', source: { kind: 'formula', expr: 'UPPER(tipo) & namex' } }]
     } as unknown as Template
     expect(backRows(sheet, f)).toEqual([1, 2, 1])
+    // segnaposti nelle proprietà di livelli fissi: {colonna} o {livello del fronte}
+    const ph = {
+      ...t,
+      front: [{ type: 'text', name: 'titolo', source: { kind: 'column', column: 'tipo' } }],
+      back: [
+        { type: 'text', name: 'r', text: '{titolo}', source: { kind: 'fixed' } },
+        { type: 'rect', name: 'bg', fill: '{font}', source: { kind: 'fixed' } }
+      ]
+    } as unknown as Template
+    expect(backRows(sheet, ph)).toEqual([1, 2, 1])
+    const direct = {
+      ...t,
+      front: [],
+      back: [{ type: 'image', name: 'i', src: 'icons/{name}', source: { kind: 'fixed' } }]
+    } as unknown as Template
+    expect(backRows(sheet, direct)).toEqual([1, 2, 3])
   })
 })
