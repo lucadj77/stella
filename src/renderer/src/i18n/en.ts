@@ -5016,6 +5016,9 @@ export const en = {
   'table.phone.table': 'Table',
   'table.hand.tapToPlay': 'Tap the table where to put the chosen card',
   'table.hand.play': 'Play on the table',
+  'table.tapMove': 'Tap to move',
+  'table.tapMoveHint':
+    'On: with pieces chosen, a click or a tap on an empty spot of the table moves them there. Stays on until you turn it off.',
   'table.mobileSide': 'Panel',
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',

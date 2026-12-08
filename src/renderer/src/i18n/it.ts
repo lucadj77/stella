@@ -5078,6 +5078,9 @@ export const it: Record<MessageKey, string> = {
   'table.phone.table': 'Tavolo',
   'table.hand.tapToPlay': 'Tocca il tavolo dove posare la carta scelta',
   'table.hand.play': 'Posa sul tavolo',
+  'table.tapMove': 'Tocca e posa',
+  'table.tapMoveHint':
+    'Attiva: con dei pezzi scelti, un clic o un tocco su un punto vuoto del tavolo li sposta lì. Resta attiva finché non la spegni.',
   'table.mobileSide': 'Pannello',
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',

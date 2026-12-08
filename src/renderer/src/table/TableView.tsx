@@ -3108,6 +3108,29 @@ export default function TableView({
     return () => window.removeEventListener('pointerdown', on, true)
   }, [])
   const armedCard = touching ? handCards.find((c) => selected.includes(c.id)) : undefined
+  /** Tocca e posa sul tavolo (opzione): un clic o un tocco sul vuoto sposta lì i pezzi scelti */
+  const [tapMove, setTapMove] = useState(() => localStorage.getItem('stella.tableTapMove') === '1')
+  useEffect(() => localStorage.setItem('stella.tableTapMove', tapMove ? '1' : '0'), [tapMove])
+  const tapStart = useRef<{ x: number; y: number } | null>(null)
+  /** I pezzi scelti sul tavolo che si possono spostare */
+  const tapMovable = (): TablePiece[] =>
+    tapMove && state && !observer
+      ? state.pieces.filter((p) => selected.includes(p.id) && !p.zone && !p.locked)
+      : []
+  /** Sposta i pezzi scelti in quel punto: l'ultimo scelto ci va, gli altri lo seguono */
+  const moveChosenTo = (ps: TablePiece[], at: { x: number; y: number }): void => {
+    const anchor = ps.find((p) => p.id === selected[selected.length - 1]) ?? ps[0]
+    if (ps.length === 1) {
+      const spot = landing(topCard(anchor), at)
+      act({ type: 'move', id: anchor.id, x: spot.x, y: spot.y, rotate: spot.rotate })
+      if (spot.faceUp !== undefined && spot.faceUp !== anchor.faceUp)
+        act({ type: 'flip', id: anchor.id })
+      return
+    }
+    const dx = at.x - anchor.x
+    const dy = at.y - anchor.y
+    for (const p of ps) act({ type: 'move', id: p.id, x: p.x + dx, y: p.y + dy })
+  }
   const holdTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(holdTimer.current), [])
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
@@ -3147,8 +3170,18 @@ export default function TableView({
       return
     }
     if (!el) {
-      if (!add) setSelected([])
-      setGesture({ kind: 'box', sx: at.x, sy: at.y, x: at.x, y: at.y, base: add ? selected : [] })
+      // tocca e posa: la scelta resta finché non si vede se è un clic (sposta) o un riquadro
+      const keep = !add && tapMovable().length > 0
+      tapStart.current = keep ? { x: e.clientX, y: e.clientY } : null
+      if (!add && !keep) setSelected([])
+      setGesture({
+        kind: 'box',
+        sx: at.x,
+        sy: at.y,
+        x: at.x,
+        y: at.y,
+        base: add ? selected : []
+      })
       return
     }
     const id = el.getAttribute('data-piece')!
@@ -3379,6 +3412,20 @@ export default function TableView({
     ) {
       // col dito: una carta della mano scelta prima si posa dove si tocca il tavolo
       playFromHand(armedCard, toTable(e.clientX, e.clientY))
+    } else if (
+      gesture?.kind === 'pan' &&
+      e.pointerType === 'touch' &&
+      Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 10 &&
+      tapMovable().length
+    ) {
+      moveChosenTo(tapMovable(), toTable(e.clientX, e.clientY))
+    } else if (
+      gesture?.kind === 'box' &&
+      tapStart.current &&
+      Math.hypot(e.clientX - tapStart.current.x, e.clientY - tapStart.current.y) < 6
+    ) {
+      tapStart.current = null
+      moveChosenTo(tapMovable(), toTable(e.clientX, e.clientY))
     } else if (gesture?.kind === 'box' && state) {
       const x0 = Math.min(gesture.sx, gesture.x)
       const x1 = Math.max(gesture.sx, gesture.x)
@@ -3786,15 +3833,20 @@ export default function TableView({
   // il ⋯ segue l'ultimo pezzo scelto (zoom, spostamenti, mosse degli altri): si misura dopo il disegno
   const lastChosen = selected[selected.length - 1]
   useLayoutEffect(() => {
-    const el = lastChosen
-      ? document.querySelector(
-          `.table-stage [data-piece="${CSS.escape(lastChosen)}"], [data-hand-piece="${CSS.escape(lastChosen)}"]`
-        )
-      : null
-    const r = el?.getBoundingClientRect()
-    const next = r && r.width ? { x: Math.round(r.right + 4), y: Math.round(r.top - 4) } : null
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- posizione misurata nel DOM
-    setDotAt((cur) => (cur?.x === next?.x && cur?.y === next?.y ? cur : next))
+    const measure = (): void => {
+      const el = lastChosen
+        ? document.querySelector(
+            `.table-stage [data-piece="${CSS.escape(lastChosen)}"], [data-hand-piece="${CSS.escape(lastChosen)}"]`
+          )
+        : null
+      const r = el?.getBoundingClientRect()
+      const next = r && r.width ? { x: Math.round(r.right + 4), y: Math.round(r.top - 4) } : null
+      setDotAt((cur) => (cur?.x === next?.x && cur?.y === next?.y ? cur : next))
+    }
+    measure()
+    // un pezzo che scivola al suo posto: si misura di nuovo quando è arrivato
+    const id = window.setTimeout(measure, 400)
+    return () => window.clearTimeout(id)
   }, [lastChosen, state, vbs, gesture, handH, handView])
   // il menu resta dentro la finestra (vicino alla mano in basso si apre verso l'alto)
   useLayoutEffect(() => {
@@ -4733,6 +4785,16 @@ export default function TableView({
                   {t('table.shuffle')}
                 </button>
               </>
+            )}
+            {!chosenInHand && (
+              <label className="table-players" title={t('table.tapMoveHint')}>
+                <input
+                  type="checkbox"
+                  checked={tapMove}
+                  onChange={(e) => setTapMove(e.target.checked)}
+                />
+                {t('table.tapMove')}
+              </label>
             )}
             {/* carte della mano: si posano al centro del tavolo che si vede */}
             {chosenInHand && (
