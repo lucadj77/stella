@@ -4580,6 +4580,10 @@ export const it: Record<MessageKey, string> = {
   'importProject.backupText':
     'Uno zip della cartella dei backup, anche di un progetto che non si apre più. Viene estratto in una cartella nuova.',
   'playtest.button': 'Playtest',
+  'playtest.menu.tts': 'Registra una partita su Tabletop Simulator…',
+  'playtest.menu.table': 'Gioca su un tavolo di Stella',
+  'playtest.menuHint':
+    'Registra un playtest su Tabletop Simulator o giocalo su un tavolo di gioco del progetto',
   'playtest.buttonHint':
     'Registra un playtest su Tabletop Simulator: mosse e note, con un riassunto alla fine',
   'playtest.title': 'Registra un playtest',

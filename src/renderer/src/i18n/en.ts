@@ -4522,6 +4522,10 @@ export const en = {
   'importProject.backupText':
     'A zip from the backup folder, even of a project that no longer opens. It is extracted to a new folder.',
   'playtest.button': 'Playtest',
+  'playtest.menu.tts': 'Record a game on Tabletop Simulator…',
+  'playtest.menu.table': 'Play on a Stella game table',
+  'playtest.menuHint':
+    'Record a playtest on Tabletop Simulator or play it on a game table of the project',
   'playtest.buttonHint':
     'Record a playtest on Tabletop Simulator: moves and notes, with a summary at the end',
   'playtest.title': 'Record a playtest',

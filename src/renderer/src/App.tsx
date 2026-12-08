@@ -4422,19 +4422,39 @@ function App(): React.JSX.Element {
                                 items={exportMenu}
                               />
                             </span>
-                            {!window.api.isWeb && (
-                              <button
-                                title={t('playtest.buttonHint')}
-                                disabled={playtest.recording}
-                                onClick={() => setPlaytestDialog(true)}
-                              >
-                                {t('playtest.button')}
-                              </button>
-                            )}
-                            {lab && (
-                              <button title={t('table.buttonHint')} onClick={() => openTable(null)}>
-                                {t('table.button')}
-                              </button>
+                            {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
+                            {lab ? (
+                              <Menu
+                                label={`${t('playtest.button')} ▾`}
+                                title={t('playtest.menuHint')}
+                                items={[
+                                  ...(window.api.isWeb
+                                    ? []
+                                    : [
+                                        {
+                                          label: t('playtest.menu.tts'),
+                                          title: t('playtest.buttonHint'),
+                                          disabled: playtest.recording,
+                                          onClick: () => setPlaytestDialog(true)
+                                        }
+                                      ]),
+                                  {
+                                    label: t('playtest.menu.table'),
+                                    title: t('table.buttonHint'),
+                                    onClick: () => openTable(null)
+                                  }
+                                ]}
+                              />
+                            ) : (
+                              !window.api.isWeb && (
+                                <button
+                                  title={t('playtest.buttonHint')}
+                                  disabled={playtest.recording}
+                                  onClick={() => setPlaytestDialog(true)}
+                                >
+                                  {t('playtest.button')}
+                                </button>
+                              )
                             )}
                             <Menu
                               label={`${t('app.projectMenu')} ▾`}
