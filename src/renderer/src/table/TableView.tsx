@@ -3910,27 +3910,43 @@ export default function TableView({
         const side = p.rotate % 180 !== 0
         const hw = (side ? p.h : p.w) / 2
         const hh = (side ? p.w : p.h) / 2
-        for (const svg of svgs.current) {
-          const m = svg?.getScreenCTM()
-          if (!svg || !m) continue
-          const corner = new DOMPoint(p.x + hw, p.y - hh).matrixTransform(m)
-          const box = svg.getBoundingClientRect()
-          if (
-            corner.x < box.left - 40 ||
-            corner.x > box.right + 40 ||
-            corner.y < box.top - 40 ||
-            corner.y > box.bottom + 40
-          )
-            continue
-          const next = { x: Math.round(corner.x + 4), y: Math.round(corner.y - 4) }
-          setDotAt((cur) => (cur?.x === next.x && cur?.y === next.y ? cur : next))
-          return
+        // vista divisa: prima il riquadro dove si è appena toccato o puntato, poi quello dove il pezzo si vede
+        const order = [active, ...panes.filter((i) => i !== active)]
+        for (const margin of [0, 40]) {
+          for (const i of order) {
+            const svg = svgs.current[i]
+            const vb = svg?.viewBox.baseVal
+            if (!svg || !vb || !vb.width || !vb.height) continue
+            // dal viewBox e dal riquadro dell'svg, senza getScreenCTM (Safari lo sbaglia nel secondo riquadro)
+            const r = svg.getBoundingClientRect()
+            const k = Math.min(r.width / vb.width, r.height / vb.height)
+            const ox = r.left + (r.width - vb.width * k) / 2
+            const oy = r.top + (r.height - vb.height * k) / 2
+            const at = (x: number, y: number): DOMPoint =>
+              new DOMPoint(ox + (x - vb.x) * k, oy + (y - vb.y) * k)
+            const corner = at(p.x + hw, p.y - hh)
+            const centre = at(p.x, p.y)
+            const box = (stages.current[i] ?? svg).getBoundingClientRect()
+            const inside = (q: DOMPoint): boolean =>
+              q.x >= box.left - margin &&
+              q.x <= box.right + margin &&
+              q.y >= box.top - margin &&
+              q.y <= box.bottom + margin
+            if (!inside(margin ? corner : centre)) continue
+            const next = {
+              x: Math.round(Math.min(corner.x + 4, box.right - 8)),
+              y: Math.round(Math.max(corner.y - 4, box.top + 8))
+            }
+            setDotAt((cur) => (cur?.x === next.x && cur?.y === next.y ? cur : next))
+            return
+          }
         }
       }
       const el = lastChosen
-        ? document.querySelector(
+        ? (stages.current[active]?.querySelector(`[data-piece="${CSS.escape(lastChosen)}"]`) ??
+          document.querySelector(
             `.table-stage [data-piece="${CSS.escape(lastChosen)}"], [data-hand-piece="${CSS.escape(lastChosen)}"]`
-          )
+          ))
         : null
       const r = el?.getBoundingClientRect()
       const next = r && r.width ? { x: Math.round(r.right + 4), y: Math.round(r.top - 4) } : null
@@ -3940,7 +3956,7 @@ export default function TableView({
     // un pezzo che scivola al suo posto: si misura di nuovo quando è arrivato
     const id = window.setTimeout(measure, 400)
     return () => window.clearTimeout(id)
-  }, [lastChosen, state, vbs, gesture, handH, handView])
+  }, [lastChosen, state, vbs, gesture, handH, handView, active, split, ratio])
   // il menu resta dentro la finestra (vicino alla mano in basso si apre verso l'alto)
   useLayoutEffect(() => {
     const r = pieceMenu.current?.getBoundingClientRect()
