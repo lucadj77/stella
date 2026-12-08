@@ -12269,9 +12269,26 @@ button.wide {
   outline-offset: 2px;
 }
 
-.table-swatch:disabled {
-  opacity: 0.25;
+.table-swatch:disabled,
+.guest-join .guest-colors button:disabled {
+  opacity: 1;
   cursor: not-allowed;
+  position: relative;
+}
+/* un colore già preso: pieno, con una X sopra */
+.table-swatch:disabled::after,
+.guest-join .guest-colors button:disabled::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85em;
+  line-height: 1;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
 }
 
 /* un colore a scelta: arcobaleno finché non è usato */
