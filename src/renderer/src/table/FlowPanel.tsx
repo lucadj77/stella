@@ -422,7 +422,13 @@ export default function FlowPanel({
               <Pick
                 value={f.subject ?? 'round'}
                 options={SUBJECTS.map((x) => ({ value: x, label: t(`table.flow.subject.${x}`) }))}
-                onChange={(v) => change({ subject: v as LineForm['subject'] })}
+                onChange={(v) => {
+                  const subject = v as NonNullable<LineForm['subject']>
+                  // un soggetto che vuole un posto parte dal primo, così la riga resta valida
+                  const ref =
+                    COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
+                  change({ subject, ref })
+                }}
               />
               {f.subject && COND_REF.includes(f.subject) && place('ref')}
               {f.subject === 'score' && (
