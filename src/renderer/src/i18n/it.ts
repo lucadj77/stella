@@ -4775,7 +4775,7 @@ export const it: Record<MessageKey, string> = {
   'table.trayDeckLabel': 'Mazzo',
   'table.saveSchema': 'Salva come nuovo tavolo',
   'table.saveSchemaHint':
-    'Scrive i pezzi come stanno adesso come nuovo tavolo di gioco del progetto (tables/), da completare con Modifica schema',
+    'Scrive i pezzi come stanno adesso come nuovo tavolo di gioco del progetto (tables/), da completare con Prepara il tavolo',
   'table.schemaSaved': 'Salvato come tavolo di gioco {name}',
   'table.move.spawn': '{who} mette {what} sul tavolo',
   'table.areas': 'Inquadra',
@@ -4874,7 +4874,7 @@ export const it: Record<MessageKey, string> = {
   'table.code.discard': 'Chiudi senza salvare',
   'table.edit.button': 'Prepara il tavolo',
   'table.edit.buttonHint':
-    'Prepara il tavolo: aree, griglie, mazzi, riserve, sacchetti, aree nascoste. Il risultato si scrive nel blocco table del documento.',
+    'Prepara il tavolo: aree, griglie, mazzi, riserve, sacchetti, aree nascoste. Il risultato si scrive nel file del tavolo (tables/).',
   'table.edit.save': 'Salva schema',
   'table.edit.cancel': 'Torna a giocare',
   'table.edit.add': 'Aggiungi…',

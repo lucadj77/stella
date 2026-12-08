@@ -4714,7 +4714,7 @@ export const en = {
   'table.trayDeckLabel': 'Deck',
   'table.saveSchema': 'Save as new table',
   'table.saveSchemaHint':
-    'Writes the pieces as they are now as a new game table of the project (tables/), to complete with Edit schema',
+    'Writes the pieces as they are now as a new game table of the project (tables/), to complete with Prepare the table',
   'table.schemaSaved': 'Saved as the game table {name}',
   'table.move.spawn': '{who} puts {what} on the table',
   'table.areas': 'Frame',
@@ -4812,7 +4812,7 @@ export const en = {
   'table.code.discard': 'Close without saving',
   'table.edit.button': 'Prepare the table',
   'table.edit.buttonHint':
-    'Arrange the table: areas, grids, decks, supplies, bags, hidden areas. The result is written in the table block of the document.',
+    'Arrange the table: areas, grids, decks, supplies, bags, hidden areas. The result is written in the table file (tables/).',
   'table.edit.save': 'Save schema',
   'table.edit.cancel': 'Back to the game',
   'table.edit.add': 'Add…',
