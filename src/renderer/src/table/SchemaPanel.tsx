@@ -668,63 +668,13 @@ export default function SchemaPanel({
             {schema.areas.filter((x) => x.kind === 'player').length > 1 && (
               <div className="muted">{pa.label || t('table.edit.player')}</div>
             )}
-            {pa.hands.map((h, k) => (
-              <div key={k} className="table-edit-row">
-                <Field
-                  value={h.name}
-                  onCommit={(v) => v.trim() && edit((d) => (d.areas[ai].hands[k].name = v.trim()))}
-                />
-                <select
-                  value={h.others}
-                  title={t('table.edit.others')}
-                  onChange={(e) =>
-                    edit((d) => (d.areas[ai].hands[k].others = e.target.value as HandOthers))
-                  }
-                >
-                  {(['none', 'back', 'front', 'flip'] as const).map((o) => (
-                    <option key={o} value={o}>
-                      {t(`table.edit.others.${o}`)}
-                    </option>
-                  ))}
-                </select>
-                {(h.deals ?? []).map((dl, j) => (
-                  <span key={j} className="table-edit-deal">
-                    <select
-                      value={dl.from}
-                      title={t('table.edit.handFrom')}
-                      onChange={(e) =>
-                        edit((d) => {
-                          const hh = d.areas[ai].hands[k]
-                          if (e.target.value) hh.deals![j].from = e.target.value
-                          else {
-                            hh.deals!.splice(j, 1)
-                            if (!hh.deals!.length) delete hh.deals
-                          }
-                        })
-                      }
-                    >
-                      <option value="">{t('table.edit.handNoDeck')}</option>
-                      {deckNames.map((n) => (
-                        <option key={n} value={n}>
-                          {deckLabel(n)}
-                        </option>
-                      ))}
-                    </select>
-                    <Field
-                      type="number"
-                      width={50}
-                      value={String(dl.count)}
-                      onCommit={(v) => {
-                        const n = parseInt(v, 10)
-                        if (Number.isFinite(n) && n >= 0)
-                          edit((d) => (d.areas[ai].hands[k].deals![j].count = n))
-                      }}
-                    />
-                  </span>
-                ))}
+            {pa.hands.map((h, k) => {
+              const deals = h.deals ?? []
+              /** Il menu che aggiunge un mazzo alla dotazione: «Niente» finché non ce n'è uno */
+              const addDeck = (
                 <select
                   value=""
-                  title={t('table.edit.handFrom')}
+                  aria-label={t('table.edit.handStart')}
                   onChange={(e) =>
                     e.target.value &&
                     edit((d) => {
@@ -733,21 +683,90 @@ export default function SchemaPanel({
                     })
                   }
                 >
-                  <option value="">{t('table.edit.handAddDeck')}</option>
+                  <option value="">
+                    {deals.length ? t('table.edit.handAddDeck') : t('table.edit.handNothing')}
+                  </option>
                   {deckNames.map((n) => (
                     <option key={n} value={n}>
                       {deckLabel(n)}
                     </option>
                   ))}
                 </select>
-                <button
-                  title={t('table.edit.delete')}
-                  onClick={() => edit((d) => d.areas[ai].hands.splice(k, 1))}
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
+              )
+              return (
+                <div key={k} className="table-edit-hand">
+                  <div className="table-edit-hand-name">
+                    <Field
+                      value={h.name}
+                      onCommit={(v) =>
+                        v.trim() && edit((d) => (d.areas[ai].hands[k].name = v.trim()))
+                      }
+                    />
+                    <button
+                      title={t('table.edit.delete')}
+                      onClick={() => edit((d) => d.areas[ai].hands.splice(k, 1))}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <label>
+                    <span>{t('table.edit.othersSee')}</span>
+                    <select
+                      value={h.others}
+                      onChange={(e) =>
+                        edit((d) => (d.areas[ai].hands[k].others = e.target.value as HandOthers))
+                      }
+                    >
+                      {(['none', 'back', 'front', 'flip'] as const).map((o) => (
+                        <option key={o} value={o}>
+                          {t(`table.edit.others.${o}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="table-edit-hand-start">
+                    <span>{t('table.edit.handStart')}</span>
+                    {deals.map((dl, j) => (
+                      <span key={j} className="table-edit-deal">
+                        <select
+                          value={dl.from}
+                          aria-label={t('table.edit.handStart')}
+                          onChange={(e) =>
+                            edit((d) => {
+                              const hh = d.areas[ai].hands[k]
+                              if (e.target.value) hh.deals![j].from = e.target.value
+                              else {
+                                hh.deals!.splice(j, 1)
+                                if (!hh.deals!.length) delete hh.deals
+                              }
+                            })
+                          }
+                        >
+                          <option value="">{t('table.edit.handNoDeck')}</option>
+                          {deckNames.map((n) => (
+                            <option key={n} value={n}>
+                              {deckLabel(n)}
+                            </option>
+                          ))}
+                        </select>
+                        <Field
+                          type="number"
+                          width={50}
+                          value={String(dl.count)}
+                          onCommit={(v) => {
+                            const n = parseInt(v, 10)
+                            if (Number.isFinite(n) && n >= 0)
+                              edit((d) => (d.areas[ai].hands[k].deals![j].count = n))
+                          }}
+                        />
+                        <span className="muted">{t('table.edit.handCards')}</span>
+                      </span>
+                    ))}
+                    {addDeck}
+                  </div>
+                </div>
+              )
+            })}
             <button
               onClick={() =>
                 edit((d) => {

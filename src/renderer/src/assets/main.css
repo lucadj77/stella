@@ -12788,3 +12788,38 @@ button.wide {
   width: 11em;
   min-width: 6em;
 }
+
+/* un'area nascosta nel pannello: nome, cosa vedono gli altri, dotazione iniziale */
+.table-edit-hand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border, #ddd);
+}
+.table-edit-hand-name {
+  display: flex;
+  gap: 4px;
+}
+.table-edit-hand-name > input {
+  flex: 1;
+  min-width: 0;
+}
+.table-edit-hand > label,
+.table-edit-hand-start {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.table-edit-hand > label > span,
+.table-edit-hand-start > span:first-child {
+  font-size: 12px;
+  color: var(--muted, #777);
+}
+.table-edit-hand-start .table-edit-deal {
+  align-items: center;
+}
+.table-edit-hand-start .table-edit-deal > select {
+  flex: 1;
+  min-width: 0;
+}

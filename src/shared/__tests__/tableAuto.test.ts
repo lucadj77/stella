@@ -344,7 +344,7 @@ describe('seat placeholders', () => {
       nextId: 2,
       players: 3,
       flow,
-      turn: { round: 4, phase: 0, step: 1, active: 0, first: 0, played: [], passed: [] }
+      turn: { round: 4, phase: 0, step: 1, active: 0, first: 0, played: [], passed: [], done: [], ended: false }
     } as TableState
     const w: AutoWorld = {
       ...world,
