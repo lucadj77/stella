@@ -36,15 +36,36 @@ async function projectFiles(folder: string): Promise<string[]> {
   return out.sort()
 }
 
+/** Le cartelle del lavoro del designer, che agli ospiti non servono e non vanno mandate */
+const PRIVATE_DIRS = ['notes', 'docs', 'playtest', 'games']
+
+/**
+ * Un file che va agli ospiti di una partita in rete: non le note, i documenti, i playtest, le
+ * partite salvate né gli altri tavoli; nessun testo .md o registro .jsonl, ovunque sia
+ */
+export function forGuest(file: string, table: string | null): boolean {
+  const lower = file.toLowerCase()
+  const top = lower.split('/')[0]
+  if (PRIVATE_DIRS.includes(top)) return false
+  if (/\.(md|jsonl)$/.test(lower)) return false
+  if (top === 'tables') return table !== null && file === `tables/${table}.table`
+  return true
+}
+
 /**
  * Lo ZIP del progetto, com'è sul disco, con i file alla radice: importandolo (o estraendolo con
  * Finder o Esplora file) la cartella prende il nome dello ZIP. Gli ZIP della 1.13, con i file in
  * una cartella, si importano lo stesso (projectRoot)
  */
-export async function buildProjectZip(folder: string): Promise<Uint8Array> {
+export async function buildProjectZip(
+  folder: string,
+  /** Per gli ospiti di una partita in rete: solo i file del gioco e il tavolo in uso */
+  guest?: { table: string | null }
+): Promise<Uint8Array> {
   const root = resolve(folder)
   const zip = new JSZip()
   for (const f of await projectFiles(root)) {
+    if (guest && !forGuest(f, guest.table)) continue
     const lower = f.toLowerCase()
     zip.file(f, await readFile(join(root, f)), {
       compression: STORED.some((e) => lower.endsWith(e)) ? 'STORE' : 'DEFLATE'

@@ -25,8 +25,8 @@ export interface HostOptions {
   /** La cartella della versione web (index.html), se si serve anche la pagina */
   webDir?: string | null
   projectName: string
-  /** Il progetto in ZIP, per gli ospiti */
-  zip(): Promise<Uint8Array>
+  /** Il progetto in ZIP per gli ospiti: i file del gioco e il tavolo in uso */
+  zip(table: string | null): Promise<Uint8Array>
   /** Persone e richieste, per la finestra dell'host */
   onEvent(e: NetHostEvent): void
 }
@@ -221,7 +221,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       return
     }
     if (path === '/api/project.zip' && req.method === 'GET') {
-      const data = await opts.zip()
+      const data = await opts.zip(game?.table ?? null)
       res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': data.length })
       res.end(Buffer.from(data))
       return

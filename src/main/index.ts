@@ -749,7 +749,7 @@ function registerIpc(): void {
       tableHost = await startTableHost({
         projectName,
         webDir,
-        zip: () => buildProjectZip(folder),
+        zip: (table) => buildProjectZip(folder, { table }),
         onEvent: (e) => {
           for (const w of BrowserWindow.getAllWindows()) w.webContents.send('tableNet:event', e)
         }
