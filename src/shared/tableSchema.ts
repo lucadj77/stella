@@ -220,6 +220,97 @@ export interface TableSchema {
   areas: TableArea[]
   /** Righe che non si capiscono */
   bad: { from: number; to: number }[]
+  /** I commenti, per rimetterli al loro posto quando l'editor riscrive il testo */
+  comments?: SchemaComments
+}
+
+/** Un commento legato a una riga: quelli sopra di lei e quello in fondo */
+export interface SchemaNote {
+  /** La riga senza commento, spazi ridotti */
+  key: string
+  /** Le prime due parole: ritrova la riga anche se l'editor ne cambia le opzioni */
+  loose: string
+  before: string[]
+  inline?: string
+}
+
+export interface SchemaComments {
+  notes: SchemaNote[]
+  /** I commenti dopo l'ultima riga */
+  tail: string[]
+}
+
+/** Una riga che è tutta commento: inizia con # o // */
+export function isCommentLine(line: string): boolean {
+  const l = line.trim()
+  return l.startsWith('#') || l.startsWith('//')
+}
+
+/**
+ * Toglie il commento in fondo alla riga: ` // testo` oppure ` # testo` (cancelletto seguito da spazio,
+ * così `#2f6b4f` resta un colore). Le virgolette proteggono il testo che contengono.
+ */
+export function splitComment(line: string): { code: string; comment?: string } {
+  let quoted = false
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]
+    if (c === '\\' && quoted) {
+      i++
+      continue
+    }
+    if (c === '"' || c === '“' || c === '”') quoted = c === '"' ? !quoted : c === '“'
+    if (quoted || i === 0 || !/\s/.test(line[i - 1])) continue
+    const slash = c === '/' && line[i + 1] === '/'
+    const hash = c === '#' && (i + 1 >= line.length || /\s/.test(line[i + 1]))
+    if (slash || hash) {
+      const comment = line.slice(i + (slash ? 2 : 1)).trim()
+      return { code: line.slice(0, i).trimEnd(), comment }
+    }
+  }
+  return { code: line }
+}
+
+const noteKey = (line: string): string => line.trim().replace(/\s+/g, ' ')
+const looseKey = (line: string): string => noteKey(line).split(' ').slice(0, 2).join(' ')
+
+/** Rimette i commenti nel testo scritto dall'editor: prima la riga uguale, poi le prime due parole */
+export function withComments(text: string, comments: SchemaComments | undefined): string {
+  if (!comments || (!comments.notes.length && !comments.tail.length)) return text
+  const lines = text.split('\n')
+  const owner = new Map<number, number>()
+  const used = new Set<number>()
+  for (const pass of ['key', 'loose'] as const)
+    lines.forEach((line, i) => {
+      if (owner.has(i) || !line.trim()) return
+      const want = pass === 'key' ? noteKey(line) : looseKey(line)
+      const k = comments.notes.findIndex((n, j) => !used.has(j) && n[pass] === want)
+      if (k < 0) return
+      owner.set(i, k)
+      used.add(k)
+    })
+  // i commenti sopra una riga che non c'è più passano alla riga seguente
+  const before = new Map<number, string[]>()
+  let carry: string[] = []
+  const at = new Map([...owner].map(([i, k]) => [k, i]))
+  comments.notes.forEach((n, k) => {
+    const i = at.get(k)
+    if (i == null) carry.push(...n.before)
+    else {
+      before.set(i, [...carry, ...n.before])
+      carry = []
+    }
+  })
+  const out: string[] = []
+  lines.forEach((line, i) => {
+    const indent = /^\s*/.exec(line)?.[0] ?? ''
+    for (const c of before.get(i) ?? []) out.push(indent + c)
+    const k = owner.get(i)
+    const inline = k == null ? undefined : comments.notes[k].inline
+    out.push(inline ? `${line} // ${inline}` : line)
+  })
+  const tail = [...carry, ...comments.tail]
+  if (tail.length) out.push('', ...tail)
+  return out.join('\n')
 }
 
 const PAIR = /^(-?\d+(?:[.,]\d+)?),(-?\d+(?:[.,]\d+)?)$/
@@ -354,14 +445,29 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
 
   /** L'automazione aperta: le righe rientrate sotto `automation` sono sue */
   let auto: Automation | null = null
-  lines.forEach((line, k) => {
+  const comments: SchemaComments = { notes: [], tail: [] }
+  lines.forEach((full, k) => {
+    if (isCommentLine(full)) {
+      comments.tail.push(full.trim())
+      return
+    }
+    const { code: line, comment } = splitComment(full)
     const from = starts[k]
     const to = from + line.length
     const bad = (): void => {
       out.bad.push({ from, to })
     }
     const l = line.trim()
-    if (!l || l.startsWith('#')) return
+    if (!l) return
+    if (comments.tail.length || comment) {
+      comments.notes.push({
+        key: noteKey(l),
+        loose: looseKey(l),
+        before: comments.tail,
+        ...(comment ? { inline: comment } : {})
+      })
+      comments.tail = []
+    }
     if (auto && /^\s/.test(line)) {
       auto.lines.push(l)
       if (!parseAutoLine(auto, l)) bad()
@@ -830,6 +936,7 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       a.setup.items.push(it)
     }
   })
+  if (comments.notes.length || comments.tail.length) out.comments = comments
 
   for (const l of later) {
     const bad = (): void => {
@@ -1181,5 +1288,5 @@ export function schemaSource(schema: TableSchema): string {
       ...areaLines(a)
     )
   }
-  return lines.join('\n')
+  return withComments(lines.join('\n'), schema.comments)
 }
