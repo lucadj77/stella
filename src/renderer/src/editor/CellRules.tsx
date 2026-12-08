@@ -312,6 +312,15 @@ export default function CellRules({
                   value={!!rule.hidden}
                   onChange={(on) => toggle(i, 'hidden', on, true)}
                 />
+                {/* solo col lab acceso: serve al tavolo di gioco, ancora nascosto */}
+                {localStorage.getItem('stella.lab') === '1' && (
+                  <CheckField
+                    label={t('editor.cellRuleWritable')}
+                    hint={t('editor.cellRuleWritableHint')}
+                    value={!!rule.writable}
+                    onChange={(on) => toggle(i, 'writable', on, true)}
+                  />
+                )}
                 {targets.map((x) => {
                   const v = rule.values?.[x.name]
                   return (

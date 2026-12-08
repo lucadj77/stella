@@ -8,7 +8,16 @@ import { MessageError, msg } from '../shared/messages'
 import { browserViewable } from '../shared/viewable'
 import { loadProject } from '../main/project/load'
 import { saveTemplate, trashTemplate } from '../main/project/templates'
-import { saveDocument, saveNote, trashDocument, trashNote } from '../main/project/notes'
+import {
+  saveDocument,
+  saveNote,
+  saveTable,
+  trashDocument,
+  trashNote,
+  trashTable
+} from '../main/project/notes'
+import { renamePlaytest, trashPlaytest, writePlaytest } from '../main/playtest/files'
+import { listTableGames, readTableGame, saveTableGame } from '../main/project/tableGames'
 import { writeDocumentExport } from '../main/project/docExport'
 import { dropDeleted, listDeleted, readDeleted } from '../main/project/trash'
 import { moveImages, restoreImages, trashImages } from '../main/project/imageFiles'
@@ -211,6 +220,14 @@ export const webApi: Api = {
   deleteNote: (name) => trashNote(projectFolder(), name),
   saveDocument: (name, text, oldName) => saveDocument(projectFolder(), name, text, oldName),
   deleteDocument: (name) => trashDocument(projectFolder(), name),
+  saveTable: (name, text, oldName) => saveTable(projectFolder(), name, text, oldName),
+  deleteTable: (name) => trashTable(projectFolder(), name),
+  writePlaytest: (name, jsonl, md) => writePlaytest(projectFolder(), name, jsonl, md),
+  renamePlaytest: (from, to) => renamePlaytest(projectFolder(), from, to),
+  deletePlaytest: (name) => trashPlaytest(projectFolder(), name),
+  listTableGames: () => listTableGames(projectFolder()),
+  readTableGame: (name) => readTableGame(projectFolder(), name),
+  saveTableGame: (name, text) => saveTableGame(projectFolder(), name, text),
   exportDocumentFiles: (files) => writeDocumentExport(projectFolder(), files),
   documentPdf: desktopOnly,
   // Tabletop Simulator parla solo con un programma sul computer: niente registrazione nel web
@@ -219,6 +236,17 @@ export const webApi: Api = {
   playtestStop: async () => null,
   playtestStatus: async () => ({ recording: false }),
   playtestRegenerate: desktopOnly,
+  tableNetStart: desktopOnly,
+  tableNetTunnel: desktopOnly,
+  tableNetHasTunnel: async () => false,
+  tableNetStop: async () => undefined,
+  tableNetPublish: () => undefined,
+  tableNetFace: () => undefined,
+  tableNetFaceDone: () => undefined,
+  tableNetPoint: () => undefined,
+  tableNetNotice: () => undefined,
+  tableNetChange: () => undefined,
+  onTableNet: () => () => undefined,
   onPlaytestStatus: () => () => undefined,
   openPlaytestFile: async () => undefined,
   previewDocumentPdf: desktopOnly,

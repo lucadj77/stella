@@ -1,14 +1,18 @@
 // File dei playtest nella cartella del progetto (vedi recorder.ts): niente rete qui, così il
 // caricamento del progetto li legge anche nella versione web.
 
-import { readFile, readdir, rm, writeFile } from 'fs/promises'
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'fs/promises'
 import { join } from 'path'
 import { exists } from '../fs'
+import { deletedPath } from '../project/deleted'
+import { MessageError, msg } from '../../shared/messages'
+import { isValidNoteName } from '../../shared/project'
 import {
   PLAYTEST_DIR,
   buildRecord,
   playtestJsonl,
   playtestMarkdown,
+  tableRecordFromJsonl,
   type PlaytestCatalog,
   type PlaytestEvent,
   type PlaytestLang
@@ -135,7 +139,17 @@ export async function regeneratePlaytest(
   try {
     text = await readFile(rawEventsFile(folder, name), 'utf8')
   } catch {
-    return null
+    // un playtest del tavolo di Stella non ha eventi grezzi: il riassunto si riscrive dal log
+    try {
+      const log = join(folder, PLAYTEST_DIR, `${name}.jsonl`)
+      const record = tableRecordFromJsonl(await readFile(log, 'utf8'))
+      if (!record) return null
+      const md = playtestMarkdown(record, `${name}.jsonl`, lang)
+      await writeFile(join(folder, PLAYTEST_DIR, `${name}.md`), md)
+      return md
+    } catch {
+      return null
+    }
   }
   const lines = text.split('\n').filter((l) => l.trim())
   const meta = JSON.parse(lines[0]).meta
@@ -150,4 +164,46 @@ export async function regeneratePlaytest(
   // gli ordini dei mazzi letti all'inizio della registrazione valgono ancora per quel tavolo
   const full = { ...catalog, deckOrders: meta.catalog?.deckOrders ?? catalog.deckOrders }
   return finish(folder, name, meta.game, events, full, lang, recorder, ended)
+}
+
+/** Scrive un playtest già pronto (il tavolo di Stella fa da sé log e riassunto) */
+export async function writePlaytest(
+  folder: string,
+  name: string,
+  jsonl: string,
+  md: string
+): Promise<void> {
+  if (/[\\/]/.test(name) || name.startsWith('.')) throw new Error(`bad name ${name}`)
+  const dir = join(folder, PLAYTEST_DIR)
+  await mkdir(dir, { recursive: true })
+  await writeFile(join(dir, `${name}.jsonl`), jsonl)
+  await writeFile(join(dir, `${name}.md`), md)
+}
+
+/** I file di un playtest: riassunto, log ed eventuali eventi grezzi */
+const playtestFiles = (folder: string, name: string): string[] => [
+  join(folder, PLAYTEST_DIR, `${name}.md`),
+  join(folder, PLAYTEST_DIR, `${name}.jsonl`),
+  rawEventsFile(folder, name)
+]
+
+/** Cambia nome a un playtest (riassunto, log, eventi grezzi) */
+export async function renamePlaytest(folder: string, from: string, to: string): Promise<void> {
+  if (!isValidNoteName(from)) return
+  if (!isValidNoteName(to)) throw new MessageError(msg('document.invalidName', { name: to }))
+  if (from === to) return
+  if (await exists(join(folder, PLAYTEST_DIR, `${to}.md`)))
+    throw new MessageError(msg('document.exists', { name: to }))
+  const src = playtestFiles(folder, from)
+  const dst = playtestFiles(folder, to)
+  for (let i = 0; i < src.length; i++) if (await exists(src[i])) await rename(src[i], dst[i])
+}
+
+/** Sposta un playtest in deleted/ (riassunto, log, eventi grezzi) */
+export async function trashPlaytest(folder: string, name: string): Promise<void> {
+  if (!isValidNoteName(name)) return
+  const exts = ['.playtest.md', '.playtest.jsonl', '.playtest.raw.jsonl']
+  const files = playtestFiles(folder, name)
+  for (let i = 0; i < files.length; i++)
+    if (await exists(files[i])) await rename(files[i], await deletedPath(folder, name, exts[i]))
 }

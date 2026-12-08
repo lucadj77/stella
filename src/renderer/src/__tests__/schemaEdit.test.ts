@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+import { anyRule, parseTableSchema, schemaSource } from '../../../shared/tableSchema'
+import {
+  addElement,
+  copyElement,
+  moveElement,
+  pasteElement,
+  removeElement
+} from '../table/schemaEdit'
+import { accepts, replaceTableBlock } from '../table/start'
+
+const parse = (text: string): ReturnType<typeof parseTableSchema> => {
+  const lines = text.split('\n')
+  let at = 0
+  return parseTableSchema(
+    lines,
+    lines.map((l) => {
+      const s = at
+      at += l.length + 1
+      return s
+    })
+  )
+}
+
+const BASE = `players 2
+area common "Middle"
+zone 0,0 40x30 "Discard" snap
+deck chars?side=back 100,0 name=chars leftover=box
+grid market 0,50 1x3 cell=30x30 gap=2 snap
+fill market all from=@chars face=up
+supply cube:red on=@market each count=1
+bag 200,0 cube:blue*3`
+
+describe('schema editor', () => {
+  it('moves an element in its area', () => {
+    const s = moveElement(parse(BASE), { area: 0, kind: 'grid', index: 0 }, 5, -2.04)
+    expect(s.areas[0].grids[0]).toMatchObject({ x: 5, y: 48 })
+    const z = moveElement(parse(BASE), { area: 0, kind: 'item', index: 0 }, 10, 10)
+    expect(z.areas[0].setup.items[0]).toMatchObject({ x: 10, y: 10 })
+  })
+  it('removes an element and keeps the options of the others in place', () => {
+    const s = removeElement(parse(BASE), { area: 0, kind: 'item', index: 0 })
+    expect(s.areas[0].setup.items).toHaveLength(1)
+    expect(s.areas[0].extras).toEqual({ 0: { toBox: true } })
+    const g = removeElement(parse(BASE), { area: 0, kind: 'grid', index: 0 })
+    expect(g.areas[0].fills).toHaveLength(0)
+    expect(g.areas[0].supplies).toHaveLength(0)
+  })
+  it('copies and pastes elements with their options, fills and supplies', () => {
+    const s = parse(BASE)
+    const deck = copyElement(
+      s,
+      { area: 0, kind: 'item', index: 1 },
+      { x: 100, y: 0, w: 30, h: 40 }
+    )!
+    const a = pasteElement(s, deck, 0, 50, 0)
+    expect(a.ref).toEqual({ area: 0, kind: 'item', index: 2 })
+    expect(a.schema.areas[0].setup.items[2]).toMatchObject({ x: 150, y: 0, name: 'chars2' })
+    expect(a.schema.areas[0].extras[2]).toEqual({ toBox: true })
+    const grid = copyElement(s, { area: 0, kind: 'grid', index: 0 }, { x: 0, y: 50, w: 94, h: 30 })!
+    const b = pasteElement(s, grid, 0, 0, 40)
+    expect(b.schema.areas[0].grids[1]).toMatchObject({ name: 'market2', y: 90 })
+    expect(b.schema.areas[0].fills.map((f) => f.grid)).toEqual(['market', 'market2'])
+    expect(b.schema.areas[0].supplies.map((x) => x.on)).toEqual(['market', 'market2'])
+    expect(parse(schemaSource(b.schema)).bad).toEqual([])
+    const bag = copyElement(s, { area: 0, kind: 'bag', index: 0 }, { x: 200, y: 0, w: 20, h: 20 })!
+    expect(pasteElement(s, bag, 0, 10, 10).schema.areas[0].bags[1]).toMatchObject({ x: 210, y: 10 })
+  })
+  it('adds elements that write and read back', () => {
+    let s = parse(BASE)
+    for (const kind of [
+      'grid',
+      'deck',
+      'card',
+      'zone',
+      'supply',
+      'bag',
+      'piece',
+      'die',
+      'counter',
+      'snap'
+    ] as const)
+      s = addElement(s, 0, kind, { x: 10, y: 10 }, 'chars', 'red').schema
+    expect(s.areas[0].grids.map((g) => g.name)).toEqual(['market', 'grid'])
+    const back = parse(schemaSource(s))
+    expect(back.bad).toEqual([])
+    expect(schemaSource(back)).toBe(schemaSource(s))
+  })
+  it('replaces the n-th table block of a document', () => {
+    const text =
+      'a\n```table\nplayers 1\n```\nb\n```setup\ncard x 0,0\n```\n```table\nplayers 2\n```\n'
+    expect(replaceTableBlock(text, 1, 'players 3')).toBe(
+      'a\n```table\nplayers 1\n```\nb\n```setup\ncard x 0,0\n```\n```table\nplayers 3\n```\n'
+    )
+    expect(replaceTableBlock(text, 2, 'x')).toBeNull()
+  })
+})
+
+describe('accepts with tags', () => {
+  const rule = { ...anyRule(), tags: ['Worker', 'cube'] }
+  it('needs one tag of the piece', () => {
+    expect(accepts(rule, { set: 'Cards', row: 1 }, ['worker'])).toBe(true)
+    expect(accepts(rule, { set: 'Cards', row: 1 }, ['coin'])).toBe(false)
+    expect(accepts(rule, { set: 'Cards', row: 1 })).toBe(false)
+  })
+  it('a generic piece has its shape as tag', () => {
+    expect(accepts(rule, { set: '@cube:red', row: 1 })).toBe(true)
+    expect(accepts(rule, { set: '@pawn:red', row: 1 })).toBe(false)
+  })
+  it('no tags: anything', () => {
+    expect(accepts(anyRule(), { set: 'Cards', row: 1 })).toBe(true)
+    expect(accepts({ ...anyRule(), accepts: ['Other'] }, { set: 'Cards', row: 1 })).toBe(false)
+  })
+})

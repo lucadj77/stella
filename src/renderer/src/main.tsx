@@ -8,6 +8,8 @@ import { ConfirmHost } from './components/ConfirmHost'
 import { loadTheme, setTheme } from './theme/theme'
 import ExportPage from './export/ExportPage'
 import DocumentExportPage from './export/DocumentExportPage'
+import GuestApp from './table/GuestApp'
+import { joinAddress } from './table/net'
 
 const root = createRoot(document.getElementById('root')!)
 
@@ -29,6 +31,15 @@ if (location.hash === '#export') {
   root.render(
     <I18nProvider>
       <DocumentExportPage />
+    </I18nProvider>
+  )
+} else if (joinAddress()) {
+  // ospite di un tavolo in rete (versione web con ?join=…): solo il tavolo
+  setTheme(loadTheme())
+  root.render(
+    <I18nProvider>
+      <GuestApp host={joinAddress()!} />
+      <ConfirmHost />
     </I18nProvider>
   )
 } else {

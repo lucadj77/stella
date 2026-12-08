@@ -29,6 +29,15 @@ export async function loadRoots(): Promise<void> {
   }
 }
 
+/**
+ * Una cartella solo in memoria (l'ospite di un tavolo in rete): si perde chiudendo la pagina.
+ * Il punto all'inizio la separa dalle cartelle scelte.
+ */
+export function addMemoryRoot(key: string, handle: FileSystemDirectoryHandle): string {
+  roots.set(key, handle)
+  return '/' + key
+}
+
 /** Percorso virtuale di una cartella scelta; la stessa cartella scelta di nuovo ha lo stesso */
 export async function addRoot(handle: FileSystemDirectoryHandle): Promise<string> {
   for (const [key, h] of roots) if (await h.isSameEntry(handle)) return '/' + key
@@ -54,6 +63,7 @@ export function rootOf(path: string): { handle: FileSystemDirectoryHandle; parts
 export async function ensurePermission(path: string): Promise<boolean> {
   const { handle } = rootOf(path)
   if (path === DATA_ROOT || path.startsWith(DATA_ROOT + '/')) return true
+  if (path.startsWith('/.guest')) return true
   const opts = { mode: 'readwrite' as const }
   if ((await handle.queryPermission(opts)) === 'granted') return true
   return (await handle.requestPermission(opts)) === 'granted'
@@ -62,6 +72,7 @@ export async function ensurePermission(path: string): Promise<boolean> {
 /** Il permesso c'è già, senza chiederlo: per ciò che parte da solo, come il backup automatico */
 export async function hasPermission(path: string): Promise<boolean> {
   if (path === DATA_ROOT || path.startsWith(DATA_ROOT + '/')) return true
+  if (path.startsWith('/.guest')) return true
   try {
     return (await rootOf(path).handle.queryPermission({ mode: 'readwrite' })) === 'granted'
   } catch {

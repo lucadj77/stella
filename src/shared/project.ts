@@ -143,6 +143,8 @@ export interface LoadedProject {
   notes: ProjectNote[]
   /** Documenti del progetto (regolamento, sell sheet…), da docs/*.md: vedi model/document.ts */
   documents?: ProjectNote[]
+  /** I tavoli di gioco (tables/*.table): lo schema del tavolo, una riga per elemento */
+  tables?: ProjectNote[]
   /** Riassunti dei playtest registrati, da playtest/*.md, dal più recente */
   playtests?: ProjectNote[]
   /** Cosa toglie dal file dati il primo salvataggio dei dati (solo .xlsx) */

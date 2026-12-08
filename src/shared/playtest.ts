@@ -111,6 +111,8 @@ export type PlaytestActionKind =
   | 'shuffle'
   | 'roll'
   | 'seat'
+  /** Turni e fasi sul tavolo di Stella */
+  | 'turn'
   | 'reload'
   | 'note'
   | 'notebook'
@@ -757,6 +759,18 @@ export interface PlaytestRecord {
   names: Record<string, string>
   /** Carte in mano a fine registrazione: colore → nomi */
   hands: Record<string, string[]>
+  /** Il tavolo di gioco di Stella su cui si è giocato (il suo nome); manca per Tabletop Simulator */
+  table?: string
+  /** Tavolo di Stella: nome del giocatore → il suo colore (chip nel riassunto) */
+  colors?: Record<string, string>
+  /** Tavolo di Stella: il foglio dei punteggi alla fine (giocatori nell'ordine dei posti) */
+  scores?: PlaytestScores
+}
+
+export interface PlaytestScores {
+  players: string[]
+  rows: { label: string; values: (number | null)[] }[]
+  totals: number[]
 }
 
 /** Mosse complete: eventi, pagine del notebook scritte durante la prova, carte rimaste in mano */
@@ -853,12 +867,60 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     action: 'start',
     time: r.started,
     game: r.game,
-    table: 'Tabletop Simulator',
+    table: r.table ? `Stella: ${r.table}` : 'Tabletop Simulator',
     recorder,
-    players: r.names
+    players: r.names,
+    // il tavolo di Stella: quanto serve a riscrivere il riassunto dal solo log
+    ...(r.colors ? { colors: r.colors } : {}),
+    ...(r.table ? { hands: r.hands } : {}),
+    ...(r.scores ? { scores: r.scores } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
   return [head, ...r.actions, end].map((x) => JSON.stringify(x)).join('\n') + '\n'
+}
+
+/**
+ * Il record di un playtest del tavolo di Stella riletto dal suo log (.jsonl): le frasi delle mosse
+ * restano quelle scritte allora. null se il log non è di un tavolo di Stella.
+ */
+export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
+  const rows: Record<string, unknown>[] = []
+  for (const l of text.split('\n'))
+    if (l.trim())
+      try {
+        rows.push(JSON.parse(l))
+      } catch {
+        // riga tagliata
+      }
+  const head = rows[0]
+  if (head?.action !== 'start' || typeof head.table !== 'string') return null
+  if (!head.table.startsWith('Stella: ')) return null
+  const end = rows.find((x) => x.action === 'end')
+  const actions = rows.filter((x) => x !== head && x !== end) as unknown as PlaytestAction[]
+  return {
+    game: String(head.game ?? ''),
+    started: String(head.time ?? ''),
+    ended: String(end?.time ?? actions[actions.length - 1]?.time ?? head.time ?? ''),
+    actions,
+    names: (head.players as Record<string, string>) ?? {},
+    hands: (head.hands as Record<string, string[]>) ?? {},
+    table: head.table.slice('Stella: '.length),
+    ...(head.colors ? { colors: head.colors as Record<string, string> } : {}),
+    ...(head.scores ? { scores: head.scores as PlaytestScores } : {})
+  }
+}
+
+/** Le note di un riassunto (la sezione Note/Notes), una per riga, senza il link alla mossa */
+export function playtestNotes(md: string): string[] {
+  const lines = md.split('\n')
+  const start = lines.findIndex((l) => /^## (Note|Notes)\s*$/.test(l))
+  if (start < 0) return []
+  const out: string[] = []
+  for (const l of lines.slice(start + 1)) {
+    if (l.startsWith('## ')) break
+    if (l.startsWith('- ')) out.push(l.replace(/\s*\[[^\]]*\]\(#[^)]*\)\s*$/, ''))
+  }
+  return out
 }
 
 const escapeMd = (s: string): string => s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
@@ -877,8 +939,18 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   const who = players.map(disp)
   const L: string[] = []
   L.push(`# ${T.title(r.game, new Date(r.started))}`, '')
+  // i colori dei giocatori, per i chip del riassunto (un commento: non si vede altrove)
+  if (r.colors && Object.keys(r.colors).length)
+    L.push(`<!-- colors ${JSON.stringify(r.colors)} -->`, '')
   L.push(
-    T.info(clock(r.started, false), clock(r.ended, false), minutes, who.join(', ') || '—', logFile),
+    T.info(
+      clock(r.started, false),
+      clock(r.ended, false),
+      minutes,
+      who.join(', ') || '—',
+      logFile,
+      r.table
+    ),
     ''
   )
   L.push(`## ${T.inShort}`, '')
@@ -905,12 +977,33 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push(`| ${cells.join(' | ')} |`)
   }
   L.push('')
+  if (r.scores?.rows.length) {
+    const sc = r.scores
+    L.push(`## ${T.scores}`, '')
+    L.push(
+      `|  | ${sc.players.map(escapeMd).join(' | ')} |`,
+      `| --- | ${sc.players.map(() => '---:').join(' | ')} |`
+    )
+    for (const row of sc.rows)
+      L.push(
+        `| ${escapeMd(row.label)} | ${row.values.map((v) => (v === null ? '–' : v)).join(' | ')} |`
+      )
+    L.push(`| ${T.total} | ${sc.totals.join(' | ')} |`, '')
+  }
   const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
   if (notes.length) {
     L.push(`## ${T.notes}`, '')
     for (const a of notes) {
       const kind =
-        a.action === 'notebook' ? T.kindNotebook : a.shared ? T.kindShared : T.kindPrivate
+        a.action === 'notebook'
+          ? T.kindNotebook
+          : r.table
+            ? a.shared
+              ? T.kindSharedTable
+              : T.kindPrivateTable
+            : a.shared
+              ? T.kindShared
+              : T.kindPrivate
       L.push(
         `- **${clock(a.time, false)} ${a.player ? disp(a.player) : '—'}** (${kind}): ${escapeMd(a.note ?? '')} [${T.goTo(a.n)}](#${T.anchor}-${a.n})`
       )
@@ -1021,9 +1114,11 @@ const TEXT = {
   it: {
     title: (game: string, d: Date) =>
       `${game}, playtest del ${d.getDate()} ${IT_MONTHS[d.getMonth()]} ${d.getFullYear()}`,
-    info: (from: string, to: string, min: number, players: string, file: string) =>
-      `Registrato da Stella su Tabletop Simulator, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
+    info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
+      `Registrato da Stella ${table ? `sul tavolo di gioco «${table}»` : 'su Tabletop Simulator'}, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
     inShort: 'In breve',
+    scores: 'Punteggi',
+    total: 'Totale',
     colPlayer: 'Giocatore',
     colDraws: 'Pescate',
     colMoves: 'Spostamenti',
@@ -1035,6 +1130,8 @@ const TEXT = {
     kindNotebook: 'notebook',
     kindShared: 'chat, condivisa',
     kindPrivate: 'chat, privata',
+    kindSharedTable: 'condivisa',
+    kindPrivateTable: 'privata',
     goTo: (n: number) => `vai alla mossa ${n}`,
     anchor: 'mossa',
     moves: 'Mosse',
@@ -1118,9 +1215,11 @@ const TEXT = {
   en: {
     title: (game: string, d: Date) =>
       `${game}, playtest of ${EN_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
-    info: (from: string, to: string, min: number, players: string, file: string) =>
-      `Recorded by Stella on Tabletop Simulator, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
+    info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
+      `Recorded by Stella ${table ? `on the game table «${table}»` : 'on Tabletop Simulator'}, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
     inShort: 'At a glance',
+    scores: 'Scores',
+    total: 'Total',
     colPlayer: 'Player',
     colDraws: 'Draws',
     colMoves: 'Moves',
@@ -1132,6 +1231,8 @@ const TEXT = {
     kindNotebook: 'notebook',
     kindShared: 'chat, shared',
     kindPrivate: 'chat, private',
+    kindSharedTable: 'shared',
+    kindPrivateTable: 'private',
     goTo: (n: number) => `go to move ${n}`,
     anchor: 'move',
     moves: 'Moves',

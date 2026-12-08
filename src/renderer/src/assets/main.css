@@ -90,6 +90,13 @@ body,
   margin: 0;
 }
 
+/* Safari su iPhone ingrandisce da solo i testi piccoli: nelle carte (testi in foreignObject) li
+   faceva uscire enormi dalla carta */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -1240,6 +1247,8 @@ textarea.invalid {
   line-height: 1.45;
   /* i percorsi lunghi vanno a capo invece di uscire dalla finestra */
   overflow-wrap: anywhere;
+  /* i paragrafi del messaggio (righe vuote) restano separati */
+  white-space: pre-line;
 }
 
 .dialog {
@@ -10897,4 +10906,2110 @@ button.wide {
   40% {
     background: color-mix(in srgb, var(--accent) 25%, transparent);
   }
+}
+
+/* ——— Tavolo interno (lab) ——— */
+
+.lab-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 2000;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 20%);
+}
+
+/* schermata a tutto schermo sopra l'app, come la vista del playtest */
+.table-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  outline: none;
+}
+
+.table-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.table-bar .spacer {
+  flex: 1;
+}
+
+.table-tools,
+.table-zoom {
+  display: flex;
+  gap: 6px;
+}
+
+.table-tools {
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+
+.table-areas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.table-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-color input {
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+}
+
+.table-areas-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+.table-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* il tavolo: panno neutro, si trascina per scorrere */
+.table-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, #2f6b4f 22%, var(--bg));
+  cursor: default;
+  user-select: none;
+  touch-action: none;
+}
+
+.table-panes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.table-panes.cols {
+  flex-direction: row;
+}
+
+.table-panes.rows > .table-stage:first-child,
+.table-panes.cols > .table-stage:first-child {
+  flex: 0 0 calc(var(--pane-ratio) * 100% - 3px);
+}
+
+.table-side.editing > :not(.table-edit-panel) {
+  display: none;
+}
+
+.table-edit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.table-edit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.table-edit-section h4,
+.table-edit-section h5 {
+  margin: 4px 0 0;
+}
+
+.table-edit-section label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-edit-section input:not([type='checkbox']) {
+  min-width: 0;
+  flex: 1 1 80px;
+}
+
+.table-edit-row,
+.table-edit-area {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.table-edit-area.active {
+  font-weight: 600;
+}
+
+.table-edit-pick {
+  padding: 0 6px;
+}
+
+.table-edit-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.table-edit-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.table-edit-line input {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.table-edit-handle {
+  fill: rgb(47 111 222 / 6%);
+  stroke: #2f6fde;
+  stroke-dasharray: 3 2;
+  cursor: move;
+}
+
+.table-edit-handle.active {
+  fill: rgb(47 111 222 / 14%);
+  stroke-dasharray: none;
+}
+
+.table-edit-cell {
+  fill: transparent;
+  stroke: rgb(47 111 222 / 50%);
+  cursor: pointer;
+}
+
+.table-edit-cell.active {
+  fill: rgb(242 194 48 / 45%);
+  stroke: #ef7d2d;
+}
+
+.table-limit {
+  width: 64px;
+}
+
+.table-bag-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+.table-pane-split {
+  flex: none;
+  height: 6px;
+  cursor: row-resize;
+  background: var(--border);
+}
+
+.table-panes.cols > .table-pane-split {
+  width: 6px;
+  height: auto;
+  cursor: col-resize;
+}
+
+.table-pane-split:hover {
+  background: var(--accent);
+}
+
+.table-panes > .table-stage.active {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: -2px;
+}
+
+.table-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.table-stage .table-box {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  pointer-events: none;
+}
+
+.table-frame rect {
+  fill: rgb(255 255 255 / 22%);
+  stroke: rgb(0 0 0 / 22%);
+  stroke-width: 0.4;
+}
+.table-frame rect.seat {
+  stroke-width: 1.6;
+}
+
+/* scritte sul piano: scure su un piano chiaro, chiare su uno scuro; senza un colore scelto il
+   piano segue il tema dell'app (il colore scelto imposta --table-label sul posto) */
+.table-stage {
+  --table-label: #3a3a3c;
+}
+:root[data-theme='dark'] .table-stage {
+  --table-label: #f2f2f2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .table-stage {
+    --table-label: #f2f2f2;
+  }
+}
+.table-frame text {
+  fill: var(--table-label);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.table-piece-name {
+  fill: var(--table-label);
+}
+
+.table-cell {
+  fill: rgb(255 255 255 / 30%);
+  stroke: rgb(0 0 0 / 30%);
+  stroke-width: 0.35;
+  stroke-dasharray: 1.5 1;
+  pointer-events: none;
+}
+
+.table-cell.ok {
+  fill: rgb(46 160 90 / 25%);
+  stroke: #2ea05a;
+  stroke-dasharray: none;
+  stroke-width: 0.8;
+}
+
+.table-cell.no {
+  fill: rgb(229 72 77 / 20%);
+  stroke: #e5484d;
+  stroke-dasharray: none;
+  stroke-width: 0.8;
+}
+
+.table-cell.table-snap-hot {
+  stroke-width: 1.2;
+}
+
+.table-cell.table-snap-hot.ok {
+  fill: rgb(46 160 90 / 45%);
+}
+
+.table-players {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-stage svg.panning {
+  cursor: grabbing;
+}
+
+.table-stage .table-piece {
+  cursor: move;
+}
+
+.table-empty {
+  max-width: 420px;
+  margin: 80px auto;
+  text-align: center;
+}
+
+.table-split {
+  width: 6px;
+  margin: 0 -3px;
+  z-index: 1;
+  cursor: col-resize;
+  background: transparent;
+}
+
+.table-split:hover {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.table-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* il tavolo in modalità codice, sopra il tavolo */
+.table-code {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+}
+.table-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.table-code-bad {
+  color: var(--danger, #c62828);
+}
+.table-code-edit {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.table-code-edit > .table-code-text {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* il testo vero è trasparente: si vede quello colorato sotto, il cursore resta */
+.table-code-input {
+  color: transparent !important;
+  caret-color: var(--text, #222);
+  background: transparent !important;
+  z-index: 1;
+}
+
+.table-code-colors {
+  pointer-events: none;
+  scrollbar-width: none;
+  --tk-kw: #1f5fbf;
+  --tk-str: #2e7d32;
+  --tk-ref: #8e24aa;
+  --tk-opt: #b26a00;
+  --tk-num: #00838f;
+  --tk-field: #c2185b;
+  --tk-cm: #8a8a8a;
+}
+
+:root[data-theme='dark'] .table-code-colors {
+  --tk-kw: #7fb2ff;
+  --tk-str: #8bd48f;
+  --tk-ref: #d59cf0;
+  --tk-opt: #f3b25e;
+  --tk-num: #6fd6de;
+  --tk-field: #f48fb1;
+  --tk-cm: #8f8f8f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .table-code-colors {
+    --tk-kw: #7fb2ff;
+    --tk-str: #8bd48f;
+    --tk-ref: #d59cf0;
+    --tk-opt: #f3b25e;
+    --tk-num: #6fd6de;
+    --tk-field: #f48fb1;
+    --tk-cm: #8f8f8f;
+  }
+}
+
+.table-code-colors .tk-kw {
+  color: var(--tk-kw);
+  font-weight: 600;
+}
+.table-code-colors .tk-str {
+  color: var(--tk-str);
+}
+.table-code-colors .tk-ref {
+  color: var(--tk-ref);
+}
+.table-code-colors .tk-opt {
+  color: var(--tk-opt);
+}
+.table-code-colors .tk-num {
+  color: var(--tk-num);
+}
+.table-code-colors .tk-field {
+  color: var(--tk-field);
+}
+.table-code-colors .tk-cm {
+  color: var(--tk-cm);
+  font-style: italic;
+}
+.table-code-colors .bad-line {
+  background: color-mix(in srgb, #e53935 18%, transparent);
+}
+
+.table-code-text {
+  flex: 1;
+  resize: none;
+  border: none;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 2;
+  background: var(--bg, transparent);
+  color: inherit;
+  outline: none;
+}
+
+.table-hand {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+
+/* la mano prende in parte il colore del giocatore a cui appartiene */
+.table-hand[style*='--seat'] {
+  background: color-mix(in srgb, var(--seat) 14%, var(--panel));
+  border-top: 4px solid var(--seat);
+}
+
+.table-hand[style*='--seat'] .table-hand-tabs button.active {
+  background: color-mix(in srgb, var(--seat) 28%, var(--panel));
+  border-color: var(--seat);
+}
+
+.table-rolled {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: table-roll 0.8s ease-out;
+}
+
+@keyframes table-roll {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  20% {
+    transform: rotate(-25deg) scale(1.25);
+    filter: drop-shadow(0 0 3px #ffd23f);
+  }
+  45% {
+    transform: rotate(18deg) scale(1.2);
+    filter: drop-shadow(0 0 4px #ffd23f);
+  }
+  70% {
+    transform: rotate(-8deg) scale(1.1);
+    filter: drop-shadow(0 0 3px #ffd23f);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+.table-hand-split {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: row-resize;
+  z-index: 2;
+}
+
+.table-hand-split:hover {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.table-hand.hot {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.table-hand-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-hand-tabs button.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.table-seat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.table-hand-cards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--hand-h, 120px);
+  overflow-x: auto;
+}
+
+.table-hand-card {
+  height: var(--hand-h, 120px);
+  flex: none;
+  cursor: grab;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+.table-hand-card.lifted {
+  opacity: 0.35;
+}
+
+.table-ghost {
+  position: fixed;
+  z-index: 1100;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 30%));
+}
+
+.table-ghost svg {
+  height: 100%;
+}
+
+.table-side {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+}
+
+.table-tray-side {
+  width: 260px;
+  flex: none;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.table-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table-tray-set header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.table-tray-toggle {
+  border: none;
+  background: none;
+  padding: 2px 0;
+  font-weight: 600;
+}
+
+.table-tray-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.table-tray-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+}
+
+.table-tray-thumb {
+  height: 64px;
+  cursor: grab;
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+}
+
+.table-tray-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.table-tray-swatch {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 30%);
+  border-radius: 50%;
+}
+
+.table-tray-swatch.active {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.table-tray-colors input {
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: none;
+}
+
+.table-tray-generic .table-tray-thumb {
+  height: 34px;
+  box-shadow: none;
+}
+
+.table-side h3 {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.table-peek {
+  /* non si stringe per far posto al registro: la barra scorre */
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  gap: 6px;
+}
+
+.table-peek svg {
+  max-width: 100%;
+}
+
+.table-peek-name {
+  font-weight: 600;
+  text-align: center;
+}
+
+.table-log {
+  margin: 0;
+  padding-left: 28px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.table-help {
+  font-size: 11px;
+  margin: 0;
+}
+
+/* mano di un altro giocatore su cui si sta per lasciare una carta */
+.table-give-hot {
+  fill: rgba(80, 170, 90, 0.18);
+  stroke: #3f9c50;
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1;
+}
+
+/* linguetta di una mano su cui si sta per lasciare una carta */
+.table-hand-tabs button.drop {
+  outline: 2px dashed #3f9c50;
+  outline-offset: 1px;
+  background: rgba(80, 170, 90, 0.18);
+}
+
+.table-edit-hands {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.table-edit-hands > button {
+  align-self: flex-start;
+}
+.table-edit-hands .table-edit-row {
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border, #ddd);
+}
+.table-edit-hands .table-edit-row > input:first-child {
+  flex: 1 1 100%;
+}
+.table-edit-hands .table-edit-row > select {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+.table-edit-hands .table-edit-row > input[type='number'] {
+  flex: 0 0 60px;
+}
+.table-edit-deal {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 100%;
+}
+.table-edit-deal > select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.table-edit-deal > input {
+  flex: 0 0 60px;
+}
+
+/* area privata di un altro giocatore: coperta finché non la mostra */
+.table-covered rect {
+  fill: #6f7a83;
+  stroke: #4b545b;
+  stroke-width: 0.6;
+}
+.table-covered text {
+  fill: #ffffff;
+  font-weight: 600;
+  pointer-events: none;
+}
+/* testo scritto in una casella scrivibile */
+.table-write {
+  fill: #1f2a44;
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  pointer-events: none;
+}
+.table-write-input {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0.4px solid #2f6fde;
+  border-radius: 1.5px;
+  padding: 0 1px;
+  text-align: center;
+  background: #ffffffee;
+}
+.table-edit-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+}
+.table-resize {
+  fill: #ffffff;
+  stroke: #2563eb;
+  stroke-width: 0.5;
+  cursor: nwse-resize;
+}
+.table-note-label {
+  font-size: 3.4px;
+  font-weight: 600;
+  fill: #1f2a44;
+  paint-order: stroke;
+  stroke: #ffffffcc;
+  stroke-width: 0.8px;
+  pointer-events: none;
+}
+.table-notes textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+}
+.table-notes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.table-replay input[type='range'] {
+  flex: 1;
+  min-width: 160px;
+}
+.table-log li {
+  cursor: pointer;
+}
+.table-log li[style*='--seat'] {
+  border-left: 3px solid var(--seat);
+  padding-left: 5px;
+  background: color-mix(in srgb, var(--seat) 10%, transparent);
+}
+.table-log-chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--seat);
+  color: var(--seat-text);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.table-log li.later {
+  opacity: 0.4;
+}
+
+/* pulsante di zoom sull'area di un giocatore, nel suo colore */
+.table-seat-btn {
+  background: var(--seat);
+  color: var(--seat-text);
+  border-color: color-mix(in srgb, var(--seat) 70%, #000);
+}
+.table-seat-btn:hover {
+  background: color-mix(in srgb, var(--seat) 85%, #000);
+}
+/* nomi e colori dei giocatori */
+.table-seats {
+  position: relative;
+}
+.table-seats > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.table-seats-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+.table-seats-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.table-seats-row input[type='color'] {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.table-seats-row input[type='text'] {
+  width: 160px;
+}
+
+/* barra del turno sopra il tavolo */
+.table-turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.table-turn label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-turn-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.table-turn-chip.waiting {
+  opacity: 0.85;
+}
+.table-turn-chip.finished {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.table-turn-chip.active {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+}
+.table-turn-step {
+  font-weight: 600;
+}
+.table-turn-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-turn-fix {
+  position: relative;
+  margin-left: auto;
+}
+.table-turn-fix > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.table-turn-fix-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  min-width: 220px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+}
+.table-turn-fix-panel label {
+  justify-content: space-between;
+}
+.table-turn-fix-panel input[type='number'] {
+  width: 60px;
+}
+
+/* pulsante sul tavolo che esegue un'automazione */
+.table-button {
+  cursor: pointer;
+}
+.table-button rect {
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.4;
+}
+.table-button:hover rect {
+  filter: brightness(1.1);
+}
+.table-button:active rect {
+  filter: brightness(0.9);
+}
+.table-button text {
+  font-weight: 600;
+  pointer-events: none;
+}
+.table-button.editing {
+  pointer-events: none;
+}
+.table-button.off {
+  opacity: 0.45;
+}
+
+/* riassunto di un playtest del tavolo: la mossa nel colore di chi l'ha fatta */
+.playtest-moves li.playtest-seat {
+  border-left: 3px solid var(--seat);
+  padding-left: 5px;
+  background: color-mix(in srgb, var(--seat) 10%, transparent);
+}
+
+/* avviso del tavolo (automazioni, blocchi, pulsanti): grande, al centro dello schermo */
+.table-toast {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  z-index: 2000;
+  max-width: min(640px, 80vw);
+  padding: 18px 26px;
+  border-radius: 12px;
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+  cursor: pointer;
+  animation: table-toast-in 0.18s ease-out;
+}
+.table-toast.stop {
+  border-color: var(--danger, #c62828);
+}
+@keyframes table-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%);
+  }
+}
+
+/* editor guidato dei turni e delle automazioni */
+.table-flow-phase,
+.table-flow-auto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.table-flow-auto summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.table-flow-auto[open] {
+  gap: 6px;
+}
+.table-flow-steps,
+.table-flow-lines {
+  margin: 0;
+  padding-left: 8px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.table-flow-line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.table-flow-line.bad select {
+  border-color: var(--danger, #c62828);
+}
+.table-flow-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-left: 8px;
+}
+.table-flow-fields select {
+  max-width: 100%;
+}
+.table-flow-phase .table-edit-row select,
+.table-flow-line .table-edit-row select {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.table-snapgrid {
+  fill: none;
+  stroke: var(--table-label);
+  stroke-opacity: 0.3;
+  stroke-width: 0.3;
+  pointer-events: none;
+}
+
+/* foglio dei punteggi del tavolo di gioco */
+.table-scores {
+  position: fixed;
+  right: 24px;
+  top: 96px;
+  z-index: 1500;
+  max-width: min(720px, 90vw);
+  max-height: 70vh;
+  overflow: auto;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+}
+.table-scores > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+.table-scores table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table-scores th,
+.table-scores td {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.table-scores th[scope='row'] {
+  text-align: left;
+  font-weight: 500;
+}
+.table-scores thead th {
+  border-bottom: 3px solid var(--seat, var(--border));
+}
+.table-score-seat {
+  font-weight: 700;
+  color: var(--seat, var(--text));
+}
+.table-scores tfoot td,
+.table-scores tfoot th {
+  font-weight: 700;
+  border-bottom: none;
+}
+.table-scores td input {
+  width: 64px;
+  text-align: right;
+}
+.table-score-best {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-radius: 6px;
+}
+.table-score-error {
+  color: var(--danger, #c62828);
+  cursor: help;
+}
+
+/* tavolo in rete: pannello dell'host e ospite */
+.table-net {
+  max-width: min(560px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.table-net p {
+  margin: 0;
+}
+.table-net h4 {
+  margin: 6px 0 0;
+}
+.table-net-links,
+.table-net-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.table-net-links li,
+.table-net-people li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.table-net-links code {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.table-net-on {
+  color: #2e7d32;
+}
+.table-net-off {
+  color: var(--muted, #888);
+}
+.table-guest-you {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--seat);
+  font-weight: 700;
+}
+.guest-join {
+  max-width: 420px;
+  margin: 10vh auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.guest-join .guest-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.guest-join .guest-colors button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  padding: 0;
+}
+.guest-join .guest-colors button[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.table-score-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.table-score-builder .table-edit-row {
+  flex-wrap: wrap;
+}
+
+.table-score-builder select,
+.table-score-builder input {
+  min-width: 0;
+  flex: 1 1 40%;
+}
+
+.table-score-term {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}
+
+.table-score-build {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.table-icon {
+  margin-right: 5px;
+  vertical-align: -0.18em;
+  flex: none;
+}
+
+.table-edit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table-edit-tabs button {
+  padding: 4px 8px;
+}
+
+.table-edit-count {
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--border);
+  font-size: 0.85em;
+}
+
+.table-hand-view {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.table-hand-view button {
+  min-width: 28px;
+  padding: 2px 6px;
+}
+
+/* a capo: più file, si scorre in verticale (al massimo poco più di due file visibili) */
+.table-hand-cards.wrap {
+  flex-wrap: wrap;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(var(--hand-h, 120px) * 2.3 + 12px);
+  row-gap: 6px;
+}
+
+.table-hand-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.table-hand-card:hover {
+  position: relative;
+  z-index: 1;
+}
+
+.table-hand-card.chosen {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+.table-ghost-more {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.table-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.table-swatch {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 25%);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.table-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.table-swatch:disabled,
+.guest-join .guest-colors button:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  position: relative;
+}
+/* un colore già preso: pieno, con una X sopra */
+.table-swatch:disabled::after,
+.guest-join .guest-colors button:disabled::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85em;
+  line-height: 1;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+/* un colore a scelta: arcobaleno finché non è usato */
+.table-swatch.custom {
+  display: inline-block;
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+  overflow: hidden;
+}
+
+.table-swatch.custom.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.table-swatch.custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.table-swatch.removable:hover::after {
+  content: '×';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 0 2px #000;
+}
+
+.table-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  max-width: 320px;
+}
+
+.table-seats-list {
+  min-width: 400px;
+}
+
+.table-seats-row .table-swatches {
+  flex-wrap: nowrap;
+}
+
+.table-palette {
+  max-width: none;
+}
+
+.table-custom {
+  display: inline-flex;
+  border-radius: 6px;
+}
+
+.table-custom.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.table-custom {
+  display: inline-flex;
+  border-radius: 6px;
+}
+
+.table-custom.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.guest-seats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.guest-seats label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* dove va la carta trascinata nella mano */
+.table-hand-caret {
+  flex: none;
+  align-self: stretch;
+  width: 4px;
+  margin: 0 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+/* su macOS le barre si nascondono: qui restano sempre visibili */
+.table-hand-cards::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+}
+
+.table-hand-cards::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text, #333) 35%, transparent);
+}
+
+.table-hand-cards::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--text, #333) 8%, transparent);
+}
+
+.table-hand-band {
+  position: fixed;
+  z-index: 30;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  pointer-events: none;
+}
+
+.table-hand-cards {
+  /* spazio vuoto dove partire con il riquadro di scelta */
+  padding-right: 40px;
+}
+.table-net > button {
+  align-self: flex-start;
+}
+.table-net-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-net-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-net-pin input {
+  width: 10ch;
+}
+.table-net-pincode {
+  font-size: 1.2em;
+  letter-spacing: 0.1em;
+}
+.table-net-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* il tavolo sui telefoni: barre su una riga che scorre, pannelli laterali a richiesta sopra il
+   tavolo, il tavolo prende il dito (un dito sposta, due ingrandiscono) */
+.table-mobile-only {
+  display: none;
+}
+.table-stage svg {
+  touch-action: none;
+}
+@media (max-width: 760px) {
+  .table-mobile-only {
+    display: inline-flex;
+  }
+  /* la pagina non si ingrandisce col pizzico: si ingrandisce il tavolo */
+  .table-view {
+    touch-action: pan-x pan-y;
+  }
+  .table-bar,
+  .table-areas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .table-bar > *,
+  .table-areas > *,
+  .table-tools > *,
+  .table-zoom > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  .table-tools {
+    padding-left: 6px;
+  }
+  .table-side {
+    display: none;
+  }
+  .table-side.open {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto !important;
+    height: 65vh;
+    z-index: 20;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 25%);
+  }
+  .table-tray-side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(260px, 80vw);
+    z-index: 20;
+    overflow-y: auto;
+    box-shadow: 6px 0 20px rgb(0 0 0 / 25%);
+  }
+  .table-side-resize {
+    display: none;
+  }
+}
+
+/* barra del tavolo: una riga, lo stato del turno al centro */
+.table-bar {
+  flex-wrap: nowrap;
+}
+.table-bar-turn {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.table-bar.stacked {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.table-bar.stacked .table-bar-turn {
+  order: 99;
+  flex: 1 0 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.table-bar.stacked .table-bar-turn .table-turn {
+  flex-wrap: wrap;
+  white-space: normal;
+  justify-content: center;
+}
+.table-bar-turn .table-turn {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.table-close {
+  min-width: 36px;
+  font-size: 16px;
+}
+
+/* menu Partita */
+.table-menu {
+  position: relative;
+}
+.table-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.table-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.table-menu[open] > summary {
+  background: var(--hover, rgba(127, 127, 127, 0.12));
+}
+.table-menu-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 240px;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.table-menu-list > button,
+.table-menu-list > select,
+.table-menu-list > label {
+  justify-content: flex-start;
+  text-align: left;
+}
+.table-menu-list .table-seats {
+  margin-top: 4px;
+}
+.table-menu-list .table-seats-list {
+  position: static;
+  margin-top: 6px;
+  box-shadow: none;
+}
+.table-menu[open] .table-menu-list .table-seats > summary {
+  display: block;
+}
+
+/* la vista: un riquadro sopra il tavolo, in basso a destra */
+.table-panes {
+  position: relative;
+}
+.table-view-box {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.table-view-box > * {
+  pointer-events: auto;
+}
+.table-view-frames,
+.table-view-row {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+.table-view-frames {
+  flex-direction: column;
+  align-items: stretch;
+}
+.table-view-frames > .muted {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.table-view-frames > button {
+  justify-content: flex-start;
+}
+.table-view-camera.on {
+  background: var(--accent-soft, rgba(80, 120, 220, 0.15));
+  border-color: var(--accent, #4a6fd8);
+}
+.table-view-row {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.table-view-row .table-zoom button {
+  font-size: 0;
+  gap: 0;
+}
+.table-view-row .table-zoom button svg {
+  font-size: 14px;
+}
+
+/* i comandi del pezzo: menu col tasto destro o dal ⋯ accanto al pezzo scelto */
+.table-piece-menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 220px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+.table-piece-menu > button,
+.table-piece-menu > label {
+  justify-content: flex-start;
+  text-align: left;
+  border-color: transparent;
+}
+.table-piece-menu > button:hover {
+  background: var(--hover, rgba(127, 127, 127, 0.12));
+}
+.table-piece-menu > .muted {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.table-piece-dots {
+  position: fixed;
+  z-index: 40;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+.table-bar-turn .table-turn {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+/* pannello di destra: sotto l'anteprima, le schede Mosse, Note, Tasti */
+.table-side-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.table-side-tabs > button {
+  border-color: transparent;
+  background: none;
+}
+.table-side-tabs > button.active {
+  background: var(--hover, rgba(127, 127, 127, 0.14));
+  font-weight: 600;
+}
+
+/* le facce che l'host disegna per gli ospiti su Safari: fuori vista, ma impaginate */
+.table-face-baker {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 600px;
+  height: 600px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Prepara il tavolo: la modalità si riconosce dal colore della barra */
+.table-mode {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f3a23a;
+  color: #2b1a00;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table-areas.table-edit-bar {
+  background: color-mix(in srgb, #f3a23a 14%, var(--panel));
+}
+
+/* La freccia di chi indica un punto del tavolo (Tab) */
+.table-pointer {
+  pointer-events: none;
+  animation: table-pointer 3s ease-out forwards;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+}
+.table-pointer text {
+  font-size: 15px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+}
+@keyframes table-pointer {
+  0% {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+  8%,
+  75% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* il nome del tavolo nella barra: corto, che lasci posto al resto */
+.table-bar .table-name {
+  width: 11em;
+  min-width: 6em;
+}
+
+/* un'area nascosta nel pannello: nome, cosa vedono gli altri, dotazione iniziale */
+.table-edit-hand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border, #ddd);
+}
+.table-edit-hand-name {
+  display: flex;
+  gap: 4px;
+}
+.table-edit-hand-name > input {
+  flex: 1;
+  min-width: 0;
+}
+.table-edit-hand > label,
+.table-edit-hand-start {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.table-edit-hand > label > span,
+.table-edit-hand-start > span:first-child {
+  font-size: 12px;
+  color: var(--muted, #777);
+}
+.table-edit-hand-start .table-edit-deal {
+  align-items: center;
+}
+.table-edit-hand-start .table-edit-deal > select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ----- il tavolo secondo lo spazio della finestra (size-wide|medium|narrow|short) ----- */
+.table-panel-btn {
+  font-weight: 600;
+}
+.table-body {
+  position: relative;
+}
+/* medio, stretto e basso: i pulsanti meno usati restano con la sola icona */
+.table-view.compact .table-iconable .table-btn-label {
+  display: none;
+}
+.table-view.compact .table-iconable {
+  min-width: 40px;
+  justify-content: center;
+}
+/* medio e basso: il pannello di destra è un cassetto sopra il tavolo */
+.table-view.size-medium .table-side,
+.table-view.size-short .table-side {
+  display: none;
+}
+.table-view.size-medium .table-split,
+.table-view.size-short .table-split {
+  display: none;
+}
+.table-view.size-medium .table-side.open,
+.table-view.size-short .table-side.open {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 85vw) !important;
+  z-index: 20;
+  box-shadow: -8px 0 20px rgb(0 0 0 / 18%);
+}
+/* stretto: la barra tiene solo il turno, Annulla, il menu Partita e ✕; il resto è nelle schede in fondo */
+.table-view.size-narrow [data-phone='hide'],
+.table-view.size-short [data-phone='hide'],
+.table-view.size-narrow .table-panel-btn {
+  display: none;
+}
+.table-view.size-narrow .table-view-box .table-view-camera,
+.table-view.size-narrow .table-view-row .table-players {
+  display: none;
+}
+.table-phone-nav {
+  flex: none;
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+.table-phone-nav > button {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+}
+.table-phone-nav > button[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+/* telefono: pulsanti grandi quanto un dito */
+.table-view.size-narrow .table-bar button,
+.table-view.size-short .table-bar button {
+  min-height: 40px;
+}
+/* basso (telefono in orizzontale): la mano a lato, in colonna, con le carte che si coprono */
+.table-view.size-short .table-main {
+  flex-direction: row;
+}
+.table-view.size-short .table-hand {
+  width: 150px;
+  border-top: 0;
+  border-left: 3px solid var(--seat, var(--border));
+  padding: 6px;
+  min-height: 0;
+}
+.table-view.size-short .table-hand-split,
+.table-view.size-short .table-hand-view,
+.table-view.size-short .table-hand .table-seat {
+  display: none;
+}
+.table-view.size-short .table-hand-tabs {
+  flex-wrap: wrap;
+}
+.table-view.size-short .table-hand-cards {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.table-view.size-short .table-hand-card {
+  width: 100%;
+  height: auto;
+}
+.table-view.size-narrow .table-side.open {
+  bottom: 49px;
+}
+/* telefono: senza tastiera i tasti scritti accanto ai pulsanti non servono */
+.table-view.size-narrow .table-key-hint,
+.table-view.size-short .table-key-hint,
+.table-view.size-short .table-view-box .table-view-camera ~ .table-players,
+.table-view.size-short .table-view-row .table-players,
+.table-view.size-narrow .table-hand-view,
+.table-view.size-narrow .table-hand .table-seat {
+  display: none;
+}
+.table-hand-hint {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+/* niente deve uscire dalla finestra: la pagina non scorre di lato (Safari su iPhone) */
+.table-view {
+  overflow: hidden;
+  max-width: 100vw;
+}
+html:has(.table-view),
+body:has(.table-view) {
+  overflow: hidden;
+  max-width: 100vw;
+}
+/* sotto il tavolo la pagina non deve allargare la finestra dei telefoni (che si rimpicciolisce) */
+body:has(.table-view) #root,
+body:has(.table-view) #root > * {
+  max-width: 100vw;
+  overflow: hidden;
+}
+.table-view.size-narrow .table-bar,
+.table-view.size-short .table-bar {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  justify-content: flex-end;
+}
+.table-view.size-narrow .table-bar > *,
+.table-view.size-short .table-bar > * {
+  min-width: 0;
+}
+.table-phone-nav > button {
+  min-width: 0;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-view.compact .table-view-box {
+  max-width: calc(100% - 16px);
+}
+/* basso (telefono in orizzontale): una sola riga in alto, sottile; i pulsanti del turno con la sola icona */
+.table-view.size-short .table-bar {
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 3px 8px;
+}
+.table-view.size-short .table-bar button,
+.table-view.size-short .table-bar summary {
+  min-height: 34px;
+}
+.table-view.size-short .table-bar .table-turn {
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.table-view.size-short .table-turn .table-btn-label,
+.table-view.size-short .table-turn-wait,
+.table-view.size-short .table-panel-btn .table-btn-label {
+  display: none;
+}
+.table-view.size-short .table-guest-you {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-view.size-short .table-turn-step {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.table-view.size-short .table-turn-fix > summary {
+  display: inline-flex;
+  align-items: center;
 }

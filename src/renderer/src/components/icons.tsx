@@ -182,6 +182,15 @@ export function DocumentsIcon(): React.JSX.Element {
   )
 }
 
+/** Tavoli di gioco: un tavolo visto dall'alto con due carte sopra */
+export function TablesIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <path d="M1.5 3.5h13v9h-13zM4 6h2.5v4H4zM8.5 6H11v4H8.5z" />
+    </Outline>
+  )
+}
+
 /** Riduce il pannello a icone, o lo riapre: un pannello con la colonna laterale */
 export function PanelIcon(): React.JSX.Element {
   return (

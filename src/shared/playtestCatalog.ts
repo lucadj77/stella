@@ -1,6 +1,8 @@
 import { safeName, uniqueNames } from './export'
 import type { LoadedProject } from './project'
-import { rowToCard } from './model/bind'
+import { bindRow, rowToCard } from './model/bind'
+import { plainText } from './model/markup'
+import { systemOfSet } from './model/system'
 import { cardTemplate } from './model/inherit'
 import { dieOf } from './model/dice'
 import type { PlaytestCatalog } from './playtest'
@@ -34,7 +36,17 @@ export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
         rows: rows.map((row, k) => {
           const card = rowToCard(headers, row)
           const own = cardTemplate(headers, row, tpl, project.templates).template
-          const label = own.labelField ? (card.fields[own.labelField] ?? '').trim() : ''
+          // il campo nome del template, come nella lista del set: anche un livello calcolato
+          const label = own.labelField
+            ? (card.fields[own.labelField] ?? '').trim() ||
+              plainText(
+                bindRow(headers, row, tpl, project.templates, {
+                  styles: project.file.styles,
+                  variables: project.file.variables,
+                  system: { ...systemOfSet(project.file, s), number: k + 1 }
+                }).label
+              ).trim()
+            : ''
           const id = (idCol ? card.fields[idCol] : '')?.trim() || String(k + 1)
           const name = label || (nameCol ? (card.fields[nameCol] ?? '').trim() : '')
           return { n: k + 1, id, name, count: card.amount }

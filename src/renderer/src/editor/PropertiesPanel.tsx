@@ -2580,6 +2580,15 @@ function GridProperties({
           />
         </P>
       </Section>
+      {/* solo col lab acceso: serve al tavolo di gioco, ancora nascosto */}
+      {localStorage.getItem('stella.lab') === '1' && (
+        <CheckField
+          label={t('prop.writable')}
+          hint={t('editor.writableHint')}
+          value={!!l.writable}
+          onChange={(on) => set({ writable: on || undefined })}
+        />
+      )}
       <h3>{t('editor.gridContent')}</h3>
       {content ? (
         <div className="grid-content">

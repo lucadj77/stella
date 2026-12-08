@@ -25,5 +25,8 @@ describe('platformKeys', () => {
     const z = 'con ⌘+ e ⌘− / Ctrl++ e Ctrl+−. La vista'
     expect(platformKeys(z, true)).toBe('con ⌘+ e ⌘−. La vista')
     expect(platformKeys(z, false)).toBe('con Ctrl++ e Ctrl+−. La vista')
+    const l = 'attive (⌥⇧⌘L / Ctrl+Alt+Shift+L per spegnerle)'
+    expect(platformKeys(l, true)).toBe('attive (⌥⇧⌘L per spegnerle)')
+    expect(platformKeys(l, false)).toBe('attive (Ctrl+Alt+Shift+L per spegnerle)')
   })
 })

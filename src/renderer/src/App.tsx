@@ -49,6 +49,7 @@ import type {
   ProjectNote,
   Sheet
 } from '../../shared/project'
+import { isValidNoteName } from '../../shared/project'
 import { messageFromError, msg, type Message } from '../../shared/messages'
 import {
   bindCard,
@@ -160,6 +161,7 @@ import {
   NotesIcon,
   PlaytestIcon,
   DocumentsIcon,
+  TablesIcon,
   CollapseAllIcon,
   AccordionIcon
 } from './components/icons'
@@ -242,6 +244,7 @@ import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PlaytestView from './components/PlaytestView'
+import TableView from './table/TableView'
 import PlaytestBar from './components/PlaytestBar'
 import { playtestCatalog } from '../../shared/playtestCatalog'
 import type { PlaytestStatus } from '../../shared/api'
@@ -545,6 +548,21 @@ function App(): React.JSX.Element {
   const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
   const [playtestStopping, setPlaytestStopping] = useState(false)
   const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
+  // funzioni lab (tavolo interno): interruttore nascosto ⌥⇧⌘L / Ctrl+Alt+Shift+L
+  const [lab, setLab] = useState(() => localStorage.getItem('stella.lab') === '1')
+  const [labNotice, setLabNotice] = useState<string | null>(null)
+  const [tableOpen, setTableOpen] = useState(false)
+  /** Il tavolo da aprire, scelto nella colonna a sinistra */
+  const [tableStart, setTableStart] = useState<string | null>(null)
+  const openTable = (name: string | null): void => {
+    setTableStart(name)
+    setTableOpen(true)
+  }
+  useEffect(() => {
+    if (!labNotice) return undefined
+    const id = setTimeout(() => setLabNotice(null), 3000)
+    return () => clearTimeout(id)
+  }, [labNotice])
   useEffect(() => {
     if (window.api.isWeb) return undefined
     void window.api.playtestStatus().then(setPlaytest)
@@ -622,6 +640,11 @@ function App(): React.JSX.Element {
   const [renamingSet, setRenamingSet] = useState<number | null>(null)
   /** Template di cui si sta cambiando il nome */
   const [renamingTemplate, setRenamingTemplate] = useState<string | null>(null)
+  // nome nuovo per un tavolo di gioco o un playtest (dal menu della barra laterale)
+  const [renamingItem, setRenamingItem] = useState<{
+    kind: 'table' | 'playtest'
+    name: string
+  } | null>(null)
   /** Template da cui si sta creando un derivato */
   const [deriving, setDeriving] = useState<string | null>(null)
   /** Template di cui si guardano le varianti */
@@ -1575,6 +1598,18 @@ function App(): React.JSX.Element {
     }
   }
   /** Riscrive il riassunto di un playtest dagli eventi registrati, con i nomi di adesso */
+  /** Le note di un playtest in una nota nuova del progetto (Raccogli le note) */
+  const collectPlaytestNotes = async (playtest: string, lines: string[]): Promise<void> => {
+    const names = new Set((project?.notes ?? []).map((n) => n.name))
+    const base = t('playtest.notesName', { name: playtest }).replace(/[\\/:*?"<>|]/g, '-')
+    let name = base
+    for (let i = 2; names.has(name); i++) name = `${base} ${i}`
+    const text = `# ${t('playtest.notesTitle', { name: playtest })}\n\n${lines.join('\n')}\n`
+    await writeNote(name, text)
+    setNotes((notes) => [...notes, { name, text }].sort((a, b) => a.name.localeCompare(b.name)))
+    setViewingPlaytest(null)
+    setOpenNote(name)
+  }
   const regeneratePlaytest = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -1639,6 +1674,72 @@ function App(): React.JSX.Element {
   }
 
   const documents = useDocuments(project, setProject, setError)
+  const tables = useDocuments(project, setProject, setError, 'tables')
+  const newTable = async (): Promise<void> => {
+    const name = await tables.restore(t('tables.newName'), 'players 1-4\narea common\n')
+    openTable(name)
+  }
+  const tableMenu = (name: string): MenuItem[] => [
+    { label: t('tables.open'), onClick: () => openTable(name) },
+    { label: t('rename.ok'), onClick: () => setRenamingItem({ kind: 'table', name }) },
+    {
+      label: t('sidebar.duplicate'),
+      onClick: () =>
+        void tables.restore(name, project?.tables?.find((x) => x.name === name)?.text ?? '')
+    },
+    'sep',
+    {
+      label: t('tables.delete'),
+      danger: true,
+      onClick: () =>
+        void confirmKey(t, 'tables.deleteConfirm', { name }, { danger: true }).then((ok) => {
+          if (ok) void tables.remove(name)
+        })
+    }
+  ]
+  const renamePlaytest = async (from: string, to: string): Promise<boolean> => {
+    try {
+      await window.api.renamePlaytest(from, to)
+    } catch (e) {
+      setError(messageFromError(e))
+      return false
+    }
+    setProject(
+      (p) =>
+        p && {
+          ...p,
+          playtests: (p.playtests ?? [])
+            .map((x) => (x.name === from ? { ...x, name: to } : x))
+            .sort((a, b) => b.name.localeCompare(a.name))
+        }
+    )
+    setViewingPlaytest((v) => (v === from ? to : v))
+    return true
+  }
+  const playtestMenu = (name: string): MenuItem[] => [
+    { label: t('rename.ok'), onClick: () => setRenamingItem({ kind: 'playtest', name }) },
+    'sep',
+    {
+      label: t('sidebar.delete'),
+      danger: true,
+      onClick: () =>
+        void confirmKey(t, 'playtest.deleteConfirm', { name }, { danger: true }).then(
+          async (ok) => {
+            if (!ok) return
+            try {
+              await window.api.deletePlaytest(name)
+            } catch (e) {
+              setError(messageFromError(e))
+              return
+            }
+            setProject(
+              (p) => p && { ...p, playtests: (p.playtests ?? []).filter((x) => x.name !== name) }
+            )
+            setViewingPlaytest((v) => (v === name ? null : v))
+          }
+        )
+    }
+  ]
   const openDocument = selected.kind === 'document' ? selected.name : null
   // i documenti seguono le rinomine (set, colonne, valori delle carte, livelli, variabili,
   // stili), da qualunque parte arrivino: modifica, annulla, file ricaricato
@@ -2862,6 +2963,15 @@ function App(): React.JSX.Element {
       saveAll()
       return
     }
+    if (e.code === 'KeyL' && e.altKey && e.shiftKey) {
+      e.preventDefault()
+      const on = !lab
+      localStorage.setItem('stella.lab', on ? '1' : '0')
+      setLab(on)
+      if (!on) setTableOpen(false)
+      setLabNotice(t(on ? 'table.labOn' : 'table.labOff'))
+      return
+    }
     if (e.code === 'KeyE' && !e.altKey && project) {
       e.preventDefault()
       if (e.shiftKey) void repeatExport()
@@ -3178,6 +3288,13 @@ function App(): React.JSX.Element {
     ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
     ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
+    ...(lab
+      ? ([['tables', <TablesIcon key="tables" />, t('sidebar.tables')]] as [
+          string,
+          React.ReactNode,
+          string
+        ][])
+      : []),
     // compare dopo la prima registrazione
     ...(project?.playtests?.length
       ? ([['playtest', <PlaytestIcon key="playtest" />, t('sidebar.playtest')]] as [
@@ -3571,6 +3688,50 @@ function App(): React.JSX.Element {
               </button>
             )}
           </SidebarSection>
+          {lab && (
+            <SidebarSection
+              id="tables"
+              icon={<TablesIcon />}
+              title={t('sidebar.tables')}
+              open={sectionOpen('tables')}
+              onToggle={(open) => toggleSection('tables', open)}
+              actions={
+                <button
+                  className="icon-btn"
+                  title={t('tables.new')}
+                  onClick={() => void newTable()}
+                >
+                  +
+                </button>
+              }
+            >
+              <ul>
+                {(project.tables ?? []).map((d) => (
+                  <li key={d.name}>
+                    <button
+                      title={t('tables.openHint')}
+                      onClick={() => openTable(d.name)}
+                      onContextMenu={(e) => contextMenu.open(e, tableMenu(d.name))}
+                    >
+                      <span>{d.name}</span>
+                    </button>
+                    <button
+                      className="icon-btn item-dup"
+                      title={t('app.more')}
+                      onClick={(e) => contextMenu.open(e, tableMenu(d.name))}
+                    >
+                      ⋯
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {!project.tables?.length && (
+                <button className="sidebar-add" onClick={() => void newTable()}>
+                  {t('tables.add')}
+                </button>
+              )}
+            </SidebarSection>
+          )}
           {!!project.playtests?.length && (
             <SidebarSection
               id="playtest"
@@ -3585,8 +3746,16 @@ function App(): React.JSX.Element {
                     <button
                       className={viewingPlaytest === p.name ? 'active' : ''}
                       onClick={() => setViewingPlaytest(p.name)}
+                      onContextMenu={(e) => contextMenu.open(e, playtestMenu(p.name))}
                     >
                       <span>{p.name}</span>
+                    </button>
+                    <button
+                      className="icon-btn item-dup"
+                      title={t('app.more')}
+                      onClick={(e) => contextMenu.open(e, playtestMenu(p.name))}
+                    >
+                      ⋯
                     </button>
                   </li>
                 ))}
@@ -4123,6 +4292,32 @@ function App(): React.JSX.Element {
                             onClose={() => setPlaytestDialog(false)}
                           />
                         )}
+                        {tableOpen && project && (
+                          <TableView
+                            project={project}
+                            onClose={() => setTableOpen(false)}
+                            initialTable={tableStart}
+                            onCreateTable={(text) => tables.restore(t('tables.newName'), text)}
+                            onSaveTable={(name, text) => {
+                              tables.change(name, text)
+                              tables.flush(name)
+                            }}
+                            onRenameTable={(from, to) => tables.rename(from, to)}
+                            onPlaytest={(name, text) =>
+                              setProject(
+                                (p) =>
+                                  p && {
+                                    ...p,
+                                    playtests: [
+                                      { name, text },
+                                      ...(p.playtests ?? []).filter((x) => x.name !== name)
+                                    ]
+                                  }
+                              )
+                            }
+                          />
+                        )}
+                        {labNotice && <div className="banner info lab-notice">{labNotice}</div>}
                         {viewingPlaytest && project && (
                           <PlaytestView
                             name={viewingPlaytest}
@@ -4130,6 +4325,9 @@ function App(): React.JSX.Element {
                               project.playtests?.find((p) => p.name === viewingPlaytest)?.text ?? ''
                             }
                             onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
+                            onCollectNotes={(lines) =>
+                              void collectPlaytestNotes(viewingPlaytest, lines)
+                            }
                             onClose={() => setViewingPlaytest(null)}
                           />
                         )}
@@ -4224,14 +4422,39 @@ function App(): React.JSX.Element {
                                 items={exportMenu}
                               />
                             </span>
-                            {!window.api.isWeb && (
-                              <button
-                                title={t('playtest.buttonHint')}
-                                disabled={playtest.recording}
-                                onClick={() => setPlaytestDialog(true)}
-                              >
-                                {t('playtest.button')}
-                              </button>
+                            {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
+                            {lab ? (
+                              <Menu
+                                label={`${t('playtest.button')} ▾`}
+                                title={t('playtest.menuHint')}
+                                items={[
+                                  ...(window.api.isWeb
+                                    ? []
+                                    : [
+                                        {
+                                          label: t('playtest.menu.tts'),
+                                          title: t('playtest.buttonHint'),
+                                          disabled: playtest.recording,
+                                          onClick: () => setPlaytestDialog(true)
+                                        }
+                                      ]),
+                                  {
+                                    label: t('playtest.menu.table'),
+                                    title: t('table.buttonHint'),
+                                    onClick: () => openTable(null)
+                                  }
+                                ]}
+                              />
+                            ) : (
+                              !window.api.isWeb && (
+                                <button
+                                  title={t('playtest.buttonHint')}
+                                  disabled={playtest.recording}
+                                  onClick={() => setPlaytestDialog(true)}
+                                >
+                                  {t('playtest.button')}
+                                </button>
+                              )
                             )}
                             <Menu
                               label={`${t('app.projectMenu')} ▾`}
@@ -4522,6 +4745,38 @@ function App(): React.JSX.Element {
                             templateNames={templateList.map((x) => x.name)}
                             actions={manageActions}
                             onClose={() => setManaging(null)}
+                          />
+                        )}
+                        {renamingItem && project && (
+                          <DuplicateDialog
+                            title={t(
+                              renamingItem.kind === 'table'
+                                ? 'rename.tableTitle'
+                                : 'rename.playtestTitle'
+                            )}
+                            okLabel={t('rename.ok')}
+                            initial={renamingItem.name}
+                            validate={(name) => {
+                              const list =
+                                renamingItem.kind === 'table' ? project.tables : project.playtests
+                              return !isValidNoteName(name)
+                                ? t('rename.invalidName')
+                                : name !== renamingItem.name &&
+                                    (list ?? []).some((x) => x.name === name)
+                                  ? t('rename.exists')
+                                  : null
+                            }}
+                            onDuplicate={(name) => {
+                              const { kind, name: from } = renamingItem
+                              setRenamingItem(null)
+                              if (name === from) return
+                              if (kind === 'playtest') void renamePlaytest(from, name)
+                              else
+                                void tables.rename(from, name).then((ok) => {
+                                  if (ok && tableStart === from) setTableStart(name)
+                                })
+                            }}
+                            onClose={() => setRenamingItem(null)}
                           />
                         )}
                         {renamingTemplate !== null && project && (

@@ -6,12 +6,16 @@ import { isValidNoteName, type ProjectNote } from '../../shared/project'
 import { DOCUMENTS_DIR } from '../../shared/model/document'
 import { deletedPath } from './deleted'
 
+export const TABLES_DIR = 'tables'
+
 // Note e documenti del progetto: un file Markdown ciascuno, le note in notes/ e i documenti
 // (regolamento, sell sheet…) in docs/, da scrivere nell'app o con un editor qualsiasi; li legge
 // anche un'IA che lavora sul progetto (docs/cli.md).
 
 interface Kind {
   dir: string
+  /** Estensione dei file nella cartella */
+  ext: string
   /** Estensione nel cestino: distingue un documento eliminato da una nota */
   deleted: string
   invalid: string
@@ -20,12 +24,22 @@ interface Kind {
 
 const NOTES: Kind = {
   dir: 'notes',
+  ext: '.md',
   deleted: '.md',
   invalid: 'note.invalidName',
   exists: 'note.exists'
 }
+/** I tavoli di gioco: lo schema del tavolo, in tables/<nome>.table */
+const TABLES: Kind = {
+  dir: TABLES_DIR,
+  ext: '.table',
+  deleted: '.table',
+  invalid: 'document.invalidName',
+  exists: 'document.exists'
+}
 const DOCUMENTS: Kind = {
   dir: DOCUMENTS_DIR,
+  ext: '.md',
   deleted: '.doc.md',
   invalid: 'document.invalidName',
   exists: 'document.exists'
@@ -36,12 +50,15 @@ async function readAll(folder: string, kind: Kind): Promise<ProjectNote[]> {
   const dir = join(folder, kind.dir)
   let files: string[]
   try {
-    files = (await readdir(dir)).filter((f) => f.toLowerCase().endsWith('.md'))
+    files = (await readdir(dir)).filter((f) => f.toLowerCase().endsWith(kind.ext))
   } catch {
     return []
   }
   const notes = await Promise.all(
-    files.map(async (f) => ({ name: f.slice(0, -3), text: await readFile(join(dir, f), 'utf8') }))
+    files.map(async (f) => ({
+      name: f.slice(0, -kind.ext.length),
+      text: await readFile(join(dir, f), 'utf8')
+    }))
   )
   return notes.sort((a, b) => a.name.localeCompare(b.name))
 }
@@ -57,9 +74,9 @@ async function save(
   if (!isValidNoteName(name)) throw new MessageError(msg(kind.invalid, { name }))
   const dir = join(folder, kind.dir)
   await mkdir(dir, { recursive: true })
-  const target = join(dir, `${name}.md`)
+  const target = join(dir, `${name}${kind.ext}`)
   if (oldName && oldName !== name && isValidNoteName(oldName)) {
-    const old = join(dir, `${oldName}.md`)
+    const old = join(dir, `${oldName}${kind.ext}`)
     if (await exists(target)) throw new MessageError(msg(kind.exists, { name }))
     if (await exists(old)) await rename(old, target)
   }
@@ -70,7 +87,7 @@ async function save(
 /** Sposta il file in deleted/ */
 async function trash(folder: string, kind: Kind, name: string): Promise<void> {
   if (!isValidNoteName(name)) return
-  const file = join(folder, kind.dir, `${name}.md`)
+  const file = join(folder, kind.dir, `${name}${kind.ext}`)
   if (await exists(file)) await rename(file, await deletedPath(folder, name, kind.deleted))
 }
 
@@ -94,3 +111,14 @@ export const saveDocument = (
 ): Promise<void> => save(folder, DOCUMENTS, name, text, oldName)
 export const trashDocument = (folder: string, name: string): Promise<void> =>
   trash(folder, DOCUMENTS, name)
+
+/** Tavoli in tables/*.table */
+export const readTables = (folder: string): Promise<ProjectNote[]> => readAll(folder, TABLES)
+export const saveTable = (
+  folder: string,
+  name: string,
+  text: string,
+  oldName?: string
+): Promise<void> => save(folder, TABLES, name, text, oldName)
+export const trashTable = (folder: string, name: string): Promise<void> =>
+  trash(folder, TABLES, name)

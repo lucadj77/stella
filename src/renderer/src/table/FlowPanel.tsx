@@ -1,0 +1,925 @@
+import { useState } from 'react'
+import { PLACE_TRIGGERS, TRIGGERS, type AutoCond } from '../../../shared/tableAuto'
+import {
+  automationFrom,
+  blankForm,
+  COND_REF,
+  formLine,
+  LINE_KINDS,
+  lineForm,
+  type LineForm,
+  type LineKind
+} from '../../../shared/tableAutoForm'
+import { newFlow, type TableSchema } from '../../../shared/tableSchema'
+import type { TableFlow } from '../../../shared/tableTurns'
+import type { TableScore } from '../../../shared/tableScore'
+import { useI18n } from '../i18n/context'
+import { draft } from './schemaEdit'
+
+// L'editor guidato dei turni e delle automazioni, nel pannello dell'editor dello schema: menu e
+// campi al posto delle righe da scrivere. Ogni modifica dà uno schema nuovo, che si salva come testo.
+
+/** Un campo di testo che cambia lo schema quando si esce o si preme Invio */
+function Text({
+  value,
+  onCommit,
+  placeholder,
+  width,
+  type = 'text'
+}: {
+  value: string
+  onCommit(v: string): void
+  placeholder?: string
+  width?: number
+  type?: 'text' | 'number'
+}): React.JSX.Element {
+  return (
+    <input
+      key={value}
+      type={type}
+      defaultValue={value}
+      placeholder={placeholder}
+      style={width ? { width, flex: 'none' } : undefined}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+        e.stopPropagation()
+      }}
+      onBlur={(e) => {
+        if (e.currentTarget.value !== value) onCommit(e.currentTarget.value)
+      }}
+    />
+  )
+}
+
+/** Un menu con i valori possibili; quello attuale c'è sempre, anche se non è tra le scelte */
+function Pick({
+  value,
+  options,
+  onChange,
+  empty
+}: {
+  value: string
+  options: { value: string; label: string }[]
+  onChange(v: string): void
+  /** L'etichetta della scelta vuota; senza, non c'è */
+  empty?: string
+}): React.JSX.Element {
+  const known = options.some((o) => o.value === value) || (empty !== undefined && !value)
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)}>
+      {empty !== undefined && <option value="">{empty}</option>}
+      {!known && <option value={value}>{value}</option>}
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+const CMPS: AutoCond['cmp'][] = ['>', '>=', '=', '!=', '<=', '<']
+const SUBJECTS: AutoCond['subject'][] = [
+  'round',
+  'hand',
+  'players',
+  'count',
+  'empty',
+  'counter',
+  'score'
+]
+
+export default function FlowPanel({
+  schema,
+  onChange,
+  sets = [],
+  part
+}: {
+  schema: TableSchema
+  onChange(s: TableSchema): void
+  /** I set del progetto con le colonne dei loro fogli, per il costruttore delle formule */
+  sets?: { name: string; columns: string[] }[]
+  /** Quale parte mostrare; senza, tutte */
+  part?: 'turns' | 'autos' | 'scores'
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const edit = (f: (d: TableSchema) => void): void => {
+    const d = draft(schema)
+    f(d)
+    onChange(d)
+  }
+  const flow = schema.flow
+  const editFlow = (f: (x: TableFlow) => void): void =>
+    edit((d) => {
+      if (d.flow) f(d.flow)
+    })
+
+  // ——— i nomi che si scelgono nei menu ———
+  /** I posti con un nome: griglie, zone e mazzi, pezzi con name= */
+  const places = [
+    ...new Set(
+      schema.areas.flatMap((a) => [
+        ...a.grids.map((g) => g.name),
+        ...a.setup.items.map((it) => it.name ?? ''),
+        ...a.tokens.map((x) => x.name ?? '')
+      ])
+    )
+  ]
+    .filter(Boolean)
+    .map((n) => ({ value: `@${n}`, label: n }))
+  const hands = [...new Set(schema.areas.flatMap((a) => a.hands.map((h) => h.name)))].map((n) => ({
+    value: n,
+    label: n
+  }))
+  const phaseNames = (flow?.phases ?? []).map((p) => p.name).filter(Boolean)
+  const stepNames = (flow?.phases ?? []).flatMap((p) => p.steps)
+  const faces = [
+    { value: 'up', label: t('table.flow.faceUp') },
+    { value: 'down', label: t('table.flow.faceDown') }
+  ]
+
+  // ——— turni ———
+  const turnsPart = (
+    <section className="table-edit-section">
+      <h4>{t('table.flow.turns')}</h4>
+      <label className="table-edit-check">
+        <input
+          type="checkbox"
+          checked={!!flow}
+          onChange={(e) =>
+            edit((d) => {
+              if (e.target.checked) d.flow = newFlow()
+              else delete d.flow
+            })
+          }
+        />
+        {t('table.flow.hasTurns')}
+      </label>
+      {flow && (
+        <>
+          <label>
+            {t('table.flow.order')}
+            <Pick
+              value={flow.order}
+              options={[
+                { value: 'clockwise', label: t('table.flow.clockwise') },
+                { value: 'counterclockwise', label: t('table.flow.counterclockwise') }
+              ]}
+              onChange={(v) => editFlow((f) => (f.order = v as TableFlow['order']))}
+            />
+          </label>
+          <label>
+            {t('table.flow.first')}
+            <Pick
+              value={String(flow.first)}
+              options={[
+                { value: 'random', label: t('table.flow.firstRandom') },
+                { value: 'choose', label: t('table.flow.firstChoose') },
+                ...Array.from({ length: schema.players.max }, (_, n) => ({
+                  value: String(n + 1),
+                  label: t('table.seat', { n: n + 1 })
+                }))
+              ]}
+              onChange={(v) =>
+                editFlow((f) => (f.first = v === 'random' || v === 'choose' ? v : Number(v)))
+              }
+            />
+          </label>
+          <label className="table-edit-check">
+            <input
+              type="checkbox"
+              checked={flow.pass}
+              onChange={(e) => editFlow((f) => (f.pass = e.target.checked))}
+            />
+            {t('table.flow.pass')}
+          </label>
+          <label>
+            {t('table.flow.round')}
+            <Text
+              value={flow.roundLabel}
+              placeholder={t('table.turn.round')}
+              onCommit={(v) => editFlow((f) => (f.roundLabel = v.trim()))}
+            />
+          </label>
+          <label>
+            {t('table.flow.max')}
+            <Text
+              type="number"
+              width={64}
+              value={flow.maxRounds === null ? '' : String(flow.maxRounds)}
+              onCommit={(v) =>
+                editFlow((f) => {
+                  const n = Math.floor(Number(v))
+                  f.maxRounds = v.trim() && n > 0 ? n : null
+                })
+              }
+            />
+          </label>
+          {flow.phases.map((p, pi) => (
+            <div key={pi} className="table-flow-phase">
+              <span className="muted">{t('table.flow.phaseHead', { n: pi + 1 })}</span>
+              <div className="table-edit-row">
+                <Text
+                  value={p.name}
+                  placeholder={t('table.flow.wholeTurn')}
+                  onCommit={(v) => editFlow((f) => (f.phases[pi].name = v.trim()))}
+                />
+                <Pick
+                  value={p.mode}
+                  options={[
+                    { value: 'turn', label: t('table.flow.modeTurn') },
+                    { value: 'simultaneous', label: t('table.flow.modeSimultaneous') },
+                    { value: 'auto', label: t('table.flow.modeAuto') }
+                  ]}
+                  onChange={(v) =>
+                    editFlow((f) => {
+                      f.phases[pi].mode = v as TableFlow['phases'][number]['mode']
+                      if (v !== 'turn') f.phases[pi].steps = []
+                      if (!f.phases[pi].name)
+                        f.phases[pi].name = t('table.flow.phaseN', { n: pi + 1 })
+                    })
+                  }
+                />
+                <button
+                  disabled={pi === 0}
+                  title={t('table.flow.up')}
+                  onClick={() =>
+                    editFlow((f) => f.phases.splice(pi - 1, 0, ...f.phases.splice(pi, 1)))
+                  }
+                >
+                  ↑
+                </button>
+                <button
+                  title={t('table.flow.remove')}
+                  onClick={() => editFlow((f) => f.phases.splice(pi, 1))}
+                >
+                  ✕
+                </button>
+              </div>
+              {p.mode === 'turn' && <span className="muted">{t('table.flow.stepsHead')}</span>}
+              {p.mode === 'turn' && (
+                <ol className="table-flow-steps">
+                  {p.steps.map((st, si) => (
+                    <li key={si} className="table-edit-row">
+                      <Text
+                        value={st}
+                        onCommit={(v) =>
+                          editFlow((f) => {
+                            if (v.trim()) f.phases[pi].steps[si] = v.trim()
+                          })
+                        }
+                      />
+                      <button
+                        disabled={si === 0}
+                        title={t('table.flow.up')}
+                        onClick={() =>
+                          editFlow((f) =>
+                            f.phases[pi].steps.splice(
+                              si - 1,
+                              0,
+                              ...f.phases[pi].steps.splice(si, 1)
+                            )
+                          )
+                        }
+                      >
+                        ↑
+                      </button>
+                      <button
+                        title={t('table.flow.remove')}
+                        onClick={() => editFlow((f) => f.phases[pi].steps.splice(si, 1))}
+                      >
+                        ✕
+                      </button>
+                    </li>
+                  ))}
+                  <li>
+                    <button
+                      onClick={() =>
+                        editFlow((f) =>
+                          f.phases[pi].steps.push(t('table.flow.stepN', { n: p.steps.length + 1 }))
+                        )
+                      }
+                    >
+                      + {t('table.flow.step')}
+                    </button>
+                  </li>
+                </ol>
+              )}
+            </div>
+          ))}
+          <div className="table-edit-row">
+            {flow.phases.length === 0 && (
+              <button
+                onClick={() =>
+                  editFlow((f) =>
+                    f.phases.push({
+                      name: '',
+                      mode: 'turn',
+                      steps: [t('table.flow.stepN', { n: 1 })]
+                    })
+                  )
+                }
+              >
+                + {t('table.flow.steps')}
+              </button>
+            )}
+            <button
+              onClick={() =>
+                editFlow((f) => {
+                  // la fase implicita prende un nome quando ne arriva un'altra
+                  if (f.phases.length === 1 && !f.phases[0].name)
+                    f.phases[0].name = t('table.flow.phaseN', { n: 1 })
+                  f.phases.push({
+                    name: t('table.flow.phaseN', { n: f.phases.length + 1 }),
+                    mode: 'turn',
+                    steps: []
+                  })
+                })
+              }
+            >
+              + {t('table.flow.phase')}
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  )
+
+  // ——— automazioni ———
+  const autos = schema.automations ?? []
+  /** Cambia le righe dell'automazione i: si rilegge da capo */
+  const editLines = (i: number, f: (lines: string[]) => void): void =>
+    edit((d) => {
+      const a = d.automations![i]
+      const lines = [...a.lines]
+      f(lines)
+      d.automations![i] = automationFrom(a.name, lines)
+    })
+  const setLine = (i: number, k: number, form: LineForm): void =>
+    editLines(i, (l) => (l[k] = formLine(form)))
+
+  const lineEditor = (i: number, k: number, line: string): React.ReactNode => {
+    const f = lineForm(line)
+    const change = (patch: Partial<LineForm>): void => setLine(i, k, { ...f!, ...patch })
+    const place = (key: 'ref' | 'from' | 'to' | 'reshuffle', empty?: string): React.ReactNode => (
+      <Pick
+        value={f?.[key] ?? ''}
+        options={places}
+        empty={empty ?? t('table.flow.choosePlace')}
+        onChange={(v) => change({ [key]: v || undefined })}
+      />
+    )
+    const face = (): React.ReactNode => (
+      <Pick
+        value={f?.face ?? ''}
+        options={faces}
+        empty={t('table.flow.faceAsIs')}
+        onChange={(v) => change({ face: (v || undefined) as LineForm['face'] })}
+      />
+    )
+    let fields: React.ReactNode = null
+    if (!f) fields = <Text value={line} onCommit={(v) => editLines(i, (l) => (l[k] = v.trim()))} />
+    else
+      switch (f.kind) {
+        case 'on': {
+          const named = f.trigger?.startsWith('phase.')
+            ? phaseNames
+            : f.trigger?.startsWith('step.')
+              ? stepNames
+              : null
+          fields = (
+            <>
+              <Pick
+                value={f.trigger ?? ''}
+                options={TRIGGERS.filter((x) => x !== 'button').map((x) => ({
+                  value: x,
+                  label: t(`table.flow.trigger.${x}`)
+                }))}
+                onChange={(v) =>
+                  change({ trigger: v as LineForm['trigger'], name: undefined, ref: undefined })
+                }
+              />
+              {f.trigger && PLACE_TRIGGERS.includes(f.trigger) && place('ref')}
+              {named && (
+                <Pick
+                  value={f.name ?? ''}
+                  options={named.map((n) => ({ value: n, label: n }))}
+                  empty={t('table.flow.any')}
+                  onChange={(v) => change({ name: v || undefined })}
+                />
+              )}
+            </>
+          )
+          break
+        }
+        case 'if':
+          fields = (
+            <>
+              <Pick
+                value={f.subject ?? 'round'}
+                options={SUBJECTS.map((x) => ({ value: x, label: t(`table.flow.subject.${x}`) }))}
+                onChange={(v) => change({ subject: v as LineForm['subject'] })}
+              />
+              {f.subject && COND_REF.includes(f.subject) && place('ref')}
+              {f.subject === 'score' && (
+                <Pick
+                  value={f.name ?? ''}
+                  options={(schema.scores ?? []).map((x) => ({ value: x.label, label: x.label }))}
+                  empty={t('table.score.total')}
+                  onChange={(v) => change({ name: v || undefined })}
+                />
+              )}
+              {f.subject !== 'empty' && (
+                <>
+                  <Pick
+                    value={f.cmp ?? '>'}
+                    options={CMPS.map((x) => ({ value: x, label: x }))}
+                    onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
+                  />
+                  <Text
+                    type="number"
+                    width={56}
+                    value={String(f.value ?? 0)}
+                    onCommit={(v) => change({ value: Number(v) || 0 })}
+                  />
+                </>
+              )}
+            </>
+          )
+          break
+        case 'refill':
+          fields = (
+            <>
+              {place('ref')}
+              {t('table.flow.from')} {place('from')}
+              {face()}
+              {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+            </>
+          )
+          break
+        case 'deal':
+          fields = (
+            <>
+              <Text
+                type="number"
+                width={48}
+                value={String(f.n ?? 1)}
+                onCommit={(v) => change({ n: Math.max(1, Math.floor(Number(v)) || 1) })}
+              />
+              {t('table.flow.from')} {place('from')}
+              <Pick
+                value={f.name ?? ''}
+                options={hands}
+                empty={t('table.flow.firstHand')}
+                onChange={(v) => change({ name: v || undefined })}
+              />
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!f.each}
+                  onChange={(e) => change({ each: e.target.checked || undefined })}
+                />
+                {t('table.flow.each')}
+              </label>
+              {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+            </>
+          )
+          break
+        case 'move':
+          fields = (
+            <>
+              {place('ref')}
+              {t('table.flow.to')} {place('to')}
+              <Text
+                type="number"
+                width={48}
+                placeholder={t('table.flow.all')}
+                value={f.n ? String(f.n) : ''}
+                onCommit={(v) => change({ n: Math.floor(Number(v)) || undefined })}
+              />
+              {face()}
+            </>
+          )
+          break
+        case 'flip':
+          fields = (
+            <>
+              {place('ref')}
+              {face()}
+            </>
+          )
+          break
+        case 'shuffle':
+        case 'roll':
+          fields = place('ref')
+          break
+        case 'counter':
+          fields = (
+            <>
+              {place('ref')}
+              <Text
+                width={56}
+                placeholder="+1"
+                value={f.delta ?? '+1'}
+                onCommit={(v) => change({ delta: v.trim() })}
+              />
+            </>
+          )
+          break
+        case 'message':
+        case 'block':
+        case 'log':
+          fields = (
+            <Text
+              value={f.name ?? ''}
+              placeholder={t('table.flow.textHint')}
+              onCommit={(v) => change({ name: v })}
+            />
+          )
+          break
+      }
+    return (
+      <li key={k} className={`table-flow-line${f ? '' : ' bad'}`}>
+        <div className="table-edit-row">
+          <Pick
+            value={f?.kind ?? ''}
+            options={LINE_KINDS.map((x) => ({ value: x, label: t(`table.flow.line.${x}`) }))}
+            empty={f ? undefined : t('table.flow.notUnderstood')}
+            onChange={(v) => {
+              if (!v) return
+              // i posti da scegliere partono dal primo, così la riga è subito valida
+              const first = places[0]?.value
+              setLine(i, k, { ...blankForm(v as LineKind), ref: first, from: first, to: first })
+            }}
+          />
+          <button
+            disabled={k === 0}
+            title={t('table.flow.up')}
+            onClick={() => editLines(i, (l) => l.splice(k - 1, 0, ...l.splice(k, 1)))}
+          >
+            ↑
+          </button>
+          <button
+            title={t('table.flow.remove')}
+            onClick={() => editLines(i, (l) => l.splice(k, 1))}
+          >
+            ✕
+          </button>
+        </div>
+        {fields && <div className="table-flow-fields">{fields}</div>}
+      </li>
+    )
+  }
+
+  const autosPart = (
+    <section className="table-edit-section">
+      <h4>{t('table.flow.automations')}</h4>
+      {autos.map((a, i) => (
+        <details key={i} className="table-flow-auto">
+          <summary>{a.name}</summary>
+          <div className="table-edit-row">
+            <Text
+              value={a.name}
+              onCommit={(v) =>
+                v.trim() &&
+                edit((d) => {
+                  const old = d.automations![i].name
+                  d.automations![i].name = v.trim()
+                  // i pulsanti che la eseguono la seguono
+                  for (const x of d.areas)
+                    for (const b of x.buttons ?? []) if (b.run === old) b.run = v.trim()
+                })
+              }
+            />
+            <button
+              className="danger"
+              onClick={() => edit((d) => d.automations!.splice(i, 1))}
+              title={t('table.flow.remove')}
+            >
+              ✕
+            </button>
+          </div>
+          <ol className="table-flow-lines">{a.lines.map((l, k) => lineEditor(i, k, l))}</ol>
+          <button
+            onClick={() =>
+              editLines(i, (l) => l.push(formLine({ ...blankForm('message'), name: '…' })))
+            }
+          >
+            + {t('table.flow.line')}
+          </button>
+        </details>
+      ))}
+      <button
+        onClick={() =>
+          edit((d) => {
+            const taken = (d.automations ?? []).map((x) => x.name)
+            let n = taken.length + 1
+            while (taken.includes(t('table.flow.autoN', { n }))) n++
+            ;(d.automations ??= []).push(
+              automationFrom(t('table.flow.autoN', { n }), ['on turn.start', 'message "…"'])
+            )
+          })
+        }
+      >
+        + {t('table.flow.automation')}
+      </button>
+      <p className="muted table-help">{t('table.flow.help')}</p>
+    </section>
+  )
+
+  // ——— punteggi ———
+  const scores = schema.scores ?? []
+  const editScore = (i: number, f: (x: TableScore) => void): void =>
+    edit((d) => {
+      if (d.scores?.[i]) f(d.scores[i])
+    })
+  const scoresPart = (
+    <section className="table-edit-section">
+      <h4>{t('table.score.title')}</h4>
+      <ol className="table-flow-lines">
+        {scores.map((sc, i) => (
+          <li key={i} className="table-flow-line">
+            <div className="table-edit-row">
+              <Text
+                value={sc.label}
+                onCommit={(v) =>
+                  v.trim() &&
+                  edit((d) => {
+                    const old = d.scores![i].label
+                    d.scores![i].label = v.trim()
+                    // le condizioni che la leggono la seguono
+                    for (const a of d.automations ?? [])
+                      a.lines = a.lines.map((l) => {
+                        const f = lineForm(l)
+                        return f?.kind === 'if' && f.subject === 'score' && f.name === old
+                          ? formLine({ ...f, name: v.trim() })
+                          : l
+                      })
+                  })
+                }
+              />
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!sc.manual}
+                  onChange={(e) =>
+                    editScore(i, (x) => {
+                      if (e.target.checked) {
+                        x.manual = true
+                        delete x.formula
+                      } else {
+                        delete x.manual
+                        x.formula = '=0'
+                      }
+                    })
+                  }
+                />
+                {t('table.score.manual')}
+              </label>
+              <button
+                disabled={i === 0}
+                onClick={() =>
+                  edit((d) => {
+                    const [x] = d.scores!.splice(i, 1)
+                    d.scores!.splice(i - 1, 0, x)
+                  })
+                }
+                title={t('table.flow.up')}
+              >
+                ↑
+              </button>
+              <button
+                className="danger"
+                onClick={() =>
+                  edit((d) => {
+                    d.scores!.splice(i, 1)
+                    if (!d.scores!.length) delete d.scores
+                  })
+                }
+                title={t('table.flow.remove')}
+              >
+                ✕
+              </button>
+            </div>
+            {!sc.manual && (
+              <div className="table-flow-fields">
+                <Text
+                  value={sc.formula ?? '='}
+                  onCommit={(v) =>
+                    editScore(i, (x) => {
+                      const f = v.trim()
+                      x.formula = f.startsWith('=') ? f : `=${f}`
+                    })
+                  }
+                />
+                <ScoreTermBuilder
+                  places={places.map((p) => p.label)}
+                  rows={scores.slice(0, i).map((x) => x.label)}
+                  sets={sets}
+                  onAdd={(term, op) =>
+                    editScore(i, (x) => {
+                      const f = (x.formula ?? '=').trim()
+                      x.formula = /^=\s*0?$/.test(f) ? `=${term}` : `${f} ${op} ${term}`
+                    })
+                  }
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      <button
+        onClick={() =>
+          edit((d) => {
+            const taken = (d.scores ?? []).map((x) => x.label)
+            let n = taken.length + 1
+            while (taken.includes(t('table.score.rowN', { n }))) n++
+            ;(d.scores ??= []).push({
+              label: t('table.score.rowN', { n }),
+              formula: '=COUNT(area)'
+            })
+          })
+        }
+      >
+        + {t('table.score.add')}
+      </button>
+      <p className="muted table-help">{t('table.score.help')}</p>
+    </section>
+  )
+
+  return (
+    <>
+      {(!part || part === 'turns') && turnsPart}
+      {(!part || part === 'autos') && autosPart}
+      {(!part || part === 'scores') && scoresPart}
+    </>
+  )
+}
+
+/** Un valore di filtro: tra virgolette se ha spazi o virgole */
+const filterValue = (v: string): string => (/[\s,;"]/.test(v) ? `"${v.replace(/"/g, '')}"` : v)
+
+/**
+ * Il costruttore di un termine della formula: conta i pezzi, somma una colonna, legge un contatore o
+ * una riga sopra, con il posto e i filtri scelti dai menu. Aggiunge il termine in fondo alla formula.
+ */
+function ScoreTermBuilder({
+  places,
+  rows,
+  sets,
+  onAdd
+}: {
+  places: string[]
+  rows: string[]
+  sets: { name: string; columns: string[] }[]
+  onAdd(term: string, op: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState<'count' | 'sum' | 'counter' | 'row'>('count')
+  const [place, setPlace] = useState('area')
+  const [column, setColumn] = useState('')
+  const [face, setFace] = useState('')
+  const [set, setSet] = useState('')
+  const [tag, setTag] = useState('')
+  const [where, setWhere] = useState('')
+  const [whereValue, setWhereValue] = useState('')
+  const [op, setOp] = useState('+')
+  if (!open)
+    return (
+      <button className="table-score-build" onClick={() => setOpen(true)}>
+        + {t('table.score.build')}
+      </button>
+    )
+  const fixed = [
+    { value: 'area', label: t('table.score.place.area') },
+    { value: 'hand', label: t('table.score.place.hand') },
+    { value: 'common', label: t('table.score.place.common') },
+    { value: 'table', label: t('table.score.place.table') }
+  ]
+  const placeOptions = [...fixed, ...places.map((p) => ({ value: p, label: p }))]
+  const columns = [
+    ...new Set((set ? sets.filter((x) => x.name === set) : sets).flatMap((x) => x.columns))
+  ]
+  const filters = [
+    face && `face=${face}`,
+    set && `set=${filterValue(set)}`,
+    tag.trim() && `tag=${filterValue(tag.trim())}`,
+    where && whereValue.trim() && `${where}=${filterValue(whereValue.trim())}`
+  ].filter(Boolean)
+  const tail = filters.length ? `, ${filters.join(', ')}` : ''
+  const term =
+    kind === 'count'
+      ? `COUNT(${place}${tail})`
+      : kind === 'sum'
+        ? column
+          ? `SUM(${place}.${column}${tail})`
+          : ''
+        : kind === 'counter'
+          ? place && !fixed.some((f) => f.value === place)
+            ? `@${place}`
+            : ''
+          : rows.includes(place)
+            ? `{${place}}`
+            : ''
+  const piecesKind = kind === 'count' || kind === 'sum'
+  return (
+    <div className="table-score-builder">
+      <div className="table-edit-row">
+        <select value={op} onChange={(e) => setOp(e.target.value)} title={t('table.score.op')}>
+          <option value="+">+</option>
+          <option value="-">−</option>
+          <option value="*">×</option>
+        </select>
+        <select
+          value={kind}
+          onChange={(e) => {
+            const k = e.target.value as typeof kind
+            setKind(k)
+            if (k === 'row') setPlace(rows[0] ?? '')
+            else if (k === 'counter') setPlace(places[0] ?? '')
+            else if (!placeOptions.some((o) => o.value === place)) setPlace('area')
+          }}
+        >
+          <option value="count">{t('table.score.kind.count')}</option>
+          <option value="sum">{t('table.score.kind.sum')}</option>
+          <option value="counter">{t('table.score.kind.counter')}</option>
+          {rows.length > 0 && <option value="row">{t('table.score.kind.row')}</option>}
+        </select>
+        <select value={place} onChange={(e) => setPlace(e.target.value)}>
+          {(kind === 'row'
+            ? rows.map((r) => ({ value: r, label: r }))
+            : kind === 'counter'
+              ? places.map((p) => ({ value: p, label: p }))
+              : placeOptions
+          ).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      {piecesKind && (
+        <div className="table-edit-row">
+          <select value={set} onChange={(e) => setSet(e.target.value)}>
+            <option value="">{t('table.score.anySet')}</option>
+            {sets.map((x) => (
+              <option key={x.name} value={x.name}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+          {kind === 'sum' && (
+            <select value={column} onChange={(e) => setColumn(e.target.value)}>
+              <option value="">{t('table.score.column')}</option>
+              <option value="value">{t('table.score.counterValue')}</option>
+              {columns.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          )}
+          <select value={face} onChange={(e) => setFace(e.target.value)}>
+            <option value="">{t('table.score.anyFace')}</option>
+            <option value="up">{t('table.flow.faceUp')}</option>
+            <option value="down">{t('table.flow.faceDown')}</option>
+          </select>
+        </div>
+      )}
+      {piecesKind && (
+        <div className="table-edit-row">
+          <input
+            value={tag}
+            placeholder={t('table.score.tag')}
+            onChange={(e) => setTag(e.target.value)}
+            onKeyDown={(e) => e.stopPropagation()}
+          />
+          <select value={where} onChange={(e) => setWhere(e.target.value)}>
+            <option value="">{t('table.score.where')}</option>
+            {columns.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          {where && (
+            <input
+              value={whereValue}
+              placeholder={t('table.score.whereValue')}
+              onChange={(e) => setWhereValue(e.target.value)}
+              onKeyDown={(e) => e.stopPropagation()}
+            />
+          )}
+        </div>
+      )}
+      <div className="table-edit-row">
+        <code className="table-score-term">{term || '…'}</code>
+        <button disabled={!term} onClick={() => onAdd(term, op)}>
+          {t('table.score.addTerm')}
+        </button>
+        <button onClick={() => setOpen(false)}>{t('table.score.closeBuild')}</button>
+      </div>
+    </div>
+  )
+}

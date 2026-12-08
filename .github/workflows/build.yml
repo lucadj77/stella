@@ -39,6 +39,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx electron-vite build
+      # la pagina del tavolo per gli ospiti delle partite in rete (out/web, servita dall'host)
+      - run: npx vite build -c vite.web.config.mts
       - run: npx electron-builder ${{ matrix.target }} --publish never
         env:
           # sulle PR electron-builder salta la firma; quella ad hoc del Mac non usa segreti e senza

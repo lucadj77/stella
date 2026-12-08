@@ -1,3 +1,5 @@
+import type { NetGame, NetHostEvent, NetPerson, NetPointer, NetRole, NetView } from './tableNet'
+import type { TableCard } from './table'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
 import type {
   DeletedContent,
@@ -288,6 +290,22 @@ export interface Api {
   saveDocument(name: string, text: string, oldName?: string): Promise<void>
   /** Sposta il documento in deleted/ */
   deleteDocument(name: string): Promise<void>
+  /** Scrive il tavolo tables/<name>.table; con oldName diverso lo rinomina */
+  saveTable(name: string, text: string, oldName?: string): Promise<void>
+  /** Sposta il tavolo in deleted/ */
+  deleteTable(name: string): Promise<void>
+  /** Scrive playtest/<name>.jsonl e playtest/<name>.md (il tavolo di Stella) */
+  writePlaytest(name: string, jsonl: string, md: string): Promise<void>
+  /** Cambia nome a un playtest (riassunto, log ed eventi grezzi) */
+  renamePlaytest(from: string, to: string): Promise<void>
+  /** Sposta un playtest in deleted/ */
+  deletePlaytest(name: string): Promise<void>
+  /** Le partite salvate del tavolo (games/*.json), le più recenti prima */
+  listTableGames(): Promise<{ name: string; savedAt: string }[]>
+  /** Il testo di games/<name>.json */
+  readTableGame(name: string): Promise<string>
+  /** Scrive games/<name>.json */
+  saveTableGame(name: string, text: string): Promise<void>
   /** Scrive in export/docs/ i file esportati di un documento; restituisce la cartella */
   exportDocumentFiles(files: DocExportFile[]): Promise<string>
   /** PDF di una pagina HTML autonoma (solo desktop) */
@@ -340,6 +358,24 @@ export interface Api {
   onPlaytestStatus(cb: (s: PlaytestStatus) => void): () => void
   /** Apre il log (jsonl) o mostra il riassunto nella cartella */
   openPlaytestFile(name: string, what: 'log' | 'folder'): Promise<void>
+  /** Il tavolo di gioco in rete: questo computer fa da host (solo app desktop) */
+  /** pin: il codice che chi entra deve dare ('' o assente = nessuno) */
+  tableNetStart(projectName: string, pin?: string): Promise<TableNetInfo>
+  /** Apre il collegamento pubblico (cloudflared); dà l'indirizzo https */
+  tableNetTunnel(): Promise<string>
+  /** cloudflared c'è già (installato o scaricato da Stella): se no il link pubblico lo scarica */
+  tableNetHasTunnel(): Promise<boolean>
+  tableNetStop(): Promise<void>
+  tableNetPublish(game: NetGame, views: Record<string, NetView>): void
+  /** La faccia nascosta di un pezzo a chi la sta guardando */
+  tableNetFace(id: string, piece: string, card: TableCard): void
+  /** La faccia chiesta da un ospite (evento faceWanted), come SVG senza HTML, o null */
+  tableNetFaceDone(id: number, svg: string | null): void
+  /** L'host indica un punto del tavolo (Tab) agli ospiti */
+  tableNetPoint(pointer: NetPointer): void
+  tableNetNotice(id: string | null, text: string): void
+  tableNetChange(id: string, change: { name?: string; color?: string; role?: NetRole }): void
+  onTableNet(cb: (e: NetHostEvent) => void): () => void
   /** Esporta immagini, PDF o Tabletop Simulator; l'avanzamento arriva a onExportProgress */
   runExport(job: ExportJob, context: ExportContext): Promise<ExportResult>
   cancelExport(): void
@@ -650,4 +686,15 @@ export interface TtcImportResult {
   missingIcons: string[]
   /** Caratteri usati dai testi, da installare nel sistema se mancano */
   fonts: string[]
+}
+
+/** Il tavolo in rete avviato: gli indirizzi a cui gli ospiti si collegano */
+export interface TableNetInfo {
+  port: number
+  local: string
+  lan: string[]
+  /** Il server dà anche la pagina del tavolo (la versione web è nell'app) */
+  servesPage: boolean
+  tunnel: string | null
+  people: NetPerson[]
 }

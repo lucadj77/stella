@@ -35,6 +35,14 @@ const api: Api = {
   deleteNote: (name) => ipcRenderer.invoke('note:delete', name),
   saveDocument: (name, text, oldName) => ipcRenderer.invoke('document:save', name, text, oldName),
   deleteDocument: (name) => ipcRenderer.invoke('document:delete', name),
+  saveTable: (name, text, oldName) => ipcRenderer.invoke('table:save', name, text, oldName),
+  deleteTable: (name) => ipcRenderer.invoke('table:delete', name),
+  writePlaytest: (name, jsonl, md) => ipcRenderer.invoke('playtest:write', name, jsonl, md),
+  renamePlaytest: (from, to) => ipcRenderer.invoke('playtest:rename', from, to),
+  deletePlaytest: (name) => ipcRenderer.invoke('playtest:delete', name),
+  listTableGames: () => ipcRenderer.invoke('table-game:list'),
+  readTableGame: (name) => ipcRenderer.invoke('table-game:read', name),
+  saveTableGame: (name, text) => ipcRenderer.invoke('table-game:save', name, text),
   exportDocumentFiles: (files) => ipcRenderer.invoke('document:export-files', files),
   documentPdf: (html) => ipcRenderer.invoke('document:pdf', html),
   previewDocumentPdf: (html, title) => ipcRenderer.invoke('document:pdf-preview', html, title),
@@ -72,6 +80,21 @@ const api: Api = {
     return () => ipcRenderer.removeListener('playtest:status', listener)
   },
   openPlaytestFile: (name, what) => ipcRenderer.invoke('playtest:open', name, what),
+  tableNetStart: (projectName, pin) => ipcRenderer.invoke('tableNet:start', projectName, pin),
+  tableNetTunnel: () => ipcRenderer.invoke('tableNet:tunnel'),
+  tableNetHasTunnel: () => ipcRenderer.invoke('tableNet:hasTunnel'),
+  tableNetStop: () => ipcRenderer.invoke('tableNet:stop'),
+  tableNetPublish: (game, views) => ipcRenderer.send('tableNet:publish', game, views),
+  tableNetFace: (id, piece, card) => ipcRenderer.send('tableNet:face', id, piece, card),
+  tableNetFaceDone: (id, svg) => ipcRenderer.send('tableNet:faceDone', id, svg),
+  tableNetPoint: (pointer) => ipcRenderer.send('tableNet:point', pointer),
+  tableNetNotice: (id, text) => ipcRenderer.send('tableNet:notice', id, text),
+  tableNetChange: (id, change) => ipcRenderer.send('tableNet:change', id, change),
+  onTableNet: (cb) => {
+    const listener = (_: unknown, e: Parameters<typeof cb>[0]): void => cb(e)
+    ipcRenderer.on('tableNet:event', listener)
+    return () => ipcRenderer.removeListener('tableNet:event', listener)
+  },
   chooseExportFolder: (current) => ipcRenderer.invoke('export:choose-folder', current),
   saveExportProfiles: (profiles) => ipcRenderer.invoke('export:save-profiles', profiles),
   defaultExportFolders: () => ipcRenderer.invoke('export:default-folders'),

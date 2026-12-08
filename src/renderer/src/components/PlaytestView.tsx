@@ -1,14 +1,18 @@
 import { Fragment, useRef, useState } from 'react'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
+import { playtestNotes } from '../../../shared/playtest'
 
 /** Testo con **grassetto**, `codice` e [collegamenti](#mossa-N) del riassunto */
 function Inline({
   text,
-  onAnchor
+  onAnchor,
+  colors
 }: {
   text: string
   onAnchor(id: string): void
+  /** Nome del giocatore → colore: i nomi diventano chip colorati */
+  colors?: Record<string, string>
 }): React.JSX.Element {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(#[^)]+\))/)
   return (
@@ -30,9 +34,45 @@ function Inline({
               {link[1]}
             </a>
           )
-        return <Fragment key={i}>{p.replace(/\\\|/g, '|')}</Fragment>
+        return <Fragment key={i}>{chips(p.replace(/\\\|/g, '|'), colors)}</Fragment>
       })}
     </>
+  )
+}
+
+/** Se un colore è chiaro (testo scuro sopra) */
+const light = (hex: string): boolean => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
+  if (!m) return false
+  const n = parseInt(m[1], 16)
+  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 160
+}
+
+/** I nomi dei giocatori in un testo, come chip nel loro colore */
+function chips(text: string, colors?: Record<string, string>): React.ReactNode {
+  const names = Object.keys(colors ?? {})
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+  if (!colors || !names.length) return text
+  const esc = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const re = new RegExp(`(${names.map(esc).join('|')})`, 'g')
+  return text.split(re).map((part, k) =>
+    k % 2 === 1 && colors[part] ? (
+      <span
+        key={k}
+        className="table-log-chip"
+        style={
+          {
+            '--seat': colors[part],
+            '--seat-text': light(colors[part]) ? '#1d1d1f' : '#fff'
+          } as React.CSSProperties
+        }
+      >
+        {part}
+      </span>
+    ) : (
+      part
+    )
   )
 }
 
@@ -63,9 +103,26 @@ export function PlaytestMarkdown({ text }: { text: string }): React.JSX.Element 
   }
   const lines = text.split(/\r?\n/)
   const blocks: React.ReactNode[] = []
+  // i colori dei giocatori (tavolo di Stella), scritti in un commento in cima
+  let colors: Record<string, string> | undefined
+  for (const l of lines) {
+    const m = /^<!-- colors (.*) -->$/.exec(l.trim())
+    if (m)
+      try {
+        colors = JSON.parse(m[1]) as Record<string, string>
+      } catch {
+        colors = undefined
+      }
+  }
+  /** Di chi è una mossa: il nome con cui comincia, dopo l'ora */
+  const moverColor = (it: string): string | undefined => {
+    const body = it.replace(/^\d+\. (\d{1,2}[:.]\d{2}(?:[:.]\d{2})? )?/, '')
+    const who = Object.keys(colors ?? {}).find((n) => n && body.startsWith(n))
+    return who ? colors![who] : undefined
+  }
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
-    if (!line.trim()) continue
+    if (!line.trim() || line.trim().startsWith('<!--')) continue
     const h = /^(#{1,3})\s+(.*)$/.exec(line)
     if (h) {
       const Tag = `h${h[1].length + 1}` as 'h2' | 'h3' | 'h4'
@@ -90,7 +147,7 @@ export function PlaytestMarkdown({ text }: { text: string }): React.JSX.Element 
             {body.map((r, k) => (
               <tr key={k}>
                 {r.map((c, j) => (
-                  <td key={j}>{c}</td>
+                  <td key={j}>{chips(c, colors)}</td>
                 ))}
               </tr>
             ))}
@@ -112,8 +169,19 @@ export function PlaytestMarkdown({ text }: { text: string }): React.JSX.Element 
             const last = /(\d+)\)$/.exec(it)?.[1]
             const range = n && /\((?:mosse|moves) \d+–\d+\)$/.test(it) ? last : undefined
             return (
-              <li key={k} data-move={n} data-last={range} value={n ? Number(n) : undefined}>
-                <Inline text={it.replace(/^(- |\d+\. )/, '')} onAnchor={go} />
+              <li
+                key={k}
+                data-move={n}
+                data-last={range}
+                value={n ? Number(n) : undefined}
+                className={n && moverColor(it) ? 'playtest-seat' : undefined}
+                style={
+                  n && moverColor(it)
+                    ? ({ '--seat': moverColor(it) } as React.CSSProperties)
+                    : undefined
+                }
+              >
+                <Inline text={it.replace(/^(- |\d+\. )/, '')} onAnchor={go} colors={colors} />
               </li>
             )
           })}
@@ -123,7 +191,7 @@ export function PlaytestMarkdown({ text }: { text: string }): React.JSX.Element 
     }
     blocks.push(
       <p key={i}>
-        <Inline text={line} onAnchor={go} />
+        <Inline text={line} onAnchor={go} colors={colors} />
       </p>
     )
   }
@@ -139,14 +207,18 @@ export default function PlaytestView({
   name,
   text,
   onRegenerate,
+  onCollectNotes,
   onClose
 }: {
   name: string
   text: string
   /** Riscrive il riassunto dagli eventi registrati */
   onRegenerate(): Promise<void>
+  /** Copia le note della prova in una nota del progetto */
+  onCollectNotes?(notes: string[]): void
   onClose(): void
 }): React.JSX.Element {
+  const notes = playtestNotes(text)
   const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   return (
@@ -172,6 +244,15 @@ export default function PlaytestView({
         >
           {t('playtest.regenerate')}
         </button>
+        {onCollectNotes && (
+          <button
+            title={t('playtest.collectNotesHint')}
+            disabled={!notes.length}
+            onClick={() => onCollectNotes(notes)}
+          >
+            {t('playtest.collectNotes')}
+          </button>
+        )}
         <span className="spacer" />
         <button className="primary" onClick={onClose}>
           {t('export.close')}

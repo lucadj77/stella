@@ -1,7 +1,7 @@
 // Le scorciatoie nei testi dell'interfaccia sono scritte per il Mac (⌘S, ⇧⌘Z, ⌫) o in tutte e
 // due le forme (⌘S / Ctrl+S, ⌘/Ctrl). L'app mostra solo quella del sistema in uso.
 
-const MAC_KEY = '⇧?⌘[^\\s,/]+'
+const MAC_KEY = '⌥?⇧?⌘[^\\s,/]+'
 const CTRL_KEY = 'Ctrl\\+(?:\\+|[^\\s,;).]+)'
 const list = (key: string): string => `${key}(?:(?:, | e | and )${key})*`
 /** "⌘C, ⌘X e ⌘V / Ctrl+C, Ctrl+X e Ctrl+V": la coppia scritta per esteso */

@@ -17,7 +17,15 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { loadProject } from './project/load'
 import { saveTemplate, trashTemplate } from './project/templates'
-import { saveDocument, saveNote, trashDocument, trashNote } from './project/notes'
+import {
+  saveDocument,
+  saveNote,
+  saveTable,
+  trashDocument,
+  trashNote,
+  trashTable
+} from './project/notes'
+import { listTableGames, readTableGame, saveTableGame } from './project/tableGames'
 import {
   checkPlaytest,
   onPlaytestStatus,
@@ -25,7 +33,13 @@ import {
   startPlaytest,
   stopPlaytest
 } from './playtest/recorder'
-import { playtestFile, regeneratePlaytest } from './playtest/files'
+import {
+  playtestFile,
+  regeneratePlaytest,
+  renamePlaytest,
+  trashPlaytest,
+  writePlaytest
+} from './playtest/files'
 import type { PlaytestCatalog, PlaytestLang } from '../shared/playtest'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf, previewPdf } from './export/docPdf'
@@ -43,6 +57,11 @@ import {
 } from './updater'
 import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
+import { startTableHost, type TableHost } from './table/hostServer'
+import { hasCloudflared, openTunnel, type Tunnel } from './table/tunnel'
+import { networkInterfaces } from 'os'
+import type { NetGame, NetPerson, NetPointer, NetView } from '../shared/tableNet'
+import type { TableCard } from '../shared/table'
 import {
   ensureLauncher,
   inspectDropped,
@@ -528,6 +547,46 @@ function registerIpc(): void {
     await saveDocument(folder, name, text, oldName)
   })
 
+  ipcMain.handle('table:save', async (_, name: string, text: string, oldName?: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await saveTable(folder, name, text, oldName)
+  })
+  ipcMain.handle('table:delete', async (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await trashTable(folder, name)
+  })
+  ipcMain.handle('playtest:write', async (_, name: string, jsonl: string, md: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await writePlaytest(folder, name, jsonl, md)
+  })
+  ipcMain.handle('playtest:rename', async (_, from: string, to: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await renamePlaytest(folder, from, to)
+  })
+  ipcMain.handle('playtest:delete', async (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await trashPlaytest(folder, name)
+  })
+  ipcMain.handle('table-game:list', async () => {
+    const folder = getProjectFolder()
+    return folder ? listTableGames(folder) : []
+  })
+  ipcMain.handle('table-game:read', async (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    return readTableGame(folder, name)
+  })
+  ipcMain.handle('table-game:save', async (_, name: string, text: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await saveTableGame(folder, name, text)
+  })
+
   ipcMain.handle('document:delete', async (_, name: string) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
@@ -665,6 +724,76 @@ function registerIpc(): void {
     }
   )
   ipcMain.handle('playtest:stop', () => stopPlaytest(`Stella ${app.getVersion()}`))
+  // ——— il tavolo di gioco in rete: questo computer fa da host ———
+  let tableHost: TableHost | null = null
+  let tunnel: Tunnel | null = null
+  /** La versione web da servire agli ospiti: in sviluppo out/web (npm run build:web) */
+  const tableWebDir = (): string | null => {
+    for (const d of [
+      join(process.resourcesPath ?? '', 'web'),
+      join(app.getAppPath(), 'out', 'web')
+    ])
+      if (existsSync(join(d, 'index.html'))) return d
+    return null
+  }
+  const stopTableHost = async (): Promise<void> => {
+    tunnel?.close()
+    tunnel = null
+    await tableHost?.close()
+    tableHost = null
+  }
+  ipcMain.handle('tableNet:start', async (_, projectName: string, pin?: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    if (!tableHost) {
+      const webDir = tableWebDir()
+      tableHost = await startTableHost({
+        projectName,
+        webDir,
+        pin: typeof pin === 'string' ? pin.trim() : '',
+        zip: (table) => buildProjectZip(folder, { table }),
+        onEvent: (e) => {
+          for (const w of BrowserWindow.getAllWindows()) w.webContents.send('tableNet:event', e)
+        }
+      })
+    }
+    const lan = Object.values(networkInterfaces())
+      .flat()
+      .filter((a) => a && a.family === 'IPv4' && !a.internal)
+      .map((a) => `http://${a!.address}:${tableHost!.port}`)
+    return {
+      port: tableHost.port,
+      local: `http://localhost:${tableHost.port}`,
+      lan,
+      servesPage: !!tableWebDir(),
+      tunnel: tunnel?.url ?? null,
+      people: tableHost.people()
+    }
+  })
+  ipcMain.handle('tableNet:tunnel', async () => {
+    if (!tableHost) throw new Error('not hosting')
+    if (!tunnel) tunnel = await openTunnel(tableHost.port, join(app.getPath('userData'), 'bin'))
+    return tunnel.url
+  })
+  ipcMain.handle('tableNet:hasTunnel', () => hasCloudflared(join(app.getPath('userData'), 'bin')))
+  ipcMain.handle('tableNet:stop', () => stopTableHost())
+  ipcMain.on('tableNet:publish', (_, game: NetGame, views: Record<string, NetView>) =>
+    tableHost?.publish(game, views)
+  )
+  ipcMain.on('tableNet:face', (_, id: string, piece: string, card: TableCard) =>
+    tableHost?.face(id, piece, card)
+  )
+  ipcMain.on('tableNet:faceDone', (_, id: number, svg: string | null) =>
+    tableHost?.faceDone(id, svg)
+  )
+  ipcMain.on('tableNet:point', (_, pointer: NetPointer) => tableHost?.point(pointer))
+  ipcMain.on('tableNet:notice', (_, id: string | null, text: string) => tableHost?.notice(id, text))
+  ipcMain.on(
+    'tableNet:change',
+    (_, id: string, change: { name?: string; color?: string; role?: NetPerson['role'] }) =>
+      tableHost?.change(id, change)
+  )
+  app.on('before-quit', () => void stopTableHost())
   ipcMain.handle('playtest:status', () => playtestStatus())
   ipcMain.handle(
     'playtest:regenerate',

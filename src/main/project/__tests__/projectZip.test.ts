@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'os'
 import { join } from 'path'
 import JSZip from 'jszip'
-import { buildProjectZip, extractProjectZip, inspectProjectZip } from '../projectZip'
+import { buildProjectZip, extractProjectZip, forGuest, inspectProjectZip } from '../projectZip'
 
 const temp = (): string => mkdtempSync(join(tmpdir(), 'stella-pzip-'))
 
@@ -107,5 +107,18 @@ describe('progetto intero in uno ZIP', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
+  })
+
+  it('agli ospiti manda solo i file del gioco e il tavolo in uso', () => {
+    expect(forGuest('stella.json', 'T')).toBe(true)
+    expect(forGuest('data/cards.xlsx', 'T')).toBe(true)
+    expect(forGuest('assets/icons/a.png', 'T')).toBe(true)
+    expect(forGuest('tables/T.table', 'T')).toBe(true)
+    expect(forGuest('tables/Altro.table', 'T')).toBe(false)
+    expect(forGuest('docs/Regolamento.md', 'T')).toBe(false)
+    expect(forGuest('notes/idee.md', 'T')).toBe(false)
+    expect(forGuest('playtest/p.jsonl', 'T')).toBe(false)
+    expect(forGuest('games/g.json', 'T')).toBe(false)
+    expect(forGuest('appunti.md', 'T')).toBe(false)
   })
 })
