@@ -13013,3 +13013,30 @@ body:has(.table-view) #root > * {
   display: inline-flex;
   align-items: center;
 }
+/* tenere premuto col dito apre il menu del pezzo: niente menu di Safari né selezione del testo */
+.table-stage,
+.table-hand {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* nelle barre del tavolo un'etichetta resta sulla riga dei suoi comandi e non va a capo:
+   se manca spazio va a capo il gruppo intero */
+.table-bar label,
+.table-edit-bar label,
+.table-view-box label,
+.table-hand-tabs label,
+.table-bar button,
+.table-edit-bar button,
+.table-view-box button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* pannello dello schema: le opzioni che servono di rado */
+.table-edit-more > summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.table-edit-more > * + * {
+  margin-top: 8px;
+}

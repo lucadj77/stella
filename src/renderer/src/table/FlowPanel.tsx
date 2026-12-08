@@ -25,11 +25,13 @@ function Text({
   onCommit,
   placeholder,
   width,
+  title,
   type = 'text'
 }: {
   value: string
   onCommit(v: string): void
   placeholder?: string
+  title?: string
   width?: number
   type?: 'text' | 'number'
 }): React.JSX.Element {
@@ -39,6 +41,7 @@ function Text({
       type={type}
       defaultValue={value}
       placeholder={placeholder}
+      title={title}
       style={width ? { width, flex: 'none' } : undefined}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur()
@@ -84,6 +87,7 @@ const SUBJECTS: AutoCond['subject'][] = [
   'hand',
   'players',
   'count',
+  'placed',
   'empty',
   'counter',
   'score'
@@ -418,7 +422,13 @@ export default function FlowPanel({
               <Pick
                 value={f.subject ?? 'round'}
                 options={SUBJECTS.map((x) => ({ value: x, label: t(`table.flow.subject.${x}`) }))}
-                onChange={(v) => change({ subject: v as LineForm['subject'] })}
+                onChange={(v) => {
+                  const subject = v as NonNullable<LineForm['subject']>
+                  // un soggetto che vuole un posto parte dal primo, così la riga resta valida
+                  const ref =
+                    COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
+                  change({ subject, ref })
+                }}
               />
               {f.subject && COND_REF.includes(f.subject) && place('ref')}
               {f.subject === 'score' && (
@@ -437,10 +447,15 @@ export default function FlowPanel({
                     onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
                   />
                   <Text
-                    type="number"
-                    width={56}
-                    value={String(f.value ?? 0)}
-                    onCommit={(v) => change({ value: Number(v) || 0 })}
+                    width={110}
+                    value={f.expr ?? String(f.value ?? 0)}
+                    title={t('table.flow.valueHint')}
+                    onCommit={(v) => {
+                      const n = Number(v.trim())
+                      if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
+                      else if (v.trim()) change({ value: 0, expr: v.trim() })
+                      else change({ value: 0, expr: undefined })
+                    }}
                   />
                 </>
               )}

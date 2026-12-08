@@ -35,7 +35,7 @@ export const LINE_KINDS: LineKind[] = [
 ]
 
 /** I soggetti delle condizioni che vogliono un posto */
-export const COND_REF: AutoCond['subject'][] = ['empty', 'count', 'counter']
+export const COND_REF: AutoCond['subject'][] = ['empty', 'count', 'placed', 'counter']
 
 export interface LineForm {
   kind: LineKind
@@ -47,6 +47,8 @@ export interface LineForm {
   subject?: AutoCond['subject']
   cmp?: AutoCond['cmp']
   value?: number
+  /** if: un calcolo al posto del numero (`6 + {round}`) */
+  expr?: string
   /** Il posto su cui si agisce o che si misura (`@nome`) */
   ref?: string
   /** deal: quante carte; move: quante (vuoto = tutte) */
@@ -100,6 +102,7 @@ export function lineForm(line: string): LineForm | null {
       ref: c.ref,
       cmp: c.cmp,
       value: c.value,
+      ...(c.expr !== undefined ? { expr: c.expr } : {}),
       ...(c.label !== undefined ? { name: c.label } : {})
     }
   }
@@ -144,7 +147,7 @@ export function formLine(f: LineForm): string {
       parts.push('if', f.subject ?? 'round')
       if (f.subject && COND_REF.includes(f.subject)) parts.push(at(f.ref) || '@')
       if (f.subject === 'score' && f.name) parts.push(q(f.name))
-      if (f.subject !== 'empty') parts.push(f.cmp ?? '>', String(f.value ?? 0))
+      if (f.subject !== 'empty') parts.push(f.cmp ?? '>', f.expr ?? String(f.value ?? 0))
       break
     case 'refill':
       parts.push('refill', at(f.ref) || '@')

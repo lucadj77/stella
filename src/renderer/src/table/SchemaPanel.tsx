@@ -31,6 +31,26 @@ const pieceText = (card: string): string => (card.startsWith('@') ? card.slice(1
 const pieceRef = (text: string): string => genericRef(text.trim()) ?? withRow(text.trim())
 
 /** Un campo di testo che cambia lo schema quando si esce o si preme Invio */
+/** Le opzioni di un elemento che servono di rado: chiuse di base, aperte se le si è aperte l'ultima volta */
+function More({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(() => localStorage.getItem('stella.tableEditMore') === '1')
+  return (
+    <details
+      className="table-edit-more"
+      open={open}
+      onToggle={(e) => {
+        const now = (e.currentTarget as HTMLDetailsElement).open
+        setOpen(now)
+        localStorage.setItem('stella.tableEditMore', now ? '1' : '0')
+      }}
+    >
+      <summary>{t('table.edit.more')}</summary>
+      {children}
+    </details>
+  )
+}
+
 function Field({
   value,
   onCommit,
@@ -881,14 +901,6 @@ export default function SchemaPanel({
                 />
                 {t('table.edit.faceDownItem')}
               </label>
-              <label className="table-edit-check">
-                <input
-                  type="checkbox"
-                  checked={!!extra.stack}
-                  onChange={(e) => setExtra((x) => (x.stack = e.target.checked || undefined))}
-                />
-                {t('table.edit.stack')}
-              </label>
               {it.kind === 'card' && (
                 <PiecePicker
                   value={it.card.replace(/[?&]side=(back|front)/, '')}
@@ -966,91 +978,6 @@ export default function SchemaPanel({
           {it.kind === 'deck' && sharedDeck(it.card, ai, i) && (
             <p className="muted table-help">{t('table.edit.sharedDeck')}</p>
           )}
-          {it.kind === 'deck' && (
-            <>
-              <label className="table-edit-check">
-                <input
-                  type="checkbox"
-                  checked={!!extra.toBox}
-                  onChange={(e) => setExtra((x) => (x.toBox = e.target.checked || undefined))}
-                />
-                {t('table.edit.leftover')}
-              </label>
-              <label className="table-edit-check">
-                <input
-                  type="checkbox"
-                  checked={!!extra.ordered}
-                  onChange={(e) => setExtra((x) => (x.ordered = e.target.checked || undefined))}
-                />
-                {t('table.edit.ordered')}
-              </label>
-              <label>
-                {t('table.edit.split')}
-                <Field
-                  type="number"
-                  width={52}
-                  value={String(extra.split ?? '')}
-                  placeholder="—"
-                  onCommit={(v) => {
-                    const n = parseInt(v, 10)
-                    setExtra((x) => (x.split = n >= 2 ? Math.min(20, n) : undefined))
-                  }}
-                />
-              </label>
-              <label title={t('table.edit.whereHint')}>
-                {t('table.edit.where')}
-                <select
-                  value={extra.where?.column ?? ''}
-                  onChange={(e) =>
-                    setExtra((x) => {
-                      x.where = e.target.value
-                        ? { column: e.target.value, value: x.where?.value ?? '' }
-                        : undefined
-                    })
-                  }
-                >
-                  <option value="">{t('table.edit.whereAll')}</option>
-                  {(sets.find((x) => x.name === setOf(it.card))?.data?.headers ?? [])
-                    .filter((h) => h.trim())
-                    .map((h) => (
-                      <option key={h} value={h}>
-                        {h}
-                      </option>
-                    ))}
-                </select>
-                {extra.where && (
-                  <Field
-                    value={extra.where.value}
-                    placeholder={t('table.edit.whereValue')}
-                    onCommit={(v) =>
-                      setExtra((x) => (x.where = { column: x.where!.column, value: v.trim() }))
-                    }
-                  />
-                )}
-              </label>
-              <div className="table-edit-with" title={t('table.edit.withHint')}>
-                <span>{t('table.edit.with')}</span>
-                {setNames
-                  .filter((n) => n !== setOf(it.card))
-                  .map((n) => (
-                    <label key={n} className="table-edit-check">
-                      <input
-                        type="checkbox"
-                        checked={!!extra.with?.includes(n)}
-                        onChange={(e) =>
-                          setExtra((x) => {
-                            const now = (x.with ?? []).filter((y) => y !== n)
-                            if (e.target.checked) now.push(n)
-                            x.with = now.length ? now : undefined
-                          })
-                        }
-                      />
-                      {n}
-                    </label>
-                  ))}
-              </div>
-            </>
-          )}
           {(it.kind === 'card' || it.kind === 'zone') && (
             <>
               <label className="table-edit-check">
@@ -1070,27 +997,125 @@ export default function SchemaPanel({
               )}
             </>
           )}
-          <label className="table-edit-line">
-            {t('table.edit.line')}
-            <Field
-              value={line}
-              onCommit={(v) => {
-                const parsed = parseTableSchema([v], [0])
-                const next = parsed.areas[0]?.setup.items[0]
-                if (parsed.bad.length || !next) {
-                  setLineError(true)
-                  return
-                }
-                setLineError(false)
-                edit((d) => {
-                  d.areas[ai].setup.items[i] = next
-                  const x = parsed.areas[0].extras[0]
-                  if (x) d.areas[ai].extras[i] = x
-                  else delete d.areas[ai].extras[i]
-                })
-              }}
-            />
-          </label>
+          {/* le opzioni che servono di rado, richiudibili */}
+          <More>
+            {(it.kind === 'deck' || it.kind === 'card') && (
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!extra.stack}
+                  onChange={(e) => setExtra((x) => (x.stack = e.target.checked || undefined))}
+                />
+                {t('table.edit.stack')}
+              </label>
+            )}
+            {it.kind === 'deck' && (
+              <>
+                <label className="table-edit-check">
+                  <input
+                    type="checkbox"
+                    checked={!!extra.toBox}
+                    onChange={(e) => setExtra((x) => (x.toBox = e.target.checked || undefined))}
+                  />
+                  {t('table.edit.leftover')}
+                </label>
+                <label className="table-edit-check">
+                  <input
+                    type="checkbox"
+                    checked={!!extra.ordered}
+                    onChange={(e) => setExtra((x) => (x.ordered = e.target.checked || undefined))}
+                  />
+                  {t('table.edit.ordered')}
+                </label>
+                <label>
+                  {t('table.edit.split')}
+                  <Field
+                    type="number"
+                    width={52}
+                    value={String(extra.split ?? '')}
+                    placeholder="—"
+                    onCommit={(v) => {
+                      const n = parseInt(v, 10)
+                      setExtra((x) => (x.split = n >= 2 ? Math.min(20, n) : undefined))
+                    }}
+                  />
+                </label>
+                <label title={t('table.edit.whereHint')}>
+                  {t('table.edit.where')}
+                  <select
+                    value={extra.where?.column ?? ''}
+                    onChange={(e) =>
+                      setExtra((x) => {
+                        x.where = e.target.value
+                          ? { column: e.target.value, value: x.where?.value ?? '' }
+                          : undefined
+                      })
+                    }
+                  >
+                    <option value="">{t('table.edit.whereAll')}</option>
+                    {(sets.find((x) => x.name === setOf(it.card))?.data?.headers ?? [])
+                      .filter((h) => h.trim())
+                      .map((h) => (
+                        <option key={h} value={h}>
+                          {h}
+                        </option>
+                      ))}
+                  </select>
+                  {extra.where && (
+                    <Field
+                      value={extra.where.value}
+                      placeholder={t('table.edit.whereValue')}
+                      onCommit={(v) =>
+                        setExtra((x) => (x.where = { column: x.where!.column, value: v.trim() }))
+                      }
+                    />
+                  )}
+                </label>
+                <div className="table-edit-with" title={t('table.edit.withHint')}>
+                  <span>{t('table.edit.with')}</span>
+                  {setNames
+                    .filter((n) => n !== setOf(it.card))
+                    .map((n) => (
+                      <label key={n} className="table-edit-check">
+                        <input
+                          type="checkbox"
+                          checked={!!extra.with?.includes(n)}
+                          onChange={(e) =>
+                            setExtra((x) => {
+                              const now = (x.with ?? []).filter((y) => y !== n)
+                              if (e.target.checked) now.push(n)
+                              x.with = now.length ? now : undefined
+                            })
+                          }
+                        />
+                        {n}
+                      </label>
+                    ))}
+                </div>
+              </>
+            )}
+            <label className="table-edit-line">
+              {t('table.edit.line')}
+              <Field
+                value={line}
+                onCommit={(v) => {
+                  const parsed = parseTableSchema([v], [0])
+                  const next = parsed.areas[0]?.setup.items[0]
+                  if (parsed.bad.length || !next) {
+                    setLineError(true)
+                    return
+                  }
+                  setLineError(false)
+                  edit((d) => {
+                    d.areas[ai].setup.items[i] = next
+                    const x = parsed.areas[0].extras[0]
+                    if (x) d.areas[ai].extras[i] = x
+                    else delete d.areas[ai].extras[i]
+                  })
+                }}
+              />
+            </label>
+          </More>
           {lineError && <p className="error">{t('table.edit.lineError')}</p>}
           {del}
         </>

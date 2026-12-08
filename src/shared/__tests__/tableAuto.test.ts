@@ -362,3 +362,73 @@ describe('seat placeholders', () => {
     ).toBe('Rising Stars: giro 4 di 3, Gioco/Gioca, G2 ha 7 {boh}')
   })
 })
+
+describe('placed', () => {
+  it('counts the cards that entered a place since the step began', async () => {
+    const { blockedBy } = await import('../tableAuto')
+    const f: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: '',
+      maxRounds: null,
+      phases: []
+    }
+    const a = auto(['on step.end', 'if placed @market < 1', 'block "Play a card"'])
+    const ev = [{ kind: 'step.end' as const, seat: 0 }]
+    const act = (s: TableState, b: Record<string, unknown>): TableState =>
+      applyAction(s, { n: 0, at: '', by: '', id: '', ...b } as TableAction)
+    let s: TableState = {
+      nextId: 5,
+      pieces: [card('a', 0, 0, [1], { faceUp: true }), card('b', 200, 0, [2], { faceUp: true })],
+      flow: f,
+      players: 2
+    }
+    s = act(s, { type: 'turn', op: 'start', first: 0 })
+    // a card already in the market at the start of the step does not count
+    expect(blockedBy([a], ev, s, world)).toBe('Play a card')
+    s = act(s, { type: 'move', id: 'b', x: 20, y: 0 })
+    expect(blockedBy([a], ev, s, world)).toBeNull()
+    // next player's turn: a new step, nothing placed yet
+    s = act(s, { type: 'turn', op: 'end' })
+    expect(blockedBy([a], [{ kind: 'step.end' as const, seat: 1 }], s, world)).toBe('Play a card')
+  })
+})
+
+describe('calculated values in conditions', () => {
+  it('compares with a calculation using the round', async () => {
+    const { blockedBy } = await import('../tableAuto')
+    const a = auto(['on step.end', 'if count @market < 1 + {round}', 'block "Play a card"'])
+    expect(a.conds[0].expr).toBe('1 + {round}')
+    const f: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: '',
+      maxRounds: null,
+      phases: []
+    }
+    let s: TableState = {
+      nextId: 5,
+      pieces: [card('a', 0, 0, [1], { faceUp: true }), card('b', 200, 0, [2], { faceUp: true })],
+      flow: f,
+      players: 1
+    }
+    s = applyAction(s, { n: 0, at: '', by: '', id: '', type: 'turn', op: 'start', first: 0 } as TableAction)
+    const ev = [{ kind: 'step.end' as const, seat: 0 }]
+    expect(blockedBy([a], ev, s, world)).toBe('Play a card')
+    s = applyAction(s, { n: 0, at: '', by: '', type: 'move', id: 'b', x: 20, y: 0 })
+    expect(blockedBy([a], ev, s, world)).toBeNull()
+    const b = auto(['on step.end', 'if players >= =MAX(2; {seat})', 'block "x"'])
+    expect(blockedBy([b], ev, s, world)).toBeNull()
+  })
+})
+
+describe('blocks after a checked end', () => {
+  it('says nothing when the end was already checked', () => {
+    const a = auto(['on step.end', 'if round >= 0', 'block "Stop"'])
+    const s = { nextId: 1, pieces: [] } as unknown as TableState
+    expect(runAutomation(a, s, world, 0)?.messages).toEqual(['Stop'])
+    expect(runAutomation(a, s, world, 0, { skipBlocks: true })?.messages).toEqual([])
+  })
+})

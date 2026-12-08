@@ -3,6 +3,7 @@
 // da sé, produce le mosse normali che farebbe un giocatore (prendere, spostare, girare…), che
 // finiscono tutte in un'unica azione `auto` del log. Così annulla e replay funzionano come sempre.
 
+import { evaluateFormula } from './model/formula'
 import {
   applyAction,
   pieceById,
@@ -64,12 +65,17 @@ type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 
 /** Una condizione: un numero letto dal tavolo confrontato con un altro */
 export interface AutoCond {
-  subject: 'empty' | 'count' | 'round' | 'hand' | 'counter' | 'players' | 'score'
+  subject: 'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score'
   ref?: string
   /** score: la riga del foglio (manca = il totale) */
   label?: string
   cmp: Cmp
   value: number
+  /**
+   * Un calcolo al posto del numero: campi come `{round}`, `{players}`, `{seat}`, `{score}`,
+   * `{@segnalino}`, le variabili del progetto, e le formule di Stella con `=` davanti
+   */
+  expr?: string
 }
 
 /** Un'azione dell'automazione, come scritta: il verbo, i riferimenti, le opzioni */
@@ -154,22 +160,33 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   }
   if (head === 'if') {
     const subject = free[0]?.toLowerCase()
-    const needsRef = subject === 'empty' || subject === 'count' || subject === 'counter'
+    const needsRef =
+      subject === 'empty' || subject === 'count' || subject === 'placed' || subject === 'counter'
     const ref = needsRef ? free[1] : undefined
     if (needsRef && !REF.test(ref ?? '')) return false
     const tail = free.slice(needsRef ? 2 : 1)
     let cmp: Cmp = '>'
     let value = 0
+    let expr: string | undefined
     if (tail.length) {
-      // `> 3`, oppure `>3`
-      const joined = tail.join('')
+      // `> 3`, `>3`, oppure un calcolo: `< 6 + {round}`, `>= =MAX(2; {players})`
+      const joined = tail.join(' ').trim()
       const op = CMPS.find((c) => joined.startsWith(c))
       if (!op) return false
       cmp = op
-      value = Number(joined.slice(op.length))
-      if (!Number.isFinite(value)) return false
+      const right = joined.slice(op.length).trim()
+      if (!right) return false
+      value = Number(right)
+      if (!Number.isFinite(value)) {
+        value = 0
+        expr = right
+      }
     }
-    if (!['empty', 'count', 'round', 'hand', 'counter', 'players', 'score'].includes(subject ?? ''))
+    if (
+      !['empty', 'count', 'placed', 'round', 'hand', 'counter', 'players', 'score'].includes(
+        subject ?? ''
+      )
+    )
       return false
     if (text !== undefined && subject !== 'score') return false
     a.conds.push({
@@ -177,7 +194,8 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       ...(ref ? { ref } : {}),
       ...(text !== undefined ? { label: text } : {}),
       cmp,
-      value
+      value,
+      ...(expr !== undefined ? { expr } : {})
     })
     return true
   }
@@ -472,6 +490,25 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
         0
       )
     }
+    case 'placed': {
+      // le carte arrivate nel posto da quando è iniziato il passo
+      const place = world.place(c.ref!, seat)
+      const mark = s.mark ?? {}
+      const before = new Set(
+        cardsIn(
+          {
+            ...s,
+            pieces: s.pieces.map((p) =>
+              mark[p.id] ? { ...p, ...mark[p.id] } : { ...p, x: -1e9, y: -1e9 }
+            )
+          },
+          place
+        ).map((p) => p.id)
+      )
+      return cardsIn(s, place)
+        .filter((p) => !before.has(p.id))
+        .reduce((n, p) => n + p.cards.length, 0)
+    }
     case 'counter': {
       const place = world.place(c.ref!, seat)
       const p = place?.kind === 'piece' ? s.pieces.find((q) => q.name === place.name) : undefined
@@ -483,6 +520,15 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
       return s.pieces.filter((p) => p.zone && zones.has(p.zone)).length
     }
   }
+}
+
+/** Il numero con cui una condizione confronta: quello scritto, o il calcolo fatto adesso */
+function target(c: AutoCond, s: TableState, world: AutoWorld, seat: number | null): number {
+  if (c.expr === undefined) return c.value
+  const text = fillText(c.expr, s, world, seat)
+  const r = evaluateFormula(text, { seat: seat === null ? '0' : String(seat + 1) })
+  const n = Number(r.value)
+  return Number.isFinite(n) ? n : NaN
 }
 
 function compare(a: number, cmp: Cmp, b: number): boolean {
@@ -508,7 +554,8 @@ export const autoReady = (
   s: TableState,
   world: AutoWorld,
   seat: number | null
-): boolean => a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, c.value))
+): boolean =>
+  a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, target(c, s, world, seat)))
 
 // ——— cosa succede nei posti ———
 
@@ -603,7 +650,8 @@ export function runAutomation(
   a: Automation,
   state: TableState,
   world: AutoWorld,
-  seat: number | null
+  seat: number | null,
+  opts: { skipBlocks?: boolean } = {}
 ): AutoRun | null {
   if (!autoReady(a, state, world, seat)) return null
   let s = state
@@ -672,8 +720,11 @@ export function runAutomation(
         break
       // un blocco, quando non ferma niente (es. all'inizio di un passo), avvisa e basta
       case 'message':
-      case 'block':
         messages.push(say(st.text ?? ''))
+        break
+      case 'block':
+        // dopo una fine già controllata (blockedBy) il blocco non dice più niente
+        if (!opts.skipBlocks) messages.push(say(st.text ?? ''))
         break
       case 'next step':
         turn({ op: 'step' })

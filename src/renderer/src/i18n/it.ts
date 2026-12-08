@@ -4775,7 +4775,7 @@ export const it: Record<MessageKey, string> = {
   'table.trayDeckLabel': 'Mazzo',
   'table.saveSchema': 'Salva come nuovo tavolo',
   'table.saveSchemaHint':
-    'Scrive i pezzi come stanno adesso come nuovo tavolo di gioco del progetto (tables/), da completare con Modifica schema',
+    'Scrive i pezzi come stanno adesso come nuovo tavolo di gioco del progetto (tables/), da completare con Prepara il tavolo',
   'table.schemaSaved': 'Salvato come tavolo di gioco {name}',
   'table.move.spawn': '{who} mette {what} sul tavolo',
   'table.areas': 'Inquadra',
@@ -4874,7 +4874,7 @@ export const it: Record<MessageKey, string> = {
   'table.code.discard': 'Chiudi senza salvare',
   'table.edit.button': 'Prepara il tavolo',
   'table.edit.buttonHint':
-    'Prepara il tavolo: aree, griglie, mazzi, riserve, sacchetti, aree nascoste. Il risultato si scrive nel blocco table del documento.',
+    'Prepara il tavolo: aree, griglie, mazzi, riserve, sacchetti, aree nascoste. Il risultato si scrive nel file del tavolo (tables/).',
   'table.edit.save': 'Salva schema',
   'table.edit.cancel': 'Torna a giocare',
   'table.edit.add': 'Aggiungi…',
@@ -5056,6 +5056,12 @@ export const it: Record<MessageKey, string> = {
   'table.net.setup.removeBot': "Togli il bot",
   'table.net.setup.free': "Posti liberi per chi entra: {n}. Scelgono fra i colori dei posti liberi.",
   'table.net.setup.restart': "La partita sul tavolo ricomincia.",
+  'table.net.setup.continue': 'Continua questa partita',
+  'table.net.setup.fresh': 'Inizia una partita nuova',
+  'table.net.setup.continueHint': 'Mosse, nomi e colori restano come sono. Scegli chi tiene ogni posto: chi entra col link nuovo prende quelli liberi.',
+  'table.net.setup.seatFree': 'Libero',
+  'table.net.setup.seatMe': 'Io',
+  'table.net.setup.seatBot': 'Bot',
   'table.net.setup.pin': "Codice per entrare",
   'table.net.setup.pinNone': "nessuno",
   'table.net.setup.pinMake': "Creane uno",
@@ -5089,6 +5095,9 @@ export const it: Record<MessageKey, string> = {
   'table.mobileSide': 'Pannello',
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',
+  'table.flow.valueHint':
+    'Un numero, o un calcolo come 6 + {round} (campi {round}, {players}, {seat}, {score}, {@segnalino}, variabili del progetto; una formula di Stella dopo =)',
+  'table.flow.subject.placed': 'carte messe in questo passo in',
   'table.flow.subject.empty': 'è vuoto',
   'table.flow.subject.counter': 'segnalino',
   'table.flow.line.on': 'Quando…',
@@ -5141,6 +5150,7 @@ export const it: Record<MessageKey, string> = {
   'table.edit.nothing':
     "Clicca un elemento sul tavolo per cambiarlo, o aggiungine uno dal menu Aggiungi. Gli elementi nuovi vanno nell'area segnata con ● nella scheda Aree.",
   'table.edit.line': 'Riga dello schema',
+  'table.edit.more': 'Altre opzioni',
   'table.edit.lineError': 'La riga non si legge: non è cambiato niente.',
   'table.edit.card': 'Carta',
   'table.edit.faceDownItem': 'Coperto',

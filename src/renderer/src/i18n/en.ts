@@ -4714,7 +4714,7 @@ export const en = {
   'table.trayDeckLabel': 'Deck',
   'table.saveSchema': 'Save as new table',
   'table.saveSchemaHint':
-    'Writes the pieces as they are now as a new game table of the project (tables/), to complete with Edit schema',
+    'Writes the pieces as they are now as a new game table of the project (tables/), to complete with Prepare the table',
   'table.schemaSaved': 'Saved as the game table {name}',
   'table.move.spawn': '{who} puts {what} on the table',
   'table.areas': 'Frame',
@@ -4812,7 +4812,7 @@ export const en = {
   'table.code.discard': 'Close without saving',
   'table.edit.button': 'Prepare the table',
   'table.edit.buttonHint':
-    'Arrange the table: areas, grids, decks, supplies, bags, hidden areas. The result is written in the table block of the document.',
+    'Arrange the table: areas, grids, decks, supplies, bags, hidden areas. The result is written in the table file (tables/).',
   'table.edit.save': 'Save schema',
   'table.edit.cancel': 'Back to the game',
   'table.edit.add': 'Add…',
@@ -4994,6 +4994,13 @@ export const en = {
   'table.net.setup.removeBot': "Remove the bot",
   'table.net.setup.free': "Free seats for those who join: {n}. They choose among the colors of the free seats.",
   'table.net.setup.restart': "The game on the table starts again.",
+  'table.net.setup.continue': 'Continue this game',
+  'table.net.setup.fresh': 'Start a new game',
+  'table.net.setup.continueHint':
+    'Moves, names and colors stay as they are. Choose who holds each seat: those who join with the new link take the free ones.',
+  'table.net.setup.seatFree': 'Free',
+  'table.net.setup.seatMe': 'Me',
+  'table.net.setup.seatBot': 'Bot',
   'table.net.setup.pin': "Code to join",
   'table.net.setup.pinNone': "none",
   'table.net.setup.pinMake': "Make one",
@@ -5027,6 +5034,9 @@ export const en = {
   'table.mobileSide': 'Panel',
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',
+  'table.flow.valueHint':
+    'A number, or a calculation such as 6 + {round} (fields {round}, {players}, {seat}, {score}, {@counter}, project variables; a Stella formula after =)',
+  'table.flow.subject.placed': 'cards placed this step in',
   'table.flow.subject.empty': 'is empty',
   'table.flow.subject.counter': 'counter',
   'table.flow.line.on': 'When…',
@@ -5079,6 +5089,7 @@ export const en = {
   'table.edit.nothing':
     'Click an element on the table to change it, or add one with the Add menu. New elements go in the area marked ● in the Areas tab.',
   'table.edit.line': 'Schema line',
+  'table.edit.more': 'More options',
   'table.edit.lineError': 'The line cannot be read: nothing changed.',
   'table.edit.card': 'Card',
   'table.edit.faceDownItem': 'Face down',

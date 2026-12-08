@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0-beta.6
+
+### English
+
+#### Improved
+
+- More groundwork for the feature in preparation, not visible yet.
+- Small fixes and internal improvements.
+
+### Italiano
+
+#### Migliorie
+
+- Altri lavori preparatori per la funzione in arrivo, non ancora visibile.
+- Piccole correzioni e migliorie interne.
+
 ## 1.16.0-beta.5
 
 ### English
