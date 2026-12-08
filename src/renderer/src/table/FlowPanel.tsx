@@ -84,6 +84,7 @@ const SUBJECTS: AutoCond['subject'][] = [
   'hand',
   'players',
   'count',
+  'placed',
   'empty',
   'counter',
   'score'

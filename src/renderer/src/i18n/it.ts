@@ -5095,6 +5095,7 @@ export const it: Record<MessageKey, string> = {
   'table.mobileSide': 'Pannello',
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',
+  'table.flow.subject.placed': 'carte messe in questo passo in',
   'table.flow.subject.empty': 'è vuoto',
   'table.flow.subject.counter': 'segnalino',
   'table.flow.line.on': 'Quando…',

@@ -35,7 +35,7 @@ export const LINE_KINDS: LineKind[] = [
 ]
 
 /** I soggetti delle condizioni che vogliono un posto */
-export const COND_REF: AutoCond['subject'][] = ['empty', 'count', 'counter']
+export const COND_REF: AutoCond['subject'][] = ['empty', 'count', 'placed', 'counter']
 
 export interface LineForm {
   kind: LineKind

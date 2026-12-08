@@ -153,6 +153,8 @@ export interface TableState {
   areas?: TableAreaBox[]
   /** I punteggi scritti a mano: `<etichetta>:<posto>` → numero (vedi tableScore.ts) */
   scores?: Record<string, number>
+  /** Dove stavano i pezzi quando è iniziato il passo in corso (per `if placed @posto`) */
+  mark?: Record<string, { x: number; y: number; zone?: string }>
 }
 
 /** Un'area del tavolo com'è adesso, in mm */
@@ -704,7 +706,20 @@ function applyOne(s: TableState, a: TableAction): TableState {
   if (a.type === 'turn') {
     if (!s.flow) return s
     const turn = applyTurn(s.flow, s.players ?? 1, s.turn, a)
-    return turn === s.turn ? s : { ...s, turn }
+    if (turn === s.turn) return s
+    const was = s.turn
+    // un passo nuovo (o un altro giocatore): ci si segna dove stanno i pezzi
+    const moved =
+      !was ||
+      !turn ||
+      was.round !== turn.round ||
+      was.phase !== turn.phase ||
+      was.step !== turn.step ||
+      was.active !== turn.active
+    if (!moved) return { ...s, turn }
+    const mark: NonNullable<TableState['mark']> = {}
+    for (const p of s.pieces) mark[p.id] = p.zone ? { x: p.x, y: p.y, zone: p.zone } : { x: p.x, y: p.y }
+    return { ...s, turn, mark }
   }
   if (a.type === 'score') {
     const scores = { ...s.scores }

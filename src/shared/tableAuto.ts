@@ -64,7 +64,7 @@ type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 
 /** Una condizione: un numero letto dal tavolo confrontato con un altro */
 export interface AutoCond {
-  subject: 'empty' | 'count' | 'round' | 'hand' | 'counter' | 'players' | 'score'
+  subject: 'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score'
   ref?: string
   /** score: la riga del foglio (manca = il totale) */
   label?: string
@@ -154,7 +154,8 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   }
   if (head === 'if') {
     const subject = free[0]?.toLowerCase()
-    const needsRef = subject === 'empty' || subject === 'count' || subject === 'counter'
+    const needsRef =
+      subject === 'empty' || subject === 'count' || subject === 'placed' || subject === 'counter'
     const ref = needsRef ? free[1] : undefined
     if (needsRef && !REF.test(ref ?? '')) return false
     const tail = free.slice(needsRef ? 2 : 1)
@@ -169,7 +170,11 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       value = Number(joined.slice(op.length))
       if (!Number.isFinite(value)) return false
     }
-    if (!['empty', 'count', 'round', 'hand', 'counter', 'players', 'score'].includes(subject ?? ''))
+    if (
+      !['empty', 'count', 'placed', 'round', 'hand', 'counter', 'players', 'score'].includes(
+        subject ?? ''
+      )
+    )
       return false
     if (text !== undefined && subject !== 'score') return false
     a.conds.push({
@@ -471,6 +476,25 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
         (n, p) => n + (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length),
         0
       )
+    }
+    case 'placed': {
+      // le carte arrivate nel posto da quando è iniziato il passo
+      const place = world.place(c.ref!, seat)
+      const mark = s.mark ?? {}
+      const before = new Set(
+        cardsIn(
+          {
+            ...s,
+            pieces: s.pieces.map((p) =>
+              mark[p.id] ? { ...p, ...mark[p.id] } : { ...p, x: -1e9, y: -1e9 }
+            )
+          },
+          place
+        ).map((p) => p.id)
+      )
+      return cardsIn(s, place)
+        .filter((p) => !before.has(p.id))
+        .reduce((n, p) => n + p.cards.length, 0)
     }
     case 'counter': {
       const place = world.place(c.ref!, seat)

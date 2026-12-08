@@ -5034,6 +5034,7 @@ export const en = {
   'table.mobileSide': 'Panel',
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',
+  'table.flow.subject.placed': 'cards placed this step in',
   'table.flow.subject.empty': 'is empty',
   'table.flow.subject.counter': 'counter',
   'table.flow.line.on': 'When…',

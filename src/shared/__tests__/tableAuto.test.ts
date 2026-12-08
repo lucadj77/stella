@@ -362,3 +362,35 @@ describe('seat placeholders', () => {
     ).toBe('Rising Stars: giro 4 di 3, Gioco/Gioca, G2 ha 7 {boh}')
   })
 })
+
+describe('placed', () => {
+  it('counts the cards that entered a place since the step began', async () => {
+    const { blockedBy } = await import('../tableAuto')
+    const f: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: '',
+      maxRounds: null,
+      phases: []
+    }
+    const a = auto(['on step.end', 'if placed @market < 1', 'block "Play a card"'])
+    const ev = [{ kind: 'step.end' as const, seat: 0 }]
+    const act = (s: TableState, b: Record<string, unknown>): TableState =>
+      applyAction(s, { n: 0, at: '', by: '', id: '', ...b } as TableAction)
+    let s: TableState = {
+      nextId: 5,
+      pieces: [card('a', 0, 0, [1], { faceUp: true }), card('b', 200, 0, [2], { faceUp: true })],
+      flow: f,
+      players: 2
+    }
+    s = act(s, { type: 'turn', op: 'start', first: 0 })
+    // a card already in the market at the start of the step does not count
+    expect(blockedBy([a], ev, s, world)).toBe('Play a card')
+    s = act(s, { type: 'move', id: 'b', x: 20, y: 0 })
+    expect(blockedBy([a], ev, s, world)).toBeNull()
+    // next player's turn: a new step, nothing placed yet
+    s = act(s, { type: 'turn', op: 'end' })
+    expect(blockedBy([a], [{ kind: 'step.end' as const, seat: 1 }], s, world)).toBe('Play a card')
+  })
+})
