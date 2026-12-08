@@ -5147,6 +5147,7 @@ export const it: Record<MessageKey, string> = {
   'table.edit.nothing':
     "Clicca un elemento sul tavolo per cambiarlo, o aggiungine uno dal menu Aggiungi. Gli elementi nuovi vanno nell'area segnata con ● nella scheda Aree.",
   'table.edit.line': 'Riga dello schema',
+  'table.edit.more': 'Altre opzioni',
   'table.edit.lineError': 'La riga non si legge: non è cambiato niente.',
   'table.edit.card': 'Carta',
   'table.edit.faceDownItem': 'Coperto',

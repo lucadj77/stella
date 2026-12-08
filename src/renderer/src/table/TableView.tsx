@@ -3648,7 +3648,11 @@ export default function TableView({
   /** Il menu Partita: si chiude dopo aver scelto un comando */
   const gameMenu = useRef<HTMLDetailsElement>(null)
   const closeGameMenu = (e: React.MouseEvent): void => {
-    if ((e.target as HTMLElement).closest('button')) gameMenu.current?.removeAttribute('open')
+    // Nomi e colori resta aperto mentre si sceglie (anche quando il pulsante premuto sparisce,
+    // come un colore tolto dalla tavolozza)
+    const el = e.target as HTMLElement
+    if (!el.isConnected || el.closest('.table-seats')) return
+    if (el.closest('button')) gameMenu.current?.removeAttribute('open')
   }
   const closeEditor = async (): Promise<boolean> => {
     const { ok, target } = await leaveEditor()

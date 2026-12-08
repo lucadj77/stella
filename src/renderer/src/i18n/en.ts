@@ -5086,6 +5086,7 @@ export const en = {
   'table.edit.nothing':
     'Click an element on the table to change it, or add one with the Add menu. New elements go in the area marked ● in the Areas tab.',
   'table.edit.line': 'Schema line',
+  'table.edit.more': 'More options',
   'table.edit.lineError': 'The line cannot be read: nothing changed.',
   'table.edit.card': 'Card',
   'table.edit.faceDownItem': 'Face down',

@@ -13032,3 +13032,11 @@ body:has(.table-view) #root > * {
   white-space: nowrap;
   flex-shrink: 0;
 }
+/* pannello dello schema: le opzioni che servono di rado */
+.table-edit-more > summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.table-edit-more > * + * {
+  margin-top: 8px;
+}
