@@ -5098,6 +5098,9 @@ export const it: Record<MessageKey, string> = {
   'table.variantsHint': 'Varianti di questa partita, scelte nel menu Partita quando si inizia',
   'table.flow.valueHint':
     'Un numero, o un calcolo come 6 + {round} (campi {round}, {players}, {seat}, {score}, {@segnalino}, variabili del progetto; una formula di Stella dopo =)',
+  'table.flow.subject.variant': 'variante',
+  'table.flow.variantOn': 'è scelta',
+  'table.flow.variantOff': 'non è scelta',
   'table.flow.subject.placed': 'carte messe in questo passo in',
   'table.flow.subject.empty': 'è vuoto',
   'table.flow.subject.counter': 'segnalino',
@@ -5275,8 +5278,9 @@ export const it: Record<MessageKey, string> = {
   'table.edit.split': 'Dividi in mazzetti',
   'table.edit.where': 'Solo le carte con',
   'table.edit.whereHint':
-    'Il mazzo prende solo le carte con questo valore nella colonna; un altro mazzo dello stesso set prende le altre',
+    'Il mazzo prende solo le carte la cui colonna (o campo calcolato: un livello valore o con una formula) passa il confronto; il valore può essere un calcolo come {players} o {variant "Modalità"}; un altro mazzo dello stesso set prende le altre',
   'table.edit.whereAll': '(tutte le carte)',
+  'table.edit.whereField': 'calcolato',
   'table.edit.whereValue': 'valore',
   'table.edit.with': 'Mescola anche:',
   'table.edit.withHint': 'Le carte di questi set vanno nello stesso mazzo',

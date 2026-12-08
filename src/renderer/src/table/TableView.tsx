@@ -100,6 +100,7 @@ import { anatomyCardSource } from '../../../shared/model/document'
 import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
 import { variableFields } from '../../../shared/model/variables'
+import { walkLayers } from '../../../shared/model/normalize'
 import { showPointer, usePointers, type ShownPointer } from './pointers'
 import { FaceImageContext } from './faceImage'
 import { svgOfCard } from '../export/toSvg'
@@ -152,6 +153,7 @@ import {
 } from './start'
 import {
   cleanPicks,
+  isPicked,
   hasVariants,
   mergeEdited,
   type VariantChoice
@@ -722,6 +724,18 @@ export default function TableView({
   }
   const range = editing ? editing.players : source?.kind === 'table' ? source.schema.players : null
   const players = range ? Math.min(range.max, Math.max(range.min, game.players || 2)) : 1
+  /** I campi calcolati di ogni set (livelli valore o con una formula), per `where=` */
+  const calcFields = useMemo(() => {
+    const out: Record<string, string[]> = {}
+    for (const st of sets) {
+      const tpl = templates.find((x) => x.name === st.template)
+      if (!tpl) continue
+      out[st.name] = walkLayers([...tpl.front, ...tpl.back])
+        .filter((l) => l.type === 'value' || l.source.kind === 'formula')
+        .map((l) => l.name)
+    }
+    return out
+  }, [sets, templates])
   /** Le varianti del tavolo e quelle scelte per questa partita */
   const variants = source?.kind === 'table' ? (source.schema.variants ?? []) : []
   const picks = useMemo(
@@ -750,11 +764,11 @@ export default function TableView({
   const baseLayout = useMemo<GameLayout | null>(
     () =>
       editing
-        ? layoutTable(editing, players, sets, templates, seatName, seatColor)
+        ? layoutTable(editing, players, sets, templates, seatName, seatColor, project.file.variables)
         : !source
           ? null
           : source.kind === 'table' && tableSchema
-            ? layoutTable(tableSchema, players, sets, templates, seatName, seatColor)
+            ? layoutTable(tableSchema, players, sets, templates, seatName, seatColor, project.file.variables)
             : source.kind === 'setup'
               ? layoutSetup(source.setup, sets, templates, t('table.hand'))
               : layoutFree(t('table.hand')),
@@ -877,10 +891,11 @@ export default function TableView({
       hands: (seat) => layout.hands.filter((h) => h.seat === seat),
       random: (n) => Math.floor(Math.random() * n),
       seatName: (seat) => seatName(seat),
-      variable: (name) => projectVars[name]
+      variable: (name) => projectVars[name],
+      variant: (name) => isPicked(name, variants, choice)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, seatKey, projectVars])
+  }, [layout, seatKey, projectVars, choice])
   /**
    * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
@@ -6737,6 +6752,7 @@ export default function TableView({
                 selected={editSel}
                 cells={editCells}
                 sets={sets}
+                fields={calcFields}
                 names={cardNames}
                 onChange={changeSchema}
                 onArea={setEditArea}

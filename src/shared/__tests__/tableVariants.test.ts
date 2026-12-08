@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   cleanPicks,
+  computeLine,
+  hasVariants,
   effectiveTable,
   mergeEdited,
   parseWhenLine,
@@ -85,5 +87,55 @@ describe('table variants', () => {
       l.startsWith('deck produzioni') ? 'when "Esperta"' : undefined
     )
     expect(out).toContain('when "Esperta"\n  deck produzioni 236,0 name=produzioni')
+  })
+})
+
+describe('calcoli', () => {
+  const v = [
+    { name: 'Modalità', options: ['Base', 'Esperta'] },
+    { name: 'Mercato ridotto', options: [] }
+  ]
+  const ch = { players: 3, picks: { Modalità: 'Esperta', 'Mercato ridotto': true } }
+  it('computes braces, formulas and variant fields', () => {
+    expect(computeLine('supply cube:red 0,0 count={players * 3}', v, ch).text).toBe(
+      'supply cube:red 0,0 count=9'
+    )
+    expect(computeLine('hand "Mano" from=@d count==IF({players} = 2; 4; 3)', v, ch).text).toBe(
+      'hand "Mano" from=@d count=3'
+    )
+    expect(computeLine('deck E 0,0 where=modo={variant "Modalità"}', v, ch).text).toBe(
+      'deck E 0,0 where=modo=Esperta'
+    )
+    expect(
+      computeLine('  message "Si gioca {variant \\"Modalità\\"} in {players}"', v, ch).text
+    ).toBe('  message "Si gioca Esperta in {players}"')
+    expect(computeLine('count==IF({variant "Mercato ridotto"} = 1; 2; 5)', v, ch).text).toBe(
+      'count=2'
+    )
+    expect(computeLine('  if hand >= =MAX(2; {round})', v, ch).text).toBe(
+      '  if hand >= =MAX(2; {round})'
+    )
+    expect(hasVariants('supply x 0,0 count={players * 2}')).toBe(true)
+    expect(hasVariants('  message "{players}"')).toBe(false)
+  })
+  it('keeps the calculations when the editor writes the values back', () => {
+    const text =
+      'players 2-4\nsupply cube:red 0,0 count={players * 3}\nround max==IF({players} = 2; 6; 5)'
+    const choice = { players: 2, picks: {} }
+    expect(effectiveTable(text, choice).lines).toEqual([
+      'players 2-4',
+      'supply cube:red 0,0 count=6',
+      'round max=6'
+    ])
+    // invariato
+    expect(mergeEdited(text, choice, 'players 2-4\nsupply cube:red 0,0 count=6\nround max=6')).toBe(
+      text
+    )
+    // spostato: il calcolo resta
+    expect(
+      mergeEdited(text, choice, 'players 2-4\nsupply cube:red 10,5 count=6\nround max=6')
+    ).toBe(
+      'players 2-4\nsupply cube:red 10,5 count={players * 3}\nround max==IF({players} = 2; 6; 5)'
+    )
   })
 })

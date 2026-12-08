@@ -5037,6 +5037,9 @@ export const en = {
   'table.variantsHint': 'Variants of this game, chosen in the Game menu when a game starts',
   'table.flow.valueHint':
     'A number, or a calculation such as 6 + {round} (fields {round}, {players}, {seat}, {score}, {@counter}, project variables; a Stella formula after =)',
+  'table.flow.subject.variant': 'variant',
+  'table.flow.variantOn': 'is chosen',
+  'table.flow.variantOff': 'is not chosen',
   'table.flow.subject.placed': 'cards placed this step in',
   'table.flow.subject.empty': 'is empty',
   'table.flow.subject.counter': 'counter',
@@ -5212,8 +5215,9 @@ export const en = {
   'table.edit.split': 'Split into piles',
   'table.edit.where': 'Only the cards with',
   'table.edit.whereHint':
-    'The deck takes only the cards with this value in the column; another deck of the same set takes the others',
+    'The deck takes only the cards whose column (or calculated field: a value layer or a layer with a formula) passes the comparison; the value can be a calculation such as {players} or {variant "Mode"}; another deck of the same set takes the others',
   'table.edit.whereAll': '(all the cards)',
+  'table.edit.whereField': 'calculated',
   'table.edit.whereValue': 'value',
   'table.edit.with': 'Also shuffle in:',
   'table.edit.withHint': 'The cards of these sets go in the same deck',

@@ -12,6 +12,13 @@
 // `variant` e `when`, rientrate come se fossero fuori dal blocco. L'editor lavora su quel testo e,
 // quando salva, mergeEdited rimette le righe nei loro blocchi e lascia come sono quelle degli altri
 // casi.
+//
+// Al posto di un numero si può scrivere un calcolo, fuori dalle virgolette: `count={players * 3}`,
+// `count==IF({players} = 2; 4; 3)` (una formula di Stella dopo `=`), e `{variant "Modalità"}` dà la
+// voce scelta (1 o 0 per un interruttore), anche nei testi. Il testo effettivo ha i valori al loro
+// posto; mergeEdited rimette i calcoli dove l'editor ha lasciato il loro valore.
+
+import { evaluateFormula } from './model/formula'
 
 export interface TableVariant {
   name: string
@@ -163,6 +170,142 @@ export function cleanPicks(
   return out
 }
 
+/** Un calcolo sostituito in una riga: dove sta il valore nel testo calcolato, cosa c'era scritto */
+export interface ComputedPart {
+  at: number
+  orig: string
+  value: string
+}
+
+const VARIANT_FIELD = /^\s*variant\s+(?:\\?"((?:[^"\\])*)\\?"|(.+?))\s*$/i
+
+/** La voce scelta di una variante (1 o 0 per un interruttore); null se non c'è */
+export function variantValue(
+  name: string,
+  variants: TableVariant[],
+  choice: VariantChoice
+): string | null {
+  const v = variants.find((x) => x.name.toLowerCase() === name.trim().toLowerCase())
+  if (!v) return null
+  const p = choice.picks[v.name] ?? (v.options.length ? v.options[0] : false)
+  return v.options.length ? String(p) : p === true ? '1' : '0'
+}
+
+const isNumber = (x: string): boolean => x.trim() !== '' && Number.isFinite(Number(x))
+
+/**
+ * Una riga con i calcoli fatti: `{…}` con `players` o `variant "…"` dentro (fuori dalle virgolette;
+ * `{variant "…"}` anche nei testi) e `chiave==formula`. Quello che non si calcola resta com'è.
+ */
+export function computeLine(
+  line: string,
+  variants: TableVariant[],
+  choice: VariantChoice
+): { text: string; parts: ComputedPart[] } {
+  const parts: ComputedPart[] = []
+  if (!line.includes('{') && !line.includes('==')) return { text: line, parts }
+  /** Il valore di un campo tra graffe; `operand` lo scrive come pezzo di una formula */
+  const field = (inner: string, operand: boolean): string | null => {
+    const vm = VARIANT_FIELD.exec(inner)
+    if (vm) {
+      const v = variantValue(vm[1] ?? vm[2], variants, choice)
+      if (v === null) return null
+      return operand && !isNumber(v) ? JSON.stringify(v) : v
+    }
+    if (!/\bplayers\b/i.test(inner)) return null
+    const expr = inner.replace(/\bplayers\b/gi, String(choice.players))
+    if (operand && /^\s*\d+\s*$/.test(expr)) return expr.trim()
+    const r = evaluateFormula('=' + expr, {})
+    return !r.error && !r.missing.length && isNumber(r.value) ? r.value : null
+  }
+  let out = ''
+  let inQ = false
+  let i = 0
+  while (i < line.length) {
+    const ch = line[i]
+    if (ch === '"' && line[i - 1] !== '\\') {
+      inQ = !inQ
+      out += ch
+      i++
+      continue
+    }
+    if (ch === '{') {
+      const end = line.indexOf('}', i)
+      const inner = end < 0 ? '' : line.slice(i + 1, end)
+      if (end > 0 && !inner.includes('{') && (!inQ || VARIANT_FIELD.test(inner))) {
+        const v = field(inner, false)
+        if (v !== null) {
+          parts.push({ at: out.length, orig: line.slice(i, end + 1), value: v })
+          out += v
+          i = end + 1
+          continue
+        }
+      }
+    }
+    // chiave==formula: la formula arriva fino al primo spazio fuori da parentesi e virgolette
+    if (!inQ && ch === '=' && line[i + 1] === '=' && /[A-Za-z]$/.test(out)) {
+      let j = i + 1
+      let depth = 0
+      let q = false
+      while (j < line.length) {
+        const c = line[j]
+        if (c === '"') q = !q
+        else if (!q && c === '(') depth++
+        else if (!q && c === ')') depth--
+        else if (!q && depth <= 0 && /\s/.test(c)) break
+        j++
+      }
+      const formula = line.slice(i + 1, j)
+      let ok = true
+      const body = formula.replace(/\{([^{}]*)\}/g, (all, inner: string) => {
+        const v = field(inner, true)
+        if (v === null) ok = false
+        return v ?? all
+      })
+      const r = ok ? evaluateFormula(body, {}) : null
+      if (r && !r.error && !r.missing.length && r.value !== '') {
+        out += '='
+        parts.push({ at: out.length, orig: formula, value: r.value })
+        out += r.value
+        i = j
+        continue
+      }
+    }
+    out += ch
+    i++
+  }
+  return { text: out, parts }
+}
+
+/** Una riga riscritta dall'editor con i calcoli rimessi dove è rimasto il loro valore */
+export function restoreComputed(edited: string, computed: string, parts: ComputedPart[]): string {
+  let out = edited
+  let from = 0
+  for (const p of parts) {
+    // il valore si cerca con il testo che lo precede (fino a 12 caratteri, poi meno)
+    let use = computed.slice(Math.max(0, p.at - 12), p.at)
+    let k = -1
+    while (use.length) {
+      k = out.indexOf(use + p.value, from)
+      if (k >= 0) break
+      use = use.slice(1)
+    }
+    if (k < 0) continue
+    const at = k + use.length
+    const next = out[at + p.value.length]
+    if (next && /[\p{L}\p{N}_.]/u.test(next)) continue
+    out = out.slice(0, at) + p.orig + out.slice(at + p.value.length)
+    from = at + p.orig.length
+  }
+  return out
+}
+
+/** Il numero minimo di giocatori scritto nel file (1 se non c'è) */
+const minPlayers = (text: string): number => {
+  const m = /^\s*players\s+(\d+)/im.exec(text)
+  return m ? Number(m[1]) : 1
+}
+
 /** Una riga del file, letta con i blocchi */
 interface SourceLine {
   /** Il testo della riga senza la rientranza dei blocchi `when` che la contengono */
@@ -207,8 +350,10 @@ function readLines(text: string): SourceLine[] {
 export function effectiveTable(
   text: string,
   choice: VariantChoice | 'all'
-): { lines: string[]; source: number[]; cut: number[] } {
+): { lines: string[]; source: number[]; cut: number[]; parts: ComputedPart[][] } {
   const variants = variantsOf(text)
+  const calc: VariantChoice =
+    choice === 'all' ? { players: minPlayers(text), picks: defaultPicks(variants) } : choice
   const all = text.split('\n')
   const read = readLines(text)
   const holds = new Map<number, boolean>()
@@ -222,19 +367,25 @@ export function effectiveTable(
   const lines: string[] = []
   const source: number[] = []
   const cut: number[] = []
+  const parts: ComputedPart[][] = []
   read.forEach((l, i) => {
     if (l.kind === 'when' || l.kind === 'variant') return
     if (!active(l.path)) return
-    lines.push(l.text)
+    const c = computeLine(l.text, variants, calc)
+    lines.push(c.text)
+    parts.push(c.parts)
     source.push(i)
     cut.push(l.cut)
   })
-  return { lines, source, cut }
+  return { lines, source, cut, parts }
 }
 
-/** Il file ha varianti o blocchi `when`? */
+/** Il file ha varianti, blocchi `when` o calcoli da fare prima di leggerlo? */
 export function hasVariants(text: string): boolean {
-  return text.split('\n').some((l) => head(l) === 'variant' || head(l) === 'when')
+  const lines = text.split('\n')
+  if (lines.some((l) => head(l) === 'variant' || head(l) === 'when')) return true
+  const probe: VariantChoice = { players: 2, picks: {} }
+  return lines.some((l) => computeLine(l, [], probe).parts.length > 0)
 }
 
 const key = (l: string): string => l.trim().replace(/\s+/g, ' ')
@@ -257,6 +408,9 @@ export function mergeEdited(
   const read = readLines(text)
   const eff = effectiveTable(text, choice)
   const effSet = new Set(eff.source)
+  /** Il testo calcolato di ogni riga attiva, e i suoi calcoli */
+  const comp = new Map<number, { text: string; parts: ComputedPart[] }>()
+  eff.source.forEach((s, k) => comp.set(s, { text: eff.lines[k], parts: eff.parts[k] }))
   const next = edited.split('\n')
   // ogni riga nuova ritrova (se può) la sua riga del file
   const match = new Map<number, number>()
@@ -265,7 +419,9 @@ export function mergeEdited(
     next.forEach((l, i) => {
       if (match.has(i) || !l.trim()) return
       const want = pass(l)
-      const j = eff.source.find((s) => !used.has(s) && read[s].kind === 'line' && pass(read[s].text) === want)
+      const j = eff.source.find(
+        (s) => !used.has(s) && read[s].kind === 'line' && pass(comp.get(s)!.text) === want
+      )
       if (j === undefined) return
       match.set(i, j)
       used.add(j)
@@ -306,7 +462,18 @@ export function mergeEdited(
       path = []
       if (wanted) extra = wanted
     }
-    entries.push({ text: l, path, ...(extra ? { extra } : {}) })
+    // una riga che l'editor non ha cambiato torna com'era scritta, coi calcoli; una cambiata
+    // riprende i calcoli il cui valore è rimasto
+    let line = l
+    if (s !== undefined) {
+      const c = comp.get(s)!
+      if (c.parts.length)
+        line =
+          key(l) === key(c.text)
+            ? /^\s*/.exec(l)![0] + read[s].text.trim()
+            : restoreComputed(l, c.text, c.parts)
+    }
+    entries.push({ text: line, path, ...(extra ? { extra } : {}) })
     lastPath = path
     if (s !== undefined) pushKept(s)
   })

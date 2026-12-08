@@ -12,7 +12,9 @@ import type { SnapGrid } from '../../../shared/tableGrid'
 import type { LoadedSet, ProjectNote } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { Setup } from '../../../shared/model/setup'
-import { rowToCard } from '../../../shared/model/bind'
+import { cardFields, rowToCard } from '../../../shared/model/bind'
+import { walkLayers } from '../../../shared/model/normalize'
+import type { Variables } from '../../../shared/model/variables'
 import { DIE_ROWS, dieOf } from '../../../shared/model/dice'
 import {
   anatomyCardSource,
@@ -47,7 +49,8 @@ import {
   type TableArea,
   type TableButton,
   type TableToken,
-  type TableSchema
+  type TableSchema,
+  type WhereOp
 } from '../../../shared/tableSchema'
 import {
   DECK_LAYERS,
@@ -68,7 +71,11 @@ export type TableSource = {
   doc: string
   /** Quale schema della preparazione nel documento, da 0; 0 per i tavoli */
   index: number
-} & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema; text: string } | { kind: 'free' })
+} & (
+  | { kind: 'setup'; setup: Setup }
+  | { kind: 'table'; schema: TableSchema; text: string }
+  | { kind: 'free' }
+)
 
 /** Corpo delle didascalie in mm, come in un documento a 11 pt */
 export const TABLE_FONT = 3.4
@@ -360,24 +367,62 @@ export function tokenInit(
 }
 
 /**
- * Le righe (da 1) di ogni set che hanno quel valore nella colonna (senza badare alle maiuscole);
- * i set senza la colonna non ci sono, e il mazzo ne prende tutte le carte
+ * Le righe (da 1) di ogni set che passano il confronto con la colonna, o con un campo calcolato del
+ * template (un livello valore o con una formula): `=` e `!=` senza badare alle maiuscole, gli altri
+ * sui numeri (il primo numero del testo). I set senza la colonna né il campo non ci sono, e il mazzo
+ * ne prende tutte le carte.
  */
 export function whereRows(
   names: string[],
-  where: { column: string; value: string },
-  sets: LoadedSet[]
+  where: { column: string; value: string; op?: WhereOp },
+  sets: LoadedSet[],
+  templates: Template[] = [],
+  variables?: Variables
 ): Record<string, number[]> {
   const out: Record<string, number[]> = {}
   const norm = (x: string): string => x.trim().toLowerCase()
+  const num = (x: string): number => {
+    const m = /-?\d+(?:[.,]\d+)?/.exec(x)
+    return m ? Number(m[0].replace(',', '.')) : NaN
+  }
+  const op = where.op ?? '='
+  const passes = (cell: string): boolean => {
+    if (op === '=' || op === '!=') {
+      const same =
+        norm(cell) === norm(where.value) ||
+        (Number.isFinite(num(where.value)) &&
+          /^\s*-?[\d.,]+\s*$/.test(where.value) &&
+          num(cell) === num(where.value) &&
+          /^\s*-?[\d.,]+\s*$/.test(cell))
+      return op === '=' ? same : !same
+    }
+    const a = num(cell)
+    const b = num(where.value)
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return false
+    return op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : a >= b
+  }
   for (const name of names) {
-    const data = sets.find((x) => x.name === name)?.data
-    const col = data?.headers.findIndex((h) => norm(h) === norm(where.column)) ?? -1
+    const set = sets.find((x) => x.name === name)
+    const data = set?.data
+    if (!data) continue
+    const col = data.headers.findIndex((h) => norm(h) === norm(where.column))
+    let read: ((row: string[]) => string) | null = col >= 0 ? (row) => row[col] ?? '' : null
+    if (!read) {
+      // un campo calcolato: un livello del template con quel nome
+      const tpl = templates.find((t) => t.name === set.template)
+      const layer = tpl
+        ? walkLayers([...tpl.front, ...tpl.back]).find((l) => norm(l.name) === norm(where.column))
+        : undefined
+      if (tpl && layer) {
+        const key = layer.name
+        read = (row) => cardFields(tpl, rowToCard(data.headers, row), variables)[key] ?? ''
+      }
+    }
     // un set senza quella colonna (mescolato con `with`) dà tutte le sue carte
-    if (!data || col < 0) continue
+    if (!read) continue
     out[name] = []
     data.rows.forEach((row, i) => {
-      if (norm(row[col] ?? '') === norm(where.value)) out[name].push(i + 1)
+      if (passes(read!(row))) out[name].push(i + 1)
     })
   }
   return out
@@ -535,7 +580,8 @@ export function layoutTable(
   sets: LoadedSet[],
   templates: Template[],
   seatLabel: (seat: number) => string,
-  seatColor?: (seat: number) => string
+  seatColor?: (seat: number) => string,
+  variables?: Variables
 ): GameLayout {
   const out: GameLayout = {
     inits: [],
@@ -676,7 +722,17 @@ export function layoutTable(
           ? { stack: true }
           : {}),
         ...(ex?.with?.length ? { with: ex.with } : {}),
-        ...(ex?.where ? { rows: whereRows([p.card.set, ...(ex.with ?? [])], ex.where, sets) } : {}),
+        ...(ex?.where
+          ? {
+              rows: whereRows(
+                [p.card.set, ...(ex.with ?? [])],
+                ex.where,
+                sets,
+                templates,
+                variables
+              )
+            }
+          : {}),
         x: p.x + dx,
         y: p.y + dy,
         ...(p.name ? { name: nameOf(p.name) } : {})

@@ -90,7 +90,8 @@ const SUBJECTS: AutoCond['subject'][] = [
   'placed',
   'empty',
   'counter',
-  'score'
+  'score',
+  'variant'
 ]
 
 export default function FlowPanel({
@@ -425,8 +426,7 @@ export default function FlowPanel({
                 onChange={(v) => {
                   const subject = v as NonNullable<LineForm['subject']>
                   // un soggetto che vuole un posto parte dal primo, così la riga resta valida
-                  const ref =
-                    COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
+                  const ref = COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
                   change({ subject, ref })
                 }}
               />
@@ -439,25 +439,55 @@ export default function FlowPanel({
                   onChange={(v) => change({ name: v || undefined })}
                 />
               )}
-              {f.subject !== 'empty' && (
-                <>
-                  <Pick
-                    value={f.cmp ?? '>'}
-                    options={CMPS.map((x) => ({ value: x, label: x }))}
-                    onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
-                  />
-                  <Text
-                    width={110}
-                    value={f.expr ?? String(f.value ?? 0)}
-                    title={t('table.flow.valueHint')}
-                    onCommit={(v) => {
-                      const n = Number(v.trim())
-                      if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
-                      else if (v.trim()) change({ value: 0, expr: v.trim() })
-                      else change({ value: 0, expr: undefined })
-                    }}
-                  />
-                </>
+              {f.subject === 'variant' && (
+                <Pick
+                  value={f.name ?? ''}
+                  options={(schema.variants ?? []).flatMap((x) =>
+                    (x.options.length ? x.options : [x.name]).map((o) => ({
+                      value: o,
+                      label: x.options.length ? `${x.name}: ${o}` : o
+                    }))
+                  )}
+                  empty="—"
+                  onChange={(v) => change({ name: v || undefined })}
+                />
+              )}
+              {f.subject === 'variant' ? (
+                <Pick
+                  value={f.cmp === '=' && f.value === 0 ? 'off' : 'on'}
+                  options={[
+                    { value: 'on', label: t('table.flow.variantOn') },
+                    { value: 'off', label: t('table.flow.variantOff') }
+                  ]}
+                  onChange={(v) =>
+                    change(
+                      v === 'off'
+                        ? { cmp: '=', value: 0, expr: undefined }
+                        : { cmp: '>', value: 0, expr: undefined }
+                    )
+                  }
+                />
+              ) : (
+                f.subject !== 'empty' && (
+                  <>
+                    <Pick
+                      value={f.cmp ?? '>'}
+                      options={CMPS.map((x) => ({ value: x, label: x }))}
+                      onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
+                    />
+                    <Text
+                      width={110}
+                      value={f.expr ?? String(f.value ?? 0)}
+                      title={t('table.flow.valueHint')}
+                      onCommit={(v) => {
+                        const n = Number(v.trim())
+                        if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
+                        else if (v.trim()) change({ value: 0, expr: v.trim() })
+                        else change({ value: 0, expr: undefined })
+                      }}
+                    />
+                  </>
+                )
               )}
             </>
           )

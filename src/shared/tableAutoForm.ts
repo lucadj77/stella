@@ -146,8 +146,13 @@ export function formLine(f: LineForm): string {
     case 'if':
       parts.push('if', f.subject ?? 'round')
       if (f.subject && COND_REF.includes(f.subject)) parts.push(at(f.ref) || '@')
-      if (f.subject === 'score' && f.name) parts.push(q(f.name))
-      if (f.subject !== 'empty') parts.push(f.cmp ?? '>', f.expr ?? String(f.value ?? 0))
+      if ((f.subject === 'score' || f.subject === 'variant') && f.name) parts.push(q(f.name))
+      // `if variant "X"` basta da solo: vale se è scelta
+      if (
+        f.subject !== 'empty' &&
+        !(f.subject === 'variant' && (f.cmp ?? '>') === '>' && !f.expr && !f.value)
+      )
+        parts.push(f.cmp ?? '>', f.expr ?? String(f.value ?? 0))
       break
     case 'refill':
       parts.push('refill', at(f.ref) || '@')

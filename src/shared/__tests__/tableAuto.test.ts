@@ -166,6 +166,14 @@ describe('running automations', () => {
       'hand:0:Hand'
     ])
   })
+  it('checks the variants chosen for the game', () => {
+    const s: TableState = { nextId: 10, pieces: [], players: 2 }
+    const w: AutoWorld = { ...world, variant: (n) => n === 'Esperta' }
+    expect(runAutomation(auto(['if variant "Esperta"', 'log "x"']), s, w, 0)).not.toBeNull()
+    expect(runAutomation(auto(['if variant "Base"', 'log "x"']), s, w, 0)).toBeNull()
+    expect(runAutomation(auto(['if variant "Base" = 0', 'log "x"']), s, w, 0)).not.toBeNull()
+    expect(parseAutoLine(newAutomation('x'), 'if variant')).toBe(false)
+  })
   it('replays the automation as one action', () => {
     const s: TableState = { nextId: 10, pieces: [card('d', 80, 0, [1, 2, 3, 4], { name: 'deck' })] }
     const run = runAutomation(auto(['refill @market from=@deck']), s, world, 0)!

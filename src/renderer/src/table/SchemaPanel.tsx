@@ -10,7 +10,8 @@ import {
   type CellRule,
   type HandOthers,
   type TableArea,
-  type TableSchema
+  type TableSchema,
+  type WhereOp
 } from '../../../shared/tableSchema'
 import { useI18n } from '../i18n/context'
 import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
@@ -442,6 +443,7 @@ export default function SchemaPanel({
   selected,
   cells,
   sets,
+  fields = {},
   names,
   onChange,
   onArea,
@@ -455,6 +457,8 @@ export default function SchemaPanel({
   /** Le caselle scelte della griglia scelta, da 0 */
   cells: { row: number; col: number }[]
   sets: LoadedSet[]
+  /** I campi calcolati (livelli del template) di ogni set, per `where=` */
+  fields?: Record<string, string[]>
   /** Le carte di ogni set, per riga, per scegliere i pezzi */
   names: Record<string, string[]>
   onChange(s: TableSchema): void
@@ -1047,28 +1051,63 @@ export default function SchemaPanel({
                     onChange={(e) =>
                       setExtra((x) => {
                         x.where = e.target.value
-                          ? { column: e.target.value, value: x.where?.value ?? '' }
+                          ? { ...x.where, column: e.target.value, value: x.where?.value ?? '' }
                           : undefined
                       })
                     }
                   >
                     <option value="">{t('table.edit.whereAll')}</option>
-                    {(sets.find((x) => x.name === setOf(it.card))?.data?.headers ?? [])
-                      .filter((h) => h.trim())
-                      .map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
+                    {(() => {
+                      const set = setOf(it.card)
+                      const cols = (sets.find((x) => x.name === set)?.data?.headers ?? []).filter(
+                        (h) => h.trim()
+                      )
+                      const low = new Set(cols.map((c) => c.toLowerCase()))
+                      const calc = (fields[set] ?? []).filter((f) => !low.has(f.toLowerCase()))
+                      const now = extra.where?.column
+                      const lost =
+                        now && !low.has(now.toLowerCase()) && !calc.some((f) => f === now)
+                          ? [now]
+                          : []
+                      return [
+                        ...cols.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        )),
+                        ...[...calc, ...lost].map((h) => (
+                          <option key={`f:${h}`} value={h}>
+                            {`${h} (${t('table.edit.whereField')})`}
+                          </option>
+                        ))
+                      ]
+                    })()}
                   </select>
                   {extra.where && (
-                    <Field
-                      value={extra.where.value}
-                      placeholder={t('table.edit.whereValue')}
-                      onCommit={(v) =>
-                        setExtra((x) => (x.where = { column: x.where!.column, value: v.trim() }))
-                      }
-                    />
+                    <>
+                      <select
+                        value={extra.where.op ?? '='}
+                        onChange={(e) =>
+                          setExtra((x) => {
+                            const op = e.target.value as WhereOp
+                            x.where = { ...x.where!, op: op === '=' ? undefined : op }
+                          })
+                        }
+                      >
+                        {(['=', '!=', '<', '<=', '>', '>='] as WhereOp[]).map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                      <Field
+                        value={extra.where.value}
+                        placeholder={t('table.edit.whereValue')}
+                        onCommit={(v) =>
+                          setExtra((x) => (x.where = { ...x.where!, value: v.trim() }))
+                        }
+                      />
+                    </>
                   )}
                 </label>
                 <div className="table-edit-with" title={t('table.edit.withHint')}>

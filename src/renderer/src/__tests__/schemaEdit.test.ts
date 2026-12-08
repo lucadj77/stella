@@ -7,7 +7,8 @@ import {
   pasteElement,
   removeElement
 } from '../table/schemaEdit'
-import { accepts, replaceTableBlock } from '../table/start'
+import { accepts, replaceTableBlock, whereRows } from '../table/start'
+import { normalizeTemplate } from '../../../shared/model/normalize'
 
 const parse = (text: string): ReturnType<typeof parseTableSchema> => {
   const lines = text.split('\n')
@@ -110,5 +111,44 @@ describe('accepts with tags', () => {
   it('no tags: anything', () => {
     expect(accepts(anyRule(), { set: 'Cards', row: 1 })).toBe(true)
     expect(accepts({ ...anyRule(), accepts: ['Other'] }, { set: 'Cards', row: 1 })).toBe(false)
+  })
+})
+
+describe('where= with comparisons and calculated fields', () => {
+  const set = {
+    name: 'prod',
+    template: 'card',
+    data: {
+      name: 'prod',
+      headers: ['nome', 'giocatori', 'costo'],
+      rows: [
+        ['A', '2', '1'],
+        ['B', '3', '2'],
+        ['C', '4', '3']
+      ]
+    }
+  }
+  const tpl = normalizeTemplate({
+    name: 'card',
+    front: [
+      { type: 'value', name: 'doppio', source: { kind: 'formula', expr: '={costo} * 2' } }
+    ],
+    back: []
+  })
+  it('compares columns and template fields', () => {
+    expect(whereRows(['prod'], { column: 'giocatori', op: '<=', value: '3' }, [set])).toEqual({
+      prod: [1, 2]
+    })
+    expect(whereRows(['prod'], { column: 'nome', op: '!=', value: 'b' }, [set])).toEqual({
+      prod: [1, 3]
+    })
+    expect(
+      whereRows(['prod'], { column: 'doppio', op: '>=', value: '4' }, [set], [tpl])
+    ).toEqual({ prod: [2, 3] })
+  })
+  it('writes the comparison back', () => {
+    const s = parse('deck prod 0,0 where=giocatori<=3')
+    expect(s.bad).toEqual([])
+    expect(schemaSource(s)).toContain('where=giocatori<=3')
   })
 })

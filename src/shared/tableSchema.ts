@@ -125,6 +125,9 @@ export interface TableSnap {
   label: string
 }
 
+/** Il confronto di `where=` */
+export type WhereOp = '=' | '!=' | '<' | '<=' | '>' | '>='
+
 /** Le opzioni del tavolo scritte su una riga dello schema della preparazione */
 export interface ItemExtra {
   /** Zona o carta che fa da casella: dove si aggancia ciò che accetta */
@@ -138,8 +141,11 @@ export interface ItemExtra {
   stack?: boolean
   /** Il mazzo, dopo i fill, si divide in tanti mazzetti quasi uguali, affiancati (split=N) */
   split?: number
-  /** Il mazzo prende solo le carte con quel valore nella colonna (where=colonna=valore) */
-  where?: { column: string; value: string }
+  /**
+   * Il mazzo prende solo le carte con quel valore nella colonna o nel campo calcolato
+   * (where=colonna=valore; anche `!=`, `<`, `<=`, `>`, `>=`)
+   */
+  where?: { column: string; value: string; op?: WhereOp }
   /** Altri set le cui carte si mescolano nel mazzo (with=set,set) */
   with?: string[]
 }
@@ -888,12 +894,13 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (head !== 'deck' || !/^\d+$/.test(value) || Number(value) < 2) ok = false
         else extra.split = Math.min(20, Number(value))
       } else if (k2 === 'where') {
-        const m = /^([^=]+)=(.*)$/.exec(value)
+        const m = /^([^=<>!]+)(<=|>=|!=|=|<|>)(.*)$/.exec(value)
         if (head !== 'deck' || !m) ok = false
         else
           extra.where = {
             column: decodeURIComponent(m[1]),
-            value: decodeURIComponent(m[2])
+            value: decodeURIComponent(m[3]),
+            ...(m[2] !== '=' ? { op: m[2] as WhereOp } : {})
           }
       } else if (k2 === 'with') {
         const list = value
@@ -1153,7 +1160,9 @@ function areaLines(a: TableArea): string[] {
     if (extra?.ordered) opts.push('shuffle=no')
     if (extra?.stack) opts.push('stack=yes')
     const enc = (x: string): string => encodeURIComponent(x).replace(/%2F/g, '/')
-    if (extra?.where) opts.push(`where=${enc(extra.where.column)}=${enc(extra.where.value)}`)
+    if (extra?.where) opts.push(
+        `where=${enc(extra.where.column)}${extra.where.op ?? '='}${enc(extra.where.value)}`
+      )
     if (extra?.with?.length) opts.push(`with=${extra.with.map(enc).join(',')}`)
     if (extra?.split) opts.push(`split=${extra.split}`)
     lines.push(setupLine(it) + (opts.length ? ` ${opts.join(' ')}` : ''))

@@ -65,9 +65,10 @@ type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 
 /** Una condizione: un numero letto dal tavolo confrontato con un altro */
 export interface AutoCond {
-  subject: 'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score'
+  subject:
+    'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score' | 'variant'
   ref?: string
-  /** score: la riga del foglio (manca = il totale) */
+  /** score: la riga del foglio (manca = il totale); variant: la voce o l'interruttore */
   label?: string
   cmp: Cmp
   value: number
@@ -183,12 +184,21 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       }
     }
     if (
-      !['empty', 'count', 'placed', 'round', 'hand', 'counter', 'players', 'score'].includes(
-        subject ?? ''
-      )
+      ![
+        'empty',
+        'count',
+        'placed',
+        'round',
+        'hand',
+        'counter',
+        'players',
+        'score',
+        'variant'
+      ].includes(subject ?? '')
     )
       return false
-    if (text !== undefined && subject !== 'score') return false
+    if (text !== undefined && subject !== 'score' && subject !== 'variant') return false
+    if (subject === 'variant' && !text?.trim()) return false
     a.conds.push({
       subject: subject as AutoCond['subject'],
       ...(ref ? { ref } : {}),
@@ -392,6 +402,8 @@ export interface AutoWorld {
   score?(s: TableState, seat: number, label?: string): number
   /** Il valore di una variabile del progetto (testo o valore), per `{nome}` nei testi */
   variable?(name: string): string | undefined
+  /** Una voce o un interruttore delle varianti scelto per questa partita */
+  variant?(name: string): boolean
 }
 
 /**
@@ -479,6 +491,8 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
       return s.turn?.round ?? 0
     case 'players':
       return s.players ?? 1
+    case 'variant':
+      return world.variant?.(c.label ?? '') ? 1 : 0
     case 'score':
       return seat === null ? 0 : (world.score?.(s, seat, c.label) ?? 0)
     case 'empty':
