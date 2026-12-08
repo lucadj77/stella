@@ -29,9 +29,14 @@ export interface NetGame {
   seats: { name: string; color: string }[]
   /** I colori fra cui sceglie chi entra (li decide l'amministratore) */
   palette?: string[]
+  /** I posti tenuti dall'amministratore per sé o per un bot: chi entra non li prende */
+  reserved?: Reserved
   start: TableState
   actions: TableAction[]
 }
+
+/** Posto (da 0) → chi lo tiene oltre agli ospiti: l'host stesso o un bot */
+export type Reserved = Record<number, 'host' | 'bot'>
 
 /** Quello che un ospite chiede all'host, oltre a entrare */
 export type NetRequest =
@@ -57,10 +62,24 @@ export type NetHostEvent =
   | { type: 'request'; from: NetPerson; request: NetRequest }
 
 /** Il primo posto libero, se c'è; se no si guarda soltanto */
-export function freeRole(people: NetPerson[], players: number, except?: string): NetRole {
-  const taken = new Set(people.filter((p) => p.id !== except).map((p) => p.role))
-  for (let n = 0; n < players; n++) if (!taken.has(n)) return n
+export function freeRole(
+  people: NetPerson[],
+  players: number,
+  except?: string,
+  reserved: Reserved = {}
+): NetRole {
+  for (let n = 0; n < players; n++) if (seatFree(people, n, except, reserved)) return n
   return 'observer'
+}
+
+/** Un posto che nessun altro tiene: né un ospite, né l'host, né un bot */
+export function seatFree(
+  people: NetPerson[],
+  seat: number,
+  except?: string,
+  reserved: Reserved = {}
+): boolean {
+  return !reserved[seat] && !people.some((p) => p.id !== except && p.role === seat)
 }
 
 const clean = (s: unknown, max: number): string =>
@@ -80,10 +99,11 @@ const COLOR = /^#[0-9a-f]{6}$/i
 export function joinPerson(
   people: NetPerson[],
   players: number,
-  ask: { id?: string; name?: unknown; color?: unknown },
+  ask: { id?: string; name?: unknown; color?: unknown; role?: unknown },
   newId: () => string,
   /** Con una tavolozza, un colore fuori da lei diventa il primo libero */
-  palette?: string[]
+  palette?: string[],
+  reserved: Reserved = {}
 ): { people: NetPerson[]; person: NetPerson } {
   const old = ask.id ? people.find((p) => p.id === ask.id) : undefined
   const name = clean(ask.name, 40) || old?.name || 'Guest'
@@ -93,17 +113,25 @@ export function joinPerson(
     const taken = new Set(people.filter((p) => p.id !== old?.id).map((p) => p.color))
     color = palette.find((c) => !taken.has(c)) ?? palette[0]
   }
+  // il posto chiesto, se è libero; osservatore se lo chiede; se no il primo libero
+  const r = ask.role
+  const role: NetRole =
+    r === 'observer'
+      ? 'observer'
+      : typeof r === 'number' &&
+          Number.isInteger(r) &&
+          r >= 0 &&
+          r < players &&
+          seatFree(people, r, old?.id, reserved)
+        ? r
+        : old && (old.role === 'observer' || seatFree(people, old.role as number, old.id, reserved))
+          ? old.role
+          : freeRole(people, players, old?.id, reserved)
   if (old) {
-    const person = { ...old, name, color, online: true }
+    const person = { ...old, name, color, role, online: true }
     return { people: people.map((p) => (p.id === old.id ? person : p)), person }
   }
-  const person: NetPerson = {
-    id: newId(),
-    name,
-    color,
-    role: freeRole(people, players),
-    online: true
-  }
+  const person: NetPerson = { id: newId(), name, color, role, online: true }
   return { people: [...people, person], person }
 }
 
@@ -112,7 +140,8 @@ export function changePerson(
   people: NetPerson[],
   players: number,
   id: string,
-  change: { name?: unknown; color?: unknown; role?: unknown }
+  change: { name?: unknown; color?: unknown; role?: unknown },
+  reserved: Reserved = {}
 ): NetPerson[] {
   return people.map((p) => {
     if (p.id !== id) return p
@@ -127,7 +156,7 @@ export function changePerson(
       Number.isInteger(r) &&
       r >= 0 &&
       r < players &&
-      !people.some((q) => q.id !== id && q.role === r)
+      seatFree(people, r, id, reserved)
     )
       next.role = r
     return next

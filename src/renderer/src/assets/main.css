@@ -12325,3 +12325,49 @@ button.wide {
 .table-palette {
   max-width: none;
 }
+
+.table-custom {
+  display: inline-flex;
+  border-radius: 6px;
+}
+
+.table-custom.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.table-custom {
+  display: inline-flex;
+  border-radius: 6px;
+}
+
+.table-custom.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.guest-seats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.guest-seats label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* un pezzo mosso da altri (o da un'automazione, o dall'annulla) scivola al suo posto */
+.table-stage .table-piece.glide {
+  transition: transform 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-stage .table-piece.glide {
+    transition: none;
+  }
+}

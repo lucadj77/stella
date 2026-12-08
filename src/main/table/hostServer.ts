@@ -164,7 +164,13 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         hasGame: !!game,
         palette: game?.palette ?? null,
         // i colori già presi da chi è dentro
-        taken: people.map((p) => p.color)
+        taken: people.map((p) => p.color),
+        // i posti, per scegliere dove sedersi: chi li tiene
+        seats: Array.from({ length: players() }, (_, n) => ({
+          name: game?.seats[n]?.name ?? '',
+          color: game?.seats[n]?.color ?? '',
+          held: game?.reserved?.[n] ?? people.find((p) => p.role === n)?.name ?? null
+        }))
       })
       return
     }
@@ -175,8 +181,15 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       return
     }
     if (path === '/api/join' && req.method === 'POST') {
-      const body = (await readBody(req)) as { id?: string; name?: unknown; color?: unknown } | null
-      const r = joinPerson(people, players(), body ?? {}, () => randomUUID(), game?.palette)
+      const body = (await readBody(req)) as { id?: string; name?: unknown; color?: unknown; role?: unknown } | null
+      const r = joinPerson(
+        people,
+        players(),
+        body ?? {},
+        () => randomUUID(),
+        game?.palette,
+        game?.reserved
+      )
       people = r.people
       peopleChanged()
       json(res, 200, { person: r.person })
@@ -225,7 +238,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         return
       }
       if (request.kind === 'person') {
-        people = changePerson(people, players(), p.id, request)
+        people = changePerson(people, players(), p.id, request, game?.reserved)
         peopleChanged()
       } else if (
         p.role === 'observer' &&
@@ -264,6 +277,16 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     port,
     publish(g) {
       game = g
+      // chi sedeva in un posto che ora tiene l'host o un bot, o che non c'è più, guarda soltanto
+      const moved = people.map((p) =>
+        typeof p.role === 'number' && (p.role >= g.players || g.reserved?.[p.role])
+          ? { ...p, role: 'observer' as const }
+          : p
+      )
+      if (moved.some((p, i) => p !== people[i])) {
+        people = moved
+        peopleChanged()
+      }
       broadcast({ type: 'game', game: g })
     },
     notice(id, text) {
@@ -271,6 +294,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       else sendTo(id, { type: 'notice', text })
     },
     change(id, change) {
+      // l'host decide lui: i posti che tiene per sé o per i bot non lo fermano
       people = changePerson(people, players(), id, change)
       peopleChanged()
     },

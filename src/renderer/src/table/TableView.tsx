@@ -10,10 +10,17 @@ import {
   type AutoWorld,
   type Automation
 } from '../../../shared/tableAuto'
+import HexSwatch from './HexSwatch'
 import CodeText from './CodeText'
 import { TableIcon } from './icons'
 import TurnBar from './TurnBar'
-import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
+import {
+  flowPhases,
+  turnRights,
+  type TableFlow,
+  type TurnOp,
+  type TurnState
+} from '../../../shared/tableTurns'
 import { gridPath, snapToGrid } from '../../../shared/tableGrid'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
 import { scoreKey, scoreSheet, type ScoreSheet, type ScoreWorld } from '../../../shared/tableScore'
@@ -23,7 +30,8 @@ import {
   signature,
   type NetGame,
   type NetHostEvent,
-  type NetPerson
+  type NetPerson,
+  type Reserved
 } from '../../../shared/tableNet'
 import type { TableNetInfo } from '../../../shared/api'
 import { askChoice, askConfirm } from '../components/confirm'
@@ -359,11 +367,14 @@ const Piece = memo(function Piece({
   sets,
   templates,
   project,
-  writes
+  writes,
+  glide
 }: {
   piece: TablePiece
   x: number
   y: number
+  /** Scivola alla posizione nuova (le mosse che arrivano dagli altri, le automazioni, l'annulla) */
+  glide?: boolean
   selected: boolean
   rolled?: boolean
   eye?: Peeker | null
@@ -387,9 +398,9 @@ const Piece = memo(function Piece({
         : 0
   return (
     <g
-      className="table-piece"
+      className={glide ? 'table-piece glide' : 'table-piece'}
       data-piece={piece.id}
-      transform={`translate(${x} ${y}) rotate(${piece.rotate})`}
+      style={{ transform: `translate(${x}px, ${y}px) rotate(${piece.rotate}deg)` }}
     >
       {/* un dado appena tirato si scuote e si illumina */}
       <g className={rolled ? 'table-rolled' : undefined}>
@@ -965,6 +976,71 @@ export default function TableView({
   // ——— il tavolo in rete: questo computer fa da host ———
   const [hosting, setHosting] = useState<TableNetInfo | null>(null)
   const [netPeople, setNetPeople] = useState<NetPerson[]>([])
+  /** I posti che l'host tiene per sé o per un bot: chi entra non li prende */
+  const [reserved, setReserved] = useState<Reserved>({})
+  /** Chi tiene un posto: l'host, un bot, un ospite (id) o nessuno */
+  const seatHolder = (k: number): 'host' | 'bot' | string | null =>
+    reserved[k] ?? netPeople.find((p) => p.role === k)?.id ?? null
+  /** Mette nel posto l'host, un bot, un ospite o nessuno; chi c'era prima va a guardare */
+  const holdSeat = (k: number, who: 'host' | 'bot' | string | null): void => {
+    const before = seatHolder(k)
+    if (before === who) return
+    if (before && before !== 'host' && before !== 'bot')
+      window.api.tableNetChange(before, { role: 'observer' })
+    const next: Reserved = { ...reserved }
+    delete next[k]
+    if (before === 'host') setRole('admin')
+    if (who === 'host') {
+      // l'host siede in un posto solo
+      for (const [n, v] of Object.entries(next)) if (v === 'host') delete next[Number(n)]
+      next[k] = 'host'
+      setRole(k)
+    } else if (who === 'bot') next[k] = 'bot'
+    else if (who) window.api.tableNetChange(who, { role: k })
+    setReserved(next)
+  }
+  /** I posti che nessuno tiene */
+  const freeSeats = (): number[] =>
+    Array.from({ length: players }, (_, k) => k).filter((k) => !seatHolder(k))
+  /** L'inizio della partita aspetta il nuovo numero di posti, dopo aver tolto quelli liberi */
+  const startAfter = useRef<{ op: TurnOp; players: number } | null>(null)
+  /**
+   * L'inizio della partita in rete con posti liberi: si chiede se toglierli (chi siede passa ai primi
+   * posti) o aspettare che entri qualcuno
+   */
+  const startTurns = async (op: TurnOp): Promise<void> => {
+    const free = hosting && op.op === 'start' ? freeSeats() : []
+    if (!free.length) {
+      void runTurn({ type: 'turn', id: '', ...op })
+      return
+    }
+    const held = Array.from({ length: players }, (_, k) => k).filter((k) => !free.includes(k))
+    const min = range?.min ?? 1
+    const ok = await askConfirm({
+      title: t('table.net.freeSeats.title', { n: free.length }),
+      message:
+        held.length >= min
+          ? t('table.net.freeSeats.message', { n: held.length })
+          : t('table.net.freeSeats.tooFew', { n: min }),
+      ok: t('table.net.freeSeats.remove'),
+      cancel: t('table.net.freeSeats.wait')
+    })
+    if (!ok || held.length < min) return
+    // chi siede passa ai primi posti, nell'ordine
+    const nextReserved: Reserved = {}
+    const nextSeats = held.map((k) => seats[k] ?? { name: '', color: seatColor(k) })
+    held.forEach((k, i) => {
+      const h = seatHolder(k)
+      if (h === 'host' || h === 'bot') nextReserved[i] = h
+      else if (h) window.api.tableNetChange(h, { role: i })
+      if (h === 'host') setRole(i)
+    })
+    setReserved(nextReserved)
+    setSeats(nextSeats)
+    const first = op.op === 'start' && typeof op.first === 'number' ? op.first % held.length : 0
+    startAfter.current = { op: { ...op, first } as TurnOp, players: held.length }
+    newGame(game.source, held.length)
+  }
   const [netOpen, setNetOpen] = useState(false)
   const [netError, setNetError] = useState<string | null>(null)
   const [tunnelBusy, setTunnelBusy] = useState(false)
@@ -1010,6 +1086,7 @@ export default function TableView({
         color: seatColor(n)
       })),
       palette,
+      reserved,
       start,
       actions
     })
@@ -3861,6 +3938,15 @@ export default function TableView({
   const peekSize = peekCard ? pieceSize(peekCard, sets, templates) : null
 
   // le richieste degli ospiti (qui in fondo: usano undo e runChain)
+  // tolti i posti liberi la partita riparte con meno posti: allora si inizia davvero
+  const startPending = useEffectEvent((): void => {
+    const pending = startAfter.current
+    if (!pending || players !== pending.players || !state || actions.length) return
+    startAfter.current = null
+    const op = pending.op
+    void runTurn({ type: 'turn', id: '', ...op })
+  })
+  useEffect(() => startPending(), [state, players])
   const onNet = useEffectEvent((e: NetHostEvent): void => {
     if (e.type === 'people') {
       setNetPeople(e.people)
@@ -3975,19 +4061,13 @@ export default function TableView({
                       )
                     })}
                     {/* un colore fuori dalla tavolozza, solo per questo posto */}
-                    <label
-                      className={`table-swatch custom${palette.includes(seatColor(k)) ? '' : ' on'}`}
-                      title={t('table.colorCustom')}
-                      style={
-                        palette.includes(seatColor(k)) ? undefined : { background: seatColor(k) }
-                      }
-                    >
-                      <input
-                        type="color"
+                    <span className={`table-custom${palette.includes(seatColor(k)) ? '' : ' on'}`}>
+                      <HexSwatch
                         value={seatColor(k)}
-                        onChange={(e) => setSeatField(k, 'color', e.target.value)}
+                        title={t('table.colorCustom')}
+                        onChange={(c) => setSeatField(k, 'color', c)}
                       />
-                    </label>
+                    </span>
                   </span>
                 </div>
               ))}
@@ -4005,16 +4085,13 @@ export default function TableView({
                       onClick={() => setPalette(palette.filter((x) => x !== c))}
                     />
                   ))}
-                  <label className="table-swatch custom" title={t('table.paletteAdd')}>
-                    <input
-                      type="color"
-                      value="#888888"
-                      onChange={(e) => {
-                        const c = e.target.value.toLowerCase()
-                        if (!palette.includes(c)) setPalette([...palette, c])
-                      }}
+                  <span className="table-custom">
+                    <HexSwatch
+                      value=""
+                      title={t('table.paletteAdd')}
+                      onChange={(c) => !palette.includes(c) && setPalette([...palette, c])}
                     />
-                  </label>
+                  </span>
                   <button
                     onClick={() => setPalette(SEAT_COLORS)}
                     disabled={palette.join() === SEAT_COLORS.join()}
@@ -4308,6 +4385,54 @@ export default function TableView({
                 </button>
               )}
               {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}
+              <h4>{t('table.net.seats')}</h4>
+              <label className="table-net-count">
+                {t('table.players')}
+                <select
+                  value={players}
+                  disabled={!!state?.turn || actions.length > 0}
+                  title={actions.length ? t('table.net.countLocked') : undefined}
+                  onChange={(e) => newGame(game.source, Number(e.target.value))}
+                >
+                  {range &&
+                    Array.from({ length: range.max - range.min + 1 }, (_, i) => range.min + i).map(
+                      (n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      )
+                    )}
+                </select>
+              </label>
+              <ul className="table-net-people">
+                {Array.from({ length: players }, (_, k) => {
+                  const h = seatHolder(k)
+                  const guestHere = netPeople.find((p) => p.id === h)
+                  return (
+                    <li key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
+                      <span className="table-net-dot">●</span>
+                      <span className="table-score-seat">{t('table.seat', { n: k + 1 })}</span>
+                      <select value={h ?? ''} onChange={(e) => holdSeat(k, e.target.value || null)}>
+                        <option value="">{t('table.net.seatFree')}</option>
+                        <option value="host">{t('table.net.seatHost')}</option>
+                        <option value="bot">{t('table.net.seatBot')}</option>
+                        {netPeople
+                          .filter((p) => p.role !== 'admin')
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                              {p.online ? '' : ` (${t('table.net.offline')})`}
+                            </option>
+                          ))}
+                      </select>
+                      {guestHere && !guestHere.online && (
+                        <span className="muted">{t('table.net.offline')}</span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="muted">{t('table.net.seatsHint')}</p>
               <h4>{t('table.net.people')}</h4>
               {!netPeople.length && <p className="muted">{t('table.net.nobody')}</p>}
               <ul className="table-net-people">
@@ -4315,23 +4440,24 @@ export default function TableView({
                   <li key={p.id} style={{ '--seat': p.color } as React.CSSProperties}>
                     <span className={p.online ? 'table-net-on' : 'table-net-off'}>●</span>
                     <span className="table-score-seat">{p.name}</span>
-                    <select
-                      value={String(p.role)}
-                      onChange={(e) => {
-                        const v = e.target.value
-                        window.api.tableNetChange(p.id, {
-                          role: v === 'admin' || v === 'observer' ? v : Number(v)
-                        })
-                      }}
-                    >
-                      {Array.from({ length: players }, (_, k) => (
-                        <option key={k} value={k}>
-                          {t('table.seat', { n: k + 1 })}
-                        </option>
-                      ))}
-                      <option value="observer">{t('table.observer')}</option>
-                      <option value="admin">{t('table.admin')}</option>
-                    </select>
+                    <span className="muted">
+                      {typeof p.role === 'number'
+                        ? t('table.seat', { n: p.role + 1 })
+                        : t(p.role === 'admin' ? 'table.admin' : 'table.observer')}
+                    </span>
+                    {typeof p.role !== 'number' && (
+                      <select
+                        value={p.role}
+                        onChange={(e) =>
+                          window.api.tableNetChange(p.id, {
+                            role: e.target.value as 'admin' | 'observer'
+                          })
+                        }
+                      >
+                        <option value="observer">{t('table.observer')}</option>
+                        <option value="admin">{t('table.admin')}</option>
+                      </select>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -4744,7 +4870,7 @@ export default function TableView({
               disabled={observer || replayAt !== null}
               seatName={seatName}
               seatColor={seatColor}
-              onAct={(op) => void runTurn({ type: 'turn', id: '', ...op })}
+              onAct={(op) => void startTurns(op)}
             />
           )}
           <div
@@ -4924,6 +5050,7 @@ export default function TableView({
                             }
                             x={moving ? p.x + drag!.x - lead.x : shown.x}
                             y={moving ? p.y + drag!.y - lead.y : shown.y}
+                            glide={!moving}
                             selected={selected.includes(p.id) || stackHot === p.id}
                             rolled={rolled.ids.includes(p.id)}
                             eye={eyes.get(p.id) ?? null}

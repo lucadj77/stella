@@ -87,6 +87,12 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
   /** I colori che l'amministratore lascia scegliere, e quelli già presi */
   const [palette, setPalette] = useState<string[]>(SEAT_COLORS)
   const [taken, setTaken] = useState<string[]>([])
+  /** I posti del tavolo e chi li tiene (null = libero) */
+  const [seatList, setSeatList] = useState<{ name: string; color: string; held: string | null }[]>(
+    []
+  )
+  /** Il posto scelto: un numero da 0, o osservatore; null = il primo libero */
+  const [want, setWant] = useState<number | 'observer' | null>(null)
   const source = useRef<EventSource | null>(null)
 
   useEffect(() => {
@@ -98,6 +104,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
         const used: string[] = Array.isArray(h.taken) ? h.taken : []
         setPalette(pal)
         setTaken(used)
+        if (Array.isArray(h.seats)) setSeatList(h.seats)
         // un colore fuori dalla tavolozza o già preso diventa il primo libero
         setMe((m) =>
           pal.includes(m.color) && (!used.includes(m.color) || m.id)
@@ -116,7 +123,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
       const r = await fetch(`${host}/api/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(me)
+        body: JSON.stringify({ ...me, ...(want !== null ? { role: want } : {}) })
       })
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       const person: NetPerson = (await r.json()).person
@@ -229,6 +236,44 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
           ))}
         </div>
       </div>
+      {seatList.length > 0 && (
+        <fieldset className="guest-seats">
+          <legend>{t('table.guest.seat')}</legend>
+          {seatList.map((st, k) => {
+            const held =
+              st.held === 'host'
+                ? t('table.guest.seatHost')
+                : st.held === 'bot'
+                  ? t('table.guest.seatBot')
+                  : st.held
+            // il primo posto libero è quello proposto
+            const first = seatList.findIndex((x) => !x.held)
+            const chosen = want === k || (want === null && k === first)
+            return (
+              <label key={k} className={held ? 'muted' : undefined}>
+                <input
+                  type="radio"
+                  name="seat"
+                  disabled={!!held}
+                  checked={chosen && !held}
+                  onChange={() => setWant(k)}
+                />
+                {st.name || t('table.seat', { n: k + 1 })}
+                {held && ` · ${t('table.guest.seatTaken', { name: held })}`}
+              </label>
+            )
+          })}
+          <label>
+            <input
+              type="radio"
+              name="seat"
+              checked={want === 'observer' || (want === null && seatList.every((x) => x.held))}
+              onChange={() => setWant('observer')}
+            />
+            {t('table.guest.observer')}
+          </label>
+        </fieldset>
+      )}
       <button className="primary" disabled={!me.name.trim() || phase === 'loading'}>
         {phase === 'loading' ? t('table.guest.loading') : t('table.guest.join')}
       </button>
