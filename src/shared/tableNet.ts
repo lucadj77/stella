@@ -51,6 +51,8 @@ export interface NetLogLine {
   by?: string
   /** Riga dei turni (senza il colore di chi muove) */
   turn?: boolean
+  /** Una nota (la scheda Note mostra solo queste) */
+  note?: boolean
   text: string
 }
 

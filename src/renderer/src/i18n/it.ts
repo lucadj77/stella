@@ -4641,6 +4641,9 @@ export const it: Record<MessageKey, string> = {
   'table.newGameHint': 'Prepara di nuovo il tavolo con un nuovo mescolamento',
   'table.game.menu': 'Partita',
   'table.pieceMenu': 'Comandi del pezzo',
+  'table.side.moves': 'Mosse',
+  'table.side.notes': 'Note',
+  'table.side.keys': 'Tasti',
   'table.close': 'Chiudi (Esc)',
   'table.noSetup':
     'Nessun documento del progetto ha uno schema del tavolo (blocco setup). Aggiungine uno in un documento per giocarlo qui.',

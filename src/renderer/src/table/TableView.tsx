@@ -2152,7 +2152,13 @@ export default function TableView({
   const guestLog = useMemo(
     () =>
       (guest?.game?.log ?? []).map((l) => ({
-        a: { n: l.n, by: l.by, at: '', type: l.turn ? 'turn' : 'note', id: '' } as TableAction,
+        a: {
+          n: l.n,
+          by: l.by,
+          at: '',
+          type: l.turn ? 'turn' : l.note ? 'note' : 'move',
+          id: ''
+        } as TableAction,
         text: l.text
       })),
     [guest?.game?.log]
@@ -2216,6 +2222,7 @@ export default function TableView({
           n: e.a.n,
           by: e.a.by,
           ...(e.a.type === 'turn' ? { turn: true } : {}),
+          ...(e.a.type === 'note' ? { note: true } : {}),
           text: e.text
         })),
         sheet: sh
@@ -3389,6 +3396,12 @@ export default function TableView({
     const target = await saveEditor()
     return { ok: !!target, target }
   }
+  /** La scheda del pannello di destra sotto l'anteprima: mosse, note, tasti */
+  const [sideTab, setSideTab] = useState<'moves' | 'notes' | 'keys'>(() => {
+    const v = localStorage.getItem('stella.tableSideTab')
+    return v === 'notes' || v === 'keys' ? v : 'moves'
+  })
+  useEffect(() => localStorage.setItem('stella.tableSideTab', sideTab), [sideTab])
   /** Il menu Partita: si chiude dopo aver scelto un comando */
   const gameMenu = useRef<HTMLDetailsElement>(null)
   const closeGameMenu = (e: React.MouseEvent): void => {
@@ -6063,53 +6076,94 @@ export default function TableView({
               <div className="muted table-help">{t('table.peekHint')}</div>
             )}
           </div>
-          <h3>{t('table.notes')}</h3>
-          <div className="table-notes">
-            <textarea
-              value={noteText}
-              rows={2}
-              placeholder={t('table.notePlaceholder')}
-              onChange={(e) => setNoteText(e.target.value)}
-              onKeyDown={(e) => {
-                e.stopPropagation()
-                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                  e.preventDefault()
-                  addNote()
-                }
-              }}
-            />
-            <div className="table-notes-row">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={noteShared}
-                  onChange={(e) => setNoteShared(e.target.checked)}
-                />
-                {t('table.noteShared')}
-              </label>
-              <button onClick={addNote} disabled={!noteText.trim()}>
-                {t('table.noteAdd')} (⌘↵ / Ctrl+↵)
-              </button>
-            </div>
-          </div>
-          <h3>{t('table.log')}</h3>
-          {log.length === 0 && <p className="muted">{t('table.noMoves')}</p>}
-          <ol className="table-log" reversed>
-            {[...logEntries].reverse().map((e, i) => (
-              <li
-                key={log.length - i}
-                value={log.length - i}
-                className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
-                style={e.a.type === 'turn' ? undefined : logSeatStyle(e.a.by)}
-                title={t('table.replay.goTo')}
-                onClick={() => !guest && setReplayAt(e.a.n)}
+          <div className="table-side-tabs" role="tablist">
+            {(['moves', 'notes', 'keys'] as const).map((k) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={sideTab === k}
+                className={sideTab === k ? 'active' : undefined}
+                onClick={() => setSideTab(k)}
               >
-                {logChips(e.text)}
-              </li>
+                {t(`table.side.${k}`)}
+              </button>
             ))}
-          </ol>
-          <p className="table-help muted">{t('table.help')}</p>
-          {!guest && <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>}
+          </div>
+          {sideTab === 'moves' && (
+            <>
+              {log.length === 0 && <p className="muted">{t('table.noMoves')}</p>}
+              <ol className="table-log" reversed>
+                {[...logEntries].reverse().map((e, i) => (
+                  <li
+                    key={log.length - i}
+                    value={log.length - i}
+                    className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
+                    style={e.a.type === 'turn' ? undefined : logSeatStyle(e.a.by)}
+                    title={t('table.replay.goTo')}
+                    onClick={() => !guest && setReplayAt(e.a.n)}
+                  >
+                    {logChips(e.text)}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {sideTab === 'notes' && (
+            <>
+              <div className="table-notes">
+                <textarea
+                  value={noteText}
+                  rows={2}
+                  placeholder={t('table.notePlaceholder')}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  onKeyDown={(e) => {
+                    e.stopPropagation()
+                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                      e.preventDefault()
+                      addNote()
+                    }
+                  }}
+                />
+                <div className="table-notes-row">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={noteShared}
+                      onChange={(e) => setNoteShared(e.target.checked)}
+                    />
+                    {t('table.noteShared')}
+                  </label>
+                  <button onClick={addNote} disabled={!noteText.trim()}>
+                    {t('table.noteAdd')} (⌘↵ / Ctrl+↵)
+                  </button>
+                </div>
+              </div>
+
+              <ol className="table-log" reversed>
+                {[...logEntries].reverse().map(
+                  (e, i) =>
+                    e.a.type === 'note' && (
+                      <li
+                        key={log.length - i}
+                        value={log.length - i}
+                        className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
+                        style={logSeatStyle(e.a.by)}
+                        title={t('table.replay.goTo')}
+                        onClick={() => !guest && setReplayAt(e.a.n)}
+                      >
+                        {logChips(e.text)}
+                      </li>
+                    )
+                )}
+              </ol>
+            </>
+          )}
+          {sideTab === 'keys' && (
+            <>
+              <p className="table-help muted">{t('table.help')}</p>
+              {!guest && <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>}
+            </>
+          )}
         </aside>
       </div>
     </div>

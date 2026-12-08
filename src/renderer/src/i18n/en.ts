@@ -4583,6 +4583,9 @@ export const en = {
   'table.newGameHint': 'Set up the table again with a new shuffle',
   'table.game.menu': 'Game',
   'table.pieceMenu': 'Commands for this piece',
+  'table.side.moves': 'Moves',
+  'table.side.notes': 'Notes',
+  'table.side.keys': 'Keys',
   'table.close': 'Close (Esc)',
   'table.noSetup':
     'No document of this project has a table schema (setup block). Add one in a document to play it here.',

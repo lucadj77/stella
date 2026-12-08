@@ -12694,3 +12694,20 @@ button.wide {
   flex-wrap: nowrap;
   white-space: nowrap;
 }
+
+/* pannello di destra: sotto l'anteprima, le schede Mosse, Note, Tasti */
+.table-side-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.table-side-tabs > button {
+  border-color: transparent;
+  background: none;
+}
+.table-side-tabs > button.active {
+  background: var(--hover, rgba(127, 127, 127, 0.14));
+  font-weight: 600;
+}
