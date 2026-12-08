@@ -12823,3 +12823,122 @@ button.wide {
   flex: 1;
   min-width: 0;
 }
+
+/* ----- il tavolo secondo lo spazio della finestra (size-wide|medium|narrow|short) ----- */
+.table-panel-btn {
+  font-weight: 600;
+}
+.table-body {
+  position: relative;
+}
+/* medio, stretto e basso: i pulsanti meno usati restano con la sola icona */
+.table-view.compact .table-iconable .table-btn-label {
+  display: none;
+}
+.table-view.compact .table-iconable {
+  min-width: 40px;
+  justify-content: center;
+}
+/* medio e basso: il pannello di destra è un cassetto sopra il tavolo */
+.table-view.size-medium .table-side,
+.table-view.size-short .table-side {
+  display: none;
+}
+.table-view.size-medium .table-split,
+.table-view.size-short .table-split {
+  display: none;
+}
+.table-view.size-medium .table-side.open,
+.table-view.size-short .table-side.open {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 85vw) !important;
+  z-index: 20;
+  box-shadow: -8px 0 20px rgb(0 0 0 / 18%);
+}
+/* stretto: la barra tiene solo il turno, Annulla, il menu Partita e ✕; il resto è nelle schede in fondo */
+.table-view.size-narrow [data-phone='hide'],
+.table-view.size-short [data-phone='hide'],
+.table-view.size-narrow .table-panel-btn {
+  display: none;
+}
+.table-view.size-narrow .table-view-box .table-view-camera,
+.table-view.size-narrow .table-view-row .table-players {
+  display: none;
+}
+.table-phone-nav {
+  flex: none;
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+.table-phone-nav > button {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+}
+.table-phone-nav > button[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+/* telefono: pulsanti grandi quanto un dito */
+.table-view.size-narrow .table-bar button,
+.table-view.size-short .table-bar button {
+  min-height: 40px;
+}
+/* basso (telefono in orizzontale): la mano a lato, in colonna, con le carte che si coprono */
+.table-view.size-short .table-main {
+  flex-direction: row;
+}
+.table-view.size-short .table-hand {
+  width: 150px;
+  border-top: 0;
+  border-left: 3px solid var(--seat, var(--border));
+  padding: 6px;
+  min-height: 0;
+}
+.table-view.size-short .table-hand-split,
+.table-view.size-short .table-hand-view,
+.table-view.size-short .table-hand .table-seat {
+  display: none;
+}
+.table-view.size-short .table-hand-tabs {
+  flex-wrap: wrap;
+}
+.table-view.size-short .table-hand-cards {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.table-view.size-short .table-hand-card {
+  width: 100%;
+  height: auto;
+}
+.table-view.size-narrow .table-side.open {
+  bottom: 49px;
+}
+/* telefono: senza tastiera i tasti scritti accanto ai pulsanti non servono */
+.table-view.size-narrow .table-key-hint,
+.table-view.size-short .table-key-hint,
+.table-view.size-short .table-view-box .table-view-camera ~ .table-players,
+.table-view.size-short .table-view-row .table-players,
+.table-view.size-narrow .table-hand-view,
+.table-view.size-narrow .table-hand .table-seat {
+  display: none;
+}
+.table-hand-hint {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}

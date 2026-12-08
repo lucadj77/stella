@@ -157,13 +157,14 @@ export default function TurnBar({
           {rights.step && !lastStep && (
             <button onClick={() => onAct({ op: 'step' })}>
               <TableIcon n="next" />
-              {t('table.turn.next')} (⏎)
+              {t('table.turn.next')} <span className="table-key-hint">(⏎)</span>
             </button>
           )}
           {rights.end && (
             <button className={lastStep ? 'primary' : ''} onClick={() => onAct({ op: 'end' })}>
               <TableIcon n="endTurn" />
-              {t('table.turn.end')} ({phase.steps.length ? '⇧⏎' : '⏎'})
+              {t('table.turn.end')}{' '}
+              <span className="table-key-hint">({phase.steps.length ? '⇧⏎' : '⏎'})</span>
             </button>
           )}
           {rights.pass && (

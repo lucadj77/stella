@@ -60,6 +60,7 @@ import {
   useEffectEvent,
   useMemo,
   useLayoutEffect,
+  useSyncExternalStore,
   useRef,
   useState
 } from 'react'
@@ -264,6 +265,22 @@ interface Peeker {
  * L'occhio grande, al centro del pezzo, nel colore di chi guarda la sua faccia nascosta, con il suo
  * nome sotto: tutti vedono che qualcuno sta sbirciando
  */
+/** Lo spazio della finestra: ampio, medio, stretto (telefono in verticale) o basso (in orizzontale) */
+type TableSize = 'wide' | 'medium' | 'narrow' | 'short'
+const sizeNow = (): TableSize => {
+  const w = window.innerWidth
+  const h = window.innerHeight
+  if (h < 500 && w > h) return 'short'
+  if (w < 760) return 'narrow'
+  if (w < 1200) return 'medium'
+  return 'wide'
+}
+const onResize = (f: () => void): (() => void) => {
+  window.addEventListener('resize', f)
+  return () => window.removeEventListener('resize', f)
+}
+const useTableSize = (): TableSize => useSyncExternalStore(onResize, sizeNow)
+
 /** La freccia con cui qualcuno indica un punto del tavolo: la punta sul punto, grande uguale a ogni zoom */
 function TablePointer({ p, k }: { p: ShownPointer; k: number }): React.JSX.Element {
   return (
@@ -2774,39 +2791,41 @@ export default function TableView({
     const inHand = (state?.pieces ?? []).filter((c) => c.zone === p.zone && selectedSet.has(c.id))
     return inHand.length > 1 && inHand.some((c) => c.id === p.id) ? inHand : [p]
   }
+  /** Una carta della mano (con le altre scelte insieme) posata sul tavolo in quel punto */
+  const playFromHand = (p: TablePiece, at: { x: number; y: number }): void => {
+    const group = handGroup(p)
+    const other = otherHandAt(at)
+    if (other) {
+      for (const g of group) act({ type: 'stow', id: g.id, zone: other })
+      setSelected([])
+      return
+    }
+    if (group.length > 1) {
+      // più carte: in fila verso destra dal punto dove si lasciano
+      let x = at.x
+      for (const g of group) {
+        const { w } = pieceSize(topCard(g), sets, templates)
+        const spot = landing(topCard(g), { x, y: at.y })
+        act({ type: 'move', id: g.id, x: spot.x, y: spot.y, rotate: spot.rotate })
+        if (spot.faceUp !== undefined && spot.faceUp !== g.faceUp) act({ type: 'flip', id: g.id })
+        x += w + 3
+      }
+      setSelected(group.map((g) => g.id))
+      return
+    }
+    const onto = stackOnto(p.id, at.x, at.y)
+    const spot = landing(topCard(p), at)
+    act({ type: 'move', id: p.id, x: spot.x, y: spot.y, rotate: spot.rotate })
+    if (spot.faceUp !== undefined && spot.faceUp !== p.faceUp) act({ type: 'flip', id: p.id })
+    if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: bHeld.current })
+    setSelected([onto ? onto.id : p.id])
+  }
   const startFromHand = (e: React.PointerEvent, p: TablePiece): void => {
     const group = handGroup(p)
     dragOut(
       e,
       { card: topCard(p), faceUp: p.faceUp, id: p.id, more: group.length - 1 },
-      (at) => {
-        const other = otherHandAt(at)
-        if (other) {
-          for (const g of group) act({ type: 'stow', id: g.id, zone: other })
-          setSelected([])
-          return
-        }
-        if (group.length > 1) {
-          // più carte: in fila verso destra dal punto dove si lasciano
-          let x = at.x
-          for (const g of group) {
-            const { w } = pieceSize(topCard(g), sets, templates)
-            const spot = landing(topCard(g), { x, y: at.y })
-            act({ type: 'move', id: g.id, x: spot.x, y: spot.y, rotate: spot.rotate })
-            if (spot.faceUp !== undefined && spot.faceUp !== g.faceUp)
-              act({ type: 'flip', id: g.id })
-            x += w + 3
-          }
-          setSelected(group.map((g) => g.id))
-          return
-        }
-        const onto = stackOnto(p.id, at.x, at.y)
-        const spot = landing(topCard(p), at)
-        act({ type: 'move', id: p.id, x: spot.x, y: spot.y, rotate: spot.rotate })
-        if (spot.faceUp !== undefined && spot.faceUp !== p.faceUp) act({ type: 'flip', id: p.id })
-        if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: bHeld.current })
-        setSelected([onto ? onto.id : p.id])
-      },
+      (at) => playFromHand(p, at),
       (index) => {
         if (!hand) return
         // il posto conta le carte che restano: si mettono tutte prima della carta che era lì
@@ -3081,6 +3100,14 @@ export default function TableView({
   const [selected, setSelected] = useState<string[]>([])
   const [hovered, setHovered] = useState<string | null>(null)
   const [gesture, setGesture] = useState<Gesture>(null)
+  /** Si gioca col dito: la carta della mano scelta si posa toccando il tavolo */
+  const [touching, setTouching] = useState(false)
+  useEffect(() => {
+    const on = (e: PointerEvent): void => setTouching(e.pointerType === 'touch')
+    window.addEventListener('pointerdown', on, true)
+    return () => window.removeEventListener('pointerdown', on, true)
+  }, [])
+  const armedCard = touching ? handCards.find((c) => selected.includes(c.id)) : undefined
   const holdTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(holdTimer.current), [])
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
@@ -3343,6 +3370,15 @@ export default function TableView({
         x: gesture.x + gesture.w / 2,
         y: gesture.y + gesture.h / 2
       })
+    } else if (
+      gesture?.kind === 'pan' &&
+      e.pointerType === 'touch' &&
+      Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 10 &&
+      armedCard &&
+      !observer
+    ) {
+      // col dito: una carta della mano scelta prima si posa dove si tocca il tavolo
+      playFromHand(armedCard, toTable(e.clientX, e.clientY))
     } else if (gesture?.kind === 'box' && state) {
       const x0 = Math.min(gesture.sx, gesture.x)
       const x1 = Math.max(gesture.sx, gesture.x)
@@ -3905,6 +3941,9 @@ export default function TableView({
   // larghezza della barra a destra, trascinando il bordo; resta per la volta dopo
   /** Telefoni: il pannello di destra aperto sopra il tavolo */
   const [sideOpen, setSideOpen] = useState(false)
+  const size = useTableSize()
+  /** Con poca altezza la mano sta a lato, in colonna */
+  const handSide = size === 'short'
   const [side, setSide] = useState(
     () => Number(localStorage.getItem('stella.tableSide')) || SIDE_DEFAULT
   )
@@ -4551,7 +4590,7 @@ export default function TableView({
   return (
     <FaceImageContext.Provider value={faceUrl}>
       <div
-        className="table-view"
+        className={`table-view size-${size}${size !== 'wide' ? ' compact' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={t('table.title')}
@@ -4720,17 +4759,11 @@ export default function TableView({
           </button>
         )}
         <header className={`table-bar${barStacked ? ' stacked' : ''}`} ref={barRef}>
-          <strong>{t('table.title')}</strong>
+          <strong data-phone="hide">{t('table.title')}</strong>
           {editing && <span className="table-mode">{t('table.edit.button')}</span>}
-          {/* sui telefoni il pannello di destra (anteprima, note, mosse) si apre a richiesta */}
-          <button
-            className={`table-mobile-only${sideOpen ? ' active' : ''}`}
-            onClick={() => setSideOpen((v) => !v)}
-          >
-            {t('table.mobileSide')}
-          </button>
           {sources.length > 1 && !guest && (
             <select
+              data-phone="hide"
               aria-label={t('table.setupOf')}
               value={game.source}
               onChange={(e) => newGame(Number(e.target.value))}
@@ -4743,12 +4776,15 @@ export default function TableView({
             </select>
           )}
           {(sources.length === 1 || guest) && source && (
-            <span className="muted">{sourceName(source)}</span>
+            <span className="muted" data-phone="hide">
+              {sourceName(source)}
+            </span>
           )}
           {source?.kind === 'table' && !editing && !guest && (
             <input
               key={source.doc}
               className="table-name"
+              data-phone="hide"
               aria-label={t('tables.rename')}
               title={t('tables.rename')}
               defaultValue={source.doc}
@@ -4813,9 +4849,15 @@ export default function TableView({
                 )
               })}
           {!editing && !observer && (
-            <button onClick={() => undo()} disabled={!actions.length} title={t('table.undoHint')}>
+            <button
+              className="table-iconable"
+              onClick={() => undo()}
+              disabled={!actions.length}
+              title={t('table.undoHint')}
+              aria-label={t('table.undo')}
+            >
               <TableIcon n="undo" />
-              {t('table.undo')}
+              <span className="table-btn-label">{t('table.undo')}</span>
             </button>
           )}
           {sheet && (
@@ -4824,6 +4866,7 @@ export default function TableView({
               className={scoresOpen ? 'active' : undefined}
               onClick={() => setScoresOpen((v) => !v)}
               title={t('table.score.hint')}
+              data-phone="hide"
             >
               <TableIcon n="score" />
               {t('table.score.button')}
@@ -5007,20 +5050,40 @@ export default function TableView({
           {!guest && !window.api.isWeb && source?.kind === 'table' && (
             <button
               aria-pressed={netOpen}
-              className={hosting ? 'active' : undefined}
+              aria-label={t('table.net.button')}
+              className={`table-iconable${hosting ? ' active' : ''}`}
               onClick={() => setNetOpen((v) => !v)}
               title={t('table.net.hint')}
+              data-phone="hide"
             >
               <TableIcon n="net" />
-              {hosting
-                ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
-                : t('table.net.button')}
+              <span className="table-btn-label">
+                {hosting
+                  ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
+                  : t('table.net.button')}
+              </span>
             </button>
           )}
           {!observer && !editing && !guest && (
-            <button onClick={openEditor} title={t('table.edit.buttonHint')}>
+            <button
+              className="table-iconable"
+              data-phone="hide"
+              onClick={openEditor}
+              title={t('table.edit.buttonHint')}
+              aria-label={t('table.edit.button')}
+            >
               <TableIcon n="edit" />
-              {t('table.edit.button')}
+              <span className="table-btn-label">{t('table.edit.button')}</span>
+            </button>
+          )}
+          {/* con poco spazio il pannello di destra (anteprima, mosse, note) si apre a richiesta */}
+          {size !== 'wide' && !editing && (
+            <button
+              className={`table-panel-btn${sideOpen ? ' active' : ''}`}
+              aria-pressed={sideOpen}
+              onClick={() => setSideOpen((v) => !v)}
+            >
+              {t('table.mobileSide')}
             </button>
           )}
           <button
@@ -6113,6 +6176,9 @@ export default function TableView({
                       ))}
                     </select>
                   </span>
+                  {armedCard && (
+                    <span className="table-hand-hint">{t('table.hand.tapToPlay')}</span>
+                  )}
                   {players > 1 && player === null && (
                     <label className="table-seat">
                       {t('table.viewSeat')}
@@ -6127,7 +6193,7 @@ export default function TableView({
                   )}
                 </div>
                 <div
-                  className={`table-hand-cards${handView.layout === 'wrap' ? ' wrap' : ''}`}
+                  className={`table-hand-cards${handView.layout === 'wrap' && !handSide ? ' wrap' : ''}`}
                   style={{ gap: handView.overlap ? 0 : undefined }}
                   onPointerDown={startHandBand}
                 >
@@ -6156,7 +6222,8 @@ export default function TableView({
                       (handView.layout === 'wrap' &&
                         handView.perRow > 0 &&
                         k % handView.perRow === 0)
-                    const cover = lineStart ? 0 : ((handH * bw) / bh) * (handView.overlap / 100)
+                    const cover =
+                      lineStart || handSide ? 0 : ((handH * bw) / bh) * (handView.overlap / 100)
                     // il segno di dove va la carta trascinata, contando solo quelle che restano
                     const still = handCards
                       .slice(0, k)
@@ -6165,7 +6232,7 @@ export default function TableView({
                       handDrop !== null && handDrop === still && !draggedHand.includes(p.id)
                     return (
                       <Fragment key={p.id}>
-                        {lineStart && k > 0 && <span className="table-hand-break" />}
+                        {lineStart && k > 0 && !handSide && <span className="table-hand-break" />}
                         {caret && <span className="table-hand-caret" />}
                         <svg
                           className={[
@@ -6180,7 +6247,9 @@ export default function TableView({
                           viewBox={`0 0 ${bw} ${bh}`}
                           style={{
                             aspectRatio: `${bw} / ${bh}`,
-                            marginLeft: cover ? -cover : undefined
+                            marginLeft: cover ? -cover : undefined,
+                            // a lato, in colonna: ogni carta copre metà di quella sopra
+                            marginTop: handSide && k > 0 ? `${(-0.5 * bh * 100) / bw}%` : undefined
                           }}
                           data-hand-piece={p.id}
                           onPointerDown={(e) => startFromHand(e, p)}
@@ -6397,6 +6466,59 @@ export default function TableView({
             )}
           </aside>
         </div>
+        {/* sul telefono in verticale: le schede in fondo (tavolo, mosse, note, punteggi, inquadra) */}
+        {size === 'narrow' && !editing && (
+          <nav className="table-phone-nav" aria-label={t('table.title')}>
+            <button
+              aria-pressed={!sideOpen && !scoresOpen && !framing}
+              onClick={() => {
+                setSideOpen(false)
+                setScoresOpen(false)
+                setFraming(false)
+              }}
+            >
+              {t('table.phone.table')}
+            </button>
+            {(['moves', 'notes'] as const).map((tab) => (
+              <button
+                key={tab}
+                aria-pressed={sideOpen && sideTab === tab}
+                onClick={() => {
+                  const on = sideOpen && sideTab === tab
+                  setSideTab(tab)
+                  setSideOpen(!on)
+                  setScoresOpen(false)
+                  setFraming(false)
+                }}
+              >
+                {t(`table.side.${tab}`)}
+              </button>
+            ))}
+            {sheet && (
+              <button
+                aria-pressed={scoresOpen}
+                onClick={() => {
+                  setScoresOpen((v) => !v)
+                  setSideOpen(false)
+                }}
+              >
+                {t('table.score.button')}
+              </button>
+            )}
+            {frames.length > 1 && (
+              <button
+                className="table-view-camera"
+                aria-pressed={framing}
+                onClick={() => {
+                  setFraming((v) => !v)
+                  setSideOpen(false)
+                }}
+              >
+                {t('table.areas')}
+              </button>
+            )}
+          </nav>
+        )}
       </div>
       {faceJobs[0] && (
         <FaceBaker
