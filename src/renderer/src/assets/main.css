@@ -90,6 +90,13 @@ body,
   margin: 0;
 }
 
+/* Safari su iPhone ingrandisce da solo i testi piccoli: nelle carte (testi in foreignObject) li
+   faceva uscire enormi dalla carta */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -12470,6 +12477,10 @@ button.wide {
 @media (max-width: 760px) {
   .table-mobile-only {
     display: inline-flex;
+  }
+  /* la pagina non si ingrandisce col pizzico: si ingrandisce il tavolo */
+  .table-view {
+    touch-action: pan-x pan-y;
   }
   .table-bar,
   .table-areas {
