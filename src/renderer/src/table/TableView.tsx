@@ -59,6 +59,7 @@ import {
   useEffect,
   useEffectEvent,
   useMemo,
+  useLayoutEffect,
   useRef,
   useState
 } from 'react'
@@ -405,12 +406,21 @@ const Piece = memo(function Piece({
       : piece.kind === 'supply' && piece.count !== 1
         ? 2
         : 0
+  const transform = `translate(${x}px, ${y}px) rotate(${piece.rotate}deg)`
+  // Scivolata fatta a mano: un pezzo mosso passa in cima, React sposta il suo nodo e il browser
+  // annulla la transizione CSS (il pezzo saltava). Si anima dalla posizione di prima
+  const node = useRef<SVGGElement>(null)
+  const last = useRef(transform)
+  useLayoutEffect(() => {
+    const from = last.current
+    last.current = transform
+    const el = node.current
+    if (!glide || from === transform || !el?.animate) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    el.animate([{ transform: from }, { transform }], { duration: 350, easing: 'ease-out' })
+  }, [transform, glide])
   return (
-    <g
-      className={glide ? 'table-piece glide' : 'table-piece'}
-      data-piece={piece.id}
-      style={{ transform: `translate(${x}px, ${y}px) rotate(${piece.rotate}deg)` }}
-    >
+    <g ref={node} className="table-piece" data-piece={piece.id} style={{ transform }}>
       {/* un dado appena tirato si scuote e si illumina */}
       <g className={rolled ? 'table-rolled' : undefined}>
         <g transform={`translate(${-w / 2} ${-h / 2})`}>

@@ -12390,17 +12390,6 @@ button.wide {
   gap: 6px;
 }
 
-/* un pezzo mosso da altri (o da un'automazione, o dall'annulla) scivola al suo posto */
-.table-stage .table-piece.glide {
-  transition: transform 0.35s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .table-stage .table-piece.glide {
-    transition: none;
-  }
-}
-
 /* dove va la carta trascinata nella mano */
 .table-hand-caret {
   flex: none;
