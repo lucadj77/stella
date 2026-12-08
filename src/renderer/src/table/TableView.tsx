@@ -10,6 +10,7 @@ import {
   type AutoWorld,
   type Automation
 } from '../../../shared/tableAuto'
+import CodeText from './CodeText'
 import { TableIcon } from './icons'
 import TurnBar from './TurnBar'
 import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
@@ -4640,12 +4641,10 @@ export default function TableView({
                       : t('table.edit.unsaved')}
                 </span>
               </div>
-              <textarea
-                className="table-code-text"
-                spellCheck={false}
-                autoFocus
+              <CodeText
                 value={code.text}
-                onChange={(e) => setCode({ ...code, text: e.target.value })}
+                bad={codeBad}
+                onChange={(text) => setCode({ ...code, text })}
                 onKeyDown={(e) => {
                   e.stopPropagation()
                   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {

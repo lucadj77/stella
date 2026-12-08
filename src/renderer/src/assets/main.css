@@ -11270,6 +11270,93 @@ button.wide {
 .table-code-bad {
   color: var(--danger, #c62828);
 }
+.table-code-edit {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.table-code-edit > .table-code-text {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* il testo vero è trasparente: si vede quello colorato sotto, il cursore resta */
+.table-code-input {
+  color: transparent !important;
+  caret-color: var(--text, #222);
+  background: transparent !important;
+  z-index: 1;
+}
+
+.table-code-colors {
+  pointer-events: none;
+  scrollbar-width: none;
+  --tk-kw: #1f5fbf;
+  --tk-str: #2e7d32;
+  --tk-ref: #8e24aa;
+  --tk-opt: #b26a00;
+  --tk-num: #00838f;
+  --tk-field: #c2185b;
+  --tk-cm: #8a8a8a;
+}
+
+:root[data-theme='dark'] .table-code-colors {
+  --tk-kw: #7fb2ff;
+  --tk-str: #8bd48f;
+  --tk-ref: #d59cf0;
+  --tk-opt: #f3b25e;
+  --tk-num: #6fd6de;
+  --tk-field: #f48fb1;
+  --tk-cm: #8f8f8f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .table-code-colors {
+    --tk-kw: #7fb2ff;
+    --tk-str: #8bd48f;
+    --tk-ref: #d59cf0;
+    --tk-opt: #f3b25e;
+    --tk-num: #6fd6de;
+    --tk-field: #f48fb1;
+    --tk-cm: #8f8f8f;
+  }
+}
+
+.table-code-colors .tk-kw {
+  color: var(--tk-kw);
+  font-weight: 600;
+}
+.table-code-colors .tk-str {
+  color: var(--tk-str);
+}
+.table-code-colors .tk-ref {
+  color: var(--tk-ref);
+}
+.table-code-colors .tk-opt {
+  color: var(--tk-opt);
+}
+.table-code-colors .tk-num {
+  color: var(--tk-num);
+}
+.table-code-colors .tk-field {
+  color: var(--tk-field);
+}
+.table-code-colors .tk-cm {
+  color: var(--tk-cm);
+  font-style: italic;
+}
+.table-code-colors .bad-line {
+  background: color-mix(in srgb, #e53935 18%, transparent);
+}
+
 .table-code-text {
   flex: 1;
   resize: none;
