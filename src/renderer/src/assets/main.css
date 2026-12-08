@@ -12722,3 +12722,16 @@ button.wide {
   overflow: hidden;
   pointer-events: none;
 }
+
+/* Prepara il tavolo: la modalità si riconosce dal colore della barra */
+.table-mode {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f3a23a;
+  color: #2b1a00;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table-areas.table-edit-bar {
+  background: color-mix(in srgb, #f3a23a 14%, var(--panel));
+}

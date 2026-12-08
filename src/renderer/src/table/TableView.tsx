@@ -4587,6 +4587,7 @@ export default function TableView({
         )}
         <header className="table-bar">
           <strong>{t('table.title')}</strong>
+          {editing && <span className="table-mode">{t('table.edit.button')}</span>}
           {/* sui telefoni il pannello di destra (anteprima, note, mosse) si apre a richiesta */}
           <button
             className={`table-mobile-only${sideOpen ? ' active' : ''}`}
