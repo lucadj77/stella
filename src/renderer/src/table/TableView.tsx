@@ -1140,6 +1140,10 @@ export default function TableView({
     bots: { name: string; color: string }[]
     /** Il codice per entrare; '' = nessuno */
     pin: string
+    /** Continua la partita sul tavolo (mosse, nomi e colori) invece di ricominciare */
+    cont: boolean
+    /** Continuando: chi tiene ogni posto (host o bot); gli altri sono liberi */
+    keep: Reserved
   }
   const [netSetup, setNetSetup] = useState<NetSetup | null>(null)
   const setup: NetSetup = netSetup ?? {
@@ -1148,7 +1152,9 @@ export default function TableView({
     name: seats[0]?.name ?? '',
     color: seatColor(0),
     bots: [],
-    pin: ''
+    pin: '',
+    cont: actions.length > 0,
+    keep: Object.keys(reserved).length ? reserved : { 0: 'host' }
   }
   const editSetup = (change: Partial<NetSetup>): void => setNetSetup({ ...setup, ...change })
   /** I colori già dati nella partita nuova, tranne quello della voce i (-1 = l'host) */
@@ -1168,6 +1174,18 @@ export default function TableView({
   /** Dove sono gli altri giocatori: nella stessa rete (Wi-Fi) o su Internet (link pubblico) */
   const [netWhere, setNetWhere] = useState<'lan' | 'internet'>('lan')
   const startNetGame = async (where: 'lan' | 'internet'): Promise<void> => {
+    if (setup.cont) {
+      // si continua: la partita, i nomi e i colori restano; cambia solo chi tiene i posti
+      const mine = Object.entries(setup.keep).find(([, w]) => w === 'host')
+      setReserved({ ...setup.keep })
+      setRole(mine ? Number(mine[0]) : 'admin')
+      setNetSetup(null)
+      setNetWhere(where)
+      const pin = setup.pin.trim()
+      if (!(await startHosting(pin))) return
+      if (where === 'internet' && !(await openPublic(pin))) await stopHosting()
+      return
+    }
     const n = setup.players
     const held = [
       ...(setup.me ? [{ name: setup.name.trim(), color: setup.color, who: 'host' as const }] : []),
@@ -5268,92 +5286,149 @@ export default function TableView({
             {!hosting ? (
               <>
                 <p className="muted">{t('table.net.intro')}</p>
-                <h4>{t('table.net.setup.title')}</h4>
-                {range && range.max > range.min && (
-                  <label className="table-net-count">
-                    {t('table.players')}
-                    <select
-                      value={setup.players}
-                      onChange={(e) => {
-                        const n = Number(e.target.value)
-                        editSetup({ players: n, bots: setup.bots.slice(0, n - (setup.me ? 1 : 0)) })
-                      }}
-                    >
-                      {Array.from(
-                        { length: range.max - range.min + 1 },
-                        (_, i) => range.min + i
-                      ).map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                <label className="table-net-check">
-                  <input
-                    type="checkbox"
-                    checked={setup.me}
-                    disabled={!setup.me && setup.bots.length >= setup.players}
-                    onChange={(e) => editSetup({ me: e.target.checked })}
-                  />
-                  {t('table.net.setup.me')}
-                </label>
-                {setup.me && (
-                  <div className="table-seats-row">
-                    <input
-                      type="text"
-                      value={setup.name}
-                      placeholder={t('table.net.setup.myName')}
-                      aria-label={t('table.net.setup.myName')}
-                      onChange={(e) => editSetup({ name: e.target.value })}
-                    />
-                    <SetupColor
-                      value={setup.color}
-                      palette={palette}
-                      used={setupColors(-1)}
-                      onChange={(c) => editSetup({ color: c })}
-                    />
+                {actions.length > 0 && (
+                  <div className="table-net-cont">
+                    <label className="table-net-check">
+                      <input
+                        type="radio"
+                        checked={setup.cont}
+                        onChange={() => editSetup({ cont: true })}
+                      />
+                      {t('table.net.setup.continue')}
+                    </label>
+                    <label className="table-net-check">
+                      <input
+                        type="radio"
+                        checked={!setup.cont}
+                        onChange={() => editSetup({ cont: false })}
+                      />
+                      {t('table.net.setup.fresh')}
+                    </label>
                   </div>
                 )}
-                {setup.bots.map((b, i) => (
-                  <div key={i} className="table-seats-row">
-                    <input
-                      type="text"
-                      value={b.name}
-                      aria-label={t('table.net.setup.botName')}
-                      onChange={(e) =>
-                        editSetup({
-                          bots: setup.bots.map((x, j) =>
-                            j === i ? { ...x, name: e.target.value } : x
-                          )
-                        })
-                      }
-                    />
-                    <SetupColor
-                      value={b.color}
-                      palette={palette}
-                      used={setupColors(i)}
-                      onChange={(c) =>
-                        editSetup({
-                          bots: setup.bots.map((x, j) => (j === i ? { ...x, color: c } : x))
-                        })
-                      }
-                    />
+                {setup.cont ? (
+                  <>
+                    <p className="muted">{t('table.net.setup.continueHint')}</p>
+                    {Array.from({ length: players }, (_, k) => (
+                      <div key={k} className="table-seats-row">
+                        <span
+                          className="table-net-seat"
+                          style={{ '--seat': seatColor(k) } as React.CSSProperties}
+                        >
+                          {seatName(k)}
+                        </span>
+                        <select
+                          value={setup.keep[k] ?? 'free'}
+                          onChange={(e) => {
+                            const v = e.target.value
+                            const keep: Reserved = {}
+                            for (const [i, w] of Object.entries(setup.keep))
+                              if (Number(i) !== k && !(v === 'host' && w === 'host'))
+                                keep[Number(i)] = w
+                            if (v === 'host' || v === 'bot') keep[k] = v
+                            editSetup({ keep })
+                          }}
+                        >
+                          <option value="free">{t('table.net.setup.seatFree')}</option>
+                          <option value="host">{t('table.net.setup.seatMe')}</option>
+                          <option value="bot">{t('table.net.setup.seatBot')}</option>
+                        </select>
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <h4>{t('table.net.setup.title')}</h4>
+                    {range && range.max > range.min && (
+                      <label className="table-net-count">
+                        {t('table.players')}
+                        <select
+                          value={setup.players}
+                          onChange={(e) => {
+                            const n = Number(e.target.value)
+                            editSetup({
+                              players: n,
+                              bots: setup.bots.slice(0, n - (setup.me ? 1 : 0))
+                            })
+                          }}
+                        >
+                          {Array.from(
+                            { length: range.max - range.min + 1 },
+                            (_, i) => range.min + i
+                          ).map((n) => (
+                            <option key={n} value={n}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <label className="table-net-check">
+                      <input
+                        type="checkbox"
+                        checked={setup.me}
+                        disabled={!setup.me && setup.bots.length >= setup.players}
+                        onChange={(e) => editSetup({ me: e.target.checked })}
+                      />
+                      {t('table.net.setup.me')}
+                    </label>
+                    {setup.me && (
+                      <div className="table-seats-row">
+                        <input
+                          type="text"
+                          value={setup.name}
+                          placeholder={t('table.net.setup.myName')}
+                          aria-label={t('table.net.setup.myName')}
+                          onChange={(e) => editSetup({ name: e.target.value })}
+                        />
+                        <SetupColor
+                          value={setup.color}
+                          palette={palette}
+                          used={setupColors(-1)}
+                          onChange={(c) => editSetup({ color: c })}
+                        />
+                      </div>
+                    )}
+                    {setup.bots.map((b, i) => (
+                      <div key={i} className="table-seats-row">
+                        <input
+                          type="text"
+                          value={b.name}
+                          aria-label={t('table.net.setup.botName')}
+                          onChange={(e) =>
+                            editSetup({
+                              bots: setup.bots.map((x, j) =>
+                                j === i ? { ...x, name: e.target.value } : x
+                              )
+                            })
+                          }
+                        />
+                        <SetupColor
+                          value={b.color}
+                          palette={palette}
+                          used={setupColors(i)}
+                          onChange={(c) =>
+                            editSetup({
+                              bots: setup.bots.map((x, j) => (j === i ? { ...x, color: c } : x))
+                            })
+                          }
+                        />
+                        <button
+                          title={t('table.net.setup.removeBot')}
+                          onClick={() => editSetup({ bots: setup.bots.filter((_, j) => j !== i) })}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
                     <button
-                      title={t('table.net.setup.removeBot')}
-                      onClick={() => editSetup({ bots: setup.bots.filter((_, j) => j !== i) })}
+                      disabled={(setup.me ? 1 : 0) + setup.bots.length >= setup.players}
+                      onClick={addBot}
                     >
-                      ✕
+                      {t('table.net.setup.addBot')}
                     </button>
-                  </div>
-                ))}
-                <button
-                  disabled={(setup.me ? 1 : 0) + setup.bots.length >= setup.players}
-                  onClick={addBot}
-                >
-                  {t('table.net.setup.addBot')}
-                </button>
+                  </>
+                )}
                 <label className="table-net-pin">
                   {t('table.net.setup.pin')}
                   <input
@@ -5375,9 +5450,11 @@ export default function TableView({
                 </label>
                 <p className="muted">
                   {t('table.net.setup.free', {
-                    n: Math.max(0, setup.players - (setup.me ? 1 : 0) - setup.bots.length)
+                    n: setup.cont
+                      ? players - Object.keys(setup.keep).length
+                      : Math.max(0, setup.players - (setup.me ? 1 : 0) - setup.bots.length)
                   })}
-                  {actions.length > 0 && ` ${t('table.net.setup.restart')}`}
+                  {actions.length > 0 && !setup.cont && ` ${t('table.net.setup.restart')}`}
                 </p>
                 <p>{t('table.net.where')}</p>
                 <div className="table-net-where">
