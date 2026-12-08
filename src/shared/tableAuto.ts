@@ -3,6 +3,7 @@
 // da sé, produce le mosse normali che farebbe un giocatore (prendere, spostare, girare…), che
 // finiscono tutte in un'unica azione `auto` del log. Così annulla e replay funzionano come sempre.
 
+import { evaluateFormula } from './model/formula'
 import {
   applyAction,
   pieceById,
@@ -70,6 +71,11 @@ export interface AutoCond {
   label?: string
   cmp: Cmp
   value: number
+  /**
+   * Un calcolo al posto del numero: campi come `{round}`, `{players}`, `{seat}`, `{score}`,
+   * `{@segnalino}`, le variabili del progetto, e le formule di Stella con `=` davanti
+   */
+  expr?: string
 }
 
 /** Un'azione dell'automazione, come scritta: il verbo, i riferimenti, le opzioni */
@@ -161,14 +167,20 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     const tail = free.slice(needsRef ? 2 : 1)
     let cmp: Cmp = '>'
     let value = 0
+    let expr: string | undefined
     if (tail.length) {
-      // `> 3`, oppure `>3`
-      const joined = tail.join('')
+      // `> 3`, `>3`, oppure un calcolo: `< 6 + {round}`, `>= =MAX(2; {players})`
+      const joined = tail.join(' ').trim()
       const op = CMPS.find((c) => joined.startsWith(c))
       if (!op) return false
       cmp = op
-      value = Number(joined.slice(op.length))
-      if (!Number.isFinite(value)) return false
+      const right = joined.slice(op.length).trim()
+      if (!right) return false
+      value = Number(right)
+      if (!Number.isFinite(value)) {
+        value = 0
+        expr = right
+      }
     }
     if (
       !['empty', 'count', 'placed', 'round', 'hand', 'counter', 'players', 'score'].includes(
@@ -182,7 +194,8 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       ...(ref ? { ref } : {}),
       ...(text !== undefined ? { label: text } : {}),
       cmp,
-      value
+      value,
+      ...(expr !== undefined ? { expr } : {})
     })
     return true
   }
@@ -509,6 +522,15 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
   }
 }
 
+/** Il numero con cui una condizione confronta: quello scritto, o il calcolo fatto adesso */
+function target(c: AutoCond, s: TableState, world: AutoWorld, seat: number | null): number {
+  if (c.expr === undefined) return c.value
+  const text = fillText(c.expr, s, world, seat)
+  const r = evaluateFormula(text, { seat: seat === null ? '0' : String(seat + 1) })
+  const n = Number(r.value)
+  return Number.isFinite(n) ? n : NaN
+}
+
 function compare(a: number, cmp: Cmp, b: number): boolean {
   switch (cmp) {
     case '=':
@@ -532,7 +554,8 @@ export const autoReady = (
   s: TableState,
   world: AutoWorld,
   seat: number | null
-): boolean => a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, c.value))
+): boolean =>
+  a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, target(c, s, world, seat)))
 
 // ——— cosa succede nei posti ———
 

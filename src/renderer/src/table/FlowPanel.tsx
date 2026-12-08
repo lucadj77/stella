@@ -25,11 +25,13 @@ function Text({
   onCommit,
   placeholder,
   width,
+  title,
   type = 'text'
 }: {
   value: string
   onCommit(v: string): void
   placeholder?: string
+  title?: string
   width?: number
   type?: 'text' | 'number'
 }): React.JSX.Element {
@@ -39,6 +41,7 @@ function Text({
       type={type}
       defaultValue={value}
       placeholder={placeholder}
+      title={title}
       style={width ? { width, flex: 'none' } : undefined}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur()
@@ -438,10 +441,15 @@ export default function FlowPanel({
                     onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
                   />
                   <Text
-                    type="number"
-                    width={56}
-                    value={String(f.value ?? 0)}
-                    onCommit={(v) => change({ value: Number(v) || 0 })}
+                    width={110}
+                    value={f.expr ?? String(f.value ?? 0)}
+                    title={t('table.flow.valueHint')}
+                    onCommit={(v) => {
+                      const n = Number(v.trim())
+                      if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
+                      else if (v.trim()) change({ value: 0, expr: v.trim() })
+                      else change({ value: 0, expr: undefined })
+                    }}
                   />
                 </>
               )}

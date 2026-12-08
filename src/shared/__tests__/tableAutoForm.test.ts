@@ -11,6 +11,8 @@ describe('automation line forms', () => {
       'if empty @mercato',
       'if count @scarti >= 3',
       'if counter @punti = 10',
+      'if placed @griglia < 1',
+      'if count @griglia < 6 + {round}',
       'refill @mercato from=@produzioni face=up reshuffle=@scarti',
       'deal 2 from=@mazzo "Mano" each',
       'move @scarti to=@mazzo count=3 face=down',
