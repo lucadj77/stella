@@ -144,6 +144,14 @@ const PAN_STEP = 60
 /** Altezza delle carte nella mano, in pixel */
 const HAND_DEFAULT = 120
 const HAND_MIN = 60
+/** La vista della mano: `row` una fila che scorre, `wrap` a capo (ogni `perRow` carte, 0 = al bordo) */
+interface HandView {
+  layout: 'row' | 'wrap'
+  perRow: number
+  /** Quanto una carta copre la precedente, in % della sua larghezza */
+  overlap: number
+}
+const HAND_VIEW: HandView = { layout: 'row', perRow: 0, overlap: 0 }
 const HAND_MAX = 360
 /** Le carte delle mani degli altri, rimpicciolite */
 const OTHER_HAND_SCALE = 0.4
@@ -2152,6 +2160,18 @@ export default function TableView({
     () => Number(localStorage.getItem('stella.tableHand')) || HAND_DEFAULT
   )
   useEffect(() => localStorage.setItem('stella.tableHand', String(Math.round(handH))), [handH])
+  /** Come si vedono le carte nella mano: in fila o a capo (ogni `perRow`), e quanto si coprono */
+  const [handView, setHandView] = useState<HandView>(() => {
+    try {
+      return { ...HAND_VIEW, ...JSON.parse(localStorage.getItem('stella.tableHandView') ?? '{}') }
+    } catch {
+      return HAND_VIEW
+    }
+  })
+  useEffect(
+    () => localStorage.setItem('stella.tableHandView', JSON.stringify(handView)),
+    [handView]
+  )
   /** Una carta trascinata sta sopra la mano */
   const [handHot, setHandHot] = useState(false)
   const hand = seatHands[Math.min(handTab, seatHands.length - 1)] ?? null
@@ -2173,15 +2193,19 @@ export default function TableView({
     card: TableCard
     faceUp: boolean
     id?: string
+    /** Quante altre carte vanno con lei */
+    more?: number
     x: number
     y: number
   } | null>(null)
   const dragOut = (
     e: React.PointerEvent,
-    ghost: { card: TableCard; faceUp: boolean; id?: string },
+    ghost: { card: TableCard; faceUp: boolean; id?: string; more?: number },
     drop: (at: { x: number; y: number }) => void,
     /** Lasciata sulla mano: il posto tra le carte */
-    toHand?: (index: number) => void
+    toHand?: (index: number) => void,
+    /** Premuta e lasciata senza trascinare */
+    click?: (ev: PointerEvent) => void
   ): void => {
     if (e.button !== 0) return
     e.preventDefault()
@@ -2203,7 +2227,10 @@ export default function TableView({
       setHandHot(false)
       setGiveHot(null)
       setTabHot(null)
-      if (!started) return
+      if (!started) {
+        click?.(ev)
+        return
+      }
       const tab = ghost.id ? tabAt(ev.clientX, ev.clientY) : null
       if (tab) {
         act({ type: 'stow', id: ghost.id!, zone: tab })
@@ -2291,15 +2318,39 @@ export default function TableView({
       ...(tg.target.rule.face !== 'any' ? { faceUp: tg.target.rule.face === 'up' } : {})
     }
   }
-  const startFromHand = (e: React.PointerEvent, p: TablePiece): void =>
+  /**
+   * Le carte della mano che si muovono insieme: quelle scelte, se la carta presa è tra loro,
+   * nell'ordine della mano; altrimenti solo lei
+   */
+  const handGroup = (p: TablePiece): TablePiece[] => {
+    const selectedSet = new Set(selected)
+    const inHand = (state?.pieces ?? []).filter((c) => c.zone === p.zone && selectedSet.has(c.id))
+    return inHand.length > 1 && inHand.some((c) => c.id === p.id) ? inHand : [p]
+  }
+  const startFromHand = (e: React.PointerEvent, p: TablePiece): void => {
+    const group = handGroup(p)
     dragOut(
       e,
-      { card: topCard(p), faceUp: p.faceUp, id: p.id },
+      { card: topCard(p), faceUp: p.faceUp, id: p.id, more: group.length - 1 },
       (at) => {
         const other = otherHandAt(at)
         if (other) {
-          act({ type: 'stow', id: p.id, zone: other })
+          for (const g of group) act({ type: 'stow', id: g.id, zone: other })
           setSelected([])
+          return
+        }
+        if (group.length > 1) {
+          // più carte: in fila verso destra dal punto dove si lasciano
+          let x = at.x
+          for (const g of group) {
+            const { w } = pieceSize(topCard(g), sets, templates)
+            const spot = landing(topCard(g), { x, y: at.y })
+            act({ type: 'move', id: g.id, x: spot.x, y: spot.y, rotate: spot.rotate })
+            if (spot.faceUp !== undefined && spot.faceUp !== g.faceUp)
+              act({ type: 'flip', id: g.id })
+            x += w + 3
+          }
+          setSelected(group.map((g) => g.id))
           return
         }
         const onto = stackOnto(p.id, at.x, at.y)
@@ -2309,8 +2360,27 @@ export default function TableView({
         if (onto) act({ type: 'stack', id: p.id, onto: onto.id, bottom: bHeld.current })
         setSelected([onto ? onto.id : p.id])
       },
-      (index) => hand && act({ type: 'stow', id: p.id, zone: hand.zone, index })
+      (index) => {
+        if (!hand) return
+        // il posto conta le carte che restano: si mettono tutte prima della carta che era lì
+        const moving = group.map((g) => g.id)
+        const before = handCards.filter((c) => !moving.includes(c.id))[index]?.id
+        const order = handCards.map((c) => c.id)
+        for (const g of group) {
+          order.splice(order.indexOf(g.id), 1)
+          const at = before ? order.indexOf(before) : order.length
+          order.splice(at, 0, g.id)
+          act({ type: 'stow', id: g.id, zone: hand.zone, index: before ? at : undefined })
+        }
+      },
+      (ev) => {
+        // clic: sceglie la carta; con ⌘/Ctrl o ⇧ la aggiunge o la toglie dalla scelta
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey)
+          setSelected((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))
+        else setSelected((s) => (s.length === 1 && s[0] === p.id ? [] : [p.id]))
+      }
     )
+  }
   /** Dal vassoio: il mazzo intero del set (mescolato, coperto) o una carta sola, scoperta */
   const trayAlt = useRef(false)
   const pickFromTray = (e: React.PointerEvent, pick: TrayPick): void => {
@@ -2711,8 +2781,10 @@ export default function TableView({
   /** Il posto nella mano dove cade una carta lasciata in x: prima della prima carta più a destra */
   const handIndex = (x: number, skip?: string): number => {
     const cards = [...(handRef.current?.querySelectorAll<SVGElement>('[data-hand-piece]') ?? [])]
+    // le carte che si spostano insieme a quella presa non contano
+    const moving = skip && selected.includes(skip) ? [...selected] : skip ? [skip] : []
     return cards
-      .filter((el) => el.dataset.handPiece !== skip)
+      .filter((el) => !moving.includes(el.dataset.handPiece ?? ''))
       .filter((el) => {
         const r = el.getBoundingClientRect()
         return r.left + r.width / 2 < x
@@ -3139,10 +3211,7 @@ export default function TableView({
   }
 
   // ——— comandi: sull'oggetto sotto il puntatore se non è nella selezione, se no sulla selezione ———
-  const chosen = useMemo(
-    () => (state ? state.pieces.filter((p) => selected.includes(p.id)) : []),
-    [state, selected]
-  )
+  const chosen = state ? state.pieces.filter((p) => selected.includes(p.id)) : []
   const targets = (): TablePiece[] => {
     const h = state && hovered ? pieceById(state, hovered) : undefined
     return h && !selected.includes(h.id) ? [h] : chosen
@@ -4328,6 +4397,7 @@ export default function TableView({
               </svg>
             )
           })()}
+          {!!outDrag.more && <span className="table-ghost-more">+{outDrag.more}</span>}
         </div>
       )}
       {editing && (
@@ -4941,6 +5011,55 @@ export default function TableView({
                     {h.name} ({state?.pieces.filter((p) => p.zone === h.zone).length ?? 0})
                   </button>
                 ))}
+                <span className="table-hand-view">
+                  <button
+                    onClick={() => setHandH((h) => Math.max(HAND_MIN, h - 20))}
+                    title={t('table.hand.smaller')}
+                    disabled={handH <= HAND_MIN}
+                  >
+                    −
+                  </button>
+                  <button
+                    onClick={() => setHandH((h) => Math.min(HAND_MAX, h + 20))}
+                    title={t('table.hand.bigger')}
+                    disabled={handH >= HAND_MAX}
+                  >
+                    +
+                  </button>
+                  <select
+                    value={handView.layout === 'row' ? 'row' : `wrap${handView.perRow}`}
+                    title={t('table.hand.layout')}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setHandView((x) =>
+                        v === 'row'
+                          ? { ...x, layout: 'row' }
+                          : { ...x, layout: 'wrap', perRow: Number(v.slice(4)) }
+                      )
+                    }}
+                  >
+                    <option value="row">{t('table.hand.row')}</option>
+                    <option value="wrap0">{t('table.hand.wrap')}</option>
+                    {[3, 4, 5, 6, 8, 10].map((n) => (
+                      <option key={n} value={`wrap${n}`}>
+                        {t('table.hand.perRow', { n })}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={handView.overlap}
+                    title={t('table.hand.overlap')}
+                    onChange={(e) =>
+                      setHandView((x) => ({ ...x, overlap: Number(e.target.value) }))
+                    }
+                  >
+                    {[0, 25, 50, 70, 85].map((n) => (
+                      <option key={n} value={n}>
+                        {n ? t('table.hand.overlapN', { n }) : t('table.hand.noOverlap')}
+                      </option>
+                    ))}
+                  </select>
+                </span>
                 {players > 1 && player === null && (
                   <label className="table-seat">
                     {t('table.viewSeat')}
@@ -4954,43 +5073,64 @@ export default function TableView({
                   </label>
                 )}
               </div>
-              <div className="table-hand-cards">
+              <div
+                className={`table-hand-cards${handView.layout === 'wrap' ? ' wrap' : ''}`}
+                style={{ gap: handView.overlap ? 0 : undefined }}
+              >
                 {handCards.length === 0 && <span className="muted">{t('table.handEmpty')}</span>}
-                {handCards.map((p) => {
+                {handCards.map((p, k) => {
                   const c = topCard(p)
                   const { w, h } = pieceSize(c, sets, templates)
                   // ruotata di 90° o 270° la carta occupa il posto di traverso
                   const side = p.rotate % 180 !== 0
                   const bw = side ? h : w
                   const bh = side ? w : h
+                  // a capo ogni perRow carte; la prima di ogni riga non copre niente
+                  const lineStart =
+                    k === 0 ||
+                    (handView.layout === 'wrap' && handView.perRow > 0 && k % handView.perRow === 0)
+                  const cover = lineStart ? 0 : ((handH * bw) / bh) * (handView.overlap / 100)
                   return (
-                    <svg
-                      key={p.id}
-                      className={`table-hand-card${outDrag?.id === p.id ? ' lifted' : ''}`}
-                      viewBox={`0 0 ${bw} ${bh}`}
-                      style={{ aspectRatio: `${bw} / ${bh}` }}
-                      data-hand-piece={p.id}
-                      onPointerDown={(e) => startFromHand(e, p)}
-                      onPointerEnter={() => setHovered(p.id)}
-                      onPointerLeave={() => setHovered(null)}
-                    >
-                      <g
-                        transform={`translate(${bw / 2} ${bh / 2}) rotate(${p.rotate}) translate(${-w / 2} ${-h / 2})`}
+                    <Fragment key={p.id}>
+                      {lineStart && k > 0 && <span className="table-hand-break" />}
+                      <svg
+                        className={[
+                          'table-hand-card',
+                          outDrag?.id === p.id || (outDrag?.more && selected.includes(p.id))
+                            ? 'lifted'
+                            : '',
+                          selected.includes(p.id) ? 'chosen' : ''
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        viewBox={`0 0 ${bw} ${bh}`}
+                        style={{
+                          aspectRatio: `${bw} / ${bh}`,
+                          marginLeft: cover ? -cover : undefined
+                        }}
+                        data-hand-piece={p.id}
+                        onPointerDown={(e) => startFromHand(e, p)}
+                        onPointerEnter={() => setHovered(p.id)}
+                        onPointerLeave={() => setHovered(null)}
                       >
-                        <TableFace
-                          card={c}
-                          faceUp={p.faceUp}
-                          w={w}
-                          h={h}
-                          sets={sets}
-                          templates={templates}
-                          project={meta}
-                        />
-                      </g>
-                      {eyes.has(p.id) && (
-                        <EyeMark x={bw / 2} y={bh / 2} w={bw} h={bh} who={eyes.get(p.id)!} />
-                      )}
-                    </svg>
+                        <g
+                          transform={`translate(${bw / 2} ${bh / 2}) rotate(${p.rotate}) translate(${-w / 2} ${-h / 2})`}
+                        >
+                          <TableFace
+                            card={c}
+                            faceUp={p.faceUp}
+                            w={w}
+                            h={h}
+                            sets={sets}
+                            templates={templates}
+                            project={meta}
+                          />
+                        </g>
+                        {eyes.has(p.id) && (
+                          <EyeMark x={bw / 2} y={bh / 2} w={bw} h={bh} who={eyes.get(p.id)!} />
+                        )}
+                      </svg>
+                    </Fragment>
                   )
                 })}
               </div>

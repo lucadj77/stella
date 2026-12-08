@@ -988,11 +988,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
       L.push(
         `| ${escapeMd(row.label)} | ${row.values.map((v) => (v === null ? '–' : v)).join(' | ')} |`
       )
-    const best = Math.max(...sc.totals)
-    L.push(
-      `| **${T.total}** | ${sc.totals.map((v) => (v === best ? `**${v}**` : v)).join(' | ')} |`,
-      ''
-    )
+    L.push(`| ${T.total} | ${sc.totals.join(' | ')} |`, '')
   }
   const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
   if (notes.length) {
