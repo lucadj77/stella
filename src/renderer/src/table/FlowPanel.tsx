@@ -92,12 +92,15 @@ const SUBJECTS: AutoCond['subject'][] = [
 export default function FlowPanel({
   schema,
   onChange,
-  sets = []
+  sets = [],
+  part
 }: {
   schema: TableSchema
   onChange(s: TableSchema): void
   /** I set del progetto con le colonne dei loro fogli, per il costruttore delle formule */
   sets?: { name: string; columns: string[] }[]
+  /** Quale parte mostrare; senza, tutte */
+  part?: 'turns' | 'autos' | 'scores'
 }): React.JSX.Element {
   const { t } = useI18n()
   const edit = (f: (d: TableSchema) => void): void => {
@@ -746,9 +749,9 @@ export default function FlowPanel({
 
   return (
     <>
-      {turnsPart}
-      {autosPart}
-      {scoresPart}
+      {(!part || part === 'turns') && turnsPart}
+      {(!part || part === 'autos') && autosPart}
+      {(!part || part === 'scores') && scoresPart}
     </>
   )
 }

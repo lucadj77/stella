@@ -18,6 +18,10 @@ import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid
 import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 import FlowPanel from './FlowPanel'
 
+/** Le schede del pannello Modifica schema */
+const PANEL_TABS = ['element', 'areas', 'turns', 'autos', 'scores', 'table'] as const
+type PanelTab = (typeof PANEL_TABS)[number]
+
 // Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
 // loro aree nascoste, e le proprietà dell'elemento scelto. Ogni modifica dà uno schema nuovo.
 
@@ -441,6 +445,14 @@ export default function SchemaPanel({
   const { t } = useI18n()
   const setNames = sets.map((s) => s.name)
   const [lineError, setLineError] = useState(false)
+  /** La scheda del pannello: una parte alla volta */
+  const [tab, setTab] = useState<PanelTab>('element')
+  // un elemento scelto sul tavolo porta alla sua scheda
+  const [seenSel, setSeenSel] = useState(selected)
+  if (seenSel !== selected) {
+    setSeenSel(selected)
+    if (selected) setTab('element')
+  }
   /** Cambia una copia dello schema */
   const edit = (f: (d: TableSchema) => void): void => {
     const d = draft(schema)
@@ -1818,22 +1830,48 @@ export default function SchemaPanel({
     )
   })()
 
+  const tabCount = (k: PanelTab): number =>
+    k === 'areas'
+      ? schema.areas.length
+      : k === 'autos'
+        ? (schema.automations?.length ?? 0)
+        : k === 'scores'
+          ? (schema.scores?.length ?? 0)
+          : 0
   return (
     <div className="table-edit-panel">
       {schema.bad.length > 0 && (
         <p className="error">{t('table.edit.bad', { n: schema.bad.length })}</p>
       )}
-      <section className="table-edit-section">{elementPart}</section>
-      {areasPart}
-      {tablePart}
-      <FlowPanel
-        schema={schema}
-        onChange={onChange}
-        sets={sets.map((x) => ({
-          name: x.name,
-          columns: (x.data?.headers ?? []).filter((h) => h.trim())
-        }))}
-      />
+      <nav className="table-edit-tabs" role="tablist">
+        {PANEL_TABS.map((k) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={tab === k}
+            className={tab === k ? 'active' : undefined}
+            onClick={() => setTab(k)}
+          >
+            {t(`table.edit.tab.${k}`)}
+            {tabCount(k) ? <span className="table-edit-count">{tabCount(k)}</span> : null}
+          </button>
+        ))}
+      </nav>
+      {tab !== 'element' && <p className="muted table-help">{t(`table.edit.tabHelp.${tab}`)}</p>}
+      {tab === 'element' && <section className="table-edit-section">{elementPart}</section>}
+      {tab === 'areas' && areasPart}
+      {tab === 'table' && tablePart}
+      {(tab === 'turns' || tab === 'autos' || tab === 'scores') && (
+        <FlowPanel
+          part={tab}
+          schema={schema}
+          onChange={onChange}
+          sets={sets.map((x) => ({
+            name: x.name,
+            columns: (x.data?.headers ?? []).filter((h) => h.trim())
+          }))}
+        />
+      )}
     </div>
   )
 }

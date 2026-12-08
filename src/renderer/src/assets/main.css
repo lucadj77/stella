@@ -12089,3 +12089,23 @@ button.wide {
   vertical-align: -0.18em;
   flex: none;
 }
+
+.table-edit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table-edit-tabs button {
+  padding: 4px 8px;
+}
+
+.table-edit-count {
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--border);
+  font-size: 0.85em;
+}
