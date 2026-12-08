@@ -80,8 +80,9 @@ const api: Api = {
     return () => ipcRenderer.removeListener('playtest:status', listener)
   },
   openPlaytestFile: (name, what) => ipcRenderer.invoke('playtest:open', name, what),
-  tableNetStart: (projectName) => ipcRenderer.invoke('tableNet:start', projectName),
+  tableNetStart: (projectName, pin) => ipcRenderer.invoke('tableNet:start', projectName, pin),
   tableNetTunnel: () => ipcRenderer.invoke('tableNet:tunnel'),
+  tableNetHasTunnel: () => ipcRenderer.invoke('tableNet:hasTunnel'),
   tableNetStop: () => ipcRenderer.invoke('tableNet:stop'),
   tableNetPublish: (game) => ipcRenderer.send('tableNet:publish', game),
   tableNetNotice: (id, text) => ipcRenderer.send('tableNet:notice', id, text),

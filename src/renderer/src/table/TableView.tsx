@@ -1046,10 +1046,13 @@ export default function TableView({
   const [netOpen, setNetOpen] = useState(false)
   const [netError, setNetError] = useState<string | null>(null)
   const [tunnelBusy, setTunnelBusy] = useState(false)
-  const startHosting = async (): Promise<void> => {
+  /** Il codice per entrare della partita aperta, da dire a chi gioca */
+  const [netPin, setNetPin] = useState('')
+  const startHosting = async (pin = ''): Promise<void> => {
     setNetError(null)
     try {
-      const info = await window.api.tableNetStart(project.file.name)
+      const info = await window.api.tableNetStart(project.file.name, pin)
+      setNetPin(pin)
       setHosting(info)
       setNetPeople(info.people)
     } catch (e) {
@@ -1066,6 +1069,8 @@ export default function TableView({
     name: string
     color: string
     bots: { name: string; color: string }[]
+    /** Il codice per entrare; '' = nessuno */
+    pin: string
   }
   const [netSetup, setNetSetup] = useState<NetSetup | null>(null)
   const setup: NetSetup = netSetup ?? {
@@ -1073,7 +1078,8 @@ export default function TableView({
     me: true,
     name: seats[0]?.name ?? '',
     color: seatColor(0),
-    bots: []
+    bots: [],
+    pin: ''
   }
   const editSetup = (change: Partial<NetSetup>): void => setNetSetup({ ...setup, ...change })
   /** I colori già dati nella partita nuova, tranne quello della voce i (-1 = l'host) */
@@ -1112,7 +1118,7 @@ export default function TableView({
     setRole(setup.me ? 0 : 'admin')
     setNetSetup(null)
     newGame(game.source, n)
-    await startHosting()
+    await startHosting(setup.pin.trim())
   }
   const stopHosting = async (): Promise<void> => {
     await window.api.tableNetStop()
@@ -1121,13 +1127,34 @@ export default function TableView({
   }
   const openPublic = async (): Promise<void> => {
     setNetError(null)
+    // prima di aprire il computer a internet si dice cosa succede
+    const have = await window.api.tableNetHasTunnel().catch(() => false)
+    const ok = await askConfirm({
+      title: t('table.net.publicWarn.title'),
+      message: [
+        t('table.net.publicWarn.what'),
+        t(netPin ? 'table.net.publicWarn.pin' : 'table.net.publicWarn.noPin'),
+        t('table.net.publicWarn.cloudflare'),
+        t('table.net.publicWarn.files'),
+        ...(have ? [] : [t('table.net.publicWarn.download')])
+      ].join('\n\n'),
+      ok: t(have ? 'table.net.publicWarn.ok' : 'table.net.publicWarn.okDownload'),
+      cancel: t('dialog.cancel')
+    })
+    if (!ok) return
     setTunnelBusy(true)
     try {
       const url = await window.api.tableNetTunnel()
       setHosting((h) => h && { ...h, tunnel: url })
     } catch (e) {
       const m = String((e as Error)?.message ?? e)
-      setNetError(/cloudflared-(missing|download)/.test(m) ? t('table.net.noCloudflared') : m)
+      setNetError(
+        m.includes('cloudflared-checksum')
+          ? t('table.net.badCloudflared')
+          : /cloudflared-(missing|download)/.test(m)
+            ? t('table.net.noCloudflared')
+            : m
+      )
     } finally {
       setTunnelBusy(false)
     }
@@ -4579,6 +4606,25 @@ export default function TableView({
               >
                 {t('table.net.setup.addBot')}
               </button>
+              <label className="table-net-pin">
+                {t('table.net.setup.pin')}
+                <input
+                  value={setup.pin}
+                  maxLength={20}
+                  placeholder={t('table.net.setup.pinNone')}
+                  onChange={(e) => editSetup({ pin: e.target.value })}
+                />
+                <button
+                  title={t('table.net.setup.pinMake')}
+                  onClick={() =>
+                    editSetup({
+                      pin: String(Math.floor(100000 + Math.random() * 900000))
+                    })
+                  }
+                >
+                  {t('table.net.setup.pinMake')}
+                </button>
+              </label>
               <p className="muted">
                 {t('table.net.setup.free', {
                   n: Math.max(0, setup.players - (setup.me ? 1 : 0) - setup.bots.length)
@@ -4592,6 +4638,11 @@ export default function TableView({
           ) : (
             <>
               <p className="muted">{t('table.net.links')}</p>
+              {netPin && (
+                <p>
+                  {t('table.net.pinIs')} <code className="table-net-pincode">{netPin}</code>
+                </p>
+              )}
               <ul className="table-net-links">
                 {[...(hosting.tunnel ? [hosting.tunnel] : []), ...hosting.lan, hosting.local].map(
                   (addr) => {

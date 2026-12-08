@@ -1,10 +1,10 @@
 import { mkdtemp, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { startTableHost } from '../hostServer'
 import type { NetEvent, NetGame, NetHostEvent } from '../../../shared/tableNet'
-import { TUNNEL_URL, cloudflaredAsset } from '../tunnel'
+import { TUNNEL_URL, cloudflaredAsset, ensureCloudflared } from '../tunnel'
 
 /** Chiede gli aggiornamenti come la pagina dell'ospite (long polling), uno alla volta */
 function events(base: string, id: string): () => Promise<NetEvent> {
@@ -124,5 +124,63 @@ describe('server del tavolo in rete', () => {
     expect(cloudflaredAsset('win32', 'x64')).toBe('cloudflared-windows-amd64.exe')
     expect(cloudflaredAsset('linux', 'arm64')).toBe('cloudflared-linux-arm64')
     expect(cloudflaredAsset('win32', 'ia32')).toBeNull()
+  })
+
+  it('non usa un cloudflared scaricato con l’impronta sbagliata', async () => {
+    const own = await mkdtemp(join(tmpdir(), 'stella-cf-'))
+    const old = process.env.PATH
+    process.env.PATH = ''
+    vi.stubGlobal('fetch', async () => new Response(new Uint8Array([1, 2, 3])))
+    try {
+      if (process.platform === 'linux' && (process.arch === 'x64' || process.arch === 'arm64'))
+        await expect(ensureCloudflared(own)).rejects.toThrow('cloudflared-checksum')
+    } finally {
+      vi.unstubAllGlobals()
+      process.env.PATH = old
+      await rm(own, { recursive: true, force: true })
+    }
+  })
+
+  it('chiede il codice e non fa entrare oltre i limiti', async () => {
+    const host = await startTableHost({
+      projectName: 'Gioco',
+      pin: '1234',
+      zip: async () => new Uint8Array(),
+      onEvent: () => undefined
+    })
+    const base = `http://127.0.0.1:${host.port}`
+    try {
+      host.publish(game)
+      expect((await (await fetch(`${base}/api/hello`)).json()).pin).toBe(true)
+      const bad = await fetch(`${base}/api/join`, {
+        method: 'POST',
+        body: '{"name":"A","pin":"0000"}'
+      })
+      expect(bad.status).toBe(403)
+      const ok = await fetch(`${base}/api/join`, {
+        method: 'POST',
+        body: '{"name":"A","pin":"1234"}'
+      })
+      const anna = (await ok.json()).person
+      expect(anna.name).toBe('A')
+      // chi torna con il suo id non ridà il codice
+      const back = await fetch(`${base}/api/join`, {
+        method: 'POST',
+        body: JSON.stringify({ id: anna.id })
+      })
+      expect(back.status).toBe(200)
+      // troppe richieste di fila: rifiutate
+      let last = 0
+      for (let i = 0; i < 45; i++)
+        last = (
+          await fetch(`${base}/api/request`, {
+            method: 'POST',
+            body: JSON.stringify({ id: anna.id, kind: 'action', body: { type: 'flip', id: 'p1' } })
+          })
+        ).status
+      expect(last).toBe(429)
+    } finally {
+      await host.close()
+    }
   })
 })

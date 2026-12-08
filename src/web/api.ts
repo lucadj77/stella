@@ -238,6 +238,7 @@ export const webApi: Api = {
   playtestRegenerate: desktopOnly,
   tableNetStart: desktopOnly,
   tableNetTunnel: desktopOnly,
+  tableNetHasTunnel: async () => false,
   tableNetStop: async () => undefined,
   tableNetPublish: () => undefined,
   tableNetNotice: () => undefined,

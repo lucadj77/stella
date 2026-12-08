@@ -93,6 +93,9 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
   )
   /** Il posto scelto: un numero da 0, o osservatore; null = il primo libero */
   const [want, setWant] = useState<number | 'observer' | null>(null)
+  /** Serve un codice per entrare, e quello scritto */
+  const [needPin, setNeedPin] = useState(false)
+  const [pin, setPin] = useState('')
   const source = useRef<{ done: boolean } | null>(null)
 
   useEffect(() => {
@@ -100,6 +103,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
       .then((r) => r.json())
       .then((h) => {
         setProjectName(String(h.project ?? ''))
+        setNeedPin(!!h.pin)
         const pal: string[] = Array.isArray(h.palette) && h.palette.length ? h.palette : SEAT_COLORS
         const used: string[] = Array.isArray(h.taken) ? h.taken : []
         setPalette(pal)
@@ -125,9 +129,22 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
       const r = await fetch(`${host}/api/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...me, ...(want !== null ? { role: want } : {}) })
+        body: JSON.stringify({ ...me, pin, ...(want !== null ? { role: want } : {}) })
       })
-      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      if (!r.ok) {
+        const why = String(((await r.json().catch(() => ({}))) as { error?: unknown }).error ?? '')
+        setPhase('join')
+        setError(
+          why === 'pin'
+            ? t('table.guest.badPin')
+            : why === 'full'
+              ? t('table.guest.full')
+              : r.status === 429
+                ? t('table.guest.busy')
+                : t('table.guest.failed', { url: host, error: `HTTP ${r.status}` })
+        )
+        return
+      }
       const person: NetPerson = (await r.json()).person
       const saved = { id: person.id, name: person.name, color: person.color }
       setMe(saved)
@@ -240,6 +257,17 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
           onChange={(e) => setMe({ ...me, name: e.target.value })}
         />
       </label>
+      {needPin && (
+        <label>
+          {t('table.guest.pin')}
+          <input
+            value={pin}
+            maxLength={20}
+            autoComplete="off"
+            onChange={(e) => setPin(e.target.value)}
+          />
+        </label>
+      )}
       <div>
         {t('table.guest.color')}
         <div className="guest-colors">

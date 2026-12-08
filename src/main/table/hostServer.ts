@@ -25,6 +25,8 @@ export interface HostOptions {
   /** La cartella della versione web (index.html), se si serve anche la pagina */
   webDir?: string | null
   projectName: string
+  /** Il codice che chi entra deve dare; '' = nessuno */
+  pin?: string
   /** Il progetto in ZIP per gli ospiti: i file del gioco e il tavolo in uso */
   zip(table: string | null): Promise<Uint8Array>
   /** Persone e richieste, per la finestra dell'host */
@@ -59,7 +61,14 @@ const TYPES: Record<string, string> = {
   '.wasm': 'application/wasm'
 }
 
-const MAX_BODY = 2 * 1024 * 1024
+const MAX_BODY = 512 * 1024
+/** Le persone al tavolo, al massimo (giocatori e osservatori) */
+export const MAX_PEOPLE = 24
+/** Le richieste di una persona, al massimo, in RATE_MS */
+const MAX_REQUESTS = 40
+const RATE_MS = 10000
+/** Gli ingressi (anche falliti) di tutti, al massimo, in un minuto */
+const MAX_JOINS = 30
 
 function cors(res: ServerResponse): void {
   res.setHeader('Access-Control-Allow-Origin', '*')
@@ -111,6 +120,10 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     }
   >()
   const players = (): number => game?.players ?? 0
+  const pin = (opts.pin ?? '').trim()
+  /** Gli ingressi dell'ultimo minuto e le richieste recenti di ognuno, per i limiti */
+  const joins: number[] = []
+  const rate = new Map<string, number[]>()
 
   const flush = (id: string): void => {
     const box = boxes.get(id)
@@ -208,6 +221,8 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         stella: 'table',
         project: opts.projectName,
         hasGame: !!game,
+        // serve un codice per entrare
+        pin: !!pin,
         palette: game?.palette ?? null,
         // i colori già presi da chi è dentro e dai posti dell'host e dei bot
         taken: [...people.map((p) => p.color), ...heldColors()],
@@ -227,12 +242,29 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       return
     }
     if (path === '/api/join' && req.method === 'POST') {
+      // chi prova troppe volte (un codice a tentativi, ingressi a raffica) aspetta
+      const now = Date.now()
+      while (joins.length && now - joins[0] > 60000) joins.shift()
+      if (joins.length >= MAX_JOINS) {
+        json(res, 429, { error: 'busy' })
+        return
+      }
+      joins.push(now)
       const body = (await readBody(req)) as {
         id?: string
         name?: unknown
         color?: unknown
         role?: unknown
       } | null
+      const back = typeof body?.id === 'string' && people.some((p) => p.id === body.id)
+      if (pin && !back && String((body as { pin?: unknown } | null)?.pin ?? '').trim() !== pin) {
+        json(res, 403, { error: 'pin' })
+        return
+      }
+      if (!back && people.length >= MAX_PEOPLE) {
+        json(res, 403, { error: 'full' })
+        return
+      }
       const r = joinPerson(
         people,
         players(),
@@ -298,6 +330,15 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       const request = parseRequest(body)
       if (!p || !request) {
         json(res, 400, { error: 'bad request' })
+        return
+      }
+      // troppe richieste di fila: si rifiutano finché non rallenta
+      const now = Date.now()
+      const times = (rate.get(p.id) ?? []).filter((t) => now - t < RATE_MS)
+      times.push(now)
+      rate.set(p.id, times)
+      if (times.length > MAX_REQUESTS) {
+        json(res, 429, { error: 'slow down' })
         return
       }
       if (request.kind === 'person') {

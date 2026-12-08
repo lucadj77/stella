@@ -1240,6 +1240,8 @@ textarea.invalid {
   line-height: 1.45;
   /* i percorsi lunghi vanno a capo invece di uscire dalla finestra */
   overflow-wrap: anywhere;
+  /* i paragrafi del messaggio (righe vuote) restano separati */
+  white-space: pre-line;
 }
 
 .dialog {
@@ -12438,4 +12440,16 @@ button.wide {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.table-net-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-net-pin input {
+  width: 10ch;
+}
+.table-net-pincode {
+  font-size: 1.2em;
+  letter-spacing: 0.1em;
 }

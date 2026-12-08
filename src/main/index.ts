@@ -58,7 +58,7 @@ import {
 import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
-import { openTunnel, type Tunnel } from './table/tunnel'
+import { hasCloudflared, openTunnel, type Tunnel } from './table/tunnel'
 import { networkInterfaces } from 'os'
 import type { NetGame, NetPerson } from '../shared/tableNet'
 import {
@@ -741,7 +741,7 @@ function registerIpc(): void {
     await tableHost?.close()
     tableHost = null
   }
-  ipcMain.handle('tableNet:start', async (_, projectName: string) => {
+  ipcMain.handle('tableNet:start', async (_, projectName: string, pin?: string) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
     if (!tableHost) {
@@ -749,6 +749,7 @@ function registerIpc(): void {
       tableHost = await startTableHost({
         projectName,
         webDir,
+        pin: typeof pin === 'string' ? pin.trim() : '',
         zip: (table) => buildProjectZip(folder, { table }),
         onEvent: (e) => {
           for (const w of BrowserWindow.getAllWindows()) w.webContents.send('tableNet:event', e)
@@ -773,6 +774,7 @@ function registerIpc(): void {
     if (!tunnel) tunnel = await openTunnel(tableHost.port, join(app.getPath('userData'), 'bin'))
     return tunnel.url
   })
+  ipcMain.handle('tableNet:hasTunnel', () => hasCloudflared(join(app.getPath('userData'), 'bin')))
   ipcMain.handle('tableNet:stop', () => stopTableHost())
   ipcMain.on('tableNet:publish', (_, game: NetGame) => tableHost?.publish(game))
   ipcMain.on('tableNet:notice', (_, id: string | null, text: string) => tableHost?.notice(id, text))

@@ -358,9 +358,12 @@ export interface Api {
   /** Apre il log (jsonl) o mostra il riassunto nella cartella */
   openPlaytestFile(name: string, what: 'log' | 'folder'): Promise<void>
   /** Il tavolo di gioco in rete: questo computer fa da host (solo app desktop) */
-  tableNetStart(projectName: string): Promise<TableNetInfo>
+  /** pin: il codice che chi entra deve dare ('' o assente = nessuno) */
+  tableNetStart(projectName: string, pin?: string): Promise<TableNetInfo>
   /** Apre il collegamento pubblico (cloudflared); dà l'indirizzo https */
   tableNetTunnel(): Promise<string>
+  /** cloudflared c'è già (installato o scaricato da Stella): se no il link pubblico lo scarica */
+  tableNetHasTunnel(): Promise<boolean>
   tableNetStop(): Promise<void>
   tableNetPublish(game: NetGame): void
   tableNetNotice(id: string | null, text: string): void
