@@ -901,6 +901,9 @@ export default function TableView({
     const was0 = st
     if (body) add(body)
     const queue = body && st.flow && world ? turnEvents(st.flow, before, st.turn) : []
+    // le fini di passo, turno… di questa mossa: i loro blocchi li ha già controllati blockedBy prima
+    // della mossa, e dopo non vanno ripetuti (lo stato è già quello del passo nuovo)
+    const checked = new Set(queue.filter((ev) => ev.kind.endsWith('.end')))
     // chi ha mosso, per i posti comuni quando non c'è un giocatore di turno
     const moverSeat = Array.from({ length: players }, (_, n) => n).find((n) => seatName(n) === by)
     const mover = moverSeat ?? null
@@ -915,7 +918,8 @@ export default function TableView({
     const fire = async (
       auto: Automation,
       seat: number | null,
-      button = false
+      button = false,
+      skipBlocks = false
     ): Promise<boolean> => {
       if (!world || !autoReady(auto, st, world, seat)) return false
       if (
@@ -927,7 +931,7 @@ export default function TableView({
         }))
       )
         return false
-      const run = runAutomation(auto, st, world, seat)
+      const run = runAutomation(auto, st, world, seat, { skipBlocks })
       // niente da fare (es. mercato già pieno): non si registra nulla
       if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
       runs++
@@ -957,7 +961,7 @@ export default function TableView({
       const ev = queue.shift()!
       for (const auto of triggered(autos, ev)) {
         if (runs >= 20) break
-        await fire(auto, ev.seat)
+        await fire(auto, ev.seat, false, checked.has(ev))
       }
     }
     if (!out.length) return

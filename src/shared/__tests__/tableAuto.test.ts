@@ -423,3 +423,12 @@ describe('calculated values in conditions', () => {
     expect(blockedBy([b], ev, s, world)).toBeNull()
   })
 })
+
+describe('blocks after a checked end', () => {
+  it('says nothing when the end was already checked', () => {
+    const a = auto(['on step.end', 'if round >= 0', 'block "Stop"'])
+    const s = { nextId: 1, pieces: [] } as unknown as TableState
+    expect(runAutomation(a, s, world, 0)?.messages).toEqual(['Stop'])
+    expect(runAutomation(a, s, world, 0, { skipBlocks: true })?.messages).toEqual([])
+  })
+})

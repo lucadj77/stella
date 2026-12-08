@@ -650,7 +650,8 @@ export function runAutomation(
   a: Automation,
   state: TableState,
   world: AutoWorld,
-  seat: number | null
+  seat: number | null,
+  opts: { skipBlocks?: boolean } = {}
 ): AutoRun | null {
   if (!autoReady(a, state, world, seat)) return null
   let s = state
@@ -719,8 +720,11 @@ export function runAutomation(
         break
       // un blocco, quando non ferma niente (es. all'inizio di un passo), avvisa e basta
       case 'message':
-      case 'block':
         messages.push(say(st.text ?? ''))
+        break
+      case 'block':
+        // dopo una fine già controllata (blockedBy) il blocco non dice più niente
+        if (!opts.skipBlocks) messages.push(say(st.text ?? ''))
         break
       case 'next step':
         turn({ op: 'step' })
