@@ -284,3 +284,196 @@ export function followInDocuments(
   }
   return { changed, count }
 }
+
+// ——— tavoli di gioco (tables/*.table) e partite salvate (games/*.json) ———
+
+/** I set rinominati in un cambio: nome vecchio (minuscolo) → nome nuovo */
+export function renamedSets(before: RefSnapshot, after: RefSnapshot): Map<string, string> {
+  const out = new Map<string, string>()
+  if (before.sets === after.sets || before.sets.length !== after.sets.length) return out
+  before.sets.forEach((b, i) => {
+    const a = after.sets[i]
+    if (a.name !== b.name && findSet(after.sets, b.name) < 0) out.set(b.name.toLowerCase(), a.name)
+  })
+  return out
+}
+
+/** Le colonne rinominate di ogni set (col nome nuovo del set): nome vecchio (minuscolo) → nuovo */
+function renamedColumns(before: RefSnapshot, after: RefSnapshot): Map<string, Map<string, string>> {
+  const out = new Map<string, Map<string, string>>()
+  if (before.sets === after.sets || before.sets.length !== after.sets.length) return out
+  before.sets.forEach((b, i) => {
+    const a = after.sets[i]
+    const bd = b.data
+    const ad = a.data
+    if (!bd || !ad || bd === ad || bd.headers.length !== ad.headers.length) return
+    const m = new Map<string, string>()
+    bd.headers.forEach((h, k) => {
+      const now = ad.headers[k]
+      if (h && now && now !== h && findHeader(ad.headers, h) < 0) m.set(h.toLowerCase(), now)
+    })
+    if (m.size) out.set(a.name.toLowerCase(), m)
+  })
+  return out
+}
+
+const decodeName = (s: string): string => {
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
+  }
+}
+const encodeName = (s: string): string => s.replace(/ /g, '%20')
+
+/**
+ * Il testo di un tavolo dopo un cambio del progetto: set rinominati (deck, card, supply, die, bag,
+ * cell=, accepts=, with=, set=), colonne rinominate (`Set/colonna=valore`, `where=colonna…`) e
+ * variabili rinominate nei testi
+ */
+export function followInTable(
+  src: string,
+  before: RefSnapshot,
+  after: RefSnapshot
+): { text: string; count: number } {
+  const sets = renamedSets(before, after)
+  const cols = renamedColumns(before, after)
+  let count = 0
+  let text = src
+  if (sets.size || cols.size) {
+    const setName = (raw: string): string => {
+      const now = sets.get(decodeName(raw).toLowerCase())
+      return now ? encodeName(now) : raw
+    }
+    /** `Set/colonna=valore…` o `Set?side=back`: il set e la colonna */
+    const ref = (tok: string): string => {
+      const m = /^([^/?*]+)(.*)$/.exec(tok)
+      if (!m) return tok
+      const set = setName(m[1])
+      const colsOf = cols.get(decodeName(set).toLowerCase())
+      let rest = m[2]
+      if (colsOf)
+        rest = rest.replace(/^\/([^=?*/]+)=/, (all, c: string) => {
+          const now = colsOf.get(decodeName(c).toLowerCase())
+          return now ? `/${encodeName(now)}=` : all
+        })
+      return set + rest
+    }
+    const lines = text.split('\n').map((line) => {
+      // le parti tra virgolette (etichette, messaggi) non nominano set
+      const parts = line.split(/("(?:[^"\\]|\\.)*")/)
+      let deckSet: string | null = null
+      const out = parts.map((part, k) => {
+        if (k % 2 === 1) return part
+        let p = part
+        if (k === 0) {
+          p = p.replace(
+            /^(\s*(?:deck|card|supply|die)\s+)(\S+)/i,
+            (_, head: string, tok: string) => {
+              const r = ref(tok)
+              deckSet = decodeName(/^[^/?*]+/.exec(r)?.[0] ?? '').toLowerCase()
+              return head + r
+            }
+          )
+          // bag x,y Set/3*2 cube:red*10 …
+          if (/^\s*bag\s/i.test(p))
+            p = p.replace(/(\s)([^\s=]+\/[^\s=]*)/g, (_, sp: string, tok: string) => sp + ref(tok))
+        }
+        p = p.replace(
+          /\b(cell|accepts|with|set)=([^\s,)]+(?:,[^\s,)]+)*)/gi,
+          (_, key: string, list: string) =>
+            `${key}=${list
+              .split(',')
+              .map((x) => setName(x))
+              .join(',')}`
+        )
+        if (deckSet) {
+          const colsOf = cols.get(deckSet)
+          if (colsOf)
+            p = p.replace(/\bwhere=([^\s=<>!]+)/i, (all, c: string) => {
+              const now = colsOf.get(decodeName(c).toLowerCase())
+              return now ? `where=${encodeName(now)}` : all
+            })
+        }
+        return p
+      })
+      const next = out.join('')
+      if (next !== line) count++
+      return next
+    })
+    text = lines.join('\n')
+  }
+  const v = renamedKey(before.variables, after.variables)
+  if (v) {
+    const renamed = renameInText(text, 'variable', v[0], v[1])
+    if (renamed !== text) {
+      count += countChanges(text, renamed)
+      text = renamed
+    }
+  }
+  return { text, count }
+}
+
+/** I tavoli cambiati da un cambio del progetto */
+export function followInTables(
+  tables: ProjectNote[],
+  before: RefSnapshot,
+  after: RefSnapshot
+): { changed: ProjectNote[]; count: number } {
+  const changed: ProjectNote[] = []
+  let count = 0
+  for (const d of tables) {
+    const r = followInTable(d.text, before, after)
+    if (r.text !== d.text) {
+      changed.push({ ...d, text: r.text })
+      count += r.count
+    }
+  }
+  return { changed, count }
+}
+
+/**
+ * Una partita salvata (games/*.json) dopo che dei set hanno cambiato nome: le carte (ogni `set`
+ * accanto a una `row`) e le impronte delle righe. null se non cambia niente o non si legge.
+ */
+export function followInGame(json: string, sets: Map<string, string>): string | null {
+  if (!sets.size) return null
+  let g: unknown
+  try {
+    g = JSON.parse(json)
+  } catch {
+    return null
+  }
+  let changed = false
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) {
+      v.forEach(walk)
+      return
+    }
+    if (!v || typeof v !== 'object') return
+    const o = v as Record<string, unknown>
+    if (typeof o.set === 'string' && typeof o.row === 'number') {
+      const now = sets.get(o.set.toLowerCase())
+      if (now) {
+        o.set = now
+        changed = true
+      }
+    }
+    for (const k of Object.keys(o)) walk(o[k])
+  }
+  const game = g as Record<string, unknown>
+  walk(game.start)
+  walk(game.actions)
+  if (game.rows && typeof game.rows === 'object') {
+    const rows = game.rows as Record<string, unknown>
+    for (const k of Object.keys(rows)) {
+      const now = sets.get(k.toLowerCase())
+      if (now && !(now in rows)) {
+        rows[now] = rows[k]
+        delete rows[k]
+        changed = true
+      }
+    }
+  }
+  return changed ? JSON.stringify(g, null, 2) : null
+}
