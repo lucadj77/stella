@@ -4657,6 +4657,7 @@ export const it: Record<MessageKey, string> = {
   'table.log': 'Mosse',
   'table.noMoves': 'Ancora nessuna mossa.',
   'table.keys.or': "o",
+  'table.keys.k.space': "Spazio",
   'table.keys.k.shift': "Maiusc",
   'table.keys.k.delete': "Canc",
   'table.keys.k.click': "clic",

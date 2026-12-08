@@ -13158,3 +13158,8 @@ body:has(.table-view) #root > * {
   background: var(--hover, rgba(127, 127, 127, 0.2));
   font-size: 0.85em;
 }
+
+/* Spazio tenuto: trascinando si sposta il tavolo */
+.table-view.space-pan svg {
+  cursor: grab;
+}

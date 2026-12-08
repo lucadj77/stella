@@ -44,7 +44,7 @@ const GROUPS: { id: string; rows: [string[], string][] }[] = [
     id: 'view',
     rows: [
       [['W A S D', '← ↑ → ↓'], 'pan'],
-      [['Shift+drag', 'right'], 'panDrag'],
+      [['Space+drag', 'right'], 'panDrag'],
       [['wheel', '+', '−'], 'zoom'],
       [['0'], 'fit'],
       [['Shift+1–9'], 'area'],
@@ -72,7 +72,9 @@ export function TableKeys(): React.JSX.Element {
   const { t } = useI18n()
   /** I nomi dei tasti che cambiano con la lingua (Maiusc, Canc, clic, trascina) */
   const keyLabel = (k: string): string =>
-    k.replace(/Shift|Delete|click|drag/g, (m) => t(`table.keys.k.${m.toLowerCase()}` as MessageKey))
+    k.replace(/Shift|Space|Delete|click|drag/g, (m) =>
+      t(`table.keys.k.${m.toLowerCase()}` as MessageKey)
+    )
   return (
     <div className="table-keys">
       {GROUPS.map((g) => (

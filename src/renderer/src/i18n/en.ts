@@ -4599,6 +4599,7 @@ export const en = {
   'table.log': 'Moves',
   'table.noMoves': 'No moves yet.',
   'table.keys.or': "or",
+  'table.keys.k.space': "Space",
   'table.keys.k.shift': "Shift",
   'table.keys.k.delete': "Delete",
   'table.keys.k.click': "click",

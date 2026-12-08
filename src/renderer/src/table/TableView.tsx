@@ -3434,10 +3434,10 @@ export default function TableView({
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
     const add = e.metaKey || e.ctrlKey
-    // Maiusc, o il tasto centrale o destro: si sposta il tavolo; l'osservatore lo sposta e basta;
-    // col dito sul vuoto si sposta il tavolo (niente riquadro di scelta)
+    // Spazio tenuto, o il tasto centrale o destro: si sposta il tavolo (Maiusc no: fa sbirciare il
+    // retro); l'osservatore lo sposta e basta; col dito sul vuoto si sposta il tavolo
     if (
-      e.shiftKey ||
+      spaceHeld ||
       e.button !== 0 ||
       observer ||
       (e.pointerType === 'touch' && !el && !(e.target as Element).closest('[data-resize]'))
@@ -4019,7 +4019,7 @@ export default function TableView({
   const editPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
-    if (e.shiftKey || e.button !== 0) {
+    if (spaceHeld || e.button !== 0) {
       setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, k: view.k })
       return
     }
@@ -4505,6 +4505,30 @@ export default function TableView({
     return () => {
       window.removeEventListener('pointerup', mark, true)
       window.removeEventListener('pointermove', mark, true)
+    }
+  }, [])
+  /** Spazio tenuto: trascinando si sposta il tavolo (come in Figma) */
+  const [spaceHeld, setSpaceHeld] = useState(false)
+  useEffect(() => {
+    const typing = (e: KeyboardEvent): boolean =>
+      !!(e.target as HTMLElement | null)?.closest?.('input, select, textarea, [contenteditable]')
+    const down = (e: KeyboardEvent): void => {
+      if (e.code !== 'Space' || typing(e)) return
+      // niente scorrimento della pagina né clic sul pulsante che ha il fuoco
+      e.preventDefault()
+      setSpaceHeld(true)
+    }
+    const up = (e: KeyboardEvent): void => {
+      if (e.code === 'Space') setSpaceHeld(false)
+    }
+    const off = (): void => setSpaceHeld(false)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', off)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', off)
     }
   }, [])
   useEffect(() => {
@@ -5111,7 +5135,7 @@ export default function TableView({
   return (
     <FaceImageContext.Provider value={faceUrl}>
       <div
-        className={`table-view size-${size}${size !== 'wide' ? ' compact' : ''}`}
+        className={`table-view size-${size}${size !== 'wide' ? ' compact' : ''}${spaceHeld ? ' space-pan' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={t('table.title')}
