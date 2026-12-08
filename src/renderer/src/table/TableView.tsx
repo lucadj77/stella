@@ -2632,8 +2632,12 @@ export default function TableView({
     const b = unionBox(list)
     return i === 0 ? b : { ...b, h: b.h + handRoom }
   }
-  const fitView = (i: number): ViewBox | null => {
-    const a = paneArea(Math.min(i, panes.length - 1))
+  /** La vista che inquadra un riquadro; `whole` = in vista unica tutto il tavolo, tutti i posti */
+  const fitView = (i: number, whole = false): ViewBox | null => {
+    const a =
+      whole && split === 'single' && layout
+        ? { ...layout.area, h: layout.area.h + handRoom }
+        : paneArea(Math.min(i, panes.length - 1))
     const r = rooms[Math.min(i, panes.length - 1)]
     return a
       ? {
@@ -2672,9 +2676,10 @@ export default function TableView({
     setVbs([fitView(0), fitView(1)])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [area, rooms, game.source, players, role, split])
+  /** «Tutto il tavolo»: in vista unica tutto il tavolo, centrato sul tavolo e non sulla propria area */
   const fitAll = (): void => {
     touched.current = false
-    setVbs([fitView(0), fitView(1)])
+    setVbs([fitView(0, true), fitView(1, true)])
   }
   const viewOf = (i: number): ViewBox => vbs[i] ?? fitView(i) ?? { cx: 0, cy: 0, k: 1 }
   const view = viewOf(active)
