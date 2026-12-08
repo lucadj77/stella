@@ -12711,3 +12711,14 @@ button.wide {
   background: var(--hover, rgba(127, 127, 127, 0.14));
   font-weight: 600;
 }
+
+/* le facce che l'host disegna per gli ospiti su Safari: fuori vista, ma impaginate */
+.table-face-baker {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 600px;
+  height: 600px;
+  overflow: hidden;
+  pointer-events: none;
+}

@@ -783,6 +783,9 @@ function registerIpc(): void {
   ipcMain.on('tableNet:face', (_, id: string, piece: string, card: TableCard) =>
     tableHost?.face(id, piece, card)
   )
+  ipcMain.on('tableNet:faceDone', (_, id: number, svg: string | null) =>
+    tableHost?.faceDone(id, svg)
+  )
   ipcMain.on('tableNet:notice', (_, id: string | null, text: string) => tableHost?.notice(id, text))
   ipcMain.on(
     'tableNet:change',

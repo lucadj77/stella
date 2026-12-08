@@ -5,6 +5,11 @@ import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
 import { CardFace } from '../render/SetupDiagram'
 import { cardSource } from './start'
+import { useContext } from 'react'
+import { FaceImageContext } from './faceImage'
+import Edged from '../render/Edged'
+
+
 
 // I pezzi generici del tavolo, quelli che non stanno nel progetto: pedine, meeple, cubetti,
 // dischetti, dadi con i numeri e segnalini con un contatore. Si disegnano qui, in un riquadro
@@ -281,7 +286,19 @@ export function TableFace({
   value?: number
   label?: string
 }): React.JSX.Element | null {
+  const faceImage = useContext(FaceImageContext)
   if (genericOf(card)) return <GenericFace card={card} w={w} h={h} value={value} label={label} />
+  if (faceImage)
+    return (
+      <Edged unit={1}>
+        <image
+          href={faceImage(cardSource(card, faceUp))}
+          width={w}
+          height={h}
+          preserveAspectRatio="none"
+        />
+      </Edged>
+    )
   return (
     <CardFace
       card={cardSource(card, faceUp)}

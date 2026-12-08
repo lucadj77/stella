@@ -242,6 +242,7 @@ export const webApi: Api = {
   tableNetStop: async () => undefined,
   tableNetPublish: () => undefined,
   tableNetFace: () => undefined,
+  tableNetFaceDone: () => undefined,
   tableNetNotice: () => undefined,
   tableNetChange: () => undefined,
   onTableNet: () => () => undefined,

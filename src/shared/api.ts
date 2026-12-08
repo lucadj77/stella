@@ -369,6 +369,8 @@ export interface Api {
   tableNetPublish(game: NetGame, views: Record<string, NetView>): void
   /** La faccia nascosta di un pezzo a chi la sta guardando */
   tableNetFace(id: string, piece: string, card: TableCard): void
+  /** La faccia chiesta da un ospite (evento faceWanted), come SVG senza HTML, o null */
+  tableNetFaceDone(id: number, svg: string | null): void
   tableNetNotice(id: string | null, text: string): void
   tableNetChange(id: string, change: { name?: string; color?: string; role?: NetRole }): void
   onTableNet(cb: (e: NetHostEvent) => void): () => void

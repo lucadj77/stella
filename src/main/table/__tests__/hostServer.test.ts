@@ -121,6 +121,38 @@ describe('server del tavolo in rete', () => {
     }
   })
 
+  it('chiede le facce alla finestra dell’host una volta sola', async () => {
+    let asked = 0
+    const host = await startTableHost({
+      projectName: 'Gioco',
+      zip: async () => new Uint8Array(),
+      onEvent: (e) => {
+        if (e.type !== 'faceWanted') return
+        asked++
+        host.faceDone(
+          e.id,
+          e.key.endsWith('X/1') ? '<svg xmlns="http://www.w3.org/2000/svg"/>' : null
+        )
+      }
+    })
+    const base = `http://127.0.0.1:${host.port}`
+    try {
+      const ok = await fetch(`${base}/api/face?v=a&key=${encodeURIComponent('card:X/1')}`)
+      expect(ok.status).toBe(200)
+      expect(ok.headers.get('content-type')).toContain('image/svg+xml')
+      expect(await ok.text()).toContain('<svg')
+      await fetch(`${base}/api/face?v=a&key=${encodeURIComponent('card:X/1')}`)
+      expect(asked).toBe(1)
+      // una faccia non riuscita si richiede
+      expect((await fetch(`${base}/api/face?v=a&key=Y`)).status).toBe(404)
+      expect((await fetch(`${base}/api/face?v=a&key=Y`)).status).toBe(404)
+      expect(asked).toBe(3)
+      expect((await fetch(`${base}/api/face?v=a`)).status).toBe(400)
+    } finally {
+      await host.close()
+    }
+  })
+
   it('riconosce l’indirizzo del tunnel', () => {
     expect(TUNNEL_URL.exec('INF |  https://silly-words-here.trycloudflare.com  |')?.[0]).toBe(
       'https://silly-words-here.trycloudflare.com'

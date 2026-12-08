@@ -45,6 +45,8 @@ export interface TableHost {
   publish(game: NetGame, views: Record<string, NetView>): void
   /** La faccia nascosta di un pezzo, solo a chi la sta guardando */
   face(id: string, piece: string, card: TableCard): void
+  /** La faccia di una carta disegnata dalla finestra dell'host (SVG senza HTML), o null */
+  faceDone(id: number, svg: string | null): void
   /** Un avviso a tutti (id null) o a una persona */
   notice(id: string | null, text: string): void
   /** L'host cambia ruolo o nome a qualcuno */
@@ -235,6 +237,33 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       .map((n) => game?.seats[Number(n)]?.color?.toLowerCase())
       .filter((c): c is string => !!c)
   }
+  /**
+   * Le facce delle carte come immagini SVG senza HTML, per i browser che sbagliano i testi in
+   * foreignObject (Safari): le disegna la finestra dell'host, una volta per chiave
+   */
+  const faces = new Map<string, Promise<string | null>>()
+  const faceWaiting = new Map<number, (svg: string | null) => void>()
+  let faceSeq = 0
+  function faceFor(key: string): Promise<string | null> {
+    const known = faces.get(key)
+    if (known) return known
+    const made = new Promise<string | null>((resolve) => {
+      const id = ++faceSeq
+      faceWaiting.set(id, resolve)
+      opts.onEvent({ type: 'faceWanted', id, key })
+      setTimeout(() => {
+        if (!faceWaiting.has(id)) return
+        faceWaiting.delete(id)
+        resolve(null)
+      }, 30_000)
+    }).then((svg) => {
+      // una faccia non riuscita si può chiedere di nuovo
+      if (svg === null) faces.delete(key)
+      return svg
+    })
+    faces.set(key, made)
+    return made
+  }
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     cors(res)
     const url = new URL(req.url ?? '/', 'http://host')
@@ -384,6 +413,25 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       json(res, 200, { ok: true })
       return
     }
+    if (path === '/api/face' && req.method === 'GET') {
+      const key = url.searchParams.get('key') ?? ''
+      const v = url.searchParams.get('v') ?? ''
+      if (!key || key.length > 300 || v.length > 40) {
+        json(res, 400, { error: 'key' })
+        return
+      }
+      const svg = await faceFor(`${v}|${key}`)
+      if (svg === null) {
+        json(res, 404, { error: 'face' })
+        return
+      }
+      res.writeHead(200, {
+        'Content-Type': 'image/svg+xml; charset=utf-8',
+        'Cache-Control': 'private, max-age=86400'
+      })
+      res.end(svg)
+      return
+    }
     if (path.startsWith('/api/')) {
       json(res, 404, { error: 'not found' })
       return
@@ -422,6 +470,12 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         peopleChanged()
       }
       for (const p of people) if (boxes.has(p.id)) sendGame(p)
+    },
+    faceDone(id, svg) {
+      const resolve = faceWaiting.get(id)
+      if (!resolve) return
+      faceWaiting.delete(id)
+      resolve(typeof svg === 'string' && svg.length < 20_000_000 ? svg : null)
     },
     face(id, piece, card) {
       sendTo(id, { type: 'face', id: piece, card })

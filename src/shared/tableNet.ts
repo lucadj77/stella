@@ -31,6 +31,11 @@ export interface NetGame {
   seats: { name: string; color: string }[]
   /** I colori fra cui sceglie chi entra (li decide l'amministratore) */
   palette?: string[]
+  /**
+   * L'host disegna le facce delle carte come immagini (/api/face?v=…&key=…): il valore cambia
+   * quando cambia il progetto, così le immagini vecchie non restano in memoria
+   */
+  faces?: string
   /** I posti tenuti dall'amministratore per sé o per un bot: chi entra non li prende */
   reserved?: Reserved
   /** Con `view`: lo stato di adesso come lo vede chi riceve, non l'inizio */
@@ -86,6 +91,8 @@ export type NetEvent =
 export type NetHostEvent =
   | { type: 'people'; people: NetPerson[] }
   | { type: 'request'; from: NetPerson; request: NetRequest }
+  /** Un ospite vuole una faccia come immagine: la finestra la disegna e la rimanda (faceDone) */
+  | { type: 'faceWanted'; id: number; key: string }
 
 /** Il primo posto libero, se c'è; se no si guarda soltanto */
 export function freeRole(

@@ -86,6 +86,7 @@ const api: Api = {
   tableNetStop: () => ipcRenderer.invoke('tableNet:stop'),
   tableNetPublish: (game, views) => ipcRenderer.send('tableNet:publish', game, views),
   tableNetFace: (id, piece, card) => ipcRenderer.send('tableNet:face', id, piece, card),
+  tableNetFaceDone: (id, svg) => ipcRenderer.send('tableNet:faceDone', id, svg),
   tableNetNotice: (id, text) => ipcRenderer.send('tableNet:notice', id, text),
   tableNetChange: (id, change) => ipcRenderer.send('tableNet:change', id, change),
   onTableNet: (cb) => {

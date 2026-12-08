@@ -24,7 +24,7 @@ import {
 import { gridPath, snapToGrid } from '../../../shared/tableGrid'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
 import { scoreKey, scoreSheet, type ScoreSheet, type ScoreWorld } from '../../../shared/tableScore'
-import { guestLink, type GuestLink } from './net'
+import { guestLink, joinAddress, type GuestLink } from './net'
 import {
   seatsFrom,
   signature,
@@ -63,7 +63,7 @@ import {
   useRef,
   useState
 } from 'react'
-import type { LoadedProject, LoadedSet } from '../../../shared/project'
+import type { LoadedProject, LoadedSet, ProjectFont } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
 import type { Setup } from '../../../shared/model/setup'
@@ -98,6 +98,9 @@ import { useBoundCard } from '../render/useBoundCard'
 import { anatomyCardSource } from '../../../shared/model/document'
 import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
+import { FaceImageContext } from './faceImage'
+import { svgOfCard } from '../export/toSvg'
+import { CardFace } from '../render/SetupDiagram'
 import { setupView } from '../render/setupGeometry'
 import { useI18n } from '../i18n/context'
 import TableTray, { type TrayPick } from './TableTray'
@@ -2169,6 +2172,24 @@ export default function TableView({
     [start, actions, catalog, layout, covered, role, noteAuthor, seatKey, guestLog, guestView]
   )
   const log = useMemo(() => logEntries.map((e) => e.text), [logEntries])
+  /** Le facce chieste dagli ospiti (Safari) che la finestra dell'host deve disegnare, in fila */
+  const [faceJobs, setFaceJobs] = useState<{ id: number; key: string }[]>([])
+  /** Cambia con i set e i template: gli ospiti non tengono immagini di facce vecchie */
+  const facesVersion = useMemo(() => {
+    let h = 0
+    const text = JSON.stringify([templates, sets.map((x) => [x.name, x.template, x.data])])
+    for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0
+    return (h >>> 0).toString(36)
+  }, [sets, templates])
+  /** Per l'ospite su Safari (o con ?faces=1): le facce delle carte come immagini dell'host */
+  const guestFaces = guest?.game?.faces
+  const faceUrl = useMemo(() => {
+    const v = guestFaces
+    const base = joinAddress()
+    if (!v || !base || !wantsFaceImages()) return null
+    return (src: string): string =>
+      `${base}/api/face?v=${encodeURIComponent(v)}&key=${encodeURIComponent(src)}`
+  }, [guestFaces])
   /** I ruoli di chi è collegato: per ognuno si prepara la sua vista */
   const netRoles = [...new Set(netPeople.map((p) => personKey(p)))].sort().join(',')
   /** Per ogni riga di ogni set la prima con lo stesso retro: le carte coperte agli ospiti */
@@ -2246,6 +2267,7 @@ export default function TableView({
           ...new Set(Array.from({ length: players }, (_, n) => seatColor(n).toLowerCase()))
         ],
         reserved,
+        faces: facesVersion,
         // le parti che cambiano da un ruolo all'altro vanno in views
         start: { pieces: [], nextId: 0 },
         actions: []
@@ -2253,7 +2275,7 @@ export default function TableView({
       netViews()
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosting, start, actions, players, seats, source, editing, netRoles])
+  }, [hosting, start, actions, players, seats, source, editing, netRoles, facesVersion])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
   const endTest = async (): Promise<void> => {
@@ -4364,6 +4386,12 @@ export default function TableView({
       setSeats((prev) => seatsFrom(e.people, prev, players))
       return
     }
+    if (e.type === 'faceWanted') {
+      // la chiave è versione|faccia: la versione serve solo alla cache degli ospiti
+      const key = e.key.slice(e.key.indexOf('|') + 1)
+      setFaceJobs((jobs) => [...jobs, { id: e.id, key }])
+      return
+    }
     const from = { by: signature(e.from, seatName), id: e.from.id }
     const r = e.request
     if (r.kind === 'action') {
@@ -4387,1786 +4415,1821 @@ export default function TableView({
   })
   useEffect(() => (hosting ? window.api.onTableNet((e) => onNet(e)) : undefined), [hosting])
   return (
-    <div
-      className="table-view"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('table.title')}
-      tabIndex={-1}
-      ref={root}
-      onKeyDown={onKeyDown}
-    >
-      {/* i comandi del pezzo scelto: tasto destro sul pezzo o il pulsante ⋯ accanto */}
-      {menuAt && selected.length > 0 && chosen.length > 0 && !observer && (
-        <div
-          ref={pieceMenu}
-          className="table-piece-menu"
-          role="menu"
-          style={{ left: menuAt.x, top: menuAt.y }}
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest('button')) setMenuAt(null)
-          }}
-        >
-          {chosen.length > 1 && (
-            <span className="muted">{t('table.chosen', { n: chosen.length })}</span>
-          )}
-          <button onClick={() => flip(chosen)}>
-            <TableIcon n="flip" />
-            {t('table.flip')}
-          </button>
-          <button onClick={() => rotate(chosen, -90)}>
-            <TableIcon n="rotateLeft" />
-            {t('table.rotateLeft')}
-          </button>
-          <button onClick={() => rotate(chosen, 90)}>
-            <TableIcon n="rotateRight" />
-            {t('table.rotateRight')}
-          </button>
-          {chosen.some((p) => p.kind === 'die') && (
-            <button onClick={() => roll(chosen)}>
-              <TableIcon n="roll" />
-              {t('table.roll')}
-            </button>
-          )}
-          {chosen.length === 1 && chosen[0].kind === 'die' && (
-            <label className="table-players">
-              {t('table.face')}
-              <select
-                value={chosen[0].value ?? 0}
-                onChange={(e) =>
-                  act({
-                    type: 'roll',
-                    id: chosen[0].id,
-                    value: Number(e.target.value),
-                    set: true
-                  })
-                }
-              >
-                {chosen[0].cards.map((c, k) => (
-                  <option key={k} value={k}>
-                    {cardName(c)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {chosen.some((p) => p.kind === 'counter') && (
-            <>
-              <button onClick={() => tally(chosen, -1)}>{t('table.countDown')}</button>
-              <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
-            </>
-          )}
-          {chosen.length === 1 &&
-            (chosen[0].kind === 'deck' ||
-              chosen[0].kind === 'card' ||
-              chosen[0].kind === 'supply') && (
-              <label className="table-players" title={t('table.stackHint')}>
-                <input
-                  type="checkbox"
-                  checked={!!chosen[0].stack}
-                  onChange={(e) =>
-                    act({ type: 'stackable', id: chosen[0].id, on: e.target.checked })
-                  }
-                />
-                {t('table.stack')}
-              </label>
+    <FaceImageContext.Provider value={faceUrl}>
+      <div
+        className="table-view"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('table.title')}
+        tabIndex={-1}
+        ref={root}
+        onKeyDown={onKeyDown}
+      >
+        {/* i comandi del pezzo scelto: tasto destro sul pezzo o il pulsante ⋯ accanto */}
+        {menuAt && selected.length > 0 && chosen.length > 0 && !observer && (
+          <div
+            ref={pieceMenu}
+            className="table-piece-menu"
+            role="menu"
+            style={{ left: menuAt.x, top: menuAt.y }}
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('button')) setMenuAt(null)
+            }}
+          >
+            {chosen.length > 1 && (
+              <span className="muted">{t('table.chosen', { n: chosen.length })}</span>
             )}
-          {chosen.length === 1 && chosen[0].kind === 'bag' && (
-            <label className="table-players" title={t('table.bagOrderHint')}>
-              <input
-                type="checkbox"
-                checked={!!chosen[0].ordered}
-                onChange={(e) =>
-                  act({ type: 'bagOrder', id: chosen[0].id, ordered: e.target.checked })
-                }
-              />
-              {t('table.bagOrder')}
-            </label>
-          )}
-          {chosen.length === 1 && chosen[0].kind === 'supply' && (
-            <label className="table-players" title={t('table.limitHint')}>
-              {t('table.limit')}
-              <input
-                key={`${chosen[0].id}:${chosen[0].count ?? ''}`}
-                className="table-limit"
-                type="number"
-                min={1}
-                placeholder="∞"
-                defaultValue={chosen[0].count ?? ''}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') e.currentTarget.blur()
-                }}
-                onBlur={(e) => {
-                  const v = e.currentTarget.value.trim()
-                  const count = v === '' ? null : Math.floor(Number(v))
-                  if (count !== null && !(count >= 1)) return
-                  if (count !== (chosen[0].count ?? null))
-                    act({ type: 'limit', id: chosen[0].id, count })
-                }}
-              />
-            </label>
-          )}
-          {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
-            <>
-              <button onClick={() => take(chosen)}>
-                <TableIcon n="take" />
-                {t('table.take')}
-              </button>
-              <button onClick={() => shuffle(chosen)}>
-                <TableIcon n="shuffle" />
-                {t('table.shuffle')}
-              </button>
-            </>
-          )}
-          {chosen.filter((p) => p.kind !== 'supply').length > 1 && (
-            <button onClick={() => group(chosen)} title={t('table.groupHint')}>
-              <TableIcon n="group" />
-              {t('table.group')}
+            <button onClick={() => flip(chosen)}>
+              <TableIcon n="flip" />
+              {t('table.flip')}
             </button>
-          )}
-          <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
-            <TableIcon n={chosen.every((p) => p.locked) ? 'unlock' : 'lock'} />
-            {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
-          </button>
-          <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
-            <TableIcon n="raise" />
-            {t('table.raise')}
-          </button>
-          <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
-            <TableIcon n="lower" />
-            {t('table.lower')}
-          </button>
-          <button onClick={() => remove(chosen)} title={t('table.removeHint')}>
-            <TableIcon n="remove" />
-            {t('table.remove')}
-          </button>
-        </div>
-      )}
-      {dotAt && !menuAt && chosen.length > 0 && !observer && !gesture && (
-        <button
-          className="table-piece-dots"
-          aria-label={t('table.pieceMenu')}
-          title={t('table.pieceMenu')}
-          style={{ left: dotAt.x, top: dotAt.y }}
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect()
-            setMenuAt({ x: r.right + 4, y: r.top })
-          }}
-        >
-          ⋯
-        </button>
-      )}
-      <header className="table-bar">
-        <strong>{t('table.title')}</strong>
-        {/* sui telefoni il pannello di destra (anteprima, note, mosse) si apre a richiesta */}
-        <button
-          className={`table-mobile-only${sideOpen ? ' active' : ''}`}
-          onClick={() => setSideOpen((v) => !v)}
-        >
-          {t('table.mobileSide')}
-        </button>
-        {sources.length > 1 && !guest && (
-          <select
-            aria-label={t('table.setupOf')}
-            value={game.source}
-            onChange={(e) => newGame(Number(e.target.value))}
-          >
-            {sources.map((s, i) => (
-              <option key={i} value={i}>
-                {sourceName(s)}
-              </option>
-            ))}
-          </select>
-        )}
-        {(sources.length === 1 || guest) && source && (
-          <span className="muted">{sourceName(source)}</span>
-        )}
-        {source?.kind === 'table' && !editing && !guest && (
-          <input
-            key={source.doc}
-            className="table-name"
-            aria-label={t('tables.rename')}
-            title={t('tables.rename')}
-            defaultValue={source.doc}
-            onKeyDown={(e) => {
-              e.stopPropagation()
-              if (e.key === 'Enter') e.currentTarget.blur()
-              if (e.key === 'Escape') {
-                e.currentTarget.value = source.doc
-                e.currentTarget.blur()
-              }
-            }}
-            onBlur={(e) => {
-              const to = e.currentTarget.value.trim()
-              const input = e.currentTarget
-              if (to && to !== source.doc)
-                void onRenameTable(source.doc, to).then((ok) => {
-                  if (!ok) input.value = source.doc
-                })
-              else input.value = source.doc
-            }}
-          />
-        )}
-        {guest && (
-          <span
-            className="table-guest-you"
-            style={{ '--seat': guest.you.color } as React.CSSProperties}
-          >
-            {typeof guest.you.role === 'number'
-              ? seatName(guest.you.role)
-              : `${guest.you.name} · ${t(guest.you.role === 'admin' ? 'table.admin' : 'table.observer')}`}
-          </span>
-        )}
-        {state?.flow && !editing && (
-          <div className="table-bar-turn">
-            <TurnBar
-              flow={state.flow}
-              turn={state.turn}
-              players={state.players ?? players}
-              role={role}
-              disabled={observer || replayAt !== null}
-              seatName={seatName}
-              seatColor={seatColor}
-              onAct={(op) => void startTurns(op)}
-            />
-          </div>
-        )}
-        {!state?.flow && <span className="spacer" />}
-        {!observer &&
-          (layout?.frames ?? [])
-            .filter((f) => f.hidden && f.seat === viewSeat)
-            .map((f) => {
-              const shown = !!state?.revealed?.includes(f.hidden!)
-              return (
-                <button
-                  key={f.hidden}
-                  aria-pressed={shown}
-                  title={t('table.revealHint')}
-                  onClick={() => act({ type: 'reveal', id: f.hidden!, shown: !shown })}
-                >
-                  {t(shown ? 'table.unrevealButton' : 'table.revealButton', { area: f.label })}
-                </button>
-              )
-            })}
-        {!editing && !observer && (
-          <button onClick={() => undo()} disabled={!actions.length} title={t('table.undoHint')}>
-            <TableIcon n="undo" />
-            {t('table.undo')}
-          </button>
-        )}
-        {sheet && (
-          <button
-            aria-pressed={scoresOpen}
-            className={scoresOpen ? 'active' : undefined}
-            onClick={() => setScoresOpen((v) => !v)}
-            title={t('table.score.hint')}
-          >
-            <TableIcon n="score" />
-            {t('table.score.button')}
-          </button>
-        )}
-        {source && !guest && !editing && (
-          <details className="table-menu" ref={gameMenu}>
-            <summary>
-              <TableIcon n="game" />
-              {gameName ? t('table.game.current', { name: gameName }) : t('table.game.menu')} ▾
-            </summary>
-            <div className="table-menu-list" onClick={closeGameMenu}>
-              {source && !guest && (
-                <button onClick={() => newGame()} title={t('table.newGameHint')}>
-                  <TableIcon n="newGame" />
-                  {t('table.newGame')}
-                </button>
-              )}
-              {range && range.max > range.min && !guest && (
-                <label className="table-players">
-                  {t('table.players')}
-                  <select
-                    value={players}
-                    onChange={(e) => newGame(game.source, Number(e.target.value))}
-                  >
-                    {Array.from({ length: range.max - range.min + 1 }, (_, k) => range.min + k).map(
-                      (n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </label>
-              )}
-              {!guest && (
+            <button onClick={() => rotate(chosen, -90)}>
+              <TableIcon n="rotateLeft" />
+              {t('table.rotateLeft')}
+            </button>
+            <button onClick={() => rotate(chosen, 90)}>
+              <TableIcon n="rotateRight" />
+              {t('table.rotateRight')}
+            </button>
+            {chosen.some((p) => p.kind === 'die') && (
+              <button onClick={() => roll(chosen)}>
+                <TableIcon n="roll" />
+                {t('table.roll')}
+              </button>
+            )}
+            {chosen.length === 1 && chosen[0].kind === 'die' && (
+              <label className="table-players">
+                {t('table.face')}
                 <select
-                  value=""
-                  title={t('table.game.loadHint')}
-                  onFocus={refreshGames}
-                  onChange={(e) => e.target.value && void loadGame(e.target.value)}
-                >
-                  <option value="">
-                    <TableIcon n="open" />
-                    {t('table.game.load')}
-                  </option>
-                  {savedGames.map((g) => (
-                    <option key={g.name} value={g.name}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {source && !guest && (
-                <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
-                  <TableIcon n="save" />
-                  {t('table.game.save')} (⌘S / Ctrl+S)
-                </button>
-              )}
-              {source && !guest && (
-                <button
-                  onClick={() => setReplayAt(replayAt === null ? actions.length : null)}
-                  aria-pressed={replayAt !== null}
-                  disabled={!actions.length}
-                  title={t('table.replay.hint')}
-                >
-                  <TableIcon n="replay" />
-                  {t('table.replay.button')}
-                </button>
-              )}
-              {source && !guest && (
-                <button
-                  onClick={() => void endTest()}
-                  disabled={!actions.length}
-                  title={t('table.endTestHint')}
-                >
-                  <TableIcon n="endTest" />
-                  {t('table.endTest')}
-                </button>
-              )}
-              {source?.kind !== 'table' && !guest && (
-                <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
-                  <TableIcon n="save" />
-                  {t('table.saveSchema')}
-                </button>
-              )}
-              {!observer && role === 'admin' && (
-                <button
-                  aria-pressed={tray}
-                  className={tray ? 'active' : undefined}
-                  onClick={() => setTray((v) => !v)}
-                  title={t('table.trayHint')}
-                >
-                  <TableIcon n="tray" />
-                  {t('table.tray')}
-                </button>
-              )}
-              {/* i nomi e i colori dei giocatori: un pannello che resta aperto mentre si scrive */}
-              {players > 1 && source && !guest && (
-                <details className="table-seats">
-                  <summary title={t('table.seatsHint')}>{t('table.seats')}</summary>
-                  <div className="table-seats-list">
-                    {Array.from({ length: players }, (_, k) => (
-                      <div key={k} className="table-seats-row">
-                        <input
-                          type="text"
-                          value={seats[k]?.name ?? ''}
-                          placeholder={t('table.seat', { n: k + 1 })}
-                          onChange={(e) => setSeatField(k, 'name', e.target.value)}
-                          aria-label={t('table.seatName', { n: k + 1 })}
-                        />
-                        <span
-                          className="table-swatches"
-                          aria-label={t('table.seatColor', { n: k + 1 })}
-                        >
-                          {palette.map((c) => {
-                            const other = Array.from({ length: players }, (_, j) => j).some(
-                              (j) => j !== k && seatColor(j) === c
-                            )
-                            return (
-                              <button
-                                key={c}
-                                className="table-swatch"
-                                style={{ background: c }}
-                                aria-pressed={seatColor(k) === c}
-                                title={other ? t('table.colorTaken') : c}
-                                disabled={other}
-                                onClick={() => setSeatField(k, 'color', c)}
-                              />
-                            )
-                          })}
-                          {/* un colore fuori dalla tavolozza, solo per questo posto */}
-                          <span
-                            className={`table-custom${palette.includes(seatColor(k)) ? '' : ' on'}`}
-                          >
-                            <HexSwatch
-                              value={seatColor(k)}
-                              title={t('table.colorCustom')}
-                              onChange={(c) => setSeatField(k, 'color', c)}
-                            />
-                          </span>
-                        </span>
-                      </div>
-                    ))}
-                    <div className="table-palette">
-                      <strong>{t('table.palette')}</strong>
-                      <span className="muted">{t('table.paletteHint')}</span>
-                      <span className="table-swatches">
-                        {palette.map((c) => (
-                          <button
-                            key={c}
-                            className="table-swatch removable"
-                            style={{ background: c }}
-                            title={t('table.paletteRemove')}
-                            disabled={palette.length <= 2}
-                            onClick={() => setPalette(palette.filter((x) => x !== c))}
-                          />
-                        ))}
-                        <span className="table-custom">
-                          <HexSwatch
-                            value=""
-                            title={t('table.paletteAdd')}
-                            onChange={(c) => !palette.includes(c) && setPalette([...palette, c])}
-                          />
-                        </span>
-                        <button
-                          onClick={() => setPalette(SEAT_COLORS)}
-                          disabled={palette.join() === SEAT_COLORS.join()}
-                        >
-                          {t('table.paletteReset')}
-                        </button>
-                      </span>
-                    </div>
-                  </div>
-                </details>
-              )}
-            </div>
-          </details>
-        )}
-        {!guest && !window.api.isWeb && source?.kind === 'table' && (
-          <button
-            aria-pressed={netOpen}
-            className={hosting ? 'active' : undefined}
-            onClick={() => setNetOpen((v) => !v)}
-            title={t('table.net.hint')}
-          >
-            <TableIcon n="net" />
-            {hosting
-              ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
-              : t('table.net.button')}
-          </button>
-        )}
-        {!observer && !editing && !guest && (
-          <button onClick={openEditor} title={t('table.edit.buttonHint')}>
-            <TableIcon n="edit" />
-            {t('table.edit.button')}
-          </button>
-        )}
-        <button
-          className="table-close"
-          aria-label={t('table.close')}
-          title={t('table.close')}
-          onClick={() => void leaveEditor().then((r) => r.ok && onClose())}
-        >
-          ✕
-        </button>
-      </header>
-      {saved && (
-        <div className="banner info lab-notice">{t('table.schemaSaved', { name: saved })}</div>
-      )}
-      {netOpen && !guest && (
-        <section className="table-scores table-net" aria-label={t('table.net.title')}>
-          <header>
-            <strong>{t('table.net.title')}</strong>
-            <button onClick={() => setNetOpen(false)} title={t('table.close')}>
-              ✕
-            </button>
-          </header>
-          {!hosting ? (
-            <>
-              <p className="muted">{t('table.net.intro')}</p>
-              <h4>{t('table.net.setup.title')}</h4>
-              {range && range.max > range.min && (
-                <label className="table-net-count">
-                  {t('table.players')}
-                  <select
-                    value={setup.players}
-                    onChange={(e) => {
-                      const n = Number(e.target.value)
-                      editSetup({ players: n, bots: setup.bots.slice(0, n - (setup.me ? 1 : 0)) })
-                    }}
-                  >
-                    {Array.from({ length: range.max - range.min + 1 }, (_, i) => range.min + i).map(
-                      (n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </label>
-              )}
-              <label className="table-net-check">
-                <input
-                  type="checkbox"
-                  checked={setup.me}
-                  disabled={!setup.me && setup.bots.length >= setup.players}
-                  onChange={(e) => editSetup({ me: e.target.checked })}
-                />
-                {t('table.net.setup.me')}
-              </label>
-              {setup.me && (
-                <div className="table-seats-row">
-                  <input
-                    type="text"
-                    value={setup.name}
-                    placeholder={t('table.net.setup.myName')}
-                    aria-label={t('table.net.setup.myName')}
-                    onChange={(e) => editSetup({ name: e.target.value })}
-                  />
-                  <SetupColor
-                    value={setup.color}
-                    palette={palette}
-                    used={setupColors(-1)}
-                    onChange={(c) => editSetup({ color: c })}
-                  />
-                </div>
-              )}
-              {setup.bots.map((b, i) => (
-                <div key={i} className="table-seats-row">
-                  <input
-                    type="text"
-                    value={b.name}
-                    aria-label={t('table.net.setup.botName')}
-                    onChange={(e) =>
-                      editSetup({
-                        bots: setup.bots.map((x, j) =>
-                          j === i ? { ...x, name: e.target.value } : x
-                        )
-                      })
-                    }
-                  />
-                  <SetupColor
-                    value={b.color}
-                    palette={palette}
-                    used={setupColors(i)}
-                    onChange={(c) =>
-                      editSetup({
-                        bots: setup.bots.map((x, j) => (j === i ? { ...x, color: c } : x))
-                      })
-                    }
-                  />
-                  <button
-                    title={t('table.net.setup.removeBot')}
-                    onClick={() => editSetup({ bots: setup.bots.filter((_, j) => j !== i) })}
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-              <button
-                disabled={(setup.me ? 1 : 0) + setup.bots.length >= setup.players}
-                onClick={addBot}
-              >
-                {t('table.net.setup.addBot')}
-              </button>
-              <label className="table-net-pin">
-                {t('table.net.setup.pin')}
-                <input
-                  value={setup.pin}
-                  maxLength={20}
-                  placeholder={t('table.net.setup.pinNone')}
-                  onChange={(e) => editSetup({ pin: e.target.value })}
-                />
-                <button
-                  title={t('table.net.setup.pinMake')}
-                  onClick={() =>
-                    editSetup({
-                      pin: String(Math.floor(100000 + Math.random() * 900000))
+                  value={chosen[0].value ?? 0}
+                  onChange={(e) =>
+                    act({
+                      type: 'roll',
+                      id: chosen[0].id,
+                      value: Number(e.target.value),
+                      set: true
                     })
                   }
                 >
-                  {t('table.net.setup.pinMake')}
-                </button>
+                  {chosen[0].cards.map((c, k) => (
+                    <option key={k} value={k}>
+                      {cardName(c)}
+                    </option>
+                  ))}
+                </select>
               </label>
-              <p className="muted">
-                {t('table.net.setup.free', {
-                  n: Math.max(0, setup.players - (setup.me ? 1 : 0) - setup.bots.length)
-                })}
-                {actions.length > 0 && ` ${t('table.net.setup.restart')}`}
-              </p>
-              <p>{t('table.net.where')}</p>
-              <div className="table-net-where">
-                <button className="primary" onClick={() => void startNetGame('lan')}>
-                  {t('table.net.startLan')}
-                </button>
-                <button className="primary" onClick={() => void startNetGame('internet')}>
-                  {t('table.net.startInternet')}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="muted">
-                {t(netWhere === 'internet' ? 'table.net.linksInternet' : 'table.net.linksLan')}
-              </p>
-              {netPin && (
-                <p>
-                  {t('table.net.pinIs')} <code className="table-net-pincode">{netPin}</code>
-                </p>
+            )}
+            {chosen.some((p) => p.kind === 'counter') && (
+              <>
+                <button onClick={() => tally(chosen, -1)}>{t('table.countDown')}</button>
+                <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
+              </>
+            )}
+            {chosen.length === 1 &&
+              (chosen[0].kind === 'deck' ||
+                chosen[0].kind === 'card' ||
+                chosen[0].kind === 'supply') && (
+                <label className="table-players" title={t('table.stackHint')}>
+                  <input
+                    type="checkbox"
+                    checked={!!chosen[0].stack}
+                    onChange={(e) =>
+                      act({ type: 'stackable', id: chosen[0].id, on: e.target.checked })
+                    }
+                  />
+                  {t('table.stack')}
+                </label>
               )}
-              <ul className="table-net-links">
-                {(netWhere === 'internet'
-                  ? hosting.tunnel
-                    ? [hosting.tunnel]
-                    : []
-                  : hosting.lan.length
-                    ? hosting.lan
-                    : [hosting.local]
-                ).map((addr) => {
-                  const link = guestLink(addr, hosting.servesPage)
-                  return (
-                    <li key={addr}>
-                      <code>{link}</code>
-                      <button
-                        className={copiedLink === link ? 'active' : undefined}
-                        onClick={() =>
-                          void navigator.clipboard.writeText(link).then(() => {
-                            setCopiedLink(link)
-                            window.setTimeout(
-                              () => setCopiedLink((c) => (c === link ? null : c)),
-                              2000
-                            )
-                          })
-                        }
-                      >
-                        {copiedLink === link ? `✓ ${t('table.net.copied')}` : t('table.net.copy')}
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-              {netWhere === 'internet' && !hosting.tunnel && (
-                <button disabled={tunnelBusy} onClick={() => void openPublic()}>
-                  {tunnelBusy ? t('table.net.opening') : t('table.net.public')}
+            {chosen.length === 1 && chosen[0].kind === 'bag' && (
+              <label className="table-players" title={t('table.bagOrderHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!chosen[0].ordered}
+                  onChange={(e) =>
+                    act({ type: 'bagOrder', id: chosen[0].id, ordered: e.target.checked })
+                  }
+                />
+                {t('table.bagOrder')}
+              </label>
+            )}
+            {chosen.length === 1 && chosen[0].kind === 'supply' && (
+              <label className="table-players" title={t('table.limitHint')}>
+                {t('table.limit')}
+                <input
+                  key={`${chosen[0].id}:${chosen[0].count ?? ''}`}
+                  className="table-limit"
+                  type="number"
+                  min={1}
+                  placeholder="∞"
+                  defaultValue={chosen[0].count ?? ''}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                  }}
+                  onBlur={(e) => {
+                    const v = e.currentTarget.value.trim()
+                    const count = v === '' ? null : Math.floor(Number(v))
+                    if (count !== null && !(count >= 1)) return
+                    if (count !== (chosen[0].count ?? null))
+                      act({ type: 'limit', id: chosen[0].id, count })
+                  }}
+                />
+              </label>
+            )}
+            {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
+              <>
+                <button onClick={() => take(chosen)}>
+                  <TableIcon n="take" />
+                  {t('table.take')}
                 </button>
-              )}
-              {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}
-              <h4>{t('table.net.seats')}</h4>
-              <label className="table-net-count">
-                {t('table.players')}
-                <select
-                  value={players}
-                  disabled={!!state?.turn || actions.length > 0}
-                  title={actions.length ? t('table.net.countLocked') : undefined}
-                  onChange={(e) => newGame(game.source, Number(e.target.value))}
-                >
-                  {range &&
-                    Array.from({ length: range.max - range.min + 1 }, (_, i) => range.min + i).map(
-                      (n) => (
+                <button onClick={() => shuffle(chosen)}>
+                  <TableIcon n="shuffle" />
+                  {t('table.shuffle')}
+                </button>
+              </>
+            )}
+            {chosen.filter((p) => p.kind !== 'supply').length > 1 && (
+              <button onClick={() => group(chosen)} title={t('table.groupHint')}>
+                <TableIcon n="group" />
+                {t('table.group')}
+              </button>
+            )}
+            <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
+              <TableIcon n={chosen.every((p) => p.locked) ? 'unlock' : 'lock'} />
+              {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
+            </button>
+            <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
+              <TableIcon n="raise" />
+              {t('table.raise')}
+            </button>
+            <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
+              <TableIcon n="lower" />
+              {t('table.lower')}
+            </button>
+            <button onClick={() => remove(chosen)} title={t('table.removeHint')}>
+              <TableIcon n="remove" />
+              {t('table.remove')}
+            </button>
+          </div>
+        )}
+        {dotAt && !menuAt && chosen.length > 0 && !observer && !gesture && (
+          <button
+            className="table-piece-dots"
+            aria-label={t('table.pieceMenu')}
+            title={t('table.pieceMenu')}
+            style={{ left: dotAt.x, top: dotAt.y }}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              setMenuAt({ x: r.right + 4, y: r.top })
+            }}
+          >
+            ⋯
+          </button>
+        )}
+        <header className="table-bar">
+          <strong>{t('table.title')}</strong>
+          {/* sui telefoni il pannello di destra (anteprima, note, mosse) si apre a richiesta */}
+          <button
+            className={`table-mobile-only${sideOpen ? ' active' : ''}`}
+            onClick={() => setSideOpen((v) => !v)}
+          >
+            {t('table.mobileSide')}
+          </button>
+          {sources.length > 1 && !guest && (
+            <select
+              aria-label={t('table.setupOf')}
+              value={game.source}
+              onChange={(e) => newGame(Number(e.target.value))}
+            >
+              {sources.map((s, i) => (
+                <option key={i} value={i}>
+                  {sourceName(s)}
+                </option>
+              ))}
+            </select>
+          )}
+          {(sources.length === 1 || guest) && source && (
+            <span className="muted">{sourceName(source)}</span>
+          )}
+          {source?.kind === 'table' && !editing && !guest && (
+            <input
+              key={source.doc}
+              className="table-name"
+              aria-label={t('tables.rename')}
+              title={t('tables.rename')}
+              defaultValue={source.doc}
+              onKeyDown={(e) => {
+                e.stopPropagation()
+                if (e.key === 'Enter') e.currentTarget.blur()
+                if (e.key === 'Escape') {
+                  e.currentTarget.value = source.doc
+                  e.currentTarget.blur()
+                }
+              }}
+              onBlur={(e) => {
+                const to = e.currentTarget.value.trim()
+                const input = e.currentTarget
+                if (to && to !== source.doc)
+                  void onRenameTable(source.doc, to).then((ok) => {
+                    if (!ok) input.value = source.doc
+                  })
+                else input.value = source.doc
+              }}
+            />
+          )}
+          {guest && (
+            <span
+              className="table-guest-you"
+              style={{ '--seat': guest.you.color } as React.CSSProperties}
+            >
+              {typeof guest.you.role === 'number'
+                ? seatName(guest.you.role)
+                : `${guest.you.name} · ${t(guest.you.role === 'admin' ? 'table.admin' : 'table.observer')}`}
+            </span>
+          )}
+          {state?.flow && !editing && (
+            <div className="table-bar-turn">
+              <TurnBar
+                flow={state.flow}
+                turn={state.turn}
+                players={state.players ?? players}
+                role={role}
+                disabled={observer || replayAt !== null}
+                seatName={seatName}
+                seatColor={seatColor}
+                onAct={(op) => void startTurns(op)}
+              />
+            </div>
+          )}
+          {!state?.flow && <span className="spacer" />}
+          {!observer &&
+            (layout?.frames ?? [])
+              .filter((f) => f.hidden && f.seat === viewSeat)
+              .map((f) => {
+                const shown = !!state?.revealed?.includes(f.hidden!)
+                return (
+                  <button
+                    key={f.hidden}
+                    aria-pressed={shown}
+                    title={t('table.revealHint')}
+                    onClick={() => act({ type: 'reveal', id: f.hidden!, shown: !shown })}
+                  >
+                    {t(shown ? 'table.unrevealButton' : 'table.revealButton', { area: f.label })}
+                  </button>
+                )
+              })}
+          {!editing && !observer && (
+            <button onClick={() => undo()} disabled={!actions.length} title={t('table.undoHint')}>
+              <TableIcon n="undo" />
+              {t('table.undo')}
+            </button>
+          )}
+          {sheet && (
+            <button
+              aria-pressed={scoresOpen}
+              className={scoresOpen ? 'active' : undefined}
+              onClick={() => setScoresOpen((v) => !v)}
+              title={t('table.score.hint')}
+            >
+              <TableIcon n="score" />
+              {t('table.score.button')}
+            </button>
+          )}
+          {source && !guest && !editing && (
+            <details className="table-menu" ref={gameMenu}>
+              <summary>
+                <TableIcon n="game" />
+                {gameName ? t('table.game.current', { name: gameName }) : t('table.game.menu')} ▾
+              </summary>
+              <div className="table-menu-list" onClick={closeGameMenu}>
+                {source && !guest && (
+                  <button onClick={() => newGame()} title={t('table.newGameHint')}>
+                    <TableIcon n="newGame" />
+                    {t('table.newGame')}
+                  </button>
+                )}
+                {range && range.max > range.min && !guest && (
+                  <label className="table-players">
+                    {t('table.players')}
+                    <select
+                      value={players}
+                      onChange={(e) => newGame(game.source, Number(e.target.value))}
+                    >
+                      {Array.from(
+                        { length: range.max - range.min + 1 },
+                        (_, k) => range.min + k
+                      ).map((n) => (
                         <option key={n} value={n}>
                           {n}
                         </option>
-                      )
-                    )}
-                </select>
-              </label>
-              <ul className="table-net-people">
-                {Array.from({ length: players }, (_, k) => {
-                  const h = seatHolder(k)
-                  const guestHere = netPeople.find((p) => p.id === h)
-                  return (
-                    <li key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
-                      <span className="table-net-dot">●</span>
-                      <span className="table-score-seat">{t('table.seat', { n: k + 1 })}</span>
-                      <select value={h ?? ''} onChange={(e) => holdSeat(k, e.target.value || null)}>
-                        <option value="">{t('table.net.seatFree')}</option>
-                        <option value="host">{t('table.net.seatHost')}</option>
-                        <option value="bot">{t('table.net.seatBot')}</option>
-                        {netPeople
-                          .filter((p) => p.role !== 'admin')
-                          .map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name}
-                              {p.online ? '' : ` (${t('table.net.offline')})`}
-                            </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {!guest && (
+                  <select
+                    value=""
+                    title={t('table.game.loadHint')}
+                    onFocus={refreshGames}
+                    onChange={(e) => e.target.value && void loadGame(e.target.value)}
+                  >
+                    <option value="">
+                      <TableIcon n="open" />
+                      {t('table.game.load')}
+                    </option>
+                    {savedGames.map((g) => (
+                      <option key={g.name} value={g.name}>
+                        {g.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {source && !guest && (
+                  <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
+                    <TableIcon n="save" />
+                    {t('table.game.save')} (⌘S / Ctrl+S)
+                  </button>
+                )}
+                {source && !guest && (
+                  <button
+                    onClick={() => setReplayAt(replayAt === null ? actions.length : null)}
+                    aria-pressed={replayAt !== null}
+                    disabled={!actions.length}
+                    title={t('table.replay.hint')}
+                  >
+                    <TableIcon n="replay" />
+                    {t('table.replay.button')}
+                  </button>
+                )}
+                {source && !guest && (
+                  <button
+                    onClick={() => void endTest()}
+                    disabled={!actions.length}
+                    title={t('table.endTestHint')}
+                  >
+                    <TableIcon n="endTest" />
+                    {t('table.endTest')}
+                  </button>
+                )}
+                {source?.kind !== 'table' && !guest && (
+                  <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
+                    <TableIcon n="save" />
+                    {t('table.saveSchema')}
+                  </button>
+                )}
+                {!observer && role === 'admin' && (
+                  <button
+                    aria-pressed={tray}
+                    className={tray ? 'active' : undefined}
+                    onClick={() => setTray((v) => !v)}
+                    title={t('table.trayHint')}
+                  >
+                    <TableIcon n="tray" />
+                    {t('table.tray')}
+                  </button>
+                )}
+                {/* i nomi e i colori dei giocatori: un pannello che resta aperto mentre si scrive */}
+                {players > 1 && source && !guest && (
+                  <details className="table-seats">
+                    <summary title={t('table.seatsHint')}>{t('table.seats')}</summary>
+                    <div className="table-seats-list">
+                      {Array.from({ length: players }, (_, k) => (
+                        <div key={k} className="table-seats-row">
+                          <input
+                            type="text"
+                            value={seats[k]?.name ?? ''}
+                            placeholder={t('table.seat', { n: k + 1 })}
+                            onChange={(e) => setSeatField(k, 'name', e.target.value)}
+                            aria-label={t('table.seatName', { n: k + 1 })}
+                          />
+                          <span
+                            className="table-swatches"
+                            aria-label={t('table.seatColor', { n: k + 1 })}
+                          >
+                            {palette.map((c) => {
+                              const other = Array.from({ length: players }, (_, j) => j).some(
+                                (j) => j !== k && seatColor(j) === c
+                              )
+                              return (
+                                <button
+                                  key={c}
+                                  className="table-swatch"
+                                  style={{ background: c }}
+                                  aria-pressed={seatColor(k) === c}
+                                  title={other ? t('table.colorTaken') : c}
+                                  disabled={other}
+                                  onClick={() => setSeatField(k, 'color', c)}
+                                />
+                              )
+                            })}
+                            {/* un colore fuori dalla tavolozza, solo per questo posto */}
+                            <span
+                              className={`table-custom${palette.includes(seatColor(k)) ? '' : ' on'}`}
+                            >
+                              <HexSwatch
+                                value={seatColor(k)}
+                                title={t('table.colorCustom')}
+                                onChange={(c) => setSeatField(k, 'color', c)}
+                              />
+                            </span>
+                          </span>
+                        </div>
+                      ))}
+                      <div className="table-palette">
+                        <strong>{t('table.palette')}</strong>
+                        <span className="muted">{t('table.paletteHint')}</span>
+                        <span className="table-swatches">
+                          {palette.map((c) => (
+                            <button
+                              key={c}
+                              className="table-swatch removable"
+                              style={{ background: c }}
+                              title={t('table.paletteRemove')}
+                              disabled={palette.length <= 2}
+                              onClick={() => setPalette(palette.filter((x) => x !== c))}
+                            />
                           ))}
-                      </select>
-                      {guestHere && !guestHere.online && (
-                        <span className="muted">{t('table.net.offline')}</span>
+                          <span className="table-custom">
+                            <HexSwatch
+                              value=""
+                              title={t('table.paletteAdd')}
+                              onChange={(c) => !palette.includes(c) && setPalette([...palette, c])}
+                            />
+                          </span>
+                          <button
+                            onClick={() => setPalette(SEAT_COLORS)}
+                            disabled={palette.join() === SEAT_COLORS.join()}
+                          >
+                            {t('table.paletteReset')}
+                          </button>
+                        </span>
+                      </div>
+                    </div>
+                  </details>
+                )}
+              </div>
+            </details>
+          )}
+          {!guest && !window.api.isWeb && source?.kind === 'table' && (
+            <button
+              aria-pressed={netOpen}
+              className={hosting ? 'active' : undefined}
+              onClick={() => setNetOpen((v) => !v)}
+              title={t('table.net.hint')}
+            >
+              <TableIcon n="net" />
+              {hosting
+                ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
+                : t('table.net.button')}
+            </button>
+          )}
+          {!observer && !editing && !guest && (
+            <button onClick={openEditor} title={t('table.edit.buttonHint')}>
+              <TableIcon n="edit" />
+              {t('table.edit.button')}
+            </button>
+          )}
+          <button
+            className="table-close"
+            aria-label={t('table.close')}
+            title={t('table.close')}
+            onClick={() => void leaveEditor().then((r) => r.ok && onClose())}
+          >
+            ✕
+          </button>
+        </header>
+        {saved && (
+          <div className="banner info lab-notice">{t('table.schemaSaved', { name: saved })}</div>
+        )}
+        {netOpen && !guest && (
+          <section className="table-scores table-net" aria-label={t('table.net.title')}>
+            <header>
+              <strong>{t('table.net.title')}</strong>
+              <button onClick={() => setNetOpen(false)} title={t('table.close')}>
+                ✕
+              </button>
+            </header>
+            {!hosting ? (
+              <>
+                <p className="muted">{t('table.net.intro')}</p>
+                <h4>{t('table.net.setup.title')}</h4>
+                {range && range.max > range.min && (
+                  <label className="table-net-count">
+                    {t('table.players')}
+                    <select
+                      value={setup.players}
+                      onChange={(e) => {
+                        const n = Number(e.target.value)
+                        editSetup({ players: n, bots: setup.bots.slice(0, n - (setup.me ? 1 : 0)) })
+                      }}
+                    >
+                      {Array.from(
+                        { length: range.max - range.min + 1 },
+                        (_, i) => range.min + i
+                      ).map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label className="table-net-check">
+                  <input
+                    type="checkbox"
+                    checked={setup.me}
+                    disabled={!setup.me && setup.bots.length >= setup.players}
+                    onChange={(e) => editSetup({ me: e.target.checked })}
+                  />
+                  {t('table.net.setup.me')}
+                </label>
+                {setup.me && (
+                  <div className="table-seats-row">
+                    <input
+                      type="text"
+                      value={setup.name}
+                      placeholder={t('table.net.setup.myName')}
+                      aria-label={t('table.net.setup.myName')}
+                      onChange={(e) => editSetup({ name: e.target.value })}
+                    />
+                    <SetupColor
+                      value={setup.color}
+                      palette={palette}
+                      used={setupColors(-1)}
+                      onChange={(c) => editSetup({ color: c })}
+                    />
+                  </div>
+                )}
+                {setup.bots.map((b, i) => (
+                  <div key={i} className="table-seats-row">
+                    <input
+                      type="text"
+                      value={b.name}
+                      aria-label={t('table.net.setup.botName')}
+                      onChange={(e) =>
+                        editSetup({
+                          bots: setup.bots.map((x, j) =>
+                            j === i ? { ...x, name: e.target.value } : x
+                          )
+                        })
+                      }
+                    />
+                    <SetupColor
+                      value={b.color}
+                      palette={palette}
+                      used={setupColors(i)}
+                      onChange={(c) =>
+                        editSetup({
+                          bots: setup.bots.map((x, j) => (j === i ? { ...x, color: c } : x))
+                        })
+                      }
+                    />
+                    <button
+                      title={t('table.net.setup.removeBot')}
+                      onClick={() => editSetup({ bots: setup.bots.filter((_, j) => j !== i) })}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                <button
+                  disabled={(setup.me ? 1 : 0) + setup.bots.length >= setup.players}
+                  onClick={addBot}
+                >
+                  {t('table.net.setup.addBot')}
+                </button>
+                <label className="table-net-pin">
+                  {t('table.net.setup.pin')}
+                  <input
+                    value={setup.pin}
+                    maxLength={20}
+                    placeholder={t('table.net.setup.pinNone')}
+                    onChange={(e) => editSetup({ pin: e.target.value })}
+                  />
+                  <button
+                    title={t('table.net.setup.pinMake')}
+                    onClick={() =>
+                      editSetup({
+                        pin: String(Math.floor(100000 + Math.random() * 900000))
+                      })
+                    }
+                  >
+                    {t('table.net.setup.pinMake')}
+                  </button>
+                </label>
+                <p className="muted">
+                  {t('table.net.setup.free', {
+                    n: Math.max(0, setup.players - (setup.me ? 1 : 0) - setup.bots.length)
+                  })}
+                  {actions.length > 0 && ` ${t('table.net.setup.restart')}`}
+                </p>
+                <p>{t('table.net.where')}</p>
+                <div className="table-net-where">
+                  <button className="primary" onClick={() => void startNetGame('lan')}>
+                    {t('table.net.startLan')}
+                  </button>
+                  <button className="primary" onClick={() => void startNetGame('internet')}>
+                    {t('table.net.startInternet')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="muted">
+                  {t(netWhere === 'internet' ? 'table.net.linksInternet' : 'table.net.linksLan')}
+                </p>
+                {netPin && (
+                  <p>
+                    {t('table.net.pinIs')} <code className="table-net-pincode">{netPin}</code>
+                  </p>
+                )}
+                <ul className="table-net-links">
+                  {(netWhere === 'internet'
+                    ? hosting.tunnel
+                      ? [hosting.tunnel]
+                      : []
+                    : hosting.lan.length
+                      ? hosting.lan
+                      : [hosting.local]
+                  ).map((addr) => {
+                    const link = guestLink(addr, hosting.servesPage)
+                    return (
+                      <li key={addr}>
+                        <code>{link}</code>
+                        <button
+                          className={copiedLink === link ? 'active' : undefined}
+                          onClick={() =>
+                            void navigator.clipboard.writeText(link).then(() => {
+                              setCopiedLink(link)
+                              window.setTimeout(
+                                () => setCopiedLink((c) => (c === link ? null : c)),
+                                2000
+                              )
+                            })
+                          }
+                        >
+                          {copiedLink === link ? `✓ ${t('table.net.copied')}` : t('table.net.copy')}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {netWhere === 'internet' && !hosting.tunnel && (
+                  <button disabled={tunnelBusy} onClick={() => void openPublic()}>
+                    {tunnelBusy ? t('table.net.opening') : t('table.net.public')}
+                  </button>
+                )}
+                {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}
+                <h4>{t('table.net.seats')}</h4>
+                <label className="table-net-count">
+                  {t('table.players')}
+                  <select
+                    value={players}
+                    disabled={!!state?.turn || actions.length > 0}
+                    title={actions.length ? t('table.net.countLocked') : undefined}
+                    onChange={(e) => newGame(game.source, Number(e.target.value))}
+                  >
+                    {range &&
+                      Array.from(
+                        { length: range.max - range.min + 1 },
+                        (_, i) => range.min + i
+                      ).map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <ul className="table-net-people">
+                  {Array.from({ length: players }, (_, k) => {
+                    const h = seatHolder(k)
+                    const guestHere = netPeople.find((p) => p.id === h)
+                    return (
+                      <li key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
+                        <span className="table-net-dot">●</span>
+                        <span className="table-score-seat">{t('table.seat', { n: k + 1 })}</span>
+                        <select
+                          value={h ?? ''}
+                          onChange={(e) => holdSeat(k, e.target.value || null)}
+                        >
+                          <option value="">{t('table.net.seatFree')}</option>
+                          <option value="host">{t('table.net.seatHost')}</option>
+                          <option value="bot">{t('table.net.seatBot')}</option>
+                          {netPeople
+                            .filter((p) => p.role !== 'admin')
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name}
+                                {p.online ? '' : ` (${t('table.net.offline')})`}
+                              </option>
+                            ))}
+                        </select>
+                        {guestHere && !guestHere.online && (
+                          <span className="muted">{t('table.net.offline')}</span>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+                <p className="muted">{t('table.net.seatsHint')}</p>
+                <h4>{t('table.net.people')}</h4>
+                {!netPeople.length && <p className="muted">{t('table.net.nobody')}</p>}
+                <ul className="table-net-people">
+                  {netPeople.map((p) => (
+                    <li key={p.id} style={{ '--seat': p.color } as React.CSSProperties}>
+                      <span className={p.online ? 'table-net-on' : 'table-net-off'}>●</span>
+                      <span className="table-score-seat">{p.name}</span>
+                      <span className="muted">
+                        {typeof p.role === 'number'
+                          ? t('table.seat', { n: p.role + 1 })
+                          : t(p.role === 'admin' ? 'table.admin' : 'table.observer')}
+                      </span>
+                      {typeof p.role !== 'number' && (
+                        <select
+                          value={p.role}
+                          onChange={(e) =>
+                            window.api.tableNetChange(p.id, {
+                              role: e.target.value as 'admin' | 'observer'
+                            })
+                          }
+                        >
+                          <option value="observer">{t('table.observer')}</option>
+                          <option value="admin">{t('table.admin')}</option>
+                        </select>
                       )}
                     </li>
-                  )
-                })}
-              </ul>
-              <p className="muted">{t('table.net.seatsHint')}</p>
-              <h4>{t('table.net.people')}</h4>
-              {!netPeople.length && <p className="muted">{t('table.net.nobody')}</p>}
-              <ul className="table-net-people">
-                {netPeople.map((p) => (
-                  <li key={p.id} style={{ '--seat': p.color } as React.CSSProperties}>
-                    <span className={p.online ? 'table-net-on' : 'table-net-off'}>●</span>
-                    <span className="table-score-seat">{p.name}</span>
-                    <span className="muted">
-                      {typeof p.role === 'number'
-                        ? t('table.seat', { n: p.role + 1 })
-                        : t(p.role === 'admin' ? 'table.admin' : 'table.observer')}
-                    </span>
-                    {typeof p.role !== 'number' && (
-                      <select
-                        value={p.role}
-                        onChange={(e) =>
-                          window.api.tableNetChange(p.id, {
-                            role: e.target.value as 'admin' | 'observer'
-                          })
-                        }
-                      >
-                        <option value="observer">{t('table.observer')}</option>
-                        <option value="admin">{t('table.admin')}</option>
-                      </select>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <button className="danger" onClick={() => void stopHosting()}>
-                {t('table.net.stop')}
+                  ))}
+                </ul>
+                <button className="danger" onClick={() => void stopHosting()}>
+                  {t('table.net.stop')}
+                </button>
+              </>
+            )}
+            {netError && <p className="table-score-error">{netError}</p>}
+          </section>
+        )}
+        {scoresOpen && sheet && (
+          <section className="table-scores" aria-label={t('table.score.title')}>
+            <header>
+              <strong>{t(ended ? 'table.score.final' : 'table.score.title')}</strong>
+              <button onClick={() => setScoresOpen(false)} title={t('table.close')}>
+                ✕
               </button>
-            </>
-          )}
-          {netError && <p className="table-score-error">{netError}</p>}
-        </section>
-      )}
-      {scoresOpen && sheet && (
-        <section className="table-scores" aria-label={t('table.score.title')}>
-          <header>
-            <strong>{t(ended ? 'table.score.final' : 'table.score.title')}</strong>
-            <button onClick={() => setScoresOpen(false)} title={t('table.close')}>
-              ✕
-            </button>
-          </header>
-          <table>
-            <thead>
-              <tr>
-                <th />
-                {sheet.totals.map((_, k) => (
-                  <th key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
-                    <span className="table-score-seat">{seatName(k)}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sheet.rows.map((r) => (
-                <tr key={r.label}>
-                  <th scope="row">
-                    {r.label}
-                    {r.error && (
-                      <span className="table-score-error" title={r.error}>
-                        {' '}
-                        ⚠
-                      </span>
-                    )}
-                  </th>
-                  {r.values.map((v, k) => (
-                    <td key={k}>
-                      {r.manual && canScore(k) && replayAt === null ? (
-                        <input
-                          key={`${r.label}:${k}:${v ?? ''}`}
-                          type="number"
-                          defaultValue={v ?? ''}
-                          aria-label={`${r.label} · ${seatName(k)}`}
-                          onKeyDown={(e) => {
-                            e.stopPropagation()
-                            if (e.key === 'Enter') e.currentTarget.blur()
-                          }}
-                          onBlur={(e) => writeScore(r.label, k, e.currentTarget.value)}
-                        />
-                      ) : (
-                        (v ?? '–')
+            </header>
+            <table>
+              <thead>
+                <tr>
+                  <th />
+                  {sheet.totals.map((_, k) => (
+                    <th key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
+                      <span className="table-score-seat">{seatName(k)}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {sheet.rows.map((r) => (
+                  <tr key={r.label}>
+                    <th scope="row">
+                      {r.label}
+                      {r.error && (
+                        <span className="table-score-error" title={r.error}>
+                          {' '}
+                          ⚠
+                        </span>
                       )}
+                    </th>
+                    {r.values.map((v, k) => (
+                      <td key={k}>
+                        {r.manual && canScore(k) && replayAt === null ? (
+                          <input
+                            key={`${r.label}:${k}:${v ?? ''}`}
+                            type="number"
+                            defaultValue={v ?? ''}
+                            aria-label={`${r.label} · ${seatName(k)}`}
+                            onKeyDown={(e) => {
+                              e.stopPropagation()
+                              if (e.key === 'Enter') e.currentTarget.blur()
+                            }}
+                            onBlur={(e) => writeScore(r.label, k, e.currentTarget.value)}
+                          />
+                        ) : (
+                          (v ?? '–')
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">{t('table.score.total')}</th>
+                  {sheet.totals.map((v, k) => (
+                    <td
+                      key={k}
+                      className={
+                        ended && v === Math.max(...sheet.totals) ? 'table-score-best' : undefined
+                      }
+                    >
+                      {v}
                     </td>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr>
-                <th scope="row">{t('table.score.total')}</th>
-                {sheet.totals.map((v, k) => (
-                  <td
-                    key={k}
-                    className={
-                      ended && v === Math.max(...sheet.totals) ? 'table-score-best' : undefined
-                    }
-                  >
-                    {v}
-                  </td>
-                ))}
-              </tr>
-            </tfoot>
-          </table>
-        </section>
-      )}
-      {gameNotice && (
-        <div
-          className={`table-toast${gameNotice.startsWith('⛔') ? ' stop' : ''}`}
-          role="status"
-          onClick={() => setGameNotice(null)}
-        >
-          {gameNotice}
-        </div>
-      )}
-      {replayAt !== null && (
-        <nav className="table-areas table-replay" aria-label={t('table.replay.title')}>
-          <strong>{t('table.replay.title')}</strong>
-          <button onClick={() => setReplayAt(Math.max(0, replayAt - 1))} disabled={replayAt === 0}>
-            ◀
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={actions.length}
-            value={replayAt}
-            onChange={(e) => setReplayAt(Number(e.target.value))}
-          />
-          <button
-            onClick={() => setReplayAt(Math.min(actions.length, replayAt + 1))}
-            disabled={replayAt >= actions.length}
+              </tfoot>
+            </table>
+          </section>
+        )}
+        {gameNotice && (
+          <div
+            className={`table-toast${gameNotice.startsWith('⛔') ? ' stop' : ''}`}
+            role="status"
+            onClick={() => setGameNotice(null)}
           >
-            ▶
-          </button>
-          <span>{t('table.replay.at', { n: replayAt, of: actions.length })}</span>
-          <button className="primary" onClick={() => void resumeHere()}>
-            {t('table.replay.resume')}
-          </button>
-          <button onClick={() => setReplayAt(null)}>{t('table.replay.back')}</button>
-        </nav>
-      )}
-      {outDrag && (
-        <div className="table-ghost" style={{ left: outDrag.x, top: outDrag.y }}>
-          {(() => {
-            const { w, h } = pieceSize(outDrag.card, sets, templates)
-            return (
-              <svg viewBox={`0 0 ${w} ${h}`} style={{ aspectRatio: `${w} / ${h}` }}>
-                <TableFace
-                  card={outDrag.card}
-                  faceUp={outDrag.faceUp}
-                  w={w}
-                  h={h}
-                  sets={sets}
-                  templates={templates}
-                  project={meta}
-                />
-              </svg>
-            )
-          })()}
-          {!!outDrag.more && <span className="table-ghost-more">+{outDrag.more}</span>}
-        </div>
-      )}
-      {editing && (
-        <nav className="table-areas table-edit-bar" aria-label={t('table.edit.button')}>
-          <select
-            value=""
-            title={t('table.edit.add')}
-            onChange={(e) => e.target.value && addToSchema(e.target.value as NewKind)}
-          >
-            <option value="">{t('table.edit.add')}</option>
-            {(
-              [
-                'grid',
-                'deck',
-                'card',
-                'zone',
-                'supply',
-                'bag',
-                'piece',
-                'die',
-                'counter',
-                'note',
-                'snap',
-                'button',
-                'hand'
-              ] as const
-            ).map((k) => (
-              <option key={k} value={k}>
-                {t(`table.edit.kind.${k}`)}
-              </option>
-            ))}
-          </select>
-          <select value={newSet} onChange={(e) => setNewSet(e.target.value)} title="Set">
-            <option value="">{sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}</option>
-            {sets
-              .filter((x) => (x.data?.rows.length ?? 0) > 0)
-              .slice(1)
-              .map((x) => (
-                <option key={x.name} value={x.name}>
-                  {x.name}
+            {gameNotice}
+          </div>
+        )}
+        {replayAt !== null && (
+          <nav className="table-areas table-replay" aria-label={t('table.replay.title')}>
+            <strong>{t('table.replay.title')}</strong>
+            <button
+              onClick={() => setReplayAt(Math.max(0, replayAt - 1))}
+              disabled={replayAt === 0}
+            >
+              ◀
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={actions.length}
+              value={replayAt}
+              onChange={(e) => setReplayAt(Number(e.target.value))}
+            />
+            <button
+              onClick={() => setReplayAt(Math.min(actions.length, replayAt + 1))}
+              disabled={replayAt >= actions.length}
+            >
+              ▶
+            </button>
+            <span>{t('table.replay.at', { n: replayAt, of: actions.length })}</span>
+            <button className="primary" onClick={() => void resumeHere()}>
+              {t('table.replay.resume')}
+            </button>
+            <button onClick={() => setReplayAt(null)}>{t('table.replay.back')}</button>
+          </nav>
+        )}
+        {outDrag && (
+          <div className="table-ghost" style={{ left: outDrag.x, top: outDrag.y }}>
+            {(() => {
+              const { w, h } = pieceSize(outDrag.card, sets, templates)
+              return (
+                <svg viewBox={`0 0 ${w} ${h}`} style={{ aspectRatio: `${w} / ${h}` }}>
+                  <TableFace
+                    card={outDrag.card}
+                    faceUp={outDrag.faceUp}
+                    w={w}
+                    h={h}
+                    sets={sets}
+                    templates={templates}
+                    project={meta}
+                  />
+                </svg>
+              )
+            })()}
+            {!!outDrag.more && <span className="table-ghost-more">+{outDrag.more}</span>}
+          </div>
+        )}
+        {editing && (
+          <nav className="table-areas table-edit-bar" aria-label={t('table.edit.button')}>
+            <select
+              value=""
+              title={t('table.edit.add')}
+              onChange={(e) => e.target.value && addToSchema(e.target.value as NewKind)}
+            >
+              <option value="">{t('table.edit.add')}</option>
+              {(
+                [
+                  'grid',
+                  'deck',
+                  'card',
+                  'zone',
+                  'supply',
+                  'bag',
+                  'piece',
+                  'die',
+                  'counter',
+                  'note',
+                  'snap',
+                  'button',
+                  'hand'
+                ] as const
+              ).map((k) => (
+                <option key={k} value={k}>
+                  {t(`table.edit.kind.${k}`)}
                 </option>
               ))}
-          </select>
-          <button onClick={undoEditor} disabled={!editHistory.length}>
-            <TableIcon n="undo" />
-            {t('table.edit.undo')} (⌘Z / Ctrl+Z)
-          </button>
-          <button className="primary" onClick={() => void saveEditor()}>
-            <TableIcon n="save" />
-            {t('table.edit.save')} (⌘S / Ctrl+S)
-          </button>
-          {source?.kind === 'table' && (
-            <button
-              onClick={() => void closeEditor().then((ok) => ok && openCode())}
-              title={t('table.code.hint')}
-            >
-              <TableIcon n="code" />
-              {t('table.code.button')}
-            </button>
-          )}
-          <label className="table-color" title={t('table.colorHint')}>
-            <TableIcon n="color" />
-            {t('table.color')}
-            <input
-              type="color"
-              value={tableColor ?? DEFAULT_TABLE_COLOR}
-              onChange={(e) => setOwnColor(e.target.value)}
-            />
-          </label>
-          {ownColor && (
-            <button onClick={() => setOwnColor(null)} title={t('table.colorResetHint')}>
-              {t('table.colorReset')}
-            </button>
-          )}
-          <span className="spacer" />
-          <button onClick={() => void closeEditor()}>{t('table.edit.cancel')}</button>
-          <span className="muted">
-            {editSaved
-              ? saved
-                ? t('table.edit.saved', { doc: saved })
-                : ''
-              : t('table.edit.unsaved')}
-          </span>
-        </nav>
-      )}
-      <div className="table-body">
-        {!editing && tray && !observer && (
-          <aside className="table-tray-side">
-            <TableTray
-              sets={sets}
-              templates={templates}
-              project={meta}
-              cardName={cardName}
-              onPick={pickFromTray}
-            />
-          </aside>
-        )}
-        <div className="table-main">
-          {code && (
-            <div className="table-code">
-              <div className="table-code-bar">
-                <strong>{code.doc}.table</strong>
-                <button className="primary" disabled={code.text === code.saved} onClick={saveCode}>
-                  {t('table.code.save')} (⌘S / Ctrl+S)
-                </button>
-                <button onClick={() => void closeCode()}>{t('table.code.close')} (Esc)</button>
-                <span className={codeBad.length ? 'table-code-bad' : 'muted'}>
-                  {codeBad.length
-                    ? t('table.code.bad', { lines: codeBad.join(', ') })
-                    : code.text === code.saved
-                      ? t('table.code.ok')
-                      : t('table.edit.unsaved')}
-                </span>
-              </div>
-              <CodeText
-                value={code.text}
-                bad={codeBad}
-                onChange={(text) => setCode({ ...code, text })}
-                onKeyDown={(e) => {
-                  e.stopPropagation()
-                  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
-                    e.preventDefault()
-                    saveCode()
-                  } else if (e.key === 'Escape') {
-                    e.preventDefault()
-                    void closeCode()
-                  } else if (e.key === 'Tab') {
-                    // Tab rientra di due spazi (le righe delle automazioni)
-                    e.preventDefault()
-                    const el = e.currentTarget
-                    const a = el.selectionStart
-                    const next = code.text.slice(0, a) + '  ' + code.text.slice(el.selectionEnd)
-                    setCode({ ...code, text: next })
-                    requestAnimationFrame(() => el.setSelectionRange(a + 2, a + 2))
-                  }
-                }}
-              />
-            </div>
-          )}
-          <div
-            className={`table-panes ${split}`}
-            ref={panesBox}
-            style={{ '--pane-ratio': String(ratio) } as React.CSSProperties}
-          >
-            {panes.map((i) => (
-              <Fragment key={i}>
-                {i === 1 && (
-                  <div
-                    className="table-pane-split"
-                    role="separator"
-                    aria-orientation={split === 'cols' ? 'vertical' : 'horizontal'}
-                    title={t('table.paneSize')}
-                    onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
-                      const box = panesBox.current?.getBoundingClientRect()
-                      if (!box) return
-                      const move = (ev: PointerEvent): void => {
-                        const f =
-                          split === 'cols'
-                            ? (ev.clientX - box.left) / box.width
-                            : (ev.clientY - box.top) / box.height
-                        setRatio(Math.min(0.85, Math.max(0.15, f)))
-                      }
-                      const up = (): void => {
-                        window.removeEventListener('pointermove', move)
-                        window.removeEventListener('pointerup', up)
-                      }
-                      window.addEventListener('pointermove', move)
-                      window.addEventListener('pointerup', up)
-                    }}
-                  />
-                )}
-                <div
-                  className={`table-stage${darkTable ? ' dark' : ''}${
-                    panes.length > 1 && active === i ? ' active' : ''
-                  }`}
-                  ref={(el) => {
-                    stages.current[i] = el
-                  }}
-                  style={
-                    tableColor
-                      ? ({
-                          background: tableColor,
-                          '--table-label': darkTable ? '#f2f2f2' : '#3a3a3c'
-                        } as React.CSSProperties)
-                      : undefined
-                  }
-                  onPointerEnter={() => {
-                    if (!gesture) setPane(i)
-                  }}
-                >
-                  {!source ? (
-                    <p className="table-empty">{t('table.noSetup')}</p>
-                  ) : (
-                    <svg
-                      ref={(el) => {
-                        svgs.current[i] = el
-                      }}
-                      width={rooms[i].w}
-                      height={rooms[i].h}
-                      viewBox={viewBoxOf(i)}
-                      onPointerDown={(e) => {
-                        setPane(i)
-                        onPointerDown(e)
-                      }}
-                      onPointerMove={onPointerMove}
-                      onPointerUp={onPointerUp}
-                      onPointerCancel={onPointerUp}
-                      onPointerOver={(e) => {
-                        const el = e.target as Element
-                        setHovered(el.closest('[data-piece]')?.getAttribute('data-piece') ?? null)
-                        // una carta della mano di un altro: l'anteprima mostra solo la faccia che si vede
-                        const other = el.closest('[data-other]')
-                        setPeekOther(
-                          other
-                            ? {
-                                id: other.getAttribute('data-other')!,
-                                faceUp: other.getAttribute('data-face') === 'up'
-                              }
-                            : null
-                        )
-                      }}
-                      onPointerLeave={() => {
-                        setHovered(null)
-                        setPeekOther(null)
-                      }}
-                      onContextMenu={(e) => e.preventDefault()}
-                      onDoubleClick={startWriting}
-                      className={gesture?.kind === 'pan' ? 'panning' : undefined}
-                    >
-                      {layers.bg.map(drawLayer)}
-                      {layout?.frames.map((f, i) => (
-                        <g key={i} className="table-frame">
-                          {/* le aree dei giocatori hanno il bordo del loro colore */}
-                          <rect
-                            x={f.x}
-                            y={f.y}
-                            width={f.w}
-                            height={f.h}
-                            rx={4}
-                            className={f.seat !== null ? 'seat' : undefined}
-                            style={f.seat !== null ? { stroke: seatColor(f.seat) } : undefined}
-                          />
-                          {f.grid?.show && f.origin && (
-                            <>
-                              <clipPath id={`table-grid-${i}`}>
-                                <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
-                              </clipPath>
-                              <g clipPath={`url(#table-grid-${i})`}>
-                                <path
-                                  className="table-snapgrid"
-                                  transform={`translate(${f.origin.x} ${f.origin.y})`}
-                                  d={gridPath(f.grid, {
-                                    x: f.x - f.origin.x,
-                                    y: f.y - f.origin.y,
-                                    w: f.w,
-                                    h: f.h
-                                  })}
-                                  style={f.grid.color ? { stroke: f.grid.color } : undefined}
-                                />
-                              </g>
-                            </>
-                          )}
-                          {(f.label || f.seat !== null) && (
-                            <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
-                              {[
-                                f.label,
-                                f.seat !== null && !f.hidden && handCount(f.seat)
-                                  ? t('table.handCount', { n: handCount(f.seat) })
-                                  : ''
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </text>
-                          )}
-                        </g>
-                      ))}
-                      {otherHands()}
-                      {allTargets.map((c, i) =>
-                        c.cell ? (
-                          <rect
-                            key={i}
-                            className={`table-cell${hot?.index === i ? (hot.ok ? ' ok' : ' no') : ''}`}
-                            x={c.x}
-                            y={c.y}
-                            width={c.w}
-                            height={c.h}
-                            rx={2}
-                          />
-                        ) : null
-                      )}
-                      {layout?.targets.map((c, i) => {
-                        const text = c.key && state?.writes?.[c.key]
-                        if (!text || writing?.id === c.key || coveredAt(c.cx, c.cy)) return null
-                        return (
-                          <WrapText
-                            key={`w${i}`}
-                            className="table-write"
-                            text={text}
-                            cx={c.cx}
-                            cy={c.cy}
-                            w={c.w - 1}
-                            h={c.h - 0.6}
-                          />
-                        )
-                      })}
-                      {drawOrder.map((p) => {
-                        const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
-                        const lead = drag && pieceById(state!, drag.id)
-                        const moving = !!lead && drag.moving.includes(p.id)
-                        const rs =
-                          gesture?.kind === 'resize' && gesture.id === p.id ? gesture : null
-                        const shown = rs
-                          ? { ...p, w: rs.w, h: rs.h, x: rs.x + rs.w / 2, y: rs.y + rs.h / 2 }
-                          : p
-                        return (
-                          <Piece
-                            key={p.id}
-                            piece={
-                              shown.score && sheet
-                                ? { ...shown, value: sheet.totals[seatAt(shown) ?? 0] ?? 0 }
-                                : shown
-                            }
-                            x={moving ? p.x + drag!.x - lead.x : shown.x}
-                            y={moving ? p.y + drag!.y - lead.y : shown.y}
-                            glide={!moving}
-                            selected={selected.includes(p.id) || stackHot === p.id}
-                            rolled={rolled.ids.includes(p.id)}
-                            eye={eyes.get(p.id) ?? null}
-                            sets={sets}
-                            templates={templates}
-                            project={meta}
-                            writes={cardWrites.get(p.id)}
-                          />
-                        )
-                      })}
-                      {(layout?.buttons ?? []).map((b, k) => {
-                        const fill = b.color ?? (b.seat !== null ? seatColor(b.seat) : '#2f6fde')
-                        const off = !!buttonBlock(b)
-                        const label = b.label || b.run
-                        return (
-                          <g
-                            key={`b${k}`}
-                            className={`table-button${off && !editing ? ' off' : ''}${editing ? ' editing' : ''}`}
-                            data-button
-                            // nell'editor il pulsante si sceglie e si sposta come gli altri elementi
-                            onPointerDown={editing ? undefined : (e) => e.stopPropagation()}
-                            onClick={editing ? undefined : () => press(b)}
-                          >
-                            <title>{t('table.button.title', { label, name: b.run })}</title>
-                            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={fill} />
-                            <text
-                              x={b.x + b.w / 2}
-                              y={b.y + b.h / 2}
-                              textAnchor="middle"
-                              dominantBaseline="central"
-                              fontSize={Math.min(
-                                b.h * 0.42,
-                                (b.w / Math.max(4, label.length + 4)) * 1.8
-                              )}
-                              fill={lightColor(fill) ? '#1d1d1f' : '#fff'}
-                            >
-                              {label}
-                              {b.key ? ` (${b.key})` : ''}
-                            </text>
-                          </g>
-                        )
-                      })}
-                      {notes && layers.notes.map(drawLayer)}
-                      {covered.map((f) => (
-                        <g key={f.hidden} className="table-covered">
-                          <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
-                          <text
-                            x={f.x + f.w / 2}
-                            y={f.y + f.h / 2}
-                            textAnchor="middle"
-                            dominantBaseline="central"
-                            fontSize={Math.min(8, f.w / 12)}
-                          >
-                            🔒 {t('table.covered')}
-                          </text>
-                        </g>
-                      ))}
-                      {writing && (
-                        <foreignObject
-                          x={writing.x}
-                          y={writing.y}
-                          width={writing.w}
-                          height={writing.h}
-                        >
-                          <input
-                            className="table-write-input"
-                            autoFocus
-                            defaultValue={writing.text}
-                            maxLength={200}
-                            style={{ fontSize: Math.min(writing.h * 0.4, 8) }}
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onKeyDown={(e) => {
-                              e.stopPropagation()
-                              if (e.key === 'Enter') commitWriting(e.currentTarget.value)
-                              else if (e.key === 'Escape') setWriting(null)
-                            }}
-                            onBlur={(e) => commitWriting(e.currentTarget.value)}
-                          />
-                        </foreignObject>
-                      )}
-                      {/* lo snap o la zona dove andrebbe il pezzo: sopra ai pezzi, che le plance non lo coprano */}
-                      {hot && !allTargets[hot.index]?.cell && (
-                        <rect
-                          className={`table-cell table-snap-hot ${hot.ok ? 'ok' : 'no'}`}
-                          x={allTargets[hot.index].x}
-                          y={allTargets[hot.index].y}
-                          width={allTargets[hot.index].w}
-                          height={allTargets[hot.index].h}
-                          rx={allTargets[hot.index].owner ? allTargets[hot.index].w / 2 : 2}
-                        />
-                      )}
-                      {gesture?.kind === 'box' && (
-                        <rect
-                          className="table-box"
-                          x={Math.min(gesture.sx, gesture.x)}
-                          y={Math.min(gesture.sy, gesture.y)}
-                          width={Math.abs(gesture.x - gesture.sx)}
-                          height={Math.abs(gesture.y - gesture.sy)}
-                          strokeWidth={1 / view.k}
-                        />
-                      )}
-                      {editOverlay()}
-                    </svg>
-                  )}
-                </div>
-              </Fragment>
-            ))}
-            {/* la vista: inquadrature delle aree, zoom, divisione, ruolo e testi del regolamento */}
-            <div className="table-view-box">
-              {frames.length > 1 && (
-                <div className="table-view-frames">
-                  <span className="muted">{t('table.areas')}</span>
-                  {frames.slice(0, 9).map((f, i) => {
-                    const color = players > 1 && f.seat !== null ? seatColor(f.seat) : null
-                    return (
-                      <button
-                        key={i}
-                        className={color ? 'table-seat-btn' : undefined}
-                        style={
-                          color
-                            ? ({
-                                '--seat': color,
-                                '--seat-text': lightColor(color) ? '#1b1b1d' : '#ffffff'
-                              } as React.CSSProperties)
-                            : undefined
-                        }
-                        onClick={() => zoomTo(f, f.seat)}
-                      >
-                        {frameButton(f)} (⇧{i + 1})
-                      </button>
-                    )
-                  })}
-                  <button onClick={fitAll}>
-                    <TableIcon n="wholeTable" />
-                    {t('table.wholeTable')} (⇧0)
-                  </button>
-                </div>
-              )}
-              <div className="table-view-row">
-                <button
-                  onClick={() => zoomBy(1 / 1.25)}
-                  aria-label={t('table.zoomOut')}
-                  title={t('table.zoomOut')}
-                >
-                  <TableIcon n="zoomOut" />
-                </button>
-                <button onClick={() => setVb(fitView(paneRef.current))}>
-                  <TableIcon n="fit" />
-                  {t('table.fit')}
-                </button>
-                <button
-                  onClick={() => zoomBy(1.25)}
-                  aria-label={t('table.zoomIn')}
-                  title={t('table.zoomIn')}
-                >
-                  <TableIcon n="zoomIn" />
-                </button>
-                {source && (
-                  <label className="table-players" title={t('table.splitHint')}>
-                    {t('table.split')}
-                    <select
-                      value={split}
-                      onChange={(e) => setSplit(e.target.value as 'single' | 'rows' | 'cols')}
-                    >
-                      <option value="single">{t('table.splitSingle')}</option>
-                      <option value="rows">{t('table.splitRows')}</option>
-                      <option value="cols">{t('table.splitCols')}</option>
-                    </select>
-                  </label>
-                )}
-                {players > 1 && source && !guest && (
-                  <label className="table-players" title={t('table.viewAsHint')}>
-                    {t('table.viewAs')}
-                    <select
-                      value={role}
-                      onChange={(e) =>
-                        setRole(
-                          e.target.value === 'admin' || e.target.value === 'observer'
-                            ? e.target.value
-                            : Number(e.target.value)
-                        )
-                      }
-                    >
-                      <option value="admin">{t('table.admin')}</option>
-                      <option value="observer">{t('table.observer')}</option>
-                      {Array.from({ length: players }, (_, k) => (
-                        <option key={k} value={k}>
-                          {seatName(k)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {anyNotes && (
-                  <button
-                    aria-pressed={notes}
-                    className={notes ? 'active' : undefined}
-                    onClick={() => setNotes((v) => !v)}
-                    title={t('table.notesHint')}
-                  >
-                    <TableIcon n="notes" />
-                    {t(notes ? 'table.hideNotes' : 'table.showNotes')}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-          {hand && !editing && (
-            <div
-              className={`table-hand${handHot ? ' hot' : ''}`}
-              aria-label={hand.name}
-              ref={handRef}
-              style={
-                {
-                  '--hand-h': `${handH}px`,
-                  ...(viewSeat >= 0 ? { '--seat': seatColor(viewSeat) } : {})
-                } as React.CSSProperties
-              }
-            >
-              <div
-                className="table-hand-split"
-                role="separator"
-                aria-orientation="horizontal"
-                title={t('table.handSize')}
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId)
-                  const sy = e.clientY
-                  const h0 = handH
-                  const move = (ev: PointerEvent): void =>
-                    setHandH(Math.min(HAND_MAX, Math.max(HAND_MIN, h0 + sy - ev.clientY)))
-                  const up = (): void => {
-                    window.removeEventListener('pointermove', move)
-                    window.removeEventListener('pointerup', up)
-                  }
-                  window.addEventListener('pointermove', move)
-                  window.addEventListener('pointerup', up)
-                }}
-              />
-              <div className="table-hand-tabs">
-                {seatHands.map((h, i) => (
-                  <button
-                    key={h.zone}
-                    className={
-                      [h === hand ? 'active' : '', tabHot === h.zone ? 'drop' : '']
-                        .filter(Boolean)
-                        .join(' ') || undefined
-                    }
-                    data-hand-tab={h.zone}
-                    aria-pressed={h === hand}
-                    onClick={() => setHandTab(i)}
-                  >
-                    {h.name} ({state?.pieces.filter((p) => p.zone === h.zone).length ?? 0})
-                  </button>
+            </select>
+            <select value={newSet} onChange={(e) => setNewSet(e.target.value)} title="Set">
+              <option value="">
+                {sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}
+              </option>
+              {sets
+                .filter((x) => (x.data?.rows.length ?? 0) > 0)
+                .slice(1)
+                .map((x) => (
+                  <option key={x.name} value={x.name}>
+                    {x.name}
+                  </option>
                 ))}
-                <span className="table-hand-view">
-                  <button
-                    onClick={() => setHandH((h) => Math.max(HAND_MIN, h - 20))}
-                    title={t('table.hand.smaller')}
-                    disabled={handH <= HAND_MIN}
-                  >
-                    −
-                  </button>
-                  <button
-                    onClick={() => setHandH((h) => Math.min(HAND_MAX, h + 20))}
-                    title={t('table.hand.bigger')}
-                    disabled={handH >= HAND_MAX}
-                  >
-                    +
-                  </button>
-                  <select
-                    value={handView.layout === 'row' ? 'row' : `wrap${handView.perRow}`}
-                    title={t('table.hand.layout')}
-                    onChange={(e) => {
-                      const v = e.target.value
-                      setHandView((x) =>
-                        v === 'row'
-                          ? { ...x, layout: 'row' }
-                          : { ...x, layout: 'wrap', perRow: Number(v.slice(4)) }
-                      )
-                    }}
-                  >
-                    <option value="row">{t('table.hand.row')}</option>
-                    <option value="wrap0">{t('table.hand.wrap')}</option>
-                    {[3, 4, 5, 6, 8, 10].map((n) => (
-                      <option key={n} value={`wrap${n}`}>
-                        {t('table.hand.perRow', { n })}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={handView.overlap}
-                    title={t('table.hand.overlap')}
-                    onChange={(e) =>
-                      setHandView((x) => ({ ...x, overlap: Number(e.target.value) }))
-                    }
-                  >
-                    {[0, 25, 50, 70, 85].map((n) => (
-                      <option key={n} value={n}>
-                        {n ? t('table.hand.overlapN', { n }) : t('table.hand.noOverlap')}
-                      </option>
-                    ))}
-                  </select>
-                </span>
-                {players > 1 && player === null && (
-                  <label className="table-seat">
-                    {t('table.viewSeat')}
-                    <select value={viewSeat} onChange={(e) => setSeat(Number(e.target.value))}>
-                      {Array.from({ length: players }, (_, k) => (
-                        <option key={k} value={k}>
-                          {seatName(k)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </div>
-              <div
-                className={`table-hand-cards${handView.layout === 'wrap' ? ' wrap' : ''}`}
-                style={{ gap: handView.overlap ? 0 : undefined }}
-                onPointerDown={startHandBand}
-              >
-                {handBand && (
-                  <div
-                    className="table-hand-band"
-                    style={{
-                      left: Math.min(handBand.x0, handBand.x1),
-                      top: Math.min(handBand.y0, handBand.y1),
-                      width: Math.abs(handBand.x1 - handBand.x0),
-                      height: Math.abs(handBand.y1 - handBand.y0)
-                    }}
-                  />
-                )}
-                {handCards.length === 0 && <span className="muted">{t('table.handEmpty')}</span>}
-                {handCards.map((p, k) => {
-                  const c = topCard(p)
-                  const { w, h } = pieceSize(c, sets, templates)
-                  // ruotata di 90° o 270° la carta occupa il posto di traverso
-                  const side = p.rotate % 180 !== 0
-                  const bw = side ? h : w
-                  const bh = side ? w : h
-                  // a capo ogni perRow carte; la prima di ogni riga non copre niente
-                  const lineStart =
-                    k === 0 ||
-                    (handView.layout === 'wrap' && handView.perRow > 0 && k % handView.perRow === 0)
-                  const cover = lineStart ? 0 : ((handH * bw) / bh) * (handView.overlap / 100)
-                  // il segno di dove va la carta trascinata, contando solo quelle che restano
-                  const still = handCards
-                    .slice(0, k)
-                    .filter((c) => !draggedHand.includes(c.id)).length
-                  const caret =
-                    handDrop !== null && handDrop === still && !draggedHand.includes(p.id)
-                  return (
-                    <Fragment key={p.id}>
-                      {lineStart && k > 0 && <span className="table-hand-break" />}
-                      {caret && <span className="table-hand-caret" />}
-                      <svg
-                        className={[
-                          'table-hand-card',
-                          outDrag?.id === p.id || (outDrag?.more && selected.includes(p.id))
-                            ? 'lifted'
-                            : '',
-                          selected.includes(p.id) ? 'chosen' : ''
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        viewBox={`0 0 ${bw} ${bh}`}
-                        style={{
-                          aspectRatio: `${bw} / ${bh}`,
-                          marginLeft: cover ? -cover : undefined
-                        }}
-                        data-hand-piece={p.id}
-                        onPointerDown={(e) => startFromHand(e, p)}
-                        onPointerEnter={() => setHovered(p.id)}
-                        onPointerLeave={() => setHovered(null)}
-                      >
-                        <g
-                          transform={`translate(${bw / 2} ${bh / 2}) rotate(${p.rotate}) translate(${-w / 2} ${-h / 2})`}
-                        >
-                          <TableFace
-                            card={c}
-                            faceUp={p.faceUp}
-                            w={w}
-                            h={h}
-                            sets={sets}
-                            templates={templates}
-                            project={meta}
-                          />
-                        </g>
-                        {eyes.has(p.id) && (
-                          <EyeMark x={bw / 2} y={bh / 2} w={bw} h={bh} who={eyes.get(p.id)!} />
-                        )}
-                      </svg>
-                    </Fragment>
-                  )
-                })}
-                {handDrop !== null &&
-                  handDrop >= handCards.filter((c) => !draggedHand.includes(c.id)).length && (
-                    <span className="table-hand-caret" />
-                  )}
-              </div>
-            </div>
-          )}
-        </div>
-        <div
-          className="table-split"
-          role="separator"
-          aria-orientation="vertical"
-          title={t('table.resizeSide')}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId)
-            const sx = e.clientX
-            const w0 = side
-            const move = (ev: PointerEvent): void =>
-              setSide(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w0 + sx - ev.clientX)))
-            const up = (): void => {
-              window.removeEventListener('pointermove', move)
-              window.removeEventListener('pointerup', up)
-            }
-            window.addEventListener('pointermove', move)
-            window.addEventListener('pointerup', up)
-          }}
-          onDoubleClick={() => setSide(SIDE_DEFAULT)}
-        />
-        <aside
-          className={`table-side${editing ? ' editing' : ''}${sideOpen ? ' open' : ''}`}
-          style={{ width: side }}
-        >
-          {editing && (
-            <SchemaPanel
-              schema={editing}
-              area={Math.min(editArea, editing.areas.length - 1)}
-              selected={editSel}
-              cells={editCells}
-              sets={sets}
-              names={cardNames}
-              onChange={changeSchema}
-              onArea={setEditArea}
-              onSelect={(r) => {
-                setEditSel(r)
-                setEditCells([])
-              }}
-              onCells={setEditCells}
-            />
-          )}
-          <div className="table-peek">
-            {peek && peekCard && peekSize ? (
-              <svg
-                viewBox={`0 0 ${peekSize.w} ${peekSize.h}`}
-                width="100%"
-                style={{ maxHeight: '75vh' }}
-                aria-label={what(peek)}
-              >
-                <TableFace
-                  card={peekCard}
-                  faceUp={peekWaiting ? false : peekFlip ? !peek.faceUp : peek.faceUp}
-                  w={peekSize.w}
-                  h={peekSize.h}
-                  sets={sets}
-                  templates={templates}
-                  project={meta}
-                  value={peek.value}
-                  label={
-                    peek.kind === 'counter'
-                      ? peek.label
-                      : peek.kind === 'note'
-                        ? peek.text
-                        : undefined
-                  }
-                />
-              </svg>
-            ) : (
-              <p className="muted">{t('table.preview')}</p>
-            )}
-            {peek && (
-              <div className="table-peek-name">
-                {peekFlip && !peekWaiting
-                  ? t('table.peekOther', { what: cardName(peekCard!) })
-                  : what(peek)}
-              </div>
-            )}
-            {peek?.kind === 'bag' && role === 'admin' && peek.cards.length > 0 && (
-              <ul className="table-bag-list">
-                {bagContents(peek).map((c) => (
-                  <li key={`${c.set}:${c.row}`}>
-                    {c.count} × {cardName(c)}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {peek && !peekFlip && !genericOf(topCard(peek)) && peek.kind !== 'die' && (
-              <div className="muted table-help">{t('table.peekHint')}</div>
-            )}
-          </div>
-          <div className="table-side-tabs" role="tablist">
-            {(['moves', 'notes', 'keys'] as const).map((k) => (
+            </select>
+            <button onClick={undoEditor} disabled={!editHistory.length}>
+              <TableIcon n="undo" />
+              {t('table.edit.undo')} (⌘Z / Ctrl+Z)
+            </button>
+            <button className="primary" onClick={() => void saveEditor()}>
+              <TableIcon n="save" />
+              {t('table.edit.save')} (⌘S / Ctrl+S)
+            </button>
+            {source?.kind === 'table' && (
               <button
-                key={k}
-                role="tab"
-                aria-selected={sideTab === k}
-                className={sideTab === k ? 'active' : undefined}
-                onClick={() => setSideTab(k)}
+                onClick={() => void closeEditor().then((ok) => ok && openCode())}
+                title={t('table.code.hint')}
               >
-                {t(`table.side.${k}`)}
+                <TableIcon n="code" />
+                {t('table.code.button')}
               </button>
-            ))}
-          </div>
-          {sideTab === 'moves' && (
-            <>
-              {log.length === 0 && <p className="muted">{t('table.noMoves')}</p>}
-              <ol className="table-log" reversed>
-                {[...logEntries].reverse().map((e, i) => (
-                  <li
-                    key={log.length - i}
-                    value={log.length - i}
-                    className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
-                    style={e.a.type === 'turn' ? undefined : logSeatStyle(e.a.by)}
-                    title={t('table.replay.goTo')}
-                    onClick={() => !guest && setReplayAt(e.a.n)}
-                  >
-                    {logChips(e.text)}
-                  </li>
-                ))}
-              </ol>
-            </>
+            )}
+            <label className="table-color" title={t('table.colorHint')}>
+              <TableIcon n="color" />
+              {t('table.color')}
+              <input
+                type="color"
+                value={tableColor ?? DEFAULT_TABLE_COLOR}
+                onChange={(e) => setOwnColor(e.target.value)}
+              />
+            </label>
+            {ownColor && (
+              <button onClick={() => setOwnColor(null)} title={t('table.colorResetHint')}>
+                {t('table.colorReset')}
+              </button>
+            )}
+            <span className="spacer" />
+            <button onClick={() => void closeEditor()}>{t('table.edit.cancel')}</button>
+            <span className="muted">
+              {editSaved
+                ? saved
+                  ? t('table.edit.saved', { doc: saved })
+                  : ''
+                : t('table.edit.unsaved')}
+            </span>
+          </nav>
+        )}
+        <div className="table-body">
+          {!editing && tray && !observer && (
+            <aside className="table-tray-side">
+              <TableTray
+                sets={sets}
+                templates={templates}
+                project={meta}
+                cardName={cardName}
+                onPick={pickFromTray}
+              />
+            </aside>
           )}
-          {sideTab === 'notes' && (
-            <>
-              <div className="table-notes">
-                <textarea
-                  value={noteText}
-                  rows={2}
-                  placeholder={t('table.notePlaceholder')}
-                  onChange={(e) => setNoteText(e.target.value)}
+          <div className="table-main">
+            {code && (
+              <div className="table-code">
+                <div className="table-code-bar">
+                  <strong>{code.doc}.table</strong>
+                  <button
+                    className="primary"
+                    disabled={code.text === code.saved}
+                    onClick={saveCode}
+                  >
+                    {t('table.code.save')} (⌘S / Ctrl+S)
+                  </button>
+                  <button onClick={() => void closeCode()}>{t('table.code.close')} (Esc)</button>
+                  <span className={codeBad.length ? 'table-code-bad' : 'muted'}>
+                    {codeBad.length
+                      ? t('table.code.bad', { lines: codeBad.join(', ') })
+                      : code.text === code.saved
+                        ? t('table.code.ok')
+                        : t('table.edit.unsaved')}
+                  </span>
+                </div>
+                <CodeText
+                  value={code.text}
+                  bad={codeBad}
+                  onChange={(text) => setCode({ ...code, text })}
                   onKeyDown={(e) => {
                     e.stopPropagation()
-                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
                       e.preventDefault()
-                      addNote()
+                      saveCode()
+                    } else if (e.key === 'Escape') {
+                      e.preventDefault()
+                      void closeCode()
+                    } else if (e.key === 'Tab') {
+                      // Tab rientra di due spazi (le righe delle automazioni)
+                      e.preventDefault()
+                      const el = e.currentTarget
+                      const a = el.selectionStart
+                      const next = code.text.slice(0, a) + '  ' + code.text.slice(el.selectionEnd)
+                      setCode({ ...code, text: next })
+                      requestAnimationFrame(() => el.setSelectionRange(a + 2, a + 2))
                     }
                   }}
                 />
-                <div className="table-notes-row">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={noteShared}
-                      onChange={(e) => setNoteShared(e.target.checked)}
+              </div>
+            )}
+            <div
+              className={`table-panes ${split}`}
+              ref={panesBox}
+              style={{ '--pane-ratio': String(ratio) } as React.CSSProperties}
+            >
+              {panes.map((i) => (
+                <Fragment key={i}>
+                  {i === 1 && (
+                    <div
+                      className="table-pane-split"
+                      role="separator"
+                      aria-orientation={split === 'cols' ? 'vertical' : 'horizontal'}
+                      title={t('table.paneSize')}
+                      onPointerDown={(e) => {
+                        e.currentTarget.setPointerCapture(e.pointerId)
+                        const box = panesBox.current?.getBoundingClientRect()
+                        if (!box) return
+                        const move = (ev: PointerEvent): void => {
+                          const f =
+                            split === 'cols'
+                              ? (ev.clientX - box.left) / box.width
+                              : (ev.clientY - box.top) / box.height
+                          setRatio(Math.min(0.85, Math.max(0.15, f)))
+                        }
+                        const up = (): void => {
+                          window.removeEventListener('pointermove', move)
+                          window.removeEventListener('pointerup', up)
+                        }
+                        window.addEventListener('pointermove', move)
+                        window.addEventListener('pointerup', up)
+                      }}
                     />
-                    {t('table.noteShared')}
-                  </label>
-                  <button onClick={addNote} disabled={!noteText.trim()}>
-                    {t('table.noteAdd')} (⌘↵ / Ctrl+↵)
+                  )}
+                  <div
+                    className={`table-stage${darkTable ? ' dark' : ''}${
+                      panes.length > 1 && active === i ? ' active' : ''
+                    }`}
+                    ref={(el) => {
+                      stages.current[i] = el
+                    }}
+                    style={
+                      tableColor
+                        ? ({
+                            background: tableColor,
+                            '--table-label': darkTable ? '#f2f2f2' : '#3a3a3c'
+                          } as React.CSSProperties)
+                        : undefined
+                    }
+                    onPointerEnter={() => {
+                      if (!gesture) setPane(i)
+                    }}
+                  >
+                    {!source ? (
+                      <p className="table-empty">{t('table.noSetup')}</p>
+                    ) : (
+                      <svg
+                        ref={(el) => {
+                          svgs.current[i] = el
+                        }}
+                        width={rooms[i].w}
+                        height={rooms[i].h}
+                        viewBox={viewBoxOf(i)}
+                        onPointerDown={(e) => {
+                          setPane(i)
+                          onPointerDown(e)
+                        }}
+                        onPointerMove={onPointerMove}
+                        onPointerUp={onPointerUp}
+                        onPointerCancel={onPointerUp}
+                        onPointerOver={(e) => {
+                          const el = e.target as Element
+                          setHovered(el.closest('[data-piece]')?.getAttribute('data-piece') ?? null)
+                          // una carta della mano di un altro: l'anteprima mostra solo la faccia che si vede
+                          const other = el.closest('[data-other]')
+                          setPeekOther(
+                            other
+                              ? {
+                                  id: other.getAttribute('data-other')!,
+                                  faceUp: other.getAttribute('data-face') === 'up'
+                                }
+                              : null
+                          )
+                        }}
+                        onPointerLeave={() => {
+                          setHovered(null)
+                          setPeekOther(null)
+                        }}
+                        onContextMenu={(e) => e.preventDefault()}
+                        onDoubleClick={startWriting}
+                        className={gesture?.kind === 'pan' ? 'panning' : undefined}
+                      >
+                        {layers.bg.map(drawLayer)}
+                        {layout?.frames.map((f, i) => (
+                          <g key={i} className="table-frame">
+                            {/* le aree dei giocatori hanno il bordo del loro colore */}
+                            <rect
+                              x={f.x}
+                              y={f.y}
+                              width={f.w}
+                              height={f.h}
+                              rx={4}
+                              className={f.seat !== null ? 'seat' : undefined}
+                              style={f.seat !== null ? { stroke: seatColor(f.seat) } : undefined}
+                            />
+                            {f.grid?.show && f.origin && (
+                              <>
+                                <clipPath id={`table-grid-${i}`}>
+                                  <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                                </clipPath>
+                                <g clipPath={`url(#table-grid-${i})`}>
+                                  <path
+                                    className="table-snapgrid"
+                                    transform={`translate(${f.origin.x} ${f.origin.y})`}
+                                    d={gridPath(f.grid, {
+                                      x: f.x - f.origin.x,
+                                      y: f.y - f.origin.y,
+                                      w: f.w,
+                                      h: f.h
+                                    })}
+                                    style={f.grid.color ? { stroke: f.grid.color } : undefined}
+                                  />
+                                </g>
+                              </>
+                            )}
+                            {(f.label || f.seat !== null) && (
+                              <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
+                                {[
+                                  f.label,
+                                  f.seat !== null && !f.hidden && handCount(f.seat)
+                                    ? t('table.handCount', { n: handCount(f.seat) })
+                                    : ''
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </text>
+                            )}
+                          </g>
+                        ))}
+                        {otherHands()}
+                        {allTargets.map((c, i) =>
+                          c.cell ? (
+                            <rect
+                              key={i}
+                              className={`table-cell${hot?.index === i ? (hot.ok ? ' ok' : ' no') : ''}`}
+                              x={c.x}
+                              y={c.y}
+                              width={c.w}
+                              height={c.h}
+                              rx={2}
+                            />
+                          ) : null
+                        )}
+                        {layout?.targets.map((c, i) => {
+                          const text = c.key && state?.writes?.[c.key]
+                          if (!text || writing?.id === c.key || coveredAt(c.cx, c.cy)) return null
+                          return (
+                            <WrapText
+                              key={`w${i}`}
+                              className="table-write"
+                              text={text}
+                              cx={c.cx}
+                              cy={c.cy}
+                              w={c.w - 1}
+                              h={c.h - 0.6}
+                            />
+                          )
+                        })}
+                        {drawOrder.map((p) => {
+                          const drag = gesture?.kind === 'drag' && gesture.moved ? gesture : null
+                          const lead = drag && pieceById(state!, drag.id)
+                          const moving = !!lead && drag.moving.includes(p.id)
+                          const rs =
+                            gesture?.kind === 'resize' && gesture.id === p.id ? gesture : null
+                          const shown = rs
+                            ? { ...p, w: rs.w, h: rs.h, x: rs.x + rs.w / 2, y: rs.y + rs.h / 2 }
+                            : p
+                          return (
+                            <Piece
+                              key={p.id}
+                              piece={
+                                shown.score && sheet
+                                  ? { ...shown, value: sheet.totals[seatAt(shown) ?? 0] ?? 0 }
+                                  : shown
+                              }
+                              x={moving ? p.x + drag!.x - lead.x : shown.x}
+                              y={moving ? p.y + drag!.y - lead.y : shown.y}
+                              glide={!moving}
+                              selected={selected.includes(p.id) || stackHot === p.id}
+                              rolled={rolled.ids.includes(p.id)}
+                              eye={eyes.get(p.id) ?? null}
+                              sets={sets}
+                              templates={templates}
+                              project={meta}
+                              writes={cardWrites.get(p.id)}
+                            />
+                          )
+                        })}
+                        {(layout?.buttons ?? []).map((b, k) => {
+                          const fill = b.color ?? (b.seat !== null ? seatColor(b.seat) : '#2f6fde')
+                          const off = !!buttonBlock(b)
+                          const label = b.label || b.run
+                          return (
+                            <g
+                              key={`b${k}`}
+                              className={`table-button${off && !editing ? ' off' : ''}${editing ? ' editing' : ''}`}
+                              data-button
+                              // nell'editor il pulsante si sceglie e si sposta come gli altri elementi
+                              onPointerDown={editing ? undefined : (e) => e.stopPropagation()}
+                              onClick={editing ? undefined : () => press(b)}
+                            >
+                              <title>{t('table.button.title', { label, name: b.run })}</title>
+                              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={2} fill={fill} />
+                              <text
+                                x={b.x + b.w / 2}
+                                y={b.y + b.h / 2}
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fontSize={Math.min(
+                                  b.h * 0.42,
+                                  (b.w / Math.max(4, label.length + 4)) * 1.8
+                                )}
+                                fill={lightColor(fill) ? '#1d1d1f' : '#fff'}
+                              >
+                                {label}
+                                {b.key ? ` (${b.key})` : ''}
+                              </text>
+                            </g>
+                          )
+                        })}
+                        {notes && layers.notes.map(drawLayer)}
+                        {covered.map((f) => (
+                          <g key={f.hidden} className="table-covered">
+                            <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                            <text
+                              x={f.x + f.w / 2}
+                              y={f.y + f.h / 2}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize={Math.min(8, f.w / 12)}
+                            >
+                              🔒 {t('table.covered')}
+                            </text>
+                          </g>
+                        ))}
+                        {writing && (
+                          <foreignObject
+                            x={writing.x}
+                            y={writing.y}
+                            width={writing.w}
+                            height={writing.h}
+                          >
+                            <input
+                              className="table-write-input"
+                              autoFocus
+                              defaultValue={writing.text}
+                              maxLength={200}
+                              style={{ fontSize: Math.min(writing.h * 0.4, 8) }}
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => {
+                                e.stopPropagation()
+                                if (e.key === 'Enter') commitWriting(e.currentTarget.value)
+                                else if (e.key === 'Escape') setWriting(null)
+                              }}
+                              onBlur={(e) => commitWriting(e.currentTarget.value)}
+                            />
+                          </foreignObject>
+                        )}
+                        {/* lo snap o la zona dove andrebbe il pezzo: sopra ai pezzi, che le plance non lo coprano */}
+                        {hot && !allTargets[hot.index]?.cell && (
+                          <rect
+                            className={`table-cell table-snap-hot ${hot.ok ? 'ok' : 'no'}`}
+                            x={allTargets[hot.index].x}
+                            y={allTargets[hot.index].y}
+                            width={allTargets[hot.index].w}
+                            height={allTargets[hot.index].h}
+                            rx={allTargets[hot.index].owner ? allTargets[hot.index].w / 2 : 2}
+                          />
+                        )}
+                        {gesture?.kind === 'box' && (
+                          <rect
+                            className="table-box"
+                            x={Math.min(gesture.sx, gesture.x)}
+                            y={Math.min(gesture.sy, gesture.y)}
+                            width={Math.abs(gesture.x - gesture.sx)}
+                            height={Math.abs(gesture.y - gesture.sy)}
+                            strokeWidth={1 / view.k}
+                          />
+                        )}
+                        {editOverlay()}
+                      </svg>
+                    )}
+                  </div>
+                </Fragment>
+              ))}
+              {/* la vista: inquadrature delle aree, zoom, divisione, ruolo e testi del regolamento */}
+              <div className="table-view-box">
+                {frames.length > 1 && (
+                  <div className="table-view-frames">
+                    <span className="muted">{t('table.areas')}</span>
+                    {frames.slice(0, 9).map((f, i) => {
+                      const color = players > 1 && f.seat !== null ? seatColor(f.seat) : null
+                      return (
+                        <button
+                          key={i}
+                          className={color ? 'table-seat-btn' : undefined}
+                          style={
+                            color
+                              ? ({
+                                  '--seat': color,
+                                  '--seat-text': lightColor(color) ? '#1b1b1d' : '#ffffff'
+                                } as React.CSSProperties)
+                              : undefined
+                          }
+                          onClick={() => zoomTo(f, f.seat)}
+                        >
+                          {frameButton(f)} (⇧{i + 1})
+                        </button>
+                      )
+                    })}
+                    <button onClick={fitAll}>
+                      <TableIcon n="wholeTable" />
+                      {t('table.wholeTable')} (⇧0)
+                    </button>
+                  </div>
+                )}
+                <div className="table-view-row">
+                  <button
+                    onClick={() => zoomBy(1 / 1.25)}
+                    aria-label={t('table.zoomOut')}
+                    title={t('table.zoomOut')}
+                  >
+                    <TableIcon n="zoomOut" />
                   </button>
+                  <button onClick={() => setVb(fitView(paneRef.current))}>
+                    <TableIcon n="fit" />
+                    {t('table.fit')}
+                  </button>
+                  <button
+                    onClick={() => zoomBy(1.25)}
+                    aria-label={t('table.zoomIn')}
+                    title={t('table.zoomIn')}
+                  >
+                    <TableIcon n="zoomIn" />
+                  </button>
+                  {source && (
+                    <label className="table-players" title={t('table.splitHint')}>
+                      {t('table.split')}
+                      <select
+                        value={split}
+                        onChange={(e) => setSplit(e.target.value as 'single' | 'rows' | 'cols')}
+                      >
+                        <option value="single">{t('table.splitSingle')}</option>
+                        <option value="rows">{t('table.splitRows')}</option>
+                        <option value="cols">{t('table.splitCols')}</option>
+                      </select>
+                    </label>
+                  )}
+                  {players > 1 && source && !guest && (
+                    <label className="table-players" title={t('table.viewAsHint')}>
+                      {t('table.viewAs')}
+                      <select
+                        value={role}
+                        onChange={(e) =>
+                          setRole(
+                            e.target.value === 'admin' || e.target.value === 'observer'
+                              ? e.target.value
+                              : Number(e.target.value)
+                          )
+                        }
+                      >
+                        <option value="admin">{t('table.admin')}</option>
+                        <option value="observer">{t('table.observer')}</option>
+                        {Array.from({ length: players }, (_, k) => (
+                          <option key={k} value={k}>
+                            {seatName(k)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {anyNotes && (
+                    <button
+                      aria-pressed={notes}
+                      className={notes ? 'active' : undefined}
+                      onClick={() => setNotes((v) => !v)}
+                      title={t('table.notesHint')}
+                    >
+                      <TableIcon n="notes" />
+                      {t(notes ? 'table.hideNotes' : 'table.showNotes')}
+                    </button>
+                  )}
                 </div>
               </div>
-
-              <ol className="table-log" reversed>
-                {[...logEntries].reverse().map(
-                  (e, i) =>
-                    e.a.type === 'note' && (
-                      <li
-                        key={log.length - i}
-                        value={log.length - i}
-                        className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
-                        style={logSeatStyle(e.a.by)}
-                        title={t('table.replay.goTo')}
-                        onClick={() => !guest && setReplayAt(e.a.n)}
-                      >
-                        {logChips(e.text)}
-                      </li>
+            </div>
+            {hand && !editing && (
+              <div
+                className={`table-hand${handHot ? ' hot' : ''}`}
+                aria-label={hand.name}
+                ref={handRef}
+                style={
+                  {
+                    '--hand-h': `${handH}px`,
+                    ...(viewSeat >= 0 ? { '--seat': seatColor(viewSeat) } : {})
+                  } as React.CSSProperties
+                }
+              >
+                <div
+                  className="table-hand-split"
+                  role="separator"
+                  aria-orientation="horizontal"
+                  title={t('table.handSize')}
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                    const sy = e.clientY
+                    const h0 = handH
+                    const move = (ev: PointerEvent): void =>
+                      setHandH(Math.min(HAND_MAX, Math.max(HAND_MIN, h0 + sy - ev.clientY)))
+                    const up = (): void => {
+                      window.removeEventListener('pointermove', move)
+                      window.removeEventListener('pointerup', up)
+                    }
+                    window.addEventListener('pointermove', move)
+                    window.addEventListener('pointerup', up)
+                  }}
+                />
+                <div className="table-hand-tabs">
+                  {seatHands.map((h, i) => (
+                    <button
+                      key={h.zone}
+                      className={
+                        [h === hand ? 'active' : '', tabHot === h.zone ? 'drop' : '']
+                          .filter(Boolean)
+                          .join(' ') || undefined
+                      }
+                      data-hand-tab={h.zone}
+                      aria-pressed={h === hand}
+                      onClick={() => setHandTab(i)}
+                    >
+                      {h.name} ({state?.pieces.filter((p) => p.zone === h.zone).length ?? 0})
+                    </button>
+                  ))}
+                  <span className="table-hand-view">
+                    <button
+                      onClick={() => setHandH((h) => Math.max(HAND_MIN, h - 20))}
+                      title={t('table.hand.smaller')}
+                      disabled={handH <= HAND_MIN}
+                    >
+                      −
+                    </button>
+                    <button
+                      onClick={() => setHandH((h) => Math.min(HAND_MAX, h + 20))}
+                      title={t('table.hand.bigger')}
+                      disabled={handH >= HAND_MAX}
+                    >
+                      +
+                    </button>
+                    <select
+                      value={handView.layout === 'row' ? 'row' : `wrap${handView.perRow}`}
+                      title={t('table.hand.layout')}
+                      onChange={(e) => {
+                        const v = e.target.value
+                        setHandView((x) =>
+                          v === 'row'
+                            ? { ...x, layout: 'row' }
+                            : { ...x, layout: 'wrap', perRow: Number(v.slice(4)) }
+                        )
+                      }}
+                    >
+                      <option value="row">{t('table.hand.row')}</option>
+                      <option value="wrap0">{t('table.hand.wrap')}</option>
+                      {[3, 4, 5, 6, 8, 10].map((n) => (
+                        <option key={n} value={`wrap${n}`}>
+                          {t('table.hand.perRow', { n })}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={handView.overlap}
+                      title={t('table.hand.overlap')}
+                      onChange={(e) =>
+                        setHandView((x) => ({ ...x, overlap: Number(e.target.value) }))
+                      }
+                    >
+                      {[0, 25, 50, 70, 85].map((n) => (
+                        <option key={n} value={n}>
+                          {n ? t('table.hand.overlapN', { n }) : t('table.hand.noOverlap')}
+                        </option>
+                      ))}
+                    </select>
+                  </span>
+                  {players > 1 && player === null && (
+                    <label className="table-seat">
+                      {t('table.viewSeat')}
+                      <select value={viewSeat} onChange={(e) => setSeat(Number(e.target.value))}>
+                        {Array.from({ length: players }, (_, k) => (
+                          <option key={k} value={k}>
+                            {seatName(k)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+                <div
+                  className={`table-hand-cards${handView.layout === 'wrap' ? ' wrap' : ''}`}
+                  style={{ gap: handView.overlap ? 0 : undefined }}
+                  onPointerDown={startHandBand}
+                >
+                  {handBand && (
+                    <div
+                      className="table-hand-band"
+                      style={{
+                        left: Math.min(handBand.x0, handBand.x1),
+                        top: Math.min(handBand.y0, handBand.y1),
+                        width: Math.abs(handBand.x1 - handBand.x0),
+                        height: Math.abs(handBand.y1 - handBand.y0)
+                      }}
+                    />
+                  )}
+                  {handCards.length === 0 && <span className="muted">{t('table.handEmpty')}</span>}
+                  {handCards.map((p, k) => {
+                    const c = topCard(p)
+                    const { w, h } = pieceSize(c, sets, templates)
+                    // ruotata di 90° o 270° la carta occupa il posto di traverso
+                    const side = p.rotate % 180 !== 0
+                    const bw = side ? h : w
+                    const bh = side ? w : h
+                    // a capo ogni perRow carte; la prima di ogni riga non copre niente
+                    const lineStart =
+                      k === 0 ||
+                      (handView.layout === 'wrap' &&
+                        handView.perRow > 0 &&
+                        k % handView.perRow === 0)
+                    const cover = lineStart ? 0 : ((handH * bw) / bh) * (handView.overlap / 100)
+                    // il segno di dove va la carta trascinata, contando solo quelle che restano
+                    const still = handCards
+                      .slice(0, k)
+                      .filter((c) => !draggedHand.includes(c.id)).length
+                    const caret =
+                      handDrop !== null && handDrop === still && !draggedHand.includes(p.id)
+                    return (
+                      <Fragment key={p.id}>
+                        {lineStart && k > 0 && <span className="table-hand-break" />}
+                        {caret && <span className="table-hand-caret" />}
+                        <svg
+                          className={[
+                            'table-hand-card',
+                            outDrag?.id === p.id || (outDrag?.more && selected.includes(p.id))
+                              ? 'lifted'
+                              : '',
+                            selected.includes(p.id) ? 'chosen' : ''
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                          viewBox={`0 0 ${bw} ${bh}`}
+                          style={{
+                            aspectRatio: `${bw} / ${bh}`,
+                            marginLeft: cover ? -cover : undefined
+                          }}
+                          data-hand-piece={p.id}
+                          onPointerDown={(e) => startFromHand(e, p)}
+                          onPointerEnter={() => setHovered(p.id)}
+                          onPointerLeave={() => setHovered(null)}
+                        >
+                          <g
+                            transform={`translate(${bw / 2} ${bh / 2}) rotate(${p.rotate}) translate(${-w / 2} ${-h / 2})`}
+                          >
+                            <TableFace
+                              card={c}
+                              faceUp={p.faceUp}
+                              w={w}
+                              h={h}
+                              sets={sets}
+                              templates={templates}
+                              project={meta}
+                            />
+                          </g>
+                          {eyes.has(p.id) && (
+                            <EyeMark x={bw / 2} y={bh / 2} w={bw} h={bh} who={eyes.get(p.id)!} />
+                          )}
+                        </svg>
+                      </Fragment>
                     )
+                  })}
+                  {handDrop !== null &&
+                    handDrop >= handCards.filter((c) => !draggedHand.includes(c.id)).length && (
+                      <span className="table-hand-caret" />
+                    )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div
+            className="table-split"
+            role="separator"
+            aria-orientation="vertical"
+            title={t('table.resizeSide')}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId)
+              const sx = e.clientX
+              const w0 = side
+              const move = (ev: PointerEvent): void =>
+                setSide(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w0 + sx - ev.clientX)))
+              const up = (): void => {
+                window.removeEventListener('pointermove', move)
+                window.removeEventListener('pointerup', up)
+              }
+              window.addEventListener('pointermove', move)
+              window.addEventListener('pointerup', up)
+            }}
+            onDoubleClick={() => setSide(SIDE_DEFAULT)}
+          />
+          <aside
+            className={`table-side${editing ? ' editing' : ''}${sideOpen ? ' open' : ''}`}
+            style={{ width: side }}
+          >
+            {editing && (
+              <SchemaPanel
+                schema={editing}
+                area={Math.min(editArea, editing.areas.length - 1)}
+                selected={editSel}
+                cells={editCells}
+                sets={sets}
+                names={cardNames}
+                onChange={changeSchema}
+                onArea={setEditArea}
+                onSelect={(r) => {
+                  setEditSel(r)
+                  setEditCells([])
+                }}
+                onCells={setEditCells}
+              />
+            )}
+            <div className="table-peek">
+              {peek && peekCard && peekSize ? (
+                <svg
+                  viewBox={`0 0 ${peekSize.w} ${peekSize.h}`}
+                  width="100%"
+                  style={{ maxHeight: '75vh' }}
+                  aria-label={what(peek)}
+                >
+                  <TableFace
+                    card={peekCard}
+                    faceUp={peekWaiting ? false : peekFlip ? !peek.faceUp : peek.faceUp}
+                    w={peekSize.w}
+                    h={peekSize.h}
+                    sets={sets}
+                    templates={templates}
+                    project={meta}
+                    value={peek.value}
+                    label={
+                      peek.kind === 'counter'
+                        ? peek.label
+                        : peek.kind === 'note'
+                          ? peek.text
+                          : undefined
+                    }
+                  />
+                </svg>
+              ) : (
+                <p className="muted">{t('table.preview')}</p>
+              )}
+              {peek && (
+                <div className="table-peek-name">
+                  {peekFlip && !peekWaiting
+                    ? t('table.peekOther', { what: cardName(peekCard!) })
+                    : what(peek)}
+                </div>
+              )}
+              {peek?.kind === 'bag' && role === 'admin' && peek.cards.length > 0 && (
+                <ul className="table-bag-list">
+                  {bagContents(peek).map((c) => (
+                    <li key={`${c.set}:${c.row}`}>
+                      {c.count} × {cardName(c)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {peek && !peekFlip && !genericOf(topCard(peek)) && peek.kind !== 'die' && (
+                <div className="muted table-help">{t('table.peekHint')}</div>
+              )}
+            </div>
+            <div className="table-side-tabs" role="tablist">
+              {(['moves', 'notes', 'keys'] as const).map((k) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={sideTab === k}
+                  className={sideTab === k ? 'active' : undefined}
+                  onClick={() => setSideTab(k)}
+                >
+                  {t(`table.side.${k}`)}
+                </button>
+              ))}
+            </div>
+            {sideTab === 'moves' && (
+              <>
+                {log.length === 0 && <p className="muted">{t('table.noMoves')}</p>}
+                <ol className="table-log" reversed>
+                  {[...logEntries].reverse().map((e, i) => (
+                    <li
+                      key={log.length - i}
+                      value={log.length - i}
+                      className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
+                      style={e.a.type === 'turn' ? undefined : logSeatStyle(e.a.by)}
+                      title={t('table.replay.goTo')}
+                      onClick={() => !guest && setReplayAt(e.a.n)}
+                    >
+                      {logChips(e.text)}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {sideTab === 'notes' && (
+              <>
+                <div className="table-notes">
+                  <textarea
+                    value={noteText}
+                    rows={2}
+                    placeholder={t('table.notePlaceholder')}
+                    onChange={(e) => setNoteText(e.target.value)}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                        e.preventDefault()
+                        addNote()
+                      }
+                    }}
+                  />
+                  <div className="table-notes-row">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={noteShared}
+                        onChange={(e) => setNoteShared(e.target.checked)}
+                      />
+                      {t('table.noteShared')}
+                    </label>
+                    <button onClick={addNote} disabled={!noteText.trim()}>
+                      {t('table.noteAdd')} (⌘↵ / Ctrl+↵)
+                    </button>
+                  </div>
+                </div>
+
+                <ol className="table-log" reversed>
+                  {[...logEntries].reverse().map(
+                    (e, i) =>
+                      e.a.type === 'note' && (
+                        <li
+                          key={log.length - i}
+                          value={log.length - i}
+                          className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
+                          style={logSeatStyle(e.a.by)}
+                          title={t('table.replay.goTo')}
+                          onClick={() => !guest && setReplayAt(e.a.n)}
+                        >
+                          {logChips(e.text)}
+                        </li>
+                      )
+                  )}
+                </ol>
+              </>
+            )}
+            {sideTab === 'keys' && (
+              <>
+                <p className="table-help muted">{t('table.help')}</p>
+                {!guest && (
+                  <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>
                 )}
-              </ol>
-            </>
-          )}
-          {sideTab === 'keys' && (
-            <>
-              <p className="table-help muted">{t('table.help')}</p>
-              {!guest && <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>}
-            </>
-          )}
-        </aside>
+              </>
+            )}
+          </aside>
+        </div>
       </div>
-    </div>
+      {faceJobs[0] && (
+        <FaceBaker
+          key={faceJobs[0].id}
+          job={faceJobs[0]}
+          sets={sets}
+          templates={templates}
+          project={meta}
+          fonts={project.fonts}
+          onDone={(id, svg) => {
+            window.api.tableNetFaceDone(id, svg)
+            setFaceJobs((jobs) => jobs.filter((j) => j.id !== id))
+          }}
+        />
+      )}
+    </FaceImageContext.Provider>
   )
 }
 
@@ -6195,5 +6258,81 @@ function SetupColor(props: {
         <HexSwatch value={props.value} title={t('table.colorCustom')} onChange={props.onChange} />
       </span>
     </span>
+  )
+}
+
+/**
+ * Safari (e ogni browser su iPhone e iPad) sbaglia i testi con icone dentro foreignObject: per
+ * quegli ospiti le facce arrivano come immagini dall'host. ?faces=1 le chiede comunque, per prova
+ */
+function wantsFaceImages(): boolean {
+  const q = new URLSearchParams(location.search).get('faces')
+  if (q === '1') return true
+  if (q === '0') return false
+  const ua = navigator.userAgent
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+  return ios || (/AppleWebKit/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua))
+}
+
+/**
+ * Disegna fuori vista una faccia chiesta da un ospite e la converte in SVG senza HTML (come
+ * l'esportazione in SVG): i testi diventano <text>, immagini e font entrano nel file
+ */
+function FaceBaker({
+  job,
+  sets,
+  templates,
+  project,
+  fonts,
+  onDone
+}: {
+  job: { id: number; key: string }
+  sets: LoadedSet[]
+  templates: Template[]
+  project: ProjectMeta
+  fonts: ProjectFont[]
+  onDone: (id: number, svg: string | null) => void
+}): React.JSX.Element {
+  const box = useRef<HTMLDivElement>(null)
+  const done = useEffectEvent(onDone)
+  useEffect(() => {
+    let stop = false
+    const frame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()))
+    void (async () => {
+      try {
+        await document.fonts.ready
+        // le immagini nel testo danno la larghezza alle icone: si aspetta che arrivino
+        for (let i = 0; i < 100 && !stop; i++) {
+          const imgs = [...(box.current?.querySelectorAll('img') ?? [])]
+          if (imgs.every((im) => im.complete)) break
+          await new Promise((r) => setTimeout(r, 50))
+        }
+        await frame()
+        await frame()
+        if (stop) return
+        const el = box.current?.querySelector<SVGSVGElement>('svg[xmlns]')
+        done(job.id, el ? await svgOfCard(el, fonts, null) : null)
+      } catch {
+        if (!stop) done(job.id, null)
+      }
+    })()
+    return () => {
+      stop = true
+    }
+  }, [job.id, fonts])
+  return (
+    <div ref={box} className="table-face-baker" aria-hidden>
+      <svg width={600} height={600}>
+        <CardFace
+          card={job.key}
+          w={300}
+          h={300}
+          sets={sets}
+          templates={templates}
+          project={project}
+          scale={1}
+        />
+      </svg>
+    </div>
   )
 }
