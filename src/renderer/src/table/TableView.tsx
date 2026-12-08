@@ -106,6 +106,7 @@ import { FaceImageContext } from './faceImage'
 import { svgOfCard } from '../export/toSvg'
 import { CardFace } from '../render/SetupDiagram'
 import { setupView } from '../render/setupGeometry'
+import { TableKeys } from './TableKeys'
 import { useI18n } from '../i18n/context'
 import TableTray, { type TrayPick } from './TableTray'
 import {
@@ -1234,6 +1235,12 @@ export default function TableView({
   const [copiedLink, setCopiedLink] = useState<string | null>(null)
   /** I posti che l'host tiene per sé o per un bot: chi entra non li prende */
   const [reserved, setReserved] = useState<Reserved>({})
+  /** In rete (host o ospite): chi c'è al tavolo, per la scheda Persone */
+  const online = !!hosting || !!guest
+  const peopleNow: NetPerson[] = guest ? guest.people : netPeople
+  const reservedNow: Reserved = guest ? (guest.game?.reserved ?? {}) : reserved
+  const roleKey = (r: NetPerson['role']): 'table.admin' | 'table.watcher' | 'table.observer' =>
+    r === 'admin' ? 'table.admin' : r === 'watcher' ? 'table.watcher' : 'table.observer'
   /** Chi tiene un posto: l'host, un bot, un ospite (id) o nessuno */
   const seatHolder = (k: number): 'host' | 'bot' | string | null =>
     reserved[k] ?? netPeople.find((p) => p.role === k)?.id ?? null
@@ -1477,6 +1484,27 @@ export default function TableView({
   const [gameName, setGameName] = useState<string | null>(null)
   const [savedGames, setSavedGames] = useState<{ name: string; savedAt: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
+  /** Chi entra o esce dalla partita in rete: un avviso, così l'host (e gli altri) se ne accorgono */
+  const seenPeople = useRef<Map<string, boolean> | null>(null)
+  useEffect(() => {
+    if (!online) {
+      seenPeople.current = null
+      return
+    }
+    const before = seenPeople.current
+    seenPeople.current = new Map(peopleNow.map((p) => [p.id, p.online]))
+    if (!before) return
+    const said: string[] = []
+    for (const p of peopleNow) {
+      if (guest && p.id === guest.you.id) continue
+      const was = before.get(p.id)
+      const as = typeof p.role === 'number' ? seatName(p.role) : t(roleKey(p.role))
+      if (p.online && !was) said.push(t('table.people.joined', { name: p.name, as }))
+      else if (!p.online && was) said.push(t('table.people.left', { name: p.name }))
+    }
+    if (said.length) setGameNotice(said.join(' · '))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peopleNow, online])
   // gli avvisi dell'host arrivano all'ospite come i suoi
   const guestNotice = guest?.notice ?? null
   const [seenNotice, setSeenNotice] = useState<string | null>(null)
@@ -3885,9 +3913,9 @@ export default function TableView({
     window.addEventListener('pointerdown', close, true)
     return () => window.removeEventListener('pointerdown', close, true)
   }, [framing])
-  const [sideTab, setSideTab] = useState<'moves' | 'notes' | 'keys'>(() => {
+  const [sideTab, setSideTab] = useState<'moves' | 'notes' | 'people' | 'keys'>(() => {
     const v = localStorage.getItem('stella.tableSideTab')
-    return v === 'notes' || v === 'keys' ? v : 'moves'
+    return v === 'notes' || v === 'keys' || v === 'people' ? v : 'moves'
   })
   useEffect(() => localStorage.setItem('stella.tableSideTab', sideTab), [sideTab])
   /** Il menu Partita: si chiude dopo aver scelto un comando */
@@ -7065,7 +7093,10 @@ export default function TableView({
               )}
             </div>
             <div className="table-side-tabs" role="tablist">
-              {(['moves', 'notes', 'keys'] as const).map((k) => (
+              {(online
+                ? (['moves', 'notes', 'people', 'keys'] as const)
+                : (['moves', 'notes', 'keys'] as const)
+              ).map((k: 'moves' | 'notes' | 'people' | 'keys') => (
                 <button
                   key={k}
                   role="tab"
@@ -7074,6 +7105,11 @@ export default function TableView({
                   onClick={() => setSideTab(k)}
                 >
                   {t(`table.side.${k}`)}
+                  {k === 'people' && (
+                    <span className="table-side-count">
+                      {peopleNow.filter((p) => p.online).length}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -7106,7 +7142,8 @@ export default function TableView({
                     onChange={(e) => setNoteText(e.target.value)}
                     onKeyDown={(e) => {
                       e.stopPropagation()
-                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                      // ⏎ manda la nota, Maiusc+⏎ va a capo (non mentre si compone un carattere)
+                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                         e.preventDefault()
                         addNote()
                       }
@@ -7122,7 +7159,7 @@ export default function TableView({
                       {t('table.noteShared')}
                     </label>
                     <button onClick={addNote} disabled={!noteText.trim()}>
-                      {t('table.noteAdd')} (⌘↵ / Ctrl+↵)
+                      {t('table.noteAdd')} (↵)
                     </button>
                   </div>
                 </div>
@@ -7146,9 +7183,46 @@ export default function TableView({
                 </ol>
               </>
             )}
+            {sideTab === 'people' && online && (
+              <ul className="table-net-people table-people-list">
+                {Array.from({ length: players }, (_, k) => {
+                  const held = reservedNow[k]
+                  const p = peopleNow.find((x) => x.role === k)
+                  return (
+                    <li key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
+                      <span className={!p || p.online ? 'table-net-on' : 'table-net-off'}>●</span>
+                      <span className="table-score-seat">{seatName(k)}</span>
+                      <span className="muted">
+                        {p
+                          ? p.name + (p.online ? '' : ` (${t('table.net.offline')})`)
+                          : held === 'host'
+                            ? t('table.people.host')
+                            : held === 'bot'
+                              ? t('table.net.seatBot')
+                              : t('table.people.free')}
+                        {guest && p?.id === guest.you.id ? ` · ${t('table.people.you')}` : ''}
+                      </span>
+                    </li>
+                  )
+                })}
+                {peopleNow
+                  .filter((p) => typeof p.role !== 'number')
+                  .map((p) => (
+                    <li key={p.id} style={{ '--seat': p.color } as React.CSSProperties}>
+                      <span className={p.online ? 'table-net-on' : 'table-net-off'}>●</span>
+                      <span className="table-score-seat">{p.name}</span>
+                      <span className="muted">
+                        {t(roleKey(p.role))}
+                        {p.online ? '' : ` (${t('table.net.offline')})`}
+                        {guest && p.id === guest.you.id ? ` · ${t('table.people.you')}` : ''}
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            )}
             {sideTab === 'keys' && (
               <>
-                <p className="table-help muted">{t('table.help')}</p>
+                <TableKeys />
                 {!guest && (
                   <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>
                 )}

@@ -13108,3 +13108,53 @@ body:has(.table-view) #root > * {
   background: var(--bg-alt, rgba(127, 127, 127, 0.15));
   white-space: nowrap;
 }
+
+/* scheda Tasti del tavolo: gruppi con i tasti a sinistra e cosa fanno a destra */
+.table-keys section + section {
+  margin-top: 12px;
+}
+.table-keys h4 {
+  margin: 0 0 6px;
+  font-size: 0.85em;
+  text-transform: none;
+  color: var(--muted, #888);
+}
+.table-keys dl {
+  margin: 0;
+}
+.table-keys dl > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 40%) 1fr;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9em;
+}
+.table-keys dt {
+  margin: 0;
+}
+.table-keys dd {
+  margin: 0;
+}
+.table-keys kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.table-keys em {
+  font-style: normal;
+  color: var(--muted, #888);
+}
+/* scheda Persone: quante sono collegate */
+.table-side-count {
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--hover, rgba(127, 127, 127, 0.2));
+  font-size: 0.85em;
+}
