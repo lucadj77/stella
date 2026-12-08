@@ -10,6 +10,7 @@ import {
   anyRule,
   BUTTON_SIZE,
   type AreaKind,
+  type ElementKind,
   type TableArea,
   type TableSchema
 } from '../../../shared/tableSchema'
@@ -32,23 +33,25 @@ export type Conditional = { onlyIf?: string | null }
 /** L'oggetto di un elemento in un'area */
 export function elementObject(
   a: TableArea,
-  kind: ElementRef['kind'],
+  kind: ElementKind,
   index: number
 ): Conditional | undefined {
   const list: unknown[] | undefined =
-    kind === 'item'
-      ? a.setup.items
-      : kind === 'grid'
-        ? a.grids
-        : kind === 'supply'
-          ? a.supplies
-          : kind === 'bag'
-            ? a.bags
-            : kind === 'token'
-              ? a.tokens
-              : kind === 'button'
-                ? a.buttons
-                : a.snaps
+    kind === 'hand'
+      ? a.hands
+      : kind === 'item'
+        ? a.setup.items
+        : kind === 'grid'
+          ? a.grids
+          : kind === 'supply'
+            ? a.supplies
+            : kind === 'bag'
+              ? a.bags
+              : kind === 'token'
+                ? a.tokens
+                : kind === 'button'
+                  ? a.buttons
+                  : a.snaps
   return list?.[index] as Conditional | undefined
 }
 

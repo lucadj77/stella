@@ -1132,7 +1132,7 @@ const quoted = (label: string): string =>
 
 /** Le righe di un'area, in un ordine che si rilegge uguale */
 /** Che elemento dell'editor è una riga: il tipo e la posizione nella sua lista */
-export type ElementKind = 'item' | 'grid' | 'supply' | 'bag' | 'token' | 'snap' | 'button'
+export type ElementKind = 'item' | 'grid' | 'supply' | 'bag' | 'token' | 'snap' | 'button' | 'hand'
 
 /** Le righe degli elementi di un'area, ognuna col suo elemento */
 export function areaElementLines(
@@ -1281,12 +1281,15 @@ function areaLines(
       `snap ${mm(p.x)},${mm(p.y)}${p.rotate ? ` rotate=${p.rotate}` : ''}${r ? ` ${r}` : ''}${quoted(p.label)}`
     )
   })
-  for (const h of a.hands)
-    lines.push(
+  a.hands.forEach((h, hi) =>
+    put(
+      'hand',
+      hi,
       `hand${quoted(h.name)}${h.others !== 'back' ? ` others=${h.others}` : ''}${(h.deals ?? [])
         .map((d) => ` from=@${d.from} count=${d.count}`)
         .join('')}`
     )
+  )
   return lines
 }
 

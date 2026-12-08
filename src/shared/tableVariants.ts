@@ -25,6 +25,11 @@ export interface TableVariant {
   name: string
   /** Le voci tra cui scegliere; vuoto = un interruttore sì/no */
   options: string[]
+  /**
+   * Con quanti giocatori si può scegliere (`variant "Scopone" when players = 4`): le condizioni dopo
+   * `when`, solo sui giocatori; con gli altri numeri vale la scelta di base
+   */
+  when?: string
   /** Nell'editor: il nome e le voci che aveva nel file, per seguire le rinomine */
   was?: string
   wasOptions?: string[]
@@ -67,14 +72,40 @@ function tokens(line: string): { text: string; quoted: boolean }[] | null {
 
 const head = (line: string): string => line.trim().split(/\s+/)[0]?.toLowerCase() ?? ''
 
-/** Una riga `variant "Nome" ["Voce" …]`; null se non lo è o non si capisce */
+/** Una riga `variant "Nome" ["Voce" …] [when players …]`; null se non lo è o non si capisce */
 export function parseVariantLine(line: string): TableVariant | null {
   if (head(line) !== 'variant') return null
   const w = tokens(splitComment(line).code.trim())
-  if (!w || w.length < 2 || !w.slice(1).every((x) => x.quoted && x.text.trim())) return null
-  const [name, ...options] = w.slice(1).map((x) => x.text.trim())
+  if (!w) return null
+  // `when …` in fondo: con quanti giocatori si può scegliere
+  const cut = w.findIndex((x, k) => k > 0 && !x.quoted && x.text.toLowerCase() === 'when')
+  const names = cut < 0 ? w.slice(1) : w.slice(1, cut)
+  let when: string | undefined
+  if (cut >= 0) {
+    when = w
+      .slice(cut + 1)
+      .map((x) => x.text)
+      .join(' ')
+    const c = parseWhenLine(`when ${when}`)
+    if (!c || c.on.length || c.off.length || !c.players) return null
+  }
+  if (names.length < 1 || !names.every((x) => x.quoted && x.text.trim())) return null
+  const [name, ...options] = names.map((x) => x.text.trim())
   // una sola voce non è una scelta: si legge come interruttore
-  return { name, options: options.length > 1 ? options : [] }
+  return { name, options: options.length > 1 ? options : [], ...(when ? { when } : {}) }
+}
+
+/** La variante si può scegliere con questo numero di giocatori? */
+export function variantAvailable(v: TableVariant, players: number): boolean {
+  if (!v.when) return true
+  const c = parseWhenLine(`when ${v.when}`)
+  return !c?.players || c.players.every((p) => compare(players, p.cmp, p.value))
+}
+
+/** La scelta di una variante in questa partita: quella di base se con questi giocatori non c'è */
+const pickOf = (v: TableVariant, choice: VariantChoice): string | boolean => {
+  const base = v.options.length ? v.options[0] : false
+  return variantAvailable(v, choice.players) ? (choice.picks[v.name] ?? base) : base
 }
 
 /** Una riga `when …`; null se non lo è o non si capisce */
@@ -132,7 +163,7 @@ const compare = (a: number, cmp: Cmp, b: number): boolean =>
 export function isPicked(name: string, variants: TableVariant[], choice: VariantChoice): boolean {
   const n = name.trim().toLowerCase()
   for (const v of variants) {
-    const pick = choice.picks[v.name] ?? (v.options.length ? v.options[0] : false)
+    const pick = pickOf(v, choice)
     if (!v.options.length && v.name.toLowerCase() === n) return pick === true
     if (v.options.length && typeof pick === 'string' && pick.toLowerCase() === n) return true
   }
@@ -191,7 +222,7 @@ export function variantValue(
 ): string | null {
   const v = variants.find((x) => x.name.toLowerCase() === name.trim().toLowerCase())
   if (!v) return null
-  const p = choice.picks[v.name] ?? (v.options.length ? v.options[0] : false)
+  const p = pickOf(v, choice)
   return v.options.length ? String(p) : p === true ? '1' : '0'
 }
 
@@ -566,12 +597,16 @@ export const conditionLabel = (cond: string): string =>
 
 /** La riga `variant` di una variante */
 export const variantLine = (v: TableVariant): string =>
-  ['variant', ...[v.name, ...v.options].map((x) => JSON.stringify(x))].join(' ')
+  [
+    'variant',
+    ...[v.name, ...v.options].map((x) => JSON.stringify(x)),
+    ...(v.when ? ['when', v.when] : [])
+  ].join(' ')
 
 /** Le varianti sono cambiate rispetto al file? */
 export function variantsChanged(text: string, now: TableVariant[]): boolean {
   const plain = (list: TableVariant[]): string =>
-    JSON.stringify(list.map((v) => [v.name, v.options]))
+    JSON.stringify(list.map((v) => [v.name, v.options, v.when ?? '']))
   return plain(variantsOf(text)) !== plain(now)
 }
 

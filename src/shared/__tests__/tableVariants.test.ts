@@ -4,7 +4,10 @@ import {
   cleanPicks,
   conditionOf,
   conditionsOf,
+  isPicked,
   lineKey,
+  parseVariantLine,
+  variantLine,
   computeLine,
   hasVariants,
   effectiveTable,
@@ -211,5 +214,27 @@ describe('lines with comments', () => {
     ).toBe(t2)
     const conds = conditionsOf(t2, { players: 2, picks: {} })
     expect(conditionOf('piece cube:red 0,0', conds)).toBe('players = 2')
+  })
+})
+
+describe('variants tied to a number of players', () => {
+  it('reads, writes and applies `when players` on a variant line', () => {
+    const v = parseVariantLine('variant "Scopone" when players = 4 // solo in quattro')!
+    expect(v).toEqual({ name: 'Scopone', options: [], when: 'players = 4' })
+    expect(variantLine(v)).toBe('variant "Scopone" when players = 4')
+    expect(parseVariantLine('variant "X" when "Y"')).toBeNull()
+    const picks = { Scopone: true }
+    expect(isPicked('Scopone', [v], { players: 4, picks })).toBe(true)
+    expect(isPicked('Scopone', [v], { players: 2, picks })).toBe(false)
+    const text =
+      'players 2-4\nvariant "Scopone" when players = 4\nwhen "Scopone"\n  hand "Mano" from=@m count=9\nwhen not "Scopone"\n  hand "Mano" from=@m count=3'
+    expect(effectiveTable(text, { players: 2, picks }).lines).toEqual([
+      'players 2-4',
+      'hand "Mano" from=@m count=3'
+    ])
+    expect(effectiveTable(text, { players: 4, picks }).lines).toEqual([
+      'players 2-4',
+      'hand "Mano" from=@m count=9'
+    ])
   })
 })

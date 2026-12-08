@@ -164,6 +164,7 @@ import {
   hasVariants,
   mergeEdited,
   variantsChanged,
+  variantAvailable,
   type TableVariant,
   type VariantChoice
 } from '../../../shared/tableVariants'
@@ -619,44 +620,49 @@ function lightColor(hex: string): boolean {
 function VariantControls({
   variants,
   value,
+  players,
   onChange,
   className = 'table-players',
   disabled = false
 }: {
   variants: TableVariant[]
   value: Record<string, string | boolean>
+  /** I giocatori della partita: le varianti legate ad altri numeri non si mostrano */
+  players: number
   onChange(next: Record<string, string | boolean>): void
   className?: string
   disabled?: boolean
 }): React.ReactNode {
-  return variants.map((v) =>
-    v.options.length ? (
-      <label key={v.name} className={className}>
-        {v.name}
-        <select
-          value={String(value[v.name] ?? v.options[0])}
-          disabled={disabled}
-          onChange={(e) => onChange({ ...value, [v.name]: e.target.value })}
-        >
-          {v.options.map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
-        </select>
-      </label>
-    ) : (
-      <label key={v.name} className={className}>
-        <input
-          type="checkbox"
-          checked={value[v.name] === true}
-          disabled={disabled}
-          onChange={(e) => onChange({ ...value, [v.name]: e.target.checked })}
-        />
-        {v.name}
-      </label>
+  return variants
+    .filter((v) => variantAvailable(v, players))
+    .map((v) =>
+      v.options.length ? (
+        <label key={v.name} className={className}>
+          {v.name}
+          <select
+            value={String(value[v.name] ?? v.options[0])}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...value, [v.name]: e.target.value })}
+          >
+            {v.options.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <label key={v.name} className={className}>
+          <input
+            type="checkbox"
+            checked={value[v.name] === true}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...value, [v.name]: e.target.checked })}
+          />
+          {v.name}
+        </label>
+      )
     )
-  )
 }
 
 export default function TableView({
@@ -799,6 +805,7 @@ export default function TableView({
   const choice = useMemo<VariantChoice>(() => ({ players, picks }), [players, picks])
   /** Le varianti scelte in breve: le voci e gli interruttori accesi */
   const variantLabel = variants
+    .filter((v) => variantAvailable(v, players))
     .flatMap((v) =>
       v.options.length ? [String(picks[v.name])] : picks[v.name] === true ? [v.name] : []
     )
@@ -5337,6 +5344,7 @@ export default function TableView({
                   <VariantControls
                     variants={variants}
                     value={picks}
+                    players={players}
                     onChange={(next) => newGame(game.source, players, next)}
                   />
                 )}
@@ -5629,6 +5637,7 @@ export default function TableView({
                     <VariantControls
                       variants={variants}
                       value={setup.picks}
+                      players={setup.players}
                       onChange={(next) => editSetup({ picks: next })}
                       className="table-net-count"
                     />
@@ -5805,6 +5814,7 @@ export default function TableView({
                 <VariantControls
                   variants={variants}
                   value={picks}
+                  players={players}
                   onChange={(next) => newGame(game.source, players, next)}
                   className="table-net-count"
                   disabled={!!state?.turn || actions.length > 0}
@@ -6082,6 +6092,7 @@ export default function TableView({
                   <VariantControls
                     variants={variants}
                     value={picks}
+                    players={players}
                     onChange={(next) => void viewAs(players, next)}
                   />
                 </span>

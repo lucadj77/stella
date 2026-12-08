@@ -10,6 +10,7 @@ import {
   type CellRule,
   type HandOthers,
   type TableArea,
+  type ElementKind,
   type TableSchema,
   type WhereOp
 } from '../../../shared/tableSchema'
@@ -516,6 +517,53 @@ export default function SchemaPanel({
           !x.extras[j]?.where
       )
     )
+  /** «Solo se…»: in che caso delle varianti vale un elemento (o un'area nascosta) */
+  const onlyIfField = (ai: number, kind: ElementKind, index: number): React.ReactNode => {
+    const obj = schema.areas[ai] ? elementObject(schema.areas[ai], kind, index) : undefined
+    if (!obj) return null
+    const now = obj.onlyIf ?? ''
+    const { min, max } = schema.players
+    const q = (x: string): string => JSON.stringify(x)
+    const options = [
+      ...(max > min
+        ? [
+            ...Array.from({ length: max - min + 1 }, (_, k) => `players = ${min + k}`),
+            ...Array.from({ length: max - min }, (_, k) => `players >= ${min + k + 1}`)
+          ]
+        : []),
+      ...(schema.variants ?? []).flatMap((v) =>
+        v.options.length ? v.options.map(q) : [q(v.name), `not ${q(v.name)}`]
+      )
+    ]
+    const set = (v: string): void => {
+      if (!validCondition(v)) return
+      edit((d) => {
+        const o = elementObject(d.areas[ai], kind, index)
+        if (o) o.onlyIf = v.trim() || null
+      })
+    }
+    if (!options.length && !now) return null
+    return (
+      <div className="table-only-if" title={t('table.variants.onlyIfHint')}>
+        <label>
+          {t('table.variants.onlyIf')}
+          <select
+            value={options.includes(now) ? now : now ? '*' : ''}
+            onChange={(e) => e.target.value !== '*' && set(e.target.value)}
+          >
+            <option value="">{t('table.variants.always')}</option>
+            {options.map((o) => (
+              <option key={o} value={o}>
+                {o.replace(/"/g, '')}
+              </option>
+            ))}
+            {now && !options.includes(now) && <option value="*">{now}</option>}
+          </select>
+        </label>
+        <Field value={now} placeholder='players >= 3 "Expert"' onCommit={set} />
+      </div>
+    )
+  }
   const tablePart = (
     <section className="table-edit-section">
       <h4>{t('table.edit.table')}</h4>
@@ -581,6 +629,35 @@ export default function SchemaPanel({
                 })
               }
             />
+            {schema.players.max > schema.players.min && (
+              <select
+                value={v.when ?? ''}
+                title={t('table.variants.whenHint')}
+                onChange={(e) =>
+                  setVariant((x) => {
+                    if (e.target.value) x.when = e.target.value
+                    else delete x.when
+                  })
+                }
+              >
+                <option value="">{t('table.variants.anyPlayers')}</option>
+                {[
+                  ...Array.from(
+                    { length: schema.players.max - schema.players.min + 1 },
+                    (_, k) => `players = ${schema.players.min + k}`
+                  ),
+                  ...Array.from(
+                    { length: schema.players.max - schema.players.min },
+                    (_, k) => `players >= ${schema.players.min + k + 1}`
+                  ),
+                  ...(v.when && !/^players (=|>=) \d+$/.test(v.when) ? [v.when] : [])
+                ].map((o) => (
+                  <option key={o} value={o}>
+                    {t('table.variants.onlyWith', { cond: o.replace(/^players\s*/, '') })}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               className="danger"
               title={t('table.variants.remove')}
@@ -849,6 +926,7 @@ export default function SchemaPanel({
                     ))}
                     {addDeck}
                   </div>
+                  {onlyIfField(ai, 'hand', k)}
                 </div>
               )
             })}
@@ -893,54 +971,7 @@ export default function SchemaPanel({
     </label>
   )
 
-  /** «Solo se…»: in che caso delle varianti vale l'elemento scelto */
-  const onlyIfPart = ((): React.ReactNode => {
-    if (!selected) return null
-    const obj = elementObject(schema.areas[selected.area], selected.kind, selected.index)
-    if (!obj) return null
-    const now = obj.onlyIf ?? ''
-    const { min, max } = schema.players
-    const q = (x: string): string => JSON.stringify(x)
-    const options = [
-      ...(max > min
-        ? [
-            ...Array.from({ length: max - min + 1 }, (_, k) => `players = ${min + k}`),
-            ...Array.from({ length: max - min }, (_, k) => `players >= ${min + k + 1}`)
-          ]
-        : []),
-      ...(schema.variants ?? []).flatMap((v) =>
-        v.options.length ? v.options.map(q) : [q(v.name), `not ${q(v.name)}`]
-      )
-    ]
-    const set = (v: string): void => {
-      if (!validCondition(v)) return
-      edit((d) => {
-        const o = elementObject(d.areas[selected.area], selected.kind, selected.index)
-        if (o) o.onlyIf = v.trim() || null
-      })
-    }
-    if (!options.length && !now) return null
-    return (
-      <div className="table-only-if" title={t('table.variants.onlyIfHint')}>
-        <label>
-          {t('table.variants.onlyIf')}
-          <select
-            value={options.includes(now) ? now : now ? '*' : ''}
-            onChange={(e) => e.target.value !== '*' && set(e.target.value)}
-          >
-            <option value="">{t('table.variants.always')}</option>
-            {options.map((o) => (
-              <option key={o} value={o}>
-                {o.replace(/"/g, '')}
-              </option>
-            ))}
-            {now && !options.includes(now) && <option value="*">{now}</option>}
-          </select>
-        </label>
-        <Field value={now} placeholder='players >= 3 "Expert"' onCommit={set} />
-      </div>
-    )
-  })()
+  const onlyIfPart = selected ? onlyIfField(selected.area, selected.kind, selected.index) : null
   const elementPart = ((): React.ReactNode => {
     if (!selected || !el) return <p className="muted table-help">{t('table.edit.nothing')}</p>
     const i = selected.index
