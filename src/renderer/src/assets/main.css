@@ -12942,3 +12942,39 @@ button.wide {
   color: var(--accent);
   font-weight: 600;
 }
+/* niente deve uscire dalla finestra: la pagina non scorre di lato (Safari su iPhone) */
+.table-view {
+  overflow: hidden;
+  max-width: 100vw;
+}
+html:has(.table-view),
+body:has(.table-view) {
+  overflow: hidden;
+  max-width: 100vw;
+}
+/* sotto il tavolo la pagina non deve allargare la finestra dei telefoni (che si rimpicciolisce) */
+body:has(.table-view) #root,
+body:has(.table-view) #root > * {
+  max-width: 100vw;
+  overflow: hidden;
+}
+.table-view.size-narrow .table-bar,
+.table-view.size-short .table-bar {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  justify-content: flex-end;
+}
+.table-view.size-narrow .table-bar > *,
+.table-view.size-short .table-bar > * {
+  min-width: 0;
+}
+.table-phone-nav > button {
+  min-width: 0;
+  padding: 0 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-view.compact .table-view-box {
+  max-width: calc(100% - 16px);
+}

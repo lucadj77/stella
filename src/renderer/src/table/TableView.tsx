@@ -3554,7 +3554,9 @@ export default function TableView({
         n++
       }
       // il turno, gli altri e lo spazio fra tutti, con un po' di margine
-      setBarStacked(used + turn.offsetWidth + gap * n + 24 > room)
+      // sul telefono il turno ha sempre la sua riga
+      const phone = window.innerWidth < 760 || window.innerHeight < 500
+      setBarStacked(phone || used + turn.offsetWidth + gap * n + 24 > room)
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -3834,6 +3836,29 @@ export default function TableView({
   const lastChosen = selected[selected.length - 1]
   useLayoutEffect(() => {
     const measure = (): void => {
+      // sul tavolo si calcola dalla posizione del pezzo (Safari sbaglia i riquadri dei gruppi SVG)
+      const p = lastChosen && state ? pieceById(state, lastChosen) : undefined
+      if (p && !p.zone) {
+        const side = p.rotate % 180 !== 0
+        const hw = (side ? p.h : p.w) / 2
+        const hh = (side ? p.w : p.h) / 2
+        for (const svg of svgs.current) {
+          const m = svg?.getScreenCTM()
+          if (!svg || !m) continue
+          const corner = new DOMPoint(p.x + hw, p.y - hh).matrixTransform(m)
+          const box = svg.getBoundingClientRect()
+          if (
+            corner.x < box.left - 40 ||
+            corner.x > box.right + 40 ||
+            corner.y < box.top - 40 ||
+            corner.y > box.bottom + 40
+          )
+            continue
+          const next = { x: Math.round(corner.x + 4), y: Math.round(corner.y - 4) }
+          setDotAt((cur) => (cur?.x === next.x && cur?.y === next.y ? cur : next))
+          return
+        }
+      }
       const el = lastChosen
         ? document.querySelector(
             `.table-stage [data-piece="${CSS.escape(lastChosen)}"], [data-hand-piece="${CSS.escape(lastChosen)}"]`
@@ -6087,9 +6112,13 @@ export default function TableView({
                   >
                     <TableIcon n="zoomOut" />
                   </button>
-                  <button onClick={() => setVb(fitView(paneRef.current))}>
+                  <button
+                    className="table-iconable"
+                    aria-label={t('table.fit')}
+                    onClick={() => setVb(fitView(paneRef.current))}
+                  >
                     <TableIcon n="fit" />
-                    {t('table.fit')}
+                    <span className="table-btn-label">{t('table.fit')}</span>
                   </button>
                   <button
                     onClick={() => zoomBy(1.25)}
