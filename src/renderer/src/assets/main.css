@@ -13020,3 +13020,15 @@ body:has(.table-view) #root > * {
   -webkit-user-select: none;
   user-select: none;
 }
+/* nelle barre del tavolo un'etichetta resta sulla riga dei suoi comandi e non va a capo:
+   se manca spazio va a capo il gruppo intero */
+.table-bar label,
+.table-edit-bar label,
+.table-view-box label,
+.table-hand-tabs label,
+.table-bar button,
+.table-edit-bar button,
+.table-view-box button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
