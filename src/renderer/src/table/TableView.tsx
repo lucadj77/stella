@@ -620,6 +620,11 @@ function lightColor(hex: string): boolean {
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) >= 128
 }
 
+/** Le mosse dell'ospite che si vedono subito, prima che l'host le rimandi (niente caso, niente pezzi nuovi) */
+const OPTIMISTIC = new Set(['move', 'rotate', 'flip', 'raise', 'lower', 'lock', 'arrange'])
+/** Dopo quanto una mossa non tornata dall'host si lascia perdere */
+const PENDING_MS = 5000
+
 /** Le scelte delle varianti: un menu per una variante a più voci, una casella per un interruttore */
 function VariantControls({
   variants,
@@ -873,11 +878,33 @@ export default function TableView({
   const [actions, setActions] = useState<TableAction[]>([])
   /** L'ospite riceve dall'host lo stato già filtrato per il suo posto, non le mosse da rifare */
   const guestView = !!guest?.game?.view
+  /**
+   * Le mosse dell'ospite mandate all'host e non ancora tornate: si vedono subito, così un pezzo
+   * lasciato non torna indietro in attesa dell'host (`after` = le mosse dell'host quando è partita)
+   */
+  const [pending, setPending] = useState<{ body: TableActionBody; after: number; t: number }[]>([])
+  const sendGuestAction = (body: TableActionBody): void => {
+    if (!guest) return
+    if (OPTIMISTIC.has(body.type))
+      setPending((p) => [...p, { body, after: guest.game?.actions.length ?? 0, t: Date.now() }])
+    guest.request({ kind: 'action', body })
+  }
+  // una mossa rifiutata dall'host (o persa) non resta per sempre
+  useEffect(() => {
+    if (!pending.length) return
+    const id = window.setTimeout(
+      () => setPending((p) => p.filter((x) => Date.now() - x.t < PENDING_MS)),
+      PENDING_MS
+    )
+    return () => window.clearTimeout(id)
+  }, [pending])
   // l'ospite segue la partita dell'host: tavolo, giocatori, posti, inizio e mosse
   const [seenGuestGame, setSeenGuestGame] = useState<NetGame | null>(null)
   if (guest?.game && seenGuestGame !== guest.game) {
     const g = guest.game
     setSeenGuestGame(g)
+    // le mosse già arrivate dall'host non servono più
+    if (pending.length) setPending((p) => p.filter((x) => g.actions.length <= x.after))
     setActions(g.actions)
     setLoadedStart(g.start)
     setSeats(g.seats)
@@ -893,15 +920,28 @@ export default function TableView({
   // nell'editor si vede la partita all'inizio, senza le mosse
   /** Il replay: quante azioni si vedono (null = la partita com'è adesso) */
   const [replayAt, setReplayAt] = useState<number | null>(null)
-  const state = useMemo(
-    () =>
-      start
-        ? editing || guestView
-          ? start
-          : replayTable(start, replayAt === null ? actions : actions.slice(0, replayAt))
-        : null,
-    [start, actions, editing, replayAt, guestView]
-  )
+  const state = useMemo(() => {
+    if (!start) return null
+    if (editing) return start
+    if (guestView) {
+      // le proprie mosse in viaggio, sopra lo stato mandato dall'host
+      let st = start
+      for (const [k, x] of pending.entries()) {
+        try {
+          st = applyAction(st, {
+            ...x.body,
+            n: actions.length + k + 1,
+            at: '',
+            by: ''
+          } as TableAction)
+        } catch {
+          // un pezzo che l'host ha già cambiato: si aspetta il suo stato
+        }
+      }
+      return st
+    }
+    return replayTable(start, replayAt === null ? actions : actions.slice(0, replayAt))
+  }, [start, actions, editing, replayAt, guestView, pending])
   /** Il tavolo con le aree com'è adesso: cresciute o spostate dalle mosse */
   const layout = useMemo(
     () => (baseLayout ? shiftLayout(baseLayout, state?.areas) : null),
@@ -915,7 +955,7 @@ export default function TableView({
     // l'osservatore non tocca il tavolo
     if (lookOnly.current) return
     if (guest) {
-      guest.request({ kind: 'action', body })
+      sendGuestAction(body)
       return
     }
     // con automazioni che guardano i posti (on enter @…), la mossa passa da loro
@@ -996,7 +1036,7 @@ export default function TableView({
     from?: { by: string; id: string }
   ): Promise<void> => {
     if (guest) {
-      if (body) guest.request({ kind: 'action', body })
+      if (body) sendGuestAction(body)
       else if (pressed)
         guest.request({ kind: 'press', auto: pressed.auto.name, seat: pressed.seat })
       return
