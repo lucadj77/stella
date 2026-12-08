@@ -334,10 +334,7 @@ export function blockedBy(
     for (const a of triggered(autos, ev)) {
       const b = a.steps.find((st) => st.verb === 'block')
       if (!b || !autoReady(a, state, world, ev.seat)) continue
-      const text = b.text ?? a.name
-      return ev.seat === null || !world.seatName
-        ? text
-        : text.replaceAll('{player}', world.seatName(ev.seat))
+      return fillText(b.text ?? a.name, state, world, ev.seat)
     }
   }
   return null
@@ -375,6 +372,46 @@ export interface AutoWorld {
   seatName?(seat: number): string
   /** Il punteggio di un giocatore in quello stato: una riga del foglio o il totale */
   score?(s: TableState, seat: number, label?: string): number
+  /** Il valore di una variabile del progetto (testo o valore), per `{nome}` nei testi */
+  variable?(name: string): string | undefined
+}
+
+/**
+ * Un testo di `message`, `log` o `block` con i campi al loro posto: `{player}`, `{round}`,
+ * `{players}`, `{phase}`, `{step}`, `{score}` (il totale del giocatore), `{@nome}` (un segnalino o
+ * un dado) e `{nome}` di una variabile del progetto; quelli che non conosce restano come sono
+ */
+export function fillText(
+  text: string,
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null
+): string {
+  return text.replace(/\{([^{}]+)\}/g, (all, raw: string) => {
+    const name = raw.trim()
+    const turn = s.turn
+    const phase = turn && s.flow ? s.flow.phases[turn.phase] : undefined
+    switch (name) {
+      case 'player':
+        return seat !== null && world.seatName ? world.seatName(seat) : all
+      case 'round':
+        return turn ? String(turn.round) : all
+      case 'players':
+        return String(s.players ?? 1)
+      case 'phase':
+        return phase?.name ?? all
+      case 'step':
+        return phase?.steps[turn!.step] ?? all
+      case 'score':
+        return seat !== null && world.score ? String(world.score(s, seat)) : all
+    }
+    if (name.startsWith('@')) {
+      const place = world.place(name, seat)
+      const p = place?.kind === 'piece' ? s.pieces.find((q) => q.name === place.name) : undefined
+      return p?.value !== undefined ? String(p.value) : all
+    }
+    return world.variable?.(name) ?? all
+  })
 }
 
 export interface AutoRun {
@@ -622,9 +659,8 @@ export function runAutomation(
     if (p && faceUp !== undefined && p.faceUp !== faceUp) push({ type: 'flip', id })
     return true
   }
-  /** Il testo con il nome del giocatore al posto di `{player}` */
-  const say = (text: string): string =>
-    seat === null || !world.seatName ? text : text.replaceAll('{player}', world.seatName(seat))
+  /** Il testo con i campi al loro posto, sullo stato di quel momento */
+  const say = (text: string): string => fillText(text, s, world, seat)
   const face = (o: Record<string, string>): boolean | undefined =>
     o.face === 'up' ? true : o.face === 'down' ? false : undefined
 

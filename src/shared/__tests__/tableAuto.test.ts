@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  fillText,
   newAutomation,
   parseAutoLine,
   runAutomation,
@@ -325,5 +326,39 @@ describe('seat placeholders', () => {
     expect(s.bad).toEqual([])
     expect(s.areas[0].tokens[0].ref).toBe('@cube:{color}')
     expect(schemaSource(s)).toContain('piece cube:{color} 10,10')
+  })
+
+  it('fills the fields of message texts', () => {
+    const flow: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: 'Giro',
+      maxRounds: null,
+      phases: [{ name: 'Gioco', mode: 'turn', steps: ['Prendi', 'Gioca'] }]
+    }
+    const s: TableState = {
+      pieces: [
+        card('c', 0, 0, [1], { kind: 'counter', name: 'oro', value: 7 } as Partial<TablePiece>)
+      ],
+      nextId: 2,
+      players: 3,
+      flow,
+      turn: { round: 4, phase: 0, step: 1, active: 0, first: 0, played: [], passed: [] }
+    } as TableState
+    const w: AutoWorld = {
+      ...world,
+      place: (ref) => (ref === '@oro' ? { kind: 'piece', name: 'oro' } : null),
+      seatName: (n) => `G${n + 1}`,
+      variable: (n) => (n === 'gioco' ? 'Rising Stars' : undefined)
+    }
+    expect(
+      fillText(
+        '{gioco}: giro {round} di {players}, {phase}/{step}, {player} ha {@oro} {boh}',
+        s,
+        w,
+        1
+      )
+    ).toBe('Rising Stars: giro 4 di 3, Gioco/Gioca, G2 ha 7 {boh}')
   })
 })

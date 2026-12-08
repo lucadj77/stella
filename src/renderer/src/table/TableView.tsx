@@ -98,6 +98,7 @@ import { useBoundCard } from '../render/useBoundCard'
 import { anatomyCardSource } from '../../../shared/model/document'
 import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
+import { variableFields } from '../../../shared/model/variables'
 import { showPointer, usePointers, type ShownPointer } from './pointers'
 import { FaceImageContext } from './faceImage'
 import { svgOfCard } from '../export/toSvg'
@@ -779,6 +780,11 @@ export default function TableView({
     ])
   }
   /** I posti nominati dello schema per le automazioni: griglie, zone, mazzi, mani */
+  // le variabili del progetto (testi e valori), per `{nome}` nei messaggi delle automazioni
+  const projectVars = useMemo(
+    () => variableFields(project.file.variables),
+    [project.file.variables]
+  )
   const placesWorld = useMemo<AutoWorld | null>(() => {
     if (!layout?.automations?.length && !layout?.scores?.length) return null
     const box = (tg: TableTarget): AutoBox => ({
@@ -813,10 +819,11 @@ export default function TableView({
       },
       hands: (seat) => layout.hands.filter((h) => h.seat === seat),
       random: (n) => Math.floor(Math.random() * n),
-      seatName: (seat) => seatName(seat)
+      seatName: (seat) => seatName(seat),
+      variable: (name) => projectVars[name]
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, seatKey])
+  }, [layout, seatKey, projectVars])
   /**
    * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
@@ -3440,6 +3447,50 @@ export default function TableView({
     return { ok: !!target, target }
   }
   /** La scheda del pannello di destra sotto l'anteprima: mosse, note, tasti */
+  // la barra in alto: se il turno non ci sta fra i pulsanti, va su una seconda riga tutta sua
+  const barRef = useRef<HTMLElement>(null)
+  const [barStacked, setBarStacked] = useState(false)
+  useLayoutEffect(() => {
+    const bar = barRef.current
+    if (!bar) return
+    const measure = (): void => {
+      const turn = bar.querySelector<HTMLElement>('.table-bar-turn > *')
+      if (!turn) {
+        setBarStacked(false)
+        return
+      }
+      const style = getComputedStyle(bar)
+      const gap = parseFloat(style.columnGap) || 0
+      const room = bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      let used = 0
+      let n = 0
+      for (const el of Array.from(bar.children) as HTMLElement[]) {
+        if (el.classList.contains('spacer') || el.classList.contains('table-bar-turn')) continue
+        if (!el.offsetParent && getComputedStyle(el).display === 'none') continue
+        used += el.offsetWidth
+        n++
+      }
+      // il turno, gli altri e lo spazio fra tutti, con un po' di margine
+      setBarStacked(used + turn.offsetWidth + gap * n + 24 > room)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(bar)
+    const turn = bar.querySelector('.table-bar-turn > *')
+    if (turn) ro.observe(turn)
+    return () => ro.disconnect()
+  })
+  /** L'elenco delle aree da inquadrare: si apre con la telecamera, chiuso di base */
+  const [framing, setFraming] = useState(false)
+  useEffect(() => {
+    if (!framing) return
+    const close = (e: PointerEvent): void => {
+      if (!(e.target as Element).closest?.('.table-view-frames, .table-view-camera'))
+        setFraming(false)
+    }
+    window.addEventListener('pointerdown', close, true)
+    return () => window.removeEventListener('pointerdown', close, true)
+  }, [framing])
   const [sideTab, setSideTab] = useState<'moves' | 'notes' | 'keys'>(() => {
     const v = localStorage.getItem('stella.tableSideTab')
     return v === 'notes' || v === 'keys' ? v : 'moves'
@@ -4668,7 +4719,7 @@ export default function TableView({
             ⋯
           </button>
         )}
-        <header className="table-bar">
+        <header className={`table-bar${barStacked ? ' stacked' : ''}`} ref={barRef}>
           <strong>{t('table.title')}</strong>
           {editing && <span className="table-mode">{t('table.edit.button')}</span>}
           {/* sui telefoni il pannello di destra (anteprima, note, mosse) si apre a richiesta */}
@@ -4744,7 +4795,7 @@ export default function TableView({
               />
             </div>
           )}
-          {!state?.flow && <span className="spacer" />}
+          {(!state?.flow || editing || barStacked) && <span className="spacer" />}
           {!observer &&
             (layout?.frames ?? [])
               .filter((f) => f.hidden && f.seat === viewSeat)
@@ -5830,7 +5881,7 @@ export default function TableView({
               ))}
               {/* la vista: inquadrature delle aree, zoom, divisione, ruolo e testi del regolamento */}
               <div className="table-view-box">
-                {frames.length > 1 && (
+                {frames.length > 1 && framing && (
                   <div className="table-view-frames">
                     <span className="muted">{t('table.areas')}</span>
                     {frames.slice(0, 9).map((f, i) => {
@@ -5847,19 +5898,38 @@ export default function TableView({
                                 } as React.CSSProperties)
                               : undefined
                           }
-                          onClick={() => zoomTo(f, f.seat)}
+                          onClick={() => {
+                            zoomTo(f, f.seat)
+                            setFraming(false)
+                          }}
                         >
                           {frameButton(f)} (⇧{i + 1})
                         </button>
                       )
                     })}
-                    <button onClick={fitAll}>
+                    <button
+                      onClick={() => {
+                        fitAll()
+                        setFraming(false)
+                      }}
+                    >
                       <TableIcon n="wholeTable" />
                       {t('table.wholeTable')} (⇧0)
                     </button>
                   </div>
                 )}
                 <div className="table-view-row">
+                  {frames.length > 1 && (
+                    <button
+                      className={`table-view-camera${framing ? ' on' : ''}`}
+                      onClick={() => setFraming((v) => !v)}
+                      aria-label={t('table.areas')}
+                      aria-expanded={framing}
+                      title={`${t('table.areas')} (⇧1-9, ⇧0)`}
+                    >
+                      <TableIcon n="camera" />
+                    </button>
+                  )}
                   <button
                     onClick={() => zoomBy(1 / 1.25)}
                     aria-label={t('table.zoomOut')}

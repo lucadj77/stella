@@ -12530,6 +12530,21 @@ button.wide {
   justify-content: center;
   min-width: 0;
 }
+.table-bar.stacked {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.table-bar.stacked .table-bar-turn {
+  order: 99;
+  flex: 1 0 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.table-bar.stacked .table-bar-turn .table-turn {
+  flex-wrap: wrap;
+  white-space: normal;
+  justify-content: center;
+}
 .table-bar-turn .table-turn {
   border: 0;
   background: none;
@@ -12633,6 +12648,10 @@ button.wide {
 }
 .table-view-frames > button {
   justify-content: flex-start;
+}
+.table-view-camera.on {
+  background: var(--accent-soft, rgba(80, 120, 220, 0.15));
+  border-color: var(--accent, #4a6fd8);
 }
 .table-view-row {
   align-items: center;
@@ -12762,4 +12781,10 @@ button.wide {
   100% {
     opacity: 0;
   }
+}
+
+/* il nome del tavolo nella barra: corto, che lasci posto al resto */
+.table-bar .table-name {
+  width: 11em;
+  min-width: 6em;
 }
