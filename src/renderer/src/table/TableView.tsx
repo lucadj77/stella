@@ -38,7 +38,7 @@ import {
 import {
   backRows,
   coveredFrames,
-  viewKey,
+  personKey,
   viewState,
   type ViewInfo
 } from '../../../shared/tableFilter'
@@ -2164,7 +2164,7 @@ export default function TableView({
   )
   const log = useMemo(() => logEntries.map((e) => e.text), [logEntries])
   /** I ruoli di chi è collegato: per ognuno si prepara la sua vista */
-  const netRoles = [...new Set(netPeople.map((p) => viewKey(p.role)))].sort().join(',')
+  const netRoles = [...new Set(netPeople.map((p) => personKey(p)))].sort().join(',')
   /** Per ogni riga di ogni set la prima con lo stesso retro: le carte coperte agli ospiti */
   const backs = useMemo(() => {
     const out = new Map<string, number[]>()
@@ -2201,8 +2201,14 @@ export default function TableView({
     const sh = sheetOf(now)
     const out: Record<string, NetView> = {}
     for (const key of netRoles.split(',').filter(Boolean)) {
-      const r: NetRole = key.startsWith('seat:') ? Number(key.slice(5)) : (key as NetRole)
-      const author = typeof r === 'number' ? seatName(r) : r === 'admin' ? you : ''
+      const watcher = key.startsWith('observer@') ? key.slice(9) : null
+      const r: NetRole =
+        watcher !== null
+          ? 'observer'
+          : key.startsWith('seat:')
+            ? Number(key.slice(5))
+            : (key as NetRole)
+      const author = watcher ?? (typeof r === 'number' ? seatName(r) : r === 'admin' ? you : '')
       out[key] = {
         start: viewState(now, r, info),
         actions: heads,

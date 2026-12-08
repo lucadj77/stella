@@ -26,6 +26,13 @@ const UNKNOWN: TableCard = { set: '@hidden', row: 0 }
 /** La chiave di un ruolo per le viste: `admin`, `observer`, `seat:<n>` */
 export const viewKey = (role: NetRole): string => (typeof role === 'number' ? `seat:${role}` : role)
 
+/**
+ * La vista di una persona: quella del suo ruolo; un osservatore ha la sua (observer@nome), perché
+ * nel log vede le proprie note private
+ */
+export const personKey = (p: { role: NetRole; name: string }): string =>
+  p.role === 'observer' ? `observer@${p.name}` : viewKey(p.role)
+
 /** Le aree private che il ruolo non vede (non mostrate da chi le possiede) */
 export function coveredFrames(
   state: TableState,

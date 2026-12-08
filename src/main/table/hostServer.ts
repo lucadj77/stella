@@ -19,7 +19,7 @@ import {
   type NetPerson,
   type NetView
 } from '../../shared/tableNet'
-import { viewKey } from '../../shared/tableFilter'
+import { personKey, viewKey } from '../../shared/tableFilter'
 import type { TableCard } from '../../shared/table'
 
 export interface HostOptions {
@@ -39,7 +39,7 @@ export interface HostOptions {
 export interface TableHost {
   port: number
   /**
-   * La partita: le parti comuni e, per ogni ruolo (viewKey), quello che vede; chi ha un ruolo senza
+   * La partita: le parti comuni e, per ogni ruolo (personKey), quello che vede; chi ha un ruolo senza
    * vista non riceve la partita finché l'host non la manda
    */
   publish(game: NetGame, views: Record<string, NetView>): void
@@ -118,7 +118,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
   let views: Record<string, NetView> = {}
   /** La partita come la vede una persona (null = il suo ruolo non ha ancora una vista) */
   const gameFor = (p: NetPerson): NetGame | null => {
-    const v = game && views[viewKey(p.role)]
+    const v = game && (views[personKey(p)] ?? views[viewKey(p.role)])
     return game && v ? { ...game, ...v, view: true } : null
   }
   /** Il ruolo per cui ognuno ha ricevuto la partita l'ultima volta */
@@ -126,7 +126,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
   const sendGame = (p: NetPerson): void => {
     const g = gameFor(p)
     if (!g) return
-    sentAs.set(p.id, viewKey(p.role))
+    sentAs.set(p.id, personKey(p))
     sendTo(p.id, { type: 'game', game: g })
   }
   /**
@@ -173,7 +173,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       if (boxes.has(p.id)) {
         sendTo(p.id, { type: 'people', people, you: p })
         // chi ha cambiato ruolo riceve la partita come la vede adesso
-        if (sentAs.get(p.id) !== viewKey(p.role)) sendGame(p)
+        if (sentAs.get(p.id) !== personKey(p)) sendGame(p)
       }
     opts.onEvent({ type: 'people', people })
   }
@@ -328,7 +328,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
           seq: ++box.seq,
           e: { type: 'hello', you: me, people, game: gameFor(me), project: opts.projectName }
         })
-        sentAs.set(me.id, viewKey(me.role))
+        sentAs.set(me.id, personKey(me))
         peopleChanged()
       } else box.queue = box.queue.filter((q) => q.seq > after)
       box.wait = res
