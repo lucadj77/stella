@@ -12978,3 +12978,38 @@ body:has(.table-view) #root > * {
 .table-view.compact .table-view-box {
   max-width: calc(100% - 16px);
 }
+/* basso (telefono in orizzontale): una sola riga in alto, sottile; i pulsanti del turno con la sola icona */
+.table-view.size-short .table-bar {
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 3px 8px;
+}
+.table-view.size-short .table-bar button,
+.table-view.size-short .table-bar summary {
+  min-height: 34px;
+}
+.table-view.size-short .table-bar .table-turn {
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.table-view.size-short .table-turn .table-btn-label,
+.table-view.size-short .table-turn-wait,
+.table-view.size-short .table-panel-btn .table-btn-label {
+  display: none;
+}
+.table-view.size-short .table-guest-you {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-view.size-short .table-turn-step {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.table-view.size-short .table-turn-fix > summary {
+  display: inline-flex;
+  align-items: center;
+}

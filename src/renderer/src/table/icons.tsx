@@ -83,6 +83,12 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M10.5 7.5 L14.5 5 V12 L10.5 9.5" />
     </>
   ),
+  panel: (
+    <>
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+      <path d="M9.5 2.5 V13.5 M11 5.5 H13 M11 8 H13" />
+    </>
+  ),
   fit: <path d="M2 5.5 V2 H5.5 M10.5 2 H14 V5.5 M14 10.5 V14 H10.5 M5.5 14 H2 V10.5" />,
   tray: (
     <>

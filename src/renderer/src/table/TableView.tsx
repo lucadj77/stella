@@ -2619,6 +2619,14 @@ export default function TableView({
       const b = Math.max(band.y0, band.y1)
       // un clic sul vuoto toglie la scelta
       if (r - l < 3 && b - t0 < 3) {
+        // con Tocca e posa, le carte scelte sul tavolo vengono nella mano, in quel punto
+        const cards = tapMovable().filter((p) => p.kind === 'card')
+        if (cards.length && hand && !add) {
+          let index = handIndex(x0, y0)
+          for (const c of cards) act({ type: 'stow', id: c.id, zone: hand.zone, index: index++ })
+          setSelected([])
+          return
+        }
         if (!add) setSelected([])
         return
       }
@@ -2821,6 +2829,15 @@ export default function TableView({
     setSelected([onto ? onto.id : p.id])
   }
   const startFromHand = (e: React.PointerEvent, p: TablePiece): void => {
+    // con Tocca e posa e delle carte scelte sul tavolo, un tocco sulla mano le prende, prima di questa
+    const taking = tapMovable().filter((q) => q.kind === 'card')
+    if (taking.length && hand && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault()
+      let index = handCards.findIndex((c) => c.id === p.id)
+      for (const c of taking) act({ type: 'stow', id: c.id, zone: hand.zone, index: index++ })
+      setSelected([])
+      return
+    }
     const group = handGroup(p)
     dragOut(
       e,
@@ -3112,6 +3129,8 @@ export default function TableView({
   const [tapMove, setTapMove] = useState(() => localStorage.getItem('stella.tableTapMove') === '1')
   useEffect(() => localStorage.setItem('stella.tableTapMove', tapMove ? '1' : '0'), [tapMove])
   const tapStart = useRef<{ x: number; y: number } | null>(null)
+  /** Con Tocca e posa, il pezzo toccato era già il solo scelto: un tocco senza trascinare lo lascia */
+  const chosenBefore = useRef(false)
   /** I pezzi scelti sul tavolo che si possono spostare */
   const tapMovable = (): TablePiece[] =>
     tapMove && state && !observer
@@ -3120,6 +3139,22 @@ export default function TableView({
   /** Sposta i pezzi scelti in quel punto: l'ultimo scelto ci va, gli altri lo seguono */
   const moveChosenTo = (ps: TablePiece[], at: { x: number; y: number }): void => {
     const anchor = ps.find((p) => p.id === selected[selected.length - 1]) ?? ps[0]
+    // da un mazzo, una riserva o un sacchetto si prende solo il pezzo in cima; la pila resta scelta
+    const pile =
+      ps.length === 1 &&
+      (anchor.kind === 'deck' ||
+        anchor.kind === 'supply' ||
+        (anchor.kind === 'bag' && anchor.cards.length > 0))
+    if (pile && state) {
+      const nid = takenId(state)
+      const spot = landing(topCard(anchor), at)
+      act({ type: 'take', id: anchor.id, x: spot.x, y: spot.y, ...bagPick(anchor) })
+      if (spot.rotate !== undefined)
+        act({ type: 'move', id: nid, x: spot.x, y: spot.y, rotate: spot.rotate })
+      if (spot.faceUp !== undefined && anchor.kind === 'deck' && spot.faceUp !== anchor.faceUp)
+        act({ type: 'flip', id: nid })
+      return
+    }
     if (ps.length === 1) {
       const spot = landing(topCard(anchor), at)
       act({ type: 'move', id: anchor.id, x: spot.x, y: spot.y, rotate: spot.rotate })
@@ -3187,6 +3222,7 @@ export default function TableView({
     const id = el.getAttribute('data-piece')!
     const p = pieceById(state, id)
     if (!p) return
+    chosenBefore.current = tapMove && !add && selected.length === 1 && selected[0] === id
     if (add) {
       setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))
       return
@@ -3209,6 +3245,7 @@ export default function TableView({
       // tutta la pila (come con Alt)
       window.clearTimeout(holdTimer.current)
       holdTimer.current = window.setTimeout(() => {
+        chosenBefore.current = false
         setGesture((g) => (g?.kind === 'drag' && g.pending ? { ...g, pending: undefined } : g))
         setSelected([id])
       }, HOLD_MS)
@@ -3330,8 +3367,10 @@ export default function TableView({
   const onPointerUp = (e: React.PointerEvent): void => {
     window.clearTimeout(holdTimer.current)
     if (gesture?.kind === 'drag' && gesture.pending) {
-      // clic veloce senza trascinare: si sceglie la pila, senza prendere niente
-      setSelected([gesture.id])
+      // clic veloce senza trascinare: si sceglie la pila, senza prendere niente (o la si lascia,
+      // con Tocca e posa, se era già scelta)
+      setSelected(chosenBefore.current ? [] : [gesture.id])
+      chosenBefore.current = false
       setGesture(null)
       return
     }
@@ -3391,6 +3430,9 @@ export default function TableView({
           dx: gesture.x - p.x,
           dy: gesture.y - p.y
         })
+    } else if (gesture?.kind === 'drag' && !gesture.moved && chosenBefore.current) {
+      // Tocca e posa: un tocco sul pezzo già scelto lo lascia
+      setSelected([])
     } else if (gesture?.kind === 'drag' && gesture.ids.length > 1) {
       // un clic senza trascinare su un oggetto della selezione sceglie lui solo
       setSelected([gesture.id])
@@ -3555,7 +3597,9 @@ export default function TableView({
       }
       // il turno, gli altri e lo spazio fra tutti, con un po' di margine
       // sul telefono il turno ha sempre la sua riga
-      const phone = window.innerWidth < 760 || window.innerHeight < 500
+      // (in orizzontale, col poco spazio in altezza, si prova a stare su una riga)
+      const short = window.innerHeight < 500 && window.innerWidth > window.innerHeight
+      const phone = window.innerWidth < 760 && !short
       setBarStacked(phone || used + turn.offsetWidth + gap * n + 24 > room)
     }
     measure()
@@ -5193,9 +5237,12 @@ export default function TableView({
             <button
               className={`table-panel-btn${sideOpen ? ' active' : ''}`}
               aria-pressed={sideOpen}
+              aria-label={t('table.mobileSide')}
+              title={t('table.mobileSide')}
               onClick={() => setSideOpen((v) => !v)}
             >
-              {t('table.mobileSide')}
+              <TableIcon n="panel" />
+              <span className="table-btn-label">{t('table.mobileSide')}</span>
             </button>
           )}
           <button
@@ -6201,6 +6248,21 @@ export default function TableView({
                 className={`table-hand${handHot ? ' hot' : ''}`}
                 aria-label={hand.name}
                 ref={handRef}
+                onPointerDown={(e) => {
+                  // Tocca e posa: un tocco sul bordo della mano (fuori da carte e pulsanti) prende
+                  // le carte scelte sul tavolo, in fondo
+                  const el = e.target as Element
+                  if (
+                    el.closest(
+                      '[data-hand-piece], button, select, input, label, .table-hand-split, .table-hand-cards'
+                    )
+                  )
+                    return
+                  const cards = tapMovable().filter((q) => q.kind === 'card')
+                  if (!cards.length || e.metaKey || e.ctrlKey) return
+                  for (const c of cards) act({ type: 'stow', id: c.id, zone: hand.zone })
+                  setSelected([])
+                }}
                 style={
                   {
                     '--hand-h': `${handH}px`,
@@ -6238,7 +6300,13 @@ export default function TableView({
                       }
                       data-hand-tab={h.zone}
                       aria-pressed={h === hand}
-                      onClick={() => setHandTab(i)}
+                      onClick={() => {
+                        // con Tocca e posa, le carte scelte sul tavolo vanno in questa mano
+                        const cards = tapMovable().filter((p) => p.kind === 'card')
+                        for (const c of cards) act({ type: 'stow', id: c.id, zone: h.zone })
+                        if (cards.length) setSelected([])
+                        setHandTab(i)
+                      }}
                     >
                       {h.name} ({state?.pieces.filter((p) => p.zone === h.zone).length ?? 0})
                     </button>
@@ -6294,6 +6362,9 @@ export default function TableView({
                   </span>
                   {armedCard && (
                     <span className="table-hand-hint">{t('table.hand.tapToPlay')}</span>
+                  )}
+                  {!armedCard && tapMovable().some((p) => p.kind === 'card') && (
+                    <span className="table-hand-hint">{t('table.hand.tapToTake')}</span>
                   )}
                   {players > 1 && player === null && (
                     <label className="table-seat">

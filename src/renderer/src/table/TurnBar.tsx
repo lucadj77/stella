@@ -71,7 +71,7 @@ export default function TurnBar({
   if (!turn) {
     return (
       <div className="table-turn">
-        <span className="muted">{t('table.turn.notStarted')}</span>
+        <span className="muted table-turn-wait">{t('table.turn.notStarted')}</span>
         {flow.first === 'choose' && (
           <label>
             {t('table.turn.firstPlayer')}
@@ -143,7 +143,7 @@ export default function TurnBar({
                   onClick={() => onAct({ op: 'done', seat: s })}
                   title={t('table.turn.doneHint')}
                 >
-                  {chip(s)} {t('table.turn.done')}
+                  {chip(s)} <span className="table-btn-label">{t('table.turn.done')}</span>
                 </button>
               ) : (
                 chip(s, turn.done.includes(s) || turn.passed.includes(s) ? 'finished' : 'waiting')
@@ -155,22 +155,27 @@ export default function TurnBar({
             </span>
           )}
           {rights.step && !lastStep && (
-            <button onClick={() => onAct({ op: 'step' })}>
+            <button onClick={() => onAct({ op: 'step' })} title={t('table.turn.next')}>
               <TableIcon n="next" />
-              {t('table.turn.next')} <span className="table-key-hint">(⏎)</span>
+              <span className="table-btn-label">{t('table.turn.next')}</span>{' '}
+              <span className="table-key-hint">(⏎)</span>
             </button>
           )}
           {rights.end && (
-            <button className={lastStep ? 'primary' : ''} onClick={() => onAct({ op: 'end' })}>
+            <button
+              className={lastStep ? 'primary' : ''}
+              onClick={() => onAct({ op: 'end' })}
+              title={t('table.turn.end')}
+            >
               <TableIcon n="endTurn" />
-              {t('table.turn.end')}{' '}
+              <span className="table-btn-label">{t('table.turn.end')}</span>{' '}
               <span className="table-key-hint">({phase.steps.length ? '⇧⏎' : '⏎'})</span>
             </button>
           )}
           {rights.pass && (
-            <button onClick={() => onAct({ op: 'pass' })}>
+            <button onClick={() => onAct({ op: 'pass' })} title={t('table.turn.pass')}>
               <TableIcon n="pass" />
-              {t('table.turn.pass')}
+              <span className="table-btn-label">{t('table.turn.pass')}</span>
             </button>
           )}
         </>

@@ -5015,10 +5015,11 @@ export const en = {
   'table.net.linksInternet': "Send this link to the other players: it works from anywhere, until you stop the game.",
   'table.phone.table': 'Table',
   'table.hand.tapToPlay': 'Tap the table where to put the chosen card',
+  'table.hand.tapToTake': 'Tap the hand to take the chosen cards',
   'table.hand.play': 'Play on the table',
   'table.tapMove': 'Tap to move',
   'table.tapMoveHint':
-    'On: with pieces chosen, a click or a tap on an empty spot of the table moves them there. Stays on until you turn it off.',
+    'On: with pieces chosen, a click or a tap on an empty spot of the table moves them there; a tap on the hand takes the chosen cards. Stays on until you turn it off.',
   'table.mobileSide': 'Panel',
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',

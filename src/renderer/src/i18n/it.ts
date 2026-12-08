@@ -5077,10 +5077,11 @@ export const it: Record<MessageKey, string> = {
   'table.net.linksInternet': "Manda questo link agli altri giocatori: funziona da ovunque, finché non chiudi la partita.",
   'table.phone.table': 'Tavolo',
   'table.hand.tapToPlay': 'Tocca il tavolo dove posare la carta scelta',
+  'table.hand.tapToTake': 'Tocca la mano per prendere le carte scelte',
   'table.hand.play': 'Posa sul tavolo',
   'table.tapMove': 'Tocca e posa',
   'table.tapMoveHint':
-    'Attiva: con dei pezzi scelti, un clic o un tocco su un punto vuoto del tavolo li sposta lì. Resta attiva finché non la spegni.',
+    'Attiva: con dei pezzi scelti, un clic o un tocco su un punto vuoto del tavolo li sposta lì; un tocco sulla mano prende le carte scelte. Resta attiva finché non la spegni.',
   'table.mobileSide': 'Pannello',
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',
