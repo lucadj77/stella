@@ -243,6 +243,7 @@ export const webApi: Api = {
   tableNetPublish: () => undefined,
   tableNetFace: () => undefined,
   tableNetFaceDone: () => undefined,
+  tableNetPoint: () => undefined,
   tableNetNotice: () => undefined,
   tableNetChange: () => undefined,
   onTableNet: () => () => undefined,

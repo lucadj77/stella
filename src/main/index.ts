@@ -60,7 +60,7 @@ import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openTunnel, type Tunnel } from './table/tunnel'
 import { networkInterfaces } from 'os'
-import type { NetGame, NetPerson, NetView } from '../shared/tableNet'
+import type { NetGame, NetPerson, NetPointer, NetView } from '../shared/tableNet'
 import type { TableCard } from '../shared/table'
 import {
   ensureLauncher,
@@ -786,6 +786,7 @@ function registerIpc(): void {
   ipcMain.on('tableNet:faceDone', (_, id: number, svg: string | null) =>
     tableHost?.faceDone(id, svg)
   )
+  ipcMain.on('tableNet:point', (_, pointer: NetPointer) => tableHost?.point(pointer))
   ipcMain.on('tableNet:notice', (_, id: string | null, text: string) => tableHost?.notice(id, text))
   ipcMain.on(
     'tableNet:change',

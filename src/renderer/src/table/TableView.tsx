@@ -98,6 +98,7 @@ import { useBoundCard } from '../render/useBoundCard'
 import { anatomyCardSource } from '../../../shared/model/document'
 import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
+import { showPointer, usePointers, type ShownPointer } from './pointers'
 import { FaceImageContext } from './faceImage'
 import { svgOfCard } from '../export/toSvg'
 import { CardFace } from '../render/SetupDiagram'
@@ -262,6 +263,24 @@ interface Peeker {
  * L'occhio grande, al centro del pezzo, nel colore di chi guarda la sua faccia nascosta, con il suo
  * nome sotto: tutti vedono che qualcuno sta sbirciando
  */
+/** La freccia con cui qualcuno indica un punto del tavolo: la punta sul punto, grande uguale a ogni zoom */
+function TablePointer({ p, k }: { p: ShownPointer; k: number }): React.JSX.Element {
+  return (
+    <g className="table-pointer" transform={`translate(${p.x} ${p.y}) scale(${1 / k})`}>
+      <path
+        d="M0 0 L-13 -17 L-5 -17 L-5 -38 L5 -38 L5 -17 L13 -17 Z"
+        fill={p.color}
+        stroke="#fff"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <text x={0} y={-46} textAnchor="middle" fill={p.color}>
+        {p.name}
+      </text>
+    </g>
+  )
+}
+
 function EyeMark({
   x,
   y,
@@ -4382,6 +4401,64 @@ export default function TableView({
     void runTurn({ type: 'turn', id: '', ...op })
   })
   useEffect(() => startPending(), [state, players])
+  // Tab tenuto premuto col mouse sul tavolo: una freccia che vedono tutti (non è una mossa)
+  const pointers = usePointers()
+  const mouseAt = useRef<{ x: number; y: number } | null>(null)
+  const pointedAt = useRef(0)
+  const tabHeld = useRef(false)
+  /** Mostra e manda la freccia dove sta il mouse, se è sul tavolo; false se non c'è */
+  const point = useEffectEvent((): boolean => {
+    const m = mouseAt.current
+    const over =
+      m &&
+      panes.some((i) => {
+        const r = stages.current[i]?.getBoundingClientRect()
+        return r && m.x >= r.left && m.x <= r.right && m.y >= r.top && m.y <= r.bottom
+      })
+    if (!m || !over || !source) return false
+    const now = Date.now()
+    if (now - pointedAt.current < 120) return true
+    pointedAt.current = now
+    const at = toTable(m.x, m.y)
+    const name = guest
+      ? guest.you.name
+      : typeof role === 'number'
+        ? seatName(role)
+        : t('table.admin')
+    const color = guest ? guest.you.color : typeof role === 'number' ? seatColor(role) : '#e0a030'
+    showPointer({ who: 'me', name, color, x: at.x, y: at.y })
+    if (guest) guest.request({ kind: 'point', x: at.x, y: at.y })
+    else if (hosting) window.api.tableNetPoint({ who: 'host', name, color, x: at.x, y: at.y })
+    return true
+  })
+  useEffect(() => {
+    const move = (e: PointerEvent): void => {
+      mouseAt.current = { x: e.clientX, y: e.clientY }
+      // con Tab tenuto la freccia segue il mouse
+      if (tabHeld.current) point()
+    }
+    const down = (e: KeyboardEvent): void => {
+      if (e.key !== 'Tab' || e.metaKey || e.ctrlKey || e.altKey) return
+      if ((e.target as HTMLElement | null)?.closest?.('input, select, textarea')) return
+      if (!point()) return
+      e.preventDefault()
+      tabHeld.current = true
+    }
+    const up = (e: KeyboardEvent | FocusEvent): void => {
+      if (e instanceof KeyboardEvent && e.key !== 'Tab') return
+      tabHeld.current = false
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', up)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', up)
+    }
+  }, [])
   const onNet = useEffectEvent((e: NetHostEvent): void => {
     if (e.type === 'people') {
       setNetPeople(e.people)
@@ -4392,6 +4469,10 @@ export default function TableView({
       // la chiave è versione|faccia: la versione serve solo alla cache degli ospiti
       const key = e.key.slice(e.key.indexOf('|') + 1)
       setFaceJobs((jobs) => [...jobs, { id: e.id, key }])
+      return
+    }
+    if (e.type === 'point') {
+      showPointer(e.pointer)
       return
     }
     const from = { by: signature(e.from, seatName), id: e.from.id }
@@ -5739,6 +5820,9 @@ export default function TableView({
                           />
                         )}
                         {editOverlay()}
+                        {pointers.map((p) => (
+                          <TablePointer key={`${p.who}-${p.at}`} p={p} k={viewOf(i).k} />
+                        ))}
                       </svg>
                     )}
                   </div>

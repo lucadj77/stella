@@ -130,6 +130,27 @@ describe('server del tavolo in rete', () => {
       e = await next()
       while (e.type !== 'notice') e = await next()
       expect(e.text).toBe('ciao')
+      // chi guarda indica un punto (Tab): lo vedono l'host e gli altri, non è una mossa
+      const pt = await fetch(`${base}/api/request`, {
+        method: 'POST',
+        body: JSON.stringify({ id: carl.id, kind: 'point', x: 12.5, y: 40 })
+      })
+      expect(pt.status).toBe(200)
+      expect(got.find((x) => x.type === 'point')).toMatchObject({
+        pointer: { who: carl.id, name: 'Carlo', x: 12.5, y: 40 }
+      })
+      e = await next()
+      while (e.type !== 'point') e = await next()
+      expect(e.pointer).toMatchObject({ who: carl.id, x: 12.5 })
+      host.point({ who: 'x', name: 'Host', color: '#000', x: 1, y: 2 })
+      e = await next()
+      while (e.type !== 'point') e = await next()
+      expect(e.pointer).toMatchObject({ who: 'host', x: 1 })
+      const bad = await fetch(`${base}/api/request`, {
+        method: 'POST',
+        body: JSON.stringify({ id: carl.id, kind: 'point', x: 'a', y: 1 })
+      })
+      expect(bad.status).toBe(400)
     } finally {
       await host.close()
       await rm(web, { recursive: true, force: true })

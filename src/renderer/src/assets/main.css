@@ -12735,3 +12735,31 @@ button.wide {
 .table-areas.table-edit-bar {
   background: color-mix(in srgb, #f3a23a 14%, var(--panel));
 }
+
+/* La freccia di chi indica un punto del tavolo (Tab) */
+.table-pointer {
+  pointer-events: none;
+  animation: table-pointer 3s ease-out forwards;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+}
+.table-pointer text {
+  font-size: 15px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+}
+@keyframes table-pointer {
+  0% {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+  8%,
+  75% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}

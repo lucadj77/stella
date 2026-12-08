@@ -17,6 +17,7 @@ import {
   type NetGame,
   type NetHostEvent,
   type NetPerson,
+  type NetPointer,
   type NetView
 } from '../../shared/tableNet'
 import { personKey, viewKey } from '../../shared/tableFilter'
@@ -47,6 +48,8 @@ export interface TableHost {
   face(id: string, piece: string, card: TableCard): void
   /** La faccia di una carta disegnata dalla finestra dell'host (SVG senza HTML), o null */
   faceDone(id: number, svg: string | null): void
+  /** L'host indica un punto del tavolo: lo vedono tutti gli ospiti */
+  point(pointer: NetPointer): void
   /** Un avviso a tutti (id null) o a una persona */
   notice(id: string | null, text: string): void
   /** L'host cambia ruolo o nome a qualcuno */
@@ -78,6 +81,8 @@ export const MAX_PEOPLE = 24
 /** Le richieste di una persona, al massimo, in RATE_MS */
 const MAX_REQUESTS = 40
 const RATE_MS = 10000
+/** Una freccia (Tab) ogni tanto, per persona */
+const POINT_MS = 80
 /** Gli ingressi (anche falliti) di tutti, al massimo, in un minuto */
 const MAX_JOINS = 30
 
@@ -149,6 +154,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
   /** Gli ingressi dell'ultimo minuto e le richieste recenti di ognuno, per i limiti */
   const joins: number[] = []
   const rate = new Map<string, number[]>()
+  const pointedAt = new Map<string, number>()
 
   const flush = (id: string): void => {
     const box = boxes.get(id)
@@ -163,6 +169,9 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     // della partita e delle persone conta solo l'ultima versione
     if (e.type === 'game' || e.type === 'people')
       box.queue = box.queue.filter((q) => q.e.type !== e.type)
+    // della freccia di qualcuno conta solo l'ultima posizione
+    if (e.type === 'point')
+      box.queue = box.queue.filter((q) => q.e.type !== 'point' || q.e.pointer.who !== e.pointer.who)
     box.queue.push({ seq: ++box.seq, e })
     if (box.queue.length > 200) box.queue.splice(0, box.queue.length - 200)
     flush(id)
@@ -390,8 +399,25 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         json(res, 400, { error: 'bad request' })
         return
       }
-      // troppe richieste di fila: si rifiutano finché non rallenta
       const now = Date.now()
+      if (request.kind === 'point') {
+        // la freccia ha un suo limite: troppo spesso si ignora e basta
+        if (now - (pointedAt.get(p.id) ?? 0) >= POINT_MS) {
+          pointedAt.set(p.id, now)
+          const pointer: NetPointer = {
+            who: p.id,
+            name: p.name,
+            color: p.color,
+            x: request.x,
+            y: request.y
+          }
+          for (const id of boxes.keys()) if (id !== p.id) sendTo(id, { type: 'point', pointer })
+          opts.onEvent({ type: 'point', pointer })
+        }
+        json(res, 200, { ok: true })
+        return
+      }
+      // troppe richieste di fila: si rifiutano finché non rallenta
       const times = (rate.get(p.id) ?? []).filter((t) => now - t < RATE_MS)
       times.push(now)
       rate.set(p.id, times)
@@ -484,6 +510,9 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     },
     face(id, piece, card) {
       sendTo(id, { type: 'face', id: piece, card })
+    },
+    point(pointer) {
+      broadcast({ type: 'point', pointer: { ...pointer, who: 'host' } })
     },
     notice(id, text) {
       if (id === null) broadcast({ type: 'notice', text })

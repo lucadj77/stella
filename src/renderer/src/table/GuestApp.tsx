@@ -18,6 +18,7 @@ import { useI18n } from '../i18n/context'
 import TableView from './TableView'
 import { PIECE_COLORS, SEAT_COLORS, type TableCard } from '../../../shared/table'
 import type { LoadedProject } from '../../../shared/project'
+import { showPointer } from './pointers'
 import type { NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
 
 /** Quello che il disegno delle carte prende dal progetto (come in App) */
@@ -173,6 +174,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
           if (e.you) setYou(e.you)
         } else if (e.type === 'notice') setNotice(e.text)
         else if (e.type === 'face') setFaces((f) => ({ ...f, [e.id]: e.card }))
+        else if (e.type === 'point') showPointer(e.pointer)
         else if (e.type === 'bye') {
           stop.done = true
           setPhase('ended')

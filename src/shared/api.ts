@@ -1,4 +1,4 @@
-import type { NetGame, NetHostEvent, NetPerson, NetRole, NetView } from './tableNet'
+import type { NetGame, NetHostEvent, NetPerson, NetPointer, NetRole, NetView } from './tableNet'
 import type { TableCard } from './table'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
 import type {
@@ -371,6 +371,8 @@ export interface Api {
   tableNetFace(id: string, piece: string, card: TableCard): void
   /** La faccia chiesta da un ospite (evento faceWanted), come SVG senza HTML, o null */
   tableNetFaceDone(id: number, svg: string | null): void
+  /** L'host indica un punto del tavolo (Tab) agli ospiti */
+  tableNetPoint(pointer: NetPointer): void
   tableNetNotice(id: string | null, text: string): void
   tableNetChange(id: string, change: { name?: string; color?: string; role?: NetRole }): void
   onTableNet(cb: (e: NetHostEvent) => void): () => void

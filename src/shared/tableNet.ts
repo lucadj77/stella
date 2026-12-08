@@ -76,6 +76,18 @@ export type NetRequest =
   /** Annulla l'ultima mossa, se è sua */
   | { kind: 'undo' }
   | { kind: 'person'; name?: string; color?: string; role?: NetRole }
+  /** Indica un punto del tavolo (Tab): una freccia per tutti, per qualche secondo */
+  | { kind: 'point'; x: number; y: number }
+
+/** Una freccia che indica un punto del tavolo: non è una mossa, non va nel registro */
+export interface NetPointer {
+  /** Chi indica: l'id della persona, 'host' o 'me' */
+  who: string
+  name: string
+  color: string
+  x: number
+  y: number
+}
 
 /** Quello che l'host manda agli ospiti */
 export type NetEvent =
@@ -85,6 +97,8 @@ export type NetEvent =
   | { type: 'notice'; text: string }
   /** La faccia nascosta di un pezzo che chi riceve sta guardando (Maiusc) */
   | { type: 'face'; id: string; card: TableCard }
+  /** Qualcuno indica un punto del tavolo */
+  | { type: 'point'; pointer: NetPointer }
   /** L'host ha chiuso il tavolo */
   | { type: 'bye' }
 
@@ -94,6 +108,8 @@ export type NetHostEvent =
   | { type: 'request'; from: NetPerson; request: NetRequest }
   /** Un ospite vuole una faccia come immagine: la finestra la disegna e la rimanda (faceDone) */
   | { type: 'faceWanted'; id: number; key: string }
+  /** Un ospite indica un punto del tavolo */
+  | { type: 'point'; pointer: NetPointer }
 
 /** Il primo posto libero, se c'è; se no si guarda soltanto */
 export function freeRole(
@@ -234,6 +250,11 @@ export function parseRequest(v: unknown): NetRequest | null {
     return { kind: 'press', auto: r.auto, seat }
   }
   if (r.kind === 'undo') return { kind: 'undo' }
+  if (r.kind === 'point') {
+    const ok = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+    if (!ok(r.x) || !ok(r.y) || Math.abs(r.x) > 1e5 || Math.abs(r.y) > 1e5) return null
+    return { kind: 'point', x: r.x, y: r.y }
+  }
   if (r.kind === 'person') {
     const out: NetRequest = { kind: 'person' }
     if (typeof r.name === 'string') out.name = r.name
