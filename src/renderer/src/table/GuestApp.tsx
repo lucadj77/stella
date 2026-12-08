@@ -16,7 +16,7 @@ import { useRegisterFonts } from '../render/fonts'
 import { localizationOf, projectLanguages } from '../../../shared/model/language'
 import { useI18n } from '../i18n/context'
 import TableView from './TableView'
-import { PIECE_COLORS } from '../../../shared/table'
+import { PIECE_COLORS, SEAT_COLORS } from '../../../shared/table'
 import type { LoadedProject } from '../../../shared/project'
 import type { NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
 
@@ -84,12 +84,27 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
   const [lost, setLost] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [projectName, setProjectName] = useState('')
+  /** I colori che l'amministratore lascia scegliere, e quelli già presi */
+  const [palette, setPalette] = useState<string[]>(SEAT_COLORS)
+  const [taken, setTaken] = useState<string[]>([])
   const source = useRef<EventSource | null>(null)
 
   useEffect(() => {
     void fetch(`${host}/api/hello`)
       .then((r) => r.json())
-      .then((h) => setProjectName(String(h.project ?? '')))
+      .then((h) => {
+        setProjectName(String(h.project ?? ''))
+        const pal: string[] = Array.isArray(h.palette) && h.palette.length ? h.palette : SEAT_COLORS
+        const used: string[] = Array.isArray(h.taken) ? h.taken : []
+        setPalette(pal)
+        setTaken(used)
+        // un colore fuori dalla tavolozza o già preso diventa il primo libero
+        setMe((m) =>
+          pal.includes(m.color) && (!used.includes(m.color) || m.id)
+            ? m
+            : { ...m, color: pal.find((c) => !used.includes(c)) ?? pal[0] }
+        )
+      })
       .catch(() => undefined)
     return () => source.current?.close()
   }, [host])
@@ -201,12 +216,13 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
       <div>
         {t('table.guest.color')}
         <div className="guest-colors">
-          {PIECE_COLORS.slice(0, -2).map((c) => (
+          {palette.map((c) => (
             <button
               key={c}
               type="button"
               aria-label={c}
               aria-pressed={me.color === c}
+              disabled={taken.includes(c) && me.color !== c}
               style={{ background: c }}
               onClick={() => setMe({ ...me, color: c })}
             />

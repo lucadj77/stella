@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { schemaSource, splitComment } from '../tableSchema'
-import { tableFileSchema } from '../../renderer/src/table/start'
+import { parseTableSchema, schemaSource, splitComment } from '../tableSchema'
+
+const tableFileSchema = (text: string): ReturnType<typeof parseTableSchema> => {
+  const lines = text.split('\n')
+  const starts: number[] = []
+  let at = 0
+  for (const l of lines) {
+    starts.push(at)
+    at += l.length + 1
+  }
+  return parseTableSchema(lines, starts)
+}
 
 const TEXT = `# Rising Stars: 2-4 giocatori
 players 2-4

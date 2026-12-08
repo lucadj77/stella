@@ -68,6 +68,7 @@ import {
   NOTE_MIN,
   PIECE_COLOR_NAMES,
   PIECE_COLORS,
+  SEAT_COLORS,
   type TableAction,
   type TableActionBody,
   type TableCard,
@@ -586,8 +587,17 @@ export default function TableView({
   /** Il nome di un giocatore: quello scelto, se no «Giocatore N» */
   const seatName = (n: number): string => seats[n]?.name?.trim() || t('table.seat', { n: n + 1 })
   /** Il colore di un giocatore: quello scelto, se no uno della tavolozza */
-  const seatColor = (n: number): string =>
-    seats[n]?.color || PIECE_COLORS[n % (PIECE_COLORS.length - 2)]
+  /** I colori che si propongono ai giocatori: li decide l'amministratore, restano per la volta dopo */
+  const [palette, setPalette] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('stella.tablePalette') ?? 'null')
+      return Array.isArray(v) && v.length ? v : SEAT_COLORS
+    } catch {
+      return SEAT_COLORS
+    }
+  })
+  useEffect(() => localStorage.setItem('stella.tablePalette', JSON.stringify(palette)), [palette])
+  const seatColor = (n: number): string => seats[n]?.color || palette[n % palette.length]
   // cambia solo con i nomi: le aree si chiamano come i giocatori
   const seatKey = seats.map((x) => x.name).join('\n')
   const setSeatField = (n: number, field: 'name' | 'color', value: string): void =>
@@ -999,6 +1009,7 @@ export default function TableView({
         name: seatName(n),
         color: seatColor(n)
       })),
+      palette,
       start,
       actions
     })
@@ -3940,20 +3951,78 @@ export default function TableView({
               {Array.from({ length: players }, (_, k) => (
                 <div key={k} className="table-seats-row">
                   <input
-                    type="color"
-                    value={seatColor(k)}
-                    onChange={(e) => setSeatField(k, 'color', e.target.value)}
-                    aria-label={t('table.seatColor', { n: k + 1 })}
-                  />
-                  <input
                     type="text"
                     value={seats[k]?.name ?? ''}
                     placeholder={t('table.seat', { n: k + 1 })}
                     onChange={(e) => setSeatField(k, 'name', e.target.value)}
                     aria-label={t('table.seatName', { n: k + 1 })}
                   />
+                  <span className="table-swatches" aria-label={t('table.seatColor', { n: k + 1 })}>
+                    {palette.map((c) => {
+                      const other = Array.from({ length: players }, (_, j) => j).some(
+                        (j) => j !== k && seatColor(j) === c
+                      )
+                      return (
+                        <button
+                          key={c}
+                          className="table-swatch"
+                          style={{ background: c }}
+                          aria-pressed={seatColor(k) === c}
+                          title={other ? t('table.colorTaken') : c}
+                          disabled={other}
+                          onClick={() => setSeatField(k, 'color', c)}
+                        />
+                      )
+                    })}
+                    {/* un colore fuori dalla tavolozza, solo per questo posto */}
+                    <label
+                      className={`table-swatch custom${palette.includes(seatColor(k)) ? '' : ' on'}`}
+                      title={t('table.colorCustom')}
+                      style={
+                        palette.includes(seatColor(k)) ? undefined : { background: seatColor(k) }
+                      }
+                    >
+                      <input
+                        type="color"
+                        value={seatColor(k)}
+                        onChange={(e) => setSeatField(k, 'color', e.target.value)}
+                      />
+                    </label>
+                  </span>
                 </div>
               ))}
+              <div className="table-palette">
+                <strong>{t('table.palette')}</strong>
+                <span className="muted">{t('table.paletteHint')}</span>
+                <span className="table-swatches">
+                  {palette.map((c) => (
+                    <button
+                      key={c}
+                      className="table-swatch removable"
+                      style={{ background: c }}
+                      title={t('table.paletteRemove')}
+                      disabled={palette.length <= 2}
+                      onClick={() => setPalette(palette.filter((x) => x !== c))}
+                    />
+                  ))}
+                  <label className="table-swatch custom" title={t('table.paletteAdd')}>
+                    <input
+                      type="color"
+                      value="#888888"
+                      onChange={(e) => {
+                        const c = e.target.value.toLowerCase()
+                        if (!palette.includes(c)) setPalette([...palette, c])
+                      }}
+                    />
+                  </label>
+                  <button
+                    onClick={() => setPalette(SEAT_COLORS)}
+                    disabled={palette.join() === SEAT_COLORS.join()}
+                  >
+                    {t('table.paletteReset')}
+                  </button>
+                </span>
+              </div>
             </div>
           </details>
         )}

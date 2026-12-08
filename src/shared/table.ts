@@ -30,6 +30,20 @@ export const PIECE_COLORS = [
   '#f4f4f4'
 ]
 
+/** I colori che si propongono ai giocatori, finché l'amministratore non ne sceglie altri */
+export const SEAT_COLORS = [
+  '#d64541',
+  '#2f6fde',
+  '#2e9e5b',
+  '#f2c230',
+  '#ef7d2d',
+  '#8e5bc8',
+  '#1fa3a3',
+  '#e05a9c',
+  '#8d6e4f',
+  '#6b7380'
+]
+
 /** Il nome di ogni colore della tavolozza, per i testi */
 export const PIECE_COLOR_NAMES: Record<string, string> = {
   '#d64541': 'red',

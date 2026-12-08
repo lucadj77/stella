@@ -158,7 +158,14 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       return
     }
     if (path === '/api/hello' && req.method === 'GET') {
-      json(res, 200, { stella: 'table', project: opts.projectName, hasGame: !!game })
+      json(res, 200, {
+        stella: 'table',
+        project: opts.projectName,
+        hasGame: !!game,
+        palette: game?.palette ?? null,
+        // i colori già presi da chi è dentro
+        taken: people.map((p) => p.color)
+      })
       return
     }
     if (path === '/api/project.zip' && req.method === 'GET') {
@@ -169,7 +176,7 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     }
     if (path === '/api/join' && req.method === 'POST') {
       const body = (await readBody(req)) as { id?: string; name?: unknown; color?: unknown } | null
-      const r = joinPerson(people, players(), body ?? {}, () => randomUUID())
+      const r = joinPerson(people, players(), body ?? {}, () => randomUUID(), game?.palette)
       people = r.people
       peopleChanged()
       json(res, 200, { person: r.person })

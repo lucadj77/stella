@@ -27,6 +27,8 @@ export interface NetGame {
   table: string
   players: number
   seats: { name: string; color: string }[]
+  /** I colori fra cui sceglie chi entra (li decide l'amministratore) */
+  palette?: string[]
   start: TableState
   actions: TableAction[]
 }
@@ -79,12 +81,18 @@ export function joinPerson(
   people: NetPerson[],
   players: number,
   ask: { id?: string; name?: unknown; color?: unknown },
-  newId: () => string
+  newId: () => string,
+  /** Con una tavolozza, un colore fuori da lei diventa il primo libero */
+  palette?: string[]
 ): { people: NetPerson[]; person: NetPerson } {
   const old = ask.id ? people.find((p) => p.id === ask.id) : undefined
   const name = clean(ask.name, 40) || old?.name || 'Guest'
-  const color =
+  let color =
     typeof ask.color === 'string' && COLOR.test(ask.color) ? ask.color : (old?.color ?? '#2f6fde')
+  if (palette?.length && !palette.includes(color.toLowerCase())) {
+    const taken = new Set(people.filter((p) => p.id !== old?.id).map((p) => p.color))
+    color = palette.find((c) => !taken.has(c)) ?? palette[0]
+  }
   if (old) {
     const person = { ...old, name, color, online: true }
     return { people: people.map((p) => (p.id === old.id ? person : p)), person }
