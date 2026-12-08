@@ -5206,7 +5206,16 @@ export default function TableView({
                       {layers.bg.map(drawLayer)}
                       {layout?.frames.map((f, i) => (
                         <g key={i} className="table-frame">
-                          <rect x={f.x} y={f.y} width={f.w} height={f.h} rx={4} />
+                          {/* le aree dei giocatori hanno il bordo del loro colore */}
+                          <rect
+                            x={f.x}
+                            y={f.y}
+                            width={f.w}
+                            height={f.h}
+                            rx={4}
+                            className={f.seat !== null ? 'seat' : undefined}
+                            style={f.seat !== null ? { stroke: seatColor(f.seat) } : undefined}
+                          />
                           {f.grid?.show && f.origin && (
                             <>
                               <clipPath id={`table-grid-${i}`}>

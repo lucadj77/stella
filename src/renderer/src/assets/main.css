@@ -11157,6 +11157,9 @@ button.wide {
   stroke: rgb(0 0 0 / 22%);
   stroke-width: 0.4;
 }
+.table-frame rect.seat {
+  stroke-width: 1.6;
+}
 
 /* scritte sul piano: scure su un piano chiaro, chiare su uno scuro; senza un colore scelto il
    piano segue il tema dell'app (il colore scelto imposta --table-label sul posto) */
