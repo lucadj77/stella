@@ -1059,15 +1059,17 @@ export default function TableView({
   const [tunnelBusy, setTunnelBusy] = useState(false)
   /** Il codice per entrare della partita aperta, da dire a chi gioca */
   const [netPin, setNetPin] = useState('')
-  const startHosting = async (pin = ''): Promise<void> => {
+  const startHosting = async (pin = ''): Promise<boolean> => {
     setNetError(null)
     try {
       const info = await window.api.tableNetStart(project.file.name, pin)
       setNetPin(pin)
       setHosting(info)
       setNetPeople(info.people)
+      return true
     } catch (e) {
       setNetError(String((e as Error)?.message ?? e))
+      return false
     }
   }
   /**
@@ -1107,7 +1109,9 @@ export default function TableView({
     })
   }
   /** Apre la partita in rete come impostata: i posti dell'host e dei bot, poi quelli liberi */
-  const startNetGame = async (): Promise<void> => {
+  /** Dove sono gli altri giocatori: nella stessa rete (Wi-Fi) o su Internet (link pubblico) */
+  const [netWhere, setNetWhere] = useState<'lan' | 'internet'>('lan')
+  const startNetGame = async (where: 'lan' | 'internet'): Promise<void> => {
     const n = setup.players
     const held = [
       ...(setup.me ? [{ name: setup.name.trim(), color: setup.color, who: 'host' as const }] : []),
@@ -1129,14 +1133,19 @@ export default function TableView({
     setRole(setup.me ? 0 : 'admin')
     setNetSetup(null)
     newGame(game.source, n)
-    await startHosting(setup.pin.trim())
+    setNetWhere(where)
+    const pin = setup.pin.trim()
+    if (!(await startHosting(pin))) return
+    // per Internet si apre subito il link pubblico; chi ci ripensa chiude la partita
+    if (where === 'internet' && !(await openPublic(pin))) await stopHosting()
   }
   const stopHosting = async (): Promise<void> => {
     await window.api.tableNetStop()
     setHosting(null)
     setNetPeople([])
   }
-  const openPublic = async (): Promise<void> => {
+  /** Apre il link pubblico (dopo l'avviso); false = non aperto o annullato */
+  const openPublic = async (pin = netPin): Promise<boolean> => {
     setNetError(null)
     // prima di aprire il computer a internet si dice cosa succede
     const have = await window.api.tableNetHasTunnel().catch(() => false)
@@ -1144,7 +1153,7 @@ export default function TableView({
       title: t('table.net.publicWarn.title'),
       message: [
         t('table.net.publicWarn.what'),
-        t(netPin ? 'table.net.publicWarn.pin' : 'table.net.publicWarn.noPin'),
+        t(pin ? 'table.net.publicWarn.pin' : 'table.net.publicWarn.noPin'),
         t('table.net.publicWarn.cloudflare'),
         t('table.net.publicWarn.files'),
         ...(have ? [] : [t('table.net.publicWarn.download')])
@@ -1152,11 +1161,12 @@ export default function TableView({
       ok: t(have ? 'table.net.publicWarn.ok' : 'table.net.publicWarn.okDownload'),
       cancel: t('dialog.cancel')
     })
-    if (!ok) return
+    if (!ok) return false
     setTunnelBusy(true)
     try {
       const url = await window.api.tableNetTunnel()
       setHosting((h) => h && { ...h, tunnel: url })
+      return true
     } catch (e) {
       const m = String((e as Error)?.message ?? e)
       setNetError(
@@ -1166,6 +1176,7 @@ export default function TableView({
             ? t('table.net.noCloudflared')
             : m
       )
+      return false
     } finally {
       setTunnelBusy(false)
     }
@@ -4749,45 +4760,58 @@ export default function TableView({
                 })}
                 {actions.length > 0 && ` ${t('table.net.setup.restart')}`}
               </p>
-              <button className="primary" onClick={() => void startNetGame()}>
-                {t('table.net.start')}
-              </button>
+              <p>{t('table.net.where')}</p>
+              <div className="table-net-where">
+                <button className="primary" onClick={() => void startNetGame('lan')}>
+                  {t('table.net.startLan')}
+                </button>
+                <button className="primary" onClick={() => void startNetGame('internet')}>
+                  {t('table.net.startInternet')}
+                </button>
+              </div>
             </>
           ) : (
             <>
-              <p className="muted">{t('table.net.links')}</p>
+              <p className="muted">
+                {t(netWhere === 'internet' ? 'table.net.linksInternet' : 'table.net.linksLan')}
+              </p>
               {netPin && (
                 <p>
                   {t('table.net.pinIs')} <code className="table-net-pincode">{netPin}</code>
                 </p>
               )}
               <ul className="table-net-links">
-                {[...(hosting.tunnel ? [hosting.tunnel] : []), ...hosting.lan, hosting.local].map(
-                  (addr) => {
-                    const link = guestLink(addr, hosting.servesPage)
-                    return (
-                      <li key={addr}>
-                        <code>{link}</code>
-                        <button
-                          className={copiedLink === link ? 'active' : undefined}
-                          onClick={() =>
-                            void navigator.clipboard.writeText(link).then(() => {
-                              setCopiedLink(link)
-                              window.setTimeout(
-                                () => setCopiedLink((c) => (c === link ? null : c)),
-                                2000
-                              )
-                            })
-                          }
-                        >
-                          {copiedLink === link ? `✓ ${t('table.net.copied')}` : t('table.net.copy')}
-                        </button>
-                      </li>
-                    )
-                  }
-                )}
+                {(netWhere === 'internet'
+                  ? hosting.tunnel
+                    ? [hosting.tunnel]
+                    : []
+                  : hosting.lan.length
+                    ? hosting.lan
+                    : [hosting.local]
+                ).map((addr) => {
+                  const link = guestLink(addr, hosting.servesPage)
+                  return (
+                    <li key={addr}>
+                      <code>{link}</code>
+                      <button
+                        className={copiedLink === link ? 'active' : undefined}
+                        onClick={() =>
+                          void navigator.clipboard.writeText(link).then(() => {
+                            setCopiedLink(link)
+                            window.setTimeout(
+                              () => setCopiedLink((c) => (c === link ? null : c)),
+                              2000
+                            )
+                          })
+                        }
+                      >
+                        {copiedLink === link ? `✓ ${t('table.net.copied')}` : t('table.net.copy')}
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
-              {!hosting.tunnel && (
+              {netWhere === 'internet' && !hosting.tunnel && (
                 <button disabled={tunnelBusy} onClick={() => void openPublic()}>
                   {tunnelBusy ? t('table.net.opening') : t('table.net.public')}
                 </button>

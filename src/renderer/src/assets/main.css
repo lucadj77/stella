@@ -12453,3 +12453,8 @@ button.wide {
   font-size: 1.2em;
   letter-spacing: 0.1em;
 }
+.table-net-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
