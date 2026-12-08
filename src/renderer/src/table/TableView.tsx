@@ -3787,13 +3787,23 @@ export default function TableView({
   const lastChosen = selected[selected.length - 1]
   useLayoutEffect(() => {
     const el = lastChosen
-      ? document.querySelector(`.table-stage [data-piece="${CSS.escape(lastChosen)}"]`)
+      ? document.querySelector(
+          `.table-stage [data-piece="${CSS.escape(lastChosen)}"], [data-hand-piece="${CSS.escape(lastChosen)}"]`
+        )
       : null
     const r = el?.getBoundingClientRect()
     const next = r && r.width ? { x: Math.round(r.right + 4), y: Math.round(r.top - 4) } : null
     // eslint-disable-next-line react-hooks/set-state-in-effect -- posizione misurata nel DOM
     setDotAt((cur) => (cur?.x === next?.x && cur?.y === next?.y ? cur : next))
-  }, [lastChosen, state, vbs, gesture])
+  }, [lastChosen, state, vbs, gesture, handH, handView])
+  // il menu resta dentro la finestra (vicino alla mano in basso si apre verso l'alto)
+  useLayoutEffect(() => {
+    const r = pieceMenu.current?.getBoundingClientRect()
+    if (!r || !menuAt) return
+    const x = Math.max(4, Math.min(menuAt.x, window.innerWidth - r.width - 4))
+    const y = Math.max(4, Math.min(menuAt.y, window.innerHeight - r.height - 4))
+    if (x !== menuAt.x || y !== menuAt.y) setMenuAt({ x, y })
+  }, [menuAt])
   // tasto destro su un pezzo (senza trascinare: trascinare col destro sposta la vista)
   useEffect(() => {
     let down: { x: number; y: number; id: string } | null = null
@@ -3801,7 +3811,9 @@ export default function TableView({
       const target = e.target as Element
       if (menuAt && !pieceMenu.current?.contains(target)) setMenuAt(null)
       if (e.button !== 2) return
-      const id = target.closest?.('.table-stage [data-piece]')?.getAttribute('data-piece')
+      // un pezzo sul tavolo o una carta della propria mano
+      const el = target.closest?.('.table-stage [data-piece], [data-hand-piece]')
+      const id = el?.getAttribute('data-piece') ?? el?.getAttribute('data-hand-piece')
       down = id ? { x: e.clientX, y: e.clientY, id } : null
     }
     const onUp = (e: PointerEvent): void => {
@@ -3830,6 +3842,7 @@ export default function TableView({
 
   // ——— comandi: sull'oggetto sotto il puntatore se non è nella selezione, se no sulla selezione ———
   const chosen = state ? state.pieces.filter((p) => selected.includes(p.id)) : []
+  const chosenInHand = chosen.length > 0 && chosen.every((p) => p.zone)
   const targets = (): TablePiece[] => {
     const h = state && hovered ? pieceById(state, hovered) : undefined
     return h && !selected.includes(h.id) ? [h] : chosen
@@ -4659,6 +4672,7 @@ export default function TableView({
               </>
             )}
             {chosen.length === 1 &&
+              !chosenInHand &&
               (chosen[0].kind === 'deck' ||
                 chosen[0].kind === 'card' ||
                 chosen[0].kind === 'supply') && (
@@ -4720,24 +4734,35 @@ export default function TableView({
                 </button>
               </>
             )}
-            {chosen.filter((p) => p.kind !== 'supply').length > 1 && (
+            {/* carte della mano: si posano al centro del tavolo che si vede */}
+            {chosenInHand && (
+              <button onClick={() => playFromHand(chosen[0], { x: view.cx, y: view.cy })}>
+                <TableIcon n="take" />
+                {t('table.hand.play')}
+              </button>
+            )}
+            {!chosenInHand && chosen.filter((p) => p.kind !== 'supply').length > 1 && (
               <button onClick={() => group(chosen)} title={t('table.groupHint')}>
                 <TableIcon n="group" />
                 {t('table.group')}
               </button>
             )}
-            <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
-              <TableIcon n={chosen.every((p) => p.locked) ? 'unlock' : 'lock'} />
-              {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
-            </button>
-            <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
-              <TableIcon n="raise" />
-              {t('table.raise')}
-            </button>
-            <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
-              <TableIcon n="lower" />
-              {t('table.lower')}
-            </button>
+            {!chosenInHand && (
+              <>
+                <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
+                  <TableIcon n={chosen.every((p) => p.locked) ? 'unlock' : 'lock'} />
+                  {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
+                </button>
+                <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
+                  <TableIcon n="raise" />
+                  {t('table.raise')}
+                </button>
+                <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
+                  <TableIcon n="lower" />
+                  {t('table.lower')}
+                </button>
+              </>
+            )}
             <button onClick={() => remove(chosen)} title={t('table.removeHint')}>
               <TableIcon n="remove" />
               {t('table.remove')}

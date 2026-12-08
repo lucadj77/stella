@@ -5077,6 +5077,7 @@ export const it: Record<MessageKey, string> = {
   'table.net.linksInternet': "Manda questo link agli altri giocatori: funziona da ovunque, finché non chiudi la partita.",
   'table.phone.table': 'Tavolo',
   'table.hand.tapToPlay': 'Tocca il tavolo dove posare la carta scelta',
+  'table.hand.play': 'Posa sul tavolo',
   'table.mobileSide': 'Pannello',
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',

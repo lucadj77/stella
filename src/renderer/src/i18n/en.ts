@@ -5015,6 +5015,7 @@ export const en = {
   'table.net.linksInternet': "Send this link to the other players: it works from anywhere, until you stop the game.",
   'table.phone.table': 'Table',
   'table.hand.tapToPlay': 'Tap the table where to put the chosen card',
+  'table.hand.play': 'Play on the table',
   'table.mobileSide': 'Panel',
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',
