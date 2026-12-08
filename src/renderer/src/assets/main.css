@@ -12371,3 +12371,43 @@ button.wide {
     transition: none;
   }
 }
+
+/* dove va la carta trascinata nella mano */
+.table-hand-caret {
+  flex: none;
+  align-self: stretch;
+  width: 4px;
+  margin: 0 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+/* su macOS le barre si nascondono: qui restano sempre visibili */
+.table-hand-cards::-webkit-scrollbar {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+}
+
+.table-hand-cards::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text, #333) 35%, transparent);
+}
+
+.table-hand-cards::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--text, #333) 8%, transparent);
+}
+
+.table-hand-band {
+  position: fixed;
+  z-index: 30;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  pointer-events: none;
+}
+
+.table-hand-cards {
+  /* spazio vuoto dove partire con il riquadro di scelta */
+  padding-right: 40px;
+}

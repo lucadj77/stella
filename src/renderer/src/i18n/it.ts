@@ -5038,6 +5038,7 @@ export const it: Record<MessageKey, string> = {
   'table.guest.seatTaken': "preso da {name}",
   'table.guest.seatHost': "chi ospita",
   'table.guest.seatBot': "un bot",
+  'table.net.copied': "Copiato",
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',
   'table.flow.subject.empty': 'è vuoto',

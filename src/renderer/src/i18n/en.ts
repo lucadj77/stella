@@ -4976,6 +4976,7 @@ export const en = {
   'table.guest.seatTaken': "taken by {name}",
   'table.guest.seatHost': "the host",
   'table.guest.seatBot': "a bot",
+  'table.net.copied': "Copied",
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',
   'table.flow.subject.empty': 'is empty',

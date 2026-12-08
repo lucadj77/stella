@@ -976,6 +976,8 @@ export default function TableView({
   // ——— il tavolo in rete: questo computer fa da host ———
   const [hosting, setHosting] = useState<TableNetInfo | null>(null)
   const [netPeople, setNetPeople] = useState<NetPerson[]>([])
+  /** Il link appena copiato, per dirlo sul pulsante */
+  const [copiedLink, setCopiedLink] = useState<string | null>(null)
   /** I posti che l'host tiene per sé o per un bot: chi entra non li prende */
   const [reserved, setReserved] = useState<Reserved>({})
   /** Chi tiene un posto: l'host, un bot, un ospite (id) o nessuno */
@@ -2263,6 +2265,52 @@ export default function TableView({
   )
   /** Una carta trascinata sta sopra la mano */
   const [handHot, setHandHot] = useState(false)
+  /** L'ultima carta della mano cliccata: da lei parte la scelta di un intervallo (⌥/Alt+clic) */
+  const handAnchor = useRef<string | null>(null)
+  /** Il riquadro che si trascina sullo spazio vuoto della mano per scegliere più carte */
+  const [handBand, setHandBand] = useState<{
+    x0: number
+    y0: number
+    x1: number
+    y1: number
+  } | null>(null)
+  const startHandBand = (e: React.PointerEvent): void => {
+    if (e.button !== 0 || (e.target as Element).closest('[data-hand-piece]')) return
+    e.preventDefault()
+    const x0 = e.clientX
+    const y0 = e.clientY
+    const add = e.metaKey || e.ctrlKey
+    let band = { x0, y0, x1: x0, y1: y0 }
+    const move = (ev: PointerEvent): void => {
+      band = { x0, y0, x1: ev.clientX, y1: ev.clientY }
+      setHandBand(band)
+    }
+    const up = (): void => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      setHandBand(null)
+      const l = Math.min(band.x0, band.x1)
+      const r = Math.max(band.x0, band.x1)
+      const t0 = Math.min(band.y0, band.y1)
+      const b = Math.max(band.y0, band.y1)
+      // un clic sul vuoto toglie la scelta
+      if (r - l < 3 && b - t0 < 3) {
+        if (!add) setSelected([])
+        return
+      }
+      const ids = [...(handRef.current?.querySelectorAll<SVGElement>('[data-hand-piece]') ?? [])]
+        .filter((el) => {
+          const q = el.getBoundingClientRect()
+          return q.right > l && q.left < r && q.bottom > t0 && q.top < b
+        })
+        .map((el) => el.dataset.handPiece!)
+      setSelected((s) => (add ? [...new Set([...s, ...ids])] : ids))
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+  }
+  /** Dove andrebbe nella mano la carta trascinata: il posto tra quelle che restano */
+  const [handDrop, setHandDrop] = useState<number | null>(null)
   const hand = seatHands[Math.min(handTab, seatHands.length - 1)] ?? null
   /** La linguetta di una mano sotto il puntatore: una carta lasciata lì passa in quella mano */
   const [tabHot, setTabHot] = useState<string | null>(null)
@@ -2305,7 +2353,9 @@ export default function TableView({
       if (!started && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return
       started = true
       setOutDrag({ ...ghost, x: ev.clientX, y: ev.clientY })
-      setHandHot(overHand(ev.clientX, ev.clientY))
+      const inHand = overHand(ev.clientX, ev.clientY)
+      setHandHot(inHand)
+      setHandDrop(inHand && toHand ? handIndex(ev.clientX, ev.clientY, ghost.id) : null)
       setGiveHot(ghost.id ? otherHandAt(toTable(ev.clientX, ev.clientY)) : null)
       setTabHot(ghost.id ? tabAt(ev.clientX, ev.clientY) : null)
     }
@@ -2314,6 +2364,7 @@ export default function TableView({
       window.removeEventListener('pointerup', up)
       setOutDrag(null)
       setHandHot(false)
+      setHandDrop(null)
       setGiveHot(null)
       setTabHot(null)
       if (!started) {
@@ -2326,7 +2377,7 @@ export default function TableView({
         return
       }
       if (overHand(ev.clientX, ev.clientY)) {
-        toHand?.(handIndex(ev.clientX, ghost.id))
+        toHand?.(handIndex(ev.clientX, ev.clientY, ghost.id))
         return
       }
       const r = panesBox.current?.getBoundingClientRect()
@@ -2463,7 +2514,21 @@ export default function TableView({
         }
       },
       (ev) => {
-        // clic: sceglie la carta; con ⌘/Ctrl la aggiunge o la toglie dalla scelta (⇧ fa sbirciare)
+        // clic: sceglie la carta; con ⌘/Ctrl la aggiunge o la toglie dalla scelta; con ⌥/Alt
+        // sceglie tutte quelle tra l'ultima cliccata e questa (⇧ serve a sbirciare)
+        const anchor = handAnchor.current
+        handAnchor.current = p.id
+        if (ev.altKey && anchor) {
+          const ids = handCards.map((c) => c.id)
+          const a = ids.indexOf(anchor)
+          const b = ids.indexOf(p.id)
+          if (a >= 0 && b >= 0) {
+            const range = ids.slice(Math.min(a, b), Math.max(a, b) + 1)
+            setSelected((s) => (ev.metaKey || ev.ctrlKey ? [...new Set([...s, ...range])] : range))
+            handAnchor.current = anchor
+            return
+          }
+        }
         if (ev.metaKey || ev.ctrlKey)
           setSelected((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))
         else setSelected((s) => (s.length === 1 && s[0] === p.id ? [] : [p.id]))
@@ -2868,15 +2933,22 @@ export default function TableView({
     return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
   }
   /** Il posto nella mano dove cade una carta lasciata in x: prima della prima carta più a destra */
-  const handIndex = (x: number, skip?: string): number => {
+  /**
+   * Il posto nella mano sotto il puntatore: le carte prima di lui sono quelle delle file sopra e,
+   * nella sua fila, quelle a sinistra (della parte che si vede, se le carte si coprono)
+   */
+  const handIndex = (x: number, y: number, skip?: string): number => {
     const cards = [...(handRef.current?.querySelectorAll<SVGElement>('[data-hand-piece]') ?? [])]
     // le carte che si spostano insieme a quella presa non contano
     const moving = skip && selected.includes(skip) ? [...selected] : skip ? [skip] : []
+    const seen = 1 - handView.overlap / 100
     return cards
       .filter((el) => !moving.includes(el.dataset.handPiece ?? ''))
       .filter((el) => {
         const r = el.getBoundingClientRect()
-        return r.left + r.width / 2 < x
+        if (r.bottom < y) return true
+        if (r.top > y) return false
+        return r.left + (r.width * seen) / 2 < x
       }).length
   }
   const onPointerUp = (e: React.PointerEvent): void => {
@@ -2911,7 +2983,7 @@ export default function TableView({
       overHand(e.clientX, e.clientY)
     ) {
       // nella mano vanno le carte sole; mazzi e riserve restano dove sono
-      let index = handIndex(e.clientX)
+      let index = handIndex(e.clientX, e.clientY)
       for (const id of gesture.ids)
         if (pieceById(state, id)?.kind === 'card')
           act({ type: 'stow', id, zone: hand.zone, index: index++ })
@@ -3938,6 +4010,12 @@ export default function TableView({
   const peekSize = peekCard ? pieceSize(peekCard, sets, templates) : null
 
   // le richieste degli ospiti (qui in fondo: usano undo e runChain)
+  /** Le carte della mano che si stanno trascinando */
+  const draggedHand = outDrag?.id
+    ? outDrag.more && selected.includes(outDrag.id)
+      ? selected
+      : [outDrag.id]
+    : []
   // tolti i posti liberi la partita riparte con meno posti: allora si inizia davvero
   const startPending = useEffectEvent((): void => {
     const pending = startAfter.current
@@ -4371,8 +4449,19 @@ export default function TableView({
                     return (
                       <li key={addr}>
                         <code>{link}</code>
-                        <button onClick={() => void navigator.clipboard.writeText(link)}>
-                          {t('table.net.copy')}
+                        <button
+                          className={copiedLink === link ? 'active' : undefined}
+                          onClick={() =>
+                            void navigator.clipboard.writeText(link).then(() => {
+                              setCopiedLink(link)
+                              window.setTimeout(
+                                () => setCopiedLink((c) => (c === link ? null : c)),
+                                2000
+                              )
+                            })
+                          }
+                        >
+                          {copiedLink === link ? `✓ ${t('table.net.copied')}` : t('table.net.copy')}
                         </button>
                       </li>
                     )
@@ -5271,7 +5360,19 @@ export default function TableView({
               <div
                 className={`table-hand-cards${handView.layout === 'wrap' ? ' wrap' : ''}`}
                 style={{ gap: handView.overlap ? 0 : undefined }}
+                onPointerDown={startHandBand}
               >
+                {handBand && (
+                  <div
+                    className="table-hand-band"
+                    style={{
+                      left: Math.min(handBand.x0, handBand.x1),
+                      top: Math.min(handBand.y0, handBand.y1),
+                      width: Math.abs(handBand.x1 - handBand.x0),
+                      height: Math.abs(handBand.y1 - handBand.y0)
+                    }}
+                  />
+                )}
                 {handCards.length === 0 && <span className="muted">{t('table.handEmpty')}</span>}
                 {handCards.map((p, k) => {
                   const c = topCard(p)
@@ -5285,9 +5386,16 @@ export default function TableView({
                     k === 0 ||
                     (handView.layout === 'wrap' && handView.perRow > 0 && k % handView.perRow === 0)
                   const cover = lineStart ? 0 : ((handH * bw) / bh) * (handView.overlap / 100)
+                  // il segno di dove va la carta trascinata, contando solo quelle che restano
+                  const still = handCards
+                    .slice(0, k)
+                    .filter((c) => !draggedHand.includes(c.id)).length
+                  const caret =
+                    handDrop !== null && handDrop === still && !draggedHand.includes(p.id)
                   return (
                     <Fragment key={p.id}>
                       {lineStart && k > 0 && <span className="table-hand-break" />}
+                      {caret && <span className="table-hand-caret" />}
                       <svg
                         className={[
                           'table-hand-card',
@@ -5328,6 +5436,10 @@ export default function TableView({
                     </Fragment>
                   )
                 })}
+                {handDrop !== null &&
+                  handDrop >= handCards.filter((c) => !draggedHand.includes(c.id)).length && (
+                    <span className="table-hand-caret" />
+                  )}
               </div>
             </div>
           )}

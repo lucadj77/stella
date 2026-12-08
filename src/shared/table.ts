@@ -841,7 +841,12 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
     case 'flip':
       if (!cardLike(p)) return s
       // girare una pila la capovolge: la carta in fondo va in cima
-      return place(s, { ...p, faceUp: !p.faceUp, cards: [...p.cards].reverse() })
+      {
+        const q = { ...p, faceUp: !p.faceUp, cards: [...p.cards].reverse() }
+        // in mano la carta resta al suo posto
+        if (p.zone) return { ...s, pieces: s.pieces.map((x) => (x.id === p.id ? q : x)) }
+        return place(s, q)
+      }
     case 'rotate': {
       const q = { ...p, rotate: (((p.rotate + a.deg) % 360) + 360) % 360 }
       // in mano la carta resta al suo posto
