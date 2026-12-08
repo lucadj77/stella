@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { backRows, viewState, type ViewInfo } from '../tableFilter'
+import type { TablePiece, TableState } from '../table'
+import type { Template } from '../model/template'
+
+const piece = (p: Partial<TablePiece> & { id: string }): TablePiece => ({
+  kind: 'card',
+  cards: [{ set: 'Carte', row: 3 }],
+  x: 0,
+  y: 0,
+  w: 10,
+  h: 10,
+  rotate: 0,
+  faceUp: false,
+  ...p
+})
+
+const info: ViewInfo = {
+  frames: [
+    { x: 100, y: 0, w: 50, h: 50, seat: 1, hidden: 'private:2:1' },
+    { x: 0, y: 100, w: 50, h: 50, seat: 0 }
+  ],
+  hands: [
+    { seat: 0, zone: 'hand:0:Mano', others: 'back' },
+    { seat: 1, zone: 'hand:1:Mano', others: 'back' },
+    { seat: 1, zone: 'hand:1:Obiettivi', others: 'front' }
+  ],
+  backOf: (c) => ({ set: c.set, row: 1 })
+}
+
+const state: TableState = {
+  nextId: 10,
+  pieces: [
+    piece({ id: 'coperta' }),
+    piece({ id: 'scoperta', faceUp: true }),
+    piece({
+      id: 'mazzo',
+      kind: 'deck',
+      faceUp: true,
+      cards: [
+        { set: 'Carte', row: 4 },
+        { set: 'Carte', row: 5 }
+      ]
+    }),
+    piece({ id: 'mano0', zone: 'hand:0:Mano', faceUp: true }),
+    piece({ id: 'mano1', zone: 'hand:1:Mano', faceUp: true }),
+    piece({ id: 'obiettivo1', zone: 'hand:1:Obiettivi', faceUp: true }),
+    piece({ id: 'privata1', x: 120, y: 20, faceUp: true }),
+    piece({ id: 'sacchetto', kind: 'bag', cards: [{ set: '@cube:red', row: 1 }] })
+  ],
+  writes: { '2:1:g:1,1': 'segreto', '0:c:g:1,1': 'pubblico', 'card:privata1:x:0': 'nota' }
+}
+
+const ids = (s: TableState): string[] => s.pieces.map((p) => p.id)
+const card = (s: TableState, id: string): { set: string; row: number }[] =>
+  s.pieces.find((p) => p.id === id)!.cards
+
+describe('il tavolo come lo vede un posto', () => {
+  it("l'amministratore vede tutto", () => {
+    expect(viewState(state, 'admin', info)).toBe(state)
+  })
+
+  it('un giocatore non vede facce nascoste, mani altrui e aree private coperte', () => {
+    const v = viewState(state, 0, info)
+    expect(card(v, 'coperta')).toEqual([{ set: 'Carte', row: 1 }])
+    expect(card(v, 'scoperta')).toEqual([{ set: 'Carte', row: 3 }])
+    // del mazzo scoperto si vede solo la cima
+    expect(card(v, 'mazzo')).toEqual([
+      { set: 'Carte', row: 1 },
+      { set: 'Carte', row: 5 }
+    ])
+    expect(card(v, 'mano0')).toEqual([{ set: 'Carte', row: 3 }])
+    expect(card(v, 'mano1')).toEqual([{ set: 'Carte', row: 1 }])
+    // una mano con others=front si vede
+    expect(card(v, 'obiettivo1')).toEqual([{ set: 'Carte', row: 3 }])
+    expect(ids(v)).not.toContain('privata1')
+    expect(card(v, 'sacchetto')).toEqual([{ set: '@hidden', row: 0 }])
+    expect(v.writes).toEqual({ '0:c:g:1,1': 'pubblico' })
+  })
+
+  it("chi possiede l'area privata la vede, e tutti quando la mostra", () => {
+    expect(ids(viewState(state, 1, info))).toContain('privata1')
+    expect(card(viewState(state, 1, info), 'mano1')).toEqual([{ set: 'Carte', row: 3 }])
+    const shown = { ...state, revealed: ['private:2:1'] }
+    expect(ids(viewState(shown, 'observer', info))).toContain('privata1')
+  })
+
+  it('i retri uguali hanno la stessa riga', () => {
+    const t = {
+      kind: 'card',
+      front: [],
+      back: [{ type: 'text', name: 'livello', source: { kind: 'column', column: 'tipo' } }]
+    } as unknown as Template
+    const sheet = {
+      name: 'Carte',
+      headers: ['name', 'tipo'],
+      rows: [
+        ['A', 'oro'],
+        ['B', 'ferro'],
+        ['C', 'oro']
+      ]
+    }
+    expect(backRows(sheet, t)).toEqual([1, 2, 1])
+    expect(backRows(sheet, { ...t, back: [] })).toEqual([1, 1, 1])
+  })
+})

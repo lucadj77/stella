@@ -1,13 +1,15 @@
 // Il tavolo di gioco in rete (fase 4). Chi apre il tavolo in Stella fa da host: tiene la partita
 // (l'elenco delle mosse) e la manda a chi si collega dal browser; gli ospiti mandano all'host le
 // loro mosse, che l'host mette in fila, fa passare dalle automazioni e rimanda a tutti.
-// Il trasporto è HTTP semplice: gli aggiornamenti arrivano con Server-Sent Events (EventSource,
-// che si ricollega da solo), le richieste con POST. Niente dipendenze e passa dai tunnel.
+// Il trasporto è HTTP semplice: gli aggiornamenti arrivano con il long polling (la pagina chiede
+// «cosa c'è dopo», la risposta arriva appena c'è), le richieste con POST. Niente dipendenze e
+// passa dai tunnel.
 //
-// Prima versione: ogni ospite riceve tutta la partita e la sua finestra nasconde quello che il
-// suo posto non deve vedere (le mani degli altri, le aree coperte), come in Tabletop Simulator.
+// Ogni ospite riceve solo quello che il suo ruolo vede (tableFilter.ts): lo stato di adesso, già
+// filtrato, le righe del log e i punteggi, non l'inizio della partita e le mosse complete.
 
-import type { TableAction, TableActionBody, TableState } from './table'
+import type { TableAction, TableActionBody, TableCard, TableState } from './table'
+import type { ScoreSheet } from './tableScore'
 
 /** Il ruolo di chi è al tavolo: un posto (da 0), osservatore o amministratore */
 export type NetRole = 'admin' | 'observer' | number
@@ -31,9 +33,29 @@ export interface NetGame {
   palette?: string[]
   /** I posti tenuti dall'amministratore per sé o per un bot: chi entra non li prende */
   reserved?: Reserved
+  /** Con `view`: lo stato di adesso come lo vede chi riceve, non l'inizio */
   start: TableState
+  /** Con `view`: solo il capo di ogni mossa (chi, cosa, su quale pezzo) */
   actions: TableAction[]
+  /** La partita già filtrata per chi la riceve: `start` è lo stato attuale */
+  view?: true
+  /** Le righe del log come le vede chi riceve */
+  log?: NetLogLine[]
+  /** I punteggi, calcolati dall'host */
+  sheet?: ScoreSheet | null
 }
+
+/** Una riga del log per un ospite: la mossa (numero e chi) e il testo */
+export interface NetLogLine {
+  n: number
+  by?: string
+  /** Riga dei turni (senza il colore di chi muove) */
+  turn?: boolean
+  text: string
+}
+
+/** Quello che cambia da un ruolo all'altro */
+export type NetView = Required<Pick<NetGame, 'start' | 'actions' | 'log' | 'sheet'>>
 
 /** Posto (da 0) → chi lo tiene oltre agli ospiti: l'host stesso o un bot */
 export type Reserved = Record<number, 'host' | 'bot'>
@@ -53,6 +75,8 @@ export type NetEvent =
   | { type: 'game'; game: NetGame }
   | { type: 'people'; people: NetPerson[]; you?: NetPerson }
   | { type: 'notice'; text: string }
+  /** La faccia nascosta di un pezzo che chi riceve sta guardando (Maiusc) */
+  | { type: 'face'; id: string; card: TableCard }
   /** L'host ha chiuso il tavolo */
   | { type: 'bye' }
 

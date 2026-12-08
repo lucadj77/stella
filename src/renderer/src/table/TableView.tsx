@@ -31,8 +31,17 @@ import {
   type NetGame,
   type NetHostEvent,
   type NetPerson,
+  type NetRole,
+  type NetView,
   type Reserved
 } from '../../../shared/tableNet'
+import {
+  backRows,
+  coveredFrames,
+  viewKey,
+  viewState,
+  type ViewInfo
+} from '../../../shared/tableFilter'
 import type { TableNetInfo } from '../../../shared/api'
 import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
@@ -679,6 +688,8 @@ export default function TableView({
     [baseLayout, sets, game.seed, loadedStart, editing]
   )
   const [actions, setActions] = useState<TableAction[]>([])
+  /** L'ospite riceve dall'host lo stato già filtrato per il suo posto, non le mosse da rifare */
+  const guestView = !!guest?.game?.view
   // l'ospite segue la partita dell'host: tavolo, giocatori, posti, inizio e mosse
   const [seenGuestGame, setSeenGuestGame] = useState<NetGame | null>(null)
   if (guest?.game && seenGuestGame !== guest.game) {
@@ -697,11 +708,11 @@ export default function TableView({
   const state = useMemo(
     () =>
       start
-        ? editing
+        ? editing || guestView
           ? start
           : replayTable(start, replayAt === null ? actions : actions.slice(0, replayAt))
         : null,
-    [start, actions, editing, replayAt]
+    [start, actions, editing, replayAt, guestView]
   )
   /** Il tavolo con le aree com'è adesso: cresciute o spostate dalle mosse */
   const layout = useMemo(
@@ -1162,24 +1173,6 @@ export default function TableView({
   // chiudendo il tavolo si chiude anche la rete
   useEffect(() => () => void window.api.tableNetStop(), [])
   /** Le richieste degli ospiti: le mosse passano dalle automazioni come quelle dell'host */
-  // la partita va agli ospiti a ogni cambio
-  useEffect(() => {
-    if (!hosting || !start || source?.kind !== 'table' || editing) return
-    window.api.tableNetPublish({
-      table: source.doc,
-      players,
-      seats: Array.from({ length: players }, (_, n) => ({
-        name: seatName(n),
-        color: seatColor(n)
-      })),
-      // chi entra sceglie fra i colori dei posti (Nomi e colori), non fra tutta la tavolozza
-      palette: [...new Set(Array.from({ length: players }, (_, n) => seatColor(n).toLowerCase()))],
-      reserved,
-      start,
-      actions
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosting, start, actions, players, seats, source, editing])
   const newGame = (index = game.source, n = game.players): void => {
     undone.current = []
     setActions([])
@@ -1498,7 +1491,12 @@ export default function TableView({
         : null,
     [layout, scoreWorld, players]
   )
-  const sheet = useMemo(() => (state ? sheetOf(state) : null), [state, sheetOf])
+  const ownSheet = useMemo(
+    () => (state && !guestView ? sheetOf(state) : null),
+    [state, sheetOf, guestView]
+  )
+  // l'ospite non vede tutto il tavolo: i punteggi li calcola l'host
+  const sheet = guestView ? (guest?.game?.sheet ?? null) : ownSheet
   /** Il punteggio di un giocatore in uno stato: una riga del foglio o il totale */
   const scoreOf = (s: TableState, seatN: number, label?: string): number => {
     const sh = sheetOf(s)
@@ -1903,13 +1901,25 @@ export default function TableView({
     }
     return out
   }
-  const logEntries = useMemo(() => {
+  /**
+   * Le righe del log come le vede un ruolo: nelle aree private coperte per lui non si dice cosa
+   * succede, le note private le vedono chi le ha scritte (author) e gli amministratori
+   */
+  const buildLog = (
+    viewRole: NetRole,
+    author: string,
+    cov: { x: number; y: number; w: number; h: number }[]
+  ): { a: TableAction; text: string }[] => {
     if (!start) return []
+    const covAt = (x: number, y: number): boolean =>
+      cov.some((f) => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h)
+    const inCov = (p: TablePiece): boolean => !p.zone && covAt(p.x, p.y)
     /** Le righe del log, ognuna con la sua azione */
     const lines: { a: TableAction; text: string }[] = []
-    let cur: TableAction | null = null
+    /** L'azione di cui si scrivono le righe */
+    const at: { cur: TableAction | null } = { cur: null }
     const push = (text: string): void => {
-      if (cur) lines.push({ a: cur, text })
+      if (at.cur) lines.push({ a: at.cur, text })
     }
     let s = start
     /** Dove sta una casella scrivibile, per il log: il suo nome e l'area */
@@ -1935,7 +1945,7 @@ export default function TableView({
         : [a]
     )
     for (const a of flat) {
-      cur = a
+      at.cur = a
       if (a.type === 'auto') {
         push(t('table.auto.ran', { name: a.name }))
         for (const m of a.messages ?? []) push(`📣 ${m}`)
@@ -1950,14 +1960,14 @@ export default function TableView({
       const p = pieceById(s, a.id)
       const after = applyAction(s, a)
       // in un'area privata coperta per chi guarda non si dice cosa succede
-      const before = p && inCovered(p)
+      const before = p && inCov(p)
       const q0 = pieceById(after, a.id)
-      const hiddenMove = before || (q0 && inCovered(q0))
+      const hiddenMove = before || (q0 && inCov(q0))
       if (a.type === 'turn') {
         for (const line of turnLog(a, s.turn, after.turn, after.flow)) push(line)
       } else if (a.type === 'note') {
         // una nota privata la vedono chi l'ha scritta e gli amministratori
-        if (a.shared || role === 'admin' || a.by === noteAuthor)
+        if (a.shared || viewRole === 'admin' || a.by === author)
           push(
             t(a.shared ? 'table.move.noteShared' : 'table.move.notePrivate', {
               who: a.by,
@@ -1975,7 +1985,7 @@ export default function TableView({
         // una casella di una carta: la carta e il numero della casella
         const [, id, , cell] = a.id.split(':')
         const q = pieceById(s, id)
-        if (!q || inCovered(q)) {
+        if (!q || inCov(q)) {
           s = after
           continue
         }
@@ -2003,7 +2013,7 @@ export default function TableView({
           )
         const where = c ? `${c.name}${f && f.seat !== null ? ` (${f.label})` : ''}` : a.id
         // in un'area coperta per chi guarda: nel log non compare niente
-        if (!(c && coveredAt(c.cx, c.cy)))
+        if (!(c && covAt(c.cx, c.cy)))
           push(
             a.text
               ? t('table.move.write', { who: a.by, text: a.text, where })
@@ -2116,9 +2126,100 @@ export default function TableView({
       s = after
     }
     return lines
+  }
+  /** Il log che l'host manda all'ospite, già com'è per il suo posto */
+  const guestLog = useMemo(
+    () =>
+      (guest?.game?.log ?? []).map((l) => ({
+        a: { n: l.n, by: l.by, at: '', type: l.turn ? 'turn' : 'note', id: '' } as TableAction,
+        text: l.text
+      })),
+    [guest?.game?.log]
+  )
+  const logEntries = useMemo(
+    () => (guestView ? guestLog : buildLog(role, noteAuthor, [...covered])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, actions, catalog, layout, covered, role, noteAuthor, seatKey])
+    [start, actions, catalog, layout, covered, role, noteAuthor, seatKey, guestLog, guestView]
+  )
   const log = useMemo(() => logEntries.map((e) => e.text), [logEntries])
+  /** I ruoli di chi è collegato: per ognuno si prepara la sua vista */
+  const netRoles = [...new Set(netPeople.map((p) => viewKey(p.role)))].sort().join(',')
+  /** Per ogni riga di ogni set la prima con lo stesso retro: le carte coperte agli ospiti */
+  const backs = useMemo(() => {
+    const out = new Map<string, number[]>()
+    for (const st of sets)
+      out.set(
+        st.name,
+        backRows(
+          st.data,
+          templates.find((x) => x.name === st.template)
+        )
+      )
+    return out
+  }, [sets, templates])
+  /** Quello che vede ogni ruolo collegato: lo stato filtrato, il capo delle mosse, il log */
+  const netViews = (): Record<string, NetView> => {
+    const now = replayTable(start!, actions)
+    const info: ViewInfo = {
+      frames: layout?.frames ?? [],
+      hands: layout?.hands ?? [],
+      backOf: (c) => ({ set: c.set, row: backs.get(c.set)?.[c.row - 1] ?? 1 })
+    }
+    const heads = actions.map(
+      (a) =>
+        ({
+          n: a.n,
+          at: a.at,
+          by: a.by,
+          type: a.type,
+          id: a.id,
+          ...(a.type === 'roll' ? { set: a.set, value: a.value } : {}),
+          ...(a.type === 'auto' ? { button: a.button, steps: [] } : {})
+        }) as TableAction
+    )
+    const sh = sheetOf(now)
+    const out: Record<string, NetView> = {}
+    for (const key of netRoles.split(',').filter(Boolean)) {
+      const r: NetRole = key.startsWith('seat:') ? Number(key.slice(5)) : (key as NetRole)
+      const author = typeof r === 'number' ? seatName(r) : r === 'admin' ? you : ''
+      out[key] = {
+        start: viewState(now, r, info),
+        actions: heads,
+        log: buildLog(r, author, coveredFrames(now, r, info)).map((e) => ({
+          n: e.a.n,
+          by: e.a.by,
+          ...(e.a.type === 'turn' ? { turn: true } : {}),
+          text: e.text
+        })),
+        sheet: sh
+      }
+    }
+    return out
+  }
+  // la partita va agli ospiti a ogni cambio
+  useEffect(() => {
+    if (!hosting || !start || source?.kind !== 'table' || editing) return
+    window.api.tableNetPublish(
+      {
+        table: source.doc,
+        players,
+        seats: Array.from({ length: players }, (_, n) => ({
+          name: seatName(n),
+          color: seatColor(n)
+        })),
+        // chi entra sceglie fra i colori dei posti (Nomi e colori), non fra tutta la tavolozza
+        palette: [
+          ...new Set(Array.from({ length: players }, (_, n) => seatColor(n).toLowerCase()))
+        ],
+        reserved,
+        // le parti che cambiano da un ruolo all'altro vanno in views
+        start: { pieces: [], nextId: 0 },
+        actions: []
+      },
+      netViews()
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hosting, start, actions, players, seats, source, editing, netRoles])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
   const endTest = async (): Promise<void> => {
@@ -4092,7 +4193,11 @@ export default function TableView({
       />
     </g>
   )
-  const peekCard = peek ? topCard(peek) : null
+  // l'ospite non ha la faccia nascosta: gliela manda l'host quando la guarda (e lo registra)
+  const peekHidden = !!peek && guestView && peekFlip && !peek.faceUp
+  const peekReal = peekHidden ? guest?.faces[peek.id] : undefined
+  const peekWaiting = peekHidden && !peekReal
+  const peekCard = peek ? (peekReal ?? topCard(peek)) : null
   const peekSize = peekCard ? pieceSize(peekCard, sets, templates) : null
 
   // le richieste degli ospiti (qui in fondo: usano undo e runChain)
@@ -4119,8 +4224,21 @@ export default function TableView({
     }
     const from = { by: signature(e.from, seatName), id: e.from.id }
     const r = e.request
-    if (r.kind === 'action') void runChain(r.body, null, from)
-    else if (r.kind === 'press') {
+    if (r.kind === 'action') {
+      void runChain(r.body, null, from)
+      // chi guarda una carta coperta (Maiusc) ne riceve la faccia, solo lui: dove può guardare
+      const role = e.from.role
+      const p = r.body.type === 'peek' && state ? pieceById(state, r.body.id) : undefined
+      if (
+        p &&
+        typeof role === 'number' &&
+        (!p.zone || p.zone.startsWith(`hand:${role}:`)) &&
+        !coveredFrames(state!, role, { frames: layout?.frames ?? [] }).some(
+          (f) => !p.zone && p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h
+        )
+      )
+        window.api.tableNetFace(e.from.id, p.id, topCard(p))
+    } else if (r.kind === 'press') {
       const auto = layout?.automations?.find((a) => a.name === r.auto)
       if (auto) void runChain(null, { auto, seat: r.seat }, from)
     } else if (r.kind === 'undo') undo(from.by)
@@ -5702,7 +5820,7 @@ export default function TableView({
               >
                 <TableFace
                   card={peekCard}
-                  faceUp={peekFlip ? !peek.faceUp : peek.faceUp}
+                  faceUp={peekWaiting ? false : peekFlip ? !peek.faceUp : peek.faceUp}
                   w={peekSize.w}
                   h={peekSize.h}
                   sets={sets}
@@ -5723,7 +5841,9 @@ export default function TableView({
             )}
             {peek && (
               <div className="table-peek-name">
-                {peekFlip ? t('table.peekOther', { what: cardName(topCard(peek)) }) : what(peek)}
+                {peekFlip && !peekWaiting
+                  ? t('table.peekOther', { what: cardName(peekCard!) })
+                  : what(peek)}
               </div>
             )}
             {peek?.kind === 'bag' && role === 'admin' && peek.cards.length > 0 && (
@@ -5778,7 +5898,7 @@ export default function TableView({
                 className={replayAt !== null && e.a.n > replayAt ? 'later' : undefined}
                 style={e.a.type === 'turn' ? undefined : logSeatStyle(e.a.by)}
                 title={t('table.replay.goTo')}
-                onClick={() => setReplayAt(e.a.n)}
+                onClick={() => !guest && setReplayAt(e.a.n)}
               >
                 {logChips(e.text)}
               </li>

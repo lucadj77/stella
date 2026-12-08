@@ -3,7 +3,7 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { startTableHost } from '../hostServer'
-import type { NetEvent, NetGame, NetHostEvent } from '../../../shared/tableNet'
+import type { NetEvent, NetGame, NetHostEvent, NetView } from '../../../shared/tableNet'
 import { TUNNEL_URL, cloudflaredAsset, ensureCloudflared } from '../tunnel'
 
 /** Chiede gli aggiornamenti come la pagina dell'ospite (long polling), uno alla volta */
@@ -19,6 +19,15 @@ function events(base: string, id: string): () => Promise<NetEvent> {
     return ready.shift()!
   }
 }
+
+/** La stessa partita per ogni ruolo (qui non conta il filtro) */
+const views = (g: NetGame): Record<string, NetView> =>
+  Object.fromEntries(
+    ['admin', 'observer', 'seat:0', 'seat:1', 'seat:2'].map((k) => [
+      k,
+      { start: g.start, actions: g.actions, log: [], sheet: null }
+    ])
+  )
 
 const game: NetGame = {
   table: 'Prova',
@@ -41,7 +50,7 @@ describe('server del tavolo in rete', () => {
     })
     const base = `http://127.0.0.1:${host.port}`
     try {
-      host.publish(game)
+      host.publish(game, views(game))
       expect(await (await fetch(`${base}/`)).text()).toContain('tavolo')
       expect((await fetch(`${base}/../secret`)).status).toBe(404)
       expect(new Uint8Array(await (await fetch(`${base}/api/project.zip`)).arrayBuffer())).toEqual(
@@ -98,7 +107,7 @@ describe('server del tavolo in rete', () => {
         role: 'observer'
       })
       // la partita nuova arriva a chi è collegato
-      host.publish({ ...game, actions: [], players: 3 })
+      host.publish({ ...game, actions: [], players: 3 }, views({ ...game, players: 3 }))
       let e = await next()
       while (e.type !== 'game') e = await next()
       expect(e.game.players).toBe(3)
@@ -150,7 +159,7 @@ describe('server del tavolo in rete', () => {
     })
     const base = `http://127.0.0.1:${host.port}`
     try {
-      host.publish(game)
+      host.publish(game, views(game))
       expect((await (await fetch(`${base}/api/hello`)).json()).pin).toBe(true)
       const bad = await fetch(`${base}/api/join`, {
         method: 'POST',

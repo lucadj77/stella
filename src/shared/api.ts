@@ -1,4 +1,5 @@
-import type { NetGame, NetHostEvent, NetPerson, NetRole } from './tableNet'
+import type { NetGame, NetHostEvent, NetPerson, NetRole, NetView } from './tableNet'
+import type { TableCard } from './table'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
 import type {
   DeletedContent,
@@ -365,7 +366,9 @@ export interface Api {
   /** cloudflared c'è già (installato o scaricato da Stella): se no il link pubblico lo scarica */
   tableNetHasTunnel(): Promise<boolean>
   tableNetStop(): Promise<void>
-  tableNetPublish(game: NetGame): void
+  tableNetPublish(game: NetGame, views: Record<string, NetView>): void
+  /** La faccia nascosta di un pezzo a chi la sta guardando */
+  tableNetFace(id: string, piece: string, card: TableCard): void
   tableNetNotice(id: string | null, text: string): void
   tableNetChange(id: string, change: { name?: string; color?: string; role?: NetRole }): void
   onTableNet(cb: (e: NetHostEvent) => void): () => void

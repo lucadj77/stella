@@ -16,7 +16,7 @@ import { useRegisterFonts } from '../render/fonts'
 import { localizationOf, projectLanguages } from '../../../shared/model/language'
 import { useI18n } from '../i18n/context'
 import TableView from './TableView'
-import { PIECE_COLORS, SEAT_COLORS } from '../../../shared/table'
+import { PIECE_COLORS, SEAT_COLORS, type TableCard } from '../../../shared/table'
 import type { LoadedProject } from '../../../shared/project'
 import type { NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
 
@@ -83,6 +83,8 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
   const [game, setGame] = useState<NetGame | null>(null)
   const [lost, setLost] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  /** Le facce nascoste mandate dall'host mentre si guarda un pezzo coperto */
+  const [faces, setFaces] = useState<Record<string, TableCard>>({})
   const [projectName, setProjectName] = useState('')
   /** I colori che l'amministratore lascia scegliere, e quelli già presi */
   const [palette, setPalette] = useState<string[]>(SEAT_COLORS)
@@ -162,11 +164,15 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
           setYou(e.you)
           setPeople(e.people)
           setGame(e.game)
-        } else if (e.type === 'game') setGame(e.game)
-        else if (e.type === 'people') {
+        } else if (e.type === 'game') {
+          setGame(e.game)
+          // il tavolo è cambiato: le facce guardate prima potrebbero non valere più
+          setFaces({})
+        } else if (e.type === 'people') {
           setPeople(e.people)
           if (e.you) setYou(e.you)
         } else if (e.type === 'notice') setNotice(e.text)
+        else if (e.type === 'face') setFaces((f) => ({ ...f, [e.id]: e.card }))
         else if (e.type === 'bye') {
           stop.done = true
           setPhase('ended')
@@ -224,7 +230,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
         <TableView
           project={project}
           initialTable={game.table}
-          guest={{ you, people, game, request, notice, clearNotice: () => setNotice(null) }}
+          guest={{ you, people, game, request, notice, clearNotice: () => setNotice(null), faces }}
           onClose={() => {
             if (source.current) source.current.done = true
             setPhase('ended')

@@ -16,8 +16,11 @@ import {
   type NetEvent,
   type NetGame,
   type NetHostEvent,
-  type NetPerson
+  type NetPerson,
+  type NetView
 } from '../../shared/tableNet'
+import { viewKey } from '../../shared/tableFilter'
+import type { TableCard } from '../../shared/table'
 
 export interface HostOptions {
   /** 0 = una porta libera qualsiasi */
@@ -35,7 +38,13 @@ export interface HostOptions {
 
 export interface TableHost {
   port: number
-  publish(game: NetGame): void
+  /**
+   * La partita: le parti comuni e, per ogni ruolo (viewKey), quello che vede; chi ha un ruolo senza
+   * vista non riceve la partita finché l'host non la manda
+   */
+  publish(game: NetGame, views: Record<string, NetView>): void
+  /** La faccia nascosta di un pezzo, solo a chi la sta guardando */
+  face(id: string, piece: string, card: TableCard): void
   /** Un avviso a tutti (id null) o a una persona */
   notice(id: string | null, text: string): void
   /** L'host cambia ruolo o nome a qualcuno */
@@ -106,6 +115,20 @@ function readBody(req: IncomingMessage): Promise<unknown> {
 export async function startTableHost(opts: HostOptions): Promise<TableHost> {
   let people: NetPerson[] = []
   let game: NetGame | null = null
+  let views: Record<string, NetView> = {}
+  /** La partita come la vede una persona (null = il suo ruolo non ha ancora una vista) */
+  const gameFor = (p: NetPerson): NetGame | null => {
+    const v = game && views[viewKey(p.role)]
+    return game && v ? { ...game, ...v, view: true } : null
+  }
+  /** Il ruolo per cui ognuno ha ricevuto la partita l'ultima volta */
+  const sentAs = new Map<string, string>()
+  const sendGame = (p: NetPerson): void => {
+    const g = gameFor(p)
+    if (!g) return
+    sentAs.set(p.id, viewKey(p.role))
+    sendTo(p.id, { type: 'game', game: g })
+  }
   /**
    * Gli eventi che aspettano ogni persona, numerati, e la sua richiesta in attesa (long polling):
    * la pagina chiede «dopo il numero N» e la risposta arriva appena c'è qualcosa, o vuota dopo un po'
@@ -146,7 +169,12 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     for (const id of boxes.keys()) sendTo(id, e)
   }
   const peopleChanged = (): void => {
-    for (const p of people) if (boxes.has(p.id)) sendTo(p.id, { type: 'people', people, you: p })
+    for (const p of people)
+      if (boxes.has(p.id)) {
+        sendTo(p.id, { type: 'people', people, you: p })
+        // chi ha cambiato ruolo riceve la partita come la vede adesso
+        if (sentAs.get(p.id) !== viewKey(p.role)) sendGame(p)
+      }
     opts.onEvent({ type: 'people', people })
   }
   /** Chi non chiede aggiornamenti da un po' è scollegato */
@@ -298,8 +326,9 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         const me = person(p.id)!
         box.queue.push({
           seq: ++box.seq,
-          e: { type: 'hello', you: me, people, game, project: opts.projectName }
+          e: { type: 'hello', you: me, people, game: gameFor(me), project: opts.projectName }
         })
+        sentAs.set(me.id, viewKey(me.role))
         peopleChanged()
       } else box.queue = box.queue.filter((q) => q.seq > after)
       box.wait = res
@@ -379,8 +408,9 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
 
   return {
     port,
-    publish(g) {
+    publish(g, v) {
       game = g
+      views = v
       // chi sedeva in un posto che ora tiene l'host o un bot, o che non c'è più, guarda soltanto
       const moved = people.map((p) =>
         typeof p.role === 'number' && (p.role >= g.players || g.reserved?.[p.role])
@@ -391,7 +421,10 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         people = moved
         peopleChanged()
       }
-      broadcast({ type: 'game', game: g })
+      for (const p of people) if (boxes.has(p.id)) sendGame(p)
+    },
+    face(id, piece, card) {
+      sendTo(id, { type: 'face', id: piece, card })
     },
     notice(id, text) {
       if (id === null) broadcast({ type: 'notice', text })
