@@ -2374,8 +2374,8 @@ export default function TableView({
         }
       },
       (ev) => {
-        // clic: sceglie la carta; con ⌘/Ctrl o ⇧ la aggiunge o la toglie dalla scelta
-        if (ev.metaKey || ev.ctrlKey || ev.shiftKey)
+        // clic: sceglie la carta; con ⌘/Ctrl la aggiunge o la toglie dalla scelta (⇧ fa sbirciare)
+        if (ev.metaKey || ev.ctrlKey)
           setSelected((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))
         else setSelected((s) => (s.length === 1 && s[0] === p.id ? [] : [p.id]))
       }
