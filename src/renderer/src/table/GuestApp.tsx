@@ -256,7 +256,12 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
                   name="seat"
                   disabled={!!held}
                   checked={chosen && !held}
-                  onChange={() => setWant(k)}
+                  onChange={() => {
+                    setWant(k)
+                    // il colore del posto, se è fra quelli liberi
+                    const c = st.color.toLowerCase()
+                    if (palette.includes(c) && !taken.includes(c)) setMe({ ...me, color: c })
+                  }}
                 />
                 {st.name || t('table.seat', { n: k + 1 })}
                 {held && ` · ${t('table.guest.seatTaken', { name: held })}`}

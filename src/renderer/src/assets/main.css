@@ -12411,3 +12411,11 @@ button.wide {
   /* spazio vuoto dove partire con il riquadro di scelta */
   padding-right: 40px;
 }
+.table-net > button {
+  align-self: flex-start;
+}
+.table-net-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

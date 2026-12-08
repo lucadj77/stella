@@ -148,6 +148,12 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     }
   }
 
+  /** I colori dei posti tenuti dall'host o da un bot: chi entra non li prende */
+  function heldColors(): string[] {
+    return Object.keys(game?.reserved ?? {})
+      .map((n) => game?.seats[Number(n)]?.color?.toLowerCase())
+      .filter((c): c is string => !!c)
+  }
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     cors(res)
     const url = new URL(req.url ?? '/', 'http://host')
@@ -163,8 +169,8 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         project: opts.projectName,
         hasGame: !!game,
         palette: game?.palette ?? null,
-        // i colori già presi da chi è dentro
-        taken: people.map((p) => p.color),
+        // i colori già presi da chi è dentro e dai posti dell'host e dei bot
+        taken: [...people.map((p) => p.color), ...heldColors()],
         // i posti, per scegliere dove sedersi: chi li tiene
         seats: Array.from({ length: players() }, (_, n) => ({
           name: game?.seats[n]?.name ?? '',
@@ -181,13 +187,18 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       return
     }
     if (path === '/api/join' && req.method === 'POST') {
-      const body = (await readBody(req)) as { id?: string; name?: unknown; color?: unknown; role?: unknown } | null
+      const body = (await readBody(req)) as {
+        id?: string
+        name?: unknown
+        color?: unknown
+        role?: unknown
+      } | null
       const r = joinPerson(
         people,
         players(),
         body ?? {},
         () => randomUUID(),
-        game?.palette,
+        game?.palette?.filter((c) => !heldColors().includes(c)),
         game?.reserved
       )
       people = r.people
