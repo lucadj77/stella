@@ -155,7 +155,7 @@ import {
 // Gli oggetti si spostano, si girano e ruotano; ogni gesto è un'azione numerata (shared/table.ts)
 // e il log è la lista stessa. Per ora un giocatore solo, senza salvataggio.
 
-const MIN_K = 0.3
+const MIN_K = 0.08
 const MAX_K = 12
 /** Margine attorno allo schema quando si adatta la vista, in mm */
 const FIT_MARGIN = 20
