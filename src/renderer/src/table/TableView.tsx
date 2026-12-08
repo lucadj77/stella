@@ -165,6 +165,8 @@ const DRAG_SLOP = 1
 const HOLD_MS = 1000
 /** Pixel sullo schermo entro cui il puntatore può tremare durante il clic prolungato */
 const HOLD_SLOP = 4
+/** Col dito: quanto tenere premuto un pezzo perché, lasciandolo, si apra il suo menu (ms) */
+const LONG_PRESS_MS = 500
 /** Quanto scorre la vista a ogni pressione di W A S D o delle frecce, in pixel */
 const PAN_STEP = 60
 /** Altezza delle carte nella mano, in pixel */
@@ -3943,19 +3945,43 @@ export default function TableView({
     const y = Math.max(4, Math.min(menuAt.y, window.innerHeight - r.height - 4))
     if (x !== menuAt.x || y !== menuAt.y) setMenuAt({ x, y })
   }, [menuAt])
+  /** Col dito: il pezzo tenuto premuto, per aprire il menu quando lo si lascia senza muoverlo */
+  const longPress = useRef<{ x: number; y: number; id: string; t: number } | null>(null)
   // tasto destro su un pezzo (senza trascinare: trascinare col destro sposta la vista)
   useEffect(() => {
     let down: { x: number; y: number; id: string } | null = null
     const onDown = (e: PointerEvent): void => {
       const target = e.target as Element
       if (menuAt && !pieceMenu.current?.contains(target)) setMenuAt(null)
+      if (e.pointerType === 'touch') {
+        const el = target.closest?.('.table-stage [data-piece], [data-hand-piece]')
+        const id = el?.getAttribute('data-piece') ?? el?.getAttribute('data-hand-piece')
+        longPress.current = id ? { x: e.clientX, y: e.clientY, id, t: Date.now() } : null
+        return
+      }
       if (e.button !== 2) return
       // un pezzo sul tavolo o una carta della propria mano
       const el = target.closest?.('.table-stage [data-piece], [data-hand-piece]')
       const id = el?.getAttribute('data-piece') ?? el?.getAttribute('data-hand-piece')
       down = id ? { x: e.clientX, y: e.clientY, id } : null
     }
+    const onMove = (e: PointerEvent): void => {
+      const p = longPress.current
+      if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) longPress.current = null
+    }
     const onUp = (e: PointerEvent): void => {
+      if (e.pointerType === 'touch') {
+        const p = longPress.current
+        longPress.current = null
+        if (!p || Date.now() - p.t < LONG_PRESS_MS) return
+        if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) return
+        // dopo il tavolo, che intanto ha già deciso la sua scelta
+        window.setTimeout(() => {
+          setSelected((s) => (s.includes(p.id) ? s : [p.id]))
+          setMenuAt({ x: e.clientX + 8, y: e.clientY + 8 })
+        }, 0)
+        return
+      }
       if (e.button !== 2 || !down) return
       const d = down
       down = null
@@ -3971,10 +3997,12 @@ export default function TableView({
     }
     window.addEventListener('pointerdown', onDown, true)
     window.addEventListener('pointerup', onUp, true)
+    window.addEventListener('pointermove', onMove, true)
     window.addEventListener('keydown', onKey, true)
     return () => {
       window.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('pointerup', onUp, true)
+      window.removeEventListener('pointermove', onMove, true)
       window.removeEventListener('keydown', onKey, true)
     }
   }, [menuAt, selected])

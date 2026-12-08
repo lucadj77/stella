@@ -13013,3 +13013,10 @@ body:has(.table-view) #root > * {
   display: inline-flex;
   align-items: center;
 }
+/* tenere premuto col dito apre il menu del pezzo: niente menu di Safari né selezione del testo */
+.table-stage,
+.table-hand {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
