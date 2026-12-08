@@ -1127,7 +1127,7 @@ export default function TableView({
       setHosting((h) => h && { ...h, tunnel: url })
     } catch (e) {
       const m = String((e as Error)?.message ?? e)
-      setNetError(m.includes('cloudflared-missing') ? t('table.net.noCloudflared') : m)
+      setNetError(/cloudflared-(missing|download)/.test(m) ? t('table.net.noCloudflared') : m)
     } finally {
       setTunnelBusy(false)
     }

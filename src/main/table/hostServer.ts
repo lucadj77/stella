@@ -1,6 +1,7 @@
 // Il server del tavolo in rete, nel processo principale dell'app (l'host). Serve agli ospiti la
 // pagina del tavolo (la versione web di Stella, se c'è), il progetto in ZIP, gli aggiornamenti della
-// partita (Server-Sent Events) e riceve le loro richieste (POST). La partita la tiene la finestra
+// partita (long polling: i tunnel rapidi di Cloudflare non lasciano passare i Server-Sent Events) e
+// riceve le loro richieste (POST). La partita la tiene la finestra
 // dell'host: il server le passa le richieste e manda a tutti quello che lei pubblica.
 // Vedi src/shared/tableNet.ts.
 
@@ -96,23 +97,62 @@ function readBody(req: IncomingMessage): Promise<unknown> {
 export async function startTableHost(opts: HostOptions): Promise<TableHost> {
   let people: NetPerson[] = []
   let game: NetGame | null = null
-  /** Le connessioni aperte di ogni persona (una pagina può averne più di una per poco) */
-  const streams = new Map<string, Set<ServerResponse>>()
+  /**
+   * Gli eventi che aspettano ogni persona, numerati, e la sua richiesta in attesa (long polling):
+   * la pagina chiede «dopo il numero N» e la risposta arriva appena c'è qualcosa, o vuota dopo un po'
+   */
+  const boxes = new Map<
+    string,
+    {
+      queue: { seq: number; e: NetEvent }[]
+      seq: number
+      wait: ServerResponse | null
+      seen: number
+    }
+  >()
   const players = (): number => game?.players ?? 0
 
-  const send = (res: ServerResponse, e: NetEvent): void => {
-    res.write(`data: ${JSON.stringify(e)}\n\n`)
+  const flush = (id: string): void => {
+    const box = boxes.get(id)
+    if (!box?.wait || !box.queue.length) return
+    const res = box.wait
+    box.wait = null
+    json(res, 200, { events: box.queue.map((q) => q.e), last: box.seq })
   }
   const sendTo = (id: string, e: NetEvent): void => {
-    for (const res of streams.get(id) ?? []) send(res, e)
+    const box = boxes.get(id)
+    if (!box) return
+    // della partita e delle persone conta solo l'ultima versione
+    if (e.type === 'game' || e.type === 'people')
+      box.queue = box.queue.filter((q) => q.e.type !== e.type)
+    box.queue.push({ seq: ++box.seq, e })
+    if (box.queue.length > 200) box.queue.splice(0, box.queue.length - 200)
+    flush(id)
   }
   const broadcast = (e: NetEvent): void => {
-    for (const id of streams.keys()) sendTo(id, e)
+    for (const id of boxes.keys()) sendTo(id, e)
   }
   const peopleChanged = (): void => {
-    for (const p of people) if (streams.has(p.id)) sendTo(p.id, { type: 'people', people, you: p })
+    for (const p of people) if (boxes.has(p.id)) sendTo(p.id, { type: 'people', people, you: p })
     opts.onEvent({ type: 'people', people })
   }
+  /** Chi non chiede aggiornamenti da un po' è scollegato */
+  const OFFLINE_MS = 45000
+  const POLL_MS = 25000
+  const sweep = setInterval(() => {
+    const now = Date.now()
+    let changed = false
+    for (const [id, box] of boxes)
+      if (!box.wait && now - box.seen > OFFLINE_MS) {
+        boxes.delete(id)
+        people = people.map((q) => {
+          if (q.id !== id || !q.online) return q
+          changed = true
+          return { ...q, online: false }
+        })
+      }
+    if (changed) peopleChanged()
+  }, 5000)
   const person = (id: unknown): NetPerson | undefined =>
     typeof id === 'string' ? people.find((p) => p.id === id) : undefined
 
@@ -206,36 +246,48 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       json(res, 200, { person: r.person })
       return
     }
-    if (path === '/api/events' && req.method === 'GET') {
+    if (path === '/api/poll' && req.method === 'GET') {
       const p = person(url.searchParams.get('id'))
       if (!p) {
         json(res, 404, { error: 'unknown' })
         return
       }
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        Connection: 'keep-alive',
-        // i proxy (e i tunnel) non devono trattenere gli eventi
-        'X-Accel-Buffering': 'no'
-      })
-      res.write(': hi\n\n')
-      let set = streams.get(p.id)
-      if (!set) streams.set(p.id, (set = new Set()))
-      set.add(res)
-      if (!p.online) people = people.map((q) => (q.id === p.id ? { ...q, online: true } : q))
-      const me = person(p.id)!
-      send(res, { type: 'hello', you: me, people, game, project: opts.projectName })
-      peopleChanged()
-      // un commento ogni tanto: i tunnel chiudono le connessioni ferme
-      const beat = setInterval(() => res.write(': beat\n\n'), 20000)
+      const after = Number(url.searchParams.get('after') ?? '-1')
+      let box = boxes.get(p.id)
+      // la prima volta (o dopo un buco): si riparte dalla partita intera
+      const fresh = !box || after < 0 || after > box.seq
+      if (!box) boxes.set(p.id, (box = { queue: [], seq: 0, wait: null, seen: Date.now() }))
+      box.seen = Date.now()
+      if (box.wait) json(box.wait, 200, { events: [], last: box.seq })
+      box.wait = null
+      if (fresh) {
+        box.queue = []
+        if (!p.online) people = people.map((q) => (q.id === p.id ? { ...q, online: true } : q))
+        const me = person(p.id)!
+        box.queue.push({
+          seq: ++box.seq,
+          e: { type: 'hello', you: me, people, game, project: opts.projectName }
+        })
+        peopleChanged()
+      } else box.queue = box.queue.filter((q) => q.seq > after)
+      box.wait = res
+      if (box.queue.length) {
+        flush(p.id)
+        return
+      }
+      const mine = box
+      const timer = setTimeout(() => {
+        if (mine.wait === res) {
+          mine.wait = null
+          mine.seen = Date.now()
+          json(res, 200, { events: [], last: mine.seq })
+        }
+      }, POLL_MS)
       req.on('close', () => {
-        clearInterval(beat)
-        set!.delete(res)
-        if (!set!.size) {
-          streams.delete(p.id)
-          people = people.map((q) => (q.id === p.id ? { ...q, online: false } : q))
-          peopleChanged()
+        clearTimeout(timer)
+        if (mine.wait === res) {
+          mine.wait = null
+          mine.seen = Date.now()
         }
       })
       return
@@ -311,9 +363,9 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     },
     people: () => people,
     async close() {
+      clearInterval(sweep)
       broadcast({ type: 'bye' })
-      for (const set of streams.values()) for (const res of set) res.end()
-      streams.clear()
+      boxes.clear()
       server.closeAllConnections?.()
       await new Promise<void>((ok) => server.close(() => ok()))
     }

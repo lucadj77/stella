@@ -4,30 +4,19 @@ import { join } from 'path'
 import { describe, expect, it } from 'vitest'
 import { startTableHost } from '../hostServer'
 import type { NetEvent, NetGame, NetHostEvent } from '../../../shared/tableNet'
-import { TUNNEL_URL } from '../tunnel'
+import { TUNNEL_URL, cloudflaredAsset } from '../tunnel'
 
-/** Legge gli eventi SSE di una risposta, uno alla volta */
-function events(res: Response): () => Promise<NetEvent> {
-  const reader = res.body!.getReader()
-  let buf = ''
+/** Chiede gli aggiornamenti come la pagina dell'ospite (long polling), uno alla volta */
+function events(base: string, id: string): () => Promise<NetEvent> {
+  let last = -1
+  let ready: NetEvent[] = []
   return async () => {
-    for (;;) {
-      const i = buf.indexOf('\n\n')
-      if (i >= 0) {
-        const block = buf.slice(0, i)
-        buf = buf.slice(i + 2)
-        const data = block
-          .split('\n')
-          .filter((l) => l.startsWith('data: '))
-          .map((l) => l.slice(6))
-          .join('\n')
-        if (data) return JSON.parse(data)
-        continue
-      }
-      const { value, done } = await reader.read()
-      if (done) throw new Error('closed')
-      buf += new TextDecoder().decode(value)
+    while (!ready.length) {
+      const r = await (await fetch(`${base}/api/poll?id=${id}&after=${last}`)).json()
+      last = r.last
+      ready = r.events
     }
+    return ready.shift()!
   }
 }
 
@@ -51,7 +40,6 @@ describe('server del tavolo in rete', () => {
       onEvent: (e) => got.push(e)
     })
     const base = `http://127.0.0.1:${host.port}`
-    const streams: Response[] = []
     try {
       host.publish(game)
       expect(await (await fetch(`${base}/`)).text()).toContain('tavolo')
@@ -65,9 +53,7 @@ describe('server del tavolo in rete', () => {
       })
       const anna = (await join1.json()).person
       expect(anna).toMatchObject({ name: 'Anna', role: 0 })
-      const s = await fetch(`${base}/api/events?id=${anna.id}`)
-      streams.push(s)
-      const next = events(s)
+      const next = events(base, anna.id)
       const hello = await next()
       expect(hello).toMatchObject({ type: 'hello', you: { id: anna.id }, game: { table: 'Prova' } })
       expect((await next()).type).toBe('people')
@@ -121,7 +107,6 @@ describe('server del tavolo in rete', () => {
       while (e.type !== 'notice') e = await next()
       expect(e.text).toBe('ciao')
     } finally {
-      for (const s of streams) await s.body?.cancel().catch(() => undefined)
       await host.close()
       await rm(web, { recursive: true, force: true })
     }
@@ -131,5 +116,13 @@ describe('server del tavolo in rete', () => {
     expect(TUNNEL_URL.exec('INF |  https://silly-words-here.trycloudflare.com  |')?.[0]).toBe(
       'https://silly-words-here.trycloudflare.com'
     )
+  })
+
+  it('sceglie il cloudflared giusto da scaricare', () => {
+    expect(cloudflaredAsset('darwin', 'arm64')).toBe('cloudflared-darwin-arm64.tgz')
+    expect(cloudflaredAsset('darwin', 'x64')).toBe('cloudflared-darwin-amd64.tgz')
+    expect(cloudflaredAsset('win32', 'x64')).toBe('cloudflared-windows-amd64.exe')
+    expect(cloudflaredAsset('linux', 'arm64')).toBe('cloudflared-linux-arm64')
+    expect(cloudflaredAsset('win32', 'ia32')).toBeNull()
   })
 })

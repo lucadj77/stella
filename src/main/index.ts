@@ -770,7 +770,7 @@ function registerIpc(): void {
   })
   ipcMain.handle('tableNet:tunnel', async () => {
     if (!tableHost) throw new Error('not hosting')
-    if (!tunnel) tunnel = await openTunnel(tableHost.port)
+    if (!tunnel) tunnel = await openTunnel(tableHost.port, join(app.getPath('userData'), 'bin'))
     return tunnel.url
   })
   ipcMain.handle('tableNet:stop', () => stopTableHost())

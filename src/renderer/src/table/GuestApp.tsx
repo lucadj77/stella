@@ -93,7 +93,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
   )
   /** Il posto scelto: un numero da 0, o osservatore; null = il primo libero */
   const [want, setWant] = useState<number | 'observer' | null>(null)
-  const source = useRef<EventSource | null>(null)
+  const source = useRef<{ done: boolean } | null>(null)
 
   useEffect(() => {
     void fetch(`${host}/api/hello`)
@@ -113,7 +113,9 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
         )
       })
       .catch(() => undefined)
-    return () => source.current?.close()
+    return () => {
+      if (source.current) source.current.done = true
+    }
   }, [host])
 
   const join = async (): Promise<void> => {
@@ -135,11 +137,10 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
       const zip = new Uint8Array(await (await fetch(`${host}/api/project.zip`)).arrayBuffer())
       const folder = await window.api.extractProjectZip(zip, '/.guest', `table-${Date.now()}`)
       setProject(await window.api.loadProject(folder))
-      const es = new EventSource(`${host}/api/events?id=${encodeURIComponent(person.id)}`)
-      source.current = es
-      es.onmessage = (m) => {
-        const e = JSON.parse(m.data) as NetEvent
-        setLost(false)
+      // gli aggiornamenti: si chiede «cosa c'è dopo l'ultimo»; la risposta arriva appena c'è
+      const stop = { done: false }
+      source.current = stop
+      const onEvent = (e: NetEvent): void => {
         if (e.type === 'hello') {
           setYou(e.you)
           setPeople(e.people)
@@ -150,12 +151,31 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
           if (e.you) setYou(e.you)
         } else if (e.type === 'notice') setNotice(e.text)
         else if (e.type === 'bye') {
-          es.close()
+          stop.done = true
           setPhase('ended')
         }
       }
-      // EventSource si ricollega da solo
-      es.onerror = () => setLost(true)
+      void (async () => {
+        let last = -1
+        while (!stop.done) {
+          try {
+            const r = await fetch(
+              `${host}/api/poll?id=${encodeURIComponent(person.id)}&after=${last}`,
+              { cache: 'no-store' }
+            )
+            if (!r.ok) throw new Error(`HTTP ${r.status}`)
+            const got = (await r.json()) as { events: NetEvent[]; last: number }
+            setLost(false)
+            last = got.last
+            for (const e of got.events) if (!stop.done) onEvent(e)
+          } catch {
+            // l'host non risponde: si riprova fra poco, ripartendo dalla partita intera
+            setLost(true)
+            last = -1
+            await new Promise((ok) => setTimeout(ok, 2000))
+          }
+        }
+      })()
       setPhase('playing')
     } catch (e) {
       setPhase('join')
@@ -189,7 +209,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
           initialTable={game.table}
           guest={{ you, people, game, request, notice, clearNotice: () => setNotice(null) }}
           onClose={() => {
-            source.current?.close()
+            if (source.current) source.current.done = true
             setPhase('ended')
           }}
           onCreateTable={async () => null}
