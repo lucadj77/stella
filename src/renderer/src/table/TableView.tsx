@@ -3389,9 +3389,14 @@ export default function TableView({
     const target = await saveEditor()
     return { ok: !!target, target }
   }
-  const closeEditor = async (): Promise<void> => {
+  /** Il menu Partita: si chiude dopo aver scelto un comando */
+  const gameMenu = useRef<HTMLDetailsElement>(null)
+  const closeGameMenu = (e: React.MouseEvent): void => {
+    if ((e.target as HTMLElement).closest('button')) gameMenu.current?.removeAttribute('open')
+  }
+  const closeEditor = async (): Promise<boolean> => {
     const { ok, target } = await leaveEditor()
-    if (!ok) return
+    if (!ok) return false
     // si torna a giocare con lo schema salvato
     if (target) {
       const i = sources.findIndex(
@@ -3402,6 +3407,7 @@ export default function TableView({
     setEditing(null)
     setEditSel(null)
     setEditCells([])
+    return true
   }
   /** Salva lo schema; dà dove l'ha scritto, null se non l'ha salvato */
   const saveEditor = async (): Promise<typeof editTarget> => {
@@ -3629,6 +3635,55 @@ export default function TableView({
       </g>
     )
   }
+
+  /** Il menu dei comandi del pezzo scelto (coordinate dello schermo) e il pulsante ⋯ accanto */
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null)
+  const [dotAt, setDotAt] = useState<{ x: number; y: number } | null>(null)
+  const pieceMenu = useRef<HTMLDivElement>(null)
+  // il ⋯ segue l'ultimo pezzo scelto (zoom, spostamenti, mosse degli altri): si misura dopo il disegno
+  const lastChosen = selected[selected.length - 1]
+  useLayoutEffect(() => {
+    const el = lastChosen
+      ? document.querySelector(`.table-stage [data-piece="${CSS.escape(lastChosen)}"]`)
+      : null
+    const r = el?.getBoundingClientRect()
+    const next = r && r.width ? { x: Math.round(r.right + 4), y: Math.round(r.top - 4) } : null
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- posizione misurata nel DOM
+    setDotAt((cur) => (cur?.x === next?.x && cur?.y === next?.y ? cur : next))
+  }, [lastChosen, state, vbs, gesture])
+  // tasto destro su un pezzo (senza trascinare: trascinare col destro sposta la vista)
+  useEffect(() => {
+    let down: { x: number; y: number; id: string } | null = null
+    const onDown = (e: PointerEvent): void => {
+      const target = e.target as Element
+      if (menuAt && !pieceMenu.current?.contains(target)) setMenuAt(null)
+      if (e.button !== 2) return
+      const id = target.closest?.('.table-stage [data-piece]')?.getAttribute('data-piece')
+      down = id ? { x: e.clientX, y: e.clientY, id } : null
+    }
+    const onUp = (e: PointerEvent): void => {
+      if (e.button !== 2 || !down) return
+      const d = down
+      down = null
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) return
+      if (!selected.includes(d.id)) setSelected([d.id])
+      setMenuAt({ x: e.clientX, y: e.clientY })
+    }
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape' && menuAt) {
+        e.stopPropagation()
+        setMenuAt(null)
+      }
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('pointerup', onUp, true)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('pointerup', onUp, true)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [menuAt, selected])
 
   // ——— comandi: sull'oggetto sotto il puntatore se non è nella selezione, se no sulla selezione ———
   const chosen = state ? state.pieces.filter((p) => selected.includes(p.id)) : []
@@ -4328,6 +4383,166 @@ export default function TableView({
       ref={root}
       onKeyDown={onKeyDown}
     >
+      {/* i comandi del pezzo scelto: tasto destro sul pezzo o il pulsante ⋯ accanto */}
+      {menuAt && selected.length > 0 && chosen.length > 0 && !observer && (
+        <div
+          ref={pieceMenu}
+          className="table-piece-menu"
+          role="menu"
+          style={{ left: menuAt.x, top: menuAt.y }}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('button')) setMenuAt(null)
+          }}
+        >
+          {chosen.length > 1 && (
+            <span className="muted">{t('table.chosen', { n: chosen.length })}</span>
+          )}
+          <button onClick={() => flip(chosen)}>
+            <TableIcon n="flip" />
+            {t('table.flip')}
+          </button>
+          <button onClick={() => rotate(chosen, -90)}>
+            <TableIcon n="rotateLeft" />
+            {t('table.rotateLeft')}
+          </button>
+          <button onClick={() => rotate(chosen, 90)}>
+            <TableIcon n="rotateRight" />
+            {t('table.rotateRight')}
+          </button>
+          {chosen.some((p) => p.kind === 'die') && (
+            <button onClick={() => roll(chosen)}>
+              <TableIcon n="roll" />
+              {t('table.roll')}
+            </button>
+          )}
+          {chosen.length === 1 && chosen[0].kind === 'die' && (
+            <label className="table-players">
+              {t('table.face')}
+              <select
+                value={chosen[0].value ?? 0}
+                onChange={(e) =>
+                  act({
+                    type: 'roll',
+                    id: chosen[0].id,
+                    value: Number(e.target.value),
+                    set: true
+                  })
+                }
+              >
+                {chosen[0].cards.map((c, k) => (
+                  <option key={k} value={k}>
+                    {cardName(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {chosen.some((p) => p.kind === 'counter') && (
+            <>
+              <button onClick={() => tally(chosen, -1)}>{t('table.countDown')}</button>
+              <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
+            </>
+          )}
+          {chosen.length === 1 &&
+            (chosen[0].kind === 'deck' ||
+              chosen[0].kind === 'card' ||
+              chosen[0].kind === 'supply') && (
+              <label className="table-players" title={t('table.stackHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!chosen[0].stack}
+                  onChange={(e) =>
+                    act({ type: 'stackable', id: chosen[0].id, on: e.target.checked })
+                  }
+                />
+                {t('table.stack')}
+              </label>
+            )}
+          {chosen.length === 1 && chosen[0].kind === 'bag' && (
+            <label className="table-players" title={t('table.bagOrderHint')}>
+              <input
+                type="checkbox"
+                checked={!!chosen[0].ordered}
+                onChange={(e) =>
+                  act({ type: 'bagOrder', id: chosen[0].id, ordered: e.target.checked })
+                }
+              />
+              {t('table.bagOrder')}
+            </label>
+          )}
+          {chosen.length === 1 && chosen[0].kind === 'supply' && (
+            <label className="table-players" title={t('table.limitHint')}>
+              {t('table.limit')}
+              <input
+                key={`${chosen[0].id}:${chosen[0].count ?? ''}`}
+                className="table-limit"
+                type="number"
+                min={1}
+                placeholder="∞"
+                defaultValue={chosen[0].count ?? ''}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur()
+                }}
+                onBlur={(e) => {
+                  const v = e.currentTarget.value.trim()
+                  const count = v === '' ? null : Math.floor(Number(v))
+                  if (count !== null && !(count >= 1)) return
+                  if (count !== (chosen[0].count ?? null))
+                    act({ type: 'limit', id: chosen[0].id, count })
+                }}
+              />
+            </label>
+          )}
+          {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
+            <>
+              <button onClick={() => take(chosen)}>
+                <TableIcon n="take" />
+                {t('table.take')}
+              </button>
+              <button onClick={() => shuffle(chosen)}>
+                <TableIcon n="shuffle" />
+                {t('table.shuffle')}
+              </button>
+            </>
+          )}
+          {chosen.filter((p) => p.kind !== 'supply').length > 1 && (
+            <button onClick={() => group(chosen)} title={t('table.groupHint')}>
+              <TableIcon n="group" />
+              {t('table.group')}
+            </button>
+          )}
+          <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
+            <TableIcon n={chosen.every((p) => p.locked) ? 'unlock' : 'lock'} />
+            {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
+          </button>
+          <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
+            <TableIcon n="raise" />
+            {t('table.raise')}
+          </button>
+          <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
+            <TableIcon n="lower" />
+            {t('table.lower')}
+          </button>
+          <button onClick={() => remove(chosen)} title={t('table.removeHint')}>
+            <TableIcon n="remove" />
+            {t('table.remove')}
+          </button>
+        </div>
+      )}
+      {dotAt && !menuAt && chosen.length > 0 && !observer && !gesture && (
+        <button
+          className="table-piece-dots"
+          aria-label={t('table.pieceMenu')}
+          title={t('table.pieceMenu')}
+          style={{ left: dotAt.x, top: dotAt.y }}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect()
+            setMenuAt({ x: r.right + 4, y: r.top })
+          }}
+        >
+          ⋯
+        </button>
+      )}
       <header className="table-bar">
         <strong>{t('table.title')}</strong>
         {/* sui telefoni il pannello di destra (anteprima, note, mosse) si apre a richiesta */}
@@ -4379,93 +4594,6 @@ export default function TableView({
             }}
           />
         )}
-        {range && range.max > range.min && !guest && (
-          <label className="table-players">
-            {t('table.players')}
-            <select value={players} onChange={(e) => newGame(game.source, Number(e.target.value))}>
-              {Array.from({ length: range.max - range.min + 1 }, (_, k) => range.min + k).map(
-                (n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                )
-              )}
-            </select>
-          </label>
-        )}
-        {players > 1 && source && !guest && (
-          <details className="table-seats">
-            <summary title={t('table.seatsHint')}>{t('table.seats')}</summary>
-            <div className="table-seats-list">
-              {Array.from({ length: players }, (_, k) => (
-                <div key={k} className="table-seats-row">
-                  <input
-                    type="text"
-                    value={seats[k]?.name ?? ''}
-                    placeholder={t('table.seat', { n: k + 1 })}
-                    onChange={(e) => setSeatField(k, 'name', e.target.value)}
-                    aria-label={t('table.seatName', { n: k + 1 })}
-                  />
-                  <span className="table-swatches" aria-label={t('table.seatColor', { n: k + 1 })}>
-                    {palette.map((c) => {
-                      const other = Array.from({ length: players }, (_, j) => j).some(
-                        (j) => j !== k && seatColor(j) === c
-                      )
-                      return (
-                        <button
-                          key={c}
-                          className="table-swatch"
-                          style={{ background: c }}
-                          aria-pressed={seatColor(k) === c}
-                          title={other ? t('table.colorTaken') : c}
-                          disabled={other}
-                          onClick={() => setSeatField(k, 'color', c)}
-                        />
-                      )
-                    })}
-                    {/* un colore fuori dalla tavolozza, solo per questo posto */}
-                    <span className={`table-custom${palette.includes(seatColor(k)) ? '' : ' on'}`}>
-                      <HexSwatch
-                        value={seatColor(k)}
-                        title={t('table.colorCustom')}
-                        onChange={(c) => setSeatField(k, 'color', c)}
-                      />
-                    </span>
-                  </span>
-                </div>
-              ))}
-              <div className="table-palette">
-                <strong>{t('table.palette')}</strong>
-                <span className="muted">{t('table.paletteHint')}</span>
-                <span className="table-swatches">
-                  {palette.map((c) => (
-                    <button
-                      key={c}
-                      className="table-swatch removable"
-                      style={{ background: c }}
-                      title={t('table.paletteRemove')}
-                      disabled={palette.length <= 2}
-                      onClick={() => setPalette(palette.filter((x) => x !== c))}
-                    />
-                  ))}
-                  <span className="table-custom">
-                    <HexSwatch
-                      value=""
-                      title={t('table.paletteAdd')}
-                      onChange={(c) => !palette.includes(c) && setPalette([...palette, c])}
-                    />
-                  </span>
-                  <button
-                    onClick={() => setPalette(SEAT_COLORS)}
-                    disabled={palette.join() === SEAT_COLORS.join()}
-                  >
-                    {t('table.paletteReset')}
-                  </button>
-                </span>
-              </div>
-            </div>
-          </details>
-        )}
         {guest && (
           <span
             className="table-guest-you"
@@ -4476,191 +4604,41 @@ export default function TableView({
               : `${guest.you.name} · ${t(guest.you.role === 'admin' ? 'table.admin' : 'table.observer')}`}
           </span>
         )}
-        {players > 1 && source && !guest && (
-          <label className="table-players" title={t('table.viewAsHint')}>
-            {t('table.viewAs')}
-            <select
-              value={role}
-              onChange={(e) =>
-                setRole(
-                  e.target.value === 'admin' || e.target.value === 'observer'
-                    ? e.target.value
-                    : Number(e.target.value)
-                )
-              }
-            >
-              <option value="admin">{t('table.admin')}</option>
-              <option value="observer">{t('table.observer')}</option>
-              {Array.from({ length: players }, (_, k) => (
-                <option key={k} value={k}>
-                  {seatName(k)}
-                </option>
-              ))}
-            </select>
-          </label>
+        {state?.flow && !editing && (
+          <div className="table-bar-turn">
+            <TurnBar
+              flow={state.flow}
+              turn={state.turn}
+              players={state.players ?? players}
+              role={role}
+              disabled={observer || replayAt !== null}
+              seatName={seatName}
+              seatColor={seatColor}
+              onAct={(op) => void startTurns(op)}
+            />
+          </div>
         )}
-        {source && (
-          <label className="table-players" title={t('table.splitHint')}>
-            {t('table.split')}
-            <select
-              value={split}
-              onChange={(e) => setSplit(e.target.value as 'single' | 'rows' | 'cols')}
-            >
-              <option value="single">{t('table.splitSingle')}</option>
-              <option value="rows">{t('table.splitRows')}</option>
-              <option value="cols">{t('table.splitCols')}</option>
-            </select>
-          </label>
-        )}
-        {chosen.length > 0 && !observer && (
-          <span className="table-tools">
-            {chosen.length > 1 && (
-              <span className="muted">{t('table.chosen', { n: chosen.length })}</span>
-            )}
-            <button onClick={() => flip(chosen)}>
-              <TableIcon n="flip" />
-              {t('table.flip')}
-            </button>
-            <button onClick={() => rotate(chosen, -90)}>
-              <TableIcon n="rotateLeft" />
-              {t('table.rotateLeft')}
-            </button>
-            <button onClick={() => rotate(chosen, 90)}>
-              <TableIcon n="rotateRight" />
-              {t('table.rotateRight')}
-            </button>
-            {chosen.some((p) => p.kind === 'die') && (
-              <button onClick={() => roll(chosen)}>
-                <TableIcon n="roll" />
-                {t('table.roll')}
-              </button>
-            )}
-            {chosen.length === 1 && chosen[0].kind === 'die' && (
-              <label className="table-players">
-                {t('table.face')}
-                <select
-                  value={chosen[0].value ?? 0}
-                  onChange={(e) =>
-                    act({
-                      type: 'roll',
-                      id: chosen[0].id,
-                      value: Number(e.target.value),
-                      set: true
-                    })
-                  }
+        {!state?.flow && <span className="spacer" />}
+        {!observer &&
+          (layout?.frames ?? [])
+            .filter((f) => f.hidden && f.seat === viewSeat)
+            .map((f) => {
+              const shown = !!state?.revealed?.includes(f.hidden!)
+              return (
+                <button
+                  key={f.hidden}
+                  aria-pressed={shown}
+                  title={t('table.revealHint')}
+                  onClick={() => act({ type: 'reveal', id: f.hidden!, shown: !shown })}
                 >
-                  {chosen[0].cards.map((c, k) => (
-                    <option key={k} value={k}>
-                      {cardName(c)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {chosen.some((p) => p.kind === 'counter') && (
-              <>
-                <button onClick={() => tally(chosen, -1)}>{t('table.countDown')}</button>
-                <button onClick={() => tally(chosen, 1)}>{t('table.countUp')}</button>
-              </>
-            )}
-            {chosen.length === 1 &&
-              (chosen[0].kind === 'deck' ||
-                chosen[0].kind === 'card' ||
-                chosen[0].kind === 'supply') && (
-                <label className="table-players" title={t('table.stackHint')}>
-                  <input
-                    type="checkbox"
-                    checked={!!chosen[0].stack}
-                    onChange={(e) =>
-                      act({ type: 'stackable', id: chosen[0].id, on: e.target.checked })
-                    }
-                  />
-                  {t('table.stack')}
-                </label>
-              )}
-            {chosen.length === 1 && chosen[0].kind === 'bag' && (
-              <label className="table-players" title={t('table.bagOrderHint')}>
-                <input
-                  type="checkbox"
-                  checked={!!chosen[0].ordered}
-                  onChange={(e) =>
-                    act({ type: 'bagOrder', id: chosen[0].id, ordered: e.target.checked })
-                  }
-                />
-                {t('table.bagOrder')}
-              </label>
-            )}
-            {chosen.length === 1 && chosen[0].kind === 'supply' && (
-              <label className="table-players" title={t('table.limitHint')}>
-                {t('table.limit')}
-                <input
-                  key={`${chosen[0].id}:${chosen[0].count ?? ''}`}
-                  className="table-limit"
-                  type="number"
-                  min={1}
-                  placeholder="∞"
-                  defaultValue={chosen[0].count ?? ''}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') e.currentTarget.blur()
-                  }}
-                  onBlur={(e) => {
-                    const v = e.currentTarget.value.trim()
-                    const count = v === '' ? null : Math.floor(Number(v))
-                    if (count !== null && !(count >= 1)) return
-                    if (count !== (chosen[0].count ?? null))
-                      act({ type: 'limit', id: chosen[0].id, count })
-                  }}
-                />
-              </label>
-            )}
-            {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
-              <>
-                <button onClick={() => take(chosen)}>
-                  <TableIcon n="take" />
-                  {t('table.take')}
+                  {t(shown ? 'table.unrevealButton' : 'table.revealButton', { area: f.label })}
                 </button>
-                <button onClick={() => shuffle(chosen)}>
-                  <TableIcon n="shuffle" />
-                  {t('table.shuffle')}
-                </button>
-              </>
-            )}
-            {chosen.filter((p) => p.kind !== 'supply').length > 1 && (
-              <button onClick={() => group(chosen)} title={t('table.groupHint')}>
-                <TableIcon n="group" />
-                {t('table.group')}
-              </button>
-            )}
-            <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
-              <TableIcon n={chosen.every((p) => p.locked) ? 'unlock' : 'lock'} />
-              {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
-            </button>
-            <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
-              <TableIcon n="raise" />
-              {t('table.raise')}
-            </button>
-            <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
-              <TableIcon n="lower" />
-              {t('table.lower')}
-            </button>
-            <button onClick={() => remove(chosen)} title={t('table.removeHint')}>
-              <TableIcon n="remove" />
-              {t('table.remove')}
-            </button>
-          </span>
-        )}
-        <span className="spacer" />
-        {!guest && !window.api.isWeb && source?.kind === 'table' && (
-          <button
-            aria-pressed={netOpen}
-            className={hosting ? 'active' : undefined}
-            onClick={() => setNetOpen((v) => !v)}
-            title={t('table.net.hint')}
-          >
-            <TableIcon n="net" />
-            {hosting
-              ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
-              : t('table.net.button')}
+              )
+            })}
+        {!editing && !observer && (
+          <button onClick={() => undo()} disabled={!actions.length} title={t('table.undoHint')}>
+            <TableIcon n="undo" />
+            {t('table.undo')}
           </button>
         )}
         {sheet && (
@@ -4674,36 +4652,206 @@ export default function TableView({
             {t('table.score.button')}
           </button>
         )}
-        {anyNotes && (
+        {source && !guest && !editing && (
+          <details className="table-menu" ref={gameMenu}>
+            <summary>
+              <TableIcon n="game" />
+              {gameName ? t('table.game.current', { name: gameName }) : t('table.game.menu')} ▾
+            </summary>
+            <div className="table-menu-list" onClick={closeGameMenu}>
+              {source && !guest && (
+                <button onClick={() => newGame()} title={t('table.newGameHint')}>
+                  <TableIcon n="newGame" />
+                  {t('table.newGame')}
+                </button>
+              )}
+              {range && range.max > range.min && !guest && (
+                <label className="table-players">
+                  {t('table.players')}
+                  <select
+                    value={players}
+                    onChange={(e) => newGame(game.source, Number(e.target.value))}
+                  >
+                    {Array.from({ length: range.max - range.min + 1 }, (_, k) => range.min + k).map(
+                      (n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      )
+                    )}
+                  </select>
+                </label>
+              )}
+              {!guest && (
+                <select
+                  value=""
+                  title={t('table.game.loadHint')}
+                  onFocus={refreshGames}
+                  onChange={(e) => e.target.value && void loadGame(e.target.value)}
+                >
+                  <option value="">
+                    <TableIcon n="open" />
+                    {t('table.game.load')}
+                  </option>
+                  {savedGames.map((g) => (
+                    <option key={g.name} value={g.name}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {source && !guest && (
+                <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
+                  <TableIcon n="save" />
+                  {t('table.game.save')} (⌘S / Ctrl+S)
+                </button>
+              )}
+              {source && !guest && (
+                <button
+                  onClick={() => setReplayAt(replayAt === null ? actions.length : null)}
+                  aria-pressed={replayAt !== null}
+                  disabled={!actions.length}
+                  title={t('table.replay.hint')}
+                >
+                  <TableIcon n="replay" />
+                  {t('table.replay.button')}
+                </button>
+              )}
+              {source && !guest && (
+                <button
+                  onClick={() => void endTest()}
+                  disabled={!actions.length}
+                  title={t('table.endTestHint')}
+                >
+                  <TableIcon n="endTest" />
+                  {t('table.endTest')}
+                </button>
+              )}
+              {source?.kind !== 'table' && !guest && (
+                <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
+                  <TableIcon n="save" />
+                  {t('table.saveSchema')}
+                </button>
+              )}
+              {!observer && role === 'admin' && (
+                <button
+                  aria-pressed={tray}
+                  className={tray ? 'active' : undefined}
+                  onClick={() => setTray((v) => !v)}
+                  title={t('table.trayHint')}
+                >
+                  <TableIcon n="tray" />
+                  {t('table.tray')}
+                </button>
+              )}
+              {/* i nomi e i colori dei giocatori: un pannello che resta aperto mentre si scrive */}
+              {players > 1 && source && !guest && (
+                <details className="table-seats">
+                  <summary title={t('table.seatsHint')}>{t('table.seats')}</summary>
+                  <div className="table-seats-list">
+                    {Array.from({ length: players }, (_, k) => (
+                      <div key={k} className="table-seats-row">
+                        <input
+                          type="text"
+                          value={seats[k]?.name ?? ''}
+                          placeholder={t('table.seat', { n: k + 1 })}
+                          onChange={(e) => setSeatField(k, 'name', e.target.value)}
+                          aria-label={t('table.seatName', { n: k + 1 })}
+                        />
+                        <span
+                          className="table-swatches"
+                          aria-label={t('table.seatColor', { n: k + 1 })}
+                        >
+                          {palette.map((c) => {
+                            const other = Array.from({ length: players }, (_, j) => j).some(
+                              (j) => j !== k && seatColor(j) === c
+                            )
+                            return (
+                              <button
+                                key={c}
+                                className="table-swatch"
+                                style={{ background: c }}
+                                aria-pressed={seatColor(k) === c}
+                                title={other ? t('table.colorTaken') : c}
+                                disabled={other}
+                                onClick={() => setSeatField(k, 'color', c)}
+                              />
+                            )
+                          })}
+                          {/* un colore fuori dalla tavolozza, solo per questo posto */}
+                          <span
+                            className={`table-custom${palette.includes(seatColor(k)) ? '' : ' on'}`}
+                          >
+                            <HexSwatch
+                              value={seatColor(k)}
+                              title={t('table.colorCustom')}
+                              onChange={(c) => setSeatField(k, 'color', c)}
+                            />
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                    <div className="table-palette">
+                      <strong>{t('table.palette')}</strong>
+                      <span className="muted">{t('table.paletteHint')}</span>
+                      <span className="table-swatches">
+                        {palette.map((c) => (
+                          <button
+                            key={c}
+                            className="table-swatch removable"
+                            style={{ background: c }}
+                            title={t('table.paletteRemove')}
+                            disabled={palette.length <= 2}
+                            onClick={() => setPalette(palette.filter((x) => x !== c))}
+                          />
+                        ))}
+                        <span className="table-custom">
+                          <HexSwatch
+                            value=""
+                            title={t('table.paletteAdd')}
+                            onChange={(c) => !palette.includes(c) && setPalette([...palette, c])}
+                          />
+                        </span>
+                        <button
+                          onClick={() => setPalette(SEAT_COLORS)}
+                          disabled={palette.join() === SEAT_COLORS.join()}
+                        >
+                          {t('table.paletteReset')}
+                        </button>
+                      </span>
+                    </div>
+                  </div>
+                </details>
+              )}
+            </div>
+          </details>
+        )}
+        {!guest && !window.api.isWeb && source?.kind === 'table' && (
           <button
-            aria-pressed={notes}
-            className={notes ? 'active' : undefined}
-            onClick={() => setNotes((v) => !v)}
-            title={t('table.notesHint')}
+            aria-pressed={netOpen}
+            className={hosting ? 'active' : undefined}
+            onClick={() => setNetOpen((v) => !v)}
+            title={t('table.net.hint')}
           >
-            <TableIcon n="notes" />
-            {t(notes ? 'table.hideNotes' : 'table.showNotes')}
+            <TableIcon n="net" />
+            {hosting
+              ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
+              : t('table.net.button')}
           </button>
         )}
-        <span className="table-zoom">
-          <button onClick={() => zoomBy(1 / 1.25)}>
-            <TableIcon n="zoomOut" />
-            {t('table.zoomOut')}
+        {!observer && !editing && !guest && (
+          <button onClick={openEditor} title={t('table.edit.buttonHint')}>
+            <TableIcon n="edit" />
+            {t('table.edit.button')}
           </button>
-          <button onClick={() => setVb(fitView(paneRef.current))}>
-            <TableIcon n="fit" />
-            {t('table.fit')}
-          </button>
-          <button onClick={() => zoomBy(1.25)}>
-            <TableIcon n="zoomIn" />
-            {t('table.zoomIn')}
-          </button>
-        </span>
+        )}
         <button
-          className="primary"
+          className="table-close"
+          aria-label={t('table.close')}
+          title={t('table.close')}
           onClick={() => void leaveEditor().then((r) => r.ok && onClose())}
         >
-          {t('table.close')}
+          ✕
         </button>
       </header>
       {saved && (
@@ -5147,6 +5295,30 @@ export default function TableView({
             <TableIcon n="save" />
             {t('table.edit.save')} (⌘S / Ctrl+S)
           </button>
+          {source?.kind === 'table' && (
+            <button
+              onClick={() => void closeEditor().then((ok) => ok && openCode())}
+              title={t('table.code.hint')}
+            >
+              <TableIcon n="code" />
+              {t('table.code.button')}
+            </button>
+          )}
+          <label className="table-color" title={t('table.colorHint')}>
+            <TableIcon n="color" />
+            {t('table.color')}
+            <input
+              type="color"
+              value={tableColor ?? DEFAULT_TABLE_COLOR}
+              onChange={(e) => setOwnColor(e.target.value)}
+            />
+          </label>
+          {ownColor && (
+            <button onClick={() => setOwnColor(null)} title={t('table.colorResetHint')}>
+              {t('table.colorReset')}
+            </button>
+          )}
+          <span className="spacer" />
           <button onClick={() => void closeEditor()}>{t('table.edit.cancel')}</button>
           <span className="muted">
             {editSaved
@@ -5157,158 +5329,6 @@ export default function TableView({
           </span>
         </nav>
       )}
-      <nav className="table-areas" aria-label={t('table.areas')}>
-        {!observer && !editing && (
-          <>
-            <button
-              aria-pressed={tray}
-              className={tray ? 'active' : undefined}
-              onClick={() => setTray((v) => !v)}
-              title={t('table.trayHint')}
-            >
-              <TableIcon n="tray" />
-              {t('table.tray')}
-            </button>
-            {!guest && (
-              <button onClick={openEditor} title={t('table.edit.buttonHint')}>
-                <TableIcon n="edit" />
-                {t('table.edit.button')}
-              </button>
-            )}
-            {source?.kind === 'table' && !guest && (
-              <button onClick={openCode} title={t('table.code.hint')}>
-                <TableIcon n="code" />
-                {t('table.code.button')}
-              </button>
-            )}
-            {source?.kind !== 'table' && !guest && (
-              <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
-                <TableIcon n="save" />
-                {t('table.saveSchema')}
-              </button>
-            )}
-            <button onClick={() => undo()} disabled={!actions.length} title={t('table.undoHint')}>
-              <TableIcon n="undo" />
-              {t('table.undo')}
-            </button>
-            {source && !guest && (
-              <button onClick={() => newGame()} title={t('table.newGameHint')}>
-                <TableIcon n="newGame" />
-                {t('table.newGame')}
-              </button>
-            )}
-            {source && !guest && (
-              <button
-                onClick={() => setReplayAt(replayAt === null ? actions.length : null)}
-                aria-pressed={replayAt !== null}
-                disabled={!actions.length}
-                title={t('table.replay.hint')}
-              >
-                <TableIcon n="replay" />
-                {t('table.replay.button')}
-              </button>
-            )}
-            {source && !guest && (
-              <button
-                onClick={() => void endTest()}
-                disabled={!actions.length}
-                title={t('table.endTestHint')}
-              >
-                <TableIcon n="endTest" />
-                {t('table.endTest')}
-              </button>
-            )}
-            {source && !guest && (
-              <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
-                <TableIcon n="save" />
-                {t('table.game.save')} (⌘S / Ctrl+S)
-              </button>
-            )}
-            {!guest && (
-              <select
-                value=""
-                title={t('table.game.loadHint')}
-                onFocus={refreshGames}
-                onChange={(e) => e.target.value && void loadGame(e.target.value)}
-              >
-                <option value="">
-                  <TableIcon n="open" />
-                  {t('table.game.load')}
-                </option>
-                {savedGames.map((g) => (
-                  <option key={g.name} value={g.name}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            )}
-            {gameName && (
-              <span className="muted">{t('table.game.current', { name: gameName })}</span>
-            )}
-            {!observer &&
-              (layout?.frames ?? [])
-                .filter((f) => f.hidden && f.seat === viewSeat)
-                .map((f) => {
-                  const shown = !!state?.revealed?.includes(f.hidden!)
-                  return (
-                    <button
-                      key={f.hidden}
-                      aria-pressed={shown}
-                      title={t('table.revealHint')}
-                      onClick={() => act({ type: 'reveal', id: f.hidden!, shown: !shown })}
-                    >
-                      {t(shown ? 'table.unrevealButton' : 'table.revealButton', { area: f.label })}
-                    </button>
-                  )
-                })}
-          </>
-        )}
-        <span className="table-areas-sep" />
-        <label className="table-color" title={t('table.colorHint')}>
-          <TableIcon n="color" />
-          {t('table.color')}
-          <input
-            type="color"
-            value={tableColor ?? DEFAULT_TABLE_COLOR}
-            onChange={(e) => setOwnColor(e.target.value)}
-          />
-        </label>
-        {ownColor && (
-          <button onClick={() => setOwnColor(null)} title={t('table.colorResetHint')}>
-            {t('table.colorReset')}
-          </button>
-        )}
-        {frames.length > 1 && (
-          <>
-            <span className="table-areas-sep" />
-            <span className="muted">{t('table.areas')}</span>
-            {frames.slice(0, 9).map((f, i) => {
-              const color = players > 1 && f.seat !== null ? seatColor(f.seat) : null
-              return (
-                <button
-                  key={i}
-                  className={color ? 'table-seat-btn' : undefined}
-                  style={
-                    color
-                      ? ({
-                          '--seat': color,
-                          '--seat-text': lightColor(color) ? '#1b1b1d' : '#ffffff'
-                        } as React.CSSProperties)
-                      : undefined
-                  }
-                  onClick={() => zoomTo(f, f.seat)}
-                >
-                  {frameButton(f)} (⇧{i + 1})
-                </button>
-              )
-            })}
-            <button onClick={fitAll}>
-              <TableIcon n="wholeTable" />
-              {t('table.wholeTable')} (⇧0)
-            </button>
-          </>
-        )}
-      </nav>
       <div className="table-body">
         {!editing && tray && !observer && (
           <aside className="table-tray-side">
@@ -5362,18 +5382,6 @@ export default function TableView({
                 }}
               />
             </div>
-          )}
-          {state?.flow && !editing && (
-            <TurnBar
-              flow={state.flow}
-              turn={state.turn}
-              players={state.players ?? players}
-              role={role}
-              disabled={observer || replayAt !== null}
-              seatName={seatName}
-              seatColor={seatColor}
-              onAct={(op) => void startTurns(op)}
-            />
           )}
           <div
             className={`table-panes ${split}`}
@@ -5669,6 +5677,105 @@ export default function TableView({
                 </div>
               </Fragment>
             ))}
+            {/* la vista: inquadrature delle aree, zoom, divisione, ruolo e testi del regolamento */}
+            <div className="table-view-box">
+              {frames.length > 1 && (
+                <div className="table-view-frames">
+                  <span className="muted">{t('table.areas')}</span>
+                  {frames.slice(0, 9).map((f, i) => {
+                    const color = players > 1 && f.seat !== null ? seatColor(f.seat) : null
+                    return (
+                      <button
+                        key={i}
+                        className={color ? 'table-seat-btn' : undefined}
+                        style={
+                          color
+                            ? ({
+                                '--seat': color,
+                                '--seat-text': lightColor(color) ? '#1b1b1d' : '#ffffff'
+                              } as React.CSSProperties)
+                            : undefined
+                        }
+                        onClick={() => zoomTo(f, f.seat)}
+                      >
+                        {frameButton(f)} (⇧{i + 1})
+                      </button>
+                    )
+                  })}
+                  <button onClick={fitAll}>
+                    <TableIcon n="wholeTable" />
+                    {t('table.wholeTable')} (⇧0)
+                  </button>
+                </div>
+              )}
+              <div className="table-view-row">
+                <button
+                  onClick={() => zoomBy(1 / 1.25)}
+                  aria-label={t('table.zoomOut')}
+                  title={t('table.zoomOut')}
+                >
+                  <TableIcon n="zoomOut" />
+                </button>
+                <button onClick={() => setVb(fitView(paneRef.current))}>
+                  <TableIcon n="fit" />
+                  {t('table.fit')}
+                </button>
+                <button
+                  onClick={() => zoomBy(1.25)}
+                  aria-label={t('table.zoomIn')}
+                  title={t('table.zoomIn')}
+                >
+                  <TableIcon n="zoomIn" />
+                </button>
+                {source && (
+                  <label className="table-players" title={t('table.splitHint')}>
+                    {t('table.split')}
+                    <select
+                      value={split}
+                      onChange={(e) => setSplit(e.target.value as 'single' | 'rows' | 'cols')}
+                    >
+                      <option value="single">{t('table.splitSingle')}</option>
+                      <option value="rows">{t('table.splitRows')}</option>
+                      <option value="cols">{t('table.splitCols')}</option>
+                    </select>
+                  </label>
+                )}
+                {players > 1 && source && !guest && (
+                  <label className="table-players" title={t('table.viewAsHint')}>
+                    {t('table.viewAs')}
+                    <select
+                      value={role}
+                      onChange={(e) =>
+                        setRole(
+                          e.target.value === 'admin' || e.target.value === 'observer'
+                            ? e.target.value
+                            : Number(e.target.value)
+                        )
+                      }
+                    >
+                      <option value="admin">{t('table.admin')}</option>
+                      <option value="observer">{t('table.observer')}</option>
+                      {Array.from({ length: players }, (_, k) => (
+                        <option key={k} value={k}>
+                          {seatName(k)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {anyNotes && (
+                  <button
+                    aria-pressed={notes}
+                    className={notes ? 'active' : undefined}
+                    onClick={() => setNotes((v) => !v)}
+                    title={t('table.notesHint')}
+                  >
+                    <TableIcon n="notes" />
+                    {t(notes ? 'table.hideNotes' : 'table.showNotes')}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
           {hand && !editing && (
             <div

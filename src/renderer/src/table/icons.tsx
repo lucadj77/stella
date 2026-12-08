@@ -95,6 +95,14 @@ const PATHS: Record<string, React.ReactNode> = {
     </>
   ),
   open: <path d="M1.5 13 V3 H6 L7.5 4.5 H13 V7 M1.5 13 L3.5 7 H14.5 L12.5 13 Z" />,
+  game: (
+    <>
+      <rect x="2" y="2" width="12" height="12" rx="2.5" />
+      <circle cx="5.5" cy="5.5" r="0.6" />
+      <circle cx="10.5" cy="10.5" r="0.6" />
+      <circle cx="8" cy="8" r="0.6" />
+    </>
+  ),
   undo: <path d="M5 2.5 L2 5.5 L5 8.5 M2 5.5 H9.5 A4 4 0 0 1 9.5 13.5 H5" />,
   newGame: <path d="M13.5 8 A5.5 5.5 0 1 1 11.9 4.1 M12.5 1.5 V4.5 H9.5" />,
   replay: (
