@@ -1,0 +1,222 @@
+// La pagina dell'ospite di un tavolo in rete (versione web con ?join=<indirizzo dell'host>): sceglie
+// nome e colore, scarica il progetto dall'host, lo apre in memoria e mostra il tavolo, che segue la
+// partita dell'host e gli manda le mosse. Vedi src/shared/tableNet.ts.
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  AssetsContext,
+  LocalizationContext,
+  NumberSettingsContext,
+  ProjectLanguagesContext,
+  SourcesContext,
+  StylesContext,
+  VariablesContext
+} from '../render/assets'
+import { useRegisterFonts } from '../render/fonts'
+import { localizationOf, projectLanguages } from '../../../shared/model/language'
+import { useI18n } from '../i18n/context'
+import TableView from './TableView'
+import { PIECE_COLORS } from '../../../shared/table'
+import type { LoadedProject } from '../../../shared/project'
+import type { NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
+
+/** Quello che il disegno delle carte prende dal progetto (come in App) */
+function ProjectContexts({
+  project,
+  children
+}: {
+  project: LoadedProject
+  children: React.ReactNode
+}): React.JSX.Element {
+  useRegisterFonts(project.fonts)
+  const localization = useMemo(() => localizationOf(project.file, project.sets, null), [project])
+  const numbers = useMemo(
+    () => ({
+      languages: project.file.languages,
+      numberFormat: project.file.numberFormat,
+      numberFormats: project.file.numberFormats
+    }),
+    [project]
+  )
+  return (
+    <AssetsContext.Provider value={project.assets ?? []}>
+      <SourcesContext.Provider value={project.sources ?? {}}>
+        <StylesContext.Provider value={project.file.styles ?? {}}>
+          <VariablesContext.Provider value={project.file.variables ?? {}}>
+            <LocalizationContext.Provider value={localization}>
+              <NumberSettingsContext.Provider value={numbers}>
+                <ProjectLanguagesContext.Provider value={projectLanguages(project.file)}>
+                  {children}
+                </ProjectLanguagesContext.Provider>
+              </NumberSettingsContext.Provider>
+            </LocalizationContext.Provider>
+          </VariablesContext.Provider>
+        </StylesContext.Provider>
+      </SourcesContext.Provider>
+    </AssetsContext.Provider>
+  )
+}
+
+interface Saved {
+  id?: string
+  name: string
+  color: string
+}
+
+export default function GuestApp({ host }: { host: string }): React.JSX.Element {
+  const { t } = useI18n()
+  const key = `stella.guest:${host}`
+  const [me, setMe] = useState<Saved>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(key) ?? 'null')
+      if (v && typeof v.name === 'string') return v
+    } catch {
+      // niente
+    }
+    return { name: '', color: PIECE_COLORS[Math.floor(Math.random() * 6)] }
+  })
+  const [phase, setPhase] = useState<'join' | 'loading' | 'playing' | 'ended'>('join')
+  const [error, setError] = useState<string | null>(null)
+  const [project, setProject] = useState<LoadedProject | null>(null)
+  const [you, setYou] = useState<NetPerson | null>(null)
+  const [people, setPeople] = useState<NetPerson[]>([])
+  const [game, setGame] = useState<NetGame | null>(null)
+  const [lost, setLost] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [projectName, setProjectName] = useState('')
+  const source = useRef<EventSource | null>(null)
+
+  useEffect(() => {
+    void fetch(`${host}/api/hello`)
+      .then((r) => r.json())
+      .then((h) => setProjectName(String(h.project ?? '')))
+      .catch(() => undefined)
+    return () => source.current?.close()
+  }, [host])
+
+  const join = async (): Promise<void> => {
+    setError(null)
+    setPhase('loading')
+    try {
+      const r = await fetch(`${host}/api/join`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(me)
+      })
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      const person: NetPerson = (await r.json()).person
+      const saved = { id: person.id, name: person.name, color: person.color }
+      setMe(saved)
+      localStorage.setItem(key, JSON.stringify(saved))
+      setYou(person)
+      // il progetto dell'host, aperto in memoria
+      const zip = new Uint8Array(await (await fetch(`${host}/api/project.zip`)).arrayBuffer())
+      const folder = await window.api.extractProjectZip(zip, '/.guest', `table-${Date.now()}`)
+      setProject(await window.api.loadProject(folder))
+      const es = new EventSource(`${host}/api/events?id=${encodeURIComponent(person.id)}`)
+      source.current = es
+      es.onmessage = (m) => {
+        const e = JSON.parse(m.data) as NetEvent
+        setLost(false)
+        if (e.type === 'hello') {
+          setYou(e.you)
+          setPeople(e.people)
+          setGame(e.game)
+        } else if (e.type === 'game') setGame(e.game)
+        else if (e.type === 'people') {
+          setPeople(e.people)
+          if (e.you) setYou(e.you)
+        } else if (e.type === 'notice') setNotice(e.text)
+        else if (e.type === 'bye') {
+          es.close()
+          setPhase('ended')
+        }
+      }
+      // EventSource si ricollega da solo
+      es.onerror = () => setLost(true)
+      setPhase('playing')
+    } catch (e) {
+      setPhase('join')
+      setError(
+        t('table.guest.failed', {
+          url: host,
+          error: String((e as Error)?.message ?? e)
+        })
+      )
+    }
+  }
+
+  const request = (r: NetRequest): void => {
+    if (!you) return
+    void fetch(`${host}/api/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: you.id, ...r })
+    }).catch(() => setLost(true))
+  }
+
+  if (phase === 'playing' && project && you) {
+    if (!game) return <div className="guest-join">{t('table.guest.waiting')}</div>
+    if (!(project.tables ?? []).some((x) => x.name === game.table))
+      return <div className="guest-join">{t('table.guest.noTable', { name: game.table })}</div>
+    return (
+      <ProjectContexts project={project}>
+        {lost && <div className="banner error">{t('table.guest.lost')}</div>}
+        <TableView
+          project={project}
+          initialTable={game.table}
+          guest={{ you, people, game, request, notice, clearNotice: () => setNotice(null) }}
+          onClose={() => {
+            source.current?.close()
+            setPhase('ended')
+          }}
+          onCreateTable={async () => null}
+          onSaveTable={() => undefined}
+          onRenameTable={async () => false}
+          onPlaytest={() => undefined}
+        />
+      </ProjectContexts>
+    )
+  }
+  if (phase === 'ended') return <div className="guest-join">{t('table.guest.ended')}</div>
+  return (
+    <form
+      className="guest-join"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (me.name.trim()) void join()
+      }}
+    >
+      <h2>{t('table.guest.title')}</h2>
+      <p className="muted">{t('table.guest.intro', { project: projectName || host })}</p>
+      <label>
+        {t('table.guest.name')}
+        <input
+          autoFocus
+          value={me.name}
+          maxLength={40}
+          onChange={(e) => setMe({ ...me, name: e.target.value })}
+        />
+      </label>
+      <div>
+        {t('table.guest.color')}
+        <div className="guest-colors">
+          {PIECE_COLORS.slice(0, -2).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-label={c}
+              aria-pressed={me.color === c}
+              style={{ background: c }}
+              onClick={() => setMe({ ...me, color: c })}
+            />
+          ))}
+        </div>
+      </div>
+      <button className="primary" disabled={!me.name.trim() || phase === 'loading'}>
+        {phase === 'loading' ? t('table.guest.loading') : t('table.guest.join')}
+      </button>
+      {error && <p className="table-score-error">{error}</p>}
+    </form>
+  )
+}

@@ -2,7 +2,8 @@
 import './polyfills'
 import { webApi } from './api'
 import { exportPageApi } from './exportFrame'
-import { loadRoots } from './fs/roots'
+import { addMemoryRoot, loadRoots } from './fs/roots'
+import { MemoryFolder } from './fs/memory'
 import { showUnsupported } from './unsupported'
 
 async function start(): Promise<void> {
@@ -12,8 +13,12 @@ async function start(): Promise<void> {
     const host = window.parent as Window & { api: typeof webApi }
     window.api = { ...host.api, exportPage: page }
   } else {
-    if (!('showDirectoryPicker' in window)) return showUnsupported()
+    // l'ospite di un tavolo in rete apre il progetto dell'host in memoria: va in ogni browser
+    const guest = new URLSearchParams(location.search).has('join')
+    if (!guest && !('showDirectoryPicker' in window)) return showUnsupported()
     await loadRoots()
+    if (guest)
+      addMemoryRoot('.guest', new MemoryFolder('.guest') as unknown as FileSystemDirectoryHandle)
     window.api = webApi
   }
   await import('../renderer/src/main')

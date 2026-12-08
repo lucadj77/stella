@@ -15,6 +15,15 @@ import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../..
 import { gridPath, snapToGrid } from '../../../shared/tableGrid'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
 import { scoreKey, scoreSheet, type ScoreSheet, type ScoreWorld } from '../../../shared/tableScore'
+import { guestLink, type GuestLink } from './net'
+import {
+  seatsFrom,
+  signature,
+  type NetGame,
+  type NetHostEvent,
+  type NetPerson
+} from '../../../shared/tableNet'
+import type { TableNetInfo } from '../../../shared/api'
 import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
 import {
@@ -24,7 +33,16 @@ import {
   type PlaytestActionKind,
   type PlaytestRecord
 } from '../../../shared/playtest'
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
@@ -504,7 +522,8 @@ export default function TableView({
   onSaveTable,
   onRenameTable,
   onPlaytest,
-  initialTable
+  initialTable,
+  guest
 }: {
   project: LoadedProject
   onClose(): void
@@ -518,6 +537,8 @@ export default function TableView({
   onRenameTable(from: string, to: string): Promise<boolean>
   /** Il tavolo da aprire: quello scelto nella colonna a sinistra */
   initialTable?: string | null
+  /** Ospite di un tavolo in rete: la partita viene dall'host, le mosse vanno a lui */
+  guest?: GuestLink
 }): React.JSX.Element {
   const { t, lang } = useI18n()
   const { sets, templates } = project
@@ -627,6 +648,18 @@ export default function TableView({
     [baseLayout, sets, game.seed, loadedStart, editing]
   )
   const [actions, setActions] = useState<TableAction[]>([])
+  // l'ospite segue la partita dell'host: tavolo, giocatori, posti, inizio e mosse
+  const [seenGuestGame, setSeenGuestGame] = useState<NetGame | null>(null)
+  if (guest?.game && seenGuestGame !== guest.game) {
+    const g = guest.game
+    setSeenGuestGame(g)
+    setActions(g.actions)
+    setLoadedStart(g.start)
+    setSeats(g.seats)
+    const index = sources.findIndex((x) => x.kind === 'table' && x.doc === g.table)
+    if (index >= 0 && (index !== game.source || g.players !== game.players))
+      setGame((x) => ({ ...x, source: index, players: g.players }))
+  }
   // nell'editor si vede la partita all'inizio, senza le mosse
   /** Il replay: quante azioni si vedono (null = la partita com'è adesso) */
   const [replayAt, setReplayAt] = useState<number | null>(null)
@@ -651,6 +684,10 @@ export default function TableView({
   const act = (body: TableActionBody): void => {
     // l'osservatore non tocca il tavolo
     if (lookOnly.current) return
+    if (guest) {
+      guest.request({ kind: 'action', body })
+      return
+    }
     // con automazioni che guardano i posti (on enter @…), la mossa passa da loro
     if (watchesPlaces(layout?.automations) && body.type !== 'note') {
       void runChain(body, null)
@@ -717,14 +754,27 @@ export default function TableView({
    */
   const runChain = async (
     body: TableActionBody | null,
-    pressed: { auto: Automation; seat: number | null } | null
+    pressed: { auto: Automation; seat: number | null } | null,
+    /** Un ospite del tavolo in rete: firma le mosse e riceve gli avvisi che lo riguardano */
+    from?: { by: string; id: string }
   ): Promise<void> => {
-    if (lookOnly.current || !state) return
+    if (guest) {
+      if (body) guest.request({ kind: 'action', body })
+      else if (pressed)
+        guest.request({ kind: 'press', auto: pressed.auto.name, seat: pressed.seat })
+      return
+    }
+    if ((lookOnly.current && !from) || !state) return
     // le condizioni `if score` leggono il foglio dei punteggi sullo stato di quel momento
     const world: AutoWorld | null = placesWorld && { ...placesWorld, score: scoreOf }
-    const by = author.current ?? you
+    const by = from?.by ?? author.current ?? you
     const at = new Date().toISOString()
     const out: TableAction[] = []
+    /** Un avviso a chi ha fatto la mossa (l'host lo vede comunque) */
+    const tell = (text: string): void => {
+      setGameNotice(text)
+      if (from) window.api.tableNetNotice(from.id, text)
+    }
     let st = state
     const add = (b: TableActionBody, who = by): void => {
       const a = { ...b, n: 0, at, by: who } as TableAction
@@ -744,7 +794,7 @@ export default function TableView({
       const next = applyAction(st, { ...body, n: 0, at, by } as TableAction)
       const stop = blockedBy(autos, turnEvents(st.flow, before, next.turn), st, world)
       if (stop) {
-        setGameNotice(`⛔ ${stop}`)
+        tell(`⛔ ${stop}`)
         return
       }
     }
@@ -800,7 +850,7 @@ export default function TableView({
       return true
     }
     if (pressed && !(await fire(pressed.auto, pressed.seat, true))) {
-      setGameNotice(t('table.button.nothing', { name: pressed.auto.name }))
+      tell(t('table.button.nothing', { name: pressed.auto.name }))
       return
     }
     while (queue.length && runs < 20) {
@@ -813,7 +863,11 @@ export default function TableView({
     if (!out.length) return
     undone.current = []
     setActions((prev) => [...prev, ...out.map((a, k) => ({ ...a, n: prev.length + k + 1 }))])
-    if (shown.length) setGameNotice(shown.join(' · '))
+    if (shown.length) {
+      setGameNotice(shown.join(' · '))
+      // gli avvisi delle automazioni sono per tutti
+      if (hosting) window.api.tableNetNotice(null, shown.join(' · '))
+    }
   }
   /** La mossa nel colore del giocatore che l'ha fatta (se è uno dei posti) */
   const logSeatStyle = (by: string): React.CSSProperties | undefined => {
@@ -851,7 +905,11 @@ export default function TableView({
   const lookOnly = useRef(false)
   /** Le azioni annullate con ⌘Z, da rifare con ⇧⌘Z (si perdono alla prima azione nuova) */
   const undone = useRef<TableAction[]>([])
-  const undo = (): void => {
+  const undo = (onlyBy?: string): void => {
+    if (guest) {
+      guest.request({ kind: 'undo' })
+      return
+    }
     // le note non si annullano: si toglie l'ultima mossa sul tavolo
     let i = actions.length - 1
     while (i >= 0 && actions[i].type === 'note') i--
@@ -867,6 +925,8 @@ export default function TableView({
     )
       j--
     if (actions[j].type !== 'turn' && !head(actions[j])) j = i
+    // un ospite annulla soltanto le sue mosse
+    if (onlyBy !== undefined && actions[j].by !== onlyBy) return
     const group = actions.slice(j, i + 1)
     undone.current.push(...[...group].reverse())
     setActions(
@@ -874,6 +934,7 @@ export default function TableView({
     )
   }
   const redo = (): void => {
+    if (guest) return
     const a = undone.current.pop()
     if (!a) return
     const group = [a]
@@ -881,6 +942,58 @@ export default function TableView({
     while (follows(undone.current[undone.current.length - 1])) group.push(undone.current.pop()!)
     setActions((prev) => [...prev, ...group.map((x, k) => ({ ...x, n: prev.length + k + 1 }))])
   }
+  // ——— il tavolo in rete: questo computer fa da host ———
+  const [hosting, setHosting] = useState<TableNetInfo | null>(null)
+  const [netPeople, setNetPeople] = useState<NetPerson[]>([])
+  const [netOpen, setNetOpen] = useState(false)
+  const [netError, setNetError] = useState<string | null>(null)
+  const [tunnelBusy, setTunnelBusy] = useState(false)
+  const startHosting = async (): Promise<void> => {
+    setNetError(null)
+    try {
+      const info = await window.api.tableNetStart(project.file.name)
+      setHosting(info)
+      setNetPeople(info.people)
+    } catch (e) {
+      setNetError(String((e as Error)?.message ?? e))
+    }
+  }
+  const stopHosting = async (): Promise<void> => {
+    await window.api.tableNetStop()
+    setHosting(null)
+    setNetPeople([])
+  }
+  const openPublic = async (): Promise<void> => {
+    setNetError(null)
+    setTunnelBusy(true)
+    try {
+      const url = await window.api.tableNetTunnel()
+      setHosting((h) => h && { ...h, tunnel: url })
+    } catch (e) {
+      const m = String((e as Error)?.message ?? e)
+      setNetError(m.includes('cloudflared-missing') ? t('table.net.noCloudflared') : m)
+    } finally {
+      setTunnelBusy(false)
+    }
+  }
+  // chiudendo il tavolo si chiude anche la rete
+  useEffect(() => () => void window.api.tableNetStop(), [])
+  /** Le richieste degli ospiti: le mosse passano dalle automazioni come quelle dell'host */
+  // la partita va agli ospiti a ogni cambio
+  useEffect(() => {
+    if (!hosting || !start || source?.kind !== 'table' || editing) return
+    window.api.tableNetPublish({
+      table: source.doc,
+      players,
+      seats: Array.from({ length: players }, (_, n) => ({
+        name: seatName(n),
+        color: seatColor(n)
+      })),
+      start,
+      actions
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hosting, start, actions, players, seats, source, editing])
   const newGame = (index = game.source, n = game.players): void => {
     undone.current = []
     setActions([])
@@ -909,6 +1022,17 @@ export default function TableView({
   const [gameName, setGameName] = useState<string | null>(null)
   const [savedGames, setSavedGames] = useState<{ name: string; savedAt: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
+  // gli avvisi dell'host arrivano all'ospite come i suoi
+  const guestNotice = guest?.notice ?? null
+  const [seenNotice, setSeenNotice] = useState<string | null>(null)
+  if (guestNotice !== seenNotice) {
+    setSeenNotice(guestNotice)
+    if (guestNotice) setGameNotice(guestNotice)
+  }
+  useEffect(() => {
+    if (guestNotice) guest?.clearNotice()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guestNotice])
   const refreshGames = (): void => {
     void window.api
       .listTableGames()
@@ -966,6 +1090,7 @@ export default function TableView({
     }
   }
   const saveGame = async (): Promise<void> => {
+    if (guest) return
     if (editing || !source) return
     const now = new Date()
     const pad = (n: number): string => String(n).padStart(2, '0')
@@ -1285,10 +1410,18 @@ export default function TableView({
   // l'osservatore guarda e basta: non tocca il tavolo e delle mani vede quello che vedrebbe un altro
   const [role, setRole] = useState<'admin' | 'observer' | number>('admin')
   const [seat, setSeat] = useState(0)
+  // l'ospite guarda con il ruolo che ha al tavolo
+  if (guest && role !== guest.you.role) setRole(guest.you.role)
   const observer = role === 'observer'
   /** Chi firma le note: il ruolo con cui si guarda il tavolo */
   const noteAuthor =
-    role === 'admin' ? you : role === 'observer' ? t('table.observer') : seatName(role)
+    guest && typeof guest.you.role !== 'number'
+      ? guest.you.name
+      : role === 'admin'
+        ? you
+        : role === 'observer'
+          ? t('table.observer')
+          : seatName(role)
   useEffect(() => {
     author.current = noteAuthor
   }, [noteAuthor])
@@ -1298,6 +1431,11 @@ export default function TableView({
   const addNote = (): void => {
     const text = noteText.trim()
     if (!text) return
+    if (guest) {
+      guest.request({ kind: 'action', body: { type: 'note', id: '', text, shared: noteShared } })
+      setNoteText('')
+      return
+    }
     undone.current = []
     setActions((prev) => [
       ...prev,
@@ -1321,6 +1459,7 @@ export default function TableView({
   /** Il testo che si sta scrivendo e quello salvato; null = chiuso */
   const [code, setCode] = useState<{ doc: string; text: string; saved: string } | null>(null)
   const openCode = (): void => {
+    if (guest) return
     if (source?.kind !== 'table') return
     const text = (project.tables ?? []).find((f) => f.name === source.doc)?.text ?? ''
     setCode({ doc: source.doc, text, saved: text })
@@ -1797,6 +1936,7 @@ export default function TableView({
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
   const endTest = async (): Promise<void> => {
+    if (guest) return
     if (!state || !actions.length || !source) return
     const kind = (a: TableAction): PlaytestActionKind => {
       switch (a.type) {
@@ -2718,6 +2858,7 @@ export default function TableView({
     }))
   }, [editing, editSel, layout, sets, templates])
   const openEditor = (): void => {
+    if (guest) return
     if (!source) return
     const schema: TableSchema =
       source.kind === 'table'
@@ -3637,6 +3778,22 @@ export default function TableView({
   const peekCard = peek ? topCard(peek) : null
   const peekSize = peekCard ? pieceSize(peekCard, sets, templates) : null
 
+  // le richieste degli ospiti (qui in fondo: usano undo e runChain)
+  const onNet = useEffectEvent((e: NetHostEvent): void => {
+    if (e.type === 'people') {
+      setNetPeople(e.people)
+      setSeats((prev) => seatsFrom(e.people, prev, players))
+      return
+    }
+    const from = { by: signature(e.from, seatName), id: e.from.id }
+    const r = e.request
+    if (r.kind === 'action') void runChain(r.body, null, from)
+    else if (r.kind === 'press') {
+      const auto = layout?.automations?.find((a) => a.name === r.auto)
+      if (auto) void runChain(null, { auto, seat: r.seat }, from)
+    } else if (r.kind === 'undo') undo(from.by)
+  })
+  useEffect(() => (hosting ? window.api.onTableNet((e) => onNet(e)) : undefined), [hosting])
   return (
     <div
       className="table-view"
@@ -3649,7 +3806,7 @@ export default function TableView({
     >
       <header className="table-bar">
         <strong>{t('table.title')}</strong>
-        {sources.length > 1 && (
+        {sources.length > 1 && !guest && (
           <select
             aria-label={t('table.setupOf')}
             value={game.source}
@@ -3662,8 +3819,10 @@ export default function TableView({
             ))}
           </select>
         )}
-        {sources.length === 1 && <span className="muted">{sourceName(sources[0])}</span>}
-        {source?.kind === 'table' && !editing && (
+        {(sources.length === 1 || guest) && source && (
+          <span className="muted">{sourceName(source)}</span>
+        )}
+        {source?.kind === 'table' && !editing && !guest && (
           <input
             key={source.doc}
             className="table-name"
@@ -3689,7 +3848,7 @@ export default function TableView({
             }}
           />
         )}
-        {range && range.max > range.min && (
+        {range && range.max > range.min && !guest && (
           <label className="table-players">
             {t('table.players')}
             <select value={players} onChange={(e) => newGame(game.source, Number(e.target.value))}>
@@ -3703,7 +3862,7 @@ export default function TableView({
             </select>
           </label>
         )}
-        {players > 1 && source && (
+        {players > 1 && source && !guest && (
           <details className="table-seats">
             <summary title={t('table.seatsHint')}>{t('table.seats')}</summary>
             <div className="table-seats-list">
@@ -3727,7 +3886,17 @@ export default function TableView({
             </div>
           </details>
         )}
-        {players > 1 && source && (
+        {guest && (
+          <span
+            className="table-guest-you"
+            style={{ '--seat': guest.you.color } as React.CSSProperties}
+          >
+            {typeof guest.you.role === 'number'
+              ? seatName(guest.you.role)
+              : `${guest.you.name} · ${t(guest.you.role === 'admin' ? 'table.admin' : 'table.observer')}`}
+          </span>
+        )}
+        {players > 1 && source && !guest && (
           <label className="table-players" title={t('table.viewAsHint')}>
             {t('table.viewAs')}
             <select
@@ -3878,6 +4047,18 @@ export default function TableView({
           </span>
         )}
         <span className="spacer" />
+        {!guest && !window.api.isWeb && source?.kind === 'table' && (
+          <button
+            aria-pressed={netOpen}
+            className={hosting ? 'active' : undefined}
+            onClick={() => setNetOpen((v) => !v)}
+            title={t('table.net.hint')}
+          >
+            {hosting
+              ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
+              : t('table.net.button')}
+          </button>
+        )}
         {sheet && (
           <button
             aria-pressed={scoresOpen}
@@ -3912,6 +4093,80 @@ export default function TableView({
       </header>
       {saved && (
         <div className="banner info lab-notice">{t('table.schemaSaved', { name: saved })}</div>
+      )}
+      {netOpen && !guest && (
+        <section className="table-scores table-net" aria-label={t('table.net.title')}>
+          <header>
+            <strong>{t('table.net.title')}</strong>
+            <button onClick={() => setNetOpen(false)} title={t('table.close')}>
+              ✕
+            </button>
+          </header>
+          {!hosting ? (
+            <>
+              <p className="muted">{t('table.net.intro')}</p>
+              <button className="primary" onClick={() => void startHosting()}>
+                {t('table.net.start')}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="muted">{t('table.net.links')}</p>
+              <ul className="table-net-links">
+                {[...(hosting.tunnel ? [hosting.tunnel] : []), ...hosting.lan, hosting.local].map(
+                  (addr) => {
+                    const link = guestLink(addr, hosting.servesPage)
+                    return (
+                      <li key={addr}>
+                        <code>{link}</code>
+                        <button onClick={() => void navigator.clipboard.writeText(link)}>
+                          {t('table.net.copy')}
+                        </button>
+                      </li>
+                    )
+                  }
+                )}
+              </ul>
+              {!hosting.tunnel && (
+                <button disabled={tunnelBusy} onClick={() => void openPublic()}>
+                  {tunnelBusy ? t('table.net.opening') : t('table.net.public')}
+                </button>
+              )}
+              {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}
+              <h4>{t('table.net.people')}</h4>
+              {!netPeople.length && <p className="muted">{t('table.net.nobody')}</p>}
+              <ul className="table-net-people">
+                {netPeople.map((p) => (
+                  <li key={p.id} style={{ '--seat': p.color } as React.CSSProperties}>
+                    <span className={p.online ? 'table-net-on' : 'table-net-off'}>●</span>
+                    <span className="table-score-seat">{p.name}</span>
+                    <select
+                      value={String(p.role)}
+                      onChange={(e) => {
+                        const v = e.target.value
+                        window.api.tableNetChange(p.id, {
+                          role: v === 'admin' || v === 'observer' ? v : Number(v)
+                        })
+                      }}
+                    >
+                      {Array.from({ length: players }, (_, k) => (
+                        <option key={k} value={k}>
+                          {t('table.seat', { n: k + 1 })}
+                        </option>
+                      ))}
+                      <option value="observer">{t('table.observer')}</option>
+                      <option value="admin">{t('table.admin')}</option>
+                    </select>
+                  </li>
+                ))}
+              </ul>
+              <button className="danger" onClick={() => void stopHosting()}>
+                {t('table.net.stop')}
+              </button>
+            </>
+          )}
+          {netError && <p className="table-score-error">{netError}</p>}
+        </section>
       )}
       {scoresOpen && sheet && (
         <section className="table-scores" aria-label={t('table.score.title')}>
@@ -4107,28 +4362,30 @@ export default function TableView({
             >
               {t('table.tray')}
             </button>
-            <button onClick={openEditor} title={t('table.edit.buttonHint')}>
-              {t('table.edit.button')}
-            </button>
-            {source?.kind === 'table' && (
+            {!guest && (
+              <button onClick={openEditor} title={t('table.edit.buttonHint')}>
+                {t('table.edit.button')}
+              </button>
+            )}
+            {source?.kind === 'table' && !guest && (
               <button onClick={openCode} title={t('table.code.hint')}>
                 {t('table.code.button')}
               </button>
             )}
-            {source?.kind !== 'table' && (
+            {source?.kind !== 'table' && !guest && (
               <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
                 {t('table.saveSchema')}
               </button>
             )}
-            <button onClick={undo} disabled={!actions.length} title={t('table.undoHint')}>
+            <button onClick={() => undo()} disabled={!actions.length} title={t('table.undoHint')}>
               {t('table.undo')}
             </button>
-            {source && (
+            {source && !guest && (
               <button onClick={() => newGame()} title={t('table.newGameHint')}>
                 {t('table.newGame')}
               </button>
             )}
-            {source && (
+            {source && !guest && (
               <button
                 onClick={() => setReplayAt(replayAt === null ? actions.length : null)}
                 aria-pressed={replayAt !== null}
@@ -4138,7 +4395,7 @@ export default function TableView({
                 {t('table.replay.button')}
               </button>
             )}
-            {source && (
+            {source && !guest && (
               <button
                 onClick={() => void endTest()}
                 disabled={!actions.length}
@@ -4147,24 +4404,26 @@ export default function TableView({
                 {t('table.endTest')}
               </button>
             )}
-            {source && (
+            {source && !guest && (
               <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
                 {t('table.game.save')} (⌘S / Ctrl+S)
               </button>
             )}
-            <select
-              value=""
-              title={t('table.game.loadHint')}
-              onFocus={refreshGames}
-              onChange={(e) => e.target.value && void loadGame(e.target.value)}
-            >
-              <option value="">{t('table.game.load')}</option>
-              {savedGames.map((g) => (
-                <option key={g.name} value={g.name}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
+            {!guest && (
+              <select
+                value=""
+                title={t('table.game.loadHint')}
+                onFocus={refreshGames}
+                onChange={(e) => e.target.value && void loadGame(e.target.value)}
+              >
+                <option value="">{t('table.game.load')}</option>
+                {savedGames.map((g) => (
+                  <option key={g.name} value={g.name}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            )}
             {gameName && (
               <span className="muted">{t('table.game.current', { name: gameName })}</span>
             )}
@@ -4816,7 +5075,7 @@ export default function TableView({
             ))}
           </ol>
           <p className="table-help muted">{t('table.help')}</p>
-          <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>
+          {!guest && <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>}
         </aside>
       </div>
     </div>

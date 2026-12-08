@@ -220,8 +220,11 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       if (request.kind === 'person') {
         people = changePerson(people, players(), p.id, request)
         peopleChanged()
-      } else if (p.role === 'observer' && request.kind !== 'undo') {
-        // chi guarda soltanto non muove
+      } else if (
+        p.role === 'observer' &&
+        !(request.kind === 'action' && request.body.type === 'note')
+      ) {
+        // chi guarda soltanto non muove (ma scrive note)
         json(res, 403, { error: 'observer' })
         return
       } else opts.onEvent({ type: 'request', from: p, request })

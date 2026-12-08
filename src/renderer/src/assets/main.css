@@ -11974,3 +11974,75 @@ button.wide {
   color: var(--danger, #c62828);
   cursor: help;
 }
+
+/* tavolo in rete: pannello dell'host e ospite */
+.table-net {
+  max-width: min(560px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.table-net p {
+  margin: 0;
+}
+.table-net h4 {
+  margin: 6px 0 0;
+}
+.table-net-links,
+.table-net-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.table-net-links li,
+.table-net-people li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.table-net-links code {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.table-net-on {
+  color: #2e7d32;
+}
+.table-net-off {
+  color: var(--muted, #888);
+}
+.table-guest-you {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--seat);
+  font-weight: 700;
+}
+.guest-join {
+  max-width: 420px;
+  margin: 10vh auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.guest-join .guest-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.guest-join .guest-colors button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  padding: 0;
+}
+.guest-join .guest-colors button[aria-pressed='true'] {
+  border-color: var(--text);
+}
