@@ -12458,3 +12458,64 @@ button.wide {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* il tavolo sui telefoni: barre su una riga che scorre, pannelli laterali a richiesta sopra il
+   tavolo, il tavolo prende il dito (un dito sposta, due ingrandiscono) */
+.table-mobile-only {
+  display: none;
+}
+.table-stage svg {
+  touch-action: none;
+}
+@media (max-width: 760px) {
+  .table-mobile-only {
+    display: inline-flex;
+  }
+  .table-bar,
+  .table-areas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .table-bar > *,
+  .table-areas > *,
+  .table-tools > *,
+  .table-zoom > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  .table-tools {
+    padding-left: 6px;
+  }
+  .table-side {
+    display: none;
+  }
+  .table-side.open {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto !important;
+    height: 65vh;
+    z-index: 20;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 25%);
+  }
+  .table-tray-side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(260px, 80vw);
+    z-index: 20;
+    overflow-y: auto;
+    box-shadow: 6px 0 20px rgb(0 0 0 / 25%);
+  }
+  .table-side-resize {
+    display: none;
+  }
+}

@@ -5006,6 +5006,7 @@ export const en = {
   'table.net.startInternet': "Elsewhere, over the Internet",
   'table.net.linksLan': "Send this link to the other players: it works only for those connected to your same network (Wi-Fi).",
   'table.net.linksInternet': "Send this link to the other players: it works from anywhere, until you stop the game.",
+  'table.mobileSide': "Moves and notes",
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',
   'table.flow.subject.empty': 'is empty',

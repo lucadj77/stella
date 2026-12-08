@@ -2379,6 +2379,8 @@ export default function TableView({
     const r = rooms[i]
     return `${v.cx - r.w / 2 / v.k} ${v.cy - r.h / 2 / v.k} ${r.w / v.k} ${r.h / v.k}`
   }
+  /** Due dita sul tavolo: il gesto del primo dito si ferma */
+  const pinching = useRef(false)
   const zoomBy = (f: number, at?: { x: number; y: number }): void =>
     setVb((v) => {
       const cur = v ?? view
@@ -2415,8 +2417,42 @@ export default function TableView({
         paneRef.current = i
         zoomBy(Math.exp(-e.deltaY * 0.0015), toTable(e.clientX, e.clientY))
       }
+      // due dita: si ingrandisce e si sposta il tavolo (telefoni e tablet)
+      let last: { d: number; mx: number; my: number } | null = null
+      const onTouch = (e: TouchEvent): void => {
+        if (e.touches.length !== 2) {
+          last = null
+          if (!e.touches.length) pinching.current = false
+          return
+        }
+        e.preventDefault()
+        const [a, b] = [e.touches[0], e.touches[1]]
+        const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+        const mx = (a.clientX + b.clientX) / 2
+        const my = (a.clientY + b.clientY) / 2
+        pinching.current = true
+        if (last && d > 0 && last.d > 0) {
+          paneRef.current = i
+          const p0 = toTable(last.mx, last.my)
+          const p1 = toTable(mx, my)
+          setVb((v) => {
+            const cur = v ?? view
+            return { ...cur, cx: cur.cx - (p1.x - p0.x), cy: cur.cy - (p1.y - p0.y) }
+          })
+          zoomBy(d / last.d, p1)
+        }
+        last = { d, mx, my }
+      }
       el.addEventListener('wheel', onWheel, { passive: false })
-      return () => el.removeEventListener('wheel', onWheel)
+      el.addEventListener('touchstart', onTouch, { passive: false })
+      el.addEventListener('touchmove', onTouch, { passive: false })
+      el.addEventListener('touchend', onTouch)
+      return () => {
+        el.removeEventListener('wheel', onWheel)
+        el.removeEventListener('touchstart', onTouch)
+        el.removeEventListener('touchmove', onTouch)
+        el.removeEventListener('touchend', onTouch)
+      }
     })
     return () => offs.forEach((off) => off())
   })
@@ -2980,12 +3016,20 @@ export default function TableView({
       editPointerDown(e)
       return
     }
+    // il secondo dito (pizzico) non comincia un altro gesto
+    if (e.pointerType === 'touch' && !e.isPrimary) return
     const el = (e.target as Element).closest('[data-piece]')
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
     const add = e.metaKey || e.ctrlKey
-    // Maiusc, o il tasto centrale o destro: si sposta il tavolo; l'osservatore lo sposta e basta
-    if (e.shiftKey || e.button !== 0 || observer) {
+    // Maiusc, o il tasto centrale o destro: si sposta il tavolo; l'osservatore lo sposta e basta;
+    // col dito sul vuoto si sposta il tavolo (niente riquadro di scelta)
+    if (
+      e.shiftKey ||
+      e.button !== 0 ||
+      observer ||
+      (e.pointerType === 'touch' && !el && !(e.target as Element).closest('[data-resize]'))
+    ) {
       setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, k: view.k })
       return
     }
@@ -3066,6 +3110,7 @@ export default function TableView({
     })
   }
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>): void => {
+    if (pinching.current) return
     if (!gesture) return
     if (gesture.kind === 'pan') {
       setVb({
@@ -3680,6 +3725,8 @@ export default function TableView({
   // su un piano scuro le scritte delle aree diventano chiare
   const darkTable = !!tableColor && /^#[0-9a-f]{6}$/i.test(tableColor) && !lightColor(tableColor)
   // larghezza della barra a destra, trascinando il bordo; resta per la volta dopo
+  /** Telefoni: il pannello di destra aperto sopra il tavolo */
+  const [sideOpen, setSideOpen] = useState(false)
   const [side, setSide] = useState(
     () => Number(localStorage.getItem('stella.tableSide')) || SIDE_DEFAULT
   )
@@ -4267,6 +4314,13 @@ export default function TableView({
     >
       <header className="table-bar">
         <strong>{t('table.title')}</strong>
+        {/* sui telefoni il pannello di destra (anteprima, note, mosse) si apre a richiesta */}
+        <button
+          className={`table-mobile-only${sideOpen ? ' active' : ''}`}
+          onClick={() => setSideOpen((v) => !v)}
+        >
+          {t('table.mobileSide')}
+        </button>
         {sources.length > 1 && !guest && (
           <select
             aria-label={t('table.setupOf')}
@@ -5816,7 +5870,10 @@ export default function TableView({
           }}
           onDoubleClick={() => setSide(SIDE_DEFAULT)}
         />
-        <aside className={`table-side${editing ? ' editing' : ''}`} style={{ width: side }}>
+        <aside
+          className={`table-side${editing ? ' editing' : ''}${sideOpen ? ' open' : ''}`}
+          style={{ width: side }}
+        >
           {editing && (
             <SchemaPanel
               schema={editing}
