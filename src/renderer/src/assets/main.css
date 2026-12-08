@@ -11106,6 +11106,23 @@ button.wide {
   stroke-dasharray: none;
 }
 
+/* un elemento che vale solo in alcuni casi delle varianti */
+.table-edit-handle.cond {
+  fill: rgb(217 130 43 / 8%);
+  stroke: #d9822b;
+  stroke-dasharray: 4 3;
+}
+
+.table-edit-handle.cond.active {
+  fill: rgb(217 130 43 / 16%);
+}
+
+.table-edit-cond {
+  fill: #b5651d;
+  font-weight: 600;
+  pointer-events: none;
+}
+
 .table-edit-cell {
   fill: transparent;
   stroke: rgb(47 111 222 / 50%);
@@ -11227,6 +11244,37 @@ button.wide {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.table-view-as {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-left: 1px solid var(--border, #ccc);
+  white-space: nowrap;
+}
+
+.table-variant-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.table-variant-row input:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.table-only-if {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
 }
 
 .table-stage svg.panning {

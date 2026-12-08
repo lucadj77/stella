@@ -16,7 +16,8 @@ import {
 import { useI18n } from '../i18n/context'
 import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
 import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid'
-import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
+import { draft, elementObject, emptyArea, removeElement, type ElementRef } from './schemaEdit'
+import { validCondition, type TableVariant } from '../../../shared/tableVariants'
 import FlowPanel from './FlowPanel'
 
 /** Le schede del pannello Modifica schema */
@@ -544,6 +545,66 @@ export default function SchemaPanel({
           }
         />
       </label>
+      <h4>{t('table.variants.title')}</h4>
+      <p className="muted table-help">{t('table.variants.help')}</p>
+      {(schema.variants ?? []).map((v, k) => {
+        const setVariant = (f: (x: TableVariant) => void): void =>
+          edit((d) => {
+            const list = d.variants ?? []
+            const x = list[k]
+            if (!x) return
+            if (x.was === undefined) {
+              x.was = x.name
+              x.wasOptions = [...x.options]
+            }
+            f(x)
+            d.variants = list
+          })
+        return (
+          <div key={k} className="table-variant-row">
+            <Field
+              value={v.name}
+              width={130}
+              placeholder={t('table.variants.name')}
+              onCommit={(val) => val.trim() && setVariant((x) => (x.name = val.trim()))}
+            />
+            <Field
+              value={v.options.join(', ')}
+              placeholder={t('table.variants.options')}
+              onCommit={(val) =>
+                setVariant((x) => {
+                  const list = val
+                    .split(',')
+                    .map((o) => o.trim())
+                    .filter(Boolean)
+                  x.options = list.length > 1 ? list : []
+                })
+              }
+            />
+            <button
+              className="danger"
+              title={t('table.variants.remove')}
+              onClick={() =>
+                edit((d) => (d.variants = (d.variants ?? []).filter((_, i) => i !== k)))
+              }
+            >
+              ✕
+            </button>
+          </div>
+        )
+      })}
+      <button
+        onClick={() =>
+          edit((d) => {
+            const list = d.variants ?? []
+            let n = list.length + 1
+            while (list.some((x) => x.name === t('table.variants.newName', { n }))) n++
+            d.variants = [...list, { name: t('table.variants.newName', { n }), options: [] }]
+          })
+        }
+      >
+        + {t('table.variants.add')}
+      </button>
     </section>
   )
 
@@ -832,6 +893,54 @@ export default function SchemaPanel({
     </label>
   )
 
+  /** «Solo se…»: in che caso delle varianti vale l'elemento scelto */
+  const onlyIfPart = ((): React.ReactNode => {
+    if (!selected) return null
+    const obj = elementObject(schema.areas[selected.area], selected.kind, selected.index)
+    if (!obj) return null
+    const now = obj.onlyIf ?? ''
+    const { min, max } = schema.players
+    const q = (x: string): string => JSON.stringify(x)
+    const options = [
+      ...(max > min
+        ? [
+            ...Array.from({ length: max - min + 1 }, (_, k) => `players = ${min + k}`),
+            ...Array.from({ length: max - min }, (_, k) => `players >= ${min + k + 1}`)
+          ]
+        : []),
+      ...(schema.variants ?? []).flatMap((v) =>
+        v.options.length ? v.options.map(q) : [q(v.name), `not ${q(v.name)}`]
+      )
+    ]
+    const set = (v: string): void => {
+      if (!validCondition(v)) return
+      edit((d) => {
+        const o = elementObject(d.areas[selected.area], selected.kind, selected.index)
+        if (o) o.onlyIf = v.trim() || null
+      })
+    }
+    if (!options.length && !now) return null
+    return (
+      <div className="table-only-if" title={t('table.variants.onlyIfHint')}>
+        <label>
+          {t('table.variants.onlyIf')}
+          <select
+            value={options.includes(now) ? now : now ? '*' : ''}
+            onChange={(e) => e.target.value !== '*' && set(e.target.value)}
+          >
+            <option value="">{t('table.variants.always')}</option>
+            {options.map((o) => (
+              <option key={o} value={o}>
+                {o.replace(/"/g, '')}
+              </option>
+            ))}
+            {now && !options.includes(now) && <option value="*">{now}</option>}
+          </select>
+        </label>
+        <Field value={now} placeholder='players >= 3 "Expert"' onCommit={set} />
+      </div>
+    )
+  })()
   const elementPart = ((): React.ReactNode => {
     if (!selected || !el) return <p className="muted table-help">{t('table.edit.nothing')}</p>
     const i = selected.index
@@ -1941,7 +2050,12 @@ export default function SchemaPanel({
         ))}
       </nav>
       {tab !== 'element' && <p className="muted table-help">{t(`table.edit.tabHelp.${tab}`)}</p>}
-      {tab === 'element' && <section className="table-edit-section">{elementPart}</section>}
+      {tab === 'element' && (
+        <section className="table-edit-section">
+          {elementPart}
+          {onlyIfPart}
+        </section>
+      )}
       {tab === 'areas' && areasPart}
       {tab === 'table' && tablePart}
       {(tab === 'turns' || tab === 'autos' || tab === 'scores') && (

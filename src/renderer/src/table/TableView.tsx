@@ -110,6 +110,7 @@ import { useI18n } from '../i18n/context'
 import TableTray, { type TrayPick } from './TableTray'
 import {
   anyRule,
+  areaElementLines,
   schemaSource,
   writeTableSchema,
   type TableSchema
@@ -127,6 +128,7 @@ import {
   moveElement,
   removeElement,
   sameRef,
+  elementObject,
   type ElementRef,
   type NewKind
 } from './schemaEdit'
@@ -152,10 +154,15 @@ import {
   type TableTarget
 } from './start'
 import {
+  applyVariants,
   cleanPicks,
+  conditionLabel,
+  conditionOf,
+  conditionsOf,
   isPicked,
   hasVariants,
   mergeEdited,
+  variantsChanged,
   type VariantChoice
 } from '../../../shared/tableVariants'
 
@@ -764,11 +771,27 @@ export default function TableView({
   const baseLayout = useMemo<GameLayout | null>(
     () =>
       editing
-        ? layoutTable(editing, players, sets, templates, seatName, seatColor, project.file.variables)
+        ? layoutTable(
+            editing,
+            players,
+            sets,
+            templates,
+            seatName,
+            seatColor,
+            project.file.variables
+          )
         : !source
           ? null
           : source.kind === 'table' && tableSchema
-            ? layoutTable(tableSchema, players, sets, templates, seatName, seatColor, project.file.variables)
+            ? layoutTable(
+                tableSchema,
+                players,
+                sets,
+                templates,
+                seatName,
+                seatColor,
+                project.file.variables
+              )
             : source.kind === 'setup'
               ? layoutSetup(source.setup, sets, templates, t('table.hand'))
               : layoutFree(t('table.hand')),
@@ -3670,6 +3693,15 @@ export default function TableView({
           : emptySchema('')
     // un tavolo appena creato non ha ancora aree: se ne parte con una comune
     if (!schema.areas.length) schema.areas.push(emptySchema('').areas[0])
+    // con le varianti ogni elemento sa in che caso vale («Solo se…»)
+    if (source.kind === 'table' && hasVariants(source.text)) {
+      const conds = conditionsOf(source.text, choice)
+      for (const a of schema.areas)
+        for (const e of areaElementLines(a)) {
+          const obj = elementObject(a, e.kind, e.index)
+          if (obj) obj.onlyIf = conditionOf(e.line, conds)
+        }
+    }
     setEditTarget(source.kind === 'table' ? { doc: source.doc, index: source.index } : null)
     setEditing(schema)
     setEditHistory([])
@@ -3680,6 +3712,24 @@ export default function TableView({
     setSelected([])
     setTray(false)
   }
+  /**
+   * «Vedi come» in Prepara il tavolo: un altro numero di giocatori o altre varianti. Le modifiche si
+   * salvano prima (o si lasciano), poi l'editor si riapre sul caso scelto.
+   */
+  const reopenAs = useRef<string | null>(null)
+  const viewAs = async (n: number, p: Record<string, string | boolean>): Promise<void> => {
+    const { ok } = await leaveEditor()
+    if (!ok) return
+    reopenAs.current = JSON.stringify({ n, p: cleanPicks(variants, p) })
+    newGame(game.source, n, p)
+  }
+  useEffect(() => {
+    if (!reopenAs.current || !editing) return
+    if (reopenAs.current !== JSON.stringify({ n: players, p: picks })) return
+    reopenAs.current = null
+    openEditor()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tableSchema, players, picks])
   /** Ci sono modifiche non salvate: si chiede se salvarle; false = si resta nell'editor */
   const leaveEditor = async (): Promise<{ ok: boolean; target: typeof editTarget }> => {
     if (!editing || editSaved) return { ok: true, target: editTarget }
@@ -3780,7 +3830,27 @@ export default function TableView({
     let target = editTarget
     // con le varianti si è lavorato su un caso: le righe tornano nei loro blocchi `when`
     const file = target ? (project.tables ?? []).find((f) => f.name === target!.doc) : undefined
-    if (file && hasVariants(file.text)) body = mergeEdited(file.text, choice, body)
+    // «Solo se…» degli elementi: la riga va nel blocco `when` della sua condizione
+    const only = new Map<string, string | null>()
+    for (const a of editing.areas)
+      for (const e of areaElementLines(a)) {
+        const c = elementObject(a, e.kind, e.index)?.onlyIf
+        if (c !== undefined) only.set(e.line.trim().replace(/\s+/g, ' '), c)
+      }
+    const place = (line: string): string | null | undefined => {
+      const c = only.get(line.trim().replace(/\s+/g, ' '))
+      return c === undefined ? undefined : c ? `when ${c}` : null
+    }
+    if (file && (hasVariants(file.text) || [...only.values()].some(Boolean)))
+      body = mergeEdited(file.text, choice, body, place)
+    else if (!file && [...only.values()].some(Boolean))
+      body = mergeEdited(body, choice, body, place)
+    // varianti aggiunte, rinominate o tolte nella scheda Giocatori
+    if (
+      editing.variants &&
+      (file ? variantsChanged(file.text, editing.variants) : editing.variants.length)
+    )
+      body = applyVariants(body, editing.variants)
     if (target) {
       onSaveTable(target.doc, body + '\n')
       setSaved(target.doc)
@@ -3971,17 +4041,31 @@ export default function TableView({
           const on = sameRef(hd.ref, editSel)
           const off =
             drag && drag.index === i ? { x: drag.x - drag.sx, y: drag.y - drag.sy } : { x: 0, y: 0 }
+          const cond = elementObject(editing.areas[hd.ref.area], hd.ref.kind, hd.ref.index)?.onlyIf
+          const x = hd.box.x + off.x
+          const y = hd.box.y + off.y
           return (
-            <rect
-              key={i}
-              data-handle={i}
-              className={`table-edit-handle${on ? ' active' : ''}`}
-              x={hd.box.x + off.x}
-              y={hd.box.y + off.y}
-              width={hd.box.w}
-              height={hd.box.h}
-              strokeWidth={(on ? 2 : 1) / view.k}
-            />
+            <g key={i}>
+              <rect
+                data-handle={i}
+                className={`table-edit-handle${on ? ' active' : ''}${cond ? ' cond' : ''}`}
+                x={x}
+                y={y}
+                width={hd.box.w}
+                height={hd.box.h}
+                strokeWidth={(on ? 2 : 1) / view.k}
+              />
+              {cond && (
+                <text
+                  className="table-edit-cond"
+                  x={x + 2 / view.k}
+                  y={y - 3 / view.k}
+                  fontSize={11 / view.k}
+                >
+                  {conditionLabel(cond)}
+                </text>
+              )}
+            </g>
           )
         })}
         {editGridCells.map((c) => {
@@ -5237,8 +5321,7 @@ export default function TableView({
                     </select>
                   </label>
                 )}
-                {!guest &&
-                  variantControls(picks, (next) => newGame(game.source, players, next))}
+                {!guest && variantControls(picks, (next) => newGame(game.source, players, next))}
                 {!guest && (
                   <select
                     value=""
@@ -5954,6 +6037,31 @@ export default function TableView({
                   </option>
                 ))}
             </select>
+            {source?.kind === 'table' &&
+              range &&
+              (range.max > range.min || variants.length > 0) && (
+                <span className="table-view-as" title={t('table.edit.viewAsHint')}>
+                  {t('table.edit.viewAs')}
+                  {range.max > range.min && (
+                    <label className="table-players">
+                      <select
+                        value={players}
+                        onChange={(e) => void viewAs(Number(e.target.value), picks)}
+                      >
+                        {Array.from(
+                          { length: range.max - range.min + 1 },
+                          (_, k) => range.min + k
+                        ).map((n) => (
+                          <option key={n} value={n}>
+                            {t('table.edit.viewAsPlayers', { n })}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {variantControls(picks, (next) => void viewAs(players, next))}
+                </span>
+              )}
             <button onClick={undoEditor} disabled={!editHistory.length}>
               <TableIcon n="undo" />
               {t('table.edit.undo')} (⌘Z / Ctrl+Z)

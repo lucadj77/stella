@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyVariants,
   cleanPicks,
+  conditionOf,
+  conditionsOf,
   computeLine,
   hasVariants,
   effectiveTable,
@@ -137,5 +140,57 @@ describe('calcoli', () => {
     ).toBe(
       'players 2-4\nsupply cube:red 10,5 count={players * 3}\nround max==IF({players} = 2; 6; 5)'
     )
+  })
+})
+
+describe('editing the variants', () => {
+  const text = [
+    'players 2-4',
+    'variant "Mode" "Base" "Expert"',
+    'variant "Small market"',
+    'when "Expert" not "Small market"',
+    '  piece cube:red 0,0',
+    'automation "A"',
+    '  if variant "Expert"',
+    '  message "{variant \\"Mode\\"}"',
+    'deck X 0,0'
+  ].join('\n')
+  it('renames names and options where they are used', () => {
+    const out = applyVariants(text, [
+      { name: 'Level', options: ['Base', 'Hard'], was: 'Mode', wasOptions: ['Base', 'Expert'] },
+      { name: 'Tiny market', options: [], was: 'Small market', wasOptions: [] },
+      { name: 'Fast', options: [] }
+    ])
+    expect(out.split('\n')).toEqual([
+      'players 2-4',
+      'variant "Level" "Base" "Hard"',
+      'variant "Tiny market"',
+      'variant "Fast"',
+      'when "Hard" not "Tiny market"',
+      '  piece cube:red 0,0',
+      'automation "A"',
+      '  if variant "Hard"',
+      '  message "{variant \\"Level\\"}"',
+      'deck X 0,0'
+    ])
+  })
+  it('finds the condition of each element line', () => {
+    const conds = conditionsOf(text, {
+      players: 2,
+      picks: { Mode: 'Expert', 'Small market': false }
+    })
+    expect(conditionOf('piece cube:red 0,0', conds)).toBe('"Expert" not "Small market"')
+    expect(conditionOf('piece cube:red 10,5', conds)).toBe('"Expert" not "Small market"')
+    expect(conditionOf('deck X 0,0', conds)).toBeNull()
+  })
+  it('moves an element into a when block with place', () => {
+    const t = 'players 2-4\ndeck X 0,0\npiece cube:red 0,0'
+    const out = mergeEdited(
+      t,
+      { players: 2, picks: {} },
+      'players 2-4\ndeck X 0,0\npiece cube:red 0,0',
+      (l) => (l.startsWith('piece') ? 'when players = 2' : undefined)
+    )
+    expect(out).toBe('players 2-4\ndeck X 0,0\nwhen players = 2\n  piece cube:red 0,0')
   })
 })

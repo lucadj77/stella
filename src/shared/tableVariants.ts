@@ -24,6 +24,9 @@ export interface TableVariant {
   name: string
   /** Le voci tra cui scegliere; vuoto = un interruttore sì/no */
   options: string[]
+  /** Nell'editor: il nome e le voci che aveva nel file, per seguire le rinomine */
+  was?: string
+  wasOptions?: string[]
 }
 
 export interface VariantChoice {
@@ -498,4 +501,124 @@ export function mergeEdited(
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .replace(/\s+$/, '')
+}
+
+/** Le condizioni di una riga `when` senza la parola `when` (più blocchi uno dentro l'altro: unite) */
+const condText = (lines: string[]): string =>
+  lines.map((l) => l.trim().replace(/^when\s+/i, '')).join(' ')
+
+/**
+ * Per le righe attive dentro un blocco `when`, il testo della condizione (es. `players = 2 "Esperta"`):
+ * cercate con la riga calcolata intera e, se non c'è, con le sue prime due parole
+ */
+export function conditionsOf(text: string, choice: VariantChoice): Conditions {
+  const all = text.split('\n')
+  const read = readLines(text)
+  const eff = effectiveTable(text, choice)
+  const exact = new Map<string, string>()
+  const looseMap = new Map<string, string>()
+  const common = new Set<string>()
+  eff.source.forEach((s, k) => {
+    const path = read[s].path
+    if (read[s].kind !== 'line') return
+    if (!path.length) {
+      common.add(key(eff.lines[k]))
+      common.add(loose(eff.lines[k]))
+      return
+    }
+    const cond = condText(path.map((at) => all[at]))
+    exact.set(key(eff.lines[k]), cond)
+    if (!looseMap.has(loose(eff.lines[k]))) looseMap.set(loose(eff.lines[k]), cond)
+  })
+  return { exact, loose: looseMap, common }
+}
+
+export interface Conditions {
+  exact: Map<string, string>
+  loose: Map<string, string>
+  /** Le righe comuni, intere e per prime due parole */
+  common: Set<string>
+}
+
+/** Trova la condizione di una riga scritta dall'editor; null = vale sempre */
+export function conditionOf(line: string, conds: Conditions): string | null {
+  const exact = conds.exact.get(key(line))
+  if (exact !== undefined) return exact
+  if (conds.common.has(key(line)) || conds.common.has(loose(line))) return null
+  return conds.loose.get(loose(line)) ?? null
+}
+
+/** Una condizione scritta in un campo («Solo se…»): valida se si legge come riga `when` */
+export function validCondition(cond: string): boolean {
+  return !cond.trim() || parseWhenLine(`when ${cond.trim()}`) !== null
+}
+
+/** La condizione in breve, per le etichette: senza virgolette */
+export const conditionLabel = (cond: string): string =>
+  cond
+    .replace(/"([^"]*)"/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** La riga `variant` di una variante */
+export const variantLine = (v: TableVariant): string =>
+  ['variant', ...[v.name, ...v.options].map((x) => JSON.stringify(x))].join(' ')
+
+/** Le varianti sono cambiate rispetto al file? */
+export function variantsChanged(text: string, now: TableVariant[]): boolean {
+  const plain = (list: TableVariant[]): string =>
+    JSON.stringify(list.map((v) => [v.name, v.options]))
+  return plain(variantsOf(text)) !== plain(now)
+}
+
+/**
+ * Il file con le varianti cambiate nell'editor: le righe `variant` riscritte (al posto della prima),
+ * i nomi e le voci rinominati seguiti nelle righe `when`, `if variant` e nei campi `{variant "…"}`
+ */
+export function applyVariants(text: string, now: TableVariant[]): string {
+  /** Rinomine dei nomi (per `{variant "…"}`) e dei nomi scelti (voci e interruttori, per when/if) */
+  const names = new Map<string, string>()
+  const picks = new Map<string, string>()
+  for (const v of now) {
+    if (v.was !== undefined && v.was !== v.name) {
+      names.set(v.was.toLowerCase(), v.name)
+      if (!v.options.length && !v.wasOptions?.length) picks.set(v.was.toLowerCase(), v.name)
+    }
+    const old = v.wasOptions
+    if (old && old.length === v.options.length)
+      old.forEach((o, k) => {
+        if (o !== v.options[k]) picks.set(o.toLowerCase(), v.options[k])
+      })
+  }
+  const swapQuoted = (line: string, map: Map<string, string>): string =>
+    line.replace(/"((?:[^"\\]|\\.)*)"/g, (all, inner: string) => {
+      const to = map.get(inner.toLowerCase())
+      return to !== undefined ? JSON.stringify(to) : all
+    })
+  const out: string[] = []
+  let placed = false
+  for (const line of text.split('\n')) {
+    if (parseVariantLine(line)) {
+      if (!placed) out.push(...now.map(variantLine))
+      placed = true
+      continue
+    }
+    let l = line
+    if (head(l) === 'when') l = swapQuoted(l, picks)
+    else if (/^\s*if\s+variant\s/i.test(l)) l = swapQuoted(l, picks)
+    l = l.replace(
+      /\{(\s*variant\s+)(\\?")([^"\\]*)(\\?")(\s*)\}/gi,
+      (all, a: string, q1: string, n: string, q2: string, b: string) => {
+        const to = names.get(n.toLowerCase())
+        return to !== undefined ? `{${a}${q1}${to}${q2}${b}}` : all
+      }
+    )
+    out.push(l)
+  }
+  if (!placed && now.length) {
+    // le righe nuove dopo `players`, o in cima
+    const at = out.findIndex((l) => head(l) === 'players')
+    out.splice(at + 1, 0, ...now.map(variantLine))
+  }
+  return out.join('\n')
 }
