@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { PLACE_TRIGGERS, TRIGGERS, type AutoCond } from '../../../shared/tableAuto'
 import {
   automationFrom,
@@ -90,10 +91,13 @@ const SUBJECTS: AutoCond['subject'][] = [
 
 export default function FlowPanel({
   schema,
-  onChange
+  onChange,
+  sets = []
 }: {
   schema: TableSchema
   onChange(s: TableSchema): void
+  /** I set del progetto con le colonne dei loro fogli, per il costruttore delle formule */
+  sets?: { name: string; columns: string[] }[]
 }): React.JSX.Element {
   const { t } = useI18n()
   const edit = (f: (d: TableSchema) => void): void => {
@@ -705,6 +709,17 @@ export default function FlowPanel({
                     })
                   }
                 />
+                <ScoreTermBuilder
+                  places={places.map((p) => p.label)}
+                  rows={scores.slice(0, i).map((x) => x.label)}
+                  sets={sets}
+                  onAdd={(term, op) =>
+                    editScore(i, (x) => {
+                      const f = (x.formula ?? '=').trim()
+                      x.formula = /^=\s*0?$/.test(f) ? `=${term}` : `${f} ${op} ${term}`
+                    })
+                  }
+                />
               </div>
             )}
           </li>
@@ -735,5 +750,173 @@ export default function FlowPanel({
       {autosPart}
       {scoresPart}
     </>
+  )
+}
+
+/** Un valore di filtro: tra virgolette se ha spazi o virgole */
+const filterValue = (v: string): string => (/[\s,;"]/.test(v) ? `"${v.replace(/"/g, '')}"` : v)
+
+/**
+ * Il costruttore di un termine della formula: conta i pezzi, somma una colonna, legge un contatore o
+ * una riga sopra, con il posto e i filtri scelti dai menu. Aggiunge il termine in fondo alla formula.
+ */
+function ScoreTermBuilder({
+  places,
+  rows,
+  sets,
+  onAdd
+}: {
+  places: string[]
+  rows: string[]
+  sets: { name: string; columns: string[] }[]
+  onAdd(term: string, op: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState<'count' | 'sum' | 'counter' | 'row'>('count')
+  const [place, setPlace] = useState('area')
+  const [column, setColumn] = useState('')
+  const [face, setFace] = useState('')
+  const [set, setSet] = useState('')
+  const [tag, setTag] = useState('')
+  const [where, setWhere] = useState('')
+  const [whereValue, setWhereValue] = useState('')
+  const [op, setOp] = useState('+')
+  if (!open)
+    return (
+      <button className="table-score-build" onClick={() => setOpen(true)}>
+        + {t('table.score.build')}
+      </button>
+    )
+  const fixed = [
+    { value: 'area', label: t('table.score.place.area') },
+    { value: 'hand', label: t('table.score.place.hand') },
+    { value: 'common', label: t('table.score.place.common') },
+    { value: 'table', label: t('table.score.place.table') }
+  ]
+  const placeOptions = [...fixed, ...places.map((p) => ({ value: p, label: p }))]
+  const columns = [
+    ...new Set((set ? sets.filter((x) => x.name === set) : sets).flatMap((x) => x.columns))
+  ]
+  const filters = [
+    face && `face=${face}`,
+    set && `set=${filterValue(set)}`,
+    tag.trim() && `tag=${filterValue(tag.trim())}`,
+    where && whereValue.trim() && `${where}=${filterValue(whereValue.trim())}`
+  ].filter(Boolean)
+  const tail = filters.length ? `, ${filters.join(', ')}` : ''
+  const term =
+    kind === 'count'
+      ? `COUNT(${place}${tail})`
+      : kind === 'sum'
+        ? column
+          ? `SUM(${place}.${column}${tail})`
+          : ''
+        : kind === 'counter'
+          ? place && !fixed.some((f) => f.value === place)
+            ? `@${place}`
+            : ''
+          : rows.includes(place)
+            ? `{${place}}`
+            : ''
+  const piecesKind = kind === 'count' || kind === 'sum'
+  return (
+    <div className="table-score-builder">
+      <div className="table-edit-row">
+        <select value={op} onChange={(e) => setOp(e.target.value)} title={t('table.score.op')}>
+          <option value="+">+</option>
+          <option value="-">−</option>
+          <option value="*">×</option>
+        </select>
+        <select
+          value={kind}
+          onChange={(e) => {
+            const k = e.target.value as typeof kind
+            setKind(k)
+            if (k === 'row') setPlace(rows[0] ?? '')
+            else if (k === 'counter') setPlace(places[0] ?? '')
+            else if (!placeOptions.some((o) => o.value === place)) setPlace('area')
+          }}
+        >
+          <option value="count">{t('table.score.kind.count')}</option>
+          <option value="sum">{t('table.score.kind.sum')}</option>
+          <option value="counter">{t('table.score.kind.counter')}</option>
+          {rows.length > 0 && <option value="row">{t('table.score.kind.row')}</option>}
+        </select>
+        <select value={place} onChange={(e) => setPlace(e.target.value)}>
+          {(kind === 'row'
+            ? rows.map((r) => ({ value: r, label: r }))
+            : kind === 'counter'
+              ? places.map((p) => ({ value: p, label: p }))
+              : placeOptions
+          ).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      {piecesKind && (
+        <div className="table-edit-row">
+          <select value={set} onChange={(e) => setSet(e.target.value)}>
+            <option value="">{t('table.score.anySet')}</option>
+            {sets.map((x) => (
+              <option key={x.name} value={x.name}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+          {kind === 'sum' && (
+            <select value={column} onChange={(e) => setColumn(e.target.value)}>
+              <option value="">{t('table.score.column')}</option>
+              <option value="value">{t('table.score.counterValue')}</option>
+              {columns.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          )}
+          <select value={face} onChange={(e) => setFace(e.target.value)}>
+            <option value="">{t('table.score.anyFace')}</option>
+            <option value="up">{t('table.flow.faceUp')}</option>
+            <option value="down">{t('table.flow.faceDown')}</option>
+          </select>
+        </div>
+      )}
+      {piecesKind && (
+        <div className="table-edit-row">
+          <input
+            value={tag}
+            placeholder={t('table.score.tag')}
+            onChange={(e) => setTag(e.target.value)}
+            onKeyDown={(e) => e.stopPropagation()}
+          />
+          <select value={where} onChange={(e) => setWhere(e.target.value)}>
+            <option value="">{t('table.score.where')}</option>
+            {columns.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          {where && (
+            <input
+              value={whereValue}
+              placeholder={t('table.score.whereValue')}
+              onChange={(e) => setWhereValue(e.target.value)}
+              onKeyDown={(e) => e.stopPropagation()}
+            />
+          )}
+        </div>
+      )}
+      <div className="table-edit-row">
+        <code className="table-score-term">{term || '…'}</code>
+        <button disabled={!term} onClick={() => onAdd(term, op)}>
+          {t('table.score.addTerm')}
+        </button>
+        <button onClick={() => setOpen(false)}>{t('table.score.closeBuild')}</button>
+      </div>
+    </div>
   )
 }

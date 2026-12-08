@@ -11417,12 +11417,19 @@ button.wide {
   border-left: 1px solid var(--border);
 }
 
+.table-tray-side {
+  width: 260px;
+  flex: none;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
 .table-tray {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
 }
 
 .table-tray-set header {
@@ -12045,4 +12052,36 @@ button.wide {
 }
 .guest-join .guest-colors button[aria-pressed='true'] {
   border-color: var(--text);
+}
+
+.table-score-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.table-score-builder select,
+.table-score-builder input {
+  min-width: 0;
+  flex: 1;
+}
+
+.table-score-term {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.table-score-build {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.table-icon {
+  margin-right: 5px;
+  vertical-align: -0.18em;
+  flex: none;
 }

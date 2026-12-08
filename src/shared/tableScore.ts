@@ -137,9 +137,16 @@ function splitArgs(src: string): string[] {
 
 const unquote = (s: string): string => s.replace(/^"(.*)"$/, '$1')
 
-const toNumber = (v: string | undefined): number => {
-  const n = Number((v ?? '').trim().replace(',', '.'))
-  return Number.isFinite(n) ? n : 0
+/**
+ * Il numero di una cella. Se la cella non è un numero (testo con icone, come `{pt:2}` o `3 punti`)
+ * vale il primo numero che contiene; senza numeri vale 0.
+ */
+export const toNumber = (v: string | undefined): number => {
+  const text = (v ?? '').trim()
+  const n = Number(text.replace(',', '.'))
+  if (Number.isFinite(n)) return n
+  const m = /-?\d+(?:[.,]\d+)?/.exec(text)
+  return m ? Number(m[0].replace(',', '.')) : 0
 }
 
 /** Il numero di un segnalino o di un dado con quel nome, prima quello del giocatore */

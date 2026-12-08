@@ -1,6 +1,7 @@
 // La barra del turno sopra il tavolo: round, fase, passo e chi gioca, con i pulsanti per andare
 // avanti. Ogni pulsante chiede un'azione `turn`; chi gioca la vede nel suo colore.
 
+import { TableIcon } from './icons'
 import { useState } from 'react'
 import { useI18n } from '../i18n/context'
 import {
@@ -98,6 +99,7 @@ export default function TurnBar({
             })
           }
         >
+          <TableIcon n="start" />
           {t('table.turn.start')}
         </button>
       </div>
@@ -153,15 +155,22 @@ export default function TurnBar({
             </span>
           )}
           {rights.step && !lastStep && (
-            <button onClick={() => onAct({ op: 'step' })}>{t('table.turn.next')} (⏎)</button>
+            <button onClick={() => onAct({ op: 'step' })}>
+              <TableIcon n="next" />
+              {t('table.turn.next')} (⏎)
+            </button>
           )}
           {rights.end && (
             <button className={lastStep ? 'primary' : ''} onClick={() => onAct({ op: 'end' })}>
+              <TableIcon n="endTurn" />
               {t('table.turn.end')} ({phase.steps.length ? '⇧⏎' : '⏎'})
             </button>
           )}
           {rights.pass && (
-            <button onClick={() => onAct({ op: 'pass' })}>{t('table.turn.pass')}</button>
+            <button onClick={() => onAct({ op: 'pass' })}>
+              <TableIcon n="pass" />
+              {t('table.turn.pass')}
+            </button>
           )}
         </>
       )}

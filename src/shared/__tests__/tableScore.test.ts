@@ -220,3 +220,14 @@ describe('trigger sui posti', () => {
     expect(watchesPlaces([])).toBe(false)
   })
 })
+
+describe('score cell numbers', () => {
+  it('reads the first number of a text cell', async () => {
+    const { toNumber } = await import('../tableScore')
+    expect(toNumber('{pt:2}')).toBe(2)
+    expect(toNumber('3 punti')).toBe(3)
+    expect(toNumber('-1,5')).toBe(-1.5)
+    expect(toNumber('{teatro}')).toBe(0)
+    expect(toNumber(undefined)).toBe(0)
+  })
+})

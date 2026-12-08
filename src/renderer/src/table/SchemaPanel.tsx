@@ -1826,7 +1826,14 @@ export default function SchemaPanel({
       <section className="table-edit-section">{elementPart}</section>
       {areasPart}
       {tablePart}
-      <FlowPanel schema={schema} onChange={onChange} />
+      <FlowPanel
+        schema={schema}
+        onChange={onChange}
+        sets={sets.map((x) => ({
+          name: x.name,
+          columns: (x.data?.headers ?? []).filter((h) => h.trim())
+        }))}
+      />
     </div>
   )
 }

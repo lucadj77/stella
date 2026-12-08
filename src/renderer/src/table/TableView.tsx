@@ -10,6 +10,7 @@ import {
   type AutoWorld,
   type Automation
 } from '../../../shared/tableAuto'
+import { TableIcon } from './icons'
 import TurnBar from './TurnBar'
 import { flowPhases, turnRights, type TableFlow, type TurnState } from '../../../shared/tableTurns'
 import { gridPath, snapToGrid } from '../../../shared/tableGrid'
@@ -3937,11 +3938,23 @@ export default function TableView({
             {chosen.length > 1 && (
               <span className="muted">{t('table.chosen', { n: chosen.length })}</span>
             )}
-            <button onClick={() => flip(chosen)}>{t('table.flip')}</button>
-            <button onClick={() => rotate(chosen, -90)}>{t('table.rotateLeft')}</button>
-            <button onClick={() => rotate(chosen, 90)}>{t('table.rotateRight')}</button>
+            <button onClick={() => flip(chosen)}>
+              <TableIcon n="flip" />
+              {t('table.flip')}
+            </button>
+            <button onClick={() => rotate(chosen, -90)}>
+              <TableIcon n="rotateLeft" />
+              {t('table.rotateLeft')}
+            </button>
+            <button onClick={() => rotate(chosen, 90)}>
+              <TableIcon n="rotateRight" />
+              {t('table.rotateRight')}
+            </button>
             {chosen.some((p) => p.kind === 'die') && (
-              <button onClick={() => roll(chosen)}>{t('table.roll')}</button>
+              <button onClick={() => roll(chosen)}>
+                <TableIcon n="roll" />
+                {t('table.roll')}
+              </button>
             )}
             {chosen.length === 1 && chosen[0].kind === 'die' && (
               <label className="table-players">
@@ -4023,25 +4036,36 @@ export default function TableView({
             )}
             {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
               <>
-                <button onClick={() => take(chosen)}>{t('table.take')}</button>
-                <button onClick={() => shuffle(chosen)}>{t('table.shuffle')}</button>
+                <button onClick={() => take(chosen)}>
+                  <TableIcon n="take" />
+                  {t('table.take')}
+                </button>
+                <button onClick={() => shuffle(chosen)}>
+                  <TableIcon n="shuffle" />
+                  {t('table.shuffle')}
+                </button>
               </>
             )}
             {chosen.filter((p) => p.kind !== 'supply').length > 1 && (
               <button onClick={() => group(chosen)} title={t('table.groupHint')}>
+                <TableIcon n="group" />
                 {t('table.group')}
               </button>
             )}
             <button onClick={() => lock(chosen)} title={t('table.lockHint')}>
+              <TableIcon n={chosen.every((p) => p.locked) ? 'unlock' : 'lock'} />
               {t(chosen.every((p) => p.locked) ? 'table.unlock' : 'table.lock')}
             </button>
             <button onClick={() => raise(chosen)} title={t('table.raiseHint')}>
+              <TableIcon n="raise" />
               {t('table.raise')}
             </button>
             <button onClick={() => toBottom(chosen)} title={t('table.lowerHint')}>
+              <TableIcon n="lower" />
               {t('table.lower')}
             </button>
             <button onClick={() => remove(chosen)} title={t('table.removeHint')}>
+              <TableIcon n="remove" />
               {t('table.remove')}
             </button>
           </span>
@@ -4054,6 +4078,7 @@ export default function TableView({
             onClick={() => setNetOpen((v) => !v)}
             title={t('table.net.hint')}
           >
+            <TableIcon n="net" />
             {hosting
               ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
               : t('table.net.button')}
@@ -4066,6 +4091,7 @@ export default function TableView({
             onClick={() => setScoresOpen((v) => !v)}
             title={t('table.score.hint')}
           >
+            <TableIcon n="score" />
             {t('table.score.button')}
           </button>
         )}
@@ -4076,13 +4102,23 @@ export default function TableView({
             onClick={() => setNotes((v) => !v)}
             title={t('table.notesHint')}
           >
+            <TableIcon n="notes" />
             {t(notes ? 'table.hideNotes' : 'table.showNotes')}
           </button>
         )}
         <span className="table-zoom">
-          <button onClick={() => zoomBy(1 / 1.25)}>{t('table.zoomOut')}</button>
-          <button onClick={() => setVb(fitView(paneRef.current))}>{t('table.fit')}</button>
-          <button onClick={() => zoomBy(1.25)}>{t('table.zoomIn')}</button>
+          <button onClick={() => zoomBy(1 / 1.25)}>
+            <TableIcon n="zoomOut" />
+            {t('table.zoomOut')}
+          </button>
+          <button onClick={() => setVb(fitView(paneRef.current))}>
+            <TableIcon n="fit" />
+            {t('table.fit')}
+          </button>
+          <button onClick={() => zoomBy(1.25)}>
+            <TableIcon n="zoomIn" />
+            {t('table.zoomIn')}
+          </button>
         </span>
         <button
           className="primary"
@@ -4336,9 +4372,11 @@ export default function TableView({
               ))}
           </select>
           <button onClick={undoEditor} disabled={!editHistory.length}>
+            <TableIcon n="undo" />
             {t('table.edit.undo')} (⌘Z / Ctrl+Z)
           </button>
           <button className="primary" onClick={() => void saveEditor()}>
+            <TableIcon n="save" />
             {t('table.edit.save')} (⌘S / Ctrl+S)
           </button>
           <button onClick={() => void closeEditor()}>{t('table.edit.cancel')}</button>
@@ -4360,28 +4398,34 @@ export default function TableView({
               onClick={() => setTray((v) => !v)}
               title={t('table.trayHint')}
             >
+              <TableIcon n="tray" />
               {t('table.tray')}
             </button>
             {!guest && (
               <button onClick={openEditor} title={t('table.edit.buttonHint')}>
+                <TableIcon n="edit" />
                 {t('table.edit.button')}
               </button>
             )}
             {source?.kind === 'table' && !guest && (
               <button onClick={openCode} title={t('table.code.hint')}>
+                <TableIcon n="code" />
                 {t('table.code.button')}
               </button>
             )}
             {source?.kind !== 'table' && !guest && (
               <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
+                <TableIcon n="save" />
                 {t('table.saveSchema')}
               </button>
             )}
             <button onClick={() => undo()} disabled={!actions.length} title={t('table.undoHint')}>
+              <TableIcon n="undo" />
               {t('table.undo')}
             </button>
             {source && !guest && (
               <button onClick={() => newGame()} title={t('table.newGameHint')}>
+                <TableIcon n="newGame" />
                 {t('table.newGame')}
               </button>
             )}
@@ -4392,6 +4436,7 @@ export default function TableView({
                 disabled={!actions.length}
                 title={t('table.replay.hint')}
               >
+                <TableIcon n="replay" />
                 {t('table.replay.button')}
               </button>
             )}
@@ -4401,11 +4446,13 @@ export default function TableView({
                 disabled={!actions.length}
                 title={t('table.endTestHint')}
               >
+                <TableIcon n="endTest" />
                 {t('table.endTest')}
               </button>
             )}
             {source && !guest && (
               <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
+                <TableIcon n="save" />
                 {t('table.game.save')} (⌘S / Ctrl+S)
               </button>
             )}
@@ -4416,7 +4463,10 @@ export default function TableView({
                 onFocus={refreshGames}
                 onChange={(e) => e.target.value && void loadGame(e.target.value)}
               >
-                <option value="">{t('table.game.load')}</option>
+                <option value="">
+                  <TableIcon n="open" />
+                  {t('table.game.load')}
+                </option>
                 {savedGames.map((g) => (
                   <option key={g.name} value={g.name}>
                     {g.name}
@@ -4447,6 +4497,7 @@ export default function TableView({
         )}
         <span className="table-areas-sep" />
         <label className="table-color" title={t('table.colorHint')}>
+          <TableIcon n="color" />
           {t('table.color')}
           <input
             type="color"
@@ -4483,11 +4534,25 @@ export default function TableView({
                 </button>
               )
             })}
-            <button onClick={fitAll}>{t('table.wholeTable')} (⇧0)</button>
+            <button onClick={fitAll}>
+              <TableIcon n="wholeTable" />
+              {t('table.wholeTable')} (⇧0)
+            </button>
           </>
         )}
       </nav>
       <div className="table-body">
+        {!editing && tray && !observer && (
+          <aside className="table-tray-side">
+            <TableTray
+              sets={sets}
+              templates={templates}
+              project={meta}
+              cardName={cardName}
+              onPick={pickFromTray}
+            />
+          </aside>
+        )}
         <div className="table-main">
           {code && (
             <div className="table-code">
@@ -4970,18 +5035,6 @@ export default function TableView({
               onCells={setEditCells}
             />
           )}
-          {editing
-            ? null
-            : tray &&
-              !observer && (
-                <TableTray
-                  sets={sets}
-                  templates={templates}
-                  project={meta}
-                  cardName={cardName}
-                  onPick={pickFromTray}
-                />
-              )}
           <div className="table-peek">
             {peek && peekCard && peekSize ? (
               <svg
