@@ -24,7 +24,8 @@ export interface ViewInfo {
 const UNKNOWN: TableCard = { set: '@hidden', row: 0 }
 
 /** La chiave di un ruolo per le viste: `admin`, `observer`, `seat:<n>` */
-export const viewKey = (role: NetRole): string => (typeof role === 'number' ? `seat:${role}` : role)
+export const viewKey = (role: NetRole): string =>
+  typeof role === 'number' ? `seat:${role}` : role === 'watcher' ? 'admin' : role
 
 /**
  * La vista di una persona: quella del suo ruolo; un osservatore ha la sua (observer@nome), perché
@@ -39,7 +40,7 @@ export function coveredFrames(
   role: NetRole,
   info: Pick<ViewInfo, 'frames'>
 ): ViewInfo['frames'] {
-  if (role === 'admin') return []
+  if (role === 'admin' || role === 'watcher') return []
   return info.frames.filter(
     (f) =>
       f.hidden && (role === 'observer' || f.seat !== role) && !state.revealed?.includes(f.hidden)
@@ -72,7 +73,7 @@ function handShows(p: TablePiece, role: NetRole, info: ViewInfo): boolean {
  * private coperte (pezzi e scritte).
  */
 export function viewState(state: TableState, role: NetRole, info: ViewInfo): TableState {
-  if (role === 'admin') return state
+  if (role === 'admin' || role === 'watcher') return state
   const covered = coveredFrames(state, role, info)
   const hiddenAt = (p: TablePiece): boolean => !p.zone && covered.some((f) => inside(f, p.x, p.y))
   const back = (c: TableCard): TableCard => (c.set.startsWith('@') ? c : info.backOf(c))

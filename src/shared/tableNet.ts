@@ -12,7 +12,8 @@ import type { TableAction, TableActionBody, TableCard, TableState } from './tabl
 import type { ScoreSheet } from './tableScore'
 
 /** Il ruolo di chi è al tavolo: un posto (da 0), osservatore o amministratore */
-export type NetRole = 'admin' | 'observer' | number
+/** watcher = osservatore completo: vede tutto come l'amministratore, ma non muove */
+export type NetRole = 'admin' | 'observer' | 'watcher' | number
 
 export interface NetPerson {
   id: string
@@ -157,7 +158,8 @@ export function joinPerson(
           r < players &&
           seatFree(people, r, old?.id, reserved)
         ? r
-        : old && (old.role === 'observer' || seatFree(people, old.role as number, old.id, reserved))
+        : old &&
+            (typeof old.role !== 'number' || seatFree(people, old.role as number, old.id, reserved))
           ? old.role
           : freeRole(people, players, old?.id, reserved)
   if (old) {
@@ -183,7 +185,7 @@ export function changePerson(
     if (name) next.name = name
     if (typeof change.color === 'string' && COLOR.test(change.color)) next.color = change.color
     const r = change.role
-    if (r === 'admin' || r === 'observer') next.role = r
+    if (r === 'admin' || r === 'observer' || r === 'watcher') next.role = r
     else if (
       typeof r === 'number' &&
       Number.isInteger(r) &&
@@ -236,7 +238,12 @@ export function parseRequest(v: unknown): NetRequest | null {
     const out: NetRequest = { kind: 'person' }
     if (typeof r.name === 'string') out.name = r.name
     if (typeof r.color === 'string') out.color = r.color
-    if (r.role === 'admin' || r.role === 'observer' || typeof r.role === 'number')
+    if (
+      r.role === 'admin' ||
+      r.role === 'observer' ||
+      r.role === 'watcher' ||
+      typeof r.role === 'number'
+    )
       out.role = r.role as NetRole
     return out
   }

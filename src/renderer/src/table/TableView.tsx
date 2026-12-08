@@ -1618,9 +1618,11 @@ export default function TableView({
   // l'osservatore guarda e basta: non tocca il tavolo e delle mani vede quello che vedrebbe un altro
   const [role, setRole] = useState<'admin' | 'observer' | number>('admin')
   const [seat, setSeat] = useState(0)
-  // l'ospite guarda con il ruolo che ha al tavolo
-  if (guest && role !== guest.you.role) setRole(guest.you.role)
-  const observer = role === 'observer'
+  // l'ospite guarda con il ruolo che ha al tavolo; l'osservatore completo vede come l'amministratore
+  const watching = guest?.you.role === 'watcher'
+  const guestRole = guest ? (guest.you.role === 'watcher' ? 'admin' : guest.you.role) : null
+  if (guestRole !== null && role !== guestRole) setRole(guestRole)
+  const observer = role === 'observer' || watching
   /** Chi firma le note: il ruolo con cui si guarda il tavolo */
   const noteAuthor =
     guest && typeof guest.you.role !== 'number'
@@ -4644,7 +4646,7 @@ export default function TableView({
             >
               {typeof guest.you.role === 'number'
                 ? seatName(guest.you.role)
-                : `${guest.you.name} · ${t(guest.you.role === 'admin' ? 'table.admin' : 'table.observer')}`}
+                : `${guest.you.name} · ${t(guest.you.role === 'admin' ? 'table.admin' : watching ? 'table.watcher' : 'table.observer')}`}
             </span>
           )}
           {state?.flow && !editing && (
@@ -5142,18 +5144,25 @@ export default function TableView({
                       <span className="muted">
                         {typeof p.role === 'number'
                           ? t('table.seat', { n: p.role + 1 })
-                          : t(p.role === 'admin' ? 'table.admin' : 'table.observer')}
+                          : t(
+                              p.role === 'admin'
+                                ? 'table.admin'
+                                : p.role === 'watcher'
+                                  ? 'table.watcher'
+                                  : 'table.observer'
+                            )}
                       </span>
                       {typeof p.role !== 'number' && (
                         <select
                           value={p.role}
                           onChange={(e) =>
                             window.api.tableNetChange(p.id, {
-                              role: e.target.value as 'admin' | 'observer'
+                              role: e.target.value as 'admin' | 'observer' | 'watcher'
                             })
                           }
                         >
                           <option value="observer">{t('table.observer')}</option>
+                          <option value="watcher">{t('table.watcher')}</option>
                           <option value="admin">{t('table.admin')}</option>
                         </select>
                       )}
@@ -5803,13 +5812,32 @@ export default function TableView({
                       {t('table.viewAs')}
                       <select
                         value={role}
-                        onChange={(e) =>
-                          setRole(
+                        onChange={(e) => {
+                          const next =
                             e.target.value === 'admin' || e.target.value === 'observer'
                               ? e.target.value
                               : Number(e.target.value)
+                          // l'host che gioca e guarda come amministratore vede tutto: lo sanno tutti
+                          if (
+                            next === 'admin' &&
+                            typeof role === 'number' &&
+                            hosting &&
+                            netPeople.some((p) => p.online)
                           )
-                        }
+                            setActions((prev) => [
+                              ...prev,
+                              {
+                                type: 'note',
+                                id: '',
+                                text: t('table.net.peekAdmin', { name: seatName(role) }),
+                                shared: true,
+                                n: prev.length + 1,
+                                at: new Date().toISOString(),
+                                by: seatName(role)
+                              } as TableAction
+                            ])
+                          setRole(next)
+                        }}
                       >
                         <option value="admin">{t('table.admin')}</option>
                         <option value="observer">{t('table.observer')}</option>

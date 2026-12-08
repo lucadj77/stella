@@ -97,6 +97,21 @@ describe('server del tavolo in rete', () => {
         body: JSON.stringify({ id: carl.id, kind: 'action', body: { type: 'flip', id: 'p1' } })
       })
       expect(no.status).toBe(403)
+      // un ospite non si fa amministratore da solo
+      await fetch(`${base}/api/request`, {
+        method: 'POST',
+        body: JSON.stringify({ id: carl.id, kind: 'person', role: 'admin' })
+      })
+      expect(host.people().find((p) => p.id === carl.id)?.role).toBe('observer')
+      // l'host lo fa osservatore completo: vede tutto ma non muove
+      host.change(carl.id, { role: 'watcher' })
+      expect(host.people().find((p) => p.id === carl.id)?.role).toBe('watcher')
+      const still = await fetch(`${base}/api/request`, {
+        method: 'POST',
+        body: JSON.stringify({ id: carl.id, kind: 'action', body: { type: 'flip', id: 'p1' } })
+      })
+      expect(still.status).toBe(403)
+      host.change(carl.id, { role: 'observer' })
       // nome e colore li cambia chiunque per sé; un posto preso non si prende
       await fetch(`${base}/api/request`, {
         method: 'POST',

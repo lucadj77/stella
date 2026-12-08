@@ -186,7 +186,7 @@ export function applyTurn(
 }
 
 /** Chi guarda il tavolo: l'amministratore, un osservatore o un giocatore (posto da 0) */
-export type TableRole = 'admin' | 'observer' | number
+export type TableRole = 'admin' | 'observer' | 'watcher' | number
 
 /** Cosa può fare chi guarda con questo ruolo, adesso */
 export function turnRights(
@@ -196,7 +196,7 @@ export function turnRights(
   disabled: boolean
 ): { step: boolean; end: boolean; pass: boolean; done: (seat: number) => boolean } {
   const none = { step: false, end: false, pass: false, done: () => false }
-  if (disabled || role === 'observer' || !turn || turn.ended) return none
+  if (disabled || role === 'observer' || role === 'watcher' || !turn || turn.ended) return none
   const phase = flowPhases(flow)[turn.phase]
   const mine = role === 'admin' || role === turn.active
   if (phase.mode === 'turn')

@@ -4644,6 +4644,8 @@ export const it: Record<MessageKey, string> = {
   'table.side.moves': 'Mosse',
   'table.side.notes': 'Note',
   'table.side.keys': 'Tasti',
+  'table.watcher': 'Osservatore completo',
+  'table.net.peekAdmin': '👁 {name} guarda il tavolo come Amministratore (vede tutto)',
   'table.close': 'Chiudi (Esc)',
   'table.noSetup':
     'Nessun documento del progetto ha uno schema del tavolo (blocco setup). Aggiungine uno in un documento per giocarlo qui.',

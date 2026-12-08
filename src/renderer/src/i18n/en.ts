@@ -4586,6 +4586,8 @@ export const en = {
   'table.side.moves': 'Moves',
   'table.side.notes': 'Notes',
   'table.side.keys': 'Keys',
+  'table.watcher': 'Full observer',
+  'table.net.peekAdmin': '👁 {name} is looking at the table as Administrator (sees everything)',
   'table.close': 'Close (Esc)',
   'table.noSetup':
     'No document of this project has a table schema (setup block). Add one in a document to play it here.',

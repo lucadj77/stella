@@ -400,10 +400,15 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
         return
       }
       if (request.kind === 'person') {
-        people = changePerson(people, players(), p.id, request, game?.reserved)
+        // un ospite sceglie un posto o di guardare: amministratore e osservatore completo li dà l'host
+        const own =
+          request.role === 'admin' || request.role === 'watcher'
+            ? { ...request, role: undefined }
+            : request
+        people = changePerson(people, players(), p.id, own, game?.reserved)
         peopleChanged()
       } else if (
-        p.role === 'observer' &&
+        (p.role === 'observer' || p.role === 'watcher') &&
         !(request.kind === 'action' && request.body.type === 'note')
       ) {
         // chi guarda soltanto non muove (ma scrive note)

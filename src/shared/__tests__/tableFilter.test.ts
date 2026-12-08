@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backRows, viewState, type ViewInfo } from '../tableFilter'
+import { backRows, viewKey, viewState, type ViewInfo } from '../tableFilter'
 import type { TablePiece, TableState } from '../table'
 import type { Template } from '../model/template'
 
@@ -83,6 +83,11 @@ describe('il tavolo come lo vede un posto', () => {
     expect(card(viewState(state, 1, info), 'mano1')).toEqual([{ set: 'Carte', row: 3 }])
     const shown = { ...state, revealed: ['private:2:1'] }
     expect(ids(viewState(shown, 'observer', info))).toContain('privata1')
+  })
+
+  it('l’osservatore completo vede come l’amministratore', () => {
+    expect(viewState(state, 'watcher', info)).toBe(state)
+    expect(viewKey('watcher')).toBe('admin')
   })
 
   it('i retri uguali hanno la stessa riga', () => {
