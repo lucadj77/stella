@@ -160,6 +160,7 @@ import {
   conditionOf,
   conditionsOf,
   isPicked,
+  lineKey,
   hasVariants,
   mergeEdited,
   variantsChanged,
@@ -3846,10 +3847,10 @@ export default function TableView({
     for (const a of editing.areas)
       for (const e of areaElementLines(a)) {
         const c = elementObject(a, e.kind, e.index)?.onlyIf
-        if (c !== undefined) only.set(e.line.trim().replace(/\s+/g, ' '), c)
+        if (c !== undefined) only.set(lineKey(e.line), c)
       }
     const place = (line: string): string | null | undefined => {
-      const c = only.get(line.trim().replace(/\s+/g, ' '))
+      const c = only.get(lineKey(line))
       return c === undefined ? undefined : c ? `when ${c}` : null
     }
     if (file && (hasVariants(file.text) || [...only.values()].some(Boolean)))

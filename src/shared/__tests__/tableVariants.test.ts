@@ -4,6 +4,7 @@ import {
   cleanPicks,
   conditionOf,
   conditionsOf,
+  lineKey,
   computeLine,
   hasVariants,
   effectiveTable,
@@ -192,5 +193,23 @@ describe('editing the variants', () => {
       (l) => (l.startsWith('piece') ? 'when players = 2' : undefined)
     )
     expect(out).toBe('players 2-4\ndeck X 0,0\nwhen players = 2\n  piece cube:red 0,0')
+  })
+})
+
+describe('lines with comments', () => {
+  it('moves a commented element into its block and keeps the comment of a when line', () => {
+    const t = 'players 2-4\narea player "Aia"\ngrid aia 0,0 3x3 cell=animali // aia\nhand "Mano"'
+    const out = mergeEdited(t, { players: 2, picks: {} }, t, (l) =>
+      lineKey(l) === 'grid aia 0,0 3x3 cell=animali' ? 'when players = 2' : undefined
+    )
+    expect(out).toBe(
+      'players 2-4\narea player "Aia"\nwhen players = 2\n  grid aia 0,0 3x3 cell=animali // aia\nhand "Mano"'
+    )
+    const t2 = 'players 2-4\nwhen players = 2 // in due\n  piece cube:red 0,0 // rosso'
+    expect(
+      mergeEdited(t2, { players: 2, picks: {} }, 'players 2-4\npiece cube:red 0,0 // rosso')
+    ).toBe(t2)
+    const conds = conditionsOf(t2, { players: 2, picks: {} })
+    expect(conditionOf('piece cube:red 0,0', conds)).toBe('players = 2')
   })
 })

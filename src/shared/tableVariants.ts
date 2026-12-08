@@ -19,6 +19,7 @@
 // posto; mergeEdited rimette i calcoli dove l'editor ha lasciato il loro valore.
 
 import { evaluateFormula } from './model/formula'
+import { splitComment } from './tableSchema'
 
 export interface TableVariant {
   name: string
@@ -69,7 +70,7 @@ const head = (line: string): string => line.trim().split(/\s+/)[0]?.toLowerCase(
 /** Una riga `variant "Nome" ["Voce" …]`; null se non lo è o non si capisce */
 export function parseVariantLine(line: string): TableVariant | null {
   if (head(line) !== 'variant') return null
-  const w = tokens(line.trim())
+  const w = tokens(splitComment(line).code.trim())
   if (!w || w.length < 2 || !w.slice(1).every((x) => x.quoted && x.text.trim())) return null
   const [name, ...options] = w.slice(1).map((x) => x.text.trim())
   // una sola voce non è una scelta: si legge come interruttore
@@ -79,7 +80,7 @@ export function parseVariantLine(line: string): TableVariant | null {
 /** Una riga `when …`; null se non lo è o non si capisce */
 export function parseWhenLine(line: string): WhenCond | null {
   if (head(line) !== 'when') return null
-  const w = tokens(line.trim())
+  const w = tokens(splitComment(line).code.trim())
   if (!w || w.length < 2) return null
   const cond: WhenCond = { on: [], off: [] }
   let i = 1
@@ -391,7 +392,9 @@ export function hasVariants(text: string): boolean {
   return lines.some((l) => computeLine(l, [], probe).parts.length > 0)
 }
 
-const key = (l: string): string => l.trim().replace(/\s+/g, ' ')
+/** Una riga per confrontarla: senza commento in fondo, spazi ridotti */
+export const lineKey = (l: string): string => splitComment(l).code.trim().replace(/\s+/g, ' ')
+const key = lineKey
 const loose = (l: string): string => key(l).split(' ').slice(0, 2).join(' ')
 
 /**
@@ -485,7 +488,8 @@ export function mergeEdited(
   let open: string[] = []
   const pad = (n: number): string => '  '.repeat(n)
   for (const e of entries) {
-    const heads = [...e.path.map((at) => key(all[at])), ...(e.extra ? [key(e.extra)] : [])]
+    const squash = (l: string): string => l.trim().replace(/\s+/g, ' ')
+    const heads = [...e.path.map((at) => squash(all[at])), ...(e.extra ? [squash(e.extra)] : [])]
     if (!e.text.trim()) {
       out.push('')
       continue
@@ -505,7 +509,7 @@ export function mergeEdited(
 
 /** Le condizioni di una riga `when` senza la parola `when` (più blocchi uno dentro l'altro: unite) */
 const condText = (lines: string[]): string =>
-  lines.map((l) => l.trim().replace(/^when\s+/i, '')).join(' ')
+  lines.map((l) => splitComment(l).code.trim().replace(/^when\s+/i, '')).join(' ')
 
 /**
  * Per le righe attive dentro un blocco `when`, il testo della condizione (es. `players = 2 "Esperta"`):
