@@ -474,15 +474,19 @@ const Piece = memo(function Piece({
   // Scivolata fatta a mano: un pezzo mosso passa in cima, React sposta il suo nodo e il browser
   // annulla la transizione CSS (il pezzo saltava). Si anima dalla posizione di prima
   const node = useRef<SVGGElement>(null)
-  const last = useRef(transform)
+  const last = useRef({ x, y, rotate: piece.rotate })
   useLayoutEffect(() => {
-    const from = last.current
-    last.current = transform
+    const prev = last.current
+    last.current = { x, y, rotate: piece.rotate }
     const el = node.current
-    if (!glide || from === transform || !el?.animate) return
+    if (!glide || !el?.animate) return
+    if (prev.x === x && prev.y === y && prev.rotate === piece.rotate) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    // la rotazione gira dalla parte più corta: da 0° a 270° sono 90° in senso antiorario
+    const turn = ((((piece.rotate - prev.rotate) % 360) + 540) % 360) - 180
+    const from = `translate(${prev.x}px, ${prev.y}px) rotate(${piece.rotate - turn}deg)`
     el.animate([{ transform: from }, { transform }], { duration: 350, easing: 'ease-out' })
-  }, [transform, glide])
+  }, [transform, glide, x, y, piece.rotate])
   return (
     <g ref={node} className="table-piece" data-piece={piece.id} style={{ transform }}>
       {/* un dado appena tirato si scuote e si illumina */}
