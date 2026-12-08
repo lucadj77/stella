@@ -110,6 +110,13 @@ export function viewState(state: TableState, role: NetRole, info: ViewInfo): Tab
   return { ...state, pieces, writes }
 }
 
+/** La formula nomina la colonna come parola intera (non `id` dentro `width`) */
+const mentions = (expr: string, column: string): boolean =>
+  new RegExp(
+    `(^|[^\\p{L}\\p{N}_])${column.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}_])`,
+    'u'
+  ).test(expr)
+
 /**
  * Le colonne che disegnano il retro di un template: due carte con gli stessi valori in queste
  * colonne hanno lo stesso retro. null = il retro è il fronte (ogni carta ha il suo).
@@ -123,7 +130,7 @@ export function backColumns(t: Template | undefined, headers: string[]): string[
   for (const l of layers) {
     if (l.source.kind === 'column') cols.add(l.source.column ?? l.name)
     else if (l.source.kind === 'formula')
-      for (const h of headers) if (l.source.expr.includes(h)) cols.add(h)
+      for (const h of headers) if (mentions(l.source.expr, h)) cols.add(h)
   }
   // le proprietà dei livelli del retro scritte nel foglio (livello.proprietà)
   for (const h of headers) if (names.has(h.split('.')[0])) cols.add(h)

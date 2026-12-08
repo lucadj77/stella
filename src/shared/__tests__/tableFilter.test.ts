@@ -102,5 +102,11 @@ describe('il tavolo come lo vede un posto', () => {
     }
     expect(backRows(sheet, t)).toEqual([1, 2, 1])
     expect(backRows(sheet, { ...t, back: [] })).toEqual([1, 1, 1])
+    // una formula conta solo le colonne che nomina per intero
+    const f = {
+      ...t,
+      back: [{ type: 'text', name: 'x', source: { kind: 'formula', expr: 'UPPER(tipo) & namex' } }]
+    } as unknown as Template
+    expect(backRows(sheet, f)).toEqual([1, 2, 1])
   })
 })
