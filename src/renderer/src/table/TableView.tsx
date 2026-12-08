@@ -163,6 +163,7 @@ import {
   hasVariants,
   mergeEdited,
   variantsChanged,
+  type TableVariant,
   type VariantChoice
 } from '../../../shared/tableVariants'
 
@@ -611,6 +612,50 @@ function lightColor(hex: string): boolean {
   if (!m) return true
   const n = parseInt(m[1], 16)
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) >= 128
+}
+
+/** Le scelte delle varianti: un menu per una variante a più voci, una casella per un interruttore */
+function VariantControls({
+  variants,
+  value,
+  onChange,
+  className = 'table-players',
+  disabled = false
+}: {
+  variants: TableVariant[]
+  value: Record<string, string | boolean>
+  onChange(next: Record<string, string | boolean>): void
+  className?: string
+  disabled?: boolean
+}): React.ReactNode {
+  return variants.map((v) =>
+    v.options.length ? (
+      <label key={v.name} className={className}>
+        {v.name}
+        <select
+          value={String(value[v.name] ?? v.options[0])}
+          disabled={disabled}
+          onChange={(e) => onChange({ ...value, [v.name]: e.target.value })}
+        >
+          {v.options.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      </label>
+    ) : (
+      <label key={v.name} className={className}>
+        <input
+          type="checkbox"
+          checked={value[v.name] === true}
+          disabled={disabled}
+          onChange={(e) => onChange({ ...value, [v.name]: e.target.checked })}
+        />
+        {v.name}
+      </label>
+    )
+  )
 }
 
 export default function TableView({
@@ -1344,40 +1389,6 @@ export default function TableView({
   useEffect(() => () => void window.api.tableNetStop(), [])
   /** Le richieste degli ospiti: le mosse passano dalle automazioni come quelle dell'host */
   /** Una casella o un menu per ogni variante del tavolo */
-  const variantControls = (
-    value: Record<string, string | boolean>,
-    onChange: (next: Record<string, string | boolean>) => void,
-    className = 'table-players',
-    disabled = false
-  ): React.ReactNode =>
-    variants.map((v) =>
-      v.options.length ? (
-        <label key={v.name} className={className}>
-          {v.name}
-          <select
-            value={String(value[v.name] ?? v.options[0])}
-            disabled={disabled}
-            onChange={(e) => onChange({ ...value, [v.name]: e.target.value })}
-          >
-            {v.options.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <label key={v.name} className={className}>
-          <input
-            type="checkbox"
-            checked={value[v.name] === true}
-            disabled={disabled}
-            onChange={(e) => onChange({ ...value, [v.name]: e.target.checked })}
-          />
-          {v.name}
-        </label>
-      )
-    )
   const newGame = (index = game.source, n = game.players, p = game.picks): void => {
     undone.current = []
     setActions([])
@@ -5321,7 +5332,13 @@ export default function TableView({
                     </select>
                   </label>
                 )}
-                {!guest && variantControls(picks, (next) => newGame(game.source, players, next))}
+                {!guest && (
+                  <VariantControls
+                    variants={variants}
+                    value={picks}
+                    onChange={(next) => newGame(game.source, players, next)}
+                  />
+                )}
                 {!guest && (
                   <select
                     value=""
@@ -5608,11 +5625,12 @@ export default function TableView({
                         </select>
                       </label>
                     )}
-                    {variantControls(
-                      setup.picks,
-                      (next) => editSetup({ picks: next }),
-                      'table-net-count'
-                    )}
+                    <VariantControls
+                      variants={variants}
+                      value={setup.picks}
+                      onChange={(next) => editSetup({ picks: next })}
+                      className="table-net-count"
+                    />
                     <label className="table-net-check">
                       <input
                         type="checkbox"
@@ -5783,12 +5801,13 @@ export default function TableView({
                       ))}
                   </select>
                 </label>
-                {variantControls(
-                  picks,
-                  (next) => newGame(game.source, players, next),
-                  'table-net-count',
-                  !!state?.turn || actions.length > 0
-                )}
+                <VariantControls
+                  variants={variants}
+                  value={picks}
+                  onChange={(next) => newGame(game.source, players, next)}
+                  className="table-net-count"
+                  disabled={!!state?.turn || actions.length > 0}
+                />
                 <ul className="table-net-people">
                   {Array.from({ length: players }, (_, k) => {
                     const h = seatHolder(k)
@@ -6059,7 +6078,11 @@ export default function TableView({
                       </select>
                     </label>
                   )}
-                  {variantControls(picks, (next) => void viewAs(players, next))}
+                  <VariantControls
+                    variants={variants}
+                    value={picks}
+                    onChange={(next) => void viewAs(players, next)}
+                  />
                 </span>
               )}
             <button onClick={undoEditor} disabled={!editHistory.length}>
