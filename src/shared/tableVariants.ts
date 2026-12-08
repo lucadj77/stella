@@ -540,7 +540,13 @@ export function mergeEdited(
 
 /** Le condizioni di una riga `when` senza la parola `when` (più blocchi uno dentro l'altro: unite) */
 const condText = (lines: string[]): string =>
-  lines.map((l) => splitComment(l).code.trim().replace(/^when\s+/i, '')).join(' ')
+  lines
+    .map((l) =>
+      splitComment(l)
+        .code.trim()
+        .replace(/^when\s+/i, '')
+    )
+    .join(' ')
 
 /**
  * Per le righe attive dentro un blocco `when`, il testo della condizione (es. `players = 2 "Esperta"`):
@@ -660,4 +666,48 @@ export function applyVariants(text: string, now: TableVariant[]): string {
     out.splice(at + 1, 0, ...now.map(variantLine))
   }
   return out.join('\n')
+}
+
+/** Il contrario di una condizione di un solo termine (`"X"`, `not "X"`, `players = 2`…); null se non si sa */
+export function negateCondition(cond: string): string | null {
+  const c = cond.trim()
+  let m = /^not\s+("(?:[^"\\]|\\.)*")$/i.exec(c)
+  if (m) return m[1]
+  if (/^"(?:[^"\\]|\\.)*"$/.test(c)) return `not ${c}`
+  m = /^players\s*(>=|<=|!=|=|>|<)\s*(\d+)$/i.exec(c)
+  if (!m) return null
+  const neg: Record<string, string> = {
+    '=': '!=',
+    '!=': '=',
+    '>=': '<',
+    '<': '>=',
+    '<=': '>',
+    '>': '<='
+  }
+  return `players ${neg[m[1]]} ${m[2]}`
+}
+
+/** Due condizioni insieme (tutte e due vere); null = sempre */
+export const andCondition = (a: string | null | undefined, b: string | null): string | null =>
+  [a, b].filter((x): x is string => !!x && !!x.trim()).join(' ') || null
+
+/** La condizione contiene già quel termine? */
+export const hasTerm = (cond: string | null | undefined, term: string): boolean =>
+  !!cond && ` ${cond.replace(/\s+/g, ' ')} `.includes(` ${term.replace(/\s+/g, ' ')} `)
+
+/** I casi in cui si possono fare modifiche, dal caso guardato: le voci scelte e i giocatori */
+export function editContexts(
+  variants: TableVariant[],
+  choice: VariantChoice,
+  ranged: boolean
+): string[] {
+  const out: string[] = []
+  for (const v of variants) {
+    if (!variantAvailable(v, choice.players)) continue
+    const p = choice.picks[v.name] ?? (v.options.length ? v.options[0] : false)
+    if (v.options.length) out.push(JSON.stringify(String(p)))
+    else if (p === true) out.push(JSON.stringify(v.name))
+  }
+  if (ranged) out.push(`players = ${choice.players}`)
+  return out
 }

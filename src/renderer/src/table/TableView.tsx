@@ -129,6 +129,8 @@ import {
   removeElement,
   sameRef,
   elementObject,
+  markElements,
+  splitForContext,
   type ElementRef,
   type NewKind
 } from './schemaEdit'
@@ -159,6 +161,8 @@ import {
   conditionLabel,
   conditionOf,
   conditionsOf,
+  editContexts,
+  negateCondition,
   isPicked,
   lineKey,
   hasVariants,
@@ -771,6 +775,10 @@ export default function TableView({
   /** Dove si salva: il documento e quale blocco ```table; null = un documento nuovo */
   const [editTarget, setEditTarget] = useState<{ doc: string; index: number } | null>(null)
   const [editSaved, setEditSaved] = useState(true)
+  /** Dove vanno le modifiche: null = in tutti i casi, oppure una voce, un interruttore, `players = n` */
+  const [editCtx, setEditCtx] = useState<string | null>(null)
+  /** Lo schema com'era quando l'editor si è aperto, per capire cosa è cambiato dentro un caso */
+  const editOrig = useRef<TableSchema | null>(null)
   const [editArea, setEditArea] = useState(0)
   const [editSel, setEditSel] = useState<ElementRef | null>(null)
   const [editCells, setEditCells] = useState<{ row: number; col: number }[]>([])
@@ -3721,6 +3729,8 @@ export default function TableView({
           if (obj) obj.onlyIf = conditionOf(e.line, conds)
         }
     }
+    markElements(schema)
+    editOrig.current = structuredClone(schema)
     setEditTarget(source.kind === 'table' ? { doc: source.doc, index: source.index } : null)
     setEditing(schema)
     setEditHistory([])
@@ -3740,6 +3750,7 @@ export default function TableView({
     const { ok } = await leaveEditor()
     if (!ok) return
     reopenAs.current = JSON.stringify({ n, p: cleanPicks(variants, p) })
+    setEditCtx(null)
     newGame(game.source, n, p)
   }
   useEffect(() => {
@@ -3749,6 +3760,15 @@ export default function TableView({
     openEditor()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableSchema, players, picks])
+  /** Cambia dove vanno le modifiche: quelle non salvate si salvano prima, nel caso di prima */
+  const changeCtx = async (next: string | null): Promise<void> => {
+    if (!editSaved) {
+      const { ok } = await leaveEditor()
+      if (!ok) return
+      reopenAs.current = JSON.stringify({ n: players, p: picks })
+    } else if (editing) editOrig.current = structuredClone(editing)
+    setEditCtx(next)
+  }
   /** Ci sono modifiche non salvate: si chiede se salvarle; false = si resta nell'editor */
   const leaveEditor = async (): Promise<{ ok: boolean; target: typeof editTarget }> => {
     if (!editing || editSaved) return { ok: true, target: editTarget }
@@ -3840,18 +3860,25 @@ export default function TableView({
     setEditing(null)
     setEditSel(null)
     setEditCells([])
+    setEditCtx(null)
     return true
   }
   /** Salva lo schema; dà dove l'ha scritto, null se non l'ha salvato */
   const saveEditor = async (): Promise<typeof editTarget> => {
     if (!editing) return null
-    let body = schemaSource(editing)
+    // modifiche fatte dentro un caso: le versioni comuni restano per gli altri casi
+    const neg = editCtx ? negateCondition(editCtx) : null
+    const src =
+      editCtx && neg && editOrig.current
+        ? splitForContext(editOrig.current, editing, editCtx, neg)
+        : editing
+    let body = schemaSource(src)
     let target = editTarget
     // con le varianti si è lavorato su un caso: le righe tornano nei loro blocchi `when`
     const file = target ? (project.tables ?? []).find((f) => f.name === target!.doc) : undefined
     // «Solo se…» degli elementi: la riga va nel blocco `when` della sua condizione
     const only = new Map<string, string | null>()
-    for (const a of editing.areas)
+    for (const a of src.areas)
       for (const e of areaElementLines(a)) {
         const c = elementObject(a, e.kind, e.index)?.onlyIf
         if (c !== undefined) only.set(lineKey(e.line), c)
@@ -3881,6 +3908,8 @@ export default function TableView({
       setSaved(name)
     }
     setEditSaved(true)
+    // dentro un caso l'editor si riapre sul file salvato: le versioni nuove e quelle di prima
+    if (editCtx) reopenAs.current = JSON.stringify({ n: players, p: picks })
     return target
   }
   const undoEditor = (): void => {
@@ -4060,7 +4089,9 @@ export default function TableView({
           const on = sameRef(hd.ref, editSel)
           const off =
             drag && drag.index === i ? { x: drag.x - drag.sx, y: drag.y - drag.sy } : { x: 0, y: 0 }
-          const cond = elementObject(editing.areas[hd.ref.area], hd.ref.kind, hd.ref.index)?.onlyIf
+          const obj = elementObject(editing.areas[hd.ref.area], hd.ref.kind, hd.ref.index)
+          // un elemento nuovo, fatto dentro un caso, varrà solo lì
+          const cond = obj?.onlyIf ?? (editCtx && obj?.uid === undefined ? editCtx : undefined)
           const x = hd.box.x + off.x
           const y = hd.box.y + off.y
           return (
@@ -6097,6 +6128,32 @@ export default function TableView({
                   />
                 </span>
               )}
+            {source?.kind === 'table' &&
+              (() => {
+                const ctxs = editContexts(variants, choice, !!range && range.max > range.min)
+                if (!ctxs.length) return null
+                return (
+                  <label
+                    className={`table-edit-ctx${editCtx ? ' on' : ''}`}
+                    title={t('table.edit.ctxHint')}
+                  >
+                    {t('table.edit.ctx')}
+                    <select
+                      value={editCtx ?? ''}
+                      onChange={(e) => void changeCtx(e.target.value || null)}
+                    >
+                      <option value="">{t('table.edit.ctxAll')}</option>
+                      {ctxs.map((c) => (
+                        <option key={c} value={c}>
+                          {/^players = /.test(c)
+                            ? t('table.edit.ctxPlayers', { n: c.replace(/\D+/g, '') })
+                            : t('table.edit.ctxVariant', { name: c.replace(/"/g, '') })}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )
+              })()}
             <button onClick={undoEditor} disabled={!editHistory.length}>
               <TableIcon n="undo" />
               {t('table.edit.undo')} (⌘Z / Ctrl+Z)

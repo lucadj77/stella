@@ -11277,6 +11277,18 @@ button.wide {
   border-top: 1px solid var(--border);
 }
 
+.table-edit-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.table-edit-ctx.on select {
+  border-color: #d9822b;
+  box-shadow: 0 0 0 1px #d9822b;
+}
+
 .table-stage svg.panning {
   cursor: grabbing;
 }

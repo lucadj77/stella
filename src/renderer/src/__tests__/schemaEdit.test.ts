@@ -5,7 +5,9 @@ import {
   copyElement,
   moveElement,
   pasteElement,
-  removeElement
+  markElements,
+  removeElement,
+  splitForContext
 } from '../table/schemaEdit'
 import { accepts, replaceTableBlock, whereRows } from '../table/start'
 import { normalizeTemplate } from '../../../shared/model/normalize'
@@ -150,5 +152,22 @@ describe('where= with comparisons and calculated fields', () => {
     const s = parse('deck prod 0,0 where=giocatori<=3')
     expect(s.bad).toEqual([])
     expect(schemaSource(s)).toContain('where=giocatori<=3')
+  })
+})
+
+describe('changes inside a case', () => {
+  it('keeps the old version for the other cases and marks new elements', () => {
+    const orig = parse('players 2-4\narea common "A"\nzone 0,0 40x30 "Z"\nsupply cube:red 50,0 count=3')
+    markElements(orig)
+    const cur = structuredClone(orig)
+    cur.areas[0].supplies[0].count = 9
+    const out = splitForContext(orig, cur, '"Scopone"', 'not "Scopone"')
+    const conds = out.areas[0].supplies.map((x) => [x.count, (x as { onlyIf?: string }).onlyIf])
+    expect(conds).toEqual([
+      [9, '"Scopone"'],
+      [3, 'not "Scopone"']
+    ])
+    // la zona non cambiata resta comune
+    expect((out.areas[0].setup.items[0] as { onlyIf?: string }).onlyIf).toBeUndefined()
   })
 })
