@@ -2524,9 +2524,12 @@ export default function TableView({
           name: seatName(n),
           color: seatColor(n)
         })),
-        // chi entra sceglie fra i colori dei posti (Nomi e colori), non fra tutta la tavolozza
+        // chi entra sceglie fra tutti i colori della tavolozza (e quelli dei posti, se diversi)
         palette: [
-          ...new Set(Array.from({ length: players }, (_, n) => seatColor(n).toLowerCase()))
+          ...new Set([
+            ...palette.map((c) => c.toLowerCase()),
+            ...Array.from({ length: players }, (_, n) => seatColor(n).toLowerCase())
+          ])
         ],
         reserved,
         faces: facesVersion,
@@ -2537,7 +2540,7 @@ export default function TableView({
       netViews()
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosting, start, actions, players, seats, source, editing, netRoles, facesVersion])
+  }, [hosting, start, actions, players, seats, source, editing, netRoles, facesVersion, palette])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
   const endTest = async (): Promise<void> => {
