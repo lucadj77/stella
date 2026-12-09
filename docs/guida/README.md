@@ -1368,20 +1368,21 @@ Si gioca come su un tavolo vero, col mouse:
 - **Maiusc** mostra l'altra faccia di un pezzo (per una carta coperta tutti vedono un segno di chi sta sbirciando), **Z** tenuto premuto è una lente;
 - **⌘Z / Ctrl+Z** annulla l'ultima mossa, ⇧⌘Z / Ctrl+Y la rifà.
 
-Un clic destro su un pezzo, o il pulsante **⋯** che compare accanto al pezzo scelto, apre il suo menu con tutti i comandi, così non serve ricordare i tasti. La scheda **Tasti** del pannello laterale li elenca tutti.
+Un clic destro su un pezzo, o il pulsante **⋯** che compare accanto al pezzo scelto, apre il suo menu con tutti i comandi, così non serve ricordare i tasti. La scheda **Tasti** del pannello laterale li elenca tutti, divisi per gruppi.
 
-La vista si sposta con Maiusc+trascina (o col tasto destro), la rotella ingrandisce, W A S D o le frecce scorrono. Il riquadro in basso a destra ha la telecamera, che elenca le aree da **Inquadra**re (anche Maiusc+1-9, Maiusc+0 per tutto il tavolo), lo zoom, **Dividi** (due viste del tavolo affiancate o una sopra l'altra, per esempio l'area comune e la tua) e **Guarda come**, che mostra il tavolo come lo vede un giocatore.
+La vista si sposta con Spazio+trascina (o col tasto destro), la rotella ingrandisce, W A S D o le frecce scorrono. Il riquadro in basso a destra ha la telecamera, che elenca le aree da **Inquadra**re (anche Maiusc+1-9, Maiusc+0 per tutto il tavolo), lo zoom, **Dividi** (due viste del tavolo affiancate o una sopra l'altra, per esempio l'area comune e la tua) e **Guarda come**, che mostra il tavolo come lo vede un giocatore.
 
 La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte dal tavolo e viceversa, le riordini, le giri. − e + cambiano la grandezza delle carte, i menu le dispongono su una fila o su più file e le fanno sovrapporre. Un giocatore può avere più aree nascoste (mano, obiettivi…): ognuna ha la sua linguetta.
 
 ### 13.3 Preparare il tavolo
 
-**Prepara il tavolo** (la matita nella barra in alto) passa alla modalità che cambia il tavolo stesso invece di giocarci. Gli elementi diventano riquadri da trascinare; **Aggiungi…** ne aggiunge uno (una griglia, un mazzo, un singolo componente, una zona, una riserva, un sacchetto, un pezzo come una pedina o un cubetto, un dado, un contatore, un punto di aggancio, un segnaposto di testo, un pulsante, un'area nascosta); il pannello a destra mostra le proprietà dell'elemento scelto, in schede:
+**Prepara il tavolo** (la matita nella barra in alto) passa alla modalità che cambia il tavolo stesso invece di giocarci. Gli elementi diventano riquadri da trascinare; **Aggiungi…** ne aggiunge uno (una griglia, un mazzo, un singolo componente, una zona, una riserva, un sacchetto, un pezzo come una pedina o un cubetto, un dado, un contatore, un punto di aggancio, una scheda testo, un pulsante, un'area nascosta); passando col puntatore su un riquadro se ne vedono il tipo e il nome. Il pannello a destra mostra le proprietà dell'elemento scelto, in schede:
 
 - **Elemento**: posizione, carta, nome, etichetta e opzioni dell'elemento; quelle che servono meno sono sotto **Altre opzioni**;
 - **Aree**: le aree comuni, una sotto l'altra, e l'area del giocatore, ripetuta per ogni posto, con le sue aree nascoste (**Gli altri vedono** i retri, niente, i fronti…) e la **Dotazione iniziale** distribuita da uno o più mazzi; un'area può avere una griglia a cui agganciare i pezzi e può allargarsi quando si lasciano pezzi sul suo bordo;
 - **Turni**, **Automazioni** e **Punteggi**: vedi le sezioni seguenti;
-- **Giocatori**: in quanti si può giocare.
+- **Giocatori**: in quanti si può giocare e le varianti ([13.5](#135-varianti));
+- **Riepilogo**: tutta la partita in una pagina, dalla preparazione (mazzi, mani iniziali) al round, alla fase, al turno e al passo, con le automazioni di ogni momento, quelle legate ai posti e i pulsanti; un'automazione si cambia anche da qui.
 
 Una **griglia** di caselle grandi come le carte di un set tiene una carta per casella: scegli quali carte accetta ogni casella, quale faccia è in alto e con **Riempi** quale mazzo la riempie all'inizio. Anche i punti di aggancio dei template fatti per Tabletop Simulator funzionano sul tavolo.
 
@@ -1391,13 +1392,23 @@ Una **griglia** di caselle grandi come le carte di un set tiene una carta per ca
 
 Nella scheda **Turni** descrivi come va la partita: l'ordine dei giocatori e chi inizia, i round (con un nome, come "Anno", e un massimo), le fasi (a turno, simultanee o automatiche) e i passi di un turno. La barra del turno in alto nel tavolo mostra allora il round, la fase, il giocatore nel suo colore e il passo, con **Inizia la partita**, **Passo successivo**, **Fine turno**, **Passo** e, nelle fasi simultanee, **Fatto** per ogni giocatore. L'amministratore può **Correggi…** round, giocatore o passo in ogni momento.
 
-Un'**automazione** è una regola che il tavolo applica da solo: quando succede qualcosa (l'inizio di un round, la fine di un passo, una carta che entra in una zona, un mazzo che finisce), se valgono certe condizioni, fa certe azioni (riempie il mercato, distribuisce carte, gira, mescola, cambia un contatore, mostra un messaggio). Per esempio "alla fine del passo *Prendi dal mercato*, riempi il mercato dal mazzo". Un **blocco** ferma la partita finché una regola non è rispettata, come "non più di 5 carte in mano a fine turno" o "non si lascia il passo *Gioca* senza aver messo una carta nella propria griglia" (la condizione **carte messe in questo passo in**). I testi dei messaggi possono contenere il nome del giocatore, il round e le variabili del progetto. Le automazioni si compongono con i menu della scheda **Automazioni**. Un **pulsante** sul tavolo lancia un'automazione quando lo si preme, da chiunque o solo da alcuni giocatori.
+L'ordine dei giocatori può essere in senso orario o antiorario, **Scelto a ogni turno** (alla fine di ogni turno chi ha giocato dice a chi tocca, tra chi non ha ancora giocato) o **Scelto liberamente**, anche lo stesso giocatore di nuovo, come nei giochi in cui gioca chi è più indietro su un tracciato, finché qualcuno sceglie **Fine del round**. Con **Il segnalino del primo giocatore passa al successivo a ogni round** ogni round inizia dal giocatore dopo. Il **Segnalino del primo giocatore** può essere un pezzo del tavolo con un nome, che Stella sposta da solo nell'area di chi diventa primo; senza, l'area del primo giocatore mostra «1°» in un angolo.
 
-### 13.5 Punteggi
+Un'**automazione** è una regola che il tavolo applica da solo: quando succede qualcosa (l'inizio di un round, la fine di un passo, una carta che entra in una zona, un mazzo che finisce), se valgono certe condizioni, fa certe azioni (riempie il mercato, distribuisce carte, gira, mescola, cambia un contatore, mostra un messaggio). Per esempio "alla fine del passo *Prendi dal mercato*, riempi il mercato dal mazzo". Un **blocco** ferma la partita finché una regola non è rispettata, come "non più di 5 carte in mano a fine turno" o "non si lascia il passo *Gioca* senza aver messo una carta nella propria griglia" (la condizione **carte messe in questo passo in**). Le condizioni contano i pezzi in un posto (anche solo quelli di un set, di una faccia o con un valore in una colonna, in tutta la tua area o su tutto il tavolo), le caselle vuote, le carte messe da poco, le carte in mano, un contatore, il punteggio. Le azioni possono anche ruotare, bloccare e sbloccare i pezzi, o portarli sopra o sotto gli altri. Quando una carta entra in un posto, un'automazione può leggerne i campi: «paga il costo» toglie da un contatore il costo della carta appena messa. I testi dei messaggi possono contenere il nome del giocatore, il round, i campi della carta e le variabili del progetto. Le automazioni si compongono con i menu della scheda **Automazioni**. Un **pulsante** sul tavolo lancia un'automazione quando lo si preme, da chiunque o solo da alcuni giocatori.
+
+### 13.5 Varianti
+
+Un tavolo può contenere più versioni della stessa partita: per numero di giocatori (una griglia del mercato più corta in due) o per regole facoltative (una modalità breve, un modulo di espansione). Nella scheda **Giocatori** aggiungi una variante: un interruttore (attiva o no) o un elenco di voci (per esempio Normale, Breve). Le varianti si scelgono all'inizio della partita, nel menu **Partita** o nel pannello della partita in rete, e restano nella partita salvata e nel riassunto del test.
+
+Ogni elemento, automazione o riga dei punteggi può valere **Solo se…** una condizione: il numero dei giocatori, una variante attiva o non attiva, una voce scelta. In **Prepara il tavolo**, **Vedi come:** mostra il tavolo con una combinazione di giocatori e varianti, e **Modifiche per:** fa sì che i cambiamenti fatti valgano solo per quella combinazione: Stella divide da sola l'elemento in una versione di base e una per la variante. Anche le quantità possono dipendere dai giocatori, come un mazzo di `{players*3}` carte.
+
+### 13.6 Punteggi
 
 La scheda **Punteggi** elenca le righe del foglio dei punteggi. Una riga si calcola con una formula, che conta i pezzi in un posto o somma una colonna del foglio delle carte che ci stanno (per esempio i punti delle carte coperte nella tua griglia), oppure è **manuale**, scritta durante la partita dal giocatore o dall'amministratore. Il pulsante **Punteggi** sopra il tavolo apre il foglio, con una colonna per giocatore e i totali; si apre da solo alla fine della partita.
 
-### 13.6 Salvare, note e fine del test
+**Punti per componente** dà i punti a ogni singola carta o tessera, secondo ciò che ha intorno: per esempio una carta che vale 2 punti per ogni carta dello stesso colore nella sua fila, o un bonus se le carte vicine sono tutte diverse. **+ Punti per componente** apre un assistente in quattro passi: quale componente, dove deve stare e con quale faccia, come si contano i punti (il valore della carta, tanti punti per ogni vicina che…, un bonus per tutte uguali o tutte diverse, o una formula libera) e un riassunto in parole con i punti che darebbe adesso sul tavolo. I punti di ogni giocatore si sommano nella riga del foglio con quel nome. Sul tavolo l'anteprima di un componente mostra i suoi punti, e **Punti sui componenti** nel riquadro della vista li scrive su ognuno.
+
+### 13.7 Salvare, note e fine del test
 
 Il menu **Partita** ha **Nuova partita**, **Apri partita…**, **Salva partita** (⌘S / Ctrl+S), **Replay**, **Fine test**, **Componenti** e **Nomi e colori**:
 
@@ -1405,9 +1416,10 @@ Il menu **Partita** ha **Nuova partita**, **Apri partita…**, **Salva partita**
 - la scheda **Note** del pannello laterale aggiunge una nota, privata o condivisa col tavolo, al log in quel momento;
 - **Replay** ripercorre la partita con un cursore, e **Riprendi da qui** riparte da qualsiasi momento;
 - **Fine test** scrive il riassunto e il log completo in `playtest/`, come descritto nel [capitolo 11.4](#114-tabletop-simulator); nella sezione **Playtest** della barra laterale, **Raccogli le note** riunisce le note di un test in una nota del progetto;
+- **Gestisci il progetto**, nel menu **Progetto**, ha anche le schede **Tavoli di gioco** e **Playtest**, con l'elenco dei file, da aprire, rinominare o eliminare;
 - **Nomi e colori** dà a ogni giocatore un nome e un colore, usati nel log, nelle note e nelle etichette delle aree; sceglie anche i colori tra cui possono scegliere i giocatori in rete.
 
-### 13.7 Giocare in rete
+### 13.8 Giocare in rete
 
 **Gioca in rete** nella barra in alto apre il tavolo a giocatori su altri computer, tablet o telefoni: non serve Stella né un account, basta un browser e un link. Solo l'app desktop può aprire un tavolo in rete; il tuo computer fa girare la partita e deve restare acceso, con Stella aperta, fino alla fine.
 
@@ -1416,9 +1428,9 @@ Il pannello prepara la partita: quanti giocano, se giochi anche tu (con nome e c
 - **Sulla mia rete Wi-Fi**: il link funziona per chi è collegato alla stessa rete;
 - **Altrove, via Internet**: Stella apre un link pubblico attraverso Cloudflare (la prima volta scarica il programma che serve). Prima una finestra spiega i rischi: chi ha il link può entrare, quindi condividilo solo con chi gioca e usa un codice.
 
-Chi apre il link scrive il suo nome, sceglie un posto libero tra i colori ancora disponibili o entra come osservatore. Il pannello elenca le persone collegate: l'host cambia il loro ruolo (giocatore di un posto, **Osservatore**, che guarda soltanto, **Osservatore completo**, che vede anche le carte coperte, o **Amministratore**). Ogni giocatore vede solo ciò che il suo posto può vedere: le mani e le aree coperte degli altri restano nascoste. Tenendo premuto **Tab** mostri a tutti una freccia nel tuo colore dove sta il puntatore. **Chiudi la partita in rete** chiude la partita per tutti.
+Chi apre il link scrive il suo nome, sceglie un posto libero tra i colori ancora disponibili o entra come osservatore. La scheda **Persone** del pannello laterale elenca chi è collegato, posto per posto, e gli osservatori, e avvisa quando qualcuno entra o esce; l'host cambia il loro ruolo (giocatore di un posto, **Osservatore**, che guarda soltanto, **Osservatore completo**, che vede anche le carte coperte, o **Amministratore**). Ogni giocatore vede solo ciò che il suo posto può vedere: le mani e le aree coperte degli altri restano nascoste. Tenendo premuto **Tab** mostri a tutti una freccia nel tuo colore dove sta il puntatore. **Chiudi la partita in rete** chiude la partita per tutti.
 
-### 13.8 Tablet e telefoni
+### 13.9 Tablet e telefoni
 
 Il tavolo si adatta alla grandezza della finestra. Su una finestra stretta i pulsanti meno usati mostrano solo l'icona e il pannello laterale si apre con **Pannello**; su un telefono in verticale la barra in basso passa tra tavolo, mosse, note, punteggi e aree, e in orizzontale la mano è una colonna di lato.
 

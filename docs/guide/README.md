@@ -1368,20 +1368,21 @@ You play as on a real table, with the mouse:
 - **Shift** shows the other face of a piece (for a hidden card, everyone sees a mark of who is peeking), **Z** held is a magnifier;
 - **⌘Z / Ctrl+Z** undoes the last move, ⇧⌘Z / Ctrl+Y redoes it.
 
-A right click on a piece, or the **⋯** button that appears next to the chosen piece, opens its menu with all the commands, so you don't need to remember the keys. The **Keys** tab of the side panel lists them all.
+A right click on a piece, or the **⋯** button that appears next to the chosen piece, opens its menu with all the commands, so you don't need to remember the keys. The **Keys** tab of the side panel lists them all, in groups.
 
-The view moves with Shift+drag (or the right button), the wheel zooms, W A S D or the arrows scroll. The box at the bottom right has the camera, which lists the areas to **Frame** (also Shift+1-9, Shift+0 for the whole table), the zoom, **Split** (two views of the table side by side or one above the other, for example the common area and your own) and **View as**, which shows the table as a player sees it.
+The view moves with Space+drag (or the right button), the wheel zooms, W A S D or the arrows scroll. The box at the bottom right has the camera, which lists the areas to **Frame** (also Shift+1-9, Shift+0 for the whole table), the zoom, **Split** (two views of the table side by side or one above the other, for example the common area and your own) and **View as**, which shows the table as a player sees it.
 
 The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards, the menus lay them in one row or in several and make them overlap. A player can have more than one hidden area (hand, objectives…): each has its tab.
 
 ### 13.3 Preparing the table
 
-**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; **Add…** adds one (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); the panel on the right shows the properties of the chosen element, in tabs:
+**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; **Add…** adds one (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); hovering over a box shows its kind and name. The panel on the right shows the properties of the chosen element, in tabs:
 
 - **Element**: position, card, name, label and the options of the element; the options needed less often are under **More options**;
 - **Areas**: the common areas, one under the other, and the player area, repeated for every seat, with its hidden areas (**Others see** the backs, nothing, the fronts…) and the **Starting cards** dealt from one or more decks; an area can have a grid to snap the pieces to and can grow when pieces are dropped on its edge;
 - **Turns**, **Automations** and **Scores**: see the next sections;
-- **Players**: how many can play.
+- **Players**: how many can play and the variants ([13.5](#135-variants));
+- **Overview**: the whole game on one page, from the setup (decks, starting hands) to the round, phase, turn and step, with the automations of each moment, those tied to places and the buttons; you can change an automation from here too.
 
 A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. The snap points of the templates made for Tabletop Simulator work on the table too.
 
@@ -1391,13 +1392,23 @@ A **grid** of cells as large as the cards of a set holds a card per cell: you ch
 
 In the **Turns** tab you describe how the game goes: the order of the players and who starts, the rounds (with a name, such as "Year", and a maximum), the phases (in turn, simultaneous or automatic) and the steps of a turn. The turn bar at the top of the table then shows the round, the phase, the player in their color and the step, with **Start the game**, **Next step**, **End turn**, **Pass** and, in simultaneous phases, **Done** for each player. The administrator can **Correct…** the round, the player or the step at any time.
 
-An **automation** is a rule that the table applies by itself: when something happens (the start of a round, the end of a step, a card entering a zone, a deck running out), if some conditions hold, it does some actions (refill the market, deal cards, flip, shuffle, change a counter, show a message). For example "at the end of the step *Take from the market*, refill the market from the deck". A **block** stops the game until a rule is respected, such as "no more than 5 cards in hand at the end of the turn" or "you cannot leave the step *Play* without placing a card in your grid" (the condition **cards placed this step in**). The texts of the messages can contain the player's name, the round and the variables of the project. You compose automations with the menus of the **Automations** tab. A **button** on the table runs an automation when pressed, by anyone or only by some players.
+The order of the players can be clockwise or counterclockwise, **Chosen at each turn** (at the end of every turn whoever played says who plays next, among those who haven't played yet) or **Chosen freely**, even the same player again, as in games where whoever is behind on a track plays, until someone chooses **End of the round**. With **The first player marker passes to the next player every round** every round starts from the next player. The **First player marker** can be a named piece on the table, which Stella moves by itself into the area of whoever becomes first; without it, the first player's area shows "1st" in a corner.
 
-### 13.5 Scores
+An **automation** is a rule that the table applies by itself: when something happens (the start of a round, the end of a step, a card entering a zone, a deck running out), if some conditions hold, it does some actions (refill the market, deal cards, flip, shuffle, change a counter, show a message). For example "at the end of the step *Take from the market*, refill the market from the deck". A **block** stops the game until a rule is respected, such as "no more than 5 cards in hand at the end of the turn" or "you cannot leave the step *Play* without placing a card in your grid" (the condition **cards placed this step in**). Conditions count the pieces in a place (also only those of a set, of a face or with a value in a column, in your whole area or on the whole table), the empty cells, the cards placed recently, the cards in hand, a counter, the score. Actions can also rotate, lock and unlock pieces, or bring them above or below the others. When a card enters a place, an automation can read its fields: "pay the cost" takes the cost of the card just placed off a counter. The texts of the messages can contain the player's name, the round, the card's fields and the variables of the project. You compose automations with the menus of the **Automations** tab. A **button** on the table runs an automation when pressed, by anyone or only by some players.
+
+### 13.5 Variants
+
+One table can hold several versions of the same game: by player count (a shorter market grid with two) or by optional rules (a short mode, an expansion module). In the **Players** tab add a variant: a switch (on or off) or a list of options (for example Normal, Short). Variants are chosen when a game starts, in the **Game** menu or in the online game panel, and they stay in the saved game and in the test summary.
+
+Every element, automation or score row can apply **Only if…** a condition: the number of players, a variant on or off, a chosen option. In **Prepare the table**, **View as:** shows the table with a combination of players and variants, and **Changes for:** makes the changes you make apply only to that combination: Stella splits the element by itself into a base version and one for the variant. Quantities can depend on the players too, such as a deck of `{players*3}` cards.
+
+### 13.6 Scores
 
 The **Scores** tab lists the rows of the score sheet. A row is computed with a formula, which counts the pieces in a place or adds up a column of the sheet of the cards there (for example the points of the cards face down in your grid), or is **manual**, written during the game by the player or the administrator. The **Scores** button above the table opens the sheet, with one column per player and the totals; it opens by itself at the end of the game.
 
-### 13.6 Saving, notes and the end of the test
+**Points per component** gives points to every single card or tile, according to what is around it: for example a card worth 2 points for each card of the same color in its row, or a bonus if the cards next to it are all different. **+ Points per component** opens a four-step assistant: which component, where it must lie and with which face, how the points are counted (the card's value, so many points for each neighbour that…, a bonus for all the same or all different, or a free formula) and a summary in words with the points it would give on the table right now. Each player's points add up in the score-sheet row with that name. On the table the preview of a component shows its points, and **Points on components** in the view box writes them on each one.
+
+### 13.7 Saving, notes and the end of the test
 
 The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl+S), **Replay**, **End test**, **Components** and **Names and colors**:
 
@@ -1405,9 +1416,10 @@ The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl
 - the **Notes** tab of the side panel adds a note, private or shared with the table, to the log at that moment;
 - **Replay** goes through the game with a slider, and **Resume from here** goes on from any moment;
 - **End test** writes the summary and the full log in `playtest/`, as described in [chapter 11.4](#114-tabletop-simulator); in the **Playtest** section of the sidebar, **Collect the notes** gathers the notes of a test in a project note;
+- **Manage the project**, in the **Project** menu, also has the **Game tables** and **Playtests** tabs, with the list of the files, to open, rename or delete;
 - **Names and colors** gives each player a name and a color, used in the log, the notes and the area labels; it also chooses the colors the online players can pick.
 
-### 13.7 Playing online
+### 13.8 Playing online
 
 **Play online** in the top bar opens the table to players on other computers, tablets or phones: they need no Stella and no account, just a browser and a link. Only the desktop app can open a table online; your computer runs the game and must stay on, with Stella open, until the end.
 
@@ -1416,9 +1428,9 @@ The panel prepares the game: how many play, whether you play too (with name and 
 - **On my Wi-Fi network**: the link works for those connected to the same network as you;
 - **Elsewhere, over the Internet**: Stella opens a public link through Cloudflare (the first time it downloads the program it needs). A window explains the risks first: whoever has the link can join, so share it only with those who play, and use a code.
 
-Those who open the link write their name, choose a free seat among the colors still available, or enter as observers. The panel lists the people connected: the host changes their role (player of a seat, **Observer**, who only watches, **Full observer**, who also sees the hidden cards, or **Administrator**). Every player sees only what their seat may see: the others' hands and covered areas stay hidden. Holding **Tab** shows everyone an arrow in your color where the pointer is. **Stop** closes the game for everyone.
+Those who open the link write their name, choose a free seat among the colors still available, or enter as observers. The **People** tab of the side panel lists who is connected, seat by seat, and the observers, and tells when someone joins or leaves; the host changes their role (player of a seat, **Observer**, who only watches, **Full observer**, who also sees the hidden cards, or **Administrator**). Every player sees only what their seat may see: the others' hands and covered areas stay hidden. Holding **Tab** shows everyone an arrow in your color where the pointer is. **Stop** closes the game for everyone.
 
-### 13.8 Tablets and phones
+### 13.9 Tablets and phones
 
 The table adapts to the size of the window. On a narrow window the less used buttons show only their icon and the side panel opens with **Panel**; on a phone held upright the bottom bar switches between the table, the moves, the notes, the scores and the areas, and held sideways the hand is a column on the side.
 
