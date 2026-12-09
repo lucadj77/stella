@@ -155,6 +155,13 @@ export interface TableState {
   scores?: Record<string, number>
   /** Dove stavano i pezzi quando è iniziato il passo in corso (per `if placed @posto`) */
   mark?: Record<string, { x: number; y: number; zone?: string }>
+  /** Lo stesso all'inizio del turno, della fase, del giro e della partita (`since=turn`…) */
+  marks?: Partial<
+    Record<
+      'turn' | 'phase' | 'round' | 'game',
+      Record<string, { x: number; y: number; zone?: string }>
+    >
+  >
 }
 
 /** Un'area del tavolo com'è adesso, in mm */
@@ -718,8 +725,20 @@ function applyOne(s: TableState, a: TableAction): TableState {
       was.active !== turn.active
     if (!moved) return { ...s, turn }
     const mark: NonNullable<TableState['mark']> = {}
-    for (const p of s.pieces) mark[p.id] = p.zone ? { x: p.x, y: p.y, zone: p.zone } : { x: p.x, y: p.y }
-    return { ...s, turn, mark }
+    for (const p of s.pieces)
+      mark[p.id] = p.zone ? { x: p.x, y: p.y, zone: p.zone } : { x: p.x, y: p.y }
+    // e per il turno, la fase e il giro, quando cominciano
+    const newRound = !was || !turn || was.round !== turn.round
+    const newPhase = newRound || was.phase !== turn.phase
+    const newTurn = newPhase || was.active !== turn.active
+    const marks = {
+      ...s.marks,
+      ...(newTurn ? { turn: mark } : {}),
+      ...(newPhase ? { phase: mark } : {}),
+      ...(newRound ? { round: mark } : {}),
+      ...(!was ? { game: mark } : {})
+    }
+    return { ...s, turn, mark, marks }
   }
   if (a.type === 'score') {
     const scores = { ...s.scores }

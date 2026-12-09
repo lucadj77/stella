@@ -10,12 +10,15 @@ import {
   type CellRule,
   type HandOthers,
   type TableArea,
-  type TableSchema
+  type ElementKind,
+  type TableSchema,
+  type WhereOp
 } from '../../../shared/tableSchema'
 import { useI18n } from '../i18n/context'
 import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
 import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid'
-import { draft, emptyArea, removeElement, type ElementRef } from './schemaEdit'
+import { draft, elementObject, emptyArea, removeElement, type ElementRef } from './schemaEdit'
+import { parseWhenLine, validCondition, type TableVariant } from '../../../shared/tableVariants'
 import FlowPanel from './FlowPanel'
 
 /** Le schede del pannello Modifica schema */
@@ -329,6 +332,165 @@ function GridEditor({
   )
 }
 
+type CondTerm =
+  | { kind: 'players'; cmp: string; value: number }
+  | { kind: 'switch'; name: string; on: boolean }
+  | { kind: 'option'; variant: string; option: string; on: boolean }
+const CMP_SHOWN: [string, string][] = [
+  ['=', '='],
+  ['!=', '≠'],
+  ['<', '<'],
+  ['>', '>'],
+  ['<=', '≤'],
+  ['>=', '≥']
+]
+
+/** Le parti di una condizione «Solo se…», lette secondo le varianti del tavolo */
+function condTerms(cond: string, variants: TableVariant[]): CondTerm[] | null {
+  if (!cond.trim()) return []
+  const w = parseWhenLine(`when ${cond.trim()}`)
+  if (!w) return null
+  const named = (name: string, on: boolean): CondTerm => {
+    const v = variants.find((x) => x.options.includes(name))
+    return v ? { kind: 'option', variant: v.name, option: name, on } : { kind: 'switch', name, on }
+  }
+  return [
+    ...(w.players ?? []).map((p): CondTerm => ({ kind: 'players', cmp: p.cmp, value: p.value })),
+    ...w.on.map((n) => named(n, true)),
+    ...w.off.map((n) => named(n, false))
+  ]
+}
+
+const termText = (x: CondTerm): string =>
+  x.kind === 'players'
+    ? `players ${x.cmp} ${x.value}`
+    : `${x.on ? '' : 'not '}${JSON.stringify(x.kind === 'switch' ? x.name : x.option)}`
+
+/**
+ * «Solo se…» a voci: si aggiunge una condizione scegliendo «Giocatori ?» o una variante («Scopone
+ * ?»), poi la si imposta; più condizioni valgono tutte insieme
+ */
+function ConditionEditor({
+  value,
+  variants,
+  players,
+  onChange
+}: {
+  value: string
+  variants: TableVariant[]
+  players: { min: number; max: number }
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const terms = condTerms(value, variants)
+  const write = (next: CondTerm[]): void => onChange(next.map(termText).join(' '))
+  const change = (i: number, x: CondTerm): void =>
+    write((terms ?? []).map((y, k) => (k === i ? x : y)))
+  const add = (what: string): void => {
+    if (!terms) return
+    if (what === 'players')
+      return write([...terms, { kind: 'players', cmp: '=', value: players.min }])
+    const v = variants.find((x) => x.name === what)
+    if (!v) return
+    write([
+      ...terms,
+      v.options.length
+        ? { kind: 'option', variant: v.name, option: v.options[0], on: true }
+        : { kind: 'switch', name: v.name, on: true }
+    ])
+  }
+  return (
+    <div className="table-cond">
+      {terms === null && <span className="table-score-error">{value}</span>}
+      {terms?.length === 0 && <span className="muted">{t('table.variants.always')}</span>}
+      {terms?.map((x, i) => (
+        <div key={i} className="table-cond-row">
+          {x.kind === 'players' ? (
+            <>
+              <span>{t('table.variants.players')}</span>
+              <select value={x.cmp} onChange={(e) => change(i, { ...x, cmp: e.target.value })}>
+                {CMP_SHOWN.map(([c, shown]) => (
+                  <option key={c} value={c}>
+                    {shown}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={x.value}
+                style={{ width: 52 }}
+                onKeyDown={(e) => e.stopPropagation()}
+                onChange={(e) => {
+                  const n = Math.floor(Number(e.target.value))
+                  if (n >= 1 && n <= 12) change(i, { ...x, value: n })
+                }}
+              />
+            </>
+          ) : x.kind === 'switch' ? (
+            <>
+              <span>{x.name}</span>
+              <select
+                value={x.on ? 'on' : 'off'}
+                onChange={(e) => change(i, { ...x, on: e.target.value === 'on' })}
+              >
+                <option value="on">{t('table.variants.isOn')}</option>
+                <option value="off">{t('table.variants.isOff')}</option>
+              </select>
+            </>
+          ) : (
+            <>
+              <span>{x.variant}</span>
+              <select
+                value={x.on ? 'on' : 'off'}
+                onChange={(e) => change(i, { ...x, on: e.target.value === 'on' })}
+              >
+                <option value="on">{t('table.variants.is')}</option>
+                <option value="off">{t('table.variants.isNot')}</option>
+              </select>
+              <select
+                value={x.option}
+                onChange={(e) => change(i, { ...x, option: e.target.value })}
+              >
+                {(variants.find((v) => v.name === x.variant)?.options ?? [x.option]).map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          <button
+            className="table-cond-remove"
+            title={t('table.variants.removeCond')}
+            onClick={() => write((terms ?? []).filter((_, k) => k !== i))}
+          >
+            ✕
+          </button>
+        </div>
+      ))}
+      {terms !== null && (
+        <select
+          className="table-cond-add"
+          value=""
+          onChange={(e) => e.target.value && add(e.target.value)}
+        >
+          <option value="">{t('table.variants.addCond')}</option>
+          {players.max > players.min && (
+            <option value="players">{t('table.variants.players')} ?</option>
+          )}
+          {variants.map((v) => (
+            <option key={v.name} value={v.name}>
+              {v.name} ?
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  )
+}
+
 /** Le regole di una casella o di un punto di aggancio */
 function RuleEditor({
   rule,
@@ -442,6 +604,7 @@ export default function SchemaPanel({
   selected,
   cells,
   sets,
+  fields = {},
   names,
   onChange,
   onArea,
@@ -455,6 +618,8 @@ export default function SchemaPanel({
   /** Le caselle scelte della griglia scelta, da 0 */
   cells: { row: number; col: number }[]
   sets: LoadedSet[]
+  /** I campi calcolati (livelli del template) di ogni set, per `where=` */
+  fields?: Record<string, string[]>
   /** Le carte di ogni set, per riga, per scegliere i pezzi */
   names: Record<string, string[]>
   onChange(s: TableSchema): void
@@ -511,6 +676,33 @@ export default function SchemaPanel({
           !x.extras[j]?.where
       )
     )
+  /** «Solo se…»: in che caso delle varianti vale un elemento (o un'area nascosta) */
+  const onlyIfField = (ai: number, kind: ElementKind, index: number): React.ReactNode => {
+    const obj = schema.areas[ai] ? elementObject(schema.areas[ai], kind, index) : undefined
+    if (!obj) return null
+    const now = obj.onlyIf ?? ''
+    const set = (v: string): void => {
+      if (!validCondition(v)) return
+      edit((d) => {
+        const o = elementObject(d.areas[ai], kind, index)
+        if (o) o.onlyIf = v.trim() || null
+      })
+    }
+    const { min, max } = schema.players
+    if (max <= min && !schema.variants?.length && !now) return null
+    return (
+      <div className="table-only-if" title={t('table.variants.onlyIfHint')}>
+        <span>{t('table.variants.onlyIf')}</span>
+        <ConditionEditor
+          value={now}
+          variants={schema.variants ?? []}
+          players={schema.players}
+          onChange={set}
+        />
+        <Field value={now} placeholder='players >= 3 "Expert"' onCommit={set} />
+      </div>
+    )
+  }
   const tablePart = (
     <section className="table-edit-section">
       <h4>{t('table.edit.table')}</h4>
@@ -540,6 +732,95 @@ export default function SchemaPanel({
           }
         />
       </label>
+      <h4>{t('table.variants.title')}</h4>
+      <p className="muted table-help">{t('table.variants.help')}</p>
+      {(schema.variants ?? []).map((v, k) => {
+        const setVariant = (f: (x: TableVariant) => void): void =>
+          edit((d) => {
+            const list = d.variants ?? []
+            const x = list[k]
+            if (!x) return
+            if (x.was === undefined) {
+              x.was = x.name
+              x.wasOptions = [...x.options]
+            }
+            f(x)
+            d.variants = list
+          })
+        return (
+          <div key={k} className="table-variant-row">
+            <Field
+              value={v.name}
+              width={130}
+              placeholder={t('table.variants.name')}
+              onCommit={(val) => val.trim() && setVariant((x) => (x.name = val.trim()))}
+            />
+            <Field
+              value={v.options.join(', ')}
+              placeholder={t('table.variants.options')}
+              onCommit={(val) =>
+                setVariant((x) => {
+                  const list = val
+                    .split(',')
+                    .map((o) => o.trim())
+                    .filter(Boolean)
+                  x.options = list.length > 1 ? list : []
+                })
+              }
+            />
+            {schema.players.max > schema.players.min && (
+              <select
+                value={v.when ?? ''}
+                title={t('table.variants.whenHint')}
+                onChange={(e) =>
+                  setVariant((x) => {
+                    if (e.target.value) x.when = e.target.value
+                    else delete x.when
+                  })
+                }
+              >
+                <option value="">{t('table.variants.anyPlayers')}</option>
+                {[
+                  ...Array.from(
+                    { length: schema.players.max - schema.players.min + 1 },
+                    (_, k) => `players = ${schema.players.min + k}`
+                  ),
+                  ...Array.from(
+                    { length: schema.players.max - schema.players.min },
+                    (_, k) => `players >= ${schema.players.min + k + 1}`
+                  ),
+                  ...(v.when && !/^players (=|>=) \d+$/.test(v.when) ? [v.when] : [])
+                ].map((o) => (
+                  <option key={o} value={o}>
+                    {t('table.variants.onlyWith', { cond: o.replace(/^players\s*/, '') })}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              className="danger"
+              title={t('table.variants.remove')}
+              onClick={() =>
+                edit((d) => (d.variants = (d.variants ?? []).filter((_, i) => i !== k)))
+              }
+            >
+              ✕
+            </button>
+          </div>
+        )
+      })}
+      <button
+        onClick={() =>
+          edit((d) => {
+            const list = d.variants ?? []
+            let n = list.length + 1
+            while (list.some((x) => x.name === t('table.variants.newName', { n }))) n++
+            d.variants = [...list, { name: t('table.variants.newName', { n }), options: [] }]
+          })
+        }
+      >
+        + {t('table.variants.add')}
+      </button>
     </section>
   )
 
@@ -784,6 +1065,7 @@ export default function SchemaPanel({
                     ))}
                     {addDeck}
                   </div>
+                  {onlyIfField(ai, 'hand', k)}
                 </div>
               )
             })}
@@ -828,6 +1110,7 @@ export default function SchemaPanel({
     </label>
   )
 
+  const onlyIfPart = selected ? onlyIfField(selected.area, selected.kind, selected.index) : null
   const elementPart = ((): React.ReactNode => {
     if (!selected || !el) return <p className="muted table-help">{t('table.edit.nothing')}</p>
     const i = selected.index
@@ -1047,28 +1330,63 @@ export default function SchemaPanel({
                     onChange={(e) =>
                       setExtra((x) => {
                         x.where = e.target.value
-                          ? { column: e.target.value, value: x.where?.value ?? '' }
+                          ? { ...x.where, column: e.target.value, value: x.where?.value ?? '' }
                           : undefined
                       })
                     }
                   >
                     <option value="">{t('table.edit.whereAll')}</option>
-                    {(sets.find((x) => x.name === setOf(it.card))?.data?.headers ?? [])
-                      .filter((h) => h.trim())
-                      .map((h) => (
-                        <option key={h} value={h}>
-                          {h}
-                        </option>
-                      ))}
+                    {(() => {
+                      const set = setOf(it.card)
+                      const cols = (sets.find((x) => x.name === set)?.data?.headers ?? []).filter(
+                        (h) => h.trim()
+                      )
+                      const low = new Set(cols.map((c) => c.toLowerCase()))
+                      const calc = (fields[set] ?? []).filter((f) => !low.has(f.toLowerCase()))
+                      const now = extra.where?.column
+                      const lost =
+                        now && !low.has(now.toLowerCase()) && !calc.some((f) => f === now)
+                          ? [now]
+                          : []
+                      return [
+                        ...cols.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        )),
+                        ...[...calc, ...lost].map((h) => (
+                          <option key={`f:${h}`} value={h}>
+                            {`${h} (${t('table.edit.whereField')})`}
+                          </option>
+                        ))
+                      ]
+                    })()}
                   </select>
                   {extra.where && (
-                    <Field
-                      value={extra.where.value}
-                      placeholder={t('table.edit.whereValue')}
-                      onCommit={(v) =>
-                        setExtra((x) => (x.where = { column: x.where!.column, value: v.trim() }))
-                      }
-                    />
+                    <>
+                      <select
+                        value={extra.where.op ?? '='}
+                        onChange={(e) =>
+                          setExtra((x) => {
+                            const op = e.target.value as WhereOp
+                            x.where = { ...x.where!, op: op === '=' ? undefined : op }
+                          })
+                        }
+                      >
+                        {(['=', '!=', '<', '<=', '>', '>='] as WhereOp[]).map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                      <Field
+                        value={extra.where.value}
+                        placeholder={t('table.edit.whereValue')}
+                        onCommit={(v) =>
+                          setExtra((x) => (x.where = { ...x.where!, value: v.trim() }))
+                        }
+                      />
+                    </>
                   )}
                 </label>
                 <div className="table-edit-with" title={t('table.edit.withHint')}>
@@ -1902,7 +2220,12 @@ export default function SchemaPanel({
         ))}
       </nav>
       {tab !== 'element' && <p className="muted table-help">{t(`table.edit.tabHelp.${tab}`)}</p>}
-      {tab === 'element' && <section className="table-edit-section">{elementPart}</section>}
+      {tab === 'element' && (
+        <section className="table-edit-section">
+          {elementPart}
+          {onlyIfPart}
+        </section>
+      )}
       {tab === 'areas' && areasPart}
       {tab === 'table' && tablePart}
       {(tab === 'turns' || tab === 'autos' || tab === 'scores') && (

@@ -1,3 +1,10 @@
+import {
+  defaultPicks,
+  effectiveTable,
+  hasVariants,
+  variantsOf,
+  type VariantChoice
+} from '../../../shared/tableVariants'
 import type { TableScore } from '../../../shared/tableScore'
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { Automation } from '../../../shared/tableAuto'
@@ -5,7 +12,9 @@ import type { SnapGrid } from '../../../shared/tableGrid'
 import type { LoadedSet, ProjectNote } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { Setup } from '../../../shared/model/setup'
-import { rowToCard } from '../../../shared/model/bind'
+import { cardFields, rowToCard } from '../../../shared/model/bind'
+import { walkLayers } from '../../../shared/model/normalize'
+import type { Variables } from '../../../shared/model/variables'
 import { DIE_ROWS, dieOf } from '../../../shared/model/dice'
 import {
   anatomyCardSource,
@@ -40,7 +49,8 @@ import {
   type TableArea,
   type TableButton,
   type TableToken,
-  type TableSchema
+  type TableSchema,
+  type WhereOp
 } from '../../../shared/tableSchema'
 import {
   DECK_LAYERS,
@@ -61,21 +71,69 @@ export type TableSource = {
   doc: string
   /** Quale schema della preparazione nel documento, da 0; 0 per i tavoli */
   index: number
-} & ({ kind: 'setup'; setup: Setup } | { kind: 'table'; schema: TableSchema } | { kind: 'free' })
+} & (
+  | { kind: 'setup'; setup: Setup }
+  | { kind: 'table'; schema: TableSchema; text: string }
+  | { kind: 'free' }
+)
 
 /** Corpo delle didascalie in mm, come in un documento a 11 pt */
 export const TABLE_FONT = 3.4
 
-/** Lo schema di un file tables/<nome>.table */
-export function tableFileSchema(text: string): TableSchema {
-  const lines = text.split('\n')
-  const starts: number[] = []
+/**
+ * Lo schema di un file tables/<nome>.table: con le varianti, quello della scelta data (di base la
+ * prima voce di ogni variante e il numero minimo di giocatori); 'all' legge le righe di tutti i casi,
+ * per segnalare quelle che non si capiscono
+ */
+export function tableFileSchema(text: string, choice?: VariantChoice | 'all'): TableSchema {
+  const all = text.split('\n')
+  const offsets: number[] = []
   let at = 0
-  for (const l of lines) {
-    starts.push(at)
+  for (const l of all) {
+    offsets.push(at)
     at += l.length + 1
   }
-  return parseTableSchema(lines, starts)
+  if (!hasVariants(text)) return parseTableSchema(all, offsets)
+  const variants = variantsOf(text)
+  let pick = choice
+  if (!pick) {
+    const base = parseTableSchema(effectiveTable(text, 'all').lines, offsets)
+    pick = { players: base.players.min, picks: defaultPicks(variants) }
+  }
+  const eff = effectiveTable(text, pick)
+  const schema = parseTableSchema(
+    eff.lines,
+    eff.source.map((s, k) => offsets[s] + eff.cut[k])
+  )
+  return { ...schema, variants }
+}
+
+/**
+ * Le righe (da 1) che lo schema non capisce. Con le varianti si legge tutto insieme, ma una riga
+ * che lì sembra sbagliata (per esempio la stessa griglia in due blocchi `when players`) va bene se
+ * c'è e si capisce almeno con un numero di giocatori o una scelta di varianti
+ */
+export function tableBadLines(text: string): number[] {
+  const lineOf = (from: number): number => text.slice(0, from).split('\n').length
+  const lines = (s: TableSchema): number[] => [...new Set(s.bad.map((b) => lineOf(b.from)))]
+  if (!hasVariants(text)) return lines(tableFileSchema(text))
+  const allBad = lines(tableFileSchema(text, 'all'))
+  if (!allBad.length) return []
+  const variants = variantsOf(text)
+  const base = defaultPicks(variants)
+  const { min, max } = tableFileSchema(text, 'all').players
+  const pickSets: Record<string, string | boolean>[] = [base]
+  for (const v of variants)
+    for (const o of v.options.length ? v.options : [true])
+      if (o !== base[v.name]) pickSets.push({ ...base, [v.name]: o })
+  const good = new Set<number>()
+  for (let players = min; players <= Math.min(max, min + 12); players++)
+    for (const picks of pickSets) {
+      const choice: VariantChoice = { players, picks }
+      const bad = new Set(lines(tableFileSchema(text, choice)))
+      for (const s of effectiveTable(text, choice).source) if (!bad.has(s + 1)) good.add(s + 1)
+    }
+  return allBad.filter((n) => !good.has(n))
 }
 
 /** I tavoli del progetto, poi gli schemi della preparazione dei documenti, poi il tavolo libero */
@@ -84,7 +142,8 @@ export function tableSources(docs: ProjectNote[], files: ProjectNote[] = []): Ta
     doc: f.name,
     index: 0,
     kind: 'table',
-    schema: tableFileSchema(f.text)
+    schema: tableFileSchema(f.text),
+    text: f.text
   }))
   const setups: TableSource[] = []
   for (const d of docs) {
@@ -336,24 +395,62 @@ export function tokenInit(
 }
 
 /**
- * Le righe (da 1) di ogni set che hanno quel valore nella colonna (senza badare alle maiuscole);
- * i set senza la colonna non ci sono, e il mazzo ne prende tutte le carte
+ * Le righe (da 1) di ogni set che passano il confronto con la colonna, o con un campo calcolato del
+ * template (un livello valore o con una formula): `=` e `!=` senza badare alle maiuscole, gli altri
+ * sui numeri (il primo numero del testo). I set senza la colonna né il campo non ci sono, e il mazzo
+ * ne prende tutte le carte.
  */
 export function whereRows(
   names: string[],
-  where: { column: string; value: string },
-  sets: LoadedSet[]
+  where: { column: string; value: string; op?: WhereOp },
+  sets: LoadedSet[],
+  templates: Template[] = [],
+  variables?: Variables
 ): Record<string, number[]> {
   const out: Record<string, number[]> = {}
   const norm = (x: string): string => x.trim().toLowerCase()
+  const num = (x: string): number => {
+    const m = /-?\d+(?:[.,]\d+)?/.exec(x)
+    return m ? Number(m[0].replace(',', '.')) : NaN
+  }
+  const op = where.op ?? '='
+  const passes = (cell: string): boolean => {
+    if (op === '=' || op === '!=') {
+      const same =
+        norm(cell) === norm(where.value) ||
+        (Number.isFinite(num(where.value)) &&
+          /^\s*-?[\d.,]+\s*$/.test(where.value) &&
+          num(cell) === num(where.value) &&
+          /^\s*-?[\d.,]+\s*$/.test(cell))
+      return op === '=' ? same : !same
+    }
+    const a = num(cell)
+    const b = num(where.value)
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return false
+    return op === '<' ? a < b : op === '<=' ? a <= b : op === '>' ? a > b : a >= b
+  }
   for (const name of names) {
-    const data = sets.find((x) => x.name === name)?.data
-    const col = data?.headers.findIndex((h) => norm(h) === norm(where.column)) ?? -1
+    const set = sets.find((x) => x.name === name)
+    const data = set?.data
+    if (!data) continue
+    const col = data.headers.findIndex((h) => norm(h) === norm(where.column))
+    let read: ((row: string[]) => string) | null = col >= 0 ? (row) => row[col] ?? '' : null
+    if (!read) {
+      // un campo calcolato: un livello del template con quel nome
+      const tpl = templates.find((t) => t.name === set.template)
+      const layer = tpl
+        ? walkLayers([...tpl.front, ...tpl.back]).find((l) => norm(l.name) === norm(where.column))
+        : undefined
+      if (tpl && layer) {
+        const key = layer.name
+        read = (row) => cardFields(tpl, rowToCard(data.headers, row), variables)[key] ?? ''
+      }
+    }
     // un set senza quella colonna (mescolato con `with`) dà tutte le sue carte
-    if (!data || col < 0) continue
+    if (!read) continue
     out[name] = []
     data.rows.forEach((row, i) => {
-      if (norm(row[col] ?? '') === norm(where.value)) out[name].push(i + 1)
+      if (passes(read!(row))) out[name].push(i + 1)
     })
   }
   return out
@@ -511,7 +608,8 @@ export function layoutTable(
   sets: LoadedSet[],
   templates: Template[],
   seatLabel: (seat: number) => string,
-  seatColor?: (seat: number) => string
+  seatColor?: (seat: number) => string,
+  variables?: Variables
 ): GameLayout {
   const out: GameLayout = {
     inits: [],
@@ -652,7 +750,17 @@ export function layoutTable(
           ? { stack: true }
           : {}),
         ...(ex?.with?.length ? { with: ex.with } : {}),
-        ...(ex?.where ? { rows: whereRows([p.card.set, ...(ex.with ?? [])], ex.where, sets) } : {}),
+        ...(ex?.where
+          ? {
+              rows: whereRows(
+                [p.card.set, ...(ex.with ?? [])],
+                ex.where,
+                sets,
+                templates,
+                variables
+              )
+            }
+          : {}),
         x: p.x + dx,
         y: p.y + dy,
         ...(p.name ? { name: nameOf(p.name) } : {})

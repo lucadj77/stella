@@ -90,7 +90,8 @@ const SUBJECTS: AutoCond['subject'][] = [
   'placed',
   'empty',
   'counter',
-  'score'
+  'score',
+  'variant'
 ]
 
 export default function FlowPanel({
@@ -365,10 +366,23 @@ export default function FlowPanel({
   const lineEditor = (i: number, k: number, line: string): React.ReactNode => {
     const f = lineForm(line)
     const change = (patch: Partial<LineForm>): void => setLine(i, k, { ...f!, ...patch })
-    const place = (key: 'ref' | 'from' | 'to' | 'reshuffle', empty?: string): React.ReactNode => (
+    const place = (
+      key: 'ref' | 'from' | 'to' | 'reshuffle',
+      empty?: string,
+      wide = false
+    ): React.ReactNode => (
       <Pick
         value={f?.[key] ?? ''}
-        options={places}
+        options={
+          wide
+            ? [
+                { value: '@table', label: t('table.flow.place.table') },
+                { value: '@common', label: t('table.flow.place.common') },
+                { value: '@area', label: t('table.flow.place.area') },
+                ...places
+              ]
+            : places
+        }
         empty={empty ?? t('table.flow.choosePlace')}
         onChange={(v) => change({ [key]: v || undefined })}
       />
@@ -380,6 +394,28 @@ export default function FlowPanel({
         empty={t('table.flow.faceAsIs')}
         onChange={(v) => change({ face: (v || undefined) as LineForm['face'] })}
       />
+    )
+    /** Con `each` l'azione vale per il posto di ogni giocatore */
+    const eachSeat = (
+      <label className="table-edit-check" title={t('table.flow.eachSeatHint')}>
+        <input
+          type="checkbox"
+          checked={!!f?.each}
+          onChange={(e) => change({ each: e.target.checked || undefined })}
+        />
+        {t('table.flow.eachSeat')}
+      </label>
+    )
+    /** Solo i pezzi che passano dei filtri (set=, tag=, face=, colonna=valore) */
+    const onlyPieces = (
+      <span className="table-flow-opt" title={t('table.flow.onlyPiecesHint')}>
+        {t('table.flow.onlyPieces')}
+        <Text
+          value={f?.filters ?? ''}
+          placeholder='set="Sponsor" face=up'
+          onCommit={(v) => change({ filters: v.trim() || undefined })}
+        />
+      </span>
     )
     let fields: React.ReactNode = null
     if (!f) fields = <Text value={line} onCommit={(v) => editLines(i, (l) => (l[k] = v.trim()))} />
@@ -425,12 +461,22 @@ export default function FlowPanel({
                 onChange={(v) => {
                   const subject = v as NonNullable<LineForm['subject']>
                   // un soggetto che vuole un posto parte dal primo, così la riga resta valida
-                  const ref =
-                    COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
+                  const ref = COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
                   change({ subject, ref })
                 }}
               />
               {f.subject && COND_REF.includes(f.subject) && place('ref')}
+              {f.subject === 'placed' && (
+                <Pick
+                  value={f.since ?? ''}
+                  options={(['turn', 'phase', 'round', 'game'] as const).map((x) => ({
+                    value: x,
+                    label: t(`table.flow.since.${x}`)
+                  }))}
+                  empty={t('table.flow.since.step')}
+                  onChange={(v) => change({ since: (v || undefined) as LineForm['since'] })}
+                />
+              )}
               {f.subject === 'score' && (
                 <Pick
                   value={f.name ?? ''}
@@ -439,25 +485,55 @@ export default function FlowPanel({
                   onChange={(v) => change({ name: v || undefined })}
                 />
               )}
-              {f.subject !== 'empty' && (
-                <>
-                  <Pick
-                    value={f.cmp ?? '>'}
-                    options={CMPS.map((x) => ({ value: x, label: x }))}
-                    onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
-                  />
-                  <Text
-                    width={110}
-                    value={f.expr ?? String(f.value ?? 0)}
-                    title={t('table.flow.valueHint')}
-                    onCommit={(v) => {
-                      const n = Number(v.trim())
-                      if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
-                      else if (v.trim()) change({ value: 0, expr: v.trim() })
-                      else change({ value: 0, expr: undefined })
-                    }}
-                  />
-                </>
+              {f.subject === 'variant' && (
+                <Pick
+                  value={f.name ?? ''}
+                  options={(schema.variants ?? []).flatMap((x) =>
+                    (x.options.length ? x.options : [x.name]).map((o) => ({
+                      value: o,
+                      label: x.options.length ? `${x.name}: ${o}` : o
+                    }))
+                  )}
+                  empty="—"
+                  onChange={(v) => change({ name: v || undefined })}
+                />
+              )}
+              {f.subject === 'variant' ? (
+                <Pick
+                  value={f.cmp === '=' && f.value === 0 ? 'off' : 'on'}
+                  options={[
+                    { value: 'on', label: t('table.flow.variantOn') },
+                    { value: 'off', label: t('table.flow.variantOff') }
+                  ]}
+                  onChange={(v) =>
+                    change(
+                      v === 'off'
+                        ? { cmp: '=', value: 0, expr: undefined }
+                        : { cmp: '>', value: 0, expr: undefined }
+                    )
+                  }
+                />
+              ) : (
+                f.subject !== 'empty' && (
+                  <>
+                    <Pick
+                      value={f.cmp ?? '>'}
+                      options={CMPS.map((x) => ({ value: x, label: x }))}
+                      onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
+                    />
+                    <Text
+                      width={110}
+                      value={f.expr ?? String(f.value ?? 0)}
+                      title={t('table.flow.valueHint')}
+                      onCommit={(v) => {
+                        const n = Number(v.trim())
+                        if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
+                        else if (v.trim()) change({ value: 0, expr: v.trim() })
+                        else change({ value: 0, expr: undefined })
+                      }}
+                    />
+                  </>
+                )
               )}
             </>
           )
@@ -468,7 +544,9 @@ export default function FlowPanel({
               {place('ref')}
               {t('table.flow.from')} {place('from')}
               {face()}
-              {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              <span className="table-flow-opt">
+                {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              </span>
             </>
           )
           break
@@ -496,7 +574,9 @@ export default function FlowPanel({
                 />
                 {t('table.flow.each')}
               </label>
-              {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              <span className="table-flow-opt">
+                {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              </span>
             </>
           )
           break
@@ -527,6 +607,36 @@ export default function FlowPanel({
         case 'shuffle':
         case 'roll':
           fields = place('ref')
+          break
+        case 'lock':
+        case 'unlock':
+        case 'raise':
+        case 'lower':
+          fields = (
+            <>
+              {place('ref', undefined, true)}
+              {eachSeat}
+              {onlyPieces}
+            </>
+          )
+          break
+        case 'rotate':
+          fields = (
+            <>
+              {place('ref', undefined, true)}
+              {eachSeat}
+              {onlyPieces}
+              <Pick
+                value={f.name ?? '90'}
+                options={[
+                  { value: '90', label: t('table.flow.rotateRight') },
+                  { value: '-90', label: t('table.flow.rotateLeft') },
+                  { value: '180', label: '180°' }
+                ]}
+                onChange={(v) => change({ name: v })}
+              />
+            </>
+          )
           break
         case 'counter':
           fields = (

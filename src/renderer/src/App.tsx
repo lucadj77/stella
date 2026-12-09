@@ -192,7 +192,13 @@ import {
   renameFieldInSheet,
   renameFieldInTemplate
 } from '../../shared/model/renameLayer'
-import { followInDocuments, type RefSnapshot } from '../../shared/model/docRefs'
+import {
+  followInDocuments,
+  followInGame,
+  followInTables,
+  renamedSets,
+  type RefSnapshot
+} from '../../shared/model/docRefs'
 import {
   replaceInProject,
   type FindHit,
@@ -1762,13 +1768,32 @@ function App(): React.JSX.Element {
     const docs = followInDocuments(project.documents ?? [], prev.snap, snap)
     // anche le note mostrano variabili, stili e carte: seguono le stesse rinomine
     const notes = followInDocuments(project.notes ?? [], prev.snap, snap)
-    if (!docs.changed.length && !notes.changed.length) return
+    // i tavoli di gioco nominano set, colonne e variabili; le partite salvate i set delle carte
+    const tbl = followInTables(project.tables ?? [], prev.snap, snap)
+    const renamed = renamedSets(prev.snap, snap)
+    if (renamed.size && !window.api.isWeb)
+      void (async () => {
+        try {
+          for (const g of await window.api.listTableGames()) {
+            const text = await window.api.readTableGame(g.name)
+            const next = text ? followInGame(text, renamed) : null
+            if (next) await window.api.saveTableGame(g.name, next)
+          }
+        } catch {
+          // una partita che non si legge resta com'è
+        }
+      })()
+    if (!docs.changed.length && !notes.changed.length && !tbl.changed.length) return
     for (const d of docs.changed) documents.change(d.name, d.text)
     for (const n of notes.changed) changeNote(n.name, n.text)
+    for (const d of tbl.changed) {
+      tables.change(d.name, d.text)
+      tables.flush(d.name)
+    }
     setRefsNotice(
       t('doc.refsUpdated', {
-        n: docs.count + notes.count,
-        docs: [...docs.changed, ...notes.changed].map((d) => d.name).join(', ')
+        n: docs.count + notes.count + tbl.count,
+        docs: [...docs.changed, ...notes.changed, ...tbl.changed].map((d) => d.name).join(', ')
       })
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps

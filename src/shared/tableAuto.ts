@@ -13,6 +13,7 @@ import {
   type TableState
 } from './table'
 import { flowPhases, type TableFlow, type TurnOp, type TurnState } from './tableTurns'
+import { pieceMatches, type ScoreWorld } from './tableScore'
 
 /** Quando scatta un'automazione */
 export type TriggerKind =
@@ -65,9 +66,12 @@ type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 
 /** Una condizione: un numero letto dal tavolo confrontato con un altro */
 export interface AutoCond {
-  subject: 'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score'
+  subject:
+    'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score' | 'variant'
   ref?: string
-  /** score: la riga del foglio (manca = il totale) */
+  /** placed: da quando si contano le carte arrivate (manca = dall'inizio del passo) */
+  since?: 'turn' | 'phase' | 'round' | 'game'
+  /** score: la riga del foglio (manca = il totale); variant: la voce o l'interruttore */
   label?: string
   cmp: Cmp
   value: number
@@ -85,6 +89,11 @@ export interface AutoStep {
     | 'deal'
     | 'move'
     | 'flip'
+    | 'rotate'
+    | 'lock'
+    | 'unlock'
+    | 'raise'
+    | 'lower'
     | 'shuffle'
     | 'counter'
     | 'roll'
@@ -113,12 +122,17 @@ export interface Automation {
 /** Le parole di una riga: le virgolette tengono insieme un testo */
 function words(line: string): { text: string; quoted: boolean }[] | null {
   const out: { text: string; quoted: boolean }[] = []
-  const re = /"((?:[^"\\]|\\.)*)"|(\S+)/g
+  // chiave="testo con spazi" resta una parola sola (chiave=testo con spazi)
+  const re = /([^\s"=]+=)"((?:[^"\\]|\\.)*)"|"((?:[^"\\]|\\.)*)"|(\S+)/g
   let m: RegExpExecArray | null
   while ((m = re.exec(line))) {
-    if (m[1] !== undefined) out.push({ text: m[1].replace(/\\(["\\])/g, '$1'), quoted: true })
-    else if (m[2].startsWith('"')) return null
-    else out.push({ text: m[2], quoted: false })
+    if (m[1] !== undefined) {
+      out.push({ text: m[1] + m[2].replace(/\\(["\\])/g, '$1'), quoted: false })
+      continue
+    }
+    if (m[3] !== undefined) out.push({ text: m[3].replace(/\\(["\\])/g, '$1'), quoted: true })
+    else if (m[4].startsWith('"')) return null
+    else out.push({ text: m[4], quoted: false })
   }
   return out
 }
@@ -137,7 +151,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   const opts: Record<string, string> = {}
   const free: string[] = []
   for (const p of plain) {
-    const kv = /^([a-z]+)=(.+)$/i.exec(p)
+    const kv = /^([\p{L}\p{N}_]+)=(.+)$/su.exec(p)
     if (kv) opts[kv[1].toLowerCase()] = kv[2]
     else free.push(p)
   }
@@ -183,15 +197,32 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       }
     }
     if (
-      !['empty', 'count', 'placed', 'round', 'hand', 'counter', 'players', 'score'].includes(
-        subject ?? ''
-      )
+      ![
+        'empty',
+        'count',
+        'placed',
+        'round',
+        'hand',
+        'counter',
+        'players',
+        'score',
+        'variant'
+      ].includes(subject ?? '')
     )
       return false
-    if (text !== undefined && subject !== 'score') return false
+    if (text !== undefined && subject !== 'score' && subject !== 'variant') return false
+    if (subject === 'variant' && !text?.trim()) return false
+    // placed @posto since=turn|phase|round|game: le carte arrivate da quel momento, non solo nel passo
+    const since = opts.since?.toLowerCase()
+    if (
+      since !== undefined &&
+      (subject !== 'placed' || !['step', 'turn', 'phase', 'round', 'game'].includes(since))
+    )
+      return false
     a.conds.push({
       subject: subject as AutoCond['subject'],
       ...(ref ? { ref } : {}),
+      ...(since && since !== 'step' ? { since: since as AutoCond['since'] } : {}),
       ...(text !== undefined ? { label: text } : {}),
       cmp,
       value,
@@ -218,6 +249,23 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       n,
       ...(text ? { text } : {}),
       opts: { ...opts, ...(free.includes('each') ? { each: 'yes' } : {}) }
+    })
+    return true
+  }
+  if (['lock', 'unlock', 'raise', 'lower', 'rotate'].includes(head)) {
+    // `each`: il posto di ogni giocatore, non solo quello di turno
+    const each = free.includes('each')
+    const args = free.filter((w) => w !== 'each')
+    const ref = args[0]
+    if (!REF.test(ref ?? '') || args.length > (head === 'rotate' ? 2 : 1)) return false
+    // rotate @posto 90: gradi in senso orario (-90 antiorario), 90 se mancano
+    const deg = head === 'rotate' ? (args[1] ?? '90') : undefined
+    if (deg !== undefined && !/^-?\d+$/.test(deg)) return false
+    a.steps.push({
+      verb: head as AutoStep['verb'],
+      ref,
+      ...(deg ? { text: deg } : {}),
+      opts: { ...opts, ...(each ? { each: 'yes' } : {}) }
     })
     return true
   }
@@ -392,6 +440,10 @@ export interface AutoWorld {
   score?(s: TableState, seat: number, label?: string): number
   /** Il valore di una variabile del progetto (testo o valore), per `{nome}` nei testi */
   variable?(name: string): string | undefined
+  /** Una voce o un interruttore delle varianti scelto per questa partita */
+  variant?(name: string): boolean
+  /** Le aree e i dati delle carte, per i posti @table/@common/@area e i filtri di lock e simili */
+  pieces?: Pick<ScoreWorld, 'areas' | 'field' | 'tags'>
 }
 
 /**
@@ -454,6 +506,15 @@ function cardsIn(s: TableState, place: AutoPlace | null): TablePiece[] {
   return s.pieces.filter((p) => p.name === place.name && !p.zone)
 }
 
+/** Tutti i pezzi di un posto (carte, mazzi, pedine, segnalini…), fuori dalle mani */
+function piecesIn(s: TableState, place: AutoPlace | null): TablePiece[] {
+  if (!place) return []
+  const out = s.pieces.filter((p) => !p.zone)
+  if (place.kind === 'cells') return out.filter((p) => place.cells.some((c) => inBox(p, c)))
+  if (place.kind === 'zone') return out.filter((p) => inBox(p, place.box))
+  return out.filter((p) => p.name === place.name)
+}
+
 /** Il mazzo con quel nome, se è ancora al suo posto (una carta presa da lì non lo è più) */
 function deckOf(s: TableState, place: AutoPlace | null): TablePiece | undefined {
   if (place?.kind !== 'piece') return undefined
@@ -479,6 +540,8 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
       return s.turn?.round ?? 0
     case 'players':
       return s.players ?? 1
+    case 'variant':
+      return world.variant?.(c.label ?? '') ? 1 : 0
     case 'score':
       return seat === null ? 0 : (world.score?.(s, seat, c.label) ?? 0)
     case 'empty':
@@ -491,9 +554,9 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
       )
     }
     case 'placed': {
-      // le carte arrivate nel posto da quando è iniziato il passo
+      // le carte arrivate nel posto da quando è iniziato il passo (o il turno, la fase, il giro, la partita)
       const place = world.place(c.ref!, seat)
-      const mark = s.mark ?? {}
+      const mark = (c.since ? s.marks?.[c.since] : s.mark) ?? s.mark ?? {}
       const before = new Set(
         cardsIn(
           {
@@ -714,6 +777,37 @@ export function runAutomation(
 
   for (const st of a.steps) {
     const place = st.ref ? world.place(st.ref, seat) : null
+    /**
+     * I pezzi del posto che passano i filtri; con `each` quelli del posto di ogni giocatore. Posti
+     * speciali: @table (tutto il tavolo), @common (le aree comuni), @area (le aree del giocatore)
+     */
+    const everyone = (): TablePiece[] => {
+      if (!st.ref) return []
+      const { each, ...filters } = st.opts
+      const name = st.ref.slice(1).toLowerCase()
+      const onTable = s.pieces.filter((p) => !p.zone)
+      const inAreas = (who: number | null): TablePiece[] => {
+        const boxes = world.pieces?.areas(who) ?? []
+        return onTable.filter((p) => boxes.some((b) => inBox(p, b)))
+      }
+      const seats = each === 'yes' ? Array.from({ length: s.players ?? 1 }, (_, k) => k) : [seat]
+      const seen = new Map<string, TablePiece>()
+      for (const who of seats) {
+        const list =
+          name === 'table'
+            ? onTable
+            : name === 'common'
+              ? inAreas(null)
+              : name === 'area'
+                ? who === null
+                  ? []
+                  : inAreas(who)
+                : piecesIn(s, who === seat ? place : world.place(st.ref, who))
+        for (const p of list) seen.set(p.id, p)
+      }
+      const all = [...seen.values()]
+      return world.pieces ? all.filter((p) => pieceMatches(p, filters, world.pieces!)) : all
+    }
     switch (st.verb) {
       case 'log':
         logs.push(say(st.text ?? ''))
@@ -817,6 +911,22 @@ export function runAutomation(
           if (want === undefined || p.faceUp !== want) push({ type: 'flip', id: p.id })
         break
       }
+      case 'lock':
+      case 'unlock': {
+        const locked = st.verb === 'lock'
+        for (const p of everyone())
+          if (!!p.locked !== locked) push({ type: 'lock', id: p.id, locked })
+        break
+      }
+      case 'rotate': {
+        const deg = Number(st.text ?? 90)
+        if (deg % 360) for (const p of everyone()) push({ type: 'rotate', id: p.id, deg })
+        break
+      }
+      case 'raise':
+      case 'lower':
+        for (const p of everyone()) push({ type: st.verb, id: p.id })
+        break
       case 'shuffle': {
         const d = deckOf(s, place)
         if (d && d.cards.length > 1)

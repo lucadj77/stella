@@ -5,6 +5,7 @@
 // messe nelle caselle all'inizio (fill), le riserve di pezzi uguali (supply) e le mani nascoste.
 // Qui c'è solo la lettura del testo; chi prepara la partita è renderer/src/table/start.ts.
 
+import type { TableVariant } from './tableVariants'
 import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
 import type { TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
@@ -124,6 +125,9 @@ export interface TableSnap {
   label: string
 }
 
+/** Il confronto di `where=` */
+export type WhereOp = '=' | '!=' | '<' | '<=' | '>' | '>='
+
 /** Le opzioni del tavolo scritte su una riga dello schema della preparazione */
 export interface ItemExtra {
   /** Zona o carta che fa da casella: dove si aggancia ciò che accetta */
@@ -137,8 +141,11 @@ export interface ItemExtra {
   stack?: boolean
   /** Il mazzo, dopo i fill, si divide in tanti mazzetti quasi uguali, affiancati (split=N) */
   split?: number
-  /** Il mazzo prende solo le carte con quel valore nella colonna (where=colonna=valore) */
-  where?: { column: string; value: string }
+  /**
+   * Il mazzo prende solo le carte con quel valore nella colonna o nel campo calcolato
+   * (where=colonna=valore; anche `!=`, `<`, `<=`, `>`, `>=`)
+   */
+  where?: { column: string; value: string; op?: WhereOp }
   /** Altri set le cui carte si mescolano nel mazzo (with=set,set) */
   with?: string[]
 }
@@ -222,6 +229,8 @@ export interface TableSchema {
   bad: { from: number; to: number }[]
   /** I commenti, per rimetterli al loro posto quando l'editor riscrive il testo */
   comments?: SchemaComments
+  /** Le varianti del file (righe `variant`), da scegliere all'inizio della partita */
+  variants?: TableVariant[]
 }
 
 /** Un commento legato a una riga: quelli sopra di lei e quello in fondo */
@@ -885,12 +894,13 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (head !== 'deck' || !/^\d+$/.test(value) || Number(value) < 2) ok = false
         else extra.split = Math.min(20, Number(value))
       } else if (k2 === 'where') {
-        const m = /^([^=]+)=(.*)$/.exec(value)
+        const m = /^([^=<>!]+)(<=|>=|!=|=|<|>)(.*)$/.exec(value)
         if (head !== 'deck' || !m) ok = false
         else
           extra.where = {
             column: decodeURIComponent(m[1]),
-            value: decodeURIComponent(m[2])
+            value: decodeURIComponent(m[3]),
+            ...(m[2] !== '=' ? { op: m[2] as WhereOp } : {})
           }
       } else if (k2 === 'with') {
         const list = value
@@ -1121,8 +1131,28 @@ const quoted = (label: string): string =>
   label ? ` "${label.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"` : ''
 
 /** Le righe di un'area, in un ordine che si rilegge uguale */
-function areaLines(a: TableArea): string[] {
+/** Che elemento dell'editor è una riga: il tipo e la posizione nella sua lista */
+export type ElementKind = 'item' | 'grid' | 'supply' | 'bag' | 'token' | 'snap' | 'button' | 'hand'
+
+/** Le righe degli elementi di un'area, ognuna col suo elemento */
+export function areaElementLines(
+  a: TableArea
+): { kind: ElementKind; index: number; line: string }[] {
+  const out: { kind: ElementKind; index: number; line: string }[] = []
+  areaLines(a, (kind, index, line) => out.push({ kind, index, line }))
+  return out
+}
+
+function areaLines(
+  a: TableArea,
+  tag?: (kind: ElementKind, index: number, line: string) => void
+): string[] {
   const lines: string[] = []
+  /** Una riga di un elemento */
+  const put = (kind: ElementKind, index: number, line: string): void => {
+    lines.push(line)
+    tag?.(kind, index, line)
+  }
   const sg = a.snapGrid
   if (sg) {
     const regular = sg.hex ? sg.h === hexHeight(sg.w) : sg.w === sg.h
@@ -1150,17 +1180,20 @@ function areaLines(a: TableArea): string[] {
     if (extra?.ordered) opts.push('shuffle=no')
     if (extra?.stack) opts.push('stack=yes')
     const enc = (x: string): string => encodeURIComponent(x).replace(/%2F/g, '/')
-    if (extra?.where) opts.push(`where=${enc(extra.where.column)}=${enc(extra.where.value)}`)
+    if (extra?.where)
+      opts.push(`where=${enc(extra.where.column)}${extra.where.op ?? '='}${enc(extra.where.value)}`)
     if (extra?.with?.length) opts.push(`with=${extra.with.map(enc).join(',')}`)
     if (extra?.split) opts.push(`split=${extra.split}`)
-    lines.push(setupLine(it) + (opts.length ? ` ${opts.join(' ')}` : ''))
+    put('item', k, setupLine(it) + (opts.length ? ` ${opts.join(' ')}` : ''))
   })
-  for (const g of a.grids) {
+  a.grids.forEach((g, gi) => {
     const cell = 'set' in g.cell ? refSet(g.cell.set) : `${mm(g.cell.w)}x${mm(g.cell.h)}`
-    lines.push(
+    put(
+      'grid',
+      gi,
       `grid ${g.name} ${mm(g.x)},${mm(g.y)} ${g.rows}x${g.cols} cell=${cell}${g.gap ? ` gap=${mm(g.gap)}` : ''}${g.snap ? ' snap' : ''}${quoted(g.label)}`
     )
-  }
+  })
   // le regole delle caselle diverse da quella di base, raccolte per regola uguale
   for (const g of a.grids) {
     const base: CellRule = 'set' in g.cell ? { ...anyRule(), accepts: [g.cell.set] } : anyRule()
@@ -1185,22 +1218,28 @@ function areaLines(a: TableArea): string[] {
     )
   }
   const pieceRef = (card: string): string => (card.startsWith('@') ? card.slice(1) : card)
-  for (const s of a.supplies) {
+  a.supplies.forEach((s, si) => {
     const where = s.on ? `on=@${s.on} each` : `${mm(s.x)},${mm(s.y)}`
-    lines.push(
+    put(
+      'supply',
+      si,
       `supply ${pieceRef(s.card)} ${where}${s.count !== null ? ` count=${s.count}` : ''}${s.stack ? ' stack=yes' : ''}${quoted(s.label)}`
     )
-  }
-  for (const b of a.bags) {
+  })
+  a.bags.forEach((b, bi) => {
     const items = b.items.map((i) => `${pieceRef(i.card)}${i.count > 1 ? `*${i.count}` : ''}`)
-    lines.push(
+    put(
+      'bag',
+      bi,
       [`bag ${mm(b.x)},${mm(b.y)}`, ...items, ...(b.color ? [`color=${b.color}`] : [])]
         .concat(b.ordered ? ['shuffle=no'] : [])
         .join(' ') + quoted(b.label)
     )
-  }
-  for (const b of a.buttons ?? [])
-    lines.push(
+  })
+  ;(a.buttons ?? []).forEach((b, bi) =>
+    put(
+      'button',
+      bi,
       [
         `button ${mm(b.x)},${mm(b.y)}${quoted(b.label)} run${quoted(b.run)}`,
         ...(b.w !== BUTTON_SIZE.w || b.h !== BUTTON_SIZE.h ? [`size=${mm(b.w)}x${mm(b.h)}`] : []),
@@ -1210,37 +1249,47 @@ function areaLines(a: TableArea): string[] {
         ...(b.color ? [`color=${b.color}`] : [])
       ].join(' ')
     )
-  for (const t of a.tokens) {
+  )
+  a.tokens.forEach((t, ti) => {
     const at = `${mm(t.x)},${mm(t.y)}${t.name ? ` name=${t.name}` : ''}`
     if (t.kind === 'note') {
       const color = t.ref.split(':')[1]
-      lines.push(
+      put(
+        'token',
+        ti,
         `note ${at}${t.w && t.h ? noteSize(t.w, t.h) : ''}${color ? ` color=${color}` : ''}${quoted(t.label)}${t.title ? ` label${quoted(t.title)}` : ''}`
       )
     } else if (t.kind === 'counter') {
       const color = t.ref.split(':')[1]
-      lines.push(
+      put(
+        'token',
+        ti,
         `counter ${at}${t.value ? ` value=${t.value}` : ''}${color ? ` color=${color}` : ''}${t.score ? ' score' : ''}${quoted(t.label)}`
       )
     } else if (t.kind === 'die') {
       const ref = t.ref.startsWith('@')
         ? t.ref.slice(1)
         : `${refSet(t.ref)}${t.die > 1 ? `/${t.die}` : ''}`
-      lines.push(`die ${ref} ${at}${t.value ? ` value=${t.value}` : ''}${quoted(t.label)}`)
-    } else lines.push(`piece ${t.ref.slice(1)} ${at}${quoted(t.label)}`)
-  }
-  for (const p of a.snaps) {
+      put('token', ti, `die ${ref} ${at}${t.value ? ` value=${t.value}` : ''}${quoted(t.label)}`)
+    } else put('token', ti, `piece ${t.ref.slice(1)} ${at}${quoted(t.label)}`)
+  })
+  a.snaps.forEach((p, pi) => {
     const r = ruleText(p.rule, anyRule())
-    lines.push(
+    put(
+      'snap',
+      pi,
       `snap ${mm(p.x)},${mm(p.y)}${p.rotate ? ` rotate=${p.rotate}` : ''}${r ? ` ${r}` : ''}${quoted(p.label)}`
     )
-  }
-  for (const h of a.hands)
-    lines.push(
+  })
+  a.hands.forEach((h, hi) =>
+    put(
+      'hand',
+      hi,
       `hand${quoted(h.name)}${h.others !== 'back' ? ` others=${h.others}` : ''}${(h.deals ?? [])
         .map((d) => ` from=@${d.from} count=${d.count}`)
         .join('')}`
     )
+  )
   return lines
 }
 

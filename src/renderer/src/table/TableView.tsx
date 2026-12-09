@@ -100,15 +100,18 @@ import { anatomyCardSource } from '../../../shared/model/document'
 import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
 import { variableFields } from '../../../shared/model/variables'
+import { walkLayers } from '../../../shared/model/normalize'
 import { showPointer, usePointers, type ShownPointer } from './pointers'
 import { FaceImageContext } from './faceImage'
 import { svgOfCard } from '../export/toSvg'
 import { CardFace } from '../render/SetupDiagram'
 import { setupView } from '../render/setupGeometry'
+import { TableKeys } from './TableKeys'
 import { useI18n } from '../i18n/context'
 import TableTray, { type TrayPick } from './TableTray'
 import {
   anyRule,
+  areaElementLines,
   schemaSource,
   writeTableSchema,
   type TableSchema
@@ -126,6 +129,9 @@ import {
   moveElement,
   removeElement,
   sameRef,
+  elementObject,
+  markElements,
+  splitForContext,
   type ElementRef,
   type NewKind
 } from './schemaEdit'
@@ -144,12 +150,30 @@ import {
   startTable,
   tableLayer,
   tableSources,
+  tableBadLines,
   tableFileSchema,
   seatArea,
   type GameLayout,
   type TableFrame,
   type TableTarget
 } from './start'
+import {
+  applyVariants,
+  cleanPicks,
+  conditionLabel,
+  conditionOf,
+  conditionsOf,
+  editContexts,
+  negateCondition,
+  isPicked,
+  lineKey,
+  hasVariants,
+  mergeEdited,
+  variantsChanged,
+  variantAvailable,
+  type TableVariant,
+  type VariantChoice
+} from '../../../shared/tableVariants'
 
 // Il tavolo di gioco (laboratorio): la preparazione di uno schema del tavolo diventa una partita.
 // Gli oggetti si spostano, si girano e ruotano; ogni gesto è un'azione numerata (shared/table.ts)
@@ -452,15 +476,19 @@ const Piece = memo(function Piece({
   // Scivolata fatta a mano: un pezzo mosso passa in cima, React sposta il suo nodo e il browser
   // annulla la transizione CSS (il pezzo saltava). Si anima dalla posizione di prima
   const node = useRef<SVGGElement>(null)
-  const last = useRef(transform)
+  const last = useRef({ x, y, rotate: piece.rotate })
   useLayoutEffect(() => {
-    const from = last.current
-    last.current = transform
+    const prev = last.current
+    last.current = { x, y, rotate: piece.rotate }
     const el = node.current
-    if (!glide || from === transform || !el?.animate) return
+    if (!glide || !el?.animate) return
+    if (prev.x === x && prev.y === y && prev.rotate === piece.rotate) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    // la rotazione gira dalla parte più corta: da 0° a 270° sono 90° in senso antiorario
+    const turn = ((((piece.rotate - prev.rotate) % 360) + 540) % 360) - 180
+    const from = `translate(${prev.x}px, ${prev.y}px) rotate(${piece.rotate - turn}deg)`
     el.animate([{ transform: from }, { transform }], { duration: 350, easing: 'ease-out' })
-  }, [transform, glide])
+  }, [transform, glide, x, y, piece.rotate])
   return (
     <g ref={node} className="table-piece" data-piece={piece.id} style={{ transform }}>
       {/* un dado appena tirato si scuote e si illumina */}
@@ -598,6 +626,60 @@ function lightColor(hex: string): boolean {
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) >= 128
 }
 
+/** Le mosse dell'ospite che si vedono subito, prima che l'host le rimandi (niente caso, niente pezzi nuovi) */
+const OPTIMISTIC = new Set(['move', 'rotate', 'flip', 'raise', 'lower', 'lock', 'arrange'])
+/** Dopo quanto una mossa non tornata dall'host si lascia perdere */
+const PENDING_MS = 5000
+
+/** Le scelte delle varianti: un menu per una variante a più voci, una casella per un interruttore */
+function VariantControls({
+  variants,
+  value,
+  players,
+  onChange,
+  className = 'table-players',
+  disabled = false
+}: {
+  variants: TableVariant[]
+  value: Record<string, string | boolean>
+  /** I giocatori della partita: le varianti legate ad altri numeri non si mostrano */
+  players: number
+  onChange(next: Record<string, string | boolean>): void
+  className?: string
+  disabled?: boolean
+}): React.ReactNode {
+  return variants
+    .filter((v) => variantAvailable(v, players))
+    .map((v) =>
+      v.options.length ? (
+        <label key={v.name} className={className}>
+          {v.name}
+          <select
+            value={String(value[v.name] ?? v.options[0])}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...value, [v.name]: e.target.value })}
+          >
+            {v.options.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <label key={v.name} className={className}>
+          <input
+            type="checkbox"
+            checked={value[v.name] === true}
+            disabled={disabled}
+            onChange={(e) => onChange({ ...value, [v.name]: e.target.checked })}
+          />
+          {v.name}
+        </label>
+      )
+    )
+}
+
 export default function TableView({
   project,
   onClose,
@@ -643,7 +725,9 @@ export default function TableView({
       sources.findIndex((s) => s.kind === 'table' && s.doc === initialTable)
     ),
     seed: randomSeed(),
-    players: 0
+    players: 0,
+    /** Le varianti scelte (righe `variant` del tavolo) */
+    picks: {} as Record<string, string | boolean>
   }))
   const source = sources[game.source] ?? sources[0]
   // nome e colore di ogni giocatore: restano per la volta dopo e vanno nella partita salvata
@@ -702,6 +786,10 @@ export default function TableView({
   /** Dove si salva: il documento e quale blocco ```table; null = un documento nuovo */
   const [editTarget, setEditTarget] = useState<{ doc: string; index: number } | null>(null)
   const [editSaved, setEditSaved] = useState(true)
+  /** Dove vanno le modifiche: null = in tutti i casi, oppure una voce, un interruttore, `players = n` */
+  const [editCtx, setEditCtx] = useState<string | null>(null)
+  /** Lo schema com'era quando l'editor si è aperto, per capire cosa è cambiato dentro un caso */
+  const editOrig = useRef<TableSchema | null>(null)
   const [editArea, setEditArea] = useState(0)
   const [editSel, setEditSel] = useState<ElementRef | null>(null)
   const [editCells, setEditCells] = useState<{ row: number; col: number }[]>([])
@@ -714,19 +802,73 @@ export default function TableView({
   }
   const range = editing ? editing.players : source?.kind === 'table' ? source.schema.players : null
   const players = range ? Math.min(range.max, Math.max(range.min, game.players || 2)) : 1
+  /** I campi calcolati di ogni set (livelli valore o con una formula), per `where=` */
+  const calcFields = useMemo(() => {
+    const out: Record<string, string[]> = {}
+    for (const st of sets) {
+      const tpl = templates.find((x) => x.name === st.template)
+      if (!tpl) continue
+      out[st.name] = walkLayers([...tpl.front, ...tpl.back])
+        .filter((l) => l.type === 'value' || l.source.kind === 'formula')
+        .map((l) => l.name)
+    }
+    return out
+  }, [sets, templates])
+  /** Le varianti del tavolo e quelle scelte per questa partita */
+  const variants = source?.kind === 'table' ? (source.schema.variants ?? []) : []
+  const picks = useMemo(
+    () => cleanPicks(variants, game.picks),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [source, game.picks]
+  )
+  const choice = useMemo<VariantChoice>(() => ({ players, picks }), [players, picks])
+  /** Le varianti scelte in breve: le voci e gli interruttori accesi */
+  const variantLabel = variants
+    .filter((v) => variantAvailable(v, players))
+    .flatMap((v) =>
+      v.options.length ? [String(picks[v.name])] : picks[v.name] === true ? [v.name] : []
+    )
+    .join(', ')
+  /** Lo schema del tavolo per questa partita: con le varianti, solo le righe del caso scelto */
+  const tableSchema = useMemo(
+    () =>
+      source?.kind !== 'table'
+        ? null
+        : variants.length || hasVariants(source.text)
+          ? tableFileSchema(source.text, choice)
+          : source.schema,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [source, choice]
+  )
   const baseLayout = useMemo<GameLayout | null>(
     () =>
       editing
-        ? layoutTable(editing, players, sets, templates, seatName, seatColor)
+        ? layoutTable(
+            editing,
+            players,
+            sets,
+            templates,
+            seatName,
+            seatColor,
+            project.file.variables
+          )
         : !source
           ? null
-          : source.kind === 'table'
-            ? layoutTable(source.schema, players, sets, templates, seatName, seatColor)
+          : source.kind === 'table' && tableSchema
+            ? layoutTable(
+                tableSchema,
+                players,
+                sets,
+                templates,
+                seatName,
+                seatColor,
+                project.file.variables
+              )
             : source.kind === 'setup'
               ? layoutSetup(source.setup, sets, templates, t('table.hand'))
               : layoutFree(t('table.hand')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [editing, source, players, sets, templates, t, seatKey]
+    [editing, source, tableSchema, players, sets, templates, t, seatKey]
   )
   /** Una partita riaperta da un file: parte dallo stato salvato, non dallo schema di oggi */
   const [loadedStart, setLoadedStart] = useState<TableState | null>(null)
@@ -742,30 +884,70 @@ export default function TableView({
   const [actions, setActions] = useState<TableAction[]>([])
   /** L'ospite riceve dall'host lo stato già filtrato per il suo posto, non le mosse da rifare */
   const guestView = !!guest?.game?.view
+  /**
+   * Le mosse dell'ospite mandate all'host e non ancora tornate: si vedono subito, così un pezzo
+   * lasciato non torna indietro in attesa dell'host (`after` = le mosse dell'host quando è partita)
+   */
+  const [pending, setPending] = useState<{ body: TableActionBody; after: number; t: number }[]>([])
+  const sendGuestAction = (body: TableActionBody): void => {
+    if (!guest) return
+    if (OPTIMISTIC.has(body.type))
+      setPending((p) => [...p, { body, after: guest.game?.actions.length ?? 0, t: Date.now() }])
+    guest.request({ kind: 'action', body })
+  }
+  // una mossa rifiutata dall'host (o persa) non resta per sempre
+  useEffect(() => {
+    if (!pending.length) return
+    const id = window.setTimeout(
+      () => setPending((p) => p.filter((x) => Date.now() - x.t < PENDING_MS)),
+      PENDING_MS
+    )
+    return () => window.clearTimeout(id)
+  }, [pending])
   // l'ospite segue la partita dell'host: tavolo, giocatori, posti, inizio e mosse
   const [seenGuestGame, setSeenGuestGame] = useState<NetGame | null>(null)
   if (guest?.game && seenGuestGame !== guest.game) {
     const g = guest.game
     setSeenGuestGame(g)
+    // le mosse già arrivate dall'host non servono più
+    if (pending.length) setPending((p) => p.filter((x) => g.actions.length <= x.after))
     setActions(g.actions)
     setLoadedStart(g.start)
     setSeats(g.seats)
     const index = sources.findIndex((x) => x.kind === 'table' && x.doc === g.table)
-    if (index >= 0 && (index !== game.source || g.players !== game.players))
-      setGame((x) => ({ ...x, source: index, players: g.players }))
+    if (
+      index >= 0 &&
+      (index !== game.source ||
+        g.players !== game.players ||
+        JSON.stringify(g.picks ?? {}) !== JSON.stringify(game.picks))
+    )
+      setGame((x) => ({ ...x, source: index, players: g.players, picks: g.picks ?? {} }))
   }
   // nell'editor si vede la partita all'inizio, senza le mosse
   /** Il replay: quante azioni si vedono (null = la partita com'è adesso) */
   const [replayAt, setReplayAt] = useState<number | null>(null)
-  const state = useMemo(
-    () =>
-      start
-        ? editing || guestView
-          ? start
-          : replayTable(start, replayAt === null ? actions : actions.slice(0, replayAt))
-        : null,
-    [start, actions, editing, replayAt, guestView]
-  )
+  const state = useMemo(() => {
+    if (!start) return null
+    if (editing) return start
+    if (guestView) {
+      // le proprie mosse in viaggio, sopra lo stato mandato dall'host
+      let st = start
+      for (const [k, x] of pending.entries()) {
+        try {
+          st = applyAction(st, {
+            ...x.body,
+            n: actions.length + k + 1,
+            at: '',
+            by: ''
+          } as TableAction)
+        } catch {
+          // un pezzo che l'host ha già cambiato: si aspetta il suo stato
+        }
+      }
+      return st
+    }
+    return replayTable(start, replayAt === null ? actions : actions.slice(0, replayAt))
+  }, [start, actions, editing, replayAt, guestView, pending])
   /** Il tavolo con le aree com'è adesso: cresciute o spostate dalle mosse */
   const layout = useMemo(
     () => (baseLayout ? shiftLayout(baseLayout, state?.areas) : null),
@@ -779,7 +961,7 @@ export default function TableView({
     // l'osservatore non tocca il tavolo
     if (lookOnly.current) return
     if (guest) {
-      guest.request({ kind: 'action', body })
+      sendGuestAction(body)
       return
     }
     // con automazioni che guardano i posti (on enter @…), la mossa passa da loro
@@ -839,10 +1021,11 @@ export default function TableView({
       hands: (seat) => layout.hands.filter((h) => h.seat === seat),
       random: (n) => Math.floor(Math.random() * n),
       seatName: (seat) => seatName(seat),
-      variable: (name) => projectVars[name]
+      variable: (name) => projectVars[name],
+      variant: (name) => isPicked(name, variants, choice)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, seatKey, projectVars])
+  }, [layout, seatKey, projectVars, choice])
   /**
    * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
@@ -859,14 +1042,18 @@ export default function TableView({
     from?: { by: string; id: string }
   ): Promise<void> => {
     if (guest) {
-      if (body) guest.request({ kind: 'action', body })
+      if (body) sendGuestAction(body)
       else if (pressed)
         guest.request({ kind: 'press', auto: pressed.auto.name, seat: pressed.seat })
       return
     }
     if ((lookOnly.current && !from) || !state) return
     // le condizioni `if score` leggono il foglio dei punteggi sullo stato di quel momento
-    const world: AutoWorld | null = placesWorld && { ...placesWorld, score: scoreOf }
+    const world: AutoWorld | null = placesWorld && {
+      ...placesWorld,
+      score: scoreOf,
+      ...(scoreWorld ? { pieces: scoreWorld } : {})
+    }
     const by = from?.by ?? author.current ?? you
     const at = new Date().toISOString()
     const out: TableAction[] = []
@@ -1053,6 +1240,12 @@ export default function TableView({
   const [copiedLink, setCopiedLink] = useState<string | null>(null)
   /** I posti che l'host tiene per sé o per un bot: chi entra non li prende */
   const [reserved, setReserved] = useState<Reserved>({})
+  /** In rete (host o ospite): chi c'è al tavolo, per la scheda Persone */
+  const online = !!hosting || !!guest
+  const peopleNow: NetPerson[] = guest ? guest.people : netPeople
+  const reservedNow: Reserved = guest ? (guest.game?.reserved ?? {}) : reserved
+  const roleKey = (r: NetPerson['role']): 'table.admin' | 'table.watcher' | 'table.observer' =>
+    r === 'admin' ? 'table.admin' : r === 'watcher' ? 'table.watcher' : 'table.observer'
   /** Chi tiene un posto: l'host, un bot, un ospite (id) o nessuno */
   const seatHolder = (k: number): 'host' | 'bot' | string | null =>
     reserved[k] ?? netPeople.find((p) => p.role === k)?.id ?? null
@@ -1150,6 +1343,8 @@ export default function TableView({
     cont: boolean
     /** Continuando: chi tiene ogni posto (host o bot); gli altri sono liberi */
     keep: Reserved
+    /** Le varianti della partita nuova */
+    picks: Record<string, string | boolean>
   }
   const [netSetup, setNetSetup] = useState<NetSetup | null>(null)
   const setup: NetSetup = netSetup ?? {
@@ -1158,6 +1353,7 @@ export default function TableView({
     name: seats[0]?.name ?? '',
     color: seatColor(0),
     bots: [],
+    picks,
     pin: '',
     cont: actions.length > 0,
     keep: Object.keys(reserved).length ? reserved : { 0: 'host' }
@@ -1212,7 +1408,7 @@ export default function TableView({
     setReserved(nextReserved)
     setRole(setup.me ? 0 : 'admin')
     setNetSetup(null)
-    newGame(game.source, n)
+    newGame(game.source, n, setup.picks)
     setNetWhere(where)
     const pin = setup.pin.trim()
     if (!(await startHosting(pin))) return
@@ -1264,13 +1460,14 @@ export default function TableView({
   // chiudendo il tavolo si chiude anche la rete
   useEffect(() => () => void window.api.tableNetStop(), [])
   /** Le richieste degli ospiti: le mosse passano dalle automazioni come quelle dell'host */
-  const newGame = (index = game.source, n = game.players): void => {
+  /** Una casella o un menu per ogni variante del tavolo */
+  const newGame = (index = game.source, n = game.players, p = game.picks): void => {
     undone.current = []
     setActions([])
     setSelected([])
     setLoadedStart(null)
     setGameName(null)
-    setGame({ source: index, seed: randomSeed(), players: n })
+    setGame({ source: index, seed: randomSeed(), players: n, picks: p })
   }
 
   const catalog = useMemo(() => playtestCatalog(project), [project])
@@ -1292,6 +1489,27 @@ export default function TableView({
   const [gameName, setGameName] = useState<string | null>(null)
   const [savedGames, setSavedGames] = useState<{ name: string; savedAt: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
+  /** Chi entra o esce dalla partita in rete: un avviso, così l'host (e gli altri) se ne accorgono */
+  const seenPeople = useRef<Map<string, boolean> | null>(null)
+  useEffect(() => {
+    if (!online) {
+      seenPeople.current = null
+      return
+    }
+    const before = seenPeople.current
+    seenPeople.current = new Map(peopleNow.map((p) => [p.id, p.online]))
+    if (!before) return
+    const said: string[] = []
+    for (const p of peopleNow) {
+      if (guest && p.id === guest.you.id) continue
+      const was = before.get(p.id)
+      const as = typeof p.role === 'number' ? seatName(p.role) : t(roleKey(p.role))
+      if (p.online && !was) said.push(t('table.people.joined', { name: p.name, as }))
+      else if (!p.online && was) said.push(t('table.people.left', { name: p.name }))
+    }
+    if (said.length) setGameNotice(said.join(' · '))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peopleNow, online])
   // gli avvisi dell'host arrivano all'ospite come i suoi
   const guestNotice = guest?.notice ?? null
   const [seenNotice, setSeenNotice] = useState<string | null>(null)
@@ -1326,6 +1544,7 @@ export default function TableView({
         savedAt: new Date().toISOString(),
         source: { kind: source.kind, doc: source.doc, index: source.index },
         players,
+        ...(variants.length ? { variants: picks } : {}),
         seats: seats.slice(0, players),
         // le righe dei set usati, per ritrovare le carte se il foglio cambia
         rows: Object.fromEntries(
@@ -1392,6 +1611,7 @@ export default function TableView({
         format?: string
         source?: { kind: string; doc: string; index: number }
         players?: number
+        variants?: Record<string, string | boolean>
         seats?: { name: string; color: string }[]
         rows?: RowPrints
         seed?: number
@@ -1408,7 +1628,12 @@ export default function TableView({
       setEditing(null)
       undone.current = []
       setSelected([])
-      setGame({ source: Math.max(0, index), seed: g.seed ?? randomSeed(), players: g.players ?? 0 })
+      setGame({
+        source: Math.max(0, index),
+        seed: g.seed ?? randomSeed(),
+        players: g.players ?? 0,
+        picks: g.variants && typeof g.variants === 'object' ? g.variants : {}
+      })
       if (Array.isArray(g.seats) && g.seats.length) setSeats(g.seats)
       // il foglio può essere cambiato: ogni carta torna nella riga dove sta adesso
       const fixed = g.rows
@@ -1553,7 +1778,8 @@ export default function TableView({
   // ——— i punteggi (`score` nello schema) ———
   /** Quello che le formule dei punteggi leggono: posti, aree dei giocatori, colonne, tag */
   const scoreWorld = useMemo<ScoreWorld | null>(() => {
-    if (!layout?.scores?.length || !placesWorld) return null
+    // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
+    if (!layout || !placesWorld) return null
     const columns = new Map<string, Map<string, number>>()
     for (const set of sets)
       if (set.data)
@@ -1744,10 +1970,7 @@ export default function TableView({
   /** Le righe che il tavolo non capisce, da 1 */
   const codeBad = useMemo(() => {
     if (!code) return []
-    const schema = tableFileSchema(code.text)
-    const out: number[] = []
-    for (const b of schema.bad) out.push(code.text.slice(0, b.from).split('\n').length)
-    return [...new Set(out)]
+    return tableBadLines(code.text)
   }, [code])
   const saveCode = (): void => {
     if (!code) return
@@ -1771,7 +1994,20 @@ export default function TableView({
     // si riparte con il tavolo come è adesso
     const i = sources.findIndex((x) => x.kind === 'table' && x.doc === doc)
     if (i >= 0) newGame(i)
+    if (codeFromPrepare.current) {
+      codeFromPrepare.current = false
+      reopenAfterCode.current = true
+    }
   }
+  /** Il codice aperto da Prepara il tavolo: chiudendolo si torna lì */
+  const codeFromPrepare = useRef(false)
+  const reopenAfterCode = useRef(false)
+  useEffect(() => {
+    if (!reopenAfterCode.current || code || !game) return
+    reopenAfterCode.current = false
+    openEditor()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, game])
   /** "Riprendi da qui": una partita nuova da quel momento, con le mosse fino a lì */
   const resumeHere = async (): Promise<void> => {
     if (replayAt === null) return
@@ -2327,13 +2563,17 @@ export default function TableView({
       {
         table: source.doc,
         players,
+        ...(variants.length ? { picks } : {}),
         seats: Array.from({ length: players }, (_, n) => ({
           name: seatName(n),
           color: seatColor(n)
         })),
-        // chi entra sceglie fra i colori dei posti (Nomi e colori), non fra tutta la tavolozza
+        // chi entra sceglie fra tutti i colori della tavolozza (e quelli dei posti, se diversi)
         palette: [
-          ...new Set(Array.from({ length: players }, (_, n) => seatColor(n).toLowerCase()))
+          ...new Set([
+            ...palette.map((c) => c.toLowerCase()),
+            ...Array.from({ length: players }, (_, n) => seatColor(n).toLowerCase())
+          ])
         ],
         reserved,
         faces: facesVersion,
@@ -2344,7 +2584,7 @@ export default function TableView({
       netViews()
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosting, start, actions, players, seats, source, editing, netRoles, facesVersion])
+  }, [hosting, start, actions, players, seats, source, editing, netRoles, facesVersion, palette])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
   const endTest = async (): Promise<void> => {
@@ -2390,7 +2630,8 @@ export default function TableView({
       })),
       names: {},
       hands,
-      table: sourceName(source),
+      // con le varianti, quelle scelte accanto al nome del tavolo
+      table: variantLabel ? `${sourceName(source)} (${variantLabel})` : sourceName(source),
       colors: Object.fromEntries(
         Array.from({ length: players }, (_, n) => [seatName(n), seatColor(n)])
       ),
@@ -2442,8 +2683,13 @@ export default function TableView({
     const b = unionBox(list)
     return i === 0 ? b : { ...b, h: b.h + handRoom }
   }
-  const fitView = (i: number): ViewBox | null => {
-    const a = paneArea(Math.min(i, panes.length - 1))
+  /** La vista che inquadra un riquadro; `whole` = in vista unica tutto il tavolo, tutti i posti */
+  const fitView = (i: number, whole = false): ViewBox | null => {
+    const a =
+      // in Prepara il tavolo «Adatta» mostra sempre tutto il tavolo, con tutte le aree
+      ((whole && split === 'single') || editing) && layout
+        ? { ...layout.area, h: layout.area.h + handRoom }
+        : paneArea(Math.min(i, panes.length - 1))
     const r = rooms[Math.min(i, panes.length - 1)]
     return a
       ? {
@@ -2482,9 +2728,10 @@ export default function TableView({
     setVbs([fitView(0), fitView(1)])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [area, rooms, game.source, players, role, split])
+  /** «Tutto il tavolo»: in vista unica tutto il tavolo, centrato sul tavolo e non sulla propria area */
   const fitAll = (): void => {
     touched.current = false
-    setVbs([fitView(0), fitView(1)])
+    setVbs([fitView(0, true), fitView(1, true)])
   }
   const viewOf = (i: number): ViewBox => vbs[i] ?? fitView(i) ?? { cx: 0, cy: 0, k: 1 }
   const view = viewOf(active)
@@ -3204,10 +3451,10 @@ export default function TableView({
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
     const add = e.metaKey || e.ctrlKey
-    // Maiusc, o il tasto centrale o destro: si sposta il tavolo; l'osservatore lo sposta e basta;
-    // col dito sul vuoto si sposta il tavolo (niente riquadro di scelta)
+    // Spazio tenuto, o il tasto centrale o destro: si sposta il tavolo (Maiusc no: fa sbirciare il
+    // retro); l'osservatore lo sposta e basta; col dito sul vuoto si sposta il tavolo
     if (
-      e.shiftKey ||
+      spaceHeld ||
       e.button !== 0 ||
       observer ||
       (e.pointerType === 'touch' && !el && !(e.target as Element).closest('[data-resize]'))
@@ -3561,7 +3808,7 @@ export default function TableView({
     if (!source) return
     const schema: TableSchema =
       source.kind === 'table'
-        ? structuredClone(source.schema)
+        ? structuredClone(tableSchema ?? source.schema)
         : source.kind === 'setup'
           ? {
               ...emptySchema(''),
@@ -3570,6 +3817,17 @@ export default function TableView({
           : emptySchema('')
     // un tavolo appena creato non ha ancora aree: se ne parte con una comune
     if (!schema.areas.length) schema.areas.push(emptySchema('').areas[0])
+    // con le varianti ogni elemento sa in che caso vale («Solo se…»)
+    if (source.kind === 'table' && hasVariants(source.text)) {
+      const conds = conditionsOf(source.text, choice)
+      for (const a of schema.areas)
+        for (const e of areaElementLines(a)) {
+          const obj = elementObject(a, e.kind, e.index)
+          if (obj) obj.onlyIf = conditionOf(e.line, conds)
+        }
+    }
+    markElements(schema)
+    editOrig.current = structuredClone(schema)
     setEditTarget(source.kind === 'table' ? { doc: source.doc, index: source.index } : null)
     setEditing(schema)
     setEditHistory([])
@@ -3579,6 +3837,34 @@ export default function TableView({
     setEditCells([])
     setSelected([])
     setTray(false)
+  }
+  /**
+   * «Vedi come» in Prepara il tavolo: un altro numero di giocatori o altre varianti. Le modifiche si
+   * salvano prima (o si lasciano), poi l'editor si riapre sul caso scelto.
+   */
+  const reopenAs = useRef<string | null>(null)
+  const viewAs = async (n: number, p: Record<string, string | boolean>): Promise<void> => {
+    const { ok } = await leaveEditor()
+    if (!ok) return
+    reopenAs.current = JSON.stringify({ n, p: cleanPicks(variants, p) })
+    setEditCtx(null)
+    newGame(game.source, n, p)
+  }
+  useEffect(() => {
+    if (!reopenAs.current || !editing) return
+    if (reopenAs.current !== JSON.stringify({ n: players, p: picks })) return
+    reopenAs.current = null
+    openEditor()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tableSchema, players, picks])
+  /** Cambia dove vanno le modifiche: quelle non salvate si salvano prima, nel caso di prima */
+  const changeCtx = async (next: string | null): Promise<void> => {
+    if (!editSaved) {
+      const { ok } = await leaveEditor()
+      if (!ok) return
+      reopenAs.current = JSON.stringify({ n: players, p: picks })
+    } else if (editing) editOrig.current = structuredClone(editing)
+    setEditCtx(next)
   }
   /** Ci sono modifiche non salvate: si chiede se salvarle; false = si resta nell'editor */
   const leaveEditor = async (): Promise<{ ok: boolean; target: typeof editTarget }> => {
@@ -3644,9 +3930,9 @@ export default function TableView({
     window.addEventListener('pointerdown', close, true)
     return () => window.removeEventListener('pointerdown', close, true)
   }, [framing])
-  const [sideTab, setSideTab] = useState<'moves' | 'notes' | 'keys'>(() => {
+  const [sideTab, setSideTab] = useState<'moves' | 'notes' | 'people' | 'keys'>(() => {
     const v = localStorage.getItem('stella.tableSideTab')
-    return v === 'notes' || v === 'keys' ? v : 'moves'
+    return v === 'notes' || v === 'keys' || v === 'people' ? v : 'moves'
   })
   useEffect(() => localStorage.setItem('stella.tableSideTab', sideTab), [sideTab])
   /** Il menu Partita: si chiude dopo aver scelto un comando */
@@ -3658,6 +3944,18 @@ export default function TableView({
     if (!el.isConnected || el.closest('.table-seats')) return
     if (el.closest('button')) gameMenu.current?.removeAttribute('open')
   }
+  // un clic fuori dal menu Partita lo chiude (non dentro le finestre che apre, come i colori)
+  useEffect(() => {
+    const down = (e: PointerEvent): void => {
+      const menu = gameMenu.current
+      if (!menu?.open) return
+      const el = e.target as HTMLElement | null
+      if (!el || menu.contains(el) || el.closest('.color-popover, .dialog-backdrop')) return
+      menu.removeAttribute('open')
+    }
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [])
   const closeEditor = async (): Promise<boolean> => {
     const { ok, target } = await leaveEditor()
     if (!ok) return false
@@ -3671,13 +3969,43 @@ export default function TableView({
     setEditing(null)
     setEditSel(null)
     setEditCells([])
+    setEditCtx(null)
     return true
   }
   /** Salva lo schema; dà dove l'ha scritto, null se non l'ha salvato */
   const saveEditor = async (): Promise<typeof editTarget> => {
     if (!editing) return null
-    const body = schemaSource(editing)
+    // modifiche fatte dentro un caso: le versioni comuni restano per gli altri casi
+    const neg = editCtx ? negateCondition(editCtx) : null
+    const src =
+      editCtx && neg && editOrig.current
+        ? splitForContext(editOrig.current, editing, editCtx, neg)
+        : editing
+    let body = schemaSource(src)
     let target = editTarget
+    // con le varianti si è lavorato su un caso: le righe tornano nei loro blocchi `when`
+    const file = target ? (project.tables ?? []).find((f) => f.name === target!.doc) : undefined
+    // «Solo se…» degli elementi: la riga va nel blocco `when` della sua condizione
+    const only = new Map<string, string | null>()
+    for (const a of src.areas)
+      for (const e of areaElementLines(a)) {
+        const c = elementObject(a, e.kind, e.index)?.onlyIf
+        if (c !== undefined) only.set(lineKey(e.line), c)
+      }
+    const place = (line: string): string | null | undefined => {
+      const c = only.get(lineKey(line))
+      return c === undefined ? undefined : c ? `when ${c}` : null
+    }
+    if (file && (hasVariants(file.text) || [...only.values()].some(Boolean)))
+      body = mergeEdited(file.text, choice, body, place)
+    else if (!file && [...only.values()].some(Boolean))
+      body = mergeEdited(body, choice, body, place)
+    // varianti aggiunte, rinominate o tolte nella scheda Giocatori
+    if (
+      editing.variants &&
+      (file ? variantsChanged(file.text, editing.variants) : editing.variants.length)
+    )
+      body = applyVariants(body, editing.variants)
     if (target) {
       onSaveTable(target.doc, body + '\n')
       setSaved(target.doc)
@@ -3689,6 +4017,8 @@ export default function TableView({
       setSaved(name)
     }
     setEditSaved(true)
+    // dentro un caso l'editor si riapre sul file salvato: le versioni nuove e quelle di prima
+    if (editCtx) reopenAs.current = JSON.stringify({ n: players, p: picks })
     return target
   }
   const undoEditor = (): void => {
@@ -3718,7 +4048,7 @@ export default function TableView({
   const editPointerDown = (e: React.PointerEvent<SVGSVGElement>): void => {
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
-    if (e.shiftKey || e.button !== 0) {
+    if (spaceHeld || e.button !== 0) {
       setGesture({ kind: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy, k: view.k })
       return
     }
@@ -3868,17 +4198,33 @@ export default function TableView({
           const on = sameRef(hd.ref, editSel)
           const off =
             drag && drag.index === i ? { x: drag.x - drag.sx, y: drag.y - drag.sy } : { x: 0, y: 0 }
+          const obj = elementObject(editing.areas[hd.ref.area], hd.ref.kind, hd.ref.index)
+          // un elemento nuovo, fatto dentro un caso, varrà solo lì
+          const cond = obj?.onlyIf ?? (editCtx && obj?.uid === undefined ? editCtx : undefined)
+          const x = hd.box.x + off.x
+          const y = hd.box.y + off.y
           return (
-            <rect
-              key={i}
-              data-handle={i}
-              className={`table-edit-handle${on ? ' active' : ''}`}
-              x={hd.box.x + off.x}
-              y={hd.box.y + off.y}
-              width={hd.box.w}
-              height={hd.box.h}
-              strokeWidth={(on ? 2 : 1) / view.k}
-            />
+            <g key={i}>
+              <rect
+                data-handle={i}
+                className={`table-edit-handle${on ? ' active' : ''}${cond ? ' cond' : ''}`}
+                x={x}
+                y={y}
+                width={hd.box.w}
+                height={hd.box.h}
+                strokeWidth={(on ? 2 : 1) / view.k}
+              />
+              {cond && (
+                <text
+                  className="table-edit-cond"
+                  x={x + 2 / view.k}
+                  y={y - 3 / view.k}
+                  fontSize={11 / view.k}
+                >
+                  {conditionLabel(cond)}
+                </text>
+              )}
+            </g>
           )
         })}
         {editGridCells.map((c) => {
@@ -4188,6 +4534,30 @@ export default function TableView({
     return () => {
       window.removeEventListener('pointerup', mark, true)
       window.removeEventListener('pointermove', mark, true)
+    }
+  }, [])
+  /** Spazio tenuto: trascinando si sposta il tavolo (come in Figma) */
+  const [spaceHeld, setSpaceHeld] = useState(false)
+  useEffect(() => {
+    const typing = (e: KeyboardEvent): boolean =>
+      !!(e.target as HTMLElement | null)?.closest?.('input, select, textarea, [contenteditable]')
+    const down = (e: KeyboardEvent): void => {
+      if (e.code !== 'Space' || typing(e)) return
+      // niente scorrimento della pagina né clic sul pulsante che ha il fuoco
+      e.preventDefault()
+      setSpaceHeld(true)
+    }
+    const up = (e: KeyboardEvent): void => {
+      if (e.code === 'Space') setSpaceHeld(false)
+    }
+    const off = (): void => setSpaceHeld(false)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', off)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', off)
     }
   }, [])
   useEffect(() => {
@@ -4794,7 +5164,7 @@ export default function TableView({
   return (
     <FaceImageContext.Provider value={faceUrl}>
       <div
-        className={`table-view size-${size}${size !== 'wide' ? ' compact' : ''}`}
+        className={`table-view size-${size}${size !== 'wide' ? ' compact' : ''}${spaceHeld ? ' space-pan' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={t('table.title')}
@@ -4987,6 +5357,11 @@ export default function TableView({
         <header className={`table-bar${barStacked ? ' stacked' : ''}`} ref={barRef}>
           <strong data-phone="hide">{t('table.title')}</strong>
           {editing && <span className="table-mode">{t('table.edit.button')}</span>}
+          {variantLabel && !editing && (
+            <span className="table-variant" data-phone="hide" title={t('table.variantsHint')}>
+              {variantLabel}
+            </span>
+          )}
           {sources.length > 1 && !guest && (
             <select
               data-phone="hide"
@@ -5128,6 +5503,14 @@ export default function TableView({
                       ))}
                     </select>
                   </label>
+                )}
+                {!guest && (
+                  <VariantControls
+                    variants={variants}
+                    value={picks}
+                    players={players}
+                    onChange={(next) => newGame(game.source, players, next)}
+                  />
                 )}
                 {!guest && (
                   <select
@@ -5415,6 +5798,13 @@ export default function TableView({
                         </select>
                       </label>
                     )}
+                    <VariantControls
+                      variants={variants}
+                      value={setup.picks}
+                      players={setup.players}
+                      onChange={(next) => editSetup({ picks: next })}
+                      className="table-net-count"
+                    />
                     <label className="table-net-check">
                       <input
                         type="checkbox"
@@ -5585,6 +5975,14 @@ export default function TableView({
                       ))}
                   </select>
                 </label>
+                <VariantControls
+                  variants={variants}
+                  value={picks}
+                  players={players}
+                  onChange={(next) => newGame(game.source, players, next)}
+                  className="table-net-count"
+                  disabled={!!state?.turn || actions.length > 0}
+                />
                 <ul className="table-net-people">
                   {Array.from({ length: players }, (_, k) => {
                     const h = seatHolder(k)
@@ -5833,6 +6231,62 @@ export default function TableView({
                   </option>
                 ))}
             </select>
+            {source?.kind === 'table' &&
+              range &&
+              (range.max > range.min || variants.length > 0) && (
+                <span className="table-view-as" title={t('table.edit.viewAsHint')}>
+                  {t('table.edit.viewAs')}
+                  {range.max > range.min && (
+                    <label className="table-players">
+                      <select
+                        value={players}
+                        onChange={(e) => void viewAs(Number(e.target.value), picks)}
+                      >
+                        {Array.from(
+                          { length: range.max - range.min + 1 },
+                          (_, k) => range.min + k
+                        ).map((n) => (
+                          <option key={n} value={n}>
+                            {t('table.edit.viewAsPlayers', { n })}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <VariantControls
+                    variants={variants}
+                    value={picks}
+                    players={players}
+                    onChange={(next) => void viewAs(players, next)}
+                  />
+                </span>
+              )}
+            {source?.kind === 'table' &&
+              (() => {
+                const ctxs = editContexts(variants, choice, !!range && range.max > range.min)
+                if (!ctxs.length) return null
+                return (
+                  <label
+                    className={`table-edit-ctx${editCtx ? ' on' : ''}`}
+                    title={t('table.edit.ctxHint')}
+                  >
+                    {t('table.edit.ctx')}
+                    <select
+                      value={editCtx ?? ''}
+                      onChange={(e) => void changeCtx(e.target.value || null)}
+                    >
+                      <option value="">{t('table.edit.ctxAll')}</option>
+                      {ctxs.map((c) => (
+                        <option key={c} value={c}>
+                          {/^players = /.test(c)
+                            ? t('table.edit.ctxPlayers', { n: c.replace(/\D+/g, '') })
+                            : t('table.edit.ctxVariant', { name: c.replace(/"/g, '') })}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )
+              })()}
             <button onClick={undoEditor} disabled={!editHistory.length}>
               <TableIcon n="undo" />
               {t('table.edit.undo')} (⌘Z / Ctrl+Z)
@@ -5843,7 +6297,14 @@ export default function TableView({
             </button>
             {source?.kind === 'table' && (
               <button
-                onClick={() => void closeEditor().then((ok) => ok && openCode())}
+                onClick={() =>
+                  void closeEditor().then((ok) => {
+                    if (!ok) return
+                    // chiuso il codice si torna in Prepara il tavolo, non in gioco
+                    codeFromPrepare.current = true
+                    openCode()
+                  })
+                }
                 title={t('table.code.hint')}
               >
                 <TableIcon n="code" />
@@ -6631,6 +7092,7 @@ export default function TableView({
                 selected={editSel}
                 cells={editCells}
                 sets={sets}
+                fields={calcFields}
                 names={cardNames}
                 onChange={changeSchema}
                 onArea={setEditArea}
@@ -6691,7 +7153,10 @@ export default function TableView({
               )}
             </div>
             <div className="table-side-tabs" role="tablist">
-              {(['moves', 'notes', 'keys'] as const).map((k) => (
+              {(online
+                ? (['moves', 'notes', 'people', 'keys'] as const)
+                : (['moves', 'notes', 'keys'] as const)
+              ).map((k: 'moves' | 'notes' | 'people' | 'keys') => (
                 <button
                   key={k}
                   role="tab"
@@ -6700,6 +7165,11 @@ export default function TableView({
                   onClick={() => setSideTab(k)}
                 >
                   {t(`table.side.${k}`)}
+                  {k === 'people' && (
+                    <span className="table-side-count">
+                      {peopleNow.filter((p) => p.online).length}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -6732,7 +7202,8 @@ export default function TableView({
                     onChange={(e) => setNoteText(e.target.value)}
                     onKeyDown={(e) => {
                       e.stopPropagation()
-                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                      // ⏎ manda la nota, Maiusc+⏎ va a capo (non mentre si compone un carattere)
+                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                         e.preventDefault()
                         addNote()
                       }
@@ -6748,7 +7219,7 @@ export default function TableView({
                       {t('table.noteShared')}
                     </label>
                     <button onClick={addNote} disabled={!noteText.trim()}>
-                      {t('table.noteAdd')} (⌘↵ / Ctrl+↵)
+                      {t('table.noteAdd')} (↵)
                     </button>
                   </div>
                 </div>
@@ -6772,9 +7243,46 @@ export default function TableView({
                 </ol>
               </>
             )}
+            {sideTab === 'people' && online && (
+              <ul className="table-net-people table-people-list">
+                {Array.from({ length: players }, (_, k) => {
+                  const held = reservedNow[k]
+                  const p = peopleNow.find((x) => x.role === k)
+                  return (
+                    <li key={k} style={{ '--seat': seatColor(k) } as React.CSSProperties}>
+                      <span className={!p || p.online ? 'table-net-on' : 'table-net-off'}>●</span>
+                      <span className="table-score-seat">{seatName(k)}</span>
+                      <span className="muted">
+                        {p
+                          ? p.name + (p.online ? '' : ` (${t('table.net.offline')})`)
+                          : held === 'host'
+                            ? t('table.people.host')
+                            : held === 'bot'
+                              ? t('table.net.seatBot')
+                              : t('table.people.free')}
+                        {guest && p?.id === guest.you.id ? ` · ${t('table.people.you')}` : ''}
+                      </span>
+                    </li>
+                  )
+                })}
+                {peopleNow
+                  .filter((p) => typeof p.role !== 'number')
+                  .map((p) => (
+                    <li key={p.id} style={{ '--seat': p.color } as React.CSSProperties}>
+                      <span className={p.online ? 'table-net-on' : 'table-net-off'}>●</span>
+                      <span className="table-score-seat">{p.name}</span>
+                      <span className="muted">
+                        {t(roleKey(p.role))}
+                        {p.online ? '' : ` (${t('table.net.offline')})`}
+                        {guest && p.id === guest.you.id ? ` · ${t('table.people.you')}` : ''}
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            )}
             {sideTab === 'keys' && (
               <>
-                <p className="table-help muted">{t('table.help')}</p>
+                <TableKeys />
                 {!guest && (
                   <p className="table-help muted">{t('table.seed', { seed: game.seed })}</p>
                 )}

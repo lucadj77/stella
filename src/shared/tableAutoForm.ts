@@ -23,6 +23,11 @@ export const LINE_KINDS: LineKind[] = [
   'deal',
   'move',
   'flip',
+  'rotate',
+  'lock',
+  'unlock',
+  'raise',
+  'lower',
   'shuffle',
   'counter',
   'roll',
@@ -60,6 +65,10 @@ export interface LineForm {
   each?: boolean
   /** counter: +n, -n o =n */
   delta?: string
+  /** if placed: da quando (manca = dall'inizio del passo) */
+  since?: AutoCond['since']
+  /** lock, rotate…: i filtri dei pezzi, come scritti (`set="Sponsor" face=up`) */
+  filters?: string
 }
 
 /** Un modulo vuoto per un tipo di riga */
@@ -103,6 +112,7 @@ export function lineForm(line: string): LineForm | null {
       cmp: c.cmp,
       value: c.value,
       ...(c.expr !== undefined ? { expr: c.expr } : {}),
+      ...(c.since ? { since: c.since } : {}),
       ...(c.label !== undefined ? { name: c.label } : {})
     }
   }
@@ -116,6 +126,12 @@ export function lineForm(line: string): LineForm | null {
   if (st.opts.to) f.to = st.opts.to
   if (st.opts.reshuffle) f.reshuffle = st.opts.reshuffle
   if (st.opts.each === 'yes') f.each = true
+  if (['lock', 'unlock', 'rotate', 'raise', 'lower'].includes(st.verb)) {
+    const fl = Object.entries(st.opts)
+      .filter(([k]) => k !== 'each')
+      .map(([k, v]) => `${k}=${/[\s"]/.test(v) ? q(v) : v}`)
+    if (fl.length) f.filters = fl.join(' ')
+  }
   if (st.n) f.n = st.n
   if (st.verb === 'counter') f.delta = st.text
   else if (st.text !== undefined) f.name = st.text
@@ -146,8 +162,14 @@ export function formLine(f: LineForm): string {
     case 'if':
       parts.push('if', f.subject ?? 'round')
       if (f.subject && COND_REF.includes(f.subject)) parts.push(at(f.ref) || '@')
-      if (f.subject === 'score' && f.name) parts.push(q(f.name))
-      if (f.subject !== 'empty') parts.push(f.cmp ?? '>', f.expr ?? String(f.value ?? 0))
+      if (f.subject === 'placed' && f.since) parts.push(`since=${f.since}`)
+      if ((f.subject === 'score' || f.subject === 'variant') && f.name) parts.push(q(f.name))
+      // `if variant "X"` basta da solo: vale se è scelta
+      if (
+        f.subject !== 'empty' &&
+        !(f.subject === 'variant' && (f.cmp ?? '>') === '>' && !f.expr && !f.value)
+      )
+        parts.push(f.cmp ?? '>', f.expr ?? String(f.value ?? 0))
       break
     case 'refill':
       parts.push('refill', at(f.ref) || '@')
@@ -175,6 +197,20 @@ export function formLine(f: LineForm): string {
     case 'shuffle':
     case 'roll':
       parts.push(f.kind, at(f.ref) || '@')
+      break
+    case 'lock':
+    case 'unlock':
+    case 'raise':
+    case 'lower':
+      parts.push(f.kind, at(f.ref) || '@')
+      if (f.each) parts.push('each')
+      if (f.filters) parts.push(f.filters)
+      break
+    case 'rotate':
+      parts.push('rotate', at(f.ref) || '@')
+      if (f.name && f.name !== '90' && /^-?\d+$/.test(f.name)) parts.push(f.name)
+      if (f.each) parts.push('each')
+      if (f.filters) parts.push(f.filters)
       break
     case 'counter':
       parts.push('counter', at(f.ref) || '@', /^[+=-]?\d+$/.test(f.delta ?? '') ? f.delta! : '+1')

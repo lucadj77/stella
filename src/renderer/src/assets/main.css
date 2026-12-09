@@ -11106,6 +11106,23 @@ button.wide {
   stroke-dasharray: none;
 }
 
+/* un elemento che vale solo in alcuni casi delle varianti */
+.table-edit-handle.cond {
+  fill: rgb(217 130 43 / 8%);
+  stroke: #d9822b;
+  stroke-dasharray: 4 3;
+}
+
+.table-edit-handle.cond.active {
+  fill: rgb(217 130 43 / 16%);
+}
+
+.table-edit-cond {
+  fill: #b5651d;
+  font-weight: 600;
+  pointer-events: none;
+}
+
 .table-edit-cell {
   fill: transparent;
   stroke: rgb(47 111 222 / 50%);
@@ -11227,6 +11244,49 @@ button.wide {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.table-view-as {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-left: 1px solid var(--border, #ccc);
+  white-space: nowrap;
+}
+
+.table-variant-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.table-variant-row input:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.table-only-if {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.table-edit-ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.table-edit-ctx.on select {
+  border-color: #d9822b;
+  box-shadow: 0 0 0 1px #d9822b;
 }
 
 .table-stage svg.panning {
@@ -13039,4 +13099,101 @@ body:has(.table-view) #root > * {
 }
 .table-edit-more > * + * {
   margin-top: 8px;
+}
+
+.table-variant {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--bg-alt, rgba(127, 127, 127, 0.15));
+  white-space: nowrap;
+}
+
+/* scheda Tasti del tavolo: gruppi con i tasti a sinistra e cosa fanno a destra */
+.table-keys section + section {
+  margin-top: 12px;
+}
+.table-keys h4 {
+  margin: 0 0 6px;
+  font-size: 0.85em;
+  text-transform: none;
+  color: var(--muted, #888);
+}
+.table-keys dl {
+  margin: 0;
+}
+.table-keys dl > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 40%) 1fr;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9em;
+}
+.table-keys dt {
+  margin: 0;
+}
+.table-keys dd {
+  margin: 0;
+}
+.table-keys kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.table-keys em {
+  font-style: normal;
+  color: var(--muted, #888);
+}
+/* scheda Persone: quante sono collegate */
+.table-side-count {
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--hover, rgba(127, 127, 127, 0.2));
+  font-size: 0.85em;
+}
+
+/* Spazio tenuto: trascinando si sposta il tavolo */
+.table-view.space-pan svg {
+  cursor: grab;
+}
+
+/* «Solo se…» a voci: una riga per condizione, poi «Aggiungi una condizione…» */
+.table-cond {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 220px;
+}
+.table-cond-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.table-cond-remove {
+  padding: 0 6px;
+  border-color: transparent;
+  background: none;
+}
+.table-cond-add {
+  align-self: flex-start;
+}
+
+/* nelle righe delle automazioni le opzioni (spunte, «se finisce rimescola») restano staccate */
+.table-flow-fields > .table-edit-check,
+.table-flow-fields > .table-flow-opt {
+  margin-left: 10px;
+}
+.table-flow-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }

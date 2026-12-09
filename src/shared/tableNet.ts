@@ -29,6 +29,8 @@ export interface NetGame {
   /** Il tavolo del progetto (nome in tables/) */
   table: string
   players: number
+  /** Le varianti scelte (righe `variant` del tavolo) */
+  picks?: Record<string, string | boolean>
   seats: { name: string; color: string }[]
   /** I colori fra cui sceglie chi entra (li decide l'amministratore) */
   palette?: string[]

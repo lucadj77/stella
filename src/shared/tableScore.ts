@@ -119,6 +119,22 @@ function units(p: TablePiece, filters: Filter[], world: ScoreWorld): TableCard[]
   )
 }
 
+/**
+ * Un pezzo passa i filtri (tag=, set=, face=, shape=, color=, colonna=valore)? Per un mazzo basta
+ * una carta che li passi
+ */
+export function pieceMatches(
+  p: TablePiece,
+  filters: Record<string, string>,
+  world: Pick<ScoreWorld, 'field' | 'tags'>
+): boolean {
+  const list = Object.entries(filters).map(([key, value]) => ({ key: key.toLowerCase(), value }))
+  if (!list.length) return true
+  // una riserva vuota conta come una sua unità, per i filtri
+  const q = p.kind === 'supply' && !p.count ? { ...p, count: 1 } : p
+  return units(q, list, world as ScoreWorld).length > 0
+}
+
 /** Gli argomenti di COUNT(…)/SUM(…): separati da , o ;, i testi tra virgolette restano interi */
 function splitArgs(src: string): string[] {
   const out: string[] = []

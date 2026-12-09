@@ -166,6 +166,56 @@ describe('running automations', () => {
       'hand:0:Hand'
     ])
   })
+  it('checks the variants chosen for the game', () => {
+    const s: TableState = { nextId: 10, pieces: [], players: 2 }
+    const w: AutoWorld = { ...world, variant: (n) => n === 'Esperta' }
+    expect(runAutomation(auto(['if variant "Esperta"', 'log "x"']), s, w, 0)).not.toBeNull()
+    expect(runAutomation(auto(['if variant "Base"', 'log "x"']), s, w, 0)).toBeNull()
+    expect(runAutomation(auto(['if variant "Base" = 0', 'log "x"']), s, w, 0)).not.toBeNull()
+    expect(parseAutoLine(newAutomation('x'), 'if variant')).toBe(false)
+  })
+  it('locks, rotates and unlocks every piece of a place', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [card('a', 0, 0, [1]), card('b', 20, 0, [2]), card('far', 300, 0, [3])]
+    }
+    const locked = play(s, runAutomation(auto(['lock @market', 'rotate @market -90']), s, world, 0))
+    const row = (id: string): TablePiece => locked.pieces.find((p) => p.id === id)!
+    expect(['a', 'b', 'far'].map((id) => [id, !!row(id).locked, row(id).rotate])).toEqual([
+      ['a', true, 270],
+      ['b', true, 270],
+      ['far', false, 0]
+    ])
+    const open = play(locked, runAutomation(auto(['unlock @market']), locked, world, 0))
+    expect(open.pieces.every((p) => !p.locked)).toBe(true)
+  })
+  it('locks only the pieces that pass the filters, anywhere on the table', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [
+        card('a', 0, 0, [1], { faceUp: true }),
+        card('b', 20, 0, [2]),
+        card('far', 300, 0, [1], { faceUp: true })
+      ]
+    }
+    const w: AutoWorld = {
+      ...world,
+      pieces: {
+        areas: () => [],
+        field: (c, col) => (col === 'tipo' ? (c.row === 1 ? 'Sponsor' : 'Altro') : undefined),
+        tags: () => []
+      }
+    }
+    const locked = (lines: string[]): string[] =>
+      play(s, runAutomation(auto(lines), s, w, 0))
+        .pieces.filter((p) => p.locked)
+        .map((p) => p.id)
+        .sort()
+    expect(locked(['lock @market tipo=Sponsor'])).toEqual(['a'])
+    expect(locked(['lock @table tipo=Sponsor'])).toEqual(['a', 'far'])
+    expect(locked(['lock @table face=down'])).toEqual(['b'])
+    expect(locked(['lock @table tipo="Sponsor"'])).toEqual(['a', 'far'])
+  })
   it('replays the automation as one action', () => {
     const s: TableState = { nextId: 10, pieces: [card('d', 80, 0, [1, 2, 3, 4], { name: 'deck' })] }
     const run = runAutomation(auto(['refill @market from=@deck']), s, world, 0)!
@@ -344,7 +394,17 @@ describe('seat placeholders', () => {
       nextId: 2,
       players: 3,
       flow,
-      turn: { round: 4, phase: 0, step: 1, active: 0, first: 0, played: [], passed: [], done: [], ended: false }
+      turn: {
+        round: 4,
+        phase: 0,
+        step: 1,
+        active: 0,
+        first: 0,
+        played: [],
+        passed: [],
+        done: [],
+        ended: false
+      }
     } as TableState
     const w: AutoWorld = {
       ...world,
@@ -395,6 +455,40 @@ describe('placed', () => {
   })
 })
 
+describe('placed since', () => {
+  it('counts the cards placed since the turn began, across steps', async () => {
+    const { blockedBy } = await import('../tableAuto')
+    const f: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: '',
+      maxRounds: null,
+      phases: [{ name: 'Gioco', mode: 'turn', steps: ['Prendi', 'Gioca'] }]
+    }
+    const step = auto(['on step.end', 'if placed @market != 1', 'block "x"'])
+    const turn = auto(['on step.end', 'if placed @market since=turn != 1', 'block "x"'])
+    expect(turn.conds[0].since).toBe('turn')
+    const ev = [{ kind: 'step.end' as const, seat: 0 }]
+    const act = (s: TableState, b: Record<string, unknown>): TableState =>
+      applyAction(s, { n: 0, at: '', by: '', id: '', ...b } as TableAction)
+    let s: TableState = {
+      nextId: 5,
+      pieces: [card('b', 200, 0, [2], { faceUp: true })],
+      flow: f,
+      players: 2
+    }
+    s = act(s, { type: 'turn', op: 'start', first: 0 })
+    // the card goes into the market in the first step
+    s = act(s, { type: 'move', id: 'b', x: 20, y: 0 })
+    s = act(s, { type: 'turn', op: 'step' })
+    expect(blockedBy([step], ev, s, world)).toBe('x')
+    expect(blockedBy([turn], ev, s, world)).toBeNull()
+    const game = auto(['on step.end', 'if placed @market since=game != 1', 'block "x"'])
+    expect(blockedBy([game], ev, s, world)).toBeNull()
+  })
+})
+
 describe('calculated values in conditions', () => {
   it('compares with a calculation using the round', async () => {
     const { blockedBy } = await import('../tableAuto')
@@ -414,7 +508,15 @@ describe('calculated values in conditions', () => {
       flow: f,
       players: 1
     }
-    s = applyAction(s, { n: 0, at: '', by: '', id: '', type: 'turn', op: 'start', first: 0 } as TableAction)
+    s = applyAction(s, {
+      n: 0,
+      at: '',
+      by: '',
+      id: '',
+      type: 'turn',
+      op: 'start',
+      first: 0
+    } as TableAction)
     const ev = [{ kind: 'step.end' as const, seat: 0 }]
     expect(blockedBy([a], ev, s, world)).toBe('Play a card')
     s = applyAction(s, { n: 0, at: '', by: '', type: 'move', id: 'b', x: 20, y: 0 })

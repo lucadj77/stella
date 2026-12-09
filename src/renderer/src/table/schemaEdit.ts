@@ -10,9 +10,12 @@ import {
   anyRule,
   BUTTON_SIZE,
   type AreaKind,
+  areaElementLines,
+  type ElementKind,
   type TableArea,
   type TableSchema
 } from '../../../shared/tableSchema'
+import { andCondition, hasTerm, lineKey } from '../../../shared/tableVariants'
 import { setupView } from '../render/setupGeometry'
 import { gridCells, pieceSize, resolveCard, TABLE_FONT, tokenInit } from './start'
 
@@ -21,6 +24,37 @@ export interface ElementRef {
   area: number
   kind: 'item' | 'grid' | 'supply' | 'bag' | 'token' | 'snap' | 'button'
   index: number
+}
+
+/**
+ * Un elemento dello schema con la sua condizione delle varianti («Solo se…»): il testo di una riga
+ * `when` senza la parola (es. `players = 2 "Esperta"`), null = vale sempre, assente = come nel file
+ */
+export type Conditional = { onlyIf?: string | null; uid?: number }
+
+/** L'oggetto di un elemento in un'area */
+export function elementObject(
+  a: TableArea,
+  kind: ElementKind,
+  index: number
+): Conditional | undefined {
+  const list: unknown[] | undefined =
+    kind === 'hand'
+      ? a.hands
+      : kind === 'item'
+        ? a.setup.items
+        : kind === 'grid'
+          ? a.grids
+          : kind === 'supply'
+            ? a.supplies
+            : kind === 'bag'
+              ? a.bags
+              : kind === 'token'
+                ? a.tokens
+                : kind === 'button'
+                  ? a.buttons
+                  : a.snaps
+  return list?.[index] as Conditional | undefined
 }
 
 export const sameRef = (a: ElementRef | null, b: ElementRef | null): boolean =>
@@ -427,4 +461,77 @@ export function pasteElement(
   const list = lists[clip.kind]
   list.push(shift(data))
   return { schema: next, ref: { area, kind: clip.kind, index: list.length - 1 } }
+}
+
+const KINDS: ElementKind[] = ['item', 'grid', 'supply', 'bag', 'token', 'snap', 'button', 'hand']
+
+const listOf = (a: TableArea, kind: ElementKind): Conditional[] =>
+  (kind === 'hand'
+    ? a.hands
+    : kind === 'item'
+      ? a.setup.items
+      : kind === 'grid'
+        ? a.grids
+        : kind === 'supply'
+          ? a.supplies
+          : kind === 'bag'
+            ? a.bags
+            : kind === 'token'
+              ? a.tokens
+              : kind === 'button'
+                ? (a.buttons ??= [])
+                : a.snaps) as Conditional[]
+
+/** Dà a ogni elemento un numero che resta uguale mentre lo si modifica */
+export function markElements(s: TableSchema): void {
+  let n = 1
+  for (const a of s.areas) for (const k of KINDS) for (const o of listOf(a, k)) o.uid = n++
+}
+
+/**
+ * Le modifiche fatte «dentro» un caso (una voce, un interruttore, un numero di giocatori): un
+ * elemento comune cambiato o tolto resta com'era per gli altri casi (condizione opposta) e la sua
+ * versione nuova vale solo in quel caso; gli elementi nuovi valgono solo in quel caso
+ */
+export function splitForContext(
+  orig: TableSchema,
+  cur: TableSchema,
+  ctx: string,
+  neg: string
+): TableSchema {
+  const out = draft(cur)
+  const lineOf = (a: TableArea): Map<string, string> =>
+    new Map(areaElementLines(a).map((e) => [`${e.kind}:${e.index}`, e.line]))
+  orig.areas.forEach((oa, ai) => {
+    const ca = out.areas[ai]
+    if (!ca) return
+    const oLines = lineOf(oa)
+    const cLines = lineOf(ca)
+    for (const kind of KINDS) {
+      const olist = listOf(oa, kind)
+      const clist = listOf(ca, kind)
+      // i nuovi: solo in questo caso
+      for (const c of clist) if (c.uid === undefined && c.onlyIf === undefined) c.onlyIf = ctx
+      olist.forEach((o, oi) => {
+        if (o.uid === undefined || hasTerm(o.onlyIf, ctx)) return
+        const ci = clist.findIndex((c) => c.uid === o.uid)
+        const changed =
+          ci < 0 ||
+          lineKey(oLines.get(`${kind}:${oi}`) ?? '') !== lineKey(cLines.get(`${kind}:${ci}`) ?? '')
+        if (!changed) return
+        if (ci >= 0) clist[ci].onlyIf = andCondition(o.onlyIf, ctx)
+        // la versione di prima, per gli altri casi
+        const copy = structuredClone(o)
+        delete copy.uid
+        copy.onlyIf = andCondition(o.onlyIf, neg)
+        if (kind === 'item') {
+          const extra = oa.extras[oi]
+          ca.extras[clist.length] = extra ? structuredClone(extra) : {}
+          if (!extra) delete ca.extras[clist.length]
+        }
+        clist.push(copy)
+      })
+    }
+  })
+  return out
 }
