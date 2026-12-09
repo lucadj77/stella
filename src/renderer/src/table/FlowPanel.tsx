@@ -105,7 +105,7 @@ export default function FlowPanel({
   /** I set del progetto con le colonne dei loro fogli, per il costruttore delle formule */
   sets?: { name: string; columns: string[] }[]
   /** Quale parte mostrare; senza, tutte */
-  part?: 'turns' | 'autos' | 'scores'
+  part?: 'turns' | 'autos' | 'scores' | 'summary'
 }): React.JSX.Element {
   const { t } = useI18n()
   const edit = (f: (d: TableSchema) => void): void => {
@@ -696,44 +696,60 @@ export default function FlowPanel({
     )
   }
 
+  /** Un'automazione da modificare: nome, righe, + riga (anche nel riepilogo, dove serve) */
+  const autoEditor = (a: (typeof autos)[number], i: number, key?: string): React.ReactNode => (
+    <details key={key ?? i} className="table-flow-auto">
+      <summary>
+        {a.name}
+        {key !== undefined && (
+          <span className="muted table-flow-brief">
+            {' '}
+            {[
+              ...a.lines.filter((l) => /^(if|ask)\b/.test(l.trim())),
+              ...a.lines
+                .filter((l) => !/^(on|if|ask)\b/.test(l.trim()))
+                .map((l) => l.trim().split(/\s+/)[0])
+            ].join(' · ')}
+          </span>
+        )}
+      </summary>
+      <div className="table-edit-row">
+        <Text
+          value={a.name}
+          onCommit={(v) =>
+            v.trim() &&
+            edit((d) => {
+              const old = d.automations![i].name
+              d.automations![i].name = v.trim()
+              // i pulsanti che la eseguono la seguono
+              for (const x of d.areas)
+                for (const b of x.buttons ?? []) if (b.run === old) b.run = v.trim()
+            })
+          }
+        />
+        <button
+          className="danger"
+          onClick={() => edit((d) => d.automations!.splice(i, 1))}
+          title={t('table.flow.remove')}
+        >
+          ✕
+        </button>
+      </div>
+      <ol className="table-flow-lines">{a.lines.map((l, k) => lineEditor(i, k, l))}</ol>
+      <button
+        onClick={() =>
+          editLines(i, (l) => l.push(formLine({ ...blankForm('message'), name: '…' })))
+        }
+      >
+        + {t('table.flow.line')}
+      </button>
+    </details>
+  )
+
   const autosPart = (
     <section className="table-edit-section">
       <h4>{t('table.flow.automations')}</h4>
-      {autos.map((a, i) => (
-        <details key={i} className="table-flow-auto">
-          <summary>{a.name}</summary>
-          <div className="table-edit-row">
-            <Text
-              value={a.name}
-              onCommit={(v) =>
-                v.trim() &&
-                edit((d) => {
-                  const old = d.automations![i].name
-                  d.automations![i].name = v.trim()
-                  // i pulsanti che la eseguono la seguono
-                  for (const x of d.areas)
-                    for (const b of x.buttons ?? []) if (b.run === old) b.run = v.trim()
-                })
-              }
-            />
-            <button
-              className="danger"
-              onClick={() => edit((d) => d.automations!.splice(i, 1))}
-              title={t('table.flow.remove')}
-            >
-              ✕
-            </button>
-          </div>
-          <ol className="table-flow-lines">{a.lines.map((l, k) => lineEditor(i, k, l))}</ol>
-          <button
-            onClick={() =>
-              editLines(i, (l) => l.push(formLine({ ...blankForm('message'), name: '…' })))
-            }
-          >
-            + {t('table.flow.line')}
-          </button>
-        </details>
-      ))}
+      {autos.map((a, i) => autoEditor(a, i))}
       <button
         onClick={() =>
           edit((d) => {
@@ -749,6 +765,196 @@ export default function FlowPanel({
         + {t('table.flow.automation')}
       </button>
       <p className="muted table-help">{t('table.flow.help')}</p>
+    </section>
+  )
+
+  // ——— riepilogo: cosa succede, dall'apertura del tavolo alla fine, con le automazioni ———
+  /** Le automazioni che scattano in un momento (con quel nome di fase/passo, o con tutti) */
+  const autosAt = (kind: string, name?: string): number[] =>
+    autos
+      .map((a, i) => ({ a, i }))
+      .filter(({ a }) =>
+        a.on.some(
+          (o) => o.kind === kind && (o.name === undefined || name === undefined || o.name === name)
+        )
+      )
+      .map(({ i }) => i)
+  const moment = (label: string, kind: string, name?: string): React.ReactNode => {
+    const list = autosAt(kind, name)
+    return (
+      <li
+        key={`${kind}:${name ?? ''}`}
+        className={`table-flow-moment${list.length ? '' : ' table-flow-none'}`}
+      >
+        <div className="table-flow-moment-label">
+          {label}
+          {!list.length && <span className="muted"> — {t('table.flow.sum.nothing')}</span>}
+        </div>
+        {list.map((i) => autoEditor(autos[i], i, `${kind}:${name ?? ''}:${i}`))}
+      </li>
+    )
+  }
+  // una sola fase senza nome: non è una fase da mostrare, solo i turni
+  const phases =
+    flow?.phases.length && (flow.phases.length > 1 || flow.phases[0].name) ? flow.phases : null
+  const roundLabel = flow?.roundLabel || t('table.flow.sum.round')
+  const placeAutos = autos
+    .map((a, i) => ({ a, i }))
+    .filter(({ a }) => a.on.some((o) => PLACE_TRIGGERS.includes(o.kind)))
+  const buttonAutos = autos
+    .map((a, i) => ({ a, i }))
+    .filter(({ a }) => !a.on.length || a.on.some((o) => o.kind === 'button'))
+  const prepLines = schema.areas.flatMap((a) => [
+    ...a.setup.items
+      .filter((it) => it.kind === 'deck')
+      .map((it) =>
+        t('table.flow.sum.deck', {
+          name: it.label || it.name || decodeURIComponent(it.card.split(/[/?]/)[0]),
+          area: a.label || a.kind
+        })
+      ),
+    ...a.hands
+      .filter((h) => h.deals?.length)
+      .map((h) =>
+        [
+          t('table.flow.sum.hand', {
+            name: h.name,
+            cards: (h.deals ?? [])
+              .map((d) => `${d.count} ${t('table.flow.from')} ${d.from}`)
+              .join(', ')
+          }),
+          (h as { onlyIf?: string | null }).onlyIf
+            ? ` (${t('table.variants.onlyIf')} ${(h as { onlyIf?: string | null }).onlyIf})`
+            : ''
+        ].join('')
+      )
+  ])
+  const summaryPart = (
+    <section className="table-edit-section table-flow-summary">
+      <h4>{t('table.flow.sum.open')}</h4>
+      <ul className="table-flow-prep">
+        {prepLines.length ? (
+          prepLines.map((l, k) => <li key={k}>{l}</li>)
+        ) : (
+          <li className="muted">{t('table.flow.sum.nothing')}</li>
+        )}
+      </ul>
+      {!flow ? (
+        <p className="muted">{t('table.flow.sum.noTurns')}</p>
+      ) : (
+        <ol className="table-flow-timeline">
+          {moment(t('table.flow.sum.gameStart'), 'game.start')}
+          <li className="table-flow-block">
+            <div className="table-flow-block-label">
+              {t('table.flow.sum.roundBlock', {
+                label: roundLabel,
+                max: flow.maxRounds ? String(flow.maxRounds) : '∞'
+              })}
+            </div>
+            <ol>
+              {moment(t('table.flow.sum.start', { what: roundLabel }), 'round.start')}
+              {(
+                phases ??
+                flow.phases
+                  .slice(0, 1)
+                  .concat(
+                    flow.phases.length ? [] : [{ name: '', mode: 'turn' as const, steps: [] }]
+                  )
+              ).map((ph, k) => {
+                const named = ph.name || undefined
+                const inner = (
+                  <>
+                    {ph.mode === 'turn' ? (
+                      <li className="table-flow-block">
+                        <div className="table-flow-block-label">
+                          {t('table.flow.sum.turnBlock', {
+                            order: t(`table.flow.sum.order.${flow.order}`)
+                          })}
+                        </div>
+                        <ol>
+                          {moment(t('table.flow.sum.turnStart'), 'turn.start')}
+                          {ph.steps.map((st) => (
+                            <li key={st} className="table-flow-block">
+                              <div className="table-flow-block-label">
+                                {t('table.flow.sum.step', { name: st })}
+                              </div>
+                              <ol>
+                                {moment(t('table.flow.sum.stepStart'), 'step.start', st)}
+                                {moment(t('table.flow.sum.stepEnd'), 'step.end', st)}
+                              </ol>
+                            </li>
+                          ))}
+                          {moment(t('table.flow.sum.turnEnd'), 'turn.end')}
+                        </ol>
+                      </li>
+                    ) : (
+                      <li className="muted">{t(`table.flow.sum.mode.${ph.mode}`)}</li>
+                    )}
+                  </>
+                )
+                return phases ? (
+                  <li key={k} className="table-flow-block">
+                    <div className="table-flow-block-label">
+                      {t('table.flow.sum.phase', { name: ph.name || String(k + 1) })}
+                    </div>
+                    <ol>
+                      {moment(t('table.flow.sum.phaseStart'), 'phase.start', named)}
+                      {inner}
+                      {moment(t('table.flow.sum.phaseEnd'), 'phase.end', named)}
+                    </ol>
+                  </li>
+                ) : (
+                  <span key={k}>{inner}</span>
+                )
+              })}
+              {moment(t('table.flow.sum.end', { what: roundLabel }), 'round.end')}
+            </ol>
+          </li>
+          {moment(
+            flow.maxRounds
+              ? t('table.flow.sum.gameEndMax', { n: String(flow.maxRounds), what: roundLabel })
+              : t('table.flow.sum.gameEnd'),
+            'game.end'
+          )}
+        </ol>
+      )}
+      <h4>{t('table.flow.sum.anytime')}</h4>
+      {placeAutos.length ? (
+        placeAutos.map(({ a, i }) => (
+          <div key={i}>
+            <div className="table-flow-moment-label">
+              {a.on
+                .filter((o) => PLACE_TRIGGERS.includes(o.kind))
+                .map(
+                  (o) =>
+                    `${t(`table.flow.trigger.${o.kind as 'enter' | 'leave' | 'counter' | 'deck.empty'}`)} ${o.ref ?? ''}`
+                )
+                .join(' · ')}
+            </div>
+            {autoEditor(a, i, `place:${i}`)}
+          </div>
+        ))
+      ) : (
+        <p className="muted">{t('table.flow.sum.nothing')}</p>
+      )}
+      <h4>{t('table.flow.sum.buttons')}</h4>
+      {buttonAutos.length ? (
+        buttonAutos.map(({ a, i }) => {
+          const by = schema.areas.flatMap((x) => (x.buttons ?? []).filter((b) => b.run === a.name))
+          return (
+            <div key={i}>
+              <div className="table-flow-moment-label">
+                {by.length
+                  ? by.map((b) => `“${b.label}”`).join(', ')
+                  : t('table.flow.sum.noButton')}
+              </div>
+              {autoEditor(a, i, `button:${i}`)}
+            </div>
+          )
+        })
+      ) : (
+        <p className="muted">{t('table.flow.sum.nothing')}</p>
+      )}
     </section>
   )
 
@@ -877,6 +1083,7 @@ export default function FlowPanel({
       {(!part || part === 'turns') && turnsPart}
       {(!part || part === 'autos') && autosPart}
       {(!part || part === 'scores') && scoresPart}
+      {part === 'summary' && summaryPart}
     </>
   )
 }

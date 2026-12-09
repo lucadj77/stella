@@ -13209,3 +13209,48 @@ body:has(.table-view) #root > * {
   gap: 4px;
   white-space: nowrap;
 }
+
+/* Riepilogo del flusso: una linea del tempo, a blocchi annidati (round, fase, turno, passo) */
+.table-flow-timeline,
+.table-flow-timeline ol,
+.table-flow-prep {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.table-flow-prep {
+  margin-bottom: 10px;
+  font-size: 0.9em;
+}
+.table-flow-prep li::before {
+  content: '• ';
+  color: var(--muted, #888);
+}
+.table-flow-block {
+  margin: 6px 0;
+}
+.table-flow-block > ol {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+}
+.table-flow-block-label {
+  font-weight: 600;
+}
+.table-flow-moment {
+  margin: 4px 0;
+}
+.table-flow-moment-label {
+  font-size: 0.9em;
+  color: var(--muted, #888);
+}
+.table-flow-none .table-flow-moment-label {
+  opacity: 0.75;
+}
+.table-flow-moment-x {
+  font-size: 0.85em;
+  margin-left: 8px;
+}
+.table-flow-brief {
+  font-size: 0.85em;
+}
