@@ -7,7 +7,15 @@ import type { RefKind } from '../../../shared/model/rename'
 // immagini): chi la mostra, App, si registra qui.
 
 export type ManageTab =
-  'sets' | 'templates' | 'styles' | 'variables' | 'images' | 'documents' | 'notes'
+  | 'sets'
+  | 'templates'
+  | 'styles'
+  | 'variables'
+  | 'images'
+  | 'documents'
+  | 'notes'
+  | 'tables'
+  | 'playtests'
 
 export const MANAGE_TABS: ManageTab[] = [
   'sets',
@@ -16,7 +24,9 @@ export const MANAGE_TABS: ManageTab[] = [
   'variables',
   'images',
   'documents',
-  'notes'
+  'notes',
+  'tables',
+  'playtests'
 ]
 
 /** Le funzioni di App, le stesse della barra laterale e dei suoi menu */
@@ -26,6 +36,12 @@ export interface ManageActions {
   openTemplate(name: string): void
   openDocument(name: string): void
   openNote(name: string): void
+  /** Tavoli di gioco e playtest: le stesse voci dei loro menu nella barra laterale */
+  openTable(name: string): void
+  tableMenu(name: string): MenuItem[]
+  newTable(): void
+  openPlaytest(name: string): void
+  playtestMenu(name: string): MenuItem[]
   setMenu(index: number): MenuItem[]
   templateMenu(name: string): MenuItem[]
   documentMenu(name: string): MenuItem[]

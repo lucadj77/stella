@@ -9,7 +9,9 @@ import {
   DocumentsIcon,
   ImageIcon,
   NotesIcon,
+  PlaytestIcon,
   SetsIcon,
+  TablesIcon,
   StylesIcon,
   TemplateIcon,
   VariablesIcon
@@ -23,7 +25,7 @@ import {
   type ManageActions,
   type ManageTab
 } from './manageTypes'
-import { DocumentsPane, NotesPane, SetsPane, TemplatesPane } from './ProjectPanes'
+import { DocumentsPane, NotesPane, SetsPane, TemplatesPane, TextFilesPane } from './ProjectPanes'
 
 // «Gestisci il progetto»: una scheda per ogni sezione della barra laterale, con tutti gli
 // elementi, dove sono usati, filtri, selezione multipla e azioni. I nomi sono collegamenti che
@@ -36,7 +38,9 @@ const TAB_ICONS: Record<ManageTab, React.ReactNode> = {
   variables: <VariablesIcon />,
   images: <ImageIcon />,
   documents: <DocumentsIcon />,
-  notes: <NotesIcon />
+  notes: <NotesIcon />,
+  tables: <TablesIcon />,
+  playtests: <PlaytestIcon />
 }
 
 export default function ManageDialog({
@@ -79,7 +83,13 @@ export default function ManageDialog({
     onClose()
   }
   // ogni collegamento rimonta la scheda con la voce scelta: `visit` cambia a ogni passaggio
-  const [at, setAt] = useState({ tab: initialTab, focus: initialFocus, visit: 0 })
+  // i playtest se ce ne sono
+  const tabs = MANAGE_TABS.filter((x) => x !== 'playtests' || !!project.playtests?.length)
+  const [at, setAt] = useState({
+    tab: tabs.includes(initialTab) ? initialTab : 'sets',
+    focus: initialFocus,
+    visit: 0
+  })
   const go = (tab: ManageTab, focus?: string): void => {
     storeManageTab(tab)
     setAt((a) => ({ tab, focus, visit: a.visit + 1 }))
@@ -117,7 +127,9 @@ export default function ManageDialog({
     variables: variableNames.length,
     images: project.assets.filter(isImageAsset).length,
     documents: project.documents?.length ?? 0,
-    notes: project.notes?.length ?? 0
+    notes: project.notes?.length ?? 0,
+    tables: project.tables?.length ?? 0,
+    playtests: project.playtests?.length ?? 0
   }
   const common = { project, focus: at.focus, actions }
 
@@ -126,7 +138,7 @@ export default function ManageDialog({
       <ManageNavContext.Provider value={{ go }}>
         <div className="manage-dialog" ref={root}>
           <div className="manage-tabs" role="tablist">
-            {MANAGE_TABS.map((x) => (
+            {tabs.map((x) => (
               <button
                 key={x}
                 role="tab"
@@ -152,6 +164,31 @@ export default function ManageDialog({
             {at.tab === 'sets' && <SetsPane {...common} uses={data.uses} />}
             {at.tab === 'documents' && <DocumentsPane {...common} uses={data.uses} />}
             {at.tab === 'notes' && <NotesPane {...common} />}
+            {at.tab === 'tables' && (
+              <TextFilesPane
+                items={project.tables ?? []}
+                focus={at.focus}
+                hint={t('manage.tables.hint')}
+                empty={t('manage.tables.empty')}
+                onOpen={actions.openTable}
+                menuOf={actions.tableMenu}
+                onNew={actions.newTable}
+                newLabel={t('manage.tables.new')}
+              />
+            )}
+            {at.tab === 'playtests' && (
+              <TextFilesPane
+                items={project.playtests ?? []}
+                focus={at.focus}
+                hint={t('manage.playtests.hint')}
+                empty={t('manage.playtests.empty')}
+                onOpen={actions.openPlaytest}
+                menuOf={(name) => [
+                  { label: t('manage.open'), onClick: () => actions.openPlaytest(name) },
+                  ...actions.playtestMenu(name)
+                ]}
+              />
+            )}
             {at.tab === 'images' && (
               <ImagesPane
                 project={project}

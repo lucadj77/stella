@@ -651,3 +651,105 @@ export function NotesPane({
     </>
   )
 }
+
+/**
+ * Tavoli di gioco e playtest: file di testo del progetto, con le stesse voci del loro menu nella
+ * barra laterale (apri, rinomina, duplica, elimina)
+ */
+export function TextFilesPane({
+  items,
+  focus,
+  hint,
+  empty,
+  onOpen,
+  menuOf,
+  onNew,
+  newLabel
+}: {
+  items: { name: string; text: string }[]
+  focus?: string
+  hint: string
+  empty: string
+  onOpen(name: string): void
+  menuOf(name: string): MenuItem[]
+  onNew?(): void
+  newLabel?: string
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const menu = useContextMenu()
+  const [query, setQuery] = useState('')
+  const text = (n: string): string => items.find((d) => d.name === n)?.text ?? ''
+  const shown = useMemo(
+    () =>
+      fuzzyFilter(
+        items.map((d) => d.name),
+        query,
+        (n) => `${n} ${text(n)}`
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, query]
+  )
+  const sel = useSelection(shown, focus)
+  const single = sel.chosen.length === 1 ? sel.chosen[0] : null
+  /** Le voci del menu come pulsanti, nel pannello a destra */
+  const buttons = (name: string): React.ReactNode =>
+    menuOf(name)
+      .filter((m): m is Exclude<MenuItem, 'sep'> => m !== 'sep' && !!m && 'onClick' in m)
+      .map((m, k) => (
+        <button
+          key={k}
+          className={k === 0 ? 'primary' : m.danger ? 'danger' : ''}
+          onClick={() => m.onClick?.()}
+        >
+          {m.label}
+        </button>
+      ))
+  return (
+    <>
+      <ListPane
+        hint={hint}
+        tools={
+          onNew && newLabel ? (
+            <button className="primary" onClick={onNew}>
+              {newLabel}
+            </button>
+          ) : undefined
+        }
+        query={query}
+        onQuery={setQuery}
+        columns={[
+          { label: t('manage.col.name') },
+          { label: t('manage.col.start'), className: 'manage-value' }
+        ]}
+        rows={shown.map((n) => ({
+          key: n,
+          cells: [
+            <strong key="n">{n}</strong>,
+            <span key="s" className="manage-ellipsis muted">
+              {firstLine(text(n))}
+            </span>
+          ]
+        }))}
+        total={items.length}
+        sel={sel}
+        onOpen={onOpen}
+        onMenu={(e, list) => list.length === 1 && menu.open(e, menuOf(list[0]))}
+        empty={empty}
+        side={
+          single ? (
+            <div className="images-details">
+              <h3 className="manage-title">{single}</h3>
+              <div className="images-actions">{buttons(single)}</div>
+              <p className="manage-excerpt">{text(single).slice(0, 400)}</p>
+            </div>
+          ) : (
+            <p className="muted small">
+              {t(sel.chosen.length ? 'manage.oneAtATime' : 'manage.selectHint')}
+            </p>
+          )
+        }
+      />
+      {menu.node}
+    </>
+  )
+}

@@ -554,9 +554,6 @@ function App(): React.JSX.Element {
   const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
   const [playtestStopping, setPlaytestStopping] = useState(false)
   const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
-  // funzioni lab (tavolo interno): interruttore nascosto ⌥⇧⌘L / Ctrl+Alt+Shift+L
-  const [lab, setLab] = useState(() => localStorage.getItem('stella.lab') === '1')
-  const [labNotice, setLabNotice] = useState<string | null>(null)
   const [tableOpen, setTableOpen] = useState(false)
   /** Il tavolo da aprire, scelto nella colonna a sinistra */
   const [tableStart, setTableStart] = useState<string | null>(null)
@@ -564,11 +561,6 @@ function App(): React.JSX.Element {
     setTableStart(name)
     setTableOpen(true)
   }
-  useEffect(() => {
-    if (!labNotice) return undefined
-    const id = setTimeout(() => setLabNotice(null), 3000)
-    return () => clearTimeout(id)
-  }, [labNotice])
   useEffect(() => {
     if (window.api.isWeb) return undefined
     void window.api.playtestStatus().then(setPlaytest)
@@ -2988,15 +2980,6 @@ function App(): React.JSX.Element {
       saveAll()
       return
     }
-    if (e.code === 'KeyL' && e.altKey && e.shiftKey) {
-      e.preventDefault()
-      const on = !lab
-      localStorage.setItem('stella.lab', on ? '1' : '0')
-      setLab(on)
-      if (!on) setTableOpen(false)
-      setLabNotice(t(on ? 'table.labOn' : 'table.labOff'))
-      return
-    }
     if (e.code === 'KeyE' && !e.altKey && project) {
       e.preventDefault()
       if (e.shiftKey) void repeatExport()
@@ -3313,13 +3296,7 @@ function App(): React.JSX.Element {
     ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
     ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
-    ...(lab
-      ? ([['tables', <TablesIcon key="tables" />, t('sidebar.tables')]] as [
-          string,
-          React.ReactNode,
-          string
-        ][])
-      : []),
+    ['tables', <TablesIcon key="tables" />, t('sidebar.tables')],
     // compare dopo la prima registrazione
     ...(project?.playtests?.length
       ? ([['playtest', <PlaytestIcon key="playtest" />, t('sidebar.playtest')]] as [
@@ -3713,50 +3690,44 @@ function App(): React.JSX.Element {
               </button>
             )}
           </SidebarSection>
-          {lab && (
-            <SidebarSection
-              id="tables"
-              icon={<TablesIcon />}
-              title={t('sidebar.tables')}
-              open={sectionOpen('tables')}
-              onToggle={(open) => toggleSection('tables', open)}
-              actions={
-                <button
-                  className="icon-btn"
-                  title={t('tables.new')}
-                  onClick={() => void newTable()}
-                >
-                  +
-                </button>
-              }
-            >
-              <ul>
-                {(project.tables ?? []).map((d) => (
-                  <li key={d.name}>
-                    <button
-                      title={t('tables.openHint')}
-                      onClick={() => openTable(d.name)}
-                      onContextMenu={(e) => contextMenu.open(e, tableMenu(d.name))}
-                    >
-                      <span>{d.name}</span>
-                    </button>
-                    <button
-                      className="icon-btn item-dup"
-                      title={t('app.more')}
-                      onClick={(e) => contextMenu.open(e, tableMenu(d.name))}
-                    >
-                      ⋯
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {!project.tables?.length && (
-                <button className="sidebar-add" onClick={() => void newTable()}>
-                  {t('tables.add')}
-                </button>
-              )}
-            </SidebarSection>
-          )}
+          <SidebarSection
+            id="tables"
+            icon={<TablesIcon />}
+            title={t('sidebar.tables')}
+            open={sectionOpen('tables')}
+            onToggle={(open) => toggleSection('tables', open)}
+            actions={
+              <button className="icon-btn" title={t('tables.new')} onClick={() => void newTable()}>
+                +
+              </button>
+            }
+          >
+            <ul>
+              {(project.tables ?? []).map((d) => (
+                <li key={d.name}>
+                  <button
+                    title={t('tables.openHint')}
+                    onClick={() => openTable(d.name)}
+                    onContextMenu={(e) => contextMenu.open(e, tableMenu(d.name))}
+                  >
+                    <span>{d.name}</span>
+                  </button>
+                  <button
+                    className="icon-btn item-dup"
+                    title={t('app.more')}
+                    onClick={(e) => contextMenu.open(e, tableMenu(d.name))}
+                  >
+                    ⋯
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!project.tables?.length && (
+              <button className="sidebar-add" onClick={() => void newTable()}>
+                {t('tables.add')}
+              </button>
+            )}
+          </SidebarSection>
           {!!project.playtests?.length && (
             <SidebarSection
               id="playtest"
@@ -3935,6 +3906,32 @@ function App(): React.JSX.Element {
       if (openNote && openNote !== name) flushNote(openNote)
       setOpenNote(name)
     },
+    openTable: (name) => {
+      setManaging(null)
+      openTable(name)
+    },
+    // «Apri» chiude prima questa finestra; le altre voci (rinomina, duplica, elimina) restano sopra
+    tableMenu: (name) =>
+      tableMenu(name).map((m, k) =>
+        k === 0 && m !== 'sep'
+          ? {
+              ...m,
+              onClick: () => {
+                setManaging(null)
+                m.onClick()
+              }
+            }
+          : m
+      ),
+    newTable: () => {
+      setManaging(null)
+      void newTable()
+    },
+    openPlaytest: (name) => {
+      setManaging(null)
+      setViewingPlaytest(name)
+    },
+    playtestMenu,
     setMenu,
     templateMenu,
     documentMenu,
@@ -4342,7 +4339,6 @@ function App(): React.JSX.Element {
                             }
                           />
                         )}
-                        {labNotice && <div className="banner info lab-notice">{labNotice}</div>}
                         {viewingPlaytest && project && (
                           <PlaytestView
                             name={viewingPlaytest}
@@ -4448,39 +4444,27 @@ function App(): React.JSX.Element {
                               />
                             </span>
                             {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
-                            {lab ? (
-                              <Menu
-                                label={`${t('playtest.button')} ▾`}
-                                title={t('playtest.menuHint')}
-                                items={[
-                                  ...(window.api.isWeb
-                                    ? []
-                                    : [
-                                        {
-                                          label: t('playtest.menu.tts'),
-                                          title: t('playtest.buttonHint'),
-                                          disabled: playtest.recording,
-                                          onClick: () => setPlaytestDialog(true)
-                                        }
-                                      ]),
-                                  {
-                                    label: t('playtest.menu.table'),
-                                    title: t('table.buttonHint'),
-                                    onClick: () => openTable(null)
-                                  }
-                                ]}
-                              />
-                            ) : (
-                              !window.api.isWeb && (
-                                <button
-                                  title={t('playtest.buttonHint')}
-                                  disabled={playtest.recording}
-                                  onClick={() => setPlaytestDialog(true)}
-                                >
-                                  {t('playtest.button')}
-                                </button>
-                              )
-                            )}
+                            <Menu
+                              label={`${t('playtest.button')} ▾`}
+                              title={t('playtest.menuHint')}
+                              items={[
+                                ...(window.api.isWeb
+                                  ? []
+                                  : [
+                                      {
+                                        label: t('playtest.menu.tts'),
+                                        title: t('playtest.buttonHint'),
+                                        disabled: playtest.recording,
+                                        onClick: () => setPlaytestDialog(true)
+                                      }
+                                    ]),
+                                {
+                                  label: t('playtest.menu.table'),
+                                  title: t('table.buttonHint'),
+                                  onClick: () => openTable(null)
+                                }
+                              ]}
+                            />
                             <Menu
                               label={`${t('app.projectMenu')} ▾`}
                               title={t('tip.projectMenu')}

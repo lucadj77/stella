@@ -534,3 +534,82 @@ describe('blocks after a checked end', () => {
     expect(runAutomation(a, s, world, 0, { skipBlocks: true })?.messages).toEqual([])
   })
 })
+
+describe('card fields', () => {
+  it('pays the cost of the card that entered: counter @coins -{card.cost}', async () => {
+    const { placeEvents } = await import('../tableAuto')
+    const coins = { ...card('m', 200, 200, [0]), kind: 'counter', name: 'coins', value: 10 }
+    const w: AutoWorld = {
+      ...world,
+      place: (ref) =>
+        ref === '@coins' ? { kind: 'piece', name: 'coins' } : world.place(ref, null),
+      pieces: {
+        areas: () => [],
+        tags: () => [],
+        field: (c, col) => (col === 'cost' ? String(c.row * 2) : undefined)
+      }
+    }
+    const a = auto(['on enter @market', 'counter @coins -{card.cost}', 'log "Paid {card.cost}"'])
+    const before: TableState = {
+      pieces: [coins, card('c', 300, 300, [3])],
+      nextId: 9
+    } as TableState
+    const after = applyAction(before, { type: 'move', id: 'c', x: 0, y: 0, n: 1, at: '', by: '' })
+    const [ev] = placeEvents([a], before, after, w, 1, 0)
+    expect(ev.card).toEqual({ set: 'S', row: 3 })
+    const run = runAutomation(a, after, w, 0, { card: ev.card })
+    expect(play(after, run).pieces.find((p) => p.id === 'm')!.value).toBe(4)
+    expect(run!.logs).toEqual(['Paid 6'])
+    // senza carta il campo resta com'è e il segnalino non cambia
+    expect(runAutomation(auto(['counter @coins -{card.cost}']), after, w, 0)!.steps).toEqual([])
+    expect(fillText('{card.cost}', after, w, 0)).toBe('{card.cost}')
+  })
+})
+
+describe('filters in conditions', () => {
+  it('if count @area set=meeple > 5 counts only those pieces, generic pieces and supplies too', () => {
+    const area = { x: -10, y: -10, w: 200, h: 200, cx: 90, cy: 90, rotate: 0 }
+    const w: AutoWorld = {
+      ...world,
+      pieces: {
+        areas: (seat) => (seat === 0 ? [area] : []),
+        tags: () => [],
+        field: () => undefined
+      }
+    }
+    const meeple = (id: string, x: number): TablePiece =>
+      ({ ...card(id, x, 0, [1]), cards: [{ set: 'meeple', row: 1 }] }) as TablePiece
+    const s: TableState = {
+      pieces: [
+        meeple('m1', 0),
+        meeple('m2', 20),
+        card('sp', 40, 0, [1, 2, 3]),
+        { ...card('cu', 60, 0, [1]), cards: [{ set: '@cube:red', row: 0 }] },
+        {
+          ...card('su', 80, 0, [1]),
+          kind: 'supply',
+          count: 4,
+          cards: [{ set: '@cube:red', row: 0 }]
+        },
+        { ...card('ct', 100, 0, [0]), kind: 'counter', value: 3 },
+        meeple('far', 500)
+      ],
+      nextId: 9
+    } as TableState
+    const ok = (line: string): boolean => {
+      const a = auto([line])
+      return (
+        runAutomation({ ...a, steps: [{ verb: 'log', text: 'x', opts: {} }] }, s, w, 0) !== null
+      )
+    }
+    expect(ok('if count @area set=meeple = 2')).toBe(true)
+    expect(ok('if count @area set=meeple > 2')).toBe(false)
+    // carte 3 + 2 meeple + cubetto + 4 della riserva; il segnalino no
+    expect(ok('if count @area = 10')).toBe(true)
+    expect(ok('if count @area shape=cube = 5')).toBe(true)
+    expect(ok('if count @table set=meeple = 3')).toBe(true)
+    expect(ok('if count @market set=meeple = 2')).toBe(true)
+    // filtri solo dove contano pezzi
+    expect(parseAutoLine(newAutomation('x'), 'if round set=meeple > 1')).toBe(false)
+  })
+})

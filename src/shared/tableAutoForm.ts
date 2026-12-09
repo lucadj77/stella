@@ -3,6 +3,7 @@
 // Il testo resta il formato salvato: l'editor non fa altro che scriverlo.
 
 import {
+  COUNTER_DELTA,
   PLACE_TRIGGERS,
   newAutomation,
   parseAutoLine,
@@ -113,6 +114,7 @@ export function lineForm(line: string): LineForm | null {
       value: c.value,
       ...(c.expr !== undefined ? { expr: c.expr } : {}),
       ...(c.since ? { since: c.since } : {}),
+      ...(c.filters ? { filters: filterText(c.filters) } : {}),
       ...(c.label !== undefined ? { name: c.label } : {})
     }
   }
@@ -127,16 +129,20 @@ export function lineForm(line: string): LineForm | null {
   if (st.opts.reshuffle) f.reshuffle = st.opts.reshuffle
   if (st.opts.each === 'yes') f.each = true
   if (['lock', 'unlock', 'rotate', 'raise', 'lower'].includes(st.verb)) {
-    const fl = Object.entries(st.opts)
-      .filter(([k]) => k !== 'each')
-      .map(([k, v]) => `${k}=${/[\s"]/.test(v) ? q(v) : v}`)
-    if (fl.length) f.filters = fl.join(' ')
+    const rest = Object.fromEntries(Object.entries(st.opts).filter(([k]) => k !== 'each'))
+    if (Object.keys(rest).length) f.filters = filterText(rest)
   }
   if (st.n) f.n = st.n
   if (st.verb === 'counter') f.delta = st.text
   else if (st.text !== undefined) f.name = st.text
   return f
 }
+
+/** I filtri come si scrivono: set="Nome con spazi" tag=x */
+const filterText = (o: Record<string, string>): string =>
+  Object.entries(o)
+    .map(([k, v]) => `${k}=${/[\s"]/.test(v) ? q(v) : v}`)
+    .join(' ')
 
 const q = (s: string): string => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
 const at = (s: string | undefined): string => {
@@ -163,6 +169,8 @@ export function formLine(f: LineForm): string {
       parts.push('if', f.subject ?? 'round')
       if (f.subject && COND_REF.includes(f.subject)) parts.push(at(f.ref) || '@')
       if (f.subject === 'placed' && f.since) parts.push(`since=${f.since}`)
+      if (f.filters && (f.subject === 'count' || f.subject === 'empty' || f.subject === 'placed'))
+        parts.push(f.filters)
       if ((f.subject === 'score' || f.subject === 'variant') && f.name) parts.push(q(f.name))
       // `if variant "X"` basta da solo (vale se è scelta), e `if empty @x` (ha caselle vuote)
       if (!(
@@ -215,7 +223,7 @@ export function formLine(f: LineForm): string {
       if (f.filters) parts.push(f.filters)
       break
     case 'counter':
-      parts.push('counter', at(f.ref) || '@', /^[+=-]?\d+$/.test(f.delta ?? '') ? f.delta! : '+1')
+      parts.push('counter', at(f.ref) || '@', COUNTER_DELTA.test(f.delta ?? '') ? f.delta! : '+1')
       break
     case 'message':
     case 'block':

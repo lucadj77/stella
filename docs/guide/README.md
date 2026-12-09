@@ -81,12 +81,13 @@ Questions, help and ideas, in English and Italian: the [Stella Game Center Disco
 10. [Generating components](#10-generating-components)
 11. [Exporting](#11-exporting)
 12. [Documents](#12-documents)
-13. [Backup](#13-backup)
-14. [Importing from Tabletop Creator](#14-importing-from-tabletop-creator)
-15. [Working with an AI agent](#15-working-with-an-ai-agent)
-16. [The web version](#16-the-web-version)
-17. [Project files](#17-project-files)
-18. [Keyboard shortcuts](#18-keyboard-shortcuts)
+13. [The game table](#13-the-game-table)
+14. [Backup](#14-backup)
+15. [Importing from Tabletop Creator](#15-importing-from-tabletop-creator)
+16. [Working with an AI agent](#16-working-with-an-ai-agent)
+17. [The web version](#17-the-web-version)
+18. [Project files](#18-project-files)
+19. [Keyboard shortcuts](#19-keyboard-shortcuts)
 
 ## Installing Stella
 
@@ -118,7 +119,7 @@ xattr -dr com.apple.quarantine /Applications/Stella.app
 
 The **portable** version, `Stella-<version>-windows-portable.exe`, doesn't install: it starts with a double-click, also from a USB stick, and keeps its data (recent projects, preferences) in the `Stella data` folder next to the file. It also goes through SmartScreen the first time. It doesn't update itself: when a new version comes out, Stella tells you and opens the page to download it.
 
-On work computers the administrator may block unsigned programs entirely. In that case there's the [web version](#16-the-web-version), which doesn't install.
+On work computers the administrator may block unsigned programs entirely. In that case there's the [web version](#17-the-web-version), which doesn't install.
 
 ### Linux
 
@@ -139,7 +140,7 @@ There are two versions: `x86_64` / `amd64` for PCs with an Intel or AMD processo
 
 On a Chromebook there are two ways, neither tried on a real Chromebook yet:
 
-- the [web version](#16-the-web-version), which runs in Chrome as on any computer, with the limits of the web version;
+- the [web version](#17-the-web-version), which runs in Chrome as on any computer, with the limits of the web version;
 - the Linux version, after turning on the Chromebook's Linux environment: **Settings → About ChromeOS → Linux development environment → Set up** (on Chromebooks managed by a school or a company it may be turned off). To know which file to download, look at the processor in **Settings → About ChromeOS → Additional details**: Intel or AMD means `amd64`, ARM or MediaTek means `arm64`. Then open the downloaded .deb from the **Files** app with a double click, or move it to **Linux files** and in the terminal run `sudo apt install ./Stella-<version>-linux-amd64.deb` (or `-arm64.deb`). Stella appears among the Chromebook's apps. Project folders must be in **Linux files**, or shared with Linux (right-click the folder → **Share with Linux**), otherwise Stella can't see them.
 
 ### Uninstalling
@@ -175,12 +176,12 @@ The first time, when there are no recent projects yet, the screen welcomes you w
 
 - **New project…** creates an empty folder with the structure of a project.
 - **Open project…** opens a folder that contains `stella.json`. Projects created when the app was called Naibi (`naibi.json`) or GameCreator (`gamecreator.json`) open too. It is quicker to drag the project folder onto the screen: it opens at once. Drag the folder of a Tabletop Creator project and Stella offers to import it.
-- **Import…** opens the choice of what to import: a **Stella project** as ZIP ([chapter 3.1](#31-managing-the-project)), a **Tabletop Creator** project ([chapter 14](#14-importing-from-tabletop-creator)), a **nanDECK** game ([chapter 14](#importing-from-nandeck)) or a **Dextrous** project, downloaded in pieces from the web app ([chapter 14](#importing-from-dextrous)).
+- **Import…** opens the choice of what to import: a **Stella project** as ZIP ([chapter 3.1](#31-managing-the-project)), a **Tabletop Creator** project ([chapter 15](#15-importing-from-tabletop-creator)), a **nanDECK** game ([chapter 15](#importing-from-nandeck)) or a **Dextrous** project, downloaded in pieces from the web app ([chapter 15](#importing-from-dextrous)).
 - **Open the example project** opens the project used in this guide and in the videos: three sets (Characters, Items, Market), icons, variables and styles. The first time it is copied into Documents/Stella/Example, where it can be changed freely; after that the copy is opened. In the web version the copy lives in the storage the browser keeps for the site: you change and save it without choosing a folder, but it stays in that browser only.
 - **Double-click the `.stella` file**: when it opens a project, the desktop app writes a file with the project's name and the `.stella` extension in its folder (for example `My_game.stella`). Double-click that file to open the project in Stella. It works with the installed app on Windows (not the portable version), on Mac and with the `.deb` package on Linux (not the AppImage).
 - **Recent projects** shows up to 24 projects, with their first component as thumbnail, or the cover chosen in **Project info…** ([chapter 3](#3-the-project-window)). The × removes a project from the list without deleting the folder.
 
-The ⚙ button at the top right, on every screen, opens the settings: the interface size, the **units** (millimeters, centimeters or inches) for positions, sizes and margins across the app (text stays in points, line widths in mm), the theme (light, dark or the system's), the language (English or Italian) and **AI tools…**, which prepares an AI agent to work on projects ([chapter 15](#15-working-with-an-ai-agent)).
+The ⚙ button at the top right, on every screen, opens the settings: the interface size, the **units** (millimeters, centimeters or inches) for positions, sizes and margins across the app (text stays in points, line widths in mm), the theme (light, dark or the system's), the language (English or Italian) and **AI tools…**, which prepares an AI agent to work on projects ([chapter 16](#16-working-with-an-ai-agent)).
 
 When a new version is out, a strip appears at the top of the window at startup: **What's new** shows what changes, **Update and restart** downloads the new version, installs it and reopens Stella. This works for Stella installed with the setup on Windows, for the AppImage on Linux, and on the Mac for the app in Applications (or another folder you can write to); if there are unsaved changes Stella asks first. The Windows portable version, the .deb package and an app opened from the downloaded disk image have **Download** instead, which opens the page to download it; the same happens if the automatic update fails. **Skip this version** stops showing it, **Remind me later** hides it until the next start.
 
@@ -256,7 +257,7 @@ In the desktop app the same commands are also in the app menu (on the Mac in the
 
 ### 3.1 Managing the project
 
-**Manage the project**, the button at the top of the sidebar, opens a large window with a tab for each section of the sidebar: **Sets**, **Templates**, **Styles**, **Variables**, **Images**, **Documents** and **Notes**. The ⤢ button next to a section title opens the window straight on its tab. The sidebar stays as it is: the window helps when there are many items and you want to see where they are used.
+**Manage the project**, the button at the top of the sidebar, opens a large window with a tab for each section of the sidebar: **Sets**, **Templates**, **Styles**, **Variables**, **Images**, **Documents** and **Notes**, plus **Playtests** when the project has some (open, rename or delete them). The ⤢ button next to a section title opens the window straight on its tab. The sidebar stays as it is: the window helps when there are many items and you want to see where they are used.
 
 Each tab has a list with search and filters. A click selects an item and shows its details and actions on the right; ⌘/Ctrl+click and ⇧+click select more than one, ⌘A / Ctrl+A all of them. A double-click opens the item, a right-click shows the menu with the same actions.
 
@@ -1341,7 +1342,101 @@ Below the text the problems are listed: components that are not found, images no
 
 Each result has a checkbox: **Replace in N places** changes only the checked ones, and **All** and **None** check or uncheck them all. Before replacing Stella makes a backup named "Before replacing …", which you find in **Project › Backup**. Documents and notes are saved at once; changes to data, templates and variables are saved with ⌘S / Ctrl+S and ⌘Z / Ctrl+Z undoes them. The names of sets, templates, layers, columns and variables do not change: use **Rename** for those, which also updates the references.
 
-## 13. Backup
+## 13. The game table
+
+The game table is where you play your prototype without leaving Stella: alone to try a rule, with friends sitting at the same computer or with players connected from their own browser. The components are those of the project, drawn as in the export, and every change to the sheet or a template shows up the next time the table opens. The table keeps the log of every move, the notes and the scores, and at the end of the test it writes the same summary as a recording on Tabletop Simulator.
+
+A table is a file `tables/<name>.table` in the project, with one line per element: what goes on the table, where, the decks, the hands, the turns, the automatic rules and the score sheet. You don't need to write it by hand: **Prepare the table** builds it with menus, and an AI agent can write it from the rulebook ([chapter 16](#16-working-with-an-ai-agent)). The format is described in [docs/format.md](../format.md).
+
+### 13.1 Opening a table
+
+The **Game tables** section of the sidebar lists the tables of the project: + creates one, a click opens it, the ⋯ menu renames, duplicates or deletes it (to `deleted`). The **Playtest** button in the top bar also has **Play on a Stella game table**.
+
+At the top of the table, the menu next to the title chooses what to play: a table of the project, the setup of a document ([chapter 12.5](#125-table-setup)) or the **free table**, empty, where you put the components yourself. On a free table or on a setup, **Save as new table** in the **Game** menu writes what lies on the table as a new table to complete. The name field renames the table.
+
+![The game table with the turn bar, the hand and the view buttons](img/tavolo.png)
+
+### 13.2 Moving the pieces
+
+You play as on a real table, with the mouse:
+
+- **drag** a piece to move it; drag on the empty table to choose several pieces, ⌘ / Ctrl+click adds or removes one;
+- **drag a deck**, a supply or a bag to take the top piece; a long press, or Alt+drag, takes the whole pile;
+- a card dropped on a deck just lies on it; holding **G** while dropping puts it on the pile, holding **B** at the bottom;
+- **F** flips, **Q** and **E** rotate, **R** shuffles a deck or rolls a die, **+** and **−** change a counter, **L** locks a piece in place, **Del** removes it; the keys act on the piece under the pointer or on the chosen ones;
+- the digits **1-9** draw that many cards from a deck into the hand, or arrange the chosen pieces in that many rows;
+- **Shift** shows the other face of a piece (for a hidden card, everyone sees a mark of who is peeking), **Z** held is a magnifier;
+- **⌘Z / Ctrl+Z** undoes the last move, ⇧⌘Z / Ctrl+Y redoes it.
+
+A right click on a piece, or the **⋯** button that appears next to the chosen piece, opens its menu with all the commands, so you don't need to remember the keys. The **Keys** tab of the side panel lists them all, in groups.
+
+The view moves with Space+drag (or the right button), the wheel zooms, W A S D or the arrows scroll. The box at the bottom right has the camera, which lists the areas to **Frame** (also Shift+1-9, Shift+0 for the whole table), the zoom, **Split** (two views of the table side by side or one above the other, for example the common area and your own) and **View as**, which shows the table as a player sees it.
+
+The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards, the menus lay them in one row or in several and make them overlap. A player can have more than one hidden area (hand, objectives…): each has its tab.
+
+### 13.3 Preparing the table
+
+**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; **Add…** adds one (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); hovering over a box shows its kind and name. The panel on the right shows the properties of the chosen element, in tabs:
+
+- **Element**: position, card, name, label and the options of the element; the options needed less often are under **More options**;
+- **Areas**: the common areas, one under the other, and the player area, repeated for every seat, with its hidden areas (**Others see** the backs, nothing, the fronts…) and the **Starting cards** dealt from one or more decks; an area can have a grid to snap the pieces to and can grow when pieces are dropped on its edge;
+- **Turns**, **Automations** and **Scores**: see the next sections;
+- **Players**: how many can play and the variants ([13.5](#135-variants));
+- **Overview**: the whole game on one page, from the setup (decks, starting hands) to the round, phase, turn and step, with the automations of each moment, those tied to places and the buttons; you can change an automation from here too.
+
+A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. The snap points of the templates made for Tabletop Simulator work on the table too.
+
+**Code** shows the text of the file, to read it or change it directly; **Table color** colors the table top; **Save schema** (⌘S / Ctrl+S) writes the file, and **Back to the game** starts a game with the new table.
+
+### 13.4 Turns and automations
+
+In the **Turns** tab you describe how the game goes: the order of the players and who starts, the rounds (with a name, such as "Year", and a maximum), the phases (in turn, simultaneous or automatic) and the steps of a turn. The turn bar at the top of the table then shows the round, the phase, the player in their color and the step, with **Start the game**, **Next step**, **End turn**, **Pass** and, in simultaneous phases, **Done** for each player. The administrator can **Correct…** the round, the player or the step at any time.
+
+The order of the players can be clockwise or counterclockwise, **Chosen at each turn** (at the end of every turn whoever played says who plays next, among those who haven't played yet) or **Chosen freely**, even the same player again, as in games where whoever is behind on a track plays, until someone chooses **End of the round**. With **The first player marker passes to the next player every round** every round starts from the next player. The **First player marker** can be a named piece on the table, which Stella moves by itself into the area of whoever becomes first; without it, the first player's area shows "1st" in a corner.
+
+An **automation** is a rule that the table applies by itself: when something happens (the start of a round, the end of a step, a card entering a zone, a deck running out), if some conditions hold, it does some actions (refill the market, deal cards, flip, shuffle, change a counter, show a message). For example "at the end of the step *Take from the market*, refill the market from the deck". A **block** stops the game until a rule is respected, such as "no more than 5 cards in hand at the end of the turn" or "you cannot leave the step *Play* without placing a card in your grid" (the condition **cards placed this step in**). Conditions count the pieces in a place (also only those of a set, of a face or with a value in a column, in your whole area or on the whole table), the empty cells, the cards placed recently, the cards in hand, a counter, the score. Actions can also rotate, lock and unlock pieces, or bring them above or below the others. When a card enters a place, an automation can read its fields: "pay the cost" takes the cost of the card just placed off a counter. The texts of the messages can contain the player's name, the round, the card's fields and the variables of the project. You compose automations with the menus of the **Automations** tab. A **button** on the table runs an automation when pressed, by anyone or only by some players.
+
+### 13.5 Variants
+
+One table can hold several versions of the same game: by player count (a shorter market grid with two) or by optional rules (a short mode, an expansion module). In the **Players** tab add a variant: a switch (on or off) or a list of options (for example Normal, Short). Variants are chosen when a game starts, in the **Game** menu or in the online game panel, and they stay in the saved game and in the test summary.
+
+Every element, automation or score row can apply **Only if…** a condition: the number of players, a variant on or off, a chosen option. In **Prepare the table**, **View as:** shows the table with a combination of players and variants, and **Changes for:** makes the changes you make apply only to that combination: Stella splits the element by itself into a base version and one for the variant. Quantities can depend on the players too, such as a deck of `{players*3}` cards.
+
+### 13.6 Scores
+
+The **Scores** tab lists the rows of the score sheet. A row is computed with a formula, which counts the pieces in a place or adds up a column of the sheet of the cards there (for example the points of the cards face down in your grid), or is **manual**, written during the game by the player or the administrator. The **Scores** button above the table opens the sheet, with one column per player and the totals; it opens by itself at the end of the game.
+
+**Points per component** gives points to every single card or tile, according to what is around it: for example a card worth 2 points for each card of the same color in its row, or a bonus if the cards next to it are all different. **+ Points per component** opens a four-step assistant: which component, where it must lie and with which face, how the points are counted (the card's value, so many points for each neighbour that…, a bonus for all the same or all different, or a free formula) and a summary in words with the points it would give on the table right now. Each player's points add up in the score-sheet row with that name. On the table the preview of a component shows its points, and **Points on components** in the view box writes them on each one.
+
+### 13.7 Saving, notes and the end of the test
+
+The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl+S), **Replay**, **End test**, **Components** and **Names and colors**:
+
+- **Save game** writes the game in `games/<name>.json`; after the first save the game saves itself after every move. A game reopened after the sheet changed finds every card where it is now;
+- the **Notes** tab of the side panel adds a note, private or shared with the table, to the log at that moment;
+- **Replay** goes through the game with a slider, and **Resume from here** goes on from any moment;
+- **End test** writes the summary and the full log in `playtest/`, as described in [chapter 11.4](#114-tabletop-simulator); in the **Playtest** section of the sidebar, **Collect the notes** gathers the notes of a test in a project note;
+- **Manage the project**, in the **Project** menu, also has the **Game tables** and **Playtests** tabs, with the list of the files, to open, rename or delete;
+- **Names and colors** gives each player a name and a color, used in the log, the notes and the area labels; it also chooses the colors the online players can pick.
+
+### 13.8 Playing online
+
+**Play online** in the top bar opens the table to players on other computers, tablets or phones: they need no Stella and no account, just a browser and a link. Only the desktop app can open a table online; your computer runs the game and must stay on, with Stella open, until the end.
+
+The panel prepares the game: how many play, whether you play too (with name and color), the seats kept for a bot, the code to join (optional) and, with a game already on the table, **Continue this game** or **Start a new game**. Then choose where the others are:
+
+- **On my Wi-Fi network**: the link works for those connected to the same network as you;
+- **Elsewhere, over the Internet**: Stella opens a public link through Cloudflare (the first time it downloads the program it needs). A window explains the risks first: whoever has the link can join, so share it only with those who play, and use a code.
+
+Those who open the link write their name, choose a free seat among the colors still available, or enter as observers. The **People** tab of the side panel lists who is connected, seat by seat, and the observers, and tells when someone joins or leaves; the host changes their role (player of a seat, **Observer**, who only watches, **Full observer**, who also sees the hidden cards, or **Administrator**). Every player sees only what their seat may see: the others' hands and covered areas stay hidden. Holding **Tab** shows everyone an arrow in your color where the pointer is. **Stop** closes the game for everyone.
+
+### 13.9 Tablets and phones
+
+The table adapts to the size of the window. On a narrow window the less used buttons show only their icon and the side panel opens with **Panel**; on a phone held upright the bottom bar switches between the table, the moves, the notes, the scores and the areas, and held sideways the hand is a column on the side.
+
+With a finger, drag moves the pieces, one finger on the empty table moves the view and two fingers zoom. Tapping a card of the hand and then a point of the table plays it there. Holding a piece and letting go without moving it opens its menu. **Tap to move**, in that menu, turns on the same way of moving on the table too: tap a piece, then tap where it goes (a deck gives only its top card; tap the chosen piece again to let it go).
+
+## 14. Backup
 
 **Backup…**, in the **Project** menu, opens the project's backups. By default the app makes an automatic backup when the project opens (at most once an hour) and keeps the last 10; those made with **Back up now** are never deleted automatically. In the field next to the button you can give the backup a name, to remember what it holds (for example "before the new rules"); clicking the name in the list changes it, for automatic backups too, which are then no longer deleted.
 
@@ -1353,7 +1448,7 @@ Backups are kept outside the project, by default in `Documents/Stella/Backup`. I
 
 You can do the same from **Import… › Stella backup** on the start screen, also with a backup brought from another computer: choose the zip, then the folder to extract it to. The images of a backup are not in the zip but in the `assets` folder next to it, which must be copied along.
 
-## 14. Importing from Tabletop Creator
+## 15. Importing from Tabletop Creator
 
 **Import from Tabletop Creator…** converts a Tabletop Creator project into a new Stella project: templates, sets, variables and images. The original folder is only read.
 
@@ -1378,7 +1473,7 @@ Each script becomes a template and a set:
 - the images used are copied into `assets`, with the same subfolders;
 - print lines (page, borders, `DISPLAY`, `SAVE`) are ignored: in Stella the export settings apply.
 
-The import is partial: some commands have no direct equivalent. The app writes the note **Import nanDECK** in the project, with the lines of each script that were not converted (file, line, text and reason) and what was converted only approximately, and opens it when you open the project. To finish the work there is the **nanDECK skill**, separate from the Stella skill: the window at the end of the import copies it or saves it as a file (it downloads it from GitHub). An AI agent with the Stella skill and the nanDECK skill ([chapter 15](#15-working-with-an-ai-agent)) reads the note and the original scripts and converts the missing lines by hand.
+The import is partial: some commands have no direct equivalent. The app writes the note **Import nanDECK** in the project, with the lines of each script that were not converted (file, line, text and reason) and what was converted only approximately, and opens it when you open the project. To finish the work there is the **nanDECK skill**, separate from the Stella skill: the window at the end of the import copies it or saves it as a file (it downloads it from GitHub). An AI agent with the Stella skill and the nanDECK skill ([chapter 16](#16-working-with-an-ai-agent)) reads the note and the original scripts and converts the missing lines by hand.
 
 ### Importing from Dextrous
 
@@ -1403,7 +1498,7 @@ Each component becomes a template and a set with the same name:
 
 At the end the app lists what it could not convert, for example curved text, style columns with values other than show and hide, Tabletop Simulator data and scripts, and the fonts used.
 
-## 15. Working with an AI agent
+## 16. Working with an AI agent
 
 An AI agent that runs commands on your computer (for example Claude Code, Codex or Cursor) can read and change Stella projects, look for problems and draw the components to check them. It needs the Stella **skill**, a text of instructions.
 
@@ -1435,7 +1530,7 @@ The `stella` command can also be used directly, for example in a script. The mai
 
 All the details, the options and how to launch the command on each system are in [docs/cli.md](../cli.md) (in Italian).
 
-## 16. The web version
+## 17. The web version
 
 Stella also runs in the browser, with nothing to install, at <https://stella.lucadj.eu/app/> (the beta version in `/beta/`). It is for places where a program cannot be installed, for example work computers that block unsigned programs. It works on the project folders of your computer: the projects are the same files as the app's, and you can open them with one or the other.
 
@@ -1450,7 +1545,7 @@ What differs from the desktop app (the list is also at the bottom of the start s
 - the icon and font catalogs are those of the published version and do not update;
 - there is no `stella` command and no update check (the site is always at the latest version), and the interface size is set with the browser zoom.
 
-## 17. Project files
+## 18. Project files
 
 ```
 Example/
@@ -1462,13 +1557,16 @@ Example/
   assets/               images and icons, subfolders included
   assets/fonts/         project fonts
   assets/sources.json   origin and license of imported icons and fonts
+  tables/<name>.table   game tables: pieces, decks, hands, turns, automations, scores
+  games/<name>.json     saved games of the game table
+  playtest/             playtest summaries (.md) and move logs (.jsonl)
   export/               exported files, can be regenerated
   deleted/              deleted templates and sheets of deleted sets, which can be recovered
 ```
 
 A project is self-contained: copying the folder to another computer gives the same result, except for fonts installed only on the first one. The format is described in [docs/format.md](../format.md).
 
-## 18. Keyboard shortcuts
+## 19. Keyboard shortcuts
 
 Every shortcut is written first with the Mac ⌘ key and then, after the slash, with Ctrl for Windows and Linux.
 
@@ -1499,3 +1597,4 @@ Every shortcut is written first with the Mac ⌘ key and then, after the slash, 
 | set             | PgUp, PgDn                                       | previous or next component, even while typing in the form                                     |
 | preview         | double click, Ctrl+Enter, Esc                    | edit a layer on the component, close the edit, cancel it                                      |
 | preview, editor | Alt+click                                        | selects the layer underneath                                                                  |
+| game table      | see the Keys tab                                 | every key of the table, listed in the Keys tab of the side panel                              |

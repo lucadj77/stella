@@ -290,3 +290,31 @@ it('notebook: solo il testo aggiunto durante la prova', () => {
     )
   ).toEqual([{ color: 'Blue', title: 'B', text: 'due' }])
 })
+
+it('table automations are not players: own section in the summary', () => {
+  const t = '2026-12-09T10:00:00.000Z'
+  const md = playtestMarkdown(
+    {
+      game: 'Bottega',
+      started: t,
+      ended: t,
+      table: 'Bottega',
+      names: {},
+      hands: {},
+      actions: [
+        { n: 1, time: t, player: 'Anna', action: 'draw', text: 'Anna pesca' },
+        { n: 2, time: t, auto: 'Incasso', action: 'auto', text: '⚙ Incasso' },
+        { n: 3, time: t, auto: 'Incasso', action: 'move', text: 'monete +2' },
+        // log vecchi: l'automazione come giocatore
+        { n: 4, time: t, player: '⚙ Riempi il mercato', action: 'move', text: 'carta' }
+      ]
+    },
+    'x.jsonl',
+    'it'
+  )
+  expect(md).toContain('Giocatori: Anna.')
+  expect(md).not.toMatch(/^\| ⚙/m)
+  expect(md).toContain('## Automazioni')
+  expect(md).toContain('| Incasso | 1 | 1 |')
+  expect(md).toContain('| Riempi il mercato | 0 | 1 |')
+})
