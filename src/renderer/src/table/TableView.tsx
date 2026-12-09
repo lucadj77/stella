@@ -28,8 +28,10 @@ import {
   cardPoints,
   cardTotals,
   type CardPoints,
-  type CardScoreWorld
+  type CardScoreWorld,
+  type TableCardScore
 } from '../../../shared/tableCardScore'
+import type { PreviewPoint } from './CardScoreAssistant'
 import { guestLink, joinAddress, type GuestLink } from './net'
 import {
   seatsFrom,
@@ -811,17 +813,37 @@ export default function TableView({
   const range = editing ? editing.players : source?.kind === 'table' ? source.schema.players : null
   const players = range ? Math.min(range.max, Math.max(range.min, game.players || 2)) : 1
   /** I campi calcolati di ogni set (livelli valore o con una formula), per `where=` */
-  const calcFields = useMemo(() => {
+  /** I template di ogni set: il suo e quelli scritti nella colonna `template` delle righe */
+  const setTemplates = useMemo(() => {
     const out: Record<string, string[]> = {}
     for (const st of sets) {
-      const tpl = templates.find((x) => x.name === st.template)
-      if (!tpl) continue
-      out[st.name] = walkLayers([...tpl.front, ...tpl.back])
-        .filter((l) => l.type === 'value' || l.source.kind === 'formula')
-        .map((l) => l.name)
+      const names = new Set<string>(st.template ? [st.template] : [])
+      const i = st.data?.headers.indexOf('template') ?? -1
+      if (i >= 0)
+        for (const r of st.data?.rows ?? []) {
+          const n = (r[i] ?? '').trim()
+          if (n && templates.some((x) => x.name === n)) names.add(n)
+        }
+      out[st.name] = [...names]
     }
     return out
   }, [sets, templates])
+  const calcFields = useMemo(() => {
+    const out: Record<string, string[]> = {}
+    for (const st of sets) {
+      // anche i campi dei template scelti dalla colonna `template` (i derivati)
+      const names = setTemplates[st.name] ?? []
+      const fields = names.flatMap((n) => {
+        const tpl = templates.find((x) => x.name === n)
+        if (!tpl) return []
+        return walkLayers([...tpl.front, ...tpl.back])
+          .filter((l) => l.type === 'value' || l.source.kind === 'formula')
+          .map((l) => l.name)
+      })
+      if (fields.length) out[st.name] = [...new Set(fields)]
+    }
+    return out
+  }, [sets, templates, setTemplates])
   /** Le varianti del tavolo e quelle scelte per questa partita */
   const variants = source?.kind === 'table' ? (source.schema.variants ?? []) : []
   const picks = useMemo(
@@ -1900,6 +1922,19 @@ export default function TableView({
         : new Map(),
     [layout, scoreWorld, players]
   )
+  /** I punti che una riga `card score` darebbe adesso, per l'anteprima dell'assistente */
+  const cardPreview = (cs: TableCardScore): PreviewPoint[] => {
+    if (!state || !scoreWorld) return []
+    return [...cardPoints([cs], state, scoreWorld, players)].map(([id, p]) => {
+      const piece = state.pieces.find((x) => x.id === id)
+      return {
+        name: piece ? what(piece) : id,
+        who: p.seat === null ? '—' : seatName(p.seat),
+        value: p.value,
+        ...(p.error ? { error: p.error } : {})
+      }
+    })
+  }
   const sheetOf = useCallback(
     (s: TableState): ScoreSheet | null =>
       (layout?.scores?.length || layout?.cardScores?.length) && scoreWorld
@@ -7347,6 +7382,8 @@ export default function TableView({
                 cells={editCells}
                 sets={sets}
                 fields={calcFields}
+                setTemplates={setTemplates}
+                cardPreview={cardPreview}
                 names={cardNames}
                 onChange={changeSchema}
                 onArea={setEditArea}

@@ -20,6 +20,8 @@ import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid
 import { draft, elementObject, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 import { parseWhenLine, validCondition, type TableVariant } from '../../../shared/tableVariants'
 import FlowPanel from './FlowPanel'
+import type { TableCardScore } from '../../../shared/tableCardScore'
+import type { PreviewPoint } from './CardScoreAssistant'
 
 /** Le schede del pannello Modifica schema */
 const PANEL_TABS = ['element', 'areas', 'summary', 'turns', 'autos', 'scores', 'table'] as const
@@ -605,6 +607,8 @@ export default function SchemaPanel({
   cells,
   sets,
   fields = {},
+  setTemplates = {},
+  cardPreview,
   names,
   onChange,
   onArea,
@@ -620,6 +624,10 @@ export default function SchemaPanel({
   sets: LoadedSet[]
   /** I campi calcolati (livelli del template) di ogni set, per `where=` */
   fields?: Record<string, string[]>
+  /** I template di ogni set (il suo e i derivati scelti dalle righe), per l'assistente dei punti */
+  setTemplates?: Record<string, string[]>
+  /** I punti che una riga `card score` darebbe adesso */
+  cardPreview?(cs: TableCardScore): PreviewPoint[]
   /** Le carte di ogni set, per riga, per scegliere i pezzi */
   names: Record<string, string[]>
   onChange(s: TableSchema): void
@@ -2277,8 +2285,10 @@ export default function SchemaPanel({
           part={tab}
           schema={schema}
           onChange={onChange}
+          preview={cardPreview}
           sets={sets.map((x) => ({
             name: x.name,
+            templates: setTemplates[x.name] ?? (x.template ? [x.template] : []),
             // le colonne del foglio e i campi calcolati del template (livelli Valore)
             columns: [
               ...new Set([

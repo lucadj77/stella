@@ -13317,3 +13317,98 @@ body:has(.table-view) #root > * {
   font-size: 12px;
   resize: vertical;
 }
+
+/* assistente dei punti per componente */
+.table-wizard .dialog {
+  max-width: 640px;
+  width: min(640px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+}
+.table-wizard-steps {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.table-wizard-steps > li::marker {
+  font-weight: 700;
+  color: var(--accent);
+}
+.table-wizard-steps h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.table-wizard-steps label {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  text-align: left;
+  margin-bottom: 8px;
+}
+.table-wizard-steps label > select,
+.table-wizard-steps label > input {
+  justify-self: start;
+  max-width: 100%;
+}
+.table-wizard-steps input:not([type='checkbox']) {
+  height: auto;
+  min-height: 0;
+  padding: 3px 6px;
+}
+.table-wizard-steps p,
+.table-wizard-steps ul,
+.table-wizard-steps h3 {
+  text-align: left;
+}
+.table-wizard-steps label.table-edit-check {
+  display: flex;
+  gap: 6px;
+}
+.table-wizard-part {
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.table-wizard-part-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.table-wizard-points,
+.table-wizard-cond {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.table-wizard-points input {
+  width: 70px;
+}
+.table-wizard-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 8px;
+}
+.table-wizard-line {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  margin: 6px 0;
+}
+.table-wizard-preview ul {
+  margin: 4px 0 0;
+  max-height: 160px;
+  overflow: auto;
+}

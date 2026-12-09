@@ -20,6 +20,7 @@ import {
 } from '../../../shared/tableCardScore'
 import { useI18n } from '../i18n/context'
 import { draft } from './schemaEdit'
+import { CardScoreAssistant, type PreviewPoint } from './CardScoreAssistant'
 
 // L'editor guidato dei turni e delle automazioni, nel pannello dell'editor dello schema: menu e
 // campi al posto delle righe da scrivere. Ogni modifica dà uno schema nuovo, che si salva come testo.
@@ -132,16 +133,21 @@ export default function FlowPanel({
   schema,
   onChange,
   sets = [],
-  part
+  part,
+  preview
 }: {
   schema: TableSchema
   onChange(s: TableSchema): void
   /** I set del progetto con le colonne dei loro fogli, per il costruttore delle formule */
-  sets?: { name: string; columns: string[] }[]
+  sets?: { name: string; columns: string[]; templates?: string[] }[]
+  /** I punti che una riga `card score` darebbe adesso, per l'assistente */
+  preview?(cs: TableCardScore): PreviewPoint[]
   /** Quale parte mostrare; senza, tutte */
   part?: 'turns' | 'autos' | 'scores' | 'summary'
 }): React.JSX.Element {
   const { t } = useI18n()
+  /** L'assistente dei punti per componente aperto: la riga che cambia, o null per una nuova */
+  const [wizard, setWizard] = useState<{ index: number | null } | null>(null)
   /** I campi delle carte (colonne e livelli calcolati), per `counter @x -{card.costo}` */
   const cardFieldNames = [...new Set(sets.flatMap((x) => x.columns))]
   const edit = (f: (d: TableSchema) => void): void => {
@@ -1294,6 +1300,12 @@ export default function FlowPanel({
             </details>
             <div className="table-edit-row">
               <button
+                onClick={() => setWizard({ index: i })}
+                title={t('table.cardWizard.openHint')}
+              >
+                {t('table.cardWizard.open')}
+              </button>
+              <button
                 disabled={i === 0}
                 onClick={() =>
                   edit((d) => {
@@ -1320,20 +1332,40 @@ export default function FlowPanel({
           </details>
         ))}
       </div>
-      <button
-        onClick={() =>
-          edit((d) => {
-            ;(d.cardScores ??= []).push({
-              label: scores[0]?.label ?? t('table.score.rowN', { n: 1 }),
-              filters: {},
-              formula: '=COUNT(line)'
-            })
-          })
-        }
-      >
+      <button onClick={() => setWizard({ index: null })} title={t('table.cardWizard.openHint')}>
         + {t('table.cardScore.add')}
       </button>
       <p className="muted table-help">{t('table.cardScore.help')}</p>
+      {wizard && (
+        <CardScoreAssistant
+          initial={wizard.index === null ? null : (cardScores[wizard.index] ?? null)}
+          sets={sets.map((x) => ({
+            name: x.name,
+            columns: x.columns,
+            templates: x.templates ?? []
+          }))}
+          rows={[...new Set([...scores.map((x) => x.label), ...cardScores.map((x) => x.label)])]}
+          places={[
+            ...new Set(
+              schema.areas.flatMap((a) => [
+                ...a.grids.map((g) => g.name),
+                ...a.setup.items.filter((it) => it.kind === 'zone').map((it) => it.name ?? '')
+              ])
+            )
+          ].filter(Boolean)}
+          preview={preview}
+          onClose={() => setWizard(null)}
+          onSave={(cs) => {
+            const at = wizard.index
+            edit((d) => {
+              const list = (d.cardScores ??= [])
+              if (at !== null && list[at]) list[at] = cs
+              else list.push(cs)
+            })
+            setWizard(null)
+          }}
+        />
+      )}
     </section>
   )
 
