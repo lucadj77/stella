@@ -1111,7 +1111,7 @@ export default function FlowPanel({
       <h4>{t('table.cardScore.title')}</h4>
       <ol className="table-flow-lines">
         {cardScores.map((cs, i) => (
-          <li key={i} className="table-flow-line">
+          <li key={i} className="table-flow-line table-card-score">
             <div className="table-edit-row">
               <Text
                 value={cs.label}
@@ -1316,7 +1316,9 @@ function ScoreTermBuilder({
 }): React.JSX.Element {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const [kind, setKind] = useState<'count' | 'sum' | 'distinct' | 'counter' | 'row'>('count')
+  const [kind, setKind] = useState<'count' | 'sum' | 'distinct' | 'field' | 'counter' | 'row'>(
+    groups ? 'field' : 'count'
+  )
   const [place, setPlace] = useState(groups ? 'line' : 'area')
   const [column, setColumn] = useState('')
   const [face, setFace] = useState('')
@@ -1352,19 +1354,23 @@ function ScoreTermBuilder({
   ].filter(Boolean)
   const tail = filters.length ? `, ${filters.join(', ')}` : ''
   const term =
-    kind === 'count'
-      ? `COUNT(${place}${tail})`
-      : kind === 'sum' || kind === 'distinct'
-        ? column
-          ? `${kind === 'sum' ? 'SUM' : 'DISTINCT'}(${place}.${column}${tail})`
-          : ''
-        : kind === 'counter'
-          ? place && !fixed.some((f) => f.value === place)
-            ? `@${place}`
+    kind === 'field'
+      ? column
+        ? `{card.${column}}`
+        : ''
+      : kind === 'count'
+        ? `COUNT(${place}${tail})`
+        : kind === 'sum' || kind === 'distinct'
+          ? column
+            ? `${kind === 'sum' ? 'SUM' : 'DISTINCT'}(${place}.${column}${tail})`
             : ''
-          : rows.includes(place)
-            ? `{${place}}`
-            : ''
+          : kind === 'counter'
+            ? place && !fixed.some((f) => f.value === place)
+              ? `@${place}`
+              : ''
+            : rows.includes(place)
+              ? `{${place}}`
+              : ''
   const piecesKind = kind === 'count' || kind === 'sum' || kind === 'distinct'
   return (
     <div className="table-score-builder">
@@ -1385,24 +1391,36 @@ function ScoreTermBuilder({
               setPlace(groups ? 'line' : 'area')
           }}
         >
+          {groups && <option value="field">{t('table.cardScore.field')}</option>}
           <option value="count">{t('table.score.kind.count')}</option>
           <option value="sum">{t('table.score.kind.sum')}</option>
           {groups && <option value="distinct">{t('table.cardScore.distinct')}</option>}
           <option value="counter">{t('table.score.kind.counter')}</option>
           {rows.length > 0 && <option value="row">{t('table.score.kind.row')}</option>}
         </select>
-        <select value={place} onChange={(e) => setPlace(e.target.value)}>
-          {(kind === 'row'
-            ? rows.map((r) => ({ value: r, label: r }))
-            : kind === 'counter'
-              ? places.map((p) => ({ value: p, label: p }))
-              : placeOptions
-          ).map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        {kind === 'field' ? (
+          <select value={column} onChange={(e) => setColumn(e.target.value)}>
+            <option value="">{t('table.score.column')}</option>
+            {columns.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <select value={place} onChange={(e) => setPlace(e.target.value)}>
+            {(kind === 'row'
+              ? rows.map((r) => ({ value: r, label: r }))
+              : kind === 'counter'
+                ? places.map((p) => ({ value: p, label: p }))
+                : placeOptions
+            ).map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       {piecesKind && (
         <div className="table-edit-row">

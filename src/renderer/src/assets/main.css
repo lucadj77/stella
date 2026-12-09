@@ -13284,3 +13284,13 @@ body:has(.table-view) #root > * {
   font-weight: 600;
   text-align: center;
 }
+.table-card-score {
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border, #d0d0d5);
+}
+.table-card-score:first-child {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}

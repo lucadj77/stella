@@ -125,6 +125,7 @@ import {
 } from '../../../shared/tableSchema'
 import { parseTags, snapPoints, type SnapPoint } from '../../../shared/model/ttsSnap'
 import { bindRow, cardFields, computedValues, rowToCard } from '../../../shared/model/bind'
+import { cardTemplate } from '../../../shared/model/inherit'
 import SchemaPanel from './SchemaPanel'
 import {
   addElement,
@@ -1811,8 +1812,10 @@ export default function TableView({
         if (!set?.data || !row) return undefined
         const k = columns.get(card.set)?.get(want)
         if (k !== undefined) return row[k]
-        // un campo calcolato: un livello del template con quel nome (Valore, formula)
-        const tpl = templates.find((x) => x.name === set.template)
+        // un campo calcolato: un livello del template con quel nome (Valore, formula); il template
+        // è quello della riga, anche derivato (colonna template)
+        const base = templates.find((x) => x.name === set.template)
+        const tpl = base ? cardTemplate(set.data.headers, row, base, templates).template : undefined
         const layer = tpl
           ? walkLayers([...tpl.front, ...tpl.back]).find(
               (l) => l.name.trim().toLowerCase() === want
