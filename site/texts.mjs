@@ -1056,7 +1056,7 @@ export const videos = [
       en: 'A game of Workshop inside Stella: the turn bar, automations, the hand, scores and the summary at the end.'
     },
     minutes: 4,
-    url: { it: '', en: '' },
+    url: { it: 'https://www.youtube.com/watch?v=o04-FyQCcHo', en: 'https://www.youtube.com/watch?v=UIuzR_BHuVs' },
     project: { it: 'progetti/bottega.zip', en: 'progetti/workshop.zip' }
   },
   {
@@ -1068,7 +1068,7 @@ export const videos = [
       en: 'Taking, flipping and rotating pieces, the deck, the die, the piece menu, the hand and moving around the view.'
     },
     minutes: 7,
-    url: { it: '', en: '' }
+    url: { it: 'https://www.youtube.com/watch?v=8r6VdChMxsw', en: 'https://www.youtube.com/watch?v=Bh9fgK46WR8' }
   },
   {
     n: 37,
@@ -1079,7 +1079,7 @@ export const videos = [
       en: 'The Workshop table built from scratch with the menus: areas, boards, grids, deck, counters and hand.'
     },
     minutes: 10,
-    url: { it: '', en: '' },
+    url: { it: 'https://www.youtube.com/watch?v=FSjjje0U_wE', en: 'https://www.youtube.com/watch?v=MXXw63TZROU' },
     project: { it: 'progetti/bottega-inizio.zip', en: 'progetti/workshop-start.zip' }
   },
   {
