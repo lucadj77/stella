@@ -751,7 +751,6 @@ export default function SchemaPanel({
           <div key={k} className="table-variant-row">
             <Field
               value={v.name}
-              width={130}
               placeholder={t('table.variants.name')}
               onCommit={(val) => val.trim() && setVariant((x) => (x.name = val.trim()))}
             />

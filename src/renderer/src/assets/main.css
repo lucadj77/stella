@@ -11255,15 +11255,27 @@ button.wide {
   white-space: nowrap;
 }
 
+/* una variante: nome, voci, giocatori e ✕; nel pannello stretto va a capo senza schiacciarsi */
 .table-variant-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
-
-.table-variant-row input:nth-child(2) {
-  flex: 1;
+.table-variant-row > input {
+  flex: 1 1 35%;
+  min-width: 0;
+}
+.table-variant-row > input:nth-child(2) {
+  flex: 1 1 50%;
+}
+/* sulla seconda riga: i giocatori e la ✕ */
+.table-variant-row > select {
+  flex: 1 1 calc(100% - 60px);
   min-width: 0;
 }
 
