@@ -16,6 +16,7 @@ import { TableIcon } from './icons'
 import TurnBar from './TurnBar'
 import {
   flowPhases,
+  nextChoices,
   turnRights,
   type TableFlow,
   type TurnOp,
@@ -1331,6 +1332,16 @@ export default function TableView({
    * L'inizio della partita in rete con posti liberi: si chiede se toglierli (chi siede passa ai primi
    * posti) o aspettare che entri qualcuno
    */
+  /** Con `order=choose`: la fine del turno chiede prima a chi tocca */
+  const [nextPick, setNextPick] = useState<{ op: TurnOp; choices: number[] } | null>(null)
+  const turnAct = (op: TurnOp): void => {
+    const choices =
+      state?.flow && !('next' in op && op.next !== undefined)
+        ? nextChoices(state.flow, state.players ?? players, state.turn, op)
+        : []
+    if (choices.length) setNextPick({ op, choices })
+    else void startTurns(op)
+  }
   const startTurns = async (op: TurnOp): Promise<void> => {
     const free = hosting && op.op === 'start' ? freeSeats() : []
     if (!free.length) {
@@ -4904,8 +4915,8 @@ export default function TableView({
       const r = turnRights(state.flow, state.turn, role, observer || replayAt !== null)
       const ph = state.turn ? flowPhases(state.flow)[state.turn.phase] : null
       const last = !ph || ph.mode !== 'turn' || (state.turn?.step ?? 0) >= ph.steps.length - 1
-      if (!e.shiftKey && r.step && !last) void runTurn({ type: 'turn', id: '', op: 'step' })
-      else if (r.end) void runTurn({ type: 'turn', id: '', op: 'end' })
+      if (!e.shiftKey && r.step && !last) turnAct({ op: 'step' })
+      else if (r.end) turnAct({ op: 'end' })
       else return
       e.preventDefault()
       return
@@ -5662,7 +5673,7 @@ export default function TableView({
                 disabled={observer || replayAt !== null}
                 seatName={seatName}
                 seatColor={seatColor}
-                onAct={(op) => void startTurns(op)}
+                onAct={turnAct}
               />
             </div>
           )}
@@ -6372,6 +6383,29 @@ export default function TableView({
               </tfoot>
             </table>
           </section>
+        )}
+        {nextPick && (
+          <div className="table-next-pick" role="dialog" aria-label={t('table.turn.chooseNext')}>
+            <strong>{t('table.turn.chooseNext')}</strong>
+            <span className="muted small">{t('table.turn.chooseNextHint')}</span>
+            <div className="table-next-seats">
+              {nextPick.choices.map((k) => (
+                <button
+                  key={k}
+                  style={{ borderColor: seatColor(k) }}
+                  onClick={() => {
+                    const op = { ...nextPick.op, next: k } as TurnOp
+                    setNextPick(null)
+                    void startTurns(op)
+                  }}
+                >
+                  <span className="table-next-dot" style={{ background: seatColor(k) }} />
+                  {seatName(k)}
+                </button>
+              ))}
+            </div>
+            <button onClick={() => setNextPick(null)}>{t('dialog.cancel')}</button>
+          </div>
         )}
         {gameNotice && (
           <div

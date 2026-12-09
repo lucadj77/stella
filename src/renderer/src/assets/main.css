@@ -13117,6 +13117,44 @@ body:has(.table-view) #root > * {
   margin-top: 8px;
 }
 
+.table-next-pick {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--panel, #fff);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+.table-next-seats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.table-next-seats button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid;
+  font-size: 15px;
+  padding: 6px 14px;
+}
+
+.table-next-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
 .table-bad-lines {
   font-size: 12px;
   padding: 2px 10px;

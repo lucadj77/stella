@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { applyTurn, seatOrder, type TableFlow, type TurnOp, type TurnState } from '../tableTurns'
+import {
+  applyTurn,
+  nextChoices,
+  seatOrder,
+  type TableFlow,
+  type TurnOp,
+  type TurnState
+} from '../tableTurns'
 import { parseTableSchema, schemaSource } from '../tableSchema'
 
 const flow = (over: Partial<TableFlow> = {}): TableFlow => ({
@@ -102,5 +109,37 @@ describe('turn lines in the schema', () => {
     expect(p.flow?.phases.map((x) => x.mode)).toEqual(['simultaneous', 'turn'])
     expect(p.bad.length).toBe(1)
     expect(parse(schemaSource(p)).flow).toEqual(p.flow)
+  })
+})
+
+describe('order chosen at each turn', () => {
+  it('asks among who has not played yet, then starts the next round with the chosen one', () => {
+    const f = flow({ order: 'choose', phases: [{ name: '', mode: 'turn', steps: ['a', 'b'] }] })
+    let t = run(f, 4, [{ op: 'start', first: 0 }])
+    // un passo dentro il turno: niente da scegliere
+    expect(nextChoices(f, 4, t, { op: 'step' })).toEqual([])
+    t = applyTurn(f, 4, t, { op: 'step' })
+    expect(nextChoices(f, 4, t, { op: 'step' })).toEqual([1, 2, 3])
+    t = applyTurn(f, 4, t, { op: 'end', next: 2 })
+    expect(t).toMatchObject({ active: 2, step: 0, round: 1 })
+    expect(nextChoices(f, 4, t, { op: 'end' })).toEqual([1, 3])
+    t = applyTurn(f, 4, t, { op: 'end', next: 3 })
+    // resta solo un giocatore: nessuna domanda
+    expect(nextChoices(f, 4, t, { op: 'end' })).toEqual([])
+    t = applyTurn(f, 4, t, { op: 'end' })
+    expect(t).toMatchObject({ active: 1, round: 1 })
+    // fine del giro: il primo del giro nuovo si sceglie tra tutti
+    expect(nextChoices(f, 4, t, { op: 'end' })).toEqual([0, 1, 2, 3])
+    t = applyTurn(f, 4, t, { op: 'end', next: 3 })
+    expect(t).toMatchObject({ active: 3, round: 2 })
+    // un posto che ha già giocato non si può scegliere: si va in ordine
+    t = applyTurn(f, 4, t, { op: 'end', next: 3 })
+    expect(t).toMatchObject({ active: 0, round: 2 })
+    expect(nextChoices(flow(), 4, t, { op: 'end' })).toEqual([])
+  })
+  it('reads and writes turns order=choose', () => {
+    const s = parseTableSchema(['turns order=choose', 'step "Play"'], [0])
+    expect(s.flow?.order).toBe('choose')
+    expect(schemaSource(s)).toContain('turns order=choose')
   })
 })

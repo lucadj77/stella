@@ -210,7 +210,8 @@ export default function FlowPanel({
               value={flow.order}
               options={[
                 { value: 'clockwise', label: t('table.flow.clockwise') },
-                { value: 'counterclockwise', label: t('table.flow.counterclockwise') }
+                { value: 'counterclockwise', label: t('table.flow.counterclockwise') },
+                { value: 'choose', label: t('table.flow.orderChoose') }
               ]}
               onChange={(v) => editFlow((f) => (f.order = v as TableFlow['order']))}
             />

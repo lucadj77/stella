@@ -13,7 +13,8 @@ export interface FlowPhase {
 
 /** La struttura dei turni, dallo schema */
 export interface TableFlow {
-  order: 'clockwise' | 'counterclockwise'
+  /** choose: alla fine di ogni turno chi gioca dice a chi tocca (tra chi non ha ancora giocato) */
+  order: 'clockwise' | 'counterclockwise' | 'choose'
   /** Chi inizia: a caso, lo sceglie l'amministratore, o il posto (da 1) */
   first: 'random' | 'choose' | number
   /** Si può passare: chi passa salta i turni fino alla fine del round */
@@ -51,12 +52,15 @@ export interface TurnState {
 export type TurnOp =
   /** Inizia la partita, con chi parte */
   | { op: 'start'; first: number }
-  /** Il passo successivo del turno (dopo l'ultimo, fine turno) */
-  | { op: 'step' }
+  /**
+   * Il passo successivo del turno (dopo l'ultimo, fine turno). `next`: con `order=choose`, il
+   * giocatore scelto per il turno dopo (se può giocare; se no si va in ordine)
+   */
+  | { op: 'step'; next?: number }
   /** Fine del turno del giocatore attivo */
-  | { op: 'end' }
+  | { op: 'end'; next?: number }
   /** Il giocatore attivo passa */
-  | { op: 'pass' }
+  | { op: 'pass'; next?: number }
   /** Un giocatore ha finito la fase simultanea */
   | { op: 'done'; seat: number }
   /** L'amministratore corregge a mano il punto della partita */
@@ -77,40 +81,85 @@ export function seatOrder(f: TableFlow, players: number, first: number): number[
   )
 }
 
+/** Il giocatore scelto, se è tra quelli che possono giocare; se no il primo in ordine */
+const pick = (order: number[], next: number | undefined): number | undefined =>
+  next !== undefined && order.includes(next) ? next : order[0]
+
 /** Entra nella fase `phase` del round: il primo giocatore che può giocare, o nessuno */
-function enterPhase(f: TableFlow, players: number, t: TurnState, phase: number): TurnState {
+function enterPhase(
+  f: TableFlow,
+  players: number,
+  t: TurnState,
+  phase: number,
+  chosen?: number
+): TurnState {
   const phases = flowPhases(f)
-  if (phase >= phases.length) return enterRound(f, players, t, t.round + 1)
+  if (phase >= phases.length) return enterRound(f, players, t, t.round + 1, chosen)
   const p = phases[phase]
   const base = { ...t, phase, step: 0, played: [], done: [] }
   // una fase automatica non aspetta nessuno: le sue automazioni, poi la successiva
-  if (p.mode === 'auto') return enterPhase(f, players, base, phase + 1)
+  if (p.mode === 'auto') return enterPhase(f, players, base, phase + 1, chosen)
   if (p.mode === 'simultaneous') {
     if (seatOrder(f, players, t.first).every((s) => t.passed.includes(s)))
-      return enterPhase(f, players, base, phase + 1)
+      return enterPhase(f, players, base, phase + 1, chosen)
     return { ...base, active: null }
   }
-  const next = seatOrder(f, players, t.first).find((s) => !t.passed.includes(s))
-  return next === undefined ? enterPhase(f, players, base, phase + 1) : { ...base, active: next }
+  const next = pick(
+    seatOrder(f, players, t.first).filter((s) => !t.passed.includes(s)),
+    chosen
+  )
+  return next === undefined
+    ? enterPhase(f, players, base, phase + 1, chosen)
+    : { ...base, active: next }
 }
 
-function enterRound(f: TableFlow, players: number, t: TurnState, round: number): TurnState {
+function enterRound(
+  f: TableFlow,
+  players: number,
+  t: TurnState,
+  round: number,
+  chosen?: number
+): TurnState {
   if (f.maxRounds !== null && round > f.maxRounds) return { ...t, active: null, ended: true }
   // solo fasi automatiche: si resta al primo round, senza girare per sempre
   if (flowPhases(f).every((p) => p.mode === 'auto'))
     return { ...t, round, phase: 0, step: 0, active: null, passed: [], played: [], done: [] }
-  return enterPhase(f, players, { ...t, round, passed: [] }, 0)
+  return enterPhase(f, players, { ...t, round, passed: [] }, 0, chosen)
 }
 
 /** Il prossimo giocatore della fase a turni, o la fase dopo */
-function nextTurn(f: TableFlow, players: number, t: TurnState): TurnState {
+function nextTurn(f: TableFlow, players: number, t: TurnState, chosen?: number): TurnState {
   const played = t.active === null ? t.played : [...t.played, t.active]
-  const next = seatOrder(f, players, t.first).find(
-    (s) => !played.includes(s) && !t.passed.includes(s)
+  const next = pick(
+    seatOrder(f, players, t.first).filter((s) => !played.includes(s) && !t.passed.includes(s)),
+    chosen
   )
   return next === undefined
-    ? enterPhase(f, players, { ...t, played }, t.phase + 1)
+    ? enterPhase(f, players, { ...t, played }, t.phase + 1, chosen)
     : { ...t, played, active: next, step: 0 }
+}
+
+/**
+ * Con `order=choose`: tra chi si sceglie il prossimo giocatore dopo questa azione (vuoto se non c'è
+ * niente da scegliere: stesso turno, fase simultanea, partita finita, uno solo che può giocare)
+ */
+export function nextChoices(
+  f: TableFlow,
+  players: number,
+  t: TurnState | undefined,
+  a: TurnOp
+): number[] {
+  if (f.order !== 'choose' || !t || (a.op !== 'step' && a.op !== 'end' && a.op !== 'pass'))
+    return []
+  const r = applyTurn(f, players, t, a)
+  if (!r || r === t || r.ended || r.active === null) return []
+  const samePhase = r.round === t.round && r.phase === t.phase
+  // un passo dentro lo stesso turno: nessuna scelta
+  if (samePhase && r.active === t.active && a.op === 'step' && r.step > 0) return []
+  const can = seatOrder(f, players, r.first).filter(
+    (s) => !r.passed.includes(s) && (!samePhase || !r.played.includes(s))
+  )
+  return can.length > 1 ? can : []
 }
 
 /** Il punto della partita dopo un'azione `turn`; lo stesso se l'azione non vale */
@@ -140,12 +189,14 @@ export function applyTurn(
   switch (a.op) {
     case 'step':
       if (phase?.mode !== 'turn') return t
-      return t.step + 1 < phase.steps.length ? { ...t, step: t.step + 1 } : nextTurn(f, players, t)
+      return t.step + 1 < phase.steps.length
+        ? { ...t, step: t.step + 1 }
+        : nextTurn(f, players, t, a.next)
     case 'end':
-      return phase?.mode === 'turn' ? nextTurn(f, players, t) : t
+      return phase?.mode === 'turn' ? nextTurn(f, players, t, a.next) : t
     case 'pass': {
       if (!f.pass || phase?.mode !== 'turn' || t.active === null) return t
-      return nextTurn(f, players, { ...t, passed: [...t.passed, t.active] })
+      return nextTurn(f, players, { ...t, passed: [...t.passed, t.active] }, a.next)
     }
     case 'done': {
       if (phase?.mode !== 'simultaneous' || t.done.includes(a.seat)) return t

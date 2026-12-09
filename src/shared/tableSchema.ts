@@ -535,7 +535,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       if (head === 'turns') {
         const order = opts.get('order')
         if (order) {
-          if (order !== 'clockwise' && order !== 'counterclockwise') return bad()
+          if (order !== 'clockwise' && order !== 'counterclockwise' && order !== 'choose')
+            return bad()
           f.order = order
         }
         const first = opts.get('first')
