@@ -514,26 +514,24 @@ export default function FlowPanel({
                   }
                 />
               ) : (
-                f.subject !== 'empty' && (
-                  <>
-                    <Pick
-                      value={f.cmp ?? '>'}
-                      options={CMPS.map((x) => ({ value: x, label: x }))}
-                      onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
-                    />
-                    <Text
-                      width={110}
-                      value={f.expr ?? String(f.value ?? 0)}
-                      title={t('table.flow.valueHint')}
-                      onCommit={(v) => {
-                        const n = Number(v.trim())
-                        if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
-                        else if (v.trim()) change({ value: 0, expr: v.trim() })
-                        else change({ value: 0, expr: undefined })
-                      }}
-                    />
-                  </>
-                )
+                <>
+                  <Pick
+                    value={f.cmp ?? '>'}
+                    options={CMPS.map((x) => ({ value: x, label: x }))}
+                    onChange={(v) => change({ cmp: v as LineForm['cmp'] })}
+                  />
+                  <Text
+                    width={110}
+                    value={f.expr ?? String(f.value ?? 0)}
+                    title={t('table.flow.valueHint')}
+                    onCommit={(v) => {
+                      const n = Number(v.trim())
+                      if (v.trim() && Number.isFinite(n)) change({ value: n, expr: undefined })
+                      else if (v.trim()) change({ value: 0, expr: v.trim() })
+                      else change({ value: 0, expr: undefined })
+                    }}
+                  />
+                </>
               )}
             </>
           )

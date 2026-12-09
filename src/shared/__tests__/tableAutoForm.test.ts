@@ -9,6 +9,7 @@ describe('automation line forms', () => {
       'ask',
       'if round > 1',
       'if empty @mercato',
+      'if empty @aia = 0',
       'if count @scarti >= 3',
       'if counter @punti = 10',
       'if placed @griglia < 1',

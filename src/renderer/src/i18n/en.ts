@@ -5097,7 +5097,7 @@ export const en = {
   'table.flow.variantOn': 'is chosen',
   'table.flow.variantOff': 'is not chosen',
   'table.flow.subject.placed': 'cards placed in',
-  'table.flow.subject.empty': 'is empty',
+  'table.flow.subject.empty': 'empty cells in',
   'table.flow.subject.counter': 'counter',
   'table.flow.line.on': 'When…',
   'table.flow.line.ask': 'Ask for confirmation',

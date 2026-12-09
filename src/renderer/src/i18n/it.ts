@@ -5158,7 +5158,7 @@ export const it: Record<MessageKey, string> = {
   'table.flow.variantOn': 'è scelta',
   'table.flow.variantOff': 'non è scelta',
   'table.flow.subject.placed': 'carte messe in',
-  'table.flow.subject.empty': 'è vuoto',
+  'table.flow.subject.empty': 'caselle vuote in',
   'table.flow.subject.counter': 'segnalino',
   'table.flow.line.on': 'Quando…',
   'table.flow.line.ask': 'Chiedi conferma',
