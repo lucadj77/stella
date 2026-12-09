@@ -21,6 +21,7 @@ describe('automation line forms', () => {
       'lower @mercato',
       'lock @sponsor each',
       'rotate @sponsor -90 each',
+      'lock @table each set="Carte sponsor" face=up',
       'if variant "Esperta"',
       'if variant "Mercato ridotto" = 0',
       'refill @mercato from=@produzioni face=up reshuffle=@scarti',

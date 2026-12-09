@@ -1049,7 +1049,11 @@ export default function TableView({
     }
     if ((lookOnly.current && !from) || !state) return
     // le condizioni `if score` leggono il foglio dei punteggi sullo stato di quel momento
-    const world: AutoWorld | null = placesWorld && { ...placesWorld, score: scoreOf }
+    const world: AutoWorld | null = placesWorld && {
+      ...placesWorld,
+      score: scoreOf,
+      ...(scoreWorld ? { pieces: scoreWorld } : {})
+    }
     const by = from?.by ?? author.current ?? you
     const at = new Date().toISOString()
     const out: TableAction[] = []
@@ -1774,7 +1778,8 @@ export default function TableView({
   // ——— i punteggi (`score` nello schema) ———
   /** Quello che le formule dei punteggi leggono: posti, aree dei giocatori, colonne, tag */
   const scoreWorld = useMemo<ScoreWorld | null>(() => {
-    if (!layout?.scores?.length || !placesWorld) return null
+    // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
+    if (!layout || !placesWorld) return null
     const columns = new Map<string, Map<string, number>>()
     for (const set of sets)
       if (set.data)

@@ -189,6 +189,33 @@ describe('running automations', () => {
     const open = play(locked, runAutomation(auto(['unlock @market']), locked, world, 0))
     expect(open.pieces.every((p) => !p.locked)).toBe(true)
   })
+  it('locks only the pieces that pass the filters, anywhere on the table', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [
+        card('a', 0, 0, [1], { faceUp: true }),
+        card('b', 20, 0, [2]),
+        card('far', 300, 0, [1], { faceUp: true })
+      ]
+    }
+    const w: AutoWorld = {
+      ...world,
+      pieces: {
+        areas: () => [],
+        field: (c, col) => (col === 'tipo' ? (c.row === 1 ? 'Sponsor' : 'Altro') : undefined),
+        tags: () => []
+      }
+    }
+    const locked = (lines: string[]): string[] =>
+      play(s, runAutomation(auto(lines), s, w, 0))
+        .pieces.filter((p) => p.locked)
+        .map((p) => p.id)
+        .sort()
+    expect(locked(['lock @market tipo=Sponsor'])).toEqual(['a'])
+    expect(locked(['lock @table tipo=Sponsor'])).toEqual(['a', 'far'])
+    expect(locked(['lock @table face=down'])).toEqual(['b'])
+    expect(locked(['lock @table tipo="Sponsor"'])).toEqual(['a', 'far'])
+  })
   it('replays the automation as one action', () => {
     const s: TableState = { nextId: 10, pieces: [card('d', 80, 0, [1, 2, 3, 4], { name: 'deck' })] }
     const run = runAutomation(auto(['refill @market from=@deck']), s, world, 0)!

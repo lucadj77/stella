@@ -366,10 +366,23 @@ export default function FlowPanel({
   const lineEditor = (i: number, k: number, line: string): React.ReactNode => {
     const f = lineForm(line)
     const change = (patch: Partial<LineForm>): void => setLine(i, k, { ...f!, ...patch })
-    const place = (key: 'ref' | 'from' | 'to' | 'reshuffle', empty?: string): React.ReactNode => (
+    const place = (
+      key: 'ref' | 'from' | 'to' | 'reshuffle',
+      empty?: string,
+      wide = false
+    ): React.ReactNode => (
       <Pick
         value={f?.[key] ?? ''}
-        options={places}
+        options={
+          wide
+            ? [
+                { value: '@table', label: t('table.flow.place.table') },
+                { value: '@common', label: t('table.flow.place.common') },
+                { value: '@area', label: t('table.flow.place.area') },
+                ...places
+              ]
+            : places
+        }
         empty={empty ?? t('table.flow.choosePlace')}
         onChange={(v) => change({ [key]: v || undefined })}
       />
@@ -392,6 +405,17 @@ export default function FlowPanel({
         />
         {t('table.flow.eachSeat')}
       </label>
+    )
+    /** Solo i pezzi che passano dei filtri (set=, tag=, face=, colonna=valore) */
+    const onlyPieces = (
+      <span className="table-flow-opt" title={t('table.flow.onlyPiecesHint')}>
+        {t('table.flow.onlyPieces')}
+        <Text
+          value={f?.filters ?? ''}
+          placeholder='set="Sponsor" face=up'
+          onCommit={(v) => change({ filters: v.trim() || undefined })}
+        />
+      </span>
     )
     let fields: React.ReactNode = null
     if (!f) fields = <Text value={line} onCommit={(v) => editLines(i, (l) => (l[k] = v.trim()))} />
@@ -579,16 +603,18 @@ export default function FlowPanel({
         case 'lower':
           fields = (
             <>
-              {place('ref')}
+              {place('ref', undefined, true)}
               {eachSeat}
+              {onlyPieces}
             </>
           )
           break
         case 'rotate':
           fields = (
             <>
-              {place('ref')}
+              {place('ref', undefined, true)}
               {eachSeat}
+              {onlyPieces}
               <Pick
                 value={f.name ?? '90'}
                 options={[
