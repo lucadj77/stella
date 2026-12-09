@@ -22,6 +22,7 @@
         <nav>
           <a href="#download">{{nav.download}}</a>
           <a href="#web">{{nav.web}}</a>
+          <a href="{{tableHref}}">{{nav.table}}</a>
           <a href="#tutorial">{{nav.tutorial}}</a>
           <a href="#guide">{{nav.guide}}</a>
           <a href="https://github.com/lucadj77/stella/blob/main/CHANGELOG.md">{{nav.news}}</a>
@@ -70,6 +71,20 @@
           <h2>{{features.title}}</h2>
         </div>
         <div class="features">{{features.items}}</div>
+      </div>
+    </section>
+
+    <section id="table" class="table-promo">
+      <div class="wrap">
+        <div class="table-promo-text">
+          {{ornament}}
+          <h2>{{tablePromo.title}}</h2>
+          <p>{{tablePromo.text}}</p>
+          <a class="btn primary" href="{{tableHref}}">{{tablePromo.button}}</a>
+        </div>
+        <a class="table-promo-img" href="{{tableHref}}"
+          ><img src="{{tableImg}}" alt="{{tablePromo.alt}}" loading="lazy"
+        /></a>
       </div>
     </section>
 

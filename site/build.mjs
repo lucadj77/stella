@@ -8,6 +8,7 @@ const repo = new URL('..', import.meta.url).pathname
 const out = process.argv[2] || `${repo}pages`
 const template = readFileSync(`${here}template.html`, 'utf8')
 const contactTemplate = readFileSync(`${here}contact.html`, 'utf8')
+const tableTemplate = readFileSync(`${here}table.html`, 'utf8')
 const esc = (s) =>
   String(s)
     .replace(/&/g, '&amp;')
@@ -80,7 +81,8 @@ cpSync(`${here}fonts`, `${out}/fonts`, { recursive: true })
 cpSync(`${here}dcount`, `${out}/dcount`, { recursive: true })
 // i progetti dimostrativi dei video di approfondimento
 cpSync(`${here}progetti`, `${out}/progetti`, { recursive: true })
-for (const f of ['stella.svg', 'predigarama.png']) cpSync(`${here}img/${f}`, `${out}/img/${f}`)
+for (const f of ['stella.svg', 'predigarama.png', 'tavolo-it.jpg', 'tavolo-en.jpg'])
+  cpSync(`${here}img/${f}`, `${out}/img/${f}`)
 for (const [lang, dir] of [
   ['it', 'guida'],
   ['en', 'guide']
@@ -105,6 +107,15 @@ for (const id of videos.flatMap((v) => Object.values(v.url).map(ytId)).filter(Bo
   }
 }
 
+/** La copertina di un video con titolo, durata e riga di presentazione; root porta alla radice del sito */
+const videoCard = (v, lang, root) => {
+  const id = ytId(v.url[lang])
+  const thumb = id
+    ? `<img src="${thumbs[id] ? root + thumbs[id] : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}" alt="" loading="lazy">`
+    : esc(v[lang])
+  return `<a class="video" href="${esc(v.url[lang])}"><div class="thumb">${thumb}</div><div class="meta"><h4><span class="num">${v.n}</span> ${esc(v[lang])}</h4><span>${v.minutes} min</span></div><p>${esc(v.about[lang])}</p></a>`
+}
+
 for (const lang of ['it', 'en']) {
   const t = texts[lang]
   const data = {
@@ -117,6 +128,8 @@ for (const lang of ['it', 'en']) {
     playlistHref: playlists[lang],
     // il canale con la richiesta di iscrizione già aperta
     channelHref: 'https://www.youtube.com/@lucadjit?sub_confirmation=1',
+    tableHref: 'table/',
+    tableImg: `${t.root}img/tavolo-${lang}.jpg`,
     installHref:
       lang === 'it'
         ? 'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#installare-stella'
@@ -150,15 +163,7 @@ for (const lang of ['it', 'en']) {
                 .filter((v) => v && v.url[lang])
               if (!items.length) return ''
               const [title, text] = t.tutorial.groups[key]
-              const cards = items
-                .map((v) => {
-                  const id = ytId(v.url[lang])
-                  const thumb = id
-                    ? `<img src="${thumbs[id] ? t.root + thumbs[id] : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}" alt="" loading="lazy">`
-                    : esc(v[lang])
-                  return `<a class="video" href="${esc(v.url[lang])}"><div class="thumb">${thumb}</div><div class="meta"><h4><span class="num">${v.n}</span> ${esc(v[lang])}</h4><span>${v.minutes} min</span></div><p>${esc(v.about[lang])}</p></a>`
-                })
-                .join('\n')
+              const cards = items.map((v) => videoCard(v, lang, t.root)).join('\n')
               // a fisarmonica: con lo stesso name si apre un gruppo alla volta; Inizia qui parte aperto
               const count = `${items.length} ${lang === 'en' && items.length > 1 ? 'videos' : 'video'}`
               // i progetti da scaricare stanno sotto le copertine: un link dentro il link del video non si può
@@ -198,7 +203,10 @@ for (const lang of ['it', 'en']) {
     'downloadJson',
     'contactJson',
     'flag',
-    'ornament'
+    'ornament',
+    'tableDoors',
+    'tableSections',
+    'tableVideos'
   ])
   const html = render(template, data)
   // pagina dei contatti: contact/ in inglese, it/contact/ in italiano
@@ -217,6 +225,43 @@ for (const lang of ['it', 'en']) {
         lang,
         defaultSubject: lang === 'it' ? 'Messaggio da' : 'Message from'
       }).replace(/</g, '\\u003c')
+    })
+  )
+  // pagina del tavolo di gioco: table/ in inglese, it/table/ in italiano
+  const tp = t.tablePage
+  const tableDir = lang === 'en' ? `${out}/table` : `${out}/it/table`
+  const tableRoot = lang === 'en' ? '../' : '../../'
+  const tableVideos = videoGroups.play
+    .map((n) => videos.find((v) => v.n === n))
+    .filter((v) => v && v.url[lang])
+  mkdirSync(tableDir, { recursive: true })
+  writeFileSync(
+    `${tableDir}/index.html`,
+    render(tableTemplate, {
+      ...data,
+      root: tableRoot,
+      home: '../',
+      tableOtherHref: lang === 'en' ? '../it/table/' : '../../table/',
+      tableImg: `${tableRoot}img/tavolo-${lang}.jpg`,
+      guideHref:
+        lang === 'it'
+          ? 'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#13-il-tavolo-di-gioco'
+          : 'https://github.com/lucadj77/stella/blob/main/docs/guide/README.md#13-the-game-table',
+      betaHref: 'https://github.com/lucadj77/stella/releases',
+      projectFullHref: `${tableRoot}progetti/${lang === 'it' ? 'bottega.zip' : 'workshop.zip'}`,
+      projectStartHref: `${tableRoot}progetti/${lang === 'it' ? 'bottega-inizio.zip' : 'workshop-start.zip'}`,
+      tableDoors: tp.doors
+        .map(([h, p, id]) => `<a class="door" href="#${id}"><h3>${esc(h)}</h3><p>${esc(p)}</p></a>`)
+        .join('\n'),
+      tableSections: ['play', 'prepare', 'online']
+        .map(
+          (k) =>
+            `<section id="${k}" class="table-steps"><h2>${esc(tp[k].title)}</h2><ol>${tp[k].steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></section>`
+        )
+        .join('\n'),
+      tableVideos: tableVideos.length
+        ? `<div class="videos">${tableVideos.map((v) => videoCard(v, lang, tableRoot)).join('\n')}</div>`
+        : `<p>${esc(t.tutorial.soon)}</p>`
     })
   )
   writeFileSync(lang === 'en' ? `${out}/index.html` : `${out}/it/index.html`, html)
