@@ -4,6 +4,38 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0-beta.9
+
+### English
+
+#### New
+
+- **Game table**: play your prototype inside Stella, with the components of the project drawn as in the export. Alone to try a rule, with friends at the same computer, or online. Open it from the new **Game tables** section of the sidebar or from **Playtest ▾ → Play on a Stella game table**. Chapter 13 of the guide explains it step by step.
+  - **Playing**: drag cards, decks, dice, counters and pawns; every player has a hand and can have hidden areas (objectives…). Keys or the right-click menu flip, rotate, shuffle, roll and lock pieces. Undo goes back one move at a time, and a split view shows two parts of the table at once.
+  - **Prepare the table**: build the table with menus (areas for each player, grids of cells, decks dealt at the start, supplies, bags, buttons) without writing code. The table is saved as a text file in `tables/`, which an AI agent can also write from the rulebook.
+  - **Turns and automations**: rounds, phases and steps, with a turn bar that guides the game. Turn order can be fixed, chosen at each turn or free, and a first player marker can pass every round. Automations apply rules by themselves (refill the market, deal cards, pay a cost…), and blocks stop the game until a rule is respected.
+  - **Scores**: a score sheet with formulas or manual rows, and points per component (for example 2 points for each card of the same color in a row) with a step-by-step assistant.
+  - **Variants**: one table for different player counts and optional rules, chosen when the game starts.
+  - **Saved games, notes and replay**: the game saves itself after every move, notes go in the log, and **End test** writes the same summary as a Tabletop Simulator playtest.
+  - **Online play**: others join from any browser with a link, on your Wi-Fi or over the Internet (no account needed). Every player sees only what their seat may see. The game runs on your computer, in the desktop app.
+  - Tablets and phones work as guests, with a layout for small screens and touch controls.
+- **Writable cells** of grids and **writable** grid layers in the template editor, for notes written on the table, are now always available.
+
+### Italiano
+
+#### Novità
+
+- **Tavolo di gioco**: gioca il prototipo dentro Stella, con i componenti del progetto disegnati come nell'export. Da soli per provare una regola, con amici allo stesso computer o in rete. Si apre dalla nuova sezione **Tavoli di gioco** della barra laterale o da **Playtest ▾ → Gioca su un tavolo di Stella**. Il capitolo 13 della guida lo spiega passo per passo.
+  - **Giocare**: si trascinano carte, mazzi, dadi, contatori e pedine; ogni giocatore ha la sua mano e può avere aree nascoste (obiettivi…). I tasti o il menu del clic destro girano, ruotano, mescolano, tirano e bloccano i pezzi. Annulla torna indietro di una mossa alla volta, e la vista divisa mostra due parti del tavolo insieme.
+  - **Prepara il tavolo**: costruisci il tavolo con i menu (aree per ogni giocatore, griglie di caselle, mazzi distribuiti all'inizio, riserve, sacchetti, pulsanti) senza scrivere codice. Il tavolo si salva come file di testo in `tables/`, che anche un agente IA può scrivere partendo dal regolamento.
+  - **Turni e automazioni**: round, fasi e passi, con una barra del turno che guida la partita. L'ordine di gioco può essere fisso, scelto a ogni turno o libero, e un segnalino del primo giocatore può passare a ogni round. Le automazioni applicano le regole da sole (riempire il mercato, dare carte, pagare un costo…), e i blocchi fermano la partita finché una regola non è rispettata.
+  - **Punteggi**: un foglio dei punteggi con formule o righe manuali, e punti per componente (per esempio 2 punti per ogni carta dello stesso colore in fila) con un assistente passo per passo.
+  - **Varianti**: un solo tavolo per numeri di giocatori diversi e regole facoltative, scelte all'inizio della partita.
+  - **Partite salvate, note e replay**: la partita si salva da sola dopo ogni mossa, le note vanno nel log, e **Fine test** scrive lo stesso riassunto di un playtest su Tabletop Simulator.
+  - **Gioco in rete**: gli altri entrano da un browser qualsiasi con un link, sulla tua rete Wi-Fi o via Internet (senza account). Ogni giocatore vede solo ciò che il suo posto può vedere. La partita gira sul tuo computer, nell'app desktop.
+  - Tablet e telefoni funzionano come ospiti, con un'impaginazione per schermi piccoli e i comandi al tocco.
+- Le **caselle scrivibili** delle griglie e i livelli griglia **scrivibili** nell'editor dei template, per gli appunti scritti sul tavolo, ora sono sempre disponibili.
+
 ## 1.16.0-beta.8
 
 ### English

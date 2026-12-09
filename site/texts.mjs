@@ -123,7 +123,7 @@ export const texts = {
       beta: 'versione beta',
       more: 'Cosa manca rispetto all’app',
       moreHref:
-        'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#16-la-versione-web'
+        'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#17-la-versione-web'
     },
     tutorial: {
       title: 'Tutorial',
@@ -377,7 +377,7 @@ export const texts = {
       beta: 'beta version',
       more: 'What the desktop app adds',
       moreHref:
-        'https://github.com/lucadj77/stella/blob/main/docs/guide/README.md#16-the-web-version'
+        'https://github.com/lucadj77/stella/blob/main/docs/guide/README.md#17-the-web-version'
     },
     tutorial: {
       title: 'Tutorials',

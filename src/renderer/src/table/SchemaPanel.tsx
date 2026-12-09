@@ -20,6 +20,8 @@ import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid
 import { draft, elementObject, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 import { parseWhenLine, validCondition, type TableVariant } from '../../../shared/tableVariants'
 import FlowPanel from './FlowPanel'
+import type { TableCardScore } from '../../../shared/tableCardScore'
+import type { PreviewPoint } from './CardScoreAssistant'
 
 /** Le schede del pannello Modifica schema */
 const PANEL_TABS = ['element', 'areas', 'summary', 'turns', 'autos', 'scores', 'table'] as const
@@ -605,6 +607,8 @@ export default function SchemaPanel({
   cells,
   sets,
   fields = {},
+  setTemplates = {},
+  cardPreview,
   names,
   onChange,
   onArea,
@@ -620,6 +624,10 @@ export default function SchemaPanel({
   sets: LoadedSet[]
   /** I campi calcolati (livelli del template) di ogni set, per `where=` */
   fields?: Record<string, string[]>
+  /** I template di ogni set (il suo e i derivati scelti dalle righe), per l'assistente dei punti */
+  setTemplates?: Record<string, string[]>
+  /** I punti che una riga `card score` darebbe adesso */
+  cardPreview?(cs: TableCardScore): PreviewPoint[]
   /** Le carte di ogni set, per riga, per scegliere i pezzi */
   names: Record<string, string[]>
   onChange(s: TableSchema): void
@@ -1987,8 +1995,38 @@ export default function SchemaPanel({
                 />
               </label>
             ))}
+          {(tk.kind === 'counter' || tk.kind === 'die') && (
+            <label title={t('table.edit.tokenNameHint')}>
+              {t('table.edit.tokenName')}
+              <Field
+                value={tk.name ?? ''}
+                onCommit={(v) => {
+                  const n = v.trim().replace(/^@/, '').replace(/\s+/g, '-')
+                  if (n && !/^[\w-]+$/.test(n)) return
+                  edit((d) => {
+                    if (n) d.areas[ai].tokens[i].name = n
+                    else delete d.areas[ai].tokens[i].name
+                  })
+                }}
+              />
+            </label>
+          )}
           {tk.kind === 'counter' && (
             <>
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!tk.score}
+                  onChange={(e) => {
+                    const on = e.target.checked
+                    edit((d) => {
+                      if (on) d.areas[ai].tokens[i].score = true
+                      else delete d.areas[ai].tokens[i].score
+                    })
+                  }}
+                />
+                {t('table.edit.counterScore')}
+              </label>
               <label>
                 {t('table.edit.value')}
                 <Field
@@ -2064,6 +2102,21 @@ export default function SchemaPanel({
               btn(d).y = y
             })
           )}
+          <label>
+            {t('table.edit.size')}
+            <Field
+              type="number"
+              width={64}
+              value={String(b.w)}
+              onCommit={(v) => Number(v) > 0 && edit((d) => (btn(d).w = Number(v)))}
+            />
+            <Field
+              type="number"
+              width={64}
+              value={String(b.h)}
+              onCommit={(v) => Number(v) > 0 && edit((d) => (btn(d).h = Number(v)))}
+            />
+          </label>
           <label>
             {t('table.edit.label')}
             <Field value={b.label} onCommit={(v) => edit((d) => (btn(d).label = v))} />
@@ -2232,9 +2285,17 @@ export default function SchemaPanel({
           part={tab}
           schema={schema}
           onChange={onChange}
+          preview={cardPreview}
           sets={sets.map((x) => ({
             name: x.name,
-            columns: (x.data?.headers ?? []).filter((h) => h.trim())
+            templates: setTemplates[x.name] ?? (x.template ? [x.template] : []),
+            // le colonne del foglio e i campi calcolati del template (livelli Valore)
+            columns: [
+              ...new Set([
+                ...(x.data?.headers ?? []).filter((h) => h.trim() && h !== 'amount'),
+                ...(fields[x.name] ?? [])
+              ])
+            ]
           }))}
         />
       )}

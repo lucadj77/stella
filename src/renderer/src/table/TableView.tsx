@@ -16,6 +16,7 @@ import { TableIcon } from './icons'
 import TurnBar from './TurnBar'
 import {
   flowPhases,
+  nextChoices,
   turnRights,
   type TableFlow,
   type TurnOp,
@@ -23,7 +24,15 @@ import {
 } from '../../../shared/tableTurns'
 import { gridPath, snapToGrid } from '../../../shared/tableGrid'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
-import { scoreKey, scoreSheet, type ScoreSheet, type ScoreWorld } from '../../../shared/tableScore'
+import { scoreKey, scoreSheet, type ScoreSheet } from '../../../shared/tableScore'
+import {
+  cardPoints,
+  cardTotals,
+  type CardPoints,
+  type CardScoreWorld,
+  type TableCardScore
+} from '../../../shared/tableCardScore'
+import type { PreviewPoint } from './CardScoreAssistant'
 import { guestLink, joinAddress, type GuestLink } from './net'
 import {
   seatsFrom,
@@ -108,6 +117,7 @@ import { CardFace } from '../render/SetupDiagram'
 import { setupView } from '../render/setupGeometry'
 import { TableKeys } from './TableKeys'
 import { useI18n } from '../i18n/context'
+import type { MessageKey } from '../i18n/en'
 import TableTray, { type TrayPick } from './TableTray'
 import {
   anyRule,
@@ -117,7 +127,8 @@ import {
   type TableSchema
 } from '../../../shared/tableSchema'
 import { parseTags, snapPoints, type SnapPoint } from '../../../shared/model/ttsSnap'
-import { bindRow } from '../../../shared/model/bind'
+import { bindRow, cardFields, computedValues, rowToCard } from '../../../shared/model/bind'
+import { cardTemplate } from '../../../shared/model/inherit'
 import SchemaPanel from './SchemaPanel'
 import {
   addElement,
@@ -803,17 +814,37 @@ export default function TableView({
   const range = editing ? editing.players : source?.kind === 'table' ? source.schema.players : null
   const players = range ? Math.min(range.max, Math.max(range.min, game.players || 2)) : 1
   /** I campi calcolati di ogni set (livelli valore o con una formula), per `where=` */
-  const calcFields = useMemo(() => {
+  /** I template di ogni set: il suo e quelli scritti nella colonna `template` delle righe */
+  const setTemplates = useMemo(() => {
     const out: Record<string, string[]> = {}
     for (const st of sets) {
-      const tpl = templates.find((x) => x.name === st.template)
-      if (!tpl) continue
-      out[st.name] = walkLayers([...tpl.front, ...tpl.back])
-        .filter((l) => l.type === 'value' || l.source.kind === 'formula')
-        .map((l) => l.name)
+      const names = new Set<string>(st.template ? [st.template] : [])
+      const i = st.data?.headers.indexOf('template') ?? -1
+      if (i >= 0)
+        for (const r of st.data?.rows ?? []) {
+          const n = (r[i] ?? '').trim()
+          if (n && templates.some((x) => x.name === n)) names.add(n)
+        }
+      out[st.name] = [...names]
     }
     return out
   }, [sets, templates])
+  const calcFields = useMemo(() => {
+    const out: Record<string, string[]> = {}
+    for (const st of sets) {
+      // anche i campi dei template scelti dalla colonna `template` (i derivati)
+      const names = setTemplates[st.name] ?? []
+      const fields = names.flatMap((n) => {
+        const tpl = templates.find((x) => x.name === n)
+        if (!tpl) return []
+        return walkLayers([...tpl.front, ...tpl.back])
+          .filter((l) => l.type === 'value' || l.source.kind === 'formula')
+          .map((l) => l.name)
+      })
+      if (fields.length) out[st.name] = [...new Set(fields)]
+    }
+    return out
+  }, [sets, templates, setTemplates])
   /** Le varianti del tavolo e quelle scelte per questa partita */
   const variants = source?.kind === 'table' ? (source.schema.variants ?? []) : []
   const picks = useMemo(
@@ -987,7 +1018,8 @@ export default function TableView({
     [project.file.variables]
   )
   const placesWorld = useMemo<AutoWorld | null>(() => {
-    if (!layout?.automations?.length && !layout?.scores?.length) return null
+    if (!layout?.automations?.length && !layout?.scores?.length && !layout?.cardScores?.length)
+      return null
     const box = (tg: TableTarget): AutoBox => ({
       x: tg.x,
       y: tg.y,
@@ -1106,9 +1138,10 @@ export default function TableView({
       auto: Automation,
       seat: number | null,
       button = false,
-      skipBlocks = false
+      skipBlocks = false,
+      card?: TableCard
     ): Promise<boolean> => {
-      if (!world || !autoReady(auto, st, world, seat)) return false
+      if (!world || !autoReady(auto, st, world, seat, card)) return false
       if (
         auto.ask &&
         !(await askConfirm({
@@ -1118,9 +1151,27 @@ export default function TableView({
         }))
       )
         return false
-      const run = runAutomation(auto, st, world, seat, { skipBlocks })
+      const run = runAutomation(auto, st, world, seat, { skipBlocks, card })
       // niente da fare (es. mercato già pieno): non si registra nulla
       if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
+      // un'automazione che manda avanti il turno (end turn, next step) rispetta i `block` come i
+      // pulsanti del turno: se uno ferma il passaggio, il turno resta dov'è e si vede il perché
+      if (st.flow && run.steps.some((b) => b.type === 'turn')) {
+        let s2 = st
+        for (let i = 0; i < run.steps.length; i++) {
+          const b = run.steps[i]
+          const next = applyAction(s2, { ...b, n: 0, at: '', by: '' } as TableAction)
+          if (b.type === 'turn') {
+            const stop = blockedBy(autos, turnEvents(st.flow, s2.turn, next.turn), s2, world)
+            if (stop) {
+              run.steps = run.steps.slice(0, i)
+              run.messages.push(`⛔ ${stop}`)
+              break
+            }
+          }
+          s2 = next
+        }
+      }
       runs++
       const was = st.turn
       const wasState = st
@@ -1135,7 +1186,12 @@ export default function TableView({
       })
       shown.push(...run.messages)
       // un'automazione che manda avanti il turno fa scattare le altre
-      if (st.flow && st.turn !== was) queue.push(...turnEvents(st.flow, was, st.turn))
+      if (st.flow && st.turn !== was) {
+        const evs = turnEvents(st.flow, was, st.turn)
+        // le fini già controllate qui sopra non ripetono il loro blocco come messaggio
+        for (const ev of evs) if (ev.kind.endsWith('.end')) checked.add(ev)
+        queue.push(...evs)
+      }
       // e quelle che guardano i posti che ha cambiato
       if (world) queue.push(...placeEvents(autos, wasState, st, world, players, mover))
       return true
@@ -1148,8 +1204,23 @@ export default function TableView({
       const ev = queue.shift()!
       for (const auto of triggered(autos, ev)) {
         if (runs >= 20) break
-        await fire(auto, ev.seat, false, checked.has(ev))
+        await fire(auto, ev.seat, false, checked.has(ev), ev.card)
       }
+    }
+    // il segnalino del primo giocatore va da solo nell'area di chi è diventato primo
+    const mk = st.flow?.firstMarker
+    if (mk && st.turn && !st.turn.ended && (!before || before.first !== st.turn.first)) {
+      const to = markerSpot(st, mk, st.turn.first)
+      if (to)
+        add(
+          {
+            type: 'auto',
+            id: '',
+            name: t('table.turn.marker'),
+            steps: [{ type: 'move', id: to.id, x: to.x, y: to.y }]
+          },
+          by
+        )
     }
     if (!out.length) return
     undone.current = []
@@ -1159,6 +1230,45 @@ export default function TableView({
       // gli avvisi delle automazioni sono per tutti
       if (hosting) window.api.tableNetNotice(null, shown.join(' · '))
     }
+  }
+  /** L'area dove si mostra «1st»: quella del primo giocatore, se lo schema non ha un segnalino */
+  const firstFrame = (() => {
+    const tu = state?.turn
+    if (!tu || tu.ended || !state?.flow || state.flow.firstMarker) return undefined
+    return layout?.frames.find((fr) => fr.seat === tu.first && !fr.hidden)
+  })()
+  /**
+   * Dove va il segnalino del primo giocatore: l'angolo in alto a destra della prima area visibile
+   * del posto; null se il pezzo non c'è sul tavolo o è già lì
+   */
+  const markerSpot = (
+    s: TableState,
+    name: string,
+    seat: number
+  ): { id: string; x: number; y: number } | null => {
+    const p = s.pieces.find((q) => !q.zone && (q.name === name || q.name === `${name}#${seat}`))
+    const f = layout?.frames.find((fr) => fr.seat === seat && !fr.hidden)
+    if (!p || !f) return null
+    if (p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h) return null
+    // un angolo libero (prima in alto a destra), se no quello in alto a destra comunque
+    const m = 3
+    const dx = Math.min(p.w / 2 + m, f.w / 2)
+    const dy = Math.min(p.h / 2 + m, f.h / 2)
+    const spots = [
+      { x: f.x + f.w - dx, y: f.y + dy },
+      { x: f.x + dx, y: f.y + dy },
+      { x: f.x + f.w - dx, y: f.y + f.h - dy },
+      { x: f.x + dx, y: f.y + f.h - dy }
+    ]
+    const free = (c: { x: number; y: number }): boolean =>
+      !s.pieces.some(
+        (q) =>
+          q.id !== p.id &&
+          !q.zone &&
+          Math.abs(q.x - c.x) < (q.w + p.w) / 2 &&
+          Math.abs(q.y - c.y) < (q.h + p.h) / 2
+      )
+    return { id: p.id, ...(spots.find(free) ?? spots[0]) }
   }
   /** La mossa nel colore del giocatore che l'ha fatta (se è uno dei posti) */
   const logSeatStyle = (by: string): React.CSSProperties | undefined => {
@@ -1276,6 +1386,16 @@ export default function TableView({
    * L'inizio della partita in rete con posti liberi: si chiede se toglierli (chi siede passa ai primi
    * posti) o aspettare che entri qualcuno
    */
+  /** Con `order=choose`: la fine del turno chiede prima a chi tocca */
+  const [nextPick, setNextPick] = useState<{ op: TurnOp; choices: number[] } | null>(null)
+  const turnAct = (op: TurnOp): void => {
+    const choices =
+      state?.flow && !('next' in op && op.next !== undefined)
+        ? nextChoices(state.flow, state.players ?? players, state.turn, op)
+        : []
+    if (choices.length) setNextPick({ op, choices })
+    else void startTurns(op)
+  }
   const startTurns = async (op: TurnOp): Promise<void> => {
     const free = hosting && op.op === 'start' ? freeSeats() : []
     if (!free.length) {
@@ -1777,10 +1897,12 @@ export default function TableView({
   }, [sets, templates])
   // ——— i punteggi (`score` nello schema) ———
   /** Quello che le formule dei punteggi leggono: posti, aree dei giocatori, colonne, tag */
-  const scoreWorld = useMemo<ScoreWorld | null>(() => {
+  const scoreWorld = useMemo<CardScoreWorld | null>(() => {
     // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
     if (!layout || !placesWorld) return null
     const columns = new Map<string, Map<string, number>>()
+    /** I campi calcolati di ogni carta, la prima volta che servono */
+    const computed = new Map<string, Record<string, string>>()
     for (const set of sets)
       if (set.data)
         columns.set(
@@ -1794,19 +1916,104 @@ export default function TableView({
           .filter((f) => f.seat === seat)
           .map((f) => ({ ...f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, rotate: 0 })),
       field: (card, column) => {
-        const k = columns.get(card.set)?.get(column.trim().toLowerCase())
-        if (k === undefined) return undefined
-        return sets.find((x) => x.name === card.set)?.data?.rows[card.row - 1]?.[k]
+        const want = column.trim().toLowerCase()
+        const set = sets.find((x) => x.name === card.set)
+        const row = set?.data?.rows[card.row - 1]
+        if (!set?.data || !row) return undefined
+        const k = columns.get(card.set)?.get(want)
+        if (k !== undefined) return row[k]
+        // un campo calcolato: un livello del template con quel nome (Valore, formula); il template
+        // è quello della riga, anche derivato (colonna template)
+        const base = templates.find((x) => x.name === set.template)
+        const tpl = base ? cardTemplate(set.data.headers, row, base, templates).template : undefined
+        const layer = tpl
+          ? walkLayers([...tpl.front, ...tpl.back]).find(
+              (l) => l.name.trim().toLowerCase() === want
+            )
+          : undefined
+        if (!tpl || !layer) return undefined
+        const key = `${card.set}/${card.row}`
+        let fields = computed.get(key)
+        if (!fields) {
+          const data = rowToCard(set.data.headers, row)
+          // i livelli valore e quelli con una formula (anche di testo)
+          fields = {
+            ...cardFields(tpl, data, project.file.variables),
+            ...computedValues(tpl, data, project.file.variables)
+          }
+          computed.set(key, fields)
+        }
+        return fields[layer.name]
       },
-      tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? []
+      tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? [],
+      cells: () =>
+        layout.targets.flatMap((tg) =>
+          tg.cell && tg.grid && tg.r && tg.c && tg.rows && tg.cols
+            ? [
+                {
+                  grid: tg.grid,
+                  seat: tg.seat ?? null,
+                  r: tg.r,
+                  c: tg.c,
+                  rows: tg.rows,
+                  cols: tg.cols,
+                  box: {
+                    x: tg.x,
+                    y: tg.y,
+                    w: tg.w,
+                    h: tg.h,
+                    cx: tg.cx,
+                    cy: tg.cy,
+                    rotate: tg.rotate
+                  }
+                }
+              ]
+            : []
+        ),
+      template: (card) => {
+        const set = sets.find((x) => x.name === card.set)
+        const row = set?.data?.rows[card.row - 1]
+        const tpl = templates.find((x) => x.name === set?.template)
+        if (!set?.data || !row || !tpl) return set?.template
+        return bindRow(set.data.headers, row, tpl, templates).template.name
+      }
     }
-  }, [layout, placesWorld, sets, tagTable])
+  }, [layout, placesWorld, sets, tagTable, templates, project.file.variables])
+  /** I punti di ogni componente (righe `card score`) in uno stato, per id del pezzo */
+  const pointsOf = useCallback(
+    (s: TableState): Map<string, CardPoints> =>
+      layout?.cardScores?.length && scoreWorld
+        ? cardPoints(layout.cardScores, s, scoreWorld, players)
+        : new Map(),
+    [layout, scoreWorld, players]
+  )
+  /** I punti che una riga `card score` darebbe adesso, per l'anteprima dell'assistente */
+  const cardPreview = (cs: TableCardScore): PreviewPoint[] => {
+    if (!state || !scoreWorld) return []
+    return [...cardPoints([cs], state, scoreWorld, players)].map(([id, p]) => {
+      const piece = state.pieces.find((x) => x.id === id)
+      return {
+        name: piece ? what(piece) : id,
+        who: p.seat === null ? '—' : seatName(p.seat),
+        value: p.value,
+        ...(p.error ? { error: p.error } : {})
+      }
+    })
+  }
   const sheetOf = useCallback(
     (s: TableState): ScoreSheet | null =>
-      layout?.scores?.length && scoreWorld
-        ? scoreSheet(layout.scores, s, scoreWorld, players)
+      (layout?.scores?.length || layout?.cardScores?.length) && scoreWorld
+        ? scoreSheet(
+            layout.scores ?? [],
+            s,
+            scoreWorld,
+            players,
+            layout.cardScores?.length
+              ? cardTotals(pointsOf(s), layout.cardScores, players)
+              : undefined
+          )
         : null,
-    [layout, scoreWorld, players]
+    [layout, scoreWorld, players, pointsOf]
   )
   const ownSheet = useMemo(
     () => (state && !guestView ? sheetOf(state) : null),
@@ -1967,6 +2174,12 @@ export default function TableView({
     const text = (project.tables ?? []).find((f) => f.name === source.doc)?.text ?? ''
     setCode({ doc: source.doc, text, saved: text })
   }
+  /** Le righe del tavolo aperto che non capisce (anche delle automazioni): un avviso nella barra */
+  const sourceText =
+    source?.kind === 'table'
+      ? (project.tables ?? []).find((f) => f.name === source.doc)?.text
+      : undefined
+  const tableBad = useMemo(() => (sourceText ? tableBadLines(sourceText) : []), [sourceText])
   /** Le righe che il tavolo non capisce, da 1 */
   const codeBad = useMemo(() => {
     if (!code) return []
@@ -2251,6 +2464,29 @@ export default function TableView({
     const push = (text: string): void => {
       if (at.cur) lines.push({ a: at.cur, text })
     }
+    /**
+     * Blocca, sblocca, ruota, porta su o giù: quando un'automazione lo fa a molti pezzi di fila
+     * (`lock @table`), una riga sola con quanti sono
+     */
+    const many: { line: number; key: string; n: number } = { line: -1, key: '', n: 0 }
+    const pushMany = (
+      verb: 'lock' | 'unlock' | 'rotate' | 'raise' | 'lower',
+      who: string,
+      what: string
+    ): void => {
+      const cur = at.cur as (TableAction & { auto?: string }) | null
+      const key = cur?.auto ? `${cur.n} ${cur.auto} ${verb}` : ''
+      if (key && key === many.key && many.line === lines.length - 1) {
+        many.n++
+        lines[many.line] = {
+          ...lines[many.line],
+          text: t(`table.move.${verb}Many` as MessageKey, { who, n: many.n })
+        }
+        return
+      }
+      push(t(`table.move.${verb}` as MessageKey, { who, what }))
+      Object.assign(many, { line: lines.length - 1, key, n: 1 })
+    }
     let s = start
     /** Dove sta una casella scrivibile, per il log: il suo nome e l'area */
     const cellOf = (key: string): TableTarget | undefined =>
@@ -2268,8 +2504,10 @@ export default function TableView({
                   ...b,
                   n: a.n,
                   at: a.at,
-                  by: t('table.auto.by', { name: a.name })
-                }) as TableAction
+                  by: t('table.auto.by', { name: a.name }),
+                  // per il riassunto del playtest: una mossa dell'automazione, non di un giocatore
+                  auto: a.name
+                }) as unknown as TableAction
             )
           ]
         : [a]
@@ -2410,8 +2648,7 @@ export default function TableView({
           push(
             t('table.move.count', { who, what: p.label || t('table.shape.counter'), n: a.value })
           )
-        else if (a.type === 'lock')
-          push(t(a.locked ? 'table.move.lock' : 'table.move.unlock', { who, what: what(p) }))
+        else if (a.type === 'lock') pushMany(a.locked ? 'lock' : 'unlock', who, what(p))
         else if (a.type === 'arrange') push(t('table.move.arrange', { who, n: a.places.length }))
         else if (a.type === 'group') {
           const q = pieceById(after, a.id)
@@ -2421,7 +2658,7 @@ export default function TableView({
         else if (a.type === 'flip') {
           const q = pieceById(after, a.id)
           push(t('table.move.flip', { who, what: q ? what(q) : what(p) }))
-        } else if (a.type === 'rotate') push(t('table.move.rotate', { who, what: what(p) }))
+        } else if (a.type === 'rotate') pushMany('rotate', who, what(p))
         else if (a.type === 'shuffle')
           push(
             t('table.move.shuffle', {
@@ -2429,8 +2666,8 @@ export default function TableView({
               deck: p.label || (p.kind === 'bag' ? t('table.bag') : topCard(p).set)
             })
           )
-        else if (a.type === 'raise') push(t('table.move.raise', { who, what: what(p) }))
-        else if (a.type === 'lower') push(t('table.move.lower', { who, what: what(p) }))
+        else if (a.type === 'raise') pushMany('raise', who, what(p))
+        else if (a.type === 'lower') pushMany('lower', who, what(p))
         else if (a.type === 'take') {
           const q = after.pieces[after.pieces.length - 1]
           push(
@@ -2612,6 +2849,11 @@ export default function TableView({
           return 'move'
       }
     }
+    /** Chi l'ha fatta: un giocatore, oppure un'automazione */
+    const autoFields = (a: TableAction): { player?: string; auto?: string } => {
+      const name = a.type === 'auto' ? a.name : (a as { auto?: string }).auto
+      return name ? { auto: name } : { player: a.by }
+    }
     const hands: Record<string, string[]> = {}
     for (const p of state.pieces)
       if (p.zone?.startsWith('hand:')) (hands[zoneName(p.zone)] ??= []).push(what(p))
@@ -2623,8 +2865,8 @@ export default function TableView({
       actions: logEntries.map((e, i) => ({
         n: i + 1,
         time: e.a.at,
-        player: e.a.by,
-        action: kind(e.a),
+        ...autoFields(e.a),
+        action: e.a.type === 'auto' ? 'auto' : kind(e.a),
         ...(e.a.type === 'note' ? { note: e.a.text, shared: e.a.shared } : {}),
         // il riassunto mette già il suo segno alle note
         text: e.text.replace(/^📝 /, '')
@@ -4039,7 +4281,7 @@ export default function TableView({
     const set = newSet || sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name || null
     // al centro della vista, nelle coordinate dell'area
     const at = { x: view.cx - pl.dx - 15, y: view.cy - pl.dy - 15 }
-    const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0])
+    const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0], t('table.edit.newHand'))
     if (r.schema === editing) return
     changeSchema(r.schema)
     if (r.area !== undefined) setEditArea(r.area)
@@ -4214,7 +4456,10 @@ export default function TableView({
       card?: string
       run?: string
     }
-    const sub = ref.kind === 'item' && o.kind && KNOWN_KINDS.includes(o.kind) ? o.kind : ref.kind
+    const sub =
+      (ref.kind === 'item' || ref.kind === 'token') && o.kind && KNOWN_KINDS.includes(o.kind)
+        ? o.kind
+        : ref.kind
     const kind = KNOWN_KINDS.includes(sub)
       ? t(`table.edit.kind.${sub}` as 'table.edit.kind.grid')
       : t('table.edit.kind.item')
@@ -4724,8 +4969,8 @@ export default function TableView({
       const r = turnRights(state.flow, state.turn, role, observer || replayAt !== null)
       const ph = state.turn ? flowPhases(state.flow)[state.turn.phase] : null
       const last = !ph || ph.mode !== 'turn' || (state.turn?.step ?? 0) >= ph.steps.length - 1
-      if (!e.shiftKey && r.step && !last) void runTurn({ type: 'turn', id: '', op: 'step' })
-      else if (r.end) void runTurn({ type: 'turn', id: '', op: 'end' })
+      if (!e.shiftKey && r.step && !last) turnAct({ op: 'step' })
+      else if (r.end) turnAct({ op: 'end' })
       else return
       e.preventDefault()
       return
@@ -4978,6 +5223,19 @@ export default function TableView({
     return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, gesture, covered])
+  /** I punti dei componenti (righe `card score`) nello stato mostrato */
+  const points = useMemo(
+    () => (state ? pointsOf(state) : new Map<string, CardPoints>()),
+    [state, pointsOf]
+  )
+  /** I numerini dei punti sui componenti (Vista), spenti all'inizio */
+  const [showPoints, setShowPoints] = useState(
+    () => localStorage.getItem('stella.tableCardPoints') === '1'
+  )
+  useEffect(
+    () => localStorage.setItem('stella.tableCardPoints', showPoints ? '1' : '0'),
+    [showPoints]
+  )
   /** I testi scritti sulle carte, per carta (chiave `card:<id>:<casella>`) */
   const cardWrites = useMemo(() => {
     const out = new Map<string, Record<string, string>>()
@@ -5469,7 +5727,7 @@ export default function TableView({
                 disabled={observer || replayAt !== null}
                 seatName={seatName}
                 seatColor={seatColor}
-                onAct={(op) => void startTurns(op)}
+                onAct={turnAct}
               />
             </div>
           )}
@@ -5712,6 +5970,16 @@ export default function TableView({
                   ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
                   : t('table.net.button')}
               </span>
+            </button>
+          )}
+          {!observer && !guest && tableBad.length > 0 && !code && (
+            <button
+              className="table-bad-lines"
+              data-phone="hide"
+              onClick={openCode}
+              title={t('table.badLinesHint', { n: tableBad.length, lines: tableBad.join(', ') })}
+            >
+              ⚠ {t('table.badLines', { n: tableBad.length })}
             </button>
           )}
           {!observer && !editing && !guest && (
@@ -6170,6 +6438,46 @@ export default function TableView({
             </table>
           </section>
         )}
+        {nextPick && (
+          <div className="table-next-pick" role="dialog" aria-label={t('table.turn.chooseNext')}>
+            <strong>{t('table.turn.chooseNext')}</strong>
+            <span className="muted small">
+              {t(
+                state?.flow?.order === 'free'
+                  ? 'table.turn.chooseNextFreeHint'
+                  : 'table.turn.chooseNextHint'
+              )}
+            </span>
+            <div className="table-next-seats">
+              {nextPick.choices.map((k) => (
+                <button
+                  key={k}
+                  style={{ borderColor: seatColor(k) }}
+                  onClick={() => {
+                    const op = { ...nextPick.op, next: k } as TurnOp
+                    setNextPick(null)
+                    void startTurns(op)
+                  }}
+                >
+                  <span className="table-next-dot" style={{ background: seatColor(k) }} />
+                  {seatName(k)}
+                </button>
+              ))}
+            </div>
+            {state?.flow?.order === 'free' && (
+              <button
+                onClick={() => {
+                  const op = { ...nextPick.op, next: -1 } as TurnOp
+                  setNextPick(null)
+                  void startTurns(op)
+                }}
+              >
+                {t('table.turn.endRound')}
+              </button>
+            )}
+            <button onClick={() => setNextPick(null)}>{t('dialog.cancel')}</button>
+          </div>
+        )}
         {gameNotice && (
           <div
             className={`table-toast${gameNotice.startsWith('⛔') ? ' stop' : ''}`}
@@ -6571,6 +6879,29 @@ export default function TableView({
                                   .join(' · ')}
                               </text>
                             )}
+                            {/* senza un pezzo segnalino, il primo giocatore ha «1st» nell'angolo */}
+                            {f === firstFrame && (
+                              <g className="table-first-badge">
+                                <rect
+                                  x={f.x + f.w - 15}
+                                  y={f.y + 2}
+                                  width={13}
+                                  height={7}
+                                  rx={3.5}
+                                  style={{ fill: seatColor(f.seat!) }}
+                                />
+                                <text
+                                  x={f.x + f.w - 8.5}
+                                  y={f.y + 7.6}
+                                  fontSize={4.6}
+                                  textAnchor="middle"
+                                  style={{ fill: lightColor(seatColor(f.seat!)) ? '#1d1d1f' : '#fff' }}
+                                >
+                                  {t('table.turn.firstBadge')}
+                                </text>
+                                <title>{t('table.turn.firstTip')}</title>
+                              </g>
+                            )}
                           </g>
                         ))}
                         {otherHands()}
@@ -6664,6 +6995,41 @@ export default function TableView({
                             </g>
                           )
                         })}
+                        {showPoints &&
+                          drawOrder.map((p) => {
+                            const pt = points.get(p.id)
+                            if (!pt) return null
+                            const turned = Math.abs(Math.round(p.rotate / 90)) % 2 === 1
+                            const w = turned ? p.h : p.w
+                            const h = turned ? p.w : p.h
+                            const r = Math.max(2.6, Math.min(5, Math.min(w, h) / 7))
+                            const x = p.x + w / 2 - r * 0.6
+                            const y = p.y - h / 2 + r * 0.6
+                            const text = pt.error ? '!' : String(Math.round(pt.value * 100) / 100)
+                            return (
+                              <g key={`pt${p.id}`} className="table-points" pointerEvents="none">
+                                <title>{`${pt.label}: ${pt.error ?? text}`}</title>
+                                <circle
+                                  cx={x}
+                                  cy={y}
+                                  r={r}
+                                  className={pt.error ? 'error' : undefined}
+                                  style={
+                                    pt.seat !== null ? { stroke: seatColor(pt.seat) } : undefined
+                                  }
+                                />
+                                <text
+                                  x={x}
+                                  y={y}
+                                  textAnchor="middle"
+                                  dominantBaseline="central"
+                                  fontSize={r * (text.length > 2 ? 0.8 : 1.1)}
+                                >
+                                  {text}
+                                </text>
+                              </g>
+                            )
+                          })}
                         {notes && layers.notes.map(drawLayer)}
                         {covered.map((f) => (
                           <g key={f.hidden} className="table-covered">
@@ -6805,6 +7171,16 @@ export default function TableView({
                   >
                     <TableIcon n="zoomIn" />
                   </button>
+                  {!!layout?.cardScores?.length && (
+                    <label className="table-players" title={t('table.cardPointsHint')}>
+                      <input
+                        type="checkbox"
+                        checked={showPoints}
+                        onChange={(e) => setShowPoints(e.target.checked)}
+                      />
+                      {t('table.cardPoints')}
+                    </label>
+                  )}
                   {source && (
                     <label className="table-players" title={t('table.splitHint')}>
                       {t('table.split')}
@@ -7134,6 +7510,8 @@ export default function TableView({
                 cells={editCells}
                 sets={sets}
                 fields={calcFields}
+                setTemplates={setTemplates}
+                cardPreview={cardPreview}
                 names={cardNames}
                 onChange={changeSchema}
                 onArea={setEditArea}
@@ -7178,6 +7556,19 @@ export default function TableView({
                   {peekFlip && !peekWaiting
                     ? t('table.peekOther', { what: cardName(peekCard!) })
                     : what(peek)}
+                </div>
+              )}
+              {peek && points.get(peek.id) && (
+                <div className="table-peek-points">
+                  {points.get(peek.id)!.error
+                    ? t('table.cardPointsError', {
+                        label: points.get(peek.id)!.label,
+                        error: points.get(peek.id)!.error ?? ''
+                      })
+                    : t('table.cardPointsPeek', {
+                        label: points.get(peek.id)!.label,
+                        n: Math.round(points.get(peek.id)!.value * 100) / 100
+                      })}
                 </div>
               )}
               {peek?.kind === 'bag' && role === 'admin' && peek.cards.length > 0 && (

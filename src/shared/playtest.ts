@@ -116,6 +116,8 @@ export type PlaytestActionKind =
   | 'reload'
   | 'note'
   | 'notebook'
+  /** Un'automazione del tavolo è partita */
+  | 'auto'
 
 export interface PlaytestAction {
   n: number
@@ -135,6 +137,8 @@ export interface PlaytestAction {
   shared?: boolean
   note?: string
   value?: string
+  /** Fatta da un'automazione del tavolo: il suo nome (allora player è vuoto) */
+  auto?: string
   text: string
 }
 
@@ -928,9 +932,18 @@ const escapeMd = (s: string): string => s.replace(/\|/g, '\\|').replace(/\r?\n/g
 /** Il riassunto in Markdown */
 export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: PlaytestLang): string {
   const T = TEXT[lang]
+  // le automazioni non sono giocatori (i log vecchi le hanno come «⚙ Nome»)
+  const autoOf = (a: PlaytestAction): string | undefined =>
+    a.auto ?? (a.player?.startsWith('⚙ ') ? a.player.slice(2) : undefined)
   const players = [
-    ...new Set(r.actions.map((a) => a.player).filter((p): p is string => !!p && p !== 'Grey'))
+    ...new Set(
+      r.actions
+        .filter((a) => !autoOf(a))
+        .map((a) => a.player)
+        .filter((p): p is string => !!p && p !== 'Grey')
+    )
   ]
+  const autos = [...new Set(r.actions.map(autoOf).filter((x): x is string => !!x))]
   const minutes = Math.max(0, Math.round((Date.parse(r.ended) - Date.parse(r.started)) / 60000))
   const count = (p: string, ...kinds: PlaytestActionKind[]): number =>
     r.actions.filter((a) => a.player === p && kinds.includes(a.action)).length
@@ -977,6 +990,16 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push(`| ${cells.join(' | ')} |`)
   }
   L.push('')
+  if (autos.length) {
+    L.push(`## ${T.autos}`, '')
+    L.push(`| ${T.colAuto} | ${T.colRuns} | ${T.colMoves} |`, '| --- | ---: | ---: |')
+    for (const name of autos) {
+      const mine = r.actions.filter((a) => autoOf(a) === name)
+      const runs = mine.filter((a) => a.action === 'auto').length
+      L.push(`| ${escapeMd(name)} | ${runs} | ${mine.length - runs} |`)
+    }
+    L.push('')
+  }
   if (r.scores?.rows.length) {
     const sc = r.scores
     L.push(`## ${T.scores}`, '')
@@ -1043,6 +1066,7 @@ export function groupActions(actions: PlaytestAction[]): PlaytestAction[][] {
       GROUPABLE.includes(a.action) &&
       a.action === last.action &&
       a.player === last.player &&
+      a.auto === last.auto &&
       a.source === last.source &&
       (a.to ?? '') === (last.to ?? '') &&
       a.faceUp === last.faceUp &&
@@ -1062,7 +1086,11 @@ export function groupActions(actions: PlaytestAction[]): PlaytestAction[][] {
 function groupText(g: PlaytestAction[], lang: PlaytestLang, names: Record<string, string>): string {
   const T = TEXT[lang]
   const a = g[0]
-  const who = a.player && names[a.player] ? `${names[a.player]} (${a.player})` : a.player
+  const who = a.auto
+    ? `⚙ ${a.auto}`
+    : a.player && names[a.player]
+      ? `${names[a.player]} (${a.player})`
+      : a.player
   const labels = g.map((x) => x.label ?? '?')
   if (a.action === 'draw' && a.hidden) return T.drawHandMany(who, g.length, a.source ?? '?')
   if (a.action === 'draw') {
@@ -1117,6 +1145,9 @@ const TEXT = {
     info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
       `Registrato da Stella ${table ? `sul tavolo di gioco «${table}»` : 'su Tabletop Simulator'}, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
     inShort: 'In breve',
+    autos: 'Automazioni',
+    colAuto: 'Automazione',
+    colRuns: 'Volte',
     scores: 'Punteggi',
     total: 'Totale',
     colPlayer: 'Giocatore',
@@ -1218,6 +1249,9 @@ const TEXT = {
     info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
       `Recorded by Stella ${table ? `on the game table «${table}»` : 'on Tabletop Simulator'}, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
     inShort: 'At a glance',
+    autos: 'Automations',
+    colAuto: 'Automation',
+    colRuns: 'Runs',
     scores: 'Scores',
     total: 'Total',
     colPlayer: 'Player',
