@@ -556,7 +556,27 @@ export default function FlowPanel({
           break
         case 'shuffle':
         case 'roll':
+        case 'lock':
+        case 'unlock':
+        case 'raise':
+        case 'lower':
           fields = place('ref')
+          break
+        case 'rotate':
+          fields = (
+            <>
+              {place('ref')}
+              <Pick
+                value={f.name ?? '90'}
+                options={[
+                  { value: '90', label: t('table.flow.rotateRight') },
+                  { value: '-90', label: t('table.flow.rotateLeft') },
+                  { value: '180', label: '180°' }
+                ]}
+                onChange={(v) => change({ name: v })}
+              />
+            </>
+          )
           break
         case 'counter':
           fields = (

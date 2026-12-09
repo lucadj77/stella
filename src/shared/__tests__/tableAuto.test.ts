@@ -174,6 +174,21 @@ describe('running automations', () => {
     expect(runAutomation(auto(['if variant "Base" = 0', 'log "x"']), s, w, 0)).not.toBeNull()
     expect(parseAutoLine(newAutomation('x'), 'if variant')).toBe(false)
   })
+  it('locks, rotates and unlocks every piece of a place', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [card('a', 0, 0, [1]), card('b', 20, 0, [2]), card('far', 300, 0, [3])]
+    }
+    const locked = play(s, runAutomation(auto(['lock @market', 'rotate @market -90']), s, world, 0))
+    const row = (id: string): TablePiece => locked.pieces.find((p) => p.id === id)!
+    expect(['a', 'b', 'far'].map((id) => [id, !!row(id).locked, row(id).rotate])).toEqual([
+      ['a', true, 270],
+      ['b', true, 270],
+      ['far', false, 0]
+    ])
+    const open = play(locked, runAutomation(auto(['unlock @market']), locked, world, 0))
+    expect(open.pieces.every((p) => !p.locked)).toBe(true)
+  })
   it('replays the automation as one action', () => {
     const s: TableState = { nextId: 10, pieces: [card('d', 80, 0, [1, 2, 3, 4], { name: 'deck' })] }
     const run = runAutomation(auto(['refill @market from=@deck']), s, world, 0)!
@@ -352,7 +367,17 @@ describe('seat placeholders', () => {
       nextId: 2,
       players: 3,
       flow,
-      turn: { round: 4, phase: 0, step: 1, active: 0, first: 0, played: [], passed: [], done: [], ended: false }
+      turn: {
+        round: 4,
+        phase: 0,
+        step: 1,
+        active: 0,
+        first: 0,
+        played: [],
+        passed: [],
+        done: [],
+        ended: false
+      }
     } as TableState
     const w: AutoWorld = {
       ...world,
@@ -422,7 +447,15 @@ describe('calculated values in conditions', () => {
       flow: f,
       players: 1
     }
-    s = applyAction(s, { n: 0, at: '', by: '', id: '', type: 'turn', op: 'start', first: 0 } as TableAction)
+    s = applyAction(s, {
+      n: 0,
+      at: '',
+      by: '',
+      id: '',
+      type: 'turn',
+      op: 'start',
+      first: 0
+    } as TableAction)
     const ev = [{ kind: 'step.end' as const, seat: 0 }]
     expect(blockedBy([a], ev, s, world)).toBe('Play a card')
     s = applyAction(s, { n: 0, at: '', by: '', type: 'move', id: 'b', x: 20, y: 0 })

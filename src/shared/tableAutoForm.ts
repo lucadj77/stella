@@ -23,6 +23,11 @@ export const LINE_KINDS: LineKind[] = [
   'deal',
   'move',
   'flip',
+  'rotate',
+  'lock',
+  'unlock',
+  'raise',
+  'lower',
   'shuffle',
   'counter',
   'roll',
@@ -179,7 +184,15 @@ export function formLine(f: LineForm): string {
       break
     case 'shuffle':
     case 'roll':
+    case 'lock':
+    case 'unlock':
+    case 'raise':
+    case 'lower':
       parts.push(f.kind, at(f.ref) || '@')
+      break
+    case 'rotate':
+      parts.push('rotate', at(f.ref) || '@')
+      if (f.name && f.name !== '90' && /^-?\d+$/.test(f.name)) parts.push(f.name)
       break
     case 'counter':
       parts.push('counter', at(f.ref) || '@', /^[+=-]?\d+$/.test(f.delta ?? '') ? f.delta! : '+1')

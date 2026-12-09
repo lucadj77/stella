@@ -86,6 +86,11 @@ export interface AutoStep {
     | 'deal'
     | 'move'
     | 'flip'
+    | 'rotate'
+    | 'lock'
+    | 'unlock'
+    | 'raise'
+    | 'lower'
     | 'shuffle'
     | 'counter'
     | 'roll'
@@ -229,6 +234,15 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       ...(text ? { text } : {}),
       opts: { ...opts, ...(free.includes('each') ? { each: 'yes' } : {}) }
     })
+    return true
+  }
+  if (['lock', 'unlock', 'raise', 'lower', 'rotate'].includes(head)) {
+    const ref = free[0]
+    if (!REF.test(ref ?? '') || free.length > (head === 'rotate' ? 2 : 1)) return false
+    // rotate @posto 90: gradi in senso orario (-90 antiorario), 90 se mancano
+    const deg = head === 'rotate' ? (free[1] ?? '90') : undefined
+    if (deg !== undefined && !/^-?\d+$/.test(deg)) return false
+    a.steps.push({ verb: head as AutoStep['verb'], ref, ...(deg ? { text: deg } : {}), opts })
     return true
   }
   if (['refill', 'move', 'flip', 'shuffle', 'counter', 'roll'].includes(head)) {
@@ -464,6 +478,15 @@ function cardsIn(s: TableState, place: AutoPlace | null): TablePiece[] {
     return s.pieces.filter((p) => isCard(p) && place.cells.some((c) => inBox(p, c)))
   if (place.kind === 'zone') return s.pieces.filter((p) => isCard(p) && inBox(p, place.box))
   return s.pieces.filter((p) => p.name === place.name && !p.zone)
+}
+
+/** Tutti i pezzi di un posto (carte, mazzi, pedine, segnalini…), fuori dalle mani */
+function piecesIn(s: TableState, place: AutoPlace | null): TablePiece[] {
+  if (!place) return []
+  const out = s.pieces.filter((p) => !p.zone)
+  if (place.kind === 'cells') return out.filter((p) => place.cells.some((c) => inBox(p, c)))
+  if (place.kind === 'zone') return out.filter((p) => inBox(p, place.box))
+  return out.filter((p) => p.name === place.name)
 }
 
 /** Il mazzo con quel nome, se è ancora al suo posto (una carta presa da lì non lo è più) */
@@ -831,6 +854,22 @@ export function runAutomation(
           if (want === undefined || p.faceUp !== want) push({ type: 'flip', id: p.id })
         break
       }
+      case 'lock':
+      case 'unlock': {
+        const locked = st.verb === 'lock'
+        for (const p of piecesIn(s, place))
+          if (!!p.locked !== locked) push({ type: 'lock', id: p.id, locked })
+        break
+      }
+      case 'rotate': {
+        const deg = Number(st.text ?? 90)
+        if (deg % 360) for (const p of piecesIn(s, place)) push({ type: 'rotate', id: p.id, deg })
+        break
+      }
+      case 'raise':
+      case 'lower':
+        for (const p of piecesIn(s, place)) push({ type: st.verb, id: p.id })
+        break
       case 'shuffle': {
         const d = deckOf(s, place)
         if (d && d.cards.length > 1)
