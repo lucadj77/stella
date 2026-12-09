@@ -13163,3 +13163,25 @@ body:has(.table-view) #root > * {
 .table-view.space-pan svg {
   cursor: grab;
 }
+
+/* «Solo se…» a voci: una riga per condizione, poi «Aggiungi una condizione…» */
+.table-cond {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 220px;
+}
+.table-cond-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.table-cond-remove {
+  padding: 0 6px;
+  border-color: transparent;
+  background: none;
+}
+.table-cond-add {
+  align-self: flex-start;
+}

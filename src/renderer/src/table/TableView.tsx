@@ -3938,6 +3938,18 @@ export default function TableView({
     if (!el.isConnected || el.closest('.table-seats')) return
     if (el.closest('button')) gameMenu.current?.removeAttribute('open')
   }
+  // un clic fuori dal menu Partita lo chiude (non dentro le finestre che apre, come i colori)
+  useEffect(() => {
+    const down = (e: PointerEvent): void => {
+      const menu = gameMenu.current
+      if (!menu?.open) return
+      const el = e.target as HTMLElement | null
+      if (!el || menu.contains(el) || el.closest('.color-popover, .dialog-backdrop')) return
+      menu.removeAttribute('open')
+    }
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [])
   const closeEditor = async (): Promise<boolean> => {
     const { ok, target } = await leaveEditor()
     if (!ok) return false

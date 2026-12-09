@@ -18,7 +18,7 @@ import { useI18n } from '../i18n/context'
 import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table'
 import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid'
 import { draft, elementObject, emptyArea, removeElement, type ElementRef } from './schemaEdit'
-import { validCondition, type TableVariant } from '../../../shared/tableVariants'
+import { parseWhenLine, validCondition, type TableVariant } from '../../../shared/tableVariants'
 import FlowPanel from './FlowPanel'
 
 /** Le schede del pannello Modifica schema */
@@ -332,6 +332,165 @@ function GridEditor({
   )
 }
 
+type CondTerm =
+  | { kind: 'players'; cmp: string; value: number }
+  | { kind: 'switch'; name: string; on: boolean }
+  | { kind: 'option'; variant: string; option: string; on: boolean }
+const CMP_SHOWN: [string, string][] = [
+  ['=', '='],
+  ['!=', '≠'],
+  ['<', '<'],
+  ['>', '>'],
+  ['<=', '≤'],
+  ['>=', '≥']
+]
+
+/** Le parti di una condizione «Solo se…», lette secondo le varianti del tavolo */
+function condTerms(cond: string, variants: TableVariant[]): CondTerm[] | null {
+  if (!cond.trim()) return []
+  const w = parseWhenLine(`when ${cond.trim()}`)
+  if (!w) return null
+  const named = (name: string, on: boolean): CondTerm => {
+    const v = variants.find((x) => x.options.includes(name))
+    return v ? { kind: 'option', variant: v.name, option: name, on } : { kind: 'switch', name, on }
+  }
+  return [
+    ...(w.players ?? []).map((p): CondTerm => ({ kind: 'players', cmp: p.cmp, value: p.value })),
+    ...w.on.map((n) => named(n, true)),
+    ...w.off.map((n) => named(n, false))
+  ]
+}
+
+const termText = (x: CondTerm): string =>
+  x.kind === 'players'
+    ? `players ${x.cmp} ${x.value}`
+    : `${x.on ? '' : 'not '}${JSON.stringify(x.kind === 'switch' ? x.name : x.option)}`
+
+/**
+ * «Solo se…» a voci: si aggiunge una condizione scegliendo «Giocatori ?» o una variante («Scopone
+ * ?»), poi la si imposta; più condizioni valgono tutte insieme
+ */
+function ConditionEditor({
+  value,
+  variants,
+  players,
+  onChange
+}: {
+  value: string
+  variants: TableVariant[]
+  players: { min: number; max: number }
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const terms = condTerms(value, variants)
+  const write = (next: CondTerm[]): void => onChange(next.map(termText).join(' '))
+  const change = (i: number, x: CondTerm): void =>
+    write((terms ?? []).map((y, k) => (k === i ? x : y)))
+  const add = (what: string): void => {
+    if (!terms) return
+    if (what === 'players')
+      return write([...terms, { kind: 'players', cmp: '=', value: players.min }])
+    const v = variants.find((x) => x.name === what)
+    if (!v) return
+    write([
+      ...terms,
+      v.options.length
+        ? { kind: 'option', variant: v.name, option: v.options[0], on: true }
+        : { kind: 'switch', name: v.name, on: true }
+    ])
+  }
+  return (
+    <div className="table-cond">
+      {terms === null && <span className="table-score-error">{value}</span>}
+      {terms?.length === 0 && <span className="muted">{t('table.variants.always')}</span>}
+      {terms?.map((x, i) => (
+        <div key={i} className="table-cond-row">
+          {x.kind === 'players' ? (
+            <>
+              <span>{t('table.variants.players')}</span>
+              <select value={x.cmp} onChange={(e) => change(i, { ...x, cmp: e.target.value })}>
+                {CMP_SHOWN.map(([c, shown]) => (
+                  <option key={c} value={c}>
+                    {shown}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={x.value}
+                style={{ width: 52 }}
+                onKeyDown={(e) => e.stopPropagation()}
+                onChange={(e) => {
+                  const n = Math.floor(Number(e.target.value))
+                  if (n >= 1 && n <= 12) change(i, { ...x, value: n })
+                }}
+              />
+            </>
+          ) : x.kind === 'switch' ? (
+            <>
+              <span>{x.name}</span>
+              <select
+                value={x.on ? 'on' : 'off'}
+                onChange={(e) => change(i, { ...x, on: e.target.value === 'on' })}
+              >
+                <option value="on">{t('table.variants.isOn')}</option>
+                <option value="off">{t('table.variants.isOff')}</option>
+              </select>
+            </>
+          ) : (
+            <>
+              <span>{x.variant}</span>
+              <select
+                value={x.on ? 'on' : 'off'}
+                onChange={(e) => change(i, { ...x, on: e.target.value === 'on' })}
+              >
+                <option value="on">{t('table.variants.is')}</option>
+                <option value="off">{t('table.variants.isNot')}</option>
+              </select>
+              <select
+                value={x.option}
+                onChange={(e) => change(i, { ...x, option: e.target.value })}
+              >
+                {(variants.find((v) => v.name === x.variant)?.options ?? [x.option]).map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          <button
+            className="table-cond-remove"
+            title={t('table.variants.removeCond')}
+            onClick={() => write((terms ?? []).filter((_, k) => k !== i))}
+          >
+            ✕
+          </button>
+        </div>
+      ))}
+      {terms !== null && (
+        <select
+          className="table-cond-add"
+          value=""
+          onChange={(e) => e.target.value && add(e.target.value)}
+        >
+          <option value="">{t('table.variants.addCond')}</option>
+          {players.max > players.min && (
+            <option value="players">{t('table.variants.players')} ?</option>
+          )}
+          {variants.map((v) => (
+            <option key={v.name} value={v.name}>
+              {v.name} ?
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  )
+}
+
 /** Le regole di una casella o di un punto di aggancio */
 function RuleEditor({
   rule,
@@ -522,19 +681,6 @@ export default function SchemaPanel({
     const obj = schema.areas[ai] ? elementObject(schema.areas[ai], kind, index) : undefined
     if (!obj) return null
     const now = obj.onlyIf ?? ''
-    const { min, max } = schema.players
-    const q = (x: string): string => JSON.stringify(x)
-    const options = [
-      ...(max > min
-        ? [
-            ...Array.from({ length: max - min + 1 }, (_, k) => `players = ${min + k}`),
-            ...Array.from({ length: max - min }, (_, k) => `players >= ${min + k + 1}`)
-          ]
-        : []),
-      ...(schema.variants ?? []).flatMap((v) =>
-        v.options.length ? v.options.map(q) : [q(v.name), `not ${q(v.name)}`]
-      )
-    ]
     const set = (v: string): void => {
       if (!validCondition(v)) return
       edit((d) => {
@@ -542,24 +688,17 @@ export default function SchemaPanel({
         if (o) o.onlyIf = v.trim() || null
       })
     }
-    if (!options.length && !now) return null
+    const { min, max } = schema.players
+    if (max <= min && !schema.variants?.length && !now) return null
     return (
       <div className="table-only-if" title={t('table.variants.onlyIfHint')}>
-        <label>
-          {t('table.variants.onlyIf')}
-          <select
-            value={options.includes(now) ? now : now ? '*' : ''}
-            onChange={(e) => e.target.value !== '*' && set(e.target.value)}
-          >
-            <option value="">{t('table.variants.always')}</option>
-            {options.map((o) => (
-              <option key={o} value={o}>
-                {o.replace(/"/g, '')}
-              </option>
-            ))}
-            {now && !options.includes(now) && <option value="*">{now}</option>}
-          </select>
-        </label>
+        <span>{t('table.variants.onlyIf')}</span>
+        <ConditionEditor
+          value={now}
+          variants={schema.variants ?? []}
+          players={schema.players}
+          onChange={set}
+        />
         <Field value={now} placeholder='players >= 3 "Expert"' onCommit={set} />
       </div>
     )
