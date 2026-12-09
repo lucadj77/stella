@@ -11926,7 +11926,9 @@ button.wide {
   text-decoration: line-through;
 }
 .table-turn-chip.active {
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--accent);
 }
 .table-turn-step {
   font-weight: 600;
@@ -12372,7 +12374,9 @@ button.wide {
   font-weight: 700;
   font-size: 0.85em;
   line-height: 1;
-  text-shadow: 0 0 2px #000, 0 0 2px #000;
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000;
 }
 
 /* un colore a scelta: arcobaleno finché non è usato */
@@ -13285,12 +13289,31 @@ body:has(.table-view) #root > * {
   text-align: center;
 }
 .table-card-score {
-  padding-top: 8px;
-  margin-top: 8px;
-  border-top: 1px solid var(--border, #d0d0d5);
+  border: 2px solid var(--accent, #2f6fde);
+  border-radius: 8px;
+  background: var(--panel, transparent);
 }
-.table-card-score:first-child {
-  border-top: none;
-  margin-top: 0;
-  padding-top: 0;
+.table-card-score + .table-card-score {
+  margin-top: 6px;
+}
+.table-card-score-menus {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.table-card-score-menus summary {
+  cursor: pointer;
+}
+.table-card-score-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.table-code-line {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  resize: vertical;
 }

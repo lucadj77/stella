@@ -4876,6 +4876,10 @@ export const en = {
   'table.cardScore.selfHint':
     'The groups (line, row, column, around…) include the component itself',
   'table.cardScore.filters': 'Other filters, like face=down tag=star',
+  'table.cardScore.code': 'Line (you can write it here; Enter saves)',
+  'table.cardScore.menus': 'Edit with menus',
+  'table.cardScore.formula': 'Formula',
+  'table.cardScore.remove': 'Remove',
   'table.cardScore.field': 'Field of the component',
   'table.cardScore.distinct': 'Different values',
   'table.cardScore.add': 'Points per component',

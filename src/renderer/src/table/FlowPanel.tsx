@@ -13,7 +13,11 @@ import {
 import { newFlow, type TableSchema } from '../../../shared/tableSchema'
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { TableScore } from '../../../shared/tableScore'
-import type { TableCardScore } from '../../../shared/tableCardScore'
+import {
+  cardScoreLine,
+  parseCardScoreLine,
+  type TableCardScore
+} from '../../../shared/tableCardScore'
 import { useI18n } from '../i18n/context'
 import { draft } from './schemaEdit'
 
@@ -46,6 +50,35 @@ function Text({
       style={width ? { width, flex: 'none' } : undefined}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur()
+        e.stopPropagation()
+      }}
+      onBlur={(e) => {
+        if (e.currentTarget.value !== value) onCommit(e.currentTarget.value)
+      }}
+    />
+  )
+}
+
+/** Un testo su più righe che cambia lo schema quando si esce o si preme Invio (Maiusc+Invio va a capo) */
+function Area({
+  value,
+  onCommit
+}: {
+  value: string
+  onCommit(v: string): void
+}): React.JSX.Element {
+  return (
+    <textarea
+      key={value}
+      className="table-code-line"
+      defaultValue={value}
+      rows={Math.min(6, Math.max(2, Math.ceil(value.length / 40)))}
+      spellCheck={false}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault()
+          e.currentTarget.blur()
+        }
         e.stopPropagation()
       }}
       onBlur={(e) => {
@@ -1109,15 +1142,157 @@ export default function FlowPanel({
       </button>
       <p className="muted table-help">{t('table.score.help')}</p>
       <h4>{t('table.cardScore.title')}</h4>
-      <ol className="table-flow-lines">
+      <div className="table-flow-lines">
         {cardScores.map((cs, i) => (
-          <li key={i} className="table-flow-line table-card-score">
-            <div className="table-edit-row">
-              <Text
-                value={cs.label}
-                title={t('table.cardScore.row')}
-                onCommit={(v) => v.trim() && editCard(i, (x) => (x.label = v.trim()))}
+          <details key={i} className="table-flow-auto table-card-score">
+            <summary>
+              {cs.label}
+              <span className="muted table-flow-brief">
+                {' '}
+                {[cs.set, cs.template, ...Object.entries(cs.filters).map(([k, v]) => `${k}=${v}`)]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </summary>
+            <label className="table-card-score-field">
+              {t('table.cardScore.code')}
+              <Area
+                value={cardScoreLine(cs)}
+                onCommit={(v) => {
+                  const next = parseCardScoreLine(v.replace(/\s*\n\s*/g, ' '))
+                  if (next)
+                    edit((d) => {
+                      if (d.cardScores?.[i]) d.cardScores[i] = next
+                    })
+                }}
               />
+            </label>
+            <details className="table-card-score-menus">
+              <summary>{t('table.cardScore.menus')}</summary>
+              <div className="table-edit-row">
+                <Text
+                  value={cs.label}
+                  title={t('table.cardScore.row')}
+                  onCommit={(v) => v.trim() && editCard(i, (x) => (x.label = v.trim()))}
+                />
+                <select
+                  value={cs.set ?? ''}
+                  title={t('table.cardScore.set')}
+                  onChange={(e) =>
+                    editCard(i, (x) => {
+                      if (e.target.value) x.set = e.target.value
+                      else delete x.set
+                    })
+                  }
+                >
+                  <option value="">{t('table.score.anySet')}</option>
+                  {sets.map((x) => (
+                    <option key={x.name} value={x.name}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+                <Text
+                  value={cs.template ?? ''}
+                  placeholder={t('table.cardScore.template')}
+                  title={t('table.cardScore.template')}
+                  onCommit={(v) =>
+                    editCard(i, (x) => {
+                      if (v.trim()) x.template = v.trim()
+                      else delete x.template
+                    })
+                  }
+                />
+              </div>
+              <label className="table-card-score-field">
+                {t('table.cardScore.formula')}
+                <Text
+                  value={cs.formula}
+                  onCommit={(v) =>
+                    editCard(i, (x) => {
+                      const f = v.trim()
+                      x.formula = f.startsWith('=') ? f : `=${f}`
+                    })
+                  }
+                />
+              </label>
+              <ScoreTermBuilder
+                groups
+                places={places.map((p) => p.label)}
+                rows={[]}
+                sets={sets}
+                onAdd={(term, op) =>
+                  editCard(i, (x) => {
+                    const f = x.formula.trim()
+                    x.formula = /^=\s*0?$/.test(f) ? `=${term}` : `${f} ${op} ${term}`
+                  })
+                }
+              />
+              <label className="table-card-score-field">
+                {t('table.cardScore.filters')}
+                <Text
+                  value={Object.entries(cs.filters)
+                    .map(([k, v]) => `${k}=${filterValue(v)}`)
+                    .join(' ')}
+                  onCommit={(v) =>
+                    editCard(i, (x) => {
+                      const out: Record<string, string> = {}
+                      for (const m of v.matchAll(/([\p{L}\p{N}_-]+)=("[^"]*"|\S+)/gu))
+                        out[m[1]] = m[2].replace(/^"(.*)"$/, '$1')
+                      x.filters = out
+                    })
+                  }
+                />
+              </label>
+              <label className="table-card-score-field">
+                {t('table.cardScore.in')}
+                <Text
+                  value={(cs.in ?? []).join(', ')}
+                  placeholder={t('table.cardScore.inDefault')}
+                  onCommit={(v) =>
+                    editCard(i, (x) => {
+                      const list = v
+                        .split(',')
+                        .map((w) => w.trim().replace(/^@/, ''))
+                        .filter(Boolean)
+                      if (list.length) x.in = list
+                      else delete x.in
+                    })
+                  }
+                />
+              </label>
+              <div className="table-edit-row">
+                <select
+                  value={cs.line ?? ''}
+                  title={t('table.cardScore.lineHint')}
+                  onChange={(e) =>
+                    editCard(i, (x) => {
+                      if (e.target.value === 'row' || e.target.value === 'col')
+                        x.line = e.target.value
+                      else delete x.line
+                    })
+                  }
+                >
+                  <option value="">{t('table.cardScore.lineAuto')}</option>
+                  <option value="row">{t('table.cardScore.lineRow')}</option>
+                  <option value="col">{t('table.cardScore.lineCol')}</option>
+                </select>
+                <label className="table-edit-check" title={t('table.cardScore.selfHint')}>
+                  <input
+                    type="checkbox"
+                    checked={!!cs.self}
+                    onChange={(e) =>
+                      editCard(i, (x) => {
+                        if (e.target.checked) x.self = true
+                        else delete x.self
+                      })
+                    }
+                  />
+                  {t('table.cardScore.self')}
+                </label>
+              </div>
+            </details>
+            <div className="table-edit-row">
               <button
                 disabled={i === 0}
                 onClick={() =>
@@ -1138,131 +1313,13 @@ export default function FlowPanel({
                     if (!d.cardScores!.length) delete d.cardScores
                   })
                 }
-                title={t('table.flow.remove')}
               >
-                ✕
+                ✕ {t('table.cardScore.remove')}
               </button>
             </div>
-            <div className="table-edit-row">
-              <select
-                value={cs.set ?? ''}
-                title={t('table.cardScore.set')}
-                onChange={(e) =>
-                  editCard(i, (x) => {
-                    if (e.target.value) x.set = e.target.value
-                    else delete x.set
-                  })
-                }
-              >
-                <option value="">{t('table.score.anySet')}</option>
-                {sets.map((x) => (
-                  <option key={x.name} value={x.name}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-              <Text
-                value={cs.template ?? ''}
-                placeholder={t('table.cardScore.template')}
-                title={t('table.cardScore.template')}
-                onCommit={(v) =>
-                  editCard(i, (x) => {
-                    if (v.trim()) x.template = v.trim()
-                    else delete x.template
-                  })
-                }
-              />
-            </div>
-            <div className="table-edit-row">
-              <Text
-                value={(cs.in ?? []).join(', ')}
-                placeholder={t('table.cardScore.inDefault')}
-                title={t('table.cardScore.in')}
-                onCommit={(v) =>
-                  editCard(i, (x) => {
-                    const list = v
-                      .split(',')
-                      .map((w) => w.trim().replace(/^@/, ''))
-                      .filter(Boolean)
-                    if (list.length) x.in = list
-                    else delete x.in
-                  })
-                }
-              />
-            </div>
-            <div className="table-edit-row">
-              <select
-                value={cs.line ?? ''}
-                title={t('table.cardScore.lineHint')}
-                onChange={(e) =>
-                  editCard(i, (x) => {
-                    if (e.target.value === 'row' || e.target.value === 'col')
-                      x.line = e.target.value
-                    else delete x.line
-                  })
-                }
-              >
-                <option value="">{t('table.cardScore.lineAuto')}</option>
-                <option value="row">{t('table.cardScore.lineRow')}</option>
-                <option value="col">{t('table.cardScore.lineCol')}</option>
-              </select>
-              <label className="table-edit-check" title={t('table.cardScore.selfHint')}>
-                <input
-                  type="checkbox"
-                  checked={!!cs.self}
-                  onChange={(e) =>
-                    editCard(i, (x) => {
-                      if (e.target.checked) x.self = true
-                      else delete x.self
-                    })
-                  }
-                />
-                {t('table.cardScore.self')}
-              </label>
-            </div>
-            <div className="table-edit-row">
-              <Text
-                value={Object.entries(cs.filters)
-                  .map(([k, v]) => `${k}=${filterValue(v)}`)
-                  .join(' ')}
-                placeholder={t('table.cardScore.filters')}
-                title={t('table.cardScore.filters')}
-                onCommit={(v) =>
-                  editCard(i, (x) => {
-                    const out: Record<string, string> = {}
-                    for (const m of v.matchAll(/([\p{L}\p{N}_-]+)=("[^"]*"|\S+)/gu))
-                      out[m[1]] = m[2].replace(/^"(.*)"$/, '$1')
-                    x.filters = out
-                  })
-                }
-              />
-            </div>
-            <div className="table-flow-fields">
-              <Text
-                value={cs.formula}
-                onCommit={(v) =>
-                  editCard(i, (x) => {
-                    const f = v.trim()
-                    x.formula = f.startsWith('=') ? f : `=${f}`
-                  })
-                }
-              />
-              <ScoreTermBuilder
-                groups
-                places={places.map((p) => p.label)}
-                rows={[]}
-                sets={sets}
-                onAdd={(term, op) =>
-                  editCard(i, (x) => {
-                    const f = x.formula.trim()
-                    x.formula = /^=\s*0?$/.test(f) ? `=${term}` : `${f} ${op} ${term}`
-                  })
-                }
-              />
-            </div>
-          </li>
+          </details>
         ))}
-      </ol>
+      </div>
       <button
         onClick={() =>
           edit((d) => {

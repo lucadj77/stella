@@ -4937,6 +4937,10 @@ export const it: Record<MessageKey, string> = {
   'table.cardScore.selfHint':
     'I gruppi (fila, riga, colonna, intorno…) comprendono anche il componente stesso',
   'table.cardScore.filters': 'Altri filtri, come face=down tag=star',
+  'table.cardScore.code': 'Riga (puoi scriverla qui; Invio salva)',
+  'table.cardScore.menus': 'Modifica con i menu',
+  'table.cardScore.formula': 'Formula',
+  'table.cardScore.remove': 'Elimina',
   'table.cardScore.field': 'Campo del componente',
   'table.cardScore.distinct': 'Valori diversi',
   'table.cardScore.add': 'Punti per componente',
