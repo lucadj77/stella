@@ -65,6 +65,8 @@ export interface LineForm {
   each?: boolean
   /** counter: +n, -n o =n */
   delta?: string
+  /** if placed: da quando (manca = dall'inizio del passo) */
+  since?: AutoCond['since']
   /** lock, rotate…: i filtri dei pezzi, come scritti (`set="Sponsor" face=up`) */
   filters?: string
 }
@@ -110,6 +112,7 @@ export function lineForm(line: string): LineForm | null {
       cmp: c.cmp,
       value: c.value,
       ...(c.expr !== undefined ? { expr: c.expr } : {}),
+      ...(c.since ? { since: c.since } : {}),
       ...(c.label !== undefined ? { name: c.label } : {})
     }
   }
@@ -159,6 +162,7 @@ export function formLine(f: LineForm): string {
     case 'if':
       parts.push('if', f.subject ?? 'round')
       if (f.subject && COND_REF.includes(f.subject)) parts.push(at(f.ref) || '@')
+      if (f.subject === 'placed' && f.since) parts.push(`since=${f.since}`)
       if ((f.subject === 'score' || f.subject === 'variant') && f.name) parts.push(q(f.name))
       // `if variant "X"` basta da solo: vale se è scelta
       if (

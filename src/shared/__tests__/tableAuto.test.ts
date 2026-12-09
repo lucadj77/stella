@@ -455,6 +455,40 @@ describe('placed', () => {
   })
 })
 
+describe('placed since', () => {
+  it('counts the cards placed since the turn began, across steps', async () => {
+    const { blockedBy } = await import('../tableAuto')
+    const f: TableFlow = {
+      order: 'clockwise',
+      first: 1,
+      pass: false,
+      roundLabel: '',
+      maxRounds: null,
+      phases: [{ name: 'Gioco', mode: 'turn', steps: ['Prendi', 'Gioca'] }]
+    }
+    const step = auto(['on step.end', 'if placed @market != 1', 'block "x"'])
+    const turn = auto(['on step.end', 'if placed @market since=turn != 1', 'block "x"'])
+    expect(turn.conds[0].since).toBe('turn')
+    const ev = [{ kind: 'step.end' as const, seat: 0 }]
+    const act = (s: TableState, b: Record<string, unknown>): TableState =>
+      applyAction(s, { n: 0, at: '', by: '', id: '', ...b } as TableAction)
+    let s: TableState = {
+      nextId: 5,
+      pieces: [card('b', 200, 0, [2], { faceUp: true })],
+      flow: f,
+      players: 2
+    }
+    s = act(s, { type: 'turn', op: 'start', first: 0 })
+    // the card goes into the market in the first step
+    s = act(s, { type: 'move', id: 'b', x: 20, y: 0 })
+    s = act(s, { type: 'turn', op: 'step' })
+    expect(blockedBy([step], ev, s, world)).toBe('x')
+    expect(blockedBy([turn], ev, s, world)).toBeNull()
+    const game = auto(['on step.end', 'if placed @market since=game != 1', 'block "x"'])
+    expect(blockedBy([game], ev, s, world)).toBeNull()
+  })
+})
+
 describe('calculated values in conditions', () => {
   it('compares with a calculation using the round', async () => {
     const { blockedBy } = await import('../tableAuto')

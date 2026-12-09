@@ -12,6 +12,7 @@ describe('automation line forms', () => {
       'if count @scarti >= 3',
       'if counter @punti = 10',
       'if placed @griglia < 1',
+      'if placed @griglia since=turn != 1',
       'if count @griglia < 6 + {round}',
       'lock @sponsor',
       'unlock @sponsor',

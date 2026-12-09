@@ -466,6 +466,17 @@ export default function FlowPanel({
                 }}
               />
               {f.subject && COND_REF.includes(f.subject) && place('ref')}
+              {f.subject === 'placed' && (
+                <Pick
+                  value={f.since ?? ''}
+                  options={(['turn', 'phase', 'round', 'game'] as const).map((x) => ({
+                    value: x,
+                    label: t(`table.flow.since.${x}`)
+                  }))}
+                  empty={t('table.flow.since.step')}
+                  onChange={(v) => change({ since: (v || undefined) as LineForm['since'] })}
+                />
+              )}
               {f.subject === 'score' && (
                 <Pick
                   value={f.name ?? ''}

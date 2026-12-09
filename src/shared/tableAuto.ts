@@ -69,6 +69,8 @@ export interface AutoCond {
   subject:
     'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score' | 'variant'
   ref?: string
+  /** placed: da quando si contano le carte arrivate (manca = dall'inizio del passo) */
+  since?: 'turn' | 'phase' | 'round' | 'game'
   /** score: la riga del foglio (manca = il totale); variant: la voce o l'interruttore */
   label?: string
   cmp: Cmp
@@ -210,9 +212,17 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       return false
     if (text !== undefined && subject !== 'score' && subject !== 'variant') return false
     if (subject === 'variant' && !text?.trim()) return false
+    // placed @posto since=turn|phase|round|game: le carte arrivate da quel momento, non solo nel passo
+    const since = opts.since?.toLowerCase()
+    if (
+      since !== undefined &&
+      (subject !== 'placed' || !['step', 'turn', 'phase', 'round', 'game'].includes(since))
+    )
+      return false
     a.conds.push({
       subject: subject as AutoCond['subject'],
       ...(ref ? { ref } : {}),
+      ...(since && since !== 'step' ? { since: since as AutoCond['since'] } : {}),
       ...(text !== undefined ? { label: text } : {}),
       cmp,
       value,
@@ -544,9 +554,9 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
       )
     }
     case 'placed': {
-      // le carte arrivate nel posto da quando è iniziato il passo
+      // le carte arrivate nel posto da quando è iniziato il passo (o il turno, la fase, il giro, la partita)
       const place = world.place(c.ref!, seat)
-      const mark = s.mark ?? {}
+      const mark = (c.since ? s.marks?.[c.since] : s.mark) ?? s.mark ?? {}
       const before = new Set(
         cardsIn(
           {
