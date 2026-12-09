@@ -22,7 +22,7 @@ import { parseWhenLine, validCondition, type TableVariant } from '../../../share
 import FlowPanel from './FlowPanel'
 
 /** Le schede del pannello Modifica schema */
-const PANEL_TABS = ['element', 'areas', 'turns', 'autos', 'scores', 'table'] as const
+const PANEL_TABS = ['element', 'areas', 'summary', 'turns', 'autos', 'scores', 'table'] as const
 type PanelTab = (typeof PANEL_TABS)[number]
 
 // Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
@@ -751,7 +751,6 @@ export default function SchemaPanel({
           <div key={k} className="table-variant-row">
             <Field
               value={v.name}
-              width={130}
               placeholder={t('table.variants.name')}
               onCommit={(val) => val.trim() && setVariant((x) => (x.name = val.trim()))}
             />
@@ -2228,7 +2227,7 @@ export default function SchemaPanel({
       )}
       {tab === 'areas' && areasPart}
       {tab === 'table' && tablePart}
-      {(tab === 'turns' || tab === 'autos' || tab === 'scores') && (
+      {(tab === 'turns' || tab === 'autos' || tab === 'scores' || tab === 'summary') && (
         <FlowPanel
           part={tab}
           schema={schema}

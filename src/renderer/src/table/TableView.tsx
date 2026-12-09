@@ -2093,7 +2093,8 @@ export default function TableView({
     }[] = []
     // una riga per mano, una sotto l'altra, alta quanto le sue carte rimpicciolite
     const next = new Map<number, number>()
-    for (const h of layout.hands.filter((x) => x.seat !== viewSeat)) {
+    // in Prepara il tavolo la barra della mano non c'è: si vedono in miniatura anche le proprie
+    for (const h of layout.hands.filter((x) => x.seat !== viewSeat || !!editing)) {
       const below = layout.frames.filter((f) => f.seat === h.seat)
       if (!below.length) continue
       const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
@@ -2107,7 +2108,7 @@ export default function TableView({
       next.set(h.seat, y + ch + 8)
     }
     return out
-  }, [layout, state, viewSeat, sets, templates])
+  }, [layout, state, viewSeat, sets, templates, editing])
   // le mani degli altri si vedono sotto le loro aree: la vista ne tiene conto
   /**
    * Le aree private che chi guarda non vede: degli altri giocatori e non mostrate da chi le
@@ -4189,6 +4190,44 @@ export default function TableView({
       (e.shiftKey && /^Digit\d$/.test(e.code))
     return !viewKey
   }
+  /** Il suggerimento di un elemento in Prepara il tavolo: tipo e nome */
+  const KNOWN_KINDS = [
+    'grid',
+    'deck',
+    'card',
+    'zone',
+    'supply',
+    'bag',
+    'piece',
+    'die',
+    'counter',
+    'snap',
+    'hand',
+    'note',
+    'button'
+  ]
+  const handleTitle = (ref: ElementRef, obj: unknown): string => {
+    const o = (obj ?? {}) as {
+      kind?: string
+      name?: string
+      label?: string
+      card?: string
+      run?: string
+    }
+    const sub = ref.kind === 'item' && o.kind && KNOWN_KINDS.includes(o.kind) ? o.kind : ref.kind
+    const kind = KNOWN_KINDS.includes(sub)
+      ? t(`table.edit.kind.${sub}` as 'table.edit.kind.grid')
+      : t('table.edit.kind.item')
+    const set = o.card ? decodeURIComponent(o.card.split(/[/?]/)[0]) : ''
+    const name = [
+      o.label,
+      o.name && o.name !== o.label ? `@${o.name}` : '',
+      set && set !== o.name ? set : ''
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    return name ? `${kind}: ${name}` : kind
+  }
   const editOverlay = (): React.ReactNode => {
     if (!editing) return null
     const drag = gesture?.kind === 'edit' ? gesture : null
@@ -4213,7 +4252,9 @@ export default function TableView({
                 width={hd.box.w}
                 height={hd.box.h}
                 strokeWidth={(on ? 2 : 1) / view.k}
-              />
+              >
+                <title>{handleTitle(hd.ref, obj)}</title>
+              </rect>
               {cond && (
                 <text
                   className="table-edit-cond"
