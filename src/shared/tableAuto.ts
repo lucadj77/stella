@@ -7,7 +7,9 @@ import { evaluateFormula } from './model/formula'
 import {
   applyAction,
   pieceById,
+  topCard,
   type TableAction,
+  type TableCard,
   type TableActionBody,
   type TablePiece,
   type TableState
@@ -277,7 +279,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     let n: number | undefined
     if (head === 'counter') {
       const v = free[1] ?? ''
-      if (!/^[+=-]?\d+$/.test(v)) return false
+      if (!COUNTER_DELTA.test(v)) return false
       a.steps.push({ verb: 'counter', ref, text: v, opts })
       return true
     }
@@ -291,6 +293,9 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   }
   return false
 }
+
+/** Di quanto cambia un segnalino: +1, -2, =0, oppure un campo: -{card.costo} */
+export const COUNTER_DELTA = /^[+=-]?(\d+|\{[^{}\s]+\})$/
 
 export const newAutomation = (name: string): Automation => ({
   name,
@@ -311,6 +316,8 @@ export interface TurnEvent {
   seat: number | null
   /** enter, leave, counter, deck.empty: il posto o il pezzo dell'automazione */
   ref?: string
+  /** enter, leave: la carta entrata o uscita (la prima, se sono più d'una), per `{card.campo}` */
+  card?: TableCard
 }
 
 /** I momenti tra un punto della partita e il successivo, nell'ordine in cui accadono */
@@ -455,10 +462,14 @@ export function fillText(
   text: string,
   s: TableState,
   world: AutoWorld,
-  seat: number | null
+  seat: number | null,
+  card?: TableCard
 ): string {
   return text.replace(/\{([^{}]+)\}/g, (all, raw: string) => {
     const name = raw.trim()
+    // {card.campo}: un campo della carta entrata o uscita (colonna del foglio o livello del template)
+    const cf = /^card\.(.+)$/i.exec(name)
+    if (cf) return (card && world.pieces?.field(card, cf[1].trim())) ?? all
     const turn = s.turn
     const phase = turn && s.flow ? s.flow.phases[turn.phase] : undefined
     switch (name) {
@@ -586,9 +597,15 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
 }
 
 /** Il numero con cui una condizione confronta: quello scritto, o il calcolo fatto adesso */
-function target(c: AutoCond, s: TableState, world: AutoWorld, seat: number | null): number {
+function target(
+  c: AutoCond,
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null,
+  card?: TableCard
+): number {
   if (c.expr === undefined) return c.value
-  const text = fillText(c.expr, s, world, seat)
+  const text = fillText(c.expr, s, world, seat, card)
   const r = evaluateFormula(text, { seat: seat === null ? '0' : String(seat + 1) })
   const n = Number(r.value)
   return Number.isFinite(n) ? n : NaN
@@ -616,14 +633,18 @@ export const autoReady = (
   a: Automation,
   s: TableState,
   world: AutoWorld,
-  seat: number | null
+  seat: number | null,
+  card?: TableCard
 ): boolean =>
-  a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, target(c, s, world, seat)))
+  a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, target(c, s, world, seat, card)))
 
 // ——— cosa succede nei posti ———
 
 /** Quanti pezzi (le carte di un mazzo una per una) ci sono in un posto, e quali */
-function contents(s: TableState, place: AutoPlace | null): { ids: Set<string>; units: number } {
+function contents(
+  s: TableState,
+  place: AutoPlace | null
+): { ids: Set<string>; units: number; sizes: Map<string, number> } {
   const ps = !place
     ? []
     : place.kind === 'piece'
@@ -631,9 +652,11 @@ function contents(s: TableState, place: AutoPlace | null): { ids: Set<string>; u
       : s.pieces.filter((p) =>
           place.kind === 'cells' ? place.cells.some((c) => inBox(p, c)) : inBox(p, place.box)
         )
+  const size = (p: TablePiece): number => (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length)
   return {
     ids: new Set(ps.map((p) => p.id)),
-    units: ps.reduce((n, p) => n + (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length), 0)
+    units: ps.reduce((n, p) => n + size(p), 0),
+    sizes: new Map(ps.map((p) => [p.id, size(p)]))
   }
 }
 
@@ -672,20 +695,29 @@ export function placeEvents(
       }
       for (const { place, seat } of places.values()) {
         let fired: boolean
+        let card: TableCard | undefined
         if (o.kind === 'enter' || o.kind === 'leave') {
           const before = contents(was, place)
           const after = contents(now, place)
+          // la carta: un pezzo nuovo (o andato via), se no quella in cima al mazzo cresciuto (o calato)
+          const [from, to] = o.kind === 'enter' ? [before, after] : [after, before]
+          const moved = [...to.ids].find((id) => !from.ids.has(id))
+          const grown = moved
+            ? undefined
+            : [...to.ids].find((id) => (to.sizes.get(id) ?? 0) > (from.sizes.get(id) ?? 0))
+          const id = moved ?? grown
+          const piece = id ? pieceById(o.kind === 'enter' ? now : was, id) : undefined
+          if (piece?.cards.length) card = topCard(piece)
           fired =
-            o.kind === 'enter'
-              ? [...after.ids].some((id) => !before.ids.has(id)) || after.units > before.units
-              : [...before.ids].some((id) => !after.ids.has(id)) || after.units < before.units
+            !!moved ||
+            (o.kind === 'enter' ? after.units > before.units : after.units < before.units)
         } else if (o.kind === 'counter') {
           const name = place.kind === 'piece' ? place.name : null
           const v = (st: TableState): number | undefined =>
             st.pieces.find((p) => p.name === name)?.value
           fired = !!name && v(was) !== v(now)
         } else fired = !!deckOf(was, place) && !deckOf(now, place)
-        if (fired) out.push({ kind: o.kind, ref: o.ref, seat })
+        if (fired) out.push({ kind: o.kind, ref: o.ref, seat, ...(card ? { card } : {}) })
       }
     }
   return out
@@ -714,9 +746,10 @@ export function runAutomation(
   state: TableState,
   world: AutoWorld,
   seat: number | null,
-  opts: { skipBlocks?: boolean } = {}
+  opts: { skipBlocks?: boolean; card?: TableCard } = {}
 ): AutoRun | null {
-  if (!autoReady(a, state, world, seat)) return null
+  const card = opts.card
+  if (!autoReady(a, state, world, seat, card)) return null
   let s = state
   const steps: TableActionBody[] = []
   const messages: string[] = []
@@ -771,7 +804,7 @@ export function runAutomation(
     return true
   }
   /** Il testo con i campi al loro posto, sullo stato di quel momento */
-  const say = (text: string): string => fillText(text, s, world, seat)
+  const say = (text: string): string => fillText(text, s, world, seat, card)
   const face = (o: Record<string, string>): boolean | undefined =>
     o.face === 'up' ? true : o.face === 'down' ? false : undefined
 
@@ -939,9 +972,11 @@ export function runAutomation(
             ? s.pieces.find((q) => q.name === place.name && q.kind === 'counter')
             : undefined
         if (!p) break
-        const v = st.text ?? '+0'
-        const n = Number(v.replace(/^[=+]/, ''))
-        const value = v.startsWith('=') ? n : (p.value ?? 0) + n
+        // +n, -n, =n; n può essere un campo: -{card.costo}
+        const m = /^([=+-]?)(.*)$/.exec(say(st.text ?? '+0').trim())!
+        const n = Number(m[2])
+        if (!Number.isFinite(n)) break
+        const value = m[1] === '=' ? n : (p.value ?? 0) + (m[1] === '-' ? -n : n)
         push({ type: 'count', id: p.id, value })
         break
       }

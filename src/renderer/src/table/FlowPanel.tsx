@@ -108,6 +108,8 @@ export default function FlowPanel({
   part?: 'turns' | 'autos' | 'scores' | 'summary'
 }): React.JSX.Element {
   const { t } = useI18n()
+  /** I campi delle carte (colonne e livelli calcolati), per `counter @x -{card.costo}` */
+  const cardFieldNames = [...new Set(sets.flatMap((x) => x.columns))]
   const edit = (f: (d: TableSchema) => void): void => {
     const d = draft(schema)
     f(d)
@@ -641,11 +643,23 @@ export default function FlowPanel({
             <>
               {place('ref')}
               <Text
-                width={56}
+                width={110}
                 placeholder="+1"
                 value={f.delta ?? '+1'}
                 onCommit={(v) => change({ delta: v.trim() })}
               />
+              {cardFieldNames.length > 0 && (
+                <Pick
+                  value=""
+                  empty={t('table.flow.cardField')}
+                  options={cardFieldNames.map((c) => ({ value: c, label: c }))}
+                  onChange={(v) => {
+                    // il segno di prima (pagare = -), il campo della carta entrata o uscita
+                    const sign = /^[+=-]/.exec(f.delta ?? '')?.[0] ?? '-'
+                    if (v) change({ delta: `${sign}{card.${v}}` })
+                  }}
+                />
+              )}
             </>
           )
           break

@@ -3,6 +3,7 @@
 // Il testo resta il formato salvato: l'editor non fa altro che scriverlo.
 
 import {
+  COUNTER_DELTA,
   PLACE_TRIGGERS,
   newAutomation,
   parseAutoLine,
@@ -215,7 +216,7 @@ export function formLine(f: LineForm): string {
       if (f.filters) parts.push(f.filters)
       break
     case 'counter':
-      parts.push('counter', at(f.ref) || '@', /^[+=-]?\d+$/.test(f.delta ?? '') ? f.delta! : '+1')
+      parts.push('counter', at(f.ref) || '@', COUNTER_DELTA.test(f.delta ?? '') ? f.delta! : '+1')
       break
     case 'message':
     case 'block':

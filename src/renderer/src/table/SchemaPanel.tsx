@@ -2264,7 +2264,13 @@ export default function SchemaPanel({
           onChange={onChange}
           sets={sets.map((x) => ({
             name: x.name,
-            columns: (x.data?.headers ?? []).filter((h) => h.trim())
+            // le colonne del foglio e i campi calcolati del template (livelli Valore)
+            columns: [
+              ...new Set([
+                ...(x.data?.headers ?? []).filter((h) => h.trim() && h !== 'amount'),
+                ...(fields[x.name] ?? [])
+              ])
+            ]
           }))}
         />
       )}

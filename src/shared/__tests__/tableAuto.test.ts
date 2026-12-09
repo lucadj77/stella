@@ -534,3 +534,34 @@ describe('blocks after a checked end', () => {
     expect(runAutomation(a, s, world, 0, { skipBlocks: true })?.messages).toEqual([])
   })
 })
+
+describe('card fields', () => {
+  it('pays the cost of the card that entered: counter @coins -{card.cost}', async () => {
+    const { placeEvents } = await import('../tableAuto')
+    const coins = { ...card('m', 200, 200, [0]), kind: 'counter', name: 'coins', value: 10 }
+    const w: AutoWorld = {
+      ...world,
+      place: (ref) =>
+        ref === '@coins' ? { kind: 'piece', name: 'coins' } : world.place(ref, null),
+      pieces: {
+        areas: () => [],
+        tags: () => [],
+        field: (c, col) => (col === 'cost' ? String(c.row * 2) : undefined)
+      }
+    }
+    const a = auto(['on enter @market', 'counter @coins -{card.cost}', 'log "Paid {card.cost}"'])
+    const before: TableState = {
+      pieces: [coins, card('c', 300, 300, [3])],
+      nextId: 9
+    } as TableState
+    const after = applyAction(before, { type: 'move', id: 'c', x: 0, y: 0, n: 1, at: '', by: '' })
+    const [ev] = placeEvents([a], before, after, w, 1, 0)
+    expect(ev.card).toEqual({ set: 'S', row: 3 })
+    const run = runAutomation(a, after, w, 0, { card: ev.card })
+    expect(play(after, run).pieces.find((p) => p.id === 'm')!.value).toBe(4)
+    expect(run!.logs).toEqual(['Paid 6'])
+    // senza carta il campo resta com'è e il segnalino non cambia
+    expect(runAutomation(auto(['counter @coins -{card.cost}']), after, w, 0)!.steps).toEqual([])
+    expect(fillText('{card.cost}', after, w, 0)).toBe('{card.cost}')
+  })
+})

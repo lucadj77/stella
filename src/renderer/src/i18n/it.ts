@@ -4943,6 +4943,7 @@ export const it: Record<MessageKey, string> = {
   'table.edit.buttonWho.anyone': 'Chiunque',
   'table.edit.buttonKey': 'Tasto',
   'table.edit.buttonWhen': 'Solo durante (fase o passo)',
+  'table.flow.cardField': 'Campo della carta…',
   'table.flow.phaseHead': 'Fase {n}: nome e come si gioca',
   'table.flow.stepsHead': 'Passi del turno di ogni giocatore, in ordine',
   'table.flow.turns': 'Turni',

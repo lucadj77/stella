@@ -117,7 +117,7 @@ import {
   type TableSchema
 } from '../../../shared/tableSchema'
 import { parseTags, snapPoints, type SnapPoint } from '../../../shared/model/ttsSnap'
-import { bindRow } from '../../../shared/model/bind'
+import { bindRow, cardFields, computedValues, rowToCard } from '../../../shared/model/bind'
 import SchemaPanel from './SchemaPanel'
 import {
   addElement,
@@ -1106,9 +1106,10 @@ export default function TableView({
       auto: Automation,
       seat: number | null,
       button = false,
-      skipBlocks = false
+      skipBlocks = false,
+      card?: TableCard
     ): Promise<boolean> => {
-      if (!world || !autoReady(auto, st, world, seat)) return false
+      if (!world || !autoReady(auto, st, world, seat, card)) return false
       if (
         auto.ask &&
         !(await askConfirm({
@@ -1118,7 +1119,7 @@ export default function TableView({
         }))
       )
         return false
-      const run = runAutomation(auto, st, world, seat, { skipBlocks })
+      const run = runAutomation(auto, st, world, seat, { skipBlocks, card })
       // niente da fare (es. mercato già pieno): non si registra nulla
       if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
       runs++
@@ -1148,7 +1149,7 @@ export default function TableView({
       const ev = queue.shift()!
       for (const auto of triggered(autos, ev)) {
         if (runs >= 20) break
-        await fire(auto, ev.seat, false, checked.has(ev))
+        await fire(auto, ev.seat, false, checked.has(ev), ev.card)
       }
     }
     if (!out.length) return
@@ -1781,6 +1782,8 @@ export default function TableView({
     // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
     if (!layout || !placesWorld) return null
     const columns = new Map<string, Map<string, number>>()
+    /** I campi calcolati di ogni carta, la prima volta che servono */
+    const computed = new Map<string, Record<string, string>>()
     for (const set of sets)
       if (set.data)
         columns.set(
@@ -1794,13 +1797,36 @@ export default function TableView({
           .filter((f) => f.seat === seat)
           .map((f) => ({ ...f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, rotate: 0 })),
       field: (card, column) => {
-        const k = columns.get(card.set)?.get(column.trim().toLowerCase())
-        if (k === undefined) return undefined
-        return sets.find((x) => x.name === card.set)?.data?.rows[card.row - 1]?.[k]
+        const want = column.trim().toLowerCase()
+        const set = sets.find((x) => x.name === card.set)
+        const row = set?.data?.rows[card.row - 1]
+        if (!set?.data || !row) return undefined
+        const k = columns.get(card.set)?.get(want)
+        if (k !== undefined) return row[k]
+        // un campo calcolato: un livello del template con quel nome (Valore, formula)
+        const tpl = templates.find((x) => x.name === set.template)
+        const layer = tpl
+          ? walkLayers([...tpl.front, ...tpl.back]).find(
+              (l) => l.name.trim().toLowerCase() === want
+            )
+          : undefined
+        if (!tpl || !layer) return undefined
+        const key = `${card.set}/${card.row}`
+        let fields = computed.get(key)
+        if (!fields) {
+          const data = rowToCard(set.data.headers, row)
+          // i livelli valore e quelli con una formula (anche di testo)
+          fields = {
+            ...cardFields(tpl, data, project.file.variables),
+            ...computedValues(tpl, data, project.file.variables)
+          }
+          computed.set(key, fields)
+        }
+        return fields[layer.name]
       },
       tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? []
     }
-  }, [layout, placesWorld, sets, tagTable])
+  }, [layout, placesWorld, sets, tagTable, templates, project.file.variables])
   const sheetOf = useCallback(
     (s: TableState): ScoreSheet | null =>
       layout?.scores?.length && scoreWorld

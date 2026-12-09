@@ -12,7 +12,7 @@ import type { SnapGrid } from '../../../shared/tableGrid'
 import type { LoadedSet, ProjectNote } from '../../../shared/project'
 import type { Template } from '../../../shared/model/template'
 import type { Setup } from '../../../shared/model/setup'
-import { cardFields, rowToCard } from '../../../shared/model/bind'
+import { cardFields, computedValues, rowToCard } from '../../../shared/model/bind'
 import { walkLayers } from '../../../shared/model/normalize'
 import type { Variables } from '../../../shared/model/variables'
 import { DIE_ROWS, dieOf } from '../../../shared/model/dice'
@@ -443,7 +443,12 @@ export function whereRows(
         : undefined
       if (tpl && layer) {
         const key = layer.name
-        read = (row) => cardFields(tpl, rowToCard(data.headers, row), variables)[key] ?? ''
+        read = (row) => {
+          const card = rowToCard(data.headers, row)
+          return (
+            computedValues(tpl, card, variables)[key] ?? cardFields(tpl, card, variables)[key] ?? ''
+          )
+        }
       }
     }
     // un set senza quella colonna (mescolato con `with`) dà tutte le sue carte
