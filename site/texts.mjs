@@ -16,7 +16,8 @@ export const texts = {
       tutorial: 'Tutorial',
       guide: 'Guida',
       news: 'Novità',
-      discord: 'Discord'
+      discord: 'Discord',
+      table: 'Tavolo di gioco'
     },
     hero: {
       claim: 'Carte, plance, segnalini e dadi del tuo gioco, da un foglio di calcolo',
@@ -137,6 +138,7 @@ export const texts = {
         components: ['Componenti', 'Carte, plance, segnalini, tessere e dadi.'],
         text: ['Testo e formule', 'Cosa c’è scritto sulle carte e come cambia da una all’altra.'],
         data: ['Dati e lingue', 'Il foglio di calcolo e i giochi in più lingue.'],
+        play: ['Il tavolo di gioco', 'Giocare il prototipo dentro Stella, prepararne il tavolo e le regole.'],
         table: ['Dal file al tavolo', 'Stampa, Tabletop Simulator e regolamento.'],
         tools: ['Strumenti', 'Per lavorare meglio e senza perdere niente.'],
         deep: [
@@ -165,6 +167,63 @@ export const texts = {
       discordText:
         'Sul server Discord, in italiano e in inglese, si chiede aiuto, si propongono idee e si mostrano i propri prototipi.',
       discordLink: 'Entra nel server Discord'
+    },
+    tablePromo: {
+      title: 'Il tavolo di gioco',
+      text: 'Il prototipo si gioca dentro Stella: i componenti del progetto su un tavolo dove si prendono, si girano e si muovono come su un tavolo vero. Da soli, con amici allo stesso computer o in rete, con turni, regole automatiche e punteggi calcolati.',
+      button: 'Scopri il tavolo di gioco',
+      alt: 'Una partita a Bottega sul tavolo di gioco, con il foglio dei punteggi'
+    },
+    tablePage: {
+      pageTitle: 'Il tavolo di gioco – Stella Game Center',
+      title: 'Il tavolo di gioco',
+      intro:
+        'Il prototipo si gioca dentro Stella: le carte, le plance, i segnalini e i dadi del progetto su un tavolo dove si prendono, si girano e si muovono come su un tavolo vero. Da soli per provare una regola, con amici allo stesso computer, o in rete con chi entra da un link nel browser.',
+      beta: 'Il tavolo di gioco è nella versione beta di Stella, che si scarica dalle release di GitHub.',
+      betaLink: 'Scarica la beta',
+      doors: [
+        ['Giocare', 'Aprire un tavolo, muovere i pezzi, pescare, tirare i dadi, seguire i turni.', 'play'],
+        ['Preparare un tavolo', 'Disporre componenti, griglie e mazzi, poi turni, regole automatiche e punteggi.', 'prepare'],
+        ['Giocare in rete', 'Aprire la partita a chi è sulla tua rete Wi-Fi o altrove, con un link.', 'online']
+      ],
+      play: {
+        title: 'Giocare',
+        steps: [
+          'Nella barra laterale, sezione Tavoli di gioco, apri un tavolo del progetto.',
+          'Trascina i pezzi; trascinando sul tavolo vuoto ne scegli tanti insieme. F gira, Q ed E ruotano, R mescola un mazzo o tira un dado, L blocca un pezzo.',
+          'Il clic destro, o il pulsante ⋯ accanto al pezzo scelto, apre il menu con tutti i comandi: non serve ricordare i tasti.',
+          'La mano in basso la vedi solo tu; un numero da 1 a 9 su un mazzo pesca altrettante carte.',
+          'Se il tavolo ha i turni, la barra in alto dice di chi è il turno e a che passo si è: Inizia la partita, Passo successivo, Fine turno.',
+          'Dal menu Partita: Salva partita la conserva, e da lì si salva a ogni mossa; Replay la rivede mossa per mossa; Fine test scrive il riassunto nella sezione Playtest, con le note e i punteggi.'
+        ]
+      },
+      prepare: {
+        title: 'Preparare un tavolo',
+        steps: [
+          '+ nella sezione Tavoli di gioco crea un tavolo; Prepara il tavolo passa alla modalità per costruirlo.',
+          'Nella scheda Giocatori scegli quanti giocatori. L’area comune è di tutti; l’area del giocatore si ripete per ogni posto, nel suo colore.',
+          'Aggiungi… mette sul tavolo plance, griglie che accolgono le carte, mazzi, zone, contatori, dadi, riserve, pulsanti e aree nascoste come la mano.',
+          'Turni: round, fasi e passi di ogni turno. Automazioni: le regole che il tavolo applica da solo, come incassare all’inizio del turno o riempire il mercato alla fine.',
+          'Punteggi: le righe del foglio dei punti, calcolate da quello che c’è sul tavolo. Varianti: quello che cambia con il numero di giocatori o con le opzioni scelte all’inizio.',
+          'Salva schema scrive il tavolo in un file di testo, che si legge e si modifica con Codice. Un agente IA con la skill di Stella può prepararlo partendo dal regolamento.'
+        ]
+      },
+      online: {
+        title: 'Giocare in rete',
+        steps: [
+          'Gioca in rete → Partita nuova in rete: quanti giocatori, se giochi anche tu, i posti liberi per gli altri e, se vuoi, un codice per entrare.',
+          'Sulla mia rete Wi-Fi dà un link per chi è nella stessa casa o nello stesso ufficio; Altrove, via Internet crea un link pubblico per chi è lontano, dopo averti spiegato cosa comporta.',
+          'Manda il link: gli altri entrano dal browser, anche da tablet o telefono, senza installare niente. Scelgono nome, colore e posto.',
+          'Le mosse di tutti arrivano al tuo Stella, che applica le automazioni; ognuno vede solo le proprie carte nascoste.',
+          'Nella scheda Persone vedi chi c’è e cambi i ruoli, per esempio da giocatore a osservatore. Tenendo premuto Tab indichi un punto del tavolo agli altri.'
+        ]
+      },
+      videosTitle: 'I video',
+      videosText: 'Tutti i video usano Bottega, un piccolo gioco da 2-4 giocatori fatto apposta: scarica il progetto per seguirli passo passo.',
+      projectFull: 'Il progetto Bottega, con il tavolo pronto',
+      projectStart: 'Bottega senza tavolo, per costruirlo seguendo il video 37',
+      guide: 'Il capitolo della guida sul tavolo di gioco, con tutti i comandi',
+      back: '← Torna alla pagina principale'
     },
     contact: {
       title: 'Scrivimi',
@@ -212,7 +271,8 @@ export const texts = {
       tutorial: 'Tutorials',
       guide: 'Guide',
       news: 'What’s new',
-      discord: 'Discord'
+      discord: 'Discord',
+      table: 'Game table'
     },
     hero: {
       claim: 'Your game’s cards, boards, tokens and dice, from a spreadsheet',
@@ -334,6 +394,7 @@ export const texts = {
           'What is written on the cards and how it changes from one to the next.'
         ],
         data: ['Data and languages', 'The spreadsheet and games in several languages.'],
+        play: ['The game table', 'Playing your prototype inside Stella, preparing its table and rules.'],
         table: ['From file to table', 'Printing, Tabletop Simulator and the rulebook.'],
         tools: ['Tools', 'To work better and never lose anything.'],
         deep: [
@@ -361,6 +422,63 @@ export const texts = {
       discordText:
         'On the Discord server, in English and Italian, you can ask for help, suggest ideas and show your prototypes.',
       discordLink: 'Join the Discord server'
+    },
+    tablePromo: {
+      title: 'The game table',
+      text: 'You play your prototype inside Stella: the project’s components on a table where you take, flip and move them like on a real table. Alone, with friends at the same computer or online, with turns, automatic rules and computed scores.',
+      button: 'Discover the game table',
+      alt: 'A game of Workshop on the game table, with the score sheet'
+    },
+    tablePage: {
+      pageTitle: 'The game table – Stella Game Center',
+      title: 'The game table',
+      intro:
+        'You play your prototype inside Stella: the project’s cards, boards, tokens and dice on a table where you take, flip and move them like on a real table. Alone to try out a rule, with friends at the same computer, or online with people who join from a link in their browser.',
+      beta: 'The game table is in the beta version of Stella, which you download from the GitHub releases.',
+      betaLink: 'Download the beta',
+      doors: [
+        ['Playing', 'Open a table, move the pieces, draw, roll the dice, follow the turns.', 'play'],
+        ['Preparing a table', 'Lay out components, grids and decks, then turns, automatic rules and scores.', 'prepare'],
+        ['Playing online', 'Open the game to people on your Wi-Fi network or elsewhere, with a link.', 'online']
+      ],
+      play: {
+        title: 'Playing',
+        steps: [
+          'In the sidebar, Game tables section, open one of the project’s tables.',
+          'Drag the pieces; dragging on the empty table picks many at once. F flips, Q and E rotate, R shuffles a deck or rolls a die, L locks a piece.',
+          'Right click, or the ⋯ button next to the chosen piece, opens the menu with every command: no need to remember the keys.',
+          'Only you see the hand at the bottom; a number from 1 to 9 on a deck draws that many cards.',
+          'If the table has turns, the bar at the top shows whose turn it is and the current step: Start the game, Next step, End turn.',
+          'From the Game menu: Save game keeps it, and from then on it saves at every move; Replay goes through it move by move; End test writes the summary into the Playtest section, with notes and scores.'
+        ]
+      },
+      prepare: {
+        title: 'Preparing a table',
+        steps: [
+          '+ in the Game tables section creates a table; Prepare the table switches to the mode for building it.',
+          'In the Players tab choose how many players. The common area belongs to everyone; the player area repeats for every seat, in its color.',
+          'Add… puts boards, grids that hold cards, decks, zones, counters, dice, supplies, buttons and hidden areas such as the hand on the table.',
+          'Turns: rounds, phases and the steps of each turn. Automations: the rules the table applies by itself, such as collecting at the start of the turn or refilling the market at the end.',
+          'Scores: the rows of the score sheet, computed from what is on the table. Variants: what changes with the number of players or with the options chosen at the start.',
+          'Save schema writes the table into a text file, which you can read and edit with Code. An AI agent with the Stella skill can prepare it from the rulebook.'
+        ]
+      },
+      online: {
+        title: 'Playing online',
+        steps: [
+          'Play online → New online game: how many players, whether you play too, the free seats for the others and, if you like, a code to join.',
+          'On my Wi-Fi network gives a link for people in the same home or office; Elsewhere, over the Internet creates a public link for people far away, after explaining what that means.',
+          'Send the link: the others join from their browser, even on a tablet or phone, without installing anything. They choose a name, a color and a seat.',
+          'Everyone’s moves reach your Stella, which applies the automations; each player sees only their own hidden cards.',
+          'The People tab shows who is there and changes roles, for example from player to observer. Holding Tab points at a spot on the table for the others.'
+        ]
+      },
+      videosTitle: 'The videos',
+      videosText: 'All the videos use Workshop, a small 2-4 player game made for them: download the project to follow along step by step.',
+      projectFull: 'The Workshop project, with the table ready',
+      projectStart: 'Workshop without a table, to build it along with video 37',
+      guide: 'The guide chapter on the game table, with every command',
+      back: '← Back to the main page'
     },
     contact: {
       title: 'Contact me',
@@ -928,6 +1046,52 @@ export const videos = [
       it: 'https://www.youtube.com/watch?v=wp63rUw9DKQ',
       en: 'https://www.youtube.com/watch?v=FJYqhOqZdgg'
     }
+  },
+  {
+    n: 35,
+    it: 'Il tavolo di gioco in cinque minuti',
+    en: 'The game table in five minutes',
+    about: {
+      it: 'Una partita a Bottega dentro Stella: la barra del turno, le automazioni, la mano, i punteggi e il riassunto alla fine.',
+      en: 'A game of Workshop inside Stella: the turn bar, automations, the hand, scores and the summary at the end.'
+    },
+    minutes: 4,
+    url: { it: 'https://www.youtube.com/watch?v=o04-FyQCcHo', en: 'https://www.youtube.com/watch?v=UIuzR_BHuVs' },
+    project: { it: 'progetti/bottega.zip', en: 'progetti/workshop.zip' }
+  },
+  {
+    n: 36,
+    it: 'Giocare: pezzi, mano e vista',
+    en: 'Playing: pieces, hand and view',
+    about: {
+      it: 'Prendere, girare e ruotare i pezzi, il mazzo, il dado, il menu dei pezzi, la mano e come muoversi nella vista.',
+      en: 'Taking, flipping and rotating pieces, the deck, the die, the piece menu, the hand and moving around the view.'
+    },
+    minutes: 7,
+    url: { it: 'https://www.youtube.com/watch?v=8r6VdChMxsw', en: 'https://www.youtube.com/watch?v=Bh9fgK46WR8' }
+  },
+  {
+    n: 37,
+    it: 'Preparare il tavolo di gioco',
+    en: 'Preparing the game table',
+    about: {
+      it: 'Il tavolo di Bottega costruito da zero con i menu: aree, tabelloni, griglie, mazzo, contatori e mano.',
+      en: 'The Workshop table built from scratch with the menus: areas, boards, grids, deck, counters and hand.'
+    },
+    minutes: 10,
+    url: { it: 'https://www.youtube.com/watch?v=FSjjje0U_wE', en: 'https://www.youtube.com/watch?v=MXXw63TZROU' },
+    project: { it: 'progetti/bottega-inizio.zip', en: 'progetti/workshop-start.zip' }
+  },
+  {
+    n: 38,
+    it: 'Turni e automazioni',
+    en: 'Turns and automations',
+    about: {
+      it: 'I turni di Bottega e sei regole che il tavolo applica da solo, con un pulsante sul tavolo e una partita di prova.',
+      en: 'Workshop’s turns and six rules the table applies by itself, with a button on the table and a test game.'
+    },
+    minutes: 17,
+    url: { it: '', en: '' }
   }
 ]
 
@@ -938,6 +1102,7 @@ export const videoGroups = {
   components: [7, 8, 11, 16],
   text: [4, 13],
   data: [10, 12],
+  play: [35, 36, 37, 38],
   table: [9, 3, 19, 34, 5],
   tools: [6, 17, 18],
   deep: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
