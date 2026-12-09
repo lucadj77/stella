@@ -2268,8 +2268,10 @@ export default function TableView({
                   ...b,
                   n: a.n,
                   at: a.at,
-                  by: t('table.auto.by', { name: a.name })
-                }) as TableAction
+                  by: t('table.auto.by', { name: a.name }),
+                  // per il riassunto del playtest: una mossa dell'automazione, non di un giocatore
+                  auto: a.name
+                }) as unknown as TableAction
             )
           ]
         : [a]
@@ -2612,6 +2614,11 @@ export default function TableView({
           return 'move'
       }
     }
+    /** Chi l'ha fatta: un giocatore, oppure un'automazione */
+    const autoFields = (a: TableAction): { player?: string; auto?: string } => {
+      const name = a.type === 'auto' ? a.name : (a as { auto?: string }).auto
+      return name ? { auto: name } : { player: a.by }
+    }
     const hands: Record<string, string[]> = {}
     for (const p of state.pieces)
       if (p.zone?.startsWith('hand:')) (hands[zoneName(p.zone)] ??= []).push(what(p))
@@ -2623,8 +2630,8 @@ export default function TableView({
       actions: logEntries.map((e, i) => ({
         n: i + 1,
         time: e.a.at,
-        player: e.a.by,
-        action: kind(e.a),
+        ...autoFields(e.a),
+        action: e.a.type === 'auto' ? 'auto' : kind(e.a),
         ...(e.a.type === 'note' ? { note: e.a.text, shared: e.a.shared } : {}),
         // il riassunto mette già il suo segno alle note
         text: e.text.replace(/^📝 /, '')
