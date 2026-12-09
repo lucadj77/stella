@@ -3935,6 +3935,32 @@ function App(): React.JSX.Element {
       if (openNote && openNote !== name) flushNote(openNote)
       setOpenNote(name)
     },
+    openTable: (name) => {
+      setManaging(null)
+      openTable(name)
+    },
+    // «Apri» chiude prima questa finestra; le altre voci (rinomina, duplica, elimina) restano sopra
+    tableMenu: (name) =>
+      tableMenu(name).map((m, k) =>
+        k === 0 && m !== 'sep'
+          ? {
+              ...m,
+              onClick: () => {
+                setManaging(null)
+                m.onClick()
+              }
+            }
+          : m
+      ),
+    newTable: () => {
+      setManaging(null)
+      void newTable()
+    },
+    openPlaytest: (name) => {
+      setManaging(null)
+      setViewingPlaytest(name)
+    },
+    playtestMenu,
     setMenu,
     templateMenu,
     documentMenu,
@@ -4769,6 +4795,7 @@ function App(): React.JSX.Element {
                             variableNames={variableList.map(([n]) => n)}
                             templateNames={templateList.map((x) => x.name)}
                             actions={manageActions}
+                            lab={lab}
                             onClose={() => setManaging(null)}
                           />
                         )}

@@ -108,6 +108,7 @@ import { CardFace } from '../render/SetupDiagram'
 import { setupView } from '../render/setupGeometry'
 import { TableKeys } from './TableKeys'
 import { useI18n } from '../i18n/context'
+import type { MessageKey } from '../i18n/en'
 import TableTray, { type TrayPick } from './TableTray'
 import {
   anyRule,
@@ -1993,6 +1994,12 @@ export default function TableView({
     const text = (project.tables ?? []).find((f) => f.name === source.doc)?.text ?? ''
     setCode({ doc: source.doc, text, saved: text })
   }
+  /** Le righe del tavolo aperto che non capisce (anche delle automazioni): un avviso nella barra */
+  const sourceText =
+    source?.kind === 'table'
+      ? (project.tables ?? []).find((f) => f.name === source.doc)?.text
+      : undefined
+  const tableBad = useMemo(() => (sourceText ? tableBadLines(sourceText) : []), [sourceText])
   /** Le righe che il tavolo non capisce, da 1 */
   const codeBad = useMemo(() => {
     if (!code) return []
@@ -2277,6 +2284,29 @@ export default function TableView({
     const push = (text: string): void => {
       if (at.cur) lines.push({ a: at.cur, text })
     }
+    /**
+     * Blocca, sblocca, ruota, porta su o giù: quando un'automazione lo fa a molti pezzi di fila
+     * (`lock @table`), una riga sola con quanti sono
+     */
+    const many: { line: number; key: string; n: number } = { line: -1, key: '', n: 0 }
+    const pushMany = (
+      verb: 'lock' | 'unlock' | 'rotate' | 'raise' | 'lower',
+      who: string,
+      what: string
+    ): void => {
+      const cur = at.cur as (TableAction & { auto?: string }) | null
+      const key = cur?.auto ? `${cur.n} ${cur.auto} ${verb}` : ''
+      if (key && key === many.key && many.line === lines.length - 1) {
+        many.n++
+        lines[many.line] = {
+          ...lines[many.line],
+          text: t(`table.move.${verb}Many` as MessageKey, { who, n: many.n })
+        }
+        return
+      }
+      push(t(`table.move.${verb}` as MessageKey, { who, what }))
+      Object.assign(many, { line: lines.length - 1, key, n: 1 })
+    }
     let s = start
     /** Dove sta una casella scrivibile, per il log: il suo nome e l'area */
     const cellOf = (key: string): TableTarget | undefined =>
@@ -2438,8 +2468,7 @@ export default function TableView({
           push(
             t('table.move.count', { who, what: p.label || t('table.shape.counter'), n: a.value })
           )
-        else if (a.type === 'lock')
-          push(t(a.locked ? 'table.move.lock' : 'table.move.unlock', { who, what: what(p) }))
+        else if (a.type === 'lock') pushMany(a.locked ? 'lock' : 'unlock', who, what(p))
         else if (a.type === 'arrange') push(t('table.move.arrange', { who, n: a.places.length }))
         else if (a.type === 'group') {
           const q = pieceById(after, a.id)
@@ -2449,7 +2478,7 @@ export default function TableView({
         else if (a.type === 'flip') {
           const q = pieceById(after, a.id)
           push(t('table.move.flip', { who, what: q ? what(q) : what(p) }))
-        } else if (a.type === 'rotate') push(t('table.move.rotate', { who, what: what(p) }))
+        } else if (a.type === 'rotate') pushMany('rotate', who, what(p))
         else if (a.type === 'shuffle')
           push(
             t('table.move.shuffle', {
@@ -2457,8 +2486,8 @@ export default function TableView({
               deck: p.label || (p.kind === 'bag' ? t('table.bag') : topCard(p).set)
             })
           )
-        else if (a.type === 'raise') push(t('table.move.raise', { who, what: what(p) }))
-        else if (a.type === 'lower') push(t('table.move.lower', { who, what: what(p) }))
+        else if (a.type === 'raise') pushMany('raise', who, what(p))
+        else if (a.type === 'lower') pushMany('lower', who, what(p))
         else if (a.type === 'take') {
           const q = after.pieces[after.pieces.length - 1]
           push(
@@ -5748,6 +5777,16 @@ export default function TableView({
                   ? t('table.net.buttonOn', { n: netPeople.filter((p) => p.online).length })
                   : t('table.net.button')}
               </span>
+            </button>
+          )}
+          {!observer && !guest && tableBad.length > 0 && !code && (
+            <button
+              className="table-bad-lines"
+              data-phone="hide"
+              onClick={openCode}
+              title={t('table.badLinesHint', { n: tableBad.length, lines: tableBad.join(', ') })}
+            >
+              ⚠ {t('table.badLines', { n: tableBad.length })}
             </button>
           )}
           {!observer && !editing && !guest && (

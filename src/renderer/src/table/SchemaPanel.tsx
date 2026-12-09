@@ -2095,6 +2095,21 @@ export default function SchemaPanel({
             })
           )}
           <label>
+            {t('table.edit.size')}
+            <Field
+              type="number"
+              width={64}
+              value={String(b.w)}
+              onCommit={(v) => Number(v) > 0 && edit((d) => (btn(d).w = Number(v)))}
+            />
+            <Field
+              type="number"
+              width={64}
+              value={String(b.h)}
+              onCommit={(v) => Number(v) > 0 && edit((d) => (btn(d).h = Number(v)))}
+            />
+          </label>
+          <label>
             {t('table.edit.label')}
             <Field value={b.label} onCommit={(v) => edit((d) => (btn(d).label = v))} />
           </label>

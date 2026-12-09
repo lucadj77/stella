@@ -565,3 +565,51 @@ describe('card fields', () => {
     expect(fillText('{card.cost}', after, w, 0)).toBe('{card.cost}')
   })
 })
+
+describe('filters in conditions', () => {
+  it('if count @area set=meeple > 5 counts only those pieces, generic pieces and supplies too', () => {
+    const area = { x: -10, y: -10, w: 200, h: 200, cx: 90, cy: 90, rotate: 0 }
+    const w: AutoWorld = {
+      ...world,
+      pieces: {
+        areas: (seat) => (seat === 0 ? [area] : []),
+        tags: () => [],
+        field: () => undefined
+      }
+    }
+    const meeple = (id: string, x: number): TablePiece =>
+      ({ ...card(id, x, 0, [1]), cards: [{ set: 'meeple', row: 1 }] }) as TablePiece
+    const s: TableState = {
+      pieces: [
+        meeple('m1', 0),
+        meeple('m2', 20),
+        card('sp', 40, 0, [1, 2, 3]),
+        { ...card('cu', 60, 0, [1]), cards: [{ set: '@cube:red', row: 0 }] },
+        {
+          ...card('su', 80, 0, [1]),
+          kind: 'supply',
+          count: 4,
+          cards: [{ set: '@cube:red', row: 0 }]
+        },
+        { ...card('ct', 100, 0, [0]), kind: 'counter', value: 3 },
+        meeple('far', 500)
+      ],
+      nextId: 9
+    } as TableState
+    const ok = (line: string): boolean => {
+      const a = auto([line])
+      return (
+        runAutomation({ ...a, steps: [{ verb: 'log', text: 'x', opts: {} }] }, s, w, 0) !== null
+      )
+    }
+    expect(ok('if count @area set=meeple = 2')).toBe(true)
+    expect(ok('if count @area set=meeple > 2')).toBe(false)
+    // carte 3 + 2 meeple + cubetto + 4 della riserva; il segnalino no
+    expect(ok('if count @area = 10')).toBe(true)
+    expect(ok('if count @area shape=cube = 5')).toBe(true)
+    expect(ok('if count @table set=meeple = 3')).toBe(true)
+    expect(ok('if count @market set=meeple = 2')).toBe(true)
+    // filtri solo dove contano pezzi
+    expect(parseAutoLine(newAutomation('x'), 'if round set=meeple > 1')).toBe(false)
+  })
+})

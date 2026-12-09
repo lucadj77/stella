@@ -75,6 +75,28 @@ function piecesIn(
   return s.pieces.filter((p) => p.name === place.name)
 }
 
+/**
+ * Quanti pezzi passano i filtri in un posto (le carte di un mazzo una per una, i pezzi di una
+ * riserva), per `if count`: come COUNT(…) dei punteggi, senza segnalini, dadi, note e sacchetti.
+ * null = posto sconosciuto
+ */
+export function countPieces(
+  s: TableState,
+  world: ScoreWorld,
+  ref: string,
+  seat: number | null,
+  filters: Record<string, string>
+): number | null {
+  const lower = ref.replace(/^@/, '').toLowerCase()
+  if (seat === null && (lower === 'area' || lower === 'hand')) return 0
+  const pieces = piecesIn(s, world, ref, seat ?? 0)
+  if (!pieces) return null
+  const list = Object.entries(filters).map(([key, value]) => ({ key: key.toLowerCase(), value }))
+  return pieces
+    .filter((p) => !['counter', 'die', 'note', 'bag'].includes(p.kind))
+    .reduce((n, p) => n + units(p, list, world).length, 0)
+}
+
 /** Forma e colore di un pezzo generico (`@cube:red`), vuoto per le carte del progetto */
 function generic(card: TableCard): { shape: string; color: string } | null {
   if (!card.set.startsWith('@')) return null

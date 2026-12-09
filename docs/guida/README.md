@@ -256,7 +256,7 @@ Nell'app per computer gli stessi comandi stanno anche nel menu dell'app (sul Mac
 
 ### 3.1 Gestire il progetto
 
-**Gestisci il progetto**, il pulsante in cima alla barra laterale, apre una finestra grande con una scheda per ogni sezione della barra: **Set**, **Template**, **Stili**, **Variabili**, **Immagini**, **Documenti** e **Note**. Il pulsante ⤢ accanto al titolo di una sezione apre la finestra direttamente sulla sua scheda. La barra laterale resta com'è: la finestra serve quando gli elementi sono tanti e si vuole vedere dove sono usati.
+**Gestisci il progetto**, il pulsante in cima alla barra laterale, apre una finestra grande con una scheda per ogni sezione della barra: **Set**, **Template**, **Stili**, **Variabili**, **Immagini**, **Documenti** e **Note**, più **Playtest** quando il progetto ne ha (per aprirli, rinominarli o eliminarli). Il pulsante ⤢ accanto al titolo di una sezione apre la finestra direttamente sulla sua scheda. La barra laterale resta com'è: la finestra serve quando gli elementi sono tanti e si vuole vedere dove sono usati.
 
 Ogni scheda ha un elenco con ricerca e filtri. Un clic seleziona una voce e mostra a destra i dettagli e le azioni; ⌘/Ctrl+clic e ⇧+clic ne selezionano più di una, ⌘A / Ctrl+A tutte. Il doppio clic apre la voce, il tasto destro mostra il menu con le stesse azioni.
 

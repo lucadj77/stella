@@ -15,7 +15,7 @@ import {
   type TableState
 } from './table'
 import { flowPhases, type TableFlow, type TurnOp, type TurnState } from './tableTurns'
-import { pieceMatches, type ScoreWorld } from './tableScore'
+import { countPieces, pieceMatches, type ScoreWorld } from './tableScore'
 
 /** Quando scatta un'automazione */
 export type TriggerKind =
@@ -73,6 +73,8 @@ export interface AutoCond {
   ref?: string
   /** placed: da quando si contano le carte arrivate (manca = dall'inizio del passo) */
   since?: 'turn' | 'phase' | 'round' | 'game'
+  /** count, empty, placed: solo i pezzi che passano i filtri (set=, tag=, face=, shape=, color=, colonna=valore) */
+  filters?: Record<string, string>
   /** score: la riga del foglio (manca = il totale); variant: la voce o l'interruttore */
   label?: string
   cmp: Cmp
@@ -215,7 +217,10 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     if (text !== undefined && subject !== 'score' && subject !== 'variant') return false
     if (subject === 'variant' && !text?.trim()) return false
     // placed @posto since=turn|phase|round|game: le carte arrivate da quel momento, non solo nel passo
-    const since = opts.since?.toLowerCase()
+    const { since: sinceOpt, ...filters } = opts
+    const since = sinceOpt?.toLowerCase()
+    const filtered = subject === 'count' || subject === 'empty' || subject === 'placed'
+    if (Object.keys(filters).length && !filtered) return false
     if (
       since !== undefined &&
       (subject !== 'placed' || !['step', 'turn', 'phase', 'round', 'game'].includes(since))
@@ -225,6 +230,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       subject: subject as AutoCond['subject'],
       ...(ref ? { ref } : {}),
       ...(since && since !== 'step' ? { since: since as AutoCond['since'] } : {}),
+      ...(Object.keys(filters).length ? { filters } : {}),
       ...(text !== undefined ? { label: text } : {}),
       cmp,
       value,
@@ -539,10 +545,21 @@ function deckOf(s: TableState, place: AutoPlace | null): TablePiece | undefined 
   )
 }
 
-const emptyCells = (s: TableState, place: AutoPlace | null): AutoBox[] =>
+const emptyCells = (
+  s: TableState,
+  place: AutoPlace | null,
+  /** Con dei filtri: vuota = senza un pezzo che li passa */
+  match?: (p: TablePiece) => boolean
+): AutoBox[] =>
   place?.kind === 'cells'
-    ? place.cells.filter((c) => !s.pieces.some((p) => isCard(p) && inBox(p, c)))
+    ? place.cells.filter(
+        (c) => !s.pieces.some((p) => (match ? match(p) : isCard(p)) && !p.zone && inBox(p, c))
+      )
     : []
+
+/** I filtri di una condizione come prova su un pezzo; senza filtri undefined */
+const matcher = (c: AutoCond, world: AutoWorld): ((p: TablePiece) => boolean) | undefined =>
+  c.filters && world.pieces ? (p) => pieceMatches(p, c.filters!, world.pieces!) : undefined
 
 /** Il numero che una condizione legge dal tavolo */
 function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | null): number {
@@ -556,8 +573,22 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
     case 'score':
       return seat === null ? 0 : (world.score?.(s, seat, c.label) ?? 0)
     case 'empty':
-      return emptyCells(s, world.place(c.ref!, seat)).length
+      return emptyCells(s, world.place(c.ref!, seat), matcher(c, world)).length
     case 'count': {
+      // come COUNT dei punteggi: anche @area, @hand, @common, @table, pedine e pezzi delle riserve
+      if (world.pieces) {
+        const n = countPieces(
+          s,
+          {
+            ...world.pieces,
+            place: (ref, who) => world.place(ref.startsWith('@') ? ref : `@${ref}`, who)
+          },
+          c.ref!,
+          seat,
+          c.filters ?? {}
+        )
+        return n ?? 0
+      }
       const place = world.place(c.ref!, seat)
       return cardsIn(s, place).reduce(
         (n, p) => n + (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length),
@@ -579,8 +610,9 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
           place
         ).map((p) => p.id)
       )
+      const match = matcher(c, world)
       return cardsIn(s, place)
-        .filter((p) => !before.has(p.id))
+        .filter((p) => !before.has(p.id) && (!match || match(p)))
         .reduce((n, p) => n + p.cards.length, 0)
     }
     case 'counter': {

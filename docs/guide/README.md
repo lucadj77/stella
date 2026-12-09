@@ -256,7 +256,7 @@ In the desktop app the same commands are also in the app menu (on the Mac in the
 
 ### 3.1 Managing the project
 
-**Manage the project**, the button at the top of the sidebar, opens a large window with a tab for each section of the sidebar: **Sets**, **Templates**, **Styles**, **Variables**, **Images**, **Documents** and **Notes**. The ⤢ button next to a section title opens the window straight on its tab. The sidebar stays as it is: the window helps when there are many items and you want to see where they are used.
+**Manage the project**, the button at the top of the sidebar, opens a large window with a tab for each section of the sidebar: **Sets**, **Templates**, **Styles**, **Variables**, **Images**, **Documents** and **Notes**, plus **Playtests** when the project has some (open, rename or delete them). The ⤢ button next to a section title opens the window straight on its tab. The sidebar stays as it is: the window helps when there are many items and you want to see where they are used.
 
 Each tab has a list with search and filters. A click selects an item and shows its details and actions on the right; ⌘/Ctrl+click and ⇧+click select more than one, ⌘A / Ctrl+A all of them. A double-click opens the item, a right-click shows the menu with the same actions.
 

@@ -381,6 +381,10 @@ export default function FlowPanel({
                 { value: '@table', label: t('table.flow.place.table') },
                 { value: '@common', label: t('table.flow.place.common') },
                 { value: '@area', label: t('table.flow.place.area') },
+                // nelle condizioni (if count) si contano anche le carte in mano
+                ...(f?.kind === 'if'
+                  ? [{ value: '@hand', label: t('table.flow.place.hand') }]
+                  : []),
                 ...places
               ]
             : places
@@ -438,7 +442,14 @@ export default function FlowPanel({
                   label: t(`table.flow.trigger.${x}`)
                 }))}
                 onChange={(v) =>
-                  change({ trigger: v as LineForm['trigger'], name: undefined, ref: undefined })
+                  change({
+                    trigger: v as LineForm['trigger'],
+                    name: undefined,
+                    // un momento legato a un posto parte dal primo, così la riga resta valida
+                    ref: PLACE_TRIGGERS.includes(v as never)
+                      ? (f.ref ?? places[0]?.value)
+                      : undefined
+                  })
                 }
               />
               {f.trigger && PLACE_TRIGGERS.includes(f.trigger) && place('ref')}
@@ -467,7 +478,11 @@ export default function FlowPanel({
                   change({ subject, ref })
                 }}
               />
-              {f.subject && COND_REF.includes(f.subject) && place('ref')}
+              {f.subject &&
+                COND_REF.includes(f.subject) &&
+                place('ref', undefined, f.subject === 'count')}
+              {(f.subject === 'count' || f.subject === 'empty' || f.subject === 'placed') &&
+                onlyPieces}
               {f.subject === 'placed' && (
                 <Pick
                   value={f.since ?? ''}
