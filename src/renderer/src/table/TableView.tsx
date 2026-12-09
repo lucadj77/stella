@@ -1207,6 +1207,21 @@ export default function TableView({
         await fire(auto, ev.seat, false, checked.has(ev), ev.card)
       }
     }
+    // il segnalino del primo giocatore va da solo nell'area di chi è diventato primo
+    const mk = st.flow?.firstMarker
+    if (mk && st.turn && !st.turn.ended && (!before || before.first !== st.turn.first)) {
+      const to = markerSpot(st, mk, st.turn.first)
+      if (to)
+        add(
+          {
+            type: 'auto',
+            id: '',
+            name: t('table.turn.marker'),
+            steps: [{ type: 'move', id: to.id, x: to.x, y: to.y }]
+          },
+          by
+        )
+    }
     if (!out.length) return
     undone.current = []
     setActions((prev) => [...prev, ...out.map((a, k) => ({ ...a, n: prev.length + k + 1 }))])
@@ -1215,6 +1230,45 @@ export default function TableView({
       // gli avvisi delle automazioni sono per tutti
       if (hosting) window.api.tableNetNotice(null, shown.join(' · '))
     }
+  }
+  /** L'area dove si mostra «1st»: quella del primo giocatore, se lo schema non ha un segnalino */
+  const firstFrame = (() => {
+    const tu = state?.turn
+    if (!tu || tu.ended || !state?.flow || state.flow.firstMarker) return undefined
+    return layout?.frames.find((fr) => fr.seat === tu.first && !fr.hidden)
+  })()
+  /**
+   * Dove va il segnalino del primo giocatore: l'angolo in alto a destra della prima area visibile
+   * del posto; null se il pezzo non c'è sul tavolo o è già lì
+   */
+  const markerSpot = (
+    s: TableState,
+    name: string,
+    seat: number
+  ): { id: string; x: number; y: number } | null => {
+    const p = s.pieces.find((q) => !q.zone && (q.name === name || q.name === `${name}#${seat}`))
+    const f = layout?.frames.find((fr) => fr.seat === seat && !fr.hidden)
+    if (!p || !f) return null
+    if (p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h) return null
+    // un angolo libero (prima in alto a destra), se no quello in alto a destra comunque
+    const m = 3
+    const dx = Math.min(p.w / 2 + m, f.w / 2)
+    const dy = Math.min(p.h / 2 + m, f.h / 2)
+    const spots = [
+      { x: f.x + f.w - dx, y: f.y + dy },
+      { x: f.x + dx, y: f.y + dy },
+      { x: f.x + f.w - dx, y: f.y + f.h - dy },
+      { x: f.x + dx, y: f.y + f.h - dy }
+    ]
+    const free = (c: { x: number; y: number }): boolean =>
+      !s.pieces.some(
+        (q) =>
+          q.id !== p.id &&
+          !q.zone &&
+          Math.abs(q.x - c.x) < (q.w + p.w) / 2 &&
+          Math.abs(q.y - c.y) < (q.h + p.h) / 2
+      )
+    return { id: p.id, ...(spots.find(free) ?? spots[0]) }
   }
   /** La mossa nel colore del giocatore che l'ha fatta (se è uno dei posti) */
   const logSeatStyle = (by: string): React.CSSProperties | undefined => {
@@ -6824,6 +6878,29 @@ export default function TableView({
                                   .filter(Boolean)
                                   .join(' · ')}
                               </text>
+                            )}
+                            {/* senza un pezzo segnalino, il primo giocatore ha «1st» nell'angolo */}
+                            {f === firstFrame && (
+                              <g className="table-first-badge">
+                                <rect
+                                  x={f.x + f.w - 15}
+                                  y={f.y + 2}
+                                  width={13}
+                                  height={7}
+                                  rx={3.5}
+                                  style={{ fill: seatColor(f.seat!) }}
+                                />
+                                <text
+                                  x={f.x + f.w - 8.5}
+                                  y={f.y + 7.6}
+                                  fontSize={4.6}
+                                  textAnchor="middle"
+                                  style={{ fill: lightColor(seatColor(f.seat!)) ? '#1d1d1f' : '#fff' }}
+                                >
+                                  {t('table.turn.firstBadge')}
+                                </text>
+                                <title>{t('table.turn.firstTip')}</title>
+                              </g>
                             )}
                           </g>
                         ))}

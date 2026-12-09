@@ -526,7 +526,7 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         opts.set(kv[1].toLowerCase(), kv[2].toLowerCase())
       }
       const allowed: Record<string, string[]> = {
-        turns: ['order', 'first', 'pass', 'rotatefirst'],
+        turns: ['order', 'first', 'pass', 'rotatefirst', 'marker'],
         round: ['max'],
         phase: ['mode'],
         step: []
@@ -542,6 +542,12 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (rot) {
           if (!['yes', 'no'].includes(rot)) return bad()
           f.rotateFirst = rot === 'yes'
+        }
+        // il nome del pezzo tiene maiuscole e minuscole
+        const marker = plain.find((o) => /^marker=/i.test(o))?.slice(7).replace(/^@/, '')
+        if (marker !== undefined) {
+          if (!marker) return bad()
+          f.firstMarker = marker
         }
         const first = opts.get('first')
         if (first) {
@@ -1314,7 +1320,8 @@ export function flowLines(f: TableFlow): string[] {
     ...(f.order !== 'clockwise' ? [`order=${f.order}`] : []),
     ...(f.first !== 'random' ? [`first=${f.first}`] : []),
     ...(f.pass ? ['pass=yes'] : []),
-    ...(f.rotateFirst ? ['rotatefirst=yes'] : [])
+    ...(f.rotateFirst ? ['rotatefirst=yes'] : []),
+    ...(f.firstMarker ? [`marker=@${f.firstMarker}`] : [])
   ]
   const lines = [['turns', ...opts].join(' ')]
   lines.push(`round${quoted(f.roundLabel)}${f.maxRounds !== null ? ` max=${f.maxRounds}` : ''}`)

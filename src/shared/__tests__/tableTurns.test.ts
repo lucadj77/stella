@@ -178,4 +178,11 @@ describe('free order and the first player marker', () => {
     expect(s.flow).toMatchObject({ order: 'free', rotateFirst: true })
     expect(schemaSource(s)).toContain('turns order=free rotatefirst=yes')
   })
+  it('reads and writes the first player marker, keeping its case', () => {
+    const s = parseTableSchema(['turns rotatefirst=yes marker=@Primo', 'step "Play"'], [0])
+    expect(s.flow).toMatchObject({ rotateFirst: true, firstMarker: 'Primo' })
+    expect(s.bad).toEqual([])
+    expect(schemaSource(s)).toContain('turns rotatefirst=yes marker=@Primo')
+    expect(parseTableSchema(['turns marker=@'], [0]).bad.length).toBe(1)
+  })
 })

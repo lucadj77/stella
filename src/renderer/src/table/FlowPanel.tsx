@@ -174,6 +174,15 @@ export default function FlowPanel({
   ]
     .filter(Boolean)
     .map((n) => ({ value: `@${n}`, label: n }))
+  /** I pezzi con un nome (name=), per il segnalino del primo giocatore */
+  const pieceNames = [
+    ...new Set(
+      schema.areas.flatMap((a) => [
+        ...a.setup.items.map((it) => it.name ?? ''),
+        ...a.tokens.map((x) => x.name ?? '')
+      ])
+    )
+  ].filter(Boolean)
   const hands = [...new Set(schema.areas.flatMap((a) => a.hands.map((h) => h.name)))].map((n) => ({
     value: n,
     label: n
@@ -254,6 +263,28 @@ export default function FlowPanel({
               }
             />
             {t('table.flow.rotateFirst')}
+          </label>
+          <label title={t('table.flow.markerTip')}>
+            {t('table.flow.marker')}
+            <Pick
+              value={flow.firstMarker ?? ''}
+              options={[
+                { value: '', label: t('table.flow.markerNone') },
+                ...pieceNames
+                  .concat(
+                    flow.firstMarker && !pieceNames.includes(flow.firstMarker)
+                      ? [flow.firstMarker]
+                      : []
+                  )
+                  .map((n) => ({ value: n, label: n }))
+              ]}
+              onChange={(v) =>
+                editFlow((f) => {
+                  if (v) f.firstMarker = v
+                  else delete f.firstMarker
+                })
+              }
+            />
           </label>
           <label>
             {t('table.flow.round')}

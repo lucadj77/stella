@@ -20,6 +20,11 @@ export interface TableFlow {
   order: 'clockwise' | 'counterclockwise' | 'choose' | 'free'
   /** Il primo giocatore passa al posto dopo (nell'ordine) a ogni nuovo round */
   rotateFirst?: boolean
+  /**
+   * Il pezzo che fa da segnalino del primo giocatore (nome, senza @): va da solo nell'area di chi
+   * diventa primo; senza, il primo ha «1st» in un angolo della sua area
+   */
+  firstMarker?: string
   /** Chi inizia: a caso, lo sceglie l'amministratore, o il posto (da 1) */
   first: 'random' | 'choose' | number
   /** Si può passare: chi passa salta i turni fino alla fine del round */
