@@ -4190,6 +4190,44 @@ export default function TableView({
       (e.shiftKey && /^Digit\d$/.test(e.code))
     return !viewKey
   }
+  /** Il suggerimento di un elemento in Prepara il tavolo: tipo e nome */
+  const KNOWN_KINDS = [
+    'grid',
+    'deck',
+    'card',
+    'zone',
+    'supply',
+    'bag',
+    'piece',
+    'die',
+    'counter',
+    'snap',
+    'hand',
+    'note',
+    'button'
+  ]
+  const handleTitle = (ref: ElementRef, obj: unknown): string => {
+    const o = (obj ?? {}) as {
+      kind?: string
+      name?: string
+      label?: string
+      card?: string
+      run?: string
+    }
+    const sub = ref.kind === 'item' && o.kind && KNOWN_KINDS.includes(o.kind) ? o.kind : ref.kind
+    const kind = KNOWN_KINDS.includes(sub)
+      ? t(`table.edit.kind.${sub}` as 'table.edit.kind.grid')
+      : t('table.edit.kind.item')
+    const set = o.card ? decodeURIComponent(o.card.split(/[/?]/)[0]) : ''
+    const name = [
+      o.label,
+      o.name && o.name !== o.label ? `@${o.name}` : '',
+      set && set !== o.name ? set : ''
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    return name ? `${kind}: ${name}` : kind
+  }
   const editOverlay = (): React.ReactNode => {
     if (!editing) return null
     const drag = gesture?.kind === 'edit' ? gesture : null
@@ -4214,7 +4252,9 @@ export default function TableView({
                 width={hd.box.w}
                 height={hd.box.h}
                 strokeWidth={(on ? 2 : 1) / view.k}
-              />
+              >
+                <title>{handleTitle(hd.ref, obj)}</title>
+              </rect>
               {cond && (
                 <text
                   className="table-edit-cond"
