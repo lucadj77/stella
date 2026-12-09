@@ -13,8 +13,13 @@ export interface FlowPhase {
 
 /** La struttura dei turni, dallo schema */
 export interface TableFlow {
-  /** choose: alla fine di ogni turno chi gioca dice a chi tocca (tra chi non ha ancora giocato) */
-  order: 'clockwise' | 'counterclockwise' | 'choose'
+  /**
+   * choose: alla fine di ogni turno chi gioca dice a chi tocca, tra chi non ha ancora giocato;
+   * free: chiunque, anche di nuovo lo stesso, finché qualcuno sceglie «Fine del round»
+   */
+  order: 'clockwise' | 'counterclockwise' | 'choose' | 'free'
+  /** Il primo giocatore passa al posto dopo (nell'ordine) a ogni nuovo round */
+  rotateFirst?: boolean
   /** Chi inizia: a caso, lo sceglie l'amministratore, o il posto (da 1) */
   first: 'random' | 'choose' | number
   /** Si può passare: chi passa salta i turni fino alla fine del round */
@@ -57,7 +62,7 @@ export type TurnOp =
    * giocatore scelto per il turno dopo (se può giocare; se no si va in ordine)
    */
   | { op: 'step'; next?: number }
-  /** Fine del turno del giocatore attivo */
+  /** Fine del turno del giocatore attivo; con `order=free`, next = -1 chiude la fase (o il round) */
   | { op: 'end'; next?: number }
   /** Il giocatore attivo passa */
   | { op: 'pass'; next?: number }
@@ -121,6 +126,11 @@ function enterRound(
   chosen?: number
 ): TurnState {
   if (f.maxRounds !== null && round > f.maxRounds) return { ...t, active: null, ended: true }
+  // il segnalino del primo giocatore passa al posto dopo; il round parte da lui, senza scelta
+  if (f.rotateFirst && round > t.round) {
+    t = { ...t, first: seatOrder(f, players, t.first)[1] ?? t.first }
+    chosen = undefined
+  }
   // solo fasi automatiche: si resta al primo round, senza girare per sempre
   if (flowPhases(f).every((p) => p.mode === 'auto'))
     return { ...t, round, phase: 0, step: 0, active: null, passed: [], played: [], done: [] }
@@ -130,6 +140,12 @@ function enterRound(
 /** Il prossimo giocatore della fase a turni, o la fase dopo */
 function nextTurn(f: TableFlow, players: number, t: TurnState, chosen?: number): TurnState {
   const played = t.active === null ? t.played : [...t.played, t.active]
+  // scelta libera: chiunque non abbia passato, anche chi ha già giocato; -1 = fine della fase
+  if (f.order === 'free' && chosen !== undefined) {
+    if (chosen < 0) return enterPhase(f, players, { ...t, played }, t.phase + 1)
+    if (chosen < players && !t.passed.includes(chosen))
+      return { ...t, played, active: chosen, step: 0 }
+  }
   const next = pick(
     seatOrder(f, players, t.first).filter((s) => !played.includes(s) && !t.passed.includes(s)),
     chosen
@@ -149,11 +165,26 @@ export function nextChoices(
   t: TurnState | undefined,
   a: TurnOp
 ): number[] {
-  if (f.order !== 'choose' || !t || (a.op !== 'step' && a.op !== 'end' && a.op !== 'pass'))
+  if (
+    (f.order !== 'choose' && f.order !== 'free') ||
+    !t ||
+    (a.op !== 'step' && a.op !== 'end' && a.op !== 'pass')
+  )
     return []
+  const phase = flowPhases(f)[t.phase]
+  if (f.order === 'free') {
+    // solo quando il turno finisce: chiunque non abbia passato
+    if (t.ended || phase?.mode !== 'turn' || t.active === null) return []
+    if (a.op === 'step' && t.step + 1 < phase.steps.length) return []
+    if (a.op === 'pass' && !f.pass) return []
+    const passed = a.op === 'pass' ? [...t.passed, t.active] : t.passed
+    return seatOrder(f, players, t.first).filter((s) => !passed.includes(s))
+  }
   const r = applyTurn(f, players, t, a)
   if (!r || r === t || r.ended || r.active === null) return []
   const samePhase = r.round === t.round && r.phase === t.phase
+  // un round nuovo con il segnalino del primo giocatore: parte lui, non si sceglie
+  if (f.rotateFirst && r.round !== t.round) return []
   // un passo dentro lo stesso turno: nessuna scelta
   if (samePhase && r.active === t.active && a.op === 'step' && r.step > 0) return []
   const can = seatOrder(f, players, r.first).filter(

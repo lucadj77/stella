@@ -211,7 +211,8 @@ export default function FlowPanel({
               options={[
                 { value: 'clockwise', label: t('table.flow.clockwise') },
                 { value: 'counterclockwise', label: t('table.flow.counterclockwise') },
-                { value: 'choose', label: t('table.flow.orderChoose') }
+                { value: 'choose', label: t('table.flow.orderChoose') },
+                { value: 'free', label: t('table.flow.orderFree') }
               ]}
               onChange={(v) => editFlow((f) => (f.order = v as TableFlow['order']))}
             />
@@ -240,6 +241,19 @@ export default function FlowPanel({
               onChange={(e) => editFlow((f) => (f.pass = e.target.checked))}
             />
             {t('table.flow.pass')}
+          </label>
+          <label className="table-edit-check">
+            <input
+              type="checkbox"
+              checked={!!flow.rotateFirst}
+              onChange={(e) =>
+                editFlow((f) => {
+                  if (e.target.checked) f.rotateFirst = true
+                  else delete f.rotateFirst
+                })
+              }
+            />
+            {t('table.flow.rotateFirst')}
           </label>
           <label>
             {t('table.flow.round')}

@@ -6387,7 +6387,13 @@ export default function TableView({
         {nextPick && (
           <div className="table-next-pick" role="dialog" aria-label={t('table.turn.chooseNext')}>
             <strong>{t('table.turn.chooseNext')}</strong>
-            <span className="muted small">{t('table.turn.chooseNextHint')}</span>
+            <span className="muted small">
+              {t(
+                state?.flow?.order === 'free'
+                  ? 'table.turn.chooseNextFreeHint'
+                  : 'table.turn.chooseNextHint'
+              )}
+            </span>
             <div className="table-next-seats">
               {nextPick.choices.map((k) => (
                 <button
@@ -6404,6 +6410,17 @@ export default function TableView({
                 </button>
               ))}
             </div>
+            {state?.flow?.order === 'free' && (
+              <button
+                onClick={() => {
+                  const op = { ...nextPick.op, next: -1 } as TurnOp
+                  setNextPick(null)
+                  void startTurns(op)
+                }}
+              >
+                {t('table.turn.endRound')}
+              </button>
+            )}
             <button onClick={() => setNextPick(null)}>{t('dialog.cancel')}</button>
           </div>
         )}
