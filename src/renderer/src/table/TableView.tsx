@@ -2093,7 +2093,8 @@ export default function TableView({
     }[] = []
     // una riga per mano, una sotto l'altra, alta quanto le sue carte rimpicciolite
     const next = new Map<number, number>()
-    for (const h of layout.hands.filter((x) => x.seat !== viewSeat)) {
+    // in Prepara il tavolo la barra della mano non c'è: si vedono in miniatura anche le proprie
+    for (const h of layout.hands.filter((x) => x.seat !== viewSeat || !!editing)) {
       const below = layout.frames.filter((f) => f.seat === h.seat)
       if (!below.length) continue
       const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
@@ -2107,7 +2108,7 @@ export default function TableView({
       next.set(h.seat, y + ch + 8)
     }
     return out
-  }, [layout, state, viewSeat, sets, templates])
+  }, [layout, state, viewSeat, sets, templates, editing])
   // le mani degli altri si vedono sotto le loro aree: la vista ne tiene conto
   /**
    * Le aree private che chi guarda non vede: degli altri giocatori e non mostrate da chi le
