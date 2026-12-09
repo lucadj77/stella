@@ -1989,7 +1989,20 @@ export default function TableView({
     // si riparte con il tavolo come è adesso
     const i = sources.findIndex((x) => x.kind === 'table' && x.doc === doc)
     if (i >= 0) newGame(i)
+    if (codeFromPrepare.current) {
+      codeFromPrepare.current = false
+      reopenAfterCode.current = true
+    }
   }
+  /** Il codice aperto da Prepara il tavolo: chiudendolo si torna lì */
+  const codeFromPrepare = useRef(false)
+  const reopenAfterCode = useRef(false)
+  useEffect(() => {
+    if (!reopenAfterCode.current || code || !game) return
+    reopenAfterCode.current = false
+    openEditor()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, game])
   /** "Riprendi da qui": una partita nuova da quel momento, con le mosse fino a lì */
   const resumeHere = async (): Promise<void> => {
     if (replayAt === null) return
@@ -6266,7 +6279,14 @@ export default function TableView({
             </button>
             {source?.kind === 'table' && (
               <button
-                onClick={() => void closeEditor().then((ok) => ok && openCode())}
+                onClick={() =>
+                  void closeEditor().then((ok) => {
+                    if (!ok) return
+                    // chiuso il codice si torna in Prepara il tavolo, non in gioco
+                    codeFromPrepare.current = true
+                    openCode()
+                  })
+                }
                 title={t('table.code.hint')}
               >
                 <TableIcon n="code" />
