@@ -1131,6 +1131,24 @@ export default function TableView({
       const run = runAutomation(auto, st, world, seat, { skipBlocks, card })
       // niente da fare (es. mercato già pieno): non si registra nulla
       if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
+      // un'automazione che manda avanti il turno (end turn, next step) rispetta i `block` come i
+      // pulsanti del turno: se uno ferma il passaggio, il turno resta dov'è e si vede il perché
+      if (st.flow && run.steps.some((b) => b.type === 'turn')) {
+        let s2 = st
+        for (let i = 0; i < run.steps.length; i++) {
+          const b = run.steps[i]
+          const next = applyAction(s2, { ...b, n: 0, at: '', by: '' } as TableAction)
+          if (b.type === 'turn') {
+            const stop = blockedBy(autos, turnEvents(st.flow, s2.turn, next.turn), s2, world)
+            if (stop) {
+              run.steps = run.steps.slice(0, i)
+              run.messages.push(`⛔ ${stop}`)
+              break
+            }
+          }
+          s2 = next
+        }
+      }
       runs++
       const was = st.turn
       const wasState = st
@@ -1145,7 +1163,12 @@ export default function TableView({
       })
       shown.push(...run.messages)
       // un'automazione che manda avanti il turno fa scattare le altre
-      if (st.flow && st.turn !== was) queue.push(...turnEvents(st.flow, was, st.turn))
+      if (st.flow && st.turn !== was) {
+        const evs = turnEvents(st.flow, was, st.turn)
+        // le fini già controllate qui sopra non ripetono il loro blocco come messaggio
+        for (const ev of evs) if (ev.kind.endsWith('.end')) checked.add(ev)
+        queue.push(...evs)
+      }
       // e quelle che guardano i posti che ha cambiato
       if (world) queue.push(...placeEvents(autos, wasState, st, world, players, mover))
       return true
