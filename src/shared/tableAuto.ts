@@ -237,12 +237,20 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     return true
   }
   if (['lock', 'unlock', 'raise', 'lower', 'rotate'].includes(head)) {
-    const ref = free[0]
-    if (!REF.test(ref ?? '') || free.length > (head === 'rotate' ? 2 : 1)) return false
+    // `each`: il posto di ogni giocatore, non solo quello di turno
+    const each = free.includes('each')
+    const args = free.filter((w) => w !== 'each')
+    const ref = args[0]
+    if (!REF.test(ref ?? '') || args.length > (head === 'rotate' ? 2 : 1)) return false
     // rotate @posto 90: gradi in senso orario (-90 antiorario), 90 se mancano
-    const deg = head === 'rotate' ? (free[1] ?? '90') : undefined
+    const deg = head === 'rotate' ? (args[1] ?? '90') : undefined
     if (deg !== undefined && !/^-?\d+$/.test(deg)) return false
-    a.steps.push({ verb: head as AutoStep['verb'], ref, ...(deg ? { text: deg } : {}), opts })
+    a.steps.push({
+      verb: head as AutoStep['verb'],
+      ref,
+      ...(deg ? { text: deg } : {}),
+      opts: { ...opts, ...(each ? { each: 'yes' } : {}) }
+    })
     return true
   }
   if (['refill', 'move', 'flip', 'shuffle', 'counter', 'roll'].includes(head)) {
@@ -751,6 +759,14 @@ export function runAutomation(
 
   for (const st of a.steps) {
     const place = st.ref ? world.place(st.ref, seat) : null
+    /** I pezzi del posto; con `each` quelli del posto di ogni giocatore (e di quello comune) */
+    const everyone = (): TablePiece[] => {
+      if (st.opts.each !== 'yes' || !st.ref) return piecesIn(s, place)
+      const seen = new Map<string, TablePiece>()
+      for (let k = 0; k < (s.players ?? 1); k++)
+        for (const p of piecesIn(s, world.place(st.ref, k))) seen.set(p.id, p)
+      return [...seen.values()]
+    }
     switch (st.verb) {
       case 'log':
         logs.push(say(st.text ?? ''))
@@ -857,18 +873,18 @@ export function runAutomation(
       case 'lock':
       case 'unlock': {
         const locked = st.verb === 'lock'
-        for (const p of piecesIn(s, place))
+        for (const p of everyone())
           if (!!p.locked !== locked) push({ type: 'lock', id: p.id, locked })
         break
       }
       case 'rotate': {
         const deg = Number(st.text ?? 90)
-        if (deg % 360) for (const p of piecesIn(s, place)) push({ type: 'rotate', id: p.id, deg })
+        if (deg % 360) for (const p of everyone()) push({ type: 'rotate', id: p.id, deg })
         break
       }
       case 'raise':
       case 'lower':
-        for (const p of piecesIn(s, place)) push({ type: st.verb, id: p.id })
+        for (const p of everyone()) push({ type: st.verb, id: p.id })
         break
       case 'shuffle': {
         const d = deckOf(s, place)

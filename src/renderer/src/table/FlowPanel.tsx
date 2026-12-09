@@ -382,6 +382,17 @@ export default function FlowPanel({
         onChange={(v) => change({ face: (v || undefined) as LineForm['face'] })}
       />
     )
+    /** Con `each` l'azione vale per il posto di ogni giocatore */
+    const eachSeat = (
+      <label className="table-edit-check" title={t('table.flow.eachSeatHint')}>
+        <input
+          type="checkbox"
+          checked={!!f?.each}
+          onChange={(e) => change({ each: e.target.checked || undefined })}
+        />
+        {t('table.flow.eachSeat')}
+      </label>
+    )
     let fields: React.ReactNode = null
     if (!f) fields = <Text value={line} onCommit={(v) => editLines(i, (l) => (l[k] = v.trim()))} />
     else
@@ -498,7 +509,9 @@ export default function FlowPanel({
               {place('ref')}
               {t('table.flow.from')} {place('from')}
               {face()}
-              {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              <span className="table-flow-opt">
+                {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              </span>
             </>
           )
           break
@@ -526,7 +539,9 @@ export default function FlowPanel({
                 />
                 {t('table.flow.each')}
               </label>
-              {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              <span className="table-flow-opt">
+                {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              </span>
             </>
           )
           break
@@ -556,16 +571,24 @@ export default function FlowPanel({
           break
         case 'shuffle':
         case 'roll':
+          fields = place('ref')
+          break
         case 'lock':
         case 'unlock':
         case 'raise':
         case 'lower':
-          fields = place('ref')
+          fields = (
+            <>
+              {place('ref')}
+              {eachSeat}
+            </>
+          )
           break
         case 'rotate':
           fields = (
             <>
               {place('ref')}
+              {eachSeat}
               <Pick
                 value={f.name ?? '90'}
                 options={[

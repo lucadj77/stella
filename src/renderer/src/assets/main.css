@@ -13185,3 +13185,15 @@ body:has(.table-view) #root > * {
 .table-cond-add {
   align-self: flex-start;
 }
+
+/* nelle righe delle automazioni le opzioni (spunte, «se finisce rimescola») restano staccate */
+.table-flow-fields > .table-edit-check,
+.table-flow-fields > .table-flow-opt {
+  margin-left: 10px;
+}
+.table-flow-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}

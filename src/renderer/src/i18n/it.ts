@@ -5173,6 +5173,8 @@ export const it: Record<MessageKey, string> = {
   'table.flow.line.lower': "Porta sotto",
   'table.flow.rotateRight': "90° in senso orario",
   'table.flow.rotateLeft': "90° in senso antiorario",
+  'table.flow.eachSeat': "ogni giocatore",
+  'table.flow.eachSeatHint': "Il posto di ogni giocatore, non solo di quello di turno",
   'table.flow.line.flip': 'Gira',
   'table.flow.line.shuffle': 'Mescola',
   'table.flow.line.counter': 'Cambia segnalino',

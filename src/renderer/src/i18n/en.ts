@@ -5112,6 +5112,8 @@ export const en = {
   'table.flow.line.lower': "Send below",
   'table.flow.rotateRight': "90° clockwise",
   'table.flow.rotateLeft': "90° counterclockwise",
+  'table.flow.eachSeat': "every player",
+  'table.flow.eachSeatHint': "The place of every player, not only the active player's",
   'table.flow.line.flip': 'Flip',
   'table.flow.line.shuffle': 'Shuffle',
   'table.flow.line.counter': 'Change counter',

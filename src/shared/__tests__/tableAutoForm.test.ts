@@ -19,6 +19,8 @@ describe('automation line forms', () => {
       'rotate @sponsor -90',
       'raise @mercato',
       'lower @mercato',
+      'lock @sponsor each',
+      'rotate @sponsor -90 each',
       'if variant "Esperta"',
       'if variant "Mercato ridotto" = 0',
       'refill @mercato from=@produzioni face=up reshuffle=@scarti',
