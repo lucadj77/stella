@@ -371,7 +371,7 @@ Run `docs` (or `check`) after writing: it lists the references that are not foun
 
 ### Game table schema (experimental)
 
-The game table (still behind the app's lab switch) is set up from a file `tables/<name>.table` (one per table, plain text, the lines below without any fence; documents no longer hold table blocks). It takes the setup lines above (`card`, `deck`, `row`, `hand`, `zone`, `shape`, `text`, `image`, `arrow`), with coordinates in mm from the top left of each area, plus these lines:
+The game table is set up from a file `tables/<name>.table` (one per table, plain text, the lines below without any fence; documents no longer hold table blocks). It takes the setup lines above (`card`, `deck`, `row`, `hand`, `zone`, `shape`, `text`, `image`, `arrow`), with coordinates in mm from the top left of each area, plus these lines:
 
 ```table
 players 2-4

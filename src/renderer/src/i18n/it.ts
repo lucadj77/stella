@@ -4638,8 +4638,6 @@ export const it: Record<MessageKey, string> = {
   'sidebar.playtest': 'Playtest',
   'table.button': 'Tavolo',
   'table.buttonHint': 'Lab: gioca un tavolo di gioco del progetto (pezzi, mazzi, log)',
-  'table.labOn': 'Funzioni lab attive (⌥⇧⌘L / Ctrl+Alt+Maiusc+L per spegnerle)',
-  'table.labOff': 'Funzioni lab spente',
   'table.title': 'Tavolo',
   'table.setupOf': 'Schema del tavolo',
   'table.flip': 'Gira (F)',

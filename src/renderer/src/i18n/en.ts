@@ -4580,8 +4580,6 @@ export const en = {
   'sidebar.playtest': 'Playtest',
   'table.button': 'Game table',
   'table.buttonHint': 'Lab: play a game table of the project (pieces, decks, log)',
-  'table.labOn': 'Lab features on (⌥⇧⌘L / Ctrl+Alt+Shift+L to turn off)',
-  'table.labOff': 'Lab features off',
   'table.title': 'Game table',
   'table.setupOf': 'Table schema',
   'table.flip': 'Flip (F)',

@@ -52,7 +52,6 @@ export default function ManageDialog({
   variableNames,
   templateNames,
   actions,
-  lab = false,
   onClose
 }: {
   project: LoadedProject
@@ -65,8 +64,6 @@ export default function ManageDialog({
   variableNames: string[]
   templateNames: string[]
   actions: ManageActions
-  /** Con le funzioni lab: la scheda dei tavoli di gioco */
-  lab?: boolean
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -86,10 +83,8 @@ export default function ManageDialog({
     onClose()
   }
   // ogni collegamento rimonta la scheda con la voce scelta: `visit` cambia a ogni passaggio
-  // i tavoli solo con le funzioni lab, i playtest se ce ne sono
-  const tabs = MANAGE_TABS.filter(
-    (x) => (x !== 'tables' || lab) && (x !== 'playtests' || !!project.playtests?.length)
-  )
+  // i playtest se ce ne sono
+  const tabs = MANAGE_TABS.filter((x) => x !== 'playtests' || !!project.playtests?.length)
   const [at, setAt] = useState({
     tab: tabs.includes(initialTab) ? initialTab : 'sets',
     focus: initialFocus,
