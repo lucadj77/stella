@@ -150,6 +150,7 @@ import {
   startTable,
   tableLayer,
   tableSources,
+  tableBadLines,
   tableFileSchema,
   seatArea,
   type GameLayout,
@@ -1964,10 +1965,7 @@ export default function TableView({
   /** Le righe che il tavolo non capisce, da 1 */
   const codeBad = useMemo(() => {
     if (!code) return []
-    const schema = tableFileSchema(code.text, 'all')
-    const out: number[] = []
-    for (const b of schema.bad) out.push(code.text.slice(0, b.from).split('\n').length)
-    return [...new Set(out)]
+    return tableBadLines(code.text)
   }, [code])
   const saveCode = (): void => {
     if (!code) return

@@ -108,6 +108,34 @@ export function tableFileSchema(text: string, choice?: VariantChoice | 'all'): T
   return { ...schema, variants }
 }
 
+/**
+ * Le righe (da 1) che lo schema non capisce. Con le varianti si legge tutto insieme, ma una riga
+ * che lì sembra sbagliata (per esempio la stessa griglia in due blocchi `when players`) va bene se
+ * c'è e si capisce almeno con un numero di giocatori o una scelta di varianti
+ */
+export function tableBadLines(text: string): number[] {
+  const lineOf = (from: number): number => text.slice(0, from).split('\n').length
+  const lines = (s: TableSchema): number[] => [...new Set(s.bad.map((b) => lineOf(b.from)))]
+  if (!hasVariants(text)) return lines(tableFileSchema(text))
+  const allBad = lines(tableFileSchema(text, 'all'))
+  if (!allBad.length) return []
+  const variants = variantsOf(text)
+  const base = defaultPicks(variants)
+  const { min, max } = tableFileSchema(text, 'all').players
+  const pickSets: Record<string, string | boolean>[] = [base]
+  for (const v of variants)
+    for (const o of v.options.length ? v.options : [true])
+      if (o !== base[v.name]) pickSets.push({ ...base, [v.name]: o })
+  const good = new Set<number>()
+  for (let players = min; players <= Math.min(max, min + 12); players++)
+    for (const picks of pickSets) {
+      const choice: VariantChoice = { players, picks }
+      const bad = new Set(lines(tableFileSchema(text, choice)))
+      for (const s of effectiveTable(text, choice).source) if (!bad.has(s + 1)) good.add(s + 1)
+    }
+  return allBad.filter((n) => !good.has(n))
+}
+
 /** I tavoli del progetto, poi gli schemi della preparazione dei documenti, poi il tavolo libero */
 export function tableSources(docs: ProjectNote[], files: ProjectNote[] = []): TableSource[] {
   const tables: TableSource[] = files.map((f) => ({
