@@ -2681,7 +2681,8 @@ export default function TableView({
   /** La vista che inquadra un riquadro; `whole` = in vista unica tutto il tavolo, tutti i posti */
   const fitView = (i: number, whole = false): ViewBox | null => {
     const a =
-      whole && split === 'single' && layout
+      // in Prepara il tavolo «Adatta» mostra sempre tutto il tavolo, con tutte le aree
+      ((whole && split === 'single') || editing) && layout
         ? { ...layout.area, h: layout.area.h + handRoom }
         : paneArea(Math.min(i, panes.length - 1))
     const r = rooms[Math.min(i, panes.length - 1)]
