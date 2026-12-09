@@ -1987,8 +1987,38 @@ export default function SchemaPanel({
                 />
               </label>
             ))}
+          {(tk.kind === 'counter' || tk.kind === 'die') && (
+            <label title={t('table.edit.tokenNameHint')}>
+              {t('table.edit.tokenName')}
+              <Field
+                value={tk.name ?? ''}
+                onCommit={(v) => {
+                  const n = v.trim().replace(/^@/, '').replace(/\s+/g, '-')
+                  if (n && !/^[\w-]+$/.test(n)) return
+                  edit((d) => {
+                    if (n) d.areas[ai].tokens[i].name = n
+                    else delete d.areas[ai].tokens[i].name
+                  })
+                }}
+              />
+            </label>
+          )}
           {tk.kind === 'counter' && (
             <>
+              <label className="table-edit-check">
+                <input
+                  type="checkbox"
+                  checked={!!tk.score}
+                  onChange={(e) => {
+                    const on = e.target.checked
+                    edit((d) => {
+                      if (on) d.areas[ai].tokens[i].score = true
+                      else delete d.areas[ai].tokens[i].score
+                    })
+                  }}
+                />
+                {t('table.edit.counterScore')}
+              </label>
               <label>
                 {t('table.edit.value')}
                 <Field

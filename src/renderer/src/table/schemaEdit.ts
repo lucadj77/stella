@@ -245,7 +245,9 @@ export function addElement(
   kind: NewKind,
   at: { x: number; y: number },
   set: string | null,
-  color: string
+  color: string,
+  /** Il nome di una mano nuova, nella lingua dell'interfaccia */
+  handName = 'Hand'
 ): { schema: TableSchema; ref: ElementRef | null; area?: number } {
   const next = draft(s)
   const a = next.areas[area]
@@ -358,7 +360,7 @@ export function addElement(
   pa.hands.push({
     name: freeName(
       pa.hands.map((h) => h.name),
-      'Hand'
+      handName
     ),
     others: 'back'
   })

@@ -4046,7 +4046,7 @@ export default function TableView({
     const set = newSet || sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name || null
     // al centro della vista, nelle coordinate dell'area
     const at = { x: view.cx - pl.dx - 15, y: view.cy - pl.dy - 15 }
-    const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0])
+    const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0], t('table.edit.newHand'))
     if (r.schema === editing) return
     changeSchema(r.schema)
     if (r.area !== undefined) setEditArea(r.area)
@@ -4221,7 +4221,10 @@ export default function TableView({
       card?: string
       run?: string
     }
-    const sub = ref.kind === 'item' && o.kind && KNOWN_KINDS.includes(o.kind) ? o.kind : ref.kind
+    const sub =
+      (ref.kind === 'item' || ref.kind === 'token') && o.kind && KNOWN_KINDS.includes(o.kind)
+        ? o.kind
+        : ref.kind
     const kind = KNOWN_KINDS.includes(sub)
       ? t(`table.edit.kind.${sub}` as 'table.edit.kind.grid')
       : t('table.edit.kind.item')
