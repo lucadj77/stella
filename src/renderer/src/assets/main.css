@@ -13265,3 +13265,22 @@ body:has(.table-view) #root > * {
 .table-flow-brief {
   font-size: 0.85em;
 }
+
+/* i punti dei componenti (righe card score) */
+.table-points circle {
+  fill: #fffbe6;
+  stroke: #1d1d1f;
+  stroke-width: 0.6;
+}
+.table-points circle.error {
+  fill: #ffd9d9;
+}
+.table-points text {
+  fill: #1d1d1f;
+  font-weight: 700;
+}
+.table-peek-points {
+  margin-top: 4px;
+  font-weight: 600;
+  text-align: center;
+}

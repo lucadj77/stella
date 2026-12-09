@@ -6,6 +6,7 @@ import {
   type VariantChoice
 } from '../../../shared/tableVariants'
 import type { TableScore } from '../../../shared/tableScore'
+import type { TableCardScore } from '../../../shared/tableCardScore'
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { Automation } from '../../../shared/tableAuto'
 import type { SnapGrid } from '../../../shared/tableGrid'
@@ -481,6 +482,11 @@ export interface TableTarget extends Box {
   key?: string
   /** La griglia della casella (nome nello schema), per le automazioni */
   grid?: string
+  /** Casella di una griglia: riga e colonna da 1 e la misura della griglia (punti dei componenti) */
+  r?: number
+  c?: number
+  rows?: number
+  cols?: number
   /** Il nome (name=) della zona o dell'elemento, per le automazioni */
   ref?: string
   /** Il posto dell'area dove sta; null nell'area comune */
@@ -543,6 +549,8 @@ export interface GameLayout {
   automations?: Automation[]
   /** Le righe dei punteggi dello schema */
   scores?: TableScore[]
+  /** I punti dei singoli componenti (`card score`) */
+  cardScores?: TableCardScore[]
   /** I pulsanti, con il posto dell'area in cui stanno (null = area comune) */
   buttons?: (TableButton & { seat: number | null; frame?: number })[]
   /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
@@ -629,7 +637,8 @@ export function layoutTable(
     ...(schema.color ? { color: schema.color } : {}),
     ...(schema.flow ? { flow: schema.flow, players } : {}),
     ...(schema.automations?.length ? { automations: schema.automations } : {}),
-    ...(schema.scores?.length ? { scores: schema.scores } : {})
+    ...(schema.scores?.length ? { scores: schema.scores } : {}),
+    ...(schema.cardScores?.length ? { cardScores: schema.cardScores } : {})
   }
   // il riquadro di ogni area nelle sue coordinate
   const bounds = schema.areas.map((raw) => {
@@ -819,6 +828,10 @@ export function layoutTable(
           cell: true,
           name: `${g.label || g.name} ${c.row + 1},${c.col + 1}`,
           grid: g.name,
+          r: c.row + 1,
+          c: c.col + 1,
+          rows: g.rows,
+          cols: g.cols,
           seat,
           ...(rule.write
             ? {

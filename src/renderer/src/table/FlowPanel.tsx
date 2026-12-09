@@ -13,6 +13,7 @@ import {
 import { newFlow, type TableSchema } from '../../../shared/tableSchema'
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { TableScore } from '../../../shared/tableScore'
+import type { TableCardScore } from '../../../shared/tableCardScore'
 import { useI18n } from '../i18n/context'
 import { draft } from './schemaEdit'
 
@@ -991,6 +992,11 @@ export default function FlowPanel({
     edit((d) => {
       if (d.scores?.[i]) f(d.scores[i])
     })
+  const cardScores = schema.cardScores ?? []
+  const editCard = (i: number, f: (x: TableCardScore) => void): void =>
+    edit((d) => {
+      if (d.cardScores?.[i]) f(d.cardScores[i])
+    })
   const scoresPart = (
     <section className="table-edit-section">
       <h4>{t('table.score.title')}</h4>
@@ -1102,6 +1108,175 @@ export default function FlowPanel({
         + {t('table.score.add')}
       </button>
       <p className="muted table-help">{t('table.score.help')}</p>
+      <h4>{t('table.cardScore.title')}</h4>
+      <ol className="table-flow-lines">
+        {cardScores.map((cs, i) => (
+          <li key={i} className="table-flow-line">
+            <div className="table-edit-row">
+              <Text
+                value={cs.label}
+                title={t('table.cardScore.row')}
+                onCommit={(v) => v.trim() && editCard(i, (x) => (x.label = v.trim()))}
+              />
+              <button
+                disabled={i === 0}
+                onClick={() =>
+                  edit((d) => {
+                    const [x] = d.cardScores!.splice(i, 1)
+                    d.cardScores!.splice(i - 1, 0, x)
+                  })
+                }
+                title={t('table.flow.up')}
+              >
+                ↑
+              </button>
+              <button
+                className="danger"
+                onClick={() =>
+                  edit((d) => {
+                    d.cardScores!.splice(i, 1)
+                    if (!d.cardScores!.length) delete d.cardScores
+                  })
+                }
+                title={t('table.flow.remove')}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="table-edit-row">
+              <select
+                value={cs.set ?? ''}
+                title={t('table.cardScore.set')}
+                onChange={(e) =>
+                  editCard(i, (x) => {
+                    if (e.target.value) x.set = e.target.value
+                    else delete x.set
+                  })
+                }
+              >
+                <option value="">{t('table.score.anySet')}</option>
+                {sets.map((x) => (
+                  <option key={x.name} value={x.name}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+              <Text
+                value={cs.template ?? ''}
+                placeholder={t('table.cardScore.template')}
+                title={t('table.cardScore.template')}
+                onCommit={(v) =>
+                  editCard(i, (x) => {
+                    if (v.trim()) x.template = v.trim()
+                    else delete x.template
+                  })
+                }
+              />
+            </div>
+            <div className="table-edit-row">
+              <Text
+                value={(cs.in ?? []).join(', ')}
+                placeholder={t('table.cardScore.inDefault')}
+                title={t('table.cardScore.in')}
+                onCommit={(v) =>
+                  editCard(i, (x) => {
+                    const list = v
+                      .split(',')
+                      .map((w) => w.trim().replace(/^@/, ''))
+                      .filter(Boolean)
+                    if (list.length) x.in = list
+                    else delete x.in
+                  })
+                }
+              />
+            </div>
+            <div className="table-edit-row">
+              <select
+                value={cs.line ?? ''}
+                title={t('table.cardScore.lineHint')}
+                onChange={(e) =>
+                  editCard(i, (x) => {
+                    if (e.target.value === 'row' || e.target.value === 'col')
+                      x.line = e.target.value
+                    else delete x.line
+                  })
+                }
+              >
+                <option value="">{t('table.cardScore.lineAuto')}</option>
+                <option value="row">{t('table.cardScore.lineRow')}</option>
+                <option value="col">{t('table.cardScore.lineCol')}</option>
+              </select>
+              <label className="table-edit-check" title={t('table.cardScore.selfHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!cs.self}
+                  onChange={(e) =>
+                    editCard(i, (x) => {
+                      if (e.target.checked) x.self = true
+                      else delete x.self
+                    })
+                  }
+                />
+                {t('table.cardScore.self')}
+              </label>
+            </div>
+            <div className="table-edit-row">
+              <Text
+                value={Object.entries(cs.filters)
+                  .map(([k, v]) => `${k}=${filterValue(v)}`)
+                  .join(' ')}
+                placeholder={t('table.cardScore.filters')}
+                title={t('table.cardScore.filters')}
+                onCommit={(v) =>
+                  editCard(i, (x) => {
+                    const out: Record<string, string> = {}
+                    for (const m of v.matchAll(/([\p{L}\p{N}_-]+)=("[^"]*"|\S+)/gu))
+                      out[m[1]] = m[2].replace(/^"(.*)"$/, '$1')
+                    x.filters = out
+                  })
+                }
+              />
+            </div>
+            <div className="table-flow-fields">
+              <Text
+                value={cs.formula}
+                onCommit={(v) =>
+                  editCard(i, (x) => {
+                    const f = v.trim()
+                    x.formula = f.startsWith('=') ? f : `=${f}`
+                  })
+                }
+              />
+              <ScoreTermBuilder
+                groups
+                places={places.map((p) => p.label)}
+                rows={[]}
+                sets={sets}
+                onAdd={(term, op) =>
+                  editCard(i, (x) => {
+                    const f = x.formula.trim()
+                    x.formula = /^=\s*0?$/.test(f) ? `=${term}` : `${f} ${op} ${term}`
+                  })
+                }
+              />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <button
+        onClick={() =>
+          edit((d) => {
+            ;(d.cardScores ??= []).push({
+              label: scores[0]?.label ?? t('table.score.rowN', { n: 1 }),
+              filters: {},
+              formula: '=COUNT(line)'
+            })
+          })
+        }
+      >
+        + {t('table.cardScore.add')}
+      </button>
+      <p className="muted table-help">{t('table.cardScore.help')}</p>
     </section>
   )
 
@@ -1115,6 +1290,9 @@ export default function FlowPanel({
   )
 }
 
+/** I gruppi di un componente nelle righe `card score` */
+const CARD_GROUPS = ['line', 'row', 'col', 'adjacent', 'around', 'on', 'grid'] as const
+
 /** Un valore di filtro: tra virgolette se ha spazi o virgole */
 const filterValue = (v: string): string => (/[\s,;"]/.test(v) ? `"${v.replace(/"/g, '')}"` : v)
 
@@ -1126,17 +1304,20 @@ function ScoreTermBuilder({
   places,
   rows,
   sets,
-  onAdd
+  onAdd,
+  groups = false
 }: {
   places: string[]
   rows: string[]
   sets: { name: string; columns: string[] }[]
   onAdd(term: string, op: string): void
+  /** Punti di un componente: i gruppi intorno a lui (line, row…) come posti, e DISTINCT */
+  groups?: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const [kind, setKind] = useState<'count' | 'sum' | 'counter' | 'row'>('count')
-  const [place, setPlace] = useState('area')
+  const [kind, setKind] = useState<'count' | 'sum' | 'distinct' | 'counter' | 'row'>('count')
+  const [place, setPlace] = useState(groups ? 'line' : 'area')
   const [column, setColumn] = useState('')
   const [face, setFace] = useState('')
   const [set, setSet] = useState('')
@@ -1156,7 +1337,10 @@ function ScoreTermBuilder({
     { value: 'common', label: t('table.score.place.common') },
     { value: 'table', label: t('table.score.place.table') }
   ]
-  const placeOptions = [...fixed, ...places.map((p) => ({ value: p, label: p }))]
+  const near = groups
+    ? CARD_GROUPS.map((g) => ({ value: g, label: t(`table.cardScore.group.${g}`) }))
+    : []
+  const placeOptions = [...near, ...fixed, ...places.map((p) => ({ value: p, label: p }))]
   const columns = [
     ...new Set((set ? sets.filter((x) => x.name === set) : sets).flatMap((x) => x.columns))
   ]
@@ -1170,9 +1354,9 @@ function ScoreTermBuilder({
   const term =
     kind === 'count'
       ? `COUNT(${place}${tail})`
-      : kind === 'sum'
+      : kind === 'sum' || kind === 'distinct'
         ? column
-          ? `SUM(${place}.${column}${tail})`
+          ? `${kind === 'sum' ? 'SUM' : 'DISTINCT'}(${place}.${column}${tail})`
           : ''
         : kind === 'counter'
           ? place && !fixed.some((f) => f.value === place)
@@ -1181,7 +1365,7 @@ function ScoreTermBuilder({
           : rows.includes(place)
             ? `{${place}}`
             : ''
-  const piecesKind = kind === 'count' || kind === 'sum'
+  const piecesKind = kind === 'count' || kind === 'sum' || kind === 'distinct'
   return (
     <div className="table-score-builder">
       <div className="table-edit-row">
@@ -1197,11 +1381,13 @@ function ScoreTermBuilder({
             setKind(k)
             if (k === 'row') setPlace(rows[0] ?? '')
             else if (k === 'counter') setPlace(places[0] ?? '')
-            else if (!placeOptions.some((o) => o.value === place)) setPlace('area')
+            else if (!placeOptions.some((o) => o.value === place))
+              setPlace(groups ? 'line' : 'area')
           }}
         >
           <option value="count">{t('table.score.kind.count')}</option>
           <option value="sum">{t('table.score.kind.sum')}</option>
+          {groups && <option value="distinct">{t('table.cardScore.distinct')}</option>}
           <option value="counter">{t('table.score.kind.counter')}</option>
           {rows.length > 0 && <option value="row">{t('table.score.kind.row')}</option>}
         </select>
@@ -1228,7 +1414,7 @@ function ScoreTermBuilder({
               </option>
             ))}
           </select>
-          {kind === 'sum' && (
+          {(kind === 'sum' || kind === 'distinct') && (
             <select value={column} onChange={(e) => setColumn(e.target.value)}>
               <option value="">{t('table.score.column')}</option>
               <option value="value">{t('table.score.counterValue')}</option>

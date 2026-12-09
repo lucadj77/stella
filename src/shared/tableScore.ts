@@ -58,10 +58,13 @@ function piecesIn(
   s: TableState,
   world: ScoreWorld,
   ref: string,
-  seat: number
+  seat: number,
+  ctx?: TermContext
 ): TablePiece[] | null {
   const name = ref.replace(/^@/, '')
   const lower = name.toLowerCase()
+  const group = ctx?.groups[lower]
+  if (group) return group
   if (lower === 'table') return s.pieces.filter((p) => !p.zone)
   if (lower === 'hand') return s.pieces.filter((p) => p.zone?.startsWith(`hand:${seat}:`))
   if (lower === 'area' || lower === 'common') {
@@ -199,6 +202,32 @@ function pieceValue(s: TableState, world: ScoreWorld, ref: string, seat: number)
 }
 
 /**
+ * I punti di un componente (righe `card score`): i gruppi di carte intorno a lui (`line`, `row`,
+ * `on`…), che nei termini valgono come posti, e i suoi campi (`{card.<campo>}`) nei filtri
+ */
+export interface TermContext {
+  /** Nome del gruppo in minuscolo (anche `row+self`) → i pezzi, in ordine */
+  groups: Record<string, TablePiece[]>
+  /** Sostituisce i campi del componente in un valore di un filtro */
+  value(v: string): string
+  /** I valori letti con `gruppo[n].campo`, da mettere tra i campi della formula */
+  fields: Record<string, string>
+}
+
+/** Il valore di un campo da usare in una formula: i numeri scritti con le icone ({pt:2}) diventano numeri */
+export const fieldValue = (v: string | undefined): string => {
+  const text = (v ?? '').trim()
+  if (text === '' || Number.isFinite(Number(text.replace(',', '.')))) return text
+  return /[{}]/.test(text) && /\d/.test(text) ? String(toNumber(text)) : text
+}
+
+/** Il campo di un pezzo: della carta in cima */
+const topField = (p: TablePiece, column: string, world: ScoreWorld): string | undefined => {
+  const c = p.cards[p.cards.length - 1]
+  return c ? world.field(c, column) : undefined
+}
+
+/**
  * Sostituisce i termini del tavolo con i numeri del giocatore; gli errori (posti che non ci sono)
  * vanno in `errors`
  */
@@ -207,11 +236,35 @@ export function tableTerms(
   s: TableState,
   world: ScoreWorld,
   seat: number,
-  errors: string[]
+  errors: string[],
+  ctx?: TermContext
 ): string {
   const NAME = '[\\p{L}\\p{N}_-]+'
-  const fn = new RegExp(`\\b(COUNT|SUM)\\(\\s*(@?${NAME})(?:\\.(${NAME}))?([^()]*)\\)`, 'giu')
-  let out = formula.replace(fn, (all, f: string, place: string, col: string | undefined, rest) => {
+  const PLACE = `@?${NAME}(?:\\+self)?`
+  let out = formula
+  // gruppo[n].campo: il campo dell'n-esimo componente del gruppo (vuoto se non c'è)
+  if (ctx) {
+    let k = 0
+    out = out.replace(
+      new RegExp(`\\b(${NAME}(?:\\+self)?)\\[\\s*(\\d+)\\s*\\]\\.(${NAME})`, 'gu'),
+      (all, g: string, n: string, col: string) => {
+        const group = ctx.groups[g.toLowerCase()]
+        if (!group) {
+          errors.push(all)
+          return '0'
+        }
+        const p = group[Number(n) - 1]
+        const key = `__item${k++}`
+        ctx.fields[key] = p ? fieldValue(topField(p, col, world)) : ''
+        return `{${key}}`
+      }
+    )
+  }
+  const fn = new RegExp(
+    `\\b(COUNT|SUM|DISTINCT)\\(\\s*(${PLACE})(?:\\.(${NAME}))?([^()]*)\\)`,
+    'giu'
+  )
+  out = out.replace(fn, (all, f: string, place: string, col: string | undefined, rest) => {
     const args = splitArgs(rest).filter(Boolean)
     const filters: Filter[] = []
     for (const a of args) {
@@ -220,17 +273,28 @@ export function tableTerms(
         errors.push(all)
         return '0'
       }
-      filters.push({ key: m[1].trim().toLowerCase(), value: unquote(m[2].trim()) })
+      const raw = unquote(m[2].trim())
+      filters.push({ key: m[1].trim().toLowerCase(), value: ctx ? ctx.value(raw) : raw })
     }
-    const pieces = piecesIn(s, world, place, seat)
+    const pieces = piecesIn(s, world, place, seat, ctx)
     if (!pieces) {
       errors.push(place)
       return '0'
     }
-    const isSum = f.toUpperCase() === 'SUM'
-    if (isSum && !col) {
+    const kind = f.toUpperCase()
+    const isSum = kind === 'SUM'
+    if ((isSum || kind === 'DISTINCT') && !col) {
       errors.push(all)
       return '0'
+    }
+    if (kind === 'DISTINCT') {
+      const seen = new Set<string>()
+      for (const p of pieces)
+        for (const c of units(p, filters, world)) {
+          const v = (world.field(c, col!) ?? '').trim().toLowerCase()
+          if (v) seen.add(v)
+        }
+      return String(seen.size)
     }
     let n = 0
     for (const p of pieces) {
@@ -242,7 +306,7 @@ export function tableTerms(
     }
     return String(n)
   })
-  // @nome fuori dai testi tra virgolette
+  // @nome fuori dai testi tra virgolette (e fuori dai campi {…})
   out = out.replace(
     new RegExp(`"(?:[^"\\\\]|\\\\.)*"|@(${NAME})`, 'gu'),
     (all, name: string | undefined) => {
@@ -258,16 +322,26 @@ export function tableTerms(
   return out
 }
 
-/** Il foglio dei punteggi: ogni riga per ogni giocatore e i totali */
+/**
+ * Il foglio dei punteggi: ogni riga per ogni giocatore e i totali. `cards` sono le somme dei punti
+ * dei componenti (righe `card score`) per riga: una riga con quel nome le prende (anche se era
+ * manuale), le altre si aggiungono in fondo
+ */
 export function scoreSheet(
   scores: TableScore[],
   s: TableState,
   world: ScoreWorld,
-  players: number
+  players: number,
+  cards?: Map<string, number[]>
 ): ScoreSheet {
-  const rows: ScoreRow[] = scores.map((sc) => ({
+  const known = new Set(scores.map((sc) => sc.label))
+  const list: TableScore[] = [
+    ...scores,
+    ...[...(cards?.keys() ?? [])].filter((l) => !known.has(l)).map((label) => ({ label }))
+  ]
+  const rows: ScoreRow[] = list.map((sc) => ({
     label: sc.label,
-    manual: !!sc.manual,
+    manual: !!sc.manual && !cards?.has(sc.label),
     values: []
   }))
   const totals: number[] = []
@@ -278,9 +352,11 @@ export function scoreSheet(
       seat: String(seat + 1)
     }
     let total = 0
-    scores.forEach((sc, k) => {
+    list.forEach((sc, k) => {
       let v: number | null
-      if (sc.manual || !sc.formula) {
+      const sum = cards?.get(sc.label)
+      if (sum) v = Math.round((sum[seat] ?? 0) * 1000) / 1000
+      else if (sc.manual || !sc.formula) {
         const m = s.scores?.[scoreKey(sc.label, seat)]
         v = m === undefined ? null : m
       } else {

@@ -11,6 +11,7 @@ import type { TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
 import { hexHeight, newSnapGrid, type SnapGrid } from './tableGrid'
 import { parseScoreLine, scoreLine, type TableScore } from './tableScore'
+import { cardScoreLine, parseCardScoreLine, type TableCardScore } from './tableCardScore'
 
 export const TABLE_FENCE = 'table'
 
@@ -224,6 +225,8 @@ export interface TableSchema {
   automations?: Automation[]
   /** Le righe dei punteggi (`score "Etichetta" =formula|manual`), nell'ordine del foglio */
   scores?: TableScore[]
+  /** I punti dei singoli componenti (`card score`) */
+  cardScores?: TableCardScore[]
   areas: TableArea[]
   /** Righe che non si capiscono */
   bad: { from: number; to: number }[]
@@ -484,6 +487,12 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     }
     auto = null
     // la formula di un punteggio può avere virgolette e spazi: si legge intera
+    if (/^card\s+score(\s|$)/i.test(l)) {
+      const cs = parseCardScoreLine(l)
+      if (!cs) return bad()
+      ;(out.cardScores ??= []).push(cs)
+      return
+    }
     if (/^score(\s|$)/i.test(l)) {
       const sc = parseScoreLine(l)
       if (!sc) return bad()
@@ -1328,6 +1337,8 @@ export function schemaSource(schema: TableSchema): string {
   if (schema.color) lines.push(`color ${schema.color}`)
   if (schema.flow) lines.push('', ...flowLines(schema.flow))
   if (schema.scores?.length) lines.push('', ...schema.scores.map(scoreLine))
+  if (schema.cardScores?.length)
+    lines.push(...(schema.scores?.length ? [] : ['']), ...schema.cardScores.map(cardScoreLine))
   for (const a of schema.automations ?? [])
     lines.push('', `automation${quoted(a.name)}`, ...a.lines.map((l) => `  ${l}`))
   for (const a of schema.areas) {

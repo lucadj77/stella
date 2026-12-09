@@ -23,7 +23,13 @@ import {
 } from '../../../shared/tableTurns'
 import { gridPath, snapToGrid } from '../../../shared/tableGrid'
 import { remapGame, rowData, type RowPrints } from '../../../shared/tableRows'
-import { scoreKey, scoreSheet, type ScoreSheet, type ScoreWorld } from '../../../shared/tableScore'
+import { scoreKey, scoreSheet, type ScoreSheet } from '../../../shared/tableScore'
+import {
+  cardPoints,
+  cardTotals,
+  type CardPoints,
+  type CardScoreWorld
+} from '../../../shared/tableCardScore'
 import { guestLink, joinAddress, type GuestLink } from './net'
 import {
   seatsFrom,
@@ -988,7 +994,8 @@ export default function TableView({
     [project.file.variables]
   )
   const placesWorld = useMemo<AutoWorld | null>(() => {
-    if (!layout?.automations?.length && !layout?.scores?.length) return null
+    if (!layout?.automations?.length && !layout?.scores?.length && !layout?.cardScores?.length)
+      return null
     const box = (tg: TableTarget): AutoBox => ({
       x: tg.x,
       y: tg.y,
@@ -1779,7 +1786,7 @@ export default function TableView({
   }, [sets, templates])
   // ——— i punteggi (`score` nello schema) ———
   /** Quello che le formule dei punteggi leggono: posti, aree dei giocatori, colonne, tag */
-  const scoreWorld = useMemo<ScoreWorld | null>(() => {
+  const scoreWorld = useMemo<CardScoreWorld | null>(() => {
     // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
     if (!layout || !placesWorld) return null
     const columns = new Map<string, Map<string, number>>()
@@ -1825,15 +1832,62 @@ export default function TableView({
         }
         return fields[layer.name]
       },
-      tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? []
+      tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? [],
+      cells: () =>
+        layout.targets.flatMap((tg) =>
+          tg.cell && tg.grid && tg.r && tg.c && tg.rows && tg.cols
+            ? [
+                {
+                  grid: tg.grid,
+                  seat: tg.seat ?? null,
+                  r: tg.r,
+                  c: tg.c,
+                  rows: tg.rows,
+                  cols: tg.cols,
+                  box: {
+                    x: tg.x,
+                    y: tg.y,
+                    w: tg.w,
+                    h: tg.h,
+                    cx: tg.cx,
+                    cy: tg.cy,
+                    rotate: tg.rotate
+                  }
+                }
+              ]
+            : []
+        ),
+      template: (card) => {
+        const set = sets.find((x) => x.name === card.set)
+        const row = set?.data?.rows[card.row - 1]
+        const tpl = templates.find((x) => x.name === set?.template)
+        if (!set?.data || !row || !tpl) return set?.template
+        return bindRow(set.data.headers, row, tpl, templates).template.name
+      }
     }
   }, [layout, placesWorld, sets, tagTable, templates, project.file.variables])
+  /** I punti di ogni componente (righe `card score`) in uno stato, per id del pezzo */
+  const pointsOf = useCallback(
+    (s: TableState): Map<string, CardPoints> =>
+      layout?.cardScores?.length && scoreWorld
+        ? cardPoints(layout.cardScores, s, scoreWorld, players)
+        : new Map(),
+    [layout, scoreWorld, players]
+  )
   const sheetOf = useCallback(
     (s: TableState): ScoreSheet | null =>
-      layout?.scores?.length && scoreWorld
-        ? scoreSheet(layout.scores, s, scoreWorld, players)
+      (layout?.scores?.length || layout?.cardScores?.length) && scoreWorld
+        ? scoreSheet(
+            layout.scores ?? [],
+            s,
+            scoreWorld,
+            players,
+            layout.cardScores?.length
+              ? cardTotals(pointsOf(s), layout.cardScores, players)
+              : undefined
+          )
         : null,
-    [layout, scoreWorld, players]
+    [layout, scoreWorld, players, pointsOf]
   )
   const ownSheet = useMemo(
     () => (state && !guestView ? sheetOf(state) : null),
@@ -5043,6 +5097,19 @@ export default function TableView({
     return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, gesture, covered])
+  /** I punti dei componenti (righe `card score`) nello stato mostrato */
+  const points = useMemo(
+    () => (state ? pointsOf(state) : new Map<string, CardPoints>()),
+    [state, pointsOf]
+  )
+  /** I numerini dei punti sui componenti (Vista), spenti all'inizio */
+  const [showPoints, setShowPoints] = useState(
+    () => localStorage.getItem('stella.tableCardPoints') === '1'
+  )
+  useEffect(
+    () => localStorage.setItem('stella.tableCardPoints', showPoints ? '1' : '0'),
+    [showPoints]
+  )
   /** I testi scritti sulle carte, per carta (chiave `card:<id>:<casella>`) */
   const cardWrites = useMemo(() => {
     const out = new Map<string, Record<string, string>>()
@@ -6739,6 +6806,41 @@ export default function TableView({
                             </g>
                           )
                         })}
+                        {showPoints &&
+                          drawOrder.map((p) => {
+                            const pt = points.get(p.id)
+                            if (!pt) return null
+                            const turned = Math.abs(Math.round(p.rotate / 90)) % 2 === 1
+                            const w = turned ? p.h : p.w
+                            const h = turned ? p.w : p.h
+                            const r = Math.max(2.6, Math.min(5, Math.min(w, h) / 7))
+                            const x = p.x + w / 2 - r * 0.6
+                            const y = p.y - h / 2 + r * 0.6
+                            const text = pt.error ? '!' : String(Math.round(pt.value * 100) / 100)
+                            return (
+                              <g key={`pt${p.id}`} className="table-points" pointerEvents="none">
+                                <title>{`${pt.label}: ${pt.error ?? text}`}</title>
+                                <circle
+                                  cx={x}
+                                  cy={y}
+                                  r={r}
+                                  className={pt.error ? 'error' : undefined}
+                                  style={
+                                    pt.seat !== null ? { stroke: seatColor(pt.seat) } : undefined
+                                  }
+                                />
+                                <text
+                                  x={x}
+                                  y={y}
+                                  textAnchor="middle"
+                                  dominantBaseline="central"
+                                  fontSize={r * (text.length > 2 ? 0.8 : 1.1)}
+                                >
+                                  {text}
+                                </text>
+                              </g>
+                            )
+                          })}
                         {notes && layers.notes.map(drawLayer)}
                         {covered.map((f) => (
                           <g key={f.hidden} className="table-covered">
@@ -6880,6 +6982,16 @@ export default function TableView({
                   >
                     <TableIcon n="zoomIn" />
                   </button>
+                  {!!layout?.cardScores?.length && (
+                    <label className="table-players" title={t('table.cardPointsHint')}>
+                      <input
+                        type="checkbox"
+                        checked={showPoints}
+                        onChange={(e) => setShowPoints(e.target.checked)}
+                      />
+                      {t('table.cardPoints')}
+                    </label>
+                  )}
                   {source && (
                     <label className="table-players" title={t('table.splitHint')}>
                       {t('table.split')}
@@ -7253,6 +7365,19 @@ export default function TableView({
                   {peekFlip && !peekWaiting
                     ? t('table.peekOther', { what: cardName(peekCard!) })
                     : what(peek)}
+                </div>
+              )}
+              {peek && points.get(peek.id) && (
+                <div className="table-peek-points">
+                  {points.get(peek.id)!.error
+                    ? t('table.cardPointsError', {
+                        label: points.get(peek.id)!.label,
+                        error: points.get(peek.id)!.error ?? ''
+                      })
+                    : t('table.cardPointsPeek', {
+                        label: points.get(peek.id)!.label,
+                        n: Math.round(points.get(peek.id)!.value * 100) / 100
+                      })}
                 </div>
               )}
               {peek?.kind === 'bag' && role === 'admin' && peek.cards.length > 0 && (
