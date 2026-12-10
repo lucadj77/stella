@@ -1688,6 +1688,18 @@ function TextProperties({
             onChange={(balance) => set({ balance })}
           />
         </P>
+        <P id="curve">
+          <NumberField
+            label={t('prop.curve')}
+            hint={`${t('prop.curveHint')} ${col('curve')}`}
+            value={l.curve ?? 0}
+            step={5}
+            min={-100}
+            max={100}
+            unit="%"
+            onChange={(curve) => set({ curve: Math.max(-100, Math.min(100, curve)) })}
+          />
+        </P>
         <P id="stroke" adv>
           <StrokeField
             label={t('prop.stroke')}

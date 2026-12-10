@@ -1020,6 +1020,9 @@ export const it: Record<MessageKey, string> = {
   'prop.underline': 'Sottolineato',
   'prop.strike': 'Barrato',
   'prop.wrap': 'A capo automatico',
+  'prop.curve': 'Curva',
+  'prop.curveHint':
+    'Testo su un arco largo come il riquadro: 100 = mezzo cerchio a ponte, −100 a coppa, 0 = dritto. Curvo, il testo sta su una riga e le icone e gli stili dentro il testo non valgono.',
   'prop.balance': 'Righe bilanciate',
   'imageFit.tile': 'Ripeti',
   'prop.imageAlign': 'Allineamento',

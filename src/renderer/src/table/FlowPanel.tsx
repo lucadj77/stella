@@ -556,12 +556,23 @@ export default function FlowPanel({
             <>
               <Pick
                 value={f.subject ?? 'round'}
-                options={SUBJECTS.map((x) => ({ value: x, label: t(`table.flow.subject.${x}`) }))}
+                options={SUBJECTS.filter(
+                  // senza varianti nello schema la condizione non avrebbe un nome da scegliere
+                  (x) => x !== 'variant' || !!schema.variants?.length || f.subject === 'variant'
+                ).map((x) => ({ value: x, label: t(`table.flow.subject.${x}`) }))}
                 onChange={(v) => {
                   const subject = v as NonNullable<LineForm['subject']>
                   // un soggetto che vuole un posto parte dal primo, così la riga resta valida
                   const ref = COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
-                  change({ subject, ref })
+                  // una variante vuole il suo nome (`if variant` da solo non è valido): parte dalla
+                  // prima, attiva
+                  if (subject === 'variant') {
+                    const names = (schema.variants ?? []).flatMap((x) =>
+                      x.options.length ? x.options : [x.name]
+                    )
+                    const name = f.name && names.includes(f.name) ? f.name : names[0]
+                    change({ subject, ref, name, cmp: '>', value: 0, expr: undefined })
+                  } else change({ subject, ref })
                 }}
               />
               {f.subject &&
@@ -1185,7 +1196,7 @@ export default function FlowPanel({
             while (taken.includes(t('table.score.rowN', { n }))) n++
             ;(d.scores ??= []).push({
               label: t('table.score.rowN', { n }),
-              formula: '=COUNT(area)'
+              formula: '=0'
             })
           })
         }

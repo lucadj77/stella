@@ -4239,8 +4239,17 @@ export default function TableView({
       const c = only.get(lineKey(line))
       return c === undefined ? undefined : c ? `when ${c}` : null
     }
-    if (file && (hasVariants(file.text) || [...only.values()].some(Boolean)))
-      body = mergeEdited(file.text, choice, body, place)
+    // dentro un caso anche le righe senza «Solo se…» (turni, regole delle caselle…) valgono solo lì
+    const inCase =
+      editCtx && neg
+        ? {
+            cond: editCtx,
+            neg,
+            ...(editOrig.current ? { base: schemaSource(editOrig.current) } : {})
+          }
+        : undefined
+    if (file && (hasVariants(file.text) || [...only.values()].some(Boolean) || inCase))
+      body = mergeEdited(file.text, choice, body, place, inCase)
     else if (!file && [...only.values()].some(Boolean))
       body = mergeEdited(body, choice, body, place)
     // varianti aggiunte, rinominate o tolte nella scheda Giocatori
@@ -6895,7 +6904,9 @@ export default function TableView({
                                   y={f.y + 7.6}
                                   fontSize={4.6}
                                   textAnchor="middle"
-                                  style={{ fill: lightColor(seatColor(f.seat!)) ? '#1d1d1f' : '#fff' }}
+                                  style={{
+                                    fill: lightColor(seatColor(f.seat!)) ? '#1d1d1f' : '#fff'
+                                  }}
                                 >
                                   {t('table.turn.firstBadge')}
                                 </text>

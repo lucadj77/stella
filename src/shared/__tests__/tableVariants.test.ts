@@ -238,3 +238,110 @@ describe('variants tied to a number of players', () => {
     ])
   })
 })
+
+describe('changes made inside a case', () => {
+  const t = [
+    'players 2-4',
+    'variant "Durata" "Normale" "Breve"',
+    'grid mercato 0,0 1x4',
+    'turns first=random',
+    'round "Giorno" max=6',
+    'step "Incassa"',
+    'automation "Incasso"',
+    '  on step.start "Incassa"',
+    '  counter @monete +2'
+  ].join('\n')
+  const eff = (picks: Record<string, string | boolean>, players = 2): string =>
+    effectiveTable(t, { players, picks }).lines.join('\n')
+  it('splits a changed flow line between the case and the others', () => {
+    const choice = { players: 2, picks: { Durata: 'Breve' } }
+    const edited = eff({ Durata: 'Breve' }).replace('max=6', 'max=4')
+    const out = mergeEdited(t, choice, edited, undefined, { cond: '"Breve"', neg: 'not "Breve"' })
+    expect(out).toContain(
+      'when not "Breve"\n  round "Giorno" max=6\nwhen "Breve"\n  round "Giorno" max=4'
+    )
+    expect(effectiveTable(out, { players: 2, picks: { Durata: 'Breve' } }).lines).toContain(
+      'round "Giorno" max=4'
+    )
+    expect(effectiveTable(out, { players: 2, picks: { Durata: 'Normale' } }).lines).toContain(
+      'round "Giorno" max=6'
+    )
+  })
+  it('puts a new cell rule only in the case', () => {
+    const choice = { players: 2, picks: {} }
+    const edited = eff({}).replace(
+      'grid mercato 0,0 1x4',
+      'grid mercato 0,0 1x4\ncell mercato 1,4 accepts=none'
+    )
+    const out = mergeEdited(t, choice, edited, undefined, {
+      cond: 'players = 2',
+      neg: 'players >= 3'
+    })
+    expect(out).toContain('when players = 2\n  cell mercato 1,4 accepts=none')
+    expect(effectiveTable(out, { players: 3, picks: {} }).lines.join('\n')).not.toContain(
+      'cell mercato'
+    )
+  })
+  it('keeps a removed line for the other cases, and a new automation whole', () => {
+    const choice = { players: 2, picks: { Durata: 'Breve' } }
+    const edited =
+      eff({ Durata: 'Breve' }).replace('step "Incassa"\n', '') +
+      '\nautomation "Breve"\n  on game.start\n  message "Partita breve"'
+    const out = mergeEdited(t, choice, edited, undefined, { cond: '"Breve"', neg: 'not "Breve"' })
+    expect(out).toContain('when not "Breve"\n  step "Incassa"')
+    expect(out).toContain(
+      'when "Breve"\n  automation "Breve"\n    on game.start\n    message "Partita breve"'
+    )
+    const short = effectiveTable(out, { players: 2, picks: { Durata: 'Breve' } }).lines
+    expect(short).not.toContain('step "Incassa"')
+    expect(short).toContain('  on game.start')
+  })
+  it('changes an indented automation line for every case', () => {
+    const choice = { players: 2, picks: {} }
+    const edited = eff({}).replace('+2', '+3')
+    const out = mergeEdited(t, choice, edited, undefined, {
+      cond: 'players = 2',
+      neg: 'players >= 3'
+    })
+    expect(out).toContain('automation "Incasso"\n  on step.start "Incassa"\n  counter @monete +3')
+    expect(out).not.toContain('when')
+  })
+  it('does not split a line the editor only writes differently', () => {
+    const t2 = t.replace('turns first=random', 'turns first=random')
+    const choice = { players: 2, picks: {} }
+    const base = eff({}).replace('turns first=random', 'turns')
+    const edited = base.replace(
+      'grid mercato 0,0 1x4',
+      'grid mercato 0,0 1x4\ncell mercato 1,4 accepts=none'
+    )
+    const out = mergeEdited(t2, choice, edited, undefined, {
+      cond: 'players = 2',
+      neg: 'players >= 3',
+      base
+    })
+    expect(out).toContain('when players = 2\n  cell mercato 1,4 accepts=none')
+    expect(out.match(/^\s*turns/gm)).toHaveLength(1)
+    expect(out).not.toContain('players >= 3')
+  })
+  it('keeps the calculations of an element changed only in a case', () => {
+    const t3 = `players 2-4
+variant "Maestri"
+area common "Centro"
+deck Artigiani 300,24 name=artigiani where=giocatori<={players}`
+    const choice = { players: 4, picks: { Maestri: true } }
+    // l'editor scrive le due versioni: quella del caso e quella di prima per gli altri casi
+    const edited = `players 2-4
+area common "Centro"
+deck Artigiani 300,24 name=artigiani where=giocatori<=4 with=Maestri
+deck Artigiani 300,24 name=artigiani where=giocatori<=4`
+    const out = mergeEdited(t3, choice, edited, (l) =>
+      l.includes('with=') ? 'when "Maestri"' : 'when not "Maestri"'
+    )
+    expect(out).toContain(
+      'when "Maestri"\n  deck Artigiani 300,24 name=artigiani where=giocatori<={players} with=Maestri'
+    )
+    expect(out).toContain(
+      'when not "Maestri"\n  deck Artigiani 300,24 name=artigiani where=giocatori<={players}'
+    )
+  })
+})
