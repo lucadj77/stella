@@ -285,6 +285,25 @@ describe('bot moves', () => {
     expect(arrows.length).toBeGreaterThan(0)
   })
 
+  it('with pick=choose every line of either becomes its own choice', () => {
+    const s = table(market())
+    const b = parseBot(
+      [
+        'bot "B" pick=choose',
+        'rule "fila"',
+        '  either',
+        '    take 1 from=@mercato best=punti',
+        '    take 1 from=@mercato least=punti'
+      ].join('\n')
+    )
+    const list = botChoices(b, s, world(), 0, newBotMemory(), true, true)
+    expect(list.map((p) => p.detail)).toEqual([
+      'take 1 from=@mercato best=punti',
+      'take 1 from=@mercato least=punti'
+    ])
+    expect(list[0].steps).not.toEqual(list[1].steps)
+  })
+
   it('skips rules of other steps and rules whose conditions fail', () => {
     const s = table(market())
     const b = parseBot(

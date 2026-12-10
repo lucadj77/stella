@@ -12791,6 +12791,13 @@ button.wide {
 .table-bot-ask-list label.on {
   background: color-mix(in srgb, var(--accent, #2f6fde) 14%, transparent);
 }
+.table-bot-ask-detail {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+  white-space: normal;
+  word-break: break-word;
+}
 .table-bot-ask-buttons {
   display: flex;
   gap: 8px;

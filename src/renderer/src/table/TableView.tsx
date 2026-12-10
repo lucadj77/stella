@@ -2584,7 +2584,7 @@ export default function TableView({
     if (bot.pick === 'choose' || bot.confirm) {
       const plays =
         bot.pick === 'choose'
-          ? botChoices(bot, state, world, seatN, mem)
+          ? botChoices(bot, state, world, seatN, mem, true, true)
           : [botPick(bot, state, world, seatN, mem)].filter((p): p is BotChoice => !!p)
       if (!plays.length) return advance()
       setBotAsk({ seat: seatN, at: state, plays, sel: 0 })
@@ -7543,17 +7543,24 @@ export default function TableView({
                             checked={k === botAsk.sel}
                             onChange={() => setBotAsk({ ...botAsk, sel: k })}
                           />
-                          {/^#\d+$/.test(p.rule) || !p.rule
-                            ? t('table.bot.ruleN', { n: p.index + 1 })
-                            : p.rule}
+                          <span>
+                            {/^#\d+$/.test(p.rule) || !p.rule
+                              ? t('table.bot.ruleN', { n: p.index + 1 })
+                              : p.rule}
+                            {p.detail && <code className="table-bot-ask-detail">{p.detail}</code>}
+                          </span>
                         </label>
                       ))}
                     </div>
                   )}
                   {botAsk.plays.length === 1 && (
                     <div className="table-bot-ask-rule">
-                      {botAsk.plays[0].rule ||
-                        t('table.bot.ruleN', { n: botAsk.plays[0].index + 1 })}
+                      {/^#\d+$/.test(botAsk.plays[0].rule) || !botAsk.plays[0].rule
+                        ? t('table.bot.ruleN', { n: botAsk.plays[0].index + 1 })
+                        : botAsk.plays[0].rule}
+                      {botAsk.plays[0].detail && (
+                        <code className="table-bot-ask-detail">{botAsk.plays[0].detail}</code>
+                      )}
                     </div>
                   )}
                   <div className="table-bot-ask-buttons">

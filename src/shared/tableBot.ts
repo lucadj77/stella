@@ -439,6 +439,8 @@ export interface BotPlay {
   /** Passa o segna Fatto */
   turn?: TurnOp
   again: boolean
+  /** Con pick=choose: le righe di either/cycle scelte, per distinguere le voci dell'elenco */
+  detail?: string
 }
 
 const inBox = (
@@ -471,7 +473,9 @@ export function botChoices(
   world: BotWorld,
   seat: number,
   mem: BotMemory,
-  all = true
+  all = true,
+  /** pick=choose: ogni riga di either/cycle diventa una voce */
+  expand = false
 ): BotChoice[] {
   const step = currentStep(s)
   const plays: BotChoice[] = []
@@ -479,12 +483,55 @@ export function botChoices(
     const r = bot.rules[i]
     if (r.step && r.step.toLowerCase() !== (step ?? '').toLowerCase()) continue
     if (!autoReady({ ...newAutomation(''), conds: r.conds }, s, world, seat)) continue
+    if (expand) {
+      plays.push(...expandRule(bot, r, i, s, world, seat, mem))
+      continue
+    }
     const p = runRule(bot, r, i, s, world, seat, mem)
     if (!p) continue
     plays.push(p)
     if (!all) break
   }
   return plays
+}
+
+/** Le voci di una regola per pick=choose: una per ogni riga dei suoi gruppi either/cycle */
+function expandRule(
+  bot: BotProfile,
+  r: BotRule,
+  i: number,
+  s: TableState,
+  world: BotWorld,
+  seat: number,
+  mem: BotMemory
+): BotChoice[] {
+  const groups = r.moves
+    .map((m, k) => ('group' in m && m.moves.length ? k : -1))
+    .filter((k) => k >= 0)
+  let combos: Record<number, number>[] = [{}]
+  for (const k of groups) {
+    const g = r.moves[k] as BotGroup
+    combos = combos.flatMap((c) => g.moves.map((_, j) => ({ ...c, [k]: j })))
+    if (combos.length > 24) break
+  }
+  const out: BotChoice[] = []
+  for (const c of combos.slice(0, 24)) {
+    const p = runRule(bot, r, i, s, world, seat, mem, groups.length ? c : undefined)
+    if (!p) continue
+    const detail = groups
+      .filter((k) => c[k] !== undefined)
+      .map((k) => (r.moves[k] as BotGroup).moves[c[k]].line.trim())
+      .join(' · ')
+    if (detail) p.detail = detail
+    // con cycle la riga scelta fa avanzare la sequenza, come se l'avesse scelta il bot
+    if (groups.length) {
+      for (const k of groups)
+        if ((r.moves[k] as BotGroup).group === 'cycle' && c[k] !== undefined)
+          p.cycles = { ...(p.cycles ?? {}), [`${i}:${k}`]: c[k] + 1 }
+    }
+    out.push(p)
+  }
+  return out
 }
 
 /**
@@ -603,11 +650,14 @@ function runRule(
   state: TableState,
   world: BotWorld,
   seat: number,
-  mem: BotMemory
+  mem: BotMemory,
+  /** Per ogni gruppo either/cycle (indice della riga nella regola) la riga da usare */
+  forced?: Record<number, number>
 ): (BotPlay & { cycles?: Record<string, number> }) | null {
   const ex = new Exec(bot, state, world, seat)
   const cycles: Record<string, number> = {}
   let did = false
+  let failed = false
   rule.moves.forEach((m, k) => {
     if (!('group' in m)) {
       if (ex.run(m)) did = true
@@ -617,7 +667,8 @@ function runRule(
     if (!list.length) return
     // either: una a caso (coi pesi), poi le altre se quella non trova niente; cycle: in ordine
     let order: number[]
-    if (m.group === 'either') {
+    if (forced?.[k] !== undefined) order = [forced[k]]
+    else if (m.group === 'either') {
       order = []
       const left = list.map((_, j) => j)
       while (left.length) {
@@ -639,8 +690,9 @@ function runRule(
       }
       ex.restore(snap)
     }
+    if (forced?.[k] !== undefined) failed = true
   })
-  if (!did) return null
+  if (!did || failed) return null
   return {
     rule: rule.label || `#${index + 1}`,
     index,
