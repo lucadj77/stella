@@ -434,4 +434,41 @@ describe('bot moves', () => {
     const order = after.pieces.map((p) => p.id)
     expect(order.indexOf(star.id)).toBeGreaterThan(order.indexOf(placed.id))
   })
+
+  it('stops the rule when a move finds nothing: no payment without a flipped card', () => {
+    const pieces = [
+      card('prod', 4, 5, 105),
+      // una produzione in mano: prima si pagava leggendo i suoi campi
+      card('prod', 2, 0, 0, { zone: 'hand:0:Mano' }),
+      card('att', 1, 0, 0, { zone: 'hand:0:Mano' })
+    ]
+    const s = atStep(table(pieces), 2)
+    const b = parseBot(
+      [
+        'bot "B"',
+        'rule "Scena" step "Scena"',
+        '  flip 1 @griglia face=down where=mancanti=0',
+        '  discard =MAX(0; {card.nC} - COUNT(on, tipo=comico)) from=hand attore=comico to=@scarti',
+        'calc mancanti = MAX(0; {card.nC} - COUNT(hand, attore=comico))'
+      ].join('\n')
+    )
+    expect(botPlay(b, s, world(), 0, newBotMemory())).toBeNull()
+  })
+
+  it('a computed count of zero is not a failure', () => {
+    const pieces = [card('prod', 3, 5, 105), card('att', 1, 0, 0, { zone: 'hand:0:Mano' })]
+    const s = atStep(table(pieces), 2)
+    const b = parseBot(
+      [
+        'bot "B"',
+        'rule "Scena" step "Scena"',
+        '  flip 1 @griglia face=down',
+        '  discard =MAX(0; {card.nC}) from=hand to=@scarti',
+        '  take 1 from=@riserva-comico to=@this'
+      ].join('\n')
+    )
+    const play = botPlay(b, s, world(), 0, newBotMemory())!
+    expect(play.steps.map((x) => x.type)).toContain('flip')
+    expect(hand(run(s, play.steps))).toEqual(['1'])
+  })
 })

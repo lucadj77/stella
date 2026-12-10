@@ -664,9 +664,14 @@ function runRule(
   const cycles: Record<string, number> = {}
   let did = false
   let failed = false
+  // una mossa che doveva muovere qualcosa e non trova niente ferma la regola: le mosse dopo
+  // (per esempio il pagamento di una carta che non è stata girata) non si fanno
+  let stopped = false
   rule.moves.forEach((m, k) => {
+    if (stopped) return
     if (!('group' in m)) {
       if (ex.run(m)) did = true
+      else if (ex.want > 0) stopped = true
       return
     }
     const list = m.moves
@@ -697,6 +702,7 @@ function runRule(
       ex.restore(snap)
     }
     if (forced?.[k] !== undefined) failed = true
+    stopped = true
   })
   if (!did || failed) return null
   return {
@@ -876,11 +882,22 @@ class Exec {
   }
 
   /** Quanti pezzi chiede la mossa; un calcolo si fa sulla carta in corso */
+  /** Quanti pezzi chiedeva l'ultima mossa: con 0 (uno scarto calcolato a zero) non fare niente va bene */
+  want = 1
+
   private howMany(m: BotMove, available: number): number {
+    this.want = this.count(m, available)
+    return this.want
+  }
+
+  private count(m: BotMove, available: number): number {
     if (m.verb === 'discard' && m.keep !== undefined) return Math.max(0, available - m.keep)
     if (m.count === 'all' || m.count === 'each') return available
     if (typeof m.count === 'number') return m.count
     if (m.count === 'line') return 1
+    // un numero calcolato si fa sulla carta della regola (@this): se ne legge i campi e la carta
+    // non c'è, non si muove niente
+    if (!this.thisPiece && /\{card\./i.test(String(m.count))) return 0
     const p = this.thisPiece ?? this.handCards()[0]
     if (!p) return 0
     const v = componentValue(m.count, this.s, this.world.pieces, p, this.seat, {
@@ -911,6 +928,7 @@ class Exec {
 
   /** Esegue una mossa; false se non ha fatto niente */
   run(m: BotMove): boolean {
+    this.want = 1
     const before = this.steps.length
     switch (m.verb) {
       case 'press':
@@ -1023,7 +1041,7 @@ class Exec {
     }
     if (ref === '@this') {
       const t = this.thisPiece
-      return t ? { x: t.x, y: t.y } : null
+      return t ? this.onTop(t, p) : null
     }
     const place = this.place(side.place ?? '')
     if (!place) return null
@@ -1057,7 +1075,7 @@ class Exec {
         : occupied
       const cands = this.filter(faceFilter, { ...side, face: undefined }, card)
       const [t] = this.choose(cands, side.crits, 1, (e, x) => this.value(e, x, card))
-      return t ? { x: t.x, y: t.y } : null
+      return t ? this.onTop(t, p) : null
     }
     const empty = place.cells.filter(
       (c) =>
@@ -1103,6 +1121,29 @@ class Exec {
     if (!c) return null
     const want = face ?? c.faceUp
     return { x: c.cx, y: c.cy, ...(want !== undefined ? { face: want } : {}) }
+  }
+
+  /**
+   * Il punto su una carta dove va un pezzo piccolo (una star): uno accanto all'altro, tre per fila
+   * dal centro in giù, così non si coprono; un pezzo grande va al centro
+   */
+  private onTop(t: TablePiece, p: TablePiece): { x: number; y: number } {
+    if (covers(p, t)) return { x: t.x, y: t.y }
+    const already = this.s.pieces.filter(
+      (q) =>
+        q.id !== p.id &&
+        q.id !== t.id &&
+        !q.zone &&
+        !covers(q, t) &&
+        Math.abs(q.x - t.x) < t.w / 2 &&
+        Math.abs(q.y - t.y) < t.h / 2
+    ).length
+    const per = Math.max(1, Math.min(3, Math.floor(t.w / (p.w * 1.15))))
+    const col = already % per
+    const row = Math.floor(already / per)
+    const x = t.x + (col - (per - 1) / 2) * p.w * 1.15
+    const y = Math.min(t.y + t.h / 2 - p.h / 2, t.y + row * p.h * 1.15)
+    return { x, y }
   }
 
   /** Porta un pezzo a destinazione; false se non c'è posto */
