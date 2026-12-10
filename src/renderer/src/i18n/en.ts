@@ -1238,6 +1238,7 @@ export const en = {
   'transform.upper': 'UPPERCASE',
   'transform.lower': 'lowercase',
   'transform.capitalize': 'Capitalize Words',
+  'transform.smallcaps': 'Small Caps',
   'textFit.none': 'Spill out of the box',
   'textFit.shrink': 'Shrink to fit',
   'textFit.grow': 'Grow or shrink to fill the box',

@@ -1255,6 +1255,7 @@ export const it: Record<MessageKey, string> = {
   'transform.upper': 'MAIUSCOLO',
   'transform.lower': 'minuscolo',
   'transform.capitalize': 'Iniziali Maiuscole',
+  'transform.smallcaps': 'Maiuscoletto',
   'textFit.none': 'Esce dal riquadro',
   'textFit.shrink': 'Riduci per stare nel riquadro',
   'textFit.grow': 'Ingrandisci o riduci per riempire il riquadro',

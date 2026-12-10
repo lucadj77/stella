@@ -1678,7 +1678,7 @@ function TextProperties({
             label={t('prop.transform')}
             hint={col('transform')}
             value={l.transform}
-            options={options(t, 'transform', ['none', 'upper', 'lower', 'capitalize'] as const)}
+            options={options(t, 'transform', ['none', 'upper', 'lower', 'capitalize', 'smallcaps'] as const)}
             onChange={(transform) => set({ transform })}
           />
         </P>

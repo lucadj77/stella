@@ -70,7 +70,7 @@ export function propControl(l: Layer, key: string): PropControl {
     case 'transform':
       return {
         kind: 'select',
-        options: opts('transform', ['none', 'upper', 'lower', 'capitalize'])
+        options: opts('transform', ['none', 'upper', 'lower', 'capitalize', 'smallcaps'])
       }
     case 'missing':
       return { kind: 'select', options: opts('missing', ['placeholder', 'hide']) }

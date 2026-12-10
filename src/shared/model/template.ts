@@ -204,7 +204,8 @@ export interface TextLayer extends LayerBase {
   padding: number
   /** Margini interni diversi per lato (alto, destra, basso, sinistra); null usa padding */
   paddingSides: [number, number, number, number] | null
-  transform: 'none' | 'upper' | 'lower' | 'capitalize'
+  /** smallcaps: maiuscoletto, con i glifi del carattere se li ha, altrimenti simulato */
+  transform: 'none' | 'upper' | 'lower' | 'capitalize' | 'smallcaps'
   stroke: Stroke | null
   /** grow: il corpo cambia (tra minSize e maxSize) fino a riempire il riquadro */
   fit: 'none' | 'shrink' | 'grow' | 'truncate'
