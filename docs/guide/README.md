@@ -1442,6 +1442,12 @@ The table adapts to the size of the window. On a narrow window the less used but
 
 With a finger, drag moves the pieces, one finger on the empty table moves the view and two fingers zoom. Tapping a card of the hand and then a point of the table plays it there. Holding a piece and letting go without moving it opens its menu. **Tap to move**, in that menu, turns on the same way of moving on the table too: tap a piece, then tap where it goes (a deck gives only its top card; tap the chosen piece again to let it go).
 
+### 13.10 Bots
+
+A bot plays a seat by itself, following a profile written for the game: a text file in the project's `tables/bot` folder, with the rules the bot follows in order (which row to take, which card to play, when to pass). Profiles are usually written by an AI agent with Stella's skill, from a description of how the bot should play; the format is in [the project format](../format.md).
+
+To play against a bot, open **Game › Names and colors** and, in the row of a seat, choose the profile instead of **A person**; online, choose **Bot** for that seat in the panel, then its profile. When its turn comes the bot moves on its own, one move per second, and the moves appear in the log like those of any player. The bot knows only what its seat sees. **Pause bots** in the turn bar stops it, **One move** advances it one move at a time, and **Undo** takes back its moves too.
+
 ## 14. Backup
 
 **Backup…**, in the **Project** menu, opens the project's backups. By default the app makes an automatic backup when the project opens (at most once an hour) and keeps the last 10; those made with **Back up now** are never deleted automatically. In the field next to the button you can give the backup a name, to remember what it holds (for example "before the new rules"); clicking the name in the list changes it, for automatic backups too, which are then no longer deleted.

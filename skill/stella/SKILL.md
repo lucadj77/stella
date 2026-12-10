@@ -414,6 +414,38 @@ hand "Hand"
 
 The CLI does not check this block yet and the table skips the lines it cannot read, so keep to the syntax above.
 
+### Bots for the game table
+
+A bot plays a seat of the table by itself. Write each profile in `tables/bot/<name>.bot` (one profile per file; a project can have several, e.g. a cautious and a greedy one). ALWAYS comment the file in the user's language, as for tables: what each rule does and why. The user picks the profile per seat in **Game › Names and colors** or in the online lobby.
+
+```
+bot "Cautious" table="Market" pick=order wait=1
+
+rule "Take a row" step "Take"
+  either
+    take line from=@market best=SUM(line.points)
+    take line from=@market least=SUM(line.points)
+
+rule "Play the closest card" step "Play"
+  if hand > 0
+  play 1 from=hand least=missing best=points to=@board cell=best=score
+
+rule "Keep 5 cards"
+  if hand > 5
+  discard from=hand keep=5 least=points to=@discard
+
+calc missing = MAX(0; {card.cost} - COUNT(hand, set=Coins))
+```
+
+- Header: `bot "Name" [table="A", "B"] [pick=order|random|score] [wait=<seconds>]`. Without `table=` it serves every table. `pick=order` plays the first rule that holds, `random` one at random by `weight=`, `score` the one that raises the bot's total (score lines) most.
+- `rule ["label"] [step "Step"] [weight=n] [again]` + indented lines: `if` lines (same conditions as automations, all must hold), then moves in order. After the rule the bot goes to the next step or ends its turn; `again` repeats the rule while it can still play.
+- Moves: `take <n|all|line> from=@place`, `play <n> from=hand`, `move <n|all|each> from=@place`, `flip <n> @place face=up|down`, `discard <n|all|=formula> from=hand [keep=n]`, all with `to=<@place|hand>`; also `press "Button"`, `pass`, `done`, or any automation action line.
+- POSITION MATTERS: words before `to=` describe the pieces to move (source, filters `set=` `face=` `<field>=<value>`, criteria), words after `to=` describe the destination; `else to=…` is the fallback.
+- Criteria, applied in order, ties to the next one then random: `best=`, `least=`, `median=`, `first`, `random`; `where=<expr><op><value>` filters. A bare name is a card field or a `calc`. Formulas use the score terms (`COUNT`, `SUM`, groups `line` `row` `col` `adjacent` `around` `on`) and `{card.<field>}`; on the destination side `{piece.<field>}` is the piece being moved. `@this` = card last played or flipped by the rule; a `=formula` count is computed on it.
+- `cell=first|random|empty|best=score|best=<formula>` chooses the grid cell. `either` (one line at random) and `cycle` (one after the other) group alternative moves.
+- Places are the table's named places (`name=` on grids, zones, decks, supplies). A place missing from the table makes the rule fail silently, so check names against the `.table`.
+- The bot only knows what its seat sees: hidden cards' values are unknown and are chosen at random. Fields read by criteria must be template Value layers, not sheet-only columns.
+
 ## Formulas
 
 A layer with `source.kind = "formula"`, or a value layer, computes its value:

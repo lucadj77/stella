@@ -5221,6 +5221,17 @@ export const en = {
   'table.net.seatFree': 'Free: whoever joins can take it',
   'table.net.seatHost': 'Me (I play here)',
   'table.net.seatBot': 'Bot',
+  'table.bot.pause': 'Pause bots',
+  'table.bot.resume': 'Resume bots',
+  'table.bot.pauseHint': 'Stop the bots after their current move',
+  'table.bot.resumeHint': 'Let the bots play again by themselves',
+  'table.bot.step': 'One move',
+  'table.bot.stepHint': 'The bot whose turn it is makes one move, then stops again',
+  'table.bot.profile': 'Who plays seat {n}',
+  'table.bot.profileHint':
+    'A person, or a bot that plays with the rules of its profile (tables/bot)',
+  'table.bot.person': 'A person',
+  'table.bot.option': 'Bot: {name}',
   'table.net.offline': 'offline',
   'table.net.seatsHint':
     'Whoever joins chooses a free seat or watches as an observer. A bot seat waits for the automa (coming later): for now its moves are made by you.',

@@ -5288,6 +5288,17 @@ export const it: Record<MessageKey, string> = {
   'table.net.seatFree': 'Libero: lo prende chi entra',
   'table.net.seatHost': 'Io (gioco qui)',
   'table.net.seatBot': 'Bot',
+  'table.bot.pause': 'Ferma i bot',
+  'table.bot.resume': 'Fai ripartire i bot',
+  'table.bot.pauseHint': 'I bot si fermano dopo la mossa che stanno facendo',
+  'table.bot.resumeHint': 'I bot tornano a giocare da soli',
+  'table.bot.step': 'Una mossa',
+  'table.bot.stepHint': 'Il bot di turno fa una mossa sola, poi si ferma di nuovo',
+  'table.bot.profile': 'Chi gioca il posto {n}',
+  'table.bot.profileHint':
+    'Una persona, o un bot che gioca con le regole del suo profilo (tables/bot)',
+  'table.bot.person': 'Una persona',
+  'table.bot.option': 'Bot: {name}',
   'table.net.offline': 'non collegato',
   'table.net.seatsHint':
     "Chi entra sceglie un posto libero o guarda come osservatore. Un posto bot aspetta l'automa (arriverà più avanti): per ora le sue mosse le fai tu.",

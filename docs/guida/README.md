@@ -1442,6 +1442,12 @@ Il tavolo si adatta alla grandezza della finestra. Su una finestra stretta i pul
 
 Col dito, trascinare sposta i pezzi, un dito sul tavolo vuoto sposta la vista e due dita ingrandiscono. Toccare una carta della mano e poi un punto del tavolo la posa lì. Tenere premuto un pezzo e lasciarlo senza muoverlo apre il suo menu. **Tocca e posa**, in quel menu, accende lo stesso modo di spostare anche sul tavolo: tocca un pezzo, poi tocca dove va (un mazzo dà solo la carta in cima; tocca di nuovo il pezzo scelto per lasciarlo).
 
+### 13.10 I bot
+
+Un bot gioca da solo un posto, seguendo un profilo scritto per il gioco: un file di testo nella cartella `tables/bot` del progetto, con le regole che il bot segue in ordine (quale fila prendere, quale carta giocare, quando passare). Di solito i profili li scrive un agente IA con la skill di Stella, a partire da una descrizione di come deve giocare il bot; il formato è nel [formato del progetto](../formato.md).
+
+Per giocare contro un bot apri **Partita › Nomi e colori** e, nella riga di un posto, scegli il profilo al posto di **Una persona**; in rete scegli **Bot** per quel posto nel pannello, poi il suo profilo. Quando tocca a lui il bot muove da solo, una mossa al secondo, e le mosse compaiono nel registro come quelle di ogni giocatore. Il bot conosce solo quello che vede il suo posto. **Ferma i bot** nella barra del turno lo ferma, **Una mossa** lo fa avanzare una mossa alla volta e **Annulla** toglie anche le sue mosse.
+
 ## 14. Backup
 
 **Backup…**, nel menu **Progetto**, apre i backup del progetto. Di base l'app crea un backup automatico all'apertura del progetto (al massimo uno all'ora) e ne tiene gli ultimi 10; quelli fatti con **Crea un backup ora** non si cancellano da soli. Nel campo accanto al pulsante si può dare un nome al backup, per ricordare cosa contiene (per esempio «prima delle nuove regole»); un clic sul nome nell'elenco lo cambia, anche per i backup automatici, che con un nome non si cancellano più.

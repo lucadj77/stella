@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Bots on the game table**: a seat can be played by a bot. Each bot is a profile in `tables/bot/<name>.bot`, with rules that say which pieces to take, play, move, flip or discard, with criteria such as the highest or lowest value, a calculation or the best cell for its score (see the project format). Choose the profile in **Game › Names and colors**, or for a **Bot** seat online. The bot sees only what its seat sees; **Pause bots** and **One move** in the turn bar stop it and advance it one move at a time.
+- `stella check` also checks the game tables: lines it doesn't understand and sets that don't exist.
+
+### Italiano
+
+#### Novità
+
+- **Bot sul tavolo di gioco**: un posto può essere giocato da un bot. Ogni bot è un profilo in `tables/bot/<nome>.bot`, con regole che dicono quali pezzi prendere, giocare, spostare, girare o scartare, con criteri come il valore più alto o più basso, un calcolo o la casella migliore per il suo punteggio (vedi il formato del progetto). Il profilo si sceglie in **Partita › Nomi e colori**, o per un posto **Bot** in rete. Il bot vede solo quello che vede il suo posto; **Ferma i bot** e **Una mossa** nella barra del turno lo fermano e lo fanno avanzare una mossa alla volta.
+- `stella check` controlla anche i tavoli di gioco: righe che non capisce e set che non esistono.
+
 ## 1.16.0-beta.11
 
 ### English

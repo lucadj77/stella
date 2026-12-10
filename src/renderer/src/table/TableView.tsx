@@ -10,6 +10,15 @@ import {
   type AutoWorld,
   type Automation
 } from '../../../shared/tableAuto'
+import {
+  botFits,
+  botPlay,
+  newBotMemory,
+  parseBot,
+  type BotMemory,
+  type BotProfile,
+  type BotWorld
+} from '../../../shared/tableBot'
 import HexSwatch from './HexSwatch'
 import CodeText from './CodeText'
 import { TableIcon } from './icons'
@@ -741,8 +750,18 @@ export default function TableView({
     picks: {} as Record<string, string | boolean>
   }))
   const source = sources[game.source] ?? sources[0]
+  /** I profili dei bot (tables/bot/*.bot) che possono giocare su questo tavolo */
+  const botProfiles = useMemo<BotProfile[]>(
+    () =>
+      (project.bots ?? [])
+        .map((b) => parseBot(b.text, b.name))
+        .filter((b) => source?.kind !== 'table' || botFits(b, source.doc)),
+    [project.bots, source?.kind, source?.doc]
+  )
+  /** I tag TTS delle carte, per le regole delle caselle che guardano i bot (riempito più avanti) */
+  const tagsRef = useRef<Map<string, string[]>>(new Map())
   // nome e colore di ogni giocatore: restano per la volta dopo e vanno nella partita salvata
-  const [seats, setSeats] = useState<{ name: string; color: string }[]>(() => {
+  const [seats, setSeats] = useState<{ name: string; color: string; bot?: string }[]>(() => {
     try {
       const v = JSON.parse(localStorage.getItem('stella.tableSeats') ?? '[]')
       return Array.isArray(v) ? v : []
@@ -767,11 +786,13 @@ export default function TableView({
   const seatColor = (n: number): string => seats[n]?.color || palette[n % palette.length]
   // cambia solo con i nomi: le aree si chiamano come i giocatori
   const seatKey = seats.map((x) => x.name).join('\n')
-  const setSeatField = (n: number, field: 'name' | 'color', value: string): void =>
+  const setSeatField = (n: number, field: 'name' | 'color' | 'bot', value: string): void =>
     setSeats((prev) => {
       const next = [...prev]
       for (let i = 0; i <= n; i++) next[i] ??= { name: '', color: seatColor(i) }
       next[n] = { ...next[n], [field]: value }
+      // un posto senza bot non tiene la voce vuota
+      if (field === 'bot' && !value) delete next[n].bot
       return next
     })
   // l'elenco cambia (un tavolo nuovo, rinominato): si resta sullo stesso tavolo, senza ricominciare
@@ -1018,7 +1039,13 @@ export default function TableView({
     [project.file.variables]
   )
   const placesWorld = useMemo<AutoWorld | null>(() => {
-    if (!layout?.automations?.length && !layout?.scores?.length && !layout?.cardScores?.length)
+    if (
+      !layout ||
+      (!layout.automations?.length &&
+        !layout.scores?.length &&
+        !layout.cardScores?.length &&
+        !botProfiles.length)
+    )
       return null
     const box = (tg: TableTarget): AutoBox => ({
       x: tg.x,
@@ -1028,7 +1055,10 @@ export default function TableView({
       cx: tg.cx,
       cy: tg.cy,
       rotate: tg.rotate,
-      ...(tg.rule.face !== 'any' ? { faceUp: tg.rule.face === 'up' } : {})
+      ...(tg.rule.face !== 'any' ? { faceUp: tg.rule.face === 'up' } : {}),
+      // le regole della casella, per i bot che cercano dove giocare una carta
+      ok: (card: TableCard) =>
+        accepts(tg.rule, card, tagsRef.current.get(`${card.set}/${card.row}`))
     })
     return {
       place(ref, seat) {
@@ -1057,7 +1087,7 @@ export default function TableView({
       variant: (name) => isPicked(name, variants, choice)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, seatKey, projectVars, choice])
+  }, [layout, seatKey, projectVars, choice, botProfiles.length])
   /**
    * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
@@ -1071,7 +1101,9 @@ export default function TableView({
     body: TableActionBody | null,
     pressed: { auto: Automation; seat: number | null } | null,
     /** Un ospite del tavolo in rete: firma le mosse e riceve gli avvisi che lo riguardano */
-    from?: { by: string; id: string }
+    from?: { by: string; id: string },
+    /** Un bot: firma col suo posto; `bot` sono le mosse della regola che ha scelto */
+    extra?: { by: string; bot?: { rule: string; steps: TableActionBody[] } }
   ): Promise<void> => {
     if (guest) {
       if (body) sendGuestAction(body)
@@ -1086,7 +1118,7 @@ export default function TableView({
       score: scoreOf,
       ...(scoreWorld ? { pieces: scoreWorld } : {})
     }
-    const by = from?.by ?? author.current ?? you
+    const by = extra?.by ?? from?.by ?? author.current ?? you
     const at = new Date().toISOString()
     const out: TableAction[] = []
     /** Un avviso a chi ha fatto la mossa (l'host lo vede comunque) */
@@ -1119,6 +1151,9 @@ export default function TableView({
     }
     const was0 = st
     if (body) add(body)
+    // le mosse di un bot: un'azione sola, firmata dal suo posto
+    if (extra?.bot)
+      add({ type: 'auto', id: '', name: by, steps: extra.bot.steps, bot: extra.bot.rule })
     const queue = body && st.flow && world ? turnEvents(st.flow, before, st.turn) : []
     // le fini di passo, turno… di questa mossa: i loro blocchi li ha già controllati blockedBy prima
     // della mossa, e dopo non vanno ripetuti (lo stato è già quello del passo nuovo)
@@ -1127,10 +1162,10 @@ export default function TableView({
     const moverSeat = Array.from({ length: players }, (_, n) => n).find((n) => seatName(n) === by)
     const mover = moverSeat ?? null
     const placed = (from: TableState): void => {
-      if (world && body?.type !== 'turn')
+      if (world && (body?.type !== 'turn' || extra?.bot))
         queue.push(...placeEvents(autos, from, st, world, players, mover))
     }
-    if (body) placed(was0)
+    if (body || extra?.bot) placed(was0)
     const shown: string[] = []
     let runs = 0
     /** Esegue un'automazione; false = non ha fatto niente */
@@ -1317,7 +1352,9 @@ export default function TableView({
     if (lookOnly.current || i < 0) return
     // una mossa dei turni si annulla con le automazioni che ha fatto scattare
     let j = i
-    const head = (a: TableAction): boolean => a.type === 'auto' && !!a.button
+    // le mosse di un pulsante o di un bot si annullano da sole
+    const head = (a: TableAction): boolean =>
+      a.type === 'auto' && (!!a.button || a.bot !== undefined)
     while (
       j > 0 &&
       actions[j].type === 'auto' &&
@@ -1329,6 +1366,8 @@ export default function TableView({
     // un ospite annulla soltanto le sue mosse
     if (onlyBy !== undefined && actions[j].by !== onlyBy) return
     const group = actions.slice(j, i + 1)
+    // annullare con dei bot al tavolo li ferma: se no rifarebbero subito la mossa
+    if (Array.from({ length: players }, (_, k) => k).some((k) => botOf(k))) setBotPause(true)
     undone.current.push(...[...group].reverse())
     setActions(
       [...actions.slice(0, j), ...actions.slice(i + 1)].map((a, k) => ({ ...a, n: k + 1 }))
@@ -1339,7 +1378,8 @@ export default function TableView({
     const a = undone.current.pop()
     if (!a) return
     const group = [a]
-    const follows = (x: TableAction | undefined): boolean => x?.type === 'auto' && !x.button
+    const follows = (x: TableAction | undefined): boolean =>
+      x?.type === 'auto' && !x.button && x.bot === undefined
     while (follows(undone.current[undone.current.length - 1])) group.push(undone.current.pop()!)
     setActions((prev) => [...prev, ...group.map((x, k) => ({ ...x, n: prev.length + k + 1 }))])
   }
@@ -1373,8 +1413,10 @@ export default function TableView({
       for (const [n, v] of Object.entries(next)) if (v === 'host') delete next[Number(n)]
       next[k] = 'host'
       setRole(k)
-    } else if (who === 'bot') next[k] = 'bot'
-    else if (who) window.api.tableNetChange(who, { role: k })
+    } else if (who === 'bot') {
+      next[k] = 'bot'
+      if (!seats[k]?.bot && botProfiles[0]) setSeatField(k, 'bot', botProfiles[0].name)
+    } else if (who) window.api.tableNetChange(who, { role: k })
     setReserved(next)
   }
   /** I posti che nessuno tiene */
@@ -1456,7 +1498,7 @@ export default function TableView({
     me: boolean
     name: string
     color: string
-    bots: { name: string; color: string }[]
+    bots: { name: string; color: string; bot?: string }[]
     /** Il codice per entrare; '' = nessuno */
     pin: string
     /** Continua la partita sul tavolo (mosse, nomi e colori) invece di ricominciare */
@@ -1489,7 +1531,14 @@ export default function TableView({
     const color =
       palette.find((c) => !used.includes(c)) ?? palette[setup.bots.length % palette.length]
     editSetup({
-      bots: [...setup.bots, { name: `Bot ${setup.bots.length + 1}`, color }]
+      bots: [
+        ...setup.bots,
+        {
+          name: `Bot ${setup.bots.length + 1}`,
+          color,
+          ...(botProfiles[0] ? { bot: botProfiles[0].name } : {})
+        }
+      ]
     })
   }
   /** Apre la partita in rete come impostata: i posti dell'host e dei bot, poi quelli liberi */
@@ -1511,12 +1560,18 @@ export default function TableView({
     const n = setup.players
     const held = [
       ...(setup.me ? [{ name: setup.name.trim(), color: setup.color, who: 'host' as const }] : []),
-      ...setup.bots.map((b) => ({ name: b.name.trim(), color: b.color, who: 'bot' as const }))
+      ...setup.bots.map((b) => ({
+        name: b.name.trim(),
+        color: b.color,
+        who: 'bot' as const,
+        bot: b.bot
+      }))
     ].slice(0, n)
     const used = held.map((h) => h.color)
     // i posti liberi tengono i colori di Nomi e colori, se nessuno li ha già presi
     const nextSeats = Array.from({ length: n }, (_, k) => {
-      if (held[k]) return { name: held[k].name, color: held[k].color }
+      const h = held[k]
+      if (h) return { name: h.name, color: h.color, ...('bot' in h && h.bot ? { bot: h.bot } : {}) }
       const mine = seatColor(k)
       const color = !used.includes(mine) ? mine : (palette.find((c) => !used.includes(c)) ?? mine)
       used.push(color)
@@ -1895,6 +1950,7 @@ export default function TableView({
     }
     return out
   }, [sets, templates])
+  tagsRef.current = tagTable
   // ——— i punteggi (`score` nello schema) ———
   /** Quello che le formule dei punteggi leggono: posti, aree dei giocatori, colonne, tag */
   const scoreWorld = useMemo<CardScoreWorld | null>(() => {
@@ -2317,6 +2373,140 @@ export default function TableView({
     setGameNotice(null)
     void runChain(null, { auto, seat })
   }
+  // ——— i bot: un posto giocato da un profilo (tables/bot/*.bot) ———
+  /** Il profilo che gioca un posto; un posto «Bot» in rete senza profilo prende il primo */
+  const botOf = (k: number): BotProfile | null => {
+    // in rete il posto è di un bot solo se lo tiene un bot
+    if (hosting && reserved[k] !== 'bot') return null
+    const name = seats[k]?.bot
+    if (!name && !hosting) return null
+    return botProfiles.find((b) => b.name === name) ?? botProfiles[0] ?? null
+  }
+  /** Il menu del profilo di un posto: una persona o uno dei bot */
+  const botSelect = (k: number, person: boolean): React.ReactNode =>
+    botProfiles.length > 0 && (
+      <select
+        className="table-bot-select"
+        value={botOf(k)?.name ?? ''}
+        aria-label={t('table.bot.profile', { n: k + 1 })}
+        title={t('table.bot.profileHint')}
+        onChange={(e) => setSeatField(k, 'bot', e.target.value)}
+      >
+        {person && <option value="">{t('table.bot.person')}</option>}
+        {botProfiles.map((b) => (
+          <option key={b.name} value={b.name}>
+            {t('table.bot.option', { name: b.name })}
+          </option>
+        ))}
+      </select>
+    )
+  /** I bot si fermano (Pausa, o dopo un annulla) */
+  const [botPause, setBotPause] = useState(false)
+  /** Una mossa sola anche in pausa (Una mossa) */
+  const [botOnce, setBotOnce] = useState(0)
+  /** Le righe di `cycle` di ogni posto */
+  const botMem = useRef<Record<number, BotMemory>>({})
+  /** Cosa ha fatto il bot nel passo in corso: quante regole, se l'ultima chiede di restare */
+  const botDone = useRef<{
+    key: string
+    n: number
+    again: boolean
+    /** Dopo le mosse della regola: un pulsante da premere, poi passare o segnare Fatto */
+    queue: ({ press: string } | { op: TurnOp })[]
+  }>({
+    key: '',
+    n: 0,
+    again: false,
+    queue: []
+  })
+  /** Il posto bot che deve muovere adesso, se c'è */
+  const botSeat = ((): number | null => {
+    if (guest || editing || replayAt !== null || !state?.flow || !botProfiles.length) return null
+    const tn = state.turn
+    if (!tn || tn.ended) return null
+    const ph = flowPhases(state.flow)[tn.phase]
+    if (ph?.mode === 'turn') return tn.active !== null && botOf(tn.active) ? tn.active : null
+    if (ph?.mode === 'simultaneous')
+      for (let k = 0; k < (state.players ?? players); k++)
+        if (!tn.done.includes(k) && botOf(k)) return k
+    return null
+  })()
+  /** Una mossa del bot: una regola, un pulsante, un passo avanti; una cosa per volta */
+  const botMove = async (seatN: number, bot: BotProfile): Promise<void> => {
+    if (!state?.flow || !state.turn || !placesWorld || !scoreWorld) return
+    const tn = state.turn
+    const by = seatName(seatN)
+    const key = `${tn.round}:${tn.phase}:${tn.active}:${tn.step}:${seatN}`
+    const done = botDone.current
+    if (done.key !== key) Object.assign(done, { key, n: 0, again: false, queue: [] })
+    const ph = flowPhases(state.flow)[tn.phase]
+    const advance = (): Promise<void> => {
+      if (ph?.mode === 'simultaneous')
+        return runChain({ type: 'turn', id: '', op: 'done', seat: seatN }, null, undefined, { by })
+      // con order=choose il bot sceglie a caso chi gioca dopo
+      const op: TurnOp = { op: 'step' }
+      const choices = nextChoices(state.flow!, state.players ?? players, tn, op)
+      const next = choices.length ? choices[Math.floor(Math.random() * choices.length)] : undefined
+      return runChain(
+        { type: 'turn', id: '', op: 'step', ...(next !== undefined ? { next } : {}) },
+        null,
+        undefined,
+        { by }
+      )
+    }
+    // prima ciò che la regola ha lasciato da fare: un pulsante, passare, segnare Fatto
+    const queued = done.queue.shift()
+    if (queued && 'op' in queued) {
+      await runChain({ type: 'turn', id: '', ...queued.op } as TableActionBody, null, undefined, {
+        by
+      })
+      return
+    }
+    if (queued) {
+      const label = queued.press.toLowerCase()
+      const b = layout?.buttons?.find(
+        (x) => x.label.toLowerCase() === label && (x.seat === null || x.seat === seatN)
+      )
+      const auto = layout?.automations?.find(
+        (a) => a.name === b?.run || a.name.toLowerCase() === label
+      )
+      if (auto) await runChain(null, { auto, seat: b?.seat ?? seatN }, undefined, { by })
+      else setGameNotice(t('table.button.noAuto', { name: queued.press }))
+      return
+    }
+    if (done.n > 0 && (!done.again || done.n >= 20)) return advance()
+    const world: BotWorld = {
+      ...placesWorld,
+      pieces: scoreWorld,
+      score: scoreOf,
+      random: (n) => Math.floor(Math.random() * n)
+    }
+    const mem = (botMem.current[seatN] ??= newBotMemory())
+    const play = botPlay(bot, state, world, seatN, mem)
+    if (!play) return advance()
+    done.n++
+    done.again = play.again
+    if (play.press) done.queue.push({ press: play.press })
+    if (play.turn) done.queue.push({ op: play.turn })
+    if (play.steps.length)
+      await runChain(null, null, undefined, { by, bot: { rule: play.rule, steps: play.steps } })
+    // senza mosse (solo un pulsante o un passo): la volta dopo, subito
+    else setBotOnce((n) => n + 1)
+  }
+  useEffect(() => {
+    if (botSeat === null || (botPause && !botOnce)) return
+    const bot = botOf(botSeat)
+    if (!bot) return
+    const timer = window.setTimeout(
+      () => {
+        if (botOnce) setBotOnce(0)
+        void botMove(botSeat, bot)
+      },
+      Math.max(0.2, bot.wait) * 1000
+    )
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [botSeat, state, botPause, botOnce])
   /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
   const otherHandBoxes = useMemo(() => {
     if (!layout || !state) return []
@@ -2518,22 +2708,27 @@ export default function TableView({
       layout?.frames.find((f) => f.hidden === hidden)?.label ?? ''
     // un'automazione: una riga col suo nome, poi le sue mosse come quelle di un giocatore
     const flat = actions.flatMap((a) =>
-      a.type === 'auto'
-        ? [
-            a,
-            ...a.steps.map(
-              (b) =>
-                ({
-                  ...b,
-                  n: a.n,
-                  at: a.at,
-                  by: t('table.auto.by', { name: a.name }),
-                  // per il riassunto del playtest: una mossa dell'automazione, non di un giocatore
-                  auto: a.name
-                }) as unknown as TableAction
-            )
-          ]
-        : [a]
+      // un bot: le sue mosse come quelle di un giocatore, senza dire perché (la regola va nel .jsonl)
+      a.type === 'auto' && a.bot !== undefined
+        ? a.steps.map(
+            (b) => ({ ...b, n: a.n, at: a.at, by: a.by, botRule: a.bot }) as unknown as TableAction
+          )
+        : a.type === 'auto'
+          ? [
+              a,
+              ...a.steps.map(
+                (b) =>
+                  ({
+                    ...b,
+                    n: a.n,
+                    at: a.at,
+                    by: t('table.auto.by', { name: a.name }),
+                    // per il riassunto del playtest: una mossa dell'automazione, non di un giocatore
+                    auto: a.name
+                  }) as unknown as TableAction
+              )
+            ]
+          : [a]
     )
     for (const a of flat) {
       at.cur = a
@@ -2873,7 +3068,9 @@ export default function TableView({
       }
     }
     /** Chi l'ha fatta: un giocatore, oppure un'automazione */
-    const autoFields = (a: TableAction): { player?: string; auto?: string } => {
+    const autoFields = (a: TableAction): { player?: string; auto?: string; bot?: string } => {
+      const rule = (a as { botRule?: string }).botRule
+      if (rule !== undefined) return { player: a.by, bot: rule }
       const name = a.type === 'auto' ? a.name : (a as { auto?: string }).auto
       return name ? { auto: name } : { player: a.by }
     }
@@ -5760,6 +5957,15 @@ export default function TableView({
                 seatName={seatName}
                 seatColor={seatColor}
                 onAct={turnAct}
+                bots={
+                  !guest && Array.from({ length: players }, (_, k) => k).some((k) => botOf(k))
+                    ? {
+                        paused: botPause,
+                        onToggle: () => setBotPause((v) => !v),
+                        onStep: () => setBotOnce((n) => n + 1)
+                      }
+                    : undefined
+                }
               />
             </div>
           )}
@@ -5919,6 +6125,7 @@ export default function TableView({
                             onChange={(e) => setSeatField(k, 'name', e.target.value)}
                             aria-label={t('table.seatName', { n: k + 1 })}
                           />
+                          {!hosting && botSelect(k, true)}
                           <span
                             className="table-swatches"
                             aria-label={t('table.seatColor', { n: k + 1 })}
@@ -6109,6 +6316,7 @@ export default function TableView({
                           <option value="host">{t('table.net.setup.seatMe')}</option>
                           <option value="bot">{t('table.net.setup.seatBot')}</option>
                         </select>
+                        {setup.keep[k] === 'bot' && botSelect(k, false)}
                       </div>
                     ))}
                   </>
@@ -6196,6 +6404,26 @@ export default function TableView({
                             })
                           }
                         />
+                        {botProfiles.length > 0 && (
+                          <select
+                            className="table-bot-select"
+                            value={b.bot ?? botProfiles[0].name}
+                            aria-label={t('table.bot.profile', { n: i + 1 })}
+                            onChange={(e) =>
+                              editSetup({
+                                bots: setup.bots.map((x, j) =>
+                                  j === i ? { ...x, bot: e.target.value } : x
+                                )
+                              })
+                            }
+                          >
+                            {botProfiles.map((p) => (
+                              <option key={p.name} value={p.name}>
+                                {t('table.bot.option', { name: p.name })}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                         <button
                           title={t('table.net.setup.removeBot')}
                           onClick={() => editSetup({ bots: setup.bots.filter((_, j) => j !== i) })}
@@ -6348,6 +6576,7 @@ export default function TableView({
                               </option>
                             ))}
                         </select>
+                        {h === 'bot' && botSelect(k, false)}
                         {guestHere && !guestHere.online && (
                           <span className="muted">{t('table.net.offline')}</span>
                         )}
