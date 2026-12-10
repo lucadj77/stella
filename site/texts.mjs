@@ -1127,6 +1127,17 @@ export const videos = [
     url: { it: 'https://www.youtube.com/watch?v=W4INH2Kvl80', en: 'https://www.youtube.com/watch?v=DJVKR5C6lOM' }
   },
   {
+    n: 42,
+    it: 'Giocare in rete',
+    en: 'Playing online',
+    about: {
+      it: 'Altre persone entrano dal browser con un link, da computer, tablet o telefono: posti, mani nascoste, note e fine della partita.',
+      en: 'Other people join from their browser with a link, from a computer, tablet or phone: seats, hidden hands, notes and the end of the game.'
+    },
+    minutes: 7,
+    url: { it: 'https://www.youtube.com/watch?v=zrG2r_af0UU', en: 'https://www.youtube.com/watch?v=j681y20uaTU' }
+  },
+  {
     n: 43,
     it: 'Un agente IA per il tavolo e per tutto il progetto',
     en: 'An AI agent for the table and the whole project',
@@ -1146,7 +1157,7 @@ export const videoGroups = {
   components: [7, 8, 11, 16],
   text: [4, 13],
   data: [10, 12],
-  play: [35, 36, 37, 38, 39, 40, 41, 43],
+  play: [35, 36, 37, 38, 39, 40, 41, 42, 43],
   table: [9, 3, 19, 34, 5],
   tools: [6, 17, 18],
   deep: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
