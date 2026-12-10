@@ -60,6 +60,7 @@ import {
   isCubeDie,
   type DieType
 } from '../../../shared/model/dice'
+import { BLEND_MODES } from '../../../shared/model/template'
 import type {
   Anchor,
   CardShape,
@@ -144,6 +145,9 @@ import {
   IconChoiceField,
   AlignIcon,
   ShadowFields,
+  BevelFields,
+  FeaturesField,
+  SliceFields,
   StrokeField,
   TextField
 } from './fields'
@@ -1344,7 +1348,7 @@ function AppearanceProperties({
           label={t('prop.blend')}
           hint={col('blend')}
           value={l.blend}
-          options={options(t, 'blend', ['normal', 'multiply', 'screen', 'overlay'] as const)}
+          options={options(t, 'blend', BLEND_MODES)}
           onChange={(blend) => set({ blend })}
         />
       </P>
@@ -1356,6 +1360,21 @@ function AppearanceProperties({
           value={l.shadow}
           hint={col('shadow')}
           onChange={(shadow) => set({ shadow })}
+        />
+      </P>
+      <P id="innerShadow" adv>
+        <ShadowFields
+          label={t('prop.innerShadow')}
+          value={l.innerShadow ?? null}
+          hint={col('innerShadow')}
+          onChange={(innerShadow) => set({ innerShadow })}
+        />
+      </P>
+      <P id="bevel" adv>
+        <BevelFields
+          value={l.bevel ?? null}
+          hint={col('bevel')}
+          onChange={(bevel) => set({ bevel })}
         />
       </P>
       <P id="visible">
@@ -1646,6 +1665,14 @@ function TextProperties({
             </div>
           )}
         </P>
+        <P id="features" adv>
+          <FeaturesField
+            label={t('prop.features')}
+            hint={`${t('prop.featuresHint')} ${col('features')}`}
+            value={l.features ?? ''}
+            onChange={(features) => set({ features })}
+          />
+        </P>
         <P id="transform" adv>
           <SelectField
             label={t('prop.transform')}
@@ -1887,6 +1914,14 @@ function ImageProperties({
               </button>
             )}
           </Row>
+        </P>
+        <P id="slice" adv>
+          <SliceFields
+            value={l.slice ?? null}
+            hint={`${t('prop.sliceHint')} ${col('slice')}`}
+            defaultBorder={Math.round(Math.min(l.w, l.h) * 0.15 * 10) / 10}
+            onChange={(slice) => set({ slice })}
+          />
         </P>
         {l.fit !== 'stretch' && (
           <P id="align">

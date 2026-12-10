@@ -1,4 +1,5 @@
 import { msg, type Message } from '../messages'
+import { parseSlice } from './slice'
 import { parseRepeat } from './arrange'
 import { translateLayer } from './edit'
 import { cellFields, ruleAnchor, ruleCellFields } from './cells'
@@ -38,6 +39,7 @@ import {
   type Layer,
   type Side,
   type Shadow,
+  type Bevel,
   type Stroke,
   type Template,
   type ValueSource
@@ -961,6 +963,9 @@ function paintLayer(
   const paint = (c: string): string => paintColor(c, pal, fields)
   const stroke = (s: Stroke | null): Stroke | null => s && { ...s, color: paint(s.color) }
   const shadow = l.shadow && { ...l.shadow, color: paint(l.shadow.color) }
+  // l'ombra interna segue la tavolozza come l'ombra
+  if (l.innerShadow)
+    l = { ...l, innerShadow: { ...l.innerShadow, color: paint(l.innerShadow.color) } }
   switch (l.type) {
     case 'text':
       return { ...l, shadow, color: paint(l.color), stroke: stroke(l.stroke) }
@@ -1010,7 +1015,10 @@ const NULLABLE = new Set([
   'style',
   'stroke',
   'shadow',
+  'innerShadow',
+  'bevel',
   'crop',
+  'slice',
   'background',
   'border'
 ])
@@ -1024,8 +1032,10 @@ export function parseValue(key: string, current: unknown, raw: string): unknown 
   if (key === 'snap') return undefined
   if (NULLABLE.has(key) && v.toLowerCase() === 'none') return null
   if (key === 'stroke' || key === 'border') return parseStroke(v)
-  if (key === 'shadow') return parseShadow(v)
+  if (key === 'shadow' || key === 'innerShadow') return parseShadow(v)
+  if (key === 'bevel') return parseBevel(v)
   if (key === 'crop') return parseCrop(v)
+  if (key === 'slice') return parseSlice(v)
   // spazio tra le righe della griglia: un numero, o none per usare quello tra le colonne
   if (key === 'rowGap') {
     if (v.toLowerCase() === 'none') return null
@@ -1067,6 +1077,15 @@ function parseShadow(v: string): Shadow | undefined {
   const [blur = 0.5, dx = 0.3, dy = 0.3] = nums.map((n) => Number(n.replace(',', '.')))
   if (!color || [blur, dx, dy].some((n) => !Number.isFinite(n))) return undefined
   return { color, blur, dx, dy }
+}
+
+/** "dimensione/angolo/intensità": 1/120/0.6; mancano angolo e intensità = 120 e 0.6 */
+export function parseBevel(v: string): Bevel | undefined {
+  const [size, angle = 120, strength = 0.6] = v
+    .split('/')
+    .map((p) => Number(p.trim().replace(',', '.')))
+  if (![size, angle, strength].every(Number.isFinite) || size <= 0) return undefined
+  return { size, angle, strength: Math.max(0, Math.min(1, strength)) }
 }
 
 /** Nomi dei campi scritti come {nome} in una proprietà dai campi */

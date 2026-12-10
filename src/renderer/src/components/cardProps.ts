@@ -1,4 +1,4 @@
-import type { Layer } from '../../../shared/model/template'
+import { BLEND_MODES, type Layer } from '../../../shared/model/template'
 import { en, type MessageKey } from '../i18n/en'
 
 // Come si modificano le proprietà di un livello per una sola carta, nel modulo accanto
@@ -23,7 +23,10 @@ const ANCHORS = [
   'bottom-right'
 ]
 
-const opts = (prefix: string, values: (string | number)[]): [string, MessageKey | null][] =>
+const opts = (
+  prefix: string,
+  values: readonly (string | number)[]
+): [string, MessageKey | null][] =>
   values.map((v) => {
     const key = `${prefix}.${v}`
     return [String(v), key in en ? (key as MessageKey) : null]
@@ -36,7 +39,7 @@ export function propControl(l: Layer, key: string): PropControl {
     case 'anchor':
       return { kind: 'select', options: opts('anchor', ANCHORS) }
     case 'blend':
-      return { kind: 'select', options: opts('blend', ['normal', 'multiply', 'screen', 'overlay']) }
+      return { kind: 'select', options: opts('blend', BLEND_MODES) }
     case 'shape':
       return {
         kind: 'select',
@@ -97,6 +100,12 @@ export function propControl(l: Layer, key: string): PropControl {
       return { kind: 'text', hint: 'cardProps.strokeHint' }
     case 'shadow':
       return { kind: 'text', hint: 'cardProps.shadowHint' }
+    case 'innerShadow':
+      return { kind: 'text', hint: 'cardProps.innerShadowHint' }
+    case 'bevel':
+      return { kind: 'text', hint: 'cardProps.bevelHint' }
+    case 'slice':
+      return { kind: 'text', hint: 'cardProps.sliceHint' }
     case 'crop':
       return { kind: 'text', hint: 'cardProps.cropHint' }
     case 'opacity':
@@ -116,7 +125,7 @@ export function propLabel(l: Layer, key: string): MessageKey | null {
 }
 
 /** Proprietà scritte come testo che cominciano con un colore: "colore/spessore/…" */
-const COLOR_FIRST = new Set(['stroke', 'border', 'shadow'])
+const COLOR_FIRST = new Set(['stroke', 'border', 'shadow', 'innerShadow'])
 
 /**
  * Colore di una proprietà scritta come testo (contorno, bordo, ombra) e come cambiarlo: si
@@ -140,6 +149,6 @@ export function colorPartOf(
 function templateText(key: string, v: unknown): string {
   if (!v || typeof v !== 'object') return ''
   const o = v as Record<string, unknown>
-  if (key === 'shadow') return [o.color, o.blur, o.dx, o.dy].join('/')
+  if (key === 'shadow' || key === 'innerShadow') return [o.color, o.blur, o.dx, o.dy].join('/')
   return [o.color, o.width, ...(o.dash ? [o.dash] : [])].join('/')
 }

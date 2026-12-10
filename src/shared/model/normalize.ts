@@ -35,6 +35,8 @@ const BASE_DEFAULTS: Omit<LayerBase, 'id' | 'name'> = {
   blend: 'normal',
   fade: null,
   shadow: null,
+  innerShadow: null,
+  bevel: null,
   constraints: { h: 'left', v: 'top' },
   exposed: [],
   source: { kind: 'column', column: null },
@@ -53,6 +55,7 @@ const TEXT_DEFAULTS: Omit<TextLayer, keyof LayerBase | 'type'> = {
   valign: 'top',
   lineHeight: 1.2,
   letterSpacing: 0,
+  features: '',
   paragraphSpacing: 0,
   indent: 0,
   padding: 0,
@@ -88,7 +91,8 @@ const IMAGE_DEFAULTS: Omit<ImageLayer, keyof LayerBase | 'type'> = {
   saturation: 1,
   radius: 0,
   stroke: null,
-  missing: 'placeholder'
+  missing: 'placeholder',
+  slice: null
 }
 
 const SHAPE_DEFAULTS: Omit<ShapeLayer, keyof LayerBase | 'type'> = {

@@ -40,7 +40,26 @@ export interface Fade {
   end: number
 }
 
-export type BlendMode = 'normal' | 'multiply' | 'screen' | 'overlay'
+/** Le fusioni con ciò che sta sotto: le stesse di CSS mix-blend-mode, nell'ordine del menu */
+export const BLEND_MODES = [
+  'normal',
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'color-dodge',
+  'color-burn',
+  'hard-light',
+  'soft-light',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity'
+] as const
+export type BlendMode = (typeof BLEND_MODES)[number]
 
 /**
  * Come segue il livello un cambio di formato del template ("lascia i livelli"): resta fermo a
@@ -56,6 +75,17 @@ export interface Shadow {
   blur: number
   dx: number
   dy: number
+}
+
+/**
+ * Rilievo (smusso): i bordi del livello presi dalla luce schiariscono, quelli opposti scuriscono,
+ * come un pezzo in rilievo. size = larghezza dello smusso in mm; angle = da dove viene la luce in
+ * gradi (0 = da destra, 90 = dall'alto, 120 = dall'alto a sinistra); strength = intensità 0-1
+ */
+export interface Bevel {
+  size: number
+  angle: number
+  strength: number
 }
 
 /**
@@ -122,6 +152,10 @@ export interface LayerBase {
   blend: BlendMode
   fade: Fade | null
   shadow: Shadow | null
+  /** Ombra dentro il livello, lungo i bordi: come shadow, ma verso l'interno */
+  innerShadow?: Shadow | null
+  /** Rilievo dei bordi (smusso) */
+  bevel?: Bevel | null
   constraints: Constraints
   /** Proprietà esposte in tabella oltre al valore principale */
   exposed: string[]
@@ -162,6 +196,8 @@ export interface TextLayer extends LayerBase {
   valign: VAlign
   lineHeight: number
   letterSpacing: number
+  /** Caratteristiche OpenType del carattere: "lnum smcp" (vedi fontFeatures.ts); '' nessuna */
+  features?: string
   paragraphSpacing: number
   /** Rientro della prima riga di ogni paragrafo, in mm */
   indent: number
@@ -205,6 +241,14 @@ export interface Crop {
   h: number
 }
 
+/** Cornice a 9 sezioni (model/slice.ts): angoli fermi, lati e centro allungati */
+export interface Slice {
+  /** Bordi dell'immagine da non deformare, in frazione della sua misura: alto, destra, basso, sinistra */
+  src: [number, number, number, number]
+  /** Spessore dei bordi nel livello, in mm: alto, destra, basso, sinistra */
+  border: [number, number, number, number]
+}
+
 export interface ImageLayer extends LayerBase {
   type: 'image'
   src: string
@@ -232,6 +276,8 @@ export interface ImageLayer extends LayerBase {
   radius: number
   stroke: Stroke | null
   missing: 'placeholder' | 'hide'
+  /** Cornice a 9 sezioni; con questa adattamento, zoom e rotazione dell'immagine non contano */
+  slice?: Slice | null
   /**
    * Sfondo della variabile immagine scritta come sorgente (model/shapes.ts): c'è solo nelle carte
    * legate ai dati, non si salva nel template

@@ -1,4 +1,6 @@
 import { D4_TURNS, d4Wedge, dieOf, insetPolygon, pathPolygon } from '../../../shared/model/dice'
+import { sliceCells } from '../../../shared/model/slice'
+import { featureSettings } from '../../../shared/model/fontFeatures'
 import { Fragment, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { arrangeGroup } from '../../../shared/model/arrange'
 import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model/combine'
@@ -347,23 +349,17 @@ function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.
   if (!l.visible || l.type === 'value' || l.type === 'snap') return null
   const id = `${uid}-${l.id}`
   const { x: ax, y: ay } = anchorPoint(l)
+  const fx = !!(l.shadow || l.innerShadow || l.bevel)
   return (
     <g
       transform={l.rotation ? `rotate(${l.rotation} ${ax} ${ay})` : undefined}
       opacity={l.opacity < 1 ? l.opacity : undefined}
-      filter={l.shadow ? `url(#${id}-shadow)` : undefined}
+      filter={fx ? `url(#${id}-fx)` : undefined}
       style={l.blend !== 'normal' ? { mixBlendMode: l.blend } : undefined}
     >
-      {l.shadow && (
+      {fx && (
         <defs>
-          <filter id={`${id}-shadow`} x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow
-              dx={l.shadow.dx}
-              dy={l.shadow.dy}
-              stdDeviation={l.shadow.blur / 2}
-              floodColor={l.shadow.color}
-            />
-          </filter>
+          <LayerEffects id={`${id}-fx`} layer={l} />
         </defs>
       )}
       {l.fade && <FadeMask id={`${id}-fade`} layer={l} fade={l.fade} />}
@@ -376,6 +372,82 @@ function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.
         {l.type === 'group' && <GroupView layer={l} id={id} uid={uid} />}
       </g>
     </g>
+  )
+}
+
+/**
+ * Gli effetti del livello in un solo filtro: rilievo e ombra interna sopra il livello, dentro i
+ * suoi bordi; l'ombra sotto, fuori. Il rilievo sono due ombre interne: chiara dalla parte della
+ * luce, scura dall'altra
+ */
+function LayerEffects({ id, layer: l }: { id: string; layer: LayerBase }): React.JSX.Element {
+  const inner = (
+    key: string,
+    color: string,
+    blur: number,
+    dx: number,
+    dy: number,
+    opacity = 1
+  ): React.JSX.Element[] => [
+    <feOffset key={`${key}o`} in="SourceAlpha" dx={dx} dy={dy} result={`${key}-off`} />,
+    <feGaussianBlur
+      key={`${key}b`}
+      in={`${key}-off`}
+      stdDeviation={blur / 2}
+      result={`${key}-blur`}
+    />,
+    <feComposite
+      key={`${key}c`}
+      in="SourceAlpha"
+      in2={`${key}-blur`}
+      operator="out"
+      result={`${key}-edge`}
+    />,
+    <feFlood key={`${key}f`} floodColor={color} floodOpacity={opacity} result={`${key}-color`} />,
+    <feComposite
+      key={`${key}i`}
+      in={`${key}-color`}
+      in2={`${key}-edge`}
+      operator="in"
+      result={key}
+    />
+  ]
+  const parts: React.JSX.Element[] = []
+  const over: string[] = []
+  if (l.bevel) {
+    const a = (l.bevel.angle * Math.PI) / 180
+    // la luce viene da angle (120 = in alto a sinistra): un'ombra interna bianca spostata in
+    // direzione opposta alla luce schiarisce i bordi illuminati, una nera scurisce gli altri
+    const dx = -Math.cos(a) * l.bevel.size
+    const dy = Math.sin(a) * l.bevel.size
+    parts.push(...inner('fx-hl', '#FFFFFF', l.bevel.size, dx, dy, l.bevel.strength))
+    parts.push(...inner('fx-sh', '#000000', l.bevel.size, -dx, -dy, l.bevel.strength))
+    over.push('fx-hl', 'fx-sh')
+  }
+  if (l.innerShadow) {
+    const s = l.innerShadow
+    parts.push(...inner('fx-in', s.color, s.blur, s.dx, s.dy))
+    over.push('fx-in')
+  }
+  return (
+    <filter id={id} x="-50%" y="-50%" width="200%" height="200%">
+      {parts}
+      <feMerge result="fx-all">
+        <feMergeNode in="SourceGraphic" />
+        {over.map((k) => (
+          <feMergeNode key={k} in={k} />
+        ))}
+      </feMerge>
+      {l.shadow && (
+        <feDropShadow
+          in="fx-all"
+          dx={l.shadow.dx}
+          dy={l.shadow.dy}
+          stdDeviation={l.shadow.blur / 2}
+          floodColor={l.shadow.color}
+        />
+      )}
+    </filter>
   )
 }
 
@@ -737,6 +809,9 @@ function ImageView({ layer, id }: { layer: ImageLayer; id: string }): React.JSX.
   )
 }
 
+/** mm di sovrapposizione tra le parti di una cornice a 9 sezioni */
+const SLICE_OVERLAP = 0.05
+
 function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.JSX.Element | null {
   const assets = useContext(AssetsContext)
   const { t } = useI18n()
@@ -774,7 +849,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
     )
   }
   // senza le dimensioni il ritaglio non si può applicare: meglio niente che l'immagine intera
-  if (l.crop && !natural) return null
+  if ((l.crop || l.slice) && !natural) return null
   // l'immagine ruotata si adatta al riquadro con l'ingombro che ha da ruotata
   const angle = l.imageRotation % 360
   const rad = (angle * Math.PI) / 180
@@ -812,7 +887,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
   const rect = angle
     ? { x: cx - iw / 2, y: cy - ih / 2, width: iw, height: ih }
     : { x: r.x, y: r.y, width: r.w, height: r.h }
-  const turn = angle ? `rotate(${angle} ${cx} ${cy})` : undefined
+  const turn = angle && !l.slice ? `rotate(${angle} ${cx} ${cy})` : undefined
   const flip =
     l.flipH || l.flipV
       ? `translate(${l.flipH ? 2 * l.x + l.w : 0} ${l.flipV ? 2 * l.y + l.h : 0}) scale(${l.flipH ? -1 : 1} ${l.flipV ? -1 : 1})`
@@ -848,7 +923,42 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
     l.contrast === 1 &&
     l.saturation === 1
   const image =
-    crop && natural ? (
+    l.slice && natural && !tile ? (
+      // cornice a 9 sezioni: ogni parte è un svg annidato col suo pezzo d'immagine come viewBox
+      <g filter={filter}>
+        {sliceCells(
+          l,
+          crop
+            ? {
+                x: crop.x * natural.w,
+                y: crop.y * natural.h,
+                w: crop.w * natural.w,
+                h: crop.h * natural.h
+              }
+            : { x: 0, y: 0, w: natural.w, h: natural.h },
+          l.slice
+        ).map((c, i) => (
+          <svg
+            key={i}
+            x={c.dst.x}
+            y={c.dst.y}
+            // le parti si sovrappongono di un soffio, altrimenti l'antialiasing lascia una riga chiara
+            width={c.dst.w + (c.dst.x + c.dst.w < l.x + l.w - 1e-6 ? SLICE_OVERLAP : 0)}
+            height={c.dst.h + (c.dst.y + c.dst.h < l.y + l.h - 1e-6 ? SLICE_OVERLAP : 0)}
+            viewBox={`${c.src.x} ${c.src.y} ${c.src.w} ${c.src.h}`}
+            preserveAspectRatio="none"
+            overflow="hidden"
+          >
+            <image
+              href={assetUrl(res.path)}
+              width={natural.w}
+              height={natural.h}
+              preserveAspectRatio="none"
+            />
+          </svg>
+        ))}
+      </g>
+    ) : crop && natural ? (
       // la parte ritagliata è il viewBox di un svg annidato che contiene l'immagine intera
       <g filter={tile ? (origins ? undefined : tileFilter) : filter}>
         <svg
@@ -1158,7 +1268,7 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
     document.fonts.addEventListener('loadingdone', again)
     return () => document.fonts.removeEventListener('loadingdone', again)
   }, [])
-  const key = `${arrivals}|${text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.letterSpacing}|${l.curve}|${l.fit}|${l.minSize}|${l.maxSize}|${pad0}|${pad1}|${pad2}|${pad3}`
+  const key = `${arrivals}|${text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.letterSpacing}|${l.features}|${l.curve}|${l.fit}|${l.minSize}|${l.maxSize}|${pad0}|${pad1}|${pad2}|${pad3}`
   const base = l.fit === 'grow' ? Math.max(l.minSize, l.maxSize) : l.size
   const size = fitted && fitted.key === key ? fitted.size : base
   const sizeMm = size * PT_TO_MM
@@ -1228,6 +1338,7 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
         fontStyle={l.italic ? 'italic' : 'normal'}
         fontSize={sizeMm * s}
         letterSpacing={`${(l.letterSpacing / 1000) * sizeMm * s}`}
+        style={l.features ? { fontFeatureSettings: featureSettings(l.features) } : undefined}
         fill={l.color}
         opacity={empty ? 0.35 : undefined}
         textDecoration={
@@ -1287,7 +1398,7 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
       document.fonts.removeEventListener('loadingerror', arrived)
     }
   }, [arrived])
-  const fitKey = `${arrivals}|${l.text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.lineHeight}|${l.fit}|${l.minSize}|${l.maxSize}|${l.padding}|${l.paddingSides}|${l.indent}|${l.wrap}|${l.balance}|${l.letterSpacing}|${l.transform}|${l.align}|${l.stroke?.width ?? ''}`
+  const fitKey = `${arrivals}|${l.text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.lineHeight}|${l.fit}|${l.minSize}|${l.maxSize}|${l.padding}|${l.paddingSides}|${l.indent}|${l.wrap}|${l.balance}|${l.letterSpacing}|${l.features}|${l.transform}|${l.align}|${l.stroke?.width ?? ''}`
   const growMin = Math.max(0.5, Math.min(l.minSize, l.maxSize))
   const growMax = Math.max(l.minSize, l.maxSize)
   const current = fitted && fitted.key === fitKey ? fitted : null
@@ -1442,6 +1553,7 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
             fontSize: sizeMm * s,
             lineHeight: l.lineHeight,
             letterSpacing: `${l.letterSpacing / 1000}em`,
+            fontFeatureSettings: featureSettings(l.features),
             // le immagini nel testo non seguono letter-spacing: la ricevono come margine
             ['--gc-ls' as string]: `${(l.letterSpacing / 1000) * sizeMm * s}px`,
             color: l.color,
@@ -1587,7 +1699,14 @@ function GroupView({
   if (mask.type !== 'shape' || mask.shape === 'line') {
     // immagini, testi e il resto: conta quello che si vede del livello, la trasparenza nasconde.
     // Il livello si disegna com'è (adattamento, rotazione, opacità), senza ombra e fusione
-    const shown: Layer = { ...mask, visible: true, shadow: null, blend: 'normal' }
+    const shown: Layer = {
+      ...mask,
+      visible: true,
+      shadow: null,
+      innerShadow: null,
+      bevel: null,
+      blend: 'normal'
+    }
     const box = {
       maskUnits: 'userSpaceOnUse',
       x: -MASK_REACH,
