@@ -1091,7 +1091,7 @@ export const videos = [
       en: 'Workshop’s turns and six rules the table applies by itself, with a button on the table and a test game.'
     },
     minutes: 17,
-    url: { it: '', en: '' }
+    url: { it: 'https://www.youtube.com/watch?v=ntlneZJe0nc', en: 'https://www.youtube.com/watch?v=htq2Jmv_DII' }
   }
 ]
 
