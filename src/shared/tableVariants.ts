@@ -438,9 +438,15 @@ export function mergeEdited(
   text: string,
   choice: VariantChoice,
   edited: string,
-  place?: (line: string) => string | null | undefined
+  place?: (line: string) => string | null | undefined,
+  /**
+   * Modifiche fatte «dentro» un caso (`players = 2`, `"Breve"`…): le righe senza «Solo se…» (turni,
+   * regole delle caselle, punteggi, automazioni intere) cambiate, nuove o tolte valgono solo lì; per
+   * gli altri casi resta la riga di prima, sotto la condizione opposta
+   */
+  ctx?: { cond: string; neg: string }
 ): string {
-  if (!hasVariants(text) && !place) return edited
+  if (!hasVariants(text) && !place && !ctx) return edited
   const all = text.split('\n')
   const read = readLines(text)
   const eff = effectiveTable(text, choice)
@@ -466,10 +472,26 @@ export function mergeEdited(
   // le righe del file che non sono nel testo effettivo (altri casi, variant, when) restano,
   // agganciate all'ultima riga attiva che le precede e che c'è ancora
   const kept = new Set(match.values())
+  const own = (l: string): number => /^\s*/.exec(l)![0].length
+  /** Nel caso il blocco c'è già: la riga si cambia lì dov'è */
+  const inCtx = (path: number[]): boolean =>
+    !!ctx && path.some((at) => condText([all[at]]) === ctx.cond.trim())
+  /** Righe tolte dentro un caso: restano per gli altri (una riga rientrata solo col suo blocco) */
+  const gone = new Set<number>()
+  if (ctx) {
+    let headGone = false
+    read.forEach((l, i) => {
+      if (l.kind !== 'line' || !effSet.has(i)) return
+      const top = own(l.text) === 0
+      const out = !kept.has(i) && !inCtx(l.path)
+      if (top) headGone = out
+      if (out && (top || headGone)) gone.add(i)
+    })
+  }
   const after = new Map<number, number[]>()
   let anchor = -1
   read.forEach((l, i) => {
-    if (effSet.has(i)) {
+    if (effSet.has(i) && !gone.has(i)) {
       if (kept.has(i)) anchor = i
       return
     }
@@ -481,10 +503,17 @@ export function mergeEdited(
   type Entry = { text: string; path: number[]; extra?: string }
   const entries: Entry[] = []
   const pushKept = (a: number): void => {
-    for (const s of after.get(a) ?? []) entries.push({ text: read[s].text, path: read[s].path })
+    for (const s of after.get(a) ?? [])
+      entries.push({
+        text: read[s].text,
+        path: read[s].path,
+        ...(gone.has(s) ? { extra: `when ${ctx!.neg}` } : {})
+      })
   }
   pushKept(-1)
   let lastPath: number[] = []
+  /** La riga in alto del blocco (es. `automation`) è nuova dentro il caso: le sue righe la seguono */
+  let headNew = false
   next.forEach((l, i) => {
     if (!l.trim()) {
       entries.push({ text: '', path: lastPath })
@@ -498,6 +527,18 @@ export function mergeEdited(
       // «Solo se…»: null = tra le comuni, un testo = la riga `when` da usare
       path = []
       if (wanted) extra = wanted
+      headNew = false
+    } else if (ctx && !inCtx(path)) {
+      const top = own(l) === 0
+      const fresh = s === undefined
+      const changed = !fresh && key(l) !== key(comp.get(s!)!.text)
+      if (top) headNew = fresh
+      if (fresh && (top || headNew)) extra = `when ${ctx.cond}`
+      else if (changed && top && !(next[i + 1] && own(next[i + 1]) > 0 && next[i + 1].trim())) {
+        // la riga di prima per gli altri casi, quella nuova solo in questo
+        entries.push({ text: read[s!].text, path, extra: `when ${ctx.neg}` })
+        extra = `when ${ctx.cond}`
+      }
     }
     // una riga che l'editor non ha cambiato torna com'era scritta, coi calcoli; una cambiata
     // riprende i calcoli il cui valore è rimasto
