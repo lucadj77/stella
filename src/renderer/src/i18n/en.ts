@@ -1101,7 +1101,7 @@ export const en = {
   'prop.lineHeight': 'Line height',
   'prop.features': 'OpenType features',
   'prop.featuresHint':
-    'Extra glyphs the font may have, separated by spaces: lnum = numbers all the same height, tnum = numbers all the same width, onum = old-style numbers, smcp = small capitals, swsh = swashes, -liga = no ligatures. A font without them stays as it is.',
+    'Extra glyphs the font may have, separated by spaces: lnum = numbers all the same height, tnum = numbers all the same width, onum = old-style numbers, smcp = small capitals, swsh = swashes, -liga = no ligatures. A font without them stays as it is, except small caps, which are simulated.',
   'prop.featuresBad': 'Not a feature: {list} (four letters or digits, like lnum or ss01)',
   'prop.letterSpacing': 'Letter spacing',
   'prop.paragraphSpacing': 'Paragraph spacing',

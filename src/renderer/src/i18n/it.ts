@@ -1116,7 +1116,7 @@ export const it: Record<MessageKey, string> = {
   'prop.lineHeight': 'Interlinea',
   'prop.features': 'Caratteristiche OpenType',
   'prop.featuresHint':
-    "Glifi in più che il carattere può avere, separati da spazi: lnum = cifre tutte alte uguali, tnum = cifre tutte larghe uguali, onum = cifre in stile antico, smcp = maiuscoletto, swsh = lettere ornate, -liga = niente legature. Un carattere che non le ha resta com'è.",
+    "Glifi in più che il carattere può avere, separati da spazi: lnum = cifre tutte alte uguali, tnum = cifre tutte larghe uguali, onum = cifre in stile antico, smcp = maiuscoletto, swsh = lettere ornate, -liga = niente legature. Un carattere che non le ha resta com'è, tranne il maiuscoletto, che si simula.",
   'prop.featuresBad':
     'Non è una caratteristica: {list} (quattro lettere o cifre, come lnum o ss01)',
   'prop.letterSpacing': 'Spaziatura lettere',
