@@ -1092,6 +1092,17 @@ export const videos = [
     },
     minutes: 17,
     url: { it: 'https://www.youtube.com/watch?v=ntlneZJe0nc', en: 'https://www.youtube.com/watch?v=htq2Jmv_DII' }
+  },
+  {
+    n: 39,
+    it: 'Le varianti',
+    en: 'Variants',
+    about: {
+      it: 'Un solo tavolo per Bottega con due giocatori e con quattro varianti: durata, eventi, commissioni segrete e maestri.',
+      en: 'One Workshop table for two players and four variants: length, events, secret commissions and masters.'
+    },
+    minutes: 11,
+    url: { it: 'https://www.youtube.com/watch?v=tMoZ-mbDaow', en: 'https://www.youtube.com/watch?v=8tcXUw3sEEA' }
   }
 ]
 
@@ -1102,7 +1113,7 @@ export const videoGroups = {
   components: [7, 8, 11, 16],
   text: [4, 13],
   data: [10, 12],
-  play: [35, 36, 37, 38],
+  play: [35, 36, 37, 38, 39],
   table: [9, 3, 19, 34, 5],
   tools: [6, 17, 18],
   deep: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
