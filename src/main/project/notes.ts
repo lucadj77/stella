@@ -37,6 +37,14 @@ const TABLES: Kind = {
   invalid: 'document.invalidName',
   exists: 'document.exists'
 }
+/** I profili dei bot del tavolo: tables/bot/<nome>.bot */
+const BOTS: Kind = {
+  dir: `${TABLES_DIR}/bot`,
+  ext: '.bot',
+  deleted: '.bot',
+  invalid: 'document.invalidName',
+  exists: 'document.exists'
+}
 const DOCUMENTS: Kind = {
   dir: DOCUMENTS_DIR,
   ext: '.md',
@@ -122,3 +130,13 @@ export const saveTable = (
 ): Promise<void> => save(folder, TABLES, name, text, oldName)
 export const trashTable = (folder: string, name: string): Promise<void> =>
   trash(folder, TABLES, name)
+
+/** Profili dei bot in tables/bot/*.bot */
+export const readBots = (folder: string): Promise<ProjectNote[]> => readAll(folder, BOTS)
+export const saveBot = (
+  folder: string,
+  name: string,
+  text: string,
+  oldName?: string
+): Promise<void> => save(folder, BOTS, name, text, oldName)
+export const trashBot = (folder: string, name: string): Promise<void> => trash(folder, BOTS, name)

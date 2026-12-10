@@ -67,6 +67,8 @@ export interface TableSupply {
   label: string
   /** I pezzi lasciati sopra ci tornano da soli (stack=yes) */
   stack?: boolean
+  /** `name=`: come le automazioni e i bot la richiamano (`@riserva`) */
+  name?: string
 }
 
 /**
@@ -902,6 +904,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
           s.on = kv[2].slice(1)
           placed = true
         } else if (kv?.[1].toLowerCase() === 'count' && /^\d+$/.test(kv[2])) s.count = Number(kv[2])
+        else if (kv?.[1].toLowerCase() === 'name' && /^[\p{L}\p{N}_-]+$/u.test(kv[2]))
+          s.name = kv[2]
         else if (kv?.[1].toLowerCase() === 'stack' && /^(yes|no)$/i.test(kv[2])) {
           if (kv[2].toLowerCase() === 'yes') s.stack = true
         } else return bad()
@@ -1256,7 +1260,7 @@ function areaLines(
     put(
       'supply',
       si,
-      `supply ${pieceRef(s.card)} ${where}${s.count !== null ? ` count=${s.count}` : ''}${s.stack ? ' stack=yes' : ''}${quoted(s.label)}`
+      `supply ${pieceRef(s.card)} ${where}${s.count !== null ? ` count=${s.count}` : ''}${s.stack ? ' stack=yes' : ''}${s.name ? ` name=${s.name}` : ''}${quoted(s.label)}`
     )
   })
   a.bags.forEach((b, bi) => {

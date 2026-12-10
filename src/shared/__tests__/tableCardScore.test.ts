@@ -156,4 +156,30 @@ describe('card score', () => {
     // con self la riga 2 conta anche la produzione stessa: 3 film (lo sponsor non è un film)
     expect(pts.get(pieces[1].id)?.value).toBe(3)
   })
+
+  it('in a corner the line is the one with the other cards, not the edge with the sponsors', () => {
+    const pieces = [
+      at('sponsor', 1, 1, 4), // angolo in alto a destra: la riga 1 ha solo sponsor
+      at('sponsor', 1, 1, 3),
+      at('sponsor', 1, 1, 2),
+      at('produzioni', 1, 2, 4),
+      at('produzioni', 1, 3, 4),
+      at('produzioni', 2, 4, 4),
+      at('sponsor', 1, 4, 1), // angolo in basso a sinistra: la colonna 1 ha solo sponsor
+      at('sponsor', 1, 3, 1),
+      at('produzioni', 1, 4, 2),
+      at('produzioni', 2, 4, 3)
+    ]
+    const s: TableState = { nextId: 99, pieces }
+    const rules = [
+      parseCardScoreLine(
+        'card score "Sponsor" set=sponsor template=A+B =COUNT(line, fmt={card.a}) + COUNT(line, fmt={card.b})'
+      )!
+    ]
+    const pts = cardPoints(rules, s, world, 2)
+    expect(pts.get(pieces[0].id)?.value).toBe(3) // film, film, serie in colonna 4
+    // riga 4: produzioni 4,2 film, 4,3 serie e 4,4 serie (la stessa di sopra)
+    expect(pts.get(pieces[6].id)?.value).toBe(3)
+  })
 })
+

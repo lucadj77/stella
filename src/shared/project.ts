@@ -145,6 +145,8 @@ export interface LoadedProject {
   documents?: ProjectNote[]
   /** I tavoli di gioco (tables/*.table): lo schema del tavolo, una riga per elemento */
   tables?: ProjectNote[]
+  /** I profili dei bot del tavolo (tables/bot/*.bot): le regole con cui gioca un posto */
+  bots?: ProjectNote[]
   /** Riassunti dei playtest registrati, da playtest/*.md, dal più recente */
   playtests?: ProjectNote[]
   /** Cosa toglie dal file dati il primo salvataggio dei dati (solo .xlsx) */

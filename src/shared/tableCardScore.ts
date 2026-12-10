@@ -205,12 +205,34 @@ function groupsOf(
     // la fila: dal bordo verso l'interno, dalla casella più vicina
     const edgeR = r === 1 || r === rows
     const edgeC = c === 1 || c === cols
-    const dir = rule.line ?? (edgeR && !edgeC ? 'col' : edgeC && !edgeR ? 'row' : undefined)
+    const colLine = (): [number, number][] =>
+      (r === rows && rows > 1 ? range(r - 1, 1) : range(r + 1, rows)).map((k) => [k, c])
+    const rowLine = (): [number, number][] =>
+      (c === cols && cols > 1 ? range(c - 1, 1) : range(c + 1, cols)).map((k) => [r, k])
+    let dir = rule.line ?? (edgeR && !edgeC ? 'col' : edgeC && !edgeR ? 'row' : undefined)
+    // in un angolo le file sono due: vale quella con più componenti di un altro set (quella che il
+    // componente guarda), non quella lungo il bordo con quelli come lui
+    if (!dir && edgeR && edgeC) {
+      const set = p.cards[p.cards.length - 1]?.set
+      const others = (pos: [number, number][]): number =>
+        list(pos).filter((x) => x.cards[x.cards.length - 1]?.set !== set).length
+      const same = (pos: [number, number][]): number => list(pos).length - others(pos)
+      const oc = others(colLine())
+      const or = others(rowLine())
+      dir =
+        oc !== or
+          ? oc > or
+            ? 'col'
+            : 'row'
+          : same(colLine()) !== same(rowLine())
+            ? same(colLine()) < same(rowLine())
+              ? 'col'
+              : 'row'
+            : undefined
+    }
     let line: [number, number][] = []
-    if (dir === 'col')
-      line = (r === rows && rows > 1 ? range(r - 1, 1) : range(r + 1, rows)).map((k) => [k, c])
-    else if (dir === 'row')
-      line = (c === cols && cols > 1 ? range(c - 1, 1) : range(c + 1, cols)).map((k) => [r, k])
+    if (dir === 'col') line = colLine()
+    else if (dir === 'row') line = rowLine()
     put('line', list(line), [p, ...list(line)])
     const near = (d: [number, number][]): TablePiece[] =>
       list(d.map(([dr, dc]) => [r + dr, c + dc]))
@@ -374,4 +396,94 @@ export function cardTotals(
   for (const pt of points.values())
     if (pt.seat !== null && pt.seat < players) out.get(pt.label)![pt.seat] += pt.value
   return out
+}
+
+/** Dove sta ogni componente nelle griglie: per i gruppi (line, row…) fuori dai punti dei componenti */
+export interface CellIndex {
+  byPos: Map<string, TablePiece>
+  cellOf: Map<TablePiece, CardCell>
+}
+
+/** Le caselle occupate del tavolo in quello stato */
+export function cellIndex(s: TableState, world: CardScoreWorld): CellIndex {
+  const byPos = new Map<string, TablePiece>()
+  const cellOf = new Map<TablePiece, CardCell>()
+  for (const [cell, p] of occupants(s, world.cells())) {
+    byPos.set(`${cell.grid}|${cell.seat}|${cell.r},${cell.c}`, p)
+    cellOf.set(p, cell)
+  }
+  return { byPos, cellOf }
+}
+
+/** I componenti che occupano le caselle di una griglia (del posto o comune) */
+export function gridLines(
+  s: TableState,
+  world: CardScoreWorld,
+  grid: string,
+  seat: number | null
+): TablePiece[][] {
+  const all = world.cells().filter((c) => c.grid.toLowerCase() === grid.toLowerCase())
+  const own = all.filter((c) => c.seat === seat)
+  const cells = own.length ? own : all.filter((c) => c.seat === null)
+  if (!cells.length) return []
+  const occ = occupants(s, cells)
+  const rows = new Map<number, TablePiece[]>()
+  const cols = new Map<number, TablePiece[]>()
+  for (const c of [...cells].sort((a, b) => a.r - b.r || a.c - b.c)) {
+    const p = occ.get(c)
+    if (!p) continue
+    rows.set(c.r, [...(rows.get(c.r) ?? []), p])
+    cols.set(c.c, [...(cols.get(c.c) ?? []), p])
+  }
+  return [...rows.values(), ...cols.values()]
+}
+
+/**
+ * Una formula calcolata su un componente, come nei punti dei componenti: i gruppi intorno a lui
+ * (line, row, on…, o quelli dati), `{card.<campo>}` del componente e `{piece.<campo>}` di un altro
+ * pezzo (quello che si sta spostando); NaN se non si calcola
+ */
+export function componentValue(
+  formula: string,
+  s: TableState,
+  world: CardScoreWorld,
+  p: TablePiece,
+  seat: number,
+  opts: {
+    players: number
+    index?: CellIndex
+    groups?: Record<string, TablePiece[]>
+    other?: TableCard
+    fields?: Record<string, string>
+  }
+): number {
+  const index = opts.index ?? cellIndex(s, world)
+  const card = p.cards[p.cards.length - 1]
+  const fieldOf = (c: TableCard | undefined, name: string): string =>
+    c ? fieldValue(world.field(c, name.trim())) : ''
+  const fields: Record<string, string> = {
+    round: String(s.turn?.round ?? 0),
+    players: String(opts.players),
+    seat: String(seat + 1),
+    ...opts.fields
+  }
+  for (const m of formula.matchAll(/\{(card|piece)\.([^{}]+)\}/g))
+    fields[`${m[1]}.${m[2]}`] = fieldOf(m[1] === 'card' ? card : opts.other, m[2])
+  const rule: TableCardScore = { label: '', filters: {}, formula }
+  const groups = opts.groups ?? groupsOf(s, p, index.cellOf.get(p), index.byPos, rule)
+  const ctx: TermContext = {
+    groups,
+    value: (v) =>
+      v.replace(/\{(card|piece)\.([^{}]+)\}/g, (_, k: string, n: string) =>
+        fieldOf(k === 'card' ? card : opts.other, n)
+      ),
+    fields
+  }
+  const errors: string[] = []
+  const text = tableTerms(formula.replace(/^\s*=/, ''), s, world, seat, errors, ctx)
+  if (errors.length) return NaN
+  const r = evaluateFormula(`=${text}`, fields)
+  if (r.error) return NaN
+  const n = Number(r.value)
+  return Number.isFinite(n) ? n : NaN
 }

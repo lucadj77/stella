@@ -139,6 +139,8 @@ export interface PlaytestAction {
   value?: string
   /** Fatta da un'automazione del tavolo: il suo nome (allora player è vuoto) */
   auto?: string
+  /** Fatta da un bot del tavolo: la regola del suo profilo che l'ha decisa */
+  bot?: string
   text: string
 }
 

@@ -24,6 +24,10 @@ interface Props {
   seatName: (seat: number) => string
   seatColor: (seat: number) => string
   onAct: (op: TurnOp) => void
+  /** I bot al tavolo (per l'host): fermarli, farli ripartire, una mossa sola */
+  bots?: { paused: boolean; onToggle: () => void; onStep: () => void }
+  /** Prima dell'inizio: apre la scelta di chi gioca ogni posto (persona o bot) */
+  onPlayers?: () => void
 }
 
 /** Un colore chiaro, su cui serve una scritta scura */
@@ -42,7 +46,9 @@ export default function TurnBar({
   disabled,
   seatName,
   seatColor,
-  onAct
+  onAct,
+  bots,
+  onPlayers
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const phases = flowPhases(flow)
@@ -83,6 +89,11 @@ export default function TurnBar({
               ))}
             </select>
           </label>
+        )}
+        {onPlayers && (
+          <button type="button" title={t('table.bot.playersHint')} onClick={onPlayers}>
+            {t('table.bot.players')}
+          </button>
         )}
         <button
           className="primary"
@@ -177,6 +188,22 @@ export default function TurnBar({
               <TableIcon n="pass" />
               <span className="table-btn-label">{t('table.turn.pass')}</span>
             </button>
+          )}
+          {bots && !disabled && (
+            <span className="table-turn-bots">
+              <button
+                aria-pressed={bots.paused}
+                onClick={bots.onToggle}
+                title={t(bots.paused ? 'table.bot.resumeHint' : 'table.bot.pauseHint')}
+              >
+                {t(bots.paused ? 'table.bot.resume' : 'table.bot.pause')}
+              </button>
+              {bots.paused && (
+                <button onClick={bots.onStep} title={t('table.bot.stepHint')}>
+                  {t('table.bot.step')}
+                </button>
+              )}
+            </span>
           )}
         </>
       )}

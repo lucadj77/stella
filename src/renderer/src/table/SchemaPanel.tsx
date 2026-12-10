@@ -19,12 +19,22 @@ import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table
 import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid'
 import { draft, elementObject, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 import { parseWhenLine, validCondition, type TableVariant } from '../../../shared/tableVariants'
+import BotPanel from './BotPanel'
 import FlowPanel from './FlowPanel'
 import type { TableCardScore } from '../../../shared/tableCardScore'
 import type { PreviewPoint } from './CardScoreAssistant'
 
 /** Le schede del pannello Modifica schema */
-const PANEL_TABS = ['element', 'areas', 'summary', 'turns', 'autos', 'scores', 'table'] as const
+const PANEL_TABS = [
+  'element',
+  'areas',
+  'summary',
+  'turns',
+  'autos',
+  'scores',
+  'bots',
+  'table'
+] as const
 type PanelTab = (typeof PANEL_TABS)[number]
 
 // Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
@@ -613,7 +623,8 @@ export default function SchemaPanel({
   onChange,
   onArea,
   onSelect,
-  onCells
+  onCells,
+  bots
 }: {
   schema: TableSchema
   /** L'area dove vanno gli elementi nuovi */
@@ -634,12 +645,21 @@ export default function SchemaPanel({
   onArea(i: number): void
   onSelect(r: ElementRef | null): void
   onCells(c: { row: number; col: number }[]): void
+  /** I profili dei bot del progetto, per la scheda Bot */
+  bots?: {
+    table: string
+    list: { name: string; text: string }[]
+    onSave(name: string, text: string, oldName?: string): Promise<void>
+    onDelete(name: string): Promise<void>
+    /** Il profilo da mostrare all'apertura (da Gestisci il progetto) */
+    initial?: string
+  }
 }): React.JSX.Element {
   const { t } = useI18n()
   const setNames = sets.map((s) => s.name)
   const [lineError, setLineError] = useState(false)
   /** La scheda del pannello: una parte alla volta */
-  const [tab, setTab] = useState<PanelTab>('element')
+  const [tab, setTab] = useState<PanelTab>(() => (bots?.initial ? 'bots' : 'element'))
   // un elemento scelto sul tavolo porta alla sua scheda
   const [seenSel, setSeenSel] = useState(selected)
   if (seenSel !== selected) {
@@ -2251,7 +2271,9 @@ export default function SchemaPanel({
         ? (schema.automations?.length ?? 0)
         : k === 'scores'
           ? (schema.scores?.length ?? 0)
-          : 0
+          : k === 'bots'
+            ? (bots?.list.length ?? 0)
+            : 0
   return (
     <div className="table-edit-panel">
       {schema.bad.length > 0 && (
@@ -2280,6 +2302,25 @@ export default function SchemaPanel({
       )}
       {tab === 'areas' && areasPart}
       {tab === 'table' && tablePart}
+      {tab === 'bots' && bots && (
+        <BotPanel
+          schema={schema}
+          table={bots.table}
+          bots={bots.list}
+          onSave={bots.onSave}
+          onDelete={bots.onDelete}
+          initial={bots.initial}
+          fields={[
+            ...new Set([
+              ...Object.values(fields).flat(),
+              ...sets.flatMap((x) =>
+                (x.data?.headers ?? []).filter((h) => h.trim() && h !== 'amount')
+              )
+            ])
+          ]}
+          buttons={[...new Set(schema.areas.flatMap((a) => (a.buttons ?? []).map((b) => b.label)))]}
+        />
+      )}
       {(tab === 'turns' || tab === 'autos' || tab === 'scores' || tab === 'summary') && (
         <FlowPanel
           part={tab}

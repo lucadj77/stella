@@ -287,6 +287,19 @@ describe('writeTableSchema', () => {
   })
 })
 
+describe('named supplies', () => {
+  it('reads and writes name= on a supply', () => {
+    const p = parse(
+      'area common "T"\nsupply meeple/tipo=comico 10,20 count=9 name=riserva-comico "Comico"'
+    )
+    expect(p.bad).toEqual([])
+    const s = p.areas[0].supplies[0]
+    expect(s).toMatchObject({ name: 'riserva-comico', count: 9, label: 'Comico' })
+    const text = schemaSource(p)
+    expect(text).toContain('count=9 name=riserva-comico "Comico"')
+  })
+})
+
 describe('dice, counters and generic pieces in the schema', () => {
   it('reads piece, die, counter and generic supplies', () => {
     const p = parse(

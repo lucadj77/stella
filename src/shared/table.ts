@@ -280,6 +280,11 @@ export type TableAction = ActionHead &
         steps: TableActionBody[]
         /** Fatta partire da un pulsante (si annulla da sola, non con la mossa prima) */
         button?: boolean
+        /**
+         * Le mosse di un bot (`name` è il suo posto): la regola del profilo che le ha decise. Nel log
+         * sono mosse del giocatore, la regola va solo nel registro .jsonl
+         */
+        bot?: string
         messages?: string[]
         logs?: string[]
       }

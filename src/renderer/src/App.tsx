@@ -3,6 +3,9 @@ import AiToolsDialog from './components/AiToolsDialog'
 import Menu, { type MenuItem } from './components/Menu'
 import { useContextMenu } from './components/useContextMenu'
 import { findUsages } from '../../shared/model/usages'
+import { botFits, parseBot } from '../../shared/tableBot'
+import { newBotText } from '../../shared/botEdit'
+import { tableFileSchema } from '../../shared/tableCheck'
 import type { UsagesNav } from './components/UsagesSection'
 import AgentLockOverlay from './components/AgentLockOverlay'
 import HelpDialog from './components/HelpDialog'
@@ -557,8 +560,11 @@ function App(): React.JSX.Element {
   const [tableOpen, setTableOpen] = useState(false)
   /** Il tavolo da aprire, scelto nella colonna a sinistra */
   const [tableStart, setTableStart] = useState<string | null>(null)
+  /** Il profilo di bot da aprire in Prepara il tavolo › Bot, insieme al tavolo */
+  const [botStart, setBotStart] = useState<string | null>(null)
   const openTable = (name: string | null): void => {
     setTableStart(name)
+    setBotStart(null)
     setTableOpen(true)
   }
   useEffect(() => {
@@ -1692,6 +1698,80 @@ function App(): React.JSX.Element {
       onClick: () =>
         void confirmKey(t, 'tables.deleteConfirm', { name }, { danger: true }).then((ok) => {
           if (ok) void tables.remove(name)
+        })
+    }
+  ]
+  /** I profili dei bot riletti dal disco, dopo una modifica fatta da qui */
+  const refreshBots = async (): Promise<void> => {
+    const bots = await window.api.listBots()
+    setProject((p) => p && { ...p, bots })
+  }
+  /** Apre un profilo su un tavolo che lo usa (il primo), in Prepara il tavolo › Bot */
+  const openBot = (name: string): void => {
+    const tablesList = project?.tables ?? []
+    const bot = project?.bots?.find((b) => b.name === name)
+    if (!tablesList.length || !bot) {
+      setError(msg('manage.bots.noTable'))
+      return
+    }
+    const profile = parseBot(bot.text, name)
+    const table = tablesList.find((x) => botFits(profile, x.name)) ?? tablesList[0]
+    setTableStart(table.name)
+    setBotStart(name)
+    setTableOpen(true)
+  }
+  const freeBotName = (base: string): string => {
+    const taken = new Set((project?.bots ?? []).map((b) => b.name.toLowerCase()))
+    if (!taken.has(base.toLowerCase())) return base
+    let n = 2
+    while (taken.has(`${base} ${n}`.toLowerCase())) n++
+    return `${base} ${n}`
+  }
+  const newBot = async (): Promise<void> => {
+    const taken = new Set((project?.bots ?? []).map((b) => b.name.toLowerCase()))
+    let n = 1
+    while (taken.has(t('table.botEdit.newName', { n }).toLowerCase())) n++
+    const name = t('table.botEdit.newName', { n })
+    try {
+      const first = project?.tables?.[0]
+      const steps = first
+        ? [...new Set((tableFileSchema(first.text).flow?.phases ?? []).flatMap((p) => p.steps))]
+        : []
+      await window.api.saveBot(
+        name,
+        newBotText(
+          name,
+          first?.name ?? '',
+          [t('table.botEdit.newComment')],
+          steps.map((s) => ({ name: s, comment: t('table.botEdit.stepComment', { step: s }) }))
+        )
+      )
+      await refreshBots()
+    } catch (e) {
+      setError(messageFromError(e))
+      return
+    }
+    openBot(name)
+  }
+  const botMenu = (name: string): MenuItem[] => [
+    { label: t('manage.bots.open'), onClick: () => openBot(name) },
+    {
+      label: t('sidebar.duplicate'),
+      onClick: () => {
+        const text = project?.bots?.find((b) => b.name === name)?.text ?? ''
+        void window.api
+          .saveBot(freeBotName(name), text)
+          .then(refreshBots, (e) => setError(messageFromError(e)))
+      }
+    },
+    'sep',
+    {
+      label: t('sidebar.delete'),
+      danger: true,
+      onClick: () =>
+        void confirmKey(t, 'manage.bots.deleteConfirm', { name }, { danger: true }).then((ok) => {
+          if (ok)
+            void window.api.deleteBot(name).then(refreshBots, (e) => setError(messageFromError(e)))
         })
     }
   ]
@@ -3932,6 +4012,26 @@ function App(): React.JSX.Element {
       setViewingPlaytest(name)
     },
     playtestMenu,
+    openBot: (name) => {
+      setManaging(null)
+      openBot(name)
+    },
+    botMenu: (name) =>
+      botMenu(name).map((m, k) =>
+        k === 0 && m !== 'sep'
+          ? {
+              ...m,
+              onClick: () => {
+                setManaging(null)
+                m.onClick()
+              }
+            }
+          : m
+      ),
+    newBot: () => {
+      setManaging(null)
+      void newBot()
+    },
     setMenu,
     templateMenu,
     documentMenu,
@@ -4319,6 +4419,7 @@ function App(): React.JSX.Element {
                             project={project}
                             onClose={() => setTableOpen(false)}
                             initialTable={tableStart}
+                            initialBot={botStart}
                             onCreateTable={(text) => tables.restore(t('tables.newName'), text)}
                             onSaveTable={(name, text) => {
                               tables.change(name, text)

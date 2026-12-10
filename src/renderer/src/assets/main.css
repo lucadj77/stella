@@ -11452,6 +11452,28 @@ button.wide {
   color: var(--tk-cm);
   font-style: italic;
 }
+.table-code-edit > .table-code-text {
+  padding-left: calc(12px + 3.2em);
+}
+.table-code-colors .code-line {
+  display: block;
+  position: relative;
+}
+.table-code-colors .code-line::before {
+  content: attr(data-n);
+  position: absolute;
+  left: -3.2em;
+  width: 2.6em;
+  text-align: right;
+  color: var(--tk-cm);
+  font-style: normal;
+  font-weight: normal;
+  user-select: none;
+}
+.table-code-colors .bad-line::before {
+  color: var(--danger, #c62828);
+  font-weight: 600;
+}
 .table-code-colors .bad-line {
   background: color-mix(in srgb, #e53935 18%, transparent);
 }
@@ -12732,6 +12754,89 @@ button.wide {
 .table-panes {
   position: relative;
 }
+.dialog-backdrop.table-sim-backdrop {
+  /* sopra il tavolo di gioco */
+  z-index: 1500;
+}
+.table-sim {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 440px;
+  max-width: 640px;
+}
+.table-sim-seat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.table-sim-progress {
+  width: 100%;
+}
+.table-sim-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.table-sim-table th,
+.table-sim-table td {
+  text-align: left;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.table-sim-stuck {
+  color: var(--danger, #c0392b);
+}
+.table-bot-ask {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 260px;
+  max-width: min(360px, calc(100% - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+}
+.table-bot-ask-title {
+  font-weight: 600;
+}
+.table-bot-ask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 40vh;
+  overflow: auto;
+}
+.table-bot-ask-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.table-bot-ask-list label.on {
+  background: color-mix(in srgb, var(--accent, #2f6fde) 14%, transparent);
+}
+.table-bot-ask-detail {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+  white-space: normal;
+  word-break: break-word;
+}
+.table-bot-ask-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 .table-view-box {
   position: absolute;
   right: 12px;
@@ -13491,4 +13596,148 @@ body:has(.table-view) #root > * {
   margin: 4px 0 0;
   max-height: 160px;
   overflow: auto;
+}
+
+/* la scheda Bot di Prepara il tavolo */
+.table-bot-move {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.table-bot-part {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.table-bot-part > .muted {
+  min-width: 64px;
+  padding-top: 4px;
+}
+.table-bot-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.table-bot-side input {
+  min-width: 90px;
+  flex: 1;
+}
+.table-bot-crit {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+.table-bot-line {
+  font-size: 11px;
+  opacity: 0.7;
+  word-break: break-word;
+}
+.table-bot-say {
+  display: block;
+  margin-top: 3px;
+  font-weight: normal;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.table-bot-recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid var(--accent, #2a6df4);
+  border-radius: 6px;
+}
+.table-bot-recipe > label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.table-bot-group {
+  flex: 1;
+  border-left: 3px solid var(--border);
+  padding-left: 8px;
+}
+.table-bot-rule .table-flow-lines > li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.table-bot-else {
+  align-self: flex-start;
+}
+.table-bot-code {
+  position: relative;
+  height: 60vh;
+  display: flex;
+}
+.table-bot-panel .table-edit-row {
+  flex-wrap: wrap;
+}
+.table-bot-panel input,
+.table-bot-panel select {
+  min-width: 0;
+  max-width: 100%;
+}
+.table-bot-panel button {
+  white-space: nowrap;
+}
+.table-bot-panel label:not(.table-edit-check) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 100%;
+}
+.table-bot-panel .table-edit-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 100%;
+}
+.table-bot-panel .table-bot-side > input {
+  flex: 1 1 80px;
+}
+.table-bot-panel .table-bot-side > select {
+  flex: 1 1 100px;
+}
+.table-bot-panel .table-bot-crit {
+  display: flex;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.table-bot-panel .table-bot-crit > input {
+  min-width: 0;
+}
+.table-bot-panel .table-bot-crit > input {
+  flex: 1;
+}
+.table-bot-panel label:not(.table-edit-check) {
+  text-align: left;
+  align-items: stretch;
+}
+.table-bot-panel label:not(.table-edit-check) > input {
+  flex: none;
+}
+.table-bot-panel .table-bot-part {
+  flex-direction: column;
+  gap: 2px;
+}
+.table-bot-panel .table-bot-side {
+  width: 100%;
+}
+.table-bot-panel .table-flow-lines {
+  padding-left: 0;
+  list-style: none;
+}
+.table-bot-panel .table-bot-rule .table-flow-lines > li > :first-child {
+  flex: 1;
+  min-width: 0;
 }

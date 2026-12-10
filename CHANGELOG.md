@@ -4,6 +4,38 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0-beta.12
+
+### English
+
+#### New
+
+- **Bots on the game table**: a seat can be played by a bot. Each bot is a profile in `tables/bot/<name>.bot`, with rules that say which pieces to take, play, move, flip or discard, with criteria such as the highest or lowest value, a calculation or the best cell for its score (see the project format). Choose the profile in **Game › Names and colors**, or for a **Bot** seat online. The bot sees only what its seat sees; **Pause bots** and **One move** in the turn bar stop it and advance it one move at a time. With `confirm` it shows its move with arrows and waits for **Confirm**; with `pick=choose` the person at the table picks among its possible moves, each line of an `either` or `cycle` included. **Players and bots…**, next to **Start the game**, chooses who plays each seat.
+- **Points per component**: in a corner of the grid, `line` is the row or column with the components of other sets (the one the card points at), not the edge with cards like it: corner sponsors no longer score 0.
+- **Bot-only games**: **Game › Bot-only games…** plays many games between bots in memory and shows wins by seat and by turn order, average, lowest and highest scores, rounds, games that stopped and rules used; the report can be saved in Playtests.
+- **Bots**: a move that finds nothing to do stops its rule, so a bot no longer pays for a card it could not flip; several stars on the same card sit side by side instead of on top of each other.
+- **Game table**: a piece much smaller than a grid cell (a star, a marker) stays where you drop it instead of snapping to the centre of the cell.
+- **Bots**: a much smaller piece (a star, a marker) doesn't take up a grid cell: the bot can play a card there, and the piece stays on top of the card.
+- `stella check` also checks the game tables (lines it doesn't understand, sets that don't exist) and the bot profiles (lines it doesn't understand, and tables, steps, places and buttons that don't exist).
+- **Game table**: a `supply` line takes `name=`, so automations and bots can take from it (`@<name>`).
+- **Game table code**: line numbers on the left of the editor.
+- **Bot editor**: the **Bots** tab in **Prepare the table** writes a profile without code: its options, rules with conditions, moves with where from, filters, criteria and destination, groups of alternatives, and the code with line numbers. **Manage the project › Bots** lists the profiles to open, create, duplicate or delete. A new profile already has one rule for each step of the turn, each rule is summed up in a sentence, and **+ Ready move…** adds the most common moves (take the highest or lowest, play, discard down to, flip, press, pass) asking only what they need.
+
+### Italiano
+
+#### Novità
+
+- **Bot sul tavolo di gioco**: un posto può essere giocato da un bot. Ogni bot è un profilo in `tables/bot/<nome>.bot`, con regole che dicono quali pezzi prendere, giocare, spostare, girare o scartare, con criteri come il valore più alto o più basso, un calcolo o la casella migliore per il suo punteggio (vedi il formato del progetto). Il profilo si sceglie in **Partita › Nomi e colori**, o per un posto **Bot** in rete. Il bot vede solo quello che vede il suo posto; **Ferma i bot** e **Una mossa** nella barra del turno lo fermano e lo fanno avanzare una mossa alla volta. Con `confirm` mostra la sua mossa con delle frecce e aspetta **Conferma**; con `pick=choose` chi sta al tavolo sceglie fra le sue mosse possibili, anche fra le righe di un `either` o di un `cycle`. **Giocatori e bot…**, accanto a **Inizia la partita**, sceglie chi gioca ogni posto.
+- **Punti per componente**: in un angolo della griglia `line` è la riga o la colonna con i componenti di altri set (quella verso cui guarda la carta), non il bordo con le carte come lei: gli sponsor negli angoli non valgono più 0.
+- **Partite fra bot**: **Partita › Partite fra bot…** gioca in memoria tante partite fra bot e mostra le vittorie per posto e per ordine di turno, il punteggio medio, minimo e massimo, i giri, le partite che si sono fermate e le regole usate; il resoconto si può salvare nei Playtest.
+- **Bot**: una mossa che non trova niente da fare ferma la sua regola, così un bot non paga più una carta che non è riuscito a girare; più star sulla stessa carta stanno affiancate invece che una sopra l'altra.
+- **Tavolo di gioco**: un pezzo molto più piccolo di una casella della griglia (una star, un segnalino) resta dove lo lasci invece di agganciarsi al centro della casella.
+- **Bot**: un pezzo molto più piccolo (una star, un segnalino) non occupa una casella della griglia: il bot ci può giocare una carta, e il pezzo resta sopra la carta.
+- `stella check` controlla anche i tavoli di gioco (righe che non capisce, set che non esistono) e i profili dei bot (righe che non capisce, e tavoli, passi, posti e pulsanti che non esistono).
+- **Tavolo di gioco**: una riga `supply` accetta `name=`, così automazioni e bot possono prendere da quella riserva (`@<nome>`).
+- **Codice del tavolo**: i numeri di riga a sinistra dell'editor.
+- **Editor dei bot**: la scheda **Bot** di **Prepara il tavolo** scrive un profilo senza codice: le sue opzioni, le regole con le condizioni, le mosse con provenienza, filtri, criteri e destinazione, i gruppi di alternative, e il codice con i numeri di riga. **Gestisci il progetto › Bot** elenca i profili da aprire, creare, duplicare o eliminare. Un profilo nuovo ha già una regola per ogni passo del turno, ogni regola è riassunta in una frase e **+ Mossa pronta…** aggiunge le mosse più comuni (prendere la più alta o la più bassa, giocare, scartare fino a, girare, premere, passare) chiedendo solo quello che serve.
+
 ## 1.16.0-beta.11
 
 ### English

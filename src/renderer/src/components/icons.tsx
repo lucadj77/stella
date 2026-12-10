@@ -191,6 +191,15 @@ export function TablesIcon(): React.JSX.Element {
   )
 }
 
+/** Bot del tavolo: una testina di robot con l'antenna */
+export function BotsIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <path d="M3.5 5.5h9v7h-9zM8 5.5v-3M6 8.5h.01M10 8.5h.01M6.5 10.5h3M1.5 8v2M14.5 8v2" />
+    </Outline>
+  )
+}
+
 /** Riduce il pannello a icone, o lo riapre: un pannello con la colonna laterale */
 export function PanelIcon(): React.JSX.Element {
   return (

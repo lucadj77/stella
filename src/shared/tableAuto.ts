@@ -431,6 +431,8 @@ export interface AutoBox {
   rotate: number
   /** La faccia che la casella vuole (fill), se la dice */
   faceUp?: boolean
+  /** Le regole della casella: accetta questa carta? (manca = tutte) */
+  ok?: (card: TableCard) => boolean
 }
 
 /** Un posto nominato dello schema, per il posto di un giocatore */

@@ -3,7 +3,8 @@ import { codeTokens } from './codeTokens'
 
 /**
  * L'editor del codice del tavolo con i colori della sintassi: un textarea trasparente sopra un
- * <pre> colorato con lo stesso testo, che scorre con lui
+ * <pre> colorato con lo stesso testo, che scorre con lui. I numeri di riga stanno nel margine a
+ * sinistra del <pre>, uno per riga del file anche quando va a capo
  */
 
 export default function CodeText({
@@ -24,7 +25,11 @@ export default function CodeText({
     <div className="table-code-edit">
       <pre ref={pre} className="table-code-text table-code-colors" aria-hidden="true">
         {lines.map((l, i) => (
-          <span key={i} className={bad.includes(i + 1) ? 'bad-line' : undefined}>
+          <span
+            key={i}
+            data-n={i + 1}
+            className={bad.includes(i + 1) ? 'code-line bad-line' : 'code-line'}
+          >
             {codeTokens(l).map((tk, k) =>
               tk.kind === 'txt' ? (
                 tk.text
@@ -34,7 +39,8 @@ export default function CodeText({
                 </span>
               )
             )}
-            {'\n'}
+            {/* una riga vuota tiene la sua altezza */}
+            {l ? null : '\u200b'}
           </span>
         ))}{' '}
       </pre>
