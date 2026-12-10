@@ -26,7 +26,7 @@ import { CardScoreAssistant, type PreviewPoint } from './CardScoreAssistant'
 // campi al posto delle righe da scrivere. Ogni modifica dà uno schema nuovo, che si salva come testo.
 
 /** Un campo di testo che cambia lo schema quando si esce o si preme Invio */
-function Text({
+export function Text({
   value,
   onCommit,
   placeholder,
@@ -61,7 +61,7 @@ function Text({
 }
 
 /** Un testo su più righe che cambia lo schema quando si esce o si preme Invio (Maiusc+Invio va a capo) */
-function Area({
+export function Area({
   value,
   onCommit
 }: {
@@ -90,7 +90,7 @@ function Area({
 }
 
 /** Un menu con i valori possibili; quello attuale c'è sempre, anche se non è tra le scelte */
-function Pick({
+export function Pick({
   value,
   options,
   onChange,
@@ -168,7 +168,8 @@ export default function FlowPanel({
       schema.areas.flatMap((a) => [
         ...a.grids.map((g) => g.name),
         ...a.setup.items.map((it) => it.name ?? ''),
-        ...a.tokens.map((x) => x.name ?? '')
+        ...a.tokens.map((x) => x.name ?? ''),
+        ...a.supplies.map((x) => x.name ?? '')
       ])
     )
   ]

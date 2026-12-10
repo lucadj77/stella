@@ -12,6 +12,7 @@ import {
   PlaytestIcon,
   SetsIcon,
   TablesIcon,
+  BotsIcon,
   StylesIcon,
   TemplateIcon,
   VariablesIcon
@@ -40,6 +41,7 @@ const TAB_ICONS: Record<ManageTab, React.ReactNode> = {
   documents: <DocumentsIcon />,
   notes: <NotesIcon />,
   tables: <TablesIcon />,
+  bots: <BotsIcon />,
   playtests: <PlaytestIcon />
 }
 
@@ -129,6 +131,7 @@ export default function ManageDialog({
     documents: project.documents?.length ?? 0,
     notes: project.notes?.length ?? 0,
     tables: project.tables?.length ?? 0,
+    bots: project.bots?.length ?? 0,
     playtests: project.playtests?.length ?? 0
   }
   const common = { project, focus: at.focus, actions }
@@ -174,6 +177,18 @@ export default function ManageDialog({
                 menuOf={actions.tableMenu}
                 onNew={actions.newTable}
                 newLabel={t('manage.tables.new')}
+              />
+            )}
+            {at.tab === 'bots' && (
+              <TextFilesPane
+                items={project.bots ?? []}
+                focus={at.focus}
+                hint={t('manage.bots.hint')}
+                empty={t('manage.bots.empty')}
+                onOpen={actions.openBot}
+                menuOf={actions.botMenu}
+                onNew={actions.newBot}
+                newLabel={t('manage.bots.new')}
               />
             )}
             {at.tab === 'playtests' && (

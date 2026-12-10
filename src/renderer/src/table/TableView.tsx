@@ -783,6 +783,7 @@ export default function TableView({
   onRenameTable,
   onPlaytest,
   initialTable,
+  initialBot,
   guest
 }: {
   project: LoadedProject
@@ -797,6 +798,8 @@ export default function TableView({
   onRenameTable(from: string, to: string): Promise<boolean>
   /** Il tavolo da aprire: quello scelto nella colonna a sinistra */
   initialTable?: string | null
+  /** Un profilo di bot da aprire subito in Prepara il tavolo › Bot */
+  initialBot?: string | null
   /** Ospite di un tavolo in rete: la partita viene dall'host, le mosse vanno a lui */
   guest?: GuestLink
 }): React.JSX.Element {
@@ -4437,6 +4440,14 @@ export default function TableView({
     setSelected([])
     setTray(false)
   }
+  // aperto da Gestisci il progetto › Bot: si entra subito in Prepara il tavolo, scheda Bot
+  const botOpened = useRef(false)
+  useEffect(() => {
+    if (botOpened.current || !initialBot || source?.kind !== 'table') return
+    botOpened.current = true
+    openEditor()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialBot, source])
   /**
    * «Vedi come» in Prepara il tavolo: un altro numero di giocatori o altre varianti. Le modifiche si
    * salvano prima (o si lasciano), poi l'editor si riapre sul caso scelto.
@@ -8001,6 +8012,23 @@ export default function TableView({
                   setEditCells([])
                 }}
                 onCells={setEditCells}
+                bots={
+                  source?.kind === 'table'
+                    ? {
+                        table: source.doc,
+                        list: diskBots ?? project.bots ?? [],
+                        onSave: async (name, text, oldName) => {
+                          await window.api.saveBot(name, text, oldName)
+                          setDiskBots(await window.api.listBots())
+                        },
+                        onDelete: async (name) => {
+                          await window.api.deleteBot(name)
+                          setDiskBots(await window.api.listBots())
+                        },
+                        ...(initialBot ? { initial: initialBot } : {})
+                      }
+                    : undefined
+                }
               />
             )}
             <div className="table-peek">

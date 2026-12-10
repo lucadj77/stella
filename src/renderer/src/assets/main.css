@@ -13564,3 +13564,125 @@ body:has(.table-view) #root > * {
   max-height: 160px;
   overflow: auto;
 }
+
+/* la scheda Bot di Prepara il tavolo */
+.table-bot-move {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.table-bot-part {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.table-bot-part > .muted {
+  min-width: 64px;
+  padding-top: 4px;
+}
+.table-bot-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.table-bot-side input {
+  min-width: 90px;
+  flex: 1;
+}
+.table-bot-crit {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+.table-bot-line {
+  font-size: 11px;
+  opacity: 0.7;
+  word-break: break-word;
+}
+.table-bot-group {
+  flex: 1;
+  border-left: 3px solid var(--border);
+  padding-left: 8px;
+}
+.table-bot-rule .table-flow-lines > li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.table-bot-else {
+  align-self: flex-start;
+}
+.table-bot-code {
+  position: relative;
+  height: 60vh;
+  display: flex;
+}
+.table-bot-panel .table-edit-row {
+  flex-wrap: wrap;
+}
+.table-bot-panel input,
+.table-bot-panel select {
+  min-width: 0;
+  max-width: 100%;
+}
+.table-bot-panel button {
+  white-space: nowrap;
+}
+.table-bot-panel label:not(.table-edit-check) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 100%;
+}
+.table-bot-panel .table-edit-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 100%;
+}
+.table-bot-panel .table-bot-side > input {
+  flex: 1 1 80px;
+}
+.table-bot-panel .table-bot-side > select {
+  flex: 1 1 100px;
+}
+.table-bot-panel .table-bot-crit {
+  display: flex;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.table-bot-panel .table-bot-crit > input {
+  min-width: 0;
+}
+.table-bot-panel .table-bot-crit > input {
+  flex: 1;
+}
+.table-bot-panel label:not(.table-edit-check) {
+  text-align: left;
+  align-items: stretch;
+}
+.table-bot-panel label:not(.table-edit-check) > input {
+  flex: none;
+}
+.table-bot-panel .table-bot-part {
+  flex-direction: column;
+  gap: 2px;
+}
+.table-bot-panel .table-bot-side {
+  width: 100%;
+}
+.table-bot-panel .table-flow-lines {
+  padding-left: 0;
+  list-style: none;
+}
+.table-bot-panel .table-bot-rule .table-flow-lines > li > :first-child {
+  flex: 1;
+  min-width: 0;
+}

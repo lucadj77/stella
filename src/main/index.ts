@@ -21,7 +21,9 @@ import {
   saveDocument,
   saveNote,
   readBots,
+  saveBot,
   saveTable,
+  trashBot,
   trashDocument,
   trashNote,
   trashTable
@@ -556,6 +558,16 @@ function registerIpc(): void {
   ipcMain.handle('bot:list', async () => {
     const folder = getProjectFolder()
     return folder ? (await readBots(folder)).map((b) => ({ name: b.name, text: b.text })) : []
+  })
+  ipcMain.handle('bot:save', async (_, name: string, text: string, oldName?: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await saveBot(folder, name, text, oldName)
+  })
+  ipcMain.handle('bot:delete', async (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    await trashBot(folder, name)
   })
   ipcMain.handle('table:delete', async (_, name: string) => {
     const folder = getProjectFolder()

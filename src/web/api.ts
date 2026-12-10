@@ -12,7 +12,9 @@ import {
   saveDocument,
   saveNote,
   readBots,
+  saveBot,
   saveTable,
+  trashBot,
   trashDocument,
   trashNote,
   trashTable
@@ -222,6 +224,8 @@ export const webApi: Api = {
   saveDocument: (name, text, oldName) => saveDocument(projectFolder(), name, text, oldName),
   deleteDocument: (name) => trashDocument(projectFolder(), name),
   saveTable: (name, text, oldName) => saveTable(projectFolder(), name, text, oldName),
+  saveBot: (name, text, oldName) => saveBot(projectFolder(), name, text, oldName),
+  deleteBot: (name) => trashBot(projectFolder(), name),
   listBots: async () =>
     (await readBots(projectFolder())).map((b) => ({ name: b.name, text: b.text })),
   deleteTable: (name) => trashTable(projectFolder(), name),

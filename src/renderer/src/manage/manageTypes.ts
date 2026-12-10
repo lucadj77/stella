@@ -15,6 +15,7 @@ export type ManageTab =
   | 'documents'
   | 'notes'
   | 'tables'
+  | 'bots'
   | 'playtests'
 
 export const MANAGE_TABS: ManageTab[] = [
@@ -26,6 +27,7 @@ export const MANAGE_TABS: ManageTab[] = [
   'documents',
   'notes',
   'tables',
+  'bots',
   'playtests'
 ]
 
@@ -40,6 +42,10 @@ export interface ManageActions {
   openTable(name: string): void
   tableMenu(name: string): MenuItem[]
   newTable(): void
+  /** Profili dei bot: si aprono in Prepara il tavolo › Bot, su un tavolo che li usa */
+  openBot(name: string): void
+  botMenu(name: string): MenuItem[]
+  newBot(): void
   openPlaytest(name: string): void
   playtestMenu(name: string): MenuItem[]
   setMenu(index: number): MenuItem[]
