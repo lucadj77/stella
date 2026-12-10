@@ -4,6 +4,40 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0-beta.11
+
+### English
+
+#### New
+
+- **Blend modes**: besides the four existing ones, layers now offer all 16 CSS blend modes (Overlay, Difference, Hue, Luminosity…).
+- **Inner shadow** and **Bevel** in the Appearance group of every layer: the inner shadow darkens the inside edge; the bevel lights one side and shades the other (size, light angle, strength). Both can also come from a column.
+- **OpenType features** for text layers (field **OpenType features**, or `features=` in the markup): for example `lnum` for lining figures, `onum` for old-style figures, `smcp` for small caps. Small caps are simulated when the font has none.
+- **Case → Small Caps**: a new option next to UPPERCASE and lowercase.
+- **9-slice frames** for image layers (**9-slice frame**): the corners of the image keep their size and the edges stretch, so one frame fits cards and boards of any size. Set **Image edges (%)** and **Edge width (mm)** on the card; a column can hold `30 / 6`.
+- The start screen shows the Predigarama Games logo with the author's name.
+- **Game table, online**: a note shared with the table now appears for 8 seconds on the other players' screens; a click closes it.
+
+#### Fixed
+
+- The warning “The set X uses the template Y, which doesn't exist” now disappears as soon as the template exists, without closing it by hand.
+
+### Italiano
+
+#### Novità
+
+- **Fusioni**: oltre alle quattro di prima, i livelli offrono tutte le 16 fusioni CSS (Sovrapponi, Differenza, Tonalità, Luminosità…).
+- **Ombra interna** e **Rilievo** nel gruppo Aspetto di ogni livello: l'ombra interna scurisce il bordo all'interno; il rilievo illumina un lato e ombreggia l'altro (spessore, angolo della luce, intensità). Tutti e due possono venire anche da una colonna.
+- **Caratteristiche OpenType** per i livelli testo (campo **Caratteristiche OpenType**, o `features=` nel markup): per esempio `lnum` per le cifre allineate, `onum` per quelle in stile antico, `smcp` per il maiuscoletto. Il maiuscoletto è simulato se il carattere non lo ha.
+- **Maiuscole → Maiuscoletto**: una nuova opzione accanto a MAIUSCOLO e minuscolo.
+- **Cornici a 9 sezioni** per i livelli immagine (**Cornice a 9 sezioni**): gli angoli dell'immagine restano della loro misura e i lati si allungano, così una sola cornice va bene per carte e plance di ogni misura. Si indicano **Bordi immagine (%)** e **Spessore (mm)** sulla carta; una colonna può contenere `30 / 6`.
+- La schermata di ingresso mostra il logo di Predigarama Games con il nome dell'autore.
+- **Tavolo di gioco, in rete**: una nota condivisa con il tavolo ora compare per 8 secondi sullo schermo degli altri giocatori; un clic la chiude.
+
+#### Corretto
+
+- L'avviso «Il set X usa il template Y, che non esiste» ora sparisce appena il template esiste, senza chiuderlo a mano.
+
 ## 1.16.0-beta.10
 
 ### English
