@@ -66,6 +66,7 @@ import { setProjectFolder } from './protocol'
 import { systemFonts } from './library/systemFonts'
 import { createBackup, pruneBackups } from './project/backup'
 import { tableProblems } from '../shared/tableCheck'
+import { botProblems } from '../shared/botCheck'
 import { backupDirFor } from './project/backupPaths'
 import {
   beginAgent,
@@ -390,6 +391,12 @@ async function check(p: Parsed): Promise<number> {
     : (project.tables ?? []).flatMap((tb) =>
         tableProblems(tb.text, setNames).map((pr) => ({ table: tb.name, ...pr }))
       )
+  // i profili dei bot: righe, tavoli, passi, posti e pulsanti che non ci sono
+  const bots = only
+    ? []
+    : (project.bots ?? []).flatMap((b) =>
+        botProblems(b.text, b.name, project.tables ?? []).map((pr) => ({ bot: b.name, ...pr }))
+      )
   // traduzioni mancanti: solo avvisi, non cambiano il codice di uscita
   const translations = (
     p.flags.lang === undefined ? langs.slice(1) : language ? [language] : []
@@ -403,11 +410,18 @@ async function check(p: Parsed): Promise<number> {
       l
     ).map((m) => ({ language: l, ...m }))
   )
-  const total = general.length + report.length + documents.length + tables.length
+  const total = general.length + report.length + documents.length + tables.length + bots.length
   if (p.flags.json)
     print(
       JSON.stringify(
-        { warnings: general, cards: report, documents, tables, missingTranslations: translations },
+        {
+          warnings: general,
+          cards: report,
+          documents,
+          tables,
+          bots,
+          missingTranslations: translations
+        },
         null,
         2
       )
@@ -418,11 +432,12 @@ async function check(p: Parsed): Promise<number> {
       for (const pr of r.problems) print(`${r.set} #${r.card} (${r.label}): ${pr}`)
     for (const d of documents) print(`docs/${d.document}.md line ${d.line}: ${d.problem}`)
     for (const tb of tables) print(`tables/${tb.table}.table line ${tb.line}: ${tb.problem}`)
+    for (const b of bots) print(`tables/bot/${b.bot}.bot line ${b.line}: ${b.problem}`)
     for (const m of translations)
       print(`Missing translation (${m.language}): ${m.where}: "${short(m.text)}"`)
     print(
       total
-        ? `${report.length} cards, ${documents.length} document lines and ${tables.length} table lines with problems`
+        ? `${report.length} cards, ${documents.length} document lines, ${tables.length} table lines and ${bots.length} bot lines with problems`
         : 'No problems found'
     )
     if (translations.length) print(`${translations.length} texts not translated (warnings only)`)
