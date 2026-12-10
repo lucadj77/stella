@@ -1196,7 +1196,7 @@ export default function FlowPanel({
             while (taken.includes(t('table.score.rowN', { n }))) n++
             ;(d.scores ??= []).push({
               label: t('table.score.rowN', { n }),
-              formula: '=COUNT(area)'
+              formula: '=0'
             })
           })
         }
