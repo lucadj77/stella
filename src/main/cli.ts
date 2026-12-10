@@ -65,6 +65,7 @@ import { isValidTemplateName, walkLayers } from '../shared/model/normalize'
 import { setProjectFolder } from './protocol'
 import { systemFonts } from './library/systemFonts'
 import { createBackup, pruneBackups } from './project/backup'
+import { tableProblems } from '../shared/tableCheck'
 import { backupDirFor } from './project/backupPaths'
 import {
   beginAgent,
@@ -86,7 +87,9 @@ Commands:
                                        formulas); exit code 1 if there are any. Also lists texts
                                        not translated (warnings only): in L, or without --lang in
                                        every language besides the main one; --lang L also checks
-                                       the cards drawn in L
+                                       the cards drawn in L. Without --set it also checks the
+                                       documents and the game tables (lines not understood, sets
+                                       not in the project)
   check-data <project>                 How the data file is read: for each sheet the sets that
                                        use it, the columns their templates read and the sheet
                                        lacks, and problems (title above the headings, empty rows,
@@ -380,6 +383,13 @@ async function check(p: Parsed): Promise<number> {
   }
   // i documenti richiamano le carte di tutti i set: si controllano solo senza --set
   const documents = only ? [] : documentReport(project)
+  // i tavoli di gioco: righe che non si capiscono e set che non ci sono (anche loro solo senza --set)
+  const setNames = project.sets.map((x) => x.name)
+  const tables = only
+    ? []
+    : (project.tables ?? []).flatMap((tb) =>
+        tableProblems(tb.text, setNames).map((pr) => ({ table: tb.name, ...pr }))
+      )
   // traduzioni mancanti: solo avvisi, non cambiano il codice di uscita
   const translations = (
     p.flags.lang === undefined ? langs.slice(1) : language ? [language] : []
@@ -393,11 +403,11 @@ async function check(p: Parsed): Promise<number> {
       l
     ).map((m) => ({ language: l, ...m }))
   )
-  const total = general.length + report.length + documents.length
+  const total = general.length + report.length + documents.length + tables.length
   if (p.flags.json)
     print(
       JSON.stringify(
-        { warnings: general, cards: report, documents, missingTranslations: translations },
+        { warnings: general, cards: report, documents, tables, missingTranslations: translations },
         null,
         2
       )
@@ -407,11 +417,12 @@ async function check(p: Parsed): Promise<number> {
     for (const r of report)
       for (const pr of r.problems) print(`${r.set} #${r.card} (${r.label}): ${pr}`)
     for (const d of documents) print(`docs/${d.document}.md line ${d.line}: ${d.problem}`)
+    for (const tb of tables) print(`tables/${tb.table}.table line ${tb.line}: ${tb.problem}`)
     for (const m of translations)
       print(`Missing translation (${m.language}): ${m.where}: "${short(m.text)}"`)
     print(
       total
-        ? `${report.length} cards and ${documents.length} document lines with problems`
+        ? `${report.length} cards, ${documents.length} document lines and ${tables.length} table lines with problems`
         : 'No problems found'
     )
     if (translations.length) print(`${translations.length} texts not translated (warnings only)`)
