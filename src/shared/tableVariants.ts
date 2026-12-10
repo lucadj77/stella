@@ -444,7 +444,15 @@ export function mergeEdited(
    * regole delle caselle, punteggi, automazioni intere) cambiate, nuove o tolte valgono solo lì; per
    * gli altri casi resta la riga di prima, sotto la condizione opposta
    */
-  ctx?: { cond: string; neg: string }
+  ctx?: {
+    cond: string
+    neg: string
+    /**
+     * Il testo che l'editor scriveva prima delle modifiche: una riga uguale a una di queste non è
+     * cambiata, anche se nel file era scritta in un altro modo (`turns first=random` → `turns`)
+     */
+    base?: string
+  }
 ): string {
   if (!hasVariants(text) && !place && !ctx) return edited
   const all = text.split('\n')
@@ -478,12 +486,26 @@ export function mergeEdited(
     !!ctx && path.some((at) => condText([all[at]]) === ctx.cond.trim())
   /** Righe tolte dentro un caso: restano per gli altri (una riga rientrata solo col suo blocco) */
   const gone = new Set<number>()
+  /** Le righe che l'editor scriveva già prima: quelle non sono modifiche fatte nel caso */
+  const before = new Map<string, number>()
+  const beforeLoose = new Set<string>()
+  for (const l of (ctx?.base ?? '').split('\n'))
+    if (l.trim()) {
+      before.set(key(l), (before.get(key(l)) ?? 0) + 1)
+      beforeLoose.add(loose(l))
+    }
+  const nextLoose = new Set(next.filter((l) => l.trim()).map(loose))
   if (ctx) {
     let headGone = false
     read.forEach((l, i) => {
       if (l.kind !== 'line' || !effSet.has(i)) return
       const top = own(l.text) === 0
-      const out = !kept.has(i) && !inCtx(l.path)
+      // tolta nel caso: c'era nel testo di prima dell'editor e ora non c'è più
+      const out =
+        !kept.has(i) &&
+        !inCtx(l.path) &&
+        (ctx.base === undefined ||
+          (beforeLoose.has(loose(comp.get(i)!.text)) && !nextLoose.has(loose(comp.get(i)!.text))))
       if (top) headGone = out
       if (out && (top || headGone)) gone.add(i)
     })
@@ -523,12 +545,15 @@ export function mergeEdited(
     const wanted = place?.(l)
     let path = s !== undefined ? read[s].path : []
     let extra: string | undefined
+    // una riga che l'editor scriveva già uguale non è una modifica (si conta una volta sola)
+    const same = (before.get(key(l)) ?? 0) > 0
+    if (same) before.set(key(l), before.get(key(l))! - 1)
     if (wanted !== undefined) {
       // «Solo se…»: null = tra le comuni, un testo = la riga `when` da usare
       path = []
       if (wanted) extra = wanted
       headNew = false
-    } else if (ctx && !inCtx(path)) {
+    } else if (ctx && !inCtx(path) && !same) {
       const top = own(l) === 0
       const fresh = s === undefined
       const changed = !fresh && key(l) !== key(comp.get(s!)!.text)

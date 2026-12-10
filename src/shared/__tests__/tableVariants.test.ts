@@ -306,4 +306,21 @@ describe('changes made inside a case', () => {
     expect(out).toContain('automation "Incasso"\n  on step.start "Incassa"\n  counter @monete +3')
     expect(out).not.toContain('when')
   })
+  it('does not split a line the editor only writes differently', () => {
+    const t2 = t.replace('turns first=random', 'turns first=random')
+    const choice = { players: 2, picks: {} }
+    const base = eff({}).replace('turns first=random', 'turns')
+    const edited = base.replace(
+      'grid mercato 0,0 1x4',
+      'grid mercato 0,0 1x4\ncell mercato 1,4 accepts=none'
+    )
+    const out = mergeEdited(t2, choice, edited, undefined, {
+      cond: 'players = 2',
+      neg: 'players >= 3',
+      base
+    })
+    expect(out).toContain('when players = 2\n  cell mercato 1,4 accepts=none')
+    expect(out.match(/^\s*turns/gm)).toHaveLength(1)
+    expect(out).not.toContain('players >= 3')
+  })
 })

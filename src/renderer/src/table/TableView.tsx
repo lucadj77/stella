@@ -4240,7 +4240,14 @@ export default function TableView({
       return c === undefined ? undefined : c ? `when ${c}` : null
     }
     // dentro un caso anche le righe senza «Solo se…» (turni, regole delle caselle…) valgono solo lì
-    const inCase = editCtx && neg ? { cond: editCtx, neg } : undefined
+    const inCase =
+      editCtx && neg
+        ? {
+            cond: editCtx,
+            neg,
+            ...(editOrig.current ? { base: schemaSource(editOrig.current) } : {})
+          }
+        : undefined
     if (file && (hasVariants(file.text) || [...only.values()].some(Boolean) || inCase))
       body = mergeEdited(file.text, choice, body, place, inCase)
     else if (!file && [...only.values()].some(Boolean))
