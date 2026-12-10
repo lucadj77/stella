@@ -6,7 +6,8 @@ import { smoothCss } from '../render/smoothGradient'
 import { palette, resolveFont } from '../../../shared/model/variables'
 import { VariablesContext } from '../render/assets'
 import { ColorFieldsContext } from './colorFields'
-import type { Fade, Shadow, Stroke } from '../../../shared/model/template'
+import type { Bevel, Fade, Shadow, Slice, Stroke } from '../../../shared/model/template'
+import { parseSlice, sliceText } from '../../../shared/model/slice'
 import {
   isGradient,
   parseGradient,
@@ -17,6 +18,7 @@ import { useI18n } from '../i18n/context'
 import { useLengthUnit } from '../units'
 import { MM_PER_UNIT, UNIT_LABEL, unitStep } from '../../../shared/model/units'
 import { isBinding } from '../../../shared/model/normalize'
+import { badFeatures } from '../../../shared/model/fontFeatures'
 import MarkupTextarea from '../components/MarkupTextarea'
 import { APP_FONTS, useProjectFonts } from '../render/fonts'
 import FontPicker from '../components/FontPicker'
@@ -670,17 +672,20 @@ export function StrokeField({
 export function ShadowFields({
   value,
   onChange,
-  hint
+  hint,
+  label
 }: {
   value: Shadow | null
   onChange(v: Shadow | null): void
   hint?: string
+  /** Etichetta del colore: per l'ombra interna */
+  label?: string
 }): React.JSX.Element {
   const { t } = useI18n()
   return (
     <>
       <ColorField
-        label={t('prop.shadow')}
+        label={label ?? t('prop.shadow')}
         hint={hint}
         value={value?.color ?? null}
         nullable
@@ -712,6 +717,173 @@ export function ShadowFields({
             step={0.1}
             unit="mm"
             onChange={(dy) => onChange({ ...value, dy })}
+          />
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Cornice a 9 sezioni: bordi dell'immagine in % e loro spessore nel riquadro in mm */
+export function SliceFields({
+  value,
+  onChange,
+  hint,
+  defaultBorder
+}: {
+  value: Slice | null
+  onChange(v: Slice | null): void
+  hint?: string
+  /** Spessore proposto quando si accende, in mm */
+  defaultBorder: number
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [srcText, borderText] = sliceText(value).split(' / ')
+  const part = (i: 0 | 1, text: string): Slice | undefined => {
+    const both = i === 0 ? `${text} / ${borderText}` : `${srcText} / ${text}`
+    return parseSlice(both) ?? undefined
+  }
+  return (
+    <>
+      <CheckField
+        label={t('prop.slice')}
+        hint={hint}
+        value={value !== null}
+        onChange={(on) =>
+          onChange(
+            on
+              ? {
+                  src: [0.3, 0.3, 0.3, 0.3],
+                  border: [defaultBorder, defaultBorder, defaultBorder, defaultBorder]
+                }
+              : null
+          )
+        }
+      />
+      {value && (
+        <div className="field-group">
+          <TextField
+            label={t('prop.sliceSrc')}
+            hint={t('prop.sliceSrcHint')}
+            value={srcText}
+            validate={(v) => (part(0, v) ? null : '✕')}
+            onChange={(v) => {
+              const s = part(0, v)
+              if (s) onChange(s)
+            }}
+          />
+          <TextField
+            label={t('prop.sliceBorder')}
+            hint={t('prop.sliceBorderHint')}
+            value={borderText}
+            validate={(v) => (part(1, v) ? null : '✕')}
+            onChange={(v) => {
+              const s = part(1, v)
+              if (s) onChange(s)
+            }}
+          />
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Caratteristiche OpenType ("lnum smcp"), con le più usate tra i suggerimenti */
+export function FeaturesField({
+  label,
+  hint,
+  value,
+  onChange,
+  separator = ' '
+}: Base & { value: string; onChange(v: string): void; separator?: string }): React.JSX.Element {
+  const { t } = useI18n()
+  const listId = useId()
+  return (
+    <>
+      <TextField
+        label={label}
+        hint={hint}
+        value={value}
+        list={listId}
+        validate={(v) => {
+          const bad = badFeatures(v)
+          return bad.length ? t('prop.featuresBad', { list: bad.join(' ') }) : null
+        }}
+        onChange={(v) =>
+          onChange(
+            v
+              .trim()
+              .split(/[\s,+]+/)
+              .filter(Boolean)
+              .join(separator)
+          )
+        }
+      />
+      <datalist id={listId}>
+        {FEATURE_PRESETS.map((f) => (
+          <option key={f} value={f} />
+        ))}
+      </datalist>
+    </>
+  )
+}
+
+const FEATURE_PRESETS = [
+  'lnum',
+  'lnum tnum',
+  'onum',
+  'smcp',
+  'c2sc smcp',
+  'swsh',
+  'dlig',
+  'frac',
+  '-liga'
+]
+
+/** Rilievo dei bordi: spessore, direzione della luce, intensità */
+export function BevelFields({
+  value,
+  onChange,
+  hint
+}: {
+  value: Bevel | null
+  onChange(v: Bevel | null): void
+  hint?: string
+}): React.JSX.Element {
+  const { t } = useI18n()
+  return (
+    <>
+      <CheckField
+        label={t('prop.bevel')}
+        hint={hint}
+        value={value !== null}
+        onChange={(on) => onChange(on ? { size: 0.6, angle: 120, strength: 0.6 } : null)}
+      />
+      {value && (
+        <div className="field-group">
+          <NumberField
+            label={t('prop.bevelSize')}
+            value={value.size}
+            min={0.05}
+            step={0.1}
+            unit="mm"
+            onChange={(size) => onChange({ ...value, size })}
+          />
+          <NumberField
+            label={t('prop.bevelAngle')}
+            value={value.angle}
+            step={15}
+            unit="°"
+            onChange={(angle) => onChange({ ...value, angle })}
+          />
+          <NumberField
+            label={t('prop.bevelStrength')}
+            value={Math.round(value.strength * 100)}
+            min={0}
+            max={100}
+            step={5}
+            unit="%"
+            onChange={(p) => onChange({ ...value, strength: Math.max(0, Math.min(1, p / 100)) })}
           />
         </div>
       )}

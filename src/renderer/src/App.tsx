@@ -4499,8 +4499,9 @@ function App(): React.JSX.Element {
                           </div>
                         )}
                         {project?.warnings.map((w, i) =>
-                          closedWarnings.of === project.warnings &&
-                          closedWarnings.idx.includes(i) ? null : (
+                          (closedWarnings.of === project.warnings &&
+                            closedWarnings.idx.includes(i)) ||
+                          warningSolved(w, project) ? null : (
                             <div key={i} className="banner warning closable">
                               <span>{t(w)}</span>
                               <button
@@ -6564,4 +6565,16 @@ function SeedField({
       />
     </label>
   )
+}
+
+/**
+ * Un avviso del caricamento che nel frattempo non vale più: il template che mancava è stato
+ * creato, il set senza foglio ora ha i dati. Senza questo l'avviso restava fino alla ×.
+ */
+function warningSolved(w: Message, project: LoadedProject): boolean {
+  const p = w.params ?? {}
+  if (w.key === 'load.missingTemplate') return project.templates.some((t) => t.name === p.template)
+  if (w.key === 'load.missingSheet')
+    return project.sets.some((s) => s.name === p.set && s.data !== null)
+  return false
 }

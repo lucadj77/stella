@@ -90,6 +90,12 @@ export const it: Record<MessageKey, string> = {
   'prop.x': 'X',
   'prop.y': 'Y',
   'cardProps.strokeHint': 'colore/spessore/stile, per esempio red/0.3/dashed',
+  'cardProps.innerShadowHint':
+    "colore/sfocatura/x/y in mm, come l'ombra ma dentro i bordi, per esempio black/0.8/0/0",
+  'cardProps.bevelHint':
+    'spessore in mm/angolo della luce in gradi/intensità 0-1, per esempio 0.6/120/0.6',
+  'cardProps.sliceHint':
+    "bordi dell'immagine in % / spessore in mm, per esempio 30 / 6 oppure 25 30 / 5 8",
   'cardProps.shadowHint': 'colore/sfocatura/x/y in mm, per esempio black/0.5/0.3/0.3',
   'cardForm.toggleVisible': 'Mostra o nascondi questo livello su questo componente',
   'cardProps.fromTemplate': 'Dal template ({value})',
@@ -996,6 +1002,18 @@ export const it: Record<MessageKey, string> = {
   'blend.multiply': 'Moltiplica',
   'blend.screen': 'Scolora',
   'blend.overlay': 'Sovrapponi',
+  'blend.darken': 'Scurisci',
+  'blend.lighten': 'Schiarisci',
+  'blend.color-dodge': 'Colore scherma',
+  'blend.color-burn': 'Colore brucia',
+  'blend.hard-light': 'Luce intensa',
+  'blend.soft-light': 'Luce soffusa',
+  'blend.difference': 'Differenza',
+  'blend.exclusion': 'Esclusione',
+  'blend.hue': 'Tonalità',
+  'blend.saturation': 'Saturazione',
+  'blend.color': 'Colore',
+  'blend.luminosity': 'Luminosità',
   'prop.constraintH': 'Vincolo orizzontale',
   'prop.constraintV': 'Vincolo verticale',
   'constraintH.left': 'Resta a sinistra',
@@ -1065,6 +1083,20 @@ export const it: Record<MessageKey, string> = {
   'prop.opacity': 'Opacità',
   'prop.visible': 'Visibile',
   'prop.locked': 'Bloccato',
+  'prop.innerShadow': 'Ombra interna',
+  'prop.bevel': 'Rilievo',
+  'prop.bevelSize': 'Spessore',
+  'prop.bevelAngle': 'Angolo della luce',
+  'prop.bevelStrength': 'Intensità',
+  'prop.slice': 'Cornice a 9 sezioni',
+  'prop.sliceHint':
+    "Gli angoli dell'immagine restano com'erano, i lati e il centro si allungano: una cornice disegnata una volta va bene per riquadri di ogni misura. Adattamento, zoom e rotazione dell'immagine non contano più.",
+  'prop.sliceSrc': 'Bordi immagine (%)',
+  'prop.sliceSrcHint':
+    "Quanta parte dell'immagine è angolo e lato, in % della sua misura: un valore per tutti, oppure alto destra basso sinistra",
+  'prop.sliceBorder': 'Spessore (mm)',
+  'prop.sliceBorderHint':
+    'Quanto sono spessi i bordi nel livello: un valore per tutti, oppure alto destra basso sinistra',
   'prop.shadow': 'Ombra',
   'prop.shadowBlur': 'Sfocatura',
   'prop.shadowDx': 'Scostamento X',
@@ -1082,6 +1114,11 @@ export const it: Record<MessageKey, string> = {
   'prop.align': 'Allineamento',
   'prop.valign': 'Verticale',
   'prop.lineHeight': 'Interlinea',
+  'prop.features': 'Caratteristiche OpenType',
+  'prop.featuresHint':
+    "Glifi in più che il carattere può avere, separati da spazi: lnum = cifre tutte alte uguali, tnum = cifre tutte larghe uguali, onum = cifre in stile antico, smcp = maiuscoletto, swsh = lettere ornate, -liga = niente legature. Un carattere che non le ha resta com'è, tranne il maiuscoletto, che si simula.",
+  'prop.featuresBad':
+    'Non è una caratteristica: {list} (quattro lettere o cifre, come lnum o ss01)',
   'prop.letterSpacing': 'Spaziatura lettere',
   'prop.paragraphSpacing': 'Spazio tra paragrafi',
   'prop.padding': 'Margine interno',
@@ -1218,6 +1255,7 @@ export const it: Record<MessageKey, string> = {
   'transform.upper': 'MAIUSCOLO',
   'transform.lower': 'minuscolo',
   'transform.capitalize': 'Iniziali Maiuscole',
+  'transform.smallcaps': 'Maiuscoletto',
   'textFit.none': 'Esce dal riquadro',
   'textFit.shrink': 'Riduci per stare nel riquadro',
   'textFit.grow': 'Ingrandisci o riduci per riempire il riquadro',
@@ -1549,6 +1587,8 @@ export const it: Record<MessageKey, string> = {
   'markupHelp.attr.weight': 'Peso del carattere da 100 a 900: weight=800',
   'markupHelp.attr.stroke':
     'Contorno delle lettere, colore/spessore in mm o in % della dimensione: stroke=white/8%',
+  'markupHelp.attr.features':
+    'Caratteristiche OpenType del carattere, separate da virgole: features=lnum,smcp',
   'markupHelp.attr.spacing': 'Spaziatura dei caratteri in ‰ della dimensione: spacing=50',
   'markupHelp.attr.raise': 'Spostamento dalla linea di base in pt: raise=1',
   'markupHelp.attr.border': 'Bordo attorno al testo, colore/spessore in mm: border=red/0.3',
@@ -1627,6 +1667,8 @@ export const it: Record<MessageKey, string> = {
   'format.smallcaps': 'Maiuscoletto',
   'format.stroke': 'Contorno',
   'format.spacing': 'Spaziatura',
+  'format.featuresHint':
+    'Caratteristiche OpenType per questa parte, come lnum smcp. Sostituiscono quelle del livello.',
   'format.spacingHint': '‰ della dimensione',
   'format.raise': 'Spostamento',
   'format.raiseHint': 'pt sopra la linea di base',
@@ -2720,6 +2762,7 @@ export const it: Record<MessageKey, string> = {
   'help.support':
     "Stella Game Center è un'app gratuita. Se ti è utile, puoi offrirmi un caffè (PayPal)",
   'help.site': 'Sito: stella.lucadj.eu/it',
+  'start.author': 'Un progetto di Luca Di Gialleonardo · Predigarama Games',
   'start.site': 'Sito web',
   'help.discord': 'Domande e aiuto: Discord',
   'start.discord': 'Discord',
@@ -4723,6 +4766,7 @@ export const it: Record<MessageKey, string> = {
   'table.people.host': 'host',
   'table.people.free': 'libero',
   'table.people.you': 'tu',
+  'table.noteFlash': 'Nota di {name}',
   'table.people.joined': '{name} è entrato ({as})',
   'table.people.left': '{name} è uscito',
   'table.seed': 'Seme del mescolamento: {seed}',
@@ -5079,8 +5123,9 @@ export const it: Record<MessageKey, string> = {
   'table.flow.orderFree': 'Scelto liberamente (anche lo stesso giocatore di nuovo)',
   'table.flow.rotateFirst': 'Il segnalino del primo giocatore passa al successivo a ogni round',
   'table.flow.marker': 'Segnalino del primo giocatore',
-  'table.flow.markerNone': 'Nessuno: «1°» nell\'angolo della sua area',
-  'table.flow.markerTip': 'Un pezzo con un nome: va da solo nell\'area di chi diventa primo giocatore',
+  'table.flow.markerNone': "Nessuno: «1°» nell'angolo della sua area",
+  'table.flow.markerTip':
+    "Un pezzo con un nome: va da solo nell'area di chi diventa primo giocatore",
   'table.turn.chooseNextFreeHint': 'Chiunque non abbia passato, anche lo stesso giocatore',
   'table.turn.endRound': 'Fine del round',
   'table.turn.firstBadge': '1°',

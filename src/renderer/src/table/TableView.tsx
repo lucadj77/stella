@@ -2161,6 +2161,29 @@ export default function TableView({
     ])
     setNoteText('')
   }
+  // ——— le note condivise degli altri compaiono in sovraimpressione, in partita in rete ———
+  const seenActions = useRef<number | null>(null)
+  const [noteFlash, setNoteFlash] = useState<{ by: string; text: string } | null>(null)
+  useEffect(() => {
+    const before = seenActions.current
+    seenActions.current = actions.length
+    // la prima volta (partita appena aperta o appena entrati) le note vecchie restano nel log
+    if (!online || before === null || actions.length <= before || replayAt !== null) return
+    const fresh = actions
+      .slice(before)
+      .filter(
+        (a): a is TableAction & { type: 'note' } =>
+          a.type === 'note' && a.shared && a.by !== noteAuthor
+      )
+    const last = fresh[fresh.length - 1]
+    if (last) setNoteFlash({ by: last.by, text: last.text })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actions, online])
+  useEffect(() => {
+    if (!noteFlash) return
+    const id = setTimeout(() => setNoteFlash(null), 8000)
+    return () => clearTimeout(id)
+  }, [noteFlash])
   useEffect(() => {
     // durante il replay il tavolo si guarda soltanto
     lookOnly.current = observer || replayAt !== null
@@ -6485,6 +6508,17 @@ export default function TableView({
               </button>
             )}
             <button onClick={() => setNextPick(null)}>{t('dialog.cancel')}</button>
+          </div>
+        )}
+        {noteFlash && (
+          <div
+            className="table-note-flash"
+            role="status"
+            title={t('dialog.close')}
+            onClick={() => setNoteFlash(null)}
+          >
+            <strong>{t('table.noteFlash', { name: noteFlash.by })}</strong>
+            <span>{noteFlash.text}</span>
           </div>
         )}
         {gameNotice && (

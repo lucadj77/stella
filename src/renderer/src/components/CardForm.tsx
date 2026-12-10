@@ -623,6 +623,18 @@ function CardForm({
 }
 
 /** Proprietà comuni a tutti i livelli: nei dettagli vengono dopo quelle del tipo */
-const COMMON_KEYS = ['opacity', 'x', 'y', 'w', 'h', 'rotation', 'anchor', 'blend', 'shadow']
+const COMMON_KEYS = [
+  'opacity',
+  'x',
+  'y',
+  'w',
+  'h',
+  'rotation',
+  'anchor',
+  'blend',
+  'shadow',
+  'innerShadow',
+  'bevel'
+]
 
 export default CardForm

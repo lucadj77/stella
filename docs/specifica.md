@@ -97,6 +97,7 @@ Le parentesi quadre delimitano il testo, le graffe subito dopo dicono come forma
 | `weight=`                               | `{weight=800}`                                | peso del carattere                                                              |
 | `stroke=`                               | `{stroke=white/0.3}` · `{stroke=white/8%}`    | contorno delle lettere: colore/spessore in mm o in % della dimensione del testo |
 | `spacing=`                              | `{spacing=50}`                                | spaziatura caratteri in ‰, vale anche per le immagini nel testo                 |
+| `features=` | `[1904]{features=lnum}` | caratteristiche OpenType separate da virgole; sostituiscono quelle del livello per quella parte |
 | `raise=`                                | `{raise=1}`                                   | spostamento dalla linea di base in pt                                           |
 | `upper`, `lower`, `smallcaps`           | `[Fase]{smallcaps}`                           | trasformazione                                                                  |
 | `nowrap`                                | `[4 monete]{nowrap}`                          | la porzione non va a capo                                                       |

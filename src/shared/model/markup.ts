@@ -1,6 +1,7 @@
 import { parseImageAttrs, type ImageSettings } from './variables'
 import { msg, type Message } from '../messages'
 import type { HAlign } from './template'
+import { badFeatures } from './fontFeatures'
 
 // Markup del testo: Markdown di base più gli attributi [testo]{...}. Vedi docs/specifica.md, 2.1.
 // Il parser non conosce stili, variabili e immagini del progetto: li risolve chi disegna.
@@ -22,6 +23,8 @@ export interface Attrs {
   stroke?: { color: string; width: number | string }
   /** ‰ della dimensione */
   spacing?: number
+  /** Caratteristiche OpenType: "lnum,smcp" (sostituiscono quelle del livello) */
+  features?: string
   /** pt sopra la linea di base */
   raise?: number
   transform?: 'upper' | 'lower' | 'smallcaps'
@@ -99,6 +102,7 @@ export const ATTRIBUTES = {
   weight: 'number',
   stroke: 'stroke',
   spacing: 'number',
+  features: 'text',
   raise: 'number',
   border: 'border',
   fill: 'color',
@@ -199,6 +203,10 @@ export function parseAttrs(src: string, offset = 0): { attrs: Attrs; problems: M
         break
       case 'bg':
         attrs.bg = value
+        break
+      case 'features':
+        if (badFeatures(value).length) invalid()
+        else attrs.features = value
         break
       case 'size':
       case 'bg-size':
@@ -684,6 +692,7 @@ export function serializeAttrs(a: Attrs): string {
       `${a.stroke.color}/${typeof a.stroke.width === 'number' ? fmtNum(a.stroke.width) : a.stroke.width}`
     )
   kv('spacing', a.spacing)
+  kv('features', a.features)
   kv('raise', a.raise)
   if (a.border) kv('border', `${a.border.color}/${fmtNum(a.border.width)}`)
   kv('fill', a.fill)

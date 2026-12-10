@@ -15,6 +15,7 @@ import {
   FontField,
   SelectField,
   StrokeField,
+  FeaturesField,
   TextField
 } from '../editor/fields'
 import { Dialog } from '../editor/dialogs'
@@ -221,6 +222,13 @@ export default function FormatDialog({
               !v.trim() || Number.isFinite(Number(v.replace(',', '.'))) ? null : '✕'
             }
             onChange={(v) => set({ spacing: v.trim() ? Number(v.replace(',', '.')) : undefined })}
+          />
+          <FeaturesField
+            label={t('prop.features')}
+            hint={t('format.featuresHint')}
+            value={a.features ?? ''}
+            separator=","
+            onChange={(f) => set({ features: f || undefined })}
           />
           <TextField
             label={t('format.raise')}
