@@ -1125,6 +1125,17 @@ export const videos = [
     },
     minutes: 6,
     url: { it: 'https://www.youtube.com/watch?v=W4INH2Kvl80', en: 'https://www.youtube.com/watch?v=DJVKR5C6lOM' }
+  },
+  {
+    n: 43,
+    it: 'Un agente IA per il tavolo e per tutto il progetto',
+    en: 'An AI agent for the table and the whole project',
+    about: {
+      it: 'Un agente prepara il tavolo dal regolamento e lavora sul resto del progetto; si controlla e si corregge con i menu di Stella.',
+      en: 'An agent prepares the table from the rulebook and works on the rest of the project; you check and fix it with Stella’s menus.'
+    },
+    minutes: 6,
+    url: { it: 'https://www.youtube.com/watch?v=2lJ3c4pX1og', en: 'https://www.youtube.com/watch?v=i7IH72Ky8k0' }
   }
 ]
 
@@ -1135,7 +1146,7 @@ export const videoGroups = {
   components: [7, 8, 11, 16],
   text: [4, 13],
   data: [10, 12],
-  play: [35, 36, 37, 38, 39, 40, 41],
+  play: [35, 36, 37, 38, 39, 40, 41, 43],
   table: [9, 3, 19, 34, 5],
   tools: [6, 17, 18],
   deep: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
