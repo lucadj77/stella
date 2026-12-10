@@ -578,10 +578,10 @@ export const videos = [
       it: 'Il regolamento con le carte vere dentro, esportato in PDF e Word.',
       en: 'The rulebook with the real cards in it, exported to PDF and Word.'
     },
-    minutes: 5,
+    minutes: 6,
     url: {
-      it: 'https://www.youtube.com/watch?v=psMiWRUQ4k4',
-      en: 'https://www.youtube.com/watch?v=skHh2Uz2VxE'
+      it: 'https://www.youtube.com/watch?v=DT5c1bqGnFk',
+      en: 'https://www.youtube.com/watch?v=OANiGw-J0MQ'
     }
   },
   {

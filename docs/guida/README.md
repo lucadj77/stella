@@ -36,7 +36,7 @@ Video tutorial su YouTube, senza voce ([tutta la playlist](https://www.youtube.c
 - 3 · [Da Stella a Tabletop Simulator](https://www.youtube.com/watch?v=73utF9RZoKU) (5 minuti)
 - 19 · [Snap point e tag per Tabletop Simulator](https://www.youtube.com/watch?v=nJ9AjWRp_0E) (6 minuti)
 - 34 · [Registrare un playtest su Tabletop Simulator](https://www.youtube.com/watch?v=wp63rUw9DKQ) (6 minuti)
-- 5 · [Il regolamento e gli altri documenti](https://www.youtube.com/watch?v=psMiWRUQ4k4) (5 minuti)
+- 5 · [Il regolamento e gli altri documenti](https://www.youtube.com/watch?v=DT5c1bqGnFk) (5 minuti)
 
 **Strumenti**
 
