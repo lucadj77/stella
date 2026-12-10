@@ -425,7 +425,7 @@ a:focus-visible {
 .local-note {
   margin-top: 28px;
   font-size: 0.92rem;
-  max-width: 70ch;
+  max-width: none;
 }
 
 /* schermate */
