@@ -135,6 +135,10 @@ export const texts = {
       // i gruppi della sezione, nell'ordine in cui compaiono
       groups: {
         start: ['Inizia qui', 'Il percorso consigliato per cominciare.'],
+        wunder: [
+          'Wunderkammer, un gioco completo',
+          'Quattro video collegati: un gioco di carte con grafica professionale, dal primo template all’esportazione per la stampa.'
+        ],
         components: ['Componenti', 'Carte, plance, segnalini, tessere e dadi.'],
         text: ['Testo e formule', 'Cosa c’è scritto sulle carte e come cambia da una all’altra.'],
         data: ['Dati e lingue', 'Il foglio di calcolo e i giochi in più lingue.'],
@@ -167,6 +171,12 @@ export const texts = {
       discordText:
         'Sul server Discord, in italiano e in inglese, si chiede aiuto, si propongono idee e si mostrano i propri prototipi.',
       discordLink: 'Entra nel server Discord'
+    },
+    wunderPromo: {
+      title: 'Wunderkammer: un gioco completo, passo per passo',
+      text: 'Carte reperto illustrate con tavole naturalistiche, mecenati, sale, gettoni, un dado e un tabellone con il percorso dei punti. Quattro video mostrano come nasce tutto in Stella, dal primo template ai file per la stampa a casa.',
+      button: 'Guarda il primo video',
+      alt: 'I componenti di Wunderkammer: tabellone, carte reperto, mecenate, sala, gettoni e dado'
     },
     tablePromo: {
       title: 'Il tavolo di gioco',
@@ -388,6 +398,10 @@ export const texts = {
       subscribe: 'Subscribe to the channel',
       groups: {
         start: ['Start here', 'The suggested path to get started.'],
+        wunder: [
+          'Wunderkammer, a complete game',
+          'Four connected videos: a card game with professional graphics, from the first template to the print export.'
+        ],
         components: ['Components', 'Cards, boards, tokens, tiles and dice.'],
         text: [
           'Text and formulas',
@@ -422,6 +436,12 @@ export const texts = {
       discordText:
         'On the Discord server, in English and Italian, you can ask for help, suggest ideas and show your prototypes.',
       discordLink: 'Join the Discord server'
+    },
+    wunderPromo: {
+      title: 'Wunderkammer: a complete game, step by step',
+      text: 'Specimen cards illustrated with natural history plates, patrons, rooms, tokens, a die and a board with the score track. Four videos show how it all comes together in Stella, from the first template to the files for printing at home.',
+      button: 'Watch the first video',
+      alt: 'The Wunderkammer components: board, specimen cards, patron, room, tokens and die'
     },
     tablePromo: {
       title: 'The game table',
@@ -1147,6 +1167,50 @@ export const videos = [
     },
     minutes: 6,
     url: { it: 'https://www.youtube.com/watch?v=2lJ3c4pX1og', en: 'https://www.youtube.com/watch?v=i7IH72Ky8k0' }
+  },
+  {
+    n: 44,
+    it: 'Wunderkammer (1 di 4): una carta professionale, passo per passo',
+    en: 'Wunderkammer (1 of 4): a professional card, step by step',
+    about: {
+      it: 'Il lavoro preparatorio e il template della carta reperto: cornice, colori e icone per famiglia, testo e illustrazione.',
+      en: 'The groundwork and the specimen card template: frame, colours and icons per family, text and illustration.'
+    },
+    minutes: 33,
+    url: { it: 'https://www.youtube.com/watch?v=LG3D-stKdws', en: 'https://www.youtube.com/watch?v=rCsKC8hL9lw' }
+  },
+  {
+    n: 45,
+    it: 'Wunderkammer (2 di 4): il set di carte',
+    en: 'Wunderkammer (2 of 4): the card set',
+    about: {
+      it: 'Le prime carte scritte a mano nel modulo, poi le altre importate da un foglio di calcolo.',
+      en: 'The first cards written by hand in the form, then the others imported from a spreadsheet.'
+    },
+    minutes: 7,
+    url: { it: 'https://www.youtube.com/watch?v=94OVrzbEMg4', en: 'https://www.youtube.com/watch?v=ZpRPuo0QjXw' }
+  },
+  {
+    n: 46,
+    it: 'Wunderkammer (3 di 4): mecenati, sale, gettoni e dado',
+    en: 'Wunderkammer (3 of 4): patrons, rooms, tokens and die',
+    about: {
+      it: 'Un template derivato per i mecenati, le tessere delle sale, i gettoni creati con Genera e un dado con le facce delle famiglie.',
+      en: 'A derived template for the patrons, the room tiles, tokens made with Generate and a die with the family faces.'
+    },
+    minutes: 13,
+    url: { it: 'https://www.youtube.com/watch?v=fVJweSKEAzw', en: 'https://www.youtube.com/watch?v=P-JxkWdEmNI' }
+  },
+  {
+    n: 47,
+    it: 'Wunderkammer (4 di 4): il tabellone e la stampa',
+    en: 'Wunderkammer (4 of 4): the board and printing',
+    about: {
+      it: 'Il tabellone A3 con il percorso dei punti numerato da solo, poi l’esportazione fronte-retro per stampare a casa.',
+      en: 'The A3 board with a self-numbering score track, then the double-sided export for printing at home.'
+    },
+    minutes: 13,
+    url: { it: 'https://www.youtube.com/watch?v=DbA1e0QA5pQ', en: 'https://www.youtube.com/watch?v=5OgKQjXvrCk' }
   }
 ]
 
@@ -1154,6 +1218,7 @@ export const videos = [
 // i gruppi della sezione Tutorial e l'ordine dei video in ciascuno (i numeri restano quelli di YouTube)
 export const videoGroups = {
   start: [15, 1, 2, 14],
+  wunder: [44, 45, 46, 47],
   components: [7, 8, 11, 16],
   text: [4, 13],
   data: [10, 12],

@@ -81,7 +81,7 @@ cpSync(`${here}fonts`, `${out}/fonts`, { recursive: true })
 cpSync(`${here}dcount`, `${out}/dcount`, { recursive: true })
 // i progetti dimostrativi dei video di approfondimento
 cpSync(`${here}progetti`, `${out}/progetti`, { recursive: true })
-for (const f of ['stella.svg', 'predigarama.png', 'tavolo-it.jpg', 'tavolo-en.jpg'])
+for (const f of ['stella.svg', 'predigarama.png', 'tavolo-it.jpg', 'tavolo-en.jpg', 'wunderkammer-it.jpg', 'wunderkammer-en.jpg'])
   cpSync(`${here}img/${f}`, `${out}/img/${f}`)
 for (const [lang, dir] of [
   ['it', 'guida'],
@@ -130,6 +130,14 @@ for (const lang of ['it', 'en']) {
     channelHref: 'https://www.youtube.com/@lucadjit?sub_confirmation=1',
     tableHref: 'table/',
     tableImg: `${t.root}img/tavolo-${lang}.jpg`,
+    wunderImg: `${t.root}img/wunderkammer-${lang}.jpg`,
+    wunderHref: videos.find((v) => v.n === 44)?.url[lang] ?? '#tutorial',
+    // i quattro video del Wunderkammer, anche nella sezione dedicata della home
+    wunderVideos: videoGroups.wunder
+      .map((n) => videos.find((v) => v.n === n))
+      .filter((v) => v && v.url[lang])
+      .map((v) => videoCard(v, lang, t.root))
+      .join('\n'),
     installHref:
       lang === 'it'
         ? 'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#installare-stella'
@@ -206,7 +214,8 @@ for (const lang of ['it', 'en']) {
     'ornament',
     'tableDoors',
     'tableSections',
-    'tableVideos'
+    'tableVideos',
+    'wunderVideos'
   ])
   const html = render(template, data)
   // pagina dei contatti: contact/ in inglese, it/contact/ in italiano

@@ -886,8 +886,38 @@ footer .by img {
   font-weight: 600;
 }
 
+.wunder-promo .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.wunder-promo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.wunder-promo-text p {
+  color: var(--fg-2);
+}
+.wunder-promo-img img {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.wunder-videos {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 8px;
+}
+
 @media (max-width: 900px) {
   .table-promo .wrap,
+  .wunder-promo .wrap,
+  .wunder-videos,
   .doors,
   .hero .wrap,
   .features,
