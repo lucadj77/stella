@@ -20,6 +20,7 @@ import { saveTemplate, trashTemplate } from './project/templates'
 import {
   saveDocument,
   saveNote,
+  readBots,
   saveTable,
   trashDocument,
   trashNote,
@@ -551,6 +552,10 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
     await saveTable(folder, name, text, oldName)
+  })
+  ipcMain.handle('bot:list', async () => {
+    const folder = getProjectFolder()
+    return folder ? (await readBots(folder)).map((b) => ({ name: b.name, text: b.text })) : []
   })
   ipcMain.handle('table:delete', async (_, name: string) => {
     const folder = getProjectFolder()

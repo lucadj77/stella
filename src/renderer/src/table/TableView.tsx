@@ -825,13 +825,36 @@ export default function TableView({
     picks: {} as Record<string, string | boolean>
   }))
   const source = sources[game.source] ?? sources[0]
+  /**
+   * I profili dei bot riletti dal disco: si cambiano spesso in un altro programma (o da un agente)
+   * mentre il tavolo è aperto, quindi si rileggono quando si torna nella finestra
+   */
+  const [diskBots, setDiskBots] = useState<{ name: string; text: string }[] | null>(null)
+  useEffect(() => {
+    if (guest) return
+    let alive = true
+    const read = (): void => {
+      window.api
+        .listBots?.()
+        .then((list) => {
+          if (alive) setDiskBots(list)
+        })
+        .catch(() => {})
+    }
+    read()
+    window.addEventListener('focus', read)
+    return () => {
+      alive = false
+      window.removeEventListener('focus', read)
+    }
+  }, [guest])
   /** I profili dei bot (tables/bot/*.bot) che possono giocare su questo tavolo */
   const botProfiles = useMemo<BotProfile[]>(
     () =>
-      (project.bots ?? [])
+      (diskBots ?? project.bots ?? [])
         .map((b) => parseBot(b.text, b.name))
         .filter((b) => source?.kind !== 'table' || botFits(b, source.doc)),
-    [project.bots, source?.kind, source?.doc]
+    [diskBots, project.bots, source?.kind, source?.doc]
   )
   /** I tag TTS delle carte, per le regole delle caselle che guardano i bot (riempito più avanti) */
   const tagsRef = useRef<Map<string, string[]>>(new Map())

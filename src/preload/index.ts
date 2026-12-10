@@ -36,6 +36,7 @@ const api: Api = {
   saveDocument: (name, text, oldName) => ipcRenderer.invoke('document:save', name, text, oldName),
   deleteDocument: (name) => ipcRenderer.invoke('document:delete', name),
   saveTable: (name, text, oldName) => ipcRenderer.invoke('table:save', name, text, oldName),
+  listBots: () => ipcRenderer.invoke('bot:list'),
   deleteTable: (name) => ipcRenderer.invoke('table:delete', name),
   writePlaytest: (name, jsonl, md) => ipcRenderer.invoke('playtest:write', name, jsonl, md),
   renamePlaytest: (from, to) => ipcRenderer.invoke('playtest:rename', from, to),

@@ -294,6 +294,8 @@ export interface Api {
   saveTable(name: string, text: string, oldName?: string): Promise<void>
   /** Sposta il tavolo in deleted/ */
   deleteTable(name: string): Promise<void>
+  /** Rilegge dal disco i profili dei bot (tables/bot/*.bot) */
+  listBots(): Promise<{ name: string; text: string }[]>
   /** Scrive playtest/<name>.jsonl e playtest/<name>.md (il tavolo di Stella) */
   writePlaytest(name: string, jsonl: string, md: string): Promise<void>
   /** Cambia nome a un playtest (riassunto, log ed eventi grezzi) */

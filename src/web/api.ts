@@ -11,6 +11,7 @@ import { saveTemplate, trashTemplate } from '../main/project/templates'
 import {
   saveDocument,
   saveNote,
+  readBots,
   saveTable,
   trashDocument,
   trashNote,
@@ -221,6 +222,8 @@ export const webApi: Api = {
   saveDocument: (name, text, oldName) => saveDocument(projectFolder(), name, text, oldName),
   deleteDocument: (name) => trashDocument(projectFolder(), name),
   saveTable: (name, text, oldName) => saveTable(projectFolder(), name, text, oldName),
+  listBots: async () =>
+    (await readBots(projectFolder())).map((b) => ({ name: b.name, text: b.text })),
   deleteTable: (name) => trashTable(projectFolder(), name),
   writePlaytest: (name, jsonl, md) => writePlaytest(projectFolder(), name, jsonl, md),
   renamePlaytest: (from, to) => renamePlaytest(projectFolder(), from, to),
