@@ -376,6 +376,8 @@ The main properties by layer type:
 
   **Balance lines** makes wrapped lines roughly the same length, instead of filling the first line and leaving the rest below. In a box three icons wide, three icons stay on one line, four go on two lines of two, five on three above and two below. It works for words too: a title on two lines looks more even. Balancing works up to six lines. It is on in new text layers; in those created before this version, turn it on under Advanced.
 
+  **Curve** puts the text on an arc as wide as the box, like the lettering on a scroll or a medallion: 100 is half a circle bending up, −100 half a circle bending down, 0 straight text. Curved text stays on one line and uses the layer's font, weight, color, spacing, alignment and outline; icons and styles written inside the text are ignored. With “Shrink to fit” or “Grow or shrink to fill the box” the size changes until the text fits the arc. Like the other properties, the curve can come from a column (`name.curve`) or from a formula.
+
 - **Image**: file or variable name, fit (fill by cropping, fill letting the part outside the frame show, fit inside, stretch, original size, tile), alignment, zoom, rotation of the image inside its frame, shift, tint and crop.
 
   **Crop…** shows the whole image with a rectangle to move and resize: the layer uses only that part, and the file is not changed. The rectangle can keep the proportions of the layer's frame; × removes the crop. When the image name comes from a column, the crop is tried on the image of the component shown and applies to all components.

@@ -1007,6 +1007,9 @@ export const en = {
   'prop.underline': 'Underline',
   'prop.strike': 'Strikethrough',
   'prop.wrap': 'Wrap lines',
+  'prop.curve': 'Curve',
+  'prop.curveHint':
+    'Text on an arc as wide as the box: 100 = half circle bending up, −100 bending down, 0 = straight. When curved, the text stays on one line and icons and styles inside the text are ignored.',
   'prop.balance': 'Balance lines',
   'imageFit.tile': 'Tile',
   'prop.imageAlign': 'Alignment',

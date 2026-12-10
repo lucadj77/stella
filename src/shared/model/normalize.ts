@@ -66,7 +66,8 @@ const TEXT_DEFAULTS: Omit<TextLayer, keyof LayerBase | 'type'> = {
   strike: false,
   wrap: true,
   // i progetti di prima restano come sono; i livelli nuovi nascono bilanciati (edit.ts newLayer)
-  balance: false
+  balance: false,
+  curve: 0
 }
 
 const IMAGE_DEFAULTS: Omit<ImageLayer, keyof LayerBase | 'type'> = {

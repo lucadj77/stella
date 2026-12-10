@@ -24,6 +24,8 @@ import { backdropInner } from '../../../shared/model/shapes'
 import { cropRect } from '../../../shared/model/crop'
 import { gridGeometry } from '../../../shared/model/grid'
 import MarkupText from './MarkupText'
+import { plainText } from '../../../shared/model/markup'
+import { curveArc } from '../../../shared/model/curve'
 import { TextOutline } from './outline'
 import {
   isGradient,
@@ -369,7 +371,8 @@ function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.
         {l.type === 'shape' && <ShapeView layer={l} id={id} />}
         {l.type === 'grid' && <GridView layer={l} id={id} uid={uid} />}
         {l.type === 'image' && <ImageView layer={l} id={id} />}
-        {l.type === 'text' && <TextView layer={l} id={id} />}
+        {l.type === 'text' &&
+          (l.curve ? <CurvedTextView layer={l} id={id} /> : <TextView layer={l} id={id} />)}
         {l.type === 'group' && <GroupView layer={l} id={id} uid={uid} />}
       </g>
     </g>
@@ -1125,6 +1128,122 @@ function measurePending(el: HTMLElement): boolean {
   for (const img of el.querySelectorAll('img')) if (!img.complete) return true
   if (el.querySelector('[data-gc-pending]')) return true
   return document.fonts.status === 'loading'
+}
+
+/**
+ * Testo curvo: una riga sola lungo un arco che attraversa il riquadro (curve > 0 a ponte, < 0 a
+ * coppa). Il markup si legge come testo semplice: niente icone, grassetti o a capo. Con shrink e
+ * grow il corpo si adatta alla lunghezza dell'arco; con truncate il testo si stringe sull'arco.
+ */
+function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX.Element {
+  const showEmpty = useContext(ShowEmptyContext)
+  const empty = showEmpty && !l.text.trim()
+  const textRef = useRef<SVGTextElement>(null)
+  const raw = empty ? l.name : plainText(l.text).replace(/\s*\n\s*/g, ' ')
+  const text =
+    l.transform === 'upper'
+      ? raw.toUpperCase()
+      : l.transform === 'lower'
+        ? raw.toLowerCase()
+        : l.transform === 'capitalize'
+          ? raw.replace(/(^|\s)(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase())
+          : raw
+  const s = TEXT_SCALE
+  const [pad0, pad1, pad2, pad3] = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
+  /** il corpo trovato misurando, per la chiave del testo che si misura */
+  const [fitted, setFitted] = useState<{ key: string; size: number; over: boolean } | null>(null)
+  const [arrivals, setArrivals] = useState(0)
+  useLayoutEffect(() => {
+    const again = (): void => setArrivals((n) => n + 1)
+    document.fonts.addEventListener('loadingdone', again)
+    return () => document.fonts.removeEventListener('loadingdone', again)
+  }, [])
+  const key = `${arrivals}|${text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.letterSpacing}|${l.curve}|${l.fit}|${l.minSize}|${l.maxSize}|${pad0}|${pad1}|${pad2}|${pad3}`
+  const base = l.fit === 'grow' ? Math.max(l.minSize, l.maxSize) : l.size
+  const size = fitted && fitted.key === key ? fitted.size : base
+  const sizeMm = size * PT_TO_MM
+  // l'arco si calcola già nelle unità del disegno (decimi di mm): i flag dell'arco restano 0 e 1
+  const scaled = curveArc({
+    x: pad3 * TEXT_SCALE,
+    y: pad0 * TEXT_SCALE,
+    w: Math.max(0.1, l.w - pad1 - pad3) * TEXT_SCALE,
+    h: Math.max(0.1, l.h - pad0 - pad2) * TEXT_SCALE,
+    curve: l.curve,
+    size: sizeMm * TEXT_SCALE,
+    valign: l.valign
+  })
+  const arc = { d: scaled.d, length: scaled.length / TEXT_SCALE }
+  useLayoutEffect(() => {
+    const el = textRef.current
+    if (!el || (fitted && fitted.key === key)) return
+    if (document.fonts.status === 'loading') return
+    // la lunghezza del testo al corpo con cui è disegnato, in decimi di mm
+    const long = el.getComputedTextLength() / s
+    const room = arc.length
+    let next = base
+    if (long > 0 && (l.fit === 'shrink' || l.fit === 'grow')) {
+      const want = (base * room) / long
+      next =
+        l.fit === 'shrink'
+          ? Math.max(l.minSize, Math.min(base, Math.floor(want * 2) / 2))
+          : Math.max(Math.min(l.minSize, l.maxSize), Math.min(base, Math.floor(want * 2) / 2))
+    }
+    const over = long * (next / base) > room + 0.2
+    setFitted({ key, size: next, over: !empty && over })
+  }, [key, base, arc.length, l.fit, l.minSize, l.maxSize, fitted, empty, s])
+  const over = !!(fitted && fitted.key === key && fitted.over)
+  const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const pathId = `${id}-curve`
+  const anchor =
+    l.align === 'center' || l.align === 'justify' ? 'middle' : l.align === 'right' ? 'end' : 'start'
+  const offset = anchor === 'middle' ? '50%' : anchor === 'end' ? '100%' : '0%'
+  return (
+    <g
+      transform={`translate(${l.x} ${l.y}) scale(${1 / s})`}
+      data-text={l.name}
+      data-pt={size}
+      data-overflow={over ? l.name : undefined}
+      data-overflow-fixed={over && l.fit !== 'shrink' && l.fit !== 'grow' ? '' : undefined}
+      filter={outline > 0 ? `url(#${id}-outline)` : undefined}
+    >
+      <defs>
+        <path id={pathId} d={arc.d} />
+        {outline > 0 && l.stroke && (
+          <filter
+            id={`${id}-outline`}
+            filterUnits="userSpaceOnUse"
+            x={-outline - (l.w * s) / 2}
+            y={-outline - (l.h * s) / 2}
+            width={2 * l.w * s + 2 * outline}
+            height={2 * l.h * s + 2 * outline}
+          >
+            <TextOutline r={outline} color={l.stroke.color} />
+          </filter>
+        )}
+      </defs>
+      <text
+        ref={textRef}
+        fontFamily={`'${l.font}', sans-serif`}
+        fontWeight={l.weight}
+        fontStyle={l.italic ? 'italic' : 'normal'}
+        fontSize={sizeMm * s}
+        letterSpacing={`${(l.letterSpacing / 1000) * sizeMm * s}`}
+        fill={l.color}
+        opacity={empty ? 0.35 : undefined}
+        textDecoration={
+          [l.underline && 'underline', l.strike && 'line-through'].filter(Boolean).join(' ') ||
+          undefined
+        }
+        {...(l.fit === 'truncate' && over
+          ? { textLength: arc.length * s, lengthAdjust: 'spacingAndGlyphs' }
+          : {})}
+      >
+        <textPath href={`#${pathId}`} startOffset={offset} textAnchor={anchor}>
+          {text}
+        </textPath>
+      </text>
+    </g>
+  )
 }
 
 function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX.Element {

@@ -185,6 +185,12 @@ export interface TextLayer extends LayerBase {
    */
   balance: boolean
   /**
+   * Testo curvo, da -100 a 100: la riga corre su un arco largo come il riquadro (100 = mezzo
+   * cerchio a ponte, -100 a coppa). 0 = testo normale. Curvo, il testo sta su una riga sola e il
+   * markup vale come testo semplice (niente icone né stili dentro la riga)
+   */
+  curve: number
+  /**
    * Testo nelle altre lingue del progetto (lingua → testo), per i livelli con fonte fissa: una
    * lingua che manca o un testo vuoto usano `text`. Vedi model/language.ts
    */
