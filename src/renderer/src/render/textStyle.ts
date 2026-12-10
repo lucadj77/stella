@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { featureSettings } from '../../../shared/model/fontFeatures'
+import { featureStyle } from '../../../shared/model/fontFeatures'
 import type { Attrs } from '../../../shared/model/markup'
 import { resolveColor, resolveFont, type Variables } from '../../../shared/model/variables'
 
@@ -73,7 +73,7 @@ export function textStyle(a: Attrs, k: Scale): CSSProperties {
     s.letterSpacing = `${a.spacing / 1000}em`
     ;(s as Record<string, string>)['--gc-ls'] = `${a.spacing / 1000}em`
   }
-  if (a.features) s.fontFeatureSettings = featureSettings(a.features)
+  if (a.features) Object.assign(s, featureStyle(a.features))
   if (a.raise) {
     s.position = 'relative'
     s.top = `${-a.raise * pt}px`

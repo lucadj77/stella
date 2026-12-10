@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseBevel, parseValue } from '../bind'
 import { parseSlice, sliceCells, sliceText } from '../slice'
-import { badFeatures, featureSettings } from '../fontFeatures'
+import { badFeatures, featureSettings, featureStyle } from '../fontFeatures'
 import { parseAttrs, serializeAttrs } from '../markup'
 import { BLEND_MODES } from '../template'
 
@@ -34,6 +34,14 @@ describe('OpenType features', () => {
     expect(featureSettings('-liga, ss02=2')).toBe('"liga" 0, "ss02" 2')
     expect(featureSettings('')).toBeUndefined()
     expect(badFeatures('lnum numbers')).toEqual(['numbers'])
+  })
+  it('turns small caps into font-variant-caps, simulated when the font lacks them', () => {
+    expect(featureStyle('lnum smcp')).toEqual({
+      fontFeatureSettings: '"lnum" 1',
+      fontVariantCaps: 'small-caps'
+    })
+    expect(featureStyle('c2sc smcp')).toEqual({ fontVariantCaps: 'all-small-caps' })
+    expect(featureStyle('c2sc')).toEqual({ fontFeatureSettings: '"c2sc" 1' })
   })
   it('is an attribute of the markup', () => {
     const { attrs, problems } = parseAttrs('features=lnum,smcp')

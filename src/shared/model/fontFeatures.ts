@@ -43,6 +43,28 @@ export function featureSettings(text: string | undefined | null): string | undef
   return features.length ? features.map((f) => `"${f.tag}" ${f.value}`).join(', ') : undefined
 }
 
+/**
+ * Stile CSS delle caratteristiche. Il maiuscoletto (smcp, c2sc) passa da font-variant-caps: usa i
+ * glifi del carattere se ci sono, altrimenti il browser lo simula con maiuscole rimpicciolite.
+ * Serve perché molti file (quelli di Google Fonts per primi) non hanno smcp.
+ */
+export function featureStyle(text: string | undefined | null): {
+  fontFeatureSettings?: string
+  fontVariantCaps?: 'small-caps' | 'all-small-caps'
+} {
+  if (!text) return {}
+  const { features } = parse(text)
+  const on = (tag: string): boolean => features.some((f) => f.tag === tag && f.value > 0)
+  const caps = on('smcp') ? (on('c2sc') ? 'all-small-caps' : 'small-caps') : undefined
+  const rest = caps ? features.filter((f) => f.tag !== 'smcp' && f.tag !== 'c2sc') : features
+  return {
+    ...(rest.length
+      ? { fontFeatureSettings: rest.map((f) => `"${f.tag}" ${f.value}`).join(', ') }
+      : {}),
+    ...(caps ? { fontVariantCaps: caps } : {})
+  }
+}
+
 /** Parti che non sono caratteristiche (servono quattro lettere o cifre: lnum, ss01) */
 export function badFeatures(text: string): string[] {
   return parse(text).bad

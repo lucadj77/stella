@@ -1,6 +1,6 @@
 import { D4_TURNS, d4Wedge, dieOf, insetPolygon, pathPolygon } from '../../../shared/model/dice'
 import { sliceCells } from '../../../shared/model/slice'
-import { featureSettings } from '../../../shared/model/fontFeatures'
+import { featureStyle } from '../../../shared/model/fontFeatures'
 import { Fragment, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { arrangeGroup } from '../../../shared/model/arrange'
 import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model/combine'
@@ -1338,7 +1338,7 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
         fontStyle={l.italic ? 'italic' : 'normal'}
         fontSize={sizeMm * s}
         letterSpacing={`${(l.letterSpacing / 1000) * sizeMm * s}`}
-        style={l.features ? { fontFeatureSettings: featureSettings(l.features) } : undefined}
+        style={l.features ? featureStyle(l.features) : undefined}
         fill={l.color}
         opacity={empty ? 0.35 : undefined}
         textDecoration={
@@ -1553,7 +1553,7 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
             fontSize: sizeMm * s,
             lineHeight: l.lineHeight,
             letterSpacing: `${l.letterSpacing / 1000}em`,
-            fontFeatureSettings: featureSettings(l.features),
+            ...featureStyle(l.features),
             // le immagini nel testo non seguono letter-spacing: la ricevono come margine
             ['--gc-ls' as string]: `${(l.letterSpacing / 1000) * sizeMm * s}px`,
             color: l.color,
