@@ -16,16 +16,21 @@ import {
   moveLine,
   MOVE_VERBS,
   newBotText,
+  recipeLine,
+  recipeNeeds,
+  BOT_RECIPES,
   removeBotLines,
   ruleForm,
   ruleLine,
   setBotLine,
   type BotCritKind,
+  type BotRecipe,
   type BotMoveForm,
   type BotSideForm
 } from '../../../shared/botEdit'
 import { COND_REF, formLine, lineForm, type LineForm } from '../../../shared/tableAutoForm'
 import type { TableSchema } from '../../../shared/tableSchema'
+import { moveSentence, ruleSentence } from './botSentence'
 
 const CMPS = ['>', '>=', '=', '!=', '<=', '<']
 const SUBJECTS = [
@@ -46,7 +51,9 @@ export default function BotPanel({
   bots,
   onSave,
   onDelete,
-  initial
+  initial,
+  fields = [],
+  buttons = []
 }: {
   schema: TableSchema
   /** Il nome del tavolo aperto */
@@ -56,6 +63,10 @@ export default function BotPanel({
   onDelete(name: string): Promise<void>
   /** Il profilo da mostrare all'apertura */
   initial?: string
+  /** I campi delle carte (livelli Valore e colonne), per le mosse pronte */
+  fields?: string[]
+  /** I pulsanti del tavolo */
+  buttons?: string[]
 }): React.JSX.Element {
   const { t } = useI18n()
   const fitting = bots.filter((b) => botFits(parseBot(b.text, b.name), table))
@@ -93,18 +104,125 @@ export default function BotPanel({
   ]
     .filter(Boolean)
     .map((n) => ({ value: `@${n}`, label: n }))
-  const steps = (schema.flow?.phases ?? []).flatMap((p) => p.steps)
+  const steps = [...new Set((schema.flow?.phases ?? []).flatMap((p) => p.steps))]
+  /** La mossa pronta che si sta componendo, con la riga dopo cui va */
+  const [recipe, setRecipe] = useState<{ after: number; indent: string; form: BotRecipe } | null>(
+    null
+  )
 
   const create = async (): Promise<void> => {
     const taken = new Set(bots.map((b) => b.name.toLowerCase()))
     let n = 1
     while (taken.has(t('table.botEdit.newName', { n }).toLowerCase())) n++
     const name = t('table.botEdit.newName', { n })
-    await onSave(name, newBotText(name, table, [t('table.botEdit.newComment')]))
+    await onSave(
+      name,
+      newBotText(
+        name,
+        table,
+        [t('table.botEdit.newComment')],
+        steps.map((s) => ({ name: s, comment: t('table.botEdit.stepComment', { step: s }) }))
+      )
+    )
     setChosen(name)
   }
 
   // ——— una parte di una mossa: il posto, i filtri, i criteri ———
+  // ——— una mossa pronta: si sceglie cosa fare, poi solo le parti che servono ———
+  const recipeForm = (form: BotRecipe): React.ReactNode => {
+    const need = recipeNeeds(form.kind)
+    const set = (patch: Partial<BotRecipe>): void =>
+      setRecipe((r) => r && { ...r, form: { ...r.form, ...patch } })
+    const line = recipeLine(form)
+    return (
+      <div className="table-bot-recipe">
+        <Pick
+          value={form.kind}
+          options={BOT_RECIPES.map((k) => ({ value: k, label: t(`table.botEdit.recipe.${k}`) }))}
+          onChange={(v) => set({ kind: v as BotRecipe['kind'] })}
+        />
+        {need.from && (
+          <label>
+            {t('table.botEdit.from')}
+            <Pick
+              value={form.from}
+              options={places}
+              empty={t('table.flow.choosePlace')}
+              onChange={(v) => set({ from: v })}
+            />
+          </label>
+        )}
+        {need.field && (
+          <label title={t('table.botEdit.recipeFieldHint')}>
+            {t('table.botEdit.recipeField')}
+            {fields.length ? (
+              <Pick
+                value={form.field}
+                options={fields.map((x) => ({ value: x, label: x }))}
+                onChange={(v) => set({ field: v })}
+              />
+            ) : (
+              <Text value={form.field} placeholder="value" onCommit={(v) => set({ field: v })} />
+            )}
+          </label>
+        )}
+        {need.keep && (
+          <label>
+            {t('table.botEdit.keep')}
+            <Text type="number" width={56} value={form.keep} onCommit={(v) => set({ keep: v })} />
+          </label>
+        )}
+        {need.to && (
+          <label>
+            {t('table.botEdit.to')}
+            <Pick
+              value={form.to}
+              options={places}
+              empty={
+                form.kind.startsWith('take') ? t('table.botEdit.hand') : t('table.flow.choosePlace')
+              }
+              onChange={(v) => set({ to: v })}
+            />
+          </label>
+        )}
+        {need.button && (
+          <label>
+            {t('table.botEdit.recipeButton')}
+            <Pick
+              value={form.button}
+              options={buttons.map((b) => ({ value: b, label: b }))}
+              empty="…"
+              onChange={(v) => set({ button: v })}
+            />
+          </label>
+        )}
+        <span className="table-bot-say">{moveSentence(t, line)}</span>
+        <code className="table-bot-line">{line}</code>
+        <div className="table-edit-row">
+          <button
+            className="primary"
+            disabled={
+              (need.from && !form.from) ||
+              (need.button && !form.button) ||
+              ((form.kind === 'playBest' ||
+                form.kind === 'playLeast' ||
+                form.kind === 'discardTo') &&
+                !form.to)
+            }
+            onClick={() => {
+              if (!recipe) return
+              save(insertBotLines(text, recipe.after, [recipe.indent + line]))
+              setRecipe(null)
+            }}
+          >
+            {t('table.botEdit.recipeAdd')}
+          </button>
+          <button onClick={() => setRecipe(null)}>{t('table.botEdit.recipeCancel')}</button>
+        </div>
+      </div>
+    )
+  }
+
   const sideEditor = (
     side: BotSideForm,
     change: (s: BotSideForm) => void,
@@ -466,10 +584,11 @@ export default function BotPanel({
               save(setBotLine(text, r.line, ruleLine({ ...f, ...patch })))
             const inner = indentOf(botIndent(text, r.line) + 2)
             return (
-              <details key={r.line} className="table-flow-auto table-bot-rule" open={ri === 0}>
+              <details key={r.line} className="table-flow-auto table-bot-rule">
                 <summary>
                   {f.label || t('table.bot.ruleN', { n: ri + 1 })}
                   {f.step && <span className="muted"> · {f.step}</span>}
+                  <span className="table-bot-say">{ruleSentence(t, r)}</span>
                 </summary>
                 <div className="table-edit-row">
                   <Text
@@ -554,7 +673,28 @@ export default function BotPanel({
                     </li>
                   ))}
                 </ol>
+                {recipe?.after === r.end && recipeForm(recipe.form)}
                 <div className="table-edit-row">
+                  <button
+                    className="primary"
+                    title={t('table.botEdit.recipeHint')}
+                    onClick={() =>
+                      setRecipe({
+                        after: r.end,
+                        indent: inner,
+                        form: {
+                          kind: 'takeBest',
+                          from: places[0]?.value ?? '',
+                          field: fields[0] ?? '',
+                          to: '',
+                          keep: '5',
+                          button: buttons[0] ?? ''
+                        }
+                      })
+                    }
+                  >
+                    + {t('table.botEdit.recipe')}
+                  </button>
                   <button
                     onClick={() =>
                       save(

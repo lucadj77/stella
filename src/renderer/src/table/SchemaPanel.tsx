@@ -2310,6 +2310,15 @@ export default function SchemaPanel({
           onSave={bots.onSave}
           onDelete={bots.onDelete}
           initial={bots.initial}
+          fields={[
+            ...new Set([
+              ...Object.values(fields).flat(),
+              ...sets.flatMap((x) =>
+                (x.data?.headers ?? []).filter((h) => h.trim() && h !== 'amount')
+              )
+            ])
+          ]}
+          buttons={[...new Set(schema.areas.flatMap((a) => (a.buttons ?? []).map((b) => b.label)))]}
         />
       )}
       {(tab === 'turns' || tab === 'autos' || tab === 'scores' || tab === 'summary') && (

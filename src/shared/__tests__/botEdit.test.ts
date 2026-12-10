@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseBot } from '../tableBot'
 import {
   botOutline,
   headerForm,
@@ -6,6 +7,9 @@ import {
   insertBotLines,
   moveForm,
   moveLine,
+  newBotText,
+  recipeLine,
+  BOT_RECIPES,
   removeBotLines,
   ruleForm,
   ruleLine,
@@ -95,5 +99,30 @@ describe('bot outline and line edits', () => {
       { kind: 'least', expr: 'mancanti' }
     ])
     expect(f.alt?.cell).toBe('empty')
+  })
+
+  it('skeleton and ready moves are valid profile lines', () => {
+    const text = newBotText(
+      'B',
+      'T',
+      ['a comment'],
+      [
+        { name: 'Take', comment: 'what to take' },
+        { name: 'Play', comment: 'what to play' }
+      ]
+    )
+    const o = botOutline(text)
+    expect(o.rules.map((r) => ruleForm(r.text).step)).toEqual(['Take', 'Play'])
+    expect(parseBot(text).bad).toEqual([])
+    const lines = BOT_RECIPES.map((kind) =>
+      recipeLine({ kind, from: '@market', field: 'cost', to: '', keep: '5', button: 'End' })
+    )
+    expect(lines).toContain('take 1 from=@market best=cost')
+    expect(lines).toContain('discard from=hand keep=5 to=@table')
+    const withMoves = text + '\nrule "All"\n' + lines.map((l) => '  ' + l).join('\n') + '\n'
+    const p = parseBot(withMoves)
+    expect(p.bad).toEqual([])
+    expect(p.rules.at(-1)?.moves.length).toBe(lines.length)
+    for (const l of lines) expect(moveForm(l), l).not.toBeNull()
   })
 })

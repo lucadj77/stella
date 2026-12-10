@@ -13604,6 +13604,28 @@ body:has(.table-view) #root > * {
   opacity: 0.7;
   word-break: break-word;
 }
+.table-bot-say {
+  display: block;
+  margin-top: 3px;
+  font-weight: normal;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.table-bot-recipe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid var(--accent, #2a6df4);
+  border-radius: 6px;
+}
+.table-bot-recipe > label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 .table-bot-group {
   flex: 1;
   border-left: 3px solid var(--border);

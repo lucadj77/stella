@@ -5,6 +5,7 @@ import { useContextMenu } from './components/useContextMenu'
 import { findUsages } from '../../shared/model/usages'
 import { botFits, parseBot } from '../../shared/tableBot'
 import { newBotText } from '../../shared/botEdit'
+import { tableFileSchema } from '../../shared/tableCheck'
 import type { UsagesNav } from './components/UsagesSection'
 import AgentLockOverlay from './components/AgentLockOverlay'
 import HelpDialog from './components/HelpDialog'
@@ -1732,9 +1733,18 @@ function App(): React.JSX.Element {
     while (taken.has(t('table.botEdit.newName', { n }).toLowerCase())) n++
     const name = t('table.botEdit.newName', { n })
     try {
+      const first = project?.tables?.[0]
+      const steps = first
+        ? [...new Set((tableFileSchema(first.text).flow?.phases ?? []).flatMap((p) => p.steps))]
+        : []
       await window.api.saveBot(
         name,
-        newBotText(name, project?.tables?.[0]?.name ?? '', [t('table.botEdit.newComment')])
+        newBotText(
+          name,
+          first?.name ?? '',
+          [t('table.botEdit.newComment')],
+          steps.map((s) => ({ name: s, comment: t('table.botEdit.stepComment', { step: s }) }))
+        )
       )
       await refreshBots()
     } catch (e) {

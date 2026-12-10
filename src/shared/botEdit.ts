@@ -335,11 +335,105 @@ export function moveLine(f: BotMoveForm): string {
   return parts.filter(Boolean).join(' ')
 }
 
-/** Un profilo nuovo, con una regola d'esempio e i commenti nella lingua dell'interfaccia */
-export function newBotText(name: string, table: string, comments: string[]): string {
-  return [
+/**
+ * Un profilo nuovo, con i commenti nella lingua dell'interfaccia. Con i passi del turno è già
+ * diviso in una regola per passo, senza mosse (una regola senza mosse non gioca: il bot passa al
+ * passo dopo), ognuna con un commento su cosa decidere lì.
+ */
+export function newBotText(
+  name: string,
+  table: string,
+  comments: string[],
+  steps: { name: string; comment: string }[] = []
+): string {
+  const out = [
     ...comments.map((c) => `# ${c}`),
     headerLine({ name, tables: table ? [table] : [], pick: 'order', confirm: false, wait: 1 }),
     ''
-  ].join('\n')
+  ]
+  for (const st of steps) {
+    out.push(`# ${st.comment}`)
+    out.push(ruleLine({ label: st.name, step: st.name, weight: 1, again: false }))
+    out.push('')
+  }
+  return out.join('\n')
+}
+
+/** Le mosse già pronte: le più comuni, da scegliere senza comporle pezzo per pezzo */
+export const BOT_RECIPES = [
+  'takeBest',
+  'takeLeast',
+  'takeRandom',
+  'playBest',
+  'playLeast',
+  'discardTo',
+  'flip',
+  'press',
+  'pass',
+  'done'
+] as const
+export type BotRecipeKind = (typeof BOT_RECIPES)[number]
+
+export interface BotRecipe {
+  kind: BotRecipeKind
+  /** Il posto da cui si prende o che si gira (`@nome`) */
+  from: string
+  /** Il campo che decide quale carta (il più alto o il più basso) */
+  field: string
+  /** Dove va: vuoto per la mano */
+  to: string
+  /** Scarta fino a: quante carte restano in mano */
+  keep: string
+  button: string
+}
+
+/** Quello che una ricetta chiede: il posto di partenza, il campo, la destinazione… */
+export const recipeNeeds = (
+  k: BotRecipeKind
+): { from?: boolean; field?: boolean; to?: boolean; keep?: boolean; button?: boolean } =>
+  k === 'takeBest' || k === 'takeLeast'
+    ? { from: true, field: true, to: true }
+    : k === 'takeRandom'
+      ? { from: true, to: true }
+      : k === 'playBest' || k === 'playLeast'
+        ? { field: true, to: true }
+        : k === 'discardTo'
+          ? { keep: true, to: true }
+          : k === 'flip'
+            ? { from: true }
+            : k === 'press'
+              ? { button: true }
+              : {}
+
+const fieldWord = (f: string): string => {
+  const x = f.trim()
+  if (!x) return 'value'
+  return /^[\p{L}\p{N}_.]+$/u.test(x) ? x : `"${x.replace(/"/g, '')}"`
+}
+
+/** La riga di una ricetta, scritta come le altre mosse */
+export function recipeLine(r: BotRecipe): string {
+  const to = r.to && r.to !== 'hand' ? ` to=${r.to}` : ''
+  switch (r.kind) {
+    case 'takeBest':
+      return `take 1 from=${r.from} best=${fieldWord(r.field)}${to}`
+    case 'takeLeast':
+      return `take 1 from=${r.from} least=${fieldWord(r.field)}${to}`
+    case 'takeRandom':
+      return `take 1 from=${r.from} random${to}`
+    case 'playBest':
+      return `play 1 from=hand best=${fieldWord(r.field)} to=${r.to || '@table'}`
+    case 'playLeast':
+      return `play 1 from=hand least=${fieldWord(r.field)} to=${r.to || '@table'}`
+    case 'discardTo':
+      return `discard from=hand keep=${Math.max(0, Math.floor(Number(r.keep) || 0))} to=${r.to || '@table'}`
+    case 'flip':
+      return `flip 1 ${r.from} face=up`
+    case 'press':
+      return `press "${r.button.replace(/"/g, '')}"`
+    case 'pass':
+      return 'pass'
+    case 'done':
+      return 'done'
+  }
 }

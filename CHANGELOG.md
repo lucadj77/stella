@@ -14,7 +14,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - `stella check` also checks the game tables: lines it doesn't understand and sets that don't exist.
 - **Game table**: a `supply` line takes `name=`, so automations and bots can take from it (`@<name>`).
 - **Game table code**: line numbers on the left of the editor.
-- **Bot editor**: the **Bots** tab in **Prepare the table** writes a profile without code: its options, rules with conditions, moves with where from, filters, criteria and destination, groups of alternatives, and the code with line numbers. **Manage the project › Bots** lists the profiles to open, create, duplicate or delete.
+- **Bot editor**: the **Bots** tab in **Prepare the table** writes a profile without code: its options, rules with conditions, moves with where from, filters, criteria and destination, groups of alternatives, and the code with line numbers. **Manage the project › Bots** lists the profiles to open, create, duplicate or delete. A new profile already has one rule for each step of the turn, each rule is summed up in a sentence, and **+ Ready move…** adds the most common moves (take the highest or lowest, play, discard down to, flip, press, pass) asking only what they need.
 
 ### Italiano
 
@@ -24,7 +24,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - `stella check` controlla anche i tavoli di gioco: righe che non capisce e set che non esistono.
 - **Tavolo di gioco**: una riga `supply` accetta `name=`, così automazioni e bot possono prendere da quella riserva (`@<nome>`).
 - **Codice del tavolo**: i numeri di riga a sinistra dell'editor.
-- **Editor dei bot**: la scheda **Bot** di **Prepara il tavolo** scrive un profilo senza codice: le sue opzioni, le regole con le condizioni, le mosse con provenienza, filtri, criteri e destinazione, i gruppi di alternative, e il codice con i numeri di riga. **Gestisci il progetto › Bot** elenca i profili da aprire, creare, duplicare o eliminare.
+- **Editor dei bot**: la scheda **Bot** di **Prepara il tavolo** scrive un profilo senza codice: le sue opzioni, le regole con le condizioni, le mosse con provenienza, filtri, criteri e destinazione, i gruppi di alternative, e il codice con i numeri di riga. **Gestisci il progetto › Bot** elenca i profili da aprire, creare, duplicare o eliminare. Un profilo nuovo ha già una regola per ogni passo del turno, ogni regola è riassunta in una frase e **+ Mossa pronta…** aggiunge le mosse più comuni (prendere la più alta o la più bassa, giocare, scartare fino a, girare, premere, passare) chiedendo solo quello che serve.
 
 ## 1.16.0-beta.11
 
