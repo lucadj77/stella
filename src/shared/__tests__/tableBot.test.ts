@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { botFits, botPlay, newBotMemory, parseBot, parseBotMove, type BotWorld } from '../tableBot'
+import {
+  botArrows,
+  botChoices,
+  botCommit,
+  botFits,
+  botPlay,
+  newBotMemory,
+  parseBot,
+  parseBotMove,
+  type BotWorld
+} from '../tableBot'
 import { applyAction, type TableAction, type TablePiece, type TableState } from '../table'
 import type { CardCell } from '../tableCardScore'
 import type { AutoBox } from '../tableAuto'
@@ -249,6 +259,30 @@ describe('bot moves', () => {
     const placed = after.pieces.find((p) => !p.zone && p.cards[0].set === 'prod')!
     expect(placed.cards[0].row).toBe(6)
     expect(placed.y).toBeGreaterThanOrEqual(100)
+  })
+
+  it('lists every possible move for pick=choose, with arrows', () => {
+    const s = table(market())
+    const b = parseBot(
+      [
+        'bot "B" pick=choose',
+        'rule "migliore"',
+        '  take 1 from=@mercato best=punti',
+        'rule "mano piena"',
+        '  if hand > 5',
+        '  take line from=@mercato first',
+        'rule "peggiore"',
+        '  take 1 from=@mercato least=punti'
+      ].join('\n')
+    )
+    const mem = newBotMemory()
+    const list = botChoices(b, s, world(), 0, mem)
+    expect(list.map((p) => p.rule)).toEqual(['migliore', 'peggiore'])
+    // pick=choose da solo prende la prima
+    expect(botPlay(b, s, world(), 0, mem)!.rule).toBe('migliore')
+    expect(botCommit(list[1], mem).rule).toBe('peggiore')
+    const arrows = botArrows(s, list[0].steps)
+    expect(arrows.length).toBeGreaterThan(0)
   })
 
   it('skips rules of other steps and rules whose conditions fail', () => {

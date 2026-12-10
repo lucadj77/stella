@@ -1446,7 +1446,7 @@ With a finger, drag moves the pieces, one finger on the empty table moves the vi
 
 A bot plays a seat by itself, following a profile written for the game: a text file in the project's `tables/bot` folder, with the rules the bot follows in order (which row to take, which card to play, when to pass). Profiles are usually written by an AI agent with Stella's skill, from a description of how the bot should play; the format is in [the project format](../format.md).
 
-To play against a bot, open **Game › Names and colors** and, in the row of a seat, choose the profile instead of **A person**; online, choose **Bot** for that seat in the panel, then its profile. When its turn comes the bot moves on its own, one move per second, and the moves appear in the log like those of any player. The bot knows only what its seat sees. **Pause bots** in the turn bar stops it, **One move** advances it one move at a time, and **Undo** takes back its moves too.
+To play against a bot, press **Players and bots…** next to **Start the game** (or open **Game › Names and colors**) and, in the row of a seat, choose the profile instead of **A person**; online, choose **Bot** for that seat in the panel, then its profile. When its turn comes the bot moves on its own, one move per second, and the moves appear in the log like those of any player. The bot knows only what its seat sees. **Pause bots** in the turn bar stops it, **One move** advances it one move at a time, and **Undo** takes back its moves too. A profile with `confirm` shows its move first, with arrows on the table, and waits for **Confirm**; with `pick=choose` you pick among the moves it can make: handy to check a profile rule by rule.
 
 ## 14. Backup
 

@@ -464,28 +464,42 @@ const cmp = (a: number, op: Cmp, b: number): boolean =>
             ? a >= b
             : a <= b
 
-/**
- * La mossa del bot per il suo posto in quel momento: la regola scelta tra quelle del passo in
- * corso che hanno le condizioni vere e trovano qualcosa da fare; null se nessuna
- */
-export function botPlay(
+/** Le mosse possibili del bot adesso, una per regola che può giocare (in ordine di file) */
+export function botChoices(
   bot: BotProfile,
   s: TableState,
   world: BotWorld,
   seat: number,
-  mem: BotMemory
-): BotPlay | null {
+  mem: BotMemory,
+  all = true
+): BotChoice[] {
   const step = currentStep(s)
-  const plays: BotPlay[] = []
+  const plays: BotChoice[] = []
   for (let i = 0; i < bot.rules.length; i++) {
     const r = bot.rules[i]
     if (r.step && r.step.toLowerCase() !== (step ?? '').toLowerCase()) continue
     if (!autoReady({ ...newAutomation(''), conds: r.conds }, s, world, seat)) continue
     const p = runRule(bot, r, i, s, world, seat, mem)
     if (!p) continue
-    if (bot.pick === 'order') return commit(p, mem)
     plays.push(p)
+    if (!all) break
   }
+  return plays
+}
+
+/**
+ * La mossa che il bot sceglie da solo, ancora da confermare (`botCommit`): con pick=order la prima
+ * regola che può giocare, con score quella che alza di più il punteggio, con random a caso secondo
+ * i pesi; con choose la prima (la sceglie una persona dall'elenco di `botChoices`)
+ */
+export function botPick(
+  bot: BotProfile,
+  s: TableState,
+  world: BotWorld,
+  seat: number,
+  mem: BotMemory
+): BotChoice | null {
+  const plays = botChoices(bot, s, world, seat, mem, bot.pick !== 'order' && bot.pick !== 'choose')
   if (!plays.length) return null
   if (bot.pick === 'score') {
     // la mossa che alza di più il suo punteggio; a pari, la prima
@@ -498,19 +512,62 @@ export function botPlay(
         best = p
       }
     }
-    return commit(best, mem)
+    return best
   }
-  if (bot.pick === 'random')
-    return commit(
-      weighted(plays, (p) => bot.rules[p.index].weight, world),
-      mem
-    )
-  // choose: per ora la prima, come order (la scelta di una persona arriva con l'elenco delle mosse)
-  return commit(plays[0], mem)
+  if (bot.pick === 'random') return weighted(plays, (p) => bot.rules[p.index].weight, world)
+  return plays[0]
+}
+
+/** La mossa che il bot fa da solo, già segnata nella sua memoria */
+export function botPlay(
+  bot: BotProfile,
+  s: TableState,
+  world: BotWorld,
+  seat: number,
+  mem: BotMemory
+): BotPlay | null {
+  const p = botPick(bot, s, world, seat, mem)
+  return p ? botCommit(p, mem) : null
+}
+
+/** Una mossa possibile, con le righe di `cycle` che fa avanzare se la si sceglie */
+export type BotChoice = BotPlay & { cycles?: Record<string, number> }
+
+/** Le frecce di una mossa sul tavolo: da dove a dove va ogni pezzo; `at` = un punto senza partenza */
+export interface BotArrow {
+  from?: { x: number; y: number }
+  to: { x: number; y: number }
+  flip?: boolean
+}
+
+/** Le frecce delle mosse di una regola, provandole una dopo l'altra sullo stato */
+export function botArrows(s: TableState, steps: TableActionBody[]): BotArrow[] {
+  const out: BotArrow[] = []
+  let cur = s
+  for (const b of steps) {
+    const a = b as { type: string; id?: string; x?: number; y?: number; onto?: string }
+    const p = a.id ? pieceById(cur, a.id) : undefined
+    const from = p && !p.zone ? { x: p.x, y: p.y } : undefined
+    if ((a.type === 'move' || a.type === 'take') && a.x !== undefined && a.y !== undefined)
+      out.push({ ...(from ? { from } : {}), to: { x: a.x, y: a.y } })
+    else if (a.type === 'stack' && a.onto) {
+      const t = pieceById(cur, a.onto)
+      if (t) out.push({ ...(from ? { from } : {}), to: { x: t.x, y: t.y } })
+    } else if (a.type === 'flip' && from) out.push({ to: from, flip: true })
+    // in mano: un cerchio sul pezzo che parte
+    else if (a.type === 'stow' && from) out.push({ to: from })
+    cur = applySteps(cur, [b])
+  }
+  // un pezzo che va prima sul tavolo e poi sulla pila: una freccia sola; senza strada, un cerchio
+  const same = (a?: { x: number; y: number }, b?: { x: number; y: number }): boolean =>
+    !!a && !!b && Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01
+  return out
+    .filter((x, i) => !(out[i + 1]?.from && same(out[i + 1].from, x.to) && !x.flip))
+    .map((x) => (x.from && same(x.from, x.to) ? { to: x.to } : x))
 }
 
 /** Le righe di `cycle` usate vanno avanti solo per la regola fatta davvero */
-function commit(p: BotPlay & { cycles?: Record<string, number> }, mem: BotMemory): BotPlay {
+export function botCommit(p: BotChoice, mem: BotMemory): BotPlay {
   if (p.cycles) Object.assign(mem.cycles, p.cycles)
   const out = { ...p }
   delete (out as { cycles?: unknown }).cycles

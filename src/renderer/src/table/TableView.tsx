@@ -11,11 +11,18 @@ import {
   type Automation
 } from '../../../shared/tableAuto'
 import {
+  botArrows,
+  botChoices,
+  botCommit,
   botFits,
+  botPick,
   botPlay,
   newBotMemory,
   parseBot,
+  type BotArrow,
+  type BotChoice,
   type BotMemory,
+  type BotPlay,
   type BotProfile,
   type BotWorld
 } from '../../../shared/tableBot'
@@ -341,6 +348,74 @@ function TablePointer({ p, k }: { p: ShownPointer; k: number }): React.JSX.Eleme
       <text x={0} y={-46} textAnchor="middle" fill={p.color}>
         {p.name}
       </text>
+    </g>
+  )
+}
+
+/** Le frecce della mossa che il bot propone: da dove a dove va ogni pezzo */
+function BotArrows({
+  arrows,
+  k,
+  color
+}: {
+  arrows: BotArrow[]
+  k: number
+  color: string
+}): React.JSX.Element {
+  const w = 3 / k
+  return (
+    <g className="table-bot-arrows" style={{ pointerEvents: 'none' }}>
+      {arrows.map((a, i) => {
+        if (a.flip || !a.from)
+          return (
+            <circle
+              key={i}
+              cx={a.to.x}
+              cy={a.to.y}
+              r={16 / k}
+              fill="none"
+              stroke={color}
+              strokeWidth={w}
+              strokeDasharray={a.flip ? `${4 / k} ${3 / k}` : undefined}
+            />
+          )
+        const dx = a.to.x - a.from.x
+        const dy = a.to.y - a.from.y
+        const len = Math.hypot(dx, dy) || 1
+        const ux = dx / len
+        const uy = dy / len
+        const head = 12 / k
+        const bx = a.to.x - ux * head
+        const by = a.to.y - uy * head
+        return (
+          <g key={i}>
+            <line
+              x1={a.from.x}
+              y1={a.from.y}
+              x2={bx}
+              y2={by}
+              stroke="#fff"
+              strokeWidth={w + 3 / k}
+              strokeLinecap="round"
+            />
+            <line
+              x1={a.from.x}
+              y1={a.from.y}
+              x2={bx}
+              y2={by}
+              stroke={color}
+              strokeWidth={w}
+              strokeLinecap="round"
+            />
+            <path
+              d={`M${a.to.x} ${a.to.y} L${bx - uy * head * 0.6} ${by + ux * head * 0.6} L${bx + uy * head * 0.6} ${by - ux * head * 0.6} Z`}
+              fill={color}
+              stroke="#fff"
+              strokeWidth={1.5 / k}
+            />
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -2482,8 +2557,24 @@ export default function TableView({
       random: (n) => Math.floor(Math.random() * n)
     }
     const mem = (botMem.current[seatN] ??= newBotMemory())
+    // pick=choose: una persona sceglie fra le mosse; confirm: la mossa si conferma prima
+    if (bot.pick === 'choose' || bot.confirm) {
+      const plays =
+        bot.pick === 'choose'
+          ? botChoices(bot, state, world, seatN, mem)
+          : [botPick(bot, state, world, seatN, mem)].filter((p): p is BotChoice => !!p)
+      if (!plays.length) return advance()
+      setBotAsk({ seat: seatN, at: state, plays, sel: 0 })
+      return
+    }
     const play = botPlay(bot, state, world, seatN, mem)
     if (!play) return advance()
+    return botRun(seatN, play)
+  }
+  /** Fa la mossa scelta: le sue mosse sul tavolo, poi pulsanti e passi in coda */
+  const botRun = async (seatN: number, play: BotPlay): Promise<void> => {
+    const done = botDone.current
+    const by = seatName(seatN)
     done.n++
     done.again = play.again
     if (play.press) done.queue.push({ press: play.press })
@@ -2493,8 +2584,30 @@ export default function TableView({
     // senza mosse (solo un pulsante o un passo): la volta dopo, subito
     else setBotOnce((n) => n + 1)
   }
+  /** La mossa del bot che aspetta una persona (pick=choose o confirm) */
+  const [botAsk, setBotAsk] = useState<{
+    seat: number
+    /** Lo stato su cui è stata calcolata: se cambia, la domanda decade */
+    at: TableState
+    plays: BotChoice[]
+    sel: number
+  } | null>(null)
+  if (botAsk && (botAsk.at !== state || botSeat !== botAsk.seat)) setBotAsk(null)
+  const botAnswer = (i: number): void => {
+    const ask = botAsk
+    if (!ask) return
+    const play = ask.plays[i]
+    setBotAsk(null)
+    if (!play) return
+    const mem = (botMem.current[ask.seat] ??= newBotMemory())
+    void botRun(ask.seat, botCommit(play, mem))
+  }
+  const botArrowList = useMemo(
+    () => (botAsk && state ? botArrows(state, botAsk.plays[botAsk.sel]?.steps ?? []) : []),
+    [botAsk, state]
+  )
   useEffect(() => {
-    if (botSeat === null || (botPause && !botOnce)) return
+    if (botAsk || botSeat === null || (botPause && !botOnce)) return
     const bot = botOf(botSeat)
     if (!bot) return
     const timer = window.setTimeout(
@@ -2506,7 +2619,7 @@ export default function TableView({
     )
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [botSeat, state, botPause, botOnce])
+  }, [botSeat, state, botPause, botOnce, botAsk])
   /** Dove stanno sul tavolo le mani degli altri posti: ci si lasciano le carte per darle */
   const otherHandBoxes = useMemo(() => {
     if (!layout || !state) return []
@@ -5957,6 +6070,17 @@ export default function TableView({
                 seatName={seatName}
                 seatColor={seatColor}
                 onAct={turnAct}
+                onPlayers={
+                  botProfiles.length && players > 1 && !guest && !hosting
+                    ? () => {
+                        const menu = gameMenu.current
+                        if (!menu) return
+                        menu.open = true
+                        const seats = menu.querySelector<HTMLDetailsElement>('.table-seats')
+                        if (seats) seats.open = true
+                      }
+                    : undefined
+                }
                 bots={
                   !guest && Array.from({ length: players }, (_, k) => k).some((k) => botOf(k))
                     ? {
@@ -7367,11 +7491,64 @@ export default function TableView({
                         {pointers.map((p) => (
                           <TablePointer key={`${p.who}-${p.at}`} p={p} k={viewOf(i).k} />
                         ))}
+                        {botArrowList.length > 0 && (
+                          <BotArrows
+                            arrows={botArrowList}
+                            k={viewOf(i).k}
+                            color={seatColor(botAsk?.seat ?? 0)}
+                          />
+                        )}
                       </svg>
                     )}
                   </div>
                 </Fragment>
               ))}
+              {botAsk && (
+                <div className="table-bot-ask" role="dialog">
+                  <div className="table-bot-ask-title">
+                    {t(botAsk.plays.length > 1 ? 'table.bot.askChoose' : 'table.bot.askConfirm', {
+                      name: seatName(botAsk.seat)
+                    })}
+                  </div>
+                  {botAsk.plays.length > 1 && (
+                    <div className="table-bot-ask-list">
+                      {botAsk.plays.map((p, k) => (
+                        <label key={k} className={k === botAsk.sel ? 'on' : undefined}>
+                          <input
+                            type="radio"
+                            name="bot-ask"
+                            checked={k === botAsk.sel}
+                            onChange={() => setBotAsk({ ...botAsk, sel: k })}
+                          />
+                          {/^#\d+$/.test(p.rule) || !p.rule
+                            ? t('table.bot.ruleN', { n: p.index + 1 })
+                            : p.rule}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                  {botAsk.plays.length === 1 && (
+                    <div className="table-bot-ask-rule">
+                      {botAsk.plays[0].rule ||
+                        t('table.bot.ruleN', { n: botAsk.plays[0].index + 1 })}
+                    </div>
+                  )}
+                  <div className="table-bot-ask-buttons">
+                    <button type="button" className="primary" onClick={() => botAnswer(botAsk.sel)}>
+                      {t('table.bot.confirm')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBotPause(true)
+                        setBotAsk(null)
+                      }}
+                    >
+                      {t('table.bot.pause')}
+                    </button>
+                  </div>
+                </div>
+              )}
               {/* la vista: inquadrature delle aree, zoom, divisione, ruolo e testi del regolamento */}
               <div className="table-view-box">
                 {frames.length > 1 && framing && (

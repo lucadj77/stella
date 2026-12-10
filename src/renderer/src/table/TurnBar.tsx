@@ -26,6 +26,8 @@ interface Props {
   onAct: (op: TurnOp) => void
   /** I bot al tavolo (per l'host): fermarli, farli ripartire, una mossa sola */
   bots?: { paused: boolean; onToggle: () => void; onStep: () => void }
+  /** Prima dell'inizio: apre la scelta di chi gioca ogni posto (persona o bot) */
+  onPlayers?: () => void
 }
 
 /** Un colore chiaro, su cui serve una scritta scura */
@@ -45,7 +47,8 @@ export default function TurnBar({
   seatName,
   seatColor,
   onAct,
-  bots
+  bots,
+  onPlayers
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const phases = flowPhases(flow)
@@ -86,6 +89,11 @@ export default function TurnBar({
               ))}
             </select>
           </label>
+        )}
+        {onPlayers && (
+          <button type="button" title={t('table.bot.playersHint')} onClick={onPlayers}>
+            {t('table.bot.players')}
+          </button>
         )}
         <button
           className="primary"
