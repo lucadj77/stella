@@ -2762,6 +2762,7 @@ export const it: Record<MessageKey, string> = {
   'help.support':
     "Stella Game Center è un'app gratuita. Se ti è utile, puoi offrirmi un caffè (PayPal)",
   'help.site': 'Sito: stella.lucadj.eu/it',
+  'start.author': 'Un progetto di Luca Di Gialleonardo · Predigarama Games',
   'start.site': 'Sito web',
   'help.discord': 'Domande e aiuto: Discord',
   'start.discord': 'Discord',
@@ -4765,6 +4766,7 @@ export const it: Record<MessageKey, string> = {
   'table.people.host': 'host',
   'table.people.free': 'libero',
   'table.people.you': 'tu',
+  'table.noteFlash': 'Nota di {name}',
   'table.people.joined': '{name} è entrato ({as})',
   'table.people.left': '{name} è uscito',
   'table.seed': 'Seme del mescolamento: {seed}',

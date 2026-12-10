@@ -1419,7 +1419,7 @@ La scheda **Punteggi** elenca le righe del foglio dei punteggi. Una riga si calc
 Il menu **Partita** ha **Nuova partita**, **Apri partita…**, **Salva partita** (⌘S / Ctrl+S), **Replay**, **Fine test**, **Componenti** e **Nomi e colori**:
 
 - **Salva partita** scrive la partita in `games/<nome>.json`; dopo il primo salvataggio la partita si salva da sola dopo ogni mossa. Una partita riaperta dopo che il foglio è cambiato ritrova ogni carta dove sta adesso;
-- la scheda **Note** del pannello laterale aggiunge una nota, privata o condivisa col tavolo, al log in quel momento;
+- la scheda **Note** del pannello laterale aggiunge una nota, privata o condivisa col tavolo, al log in quel momento; in una partita in rete la nota condivisa compare per qualche secondo anche sullo schermo degli altri;
 - **Replay** ripercorre la partita con un cursore, e **Riprendi da qui** riparte da qualsiasi momento;
 - **Fine test** scrive il riassunto e il log completo in `playtest/`, come descritto nel [capitolo 11.4](#114-tabletop-simulator); nella sezione **Playtest** della barra laterale, **Raccogli le note** riunisce le note di un test in una nota del progetto;
 - **Gestisci il progetto**, nel menu **Progetto**, ha anche le schede **Tavoli di gioco** e **Playtest**, con l'elenco dei file, da aprire, rinominare o eliminare;

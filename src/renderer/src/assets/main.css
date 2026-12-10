@@ -3594,9 +3594,24 @@ div.font-row {
 
 .start-footer {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 12px;
   padding: 4px 16px 8px;
+}
+
+.start-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.start-author img {
+  width: 32px;
+  height: 32px;
 }
 
 .start-footer .about-link {
@@ -12001,6 +12016,33 @@ button.wide {
   border-left: 3px solid var(--seat);
   padding-left: 5px;
   background: color-mix(in srgb, var(--seat) 10%, transparent);
+}
+
+/* nota condivisa di un altro giocatore, in partita in rete */
+.table-note-flash {
+  position: fixed;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1999;
+  max-width: min(520px, 80vw);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 20px;
+  border-radius: 10px;
+  background: #fff8d6;
+  color: #3a3020;
+  border: 2px solid #e0b000;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  font-size: 16px;
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+
+.table-note-flash strong {
+  font-size: 13px;
+  color: #7a5c10;
 }
 
 /* avviso del tavolo (automazioni, blocchi, pulsanti): grande, al centro dello schermo */

@@ -1419,7 +1419,7 @@ The **Scores** tab lists the rows of the score sheet. A row is computed with a f
 The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl+S), **Replay**, **End test**, **Components** and **Names and colors**:
 
 - **Save game** writes the game in `games/<name>.json`; after the first save the game saves itself after every move. A game reopened after the sheet changed finds every card where it is now;
-- the **Notes** tab of the side panel adds a note, private or shared with the table, to the log at that moment;
+- the **Notes** tab of the side panel adds a note, private or shared with the table, to the log at that moment; in an online game a shared note also shows for a few seconds on the others' screens;
 - **Replay** goes through the game with a slider, and **Resume from here** goes on from any moment;
 - **End test** writes the summary and the full log in `playtest/`, as described in [chapter 11.4](#114-tabletop-simulator); in the **Playtest** section of the sidebar, **Collect the notes** gathers the notes of a test in a project note;
 - **Manage the project**, in the **Project** menu, also has the **Game tables** and **Playtests** tabs, with the list of the files, to open, rename or delete;

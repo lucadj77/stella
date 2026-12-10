@@ -2720,6 +2720,7 @@ export const en = {
   'help.support':
     'Stella Game Center is a free app. If it is useful to you, you can buy me a coffee (PayPal)',
   'help.site': 'Website: stella.lucadj.eu',
+  'start.author': 'A project by Luca Di Gialleonardo · Predigarama Games',
   'start.site': 'Website',
   'help.discord': 'Questions and help: Discord',
   'start.discord': 'Discord',
@@ -4704,6 +4705,7 @@ export const en = {
   'table.people.host': 'host',
   'table.people.free': 'free',
   'table.people.you': 'you',
+  'table.noteFlash': 'Note from {name}',
   'table.people.joined': '{name} joined ({as})',
   'table.people.left': '{name} left',
   'table.seed': 'Shuffle seed: {seed}',

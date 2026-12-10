@@ -10,6 +10,7 @@ import { askConfirm, showNotice } from './confirm'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/en'
 import appIcon from '../assets/app-icon.png'
+import predigaramaLogo from '../assets/predigarama-logo.png'
 import DesktopFeaturesDialog from './DesktopFeaturesDialog'
 import { WhatsNewDialog } from './UpdateNotice'
 import { checkForUpdateNow } from './updateCheck'
@@ -261,6 +262,10 @@ export default function StartScreen({
         )}
       </div>
       <footer className="start-footer">
+        <span className="start-author">
+          <img src={predigaramaLogo} alt="" draggable={false} />
+          {t('start.author')}
+        </span>
         <a className="about-link" href={siteUrl(lang)} target="_blank" rel="noreferrer">
           {t('start.site')}
         </a>
