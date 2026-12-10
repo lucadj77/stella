@@ -11452,6 +11452,28 @@ button.wide {
   color: var(--tk-cm);
   font-style: italic;
 }
+.table-code-edit > .table-code-text {
+  padding-left: calc(12px + 3.2em);
+}
+.table-code-colors .code-line {
+  display: block;
+  position: relative;
+}
+.table-code-colors .code-line::before {
+  content: attr(data-n);
+  position: absolute;
+  left: -3.2em;
+  width: 2.6em;
+  text-align: right;
+  color: var(--tk-cm);
+  font-style: normal;
+  font-weight: normal;
+  user-select: none;
+}
+.table-code-colors .bad-line::before {
+  color: var(--danger, #c62828);
+  font-weight: 600;
+}
 .table-code-colors .bad-line {
   background: color-mix(in srgb, #e53935 18%, transparent);
 }

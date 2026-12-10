@@ -919,7 +919,8 @@ export function layoutTable(
           faceUp: r.faceUp,
           count: s.count,
           ...(s.label ? { label: s.label } : {}),
-          ...(s.stack ? { stack: true } : {})
+          ...(s.stack ? { stack: true } : {}),
+          ...(s.name && !s.on ? { name: nameOf(s.name) } : {})
         })
     }
   }
