@@ -12754,6 +12754,39 @@ button.wide {
 .table-panes {
   position: relative;
 }
+.dialog-backdrop.table-sim-backdrop {
+  /* sopra il tavolo di gioco */
+  z-index: 1500;
+}
+.table-sim {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 440px;
+  max-width: 640px;
+}
+.table-sim-seat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.table-sim-progress {
+  width: 100%;
+}
+.table-sim-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.table-sim-table th,
+.table-sim-table td {
+  text-align: left;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.table-sim-stuck {
+  color: var(--danger, #c0392b);
+}
 .table-bot-ask {
   position: absolute;
   left: 12px;

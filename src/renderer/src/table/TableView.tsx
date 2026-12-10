@@ -49,6 +49,8 @@ import {
   type TableCardScore
 } from '../../../shared/tableCardScore'
 import type { PreviewPoint } from './CardScoreAssistant'
+import SimDialog from './SimDialog'
+import { simulateGame, type SimGame } from '../../../shared/tableSim'
 import { guestLink, joinAddress, type GuestLink } from './net'
 import {
   seatsFrom,
@@ -2596,6 +2598,47 @@ export default function TableView({
     const play = botPlay(bot, state, world, seatN, mem)
     if (!play) return advance()
     return botRun(seatN, play)
+  }
+  /** Le partite fra soli bot: la finestra e una partita giocata in memoria */
+  const [simOpen, setSimOpen] = useState(false)
+  const simPlay = (bots: BotProfile[], first: number): SimGame => {
+    if (!baseLayout || !placesWorld || !scoreWorld) throw new Error('no table')
+    const world: BotWorld = {
+      ...placesWorld,
+      pieces: scoreWorld,
+      score: scoreOf,
+      random: (n) => Math.floor(Math.random() * n)
+    }
+    return simulateGame(
+      startTable(baseLayout, sets, randomSeed()),
+      {
+        automations: baseLayout.automations ?? [],
+        buttons: (baseLayout.buttons ?? []).map((b) => ({
+          label: b.label,
+          run: b.run,
+          seat: b.seat
+        })),
+        world,
+        sheet: sheetOf,
+        players,
+        bots
+      },
+      first
+    )
+  }
+  const simSave = async (md: string, data: object): Promise<void> => {
+    const name = `${playtestName(project.file.name, new Date())} bot`
+    try {
+      await window.api.writePlaytest(
+        name,
+        JSON.stringify({ kind: 'Stella bot games', table: sourceName(source), ...data }) + '\n',
+        md
+      )
+      onPlaytest(name, md)
+      setGameNotice(t('table.playtestWritten', { name }))
+    } catch (err) {
+      setGameNotice(t('table.game.saveFailed', { error: String(err) }))
+    }
   }
   /** Fa la mossa scelta: le sue mosse sul tavolo, poi pulsanti e passi in coda */
   const botRun = async (seatN: number, play: BotPlay): Promise<void> => {
@@ -6244,6 +6287,12 @@ export default function TableView({
                     {t('table.replay.button')}
                   </button>
                 )}
+                {source && !guest && !hosting && botProfiles.length > 0 && state?.flow && (
+                  <button onClick={() => setSimOpen(true)} title={t('table.sim.hint')}>
+                    <TableIcon n="replay" />
+                    {t('table.sim.menu')}
+                  </button>
+                )}
                 {source && !guest && (
                   <button
                     onClick={() => void endTest()}
@@ -7539,6 +7588,18 @@ export default function TableView({
                   </div>
                 </Fragment>
               ))}
+              {simOpen && (
+                <SimDialog
+                  players={players}
+                  profiles={botProfiles}
+                  initial={Array.from({ length: players }, (_, k) => seats[k]?.bot ?? '')}
+                  seatName={seatName}
+                  table={sourceName(source)}
+                  play={simPlay}
+                  onSave={simSave}
+                  onClose={() => setSimOpen(false)}
+                />
+              )}
               {botAsk && (
                 <div className="table-bot-ask" role="dialog">
                   <div className="table-bot-ask-title">

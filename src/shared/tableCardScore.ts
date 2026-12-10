@@ -205,12 +205,34 @@ function groupsOf(
     // la fila: dal bordo verso l'interno, dalla casella più vicina
     const edgeR = r === 1 || r === rows
     const edgeC = c === 1 || c === cols
-    const dir = rule.line ?? (edgeR && !edgeC ? 'col' : edgeC && !edgeR ? 'row' : undefined)
+    const colLine = (): [number, number][] =>
+      (r === rows && rows > 1 ? range(r - 1, 1) : range(r + 1, rows)).map((k) => [k, c])
+    const rowLine = (): [number, number][] =>
+      (c === cols && cols > 1 ? range(c - 1, 1) : range(c + 1, cols)).map((k) => [r, k])
+    let dir = rule.line ?? (edgeR && !edgeC ? 'col' : edgeC && !edgeR ? 'row' : undefined)
+    // in un angolo le file sono due: vale quella con più componenti di un altro set (quella che il
+    // componente guarda), non quella lungo il bordo con quelli come lui
+    if (!dir && edgeR && edgeC) {
+      const set = p.cards[p.cards.length - 1]?.set
+      const others = (pos: [number, number][]): number =>
+        list(pos).filter((x) => x.cards[x.cards.length - 1]?.set !== set).length
+      const same = (pos: [number, number][]): number => list(pos).length - others(pos)
+      const oc = others(colLine())
+      const or = others(rowLine())
+      dir =
+        oc !== or
+          ? oc > or
+            ? 'col'
+            : 'row'
+          : same(colLine()) !== same(rowLine())
+            ? same(colLine()) < same(rowLine())
+              ? 'col'
+              : 'row'
+            : undefined
+    }
     let line: [number, number][] = []
-    if (dir === 'col')
-      line = (r === rows && rows > 1 ? range(r - 1, 1) : range(r + 1, rows)).map((k) => [k, c])
-    else if (dir === 'row')
-      line = (c === cols && cols > 1 ? range(c - 1, 1) : range(c + 1, cols)).map((k) => [r, k])
+    if (dir === 'col') line = colLine()
+    else if (dir === 'row') line = rowLine()
     put('line', list(line), [p, ...list(line)])
     const near = (d: [number, number][]): TablePiece[] =>
       list(d.map(([dr, dc]) => [r + dr, c + dc]))
