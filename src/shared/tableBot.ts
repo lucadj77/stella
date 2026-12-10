@@ -453,6 +453,12 @@ const area = (p: TablePiece): number => p.w * p.h
 const isCard = (p: TablePiece): boolean =>
   (p.kind === 'card' || p.kind === 'deck') && !!p.cards[0] && !p.cards[0].set.startsWith('@')
 
+/**
+ * Se `q` occupa la casella per `p`: un pezzo molto più piccolo (una star, un segnalino su una
+ * carta) non la occupa, e quando `p` arriva resta sopra
+ */
+const covers = (q: TablePiece, p: TablePiece): boolean => q.w * q.h >= 0.5 * p.w * p.h
+
 const cmp = (a: number, op: Cmp, b: number): boolean =>
   op === '='
     ? a === b
@@ -1055,7 +1061,9 @@ class Exec {
     }
     const empty = place.cells.filter(
       (c) =>
-        !this.s.pieces.some((q) => q.id !== p.id && isCard(q) && !q.zone && inBox(q, c)) &&
+        !this.s.pieces.some(
+          (q) => q.id !== p.id && isCard(q) && !q.zone && inBox(q, c) && covers(q, p)
+        ) &&
         (!c.ok || c.ok(card))
     )
     if (!empty.length) return null
@@ -1109,9 +1117,19 @@ class Exec {
       if (p.zone) this.push({ type: 'move', id: p.id, x: spot.x, y: spot.y })
       this.push({ type: 'stack', id: p.id, onto: spot.onto })
     } else {
+      // i pezzi piccoli già lì (una star su una casella) restano sopra la carta che arriva
+      const small = this.s.pieces.filter(
+        (q) =>
+          q.id !== p.id &&
+          !q.zone &&
+          !covers(q, p) &&
+          Math.abs(q.x - spot.x) < p.w / 2 &&
+          Math.abs(q.y - spot.y) < p.h / 2
+      )
       this.push({ type: 'move', id: p.id, x: spot.x, y: spot.y })
       if (spot.face !== undefined && pieceById(this.s, p.id)?.faceUp !== spot.face)
         this.push({ type: 'flip', id: p.id })
+      for (const q of small) this.push({ type: 'raise', id: q.id })
     }
     return this.steps.length > was
   }

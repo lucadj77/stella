@@ -415,4 +415,23 @@ describe('bot moves', () => {
       botPlay(parseBot('bot "B"\nrule\n  press "Pesca"'), s, world(), 0, newBotMemory())
     ).toMatchObject({ press: 'Pesca' })
   })
+
+  it('plays a card on a cell that holds only a star, and the star stays on top', () => {
+    const star = card('star', 1, 5, 105, { w: 4, h: 4 })
+    const pieces = [
+      star,
+      card('prod', 2, 15, 105),
+      card('prod', 3, 5, 115),
+      card('prod', 5, 0, 0, { zone: 'hand:0:Mano' })
+    ]
+    const s = atStep(table(pieces), 1)
+    const b = parseBot('bot "B"\nrule\n  play 1 from=hand to=@griglia cell=first')
+    const play = botPlay(b, s, world(), 0, newBotMemory())!
+    const after = run(s, play.steps)
+    const placed = after.pieces.find((p) => p.cards[0].set === 'prod' && p.cards[0].row === 5)!
+    expect(placed).toMatchObject({ x: 5, y: 105 })
+    // la star resta sopra: viene dopo la carta nell'ordine dei pezzi
+    const order = after.pieces.map((p) => p.id)
+    expect(order.indexOf(star.id)).toBeGreaterThan(order.indexOf(placed.id))
+  })
 })
