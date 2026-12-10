@@ -898,6 +898,11 @@ footer .by img {
   gap: 14px;
   align-items: flex-start;
 }
+.wunder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .wunder-promo-text p {
   color: var(--fg-2);
 }

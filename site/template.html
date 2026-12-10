@@ -10,7 +10,7 @@
     <link rel="alternate" hreflang="it" href="https://stella.lucadj.eu/it/" />
     <meta property="og:title" content="{{title}}" />
     <meta property="og:description" content="{{description}}" />
-    <meta property="og:image" content="https://stella.lucadj.eu/img/{{lang}}/progetto.png" />
+    <meta property="og:image" content="https://stella.lucadj.eu/img/{{lang}}/progetto.jpg" />
     <link rel="stylesheet" href="{{root}}style.css" />
   </head>
   <body>
@@ -54,7 +54,7 @@
         <div class="hero-shot">
           <img
             class="zoomable"
-            src="{{img}}progetto.png"
+            src="{{img}}progetto.jpg"
             alt="{{hero.shot}}"
             width="1440"
             height="900"
@@ -97,7 +97,10 @@
           {{ornament}}
           <h2>{{wunderPromo.title}}</h2>
           <p>{{wunderPromo.text}}</p>
-          <a class="btn primary" href="{{wunderHref}}">{{wunderPromo.button}}</a>
+          <div class="wunder-actions">
+            <a class="btn primary" href="{{wunderHref}}">{{wunderPromo.button}}</a>
+            <a class="btn" href="{{root}}progetti/wunderkammer.zip" download>{{wunderPromo.project}}</a>
+          </div>
         </div>
         <div class="videos wunder-videos">{{wunderVideos}}</div>
       </div>

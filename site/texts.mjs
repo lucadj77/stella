@@ -83,9 +83,9 @@ export const texts = {
     shots: {
       title: 'Uno sguardo',
       items: [
-        ['editor.png', 'L’editor del template: livelli, tela e proprietà'],
-        ['documento.png', 'Un regolamento con le carte vere e l’anteprima della pagina'],
-        ['griglia-caselle.png', 'Una plancia con il livello griglia']
+        ['editor.jpg', 'L’editor del template: livelli, tela e proprietà'],
+        ['documento.jpg', 'Il regolamento con le carte vere e l’anteprima della pagina'],
+        ['griglia.jpg', 'Il tabellone con il percorso dei punti, fatto con una griglia']
       ]
     },
     download: {
@@ -176,6 +176,7 @@ export const texts = {
       title: 'Wunderkammer: un gioco completo, passo per passo',
       text: 'Carte reperto illustrate con tavole naturalistiche, mecenati, sale, gettoni, un dado e un tabellone con il percorso dei punti. Quattro video mostrano come nasce tutto in Stella, dal primo template ai file per la stampa a casa.',
       button: 'Guarda il primo video',
+      project: 'Scarica il progetto completo (34 MB)',
       alt: 'I componenti di Wunderkammer: tabellone, carte reperto, mecenate, sala, gettoni e dado'
     },
     tablePromo: {
@@ -348,9 +349,9 @@ export const texts = {
     shots: {
       title: 'A look',
       items: [
-        ['editor.png', 'The template editor: layers, canvas and properties'],
-        ['documento.png', 'A rulebook with the real cards and the page preview'],
-        ['griglia-caselle.png', 'A board with the grid layer']
+        ['editor.jpg', 'The template editor: layers, canvas and properties'],
+        ['documento.jpg', 'The rulebook with the real cards and the page preview'],
+        ['griglia.jpg', 'The board with the score track, made with a grid']
       ]
     },
     download: {
@@ -441,6 +442,7 @@ export const texts = {
       title: 'Wunderkammer: a complete game, step by step',
       text: 'Specimen cards illustrated with natural history plates, patrons, rooms, tokens, a die and a board with the score track. Four videos show how it all comes together in Stella, from the first template to the files for printing at home.',
       button: 'Watch the first video',
+      project: 'Download the complete project (34 MB)',
       alt: 'The Wunderkammer components: board, specimen cards, patron, room, tokens and die'
     },
     tablePromo: {
@@ -1210,7 +1212,9 @@ export const videos = [
       en: 'The A3 board with a self-numbering score track, then the double-sided export for printing at home.'
     },
     minutes: 13,
-    url: { it: 'https://www.youtube.com/watch?v=DbA1e0QA5pQ', en: 'https://www.youtube.com/watch?v=5OgKQjXvrCk' }
+    url: { it: 'https://www.youtube.com/watch?v=DbA1e0QA5pQ', en: 'https://www.youtube.com/watch?v=5OgKQjXvrCk' },
+    // il progetto completo, in italiano e in inglese
+    project: { it: 'progetti/wunderkammer.zip', en: 'progetti/wunderkammer.zip' }
   }
 ]
 
