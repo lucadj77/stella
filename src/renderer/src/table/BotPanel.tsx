@@ -281,7 +281,16 @@ export default function BotPanel({
       ))}
       <button
         title={t('table.botEdit.addCritHint')}
-        onClick={() => change({ ...side, crits: [...side.crits, { kind: 'best', expr: '' }] })}
+        onClick={() =>
+          // un criterio senza campo non si scriverebbe nel file: parte dal primo campo delle carte
+          change({
+            ...side,
+            crits: [
+              ...side.crits,
+              fields[0] ? { kind: 'best', expr: fields[0] } : { kind: 'first', expr: '' }
+            ]
+          })
+        }
       >
         + {t('table.botEdit.addCrit')}
       </button>
