@@ -1103,6 +1103,28 @@ export const videos = [
     },
     minutes: 11,
     url: { it: 'https://www.youtube.com/watch?v=tMoZ-mbDaow', en: 'https://www.youtube.com/watch?v=8tcXUw3sEEA' }
+  },
+  {
+    n: 40,
+    it: 'I punteggi',
+    en: 'Scores',
+    about: {
+      it: 'Il tavolo conta i punti mentre si gioca: righe di punteggio senza formule, punti scritti a mano e punti di una singola carta.',
+      en: 'The table counts the points while you play: score rows without formulas, points written by hand and points of a single card.'
+    },
+    minutes: 12,
+    url: { it: 'https://www.youtube.com/watch?v=m6RjXuyczB0', en: 'https://www.youtube.com/watch?v=Z5U0UJsIwNI' }
+  },
+  {
+    n: 41,
+    it: 'Salvare, rivedere e chiudere il test',
+    en: 'Saving, replaying and ending the test',
+    about: {
+      it: 'Note, salvataggio e ripresa di una partita di prova, il replay mossa per mossa e il riassunto del playtest.',
+      en: 'Notes, saving and resuming a test game, move by move replay and the playtest summary.'
+    },
+    minutes: 6,
+    url: { it: 'https://www.youtube.com/watch?v=W4INH2Kvl80', en: 'https://www.youtube.com/watch?v=DJVKR5C6lOM' }
   }
 ]
 
@@ -1113,7 +1135,7 @@ export const videoGroups = {
   components: [7, 8, 11, 16],
   text: [4, 13],
   data: [10, 12],
-  play: [35, 36, 37, 38, 39],
+  play: [35, 36, 37, 38, 39, 40, 41],
   table: [9, 3, 19, 34, 5],
   tools: [6, 17, 18],
   deep: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
