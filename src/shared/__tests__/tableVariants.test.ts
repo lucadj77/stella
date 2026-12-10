@@ -323,4 +323,25 @@ describe('changes made inside a case', () => {
     expect(out.match(/^\s*turns/gm)).toHaveLength(1)
     expect(out).not.toContain('players >= 3')
   })
+  it('keeps the calculations of an element changed only in a case', () => {
+    const t3 = `players 2-4
+variant "Maestri"
+area common "Centro"
+deck Artigiani 300,24 name=artigiani where=giocatori<={players}`
+    const choice = { players: 4, picks: { Maestri: true } }
+    // l'editor scrive le due versioni: quella del caso e quella di prima per gli altri casi
+    const edited = `players 2-4
+area common "Centro"
+deck Artigiani 300,24 name=artigiani where=giocatori<=4 with=Maestri
+deck Artigiani 300,24 name=artigiani where=giocatori<=4`
+    const out = mergeEdited(t3, choice, edited, (l) =>
+      l.includes('with=') ? 'when "Maestri"' : 'when not "Maestri"'
+    )
+    expect(out).toContain(
+      'when "Maestri"\n  deck Artigiani 300,24 name=artigiani where=giocatori<={players} with=Maestri'
+    )
+    expect(out).toContain(
+      'when not "Maestri"\n  deck Artigiani 300,24 name=artigiani where=giocatori<={players}'
+    )
+  })
 })

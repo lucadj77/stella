@@ -132,9 +132,7 @@ describe('where= with comparisons and calculated fields', () => {
   }
   const tpl = normalizeTemplate({
     name: 'card',
-    front: [
-      { type: 'value', name: 'doppio', source: { kind: 'formula', expr: '={costo} * 2' } }
-    ],
+    front: [{ type: 'value', name: 'doppio', source: { kind: 'formula', expr: '={costo} * 2' } }],
     back: []
   })
   it('compares columns and template fields', () => {
@@ -144,9 +142,9 @@ describe('where= with comparisons and calculated fields', () => {
     expect(whereRows(['prod'], { column: 'nome', op: '!=', value: 'b' }, [set])).toEqual({
       prod: [1, 3]
     })
-    expect(
-      whereRows(['prod'], { column: 'doppio', op: '>=', value: '4' }, [set], [tpl])
-    ).toEqual({ prod: [2, 3] })
+    expect(whereRows(['prod'], { column: 'doppio', op: '>=', value: '4' }, [set], [tpl])).toEqual({
+      prod: [2, 3]
+    })
   })
   it('writes the comparison back', () => {
     const s = parse('deck prod 0,0 where=giocatori<=3')
@@ -157,7 +155,9 @@ describe('where= with comparisons and calculated fields', () => {
 
 describe('changes inside a case', () => {
   it('keeps the old version for the other cases and marks new elements', () => {
-    const orig = parse('players 2-4\narea common "A"\nzone 0,0 40x30 "Z"\nsupply cube:red 50,0 count=3')
+    const orig = parse(
+      'players 2-4\narea common "A"\nzone 0,0 40x30 "Z"\nsupply cube:red 50,0 count=3'
+    )
     markElements(orig)
     const cur = structuredClone(orig)
     cur.areas[0].supplies[0].count = 9
@@ -169,5 +169,21 @@ describe('changes inside a case', () => {
     ])
     // la zona non cambiata resta comune
     expect((out.areas[0].setup.items[0] as { onlyIf?: string }).onlyIf).toBeUndefined()
+  })
+  it('puts the old version of a changed component right after the new one', () => {
+    const orig = parse(BASE)
+    markElements(orig)
+    const cur = structuredClone(orig)
+    cur.areas[0].setup.items[0].x = 5
+    const out = splitForContext(orig, cur, '"Scopone"', 'not "Scopone"')
+    const items = out.areas[0].setup.items as { x: number; onlyIf?: string }[]
+    expect(items.map((x) => [x.x, x.onlyIf])).toEqual([
+      [5, '"Scopone"'],
+      [0, 'not "Scopone"'],
+      [100, undefined]
+    ])
+    // le proprietà in più restano sul loro componente: la copia ha quelle della zona, il mazzo le sue
+    expect(out.areas[0].extras[1]).toEqual(orig.areas[0].extras[0])
+    expect(out.areas[0].extras[2]).toEqual(orig.areas[0].extras[1])
   })
 })

@@ -575,6 +575,15 @@ export function mergeEdited(
           key(l) === key(c.text)
             ? /^\s*/.exec(l)![0] + read[s].text.trim()
             : restoreComputed(l, c.text, c.parts)
+    } else {
+      // una copia di una riga (lo stesso elemento cambiato solo in un caso) riprende i suoi calcoli
+      const twin = eff.source.find(
+        (t) =>
+          read[t].kind === 'line' &&
+          comp.get(t)!.parts.length &&
+          loose(comp.get(t)!.text) === loose(l)
+      )
+      if (twin !== undefined) line = restoreComputed(l, comp.get(twin)!.text, comp.get(twin)!.parts)
     }
     entries.push({ text: line, path, ...(extra ? { extra } : {}) })
     lastPath = path

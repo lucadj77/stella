@@ -291,11 +291,21 @@ export function withComments(text: string, comments: SchemaComments | undefined)
   const lines = text.split('\n')
   const owner = new Map<number, number>()
   const used = new Set<number>()
-  for (const pass of ['key', 'loose'] as const)
+  // per ultima la sola prima parola, se una delle due righe ha solo quella (`turns first=random`
+  // che l'editor scrive `turns`)
+  const word = (l: string): string => l.split(' ')[0]
+  const lone = (l: string): boolean => !l.includes(' ')
+  for (const pass of ['key', 'loose', 'word'] as const)
     lines.forEach((line, i) => {
       if (owner.has(i) || !line.trim()) return
       const want = pass === 'key' ? noteKey(line) : looseKey(line)
-      const k = comments.notes.findIndex((n, j) => !used.has(j) && n[pass] === want)
+      const k = comments.notes.findIndex(
+        (n, j) =>
+          !used.has(j) &&
+          (pass === 'word'
+            ? word(n.loose) === word(want) && (lone(n.loose) || lone(want))
+            : n[pass] === want)
+      )
       if (k < 0) return
       owner.set(i, k)
       used.add(k)
@@ -544,7 +554,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
           f.rotateFirst = rot === 'yes'
         }
         // il nome del pezzo tiene maiuscole e minuscole
-        const marker = plain.find((o) => /^marker=/i.test(o))?.slice(7).replace(/^@/, '')
+        const marker = plain
+          .find((o) => /^marker=/i.test(o))
+          ?.slice(7)
+          .replace(/^@/, '')
         if (marker !== undefined) {
           if (!marker) return bad()
           f.firstMarker = marker

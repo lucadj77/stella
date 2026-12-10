@@ -12,6 +12,7 @@ import {
   type AreaKind,
   areaElementLines,
   type ElementKind,
+  type ItemExtra,
   type TableArea,
   type TableSchema
 } from '../../../shared/tableSchema'
@@ -514,6 +515,8 @@ export function splitForContext(
       const clist = listOf(ca, kind)
       // i nuovi: solo in questo caso
       for (const c of clist) if (c.uid === undefined && c.onlyIf === undefined) c.onlyIf = ctx
+      /** Le versioni di prima, da mettere accanto all'elemento cambiato (dopo, per non spostare gli indici) */
+      const copies: { after: Conditional | null; copy: Conditional; extra?: ItemExtra }[] = []
       olist.forEach((o, oi) => {
         if (o.uid === undefined || hasTerm(o.onlyIf, ctx)) return
         const ci = clist.findIndex((c) => c.uid === o.uid)
@@ -526,13 +529,20 @@ export function splitForContext(
         const copy = structuredClone(o)
         delete copy.uid
         copy.onlyIf = andCondition(o.onlyIf, neg)
-        if (kind === 'item') {
-          const extra = oa.extras[oi]
-          ca.extras[clist.length] = extra ? structuredClone(extra) : {}
-          if (!extra) delete ca.extras[clist.length]
-        }
-        clist.push(copy)
+        const extra = kind === 'item' && oa.extras[oi] ? structuredClone(oa.extras[oi]) : undefined
+        copies.push({ after: ci >= 0 ? clist[ci] : null, copy, ...(extra ? { extra } : {}) })
       })
+      // accanto all'elemento cambiato, così nel file restano vicini; un elemento tolto va in fondo
+      for (const { after, copy, extra } of copies) {
+        const at = after ? clist.indexOf(after) + 1 : clist.length
+        clist.splice(at, 0, copy)
+        if (kind !== 'item') continue
+        const moved: Record<number, ItemExtra> = {}
+        for (const [k, v] of Object.entries(ca.extras))
+          moved[Number(k) >= at ? Number(k) + 1 : Number(k)] = v
+        if (extra) moved[at] = extra
+        ca.extras = moved
+      }
     }
   })
   return out
