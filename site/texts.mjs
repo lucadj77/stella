@@ -54,8 +54,8 @@ export const texts = {
           'I documenti in Markdown mostrano le carte vere, l’anatomia della carta e lo schema del tavolo, e si esportano in PDF, Word e HTML.'
         ],
         [
-          'Importa da Tabletop Creator',
-          'I progetti di Tabletop Creator si aprono e si convertono, con template, dati e immagini.'
+          'Importa da altri programmi',
+          'I progetti di Tabletop Creator, nanDECK e Dextrous si convertono in progetti di Stella, con template, dati e immagini; di nanDECK gli script più complessi si convertono solo in parte. Il progetto originale resta com’è.'
         ]
       ]
     },
@@ -309,8 +309,8 @@ export const texts = {
           'Markdown documents show the real cards, the card anatomy and the table setup, and export to PDF, Word and HTML.'
         ],
         [
-          'Import from Tabletop Creator',
-          'Tabletop Creator projects open and convert, with templates, data and images.'
+          'Import from other programs',
+          'Tabletop Creator, nanDECK and Dextrous projects convert into Stella projects, with templates, data and images; the most complex nanDECK scripts convert only in part. The original project stays as it is.'
         ]
       ]
     },
