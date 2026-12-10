@@ -4282,8 +4282,10 @@ export default function TableView({
         const h = hot
         const tg = h && allTargets[h.index]
         const onto = stackOnto(gesture.id, gesture.x, gesture.y, gesture.moving)
+        // un pezzo molto più piccolo della casella (una star) resta dove lo si lascia
+        const small = !!p && !!tg && p.w * p.h < 0.5 * tg.w * tg.h
         if (onto) act({ type: 'stack', id: gesture.id, onto: onto.id, bottom: bHeld.current })
-        else if (tg && h.ok && tg.snap) {
+        else if (tg && h.ok && tg.snap && !small) {
           act({
             type: 'move',
             id: gesture.id,
