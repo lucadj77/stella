@@ -4,6 +4,40 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0-beta.10
+
+### English
+
+#### New
+
+- **Curved text**: text layers have a new **Curve** property, from -100 to 100. Positive values bend the line upwards like a bridge, negative values like a cup; 0 keeps it straight. **Shrink to fit** and **Grow or shrink to fill the box** measure the text along the arc. It can also come from a column (`name.curve`).
+
+#### Improved
+
+- **Game table, Prepare the table → Changes for**: changes made for one case (a player count or a variant) now also split turns, cell rules, scores and automations, not only the elements on the table. For example, the market cell closed only with two players, or a shorter game in a variant set in the Turns tab.
+- An element changed only in one case keeps its calculations such as `{players}`, and its version for the other cases stays next to it in the file. Comments stay above their line.
+- A new score row starts at `=0`, so **Build a term** fills it instead of adding to an example formula.
+
+#### Fixed
+
+- Choosing **variant** as the subject of an **If…** line in an automation did nothing: the line now takes the first variant of the table. The subject is offered only when the table has variants.
+
+### Italiano
+
+#### Novità
+
+- **Testo curvo**: i livelli testo hanno la nuova proprietà **Curva**, da -100 a 100. I valori positivi piegano la riga verso l'alto, a ponte, quelli negativi a coppa; 0 la lascia dritta. **Riduci per stare nel riquadro** e **Ingrandisci o riduci per riempire il riquadro** misurano il testo lungo l'arco. Può venire anche da una colonna (`nome.curve`).
+
+#### Migliorato
+
+- **Tavolo di gioco, Prepara il tavolo → Modifiche per**: le modifiche fatte per un solo caso (un numero di giocatori o una variante) ora dividono anche turni, regole delle caselle, punteggi e automazioni, non solo gli elementi sul tavolo. Per esempio la casella del mercato chiusa solo con due giocatori, o una partita più breve in una variante impostata nella scheda Turni.
+- Un elemento cambiato in un solo caso tiene i suoi calcoli, come `{players}`, e la sua versione per gli altri casi resta accanto nel file. I commenti restano sopra la loro riga.
+- Una nuova riga di punteggio parte da `=0`, così **Componi un termine** la riempie invece di aggiungersi a una formula d'esempio.
+
+#### Corretto
+
+- Scegliere **variante** come soggetto di una riga **Se…** in un'automazione non cambiava nulla: ora la riga prende la prima variante del tavolo. Il soggetto si propone solo se il tavolo ha varianti.
+
 ## 1.16.0-beta.9
 
 ### English
