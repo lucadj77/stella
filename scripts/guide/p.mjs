@@ -21,7 +21,7 @@ await win.waitForTimeout(2000)
 await dialog().getByRole('button', { name: T['dialog.close'], exact: true }).last().click()
 await win.waitForTimeout(500)
 // risorse a caso nelle carte del mercato
-await win.getByRole('button', { name: `${T['set.tools']} ▾` }).click()
+await win.locator('.set-actions .split-button .menu-button').first().click()
 await win.getByRole('menuitem', { name: T['set.generate'] }).click()
 await win.waitForTimeout(800)
 await dialog().getByText(T['generate.random'], { exact: true }).click()

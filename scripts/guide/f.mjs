@@ -14,8 +14,8 @@ await win
   .getByText(it ? 'Mercato' : 'Market', { exact: true })
   .click()
 await win.waitForTimeout(800)
-// Genera sta nel menu Strumenti del set
-await win.getByRole('button', { name: `${T['set.tools']} ▾` }).click()
+// Genera sta nel menu ▾ accanto a + Carta
+await win.locator('.set-actions .split-button .menu-button').first().click()
 await win.getByRole('menuitem', { name: T['set.generate'] }).click()
 await win.waitForTimeout(800)
 const set = dialog().locator('.generate-set').first()
@@ -102,8 +102,8 @@ await app.evaluate(({ ipcMain }) => {
     ready: true
   }))
 })
-await win.locator('.toolbar .settings-button').click()
-await win.getByRole('button', { name: T['app.aiTools'] }).click()
+await win.getByRole('button', { name: `${T['app.projectMenu']} ▾` }).click()
+await win.getByRole('menuitem', { name: T['app.aiTools'] }).click()
 await win.waitForTimeout(1500)
 await shotEl(win, `${lang}/strumenti-ia`, dialog(), 24)
 await app.close()
