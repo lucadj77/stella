@@ -93,6 +93,8 @@ interface Props {
   onRename(name: string): void
   onDelete(): void
   onDuplicate(): void
+  /** Cresce quando si sceglie Esporta ▾ › Questo documento…: apre la finestra di esportazione */
+  exportRequest?: number
 }
 
 /**
@@ -131,7 +133,8 @@ export default function DocumentView({
   onChange,
   onRename,
   onDelete,
-  onDuplicate
+  onDuplicate,
+  exportRequest = 0
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   useScreenVideos('document')
@@ -171,6 +174,12 @@ export default function DocumentView({
   const [outlinePref, setOutlinePref] = usePanelWidth('document.outline', 0)
   const outlineOpen = outlinePref > 0
   const [exporting, setExporting] = useState(false)
+  // Esporta ▾ › Questo documento… nella barra in alto
+  const [seenRequest, setSeenRequest] = useState(exportRequest)
+  if (seenRequest !== exportRequest) {
+    setSeenRequest(exportRequest)
+    setExporting(true)
+  }
   /** La tabella aperta nello strumento: nuova, o quella del testo tra from e to */
   const [boxEdit, setBoxEdit] = useState<{
     box?: DocBox

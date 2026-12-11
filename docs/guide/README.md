@@ -181,7 +181,7 @@ The first time, when there are no recent projects yet, the screen welcomes you w
 - **Double-click the `.stella` file**: when it opens a project, the desktop app writes a file with the project's name and the `.stella` extension in its folder (for example `My_game.stella`). Double-click that file to open the project in Stella. It works with the installed app on Windows (not the portable version), on Mac and with the `.deb` package on Linux (not the AppImage).
 - **Recent projects** shows up to 24 projects, with their first component as thumbnail, or the cover chosen in **Project info…** ([chapter 3](#3-the-project-window)). The × removes a project from the list without deleting the folder.
 
-The ⚙ button at the top right, on every screen, opens the settings: the interface size, the **units** (millimeters, centimeters or inches) for positions, sizes and margins across the app (text stays in points, line widths in mm), the theme (light, dark or the system's), the language (English or Italian) and **AI tools…**, which prepares an AI agent to work on projects ([chapter 16](#16-working-with-an-ai-agent)).
+The ⚙ button at the top right, on every screen, opens the settings: the interface size, the **units** (millimeters, centimeters or inches) for positions, sizes and margins across the app (text stays in points, line widths in mm), the theme (light, dark or the system's) and the **interface language** (English or Italian).
 
 When a new version is out, a strip appears at the top of the window at startup: **What's new** shows what changes, **Update and restart** downloads the new version, installs it and reopens Stella. This works for Stella installed with the setup on Windows, for the AppImage on Linux, and on the Mac for the app in Applications (or another folder you can write to); if there are unsaved changes Stella asks first. The Windows portable version, the .deb package and an app opened from the downloaded disk image have **Download** instead, which opens the page to download it; the same happens if the automatic update fails. **Skip this version** stops showing it, **Remind me later** hides it until the next start.
 
@@ -213,7 +213,7 @@ If a screen fails, a message with **Try again** and **Copy the details** (to sen
 
 1. **Top bar.** Project name (hover it to see the folder), undo and redo, the clock button for the history of changes (see below), the component language menu (only in projects with several languages), **Save** (⌘S / Ctrl+S), **Export…**, the **Project** menu, **Help** (F1, [chapter 6](#6-text-and-markup)) and ⚙ for the settings. Undo and redo apply to the whole project (components, sets, styles, variables and templates): undoing takes you back to the screen where the change was made, even if you have opened another one since.
 
-   The **Project** menu holds the commands used less often: **Project info…** (see below), **Backup…**, **Trash…**, **Google Sheets…**, **Languages…** ([5.7](#57-components-in-several-languages)), **Save a copy…** (copies the project folder to a new or empty folder; the open project stays the same, and at the end you can open the copy), **Move…** (moves the folder and reopens the project from the new place, with its backups), **Reload from disk** (reads the project again, losing unsaved changes) and **Close project**. Copy and move ask you to save your changes first, and exist only in the desktop app.
+   The **Project** menu holds the commands used less often, in five groups. **Project**: **Project info…** (see below), **Manage the project…**, **Find and replace…**, **Localization…** ([5.7](#57-components-in-several-languages)) and **AI tools…** ([chapter 16](#16-working-with-an-ai-agent)). **Data**: **Google Sheets…**, **Reload from disk** (reads the project again, losing unsaved changes), **Check data file…** and the data file **read-only** ([5.5](#55-editing-the-file-in-excel)). **Safety**: **Backup…** and **Trash…**. **Exchange**: packages and project ZIP. **File**: **Save a copy…** (copies the project folder to a new or empty folder; the open project stays the same, and at the end you can open the copy), **Move…** (moves the folder and reopens the project from the new place, with its backups) and **Close project**. The **File** menu of the desktop app has the same items in the same order. Copy and move ask you to save your changes first, and exist only in the desktop app.
 
 2. **Sets.** A click opens the components of the set; the number is their total, copies included.
 3. **Templates.** A click opens the template in the editor; next to it is the format in millimeters.
@@ -602,9 +602,9 @@ The **Template** field, at the top of the component form, picks the template of 
 
 The data file is an ordinary spreadsheet and can also be edited with Excel, LibreOffice or Numbers, even with the project open: when you save the file, Stella reads it again by itself. If Stella has unsaved changes to the data, a notice with **Reload** and **Ignore** appears instead.
 
-To edit the data only outside Stella, tick **read-only** next to the file name at the bottom of the sidebar and save. Stella no longer writes to the data file, changes to the data in the grid and in the component form are refused and _read-only_ appears next to the component count. Templates, previews and exports work as usual.
+To edit the data only outside Stella, choose **Project › … read-only** (with the name of the data file) and save. Stella no longer writes to the data file, changes to the data in the grid and in the component form are refused and _read-only_ appears next to the component count. Templates, previews and exports work as usual.
 
-**Check data file…**, under the checkbox, shows how Stella reads each sheet: the sets that use it, the columns their templates read and the sheet lacks, and problems (titles above the headings, merged cells, Excel errors, formulas without a saved result, empty rows); it does not change the file.
+**Check data file…**, in the same **Data** group of the **Project** menu, shows how Stella reads each sheet: the sets that use it, the columns their templates read and the sheet lacks, and problems (titles above the headings, merged cells, Excel errors, formulas without a saved result, empty rows); it does not change the file.
 
 From the same window, **Import a sheet from another file…** puts the rows of a sheet of another file (.xlsx, .ods, .csv) in place of those of a set: first it shows the new, removed and changed rows (matched by a column with all different values, such as the name) and lets you keep the columns the file does not have; then it makes a backup of the project. The change can be undone with ⌘Z / Ctrl+Z.
 
@@ -618,7 +618,7 @@ The link stays in the project: next time just open the window and press **Downlo
 
 ### 5.7 Components in several languages
 
-A project can print the same components in several languages. **Languages…**, in the **Project** menu, opens the languages window: the first one is the main language, the one the usual columns are written in. With **Add language** you type the language code (en for English, fr for French, de for German…). Below, **Translated names** gives the name of the project and of the sets in the other languages: `{project.name}` and `{set.name}` use it. With the box at the bottom ticked, **Save** adds the columns to translate to the sheets.
+A project can print the same components in several languages. **Localization…**, in the **Project** menu, opens the window of the component languages: the first one is the main language, the one the usual columns are written in. With **Add language** you type the language code (en for English, fr for French, de for German…). Below, **Translated names** gives the name of the project and of the sets in the other languages: `{project.name}` and `{set.name}` use it. With the box at the bottom ticked, **Save** adds the columns to translate to the sheets.
 
 ![The languages window](img/lingue.png)
 
@@ -877,7 +877,7 @@ The **Help** window (F1), **Formulas** tab, has the same table with the result c
 
 ![Regenerate and the seed in the set bar](img/rigenera.png)
 
-**Numbers with a decimal comma.** By default Stella writes numbers with a point: `=ROUND(7/3; 2)` gives 2.33. For a comma, open **Project › Languages…** and, on the main language's row, choose **Numbers: 1.234,5**. From then on the numbers on the components are written with a comma, both those from the sheet and the results of formulas, and in formulas you write `2,5`: this is why arguments are separated with `;`.
+**Numbers with a decimal comma.** By default Stella writes numbers with a point: `=ROUND(7/3; 2)` gives 2.33. For a comma, open **Project › Localization…** and, on the main language's row, choose **Numbers: 1.234,5**. From then on the numbers on the components are written with a comma, both those from the sheet and the results of formulas, and in formulas you write `2,5`: this is why arguments are separated with `;`.
 
 The thousands separator appears only where the sheet cell has a format with thousands (in Excel, _Use 1000 separator_); formula results don't have one, so a year stays 2026. Calculated file names, colours and sizes do not change. Without the comma, `=MIN(2,5; 3)` gives the error _write 2.5 with a dot_: you write `2.5`.
 
@@ -993,7 +993,7 @@ The preview on the right is the real one: it shows the first page, image or shee
 
 When the export is done, the number of files written, any warnings and the links to open the file (if there are few) or the folder appear below the sentence.
 
-**Repeating the last export.** The **Export…** button at the top has a ▾ next to it with **Repeat the last export** (⇧⌘E / Ctrl+Shift+E): it exports again with the last options used, without opening the window. Progress, with **Stop**, and then the result appear in a notice at the bottom right, with the link to the folder. The same menu lists the project profiles, which open the window already set up.
+**Repeating the last export.** The **Export…** button at the top has a ▾ next to it with **Repeat the last export** (⇧⌘E / Ctrl+Shift+E): it exports again with the last options used, without opening the window. Progress, with **Stop**, and then the result appear in a notice at the bottom right, with the link to the folder. The same menu lists the project profiles, which open the window already set up, and at the bottom the other exports with what they export: **This document…** (with a document open), **Package of …** (the open set or template) and **Project as ZIP…**.
 
 ### 11.1 Images
 
@@ -1519,7 +1519,7 @@ At the end the app lists what it could not convert, for example curved text, sty
 
 An AI agent that runs commands on your computer (for example Claude Code, Codex or Cursor) can read and change Stella projects, look for problems and draw the components to check them. It needs the Stella **skill**, a text of instructions.
 
-**AI tools…**, in the ⚙ menu of every screen (and in the **Help** menu of the desktop app), prepares the skill with this computer's `stella` command already filled in. The skill is not inside the app: **Copy the skill** and **Save as file…** download it from GitHub, in the version that matches the installed app, and only then is the network needed. Offline, the window says so and gives the link to download it by hand.
+**AI tools…**, in the **Project** menu (and in the **File** and **Help** menus of the desktop app), prepares the skill with this computer's `stella` command already filled in. The skill is not inside the app: **Copy the skill** and **Save as file…** download it from GitHub, in the version that matches the installed app, and only then is the network needed. Offline, the window says so and gives the link to download it by hand.
 
 1. **Copy the skill**.
 2. Paste it into the agent and ask it to install it as a skill (or as project instructions, if it has no skills). Alternatively **Save as file…** writes it into a skills folder; Claude Code reads them from `.claude/skills` in your home folder or in a project.

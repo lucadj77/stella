@@ -181,7 +181,7 @@ La prima volta, quando non ci sono ancora progetti recenti, la schermata dà il 
 - **Doppio clic sul file `.stella`**: aprendo un progetto, l'app desktop scrive nella sua cartella un file con il nome del progetto e l'estensione `.stella` (per esempio `Il_mio_gioco.stella`). Con un doppio clic su quel file si apre Stella con il progetto. Funziona con l'app installata su Windows (non con la versione portable), su Mac e con il pacchetto `.deb` su Linux (non con l'AppImage).
 - **Progetti recenti** mostra fino a 24 progetti, con il primo componente come miniatura, o la copertina scelta in **Informazioni progetto…** ([capitolo 3](#3-la-finestra-del-progetto)). La × toglie un progetto dall'elenco senza cancellare la cartella.
 
-Il pulsante ⚙ in alto a destra, in ogni schermata, apre le impostazioni: la dimensione dell'interfaccia, l'**unità di misura** (millimetri, centimetri o pollici) per posizioni, misure e margini in tutta l'app (il testo resta in punti, gli spessori delle linee in mm), il tema (chiaro, scuro o quello del sistema), la lingua (inglese o italiano) e **Strumenti IA…**, che prepara un agente IA a lavorare sui progetti ([capitolo 16](#16-lavorare-con-un-agente-ia)).
+Il pulsante ⚙ in alto a destra, in ogni schermata, apre le impostazioni: la dimensione dell'interfaccia, l'**unità di misura** (millimetri, centimetri o pollici) per posizioni, misure e margini in tutta l'app (il testo resta in punti, gli spessori delle linee in mm), il tema (chiaro, scuro o quello del sistema) e la **lingua dell'interfaccia** (inglese o italiano).
 
 Quando esce una versione nuova, all'avvio compare una striscia in cima alla finestra: **Novità** mostra cosa cambia, **Aggiorna e riavvia** scarica la versione nuova, la installa e riapre Stella. Questo vale per Stella installata con il setup su Windows, per l'AppImage su Linux e sul Mac per l'app in Applicazioni (o in un'altra cartella in cui puoi scrivere); se ci sono modifiche non salvate Stella lo chiede prima. La versione portatile di Windows, il pacchetto .deb e un'app aperta dal disco scaricato hanno invece **Scarica**, che apre la pagina da cui scaricarla; lo stesso succede se l'aggiornamento automatico non riesce. **Salta questa versione** non la segnala più, **Ricordamelo più tardi** la nasconde fino al prossimo avvio.
 
@@ -213,7 +213,7 @@ Se una schermata va in errore, al suo posto compare un messaggio con **Riprova**
 
 1. **Barra in alto.** Nome del progetto (passando col mouse si vede la cartella), annulla e ripristina, il tasto con l'orologio per la cronologia delle modifiche (vedi sotto), il menu della lingua dei componenti (solo nei progetti con più lingue), **Salva** (⌘S / Ctrl+S), **Esporta…**, il menu **Progetto**, **Aiuto** (F1, [capitolo 6](#6-testo-e-markup)) e ⚙ per le impostazioni. Annulla e ripristina valgono per tutto il progetto (componenti, set, stili, variabili e template): annullando si torna nella schermata in cui era stata fatta la modifica, anche se nel frattempo ne hai aperta un'altra.
 
-   Il menu **Progetto** raccoglie i comandi usati di rado: **Informazioni progetto…** (vedi sotto), **Backup…**, **Cestino…**, **Google Sheets…**, **Lingue…** ([5.7](#57-componenti-in-più-lingue)), **Salva una copia…** (copia la cartella del progetto in una cartella nuova o vuota; il progetto aperto resta quello di prima, e alla fine si può aprire la copia), **Sposta…** (sposta la cartella e riapre il progetto dal posto nuovo, con i suoi backup), **Ricarica dal disco** (rilegge il progetto, perdendo le modifiche non salvate) e **Chiudi progetto**. Copia e spostamento chiedono prima di salvare le modifiche, e ci sono solo nell'app per computer.
+   Il menu **Progetto** raccoglie i comandi usati di rado, in cinque gruppi. **Progetto**: **Informazioni progetto…** (vedi sotto), **Gestisci il progetto…**, **Cerca e sostituisci…**, **Localizzazione…** ([5.7](#57-componenti-in-più-lingue)) e **Strumenti IA…** ([capitolo 16](#16-lavorare-con-un-agente-ia)). **Dati**: **Google Sheets…**, **Ricarica dal disco** (rilegge il progetto, perdendo le modifiche non salvate), **Controlla file dati…** e il file dei dati **in sola lettura** ([5.5](#55-modificare-il-file-in-excel)). **Sicurezza**: **Backup…** e **Cestino…**. **Scambio**: pacchetti e progetto in ZIP. **File**: **Salva una copia…** (copia la cartella del progetto in una cartella nuova o vuota; il progetto aperto resta quello di prima, e alla fine si può aprire la copia), **Sposta…** (sposta la cartella e riapre il progetto dal posto nuovo, con i suoi backup) e **Chiudi progetto**. Il menu **File** dell'app per computer ha le stesse voci nello stesso ordine. Copia e spostamento chiedono prima di salvare le modifiche, e ci sono solo nell'app per computer.
 
 2. **Set.** Un clic apre i componenti del set; il numero è il loro totale, copie comprese.
 3. **Template.** Un clic apre il template nell'editor; accanto c'è il formato in millimetri.
@@ -602,9 +602,9 @@ Il campo **Template**, in cima al modulo del componente, sceglie il template di 
 
 Il file dei dati è un normale foglio di calcolo e si può modificare anche con Excel, LibreOffice o Numbers, anche con il progetto aperto: quando salvi il file, Stella lo rilegge da sola. Se in Stella ci sono modifiche ai dati non ancora salvate, invece, compare un avviso con **Ricarica** e **Ignora**.
 
-Per modificare i dati solo fuori da Stella, spunta **in sola lettura** accanto al nome del file, in fondo alla barra laterale, e salva. Stella non scrive più nel file dei dati, le modifiche ai dati nella griglia e nel modulo del componente vengono rifiutate e accanto al conteggio dei componenti compare _sola lettura_. Template, anteprime ed esportazioni funzionano come sempre.
+Per modificare i dati solo fuori da Stella, scegli **Progetto › … in sola lettura** (con il nome del file dei dati) e salva. Stella non scrive più nel file dei dati, le modifiche ai dati nella griglia e nel modulo del componente vengono rifiutate e accanto al conteggio dei componenti compare _sola lettura_. Template, anteprime ed esportazioni funzionano come sempre.
 
-**Controlla file dati…**, sotto la casella, mostra come Stella legge ogni foglio: i set che lo usano, le colonne che i loro template leggono e il foglio non ha, e le anomalie (titoli sopra le intestazioni, celle unite, errori di Excel, formule senza risultato salvato, righe vuote); non modifica il file.
+**Controlla file dati…**, nello stesso gruppo **Dati** del menu **Progetto**, mostra come Stella legge ogni foglio: i set che lo usano, le colonne che i loro template leggono e il foglio non ha, e le anomalie (titoli sopra le intestazioni, celle unite, errori di Excel, formule senza risultato salvato, righe vuote); non modifica il file.
 
 Dalla stessa finestra, **Importa un foglio da un altro file…** mette le righe di un foglio di un altro file (.xlsx, .ods, .csv) al posto di quelle di un set: prima mostra le righe nuove, tolte e cambiate (riconosciute da una colonna con valori tutti diversi, come il nome) e permette di tenere le colonne che il file non ha; poi fa un backup del progetto. La modifica si annulla con ⌘Z / Ctrl+Z.
 
@@ -618,7 +618,7 @@ Il link resta nel progetto: la volta dopo basta aprire la finestra e premere **S
 
 ### 5.7 Componenti in più lingue
 
-Un progetto può stampare gli stessi componenti in più lingue. **Lingue…**, nel menu **Progetto**, apre la finestra delle lingue: la prima è la principale, quella in cui sono scritte le colonne di sempre. Con **Aggiungi lingua** scrivi il codice della lingua (en per l'inglese, fr per il francese, de per il tedesco…). Sotto, **Nomi tradotti** dà il nome del progetto e dei set nelle altre lingue: lo usano `{project.name}` e `{set.name}`. Lasciando spuntata la casella in fondo, **Salva** aggiunge ai fogli le colonne da tradurre.
+Un progetto può stampare gli stessi componenti in più lingue. **Localizzazione…**, nel menu **Progetto**, apre la finestra delle lingue dei componenti: la prima è la principale, quella in cui sono scritte le colonne di sempre. Con **Aggiungi lingua** scrivi il codice della lingua (en per l'inglese, fr per il francese, de per il tedesco…). Sotto, **Nomi tradotti** dà il nome del progetto e dei set nelle altre lingue: lo usano `{project.name}` e `{set.name}`. Lasciando spuntata la casella in fondo, **Salva** aggiunge ai fogli le colonne da tradurre.
 
 ![La finestra delle lingue](img/lingue.png)
 
@@ -877,7 +877,7 @@ La finestra **Aiuto** (F1), scheda **Formule**, ha la stessa tabella con il risu
 
 ![Rigenera e il seed nella barra del set](img/rigenera.png)
 
-**Numeri con la virgola.** Di base Stella scrive i numeri con il punto: `=ROUND(7/3; 2)` dà 2.33. Per la virgola apri **Progetto › Lingue…** e, nella riga della lingua principale, scegli **Numeri: 1.234,5**. Da quel momento i numeri sui componenti si scrivono con la virgola, sia quelli del foglio sia i risultati delle formule, e nelle formule si scrive `2,5`: per questo gli argomenti vanno separati con `;`.
+**Numeri con la virgola.** Di base Stella scrive i numeri con il punto: `=ROUND(7/3; 2)` dà 2.33. Per la virgola apri **Progetto › Localizzazione…** e, nella riga della lingua principale, scegli **Numeri: 1.234,5**. Da quel momento i numeri sui componenti si scrivono con la virgola, sia quelli del foglio sia i risultati delle formule, e nelle formule si scrive `2,5`: per questo gli argomenti vanno separati con `;`.
 
 Il punto delle migliaia compare solo dove la cella del foglio ha un formato con le migliaia (in Excel, _Usa separatore delle migliaia_); i risultati delle formule non lo hanno, così un anno resta 2026. I nomi dei file, i colori e le misure calcolati non cambiano. Senza la virgola, `=MIN(2,5; 3)` dà l'errore _write 2.5 with a dot_: si scrive `2.5`.
 
@@ -993,7 +993,7 @@ L'anteprima a destra è quella vera: mostra la prima pagina, immagine o foglio c
 
 A esportazione finita, sotto la frase compaiono il numero dei file scritti, gli avvisi e i collegamenti per aprire il file (se sono pochi) o la cartella.
 
-**Ripetere l'ultima esportazione.** Il pulsante **Esporta…** in alto ha accanto un ▾ con **Ripeti l'ultima esportazione** (⇧⌘E / Ctrl+Maiusc+E): esporta di nuovo con le ultime opzioni usate, senza aprire la finestra. L'avanzamento, con **Interrompi**, e poi il risultato compaiono in un avviso in basso a destra, con il collegamento alla cartella. Nello stesso menu ci sono i profili del progetto, che aprono la finestra già impostata.
+**Ripetere l'ultima esportazione.** Il pulsante **Esporta…** in alto ha accanto un ▾ con **Ripeti l'ultima esportazione** (⇧⌘E / Ctrl+Maiusc+E): esporta di nuovo con le ultime opzioni usate, senza aprire la finestra. L'avanzamento, con **Interrompi**, e poi il risultato compaiono in un avviso in basso a destra, con il collegamento alla cartella. Nello stesso menu ci sono i profili del progetto, che aprono la finestra già impostata, e in fondo le altre esportazioni con il loro oggetto: **Questo documento…** (con un documento aperto), **Pacchetto di …** (il set o il template aperto) e **Progetto in ZIP…**.
 
 ### 11.1 Immagini
 
@@ -1519,7 +1519,7 @@ Al termine l'app elenca ciò che non ha potuto convertire, per esempio il testo 
 
 Un agente IA che esegue comandi sul computer (per esempio Claude Code, Codex o Cursor) può leggere e modificare i progetti Stella, cercare i problemi e disegnare i componenti per controllarli. Gli serve la **skill** di Stella, un testo di istruzioni.
 
-**Strumenti IA…**, nel menu ⚙ di ogni schermata (e nel menu **Aiuto** dell'app per computer), prepara la skill con il comando `stella` di questo computer già inserito. La skill non è dentro l'app: **Copia la skill** e **Salva come file…** la scaricano da GitHub, nella versione adatta a quella installata, e solo allora serve la rete. Senza rete la finestra lo dice e dà il link per scaricarla a mano.
+**Strumenti IA…**, nel menu **Progetto** (e nei menu **File** e **Aiuto** dell'app per computer), prepara la skill con il comando `stella` di questo computer già inserito. La skill non è dentro l'app: **Copia la skill** e **Salva come file…** la scaricano da GitHub, nella versione adatta a quella installata, e solo allora serve la rete. Senza rete la finestra lo dice e dà il link per scaricarla a mano.
 
 1. **Copia la skill**.
 2. Incollala nell'agente e chiedigli di installarla come skill (o come istruzioni del progetto, se non gestisce le skill). In alternativa **Salva come file…** la scrive in una cartella di skill; Claude Code le legge da `.claude/skills` nella cartella utente o in un progetto.

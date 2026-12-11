@@ -1,6 +1,6 @@
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
 import AiToolsDialog from './components/AiToolsDialog'
-import Menu, { type MenuItem } from './components/Menu'
+import Menu, { type MenuEntry, type MenuItem } from './components/Menu'
 import { useContextMenu } from './components/useContextMenu'
 import { findUsages } from '../../shared/model/usages'
 import { botFits, parseBot } from '../../shared/tableBot'
@@ -1833,6 +1833,8 @@ function App(): React.JSX.Element {
     }
   ]
   const openDocument = selected.kind === 'document' ? selected.name : null
+  /** Esporta ▾ › Questo documento…: la finestra di esportazione del documento aperto */
+  const [docExportRequest, setDocExportRequest] = useState(0)
   // i documenti seguono le rinomine (set, colonne, valori delle carte, livelli, variabili,
   // stili), da qualunque parte arrivino: modifica, annulla, file ricaricato
   const [refsNotice, setRefsNotice] = useState<string | null>(null)
@@ -3857,17 +3859,6 @@ function App(): React.JSX.Element {
               {t('sidebar.unusedSheets', { names: project.unusedSheets.join(', ') })}
             </p>
           )}
-          <label className="muted small data-readonly" title={t('data.readOnlyHint')}>
-            <input
-              type="checkbox"
-              checked={readOnlyData}
-              onChange={(e) => setDataReadOnly(e.target.checked)}
-            />
-            {t('data.readOnlyLabel', { file: project.file.dataFile.split('/').pop() ?? '' })}
-          </label>
-          <button className="data-check-btn" onClick={() => setCheckingData(true)}>
-            {t('sidebar.checkData')}
-          </button>
         </nav>
       )
     )
@@ -4081,7 +4072,7 @@ function App(): React.JSX.Element {
   const lastExport = project?.file.export?.last
   const keyLabel = (k: string): string => platformKeys(k, isMacPlatform(), lang)
   const exportMenu: MenuItem[] = [
-    { label: t('app.export'), shortcut: keyLabel('⌘E'), onClick: () => openExport() },
+    { label: t('export.menu.components'), shortcut: keyLabel('⌘E'), onClick: () => openExport() },
     {
       label: t('export.menu.repeat'),
       shortcut: keyLabel('⇧⌘E'),
@@ -4106,19 +4097,79 @@ function App(): React.JSX.Element {
             onClick: () => openExport(p.name)
           }))
         ]
-      : [])
+      : []),
+    // gli altri oggetti che si esportano, ognuno con il suo nome
+    'sep',
+    ...(openDocument
+      ? [
+          {
+            label: t('export.menu.document'),
+            title: t('documents.exportHint'),
+            onClick: () => setDocExportRequest((n) => n + 1)
+          }
+        ]
+      : []),
+    ...(selected.kind === 'set' || selected.kind === 'template'
+      ? [
+          {
+            label: t('export.menu.package', {
+              name:
+                selected.kind === 'set'
+                  ? (project?.sets[selected.index]?.name ?? '')
+                  : selected.name
+            }),
+            title: t(selected.kind === 'set' ? 'package.exportSetHint' : 'package.exportTemplateHint'),
+            onClick: () =>
+              project &&
+              void savePackage(
+                selected.kind,
+                selected.kind === 'set' ? project.sets[selected.index].name : selected.name
+              )
+          }
+        ]
+      : []),
+    {
+      label: t('export.menu.projectZip'),
+      title: t('projectZip.exportHint'),
+      onClick: () => void exportProjectZip()
+    }
   ]
-  const projectMenu: MenuItem[] = [
+  // cinque gruppi con il titolo, nello stesso ordine del menu File dell'app desktop
+  const projectMenu: MenuEntry[] = [
+    { heading: t('projectMenu.project') },
     {
       label: t('projectInfo.menu'),
       title: t('projectInfo.menuHint'),
       onClick: () => setInfoOpen(true)
     },
-    'sep',
+    { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
     { label: t('findAll.menu'), title: t('findAll.menuHint'), onClick: () => setFindingAll(true) },
-    'sep',
+    { label: t('app.languages'), title: t('tip.languages'), onClick: () => setLanguagesOpen(true) },
+    { label: t('app.aiTools'), title: t('tip.aiTools'), onClick: () => setAiTools(true) },
+    { heading: t('projectMenu.data') },
+    {
+      label: t('app.googleSheets'),
+      title: t('tip.googleSheets'),
+      onClick: () => setSheetsOpen(true)
+    },
+    {
+      label: t('app.reloadFromDisk'),
+      title: t('tip.reload'),
+      onClick: async () => project && (await discardOk()) && load(project.folder)
+    },
+    { label: t('sidebar.checkData'), onClick: () => setCheckingData(true) },
+    {
+      label: t('data.readOnlyLabel', {
+        file: project?.file.dataFile.split('/').pop() ?? ''
+      }),
+      title: t('data.readOnlyHint'),
+      checked: readOnlyData,
+      onClick: () => setDataReadOnly(!readOnlyData)
+    },
+    { heading: t('projectMenu.safety') },
     { label: t('app.backup'), title: t('tip.backup'), onClick: () => setBackingUp(true) },
     { label: t('app.trash'), title: t('tip.trash'), onClick: () => setTrashOpen(true) },
+    { heading: t('projectMenu.exchange') },
     {
       label: t('package.importMenu'),
       title: t('package.importHint'),
@@ -4134,13 +4185,7 @@ function App(): React.JSX.Element {
       title: t('projectZip.importHint'),
       onClick: () => void chooseZip()
     },
-    {
-      label: t('app.googleSheets'),
-      title: t('tip.googleSheets'),
-      onClick: () => setSheetsOpen(true)
-    },
-    { label: t('app.languages'), title: t('tip.languages'), onClick: () => setLanguagesOpen(true) },
-    'sep',
+    { heading: t('projectMenu.file') },
     // nel browser le cartelle si gestiscono dal sistema
     ...(window.api.isWeb
       ? []
@@ -4156,11 +4201,6 @@ function App(): React.JSX.Element {
             onClick: () => void relocate('move')
           }
         ] as MenuItem[])),
-    {
-      label: t('app.reloadFromDisk'),
-      title: t('tip.reload'),
-      onClick: async () => project && (await discardOk()) && load(project.folder)
-    },
     { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject }
   ]
 
@@ -4190,6 +4230,7 @@ function App(): React.JSX.Element {
     uiReset: () => changeUiZoom(1),
     help: () => setHelp(true),
     aiTools: () => setAiTools(true),
+    checkData: () => project && setCheckingData(true),
     updates: checkForUpdateNow,
     website: () => window.open(WEBSITE)
   }
@@ -4233,19 +4274,23 @@ function App(): React.JSX.Element {
           },
           sep,
           { id: 'projectInfo', label: t('projectInfo.menu'), enabled: hasProject },
+          { id: 'manage', label: t('manage.menu'), enabled: hasProject },
+          { id: 'languages', label: t('app.languages'), enabled: hasProject },
+          { id: 'aiTools', label: t('app.aiTools') },
+          sep,
+          { id: 'sheets', label: t('app.googleSheets'), enabled: hasProject },
+          { id: 'reload', label: t('app.reloadFromDisk'), enabled: hasProject },
+          { id: 'checkData', label: t('sidebar.checkData'), enabled: hasProject },
           sep,
           { id: 'backup', label: t('app.backup'), enabled: hasProject },
-          { id: 'manage', label: t('manage.menu'), enabled: hasProject },
           { id: 'trash', label: t('app.trash'), enabled: hasProject },
+          sep,
           { id: 'importPackage', label: t('package.importMenu'), enabled: hasProject },
           { id: 'exportProjectZip', label: t('projectZip.exportMenu'), enabled: hasProject },
           { id: 'importProjectZip', label: t('projectZip.importMenu') },
-          { id: 'sheets', label: t('app.googleSheets'), enabled: hasProject },
-          { id: 'languages', label: t('app.languages'), enabled: hasProject },
           sep,
           { id: 'copyProject', label: t('relocate.copyMenu'), enabled: hasProject },
           { id: 'moveProject', label: t('relocate.moveMenu'), enabled: hasProject },
-          { id: 'reload', label: t('app.reloadFromDisk'), enabled: hasProject },
           {
             id: 'close',
             label: t('app.closeProjectLong'),
@@ -4301,10 +4346,10 @@ function App(): React.JSX.Element {
     ])
   }, [t, hasProject, canSave])
 
-  /** Menu ⚙: dimensione dell'interfaccia, tema, lingua e strumenti IA, in ogni schermata */
+  /** Menu ⚙: dimensione dell'interfaccia, tema e lingua dell'interfaccia, in ogni schermata */
   const settings = (
     <Menu className="settings-button" label="⚙" title={t('app.settings')} alignRight>
-      {(close) => (
+      {() => (
         <>
           <div className="settings-menu">
             {/* nel browser l'ingrandimento è quello del browser stesso */}
@@ -4386,17 +4431,6 @@ function App(): React.JSX.Element {
               ))}
             </select>
           </div>
-          <div className="menu-sep" />
-          <button
-            className="menu-item"
-            title={t('tip.aiTools')}
-            onClick={() => {
-              close()
-              setAiTools(true)
-            }}
-          >
-            {t('app.aiTools')}
-          </button>
         </>
       )}
     </Menu>
@@ -4671,6 +4705,7 @@ function App(): React.JSX.Element {
                                 <DocumentView
                                   key={openDocument}
                                   name={openDocument}
+                                  exportRequest={docExportRequest}
                                   text={
                                     project.documents.find((d) => d.name === openDocument)?.text ??
                                     ''
@@ -6196,7 +6231,7 @@ function SetView({
               .filter((h) => h && !h.includes('.'))
               .map((h) => (
                 <option key={h} value={h}>
-                  {h}
+                  {h === 'amount' ? t('cardForm.amount') : h}
                 </option>
               ))}
           </select>
@@ -6213,7 +6248,7 @@ function SetView({
                 .filter((h) => h && !h.includes('.'))
                 .map((h) => (
                   <option key={h} value={h}>
-                    {t('set.sortBy', { column: h })}
+                    {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
                   </option>
                 ))}
             </select>
