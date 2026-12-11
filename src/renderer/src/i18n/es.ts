@@ -4753,8 +4753,8 @@ export const es: Record<MessageKey, string> = {
   'table.title': 'Mesa de juego',
   'table.setupOf': 'Esquema de la mesa',
   'table.flip': 'Voltear (F)',
-  'table.rotateLeft': 'Girar a la izquierda (Q)',
-  'table.rotateRight': 'Girar a la derecha (E)',
+  'table.rotateLeft': 'Girar {deg}° a la izquierda (Q)',
+  'table.rotateRight': 'Girar {deg}° a la derecha (E)',
   'table.take': 'Robar la carta de arriba (T)',
   'table.shuffle': 'Barajar (R)',
   'table.zoomOut': 'Alejar (−)',
@@ -4979,6 +4979,9 @@ export const es: Record<MessageKey, string> = {
   'table.move.group': '{who} agrupa {n} piezas en {what}',
   'table.color': 'Color de la mesa',
   'table.colorHint': 'El color del tablero de la mesa en este esquema',
+  'table.rotation': 'Q y E giran',
+  'table.rotationHint':
+    'Cuántos grados giran las piezas con Q y E o con los comandos Girar: 90 para las cartas, 60 para las losetas hexagonales, menos para colocarlas libremente',
   'table.viewAs': 'Ver como',
   'table.viewAsHint':
     'El administrador ve todas las manos; un jugador ve su propia mano y lo que las reglas muestran de las demás; un observador solo mira (zoom y desplazamiento) sin tocar la mesa',

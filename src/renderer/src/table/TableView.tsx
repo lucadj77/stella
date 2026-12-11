@@ -122,6 +122,7 @@ import {
   PIECE_COLOR_NAMES,
   PIECE_COLORS,
   SEAT_COLORS,
+  rotatedSize,
   type TableAction,
   type TableActionBody,
   type TableCard,
@@ -5054,9 +5055,9 @@ export default function TableView({
       // sul tavolo si calcola dalla posizione del pezzo (Safari sbaglia i riquadri dei gruppi SVG)
       const p = lastChosen && state ? pieceById(state, lastChosen) : undefined
       if (p && !p.zone) {
-        const side = p.rotate % 180 !== 0
-        const hw = (side ? p.h : p.w) / 2
-        const hh = (side ? p.w : p.h) / 2
+        const box = rotatedSize(p.w, p.h, p.rotate)
+        const hw = box.w / 2
+        const hh = box.h / 2
         // vista divisa: prima il riquadro dove si è appena toccato o puntato, poi quello dove il pezzo si vede
         const order = [active, ...panes.filter((i) => i !== active)]
         for (const margin of [0, 40]) {
@@ -5182,6 +5183,8 @@ export default function TableView({
     return h && !selected.includes(h.id) ? [h] : chosen
   }
   const flip = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'flip', id: p.id }))
+  /** Di quanti gradi girano i pezzi con Q ed E: lo dice lo schema (`rotation`), di base 90 */
+  const rotationStep = layout?.rotation ?? 90
   const rotate = (ps: TablePiece[], deg: number): void =>
     ps.forEach((p) => act({ type: 'rotate', id: p.id, deg }))
   const take = (ps: TablePiece[]): void => {
@@ -5773,8 +5776,8 @@ export default function TableView({
     }
     const k = e.key.toLowerCase()
     if (k === 'f') flip(targets())
-    else if (k === 'q') rotate(targets(), -90)
-    else if (k === 'e') rotate(targets(), 90)
+    else if (k === 'q') rotate(targets(), -rotationStep)
+    else if (k === 'e') rotate(targets(), rotationStep)
     else if (k === 't') take(targets())
     else if (k === 'i') search(targets())
     else if (k === 'r') {
@@ -6195,13 +6198,13 @@ export default function TableView({
               <TableIcon n="flip" />
               {t('table.flip')}
             </button>
-            <button onClick={() => rotate(chosen, -90)}>
+            <button onClick={() => rotate(chosen, -rotationStep)}>
               <TableIcon n="rotateLeft" />
-              {t('table.rotateLeft')}
+              {t('table.rotateLeft', { deg: rotationStep })}
             </button>
-            <button onClick={() => rotate(chosen, 90)}>
+            <button onClick={() => rotate(chosen, rotationStep)}>
               <TableIcon n="rotateRight" />
-              {t('table.rotateRight')}
+              {t('table.rotateRight', { deg: rotationStep })}
             </button>
             {chosen.some((p) => p.kind === 'die') && (
               <button onClick={() => roll(chosen)}>

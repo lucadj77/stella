@@ -4796,8 +4796,8 @@ export const de: Record<MessageKey, string> = {
   'table.title': 'Spieltisch',
   'table.setupOf': 'Tischschema',
   'table.flip': 'Umdrehen (F)',
-  'table.rotateLeft': 'Nach links drehen (Q)',
-  'table.rotateRight': 'Nach rechts drehen (E)',
+  'table.rotateLeft': '{deg}° nach links drehen (Q)',
+  'table.rotateRight': '{deg}° nach rechts drehen (E)',
   'table.take': 'Oberste Karte nehmen (T)',
   'table.shuffle': 'Mischen (R)',
   'table.zoomOut': 'Verkleinern (−)',
@@ -5025,6 +5025,9 @@ export const de: Record<MessageKey, string> = {
   'table.move.group': '{who} gruppiert {n} Teile zu {what}',
   'table.color': 'Tischfarbe',
   'table.colorHint': 'Die Farbe der Tischplatte in diesem Schema',
+  'table.rotation': 'Q und E drehen um',
+  'table.rotationHint':
+    'Um wie viel Grad sich die Teile mit Q und E oder den Drehen-Befehlen drehen: 90 für Karten, 60 für Sechseckplättchen, weniger für freies Platzieren',
   'table.viewAs': 'Ansehen als',
   'table.viewAsHint':
     'Der Administrator sieht jede Hand; ein Spieler sieht seine eigene Hand und das, was die Regeln von den anderen zeigen; ein Beobachter schaut nur zu (Zoom und Verschieben), ohne den Tisch zu berühren',

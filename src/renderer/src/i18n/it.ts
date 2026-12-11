@@ -4725,8 +4725,8 @@ export const it: Record<MessageKey, string> = {
   'table.title': 'Tavolo',
   'table.setupOf': 'Schema del tavolo',
   'table.flip': 'Gira (F)',
-  'table.rotateLeft': 'Ruota a sinistra (Q)',
-  'table.rotateRight': 'Ruota a destra (E)',
+  'table.rotateLeft': 'Ruota a sinistra di {deg}° (Q)',
+  'table.rotateRight': 'Ruota a destra di {deg}° (E)',
   'table.take': 'Prendi la carta in cima (T)',
   'table.shuffle': 'Mescola (R)',
   'table.zoomOut': 'Riduci (−)',
@@ -4951,6 +4951,9 @@ export const it: Record<MessageKey, string> = {
   'table.move.group': '{who} raggruppa {n} pezzi in {what}',
   'table.color': 'Colore del tavolo',
   'table.colorHint': 'Il colore del piano del tavolo in questo schema',
+  'table.rotation': 'Q ed E girano di',
+  'table.rotationHint':
+    'Di quanti gradi girano i pezzi con Q ed E o con i comandi Ruota: 90 per le carte, 60 per le tessere esagonali, meno per piazzarli liberamente',
   'table.viewAs': 'Guarda come',
   'table.viewAsHint':
     "L'amministratore vede tutte le mani; un giocatore la sua e quello che le regole mostrano di quelle degli altri; un osservatore guarda soltanto (zoom e spostamento) senza toccare il tavolo",

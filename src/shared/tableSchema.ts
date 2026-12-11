@@ -223,6 +223,8 @@ export interface TableSchema {
   players: { min: number; max: number }
   /** Il colore del piano del tavolo (`color #2f6b4f`) */
   color?: string
+  /** Di quanti gradi girano i pezzi con Q ed E (`rotation 60`); manca = 90 */
+  rotation?: number
   /** Turni, round, fasi e passi (`turns`, `round`, `phase`, `step`); manca = tavolo libero */
   flow?: TableFlow
   /** Le automazioni (`automation "nome"` con le righe rientrate sotto) */
@@ -606,6 +608,13 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       if (!label || plain.length) return bad()
       auto = newAutomation(label)
       ;(out.automations ??= []).push(auto)
+      return
+    }
+    if (head === 'rotation') {
+      const n = Number(plain[0])
+      if (plain.length !== 1 || !Number.isInteger(n) || n < 1 || n > 180) return bad()
+      if (n === 90) delete out.rotation
+      else out.rotation = n
       return
     }
     if (head === 'color' || head === 'colour') {
@@ -1371,6 +1380,7 @@ export function schemaSource(schema: TableSchema): string {
   const { min, max } = schema.players
   const lines = [`players ${min === max ? min : `${min}-${max}`}`]
   if (schema.color) lines.push(`color ${schema.color}`)
+  if (schema.rotation && schema.rotation !== 90) lines.push(`rotation ${schema.rotation}`)
   if (schema.flow) lines.push('', ...flowLines(schema.flow))
   if (schema.scores?.length) lines.push('', ...schema.scores.map(scoreLine))
   if (schema.cardScores?.length)

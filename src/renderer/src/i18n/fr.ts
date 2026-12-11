@@ -4804,8 +4804,8 @@ export const fr: Record<MessageKey, string> = {
   'table.title': 'Table de jeu',
   'table.setupOf': 'Schéma de la table',
   'table.flip': 'Retourner (F)',
-  'table.rotateLeft': 'Pivoter à gauche (Q)',
-  'table.rotateRight': 'Pivoter à droite (E)',
+  'table.rotateLeft': 'Pivoter à gauche de {deg}° (Q)',
+  'table.rotateRight': 'Pivoter à droite de {deg}° (E)',
   'table.take': 'Prendre la carte du dessus (T)',
   'table.shuffle': 'Mélanger (R)',
   'table.zoomOut': 'Dézoomer (−)',
@@ -5034,6 +5034,9 @@ export const fr: Record<MessageKey, string> = {
   'table.move.group': '{who} groupe {n} pièces en {what}',
   'table.color': 'Couleur de la table',
   'table.colorHint': 'La couleur du plateau de la table dans ce schéma',
+  'table.rotation': 'Q et E pivotent de',
+  'table.rotationHint':
+    'De combien de degrés les pièces pivotent avec Q et E ou les commandes Pivoter : 90 pour les cartes, 60 pour les tuiles hexagonales, moins pour les placer librement',
   'table.viewAs': 'Voir en tant que',
   'table.viewAsHint':
     "L'administrateur voit toutes les mains ; un joueur voit sa propre main et ce que les règles montrent des autres ; un observateur regarde seulement (zoom et déplacement) sans toucher à la table",

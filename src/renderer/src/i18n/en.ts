@@ -4662,8 +4662,8 @@ export const en = {
   'table.title': 'Game table',
   'table.setupOf': 'Table schema',
   'table.flip': 'Flip (F)',
-  'table.rotateLeft': 'Rotate left (Q)',
-  'table.rotateRight': 'Rotate right (E)',
+  'table.rotateLeft': 'Rotate left {deg}° (Q)',
+  'table.rotateRight': 'Rotate right {deg}° (E)',
   'table.take': 'Take top card (T)',
   'table.shuffle': 'Shuffle (R)',
   'table.zoomOut': 'Zoom out (−)',
@@ -4885,6 +4885,9 @@ export const en = {
   'table.move.group': '{who} groups {n} pieces into {what}',
   'table.color': 'Table color',
   'table.colorHint': 'The color of the table top in this schema',
+  'table.rotation': 'Q and E turn by',
+  'table.rotationHint':
+    'How many degrees the pieces turn with Q and E or the Rotate commands: 90 for cards, 60 for hexagonal tiles, less for free placement',
   'table.viewAs': 'View as',
   'table.viewAsHint':
     'The administrator sees every hand; a player sees their own hand and what the rules show of the others; an observer only looks (zoom and pan) without touching the table',

@@ -15,6 +15,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Improved
 
 - **Game table, Prepare the table**: every element in the **Add ▾** menu has its icon.
+- **Game table, rotation step**: **Players and variants** chooses how far Q, E and the Rotate commands turn a piece (90° by default; 60° for hexagonal tiles, 45°, 30° or 15° for free placement). In the file it is the `rotation <degrees>` line.
 
 ### Italiano
 
@@ -25,6 +26,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Migliorie
 
 - **Tavolo di gioco, Prepara il tavolo**: ogni elemento del menu **Aggiungi ▾** ha la sua icona.
+- **Tavolo di gioco, passo di rotazione**: **Giocatori e varianti** sceglie di quanto Q, E e i comandi Ruota girano un pezzo (di base 90°; 60° per le tessere esagonali, 45°, 30° o 15° per piazzare liberamente). Nel file è la riga `rotation <gradi>`.
 
 ## 1.16.1-beta.3
 
