@@ -10,7 +10,7 @@
     <link rel="alternate" hreflang="it" href="https://stella.lucadj.eu/it/" />
     <meta property="og:title" content="{{title}}" />
     <meta property="og:description" content="{{description}}" />
-    <meta property="og:image" content="https://stella.lucadj.eu/img/{{lang}}/progetto.png" />
+    <meta property="og:image" content="https://stella.lucadj.eu/img/{{lang}}/progetto.jpg" />
     <link rel="stylesheet" href="{{root}}style.css" />
   </head>
   <body>
@@ -52,14 +52,20 @@
           </p>
         </div>
         <div class="hero-shot">
-          <img
-            class="zoomable"
-            src="{{img}}progetto.png"
-            alt="{{hero.shot}}"
-            width="1440"
-            height="900"
-            loading="eager"
-          />
+          <video
+            class="hero-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            poster="{{heroVideo}}.jpg"
+            aria-label="{{hero.shot}}"
+          >
+            <source media="(max-width: 600px)" src="{{heroVideo}}-v.mp4" type="video/mp4" />
+            <source src="{{heroVideo}}.mp4" type="video/mp4" />
+          </video>
+          <a class="hero-video-link" href="{{shortHref}}">{{hero.watch}}</a>
         </div>
       </div>
     </section>
@@ -85,6 +91,25 @@
         <a class="table-promo-img" href="{{tableHref}}"
           ><img src="{{tableImg}}" alt="{{tablePromo.alt}}" loading="lazy"
         /></a>
+      </div>
+    </section>
+
+    <section id="wunderkammer" class="wunder-promo">
+      <div class="wrap">
+        <a class="wunder-promo-img" href="{{wunderHref}}"
+          ><img src="{{wunderImg}}" alt="{{wunderPromo.alt}}" loading="lazy"
+        /></a>
+        <div class="wunder-promo-text">
+          {{ornament}}
+          <h2>{{wunderPromo.title}}</h2>
+          <p>{{wunderPromo.text}}</p>
+          <div class="wunder-actions">
+            <a class="btn primary" href="{{wunderHref}}">{{wunderPromo.button}}</a>
+            <a class="btn" href="{{shortHref}}">{{wunderPromo.short}}</a>
+            <a class="btn" href="{{root}}progetti/wunderkammer.zip" download>{{wunderPromo.project}}</a>
+          </div>
+        </div>
+        <div class="videos wunder-videos">{{wunderVideos}}</div>
       </div>
     </section>
 

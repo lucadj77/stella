@@ -20,7 +20,8 @@ const FLAGS = {
   it: '<svg class="flag" viewBox="0 0 3 2" width="21" height="14" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
   en: '<svg class="flag" viewBox="0 0 60 30" width="21" height="14" aria-hidden="true"><clipPath id="f"><rect width="60" height="30"/></clipPath><g clip-path="url(#f)"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></g></svg>'
 }
-const shots = ['progetto.png', 'editor.png', 'documento.png', 'griglia-caselle.png']
+// le foto del sito, fatte sul progetto Wunderkammer (non quelle della guida)
+const shots = ['progetto.jpg', 'editor.jpg', 'documento.jpg', 'griglia.jpg']
 // icone delle funzioni, a linea, nel colore della funzione (currentColor)
 const icon = (d) =>
   `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
@@ -81,13 +82,15 @@ cpSync(`${here}fonts`, `${out}/fonts`, { recursive: true })
 cpSync(`${here}dcount`, `${out}/dcount`, { recursive: true })
 // i progetti dimostrativi dei video di approfondimento
 cpSync(`${here}progetti`, `${out}/progetti`, { recursive: true })
-for (const f of ['stella.svg', 'predigarama.png', 'tavolo-it.jpg', 'tavolo-en.jpg'])
+// lo short in loop in cima alla home (senza audio)
+cpSync(`${here}video`, `${out}/video`, { recursive: true })
+for (const f of ['stella.svg', 'predigarama.png', 'tavolo-it.jpg', 'tavolo-en.jpg', 'wunderkammer-it.jpg', 'wunderkammer-en.jpg'])
   cpSync(`${here}img/${f}`, `${out}/img/${f}`)
-for (const [lang, dir] of [
-  ['it', 'guida'],
-  ['en', 'guide']
-])
-  for (const f of shots) cpSync(`${repo}docs/${dir}/img/${f}`, `${out}/img/${lang}/${f}`)
+for (const lang of ['it', 'en'])
+  for (const f of shots) cpSync(`${here}img/shots/${lang}/${f}`, `${out}/img/${lang}/${f}`)
+
+// lo short promozionale su YouTube (con la musica)
+const SHORTS = { it: 'https://youtube.com/shorts/0KvUnGmKd9g', en: 'https://youtube.com/shorts/4naErBrHKqU' }
 
 // copertine dei video copiate nel sito durante la costruzione: chi visita non scarica niente da YouTube
 // finché non apre un video. Se il download non riesce resta l'indirizzo di YouTube.
@@ -130,6 +133,16 @@ for (const lang of ['it', 'en']) {
     channelHref: 'https://www.youtube.com/@lucadjit?sub_confirmation=1',
     tableHref: 'table/',
     tableImg: `${t.root}img/tavolo-${lang}.jpg`,
+    wunderImg: `${t.root}img/wunderkammer-${lang}.jpg`,
+    heroVideo: `${t.root}video/stella-${lang}`,
+    shortHref: SHORTS[lang],
+    wunderHref: videos.find((v) => v.n === 44)?.url[lang] ?? '#tutorial',
+    // i quattro video del Wunderkammer, anche nella sezione dedicata della home
+    wunderVideos: videoGroups.wunder
+      .map((n) => videos.find((v) => v.n === n))
+      .filter((v) => v && v.url[lang])
+      .map((v) => videoCard(v, lang, t.root))
+      .join('\n'),
     installHref:
       lang === 'it'
         ? 'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#installare-stella'
@@ -206,7 +219,8 @@ for (const lang of ['it', 'en']) {
     'ornament',
     'tableDoors',
     'tableSections',
-    'tableVideos'
+    'tableVideos',
+    'wunderVideos'
   ])
   const html = render(template, data)
   // pagina dei contatti: contact/ in inglese, it/contact/ in italiano

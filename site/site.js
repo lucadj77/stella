@@ -152,3 +152,13 @@ document.addEventListener('click', function (e) {
   var version = m ? m[1] : a.href.split('/').slice(-2)[0].replace(/^v/, '')
   window.goatcounter.count({ path: 'download-' + system + '-' + version, title: file, event: true })
 })
+
+// chi chiede meno movimento trova lo short fermo, con i comandi
+;(function () {
+  var v = document.querySelector('video.hero-video')
+  if (v && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    v.removeAttribute('autoplay')
+    v.pause()
+    v.controls = true
+  }
+})()
