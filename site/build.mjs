@@ -166,6 +166,13 @@ for (const lang of ['it', 'en']) {
           `<figure><img class="zoomable" src="${t.img}${f}" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`
       )
       .join('\n'),
+    // gli short verticali: una locandina che porta a YouTube (niente lettore incorporato)
+    'shots.shorts': t.shots.shorts
+      .map(
+        ([k, id, c]) =>
+          `<a class="short" href="https://youtube.com/shorts/${id}"><span class="short-poster"><img src="${t.root}video/shorts/${k}-${lang}.jpg" alt="" width="360" height="640" loading="lazy"><span class="short-play" aria-hidden="true">▶</span></span><span class="short-title">${esc(c)}</span></a>`
+      )
+      .join('\n'),
     // un gruppo per riga di videoGroups, solo con i video già su YouTube; i gruppi vuoti non compaiono
     videos:
       videos.length && videos.some((v) => v.url[lang])
@@ -212,6 +219,7 @@ for (const lang of ['it', 'en']) {
     'features.items',
     'local.items',
     'shots.items',
+    'shots.shorts',
     'videos',
     'downloadJson',
     'contactJson',
