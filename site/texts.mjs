@@ -105,6 +105,7 @@ export const texts = {
       macIntel: 'Processore Intel',
       macNote:
         'Apri il .dmg e trascina Stella in Applicazioni. Al primo avvio: Impostazioni di Sistema → Privacy e sicurezza → Apri comunque.',
+      macBrew: 'Oppure con Homebrew:',
       win: 'Windows',
       winSetup: 'Installer',
       winPortable: 'Versione portable (non si installa)',
@@ -427,6 +428,7 @@ export const texts = {
       macIntel: 'Intel processor',
       macNote:
         'Open the .dmg and drag Stella to Applications. On first launch: System Settings → Privacy & Security → Open Anyway.',
+      macBrew: 'Or with Homebrew:',
       win: 'Windows',
       winSetup: 'Installer',
       winPortable: 'Portable version (no install)',
