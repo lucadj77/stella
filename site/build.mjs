@@ -82,10 +82,15 @@ cpSync(`${here}fonts`, `${out}/fonts`, { recursive: true })
 cpSync(`${here}dcount`, `${out}/dcount`, { recursive: true })
 // i progetti dimostrativi dei video di approfondimento
 cpSync(`${here}progetti`, `${out}/progetti`, { recursive: true })
+// lo short in loop in cima alla home (senza audio)
+cpSync(`${here}video`, `${out}/video`, { recursive: true })
 for (const f of ['stella.svg', 'predigarama.png', 'tavolo-it.jpg', 'tavolo-en.jpg', 'wunderkammer-it.jpg', 'wunderkammer-en.jpg'])
   cpSync(`${here}img/${f}`, `${out}/img/${f}`)
 for (const lang of ['it', 'en'])
   for (const f of shots) cpSync(`${here}img/shots/${lang}/${f}`, `${out}/img/${lang}/${f}`)
+
+// lo short promozionale su YouTube (con la musica)
+const SHORTS = { it: 'https://youtube.com/shorts/0KvUnGmKd9g', en: 'https://youtube.com/shorts/4naErBrHKqU' }
 
 // copertine dei video copiate nel sito durante la costruzione: chi visita non scarica niente da YouTube
 // finché non apre un video. Se il download non riesce resta l'indirizzo di YouTube.
@@ -129,6 +134,8 @@ for (const lang of ['it', 'en']) {
     tableHref: 'table/',
     tableImg: `${t.root}img/tavolo-${lang}.jpg`,
     wunderImg: `${t.root}img/wunderkammer-${lang}.jpg`,
+    heroVideo: `${t.root}video/stella-${lang}`,
+    shortHref: SHORTS[lang],
     wunderHref: videos.find((v) => v.n === 44)?.url[lang] ?? '#tutorial',
     // i quattro video del Wunderkammer, anche nella sezione dedicata della home
     wunderVideos: videoGroups.wunder

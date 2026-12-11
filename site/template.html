@@ -52,14 +52,20 @@
           </p>
         </div>
         <div class="hero-shot">
-          <img
-            class="zoomable"
-            src="{{img}}progetto.jpg"
-            alt="{{hero.shot}}"
-            width="1440"
-            height="900"
-            loading="eager"
-          />
+          <video
+            class="hero-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            poster="{{heroVideo}}.jpg"
+            aria-label="{{hero.shot}}"
+          >
+            <source media="(max-width: 600px)" src="{{heroVideo}}-v.mp4" type="video/mp4" />
+            <source src="{{heroVideo}}.mp4" type="video/mp4" />
+          </video>
+          <a class="hero-video-link" href="{{shortHref}}">{{hero.watch}}</a>
         </div>
       </div>
     </section>
@@ -99,6 +105,7 @@
           <p>{{wunderPromo.text}}</p>
           <div class="wunder-actions">
             <a class="btn primary" href="{{wunderHref}}">{{wunderPromo.button}}</a>
+            <a class="btn" href="{{shortHref}}">{{wunderPromo.short}}</a>
             <a class="btn" href="{{root}}progetti/wunderkammer.zip" download>{{wunderPromo.project}}</a>
           </div>
         </div>

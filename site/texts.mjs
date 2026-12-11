@@ -26,9 +26,10 @@ export const texts = {
       downloadGeneric: 'Scarica',
       version: 'versione stabile',
       web: 'Prova nel browser',
-      shot: 'La finestra del progetto di Stella con le carte di un set',
+      shot: 'Una carta costruita in Stella livello per livello, dallo schizzo alle 40 carte del mazzo',
       loading: 'cerco l’ultima versione…',
-      install: 'Come si installa'
+      install: 'Come si installa',
+      watch: '▶ Guarda con la musica su YouTube'
     },
     features: {
       title: 'Cosa fa',
@@ -176,6 +177,7 @@ export const texts = {
       title: 'Wunderkammer: un gioco completo, passo per passo',
       text: 'Carte reperto illustrate con tavole naturalistiche, mecenati, sale, gettoni, un dado e un tabellone con il percorso dei punti. Quattro video mostrano come nasce tutto in Stella, dal primo template ai file per la stampa a casa.',
       button: 'Guarda il primo video',
+      short: 'Guarda in 40 secondi',
       project: 'Scarica il progetto completo (34 MB)',
       alt: 'I componenti di Wunderkammer: tabellone, carte reperto, mecenate, sala, gettoni e dado'
     },
@@ -292,9 +294,10 @@ export const texts = {
       downloadGeneric: 'Download',
       version: 'stable version',
       web: 'Try in the browser',
-      shot: 'The Stella project window with the cards of a set',
+      shot: 'A card built in Stella layer by layer, from the sketch to the 40 cards of the deck',
       loading: 'looking for the latest version…',
-      install: 'How to install'
+      install: 'How to install',
+      watch: '▶ Watch with music on YouTube'
     },
     features: {
       title: 'What it does',
@@ -442,6 +445,7 @@ export const texts = {
       title: 'Wunderkammer: a complete game, step by step',
       text: 'Specimen cards illustrated with natural history plates, patrons, rooms, tokens, a die and a board with the score track. Four videos show how it all comes together in Stella, from the first template to the files for printing at home.',
       button: 'Watch the first video',
+      short: 'Watch it in 40 seconds',
       project: 'Download the complete project (34 MB)',
       alt: 'The Wunderkammer components: board, specimen cards, patron, room, tokens and die'
     },

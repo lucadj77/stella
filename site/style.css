@@ -987,3 +987,39 @@ img.zoomable {
   cursor: pointer;
   box-shadow: var(--shadow);
 }
+
+/* lo short in loop in cima alla home */
+.hero-shot video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 13px;
+  background: #1f1a15;
+}
+.hero-video-link {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.hero-video-link:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+@media (max-width: 600px) {
+  .hero-shot {
+    width: fit-content;
+    margin-inline: auto;
+  }
+  .hero-shot video {
+    aspect-ratio: 9 / 16;
+    width: auto;
+    height: 75vh;
+    max-width: 100%;
+  }
+}
