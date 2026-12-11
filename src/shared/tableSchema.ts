@@ -240,6 +240,52 @@ export interface TableSchema {
   comments?: SchemaComments
   /** Le varianti del file (righe `variant`), da scegliere all'inizio della partita */
   variants?: TableVariant[]
+  /** Le domande di fine partita (`question "testo" scale|choice|text`), nell'ordine scritto */
+  questions?: TableQuestion[]
+}
+
+/**
+ * Una domanda del modulo di fine partita: `question "Ti sei divertito?" scale 1-5`,
+ * `question "Rigiocheresti?" choice "Sì" "No" "Forse"`, `question "Cosa cambieresti?" text`
+ */
+export interface TableQuestion {
+  text: string
+  kind: 'scale' | 'choice' | 'text'
+  /** scale: gli estremi (di base 1-5) */
+  min?: number
+  max?: number
+  /** choice: le risposte possibili */
+  options?: string[]
+}
+
+/** La riga di una domanda, come la si scrive */
+export function questionLine(q: TableQuestion): string {
+  const head = `question${quoted(q.text)}`
+  if (q.kind === 'scale') return `${head} scale ${q.min ?? 1}-${q.max ?? 5}`
+  if (q.kind === 'choice') return `${head} choice${(q.options ?? []).map(quoted).join('')}`
+  return `${head} text`
+}
+
+/** Legge una riga `question`; null se non va */
+function parseQuestion(parts: { text: string; quoted: boolean }[]): TableQuestion | null {
+  const [, label, kindWord, ...rest] = parts
+  if (!label?.quoted || !label.text.trim()) return null
+  const kind = (kindWord && !kindWord.quoted ? kindWord.text.toLowerCase() : 'text') as string
+  if (kind === 'text') return rest.length ? null : { text: label.text, kind: 'text' }
+  if (kind === 'scale') {
+    if (rest.length > 1 || rest.some((r) => r.quoted)) return null
+    const m = /^(-?\d+)-(-?\d+)$/.exec(rest[0]?.text ?? '1-5')
+    if (!m) return null
+    const min = Number(m[1])
+    const max = Number(m[2])
+    if (max <= min || max - min > 20) return null
+    return { text: label.text, kind: 'scale', min, max }
+  }
+  if (kind === 'choice') {
+    if (rest.length < 2 || rest.some((r) => !r.quoted || !r.text.trim())) return null
+    return { text: label.text, kind: 'choice', options: rest.map((r) => r.text) }
+  }
+  return null
 }
 
 /** Un commento legato a una riga: quelli sopra di lei e quello in fondo */
@@ -608,6 +654,12 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       if (!label || plain.length) return bad()
       auto = newAutomation(label)
       ;(out.automations ??= []).push(auto)
+      return
+    }
+    if (head === 'question') {
+      const q = parseQuestion(parts)
+      if (!q) return bad()
+      ;(out.questions ??= []).push(q)
       return
     }
     if (head === 'rotation') {
@@ -1385,6 +1437,7 @@ export function schemaSource(schema: TableSchema): string {
   if (schema.scores?.length) lines.push('', ...schema.scores.map(scoreLine))
   if (schema.cardScores?.length)
     lines.push(...(schema.scores?.length ? [] : ['']), ...schema.cardScores.map(cardScoreLine))
+  if (schema.questions?.length) lines.push('', ...schema.questions.map(questionLine))
   for (const a of schema.automations ?? [])
     lines.push('', `automation${quoted(a.name)}`, ...a.lines.map((l) => `  ${l}`))
   for (const a of schema.areas) {

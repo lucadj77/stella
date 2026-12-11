@@ -118,6 +118,8 @@ export type PlaytestActionKind =
   | 'notebook'
   /** Un'automazione del tavolo è partita */
   | 'auto'
+  /** Le risposte di un giocatore alle domande di fine partita (tavolo di Stella) */
+  | 'feedback'
 
 export interface PlaytestAction {
   n: number
@@ -771,6 +773,23 @@ export interface PlaytestRecord {
   colors?: Record<string, string>
   /** Tavolo di Stella: il foglio dei punteggi alla fine (giocatori nell'ordine dei posti) */
   scores?: PlaytestScores
+  /** Tavolo di Stella: le domande di fine partita e le risposte di chi le ha date */
+  feedback?: PlaytestFeedback
+}
+
+/** Una domanda di fine partita, come nel tavolo (`question`) */
+export interface PlaytestQuestion {
+  text: string
+  kind: 'scale' | 'choice' | 'text'
+  min?: number
+  max?: number
+  options?: string[]
+}
+
+export interface PlaytestFeedback {
+  questions: PlaytestQuestion[]
+  /** Per ogni giocatore che ha risposto, le risposte nell'ordine delle domande */
+  answers: { player: string; values: (number | string | null)[] }[]
 }
 
 export interface PlaytestScores {
@@ -879,7 +898,8 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     // il tavolo di Stella: quanto serve a riscrivere il riassunto dal solo log
     ...(r.colors ? { colors: r.colors } : {}),
     ...(r.table ? { hands: r.hands } : {}),
-    ...(r.scores ? { scores: r.scores } : {})
+    ...(r.scores ? { scores: r.scores } : {}),
+    ...(r.feedback ? { feedback: r.feedback } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
   return [head, ...r.actions, end].map((x) => JSON.stringify(x)).join('\n') + '\n'
@@ -912,7 +932,8 @@ export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
     hands: (head.hands as Record<string, string[]>) ?? {},
     table: head.table.slice('Stella: '.length),
     ...(head.colors ? { colors: head.colors as Record<string, string> } : {}),
-    ...(head.scores ? { scores: head.scores as PlaytestScores } : {})
+    ...(head.scores ? { scores: head.scores as PlaytestScores } : {}),
+    ...(head.feedback ? { feedback: head.feedback as PlaytestFeedback } : {})
   }
 }
 
@@ -1015,6 +1036,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
       )
     L.push(`| ${T.total} | ${sc.totals.join(' | ')} |`, '')
   }
+  if (r.feedback?.answers.length) L.push(...feedbackLines(r.feedback, T))
   const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
   if (notes.length) {
     L.push(`## ${T.notes}`, '')
@@ -1052,6 +1074,32 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push('')
   }
   return L.join('\n')
+}
+
+/** Media delle risposte numeriche, a un decimale; null se nessuno ha risposto */
+export function feedbackMean(values: (number | string | null)[]): number | null {
+  const nums = values.filter((v): v is number => typeof v === 'number')
+  return nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 10) / 10 : null
+}
+
+/** La sezione delle risposte di fine partita: una riga per domanda, una colonna per giocatore */
+function feedbackLines(f: PlaytestFeedback, T: (typeof TEXT)['en']): string[] {
+  const L: string[] = [`## ${T.feedback}`, '']
+  const scale = f.questions.some((q) => q.kind === 'scale')
+  L.push(
+    `| ${T.question} | ${f.answers.map((a) => escapeMd(a.player)).join(' | ')}${scale ? ` | ${T.mean}` : ''} |`,
+    `| --- | ${f.answers.map(() => '---').join(' | ')}${scale ? ' | ---:' : ''} |`
+  )
+  f.questions.forEach((q, i) => {
+    const vals = f.answers.map((a) => a.values[i] ?? null)
+    const label = q.kind === 'scale' ? `${q.text} (${q.min ?? 1}-${q.max ?? 5})` : q.text
+    const mean = q.kind === 'scale' ? feedbackMean(vals) : null
+    L.push(
+      `| ${escapeMd(label)} | ${vals.map((v) => (v === null || v === '' ? '–' : escapeMd(String(v)))).join(' | ')}${scale ? ` | ${mean ?? '–'}` : ''} |`
+    )
+  })
+  L.push('')
+  return L
 }
 
 /** Mosse uguali di fila (stesso giocatore, stessa azione, stesso mazzo, a pochi secondi) */
@@ -1160,6 +1208,9 @@ const TEXT = {
     colRolls: 'Tiri di dado',
     colNotes: 'Note',
     notes: 'Note',
+    feedback: 'Domande di fine partita',
+    question: 'Domanda',
+    mean: 'Media',
     kindNotebook: 'notebook',
     kindShared: 'chat, condivisa',
     kindPrivate: 'chat, privata',
@@ -1264,6 +1315,9 @@ const TEXT = {
     colRolls: 'Die rolls',
     colNotes: 'Notes',
     notes: 'Notes',
+    feedback: 'End-of-game questions',
+    question: 'Question',
+    mean: 'Mean',
     kindNotebook: 'notebook',
     kindShared: 'chat, shared',
     kindPrivate: 'chat, private',

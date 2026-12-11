@@ -1,0 +1,146 @@
+// Il modulo di fine partita: le domande scritte nel tavolo, a cui ogni giocatore risponde dal suo
+// posto. Le risposte diventano una mossa `feedback` (non cambia il tavolo) e finiscono nel riassunto.
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Dialog } from '../editor/dialogs'
+import { useI18n } from '../i18n/context'
+import type { TableQuestion } from '../../../shared/tableSchema'
+import type { FeedbackAnswer } from '../../../shared/table'
+
+export default function FeedbackDialog({
+  questions,
+  seats,
+  answered,
+  ending,
+  onAnswer,
+  onEnd,
+  onClose
+}: {
+  questions: TableQuestion[]
+  /** I posti per cui chi guarda può rispondere: tutti quelli dei giocatori qui, o solo il suo */
+  seats: { seat: number; name: string }[]
+  /** I posti che hanno già risposto (e le risposte, per correggerle) */
+  answered: Map<number, FeedbackAnswer[]>
+  /** Con «Fine test»: chi ha risposto e chi no, e il pulsante che scrive il riassunto */
+  ending?: { all: { seat: number; name: string }[] }
+  onAnswer(seat: number, answers: FeedbackAnswer[]): void
+  onEnd?(): void
+  onClose(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  // si comincia dal primo posto che non ha ancora risposto
+  const [seat, setSeat] = useState<number | null>(
+    () => (seats.find((s) => !answered.has(s.seat)) ?? seats[0])?.seat ?? null
+  )
+  const [values, setValues] = useState<FeedbackAnswer[]>(() =>
+    seat !== null && answered.has(seat) ? [...answered.get(seat)!] : questions.map(() => null)
+  )
+  const pick = (s: number): void => {
+    setSeat(s)
+    setValues(answered.has(s) ? [...answered.get(s)!] : questions.map(() => null))
+  }
+  const set = (i: number, v: FeedbackAnswer): void =>
+    setValues((prev) => prev.map((x, k) => (k === i ? v : x)))
+  const send = (): void => {
+    if (seat === null) return
+    onAnswer(seat, values)
+    // si passa al prossimo posto che non ha risposto; se non ce ne sono si resta qui
+    const next = seats.find((s) => s.seat !== seat && !answered.has(s.seat))
+    if (next) pick(next.seat)
+    else if (!ending) onClose()
+  }
+  const missing = ending?.all.filter((s) => !answered.has(s.seat)) ?? []
+  return createPortal(
+    <Dialog
+      title={t('table.feedback.title')}
+      onClose={onClose}
+      className="table-sim-backdrop table-feedback-backdrop"
+    >
+      <div className="table-feedback">
+        {seats.length > 1 && (
+          <label className="table-feedback-seat">
+            {t('table.feedback.who')}
+            <select value={seat ?? ''} onChange={(e) => pick(Number(e.target.value))}>
+              {seats.map((s) => (
+                <option key={s.seat} value={s.seat}>
+                  {answered.has(s.seat) ? `✓ ${s.name}` : s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {seats.length === 1 && <p className="muted">{seats[0].name}</p>}
+        {seat !== null && (
+          <ol className="table-feedback-questions">
+            {questions.map((q, i) => (
+              <li key={i}>
+                <span className="table-feedback-q">{q.text}</span>
+                {q.kind === 'scale' && (
+                  <span className="table-feedback-scale" role="radiogroup" aria-label={q.text}>
+                    {Array.from(
+                      { length: (q.max ?? 5) - (q.min ?? 1) + 1 },
+                      (_, k) => (q.min ?? 1) + k
+                    ).map((n) => (
+                      <button
+                        key={n}
+                        role="radio"
+                        aria-checked={values[i] === n}
+                        className={values[i] === n ? 'active' : undefined}
+                        onClick={() => set(i, values[i] === n ? null : n)}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </span>
+                )}
+                {q.kind === 'choice' && (
+                  <span className="table-feedback-scale" role="radiogroup" aria-label={q.text}>
+                    {(q.options ?? []).map((o) => (
+                      <button
+                        key={o}
+                        role="radio"
+                        aria-checked={values[i] === o}
+                        className={values[i] === o ? 'active' : undefined}
+                        onClick={() => set(i, values[i] === o ? null : o)}
+                      >
+                        {o}
+                      </button>
+                    ))}
+                  </span>
+                )}
+                {q.kind === 'text' && (
+                  <textarea
+                    rows={2}
+                    value={typeof values[i] === 'string' ? (values[i] as string) : ''}
+                    onChange={(e) => set(i, e.target.value || null)}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  />
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+        {ending && (
+          <p className="muted table-feedback-status">
+            {missing.length
+              ? t('table.feedback.missing', { names: missing.map((s) => s.name).join(', ') })
+              : t('table.feedback.allAnswered')}
+          </p>
+        )}
+        <div className="dialog-buttons">
+          {ending && onEnd && (
+            <button className={missing.length ? undefined : 'primary'} onClick={onEnd}>
+              {missing.length ? t('table.feedback.endAnyway') : t('table.feedback.end')}
+            </button>
+          )}
+          {seat !== null && (
+            <button className={ending && !missing.length ? undefined : 'primary'} onClick={send}>
+              {answered.has(seat) ? t('table.feedback.update') : t('table.feedback.send')}
+            </button>
+          )}
+        </div>
+      </div>
+    </Dialog>,
+    document.body
+  )
+}

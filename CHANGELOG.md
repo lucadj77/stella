@@ -12,6 +12,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Interface in French, Spanish and German.** Choose the language in ⚙ › Interface language; on a system in one of these languages Stella starts in it. The guide and the videos stay in English. On Windows and Linux the shortcuts use the local key names (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
 - **Guided tour on first launch.** A few tips, one at a time, show the parts of the start screen and, the first time you open a project, of the project screen. It can be skipped, and taken again from **Help** › **Take the tour again**, and turned on or off in ⚙ › **Guided tour**. The template editor, documents, notes, the game table and Prepare the table have a short tour of their own the first time you enter them.
+- **End-of-game questions.** A game table can hold a few questions for the testers (a scale, a choice or free text), written in the new **Questions** tab of **Prepare the table**. **End test** asks every player to answer from their own seat, online too, and the answers go into the playtest summary.
 
 #### Improved
 
@@ -24,6 +25,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Interfaccia in francese, spagnolo e tedesco.** Si sceglie la lingua in ⚙ › Lingua dell'interfaccia; su un sistema in una di queste lingue Stella parte in quella. Guida e video restano in inglese. Su Windows e Linux le scorciatoie usano i nomi locali dei tasti (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
 - **Giro guidato al primo avvio.** Qualche nuvoletta, una alla volta, mostra le parti della schermata di ingresso e, la prima volta che si apre un progetto, della schermata del progetto. Si può saltare e rifare da **Aiuto** › **Rifai il giro guidato**, e si riattiva o si spegne in ⚙ › **Giro guidato**. L'editor del template, i documenti, le note, il tavolo di gioco e Prepara il tavolo hanno un giro breve tutto loro la prima volta che ci si entra.
+- **Domande di fine partita.** Un tavolo di gioco può avere poche domande per chi prova il gioco (una scala, una scelta o un testo libero), scritte nella nuova scheda **Domande** di **Prepara il tavolo**. **Fine test** chiede a ogni giocatore di rispondere dal suo posto, anche in rete, e le risposte finiscono nel riassunto del playtest.
 
 #### Migliorie
 

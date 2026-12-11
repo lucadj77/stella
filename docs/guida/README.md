@@ -1438,6 +1438,8 @@ Il menu **Partita** ha **Nuova partita**, **Apri partita…**, **Salva partita**
 - **Gestisci il progetto**, nel menu **Progetto**, ha anche le schede **Tavoli di gioco** e **Playtest**, con l'elenco dei file, da aprire, rinominare o eliminare;
 - **Nomi e colori** dà a ogni giocatore un nome e un colore, usati nel log, nelle note e nelle etichette delle aree; sceglie anche i colori tra cui possono scegliere i giocatori in rete.
 
+**Domande di fine partita.** Nella scheda **Domande** di **Prepara il tavolo** (gruppo **Regole**) scrivi poche domande per chi prova il gioco: una scala (di base da 1 a 5), una scelta fra due o più risposte o un testo libero. Con delle domande, **Fine test** apre prima il modulo: ogni giocatore risponde dal suo posto (in rete ognuno sul suo schermo, e chi manca si vede nella finestra), poi **Scrivi il riassunto** chiude il test. Il pulsante **Domande** sopra il tavolo apre il modulo in qualsiasi momento, e una risposta data di nuovo sostituisce la precedente. Nel riassunto le risposte sono una tabella, con una colonna per giocatore e la media delle scale.
+
 ### 13.8 Giocare in rete
 
 **Gioca in rete** nella barra in alto apre il tavolo a giocatori su altri computer, tablet o telefoni: non serve Stella né un account, basta un browser e un link. Solo l'app desktop può aprire un tavolo in rete; il tuo computer fa girare la partita e deve restare acceso, con Stella aperta, fino alla fine.

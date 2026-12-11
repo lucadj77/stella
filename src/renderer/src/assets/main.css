@@ -14170,3 +14170,79 @@ select.fill-mode {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* domande di fine partita: la scheda di Prepara il tavolo e la finestra delle risposte */
+.table-question {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.table-question-head,
+.table-question-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-question-kind {
+  flex-wrap: wrap;
+}
+.table-question-head input,
+.table-question-kind input:not([type='number']) {
+  flex: 1 1 120px;
+  min-width: 0;
+  width: auto;
+}
+.table-question-kind input[type='number'] {
+  flex: none;
+  width: 56px !important;
+}
+.table-question-kind select {
+  flex: none;
+  width: auto;
+}
+.table-question-kind .spacer {
+  flex: 1;
+}
+.table-feedback {
+  min-width: min(440px, 90vw);
+  max-width: 560px;
+}
+.table-feedback-seat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.table-feedback-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-left: 1.4em;
+}
+.table-feedback-questions li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.table-feedback-q {
+  font-weight: 600;
+}
+.table-feedback-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.table-feedback-scale button {
+  min-width: 2.6em;
+}
+.table-feedback-scale button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.table-feedback textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}

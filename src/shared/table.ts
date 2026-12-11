@@ -276,6 +276,11 @@ export type TableAction = ActionHead &
      * l'ha scritta e gli amministratori) o condivisa con il tavolo. Non cambia il tavolo; `id` vuoto
      */
     | { type: 'note'; id: string; text: string; shared: boolean }
+    /**
+     * Le risposte di un posto alle domande di fine partita (`question` del tavolo), nell'ordine
+     * delle domande; non cambia il tavolo. `id` vuoto
+     */
+    | { type: 'feedback'; id: string; seat: number; answers: FeedbackAnswer[] }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
     | { type: 'write'; id: string; text: string }
     /** Un punteggio scritto a mano: `id` = `<etichetta>:<posto>`; null lo cancella */
@@ -316,6 +321,12 @@ export type TableAction = ActionHead &
 export type TableActionType = TableAction['type']
 
 /** Un'azione senza numero, ora e autore: quello che chiede chi gioca */
+/** Una risposta del modulo di fine partita: un numero della scala, una scelta, un testo, o niente */
+export type FeedbackAnswer = number | string | null
+
+/** Una mossa che non tocca il tavolo: una nota o le risposte di fine partita */
+export const isRemark = (a: { type: string }): boolean => a.type === 'note' || a.type === 'feedback'
+
 export type TableActionBody = TableAction extends infer A
   ? A extends TableAction
     ? Omit<A, 'n' | 'at' | 'by'>
@@ -714,7 +725,7 @@ export function growAreas(before: TableState, s: TableState): TableState {
 }
 
 function applyOne(s: TableState, a: TableAction): TableState {
-  if (a.type === 'note') return s
+  if (isRemark(a)) return s
   if (a.type === 'auto')
     return a.steps.reduce<TableState>(
       (x, b) => applyAction(x, { ...b, n: a.n, at: a.at, by: a.by } as TableAction),
@@ -844,6 +855,7 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
     a.type === 'write' ||
     a.type === 'score' ||
     a.type === 'note' ||
+    a.type === 'feedback' ||
     a.type === 'turn' ||
     a.type === 'gather' ||
     a.type === 'auto'

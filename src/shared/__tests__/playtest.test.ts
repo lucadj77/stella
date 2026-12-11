@@ -8,6 +8,7 @@ import {
   notebookAdditions,
   playtestJsonl,
   playtestMarkdown,
+  tableRecordFromJsonl,
   playtestDieMemo,
   playtestMemo,
   type PlaytestCatalog,
@@ -317,4 +318,39 @@ it('table automations are not players: own section in the summary', () => {
   expect(md).toContain('## Automazioni')
   expect(md).toContain('| Incasso | 1 | 1 |')
   expect(md).toContain('| Riempi il mercato | 0 | 1 |')
+})
+
+it('end-of-game answers: a table in the summary, kept in the log', () => {
+  const t = '2026-12-12T10:00:00.000Z'
+  const r = {
+    game: 'Bottega',
+    started: t,
+    ended: t,
+    table: 'Bottega',
+    names: {},
+    hands: {},
+    actions: [
+      { n: 1, time: t, player: 'Anna', action: 'feedback' as const, text: 'Anna ha risposto' }
+    ],
+    feedback: {
+      questions: [
+        { text: 'Divertente?', kind: 'scale' as const, min: 1, max: 5 },
+        { text: 'Rigiocheresti?', kind: 'choice' as const, options: ['Sì', 'No'] },
+        { text: 'Cosa cambieresti?', kind: 'text' as const }
+      ],
+      answers: [
+        { player: 'Anna', values: [4, 'Sì', 'meno | carte'] },
+        { player: 'Bruno', values: [3, null, null] }
+      ]
+    }
+  }
+  const md = playtestMarkdown(r, 'x.jsonl', 'it')
+  expect(md).toContain('## Domande di fine partita')
+  expect(md).toContain('| Domanda | Anna | Bruno | Media |')
+  expect(md).toContain('| Divertente? (1-5) | 4 | 3 | 3.5 |')
+  expect(md).toContain('| Rigiocheresti? | Sì | – | – |')
+  expect(md).toContain('| Cosa cambieresti? | meno \\| carte | – | – |')
+  // la mossa delle risposte non conta come spostamento
+  expect(md).toContain('| Anna | 0 | 0 | 0 | 0 | 0 |')
+  expect(tableRecordFromJsonl(playtestJsonl(r, 'Stella table'))?.feedback).toEqual(r.feedback)
 })

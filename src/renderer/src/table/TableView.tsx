@@ -52,6 +52,7 @@ import {
 } from '../../../shared/tableCardScore'
 import type { PreviewPoint } from './CardScoreAssistant'
 import SimDialog from './SimDialog'
+import FeedbackDialog from './FeedbackDialog'
 import SearchDialog from './SearchDialog'
 import { simulateGame, type SimGame } from '../../../shared/tableSim'
 import { guestLink, joinAddress, type GuestLink } from './net'
@@ -118,11 +119,13 @@ import {
   takenId,
   topCard,
   genericOf,
+  isRemark,
   NOTE_MIN,
   PIECE_COLOR_NAMES,
   PIECE_COLORS,
   SEAT_COLORS,
   rotatedSize,
+  type FeedbackAnswer,
   type TableAction,
   type TableActionBody,
   type TableCard,
@@ -1164,7 +1167,7 @@ export default function TableView({
       return
     }
     // con automazioni che guardano i posti (on enter @…), la mossa passa da loro
-    if (watchesPlaces(layout?.automations) && body.type !== 'note') {
+    if (watchesPlaces(layout?.automations) && !isRemark(body)) {
       void runChain(body, null)
       return
     }
@@ -1496,19 +1499,14 @@ export default function TableView({
     }
     // le note non si annullano: si toglie l'ultima mossa sul tavolo
     let i = actions.length - 1
-    while (i >= 0 && actions[i].type === 'note') i--
+    while (i >= 0 && isRemark(actions[i])) i--
     if (lookOnly.current || i < 0) return
     // una mossa dei turni si annulla con le automazioni che ha fatto scattare
     let j = i
     // le mosse di un pulsante o di un bot si annullano da sole
     const head = (a: TableAction): boolean =>
       a.type === 'auto' && (!!a.button || a.bot !== undefined)
-    while (
-      j > 0 &&
-      actions[j].type === 'auto' &&
-      !head(actions[j]) &&
-      actions[j - 1].type !== 'note'
-    )
+    while (j > 0 && actions[j].type === 'auto' && !head(actions[j]) && !isRemark(actions[j - 1]))
       j--
     if (actions[j].type !== 'turn' && !head(actions[j])) j = i
     // un ospite annulla soltanto le sue mosse
@@ -2452,7 +2450,7 @@ export default function TableView({
   const resumeHere = async (): Promise<void> => {
     if (replayAt === null) return
     const after = actions.slice(replayAt)
-    const later = after.filter((a) => a.type !== 'note').length
+    const later = after.filter((a) => !isRemark(a)).length
     if (
       later > 0 &&
       !(await askConfirm({
@@ -2465,7 +2463,7 @@ export default function TableView({
     undone.current = []
     // le note scritte dopo restano, in fondo
     setActions(
-      [...actions.slice(0, replayAt), ...after.filter((a) => a.type === 'note')].map((a, k) => ({
+      [...actions.slice(0, replayAt), ...after.filter(isRemark)].map((a, k) => ({
         ...a,
         n: k + 1
       }))
@@ -2978,6 +2976,8 @@ export default function TableView({
       const hiddenMove = before || (q0 && inCov(q0))
       if (a.type === 'turn') {
         for (const line of turnLog(a, s.turn, after.turn, after.flow)) push(line)
+      } else if (a.type === 'feedback') {
+        push(t('table.move.feedback', { who: a.by }))
       } else if (a.type === 'note') {
         // una nota privata la vedono chi l'ha scritta e gli amministratori
         if (a.shared || viewRole === 'admin' || a.by === author)
@@ -3223,7 +3223,9 @@ export default function TableView({
           type: a.type,
           id: a.id,
           ...(a.type === 'roll' ? { set: a.set, value: a.value } : {}),
-          ...(a.type === 'auto' ? { button: a.button, steps: [] } : {})
+          ...(a.type === 'auto' ? { button: a.button, steps: [] } : {}),
+          // chi ha già risposto alle domande di fine partita (le risposte restano all'host)
+          ...(a.type === 'feedback' ? { seat: a.seat, answers: [] } : {})
         }) as TableAction
     )
     const sh = sheetOf(now)
@@ -3252,6 +3254,79 @@ export default function TableView({
     }
     return out
   }
+  // ——— le domande di fine partita (`question` del tavolo) ———
+  const questions = layout?.questions ?? []
+  /** Le risposte già date, per posto: vale l'ultima */
+  const answeredBySeat = useMemo(() => {
+    const m = new Map<number, FeedbackAnswer[]>()
+    for (const a of actions) if (a.type === 'feedback') m.set(a.seat, a.answers)
+    return m
+  }, [actions])
+  /** null = chiuso; 'answer' = rispondere; 'end' = con «Fine test», prima del riassunto */
+  const [feedbackOpen, setFeedbackOpen] = useState<null | 'answer' | 'end'>(null)
+  /** L'host ha chiesto agli ospiti di rispondere (dopo «Fine test») */
+  const [feedbackAsk, setFeedbackAsk] = useState(false)
+  /** L'ospite ha chiuso la finestra delle domande che l'host gli aveva aperto */
+  const [askDismissed, setAskDismissed] = useState(false)
+  /** I posti delle persone (non dei bot) */
+  const humanSeats = Array.from({ length: players }, (_, k) => k)
+    .filter((k) => !botOf(k))
+    .map((k) => ({ seat: k, name: seatName(k) }))
+  /** Per chi può rispondere chi guarda: l'ospite per sé, l'host per i posti senza un ospite */
+  const answerSeats = guest
+    ? typeof guest.you.role === 'number'
+      ? humanSeats.filter((s) => s.seat === guest.you.role)
+      : []
+    : hosting
+      ? humanSeats.filter((s) => {
+          const h = seatHolder(s.seat)
+          return h === null || h === 'host'
+        })
+      : humanSeats
+  const guestAsked =
+    !!guest &&
+    !!guest.game?.ask &&
+    !askDismissed &&
+    answerSeats.length > 0 &&
+    !answeredBySeat.has(answerSeats[0].seat)
+  const answerFeedback = (k: number, answers: FeedbackAnswer[]): void => {
+    const body: TableActionBody = { type: 'feedback', id: '', seat: k, answers }
+    if (guest) {
+      guest.request({ kind: 'action', body })
+      return
+    }
+    setActions((prev) => [
+      ...prev,
+      { ...body, n: prev.length + 1, at: new Date().toISOString(), by: seatName(k) } as TableAction
+    ])
+  }
+  /** «Fine test»: con delle domande, prima le risposte; poi il riassunto */
+  const askEndTest = (): void => {
+    if (questions.length && humanSeats.length) {
+      if (hosting) setFeedbackAsk(true)
+      setFeedbackOpen('end')
+    } else void endTest()
+  }
+  const feedbackDialog = (feedbackOpen || guestAsked) && questions.length > 0 && (
+    <FeedbackDialog
+      questions={questions}
+      seats={answerSeats}
+      answered={answeredBySeat}
+      ending={feedbackOpen === 'end' ? { all: humanSeats } : undefined}
+      onAnswer={answerFeedback}
+      onEnd={() => {
+        setFeedbackOpen(null)
+        setFeedbackAsk(false)
+        void endTest()
+      }}
+      onClose={() => {
+        if (feedbackOpen === 'end') setFeedbackAsk(false)
+        setFeedbackOpen(null)
+        if (guestAsked) setAskDismissed(true)
+      }}
+    />
+  )
+
   // la partita va agli ospiti a ogni cambio
   useEffect(() => {
     if (!hosting || !start || source?.kind !== 'table' || editing) return
@@ -3273,6 +3348,7 @@ export default function TableView({
         ],
         reserved,
         faces: facesVersion,
+        ...(feedbackAsk ? { ask: true as const } : {}),
         // le parti che cambiano da un ruolo all'altro vanno in views
         start: { pieces: [], nextId: 0 },
         actions: []
@@ -3280,7 +3356,19 @@ export default function TableView({
       netViews()
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hosting, start, actions, players, seats, source, editing, netRoles, facesVersion, palette])
+  }, [
+    hosting,
+    start,
+    actions,
+    players,
+    seats,
+    source,
+    editing,
+    netRoles,
+    facesVersion,
+    palette,
+    feedbackAsk
+  ])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
   const endTest = async (): Promise<void> => {
@@ -3302,6 +3390,8 @@ export default function TableView({
           return 'roll'
         case 'note':
           return 'note'
+        case 'feedback':
+          return 'feedback'
         case 'turn':
           return 'turn'
         default:
@@ -3339,6 +3429,16 @@ export default function TableView({
       colors: Object.fromEntries(
         Array.from({ length: players }, (_, n) => [seatName(n), seatColor(n)])
       ),
+      ...(questions.length && answeredBySeat.size
+        ? {
+            feedback: {
+              questions,
+              answers: [...answeredBySeat]
+                .sort((x, y) => x[0] - y[0])
+                .map(([k, values]) => ({ player: seatName(k), values }))
+            }
+          }
+        : {}),
       ...(sheet
         ? {
             scores: {
@@ -6155,6 +6255,12 @@ export default function TableView({
     const from = { by: signature(e.from, seatName), id: e.from.id }
     const r = e.request
     if (r.kind === 'action') {
+      if (r.body.type === 'feedback') {
+        // ognuno risponde per il suo posto, e solo con delle domande
+        if (typeof e.from.role !== 'number' || !questions.length) return
+        void runChain({ ...r.body, seat: e.from.role }, null, from)
+        return
+      }
       void runChain(r.body, null, from)
       // chi guarda una carta coperta (Maiusc) ne riceve la faccia, solo lui: dove può guardare
       const role = e.from.role
@@ -6578,6 +6684,12 @@ export default function TableView({
               {t('table.score.button')}
             </button>
           )}
+          {questions.length > 0 && !observer && !editing && answerSeats.length > 0 && (
+            <button onClick={() => setFeedbackOpen('answer')} title={t('table.feedback.hint')}>
+              <TableIcon n="feedback" />
+              {t('table.feedback.button')}
+            </button>
+          )}
           {source && !guest && !editing && (
             <details className="table-menu" ref={gameMenu}>
               <summary>
@@ -6660,7 +6772,7 @@ export default function TableView({
                 )}
                 {source && !guest && (
                   <button
-                    onClick={() => void endTest()}
+                    onClick={askEndTest}
                     disabled={!actions.length}
                     title={t('table.endTestHint')}
                   >
@@ -7976,6 +8088,7 @@ export default function TableView({
                   </div>
                 </Fragment>
               ))}
+              {feedbackDialog}
               {simOpen && (
                 <SimDialog
                   players={players}
