@@ -87,6 +87,13 @@ export const texts = {
         ['editor.jpg', 'L’editor del template: livelli, tela e proprietà'],
         ['documento.jpg', 'Il regolamento con le carte vere e l’anteprima della pagina'],
         ['griglia.jpg', 'Il tabellone con il percorso dei punti, fatto con una griglia']
+      ],
+      shortsTitle: 'Stella in 40 secondi',
+      shorts: [
+        ['carta', '0KvUnGmKd9g', 'Una carta, dallo schizzo al mazzo'],
+        ['tabellone', 'esgl4jDumOE', 'Il tabellone'],
+        ['gioca', 'wFcK9XKaUtI', 'Si gioca: automazioni e bot'],
+        ['stampa', 'W3KCitYgurs', 'Pronto da stampare']
       ]
     },
     download: {
@@ -355,6 +362,13 @@ export const texts = {
         ['editor.jpg', 'The template editor: layers, canvas and properties'],
         ['documento.jpg', 'The rulebook with the real cards and the page preview'],
         ['griglia.jpg', 'The board with the score track, made with a grid']
+      ],
+      shortsTitle: 'Stella in 40 seconds',
+      shorts: [
+        ['carta', '4naErBrHKqU', 'A card, from sketch to deck'],
+        ['tabellone', '4tU3guIGa8o', 'The board'],
+        ['gioca', 'ep7niXPavBw', 'Playtest: automations and bots'],
+        ['stampa', 'J1h6R-whLhQ', 'Ready to print']
       ]
     },
     download: {
