@@ -73,8 +73,8 @@ import {
   type ViewInfo
 } from '../../../shared/tableFilter'
 import type { TableNetInfo } from '../../../shared/api'
-import { askChoice, askConfirm } from '../components/confirm'
 import { WrapText } from './WrapText'
+import { askConfirm } from '../components/confirm'
 import {
   playtestJsonl,
   playtestMarkdown,
@@ -155,6 +155,7 @@ import { parseTags, snapPoints, type SnapPoint } from '../../../shared/model/tts
 import { bindRow, cardFields, computedValues, rowToCard } from '../../../shared/model/bind'
 import { cardTemplate } from '../../../shared/model/inherit'
 import SchemaPanel from './SchemaPanel'
+import Menu from '../components/Menu'
 import {
   addElement,
   copyElement,
@@ -255,7 +256,6 @@ const unionBox = (bs: { x: number; y: number; w: number; h: number }[]): (typeof
   }
 }
 /** Il colore del piano quando nessuno ne sceglie un altro (come appare sul tema chiaro) */
-const DEFAULT_TABLE_COLOR = '#cbd9d1'
 /** Quanto ingrandisce la lente (Z tenuto) */
 const LENS_ZOOM = 2.5
 /** Larghezza della barra a destra in pixel: di base, minima e massima */
@@ -594,7 +594,14 @@ const Piece = memo(function Piece({
     el.animate([{ transform: from }, { transform }], { duration: 350, easing: 'ease-out' })
   }, [transform, glide, x, y, piece.rotate])
   return (
-    <g ref={node} className="table-piece" data-piece={piece.id} style={{ transform }}>
+    <g
+      ref={node}
+      className="table-piece"
+      data-piece={piece.id}
+      // il pezzo trascinato sta su un livello grafico suo: spostandolo il browser non ridisegna i
+      // pezzi che ha sotto (con 40 carte impilate un fotogramma passava da 17 a 250-400 ms)
+      style={glide === false ? { transform, willChange: 'transform' } : { transform }}
+    >
       {/* un dado appena tirato si scuote e si illumina */}
       <g className={rolled ? 'table-rolled' : undefined}>
         <g transform={`translate(${-w / 2} ${-h / 2})`}>
@@ -793,10 +800,13 @@ export default function TableView({
   onPlaytest,
   initialTable,
   initialBot,
-  guest
+  guest,
+  onHelp
 }: {
   project: LoadedProject
   onClose(): void
+  /** Apre la finestra Aiuto (F1), come nel resto dell'app */
+  onHelp?(): void
   /** Crea un tavolo nuovo (tables/<nome>.table) con un nome libero; dà il nome */
   onCreateTable(text: string): Promise<string | null>
   /** Riscrive un tavolo del progetto */
@@ -929,6 +939,8 @@ export default function TableView({
     guest ? null : editing ? ['prep.variants', 'prep.code'] : ['table', 'table.game', 'table.notes']
   )
   const [editHistory, setEditHistory] = useState<TableSchema[]>([])
+  /** Le modifiche annullate, da rifare con ↷ o ⇧⌘Z (si perdono alla prima modifica nuova) */
+  const [editFuture, setEditFuture] = useState<TableSchema[]>([])
   /** Dove si salva: il documento e quale blocco ```table; null = un documento nuovo */
   const [editTarget, setEditTarget] = useState<{ doc: string; index: number } | null>(null)
   const [editSaved, setEditSaved] = useState(true)
@@ -943,6 +955,9 @@ export default function TableView({
     if (!editing) return
     const before = editing
     setEditHistory((h) => [...h.slice(-49), before])
+    setEditFuture([])
+    // il colore scelto nella scheda Giocatori si vede subito, anche sopra quello personale
+    if (next.color !== before.color) setOwnColor(null)
     setEditing(next)
     setEditSaved(false)
   }
@@ -4513,6 +4528,7 @@ export default function TableView({
     setEditTarget(source.kind === 'table' ? { doc: source.doc, index: source.index } : null)
     setEditing(schema)
     setEditHistory([])
+    setEditFuture([])
     setEditSaved(true)
     setEditArea(0)
     setEditSel(null)
@@ -4556,18 +4572,12 @@ export default function TableView({
     } else if (editing) editOrig.current = structuredClone(editing)
     setEditCtx(next)
   }
-  /** Ci sono modifiche non salvate: si chiede se salvarle; false = si resta nell'editor */
+  /**
+   * Lo schema si salva da solo: uscendo, le modifiche non ancora scritte si scrivono subito.
+   * false = non si è potuto salvare e si resta nell'editor
+   */
   const leaveEditor = async (): Promise<{ ok: boolean; target: typeof editTarget }> => {
     if (!editing || editSaved) return { ok: true, target: editTarget }
-    const c = await askChoice({
-      title: t('table.edit.leave.title'),
-      message: t('table.edit.leave'),
-      ok: t('table.edit.leave.save'),
-      alt: t('table.edit.leave.discard'),
-      altDanger: true
-    })
-    if (c === 'cancel') return { ok: false, target: editTarget }
-    if (c === 'alt') return { ok: true, target: editTarget }
     const target = await saveEditor()
     return { ok: !!target, target }
   }
@@ -4706,8 +4716,8 @@ export default function TableView({
     )
       body = applyVariants(body, editing.variants)
     if (target) {
+      // salvato da solo a ogni modifica: lo dice la barra, senza avvisi
       onSaveTable(target.doc, body + '\n')
-      setSaved(target.doc)
     } else {
       const name = await onCreateTable(body + '\n')
       if (!name) return null
@@ -4722,12 +4732,34 @@ export default function TableView({
   }
   const undoEditor = (): void => {
     const prev = editHistory[editHistory.length - 1]
-    if (!prev) return
+    if (!prev || !editing) return
+    const now = editing
     setEditHistory((h) => h.slice(0, -1))
+    setEditFuture((f) => [...f, now])
     setEditing(prev)
     setEditSaved(false)
     setEditSel(null)
   }
+  const redoEditor = (): void => {
+    const next = editFuture[editFuture.length - 1]
+    if (!next || !editing) return
+    const now = editing
+    setEditFuture((f) => f.slice(0, -1))
+    setEditHistory((h) => [...h.slice(-49), now])
+    setEditing(next)
+    setEditSaved(false)
+    setEditSel(null)
+  }
+  // lo schema si salva da solo poco dopo l'ultima modifica, come documenti, note e bot. Dentro un
+  // caso (un numero di giocatori, una variante) si salva uscendo dal caso: salvare lì riapre
+  // l'editor sul file scritto
+  const saveEditorRef = useRef(saveEditor)
+  saveEditorRef.current = saveEditor
+  useEffect(() => {
+    if (!editing || editSaved || editCtx) return
+    const id = setTimeout(() => void saveEditorRef.current(), 600)
+    return () => clearTimeout(id)
+  }, [editing, editSaved, editCtx])
   const [newSet, setNewSet] = useState('')
   const editClip = useRef<ElementClip | null>(null)
   const addToSchema = (kind: NewKind): void => {
@@ -4820,7 +4852,13 @@ export default function TableView({
     if (!editing) return false
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault()
-      undoEditor()
+      if (e.shiftKey) redoEditor()
+      else undoEditor()
+      return true
+    }
+    if (e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'y') {
+      e.preventDefault()
+      redoEditor()
       return true
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
@@ -6344,6 +6382,11 @@ export default function TableView({
           />
         )}
         <header className={`table-bar${barStacked ? ' stacked' : ''}`} ref={barRef}>
+          {!guest && (
+            <span className="table-project muted" data-phone="hide" title={project.folder}>
+              {project.file.name}
+            </span>
+          )}
           <strong data-phone="hide">{t('table.title')}</strong>
           {editing && <span className="table-mode">{t('table.edit.button')}</span>}
           {variantLabel && !editing && (
@@ -6459,16 +6502,28 @@ export default function TableView({
                 )
               })}
           {!editing && !observer && (
-            <button
-              className="table-iconable"
-              onClick={() => undo()}
-              disabled={!actions.length}
-              title={t('table.undoHint')}
-              aria-label={t('table.undo')}
-            >
-              <TableIcon n="undo" />
-              <span className="table-btn-label">{t('table.undo')}</span>
-            </button>
+            <span className="tool-group">
+              <button
+                className="tool"
+                onClick={() => undo()}
+                disabled={!actions.length}
+                title={t('table.undoHint')}
+                aria-label={t('table.undo')}
+              >
+                ↶
+              </button>
+              {!guest && (
+                <button
+                  className="tool"
+                  onClick={redo}
+                  disabled={!undone.current.length}
+                  title={t('table.redoHint')}
+                  aria-label={t('table.redo')}
+                >
+                  ↷
+                </button>
+              )}
+            </span>
           )}
           {sheet && (
             <button
@@ -6542,7 +6597,7 @@ export default function TableView({
                 {source && !guest && (
                   <button onClick={() => void saveGame()} title={t('table.game.saveHint')}>
                     <TableIcon n="save" />
-                    {t('table.game.save')} (⌘S / Ctrl+S)
+                    {t('table.game.saveKeys')}
                   </button>
                 )}
                 {source && !guest && (
@@ -6725,6 +6780,11 @@ export default function TableView({
             </button>
           )}
           {!guest && <ScreenVideos />}
+          {onHelp && (
+            <button onClick={onHelp} title={t('tip.help')} data-phone="hide">
+              {t('app.help')}
+            </button>
+          )}
           <button
             className="table-close"
             aria-label={t('table.close')}
@@ -7290,13 +7350,11 @@ export default function TableView({
         )}
         {editing && (
           <nav className="table-areas table-edit-bar" aria-label={t('table.edit.button')}>
-            <select
-              value=""
-              title={t('table.edit.add')}
-              onChange={(e) => e.target.value && addToSchema(e.target.value as NewKind)}
-            >
-              <option value="">{t('table.edit.add')}</option>
-              {(
+            <Menu
+              className="primary"
+              label={<>+ {t('table.edit.addMenu')} ▾</>}
+              title={t('table.edit.addHint')}
+              items={(
                 [
                   'grid',
                   'deck',
@@ -7312,25 +7370,49 @@ export default function TableView({
                   'button',
                   'hand'
                 ] as const
-              ).map((k) => (
-                <option key={k} value={k}>
-                  {t(`table.edit.kind.${k}`)}
-                </option>
-              ))}
-            </select>
-            <select value={newSet} onChange={(e) => setNewSet(e.target.value)} title="Set">
-              <option value="">
-                {sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}
-              </option>
-              {sets
-                .filter((x) => (x.data?.rows.length ?? 0) > 0)
-                .slice(1)
-                .map((x) => (
-                  <option key={x.name} value={x.name}>
-                    {x.name}
+              ).map((k) => ({
+                label: t(`table.edit.kind.${k}`),
+                onClick: () => addToSchema(k)
+              }))}
+            />
+            {sets.filter((x) => (x.data?.rows.length ?? 0) > 0).length > 1 && (
+              <label className="table-edit-from" title={t('table.edit.fromHint')}>
+                {t('table.edit.from')}
+                <select value={newSet} onChange={(e) => setNewSet(e.target.value)}>
+                  <option value="">
+                    {sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}
                   </option>
-                ))}
-            </select>
+                  {sets
+                    .filter((x) => (x.data?.rows.length ?? 0) > 0)
+                    .slice(1)
+                    .map((x) => (
+                      <option key={x.name} value={x.name}>
+                        {x.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+            <span className="tool-group">
+              <button
+                className="tool"
+                onClick={undoEditor}
+                disabled={!editHistory.length}
+                title={t('table.edit.undo')}
+                aria-label={t('table.edit.undo')}
+              >
+                ↶
+              </button>
+              <button
+                className="tool"
+                onClick={redoEditor}
+                disabled={!editFuture.length}
+                title={t('table.edit.redo')}
+                aria-label={t('table.edit.redo')}
+              >
+                ↷
+              </button>
+            </span>
             {source?.kind === 'table' &&
               range &&
               (range.max > range.min || variants.length > 0) && (
@@ -7387,14 +7469,6 @@ export default function TableView({
                   </label>
                 )
               })()}
-            <button onClick={undoEditor} disabled={!editHistory.length}>
-              <TableIcon n="undo" />
-              {t('table.edit.undo')} (⌘Z / Ctrl+Z)
-            </button>
-            <button className="primary" onClick={() => void saveEditor()}>
-              <TableIcon n="save" />
-              {t('table.edit.save')} (⌘S / Ctrl+S)
-            </button>
             {source?.kind === 'table' && (
               <button
                 onClick={() =>
@@ -7411,29 +7485,19 @@ export default function TableView({
                 {t('table.code.button')}
               </button>
             )}
-            <label className="table-color" title={t('table.colorHint')}>
-              <TableIcon n="color" />
-              {t('table.color')}
-              <input
-                type="color"
-                value={tableColor ?? DEFAULT_TABLE_COLOR}
-                onChange={(e) => setOwnColor(e.target.value)}
-              />
-            </label>
-            {ownColor && (
-              <button onClick={() => setOwnColor(null)} title={t('table.colorResetHint')}>
-                {t('table.colorReset')}
-              </button>
-            )}
             <span className="spacer" />
-            <button onClick={() => void closeEditor()}>{t('table.edit.cancel')}</button>
-            <span className="muted">
+            <span className="muted table-edit-status">
               {editSaved
-                ? saved
-                  ? t('table.edit.saved', { doc: saved })
+                ? editTarget
+                  ? t('table.edit.saved', { doc: editTarget.doc })
                   : ''
-                : t('table.edit.unsaved')}
+                : editCtx
+                  ? t('table.edit.savesOnLeave')
+                  : t('table.edit.saving')}
             </span>
+            <button className="primary" onClick={() => void closeEditor()}>
+              {t('table.edit.cancel')}
+            </button>
           </nav>
         )}
         <div className="table-body">
@@ -7458,7 +7522,7 @@ export default function TableView({
                     disabled={code.text === code.saved}
                     onClick={saveCode}
                   >
-                    {t('table.code.save')} (⌘S / Ctrl+S)
+                    {t('table.code.saveKeys')}
                   </button>
                   <button onClick={() => void closeCode()}>{t('table.code.close')} (Esc)</button>
                   <span className={codeBad.length ? 'table-code-bad' : 'muted'}>

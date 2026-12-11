@@ -181,7 +181,7 @@ La prima volta, quando non ci sono ancora progetti recenti, la schermata dà il 
 - **Doppio clic sul file `.stella`**: aprendo un progetto, l'app desktop scrive nella sua cartella un file con il nome del progetto e l'estensione `.stella` (per esempio `Il_mio_gioco.stella`). Con un doppio clic su quel file si apre Stella con il progetto. Funziona con l'app installata su Windows (non con la versione portable), su Mac e con il pacchetto `.deb` su Linux (non con l'AppImage).
 - **Progetti recenti** mostra fino a 24 progetti, con il primo componente come miniatura, o la copertina scelta in **Informazioni progetto…** ([capitolo 3](#3-la-finestra-del-progetto)). La × toglie un progetto dall'elenco senza cancellare la cartella.
 
-Il pulsante ⚙ in alto a destra, in ogni schermata, apre le impostazioni: la dimensione dell'interfaccia, l'**unità di misura** (millimetri, centimetri o pollici) per posizioni, misure e margini in tutta l'app (il testo resta in punti, gli spessori delle linee in mm), il tema (chiaro, scuro o quello del sistema), la lingua (inglese o italiano) e **Strumenti IA…**, che prepara un agente IA a lavorare sui progetti ([capitolo 16](#16-lavorare-con-un-agente-ia)).
+Il pulsante ⚙ in alto a destra, in ogni schermata, apre le impostazioni: la dimensione dell'interfaccia, l'**unità di misura** (millimetri, centimetri o pollici) per posizioni, misure e margini in tutta l'app (il testo resta in punti, gli spessori delle linee in mm), il tema (chiaro, scuro o quello del sistema) e la **lingua dell'interfaccia** (inglese o italiano).
 
 Quando esce una versione nuova, all'avvio compare una striscia in cima alla finestra: **Novità** mostra cosa cambia, **Aggiorna e riavvia** scarica la versione nuova, la installa e riapre Stella. Questo vale per Stella installata con il setup su Windows, per l'AppImage su Linux e sul Mac per l'app in Applicazioni (o in un'altra cartella in cui puoi scrivere); se ci sono modifiche non salvate Stella lo chiede prima. La versione portatile di Windows, il pacchetto .deb e un'app aperta dal disco scaricato hanno invece **Scarica**, che apre la pagina da cui scaricarla; lo stesso succede se l'aggiornamento automatico non riesce. **Salta questa versione** non la segnala più, **Ricordamelo più tardi** la nasconde fino al prossimo avvio.
 
@@ -213,7 +213,7 @@ Se una schermata va in errore, al suo posto compare un messaggio con **Riprova**
 
 1. **Barra in alto.** Nome del progetto (passando col mouse si vede la cartella), annulla e ripristina, il tasto con l'orologio per la cronologia delle modifiche (vedi sotto), il menu della lingua dei componenti (solo nei progetti con più lingue), **Salva** (⌘S / Ctrl+S), **Esporta…**, il menu **Progetto**, **Aiuto** (F1, [capitolo 6](#6-testo-e-markup)) e ⚙ per le impostazioni. Annulla e ripristina valgono per tutto il progetto (componenti, set, stili, variabili e template): annullando si torna nella schermata in cui era stata fatta la modifica, anche se nel frattempo ne hai aperta un'altra.
 
-   Il menu **Progetto** raccoglie i comandi usati di rado: **Informazioni progetto…** (vedi sotto), **Backup…**, **Cestino…**, **Google Sheets…**, **Lingue…** ([5.7](#57-componenti-in-più-lingue)), **Salva una copia…** (copia la cartella del progetto in una cartella nuova o vuota; il progetto aperto resta quello di prima, e alla fine si può aprire la copia), **Sposta…** (sposta la cartella e riapre il progetto dal posto nuovo, con i suoi backup), **Ricarica dal disco** (rilegge il progetto, perdendo le modifiche non salvate) e **Chiudi progetto**. Copia e spostamento chiedono prima di salvare le modifiche, e ci sono solo nell'app per computer.
+   Il menu **Progetto** raccoglie i comandi usati di rado, in cinque gruppi. **Progetto**: **Informazioni progetto…** (vedi sotto), **Gestisci il progetto…**, **Cerca e sostituisci…**, **Localizzazione…** ([5.7](#57-componenti-in-più-lingue)) e **Strumenti IA…** ([capitolo 16](#16-lavorare-con-un-agente-ia)). **Dati**: **Google Sheets…**, **Ricarica dal disco** (rilegge il progetto, perdendo le modifiche non salvate), **Controlla file dati…** e il file dei dati **in sola lettura** ([5.5](#55-modificare-il-file-in-excel)). **Sicurezza**: **Backup…** e **Cestino…**. **Scambio**: pacchetti e progetto in ZIP. **File**: **Salva una copia…** (copia la cartella del progetto in una cartella nuova o vuota; il progetto aperto resta quello di prima, e alla fine si può aprire la copia), **Sposta…** (sposta la cartella e riapre il progetto dal posto nuovo, con i suoi backup) e **Chiudi progetto**. Il menu **File** dell'app per computer ha le stesse voci nello stesso ordine. Copia e spostamento chiedono prima di salvare le modifiche, e ci sono solo nell'app per computer.
 
 2. **Set.** Un clic apre i componenti del set; il numero è il loro totale, copie comprese.
 3. **Template.** Un clic apre il template nell'editor; accanto c'è il formato in millimetri.
@@ -544,9 +544,9 @@ Ordinamento e filtro cambiano solo la vista: il foglio e l'esportazione restano 
 
 ![Carte ordinate per forza e filtrate](img/ordina-filtra.png)
 
-I controlli sul set stanno nel menu **Strumenti** della riga dei pulsanti, insieme a **Genera…** e **Dividi immagine…**.
+I controlli sul set stanno nel menu **Controlli ▾** della riga dei pulsanti, accanto a **Statistiche**; **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**.
 
-**Statistiche** (nella riga dei pulsanti, accanto a **Colori**) apre il pannello delle statistiche a destra della tabella o della griglia: i componenti restano visibili e si continua a lavorare. Il tasto accanto alla **×** stacca il pannello e ne fa una finestra mobile, da spostare con la maniglia puntinata e ridimensionare dall'angolo, come le note.
+**Statistiche** (nella riga dei pulsanti, accanto a **Controlli ▾**) apre il pannello delle statistiche a destra della tabella o della griglia: i componenti restano visibili e si continua a lavorare. Il tasto accanto alla **×** stacca il pannello e ne fa una finestra mobile, da spostare con la maniglia puntinata e ridimensionare dall'angolo, come le note.
 
 Le statistiche contano quello che il componente mostra davvero: una cella vuota vale il valore del template (nella tabella si vede in grigio corsivo), e contano anche i livelli con formula (segnati con ƒ). Le copie della colonna `amount` contano, a meno di togliere **Conta le copie**; con un filtro della ricerca attivo contano solo i componenti trovati. Le schede:
 
@@ -560,7 +560,7 @@ Le statistiche contano quello che il componente mostra davvero: una cella vuota 
 
 Un clic su un valore, una cella dell'incrocio o una voce dei testi mostra solo quei componenti nella tabella e nella griglia; la barra sopra la tabella dice quale filtro è attivo e **Mostra tutti** lo toglie. **Copia** copia la tabella della scheda, per un foglio di calcolo o come tabella Markdown per note e documenti.
 
-**Colori** colora le celle della tabella secondo il valore di uno o più campi, anche con formula: si spuntano i campi, e ognuno colora la sua colonna, un colore per valore o, per i numeri con molti valori, per fascia (bassi, medi, alti). Un clic su un colore lo cambia; con un campo solo si può colorare **tutta la riga**. Sopra la tabella una legenda ricorda i colori; un clic la riapre. I colori sono solo una vista: si salvano nel progetto ma non cambiano i componenti.
+**Colori**, che compare nella vista Tabella, colora le celle della tabella secondo il valore di uno o più campi, anche con formula: si spuntano i campi, e ognuno colora la sua colonna, un colore per valore o, per i numeri con molti valori, per fascia (bassi, medi, alti). Un clic su un colore lo cambia; con un campo solo si può colorare **tutta la riga**. Sopra la tabella una legenda ricorda i colori; un clic la riapre. I colori sono solo una vista: si salvano nel progetto ma non cambiano i componenti.
 
 **Controlla leggibilità…** mostra quello che può essere difficile da leggere al tavolo. Sono solo avvisi: l'esportazione funziona sempre.
 
@@ -602,9 +602,9 @@ Il campo **Template**, in cima al modulo del componente, sceglie il template di 
 
 Il file dei dati è un normale foglio di calcolo e si può modificare anche con Excel, LibreOffice o Numbers, anche con il progetto aperto: quando salvi il file, Stella lo rilegge da sola. Se in Stella ci sono modifiche ai dati non ancora salvate, invece, compare un avviso con **Ricarica** e **Ignora**.
 
-Per modificare i dati solo fuori da Stella, spunta **in sola lettura** accanto al nome del file, in fondo alla barra laterale, e salva. Stella non scrive più nel file dei dati, le modifiche ai dati nella griglia e nel modulo del componente vengono rifiutate e accanto al conteggio dei componenti compare _sola lettura_. Template, anteprime ed esportazioni funzionano come sempre.
+Per modificare i dati solo fuori da Stella, scegli **Progetto › … in sola lettura** (con il nome del file dei dati) e salva. Stella non scrive più nel file dei dati, le modifiche ai dati nella griglia e nel modulo del componente vengono rifiutate e accanto al conteggio dei componenti compare _sola lettura_. Template, anteprime ed esportazioni funzionano come sempre.
 
-**Controlla file dati…**, sotto la casella, mostra come Stella legge ogni foglio: i set che lo usano, le colonne che i loro template leggono e il foglio non ha, e le anomalie (titoli sopra le intestazioni, celle unite, errori di Excel, formule senza risultato salvato, righe vuote); non modifica il file.
+**Controlla file dati…**, nello stesso gruppo **Dati** del menu **Progetto**, mostra come Stella legge ogni foglio: i set che lo usano, le colonne che i loro template leggono e il foglio non ha, e le anomalie (titoli sopra le intestazioni, celle unite, errori di Excel, formule senza risultato salvato, righe vuote); non modifica il file.
 
 Dalla stessa finestra, **Importa un foglio da un altro file…** mette le righe di un foglio di un altro file (.xlsx, .ods, .csv) al posto di quelle di un set: prima mostra le righe nuove, tolte e cambiate (riconosciute da una colonna con valori tutti diversi, come il nome) e permette di tenere le colonne che il file non ha; poi fa un backup del progetto. La modifica si annulla con ⌘Z / Ctrl+Z.
 
@@ -618,7 +618,7 @@ Il link resta nel progetto: la volta dopo basta aprire la finestra e premere **S
 
 ### 5.7 Componenti in più lingue
 
-Un progetto può stampare gli stessi componenti in più lingue. **Lingue…**, nel menu **Progetto**, apre la finestra delle lingue: la prima è la principale, quella in cui sono scritte le colonne di sempre. Con **Aggiungi lingua** scrivi il codice della lingua (en per l'inglese, fr per il francese, de per il tedesco…). Sotto, **Nomi tradotti** dà il nome del progetto e dei set nelle altre lingue: lo usano `{project.name}` e `{set.name}`. Lasciando spuntata la casella in fondo, **Salva** aggiunge ai fogli le colonne da tradurre.
+Un progetto può stampare gli stessi componenti in più lingue. **Localizzazione…**, nel menu **Progetto**, apre la finestra delle lingue dei componenti: la prima è la principale, quella in cui sono scritte le colonne di sempre. Con **Aggiungi lingua** scrivi il codice della lingua (en per l'inglese, fr per il francese, de per il tedesco…). Sotto, **Nomi tradotti** dà il nome del progetto e dei set nelle altre lingue: lo usano `{project.name}` e `{set.name}`. Lasciando spuntata la casella in fondo, **Salva** aggiunge ai fogli le colonne da tradurre.
 
 ![La finestra delle lingue](img/lingue.png)
 
@@ -877,7 +877,7 @@ La finestra **Aiuto** (F1), scheda **Formule**, ha la stessa tabella con il risu
 
 ![Rigenera e il seed nella barra del set](img/rigenera.png)
 
-**Numeri con la virgola.** Di base Stella scrive i numeri con il punto: `=ROUND(7/3; 2)` dà 2.33. Per la virgola apri **Progetto › Lingue…** e, nella riga della lingua principale, scegli **Numeri: 1.234,5**. Da quel momento i numeri sui componenti si scrivono con la virgola, sia quelli del foglio sia i risultati delle formule, e nelle formule si scrive `2,5`: per questo gli argomenti vanno separati con `;`.
+**Numeri con la virgola.** Di base Stella scrive i numeri con il punto: `=ROUND(7/3; 2)` dà 2.33. Per la virgola apri **Progetto › Localizzazione…** e, nella riga della lingua principale, scegli **Numeri: 1.234,5**. Da quel momento i numeri sui componenti si scrivono con la virgola, sia quelli del foglio sia i risultati delle formule, e nelle formule si scrive `2,5`: per questo gli argomenti vanno separati con `;`.
 
 Il punto delle migliaia compare solo dove la cella del foglio ha un formato con le migliaia (in Excel, _Usa separatore delle migliaia_); i risultati delle formule non lo hanno, così un anno resta 2026. I nomi dei file, i colori e le misure calcolati non cambiano. Senza la virgola, `=MIN(2,5; 3)` dà l'errore _write 2.5 with a dot_: si scrive `2.5`.
 
@@ -931,7 +931,7 @@ Su un livello **griglia** la formula vale per tutta la griglia (per esempio il c
 
 ## 10. Generare i componenti
 
-**Genera…**, nel menu **Strumenti** del set, crea le righe combinando insiemi di valori. Ogni insieme ha una colonna di destinazione, un elenco di valori (uno per riga o separati da virgole; `1-5` diventa 1, 2, 3, 4, 5) e quanti valori mettere su ogni componente. La colonna si sceglie da un elenco con le colonne del template e del foglio; **Altra colonna…** permette di scriverne una nuova.
+**Genera…**, nel ▾ accanto a **+ Carta**, crea le righe combinando insiemi di valori. Ogni insieme ha una colonna di destinazione, un elenco di valori (uno per riga o separati da virgole; `1-5` diventa 1, 2, 3, 4, 5) e quanti valori mettere su ogni componente. La colonna si sceglie da un elenco con le colonne del template e del foglio; **Altra colonna…** permette di scriverne una nuova.
 
 - Più insiemi si combinano in tutti i modi possibili: 6 semi e i numeri 1-5 danno 30 carte.
 - Con più valori per componente si sceglie se ammettere le ripetizioni e se conta l'ordine. In **Limiti per valore** si fissano minimo e massimo per ciascun valore.
@@ -993,7 +993,7 @@ L'anteprima a destra è quella vera: mostra la prima pagina, immagine o foglio c
 
 A esportazione finita, sotto la frase compaiono il numero dei file scritti, gli avvisi e i collegamenti per aprire il file (se sono pochi) o la cartella.
 
-**Ripetere l'ultima esportazione.** Il pulsante **Esporta…** in alto ha accanto un ▾ con **Ripeti l'ultima esportazione** (⇧⌘E / Ctrl+Maiusc+E): esporta di nuovo con le ultime opzioni usate, senza aprire la finestra. L'avanzamento, con **Interrompi**, e poi il risultato compaiono in un avviso in basso a destra, con il collegamento alla cartella. Nello stesso menu ci sono i profili del progetto, che aprono la finestra già impostata.
+**Ripetere l'ultima esportazione.** Il pulsante **Esporta…** in alto ha accanto un ▾ con **Ripeti l'ultima esportazione** (⇧⌘E / Ctrl+Maiusc+E): esporta di nuovo con le ultime opzioni usate, senza aprire la finestra. L'avanzamento, con **Interrompi**, e poi il risultato compaiono in un avviso in basso a destra, con il collegamento alla cartella. Nello stesso menu ci sono i profili del progetto, che aprono la finestra già impostata, e in fondo le altre esportazioni con il loro oggetto: **Questo documento…** (con un documento aperto), **Pacchetto di …** (il set o il template aperto) e **Progetto in ZIP…**.
 
 ### 11.1 Immagini
 
@@ -1375,7 +1375,7 @@ Si gioca come su un tavolo vero, col mouse:
 - le cifre **1-9** pescano altrettante carte da un mazzo nella mano, oppure dispongono i pezzi scelti in altrettante file;
 - **I** (o **Cerca…** nel menu di un mazzo, un sacchetto o una riserva) apre una griglia che scorre con tutti i pezzi che contiene: scegli quelli che ti servono (per una riserva, quanti), se escono a faccia in su o in giù, poi **Metti nella mia mano** o **Posa sul tavolo** e fai clic dove vanno. Su una griglia che li accetta riempiono le caselle libere, da quella cliccata in avanti; in un punto libero si dispongono in un blocco quasi quadrato (tante righe quante colonne); su una mano, anche di un altro giocatore, ci entrano. Il log dice cosa è stato preso, senza nominare i pezzi coperti; per ⌘Z / Ctrl+Z è una mossa sola. Gli ospiti di una partita in rete non possono cercare, perché i pezzi nascosti non arrivano mai al loro browser;
 - **Maiusc** mostra l'altra faccia di un pezzo (per una carta coperta tutti vedono un segno di chi sta sbirciando), **Z** tenuto premuto è una lente;
-- **⌘Z / Ctrl+Z** annulla l'ultima mossa, ⇧⌘Z / Ctrl+Y la rifà.
+- **⌘Z / Ctrl+Z** (↶ nella barra) annulla l'ultima mossa, ⇧⌘Z / Ctrl+Y (↷) la rifà.
 
 Un clic destro su un pezzo, o il pulsante **⋯** che compare accanto al pezzo scelto, apre il suo menu con tutti i comandi, così non serve ricordare i tasti. La scheda **Tasti** del pannello laterale li elenca tutti, divisi per gruppi.
 
@@ -1385,17 +1385,17 @@ La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte
 
 ### 13.3 Preparare il tavolo
 
-**Prepara il tavolo** (la matita nella barra in alto) passa alla modalità che cambia il tavolo stesso invece di giocarci. Gli elementi diventano riquadri da trascinare; **Aggiungi…** ne aggiunge uno (una griglia, un mazzo, un singolo componente, una zona, una riserva, un sacchetto, un pezzo come una pedina o un cubetto, un dado, un contatore, un punto di aggancio, una scheda testo, un pulsante, un'area nascosta); passando col puntatore su un riquadro se ne vedono il tipo e il nome. Il pannello a destra mostra le proprietà dell'elemento scelto, in schede:
+**Prepara il tavolo** (la matita nella barra in alto) passa alla modalità che cambia il tavolo stesso invece di giocarci. Gli elementi diventano riquadri da trascinare; il menu **+ Aggiungi ▾** ne aggiunge uno al centro della vista (una griglia, un mazzo, un singolo componente, una zona, una riserva, un sacchetto, un pezzo come una pedina o un cubetto, un dado, un contatore, un punto di aggancio, una scheda testo, un pulsante, un'area nascosta); con più set, **Da:** sceglie il set da cui mazzi, carte e pezzi nuovi prendono le carte. Passando col puntatore su un riquadro se ne vedono il tipo e il nome. Il pannello a destra ha tre gruppi: **Tavolo** (le schede Elemento, Aree e Giocatori e varianti), **Regole** (Riepilogo, Turni, Automazioni e Punteggi) e **Bot**. Le schede sono:
 
 - **Elemento**: posizione, carta, nome, etichetta e opzioni dell'elemento; quelle che servono meno sono sotto **Altre opzioni**;
 - **Aree**: le aree comuni, una sotto l'altra, e l'area del giocatore, ripetuta per ogni posto, con le sue aree nascoste (**Gli altri vedono** i retri, niente, i fronti…) e la **Dotazione iniziale** distribuita da uno o più mazzi; un'area può avere una griglia a cui agganciare i pezzi e può allargarsi quando si lasciano pezzi sul suo bordo;
 - **Turni**, **Automazioni** e **Punteggi**: vedi le sezioni seguenti;
-- **Giocatori**: in quanti si può giocare e le varianti ([13.5](#135-varianti));
+- **Giocatori e varianti**: in quanti si può giocare, le varianti ([13.5](#135-varianti)) e il colore del piano del tavolo;
 - **Riepilogo**: tutta la partita in una pagina, dalla preparazione (mazzi, mani iniziali) al round, alla fase, al turno e al passo, con le automazioni di ogni momento, quelle legate ai posti e i pulsanti; un'automazione si cambia anche da qui.
 
 Una **griglia** di caselle grandi come le carte di un set tiene una carta per casella: scegli quali carte accetta ogni casella, quale faccia è in alto e con **Riempi** quale mazzo la riempie all'inizio. Anche i punti di aggancio dei template fatti per Tabletop Simulator funzionano sul tavolo.
 
-**Codice** mostra il testo del file, per leggerlo o cambiarlo direttamente; **Colore del tavolo** colora il piano; **Salva schema** (⌘S / Ctrl+S) scrive il file, e **Torna a giocare** inizia una partita col tavolo nuovo.
+Lo schema si salva da solo mentre lo cambi, come documenti, note e bot; accanto a **Torna a giocare** si legge dove è stato salvato. Se stai cambiando un solo caso (un numero di giocatori o una variante, con **Modifiche per**) si salva quando esci da quel caso. ↶ e ↷ (⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Y) annullano e rifanno le modifiche, anche dopo il salvataggio. **Codice** mostra il testo del file, per leggerlo o cambiarlo direttamente, e **Torna a giocare** inizia una partita col tavolo nuovo.
 
 ### 13.4 Turni e automazioni
 
@@ -1407,7 +1407,7 @@ Un'**automazione** è una regola che il tavolo applica da solo: quando succede q
 
 ### 13.5 Varianti
 
-Un tavolo può contenere più versioni della stessa partita: per numero di giocatori (una griglia del mercato più corta in due) o per regole facoltative (una modalità breve, un modulo di espansione). Nella scheda **Giocatori** aggiungi una variante: un interruttore (attiva o no) o un elenco di voci (per esempio Normale, Breve). Le varianti si scelgono all'inizio della partita, nel menu **Partita** o nel pannello della partita in rete, e restano nella partita salvata e nel riassunto del test.
+Un tavolo può contenere più versioni della stessa partita: per numero di giocatori (una griglia del mercato più corta in due) o per regole facoltative (una modalità breve, un modulo di espansione). Nella scheda **Giocatori e varianti** aggiungi una variante: un interruttore (attiva o no) o un elenco di voci (per esempio Normale, Breve). Le varianti si scelgono all'inizio della partita, nel menu **Partita** o nel pannello della partita in rete, e restano nella partita salvata e nel riassunto del test.
 
 Ogni elemento, automazione o riga dei punteggi può valere **Solo se…** una condizione: il numero dei giocatori, una variante attiva o non attiva, una voce scelta. In **Prepara il tavolo**, **Vedi come:** mostra il tavolo con una combinazione di giocatori e varianti, e **Modifiche per:** fa sì che i cambiamenti fatti valgano solo per quella combinazione: Stella divide da sola l'elemento in una versione di base e una per la variante. Anche le quantità possono dipendere dai giocatori, come un mazzo di `{players*3}` carte.
 
@@ -1519,7 +1519,7 @@ Al termine l'app elenca ciò che non ha potuto convertire, per esempio il testo 
 
 Un agente IA che esegue comandi sul computer (per esempio Claude Code, Codex o Cursor) può leggere e modificare i progetti Stella, cercare i problemi e disegnare i componenti per controllarli. Gli serve la **skill** di Stella, un testo di istruzioni.
 
-**Strumenti IA…**, nel menu ⚙ di ogni schermata (e nel menu **Aiuto** dell'app per computer), prepara la skill con il comando `stella` di questo computer già inserito. La skill non è dentro l'app: **Copia la skill** e **Salva come file…** la scaricano da GitHub, nella versione adatta a quella installata, e solo allora serve la rete. Senza rete la finestra lo dice e dà il link per scaricarla a mano.
+**Strumenti IA…**, nel menu **Progetto** (e nei menu **File** e **Aiuto** dell'app per computer), prepara la skill con il comando `stella` di questo computer già inserito. La skill non è dentro l'app: **Copia la skill** e **Salva come file…** la scaricano da GitHub, nella versione adatta a quella installata, e solo allora serve la rete. Senza rete la finestra lo dice e dà il link per scaricarla a mano.
 
 1. **Copia la skill**.
 2. Incollala nell'agente e chiedigli di installarla come skill (o come istruzioni del progetto, se non gestisce le skill). In alternativa **Salva come file…** la scrive in una cartella di skill; Claude Code le legge da `.claude/skills` nella cartella utente o in un progetto.

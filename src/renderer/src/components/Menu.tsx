@@ -12,8 +12,13 @@ export type MenuItem =
       title?: string
       /** Scorciatoia da tastiera, solo da mostrare */
       shortcut?: string
+      /** Interruttore: acceso (✓) o spento */
+      checked?: boolean
     }
   | 'sep'
+
+/** Nei menu a discesa anche il titolo di un gruppo, con la linea sopra se non è il primo */
+export type MenuEntry = MenuItem | { heading: string }
 
 interface PanelProps {
   /** Punto di partenza in coordinate della finestra */
@@ -21,7 +26,7 @@ interface PanelProps {
   y: number
   /** Il pannello finisce a x invece di cominciarci (menu sul bordo destro) */
   alignRight?: boolean
-  items?: MenuItem[]
+  items?: MenuEntry[]
   children?: React.ReactNode
   /** Elementi che non chiudono il menu quando li si preme (il pulsante che lo apre) */
   keep?: React.RefObject<HTMLElement | null>
@@ -87,10 +92,15 @@ export function MenuPanel({
       {items?.map((item, i) =>
         item === 'sep' ? (
           <div key={i} className="menu-sep" role="separator" />
+        ) : 'heading' in item ? (
+          <div key={i} className={i ? 'menu-heading sep' : 'menu-heading'} role="presentation">
+            {item.heading}
+          </div>
         ) : (
           <button
             key={i}
-            role="menuitem"
+            role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+            aria-checked={item.checked}
             className={item.danger ? 'menu-item danger' : 'menu-item'}
             disabled={item.disabled}
             title={item.title}
@@ -99,7 +109,14 @@ export function MenuPanel({
               item.onClick()
             }}
           >
-            <span>{item.label}</span>
+            <span>
+              {item.checked !== undefined && (
+                <span className="menu-check" aria-hidden>
+                  {item.checked ? '✓' : ''}
+                </span>
+              )}
+              {item.label}
+            </span>
             {item.shortcut && <span className="menu-shortcut">{item.shortcut}</span>}
           </button>
         )
@@ -116,7 +133,7 @@ interface Props {
   className?: string
   /** Il pannello si apre verso sinistra, per i menu vicini al bordo destro */
   alignRight?: boolean
-  items?: MenuItem[]
+  items?: MenuEntry[]
   /** Contenuto libero al posto delle voci (per esempio le impostazioni); riceve come chiudere */
   children?: (close: () => void) => React.ReactNode
 }

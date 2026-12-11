@@ -1,6 +1,6 @@
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
 import AiToolsDialog from './components/AiToolsDialog'
-import Menu, { type MenuItem } from './components/Menu'
+import Menu, { type MenuEntry, type MenuItem } from './components/Menu'
 import { useContextMenu } from './components/useContextMenu'
 import { findUsages } from '../../shared/model/usages'
 import { botFits, parseBot } from '../../shared/tableBot'
@@ -729,7 +729,13 @@ function App(): React.JSX.Element {
   }
   const [sidebarWidth, setSidebarWidth] = usePanelWidth('sidebar.v2', 260)
   const [sidebarSide, toggleSidebarSide] = usePanelSide('sidebar', 'left')
-  const [sidebarCompact, setSidebarCompact] = usePanelCompact('sidebar')
+  // la barra laterale ridotta a icone si ricorda a parte per l'editor del template, dove serve
+  // spazio per la tela, e per il resto dell'app; nell'editor di base è ridotta
+  const [mainCompact, setMainCompact] = usePanelCompact('sidebar')
+  const [editorCompact, setEditorCompact] = usePanelCompact('sidebar.editor', true)
+  const inEditor = selected.kind === 'template'
+  const sidebarCompact = inEditor ? editorCompact : mainCompact
+  const setSidebarCompact = inEditor ? setEditorCompact : setMainCompact
   const [closedSections, setSectionClosed] = useClosedSections('sidebar')
   /** "Un gruppo alla volta": aprendo una sezione della barra laterale le altre si chiudono */
   const [oneSection, setOneSection] = usePanelCompact('sidebarOneSection')
@@ -897,12 +903,24 @@ function App(): React.JSX.Element {
   const cardLanguage = shownLanguage?.folder === folder ? shownLanguage.language : null
   const setCardLanguage = (language: string | null): void =>
     setShownLanguage(language && folder ? { folder, language } : null)
-  const languages = project ? projectLanguages(project.file) : []
+  const projectFile = project?.file
+  const languages = useMemo(
+    () => (projectFile ? projectLanguages(projectFile) : []),
+    [projectFile?.languages] // eslint-disable-line react-hooks/exhaustive-deps
+  )
+  // dipende solo da lingue e nomi tradotti: se nascesse a ogni modifica del progetto, nella
+  // lingua secondaria ogni tasto svuoterebbe la cache delle carte legate e ridisegnerebbe tutto
+  const localizationKey = project
+    ? JSON.stringify([
+        project.file.languages,
+        project.file.names,
+        project.sets.map((s) => [s.name, s.names])
+      ])
+    : ''
   const localization = useMemo(
     () => (project ? localizationOf(project.file, project.sets, cardLanguage) : undefined),
-    [project, cardLanguage]
+    [localizationKey, cardLanguage] // eslint-disable-line react-hooks/exhaustive-deps
   )
-  const projectFile = project?.file
   const numberSettings = useMemo(
     () => ({
       languages: projectFile?.languages,
@@ -1821,6 +1839,8 @@ function App(): React.JSX.Element {
     }
   ]
   const openDocument = selected.kind === 'document' ? selected.name : null
+  /** Esporta ▾ › Questo documento…: la finestra di esportazione del documento aperto */
+  const [docExportRequest, setDocExportRequest] = useState(0)
   // i documenti seguono le rinomine (set, colonne, valori delle carte, livelli, variabili,
   // stili), da qualunque parte arrivino: modifica, annulla, file ricaricato
   const [refsNotice, setRefsNotice] = useState<string | null>(null)
@@ -3207,6 +3227,9 @@ function App(): React.JSX.Element {
   const allStyles = { ...BUILTIN_STYLES, ...project?.file.styles }
   const order = project?.file.order
   const styleList = orderNames(Object.keys(allStyles), order?.styles)
+  /** Gli stili predefiniti che il progetto non ha cambiato: raccolti in una riga che si apre */
+  const builtinStyles = styleList.filter((n) => !(n in (project?.file.styles ?? {}))).length
+  const [builtinStylesOpen, setBuiltinStylesOpen] = useState(false)
   const variables = project?.file.variables ?? NO_VARIABLES
   const projectColors = useMemo(
     () =>
@@ -3628,19 +3651,34 @@ function App(): React.JSX.Element {
               </>
             }
           >
-            {groupedItems('styles', styleList, dragStyles.dragging, (name, i) => (
-              <li key={name} {...dragStyles.itemProps(i)}>
+            {groupedItems('styles', styleList, dragStyles.dragging, (name, i) =>
+              // gli stili predefiniti non creati dall'utente stanno in una riga che si apre
+              !(name in (project.file.styles ?? {})) && !builtinStylesOpen ? null : (
+                <li key={name} {...dragStyles.itemProps(i)}>
+                  <button
+                    onClick={() => setEditingStyle(name)}
+                    {...sidebarPreview.bind({ kind: 'style', name })}
+                  >
+                    <span>.{name}</span>
+                    {!(name in (project.file.styles ?? {})) && (
+                      <span className="muted small">{t('sidebar.builtinStyle')}</span>
+                    )}
+                  </button>
+                </li>
+              )
+            )}
+            {builtinStyles > 0 && (
+              <li>
                 <button
-                  onClick={() => setEditingStyle(name)}
-                  {...sidebarPreview.bind({ kind: 'style', name })}
+                  className="muted small builtin-styles-toggle"
+                  aria-expanded={builtinStylesOpen}
+                  title={t('sidebar.builtinStylesHint')}
+                  onClick={() => setBuiltinStylesOpen((v) => !v)}
                 >
-                  <span>.{name}</span>
-                  {!(name in (project.file.styles ?? {})) && (
-                    <span className="muted small">{t('sidebar.builtinStyle')}</span>
-                  )}
+                  {builtinStylesOpen ? '▾' : '▸'} {t('sidebar.builtinStyles', { n: builtinStyles })}
                 </button>
               </li>
-            ))}
+            )}
           </SidebarSection>
           <SidebarSection
             id="variables"
@@ -3845,17 +3883,6 @@ function App(): React.JSX.Element {
               {t('sidebar.unusedSheets', { names: project.unusedSheets.join(', ') })}
             </p>
           )}
-          <label className="muted small data-readonly" title={t('data.readOnlyHint')}>
-            <input
-              type="checkbox"
-              checked={readOnlyData}
-              onChange={(e) => setDataReadOnly(e.target.checked)}
-            />
-            {t('data.readOnlyLabel', { file: project.file.dataFile.split('/').pop() ?? '' })}
-          </label>
-          <button className="data-check-btn" onClick={() => setCheckingData(true)}>
-            {t('sidebar.checkData')}
-          </button>
         </nav>
       )
     )
@@ -4069,7 +4096,7 @@ function App(): React.JSX.Element {
   const lastExport = project?.file.export?.last
   const keyLabel = (k: string): string => platformKeys(k, isMacPlatform(), lang)
   const exportMenu: MenuItem[] = [
-    { label: t('app.export'), shortcut: keyLabel('⌘E'), onClick: () => openExport() },
+    { label: t('export.menu.components'), shortcut: keyLabel('⌘E'), onClick: () => openExport() },
     {
       label: t('export.menu.repeat'),
       shortcut: keyLabel('⇧⌘E'),
@@ -4094,19 +4121,81 @@ function App(): React.JSX.Element {
             onClick: () => openExport(p.name)
           }))
         ]
-      : [])
+      : []),
+    // gli altri oggetti che si esportano, ognuno con il suo nome
+    'sep',
+    ...(openDocument
+      ? [
+          {
+            label: t('export.menu.document'),
+            title: t('documents.exportHint'),
+            onClick: () => setDocExportRequest((n) => n + 1)
+          }
+        ]
+      : []),
+    ...(selected.kind === 'set' || selected.kind === 'template'
+      ? [
+          {
+            label: t('export.menu.package', {
+              name:
+                selected.kind === 'set'
+                  ? (project?.sets[selected.index]?.name ?? '')
+                  : selected.name
+            }),
+            title: t(
+              selected.kind === 'set' ? 'package.exportSetHint' : 'package.exportTemplateHint'
+            ),
+            onClick: () =>
+              project &&
+              void savePackage(
+                selected.kind,
+                selected.kind === 'set' ? project.sets[selected.index].name : selected.name
+              )
+          }
+        ]
+      : []),
+    {
+      label: t('export.menu.projectZip'),
+      title: t('projectZip.exportHint'),
+      onClick: () => void exportProjectZip()
+    }
   ]
-  const projectMenu: MenuItem[] = [
+  // cinque gruppi con il titolo, nello stesso ordine del menu File dell'app desktop
+  const projectMenu: MenuEntry[] = [
+    { heading: t('projectMenu.project') },
     {
       label: t('projectInfo.menu'),
       title: t('projectInfo.menuHint'),
       onClick: () => setInfoOpen(true)
     },
-    'sep',
+    { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
     { label: t('findAll.menu'), title: t('findAll.menuHint'), onClick: () => setFindingAll(true) },
-    'sep',
+    { label: t('app.languages'), title: t('tip.languages'), onClick: () => setLanguagesOpen(true) },
+    { label: t('app.aiTools'), title: t('tip.aiTools'), onClick: () => setAiTools(true) },
+    { heading: t('projectMenu.data') },
+    {
+      label: t('app.googleSheets'),
+      title: t('tip.googleSheets'),
+      onClick: () => setSheetsOpen(true)
+    },
+    {
+      label: t('app.reloadFromDisk'),
+      title: t('tip.reload'),
+      onClick: async () => project && (await discardOk()) && load(project.folder)
+    },
+    { label: t('sidebar.checkData'), onClick: () => setCheckingData(true) },
+    {
+      label: t('data.readOnlyLabel', {
+        file: project?.file.dataFile.split('/').pop() ?? ''
+      }),
+      title: t('data.readOnlyHint'),
+      checked: readOnlyData,
+      onClick: () => setDataReadOnly(!readOnlyData)
+    },
+    { heading: t('projectMenu.safety') },
     { label: t('app.backup'), title: t('tip.backup'), onClick: () => setBackingUp(true) },
     { label: t('app.trash'), title: t('tip.trash'), onClick: () => setTrashOpen(true) },
+    { heading: t('projectMenu.exchange') },
     {
       label: t('package.importMenu'),
       title: t('package.importHint'),
@@ -4122,13 +4211,7 @@ function App(): React.JSX.Element {
       title: t('projectZip.importHint'),
       onClick: () => void chooseZip()
     },
-    {
-      label: t('app.googleSheets'),
-      title: t('tip.googleSheets'),
-      onClick: () => setSheetsOpen(true)
-    },
-    { label: t('app.languages'), title: t('tip.languages'), onClick: () => setLanguagesOpen(true) },
-    'sep',
+    { heading: t('projectMenu.file') },
     // nel browser le cartelle si gestiscono dal sistema
     ...(window.api.isWeb
       ? []
@@ -4144,11 +4227,6 @@ function App(): React.JSX.Element {
             onClick: () => void relocate('move')
           }
         ] as MenuItem[])),
-    {
-      label: t('app.reloadFromDisk'),
-      title: t('tip.reload'),
-      onClick: async () => project && (await discardOk()) && load(project.folder)
-    },
     { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject }
   ]
 
@@ -4178,6 +4256,7 @@ function App(): React.JSX.Element {
     uiReset: () => changeUiZoom(1),
     help: () => setHelp(true),
     aiTools: () => setAiTools(true),
+    checkData: () => project && setCheckingData(true),
     updates: checkForUpdateNow,
     website: () => window.open(WEBSITE)
   }
@@ -4221,19 +4300,23 @@ function App(): React.JSX.Element {
           },
           sep,
           { id: 'projectInfo', label: t('projectInfo.menu'), enabled: hasProject },
+          { id: 'manage', label: t('manage.menu'), enabled: hasProject },
+          { id: 'languages', label: t('app.languages'), enabled: hasProject },
+          { id: 'aiTools', label: t('app.aiTools') },
+          sep,
+          { id: 'sheets', label: t('app.googleSheets'), enabled: hasProject },
+          { id: 'reload', label: t('app.reloadFromDisk'), enabled: hasProject },
+          { id: 'checkData', label: t('sidebar.checkData'), enabled: hasProject },
           sep,
           { id: 'backup', label: t('app.backup'), enabled: hasProject },
-          { id: 'manage', label: t('manage.menu'), enabled: hasProject },
           { id: 'trash', label: t('app.trash'), enabled: hasProject },
+          sep,
           { id: 'importPackage', label: t('package.importMenu'), enabled: hasProject },
           { id: 'exportProjectZip', label: t('projectZip.exportMenu'), enabled: hasProject },
           { id: 'importProjectZip', label: t('projectZip.importMenu') },
-          { id: 'sheets', label: t('app.googleSheets'), enabled: hasProject },
-          { id: 'languages', label: t('app.languages'), enabled: hasProject },
           sep,
           { id: 'copyProject', label: t('relocate.copyMenu'), enabled: hasProject },
           { id: 'moveProject', label: t('relocate.moveMenu'), enabled: hasProject },
-          { id: 'reload', label: t('app.reloadFromDisk'), enabled: hasProject },
           {
             id: 'close',
             label: t('app.closeProjectLong'),
@@ -4289,10 +4372,10 @@ function App(): React.JSX.Element {
     ])
   }, [t, hasProject, canSave])
 
-  /** Menu ⚙: dimensione dell'interfaccia, tema, lingua e strumenti IA, in ogni schermata */
+  /** Menu ⚙: dimensione dell'interfaccia, tema e lingua dell'interfaccia, in ogni schermata */
   const settings = (
     <Menu className="settings-button" label="⚙" title={t('app.settings')} alignRight>
-      {(close) => (
+      {() => (
         <>
           <div className="settings-menu">
             {/* nel browser l'ingrandimento è quello del browser stesso */}
@@ -4374,17 +4457,6 @@ function App(): React.JSX.Element {
               ))}
             </select>
           </div>
-          <div className="menu-sep" />
-          <button
-            className="menu-item"
-            title={t('tip.aiTools')}
-            onClick={() => {
-              close()
-              setAiTools(true)
-            }}
-          >
-            {t('app.aiTools')}
-          </button>
         </>
       )}
     </Menu>
@@ -4428,6 +4500,7 @@ function App(): React.JSX.Element {
                               tables.flush(name)
                             }}
                             onRenameTable={(from, to) => tables.rename(from, to)}
+                            onHelp={() => setHelp(true)}
                             onPlaytest={(name, text) =>
                               setProject(
                                 (p) =>
@@ -4658,6 +4731,7 @@ function App(): React.JSX.Element {
                                 <DocumentView
                                   key={openDocument}
                                   name={openDocument}
+                                  exportRequest={docExportRequest}
                                   text={
                                     project.documents.find((d) => d.name === openDocument)?.text ??
                                     ''
@@ -6054,9 +6128,29 @@ function SetView({
         {/* carte, struttura del foglio, controlli; Elimina a destra, lontano da + Carta */}
         <div className="set-actions">
           <span className="action-group">
-            <button onClick={addCard} title={t('tip.addCard')}>
-              {words.add}
-            </button>
+            {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
+            <span className="split-button">
+              <button onClick={addCard} title={t('tip.addCard')}>
+                {words.add}
+              </button>
+              <Menu
+                label="▾"
+                title={t('tip.createMore')}
+                items={[
+                  {
+                    label: t('set.generate'),
+                    title: t('tip.generateCards'),
+                    onClick: () => setGenerating(true)
+                  },
+                  {
+                    label: t('set.split'),
+                    title: t('tip.split'),
+                    disabled: !template,
+                    onClick: () => setSplitting(true)
+                  }
+                ]}
+              />
+            </span>
             <button disabled={none} onClick={duplicate} title={t('tip.duplicateCards')}>
               {t('set.duplicate')}
             </button>
@@ -6082,23 +6176,19 @@ function SetView({
             />
           </span>
           <span className="action-group">
-            {/* gli strumenti usati più di rado, in un menu solo */}
+            <button
+              className={showStats ? 'active' : undefined}
+              aria-pressed={showStats}
+              title={t('tip.stats')}
+              onClick={() => setShowStats(!showStats)}
+            >
+              {t('set.stats')}
+            </button>
+            {/* i controlli che non cambiano i dati */}
             <Menu
-              label={`${t('set.tools')} ▾`}
-              title={t('tip.setTools')}
+              label={`${t('set.checks')} ▾`}
+              title={t('tip.setChecks')}
               items={[
-                {
-                  label: t('set.generate'),
-                  title: t('tip.generateCards'),
-                  onClick: () => setGenerating(true)
-                },
-                {
-                  label: t('set.split'),
-                  title: t('tip.split'),
-                  disabled: !template,
-                  onClick: () => setSplitting(true)
-                },
-                'sep',
                 { label: t('set.compare'), title: t('tip.compare'), onClick: onCompare },
                 {
                   label: t('set.textCheck'),
@@ -6114,25 +6204,18 @@ function SetView({
                 }
               ]}
             />
-          </span>
-          <span className="action-group">
-            <button
-              className={showStats ? 'active' : undefined}
-              aria-pressed={showStats}
-              title={t('tip.stats')}
-              onClick={() => setShowStats(!showStats)}
-            >
-              {t('set.stats')}
-            </button>
-            <ColorsMenu
-              columns={allColumns}
-              colors={set.colors}
-              keysOf={keysOf}
-              onChange={(colors) => onChangeColumns({ colors })}
-              open={colorsOpen}
-              onOpen={setColorsOpen}
-              focus={colorsFocus}
-            />
+            {/* i colori valgono solo nella tabella */}
+            {view === 'table' && (
+              <ColorsMenu
+                columns={allColumns}
+                colors={set.colors}
+                keysOf={keysOf}
+                onChange={(colors) => onChangeColumns({ colors })}
+                open={colorsOpen}
+                onOpen={setColorsOpen}
+                focus={colorsFocus}
+              />
+            )}
           </span>
           {random && (
             <span className="action-group seed-group">
@@ -6183,7 +6266,7 @@ function SetView({
               .filter((h) => h && !h.includes('.'))
               .map((h) => (
                 <option key={h} value={h}>
-                  {h}
+                  {h === 'amount' ? t('cardForm.amount') : h}
                 </option>
               ))}
           </select>
@@ -6200,7 +6283,7 @@ function SetView({
                 .filter((h) => h && !h.includes('.'))
                 .map((h) => (
                   <option key={h} value={h}>
-                    {t('set.sortBy', { column: h })}
+                    {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
                   </option>
                 ))}
             </select>

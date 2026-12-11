@@ -181,7 +181,7 @@ The first time, when there are no recent projects yet, the screen welcomes you w
 - **Double-click the `.stella` file**: when it opens a project, the desktop app writes a file with the project's name and the `.stella` extension in its folder (for example `My_game.stella`). Double-click that file to open the project in Stella. It works with the installed app on Windows (not the portable version), on Mac and with the `.deb` package on Linux (not the AppImage).
 - **Recent projects** shows up to 24 projects, with their first component as thumbnail, or the cover chosen in **Project info…** ([chapter 3](#3-the-project-window)). The × removes a project from the list without deleting the folder.
 
-The ⚙ button at the top right, on every screen, opens the settings: the interface size, the **units** (millimeters, centimeters or inches) for positions, sizes and margins across the app (text stays in points, line widths in mm), the theme (light, dark or the system's), the language (English or Italian) and **AI tools…**, which prepares an AI agent to work on projects ([chapter 16](#16-working-with-an-ai-agent)).
+The ⚙ button at the top right, on every screen, opens the settings: the interface size, the **units** (millimeters, centimeters or inches) for positions, sizes and margins across the app (text stays in points, line widths in mm), the theme (light, dark or the system's) and the **interface language** (English or Italian).
 
 When a new version is out, a strip appears at the top of the window at startup: **What's new** shows what changes, **Update and restart** downloads the new version, installs it and reopens Stella. This works for Stella installed with the setup on Windows, for the AppImage on Linux, and on the Mac for the app in Applications (or another folder you can write to); if there are unsaved changes Stella asks first. The Windows portable version, the .deb package and an app opened from the downloaded disk image have **Download** instead, which opens the page to download it; the same happens if the automatic update fails. **Skip this version** stops showing it, **Remind me later** hides it until the next start.
 
@@ -213,7 +213,7 @@ If a screen fails, a message with **Try again** and **Copy the details** (to sen
 
 1. **Top bar.** Project name (hover it to see the folder), undo and redo, the clock button for the history of changes (see below), the component language menu (only in projects with several languages), **Save** (⌘S / Ctrl+S), **Export…**, the **Project** menu, **Help** (F1, [chapter 6](#6-text-and-markup)) and ⚙ for the settings. Undo and redo apply to the whole project (components, sets, styles, variables and templates): undoing takes you back to the screen where the change was made, even if you have opened another one since.
 
-   The **Project** menu holds the commands used less often: **Project info…** (see below), **Backup…**, **Trash…**, **Google Sheets…**, **Languages…** ([5.7](#57-components-in-several-languages)), **Save a copy…** (copies the project folder to a new or empty folder; the open project stays the same, and at the end you can open the copy), **Move…** (moves the folder and reopens the project from the new place, with its backups), **Reload from disk** (reads the project again, losing unsaved changes) and **Close project**. Copy and move ask you to save your changes first, and exist only in the desktop app.
+   The **Project** menu holds the commands used less often, in five groups. **Project**: **Project info…** (see below), **Manage the project…**, **Find and replace…**, **Localization…** ([5.7](#57-components-in-several-languages)) and **AI tools…** ([chapter 16](#16-working-with-an-ai-agent)). **Data**: **Google Sheets…**, **Reload from disk** (reads the project again, losing unsaved changes), **Check data file…** and the data file **read-only** ([5.5](#55-editing-the-file-in-excel)). **Safety**: **Backup…** and **Trash…**. **Exchange**: packages and project ZIP. **File**: **Save a copy…** (copies the project folder to a new or empty folder; the open project stays the same, and at the end you can open the copy), **Move…** (moves the folder and reopens the project from the new place, with its backups) and **Close project**. The **File** menu of the desktop app has the same items in the same order. Copy and move ask you to save your changes first, and exist only in the desktop app.
 
 2. **Sets.** A click opens the components of the set; the number is their total, copies included.
 3. **Templates.** A click opens the template in the editor; next to it is the format in millimeters.
@@ -544,9 +544,9 @@ Sorting and filtering change only the view: the sheet and the export stay as the
 
 ![Cards sorted by strength and filtered](img/ordina-filtra.png)
 
-The checks on the set are in the **Tools** menu of the button row, together with **Generate…** and **Split image…**.
+The checks on the set are in the **Checks ▾** menu of the button row, next to **Statistics**; **Generate…** and **Split image…** are in the ▾ next to **+ Card**.
 
-**Statistics** (in the row of buttons, next to **Colors**) opens the statistics panel on the right of the table or of the grid: the components stay in sight and you keep working. The button next to **×** detaches the panel into a floating window, which you move by its dotted handle and resize from the corner, like the notes.
+**Statistics** (in the row of buttons, next to **Checks ▾**) opens the statistics panel on the right of the table or of the grid: the components stay in sight and you keep working. The button next to **×** detaches the panel into a floating window, which you move by its dotted handle and resize from the corner, like the notes.
 
 The statistics count what the component really shows: an empty cell counts as the template's value (the table shows it in grey italics), and formula layers count too (marked with ƒ). Copies from the `amount` column count, unless you untick **Count the copies**; with a search filter only the components found count. The tabs:
 
@@ -560,7 +560,7 @@ The statistics count what the component really shows: an empty cell counts as th
 
 Clicking a value, a cell of the cross table or an entry of the texts shows only those components in the table and in the grid; the bar above the table says which filter is on and **Show all** removes it. **Copy** copies the table of the tab, for a spreadsheet or as a Markdown table for notes and documents.
 
-**Colors** colors the cells of the table by the value of one or more fields, formula ones too: tick the fields, and each colors its own column, one color per value or, for numbers with many values, per band (low, middle, high). Click a color to change it; with one field only you can color **the whole row**. Above the table a legend shows the colors; click it to open them again. Colors are only a view: they are saved in the project but do not change the components.
+**Colors**, shown in the Table view, colors the cells of the table by the value of one or more fields, formula ones too: tick the fields, and each colors its own column, one color per value or, for numbers with many values, per band (low, middle, high). Click a color to change it; with one field only you can color **the whole row**. Above the table a legend shows the colors; click it to open them again. Colors are only a view: they are saved in the project but do not change the components.
 
 **Check readability…** shows what can be hard to read at the table. These are only warnings: export always works.
 
@@ -602,9 +602,9 @@ The **Template** field, at the top of the component form, picks the template of 
 
 The data file is an ordinary spreadsheet and can also be edited with Excel, LibreOffice or Numbers, even with the project open: when you save the file, Stella reads it again by itself. If Stella has unsaved changes to the data, a notice with **Reload** and **Ignore** appears instead.
 
-To edit the data only outside Stella, tick **read-only** next to the file name at the bottom of the sidebar and save. Stella no longer writes to the data file, changes to the data in the grid and in the component form are refused and _read-only_ appears next to the component count. Templates, previews and exports work as usual.
+To edit the data only outside Stella, choose **Project › … read-only** (with the name of the data file) and save. Stella no longer writes to the data file, changes to the data in the grid and in the component form are refused and _read-only_ appears next to the component count. Templates, previews and exports work as usual.
 
-**Check data file…**, under the checkbox, shows how Stella reads each sheet: the sets that use it, the columns their templates read and the sheet lacks, and problems (titles above the headings, merged cells, Excel errors, formulas without a saved result, empty rows); it does not change the file.
+**Check data file…**, in the same **Data** group of the **Project** menu, shows how Stella reads each sheet: the sets that use it, the columns their templates read and the sheet lacks, and problems (titles above the headings, merged cells, Excel errors, formulas without a saved result, empty rows); it does not change the file.
 
 From the same window, **Import a sheet from another file…** puts the rows of a sheet of another file (.xlsx, .ods, .csv) in place of those of a set: first it shows the new, removed and changed rows (matched by a column with all different values, such as the name) and lets you keep the columns the file does not have; then it makes a backup of the project. The change can be undone with ⌘Z / Ctrl+Z.
 
@@ -618,7 +618,7 @@ The link stays in the project: next time just open the window and press **Downlo
 
 ### 5.7 Components in several languages
 
-A project can print the same components in several languages. **Languages…**, in the **Project** menu, opens the languages window: the first one is the main language, the one the usual columns are written in. With **Add language** you type the language code (en for English, fr for French, de for German…). Below, **Translated names** gives the name of the project and of the sets in the other languages: `{project.name}` and `{set.name}` use it. With the box at the bottom ticked, **Save** adds the columns to translate to the sheets.
+A project can print the same components in several languages. **Localization…**, in the **Project** menu, opens the window of the component languages: the first one is the main language, the one the usual columns are written in. With **Add language** you type the language code (en for English, fr for French, de for German…). Below, **Translated names** gives the name of the project and of the sets in the other languages: `{project.name}` and `{set.name}` use it. With the box at the bottom ticked, **Save** adds the columns to translate to the sheets.
 
 ![The languages window](img/lingue.png)
 
@@ -877,7 +877,7 @@ The **Help** window (F1), **Formulas** tab, has the same table with the result c
 
 ![Regenerate and the seed in the set bar](img/rigenera.png)
 
-**Numbers with a decimal comma.** By default Stella writes numbers with a point: `=ROUND(7/3; 2)` gives 2.33. For a comma, open **Project › Languages…** and, on the main language's row, choose **Numbers: 1.234,5**. From then on the numbers on the components are written with a comma, both those from the sheet and the results of formulas, and in formulas you write `2,5`: this is why arguments are separated with `;`.
+**Numbers with a decimal comma.** By default Stella writes numbers with a point: `=ROUND(7/3; 2)` gives 2.33. For a comma, open **Project › Localization…** and, on the main language's row, choose **Numbers: 1.234,5**. From then on the numbers on the components are written with a comma, both those from the sheet and the results of formulas, and in formulas you write `2,5`: this is why arguments are separated with `;`.
 
 The thousands separator appears only where the sheet cell has a format with thousands (in Excel, _Use 1000 separator_); formula results don't have one, so a year stays 2026. Calculated file names, colours and sizes do not change. Without the comma, `=MIN(2,5; 3)` gives the error _write 2.5 with a dot_: you write `2.5`.
 
@@ -931,7 +931,7 @@ On a **grid** layer the formula applies to the whole grid (for example the cell 
 
 ## 10. Generating components
 
-**Generate…**, in the set's **Tools** menu, creates rows by combining sets of values. Each value set has a target column, a list of values (one per line or comma separated; `1-5` becomes 1, 2, 3, 4, 5) and how many values to put on each component. The column is chosen from a list with the template's and the sheet's columns; **Other column…** lets you type a new one.
+**Generate…**, in the ▾ next to **+ Card**, creates rows by combining sets of values. Each value set has a target column, a list of values (one per line or comma separated; `1-5` becomes 1, 2, 3, 4, 5) and how many values to put on each component. The column is chosen from a list with the template's and the sheet's columns; **Other column…** lets you type a new one.
 
 - Several value sets are combined in every possible way: 6 suits and the numbers 1-5 give 30 cards.
 - With more than one value per component you choose whether repetitions are allowed and whether order matters. Under **Limits per value** you set a minimum and maximum for each value.
@@ -993,7 +993,7 @@ The preview on the right is the real one: it shows the first page, image or shee
 
 When the export is done, the number of files written, any warnings and the links to open the file (if there are few) or the folder appear below the sentence.
 
-**Repeating the last export.** The **Export…** button at the top has a ▾ next to it with **Repeat the last export** (⇧⌘E / Ctrl+Shift+E): it exports again with the last options used, without opening the window. Progress, with **Stop**, and then the result appear in a notice at the bottom right, with the link to the folder. The same menu lists the project profiles, which open the window already set up.
+**Repeating the last export.** The **Export…** button at the top has a ▾ next to it with **Repeat the last export** (⇧⌘E / Ctrl+Shift+E): it exports again with the last options used, without opening the window. Progress, with **Stop**, and then the result appear in a notice at the bottom right, with the link to the folder. The same menu lists the project profiles, which open the window already set up, and at the bottom the other exports with what they export: **This document…** (with a document open), **Package of …** (the open set or template) and **Project as ZIP…**.
 
 ### 11.1 Images
 
@@ -1375,7 +1375,7 @@ You play as on a real table, with the mouse:
 - the digits **1-9** draw that many cards from a deck into the hand, or arrange the chosen pieces in that many rows;
 - **I** (or **Search…** in the menu of a deck, a bag or a supply) opens a scrolling grid with every piece inside it: choose the ones you want (for a supply, how many), whether they come out face up or face down, then **Put in my hand** or **Place on the table** and click where they go. On a grid that accepts them they fill its free cells, from the clicked one onwards; on a free spot they are laid out in a nearly square block (as many rows as columns); on a hand, another player's too, they go into it. The log says what was taken, without naming face-down pieces; it is one move for ⌘Z / Ctrl+Z. Guests of an online game cannot search, because the hidden pieces never reach their browser;
 - **Shift** shows the other face of a piece (for a hidden card, everyone sees a mark of who is peeking), **Z** held is a magnifier;
-- **⌘Z / Ctrl+Z** undoes the last move, ⇧⌘Z / Ctrl+Y redoes it.
+- **⌘Z / Ctrl+Z** (↶ in the bar) undoes the last move, ⇧⌘Z / Ctrl+Y (↷) redoes it.
 
 A right click on a piece, or the **⋯** button that appears next to the chosen piece, opens its menu with all the commands, so you don't need to remember the keys. The **Keys** tab of the side panel lists them all, in groups.
 
@@ -1385,17 +1385,17 @@ The **hand** is the strip below the table, in your color: drag cards from the ta
 
 ### 13.3 Preparing the table
 
-**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; **Add…** adds one (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); hovering over a box shows its kind and name. The panel on the right shows the properties of the chosen element, in tabs:
+**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; the **+ Add ▾** menu adds one in the middle of the view (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); with more sets, **From:** picks the set new decks, cards and pieces take their cards from. Hovering over a box shows its kind and name. The panel on the right has three groups: **Table** (the Element, Areas and Players and variants tabs), **Rules** (Overview, Turns, Automations and Scores) and **Bots**. The tabs are:
 
 - **Element**: position, card, name, label and the options of the element; the options needed less often are under **More options**;
 - **Areas**: the common areas, one under the other, and the player area, repeated for every seat, with its hidden areas (**Others see** the backs, nothing, the fronts…) and the **Starting cards** dealt from one or more decks; an area can have a grid to snap the pieces to and can grow when pieces are dropped on its edge;
 - **Turns**, **Automations** and **Scores**: see the next sections;
-- **Players**: how many can play and the variants ([13.5](#135-variants));
+- **Players and variants**: how many can play, the variants ([13.5](#135-variants)) and the color of the table top;
 - **Overview**: the whole game on one page, from the setup (decks, starting hands) to the round, phase, turn and step, with the automations of each moment, those tied to places and the buttons; you can change an automation from here too.
 
 A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. The snap points of the templates made for Tabletop Simulator work on the table too.
 
-**Code** shows the text of the file, to read it or change it directly; **Table color** colors the table top; **Save schema** (⌘S / Ctrl+S) writes the file, and **Back to the game** starts a game with the new table.
+The schema saves itself while you change it, like documents, notes and bots; next to **Back to the game** you can read where it was saved. If you are changing a single case (a player count or a variant, with **Changes for**) it is saved when you leave that case. ↶ and ↷ (⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Y) undo and redo the changes, even after saving. **Code** shows the text of the file, to read it or change it directly, and **Back to the game** starts a game with the new table.
 
 ### 13.4 Turns and automations
 
@@ -1407,7 +1407,7 @@ An **automation** is a rule that the table applies by itself: when something hap
 
 ### 13.5 Variants
 
-One table can hold several versions of the same game: by player count (a shorter market grid with two) or by optional rules (a short mode, an expansion module). In the **Players** tab add a variant: a switch (on or off) or a list of options (for example Normal, Short). Variants are chosen when a game starts, in the **Game** menu or in the online game panel, and they stay in the saved game and in the test summary.
+One table can hold several versions of the same game: by player count (a shorter market grid with two) or by optional rules (a short mode, an expansion module). In the **Players and variants** tab add a variant: a switch (on or off) or a list of options (for example Normal, Short). Variants are chosen when a game starts, in the **Game** menu or in the online game panel, and they stay in the saved game and in the test summary.
 
 Every element, automation or score row can apply **Only if…** a condition: the number of players, a variant on or off, a chosen option. In **Prepare the table**, **View as:** shows the table with a combination of players and variants, and **Changes for:** makes the changes you make apply only to that combination: Stella splits the element by itself into a base version and one for the variant. Quantities can depend on the players too, such as a deck of `{players*3}` cards.
 
@@ -1519,7 +1519,7 @@ At the end the app lists what it could not convert, for example curved text, sty
 
 An AI agent that runs commands on your computer (for example Claude Code, Codex or Cursor) can read and change Stella projects, look for problems and draw the components to check them. It needs the Stella **skill**, a text of instructions.
 
-**AI tools…**, in the ⚙ menu of every screen (and in the **Help** menu of the desktop app), prepares the skill with this computer's `stella` command already filled in. The skill is not inside the app: **Copy the skill** and **Save as file…** download it from GitHub, in the version that matches the installed app, and only then is the network needed. Offline, the window says so and gives the link to download it by hand.
+**AI tools…**, in the **Project** menu (and in the **File** and **Help** menus of the desktop app), prepares the skill with this computer's `stella` command already filled in. The skill is not inside the app: **Copy the skill** and **Save as file…** download it from GitHub, in the version that matches the installed app, and only then is the network needed. Offline, the window says so and gives the link to download it by hand.
 
 1. **Copy the skill**.
 2. Paste it into the agent and ask it to install it as a skill (or as project instructions, if it has no skills). Alternatively **Save as file…** writes it into a skills folder; Claude Code reads them from `.claude/skills` in your home folder or in a project.
