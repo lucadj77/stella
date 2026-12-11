@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PLACE_TRIGGERS, TRIGGERS, type AutoCond } from '../../../shared/tableAuto'
+import { PIECE_TRIGGERS, PLACE_TRIGGERS, TRIGGERS, type AutoCond } from '../../../shared/tableAuto'
 import {
   automationFrom,
   blankForm,
@@ -474,7 +474,9 @@ export default function FlowPanel({
                   : []),
                 ...places
               ]
-            : places
+            : key === 'reshuffle'
+              ? places
+              : [{ value: '@this', label: t('table.flow.place.this') }, ...places]
         }
         empty={empty ?? t('table.flow.choosePlace')}
         onChange={(v) => change({ [key]: v || undefined })}
@@ -540,6 +542,17 @@ export default function FlowPanel({
                 }
               />
               {f.trigger && PLACE_TRIGGERS.includes(f.trigger) && place('ref')}
+              {f.trigger && PIECE_TRIGGERS.includes(f.trigger) && (
+                <>
+                  {onlyPieces}
+                  <Pick
+                    value={f.name ?? ''}
+                    options={stepNames.map((n) => ({ value: n, label: n }))}
+                    empty={t('table.flow.anyStep')}
+                    onChange={(v) => change({ name: v || undefined })}
+                  />
+                </>
+              )}
               {named && (
                 <Pick
                   value={f.name ?? ''}
@@ -555,6 +568,14 @@ export default function FlowPanel({
         case 'if':
           fields = (
             <>
+              <label className="table-edit-check" title={t('table.flow.elseIfHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!f.orElse}
+                  onChange={(e) => change({ orElse: e.target.checked || undefined })}
+                />
+                {t('table.flow.elseIf')}
+              </label>
               <Pick
                 value={f.subject ?? 'round'}
                 options={SUBJECTS.filter(
@@ -706,6 +727,7 @@ export default function FlowPanel({
                 onCommit={(v) => change({ n: Math.floor(Number(v)) || undefined })}
               />
               {face()}
+              {onlyPieces}
             </>
           )
           break

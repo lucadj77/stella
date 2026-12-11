@@ -5143,6 +5143,7 @@ export const en = {
   'table.move.scoreErase': '{who} clears “{label}” for {player}',
   'table.flow.trigger.enter': 'a piece enters',
   'table.flow.trigger.leave': 'a piece leaves',
+  'table.flow.trigger.flip': 'a card is flipped in',
   'table.flow.trigger.counter': 'a counter changes',
   'table.flow.trigger.deck.empty': 'a deck runs out',
   'table.net.button': 'Play online',
@@ -5494,6 +5495,10 @@ export const en = {
   'table.flow.line.on': 'When…',
   'table.flow.line.ask': 'Ask for confirmation',
   'table.flow.line.if': 'If…',
+  'table.flow.line.else': 'Otherwise',
+  'table.flow.elseIf': 'otherwise',
+  'table.flow.elseIfHint':
+    'Otherwise if: checked only when the conditions above are false (else if)',
   'table.flow.line.refill': 'Refill',
   'table.flow.line.deal': 'Deal',
   'table.flow.line.move': 'Move',
@@ -5510,6 +5515,8 @@ export const en = {
   'table.flow.place.common': 'the common areas',
   'table.flow.place.hand': "The player's hidden areas (hand)",
   'table.flow.place.area': "the player's areas",
+  'table.flow.place.this': 'the card that started it (@this)',
+  'table.flow.anyStep': 'in any step',
   'table.flow.onlyPieces': 'only',
   'table.flow.onlyPiecesHint':
     'Only the pieces that pass these filters: set="Name", tag=, face=up|down, shape=, color=, column=value of the sheet. Empty = all',
@@ -5636,6 +5643,9 @@ export const en = {
   'table.edit.tokenName': 'Name (for automations)',
   'table.edit.tokenNameHint': 'How automations refer to it: counter @name +1',
   'table.edit.counterScore': "Show the player's score",
+  'table.edit.counterHidden': 'Hidden',
+  'table.edit.counterHiddenHint':
+    'Not shown on the table and does not make the area bigger: only automations read and change it (hidden)',
   'table.edit.value': 'Value',
   'table.edit.rotate': 'Rotation (degrees)',
   'table.edit.bad': 'This schema has {n} lines the editor cannot read: saving drops them.',

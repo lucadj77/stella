@@ -1283,9 +1283,10 @@ export default function TableView({
       seat: number | null,
       button = false,
       skipBlocks = false,
-      card?: TableCard
+      card?: TableCard,
+      piece?: string
     ): Promise<boolean> => {
-      if (!world || !autoReady(auto, st, world, seat, card)) return false
+      if (!world || !autoReady(auto, st, world, seat, card, piece)) return false
       if (
         auto.ask &&
         !(await askConfirm({
@@ -1295,7 +1296,7 @@ export default function TableView({
         }))
       )
         return false
-      const run = runAutomation(auto, st, world, seat, { skipBlocks, card })
+      const run = runAutomation(auto, st, world, seat, { skipBlocks, card, piece })
       // niente da fare (es. mercato già pieno): non si registra nulla
       if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
       // un'automazione che manda avanti il turno (end turn, next step) rispetta i `block` come i
@@ -1348,7 +1349,7 @@ export default function TableView({
       const ev = queue.shift()!
       for (const auto of triggered(autos, ev)) {
         if (runs >= 20) break
-        await fire(auto, ev.seat, false, checked.has(ev), ev.card)
+        await fire(auto, ev.seat, false, checked.has(ev), ev.card, ev.piece)
       }
     }
     // il segnalino del primo giocatore va da solo nell'area di chi è diventato primo
@@ -4398,7 +4399,16 @@ export default function TableView({
       const y0 = Math.min(gesture.sy, gesture.y)
       const y1 = Math.max(gesture.sy, gesture.y)
       const inside = state.pieces
-        .filter((p) => !p.zone && !inCovered(p) && p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)
+        .filter(
+          (p) =>
+            !p.zone &&
+            !inCovered(p) &&
+            (!p.hidden || !!editing) &&
+            p.x >= x0 &&
+            p.x <= x1 &&
+            p.y >= y0 &&
+            p.y <= y1
+        )
         .map((p) => p.id)
       setSelected([...new Set([...gesture.base, ...inside])])
     }
@@ -5419,7 +5429,11 @@ export default function TableView({
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && state) {
       e.preventDefault()
-      setSelected(state.pieces.filter((p) => !p.zone && !inCovered(p)).map((p) => p.id))
+      setSelected(
+        state.pieces
+          .filter((p) => !p.zone && !inCovered(p) && (!p.hidden || !!editing))
+          .map((p) => p.id)
+      )
       return
     }
     // ⌘C / Ctrl+C copia gli oggetti scelti, ⌘V / Ctrl+V li rimette sotto il mouse (copie nuove)
@@ -5644,12 +5658,13 @@ export default function TableView({
   // durante il trascinamento gli oggetti che si spostano stanno sopra a tutto
   const drawOrder = useMemo(() => {
     if (!state) return []
-    const onTable = state.pieces.filter((p) => !p.zone && !inCovered(p))
+    // i segnalini nascosti (`counter … hidden`) si vedono solo mentre si prepara il tavolo
+    const onTable = state.pieces.filter((p) => !p.zone && !inCovered(p) && (!p.hidden || !!editing))
     if (gesture?.kind !== 'drag' || !gesture.moved) return onTable
     const moving = new Set(gesture.moving)
     return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, gesture, covered])
+  }, [state, gesture, covered, editing])
   /** I punti dei componenti (righe `card score`) nello stato mostrato */
   const points = useMemo(
     () => (state ? pointsOf(state) : new Map<string, CardPoints>()),

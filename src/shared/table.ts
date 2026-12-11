@@ -122,6 +122,8 @@ export interface TablePiece {
   stack?: boolean
   /** Segnalino: mostra il punteggio totale del giocatore della sua area (non il suo numero) */
   score?: boolean
+  /** Segnalino nascosto (`counter … hidden`): le automazioni lo usano, sul tavolo non si vede */
+  hidden?: boolean
 }
 
 /** Misura di un sacchetto sul tavolo, in mm */
@@ -322,6 +324,8 @@ export interface PieceInit {
   stack?: boolean
   /** Segnalino che mostra il punteggio totale (`counter … score`) */
   score?: boolean
+  /** Segnalino nascosto (`counter … hidden`) */
+  hidden?: boolean
   /** Solo per le riserve: quanti pezzi, null = senza fine */
   count?: number | null
   /** Solo per i sacchetti: i pezzi dentro, con le loro misure, e il colore */
@@ -402,7 +406,8 @@ export function newTable(
       ...(p.label ? { label: p.label } : {}),
       ...(p.name ? { name: p.name } : {}),
       ...(p.stack ? { stack: true } : {}),
-      ...(p.score ? { score: true } : {})
+      ...(p.score ? { score: true } : {}),
+      ...(p.hidden ? { hidden: true } : {})
     }
     if (p.kind === 'card') return { ...base, kind: 'card', cards: [p.card] }
     if (p.kind === 'die') {

@@ -369,6 +369,24 @@ describe('bot moves', () => {
     expect(stars[0]).toMatchObject({ x: 15, y: 105 })
   })
 
+  it('{piece.tipo}: a star goes back into the supply of its own type', () => {
+    const pieces = [
+      card('prod', 1, 5, 105),
+      card('star', 1, 3, 103, { w: 4, h: 4 }),
+      {
+        ...card('star', 1, 80, 5, { w: 4, h: 4 }),
+        kind: 'supply',
+        name: 'riserva-comico',
+        count: 3
+      } as TablePiece
+    ]
+    const s = table(pieces)
+    const b = parseBot('bot "B"\nrule\n  move 1 from=@griglia set=star to=@riserva-{piece.tipo}')
+    const after = run(s, botPlay(b, s, world(), 0, newBotMemory())!.steps)
+    expect(after.pieces.find((p) => p.name === 'riserva-comico')!.count).toBe(4)
+    expect(after.pieces.filter((p) => p.cards[0].set === 'star' && p.kind === 'card')).toEqual([])
+  })
+
   it('discards down to the hand limit, the cards with fewest points first', () => {
     const pieces = [1, 2, 3, 4, 5, 6].map((r) => card('prod', r, 0, 0, { zone: 'hand:0:Mano' }))
     const s = table(pieces)

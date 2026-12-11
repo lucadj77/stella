@@ -19,6 +19,7 @@ import {
   parseAutoLine,
   runAutomation,
   autoReady,
+  spotOnTop,
   type AutoBox,
   type AutoCond,
   type AutoPlace,
@@ -781,16 +782,22 @@ class Exec {
     return !!p.zone && zones.has(p.zone)
   }
 
-  /** Un posto con i campi della carta in corso al loro posto (`@riserva-{card.attore}`) */
-  private ref(place: string): string {
+  /**
+   * Un posto con i campi al loro posto: `{card.campo}` della carta in corso
+   * (`@riserva-{card.attore}`) e `{piece.campo}` del pezzo che si sposta (`@riserva-{piece.tipo}`)
+   */
+  private ref(place: string, moving?: TablePiece): string {
     const card = this.thisPiece?.cards[this.thisPiece.cards.length - 1]
-    return place.replace(/\{card\.([^{}]+)\}/gi, (all, n: string) =>
-      card ? (this.world.pieces.field(card, n.trim()) ?? '').trim() : all
-    )
+    const piece = moving?.cards[moving.cards.length - 1]
+    const field = (c: TableCard | undefined, n: string, all: string): string =>
+      c ? (this.world.pieces.field(c, n.trim()) ?? '').trim() : all
+    return place
+      .replace(/\{card\.([^{}]+)\}/gi, (all, n: string) => field(card, n, all))
+      .replace(/\{piece\.([^{}]+)\}/gi, (all, n: string) => field(piece, n, all))
   }
 
-  private place(ref: string): AutoPlace | null {
-    return this.world.place(this.ref(ref), this.seat)
+  private place(ref: string, moving?: TablePiece): AutoPlace | null {
+    return this.world.place(this.ref(ref, moving), this.seat)
   }
 
   /** Il valore di un criterio per un pezzo: un campo, un calc o una formula; NaN se non si sa */
@@ -942,7 +949,12 @@ class Exec {
         return true
       case 'auto': {
         const a = { ...newAutomation(''), steps: [m.auto!] }
-        const r = runAutomation(a, this.s, this.world, this.seat)
+        // @this e {card.campo}: la carta giocata o girata per ultima dalla regola
+        const t = this.thisPiece
+        const r = runAutomation(a, this.s, this.world, this.seat, {
+          piece: t?.id,
+          card: t?.cards[t.cards.length - 1]
+        })
         for (const b of r?.steps ?? []) this.push(b)
         break
       }
@@ -1043,11 +1055,19 @@ class Exec {
       const t = this.thisPiece
       return t ? this.onTop(t, p) : null
     }
-    const place = this.place(side.place ?? '')
+    const place = this.place(side.place ?? '', p)
     if (!place) return null
     const card = p.cards[p.cards.length - 1]
     if (place.kind === 'piece') {
       const d = this.s.pieces.find((q) => q.name === place.name && !q.zone && q.id !== p.id)
+      // in una riserva dello stesso pezzo: ci rientra e il suo numero cresce
+      if (
+        d?.kind === 'supply' &&
+        p.kind === 'card' &&
+        d.cards[0]?.set === card?.set &&
+        d.cards[0]?.row === card?.row
+      )
+        return { x: d.x, y: d.y, onto: d.id }
       if (d && (d.kind === 'deck' || d.kind === 'card'))
         return { x: d.x, y: d.y, onto: d.id, ...(face !== undefined ? { face } : {}) }
       return place.home ? { ...place.home, ...(face !== undefined ? { face } : {}) } : null
@@ -1128,22 +1148,7 @@ class Exec {
    * dal centro in giù, così non si coprono; un pezzo grande va al centro
    */
   private onTop(t: TablePiece, p: TablePiece): { x: number; y: number } {
-    if (covers(p, t)) return { x: t.x, y: t.y }
-    const already = this.s.pieces.filter(
-      (q) =>
-        q.id !== p.id &&
-        q.id !== t.id &&
-        !q.zone &&
-        !covers(q, t) &&
-        Math.abs(q.x - t.x) < t.w / 2 &&
-        Math.abs(q.y - t.y) < t.h / 2
-    ).length
-    const per = Math.max(1, Math.min(3, Math.floor(t.w / (p.w * 1.15))))
-    const col = already % per
-    const row = Math.floor(already / per)
-    const x = t.x + (col - (per - 1) / 2) * p.w * 1.15
-    const y = Math.min(t.y + t.h / 2 - p.h / 2, t.y + row * p.h * 1.15)
-    return { x, y }
+    return spotOnTop(this.s, t, p)
   }
 
   /** Porta un pezzo a destinazione; false se non c'è posto */
