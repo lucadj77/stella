@@ -155,7 +155,7 @@ export default function ComponentPicker({
   )
 
   return (
-    <Dialog title={t('pick.title')} onClose={onClose} guide="pick">
+    <Dialog title={t('pick.title')} onClose={onClose} guide="pick" videos="pick">
       <div className="component-picker">
         <div className="pick-toolbar">
           <button onClick={() => setChosen(all())}>{t('pick.all')}</button>

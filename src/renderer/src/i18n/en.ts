@@ -309,6 +309,9 @@ export const en = {
   'dialog.cancel': 'Cancel',
   'dialog.ok': 'OK',
   'dialog.guide': 'Open this topic in the guide',
+  'video.open': 'Video tutorial',
+  'video.forScreen': 'Videos for this screen',
+  'video.all': 'All video tutorials on the website',
   'editor.templateProperties': 'Template',
   'editor.noSelectionHint':
     'Select a layer on the component or in the layers panel to edit it. Alt+click picks the layer underneath.',

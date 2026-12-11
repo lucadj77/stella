@@ -114,7 +114,7 @@ export default function LanguagesDialog({
   }
 
   return (
-    <Dialog title={t('languages.title')} onClose={onClose}>
+    <Dialog title={t('languages.title')} onClose={onClose} videos="languages">
       <div className="dialog-form languages-dialog">
         <p className="muted small">{t('languages.hint')}</p>
         <ul className="language-list">

@@ -137,7 +137,7 @@ export default function ManageDialog({
   const common = { project, focus: at.focus, actions }
 
   return (
-    <Dialog title={t('manage.title')} onClose={close} guide="manage">
+    <Dialog title={t('manage.title')} onClose={close} guide="manage" videos="manage">
       <ManageNavContext.Provider value={{ go }}>
         <div className="manage-dialog" ref={root}>
           <div className="manage-tabs" role="tablist">

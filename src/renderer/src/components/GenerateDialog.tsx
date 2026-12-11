@@ -302,7 +302,7 @@ function GenerateForm({
   const cols = result.headers.length - 1
 
   return (
-    <Dialog title={t('generate.title')} onClose={onClose} guide="generate">
+    <Dialog title={t('generate.title')} onClose={onClose} guide="generate" videos="generate">
       <div className="generate-dialog">
         {generations.length > 0 && (
           <div className="generate-row generate-saved">

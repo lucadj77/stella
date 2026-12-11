@@ -48,7 +48,7 @@ export default function SplitImageDialog({
   }
 
   return (
-    <Dialog title={t('split.title')} onClose={onClose}>
+    <Dialog title={t('split.title')} onClose={onClose} videos="split">
       <form
         className="dialog-form split-dialog"
         onSubmit={(e) => {

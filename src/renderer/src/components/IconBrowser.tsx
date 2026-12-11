@@ -322,7 +322,7 @@ export default function IconBrowser({
   )
 
   return (
-    <Dialog title={t('icons.title')} onClose={busy ? () => undefined : onClose}>
+    <Dialog title={t('icons.title')} onClose={busy ? () => undefined : onClose} videos="icons">
       <div className="icon-browser">
         <Segmented<Tab>
           value={collection}

@@ -9,6 +9,7 @@ import {
   backIsFront,
   hasNoBack,
   isStandee,
+  kindOf,
   type ShapeKind,
   type Side,
   type Template
@@ -30,6 +31,8 @@ import { commands } from './commands'
 import { ResizeDialog } from './dialogs'
 import { useEditor } from './useEditor'
 import { DisplayContext } from './displayContext'
+import { useScreenVideos } from '../videoScreen'
+import type { VideoSpot } from '../../../shared/videoSpots'
 
 interface Props {
   template: Template
@@ -114,6 +117,16 @@ export default function TemplateEditor({
     () => (base ? new Set(walkLayers([...base.front, ...base.back]).map((l) => l.id)) : null),
     [base]
   )
+  // i video tutorial: il tipo di template nella schermata, il livello scelto nel pannello
+  const kind = kindOf(state.template)
+  useScreenVideos([
+    'editor',
+    ...(kind === 'board' ? (['kind.board'] as const) : []),
+    ...(kind === 'tile' || kind === 'token' ? (['kind.tile'] as const) : []),
+    ...(kind === 'die' ? (['kind.die'] as const) : []),
+    ...(base ? (['derived'] as const) : [])
+  ])
+  useScreenVideos(layerVideos(state.template, state.side, state.selection), 1)
   const layerNames = useLayerNames()
   const cmd = commands(state, dispatch, (id) => !!inheritedIds?.has(id), layerNames)
   const inheritProblems = useMemo(
@@ -597,4 +610,22 @@ const SHAPE_ICONS: Record<string, string> = {
 function rowLabel(headers: string[], row: string[], i: number): string {
   const idx = headers.findIndex((h, j) => h !== 'amount' && !h.includes('.') && row[j]?.trim())
   return `${i + 1}. ${idx >= 0 ? row[idx].slice(0, 30) : ''}`
+}
+
+/** I video del livello scelto nell'editor (più livelli: allineare e distribuire) */
+function layerVideos(template: Template, side: Side, selection: string[]): VideoSpot[] {
+  const out: VideoSpot[] = []
+  if (selection.length > 1) out.push('multi')
+  else if (selection.length === 1) {
+    const layer = findLayer(side === 'back' ? template.back : template.front, selection[0])
+    if (layer?.type === 'text') out.push('layer.text')
+    else if (layer?.type === 'image') out.push('layer.image')
+    else if (layer?.type === 'shape') out.push('layer.shape')
+    else if (layer?.type === 'value') out.push('layer.value')
+    else if (layer?.type === 'grid') out.push('layer.grid', 'cellRules')
+    else if (layer?.type === 'group') out.push('layer.group')
+    else if (layer?.type === 'snap') out.push('layer.snap')
+  }
+  if (side === 'back') out.push('back')
+  return out
 }

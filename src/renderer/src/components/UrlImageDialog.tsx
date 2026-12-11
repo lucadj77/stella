@@ -46,7 +46,7 @@ export default function UrlImageDialog({
   }
 
   return (
-    <Dialog title={t('urlImage.title')} onClose={onClose}>
+    <Dialog title={t('urlImage.title')} onClose={onClose} videos="image">
       <div className="url-image-dialog">
         <label className="url-image-field">
           <span>{t('urlImage.url')}</span>

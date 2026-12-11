@@ -37,7 +37,7 @@ export default function DataCheckDialog({
 
   const losses = project.dataFileLosses ?? []
   return (
-    <Dialog title={t('check.title')} onClose={onClose}>
+    <Dialog title={t('check.title')} onClose={onClose} videos="importSheet">
       <div className="dialog-form data-check">
         <div className="data-check-body">
           <p className="muted small">

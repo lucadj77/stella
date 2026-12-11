@@ -40,7 +40,7 @@ export function NewSetDialog({
   const tpl = templates.find((x) => x.name === template)
 
   return (
-    <Dialog title={t('newSet.title')} onClose={onClose} guide="set">
+    <Dialog title={t('newSet.title')} onClose={onClose} guide="set" videos="newSet">
       <form
         className="dialog-form"
         onSubmit={(e) => {
@@ -145,7 +145,7 @@ export function AddColumnDialog({
         : null
 
   return (
-    <Dialog title={t('addColumn.title')} onClose={onClose}>
+    <Dialog title={t('addColumn.title')} onClose={onClose} videos="importSheet">
       <div className="dialog-form">
         {missing.length > 0 && (
           <>

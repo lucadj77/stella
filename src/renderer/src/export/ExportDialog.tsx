@@ -31,6 +31,7 @@ import type { CutTexts } from '../../../shared/cutPlan'
 import { messageFromError, type Message } from '../../../shared/messages'
 import { readRealPath, writeRealPath } from '../../../shared/realPath'
 import { exportSummary, previewItems } from '../../../shared/exportPreview'
+import type { VideoSpot } from '../../../shared/videoSpots'
 import { Dialog } from '../editor/dialogs'
 import CreditsDialog from './CreditsDialog'
 import OffsetHelp from './OffsetHelp'
@@ -53,6 +54,14 @@ import type { MessageKey } from '../i18n/en'
 // La finestra Esporta, in quattro strati: cosa vuoi fare (gli obiettivi), le scelte che contano
 // (con i disegni), le sezioni chiuse con il riassunto dei valori e la frase che dice cosa
 // succederà. A destra l'anteprima vera, in piccolo. Vedi docs/specifica.md, sezione 9.
+
+/** I video tutorial di ogni formato d'esportazione (il plotter da taglio non ha ancora un video) */
+const EXPORT_VIDEOS: Record<ExportKind, VideoSpot | undefined> = {
+  pdf: 'export.pdf',
+  images: 'export.images',
+  tts: 'export.tts',
+  cut: undefined
+}
 
 const KIND_KEY = 'exportKind'
 const DPIS = [150, 300, 600]
@@ -1517,7 +1526,12 @@ export default function ExportDialog({
     !selected.length ||
     (picked ? !pickedCount : !!changed && onlyChanged && !changedCount)
   return (
-    <Dialog title={t('export.title')} onClose={running ? () => undefined : onClose} guide="export">
+    <Dialog
+      title={t('export.title')}
+      onClose={running ? () => undefined : onClose}
+      guide="export"
+      videos={EXPORT_VIDEOS[kind]}
+    >
       <div className="export-dialog">
         <div className="export-goals" role="radiogroup" aria-label={t('export.goal')}>
           {EXPORT_GOALS.map((g) => (

@@ -7,3 +7,4 @@ tsconfig.*.json
 examples/**/templates/*.json
 resources/examples/**
 site/dcount/**
+src/shared/videos.json

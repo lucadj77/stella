@@ -9,6 +9,8 @@ import { tableFileSchema } from '../../shared/tableCheck'
 import type { UsagesNav } from './components/UsagesSection'
 import AgentLockOverlay from './components/AgentLockOverlay'
 import HelpDialog from './components/HelpDialog'
+import VideoButton from './components/VideoButton'
+import { useCurrentVideos, useScreenVideos } from './videoScreen'
 import BackupDialog from './components/BackupDialog'
 import type { StatsFilter } from './components/StatsPanel'
 import ColorsMenu from './components/ColorsMenu'
@@ -4572,6 +4574,7 @@ function App(): React.JSX.Element {
                               alignRight
                               items={projectMenu}
                             />
+                            <ScreenVideoButton />
                             <button onClick={() => setHelp(true)} title={t('tip.help')}>
                               {t('app.help')}
                             </button>
@@ -5411,6 +5414,7 @@ function SetView({
   })
   // ogni set si apre nella griglia; la tabella si sceglie quando serve
   const [view, setView] = useState<View>('grid')
+  useScreenVideos('set')
 
   const template = templates.find((tpl) => tpl.name === set.template) ?? null
   // i filtri valgono per le carte di questo set: griglia, anteprima e carta grande
@@ -6678,4 +6682,10 @@ function warningSolved(w: Message, project: LoadedProject): boolean {
   if (w.key === 'load.missingSheet')
     return project.sets.some((s) => s.name === p.set && s.data !== null)
   return false
+}
+
+/** L'icona play della barra in alto: i video della schermata aperta */
+function ScreenVideoButton(): React.JSX.Element | null {
+  const spots = useCurrentVideos()
+  return spots.length ? <VideoButton spots={spots} className="header-video" /> : null
 }

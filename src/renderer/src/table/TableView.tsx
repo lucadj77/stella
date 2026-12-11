@@ -1,3 +1,5 @@
+import { useCurrentVideos, useScreenVideos } from '../videoScreen'
+import VideoButton from '../components/VideoButton'
 import {
   autoReady,
   runAutomation,
@@ -917,6 +919,10 @@ export default function TableView({
   }, [sources, game.source])
   // ——— editor dello schema: lo schema in lavorazione sostituisce quello del documento ———
   const [editing, setEditing] = useState<TableSchema | null>(null)
+  // i video tutorial: giocare, oppure preparare il tavolo (la scheda del pannello aggiunge i suoi)
+  useScreenVideos(
+    guest ? null : editing ? ['prep.variants', 'prep.code'] : ['table', 'table.game', 'table.notes']
+  )
   const [editHistory, setEditHistory] = useState<TableSchema[]>([])
   /** Dove si salva: il documento e quale blocco ```table; null = un documento nuovo */
   const [editTarget, setEditTarget] = useState<{ doc: string; index: number } | null>(null)
@@ -6455,6 +6461,7 @@ export default function TableView({
               <span className="table-btn-label">{t('table.mobileSide')}</span>
             </button>
           )}
+          {!guest && <ScreenVideos />}
           <button
             className="table-close"
             aria-label={t('table.close')}
@@ -8468,4 +8475,10 @@ function FaceBaker({
       </svg>
     </div>
   )
+}
+
+/** L'icona play nella barra del tavolo: i video di quello che si sta facendo */
+function ScreenVideos(): React.JSX.Element | null {
+  const spots = useCurrentVideos()
+  return spots.length ? <VideoButton spots={spots} className="table-video" /> : null
 }

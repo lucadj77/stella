@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useScreenVideos } from '../videoScreen'
+import type { VideoSpot } from '../../../shared/videoSpots'
 import type { LoadedSet } from '../../../shared/project'
 import { setupLine } from '../../../shared/model/setup'
 import {
@@ -36,6 +38,18 @@ const PANEL_TABS = [
   'table'
 ] as const
 type PanelTab = (typeof PANEL_TABS)[number]
+
+/** I video tutorial di ogni scheda del pannello (i bot non hanno ancora un video) */
+const TAB_VIDEOS: Record<PanelTab, VideoSpot | null> = {
+  element: 'prep.areas',
+  areas: 'prep.areas',
+  summary: 'prep.summary',
+  turns: 'prep.turns',
+  autos: 'prep.autos',
+  scores: 'prep.scores',
+  bots: null,
+  table: 'prep.table'
+}
 
 // Il pannello dell'editor dello schema del tavolo: il tavolo (giocatori, colore), le aree con le
 // loro aree nascoste, e le proprietà dell'elemento scelto. Ogni modifica dà uno schema nuovo.
@@ -660,6 +674,7 @@ export default function SchemaPanel({
   const [lineError, setLineError] = useState(false)
   /** La scheda del pannello: una parte alla volta */
   const [tab, setTab] = useState<PanelTab>(() => (bots?.initial ? 'bots' : 'element'))
+  useScreenVideos(TAB_VIDEOS[tab], 1)
   // un elemento scelto sul tavolo porta alla sua scheda
   const [seenSel, setSeenSel] = useState(selected)
   if (seenSel !== selected) {
