@@ -21,6 +21,7 @@ const GROUPS: { id: string; rows: [string[], string][] }[] = [
       [['U', 'B'], 'raiseLower'],
       [['L'], 'lock'],
       [['T'], 'take'],
+      [['I'], 'search'],
       [['Shift'], 'peek'],
       [['⌘C / Ctrl+C', '⌘V / Ctrl+V'], 'copy'],
       [['Delete'], 'remove']

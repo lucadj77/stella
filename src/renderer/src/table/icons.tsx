@@ -23,6 +23,12 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M8 11 V2 M5 5 L8 2 L11 5" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="6.5" cy="6.5" r="4.5" />
+      <path d="M10 10 L14.5 14.5" />
+    </>
+  ),
   shuffle: (
     <path d="M1.5 4 H4.5 L11 12 H14.5 M12.5 10 L14.5 12 L12.5 14 M1.5 12 H4.5 L11 4 H14.5 M12.5 2 L14.5 4 L12.5 6" />
   ),

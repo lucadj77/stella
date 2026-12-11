@@ -181,6 +181,14 @@ export interface TableAreaBox {
   dy: number
 }
 
+/** Dove va un pezzo trovato cercando: centro, e rotazione o faccia imposte da una casella */
+export interface SearchPlace {
+  x: number
+  y: number
+  rotate?: number
+  faceUp?: boolean
+}
+
 /** Chi ha fatto l'azione, quando e con che numero */
 interface ActionHead {
   /** Da 1 */
@@ -226,6 +234,19 @@ export type TableAction = ActionHead &
     | { type: 'stow'; id: string; zone: string; index?: number }
     /** Le prime `n` carte di un mazzo (o pezzi di una riserva, o la carta sola) nella mano */
     | { type: 'draw'; id: string; zone: string; count: number; picks?: number[] }
+    /**
+     * Cerca in un mazzo, un sacchetto o una riserva: i pezzi scelti (indici in `cards` di prima,
+     * dal fondo alla cima; per una riserva tanti 0 quanti pezzi) escono scoperti o coperti, sul
+     * tavolo ognuno al suo posto (`places`, nello stesso ordine) o nella mano `zone`
+     */
+    | {
+        type: 'search'
+        id: string
+        picks: number[]
+        faceUp: boolean
+        places?: SearchPlace[]
+        zone?: string
+      }
     /** Un sacchetto da cui si pesca in ordine (l'ultimo messo) o a caso */
     | { type: 'bagOrder'; id: string; ordered: boolean }
     /** Ciò che si lascia sulla pila ci entra da solo (o no) */
@@ -1010,6 +1031,8 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
       }
       return state
     }
+    case 'search':
+      return searchPieces(s, p, a)
     case 'raise':
       return { ...s, pieces: [...rest, p] }
     case 'lower':
@@ -1080,6 +1103,95 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
       return { ...s, pieces: [...pieces, taken], nextId: s.nextId + 1 }
     }
   }
+}
+
+/** Si può cercare dentro l'oggetto: un mazzo o un sacchetto non vuoti, una riserva non finita */
+export function searchable(p: TablePiece): boolean {
+  if (p.zone) return false
+  if (p.kind === 'deck' || p.kind === 'bag') return p.cards.length > 0
+  return p.kind === 'supply' && p.count !== 0
+}
+
+/** La misura di un pezzo dentro l'oggetto in cui si cerca */
+export const searchSize = (p: TablePiece, k: number): { w: number; h: number } =>
+  p.kind === 'bag' ? (p.sizes?.[k] ?? { w: p.w, h: p.h }) : { w: p.w, h: p.h }
+
+function searchPieces(
+  s: TableState,
+  p: TablePiece,
+  a: Extract<TableAction, { type: 'search' }>
+): TableState {
+  if (!searchable(p) || !a.picks.length) return s
+  if (!a.zone && a.places?.length !== a.picks.length) return s
+  const supply = p.kind === 'supply'
+  const picks = supply ? a.picks.map(() => 0) : [...new Set(a.picks)]
+  if (picks.length !== a.picks.length) return s
+  if (!supply && picks.some((k) => !Number.isInteger(k) || k < 0 || k >= p.cards.length)) return s
+  if (supply && p.count != null && picks.length > p.count) return s
+  let nextId = s.nextId
+  const made: TablePiece[] = picks.map((k, i) => {
+    const size = searchSize(p, k)
+    const at = a.places?.[i]
+    return {
+      id: `p${nextId++}`,
+      kind: 'card',
+      cards: [p.cards[supply ? 0 : k]],
+      x: at?.x ?? p.x,
+      y: at?.y ?? p.y,
+      w: size.w,
+      h: size.h,
+      rotate: a.zone ? 0 : (at?.rotate ?? (p.kind === 'bag' ? 0 : p.rotate)),
+      faceUp: a.zone ? a.faceUp : (at?.faceUp ?? a.faceUp),
+      ...(p.kind !== 'bag' && p.scale !== undefined ? { scale: p.scale } : {}),
+      ...(a.zone ? { zone: a.zone } : {})
+    }
+  })
+  // quello che resta dove si è cercato
+  const gone = new Set(picks)
+  let source: TablePiece | null
+  if (supply) {
+    const count = p.count == null ? null : p.count - picks.length
+    source = count === 0 ? null : { ...p, count }
+  } else {
+    const cards = p.cards.filter((_, k) => !gone.has(k))
+    if (p.kind === 'bag')
+      source = { ...p, cards, sizes: (p.sizes ?? []).filter((_, k) => !gone.has(k)) }
+    else if (!cards.length) source = null
+    else source = { ...p, cards, kind: cards.length === 1 ? 'card' : 'deck' }
+  }
+  let state: TableState = {
+    ...s,
+    pieces: source
+      ? s.pieces.map((q) => (q.id === p.id ? source! : q))
+      : s.pieces.filter((q) => q.id !== p.id),
+    nextId
+  }
+  for (const q of made)
+    state = q.zone ? { ...state, pieces: [...state.pieces, q] } : place(state, q)
+  return state
+}
+
+/**
+ * I centri di `sizes` pezzi disposti a griglia quasi quadrata (colonne = righe, o una in più),
+ * attorno al punto `at`, in ordine di lettura; ogni casella è grande quanto il pezzo più grande
+ */
+export function squarePlaces(
+  sizes: { w: number; h: number }[],
+  at: { x: number; y: number },
+  gap = 3
+): { x: number; y: number }[] {
+  const n = sizes.length
+  if (!n) return []
+  const cols = Math.ceil(Math.sqrt(n))
+  const rows = Math.ceil(n / cols)
+  const w = Math.max(...sizes.map((z) => z.w)) + gap
+  const h = Math.max(...sizes.map((z) => z.h)) + gap
+  const x0 = at.x - ((cols - 1) * w) / 2
+  const y0 = at.y - ((rows - 1) * h) / 2
+  return sizes.map((_, i) => ({
+    x: Math.round((x0 + (i % cols) * w) * 100) / 100,
+    y: Math.round((y0 + Math.floor(i / cols) * h) * 100) / 100
+  }))
 }
 
 /** Dove va una carta pescata all'inizio della partita (fill) */
