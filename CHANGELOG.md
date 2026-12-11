@@ -4,6 +4,68 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.0
+
+### English
+
+#### New
+
+- **Game table**: play your prototype inside Stella, with the components of the project drawn as in the export. Alone to try a rule, with friends at the same computer, or online. Open it from the **Game tables** section of the sidebar or from **Playtest ▾ → Play on a Stella game table**. Chapter 13 of the guide explains it step by step.
+  - **Playing**: drag cards, decks, dice, counters and pawns; every player has a hand and can have hidden areas (objectives…). Keys or the right-click menu flip, rotate, shuffle, roll and lock pieces. Undo goes back one move at a time, and a split view shows two parts of the table at once.
+  - **Prepare the table**: build the table with menus (areas for each player, grids of cells, decks dealt at the start, supplies, bags, buttons) without writing code. The table is saved as a text file in `tables/`, which an AI agent can also write from the rulebook; the code editor has line numbers.
+  - **Turns and automations**: rounds, phases and steps, with a turn bar that guides the game. Turn order can be fixed, chosen at each turn or free, and a first player marker can pass every round. Automations apply rules by themselves (refill the market, deal cards, pay a cost…), with `else` and `else if` for alternative outcomes, `on flip` for cards turned over, filters on the pieces and `@this` for the card that triggered them. Blocks stop the game until a rule is respected. A `hidden` counter is read and changed only by automations.
+  - **Scores**: a score sheet with formulas or manual rows, and points per component (for example 2 points for each card of the same color in a row) with a step-by-step assistant.
+  - **Variants**: one table for different player counts and optional rules, chosen when the game starts. **Changes for** in Prepare the table edits the table for one case only: elements, turns, cell rules, scores and automations.
+  - **Bots**: a seat can be played by a bot, described by a profile in `tables/bot/` with rules on which pieces to take, play, move, flip or discard. The **Bots** tab of Prepare the table writes profiles without code. Bots can show their move and wait for confirmation, or let you choose among their moves. **Game › Bot-only games…** plays many games between bots and reports wins, scores and rules used.
+  - **Saved games, notes and replay**: the game saves itself after every move, notes go in the log, and **End test** writes the same summary as a Tabletop Simulator playtest.
+  - **Online play**: others join from any browser with a link, on your Wi-Fi or over the Internet (no account needed). Every player sees only what their seat may see, and a shared note appears for a few seconds on the others' screens. The game runs on your computer, in the desktop app.
+  - Tablets and phones work as guests, with a layout for small screens and touch controls.
+- **Playtest recording on Tabletop Simulator**: the **Playtest** button in the top bar records a game played on the table you already use (draws, moves, flips, shuffles, die rolls, cards taken into hand) without reloading it. Notes are written in the chat (`note:` private, `note+:` for everyone) or in the notebook. **End test** writes a summary and the full log in the project's `playtest` folder, listed in the new **Playtest** section of the sidebar; `stella playtests` reads them for an AI agent. Summaries name pawns by color and dice by the name of their face. Works with Tabletop Simulator and Tabletop Simulator 2. Exports put a hidden label (Memo) on every card and piece so the recorder recognizes them, dice and coins included.
+- **Video tutorials in the app**: a red play button in the top bar, next to **?** in the windows, on the game table and in **Prepare the table** opens the video about that screen at the right chapter. **Help** (F1) lists the videos for the screen in use at the top.
+- **Curved text**: text layers have a **Curve** property, from -100 to 100 (bridge or cup); the fit options measure the text along the arc. It can also come from a column (`name.curve`).
+- **Blend modes**: layers now offer all 16 CSS blend modes (Overlay, Difference, Hue, Luminosity…).
+- **Inner shadow** and **Bevel** in the Appearance group of every layer, also from a column.
+- **OpenType features** for text layers (field **OpenType features**, or `features=` in the markup), such as `lnum`, `onum`, `smcp`; and **Case → Small Caps** next to UPPERCASE and lowercase.
+- **9-slice frames** for image layers: the corners keep their size and the edges stretch, so one frame fits components of any size.
+- **Writable cells** of grids and **writable** grid layers in the template editor, for notes written on the table.
+- `stella check` also checks game tables and bot profiles.
+- The start screen shows the Predigarama Games logo with the author's name.
+
+#### Fixed
+
+- **Dice in Tabletop Simulator**: pressing a number key now brings the chosen face up straight for the player, on every kind of die and on coins. Export the dice set again to update the table.
+- The warning “The set X uses the template Y, which doesn't exist” now disappears as soon as the template exists.
+
+### Italiano
+
+#### Novità
+
+- **Tavolo di gioco**: gioca il prototipo dentro Stella, con i componenti del progetto disegnati come nell'export. Da soli per provare una regola, con amici allo stesso computer o in rete. Si apre dalla sezione **Tavoli di gioco** della barra laterale o da **Playtest ▾ → Gioca su un tavolo di Stella**. Il capitolo 13 della guida lo spiega passo per passo.
+  - **Giocare**: si trascinano carte, mazzi, dadi, contatori e pedine; ogni giocatore ha la sua mano e può avere aree nascoste (obiettivi…). I tasti o il menu del clic destro girano, ruotano, mescolano, tirano e bloccano i pezzi. Annulla torna indietro di una mossa alla volta, e la vista divisa mostra due parti del tavolo insieme.
+  - **Prepara il tavolo**: costruisci il tavolo con i menu (aree per ogni giocatore, griglie di caselle, mazzi distribuiti all'inizio, riserve, sacchetti, pulsanti) senza scrivere codice. Il tavolo si salva come file di testo in `tables/`, che anche un agente IA può scrivere partendo dal regolamento; l'editor del codice ha i numeri di riga.
+  - **Turni e automazioni**: round, fasi e passi, con una barra del turno che guida la partita. L'ordine di gioco può essere fisso, scelto a ogni turno o libero, e un segnalino del primo giocatore può passare a ogni round. Le automazioni applicano le regole da sole (riempire il mercato, dare carte, pagare un costo…), con `else` ed `else if` per esiti alternativi, `on flip` per le carte voltate, i filtri sui pezzi e `@this` per la carta che le ha fatte partire. I blocchi fermano la partita finché una regola non è rispettata. Un contatore `hidden` lo leggono e cambiano solo le automazioni.
+  - **Punteggi**: un foglio dei punteggi con formule o righe manuali, e punti per componente (per esempio 2 punti per ogni carta dello stesso colore in fila) con un assistente passo per passo.
+  - **Varianti**: un solo tavolo per numeri di giocatori diversi e regole facoltative, scelte all'inizio della partita. **Modifiche per** in Prepara il tavolo cambia il tavolo per un solo caso: elementi, turni, regole delle caselle, punteggi e automazioni.
+  - **Bot**: un posto può essere giocato da un bot, descritto da un profilo in `tables/bot/` con regole su quali pezzi prendere, giocare, spostare, girare o scartare. La scheda **Bot** di Prepara il tavolo scrive i profili senza codice. I bot possono mostrare la mossa e aspettare la conferma, o farti scegliere fra le loro mosse. **Partita › Partite fra bot…** gioca tante partite fra bot e riporta vittorie, punteggi e regole usate.
+  - **Partite salvate, note e replay**: la partita si salva da sola dopo ogni mossa, le note vanno nel log, e **Fine test** scrive lo stesso riassunto di un playtest su Tabletop Simulator.
+  - **Gioco in rete**: gli altri entrano da un browser qualsiasi con un link, sulla tua rete Wi-Fi o via Internet (senza account). Ogni giocatore vede solo ciò che il suo posto può vedere, e una nota condivisa compare per qualche secondo sullo schermo degli altri. La partita gira sul tuo computer, nell'app desktop.
+  - Tablet e telefoni funzionano come ospiti, con un'impaginazione per schermi piccoli e i comandi al tocco.
+- **Registrazione dei playtest su Tabletop Simulator**: il pulsante **Playtest** nella barra in alto registra una partita giocata sul tavolo che usi già (pescate, spostamenti, carte girate, mescolate, tiri di dado, carte prese in mano) senza ricaricarla. Le note si scrivono in chat (`note:` privata, `note+:` per tutti) o nel notebook. **Fine test** scrive un riassunto e il log completo nella cartella `playtest` del progetto, elencati nella nuova sezione **Playtest** della barra laterale; `stella playtests` li legge per un agente IA. I riassunti chiamano le pedine col loro colore e i dadi col nome della faccia. Funziona con Tabletop Simulator e Tabletop Simulator 2. Le esportazioni mettono un'etichetta nascosta (Memo) su ogni carta e pezzo perché il registratore li riconosca, dadi e monete compresi.
+- **Video tutorial nell'app**: un pulsante play rosso nella barra in alto, accanto a **?** nelle finestre, sul tavolo di gioco e in **Prepara il tavolo** apre il video di quella schermata al capitolo giusto. **Aiuto** (F1) elenca in cima i video della schermata in uso.
+- **Testo curvo**: i livelli testo hanno la proprietà **Curva**, da -100 a 100 (a ponte o a coppa); le opzioni di adattamento misurano il testo lungo l'arco. Può venire anche da una colonna (`nome.curve`).
+- **Fusioni**: i livelli offrono tutte le 16 fusioni CSS (Sovrapponi, Differenza, Tonalità, Luminosità…).
+- **Ombra interna** e **Rilievo** nel gruppo Aspetto di ogni livello, anche da una colonna.
+- **Caratteristiche OpenType** per i livelli testo (campo **Caratteristiche OpenType**, o `features=` nel markup), come `lnum`, `onum`, `smcp`; e **Maiuscole → Maiuscoletto** accanto a MAIUSCOLO e minuscolo.
+- **Cornici a 9 sezioni** per i livelli immagine: gli angoli restano della loro misura e i lati si allungano, così una sola cornice va bene per componenti di ogni misura.
+- Le **caselle scrivibili** delle griglie e i livelli griglia **scrivibili** nell'editor dei template, per gli appunti scritti sul tavolo.
+- `stella check` controlla anche i tavoli di gioco e i profili dei bot.
+- La schermata di ingresso mostra il logo di Predigarama Games con il nome dell'autore.
+
+#### Corretto
+
+- **Dadi in Tabletop Simulator**: premendo un tasto numerico la faccia scelta ora va in alto dritta per il giocatore, su ogni tipo di dado e sulle monete. Riesporta il set del dado per aggiornare il tavolo.
+- L'avviso «Il set X usa il template Y, che non esiste» ora sparisce appena il template esiste.
+
 ## 1.16.0-beta.13
 
 ### English
