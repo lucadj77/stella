@@ -195,39 +195,56 @@ async function exportImages(ctx: Ctx, o: ImageOptions, sets: ExportSet[]): Promi
   ctx.progress.total = files.length
   const scale = o.dpi / 25.4
   const transparent = o.transparent && o.format !== 'jpg'
-  for (const f of files) {
-    if (f.names.length && ext === 'svg') {
-      const page = cardPage(f.card.template, f.side, o.bleed, 'trim')
-      await ctx.win.show(
-        {
-          pages: [page],
-          scale,
-          background: null,
-          lineColor: '#000',
-          lineWidth: 0,
-          linesOver: false
-        },
-        page.width * scale,
-        page.height * scale
-      )
-      const data = await ctx.win.toSvg(o.transparent ? null : '#FFFFFF')
-      for (const name of f.names) await write(ctx, join(folder, `${name}.svg`), data)
-    } else if (f.names.length) {
-      const img = await renderCard(ctx, f.card.template, f.side, scale, {
-        bleed: o.bleed,
-        mode: 'trim',
-        background: transparent ? null : '#FFFFFF'
-      })
-      const data =
-        ext === 'jpg'
-          ? img.toJPEG(clampQuality(o.quality))
-          : ext === 'webp'
-            ? await ctx.win.toWebp(img.toPNG(), clampQuality(o.quality))
-            : img.toPNG()
-      // le copie sono la stessa immagine: si disegna una volta sola
-      for (const name of f.names) await write(ctx, join(folder, `${name}.${ext}`), data)
+  const render = (f: (typeof files)[number]): Promise<CapturedImage> =>
+    renderCard(ctx, f.card.template, f.side, scale, {
+      bleed: o.bleed,
+      mode: 'trim',
+      background: transparent ? null : '#FFFFFF'
+    })
+  // PNG e JPEG: mentre il processo principale codifica una carta, la finestra nascosta disegna già
+  // la successiva e aspetta che sia ferma. Il WebP no: lo codifica la stessa finestra
+  const ahead = ext === 'png' || ext === 'jpg'
+  let next: Promise<CapturedImage> | null = null
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i]
+      if (f.names.length && ext === 'svg') {
+        const page = cardPage(f.card.template, f.side, o.bleed, 'trim')
+        await ctx.win.show(
+          {
+            pages: [page],
+            scale,
+            background: null,
+            lineColor: '#000',
+            lineWidth: 0,
+            linesOver: false
+          },
+          page.width * scale,
+          page.height * scale
+        )
+        const data = await ctx.win.toSvg(o.transparent ? null : '#FFFFFF')
+        for (const name of f.names) await write(ctx, join(folder, `${name}.svg`), data)
+      } else if (f.names.length) {
+        const img = await (next ?? render(f))
+        next = null
+        if (ahead) {
+          const following = files.slice(i + 1).find((g) => g.names.length)
+          if (following) next = render(following)
+        }
+        const data =
+          ext === 'jpg'
+            ? img.toJPEG(clampQuality(o.quality))
+            : ext === 'webp'
+              ? await ctx.win.toWebp(img.toPNG(), clampQuality(o.quality))
+              : img.toPNG()
+        // le copie sono la stessa immagine: si disegna una volta sola
+        for (const name of f.names) await write(ctx, join(folder, `${name}.${ext}`), data)
+      }
+      step(ctx)
     }
-    step(ctx)
+  } finally {
+    // annullata o fallita a metà: la carta già chiesta non lascia un errore non gestito
+    next?.catch(() => undefined)
   }
 }
 

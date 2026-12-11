@@ -13949,3 +13949,9 @@ body:has(.table-view) #root > * {
   stroke-dasharray: 2 1.5;
   pointer-events: none;
 }
+
+/* carta della griglia non ancora disegnata (montaggio a blocchi) */
+.card-placeholder {
+  border-radius: 4px;
+  background: var(--bg-soft, rgba(127, 127, 127, 0.08));
+}

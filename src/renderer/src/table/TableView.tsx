@@ -594,7 +594,14 @@ const Piece = memo(function Piece({
     el.animate([{ transform: from }, { transform }], { duration: 350, easing: 'ease-out' })
   }, [transform, glide, x, y, piece.rotate])
   return (
-    <g ref={node} className="table-piece" data-piece={piece.id} style={{ transform }}>
+    <g
+      ref={node}
+      className="table-piece"
+      data-piece={piece.id}
+      // il pezzo trascinato sta su un livello grafico suo: spostandolo il browser non ridisegna i
+      // pezzi che ha sotto (con 40 carte impilate un fotogramma passava da 17 a 250-400 ms)
+      style={glide === false ? { transform, willChange: 'transform' } : { transform }}
+    >
       {/* un dado appena tirato si scuote e si illumina */}
       <g className={rolled ? 'table-rolled' : undefined}>
         <g transform={`translate(${-w / 2} ${-h / 2})`}>

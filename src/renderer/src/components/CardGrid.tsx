@@ -29,6 +29,21 @@ interface Props {
   marked?: Set<number>
 }
 
+/** Sopra questo numero di carte la griglia si monta a blocchi */
+const GRID_EAGER = 120
+/** Carte disegnate per ogni blocco successivo */
+const GRID_CHUNK = 60
+
+/** Carte da disegnare subito: le prime e quelle attorno alla carta scelta; null = tutte */
+function initialMounted(shown: number[], selected: number): Set<number> | null {
+  if (shown.length <= GRID_EAGER) return null
+  const at = Math.max(0, shown.indexOf(selected))
+  return new Set([
+    ...shown.slice(0, GRID_CHUNK),
+    ...shown.slice(Math.max(0, at - GRID_CHUNK / 2), at + GRID_CHUNK / 2)
+  ])
+}
+
 function CardGrid({
   cards,
   side,
@@ -96,6 +111,30 @@ function CardGrid({
     const id = setTimeout(() => setSettled(true), 1500)
     return () => clearTimeout(id)
   }, [])
+  /**
+   * Con molte carte la griglia si monta a blocchi: subito le prime e quelle attorno alla carta
+   * scelta, le altre a gruppi nei momenti liberi. Le carte non ancora disegnate occupano già il
+   * loro posto, così scorrimento, selezione ad area e trascinamento non cambiano.
+   */
+  const [mounted, setMounted] = useState(() => initialMounted(shown, selected))
+  const complete = mounted === null
+  useEffect(() => {
+    if (complete) return
+    const id = setTimeout(() => {
+      setMounted((m) => {
+        if (!m) return m
+        const next = new Set(m)
+        let added = 0
+        for (const i of shown) {
+          if (next.has(i)) continue
+          next.add(i)
+          if (++added >= GRID_CHUNK) break
+        }
+        return added < GRID_CHUNK ? null : next
+      })
+    }, 16)
+    return () => clearTimeout(id)
+  }, [mounted]) // eslint-disable-line react-hooks/exhaustive-deps
   // la carta scelta resta visibile anche quando cambia da tastiera (PagSu, PagGiù)
   useEffect(() => {
     gridRef.current?.querySelector('.card-cell.selected')?.scrollIntoView({ block: 'nearest' })
@@ -204,7 +243,14 @@ function CardGrid({
               reset()
             }}
           >
-            <GridCard template={c.template} side={side} scale={scale} />
+            {complete || mounted.has(i) ? (
+              <GridCard template={c.template} side={side} scale={scale} />
+            ) : (
+              <div
+                className="card-placeholder"
+                style={{ width: c.template.width * scale, height: c.template.height * scale }}
+              />
+            )}
             <span className="card-caption" title={`${i + 1}`}>
               {marked?.has(i) && <span className="compare-dot" title={t('compare.changedCard')} />}
               <span className="card-label">{c.label || i + 1}</span>

@@ -897,12 +897,24 @@ function App(): React.JSX.Element {
   const cardLanguage = shownLanguage?.folder === folder ? shownLanguage.language : null
   const setCardLanguage = (language: string | null): void =>
     setShownLanguage(language && folder ? { folder, language } : null)
-  const languages = project ? projectLanguages(project.file) : []
+  const projectFile = project?.file
+  const languages = useMemo(
+    () => (projectFile ? projectLanguages(projectFile) : []),
+    [projectFile?.languages] // eslint-disable-line react-hooks/exhaustive-deps
+  )
+  // dipende solo da lingue e nomi tradotti: se nascesse a ogni modifica del progetto, nella
+  // lingua secondaria ogni tasto svuoterebbe la cache delle carte legate e ridisegnerebbe tutto
+  const localizationKey = project
+    ? JSON.stringify([
+        project.file.languages,
+        project.file.names,
+        project.sets.map((s) => [s.name, s.names])
+      ])
+    : ''
   const localization = useMemo(
     () => (project ? localizationOf(project.file, project.sets, cardLanguage) : undefined),
-    [project, cardLanguage]
+    [localizationKey, cardLanguage] // eslint-disable-line react-hooks/exhaustive-deps
   )
-  const projectFile = project?.file
   const numberSettings = useMemo(
     () => ({
       languages: projectFile?.languages,
