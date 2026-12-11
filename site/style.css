@@ -179,6 +179,8 @@ section + section {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.3rem;
+  flex: none;
+  white-space: nowrap;
 }
 .brand span {
   font-weight: 600;
@@ -195,6 +197,7 @@ section + section {
   gap: 4px 20px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  min-width: 0;
 }
 .top nav a {
   color: var(--fg-2);
@@ -1078,5 +1081,20 @@ img.zoomable {
     width: auto;
     height: 75vh;
     max-width: 100%;
+  }
+}
+
+/* telefono: il menu va sotto il nome, su tutta la larghezza */
+@media (max-width: 600px) {
+  .top .wrap {
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .top nav {
+    margin-left: 0;
+    justify-content: flex-start;
+    width: 100%;
   }
 }
