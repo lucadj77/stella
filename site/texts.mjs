@@ -266,12 +266,59 @@ export const texts = {
       issues: 'Per segnalare un errore puoi anche aprire una segnalazione su GitHub.',
       back: 'Torna al sito'
     },
+    codesign: {
+      title: 'Code signing policy',
+      pageTitle: 'Code signing policy – Stella Game Center',
+      intro:
+        'Come vengono firmate le versioni di Stella per Windows, chi le approva e cosa l’app manda in rete.',
+      updated: 'Ultimo aggiornamento: 11 dicembre 2026.',
+      sections: [
+        [
+          'Firma del codice',
+          [
+            'Le versioni di Stella per Windows saranno firmate con la firma del codice gratuita fornita da [SignPath.io](https://about.signpath.io/), certificato di [SignPath Foundation](https://signpath.org/).',
+            'Stato: domanda inviata a SignPath Foundation. Le versioni pubblicate finora non sono firmate; questa pagina dirà da quale versione lo sono.',
+            'Si firmano l’installazione per Windows (Stella-…-windows-setup.exe), la versione portable (Stella-…-windows-portable.exe) e il programma Stella.exe che contengono. Su macOS l’app ha solo una firma ad hoc (nessun Developer ID Apple); i pacchetti per Linux non sono firmati.'
+          ]
+        ],
+        [
+          'Come si costruiscono le versioni',
+          [
+            'Ogni versione si costruisce dal codice sorgente pubblico su [github.com/lucadj77/stella](https://github.com/lucadj77/stella), con GitHub Actions su macchine di GitHub, dal commit della versione. I file costruiti su un computer personale non vengono mai firmati né pubblicati. Ogni richiesta di firma è approvata a mano.',
+            'Stella contiene solo componenti open source (Electron e i pacchetti npm elencati in package-lock.json). cloudflared, che serve solo per le partite in rete, non è incluso: Stella lo scarica dalle release di Cloudflare su GitHub, ne controlla l’impronta SHA-256 e lo usa con la firma di Cloudflare.'
+          ]
+        ],
+        [
+          'Ruoli',
+          [
+            'Autore e revisore: Luca Di Gialleonardo ([lucadj77](https://github.com/lucadj77)). Approvatore delle firme: Luca Di Gialleonardo.',
+            'I contributi di altre persone passano da pull request riviste da Luca. Gli account di GitHub e di SignPath usano l’autenticazione a più fattori.',
+            'Gran parte del codice è scritta con un assistente di programmazione IA, sotto la guida e la revisione di Luca: lo spiega il [README](https://github.com/lucadj77/stella#ai-assisted-development).'
+          ]
+        ],
+        [
+          'Privacy',
+          [
+            'Stella tiene i progetti sul tuo computer e non ha account. Non manda informazioni ad altri sistemi in rete se non lo chiedi tu, con una sola eccezione: all’avvio chiede a GitHub (api.github.com) se esiste una versione più recente. La richiesta non contiene dati dei progetti né identificativi; GitHub vede l’indirizzo IP, come per qualsiasi pagina web.',
+            'Solo quando lo chiedi tu, Stella contatta: GitHub per scaricare un aggiornamento o il file della skill degli strumenti IA; Google Fonts, game-icons.net, Iconify e npm per cercare e scaricare font e icone; YouTube, aperto nel browser, per i video tutorial; Cloudflare per le partite in rete, dove lo stato della partita passa da Cloudflare per arrivare agli altri giocatori.',
+            'Stella non raccoglie statistiche d’uso. Il sito conta le visite con GoatCounter, senza cookie.'
+          ]
+        ],
+        [
+          'Problemi e segnalazioni',
+          [
+            'Per segnalare un file firmato sospetto o un problema di sicurezza usa la [pagina dei contatti](../contact/) o le [issue su GitHub](https://github.com/lucadj77/stella/issues). Se si sospetta una compromissione, le firme e le pubblicazioni si fermano, SignPath viene avvisata e, se serve, si chiede la revoca del certificato.'
+          ]
+        ]
+      ]
+    },
     footer: {
       license: 'Stella è software libero, licenza GNU GPL 3 o successive. Il gioco che crei è tuo.',
       source: 'Codice sorgente su GitHub',
       discord: 'Discord',
       support: 'Offrimi un caffè',
       contact: 'Scrivimi',
+      codesign: 'Code signing policy',
       by: 'Un progetto di Luca Di Gialleonardo · Predigarama Games'
     }
   },
@@ -540,12 +587,58 @@ export const texts = {
       issues: 'To report a bug you can also open an issue on GitHub.',
       back: 'Back to the site'
     },
+    codesign: {
+      title: 'Code signing policy',
+      pageTitle: 'Code signing policy – Stella Game Center',
+      intro: 'How Stella’s Windows releases are signed, who approves them and what the app sends over the network.',
+      updated: 'Last updated: 11 December 2026.',
+      sections: [
+        [
+          'Code signing',
+          [
+            'Windows releases of Stella will be signed with free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).',
+            'Status: application submitted to SignPath Foundation. The releases published so far are not signed; this page will say from which version they are.',
+            'Signed files are the Windows installer (Stella-…-windows-setup.exe), the portable version (Stella-…-windows-portable.exe) and the Stella.exe program inside them. On macOS the app has only an ad hoc signature (no Apple Developer ID); the Linux packages are not signed.'
+          ]
+        ],
+        [
+          'How releases are built',
+          [
+            'Every release is built from the public source code at [github.com/lucadj77/stella](https://github.com/lucadj77/stella) by GitHub Actions on GitHub-hosted runners, from the release commit. Files built on a personal computer are never signed or published. Every signing request is approved manually.',
+            'Stella contains only open source components (Electron and the npm packages listed in package-lock.json). cloudflared, used only for online games, is not included: Stella downloads it from Cloudflare’s releases on GitHub, checks its SHA-256 fingerprint and runs it with Cloudflare’s own signature.'
+          ]
+        ],
+        [
+          'Roles',
+          [
+            'Committer and reviewer: Luca Di Gialleonardo ([lucadj77](https://github.com/lucadj77)). Signing approver: Luca Di Gialleonardo.',
+            'Contributions from other people go through pull requests reviewed by Luca. The GitHub and SignPath accounts use multi-factor authentication.',
+            'A large part of the code is written with an AI coding assistant, directed and reviewed by Luca: see the [README](https://github.com/lucadj77/stella#ai-assisted-development).'
+          ]
+        ],
+        [
+          'Privacy',
+          [
+            'Stella keeps your projects on your computer and has no accounts. It does not send information to other networked systems unless you ask for it, with one exception: when it starts, it asks GitHub (api.github.com) whether a newer version exists. The request carries no project data and no identifiers; GitHub sees your IP address, as with any web page.',
+            'Only when you ask for it, Stella contacts: GitHub, to download an update or the AI tools skill file; Google Fonts, game-icons.net, Iconify and npm, to search and download fonts and icons; YouTube, opened in your browser, for the video tutorials; Cloudflare, for online games, where the game state goes through Cloudflare to reach the other players.',
+            'Stella collects no usage statistics. The website counts visits with GoatCounter, without cookies.'
+          ]
+        ],
+        [
+          'Problems and reports',
+          [
+            'To report a suspicious signed file or a security problem, use the [contact page](../contact/) or the [GitHub issues](https://github.com/lucadj77/stella/issues). If a compromise is suspected, signing and publishing stop, SignPath is notified and, if needed, the certificate is revoked.'
+          ]
+        ]
+      ]
+    },
     footer: {
       license: 'Stella is free software, GNU GPL 3 or later. The game you make is yours.',
       source: 'Source code on GitHub',
       discord: 'Discord',
       support: 'Buy me a coffee',
       contact: 'Contact me',
+      codesign: 'Code signing policy',
       by: 'A project by Luca Di Gialleonardo · Predigarama Games'
     }
   }

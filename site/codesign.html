@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{codesign.pageTitle}}</title>
+    <meta name="description" content="{{codesign.intro}}" />
+    <link rel="icon" href="{{root}}img/stella.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="https://stella.lucadj.eu/code-signing-policy/" />
+    <link rel="alternate" hreflang="it" href="https://stella.lucadj.eu/it/code-signing-policy/" />
+    <link rel="stylesheet" href="{{root}}style.css" />
+  </head>
+  <body>
+    <header class="top" id="top">
+      <div class="wrap">
+        <a class="brand" href="{{home}}"
+          ><img src="{{root}}img/stella.svg" alt="" /> Stella <span>Game Center</span></a
+        >
+        <nav>
+          <a href="{{home}}#download">{{nav.download}}</a>
+          <a href="{{home}}#tutorial">{{nav.tutorial}}</a>
+          <a href="{{home}}#guide">{{nav.guide}}</a>
+          <a class="lang" href="{{codesignOtherHref}}" lang="{{otherLang}}" hreflang="{{otherLang}}"
+            >{{flag}} {{otherLangLabel}}</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <section class="contact codesign">
+      <div class="wrap">
+        <div class="section-head">
+          {{ornament}}
+          <h1>{{codesign.title}}</h1>
+          <p>{{codesign.intro}}</p>
+        </div>
+        {{codesignSections}}
+        <p class="contact-note">{{codesign.updated}}</p>
+        <p class="contact-back"><a href="{{home}}">{{contact.back}}</a></p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <span>{{footer.license}}</span>
+        <a href="https://github.com/lucadj77/stella">{{footer.source}}</a>
+        <a href="https://discord.gg/bkP3a3CwkP">{{footer.discord}}</a>
+        <a href="https://paypal.me/DiGialleonardo">{{footer.support}}</a>
+        <a href="{{codesignHref}}">{{footer.codesign}}</a>
+        <span class="by"
+          ><img src="{{root}}img/predigarama.png" alt="Predigarama Games" /> {{footer.by}}</span
+        >
+      </div>
+    </footer>
+    <script
+      data-goatcounter="https://lucadj77.goatcounter.com/count"
+      async
+      src="https://gc.zgo.at/count.js"
+    ></script>
+  </body>
+</html>
