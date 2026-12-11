@@ -137,7 +137,7 @@ export const texts = {
       groups: {
         start: ['Inizia qui', 'Il percorso consigliato per cominciare.'],
         wunder: [
-          'Wunderkammer, un gioco completo',
+          'Un esempio di gioco completo',
           'Quattro video collegati: un gioco di carte con grafica professionale, dal primo template all’esportazione per la stampa.'
         ],
         components: ['Componenti', 'Carte, plance, segnalini, tessere e dadi.'],
@@ -174,12 +174,12 @@ export const texts = {
       discordLink: 'Entra nel server Discord'
     },
     wunderPromo: {
-      title: 'Wunderkammer: un gioco completo, passo per passo',
-      text: 'Carte reperto illustrate con tavole naturalistiche, mecenati, sale, gettoni, un dado e un tabellone con il percorso dei punti. Quattro video mostrano come nasce tutto in Stella, dal primo template ai file per la stampa a casa.',
+      title: 'Un esempio di gioco completo, passo per passo',
+      text: 'Un gioco inventato solo per mostrare Stella: carte reperto illustrate con tavole naturalistiche, mecenati, sale, gettoni, un dado e un tabellone con il percorso dei punti. Quattro video mostrano come nasce tutto in Stella, dal primo template ai file per la stampa a casa.',
       button: 'Guarda il primo video',
       short: 'Guarda in 40 secondi',
       project: 'Scarica il progetto completo (34 MB)',
-      alt: 'I componenti di Wunderkammer: tabellone, carte reperto, mecenate, sala, gettoni e dado'
+      alt: 'I componenti del gioco d’esempio: tabellone, carte reperto, mecenate, sala, gettoni e dado'
     },
     tablePromo: {
       title: 'Il tavolo di gioco',
@@ -403,7 +403,7 @@ export const texts = {
       groups: {
         start: ['Start here', 'The suggested path to get started.'],
         wunder: [
-          'Wunderkammer, a complete game',
+          'An example of a complete game',
           'Four connected videos: a card game with professional graphics, from the first template to the print export.'
         ],
         components: ['Components', 'Cards, boards, tokens, tiles and dice.'],
@@ -442,12 +442,12 @@ export const texts = {
       discordLink: 'Join the Discord server'
     },
     wunderPromo: {
-      title: 'Wunderkammer: a complete game, step by step',
-      text: 'Specimen cards illustrated with natural history plates, patrons, rooms, tokens, a die and a board with the score track. Four videos show how it all comes together in Stella, from the first template to the files for printing at home.',
+      title: 'An example of a complete game, step by step',
+      text: 'A game made up only to show Stella: specimen cards illustrated with natural history plates, patrons, rooms, tokens, a die and a board with the score track. Four videos show how it all comes together in Stella, from the first template to the files for printing at home.',
       button: 'Watch the first video',
       short: 'Watch it in 40 seconds',
       project: 'Download the complete project (34 MB)',
-      alt: 'The Wunderkammer components: board, specimen cards, patron, room, tokens and die'
+      alt: 'The components of the example game: board, specimen cards, patron, room, tokens and die'
     },
     tablePromo: {
       title: 'The game table',
