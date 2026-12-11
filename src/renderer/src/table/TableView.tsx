@@ -85,6 +85,7 @@ import {
   type PlaytestRecord
 } from '../../../shared/playtest'
 import { diffData, type DataChanges, type PlaytestData } from '../../../shared/playtestData'
+import { playedCards } from '../../../shared/playtestCompare'
 import {
   Fragment,
   memo,
@@ -2671,12 +2672,44 @@ export default function TableView({
       first
     )
   }
+  /** Le righe dei set che la partita usa, com'erano adesso: vanno nei playtest */
+  const usedData = (): PlaytestData => {
+    const used = new Set(
+      [
+        ...(start?.pieces ?? []).flatMap((p) => p.cards),
+        ...actions.flatMap((a) => (a.type === 'spawn' ? a.piece.cards : [])),
+        // senza una partita sul tavolo (partite fra bot): i pezzi dello schema
+        ...(baseLayout?.inits ?? []).flatMap((p) => [
+          p.card,
+          ...(p.with ?? []).map((set) => ({ set, row: 1 }))
+        ])
+      ].map((c) => c.set)
+    )
+    const data: PlaytestData = {}
+    for (const name of used) {
+      const d = project.sets.find((x) => x.name === name)?.data
+      if (!d) continue
+      const cs = catalog.sets.find((x) => x.name === name)
+      data[name] = {
+        headers: d.headers,
+        rows: d.rows,
+        names: d.rows.map((_, i) => cs?.rows[i]?.name ?? '')
+      }
+    }
+    return data
+  }
   const simSave = async (md: string, data: object): Promise<void> => {
     const name = `${playtestName(project.file.name, new Date())} bot`
     try {
       await window.api.writePlaytest(
         name,
-        JSON.stringify({ kind: 'Stella bot games', table: sourceName(source), ...data }) + '\n',
+        JSON.stringify({
+          kind: 'Stella bot games',
+          table: sourceName(source),
+          started: new Date().toISOString(),
+          ...data,
+          data: usedData()
+        }) + '\n',
         md
       )
       onPlaytest(name, md)
@@ -3411,27 +3444,23 @@ export default function TableView({
     for (const p of state.pieces)
       if (p.zone?.startsWith('hand:')) (hands[zoneName(p.zone)] ??= []).push(what(p))
     // i dati dei set usati, e che cosa è cambiato dalla partita precedente dello stesso tavolo
-    const used = new Set(
-      [
-        ...(start?.pieces ?? []).flatMap((p) => p.cards),
-        ...actions.flatMap((a) => (a.type === 'spawn' ? a.piece.cards : []))
-      ].map((c) => c.set)
-    )
-    const data: PlaytestData = {}
-    for (const name of used) {
-      const d = project.sets.find((x) => x.name === name)?.data
-      if (!d) continue
-      const cs = catalog.sets.find((x) => x.name === name)
-      data[name] = {
-        headers: d.headers,
-        rows: d.rows,
-        names: d.rows.map((_, i) => cs?.rows[i]?.name ?? '')
-      }
-    }
+    const data = usedData()
     const tableBase = sourceName(source)
+    const startTurn = actions.find(
+      (a): a is TableAction & { type: 'turn'; op: 'start'; first: number } =>
+        a.type === 'turn' && (a as { op?: string }).op === 'start'
+    )
+    const firstSeat = startTurn?.first
     let dataChanges: DataChanges | undefined
+    const base = playtestName(project.file.name, new Date(actions[0].at))
+    let name = base
     try {
-      const prev = (await window.api.readPlaytestLogs())
+      const logs = await window.api.readPlaytestLogs()
+      // due partite iniziate nello stesso minuto: la seconda non copre la prima
+      const taken = new Map(logs.map((l) => [l.name, tableRecordFromJsonl(l.text)?.started]))
+      for (let k = 2; taken.has(name) && taken.get(name) !== actions[0].at; k++)
+        name = `${base} (${k})`
+      const prev = logs
         .map((l) => ({ name: l.name, r: tableRecordFromJsonl(l.text) }))
         .filter(
           (x): x is { name: string; r: PlaytestRecord & { data: PlaytestData } } =>
@@ -3466,6 +3495,9 @@ export default function TableView({
       tableBase,
       data,
       ...(dataChanges ? { dataChanges } : {}),
+      ...(firstSeat !== undefined ? { firstSeat } : {}),
+      ...(state.turn ? { rounds: state.turn.round } : {}),
+      ...(start ? { played: playedCards(start, actions) } : {}),
       ...(questions.length && answeredBySeat.size
         ? {
             feedback: {
@@ -3486,7 +3518,6 @@ export default function TableView({
           }
         : {})
     }
-    const name = playtestName(project.file.name, new Date(actions[0].at))
     const md = playtestMarkdown(record, `${name}.jsonl`, lang === 'it' ? 'it' : 'en')
     try {
       await window.api.writePlaytest(name, playtestJsonl(record, 'Stella table'), md)

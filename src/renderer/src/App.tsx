@@ -269,6 +269,7 @@ import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PlaytestView from './components/PlaytestView'
+import GamesCompareDialog from './components/GamesCompareDialog'
 import TableView from './table/TableView'
 import PlaytestBar from './components/PlaytestBar'
 import { playtestCatalog } from '../../shared/playtestCatalog'
@@ -608,6 +609,8 @@ function App(): React.JSX.Element {
   const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
   const [playtestStopping, setPlaytestStopping] = useState(false)
   const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
+  /** «Confronta le partite» (Playtest ▾) */
+  const [gamesCompare, setGamesCompare] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
   /** Il tavolo da aprire, scelto nella colonna a sinistra */
   const [tableStart, setTableStart] = useState<string | null>(null)
@@ -4646,6 +4649,15 @@ function App(): React.JSX.Element {
                             }
                           />
                         )}
+                        {gamesCompare && project && (
+                          <GamesCompareDialog
+                            onOpen={(name) => {
+                              setGamesCompare(false)
+                              setViewingPlaytest(name)
+                            }}
+                            onClose={() => setGamesCompare(false)}
+                          />
+                        )}
                         {viewingPlaytest && project && (
                           <PlaytestView
                             name={viewingPlaytest}
@@ -4774,6 +4786,11 @@ function App(): React.JSX.Element {
                                   label: t('playtest.menu.table'),
                                   title: t('table.buttonHint'),
                                   onClick: () => openTable(null)
+                                },
+                                {
+                                  label: t('games.compare.menu'),
+                                  title: t('games.compare.menuHint'),
+                                  onClick: () => setGamesCompare(true)
                                 }
                               ]}
                             />

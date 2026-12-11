@@ -1442,6 +1442,8 @@ Il menu **Partita** ha **Nuova partita**, **Apri partita…**, **Salva partita**
 
 **Cambi ai dati.** Ogni playtest del tavolo salva nel suo log le righe dei set usati, com'erano durante la partita. Il riassunto ha la sezione **Cambi ai dati dalla partita precedente**: confronta con l'ultimo playtest dello stesso tavolo ed elenca le carte cambiate (colonna per colonna, con il valore di prima e quello nuovo), aggiunte o tolte, anche se nel foglio hai spostato le righe. Così si vede quale modifica ha preceduto quale partita.
 
+**Confronta le partite.** Da **Playtest ▾ › Confronta le partite…** si apre una finestra con tutte le partite di un tavolo, sia quelle giocate sia quelle fra soli bot, dalla più vecchia. Per ognuna vedi data, giocatori, minuti, round, punti per posto (in grassetto chi ha vinto) e i cambi ai dati rispetto alla partita prima. Togli la spunta a una partita per lasciarla fuori dai conti; la data apre il suo riassunto. Sotto, **In sintesi** riporta vittorie e punti medi per posto (un pareggio vale mezza vittoria a testa), quante volte ha vinto chi ha cominciato, le medie delle risposte alle domande di fine partita e, per ogni set, le carte mai mosse dai giocatori o dai bot e quelle mosse in ogni partita.
+
 ### 13.8 Giocare in rete
 
 **Gioca in rete** nella barra in alto apre il tavolo a giocatori su altri computer, tablet o telefoni: non serve Stella né un account, basta un browser e un link. Solo l'app desktop può aprire un tavolo in rete; il tuo computer fa girare la partita e deve restare acceso, con Stella aperta, fino alla fine.

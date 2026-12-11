@@ -1442,6 +1442,8 @@ The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl
 
 **Data changes.** Every playtest of the table saves in its log the rows of the sets used, as they were during the game. The summary has the **Data changes since the previous game** section: it compares with the latest playtest of the same table and lists the cards changed (column by column, with the old and the new value), added or removed, even if you moved the rows in the sheet. This shows which change came before which game.
 
+**Compare games.** **Playtest ▾ › Compare games…** opens a window with all the games of a table, both played ones and bot-only ones, oldest first. For each one you see date, players, minutes, rounds, points per seat (the winner in bold) and the data changes since the game before. Untick a game to leave it out of the figures; the date opens its summary. Below, **In short** gives wins and mean points per seat (a tie counts as half a win each), how often the first player won, the means of the answers to the end-of-game questions and, for each set, the cards never moved by players or bots and those moved in every game.
+
 ### 13.8 Playing online
 
 **Play online** in the top bar opens the table to players on other computers, tablets or phones: they need no Stella and no account, just a browser and a link. Only the desktop app can open a table online; your computer runs the game and must stay on, with Stella open, until the end.

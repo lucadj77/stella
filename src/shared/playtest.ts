@@ -782,6 +782,12 @@ export interface PlaytestRecord {
   data?: PlaytestData
   /** Tavolo di Stella: che cosa è cambiato nei dati dalla partita precedente dello stesso tavolo */
   dataChanges?: DataChanges
+  /** Tavolo di Stella: il posto (da 0) di chi ha cominciato, con i turni */
+  firstSeat?: number
+  /** Tavolo di Stella: i round giocati, con i turni */
+  rounds?: number
+  /** Tavolo di Stella: per set, le righe (da 1) delle carte che i giocatori hanno mosso */
+  played?: Record<string, number[]>
 }
 
 /** Una domanda di fine partita, come nel tavolo (`question`) */
@@ -909,6 +915,9 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     ...(r.feedback ? { feedback: r.feedback } : {}),
     ...(r.tableBase ? { tableBase: r.tableBase } : {}),
     ...(r.dataChanges ? { dataChanges: r.dataChanges } : {}),
+    ...(r.firstSeat !== undefined ? { firstSeat: r.firstSeat } : {}),
+    ...(r.rounds !== undefined ? { rounds: r.rounds } : {}),
+    ...(r.played ? { played: r.played } : {}),
     ...(r.data ? { data: r.data } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
@@ -946,7 +955,10 @@ export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
     ...(head.feedback ? { feedback: head.feedback as PlaytestFeedback } : {}),
     ...(typeof head.tableBase === 'string' ? { tableBase: head.tableBase } : {}),
     ...(head.data ? { data: head.data as PlaytestData } : {}),
-    ...(head.dataChanges ? { dataChanges: head.dataChanges as DataChanges } : {})
+    ...(head.dataChanges ? { dataChanges: head.dataChanges as DataChanges } : {}),
+    ...(typeof head.firstSeat === 'number' ? { firstSeat: head.firstSeat } : {}),
+    ...(typeof head.rounds === 'number' ? { rounds: head.rounds } : {}),
+    ...(head.played ? { played: head.played as Record<string, number[]> } : {})
   }
 }
 
