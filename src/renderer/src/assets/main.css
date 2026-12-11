@@ -12424,16 +12424,73 @@ button.wide {
   flex: none;
 }
 
+/* Prepara il tavolo: tre gruppi (Tavolo, Regole, Bot), poi le schede del gruppo scelto */
+.table-edit-groups {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--border);
+}
+
+.table-edit-groups button {
+  flex: 1;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 600;
+}
+
+.table-edit-groups button.active {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+
 .table-edit-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding-bottom: 6px;
+  gap: 2px 12px;
   border-bottom: 1px solid var(--border);
 }
 
 .table-edit-tabs button {
-  padding: 4px 8px;
+  padding: 6px 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  margin-bottom: -1px;
+}
+
+.table-edit-tabs button.active {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.table-edit-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.table-edit-section .table-color input[type='color'] {
+  width: 44px;
+  flex: none;
+}
+
+.table-project {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-edit-status {
+  font-size: 0.9em;
 }
 
 .table-edit-count {

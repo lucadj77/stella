@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/context'
+import { isMacPlatform, platformKeys } from '../../../shared/keys'
 import type { MessageKey } from '../i18n/en'
 
 /** I tasti e i gesti del tavolo, a gruppi: tasti a sinistra, cosa fanno a destra */
@@ -70,11 +71,16 @@ const GROUPS: { id: string; rows: [string[], string][] }[] = [
 const WORDS = new Set(['drag', 'drag:empty', 'long', 'bag', 'right', 'wheel'])
 
 export function TableKeys(): React.JSX.Element {
-  const { t } = useI18n()
-  /** I nomi dei tasti che cambiano con la lingua (Maiusc, Canc, clic, trascina) */
+  const { t, lang } = useI18n()
+  const mac = isMacPlatform()
+  /**
+   * I nomi dei tasti che cambiano con la lingua (Maiusc, Canc, clic, trascina); dentro l'app solo
+   * la scorciatoia del sistema in uso
+   */
   const keyLabel = (k: string): string =>
-    k.replace(/Shift|Space|Delete|click|drag/g, (m) =>
-      t(`table.keys.k.${m.toLowerCase()}` as MessageKey)
+    platformKeys(k.replace('⌘ / Ctrl+', mac ? '⌘+' : 'Ctrl+'), mac, lang).replace(
+      /Shift|Space|Delete|click|drag/g,
+      (m) => t(`table.keys.k.${m.toLowerCase()}` as MessageKey)
     )
   return (
     <div className="table-keys">

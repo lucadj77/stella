@@ -26,18 +26,23 @@ import FlowPanel from './FlowPanel'
 import type { TableCardScore } from '../../../shared/tableCardScore'
 import type { PreviewPoint } from './CardScoreAssistant'
 
+/** Il colore del piano quando lo schema non ne dà uno */
+export const DEFAULT_TABLE_COLOR = '#cbd9d1'
+
 /** Le schede del pannello Modifica schema */
-const PANEL_TABS = [
-  'element',
-  'areas',
-  'summary',
-  'turns',
-  'autos',
-  'scores',
-  'bots',
-  'table'
-] as const
-type PanelTab = (typeof PANEL_TABS)[number]
+type PanelTab = 'element' | 'areas' | 'summary' | 'turns' | 'autos' | 'scores' | 'bots' | 'table'
+
+/**
+ * Le schede in tre gruppi: il tavolo com'è fatto, le regole, i bot. Prima si sceglie il gruppo,
+ * poi la scheda dentro il gruppo (i bot sono un gruppo da soli)
+ */
+const TAB_GROUPS = [
+  { id: 'setup', tabs: ['element', 'areas', 'table'] },
+  { id: 'rules', tabs: ['summary', 'turns', 'autos', 'scores'] },
+  { id: 'bots', tabs: ['bots'] }
+] as const satisfies readonly { id: string; tabs: readonly PanelTab[] }[]
+const groupOf = (tab: PanelTab): (typeof TAB_GROUPS)[number] =>
+  TAB_GROUPS.find((g) => (g.tabs as readonly PanelTab[]).includes(tab))!
 
 /** I video tutorial di ogni scheda del pannello (i bot non hanno ancora un video) */
 const TAB_VIDEOS: Record<PanelTab, VideoSpot | null> = {
@@ -674,6 +679,10 @@ export default function SchemaPanel({
   const [lineError, setLineError] = useState(false)
   /** La scheda del pannello: una parte alla volta */
   const [tab, setTab] = useState<PanelTab>(() => (bots?.initial ? 'bots' : 'element'))
+  /** L'ultima scheda aperta di ogni gruppo */
+  const [lastInGroup, setLastInGroup] = useState<Record<string, PanelTab>>({})
+  if (lastInGroup[groupOf(tab).id] !== tab)
+    setLastInGroup((m) => ({ ...m, [groupOf(tab).id]: tab }))
   useScreenVideos(TAB_VIDEOS[tab], 1)
   // un elemento scelto sul tavolo porta alla sua scheda
   const [seenSel, setSeenSel] = useState(selected)
@@ -749,6 +758,20 @@ export default function SchemaPanel({
   const tablePart = (
     <section className="table-edit-section">
       <h4>{t('table.edit.table')}</h4>
+      <label className="table-color" title={t('table.colorHint')}>
+        {t('table.color')}
+        <input
+          type="color"
+          value={schema.color ?? DEFAULT_TABLE_COLOR}
+          onChange={(e) => {
+            const v = e.target.value
+            edit((d) => (d.color = v))
+          }}
+        />
+        {schema.color && (
+          <button onClick={() => edit((d) => delete d.color)}>{t('table.colorDefault')}</button>
+        )}
+      </label>
       <label>
         {t('table.edit.players')}
         <Field
@@ -2308,20 +2331,41 @@ export default function SchemaPanel({
       {schema.bad.length > 0 && (
         <p className="error">{t('table.edit.bad', { n: schema.bad.length })}</p>
       )}
-      <nav className="table-edit-tabs" role="tablist">
-        {PANEL_TABS.map((k) => (
-          <button
-            key={k}
-            role="tab"
-            aria-selected={tab === k}
-            className={tab === k ? 'active' : undefined}
-            onClick={() => setTab(k)}
-          >
-            {t(`table.edit.tab.${k}`)}
-            {tabCount(k) ? <span className="table-edit-count">{tabCount(k)}</span> : null}
-          </button>
-        ))}
+      <nav className="table-edit-groups" role="tablist">
+        {TAB_GROUPS.map((g) => {
+          const on = groupOf(tab).id === g.id
+          const n = (g.tabs as readonly PanelTab[]).reduce((sum, k) => sum + tabCount(k), 0)
+          return (
+            <button
+              key={g.id}
+              role="tab"
+              aria-selected={on}
+              className={on ? 'active' : undefined}
+              // si torna all'ultima scheda aperta del gruppo
+              onClick={() => !on && setTab(lastInGroup[g.id] ?? g.tabs[0])}
+            >
+              {t(`table.edit.group.${g.id}`)}
+              {g.id === 'bots' && n ? <span className="table-edit-count">{n}</span> : null}
+            </button>
+          )
+        })}
       </nav>
+      {groupOf(tab).tabs.length > 1 && (
+        <nav className="table-edit-tabs" role="tablist">
+          {(groupOf(tab).tabs as readonly PanelTab[]).map((k) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={tab === k}
+              className={tab === k ? 'active' : undefined}
+              onClick={() => setTab(k)}
+            >
+              {t(`table.edit.tab.${k}`)}
+              {tabCount(k) ? <span className="table-edit-count">{tabCount(k)}</span> : null}
+            </button>
+          ))}
+        </nav>
+      )}
       {tab !== 'element' && <p className="muted table-help">{t(`table.edit.tabHelp.${tab}`)}</p>}
       {tab === 'element' && (
         <section className="table-edit-section">

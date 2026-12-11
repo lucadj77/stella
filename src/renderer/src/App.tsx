@@ -4440,6 +4440,7 @@ function App(): React.JSX.Element {
                               tables.flush(name)
                             }}
                             onRenameTable={(from, to) => tables.rename(from, to)}
+                            onHelp={() => setHelp(true)}
                             onPlaytest={(name, text) =>
                               setProject(
                                 (p) =>

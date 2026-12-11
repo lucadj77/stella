@@ -1375,7 +1375,7 @@ You play as on a real table, with the mouse:
 - the digits **1-9** draw that many cards from a deck into the hand, or arrange the chosen pieces in that many rows;
 - **I** (or **Search…** in the menu of a deck, a bag or a supply) opens a scrolling grid with every piece inside it: choose the ones you want (for a supply, how many), whether they come out face up or face down, then **Put in my hand** or **Place on the table** and click where they go. On a grid that accepts them they fill its free cells, from the clicked one onwards; on a free spot they are laid out in a nearly square block (as many rows as columns); on a hand, another player's too, they go into it. The log says what was taken, without naming face-down pieces; it is one move for ⌘Z / Ctrl+Z. Guests of an online game cannot search, because the hidden pieces never reach their browser;
 - **Shift** shows the other face of a piece (for a hidden card, everyone sees a mark of who is peeking), **Z** held is a magnifier;
-- **⌘Z / Ctrl+Z** undoes the last move, ⇧⌘Z / Ctrl+Y redoes it.
+- **⌘Z / Ctrl+Z** (↶ in the bar) undoes the last move, ⇧⌘Z / Ctrl+Y (↷) redoes it.
 
 A right click on a piece, or the **⋯** button that appears next to the chosen piece, opens its menu with all the commands, so you don't need to remember the keys. The **Keys** tab of the side panel lists them all, in groups.
 
@@ -1385,17 +1385,17 @@ The **hand** is the strip below the table, in your color: drag cards from the ta
 
 ### 13.3 Preparing the table
 
-**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; **Add…** adds one (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); hovering over a box shows its kind and name. The panel on the right shows the properties of the chosen element, in tabs:
+**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; the **+ Add ▾** menu adds one in the middle of the view (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); with more sets, **From:** picks the set new decks, cards and pieces take their cards from. Hovering over a box shows its kind and name. The panel on the right has three groups: **Table** (the Element, Areas and Players and variants tabs), **Rules** (Overview, Turns, Automations and Scores) and **Bots**. The tabs are:
 
 - **Element**: position, card, name, label and the options of the element; the options needed less often are under **More options**;
 - **Areas**: the common areas, one under the other, and the player area, repeated for every seat, with its hidden areas (**Others see** the backs, nothing, the fronts…) and the **Starting cards** dealt from one or more decks; an area can have a grid to snap the pieces to and can grow when pieces are dropped on its edge;
 - **Turns**, **Automations** and **Scores**: see the next sections;
-- **Players**: how many can play and the variants ([13.5](#135-variants));
+- **Players and variants**: how many can play, the variants ([13.5](#135-variants)) and the color of the table top;
 - **Overview**: the whole game on one page, from the setup (decks, starting hands) to the round, phase, turn and step, with the automations of each moment, those tied to places and the buttons; you can change an automation from here too.
 
 A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. The snap points of the templates made for Tabletop Simulator work on the table too.
 
-**Code** shows the text of the file, to read it or change it directly; **Table color** colors the table top; **Save schema** (⌘S / Ctrl+S) writes the file, and **Back to the game** starts a game with the new table.
+The schema saves itself while you change it, like documents, notes and bots; next to **Back to the game** you can read where it was saved. If you are changing a single case (a player count or a variant, with **Changes for**) it is saved when you leave that case. ↶ and ↷ (⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Y) undo and redo the changes, even after saving. **Code** shows the text of the file, to read it or change it directly, and **Back to the game** starts a game with the new table.
 
 ### 13.4 Turns and automations
 
@@ -1407,7 +1407,7 @@ An **automation** is a rule that the table applies by itself: when something hap
 
 ### 13.5 Variants
 
-One table can hold several versions of the same game: by player count (a shorter market grid with two) or by optional rules (a short mode, an expansion module). In the **Players** tab add a variant: a switch (on or off) or a list of options (for example Normal, Short). Variants are chosen when a game starts, in the **Game** menu or in the online game panel, and they stay in the saved game and in the test summary.
+One table can hold several versions of the same game: by player count (a shorter market grid with two) or by optional rules (a short mode, an expansion module). In the **Players and variants** tab add a variant: a switch (on or off) or a list of options (for example Normal, Short). Variants are chosen when a game starts, in the **Game** menu or in the online game panel, and they stay in the saved game and in the test summary.
 
 Every element, automation or score row can apply **Only if…** a condition: the number of players, a variant on or off, a chosen option. In **Prepare the table**, **View as:** shows the table with a combination of players and variants, and **Changes for:** makes the changes you make apply only to that combination: Stella splits the element by itself into a base version and one for the variant. Quantities can depend on the players too, such as a deck of `{players*3}` cards.
 
