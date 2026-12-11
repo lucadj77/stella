@@ -141,7 +141,55 @@ const PATHS: Record<string, React.ReactNode> = {
   next: <path d="M2 8 H13 M9 4 L13 8 L9 12" />,
   endTurn: <path d="M3 3 L9 8 L3 13 Z M12.5 3 V13" />,
   pass: <path d="M5 3 V13 M11 3 V13" />,
-  done: <path d="M2.5 8.5 L6 12 L13.5 4" />
+  done: <path d="M2.5 8.5 L6 12 L13.5 4" />,
+  // gli elementi che si aggiungono allo schema del tavolo
+  addGrid: <path d="M2 2 H14 V14 H2 Z M6 2 V14 M10 2 V14 M2 6 H14 M2 10 H14" />,
+  addDeck: (
+    <>
+      <rect x="4" y="2" width="8" height="11" rx="1" />
+      <path d="M3 4.5 V14 H10.5" />
+    </>
+  ),
+  addCard: <rect x="4" y="2" width="8" height="12" rx="1" />,
+  addZone: <rect x="2" y="3" width="12" height="10" rx="1" strokeDasharray="2.2 1.6" />,
+  addSupply: (
+    <>
+      <ellipse cx="8" cy="4" rx="5" ry="1.8" />
+      <path d="M3 4 V12 A5 1.8 0 0 0 13 12 V4 M3 8 A5 1.8 0 0 0 13 8" />
+    </>
+  ),
+  addBag: <path d="M6 2.5 H10 L9 5 C12.5 6 14 9 13 12 C12.3 14 3.7 14 3 12 C2 9 3.5 6 7 5 Z" />,
+  addPiece: (
+    <>
+      <circle cx="8" cy="4.5" r="2.5" />
+      <path d="M5.5 14 L6.8 7 H9.2 L10.5 14 Z" />
+    </>
+  ),
+  addCounter: (
+    <>
+      <rect x="2" y="4" width="12" height="8" rx="1.5" />
+      <path d="M5 8 H7 M6 7 V9 M9.5 8 H11.5" />
+    </>
+  ),
+  addNote: <path d="M3 2 H13 V10 L10 14 H3 Z M10 14 V10 H13 M5 5.5 H11 M5 8 H9" />,
+  addSnap: (
+    <>
+      <circle cx="8" cy="8" r="2" />
+      <path d="M8 1.5 V4 M8 12 V14.5 M1.5 8 H4 M12 8 H14.5" />
+    </>
+  ),
+  addButton: (
+    <>
+      <rect x="1.5" y="4.5" width="13" height="7" rx="3.5" />
+      <path d="M5.5 8 H10.5" />
+    </>
+  ),
+  addHand: (
+    <>
+      <rect x="2.5" y="5" width="5" height="8" rx="0.8" transform="rotate(-12 5 9)" />
+      <rect x="8.5" y="5" width="5" height="8" rx="0.8" transform="rotate(12 11 9)" />
+    </>
+  )
 }
 
 /** Un'icona davanti all'etichetta di un pulsante */

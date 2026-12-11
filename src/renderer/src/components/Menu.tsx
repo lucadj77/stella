@@ -14,6 +14,8 @@ export type MenuItem =
       shortcut?: string
       /** Interruttore: acceso (✓) o spento */
       checked?: boolean
+      /** Icona davanti all'etichetta */
+      icon?: React.ReactNode
     }
   | 'sep'
 
@@ -113,6 +115,11 @@ export function MenuPanel({
               {item.checked !== undefined && (
                 <span className="menu-check" aria-hidden>
                   {item.checked ? '✓' : ''}
+                </span>
+              )}
+              {item.icon && (
+                <span className="menu-icon" aria-hidden>
+                  {item.icon}
                 </span>
               )}
               {item.label}

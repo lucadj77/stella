@@ -7476,6 +7476,12 @@ button.menu-button.active {
   background: var(--accent-soft);
 }
 
+/* un pulsante principale aperto resta leggibile: testo bianco su accento più scuro */
+button.primary.menu-button.active {
+  background: var(--accent);
+  filter: brightness(0.9);
+}
+
 /* impostazioni nel menu ⚙: un'etichetta e il suo valore per riga */
 .settings-menu {
   display: grid;
@@ -14038,4 +14044,13 @@ body:has(.table-view) #root > * {
 select.fill-mode {
   flex: none;
   min-width: 6.5em;
+}
+
+/* icona davanti a una voce di menu (Aggiungi ▾ del tavolo) */
+.menu-icon {
+  display: inline-flex;
+  width: 1.3em;
+  margin-right: 0.45em;
+  color: var(--muted);
+  vertical-align: -0.15em;
 }

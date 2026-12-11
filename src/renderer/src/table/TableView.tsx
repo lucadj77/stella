@@ -216,6 +216,23 @@ import {
 // Gli oggetti si spostano, si girano e ruotano; ogni gesto è un'azione numerata (shared/table.ts)
 // e il log è la lista stessa. Per ora un giocatore solo, senza salvataggio.
 
+/** L'icona di ogni elemento nel menu «Aggiungi ▾» di Prepara il tavolo */
+const ADD_ICONS = {
+  grid: 'addGrid',
+  deck: 'addDeck',
+  card: 'addCard',
+  zone: 'addZone',
+  supply: 'addSupply',
+  bag: 'addBag',
+  piece: 'addPiece',
+  die: 'roll',
+  counter: 'addCounter',
+  note: 'addNote',
+  snap: 'addSnap',
+  button: 'addButton',
+  hand: 'addHand'
+} as const
+
 const MIN_K = 0.08
 const MAX_K = 12
 /** Margine attorno allo schema quando si adatta la vista, in mm */
@@ -7372,6 +7389,7 @@ export default function TableView({
                 ] as const
               ).map((k) => ({
                 label: t(`table.edit.kind.${k}`),
+                icon: <TableIcon n={ADD_ICONS[k]} />,
                 onClick: () => addToSchema(k)
               }))}
             />
