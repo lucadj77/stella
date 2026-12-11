@@ -99,6 +99,8 @@ import {
   useState
 } from 'react'
 import type { LoadedProject, LoadedSet, ProjectFont } from '../../../shared/project'
+import type { Variables } from '../../../shared/model/variables'
+import { applyChange, type BalanceChange } from '../../../shared/balance'
 import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
 import type { Setup } from '../../../shared/model/setup'
@@ -813,6 +815,95 @@ function VariantControls({
         </label>
       )
     )
+}
+
+/** Quello che le formule dei punteggi e i bot leggono di una carta, con i fogli dati */
+function makeScoreWorld(
+  layout: GameLayout | null,
+  placesWorld: AutoWorld | null,
+  sets: LoadedSet[],
+  templates: Template[],
+  variables: Variables | undefined,
+  tagTable: Map<string, string[]>
+): CardScoreWorld | null {
+  // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
+  if (!layout || !placesWorld) return null
+  const columns = new Map<string, Map<string, number>>()
+  /** I campi calcolati di ogni carta, la prima volta che servono */
+  const computed = new Map<string, Record<string, string>>()
+  for (const set of sets)
+    if (set.data)
+      columns.set(
+        set.name,
+        new Map(set.data.headers.map((h, k) => [h.trim().toLowerCase(), k] as [string, number]))
+      )
+  return {
+    place: (ref, seat) => placesWorld.place(ref, seat),
+    areas: (seat) =>
+      layout.frames
+        .filter((f) => f.seat === seat)
+        .map((f) => ({ ...f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, rotate: 0 })),
+    field: (card, column) => {
+      const want = column.trim().toLowerCase()
+      const set = sets.find((x) => x.name === card.set)
+      const row = set?.data?.rows[card.row - 1]
+      if (!set?.data || !row) return undefined
+      const k = columns.get(card.set)?.get(want)
+      if (k !== undefined) return row[k]
+      // un campo calcolato: un livello del template con quel nome (Valore, formula); il template
+      // è quello della riga, anche derivato (colonna template)
+      const base = templates.find((x) => x.name === set.template)
+      const tpl = base ? cardTemplate(set.data.headers, row, base, templates).template : undefined
+      const layer = tpl
+        ? walkLayers([...tpl.front, ...tpl.back]).find((l) => l.name.trim().toLowerCase() === want)
+        : undefined
+      if (!tpl || !layer) return undefined
+      const key = `${card.set}/${card.row}`
+      let fields = computed.get(key)
+      if (!fields) {
+        const data = rowToCard(set.data.headers, row)
+        // i livelli valore e quelli con una formula (anche di testo)
+        fields = {
+          ...cardFields(tpl, data, variables),
+          ...computedValues(tpl, data, variables)
+        }
+        computed.set(key, fields)
+      }
+      return fields[layer.name]
+    },
+    tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? [],
+    cells: () =>
+      layout.targets.flatMap((tg) =>
+        tg.cell && tg.grid && tg.r && tg.c && tg.rows && tg.cols
+          ? [
+              {
+                grid: tg.grid,
+                seat: tg.seat ?? null,
+                r: tg.r,
+                c: tg.c,
+                rows: tg.rows,
+                cols: tg.cols,
+                box: {
+                  x: tg.x,
+                  y: tg.y,
+                  w: tg.w,
+                  h: tg.h,
+                  cx: tg.cx,
+                  cy: tg.cy,
+                  rotate: tg.rotate
+                }
+              }
+            ]
+          : []
+      ),
+    template: (card) => {
+      const set = sets.find((x) => x.name === card.set)
+      const row = set?.data?.rows[card.row - 1]
+      const tpl = templates.find((x) => x.name === set?.template)
+      if (!set?.data || !row || !tpl) return set?.template
+      return bindRow(set.data.headers, row, tpl, templates).template.name
+    }
+  }
 }
 
 export default function TableView({
@@ -2102,88 +2193,10 @@ export default function TableView({
   tagsRef.current = tagTable
   // ——— i punteggi (`score` nello schema) ———
   /** Quello che le formule dei punteggi leggono: posti, aree dei giocatori, colonne, tag */
-  const scoreWorld = useMemo<CardScoreWorld | null>(() => {
-    // serve ai punteggi e ai filtri delle automazioni (lock @griglia set=…)
-    if (!layout || !placesWorld) return null
-    const columns = new Map<string, Map<string, number>>()
-    /** I campi calcolati di ogni carta, la prima volta che servono */
-    const computed = new Map<string, Record<string, string>>()
-    for (const set of sets)
-      if (set.data)
-        columns.set(
-          set.name,
-          new Map(set.data.headers.map((h, k) => [h.trim().toLowerCase(), k] as [string, number]))
-        )
-    return {
-      place: (ref, seat) => placesWorld.place(ref, seat),
-      areas: (seat) =>
-        layout.frames
-          .filter((f) => f.seat === seat)
-          .map((f) => ({ ...f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, rotate: 0 })),
-      field: (card, column) => {
-        const want = column.trim().toLowerCase()
-        const set = sets.find((x) => x.name === card.set)
-        const row = set?.data?.rows[card.row - 1]
-        if (!set?.data || !row) return undefined
-        const k = columns.get(card.set)?.get(want)
-        if (k !== undefined) return row[k]
-        // un campo calcolato: un livello del template con quel nome (Valore, formula); il template
-        // è quello della riga, anche derivato (colonna template)
-        const base = templates.find((x) => x.name === set.template)
-        const tpl = base ? cardTemplate(set.data.headers, row, base, templates).template : undefined
-        const layer = tpl
-          ? walkLayers([...tpl.front, ...tpl.back]).find(
-              (l) => l.name.trim().toLowerCase() === want
-            )
-          : undefined
-        if (!tpl || !layer) return undefined
-        const key = `${card.set}/${card.row}`
-        let fields = computed.get(key)
-        if (!fields) {
-          const data = rowToCard(set.data.headers, row)
-          // i livelli valore e quelli con una formula (anche di testo)
-          fields = {
-            ...cardFields(tpl, data, project.file.variables),
-            ...computedValues(tpl, data, project.file.variables)
-          }
-          computed.set(key, fields)
-        }
-        return fields[layer.name]
-      },
-      tags: (card) => tagTable.get(`${card.set}/${card.row}`) ?? [],
-      cells: () =>
-        layout.targets.flatMap((tg) =>
-          tg.cell && tg.grid && tg.r && tg.c && tg.rows && tg.cols
-            ? [
-                {
-                  grid: tg.grid,
-                  seat: tg.seat ?? null,
-                  r: tg.r,
-                  c: tg.c,
-                  rows: tg.rows,
-                  cols: tg.cols,
-                  box: {
-                    x: tg.x,
-                    y: tg.y,
-                    w: tg.w,
-                    h: tg.h,
-                    cx: tg.cx,
-                    cy: tg.cy,
-                    rotate: tg.rotate
-                  }
-                }
-              ]
-            : []
-        ),
-      template: (card) => {
-        const set = sets.find((x) => x.name === card.set)
-        const row = set?.data?.rows[card.row - 1]
-        const tpl = templates.find((x) => x.name === set?.template)
-        if (!set?.data || !row || !tpl) return set?.template
-        return bindRow(set.data.headers, row, tpl, templates).template.name
-      }
-    }
-  }, [layout, placesWorld, sets, tagTable, templates, project.file.variables])
+  const scoreWorld = useMemo<CardScoreWorld | null>(
+    () => makeScoreWorld(layout, placesWorld, sets, templates, project.file.variables, tagTable),
+    [layout, placesWorld, sets, tagTable, templates, project.file.variables]
+  )
   /** I punti di ogni componente (righe `card score`) in uno stato, per id del pezzo */
   const pointsOf = useCallback(
     (s: TableState): Map<string, CardPoints> =>
@@ -2647,16 +2660,57 @@ export default function TableView({
   }
   /** Le partite fra soli bot: la finestra e una partita giocata in memoria */
   const [simOpen, setSimOpen] = useState(false)
-  const simPlay = (bots: BotProfile[], first: number): SimGame => {
+  const simPlay = (bots: BotProfile[], first: number, change: BalanceChange | null): SimGame => {
     if (!baseLayout || !placesWorld || !scoreWorld) throw new Error('no table')
+    // un esperimento: le stesse partite con un valore del foglio cambiato, solo in memoria
+    const useSets = change
+      ? sets.map((x) => {
+          if (x.name !== change.set || !x.data) return x
+          const rows = applyChange(x.data.headers, x.data.rows, change)
+          return rows ? { ...x, data: { ...x.data, rows } } : x
+        })
+      : sets
+    const pieces = change
+      ? (makeScoreWorld(
+          layout,
+          placesWorld,
+          useSets,
+          templates,
+          project.file.variables,
+          tagTable
+        ) ?? scoreWorld)
+      : scoreWorld
+    const sheet = (s: TableState): ScoreSheet | null =>
+      !change
+        ? sheetOf(s)
+        : layout?.scores?.length || layout?.cardScores?.length
+          ? scoreSheet(
+              layout.scores ?? [],
+              s,
+              pieces,
+              players,
+              layout.cardScores?.length
+                ? cardTotals(
+                    cardPoints(layout.cardScores, s, pieces, players),
+                    layout.cardScores,
+                    players
+                  )
+                : undefined
+            )
+          : null
     const world: BotWorld = {
       ...placesWorld,
-      pieces: scoreWorld,
-      score: scoreOf,
+      pieces,
+      score: (s, seatN, label) => {
+        const sh = sheet(s)
+        if (!sh) return 0
+        if (label === undefined) return sh.totals[seatN] ?? 0
+        return sh.rows.find((r) => r.label === label)?.values[seatN] ?? 0
+      },
       random: (n) => Math.floor(Math.random() * n)
     }
     return simulateGame(
-      startTable(baseLayout, sets, randomSeed()),
+      startTable(baseLayout, useSets, randomSeed()),
       {
         automations: baseLayout.automations ?? [],
         buttons: (baseLayout.buttons ?? []).map((b) => ({
@@ -2665,7 +2719,7 @@ export default function TableView({
           seat: b.seat
         })),
         world,
-        sheet: sheetOf,
+        sheet,
         players,
         bots
       },
@@ -8164,6 +8218,11 @@ export default function TableView({
                   initial={Array.from({ length: players }, (_, k) => seats[k]?.bot ?? '')}
                   seatName={seatName}
                   table={sourceName(source)}
+                  sets={Object.entries(usedData()).map(([name, d]) => ({
+                    name,
+                    headers: d.headers,
+                    names: d.names
+                  }))}
                   play={simPlay}
                   onSave={simSave}
                   onClose={() => setSimOpen(false)}

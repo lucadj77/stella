@@ -5466,6 +5466,27 @@ export const en = {
   'table.sim.rounds': 'Rounds',
   'table.sim.stuck': 'Games that stopped',
   'table.sim.rules': 'Rules used',
+  'table.sim.try': 'Try values: change one value between series of games',
+  'table.sim.tryHint':
+    'The bots play the games once as the sheet is now, then once for each value, with the same profiles. The sheet does not change.',
+  'table.sim.trySet': 'Set',
+  'table.sim.tryColumn': 'Column',
+  'table.sim.tryCard': 'Card',
+  'table.sim.tryAll': 'All the cards of the set',
+  'table.sim.tryValues': 'Values',
+  'table.sim.tryValuesPlaceholder': '2, 3, 4  or  +1, -1',
+  'table.sim.tryValuesHint':
+    'Write up to 8 values separated by commas: a value replaces the cell, +1 or -1 changes its first number, x1.5 multiplies it.',
+  'table.sim.tryTotal': '{series} series, {games} games in all.',
+  'table.sim.tryNow': 'As it is now',
+  'table.sim.tryLabel': '{column} {value}',
+  'table.sim.tryCardLabel': '{column} of {card} {value}',
+  'table.sim.trySeries': 'Series',
+  'table.sim.stuckCol': 'Stopped',
+  'table.sim.compare': 'Comparison',
+  'table.sim.compareHint': 'for each seat, wins and mean points',
+  'table.sim.tryReport':
+    'Each series: {n} games with the same profiles; only the value in its name changes.',
   'table.botEdit.stepComment':
     'Step "{step}": what does the bot do here? Add conditions and moves; a rule with no moves does nothing and the bot goes on to the next step.',
   'table.botEdit.recipe': 'Ready move…',

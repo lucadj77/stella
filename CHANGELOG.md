@@ -15,6 +15,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **End-of-game questions.** A game table can hold a few questions for the testers (a scale, a choice or free text), written in the new **Questions** tab of **Prepare the table**. **End test** asks every player to answer from their own seat, online too, and the answers go into the playtest summary.
 - **Data changes in the playtest summary.** Each playtest of a game table keeps the rows of the sets it used, and its summary lists what changed in the sheet since the previous playtest of the same table: cards changed (old and new value), added or removed.
 - **Compare games.** Playtest ▾ › Compare games… lists all the games of a table (played and bot-only) with players, minutes, rounds, points and data changes, and sums them up: wins and mean points per seat, first-player wins, answers to the end-of-game questions, cards never moved or moved in every game.
+- **Try values in bot-only games.** Game › Bot-only games… can play the games again for each value you write for a column of a set (one card or all): `5`, `+1`, `-1`, `x1.5`. A comparison table shows wins and mean points per seat for each series; the sheet does not change.
 
 #### Improved
 
@@ -30,6 +31,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Domande di fine partita.** Un tavolo di gioco può avere poche domande per chi prova il gioco (una scala, una scelta o un testo libero), scritte nella nuova scheda **Domande** di **Prepara il tavolo**. **Fine test** chiede a ogni giocatore di rispondere dal suo posto, anche in rete, e le risposte finiscono nel riassunto del playtest.
 - **Cambi ai dati nel riassunto del playtest.** Ogni playtest di un tavolo di gioco conserva le righe dei set usati, e il riassunto elenca che cosa è cambiato nel foglio dal playtest precedente dello stesso tavolo: carte cambiate (valore di prima e nuovo), aggiunte o tolte.
 - **Confronta le partite.** Playtest ▾ › Confronta le partite… elenca tutte le partite di un tavolo (giocate e fra soli bot) con giocatori, minuti, round, punti e cambi ai dati, e le riassume: vittorie e punti medi per posto, vittorie di chi comincia, risposte alle domande di fine partita, carte mai mosse o mosse in ogni partita.
+- **Prova dei valori nelle partite fra bot.** Partita › Partite fra bot… può rigiocare le partite per ogni valore che scrivi per una colonna di un set (una carta o tutte): `5`, `+1`, `-1`, `x1.5`. Una tabella di confronto mostra vittorie e punti medi per posto in ogni serie; il foglio non cambia.
 
 #### Migliorie
 

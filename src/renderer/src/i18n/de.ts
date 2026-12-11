@@ -5613,6 +5613,27 @@ export const de: Record<MessageKey, string> = {
   'table.sim.rounds': 'Runden',
   'table.sim.stuck': 'Abgebrochene Partien',
   'table.sim.rules': 'Verwendete Regeln',
+  'table.sim.try': 'Werte testen: einen Wert zwischen den Partieserien ändern',
+  'table.sim.tryHint':
+    'Die Bots spielen die Partien einmal mit dem Blatt wie es jetzt ist, dann einmal für jeden Wert, mit denselben Profilen. Das Blatt ändert sich nicht.',
+  'table.sim.trySet': 'Set',
+  'table.sim.tryColumn': 'Spalte',
+  'table.sim.tryCard': 'Karte',
+  'table.sim.tryAll': 'Alle Karten des Sets',
+  'table.sim.tryValues': 'Werte',
+  'table.sim.tryValuesPlaceholder': '2, 3, 4  oder  +1, -1',
+  'table.sim.tryValuesHint':
+    'Schreibe bis zu 8 Werte, durch Kommas getrennt: ein Wert ersetzt die Zelle, +1 oder -1 ändert ihre erste Zahl, x1.5 multipliziert sie.',
+  'table.sim.tryTotal': '{series} Serien, insgesamt {games} Partien.',
+  'table.sim.tryNow': 'Wie jetzt',
+  'table.sim.tryLabel': '{column} {value}',
+  'table.sim.tryCardLabel': '{column} von {card} {value}',
+  'table.sim.trySeries': 'Serie',
+  'table.sim.stuckCol': 'Angehalten',
+  'table.sim.compare': 'Vergleich',
+  'table.sim.compareHint': 'für jeden Platz Siege und durchschnittliche Punkte',
+  'table.sim.tryReport':
+    'Jede Serie: {n} Partien mit denselben Profilen; nur der Wert in ihrem Namen ändert sich.',
   'table.botEdit.stepComment':
     'Schritt „{step}“: Was tut der Bot hier? Füge Bedingungen und Aktionen hinzu; eine Regel ohne Aktionen tut nichts, und der Bot geht zum nächsten Schritt.',
   'table.botEdit.recipe': 'Fertige Aktion…',

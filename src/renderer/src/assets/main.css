@@ -12965,6 +12965,31 @@ button.wide {
 .table-sim-progress {
   width: 100%;
 }
+.table-sim-try {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.table-sim-table td:first-child {
+  white-space: nowrap;
+}
+.table-sim-try p {
+  margin: 0;
+}
+.table-sim-try-on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.table-sim-try input[type='text'] {
+  flex: 1;
+  max-width: 260px;
+}
 .table-sim-table {
   border-collapse: collapse;
   width: 100%;

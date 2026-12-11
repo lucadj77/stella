@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { playtestJsonl, type PlaytestRecord } from '../playtest'
 import { compareEntries, compareStats, compareTables, playedCards } from '../playtestCompare'
 import type { TableAction, TableState } from '../table'
+import type { PlaytestData } from '../playtestData'
 
 const game = (
   started: string,
@@ -23,7 +24,7 @@ const game = (
   ...extra
 })
 
-const data = (cost: string) => ({
+const data = (cost: string): PlaytestData => ({
   Artigiani: {
     headers: ['nome', 'costo'],
     rows: [
@@ -120,7 +121,7 @@ describe('compare games', () => {
 })
 
 it('played cards: those the players moved, not the automations', () => {
-  const card = (id: string, row: number, x: number) => ({
+  const card = (id: string, row: number, x: number): TableState['pieces'][number] => ({
     id,
     kind: 'card' as const,
     cards: [{ set: 'A', row }],

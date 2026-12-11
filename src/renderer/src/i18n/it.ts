@@ -5535,6 +5535,27 @@ export const it: Record<MessageKey, string> = {
   'table.sim.rounds': 'Giri',
   'table.sim.stuck': 'Partite che si sono fermate',
   'table.sim.rules': 'Regole usate',
+  'table.sim.try': "Prova dei valori: cambia un valore fra una serie di partite e l'altra",
+  'table.sim.tryHint':
+    "I bot giocano le partite una volta con il foglio com'è ora, poi una volta per ogni valore, con gli stessi profili. Il foglio non cambia.",
+  'table.sim.trySet': 'Set',
+  'table.sim.tryColumn': 'Colonna',
+  'table.sim.tryCard': 'Carta',
+  'table.sim.tryAll': 'Tutte le carte del set',
+  'table.sim.tryValues': 'Valori',
+  'table.sim.tryValuesPlaceholder': '2, 3, 4  oppure  +1, -1',
+  'table.sim.tryValuesHint':
+    'Scrivi fino a 8 valori separati da virgole: un valore sostituisce la cella, +1 o -1 cambia il suo primo numero, x1.5 lo moltiplica.',
+  'table.sim.tryTotal': '{series} serie, {games} partite in tutto.',
+  'table.sim.tryNow': "Com'è ora",
+  'table.sim.tryLabel': '{column} {value}',
+  'table.sim.tryCardLabel': '{column} di {card} {value}',
+  'table.sim.trySeries': 'Serie',
+  'table.sim.stuckCol': 'Fermate',
+  'table.sim.compare': 'Confronto',
+  'table.sim.compareHint': 'per ogni posto, vittorie e punti medi',
+  'table.sim.tryReport':
+    'Ogni serie: {n} partite con gli stessi profili; cambia solo il valore nel suo nome.',
   'table.botEdit.stepComment':
     'Passo «{step}»: cosa fa qui il bot? Aggiungi condizioni e mosse; una regola senza mosse non fa niente e il bot passa al passo dopo.',
   'table.botEdit.recipe': 'Mossa pronta…',
