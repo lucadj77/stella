@@ -111,6 +111,12 @@ If macOS says Stella "is damaged and can't be opened", or **Open Anyway** doesn'
 xattr -dr com.apple.quarantine /Applications/Stella.app
 ```
 
+If you use [Homebrew](https://brew.sh), you can install Stella from Terminal instead of the .dmg (the first-launch confirmation above is still needed). Stella then updates itself as usual; `brew uninstall --cask stella-game-center` removes it.
+
+```bash
+brew install --cask lucadj77/stella/stella-game-center
+```
+
 ### Windows
 
 1. Download `Stella-<version>-windows-setup.exe`. Edge or Chrome may warn that the file isn't commonly downloaded: in the downloads panel open the **…** menu next to the file and choose **Keep** (in Edge then **Show more → Keep anyway**).
