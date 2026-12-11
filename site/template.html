@@ -144,7 +144,10 @@
           {{ornament}}
           <h2>{{download.title}}</h2>
           <p id="dl-intro">{{download.intro}}</p>
-          <p><a href="{{installHref}}">{{download.install}}</a></p>
+          <p>
+            <a href="{{installHref}}">{{download.install}}</a> ·
+            <a href="{{codesignHref}}">{{footer.codesign}}</a>
+          </p>
         </div>
         <div class="dl-grid">
           <div class="dl">
@@ -293,6 +296,7 @@
         <a href="https://github.com/lucadj77/stella">{{footer.source}}</a>
         <a href="https://discord.gg/bkP3a3CwkP">{{footer.discord}}</a>
         <a href="https://paypal.me/DiGialleonardo">{{footer.support}}</a>
+        <a href="{{codesignHref}}">{{footer.codesign}}</a>
         <a href="contact/">{{footer.contact}}</a>
         <span class="by"
           ><img src="{{root}}img/predigarama.png" alt="Predigarama Games" /> {{footer.by}}</span

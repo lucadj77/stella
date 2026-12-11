@@ -9,12 +9,17 @@ const out = process.argv[2] || `${repo}pages`
 const template = readFileSync(`${here}template.html`, 'utf8')
 const contactTemplate = readFileSync(`${here}contact.html`, 'utf8')
 const tableTemplate = readFileSync(`${here}table.html`, 'utf8')
+const codesignTemplate = readFileSync(`${here}codesign.html`, 'utf8')
 const esc = (s) =>
   String(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+// testo già scappato con i link scritti come [testo](indirizzo)
+const links = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+// la pagina Code signing policy (richiesta da SignPath Foundation per la firma gratuita su Windows)
+const CODESIGN_DIR = { en: 'code-signing-policy/', it: 'it/code-signing-policy/' }
 // bandierine nel tasto della lingua, disegnate qui per non dipendere dalle emoji del sistema
 const FLAGS = {
   it: '<svg class="flag" viewBox="0 0 3 2" width="21" height="14" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
@@ -132,6 +137,7 @@ for (const lang of ['it', 'en']) {
     // il canale con la richiesta di iscrizione già aperta
     channelHref: 'https://www.youtube.com/@lucadjit?sub_confirmation=1',
     tableHref: 'table/',
+    codesignHref: `${t.root}${CODESIGN_DIR[lang]}`,
     tableImg: `${t.root}img/tavolo-${lang}.jpg`,
     wunderImg: `${t.root}img/wunderkammer-${lang}.jpg`,
     heroVideo: `${t.root}video/stella-${lang}`,
@@ -228,6 +234,7 @@ for (const lang of ['it', 'en']) {
     'tableDoors',
     'tableSections',
     'tableVideos',
+    'codesignSections',
     'wunderVideos'
   ])
   const html = render(template, data)
@@ -240,6 +247,7 @@ for (const lang of ['it', 'en']) {
       ...data,
       root: lang === 'en' ? '../' : '../../',
       home: '../',
+      codesignHref: `${lang === 'en' ? '../' : '../../'}${CODESIGN_DIR[lang]}`,
       contactOtherHref: lang === 'en' ? '../it/contact/' : '../../contact/',
       contactKey,
       contactJson: JSON.stringify({
@@ -263,6 +271,7 @@ for (const lang of ['it', 'en']) {
       ...data,
       root: tableRoot,
       home: '../',
+      codesignHref: `${tableRoot}${CODESIGN_DIR[lang]}`,
       tableOtherHref: lang === 'en' ? '../it/table/' : '../../table/',
       tableImg: `${tableRoot}img/tavolo-${lang}.jpg`,
       guideHref:
@@ -284,6 +293,26 @@ for (const lang of ['it', 'en']) {
       tableVideos: tableVideos.length
         ? `<div class="videos">${tableVideos.map((v) => videoCard(v, lang, tableRoot)).join('\n')}</div>`
         : `<p>${esc(t.tutorial.soon)}</p>`
+    })
+  )
+  // pagina Code signing policy: code-signing-policy/ in inglese, it/code-signing-policy/ in italiano
+  const codesignDir = `${out}/${CODESIGN_DIR[lang]}`
+  const codesignRoot = lang === 'en' ? '../' : '../../'
+  mkdirSync(codesignDir, { recursive: true })
+  writeFileSync(
+    `${codesignDir}index.html`,
+    render(codesignTemplate, {
+      ...data,
+      root: codesignRoot,
+      home: '../',
+      codesignHref: `${codesignRoot}${CODESIGN_DIR[lang]}`,
+      codesignOtherHref: `${codesignRoot}${CODESIGN_DIR[t.otherLang]}`,
+      codesignSections: t.codesign.sections
+        .map(
+          ([h, ps]) =>
+            `<div class="codesign-part"><h2>${esc(h)}</h2>${ps.map((p) => `<p>${links(p)}</p>`).join('')}</div>`
+        )
+        .join('\n')
     })
   )
   writeFileSync(lang === 'en' ? `${out}/index.html` : `${out}/it/index.html`, html)

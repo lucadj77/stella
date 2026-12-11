@@ -1098,3 +1098,16 @@ img.zoomable {
     width: 100%;
   }
 }
+
+/* pagina Code signing policy */
+.codesign-part {
+  max-width: 70ch;
+  margin-top: 28px;
+}
+.codesign-part h2 {
+  font-size: 1.35rem;
+  margin-bottom: 8px;
+}
+.codesign-part p + p {
+  margin-top: 10px;
+}
