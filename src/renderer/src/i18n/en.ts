@@ -247,6 +247,16 @@ export const en = {
   'app.channel.beta': 'Beta',
   'app.channelHint':
     'Stable offers only official versions. Beta also offers the test versions, with new features earlier and more chance of bugs. Going from Beta back to Stable does not install an older version: you wait for the next official one.',
+  'app.usage': 'Usage count',
+  'app.usageHint':
+    'Once a day, at start, Stella sends GoatCounter its version, your system and the interface language, with nothing that identifies you',
+  'app.usage.on': 'On',
+  'app.usage.off': 'Off',
+  'usage.title': 'Stella counts how many people use it',
+  'usage.message':
+    'Once a day, when it starts, Stella sends an anonymous count with its version, your system (Mac, Windows or Linux) and the interface language. Nothing else: no names, no projects, nothing that identifies you. The count goes to GoatCounter, a statistics service without cookies that does not keep your network address. It tells the author how many people use Stella and which languages to translate it into. You can turn it off now, or later in ⚙.',
+  'usage.ok': 'OK',
+  'usage.off': 'Turn the count off',
   'app.lengthUnit': 'Units',
   'app.lengthUnitHint':
     'Unit for positions, sizes and margins. Text stays in points and line widths in mm.',

@@ -251,6 +251,16 @@ export const it: Record<MessageKey, string> = {
   'app.channel.beta': 'Beta',
   'app.channelHint':
     'Stabile propone solo le versioni ufficiali. Beta propone anche quelle di prova, con le novità prima e più probabilità di difetti. Tornando da Beta a Stabile non si installa una versione più vecchia: si aspetta la prossima ufficiale.',
+  'app.usage': "Conteggio d'uso",
+  'app.usageHint':
+    "Una volta al giorno, all'avvio, Stella manda a GoatCounter la versione, il sistema e la lingua dell'interfaccia, senza nulla che ti identifichi",
+  'app.usage.on': 'Attivo',
+  'app.usage.off': 'Spento',
+  'usage.title': 'Stella conta quante persone la usano',
+  'usage.message':
+    "Una volta al giorno, all'avvio, Stella invia un conteggio anonimo con la versione, il sistema (Mac, Windows o Linux) e la lingua dell'interfaccia. Nient'altro: niente nomi, niente progetti, nulla che ti identifichi. Il conteggio va a GoatCounter, un servizio di statistiche senza cookie che non conserva il tuo indirizzo di rete. Serve all'autore per sapere quante persone usano Stella e in quali lingue tradurla. Puoi spegnerlo ora o in seguito da ⚙.",
+  'usage.ok': 'Va bene',
+  'usage.off': 'Spegni il conteggio',
   'app.lengthUnit': 'Unità di misura',
   'app.lengthUnitHint':
     'Unità per posizioni, misure e margini. Il testo resta in punti e gli spessori delle linee in mm.',

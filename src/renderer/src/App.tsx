@@ -249,6 +249,7 @@ import { thumbnailTemplate } from '../../shared/model/thumbnail'
 import UpdateNotice from './components/UpdateNotice'
 import { checkForUpdateNow } from './components/updateCheck'
 import type { UpdateChannel } from '../../shared/update'
+import type { UsageState } from '../../shared/usage'
 import Tooltip from './components/Tooltip'
 import SidebarPreview from './components/SidebarPreview'
 import { useSidebarPreview } from './components/useSidebarPreview'
@@ -505,6 +506,41 @@ function App(): React.JSX.Element {
     }
     setChannel(c)
     window.api.setUpdateChannel(c).then(checkForUpdateNow, () => {})
+  }
+  // conteggio d'uso dichiarato: al primo avvio un messaggio ne spiega lo scopo e lo si può spegnere
+  const [usage, setUsageState] = useState<UsageState | null>(null)
+  const usageStarted = useRef(false)
+  useEffect(() => {
+    if (usageStarted.current) return
+    usageStarted.current = true
+    window.api.usageStatus().then(
+      async (s) => {
+        if (!s) return
+        setUsageState(s)
+        if (!s.asked) {
+          // chiudere la finestra senza scegliere non decide nulla: niente conteggio, la si rivede
+          // al prossimo avvio
+          const answer = await askChoice({
+            title: t('usage.title'),
+            message: t('usage.message'),
+            ok: t('usage.ok'),
+            alt: t('usage.off'),
+            cancel: null
+          })
+          if (answer === 'cancel') return
+          const on = answer === 'ok'
+          await window.api.setUsage(on)
+          setUsageState({ enabled: on, asked: true })
+          if (!on) return
+        } else if (!s.enabled) return
+        await window.api.countUsage(lang)
+      },
+      () => {}
+    )
+  }, [t, lang])
+  const changeUsage = (enabled: boolean): void => {
+    setUsageState({ enabled, asked: true })
+    window.api.setUsage(enabled).catch(() => {})
   }
   const [theme, setTheme] = useState(loadTheme)
   const lengthUnit = useLengthUnit()
@@ -4439,6 +4475,22 @@ function App(): React.JSX.Element {
                 >
                   <option value="stable">{t('app.channel.stable')}</option>
                   <option value="beta">{t('app.channel.beta')}</option>
+                </select>
+              </>
+            )}
+            {usage && (
+              <>
+                <label className="muted" htmlFor="ui-usage" title={t('app.usageHint')}>
+                  {t('app.usage')}
+                </label>
+                <select
+                  id="ui-usage"
+                  value={usage.enabled ? 'on' : 'off'}
+                  title={t('app.usageHint')}
+                  onChange={(e) => changeUsage(e.target.value === 'on')}
+                >
+                  <option value="on">{t('app.usage.on')}</option>
+                  <option value="off">{t('app.usage.off')}</option>
                 </select>
               </>
             )}

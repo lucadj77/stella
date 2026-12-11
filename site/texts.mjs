@@ -300,9 +300,9 @@ export const texts = {
         [
           'Privacy',
           [
-            'Stella tiene i progetti sul tuo computer e non ha account. Non manda informazioni ad altri sistemi in rete se non lo chiedi tu, con una sola eccezione: all’avvio chiede a GitHub (api.github.com) se esiste una versione più recente. La richiesta non contiene dati dei progetti né identificativi; GitHub vede l’indirizzo IP, come per qualsiasi pagina web.',
+            'Stella tiene i progetti sul tuo computer e non ha account. Non manda informazioni ad altri sistemi in rete se non lo chiedi tu, con due eccezioni: all’avvio chiede a GitHub (api.github.com) se esiste una versione più recente e, una volta al giorno, manda a GoatCounter il conteggio d’uso descritto più sotto. Nessuna delle due richieste contiene dati dei progetti né identificativi; i due servizi vedono l’indirizzo IP, come per qualsiasi pagina web.',
             'Solo quando lo chiedi tu, Stella contatta: GitHub per scaricare un aggiornamento o il file della skill degli strumenti IA; Google Fonts, game-icons.net, Iconify e npm per cercare e scaricare font e icone; YouTube, aperto nel browser, per i video tutorial; Cloudflare per le partite in rete, dove lo stato della partita passa da Cloudflare per arrivare agli altri giocatori.',
-            'Stella non raccoglie statistiche d’uso. Il sito conta le visite con GoatCounter, senza cookie.'
+            'Il conteggio d’uso manda tre eventi: la versione di Stella, il sistema (Mac, Windows o Linux) e la lingua dell’interfaccia. Serve a sapere quante persone usano Stella e in quali lingue tradurla. Al primo avvio un messaggio lo spiega e permette di spegnerlo; si spegne anche in ⚙ › Conteggio d’uso. GoatCounter non usa cookie e non conserva l’indirizzo IP. Anche il sito conta le visite con GoatCounter.'
           ]
         ],
         [
@@ -621,9 +621,9 @@ export const texts = {
         [
           'Privacy',
           [
-            'Stella keeps your projects on your computer and has no accounts. It does not send information to other networked systems unless you ask for it, with one exception: when it starts, it asks GitHub (api.github.com) whether a newer version exists. The request carries no project data and no identifiers; GitHub sees your IP address, as with any web page.',
+            'Stella keeps your projects on your computer and has no accounts. It does not send information to other networked systems unless you ask for it, with two exceptions: when it starts, it asks GitHub (api.github.com) whether a newer version exists and, once a day, it sends GoatCounter the usage count described below. Neither request carries project data or identifiers; both services see your IP address, as with any web page.',
             'Only when you ask for it, Stella contacts: GitHub, to download an update or the AI tools skill file; Google Fonts, game-icons.net, Iconify and npm, to search and download fonts and icons; YouTube, opened in your browser, for the video tutorials; Cloudflare, for online games, where the game state goes through Cloudflare to reach the other players.',
-            'Stella collects no usage statistics. The website counts visits with GoatCounter, without cookies.'
+            'The usage count sends three events: the Stella version, the system (Mac, Windows or Linux) and the interface language. It tells how many people use Stella and which languages to translate it into. On first launch a message explains it and lets you turn it off; you can also turn it off in ⚙ › Usage count. GoatCounter uses no cookies and does not keep the IP address. The website counts visits with GoatCounter too.'
           ]
         ],
         [

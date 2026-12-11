@@ -58,6 +58,7 @@ import {
   updateChannel,
   updateMode
 } from './updater'
+import { countUsage, setUsage, usageStatus } from './usage'
 import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
@@ -1021,6 +1022,10 @@ function registerIpc(): void {
     setUpdateChannel(channel === 'beta' ? 'beta' : 'stable')
   )
   ipcMain.handle('update:mode', () => updateMode())
+  // conteggio d'uso dichiarato al primo avvio, spegnibile da ⚙
+  ipcMain.handle('usage:status', () => usageStatus())
+  ipcMain.handle('usage:set', (_, enabled: unknown) => setUsage(enabled === true))
+  ipcMain.handle('usage:count', (_, lang: unknown) => countUsage(String(lang)))
   ipcMain.handle('update:install', (e, version: string) => installUpdate(version, e.sender))
   ipcMain.handle('ai:download-skill', (_, kind?: SkillKind) => skillText(skillKind(kind)))
   ipcMain.handle('ai:save-skill', async (_, folder: string, text: string, kind?: SkillKind) => {

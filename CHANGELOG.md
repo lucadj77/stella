@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.1-beta.3
+
+### English
+
+#### New
+
+- **Usage count, stated openly.** Once a day, when it starts, Stella sends GoatCounter an anonymous count with its version, the system (Mac, Windows or Linux) and the interface language: no names, no projects, nothing that identifies you. On first launch a message explains why (to know how many people use Stella and which languages to translate it into) and lets you turn it off; you can also turn it off in ⚙ › Usage count. The browser version does not count.
+
+### Italiano
+
+#### Novità
+
+- **Conteggio d'uso, dichiarato.** Una volta al giorno, all'avvio, Stella manda a GoatCounter un conteggio anonimo con la versione, il sistema (Mac, Windows o Linux) e la lingua dell'interfaccia: niente nomi, niente progetti, nulla che ti identifichi. Al primo avvio un messaggio ne spiega lo scopo (sapere quante persone usano Stella e in quali lingue tradurla) e permette di spegnerlo; si spegne anche da ⚙ › Conteggio d'uso. La versione nel browser non conta.
+
 ## 1.16.1-beta.2
 
 ### English
