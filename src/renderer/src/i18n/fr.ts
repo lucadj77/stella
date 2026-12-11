@@ -267,6 +267,11 @@ export const fr: Record<MessageKey, string> = {
     "Une fois par jour, au démarrage, Stella envoie à GoatCounter sa version, votre système et la langue de l'interface, sans rien qui vous identifie",
   'app.usage.on': 'Activé',
   'app.usage.off': 'Désactivé',
+  'app.tour': 'Visite guidée',
+  'app.tourHint':
+    'Activée : la visite est proposée à nouveau sur l’écran d’accueil et démarre à la première ouverture d’un projet. Désactivée : elle n’est plus proposée. Aide › Refaire la visite guidée la lance à tout moment.',
+  'app.tour.on': 'Activée',
+  'app.tour.off': 'Désactivée',
   'usage.title': "Stella compte combien de personnes l'utilisent",
   'usage.message':
     "Une fois par jour, au démarrage, Stella envoie un comptage anonyme avec sa version, votre système (Mac, Windows ou Linux) et la langue de l'interface. Rien d'autre : pas de noms, pas de projets, rien qui vous identifie. Le comptage va à GoatCounter, un service de statistiques sans cookies qui ne conserve pas votre adresse réseau. Il indique à l'auteur combien de personnes utilisent Stella et dans quelles langues la traduire. Vous pouvez le désactiver maintenant, ou plus tard dans ⚙.",

@@ -4526,6 +4526,18 @@ function App(): React.JSX.Element {
                 </select>
               </>
             )}
+            <label className="muted" htmlFor="ui-tour" title={t('app.tourHint')}>
+              {t('app.tour')}
+            </label>
+            <select
+              id="ui-tour"
+              value={tourState === 'ask' || tourState === 'project' ? 'on' : 'off'}
+              title={t('app.tourHint')}
+              onChange={(e) => changeTourState(e.target.value === 'on' ? 'ask' : 'off')}
+            >
+              <option value="on">{t('app.tour.on')}</option>
+              <option value="off">{t('app.tour.off')}</option>
+            </select>
             <label className="muted" htmlFor="ui-language">
               {t('app.language')}
             </label>
