@@ -80,9 +80,11 @@ import {
   playtestJsonl,
   playtestMarkdown,
   playtestName,
+  tableRecordFromJsonl,
   type PlaytestActionKind,
   type PlaytestRecord
 } from '../../../shared/playtest'
+import { diffData, type DataChanges, type PlaytestData } from '../../../shared/playtestData'
 import {
   Fragment,
   memo,
@@ -3408,6 +3410,38 @@ export default function TableView({
     const hands: Record<string, string[]> = {}
     for (const p of state.pieces)
       if (p.zone?.startsWith('hand:')) (hands[zoneName(p.zone)] ??= []).push(what(p))
+    // i dati dei set usati, e che cosa è cambiato dalla partita precedente dello stesso tavolo
+    const used = new Set(
+      [
+        ...(start?.pieces ?? []).flatMap((p) => p.cards),
+        ...actions.flatMap((a) => (a.type === 'spawn' ? a.piece.cards : []))
+      ].map((c) => c.set)
+    )
+    const data: PlaytestData = {}
+    for (const name of used) {
+      const d = project.sets.find((x) => x.name === name)?.data
+      if (!d) continue
+      const cs = catalog.sets.find((x) => x.name === name)
+      data[name] = {
+        headers: d.headers,
+        rows: d.rows,
+        names: d.rows.map((_, i) => cs?.rows[i]?.name ?? '')
+      }
+    }
+    const tableBase = sourceName(source)
+    let dataChanges: DataChanges | undefined
+    try {
+      const prev = (await window.api.readPlaytestLogs())
+        .map((l) => ({ name: l.name, r: tableRecordFromJsonl(l.text) }))
+        .filter(
+          (x): x is { name: string; r: PlaytestRecord & { data: PlaytestData } } =>
+            !!x.r?.data && x.r.tableBase === tableBase && x.r.started < actions[0].at
+        )
+        .sort((x, y) => y.r.started.localeCompare(x.r.started))[0]
+      if (prev) dataChanges = diffData(prev.r.data, data, prev.name)
+    } catch {
+      // senza i log di prima il riassunto non dice che cosa è cambiato
+    }
     const now = new Date().toISOString()
     const record: PlaytestRecord = {
       game: project.file.name,
@@ -3429,6 +3463,9 @@ export default function TableView({
       colors: Object.fromEntries(
         Array.from({ length: players }, (_, n) => [seatName(n), seatColor(n)])
       ),
+      tableBase,
+      data,
+      ...(dataChanges ? { dataChanges } : {}),
       ...(questions.length && answeredBySeat.size
         ? {
             feedback: {

@@ -5,6 +5,7 @@
 
 import { safeName } from './export'
 import { cubeFaces, DIE_ROWS, isCubeDie, type DieType } from './model/dice'
+import { changesMarkdown, type DataChanges, type PlaytestData } from './playtestData'
 
 /** Cartella del progetto con i playtest registrati */
 export const PLAYTEST_DIR = 'playtest'
@@ -775,6 +776,12 @@ export interface PlaytestRecord {
   scores?: PlaytestScores
   /** Tavolo di Stella: le domande di fine partita e le risposte di chi le ha date */
   feedback?: PlaytestFeedback
+  /** Tavolo di Stella: il nome del tavolo senza varianti, per ritrovare le sue partite */
+  tableBase?: string
+  /** Tavolo di Stella: le righe dei set usati, com'erano durante la partita */
+  data?: PlaytestData
+  /** Tavolo di Stella: che cosa è cambiato nei dati dalla partita precedente dello stesso tavolo */
+  dataChanges?: DataChanges
 }
 
 /** Una domanda di fine partita, come nel tavolo (`question`) */
@@ -899,7 +906,10 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     ...(r.colors ? { colors: r.colors } : {}),
     ...(r.table ? { hands: r.hands } : {}),
     ...(r.scores ? { scores: r.scores } : {}),
-    ...(r.feedback ? { feedback: r.feedback } : {})
+    ...(r.feedback ? { feedback: r.feedback } : {}),
+    ...(r.tableBase ? { tableBase: r.tableBase } : {}),
+    ...(r.dataChanges ? { dataChanges: r.dataChanges } : {}),
+    ...(r.data ? { data: r.data } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
   return [head, ...r.actions, end].map((x) => JSON.stringify(x)).join('\n') + '\n'
@@ -933,7 +943,10 @@ export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
     table: head.table.slice('Stella: '.length),
     ...(head.colors ? { colors: head.colors as Record<string, string> } : {}),
     ...(head.scores ? { scores: head.scores as PlaytestScores } : {}),
-    ...(head.feedback ? { feedback: head.feedback as PlaytestFeedback } : {})
+    ...(head.feedback ? { feedback: head.feedback as PlaytestFeedback } : {}),
+    ...(typeof head.tableBase === 'string' ? { tableBase: head.tableBase } : {}),
+    ...(head.data ? { data: head.data as PlaytestData } : {}),
+    ...(head.dataChanges ? { dataChanges: head.dataChanges as DataChanges } : {})
   }
 }
 
@@ -1037,6 +1050,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push(`| ${T.total} | ${sc.totals.join(' | ')} |`, '')
   }
   if (r.feedback?.answers.length) L.push(...feedbackLines(r.feedback, T))
+  if (r.dataChanges) L.push(...changesMarkdown(r.dataChanges, lang))
   const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
   if (notes.length) {
     L.push(`## ${T.notes}`, '')

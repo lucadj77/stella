@@ -1440,6 +1440,8 @@ Il menu **Partita** ha **Nuova partita**, **Apri partita…**, **Salva partita**
 
 **Domande di fine partita.** Nella scheda **Domande** di **Prepara il tavolo** (gruppo **Regole**) scrivi poche domande per chi prova il gioco: una scala (di base da 1 a 5), una scelta fra due o più risposte o un testo libero. Con delle domande, **Fine test** apre prima il modulo: ogni giocatore risponde dal suo posto (in rete ognuno sul suo schermo, e chi manca si vede nella finestra), poi **Scrivi il riassunto** chiude il test. Il pulsante **Domande** sopra il tavolo apre il modulo in qualsiasi momento, e una risposta data di nuovo sostituisce la precedente. Nel riassunto le risposte sono una tabella, con una colonna per giocatore e la media delle scale.
 
+**Cambi ai dati.** Ogni playtest del tavolo salva nel suo log le righe dei set usati, com'erano durante la partita. Il riassunto ha la sezione **Cambi ai dati dalla partita precedente**: confronta con l'ultimo playtest dello stesso tavolo ed elenca le carte cambiate (colonna per colonna, con il valore di prima e quello nuovo), aggiunte o tolte, anche se nel foglio hai spostato le righe. Così si vede quale modifica ha preceduto quale partita.
+
 ### 13.8 Giocare in rete
 
 **Gioca in rete** nella barra in alto apre il tavolo a giocatori su altri computer, tablet o telefoni: non serve Stella né un account, basta un browser e un link. Solo l'app desktop può aprire un tavolo in rete; il tuo computer fa girare la partita e deve restare acceso, con Stella aperta, fino alla fine.

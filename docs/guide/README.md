@@ -1440,6 +1440,8 @@ The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl
 
 **End-of-game questions.** In the **Questions** tab of **Prepare the table** (**Rules** group) write a few questions for the people testing the game: a scale (1 to 5 by default), a choice between two or more answers, or free text. With questions, **End test** opens the form first: each player answers from their own seat (online, each on their own screen, and the window shows who is missing), then **Write the summary** ends the test. The **Questions** button above the table opens the form at any time, and answering again replaces the earlier answers. In the summary the answers are a table, with one column per player and the mean of the scales.
 
+**Data changes.** Every playtest of the table saves in its log the rows of the sets used, as they were during the game. The summary has the **Data changes since the previous game** section: it compares with the latest playtest of the same table and lists the cards changed (column by column, with the old and the new value), added or removed, even if you moved the rows in the sheet. This shows which change came before which game.
+
 ### 13.8 Playing online
 
 **Play online** in the top bar opens the table to players on other computers, tablets or phones: they need no Stella and no account, just a browser and a link. Only the desktop app can open a table online; your computer runs the game and must stay on, with Stella open, until the end.
