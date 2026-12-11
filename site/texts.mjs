@@ -1176,8 +1176,8 @@ export const videos = [
   },
   {
     n: 44,
-    it: 'Wunderkammer (1 di 4): una carta professionale, passo per passo',
-    en: 'Wunderkammer (1 of 4): a professional card, step by step',
+    it: 'Un esempio di gioco completo (1 di 4): una carta professionale, passo per passo',
+    en: 'An example of a complete game (1 of 4): a professional card, step by step',
     about: {
       it: 'Il lavoro preparatorio e il template della carta reperto: cornice, colori e icone per famiglia, testo e illustrazione.',
       en: 'The groundwork and the specimen card template: frame, colours and icons per family, text and illustration.'
@@ -1187,8 +1187,8 @@ export const videos = [
   },
   {
     n: 45,
-    it: 'Wunderkammer (2 di 4): il set di carte',
-    en: 'Wunderkammer (2 of 4): the card set',
+    it: 'Un esempio di gioco completo (2 di 4): il set di carte',
+    en: 'An example of a complete game (2 of 4): the card set',
     about: {
       it: 'Le prime carte scritte a mano nel modulo, poi le altre importate da un foglio di calcolo.',
       en: 'The first cards written by hand in the form, then the others imported from a spreadsheet.'
@@ -1198,8 +1198,8 @@ export const videos = [
   },
   {
     n: 46,
-    it: 'Wunderkammer (3 di 4): mecenati, sale, gettoni e dado',
-    en: 'Wunderkammer (3 of 4): patrons, rooms, tokens and die',
+    it: 'Un esempio di gioco completo (3 di 4): mecenati, sale, gettoni e dado',
+    en: 'An example of a complete game (3 of 4): patrons, rooms, tokens and die',
     about: {
       it: 'Un template derivato per i mecenati, le tessere delle sale, i gettoni creati con Genera e un dado con le facce delle famiglie.',
       en: 'A derived template for the patrons, the room tiles, tokens made with Generate and a die with the family faces.'
@@ -1209,8 +1209,8 @@ export const videos = [
   },
   {
     n: 47,
-    it: 'Wunderkammer (4 di 4): il tabellone e la stampa',
-    en: 'Wunderkammer (4 of 4): the board and printing',
+    it: 'Un esempio di gioco completo (4 di 4): il tabellone e la stampa',
+    en: 'An example of a complete game (4 of 4): the board and printing',
     about: {
       it: 'Il tabellone A3 con il percorso dei punti numerato da solo, poi l’esportazione fronte-retro per stampare a casa.',
       en: 'The A3 board with a self-numbering score track, then the double-sided export for printing at home.'
