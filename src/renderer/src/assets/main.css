@@ -14033,3 +14033,9 @@ body:has(.table-view) #root > * {
   border-radius: 4px;
   background: var(--bg-soft, rgba(127, 127, 127, 0.08));
 }
+
+/* il tipo di riempimento (Colore, Sfumatura…) si legge intero anche nelle lingue con parole lunghe */
+select.fill-mode {
+  flex: none;
+  min-width: 6.5em;
+}

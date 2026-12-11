@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Interface in French, Spanish and German.** Choose the language in ⚙ › Interface language; on a system in one of these languages Stella starts in it. The guide and the videos stay in English. On Windows and Linux the shortcuts use the local key names (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
+
+### Italiano
+
+#### Novità
+
+- **Interfaccia in francese, spagnolo e tedesco.** Si sceglie la lingua in ⚙ › Lingua dell'interfaccia; su un sistema in una di queste lingue Stella parte in quella. Guida e video restano in inglese. Su Windows e Linux le scorciatoie usano i nomi locali dei tasti (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
+
 ## 1.16.1-beta.3
 
 ### English

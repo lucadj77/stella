@@ -5467,7 +5467,7 @@ function SetView({
   onEndCompare(): void
 }): React.JSX.Element {
   const { t, lang } = useI18n()
-  const comma = lang === 'it'
+  const comma = lang !== 'en'
   const [selection, setSelection] = useState<number[]>(() =>
     initialRow !== undefined && initialRow < (set.data?.rows.length ?? 0) ? [initialRow] : [0]
   )

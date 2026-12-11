@@ -116,7 +116,7 @@ export default function StatsPanel(props: Props): React.JSX.Element {
     }
     const amounts = hasAmount && copies ? rowAmounts(sheet, rows) : rows.map(() => 1)
     const withNumeric = fields.map((f) => ({ ...f, numeric: isNumeric(values(f.name).values) }))
-    const comma = lang === 'it'
+    const comma = lang !== 'en'
     const num = (n: number): string => {
       const r = Math.round(n * 100) / 100
       const s = String(r)
