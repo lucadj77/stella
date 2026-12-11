@@ -89,7 +89,7 @@ export default function BackupDialog({
   }
 
   return (
-    <Dialog title={t('backup.title')} onClose={onClose}>
+    <Dialog title={t('backup.title')} onClose={onClose} videos="backup">
       <div className="backup-dialog">
         <p className="backup-intro">{t('backup.intro')}</p>
         {error && <div className="banner error">{t(error)}</div>}

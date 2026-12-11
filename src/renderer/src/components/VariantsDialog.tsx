@@ -238,7 +238,12 @@ export default function VariantsDialog({
   )
 
   return (
-    <Dialog title={t('variants.title', { name: base.name })} onClose={onClose} guide="variants">
+    <Dialog
+      title={t('variants.title', { name: base.name })}
+      onClose={onClose}
+      guide="variants"
+      videos="variants"
+    >
       <div className="variants-dialog">
         <p className="small muted">{t('variants.intro')}</p>
         <div

@@ -33,7 +33,7 @@ export default function BoxDialog({
   const mm = 3.78
 
   return (
-    <Dialog title={t('documents.box')} onClose={onClose}>
+    <Dialog title={t('documents.box')} onClose={onClose} videos="box">
       <div className="dialog-form box-dialog">
         <div
           className="box-dialog-sample"

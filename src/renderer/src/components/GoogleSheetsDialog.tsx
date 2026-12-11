@@ -57,7 +57,7 @@ export default function GoogleSheetsDialog({
     .map((sheet) => ({ set: targets[sheet.name], sheet }))
 
   return (
-    <Dialog title={t('gsheets.title')} onClose={onClose}>
+    <Dialog title={t('gsheets.title')} onClose={onClose} videos="importSheet">
       <div className="dialog-form gsheets-dialog">
         <p className="muted small">{t('gsheets.hint')}</p>
         <label>

@@ -46,7 +46,7 @@ export default function DocumentExportDialog({
   const printed = (kind: DocExportKind): boolean => window.api.isWeb && kind === 'pdf'
   const file = (kind: DocExportKind): string => (kind === 'md' ? `${name}.md` : `${name}.${kind}`)
   return (
-    <Dialog title={t('documents.export')} onClose={onClose}>
+    <Dialog title={t('documents.export')} onClose={onClose} videos="docExport">
       <div className="dialog-form document-export">
         {problems > 0 && <p className="muted">{t('documents.exportProblems', { n: problems })}</p>}
         <div className="document-export-kinds">

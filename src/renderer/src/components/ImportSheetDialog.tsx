@@ -58,7 +58,7 @@ export default function ImportSheetDialog({
       : list.join(', ')
 
   return (
-    <Dialog title={t('import.title')} onClose={onClose}>
+    <Dialog title={t('import.title')} onClose={onClose} videos="importSheet">
       <div className="dialog-form import-sheet">
         <p className="muted small">{t('import.hint')}</p>
         <div className="import-file">

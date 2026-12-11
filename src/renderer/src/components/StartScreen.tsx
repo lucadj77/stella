@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import type { RecentProject } from '../../../shared/api'
 import { projectFolderName } from '../../../shared/model/projectName'
 import { isPrerelease } from '../../../shared/update'
-import { DISCORD_URL, DONATE_URL, siteUrl, tutorialsUrl, videoUrl } from '../../../shared/donate'
+import { DISCORD_URL, DONATE_URL, siteUrl, tutorialsUrl } from '../../../shared/donate'
+import { videoStartUrl } from '../../../shared/videoSpots'
+import { useScreenVideos } from '../videoScreen'
 import { guideLink } from '../guideLinks'
 import { messageFromError, type Message } from '../../../shared/messages'
 import { Dialog } from '../editor/dialogs'
@@ -52,6 +54,7 @@ export default function StartScreen({
   onHelp(): void
 }): React.JSX.Element {
   const { t, lang } = useI18n()
+  useScreenVideos('start')
   const [recent, setRecent] = useState<RecentProject[] | null>(null)
   const [creating, setCreating] = useState(false)
   const [version, setVersion] = useState<string | null>(null)
@@ -251,7 +254,7 @@ export default function StartScreen({
         {!firstRun && recent !== null && (
           <p className="start-learn muted">
             {t('welcome.learnShort')}{' '}
-            <a href={videoUrl('overview', lang)} target="_blank" rel="noreferrer">
+            <a href={videoStartUrl(1, lang)} target="_blank" rel="noreferrer">
               {t('welcome.overviewVideo')}
             </a>
             {' · '}
@@ -415,7 +418,7 @@ function Welcome({
         </li>
       </ol>
       <p className="welcome-links">
-        <a href={videoUrl('overview', lang)} target="_blank" rel="noreferrer">
+        <a href={videoStartUrl(1, lang)} target="_blank" rel="noreferrer">
           {t('welcome.overviewVideo')}
         </a>
         <a href={tutorialsUrl(lang)} target="_blank" rel="noreferrer">
@@ -483,7 +486,7 @@ function NewProjectDialog({
   }
 
   return (
-    <Dialog title={t('newProject.title')} onClose={onClose}>
+    <Dialog title={t('newProject.title')} onClose={onClose} videos="newProject">
       <form
         className="dialog-form new-project"
         onSubmit={(e) => {

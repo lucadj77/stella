@@ -67,7 +67,7 @@ export default function PlaytestDialog({
 
   const found = check?.sets.reduce((n, s) => n + s.count, 0) ?? 0
   return (
-    <Dialog title={t('playtest.title')} onClose={onClose}>
+    <Dialog title={t('playtest.title')} onClose={onClose} videos="playtest">
       <div className="playtest-check">
         {busy && !check && !error && <p className="muted">{t('playtest.checking')}</p>}
         {error && <p className="playtest-bad">✗ {t(error)}</p>}

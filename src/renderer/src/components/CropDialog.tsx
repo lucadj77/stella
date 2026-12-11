@@ -143,7 +143,7 @@ export default function CropDialog({
   )
 
   return (
-    <Dialog title={t('crop.title')} onClose={onClose}>
+    <Dialog title={t('crop.title')} onClose={onClose} videos="crop">
       <div className="crop-dialog">
         <div
           className="crop-area"

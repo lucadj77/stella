@@ -21,20 +21,6 @@ export const guideImageUrl = (lang: string, src: string, ref = 'main'): string =
 /** I video tutorial sul sito, nella sezione con l'elenco */
 export const tutorialsUrl = (lang: string): string => `${siteUrl(lang)}#tutorial`
 
-/** I primi due video, per chi comincia: la panoramica e il primo componente da zero */
-export const FIRST_VIDEOS = {
-  overview: {
-    it: 'https://www.youtube.com/watch?v=GYwoJcKFGSg',
-    en: 'https://www.youtube.com/watch?v=qe6E6msuJDw'
-  },
-  firstComponent: {
-    it: 'https://www.youtube.com/watch?v=l7tMw_gYE7k',
-    en: 'https://www.youtube.com/watch?v=dIXdNuigAnY'
-  }
-} as const
-export const videoUrl = (v: keyof typeof FIRST_VIDEOS, lang: string): string =>
-  lang === 'it' ? FIRST_VIDEOS[v].it : FIRST_VIDEOS[v].en
-
 /** Capitoli della guida, con l'ancora che GitHub dà al titolo in ciascuna lingua */
 const GUIDE_SECTIONS = {
   concepts: { it: '1-concetti-di-base', en: '1-basic-concepts' },

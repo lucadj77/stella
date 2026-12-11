@@ -312,6 +312,9 @@ export const it: Record<MessageKey, string> = {
   'dialog.cancel': 'Annulla',
   'dialog.ok': 'OK',
   'dialog.guide': 'Apri questo argomento nella guida',
+  'video.open': 'Video tutorial',
+  'video.forScreen': 'Video per questa schermata',
+  'video.all': 'Tutti i video tutorial sul sito',
   'editor.templateProperties': 'Template',
   'editor.noSelectionHint':
     'Seleziona un livello sul componente o nel pannello livelli per modificarlo. Alt+clic prende il livello che sta sotto.',

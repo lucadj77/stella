@@ -12,6 +12,7 @@ import Resizer from './Resizer'
 import { usePanelWidth } from './usePanelWidth'
 import { useFloatingPanel } from './useFloatingPanel'
 import Menu from './Menu'
+import { useScreenVideos } from '../videoScreen'
 import {
   DiceTab,
   DrawTab,
@@ -177,6 +178,7 @@ export default function StatsPanel(props: Props): React.JSX.Element {
   // un set di dadi non ha la pesca, uno di carte non ha i dadi
   const shown: StatsTabId =
     tab === 'draw' && isDie ? 'dice' : tab === 'dice' && !isDie ? 'draw' : tab
+  useScreenVideos(['stats', `stats.${shown}`], 1)
 
   const common = { ctx, onTable, filter: props.filter, onFilter: props.onFilter }
 

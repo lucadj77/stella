@@ -44,7 +44,11 @@ export default function ImportPackageDialog({
     )
 
   return (
-    <Dialog title={t('package.importTitle', { name: m.name || opened.file })} onClose={onClose}>
+    <Dialog
+      title={t('package.importTitle', { name: m.name || opened.file })}
+      onClose={onClose}
+      videos="importPackage"
+    >
       <div className="dialog-form package-dialog">
         <dl className="package-summary">
           {summary

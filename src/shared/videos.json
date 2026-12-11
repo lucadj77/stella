@@ -1,0 +1,1315 @@
+{
+  "videos": [
+    {
+      "n": 1,
+      "title": {"it":"Panoramica delle funzioni di base","en":"An overview of the basic functions"},
+      "id": {"it":"GYwoJcKFGSg","en":"qe6E6msuJDw"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [36,"La barra laterale"],
+          [70,"Le carte del set"],
+          [117,"Il template"],
+          [151,"Esportare"],
+          [196,"I documenti"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [36,"The sidebar"],
+          [69,"The cards of a set"],
+          [113,"The template"],
+          [145,"Exporting"],
+          [187,"Documents"]
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "title": {"it":"Il tuo primo componente da zero","en":"Your first component from scratch"},
+      "id": {"it":"l7tMw_gYE7k","en":"dIXdNuigAnY"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [81,"Il nome"],
+          [121,"L'immagine"],
+          [253,"Il testo, con le icone"],
+          [296,"I livelli"],
+          [351,"Il colore, con una formula"],
+          [382,"Le carte"],
+          [496,"Il PDF per la stampa"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [76,"The name"],
+          [116,"The image"],
+          [245,"The text, with icons"],
+          [288,"The layers"],
+          [341,"The color, with a formula"],
+          [372,"The cards"],
+          [489,"The PDF for printing"]
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "title": {"it":"Da Stella a Tabletop Simulator","en":"From Stella to Tabletop Simulator"},
+      "id": {"it":"73utF9RZoKU","en":"k01RVCPnH1s"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [58,"L'esportazione"],
+          [137,"In Tabletop Simulator"],
+          [270,"Le immagini nello Steam Cloud"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [54,"The export"],
+          [124,"In Tabletop Simulator"],
+          [257,"The images in the Steam Cloud"]
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "title": {"it":"Testo, icone, stili e formule","en":"Text, icons, styles and formulas"},
+      "id": {"it":"2I0ABob4DoQ","en":"SKoi6EaFY6k"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [32,"Il testo formattato"],
+          [120,"Le icone e le variabili"],
+          [162,"Gli stili"],
+          [191,"Le formule"],
+          [295,"Tutto a portata di mano: F1"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [32,"Formatted text"],
+          [120,"Icons and variables"],
+          [164,"Styles"],
+          [194,"Formulas"],
+          [300,"Everything at hand: F1"]
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "title": {"it":"Il regolamento e gli altri documenti","en":"The rulebook and other documents"},
+      "id": {"it":"DT5c1bqGnFk","en":"OANiGw-J0MQ"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [36,"Il testo"],
+          [66,"Le carte del gioco"],
+          [93,"Il testo accanto"],
+          [162,"Tabelle e riquadri"],
+          [236,"L'anatomia della carta"],
+          [276,"Lo schema del tavolo"],
+          [317,"Pagina ed esportazione"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [35,"The text"],
+          [65,"The game cards"],
+          [92,"Text beside"],
+          [160,"Tables and boxes"],
+          [231,"The card anatomy"],
+          [267,"The table setup"],
+          [307,"Page and export"]
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "title": {"it":"Stella con un agente IA","en":"Stella with an AI agent"},
+      "id": {"it":"ymvGmxgpxgA","en":"7EylDX9GKOU"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [14,"Gli strumenti IA di Stella"],
+          [47,"Installare la skill"],
+          [63,"Chiedere a parole"],
+          [92,"Controllare il lavoro"],
+          [127,"Le domande sul gioco"],
+          [175,"I documenti del gioco"],
+          [212,"Stampa e tavolo virtuale"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [14,"Stella's AI tools"],
+          [45,"Installing the skill"],
+          [62,"Asking in plain words"],
+          [91,"Checking the work"],
+          [128,"Questions about the game"],
+          [176,"The game documents"],
+          [209,"Printing and the virtual table"]
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "title": {"it":"Plance, tessere, segnalini e dadi","en":"Boards, tiles, tokens and dice"},
+      "id": {"it":"8wrjo3743w8","en":"uFpBpGkuAYc"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [84,"Una variante: il template derivato"],
+          [237,"Segnalini con una sagoma"],
+          [291,"La plancia"],
+          [318,"Un tracciato del punteggio"],
+          [409,"Il dado"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [82,"A variant: the derived template"],
+          [231,"Tokens with a silhouette"],
+          [283,"The board"],
+          [307,"A score track"],
+          [384,"The die"]
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "title": {"it":"Le griglie: caselle, numeri e regole","en":"Grids: cells, numbers and rules"},
+      "id": {"it":"uJCO9J_bdLI","en":"TtTKJ9p3pxA"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [29,"1 · La griglia"],
+          [130,"2 · La misura delle caselle"],
+          [162,"3 · I numeri"],
+          [235,"4 · Un'icona nel contenuto"],
+          [289,"5 · Le regole delle caselle"],
+          [438,"6 · Un contenuto diverso per una regola"],
+          [507,"7 · Le formule dietro"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [29,"1 · The grid"],
+          [125,"2 · Cell size"],
+          [155,"3 · The numbers"],
+          [223,"4 · An icon in the content"],
+          [274,"5 · Cell rules"],
+          [418,"6 · Different content for a rule"],
+          [484,"7 · The formulas behind"]
+        ]
+      }
+    },
+    {
+      "n": 9,
+      "title": {"it":"Stampare i componenti","en":"Printing your components"},
+      "id": {"it":"y1hWXNolGC8","en":"lV4Sccgbm0I"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [42,"Le immagini"],
+          [126,"Il PDF da stampare a casa"],
+          [220,"Fronte e retro"],
+          [295,"La plancia su più fogli"],
+          [345,"Per la tipografia"],
+          [457,"I crediti"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [44,"Images"],
+          [126,"The PDF to print at home"],
+          [213,"Front and back"],
+          [285,"The board on several sheets"],
+          [333,"For a print shop"],
+          [440,"Credits"]
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "title": {"it":"I dati dal foglio di calcolo","en":"Data from the spreadsheet"},
+      "id": {"it":"EtS5nl_aKAg","en":"hlKHMJOoNos"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [41,"La tabella"],
+          [113,"Carte nuove"],
+          [206,"Più carte insieme"],
+          [235,"Ordinare e filtrare"],
+          [276,"Statistiche"],
+          [300,"Colonne delle proprietà"],
+          [404,"Il file dei dati in Excel"],
+          [545,"Da un foglio Google"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [39,"The table"],
+          [104,"New cards"],
+          [172,"Several cards at once"],
+          [207,"Sorting and filtering"],
+          [244,"Statistics"],
+          [268,"Property columns"],
+          [370,"The data file in Excel"],
+          [508,"From a Google sheet"]
+        ]
+      }
+    },
+    {
+      "n": 11,
+      "title": {"it":"Immagini, icone e font","en":"Images, icons and fonts"},
+      "id": {"it":"LhgecwJeUWU","en":"Rw60_QDED9Q"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [32,"Le immagini del progetto"],
+          [80,"Un'icona nel testo"],
+          [223,"I font"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [30,"Your project images"],
+          [76,"An icon in the text"],
+          [229,"Fonts"]
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "title": {"it":"Un gioco in più lingue","en":"A game in several languages"},
+      "id": {"it":"1eV4QzH_3XI","en":"gszofbPThzU"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [25,"Aggiungere una lingua"],
+          [79,"Le colonne da tradurre"],
+          [129,"Le carte in inglese"],
+          [156,"Una formula tradotta"],
+          [242,"Il regolamento in inglese"],
+          [299,"Quanto resta da tradurre"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [23,"Adding a language"],
+          [77,"The columns to translate"],
+          [126,"The cards in Italian"],
+          [152,"A translated formula"],
+          [238,"The rulebook in Italian"],
+          [296,"What is left to translate"]
+        ]
+      }
+    },
+    {
+      "n": 13,
+      "title": {"it":"L’assistente formule","en":"The formula assistant"},
+      "id": {"it":"z-LHAFi0z3Y","en":"5Go9c8dgOSc"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [27,"Dove si trova"],
+          [57,"Cosa vuoi fare?"],
+          [157,"Una frase dentro l'altra"],
+          [328,"Un testo con dentro i campi"],
+          [403,"Un'icona ripetuta"],
+          [455,"Ogni N caselle, su una griglia"],
+          [560,"Il filtro del generatore"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [27,"Where to find it"],
+          [57,"What do you want to do?"],
+          [157,"One sentence inside another"],
+          [330,"A text with fields inside"],
+          [404,"A repeated icon"],
+          [455,"Every N cells, on a grid"],
+          [554,"The generator filter"]
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "title": {"it":"Un gioco completo, dall’idea al tavolo","en":"A complete game, from idea to table"},
+      "id": {"it":"hQx902sBZIQ","en":"zRINs94xW4o"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [20,"Il progetto"],
+          [42,"La carta coltura"],
+          [362,"Il colore, con l'assistente formule"],
+          [427,"Il retro"],
+          [504,"Il set delle colture"],
+          [633,"La moneta"],
+          [720,"La plancia"],
+          [862,"Il dado"],
+          [943,"Il regolamento"],
+          [1100,"Stampare"],
+          [1141,"Tabletop Simulator"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [20,"The project"],
+          [42,"The crop card"],
+          [386,"The color, with the formula assistant"],
+          [463,"The back"],
+          [554,"The crop set"],
+          [691,"The coin"],
+          [771,"The board"],
+          [907,"The die"],
+          [983,"The rulebook"],
+          [1132,"Printing"],
+          [1172,"Tabletop Simulator"]
+        ]
+      }
+    },
+    {
+      "n": 15,
+      "title": {"it":"Installare Stella e la versione web","en":"Installing Stella and the web version"},
+      "id": {"it":"Jx6QC7Ucfrw","en":"n_9rcC9e_14"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [32,"Sul Mac"],
+          [69,"Su Windows"],
+          [88,"Su Linux"],
+          [100,"Gli aggiornamenti"],
+          [119,"Senza installare nulla"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [32,"On a Mac"],
+          [69,"On Windows"],
+          [86,"On Linux"],
+          [99,"Updates"],
+          [115,"Without installing anything"]
+        ]
+      }
+    },
+    {
+      "n": 16,
+      "title": {"it":"Generare le carte e dividere un’immagine","en":"Generating cards and splitting an image"},
+      "id": {"it":"tiB1KT81WlE","en":"p46_avMl4dU"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [43,"Genera: due insiemi combinati"],
+          [129,"Aggiorna le carte: i ritratti"],
+          [179,"Più valori sulla stessa carta"],
+          [229,"Limiti e filtro"],
+          [283,"A caso: carte estratte"],
+          [354,"Dividere un'immagine tra le carte"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [42,"Generate: two sets combined"],
+          [125,"Update the cards: the portraits"],
+          [175,"Several values on the same card"],
+          [224,"Limits and filter"],
+          [274,"Random: drawn cards"],
+          [335,"Splitting an image across cards"]
+        ]
+      }
+    },
+    {
+      "n": 17,
+      "title": {"it":"Backup e recupero","en":"Backups and recovery"},
+      "id": {"it":"2fPQwU0LlFg","en":"AeSwGYOWRCs"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [17,"Salvare"],
+          [51,"Annullare"],
+          [93,"I backup"],
+          [149,"Ripristinare un backup"],
+          [212,"Il cestino del progetto"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [17,"Saving"],
+          [52,"Undo"],
+          [93,"Backups"],
+          [149,"Restoring a backup"],
+          [210,"The project trash"]
+        ]
+      }
+    },
+    {
+      "n": 18,
+      "title": {"it":"Lavorare più veloce","en":"Working faster"},
+      "id": {"it":"p1nM-sH1cvE","en":"sdlhIDNbUyg"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [19,"Nell'editor dei template"],
+          [113,"Sulla tela"],
+          [171,"Copiare livelli tra template"],
+          [200,"Nel set"],
+          [274,"Tutte le scorciatoie"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [17,"In the template editor"],
+          [106,"On the canvas"],
+          [154,"Copying layers between templates"],
+          [181,"In the set"],
+          [251,"All the shortcuts"]
+        ]
+      }
+    },
+    {
+      "n": 19,
+      "title": {"it":"Snap point e tag per Tabletop Simulator","en":"Snap points and tags for Tabletop Simulator"},
+      "id": {"it":"nJ9AjWRp_0E","en":"XSceyDoLmw8"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [28,"I tag del template"],
+          [68,"Il livello Snap"],
+          [131,"Uno snap che ruota l'oggetto"],
+          [171,"Lo snap su un livello"],
+          [239,"Uno snap in ogni casella"],
+          [331,"I tag nell'esportazione"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [28,"Template tags"],
+          [68,"The Snap layer"],
+          [132,"A snap that turns the object"],
+          [171,"A snap on a layer"],
+          [237,"A snap in every cell"],
+          [322,"Tags in the export"]
+        ]
+      }
+    },
+    {
+      "n": 20,
+      "title": {"it":"Approfondimento: il testo","en":"Deep dive: text"},
+      "id": {"it":"zLVh4VNaADg","en":"-zQmXMRJBog"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione e progetto"],
+          [28,"1 · Il livello di testo"],
+          [162,"2 · Quando il testo non sta"],
+          [241,"3 · Formattare una parte del testo"],
+          [359,"4 · Quello che Formatta scrive: il markup"],
+          [382,"5 · Markdown"],
+          [460,"6 · Tenere insieme le parole"],
+          [490,"7 · Gli attributi scritti a mano"],
+          [571,"8 · Gli stili"],
+          [731,"9 · Il markup nel foglio, aiuti ed errori"]
+        ],
+        "en": [
+          [0,"Introduction and project"],
+          [25,"1 · The text layer"],
+          [148,"2 · When the text does not fit"],
+          [222,"3 · Formatting part of the text"],
+          [327,"4 · What Format writes: markup"],
+          [349,"5 · Markdown"],
+          [423,"6 · Keeping words together"],
+          [452,"7 · Writing attributes by hand"],
+          [528,"8 · Styles"],
+          [678,"9 · Markup in the sheet, help and errors"]
+        ]
+      }
+    },
+    {
+      "n": 21,
+      "title": {"it":"Approfondimento: icone e variabili","en":"Deep dive: icons and variables"},
+      "id": {"it":"gYUayFjoemo","en":"Sg-ktAAh1Ww"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione e progetto"],
+          [26,"1 · Tre modi di mettere un'icona nel testo"],
+          [105,"2 · La variabile icona, opzione per opzione"],
+          [234,"3 · Gli altri tipi di variabile"],
+          [435,"4 · Icone ripetute"],
+          [496,"5 · Icone nei dati"],
+          [550,"6 · Icone dalle formule"],
+          [648,"7 · Riepilogo"]
+        ],
+        "en": [
+          [0,"Introduction and project"],
+          [26,"1 · Three ways to put an icon in text"],
+          [118,"2 · The icon variable, option by option"],
+          [264,"3 · The other kinds of variable"],
+          [486,"4 · Repeated icons"],
+          [554,"5 · Icons in the data"],
+          [609,"6 · Icons from formulas"],
+          [699,"7 · Summary"]
+        ]
+      }
+    },
+    {
+      "n": 22,
+      "title": {"it":"Approfondimento: due campi, tutta la carta","en":"Deep dive: two fields, the whole card"},
+      "id": {"it":"sOHOWDYIoPk","en":"43E0tSVZQHM"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione e progetto"],
+          [21,"1 · Il problema"],
+          [58,"2 · Il livello Valore"],
+          [138,"3 · Le variabili come tabelle"],
+          [189,"4 · Il luogo"],
+          [272,"5 · Il personaggio"],
+          [331,"6 · L'incrocio"],
+          [437,"7 · Genera tutte le combinazioni"],
+          [533,"8 · Cambiare una regola"]
+        ],
+        "en": [
+          [0,"Introduction and project"],
+          [20,"1 · The problem"],
+          [56,"2 · The Value layer"],
+          [129,"3 · Variables as lookup tables"],
+          [175,"4 · The place"],
+          [246,"5 · The character"],
+          [298,"6 · The pair"],
+          [394,"7 · Generate every combination"],
+          [482,"8 · Changing a rule"]
+        ]
+      }
+    },
+    {
+      "n": 23,
+      "title": {"it":"Approfondimento: le formule","en":"Deep dive: formulas"},
+      "id": {"it":"ipwS6RiEa50","en":"h3hayhBaID0"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [35,"Composizione, calcolo, espressione"],
+          [119,"Confronti e IF"],
+          [240,"Le funzioni sui numeri"],
+          [344,"Le funzioni sul testo"],
+          [416,"PICK e gli elenchi"],
+          [473,"Livelli Valore e colori calcolati"],
+          [586,"Le variabili di sistema"],
+          [669,"Chi vince"],
+          [742,"Le formule nelle griglie"],
+          [846,"Errori e aiuti"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [33,"Composition, calculation, expression"],
+          [119,"Comparisons and IF"],
+          [238,"Number functions"],
+          [340,"Text functions"],
+          [413,"PICK and lists"],
+          [469,"Value layers and computed colors"],
+          [579,"System variables"],
+          [658,"What wins"],
+          [727,"Formulas in grids"],
+          [826,"Errors and help"]
+        ]
+      }
+    },
+    {
+      "n": 24,
+      "title": {"it":"Approfondimento: il tabellone","en":"Deep dive: the game board"},
+      "id": {"it":"I2RtWcY2YWo","en":"_Dvf3MXblf0"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [18,"Il progetto"],
+          [41,"Il percorso sul bordo"],
+          [357,"Le zone dei mazzi"],
+          [511,"La mappa esagonale"],
+          [688,"Lo spazio per le tessere"],
+          [758,"Il resto: titolo, round e legenda"],
+          [1089,"Il retro"],
+          [1179,"La plancia giocatore"],
+          [1342,"La pedina in piedi"],
+          [1393,"La stampa a poster"],
+          [1445,"Provarlo in Tabletop Simulator"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [18,"The project"],
+          [41,"The track around the edge"],
+          [347,"The deck spaces"],
+          [500,"The hex map"],
+          [674,"The tile space"],
+          [740,"The rest: title, rounds and legend"],
+          [1067,"The back"],
+          [1156,"The player board"],
+          [1310,"The standee pawn"],
+          [1358,"Printing as a poster"],
+          [1406,"Trying it in Tabletop Simulator"]
+        ]
+      }
+    },
+    {
+      "n": 25,
+      "title": {"it":"Approfondimento: giocare con il caso","en":"Deep dive: playing with chance"},
+      "id": {"it":"bp4MGWdtzHo","en":"NcbSnlPjj3o"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [19,"Il mazzo"],
+          [94,"Tutto a caso"],
+          [169,"A caso, con le quantità"],
+          [401,"Le caselle vuote"],
+          [523,"Le quantità carta per carta"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [19,"The deck"],
+          [85,"All random"],
+          [161,"At random, with quantities"],
+          [396,"Empty cells"],
+          [520,"Quantities card by card"]
+        ]
+      }
+    },
+    {
+      "n": 26,
+      "title": {"it":"Approfondimento: impaginare un template","en":"Deep dive: laying out a template"},
+      "id": {"it":"9RCQ24GUg3Q","en":"bCB3t14oRGg"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [46,"Misure, unità, guide e griglia"],
+          [193,"Spostare con precisione"],
+          [265,"Allineare e distribuire"],
+          [337,"I gruppi e la maschera"],
+          [551,"Disponi i figli e Ripeti"],
+          [679,"Cambiare formato: Scala i livelli e i vincoli"],
+          [772,"Il retro"],
+          [843,"I template derivati"],
+          [948,"Copiare tra template"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [44,"Sizes, units, guides and grid"],
+          [186,"Moving precisely"],
+          [254,"Align and distribute"],
+          [327,"Groups and masks"],
+          [538,"Arrange children and Repeat"],
+          [663,"Changing format: Scale layers and constraints"],
+          [757,"The back"],
+          [826,"Derived templates"],
+          [931,"Copying between templates"]
+        ]
+      }
+    },
+    {
+      "n": 27,
+      "title": {"it":"Approfondimento: immagini e forme","en":"Deep dive: images and shapes"},
+      "id": {"it":"klhDqqy7_iw","en":"WJUt8pr3BTI"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [41,"L'immagine nel riquadro"],
+          [238,"Ritaglia…"],
+          [329,"Colorazione"],
+          [416,"Regolazioni, contorno e immagini mancanti"],
+          [534,"Le forme"],
+          [723,"I riempimenti"],
+          [773,"La sezione Aspetto"],
+          [926,"Sulla tessera e sui segnalini"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [38,"The image in its frame"],
+          [228,"Crop…"],
+          [317,"Tint"],
+          [399,"Adjustments, stroke and missing images"],
+          [514,"Shapes"],
+          [699,"Fills"],
+          [747,"The Appearance section"],
+          [899,"On the tile and the tokens"]
+        ]
+      }
+    },
+    {
+      "n": 28,
+      "title": {"it":"Approfondimento: le statistiche del set","en":"Deep dive: set statistics"},
+      "id": {"it":"PodvOU8QTGo","en":"LJ0VJqpbHIk"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [18,"Il pannello"],
+          [73,"Valori"],
+          [132,"Filtrare con un clic"],
+          [157,"Incrocio"],
+          [201,"Dispersione"],
+          [231,"Pesca"],
+          [290,"Dadi"],
+          [330,"Testi"],
+          [372,"Panoramica"],
+          [390,"Copia"],
+          [419,"Colori della tabella"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [17,"The panel"],
+          [68,"Values"],
+          [126,"Filter with a click"],
+          [150,"Cross table"],
+          [194,"Scatter"],
+          [222,"Draw"],
+          [282,"Dice"],
+          [322,"Texts"],
+          [364,"Overview"],
+          [382,"Copy"],
+          [436,"Table colors"]
+        ]
+      }
+    },
+    {
+      "n": 29,
+      "title": {"it":"Approfondimento: generare i componenti","en":"Deep dive: generating components"},
+      "id": {"it":"rS9THc4awyM","en":"NH1moTH0Y6o"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [18,"Il set da riempire"],
+          [59,"Tutte le combinazioni"],
+          [197,"Il filtro"],
+          [236,"Copie e giri"],
+          [277,"Da una cartella"],
+          [318,"Aggiungi, Aggiorna, Sostituisci"],
+          [362,"A caso"],
+          [442,"In sequenza"],
+          [531,"Una sequenza sfalsata"],
+          [573,"Il controllo"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [18,"The set to fill"],
+          [59,"Every combination"],
+          [196,"The filter"],
+          [236,"Copies and rounds"],
+          [278,"From a folder"],
+          [318,"Add, Update, Replace"],
+          [361,"Random"],
+          [439,"In sequence"],
+          [528,"An offset sequence"],
+          [569,"The check"]
+        ]
+      }
+    },
+    {
+      "n": 30,
+      "title": {"it":"Approfondimento: variabili con parametri","en":"Deep dive: variables with parameters"},
+      "id": {"it":"vm97xLxhHEw","en":"IeybeY3G3_o"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [27,"Il problema: la stessa frase, numeri diversi"],
+          [71,"Una variabile con un parametro"],
+          [192,"Più parametri, anche di testo"],
+          [292,"Un numero su un'icona"],
+          [411,"Variabili dentro variabili"],
+          [487,"Nel regolamento"],
+          [521,"Errori e consigli"],
+          [566,"Riepilogo"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [25,"The problem: same sentence, different numbers"],
+          [69,"A variable with one parameter"],
+          [188,"More parameters, text too"],
+          [284,"A number on an icon"],
+          [400,"Variables inside variables"],
+          [476,"In the rulebook"],
+          [508,"Mistakes and tips"],
+          [550,"Summary"]
+        ]
+      }
+    },
+    {
+      "n": 31,
+      "title": {"it":"Approfondimento: elenchi e varianti","en":"Deep dive: lists and variants"},
+      "id": {"it":"MKPHaSY_oE8","en":"O0851xdtCok"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [26,"Il problema: scrivere a mano nomi e colori"],
+          [51,"Un elenco di immagini: la cornice"],
+          [104,"Un elenco di colori e uno di testi"],
+          [158,"Ogni carta sceglie la sua voce"],
+          [240,"Tante voci: il menu con la ricerca"],
+          [297,"Le varianti del template"],
+          [401,"Ogni carta sceglie la sua variante"],
+          [450,"Elenco o varianti?"],
+          [467,"Tutto viaggia con il template"],
+          [487,"Riepilogo"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [25,"The problem: typing names and colors"],
+          [49,"A list of images: the frame"],
+          [98,"A list of colors and one of texts"],
+          [152,"Each card picks its choice"],
+          [234,"Many choices: the menu with search"],
+          [292,"Template variants"],
+          [396,"Each card picks its variant"],
+          [443,"List or variants?"],
+          [458,"Everything travels with the template"],
+          [478,"Summary"]
+        ]
+      }
+    },
+    {
+      "n": 32,
+      "title": {"it":"Approfondimento: template derivati o varianti?","en":"Deep dive: derived templates or variants?"},
+      "id": {"it":"sML3oq7CRrQ","en":"4BpaDnG7CiQ"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [20,"Tre squadre, due modi di dare i colori"],
+          [50,"Un template derivato per ogni squadra"],
+          [194,"Un set per squadra, sugli stessi dati"],
+          [287,"Una modifica al base arriva a tutti"],
+          [321,"Un solo mazzo: le varianti"],
+          [454,"Quale scegliere?"],
+          [493,"Altri esempi"],
+          [513,"Riepilogo"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [19,"Three teams, two ways to give them colors"],
+          [48,"A derived template for each team"],
+          [193,"A set for each team, on the same data"],
+          [286,"A change to the base reaches them all"],
+          [320,"A single deck: variants"],
+          [452,"Which one to choose?"],
+          [493,"More examples"],
+          [511,"Summary"]
+        ]
+      }
+    },
+    {
+      "n": 33,
+      "title": {"it":"Approfondimento: gestisci il progetto e le immagini","en":"Deep dive: manage the project and its images"},
+      "id": {"it":"AVGgWvpGRnc","en":"BlM3cMkgkWQ"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [32,"La finestra Gestisci il progetto"],
+          [66,"Set e template: cosa usa cosa"],
+          [113,"Stili e variabili: dove sono usati"],
+          [163,"Le immagini: trovarle"],
+          [228,"Mettere ordine"],
+          [311,"Portare immagini nel progetto"],
+          [406,"Trascinare ovunque"],
+          [473,"I pacchetti"],
+          [526,"Riepilogo"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [31,"The Manage the project window"],
+          [64,"Sets and templates: what uses what"],
+          [113,"Styles and variables: where they are used"],
+          [169,"Images: finding them"],
+          [240,"Tidying up"],
+          [328,"Bringing images into the project"],
+          [430,"Drag and drop anywhere"],
+          [499,"Packages"],
+          [556,"Summary"]
+        ]
+      }
+    },
+    {
+      "n": 34,
+      "title": {"it":"Registrare un playtest su Tabletop Simulator","en":"Recording a playtest on Tabletop Simulator"},
+      "id": {"it":"wp63rUw9DKQ","en":"FJYqhOqZdgg"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [31,"Prima di iniziare"],
+          [60,"Il pulsante Playtest"],
+          [105,"La partita su Tabletop Simulator"],
+          [234,"Fine test e riassunto"],
+          [279,"Dove restano i file"],
+          [300,"Con un agente IA"],
+          [320,"Consigli"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [30,"Before you start"],
+          [58,"The Playtest button"],
+          [103,"The game on Tabletop Simulator"],
+          [232,"End test and the summary"],
+          [273,"Where the files are"],
+          [292,"With an AI agent"],
+          [310,"Tips"]
+        ]
+      }
+    },
+    {
+      "n": 35,
+      "title": {"it":"Il tavolo di gioco in cinque minuti","en":"The game table in five minutes"},
+      "id": {"it":"o04-FyQCcHo","en":"UIuzR_BHuVs"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [18,"Il progetto Bottega"],
+          [40,"Il tavolo"],
+          [78,"La barra del turno e le automazioni"],
+          [108,"Assumere un artigiano"],
+          [150,"La mano"],
+          [169,"Qualche turno dopo: i punteggi"],
+          [198,"Fine test e riassunto"],
+          [228,"I prossimi video"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [17,"The Workshop project"],
+          [39,"The table"],
+          [75,"The turn bar and automations"],
+          [105,"Hiring an artisan"],
+          [146,"The hand"],
+          [164,"A few turns later: scores"],
+          [193,"End test and summary"],
+          [221,"Next videos"]
+        ]
+      }
+    },
+    {
+      "n": 36,
+      "title": {"it":"Giocare: pezzi, mano e vista","en":"Playing: pieces, hand and view"},
+      "id": {"it":"8r6VdChMxsw","en":"Bh9fgK46WR8"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [49,"Prendere e spostare"],
+          [119,"Il mazzo"],
+          [238,"Il dado, bloccare e il menu dei pezzi"],
+          [267,"La mano"],
+          [333,"La vista"],
+          [426,"Il prossimo video"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [50,"Taking and moving"],
+          [117,"The deck"],
+          [234,"The die, locking and the piece menu"],
+          [262,"The hand"],
+          [326,"The view"],
+          [415,"Next video"]
+        ]
+      }
+    },
+    {
+      "n": 37,
+      "title": {"it":"Preparare il tavolo di gioco","en":"Preparing the game table"},
+      "id": {"it":"FSjjje0U_wE","en":"MXXw63TZROU"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [30,"Un tavolo nuovo"],
+          [70,"Prepara il tavolo: comandi e pannello"],
+          [105,"Giocatori e aree"],
+          [210,"Il tabellone del mercato"],
+          [255,"La griglia e il mazzo"],
+          [315,"Riempire il mercato"],
+          [371,"Segnalino e tessere"],
+          [420,"L’area del giocatore: la bottega"],
+          [480,"I contatori"],
+          [540,"La mano"],
+          [555,"Salvare e il codice"],
+          [585,"Torna a giocare"],
+          [609,"Il prossimo video"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [29,"A new table"],
+          [67,"Prepare the table: commands and panel"],
+          [100,"Players and areas"],
+          [200,"The market board"],
+          [243,"The grid and the deck"],
+          [301,"Filling the market"],
+          [354,"Token and tiles"],
+          [401,"The player area: the workshop"],
+          [458,"The counters"],
+          [516,"The hand"],
+          [530,"Saving and the code"],
+          [559,"Back to play"],
+          [582,"Next video"]
+        ]
+      }
+    },
+    {
+      "n": 38,
+      "title": {"it":"Turni e automazioni","en":"Turns and automations"},
+      "id": {"it":"ntlneZJe0nc","en":"htq2Jmv_DII"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [9,"I turni: ordine e primo giocatore"],
+          [100,"Round e durata della partita"],
+          [123,"I passi del turno"],
+          [251,"Le automazioni"],
+          [276,"Incassare all’inizio del turno"],
+          [378,"Pagare l’artigiano"],
+          [425,"Bloccare una mossa e riempire il mercato"],
+          [653,"Al massimo due artigiani in mano"],
+          [685,"Un pulsante sul tavolo e la fine della partita"],
+          [902,"Una partita di prova"],
+          [979,"Il prossimo video"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [9,"Turns: order and first player"],
+          [101,"Rounds and game length"],
+          [124,"The steps of the turn"],
+          [249,"Automations"],
+          [274,"Collecting at the start of the turn"],
+          [377,"Paying for the artisan"],
+          [425,"Stopping a move and refilling the market"],
+          [648,"At most two artisans in hand"],
+          [679,"A button on the table and the end of the game"],
+          [889,"A test game"],
+          [964,"Next video"]
+        ]
+      }
+    },
+    {
+      "n": 39,
+      "title": {"it":"Le varianti","en":"Variants"},
+      "id": {"it":"tMoZ-mbDaow","en":"8tcXUw3sEEA"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [30,"Vedi come: il tavolo con due giocatori"],
+          [133,"Creare le varianti"],
+          [222,"Eventi: un dado in più"],
+          [363,"Commissioni segrete"],
+          [440,"Maestri: cambiare il mazzo"],
+          [481,"Durata: la partita breve"],
+          [554,"Una partita con le varianti"],
+          [626,"Il prossimo video"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [28,"View as: the table with two players"],
+          [129,"Creating the variants"],
+          [214,"Events: an extra die"],
+          [351,"Secret commissions"],
+          [427,"Masters: changing the deck"],
+          [469,"Length: the short game"],
+          [542,"A game with variants"],
+          [611,"Next video"]
+        ]
+      }
+    },
+    {
+      "n": 40,
+      "title": {"it":"I punteggi","en":"Scores"},
+      "id": {"it":"m6RjXuyczB0","en":"Z5U0UJsIwNI"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [20,"Da dove vengono i punti: il livello punti nei template"],
+          [60,"La scheda Punteggi: i punti degli artigiani"],
+          [180,"Riconoscimenti e monete"],
+          [262,"Commissioni segrete: punti scritti a mano"],
+          [312,"Punti per componente: i Maestri"],
+          [498,"Il contatore con il totale e il Codice"],
+          [533,"Una partita di prova"],
+          [688,"Il prossimo video"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [20,"Where the points come from: the points layer in the templates"],
+          [55,"The Scores tab: the artisans' points"],
+          [175,"Honors and coins"],
+          [253,"Secret commissions: points written by hand"],
+          [301,"Points per component: the Masters"],
+          [485,"The counter with the total, and the Code"],
+          [517,"A test game"],
+          [667,"Next video"]
+        ]
+      }
+    },
+    {
+      "n": 41,
+      "title": {"it":"Salvare, rivedere e chiudere il test","en":"Saving, replaying and ending the test"},
+      "id": {"it":"W4INH2Kvl80","en":"DJVKR5C6lOM"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [24,"Il menu Partita e i nomi dei giocatori"],
+          [94,"Le note"],
+          [134,"Salvare la partita"],
+          [162,"Chiudere il tavolo e cambiare il gioco"],
+          [198,"Riprendere una partita salvata"],
+          [242,"Il replay"],
+          [286,"Fine test e riassunto"],
+          [345,"Il prossimo video"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [24,"The Game menu and the players' names"],
+          [90,"Notes"],
+          [126,"Saving the game"],
+          [154,"Closing the table and changing the game"],
+          [192,"Resuming a saved game"],
+          [232,"Replay"],
+          [270,"End test and summary"],
+          [332,"Next video"]
+        ]
+      }
+    },
+    {
+      "n": 42,
+      "title": {"it":"Giocare in rete","en":"Playing online"},
+      "id": {"it":"zrG2r_af0UU","en":"j681y20uaTU"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [32,"Prima di partire: i colori dei giocatori"],
+          [72,"La partita nuova in rete"],
+          [168,"Bruno entra dal tablet"],
+          [200,"Carla entra dal telefono"],
+          [240,"Si gioca"],
+          [352,"Chiudere la partita in rete"],
+          [368,"Se un ospite non riesce a entrare"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [32,"Before starting: the players' colors"],
+          [72,"The new online game"],
+          [160,"Bruno joins from a tablet"],
+          [190,"Carla joins from a phone"],
+          [232,"Playing"],
+          [344,"Closing the online game"],
+          [360,"If a guest can't join"]
+        ]
+      }
+    },
+    {
+      "n": 43,
+      "title": {"it":"Un agente IA per il tavolo e per tutto il progetto","en":"An AI agent for the table and the whole project"},
+      "id": {"it":"2lJ3c4pX1og","en":"i7IH72Ky8k0"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [35,"Il progetto e la skill di Stella"],
+          [78,"L'agente legge il regolamento e scrive il tavolo"],
+          [158,"Controllare: il Riepilogo"],
+          [196,"Correggere un errore con i menu"],
+          [240,"Una partita di prova"],
+          [277,"Il resto del progetto: il costo degli artigiani"],
+          [319,"Il risultato in Stella e conclusione"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [33,"The project and the Stella skill"],
+          [76,"The agent reads the rulebook and writes the table"],
+          [152,"Checking: the Overview"],
+          [192,"Fixing a mistake with the menus"],
+          [236,"A test game"],
+          [270,"The rest of the project: the artisans' cost"],
+          [310,"The result in Stella, and wrap-up"]
+        ]
+      }
+    },
+    {
+      "n": 44,
+      "title": {"it":"Un esempio di gioco completo (1 di 4): una carta professionale, passo per passo","en":"An example of a complete game (1 of 4): a professional card, step by step"},
+      "id": {"it":"LG3D-stKdws","en":"rCsKC8hL9lw"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione e lavoro preparatorio"],
+          [125,"Il progetto nuovo"],
+          [214,"Le variabili: i colori"],
+          [303,"Le icone da mettere nei testi"],
+          [449,"Il template"],
+          [499,"Prima i dati: livelli Valore"],
+          [666,"Il fondo, le cornici e i fregi"],
+          [894,"La fascia della famiglia"],
+          [1043,"La finestra dell'illustrazione"],
+          [1211,"Il medaglione dei punti"],
+          [1334,"I testi"],
+          [1527,"Le stelle di rarità"],
+          [1631,"Il retro, uguale per tutte le carte"],
+          [1942,"Conclusione"]
+        ],
+        "en": [
+          [0,"Introduction and groundwork"],
+          [124,"The new project"],
+          [215,"Variables: colors"],
+          [302,"Icons to put in texts"],
+          [444,"The template"],
+          [492,"Data first: Value layers"],
+          [647,"Background, frames and ornaments"],
+          [874,"The family banner"],
+          [1020,"The illustration window"],
+          [1181,"The points medallion"],
+          [1296,"The texts"],
+          [1481,"The rarity stars"],
+          [1588,"The back, the same for every card"],
+          [1897,"Wrap-up"]
+        ]
+      }
+    },
+    {
+      "n": 45,
+      "title": {"it":"Un esempio di gioco completo (2 di 4): il set di carte","en":"An example of a complete game (2 of 4): the card set"},
+      "id": {"it":"94OVrzbEMg4","en":"ZpRPuo0QjXw"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [48,"Il set dei reperti"],
+          [72,"La prima carta, con il modulo"],
+          [160,"La seconda carta, duplicando la prima"],
+          [213,"Una carta di un'altra famiglia"],
+          [274,"Le altre carte, da un file Excel"],
+          [345,"Quaranta carte"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [47,"The specimen set"],
+          [72,"The first card, with the form"],
+          [157,"The second card, by duplicating the first"],
+          [211,"A card from another family"],
+          [269,"The other cards, from an Excel file"],
+          [340,"Forty cards"]
+        ]
+      }
+    },
+    {
+      "n": 46,
+      "title": {"it":"Un esempio di gioco completo (3 di 4): mecenati, sale, gettoni e dado","en":"An example of a complete game (3 of 4): patrons, rooms, tokens and die"},
+      "id": {"it":"fVJweSKEAzw","en":"P-JxkWdEmNI"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [42,"Il mecenate, derivato dal reperto"],
+          [229,"Le sale, una tessera quadrata"],
+          [438,"I gettoni, segnalini tondi"],
+          [591,"Il dado, con Genera"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [41,"The patron, derived from the specimen"],
+          [228,"The halls, a square tile"],
+          [422,"The tokens, round counters"],
+          [565,"The die, with Generate"]
+        ]
+      }
+    },
+    {
+      "n": 47,
+      "title": {"it":"Un esempio di gioco completo (4 di 4): il tabellone e la stampa","en":"An example of a complete game (4 of 4): the board and printing"},
+      "id": {"it":"DbA1e0QA5pQ","en":"5OgKQjXvrCk"},
+      "chapters": {
+        "it": [
+          [0,"Introduzione"],
+          [44,"Il template del tabellone"],
+          [153,"Il percorso dei punti"],
+          [288,"Il mercato"],
+          [382,"Titolo e tavola di fondo"],
+          [507,"Il dado della spedizione"],
+          [650,"Il set del tabellone"],
+          [674,"Il PDF da stampare a casa"]
+        ],
+        "en": [
+          [0,"Introduction"],
+          [42,"The board template"],
+          [150,"The score track"],
+          [283,"The market"],
+          [377,"Title and background plate"],
+          [504,"The expedition die"],
+          [643,"The board set"],
+          [666,"The PDF to print at home"]
+        ]
+      }
+    }
+  ]
+}

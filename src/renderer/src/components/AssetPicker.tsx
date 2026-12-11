@@ -210,7 +210,7 @@ export default function AssetPicker({
   const pick = (path: string): void => choose(assetRefName(path, assets))
 
   return (
-    <Dialog title={t('assetPicker.title')} onClose={onClose}>
+    <Dialog title={t('assetPicker.title')} onClose={onClose} videos="image">
       <div
         className={'asset-picker' + (dropping ? ' dropping' : '')}
         // immagini trascinate dal computer: entrano nel progetto; una sola si sceglie subito

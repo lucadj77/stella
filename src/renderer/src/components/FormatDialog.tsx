@@ -117,7 +117,11 @@ export default function FormatDialog({
         : null
 
   return (
-    <Dialog title={mode === 'style' ? t('format.styleTitle') : t('format.title')} onClose={onClose}>
+    <Dialog
+      title={mode === 'style' ? t('format.styleTitle') : t('format.title')}
+      onClose={onClose}
+      videos={mode === 'style' ? 'styles' : 'format'}
+    >
       <div className="format-dialog">
         <div className="format-preview">
           <MarkupText

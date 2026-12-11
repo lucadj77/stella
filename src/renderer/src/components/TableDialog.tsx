@@ -136,6 +136,7 @@ export default function TableDialog({
     <Dialog
       title={initial ? t('documents.editTable') : t('documents.insertTable')}
       onClose={onClose}
+      videos="box"
     >
       <div className="dialog-form table-dialog">
         <div className="table-dialog-tools">

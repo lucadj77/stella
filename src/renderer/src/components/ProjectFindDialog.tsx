@@ -88,7 +88,12 @@ export default function ProjectFindDialog({
   }
 
   return (
-    <Dialog title={t('findAll.title')} onClose={onClose} className="find-all-dialog">
+    <Dialog
+      title={t('findAll.title')}
+      onClose={onClose}
+      className="find-all-dialog"
+      videos="findAll"
+    >
       <div className="find-all">
         <div className="find-row">
           <input

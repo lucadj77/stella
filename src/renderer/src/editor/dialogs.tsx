@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GuideSection } from '../../../shared/donate'
 import { guideSectionLink } from '../guideLinks'
+import VideoButton from '../components/VideoButton'
+import type { VideoSpot } from '../../../shared/videoSpots'
+import { useScreenVideos } from '../videoScreen'
 import { KIND_PRESETS, type KindPreset } from '../../../shared/model/kinds'
 import {
   DIE_TYPES,
@@ -25,7 +28,8 @@ export function Dialog({
   children,
   onClose,
   className,
-  guide
+  guide,
+  videos
 }: {
   title: string
   children: React.ReactNode
@@ -34,8 +38,12 @@ export function Dialog({
   className?: string
   /** Sezione della guida aperta dal «?» accanto al titolo */
   guide?: GuideSection
+  /** Schermate dei video tutorial aperti dall'icona play accanto al titolo */
+  videos?: VideoSpot | readonly VideoSpot[]
 }): React.JSX.Element {
   const { t, lang } = useI18n()
+  // F1 dentro una finestra mostra prima i suoi video
+  useScreenVideos(videos, 2)
   const ref = useRef<HTMLDivElement>(null)
   // Esc chiude anche quando nessun campo ha il fuoco: la finestra lo prende se nessuno lo ha
   useEffect(() => {
@@ -57,6 +65,7 @@ export function Dialog({
       <div className="dialog" role="dialog" aria-label={title} tabIndex={-1} ref={ref}>
         <h2>
           <span className="dialog-title">{title}</span>
+          {videos && <VideoButton spots={videos} />}
           {guide && (
             <a
               className="dialog-guide"
@@ -155,7 +164,7 @@ export function NewTemplateDialog({
   }
 
   return (
-    <Dialog title={t('newTemplate.title')} onClose={onClose} guide="template">
+    <Dialog title={t('newTemplate.title')} onClose={onClose} guide="template" videos="newTemplate">
       <form
         className="dialog-form"
         onSubmit={(e) => {
@@ -401,7 +410,7 @@ export function ResizeDialog({
 }): React.JSX.Element {
   const { t } = useI18n()
   return (
-    <Dialog title={t('resize.title')} onClose={onClose}>
+    <Dialog title={t('resize.title')} onClose={onClose} videos="resize">
       <p>
         {t('resize.question', {
           from: `${from[0]}×${from[1]}`,

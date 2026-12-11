@@ -95,7 +95,7 @@ export default function CreditsDialog({
   }
 
   return (
-    <Dialog title={t('credits.title')} onClose={onClose}>
+    <Dialog title={t('credits.title')} onClose={onClose} videos="credits">
       <div className="credits-dialog">
         <p className="muted small">{t('credits.intro')}</p>
         <label className="check">

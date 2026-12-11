@@ -1272,7 +1272,11 @@ export default function SetupDialog({
     )
 
   return (
-    <Dialog title={t(initial ? 'documents.editSetup' : 'documents.insertSetup')} onClose={onClose}>
+    <Dialog
+      title={t(initial ? 'documents.editSetup' : 'documents.insertSetup')}
+      onClose={onClose}
+      videos="docSetup"
+    >
       <div className={full ? 'dialog-form setup-dialog setup-full' : 'dialog-form setup-dialog'}>
         <div className="setup-toolbar">
           <span className="muted small">{t('documents.setupAdd')}</span>

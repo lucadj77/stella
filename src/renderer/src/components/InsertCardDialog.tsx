@@ -745,6 +745,7 @@ export default function InsertCardDialog({
             : 'documents.insertCard'
       )}
       onClose={onClose}
+      videos={anatomy ? 'anatomy' : 'insertCard'}
     >
       <div className={anatomy ? 'dialog-form insert-card anatomy-mode' : 'dialog-form insert-card'}>
         {!set ? (
@@ -778,7 +779,11 @@ export default function InsertCardDialog({
             </div>
             <BlockCodeField value={text} onApply={applyCode} />
             {enlarged && preview && (
-              <Dialog title={t('documents.anatomy.enlarged')} onClose={() => setEnlarged(false)}>
+              <Dialog
+                title={t('documents.anatomy.enlarged')}
+                onClose={() => setEnlarged(false)}
+                videos="anatomy"
+              >
                 <div className="anatomy-big">
                   <p className="muted small">{t('documents.anatomy.bigHint')}</p>
                   <div className="anatomy-card">{canvas(8)}</div>

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useScreenVideos } from '../videoScreen'
 import {
   isValidNoteName,
   type LoadedSet,
@@ -133,6 +134,7 @@ export default function DocumentView({
   onDuplicate
 }: Props): React.JSX.Element {
   const { t } = useI18n()
+  useScreenVideos('document')
   const assets = useContext(AssetsContext)
   const styles = useContext(StylesContext)
   const variables = useContext(VariablesContext)

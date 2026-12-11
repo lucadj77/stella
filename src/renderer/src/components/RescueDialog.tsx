@@ -70,7 +70,7 @@ export default function RescueDialog({
   const when = (ms: number): string => new Date(ms).toLocaleString(lang)
 
   return (
-    <Dialog title={t('rescue.title')} onClose={onClose}>
+    <Dialog title={t('rescue.title')} onClose={onClose} videos="backup">
       <div className="backup-dialog rescue-dialog">
         <p className="backup-intro">{t('rescue.intro')}</p>
         <p className="muted small rescue-folder">{folder}</p>

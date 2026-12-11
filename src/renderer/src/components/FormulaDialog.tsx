@@ -425,7 +425,12 @@ export default function FormulaDialog({
   )
 
   return (
-    <Dialog title={title ?? t('fx.title')} onClose={onClose} guide="formulaAssistant">
+    <Dialog
+      title={title ?? t('fx.title')}
+      onClose={onClose}
+      guide="formulaAssistant"
+      videos="formula"
+    >
       <div className={`formula-dialog fx-mode-${mode}`}>
         {mode === 'start' && (
           <StartScreen

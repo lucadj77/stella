@@ -60,7 +60,7 @@ export default function TrashDialog({
     chosen[item.file] ?? bestTemplate(item.columns ?? [], templates)
 
   return (
-    <Dialog title={t('trash.title')} onClose={onClose}>
+    <Dialog title={t('trash.title')} onClose={onClose} videos="backup">
       <div className="dialog-form trash-dialog">
         <p className="muted small">{t('trash.hint')}</p>
         {items === null ? (

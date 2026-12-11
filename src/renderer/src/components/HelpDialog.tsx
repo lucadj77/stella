@@ -8,9 +8,11 @@ import {
   DONATE_URL,
   siteUrl,
   tutorialsUrl,
-  videoUrl,
   type GuideSection
 } from '../../../shared/donate'
+import { videoStartUrl } from '../../../shared/videoSpots'
+import { VideoList } from './VideoButton'
+import { useCurrentVideos } from '../videoScreen'
 import { guideImageLink, guideLink, guideSectionLink } from '../guideLinks'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
@@ -283,6 +285,7 @@ export default function HelpDialog({
   start?: boolean
 }): React.JSX.Element {
   const { t, lang } = useI18n()
+  const screenVideos = useCurrentVideos()
   const [tab, setTabState] = useState<Tab>(() => (start ? 'start' : (savedTab() ?? 'start')))
   const setTab = (v: Tab): void => {
     setTabState(v)
@@ -318,6 +321,14 @@ export default function HelpDialog({
             {t('help.support')}
           </a>
         </p>
+        {screenVideos.length > 0 && (
+          <details className="help-screen-videos" open>
+            <summary>{t('video.forScreen')}</summary>
+            <div className="video-menu">
+              <VideoList spots={screenVideos} />
+            </div>
+          </details>
+        )}
         <input
           type="search"
           className="help-search"
@@ -366,10 +377,10 @@ export default function HelpDialog({
                   </ol>
                   <h3>{t('help.start.videos')}</h3>
                   <p className="help-videos">
-                    <a href={videoUrl('overview', lang)} target="_blank" rel="noreferrer">
+                    <a href={videoStartUrl(1, lang)} target="_blank" rel="noreferrer">
                       {t('help.start.overview')}
                     </a>
-                    <a href={videoUrl('firstComponent', lang)} target="_blank" rel="noreferrer">
+                    <a href={videoStartUrl(2, lang)} target="_blank" rel="noreferrer">
                       {t('help.start.firstComponent')}
                     </a>
                     <a href={tutorialsUrl(lang)} target="_blank" rel="noreferrer">

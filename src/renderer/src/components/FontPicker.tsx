@@ -326,7 +326,7 @@ export default function FontPicker({
   })
 
   return (
-    <Dialog title={t('fonts.title')} onClose={busy ? () => undefined : onClose}>
+    <Dialog title={t('fonts.title')} onClose={busy ? () => undefined : onClose} videos="fonts">
       <div className="font-picker">
         <div className="asset-picker-bar">
           <Segmented

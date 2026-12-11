@@ -21,7 +21,7 @@ export default function QrDialog({
   const trimmed = text.trim()
   const url = trimmed ? qrDataUrl(trimmed) : ''
   return (
-    <Dialog title={t('qr.title')} onClose={onClose}>
+    <Dialog title={t('qr.title')} onClose={onClose} videos="table.online">
       <div className="qr-dialog">
         <label className="url-image-field">
           <span>{t('qr.text')}</span>

@@ -119,7 +119,7 @@ export default function VariableDialog({
   ].sort()
 
   return (
-    <Dialog title={t('variable.title')} onClose={onClose}>
+    <Dialog title={t('variable.title')} onClose={onClose} videos="variable">
       <div className="format-dialog">
         <div className="format-preview">
           <VariablesContext.Provider value={draft}>
