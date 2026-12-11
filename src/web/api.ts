@@ -433,6 +433,10 @@ export const webApi: Api = {
   updateChannel: async () =>
     /\/beta\/?$/.test(location.pathname.replace(/[^/]*$/, '')) ? 'beta' : 'stable',
   setUpdateChannel: async () => {},
+  // nel browser le visite le conta già il sito
+  usageStatus: async () => null,
+  setUsage: async () => {},
+  countUsage: async () => false,
   updateMode: async () => 'manual',
   installUpdate: async () => {},
   onUpdateProgress: () => () => {},

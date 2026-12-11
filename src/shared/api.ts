@@ -1,6 +1,7 @@
 import type { NetGame, NetHostEvent, NetPerson, NetPointer, NetRole, NetView } from './tableNet'
 import type { TableCard } from './table'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
+import type { UsageState } from './usage'
 import type {
   DeletedContent,
   DeletedItem,
@@ -521,6 +522,10 @@ export interface Api {
   /** Canale degli aggiornamenti scelto in Impostazioni (Stabile o Beta) */
   updateChannel(): Promise<UpdateChannel>
   setUpdateChannel(channel: UpdateChannel): Promise<void>
+  /** Conteggio d'uso dichiarato: stato (null dove non c'è), acceso o spento, conta questo avvio */
+  usageStatus(): Promise<UsageState | null>
+  setUsage(enabled: boolean): Promise<void>
+  countUsage(lang: string): Promise<boolean>
   /** Se questa installazione si aggiorna da sola (setup di Windows, AppImage, Mac in una cartella scrivibile) */
   updateMode(): Promise<UpdateMode>
   /** Scarica la versione e riavvia l'app aggiornata; il progresso arriva a onUpdateProgress */
