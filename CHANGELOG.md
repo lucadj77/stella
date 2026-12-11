@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.16.1-beta.1
+
+### English
+
+#### New
+
+- **Game table, search**: **Search…** in the menu of a deck, a bag or a supply (or **I** with the pointer on it) shows every piece inside in a scrolling grid. Choose the ones you want, face up or face down, then put them in your hand or click where they go on the table: a grid that accepts them is filled cell by cell, a free spot gets a nearly square block.
+
+### Italiano
+
+#### Novità
+
+- **Tavolo di gioco, cerca**: **Cerca…** nel menu di un mazzo, un sacchetto o una riserva (o **I** col puntatore sopra) mostra tutti i pezzi che contiene in una griglia che scorre. Scegli quelli che vuoi, a faccia in su o in giù, poi mettili nella tua mano o fai clic dove vanno sul tavolo: una griglia che li accetta si riempie casella per casella, un punto libero riceve un blocco quasi quadrato.
+
 ## 1.16.0
 
 ### English

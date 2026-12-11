@@ -52,6 +52,7 @@ import {
 } from '../../../shared/tableCardScore'
 import type { PreviewPoint } from './CardScoreAssistant'
 import SimDialog from './SimDialog'
+import SearchDialog from './SearchDialog'
 import { simulateGame, type SimGame } from '../../../shared/tableSim'
 import { guestLink, joinAddress, type GuestLink } from './net'
 import {
@@ -107,6 +108,10 @@ import {
   arrangePlaces,
   pieceById,
   replayTable,
+  searchable,
+  searchSize,
+  squarePlaces,
+  type SearchPlace,
   seededRandom,
   riders,
   shuffledOrder,
@@ -3075,7 +3080,20 @@ export default function TableView({
           )
         else if (a.type === 'raise') pushMany('raise', who, what(p))
         else if (a.type === 'lower') pushMany('lower', who, what(p))
-        else if (a.type === 'take') {
+        else if (a.type === 'search') {
+          const n = a.picks.length
+          const deck = p.label || (p.kind === 'bag' ? t('table.bag') : cardName(topCard(p)))
+          // coperti, gli altri non sanno quali sono
+          const names = a.picks.map((k) => cardName(p.cards[p.kind === 'supply' ? 0 : k]))
+          const list = a.faceUp && !a.zone ? names.join(', ') : ''
+          push(
+            a.zone
+              ? t('table.move.searchHand', { who, n, deck, hand: zoneName(a.zone) })
+              : list
+                ? t('table.move.search', { who, n, deck, what: list })
+                : t('table.move.searchDown', { who, n, deck })
+          )
+        } else if (a.type === 'take') {
           const q = after.pieces[after.pieces.length - 1]
           push(
             t('table.move.take', {
@@ -3239,6 +3257,7 @@ export default function TableView({
       switch (a.type) {
         case 'take':
         case 'draw':
+        case 'search':
           return 'draw'
         case 'stow':
           return 'take'
@@ -5123,6 +5142,195 @@ export default function TableView({
     }
     setSelected(taken)
   }
+  // ——— Cerca: i pezzi scelti da un mazzo, un sacchetto o una riserva, poi un clic dove lasciarli ———
+  /** L'oggetto in cui si sta cercando (la finestra aperta) */
+  const [searching, setSearching] = useState<string | null>(null)
+  /** I pezzi scelti che aspettano il clic sul tavolo o sulla mano */
+  const [placing, setPlacing] = useState<{ id: string; picks: number[]; faceUp: boolean } | null>(
+    null
+  )
+  /** Dove cadrebbero adesso, sotto il puntatore: le sagome sul tavolo */
+  const [placeAt, setPlaceAt] = useState<{ x: number; y: number } | null>(null)
+  // i segreti di un mazzo non arrivano agli ospiti: cerca chi ha tutto il tavolo
+  const canSearch = !guest && !observer
+  const search = (ps: TablePiece[]): void => {
+    const p = ps.find(searchable)
+    if (!canSearch || !p) return
+    setPlacing(null)
+    setSearching(p.id)
+  }
+  /** Dove vanno i pezzi scelti lasciati nel punto `at` del tavolo: caselle, griglia quadrata o mano */
+  const searchPlan = (
+    p: TablePiece,
+    picks: number[],
+    at: { x: number; y: number }
+  ): { zone: string } | { places: SearchPlace[] } => {
+    const other = otherHandAt(at)
+    if (other) return { zone: other }
+    const cardOf = (k: number): TableCard => p.cards[p.kind === 'supply' ? 0 : k]
+    const sizes = picks.map((k) => {
+      const z = searchSize(p, k)
+      const side = p.kind !== 'bag' && p.rotate % 180 !== 0
+      return side ? { w: z.h, h: z.w } : z
+    })
+    const square = (center: { x: number; y: number }): SearchPlace[] =>
+      squarePlaces(sizes, center).map((c) => gridSpot(c))
+    const tg = targetAt(at.x, at.y, cardOf(picks[0]))
+    // una griglia: i pezzi vanno nelle caselle libere che li accettano, dalla casella scelta in avanti
+    if (tg?.target.grid && tg.target.cell && tg.target.r !== undefined) {
+      const first = tg.target
+      const cells = allTargets
+        .filter(
+          (c) =>
+            c.cell &&
+            c.grid === first.grid &&
+            c.seat === first.seat &&
+            c.frame === first.frame &&
+            c.r !== undefined
+        )
+        .sort((a, b) => a.r! - b.r! || a.c! - b.c!)
+      const from = Math.max(0, cells.indexOf(first))
+      const ordered = [...cells.slice(from), ...cells.slice(0, from)]
+      const busy = (c: TableTarget): boolean =>
+        (state?.pieces ?? []).some(
+          (q) =>
+            !q.zone &&
+            q.id !== p.id &&
+            q.w * q.h <= c.w * c.h * 2 &&
+            q.x >= c.x &&
+            q.x <= c.x + c.w &&
+            q.y >= c.y &&
+            q.y <= c.y + c.h
+        )
+      const used = new Set<TableTarget>()
+      const places: (SearchPlace | null)[] = picks.map((k) => {
+        const card = cardOf(k)
+        const c = ordered.find(
+          (x) =>
+            !used.has(x) &&
+            !busy(x) &&
+            accepts(x.rule, card, tagTable.get(`${card.set}/${card.row}`))
+        )
+        if (!c) return null
+        used.add(c)
+        return {
+          x: c.cx,
+          y: c.cy,
+          ...(c.rule.locked ? { rotate: c.rotate } : {}),
+          ...(c.rule.face !== 'any' ? { faceUp: c.rule.face === 'up' } : {})
+        }
+      })
+      if (places.some((x) => x)) {
+        // quelli senza casella: in un blocco quadrato a destra della griglia
+        const left = sizes.filter((_, i) => !places[i])
+        if (left.length) {
+          const right = Math.max(...cells.map((c) => c.x + c.w))
+          const top = Math.min(...cells.map((c) => c.y))
+          const block = squarePlaces(left, { x: 0, y: 0 })
+          const x0 = Math.min(...block.map((b, i) => b.x - left[i].w / 2))
+          const y0 = Math.min(...block.map((b, i) => b.y - left[i].h / 2))
+          let j = 0
+          for (let i = 0; i < places.length; i++)
+            if (!places[i]) {
+              places[i] = { x: block[j].x - x0 + right + 6, y: block[j].y - y0 + top }
+              j++
+            }
+        }
+        return { places: places as SearchPlace[] }
+      }
+    }
+    // un pezzo solo su una casella o uno snap point: come quando lo si lascia lì
+    if (picks.length === 1) return { places: [landing(cardOf(picks[0]), at)] }
+    return { places: square(at) }
+  }
+  /** I pezzi scelti escono dall'oggetto: sul tavolo (posti già calcolati) o in una mano */
+  const searchDone = (
+    id: string,
+    picks: number[],
+    faceUp: boolean,
+    to: { zone: string } | { places: SearchPlace[] }
+  ): void => {
+    if (!state) return
+    const first = state.nextId
+    act({ type: 'search', id, picks, faceUp, ...to })
+    setSelected('zone' in to ? [] : picks.map((_, i) => `p${first + i}`))
+    setPlacing(null)
+    setPlaceAt(null)
+  }
+  // mentre si sceglie dove lasciarli, un clic sul tavolo o sulla mano decide; Esc annulla.
+  // Gli ascoltatori restano gli stessi finché si sceglie (rimetterli a ogni disegno, nel mezzo di
+  // un clic, li farebbe saltare): leggono le funzioni di adesso da qui
+  const placingNow = useRef<{
+    down(e: PointerEvent): void
+    move(e: PointerEvent): void
+    key(e: KeyboardEvent): void
+  } | null>(null)
+  placingNow.current = (() => {
+    if (!placing) return null
+    const inTable = (x: number, y: number): boolean => {
+      const r = panesBox.current?.getBoundingClientRect()
+      return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+    }
+    const down = (e: PointerEvent): void => {
+      if (e.button !== 0) return
+      const el = e.target as Element
+      if (el.closest?.('.table-placing-banner')) return
+      const p = state && pieceById(state, placing.id)
+      const tab = tabAt(e.clientX, e.clientY)
+      const zone = tab ?? (overHand(e.clientX, e.clientY) && hand ? hand.zone : null)
+      if (!zone && !inTable(e.clientX, e.clientY)) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (!p) {
+        setPlacing(null)
+        return
+      }
+      searchDone(
+        p.id,
+        placing.picks,
+        placing.faceUp,
+        zone ? { zone } : searchPlan(p, placing.picks, toTable(e.clientX, e.clientY))
+      )
+    }
+    const move = (e: PointerEvent): void =>
+      setPlaceAt(inTable(e.clientX, e.clientY) ? toTable(e.clientX, e.clientY) : null)
+    const key = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      setPlacing(null)
+      setPlaceAt(null)
+    }
+    return { down, move, key }
+  })()
+  const isPlacing = !!placing
+  useEffect(() => {
+    if (!isPlacing) return undefined
+    const down = (e: PointerEvent): void => placingNow.current?.down(e)
+    const move = (e: PointerEvent): void => placingNow.current?.move(e)
+    const key = (e: KeyboardEvent): void => placingNow.current?.key(e)
+    window.addEventListener('pointerdown', down, true)
+    window.addEventListener('pointermove', move, true)
+    window.addEventListener('keydown', key, true)
+    return () => {
+      window.removeEventListener('pointerdown', down, true)
+      window.removeEventListener('pointermove', move, true)
+      window.removeEventListener('keydown', key, true)
+    }
+  }, [isPlacing])
+  /** Le sagome dei pezzi dove cadrebbero, sotto il puntatore */
+  const placeGhosts = (): { x: number; y: number; w: number; h: number }[] | null => {
+    const p = placing && placeAt && state ? pieceById(state, placing.id) : undefined
+    if (!p || !placing || !placeAt) return null
+    const plan = searchPlan(p, placing.picks, placeAt)
+    if ('zone' in plan) return null
+    return plan.places.map((c, i) => {
+      const z = searchSize(p, placing.picks[i])
+      const rot = c.rotate ?? (p.kind === 'bag' ? 0 : p.rotate)
+      const side = rot % 180 !== 0
+      return { x: c.x, y: c.y, w: side ? z.h : z.w, h: side ? z.w : z.h }
+    })
+  }
   const arrange = (ps: TablePiece[], rows: number): void => {
     const places = arrangePlaces(ps, rows)
     if (places.length) act({ type: 'arrange', id: places[0].id, places })
@@ -5513,6 +5721,7 @@ export default function TableView({
     else if (k === 'q') rotate(targets(), -90)
     else if (k === 'e') rotate(targets(), 90)
     else if (k === 't') take(targets())
+    else if (k === 'i') search(targets())
     else if (k === 'r') {
       roll(targets())
       shuffle(targets())
@@ -5905,7 +6114,7 @@ export default function TableView({
   return (
     <FaceImageContext.Provider value={faceUrl}>
       <div
-        className={`table-view size-${size}${size !== 'wide' ? ' compact' : ''}${spaceHeld ? ' space-pan' : ''}`}
+        className={`table-view size-${size}${size !== 'wide' ? ' compact' : ''}${spaceHeld ? ' space-pan' : ''}${placing ? ' placing' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={t('table.title')}
@@ -6024,6 +6233,12 @@ export default function TableView({
                 />
               </label>
             )}
+            {canSearch && !chosenInHand && chosen.some(searchable) && (
+              <button onClick={() => search(chosen)} title={t('table.searchHint')}>
+                <TableIcon n="search" />
+                {t('table.search')}
+              </button>
+            )}
             {chosen.some((p) => p.kind === 'deck' || p.kind === 'supply') && (
               <>
                 <button onClick={() => take(chosen)}>
@@ -6094,6 +6309,39 @@ export default function TableView({
           >
             ⋯
           </button>
+        )}
+        {placing && (
+          <div className="table-placing-banner" role="status">
+            {t('table.search.placing', { n: placing.picks.length })}
+            <button
+              onClick={() => {
+                setPlacing(null)
+                setPlaceAt(null)
+              }}
+            >
+              {t('table.search.cancel')}
+            </button>
+          </div>
+        )}
+        {searching && state && pieceById(state, searching) && (
+          <SearchDialog
+            piece={pieceById(state, searching)!}
+            title={what(pieceById(state, searching)!)}
+            sets={sets}
+            templates={templates}
+            project={meta}
+            cardName={cardName}
+            canHand={!!hand}
+            onClose={() => setSearching(null)}
+            onHand={(picks, faceUp) => {
+              setSearching(null)
+              if (hand) searchDone(searching, picks, faceUp, { zone: hand.zone })
+            }}
+            onTable={(picks, faceUp) => {
+              setSearching(null)
+              setPlacing({ id: searching, picks, faceUp })
+            }}
+          />
         )}
         <header className={`table-bar${barStacked ? ' stacked' : ''}`} ref={barRef}>
           <strong data-phone="hide">{t('table.title')}</strong>
@@ -7535,6 +7783,18 @@ export default function TableView({
                               </g>
                             )
                           })}
+                        {placeGhosts()?.map((g, i) => (
+                          <rect
+                            key={`ghost${i}`}
+                            className="table-placing-ghost"
+                            x={g.x - g.w / 2}
+                            y={g.y - g.h / 2}
+                            width={g.w}
+                            height={g.h}
+                            rx={1.5}
+                            strokeWidth={1 / view.k}
+                          />
+                        ))}
                         {notes && layers.notes.map(drawLayer)}
                         {covered.map((f) => (
                           <g key={f.hidden} className="table-covered">

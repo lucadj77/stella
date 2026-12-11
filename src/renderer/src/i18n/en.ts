@@ -5785,7 +5785,26 @@ export const en = {
   'table.move.flip': '{who} flips {what}',
   'table.move.rotate': '{who} rotates {what}',
   'table.move.take': '{who} takes {what} from {deck}',
-  'table.move.shuffle': '{who} shuffles deck {deck}'
+  'table.move.shuffle': '{who} shuffles deck {deck}',
+  'table.search': 'Search… (I)',
+  'table.searchHint': 'See every piece inside and choose which ones to take',
+  'table.search.title': 'Search: {what}',
+  'table.search.howMany': 'How many',
+  'table.search.count': '{n} pieces · {chosen} chosen',
+  'table.search.all': 'Choose all',
+  'table.search.none': 'Choose none',
+  'table.search.size': 'Size',
+  'table.search.face': 'They come out',
+  'table.search.up': 'Face up',
+  'table.search.down': 'Face down',
+  'table.search.cancel': 'Cancel',
+  'table.search.hand': 'Put in my hand ({n})',
+  'table.search.place': 'Place on the table ({n})',
+  'table.search.placing': 'Click where to place {n}: on the table, on a grid or on a hand. Esc cancels',
+  'table.move.search': '{who} searches {deck} and takes {n}: {what}',
+  'table.move.searchDown': '{who} searches {deck} and takes {n} face down',
+  'table.move.searchHand': '{who} searches {deck} and puts {n} in {hand}',
+  'table.keys.pieces.search': 'Over a deck, bag or supply: search it and pick pieces'
 }
 
 export type MessageKey = keyof typeof en

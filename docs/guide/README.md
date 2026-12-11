@@ -1373,6 +1373,7 @@ You play as on a real table, with the mouse:
 - a card dropped on a deck just lies on it; holding **G** while dropping puts it on the pile, holding **B** at the bottom;
 - **F** flips, **Q** and **E** rotate, **R** shuffles a deck or rolls a die, **+** and **−** change a counter, **L** locks a piece in place, **Del** removes it; the keys act on the piece under the pointer or on the chosen ones;
 - the digits **1-9** draw that many cards from a deck into the hand, or arrange the chosen pieces in that many rows;
+- **I** (or **Search…** in the menu of a deck, a bag or a supply) opens a scrolling grid with every piece inside it: choose the ones you want (for a supply, how many), whether they come out face up or face down, then **Put in my hand** or **Place on the table** and click where they go. On a grid that accepts them they fill its free cells, from the clicked one onwards; on a free spot they are laid out in a nearly square block (as many rows as columns); on a hand, another player's too, they go into it. The log says what was taken, without naming face-down pieces; it is one move for ⌘Z / Ctrl+Z. Guests of an online game cannot search, because the hidden pieces never reach their browser;
 - **Shift** shows the other face of a piece (for a hidden card, everyone sees a mark of who is peeking), **Z** held is a magnifier;
 - **⌘Z / Ctrl+Z** undoes the last move, ⇧⌘Z / Ctrl+Y redoes it.
 

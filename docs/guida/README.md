@@ -1373,6 +1373,7 @@ Si gioca come su un tavolo vero, col mouse:
 - una carta lasciata su un mazzo ci resta appoggiata sopra; tenendo premuto **G** mentre la lasci entra nella pila, tenendo **B** va in fondo;
 - **F** gira, **Q** ed **E** ruotano, **R** mescola un mazzo o tira un dado, **+** e **−** cambiano un contatore, **L** blocca un pezzo al suo posto, **Canc** lo toglie; i tasti agiscono sul pezzo sotto il puntatore o su quelli scelti;
 - le cifre **1-9** pescano altrettante carte da un mazzo nella mano, oppure dispongono i pezzi scelti in altrettante file;
+- **I** (o **Cerca…** nel menu di un mazzo, un sacchetto o una riserva) apre una griglia che scorre con tutti i pezzi che contiene: scegli quelli che ti servono (per una riserva, quanti), se escono a faccia in su o in giù, poi **Metti nella mia mano** o **Posa sul tavolo** e fai clic dove vanno. Su una griglia che li accetta riempiono le caselle libere, da quella cliccata in avanti; in un punto libero si dispongono in un blocco quasi quadrato (tante righe quante colonne); su una mano, anche di un altro giocatore, ci entrano. Il log dice cosa è stato preso, senza nominare i pezzi coperti; per ⌘Z / Ctrl+Z è una mossa sola. Gli ospiti di una partita in rete non possono cercare, perché i pezzi nascosti non arrivano mai al loro browser;
 - **Maiusc** mostra l'altra faccia di un pezzo (per una carta coperta tutti vedono un segno di chi sta sbirciando), **Z** tenuto premuto è una lente;
 - **⌘Z / Ctrl+Z** annulla l'ultima mossa, ⇧⌘Z / Ctrl+Y la rifà.
 
