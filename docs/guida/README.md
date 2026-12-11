@@ -544,9 +544,9 @@ Ordinamento e filtro cambiano solo la vista: il foglio e l'esportazione restano 
 
 ![Carte ordinate per forza e filtrate](img/ordina-filtra.png)
 
-I controlli sul set stanno nel menu **Strumenti** della riga dei pulsanti, insieme a **Genera…** e **Dividi immagine…**.
+I controlli sul set stanno nel menu **Controlli ▾** della riga dei pulsanti, accanto a **Statistiche**; **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**.
 
-**Statistiche** (nella riga dei pulsanti, accanto a **Colori**) apre il pannello delle statistiche a destra della tabella o della griglia: i componenti restano visibili e si continua a lavorare. Il tasto accanto alla **×** stacca il pannello e ne fa una finestra mobile, da spostare con la maniglia puntinata e ridimensionare dall'angolo, come le note.
+**Statistiche** (nella riga dei pulsanti, accanto a **Controlli ▾**) apre il pannello delle statistiche a destra della tabella o della griglia: i componenti restano visibili e si continua a lavorare. Il tasto accanto alla **×** stacca il pannello e ne fa una finestra mobile, da spostare con la maniglia puntinata e ridimensionare dall'angolo, come le note.
 
 Le statistiche contano quello che il componente mostra davvero: una cella vuota vale il valore del template (nella tabella si vede in grigio corsivo), e contano anche i livelli con formula (segnati con ƒ). Le copie della colonna `amount` contano, a meno di togliere **Conta le copie**; con un filtro della ricerca attivo contano solo i componenti trovati. Le schede:
 
@@ -560,7 +560,7 @@ Le statistiche contano quello che il componente mostra davvero: una cella vuota 
 
 Un clic su un valore, una cella dell'incrocio o una voce dei testi mostra solo quei componenti nella tabella e nella griglia; la barra sopra la tabella dice quale filtro è attivo e **Mostra tutti** lo toglie. **Copia** copia la tabella della scheda, per un foglio di calcolo o come tabella Markdown per note e documenti.
 
-**Colori** colora le celle della tabella secondo il valore di uno o più campi, anche con formula: si spuntano i campi, e ognuno colora la sua colonna, un colore per valore o, per i numeri con molti valori, per fascia (bassi, medi, alti). Un clic su un colore lo cambia; con un campo solo si può colorare **tutta la riga**. Sopra la tabella una legenda ricorda i colori; un clic la riapre. I colori sono solo una vista: si salvano nel progetto ma non cambiano i componenti.
+**Colori**, che compare nella vista Tabella, colora le celle della tabella secondo il valore di uno o più campi, anche con formula: si spuntano i campi, e ognuno colora la sua colonna, un colore per valore o, per i numeri con molti valori, per fascia (bassi, medi, alti). Un clic su un colore lo cambia; con un campo solo si può colorare **tutta la riga**. Sopra la tabella una legenda ricorda i colori; un clic la riapre. I colori sono solo una vista: si salvano nel progetto ma non cambiano i componenti.
 
 **Controlla leggibilità…** mostra quello che può essere difficile da leggere al tavolo. Sono solo avvisi: l'esportazione funziona sempre.
 
@@ -931,7 +931,7 @@ Su un livello **griglia** la formula vale per tutta la griglia (per esempio il c
 
 ## 10. Generare i componenti
 
-**Genera…**, nel menu **Strumenti** del set, crea le righe combinando insiemi di valori. Ogni insieme ha una colonna di destinazione, un elenco di valori (uno per riga o separati da virgole; `1-5` diventa 1, 2, 3, 4, 5) e quanti valori mettere su ogni componente. La colonna si sceglie da un elenco con le colonne del template e del foglio; **Altra colonna…** permette di scriverne una nuova.
+**Genera…**, nel ▾ accanto a **+ Carta**, crea le righe combinando insiemi di valori. Ogni insieme ha una colonna di destinazione, un elenco di valori (uno per riga o separati da virgole; `1-5` diventa 1, 2, 3, 4, 5) e quanti valori mettere su ogni componente. La colonna si sceglie da un elenco con le colonne del template e del foglio; **Altra colonna…** permette di scriverne una nuova.
 
 - Più insiemi si combinano in tutti i modi possibili: 6 semi e i numeri 1-5 danno 30 carte.
 - Con più valori per componente si sceglie se ammettere le ripetizioni e se conta l'ordine. In **Limiti per valore** si fissano minimo e massimo per ciascun valore.

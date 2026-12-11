@@ -46,12 +46,17 @@ export function usePanelSide(key: string, initial: PanelSide): [PanelSide, () =>
 }
 
 /** Pannello ridotto a una colonna di icone, ricordato tra una sessione e l'altra */
-export function usePanelCompact(key: string): [boolean, (compact: boolean) => void] {
+export function usePanelCompact(
+  key: string,
+  /** Senza una scelta salvata */
+  initial = false
+): [boolean, (compact: boolean) => void] {
   const [compact, setCompact] = useState(() => {
     try {
-      return localStorage.getItem(`panelCompact.${key}`) === '1'
+      const v = localStorage.getItem(`panelCompact.${key}`)
+      return v === null ? initial : v === '1'
     } catch {
-      return false
+      return initial
     }
   })
   const update = (c: boolean): void => {

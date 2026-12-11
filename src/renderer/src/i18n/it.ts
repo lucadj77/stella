@@ -7,7 +7,8 @@ export const it: Record<MessageKey, string> = {
   'app.uiSizeHint': "Ingrandisce testi e controlli di tutta l'app",
   'app.save': 'Salva',
   'app.saved': 'Salvato',
-  'app.saveHint': 'Salva template e dati dei componenti (⌘S)',
+  'app.saveHint':
+    'Salva template, stili, variabili e dati dei componenti (⌘S). Documenti, note, bot e schemi del tavolo si salvano da soli',
   'sidebar.newSet': 'Nuovo set',
   'set.emptyTitle': 'Questo set non ha ancora componenti',
   'set.emptyText':
@@ -1643,6 +1644,9 @@ export const it: Record<MessageKey, string> = {
   'sidebar.styles': 'Stili',
   'sidebar.newStyle': 'Nuovo stile di testo',
   'sidebar.builtinStyle': 'predefinito',
+  'sidebar.builtinStylesHint':
+    'Stili che ogni progetto ha: cliccane uno per cambiarlo in questo progetto',
+  'sidebar.builtinStyles': '{n} {n:predefinito|predefiniti}',
   'format.button': 'Aa Formatta…',
   'format.buttonHint': 'Seleziona del testo, o metti il cursore in un [testo]{…}, per formattarlo',
   'format.title': 'Formatta il testo',
@@ -3344,6 +3348,9 @@ export const it: Record<MessageKey, string> = {
   'tip.seed':
     "Lo stesso seed dà sempre le stesse carte. Scrivi un numero per ritrovare un'estrazione che ti piaceva",
   'set.stats': 'Statistiche',
+  'tip.createMore': "Altri modi di creare componenti: generarli, dividere un'immagine",
+  'tip.setChecks':
+    "Confronto con un'altra versione, controllo della leggibilità, anteprima per il daltonismo",
   'tip.stats':
     'Apre le statistiche del set accanto alle carte: valori, incrocio, dispersione, probabilità di pesca, testi, dadi e panoramica',
   'stats.title': 'Statistiche',
@@ -3683,8 +3690,6 @@ export const it: Record<MessageKey, string> = {
   'app.reloadFromDisk': 'Ricarica dal disco',
   'app.closeProjectLong': 'Chiudi progetto',
   'app.more': 'Altre azioni',
-  'set.tools': 'Strumenti',
-  'tip.setTools': "Genera, dividi un'immagine, statistiche, confronto, controllo della leggibilità",
   'set.checks': 'Controlli',
   'tip.checks': 'Statistiche, confronto con una versione precedente, controllo dei testi',
   'documents.rename': 'Rinomina',
@@ -4422,7 +4427,8 @@ export const it: Record<MessageKey, string> = {
   'usages.documents': 'Documenti: {names}',
   'manage.title': 'Gestisci il progetto',
   'manage.menu': 'Gestisci il progetto…',
-  'manage.menuHint': 'Set, template, stili, variabili, immagini, documenti, note e bot del progetto in una finestra',
+  'manage.menuHint':
+    'Set, template, stili, variabili, immagini, documenti, note e bot del progetto in una finestra',
   'projectMenu.file': 'File',
   'projectMenu.exchange': 'Scambio',
   'projectMenu.safety': 'Sicurezza',
@@ -4550,7 +4556,8 @@ export const it: Record<MessageKey, string> = {
   'manage.bots.empty': 'Il progetto non ha ancora profili di bot.',
   'manage.bots.new': '+ Nuovo profilo',
   'manage.bots.open': 'Apri in Prepara il tavolo',
-  'manage.bots.noTable': 'Crea prima un tavolo di gioco: i profili dei bot si modificano su un tavolo.',
+  'manage.bots.noTable':
+    'Crea prima un tavolo di gioco: i profili dei bot si modificano su un tavolo.',
   'manage.bots.deleteConfirm': 'Spostare il profilo di bot {name} tra i file eliminati?',
   'manage.playtests.hint': 'Riassunti e log delle partite registrate, nella cartella playtest.',
   'manage.playtests.empty': 'Nessun playtest registrato.',
@@ -5296,7 +5303,7 @@ export const it: Record<MessageKey, string> = {
   'table.sim.hint': 'Gioca in pochi secondi tante partite fra bot e guarda chi vince e di quanto',
   'table.sim.title': 'Partite fra bot',
   'table.sim.help':
-    'Ogni partita si gioca in memoria, con le regole del tavolo e il profilo scelto per ogni posto; chi comincia cambia da una partita all\'altra. Per punti e vittorie contano solo le partite arrivate alla fine.',
+    "Ogni partita si gioca in memoria, con le regole del tavolo e il profilo scelto per ogni posto; chi comincia cambia da una partita all'altra. Per punti e vittorie contano solo le partite arrivate alla fine.",
   'table.sim.count': 'Partite',
   'table.sim.start': 'Gioca',
   'table.sim.stop': 'Ferma',
@@ -5319,7 +5326,8 @@ export const it: Record<MessageKey, string> = {
   'table.botEdit.stepComment':
     'Passo «{step}»: cosa fa qui il bot? Aggiungi condizioni e mosse; una regola senza mosse non fa niente e il bot passa al passo dopo.',
   'table.botEdit.recipe': 'Mossa pronta…',
-  'table.botEdit.recipeHint': 'Le mosse più comuni, già pronte: scegline una e compila solo quello che chiede',
+  'table.botEdit.recipeHint':
+    'Le mosse più comuni, già pronte: scegline una e compila solo quello che chiede',
   'table.botEdit.recipe.takeBest': 'Prendi la carta con il valore più alto di…',
   'table.botEdit.recipe.takeLeast': 'Prendi la carta con il valore più basso di…',
   'table.botEdit.recipe.takeRandom': 'Prendi una carta a caso',
@@ -5331,7 +5339,8 @@ export const it: Record<MessageKey, string> = {
   'table.botEdit.recipe.pass': 'Passa',
   'table.botEdit.recipe.done': 'Dichiara di aver finito (fase simultanea)',
   'table.botEdit.recipeField': 'campo',
-  'table.botEdit.recipeFieldHint': 'Il campo della carta che decide quale: un livello Valore o una colonna',
+  'table.botEdit.recipeFieldHint':
+    'Il campo della carta che decide quale: un livello Valore o una colonna',
   'table.botEdit.recipeButton': 'pulsante',
   'table.botEdit.recipeAdd': 'Aggiungi la mossa',
   'table.botEdit.recipeCancel': 'Annulla',
@@ -5887,7 +5896,8 @@ export const it: Record<MessageKey, string> = {
   'table.search.cancel': 'Annulla',
   'table.search.hand': 'Metti nella mia mano ({n})',
   'table.search.place': 'Posa sul tavolo ({n})',
-  'table.search.placing': 'Fai clic dove posare {n}: sul tavolo, su una griglia o su una mano. Esc annulla',
+  'table.search.placing':
+    'Fai clic dove posare {n}: sul tavolo, su una griglia o su una mano. Esc annulla',
   'table.move.search': '{who} cerca in {deck} e prende {n}: {what}',
   'table.move.searchDown': '{who} cerca in {deck} e prende {n} a faccia in giù',
   'table.move.searchHand': '{who} cerca in {deck} e mette {n} in {hand}',

@@ -729,7 +729,13 @@ function App(): React.JSX.Element {
   }
   const [sidebarWidth, setSidebarWidth] = usePanelWidth('sidebar.v2', 260)
   const [sidebarSide, toggleSidebarSide] = usePanelSide('sidebar', 'left')
-  const [sidebarCompact, setSidebarCompact] = usePanelCompact('sidebar')
+  // la barra laterale ridotta a icone si ricorda a parte per l'editor del template, dove serve
+  // spazio per la tela, e per il resto dell'app; nell'editor di base è ridotta
+  const [mainCompact, setMainCompact] = usePanelCompact('sidebar')
+  const [editorCompact, setEditorCompact] = usePanelCompact('sidebar.editor', true)
+  const inEditor = selected.kind === 'template'
+  const sidebarCompact = inEditor ? editorCompact : mainCompact
+  const setSidebarCompact = inEditor ? setEditorCompact : setMainCompact
   const [closedSections, setSectionClosed] = useClosedSections('sidebar')
   /** "Un gruppo alla volta": aprendo una sezione della barra laterale le altre si chiudono */
   const [oneSection, setOneSection] = usePanelCompact('sidebarOneSection')
@@ -3221,6 +3227,9 @@ function App(): React.JSX.Element {
   const allStyles = { ...BUILTIN_STYLES, ...project?.file.styles }
   const order = project?.file.order
   const styleList = orderNames(Object.keys(allStyles), order?.styles)
+  /** Gli stili predefiniti che il progetto non ha cambiato: raccolti in una riga che si apre */
+  const builtinStyles = styleList.filter((n) => !(n in (project?.file.styles ?? {}))).length
+  const [builtinStylesOpen, setBuiltinStylesOpen] = useState(false)
   const variables = project?.file.variables ?? NO_VARIABLES
   const projectColors = useMemo(
     () =>
@@ -3642,19 +3651,34 @@ function App(): React.JSX.Element {
               </>
             }
           >
-            {groupedItems('styles', styleList, dragStyles.dragging, (name, i) => (
-              <li key={name} {...dragStyles.itemProps(i)}>
+            {groupedItems('styles', styleList, dragStyles.dragging, (name, i) =>
+              // gli stili predefiniti non creati dall'utente stanno in una riga che si apre
+              !(name in (project.file.styles ?? {})) && !builtinStylesOpen ? null : (
+                <li key={name} {...dragStyles.itemProps(i)}>
+                  <button
+                    onClick={() => setEditingStyle(name)}
+                    {...sidebarPreview.bind({ kind: 'style', name })}
+                  >
+                    <span>.{name}</span>
+                    {!(name in (project.file.styles ?? {})) && (
+                      <span className="muted small">{t('sidebar.builtinStyle')}</span>
+                    )}
+                  </button>
+                </li>
+              )
+            )}
+            {builtinStyles > 0 && (
+              <li>
                 <button
-                  onClick={() => setEditingStyle(name)}
-                  {...sidebarPreview.bind({ kind: 'style', name })}
+                  className="muted small builtin-styles-toggle"
+                  aria-expanded={builtinStylesOpen}
+                  title={t('sidebar.builtinStylesHint')}
+                  onClick={() => setBuiltinStylesOpen((v) => !v)}
                 >
-                  <span>.{name}</span>
-                  {!(name in (project.file.styles ?? {})) && (
-                    <span className="muted small">{t('sidebar.builtinStyle')}</span>
-                  )}
+                  {builtinStylesOpen ? '▾' : '▸'} {t('sidebar.builtinStyles', { n: builtinStyles })}
                 </button>
               </li>
-            ))}
+            )}
           </SidebarSection>
           <SidebarSection
             id="variables"
@@ -4118,7 +4142,9 @@ function App(): React.JSX.Element {
                   ? (project?.sets[selected.index]?.name ?? '')
                   : selected.name
             }),
-            title: t(selected.kind === 'set' ? 'package.exportSetHint' : 'package.exportTemplateHint'),
+            title: t(
+              selected.kind === 'set' ? 'package.exportSetHint' : 'package.exportTemplateHint'
+            ),
             onClick: () =>
               project &&
               void savePackage(
@@ -6102,9 +6128,29 @@ function SetView({
         {/* carte, struttura del foglio, controlli; Elimina a destra, lontano da + Carta */}
         <div className="set-actions">
           <span className="action-group">
-            <button onClick={addCard} title={t('tip.addCard')}>
-              {words.add}
-            </button>
+            {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
+            <span className="split-button">
+              <button onClick={addCard} title={t('tip.addCard')}>
+                {words.add}
+              </button>
+              <Menu
+                label="▾"
+                title={t('tip.createMore')}
+                items={[
+                  {
+                    label: t('set.generate'),
+                    title: t('tip.generateCards'),
+                    onClick: () => setGenerating(true)
+                  },
+                  {
+                    label: t('set.split'),
+                    title: t('tip.split'),
+                    disabled: !template,
+                    onClick: () => setSplitting(true)
+                  }
+                ]}
+              />
+            </span>
             <button disabled={none} onClick={duplicate} title={t('tip.duplicateCards')}>
               {t('set.duplicate')}
             </button>
@@ -6130,23 +6176,19 @@ function SetView({
             />
           </span>
           <span className="action-group">
-            {/* gli strumenti usati più di rado, in un menu solo */}
+            <button
+              className={showStats ? 'active' : undefined}
+              aria-pressed={showStats}
+              title={t('tip.stats')}
+              onClick={() => setShowStats(!showStats)}
+            >
+              {t('set.stats')}
+            </button>
+            {/* i controlli che non cambiano i dati */}
             <Menu
-              label={`${t('set.tools')} ▾`}
-              title={t('tip.setTools')}
+              label={`${t('set.checks')} ▾`}
+              title={t('tip.setChecks')}
               items={[
-                {
-                  label: t('set.generate'),
-                  title: t('tip.generateCards'),
-                  onClick: () => setGenerating(true)
-                },
-                {
-                  label: t('set.split'),
-                  title: t('tip.split'),
-                  disabled: !template,
-                  onClick: () => setSplitting(true)
-                },
-                'sep',
                 { label: t('set.compare'), title: t('tip.compare'), onClick: onCompare },
                 {
                   label: t('set.textCheck'),
@@ -6162,25 +6204,18 @@ function SetView({
                 }
               ]}
             />
-          </span>
-          <span className="action-group">
-            <button
-              className={showStats ? 'active' : undefined}
-              aria-pressed={showStats}
-              title={t('tip.stats')}
-              onClick={() => setShowStats(!showStats)}
-            >
-              {t('set.stats')}
-            </button>
-            <ColorsMenu
-              columns={allColumns}
-              colors={set.colors}
-              keysOf={keysOf}
-              onChange={(colors) => onChangeColumns({ colors })}
-              open={colorsOpen}
-              onOpen={setColorsOpen}
-              focus={colorsFocus}
-            />
+            {/* i colori valgono solo nella tabella */}
+            {view === 'table' && (
+              <ColorsMenu
+                columns={allColumns}
+                colors={set.colors}
+                keysOf={keysOf}
+                onChange={(colors) => onChangeColumns({ colors })}
+                open={colorsOpen}
+                onOpen={setColorsOpen}
+                focus={colorsFocus}
+              />
+            )}
           </span>
           {random && (
             <span className="action-group seed-group">

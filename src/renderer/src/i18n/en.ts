@@ -7,7 +7,8 @@ export const en = {
   'app.uiSizeHint': 'Enlarges text and controls of the whole app',
   'app.save': 'Save',
   'app.saved': 'Saved',
-  'app.saveHint': 'Save templates and component data (⌘S)',
+  'app.saveHint':
+    'Save templates, styles, variables and component data (⌘S). Documents, notes, bots and table schemas save themselves',
   'sidebar.newSet': 'New set',
   'set.emptyTitle': 'This set has no components yet',
   'set.emptyText':
@@ -1614,6 +1615,9 @@ export const en = {
   'sidebar.styles': 'Styles',
   'sidebar.newStyle': 'New text style',
   'sidebar.builtinStyle': 'built-in',
+  'sidebar.builtinStylesHint':
+    'Styles that every project has: click one to change it for this project',
+  'sidebar.builtinStyles': '{n} default {n:style|styles}',
   'format.button': 'Aa Format…',
   'format.buttonHint': 'Select some text, or place the cursor in a [text]{…}, to format it',
   'format.title': 'Format text',
@@ -3296,6 +3300,8 @@ export const en = {
   'tip.seed':
     'The same seed always gives the same cards. Write a number to get back a draw you liked',
   'set.stats': 'Statistics',
+  'tip.createMore': 'Other ways to create components: generate them, split an image',
+  'tip.setChecks': 'Compare with another version, readability check, color blindness preview',
   'tip.stats':
     'Open the statistics of the set beside the cards: values, cross table, scatter, draw odds, texts, dice and overview',
   'stats.title': 'Statistics',
@@ -3633,8 +3639,6 @@ export const en = {
   'app.reloadFromDisk': 'Reload from disk',
   'app.closeProjectLong': 'Close project',
   'app.more': 'More actions',
-  'set.tools': 'Tools',
-  'tip.setTools': 'Generate, split an image, statistics, compare, readability check',
   'set.checks': 'Checks',
   'tip.checks': 'Statistics, compare with a previous version, readability check',
   'documents.rename': 'Rename',
@@ -4362,7 +4366,8 @@ export const en = {
   'usages.documents': 'Documents: {names}',
   'manage.title': 'Manage the project',
   'manage.menu': 'Manage the project…',
-  'manage.menuHint': 'Sets, templates, styles, variables, images, documents, notes and bots of the project in one window',
+  'manage.menuHint':
+    'Sets, templates, styles, variables, images, documents, notes and bots of the project in one window',
   'projectMenu.file': 'File',
   'projectMenu.exchange': 'Exchange',
   'projectMenu.safety': 'Safety',
@@ -5226,7 +5231,8 @@ export const en = {
     'No bot profile for this table yet. A profile says how a bot plays: which rule to use in each step of the turn, with its conditions and moves.',
   'table.botEdit.new': 'New profile',
   'table.sim.menu': 'Bot-only games…',
-  'table.sim.hint': 'Play many games between bots in a few seconds and see who wins and by how much',
+  'table.sim.hint':
+    'Play many games between bots in a few seconds and see who wins and by how much',
   'table.sim.title': 'Bot-only games',
   'table.sim.help':
     'Each game is played in memory, with the rules of the table and the profile chosen for each seat; who starts changes from game to game. Only games that reach the end count for points and wins.',
@@ -5252,7 +5258,8 @@ export const en = {
   'table.botEdit.stepComment':
     'Step "{step}": what does the bot do here? Add conditions and moves; a rule with no moves does nothing and the bot goes on to the next step.',
   'table.botEdit.recipe': 'Ready move…',
-  'table.botEdit.recipeHint': 'The most common moves, ready to use: choose one and fill in only what it needs',
+  'table.botEdit.recipeHint':
+    'The most common moves, ready to use: choose one and fill in only what it needs',
   'table.botEdit.recipe.takeBest': 'Take the card with the highest…',
   'table.botEdit.recipe.takeLeast': 'Take the card with the lowest…',
   'table.botEdit.recipe.takeRandom': 'Take a card at random',
@@ -5264,7 +5271,8 @@ export const en = {
   'table.botEdit.recipe.pass': 'Pass',
   'table.botEdit.recipe.done': 'Say it has finished (simultaneous phase)',
   'table.botEdit.recipeField': 'field',
-  'table.botEdit.recipeFieldHint': 'The field of the card that decides which one: a Value layer or a column',
+  'table.botEdit.recipeFieldHint':
+    'The field of the card that decides which one: a Value layer or a column',
   'table.botEdit.recipeButton': 'button',
   'table.botEdit.recipeAdd': 'Add the move',
   'table.botEdit.recipeCancel': 'Cancel',
@@ -5817,7 +5825,8 @@ export const en = {
   'table.search.cancel': 'Cancel',
   'table.search.hand': 'Put in my hand ({n})',
   'table.search.place': 'Place on the table ({n})',
-  'table.search.placing': 'Click where to place {n}: on the table, on a grid or on a hand. Esc cancels',
+  'table.search.placing':
+    'Click where to place {n}: on the table, on a grid or on a hand. Esc cancels',
   'table.move.search': '{who} searches {deck} and takes {n}: {what}',
   'table.move.searchDown': '{who} searches {deck} and takes {n} face down',
   'table.move.searchHand': '{who} searches {deck} and puts {n} in {hand}',

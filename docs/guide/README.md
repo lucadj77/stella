@@ -544,9 +544,9 @@ Sorting and filtering change only the view: the sheet and the export stay as the
 
 ![Cards sorted by strength and filtered](img/ordina-filtra.png)
 
-The checks on the set are in the **Tools** menu of the button row, together with **Generate…** and **Split image…**.
+The checks on the set are in the **Checks ▾** menu of the button row, next to **Statistics**; **Generate…** and **Split image…** are in the ▾ next to **+ Card**.
 
-**Statistics** (in the row of buttons, next to **Colors**) opens the statistics panel on the right of the table or of the grid: the components stay in sight and you keep working. The button next to **×** detaches the panel into a floating window, which you move by its dotted handle and resize from the corner, like the notes.
+**Statistics** (in the row of buttons, next to **Checks ▾**) opens the statistics panel on the right of the table or of the grid: the components stay in sight and you keep working. The button next to **×** detaches the panel into a floating window, which you move by its dotted handle and resize from the corner, like the notes.
 
 The statistics count what the component really shows: an empty cell counts as the template's value (the table shows it in grey italics), and formula layers count too (marked with ƒ). Copies from the `amount` column count, unless you untick **Count the copies**; with a search filter only the components found count. The tabs:
 
@@ -560,7 +560,7 @@ The statistics count what the component really shows: an empty cell counts as th
 
 Clicking a value, a cell of the cross table or an entry of the texts shows only those components in the table and in the grid; the bar above the table says which filter is on and **Show all** removes it. **Copy** copies the table of the tab, for a spreadsheet or as a Markdown table for notes and documents.
 
-**Colors** colors the cells of the table by the value of one or more fields, formula ones too: tick the fields, and each colors its own column, one color per value or, for numbers with many values, per band (low, middle, high). Click a color to change it; with one field only you can color **the whole row**. Above the table a legend shows the colors; click it to open them again. Colors are only a view: they are saved in the project but do not change the components.
+**Colors**, shown in the Table view, colors the cells of the table by the value of one or more fields, formula ones too: tick the fields, and each colors its own column, one color per value or, for numbers with many values, per band (low, middle, high). Click a color to change it; with one field only you can color **the whole row**. Above the table a legend shows the colors; click it to open them again. Colors are only a view: they are saved in the project but do not change the components.
 
 **Check readability…** shows what can be hard to read at the table. These are only warnings: export always works.
 
@@ -931,7 +931,7 @@ On a **grid** layer the formula applies to the whole grid (for example the cell 
 
 ## 10. Generating components
 
-**Generate…**, in the set's **Tools** menu, creates rows by combining sets of values. Each value set has a target column, a list of values (one per line or comma separated; `1-5` becomes 1, 2, 3, 4, 5) and how many values to put on each component. The column is chosen from a list with the template's and the sheet's columns; **Other column…** lets you type a new one.
+**Generate…**, in the ▾ next to **+ Card**, creates rows by combining sets of values. Each value set has a target column, a list of values (one per line or comma separated; `1-5` becomes 1, 2, 3, 4, 5) and how many values to put on each component. The column is chosen from a list with the template's and the sheet's columns; **Other column…** lets you type a new one.
 
 - Several value sets are combined in every possible way: 6 suits and the numbers 1-5 give 30 cards.
 - With more than one value per component you choose whether repetitions are allowed and whether order matters. Under **Limits per value** you set a minimum and maximum for each value.

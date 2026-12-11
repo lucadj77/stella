@@ -4,6 +4,32 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **Faster**: typing in a secondary language no longer redraws every card (with 300 cards each key took about 120 ms); going back to a large grid shows the visible cards at once and draws the others in the background; exporting images draws the next card while the previous one is being encoded (40 illustrated cards: from 16 to 10.5 s, same files); dragging a piece over a pile on the game table stays smooth.
+- **Prepare the table**: the panel tabs are in three groups (Table, Rules, Bots) and the open tab is marked; **+ Add ▾** is a menu and **From:** names the set new pieces come from; ↶ and ↷ undo and redo, in play and while preparing; the table color is in the **Players and variants** tab; the bar fits on one row. The schema now saves itself while you change it: **Save schema** is gone.
+- **Game table**: the bar shows the project name and **Help**; shortcuts show only the keys of your system.
+- **Project menu** in five groups with titles (Project, Data, Safety, Exchange, File), in the same order as the desktop **File** menu. It now holds **Manage the project…**, **AI tools…** (moved from ⚙), **Check data file…** and the read-only switch of the data file (moved from the bottom of the sidebar). **Languages…** is now **Localization…**, and ⚙ › Language is **Interface language**.
+- **Export ▾** also lists **This document…**, **Package of …** and **Project as ZIP…**.
+- **Set bar**: **Generate…** and **Split image…** are in the ▾ next to **+ Card**; compare, readability and color blindness are in **Checks ▾**; **Colors** appears only in the Table view; filter, sort and export say **Copies** instead of `amount`.
+- **Sidebar**: reduced to icons in the template editor by default, remembered apart from the other screens; the default styles are gathered in one row that opens.
+
+### Italiano
+
+#### Migliorie
+
+- **Più veloce**: scrivendo in una lingua secondaria non si ridisegnano più tutte le carte (con 300 carte ogni tasto costava circa 120 ms); tornando a una griglia grande le carte visibili compaiono subito e le altre si disegnano dopo; l'esportazione in immagini disegna la carta successiva mentre codifica la precedente (40 carte illustrate: da 16 a 10,5 s, file identici); sul tavolo di gioco un pezzo trascinato sopra una pila resta fluido.
+- **Prepara il tavolo**: le schede del pannello sono in tre gruppi (Tavolo, Regole, Bot) e quella aperta si vede; **+ Aggiungi ▾** è un menu e **Da:** dice da quale set prendono le carte i pezzi nuovi; ↶ e ↷ annullano e rifanno, in gioco e in preparazione; il colore del tavolo è nella scheda **Giocatori e varianti**; la barra sta su una riga. Lo schema ora si salva da solo mentre lo cambi: **Salva schema** non c'è più.
+- **Tavolo di gioco**: la barra mostra il nome del progetto e **Aiuto**; le scorciatoie mostrano solo i tasti del tuo sistema.
+- **Menu Progetto** in cinque gruppi con il titolo (Progetto, Dati, Sicurezza, Scambio, File), nello stesso ordine del menu **File** dell'app per computer. Ora contiene **Gestisci il progetto…**, **Strumenti IA…** (spostato da ⚙), **Controlla file dati…** e la sola lettura del file dei dati (spostati dal fondo della barra laterale). **Lingue…** ora si chiama **Localizzazione…**, e ⚙ › Lingua diventa **Lingua dell'interfaccia**.
+- **Esporta ▾** elenca anche **Questo documento…**, **Pacchetto di …** e **Progetto in ZIP…**.
+- **Barra del set**: **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**; confronto, leggibilità e daltonismo sono in **Controlli ▾**; **Colori** compare solo nella vista Tabella; filtro, ordinamento ed esportazione dicono **Copie** al posto di `amount`.
+- **Barra laterale**: nell'editor del template parte ridotta a icone, e la scelta si ricorda a parte dalle altre schermate; gli stili predefiniti sono raccolti in una riga che si apre.
+
 ## 1.16.1-beta.1
 
 ### English
