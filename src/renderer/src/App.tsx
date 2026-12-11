@@ -9,6 +9,14 @@ import { tableFileSchema } from '../../shared/tableCheck'
 import type { UsagesNav } from './components/UsagesSection'
 import AgentLockOverlay from './components/AgentLockOverlay'
 import HelpDialog from './components/HelpDialog'
+import Tour, { TourOffer } from './components/Tour'
+import {
+  loadTourState,
+  PROJECT_TOUR,
+  saveTourState,
+  WELCOME_TOUR,
+  type TourState
+} from './components/tourSteps'
 import VideoButton from './components/VideoButton'
 import { useCurrentVideos, useScreenVideos } from './videoScreen'
 import BackupDialog from './components/BackupDialog'
@@ -662,6 +670,30 @@ function App(): React.JSX.Element {
   /** Cerca e sostituisci in tutto il progetto */
   const [findingAll, setFindingAll] = useState(false)
   const [help, setHelp] = useState(false)
+  // giro guidato: proposto al primo avvio, poi una volta sulla schermata del progetto
+  const [tourState, setTourState] = useState<TourState>(loadTourState)
+  const [touring, setTouring] = useState<'welcome' | 'project' | null>(null)
+  const changeTourState = (s: TourState): void => {
+    setTourState(s)
+    saveTourState(s)
+  }
+  const endTour = (completed: boolean): void => {
+    // dopo l'ingresso tocca alla schermata del progetto (se non l'ha già visto); saltarlo lo spegne
+    const next: TourState = !completed
+      ? 'off'
+      : touring === 'welcome' && tourState !== 'done'
+        ? 'project'
+        : 'done'
+    setTouring(null)
+    changeTourState(next)
+  }
+  // il giro del progetto parte da solo la prima volta che se ne apre uno, a schermata pronta
+  const tourHasProject = project !== null
+  useEffect(() => {
+    if (!tourHasProject || tourState !== 'project' || touring) return undefined
+    const timer = setTimeout(() => setTouring('project'), 1200)
+    return () => clearTimeout(timer)
+  }, [tourHasProject, tourState, touring])
   const contextMenu = useContextMenu()
   // F1 apre l'aiuto da qualsiasi schermata
   useEffect(() => {
@@ -4584,6 +4616,10 @@ function App(): React.JSX.Element {
                         {help && (
                           <HelpDialog
                             onClose={() => setHelp(false)}
+                            onTour={() => {
+                              setHelp(false)
+                              setTouring(project ? 'project' : 'welcome')
+                            }}
                             start={
                               !project || !project.sets.some((s) => (s.data?.rows.length ?? 0) > 0)
                             }
@@ -4653,14 +4689,14 @@ function App(): React.JSX.Element {
                             <span className="spacer" />
                             {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
                             <button
-                              className="primary"
+                              className="primary tour-save"
                               disabled={!anyDirty || saving}
                               title={t('app.saveHint')}
                               onClick={() => void saveAll()}
                             >
                               {anyDirty ? t('app.save') : t('app.saved')}
                             </button>
-                            <span className="split-button">
+                            <span className="split-button tour-export">
                               <button onClick={() => openExport()} title={t('tip.export')}>
                                 {t('app.export')}
                               </button>
@@ -4673,6 +4709,7 @@ function App(): React.JSX.Element {
                             </span>
                             {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
                             <Menu
+                              className="tour-playtest"
                               label={`${t('playtest.button')} ▾`}
                               title={t('playtest.menuHint')}
                               items={[
@@ -4694,13 +4731,18 @@ function App(): React.JSX.Element {
                               ]}
                             />
                             <Menu
+                              className="tour-project"
                               label={`${t('app.projectMenu')} ▾`}
                               title={t('tip.projectMenu')}
                               alignRight
                               items={projectMenu}
                             />
                             <ScreenVideoButton />
-                            <button onClick={() => setHelp(true)} title={t('tip.help')}>
+                            <button
+                              className="tour-help"
+                              onClick={() => setHelp(true)}
+                              title={t('tip.help')}
+                            >
                               {t('app.help')}
                             </button>
                             {settings}
@@ -4972,6 +5014,19 @@ function App(): React.JSX.Element {
                             onImportNandeck={() => setImporting('nandeck')}
                             onImportDextrous={() => setImporting('dextrous')}
                             onImportZip={() => void chooseZip()}
+                          />
+                        )}
+                        {!project && tourState === 'ask' && !touring && (
+                          <TourOffer
+                            onStart={() => setTouring('welcome')}
+                            onDecline={() => changeTourState('off')}
+                          />
+                        )}
+                        {touring && (
+                          <Tour
+                            key={touring}
+                            steps={touring === 'welcome' ? WELCOME_TOUR : PROJECT_TOUR}
+                            onEnd={endTour}
                           />
                         )}
                         {managing && project && (

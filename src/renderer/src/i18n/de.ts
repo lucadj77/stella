@@ -4801,6 +4801,66 @@ export const de: Record<MessageKey, string> = {
   'table.take': 'Oberste Karte nehmen (T)',
   'table.shuffle': 'Mischen (R)',
   'table.zoomOut': 'Verkleinern (−)',
+  'tour.ask.title': 'Kurze Tour gefällig?',
+  'tour.ask.text':
+    'Ein paar Hinweise, einer nach dem anderen, zeigen, wo was ist. Das dauert eine Minute, und du kannst jederzeit aufhören.',
+  'tour.ask.start': 'Tour starten',
+  'tour.ask.no': 'Nein, danke',
+  'tour.skip': 'Tour überspringen',
+  'tour.count': '{n} von {total}',
+  'tour.back': 'Zurück',
+  'tour.next': 'Weiter',
+  'tour.done': 'Fertig',
+  'tour.again': 'Tour erneut starten',
+  'tour.start.new.title': 'Ein Projekt beginnen',
+  'tour.start.new.text':
+    'Ein Projekt enthält deine Sets aus Karten, Markern, Spielplänen und Würfeln, ihre Vorlagen und das Datenblatt. Hier fängst du bei null an.',
+  'tour.start.example.title': 'Oder öffne das Beispiel',
+  'tour.start.example.text':
+    'Ein fertiges Projekt zum Umsehen und freien Ändern: der schnellste Weg zu sehen, was Stella kann.',
+  'tour.start.recent.title': 'Zuletzt geöffnet',
+  'tour.start.recent.text':
+    'Die zuletzt geöffneten Projekte, um dort weiterzumachen, wo du aufgehört hast.',
+  'tour.start.learn.title': 'Anleitung und Videos',
+  'tour.start.learn.text':
+    'Ein kurzes Übersichtsvideo und die vollständige Anleitung. In einem Projekt öffnet die Hilfe-Schaltfläche die passende Seite.',
+  'tour.start.footer.title': 'Website, Discord und Unterstützung',
+  'tour.start.footer.text': 'Fragen, Ideen und Fehlermeldungen sind auf Discord willkommen.',
+  'tour.settings.title': 'Einstellungen',
+  'tour.settings.text':
+    'Sprache, Design, Nutzungszählung und weitere Einstellungen. Über die Hilfe kannst du diese Tour jederzeit wiederholen.',
+  'tour.project.name.title': 'Dein Projekt',
+  'tour.project.name.text':
+    'Der Name des geöffneten Projekts. Rückgängig und Wiederholen daneben gelten für das ganze Projekt, auf jedem Bildschirm.',
+  'tour.project.sidebar.title': 'Alles im Projekt',
+  'tour.project.sidebar.text':
+    'Sets, Vorlagen, Dokumente, Bilder und der Spieltisch. Ein Klick öffnet den Eintrag; ein Punkt markiert ungespeicherte Änderungen.',
+  'tour.project.set.title': 'Das geöffnete Set',
+  'tour.project.set.text':
+    'Der Name des Sets, die Kartengröße im Raster und der Wechsel zwischen Datentabelle und Kartenraster. „Vorlage bearbeiten“ unter der Vorschau öffnet den Vorlagen-Editor.',
+  'tour.project.setActions.title': 'An den Karten arbeiten',
+  'tour.project.setActions.text':
+    'Karten hinzufügen, Prüfungen starten und die Set-Werkzeuge nutzen.',
+  'tour.project.filters.title': 'Filter und Ansicht',
+  'tour.project.filters.text':
+    'Karten durchsuchen, nur einige anzeigen und ihre Größe im Raster ändern.',
+  'tour.project.preview.title': 'Vorschau',
+  'tour.project.preview.text': 'Die ausgewählte Karte in voller Größe, Vorder- und Rückseite.',
+  'tour.project.save.title': 'Speichern',
+  'tour.project.save.text':
+    'Das Projekt wird nur gespeichert, wenn du es willst: Stella behält eine Sicherungskopie, damit ein fehlgeschlagenes Speichern nichts kostet.',
+  'tour.project.export.title': 'Exportieren',
+  'tour.project.export.text':
+    'PDF zum Drucken, Bilder, Tabletop Simulator und weitere Formate. Der Pfeil listet alle auf.',
+  'tour.project.playtest.title': 'Playtest',
+  'tour.project.playtest.text':
+    'Teste das Spiel auf Stellas Tisch oder in Tabletop Simulator, allein, mit Bots oder online mit anderen.',
+  'tour.project.menu.title': 'Projektmenü',
+  'tour.project.menu.text':
+    'Projekte öffnen, anlegen und verwalten, Projektinformationen, Lokalisierung und weitere Werkzeuge.',
+  'tour.project.help.title': 'Hilfe',
+  'tour.project.help.text':
+    'Die Anleitung, die Videos und die Liste der Formelfunktionen. F1 öffnet sie von überall.',
   'table.zoomIn': 'Vergrößern (+)',
   'table.fit': 'Einpassen (0)',
   'table.newGame': 'Neue Partie',

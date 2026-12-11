@@ -11,6 +11,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Interface in French, Spanish and German.** Choose the language in ⚙ › Interface language; on a system in one of these languages Stella starts in it. The guide and the videos stay in English. On Windows and Linux the shortcuts use the local key names (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
+- **Guided tour on first launch.** A few tips, one at a time, show the parts of the start screen and, the first time you open a project, of the project screen. It can be skipped, and taken again from **Help** › **Take the tour again**.
 
 #### Improved
 
@@ -22,6 +23,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Novità
 
 - **Interfaccia in francese, spagnolo e tedesco.** Si sceglie la lingua in ⚙ › Lingua dell'interfaccia; su un sistema in una di queste lingue Stella parte in quella. Guida e video restano in inglese. Su Windows e Linux le scorciatoie usano i nomi locali dei tasti (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
+- **Giro guidato al primo avvio.** Qualche nuvoletta, una alla volta, mostra le parti della schermata di ingresso e, la prima volta che si apre un progetto, della schermata del progetto. Si può saltare e rifare da **Aiuto** › **Rifai il giro guidato**.
 
 #### Migliorie
 

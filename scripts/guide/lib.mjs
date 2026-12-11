@@ -55,6 +55,7 @@ export async function launch({
     ([l, t]) => {
       localStorage.setItem('language', l)
       localStorage.setItem('theme', t)
+      localStorage.setItem('tour', 'off')
     },
     [lang, theme]
   )

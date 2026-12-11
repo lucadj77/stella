@@ -278,9 +278,12 @@ function GuideResults({ query }: { query: string }): React.JSX.Element {
 
 export default function HelpDialog({
   onClose,
+  onTour,
   start = false
 }: {
   onClose(): void
+  /** Rifà il giro guidato della schermata in cui si è */
+  onTour?(): void
   /** Apre sui primi passi: nessun progetto aperto, o un progetto ancora senza componenti */
   start?: boolean
 }): React.JSX.Element {
@@ -475,6 +478,7 @@ export default function HelpDialog({
           </>
         )}
         <div className="dialog-buttons">
+          {onTour && <button onClick={onTour}>{t('tour.again')}</button>}
           <button className="primary" onClick={onClose}>
             {t('about.close')}
           </button>
