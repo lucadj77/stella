@@ -103,8 +103,8 @@ function chain(
     skipBlocks: boolean,
     ev?: TurnEvent
   ): boolean => {
-    if (!autoReady(auto, st, world, s, ev?.card)) return false
-    const run = runAutomation(auto, st, world, s, { skipBlocks, card: ev?.card })
+    if (!autoReady(auto, st, world, s, ev?.card, ev?.piece)) return false
+    const run = runAutomation(auto, st, world, s, { skipBlocks, card: ev?.card, piece: ev?.piece })
     if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
     if (st.flow && run.steps.some((b) => b.type === 'turn')) {
       let s2 = st

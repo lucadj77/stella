@@ -4,6 +4,7 @@
 
 import {
   COUNTER_DELTA,
+  PIECE_TRIGGERS,
   PLACE_TRIGGERS,
   newAutomation,
   parseAutoLine,
@@ -13,13 +14,14 @@ import {
   type TriggerKind
 } from './tableAuto'
 
-export type LineKind = 'on' | 'ask' | 'if' | AutoStep['verb']
+export type LineKind = 'on' | 'ask' | 'if' | 'else' | AutoStep['verb']
 
 /** I tipi di riga, nell'ordine dei menu */
 export const LINE_KINDS: LineKind[] = [
   'on',
   'ask',
   'if',
+  'else',
   'refill',
   'deal',
   'move',
@@ -47,8 +49,13 @@ export interface LineForm {
   kind: LineKind
   /** on */
   trigger?: TriggerKind
-  /** on: la fase o il passo; deal: la mano; message/log/block: il testo; if score: la riga */
+  /**
+   * on: la fase o il passo (per enter, leave, flip: il passo in cui vale); deal: la mano;
+   * message/log/block: il testo; if score: la riga
+   */
   name?: string
+  /** if: `else if`, un ramo nuovo con questa condizione */
+  orElse?: boolean
   /** if */
   subject?: AutoCond['subject']
   cmp?: AutoCond['cmp']
@@ -68,7 +75,7 @@ export interface LineForm {
   delta?: string
   /** if placed: da quando (manca = dall'inizio del passo) */
   since?: AutoCond['since']
-  /** lock, rotate…: i filtri dei pezzi, come scritti (`set="Sponsor" face=up`) */
+  /** lock, rotate, move, on enter/leave/flip…: i filtri dei pezzi, come scritti (`set="Sponsor" face=up`) */
   filters?: string
 }
 
@@ -100,14 +107,19 @@ export function lineForm(line: string): LineForm | null {
     return {
       kind: 'on',
       trigger: a.on[0].kind,
-      name: a.on[0].name,
-      ...(a.on[0].ref ? { ref: a.on[0].ref } : {})
+      name: a.on[0].name ?? a.on[0].step,
+      ...(a.on[0].ref ? { ref: a.on[0].ref } : {}),
+      ...(a.on[0].filters ? { filters: filterText(a.on[0].filters) } : {})
     }
   if (a.ask) return { kind: 'ask' }
-  if (a.conds.length) {
-    const c = a.conds[0]
+  const alt = a.alts?.[0]
+  if (alt && !alt.conds.length) return { kind: 'else' }
+  const conds = alt ? alt.conds : a.conds
+  if (conds.length) {
+    const c = conds[0]
     return {
       kind: 'if',
+      ...(alt ? { orElse: true } : {}),
       subject: c.subject,
       ref: c.ref,
       cmp: c.cmp,
@@ -130,6 +142,12 @@ export function lineForm(line: string): LineForm | null {
   if (st.opts.each === 'yes') f.each = true
   if (['lock', 'unlock', 'rotate', 'raise', 'lower'].includes(st.verb)) {
     const rest = Object.fromEntries(Object.entries(st.opts).filter(([k]) => k !== 'each'))
+    if (Object.keys(rest).length) f.filters = filterText(rest)
+  }
+  if (st.verb === 'move') {
+    const rest = Object.fromEntries(
+      Object.entries(st.opts).filter(([k]) => !['to', 'count', 'face'].includes(k))
+    )
     if (Object.keys(rest).length) f.filters = filterText(rest)
   }
   if (st.n) f.n = st.n
@@ -159,13 +177,23 @@ export function formLine(f: LineForm): string {
   switch (f.kind) {
     case 'on':
       parts.push('on', f.trigger ?? 'turn.start')
-      if (f.trigger && PLACE_TRIGGERS.includes(f.trigger)) parts.push(at(f.ref) || '@')
-      else if (f.name) parts.push(q(f.name))
+      if (f.trigger && PLACE_TRIGGERS.includes(f.trigger)) {
+        parts.push(at(f.ref) || '@')
+        // enter, leave, flip: i filtri dei pezzi e il passo in cui vale
+        if (PIECE_TRIGGERS.includes(f.trigger)) {
+          if (f.filters) parts.push(f.filters)
+          if (f.name) parts.push('step', q(f.name))
+        }
+      } else if (f.name) parts.push(q(f.name))
       break
     case 'ask':
       parts.push('ask')
       break
+    case 'else':
+      parts.push('else')
+      break
     case 'if':
+      if (f.orElse) parts.push('else')
       parts.push('if', f.subject ?? 'round')
       if (f.subject && COND_REF.includes(f.subject)) parts.push(at(f.ref) || '@')
       if (f.subject === 'placed' && f.since) parts.push(`since=${f.since}`)
@@ -199,6 +227,7 @@ export function formLine(f: LineForm): string {
       opt('to', at(f.to) || '@')
       if (f.n) opt('count', String(f.n))
       opt('face', f.face)
+      if (f.filters) parts.push(f.filters)
       break
     case 'flip':
       parts.push('flip', at(f.ref) || '@')

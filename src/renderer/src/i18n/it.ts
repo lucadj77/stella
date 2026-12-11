@@ -5209,6 +5209,7 @@ export const it: Record<MessageKey, string> = {
   'table.move.scoreErase': '{who} cancella «{label}» per {player}',
   'table.flow.trigger.enter': 'un pezzo entra in',
   'table.flow.trigger.leave': 'un pezzo esce da',
+  'table.flow.trigger.flip': 'si volta una carta in',
   'table.flow.trigger.counter': 'cambia il contatore',
   'table.flow.trigger.deck.empty': 'finisce il mazzo',
   'table.net.button': 'Gioca in rete',
@@ -5561,6 +5562,10 @@ export const it: Record<MessageKey, string> = {
   'table.flow.line.on': 'Quando…',
   'table.flow.line.ask': 'Chiedi conferma',
   'table.flow.line.if': 'Se…',
+  'table.flow.line.else': 'Altrimenti',
+  'table.flow.elseIf': 'altrimenti',
+  'table.flow.elseIfHint':
+    'Altrimenti se: si controlla solo quando le condizioni di sopra non valgono (else if)',
   'table.flow.line.refill': 'Riempi',
   'table.flow.line.deal': 'Dai carte',
   'table.flow.line.move': 'Sposta',
@@ -5577,6 +5582,8 @@ export const it: Record<MessageKey, string> = {
   'table.flow.place.common': 'le aree comuni',
   'table.flow.place.hand': 'Le aree nascoste del giocatore (mano)',
   'table.flow.place.area': 'le aree del giocatore',
+  'table.flow.place.this': 'la carta che l’ha fatta partire (@this)',
+  'table.flow.anyStep': 'in ogni passo',
   'table.flow.onlyPieces': 'solo',
   'table.flow.onlyPiecesHint':
     'Solo i pezzi che passano questi filtri: set="Nome", tag=, face=up|down, shape=, color=, colonna=valore del foglio. Vuoto = tutti',
@@ -5704,6 +5711,9 @@ export const it: Record<MessageKey, string> = {
   'table.edit.tokenName': 'Nome (per le automazioni)',
   'table.edit.tokenNameHint': 'Come lo richiamano le automazioni: counter @nome +1',
   'table.edit.counterScore': 'Mostra il punteggio del giocatore',
+  'table.edit.counterHidden': 'Nascosto',
+  'table.edit.counterHiddenHint':
+    'Non si vede sul tavolo e non allarga l’area: lo leggono e lo cambiano solo le automazioni (hidden)',
   'table.edit.value': 'Valore',
   'table.edit.rotate': 'Rotazione (gradi)',
   'table.edit.bad': "Questo schema ha {n} righe che l'editor non legge: salvando si perdono.",

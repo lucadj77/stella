@@ -296,7 +296,8 @@ export function tokenInit(
       faceUp: true,
       value: t.value,
       ...(t.label ? { label: t.label } : {}),
-      ...(t.score ? { score: true } : {})
+      ...(t.score ? { score: true } : {}),
+      ...(t.hidden ? { hidden: true } : {})
     }
   }
   if (t.kind === 'note') {
@@ -603,6 +604,8 @@ export function layoutTable(
     for (const b of a.buttons ?? []) boxes.push({ x: b.x, y: b.y, w: b.w, h: b.h })
     for (const p of a.snaps) boxes.push({ x: p.x - 5, y: p.y - 5, w: 10, h: 10 })
     for (const t of a.tokens) {
+      // un segnalino nascosto non allarga l'area
+      if (t.hidden) continue
       const init = tokenInit(t, sets, templates)
       if (init) boxes.push({ x: init.x - init.w / 2, y: init.y - init.h / 2, w: init.w, h: init.h })
     }

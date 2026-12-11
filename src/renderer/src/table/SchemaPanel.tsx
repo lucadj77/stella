@@ -2062,6 +2062,20 @@ export default function SchemaPanel({
                 />
                 {t('table.edit.counterScore')}
               </label>
+              <label className="table-edit-check" title={t('table.edit.counterHiddenHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!tk.hidden}
+                  onChange={(e) => {
+                    const on = e.target.checked
+                    edit((d) => {
+                      if (on) d.areas[ai].tokens[i].hidden = true
+                      else delete d.areas[ai].tokens[i].hidden
+                    })
+                  }}
+                />
+                {t('table.edit.counterHidden')}
+              </label>
               <label>
                 {t('table.edit.value')}
                 <Field

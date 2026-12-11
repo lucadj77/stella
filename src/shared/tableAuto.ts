@@ -31,12 +31,16 @@ export type TriggerKind =
   | 'step.end'
   | 'enter'
   | 'leave'
+  | 'flip'
   | 'counter'
   | 'deck.empty'
   | 'button'
 
 /** I trigger che guardano un posto o un pezzo (`on enter @mercato`) */
-export const PLACE_TRIGGERS: TriggerKind[] = ['enter', 'leave', 'counter', 'deck.empty']
+export const PLACE_TRIGGERS: TriggerKind[] = ['enter', 'leave', 'flip', 'counter', 'deck.empty']
+
+/** I trigger sui posti che accettano i filtri dei pezzi e `step "…"` */
+export const PIECE_TRIGGERS: TriggerKind[] = ['enter', 'leave', 'flip']
 
 export const TRIGGERS: TriggerKind[] = [
   'game.start',
@@ -51,6 +55,7 @@ export const TRIGGERS: TriggerKind[] = [
   'step.end',
   'enter',
   'leave',
+  'flip',
   'counter',
   'deck.empty',
   'button'
@@ -60,9 +65,17 @@ export interface Trigger {
   kind: TriggerKind
   /** Per fasi e passi: quale (vuoto = tutti) */
   name?: string
-  /** enter, leave, counter, deck.empty: il posto o il pezzo (`@nome`) */
+  /** enter, leave, flip, counter, deck.empty: il posto o il pezzo (`@nome`) */
   ref?: string
+  /** enter, leave, flip: solo i pezzi che passano i filtri (set=, face=, colonna=valore…) */
+  filters?: Record<string, string>
+  /** enter, leave, flip: solo durante quel passo (`step "Nome"`) */
+  step?: string
 }
+
+/** Un trigger come chiave: due trigger uguali scattano insieme, due diversi no */
+export const triggerKey = (o: Trigger): string =>
+  [o.kind, o.ref ?? '', JSON.stringify(o.filters ?? {}), o.step ?? ''].join('\u0001')
 
 type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 
@@ -113,12 +126,23 @@ export interface AutoStep {
   opts: Record<string, string>
 }
 
+/** Un ramo `else` / `else if`: le sue condizioni e le sue azioni */
+export interface AutoBranch {
+  conds: AutoCond[]
+  steps: AutoStep[]
+}
+
 export interface Automation {
   name: string
   on: Trigger[]
   ask: boolean
   conds: AutoCond[]
   steps: AutoStep[]
+  /**
+   * I rami dopo `else` / `else if`, in ordine: se le condizioni di sopra non valgono, si fa il
+   * primo ramo le cui condizioni valgono (un `else` senza condizioni vale sempre)
+   */
+  alts?: AutoBranch[]
   /** Le righe com'erano scritte (senza rientro), per riscriverle uguali */
   lines: string[]
 }
@@ -141,7 +165,8 @@ function words(line: string): { text: string; quoted: boolean }[] | null {
   return out
 }
 
-const REF = /^@[\p{L}\p{N}_-]+$/u
+// un posto: @nome, anche con i campi della carta (`@riserva-{card.attore}`), o @this
+const REF = /^@(?:[\p{L}\p{N}_-]|\{(?:card|piece)\.[^{}\s]+\})+$/u
 const CMPS: Cmp[] = ['>=', '<=', '!=', '=', '>', '<']
 
 /** Legge una riga dentro un'automazione; null se non si capisce */
@@ -150,6 +175,21 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   if (!w?.length || w[0].quoted) return false
   const head = w[0].text.toLowerCase()
   const rest = w.slice(1)
+  // `else` apre un ramo nuovo; `else if …` un ramo con la sua prima condizione
+  if (head === 'else') {
+    const alts = (a.alts ??= [])
+    alts.push({ conds: [], steps: [] })
+    if (!rest.length) return true
+    const tail = line.trim().replace(/^else\s+/i, '')
+    if (rest[0].quoted || rest[0].text.toLowerCase() !== 'if' || !parseAutoLine(a, tail)) {
+      alts.pop()
+      if (!alts.length) delete a.alts
+      return false
+    }
+    return true
+  }
+  // le condizioni e le azioni vanno nell'ultimo ramo aperto
+  const cur: AutoBranch = a.alts?.length ? a.alts[a.alts.length - 1] : a
   const plain = rest.filter((x) => !x.quoted).map((x) => x.text)
   const text = rest.find((x) => x.quoted)?.text
   const opts: Record<string, string> = {}
@@ -161,12 +201,24 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   }
   if (head === 'on') {
     const kind = free[0]?.toLowerCase() as TriggerKind
-    if (!TRIGGERS.includes(kind) || Object.keys(opts).length) return false
+    if (!TRIGGERS.includes(kind)) return false
     if (PLACE_TRIGGERS.includes(kind)) {
-      if (free.length !== 2 || !REF.test(free[1]) || text !== undefined) return false
-      a.on.push({ kind, ref: free[1] })
+      // on flip @griglia set=produzioni face=down step "Manda in scena"
+      const piece = PIECE_TRIGGERS.includes(kind)
+      const extra = free.slice(2)
+      const step = piece && extra.length === 1 && extra[0].toLowerCase() === 'step'
+      if (!REF.test(free[1] ?? '') || /\{/.test(free[1]) || (extra.length && !step)) return false
+      if (step !== (text !== undefined) || (step && !text?.trim())) return false
+      if (Object.keys(opts).length && !piece) return false
+      a.on.push({
+        kind,
+        ref: free[1],
+        ...(Object.keys(opts).length ? { filters: opts } : {}),
+        ...(step ? { step: text } : {})
+      })
       return true
     }
+    if (Object.keys(opts).length) return false
     if (free.length !== 1) return false
     a.on.push({ kind, ...(text ? { name: text } : {}) })
     return true
@@ -226,7 +278,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       (subject !== 'placed' || !['step', 'turn', 'phase', 'round', 'game'].includes(since))
     )
       return false
-    a.conds.push({
+    cur.conds.push({
       subject: subject as AutoCond['subject'],
       ...(ref ? { ref } : {}),
       ...(since && since !== 'step' ? { since: since as AutoCond['since'] } : {}),
@@ -241,18 +293,28 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   const two = `${head} ${free[0]?.toLowerCase() ?? ''}`
   if (two === 'next step' || two === 'end turn' || two === 'end game') {
     if (free.length !== 1) return false
-    a.steps.push({ verb: two, opts })
+    cur.steps.push({ verb: two, opts })
     return true
   }
   if (head === 'log' || head === 'message' || head === 'block') {
     if (!text) return false
-    a.steps.push({ verb: head, text, opts })
+    cur.steps.push({ verb: head, text, opts })
+    return true
+  }
+  // take 1 from=@riserva to=@this: come `move @riserva to=@this count=1`
+  if (head === 'take') {
+    const n = Number(free[0])
+    const { from, ...others } = opts
+    if (free.length !== 1 || !Number.isInteger(n) || n < 1 || text !== undefined) return false
+    if (!REF.test(from ?? '') || !REF.test(others.to ?? '') || others.count !== undefined)
+      return false
+    cur.steps.push({ verb: 'move', ref: from, n, opts: others })
     return true
   }
   if (head === 'deal') {
     const n = Number(free[0])
     if (!Number.isInteger(n) || n < 1 || !REF.test(opts.from ?? '')) return false
-    a.steps.push({
+    cur.steps.push({
       verb: 'deal',
       n,
       ...(text ? { text } : {}),
@@ -269,7 +331,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     // rotate @posto 90: gradi in senso orario (-90 antiorario), 90 se mancano
     const deg = head === 'rotate' ? (args[1] ?? '90') : undefined
     if (deg !== undefined && !/^-?\d+$/.test(deg)) return false
-    a.steps.push({
+    cur.steps.push({
       verb: head as AutoStep['verb'],
       ref,
       ...(deg ? { text: deg } : {}),
@@ -286,7 +348,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     if (head === 'counter') {
       const v = free[1] ?? ''
       if (!COUNTER_DELTA.test(v)) return false
-      a.steps.push({ verb: 'counter', ref, text: v, opts })
+      cur.steps.push({ verb: 'counter', ref, text: v, opts })
       return true
     }
     if (free.length > 1) return false
@@ -294,7 +356,7 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       n = Number(opts.count)
       if (!Number.isInteger(n) || n < 1) return false
     }
-    a.steps.push({ verb: head as AutoStep['verb'], ref, ...(n ? { n } : {}), opts })
+    cur.steps.push({ verb: head as AutoStep['verb'], ref, ...(n ? { n } : {}), opts })
     return true
   }
   return false
@@ -322,8 +384,12 @@ export interface TurnEvent {
   seat: number | null
   /** enter, leave, counter, deck.empty: il posto o il pezzo dell'automazione */
   ref?: string
-  /** enter, leave: la carta entrata o uscita (la prima, se sono più d'una), per `{card.campo}` */
+  /** enter, leave, flip: la carta entrata, uscita o voltata, per `{card.campo}` */
   card?: TableCard
+  /** enter, leave, flip: l'id di quel pezzo, per `@this` */
+  piece?: string
+  /** I trigger sui posti: quale trigger (triggerKey), così scattano solo le automazioni giuste */
+  key?: string
 }
 
 /** I momenti tra un punto della partita e il successivo, nell'ordine in cui accadono */
@@ -393,7 +459,11 @@ export function turnEvents(
 export const triggered = (autos: Automation[], ev: TurnEvent): Automation[] =>
   autos.filter((a) =>
     a.on.some(
-      (o) => o.kind === ev.kind && (!o.name || o.name === ev.name) && (!o.ref || o.ref === ev.ref)
+      (o) =>
+        o.kind === ev.kind &&
+        (ev.key !== undefined
+          ? triggerKey(o) === ev.key
+          : (!o.name || o.name === ev.name) && (!o.ref || o.ref === ev.ref))
     )
   )
 
@@ -411,8 +481,9 @@ export function blockedBy(
   for (const ev of events) {
     if (!ev.kind.endsWith('.end')) continue
     for (const a of triggered(autos, ev)) {
-      const b = a.steps.find((st) => st.verb === 'block')
-      if (!b || !autoReady(a, state, world, ev.seat)) continue
+      const br = readyBranch(a, state, world, ev.seat)
+      const b = br?.steps.find((st) => st.verb === 'block')
+      if (!b) continue
       return fillText(b.text ?? a.name, state, world, ev.seat)
     }
   }
@@ -560,11 +631,108 @@ const emptyCells = (
     : []
 
 /** I filtri di una condizione come prova su un pezzo; senza filtri undefined */
-const matcher = (c: AutoCond, world: AutoWorld): ((p: TablePiece) => boolean) | undefined =>
-  c.filters && world.pieces ? (p) => pieceMatches(p, c.filters!, world.pieces!) : undefined
+const matcher = (
+  filters: Record<string, string> | undefined,
+  world: AutoWorld
+): ((p: TablePiece) => boolean) | undefined =>
+  filters && Object.keys(filters).length && world.pieces
+    ? (p) => pieceMatches(p, filters, world.pieces!)
+    : undefined
+
+/** Il pezzo e la carta che hanno fatto scattare l'automazione (`@this`, `{card.campo}`) */
+export interface AutoCtx {
+  card?: TableCard
+  /** L'id del pezzo: la carta voltata, entrata o uscita */
+  piece?: string
+}
+
+/** Un testo con i campi della carta al loro posto (`@riserva-{card.attore}`, `tipo={card.attore}`) */
+export function cardFields(text: string, world: AutoWorld, card?: TableCard): string {
+  if (!text.includes('{')) return text
+  return text.replace(/\{card\.([^{}]+)\}/gi, (all, n: string) =>
+    card && world.pieces ? (world.pieces.field(card, n.trim()) ?? '').trim() : all
+  )
+}
+
+const fieldsIn = (
+  o: Record<string, string> | undefined,
+  world: AutoWorld,
+  card?: TableCard
+): Record<string, string> | undefined =>
+  o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, cardFields(v, world, card)]))
+
+/** Il riquadro di un pezzo sul tavolo, con la rotazione */
+export const boxOf = (p: TablePiece): { x: number; y: number; w: number; h: number } => {
+  const rotated = Math.abs(Math.round(p.rotate / 90)) % 2 === 1
+  const w = rotated ? p.h : p.w
+  const h = rotated ? p.w : p.h
+  return { x: p.x - w / 2, y: p.y - h / 2, w, h }
+}
+
+/** I pezzi posati sopra un pezzo (più piccoli, con il centro dentro di lui), come `on` dei punti */
+export function piecesOn(s: TableState, t: TablePiece): TablePiece[] {
+  const b = boxOf(t)
+  return s.pieces.filter(
+    (q) =>
+      q.id !== t.id &&
+      !q.zone &&
+      q.w * q.h < t.w * t.h &&
+      q.x >= b.x &&
+      q.x <= b.x + b.w &&
+      q.y >= b.y &&
+      q.y <= b.y + b.h
+  )
+}
+
+/** Un pezzo copre quasi tutto l'altro (una carta su una carta, non una pedina) */
+export const covers = (q: TablePiece, p: TablePiece): boolean => q.w * q.h >= 0.5 * p.w * p.h
+
+/**
+ * Il punto su una carta dove va un pezzo piccolo (una star): uno accanto all'altro, tre per fila
+ * dal centro in giù, così non si coprono; un pezzo grande va al centro
+ */
+export function spotOnTop(s: TableState, t: TablePiece, p: TablePiece): { x: number; y: number } {
+  if (covers(p, t)) return { x: t.x, y: t.y }
+  const already = s.pieces.filter(
+    (q) =>
+      q.id !== p.id &&
+      q.id !== t.id &&
+      !q.zone &&
+      !covers(q, t) &&
+      Math.abs(q.x - t.x) < t.w / 2 &&
+      Math.abs(q.y - t.y) < t.h / 2
+  ).length
+  const per = Math.max(1, Math.min(3, Math.floor(t.w / (p.w * 1.15))))
+  const col = already % per
+  const row = Math.floor(already / per)
+  const x = t.x + (col - (per - 1) / 2) * p.w * 1.15
+  const y = Math.min(t.y + t.h / 2 - p.h / 2, t.y + row * p.h * 1.15)
+  return { x, y }
+}
+
+/** I pezzi che si contano o si spostano: non segnalini, note e sacchetti */
+const movable = (p: TablePiece): boolean => !['counter', 'note', 'bag'].includes(p.kind)
 
 /** Il numero che una condizione legge dal tavolo */
-function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | null): number {
+function measure(
+  c0: AutoCond,
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null,
+  ctx: AutoCtx = {}
+): number {
+  const c: AutoCond = c0.filters ? { ...c0, filters: fieldsIn(c0.filters, world, ctx.card) } : c0
+  const ref = c.ref ? cardFields(c.ref, world, ctx.card) : undefined
+  if (ref?.toLowerCase() === '@this' && (c.subject === 'count' || c.subject === 'empty')) {
+    // i pezzi sopra la carta che ha fatto scattare l'automazione
+    const t = ctx.piece ? pieceById(s, ctx.piece) : undefined
+    const on = t ? piecesOn(s, t).filter(movable) : []
+    const match = matcher(c.filters, world)
+    const n = on
+      .filter((p) => !match || match(p))
+      .reduce((k, p) => k + (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length), 0)
+    return c.subject === 'empty' ? (n ? 0 : 1) : n
+  }
   switch (c.subject) {
     case 'round':
       return s.turn?.round ?? 0
@@ -575,7 +743,7 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
     case 'score':
       return seat === null ? 0 : (world.score?.(s, seat, c.label) ?? 0)
     case 'empty':
-      return emptyCells(s, world.place(c.ref!, seat), matcher(c, world)).length
+      return emptyCells(s, world.place(ref!, seat), matcher(c.filters, world)).length
     case 'count': {
       // come COUNT dei punteggi: anche @area, @hand, @common, @table, pedine e pezzi delle riserve
       if (world.pieces) {
@@ -585,13 +753,13 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
             ...world.pieces,
             place: (ref, who) => world.place(ref.startsWith('@') ? ref : `@${ref}`, who)
           },
-          c.ref!,
+          ref!,
           seat,
           c.filters ?? {}
         )
         return n ?? 0
       }
-      const place = world.place(c.ref!, seat)
+      const place = world.place(ref!, seat)
       return cardsIn(s, place).reduce(
         (n, p) => n + (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length),
         0
@@ -599,7 +767,7 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
     }
     case 'placed': {
       // le carte arrivate nel posto da quando è iniziato il passo (o il turno, la fase, il giro, la partita)
-      const place = world.place(c.ref!, seat)
+      const place = world.place(ref!, seat)
       const mark = (c.since ? s.marks?.[c.since] : s.mark) ?? s.mark ?? {}
       const before = new Set(
         cardsIn(
@@ -612,13 +780,13 @@ function measure(c: AutoCond, s: TableState, world: AutoWorld, seat: number | nu
           place
         ).map((p) => p.id)
       )
-      const match = matcher(c, world)
+      const match = matcher(c.filters, world)
       return cardsIn(s, place)
         .filter((p) => !before.has(p.id) && (!match || match(p)))
         .reduce((n, p) => n + p.cards.length, 0)
     }
     case 'counter': {
-      const place = world.place(c.ref!, seat)
+      const place = world.place(ref!, seat)
       const p = place?.kind === 'piece' ? s.pieces.find((q) => q.name === place.name) : undefined
       return p?.value ?? 0
     }
@@ -663,14 +831,42 @@ function compare(a: number, cmp: Cmp, b: number): boolean {
 }
 
 /** Le condizioni dell'automazione, tutte vere */
+const condsHold = (
+  conds: AutoCond[],
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null,
+  ctx: AutoCtx
+): boolean =>
+  conds.every((c) =>
+    compare(measure(c, s, world, seat, ctx), c.cmp, target(c, s, world, seat, ctx.card))
+  )
+
+/**
+ * Il ramo dell'automazione da fare adesso: le righe di sopra se le loro condizioni valgono, se no
+ * il primo `else` / `else if` che vale; null se nessuno
+ */
+export function readyBranch(
+  a: Automation,
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null,
+  ctx: AutoCtx = {}
+): AutoBranch | null {
+  if (condsHold(a.conds, s, world, seat, ctx)) return a
+  for (const b of a.alts ?? []) if (condsHold(b.conds, s, world, seat, ctx)) return b
+  return null
+}
+
+/** Le condizioni dell'automazione valgono (le sue o quelle di un ramo `else`) */
 export const autoReady = (
   a: Automation,
   s: TableState,
   world: AutoWorld,
   seat: number | null,
-  card?: TableCard
-): boolean =>
-  a.conds.every((c) => compare(measure(c, s, world, seat), c.cmp, target(c, s, world, seat, card)))
+  card?: TableCard,
+  piece?: string
+): boolean => readyBranch(a, s, world, seat, { card, piece }) !== null
 
 // ——— cosa succede nei posti ———
 
@@ -711,12 +907,23 @@ export function placeEvents(
   const out: TurnEvent[] = []
   const common = now.turn?.active ?? mover
   const seen = new Set<string>()
+  // il passo di adesso, per i trigger con `step "…"`
+  const stepNow = ((): string | undefined => {
+    const t = now.turn
+    if (!t || !now.flow) return undefined
+    const p = flowPhases(now.flow)[t.phase]
+    return p?.mode === 'turn' ? p.steps[t.step] : undefined
+  })()
   for (const a of autos)
     for (const o of a.on) {
       if (!o.ref || !PLACE_TRIGGERS.includes(o.kind)) continue
-      const key = `${o.kind} ${o.ref}`
+      const key = triggerKey(o)
       if (seen.has(key)) continue
       seen.add(key)
+      if (o.step !== undefined && o.step !== stepNow) continue
+      const match = matcher(o.filters, world)
+      // con dei filtri ma senza i dati delle carte non si può dire: non scatta
+      if (o.filters && Object.keys(o.filters).length && !match) continue
       // ogni posto diverso una volta: quello di ogni giocatore, o quello comune
       const places = new Map<string, { place: AutoPlace; seat: number | null }>()
       for (let seat = 0; seat < Math.max(1, players); seat++) {
@@ -728,30 +935,54 @@ export function placeEvents(
         else places.set(id, { place, seat })
       }
       for (const { place, seat } of places.values()) {
+        const base = { kind: o.kind, ref: o.ref, seat, key }
+        if (o.kind === 'flip') {
+          // le carte che erano già lì e hanno cambiato faccia: un momento per ciascuna
+          const before = contents(was, place)
+          for (const id of contents(now, place).ids) {
+            const p0 = before.ids.has(id) ? pieceById(was, id) : undefined
+            const p = pieceById(now, id)
+            if (!p0 || !p || p0.faceUp === p.faceUp || !p.cards.length) continue
+            if (match && !match(p)) continue
+            out.push({ ...base, card: topCard(p), piece: id })
+          }
+          continue
+        }
         let fired: boolean
         let card: TableCard | undefined
+        let pieceId: string | undefined
         if (o.kind === 'enter' || o.kind === 'leave') {
           const before = contents(was, place)
           const after = contents(now, place)
           // la carta: un pezzo nuovo (o andato via), se no quella in cima al mazzo cresciuto (o calato)
           const [from, to] = o.kind === 'enter' ? [before, after] : [after, before]
-          const moved = [...to.ids].find((id) => !from.ids.has(id))
+          const state = o.kind === 'enter' ? now : was
+          const ok = (id: string): boolean => {
+            const p = pieceById(state, id)
+            return !match || (!!p && match(p))
+          }
+          const moved = [...to.ids].find((id) => !from.ids.has(id) && ok(id))
           const grown = moved
             ? undefined
-            : [...to.ids].find((id) => (to.sizes.get(id) ?? 0) > (from.sizes.get(id) ?? 0))
+            : [...to.ids].find(
+                (id) => (to.sizes.get(id) ?? 0) > (from.sizes.get(id) ?? 0) && ok(id)
+              )
           const id = moved ?? grown
-          const piece = id ? pieceById(o.kind === 'enter' ? now : was, id) : undefined
+          const piece = id ? pieceById(state, id) : undefined
           if (piece?.cards.length) card = topCard(piece)
-          fired =
-            !!moved ||
-            (o.kind === 'enter' ? after.units > before.units : after.units < before.units)
+          if (id) pieceId = id
+          fired = match
+            ? !!id
+            : !!moved ||
+              (o.kind === 'enter' ? after.units > before.units : after.units < before.units)
         } else if (o.kind === 'counter') {
           const name = place.kind === 'piece' ? place.name : null
           const v = (st: TableState): number | undefined =>
             st.pieces.find((p) => p.name === name)?.value
           fired = !!name && v(was) !== v(now)
         } else fired = !!deckOf(was, place) && !deckOf(now, place)
-        if (fired) out.push({ kind: o.kind, ref: o.ref, seat, ...(card ? { card } : {}) })
+        if (fired)
+          out.push({ ...base, ...(card ? { card } : {}), ...(pieceId ? { piece: pieceId } : {}) })
       }
     }
   return out
@@ -780,10 +1011,11 @@ export function runAutomation(
   state: TableState,
   world: AutoWorld,
   seat: number | null,
-  opts: { skipBlocks?: boolean; card?: TableCard } = {}
+  opts: { skipBlocks?: boolean; card?: TableCard; piece?: string } = {}
 ): AutoRun | null {
   const card = opts.card
-  if (!autoReady(a, state, world, seat, card)) return null
+  const branch = readyBranch(a, state, world, seat, { card, piece: opts.piece })
+  if (!branch) return null
   let s = state
   const steps: TableActionBody[] = []
   const messages: string[] = []
@@ -842,8 +1074,20 @@ export function runAutomation(
   const face = (o: Record<string, string>): boolean | undefined =>
     o.face === 'up' ? true : o.face === 'down' ? false : undefined
 
-  for (const st of a.steps) {
-    const place = st.ref ? world.place(st.ref, seat) : null
+  /** La carta che ha fatto scattare l'automazione, dov'è adesso (`@this`) */
+  const thisPiece = (): TablePiece | undefined =>
+    opts.piece ? pieceById(s, opts.piece) : undefined
+  const isThis = (ref: string | undefined): boolean => ref?.toLowerCase() === '@this'
+
+  for (const raw of branch.steps) {
+    // i campi della carta nei posti e nei filtri: @riserva-{card.attore}, tipo={card.attore}
+    const st: AutoStep = {
+      ...raw,
+      ...(raw.ref ? { ref: cardFields(raw.ref, world, card) } : {}),
+      opts: fieldsIn(raw.opts, world, card)!
+    }
+    const here = isThis(st.ref)
+    const place = st.ref && !here ? world.place(st.ref, seat) : null
     /**
      * I pezzi del posto che passano i filtri; con `each` quelli del posto di ogni giocatore. Posti
      * speciali: @table (tutto il tavolo), @common (le aree comuni), @area (le aree del giocatore)
@@ -859,7 +1103,11 @@ export function runAutomation(
       }
       const seats = each === 'yes' ? Array.from({ length: s.players ?? 1 }, (_, k) => k) : [seat]
       const seen = new Map<string, TablePiece>()
-      for (const who of seats) {
+      if (here) {
+        const t = thisPiece()
+        for (const p of t ? piecesOn(s, t) : []) seen.set(p.id, p)
+      }
+      for (const who of here ? [] : seats) {
         const list =
           name === 'table'
             ? onTable
@@ -925,28 +1173,72 @@ export function runAutomation(
         break
       }
       case 'move': {
-        const to = world.place(st.opts.to, seat)
-        if (!to) break
-        const max = st.n ?? Infinity
+        const { to: toRef, count: _count, face: _face, ...filters } = st.opts
+        void _count
+        void _face
+        // to=@this: sopra la carta che ha fatto scattare l'automazione
+        const onto = isThis(toRef) ? thisPiece() : undefined
+        const to = onto ? null : world.place(toRef, seat)
+        if (!to && !onto) break
+        const match = matcher(filters, world)
+        const supply =
+          place?.kind === 'piece'
+            ? s.pieces.find((p) => p.name === place.name && !p.zone && p.kind === 'supply')
+            : undefined
+        // da una riserva, senza count, se ne prende uno
+        const max = st.n ?? (supply ? 1 : Infinity)
         let moved = 0
-        // da un mazzo si prendono le carte in cima, da caselle e zone le carte che ci stanno
+        const done = new Set<string>()
+        // da un mazzo o da una riserva si prendono i pezzi in cima; da caselle, zone e @this quelli
+        // che ci stanno (con i filtri, solo quelli che li passano)
         const next = (): TablePiece | undefined => {
+          if (here) {
+            const t = thisPiece()
+            return t
+              ? piecesOn(s, t).find((p) => movable(p) && !done.has(p.id) && (!match || match(p)))
+              : undefined
+          }
+          if (supply) {
+            const sp = pieceById(s, supply.id)
+            if (!sp || sp.count === 0) return undefined
+            const before = s
+            if (!push({ type: 'take', id: sp.id, x: sp.x, y: sp.y })) return undefined
+            return s === before ? undefined : s.pieces[s.pieces.length - 1]
+          }
           if (place?.kind === 'piece') {
             const d = deckOf(s, place)
             if (!d) return undefined
-            if (d.kind === 'card') return d
+            if (d.kind === 'card') return done.has(d.id) ? undefined : d
             const before = s
             if (!push({ type: 'take', id: d.id, x: d.x, y: d.y })) return undefined
             return s === before ? undefined : s.pieces[s.pieces.length - 1]
           }
-          return cardsIn(s, place).find((p) => p.kind === 'card')
+          if (match)
+            return piecesIn(s, place).find((p) => movable(p) && !done.has(p.id) && match(p))
+          return cardsIn(s, place).find((p) => p.kind === 'card' && !done.has(p.id))
         }
         while (moved < max) {
           const p = next()
           if (!p) break
+          done.add(p.id)
           moved++
           const f = face(st.opts)
+          if (onto) {
+            const t = pieceById(s, onto.id)
+            if (!t) break
+            const spot = spotOnTop(s, t, p)
+            push({ type: 'move', id: p.id, x: spot.x, y: spot.y })
+            if (f !== undefined && pieceById(s, p.id)?.faceUp !== f)
+              push({ type: 'flip', id: p.id })
+            continue
+          }
+          if (!to) break
           if (to.kind === 'piece') {
+            // in una riserva: il pezzo ci rientra e il suo numero cresce
+            const back = s.pieces.find(
+              (q) => q.name === to.name && !q.zone && q.kind === 'supply' && q.id !== p.id
+            )
+            if (back && push({ type: 'stack', id: p.id, onto: back.id })) continue
             const d = deckOf(s, to)
             if (d) {
               if (f !== undefined && p.faceUp !== f) push({ type: 'flip', id: p.id })
@@ -974,7 +1266,8 @@ export function runAutomation(
       }
       case 'flip': {
         const want = face(st.opts)
-        for (const p of cardsIn(s, place))
+        const t = here ? thisPiece() : undefined
+        for (const p of here ? (t ? [t] : []) : cardsIn(s, place))
           if (want === undefined || p.faceUp !== want) push({ type: 'flip', id: p.id })
         break
       }

@@ -108,6 +108,8 @@ export interface TableToken {
   name?: string
   /** counter: mostra il punteggio totale del giocatore della sua area (`score`) */
   score?: boolean
+  /** counter: non si vede sul tavolo e non allarga l'area (`hidden`); le automazioni lo usano */
+  hidden?: boolean
 }
 
 /**
@@ -757,6 +759,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
           t.score = true
           continue
         }
+        if (head === 'counter' && o.toLowerCase() === 'hidden') {
+          t.hidden = true
+          continue
+        }
         const kv = /^([a-z]+)=(.+)$/i.exec(o)
         const key = kv?.[1].toLowerCase()
         const sz = key === 'size' && head === 'note' ? MM_SIZE.exec(kv![2]) : null
@@ -1301,7 +1307,7 @@ function areaLines(
       put(
         'token',
         ti,
-        `counter ${at}${t.value ? ` value=${t.value}` : ''}${color ? ` color=${color}` : ''}${t.score ? ' score' : ''}${quoted(t.label)}`
+        `counter ${at}${t.value ? ` value=${t.value}` : ''}${color ? ` color=${color}` : ''}${t.score ? ' score' : ''}${t.hidden ? ' hidden' : ''}${quoted(t.label)}`
       )
     } else if (t.kind === 'die') {
       const ref = t.ref.startsWith('@')

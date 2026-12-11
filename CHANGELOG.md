@@ -4,6 +4,28 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Table automations**: `on flip @<place>` runs an automation when a card already there is turned over. `on enter`, `on leave` and `on flip` take piece filters (`set=`, `face=`, `<column>=<value>`) and `step "<step>"`. In their lines `@this` is that card: `take 1 from=@supply to=@this` puts a piece on it, `move @this type=gold to=@supply` takes pieces off it, `if count @this … > 0` counts them; `{card.<field>}` also works in place names and filters (`@supply-{card.actor}`).
+- **Table automations**: `else` and `else if <condition>` choose between outcomes in one automation, without repeating the conditions the other way round.
+- **Table automations**: `move` takes from a supply (one piece unless `count`) and a piece sent to a supply of the same piece goes back into it; `move` filters keep only some pieces of the source; `take <n> from=@… to=@…` is a short form of `move`.
+- **Game table**: `counter … hidden` is a counter that only automations read and change: it is not drawn on the table and does not make its area bigger.
+- **Bots**: `{piece.<field>}` works in the destination (`to=@supply-{piece.type}`), and a piece sent to a supply of the same piece goes back into it.
+
+### Italiano
+
+#### Novità
+
+- **Automazioni del tavolo**: `on flip @<posto>` fa partire un'automazione quando si volta una carta che sta già lì. `on enter`, `on leave` e `on flip` accettano i filtri dei pezzi (`set=`, `face=`, `<colonna>=<valore>`) e `step "<passo>"`. Nelle loro righe `@this` è quella carta: `take 1 from=@riserva to=@this` ci mette sopra un pezzo, `move @this tipo=dorata to=@riserva` toglie i pezzi che ci stanno sopra, `if count @this … > 0` li conta; `{card.<campo>}` vale anche nei nomi dei posti e nei filtri (`@riserva-{card.attore}`).
+- **Automazioni del tavolo**: `else` ed `else if <condizione>` scelgono fra più esiti nella stessa automazione, senza ripetere le condizioni al contrario.
+- **Automazioni del tavolo**: `move` prende da una riserva (un pezzo, se `count` non dice di più) e un pezzo mandato in una riserva dello stesso pezzo ci rientra; i filtri di `move` tengono solo alcuni pezzi dell'origine; `take <n> from=@… to=@…` è una forma breve di `move`.
+- **Tavolo di gioco**: `counter … hidden` è un contatore che leggono e cambiano solo le automazioni: sul tavolo non si vede e non allarga la sua area.
+- **Bot**: `{piece.<campo>}` vale nella destinazione (`to=@riserva-{piece.tipo}`), e un pezzo mandato in una riserva dello stesso pezzo ci rientra.
+
 ## 1.16.0-beta.12
 
 ### English
