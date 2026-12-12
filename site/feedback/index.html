@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Stella · questions</title>
+    <link rel="icon" href="../img/stella.svg" type="image/svg+xml" />
+    <!--
+      Il questionario di fine partita di Stella. Le domande e l'indirizzo del creatore stanno nel
+      link, dopo il # (il browser non lo manda mai al server); la pagina non usa cookie, non salva
+      niente e non fa richieste: «Invia» apre il programma di posta di chi risponde. Niente
+      GoatCounter qui, di proposito. Il formato del link e del codice è in src/shared/feedbackLink.ts.
+    -->
+    <style>
+      :root {
+        --ink: #1d1b26;
+        --muted: #5e5a6e;
+        --line: #d9d5e6;
+        --accent: #2f5da8;
+        --bg: #faf9fd;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 18px 60px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      header img {
+        width: 26px;
+        height: 26px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 18px 0 4px;
+      }
+      .privacy {
+        background: #eef4ec;
+        border: 1px solid #c4dcbf;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        margin: 14px 0 22px;
+      }
+      label.name {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 18px;
+      }
+      input[type='text'],
+      textarea {
+        width: 100%;
+        font: inherit;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        margin-top: 4px;
+      }
+      ol {
+        padding-left: 22px;
+      }
+      li {
+        margin-bottom: 20px;
+      }
+      .q {
+        font-weight: 600;
+        display: block;
+        margin-bottom: 6px;
+      }
+      .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .opts label {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 12px;
+        background: #fff;
+        cursor: pointer;
+      }
+      .opts input {
+        margin: 0 6px 0 0;
+      }
+      .opts label:has(input:checked) {
+        border-color: var(--accent);
+        background: #e8eefa;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+      }
+      button.plain {
+        background: #fff;
+        color: var(--accent);
+        padding: 6px 12px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .copy {
+        margin-top: 24px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      .copy textarea {
+        font:
+          13px/1.4 ui-monospace,
+          monospace;
+        min-height: 220px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .row code {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img src="../img/stella.svg" alt="" /> <span id="brand">Stella</span></header>
+      <div id="none" hidden>
+        <h1 id="noneTitle"></h1>
+        <p id="noneText"></p>
+      </div>
+      <form id="form" hidden>
+        <h1 id="title"></h1>
+        <p class="muted" id="intro"></p>
+        <p class="privacy" id="privacy"></p>
+        <label class="name"><span id="nameLabel"></span> <input type="text" id="name" required maxlength="60" /></label>
+        <ol id="questions"></ol>
+        <button type="submit" id="send"></button>
+        <p class="muted" id="sendNote"></p>
+      </form>
+      <section class="copy" id="copy" hidden>
+        <p id="copyIntro"></p>
+        <div class="row"><span id="toLabel"></span> <code id="to"></code> <button type="button" class="plain" data-copy="to"></button></div>
+        <div class="row"><span id="subjectLabel"></span> <code id="subject"></code> <button type="button" class="plain" data-copy="subject"></button></div>
+        <textarea id="body" readonly></textarea>
+        <div class="row"><button type="button" class="plain" data-copy="body"></button></div>
+      </section>
+    </main>
+    <script>
+      ;(function () {
+        var TEXT = {
+          en: {
+            title: '{game}: a few questions',
+            intro: 'The game designer would like to know how the game went for you. Answer what you like and press Send.',
+            privacy:
+              'This page keeps nothing. The questions travel inside the link you opened, in a part that your browser never sends to the website; your answers are not stored anywhere. Send opens your own email program with the answers addressed to {to}: nothing leaves until you send that email.',
+            name: 'Your name',
+            send: 'Send',
+            sendNote: 'Opens your email program with the answers ready.',
+            copyIntro:
+              'If your email program did not open, write an email yourself: copy the address, the subject and the text below. Keep the line that starts with STELLA-FEEDBACK: it tells Stella which game the answers belong to.',
+            to: 'To:',
+            subject: 'Subject:',
+            copy: 'Copy',
+            copied: 'Copied',
+            mailSubject: '{game}: my answers',
+            none: 'No questions here',
+            noneText:
+              'This page opens from a link sent by a game designer who uses Stella. The link looks incomplete: ask for it again.',
+            nothing: '–'
+          },
+          it: {
+            title: '{game}: qualche domanda',
+            intro: "Chi ha creato il gioco vorrebbe sapere com'è andata la partita per te. Rispondi a quello che vuoi e premi Invia.",
+            privacy:
+              'Questa pagina non conserva niente. Le domande viaggiano dentro il link che hai aperto, in una parte che il browser non manda mai al sito; le tue risposte non vengono salvate da nessuna parte. Invia apre il tuo programma di posta con le risposte indirizzate a {to}: non parte niente finché non mandi tu quella mail.',
+            name: 'Il tuo nome',
+            send: 'Invia',
+            sendNote: 'Apre il tuo programma di posta con le risposte pronte.',
+            copyIntro:
+              'Se il programma di posta non si è aperto, scrivi tu una mail: copia l’indirizzo, l’oggetto e il testo qui sotto. Lascia la riga che comincia con STELLA-FEEDBACK: dice a Stella di quale partita sono le risposte.',
+            to: 'A:',
+            subject: 'Oggetto:',
+            copy: 'Copia',
+            copied: 'Copiato',
+            mailSubject: '{game}: le mie risposte',
+            none: 'Nessuna domanda qui',
+            noneText:
+              'Questa pagina si apre da un link mandato da chi crea un gioco con Stella. Il link sembra incompleto: chiedilo di nuovo.',
+            nothing: '–'
+          },
+          fr: {
+            title: '{game} : quelques questions',
+            intro: "La personne qui a créé le jeu aimerait savoir comment s'est passée la partie pour vous. Répondez à ce que vous voulez et appuyez sur Envoyer.",
+            privacy:
+              "Cette page ne conserve rien. Les questions voyagent dans le lien que vous avez ouvert, dans une partie que votre navigateur n'envoie jamais au site ; vos réponses ne sont enregistrées nulle part. Envoyer ouvre votre logiciel de messagerie avec les réponses adressées à {to} : rien ne part tant que vous n'envoyez pas cet e-mail.",
+            name: 'Votre nom',
+            send: 'Envoyer',
+            sendNote: 'Ouvre votre logiciel de messagerie avec les réponses prêtes.',
+            copyIntro:
+              "Si votre logiciel de messagerie ne s'est pas ouvert, écrivez vous-même un e-mail : copiez l'adresse, l'objet et le texte ci-dessous. Gardez la ligne qui commence par STELLA-FEEDBACK : elle indique à Stella à quelle partie appartiennent les réponses.",
+            to: 'À :',
+            subject: 'Objet :',
+            copy: 'Copier',
+            copied: 'Copié',
+            mailSubject: '{game} : mes réponses',
+            none: 'Aucune question ici',
+            noneText:
+              "Cette page s'ouvre depuis un lien envoyé par une personne qui crée un jeu avec Stella. Le lien semble incomplet : redemandez-le.",
+            nothing: '–'
+          },
+          es: {
+            title: '{game}: unas preguntas',
+            intro: 'Quien ha creado el juego quiere saber cómo te fue la partida. Responde a lo que quieras y pulsa Enviar.',
+            privacy:
+              'Esta página no guarda nada. Las preguntas viajan dentro del enlace que has abierto, en una parte que tu navegador nunca envía al sitio; tus respuestas no se guardan en ningún sitio. Enviar abre tu programa de correo con las respuestas dirigidas a {to}: no sale nada hasta que envíes ese correo.',
+            name: 'Tu nombre',
+            send: 'Enviar',
+            sendNote: 'Abre tu programa de correo con las respuestas listas.',
+            copyIntro:
+              'Si tu programa de correo no se ha abierto, escribe tú un correo: copia la dirección, el asunto y el texto de abajo. Deja la línea que empieza por STELLA-FEEDBACK: le dice a Stella de qué partida son las respuestas.',
+            to: 'Para:',
+            subject: 'Asunto:',
+            copy: 'Copiar',
+            copied: 'Copiado',
+            mailSubject: '{game}: mis respuestas',
+            none: 'No hay preguntas aquí',
+            noneText:
+              'Esta página se abre desde un enlace enviado por alguien que crea un juego con Stella. El enlace parece incompleto: pídelo de nuevo.',
+            nothing: '–'
+          },
+          de: {
+            title: '{game}: ein paar Fragen',
+            intro: 'Wer das Spiel entworfen hat, möchte wissen, wie die Partie für dich lief. Beantworte, was du möchtest, und drücke Senden.',
+            privacy:
+              'Diese Seite speichert nichts. Die Fragen stecken in dem Link, den du geöffnet hast, in einem Teil, den dein Browser nie an die Website sendet; deine Antworten werden nirgends gespeichert. Senden öffnet dein E-Mail-Programm mit den Antworten an {to}: Nichts geht hinaus, bevor du diese E-Mail abschickst.',
+            name: 'Dein Name',
+            send: 'Senden',
+            sendNote: 'Öffnet dein E-Mail-Programm mit den fertigen Antworten.',
+            copyIntro:
+              'Wenn sich dein E-Mail-Programm nicht geöffnet hat, schreib selbst eine E-Mail: Kopiere Adresse, Betreff und den Text unten. Lass die Zeile stehen, die mit STELLA-FEEDBACK beginnt: Sie sagt Stella, zu welcher Partie die Antworten gehören.',
+            to: 'An:',
+            subject: 'Betreff:',
+            copy: 'Kopieren',
+            copied: 'Kopiert',
+            mailSubject: '{game}: meine Antworten',
+            none: 'Hier gibt es keine Fragen',
+            noneText:
+              'Diese Seite öffnet sich über einen Link von jemandem, der mit Stella ein Spiel entwirft. Der Link scheint unvollständig: Bitte frag noch einmal danach.',
+            nothing: '–'
+          }
+        }
+        var $ = function (id) {
+          return document.getElementById(id)
+        }
+        var fill = function (s, v) {
+          return s.replace(/\{(\w+)\}/g, function (m, k) {
+            return v[k] !== undefined ? v[k] : m
+          })
+        }
+        var b64 = function (s) {
+          var bytes = new TextEncoder().encode(s)
+          var bin = ''
+          for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+        }
+        var unb64 = function (s) {
+          var b = s.replace(/-/g, '+').replace(/_/g, '/')
+          var bin = atob(b + '===='.slice((b.length % 4) || 4))
+          var bytes = new Uint8Array(bin.length)
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+          return new TextDecoder().decode(bytes)
+        }
+        var data = null
+        try {
+          data = JSON.parse(unb64(location.hash.slice(1)))
+          if (!data || !Array.isArray(data.q) || typeof data.to !== 'string' || typeof data.id !== 'string') data = null
+        } catch (e) {
+          data = null
+        }
+        var langOf = function (l) {
+          l = String(l || '').slice(0, 2)
+          return TEXT[l] ? l : null
+        }
+        var lang = langOf(data && data.l) || langOf(navigator.language) || 'en'
+        var T = TEXT[lang]
+        document.documentElement.lang = lang
+        if (!data) {
+          $('none').hidden = false
+          $('noneTitle').textContent = T.none
+          $('noneText').textContent = T.noneText
+          return
+        }
+        var game = String(data.g || '')
+        document.title = fill(T.title, { game: game })
+        $('title').textContent = fill(T.title, { game: game })
+        $('intro').textContent = T.intro
+        $('privacy').textContent = fill(T.privacy, { to: data.to })
+        $('nameLabel').textContent = T.name
+        $('send').textContent = T.send
+        $('sendNote').textContent = T.sendNote
+        $('copyIntro').textContent = T.copyIntro
+        $('toLabel').textContent = T.to
+        $('subjectLabel').textContent = T.subject
+        var buttons = document.querySelectorAll('[data-copy]')
+        for (var i = 0; i < buttons.length; i++) buttons[i].textContent = T.copy
+        var list = $('questions')
+        data.q.forEach(function (q, i) {
+          var li = document.createElement('li')
+          var label = document.createElement('span')
+          label.className = 'q'
+          label.textContent = String(q.t || '')
+          li.appendChild(label)
+          if (q.k === 'scale' || q.k === 'choice') {
+            var opts = document.createElement('div')
+            opts.className = 'opts'
+            var values = []
+            if (q.k === 'scale') for (var n = Number(q.a) || 1; n <= (Number(q.b) || 5) && values.length < 11; n++) values.push(n)
+            else values = (q.o || []).map(String)
+            values.forEach(function (v) {
+              var l = document.createElement('label')
+              var r = document.createElement('input')
+              r.type = 'radio'
+              r.name = 'q' + i
+              r.value = String(v)
+              l.appendChild(r)
+              l.appendChild(document.createTextNode(String(v)))
+              opts.appendChild(l)
+            })
+            li.appendChild(opts)
+          } else {
+            var ta = document.createElement('textarea')
+            ta.name = 'q' + i
+            ta.rows = 3
+            ta.maxLength = 2000
+            li.appendChild(ta)
+          }
+          list.appendChild(li)
+        })
+        var answers = function () {
+          var form = $('form')
+          return data.q.map(function (q, i) {
+            if (q.k === 'scale' || q.k === 'choice') {
+              var c = form.querySelector('input[name="q' + i + '"]:checked')
+              if (!c) return null
+              return q.k === 'scale' ? Number(c.value) : c.value
+            }
+            var v = form.querySelector('textarea[name="q' + i + '"]').value.trim()
+            return v || null
+          })
+        }
+        $('form').addEventListener('submit', function (e) {
+          e.preventDefault()
+          var name = $('name').value.trim()
+          var a = answers()
+          var lines = [fill(T.title, { game: game }), '', T.name + ': ' + name, '']
+          data.q.forEach(function (q, i) {
+            lines.push((i + 1) + '. ' + q.t)
+            lines.push('   ' + (a[i] === null ? T.nothing : String(a[i])))
+          })
+          var code = b64(JSON.stringify({ v: 1, id: data.id, n: name, a: a }))
+          // a capo ogni 64 caratteri: le mail lunghe vanno a capo da sole, Stella toglie gli a capo
+          lines.push('', 'STELLA-FEEDBACK:' + code.replace(/(.{64})/g, '$1\n') + ':END')
+          var body = lines.join('\n')
+          var subject = fill(T.mailSubject, { game: game })
+          $('to').textContent = data.to
+          $('subject').textContent = subject
+          $('body').value = body
+          $('copy').hidden = false
+          location.href = 'mailto:' + encodeURIComponent(data.to).replace('%40', '@') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+        })
+        document.addEventListener('click', function (e) {
+          var b = e.target.closest && e.target.closest('[data-copy]')
+          if (!b) return
+          var id = b.getAttribute('data-copy')
+          var text = id === 'body' ? $('body').value : $(id).textContent
+          var done = function () {
+            b.textContent = T.copied
+            setTimeout(function () {
+              b.textContent = T.copy
+            }, 1500)
+          }
+          if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {
+            $('body').select()
+          })
+          else {
+            $('body').select()
+            document.execCommand('copy')
+            done()
+          }
+        })
+        $('form').hidden = false
+      })()
+    </script>
+  </body>
+</html>

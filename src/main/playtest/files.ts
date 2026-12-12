@@ -94,6 +94,23 @@ export async function readPlaytests(folder: string): Promise<{ name: string; tex
   return all.sort((a, b) => b.name.localeCompare(a.name))
 }
 
+/** I log dei playtest del progetto (.jsonl), dal più recente */
+export async function readPlaytestLogs(folder: string): Promise<{ name: string; text: string }[]> {
+  const dir = join(folder, PLAYTEST_DIR)
+  let files: string[]
+  try {
+    files = (await readdir(dir)).filter(
+      (f) => !f.startsWith('.') && f.toLowerCase().endsWith('.jsonl')
+    )
+  } catch {
+    return []
+  }
+  const all = await Promise.all(
+    files.map(async (f) => ({ name: f.slice(0, -6), text: await readFile(join(dir, f), 'utf8') }))
+  )
+  return all.sort((a, b) => b.name.localeCompare(a.name))
+}
+
 /** Percorso del log o del riassunto di un playtest, se esiste */
 export async function playtestFile(
   folder: string,

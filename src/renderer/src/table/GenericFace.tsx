@@ -7,9 +7,8 @@ import { CardFace } from '../render/SetupDiagram'
 import { cardSource } from './start'
 import { useContext } from 'react'
 import { FaceImageContext } from './faceImage'
+import { SHARP_FACTOR, useBakedFace } from './faceBitmaps'
 import Edged from '../render/Edged'
-
-
 
 // I pezzi generici del tavolo, quelli che non stanno nel progetto: pedine, meeple, cubetti,
 // dischetti, dadi con i numeri e segnalini con un contatore. Si disegnano qui, in un riquadro
@@ -264,7 +263,11 @@ export function GenericFace({
   }
 }
 
-/** Una carta del progetto o un pezzo generico */
+/**
+ * Una carta del progetto o un pezzo generico. La carta è la sua immagine già pronta (si veda
+ * faceBitmaps); `sharp` sono i pixel per mm che servono sullo schermo: se l'immagine non basta, o
+ * non c'è ancora, la carta si disegna dal vivo
+ */
 export function TableFace({
   card,
   faceUp,
@@ -274,7 +277,8 @@ export function TableFace({
   templates,
   project,
   value,
-  label
+  label,
+  sharp = 0
 }: {
   card: TableCard
   faceUp: boolean
@@ -285,9 +289,12 @@ export function TableFace({
   project: ProjectMeta
   value?: number
   label?: string
+  sharp?: number
 }): React.JSX.Element | null {
   const faceImage = useContext(FaceImageContext)
-  if (genericOf(card)) return <GenericFace card={card} w={w} h={h} value={value} label={label} />
+  const generic = !!genericOf(card)
+  const baked = useBakedFace(generic || faceImage ? null : card, faceUp)
+  if (generic) return <GenericFace card={card} w={w} h={h} value={value} label={label} />
   if (faceImage)
     return (
       <Edged unit={1}>
@@ -299,6 +306,23 @@ export function TableFace({
         />
       </Edged>
     )
+  // l'anteprima grande (sharp infinito) non aspetta: si disegna subito dal vivo
+  if (baked === undefined && sharp !== Infinity)
+    return <rect className="table-face-wait" width={w} height={h} rx={Math.min(w, h) * 0.04} />
+  if (baked && sharp <= baked.res * (baked.w / w) * SHARP_FACTOR) {
+    // l'immagine ha già il suo filo, nel margine attorno alla carta
+    const k = w / baked.w
+    return (
+      <image
+        href={baked.url}
+        x={-baked.m * k}
+        y={-baked.m * k}
+        width={(baked.w + 2 * baked.m) * k}
+        height={(baked.h + 2 * baked.m) * k}
+        preserveAspectRatio="none"
+      />
+    )
+  }
   return (
     <CardFace
       card={cardSource(card, faceUp)}

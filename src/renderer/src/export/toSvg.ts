@@ -32,7 +32,9 @@ export async function cardToSvg(
 export async function svgOfCard(
   live: SVGSVGElement,
   fonts: ProjectFont[],
-  background: string | null
+  background: string | null,
+  /** Font e immagini già letti: chi converte molte carte di fila (il tavolo) li passa a ogni carta */
+  seen?: Map<string, Promise<string>>
 ): Promise<string> {
   const clone = live.cloneNode(true) as SVGSVGElement
   const liveFos = [...live.querySelectorAll('foreignObject')]
@@ -77,8 +79,8 @@ export async function svgOfCard(
   if (clone.querySelector('[filter="url(#stella-white)"]'))
     clone.insertBefore(defs, clone.firstChild)
 
-  await inlineImages(clone)
-  const css = await fontFaces(fonts, families)
+  await inlineImages(clone, seen)
+  const css = await fontFaces(fonts, families, seen)
   if (css) {
     const style = document.createElementNS(SVG_NS, 'style')
     style.textContent = css
@@ -393,8 +395,11 @@ function image(href: string, b: Box): SVGImageElement {
 }
 
 /** Le immagini del progetto entrano nel file come data URI */
-async function inlineImages(svg: SVGSVGElement): Promise<void> {
-  const cache = new Map<string, Promise<string>>()
+async function inlineImages(
+  svg: SVGSVGElement,
+  seen?: Map<string, Promise<string>>
+): Promise<void> {
+  const cache = seen ?? new Map<string, Promise<string>>()
   await Promise.all(
     [...svg.querySelectorAll('image')].map(async (img) => {
       const href = img.getAttribute('href') ?? img.getAttributeNS(XLINK_NS, 'href')
@@ -425,12 +430,21 @@ export async function dataUri(url: string): Promise<string> {
  * @font-face dei font usati: quelli del progetto e quelli dell'app (Nunito). I font installati
  * sul computer non si possono includere: l'SVG li chiede per nome.
  */
-export async function fontFaces(fonts: ProjectFont[], families: Set<string>): Promise<string> {
+export async function fontFaces(
+  fonts: ProjectFont[],
+  families: Set<string>,
+  seen?: Map<string, Promise<string>>
+): Promise<string> {
+  const read = (url: string): Promise<string> => {
+    if (!seen) return dataUri(url)
+    if (!seen.has(url)) seen.set(url, dataUri(url))
+    return seen.get(url)!
+  }
   const rules: string[] = []
   for (const f of fonts) {
     if (!families.has(f.family)) continue
     rules.push(
-      `@font-face { font-family: '${f.family}'; font-weight: ${f.weight}; font-style: ${f.style}; src: url("${await dataUri(assetUrl(f.path))}"); }`
+      `@font-face { font-family: '${f.family}'; font-weight: ${f.weight}; font-style: ${f.style}; src: url("${await read(assetUrl(f.path))}"); }`
     )
   }
   const own = new Set(fonts.map((f) => f.family))
@@ -449,7 +463,7 @@ export async function fontFaces(fonts: ProjectFont[], families: Set<string>): Pr
       if (!src) continue
       const url = new URL(src, sheet.href ?? location.href).href
       rules.push(
-        rule.cssText.replace(/url\([^)]*\)(\s*format\([^)]*\))?/, `url("${await dataUri(url)}")`)
+        rule.cssText.replace(/url\([^)]*\)(\s*format\([^)]*\))?/, `url("${await read(url)}")`)
       )
     }
   }

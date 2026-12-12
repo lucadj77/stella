@@ -43,6 +43,7 @@ const api: Api = {
   writePlaytest: (name, jsonl, md) => ipcRenderer.invoke('playtest:write', name, jsonl, md),
   renamePlaytest: (from, to) => ipcRenderer.invoke('playtest:rename', from, to),
   deletePlaytest: (name) => ipcRenderer.invoke('playtest:delete', name),
+  readPlaytestLogs: () => ipcRenderer.invoke('playtest:logs'),
   listTableGames: () => ipcRenderer.invoke('table-game:list'),
   readTableGame: (name) => ipcRenderer.invoke('table-game:read', name),
   saveTableGame: (name, text) => ipcRenderer.invoke('table-game:save', name, text),

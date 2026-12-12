@@ -44,6 +44,8 @@ export const SaveStyleContext = createContext<
 
 /** Nell'editor i livelli vuoti si mostrano comunque, per poterli vedere e prendere */
 export const ShowEmptyContext = createContext(false)
+/** Spento al tavolo: nessuno legge lì i testi che escono dal riquadro, e misurarli a ogni carta mostrata rallenta. */
+export const OverflowCheckContext = createContext(true)
 
 const assetListeners = new Set<(u: Partial<AssetsUpdate>) => void>()
 

@@ -207,6 +207,9 @@ export default function PlaytestView({
   name,
   text,
   onRegenerate,
+  onAnswer,
+  onSend,
+  onPaste,
   onCollectNotes,
   onClose
 }: {
@@ -214,6 +217,12 @@ export default function PlaytestView({
   text: string
   /** Riscrive il riassunto dagli eventi registrati */
   onRegenerate(): Promise<void>
+  /** Apre le domande di fine partita, per rispondere dopo */
+  onAnswer?(): void
+  /** Manda le domande per link, a chi risponde dopo dal browser */
+  onSend?(): void
+  /** Incolla le risposte arrivate per email */
+  onPaste?(): void
   /** Copia le note della prova in una nota del progetto */
   onCollectNotes?(notes: string[]): void
   onClose(): void
@@ -244,6 +253,21 @@ export default function PlaytestView({
         >
           {t('playtest.regenerate')}
         </button>
+        {onAnswer && text.includes('<!-- colors ') && (
+          <button title={t('playtest.answerHint')} onClick={onAnswer}>
+            {t('playtest.answer')}
+          </button>
+        )}
+        {onSend && text.includes('<!-- colors ') && (
+          <button title={t('questionnaire.sendHint')} onClick={onSend}>
+            {t('questionnaire.send')}
+          </button>
+        )}
+        {onPaste && text.includes('<!-- colors ') && (
+          <button title={t('questionnaire.pasteMenuHint')} onClick={onPaste}>
+            {t('questionnaire.pasteShort')}
+          </button>
+        )}
         {onCollectNotes && (
           <button
             title={t('playtest.collectNotesHint')}

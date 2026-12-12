@@ -1,7 +1,16 @@
 import { D4_TURNS, d4Wedge, dieOf, insetPolygon, pathPolygon } from '../../../shared/model/dice'
 import { sliceCells } from '../../../shared/model/slice'
 import { featureStyle } from '../../../shared/model/fontFeatures'
-import { Fragment, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  Fragment,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react'
 import { arrangeGroup } from '../../../shared/model/arrange'
 import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model/combine'
 import { smoothStops } from './smoothGradient'
@@ -16,7 +25,13 @@ import {
 } from '../../../shared/model/geometry'
 import { useI18n } from '../i18n/context'
 import { isQrImage } from '../../../shared/model/qr'
-import { AssetsContext, InlineImageReadyContext, ShowEmptyContext, assetUrl } from './assets'
+import {
+  AssetsContext,
+  InlineImageReadyContext,
+  OverflowCheckContext,
+  ShowEmptyContext,
+  assetUrl
+} from './assets'
 import { fitRect, imageFailed, useImageSize } from './imageSize'
 import { SvgBackdrop } from './backdrop'
 import { tileOrigins } from './tiles'
@@ -1364,6 +1379,9 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
   )
 }
 
+/** Il corpo trovato per ogni testo che si adatta al riquadro, al tavolo */
+const fitMemory = new Map<string, { size: number; lo?: number; hi?: number; done?: boolean }>()
+
 function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX.Element {
   const showEmpty = useContext(ShowEmptyContext)
   const empty = showEmpty && !l.text.trim()
@@ -1405,10 +1423,20 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
       document.fonts.removeEventListener('loadingerror', arrived)
     }
   }, [arrived])
-  const fitKey = `${arrivals}|${l.text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.lineHeight}|${l.fit}|${l.minSize}|${l.maxSize}|${l.padding}|${l.paddingSides}|${l.indent}|${l.wrap}|${l.balance}|${l.letterSpacing}|${l.features}|${l.transform}|${l.align}|${l.stroke?.width ?? ''}`
+  const fitBase = `${l.text}|${l.size}|${l.w}|${l.h}|${l.font}|${l.weight}|${l.italic}|${l.lineHeight}|${l.fit}|${l.minSize}|${l.maxSize}|${l.padding}|${l.paddingSides}|${l.indent}|${l.wrap}|${l.balance}|${l.letterSpacing}|${l.features}|${l.transform}|${l.align}|${l.stroke?.width ?? ''}`
+  const fitKey = `${arrivals}|${fitBase}`
+  // al tavolo le stesse carte si mostrano e si nascondono di continuo: il corpo trovato si ricorda
+  const remember = !useContext(OverflowCheckContext)
+  const known = remember && l.fit !== 'none' ? fitMemory.get(fitBase) : undefined
   const growMin = Math.max(0.5, Math.min(l.minSize, l.maxSize))
   const growMax = Math.max(l.minSize, l.maxSize)
-  const current = fitted && fitted.key === fitKey ? fitted : null
+  const current =
+    fitted && fitted.key === fitKey ? fitted : known ? { ...known, key: fitKey } : null
+  useEffect(() => {
+    if (!remember || !fitted?.done || fitted.key !== fitKey) return
+    if (fitMemory.size > 4000) fitMemory.clear()
+    fitMemory.set(fitBase, fitted)
+  }, [remember, fitted, fitKey, fitBase])
   // con grow si prova prima il corpo massimo: un titolo corto lo raggiunge subito
   const size = current ? current.size : l.fit === 'grow' ? growMax : l.size
   const growDone = l.fit === 'grow' && !!current?.done
@@ -1473,10 +1501,11 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
   // testo che non sta nel riquadro, anche dopo averlo ridotto: lo segnala data-overflow, che
   // la griglia e il controllo dei testi leggono; si rimisura quando cambiano font e immagini
   const [over, setOver] = useState(false)
+  const checkOverflow = !remember
   useLayoutEffect(() => {
     const el = boxRef.current
     const inner = el?.firstElementChild as HTMLElement | null
-    if (!el || !inner) return
+    if (!el || !inner || !checkOverflow) return
     const measure = (): void => {
       const cs = getComputedStyle(el)
       const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
@@ -1499,7 +1528,7 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
     ro.observe(inner)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [fitKey, size, l.fit, l.minSize, empty, growDone, growMin])
+  }, [fitKey, size, l.fit, l.minSize, empty, growDone, growMin, checkOverflow])
 
   const sizeMm = size * PT_TO_MM
   const s = TEXT_SCALE

@@ -38,6 +38,7 @@ import {
 } from './playtest/recorder'
 import {
   playtestFile,
+  readPlaytestLogs,
   regeneratePlaytest,
   renamePlaytest,
   trashPlaytest,
@@ -584,6 +585,10 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
     await renamePlaytest(folder, from, to)
+  })
+  ipcMain.handle('playtest:logs', async () => {
+    const folder = getProjectFolder()
+    return folder ? readPlaytestLogs(folder) : []
   })
   ipcMain.handle('playtest:delete', async (_, name: string) => {
     const folder = getProjectFolder()

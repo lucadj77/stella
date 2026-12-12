@@ -6,8 +6,23 @@ import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import type { BotProfile } from '../../../shared/tableBot'
 import { summarize, type SimGame, type SimSummary } from '../../../shared/tableSim'
+import { parseValues, type BalanceChange } from '../../../shared/balance'
 
 const fmt = (n: number): string => (Math.round(n * 10) / 10).toString()
+
+/** Un set del tavolo con il suo foglio, per scegliere che cosa cambiare */
+export interface SimSet {
+  name: string
+  headers: string[]
+  /** Il nome di ogni carta, riga per riga */
+  names: string[]
+}
+
+/** Una serie di partite: com'è ora (change null) o con un valore cambiato */
+interface Series {
+  change: BalanceChange | null
+  games: SimGame[]
+}
 
 export default function SimDialog({
   players,
@@ -15,6 +30,7 @@ export default function SimDialog({
   initial,
   seatName,
   table,
+  sets,
   play,
   onSave,
   onClose
@@ -26,8 +42,10 @@ export default function SimDialog({
   seatName(seat: number): string
   /** Il nome del tavolo, per il resoconto */
   table: string
-  /** Gioca una partita con questi profili; `first` è chi comincia */
-  play(bots: BotProfile[], first: number): SimGame
+  /** I set del tavolo, per gli esperimenti di bilanciamento */
+  sets: SimSet[]
+  /** Gioca una partita con questi profili; `first` è chi comincia; `change` cambia un valore */
+  play(bots: BotProfile[], first: number, change: BalanceChange | null): SimGame
   onSave(markdown: string, data: object): Promise<void>
   onClose(): void
 }): React.JSX.Element {
@@ -35,27 +53,45 @@ export default function SimDialog({
   const [chosen, setChosen] = useState<string[]>(() =>
     Array.from({ length: players }, (_, k) => initial[k] || profiles[0]?.name || '')
   )
-  const [count, setCount] = useState(20)
-  const [done, setDone] = useState<SimGame[]>([])
+  // il campo tiene quello che si scrive (anche vuoto, mentre si cancella); si limita fra 1 e 1000
+  const [countText, setCountText] = useState('20')
+  const count = Math.max(1, Math.min(1000, Math.round(Number(countText)) || 1))
+  const [series, setSeries] = useState<Series[]>([])
   const [running, setRunning] = useState(false)
   const [saved, setSaved] = useState(false)
+  // l'esperimento: un set, una colonna, una carta o tutte, e i valori da provare
+  const [trying, setTrying] = useState(false)
+  const [trySet, setTrySet] = useState(sets[0]?.name ?? '')
+  const [tryColumn, setTryColumn] = useState('')
+  const [tryRow, setTryRow] = useState<number | null>(null)
+  const [tryValues, setTryValues] = useState('')
   const stop = useRef(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
+  const set = sets.find((x) => x.name === trySet) ?? sets[0]
+  const column = set?.headers.includes(tryColumn) ? tryColumn : (set?.headers[0] ?? '')
+  const values = parseValues(tryValues)
+  const changes: (BalanceChange | null)[] =
+    trying && set && column
+      ? [null, ...values.map((value) => ({ set: set.name, column, row: tryRow, value }))]
+      : [null]
+  const total = count * changes.length
   const bots = chosen.map((n) => profiles.find((p) => p.name === n) ?? profiles[0])
   const start = (): void => {
     stop.current = false
     setSaved(false)
-    setDone([])
+    const all: Series[] = changes.map((change) => ({ change, games: [] }))
+    setSeries([])
     setRunning(true)
-    const games: SimGame[] = []
+    let k = 0
     const step = (): void => {
       // a gruppi, così la finestra resta viva e la barra avanza
       const until = performance.now() + 120
-      while (games.length < count && performance.now() < until && !stop.current) {
+      while (k < all.length && performance.now() < until && !stop.current) {
+        const { games, change } = all[k]
         try {
-          games.push(play(bots, games.length % players))
+          games.push(play(bots, games.length % players, change))
         } catch (e) {
           games.push({
             ended: false,
@@ -68,22 +104,69 @@ export default function SimDialog({
             actions: 0
           })
         }
+        if (games.length >= count) k++
       }
-      setDone([...games])
-      if (games.length < count && !stop.current) timer.current = window.setTimeout(step, 0)
+      setSeries(all.filter((x) => x.games.length).map((x) => ({ ...x, games: [...x.games] })))
+      if (k < all.length && !stop.current) timer.current = window.setTimeout(step, 0)
       else setRunning(false)
     }
     timer.current = window.setTimeout(step, 0)
   }
 
+  /** Il nome di una serie: «Com'è ora», «Costo = 3», «Costo di Falegname +1» */
+  const label = (c: BalanceChange | null): string => {
+    if (!c) return t('table.sim.tryNow')
+    // «+1» e «x1.5» si leggono da soli, un valore pieno con «=»
+    const value = /^[+\-x×*]/i.test(c.value) ? c.value : `= ${c.value}`
+    return c.row === null
+      ? t('table.sim.tryLabel', { column: c.column, value })
+      : t('table.sim.tryCardLabel', {
+          column: c.column,
+          card: sets.find((x) => x.name === c.set)?.names[c.row - 1] || `#${c.row}`,
+          value
+        })
+  }
+  const done = series[0]?.games ?? []
+  const sums = series.map((x) => ({ change: x.change, sum: summarize(x.games, players) }))
+  const played = series.reduce((n, x) => n + x.games.length, 0)
   const sum: SimSummary | null = done.length ? summarize(done, players) : null
   const who = (k: number): string => `${seatName(k)} (${chosen[k]})`
-  const pct = (n: number): string => (sum?.ended ? `${Math.round((n / sum.ended) * 100)}%` : '—')
+  const pctOf = (x: SimSummary | null, n: number): string =>
+    x?.ended ? `${Math.round((n / x.ended) * 100)}%` : '—'
+  const pct = (n: number): string => pctOf(sum, n)
+  const experiment = series.length > 1 || (trying && changes.length > 1 && running)
 
+  /** Il confronto fra le serie: una riga per serie */
+  const compareLines = (): string[] => [
+    `| ${t('table.sim.trySeries')} | ${sums[0].sum.seats.map((_, k) => who(k)).join(' | ')} | ${t('table.sim.rounds')} | ${t('table.sim.stuckCol')} |`,
+    `|---|${sums[0].sum.seats.map(() => '---').join('|')}|---|---|`,
+    ...sums.map(
+      (x) =>
+        `| ${label(x.change)} | ${x.sum.seats.map((s) => `${pctOf(x.sum, s.wins)} · ${fmt(s.mean)}`).join(' | ')} | ${fmt(x.sum.rounds.mean)} | ${x.sum.games - x.sum.ended} |`
+    )
+  ]
   const report = (): string => {
     if (!sum) return ''
+    if (sums.length < 2) return seriesReport(sum, `# ${t('table.sim.reportTitle', { table })}`)
+    const out: string[] = [
+      `# ${t('table.sim.reportTitle', { table })}`,
+      '',
+      t('table.sim.tryReport', { n: count }),
+      '',
+      `## ${t('table.sim.compare')}`,
+      '',
+      t('table.sim.compareHint'),
+      '',
+      ...compareLines(),
+      ''
+    ]
+    for (const x of sums) out.push(seriesReport(x.sum, `## ${label(x.change)}`, '###'))
+    return out.join('\n')
+  }
+  const seriesReport = (sum: SimSummary, title: string, h = '##'): string => {
+    const pct = (n: number): string => pctOf(sum, n)
     const out: string[] = []
-    out.push(`# ${t('table.sim.reportTitle', { table })}`, '')
+    out.push(title, '')
     out.push(
       t('table.sim.reportHead', { games: sum.games, ended: sum.ended }),
       '',
@@ -98,7 +181,7 @@ export default function SimDialog({
     const labels = Object.keys(sum.seats[0]?.rows ?? {})
     if (labels.length) {
       out.push(
-        `## ${t('table.sim.rows')}`,
+        `${h} ${t('table.sim.rows')}`,
         '',
         `| ${t('table.sim.row')} | ${sum.seats.map((_, k) => who(k)).join(' | ')} |`,
         `|---|${sum.seats.map(() => '---').join('|')}|`,
@@ -107,7 +190,7 @@ export default function SimDialog({
       )
     }
     out.push(
-      `## ${t('table.sim.position')}`,
+      `${h} ${t('table.sim.position')}`,
       '',
       ...sum.byPosition.map(
         (w, i) => `- ${t('table.sim.positionN', { n: i + 1 })}: ${fmt(w)} (${pct(w)})`
@@ -118,12 +201,12 @@ export default function SimDialog({
     )
     if (sum.stuck.length)
       out.push(
-        `## ${t('table.sim.stuck')}`,
+        `${h} ${t('table.sim.stuck')}`,
         '',
         ...sum.stuck.map((s) => `- ${s.count}× ${s.reason}`),
         ''
       )
-    out.push(`## ${t('table.sim.rules')}`, '')
+    out.push(`${h} ${t('table.sim.rules')}`, '')
     sum.seats.forEach((s, k) => {
       const list = Object.entries(s.rules).sort((a, b) => b[1] - a[1])
       out.push(`- ${who(k)}: ${list.map(([r, n]) => `${r} ${n}`).join(', ') || '—'}`)
@@ -131,6 +214,24 @@ export default function SimDialog({
     out.push('')
     return out.join('\n')
   }
+
+  /** Che cosa va nel log: la prima serie com'è ora, e le altre come esperimento */
+  const saveData = (): object => ({
+    summary: sum,
+    profiles: chosen,
+    games: done,
+    ...(sums.length > 1
+      ? {
+          experiment: {
+            series: sums.map((x) => ({
+              ...(x.change ? { change: x.change } : {}),
+              label: label(x.change),
+              summary: x.sum
+            }))
+          }
+        }
+      : {})
+  })
 
   // sopra il tavolo e i suoi comandi, non dentro il riquadro del tavolo
   return createPortal(
@@ -159,24 +260,145 @@ export default function SimDialog({
             type="number"
             min={1}
             max={1000}
-            value={count}
+            className="table-sim-count"
+            value={countText}
             disabled={running}
-            onChange={(e) => setCount(Math.max(1, Math.min(1000, Number(e.target.value) || 1)))}
+            onChange={(e) => setCountText(e.target.value)}
+            onBlur={() => setCountText(String(count))}
           />
         </label>
+        {sets.length > 0 && (
+          <fieldset className="table-sim-try">
+            <label className="table-sim-try-on">
+              <input
+                type="checkbox"
+                checked={trying}
+                disabled={running}
+                onChange={(e) => setTrying(e.target.checked)}
+              />
+              {t('table.sim.try')}
+            </label>
+            <p className="muted">{t('table.sim.tryHint')}</p>
+            {trying && set && (
+              <>
+                <label className="table-sim-seat">
+                  {t('table.sim.trySet')}
+                  <select
+                    value={set.name}
+                    disabled={running}
+                    onChange={(e) => {
+                      setTrySet(e.target.value)
+                      setTryRow(null)
+                    }}
+                  >
+                    {sets.map((x) => (
+                      <option key={x.name} value={x.name}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="table-sim-seat">
+                  {t('table.sim.tryColumn')}
+                  <select
+                    value={column}
+                    disabled={running}
+                    onChange={(e) => setTryColumn(e.target.value)}
+                  >
+                    {set.headers.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="table-sim-seat">
+                  {t('table.sim.tryCard')}
+                  <select
+                    value={tryRow ?? ''}
+                    disabled={running}
+                    onChange={(e) => setTryRow(e.target.value ? Number(e.target.value) : null)}
+                  >
+                    <option value="">{t('table.sim.tryAll')}</option>
+                    {set.names.map((n, i) => (
+                      <option key={i} value={i + 1}>
+                        {n || `#${i + 1}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="table-sim-seat">
+                  {t('table.sim.tryValues')}
+                  <input
+                    type="text"
+                    value={tryValues}
+                    disabled={running}
+                    placeholder={t('table.sim.tryValuesPlaceholder')}
+                    onChange={(e) => setTryValues(e.target.value)}
+                  />
+                </label>
+                <p className="muted">
+                  {values.length
+                    ? t('table.sim.tryTotal', { series: changes.length, games: total })
+                    : t('table.sim.tryValuesHint')}
+                </p>
+              </>
+            )}
+          </fieldset>
+        )}
         <div className="dialog-buttons">
           {running ? (
             <button onClick={() => (stop.current = true)}>{t('table.sim.stop')}</button>
           ) : (
-            <button className="primary" onClick={start} disabled={!profiles.length}>
+            <button
+              className="primary"
+              onClick={start}
+              disabled={!profiles.length || (trying && !values.length)}
+            >
               {t('table.sim.start')}
             </button>
           )}
         </div>
-        {(running || done.length > 0) && (
-          <progress max={count} value={done.length} className="table-sim-progress" />
+        {(running || played > 0) && (
+          <progress max={total} value={played} className="table-sim-progress" />
         )}
-        {sum && (
+        {experiment && sums.length > 0 && (
+          <>
+            <p>
+              <strong>{t('table.sim.compare')}</strong> · {t('table.sim.compareHint')}
+            </p>
+            <table className="table-sim-table">
+              <thead>
+                <tr>
+                  <th>{t('table.sim.trySeries')}</th>
+                  {sums[0].sum.seats.map((_, k) => (
+                    <th key={k}>{who(k)}</th>
+                  ))}
+                  <th>{t('table.sim.rounds')}</th>
+                  <th>{t('table.sim.stuckCol')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sums.map((x, i) => (
+                  <tr key={i}>
+                    <td>
+                      {label(x.change)}
+                      {x.sum.games < count ? ` (${x.sum.games})` : ''}
+                    </td>
+                    {x.sum.seats.map((s, k) => (
+                      <td key={k}>
+                        {pctOf(x.sum, s.wins)} · {fmt(s.mean)}
+                      </td>
+                    ))}
+                    <td>{fmt(x.sum.rounds.mean)}</td>
+                    <td>{x.sum.games - x.sum.ended}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+        {sum && !experiment && (
           <>
             <p>{t('table.sim.reportHead', { games: sum.games, ended: sum.ended })}</p>
             <table className="table-sim-table">
@@ -220,21 +442,17 @@ export default function SimDialog({
                   .join(' · ')}
               </p>
             )}
-            {!running && (
-              <div className="dialog-buttons">
-                <button
-                  disabled={saved}
-                  onClick={() =>
-                    void onSave(report(), { summary: sum, profiles: chosen, games: done }).then(
-                      () => setSaved(true)
-                    )
-                  }
-                >
-                  {saved ? t('table.sim.saved') : t('table.sim.save')}
-                </button>
-              </div>
-            )}
           </>
+        )}
+        {sum && !running && (
+          <div className="dialog-buttons">
+            <button
+              disabled={saved}
+              onClick={() => void onSave(report(), saveData()).then(() => setSaved(true))}
+            >
+              {saved ? t('table.sim.saved') : t('table.sim.save')}
+            </button>
+          </div>
         )}
       </div>
     </Dialog>,
