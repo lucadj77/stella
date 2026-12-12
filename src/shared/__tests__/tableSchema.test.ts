@@ -234,6 +234,31 @@ describe('rotation step', () => {
   })
 })
 
+describe('end-of-game questions', () => {
+  it('reads the three kinds, rejects bad lines and writes them back', () => {
+    const s = parse(
+      [
+        'players 2',
+        'question "Fun?" scale 1-7',
+        'question "Again?" choice "Yes" "No" "Maybe"',
+        'question "What would you change?" text',
+        'question "Short" scale'
+      ].join('\n')
+    )
+    expect(s.bad).toHaveLength(0)
+    expect(s.questions).toEqual([
+      { text: 'Fun?', kind: 'scale', min: 1, max: 7 },
+      { text: 'Again?', kind: 'choice', options: ['Yes', 'No', 'Maybe'] },
+      { text: 'What would you change?', kind: 'text' },
+      { text: 'Short', kind: 'scale', min: 1, max: 5 }
+    ])
+    expect(parse('question "X" choice "Only"').bad).toHaveLength(1)
+    expect(parse('question "X" scale 5-1').bad).toHaveLength(1)
+    expect(parse('question scale').bad).toHaveLength(1)
+    expect(parse(schemaSource(s)).questions).toEqual(s.questions)
+  })
+})
+
 describe('writeTableSchema', () => {
   it('writes the pieces from the top left corner, and reads back', () => {
     const text = writeTableSchema(

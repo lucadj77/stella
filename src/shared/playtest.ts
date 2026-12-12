@@ -5,6 +5,7 @@
 
 import { safeName } from './export'
 import { cubeFaces, DIE_ROWS, isCubeDie, type DieType } from './model/dice'
+import { changesMarkdown, type DataChanges, type PlaytestData } from './playtestData'
 
 /** Cartella del progetto con i playtest registrati */
 export const PLAYTEST_DIR = 'playtest'
@@ -118,6 +119,8 @@ export type PlaytestActionKind =
   | 'notebook'
   /** Un'automazione del tavolo è partita */
   | 'auto'
+  /** Le risposte di un giocatore alle domande di fine partita (tavolo di Stella) */
+  | 'feedback'
 
 export interface PlaytestAction {
   n: number
@@ -771,6 +774,39 @@ export interface PlaytestRecord {
   colors?: Record<string, string>
   /** Tavolo di Stella: il foglio dei punteggi alla fine (giocatori nell'ordine dei posti) */
   scores?: PlaytestScores
+  /** Tavolo di Stella: le domande di fine partita e le risposte di chi le ha date */
+  feedback?: PlaytestFeedback
+  /** Tavolo di Stella: il nome del tavolo senza varianti, per ritrovare le sue partite */
+  tableBase?: string
+  /** Tavolo di Stella: le righe dei set usati, com'erano durante la partita */
+  data?: PlaytestData
+  /** Tavolo di Stella: che cosa è cambiato nei dati dalla partita precedente dello stesso tavolo */
+  dataChanges?: DataChanges
+  /** Tavolo di Stella: il posto (da 0) di chi ha cominciato, con i turni */
+  firstSeat?: number
+  /** Tavolo di Stella: i round giocati, con i turni */
+  rounds?: number
+  /** Tavolo di Stella: per set, le righe (da 1) delle carte che i giocatori hanno mosso */
+  played?: Record<string, number[]>
+  /** Chi vuole ricevere il questionario più tardi: giocatore → email o telefono */
+  contacts?: Record<string, string>
+  /** Le pause di una partita salvata e ripresa più tardi: da quando a quando */
+  breaks?: { from: string; to: string }[]
+}
+
+/** Una domanda di fine partita, come nel tavolo (`question`) */
+export interface PlaytestQuestion {
+  text: string
+  kind: 'scale' | 'choice' | 'text'
+  min?: number
+  max?: number
+  options?: string[]
+}
+
+export interface PlaytestFeedback {
+  questions: PlaytestQuestion[]
+  /** Per ogni giocatore che ha risposto, le risposte nell'ordine delle domande */
+  answers: { player: string; values: (number | string | null)[] }[]
 }
 
 export interface PlaytestScores {
@@ -879,7 +915,16 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     // il tavolo di Stella: quanto serve a riscrivere il riassunto dal solo log
     ...(r.colors ? { colors: r.colors } : {}),
     ...(r.table ? { hands: r.hands } : {}),
-    ...(r.scores ? { scores: r.scores } : {})
+    ...(r.scores ? { scores: r.scores } : {}),
+    ...(r.feedback ? { feedback: r.feedback } : {}),
+    ...(r.tableBase ? { tableBase: r.tableBase } : {}),
+    ...(r.dataChanges ? { dataChanges: r.dataChanges } : {}),
+    ...(r.firstSeat !== undefined ? { firstSeat: r.firstSeat } : {}),
+    ...(r.rounds !== undefined ? { rounds: r.rounds } : {}),
+    ...(r.played ? { played: r.played } : {}),
+    ...(r.breaks?.length ? { breaks: r.breaks } : {}),
+    ...(r.contacts && Object.keys(r.contacts).length ? { contacts: r.contacts } : {}),
+    ...(r.data ? { data: r.data } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
   return [head, ...r.actions, end].map((x) => JSON.stringify(x)).join('\n') + '\n'
@@ -912,8 +957,44 @@ export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
     hands: (head.hands as Record<string, string[]>) ?? {},
     table: head.table.slice('Stella: '.length),
     ...(head.colors ? { colors: head.colors as Record<string, string> } : {}),
-    ...(head.scores ? { scores: head.scores as PlaytestScores } : {})
+    ...(head.scores ? { scores: head.scores as PlaytestScores } : {}),
+    ...(head.feedback ? { feedback: head.feedback as PlaytestFeedback } : {}),
+    ...(typeof head.tableBase === 'string' ? { tableBase: head.tableBase } : {}),
+    ...(head.data ? { data: head.data as PlaytestData } : {}),
+    ...(head.dataChanges ? { dataChanges: head.dataChanges as DataChanges } : {}),
+    ...(typeof head.firstSeat === 'number' ? { firstSeat: head.firstSeat } : {}),
+    ...(typeof head.rounds === 'number' ? { rounds: head.rounds } : {}),
+    ...(head.played ? { played: head.played as Record<string, number[]> } : {}),
+    ...(Array.isArray(head.breaks)
+      ? { breaks: head.breaks as { from: string; to: string }[] }
+      : {}),
+    ...(head.contacts && typeof head.contacts === 'object'
+      ? { contacts: head.contacts as Record<string, string> }
+      : {})
   }
+}
+
+/** Oltre questo silenzio fra due mosse la partita era ferma, anche senza una pausa registrata */
+const IDLE_MS = 30 * 60000
+
+/**
+ * I minuti di gioco: dall'inizio alla fine, tolte le pause fra un salvataggio e la ripresa
+ * e i silenzi di oltre mezz'ora fra due mosse (le partite registrate prima delle pause)
+ */
+export function playedMinutes(r: PlaytestRecord): number {
+  const times = [r.started, ...r.actions.map((a) => a.time), r.ended]
+    .map((x) => Date.parse(x))
+    .filter((x) => !Number.isNaN(x))
+    .sort((a, b) => a - b)
+  const breaks = (r.breaks ?? []).map((b) => [Date.parse(b.from), Date.parse(b.to)] as const)
+  let ms = 0
+  for (let i = 1; i < times.length; i++) {
+    const [a, b] = [times[i - 1], times[i]]
+    let gap = b - a
+    for (const [from, to] of breaks) gap -= Math.max(0, Math.min(b, to) - Math.max(a, from))
+    if (gap > 0 && gap <= IDLE_MS) ms += gap
+  }
+  return Math.max(0, Math.round(ms / 60000))
 }
 
 /** Le note di un riassunto (la sezione Note/Notes), una per riga, senza il link alla mossa */
@@ -946,7 +1027,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     )
   ]
   const autos = [...new Set(r.actions.map(autoOf).filter((x): x is string => !!x))]
-  const minutes = Math.max(0, Math.round((Date.parse(r.ended) - Date.parse(r.started)) / 60000))
+  const minutes = playedMinutes(r)
   const count = (p: string, ...kinds: PlaytestActionKind[]): number =>
     r.actions.filter((a) => a.player === p && kinds.includes(a.action)).length
   const rolls = r.actions.some((a) => a.action === 'roll')
@@ -1015,6 +1096,17 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
       )
     L.push(`| ${T.total} | ${sc.totals.join(' | ')} |`, '')
   }
+  if (r.feedback?.answers.length) L.push(...feedbackLines(r.feedback, T))
+  if (r.contacts && Object.keys(r.contacts).length)
+    L.push(
+      `## ${T.contacts}`,
+      '',
+      ...Object.entries(r.contacts).map(
+        ([p, c]) => `- ${escapeMd(r.names[p] || p)}: ${escapeMd(c)}`
+      ),
+      ''
+    )
+  if (r.dataChanges) L.push(...changesMarkdown(r.dataChanges, lang))
   const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
   if (notes.length) {
     L.push(`## ${T.notes}`, '')
@@ -1052,6 +1144,32 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push('')
   }
   return L.join('\n')
+}
+
+/** Media delle risposte numeriche, a un decimale; null se nessuno ha risposto */
+export function feedbackMean(values: (number | string | null)[]): number | null {
+  const nums = values.filter((v): v is number => typeof v === 'number')
+  return nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 10) / 10 : null
+}
+
+/** La sezione delle risposte di fine partita: una riga per domanda, una colonna per giocatore */
+function feedbackLines(f: PlaytestFeedback, T: (typeof TEXT)['en']): string[] {
+  const L: string[] = [`## ${T.feedback}`, '']
+  const scale = f.questions.some((q) => q.kind === 'scale')
+  L.push(
+    `| ${T.question} | ${f.answers.map((a) => escapeMd(a.player)).join(' | ')}${scale ? ` | ${T.mean}` : ''} |`,
+    `| --- | ${f.answers.map(() => '---').join(' | ')}${scale ? ' | ---:' : ''} |`
+  )
+  f.questions.forEach((q, i) => {
+    const vals = f.answers.map((a) => a.values[i] ?? null)
+    const label = q.kind === 'scale' ? `${q.text} (${q.min ?? 1}-${q.max ?? 5})` : q.text
+    const mean = q.kind === 'scale' ? feedbackMean(vals) : null
+    L.push(
+      `| ${escapeMd(label)} | ${vals.map((v) => (v === null || v === '' ? '–' : escapeMd(String(v)))).join(' | ')}${scale ? ` | ${mean ?? '–'}` : ''} |`
+    )
+  })
+  L.push('')
+  return L
 }
 
 /** Mosse uguali di fila (stesso giocatore, stessa azione, stesso mazzo, a pochi secondi) */
@@ -1160,6 +1278,10 @@ const TEXT = {
     colRolls: 'Tiri di dado',
     colNotes: 'Note',
     notes: 'Note',
+    feedback: 'Domande di fine partita',
+    contacts: 'Contatti per il questionario',
+    question: 'Domanda',
+    mean: 'Media',
     kindNotebook: 'notebook',
     kindShared: 'chat, condivisa',
     kindPrivate: 'chat, privata',
@@ -1264,6 +1386,10 @@ const TEXT = {
     colRolls: 'Die rolls',
     colNotes: 'Notes',
     notes: 'Notes',
+    feedback: 'End-of-game questions',
+    contacts: 'Contacts for the questions',
+    question: 'Question',
+    mean: 'Mean',
     kindNotebook: 'notebook',
     kindShared: 'chat, shared',
     kindPrivate: 'chat, private',

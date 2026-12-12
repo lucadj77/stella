@@ -13,6 +13,7 @@ import {
   type HandOthers,
   type TableArea,
   type ElementKind,
+  type TableQuestion,
   type TableSchema,
   type WhereOp
 } from '../../../shared/tableSchema'
@@ -30,7 +31,8 @@ import type { PreviewPoint } from './CardScoreAssistant'
 export const DEFAULT_TABLE_COLOR = '#cbd9d1'
 
 /** Le schede del pannello Modifica schema */
-type PanelTab = 'element' | 'areas' | 'summary' | 'turns' | 'autos' | 'scores' | 'bots' | 'table'
+type PanelTab =
+  'element' | 'areas' | 'summary' | 'turns' | 'autos' | 'scores' | 'questions' | 'bots' | 'table'
 
 /**
  * Le schede in tre gruppi: il tavolo com'è fatto, le regole, i bot. Prima si sceglie il gruppo,
@@ -38,7 +40,7 @@ type PanelTab = 'element' | 'areas' | 'summary' | 'turns' | 'autos' | 'scores' |
  */
 const TAB_GROUPS = [
   { id: 'setup', tabs: ['element', 'areas', 'table'] },
-  { id: 'rules', tabs: ['summary', 'turns', 'autos', 'scores'] },
+  { id: 'rules', tabs: ['summary', 'turns', 'autos', 'scores', 'questions'] },
   { id: 'bots', tabs: ['bots'] }
 ] as const satisfies readonly { id: string; tabs: readonly PanelTab[] }[]
 const groupOf = (tab: PanelTab): (typeof TAB_GROUPS)[number] =>
@@ -52,6 +54,7 @@ const TAB_VIDEOS: Record<PanelTab, VideoSpot | null> = {
   turns: 'prep.turns',
   autos: 'prep.autos',
   scores: 'prep.scores',
+  questions: null,
   bots: null,
   table: 'prep.table'
 }
@@ -755,6 +758,201 @@ export default function SchemaPanel({
       </div>
     )
   }
+  /** Le domande di fine partita: una riga ciascuna, con il tipo di risposta */
+  const questions = schema.questions ?? []
+  // le risposte per email: la casella si accende prima che ci sia un indirizzo valido da salvare
+  const [mailOn, setMailOn] = useState(false)
+  const answersMail = !!schema.answersEmail || mailOn
+  const editQ = (i: number, f: (q: TableQuestion) => void): void =>
+    edit((d) => {
+      const q = d.questions?.[i]
+      if (q) f(q)
+    })
+  const moveQ = (i: number, by: number): void =>
+    edit((d) => {
+      const list = d.questions ?? []
+      const j = i + by
+      if (j < 0 || j >= list.length) return
+      ;[list[i], list[j]] = [list[j], list[i]]
+    })
+  const questionsPart = (
+    <section className="table-edit-section table-questions">
+      {questions.map((q, i) => (
+        <div key={i} className="table-question">
+          <div className="table-question-head">
+            <span className="muted">{i + 1}.</span>
+            <Field
+              value={q.text}
+              placeholder={t('table.question.textPlaceholder')}
+              onCommit={(v) => v.trim() && editQ(i, (x) => (x.text = v.trim()))}
+            />
+            <button
+              className="small-btn"
+              disabled={i === 0}
+              title={t('table.question.up')}
+              onClick={() => moveQ(i, -1)}
+            >
+              ↑
+            </button>
+            <button
+              className="small-btn"
+              disabled={i === questions.length - 1}
+              title={t('table.question.down')}
+              onClick={() => moveQ(i, 1)}
+            >
+              ↓
+            </button>
+            <button
+              className="small-btn"
+              title={t('table.question.remove')}
+              onClick={() =>
+                edit((d) => {
+                  d.questions?.splice(i, 1)
+                  if (!d.questions?.length) delete d.questions
+                })
+              }
+            >
+              ✕
+            </button>
+          </div>
+          <div className="table-question-kind">
+            <select
+              value={q.kind}
+              aria-label={t('table.question.kind')}
+              onChange={(e) => {
+                const kind = e.target.value as TableQuestion['kind']
+                editQ(i, (x) => {
+                  x.kind = kind
+                  delete x.min
+                  delete x.max
+                  delete x.options
+                  if (kind === 'scale') {
+                    x.min = 1
+                    x.max = 5
+                  }
+                  if (kind === 'choice')
+                    x.options = [t('table.question.optionYes'), t('table.question.optionNo')]
+                })
+              }}
+            >
+              <option value="scale">{t('table.question.scale')}</option>
+              <option value="choice">{t('table.question.choice')}</option>
+              <option value="text">{t('table.question.text')}</option>
+            </select>
+            {q.kind === 'scale' && (
+              <>
+                <Field
+                  type="number"
+                  width={56}
+                  value={String(q.min ?? 1)}
+                  onCommit={(v) => {
+                    const n = Math.round(Number(v))
+                    if (Number.isFinite(n) && n < (q.max ?? 5)) editQ(i, (x) => (x.min = n))
+                  }}
+                />
+                <span className="muted">–</span>
+                <Field
+                  type="number"
+                  width={56}
+                  value={String(q.max ?? 5)}
+                  onCommit={(v) => {
+                    const n = Math.round(Number(v))
+                    if (Number.isFinite(n) && n > (q.min ?? 1) && n - (q.min ?? 1) <= 20)
+                      editQ(i, (x) => (x.max = n))
+                  }}
+                />
+              </>
+            )}
+            {q.kind === 'choice' && (
+              <Field
+                value={(q.options ?? []).join(' | ')}
+                placeholder={t('table.question.optionsPlaceholder')}
+                onCommit={(v) => {
+                  const opts = v
+                    .split('|')
+                    .map((o) => o.trim())
+                    .filter(Boolean)
+                  if (opts.length >= 2) editQ(i, (x) => (x.options = opts))
+                }}
+              />
+            )}
+          </div>
+        </div>
+      ))}
+      <div>
+        <button
+          onClick={() =>
+            edit((d) =>
+              (d.questions ??= []).push({
+                text: t('table.question.newText'),
+                kind: 'scale',
+                min: 1,
+                max: 5
+              })
+            )
+          }
+        >
+          {t('table.question.add')}
+        </button>
+        {questions.length === 0 && (
+          <button
+            title={t('table.question.basicHint')}
+            onClick={() =>
+              edit((d) => {
+                d.questions = [
+                  { text: t('table.question.basicFun'), kind: 'scale', min: 1, max: 5 },
+                  {
+                    text: t('table.question.basicLength'),
+                    kind: 'choice',
+                    options: [
+                      t('table.question.basicLengthOk'),
+                      t('table.question.basicLengthShort'),
+                      t('table.question.basicLengthLong')
+                    ]
+                  },
+                  { text: t('table.question.basicChange'), kind: 'text' }
+                ]
+              })
+            }
+          >
+            {t('table.question.basic')}
+          </button>
+        )}
+      </div>
+      {questions.length > 0 && (
+        <div className="table-question-mail">
+          <label title={t('table.question.mailHint')}>
+            <input
+              type="checkbox"
+              checked={answersMail}
+              onChange={(e) => {
+                setMailOn(e.target.checked)
+                if (!e.target.checked) edit((d) => delete d.answersEmail)
+                else {
+                  const known = localStorage.getItem('feedback.email') ?? ''
+                  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(known))
+                    edit((d) => (d.answersEmail = known))
+                }
+              }}
+            />
+            {t('table.question.mail')}
+          </label>
+          {answersMail && (
+            <Field
+              value={schema.answersEmail ?? ''}
+              placeholder={t('questionnaire.emailPlaceholder')}
+              onCommit={(v) => {
+                const mail = v.trim()
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return
+                localStorage.setItem('feedback.email', mail)
+                edit((d) => (d.answersEmail = mail))
+              }}
+            />
+          )}
+        </div>
+      )}
+    </section>
+  )
   const tablePart = (
     <section className="table-edit-section">
       <h4>{t('table.edit.table')}</h4>
@@ -2344,9 +2542,11 @@ export default function SchemaPanel({
         ? (schema.automations?.length ?? 0)
         : k === 'scores'
           ? (schema.scores?.length ?? 0)
-          : k === 'bots'
-            ? (bots?.list.length ?? 0)
-            : 0
+          : k === 'questions'
+            ? (schema.questions?.length ?? 0)
+            : k === 'bots'
+              ? (bots?.list.length ?? 0)
+              : 0
   return (
     <div className="table-edit-panel">
       {schema.bad.length > 0 && (
@@ -2396,6 +2596,7 @@ export default function SchemaPanel({
       )}
       {tab === 'areas' && areasPart}
       {tab === 'table' && tablePart}
+      {tab === 'questions' && questionsPart}
       {tab === 'bots' && bots && (
         <BotPanel
           schema={schema}

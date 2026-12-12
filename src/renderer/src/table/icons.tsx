@@ -1,6 +1,13 @@
 // Le icone dei pulsanti del tavolo: tratti semplici su 16×16, nel colore del testo
 
 const PATHS: Record<string, React.ReactNode> = {
+  feedback: (
+    <>
+      <path d="M2 3.5 H14 V11 H7 L4 13.5 V11 H2 Z" />
+      <path d="M6.6 5.8 A1.4 1.4 0 1 1 8.6 7.1 C8 7.4 8 7.8 8 8.3" />
+      <path d="M8 9.6 V9.7" />
+    </>
+  ),
   flip: (
     <>
       <rect x="2" y="3" width="6" height="10" rx="1" />

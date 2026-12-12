@@ -4723,6 +4723,41 @@ export const it: Record<MessageKey, string> = {
     'Riscrive il riassunto e il log dagli eventi registrati, con i nomi attuali dei componenti',
   'playtest.noRaw':
     'Questo playtest non ha gli eventi registrati da cui ripartire (è stato registrato con una versione precedente).',
+  'playtest.answer': 'Rispondi alle domande…',
+  'playtest.answerHint':
+    'Rispondi adesso alle domande di fine partita, o cambia le risposte: log e riassunto si aggiornano',
+  'questionnaire.send': 'Invia il questionario…',
+  'questionnaire.sendHint':
+    'Un link a una pagina web con le domande di fine partita: chi lo apre risponde nel browser e ti manda le risposte per email',
+  'questionnaire.sendTitle': 'Invia il questionario con un link',
+  'questionnaire.sendIntro':
+    'Il link apre una pagina del sito di Stella con le {n} domande di questa partita. Chi lo apre risponde nel browser, e Invia apre il suo programma di posta con le risposte indirizzate a te.',
+  'questionnaire.email': 'Il tuo indirizzo email, per le risposte',
+  'questionnaire.emailPlaceholder': 'nome@esempio.it',
+  'questionnaire.privacy':
+    'Le domande e il tuo indirizzo viaggiano dentro il link, dopo il #, una parte che i browser non mandano mai al sito: il sito non legge e non conserva niente. Le risposte arrivano solo a te, per email.',
+  'questionnaire.copyLink': 'Copia il link',
+  'questionnaire.copied': 'Copiato',
+  'questionnaire.writeMail': 'Scrivi la mail…',
+  'questionnaire.mailSubject': '{game}: qualche domanda sulla partita',
+  'questionnaire.mailBody':
+    'Ciao! Grazie per aver giocato a {game}. Quando hai un momento, rispondi a qualche domanda? Ci vogliono un paio di minuti, qui:\n\n{url}\n\nLa pagina non conserva niente: le risposte arrivano a me per email.',
+  'questionnaire.pasteMenu': 'Incolla le risposte da una mail…',
+  'questionnaire.pasteMenuHint':
+    'Le risposte a un questionario mandato con un link: incolla la mail e finiscono da sole nel playtest giusto',
+  'questionnaire.pasteShort': 'Incolla le risposte…',
+  'questionnaire.pasteTitle': 'Incolla le risposte',
+  'questionnaire.pasteIntro':
+    'Incolla la mail con le risposte, tutta o solo la parte con il codice in fondo. Vanno bene anche più mail insieme: ogni risposta va nel playtest della sua partita.',
+  'questionnaire.add': 'Aggiungi le risposte',
+  'questionnaire.close': 'Chiudi',
+  'questionnaire.added': 'Risposte di {name} aggiunte a «{playtest}»',
+  'questionnaire.missing':
+    'Il playtest «{playtest}» non è in questo progetto: queste risposte non sono state aggiunte',
+  'questionnaire.noCode':
+    'Nessuna risposta trovata: il testo deve contenere il codice che comincia con STELLA-FEEDBACK.',
+  'playtest.noQuestions':
+    'Il tavolo di questa partita non ha domande di fine partita. Aggiungile in Prepara il tavolo › Regole › Domande.',
   'playtest.already': 'È già in corso la registrazione di un playtest.',
   'sidebar.playtest': 'Playtest',
   'table.button': 'Tavolo',
@@ -4739,6 +4774,96 @@ export const it: Record<MessageKey, string> = {
   'table.take': 'Prendi la carta in cima (T)',
   'table.shuffle': 'Mescola (R)',
   'table.zoomOut': 'Riduci (−)',
+  'games.compare.menu': 'Confronta le partite…',
+  'games.compare.menuHint':
+    'Tutti i playtest di un tavolo a confronto: durata, vittorie e punti per posto, risposte, cambi ai dati',
+  'games.compare.title': 'Confronta le partite',
+  'games.compare.empty':
+    'Ancora nessun playtest sul tavolo di gioco di Stella. Lo scrive Fine partita…, nel menu Partita del tavolo.',
+  'games.compare.table': 'Tavolo',
+  'games.compare.hint':
+    'Dalla più vecchia. Togli la spunta a una partita per lasciarla fuori dai conti; la data apre il suo riassunto.',
+  'games.compare.include': 'Conta questa partita',
+  'games.compare.date': 'Data',
+  'games.compare.players': 'Giocatori',
+  'games.compare.minutes': 'Minuti',
+  'games.compare.rounds': 'Round',
+  'games.compare.scores': 'Punti per posto',
+  'games.compare.dataChanges': 'Cambi ai dati',
+  'games.compare.changes': '{n} {n:cambio|cambi}',
+  'games.compare.noChanges': 'nessuno',
+  'games.compare.botGames': '{n} partite fra bot',
+  'games.compare.seat': 'Posto {n}',
+  'games.compare.seatCol': 'Posto',
+  'games.compare.wins': 'Vittorie',
+  'games.compare.mean': 'Punti medi',
+  'games.compare.summary': 'In sintesi: {n} {n:partita|partite}',
+  'games.compare.noGames':
+    'Nessuna partita scelta (le partite fra bot hanno i loro conti nell’elenco).',
+  'games.compare.duration': 'Durata media: {minutes} minuti',
+  'games.compare.meanRounds': '{n} round in media',
+  'games.compare.firstWins': 'chi ha cominciato ha vinto il {pct} di {n} {n:partita|partite}',
+  'games.compare.questions': 'Domande di fine partita',
+  'games.compare.answers': '{n} {n:risposta|risposte}',
+  'games.compare.meanValue': 'media {n}',
+  'games.compare.cards': 'Carte',
+  'games.compare.cardsHint':
+    'Mosse dai giocatori o dai bot, non dalle automazioni; contano solo le partite registrate con questa versione.',
+  'games.compare.inGames': '{n} {n:partita|partite}',
+  'games.compare.never': 'Mai mosse',
+  'games.compare.always': 'Mosse in ogni partita',
+  'table.edit.tab.questions': 'Domande',
+  'table.edit.tabHelp.questions':
+    'Le domande a cui i giocatori rispondono alla fine di una partita di prova, ognuno dal suo posto. Le risposte finiscono nel riassunto del playtest e in Confronta le partite.',
+  'table.question.textPlaceholder': 'La domanda',
+  'table.question.kind': 'Tipo di risposta',
+  'table.question.scale': 'Scala',
+  'table.question.choice': 'Scelta',
+  'table.question.text': 'Testo libero',
+  'table.question.optionYes': 'Sì',
+  'table.question.optionNo': 'No',
+  'table.question.optionsPlaceholder': 'Risposte separate da |',
+  'table.question.up': 'Sposta su',
+  'table.question.down': 'Sposta giù',
+  'table.question.remove': 'Togli la domanda',
+  'table.question.newText': 'Quanto ti è piaciuta la partita?',
+  'table.question.add': '+ Domanda',
+  'table.question.basic': 'Aggiungi domande di base',
+  'table.question.basicHint':
+    'Tre domande da cui partire: divertimento da 1 a 5, durata della partita, cosa cambieresti. Poi puoi modificarle.',
+  'table.question.basicFun': 'Quanto hai trovato soddisfacente la partita?',
+  'table.question.basicLength': 'La durata era giusta?',
+  'table.question.basicLengthOk': 'Sì',
+  'table.question.basicLengthShort': 'Troppo corta',
+  'table.question.basicLengthLong': 'Troppo lunga',
+  'table.question.basicChange': 'Cosa cambieresti?',
+  'table.feedback.noQuestions':
+    'Per chiedere un parere ai giocatori alla fine, aggiungi le domande in Prepara il tavolo › Regole › Domande.',
+  'table.feedback.title': 'Domande di fine partita',
+  'table.feedback.optional':
+    'Rispondere è facoltativo: puoi saltare, o rispondere più tardi dalla finestra del playtest (Playtest nella barra laterale).',
+  'table.question.mail': 'Ricevi le risposte anche per email, con un link',
+  'table.question.mailHint':
+    'Il modulo delle domande mostra un link a una pagina del sito di Stella: chi vuole rispondere più tardi lo apre e manda le risposte a questo indirizzo',
+  'table.feedback.linkIntro':
+    'Per rispondere più tardi, con calma: copia questo link, oppure lascia la tua email o il tuo telefono e chi ha creato il gioco te lo manderà.',
+  'table.feedback.contact': 'Email o telefono (facoltativo)',
+  'table.feedback.contactPlaceholder': 'nome@esempio.it o +39 …',
+  'table.feedback.saveContact': 'Mandami il link più tardi',
+  'table.feedback.saveContactHint':
+    'Salva solo il tuo contatto, senza risposte: chi ha creato il gioco ti manderà il link',
+  'table.feedback.contactSaved': 'Contatto salvato ✓',
+  'questionnaire.contacts': 'Giocatori che hanno lasciato un contatto:',
+  'table.feedback.later': 'Più tardi',
+  'table.feedback.who': 'Chi risponde',
+  'table.feedback.missing': 'Mancano ancora: {names}.',
+  'table.feedback.allAnswered': 'Hanno risposto tutti.',
+  'table.feedback.summaryLive': 'Il riassunto è già scritto e si aggiorna da solo a ogni risposta.',
+  'table.feedback.update': 'Aggiorna le risposte',
+  'table.feedback.send': 'Invia le risposte',
+  'table.feedback.button': 'Domande',
+  'table.feedback.hint': 'Rispondi alle domande di fine partita scritte per questo tavolo',
+  'table.move.feedback': '{who} ha risposto alle domande di fine partita',
   'tour.ask.title': 'Vuoi un giro veloce?',
   'tour.ask.text':
     'Qualche nuvoletta, una alla volta, mostra dove stanno le cose. Ci vuole un minuto e puoi fermarti quando vuoi.',
@@ -5089,6 +5214,8 @@ export const it: Record<MessageKey, string> = {
   'table.rotationHint':
     'Di quanti gradi girano i pezzi con Q ed E o con i comandi Ruota: 90 per le carte, 60 per le tessere esagonali, meno per piazzarli liberamente',
   'table.viewAs': 'Guarda come',
+  'table.viewBar.open': 'Mostra i comandi della vista',
+  'table.viewBar.close': 'Nascondi i comandi della vista',
   'table.viewAsHint':
     "L'amministratore vede tutte le mani; un giocatore la sua e quello che le regole mostrano di quelle degli altri; un osservatore guarda soltanto (zoom e spostamento) senza toccare il tavolo",
   'table.admin': 'Amministratore',
@@ -5470,6 +5597,27 @@ export const it: Record<MessageKey, string> = {
   'table.sim.rounds': 'Giri',
   'table.sim.stuck': 'Partite che si sono fermate',
   'table.sim.rules': 'Regole usate',
+  'table.sim.try': "Prova dei valori: cambia un valore fra una serie di partite e l'altra",
+  'table.sim.tryHint':
+    "I bot giocano le partite una volta con il foglio com'è ora, poi una volta per ogni valore, con gli stessi profili. Il foglio non cambia.",
+  'table.sim.trySet': 'Set',
+  'table.sim.tryColumn': 'Colonna',
+  'table.sim.tryCard': 'Carta',
+  'table.sim.tryAll': 'Tutte le carte del set',
+  'table.sim.tryValues': 'Valori',
+  'table.sim.tryValuesPlaceholder': '2, 3, 4  oppure  +1, -1',
+  'table.sim.tryValuesHint':
+    'Scrivi fino a 8 valori separati da virgole: un valore sostituisce la cella, +1 o -1 cambia il suo primo numero, x1.5 lo moltiplica.',
+  'table.sim.tryTotal': '{series} serie, {games} partite in tutto.',
+  'table.sim.tryNow': "Com'è ora",
+  'table.sim.tryLabel': '{column} {value}',
+  'table.sim.tryCardLabel': '{column} di {card} {value}',
+  'table.sim.trySeries': 'Serie',
+  'table.sim.stuckCol': 'Fermate',
+  'table.sim.compare': 'Confronto',
+  'table.sim.compareHint': 'per ogni posto, vittorie e punti medi',
+  'table.sim.tryReport':
+    'Ogni serie: {n} partite con gli stessi profili; cambia solo il valore nel suo nome.',
   'table.botEdit.stepComment':
     'Passo «{step}»: cosa fa qui il bot? Aggiungi condizioni e mosse; una regola senza mosse non fa niente e il bot passa al passo dopo.',
   'table.botEdit.recipe': 'Mossa pronta…',
@@ -5718,12 +5866,16 @@ export const it: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Manda questo link agli altri giocatori: funziona da ovunque, finché non chiudi la partita.',
   'table.phone.table': 'Tavolo',
-  'table.hand.tapToPlay': 'Tocca il tavolo dove posare la carta scelta',
-  'table.hand.tapToTake': 'Tocca la mano per prendere le carte scelte',
+  'table.hand.tapToPlay': 'Tocca due volte il tavolo dove posare la carta scelta',
+  'table.hand.clickToPlay': 'Doppio clic sul tavolo dove posare le carte scelte',
+  'table.hand.multi': 'Scegli più carte con un clic',
+  'table.hand.multiHint':
+    'Un clic aggiunge una carta a quelle scelte o la toglie, senza tenere premuto ⌘ o Ctrl',
+  'table.hand.tapToTake':
+    'Tocca due volte il tavolo per spostare lì i pezzi scelti, o la mano per prendere le carte',
+  'table.hand.clickToTake':
+    'Doppio clic sul tavolo per spostare lì i pezzi scelti, o sulla mano per prendere le carte',
   'table.hand.play': 'Posa sul tavolo',
-  'table.tapMove': 'Tocca e posa',
-  'table.tapMoveHint':
-    'Attiva: con dei pezzi scelti, un clic o un tocco su un punto vuoto del tavolo li sposta lì; un tocco sulla mano prende le carte scelte. Resta attiva finché non la spegni.',
   'table.mobileSide': 'Pannello',
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',
@@ -5944,9 +6096,21 @@ export const it: Record<MessageKey, string> = {
   'table.game.loadFailed': 'Non è stato possibile aprire la partita: {error}',
   'table.game.badFile': 'non è una partita salvata del tavolo',
   'table.game.current': 'Partita: {name}',
-  'table.endTest': 'Fine test',
+  'table.endTest': 'Fine partita…',
+  'table.blocksOff': 'Disattiva i blocchi delle automazioni',
+  'table.blocksOn': 'Riattiva i blocchi delle automazioni',
+  'table.blocksHint':
+    'Le automazioni con block smettono di controllare se si può passare il turno, solo per questa partita. Le altre automazioni continuano a funzionare.',
+  'table.blocksOffNotice': 'Blocchi delle automazioni spenti: il turno si può sempre passare',
+  'table.blocksOnNotice': 'Blocchi delle automazioni di nuovo attivi',
+  'table.endTestShort': 'Fine partita',
   'table.endTestHint':
     'Scrive il riassunto e il log completo di questa partita in playtest/, come una registrazione su Tabletop Simulator; premendolo di nuovo più tardi li riscrive',
+  'table.closeSummary.title': 'Scrivere il riassunto della partita?',
+  'table.closeSummary.message':
+    'Questa partita ha mosse che non sono ancora in un riassunto. Il riassunto va nella sezione Playtest, con note, punteggi e risposte.',
+  'table.closeSummary.write': 'Scrivi il riassunto',
+  'table.closeSummary.skip': 'Chiudi senza',
   'table.playtestWritten': 'Riassunto scritto in playtest/{name}.md (sezione Playtest)',
   'table.notes': 'Note',
   'table.notePlaceholder':

@@ -307,6 +307,8 @@ export interface Api {
   renamePlaytest(from: string, to: string): Promise<void>
   /** Sposta un playtest in deleted/ */
   deletePlaytest(name: string): Promise<void>
+  /** I log dei playtest (playtest/*.jsonl), dal più recente: per confrontare le partite */
+  readPlaytestLogs(): Promise<{ name: string; text: string }[]>
   /** Le partite salvate del tavolo (games/*.json), le più recenti prima */
   listTableGames(): Promise<{ name: string; savedAt: string }[]>
   /** Il testo di games/<name>.json */

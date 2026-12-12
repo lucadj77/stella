@@ -51,6 +51,8 @@ export interface NetGame {
   log?: NetLogLine[]
   /** I punteggi, calcolati dall'host */
   sheet?: ScoreSheet | null
+  /** «Fine test»: l'host chiede a chi gioca di rispondere alle domande di fine partita */
+  ask?: true
 }
 
 /** Una riga del log per un ospite: la mossa (numero e chi) e il testo */

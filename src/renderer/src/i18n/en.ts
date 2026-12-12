@@ -4660,6 +4660,41 @@ export const en = {
     'Rewrites the summary and the log from the recorded events, with the current component names',
   'playtest.noRaw':
     'This playtest has no recorded events to start from (it was recorded with an earlier version).',
+  'playtest.answer': 'Answer the questions…',
+  'playtest.answerHint':
+    'Answer the end-of-game questions now, or change your answers: the log and the summary are updated',
+  'questionnaire.send': 'Send the questions…',
+  'questionnaire.sendHint':
+    'A link to a web page with the end-of-game questions: whoever opens it answers in the browser and sends you the answers by email',
+  'questionnaire.sendTitle': 'Send the questions by link',
+  'questionnaire.sendIntro':
+    'The link opens a page of the Stella website with the {n} questions of this game. Whoever opens it answers in the browser, and Send opens their email program with the answers addressed to you.',
+  'questionnaire.email': 'Your email address, for the answers',
+  'questionnaire.emailPlaceholder': 'name@example.com',
+  'questionnaire.privacy':
+    'The questions and your address travel inside the link, after the #, a part that browsers never send to the website: the site reads and keeps nothing. The answers go only to you, by email.',
+  'questionnaire.copyLink': 'Copy link',
+  'questionnaire.copied': 'Copied',
+  'questionnaire.writeMail': 'Write the email…',
+  'questionnaire.mailSubject': '{game}: a few questions about the game',
+  'questionnaire.mailBody':
+    'Hi! Thanks for playing {game}. When you have a moment, could you answer a few questions? It takes a couple of minutes, here:\n\n{url}\n\nThe page keeps nothing: the answers come back to me by email.',
+  'questionnaire.pasteMenu': 'Paste answers from an email…',
+  'questionnaire.pasteMenuHint':
+    'The answers to a questionnaire sent by link: paste the email and they go into the right playtest on their own',
+  'questionnaire.pasteShort': 'Paste answers…',
+  'questionnaire.pasteTitle': 'Paste the answers',
+  'questionnaire.pasteIntro':
+    'Paste the email with the answers, all of it or just the part with the code at the end. Several emails at once are fine: each answer goes into the playtest of its game.',
+  'questionnaire.add': 'Add the answers',
+  'questionnaire.close': 'Close',
+  'questionnaire.added': 'Answers of {name} added to «{playtest}»',
+  'questionnaire.missing':
+    'The playtest «{playtest}» is not in this project: these answers were not added',
+  'questionnaire.noCode':
+    'No answers found: the text must contain the code that starts with STELLA-FEEDBACK.',
+  'playtest.noQuestions':
+    "This game's table has no end-of-game questions. Add them in Prepare the table › Rules › Questions.",
   'playtest.already': 'A playtest is already being recorded.',
   'sidebar.playtest': 'Playtest',
   'table.button': 'Game table',
@@ -4676,6 +4711,96 @@ export const en = {
   'table.take': 'Take top card (T)',
   'table.shuffle': 'Shuffle (R)',
   'table.zoomOut': 'Zoom out (−)',
+  'games.compare.menu': 'Compare games…',
+  'games.compare.menuHint':
+    'All the playtests of a game table side by side: duration, wins and points by seat, answers, data changes',
+  'games.compare.title': 'Compare games',
+  'games.compare.empty':
+    'No playtests on Stella’s game table yet. End game…, in the Game menu of the table, writes one.',
+  'games.compare.table': 'Table',
+  'games.compare.hint':
+    'Oldest first. Untick a game to leave it out of the totals; the date opens its summary.',
+  'games.compare.include': 'Count this game',
+  'games.compare.date': 'Date',
+  'games.compare.players': 'Players',
+  'games.compare.minutes': 'Minutes',
+  'games.compare.rounds': 'Rounds',
+  'games.compare.scores': 'Points by seat',
+  'games.compare.dataChanges': 'Data changes',
+  'games.compare.changes': '{n} {n:change|changes}',
+  'games.compare.noChanges': 'none',
+  'games.compare.botGames': '{n} bot games',
+  'games.compare.seat': 'Seat {n}',
+  'games.compare.seatCol': 'Seat',
+  'games.compare.wins': 'Wins',
+  'games.compare.mean': 'Mean points',
+  'games.compare.summary': 'In short: {n} {n:game|games}',
+  'games.compare.noGames': 'No game chosen (the bot games have their own figures in the list).',
+  'games.compare.duration': 'Mean duration: {minutes} minutes',
+  'games.compare.meanRounds': '{n} rounds on average',
+  'games.compare.firstWins': 'the first player won {pct} of {n} {n:game|games}',
+  'games.compare.questions': 'End-of-game questions',
+  'games.compare.answers': '{n} {n:answer|answers}',
+  'games.compare.meanValue': 'mean {n}',
+  'games.compare.cards': 'Cards',
+  'games.compare.cardsHint':
+    'Moved by the players or the bots, not by the automations; only games recorded with this version count.',
+  'games.compare.inGames': '{n} {n:game|games}',
+  'games.compare.never': 'Never moved',
+  'games.compare.always': 'Moved in every game',
+  'table.edit.tab.questions': 'Questions',
+  'table.edit.tabHelp.questions':
+    'The questions players answer at the end of a test game, each from their own seat. The answers go into the playtest summary and into Compare games.',
+  'table.question.textPlaceholder': 'The question',
+  'table.question.kind': 'Kind of answer',
+  'table.question.scale': 'Scale',
+  'table.question.choice': 'Choice',
+  'table.question.text': 'Free text',
+  'table.question.optionYes': 'Yes',
+  'table.question.optionNo': 'No',
+  'table.question.optionsPlaceholder': 'Answers separated by |',
+  'table.question.up': 'Move up',
+  'table.question.down': 'Move down',
+  'table.question.remove': 'Remove the question',
+  'table.question.newText': 'How much did you enjoy the game?',
+  'table.question.add': '+ Question',
+  'table.question.basic': 'Add basic questions',
+  'table.question.basicHint':
+    'Three questions to start from: fun from 1 to 5, length of the game, what you would change. You can edit them afterwards.',
+  'table.question.basicFun': 'How satisfying did you find the game?',
+  'table.question.basicLength': 'Was the length right?',
+  'table.question.basicLengthOk': 'Yes',
+  'table.question.basicLengthShort': 'Too short',
+  'table.question.basicLengthLong': 'Too long',
+  'table.question.basicChange': 'What would you change?',
+  'table.feedback.noQuestions':
+    'To ask the players for their opinion at the end, add questions in Prepare the table › Rules › Questions.',
+  'table.feedback.title': 'End-of-game questions',
+  'table.feedback.optional':
+    'Answering is optional: you can skip it, or answer later from the playtest window (Playtests in the sidebar).',
+  'table.question.mail': 'Receive answers by email too, with a link',
+  'table.question.mailHint':
+    'The question form shows a link to a page of the Stella website: whoever wants to answer later opens it and sends the answers to this address',
+  'table.feedback.linkIntro':
+    'To answer later, at leisure: copy this link, or leave your email or phone and the game designer will send it to you.',
+  'table.feedback.contact': 'Email or phone (optional)',
+  'table.feedback.contactPlaceholder': 'name@example.com or +39 …',
+  'table.feedback.saveContact': 'Send me the link later',
+  'table.feedback.saveContactHint':
+    'Saves only your contact, without answers: the game designer will send you the link',
+  'table.feedback.contactSaved': 'Contact saved ✓',
+  'questionnaire.contacts': 'Players who left a contact:',
+  'table.feedback.later': 'Later',
+  'table.feedback.who': 'Who is answering',
+  'table.feedback.missing': 'Still to answer: {names}.',
+  'table.feedback.allAnswered': 'Everyone has answered.',
+  'table.feedback.summaryLive':
+    'The summary is already written and updates by itself with every answer.',
+  'table.feedback.update': 'Update the answers',
+  'table.feedback.send': 'Send the answers',
+  'table.feedback.button': 'Questions',
+  'table.feedback.hint': 'Answer the end-of-game questions written for this table',
+  'table.move.feedback': '{who} answered the end-of-game questions',
   'tour.ask.title': 'Take a quick tour?',
   'tour.ask.text':
     'A few tips, one at a time, show where things are. It takes a minute and you can stop whenever you like.',
@@ -5023,6 +5148,8 @@ export const en = {
   'table.rotationHint':
     'How many degrees the pieces turn with Q and E or the Rotate commands: 90 for cards, 60 for hexagonal tiles, less for free placement',
   'table.viewAs': 'View as',
+  'table.viewBar.open': 'Show the view controls',
+  'table.viewBar.close': 'Hide the view controls',
   'table.viewAsHint':
     'The administrator sees every hand; a player sees their own hand and what the rules show of the others; an observer only looks (zoom and pan) without touching the table',
   'table.admin': 'Administrator',
@@ -5402,6 +5529,27 @@ export const en = {
   'table.sim.rounds': 'Rounds',
   'table.sim.stuck': 'Games that stopped',
   'table.sim.rules': 'Rules used',
+  'table.sim.try': 'Try values: change one value between series of games',
+  'table.sim.tryHint':
+    'The bots play the games once as the sheet is now, then once for each value, with the same profiles. The sheet does not change.',
+  'table.sim.trySet': 'Set',
+  'table.sim.tryColumn': 'Column',
+  'table.sim.tryCard': 'Card',
+  'table.sim.tryAll': 'All the cards of the set',
+  'table.sim.tryValues': 'Values',
+  'table.sim.tryValuesPlaceholder': '2, 3, 4  or  +1, -1',
+  'table.sim.tryValuesHint':
+    'Write up to 8 values separated by commas: a value replaces the cell, +1 or -1 changes its first number, x1.5 multiplies it.',
+  'table.sim.tryTotal': '{series} series, {games} games in all.',
+  'table.sim.tryNow': 'As it is now',
+  'table.sim.tryLabel': '{column} {value}',
+  'table.sim.tryCardLabel': '{column} of {card} {value}',
+  'table.sim.trySeries': 'Series',
+  'table.sim.stuckCol': 'Stopped',
+  'table.sim.compare': 'Comparison',
+  'table.sim.compareHint': 'for each seat, wins and mean points',
+  'table.sim.tryReport':
+    'Each series: {n} games with the same profiles; only the value in its name changes.',
   'table.botEdit.stepComment':
     'Step "{step}": what does the bot do here? Add conditions and moves; a rule with no moves does nothing and the bot goes on to the next step.',
   'table.botEdit.recipe': 'Ready move…',
@@ -5650,12 +5798,16 @@ export const en = {
   'table.net.linksInternet':
     'Send this link to the other players: it works from anywhere, until you stop the game.',
   'table.phone.table': 'Table',
-  'table.hand.tapToPlay': 'Tap the table where to put the chosen card',
-  'table.hand.tapToTake': 'Tap the hand to take the chosen cards',
+  'table.hand.tapToPlay': 'Double-tap the table where to put the chosen card',
+  'table.hand.clickToPlay': 'Double-click the table where to put the chosen cards',
+  'table.hand.multi': 'Choose several with a click',
+  'table.hand.multiHint':
+    'A click adds a card to the chosen ones or takes it away, without holding ⌘ or Ctrl',
+  'table.hand.tapToTake':
+    'Double-tap the table to move the chosen pieces there, or the hand to take the cards',
+  'table.hand.clickToTake':
+    'Double-click the table to move the chosen pieces there, or the hand to take the cards',
   'table.hand.play': 'Play on the table',
-  'table.tapMove': 'Tap to move',
-  'table.tapMoveHint':
-    'On: with pieces chosen, a click or a tap on an empty spot of the table moves them there; a tap on the hand takes the chosen cards. Stays on until you turn it off.',
   'table.mobileSide': 'Panel',
   'table.flow.subject.players': 'players',
   'table.flow.subject.count': 'cards in',
@@ -5873,9 +6025,21 @@ export const en = {
   'table.game.loadFailed': 'The game could not be opened: {error}',
   'table.game.badFile': 'this is not a saved game of the table',
   'table.game.current': 'Game: {name}',
-  'table.endTest': 'End test',
+  'table.endTest': 'End game…',
+  'table.blocksOff': 'Turn off automation blocks',
+  'table.blocksOn': 'Turn automation blocks back on',
+  'table.blocksHint':
+    'The automations with block stop checking whether you may pass the turn, for this game only. The other automations keep working.',
+  'table.blocksOffNotice': 'Automation blocks are off: the turn can always be passed',
+  'table.blocksOnNotice': 'Automation blocks are back on',
+  'table.endTestShort': 'End game',
   'table.endTestHint':
     'Writes the summary and the full log of this game in playtest/, like a recording on Tabletop Simulator; you can press it again later to rewrite them',
+  'table.closeSummary.title': 'Write the game summary?',
+  'table.closeSummary.message':
+    'This game has moves that are not in a summary yet. The summary goes into the Playtest section, with notes, scores and answers.',
+  'table.closeSummary.write': 'Write the summary',
+  'table.closeSummary.skip': 'Close without',
   'table.playtestWritten': 'Summary written in playtest/{name}.md (Playtest section)',
   'table.notes': 'Notes',
   'table.notePlaceholder':

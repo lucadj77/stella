@@ -269,6 +269,13 @@ import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PlaytestView from './components/PlaytestView'
+import FeedbackDialog from './table/FeedbackDialog'
+import { playtestMarkdown, tableRecordFromJsonl, type PlaytestRecord } from '../../shared/playtest'
+import { logWithAnswer, parseReplies, type QuestionnaireLink } from '../../shared/feedbackLink'
+import { PasteRepliesDialog, SendQuestionsDialog } from './components/QuestionnaireDialogs'
+import type { FeedbackAnswer } from '../../shared/table'
+import type { TableQuestion } from '../../shared/tableSchema'
+import GamesCompareDialog from './components/GamesCompareDialog'
 import TableView from './table/TableView'
 import PlaytestBar from './components/PlaytestBar'
 import { playtestCatalog } from '../../shared/playtestCatalog'
@@ -608,6 +615,8 @@ function App(): React.JSX.Element {
   const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
   const [playtestStopping, setPlaytestStopping] = useState(false)
   const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
+  /** «Confronta le partite» (Playtest ▾) */
+  const [gamesCompare, setGamesCompare] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
   /** Il tavolo da aprire, scelto nella colonna a sinistra */
   const [tableStart, setTableStart] = useState<string | null>(null)
@@ -1756,6 +1765,158 @@ function App(): React.JSX.Element {
             playtests: (p.playtests ?? []).map((x) => (x.name === name ? { name, text } : x))
           }
       )
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
+  /** Le risposte alle domande date dopo la partita, dalla finestra del playtest */
+  const [laterAnswers, setLaterAnswers] = useState<{
+    name: string
+    text: string
+    questions: TableQuestion[]
+    seats: { seat: number; name: string }[]
+    answered: Map<number, FeedbackAnswer[]>
+  } | null>(null)
+  /** Le domande di una partita, o quelle che il suo tavolo ha adesso */
+  const questionsOf = (rec: PlaytestRecord): TableQuestion[] => {
+    if (rec.feedback?.questions.length) return rec.feedback.questions
+    const file = project?.tables?.find((x) => x.name === (rec.tableBase ?? rec.table))
+    return file ? (tableFileSchema(file.text).questions ?? []) : []
+  }
+  /** Scrive il log e il riassunto di un playtest, e aggiorna il progetto */
+  const rewritePlaytest = async (name: string, text: string): Promise<boolean> => {
+    const rec = tableRecordFromJsonl(text)
+    if (!rec) return false
+    const md = playtestMarkdown(rec, `${name}.jsonl`, lang === 'it' ? 'it' : 'en')
+    await window.api.writePlaytest(name, text, md)
+    setProject(
+      (p) =>
+        p && {
+          ...p,
+          playtests: (p.playtests ?? []).map((x) => (x.name === name ? { name, text: md } : x))
+        }
+    )
+    return true
+  }
+  const [sendQuestions, setSendQuestions] = useState<
+    (Omit<QuestionnaireLink, 'to' | 'lang'> & { to?: string; contacts: [string, string][] }) | null
+  >(null)
+  const [pasteReplies, setPasteReplies] = useState(false)
+  const openSendQuestions = async (name: string): Promise<void> => {
+    if (!project) return
+    try {
+      const log = (await window.api.readPlaytestLogs()).find((l) => l.name === name)
+      const rec = log ? tableRecordFromJsonl(log.text) : null
+      if (!rec) {
+        setError(msg('playtest.noRaw'))
+        return
+      }
+      const questions = questionsOf(rec)
+      if (!questions.length) {
+        setError(msg('playtest.noQuestions'))
+        return
+      }
+      const file = project.tables?.find((x) => x.name === (rec.tableBase ?? rec.table))
+      const to = file ? tableFileSchema(file.text).answersEmail : undefined
+      setSendQuestions({
+        // l'inizio della partita: lo stesso codice del link mostrato al tavolo
+        id: rec.started,
+        game: rec.game,
+        table: rec.table ?? '',
+        questions,
+        ...(to ? { to } : {}),
+        contacts: Object.entries(rec.contacts ?? {}).map(([p, c]) => [rec.names[p] || p, c])
+      })
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
+  /** Le risposte incollate: ognuna va nel playtest che dice il suo codice */
+  const addPastedReplies = async (
+    text: string
+  ): Promise<{ added: { name: string; playtest: string }[]; missing: string[] }> => {
+    const replies = parseReplies(text)
+    const logs = await window.api.readPlaytestLogs()
+    const added: { name: string; playtest: string }[] = []
+    const missing: string[] = []
+    const texts = new Map(logs.map((l) => [l.name, l.text]))
+    // il codice è l'inizio della partita (o, nei primi link, il nome del playtest)
+    const byStart = new Map(
+      logs.flatMap((l) => {
+        const started = tableRecordFromJsonl(l.text)?.started
+        return started ? [[started, l.name] as const] : []
+      })
+    )
+    for (const r of replies) {
+      const name = texts.has(r.id) ? r.id : byStart.get(r.id)
+      const log = name ? texts.get(name) : undefined
+      const rec = log ? tableRecordFromJsonl(log) : null
+      if (!log || !rec) {
+        missing.push(r.id)
+        continue
+      }
+      const questions = questionsOf(rec)
+      const next = logWithAnswer(log, questions, r.name, r.values.slice(0, questions.length), [
+        ...Object.keys(rec.colors ?? {})
+      ])
+      if (name && (await rewritePlaytest(name, next))) {
+        texts.set(name, next)
+        added.push({ name: r.name, playtest: name })
+      }
+    }
+    return { added, missing }
+  }
+  const openLaterAnswers = async (name: string): Promise<void> => {
+    if (!project) return
+    try {
+      const log = (await window.api.readPlaytestLogs()).find((l) => l.name === name)
+      const rec = log ? tableRecordFromJsonl(log.text) : null
+      if (!log || !rec) {
+        setError(msg('playtest.noRaw'))
+        return
+      }
+      const questions = questionsOf(rec)
+      if (!questions.length) {
+        setError(msg('playtest.noQuestions'))
+        return
+      }
+      const players = [
+        ...new Set([
+          ...Object.keys(rec.colors ?? {}),
+          ...(rec.feedback?.answers ?? []).map((a) => a.player)
+        ])
+      ]
+      setLaterAnswers({
+        name,
+        text: log.text,
+        questions,
+        seats: players.map((n, seat) => ({ seat, name: n })),
+        answered: new Map(
+          players.flatMap((n, seat): [number, FeedbackAnswer[]][] => {
+            const a = rec.feedback?.answers.find((x) => x.player === n)
+            return a ? [[seat, a.values]] : []
+          })
+        )
+      })
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
+  const saveLaterAnswer = async (seat: number, values: FeedbackAnswer[]): Promise<void> => {
+    const st = laterAnswers
+    if (!st) return
+    const player = st.seats[seat]?.name
+    if (player === undefined) return
+    const text = logWithAnswer(
+      st.text,
+      st.questions,
+      player,
+      values,
+      st.seats.map((x) => x.name)
+    )
+    try {
+      if (!(await rewritePlaytest(st.name, text))) return
+      setLaterAnswers({ ...st, text, answered: new Map(st.answered).set(seat, values) })
     } catch (e) {
       setError(messageFromError(e))
     }
@@ -4646,6 +4807,15 @@ function App(): React.JSX.Element {
                             }
                           />
                         )}
+                        {gamesCompare && project && (
+                          <GamesCompareDialog
+                            onOpen={(name) => {
+                              setGamesCompare(false)
+                              setViewingPlaytest(name)
+                            }}
+                            onClose={() => setGamesCompare(false)}
+                          />
+                        )}
                         {viewingPlaytest && project && (
                           <PlaytestView
                             name={viewingPlaytest}
@@ -4653,10 +4823,35 @@ function App(): React.JSX.Element {
                               project.playtests?.find((p) => p.name === viewingPlaytest)?.text ?? ''
                             }
                             onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
+                            onAnswer={() => void openLaterAnswers(viewingPlaytest)}
+                            onSend={() => void openSendQuestions(viewingPlaytest)}
+                            onPaste={() => setPasteReplies(true)}
                             onCollectNotes={(lines) =>
                               void collectPlaytestNotes(viewingPlaytest, lines)
                             }
                             onClose={() => setViewingPlaytest(null)}
+                          />
+                        )}
+                        {sendQuestions && (
+                          <SendQuestionsDialog
+                            link={sendQuestions}
+                            onClose={() => setSendQuestions(null)}
+                          />
+                        )}
+                        {pasteReplies && (
+                          <PasteRepliesDialog
+                            onAdd={addPastedReplies}
+                            onClose={() => setPasteReplies(false)}
+                          />
+                        )}
+                        {laterAnswers && (
+                          <FeedbackDialog
+                            questions={laterAnswers.questions}
+                            seats={laterAnswers.seats}
+                            answered={laterAnswers.answered}
+                            later
+                            onAnswer={(seat, values) => void saveLaterAnswer(seat, values)}
+                            onClose={() => setLaterAnswers(null)}
                           />
                         )}
                         {!window.api.isWeb && <UpdateNotice dirty={anyDirty} />}
@@ -4774,6 +4969,16 @@ function App(): React.JSX.Element {
                                   label: t('playtest.menu.table'),
                                   title: t('table.buttonHint'),
                                   onClick: () => openTable(null)
+                                },
+                                {
+                                  label: t('games.compare.menu'),
+                                  title: t('games.compare.menuHint'),
+                                  onClick: () => setGamesCompare(true)
+                                },
+                                {
+                                  label: t('questionnaire.pasteMenu'),
+                                  title: t('questionnaire.pasteMenuHint'),
+                                  onClick: () => setPasteReplies(true)
                                 }
                               ]}
                             />

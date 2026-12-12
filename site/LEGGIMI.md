@@ -12,6 +12,7 @@ alle novità e alla CLI. In inglese alla radice, in italiano in `it/`. La versio
   da `docs/guida/img` e `docs/guide/img` (elenco `shots` in `build.mjs`).
 - `codesign.html`: la pagina «Code signing policy» (`code-signing-policy/` e `it/code-signing-policy/`, testi in `codesign` di `texts.mjs`), dice che le versioni non sono firmate (domanda a SignPath Foundation respinta a dicembre 2026, da ripresentare con più visibilità); il link sta nel footer di tutte le pagine e accanto al download. Se cambia cosa l'app manda in rete, va aggiornata la sezione Privacy.
 - `dcount/index.html`: pagina nascosta con i download letti dalle release di GitHub, su `/dcount/` (nessun link dal sito, `noindex`).
+- `feedback/index.html`: il questionario di fine partita, su `/feedback/` (nessun link dal sito, `noindex`). Stella crea il link (Playtest › «Invia il questionario…»): domande, nome del playtest e email del creatore stanno dopo il #, che il browser non manda al server. La pagina non salva niente e non conta le visite (niente GoatCounter, di proposito); «Invia» apre la mail di chi risponde, con in fondo il codice `STELLA-FEEDBACK:…:END` che Stella legge quando si incolla la risposta. Formato in `src/shared/feedbackLink.ts`: se cambia, va cambiato anche lo script della pagina.
 - `build.mjs <cartella>`: costruisce il sito nella cartella data (`node site/build.mjs pages`). L'azione Web lo fa a
   ogni tag e sulle PR che toccano `site/`, e pubblica tutto su GitHub Pages.
 
