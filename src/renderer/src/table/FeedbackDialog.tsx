@@ -74,6 +74,17 @@ export default function FeedbackDialog({
       className="table-sim-backdrop table-feedback-backdrop"
     >
       <div className="table-feedback">
+        {ending && onEnd && (
+          <div className="table-feedback-top">
+            <button
+              className="table-feedback-summary"
+              title={t('table.feedback.endHint')}
+              onClick={onEnd}
+            >
+              {t('table.feedback.end')}
+            </button>
+          </div>
+        )}
         {seats.length > 1 && (
           <label className="table-feedback-seat">
             {t('table.feedback.who')}
@@ -198,13 +209,8 @@ export default function FeedbackDialog({
               {t('table.feedback.later')}
             </button>
           )}
-          {ending && onEnd && (
-            <button className={missing.length ? undefined : 'primary'} onClick={onEnd}>
-              {missing.length ? t('table.feedback.endAnyway') : t('table.feedback.end')}
-            </button>
-          )}
           {seat !== null && (
-            <button className={ending && !missing.length ? undefined : 'primary'} onClick={send}>
+            <button className="primary" onClick={send}>
               {answered.has(seat) ? t('table.feedback.update') : t('table.feedback.send')}
             </button>
           )}

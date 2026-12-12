@@ -4794,8 +4794,9 @@ export const en = {
   'table.feedback.who': 'Who is answering',
   'table.feedback.missing': 'Still to answer: {names}.',
   'table.feedback.allAnswered': 'Everyone has answered.',
-  'table.feedback.endAnyway': 'Write the summary anyway',
-  'table.feedback.end': 'Write the summary',
+  'table.feedback.end': 'Create test summary',
+  'table.feedback.endHint':
+    'Ends the game and writes the summary with the answers given so far; whoever has not answered yet can do it later',
   'table.feedback.update': 'Update the answers',
   'table.feedback.send': 'Send the answers',
   'table.feedback.button': 'Questions',

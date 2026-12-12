@@ -14463,6 +14463,22 @@ select.fill-mode {
   box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.3);
 }
 .table-bar-turn .table-btn-end {
-  margin-left: 8px;
+  margin: 0 10px;
   align-self: center;
+}
+
+/* Fine partita, nel modulo delle domande: solo chi ospita, in alto a destra */
+.table-feedback-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.table-feedback-summary {
+  background: #b3261e;
+  border-color: #b3261e;
+  color: #fff;
+  font-weight: 600;
+}
+.table-feedback-summary:hover {
+  background: #8f1e18;
 }

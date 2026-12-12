@@ -4929,8 +4929,9 @@ export const de: Record<MessageKey, string> = {
   'table.feedback.who': 'Wer antwortet',
   'table.feedback.missing': 'Es fehlen noch: {names}.',
   'table.feedback.allAnswered': 'Alle haben geantwortet.',
-  'table.feedback.endAnyway': 'Zusammenfassung trotzdem schreiben',
-  'table.feedback.end': 'Zusammenfassung schreiben',
+  'table.feedback.end': 'Test-Zusammenfassung erstellen',
+  'table.feedback.endHint':
+    'Beendet die Partie und schreibt die Zusammenfassung mit den bisherigen Antworten; wer noch nicht geantwortet hat, kann es später tun',
   'table.feedback.update': 'Antworten aktualisieren',
   'table.feedback.send': 'Antworten senden',
   'table.feedback.button': 'Fragen',
