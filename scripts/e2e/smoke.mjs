@@ -35,7 +35,10 @@ try {
   const errors = []
   win.on('pageerror', (e) => errors.push(e.message))
   await win.setViewportSize({ width: 1440, height: 900 })
-  await win.evaluate(() => localStorage.setItem('language', 'en'))
+  await win.evaluate(() => {
+    localStorage.setItem('language', 'en')
+    localStorage.setItem('tour', 'off')
+  })
   await win.reload()
 
   step('open the example project')

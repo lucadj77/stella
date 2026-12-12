@@ -1017,6 +1017,7 @@ export function FillField({
     <>
       <Row label={label} hint={hint}>
         <select
+          className="fill-mode"
           value={mode}
           onChange={(e) => {
             const m = e.target.value

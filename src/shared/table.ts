@@ -595,11 +595,23 @@ const GROW_REACH = 10
 /** Il margine tra i pezzi e il bordo di un'area cresciuta, in mm */
 const GROW_PAD = 4
 
+/**
+ * Larghezza e altezza del riquadro di un pezzo w×h ruotato di deg gradi: a 90° si scambiano, a
+ * un angolo qualsiasi (con `rotation 60` nello schema) è il riquadro che contiene il pezzo girato
+ */
+export function rotatedSize(w: number, h: number, deg: number): { w: number; h: number } {
+  const r = (((deg % 360) + 360) % 360) % 180
+  if (r === 0) return { w, h }
+  if (r === 90) return { w: h, h: w }
+  const a = (r * Math.PI) / 180
+  const c = Math.abs(Math.cos(a))
+  const s = Math.abs(Math.sin(a))
+  return { w: w * c + h * s, h: w * s + h * c }
+}
+
 /** Il riquadro di un pezzo sul tavolo, tenendo conto di quanto è ruotato */
 function pieceBox(p: TablePiece): { x: number; y: number; w: number; h: number } {
-  const side = Math.abs(p.rotate % 180) === 90
-  const w = side ? p.h : p.w
-  const h = side ? p.w : p.h
+  const { w, h } = rotatedSize(p.w, p.h, p.rotate)
   return { x: p.x - w / 2, y: p.y - h / 2, w, h }
 }
 
@@ -1295,8 +1307,8 @@ export function arrangePlaces(
   gap = 3
 ): { id: string; x: number; y: number }[] {
   if (!pieces.length || rows < 1) return []
-  const w = Math.max(...pieces.map((p) => (p.rotate % 180 ? p.h : p.w)))
-  const h = Math.max(...pieces.map((p) => (p.rotate % 180 ? p.w : p.h)))
+  const w = Math.max(...pieces.map((p) => rotatedSize(p.w, p.h, p.rotate).w))
+  const h = Math.max(...pieces.map((p) => rotatedSize(p.w, p.h, p.rotate).h))
   const x0 = Math.min(...pieces.map((p) => p.x)) - w / 2
   const y0 = Math.min(...pieces.map((p) => p.y)) - h / 2
   const sorted = [...pieces].sort((a, b) => a.y - b.y || a.x - b.x)

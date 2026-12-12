@@ -252,6 +252,11 @@ export const en = {
     'Once a day, at start, Stella sends GoatCounter its version, your system and the interface language, with nothing that identifies you',
   'app.usage.on': 'On',
   'app.usage.off': 'Off',
+  'app.tour': 'Guided tour',
+  'app.tourHint':
+    'On: the tour is offered again on the start screen and starts the first time you open a project. Off: it is never offered. Help › Take the tour again starts it at any time.',
+  'app.tour.on': 'On',
+  'app.tour.off': 'Off',
   'usage.title': 'Stella counts how many people use it',
   'usage.message':
     'Once a day, when it starts, Stella sends an anonymous count with its version, your system (Mac, Windows or Linux) and the interface language. Nothing else: no names, no projects, nothing that identifies you. The count goes to GoatCounter, a statistics service without cookies that does not keep your network address. It tells the author how many people use Stella and which languages to translate it into. You can turn it off now, or later in ⚙.',
@@ -4662,11 +4667,140 @@ export const en = {
   'table.title': 'Game table',
   'table.setupOf': 'Table schema',
   'table.flip': 'Flip (F)',
-  'table.rotateLeft': 'Rotate left (Q)',
-  'table.rotateRight': 'Rotate right (E)',
+  'table.rotateLeft': 'Rotate left {deg}° (Q)',
+  'table.rotateRight': 'Rotate right {deg}° (E)',
+  'table.rotationStep': 'Rotation step',
+  'table.rotationStepHint':
+    'How far Q, E and the Rotate commands turn a piece, for you, in this game. The table’s value is the one set in Prepare the table.',
+  'table.rotationStep.table': '{deg}° (table)',
   'table.take': 'Take top card (T)',
   'table.shuffle': 'Shuffle (R)',
   'table.zoomOut': 'Zoom out (−)',
+  'tour.ask.title': 'Take a quick tour?',
+  'tour.ask.text':
+    'A few tips, one at a time, show where things are. It takes a minute and you can stop whenever you like.',
+  'tour.ask.start': 'Start the tour',
+  'tour.ask.no': 'No thanks',
+  'tour.skip': 'Skip the tour',
+  'tour.count': '{n} of {total}',
+  'tour.back': 'Back',
+  'tour.next': 'Next',
+  'tour.done': 'Done',
+  'tour.again': 'Take the tour again',
+  'tour.start.new.title': 'Start a project',
+  'tour.start.new.text':
+    'A project holds your sets of cards, tokens, boards and dice, their templates and the data sheet. Start from scratch here.',
+  'tour.start.example.title': 'Or open the example',
+  'tour.start.example.text':
+    'A ready-made project to look around and change freely: the quickest way to see what Stella can do.',
+  'tour.start.recent.title': 'Recent projects',
+  'tour.start.recent.text': 'The projects you opened last, to pick up where you left off.',
+  'tour.start.learn.title': 'Guide and videos',
+  'tour.start.learn.text':
+    'A short overview video and the full guide. Inside a project, the Help button opens the guide on the page you need.',
+  'tour.start.footer.title': 'Site, Discord and support',
+  'tour.start.footer.text': 'Questions, ideas and bug reports are welcome on Discord.',
+  'tour.settings.title': 'Settings',
+  'tour.settings.text':
+    'Language, theme, usage count and the other preferences. From Help you can take this tour again at any time.',
+  'tour.project.name.title': 'Your project',
+  'tour.project.name.text':
+    'The name of the open project. Undo and Redo next to it work across the whole project, on every screen.',
+  'tour.project.sidebar.title': 'Everything in the project',
+  'tour.project.sidebar.text':
+    'Sets, templates, documents, images and the game table. Click an item to open it; a dot marks the ones with unsaved changes.',
+  'tour.project.set.title': 'The open set',
+  'tour.project.set.text':
+    'The set name, the size of the cards in the grid, and the switch between the data table and the card grid. Edit template, under the preview, opens the template editor.',
+  'tour.project.setActions.title': 'Work on the cards',
+  'tour.project.setActions.text': 'Add cards, run the checks and use the set tools.',
+  'tour.project.filters.title': 'Filter and view',
+  'tour.project.filters.text':
+    'Search the cards, show only some of them and change their size in the grid.',
+  'tour.project.preview.title': 'Preview',
+  'tour.project.preview.text': 'The selected card at full size, front and back.',
+  'tour.project.save.title': 'Save',
+  'tour.project.save.text':
+    'The project is saved only when you ask: Stella keeps a backup copy so a failed save does not lose your work.',
+  'tour.project.export.title': 'Export',
+  'tour.project.export.text':
+    'PDF for printing, images, Tabletop Simulator and the other formats. The arrow lists them all.',
+  'tour.project.playtest.title': 'Playtest',
+  'tour.project.playtest.text':
+    'Try the game on Stella’s table or in Tabletop Simulator, alone, with bots or with others online.',
+  'tour.project.menu.title': 'Project menu',
+  'tour.project.menu.text':
+    'Open, create and manage projects, project information, localization and the other tools.',
+  'tour.project.help.title': 'Help',
+  'tour.project.help.text':
+    'The guide, the videos and the list of formula functions. F1 opens it from anywhere.',
+  'tour.template.tools.title': 'Add layers',
+  'tour.template.tools.text':
+    'Text, images, shapes, grids, values and snap points: each button adds a layer to the template, on the side shown (front or back).',
+  'tour.template.layers.title': 'Layers',
+  'tour.template.layers.text':
+    'The layers of the template, the top one in front. The icons show where a layer takes its content from, lock it and hide it; drag a row to change the order.',
+  'tour.template.canvas.title': 'The component',
+  'tour.template.canvas.text':
+    'Click a layer to choose it, drag it to move it and pull its handles to resize it. The dashed lines are the bleed and the safe area.',
+  'tour.template.data.title': 'Preview with data',
+  'tour.template.data.text':
+    'Choose a set and a card to see the template filled with its values. “Open set” goes back to the cards.',
+  'tour.template.properties.title': 'Properties',
+  'tour.template.properties.text':
+    'The settings of the chosen layer, or of the template when none is chosen. A field accepts a fixed value, a column of the sheet in braces or a formula after =.',
+  'tour.template.zoom.title': 'Guides and zoom',
+  'tour.template.zoom.text':
+    'Show the bleed and the safe area, set the grid and what layers snap to, and zoom in or out.',
+  'tour.document.head.title': 'The document',
+  'tour.document.head.text':
+    'Its name, the table of contents, the page settings, the PDF preview and the export to PDF, Word, HTML or Markdown.',
+  'tour.document.properties.title': 'Properties',
+  'tour.document.properties.text':
+    'Title, author, tags and the other properties of the document. They are printed only if you tick “Show in the document”.',
+  'tour.document.toolbar.title': 'Format and insert',
+  'tour.document.toolbar.text':
+    'Headings, bold, lists and styles, then images, tables, boxes, components of the project drawn as they are now, anatomies and table setups.',
+  'tour.document.text.title': 'The text',
+  'tour.document.text.text': 'Write here in Markdown. It is saved while you write.',
+  'tour.document.preview.title': 'The pages',
+  'tour.document.preview.text':
+    'The document as it will be printed. A click on the preview takes the text to that point.',
+  'tour.note.head.title': 'A note',
+  'tour.note.head.text':
+    'Notes are for you: ideas, to-dos, playtest impressions. They are not printed or exported. Here you rename, delete or close the note.',
+  'tour.note.text.title': 'The text',
+  'tour.note.text.text': 'Write freely: the note is saved by itself.',
+  'tour.table.bar.title': 'The game table',
+  'tour.table.bar.text':
+    'The game menu (new game, save, end test, bot-only games), the scores, online play, Prepare the table to change the setup, and the help.',
+  'tour.table.turn.title': 'Turns',
+  'tour.table.turn.text':
+    'If the table has turns, here you start the game and see round, phase, player and step, with the buttons to go on.',
+  'tour.table.stage.title': 'The table',
+  'tour.table.stage.text':
+    'Drag the pieces to move them. Point a card to see it large on the right. Every move goes into the log and can be undone.',
+  'tour.table.view.title': 'The view',
+  'tour.table.view.text':
+    'Zoom, fit the table to the window, split the view and choose whose eyes you see the table with.',
+  'tour.table.hand.title': 'The hand',
+  'tour.table.hand.text':
+    'The hidden cards of the player you are. Drag a card here to take it, drag it onto the table to play it.',
+  'tour.table.side.title': 'Log, notes and keys',
+  'tour.table.side.text':
+    'The moves of the game, the notes you add to the playtest and the list of the keys of the table.',
+  'tour.prepare.bar.title': 'Prepare the table',
+  'tour.prepare.bar.text':
+    'Add elements, choose which set new cards come from, undo and redo, and see the table for a number of players or a variant. Every change is saved by itself; “Back to playing” starts a game.',
+  'tour.prepare.groups.title': 'Table, rules, bots',
+  'tour.prepare.groups.text':
+    'Three groups: what is on the table, the rules (turns, automations, scores, questions) and the bots that play a seat.',
+  'tour.prepare.tabs.title': 'Sections',
+  'tour.prepare.tabs.text':
+    'Each group has its sections. Every section starts with a short explanation of what it does.',
+  'tour.prepare.stage.title': 'Elements on the table',
+  'tour.prepare.stage.text':
+    'Click an element to change it in the panel, drag it to move it. The dashed boxes are grids, zones and areas.',
   'table.zoomIn': 'Zoom in (+)',
   'table.fit': 'Fit (0)',
   'table.newGame': 'New game',
@@ -4885,6 +5019,9 @@ export const en = {
   'table.move.group': '{who} groups {n} pieces into {what}',
   'table.color': 'Table color',
   'table.colorHint': 'The color of the table top in this schema',
+  'table.rotation': 'Q and E turn by',
+  'table.rotationHint':
+    'How many degrees the pieces turn with Q and E or the Rotate commands: 90 for cards, 60 for hexagonal tiles, less for free placement',
   'table.viewAs': 'View as',
   'table.viewAsHint':
     'The administrator sees every hand; a player sees their own hand and what the rules show of the others; an observer only looks (zoom and pan) without touching the table',

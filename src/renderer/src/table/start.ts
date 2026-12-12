@@ -483,6 +483,8 @@ export interface GameLayout {
   area: Box
   /** Il colore del piano scelto nello schema */
   color?: string
+  /** Di quanti gradi girano i pezzi con Q ed E (di base 90) */
+  rotation?: number
   /** Turni, round e fasi dello schema, e quanti giocatori */
   flow?: TableFlow
   players?: number
@@ -576,6 +578,7 @@ export function layoutTable(
     hands: [],
     area: { x: 0, y: 0, w: 0, h: 0 },
     ...(schema.color ? { color: schema.color } : {}),
+    ...(schema.rotation ? { rotation: schema.rotation } : {}),
     ...(schema.flow ? { flow: schema.flow, players } : {}),
     ...(schema.automations?.length ? { automations: schema.automations } : {}),
     ...(schema.scores?.length ? { scores: schema.scores } : {}),

@@ -1,6 +1,6 @@
 # Stella
 
-Desktop app that draws cards, boards, tokens, dice and the other components of a game from a spreadsheet. It works on local files, on Mac, Windows and Linux. Interface in English and Italian.
+Desktop app that draws cards, boards, tokens, dice and the other components of a game from a spreadsheet. It works on local files, on Mac, Windows and Linux. Interface in English, Italian, French, Spanish and German; the guide and the videos are in English (the guide also in Italian).
 
 A project is a folder with the templates, an Excel file with one sheet per set and the images. Stella draws every card from the data, exports PDFs for printing and ready-made Tabletop Simulator objects (decks, tokens, tiles, boards and dice), and writes the rulebook with the real cards inside.
 

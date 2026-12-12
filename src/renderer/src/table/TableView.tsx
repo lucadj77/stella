@@ -122,6 +122,7 @@ import {
   PIECE_COLOR_NAMES,
   PIECE_COLORS,
   SEAT_COLORS,
+  rotatedSize,
   type TableAction,
   type TableActionBody,
   type TableCard,
@@ -215,6 +216,23 @@ import {
 // Il tavolo di gioco (laboratorio): la preparazione di uno schema del tavolo diventa una partita.
 // Gli oggetti si spostano, si girano e ruotano; ogni gesto è un'azione numerata (shared/table.ts)
 // e il log è la lista stessa. Per ora un giocatore solo, senza salvataggio.
+
+/** L'icona di ogni elemento nel menu «Aggiungi ▾» di Prepara il tavolo */
+const ADD_ICONS = {
+  grid: 'addGrid',
+  deck: 'addDeck',
+  card: 'addCard',
+  zone: 'addZone',
+  supply: 'addSupply',
+  bag: 'addBag',
+  piece: 'addPiece',
+  die: 'roll',
+  counter: 'addCounter',
+  note: 'addNote',
+  snap: 'addSnap',
+  button: 'addButton',
+  hand: 'addHand'
+} as const
 
 const MIN_K = 0.08
 const MAX_K = 12
@@ -5037,9 +5055,9 @@ export default function TableView({
       // sul tavolo si calcola dalla posizione del pezzo (Safari sbaglia i riquadri dei gruppi SVG)
       const p = lastChosen && state ? pieceById(state, lastChosen) : undefined
       if (p && !p.zone) {
-        const side = p.rotate % 180 !== 0
-        const hw = (side ? p.h : p.w) / 2
-        const hh = (side ? p.w : p.h) / 2
+        const box = rotatedSize(p.w, p.h, p.rotate)
+        const hw = box.w / 2
+        const hh = box.h / 2
         // vista divisa: prima il riquadro dove si è appena toccato o puntato, poi quello dove il pezzo si vede
         const order = [active, ...panes.filter((i) => i !== active)]
         for (const margin of [0, 40]) {
@@ -5165,6 +5183,13 @@ export default function TableView({
     return h && !selected.includes(h.id) ? [h] : chosen
   }
   const flip = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'flip', id: p.id }))
+  /**
+   * Di quanti gradi girano i pezzi con Q ed E: lo schema (`rotation`, di base 90) dà il valore di
+   * partenza, e ogni giocatore lo cambia per sé durante la partita dal menu del pezzo
+   */
+  const tableRotation = layout?.rotation ?? 90
+  const [myRotation, setMyRotation] = useState<number | null>(null)
+  const rotationStep = myRotation ?? tableRotation
   const rotate = (ps: TablePiece[], deg: number): void =>
     ps.forEach((p) => act({ type: 'rotate', id: p.id, deg }))
   const take = (ps: TablePiece[]): void => {
@@ -5756,8 +5781,8 @@ export default function TableView({
     }
     const k = e.key.toLowerCase()
     if (k === 'f') flip(targets())
-    else if (k === 'q') rotate(targets(), -90)
-    else if (k === 'e') rotate(targets(), 90)
+    else if (k === 'q') rotate(targets(), -rotationStep)
+    else if (k === 'e') rotate(targets(), rotationStep)
     else if (k === 't') take(targets())
     else if (k === 'i') search(targets())
     else if (k === 'r') {
@@ -6178,14 +6203,30 @@ export default function TableView({
               <TableIcon n="flip" />
               {t('table.flip')}
             </button>
-            <button onClick={() => rotate(chosen, -90)}>
+            <button onClick={() => rotate(chosen, -rotationStep)}>
               <TableIcon n="rotateLeft" />
-              {t('table.rotateLeft')}
+              {t('table.rotateLeft', { deg: rotationStep })}
             </button>
-            <button onClick={() => rotate(chosen, 90)}>
+            <button onClick={() => rotate(chosen, rotationStep)}>
               <TableIcon n="rotateRight" />
-              {t('table.rotateRight')}
+              {t('table.rotateRight', { deg: rotationStep })}
             </button>
+            <label className="table-piece-step" title={t('table.rotationStepHint')}>
+              {t('table.rotationStep')}
+              <select
+                value={myRotation ?? ''}
+                onChange={(e) => setMyRotation(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">{t('table.rotationStep.table', { deg: tableRotation })}</option>
+                {[15, 30, 45, 60, 90, 180]
+                  .filter((d) => d !== tableRotation)
+                  .map((d) => (
+                    <option key={d} value={d}>
+                      {d}°
+                    </option>
+                  ))}
+              </select>
+            </label>
             {chosen.some((p) => p.kind === 'die') && (
               <button onClick={() => roll(chosen)}>
                 <TableIcon n="roll" />
@@ -6731,7 +6772,7 @@ export default function TableView({
             <button
               aria-pressed={netOpen}
               aria-label={t('table.net.button')}
-              className={`table-iconable${hosting ? ' active' : ''}`}
+              className={`table-iconable table-btn-net${hosting ? ' active' : ''}`}
               onClick={() => setNetOpen((v) => !v)}
               title={t('table.net.hint')}
               data-phone="hide"
@@ -6756,7 +6797,7 @@ export default function TableView({
           )}
           {!observer && !editing && !guest && (
             <button
-              className="table-iconable"
+              className="table-iconable table-btn-prepare"
               data-phone="hide"
               onClick={openEditor}
               title={t('table.edit.buttonHint')}
@@ -7372,6 +7413,7 @@ export default function TableView({
                 ] as const
               ).map((k) => ({
                 label: t(`table.edit.kind.${k}`),
+                icon: <TableIcon n={ADD_ICONS[k]} />,
                 onClick: () => addToSchema(k)
               }))}
             />

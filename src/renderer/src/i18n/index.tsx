@@ -1,18 +1,23 @@
 import { useCallback, useMemo, useState } from 'react'
 import { en, type MessageKey } from './en'
 import { it } from './it'
-import { I18nContext, LANGUAGES, type Language, type Translate } from './context'
+import { fr } from './fr'
+import { es } from './es'
+import { de } from './de'
+import { I18nContext, isSingular, LANGUAGES, type Language, type Translate } from './context'
 import { isMacPlatform, platformKeys } from '../../../shared/keys'
 
 const MAC = isMacPlatform()
 
-const DICTIONARIES: Record<Language, Record<MessageKey, string>> = { en, it }
+const DICTIONARIES: Record<Language, Record<MessageKey, string>> = { en, it, fr, es, de }
 const STORAGE_KEY = 'language'
 
 function initialLanguage(): Language {
   const saved = localStorage.getItem(STORAGE_KEY)
   if (saved && saved in LANGUAGES) return saved as Language
-  return navigator.language.toLowerCase().startsWith('it') ? 'it' : 'en'
+  // la lingua del sistema, se l'interfaccia c'è; se no l'inglese
+  const system = navigator.language.toLowerCase().slice(0, 2)
+  return system in LANGUAGES ? (system as Language) : 'en'
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -30,10 +35,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }): React
       const raw = DICTIONARIES[lang][m.key as MessageKey] ?? en[m.key as MessageKey] ?? m.key
       // le scorciatoie nella forma del sistema in uso: ⌘S sul Mac, Ctrl+S altrove
       const text = platformKeys(raw, MAC, lang)
-      // {n:carta|carte}: la parola al singolare se n è 1, altrimenti al plurale
+      // {n:carta|carte}: la parola al singolare se n è 1 (in francese anche 0), altrimenti al plurale
       const plural = text.replace(/\{(\w+):([^|{}]*)\|([^{}]*)\}/g, (s, name, one, many) => {
         const p = m.params?.[name]
-        return p === undefined ? s : Number(p) === 1 ? one : many
+        return p === undefined ? s : isSingular(Number(p), lang) ? one : many
       })
       return plural.replace(/\{(\w+)\}/g, (s, name) => {
         const p = m.params?.[name]

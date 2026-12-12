@@ -33,7 +33,7 @@ export default function SidebarSection({
         <button className="section-toggle" aria-expanded={open} onClick={() => onToggle(!open)}>
           <ChevronIcon open={open} />
           <span className="section-icon">{icon}</span>
-          {title}
+          <span className="section-title">{title}</span>
           {count !== undefined && <span className="section-count">{count}</span>}
         </button>
         {actions}

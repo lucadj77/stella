@@ -4,6 +4,32 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Interface in French, Spanish and German.** Choose the language in ⚙ › Interface language; on a system in one of these languages Stella starts in it. The guide and the videos stay in English. On Windows and Linux the shortcuts use the local key names (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
+- **Guided tour on first launch.** A few tips, one at a time, show the parts of the start screen and, the first time you open a project, of the project screen. It can be skipped, and taken again from **Help** › **Take the tour again**, and turned on or off in ⚙ › **Guided tour**. The template editor, documents, notes, the game table and Prepare the table have a short tour of their own the first time you enter them.
+
+#### Improved
+
+- **Game table, Prepare the table**: every element in the **Add ▾** menu has its icon.
+- **Game table, rotation step**: **Players and variants** chooses how far Q, E and the Rotate commands turn a piece (90° by default; 60° for hexagonal tiles, 45°, 30° or 15° for free placement). In the file it is the `rotation <degrees>` line. During the game each player can change their own step from the piece menu (**Rotation step**).
+
+### Italiano
+
+#### Novità
+
+- **Interfaccia in francese, spagnolo e tedesco.** Si sceglie la lingua in ⚙ › Lingua dell'interfaccia; su un sistema in una di queste lingue Stella parte in quella. Guida e video restano in inglese. Su Windows e Linux le scorciatoie usano i nomi locali dei tasti (Maj, Suppr; Mayús, Supr; Strg, Umschalt, Entf).
+- **Giro guidato al primo avvio.** Qualche nuvoletta, una alla volta, mostra le parti della schermata di ingresso e, la prima volta che si apre un progetto, della schermata del progetto. Si può saltare e rifare da **Aiuto** › **Rifai il giro guidato**, e si riattiva o si spegne in ⚙ › **Giro guidato**. L'editor del template, i documenti, le note, il tavolo di gioco e Prepara il tavolo hanno un giro breve tutto loro la prima volta che ci si entra.
+
+#### Migliorie
+
+- **Tavolo di gioco, Prepara il tavolo**: ogni elemento del menu **Aggiungi ▾** ha la sua icona.
+- **Tavolo di gioco, passo di rotazione**: **Giocatori e varianti** sceglie di quanto Q, E e i comandi Ruota girano un pezzo (di base 90°; 60° per le tessere esagonali, 45°, 30° o 15° per piazzare liberamente). Nel file è la riga `rotation <gradi>`. Durante la partita ogni giocatore può cambiare il proprio passo dal menu del pezzo (**Passo di rotazione**).
+
 ## 1.16.1-beta.3
 
 ### English

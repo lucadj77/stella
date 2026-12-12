@@ -224,6 +224,16 @@ describe('table color', () => {
   })
 })
 
+describe('rotation step', () => {
+  it('reads it, keeps 90 implicit and writes it back', () => {
+    expect(parse('players 2\nrotation 60').rotation).toBe(60)
+    expect(parse('rotation 90').rotation).toBeUndefined()
+    expect(parse('rotation 0').bad).toHaveLength(1)
+    expect(parse('rotation 200').bad).toHaveLength(1)
+    expect(schemaSource(parse('players 2\nrotation 45'))).toContain('rotation 45')
+  })
+})
+
 describe('writeTableSchema', () => {
   it('writes the pieces from the top left corner, and reads back', () => {
     const text = writeTableSchema(

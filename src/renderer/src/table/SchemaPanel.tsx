@@ -772,6 +772,27 @@ export default function SchemaPanel({
           <button onClick={() => edit((d) => delete d.color)}>{t('table.colorDefault')}</button>
         )}
       </label>
+      <label title={t('table.rotationHint')}>
+        {t('table.rotation')}
+        <select
+          value={schema.rotation ?? 90}
+          onChange={(e) => {
+            const n = Number(e.target.value)
+            edit((d) => {
+              if (n === 90) delete d.rotation
+              else d.rotation = n
+            })
+          }}
+        >
+          {[...new Set([90, 60, 45, 30, 15, schema.rotation ?? 90])]
+            .sort((x, y) => y - x)
+            .map((n) => (
+              <option key={n} value={n}>
+                {n}°
+              </option>
+            ))}
+        </select>
+      </label>
       <label>
         {t('table.edit.players')}
         <Field
