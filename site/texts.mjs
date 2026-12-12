@@ -271,29 +271,28 @@ export const texts = {
       title: 'Code signing policy',
       pageTitle: 'Code signing policy – Stella Game Center',
       intro:
-        'Come vengono firmate le versioni di Stella per Windows, chi le approva e cosa l’app manda in rete.',
-      updated: 'Ultimo aggiornamento: 11 dicembre 2026.',
+        'Se le versioni di Stella sono firmate, come si costruiscono, chi le approva e cosa l’app manda in rete.',
+      updated: 'Ultimo aggiornamento: 12 dicembre 2026.',
       sections: [
         [
           'Firma del codice',
           [
-            'Le versioni di Stella per Windows saranno firmate con la firma del codice gratuita fornita da [SignPath.io](https://about.signpath.io/), certificato di [SignPath Foundation](https://signpath.org/).',
-            'Stato: domanda inviata a SignPath Foundation. Le versioni pubblicate finora non sono firmate; questa pagina dirà da quale versione lo sono.',
-            'Si firmano l’installazione per Windows (Stella-…-windows-setup.exe), la versione portable (Stella-…-windows-portable.exe) e il programma Stella.exe che contengono. Su macOS l’app ha solo una firma ad hoc (nessun Developer ID Apple); i pacchetti per Linux non sono firmati.'
+            'Le versioni di Stella non sono firmate con un certificato di firma del codice. Su Windows l’installazione (Stella-…-windows-setup.exe) e la versione portable (Stella-…-windows-portable.exe) fanno comparire l’avviso di SmartScreen; su macOS l’app ha solo una firma ad hoc (nessun Developer ID Apple); i pacchetti per Linux non sono firmati.',
+            'Scarica Stella solo da questo sito o dalle [release su GitHub](https://github.com/lucadj77/stella/releases). Se in futuro le versioni saranno firmate, questa pagina dirà con quale certificato e da quale versione.'
           ]
         ],
         [
           'Come si costruiscono le versioni',
           [
-            'Ogni versione si costruisce dal codice sorgente pubblico su [github.com/lucadj77/stella](https://github.com/lucadj77/stella), con GitHub Actions su macchine di GitHub, dal commit della versione. I file costruiti su un computer personale non vengono mai firmati né pubblicati. Ogni richiesta di firma è approvata a mano.',
+            'Ogni versione si costruisce dal codice sorgente pubblico su [github.com/lucadj77/stella](https://github.com/lucadj77/stella), con GitHub Actions su macchine di GitHub, dal commit della versione. I file costruiti su un computer personale non vengono mai pubblicati. Ogni versione è pubblicata a mano da Luca.',
             'Stella contiene solo componenti open source (Electron e i pacchetti npm elencati in package-lock.json). cloudflared, che serve solo per le partite in rete, non è incluso: Stella lo scarica dalle release di Cloudflare su GitHub, ne controlla l’impronta SHA-256 e lo usa con la firma di Cloudflare.'
           ]
         ],
         [
           'Ruoli',
           [
-            'Autore e revisore: Luca Di Gialleonardo ([lucadj77](https://github.com/lucadj77)). Approvatore delle firme: Luca Di Gialleonardo.',
-            'I contributi di altre persone passano da pull request riviste da Luca. Gli account di GitHub e di SignPath usano l’autenticazione a più fattori.',
+            'Autore, revisore e responsabile delle pubblicazioni: Luca Di Gialleonardo ([lucadj77](https://github.com/lucadj77)).',
+            'I contributi di altre persone passano da pull request riviste da Luca. L’account GitHub usa l’autenticazione a più fattori.',
             'Gran parte del codice è scritta con un assistente di programmazione IA, sotto la guida e la revisione di Luca: lo spiega il [README](https://github.com/lucadj77/stella#ai-assisted-development).'
           ]
         ],
@@ -308,7 +307,7 @@ export const texts = {
         [
           'Problemi e segnalazioni',
           [
-            'Per segnalare un file firmato sospetto o un problema di sicurezza usa la [pagina dei contatti](../contact/) o le [issue su GitHub](https://github.com/lucadj77/stella/issues). Se si sospetta una compromissione, le firme e le pubblicazioni si fermano, SignPath viene avvisata e, se serve, si chiede la revoca del certificato.'
+            'Per segnalare un file sospetto o un problema di sicurezza usa la [pagina dei contatti](../contact/) o le [issue su GitHub](https://github.com/lucadj77/stella/issues). Se si sospetta una compromissione, le pubblicazioni si fermano finché il problema non è chiarito.'
           ]
         ]
       ]
@@ -592,29 +591,28 @@ export const texts = {
     codesign: {
       title: 'Code signing policy',
       pageTitle: 'Code signing policy – Stella Game Center',
-      intro: 'How Stella’s Windows releases are signed, who approves them and what the app sends over the network.',
-      updated: 'Last updated: 11 December 2026.',
+      intro: 'Whether Stella’s releases are signed, how they are built, who approves them and what the app sends over the network.',
+      updated: 'Last updated: 12 December 2026.',
       sections: [
         [
           'Code signing',
           [
-            'Windows releases of Stella will be signed with free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).',
-            'Status: application submitted to SignPath Foundation. The releases published so far are not signed; this page will say from which version they are.',
-            'Signed files are the Windows installer (Stella-…-windows-setup.exe), the portable version (Stella-…-windows-portable.exe) and the Stella.exe program inside them. On macOS the app has only an ad hoc signature (no Apple Developer ID); the Linux packages are not signed.'
+            'Stella’s releases are not signed with a code signing certificate. On Windows the installer (Stella-…-windows-setup.exe) and the portable version (Stella-…-windows-portable.exe) show the SmartScreen warning; on macOS the app has only an ad hoc signature (no Apple Developer ID); the Linux packages are not signed.',
+            'Download Stella only from this website or from the [GitHub releases](https://github.com/lucadj77/stella/releases). If releases are signed in the future, this page will say with which certificate and from which version.'
           ]
         ],
         [
           'How releases are built',
           [
-            'Every release is built from the public source code at [github.com/lucadj77/stella](https://github.com/lucadj77/stella) by GitHub Actions on GitHub-hosted runners, from the release commit. Files built on a personal computer are never signed or published. Every signing request is approved manually.',
+            'Every release is built from the public source code at [github.com/lucadj77/stella](https://github.com/lucadj77/stella) by GitHub Actions on GitHub-hosted runners, from the release commit. Files built on a personal computer are never published. Every release is published manually by Luca.',
             'Stella contains only open source components (Electron and the npm packages listed in package-lock.json). cloudflared, used only for online games, is not included: Stella downloads it from Cloudflare’s releases on GitHub, checks its SHA-256 fingerprint and runs it with Cloudflare’s own signature.'
           ]
         ],
         [
           'Roles',
           [
-            'Committer and reviewer: Luca Di Gialleonardo ([lucadj77](https://github.com/lucadj77)). Signing approver: Luca Di Gialleonardo.',
-            'Contributions from other people go through pull requests reviewed by Luca. The GitHub and SignPath accounts use multi-factor authentication.',
+            'Committer, reviewer and release approver: Luca Di Gialleonardo ([lucadj77](https://github.com/lucadj77)).',
+            'Contributions from other people go through pull requests reviewed by Luca. The GitHub account uses multi-factor authentication.',
             'A large part of the code is written with an AI coding assistant, directed and reviewed by Luca: see the [README](https://github.com/lucadj77/stella#ai-assisted-development).'
           ]
         ],
@@ -629,7 +627,7 @@ export const texts = {
         [
           'Problems and reports',
           [
-            'To report a suspicious signed file or a security problem, use the [contact page](../contact/) or the [GitHub issues](https://github.com/lucadj77/stella/issues). If a compromise is suspected, signing and publishing stop, SignPath is notified and, if needed, the certificate is revoked.'
+            'To report a suspicious file or a security problem, use the [contact page](../contact/) or the [GitHub issues](https://github.com/lucadj77/stella/issues). If a compromise is suspected, publishing stops until the problem is cleared up.'
           ]
         ]
       ]
