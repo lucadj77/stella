@@ -5,6 +5,7 @@
 import { applyAction, type TableAction, type TableState } from './table'
 import {
   feedbackMean,
+  playedMinutes,
   tableRecordFromJsonl,
   type PlaytestFeedback,
   type PlaytestRecord
@@ -74,7 +75,7 @@ function entryOf(name: string, text: string): { table: string; entry: CompareEnt
   }
   const r = tableRecordFromJsonl(text)
   if (!r) return null
-  const minutes = Math.max(0, Math.round((Date.parse(r.ended) - Date.parse(r.started)) / 60000))
+  const minutes = playedMinutes(r)
   const totals = r.scores?.totals
   const top = totals?.length ? Math.max(...totals) : null
   return {

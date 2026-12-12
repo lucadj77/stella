@@ -19,6 +19,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Improved
 
+- **Game table, speed**: moving the pointer and dragging pieces no longer slow the computer down; text sizes fitted to their box are remembered, and the table no longer measures the whole bar at every move.
+- **Game table, playing time**: a game saved and resumed later counts only the time spent playing, in the summary and in Compare games; in older records a silence of over half an hour between two moves is left out.
 - **Game table, Prepare the table**: every element in the **Add ▾** menu has its icon.
 - **Game table, rotation step**: **Players and variants** chooses how far Q, E and the Rotate commands turn a piece (90° by default; 60° for hexagonal tiles, 45°, 30° or 15° for free placement). In the file it is the `rotation <degrees>` line. During the game each player can change their own step from the piece menu (**Rotation step**).
 
@@ -35,6 +37,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Migliorie
 
+- **Tavolo di gioco, velocità**: muovere il puntatore e trascinare i pezzi non rallenta più il computer; il corpo dei testi adattati al riquadro si ricorda, e il tavolo non rimisura più tutta la barra a ogni mossa.
+- **Tavolo di gioco, tempo di gioco**: una partita salvata e ripresa più tardi conta solo il tempo giocato, nel riassunto e in Confronta le partite; nei log di prima un silenzio di oltre mezz'ora fra due mosse non si conta.
 - **Tavolo di gioco, Prepara il tavolo**: ogni elemento del menu **Aggiungi ▾** ha la sua icona.
 - **Tavolo di gioco, passo di rotazione**: **Giocatori e varianti** sceglie di quanto Q, E e i comandi Ruota girano un pezzo (di base 90°; 60° per le tessere esagonali, 45°, 30° o 15° per piazzare liberamente). Nel file è la riga `rotation <gradi>`. Durante la partita ogni giocatore può cambiare il proprio passo dal menu del pezzo (**Passo di rotazione**).
 

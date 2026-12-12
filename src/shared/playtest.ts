@@ -788,6 +788,8 @@ export interface PlaytestRecord {
   rounds?: number
   /** Tavolo di Stella: per set, le righe (da 1) delle carte che i giocatori hanno mosso */
   played?: Record<string, number[]>
+  /** Le pause di una partita salvata e ripresa più tardi: da quando a quando */
+  breaks?: { from: string; to: string }[]
 }
 
 /** Una domanda di fine partita, come nel tavolo (`question`) */
@@ -918,6 +920,7 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     ...(r.firstSeat !== undefined ? { firstSeat: r.firstSeat } : {}),
     ...(r.rounds !== undefined ? { rounds: r.rounds } : {}),
     ...(r.played ? { played: r.played } : {}),
+    ...(r.breaks?.length ? { breaks: r.breaks } : {}),
     ...(r.data ? { data: r.data } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
@@ -958,8 +961,32 @@ export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
     ...(head.dataChanges ? { dataChanges: head.dataChanges as DataChanges } : {}),
     ...(typeof head.firstSeat === 'number' ? { firstSeat: head.firstSeat } : {}),
     ...(typeof head.rounds === 'number' ? { rounds: head.rounds } : {}),
-    ...(head.played ? { played: head.played as Record<string, number[]> } : {})
+    ...(head.played ? { played: head.played as Record<string, number[]> } : {}),
+    ...(Array.isArray(head.breaks) ? { breaks: head.breaks as { from: string; to: string }[] } : {})
   }
+}
+
+/** Oltre questo silenzio fra due mosse la partita era ferma, anche senza una pausa registrata */
+const IDLE_MS = 30 * 60000
+
+/**
+ * I minuti di gioco: dall'inizio alla fine, tolte le pause fra un salvataggio e la ripresa
+ * e i silenzi di oltre mezz'ora fra due mosse (le partite registrate prima delle pause)
+ */
+export function playedMinutes(r: PlaytestRecord): number {
+  const times = [r.started, ...r.actions.map((a) => a.time), r.ended]
+    .map((x) => Date.parse(x))
+    .filter((x) => !Number.isNaN(x))
+    .sort((a, b) => a - b)
+  const breaks = (r.breaks ?? []).map((b) => [Date.parse(b.from), Date.parse(b.to)] as const)
+  let ms = 0
+  for (let i = 1; i < times.length; i++) {
+    const [a, b] = [times[i - 1], times[i]]
+    let gap = b - a
+    for (const [from, to] of breaks) gap -= Math.max(0, Math.min(b, to) - Math.max(a, from))
+    if (gap > 0 && gap <= IDLE_MS) ms += gap
+  }
+  return Math.max(0, Math.round(ms / 60000))
 }
 
 /** Le note di un riassunto (la sezione Note/Notes), una per riga, senza il link alla mossa */
@@ -992,7 +1019,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     )
   ]
   const autos = [...new Set(r.actions.map(autoOf).filter((x): x is string => !!x))]
-  const minutes = Math.max(0, Math.round((Date.parse(r.ended) - Date.parse(r.started)) / 60000))
+  const minutes = playedMinutes(r)
   const count = (p: string, ...kinds: PlaytestActionKind[]): number =>
     r.actions.filter((a) => a.player === p && kinds.includes(a.action)).length
   const rolls = r.actions.some((a) => a.action === 'roll')
