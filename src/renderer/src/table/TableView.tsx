@@ -7755,26 +7755,6 @@ export default function TableView({
                   </select>
                 </label>
               )}
-              <span className="tool-group">
-                <button
-                  className="tool"
-                  onClick={undoEditor}
-                  disabled={!editHistory.length}
-                  title={t('table.edit.undo')}
-                  aria-label={t('table.edit.undo')}
-                >
-                  ↶
-                </button>
-                <button
-                  className="tool"
-                  onClick={redoEditor}
-                  disabled={!editFuture.length}
-                  title={t('table.edit.redo')}
-                  aria-label={t('table.edit.redo')}
-                >
-                  ↷
-                </button>
-              </span>
               {source?.kind === 'table' &&
                 range &&
                 (range.max > range.min || variants.length > 0) && (
@@ -7848,6 +7828,26 @@ export default function TableView({
                 </button>
               )}
               <span className="spacer" />
+              <span className="tool-group">
+                <button
+                  className="tool"
+                  onClick={undoEditor}
+                  disabled={!editHistory.length}
+                  title={t('table.edit.undo')}
+                  aria-label={t('table.edit.undo')}
+                >
+                  ↶
+                </button>
+                <button
+                  className="tool"
+                  onClick={redoEditor}
+                  disabled={!editFuture.length}
+                  title={t('table.edit.redo')}
+                  aria-label={t('table.edit.redo')}
+                >
+                  ↷
+                </button>
+              </span>
               <span className="muted table-edit-status">
                 {editSaved
                   ? editTarget

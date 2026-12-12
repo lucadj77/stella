@@ -12962,6 +12962,9 @@ button.wide {
   justify-content: space-between;
   gap: 12px;
 }
+.table-sim-count {
+  width: 7em;
+}
 .table-sim-progress {
   width: 100%;
 }

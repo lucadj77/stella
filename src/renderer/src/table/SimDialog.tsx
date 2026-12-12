@@ -53,7 +53,9 @@ export default function SimDialog({
   const [chosen, setChosen] = useState<string[]>(() =>
     Array.from({ length: players }, (_, k) => initial[k] || profiles[0]?.name || '')
   )
-  const [count, setCount] = useState(20)
+  // il campo tiene quello che si scrive (anche vuoto, mentre si cancella); si limita fra 1 e 1000
+  const [countText, setCountText] = useState('20')
+  const count = Math.max(1, Math.min(1000, Math.round(Number(countText)) || 1))
   const [series, setSeries] = useState<Series[]>([])
   const [running, setRunning] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -258,9 +260,11 @@ export default function SimDialog({
             type="number"
             min={1}
             max={1000}
-            value={count}
+            className="table-sim-count"
+            value={countText}
             disabled={running}
-            onChange={(e) => setCount(Math.max(1, Math.min(1000, Number(e.target.value) || 1)))}
+            onChange={(e) => setCountText(e.target.value)}
+            onBlur={() => setCountText(String(count))}
           />
         </label>
         {sets.length > 0 && (

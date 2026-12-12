@@ -19,6 +19,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Improved
 
+- **Game table, Prepare the table**: Undo and Redo sit on the right of the bar, as while playing.
+- **Bot-only games**: the number of games can be typed freely (the field no longer jumps back to 1 while you delete).
 - **Game table, speed**: moving the pointer and dragging pieces no longer slow the computer down; text sizes fitted to their box are remembered, and the table no longer measures the whole bar at every move.
 - **Game table, playing time**: a game saved and resumed later counts only the time spent playing, in the summary and in Compare games; in older records a silence of over half an hour between two moves is left out.
 - **Game table, Prepare the table**: every element in the **Add ▾** menu has its icon.
@@ -37,6 +39,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Migliorie
 
+- **Tavolo di gioco, Prepara il tavolo**: Annulla e Ripeti stanno a destra nella barra, come in gioco.
+- **Partite fra bot**: il numero di partite si scrive liberamente (il campo non torna più a 1 mentre si cancella).
 - **Tavolo di gioco, velocità**: muovere il puntatore e trascinare i pezzi non rallenta più il computer; il corpo dei testi adattati al riquadro si ricorda, e il tavolo non rimisura più tutta la barra a ogni mossa.
 - **Tavolo di gioco, tempo di gioco**: una partita salvata e ripresa più tardi conta solo il tempo giocato, nel riassunto e in Confronta le partite; nei log di prima un silenzio di oltre mezz'ora fra due mosse non si conta.
 - **Tavolo di gioco, Prepara il tavolo**: ogni elemento del menu **Aggiungi ▾** ha la sua icona.
