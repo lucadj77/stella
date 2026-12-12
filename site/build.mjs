@@ -18,7 +18,7 @@ const esc = (s) =>
     .replace(/"/g, '&quot;')
 // testo già scappato con i link scritti come [testo](indirizzo)
 const links = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
-// la pagina Code signing policy (richiesta da SignPath Foundation per la firma gratuita su Windows)
+// la pagina Code signing policy (nata per la domanda a SignPath Foundation; oggi dice che le versioni non sono firmate)
 const CODESIGN_DIR = { en: 'code-signing-policy/', it: 'it/code-signing-policy/' }
 // bandierine nel tasto della lingua, disegnate qui per non dipendere dalle emoji del sistema
 const FLAGS = {
