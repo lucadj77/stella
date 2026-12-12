@@ -4779,7 +4779,7 @@ export const it: Record<MessageKey, string> = {
     'Tutti i playtest di un tavolo a confronto: durata, vittorie e punti per posto, risposte, cambi ai dati',
   'games.compare.title': 'Confronta le partite',
   'games.compare.empty':
-    'Ancora nessun playtest sul tavolo di gioco di Stella. Lo scrive Fine test, sul tavolo.',
+    'Ancora nessun playtest sul tavolo di gioco di Stella. Lo scrive Concludi la partita…, nel menu Partita del tavolo.',
   'games.compare.table': 'Tavolo',
   'games.compare.hint':
     'Dalla più vecchia. Togli la spunta a una partita per lasciarla fuori dai conti; la data apre il suo riassunto.',
@@ -4849,6 +4849,10 @@ export const it: Record<MessageKey, string> = {
     'Per rispondere più tardi, con calma: copia questo link, oppure lascia la tua email o il tuo telefono e chi ha creato il gioco te lo manderà.',
   'table.feedback.contact': 'Email o telefono (facoltativo)',
   'table.feedback.contactPlaceholder': 'nome@esempio.it o +39 …',
+  'table.feedback.saveContact': 'Mandami il link più tardi',
+  'table.feedback.saveContactHint':
+    'Salva solo il tuo contatto, senza risposte: chi ha creato il gioco ti manderà il link',
+  'table.feedback.contactSaved': 'Contatto salvato ✓',
   'questionnaire.contacts': 'Giocatori che hanno lasciato un contatto:',
   'table.feedback.later': 'Più tardi',
   'table.feedback.who': 'Chi risponde',
@@ -6096,7 +6100,7 @@ export const it: Record<MessageKey, string> = {
   'table.game.loadFailed': 'Non è stato possibile aprire la partita: {error}',
   'table.game.badFile': 'non è una partita salvata del tavolo',
   'table.game.current': 'Partita: {name}',
-  'table.endTest': 'Fine test',
+  'table.endTest': 'Concludi la partita…',
   'table.endTestHint':
     'Scrive il riassunto e il log completo di questa partita in playtest/, come una registrazione su Tabletop Simulator; premendolo di nuovo più tardi li riscrive',
   'table.playtestWritten': 'Riassunto scritto in playtest/{name}.md (sezione Playtest)',

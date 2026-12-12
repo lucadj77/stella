@@ -4850,7 +4850,7 @@ export const de: Record<MessageKey, string> = {
     'Alle Playtests eines Spieltischs im Vergleich: Dauer, Siege und Punkte pro Platz, Antworten, Datenänderungen',
   'games.compare.title': 'Partien vergleichen',
   'games.compare.empty':
-    'Noch keine Playtests auf Stellas Spieltisch. „Test beenden“ am Tisch schreibt einen.',
+    'Noch keine Playtests auf Stellas Spieltisch. „Partie beenden…“ im Menü Partie des Tisches schreibt einen.',
   'games.compare.table': 'Tisch',
   'games.compare.hint':
     'Älteste zuerst. Entferne das Häkchen, um eine Partie nicht mitzuzählen; das Datum öffnet ihre Zusammenfassung.',
@@ -4920,6 +4920,10 @@ export const de: Record<MessageKey, string> = {
     'Um später in Ruhe zu antworten: Kopiere diesen Link, oder hinterlass deine E-Mail oder Telefonnummer, und wer das Spiel entworfen hat, schickt ihn dir.',
   'table.feedback.contact': 'E-Mail oder Telefon (freiwillig)',
   'table.feedback.contactPlaceholder': 'name@beispiel.de oder +49 …',
+  'table.feedback.saveContact': 'Schick mir den Link später',
+  'table.feedback.saveContactHint':
+    'Speichert nur deinen Kontakt, ohne Antworten: Wer das Spiel entworfen hat, schickt dir den Link',
+  'table.feedback.contactSaved': 'Kontakt gespeichert ✓',
   'questionnaire.contacts': 'Spieler, die einen Kontakt hinterlassen haben:',
   'table.feedback.later': 'Später',
   'table.feedback.who': 'Wer antwortet',
@@ -6180,7 +6184,7 @@ export const de: Record<MessageKey, string> = {
   'table.game.loadFailed': 'Die Partie konnte nicht geöffnet werden: {error}',
   'table.game.badFile': 'das ist keine gespeicherte Partie des Tisches',
   'table.game.current': 'Partie: {name}',
-  'table.endTest': 'Test beenden',
+  'table.endTest': 'Partie beenden…',
   'table.endTestHint':
     'Schreibt die Zusammenfassung und das vollständige Protokoll dieser Partie in playtest/, wie eine Aufzeichnung in Tabletop Simulator; du kannst erneut klicken, um sie später neu zu schreiben',
   'table.playtestWritten':

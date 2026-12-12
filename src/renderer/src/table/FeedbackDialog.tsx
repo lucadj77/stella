@@ -16,6 +16,7 @@ export default function FeedbackDialog({
   link,
   contacts,
   onAnswer,
+  onContact,
   onEnd,
   onClose
 }: {
@@ -33,6 +34,8 @@ export default function FeedbackDialog({
   /** Email o telefono lasciati da ogni posto, per ricevere il link più tardi */
   contacts?: Map<number, string>
   onAnswer(seat: number, answers: FeedbackAnswer[], contact?: string): void
+  /** Salva solo il contatto, per ricevere il link e rispondere più tardi */
+  onContact?(seat: number, contact: string): void
   onEnd?(): void
   onClose(): void
 }): React.JSX.Element {
@@ -46,16 +49,18 @@ export default function FeedbackDialog({
   )
   const [contact, setContact] = useState(() => (seat !== null && contacts?.get(seat)) || '')
   const [copied, setCopied] = useState(false)
+  const [saved, setSaved] = useState(false)
   const pick = (s: number): void => {
     setSeat(s)
     setValues(answered.has(s) ? [...answered.get(s)!] : questions.map(() => null))
     setContact(contacts?.get(s) ?? '')
+    setSaved(false)
   }
   const set = (i: number, v: FeedbackAnswer): void =>
     setValues((prev) => prev.map((x, k) => (k === i ? v : x)))
   const send = (): void => {
     if (seat === null) return
-    onAnswer(seat, values, link && contact.trim() ? contact.trim().slice(0, 120) : undefined)
+    onAnswer(seat, values, link ? contact.trim().slice(0, 120) : undefined)
     // si passa al prossimo posto che non ha risposto; se non ce ne sono si resta qui
     const next = seats.find((s) => s.seat !== seat && !answered.has(s.seat))
     if (next) pick(next.seat)
@@ -149,10 +154,27 @@ export default function FeedbackDialog({
                 value={contact}
                 maxLength={120}
                 placeholder={t('table.feedback.contactPlaceholder')}
-                onChange={(e) => setContact(e.target.value)}
+                onChange={(e) => {
+                  setContact(e.target.value)
+                  setSaved(false)
+                }}
                 onKeyDown={(e) => e.stopPropagation()}
               />
             </label>
+            {onContact && (
+              <div className="table-feedback-link-row">
+                <button
+                  disabled={!contact.trim() || saved}
+                  title={t('table.feedback.saveContactHint')}
+                  onClick={() => {
+                    onContact(seat, contact.trim().slice(0, 120))
+                    setSaved(true)
+                  }}
+                >
+                  {saved ? t('table.feedback.contactSaved') : t('table.feedback.saveContact')}
+                </button>
+              </div>
+            )}
           </div>
         )}
         {ending && (
@@ -164,7 +186,18 @@ export default function FeedbackDialog({
         )}
         {!later && <p className="muted small">{t('table.feedback.optional')}</p>}
         <div className="dialog-buttons">
-          {!ending && !later && <button onClick={onClose}>{t('table.feedback.later')}</button>}
+          {!ending && !later && (
+            <button
+              onClick={() => {
+                // il contatto scritto e non ancora salvato si tiene anche così
+                if (seat !== null && link && onContact && contact.trim() && !saved)
+                  onContact(seat, contact.trim().slice(0, 120))
+                onClose()
+              }}
+            >
+              {t('table.feedback.later')}
+            </button>
+          )}
           {ending && onEnd && (
             <button className={missing.length ? undefined : 'primary'} onClick={onEnd}>
               {missing.length ? t('table.feedback.endAnyway') : t('table.feedback.end')}

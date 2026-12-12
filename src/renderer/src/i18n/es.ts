@@ -4807,7 +4807,7 @@ export const es: Record<MessageKey, string> = {
     'Todos los playtests de una mesa comparados: duración, victorias y puntos por puesto, respuestas, cambios en los datos',
   'games.compare.title': 'Comparar partidas',
   'games.compare.empty':
-    'Todavía no hay playtests en la mesa de juego de Stella. Fin de la prueba, en la mesa, escribe uno.',
+    'Todavía no hay playtests en la mesa de juego de Stella. Terminar la partida…, en el menú Partida de la mesa, escribe uno.',
   'games.compare.table': 'Mesa',
   'games.compare.hint':
     'De la más antigua a la más reciente. Desmarca una partida para dejarla fuera de las cuentas; la fecha abre su resumen.',
@@ -4877,6 +4877,10 @@ export const es: Record<MessageKey, string> = {
     'Para responder más tarde, con calma: copia este enlace, o deja tu correo o tu teléfono y quien ha creado el juego te lo enviará.',
   'table.feedback.contact': 'Correo o teléfono (opcional)',
   'table.feedback.contactPlaceholder': 'nombre@ejemplo.es o +34 …',
+  'table.feedback.saveContact': 'Envíame el enlace más tarde',
+  'table.feedback.saveContactHint':
+    'Guarda solo tu contacto, sin respuestas: quien ha creado el juego te enviará el enlace',
+  'table.feedback.contactSaved': 'Contacto guardado ✓',
   'questionnaire.contacts': 'Jugadores que dejaron un contacto:',
   'table.feedback.later': 'Más tarde',
   'table.feedback.who': 'Quién responde',
@@ -6131,7 +6135,7 @@ export const es: Record<MessageKey, string> = {
   'table.game.loadFailed': 'No se pudo abrir la partida: {error}',
   'table.game.badFile': 'esto no es una partida guardada de la mesa',
   'table.game.current': 'Partida: {name}',
-  'table.endTest': 'Terminar prueba',
+  'table.endTest': 'Terminar la partida…',
   'table.endTestHint':
     'Escribe el resumen y el registro completo de esta partida en playtest/, como una grabación en Tabletop Simulator; puedes volver a pulsarlo más tarde para reescribirlos',
   'table.playtestWritten': 'Resumen escrito en playtest/{name}.md (sección Playtest)',

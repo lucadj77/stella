@@ -4716,7 +4716,7 @@ export const en = {
     'All the playtests of a game table side by side: duration, wins and points by seat, answers, data changes',
   'games.compare.title': 'Compare games',
   'games.compare.empty':
-    'No playtests on Stella’s game table yet. End test, on the table, writes one.',
+    'No playtests on Stella’s game table yet. Finish the game…, in the Game menu of the table, writes one.',
   'games.compare.table': 'Table',
   'games.compare.hint':
     'Oldest first. Untick a game to leave it out of the totals; the date opens its summary.',
@@ -4785,6 +4785,10 @@ export const en = {
     'To answer later, at leisure: copy this link, or leave your email or phone and the game designer will send it to you.',
   'table.feedback.contact': 'Email or phone (optional)',
   'table.feedback.contactPlaceholder': 'name@example.com or +39 …',
+  'table.feedback.saveContact': 'Send me the link later',
+  'table.feedback.saveContactHint':
+    'Saves only your contact, without answers: the game designer will send you the link',
+  'table.feedback.contactSaved': 'Contact saved ✓',
   'questionnaire.contacts': 'Players who left a contact:',
   'table.feedback.later': 'Later',
   'table.feedback.who': 'Who is answering',
@@ -6024,7 +6028,7 @@ export const en = {
   'table.game.loadFailed': 'The game could not be opened: {error}',
   'table.game.badFile': 'this is not a saved game of the table',
   'table.game.current': 'Game: {name}',
-  'table.endTest': 'End test',
+  'table.endTest': 'Finish the game…',
   'table.endTestHint':
     'Writes the summary and the full log of this game in playtest/, like a recording on Tabletop Simulator; you can press it again later to rewrite them',
   'table.playtestWritten': 'Summary written in playtest/{name}.md (Playtest section)',

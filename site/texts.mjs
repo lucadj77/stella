@@ -215,7 +215,7 @@ export const texts = {
           'Il clic destro, o il pulsante ⋯ accanto al pezzo scelto, apre il menu con tutti i comandi: non serve ricordare i tasti.',
           'La mano in basso la vedi solo tu; un numero da 1 a 9 su un mazzo pesca altrettante carte.',
           'Se il tavolo ha i turni, la barra in alto dice di chi è il turno e a che passo si è: Inizia la partita, Passo successivo, Fine turno.',
-          'Dal menu Partita: Salva partita la conserva, e da lì si salva a ogni mossa; Replay la rivede mossa per mossa; Fine test scrive il riassunto nella sezione Playtest, con le note e i punteggi.'
+          'Dal menu Partita: Salva partita la conserva, e da lì si salva a ogni mossa; Replay la rivede mossa per mossa; Concludi la partita scrive il riassunto nella sezione Playtest, con le note e i punteggi.'
         ]
       },
       prepare: {
@@ -538,7 +538,7 @@ export const texts = {
           'Right click, or the ⋯ button next to the chosen piece, opens the menu with every command: no need to remember the keys.',
           'Only you see the hand at the bottom; a number from 1 to 9 on a deck draws that many cards.',
           'If the table has turns, the bar at the top shows whose turn it is and the current step: Start the game, Next step, End turn.',
-          'From the Game menu: Save game keeps it, and from then on it saves at every move; Replay goes through it move by move; End test writes the summary into the Playtest section, with notes and scores.'
+          'From the Game menu: Save game keeps it, and from then on it saves at every move; Replay goes through it move by move; Finish the game writes the summary into the Playtest section, with notes and scores.'
         ]
       },
       prepare: {

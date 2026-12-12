@@ -3093,7 +3093,7 @@ export default function TableView({
       if (a.type === 'turn') {
         for (const line of turnLog(a, s.turn, after.turn, after.flow)) push(line)
       } else if (a.type === 'feedback') {
-        push(t('table.move.feedback', { who: a.by }))
+        if (a.answers.length) push(t('table.move.feedback', { who: a.by }))
       } else if (a.type === 'note') {
         // una nota privata la vedono chi l'ha scritta e gli amministratori
         if (a.shared || viewRole === 'admin' || a.by === author)
@@ -3427,14 +3427,15 @@ export default function TableView({
   /** Le risposte già date, per posto: vale l'ultima */
   const answeredBySeat = useMemo(() => {
     const m = new Map<number, FeedbackAnswer[]>()
-    for (const a of actions) if (a.type === 'feedback') m.set(a.seat, a.answers)
+    // una mossa con il solo contatto (nessuna risposta) non conta come risposta
+    for (const a of actions) if (a.type === 'feedback' && a.answers.length) m.set(a.seat, a.answers)
     return m
   }, [actions])
   /** Email o telefono lasciati per ricevere il questionario più tardi, per posto */
   const contactsBySeat = useMemo(() => {
     const m = new Map<number, string>()
     for (const a of actions)
-      if (a.type === 'feedback') {
+      if (a.type === 'feedback' && a.contact !== undefined) {
         if (a.contact) m.set(a.seat, a.contact)
         else m.delete(a.seat)
       }
@@ -3485,7 +3486,7 @@ export default function TableView({
       id: '',
       seat: k,
       answers,
-      ...(contact ? { contact } : {})
+      ...(contact !== undefined ? { contact } : {})
     }
     if (guest) {
       guest.request({ kind: 'action', body })
@@ -3512,6 +3513,7 @@ export default function TableView({
       contacts={contactsBySeat}
       ending={feedbackOpen === 'end' ? { all: humanSeats } : undefined}
       onAnswer={answerFeedback}
+      onContact={(k, contact) => answerFeedback(k, [], contact)}
       onEnd={() => {
         setFeedbackOpen(null)
         setFeedbackAsk(false)

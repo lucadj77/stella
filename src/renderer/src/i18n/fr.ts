@@ -4858,7 +4858,7 @@ export const fr: Record<MessageKey, string> = {
     'Tous les playtests d’une table côte à côte : durée, victoires et points par place, réponses, changements de données',
   'games.compare.title': 'Comparer les parties',
   'games.compare.empty':
-    'Aucun playtest sur la table de jeu de Stella pour l’instant. Fin du test, sur la table, en écrit un.',
+    'Aucun playtest sur la table de jeu de Stella pour l’instant. Terminer la partie…, dans le menu Partie de la table, en écrit un.',
   'games.compare.table': 'Table',
   'games.compare.hint':
     'Du plus ancien au plus récent. Décochez une partie pour l’exclure des calculs ; la date ouvre son résumé.',
@@ -4928,6 +4928,10 @@ export const fr: Record<MessageKey, string> = {
     "Pour répondre plus tard, à tête reposée : copiez ce lien, ou laissez votre e-mail ou votre téléphone et la personne qui a créé le jeu vous l'enverra.",
   'table.feedback.contact': 'E-mail ou téléphone (facultatif)',
   'table.feedback.contactPlaceholder': 'nom@exemple.fr ou +33 …',
+  'table.feedback.saveContact': 'Envoyez-moi le lien plus tard',
+  'table.feedback.saveContactHint':
+    'Enregistre seulement votre contact, sans réponses : la personne qui a créé le jeu vous enverra le lien',
+  'table.feedback.contactSaved': 'Contact enregistré ✓',
   'questionnaire.contacts': 'Joueurs qui ont laissé un contact :',
   'table.feedback.later': 'Plus tard',
   'table.feedback.who': 'Qui répond',
@@ -6187,7 +6191,7 @@ export const fr: Record<MessageKey, string> = {
   'table.game.loadFailed': "La partie n'a pas pu être ouverte : {error}",
   'table.game.badFile': "ce n'est pas une partie enregistrée de la table",
   'table.game.current': 'Partie : {name}',
-  'table.endTest': 'Terminer le test',
+  'table.endTest': 'Terminer la partie…',
   'table.endTestHint':
     'Écrit le résumé et le journal complet de cette partie dans playtest/, comme un enregistrement sur Tabletop Simulator ; vous pouvez appuyer à nouveau plus tard pour les réécrire',
   'table.playtestWritten': 'Résumé écrit dans playtest/{name}.md (section Playtest)',
