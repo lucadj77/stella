@@ -270,7 +270,9 @@ import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
-import { playtestMarkdown, tableRecordFromJsonl } from '../../shared/playtest'
+import { playtestMarkdown, tableRecordFromJsonl, type PlaytestRecord } from '../../shared/playtest'
+import { logWithAnswer, parseReplies, type QuestionnaireLink } from '../../shared/feedbackLink'
+import { PasteRepliesDialog, SendQuestionsDialog } from './components/QuestionnaireDialogs'
 import type { FeedbackAnswer } from '../../shared/table'
 import type { TableQuestion } from '../../shared/tableSchema'
 import GamesCompareDialog from './components/GamesCompareDialog'
@@ -1775,6 +1777,77 @@ function App(): React.JSX.Element {
     seats: { seat: number; name: string }[]
     answered: Map<number, FeedbackAnswer[]>
   } | null>(null)
+  /** Le domande di una partita, o quelle che il suo tavolo ha adesso */
+  const questionsOf = (rec: PlaytestRecord): TableQuestion[] => {
+    if (rec.feedback?.questions.length) return rec.feedback.questions
+    const file = project?.tables?.find((x) => x.name === (rec.tableBase ?? rec.table))
+    return file ? (tableFileSchema(file.text).questions ?? []) : []
+  }
+  /** Scrive il log e il riassunto di un playtest, e aggiorna il progetto */
+  const rewritePlaytest = async (name: string, text: string): Promise<boolean> => {
+    const rec = tableRecordFromJsonl(text)
+    if (!rec) return false
+    const md = playtestMarkdown(rec, `${name}.jsonl`, lang === 'it' ? 'it' : 'en')
+    await window.api.writePlaytest(name, text, md)
+    setProject(
+      (p) =>
+        p && {
+          ...p,
+          playtests: (p.playtests ?? []).map((x) => (x.name === name ? { name, text: md } : x))
+        }
+    )
+    return true
+  }
+  const [sendQuestions, setSendQuestions] = useState<Omit<QuestionnaireLink, 'to' | 'lang'> | null>(
+    null
+  )
+  const [pasteReplies, setPasteReplies] = useState(false)
+  const openSendQuestions = async (name: string): Promise<void> => {
+    if (!project) return
+    try {
+      const log = (await window.api.readPlaytestLogs()).find((l) => l.name === name)
+      const rec = log ? tableRecordFromJsonl(log.text) : null
+      if (!rec) {
+        setError(msg('playtest.noRaw'))
+        return
+      }
+      const questions = questionsOf(rec)
+      if (!questions.length) {
+        setError(msg('playtest.noQuestions'))
+        return
+      }
+      setSendQuestions({ id: name, game: rec.game, table: rec.table ?? '', questions })
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
+  /** Le risposte incollate: ognuna va nel playtest che dice il suo codice */
+  const addPastedReplies = async (
+    text: string
+  ): Promise<{ added: { name: string; playtest: string }[]; missing: string[] }> => {
+    const replies = parseReplies(text)
+    const logs = await window.api.readPlaytestLogs()
+    const added: { name: string; playtest: string }[] = []
+    const missing: string[] = []
+    const texts = new Map(logs.map((l) => [l.name, l.text]))
+    for (const r of replies) {
+      const log = texts.get(r.id)
+      const rec = log ? tableRecordFromJsonl(log) : null
+      if (!log || !rec) {
+        missing.push(r.id)
+        continue
+      }
+      const questions = questionsOf(rec)
+      const next = logWithAnswer(log, questions, r.name, r.values.slice(0, questions.length), [
+        ...Object.keys(rec.colors ?? {})
+      ])
+      if (await rewritePlaytest(r.id, next)) {
+        texts.set(r.id, next)
+        added.push({ name: r.name, playtest: r.id })
+      }
+    }
+    return { added, missing }
+  }
   const openLaterAnswers = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -1784,12 +1857,7 @@ function App(): React.JSX.Element {
         setError(msg('playtest.noRaw'))
         return
       }
-      // le domande della partita, o quelle che il tavolo ha adesso
-      let questions: TableQuestion[] = rec.feedback?.questions ?? []
-      if (!questions.length) {
-        const file = project.tables?.find((x) => x.name === (rec.tableBase ?? rec.table))
-        questions = file ? (tableFileSchema(file.text).questions ?? []) : []
-      }
+      const questions = questionsOf(rec)
       if (!questions.length) {
         setError(msg('playtest.noQuestions'))
         return
@@ -1821,37 +1889,16 @@ function App(): React.JSX.Element {
     if (!st) return
     const player = st.seats[seat]?.name
     if (player === undefined) return
-    // cambia solo la prima riga del log, che tiene le risposte; le mosse restano come sono
-    const lines = st.text.split('\n')
-    const head = JSON.parse(lines[0]) as {
-      feedback?: {
-        questions: TableQuestion[]
-        answers: { player: string; values: FeedbackAnswer[] }[]
-      }
-    }
-    const fb = head.feedback ?? { questions: st.questions, answers: [] }
-    const order = st.seats.map((x) => x.name)
-    fb.answers = [...fb.answers.filter((a) => a.player !== player), { player, values }].sort(
-      (a, b) => order.indexOf(a.player) - order.indexOf(b.player)
+    const text = logWithAnswer(
+      st.text,
+      st.questions,
+      player,
+      values,
+      st.seats.map((x) => x.name)
     )
-    head.feedback = fb
-    lines[0] = JSON.stringify(head)
-    const text = lines.join('\n')
-    const rec = tableRecordFromJsonl(text)
-    if (!rec) return
-    const md = playtestMarkdown(rec, `${st.name}.jsonl`, lang === 'it' ? 'it' : 'en')
     try {
-      await window.api.writePlaytest(st.name, text, md)
+      if (!(await rewritePlaytest(st.name, text))) return
       setLaterAnswers({ ...st, text, answered: new Map(st.answered).set(seat, values) })
-      setProject(
-        (p) =>
-          p && {
-            ...p,
-            playtests: (p.playtests ?? []).map((x) =>
-              x.name === st.name ? { name: st.name, text: md } : x
-            )
-          }
-      )
     } catch (e) {
       setError(messageFromError(e))
     }
@@ -4759,10 +4806,24 @@ function App(): React.JSX.Element {
                             }
                             onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
                             onAnswer={() => void openLaterAnswers(viewingPlaytest)}
+                            onSend={() => void openSendQuestions(viewingPlaytest)}
+                            onPaste={() => setPasteReplies(true)}
                             onCollectNotes={(lines) =>
                               void collectPlaytestNotes(viewingPlaytest, lines)
                             }
                             onClose={() => setViewingPlaytest(null)}
+                          />
+                        )}
+                        {sendQuestions && (
+                          <SendQuestionsDialog
+                            link={sendQuestions}
+                            onClose={() => setSendQuestions(null)}
+                          />
+                        )}
+                        {pasteReplies && (
+                          <PasteRepliesDialog
+                            onAdd={addPastedReplies}
+                            onClose={() => setPasteReplies(false)}
                           />
                         )}
                         {laterAnswers && (
@@ -4895,6 +4956,11 @@ function App(): React.JSX.Element {
                                   label: t('games.compare.menu'),
                                   title: t('games.compare.menuHint'),
                                   onClick: () => setGamesCompare(true)
+                                },
+                                {
+                                  label: t('questionnaire.pasteMenu'),
+                                  title: t('questionnaire.pasteMenuHint'),
+                                  onClick: () => setPasteReplies(true)
                                 }
                               ]}
                             />

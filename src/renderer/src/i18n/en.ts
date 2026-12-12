@@ -4663,6 +4663,36 @@ export const en = {
   'playtest.answer': 'Answer the questions…',
   'playtest.answerHint':
     'Answer the end-of-game questions now, or change your answers: the log and the summary are updated',
+  'questionnaire.send': 'Send the questions…',
+  'questionnaire.sendHint':
+    'A link to a web page with the end-of-game questions: whoever opens it answers in the browser and sends you the answers by email',
+  'questionnaire.sendTitle': 'Send the questions by link',
+  'questionnaire.sendIntro':
+    'The link opens a page of the Stella website with the {n} questions of this game. Whoever opens it answers in the browser, and Send opens their email program with the answers addressed to you.',
+  'questionnaire.email': 'Your email address, for the answers',
+  'questionnaire.emailPlaceholder': 'name@example.com',
+  'questionnaire.privacy':
+    'The questions and your address travel inside the link, after the #, a part that browsers never send to the website: the site reads and keeps nothing. The answers go only to you, by email.',
+  'questionnaire.copyLink': 'Copy link',
+  'questionnaire.copied': 'Copied',
+  'questionnaire.writeMail': 'Write the email…',
+  'questionnaire.mailSubject': '{game}: a few questions about the game',
+  'questionnaire.mailBody':
+    'Hi! Thanks for playing {game}. When you have a moment, could you answer a few questions? It takes a couple of minutes, here:\n\n{url}\n\nThe page keeps nothing: the answers come back to me by email.',
+  'questionnaire.pasteMenu': 'Paste answers from an email…',
+  'questionnaire.pasteMenuHint':
+    'The answers to a questionnaire sent by link: paste the email and they go into the right playtest on their own',
+  'questionnaire.pasteShort': 'Paste answers…',
+  'questionnaire.pasteTitle': 'Paste the answers',
+  'questionnaire.pasteIntro':
+    'Paste the email with the answers, all of it or just the part with the code at the end. Several emails at once are fine: each answer goes into the playtest of its game.',
+  'questionnaire.add': 'Add the answers',
+  'questionnaire.close': 'Close',
+  'questionnaire.added': 'Answers of {name} added to «{playtest}»',
+  'questionnaire.missing':
+    'The playtest «{playtest}» is not in this project: these answers were not added',
+  'questionnaire.noCode':
+    'No answers found: the text must contain the code that starts with STELLA-FEEDBACK.',
   'playtest.noQuestions':
     "This game's table has no end-of-game questions. Add them in Prepare the table › Rules › Questions.",
   'playtest.already': 'A playtest is already being recorded.',
@@ -5106,6 +5136,8 @@ export const en = {
   'table.rotationHint':
     'How many degrees the pieces turn with Q and E or the Rotate commands: 90 for cards, 60 for hexagonal tiles, less for free placement',
   'table.viewAs': 'View as',
+  'table.viewBar.open': 'Show the view controls',
+  'table.viewBar.close': 'Hide the view controls',
   'table.viewAsHint':
     'The administrator sees every hand; a player sees their own hand and what the rules show of the others; an observer only looks (zoom and pan) without touching the table',
   'table.admin': 'Administrator',

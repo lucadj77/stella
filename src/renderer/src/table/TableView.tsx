@@ -1905,6 +1905,14 @@ export default function TableView({
   /** Il nome della partita salvata; null = non ancora salvata */
   const [gameName, setGameName] = useState<string | null>(null)
   const [savedGames, setSavedGames] = useState<{ name: string; savedAt: string }[]>([])
+  /** La barra della vista in basso a destra, ridotta a un pulsante (si ricorda) */
+  const [viewBarClosed, setViewBarClosed] = useState(
+    () => localStorage.getItem('table.viewBarClosed') === '1'
+  )
+  const toggleViewBar = (closed: boolean): void => {
+    setViewBarClosed(closed)
+    localStorage.setItem('table.viewBarClosed', closed ? '1' : '0')
+  }
   /** Le pause della partita: da quando è stata lasciata a quando è stata ripresa */
   const [breaks, setBreaks] = useState<{ from: string; to: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
@@ -8413,117 +8421,138 @@ export default function TableView({
                       </button>
                     </div>
                   )}
-                  <div className="table-view-row">
-                    {frames.length > 1 && (
+                  {viewBarClosed ? (
+                    <div className="table-view-row">
                       <button
-                        className={`table-view-camera${framing ? ' on' : ''}`}
-                        onClick={() => setFraming((v) => !v)}
-                        aria-label={t('table.areas')}
-                        aria-expanded={framing}
-                        title={`${t('table.areas')} (⇧1-9, ⇧0)`}
+                        className="table-view-toggle"
+                        onClick={() => toggleViewBar(false)}
+                        title={t('table.viewBar.open')}
+                        aria-label={t('table.viewBar.open')}
                       >
-                        <TableIcon n="camera" />
+                        ‹ <TableIcon n="camera" />
                       </button>
-                    )}
-                    <button
-                      onClick={() => zoomBy(1 / 1.25)}
-                      aria-label={t('table.zoomOut')}
-                      title={t('table.zoomOut')}
-                    >
-                      <TableIcon n="zoomOut" />
-                    </button>
-                    <button
-                      className="table-iconable"
-                      aria-label={t('table.fit')}
-                      onClick={() => setVb(fitView(paneRef.current))}
-                    >
-                      <TableIcon n="fit" />
-                      <span className="table-btn-label">{t('table.fit')}</span>
-                    </button>
-                    <button
-                      onClick={() => zoomBy(1.25)}
-                      aria-label={t('table.zoomIn')}
-                      title={t('table.zoomIn')}
-                    >
-                      <TableIcon n="zoomIn" />
-                    </button>
-                    {!!layout?.cardScores?.length && (
-                      <label className="table-players" title={t('table.cardPointsHint')}>
-                        <input
-                          type="checkbox"
-                          checked={showPoints}
-                          onChange={(e) => setShowPoints(e.target.checked)}
-                        />
-                        {t('table.cardPoints')}
-                      </label>
-                    )}
-                    {source && (
-                      <label className="table-players" title={t('table.splitHint')}>
-                        {t('table.split')}
-                        <select
-                          value={split}
-                          onChange={(e) => setSplit(e.target.value as 'single' | 'rows' | 'cols')}
+                    </div>
+                  ) : (
+                    <div className="table-view-row">
+                      {frames.length > 1 && (
+                        <button
+                          className={`table-view-camera${framing ? ' on' : ''}`}
+                          onClick={() => setFraming((v) => !v)}
+                          aria-label={t('table.areas')}
+                          aria-expanded={framing}
+                          title={`${t('table.areas')} (⇧1-9, ⇧0)`}
                         >
-                          <option value="single">{t('table.splitSingle')}</option>
-                          <option value="rows">{t('table.splitRows')}</option>
-                          <option value="cols">{t('table.splitCols')}</option>
-                        </select>
-                      </label>
-                    )}
-                    {players > 1 && source && !guest && (
-                      <label className="table-players" title={t('table.viewAsHint')}>
-                        {t('table.viewAs')}
-                        <select
-                          value={role}
-                          onChange={(e) => {
-                            const next =
-                              e.target.value === 'admin' || e.target.value === 'observer'
-                                ? e.target.value
-                                : Number(e.target.value)
-                            // l'host che gioca e guarda come amministratore vede tutto: lo sanno tutti
-                            if (
-                              next === 'admin' &&
-                              typeof role === 'number' &&
-                              hosting &&
-                              netPeople.some((p) => p.online)
-                            )
-                              setActions((prev) => [
-                                ...prev,
-                                {
-                                  type: 'note',
-                                  id: '',
-                                  text: t('table.net.peekAdmin', { name: seatName(role) }),
-                                  shared: true,
-                                  n: prev.length + 1,
-                                  at: new Date().toISOString(),
-                                  by: seatName(role)
-                                } as TableAction
-                              ])
-                            setRole(next)
-                          }}
-                        >
-                          <option value="admin">{t('table.admin')}</option>
-                          <option value="observer">{t('table.observer')}</option>
-                          {Array.from({ length: players }, (_, k) => (
-                            <option key={k} value={k}>
-                              {seatName(k)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
-                    {anyNotes && (
+                          <TableIcon n="camera" />
+                        </button>
+                      )}
                       <button
-                        aria-pressed={notes}
-                        className={notes ? 'active' : undefined}
-                        onClick={() => setNotes((v) => !v)}
-                        title={t('table.notesHint')}
+                        onClick={() => zoomBy(1 / 1.25)}
+                        aria-label={t('table.zoomOut')}
+                        title={t('table.zoomOut')}
                       >
-                        <TableIcon n="notes" />
-                        {t(notes ? 'table.hideNotes' : 'table.showNotes')}
+                        <TableIcon n="zoomOut" />
                       </button>
-                    )}
-                  </div>
+                      <button
+                        className="table-iconable"
+                        aria-label={t('table.fit')}
+                        onClick={() => setVb(fitView(paneRef.current))}
+                      >
+                        <TableIcon n="fit" />
+                        <span className="table-btn-label">{t('table.fit')}</span>
+                      </button>
+                      <button
+                        onClick={() => zoomBy(1.25)}
+                        aria-label={t('table.zoomIn')}
+                        title={t('table.zoomIn')}
+                      >
+                        <TableIcon n="zoomIn" />
+                      </button>
+                      {!!layout?.cardScores?.length && (
+                        <label className="table-players" title={t('table.cardPointsHint')}>
+                          <input
+                            type="checkbox"
+                            checked={showPoints}
+                            onChange={(e) => setShowPoints(e.target.checked)}
+                          />
+                          {t('table.cardPoints')}
+                        </label>
+                      )}
+                      {source && (
+                        <label className="table-players" title={t('table.splitHint')}>
+                          {t('table.split')}
+                          <select
+                            value={split}
+                            onChange={(e) => setSplit(e.target.value as 'single' | 'rows' | 'cols')}
+                          >
+                            <option value="single">{t('table.splitSingle')}</option>
+                            <option value="rows">{t('table.splitRows')}</option>
+                            <option value="cols">{t('table.splitCols')}</option>
+                          </select>
+                        </label>
+                      )}
+                      {players > 1 && source && !guest && (
+                        <label className="table-players" title={t('table.viewAsHint')}>
+                          {t('table.viewAs')}
+                          <select
+                            value={role}
+                            onChange={(e) => {
+                              const next =
+                                e.target.value === 'admin' || e.target.value === 'observer'
+                                  ? e.target.value
+                                  : Number(e.target.value)
+                              // l'host che gioca e guarda come amministratore vede tutto: lo sanno tutti
+                              if (
+                                next === 'admin' &&
+                                typeof role === 'number' &&
+                                hosting &&
+                                netPeople.some((p) => p.online)
+                              )
+                                setActions((prev) => [
+                                  ...prev,
+                                  {
+                                    type: 'note',
+                                    id: '',
+                                    text: t('table.net.peekAdmin', { name: seatName(role) }),
+                                    shared: true,
+                                    n: prev.length + 1,
+                                    at: new Date().toISOString(),
+                                    by: seatName(role)
+                                  } as TableAction
+                                ])
+                              setRole(next)
+                            }}
+                          >
+                            <option value="admin">{t('table.admin')}</option>
+                            <option value="observer">{t('table.observer')}</option>
+                            {Array.from({ length: players }, (_, k) => (
+                              <option key={k} value={k}>
+                                {seatName(k)}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      {anyNotes && (
+                        <button
+                          aria-pressed={notes}
+                          className={notes ? 'active' : undefined}
+                          onClick={() => setNotes((v) => !v)}
+                          title={t('table.notesHint')}
+                        >
+                          <TableIcon n="notes" />
+                          {t(notes ? 'table.hideNotes' : 'table.showNotes')}
+                        </button>
+                      )}
+                      <button
+                        className="table-view-toggle"
+                        onClick={() => toggleViewBar(true)}
+                        title={t('table.viewBar.close')}
+                        aria-label={t('table.viewBar.close')}
+                      >
+                        ›
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
               {hand && !editing && (

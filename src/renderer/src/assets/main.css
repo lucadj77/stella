@@ -14352,3 +14352,37 @@ select.fill-mode {
   cursor: pointer;
   font: inherit;
 }
+
+/* questionario per link: invio e risposte incollate */
+.questionnaire-dialog .dialog {
+  max-width: 560px;
+}
+.questionnaire-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+.questionnaire-field input,
+.questionnaire-url,
+.questionnaire-paste {
+  width: 100%;
+  box-sizing: border-box;
+}
+.questionnaire-url {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.questionnaire-paste {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+.questionnaire-result {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.table-view-row .table-view-toggle {
+  font-weight: 700;
+  min-width: 28px;
+}

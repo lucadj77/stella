@@ -4805,6 +4805,36 @@ export const fr: Record<MessageKey, string> = {
   'playtest.answer': 'Répondre aux questions…',
   'playtest.answerHint':
     'Réponds maintenant aux questions de fin de partie, ou modifie tes réponses : le journal et le résumé sont mis à jour',
+  'questionnaire.send': 'Envoyer le questionnaire…',
+  'questionnaire.sendHint':
+    "Un lien vers une page web avec les questions de fin de partie : la personne qui l'ouvre répond dans le navigateur et vous envoie les réponses par e-mail",
+  'questionnaire.sendTitle': 'Envoyer le questionnaire par lien',
+  'questionnaire.sendIntro':
+    "Le lien ouvre une page du site de Stella avec les {n} questions de cette partie. La personne qui l'ouvre répond dans le navigateur, et Envoyer ouvre son logiciel de messagerie avec les réponses adressées à vous.",
+  'questionnaire.email': 'Votre adresse e-mail, pour les réponses',
+  'questionnaire.emailPlaceholder': 'nom@exemple.fr',
+  'questionnaire.privacy':
+    "Les questions et votre adresse voyagent dans le lien, après le #, une partie que les navigateurs n'envoient jamais au site : le site ne lit et ne conserve rien. Les réponses n'arrivent qu'à vous, par e-mail.",
+  'questionnaire.copyLink': 'Copier le lien',
+  'questionnaire.copied': 'Copié',
+  'questionnaire.writeMail': "Écrire l'e-mail…",
+  'questionnaire.mailSubject': '{game} : quelques questions sur la partie',
+  'questionnaire.mailBody':
+    "Bonjour ! Merci d'avoir joué à {game}. Quand vous aurez un moment, pourriez-vous répondre à quelques questions ? Cela prend deux minutes, ici :\n\n{url}\n\nLa page ne conserve rien : les réponses me reviennent par e-mail.",
+  'questionnaire.pasteMenu': "Coller les réponses d'un e-mail…",
+  'questionnaire.pasteMenuHint':
+    "Les réponses à un questionnaire envoyé par lien : collez l'e-mail et elles vont d'elles-mêmes dans le bon playtest",
+  'questionnaire.pasteShort': 'Coller les réponses…',
+  'questionnaire.pasteTitle': 'Coller les réponses',
+  'questionnaire.pasteIntro':
+    "Collez l'e-mail avec les réponses, en entier ou seulement la partie avec le code à la fin. Plusieurs e-mails à la fois conviennent : chaque réponse va dans le playtest de sa partie.",
+  'questionnaire.add': 'Ajouter les réponses',
+  'questionnaire.close': 'Fermer',
+  'questionnaire.added': 'Réponses de {name} ajoutées à « {playtest} »',
+  'questionnaire.missing':
+    "Le playtest « {playtest} » n'est pas dans ce projet : ces réponses n'ont pas été ajoutées",
+  'questionnaire.noCode':
+    'Aucune réponse trouvée : le texte doit contenir le code qui commence par STELLA-FEEDBACK.',
   'playtest.noQuestions':
     "La table de cette partie n'a pas de questions de fin de partie. Ajoute-les dans Préparer la table › Règles › Questions.",
   'playtest.already': "Un playtest est déjà en cours d'enregistrement.",
@@ -5258,6 +5288,8 @@ export const fr: Record<MessageKey, string> = {
   'table.rotationHint':
     'De combien de degrés les pièces pivotent avec Q et E ou les commandes Pivoter : 90 pour les cartes, 60 pour les tuiles hexagonales, moins pour les placer librement',
   'table.viewAs': 'Voir en tant que',
+  'table.viewBar.open': 'Afficher les commandes de la vue',
+  'table.viewBar.close': 'Masquer les commandes de la vue',
   'table.viewAsHint':
     "L'administrateur voit toutes les mains ; un joueur voit sa propre main et ce que les règles montrent des autres ; un observateur regarde seulement (zoom et déplacement) sans toucher à la table",
   'table.admin': 'Administrateur',

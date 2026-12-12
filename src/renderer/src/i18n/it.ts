@@ -4726,6 +4726,36 @@ export const it: Record<MessageKey, string> = {
   'playtest.answer': 'Rispondi alle domande…',
   'playtest.answerHint':
     'Rispondi adesso alle domande di fine partita, o cambia le risposte: log e riassunto si aggiornano',
+  'questionnaire.send': 'Invia il questionario…',
+  'questionnaire.sendHint':
+    'Un link a una pagina web con le domande di fine partita: chi lo apre risponde nel browser e ti manda le risposte per email',
+  'questionnaire.sendTitle': 'Invia il questionario con un link',
+  'questionnaire.sendIntro':
+    'Il link apre una pagina del sito di Stella con le {n} domande di questa partita. Chi lo apre risponde nel browser, e Invia apre il suo programma di posta con le risposte indirizzate a te.',
+  'questionnaire.email': 'Il tuo indirizzo email, per le risposte',
+  'questionnaire.emailPlaceholder': 'nome@esempio.it',
+  'questionnaire.privacy':
+    'Le domande e il tuo indirizzo viaggiano dentro il link, dopo il #, una parte che i browser non mandano mai al sito: il sito non legge e non conserva niente. Le risposte arrivano solo a te, per email.',
+  'questionnaire.copyLink': 'Copia il link',
+  'questionnaire.copied': 'Copiato',
+  'questionnaire.writeMail': 'Scrivi la mail…',
+  'questionnaire.mailSubject': '{game}: qualche domanda sulla partita',
+  'questionnaire.mailBody':
+    'Ciao! Grazie per aver giocato a {game}. Quando hai un momento, rispondi a qualche domanda? Ci vogliono un paio di minuti, qui:\n\n{url}\n\nLa pagina non conserva niente: le risposte arrivano a me per email.',
+  'questionnaire.pasteMenu': 'Incolla le risposte da una mail…',
+  'questionnaire.pasteMenuHint':
+    'Le risposte a un questionario mandato con un link: incolla la mail e finiscono da sole nel playtest giusto',
+  'questionnaire.pasteShort': 'Incolla le risposte…',
+  'questionnaire.pasteTitle': 'Incolla le risposte',
+  'questionnaire.pasteIntro':
+    'Incolla la mail con le risposte, tutta o solo la parte con il codice in fondo. Vanno bene anche più mail insieme: ogni risposta va nel playtest della sua partita.',
+  'questionnaire.add': 'Aggiungi le risposte',
+  'questionnaire.close': 'Chiudi',
+  'questionnaire.added': 'Risposte di {name} aggiunte a «{playtest}»',
+  'questionnaire.missing':
+    'Il playtest «{playtest}» non è in questo progetto: queste risposte non sono state aggiunte',
+  'questionnaire.noCode':
+    'Nessuna risposta trovata: il testo deve contenere il codice che comincia con STELLA-FEEDBACK.',
   'playtest.noQuestions':
     'Il tavolo di questa partita non ha domande di fine partita. Aggiungile in Prepara il tavolo › Regole › Domande.',
   'playtest.already': 'È già in corso la registrazione di un playtest.',
@@ -5173,6 +5203,8 @@ export const it: Record<MessageKey, string> = {
   'table.rotationHint':
     'Di quanti gradi girano i pezzi con Q ed E o con i comandi Ruota: 90 per le carte, 60 per le tessere esagonali, meno per piazzarli liberamente',
   'table.viewAs': 'Guarda come',
+  'table.viewBar.open': 'Mostra i comandi della vista',
+  'table.viewBar.close': 'Nascondi i comandi della vista',
   'table.viewAsHint':
     "L'amministratore vede tutte le mani; un giocatore la sua e quello che le regole mostrano di quelle degli altri; un osservatore guarda soltanto (zoom e spostamento) senza toccare il tavolo",
   'table.admin': 'Amministratore',
