@@ -4660,6 +4660,11 @@ export const en = {
     'Rewrites the summary and the log from the recorded events, with the current component names',
   'playtest.noRaw':
     'This playtest has no recorded events to start from (it was recorded with an earlier version).',
+  'playtest.answer': 'Answer the questions…',
+  'playtest.answerHint':
+    'Answer the end-of-game questions now, or change your answers: the log and the summary are updated',
+  'playtest.noQuestions':
+    "This game's table has no end-of-game questions. Add them in Prepare the table › Rules › Questions.",
   'playtest.already': 'A playtest is already being recorded.',
   'sidebar.playtest': 'Playtest',
   'table.button': 'Game table',
@@ -4741,6 +4746,9 @@ export const en = {
   'table.feedback.noQuestions':
     'To ask the players for their opinion at the end, add questions in Prepare the table › Rules › Questions.',
   'table.feedback.title': 'End-of-game questions',
+  'table.feedback.optional':
+    'Answering is optional: you can skip it, or answer later from the playtest window (Playtests in the sidebar).',
+  'table.feedback.later': 'Later',
   'table.feedback.who': 'Who is answering',
   'table.feedback.missing': 'Still to answer: {names}.',
   'table.feedback.allAnswered': 'Everyone has answered.',

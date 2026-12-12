@@ -4751,6 +4751,11 @@ export const es: Record<MessageKey, string> = {
     'Reescribe el resumen y el registro a partir de los eventos grabados, con los nombres actuales de los componentes',
   'playtest.noRaw':
     'Este playtest no tiene eventos grabados de los que partir (se grabó con una versión anterior).',
+  'playtest.answer': 'Responder a las preguntas…',
+  'playtest.answerHint':
+    'Responde ahora a las preguntas de fin de partida o cambia tus respuestas: el registro y el resumen se actualizan',
+  'playtest.noQuestions':
+    'La mesa de esta partida no tiene preguntas de fin de partida. Añádelas en Preparar la mesa › Reglas › Preguntas.',
   'playtest.already': 'Ya se está grabando un playtest.',
   'sidebar.playtest': 'Playtest',
   'table.button': 'Mesa de juego',
@@ -4833,6 +4838,9 @@ export const es: Record<MessageKey, string> = {
   'table.feedback.noQuestions':
     'Para pedir la opinión de los jugadores al final, añade preguntas en Preparar la mesa › Reglas › Preguntas.',
   'table.feedback.title': 'Preguntas de final de partida',
+  'table.feedback.optional':
+    'Responder es opcional: puedes saltarlo o responder más tarde desde la ventana del playtest (Playtests en la barra lateral).',
+  'table.feedback.later': 'Más tarde',
   'table.feedback.who': 'Quién responde',
   'table.feedback.missing': 'Faltan todavía: {names}.',
   'table.feedback.allAnswered': 'Han respondido todos.',

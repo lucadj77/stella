@@ -269,6 +269,10 @@ import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PlaytestView from './components/PlaytestView'
+import FeedbackDialog from './table/FeedbackDialog'
+import { playtestMarkdown, tableRecordFromJsonl } from '../../shared/playtest'
+import type { FeedbackAnswer } from '../../shared/table'
+import type { TableQuestion } from '../../shared/tableSchema'
 import GamesCompareDialog from './components/GamesCompareDialog'
 import TableView from './table/TableView'
 import PlaytestBar from './components/PlaytestBar'
@@ -1757,6 +1761,95 @@ function App(): React.JSX.Element {
           p && {
             ...p,
             playtests: (p.playtests ?? []).map((x) => (x.name === name ? { name, text } : x))
+          }
+      )
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
+  /** Le risposte alle domande date dopo la partita, dalla finestra del playtest */
+  const [laterAnswers, setLaterAnswers] = useState<{
+    name: string
+    text: string
+    questions: TableQuestion[]
+    seats: { seat: number; name: string }[]
+    answered: Map<number, FeedbackAnswer[]>
+  } | null>(null)
+  const openLaterAnswers = async (name: string): Promise<void> => {
+    if (!project) return
+    try {
+      const log = (await window.api.readPlaytestLogs()).find((l) => l.name === name)
+      const rec = log ? tableRecordFromJsonl(log.text) : null
+      if (!log || !rec) {
+        setError(msg('playtest.noRaw'))
+        return
+      }
+      // le domande della partita, o quelle che il tavolo ha adesso
+      let questions: TableQuestion[] = rec.feedback?.questions ?? []
+      if (!questions.length) {
+        const file = project.tables?.find((x) => x.name === (rec.tableBase ?? rec.table))
+        questions = file ? (tableFileSchema(file.text).questions ?? []) : []
+      }
+      if (!questions.length) {
+        setError(msg('playtest.noQuestions'))
+        return
+      }
+      const players = [
+        ...new Set([
+          ...Object.keys(rec.colors ?? {}),
+          ...(rec.feedback?.answers ?? []).map((a) => a.player)
+        ])
+      ]
+      setLaterAnswers({
+        name,
+        text: log.text,
+        questions,
+        seats: players.map((n, seat) => ({ seat, name: n })),
+        answered: new Map(
+          players.flatMap((n, seat): [number, FeedbackAnswer[]][] => {
+            const a = rec.feedback?.answers.find((x) => x.player === n)
+            return a ? [[seat, a.values]] : []
+          })
+        )
+      })
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
+  const saveLaterAnswer = async (seat: number, values: FeedbackAnswer[]): Promise<void> => {
+    const st = laterAnswers
+    if (!st) return
+    const player = st.seats[seat]?.name
+    if (player === undefined) return
+    // cambia solo la prima riga del log, che tiene le risposte; le mosse restano come sono
+    const lines = st.text.split('\n')
+    const head = JSON.parse(lines[0]) as {
+      feedback?: {
+        questions: TableQuestion[]
+        answers: { player: string; values: FeedbackAnswer[] }[]
+      }
+    }
+    const fb = head.feedback ?? { questions: st.questions, answers: [] }
+    const order = st.seats.map((x) => x.name)
+    fb.answers = [...fb.answers.filter((a) => a.player !== player), { player, values }].sort(
+      (a, b) => order.indexOf(a.player) - order.indexOf(b.player)
+    )
+    head.feedback = fb
+    lines[0] = JSON.stringify(head)
+    const text = lines.join('\n')
+    const rec = tableRecordFromJsonl(text)
+    if (!rec) return
+    const md = playtestMarkdown(rec, `${st.name}.jsonl`, lang === 'it' ? 'it' : 'en')
+    try {
+      await window.api.writePlaytest(st.name, text, md)
+      setLaterAnswers({ ...st, text, answered: new Map(st.answered).set(seat, values) })
+      setProject(
+        (p) =>
+          p && {
+            ...p,
+            playtests: (p.playtests ?? []).map((x) =>
+              x.name === st.name ? { name: st.name, text: md } : x
+            )
           }
       )
     } catch (e) {
@@ -4665,10 +4758,21 @@ function App(): React.JSX.Element {
                               project.playtests?.find((p) => p.name === viewingPlaytest)?.text ?? ''
                             }
                             onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
+                            onAnswer={() => void openLaterAnswers(viewingPlaytest)}
                             onCollectNotes={(lines) =>
                               void collectPlaytestNotes(viewingPlaytest, lines)
                             }
                             onClose={() => setViewingPlaytest(null)}
+                          />
+                        )}
+                        {laterAnswers && (
+                          <FeedbackDialog
+                            questions={laterAnswers.questions}
+                            seats={laterAnswers.seats}
+                            answered={laterAnswers.answered}
+                            later
+                            onAnswer={(seat, values) => void saveLaterAnswer(seat, values)}
+                            onClose={() => setLaterAnswers(null)}
                           />
                         )}
                         {!window.api.isWeb && <UpdateNotice dirty={anyDirty} />}

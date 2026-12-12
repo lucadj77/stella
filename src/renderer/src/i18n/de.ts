@@ -4794,6 +4794,11 @@ export const de: Record<MessageKey, string> = {
     'Schreibt die Zusammenfassung und das Protokoll aus den aufgezeichneten Ereignissen neu, mit den aktuellen Namen der Komponenten',
   'playtest.noRaw':
     'Dieses Testspiel hat keine aufgezeichneten Ereignisse als Ausgangspunkt (es wurde mit einer früheren Version aufgezeichnet).',
+  'playtest.answer': 'Fragen beantworten…',
+  'playtest.answerHint':
+    'Beantworte jetzt die Fragen am Partieende oder ändere deine Antworten: Protokoll und Zusammenfassung werden aktualisiert',
+  'playtest.noQuestions':
+    'Der Tisch dieser Partie hat keine Fragen am Partieende. Füge sie unter Tisch vorbereiten › Regeln › Fragen hinzu.',
   'playtest.already': 'Es wird bereits ein Testspiel aufgezeichnet.',
   'sidebar.playtest': 'Testspiel',
   'table.button': 'Spieltisch',
@@ -4876,6 +4881,9 @@ export const de: Record<MessageKey, string> = {
   'table.feedback.noQuestions':
     'Um die Spieler am Ende nach ihrer Meinung zu fragen, füge Fragen unter Tisch vorbereiten › Regeln › Fragen hinzu.',
   'table.feedback.title': 'Fragen zum Spielende',
+  'table.feedback.optional':
+    'Antworten ist freiwillig: Du kannst es überspringen oder später im Playtest-Fenster antworten (Playtests in der Seitenleiste).',
+  'table.feedback.later': 'Später',
   'table.feedback.who': 'Wer antwortet',
   'table.feedback.missing': 'Es fehlen noch: {names}.',
   'table.feedback.allAnswered': 'Alle haben geantwortet.',

@@ -12,6 +12,7 @@ export default function FeedbackDialog({
   seats,
   answered,
   ending,
+  later,
   onAnswer,
   onEnd,
   onClose
@@ -23,6 +24,8 @@ export default function FeedbackDialog({
   answered: Map<number, FeedbackAnswer[]>
   /** Con «Fine test»: chi ha risposto e chi no, e il pulsante che scrive il riassunto */
   ending?: { all: { seat: number; name: string }[] }
+  /** Aperto dalla finestra del playtest, a partita finita: niente invito a rispondere dopo */
+  later?: boolean
   onAnswer(seat: number, answers: FeedbackAnswer[]): void
   onEnd?(): void
   onClose(): void
@@ -127,7 +130,9 @@ export default function FeedbackDialog({
               : t('table.feedback.allAnswered')}
           </p>
         )}
+        {!later && <p className="muted small">{t('table.feedback.optional')}</p>}
         <div className="dialog-buttons">
+          {!ending && !later && <button onClick={onClose}>{t('table.feedback.later')}</button>}
           {ending && onEnd && (
             <button className={missing.length ? undefined : 'primary'} onClick={onEnd}>
               {missing.length ? t('table.feedback.endAnyway') : t('table.feedback.end')}
