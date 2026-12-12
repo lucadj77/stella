@@ -3703,6 +3703,9 @@ export const it: Record<MessageKey, string> = {
   'app.projectMenu': 'Progetto',
   'tip.projectMenu': 'Backup, cestino, Google Sheets, ricarica e chiusura del progetto',
   'app.reloadFromDisk': 'Ricarica dal disco',
+  'app.openFolder': 'Apri la cartella del progetto',
+  'app.openFolderHint':
+    'Apre la cartella del progetto sul computer (Finder, Esplora file o gestore dei file)',
   'app.closeProjectLong': 'Chiudi progetto',
   'app.more': 'Altre azioni',
   'set.checks': 'Controlli',

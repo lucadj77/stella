@@ -3761,6 +3761,9 @@ export const de: Record<MessageKey, string> = {
   'app.projectMenu': 'Projekt',
   'tip.projectMenu': 'Sicherung, Papierkorb, Google Sheets, neu laden und das Projekt schließen',
   'app.reloadFromDisk': 'Von der Festplatte neu laden',
+  'app.openFolder': 'Projektordner öffnen',
+  'app.openFolderHint':
+    'Öffnet den Projektordner auf dem Computer (Finder, Explorer oder Dateimanager)',
   'app.closeProjectLong': 'Projekt schließen',
   'app.more': 'Weitere Aktionen',
   'set.checks': 'Prüfungen',

@@ -4449,6 +4449,11 @@ function App(): React.JSX.Element {
     },
     { label: t('sidebar.checkData'), onClick: () => setCheckingData(true) },
     {
+      label: t('app.openFolder'),
+      title: t('app.openFolderHint'),
+      onClick: () => project && void window.api.showFolder(project.folder)
+    },
+    {
       label: t('data.readOnlyLabel', {
         file: project?.file.dataFile.split('/').pop() ?? ''
       }),
@@ -4521,6 +4526,7 @@ function App(): React.JSX.Element {
     help: () => setHelp(true),
     aiTools: () => setAiTools(true),
     checkData: () => project && setCheckingData(true),
+    openFolder: () => project && void window.api.showFolder(project.folder),
     updates: checkForUpdateNow,
     website: () => window.open(WEBSITE)
   }
@@ -4571,6 +4577,7 @@ function App(): React.JSX.Element {
           { id: 'sheets', label: t('app.googleSheets'), enabled: hasProject },
           { id: 'reload', label: t('app.reloadFromDisk'), enabled: hasProject },
           { id: 'checkData', label: t('sidebar.checkData'), enabled: hasProject },
+          { id: 'openFolder', label: t('app.openFolder'), enabled: hasProject },
           sep,
           { id: 'backup', label: t('app.backup'), enabled: hasProject },
           { id: 'trash', label: t('app.trash'), enabled: hasProject },

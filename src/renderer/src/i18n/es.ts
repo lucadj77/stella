@@ -3723,6 +3723,9 @@ export const es: Record<MessageKey, string> = {
   'app.projectMenu': 'Proyecto',
   'tip.projectMenu': 'Copia de seguridad, papelera, Google Sheets, recargar y cerrar el proyecto',
   'app.reloadFromDisk': 'Recargar desde el disco',
+  'app.openFolder': 'Abrir la carpeta del proyecto',
+  'app.openFolderHint':
+    'Abre la carpeta del proyecto en el ordenador (Finder, Explorador o gestor de archivos)',
   'app.closeProjectLong': 'Cerrar proyecto',
   'app.more': 'Más acciones',
   'set.checks': 'Comprobaciones',

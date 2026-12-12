@@ -3652,6 +3652,9 @@ export const en = {
   'app.projectMenu': 'Project',
   'tip.projectMenu': 'Backup, trash, Google Sheets, reload and close the project',
   'app.reloadFromDisk': 'Reload from disk',
+  'app.openFolder': 'Open project folder',
+  'app.openFolderHint':
+    'Opens the project folder on your computer (Finder, Explorer or file manager)',
   'app.closeProjectLong': 'Close project',
   'app.more': 'More actions',
   'set.checks': 'Checks',

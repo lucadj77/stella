@@ -4,7 +4,7 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.16.1
 
 ### English
 
@@ -17,6 +17,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Compare games.** Playtest ▾ › Compare games… lists all the games of a table (played and bot-only) with players, minutes, rounds, points and data changes, and sums them up: wins and mean points per seat, first-player wins, answers to the end-of-game questions, cards never moved or moved in every game.
 - **Try values in bot-only games.** Game › Bot-only games… can play the games again for each value you write for a column of a set (one card or all): `5`, `+1`, `-1`, `x1.5`. A comparison table shows wins and mean points per seat for each series; the sheet does not change.
 - **End-of-game questions by link.** With **Receive answers by email too** in the **Questions** tab, the question form shows the link and lets each player leave an email or phone (kept in the summary); a playtest's **Send the questions…** sends it later, with those emails as recipients: the link opens a page of the Stella website where testers answer in the browser and send the answers to you by email (the questions travel inside the link; the site reads and keeps nothing). Paste the email with **Playtest ▾ › Paste answers from an email…** and the answers go into the right playtest on their own.
+- **Game table, search**: **Search…** in the menu of a deck, a bag or a supply (or **I** with the pointer on it) shows every piece inside in a scrolling grid. Choose the ones you want, face up or face down, then put them in your hand or click where they go on the table: a grid that accepts them is filled cell by cell, a free spot gets a nearly square block.
+- **Usage count, stated openly.** Once a day, when it starts, Stella sends GoatCounter an anonymous count with its version, the system (Mac, Windows or Linux) and the interface language: no names, no projects, nothing that identifies you. On first launch a message explains why (to know how many people use Stella and which languages to translate it into) and lets you turn it off; you can also turn it off in ⚙ › Usage count. The browser version does not count.
 
 #### Improved
 
@@ -31,6 +33,14 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Game table, playing time**: a game saved and resumed later counts only the time spent playing, in the summary and in Compare games; in older records a silence of over half an hour between two moves is left out.
 - **Game table, Prepare the table**: every element in the **Add ▾** menu has its icon.
 - **Game table, rotation step**: **Players and variants** chooses how far Q, E and the Rotate commands turn a piece (90° by default; 60° for hexagonal tiles, 45°, 30° or 15° for free placement). In the file it is the `rotation <degrees>` line. During the game each player can change their own step from the piece menu (**Rotation step**).
+- **Faster**: typing in a secondary language no longer redraws every card (with 300 cards each key took about 120 ms); going back to a large grid shows the visible cards at once and draws the others in the background; exporting images draws the next card while the previous one is being encoded (40 illustrated cards: from 16 to 10.5 s, same files); dragging a piece over a pile on the game table stays smooth.
+- **Prepare the table**: the panel tabs are in three groups (Table, Rules, Bots) and the open tab is marked; **+ Add ▾** is a menu and **From:** names the set new pieces come from; ↶ and ↷ undo and redo, in play and while preparing; the table color is in the **Players and variants** tab; the bar fits on one row. The schema now saves itself while you change it: **Save schema** is gone.
+- **Game table**: the bar shows the project name and **Help**; shortcuts show only the keys of your system.
+- **Project menu** in five groups with titles (Project, Data, Safety, Exchange, File), in the same order as the desktop **File** menu. It now holds **Manage the project…**, **AI tools…** (moved from ⚙), **Check data file…** and the read-only switch of the data file (moved from the bottom of the sidebar). **Languages…** is now **Localization…**, and ⚙ › Language is **Interface language**.
+- **Export ▾** also lists **This document…**, **Package of …** and **Project as ZIP…**.
+- **Set bar**: **Generate…** and **Split image…** are in the ▾ next to **+ Card**; compare, readability and color blindness are in **Checks ▾**; **Colors** appears only in the Table view; filter, sort and export say **Copies** instead of `amount`.
+- **Sidebar**: reduced to icons in the template editor by default, remembered apart from the other screens; the default styles are gathered in one row that opens.
+- **Project menu**: **Open project folder**, in the **Data** group, opens the project folder on your computer.
 
 ### Italiano
 
@@ -43,6 +53,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Confronta le partite.** Playtest ▾ › Confronta le partite… elenca tutte le partite di un tavolo (giocate e fra soli bot) con giocatori, minuti, round, punti e cambi ai dati, e le riassume: vittorie e punti medi per posto, vittorie di chi comincia, risposte alle domande di fine partita, carte mai mosse o mosse in ogni partita.
 - **Prova dei valori nelle partite fra bot.** Partita › Partite fra bot… può rigiocare le partite per ogni valore che scrivi per una colonna di un set (una carta o tutte): `5`, `+1`, `-1`, `x1.5`. Una tabella di confronto mostra vittorie e punti medi per posto in ogni serie; il foglio non cambia.
 - **Domande di fine partita con un link.** Con **Ricevi le risposte anche per email** nella scheda **Domande**, il modulo delle domande mostra il link e lascia a ogni giocatore un campo per email o telefono (conservati nel riassunto); **Invia il questionario…** di un playtest lo manda dopo, con quelle email come destinatari: il link apre una pagina del sito di Stella dove chi ha provato il gioco risponde nel browser e ti manda le risposte per email (le domande viaggiano nel link; il sito non legge e non conserva niente). Incolla la mail con **Playtest ▾ › Incolla le risposte da una mail…** e le risposte finiscono da sole nel playtest giusto.
+- **Tavolo di gioco, cerca**: **Cerca…** nel menu di un mazzo, un sacchetto o una riserva (o **I** col puntatore sopra) mostra tutti i pezzi che contiene in una griglia che scorre. Scegli quelli che vuoi, a faccia in su o in giù, poi mettili nella tua mano o fai clic dove vanno sul tavolo: una griglia che li accetta si riempie casella per casella, un punto libero riceve un blocco quasi quadrato.
+- **Conteggio d'uso, dichiarato.** Una volta al giorno, all'avvio, Stella manda a GoatCounter un conteggio anonimo con la versione, il sistema (Mac, Windows o Linux) e la lingua dell'interfaccia: niente nomi, niente progetti, nulla che ti identifichi. Al primo avvio un messaggio ne spiega lo scopo (sapere quante persone usano Stella e in quali lingue tradurla) e permette di spegnerlo; si spegne anche da ⚙ › Conteggio d'uso. La versione nel browser non conta.
 
 #### Migliorie
 
@@ -57,6 +69,15 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Tavolo di gioco, tempo di gioco**: una partita salvata e ripresa più tardi conta solo il tempo giocato, nel riassunto e in Confronta le partite; nei log di prima un silenzio di oltre mezz'ora fra due mosse non si conta.
 - **Tavolo di gioco, Prepara il tavolo**: ogni elemento del menu **Aggiungi ▾** ha la sua icona.
 - **Tavolo di gioco, passo di rotazione**: **Giocatori e varianti** sceglie di quanto Q, E e i comandi Ruota girano un pezzo (di base 90°; 60° per le tessere esagonali, 45°, 30° o 15° per piazzare liberamente). Nel file è la riga `rotation <gradi>`. Durante la partita ogni giocatore può cambiare il proprio passo dal menu del pezzo (**Passo di rotazione**).
+
+- **Più veloce**: scrivendo in una lingua secondaria non si ridisegnano più tutte le carte (con 300 carte ogni tasto costava circa 120 ms); tornando a una griglia grande le carte visibili compaiono subito e le altre si disegnano dopo; l'esportazione in immagini disegna la carta successiva mentre codifica la precedente (40 carte illustrate: da 16 a 10,5 s, file identici); sul tavolo di gioco un pezzo trascinato sopra una pila resta fluido.
+- **Prepara il tavolo**: le schede del pannello sono in tre gruppi (Tavolo, Regole, Bot) e quella aperta si vede; **+ Aggiungi ▾** è un menu e **Da:** dice da quale set prendono le carte i pezzi nuovi; ↶ e ↷ annullano e rifanno, in gioco e in preparazione; il colore del tavolo è nella scheda **Giocatori e varianti**; la barra sta su una riga. Lo schema ora si salva da solo mentre lo cambi: **Salva schema** non c'è più.
+- **Tavolo di gioco**: la barra mostra il nome del progetto e **Aiuto**; le scorciatoie mostrano solo i tasti del tuo sistema.
+- **Menu Progetto** in cinque gruppi con il titolo (Progetto, Dati, Sicurezza, Scambio, File), nello stesso ordine del menu **File** dell'app per computer. Ora contiene **Gestisci il progetto…**, **Strumenti IA…** (spostato da ⚙), **Controlla file dati…** e la sola lettura del file dei dati (spostati dal fondo della barra laterale). **Lingue…** ora si chiama **Localizzazione…**, e ⚙ › Lingua diventa **Lingua dell'interfaccia**.
+- **Esporta ▾** elenca anche **Questo documento…**, **Pacchetto di …** e **Progetto in ZIP…**.
+- **Barra del set**: **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**; confronto, leggibilità e daltonismo sono in **Controlli ▾**; **Colori** compare solo nella vista Tabella; filtro, ordinamento ed esportazione dicono **Copie** al posto di `amount`.
+- **Barra laterale**: nell'editor del template parte ridotta a icone, e la scelta si ricorda a parte dalle altre schermate; gli stili predefiniti sono raccolti in una riga che si apre.
+- **Menu Progetto**: **Apri la cartella del progetto**, nel gruppo **Dati**, apre la cartella del progetto sul computer.
 
 ## 1.16.1-beta.3
 

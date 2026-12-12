@@ -3761,6 +3761,9 @@ export const fr: Record<MessageKey, string> = {
   'app.projectMenu': 'Projet',
   'tip.projectMenu': 'Sauvegarde, corbeille, Google Sheets, recharger et fermer le projet',
   'app.reloadFromDisk': 'Recharger depuis le disque',
+  'app.openFolder': 'Ouvrir le dossier du projet',
+  'app.openFolderHint':
+    "Ouvre le dossier du projet sur l'ordinateur (Finder, Explorateur ou gestionnaire de fichiers)",
   'app.closeProjectLong': 'Fermer le projet',
   'app.more': 'Autres actions',
   'set.checks': 'Vérifications',
