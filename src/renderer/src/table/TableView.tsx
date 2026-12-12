@@ -1,4 +1,4 @@
-import { OverflowCheckContext } from '../render/assets'
+import { OverflowCheckContext, useBindContext } from '../render/assets'
 import { useCurrentVideos, useScreenVideos } from '../videoScreen'
 import VideoButton from '../components/VideoButton'
 import {
@@ -147,6 +147,8 @@ import { variableFields } from '../../../shared/model/variables'
 import { walkLayers } from '../../../shared/model/normalize'
 import { showPointer, usePointers, type ShownPointer } from './pointers'
 import { FaceImageContext } from './faceImage'
+import FaceBitmapBaker from './FaceBitmapBaker'
+import { faceBitmapsFor, setActiveFaces, sharpNeed, type FaceSharp } from './faceBitmaps'
 import { svgOfCard } from '../export/toSvg'
 import { CardFace } from '../render/SetupDiagram'
 import { setupView } from '../render/setupGeometry'
@@ -575,7 +577,8 @@ const Piece = memo(function Piece({
   templates,
   project,
   writes,
-  glide
+  glide,
+  sharp
 }: {
   piece: TablePiece
   x: number
@@ -590,6 +593,8 @@ const Piece = memo(function Piece({
   sets: LoadedSet[]
   templates: Template[]
   project: ProjectMeta
+  /** Quanto si guarda da vicino il riquadro del tavolo in cui sta il pezzo */
+  sharp?: FaceSharp | null
 }): React.JSX.Element {
   const top = topCard(piece)
   // un segnalino di testo ha la sua misura, che si cambia
@@ -654,6 +659,8 @@ const Piece = memo(function Piece({
             sets={sets}
             templates={templates}
             project={project}
+            // guardata da vicino, la carta torna al disegno dal vivo
+            sharp={sharpNeed(sharp, x, y, Math.max(w, h))}
             value={piece.value}
             label={
               piece.kind === 'counter'
@@ -3314,6 +3321,58 @@ export default function TableView({
       )
     return out
   }, [sets, templates])
+  // il tavolo copre tutta la finestra: lo dice alla pagina (si veda html.table-open in main.css)
+  useEffect(() => {
+    document.documentElement.classList.add('table-open')
+    return () => document.documentElement.classList.remove('table-open')
+  }, [])
+  /**
+   * Le facce delle carte come immagini, disegnate una volta (si veda faceBitmaps): valgono finché
+   * non cambia qualcosa di ciò che le carte mostrano. I retri uguali di un set sono una sola
+   * immagine. Gli ospiti che ricevono le facce dall'host (Safari) non le usano
+   */
+  const bindCtx = useBindContext()
+  const faceStore = useMemo(() => {
+    // di meta contano i valori: l'oggetto rinasce a ogni apertura del tavolo
+    const store = faceBitmapsFor([
+      sets,
+      templates,
+      meta.name,
+      meta.author,
+      meta.version,
+      project.fonts,
+      bindCtx.assets,
+      bindCtx.styles,
+      bindCtx.variables,
+      bindCtx.hasFont,
+      bindCtx.localization,
+      JSON.stringify(bindCtx.numbers ?? null)
+    ])
+    store.backs = backs
+    return store
+  }, [sets, templates, meta, project.fonts, bindCtx, backs])
+  useLayoutEffect(() => {
+    setActiveFaces(faceUrl ? null : faceStore)
+    return () => setActiveFaces(null)
+  }, [faceStore, faceUrl])
+  // le carte della partita che ancora non si vedono (nei mazzi, coperte) si preparano a tavolo
+  // fermo, così girarle non fa aspettare
+  const allPieces = state?.pieces
+  useEffect(() => {
+    if (!allPieces || faceUrl) return undefined
+    const id = setTimeout(() => {
+      const keys = new Set<string>()
+      for (const p of allPieces)
+        for (const c of p.cards) {
+          if (genericOf(c)) continue
+          keys.add(faceStore.keyOf(c, true))
+          keys.add(faceStore.keyOf(c, false))
+          if (keys.size > 600) break
+        }
+      faceStore.prepare([...keys])
+    }, 1500)
+    return () => clearTimeout(id)
+  }, [allPieces, faceStore, faceUrl])
   /** Quello che vede ogni ruolo collegato: lo stato filtrato, il capo delle mosse, il log */
   const netViews = (): Record<string, NetView> => {
     const now = replayTable(start!, actions)
@@ -3690,6 +3749,37 @@ export default function TableView({
     const r = rooms[i]
     return `${v.cx - r.w / 2 / v.k} ${v.cy - r.h / 2 / v.k} ${r.w / v.k} ${r.h / v.k}`
   }
+  /**
+   * Quanto si guarda da vicino ogni riquadro, a vista ferma da un quarto di secondo: le carte che
+   * si vedono più grandi della loro immagine tornano al disegno dal vivo
+   */
+  const [sharps, setSharps] = useState<(FaceSharp | null)[]>([null, null])
+  const sharpKey = [0, 1]
+    .map((i) => {
+      const v = viewOf(i)
+      const r = rooms[i]
+      return r ? `${v.cx} ${v.cy} ${v.k} ${r.w} ${r.h}` : ''
+    })
+    .join('|')
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const dpr = window.devicePixelRatio || 1
+      setSharps(
+        sharpKey.split('|').map((part) => {
+          if (!part) return null
+          const [cx, cy, k, w, h] = part.split(' ').map(Number)
+          return {
+            res: k * dpr,
+            x0: cx - w / 2 / k,
+            y0: cy - h / 2 / k,
+            x1: cx + w / 2 / k,
+            y1: cy + h / 2 / k
+          }
+        })
+      )
+    }, 250)
+    return () => clearTimeout(id)
+  }, [sharpKey])
   /** Due dita sul tavolo: il gesto del primo dito si ferma */
   const pinching = useRef(false)
   const zoomBy = (f: number, at?: { x: number; y: number }): void =>
@@ -8149,6 +8239,7 @@ export default function TableView({
                                 templates={templates}
                                 project={meta}
                                 writes={cardWrites.get(p.id)}
+                                sharp={sharps[i] ?? null}
                               />
                             )
                           })}
@@ -8863,6 +8954,7 @@ export default function TableView({
                       sets={sets}
                       templates={templates}
                       project={meta}
+                      sharp={Infinity}
                       value={peek.value}
                       label={
                         peek.kind === 'counter'
@@ -9101,6 +9193,15 @@ export default function TableView({
             </nav>
           )}
         </div>
+        {!faceUrl && (
+          <FaceBitmapBaker
+            store={faceStore}
+            sets={sets}
+            templates={templates}
+            project={meta}
+            fonts={project.fonts}
+          />
+        )}
         {faceJobs[0] && (
           <FaceBaker
             key={faceJobs[0].id}

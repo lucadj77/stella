@@ -13182,6 +13182,16 @@ button.wide {
   height: 600px;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
+}
+
+/* una carta la cui immagine non è ancora pronta: il suo posto, per un momento */
+.table-face-wait {
+  fill: #ffffff;
+  fill-opacity: 0.35;
+  stroke: #000000;
+  stroke-opacity: 0.25;
+  stroke-width: 0.25;
 }
 
 /* Prepara il tavolo: la modalità si riconosce dal colore della barra */
@@ -13426,16 +13436,24 @@ button.wide {
   overflow: hidden;
   max-width: 100vw;
 }
-html:has(.table-view),
-body:has(.table-view) {
+/* html.table-open lo mette il tavolo quando si apre: con :has() su html e body il browser
+   ricalcolava gli stili di tutta la pagina a ogni elemento aggiunto o tolto */
+html.table-open,
+html.table-open body {
   overflow: hidden;
   max-width: 100vw;
 }
 /* sotto il tavolo la pagina non deve allargare la finestra dei telefoni (che si rimpicciolisce) */
-body:has(.table-view) #root,
-body:has(.table-view) #root > * {
+html.table-open #root,
+html.table-open #root > * {
   max-width: 100vw;
   overflow: hidden;
+}
+/* sotto il tavolo l'app resta com'è ma a riposo: la griglia delle carte e la colonna a sinistra
+   non si ricalcolano né si ridisegnano finché il tavolo le copre */
+html.table-open .app .sidebar,
+html.table-open .app .workspace {
+  content-visibility: hidden;
 }
 .table-view.size-narrow .table-bar,
 .table-view.size-short .table-bar {
