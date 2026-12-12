@@ -2580,11 +2580,11 @@ export const es: Record<MessageKey, string> = {
   'variable.sampleAfter': 'este turno.',
   'variable.delete': 'Eliminar variable',
   'variable.save': 'Guardar variable',
-  'ttc.title': 'Importar desde Tabletop Creator',
+  'ttc.title': 'Importar desde Tabletop Creator o Card Creator',
   'ttc.intro':
-    'El proyecto se convierte en una carpeta nueva: plantillas, sets, variables e imágenes. La carpeta de Tabletop Creator solo se lee.',
-  'ttc.source': 'Proyecto de Tabletop Creator',
-  'ttc.sourceHint': 'La carpeta con el archivo .tcp y la carpeta data',
+    'El proyecto se convierte en una carpeta nueva: plantillas, sets, variables e imágenes. La carpeta de Tabletop Creator o Card Creator solo se lee.',
+  'ttc.source': 'Proyecto de Tabletop Creator o Card Creator',
+  'ttc.sourceHint': 'La carpeta con el archivo .tcp o .cc y la carpeta data',
   'ttc.target': 'Carpeta del nuevo proyecto',
   'ttc.targetHint': 'Se crea si no existe; debe estar vacía',
   'ttc.icons': 'Carpeta de iconos (opcional)',
@@ -2604,7 +2604,7 @@ export const es: Record<MessageKey, string> = {
   'ttc.open': 'Abrir proyecto',
   'ttc.close': 'Cerrar',
   'ttc.notTtcProject':
-    '{folder} no es un proyecto de Tabletop Creator (no hay carpeta data/blueprints ni archivo .tcp)',
+    '{folder} no es un proyecto de Tabletop Creator o Card Creator (no hay carpeta data/blueprints ni archivo .tcp/.cc)',
   'ttc.targetNotEmpty': 'La carpeta {folder} no está vacía: elige una carpeta nueva o vacía',
   'ttc.unreadableFile': 'No se pudo leer el archivo {file}: {error}',
   'ttc.renamedVariable': 'Variable {code} renombrada a {name}, porque el nombre lo usa el marcado',
@@ -2628,6 +2628,10 @@ export const es: Record<MessageKey, string> = {
   'ttc.unsupported.falloff': '{template}: se ignoran los bordes suaves (falloff) ({layers})',
   'ttc.unsupported.cardShape':
     '{template}: la forma del componente no es un rectángulo; se importó como un rectángulo',
+  'cardcreator.textSize':
+    'Card Creator: los tamaños de texto se convierten a unos 0,55 pt por unidad y se reducen para caber en la capa. Compara algunas cartas con Card Creator y corrige el tamaño si hace falta',
+  'cardcreator.unsupported.outline':
+    '{template}: los contornos del texto son aproximados ({layers})',
   'firstSteps.title': 'Primeros pasos',
   'firstSteps.template': 'Dibuja una plantilla',
   'firstSteps.set': 'Crea un set',
@@ -2663,13 +2667,13 @@ export const es: Record<MessageKey, string> = {
   'welcome.learnShort': '¿Nuevo en Stella?',
   'start.dropHint': 'Suelta la carpeta del proyecto para abrirlo',
   'start.dropTip':
-    'También puedes arrastrar aquí una carpeta de proyecto para abrirla, o una carpeta de proyecto de Tabletop Creator para importarla.',
-  'start.dropTtc.title': '¿Importar este proyecto de Tabletop Creator?',
+    'También puedes arrastrar aquí una carpeta de proyecto para abrirla, o una carpeta de proyecto de Tabletop Creator o Card Creator para importarla.',
+  'start.dropTtc.title': '¿Importar este proyecto de Tabletop Creator o Card Creator?',
   'start.dropTtc':
-    '{folder} es un proyecto de Tabletop Creator. Stella lo convierte en una carpeta de proyecto nueva y deja el original como está.',
+    '{folder} es un proyecto de Tabletop Creator o Card Creator. Stella lo convierte en una carpeta de proyecto nueva y deja el original como está.',
   'start.dropTtc.ok': 'Importar…',
   'start.dropNotProject':
-    'Esta no es una carpeta de proyecto. Arrastra la carpeta que contiene stella.json (o una carpeta de proyecto de Tabletop Creator).',
+    'Esta no es una carpeta de proyecto. Arrastra la carpeta que contiene stella.json (o una carpeta de proyecto de Tabletop Creator o Card Creator).',
   'start.newProject': 'Nuevo proyecto…',
   'start.openProject': 'Abrir proyecto…',
   'nandeck.title': 'Importar desde nanDECK',
@@ -4686,14 +4690,14 @@ export const es: Record<MessageKey, string> = {
     '{template}: los contenedores flex que saltan de línea se quedan en una sola fila o columna ({layers})',
   'start.import': 'Importar…',
   'tip.import':
-    'Importa un proyecto: un ZIP de Stella, o un proyecto hecho con Tabletop Creator, nanDECK o Dextrous',
+    'Importa un proyecto: un ZIP de Stella, o un proyecto hecho con Tabletop Creator, Card Creator, nanDECK o Dextrous',
   'importProject.title': 'Importar un proyecto',
   'importProject.zip': 'Proyecto de Stella (ZIP)',
   'importProject.zipText':
     'Un proyecto completo exportado desde Stella con Proyecto > Exportar proyecto como ZIP…',
-  'importProject.ttc': 'Tabletop Creator',
+  'importProject.ttc': 'Tabletop Creator / Card Creator',
   'importProject.ttcText':
-    'Convierte la carpeta de un proyecto de Tabletop Creator en un proyecto nuevo. El original no se modifica.',
+    'Convierte la carpeta de un proyecto de Tabletop Creator o Card Creator en un proyecto nuevo. El original no se modifica.',
   'importProject.nandeck': 'nanDECK',
   'importProject.nandeckText':
     'Convierte los scripts .nde de un juego en plantillas y sets. La importación es parcial; una skill ayuda a terminarla.',

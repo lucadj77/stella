@@ -4,6 +4,7 @@ import { basename, dirname, extname, join } from 'path'
 import { MessageError, msg, type Message } from '../../shared/messages'
 import { normalizeTemplate, type RawLayer, type RawTemplate } from '../../shared/model/normalize'
 import { LIBRARY_FOLDER, convertTtcProject, parseTtcJson } from '../../shared/import/ttc'
+import { convertCardCreatorProject } from '../../shared/import/cardcreator'
 import { PROJECT_FILE, type Sheet } from '../../shared/project'
 import type { TtcImportOptions, TtcImportResult } from '../../shared/api'
 import {
@@ -44,7 +45,7 @@ async function readJsonDir(dir: string, notes: Message[]): Promise<unknown[]> {
   return out
 }
 
-import { isTtcProject } from './ttcDetect'
+import { isCardCreatorProject, isTtcProject } from './ttcDetect'
 export { isTtcProject }
 
 /** Nome proposto per la cartella del progetto convertito: accanto all'originale */
@@ -63,18 +64,27 @@ export async function importTtc(opts: TtcImportOptions): Promise<TtcImportResult
 
   const notes: Message[] = []
   const data = join(source, 'data')
-  const files = {
-    project: (await exists(join(data, 'project.json')))
-      ? await readJson(join(data, 'project.json'))
-      : undefined,
-    blueprints: await readJsonDir(join(data, 'blueprints'), notes),
-    sets: await readJsonDir(join(data, 'sets'), notes),
-    variables: (await exists(join(data, 'variables.json')))
-      ? await readJson(join(data, 'variables.json'))
-      : undefined
-  }
+  const optional = async (name: string): Promise<unknown> =>
+    (await exists(join(data, name))) ? await readJson(join(data, name)) : undefined
+  const project = await optional('project.json')
+  const blueprints = await readJsonDir(join(data, 'blueprints'), notes)
+  const variables = await optional('variables.json')
   const assets = await listAssets(source)
-  const result = convertTtcProject(files, assets)
+  // Card Creator, il predecessore di Tabletop Creator: stessa cartella, set in data/cardsets
+  const result = (await isCardCreatorProject(source))
+    ? convertCardCreatorProject(
+        {
+          project,
+          blueprints,
+          variables,
+          cardsets: await readJsonDir(join(data, 'cardsets'), notes)
+        },
+        assets
+      )
+    : convertTtcProject(
+        { project, blueprints, variables, sets: await readJsonDir(join(data, 'sets'), notes) },
+        assets
+      )
   notes.push(...result.notes)
 
   // le immagini del progetto si copiano con la stessa struttura di cartelle
