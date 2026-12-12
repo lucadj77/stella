@@ -5183,8 +5183,13 @@ export default function TableView({
     return h && !selected.includes(h.id) ? [h] : chosen
   }
   const flip = (ps: TablePiece[]): void => ps.forEach((p) => act({ type: 'flip', id: p.id }))
-  /** Di quanti gradi girano i pezzi con Q ed E: lo dice lo schema (`rotation`), di base 90 */
-  const rotationStep = layout?.rotation ?? 90
+  /**
+   * Di quanti gradi girano i pezzi con Q ed E: lo schema (`rotation`, di base 90) dà il valore di
+   * partenza, e ogni giocatore lo cambia per sé durante la partita dal menu del pezzo
+   */
+  const tableRotation = layout?.rotation ?? 90
+  const [myRotation, setMyRotation] = useState<number | null>(null)
+  const rotationStep = myRotation ?? tableRotation
   const rotate = (ps: TablePiece[], deg: number): void =>
     ps.forEach((p) => act({ type: 'rotate', id: p.id, deg }))
   const take = (ps: TablePiece[]): void => {
@@ -6206,6 +6211,22 @@ export default function TableView({
               <TableIcon n="rotateRight" />
               {t('table.rotateRight', { deg: rotationStep })}
             </button>
+            <label className="table-piece-step" title={t('table.rotationStepHint')}>
+              {t('table.rotationStep')}
+              <select
+                value={myRotation ?? ''}
+                onChange={(e) => setMyRotation(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">{t('table.rotationStep.table', { deg: tableRotation })}</option>
+                {[15, 30, 45, 60, 90, 180]
+                  .filter((d) => d !== tableRotation)
+                  .map((d) => (
+                    <option key={d} value={d}>
+                      {d}°
+                    </option>
+                  ))}
+              </select>
+            </label>
             {chosen.some((p) => p.kind === 'die') && (
               <button onClick={() => roll(chosen)}>
                 <TableIcon n="roll" />
@@ -6751,7 +6772,7 @@ export default function TableView({
             <button
               aria-pressed={netOpen}
               aria-label={t('table.net.button')}
-              className={`table-iconable${hosting ? ' active' : ''}`}
+              className={`table-iconable table-btn-net${hosting ? ' active' : ''}`}
               onClick={() => setNetOpen((v) => !v)}
               title={t('table.net.hint')}
               data-phone="hide"
@@ -6776,7 +6797,7 @@ export default function TableView({
           )}
           {!observer && !editing && !guest && (
             <button
-              className="table-iconable"
+              className="table-iconable table-btn-prepare"
               data-phone="hide"
               onClick={openEditor}
               title={t('table.edit.buttonHint')}

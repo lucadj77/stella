@@ -4803,6 +4803,10 @@ export const de: Record<MessageKey, string> = {
   'table.flip': 'Umdrehen (F)',
   'table.rotateLeft': '{deg}° nach links drehen (Q)',
   'table.rotateRight': '{deg}° nach rechts drehen (E)',
+  'table.rotationStep': 'Drehschritt',
+  'table.rotationStepHint':
+    'Wie weit Q, E und die Drehen-Befehle ein Teil drehen, für dich, in dieser Partie. Der Wert des Tischs ist der in „Tisch vorbereiten“ gewählte.',
+  'table.rotationStep.table': '{deg}° (Tisch)',
   'table.take': 'Oberste Karte nehmen (T)',
   'table.shuffle': 'Mischen (R)',
   'table.zoomOut': 'Verkleinern (−)',
@@ -4866,6 +4870,73 @@ export const de: Record<MessageKey, string> = {
   'tour.project.help.title': 'Hilfe',
   'tour.project.help.text':
     'Die Anleitung, die Videos und die Liste der Formelfunktionen. F1 öffnet sie von überall.',
+  'tour.template.tools.title': 'Ebenen hinzufügen',
+  'tour.template.tools.text':
+    'Text, Bilder, Formen, Raster, Werte und Einrastpunkte: Jede Schaltfläche fügt der Vorlage eine Ebene hinzu, auf der gezeigten Seite (Vorder- oder Rückseite).',
+  'tour.template.layers.title': 'Ebenen',
+  'tour.template.layers.text':
+    'Die Ebenen der Vorlage, die oberste liegt vorne. Die Symbole zeigen, woher eine Ebene ihren Inhalt nimmt, sperren und verbergen sie; ziehe eine Zeile, um die Reihenfolge zu ändern.',
+  'tour.template.canvas.title': 'Die Komponente',
+  'tour.template.canvas.text':
+    'Klicke auf eine Ebene, um sie zu wählen, ziehe sie, um sie zu verschieben, und ziehe an ihren Griffen, um die Größe zu ändern. Die gestrichelten Linien sind Beschnitt und Sicherheitsbereich.',
+  'tour.template.data.title': 'Vorschau mit Daten',
+  'tour.template.data.text':
+    'Wähle ein Set und eine Karte, um die Vorlage mit ihren Werten gefüllt zu sehen. „Set öffnen“ führt zurück zu den Karten.',
+  'tour.template.properties.title': 'Eigenschaften',
+  'tour.template.properties.text':
+    'Die Einstellungen der gewählten Ebene oder der Vorlage, wenn keine gewählt ist. Ein Feld nimmt einen festen Wert, eine Spalte des Blatts in geschweiften Klammern oder eine Formel nach = an.',
+  'tour.template.zoom.title': 'Hilfslinien und Zoom',
+  'tour.template.zoom.text':
+    'Zeige Beschnitt und Sicherheitsbereich, stelle das Raster ein und woran Ebenen einrasten, und zoome hinein oder heraus.',
+  'tour.document.head.title': 'Das Dokument',
+  'tour.document.head.text':
+    'Sein Name, das Inhaltsverzeichnis, die Seiteneinstellungen, die PDF-Vorschau und der Export als PDF, Word, HTML oder Markdown.',
+  'tour.document.properties.title': 'Eigenschaften',
+  'tour.document.properties.text':
+    'Titel, Autor, Tags und die anderen Eigenschaften des Dokuments. Sie werden nur gedruckt, wenn du „Im Dokument zeigen“ ankreuzt.',
+  'tour.document.toolbar.title': 'Formatieren und einfügen',
+  'tour.document.toolbar.text':
+    'Überschriften, Fett, Listen und Stile, dann Bilder, Tabellen, Kästen, Komponenten des Projekts so, wie sie gerade sind, Anatomien und Aufbaupläne.',
+  'tour.document.text.title': 'Der Text',
+  'tour.document.text.text': 'Schreibe hier in Markdown. Es wird beim Schreiben gespeichert.',
+  'tour.document.preview.title': 'Die Seiten',
+  'tour.document.preview.text':
+    'Das Dokument, wie es gedruckt wird. Ein Klick in die Vorschau führt den Text an diese Stelle.',
+  'tour.note.head.title': 'Eine Notiz',
+  'tour.note.head.text':
+    'Notizen sind für dich: Ideen, Aufgaben, Eindrücke aus Playtests. Sie werden weder gedruckt noch exportiert. Hier benennst du die Notiz um, löschst oder schließt sie.',
+  'tour.note.text.title': 'Der Text',
+  'tour.note.text.text': 'Schreibe frei: Die Notiz speichert sich von selbst.',
+  'tour.table.bar.title': 'Der Spieltisch',
+  'tour.table.bar.text':
+    'Das Partiemenü (neue Partie, speichern, Test beenden, Partien nur mit Bots), die Punkte, Online-Spiel, Tisch vorbereiten zum Ändern des Aufbaus, und die Hilfe.',
+  'tour.table.turn.title': 'Die Züge',
+  'tour.table.turn.text':
+    'Hat der Tisch Züge, startest du hier die Partie und siehst Runde, Phase, Spieler und Schritt, mit den Schaltflächen zum Weitermachen.',
+  'tour.table.stage.title': 'Der Tisch',
+  'tour.table.stage.text':
+    'Ziehe die Teile, um sie zu bewegen. Zeige auf eine Karte, um sie rechts groß zu sehen. Jeder Zug kommt ins Protokoll und lässt sich rückgängig machen.',
+  'tour.table.view.title': 'Die Ansicht',
+  'tour.table.view.text':
+    'Zoome, passe den Tisch an das Fenster an, teile die Ansicht und wähle, mit wessen Augen du den Tisch siehst.',
+  'tour.table.hand.title': 'Die Hand',
+  'tour.table.hand.text':
+    'Die verdeckten Karten des Spielers, der du bist. Ziehe eine Karte hierher, um sie zu nehmen, und auf den Tisch, um sie zu spielen.',
+  'tour.table.side.title': 'Züge, Notizen und Tasten',
+  'tour.table.side.text':
+    'Die Züge der Partie, die Notizen, die du dem Playtest hinzufügst, und die Liste der Tasten des Tischs.',
+  'tour.prepare.bar.title': 'Tisch vorbereiten',
+  'tour.prepare.bar.text':
+    'Füge Elemente hinzu, wähle, aus welchem Set neue Karten kommen, mache rückgängig und wiederhole, und sieh den Tisch für eine Spielerzahl oder Variante. Jede Änderung speichert sich selbst; „Zurück zum Spiel“ startet eine Partie.',
+  'tour.prepare.groups.title': 'Tisch, Regeln, Bots',
+  'tour.prepare.groups.text':
+    'Drei Gruppen: was auf dem Tisch liegt, die Regeln (Züge, Automatisierungen, Punkte, Fragen) und die Bots, die einen Platz spielen.',
+  'tour.prepare.tabs.title': 'Die Reiter',
+  'tour.prepare.tabs.text':
+    'Jede Gruppe hat ihre Reiter. Jeder Reiter beginnt mit einer kurzen Erklärung, was er tut.',
+  'tour.prepare.stage.title': 'Die Elemente auf dem Tisch',
+  'tour.prepare.stage.text':
+    'Klicke auf ein Element, um es im Bedienfeld zu ändern, ziehe es, um es zu verschieben. Die gestrichelten Rahmen sind Raster, Zonen und Bereiche.',
   'table.zoomIn': 'Vergrößern (+)',
   'table.fit': 'Einpassen (0)',
   'table.newGame': 'Neue Partie',

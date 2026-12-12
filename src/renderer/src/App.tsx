@@ -12,9 +12,14 @@ import HelpDialog from './components/HelpDialog'
 import Tour, { TourOffer } from './components/Tour'
 import {
   loadTourState,
+  loadSeenSections,
   PROJECT_TOUR,
+  saveSeenSections,
   saveTourState,
+  SECTION_TOURS,
+  sectionToShow,
   WELCOME_TOUR,
+  type TourSection,
   type TourState
 } from './components/tourSteps'
 import VideoButton from './components/VideoButton'
@@ -672,20 +677,38 @@ function App(): React.JSX.Element {
   const [help, setHelp] = useState(false)
   // giro guidato: proposto al primo avvio, poi una volta sulla schermata del progetto
   const [tourState, setTourState] = useState<TourState>(loadTourState)
-  const [touring, setTouring] = useState<'welcome' | 'project' | null>(null)
+  const [touring, setTouring] = useState<'welcome' | 'project' | TourSection | null>(null)
+  // le sezioni (template, documenti, tavolo…) hanno un giro breve la prima volta che ci si entra
+  const [seenSections, setSeenSections] = useState<TourSection[]>(loadSeenSections)
   const changeTourState = (s: TourState): void => {
     setTourState(s)
     saveTourState(s)
   }
   const endTour = (completed: boolean): void => {
+    const section = SECTION_TOURS.find((x) => x.id === touring)
+    setTouring(null)
+    // il giro di una sezione, finito o saltato, non torna; gli altri restano attivi
+    if (section) {
+      const seen = [...seenSections, section.id]
+      setSeenSections(seen)
+      saveSeenSections(seen)
+      return
+    }
     // dopo l'ingresso tocca alla schermata del progetto (se non l'ha già visto); saltarlo lo spegne
     const next: TourState = !completed
       ? 'off'
       : touring === 'welcome' && tourState !== 'done'
         ? 'project'
         : 'done'
-    setTouring(null)
     changeTourState(next)
+  }
+  /** Il giro riattivato dalle impostazioni: tornano anche quelli delle sezioni */
+  const turnTourOn = (on: boolean): void => {
+    changeTourState(on ? 'ask' : 'off')
+    if (on) {
+      setSeenSections([])
+      saveSeenSections([])
+    }
   }
   // il giro del progetto parte da solo la prima volta che se ne apre uno, a schermata pronta
   const tourHasProject = project !== null
@@ -694,6 +717,18 @@ function App(): React.JSX.Element {
     const timer = setTimeout(() => setTouring('project'), 1200)
     return () => clearTimeout(timer)
   }, [tourHasProject, tourState, touring])
+  // quello di una sezione quando la sezione resta sullo schermo un momento (non di passaggio)
+  useEffect(() => {
+    if (!tourHasProject || tourState === 'off' || tourState === 'project' || touring)
+      return undefined
+    let waiting: TourSection | null = null
+    const timer = setInterval(() => {
+      const s = sectionToShow(seenSections)
+      if (s && s === waiting) setTouring(s)
+      waiting = s
+    }, 700)
+    return () => clearInterval(timer)
+  }, [tourHasProject, tourState, touring, seenSections])
   const contextMenu = useContextMenu()
   // F1 apre l'aiuto da qualsiasi schermata
   useEffect(() => {
@@ -4533,7 +4568,7 @@ function App(): React.JSX.Element {
               id="ui-tour"
               value={tourState === 'ask' || tourState === 'project' ? 'on' : 'off'}
               title={t('app.tourHint')}
-              onChange={(e) => changeTourState(e.target.value === 'on' ? 'ask' : 'off')}
+              onChange={(e) => turnTourOn(e.target.value === 'on')}
             >
               <option value="on">{t('app.tour.on')}</option>
               <option value="off">{t('app.tour.off')}</option>
@@ -5037,7 +5072,13 @@ function App(): React.JSX.Element {
                         {touring && (
                           <Tour
                             key={touring}
-                            steps={touring === 'welcome' ? WELCOME_TOUR : PROJECT_TOUR}
+                            steps={
+                              touring === 'welcome'
+                                ? WELCOME_TOUR
+                                : touring === 'project'
+                                  ? PROJECT_TOUR
+                                  : (SECTION_TOURS.find((x) => x.id === touring)?.steps ?? [])
+                            }
                             onEnd={endTour}
                           />
                         )}

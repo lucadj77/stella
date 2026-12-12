@@ -4128,7 +4128,17 @@ button.big {
   font-size: 12px;
 }
 
+.sidebar-section h2 .section-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* il numero resta intero accanto al titolo: è il titolo, semmai, ad accorciarsi */
 .sidebar-section h2 .section-count {
+  flex-shrink: 0;
+  white-space: nowrap;
   margin-left: 2px;
   font-weight: 400;
   opacity: 0.8;
@@ -13147,6 +13157,37 @@ button.wide {
 }
 
 /* Prepara il tavolo: la modalità si riconosce dal colore della barra */
+/* i due ingressi principali del tavolo, ognuno col suo colore: Prepara come l'etichetta della
+   modalità, Gioca in rete verde */
+.table-bar button.table-btn-prepare {
+  background: #f3a23a;
+  border-color: #d98a22;
+  color: #2b1a00;
+  font-weight: 600;
+}
+.table-bar button.table-btn-prepare:hover {
+  background: #f6b25a;
+}
+.table-bar button.table-btn-net {
+  background: #2f9e6e;
+  border-color: #23845a;
+  color: #fff;
+  font-weight: 600;
+}
+.table-bar button.table-btn-net:hover {
+  background: #36b07c;
+}
+.table-bar button.table-btn-net.active {
+  background: #1f7a52;
+}
+.table-piece-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
 .table-mode {
   padding: 3px 10px;
   border-radius: 999px;

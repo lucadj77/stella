@@ -4760,6 +4760,10 @@ export const es: Record<MessageKey, string> = {
   'table.flip': 'Voltear (F)',
   'table.rotateLeft': 'Girar {deg}° a la izquierda (Q)',
   'table.rotateRight': 'Girar {deg}° a la derecha (E)',
+  'table.rotationStep': 'Paso de giro',
+  'table.rotationStepHint':
+    'Cuánto giran una pieza Q, E y los comandos Girar, para ti, en esta partida. El de la mesa es el valor elegido en Preparar la mesa.',
+  'table.rotationStep.table': '{deg}° (mesa)',
   'table.take': 'Robar la carta de arriba (T)',
   'table.shuffle': 'Barajar (R)',
   'table.zoomOut': 'Alejar (−)',
@@ -4822,6 +4826,73 @@ export const es: Record<MessageKey, string> = {
   'tour.project.help.title': 'Ayuda',
   'tour.project.help.text':
     'La guía, los vídeos y la lista de funciones de las fórmulas. F1 la abre desde cualquier lugar.',
+  'tour.template.tools.title': 'Añadir capas',
+  'tour.template.tools.text':
+    'Texto, imágenes, formas, cuadrículas, valores y puntos de anclaje: cada botón añade una capa a la plantilla, en la cara mostrada (anverso o reverso).',
+  'tour.template.layers.title': 'Capas',
+  'tour.template.layers.text':
+    'Las capas de la plantilla, la de arriba delante. Los iconos indican de dónde toma la capa su contenido, la bloquean y la ocultan; arrastra una fila para cambiar el orden.',
+  'tour.template.canvas.title': 'El componente',
+  'tour.template.canvas.text':
+    'Haz clic en una capa para elegirla, arrástrala para moverla y tira de sus tiradores para cambiar su tamaño. Las líneas discontinuas son el sangrado y el área segura.',
+  'tour.template.data.title': 'Vista previa con datos',
+  'tour.template.data.text':
+    'Elige un set y una carta para ver la plantilla rellena con sus valores. «Abrir set» vuelve a las cartas.',
+  'tour.template.properties.title': 'Propiedades',
+  'tour.template.properties.text':
+    'Los ajustes de la capa elegida, o de la plantilla cuando no hay ninguna elegida. Un campo acepta un valor fijo, una columna de la hoja entre llaves o una fórmula tras =.',
+  'tour.template.zoom.title': 'Guías y zoom',
+  'tour.template.zoom.text':
+    'Muestra el sangrado y el área segura, ajusta la cuadrícula y a qué se ajustan las capas, y amplía o reduce.',
+  'tour.document.head.title': 'El documento',
+  'tour.document.head.text':
+    'Su nombre, el índice, los ajustes de página, la vista previa PDF y la exportación a PDF, Word, HTML o Markdown.',
+  'tour.document.properties.title': 'Propiedades',
+  'tour.document.properties.text':
+    'Título, autor, etiquetas y las demás propiedades del documento. Solo se imprimen si marcas «Mostrar en el documento».',
+  'tour.document.toolbar.title': 'Dar formato e insertar',
+  'tour.document.toolbar.text':
+    'Títulos, negrita, listas y estilos, luego imágenes, tablas, recuadros, componentes del proyecto dibujados tal como están, anatomías y esquemas de preparación.',
+  'tour.document.text.title': 'El texto',
+  'tour.document.text.text': 'Escribe aquí en Markdown. Se guarda mientras escribes.',
+  'tour.document.preview.title': 'Las páginas',
+  'tour.document.preview.text':
+    'El documento tal como se imprimirá. Un clic en la vista previa lleva el texto a ese punto.',
+  'tour.note.head.title': 'Una nota',
+  'tour.note.head.text':
+    'Las notas son para ti: ideas, tareas, impresiones de los playtests. No se imprimen ni se exportan. Aquí cambias el nombre, eliminas o cierras la nota.',
+  'tour.note.text.title': 'El texto',
+  'tour.note.text.text': 'Escribe libremente: la nota se guarda sola.',
+  'tour.table.bar.title': 'La mesa de juego',
+  'tour.table.bar.text':
+    'El menú de la partida (nueva partida, guardar, fin de la prueba, partidas entre bots), las puntuaciones, el juego en línea, Preparar la mesa para cambiar la preparación, y la ayuda.',
+  'tour.table.turn.title': 'Los turnos',
+  'tour.table.turn.text':
+    'Si la mesa tiene turnos, aquí empiezas la partida y ves ronda, fase, jugador y paso, con los botones para avanzar.',
+  'tour.table.stage.title': 'La mesa',
+  'tour.table.stage.text':
+    'Arrastra las piezas para moverlas. Señala una carta para verla en grande a la derecha. Cada jugada va al registro y se puede deshacer.',
+  'tour.table.view.title': 'La vista',
+  'tour.table.view.text':
+    'Amplía, ajusta la mesa a la ventana, divide la vista y elige con los ojos de quién miras la mesa.',
+  'tour.table.hand.title': 'La mano',
+  'tour.table.hand.text':
+    'Las cartas ocultas del jugador que eres. Arrastra aquí una carta para cogerla y sobre la mesa para jugarla.',
+  'tour.table.side.title': 'Jugadas, notas y teclas',
+  'tour.table.side.text':
+    'Las jugadas de la partida, las notas que añades al playtest y la lista de teclas de la mesa.',
+  'tour.prepare.bar.title': 'Preparar la mesa',
+  'tour.prepare.bar.text':
+    'Añade elementos, elige de qué set llegan las cartas nuevas, deshaz y rehaz, y mira la mesa para un número de jugadores o una variante. Cada cambio se guarda solo; «Volver a jugar» empieza una partida.',
+  'tour.prepare.groups.title': 'Mesa, reglas, bots',
+  'tour.prepare.groups.text':
+    'Tres grupos: lo que está en la mesa, las reglas (turnos, automatizaciones, puntuaciones, preguntas) y los bots que juegan un puesto.',
+  'tour.prepare.tabs.title': 'Las pestañas',
+  'tour.prepare.tabs.text':
+    'Cada grupo tiene sus pestañas. Cada pestaña empieza con una breve explicación de lo que hace.',
+  'tour.prepare.stage.title': 'Los elementos en la mesa',
+  'tour.prepare.stage.text':
+    'Haz clic en un elemento para cambiarlo en el panel, arrástralo para moverlo. Los recuadros discontinuos son cuadrículas, zonas y áreas.',
   'table.zoomIn': 'Acercar (+)',
   'table.fit': 'Ajustar (0)',
   'table.newGame': 'Nueva partida',

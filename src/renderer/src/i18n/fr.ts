@@ -4811,6 +4811,10 @@ export const fr: Record<MessageKey, string> = {
   'table.flip': 'Retourner (F)',
   'table.rotateLeft': 'Pivoter à gauche de {deg}° (Q)',
   'table.rotateRight': 'Pivoter à droite de {deg}° (E)',
+  'table.rotationStep': 'Pas de rotation',
+  'table.rotationStepHint':
+    'De combien Q, E et les commandes Pivoter tournent une pièce, pour toi, dans cette partie. Celui de la table est la valeur choisie dans Préparer la table.',
+  'table.rotationStep.table': '{deg}° (table)',
   'table.take': 'Prendre la carte du dessus (T)',
   'table.shuffle': 'Mélanger (R)',
   'table.zoomOut': 'Dézoomer (−)',
@@ -4874,6 +4878,73 @@ export const fr: Record<MessageKey, string> = {
   'tour.project.help.title': 'Aide',
   'tour.project.help.text':
     'Le guide, les vidéos et la liste des fonctions des formules. F1 l’ouvre depuis n’importe où.',
+  'tour.template.tools.title': 'Ajouter des calques',
+  'tour.template.tools.text':
+    'Texte, images, formes, grilles, valeurs et points d’accroche : chaque bouton ajoute un calque au modèle, sur la face affichée (recto ou verso).',
+  'tour.template.layers.title': 'Calques',
+  'tour.template.layers.text':
+    'Les calques du modèle, celui du haut devant. Les icônes indiquent d’où le calque tire son contenu, le verrouillent et le masquent ; fais glisser une ligne pour changer l’ordre.',
+  'tour.template.canvas.title': 'Le composant',
+  'tour.template.canvas.text':
+    'Clique sur un calque pour le choisir, fais-le glisser pour le déplacer et tire ses poignées pour le redimensionner. Les lignes pointillées sont le fond perdu et la zone de sécurité.',
+  'tour.template.data.title': 'Aperçu avec les données',
+  'tour.template.data.text':
+    'Choisis un set et une carte pour voir le modèle rempli avec ses valeurs. « Ouvrir le set » revient aux cartes.',
+  'tour.template.properties.title': 'Propriétés',
+  'tour.template.properties.text':
+    'Les réglages du calque choisi, ou du modèle quand aucun n’est choisi. Un champ accepte une valeur fixe, une colonne de la feuille entre accolades ou une formule après =.',
+  'tour.template.zoom.title': 'Repères et zoom',
+  'tour.template.zoom.text':
+    'Affiche le fond perdu et la zone de sécurité, règle la grille et ce à quoi les calques s’accrochent, et zoome.',
+  'tour.document.head.title': 'Le document',
+  'tour.document.head.text':
+    'Son nom, la table des matières, les réglages de page, l’aperçu PDF et l’export en PDF, Word, HTML ou Markdown.',
+  'tour.document.properties.title': 'Propriétés',
+  'tour.document.properties.text':
+    'Titre, auteur, tags et les autres propriétés du document. Elles ne sont imprimées que si tu coches « Afficher dans le document ».',
+  'tour.document.toolbar.title': 'Mettre en forme et insérer',
+  'tour.document.toolbar.text':
+    'Titres, gras, listes et styles, puis images, tableaux, encadrés, composants du projet dessinés tels qu’ils sont, anatomies et schémas de mise en place.',
+  'tour.document.text.title': 'Le texte',
+  'tour.document.text.text': 'Écris ici en Markdown. Il est enregistré pendant que tu écris.',
+  'tour.document.preview.title': 'Les pages',
+  'tour.document.preview.text':
+    'Le document tel qu’il sera imprimé. Un clic sur l’aperçu amène le texte à cet endroit.',
+  'tour.note.head.title': 'Une note',
+  'tour.note.head.text':
+    'Les notes sont pour toi : idées, choses à faire, impressions de playtest. Elles ne sont ni imprimées ni exportées. Ici tu renommes, supprimes ou fermes la note.',
+  'tour.note.text.title': 'Le texte',
+  'tour.note.text.text': 'Écris librement : la note s’enregistre toute seule.',
+  'tour.table.bar.title': 'La table de jeu',
+  'tour.table.bar.text':
+    'Le menu de la partie (nouvelle partie, enregistrer, fin du test, parties entre bots), les scores, le jeu en ligne, Préparer la table pour changer la mise en place, et l’aide.',
+  'tour.table.turn.title': 'Les tours',
+  'tour.table.turn.text':
+    'Si la table a des tours, ici tu lances la partie et vois manche, phase, joueur et étape, avec les boutons pour avancer.',
+  'tour.table.stage.title': 'La table',
+  'tour.table.stage.text':
+    'Fais glisser les pièces pour les déplacer. Pointe une carte pour la voir en grand à droite. Chaque coup va dans le journal et peut être annulé.',
+  'tour.table.view.title': 'La vue',
+  'tour.table.view.text':
+    'Zoome, ajuste la table à la fenêtre, divise la vue et choisis avec les yeux de qui tu regardes la table.',
+  'tour.table.hand.title': 'La main',
+  'tour.table.hand.text':
+    'Les cartes cachées du joueur que tu es. Fais glisser une carte ici pour la prendre, sur la table pour la jouer.',
+  'tour.table.side.title': 'Coups, notes et touches',
+  'tour.table.side.text':
+    'Les coups de la partie, les notes que tu ajoutes au playtest et la liste des touches de la table.',
+  'tour.prepare.bar.title': 'Préparer la table',
+  'tour.prepare.bar.text':
+    'Ajoute des éléments, choisis de quel set viennent les nouvelles cartes, annule et rétablis, et regarde la table pour un nombre de joueurs ou une variante. Chaque modification s’enregistre toute seule ; « Revenir au jeu » lance une partie.',
+  'tour.prepare.groups.title': 'Table, règles, bots',
+  'tour.prepare.groups.text':
+    'Trois groupes : ce qui est sur la table, les règles (tours, automatismes, scores, questions) et les bots qui jouent une place.',
+  'tour.prepare.tabs.title': 'Les onglets',
+  'tour.prepare.tabs.text':
+    'Chaque groupe a ses onglets. Chaque onglet commence par une courte explication de ce qu’il fait.',
+  'tour.prepare.stage.title': 'Les éléments sur la table',
+  'tour.prepare.stage.text':
+    'Clique sur un élément pour le modifier dans le panneau, fais-le glisser pour le déplacer. Les cadres pointillés sont les grilles, les zones et les aires.',
   'table.zoomIn': 'Zoomer (+)',
   'table.fit': 'Ajuster (0)',
   'table.newGame': 'Nouvelle partie',

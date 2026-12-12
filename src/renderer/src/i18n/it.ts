@@ -4732,6 +4732,10 @@ export const it: Record<MessageKey, string> = {
   'table.flip': 'Gira (F)',
   'table.rotateLeft': 'Ruota a sinistra di {deg}° (Q)',
   'table.rotateRight': 'Ruota a destra di {deg}° (E)',
+  'table.rotationStep': 'Passo di rotazione',
+  'table.rotationStepHint':
+    'Di quanto Q, E e i comandi Ruota girano un pezzo, per te, in questa partita. Quello del tavolo è il valore scelto in Prepara il tavolo.',
+  'table.rotationStep.table': '{deg}° (tavolo)',
   'table.take': 'Prendi la carta in cima (T)',
   'table.shuffle': 'Mescola (R)',
   'table.zoomOut': 'Riduci (−)',
@@ -4793,6 +4797,73 @@ export const it: Record<MessageKey, string> = {
   'tour.project.help.title': 'Aiuto',
   'tour.project.help.text':
     'La guida, i video e l’elenco delle funzioni delle formule. F1 lo apre da qualsiasi punto.',
+  'tour.template.tools.title': 'Aggiungi livelli',
+  'tour.template.tools.text':
+    'Testo, immagini, forme, griglie, valori e punti di aggancio: ogni pulsante aggiunge un livello al template, sul lato mostrato (fronte o retro).',
+  'tour.template.layers.title': 'Livelli',
+  'tour.template.layers.text':
+    'I livelli del template, quello in alto sta davanti. Le icone dicono da dove il livello prende il contenuto, lo bloccano e lo nascondono; trascina una riga per cambiare l’ordine.',
+  'tour.template.canvas.title': 'Il componente',
+  'tour.template.canvas.text':
+    'Clicca un livello per sceglierlo, trascinalo per spostarlo e tira le maniglie per cambiarne la misura. Le linee tratteggiate sono l’abbondanza e l’area sicura.',
+  'tour.template.data.title': 'Anteprima con i dati',
+  'tour.template.data.text':
+    'Scegli un set e una carta per vedere il template riempito con i suoi valori. «Apri set» torna alle carte.',
+  'tour.template.properties.title': 'Proprietà',
+  'tour.template.properties.text':
+    'Le impostazioni del livello scelto, o del template quando non ne è scelto nessuno. Un campo accetta un valore fisso, una colonna del foglio fra graffe o una formula dopo =.',
+  'tour.template.zoom.title': 'Guide e zoom',
+  'tour.template.zoom.text':
+    'Mostra l’abbondanza e l’area sicura, imposta la griglia e a che cosa si agganciano i livelli, e ingrandisci o rimpicciolisci.',
+  'tour.document.head.title': 'Il documento',
+  'tour.document.head.text':
+    'Il nome, l’indice, le impostazioni della pagina, l’anteprima PDF e l’esportazione in PDF, Word, HTML o Markdown.',
+  'tour.document.properties.title': 'Proprietà',
+  'tour.document.properties.text':
+    'Titolo, autore, tag e le altre proprietà del documento. Si stampano solo se spunti «Mostra nel documento».',
+  'tour.document.toolbar.title': 'Formatta e inserisci',
+  'tour.document.toolbar.text':
+    'Titoli, grassetto, elenchi e stili, poi immagini, tabelle, riquadri, componenti del progetto disegnati come sono adesso, anatomie e schemi del tavolo.',
+  'tour.document.text.title': 'Il testo',
+  'tour.document.text.text': 'Scrivi qui in Markdown. Si salva mentre scrivi.',
+  'tour.document.preview.title': 'Le pagine',
+  'tour.document.preview.text':
+    'Il documento come sarà stampato. Un clic sull’anteprima porta il testo a quel punto.',
+  'tour.note.head.title': 'Una nota',
+  'tour.note.head.text':
+    'Le note sono per te: idee, cose da fare, impressioni dei playtest. Non si stampano né si esportano. Qui rinomini, elimini o chiudi la nota.',
+  'tour.note.text.title': 'Il testo',
+  'tour.note.text.text': 'Scrivi liberamente: la nota si salva da sola.',
+  'tour.table.bar.title': 'Il tavolo di gioco',
+  'tour.table.bar.text':
+    'Il menu della partita (nuova partita, salva, fine test, partite fra bot), i punteggi, il gioco in rete, Prepara il tavolo per cambiare la preparazione, e l’aiuto.',
+  'tour.table.turn.title': 'I turni',
+  'tour.table.turn.text':
+    'Se il tavolo ha i turni, qui fai iniziare la partita e vedi round, fase, giocatore e passo, con i pulsanti per andare avanti.',
+  'tour.table.stage.title': 'Il tavolo',
+  'tour.table.stage.text':
+    'Trascina i pezzi per spostarli. Punta una carta per vederla grande a destra. Ogni mossa va nel registro e si può annullare.',
+  'tour.table.view.title': 'La vista',
+  'tour.table.view.text':
+    'Ingrandisci, adatta il tavolo alla finestra, dividi la vista e scegli con gli occhi di chi guardi il tavolo.',
+  'tour.table.hand.title': 'La mano',
+  'tour.table.hand.text':
+    'Le carte nascoste del giocatore che sei. Trascina qui una carta per prenderla, trascinala sul tavolo per giocarla.',
+  'tour.table.side.title': 'Mosse, note e tasti',
+  'tour.table.side.text':
+    'Le mosse della partita, le note che aggiungi al playtest e l’elenco dei tasti del tavolo.',
+  'tour.prepare.bar.title': 'Prepara il tavolo',
+  'tour.prepare.bar.text':
+    'Aggiungi elementi, scegli da quale set arrivano le carte nuove, annulla e ripeti, e guarda il tavolo per un numero di giocatori o una variante. Ogni modifica si salva da sola; «Torna a giocare» avvia una partita.',
+  'tour.prepare.groups.title': 'Tavolo, regole, bot',
+  'tour.prepare.groups.text':
+    'Tre gruppi: quello che sta sul tavolo, le regole (turni, automazioni, punteggi, domande) e i bot che giocano un posto.',
+  'tour.prepare.tabs.title': 'Le schede',
+  'tour.prepare.tabs.text':
+    'Ogni gruppo ha le sue schede. Ogni scheda comincia con una breve spiegazione di quello che fa.',
+  'tour.prepare.stage.title': 'Gli elementi sul tavolo',
+  'tour.prepare.stage.text':
+    'Clicca un elemento per cambiarlo nel pannello, trascinalo per spostarlo. I riquadri tratteggiati sono griglie, zone e aree.',
   'table.zoomIn': 'Ingrandisci (+)',
   'table.fit': 'Adatta (0)',
   'table.newGame': 'Nuova partita',

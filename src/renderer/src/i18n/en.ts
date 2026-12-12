@@ -4669,6 +4669,10 @@ export const en = {
   'table.flip': 'Flip (F)',
   'table.rotateLeft': 'Rotate left {deg}° (Q)',
   'table.rotateRight': 'Rotate right {deg}° (E)',
+  'table.rotationStep': 'Rotation step',
+  'table.rotationStepHint':
+    'How far Q, E and the Rotate commands turn a piece, for you, in this game. The table’s value is the one set in Prepare the table.',
+  'table.rotationStep.table': '{deg}° (table)',
   'table.take': 'Take top card (T)',
   'table.shuffle': 'Shuffle (R)',
   'table.zoomOut': 'Zoom out (−)',
@@ -4730,6 +4734,73 @@ export const en = {
   'tour.project.help.title': 'Help',
   'tour.project.help.text':
     'The guide, the videos and the list of formula functions. F1 opens it from anywhere.',
+  'tour.template.tools.title': 'Add layers',
+  'tour.template.tools.text':
+    'Text, images, shapes, grids, values and snap points: each button adds a layer to the template, on the side shown (front or back).',
+  'tour.template.layers.title': 'Layers',
+  'tour.template.layers.text':
+    'The layers of the template, the top one in front. The icons show where a layer takes its content from, lock it and hide it; drag a row to change the order.',
+  'tour.template.canvas.title': 'The component',
+  'tour.template.canvas.text':
+    'Click a layer to choose it, drag it to move it and pull its handles to resize it. The dashed lines are the bleed and the safe area.',
+  'tour.template.data.title': 'Preview with data',
+  'tour.template.data.text':
+    'Choose a set and a card to see the template filled with its values. “Open set” goes back to the cards.',
+  'tour.template.properties.title': 'Properties',
+  'tour.template.properties.text':
+    'The settings of the chosen layer, or of the template when none is chosen. A field accepts a fixed value, a column of the sheet in braces or a formula after =.',
+  'tour.template.zoom.title': 'Guides and zoom',
+  'tour.template.zoom.text':
+    'Show the bleed and the safe area, set the grid and what layers snap to, and zoom in or out.',
+  'tour.document.head.title': 'The document',
+  'tour.document.head.text':
+    'Its name, the table of contents, the page settings, the PDF preview and the export to PDF, Word, HTML or Markdown.',
+  'tour.document.properties.title': 'Properties',
+  'tour.document.properties.text':
+    'Title, author, tags and the other properties of the document. They are printed only if you tick “Show in the document”.',
+  'tour.document.toolbar.title': 'Format and insert',
+  'tour.document.toolbar.text':
+    'Headings, bold, lists and styles, then images, tables, boxes, components of the project drawn as they are now, anatomies and table setups.',
+  'tour.document.text.title': 'The text',
+  'tour.document.text.text': 'Write here in Markdown. It is saved while you write.',
+  'tour.document.preview.title': 'The pages',
+  'tour.document.preview.text':
+    'The document as it will be printed. A click on the preview takes the text to that point.',
+  'tour.note.head.title': 'A note',
+  'tour.note.head.text':
+    'Notes are for you: ideas, to-dos, playtest impressions. They are not printed or exported. Here you rename, delete or close the note.',
+  'tour.note.text.title': 'The text',
+  'tour.note.text.text': 'Write freely: the note is saved by itself.',
+  'tour.table.bar.title': 'The game table',
+  'tour.table.bar.text':
+    'The game menu (new game, save, end test, bot-only games), the scores, online play, Prepare the table to change the setup, and the help.',
+  'tour.table.turn.title': 'Turns',
+  'tour.table.turn.text':
+    'If the table has turns, here you start the game and see round, phase, player and step, with the buttons to go on.',
+  'tour.table.stage.title': 'The table',
+  'tour.table.stage.text':
+    'Drag the pieces to move them. Point a card to see it large on the right. Every move goes into the log and can be undone.',
+  'tour.table.view.title': 'The view',
+  'tour.table.view.text':
+    'Zoom, fit the table to the window, split the view and choose whose eyes you see the table with.',
+  'tour.table.hand.title': 'The hand',
+  'tour.table.hand.text':
+    'The hidden cards of the player you are. Drag a card here to take it, drag it onto the table to play it.',
+  'tour.table.side.title': 'Log, notes and keys',
+  'tour.table.side.text':
+    'The moves of the game, the notes you add to the playtest and the list of the keys of the table.',
+  'tour.prepare.bar.title': 'Prepare the table',
+  'tour.prepare.bar.text':
+    'Add elements, choose which set new cards come from, undo and redo, and see the table for a number of players or a variant. Every change is saved by itself; “Back to playing” starts a game.',
+  'tour.prepare.groups.title': 'Table, rules, bots',
+  'tour.prepare.groups.text':
+    'Three groups: what is on the table, the rules (turns, automations, scores, questions) and the bots that play a seat.',
+  'tour.prepare.tabs.title': 'Sections',
+  'tour.prepare.tabs.text':
+    'Each group has its sections. Every section starts with a short explanation of what it does.',
+  'tour.prepare.stage.title': 'Elements on the table',
+  'tour.prepare.stage.text':
+    'Click an element to change it in the panel, drag it to move it. The dashed boxes are grids, zones and areas.',
   'table.zoomIn': 'Zoom in (+)',
   'table.fit': 'Fit (0)',
   'table.newGame': 'New game',
