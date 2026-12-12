@@ -14462,3 +14462,7 @@ select.fill-mode {
   color: #fff;
   box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.3);
 }
+.table-bar-turn .table-btn-end {
+  margin-left: 8px;
+  align-self: center;
+}

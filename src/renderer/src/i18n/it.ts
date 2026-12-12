@@ -6104,6 +6104,11 @@ export const it: Record<MessageKey, string> = {
   'table.endTestShort': 'Fine partita',
   'table.endTestHint':
     'Scrive il riassunto e il log completo di questa partita in playtest/, come una registrazione su Tabletop Simulator; premendolo di nuovo più tardi li riscrive',
+  'table.closeSummary.title': 'Scrivere il riassunto della partita?',
+  'table.closeSummary.message':
+    'Questa partita ha mosse che non sono ancora in un riassunto. Il riassunto va nella sezione Playtest, con note, punteggi e risposte.',
+  'table.closeSummary.write': 'Scrivi il riassunto',
+  'table.closeSummary.skip': 'Chiudi senza',
   'table.playtestWritten': 'Riassunto scritto in playtest/{name}.md (sezione Playtest)',
   'table.notes': 'Note',
   'table.notePlaceholder':

@@ -77,7 +77,7 @@ import {
 } from '../../../shared/tableFilter'
 import type { TableNetInfo } from '../../../shared/api'
 import { WrapText } from './WrapText'
-import { askConfirm } from '../components/confirm'
+import { askChoice, askConfirm } from '../components/confirm'
 import {
   playtestJsonl,
   playtestMarkdown,
@@ -1921,6 +1921,8 @@ export default function TableView({
     setViewBarClosed(closed)
     localStorage.setItem('table.viewBarClosed', closed ? '1' : '0')
   }
+  /** Quante mosse aveva la partita quando si è scritto il riassunto (per chiedere alla chiusura) */
+  const [summaryAt, setSummaryAt] = useState<number | null>(null)
   /** Le pause della partita: da quando è stata lasciata a quando è stata ripresa */
   const [breaks, setBreaks] = useState<{ from: string; to: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
@@ -2080,6 +2082,8 @@ export default function TableView({
       setLoadedStart(fixed.start)
       setActions(fixed.actions)
       setGameName(name)
+      // una partita ripresa chiede il riassunto alla chiusura solo con mosse nuove
+      setSummaryAt(fixed.actions.length)
       // il tempo fra l'ultima mossa salvata e la ripresa non è tempo di gioco
       const left = fixed.actions[fixed.actions.length - 1]?.at ?? g.savedAt
       const before = Array.isArray(g.breaks) ? g.breaks : []
@@ -3572,6 +3576,35 @@ export default function TableView({
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
   /** `noQuestions`: chi chiude il test (l'amministratore) legge che può aggiungere le domande */
+  /** Chiude il tavolo; una partita con mosse e senza riassunto chiede prima se scriverlo */
+  const closeTable = async (): Promise<void> => {
+    const r = await leaveEditor()
+    if (!r.ok) return
+    if (
+      !guest &&
+      source &&
+      replayAt === null &&
+      actions.length > 0 &&
+      summaryAt !== actions.length
+    ) {
+      const choice = await askChoice({
+        title: t('table.closeSummary.title'),
+        message: t('table.closeSummary.message'),
+        ok: t('table.closeSummary.write'),
+        alt: t('table.closeSummary.skip')
+      })
+      if (choice === 'cancel') return
+      if (choice === 'ok') {
+        // con delle domande prima il modulo: il tavolo resta aperto
+        if (questions.length && humanSeats.length) {
+          askEndTest()
+          return
+        }
+        await endTest()
+      }
+    }
+    onClose()
+  }
   const endTest = async (noQuestions = false): Promise<void> => {
     if (guest) return
     if (!state || !actions.length || !source) return
@@ -3696,6 +3729,7 @@ export default function TableView({
     try {
       await window.api.writePlaytest(name, playtestJsonl(record, 'Stella table'), md)
       onPlaytest(name, md)
+      setSummaryAt(actions.length)
       setGameNotice(
         t('table.playtestWritten', { name }) +
           (noQuestions ? ` ${t('table.feedback.noQuestions')}` : '')
@@ -6145,7 +6179,7 @@ export default function TableView({
     }
     if (e.key === 'Escape') {
       if (selected.length) setSelected([])
-      else void leaveEditor().then((r) => r.ok && onClose())
+      else void closeTable()
       return
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && state) {
@@ -6637,6 +6671,17 @@ export default function TableView({
     } else if (r.kind === 'undo') undo(from.by)
   })
   useEffect(() => (hosting ? window.api.onTableNet((e) => onNet(e)) : undefined), [hosting])
+  /** Fine partita: sempre in vista (con i turni accanto al turno, se no nella barra in alto) */
+  const endButton = source && !guest && !editing && actions.length > 0 && (
+    <button
+      className={`table-iconable table-btn-end${state?.turn?.ended ? ' ready' : ''}`}
+      onClick={askEndTest}
+      title={t('table.endTestHint')}
+    >
+      <TableIcon n="endTest" />
+      <span className="table-btn-label">{t('table.endTestShort')}</span>
+    </button>
+  )
   return (
     <OverflowCheckContext.Provider value={false}>
       <FaceImageContext.Provider value={faceUrl}>
@@ -6987,6 +7032,7 @@ export default function TableView({
                       : undefined
                   }
                 />
+                {endButton}
               </div>
             )}
             {(!state?.flow || editing || barStacked) && <span className="spacer" />}
@@ -7042,16 +7088,7 @@ export default function TableView({
                 {t('table.score.button')}
               </button>
             )}
-            {source && !guest && !editing && actions.length > 0 && (
-              <button
-                className={`table-iconable table-btn-end${state?.turn?.ended ? ' ready' : ''}`}
-                onClick={askEndTest}
-                title={t('table.endTestHint')}
-              >
-                <TableIcon n="endTest" />
-                <span className="table-btn-label">{t('table.endTestShort')}</span>
-              </button>
-            )}
+            {!state?.flow && endButton && endButton}
             {questions.length > 0 && !observer && !editing && answerSeats.length > 0 && (
               <button onClick={() => setFeedbackOpen('answer')} title={t('table.feedback.hint')}>
                 <TableIcon n="feedback" />
@@ -7312,7 +7349,7 @@ export default function TableView({
               className="table-close"
               aria-label={t('table.close')}
               title={t('table.close')}
-              onClick={() => void leaveEditor().then((r) => r.ok && onClose())}
+              onClick={() => void closeTable()}
             >
               ✕
             </button>

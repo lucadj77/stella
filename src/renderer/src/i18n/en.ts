@@ -6032,6 +6032,11 @@ export const en = {
   'table.endTestShort': 'End game',
   'table.endTestHint':
     'Writes the summary and the full log of this game in playtest/, like a recording on Tabletop Simulator; you can press it again later to rewrite them',
+  'table.closeSummary.title': 'Write the game summary?',
+  'table.closeSummary.message':
+    'This game has moves that are not in a summary yet. The summary goes into the Playtest section, with notes, scores and answers.',
+  'table.closeSummary.write': 'Write the summary',
+  'table.closeSummary.skip': 'Close without',
   'table.playtestWritten': 'Summary written in playtest/{name}.md (Playtest section)',
   'table.notes': 'Notes',
   'table.notePlaceholder':

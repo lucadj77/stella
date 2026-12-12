@@ -6195,6 +6195,11 @@ export const fr: Record<MessageKey, string> = {
   'table.endTestShort': 'Fin de partie',
   'table.endTestHint':
     'Écrit le résumé et le journal complet de cette partie dans playtest/, comme un enregistrement sur Tabletop Simulator ; vous pouvez appuyer à nouveau plus tard pour les réécrire',
+  'table.closeSummary.title': 'Écrire le résumé de la partie ?',
+  'table.closeSummary.message':
+    'Cette partie a des coups qui ne sont pas encore dans un résumé. Le résumé va dans la section Playtest, avec les notes, les scores et les réponses.',
+  'table.closeSummary.write': 'Écrire le résumé',
+  'table.closeSummary.skip': 'Fermer sans',
   'table.playtestWritten': 'Résumé écrit dans playtest/{name}.md (section Playtest)',
   'table.notes': 'Notes',
   'table.notePlaceholder':

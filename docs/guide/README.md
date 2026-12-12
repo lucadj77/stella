@@ -1434,7 +1434,7 @@ The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl
 - **Save game** writes the game in `games/<name>.json`; after the first save the game saves itself after every move. A game reopened after the sheet changed finds every card where it is now;
 - the **Notes** tab of the side panel adds a note, private or shared with the table, to the log at that moment; in an online game a shared note also shows for a few seconds on the others' screens;
 - **Replay** goes through the game with a slider, and **Resume from here** goes on from any moment;
-- **End game** (the red button in the bar, shown as soon as the game has moves and filled red when the game is over, or the same item of the menu) writes the summary and the full log in `playtest/`, as described in [chapter 11.4](#114-tabletop-simulator); in the **Playtest** section of the sidebar, **Collect the notes** gathers the notes of a test in a project note;
+- **End game** (the red button next to the turn, or in the top bar if the table has no turns: shown as soon as the game has moves and filled red when the game is over; it is in the menu too) writes the summary and the full log in `playtest/`, as described in [chapter 11.4](#114-tabletop-simulator); in the **Playtest** section of the sidebar, **Collect the notes** gathers the notes of a test in a project note; Closing the table with moves that are not in a summary asks whether to write it.
 - **Manage the project**, in the **Project** menu, also has the **Game tables** and **Playtests** tabs, with the list of the files, to open, rename or delete;
 - **Names and colors** gives each player a name and a color, used in the log, the notes and the area labels; it also chooses the colors the online players can pick.
 

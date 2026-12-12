@@ -20,7 +20,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Improved
 
-- **Game table**: «End test» is now **End game**, a red button always visible in the bar while a game has moves (filled red when the game is over), and **End game…** in the Game menu; in the question form **Send me the link later** saves just the contact (so does **Later**).
+- **Game table**: «End test» is now **End game**, a red button always visible next to the turn (or in the top bar) while a game has moves, filled red when the game is over, and **End game…** in the Game menu; closing the table with moves not in a summary asks whether to write it; in the question form **Send me the link later** saves just the contact (so does **Later**).
 - **Game table, hand**: two boxes in the hand bar, **Choose several with a click** (no ⌘/Ctrl needed) and **Play with a click on the table** (the chosen cards go where you click, as with a finger); the outline of a chosen card no longer goes past the hand.
 - **Game table**: the view controls at the bottom right fold into a single button and open again with a click.
 - **Game table, Prepare the table**: Undo and Redo sit on the right of the bar, as while playing.
@@ -45,7 +45,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Migliorie
 
-- **Tavolo di gioco**: «Fine test» diventa **Fine partita**, un pulsante rosso sempre in vista nella barra quando la partita ha delle mosse (rosso pieno a partita finita), e **Fine partita…** nel menu Partita; nel modulo delle domande **Mandami il link più tardi** salva solo il contatto (lo salva anche **Più tardi**).
+- **Tavolo di gioco**: «Fine test» diventa **Fine partita**, un pulsante rosso sempre in vista accanto al turno (o nella barra in alto) quando la partita ha delle mosse, rosso pieno a partita finita, e **Fine partita…** nel menu Partita; chiudere il tavolo con mosse non ancora in un riassunto chiede se scriverlo; nel modulo delle domande **Mandami il link più tardi** salva solo il contatto (lo salva anche **Più tardi**).
 - **Tavolo di gioco, mano**: due caselle nella barra della mano, **Scegli più carte con un clic** (senza ⌘/Ctrl) e **Gioca con un clic sul tavolo** (le carte scelte vanno dove clicchi, come col dito); il contorno della carta scelta non esce più dalla mano.
 - **Tavolo di gioco**: i comandi della vista in basso a destra si chiudono in un solo pulsante e si riaprono con un clic.
 - **Tavolo di gioco, Prepara il tavolo**: Annulla e Ripeti stanno a destra nella barra, come in gioco.
