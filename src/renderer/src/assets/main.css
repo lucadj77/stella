@@ -11720,6 +11720,8 @@ button.wide {
   gap: 6px;
   min-height: var(--hand-h, 120px);
   overflow-x: auto;
+  /* spazio per il contorno della carta scelta (4 px fuori dalla carta) */
+  padding: 6px;
 }
 
 .table-hand-card {
@@ -13430,6 +13432,11 @@ button.wide {
   font-size: 13px;
   color: var(--accent);
   font-weight: 600;
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* niente deve uscire dalla finestra: la pagina non scorre di lato (Safari su iPhone) */
 .table-view {
@@ -14429,4 +14436,17 @@ select.fill-mode {
   flex-direction: column;
   gap: 6px;
   margin-top: 12px;
+}
+
+.table-hand-flags {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.table-hand-flags label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
 }

@@ -4252,8 +4252,12 @@ export default function TableView({
             return
           }
         }
-        if (ev.metaKey || ev.ctrlKey)
-          setSelected((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))
+        if (ev.metaKey || ev.ctrlKey || handMulti)
+          setSelected((s) => {
+            // con la scelta multipla a un clic, le carte del tavolo scelte prima escono dalla scelta
+            const base = handMulti ? s.filter((x) => handCards.some((c) => c.id === x)) : s
+            return base.includes(p.id) ? base.filter((x) => x !== p.id) : [...base, p.id]
+          })
         else setSelected((s) => (s.length === 1 && s[0] === p.id ? [] : [p.id]))
       }
     )
@@ -4504,7 +4508,19 @@ export default function TableView({
     window.addEventListener('pointerdown', on, true)
     return () => window.removeEventListener('pointerdown', on, true)
   }, [])
-  const armedCard = touching ? handCards.find((c) => selected.includes(c.id)) : undefined
+  /** Mano, opzioni: un clic aggiunge o toglie una carta dalla scelta (senza ⌘/Ctrl) */
+  const [handMulti, setHandMulti] = useState(() => localStorage.getItem('stella.handMulti') === '1')
+  /** Mano, opzioni: le carte scelte si posano con un clic sul tavolo, come col dito */
+  const [handTapPlay, setHandTapPlay] = useState(
+    () => localStorage.getItem('stella.handTapPlay') === '1'
+  )
+  useEffect(() => localStorage.setItem('stella.handMulti', handMulti ? '1' : '0'), [handMulti])
+  useEffect(
+    () => localStorage.setItem('stella.handTapPlay', handTapPlay ? '1' : '0'),
+    [handTapPlay]
+  )
+  const armedCard =
+    touching || handTapPlay ? handCards.find((c) => selected.includes(c.id)) : undefined
   /** Tocca e posa sul tavolo (opzione): un clic o un tocco sul vuoto sposta lì i pezzi scelti */
   const [tapMove, setTapMove] = useState(() => localStorage.getItem('stella.tableTapMove') === '1')
   useEffect(() => localStorage.setItem('stella.tableTapMove', tapMove ? '1' : '0'), [tapMove])
@@ -4586,7 +4602,7 @@ export default function TableView({
     }
     if (!el) {
       // tocca e posa: la scelta resta finché non si vede se è un clic (sposta) o un riquadro
-      const keep = !add && tapMovable().length > 0
+      const keep = !add && (tapMovable().length > 0 || (handTapPlay && !!armedCard && !observer))
       tapStart.current = keep ? { x: e.clientX, y: e.clientY } : null
       if (!add && !keep) setSelected([])
       setGesture({
@@ -4849,7 +4865,9 @@ export default function TableView({
       Math.hypot(e.clientX - tapStart.current.x, e.clientY - tapStart.current.y) < 6
     ) {
       tapStart.current = null
-      moveChosenTo(tapMovable(), toTable(e.clientX, e.clientY))
+      if (handTapPlay && armedCard && !observer)
+        playFromHand(armedCard, toTable(e.clientX, e.clientY))
+      else moveChosenTo(tapMovable(), toTable(e.clientX, e.clientY))
     } else if (gesture?.kind === 'box' && state) {
       const x0 = Math.min(gesture.sx, gesture.x)
       const x1 = Math.max(gesture.sx, gesture.x)
@@ -8801,8 +8819,30 @@ export default function TableView({
                         ))}
                       </select>
                     </span>
+                    {!observer && (
+                      <span className="table-hand-flags">
+                        <label title={t('table.hand.multiHint')}>
+                          <input
+                            type="checkbox"
+                            checked={handMulti}
+                            onChange={(e) => setHandMulti(e.target.checked)}
+                          />
+                          {t('table.hand.multi')}
+                        </label>
+                        <label title={t('table.hand.tapPlayHint')}>
+                          <input
+                            type="checkbox"
+                            checked={handTapPlay}
+                            onChange={(e) => setHandTapPlay(e.target.checked)}
+                          />
+                          {t('table.hand.tapPlay')}
+                        </label>
+                      </span>
+                    )}
                     {armedCard && (
-                      <span className="table-hand-hint">{t('table.hand.tapToPlay')}</span>
+                      <span className="table-hand-hint">
+                        {t(touching ? 'table.hand.tapToPlay' : 'table.hand.clickToPlay')}
+                      </span>
                     )}
                     {!armedCard && tapMovable().some((p) => p.kind === 'card') && (
                       <span className="table-hand-hint">{t('table.hand.tapToTake')}</span>

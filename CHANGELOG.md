@@ -20,6 +20,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Improved
 
+- **Game table, hand**: two boxes in the hand bar, **Choose several with a click** (no ⌘/Ctrl needed) and **Play with a click on the table** (the chosen cards go where you click, as with a finger); the outline of a chosen card no longer goes past the hand.
 - **Game table**: the view controls at the bottom right fold into a single button and open again with a click.
 - **Game table, Prepare the table**: Undo and Redo sit on the right of the bar, as while playing.
 - **Bot-only games**: the number of games can be typed freely (the field no longer jumps back to 1 while you delete).
@@ -43,6 +44,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Migliorie
 
+- **Tavolo di gioco, mano**: due caselle nella barra della mano, **Scegli più carte con un clic** (senza ⌘/Ctrl) e **Gioca con un clic sul tavolo** (le carte scelte vanno dove clicchi, come col dito); il contorno della carta scelta non esce più dalla mano.
 - **Tavolo di gioco**: i comandi della vista in basso a destra si chiudono in un solo pulsante e si riaprono con un clic.
 - **Tavolo di gioco, Prepara il tavolo**: Annulla e Ripeti stanno a destra nella barra, come in gioco.
 - **Partite fra bot**: il numero di partite si scrive liberamente (il campo non torna più a 1 mentre si cancella).

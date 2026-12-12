@@ -1463,6 +1463,8 @@ Il tavolo si adatta alla grandezza della finestra. Su una finestra stretta i pul
 
 Col dito, trascinare sposta i pezzi, un dito sul tavolo vuoto sposta la vista e due dita ingrandiscono. Toccare una carta della mano e poi un punto del tavolo la posa lì. Tenere premuto un pezzo e lasciarlo senza muoverlo apre il suo menu. **Tocca e posa**, in quel menu, accende lo stesso modo di spostare anche sul tavolo: tocca un pezzo, poi tocca dove va (un mazzo dà solo la carta in cima; tocca di nuovo il pezzo scelto per lasciarlo).
 
+Nella barra della mano, **Scegli più carte con un clic** fa aggiungere o togliere una carta alla scelta con un clic, senza tenere premuto ⌘ o Ctrl; **Gioca con un clic sul tavolo** fa posare le carte scelte della mano dove clicchi su un punto vuoto del tavolo, come col dito. Le due caselle si ricordano.
+
 ### 13.10 I bot
 
 Un bot gioca da solo un posto, seguendo un profilo scritto per il gioco: un file di testo nella cartella `tables/bot` del progetto, con le regole che il bot segue in ordine (quale fila prendere, quale carta giocare, quando passare). Di solito i profili li scrive un agente IA con la skill di Stella, a partire da una descrizione di come deve giocare il bot; il formato è nel [formato del progetto](../formato.md).

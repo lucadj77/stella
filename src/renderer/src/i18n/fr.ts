@@ -5954,6 +5954,13 @@ export const fr: Record<MessageKey, string> = {
     "Envoyez ce lien aux autres joueurs : il fonctionne de partout, jusqu'à ce que vous arrêtiez la partie.",
   'table.phone.table': 'Table',
   'table.hand.tapToPlay': 'Touchez la table où poser la carte choisie',
+  'table.hand.clickToPlay': 'Cliquez sur la table là où poser les cartes choisies',
+  'table.hand.multi': 'Choisir plusieurs en un clic',
+  'table.hand.multiHint':
+    'Un clic ajoute une carte aux cartes choisies ou la retire, sans maintenir ⌘ ou Ctrl',
+  'table.hand.tapPlay': 'Jouer en cliquant sur la table',
+  'table.hand.tapPlayHint':
+    'Les cartes choisies de la main vont là où vous cliquez sur un endroit vide de la table, comme avec le doigt sur un téléphone',
   'table.hand.tapToTake': 'Touchez la main pour prendre les cartes choisies',
   'table.hand.play': 'Jouer sur la table',
   'table.tapMove': 'Toucher pour déplacer',

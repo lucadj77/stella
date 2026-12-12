@@ -1463,6 +1463,8 @@ The table adapts to the size of the window. On a narrow window the less used but
 
 With a finger, drag moves the pieces, one finger on the empty table moves the view and two fingers zoom. Tapping a card of the hand and then a point of the table plays it there. Holding a piece and letting go without moving it opens its menu. **Tap to move**, in that menu, turns on the same way of moving on the table too: tap a piece, then tap where it goes (a deck gives only its top card; tap the chosen piece again to let it go).
 
+In the hand bar, **Choose several with a click** makes a click add a card to the chosen ones or take it away, without holding ⌘ or Ctrl; **Play with a click on the table** puts the chosen cards of the hand where you click on an empty spot of the table, as with a finger. Both boxes are remembered.
+
 ### 13.10 Bots
 
 A bot plays a seat by itself, following a profile written for the game: a text file in the project's `tables/bot` folder, with the rules the bot follows in order (which row to take, which card to play, when to pass). Profiles are usually written by an AI agent with Stella's skill, from a description of how the bot should play; the format is in [the project format](../format.md).

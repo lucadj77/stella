@@ -5795,6 +5795,13 @@ export const en = {
     'Send this link to the other players: it works from anywhere, until you stop the game.',
   'table.phone.table': 'Table',
   'table.hand.tapToPlay': 'Tap the table where to put the chosen card',
+  'table.hand.clickToPlay': 'Click the table where to put the chosen cards',
+  'table.hand.multi': 'Choose several with a click',
+  'table.hand.multiHint':
+    'A click adds a card to the chosen ones or takes it away, without holding ⌘ or Ctrl',
+  'table.hand.tapPlay': 'Play with a click on the table',
+  'table.hand.tapPlayHint':
+    'The chosen cards of the hand go where you click on an empty spot of the table, as with a finger on a phone',
   'table.hand.tapToTake': 'Tap the hand to take the chosen cards',
   'table.hand.play': 'Play on the table',
   'table.tapMove': 'Tap to move',
