@@ -4767,7 +4767,7 @@ export const en = {
   'table.question.basic': 'Add basic questions',
   'table.question.basicHint':
     'Three questions to start from: fun from 1 to 5, length of the game, what you would change. You can edit them afterwards.',
-  'table.question.basicFun': 'How much fun did you have?',
+  'table.question.basicFun': 'How satisfying did you find the game?',
   'table.question.basicLength': 'Was the length right?',
   'table.question.basicLengthOk': 'Yes',
   'table.question.basicLengthShort': 'Too short',

@@ -4902,7 +4902,7 @@ export const de: Record<MessageKey, string> = {
   'table.question.basic': 'Grundfragen hinzufügen',
   'table.question.basicHint':
     'Drei Fragen zum Start: Spaß von 1 bis 5, Länge der Partie, was du ändern würdest. Danach kannst du sie bearbeiten.',
-  'table.question.basicFun': 'Wie viel Spaß hattest du?',
+  'table.question.basicFun': 'Wie zufriedenstellend fandest du die Partie?',
   'table.question.basicLength': 'War die Länge richtig?',
   'table.question.basicLengthOk': 'Ja',
   'table.question.basicLengthShort': 'Zu kurz',
