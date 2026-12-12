@@ -14450,3 +14450,15 @@ select.fill-mode {
   align-items: center;
   white-space: nowrap;
 }
+
+/* Concludi la partita: sempre in vista, rosso pieno quando la partita è finita */
+.table-bar button.table-btn-end {
+  color: #b3261e;
+  border-color: #b3261e;
+  font-weight: 600;
+}
+.table-bar button.table-btn-end.ready {
+  background: #b3261e;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.3);
+}

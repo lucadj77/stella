@@ -4779,7 +4779,7 @@ export const it: Record<MessageKey, string> = {
     'Tutti i playtest di un tavolo a confronto: durata, vittorie e punti per posto, risposte, cambi ai dati',
   'games.compare.title': 'Confronta le partite',
   'games.compare.empty':
-    'Ancora nessun playtest sul tavolo di gioco di Stella. Lo scrive Concludi la partita…, nel menu Partita del tavolo.',
+    'Ancora nessun playtest sul tavolo di gioco di Stella. Lo scrive Fine partita…, nel menu Partita del tavolo.',
   'games.compare.table': 'Tavolo',
   'games.compare.hint':
     'Dalla più vecchia. Togli la spunta a una partita per lasciarla fuori dai conti; la data apre il suo riassunto.',
@@ -6100,7 +6100,8 @@ export const it: Record<MessageKey, string> = {
   'table.game.loadFailed': 'Non è stato possibile aprire la partita: {error}',
   'table.game.badFile': 'non è una partita salvata del tavolo',
   'table.game.current': 'Partita: {name}',
-  'table.endTest': 'Concludi la partita…',
+  'table.endTest': 'Fine partita…',
+  'table.endTestShort': 'Fine partita',
   'table.endTestHint':
     'Scrive il riassunto e il log completo di questa partita in playtest/, come una registrazione su Tabletop Simulator; premendolo di nuovo più tardi li riscrive',
   'table.playtestWritten': 'Riassunto scritto in playtest/{name}.md (sezione Playtest)',

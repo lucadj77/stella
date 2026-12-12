@@ -7042,6 +7042,16 @@ export default function TableView({
                 {t('table.score.button')}
               </button>
             )}
+            {source && !guest && !editing && actions.length > 0 && (
+              <button
+                className={`table-iconable table-btn-end${state?.turn?.ended ? ' ready' : ''}`}
+                onClick={askEndTest}
+                title={t('table.endTestHint')}
+              >
+                <TableIcon n="endTest" />
+                <span className="table-btn-label">{t('table.endTestShort')}</span>
+              </button>
+            )}
             {questions.length > 0 && !observer && !editing && answerSeats.length > 0 && (
               <button onClick={() => setFeedbackOpen('answer')} title={t('table.feedback.hint')}>
                 <TableIcon n="feedback" />

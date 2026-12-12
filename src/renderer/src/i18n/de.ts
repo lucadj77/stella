@@ -6185,6 +6185,7 @@ export const de: Record<MessageKey, string> = {
   'table.game.badFile': 'das ist keine gespeicherte Partie des Tisches',
   'table.game.current': 'Partie: {name}',
   'table.endTest': 'Partie beenden…',
+  'table.endTestShort': 'Partie beenden',
   'table.endTestHint':
     'Schreibt die Zusammenfassung und das vollständige Protokoll dieser Partie in playtest/, wie eine Aufzeichnung in Tabletop Simulator; du kannst erneut klicken, um sie später neu zu schreiben',
   'table.playtestWritten':
