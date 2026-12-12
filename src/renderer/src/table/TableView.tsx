@@ -3394,7 +3394,7 @@ export default function TableView({
     if (questions.length && humanSeats.length) {
       if (hosting) setFeedbackAsk(true)
       setFeedbackOpen('end')
-    } else void endTest()
+    } else void endTest(!questions.length)
   }
   const feedbackDialog = (feedbackOpen || guestAsked) && questions.length > 0 && (
     <FeedbackDialog
@@ -3460,7 +3460,8 @@ export default function TableView({
   ])
 
   // ——— "End test": riassunto e log della partita in playtest/, come il registratore di TTS ———
-  const endTest = async (): Promise<void> => {
+  /** `noQuestions`: chi chiude il test (l'amministratore) legge che può aggiungere le domande */
+  const endTest = async (noQuestions = false): Promise<void> => {
     if (guest) return
     if (!state || !actions.length || !source) return
     const kind = (a: TableAction): PlaytestActionKind => {
@@ -3576,7 +3577,10 @@ export default function TableView({
     try {
       await window.api.writePlaytest(name, playtestJsonl(record, 'Stella table'), md)
       onPlaytest(name, md)
-      setGameNotice(t('table.playtestWritten', { name }))
+      setGameNotice(
+        t('table.playtestWritten', { name }) +
+          (noQuestions ? ` ${t('table.feedback.noQuestions')}` : '')
+      )
     } catch (err) {
       setGameNotice(t('table.game.saveFailed', { error: String(err) }))
     }

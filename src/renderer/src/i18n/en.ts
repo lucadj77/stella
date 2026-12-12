@@ -4729,6 +4729,17 @@ export const en = {
   'table.question.remove': 'Remove the question',
   'table.question.newText': 'How much did you enjoy the game?',
   'table.question.add': '+ Question',
+  'table.question.basic': 'Add basic questions',
+  'table.question.basicHint':
+    'Three questions to start from: fun from 1 to 5, length of the game, what you would change. You can edit them afterwards.',
+  'table.question.basicFun': 'How much fun did you have?',
+  'table.question.basicLength': 'Was the length right?',
+  'table.question.basicLengthOk': 'Yes',
+  'table.question.basicLengthShort': 'Too short',
+  'table.question.basicLengthLong': 'Too long',
+  'table.question.basicChange': 'What would you change?',
+  'table.feedback.noQuestions':
+    'To ask the players for their opinion at the end, add questions in Prepare the table › Rules › Questions.',
   'table.feedback.title': 'End-of-game questions',
   'table.feedback.who': 'Who is answering',
   'table.feedback.missing': 'Still to answer: {names}.',

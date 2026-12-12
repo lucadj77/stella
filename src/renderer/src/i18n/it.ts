@@ -4793,6 +4793,17 @@ export const it: Record<MessageKey, string> = {
   'table.question.remove': 'Togli la domanda',
   'table.question.newText': 'Quanto ti è piaciuta la partita?',
   'table.question.add': '+ Domanda',
+  'table.question.basic': 'Aggiungi domande di base',
+  'table.question.basicHint':
+    'Tre domande da cui partire: divertimento da 1 a 5, durata della partita, cosa cambieresti. Poi puoi modificarle.',
+  'table.question.basicFun': 'Quanto ti sei divertito?',
+  'table.question.basicLength': 'La durata era giusta?',
+  'table.question.basicLengthOk': 'Sì',
+  'table.question.basicLengthShort': 'Troppo corta',
+  'table.question.basicLengthLong': 'Troppo lunga',
+  'table.question.basicChange': 'Cosa cambieresti?',
+  'table.feedback.noQuestions':
+    'Per chiedere un parere ai giocatori alla fine, aggiungi le domande in Prepara il tavolo › Regole › Domande.',
   'table.feedback.title': 'Domande di fine partita',
   'table.feedback.who': 'Chi risponde',
   'table.feedback.missing': 'Mancano ancora: {names}.',

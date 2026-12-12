@@ -891,6 +891,30 @@ export default function SchemaPanel({
         >
           {t('table.question.add')}
         </button>
+        {questions.length === 0 && (
+          <button
+            title={t('table.question.basicHint')}
+            onClick={() =>
+              edit((d) => {
+                d.questions = [
+                  { text: t('table.question.basicFun'), kind: 'scale', min: 1, max: 5 },
+                  {
+                    text: t('table.question.basicLength'),
+                    kind: 'choice',
+                    options: [
+                      t('table.question.basicLengthOk'),
+                      t('table.question.basicLengthShort'),
+                      t('table.question.basicLengthLong')
+                    ]
+                  },
+                  { text: t('table.question.basicChange'), kind: 'text' }
+                ]
+              })
+            }
+          >
+            {t('table.question.basic')}
+          </button>
+        )}
       </div>
     </section>
   )
