@@ -5098,7 +5098,13 @@ export default function TableView({
       // (in orizzontale, col poco spazio in altezza, si prova a stare su una riga)
       const short = window.innerHeight < 500 && window.innerWidth > window.innerHeight
       const phone = window.innerWidth < 760 && !short
-      setBarStacked(phone || used + turn.offsetWidth + gap * n + 24 > room)
+      // il turno e quello che gli sta accanto (Fine partita), con i loro margini
+      let turnW = 0
+      for (const el of Array.from(turn.parentElement!.children) as HTMLElement[]) {
+        const cs = getComputedStyle(el)
+        turnW += el.offsetWidth + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight)
+      }
+      setBarStacked(phone || used + turnW + gap * n + 24 > room)
     }
     // si misura quando la barra o un suo pulsante cambiano misura, o cambia quello che contiene;
     // non a ogni disegno del tavolo: leggere le misure costringe il browser a ricalcolare tutta
@@ -5113,8 +5119,7 @@ export default function TableView({
       ro.disconnect()
       ro.observe(bar)
       for (const el of Array.from(bar.children)) ro.observe(el)
-      const turn = bar.querySelector('.table-bar-turn > *')
-      if (turn) ro.observe(turn)
+      for (const el of Array.from(bar.querySelectorAll('.table-bar-turn > *'))) ro.observe(el)
     }
     const mo = new MutationObserver(() => {
       watch()
