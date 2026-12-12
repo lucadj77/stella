@@ -13,6 +13,8 @@ export default function FeedbackDialog({
   answered,
   ending,
   later,
+  link,
+  contacts,
   onAnswer,
   onEnd,
   onClose
@@ -26,7 +28,11 @@ export default function FeedbackDialog({
   ending?: { all: { seat: number; name: string }[] }
   /** Aperto dalla finestra del playtest, a partita finita: niente invito a rispondere dopo */
   later?: boolean
-  onAnswer(seat: number, answers: FeedbackAnswer[]): void
+  /** Il link al questionario sul sito, per rispondere con calma; c'è se il tavolo ha un'email */
+  link?: string
+  /** Email o telefono lasciati da ogni posto, per ricevere il link più tardi */
+  contacts?: Map<number, string>
+  onAnswer(seat: number, answers: FeedbackAnswer[], contact?: string): void
   onEnd?(): void
   onClose(): void
 }): React.JSX.Element {
@@ -38,15 +44,18 @@ export default function FeedbackDialog({
   const [values, setValues] = useState<FeedbackAnswer[]>(() =>
     seat !== null && answered.has(seat) ? [...answered.get(seat)!] : questions.map(() => null)
   )
+  const [contact, setContact] = useState(() => (seat !== null && contacts?.get(seat)) || '')
+  const [copied, setCopied] = useState(false)
   const pick = (s: number): void => {
     setSeat(s)
     setValues(answered.has(s) ? [...answered.get(s)!] : questions.map(() => null))
+    setContact(contacts?.get(s) ?? '')
   }
   const set = (i: number, v: FeedbackAnswer): void =>
     setValues((prev) => prev.map((x, k) => (k === i ? v : x)))
   const send = (): void => {
     if (seat === null) return
-    onAnswer(seat, values)
+    onAnswer(seat, values, link && contact.trim() ? contact.trim().slice(0, 120) : undefined)
     // si passa al prossimo posto che non ha risposto; se non ce ne sono si resta qui
     const next = seats.find((s) => s.seat !== seat && !answered.has(s.seat))
     if (next) pick(next.seat)
@@ -122,6 +131,29 @@ export default function FeedbackDialog({
               </li>
             ))}
           </ol>
+        )}
+        {link && seat !== null && (
+          <div className="table-feedback-link">
+            <p className="muted small">{t('table.feedback.linkIntro')}</p>
+            <div className="table-feedback-link-row">
+              <input readOnly value={link} onFocus={(e) => e.target.select()} />
+              <button
+                onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}
+              >
+                {copied ? t('questionnaire.copied') : t('questionnaire.copyLink')}
+              </button>
+            </div>
+            <label className="table-feedback-contact">
+              {t('table.feedback.contact')}
+              <input
+                value={contact}
+                maxLength={120}
+                placeholder={t('table.feedback.contactPlaceholder')}
+                onChange={(e) => setContact(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
+              />
+            </label>
+          </div>
         )}
         {ending && (
           <p className="muted table-feedback-status">

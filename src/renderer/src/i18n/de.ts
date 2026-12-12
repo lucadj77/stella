@@ -4913,6 +4913,14 @@ export const de: Record<MessageKey, string> = {
   'table.feedback.title': 'Fragen zum Spielende',
   'table.feedback.optional':
     'Antworten ist freiwillig: Du kannst es überspringen oder später im Playtest-Fenster antworten (Playtests in der Seitenleiste).',
+  'table.question.mail': 'Antworten auch per E-Mail empfangen, mit einem Link',
+  'table.question.mailHint':
+    'Das Fragenformular zeigt einen Link zu einer Seite der Stella-Website: Wer später antworten will, öffnet ihn und schickt die Antworten an diese Adresse',
+  'table.feedback.linkIntro':
+    'Um später in Ruhe zu antworten: Kopiere diesen Link, oder hinterlass deine E-Mail oder Telefonnummer, und wer das Spiel entworfen hat, schickt ihn dir.',
+  'table.feedback.contact': 'E-Mail oder Telefon (freiwillig)',
+  'table.feedback.contactPlaceholder': 'name@beispiel.de oder +49 …',
+  'questionnaire.contacts': 'Spieler, die einen Kontakt hinterlassen haben:',
   'table.feedback.later': 'Später',
   'table.feedback.who': 'Wer antwortet',
   'table.feedback.missing': 'Es fehlen noch: {names}.',

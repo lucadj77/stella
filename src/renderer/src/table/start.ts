@@ -488,6 +488,8 @@ export interface GameLayout {
   rotation?: number
   /** Le domande di fine partita */
   questions?: TableQuestion[]
+  /** Dove arrivano le risposte date dopo, dal link */
+  answersEmail?: string
   /** Turni, round e fasi dello schema, e quanti giocatori */
   flow?: TableFlow
   players?: number
@@ -583,6 +585,7 @@ export function layoutTable(
     ...(schema.color ? { color: schema.color } : {}),
     ...(schema.rotation ? { rotation: schema.rotation } : {}),
     ...(schema.questions?.length ? { questions: schema.questions } : {}),
+    ...(schema.answersEmail ? { answersEmail: schema.answersEmail } : {}),
     ...(schema.flow ? { flow: schema.flow, players } : {}),
     ...(schema.automations?.length ? { automations: schema.automations } : {}),
     ...(schema.scores?.length ? { scores: schema.scores } : {}),

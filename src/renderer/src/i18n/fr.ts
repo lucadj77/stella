@@ -4921,6 +4921,14 @@ export const fr: Record<MessageKey, string> = {
   'table.feedback.title': 'Questions de fin de partie',
   'table.feedback.optional':
     'Répondre est facultatif : tu peux passer, ou répondre plus tard depuis la fenêtre du playtest (Playtests dans la barre latérale).',
+  'table.question.mail': 'Recevoir aussi les réponses par e-mail, avec un lien',
+  'table.question.mailHint':
+    "Le formulaire des questions affiche un lien vers une page du site de Stella : qui veut répondre plus tard l'ouvre et envoie les réponses à cette adresse",
+  'table.feedback.linkIntro':
+    "Pour répondre plus tard, à tête reposée : copiez ce lien, ou laissez votre e-mail ou votre téléphone et la personne qui a créé le jeu vous l'enverra.",
+  'table.feedback.contact': 'E-mail ou téléphone (facultatif)',
+  'table.feedback.contactPlaceholder': 'nom@exemple.fr ou +33 …',
+  'questionnaire.contacts': 'Joueurs qui ont laissé un contact :',
   'table.feedback.later': 'Plus tard',
   'table.feedback.who': 'Qui répond',
   'table.feedback.missing': 'Il manque encore : {names}.',

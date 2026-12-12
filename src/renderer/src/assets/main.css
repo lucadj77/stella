@@ -14404,3 +14404,29 @@ select.fill-mode {
   font-weight: 700;
   min-width: 28px;
 }
+.table-feedback-link {
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 8px;
+}
+.table-feedback-link-row {
+  display: flex;
+  gap: 6px;
+}
+.table-feedback-link-row input {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+.table-feedback-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.table-question-mail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}

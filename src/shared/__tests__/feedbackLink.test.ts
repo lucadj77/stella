@@ -46,3 +46,14 @@ describe('feedback link', () => {
     ])
   })
 })
+
+describe('answers line', () => {
+  it('reads and writes the email of the table', async () => {
+    const { tableFileSchema } = await import('../tableCheck')
+    const { schemaSource } = await import('../tableSchema')
+    const s = tableFileSchema('question "Q" text\nanswers "a@b.it"\n')
+    expect(s.answersEmail).toBe('a@b.it')
+    expect(schemaSource(s)).toContain('answers "a@b.it"')
+    expect(tableFileSchema('answers "nope"\n').answersEmail).toBeUndefined()
+  })
+})

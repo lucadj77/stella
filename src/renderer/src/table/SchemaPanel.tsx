@@ -760,6 +760,9 @@ export default function SchemaPanel({
   }
   /** Le domande di fine partita: una riga ciascuna, con il tipo di risposta */
   const questions = schema.questions ?? []
+  // le risposte per email: la casella si accende prima che ci sia un indirizzo valido da salvare
+  const [mailOn, setMailOn] = useState(false)
+  const answersMail = !!schema.answersEmail || mailOn
   const editQ = (i: number, f: (q: TableQuestion) => void): void =>
     edit((d) => {
       const q = d.questions?.[i]
@@ -916,6 +919,38 @@ export default function SchemaPanel({
           </button>
         )}
       </div>
+      {questions.length > 0 && (
+        <div className="table-question-mail">
+          <label title={t('table.question.mailHint')}>
+            <input
+              type="checkbox"
+              checked={answersMail}
+              onChange={(e) => {
+                setMailOn(e.target.checked)
+                if (!e.target.checked) edit((d) => delete d.answersEmail)
+                else {
+                  const known = localStorage.getItem('feedback.email') ?? ''
+                  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(known))
+                    edit((d) => (d.answersEmail = known))
+                }
+              }}
+            />
+            {t('table.question.mail')}
+          </label>
+          {answersMail && (
+            <Field
+              value={schema.answersEmail ?? ''}
+              placeholder={t('questionnaire.emailPlaceholder')}
+              onCommit={(v) => {
+                const mail = v.trim()
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return
+                localStorage.setItem('feedback.email', mail)
+                edit((d) => (d.answersEmail = mail))
+              }}
+            />
+          )}
+        </div>
+      )}
     </section>
   )
   const tablePart = (

@@ -242,6 +242,8 @@ export interface TableSchema {
   variants?: TableVariant[]
   /** Le domande di fine partita (`question "testo" scale|choice|text`), nell'ordine scritto */
   questions?: TableQuestion[]
+  /** Dove arrivano per email le risposte date dopo, con il link (`answers "nome@esempio.it"`) */
+  answersEmail?: string
 }
 
 /**
@@ -654,6 +656,11 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       if (!label || plain.length) return bad()
       auto = newAutomation(label)
       ;(out.automations ??= []).push(auto)
+      return
+    }
+    if (head === 'answers') {
+      if (!label || plain.length || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(label)) return bad()
+      out.answersEmail = label
       return
     }
     if (head === 'question') {
@@ -1438,6 +1445,7 @@ export function schemaSource(schema: TableSchema): string {
   if (schema.cardScores?.length)
     lines.push(...(schema.scores?.length ? [] : ['']), ...schema.cardScores.map(cardScoreLine))
   if (schema.questions?.length) lines.push('', ...schema.questions.map(questionLine))
+  if (schema.answersEmail) lines.push(`answers${quoted(schema.answersEmail)}`)
   for (const a of schema.automations ?? [])
     lines.push('', `automation${quoted(a.name)}`, ...a.lines.map((l) => `  ${l}`))
   for (const a of schema.areas) {

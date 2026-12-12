@@ -1798,9 +1798,9 @@ function App(): React.JSX.Element {
     )
     return true
   }
-  const [sendQuestions, setSendQuestions] = useState<Omit<QuestionnaireLink, 'to' | 'lang'> | null>(
-    null
-  )
+  const [sendQuestions, setSendQuestions] = useState<
+    (Omit<QuestionnaireLink, 'to' | 'lang'> & { to?: string; contacts: [string, string][] }) | null
+  >(null)
   const [pasteReplies, setPasteReplies] = useState(false)
   const openSendQuestions = async (name: string): Promise<void> => {
     if (!project) return
@@ -1816,7 +1816,17 @@ function App(): React.JSX.Element {
         setError(msg('playtest.noQuestions'))
         return
       }
-      setSendQuestions({ id: name, game: rec.game, table: rec.table ?? '', questions })
+      const file = project.tables?.find((x) => x.name === (rec.tableBase ?? rec.table))
+      const to = file ? tableFileSchema(file.text).answersEmail : undefined
+      setSendQuestions({
+        // l'inizio della partita: lo stesso codice del link mostrato al tavolo
+        id: rec.started,
+        game: rec.game,
+        table: rec.table ?? '',
+        questions,
+        ...(to ? { to } : {}),
+        contacts: Object.entries(rec.contacts ?? {}).map(([p, c]) => [rec.names[p] || p, c])
+      })
     } catch (e) {
       setError(messageFromError(e))
     }
@@ -1830,8 +1840,16 @@ function App(): React.JSX.Element {
     const added: { name: string; playtest: string }[] = []
     const missing: string[] = []
     const texts = new Map(logs.map((l) => [l.name, l.text]))
+    // il codice è l'inizio della partita (o, nei primi link, il nome del playtest)
+    const byStart = new Map(
+      logs.flatMap((l) => {
+        const started = tableRecordFromJsonl(l.text)?.started
+        return started ? [[started, l.name] as const] : []
+      })
+    )
     for (const r of replies) {
-      const log = texts.get(r.id)
+      const name = texts.has(r.id) ? r.id : byStart.get(r.id)
+      const log = name ? texts.get(name) : undefined
       const rec = log ? tableRecordFromJsonl(log) : null
       if (!log || !rec) {
         missing.push(r.id)
@@ -1841,9 +1859,9 @@ function App(): React.JSX.Element {
       const next = logWithAnswer(log, questions, r.name, r.values.slice(0, questions.length), [
         ...Object.keys(rec.colors ?? {})
       ])
-      if (await rewritePlaytest(r.id, next)) {
-        texts.set(r.id, next)
-        added.push({ name: r.name, playtest: r.id })
+      if (name && (await rewritePlaytest(name, next))) {
+        texts.set(name, next)
+        added.push({ name: r.name, playtest: name })
       }
     }
     return { added, missing }

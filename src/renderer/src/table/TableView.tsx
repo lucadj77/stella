@@ -1,3 +1,4 @@
+import { questionnaireUrl } from '../../../shared/feedbackLink'
 import { OverflowCheckContext, useBindContext } from '../render/assets'
 import { useCurrentVideos, useScreenVideos } from '../videoScreen'
 import VideoButton from '../components/VideoButton'
@@ -3429,6 +3430,28 @@ export default function TableView({
     for (const a of actions) if (a.type === 'feedback') m.set(a.seat, a.answers)
     return m
   }, [actions])
+  /** Email o telefono lasciati per ricevere il questionario più tardi, per posto */
+  const contactsBySeat = useMemo(() => {
+    const m = new Map<number, string>()
+    for (const a of actions)
+      if (a.type === 'feedback') {
+        if (a.contact) m.set(a.seat, a.contact)
+        else m.delete(a.seat)
+      }
+    return m
+  }, [actions])
+  // il link al questionario: legato all'inizio della partita, vale anche prima di «Fine test»
+  const questionsLink =
+    layout?.answersEmail && questions.length && actions[0]
+      ? questionnaireUrl({
+          id: actions[0].at,
+          game: project.file.name,
+          table: source ? sourceName(source) : '',
+          to: layout.answersEmail,
+          lang,
+          questions
+        })
+      : undefined
   /** null = chiuso; 'answer' = rispondere; 'end' = con «Fine test», prima del riassunto */
   const [feedbackOpen, setFeedbackOpen] = useState<null | 'answer' | 'end'>(null)
   /** L'host ha chiesto agli ospiti di rispondere (dopo «Fine test») */
@@ -3456,8 +3479,14 @@ export default function TableView({
     !askDismissed &&
     answerSeats.length > 0 &&
     !answeredBySeat.has(answerSeats[0].seat)
-  const answerFeedback = (k: number, answers: FeedbackAnswer[]): void => {
-    const body: TableActionBody = { type: 'feedback', id: '', seat: k, answers }
+  const answerFeedback = (k: number, answers: FeedbackAnswer[], contact?: string): void => {
+    const body: TableActionBody = {
+      type: 'feedback',
+      id: '',
+      seat: k,
+      answers,
+      ...(contact ? { contact } : {})
+    }
     if (guest) {
       guest.request({ kind: 'action', body })
       return
@@ -3479,6 +3508,8 @@ export default function TableView({
       questions={questions}
       seats={answerSeats}
       answered={answeredBySeat}
+      link={questionsLink}
+      contacts={contactsBySeat}
       ending={feedbackOpen === 'end' ? { all: humanSeats } : undefined}
       onAnswer={answerFeedback}
       onEnd={() => {
@@ -3632,6 +3663,13 @@ export default function TableView({
       ...(state.turn ? { rounds: state.turn.round } : {}),
       ...(start ? { played: playedCards(start, actions) } : {}),
       ...(breaks.length ? { breaks } : {}),
+      ...(contactsBySeat.size
+        ? {
+            contacts: Object.fromEntries(
+              [...contactsBySeat].sort((x, y) => x[0] - y[0]).map(([k, c]) => [seatName(k), c])
+            )
+          }
+        : {}),
       ...(questions.length && answeredBySeat.size
         ? {
             feedback: {

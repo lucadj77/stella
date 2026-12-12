@@ -788,6 +788,8 @@ export interface PlaytestRecord {
   rounds?: number
   /** Tavolo di Stella: per set, le righe (da 1) delle carte che i giocatori hanno mosso */
   played?: Record<string, number[]>
+  /** Chi vuole ricevere il questionario più tardi: giocatore → email o telefono */
+  contacts?: Record<string, string>
   /** Le pause di una partita salvata e ripresa più tardi: da quando a quando */
   breaks?: { from: string; to: string }[]
 }
@@ -921,6 +923,7 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     ...(r.rounds !== undefined ? { rounds: r.rounds } : {}),
     ...(r.played ? { played: r.played } : {}),
     ...(r.breaks?.length ? { breaks: r.breaks } : {}),
+    ...(r.contacts && Object.keys(r.contacts).length ? { contacts: r.contacts } : {}),
     ...(r.data ? { data: r.data } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
@@ -962,7 +965,12 @@ export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
     ...(typeof head.firstSeat === 'number' ? { firstSeat: head.firstSeat } : {}),
     ...(typeof head.rounds === 'number' ? { rounds: head.rounds } : {}),
     ...(head.played ? { played: head.played as Record<string, number[]> } : {}),
-    ...(Array.isArray(head.breaks) ? { breaks: head.breaks as { from: string; to: string }[] } : {})
+    ...(Array.isArray(head.breaks)
+      ? { breaks: head.breaks as { from: string; to: string }[] }
+      : {}),
+    ...(head.contacts && typeof head.contacts === 'object'
+      ? { contacts: head.contacts as Record<string, string> }
+      : {})
   }
 }
 
@@ -1089,6 +1097,15 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     L.push(`| ${T.total} | ${sc.totals.join(' | ')} |`, '')
   }
   if (r.feedback?.answers.length) L.push(...feedbackLines(r.feedback, T))
+  if (r.contacts && Object.keys(r.contacts).length)
+    L.push(
+      `## ${T.contacts}`,
+      '',
+      ...Object.entries(r.contacts).map(
+        ([p, c]) => `- ${escapeMd(r.names[p] || p)}: ${escapeMd(c)}`
+      ),
+      ''
+    )
   if (r.dataChanges) L.push(...changesMarkdown(r.dataChanges, lang))
   const notes = r.actions.filter((a) => a.action === 'note' || a.action === 'notebook')
   if (notes.length) {
@@ -1262,6 +1279,7 @@ const TEXT = {
     colNotes: 'Note',
     notes: 'Note',
     feedback: 'Domande di fine partita',
+    contacts: 'Contatti per il questionario',
     question: 'Domanda',
     mean: 'Media',
     kindNotebook: 'notebook',
@@ -1369,6 +1387,7 @@ const TEXT = {
     colNotes: 'Notes',
     notes: 'Notes',
     feedback: 'End-of-game questions',
+    contacts: 'Contacts for the questions',
     question: 'Question',
     mean: 'Mean',
     kindNotebook: 'notebook',

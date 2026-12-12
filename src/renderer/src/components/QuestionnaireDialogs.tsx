@@ -13,14 +13,26 @@ export function SendQuestionsDialog({
   link,
   onClose
 }: {
-  link: Omit<QuestionnaireLink, 'to' | 'lang'>
+  link: Omit<QuestionnaireLink, 'to' | 'lang'> & { to?: string; contacts?: [string, string][] }
   onClose(): void
 }): React.JSX.Element {
   const { t, lang } = useI18n()
-  const [email, setEmail] = useState(() => localStorage.getItem(EMAIL_KEY) ?? '')
+  const [email, setEmail] = useState(() => link.to ?? localStorage.getItem(EMAIL_KEY) ?? '')
+  const contacts = link.contacts ?? []
+  // i contatti che sono email vanno nella mail, in copia nascosta; i telefoni si leggono qui
+  const mails = contacts.map(([, c]) => c).filter(looksLikeEmail)
   const [copied, setCopied] = useState(false)
   const ok = looksLikeEmail(email)
-  const url = ok ? questionnaireUrl({ ...link, to: email.trim(), lang }) : ''
+  const url = ok
+    ? questionnaireUrl({
+        id: link.id,
+        game: link.game,
+        table: link.table,
+        questions: link.questions,
+        to: email.trim(),
+        lang
+      })
+    : ''
   const remember = (): void => {
     if (ok) localStorage.setItem(EMAIL_KEY, email.trim())
   }
@@ -34,7 +46,7 @@ export function SendQuestionsDialog({
     const subject = t('questionnaire.mailSubject', { game: link.game })
     const body = t('questionnaire.mailBody', { game: link.game, url })
     window.open(
-      `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+      `mailto:?${mails.length ? `bcc=${mails.map(encodeURIComponent).join(',')}&` : ''}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
       '_blank'
     )
   }
@@ -55,6 +67,18 @@ export function SendQuestionsDialog({
         />
       </label>
       <p className="muted">{t('questionnaire.privacy')}</p>
+      {contacts.length > 0 && (
+        <div className="questionnaire-contacts">
+          <p className="muted">{t('questionnaire.contacts')}</p>
+          <ul>
+            {contacts.map(([p, c]) => (
+              <li key={p}>
+                {p}: {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {ok && (
         <input
           className="questionnaire-url"

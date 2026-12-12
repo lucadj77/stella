@@ -4778,6 +4778,14 @@ export const en = {
   'table.feedback.title': 'End-of-game questions',
   'table.feedback.optional':
     'Answering is optional: you can skip it, or answer later from the playtest window (Playtests in the sidebar).',
+  'table.question.mail': 'Receive answers by email too, with a link',
+  'table.question.mailHint':
+    'The question form shows a link to a page of the Stella website: whoever wants to answer later opens it and sends the answers to this address',
+  'table.feedback.linkIntro':
+    'To answer later, at leisure: copy this link, or leave your email or phone and the game designer will send it to you.',
+  'table.feedback.contact': 'Email or phone (optional)',
+  'table.feedback.contactPlaceholder': 'name@example.com or +39 …',
+  'questionnaire.contacts': 'Players who left a contact:',
   'table.feedback.later': 'Later',
   'table.feedback.who': 'Who is answering',
   'table.feedback.missing': 'Still to answer: {names}.',

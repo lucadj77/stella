@@ -280,7 +280,7 @@ export type TableAction = ActionHead &
      * Le risposte di un posto alle domande di fine partita (`question` del tavolo), nell'ordine
      * delle domande; non cambia il tavolo. `id` vuoto
      */
-    | { type: 'feedback'; id: string; seat: number; answers: FeedbackAnswer[] }
+    | { type: 'feedback'; id: string; seat: number; answers: FeedbackAnswer[]; contact?: string }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
     | { type: 'write'; id: string; text: string }
     /** Un punteggio scritto a mano: `id` = `<etichetta>:<posto>`; null lo cancella */
