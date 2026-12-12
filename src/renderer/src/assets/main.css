@@ -13158,7 +13158,7 @@ button.wide {
 
 /* Prepara il tavolo: la modalità si riconosce dal colore della barra */
 /* i due ingressi principali del tavolo, ognuno col suo colore: Prepara come l'etichetta della
-   modalità, Gioca in rete verde */
+   modalità, Gioca in rete verde (più acceso quando la partita in rete è attiva) */
 .table-bar button.table-btn-prepare {
   background: #f3a23a;
   border-color: #d98a22;
@@ -13178,7 +13178,13 @@ button.wide {
   background: #36b07c;
 }
 .table-bar button.table-btn-net.active {
-  background: #1f7a52;
+  /* in rete: un verde più acceso, con un alone, che si nota da lontano */
+  background: #1fc47a;
+  border-color: #14a463;
+  box-shadow: 0 0 0 3px rgba(31, 196, 122, 0.35);
+}
+.table-bar button.table-btn-net.active:hover {
+  background: #2fd48a;
 }
 .table-piece-step {
   display: flex;
