@@ -14466,3 +14466,18 @@ select.fill-mode {
   margin: 0 10px;
   align-self: center;
 }
+
+/* finestra della variabile: un parametro con nome, il suo valore di prova e il pulsante per toglierlo */
+.variable-param > input:first-child {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.variable-param > input.variable-param-test {
+  flex: 0 1 80px;
+  width: 80px;
+}
+
+.variable-param > .field-error {
+  flex-basis: 100%;
+}

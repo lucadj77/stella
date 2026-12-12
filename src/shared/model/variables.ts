@@ -51,6 +51,11 @@ export interface TextVariable {
   text: string
   /** Testo nelle altre lingue del progetto (lingua → testo); mancante o vuoto vale `text` */
   texts?: Record<string, string>
+  /**
+   * Nomi dei parametri, in ordine: con ["dai", "ricevi"] il testo scrive {dai} e {ricevi} (e
+   * {dai|carta|carte}), e si richiama con {scambia:3:1} o {scambia:ricevi=1:dai=3}
+   */
+  params?: string[]
 }
 
 /** Colore con un nome, usabile in ogni proprietà colore */
@@ -87,9 +92,70 @@ export function emptyVariable(type: VariableType): Variable {
 }
 
 /** Nome valido: lettere, cifre, _ e -, senza spazi né caratteri del markup */
+/**
+ * Nel testo della variabile, il parametro `from` diventa `to`: {dai} → {offri},
+ * {dai|carta|carte} → {offri|carta|carte}, anche dentro le forme; `\{dai}` resta com'è
+ */
+export function renameParameter(text: string, from: string, to: string): string {
+  if (!text.includes(from)) return text
+  const inner = (s: string): string =>
+    s.replace(/(?<!\\)\{\s*([^{}|]+?)\s*\}/g, (m, n: string) => (n === from ? `{${to}}` : m))
+  return text.replace(
+    /(?<!\\)\{([^{}|:*\s]+)(\|(?:[^{}]|\{[^{}]*\})*)?\}/g,
+    (m, n: string, forms?: string) =>
+      n === from ? `{${to}${forms === undefined ? '' : inner(forms)}}` : m
+  )
+}
+
+/**
+ * Parametri rinominati tra due versioni di una variabile: stessa posizione, nome nuovo, e il nome
+ * vecchio non c'è più. Servono a cambiare i richiami {scambia:dai=3} nel resto del progetto.
+ */
+export function renamedParameters(
+  before: Variable | undefined,
+  after: Variable | undefined
+): [string, string][] {
+  const a = parameterNames(before)
+  const b = parameterNames(after)
+  if (!a.length || a.length !== b.length) return []
+  return a.flatMap((x, i): [string, string][] =>
+    x !== b[i] && !b.includes(x) && !a.includes(b[i]) ? [[x, b[i]]] : []
+  )
+}
+
 /** Il testo di una variabile aspetta parametri: contiene {1}, {2}... (anche {1|carta|carte}) */
-export const hasParameters = (text: string): boolean =>
-  /(?<!\\)\{\d+(\|(?:[^{}]|\{\d+\})*)?\}/.test(text)
+export const hasParameters = (text: string, params?: string[]): boolean =>
+  (params?.length ?? 0) > 0 || /(?<!\\)\{\d+(\|(?:[^{}]|\{\d+\})*)?\}/.test(text)
+
+/** Parametri con nome della variabile, senza vuoti né doppioni */
+export function parameterNames(v: Variable | undefined): string[] {
+  if (v?.type !== 'text' || !v.params) return []
+  return [...new Set(v.params.map((p) => p.trim()).filter(Boolean))]
+}
+
+/**
+ * Chiave nascosta tra i campi con i nomi dei parametri di una variabile, divisi da :. I campi
+ * passano di mano in mano (anche copiati), e con loro i nomi che servono a {scambia:dai=3}.
+ */
+export const PARAMS_KEY = (name: string): string => `\u0001params:${name}`
+
+/**
+ * Nel testo di una variabile, i parametri con nome diventano numeri: {dai} → {1},
+ * {dai|carta|carte} → {1|carta|carte}, anche dentro le forme. Il resto del testo non cambia.
+ */
+export function numberParameters(text: string, params: string[]): string {
+  if (!params.length) return text
+  const index = new Map(params.map((p, i) => [p, i + 1]))
+  const inner = (s: string): string =>
+    s.replace(/(?<!\\)\{([^{}|]+)\}/g, (m, n: string) =>
+      index.has(n.trim()) ? `{${index.get(n.trim())}}` : m
+    )
+  return text.replace(
+    /(?<!\\)\{([^{}|:*\s]+)(\|(?:[^{}]|\{[^{}]*\})*)?\}/g,
+    (m, n: string, forms?: string) =>
+      index.has(n) ? `{${index.get(n)}${forms === undefined ? '' : inner(forms)}}` : m
+  )
+}
 
 /** Un nome di sole cifre si confonderebbe con i parametri {1}, {2} delle variabili di testo */
 export const isValidVariableName = (name: string): boolean =>
@@ -106,11 +172,15 @@ export function variableFields(
   language?: string
 ): Record<string, string> {
   const out: Record<string, string> = {}
+  const names: Record<string, string> = {}
   if (!vars) return out
   // nella lingua chiesta, se la variabile ha la traduzione; altrimenti nella principale
   for (const [name, v] of Object.entries(vars)) {
-    if (v.type === 'text') out[name] = translation(v.texts, language) ?? v.text
-    else if (v.type === 'value') out[name] = translation(v.values, language) ?? v.value
+    if (v.type === 'text') {
+      const params = parameterNames(v)
+      out[name] = numberParameters(translation(v.texts, language) ?? v.text, params)
+      if (params.length) names[PARAMS_KEY(name)] = params.join(':')
+    } else if (v.type === 'value') out[name] = translation(v.values, language) ?? v.value
   }
   for (let i = 0; i < MAX_DEPTH; i++) {
     let changed = false
@@ -127,7 +197,7 @@ export function variableFields(
     }
     if (!changed) break
   }
-  return out
+  return Object.keys(names).length ? { ...out, ...names } : out
 }
 
 /** Tavolozza del progetto: nome → colore. Un nome può ridefinire un colore predefinito (red) */

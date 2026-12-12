@@ -27,6 +27,7 @@ import {
   parseImageAttrs,
   resolveColor,
   variableFields,
+  PARAMS_KEY,
   type Variables
 } from './variables'
 import {
@@ -379,7 +380,7 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
             out = {
               ...out,
               text: substituteFields(out.text, written, images, (name, n) =>
-                say(msg('bind.missingParameter', { layer: layer.name, name, n: String(n) }))
+                say(msg('bind.missingParameter', { layer: layer.name, name, n }))
               ),
               font: substituteFields(out.font, fields).trim()
             }
@@ -816,7 +817,7 @@ function withParameters(
   text: string,
   fields: Record<string, string>,
   images: Record<string, string>,
-  missing?: (name: string, n: number) => void
+  missing?: (name: string, param: string) => void
 ): string {
   const has = (name: string): boolean => Object.prototype.hasOwnProperty.call(fields, name)
   let out = text
@@ -824,11 +825,14 @@ function withParameters(
     const next = out.replace(PARAMETRIC, (m, name: string, rest?: string) => {
       // {raccogli} senza parametri: solo se il testo ne aspetta, per segnalarli
       if (!has(name) || (rest === undefined && !fields[name].match(PLACEHOLDER))) return m
-      const args =
-        rest === undefined ? [] : splitParameters(substituteFields(rest, fields, images, missing))
+      const names = fields[PARAMS_KEY(name)]?.split(':') ?? []
+      const args = placeArguments(
+        rest === undefined ? [] : splitParameters(substituteFields(rest, fields, images, missing)),
+        names
+      )
       return fields[name].replace(PLACEHOLDER, (_, n: string, forms?: string) => {
         const arg = args[Number(n) - 1]
-        if (arg === undefined) missing?.(name, Number(n))
+        if (arg === undefined) missing?.(name, names[Number(n) - 1] ?? n)
         if (forms === undefined) return arg ?? ''
         // la forma scelta può contenere i parametri: {1|una carta|{1} carte}
         return pluralForm(arg ?? '', forms).replace(
@@ -839,6 +843,30 @@ function withParameters(
     })
     if (next === out) break
     out = next
+  }
+  return out
+}
+
+/**
+ * Mette ogni argomento al suo posto: dai=3 va al parametro dai, ovunque sia scritto; gli argomenti
+ * senza nome riempiono in ordine i posti ancora liberi. Così {scambia:3:1},
+ * {scambia:dai=3:ricevi=1} e {scambia:ricevi=1:dai=3} sono la stessa cosa. Un nome che la
+ * variabile non ha lascia l'argomento com'è scritto, come uno senza nome.
+ */
+export function placeArguments(args: string[], names: string[]): (string | undefined)[] {
+  if (!names.length) return args
+  const out: (string | undefined)[] = []
+  const loose: string[] = []
+  for (const a of args) {
+    const m = a.match(/^([\p{L}\p{N}_-]+)\s*=(.*)$/su)
+    const at = m ? names.indexOf(m[1]) : -1
+    if (at >= 0) out[at] = m![2].trim()
+    else loose.push(a)
+  }
+  let i = 0
+  for (const a of loose) {
+    while (out[i] !== undefined) i++
+    out[i++] = a
   }
   return out
 }
@@ -875,7 +903,7 @@ export function substituteFields(
   text: string,
   fields: Record<string, string>,
   images: Record<string, string> = {},
-  missing?: (name: string, n: number) => void
+  missing?: (name: string, param: string) => void
 ): string {
   // il testo di un campo ({A} che richiama il livello A, {testo} di una variabile) può a sua
   // volta richiamare campi e variabili, anche con parametri ({pt:2}): si ripete, fino a cinque
@@ -895,7 +923,7 @@ function substituteOnce(
   text: string,
   fields: Record<string, string>,
   images: Record<string, string>,
-  missing?: (name: string, n: number) => void
+  missing?: (name: string, param: string) => void
 ): string {
   const has = (name: string): boolean => Object.prototype.hasOwnProperty.call(fields, name.trim())
   const image = (name: string): string | undefined =>

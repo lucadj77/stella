@@ -7,6 +7,8 @@ import {
   emptyVariable,
   hasParameters,
   isValidVariableName,
+  parameterNames,
+  renameParameter,
   palette,
   resolveColor,
   variableFields,
@@ -65,6 +67,8 @@ export default function VariableDialog({
   // si tiene il contenuto di ogni tipo, così cambiare tipo per prova non lo perde
   // parametri per l'anteprima di una variabile di testo con {1}, {2}: {raccogli:2}
   const [tryWith, setTryWith] = useState('2')
+  // valori di prova dei parametri con nome, per nome
+  const [tries, setTries] = useState<Record<string, string>>({})
   const [byType, setByType] = useState<Partial<Record<VariableType, Variable>>>({})
   const [picking, setPicking] = useState(false)
   const [pickingBg, setPickingBg] = useState(false)
@@ -96,8 +100,60 @@ export default function VariableDialog({
     out[name || '_'] = v
     return out
   }, [variables, initialName, name, v])
-  const parametric = v.type === 'text' && hasParameters(v.text)
-  const ref = parametric ? `{${name || '_'}:${tryWith}}` : `{${name || '_'}}`
+  const params = parameterNames(v)
+  const parametric = v.type === 'text' && hasParameters(v.text, params)
+  const call = params.length
+    ? params.map((p) => `${p}=${(tries[p] ?? '2').replace(/:/g, '\\:')}`).join(':')
+    : tryWith
+  const ref = parametric ? `{${name || '_'}:${call}}` : `{${name || '_'}}`
+  // {1}, {2} nel testo senza nomi: si possono convertire in parametri con nome
+  const numbered =
+    v.type === 'text' && !params.length
+      ? [...new Set([...v.text.matchAll(/(?<!\\)\{(\d+)[|}]/g)].map((m) => Number(m[1])))].sort(
+          (a, b) => a - b
+        )
+      : []
+
+  /** Testo e traduzioni con una modifica: rinomina o numerazione dei parametri */
+  const mapTexts = (f: (text: string) => string): void =>
+    setV((cur) =>
+      cur.type === 'text'
+        ? {
+            ...cur,
+            text: f(cur.text),
+            ...(cur.texts && {
+              texts: Object.fromEntries(Object.entries(cur.texts).map(([l, x]) => [l, f(x)]))
+            })
+          }
+        : cur
+    )
+  const setParams = (next: string[]): void =>
+    setV((cur) => (cur.type === 'text' ? { ...cur, params: next.length ? next : undefined } : cur))
+  /** Il parametro i prende un nome nuovo, e il testo lo segue */
+  const renameParam = (i: number, to: string): void => {
+    const from = params[i]
+    if (to === from || !isValidVariableName(to) || params.includes(to)) return
+    mapTexts((x) => renameParameter(x, from, to))
+    setParams(params.map((p, k) => (k === i ? to : p)))
+    setTries((tr) => ({ ...tr, [to]: tr[from] ?? '2' }))
+  }
+  const addParam = (): void => {
+    let n = params.length + 1
+    while (params.includes(`${t('variable.paramDefault')}${n}`)) n++
+    setParams([...params, `${t('variable.paramDefault')}${n}`])
+  }
+  /** {1}, {2} → {param1}, {param2}: poi si rinominano */
+  const nameNumbered = (): void => {
+    const max = numbered[numbered.length - 1]
+    const names = Array.from({ length: max }, (_, i) => `${t('variable.paramDefault')}${i + 1}`)
+    // {1}, {1|carta|carte} e il {1} dentro le forme
+    const back = (x: string): string =>
+      x.replace(/(?<!\\)\{(\d+)([|}])/g, (m, n: string, after: string) =>
+        Number(n) >= 1 && Number(n) <= max ? `{${names[Number(n) - 1]}${after}` : m
+      )
+    mapTexts(back)
+    setParams(names)
+  }
   const sample =
     v.type === 'color'
       ? `[${t('variable.sampleText')}]{color=${name || '_'}} [ 7 ]{bg=circle bg-color=${name || '_'} color=white}`
@@ -307,11 +363,39 @@ export default function VariableDialog({
               hint={t('variable.textHint')}
               value={v.text}
               multiline
-              markupFields={[]}
+              markupFields={params}
               onChange={(text) => setV({ ...v, text })}
             />
           )}
-          {parametric && (
+          {v.type === 'text' &&
+            params.map((p, i) => (
+              <ParameterRow
+                key={i}
+                first={i === 0}
+                name={p}
+                taken={params.filter((_, k) => k !== i)}
+                test={tries[p] ?? '2'}
+                onRename={(to) => renameParam(i, to)}
+                onTest={(x) => setTries((tr) => ({ ...tr, [p]: x }))}
+                onRemove={() => setParams(params.filter((_, k) => k !== i))}
+              />
+            ))}
+          {v.type === 'text' && (
+            <div className="field">
+              <span className="field-label">{params.length ? '' : t('variable.params')}</span>
+              <span className="field-control">
+                <button onClick={addParam} title={t('variable.addParamHint')}>
+                  {t('variable.addParam')}
+                </button>
+                {numbered.length > 0 && (
+                  <button onClick={nameNumbered} title={t('variable.nameNumberedHint')}>
+                    {t('variable.nameNumbered')}
+                  </button>
+                )}
+              </span>
+            </div>
+          )}
+          {parametric && !params.length && (
             <TextField
               label={t('variable.tryWith')}
               hint={t('variable.tryWithHint')}
@@ -324,7 +408,7 @@ export default function VariableDialog({
               label={t('variable.text')}
               value={v.texts}
               multiline
-              markupFields={[]}
+              markupFields={params}
               onChange={(texts) => setV({ ...v, texts })}
             />
           )}
@@ -394,8 +478,85 @@ export default function VariableDialog({
   )
 }
 
+/**
+ * Un parametro con nome: il nome (si applica uscendo dal campo o con Invio, se è valido e non
+ * doppio, e il testo lo segue), il valore per l'anteprima e il pulsante per toglierlo
+ */
+function ParameterRow({
+  first,
+  name,
+  taken,
+  test,
+  onRename,
+  onTest,
+  onRemove
+}: {
+  first: boolean
+  name: string
+  taken: string[]
+  test: string
+  onRename(to: string): void
+  onTest(v: string): void
+  onRemove(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [draft, setDraft] = useState<string | null>(null)
+  const value = draft ?? name
+  const error =
+    draft === null || draft === name
+      ? null
+      : !isValidVariableName(draft.trim())
+        ? t('variable.invalidParam')
+        : taken.includes(draft.trim())
+          ? t('variable.paramExists')
+          : null
+  const commit = (): void => {
+    if (draft !== null && !error) onRename(draft.trim())
+    setDraft(null)
+  }
+  return (
+    <div className="field" title={t('variable.paramHint', { param: name })}>
+      <span className="field-label">{first ? t('variable.params') : ''}</span>
+      <span className="field-control variable-param">
+        <input
+          className={error ? 'invalid' : undefined}
+          aria-label={t('variable.paramName')}
+          value={value}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commit()
+            if (e.key === 'Escape' && draft !== null) {
+              e.stopPropagation()
+              setDraft(null)
+            }
+          }}
+        />
+        <span className="muted small">{t('variable.paramTest')}</span>
+        <input
+          className="variable-param-test"
+          aria-label={t('variable.paramTest')}
+          value={test}
+          onChange={(e) => onTest(e.target.value)}
+        />
+        <button title={t('variable.removeParam')} onClick={onRemove}>
+          {t('variable.removeShort')}
+        </button>
+        {error && <span className="field-error">{error}</span>}
+      </span>
+    </div>
+  )
+}
+
 /** Nel file si scrivono solo i valori diversi dai default */
 function clean(v: Variable): Variable {
+  if (v.type === 'text') {
+    const params = parameterNames(v)
+    const out: Variable = { type: 'text', text: v.text }
+    if (v.texts) out.texts = v.texts
+    if (params.length) out.params = params
+    return out
+  }
   if (v.type !== 'image') return v
   const out: Variable = { type: 'image', src: v.src.trim() }
   if (v.tint) out.tint = v.tint

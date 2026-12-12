@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **Variables with named parameters.** In a text variable's window, **Add parameter** gives each parameter a name, written in the text between braces: `Give {give}, get {get}`. A card calls it with names, in any order, `{trade:give=3:get=1}` or `{trade:get=1:give=3}`, or in order as before, `{trade:3:1}`; plurals become `{give|coin|coins}`. Each parameter has its own try value for the preview, the suggestions offer the names still to give after `{trade:`, a missing parameter is reported by name, and renaming a parameter updates the calls across the project. Variables with `{1}`, `{2}` keep working, and **Give names to {1}, {2}…** converts them.
+
+### Italiano
+
+#### Migliorie
+
+- **Variabili con parametri con nome.** Nella finestra di una variabile di testo, **Aggiungi parametro** dà un nome a ogni parametro, che nel testo si scrive tra graffe: `Dai {dai}, ricevi {ricevi}`. Una carta la richiama con i nomi, in qualsiasi ordine, `{scambia:dai=3:ricevi=1}` o `{scambia:ricevi=1:dai=3}`, oppure in ordine come prima, `{scambia:3:1}`; il plurale diventa `{dai|moneta|monete}`. Ogni parametro ha il suo valore di prova per l'anteprima, i suggerimenti propongono dopo `{scambia:` i nomi ancora da dare, un parametro mancante è segnalato con il suo nome e rinominare un parametro aggiorna i richiami in tutto il progetto. Le variabili con `{1}`, `{2}` continuano a funzionare, e **Dai un nome a {1}, {2}…** le converte.
+
 ## 1.16.1
 
 ### English

@@ -175,3 +175,49 @@ describe('variabili di testo nei testi richiamati', () => {
     expect(bound.problems).toEqual([])
   })
 })
+
+describe('parametri con nome', () => {
+  const named: Variables = {
+    scambia: { type: 'text', text: 'Dai {dai}, ricevi {ricevi}', params: ['dai', 'ricevi'] },
+    pesca: {
+      type: 'text',
+      text: 'prendi {quante} {quante|una carta|{quante} carte|niente}',
+      params: ['quante']
+    },
+    // un campo o una variabile con lo stesso nome non conta: nel testo vince il parametro
+    dai: { type: 'value', value: 'NO' },
+    doppio: { type: 'text', text: '{scambia:ricevi={n}:dai=1}', params: ['n'] }
+  }
+  const f = { ...variableFields(named), forza: '3' }
+
+  it('in ordine o per nome, in qualsiasi ordine, è la stessa cosa', () => {
+    expect(substituteFields('{scambia:1:2}', f)).toBe('Dai 1, ricevi 2')
+    expect(substituteFields('{scambia:dai=1:ricevi=2}', f)).toBe('Dai 1, ricevi 2')
+    expect(substituteFields('{scambia:ricevi=2:dai=1}', f)).toBe('Dai 1, ricevi 2')
+    expect(substituteFields('{scambia: ricevi = 2 : dai=1}', f)).toBe('Dai 1, ricevi 2')
+  })
+
+  it('gli argomenti senza nome riempiono i posti liberi in ordine', () => {
+    expect(substituteFields('{scambia:ricevi=2:1}', f)).toBe('Dai 1, ricevi 2')
+  })
+
+  it('il plurale e un campo come argomento', () => {
+    expect(substituteFields('{pesca:quante=1}', f)).toBe('prendi 1 una carta')
+    expect(substituteFields('{pesca:quante={forza}}', f)).toBe('prendi 3 3 carte')
+    expect(substituteFields('{pesca:0}', f)).toBe('prendi 0 niente')
+  })
+
+  it('richiama altre variabili con nome', () => {
+    expect(substituteFields('{doppio:n=5}', f)).toBe('Dai 1, ricevi 5')
+  })
+
+  it('un nome che la variabile non ha è un argomento come un altro', () => {
+    expect(substituteFields('{pesca:x=1}', f)).toBe('prendi x=1 x=1 carte')
+  })
+
+  it('segnala il parametro mancante con il suo nome', () => {
+    const missing: string[] = []
+    substituteFields('{scambia:dai=1}', f, {}, (n, p) => missing.push(`${n}.${p}`))
+    expect(missing).toEqual(['scambia.ricevi'])
+  })
+})
