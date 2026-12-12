@@ -5946,19 +5946,16 @@ export const de: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Sende diesen Link an die anderen Spieler: Er funktioniert von überall, bis du die Partie beendest.',
   'table.phone.table': 'Tisch',
-  'table.hand.tapToPlay': 'Tippe auf den Tisch, wohin die gewählte Karte soll',
-  'table.hand.clickToPlay': 'Klicke auf den Tisch, wo die gewählten Karten hin sollen',
+  'table.hand.tapToPlay': 'Tippe zweimal auf den Tisch, wo die gewählte Karte hin soll',
+  'table.hand.clickToPlay': 'Doppelklicke auf den Tisch, wo die gewählten Karten hin sollen',
   'table.hand.multi': 'Mehrere per Klick wählen',
   'table.hand.multiHint':
     'Ein Klick fügt eine Karte der Auswahl hinzu oder nimmt sie heraus, ohne ⌘ oder Strg zu halten',
-  'table.hand.tapPlay': 'Mit einem Klick auf den Tisch spielen',
-  'table.hand.tapPlayHint':
-    'Die gewählten Handkarten landen dort, wo du auf eine freie Stelle des Tisches klickst, wie mit dem Finger am Handy',
-  'table.hand.tapToTake': 'Tippe auf die Hand, um die gewählten Karten zu nehmen',
+  'table.hand.tapToTake':
+    'Tippe zweimal auf den Tisch, um die gewählten Teile dorthin zu bewegen, oder auf die Hand, um die Karten zu nehmen',
+  'table.hand.clickToTake':
+    'Doppelklicke auf den Tisch, um die gewählten Teile dorthin zu bewegen, oder auf die Hand, um die Karten zu nehmen',
   'table.hand.play': 'Auf dem Tisch spielen',
-  'table.tapMove': 'Zum Bewegen tippen',
-  'table.tapMoveHint':
-    'An: Sind Teile gewählt, bewegt ein Klick oder Tipp auf eine leere Stelle des Tisches sie dorthin; ein Tipp auf die Hand nimmt die gewählten Karten. Bleibt an, bis du es ausschaltest.',
   'table.mobileSide': 'Fenster',
   'table.flow.subject.players': 'Spieler',
   'table.flow.subject.count': 'Karten in',

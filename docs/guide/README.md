@@ -1461,9 +1461,11 @@ Those who open the link write their name, choose a free seat among the colors st
 
 The table adapts to the size of the window. On a narrow window the less used buttons show only their icon and the side panel opens with **Panel**; on a phone held upright the bottom bar switches between the table, the moves, the notes, the scores and the areas, and held sideways the hand is a column on the side.
 
-With a finger, drag moves the pieces, one finger on the empty table moves the view and two fingers zoom. Tapping a card of the hand and then a point of the table plays it there. Holding a piece and letting go without moving it opens its menu. **Tap to move**, in that menu, turns on the same way of moving on the table too: tap a piece, then tap where it goes (a deck gives only its top card; tap the chosen piece again to let it go).
+With a finger, drag moves the pieces, one finger on the empty table moves the view and two fingers zoom. Holding a piece and letting go without moving it opens its menu.
 
-In the hand bar, **Choose several with a click** makes a click add a card to the chosen ones or take it away, without holding ⌘ or Ctrl; **Play with a click on the table** puts the chosen cards of the hand where you click on an empty spot of the table, as with a finger. Both boxes are remembered.
+To move without dragging, choose a card of the hand or one or more pieces of the table, then double-click (with a finger, double-tap) an empty spot of the table: they go there. A deck gives only its top card. A double click on the hand brings the chosen table cards into it. While something is chosen, the hand bar reminds you with a hint.
+
+In the hand bar, **Choose several with a click** makes a click add a card to the chosen ones or take it away, without holding ⌘ or Ctrl. The box is remembered.
 
 ### 13.10 Bots
 

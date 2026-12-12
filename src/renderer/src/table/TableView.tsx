@@ -258,6 +258,8 @@ const HOLD_MS = 1000
 const HOLD_SLOP = 4
 /** Col dito: quanto tenere premuto un pezzo perché, lasciandolo, si apra il suo menu (ms) */
 const LONG_PRESS_MS = 500
+/** Due clic (o tocchi) sul tavolo vuoto entro questo tempo: doppio clic, che sposta lì la scelta */
+const DOUBLE_MS = 350
 /** Quanto scorre la vista a ogni pressione di W A S D o delle frecce, in pixel */
 const PAN_STEP = 60
 /** Altezza delle carte nella mano, in pixel */
@@ -4035,9 +4037,10 @@ export default function TableView({
       const b = Math.max(band.y0, band.y1)
       // un clic sul vuoto toglie la scelta
       if (r - l < 3 && b - t0 < 3) {
-        // con Tocca e posa, le carte scelte sul tavolo vengono nella mano, in quel punto
+        // doppio clic: le carte scelte sul tavolo vengono nella mano, in quel punto
         const cards = tapMovable().filter((p) => p.kind === 'card')
         if (cards.length && hand && !add) {
+          if (!doubleEmpty(x0, y0)) return
           let index = handIndex(x0, y0)
           for (const c of cards) act({ type: 'stow', id: c.id, zone: hand.zone, index: index++ })
           setSelected([])
@@ -4245,15 +4248,6 @@ export default function TableView({
     setSelected([onto ? onto.id : p.id])
   }
   const startFromHand = (e: React.PointerEvent, p: TablePiece): void => {
-    // con Tocca e posa e delle carte scelte sul tavolo, un tocco sulla mano le prende, prima di questa
-    const taking = tapMovable().filter((q) => q.kind === 'card')
-    if (taking.length && hand && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      e.preventDefault()
-      let index = handCards.findIndex((c) => c.id === p.id)
-      for (const c of taking) act({ type: 'stow', id: c.id, zone: hand.zone, index: index++ })
-      setSelected([])
-      return
-    }
     const group = handGroup(p)
     dragOut(
       e,
@@ -4546,26 +4540,40 @@ export default function TableView({
   }, [])
   /** Mano, opzioni: un clic aggiunge o toglie una carta dalla scelta (senza ⌘/Ctrl) */
   const [handMulti, setHandMulti] = useState(() => localStorage.getItem('stella.handMulti') === '1')
-  /** Mano, opzioni: le carte scelte si posano con un clic sul tavolo, come col dito */
-  const [handTapPlay, setHandTapPlay] = useState(
-    () => localStorage.getItem('stella.handTapPlay') === '1'
-  )
   useEffect(() => localStorage.setItem('stella.handMulti', handMulti ? '1' : '0'), [handMulti])
-  useEffect(
-    () => localStorage.setItem('stella.handTapPlay', handTapPlay ? '1' : '0'),
-    [handTapPlay]
-  )
-  const armedCard =
-    touching || handTapPlay ? handCards.find((c) => selected.includes(c.id)) : undefined
-  /** Tocca e posa sul tavolo (opzione): un clic o un tocco sul vuoto sposta lì i pezzi scelti */
-  const [tapMove, setTapMove] = useState(() => localStorage.getItem('stella.tableTapMove') === '1')
-  useEffect(() => localStorage.setItem('stella.tableTapMove', tapMove ? '1' : '0'), [tapMove])
+  /** La carta della mano scelta: un doppio clic (o doppio tocco) sul tavolo la posa lì */
+  const armedCard = observer ? undefined : handCards.find((c) => selected.includes(c.id))
+  /** L'ultimo clic sul tavolo vuoto, per riconoscere il doppio clic (o doppio tocco) che sposta */
+  const lastEmpty = useRef<{ x: number; y: number; t: number } | null>(null)
+  const deselectLater = useRef<number | undefined>(undefined)
+  /** Doppio clic sul vuoto? Altrimenti lo ricorda come primo */
+  const doubleEmpty = (x: number, y: number): boolean => {
+    const l = lastEmpty.current
+    const now = Date.now()
+    if (l && now - l.t < DOUBLE_MS && Math.hypot(x - l.x, y - l.y) < 24) {
+      lastEmpty.current = null
+      return true
+    }
+    lastEmpty.current = { x, y, t: now }
+    return false
+  }
+  /** Doppio clic sul vuoto: le carte scelte della mano o i pezzi scelti del tavolo vanno lì */
+  const moveChosenHere = (at: { x: number; y: number }): boolean => {
+    if (observer || !state) return false
+    const fromHand = handCards.find((c) => selected.includes(c.id))
+    if (fromHand) {
+      playFromHand(fromHand, at)
+      return true
+    }
+    const ps = state.pieces.filter((p) => selected.includes(p.id) && !p.zone && !p.locked)
+    if (!ps.length) return false
+    moveChosenTo(ps, at)
+    return true
+  }
   const tapStart = useRef<{ x: number; y: number } | null>(null)
-  /** Con Tocca e posa, il pezzo toccato era già il solo scelto: un tocco senza trascinare lo lascia */
-  const chosenBefore = useRef(false)
-  /** I pezzi scelti sul tavolo che si possono spostare */
+  /** I pezzi scelti sul tavolo che si possono spostare (doppio clic sul vuoto o sulla mano) */
   const tapMovable = (): TablePiece[] =>
-    tapMove && state && !observer
+    state && !observer
       ? state.pieces.filter((p) => selected.includes(p.id) && !p.zone && !p.locked)
       : []
   /** Sposta i pezzi scelti in quel punto: l'ultimo scelto ci va, gli altri lo seguono */
@@ -4638,7 +4646,9 @@ export default function TableView({
     }
     if (!el) {
       // tocca e posa: la scelta resta finché non si vede se è un clic (sposta) o un riquadro
-      const keep = !add && (tapMovable().length > 0 || (handTapPlay && !!armedCard && !observer))
+      // la scelta resta finché non si vede se è un clic, un doppio clic (sposta) o un riquadro
+      window.clearTimeout(deselectLater.current)
+      const keep = !add && selected.length > 0 && !observer
       tapStart.current = keep ? { x: e.clientX, y: e.clientY } : null
       if (!add && !keep) setSelected([])
       setGesture({
@@ -4654,7 +4664,6 @@ export default function TableView({
     const id = el.getAttribute('data-piece')!
     const p = pieceById(state, id)
     if (!p) return
-    chosenBefore.current = tapMove && !add && selected.length === 1 && selected[0] === id
     if (add) {
       setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))
       return
@@ -4677,7 +4686,6 @@ export default function TableView({
       // tutta la pila (come con Alt)
       window.clearTimeout(holdTimer.current)
       holdTimer.current = window.setTimeout(() => {
-        chosenBefore.current = false
         setGesture((g) => (g?.kind === 'drag' && g.pending ? { ...g, pending: undefined } : g))
         setSelected([id])
       }, HOLD_MS)
@@ -4799,10 +4807,8 @@ export default function TableView({
   const onPointerUp = (e: React.PointerEvent): void => {
     window.clearTimeout(holdTimer.current)
     if (gesture?.kind === 'drag' && gesture.pending) {
-      // clic veloce senza trascinare: si sceglie la pila, senza prendere niente (o la si lascia,
-      // con Tocca e posa, se era già scelta)
-      setSelected(chosenBefore.current ? [] : [gesture.id])
-      chosenBefore.current = false
+      // clic veloce senza trascinare: si sceglie la pila, senza prendere niente
+      setSelected([gesture.id])
       setGesture(null)
       return
     }
@@ -4864,9 +4870,6 @@ export default function TableView({
           dx: gesture.x - p.x,
           dy: gesture.y - p.y
         })
-    } else if (gesture?.kind === 'drag' && !gesture.moved && chosenBefore.current) {
-      // Tocca e posa: un tocco sul pezzo già scelto lo lascia
-      setSelected([])
     } else if (gesture?.kind === 'drag' && gesture.ids.length > 1) {
       // un clic senza trascinare su un oggetto della selezione sceglie lui solo
       setSelected([gesture.id])
@@ -4883,27 +4886,20 @@ export default function TableView({
       gesture?.kind === 'pan' &&
       e.pointerType === 'touch' &&
       Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 10 &&
-      armedCard &&
-      !observer
+      doubleEmpty(e.clientX, e.clientY)
     ) {
-      // col dito: una carta della mano scelta prima si posa dove si tocca il tavolo
-      playFromHand(armedCard, toTable(e.clientX, e.clientY))
-    } else if (
-      gesture?.kind === 'pan' &&
-      e.pointerType === 'touch' &&
-      Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 10 &&
-      tapMovable().length
-    ) {
-      moveChosenTo(tapMovable(), toTable(e.clientX, e.clientY))
+      // col dito: doppio tocco sul vuoto sposta lì i pezzi scelti
+      moveChosenHere(toTable(e.clientX, e.clientY))
     } else if (
       gesture?.kind === 'box' &&
       tapStart.current &&
       Math.hypot(e.clientX - tapStart.current.x, e.clientY - tapStart.current.y) < 6
     ) {
       tapStart.current = null
-      if (handTapPlay && armedCard && !observer)
-        playFromHand(armedCard, toTable(e.clientX, e.clientY))
-      else moveChosenTo(tapMovable(), toTable(e.clientX, e.clientY))
+      const at = toTable(e.clientX, e.clientY)
+      if (doubleEmpty(e.clientX, e.clientY)) moveChosenHere(at)
+      // un clic solo sul vuoto toglie la scelta, ma dopo: potrebbe arrivare il secondo clic
+      else deselectLater.current = window.setTimeout(() => setSelected([]), DOUBLE_MS)
     } else if (gesture?.kind === 'box' && state) {
       const x0 = Math.min(gesture.sx, gesture.x)
       const x1 = Math.max(gesture.sx, gesture.x)
@@ -6839,16 +6835,6 @@ export default function TableView({
                   </button>
                 </>
               )}
-              {!chosenInHand && (
-                <label className="table-players" title={t('table.tapMoveHint')}>
-                  <input
-                    type="checkbox"
-                    checked={tapMove}
-                    onChange={(e) => setTapMove(e.target.checked)}
-                  />
-                  {t('table.tapMove')}
-                </label>
-              )}
               {/* carte della mano: si posano al centro del tavolo che si vede */}
               {chosenInHand && (
                 <button onClick={() => playFromHand(chosen[0], { x: view.cx, y: view.cy })}>
@@ -8757,8 +8743,8 @@ export default function TableView({
                   aria-label={hand.name}
                   ref={handRef}
                   onPointerDown={(e) => {
-                    // Tocca e posa: un tocco sul bordo della mano (fuori da carte e pulsanti) prende
-                    // le carte scelte sul tavolo, in fondo
+                    // doppio clic sul bordo della mano (fuori da carte e pulsanti): le carte scelte
+                    // sul tavolo vengono in fondo alla mano
                     const el = e.target as Element
                     if (
                       el.closest(
@@ -8768,6 +8754,7 @@ export default function TableView({
                       return
                     const cards = tapMovable().filter((q) => q.kind === 'card')
                     if (!cards.length || e.metaKey || e.ctrlKey) return
+                    if (!doubleEmpty(e.clientX, e.clientY)) return
                     for (const c of cards) act({ type: 'stow', id: c.id, zone: hand.zone })
                     setSelected([])
                   }}
@@ -8808,13 +8795,7 @@ export default function TableView({
                         }
                         data-hand-tab={h.zone}
                         aria-pressed={h === hand}
-                        onClick={() => {
-                          // con Tocca e posa, le carte scelte sul tavolo vanno in questa mano
-                          const cards = tapMovable().filter((p) => p.kind === 'card')
-                          for (const c of cards) act({ type: 'stow', id: c.id, zone: h.zone })
-                          if (cards.length) setSelected([])
-                          setHandTab(i)
-                        }}
+                        onClick={() => setHandTab(i)}
                       >
                         {h.name} ({state?.pieces.filter((p) => p.zone === h.zone).length ?? 0})
                       </button>
@@ -8878,14 +8859,6 @@ export default function TableView({
                           />
                           {t('table.hand.multi')}
                         </label>
-                        <label title={t('table.hand.tapPlayHint')}>
-                          <input
-                            type="checkbox"
-                            checked={handTapPlay}
-                            onChange={(e) => setHandTapPlay(e.target.checked)}
-                          />
-                          {t('table.hand.tapPlay')}
-                        </label>
                       </span>
                     )}
                     {armedCard && (
@@ -8893,8 +8866,10 @@ export default function TableView({
                         {t(touching ? 'table.hand.tapToPlay' : 'table.hand.clickToPlay')}
                       </span>
                     )}
-                    {!armedCard && tapMovable().some((p) => p.kind === 'card') && (
-                      <span className="table-hand-hint">{t('table.hand.tapToTake')}</span>
+                    {!armedCard && tapMovable().length > 0 && (
+                      <span className="table-hand-hint">
+                        {t(touching ? 'table.hand.tapToTake' : 'table.hand.clickToTake')}
+                      </span>
                     )}
                     {players > 1 && player === null && (
                       <label className="table-seat">

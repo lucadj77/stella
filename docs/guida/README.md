@@ -1461,9 +1461,11 @@ Chi apre il link scrive il suo nome, sceglie un posto libero tra i colori ancora
 
 Il tavolo si adatta alla grandezza della finestra. Su una finestra stretta i pulsanti meno usati mostrano solo l'icona e il pannello laterale si apre con **Pannello**; su un telefono in verticale la barra in basso passa tra tavolo, mosse, note, punteggi e aree, e in orizzontale la mano è una colonna di lato.
 
-Col dito, trascinare sposta i pezzi, un dito sul tavolo vuoto sposta la vista e due dita ingrandiscono. Toccare una carta della mano e poi un punto del tavolo la posa lì. Tenere premuto un pezzo e lasciarlo senza muoverlo apre il suo menu. **Tocca e posa**, in quel menu, accende lo stesso modo di spostare anche sul tavolo: tocca un pezzo, poi tocca dove va (un mazzo dà solo la carta in cima; tocca di nuovo il pezzo scelto per lasciarlo).
+Col dito, trascinare sposta i pezzi, un dito sul tavolo vuoto sposta la vista e due dita ingrandiscono. Tenere premuto un pezzo e lasciarlo senza muoverlo apre il suo menu.
 
-Nella barra della mano, **Scegli più carte con un clic** fa aggiungere o togliere una carta alla scelta con un clic, senza tenere premuto ⌘ o Ctrl; **Gioca con un clic sul tavolo** fa posare le carte scelte della mano dove clicchi su un punto vuoto del tavolo, come col dito. Le due caselle si ricordano.
+Per spostare senza trascinare, scegli una carta della mano o uno o più pezzi del tavolo, poi fai doppio clic (col dito, doppio tocco) su un punto vuoto del tavolo: vanno lì. Da un mazzo arriva solo la carta in cima. Un doppio clic sulla mano, invece, ci porta le carte scelte sul tavolo. Quando hai qualcosa di scelto, la barra della mano lo ricorda con un suggerimento.
+
+Nella barra della mano, **Scegli più carte con un clic** fa aggiungere o togliere una carta alla scelta con un clic, senza tenere premuto ⌘ o Ctrl. La casella si ricorda.
 
 ### 13.10 I bot
 

@@ -5957,19 +5957,16 @@ export const fr: Record<MessageKey, string> = {
   'table.net.linksInternet':
     "Envoyez ce lien aux autres joueurs : il fonctionne de partout, jusqu'à ce que vous arrêtiez la partie.",
   'table.phone.table': 'Table',
-  'table.hand.tapToPlay': 'Touchez la table où poser la carte choisie',
-  'table.hand.clickToPlay': 'Cliquez sur la table là où poser les cartes choisies',
+  'table.hand.tapToPlay': 'Touchez deux fois la table là où poser la carte choisie',
+  'table.hand.clickToPlay': 'Double-cliquez sur la table là où poser les cartes choisies',
   'table.hand.multi': 'Choisir plusieurs en un clic',
   'table.hand.multiHint':
     'Un clic ajoute une carte aux cartes choisies ou la retire, sans maintenir ⌘ ou Ctrl',
-  'table.hand.tapPlay': 'Jouer en cliquant sur la table',
-  'table.hand.tapPlayHint':
-    'Les cartes choisies de la main vont là où vous cliquez sur un endroit vide de la table, comme avec le doigt sur un téléphone',
-  'table.hand.tapToTake': 'Touchez la main pour prendre les cartes choisies',
+  'table.hand.tapToTake':
+    'Touchez deux fois la table pour y déplacer les pièces choisies, ou la main pour prendre les cartes',
+  'table.hand.clickToTake':
+    'Double-cliquez sur la table pour y déplacer les pièces choisies, ou sur la main pour prendre les cartes',
   'table.hand.play': 'Jouer sur la table',
-  'table.tapMove': 'Toucher pour déplacer',
-  'table.tapMoveHint':
-    "Activé : avec des pièces choisies, un clic ou un toucher sur un endroit vide de la table les y déplace ; un toucher sur la main prend les cartes choisies. Reste activé jusqu'à ce que vous le désactiviez.",
   'table.mobileSide': 'Panneau',
   'table.flow.subject.players': 'joueurs',
   'table.flow.subject.count': 'cartes dans',

@@ -5867,19 +5867,16 @@ export const it: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Manda questo link agli altri giocatori: funziona da ovunque, finché non chiudi la partita.',
   'table.phone.table': 'Tavolo',
-  'table.hand.tapToPlay': 'Tocca il tavolo dove posare la carta scelta',
-  'table.hand.clickToPlay': 'Clicca sul tavolo dove posare le carte scelte',
+  'table.hand.tapToPlay': 'Tocca due volte il tavolo dove posare la carta scelta',
+  'table.hand.clickToPlay': 'Doppio clic sul tavolo dove posare le carte scelte',
   'table.hand.multi': 'Scegli più carte con un clic',
   'table.hand.multiHint':
     'Un clic aggiunge una carta a quelle scelte o la toglie, senza tenere premuto ⌘ o Ctrl',
-  'table.hand.tapPlay': 'Gioca con un clic sul tavolo',
-  'table.hand.tapPlayHint':
-    'Le carte scelte della mano vanno dove clicchi su un punto vuoto del tavolo, come col dito sul telefono',
-  'table.hand.tapToTake': 'Tocca la mano per prendere le carte scelte',
+  'table.hand.tapToTake':
+    'Tocca due volte il tavolo per spostare lì i pezzi scelti, o la mano per prendere le carte',
+  'table.hand.clickToTake':
+    'Doppio clic sul tavolo per spostare lì i pezzi scelti, o sulla mano per prendere le carte',
   'table.hand.play': 'Posa sul tavolo',
-  'table.tapMove': 'Tocca e posa',
-  'table.tapMoveHint':
-    'Attiva: con dei pezzi scelti, un clic o un tocco su un punto vuoto del tavolo li sposta lì; un tocco sulla mano prende le carte scelte. Resta attiva finché non la spegni.',
   'table.mobileSide': 'Pannello',
   'table.flow.subject.players': 'giocatori',
   'table.flow.subject.count': 'carte in',
