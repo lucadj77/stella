@@ -4886,9 +4886,8 @@ export const es: Record<MessageKey, string> = {
   'table.feedback.who': 'Quién responde',
   'table.feedback.missing': 'Faltan todavía: {names}.',
   'table.feedback.allAnswered': 'Han respondido todos.',
-  'table.feedback.end': 'Crear resumen de la prueba',
-  'table.feedback.endHint':
-    'Termina la partida y escribe el resumen con las respuestas dadas hasta ahora; quien aún no respondió puede hacerlo después',
+  'table.feedback.summaryLive':
+    'El resumen ya está escrito y se actualiza solo con cada respuesta.',
   'table.feedback.update': 'Actualizar las respuestas',
   'table.feedback.send': 'Enviar las respuestas',
   'table.feedback.button': 'Preguntas',
@@ -6134,6 +6133,13 @@ export const es: Record<MessageKey, string> = {
   'table.game.badFile': 'esto no es una partida guardada de la mesa',
   'table.game.current': 'Partida: {name}',
   'table.endTest': 'Fin de partida…',
+  'table.blocksOff': 'Desactivar los bloqueos de las automatizaciones',
+  'table.blocksOn': 'Reactivar los bloqueos de las automatizaciones',
+  'table.blocksHint':
+    'Las automatizaciones con block dejan de comprobar si se puede pasar el turno, solo en esta partida. Las demás automatizaciones siguen funcionando.',
+  'table.blocksOffNotice':
+    'Bloqueos de las automatizaciones desactivados: el turno siempre se puede pasar',
+  'table.blocksOnNotice': 'Bloqueos de las automatizaciones reactivados',
   'table.endTestShort': 'Fin de partida',
   'table.endTestHint':
     'Escribe el resumen y el registro completo de esta partida en playtest/, como una grabación en Tabletop Simulator; puedes volver a pulsarlo más tarde para reescribirlos',

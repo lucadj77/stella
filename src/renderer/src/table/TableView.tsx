@@ -1348,6 +1348,10 @@ export default function TableView({
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
    */
   const runTurn = (body: TableActionBody): Promise<void> => runChain(body, null)
+  /** Menu Partita: i controlli di blocco delle automazioni spenti per questa partita */
+  const [blocksOff, setBlocksOff] = useState(false)
+  const blocksOffRef = useRef(false)
+  blocksOffRef.current = blocksOff
   /**
    * Una mossa dei turni o la pressione di un pulsante, con le automazioni che fanno scattare: tutto
    * in un colpo solo nel log
@@ -1395,6 +1399,7 @@ export default function TableView({
       body &&
       st.flow &&
       world &&
+      !blocksOffRef.current &&
       !(body.type === 'turn' && (body.op === 'set' || body.op === 'finish'))
     ) {
       const next = applyAction(st, { ...body, n: 0, at, by } as TableAction)
@@ -1452,7 +1457,7 @@ export default function TableView({
         for (let i = 0; i < run.steps.length; i++) {
           const b = run.steps[i]
           const next = applyAction(s2, { ...b, n: 0, at: '', by: '' } as TableAction)
-          if (b.type === 'turn') {
+          if (b.type === 'turn' && !blocksOffRef.current) {
             const stop = blockedBy(autos, turnEvents(st.flow, s2.turn, next.turn), s2, world)
             if (stop) {
               run.steps = run.steps.slice(0, i)
@@ -1890,6 +1895,7 @@ export default function TableView({
   const newGame = (index = game.source, n = game.players, p = game.picks): void => {
     undone.current = []
     setActions([])
+    setSummaryLive(false)
     setSelected([])
     setLoadedStart(null)
     setGameName(null)
@@ -1925,6 +1931,8 @@ export default function TableView({
   }
   /** Quante mosse aveva la partita quando si è scritto il riassunto (per chiedere alla chiusura) */
   const [summaryAt, setSummaryAt] = useState<number | null>(null)
+  /** Fine partita premuto: da qui il riassunto si riscrive da solo a ogni risposta o mossa */
+  const [summaryLive, setSummaryLive] = useState(false)
   /** Le pause della partita: da quando è stata lasciata a quando è stata ripresa */
   const [breaks, setBreaks] = useState<{ from: string; to: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
@@ -2086,6 +2094,7 @@ export default function TableView({
       setGameName(name)
       // una partita ripresa chiede il riassunto alla chiusura solo con mosse nuove
       setSummaryAt(fixed.actions.length)
+      setSummaryLive(false)
       // il tempo fra l'ultima mossa salvata e la ripresa non è tempo di gioco
       const left = fixed.actions[fixed.actions.length - 1]?.at ?? g.savedAt
       const before = Array.isArray(g.breaks) ? g.breaks : []
@@ -3503,12 +3512,13 @@ export default function TableView({
       { ...body, n: prev.length + 1, at: new Date().toISOString(), by: seatName(k) } as TableAction
     ])
   }
-  /** «Fine test»: con delle domande, prima le risposte; poi il riassunto */
+  /** «Fine partita»: il riassunto subito; con delle domande si apre il modulo, e ogni risposta lo aggiorna */
   const askEndTest = (): void => {
+    void endTest(!questions.length)
     if (questions.length && humanSeats.length) {
       if (hosting) setFeedbackAsk(true)
       setFeedbackOpen('end')
-    } else void endTest(!questions.length)
+    }
   }
   const feedbackDialog = (feedbackOpen || guestAsked) && questions.length > 0 && (
     <FeedbackDialog
@@ -3520,11 +3530,6 @@ export default function TableView({
       ending={feedbackOpen === 'end' ? { all: humanSeats } : undefined}
       onAnswer={answerFeedback}
       onContact={(k, contact) => answerFeedback(k, [], contact)}
-      onEnd={() => {
-        setFeedbackOpen(null)
-        setFeedbackAsk(false)
-        void endTest()
-      }}
       onClose={() => {
         if (feedbackOpen === 'end') setFeedbackAsk(false)
         setFeedbackOpen(null)
@@ -3607,7 +3612,7 @@ export default function TableView({
     }
     onClose()
   }
-  const endTest = async (noQuestions = false): Promise<void> => {
+  const endTest = async (noQuestions = false, quiet = false): Promise<void> => {
     if (guest) return
     if (!state || !actions.length || !source) return
     const kind = (a: TableAction): PlaytestActionKind => {
@@ -3732,14 +3737,24 @@ export default function TableView({
       await window.api.writePlaytest(name, playtestJsonl(record, 'Stella table'), md)
       onPlaytest(name, md)
       setSummaryAt(actions.length)
-      setGameNotice(
-        t('table.playtestWritten', { name }) +
-          (noQuestions ? ` ${t('table.feedback.noQuestions')}` : '')
-      )
+      setSummaryLive(true)
+      if (!quiet)
+        setGameNotice(
+          t('table.playtestWritten', { name }) +
+            (noQuestions ? ` ${t('table.feedback.noQuestions')}` : '')
+        )
     } catch (err) {
       setGameNotice(t('table.game.saveFailed', { error: String(err) }))
     }
-  }
+  } // dopo Fine partita il riassunto segue la partita: una risposta (anche da un ospite) o una mossa
+  // nuova lo riscrive, poco dopo
+  useEffect(() => {
+    if (!summaryLive || summaryAt === null || actions.length <= summaryAt) return
+    const id = window.setTimeout(() => void endTest(false, true), 1500)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summaryLive, summaryAt, actions.length])
+
   const handRoom = layout
     ? Math.max(0, ...otherHandBoxes.map((b) => b.y + b.h + 4 - (layout.area.y + layout.area.h)))
     : 0
@@ -7171,6 +7186,27 @@ export default function TableView({
                       {t('table.endTest')}
                     </button>
                   )}
+                  {!guest &&
+                    (layout?.automations ?? []).some((a) =>
+                      [a, ...(a.alts ?? [])].some((br) =>
+                        br.steps.some((st) => st.verb === 'block')
+                      )
+                    ) && (
+                      <button
+                        aria-pressed={blocksOff}
+                        className={blocksOff ? 'active' : undefined}
+                        title={t('table.blocksHint')}
+                        onClick={() => {
+                          setBlocksOff((v) => !v)
+                          setGameNotice(
+                            t(blocksOff ? 'table.blocksOnNotice' : 'table.blocksOffNotice')
+                          )
+                        }}
+                      >
+                        <TableIcon n={blocksOff ? 'unlock' : 'lock'} />
+                        {t(blocksOff ? 'table.blocksOn' : 'table.blocksOff')}
+                      </button>
+                    )}
                   {source?.kind !== 'table' && !guest && (
                     <button onClick={() => void saveSchema()} title={t('table.saveSchemaHint')}>
                       <TableIcon n="save" />

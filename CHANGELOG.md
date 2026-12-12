@@ -21,7 +21,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Improved
 
 - **Game table**: «End test» is now **End game**, a red button always visible next to the turn (or in the top bar) while a game has moves, filled red when the game is over, and **End game…** in the Game menu; closing the table with moves not in a summary asks whether to write it; in the question form **Send me the link later** saves just the contact (so does **Later**).
-- **Game table, questions**: **Create test summary** sits at the top right of the form, in red, and only whoever hosts the table sees it.
+- **Game table, End game**: the summary is written at once, then updates by itself with every answer or move; the **Game** menu can turn the automation blocks off and on again for the current game.
 - **Game table, hand**: **Choose several with a click** in the hand bar (no ⌘/Ctrl needed); a double click, or a double tap with a finger, on an empty spot of the table moves the chosen hand cards or table pieces there, and on the hand takes the chosen table cards (it replaces **Tap to move** in the piece menu and the single tap on phones); the outline of a chosen card no longer goes past the hand.
 - **Game table**: the view controls at the bottom right fold into a single button and open again with a click.
 - **Game table, Prepare the table**: Undo and Redo sit on the right of the bar, as while playing.
@@ -47,7 +47,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Migliorie
 
 - **Tavolo di gioco**: «Fine test» diventa **Fine partita**, un pulsante rosso sempre in vista accanto al turno (o nella barra in alto) quando la partita ha delle mosse, rosso pieno a partita finita, e **Fine partita…** nel menu Partita; chiudere il tavolo con mosse non ancora in un riassunto chiede se scriverlo; nel modulo delle domande **Mandami il link più tardi** salva solo il contatto (lo salva anche **Più tardi**).
-- **Tavolo di gioco, domande**: **Crea riassunto del test** sta in alto a destra del modulo, in rosso, e lo vede solo chi ospita il tavolo.
+- **Tavolo di gioco, Fine partita**: il riassunto si scrive subito e poi si aggiorna da solo a ogni risposta o mossa; il menu **Partita** può spegnere e riaccendere i blocchi delle automazioni per la partita in corso.
 - **Tavolo di gioco, mano**: **Scegli più carte con un clic** nella barra della mano (senza ⌘/Ctrl); un doppio clic, o un doppio tocco col dito, su un punto vuoto del tavolo sposta lì le carte scelte della mano o i pezzi scelti del tavolo, e sulla mano ci porta le carte scelte sul tavolo (sostituisce **Tocca e posa** nel menu del pezzo e il tocco singolo sul telefono); il contorno della carta scelta non esce più dalla mano.
 - **Tavolo di gioco**: i comandi della vista in basso a destra si chiudono in un solo pulsante e si riaprono con un clic.
 - **Tavolo di gioco, Prepara il tavolo**: Annulla e Ripeti stanno a destra nella barra, come in gioco.

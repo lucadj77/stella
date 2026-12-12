@@ -4794,9 +4794,8 @@ export const en = {
   'table.feedback.who': 'Who is answering',
   'table.feedback.missing': 'Still to answer: {names}.',
   'table.feedback.allAnswered': 'Everyone has answered.',
-  'table.feedback.end': 'Create test summary',
-  'table.feedback.endHint':
-    'Ends the game and writes the summary with the answers given so far; whoever has not answered yet can do it later',
+  'table.feedback.summaryLive':
+    'The summary is already written and updates by itself with every answer.',
   'table.feedback.update': 'Update the answers',
   'table.feedback.send': 'Send the answers',
   'table.feedback.button': 'Questions',
@@ -6027,6 +6026,12 @@ export const en = {
   'table.game.badFile': 'this is not a saved game of the table',
   'table.game.current': 'Game: {name}',
   'table.endTest': 'End game…',
+  'table.blocksOff': 'Turn off automation blocks',
+  'table.blocksOn': 'Turn automation blocks back on',
+  'table.blocksHint':
+    'The automations with block stop checking whether you may pass the turn, for this game only. The other automations keep working.',
+  'table.blocksOffNotice': 'Automation blocks are off: the turn can always be passed',
+  'table.blocksOnNotice': 'Automation blocks are back on',
   'table.endTestShort': 'End game',
   'table.endTestHint':
     'Writes the summary and the full log of this game in playtest/, like a recording on Tabletop Simulator; you can press it again later to rewrite them',

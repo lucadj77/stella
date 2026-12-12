@@ -4937,9 +4937,8 @@ export const fr: Record<MessageKey, string> = {
   'table.feedback.who': 'Qui répond',
   'table.feedback.missing': 'Il manque encore : {names}.',
   'table.feedback.allAnswered': 'Tout le monde a répondu.',
-  'table.feedback.end': 'Créer le résumé du test',
-  'table.feedback.endHint':
-    "Termine la partie et écrit le résumé avec les réponses données jusqu'ici ; qui n'a pas encore répondu peut le faire plus tard",
+  'table.feedback.summaryLive':
+    'Le résumé est déjà écrit et se met à jour tout seul à chaque réponse.',
   'table.feedback.update': 'Mettre à jour les réponses',
   'table.feedback.send': 'Envoyer les réponses',
   'table.feedback.button': 'Questions',
@@ -6190,6 +6189,13 @@ export const fr: Record<MessageKey, string> = {
   'table.game.badFile': "ce n'est pas une partie enregistrée de la table",
   'table.game.current': 'Partie : {name}',
   'table.endTest': 'Fin de partie…',
+  'table.blocksOff': 'Désactiver les blocages des automatismes',
+  'table.blocksOn': 'Réactiver les blocages des automatismes',
+  'table.blocksHint':
+    "Les automatismes avec block ne vérifient plus si l'on peut passer le tour, pour cette partie seulement. Les autres automatismes continuent de fonctionner.",
+  'table.blocksOffNotice':
+    'Blocages des automatismes désactivés : le tour peut toujours être passé',
+  'table.blocksOnNotice': 'Blocages des automatismes réactivés',
   'table.endTestShort': 'Fin de partie',
   'table.endTestHint':
     'Écrit le résumé et le journal complet de cette partie dans playtest/, comme un enregistrement sur Tabletop Simulator ; vous pouvez appuyer à nouveau plus tard pour les réécrire',

@@ -4858,9 +4858,7 @@ export const it: Record<MessageKey, string> = {
   'table.feedback.who': 'Chi risponde',
   'table.feedback.missing': 'Mancano ancora: {names}.',
   'table.feedback.allAnswered': 'Hanno risposto tutti.',
-  'table.feedback.end': 'Crea riassunto del test',
-  'table.feedback.endHint':
-    'Chiude la partita e scrive il riassunto con le risposte date fin qui; chi non ha ancora risposto può farlo dopo',
+  'table.feedback.summaryLive': 'Il riassunto è già scritto e si aggiorna da solo a ogni risposta.',
   'table.feedback.update': 'Aggiorna le risposte',
   'table.feedback.send': 'Invia le risposte',
   'table.feedback.button': 'Domande',
@@ -6099,6 +6097,12 @@ export const it: Record<MessageKey, string> = {
   'table.game.badFile': 'non è una partita salvata del tavolo',
   'table.game.current': 'Partita: {name}',
   'table.endTest': 'Fine partita…',
+  'table.blocksOff': 'Disattiva i blocchi delle automazioni',
+  'table.blocksOn': 'Riattiva i blocchi delle automazioni',
+  'table.blocksHint':
+    'Le automazioni con block smettono di controllare se si può passare il turno, solo per questa partita. Le altre automazioni continuano a funzionare.',
+  'table.blocksOffNotice': 'Blocchi delle automazioni spenti: il turno si può sempre passare',
+  'table.blocksOnNotice': 'Blocchi delle automazioni di nuovo attivi',
   'table.endTestShort': 'Fine partita',
   'table.endTestHint':
     'Scrive il riassunto e il log completo di questa partita in playtest/, come una registrazione su Tabletop Simulator; premendolo di nuovo più tardi li riscrive',

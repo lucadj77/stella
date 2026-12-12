@@ -17,7 +17,6 @@ export default function FeedbackDialog({
   contacts,
   onAnswer,
   onContact,
-  onEnd,
   onClose
 }: {
   questions: TableQuestion[]
@@ -36,7 +35,6 @@ export default function FeedbackDialog({
   onAnswer(seat: number, answers: FeedbackAnswer[], contact?: string): void
   /** Salva solo il contatto, per ricevere il link e rispondere più tardi */
   onContact?(seat: number, contact: string): void
-  onEnd?(): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -74,17 +72,6 @@ export default function FeedbackDialog({
       className="table-sim-backdrop table-feedback-backdrop"
     >
       <div className="table-feedback">
-        {ending && onEnd && (
-          <div className="table-feedback-top">
-            <button
-              className="table-feedback-summary"
-              title={t('table.feedback.endHint')}
-              onClick={onEnd}
-            >
-              {t('table.feedback.end')}
-            </button>
-          </div>
-        )}
         {seats.length > 1 && (
           <label className="table-feedback-seat">
             {t('table.feedback.who')}
@@ -192,7 +179,8 @@ export default function FeedbackDialog({
           <p className="muted table-feedback-status">
             {missing.length
               ? t('table.feedback.missing', { names: missing.map((s) => s.name).join(', ') })
-              : t('table.feedback.allAnswered')}
+              : t('table.feedback.allAnswered')}{' '}
+            {t('table.feedback.summaryLive')}
           </p>
         )}
         {!later && <p className="muted small">{t('table.feedback.optional')}</p>}

@@ -4929,9 +4929,8 @@ export const de: Record<MessageKey, string> = {
   'table.feedback.who': 'Wer antwortet',
   'table.feedback.missing': 'Es fehlen noch: {names}.',
   'table.feedback.allAnswered': 'Alle haben geantwortet.',
-  'table.feedback.end': 'Test-Zusammenfassung erstellen',
-  'table.feedback.endHint':
-    'Beendet die Partie und schreibt die Zusammenfassung mit den bisherigen Antworten; wer noch nicht geantwortet hat, kann es später tun',
+  'table.feedback.summaryLive':
+    'Die Zusammenfassung ist schon geschrieben und aktualisiert sich bei jeder Antwort von selbst.',
   'table.feedback.update': 'Antworten aktualisieren',
   'table.feedback.send': 'Antworten senden',
   'table.feedback.button': 'Fragen',
@@ -6183,6 +6182,13 @@ export const de: Record<MessageKey, string> = {
   'table.game.badFile': 'das ist keine gespeicherte Partie des Tisches',
   'table.game.current': 'Partie: {name}',
   'table.endTest': 'Partie beenden…',
+  'table.blocksOff': 'Sperren der Automatisierungen ausschalten',
+  'table.blocksOn': 'Sperren der Automatisierungen wieder einschalten',
+  'table.blocksHint':
+    'Die Automatisierungen mit block prüfen nicht mehr, ob der Zug weitergegeben werden darf, nur in dieser Partie. Die anderen Automatisierungen arbeiten weiter.',
+  'table.blocksOffNotice':
+    'Sperren der Automatisierungen aus: der Zug kann immer weitergegeben werden',
+  'table.blocksOnNotice': 'Sperren der Automatisierungen wieder an',
   'table.endTestShort': 'Partie beenden',
   'table.endTestHint':
     'Schreibt die Zusammenfassung und das vollständige Protokoll dieser Partie in playtest/, wie eine Aufzeichnung in Tabletop Simulator; du kannst erneut klicken, um sie später neu zu schreiben',
