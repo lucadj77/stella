@@ -301,6 +301,19 @@ export function resolveFont(font: string, vars: Variables | undefined): string {
   return value === undefined ? font : value.trim()
 }
 
+/**
+ * Un testo che è solo una porzione con uno sfondo, come `[{n}]{bg=oro color=white}`: un numero o
+ * una parola sopra un'immagine. Nell'interfaccia si mostra tra le icone.
+ */
+export function isBadgeText(v: Variable | undefined): boolean {
+  return v?.type === 'text' && /^\[[^[\]]*\]\{(?:[^{}]*\s)?bg=[^\s{}]+[^{}]*\}$/.test(v.text.trim())
+}
+
+/** Il tipo con cui una variabile si mostra: un testo con sfondo sta tra le icone */
+export function variableKind(v: Variable): VariableType {
+  return isBadgeText(v) ? 'image' : v.type
+}
+
 /** Variabile immagine con questo nome, se c'è */
 export function imageVariable(
   name: string,

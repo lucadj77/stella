@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { uniqueSvgIds } from '../render/staticIds'
 import { useScreenVideos } from '../videoScreen'
 import {
   isValidNoteName,
@@ -646,14 +647,16 @@ export default function DocumentView({
         variables
       }
       try {
-        return renderToStaticMarkup(
-          <AssetsContext.Provider value={assets}>
-            <StylesContext.Provider value={styles}>
-              <VariablesContext.Provider value={variables}>
-                <MarkupInline text={documentText(raw, ctx)} unit={DOC_UNIT} />
-              </VariablesContext.Provider>
-            </StylesContext.Provider>
-          </AssetsContext.Provider>
+        return uniqueSvgIds(
+          renderToStaticMarkup(
+            <AssetsContext.Provider value={assets}>
+              <StylesContext.Provider value={styles}>
+                <VariablesContext.Provider value={variables}>
+                  <MarkupInline text={documentText(raw, ctx)} unit={DOC_UNIT} />
+                </VariablesContext.Provider>
+              </StylesContext.Provider>
+            </AssetsContext.Provider>
+          )
         )
       } catch {
         return raw.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)

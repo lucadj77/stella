@@ -4,6 +4,32 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **New icon** first asks for the kind of icon: **Simple image**, or **Number or text on top**, which writes a value on an image (coins, points, costs) as a text variable with the parameter `n`, listed among the Icons. **Composite image** is shown as coming soon.
+- A click on a simple icon's token in the writing panel also offers a color, only for that use (`{sword tint=red}`).
+
+#### Fixed
+
+- In the writing panel menus every icon showed the same drawing.
+- The writing panel shows the image behind a text with an image background.
+
+### Italiano
+
+#### Novità
+
+- **Nuova icona** chiede prima il tipo di icona: **Immagine semplice**, oppure **Numero o testo sopra**, che scrive un valore sopra un'immagine (monete, punti, costi) come variabile di testo con il parametro `n`, elencata fra le Icone. **Immagine composta** compare come «in arrivo».
+- Un clic sul gettone di un'icona semplice nel pannello di scrittura offre anche un colore, solo per quell'uso (`{spada tint=rosso}`).
+
+#### Correzioni
+
+- Nei menu del pannello di scrittura tutte le icone mostravano lo stesso disegno.
+- Il pannello di scrittura mostra l'immagine dietro un testo con uno sfondo d'immagine.
+
 ## 1.17.0-beta.4
 
 ### English
