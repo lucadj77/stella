@@ -93,10 +93,10 @@ export default function PageOverlay({
   const [page, setPage] = useState<Rect | null>(null)
   const [hover, setHover] = useState<string | null>(null)
   const [drag, setDrag] = useState<{ item: DocItem; y: number; slot: number } | null>(null)
-  const [resize, setResize] = useState<{ width: number; start: Rect } | null>(null)
+  const [resize, setResize] = useState<{ width: number; start: Rect; side: 1 | -1 } | null>(null)
   const [imageRect, setImageRect] = useState<Rect | null>(null)
   const [wide, setWide] = useState<{ rect: Rect; row: number } | null>(null)
-  const [widen, setWiden] = useState<number | null>(null)
+  const [widen, setWiden] = useState<{ pct: number; side: 1 | -1 } | null>(null)
   const [tick, setTick] = useState(0)
 
   const relative = (r: DOMRect): Rect => {
@@ -283,7 +283,13 @@ export default function PageOverlay({
     handle.addEventListener('pointercancel', onUp)
   }
 
-  const startResize = (e: React.PointerEvent, item: DocItem, image: number, r: Rect): void => {
+  const startResize = (
+    e: React.PointerEvent,
+    item: DocItem,
+    image: number,
+    r: Rect,
+    side: 1 | -1
+  ): void => {
     e.preventDefault()
     e.stopPropagation()
     const handle = e.currentTarget as HTMLElement
@@ -291,8 +297,8 @@ export default function PageOverlay({
     const x0 = e.clientX
     let width = r.width
     const onMovePtr = (ev: PointerEvent): void => {
-      width = Math.max(8 * DOC_UNIT * zoom, r.width + ev.clientX - x0)
-      setResize({ width, start: r })
+      width = Math.max(8 * DOC_UNIT * zoom, r.width + side * (ev.clientX - x0))
+      setResize({ width, start: r, side })
     }
     const onUp = (): void => {
       handle.removeEventListener('pointermove', onMovePtr)
@@ -305,7 +311,13 @@ export default function PageOverlay({
     handle.addEventListener('pointerup', onUp)
   }
 
-  const startWiden = (e: React.PointerEvent, item: DocItem, r: Rect, row: number): void => {
+  const startWiden = (
+    e: React.PointerEvent,
+    item: DocItem,
+    r: Rect,
+    row: number,
+    side: 1 | -1
+  ): void => {
     e.preventDefault()
     e.stopPropagation()
     const handle = e.currentTarget as HTMLElement
@@ -313,8 +325,9 @@ export default function PageOverlay({
     const x0 = e.clientX
     let pct = Math.round((r.width / row) * 100)
     const onMovePtr = (ev: PointerEvent): void => {
-      pct = Math.max(10, Math.min(100, Math.round(((r.width + ev.clientX - x0) / row) * 100)))
-      setWiden(pct)
+      const w = r.width + side * (ev.clientX - x0)
+      pct = Math.max(10, Math.min(100, Math.round((w / row) * 100)))
+      setWiden({ pct, side })
     }
     const onUp = (): void => {
       handle.removeEventListener('pointermove', onMovePtr)
@@ -380,22 +393,30 @@ export default function PageOverlay({
           const r = resize?.start ?? imageRect
           const w = resize?.width ?? r.width
           const h = resize ? (r.height * w) / r.width : r.height
+          // trascinando la maniglia sinistra il disegno cresce verso sinistra
+          const x = resize?.side === -1 ? r.left + r.width - w : r.left
           return (
             <>
               <div
                 className="page-image-outline"
-                style={{ left: r.left - 2, top: r.top - 2, width: w + 4, height: h + 4 }}
+                style={{ left: x - 2, top: r.top - 2, width: w + 4, height: h + 4 }}
               />
               {resize && (
-                <div className="page-size-label" style={{ left: r.left, top: r.top + h + 6 }}>
+                <div className="page-size-label" style={{ left: x, top: r.top + h + 6 }}>
                   {Math.round(w / (DOC_UNIT * zoom))} mm
                 </div>
               )}
               <div
                 className="page-resize"
                 title={t('page.resize')}
-                style={{ left: r.left + w - 7, top: r.top + h - 7 }}
-                onPointerDown={(e) => startResize(e, item, selected.image!, imageRect)}
+                style={{ left: x + w - 7, top: r.top + h - 7 }}
+                onPointerDown={(e) => startResize(e, item, selected.image!, imageRect, 1)}
+              />
+              <div
+                className="page-resize page-resize-left"
+                title={t('page.resize')}
+                style={{ left: x - 7, top: r.top + h - 7 }}
+                onPointerDown={(e) => startResize(e, item, selected.image!, imageRect, -1)}
               />
             </>
           )
@@ -405,29 +426,31 @@ export default function PageOverlay({
           const item = selKey ? byKey.get(selKey) : undefined
           if (!item) return null
           const r = wide.rect
-          const w = widen === null ? r.width : (wide.row * widen) / 100
+          const w = widen === null ? r.width : (wide.row * widen.pct) / 100
+          const x = widen?.side === -1 ? r.left + r.width - w : r.left
+          const handle = (side: 1 | -1): React.JSX.Element => (
+            <div
+              className="page-resize page-resize-side"
+              title={t('page.resizeBlock')}
+              style={{ left: side === 1 ? x + w - 5 : x - 5, top: r.top + r.height / 2 - 14 }}
+              onPointerDown={(e) => startWiden(e, item, r, wide.row, side)}
+            />
+          )
           return (
             <>
               {widen !== null && (
                 <>
                   <div
                     className="page-image-outline"
-                    style={{ left: r.left - 2, top: r.top - 2, width: w + 4, height: r.height + 4 }}
+                    style={{ left: x - 2, top: r.top - 2, width: w + 4, height: r.height + 4 }}
                   />
-                  <div
-                    className="page-size-label"
-                    style={{ left: r.left, top: r.top + r.height + 6 }}
-                  >
-                    {widen}%
+                  <div className="page-size-label" style={{ left: x, top: r.top + r.height + 6 }}>
+                    {widen.pct}%
                   </div>
                 </>
               )}
-              <div
-                className="page-resize page-resize-side"
-                title={t('page.resizeBlock')}
-                style={{ left: r.left + w - 5, top: r.top + r.height / 2 - 14 }}
-                onPointerDown={(e) => startWiden(e, item, r, wide.row)}
-              />
+              {handle(-1)}
+              {handle(1)}
             </>
           )
         })()}

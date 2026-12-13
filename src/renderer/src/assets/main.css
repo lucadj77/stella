@@ -14634,6 +14634,10 @@ select.fill-mode {
   font-size: 1.1em;
 }
 
+.page-resize-left {
+  cursor: nesw-resize;
+}
+
 .page-resize-side {
   width: 10px;
   height: 28px;
