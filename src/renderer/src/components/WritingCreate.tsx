@@ -78,7 +78,7 @@ export default function WritingCreate({ request, onCancel, onDone }: Props): Rea
 }
 
 /** Pallini di colore: i colori del progetto, alcuni di base e «Altro» */
-function Dots({
+export function Dots({
   value,
   none,
   onChange
@@ -134,7 +134,13 @@ function Dots({
   )
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }): React.JSX.Element {
+export function Row({
+  label,
+  children
+}: {
+  label: string
+  children: React.ReactNode
+}): React.JSX.Element {
   return (
     <div className="write-create-row">
       <span className="write-create-label">{label}</span>
@@ -175,7 +181,7 @@ function NameRow({
   )
 }
 
-function Buttons({
+export function Buttons({
   ok,
   disabled,
   onCancel,
@@ -425,7 +431,7 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
 }
 
 /** Le forme di sfondo disegnate piccole, come si vedranno */
-function ShapeGlyph({ shape }: { shape: string }): React.JSX.Element {
+export function ShapeGlyph({ shape }: { shape: string }): React.JSX.Element {
   const common = { fill: 'currentColor' }
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden>

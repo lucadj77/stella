@@ -46,6 +46,7 @@ import {
 } from './writing'
 import { fill } from './editDom'
 import WritingCreate, { type CreateRequest } from './WritingCreate'
+import WritingFormat from './WritingFormat'
 
 // Il pannello di scrittura: il testo di una carta (o di un livello del template) si scrive già
 // formattato, grande, accanto all'anteprima che resta visibile. La barra mette grassetto, corsivo,
@@ -92,6 +93,12 @@ export default function WritingPanel({
   const [token, setToken] = useState<TokenEdit | null>(null)
   const [create, setCreate] = useState<CreateRequest | null>(null)
   const [format, setFormat] = useState<{ attrs: Attrs; sample: string } | null>(null)
+  // il riquadro semplice di Formatta…, dentro il pannello; «Altro…» apre la finestra completa
+  const [quick, setQuick] = useState<{ attrs: Attrs; sample: string } | null>(null)
+  const startCreate = (r: CreateRequest): void => {
+    setQuick(null)
+    setCreate(r)
+  }
   const saveStyle = useContext(SaveStyleContext)
   // ciò che si è appena creato entra nel testo al giro dopo, quando le variabili e gli stili del
   // progetto lo contengono già e il gettone si può disegnare
@@ -218,7 +225,7 @@ export default function WritingPanel({
                     ]
                       .filter(Boolean)
                       .join(' ')
-                    setCreate({ kind: 'style', attrs: full, sample: editor.current.spanText() })
+                    startCreate({ kind: 'style', attrs: full, sample: editor.current.spanText() })
                   }
                 }
               ])
@@ -231,7 +238,8 @@ export default function WritingPanel({
               const api = editor.current
               if (!api) return
               const raw = api.spanAttrs()
-              setFormat({
+              setCreate(null)
+              setQuick({
                 attrs: raw ? parseAttrs(raw).attrs : { styles: [] },
                 sample: api.spanText() || api.selected() || t('docTools.sample')
               })
@@ -255,7 +263,7 @@ export default function WritingPanel({
                 {
                   label: t('write.newIcon'),
                   disabled: !canSave,
-                  onClick: () => setCreate({ kind: 'icon' })
+                  onClick: () => startCreate({ kind: 'icon' })
                 }
               ])
             }}
@@ -281,7 +289,7 @@ export default function WritingPanel({
                   label: t('write.saveText'),
                   disabled: !chosen || !canSave,
                   title: chosen ? undefined : t('write.saveTextHint'),
-                  onClick: () => setCreate({ kind: 'text', text: chosen, fields })
+                  onClick: () => startCreate({ kind: 'text', text: chosen, fields })
                 }
               ])
             }}
@@ -337,6 +345,27 @@ export default function WritingPanel({
         <h2>{title}</h2>
       </div>
       {toolbar}
+      {quick && !code && (
+        <WritingFormat
+          key={quick.sample + serializeAttrs(quick.attrs)}
+          initial={quick.attrs}
+          sample={quick.sample}
+          onApply={(attrs) => {
+            setQuick(null)
+            editor.current?.focus()
+            const next = serializeAttrs(attrs) || null
+            editor.current?.span(() => next)
+          }}
+          onMore={(attrs) => {
+            setFormat({ attrs, sample: quick.sample })
+            setQuick(null)
+          }}
+          onCancel={() => {
+            setQuick(null)
+            editor.current?.focus()
+          }}
+        />
+      )}
       {create && !code && (
         <WritingCreate
           request={create}

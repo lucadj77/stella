@@ -15047,7 +15047,7 @@ span.page-edit {
 
 .write-create-row {
   display: grid;
-  grid-template-columns: 130px 1fr;
+  grid-template-columns: 120px 1fr;
   align-items: center;
   gap: 8px;
 }
@@ -15161,4 +15161,17 @@ span.page-edit {
 
 .write-create-param {
   width: 90px;
+}
+
+.write-create-actions .spacer {
+  flex: 1;
+}
+
+.write-create-actions .write-create-actions {
+  margin: 0;
+}
+
+.write-create-preview.format {
+  justify-content: center;
+  font-size: 40px;
 }
