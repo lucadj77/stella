@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **Writing panel**: a saved text with `{1}`, `{2}` (parameters without names) now shows one box per value when you click its token; previews show `x` for parameters without a value; the text of a template layer is shown formatted in the properties panel, and a click opens the writing panel; the Format box fits narrow windows.
+- **Color picker**: **More color…** in the new boxes opens Stella's picker instead of the system one, and the picker now has **OK** and **Save as project color…** everywhere.
+- **Icon flip** is chosen with four icon buttons.
+
+### Italiano
+
+#### Migliorato
+
+- **Pannello di scrittura**: un testo salvato con `{1}`, `{2}` (parametri senza nome) mostra una casella per valore quando si clicca il suo gettone; le anteprime mostrano `x` al posto dei parametri senza valore; il testo di un livello del template si vede formattato nel pannello delle proprietà e un clic apre il pannello di scrittura; il riquadro Formatta si adatta alle finestre strette.
+- **Selettore colore**: **Altro colore…** nei riquadri nuovi apre il selettore di Stella invece di quello di sistema, e il selettore ha ora **OK** e **Salva come colore del progetto…** ovunque.
+- **Ribaltamento dell'icona** con quattro pulsanti a icona.
+
 ## 1.17.0-beta.2
 
 ### English
