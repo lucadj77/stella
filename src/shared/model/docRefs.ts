@@ -10,7 +10,8 @@ import {
   type CardRef
 } from './document'
 import { SETUP_FENCE, cardListSource, parseCardList } from './setup'
-import { renameInText, type RefKind } from './rename'
+import { renameInText, type RenameKind } from './rename'
+import { renamedParameters, type Variables } from './variables'
 import { walkLayers } from './normalize'
 import type { Template } from './template'
 
@@ -245,10 +246,21 @@ export function followProjectChanges(
         count += r.count
       }
     }
-  const kinds: [RefKind, [string, string] | null][] = [
-    ['variable', renamedKey(before.variables, after.variables)],
+  const varPair = renamedKey(before.variables, after.variables)
+  const kinds: [RenameKind, [string, string] | null][] = [
+    ['variable', varPair],
     ['style', renamedKey(before.styles, after.styles)]
   ]
+  // parametri rinominati: {scambia:dai=3} → {scambia:offri=3}
+  if (before.variables && after.variables && before.variables !== after.variables) {
+    const b = before.variables as Variables
+    const a = after.variables as Variables
+    for (const name of Object.keys(a)) {
+      const old = varPair && varPair[1] === name ? varPair[0] : name
+      for (const [was, now] of renamedParameters(b[old], a[name]))
+        kinds.push(['parameter', [`${name}:${was}`, `${name}:${now}`]])
+    }
+  }
   for (const [kind, pair] of kinds) {
     if (!pair) continue
     const renamed = renameInText(text, kind, pair[0], pair[1])

@@ -1,0 +1,49 @@
+import type { MenuEntry } from './Menu'
+import type { useI18n } from '../i18n/context'
+
+// I blocchi che si aggiungono dalla pagina di un documento (barra e + accanto alla maniglia)
+
+export type InsertKind =
+  | 'heading'
+  | 'paragraph'
+  | 'list'
+  | 'numbered'
+  | 'quote'
+  | 'rule'
+  | 'table'
+  | 'box'
+  | 'image'
+  | 'component'
+  | 'anatomy'
+  | 'setup'
+
+/** Il tipo di un blocco di testo */
+export type TextKind = 'paragraph' | 'h1' | 'h2' | 'h3' | 'bullet' | 'number' | 'quote'
+
+/** Le voci del menu Aggiungi */
+export function insertEntries(
+  t: ReturnType<typeof useI18n>['t'],
+  onInsert: (k: InsertKind) => void
+): MenuEntry[] {
+  const item = (k: InsertKind, label: string, title: string): MenuEntry => ({
+    label,
+    title,
+    onClick: () => onInsert(k)
+  })
+  return [
+    { heading: t('page.groupText') },
+    item('heading', t('page.heading'), t('page.headingHint')),
+    item('paragraph', t('page.paragraph'), t('page.paragraphHint')),
+    item('list', t('page.list'), t('page.listHint')),
+    item('numbered', t('page.numbered'), t('page.numberedHint')),
+    item('quote', t('page.quote'), t('page.quoteHint')),
+    item('rule', t('page.rule'), t('page.ruleHint')),
+    { heading: t('page.groupGame') },
+    item('component', t('documents.insertCard'), t('documents.insertCardHint')),
+    item('image', t('docTools.image'), t('docTools.imageHint')),
+    item('table', t('documents.table'), t('documents.tableButtonHint')),
+    item('box', t('documents.box'), t('documents.boxButtonHint')),
+    item('anatomy', t('documents.anatomy'), t('documents.anatomyButtonHint')),
+    item('setup', t('documents.setup'), t('documents.setupButtonHint'))
+  ]
+}

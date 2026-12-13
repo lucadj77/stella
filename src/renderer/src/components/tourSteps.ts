@@ -110,9 +110,9 @@ export const SECTION_TOURS: { id: TourSection; when: string; steps: TourStep[] }
     steps: [
       { target: ['.document-head'], key: 'tour.document.head' },
       { target: ['.document-properties'], key: 'tour.document.properties' },
-      { target: ['.document-toolbar'], key: 'tour.document.toolbar' },
-      { target: ['.document-editor .markup-field'], key: 'tour.document.text' },
-      { target: ['.document-preview'], key: 'tour.document.preview' }
+      { target: ['.page-toolbar'], key: 'tour.document.toolbar' },
+      { target: ['.document-preview'], key: 'tour.document.preview' },
+      { target: ['.document-editor:not(.code-hidden) .markup-field'], key: 'tour.document.text' }
     ]
   }
 ]

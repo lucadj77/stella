@@ -90,8 +90,23 @@ interface Props {
   scalable?: boolean
   /** Posizione nel testo del blocco su cui si è fatto clic */
   onPick?(from: number): void
+  /**
+   * Il blocco che si sta scrivendo sulla pagina (PageTextEditor): al posto del suo testo, o di
+   * quello della voce `part` di un elenco, c'è il campo che `render` restituisce
+   */
+  edit?: PageEdit
   /** Lingua delle carte del documento (documentLocalization); nessuna per la principale */
   localization?: Localization
+}
+
+/** Il blocco che si scrive sulla pagina e il campo da mettere al posto del suo testo */
+export interface PageEdit {
+  from: number
+  part: number
+  render(
+    tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'blockquote' | 'span',
+    style?: React.CSSProperties
+  ): React.ReactNode
 }
 
 /** Autore e versione per il contesto del documento, solo se ci sono */
@@ -140,6 +155,7 @@ export default function DocumentPreview({
   pages = false,
   scalable = false,
   onPick,
+  edit,
   localization
 }: Props): React.JSX.Element {
   const { t } = useI18n()
@@ -191,7 +207,13 @@ export default function DocumentPreview({
               onPick?.(b.from)
             }}
           >
-            <Block block={b} ctx={ctx} templates={templates} settings={settings} />
+            <Block
+              block={b}
+              ctx={ctx}
+              templates={templates}
+              settings={settings}
+              edit={edit?.from === b.from ? edit : undefined}
+            />
           </div>
         ))
         return box ? (
@@ -199,6 +221,7 @@ export default function DocumentPreview({
             key={`box:${items[0].k}`}
             className={boxClass(box, items[0].block)}
             style={boxStyle(box.style, variables)}
+            data-box-from={box.from}
           >
             {list}
           </div>
@@ -353,12 +376,14 @@ function Block({
   block: b,
   ctx,
   templates,
-  settings
+  settings,
+  edit
 }: {
   block: DocBlock
   settings: DocSettings
   ctx: DocumentContext
   templates: Template[]
+  edit?: PageEdit
 }): React.JSX.Element {
   const { t } = useI18n()
   /** Il testo con il markup; le immagini scritte in mezzo al testo stanno nella riga */
@@ -393,11 +418,14 @@ function Block({
             ...alignStyle(b.align, true)
           }
         : alignStyle(b.align, true)
+      if (edit) return <>{edit.render(H, style)}</>
       return <H style={style}>{inline(b.text)}</H>
     }
     case 'paragraph':
+      if (edit) return <>{edit.render('p', alignStyle(b.align, b.balance))}</>
       return <p style={alignStyle(b.align, b.balance)}>{inline(b.text)}</p>
     case 'quote':
+      if (edit) return <>{edit.render('blockquote', alignStyle(b.align, b.balance))}</>
       return <blockquote style={alignStyle(b.align, b.balance)}>{inline(b.text)}</blockquote>
     case 'rule':
       return <hr />
@@ -407,9 +435,14 @@ function Block({
       return (
         <div className="doc-list">
           {b.items.map((it, k) => (
-            <div key={k} className="doc-item" style={{ marginLeft: `${it.depth * 1.4}em` }}>
+            <div
+              key={k}
+              className="doc-item"
+              data-part={k}
+              style={{ marginLeft: `${it.depth * 1.4}em` }}
+            >
               <span className="doc-marker">{it.ordered ? `${it.number}.` : '•'}</span>
-              <span>{inline(it.text, k)}</span>
+              {edit?.part === k ? edit.render('span') : <span>{inline(it.text, k)}</span>}
             </div>
           ))}
         </div>

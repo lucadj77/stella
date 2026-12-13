@@ -32,7 +32,11 @@ const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
 const looksLikeAttrs = (inner: string): boolean => {
   const tokens = inner.trim().split(/\s+/)
   return (
-    tokens[0] !== '' && tokens.every((t) => t.startsWith('.') || t.includes('=') || ALIGNS.has(t))
+    tokens[0] !== '' &&
+    tokens.every(
+      // {scambio:q1=1:m1=acqua} è il richiamo di una variabile, non attributi
+      (t) => t.startsWith('.') || (t.includes('=') && !/^[^=]*:/.test(t)) || ALIGNS.has(t)
+    )
   )
 }
 
