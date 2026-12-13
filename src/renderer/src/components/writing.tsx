@@ -20,6 +20,9 @@ export const WriteLayerContext = createContext<((id: string, fields: string[]) =
   null
 )
 
+/** Apre la finestra di una variabile del progetto (dal riquadro di un gettone) */
+export const EditVariableContext = createContext<((name: string) => void) | null>(null)
+
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** Un valore di parametro scritto nel richiamo: tra virgolette se contiene separatori */

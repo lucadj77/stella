@@ -30,7 +30,7 @@ import { StylesContext, VariablesContext } from '../render/assets'
 import { MenuPanel, type MenuEntry } from './Menu'
 import MarkupTextarea from './MarkupTextarea'
 import WritingEditor, { type WritingApi } from './WritingEditor'
-import { callText, useAtomHtml, useSpanLook } from './writing'
+import { callText, EditVariableContext, useAtomHtml, useSpanLook } from './writing'
 import { fill } from './editDom'
 
 // Il pannello di scrittura: il testo di una carta (o di un livello del template) si scrive già
@@ -360,6 +360,7 @@ function TokenPopover({
   const [values, setValues] = useState<string[]>(start)
   const [raw, setRaw] = useState(token.raw)
   const box = useRef<HTMLDivElement>(null)
+  const editVariable = useContext(EditVariableContext)
   // il riquadro compare dopo essersi messo al suo posto: il fuoco va al primo campo dopo
   useEffect(() => {
     const id = requestAnimationFrame(() => box.current?.querySelector('input')?.focus())
@@ -418,6 +419,17 @@ function TokenPopover({
           <button type="button" className="danger" onClick={() => onApply(null)}>
             {t('write.token.remove')}
           </button>
+          {editVariable && ref && v && !fields.includes(ref.name) && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                editVariable(ref.name)
+              }}
+            >
+              {t('write.token.edit')}
+            </button>
+          )}
           <button type="button" className="primary" onClick={() => onApply(raw.trim() || null)}>
             {t('write.token.done')}
           </button>

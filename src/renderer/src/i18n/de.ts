@@ -6413,5 +6413,6 @@ export const de: Record<MessageKey, string> = {
   'write.token.text': 'Variable',
   'write.token.color': 'Farbe',
   'write.token.unknown': 'Unbekannter Name',
-  'write.token.other': 'Markup'
+  'write.token.other': 'Markup',
+  'write.token.edit': 'Variable bearbeiten…'
 }

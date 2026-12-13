@@ -14848,8 +14848,17 @@ span.page-edit {
 }
 
 .write-chip.text {
-  border: 1px solid var(--border);
-  background: var(--bg);
+  padding: 0 3px;
+  border: 1.5px dashed #8a3fb0;
+  font-size: 1em;
+}
+
+/* le icone delle variabili: il contorno tratteggiato compare passandoci sopra */
+.write-edit .page-edit-atom:hover,
+.write-field .page-edit-atom:hover {
+  outline: 1.5px dashed #8a3fb0;
+  outline-offset: 1px;
+  background: none;
 }
 
 .write-chip.unknown {

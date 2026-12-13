@@ -192,6 +192,7 @@ import { starterLayers } from '../../shared/model/starters'
 import CardGrid from './components/CardGrid'
 import CardForm from './components/CardForm'
 import WritingPanel from './components/WritingPanel'
+import { EditVariableContext } from './components/writing'
 import ColumnsMenu from './components/ColumnsMenu'
 import { askChoice, askConfirm, confirmKey, showNotice } from './components/confirm'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -4276,6 +4277,11 @@ function App(): React.JSX.Element {
     return copy
   }
   /** La finestra «Gestisci il progetto» usa le stesse funzioni della barra laterale */
+  /** Apre la finestra di una variabile (dalla barra laterale o da un gettone del pannello) */
+  const openVariable = (name: string): void => {
+    setEditingVariable(name)
+    focusTopDialog()
+  }
   const manageActions: ManageActions = {
     openSet: (index) => {
       setManaging(null)
@@ -4357,10 +4363,7 @@ function App(): React.JSX.Element {
     deleteTemplates: (names) => deleteTemplates(names),
     deleteSets: (names) => deleteSets(names),
     deleteDocuments: (names) => deleteDocuments(names),
-    editVariable: (name) => {
-      setEditingVariable(name)
-      focusTopDialog()
-    },
+    editVariable: (name) => openVariable(name),
     editStyle: (name) => {
       setEditingStyle(name)
       focusTopDialog()
@@ -4786,952 +4789,969 @@ function App(): React.JSX.Element {
                 <NumberSettingsContext.Provider value={numberSettings}>
                   <ProjectLanguagesContext.Provider value={languages}>
                     <SaveStyleContext.Provider value={project ? saveStyle : null}>
-                      <div className="app">
-                        <Tooltip />
-                        {contextMenu.node}
-                        {playtest.recording && (
-                          <PlaytestBar
-                            status={playtest}
-                            stopping={playtestStopping}
-                            onStop={() => void stopPlaytest()}
-                          />
-                        )}
-                        {playtestDialog && project && (
-                          <PlaytestDialog
-                            project={project}
-                            onClose={() => setPlaytestDialog(false)}
-                          />
-                        )}
-                        {tableOpen && project && (
-                          <TableView
-                            project={project}
-                            onClose={() => setTableOpen(false)}
-                            initialTable={tableStart}
-                            initialBot={botStart}
-                            onCreateTable={(text) => tables.restore(t('tables.newName'), text)}
-                            onSaveTable={(name, text) => {
-                              tables.change(name, text)
-                              tables.flush(name)
-                            }}
-                            onRenameTable={(from, to) => tables.rename(from, to)}
-                            onHelp={() => setHelp(true)}
-                            onPlaytest={(name, text) =>
-                              setProject(
-                                (p) =>
-                                  p && {
-                                    ...p,
-                                    playtests: [
-                                      { name, text },
-                                      ...(p.playtests ?? []).filter((x) => x.name !== name)
-                                    ]
+                      <EditVariableContext.Provider value={project ? openVariable : null}>
+                        <div className="app">
+                          <Tooltip />
+                          {contextMenu.node}
+                          {playtest.recording && (
+                            <PlaytestBar
+                              status={playtest}
+                              stopping={playtestStopping}
+                              onStop={() => void stopPlaytest()}
+                            />
+                          )}
+                          {playtestDialog && project && (
+                            <PlaytestDialog
+                              project={project}
+                              onClose={() => setPlaytestDialog(false)}
+                            />
+                          )}
+                          {tableOpen && project && (
+                            <TableView
+                              project={project}
+                              onClose={() => setTableOpen(false)}
+                              initialTable={tableStart}
+                              initialBot={botStart}
+                              onCreateTable={(text) => tables.restore(t('tables.newName'), text)}
+                              onSaveTable={(name, text) => {
+                                tables.change(name, text)
+                                tables.flush(name)
+                              }}
+                              onRenameTable={(from, to) => tables.rename(from, to)}
+                              onHelp={() => setHelp(true)}
+                              onPlaytest={(name, text) =>
+                                setProject(
+                                  (p) =>
+                                    p && {
+                                      ...p,
+                                      playtests: [
+                                        { name, text },
+                                        ...(p.playtests ?? []).filter((x) => x.name !== name)
+                                      ]
+                                    }
+                                )
+                              }
+                            />
+                          )}
+                          {gamesCompare && project && (
+                            <GamesCompareDialog
+                              onOpen={(name) => {
+                                setGamesCompare(false)
+                                setViewingPlaytest(name)
+                              }}
+                              onClose={() => setGamesCompare(false)}
+                            />
+                          )}
+                          {viewingPlaytest && project && (
+                            <PlaytestView
+                              name={viewingPlaytest}
+                              text={
+                                project.playtests?.find((p) => p.name === viewingPlaytest)?.text ??
+                                ''
+                              }
+                              onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
+                              onAnswer={() => void openLaterAnswers(viewingPlaytest)}
+                              onSend={() => void openSendQuestions(viewingPlaytest)}
+                              onPaste={() => setPasteReplies(true)}
+                              onCollectNotes={(lines) =>
+                                void collectPlaytestNotes(viewingPlaytest, lines)
+                              }
+                              onClose={() => setViewingPlaytest(null)}
+                            />
+                          )}
+                          {sendQuestions && (
+                            <SendQuestionsDialog
+                              link={sendQuestions}
+                              onClose={() => setSendQuestions(null)}
+                            />
+                          )}
+                          {pasteReplies && (
+                            <PasteRepliesDialog
+                              onAdd={addPastedReplies}
+                              onClose={() => setPasteReplies(false)}
+                            />
+                          )}
+                          {laterAnswers && (
+                            <FeedbackDialog
+                              questions={laterAnswers.questions}
+                              seats={laterAnswers.seats}
+                              answered={laterAnswers.answered}
+                              later
+                              onAnswer={(seat, values) => void saveLaterAnswer(seat, values)}
+                              onClose={() => setLaterAnswers(null)}
+                            />
+                          )}
+                          {!window.api.isWeb && <UpdateNotice dirty={anyDirty} />}
+                          {help && (
+                            <HelpDialog
+                              onClose={() => setHelp(false)}
+                              onTour={() => {
+                                setHelp(false)
+                                setTouring(project ? 'project' : 'welcome')
+                              }}
+                              start={
+                                !project ||
+                                !project.sets.some((s) => (s.data?.rows.length ?? 0) > 0)
+                              }
+                            />
+                          )}
+                          {project && !sidebarCompact && (
+                            <SidebarPreview
+                              hover={sidebarPreview.hover}
+                              project={project}
+                              styles={allStyles}
+                              side={sidebarSide}
+                            />
+                          )}
+                          {project && (
+                            <header className="toolbar">
+                              <span className="project-name" title={project.folder}>
+                                {project.file.name}
+                              </span>
+                              {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
+                              <span className="tool-group">
+                                <button
+                                  className="tool"
+                                  title={t('editor.undo')}
+                                  disabled={!history.past.length}
+                                  onClick={() => undoData(false)}
+                                >
+                                  ↶
+                                </button>
+                                <button
+                                  className="tool"
+                                  title={t('editor.redo')}
+                                  disabled={!history.future.length}
+                                  onClick={() => undoData(true)}
+                                >
+                                  ↷
+                                </button>
+                                <HistoryMenu
+                                  past={history.past}
+                                  future={history.future}
+                                  current={project}
+                                  placeName={(w) =>
+                                    w.kind === 'set' ? (project.sets[w.index]?.name ?? '') : w.name
                                   }
-                              )
-                            }
-                          />
-                        )}
-                        {gamesCompare && project && (
-                          <GamesCompareDialog
-                            onOpen={(name) => {
-                              setGamesCompare(false)
-                              setViewingPlaytest(name)
-                            }}
-                            onClose={() => setGamesCompare(false)}
-                          />
-                        )}
-                        {viewingPlaytest && project && (
-                          <PlaytestView
-                            name={viewingPlaytest}
-                            text={
-                              project.playtests?.find((p) => p.name === viewingPlaytest)?.text ?? ''
-                            }
-                            onRegenerate={() => regeneratePlaytest(viewingPlaytest)}
-                            onAnswer={() => void openLaterAnswers(viewingPlaytest)}
-                            onSend={() => void openSendQuestions(viewingPlaytest)}
-                            onPaste={() => setPasteReplies(true)}
-                            onCollectNotes={(lines) =>
-                              void collectPlaytestNotes(viewingPlaytest, lines)
-                            }
-                            onClose={() => setViewingPlaytest(null)}
-                          />
-                        )}
-                        {sendQuestions && (
-                          <SendQuestionsDialog
-                            link={sendQuestions}
-                            onClose={() => setSendQuestions(null)}
-                          />
-                        )}
-                        {pasteReplies && (
-                          <PasteRepliesDialog
-                            onAdd={addPastedReplies}
-                            onClose={() => setPasteReplies(false)}
-                          />
-                        )}
-                        {laterAnswers && (
-                          <FeedbackDialog
-                            questions={laterAnswers.questions}
-                            seats={laterAnswers.seats}
-                            answered={laterAnswers.answered}
-                            later
-                            onAnswer={(seat, values) => void saveLaterAnswer(seat, values)}
-                            onClose={() => setLaterAnswers(null)}
-                          />
-                        )}
-                        {!window.api.isWeb && <UpdateNotice dirty={anyDirty} />}
-                        {help && (
-                          <HelpDialog
-                            onClose={() => setHelp(false)}
-                            onTour={() => {
-                              setHelp(false)
-                              setTouring(project ? 'project' : 'welcome')
-                            }}
-                            start={
-                              !project || !project.sets.some((s) => (s.data?.rows.length ?? 0) > 0)
-                            }
-                          />
-                        )}
-                        {project && !sidebarCompact && (
-                          <SidebarPreview
-                            hover={sidebarPreview.hover}
-                            project={project}
-                            styles={allStyles}
-                            side={sidebarSide}
-                          />
-                        )}
-                        {project && (
-                          <header className="toolbar">
-                            <span className="project-name" title={project.folder}>
-                              {project.file.name}
-                            </span>
-                            {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
-                            <span className="tool-group">
+                                  onTravel={undoData}
+                                />
+                              </span>
+                              {languages.length > 0 && (
+                                <select
+                                  className="card-language"
+                                  value={localization?.language ?? languages[0]}
+                                  title={t('tip.cardLanguage')}
+                                  aria-label={t('app.cardLanguage')}
+                                  onChange={(e) =>
+                                    setCardLanguage(
+                                      e.target.value === languages[0] ? null : e.target.value
+                                    )
+                                  }
+                                >
+                                  {languages.map((l) => (
+                                    <option key={l} value={l}>
+                                      {languageName(l, lang)}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                              {loading && <span className="muted">{t('app.loading')}</span>}
+                              <span className="spacer" />
+                              {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
                               <button
-                                className="tool"
-                                title={t('editor.undo')}
-                                disabled={!history.past.length}
-                                onClick={() => undoData(false)}
+                                className="primary tour-save"
+                                disabled={!anyDirty || saving}
+                                title={t('app.saveHint')}
+                                onClick={() => void saveAll()}
                               >
-                                ↶
+                                {anyDirty ? t('app.save') : t('app.saved')}
                               </button>
-                              <button
-                                className="tool"
-                                title={t('editor.redo')}
-                                disabled={!history.future.length}
-                                onClick={() => undoData(true)}
-                              >
-                                ↷
-                              </button>
-                              <HistoryMenu
-                                past={history.past}
-                                future={history.future}
-                                current={project}
-                                placeName={(w) =>
-                                  w.kind === 'set' ? (project.sets[w.index]?.name ?? '') : w.name
-                                }
-                                onTravel={undoData}
-                              />
-                            </span>
-                            {languages.length > 0 && (
-                              <select
-                                className="card-language"
-                                value={localization?.language ?? languages[0]}
-                                title={t('tip.cardLanguage')}
-                                aria-label={t('app.cardLanguage')}
-                                onChange={(e) =>
-                                  setCardLanguage(
-                                    e.target.value === languages[0] ? null : e.target.value
-                                  )
-                                }
-                              >
-                                {languages.map((l) => (
-                                  <option key={l} value={l}>
-                                    {languageName(l, lang)}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-                            {loading && <span className="muted">{t('app.loading')}</span>}
-                            <span className="spacer" />
-                            {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
-                            <button
-                              className="primary tour-save"
-                              disabled={!anyDirty || saving}
-                              title={t('app.saveHint')}
-                              onClick={() => void saveAll()}
-                            >
-                              {anyDirty ? t('app.save') : t('app.saved')}
-                            </button>
-                            <span className="split-button tour-export">
-                              <button onClick={() => openExport()} title={t('tip.export')}>
-                                {t('app.export')}
-                              </button>
+                              <span className="split-button tour-export">
+                                <button onClick={() => openExport()} title={t('tip.export')}>
+                                  {t('app.export')}
+                                </button>
+                                <Menu
+                                  label="▾"
+                                  title={t('app.exportMenu')}
+                                  alignRight
+                                  items={exportMenu}
+                                />
+                              </span>
+                              {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
                               <Menu
-                                label="▾"
-                                title={t('app.exportMenu')}
-                                alignRight
-                                items={exportMenu}
+                                className="tour-playtest"
+                                label={`${t('playtest.button')} ▾`}
+                                title={t('playtest.menuHint')}
+                                items={[
+                                  ...(window.api.isWeb
+                                    ? []
+                                    : [
+                                        {
+                                          label: t('playtest.menu.tts'),
+                                          title: t('playtest.buttonHint'),
+                                          disabled: playtest.recording,
+                                          onClick: () => setPlaytestDialog(true)
+                                        }
+                                      ]),
+                                  {
+                                    label: t('playtest.menu.table'),
+                                    title: t('table.buttonHint'),
+                                    onClick: () => openTable(null)
+                                  },
+                                  {
+                                    label: t('games.compare.menu'),
+                                    title: t('games.compare.menuHint'),
+                                    onClick: () => setGamesCompare(true)
+                                  },
+                                  {
+                                    label: t('questionnaire.pasteMenu'),
+                                    title: t('questionnaire.pasteMenuHint'),
+                                    onClick: () => setPasteReplies(true)
+                                  }
+                                ]}
                               />
-                            </span>
-                            {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
-                            <Menu
-                              className="tour-playtest"
-                              label={`${t('playtest.button')} ▾`}
-                              title={t('playtest.menuHint')}
-                              items={[
-                                ...(window.api.isWeb
-                                  ? []
-                                  : [
-                                      {
-                                        label: t('playtest.menu.tts'),
-                                        title: t('playtest.buttonHint'),
-                                        disabled: playtest.recording,
-                                        onClick: () => setPlaytestDialog(true)
-                                      }
-                                    ]),
-                                {
-                                  label: t('playtest.menu.table'),
-                                  title: t('table.buttonHint'),
-                                  onClick: () => openTable(null)
-                                },
-                                {
-                                  label: t('games.compare.menu'),
-                                  title: t('games.compare.menuHint'),
-                                  onClick: () => setGamesCompare(true)
-                                },
-                                {
-                                  label: t('questionnaire.pasteMenu'),
-                                  title: t('questionnaire.pasteMenuHint'),
-                                  onClick: () => setPasteReplies(true)
-                                }
-                              ]}
-                            />
-                            <Menu
-                              className="tour-project"
-                              label={`${t('app.projectMenu')} ▾`}
-                              title={t('tip.projectMenu')}
-                              alignRight
-                              items={projectMenu}
-                            />
-                            <ScreenVideoButton />
-                            <button
-                              className="tour-help"
-                              onClick={() => setHelp(true)}
-                              title={t('tip.help')}
-                            >
-                              {t('app.help')}
-                            </button>
-                            {settings}
-                          </header>
-                        )}
-
-                        {project && error && <div className="banner error">{t(error)}</div>}
-                        {project && refsNotice && (
-                          <div className="banner info refs-notice">
-                            {refsNotice}
-                            <button onClick={() => setRefsNotice(null)}>{t('dialog.close')}</button>
-                          </div>
-                        )}
-                        {project && dataChanged && !canReloadData && (
-                          <div className="banner warning data-changed">
-                            {t('data.changedOutside')}
-                            <button
-                              onClick={async () => (await discardOk()) && load(project.folder)}
-                            >
-                              {t('app.reload')}
-                            </button>
-                            <button onClick={() => setDataChanged(false)}>
-                              {t('data.ignore')}
-                            </button>
-                          </div>
-                        )}
-                        {project?.warnings.map((w, i) =>
-                          (closedWarnings.of === project.warnings &&
-                            closedWarnings.idx.includes(i)) ||
-                          warningSolved(w, project) ? null : (
-                            <div key={i} className="banner warning closable">
-                              <span>{t(w)}</span>
+                              <Menu
+                                className="tour-project"
+                                label={`${t('app.projectMenu')} ▾`}
+                                title={t('tip.projectMenu')}
+                                alignRight
+                                items={projectMenu}
+                              />
+                              <ScreenVideoButton />
                               <button
-                                className="banner-close"
-                                title={t('dialog.close')}
-                                aria-label={t('dialog.close')}
-                                onClick={() =>
-                                  setClosedWarnings((c) => ({
-                                    of: project.warnings,
-                                    idx: c.of === project.warnings ? [...c.idx, i] : [i]
-                                  }))
-                                }
+                                className="tour-help"
+                                onClick={() => setHelp(true)}
+                                title={t('tip.help')}
                               >
-                                ×
+                                {t('app.help')}
+                              </button>
+                              {settings}
+                            </header>
+                          )}
+
+                          {project && error && <div className="banner error">{t(error)}</div>}
+                          {project && refsNotice && (
+                            <div className="banner info refs-notice">
+                              {refsNotice}
+                              <button onClick={() => setRefsNotice(null)}>
+                                {t('dialog.close')}
                               </button>
                             </div>
-                          )
-                        )}
+                          )}
+                          {project && dataChanged && !canReloadData && (
+                            <div className="banner warning data-changed">
+                              {t('data.changedOutside')}
+                              <button
+                                onClick={async () => (await discardOk()) && load(project.folder)}
+                              >
+                                {t('app.reload')}
+                              </button>
+                              <button onClick={() => setDataChanged(false)}>
+                                {t('data.ignore')}
+                              </button>
+                            </div>
+                          )}
+                          {project?.warnings.map((w, i) =>
+                            (closedWarnings.of === project.warnings &&
+                              closedWarnings.idx.includes(i)) ||
+                            warningSolved(w, project) ? null : (
+                              <div key={i} className="banner warning closable">
+                                <span>{t(w)}</span>
+                                <button
+                                  className="banner-close"
+                                  title={t('dialog.close')}
+                                  aria-label={t('dialog.close')}
+                                  onClick={() =>
+                                    setClosedWarnings((c) => ({
+                                      of: project.warnings,
+                                      idx: c.of === project.warnings ? [...c.idx, i] : [i]
+                                    }))
+                                  }
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            )
+                          )}
 
-                        {project && (
-                          <FirstSteps
-                            key={project.folder}
-                            project={project}
-                            exported={exportedIn === project.folder}
-                            onNewTemplate={() => setCreating(true)}
-                            onNewSet={() => setCreatingSet(true)}
-                            onOpenSet={() => setSelected({ kind: 'set', index: 0 })}
-                            onExport={openExport}
-                          />
-                        )}
+                          {project && (
+                            <FirstSteps
+                              key={project.folder}
+                              project={project}
+                              exported={exportedIn === project.folder}
+                              onNewTemplate={() => setCreating(true)}
+                              onNewSet={() => setCreatingSet(true)}
+                              onOpenSet={() => setSelected({ kind: 'set', index: 0 })}
+                              onExport={openExport}
+                            />
+                          )}
 
-                        {project ? (
-                          <main className="workspace">
-                            {sidebarSide === 'left' && (
-                              <>
-                                {sidebar}
-                                {!sidebarCompact && (
-                                  <Resizer
-                                    width={sidebarWidth}
-                                    onChange={setSidebarWidth}
-                                    edge="left"
-                                    max={400}
-                                  />
-                                )}
-                              </>
-                            )}
-                            <ErrorBoundary key={screenKey(selected, openDocument)}>
-                              {openDocument &&
-                              project.documents?.some((d) => d.name === openDocument) ? (
-                                <DocumentView
-                                  key={openDocument}
-                                  name={openDocument}
-                                  exportRequest={docExportRequest}
-                                  text={
-                                    project.documents.find((d) => d.name === openDocument)?.text ??
-                                    ''
-                                  }
-                                  others={project.documents
-                                    .map((d) => d.name)
-                                    .filter((n) => n !== openDocument)}
-                                  project={project.file.name}
-                                  file={project.file}
-                                  sets={project.sets}
-                                  templates={project.templates}
-                                  fonts={project.fonts}
-                                  onChange={(text) => documents.change(openDocument, text)}
-                                  onRename={(to) =>
-                                    void documents
-                                      .rename(openDocument, to)
-                                      .then(
-                                        (ok) => ok && setSelected({ kind: 'document', name: to })
-                                      )
-                                  }
-                                  onDelete={() => void deleteDocument(openDocument)}
-                                  onDuplicate={() => void duplicateDocument(openDocument)}
-                                />
-                              ) : editing ? (
-                                <TemplateEditor
-                                  key={`${editing.name}:${editorRev}`}
-                                  template={editing}
-                                  sets={editorSets}
-                                  initialPreview={editorPreview}
-                                  onPreviewChange={(p) =>
-                                    rememberEditorData(
-                                      project.folder,
-                                      editing.name,
-                                      p && editorSets[p.set]
-                                        ? { set: editorSets[p.set].name, row: p.row }
-                                        : null
-                                    )
-                                  }
-                                  projectName={project.file}
-                                  onChange={updateTemplate}
-                                  base={baseOf(project.templates, editing)}
-                                  onOpen={(name) => setSelected({ kind: 'template', name })}
-                                  onDetach={() => detachTemplate(editing.name)}
-                                  variants={variantFamily(project.templates, editing).map(
-                                    (x) => x.name
+                          {project ? (
+                            <main className="workspace">
+                              {sidebarSide === 'left' && (
+                                <>
+                                  {sidebar}
+                                  {!sidebarCompact && (
+                                    <Resizer
+                                      width={sidebarWidth}
+                                      onChange={setSidebarWidth}
+                                      edge="left"
+                                      max={400}
+                                    />
                                   )}
-                                  onVariants={() => {
-                                    const fam = variantFamily(project.templates, editing)
-                                    if (fam.length) setVariantsFor(fam[0].name)
-                                  }}
-                                  menu={templateMenu(editing.name)}
-                                  restore={editorRestore}
-                                  onRestored={clearEditorRestore}
-                                  onOpenSet={(i, row) => {
-                                    const index = project.sets.indexOf(editorSets[i])
-                                    if (index < 0) return
-                                    const sel: Selected = { kind: 'set', index }
-                                    setOpenRow(row === undefined ? null : { for: sel, row })
-                                    setSelected(sel)
-                                  }}
-                                />
-                              ) : current ? (
-                                <SetView
-                                  key={project.sets.indexOf(current)}
-                                  set={current}
-                                  sets={project.sets}
-                                  initialRow={openRow?.for === selected ? openRow.row : undefined}
-                                  projectName={project.file}
-                                  readOnly={readOnlyData}
-                                  templates={project.templates}
-                                  onChange={(sheet, key) =>
-                                    updateSheet(
-                                      selected.kind === 'set' ? selected.index : 0,
-                                      sheet,
-                                      key
-                                    )
-                                  }
-                                  onEditTemplate={(name, row) => {
-                                    const sel: Selected = { kind: 'template', name }
-                                    setEditPreview(
-                                      row === undefined || row < 0
-                                        ? null
-                                        : { for: sel, set: current.name, row }
-                                    )
-                                    setSelected(sel)
-                                  }}
-                                  menu={setMenu(selected.kind === 'set' ? selected.index : 0)}
-
-                                  onChangeTemplate={(name) =>
-                                    setTemplate(selected.kind === 'set' ? selected.index : 0, name)
-                                  }
-                                  onChangeRandom={(seed, generated) =>
-                                    changeRandom(
-                                      selected.kind === 'set' ? selected.index : 0,
-                                      seed,
-                                      generated
-                                    )
-                                  }
-                                  onChangeColumns={(view) =>
-                                    setColumnsView(
-                                      selected.kind === 'set' ? selected.index : 0,
-                                      view
-                                    )
-                                  }
-                                  compare={
-                                    compareBase && changed
-                                      ? {
-                                          label: compareBase.label,
-                                          rows: changed[current.name] ?? []
-                                        }
-                                      : null
-                                  }
-                                  onCompare={() => setComparing(true)}
-                                  onEndCompare={() => setCompareBase(null)}
-                                />
-                              ) : (
-                                <section className="content">
-                                  {!project.sets.length && (
-                                    <div className="empty">
-                                      <div>
-                                        {project.templates.length ? (
-                                          <>
-                                            <p>{t('app.noSets')}</p>
-                                            <button
-                                              className="primary"
-                                              onClick={() => setCreatingSet(true)}
-                                            >
-                                              {t('sidebar.newSet')}
-                                            </button>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <p>{t('app.emptyProject')}</p>
-                                            <button
-                                              className="primary"
-                                              onClick={() => setCreating(true)}
-                                            >
-                                              {t('sidebar.newTemplate')}
-                                            </button>
-                                          </>
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
-                                </section>
+                                </>
                               )}
-                            </ErrorBoundary>
-                            {openNote && project.notes?.some((n) => n.name === openNote) && (
-                              <NotePanel
-                                key={openNote}
-                                name={openNote}
-                                text={project.notes.find((n) => n.name === openNote)?.text ?? ''}
-                                others={project.notes
-                                  .map((n) => n.name)
-                                  .filter((n) => n !== openNote)}
-                                onChange={(text) => changeNote(openNote, text)}
-                                onRename={(to) => void renameNote(openNote, to)}
-                                onDelete={() => void deleteNote(openNote)}
-                                onClose={closeNote}
-                              />
-                            )}
-                            {sidebarSide === 'right' && (
-                              <>
-                                {!sidebarCompact && (
-                                  <Resizer
-                                    width={sidebarWidth}
-                                    onChange={setSidebarWidth}
-                                    edge="right"
-                                    max={400}
+                              <ErrorBoundary key={screenKey(selected, openDocument)}>
+                                {openDocument &&
+                                project.documents?.some((d) => d.name === openDocument) ? (
+                                  <DocumentView
+                                    key={openDocument}
+                                    name={openDocument}
+                                    exportRequest={docExportRequest}
+                                    text={
+                                      project.documents.find((d) => d.name === openDocument)
+                                        ?.text ?? ''
+                                    }
+                                    others={project.documents
+                                      .map((d) => d.name)
+                                      .filter((n) => n !== openDocument)}
+                                    project={project.file.name}
+                                    file={project.file}
+                                    sets={project.sets}
+                                    templates={project.templates}
+                                    fonts={project.fonts}
+                                    onChange={(text) => documents.change(openDocument, text)}
+                                    onRename={(to) =>
+                                      void documents
+                                        .rename(openDocument, to)
+                                        .then(
+                                          (ok) => ok && setSelected({ kind: 'document', name: to })
+                                        )
+                                    }
+                                    onDelete={() => void deleteDocument(openDocument)}
+                                    onDuplicate={() => void duplicateDocument(openDocument)}
                                   />
+                                ) : editing ? (
+                                  <TemplateEditor
+                                    key={`${editing.name}:${editorRev}`}
+                                    template={editing}
+                                    sets={editorSets}
+                                    initialPreview={editorPreview}
+                                    onPreviewChange={(p) =>
+                                      rememberEditorData(
+                                        project.folder,
+                                        editing.name,
+                                        p && editorSets[p.set]
+                                          ? { set: editorSets[p.set].name, row: p.row }
+                                          : null
+                                      )
+                                    }
+                                    projectName={project.file}
+                                    onChange={updateTemplate}
+                                    base={baseOf(project.templates, editing)}
+                                    onOpen={(name) => setSelected({ kind: 'template', name })}
+                                    onDetach={() => detachTemplate(editing.name)}
+                                    variants={variantFamily(project.templates, editing).map(
+                                      (x) => x.name
+                                    )}
+                                    onVariants={() => {
+                                      const fam = variantFamily(project.templates, editing)
+                                      if (fam.length) setVariantsFor(fam[0].name)
+                                    }}
+                                    menu={templateMenu(editing.name)}
+                                    restore={editorRestore}
+                                    onRestored={clearEditorRestore}
+                                    onOpenSet={(i, row) => {
+                                      const index = project.sets.indexOf(editorSets[i])
+                                      if (index < 0) return
+                                      const sel: Selected = { kind: 'set', index }
+                                      setOpenRow(row === undefined ? null : { for: sel, row })
+                                      setSelected(sel)
+                                    }}
+                                  />
+                                ) : current ? (
+                                  <SetView
+                                    key={project.sets.indexOf(current)}
+                                    set={current}
+                                    sets={project.sets}
+                                    initialRow={openRow?.for === selected ? openRow.row : undefined}
+                                    projectName={project.file}
+                                    readOnly={readOnlyData}
+                                    templates={project.templates}
+                                    onChange={(sheet, key) =>
+                                      updateSheet(
+                                        selected.kind === 'set' ? selected.index : 0,
+                                        sheet,
+                                        key
+                                      )
+                                    }
+                                    onEditTemplate={(name, row) => {
+                                      const sel: Selected = { kind: 'template', name }
+                                      setEditPreview(
+                                        row === undefined || row < 0
+                                          ? null
+                                          : { for: sel, set: current.name, row }
+                                      )
+                                      setSelected(sel)
+                                    }}
+                                    menu={setMenu(selected.kind === 'set' ? selected.index : 0)}
+
+                                    onChangeTemplate={(name) =>
+                                      setTemplate(
+                                        selected.kind === 'set' ? selected.index : 0,
+                                        name
+                                      )
+                                    }
+                                    onChangeRandom={(seed, generated) =>
+                                      changeRandom(
+                                        selected.kind === 'set' ? selected.index : 0,
+                                        seed,
+                                        generated
+                                      )
+                                    }
+                                    onChangeColumns={(view) =>
+                                      setColumnsView(
+                                        selected.kind === 'set' ? selected.index : 0,
+                                        view
+                                      )
+                                    }
+                                    compare={
+                                      compareBase && changed
+                                        ? {
+                                            label: compareBase.label,
+                                            rows: changed[current.name] ?? []
+                                          }
+                                        : null
+                                    }
+                                    onCompare={() => setComparing(true)}
+                                    onEndCompare={() => setCompareBase(null)}
+                                  />
+                                ) : (
+                                  <section className="content">
+                                    {!project.sets.length && (
+                                      <div className="empty">
+                                        <div>
+                                          {project.templates.length ? (
+                                            <>
+                                              <p>{t('app.noSets')}</p>
+                                              <button
+                                                className="primary"
+                                                onClick={() => setCreatingSet(true)}
+                                              >
+                                                {t('sidebar.newSet')}
+                                              </button>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <p>{t('app.emptyProject')}</p>
+                                              <button
+                                                className="primary"
+                                                onClick={() => setCreating(true)}
+                                              >
+                                                {t('sidebar.newTemplate')}
+                                              </button>
+                                            </>
+                                          )}
+                                        </div>
+                                      </div>
+                                    )}
+                                  </section>
                                 )}
-                                {sidebar}
-                              </>
-                            )}
-                          </main>
-                        ) : (
-                          <StartScreen
-                            onHelp={() => setHelp(true)}
-                            error={error}
-                            rescueFolder={rescueFolder}
-                            loading={loading}
-                            settings={settings}
-                            onOpen={load}
-                            onChoose={open}
-                            onImport={(source) => setImporting(source ? { ttc: source } : 'ttc')}
-                            onImportNandeck={() => setImporting('nandeck')}
-                            onImportDextrous={() => setImporting('dextrous')}
-                            onImportZip={() => void chooseZip()}
-                          />
-                        )}
-                        {!project && tourState === 'ask' && !touring && (
-                          <TourOffer
-                            onStart={() => setTouring('welcome')}
-                            onDecline={() => changeTourState('off')}
-                          />
-                        )}
-                        {touring && (
-                          <Tour
-                            key={touring}
-                            steps={
-                              touring === 'welcome'
-                                ? WELCOME_TOUR
-                                : touring === 'project'
-                                  ? PROJECT_TOUR
-                                  : (SECTION_TOURS.find((x) => x.id === touring)?.steps ?? [])
-                            }
-                            onEnd={endTour}
-                          />
-                        )}
-                        {managing && project && (
-                          <ManageDialog
-                            project={project}
-                            tab={managing.tab}
-                            focus={managing.focus}
-                            styles={allStyles}
-                            styleNames={styleList}
-                            variableNames={variableList.map(([n]) => n)}
-                            templateNames={templateList.map((x) => x.name)}
-                            actions={manageActions}
-                            onClose={() => setManaging(null)}
-                          />
-                        )}
-                        {renamingItem && project && (
-                          <DuplicateDialog
-                            title={t(
-                              renamingItem.kind === 'table'
-                                ? 'rename.tableTitle'
-                                : 'rename.playtestTitle'
-                            )}
-                            okLabel={t('rename.ok')}
-                            initial={renamingItem.name}
-                            validate={(name) => {
-                              const list =
-                                renamingItem.kind === 'table' ? project.tables : project.playtests
-                              return !isValidNoteName(name)
-                                ? t('rename.invalidName')
-                                : name !== renamingItem.name &&
-                                    (list ?? []).some((x) => x.name === name)
-                                  ? t('rename.exists')
-                                  : null
-                            }}
-                            onDuplicate={(name) => {
-                              const { kind, name: from } = renamingItem
-                              setRenamingItem(null)
-                              if (name === from) return
-                              if (kind === 'playtest') void renamePlaytest(from, name)
-                              else
-                                void tables.rename(from, name).then((ok) => {
-                                  if (ok && tableStart === from) setTableStart(name)
-                                })
-                            }}
-                            onClose={() => setRenamingItem(null)}
-                          />
-                        )}
-                        {renamingTemplate !== null && project && (
-                          <DuplicateDialog
-                            title={t('rename.templateTitle')}
-                            okLabel={t('rename.ok')}
-                            initial={renamingTemplate}
-                            validate={(name) => {
-                              const tpl = project.templates.find((x) => x.name === renamingTemplate)
-                              const own = [renamingTemplate, tpl?.file, tpl?.origin]
-                              return !isValidTemplateName(name)
-                                ? t('newTemplate.invalidName')
-                                : !own.includes(name) && templateNames().includes(name)
-                                  ? t('newTemplate.exists')
-                                  : null
-                            }}
-                            onDuplicate={(name) => {
-                              if (name !== renamingTemplate)
-                                renameTemplateTo(renamingTemplate, name)
-                              setRenamingTemplate(null)
-                            }}
-                            onClose={() => setRenamingTemplate(null)}
-                          />
-                        )}
-                        {renamingSet !== null && project?.sets[renamingSet] && (
-                          <DuplicateDialog
-                            title={t('rename.setTitle')}
-                            okLabel={t('rename.ok')}
-                            initial={project.sets[renamingSet].name}
-                            validate={(name) => {
-                              const set = project.sets[renamingSet]
-                              const own = [set.name, set.data?.name, set.data?.origin]
-                              return !isValidSheetName(name)
-                                ? t('newSet.invalidName')
-                                : !own.includes(name) && setNames().includes(name)
-                                  ? t('newSet.exists')
-                                  : null
-                            }}
-                            onDuplicate={(name) => {
-                              if (name !== project.sets[renamingSet].name)
-                                renameSetAt(renamingSet, name)
-                              setRenamingSet(null)
-                            }}
-                            onClose={() => setRenamingSet(null)}
-                          />
-                        )}
-                        {duplicating && project && (
-                          <DuplicateDialog
-                            title={
-                              duplicating.kind === 'set'
-                                ? t('duplicate.setTitle')
-                                : t('duplicate.templateTitle')
-                            }
-                            initial={copyName(
-                              duplicating.kind === 'set'
-                                ? project.sets[duplicating.index].name
-                                : duplicating.name,
-                              duplicating.kind === 'set' ? setNames() : templateNames()
-                            )}
-                            validate={(name) =>
-                              duplicating.kind === 'set'
-                                ? !isValidSheetName(name)
+                              </ErrorBoundary>
+                              {openNote && project.notes?.some((n) => n.name === openNote) && (
+                                <NotePanel
+                                  key={openNote}
+                                  name={openNote}
+                                  text={project.notes.find((n) => n.name === openNote)?.text ?? ''}
+                                  others={project.notes
+                                    .map((n) => n.name)
+                                    .filter((n) => n !== openNote)}
+                                  onChange={(text) => changeNote(openNote, text)}
+                                  onRename={(to) => void renameNote(openNote, to)}
+                                  onDelete={() => void deleteNote(openNote)}
+                                  onClose={closeNote}
+                                />
+                              )}
+                              {sidebarSide === 'right' && (
+                                <>
+                                  {!sidebarCompact && (
+                                    <Resizer
+                                      width={sidebarWidth}
+                                      onChange={setSidebarWidth}
+                                      edge="right"
+                                      max={400}
+                                    />
+                                  )}
+                                  {sidebar}
+                                </>
+                              )}
+                            </main>
+                          ) : (
+                            <StartScreen
+                              onHelp={() => setHelp(true)}
+                              error={error}
+                              rescueFolder={rescueFolder}
+                              loading={loading}
+                              settings={settings}
+                              onOpen={load}
+                              onChoose={open}
+                              onImport={(source) => setImporting(source ? { ttc: source } : 'ttc')}
+                              onImportNandeck={() => setImporting('nandeck')}
+                              onImportDextrous={() => setImporting('dextrous')}
+                              onImportZip={() => void chooseZip()}
+                            />
+                          )}
+                          {!project && tourState === 'ask' && !touring && (
+                            <TourOffer
+                              onStart={() => setTouring('welcome')}
+                              onDecline={() => changeTourState('off')}
+                            />
+                          )}
+                          {touring && (
+                            <Tour
+                              key={touring}
+                              steps={
+                                touring === 'welcome'
+                                  ? WELCOME_TOUR
+                                  : touring === 'project'
+                                    ? PROJECT_TOUR
+                                    : (SECTION_TOURS.find((x) => x.id === touring)?.steps ?? [])
+                              }
+                              onEnd={endTour}
+                            />
+                          )}
+                          {managing && project && (
+                            <ManageDialog
+                              project={project}
+                              tab={managing.tab}
+                              focus={managing.focus}
+                              styles={allStyles}
+                              styleNames={styleList}
+                              variableNames={variableList.map(([n]) => n)}
+                              templateNames={templateList.map((x) => x.name)}
+                              actions={manageActions}
+                              onClose={() => setManaging(null)}
+                            />
+                          )}
+                          {renamingItem && project && (
+                            <DuplicateDialog
+                              title={t(
+                                renamingItem.kind === 'table'
+                                  ? 'rename.tableTitle'
+                                  : 'rename.playtestTitle'
+                              )}
+                              okLabel={t('rename.ok')}
+                              initial={renamingItem.name}
+                              validate={(name) => {
+                                const list =
+                                  renamingItem.kind === 'table' ? project.tables : project.playtests
+                                return !isValidNoteName(name)
+                                  ? t('rename.invalidName')
+                                  : name !== renamingItem.name &&
+                                      (list ?? []).some((x) => x.name === name)
+                                    ? t('rename.exists')
+                                    : null
+                              }}
+                              onDuplicate={(name) => {
+                                const { kind, name: from } = renamingItem
+                                setRenamingItem(null)
+                                if (name === from) return
+                                if (kind === 'playtest') void renamePlaytest(from, name)
+                                else
+                                  void tables.rename(from, name).then((ok) => {
+                                    if (ok && tableStart === from) setTableStart(name)
+                                  })
+                              }}
+                              onClose={() => setRenamingItem(null)}
+                            />
+                          )}
+                          {renamingTemplate !== null && project && (
+                            <DuplicateDialog
+                              title={t('rename.templateTitle')}
+                              okLabel={t('rename.ok')}
+                              initial={renamingTemplate}
+                              validate={(name) => {
+                                const tpl = project.templates.find(
+                                  (x) => x.name === renamingTemplate
+                                )
+                                const own = [renamingTemplate, tpl?.file, tpl?.origin]
+                                return !isValidTemplateName(name)
+                                  ? t('newTemplate.invalidName')
+                                  : !own.includes(name) && templateNames().includes(name)
+                                    ? t('newTemplate.exists')
+                                    : null
+                              }}
+                              onDuplicate={(name) => {
+                                if (name !== renamingTemplate)
+                                  renameTemplateTo(renamingTemplate, name)
+                                setRenamingTemplate(null)
+                              }}
+                              onClose={() => setRenamingTemplate(null)}
+                            />
+                          )}
+                          {renamingSet !== null && project?.sets[renamingSet] && (
+                            <DuplicateDialog
+                              title={t('rename.setTitle')}
+                              okLabel={t('rename.ok')}
+                              initial={project.sets[renamingSet].name}
+                              validate={(name) => {
+                                const set = project.sets[renamingSet]
+                                const own = [set.name, set.data?.name, set.data?.origin]
+                                return !isValidSheetName(name)
                                   ? t('newSet.invalidName')
-                                  : setNames().includes(name)
+                                  : !own.includes(name) && setNames().includes(name)
                                     ? t('newSet.exists')
                                     : null
-                                : !isValidTemplateName(name)
+                              }}
+                              onDuplicate={(name) => {
+                                if (name !== project.sets[renamingSet].name)
+                                  renameSetAt(renamingSet, name)
+                                setRenamingSet(null)
+                              }}
+                              onClose={() => setRenamingSet(null)}
+                            />
+                          )}
+                          {duplicating && project && (
+                            <DuplicateDialog
+                              title={
+                                duplicating.kind === 'set'
+                                  ? t('duplicate.setTitle')
+                                  : t('duplicate.templateTitle')
+                              }
+                              initial={copyName(
+                                duplicating.kind === 'set'
+                                  ? project.sets[duplicating.index].name
+                                  : duplicating.name,
+                                duplicating.kind === 'set' ? setNames() : templateNames()
+                              )}
+                              validate={(name) =>
+                                duplicating.kind === 'set'
+                                  ? !isValidSheetName(name)
+                                    ? t('newSet.invalidName')
+                                    : setNames().includes(name)
+                                      ? t('newSet.exists')
+                                      : null
+                                  : !isValidTemplateName(name)
+                                    ? t('newTemplate.invalidName')
+                                    : templateNames().includes(name)
+                                      ? t('newTemplate.exists')
+                                      : null
+                              }
+                              onDuplicate={(name) => {
+                                if (duplicating.kind === 'set')
+                                  duplicateSet(duplicating.index, name)
+                                else duplicateTemplate(duplicating.name, name)
+                                setDuplicating(null)
+                              }}
+                              onClose={() => setDuplicating(null)}
+                            />
+                          )}
+                          {deriving && project && (
+                            <DuplicateDialog
+                              title={t('inherit.deriveTitle')}
+                              okLabel={t('inherit.deriveOk')}
+                              initial={copyName(deriving, templateNames())}
+                              validate={(name) =>
+                                !isValidTemplateName(name)
                                   ? t('newTemplate.invalidName')
                                   : templateNames().includes(name)
                                     ? t('newTemplate.exists')
                                     : null
-                            }
-                            onDuplicate={(name) => {
-                              if (duplicating.kind === 'set') duplicateSet(duplicating.index, name)
-                              else duplicateTemplate(duplicating.name, name)
-                              setDuplicating(null)
-                            }}
-                            onClose={() => setDuplicating(null)}
-                          />
-                        )}
-                        {deriving && project && (
-                          <DuplicateDialog
-                            title={t('inherit.deriveTitle')}
-                            okLabel={t('inherit.deriveOk')}
-                            initial={copyName(deriving, templateNames())}
-                            validate={(name) =>
-                              !isValidTemplateName(name)
-                                ? t('newTemplate.invalidName')
-                                : templateNames().includes(name)
-                                  ? t('newTemplate.exists')
-                                  : null
-                            }
-                            onDuplicate={(name) => {
-                              deriveTemplate(deriving, name)
-                              setDeriving(null)
-                            }}
-                            onClose={() => setDeriving(null)}
-                          />
-                        )}
-                        {variantsFor &&
-                          project &&
-                          (() => {
-                            const base = project.templates.find((x) => x.name === variantsFor)
-                            if (!base) return null
-                            return (
-                              <VariantsDialog
-                                base={base}
-                                variants={variantsOf(project.templates, base.name)}
-                                names={templateNames()}
-                                onAdd={(name) => addVariant(base.name, name)}
-                                onChange={changeVariant}
-                                onOpen={(name) => {
-                                  setVariantsFor(null)
-                                  setEditorRev((r) => r + 1)
-                                  setSelected({ kind: 'template', name })
-                                }}
-                                onDelete={(name) => void deleteTemplate(name)}
-                                onDetach={(name) => void detachTemplate(name)}
-                                onReorder={(names) => orderVariants(base.name, names)}
-                                onRename={renameTemplateTo}
-                                onClose={() => {
-                                  setVariantsFor(null)
-                                  setEditorRev((r) => r + 1)
-                                }}
-                              />
-                            )
-                          })()}
-                        {checkingData && project && (
-                          <DataCheckDialog
-                            project={project}
-                            onImport={() => {
-                              setCheckingData(false)
-                              setImportingSheet(true)
-                            }}
-                            onClose={() => setCheckingData(false)}
-                          />
-                        )}
-                        {importingSheet && project && (
-                          <ImportSheetDialog
-                            project={project}
-                            initialSet={
-                              selected.kind === 'set'
-                                ? project.sets[selected.index]?.name
-                                : undefined
-                            }
-                            onImport={(set, sheet) => void importSheetFromFile(set, sheet)}
-                            onClose={() => setImportingSheet(false)}
-                          />
-                        )}
-                        {creatingSet && project && (
-                          <NewSetDialog
-                            templates={project.templates}
-                            existing={[
-                              ...project.sets.map((x) => x.name),
-                              ...project.sets.flatMap((x) => (x.data ? [x.data.name] : [])),
-                              ...project.unusedSheets
-                            ]}
-                            unusedSheets={project.unusedSheets}
-                            usedSheets={[
-                              ...new Map(
-                                project.sets.flatMap((x) =>
-                                  x.data
-                                    ? [[x.data.name, { sheet: x.data.name, set: x.name }] as const]
-                                    : []
-                                )
-                              ).values()
-                            ]}
-                            onCreate={createSet}
-                            onClose={() => setCreatingSet(false)}
-                          />
-                        )}
-                        {creating && project && (
-                          <NewTemplateDialog
-                            existing={templateNames()}
-                            onCreate={createTemplate}
-                            onClose={() => setCreating(false)}
-                          />
-                        )}
-                      </div>
-                      {importing === 'dextrous' && (
-                        <ImportDextrousDialog
-                          onOpen={async (folder) => {
-                            if (!(await discardOk())) return
-                            setImporting(false)
-                            load(folder)
-                          }}
-                          onClose={() => setImporting(false)}
-                        />
-                      )}
-                      {importing === 'nandeck' && (
-                        <ImportNandeckDialog
-                          onOpen={async (folder, note) => {
-                            if (!(await discardOk())) return
-                            setImporting(false)
-                            await load(folder)
-                            // la nota con ciò che non è stato convertito
-                            setOpenNote(note)
-                          }}
-                          onClose={() => setImporting(false)}
-                        />
-                      )}
-                      {(importing === 'ttc' || (typeof importing === 'object' && importing)) && (
-                        <ImportTtcDialog
-                          source={
-                            typeof importing === 'object' && importing ? importing.ttc : undefined
-                          }
-                          onOpen={async (folder) => {
-                            if (!(await discardOk())) return
-                            setImporting(false)
-                            load(folder)
-                          }}
-                          onClose={() => setImporting(false)}
-                        />
-                      )}
-                      {aiTools && <AiToolsDialog onClose={() => setAiTools(false)} />}
-                      {findingAll && project && (
-                        <ProjectFindDialog
-                          scope={findScope(project)}
-                          onReplace={replaceAcrossProject}
-                          onOpen={openFound}
-                          onClose={() => setFindingAll(false)}
-                        />
-                      )}
-                      {agentLock && agentLock.folder === folder && (
-                        <AgentLockOverlay
-                          lock={agentLock.lock}
-                          onUnlock={() =>
-                            window.api.unlockAgent().catch((e) => setError(messageFromError(e)))
-                          }
-                        />
-                      )}
-                      {comparing && project && (
-                        <CompareDialog
-                          project={project}
-                          onCompare={(base) => {
-                            setCompareBase(base)
-                            setComparing(false)
-                          }}
-                          onClose={() => setComparing(false)}
-                        />
-                      )}
-                      {infoOpen && project && (
-                        <ProjectInfoDialog
-                          project={project}
-                          onSave={saveProjectInfo}
-                          onRenameFolder={(name) => void renameFolder(name)}
-                          onLanguages={() => {
-                            setInfoOpen(false)
-                            setLanguagesOpen(true)
-                          }}
-                          onClose={() => setInfoOpen(false)}
-                        />
-                      )}
-                      {languagesOpen && project && (
-                        <LanguagesDialog
-                          project={project}
-                          onSave={saveLanguages}
-                          onClose={() => setLanguagesOpen(false)}
-                        />
-                      )}
-                      {sheetsOpen && project && (
-                        <GoogleSheetsDialog
-                          project={project}
-                          onImport={importGoogleSheet}
-                          onClose={() => setSheetsOpen(false)}
-                        />
-                      )}
-                      {importingZip && (
-                        <ImportProjectZipDialog
-                          zip={importingZip}
-                          onOpen={async (folder) => {
-                            setImportingZip(null)
-                            if (await discardOk()) await load(folder)
-                            else await showNotice(t, t('projectZip.extracted'), folder)
-                          }}
-                          onClose={() => setImportingZip(null)}
-                        />
-                      )}
-                      {importingPackage && project && (
-                        <ImportPackageDialog
-                          opened={importingPackage}
-                          onImport={(choices) => void importPackage(importingPackage, choices)}
-                          onClose={() => setImportingPackage(null)}
-                        />
-                      )}
-                      {trashOpen && project && (
-                        <TrashDialog
-                          templates={project.templates}
-                          onRestore={restoreDeleted}
-                          onClose={() => setTrashOpen(false)}
-                        />
-                      )}
-                      {backingUp && project && (
-                        <BackupDialog
-                          dirty={anyDirty}
-                          onSave={async () => void (await saveAll())}
-                          onRestored={async (folder) => {
-                            setBackingUp(false)
-                            if (await discardOk()) load(folder)
-                          }}
-                          onClose={() => setBackingUp(false)}
-                        />
-                      )}
-                      {exportRun && (
-                        <ExportToast run={exportRun} onClose={() => setExportRun(null)} />
-                      )}
-                      {exporting !== null && project && (
-                        <Suspense fallback={null}>
-                          <ExportDialog
-                            project={project}
-                            profile={exporting}
-                            changed={changed}
-                            language={localization?.language ?? null}
-                            // le opzioni sono già scritte su disco: il progetto non risulta modificato
-                            onProfiles={(profiles) =>
-                              setProject(
-                                (p) => p && { ...p, file: { ...p.file, export: profiles } }
-                              )
-                            }
-                            onClose={() => setExporting(false)}
-                          />
-                        </Suspense>
-                      )}
-                      {editingStyle !== null && project && (
-                        <FormatDialog
-                          mode="style"
-                          styleName={editingStyle || undefined}
-                          group={groupOf(order, 'styles', editingStyle)}
-                          usages={editingStyle ? usagesNav('style', editingStyle) : undefined}
-                          groups={groupNames(order, 'styles', styleList)}
-                          initial={parseAttrs(allStyles[editingStyle] ?? '').attrs}
-                          sample={editingStyle || 'Aa'}
-                          onApply={(attrs, name, group) => {
-                            if (name)
-                              saveStyle(
-                                name,
-                                serializeAttrs(attrs),
-                                editingStyle || undefined,
-                                group
-                              )
-                            setEditingStyle(null)
-                          }}
-                          onDelete={() => {
-                            saveStyle(editingStyle, null)
-                            setEditingStyle(null)
-                          }}
-                          onClose={() => setEditingStyle(null)}
-                        />
-                      )}
-                      {editingVariable !== null && project && (
-                        <VariableDialog
-                          name={editingVariable}
-                          group={groupOf(order, 'variables', editingVariable)}
-                          usages={
-                            editingVariable ? usagesNav('variable', editingVariable) : undefined
-                          }
-                          fieldNames={
-                            new Set([
-                              ...project.templates.flatMap((x) =>
-                                walkLayers([...x.front, ...x.back]).map((l) => l.name)
-                              ),
-                              ...project.sets.flatMap((x) => x.data?.headers ?? [])
-                            ])
-                          }
-                          groups={groupNames(
-                            order,
-                            'variables',
-                            variableList.map(([n]) => n)
+                              }
+                              onDuplicate={(name) => {
+                                deriveTemplate(deriving, name)
+                                setDeriving(null)
+                              }}
+                              onClose={() => setDeriving(null)}
+                            />
                           )}
-                          onSave={(name, v, group) => {
-                            saveVariable(name, v, editingVariable || undefined, group)
-                            setEditingVariable(null)
-                          }}
-                          onDelete={() => {
-                            saveVariable(editingVariable, null)
-                            setEditingVariable(null)
-                          }}
-                          onClose={() => setEditingVariable(null)}
-                        />
-                      )}
+                          {variantsFor &&
+                            project &&
+                            (() => {
+                              const base = project.templates.find((x) => x.name === variantsFor)
+                              if (!base) return null
+                              return (
+                                <VariantsDialog
+                                  base={base}
+                                  variants={variantsOf(project.templates, base.name)}
+                                  names={templateNames()}
+                                  onAdd={(name) => addVariant(base.name, name)}
+                                  onChange={changeVariant}
+                                  onOpen={(name) => {
+                                    setVariantsFor(null)
+                                    setEditorRev((r) => r + 1)
+                                    setSelected({ kind: 'template', name })
+                                  }}
+                                  onDelete={(name) => void deleteTemplate(name)}
+                                  onDetach={(name) => void detachTemplate(name)}
+                                  onReorder={(names) => orderVariants(base.name, names)}
+                                  onRename={renameTemplateTo}
+                                  onClose={() => {
+                                    setVariantsFor(null)
+                                    setEditorRev((r) => r + 1)
+                                  }}
+                                />
+                              )
+                            })()}
+                          {checkingData && project && (
+                            <DataCheckDialog
+                              project={project}
+                              onImport={() => {
+                                setCheckingData(false)
+                                setImportingSheet(true)
+                              }}
+                              onClose={() => setCheckingData(false)}
+                            />
+                          )}
+                          {importingSheet && project && (
+                            <ImportSheetDialog
+                              project={project}
+                              initialSet={
+                                selected.kind === 'set'
+                                  ? project.sets[selected.index]?.name
+                                  : undefined
+                              }
+                              onImport={(set, sheet) => void importSheetFromFile(set, sheet)}
+                              onClose={() => setImportingSheet(false)}
+                            />
+                          )}
+                          {creatingSet && project && (
+                            <NewSetDialog
+                              templates={project.templates}
+                              existing={[
+                                ...project.sets.map((x) => x.name),
+                                ...project.sets.flatMap((x) => (x.data ? [x.data.name] : [])),
+                                ...project.unusedSheets
+                              ]}
+                              unusedSheets={project.unusedSheets}
+                              usedSheets={[
+                                ...new Map(
+                                  project.sets.flatMap((x) =>
+                                    x.data
+                                      ? [
+                                          [
+                                            x.data.name,
+                                            { sheet: x.data.name, set: x.name }
+                                          ] as const
+                                        ]
+                                      : []
+                                  )
+                                ).values()
+                              ]}
+                              onCreate={createSet}
+                              onClose={() => setCreatingSet(false)}
+                            />
+                          )}
+                          {creating && project && (
+                            <NewTemplateDialog
+                              existing={templateNames()}
+                              onCreate={createTemplate}
+                              onClose={() => setCreating(false)}
+                            />
+                          )}
+                        </div>
+                        {importing === 'dextrous' && (
+                          <ImportDextrousDialog
+                            onOpen={async (folder) => {
+                              if (!(await discardOk())) return
+                              setImporting(false)
+                              load(folder)
+                            }}
+                            onClose={() => setImporting(false)}
+                          />
+                        )}
+                        {importing === 'nandeck' && (
+                          <ImportNandeckDialog
+                            onOpen={async (folder, note) => {
+                              if (!(await discardOk())) return
+                              setImporting(false)
+                              await load(folder)
+                              // la nota con ciò che non è stato convertito
+                              setOpenNote(note)
+                            }}
+                            onClose={() => setImporting(false)}
+                          />
+                        )}
+                        {(importing === 'ttc' || (typeof importing === 'object' && importing)) && (
+                          <ImportTtcDialog
+                            source={
+                              typeof importing === 'object' && importing ? importing.ttc : undefined
+                            }
+                            onOpen={async (folder) => {
+                              if (!(await discardOk())) return
+                              setImporting(false)
+                              load(folder)
+                            }}
+                            onClose={() => setImporting(false)}
+                          />
+                        )}
+                        {aiTools && <AiToolsDialog onClose={() => setAiTools(false)} />}
+                        {findingAll && project && (
+                          <ProjectFindDialog
+                            scope={findScope(project)}
+                            onReplace={replaceAcrossProject}
+                            onOpen={openFound}
+                            onClose={() => setFindingAll(false)}
+                          />
+                        )}
+                        {agentLock && agentLock.folder === folder && (
+                          <AgentLockOverlay
+                            lock={agentLock.lock}
+                            onUnlock={() =>
+                              window.api.unlockAgent().catch((e) => setError(messageFromError(e)))
+                            }
+                          />
+                        )}
+                        {comparing && project && (
+                          <CompareDialog
+                            project={project}
+                            onCompare={(base) => {
+                              setCompareBase(base)
+                              setComparing(false)
+                            }}
+                            onClose={() => setComparing(false)}
+                          />
+                        )}
+                        {infoOpen && project && (
+                          <ProjectInfoDialog
+                            project={project}
+                            onSave={saveProjectInfo}
+                            onRenameFolder={(name) => void renameFolder(name)}
+                            onLanguages={() => {
+                              setInfoOpen(false)
+                              setLanguagesOpen(true)
+                            }}
+                            onClose={() => setInfoOpen(false)}
+                          />
+                        )}
+                        {languagesOpen && project && (
+                          <LanguagesDialog
+                            project={project}
+                            onSave={saveLanguages}
+                            onClose={() => setLanguagesOpen(false)}
+                          />
+                        )}
+                        {sheetsOpen && project && (
+                          <GoogleSheetsDialog
+                            project={project}
+                            onImport={importGoogleSheet}
+                            onClose={() => setSheetsOpen(false)}
+                          />
+                        )}
+                        {importingZip && (
+                          <ImportProjectZipDialog
+                            zip={importingZip}
+                            onOpen={async (folder) => {
+                              setImportingZip(null)
+                              if (await discardOk()) await load(folder)
+                              else await showNotice(t, t('projectZip.extracted'), folder)
+                            }}
+                            onClose={() => setImportingZip(null)}
+                          />
+                        )}
+                        {importingPackage && project && (
+                          <ImportPackageDialog
+                            opened={importingPackage}
+                            onImport={(choices) => void importPackage(importingPackage, choices)}
+                            onClose={() => setImportingPackage(null)}
+                          />
+                        )}
+                        {trashOpen && project && (
+                          <TrashDialog
+                            templates={project.templates}
+                            onRestore={restoreDeleted}
+                            onClose={() => setTrashOpen(false)}
+                          />
+                        )}
+                        {backingUp && project && (
+                          <BackupDialog
+                            dirty={anyDirty}
+                            onSave={async () => void (await saveAll())}
+                            onRestored={async (folder) => {
+                              setBackingUp(false)
+                              if (await discardOk()) load(folder)
+                            }}
+                            onClose={() => setBackingUp(false)}
+                          />
+                        )}
+                        {exportRun && (
+                          <ExportToast run={exportRun} onClose={() => setExportRun(null)} />
+                        )}
+                        {exporting !== null && project && (
+                          <Suspense fallback={null}>
+                            <ExportDialog
+                              project={project}
+                              profile={exporting}
+                              changed={changed}
+                              language={localization?.language ?? null}
+                              // le opzioni sono già scritte su disco: il progetto non risulta modificato
+                              onProfiles={(profiles) =>
+                                setProject(
+                                  (p) => p && { ...p, file: { ...p.file, export: profiles } }
+                                )
+                              }
+                              onClose={() => setExporting(false)}
+                            />
+                          </Suspense>
+                        )}
+                        {editingStyle !== null && project && (
+                          <FormatDialog
+                            mode="style"
+                            styleName={editingStyle || undefined}
+                            group={groupOf(order, 'styles', editingStyle)}
+                            usages={editingStyle ? usagesNav('style', editingStyle) : undefined}
+                            groups={groupNames(order, 'styles', styleList)}
+                            initial={parseAttrs(allStyles[editingStyle] ?? '').attrs}
+                            sample={editingStyle || 'Aa'}
+                            onApply={(attrs, name, group) => {
+                              if (name)
+                                saveStyle(
+                                  name,
+                                  serializeAttrs(attrs),
+                                  editingStyle || undefined,
+                                  group
+                                )
+                              setEditingStyle(null)
+                            }}
+                            onDelete={() => {
+                              saveStyle(editingStyle, null)
+                              setEditingStyle(null)
+                            }}
+                            onClose={() => setEditingStyle(null)}
+                          />
+                        )}
+                        {editingVariable !== null && project && (
+                          <VariableDialog
+                            name={editingVariable}
+                            group={groupOf(order, 'variables', editingVariable)}
+                            usages={
+                              editingVariable ? usagesNav('variable', editingVariable) : undefined
+                            }
+                            fieldNames={
+                              new Set([
+                                ...project.templates.flatMap((x) =>
+                                  walkLayers([...x.front, ...x.back]).map((l) => l.name)
+                                ),
+                                ...project.sets.flatMap((x) => x.data?.headers ?? [])
+                              ])
+                            }
+                            groups={groupNames(
+                              order,
+                              'variables',
+                              variableList.map(([n]) => n)
+                            )}
+                            onSave={(name, v, group) => {
+                              saveVariable(name, v, editingVariable || undefined, group)
+                              setEditingVariable(null)
+                            }}
+                            onDelete={() => {
+                              saveVariable(editingVariable, null)
+                              setEditingVariable(null)
+                            }}
+                            onClose={() => setEditingVariable(null)}
+                          />
+                        )}
+                      </EditVariableContext.Provider>
                     </SaveStyleContext.Provider>
                   </ProjectLanguagesContext.Provider>
                 </NumberSettingsContext.Provider>

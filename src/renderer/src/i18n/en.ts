@@ -6251,7 +6251,8 @@ export const en = {
   'write.token.text': 'Variable',
   'write.token.color': 'Color',
   'write.token.unknown': 'Unknown name',
-  'write.token.other': 'Markup'
+  'write.token.other': 'Markup',
+  'write.token.edit': 'Edit variable…'
 }
 
 export type MessageKey = keyof typeof en
