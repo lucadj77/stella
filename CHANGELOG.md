@@ -4,7 +4,7 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.17.0-beta.4
 
 ### English
 
@@ -13,14 +13,25 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Writing panel**: a saved text with `{1}`, `{2}` (parameters without names) now shows one box per value when you click its token; previews show `x` for parameters without a value; the text of a template layer is shown formatted in the properties panel, and a click opens the writing panel; the Format box fits narrow windows.
 - **Color picker**: **More color…** in the new boxes opens Stella's picker instead of the system one, and the picker now has **OK** and **Save as project color…** everywhere.
 - **Icon flip** is chosen with four icon buttons.
+- **Safari, iPad and iPhone**: colored icons, badges with a shape and the `---` line in card texts now appear as in the desktop app.
+
+#### Fixed
+
+- A tinted image layer with a shadow or bevel lost its tint.
 
 ### Italiano
 
-#### Migliorato
+#### Migliorie
 
 - **Pannello di scrittura**: un testo salvato con `{1}`, `{2}` (parametri senza nome) mostra una casella per valore quando si clicca il suo gettone; le anteprime mostrano `x` al posto dei parametri senza valore; il testo di un livello del template si vede formattato nel pannello delle proprietà e un clic apre il pannello di scrittura; il riquadro Formatta si adatta alle finestre strette.
 - **Selettore colore**: **Altro colore…** nei riquadri nuovi apre il selettore di Stella invece di quello di sistema, e il selettore ha ora **OK** e **Salva come colore del progetto…** ovunque.
 - **Ribaltamento dell'icona** con quattro pulsanti a icona.
+- **Safari, iPad e iPhone**: icone colorate, badge con una forma e la riga `---` nei testi delle carte ora si vedono come nell'app per computer.
+
+#### Corretto
+
+- Un livello immagine colorato con ombra o rilievo perdeva la tinta.
+
 ## 1.17.0-beta.3
 
 ### English
