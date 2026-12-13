@@ -1,7 +1,8 @@
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import UsagesSection, { type UsagesNav } from './UsagesSection'
 import GroupField from './GroupField'
 import { substituteFields } from '../../../shared/model/bind'
+import { plainText } from '../../../shared/model/markup'
 import {
   VARIABLE_TYPES,
   emptyVariable,
@@ -12,28 +13,23 @@ import {
   palette,
   resolveColor,
   variableFields,
-  type Flip,
   type Variable,
   type VariableType,
   type Variables
 } from '../../../shared/model/variables'
-import { BUILTIN_SHAPES } from '../../../shared/model/markup'
 import { BACKDROP_PAD } from '../../../shared/model/shapes'
 import { Dialog } from '../editor/dialogs'
-import { ColorField, NumberField, StrokeField, TextField } from '../editor/fields'
+import { ColorField, TextField } from '../editor/fields'
 import { useI18n } from '../i18n/context'
 import MarkupText from '../render/MarkupText'
-import { AssetsContext, VariablesContext } from '../render/assets'
+import { VariablesContext } from '../render/assets'
 import TranslationFields from './TranslationFields'
 import AssetPicker from './AssetPicker'
 import IconBrowser from './IconBrowser'
-import Segmented from './Segmented'
-import { ImageIcon } from './icons'
+import WritingPanel from './WritingPanel'
+import { Dots, IconFields, IconMore, NameRow, Row } from './WritingCreate'
 
 // Editor di una variabile del progetto (docs/specifica.md, 6.1), con l'anteprima in una frase.
-
-const IMAGE_LIST = 'variable-images'
-const BG_LIST = 'variable-backgrounds'
 
 export default function VariableDialog({
   name: initialName,
@@ -43,7 +39,9 @@ export default function VariableDialog({
   fieldNames,
   onSave,
   onDelete,
-  onClose
+  onClose,
+  onDraft,
+  type: initialType = 'image'
 }: {
   /** '' per una variabile nuova */
   name: string
@@ -57,13 +55,16 @@ export default function VariableDialog({
   onSave(name: string, v: Variable, group: string): void
   onDelete(): void
   onClose(): void
+  /** La versione in modifica, perché l'anteprima dell'app la mostri subito (null alla chiusura) */
+  onDraft?(v: Variable | null): void
+  /** Il tipo di partenza di una variabile nuova: quello scelto nella barra laterale */
+  type?: VariableType
 }): React.JSX.Element {
   const { t } = useI18n()
   const variables = useContext(VariablesContext)
-  const assets = useContext(AssetsContext)
   const [name, setName] = useState(initialName)
   const [group, setGroup] = useState(initialGroup)
-  const [v, setV] = useState<Variable>(variables[initialName] ?? emptyVariable('image'))
+  const [v, setV] = useState<Variable>(variables[initialName] ?? emptyVariable(initialType))
   // si tiene il contenuto di ogni tipo, così cambiare tipo per prova non lo perde
   // parametri per l'anteprima di una variabile di testo con {1}, {2}: {raccogli:2}
   const [tryWith, setTryWith] = useState('2')
@@ -71,7 +72,8 @@ export default function VariableDialog({
   const [tries, setTries] = useState<Record<string, string>>({})
   const [byType, setByType] = useState<Partial<Record<VariableType, Variable>>>({})
   const [picking, setPicking] = useState(false)
-  const [pickingBg, setPickingBg] = useState(false)
+  const [more, setMore] = useState(false)
+  const [code, setCode] = useState(false)
   const [importing, setImporting] = useState(false)
   const pickImage = (src: string): void => {
     setV((cur) => (cur.type === 'image' ? { ...cur, src } : cur))
@@ -82,6 +84,12 @@ export default function VariableDialog({
     setByType((b) => ({ ...b, [v.type]: v }))
     setV(byType[type] ?? emptyVariable(type))
   }
+
+  // la carta nell'anteprima dell'app cambia mentre si sceglie: la finestra non la copre
+  useEffect(() => {
+    if (initialName) onDraft?.(clean(v))
+  }, [v, initialName, onDraft])
+  useEffect(() => () => onDraft?.(null), [onDraft])
 
   const nameError = !name
     ? null
@@ -165,210 +173,83 @@ export default function VariableDialog({
           { ...variableFields(draft) }
         )
 
-  const images = [
-    ...new Set(
-      assets.map((p) => {
-        const base = p.slice(p.lastIndexOf('/') + 1)
-        return base.slice(0, base.lastIndexOf('.'))
-      })
-    )
-  ].sort()
+  const kindButtons = (
+    <div className="variable-kinds" role="radiogroup" aria-label={t('variable.type')}>
+      {VARIABLE_TYPES.map((x) => (
+        <button
+          key={x}
+          type="button"
+          role="radio"
+          aria-checked={v.type === x}
+          className={'variable-kind' + (v.type === x ? ' on' : '')}
+          onClick={() => v.type !== x && changeType(x)}
+        >
+          <span className="variable-kind-glyph" aria-hidden>
+            {KIND_GLYPH[x]}
+          </span>
+          {t(`variable.type.${x}`)}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
-    <Dialog title={t('variable.title')} onClose={onClose} videos="variable">
-      <div className="format-dialog">
-        <div className="format-preview">
+    <Dialog title={t(`variable.type.${v.type}`)} onClose={onClose} videos="variable" docked>
+      <div className="variable-panel">
+        <div className="variable-big-preview">
           <VariablesContext.Provider value={draft}>
-            <MarkupText text={sample} unit={4} ratio={1} paragraphSpacing={0} />
+            <MarkupText text={sample} unit={6} ratio={1} paragraphSpacing={0} />
           </VariablesContext.Provider>
         </div>
-        <div className="format-fields">
-          <TextField
-            label={t('variable.name')}
-            hint={t('variable.nameHint')}
-            value={name}
-            validate={(x) => (!x || isValidVariableName(x) ? null : t('variable.invalidName'))}
-            onChange={setName}
-          />
-          <GroupField value={group} groups={groups} onChange={setGroup} />
-          {usages && <UsagesSection {...usages} />}
-          <div className="field">
-            <span className="field-label">{t('variable.type')}</span>
-            <span className="field-control">
-              <Segmented<VariableType>
-                value={v.type}
-                options={VARIABLE_TYPES.map((x) => [x, t(`variable.type.${x}`)])}
-                onChange={changeType}
-              />
-            </span>
-          </div>
+        {initialName && <p className="muted small">{t('variable.liveHint')}</p>}
+        {!initialName && kindButtons}
+        <div className="write-create-fields variable-fields">
+          <NameRow value={name} error={nameError} onChange={setName} onEnter={() => {}} />
+          {nameWarning && <span className="field-error">{nameWarning}</span>}
           {v.type === 'image' && (
             <>
-              <TextField
-                label={t('variable.src')}
-                hint={t('variable.srcHint')}
-                value={v.src}
-                list={IMAGE_LIST}
-                onChange={(src) => setV({ ...v, src })}
-                action={
-                  <button
-                    className="pick-btn"
-                    title={t('assetPicker.open')}
-                    onClick={() => setPicking(true)}
-                  >
-                    <ImageIcon />
-                  </button>
-                }
-              />
-              <div className="field">
-                <span className="field-label" />
-                <span className="field-control">
-                  <button onClick={() => setImporting(true)}>{t('assetPicker.importIcons')}</button>
-                </span>
-              </div>
-              <datalist id={IMAGE_LIST}>
-                {images.map((n) => (
-                  <option key={n} value={n} />
-                ))}
-              </datalist>
-              {v.tint !== TEXT_COLOR && (
-                <ColorField
-                  label={t('variable.tint')}
-                  hint={t('variable.tintHint')}
-                  value={v.tint ?? null}
-                  nullable
-                  onChange={(tint) => setV({ ...v, tint })}
-                />
-              )}
-              <label className="check variable-text-color" title={t('variable.textColorHint')}>
-                <input
-                  type="checkbox"
-                  checked={v.tint === TEXT_COLOR}
-                  onChange={(e) => setV({ ...v, tint: e.target.checked ? TEXT_COLOR : undefined })}
-                />
-                {t('variable.textColor')}
-              </label>
-              <NumberField
-                label={t('variable.scale')}
-                hint={t('variable.scaleHint')}
-                value={v.scale ?? 1}
-                factor={100}
-                step={5}
-                min={0.1}
-                unit="%"
-                onChange={(scale) => setV({ ...v, scale })}
-              />
-              <NumberField
-                label={t('variable.raise')}
-                hint={t('variable.raiseHint')}
-                value={v.raise ?? 0}
-                step={5}
-                unit="%"
-                onChange={(raise) => setV({ ...v, raise })}
-              />
-              <NumberField
-                label={t('variable.rotate')}
-                hint={t('variable.rotateHint')}
-                value={v.rotate ?? 0}
-                step={15}
-                unit="°"
-                onChange={(rotate) => setV({ ...v, rotate })}
-              />
-              <div className="field">
-                <span className="field-label">{t('variable.flip')}</span>
-                <span className="field-control">
-                  <Segmented<Flip | 'none'>
-                    value={v.flip ?? 'none'}
-                    options={(['none', 'h', 'v', 'hv'] as const).map((x) => [
-                      x,
-                      t(`variable.flip.${x}`)
-                    ])}
-                    onChange={(f) => setV({ ...v, flip: f === 'none' ? undefined : f })}
-                  />
-                </span>
-              </div>
-              <NumberField
-                label={t('variable.opacity')}
-                value={v.opacity ?? 1}
-                factor={100}
-                step={5}
-                min={0}
-                max={1}
-                unit="%"
-                onChange={(opacity) => setV({ ...v, opacity })}
-              />
-              <StrokeField
-                label={t('variable.stroke')}
-                hint={t('variable.strokeHint')}
-                value={v.stroke ?? null}
-                allowPercent
-                widthTitle={t('variable.strokeWidth')}
-                onChange={(stroke) => setV({ ...v, stroke: stroke ?? undefined })}
-              />
-              <TextField
-                label={t('variable.bg')}
-                hint={t('variable.bgHint')}
-                value={v.bg ?? ''}
-                list={BG_LIST}
-                onChange={(bg) => setV({ ...v, bg: bg || undefined })}
-                action={
-                  <button
-                    className="pick-btn"
-                    title={t('assetPicker.open')}
-                    onClick={() => setPickingBg(true)}
-                  >
-                    <ImageIcon />
-                  </button>
-                }
-              />
-              <datalist id={BG_LIST}>
-                {[
-                  ...BUILTIN_SHAPES,
-                  ...Object.keys(variables)
-                    .filter((n) => n !== name && variables[n].type === 'image')
-                    .sort(),
-                  ...images
-                ].map((n) => (
-                  <option key={n} value={n} />
-                ))}
-              </datalist>
-              {v.bg?.trim() && (
-                <>
-                  <ColorField
-                    label={t('variable.bgColor')}
-                    hint={t('variable.bgColorHint')}
-                    value={v.bgColor ?? null}
-                    nullable
-                    onChange={(bgColor) => setV({ ...v, bgColor: bgColor ?? undefined })}
-                  />
-                  <NumberField
-                    label={t('variable.bgPad')}
-                    hint={t('variable.bgPadHint')}
-                    value={v.bgPad ?? BACKDROP_PAD}
-                    factor={100}
-                    step={2}
-                    min={0}
-                    max={0.45}
-                    unit="%"
-                    onChange={(bgPad) => setV({ ...v, bgPad })}
-                  />
-                </>
-              )}
-              <p className="muted small">{t('variable.attrsHint')}</p>
+              <Row label={t('write.create.image')}>
+                <button type="button" onClick={() => setPicking(true)}>
+                  {v.src ? v.src : t('write.create.pickImage')}
+                </button>
+                <button type="button" onClick={() => setImporting(true)}>
+                  {t('assetPicker.importIcons')}
+                </button>
+              </Row>
+              <IconFields v={v} onChange={setV} />
             </>
           )}
-          {v.type === 'text' && (
+          {v.type === 'color' && (
+            <Row label={t('variable.color')}>
+              <Dots
+                value={v.color}
+                exclude={initialName}
+                onChange={(color) => color && setV({ ...v, color })}
+              />
+            </Row>
+          )}
+          {v.type === 'value' && (
             <TextField
-              label={t('variable.text')}
-              hint={t('variable.textHint')}
-              value={v.text}
-              multiline
-              markupFields={params}
-              onChange={(text) => setV({ ...v, text })}
+              label={t('variable.value')}
+              hint={t('variable.valueHint')}
+              value={v.value}
+              onChange={(value) => setV({ ...v, value })}
             />
           )}
-          {v.type === 'text' &&
-            params.map((p, i) => (
+        </div>
+        {v.type === 'text' && (
+          <div className="variable-writing">
+            <WritingPanel
+              params
+              value={v.text}
+              fields={params}
+              onChange={(text) => setV({ ...v, text })}
+            />
+          </div>
+        )}
+        {v.type === 'text' && (
+          <div className="variable-params">
+            {params.map((p, i) => (
               <ParameterRow
                 key={i}
                 first={i === 0}
@@ -380,7 +261,6 @@ export default function VariableDialog({
                 onRemove={() => setParams(params.filter((_, k) => k !== i))}
               />
             ))}
-          {v.type === 'text' && (
             <div className="field">
               <span className="field-label">{params.length ? '' : t('variable.params')}</span>
               <span className="field-control">
@@ -394,47 +274,84 @@ export default function VariableDialog({
                 )}
               </span>
             </div>
-          )}
-          {parametric && !params.length && (
-            <TextField
-              label={t('variable.tryWith')}
-              hint={t('variable.tryWithHint')}
-              value={tryWith}
-              onChange={setTryWith}
-            />
-          )}
-          {v.type === 'text' && (
-            <TranslationFields
-              label={t('variable.text')}
-              value={v.texts}
-              multiline
-              markupFields={params}
-              onChange={(texts) => setV({ ...v, texts })}
-            />
-          )}
-          {v.type === 'color' && (
-            <ColorField
-              label={t('variable.color')}
-              value={v.color}
-              onChange={(color) => setV({ ...v, color: color ?? '#000000' })}
-            />
-          )}
-          {v.type === 'value' && (
-            <TextField
-              label={t('variable.value')}
-              hint={t('variable.valueHint')}
-              value={v.value}
-              onChange={(value) => setV({ ...v, value })}
-            />
-          )}
-          {v.type === 'value' && (
-            <TranslationFields
-              label={t('variable.value')}
-              value={v.values}
-              onChange={(values) => setV({ ...v, values })}
-            />
-          )}
-        </div>
+            {parametric && !params.length && (
+              <TextField
+                label={t('variable.tryWith')}
+                hint={t('variable.tryWithHint')}
+                value={tryWith}
+                onChange={setTryWith}
+              />
+            )}
+          </div>
+        )}
+        {usages && <UsagesSection {...usages} />}
+        <button
+          type="button"
+          className="write-create-more"
+          aria-expanded={more}
+          onClick={() => setMore(!more)}
+        >
+          {more ? '▾' : '▸'} {t('write.create.more')}
+        </button>
+        {more && (
+          <div className="write-create-advanced">
+            {initialName && kindButtons}
+            <GroupField value={group} groups={groups} onChange={setGroup} />
+            {v.type === 'image' && (
+              <>
+                <label className="check variable-text-color" title={t('variable.textColorHint')}>
+                  <input
+                    type="checkbox"
+                    checked={v.tint === TEXT_COLOR}
+                    onChange={(e) =>
+                      setV({ ...v, tint: e.target.checked ? TEXT_COLOR : undefined })
+                    }
+                  />
+                  {t('variable.textColor')}
+                </label>
+                <IconMore v={v} onChange={setV} open />
+              </>
+            )}
+            {v.type === 'color' && (
+              <ColorField
+                label={t('variable.color')}
+                value={v.color}
+                onChange={(color) => setV({ ...v, color: color ?? '#000000' })}
+              />
+            )}
+            {v.type === 'text' && (
+              <TranslationFields
+                label={t('variable.text')}
+                value={v.texts}
+                multiline
+                markupFields={params}
+                onChange={(texts) => setV({ ...v, texts })}
+              />
+            )}
+            {v.type === 'value' && (
+              <TranslationFields
+                label={t('variable.value')}
+                value={v.values}
+                onChange={(values) => setV({ ...v, values })}
+              />
+            )}
+          </div>
+        )}
+        <button
+          type="button"
+          className="write-create-more"
+          aria-expanded={code}
+          onClick={() => setCode(!code)}
+        >
+          {code ? '▾' : '▸'} ‹/› {t('variable.code')}
+        </button>
+        {code && (
+          <div className="write-create-advanced variable-code">
+            <p className="muted small">{t('variable.codeHint')}</p>
+            <code>{ref}</code>
+            {v.type === 'image' && <p className="muted small">{t('variable.attrsHint')}</p>}
+          </div>
+        )}
         <div className="dialog-buttons">
           {initialName && (
             <button className="spacer-right danger" onClick={onDelete}>
@@ -450,22 +367,12 @@ export default function VariableDialog({
             {t('variable.save')}
           </button>
         </div>
-        {nameError && <span className="field-error">{nameError}</span>}
-        {nameWarning && <span className="field-error">{nameWarning}</span>}
       </div>
       {picking && (
         <AssetPicker
           value={v.type === 'image' ? v.src : ''}
           onPick={pickImage}
           onClose={() => setPicking(false)}
-        />
-      )}
-      {pickingBg && v.type === 'image' && (
-        <AssetPicker
-          extras
-          value={v.bg ?? ''}
-          onPick={(bg) => setV({ ...v, bg })}
-          onClose={() => setPickingBg(false)}
         />
       )}
       {importing && (
@@ -476,6 +383,13 @@ export default function VariableDialog({
       )}
     </Dialog>
   )
+}
+
+const KIND_GLYPH: Record<VariableType, string> = {
+  image: '★',
+  text: 'Aa',
+  color: '●',
+  value: '#'
 }
 
 /**
@@ -597,7 +511,12 @@ export function VariableSwatch({
         </VariablesContext.Provider>
       </span>
     )
-  return <span className="muted small variable-text">{v.type === 'text' ? v.text : v.value}</span>
+  // il testo senza il codice della formattazione: si vede la frase
+  return (
+    <span className="muted small variable-text">
+      {v.type === 'text' ? plainText(v.text) : v.value}
+    </span>
+  )
 }
 
 /** Tinta che prende il colore del testo in cui l'icona è inserita */

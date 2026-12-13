@@ -55,7 +55,7 @@ import WritingFormat from './WritingFormat'
 
 interface Props {
   /** Che cosa si scrive: set, carta e campo, o template e livello */
-  title: React.ReactNode
+  title?: React.ReactNode
   /** Il testo con il markup; null se le carte scelte hanno testi diversi */
   value: string | null
   /** Campi che il testo può richiamare con {nome} */
@@ -63,7 +63,10 @@ interface Props {
   /** Testo mostrato quando il campo è vuoto (per esempio quello del template) */
   placeholder?: string
   onChange(value: string): void
-  onClose(): void
+  /** Senza: il pannello sta dentro un'altra finestra (quella della variabile) e non si chiude da solo */
+  onClose?(): void
+  /** I campi sono i parametri di una variabile di testo: «+ Parametro» al posto di «+ Campo» */
+  params?: boolean
 }
 
 /** Il gettone aperto con un clic */
@@ -80,7 +83,8 @@ export default function WritingPanel({
   fields,
   placeholder,
   onChange,
-  onClose
+  onClose,
+  params
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const variables = useContext(VariablesContext)
@@ -308,14 +312,20 @@ export default function WritingPanel({
             }}
           />
           <Tool
-            label={t('write.field')}
-            title={t('write.fieldHint')}
+            label={params ? t('write.param') : t('write.field')}
+            title={params ? t('write.paramHint') : t('write.fieldHint')}
             onClick={(e) =>
               open(
                 e,
                 fields.length
                   ? fields.map((name) => ({ label: name, onClick: () => insert(`{${name}}`) }))
-                  : [{ label: t('write.noFields'), disabled: true, onClick: () => undefined }]
+                  : [
+                      {
+                        label: params ? t('write.noParams') : t('write.noFields'),
+                        disabled: true,
+                        onClick: () => undefined
+                      }
+                    ]
               )
             }
           />
@@ -328,7 +338,9 @@ export default function WritingPanel({
           onClick={() => setCode((c) => !c)}
           active={code}
         />
-        <Tool label={t('write.close')} title={t('write.closeHint')} onClick={onClose} />
+        {onClose && (
+          <Tool label={t('write.close')} title={t('write.closeHint')} onClick={onClose} />
+        )}
       </span>
       <input
         ref={colorInput}
@@ -348,15 +360,17 @@ export default function WritingPanel({
     <div
       className="write-panel"
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !menu && !token) {
+        if (e.key === 'Escape' && !menu && !token && onClose) {
           e.stopPropagation()
           onClose()
         }
       }}
     >
-      <div className="write-head">
-        <h2>{title}</h2>
-      </div>
+      {title && (
+        <div className="write-head">
+          <h2>{title}</h2>
+        </div>
+      )}
       {toolbar}
       {quick && !code && (
         <WritingFormat

@@ -248,9 +248,11 @@ import { resolveAsset } from '../../shared/model/assets'
 import { useProjectFonts, useRegisterFonts } from './render/fonts'
 import VariableDialog, { VariableSwatch } from './components/VariableDialog'
 import {
+  VARIABLE_TYPES,
   renamedParameters,
   usedColors,
   type Variable,
+  type VariableType,
   type Variables
 } from '../../shared/model/variables'
 import FormatDialog from './components/FormatDialog'
@@ -650,6 +652,9 @@ function App(): React.JSX.Element {
   const [editorRev, setEditorRev] = useState(0)
   /** Variabile aperta nell'editor: '' per una nuova */
   const [editingVariable, setEditingVariable] = useState<string | null>(null)
+  // la versione in modifica nella finestra della variabile: l'anteprima la mostra subito
+  const [variableDraft, setVariableDraft] = useState<Variable | null>(null)
+  const [variableTab, setVariableTab] = useState<VariableType | 'all'>('all')
   const [creatingSet, setCreatingSet] = useState(false)
   /** La finestra Esporta aperta, con il profilo da caricare ('' per le ultime opzioni) */
   const [exporting, setExportingState] = useState<string | null>(null)
@@ -3511,6 +3516,13 @@ function App(): React.JSX.Element {
   const builtinStyles = styleList.filter((n) => !(n in (project?.file.styles ?? {}))).length
   const [builtinStylesOpen, setBuiltinStylesOpen] = useState(false)
   const variables = project?.file.variables ?? NO_VARIABLES
+  const liveVariables = useMemo(
+    () =>
+      editingVariable && variableDraft
+        ? { ...variables, [editingVariable]: variableDraft }
+        : variables,
+    [variables, editingVariable, variableDraft]
+  )
   const projectColors = useMemo(
     () =>
       project
@@ -3523,9 +3535,12 @@ function App(): React.JSX.Element {
         : [],
     [project]
   )
-  const variableList = orderNames(Object.keys(variables), order?.variables).map(
+  const allVariables = orderNames(Object.keys(variables), order?.variables).map(
     (n): [string, Variable] => [n, variables[n]]
   )
+  // la sezione mostra un tipo alla volta: icone, testi, colori o valori
+  const variableList =
+    variableTab === 'all' ? allVariables : allVariables.filter(([, v]) => v.type === variableTab)
   const templateList = orderNames(project?.templates.map((x) => x.name) ?? [], order?.templates)
     .flatMap((n) => project?.templates.find((x) => x.name === n) ?? [])
     // le varianti stanno dentro il loro template
@@ -3545,15 +3560,14 @@ function App(): React.JSX.Element {
   const dragStyles = useDragReorder((a, b, item) =>
     dropInGroups('styles', styleList, a, b, { item })
   )
-  const dragVariables = useDragReorder((a, b, item) =>
-    dropInGroups(
-      'variables',
-      variableList.map(([n]) => n),
-      a,
-      b,
-      { item }
-    )
-  )
+  const dragVariables = useDragReorder((a, b, item) => {
+    // con un tipo scelto si trascina nell'elenco filtrato, ma l'ordine è quello di tutte
+    const all = allVariables.map(([n]) => n)
+    const shown = variableList.map(([n]) => n)
+    dropInGroups('variables', all, all.indexOf(shown[a]), all.indexOf(shown[b]), {
+      item: all.indexOf(shown[item])
+    })
+  })
   /**
    * Stili o variabili nella barra laterale: con molte voci un campo per filtrarle per nome, e le
    * voci con un gruppo sotto il titolo del gruppo, che si chiude con un clic
@@ -3660,7 +3674,7 @@ function App(): React.JSX.Element {
     id === 'styles'
       ? projectSectionOpen('styles', styleList.length <= LONG_LIST)
       : id === 'variables'
-        ? projectSectionOpen('variables', variableList.length <= LONG_LIST)
+        ? projectSectionOpen('variables', allVariables.length <= LONG_LIST)
         : !closedSections.has(id)
   const setSection = (id: string, open: boolean): void => {
     if (id === 'styles' || id === 'variables') setProjectSectionOpen(id, open)
@@ -3965,7 +3979,7 @@ function App(): React.JSX.Element {
             onManage={() => openManage('variables')}
             icon={<VariablesIcon />}
             title={t('sidebar.variables')}
-            count={variableList.length}
+            count={allVariables.length}
             open={sectionOpen('variables')}
             onToggle={(open) => toggleSection('variables', open)}
             actions={
@@ -3984,6 +3998,19 @@ function App(): React.JSX.Element {
               </>
             }
           >
+            <div className="sidebar-kinds" role="tablist">
+              {(['all', ...VARIABLE_TYPES] as const).map((k) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={variableTab === k}
+                  className={variableTab === k ? 'on' : undefined}
+                  onClick={() => setVariableTab(k)}
+                >
+                  {t(k === 'all' ? 'sidebar.kindAll' : `sidebar.kind.${k}`)}
+                </button>
+              ))}
+            </div>
             {groupedItems(
               'variables',
               variableList.map(([n]) => n),
@@ -4783,7 +4810,7 @@ function App(): React.JSX.Element {
     <AssetsContext.Provider value={project?.assets ?? []}>
       <SourcesContext.Provider value={project?.sources ?? NO_SOURCES}>
         <StylesContext.Provider value={project?.file.styles ?? NO_STYLES}>
-          <VariablesContext.Provider value={variables}>
+          <VariablesContext.Provider value={liveVariables}>
             <ProjectColorsContext.Provider value={projectColors}>
               <LocalizationContext.Provider value={localization}>
                 <NumberSettingsContext.Provider value={numberSettings}>
@@ -5337,7 +5364,7 @@ function App(): React.JSX.Element {
                                 focus={managing.focus}
                                 styles={allStyles}
                                 styleNames={styleList}
-                                variableNames={variableList.map(([n]) => n)}
+                                variableNames={allVariables.map(([n]) => n)}
                                 templateNames={templateList.map((x) => x.name)}
                                 actions={manageActions}
                                 onClose={() => setManaging(null)}
@@ -5753,8 +5780,9 @@ function App(): React.JSX.Element {
                               groups={groupNames(
                                 order,
                                 'variables',
-                                variableList.map(([n]) => n)
+                                allVariables.map(([n]) => n)
                               )}
+                              type={variableTab === 'all' ? undefined : variableTab}
                               onSave={(name, v, group) => {
                                 saveVariable(name, v, editingVariable || undefined, group)
                                 setEditingVariable(null)
@@ -5764,6 +5792,7 @@ function App(): React.JSX.Element {
                                 setEditingVariable(null)
                               }}
                               onClose={() => setEditingVariable(null)}
+                              onDraft={setVariableDraft}
                             />
                           )}
                         </SaveVariableContext.Provider>

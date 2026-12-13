@@ -76,17 +76,22 @@ export default function WritingCreate({ request, onCancel, onDone }: Props): Rea
 export function Dots({
   value,
   none,
+  exclude,
   onChange
 }: {
   value: string | undefined
-  /** Etichetta della scelta «nessun colore» */
-  none: string
+  /** Etichetta della scelta «nessun colore»; senza, la scelta non c'è */
+  none?: string
+  /** Un colore del progetto da non offrire: quello che si sta cambiando */
+  exclude?: string
   onChange(c: string | undefined): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const variables = useContext(VariablesContext)
   const pal = palette(variables)
-  const named = Object.keys(pal).sort((a, b) => a.localeCompare(b))
+  const named = Object.keys(pal)
+    .filter((n) => n !== exclude)
+    .sort((a, b) => a.localeCompare(b))
   const input = useRef<HTMLInputElement>(null)
   const custom = value && !named.includes(value) && !BASE_COLORS.includes(value) ? value : null
   const dot = (c: string, title: string): React.JSX.Element => (
@@ -103,14 +108,16 @@ export function Dots({
   )
   return (
     <span className="write-dots">
-      <button
-        type="button"
-        className={'write-dot none' + (value ? '' : ' on')}
-        title={none}
-        aria-label={none}
-        aria-pressed={!value}
-        onClick={() => onChange(undefined)}
-      />
+      {none !== undefined && (
+        <button
+          type="button"
+          className={'write-dot none' + (value ? '' : ' on')}
+          title={none}
+          aria-label={none}
+          aria-pressed={!value}
+          onClick={() => onChange(undefined)}
+        />
+      )}
       {named.map((n) => dot(n, n))}
       {BASE_COLORS.map((c) => dot(c, c))}
       {custom && dot(custom, custom)}
@@ -207,9 +214,6 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
   const [v, setV] = useState<ImageVariable>({ type: 'image', src: '' })
   const [name, setName, error, taken] = useVariableName()
   const [picking, setPicking] = useState(false)
-  const [pickingBg, setPickingBg] = useState(false)
-  const [more, setMore] = useState(false)
-  const bgIsShape = !v.bg || (BUILTIN_SHAPES as readonly string[]).includes(v.bg)
   const draft: Variables = { ...variables, [DRAFT]: v }
   const ready = !!v.src && !!name && !error && !!save
 
@@ -253,150 +257,88 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
               {v.src ? v.src : t('write.create.pickImage')}
             </button>
           </Row>
-          <Row label={t('write.create.color')}>
-            <Dots
-              value={v.tint ?? undefined}
-              none={t('write.create.originalColors')}
-              onChange={(tint) => setV({ ...v, tint })}
-            />
-          </Row>
-          <Row label={t('write.create.background')}>
-            <span className="write-shapes">
-              {(['', ...BUILTIN_SHAPES] as const).map((s) => (
-                <button
-                  key={s || 'none'}
-                  type="button"
-                  className={'write-shape' + ((v.bg ?? '') === s ? ' on' : '')}
-                  title={s ? t(`write.shape.${s}`) : t('write.create.noBackground')}
-                  aria-label={s ? t(`write.shape.${s}`) : t('write.create.noBackground')}
-                  aria-pressed={(v.bg ?? '') === s}
-                  onClick={() => setV({ ...v, bg: s || undefined })}
-                >
-                  <ShapeGlyph shape={s} />
-                </button>
-              ))}
-              <button
-                type="button"
-                className={'write-shape' + (bgIsShape ? '' : ' on')}
-                title={t('write.create.backgroundImageHint')}
-                aria-pressed={!bgIsShape}
-                onClick={() => setPickingBg(true)}
-              >
-                {bgIsShape ? t('write.create.backgroundImage') : v.bg}
-              </button>
-            </span>
-          </Row>
-          {v.bg && (
-            <Row label={t('write.create.backgroundColor')}>
-              <Dots
-                value={v.bgColor}
-                none={t('write.create.textColor')}
-                onChange={(bgColor) => setV({ ...v, bgColor })}
-              />
-            </Row>
-          )}
-          <Row label={t('write.create.size')}>
-            <span className="write-shapes">
-              {SIZES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={'write-size' + ((v.scale ?? 1) === s ? ' on' : '')}
-                  aria-pressed={(v.scale ?? 1) === s}
-                  onClick={() => setV({ ...v, scale: s })}
-                >
-                  {Math.round(s * 100)}%
-                </button>
-              ))}
-            </span>
-          </Row>
+          <IconFields v={v} onChange={setV} />
           <NameRow value={name} error={error} onChange={setName} onEnter={create} />
-          <button
-            type="button"
-            className="write-create-more"
-            aria-expanded={more}
-            onClick={() => setMore(!more)}
-          >
-            {more ? '▾' : '▸'} {t('write.create.more')}
-          </button>
-          {more && (
-            <div className="write-create-advanced">
-              <NumberField
-                label={t('variable.scale')}
-                hint={t('variable.scaleHint')}
-                value={v.scale ?? 1}
-                factor={100}
-                step={5}
-                min={0.1}
-                unit="%"
-                onChange={(scale) => setV({ ...v, scale })}
-              />
-              <NumberField
-                label={t('variable.raise')}
-                hint={t('variable.raiseHint')}
-                value={v.raise ?? 0}
-                step={5}
-                unit="%"
-                onChange={(raise) => setV({ ...v, raise })}
-              />
-              <NumberField
-                label={t('variable.rotate')}
-                hint={t('variable.rotateHint')}
-                value={v.rotate ?? 0}
-                step={15}
-                unit="°"
-                onChange={(rotate) => setV({ ...v, rotate })}
-              />
-              <div className="field">
-                <span className="field-label">{t('variable.flip')}</span>
-                <span className="field-control">
-                  <Segmented<Flip | 'none'>
-                    value={v.flip ?? 'none'}
-                    options={(['none', 'h', 'v', 'hv'] as const).map((x) => [
-                      x,
-                      t(`variable.flip.${x}`)
-                    ])}
-                    onChange={(f) => setV({ ...v, flip: f === 'none' ? undefined : f })}
-                  />
-                </span>
-              </div>
-              <NumberField
-                label={t('variable.opacity')}
-                value={v.opacity ?? 1}
-                factor={100}
-                step={5}
-                min={0}
-                max={1}
-                unit="%"
-                onChange={(opacity) => setV({ ...v, opacity })}
-              />
-              <StrokeField
-                label={t('variable.stroke')}
-                hint={t('variable.strokeHint')}
-                value={v.stroke ?? null}
-                allowPercent
-                widthTitle={t('variable.strokeWidth')}
-                onChange={(stroke) => setV({ ...v, stroke: stroke ?? undefined })}
-              />
-              {v.bg && (
-                <NumberField
-                  label={t('variable.bgPad')}
-                  hint={t('variable.bgPadHint')}
-                  value={v.bgPad ?? BACKDROP_PAD}
-                  factor={100}
-                  step={2}
-                  min={0}
-                  max={0.45}
-                  unit="%"
-                  onChange={(bgPad) => setV({ ...v, bgPad })}
-                />
-              )}
-            </div>
-          )}
+          <IconMore v={v} onChange={setV} />
         </div>
       </div>
       <p className="muted small">{t('write.create.iconHint')}</p>
       <Buttons ok={t('write.create.iconOk')} disabled={!ready} onCancel={onCancel} onOk={create} />
+      {picking && <AssetPicker value={v.src} onPick={pick} onClose={() => setPicking(false)} />}
+    </>
+  )
+}
+
+/** Le scelte di tutti i giorni di un'icona: colore, sfondo (forma o immagine) e misura */
+export function IconFields({
+  v,
+  onChange: setV
+}: {
+  v: ImageVariable
+  onChange(v: ImageVariable): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [pickingBg, setPickingBg] = useState(false)
+  const bgIsShape = !v.bg || (BUILTIN_SHAPES as readonly string[]).includes(v.bg)
+  return (
+    <>
+      <Row label={t('write.create.color')}>
+        <Dots
+          value={v.tint ?? undefined}
+          none={t('write.create.originalColors')}
+          onChange={(tint) => setV({ ...v, tint })}
+        />
+      </Row>
+      <Row label={t('write.create.background')}>
+        <span className="write-shapes">
+          {(['', ...BUILTIN_SHAPES] as const).map((s) => (
+            <button
+              key={s || 'none'}
+              type="button"
+              className={'write-shape' + ((v.bg ?? '') === s ? ' on' : '')}
+              title={s ? t(`write.shape.${s}`) : t('write.create.noBackground')}
+              aria-label={s ? t(`write.shape.${s}`) : t('write.create.noBackground')}
+              aria-pressed={(v.bg ?? '') === s}
+              onClick={() => setV({ ...v, bg: s || undefined })}
+            >
+              <ShapeGlyph shape={s} />
+            </button>
+          ))}
+          <button
+            type="button"
+            className={'write-shape' + (bgIsShape ? '' : ' on')}
+            title={t('write.create.backgroundImageHint')}
+            aria-pressed={!bgIsShape}
+            onClick={() => setPickingBg(true)}
+          >
+            {bgIsShape ? t('write.create.backgroundImage') : v.bg}
+          </button>
+        </span>
+      </Row>
+      {v.bg && (
+        <Row label={t('write.create.backgroundColor')}>
+          <Dots
+            value={v.bgColor}
+            none={t('write.create.textColor')}
+            onChange={(bgColor) => setV({ ...v, bgColor })}
+          />
+        </Row>
+      )}
+      <Row label={t('write.create.size')}>
+        <span className="write-shapes">
+          {SIZES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={'write-size' + ((v.scale ?? 1) === s ? ' on' : '')}
+              aria-pressed={(v.scale ?? 1) === s}
+              onClick={() => setV({ ...v, scale: s })}
+            >
+              {Math.round(s * 100)}%
+            </button>
+          ))}
+        </span>
+      </Row>
       {pickingBg && (
         <AssetPicker
           extras
@@ -405,7 +347,110 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
           onClose={() => setPickingBg(false)}
         />
       )}
-      {picking && <AssetPicker value={v.src} onPick={pick} onClose={() => setPicking(false)} />}
+    </>
+  )
+}
+
+/** «Altro» di un'icona: le regolazioni rare, chiuse di base */
+export function IconMore({
+  v,
+  open,
+  onChange: setV
+}: {
+  v: ImageVariable
+  /** Già dentro un «Altro» aperto: niente pulsante per aprirlo */
+  open?: boolean
+  onChange(v: ImageVariable): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [shown, setMore] = useState(false)
+  const more = open || shown
+  return (
+    <>
+      {!open && (
+        <button
+          type="button"
+          className="write-create-more"
+          aria-expanded={more}
+          onClick={() => setMore(!more)}
+        >
+          {more ? '▾' : '▸'} {t('write.create.more')}
+        </button>
+      )}
+      {more && (
+        <div className="write-create-advanced">
+          <NumberField
+            label={t('variable.scale')}
+            hint={t('variable.scaleHint')}
+            value={v.scale ?? 1}
+            factor={100}
+            step={5}
+            min={0.1}
+            unit="%"
+            onChange={(scale) => setV({ ...v, scale })}
+          />
+          <NumberField
+            label={t('variable.raise')}
+            hint={t('variable.raiseHint')}
+            value={v.raise ?? 0}
+            step={5}
+            unit="%"
+            onChange={(raise) => setV({ ...v, raise })}
+          />
+          <NumberField
+            label={t('variable.rotate')}
+            hint={t('variable.rotateHint')}
+            value={v.rotate ?? 0}
+            step={15}
+            unit="°"
+            onChange={(rotate) => setV({ ...v, rotate })}
+          />
+          <div className="field">
+            <span className="field-label">{t('variable.flip')}</span>
+            <span className="field-control">
+              <Segmented<Flip | 'none'>
+                value={v.flip ?? 'none'}
+                options={(['none', 'h', 'v', 'hv'] as const).map((x) => [
+                  x,
+                  t(`variable.flip.${x}`)
+                ])}
+                onChange={(f) => setV({ ...v, flip: f === 'none' ? undefined : f })}
+              />
+            </span>
+          </div>
+          <NumberField
+            label={t('variable.opacity')}
+            value={v.opacity ?? 1}
+            factor={100}
+            step={5}
+            min={0}
+            max={1}
+            unit="%"
+            onChange={(opacity) => setV({ ...v, opacity })}
+          />
+          <StrokeField
+            label={t('variable.stroke')}
+            hint={t('variable.strokeHint')}
+            value={v.stroke ?? null}
+            allowPercent
+            widthTitle={t('variable.strokeWidth')}
+            onChange={(stroke) => setV({ ...v, stroke: stroke ?? undefined })}
+          />
+          {v.bg && (
+            <NumberField
+              label={t('variable.bgPad')}
+              hint={t('variable.bgPadHint')}
+              value={v.bgPad ?? BACKDROP_PAD}
+              factor={100}
+              step={2}
+              min={0}
+              max={0.45}
+              unit="%"
+              onChange={(bgPad) => setV({ ...v, bgPad })}
+            />
+          )}
+        </div>
+      )}
     </>
   )
 }
