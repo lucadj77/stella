@@ -6215,7 +6215,43 @@ export const en = {
   'page.duplicate': 'Duplicate',
   'page.duplicateHint': 'Put a copy of the block below it',
   'page.delete': 'Delete',
-  'page.deleteHint': 'Delete the block (a box goes with its content)'
+  'page.deleteHint': 'Delete the block (a box goes with its content)',
+  'write.color': 'Color ▾',
+  'write.colorHint': 'Color the selected text with a color of the project or another color',
+  'write.otherColor': 'Other color…',
+  'write.noColor': 'Remove color',
+  'write.icon': '+ Icon',
+  'write.iconHint': 'Insert an icon of the project at the cursor',
+  'write.noIcons': 'The project has no icons yet',
+  'write.savedText': '+ Saved text',
+  'write.savedTextHint':
+    'Insert a reusable text or value of the project: a change to it reaches every card',
+  'write.noSavedText': 'The project has no saved texts yet',
+  'write.field': '+ Field',
+  'write.fieldHint': 'Insert the value of another field of the card',
+  'write.noFields': 'No fields to insert',
+  'write.code': '‹/› Code',
+  'write.codeHint': 'Show the text as it is written in the file, with the markup',
+  'write.close': '✕ Close',
+  'write.closeHint': 'Close the panel (Esc): what you wrote is already saved in the card',
+  'write.mixed': 'The selected cards have different texts: what you write replaces them all',
+  'write.placeholder': 'Write the text here…',
+  'write.hint':
+    'The text is written as on the card. Click a token to change it. It is saved as you write · ⌘Z / Ctrl+Z undoes',
+  'write.open': '✎ Write',
+  'write.openHint':
+    'Open the writing panel: the text formatted as on the card, with buttons for icons, saved texts and fields',
+  'write.cardTitle': '{card} · field {field}',
+  'write.layerTitle': 'Layer {layer}',
+  'write.token.code': 'Code',
+  'write.token.remove': 'Remove',
+  'write.token.done': 'Done',
+  'write.token.field': 'Field',
+  'write.token.icon': 'Icon',
+  'write.token.text': 'Saved text',
+  'write.token.color': 'Color',
+  'write.token.unknown': 'Unknown name',
+  'write.token.other': 'Markup'
 }
 
 export type MessageKey = keyof typeof en

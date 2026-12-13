@@ -742,6 +742,16 @@ The **Aa Format…** button under a text field opens the visual editor: select p
 
 ![The formatting editor](img/formatta.png)
 
+### 6.6 The writing panel
+
+Long card texts (the description, the effects) are shown already formatted in the form next to the preview. A click on the field, or on **✎ Write**, opens the **writing panel** in place of the grid: the text is large and looks as on the card, and the preview stays on the right and changes as you write. Short texts (name, numbers) keep the usual field, with **✎** next to it to open the panel.
+
+The panel bar has **B** and **I**, **Color** (the project colors or another color), **Style** (the project styles), **+ Icon**, **+ Saved text** (text and value variables) and **+ Field** (the value of another field of the card). Icons, saved texts and fields go in as **tokens**: a token moves and is deleted as a whole, and a click opens it. For a saved text with parameters the box shows one input per parameter, with its name: no colons to remember. A grey mark at the start of a line shows the paragraph style (`¶ .flavor`) or the mark of a list or heading: it stays as it was.
+
+The text is saved as you write and ⌘Z / Ctrl+Z undoes. **‹/› Code** shows the text with the markup, as written in the file, with the colors and suggestions of [chapter 6.4](#64-writing-help). **✕ Close** (or Esc) goes back to the grid. Nothing changes in the file: the panel writes the same markup you would write by hand.
+
+In the template editor **✎ Write** next to a layer text opens the same panel under the canvas, which gets smaller but stays visible.
+
 ## 7. Variables and styles
 
 ### 7.1 Variables

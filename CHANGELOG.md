@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Writing panel**: long card texts are shown formatted in the form, and a click opens a large panel in place of the grid, with the preview still visible. Bold, italic, color and style from a bar; icons, saved texts and fields go in as tokens, and a click on a token opens it (a saved text shows one box per named parameter). The markup stays hidden behind **‹/› Code** and the file does not change. In the template editor the same panel opens under the canvas.
+
+### Italiano
+
+#### Novità
+
+- **Pannello di scrittura**: i testi lunghi della carta si vedono formattati nel modulo, e un clic apre un pannello grande al posto della griglia, con l'anteprima sempre visibile. Grassetto, corsivo, colore e stile da una barra; icone, testi salvati e campi entrano come gettoni, e un clic su un gettone lo apre (un testo salvato mostra una casella per ogni parametro con nome). Il markup resta nascosto dietro **‹/› Codice** e il file non cambia. Nell'editor del template lo stesso pannello si apre sotto la tela.
+
 ## 1.17.0-beta.1
 
 ### English

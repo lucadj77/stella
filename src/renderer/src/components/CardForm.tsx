@@ -24,6 +24,7 @@ import {
 import { TEMPLATE_COLUMN } from '../../../shared/model/inherit'
 import { useI18n } from '../i18n/context'
 import MarkupTextarea from './MarkupTextarea'
+import { WriteField } from './WritingPanel'
 import AssetPicker from './AssetPicker'
 import ListChoice from './ListChoice'
 import { ColorSwatch } from './ColorPicker'
@@ -65,6 +66,13 @@ interface Props {
   pinned: Set<string>
   onTogglePin(column: string): void
   onChange(sheet: Sheet, key?: string): void
+  /**
+   * Apre il pannello di scrittura per un campo di testo: il campo nel modulo mostra il testo
+   * formattato. Senza, il campo è il testo con il markup (nella finestra della carta grande)
+   */
+  onWrite?(column: string): void
+  /** Il campo aperto nel pannello di scrittura */
+  writing?: string | null
 }
 
 /**
@@ -87,7 +95,9 @@ function CardForm({
   onToggleDetails,
   pinned,
   onTogglePin,
-  onChange
+  onChange,
+  onWrite,
+  writing
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const words = kindWords(t, template)
@@ -120,11 +130,11 @@ function CardForm({
 
   useEffect(() => {
     if (!focus) return
-    const el = boxRef.current?.querySelector<HTMLInputElement>(
+    const el = boxRef.current?.querySelector<HTMLElement>(
       `[data-column="${CSS.escape(focus.column)}"]`
     )
     el?.focus()
-    el?.select()
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.select()
   }, [focus])
 
   const fields = [
@@ -172,6 +182,19 @@ function CardForm({
     const column = l.source.kind === 'column' && l.source.column ? l.source.column : l.name
     if (!layerOf.has(column)) layerOf.set(column, l)
   }
+  /**
+   * Un testo lungo, su più righe (la descrizione, gli effetti): nel modulo si vede formattato e
+   * si scrive nel pannello. I testi corti (nome, numeri) restano un campo da scrivere al volo, o
+   * quelli già scritti con il markup
+   */
+  const longText = (h: string): boolean => {
+    const l = layerOf.get(h)
+    if (l?.type !== 'text') return false
+    const v = valueOf(h) ?? ''
+    if (/[{}*[\]\n]/.test(v)) return true
+    return l.wrap && l.h >= l.size * 0.3528 * (l.lineHeight || 1.2) * 2.5
+  }
+
   /** Immagine della carta mostrata per un livello immagine: quella della sua colonna o del template */
   const cropImage = (l: ImageLayer): string | null => {
     const column = l.source.kind === 'column' ? (l.source.column ?? l.name) : null
@@ -493,12 +516,36 @@ function CardForm({
           {label}
         </span>
         <span className="field-control">
-          {textColumns.has(h) ? (
-            <MarkupTextarea
-              {...common}
+          {textColumns.has(h) && onWrite && !opts.prop && longText(h) ? (
+            <WriteField
+              column={h}
+              value={common.value}
+              placeholder={common.placeholder}
               fields={fields}
-              rows={Math.min(8, Math.max(2, common.value.split('\n').length))}
+              active={writing === h}
+              onOpen={() => onWrite(h)}
             />
+          ) : textColumns.has(h) ? (
+            <>
+              <MarkupTextarea
+                {...common}
+                fields={fields}
+                rows={Math.min(8, Math.max(2, common.value.split('\n').length))}
+              />
+              {onWrite && !opts.prop && (
+                <button
+                  type="button"
+                  className="pick-btn"
+                  title={t('write.openHint')}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    onWrite(h)
+                  }}
+                >
+                  ✎
+                </button>
+              )}
+            </>
           ) : colors.has(h) ? (
             <span className="color-cell">
               <input

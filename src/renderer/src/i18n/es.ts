@@ -6323,5 +6323,42 @@ export const es: Record<MessageKey, string> = {
   'page.duplicate': 'Duplicar',
   'page.duplicateHint': 'Pone una copia del bloque debajo',
   'page.delete': 'Eliminar',
-  'page.deleteHint': 'Elimina el bloque (un recuadro se va con su contenido)'
+  'page.deleteHint': 'Elimina el bloque (un recuadro se va con su contenido)',
+  'write.color': 'Color ▾',
+  'write.colorHint': 'Colorea el texto seleccionado con un color del proyecto u otro color',
+  'write.otherColor': 'Otro color…',
+  'write.noColor': 'Quitar el color',
+  'write.icon': '+ Icono',
+  'write.iconHint': 'Inserta un icono del proyecto en el cursor',
+  'write.noIcons': 'El proyecto aún no tiene iconos',
+  'write.savedText': '+ Texto guardado',
+  'write.savedTextHint':
+    'Inserta un texto o valor reutilizable del proyecto: si lo cambias, cambia en todas las cartas',
+  'write.noSavedText': 'El proyecto aún no tiene textos guardados',
+  'write.field': '+ Campo',
+  'write.fieldHint': 'Inserta el valor de otro campo de la carta',
+  'write.noFields': 'Ningún campo para insertar',
+  'write.code': '‹/› Código',
+  'write.codeHint': 'Muestra el texto como está escrito en el archivo, con el marcado',
+  'write.close': '✕ Cerrar',
+  'write.closeHint': 'Cierra el panel (Esc): lo que escribiste ya está en la carta',
+  'write.mixed':
+    'Las cartas seleccionadas tienen textos distintos: lo que escribas los reemplaza todos',
+  'write.placeholder': 'Escribe aquí el texto…',
+  'write.hint':
+    'El texto se escribe como en la carta. Un clic en una ficha la modifica. Se guarda solo · ⌘Z / Ctrl+Z deshace',
+  'write.open': '✎ Escribir',
+  'write.openHint':
+    'Abre el panel de escritura: el texto con formato como en la carta, con botones para iconos, textos guardados y campos',
+  'write.cardTitle': '{card} · campo {field}',
+  'write.layerTitle': 'Capa {layer}',
+  'write.token.code': 'Código',
+  'write.token.remove': 'Quitar',
+  'write.token.done': 'Listo',
+  'write.token.field': 'Campo',
+  'write.token.icon': 'Icono',
+  'write.token.text': 'Texto guardado',
+  'write.token.color': 'Color',
+  'write.token.unknown': 'Nombre desconocido',
+  'write.token.other': 'Marcado'
 }

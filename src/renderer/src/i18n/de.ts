@@ -6376,5 +6376,42 @@ export const de: Record<MessageKey, string> = {
   'page.duplicate': 'Duplizieren',
   'page.duplicateHint': 'Setzt eine Kopie des Blocks darunter',
   'page.delete': 'Löschen',
-  'page.deleteHint': 'Löscht den Block (ein Rahmen mit seinem Inhalt)'
+  'page.deleteHint': 'Löscht den Block (ein Rahmen mit seinem Inhalt)',
+  'write.color': 'Farbe ▾',
+  'write.colorHint':
+    'Färbt den markierten Text mit einer Farbe des Projekts oder einer anderen Farbe',
+  'write.otherColor': 'Andere Farbe…',
+  'write.noColor': 'Farbe entfernen',
+  'write.icon': '+ Symbol',
+  'write.iconHint': 'Fügt ein Symbol des Projekts am Cursor ein',
+  'write.noIcons': 'Das Projekt hat noch keine Symbole',
+  'write.savedText': '+ Gespeicherter Text',
+  'write.savedTextHint':
+    'Fügt einen wiederverwendbaren Text oder Wert des Projekts ein: eine Änderung gilt für alle Karten',
+  'write.noSavedText': 'Das Projekt hat noch keine gespeicherten Texte',
+  'write.field': '+ Feld',
+  'write.fieldHint': 'Fügt den Wert eines anderen Felds der Karte ein',
+  'write.noFields': 'Keine Felder zum Einfügen',
+  'write.code': '‹/› Code',
+  'write.codeHint': 'Zeigt den Text so, wie er in der Datei steht, mit dem Markup',
+  'write.close': '✕ Schließen',
+  'write.closeHint': 'Schließt das Feld (Esc): das Geschriebene ist schon in der Karte',
+  'write.mixed': 'Die gewählten Karten haben verschiedene Texte: was du schreibst, ersetzt alle',
+  'write.placeholder': 'Schreibe hier den Text…',
+  'write.hint':
+    'Der Text steht wie auf der Karte. Ein Klick auf ein Token ändert es. Er wird von selbst gespeichert · ⌘Z / Ctrl+Z macht rückgängig',
+  'write.open': '✎ Schreiben',
+  'write.openHint':
+    'Öffnet das Schreibfeld: der Text formatiert wie auf der Karte, mit Knöpfen für Symbole, gespeicherte Texte und Felder',
+  'write.cardTitle': '{card} · Feld {field}',
+  'write.layerTitle': 'Ebene {layer}',
+  'write.token.code': 'Code',
+  'write.token.remove': 'Entfernen',
+  'write.token.done': 'Fertig',
+  'write.token.field': 'Feld',
+  'write.token.icon': 'Symbol',
+  'write.token.text': 'Gespeicherter Text',
+  'write.token.color': 'Farbe',
+  'write.token.unknown': 'Unbekannter Name',
+  'write.token.other': 'Markup'
 }

@@ -1,0 +1,491 @@
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
+import { BUILTIN_STYLES } from '../../../shared/model/markup'
+import {
+  argumentSegments,
+  palette,
+  parameterNames,
+  resolveColor,
+  type Variables
+} from '../../../shared/model/variables'
+import { placeArguments } from '../../../shared/model/bind'
+import {
+  attrStyles,
+  attrValue,
+  cardLines,
+  prefixInfo,
+  refOf,
+  withAttr,
+  withStyle
+} from '../../../shared/model/cardInlineEdit'
+import { useI18n } from '../i18n/context'
+import { StylesContext, VariablesContext } from '../render/assets'
+import { MenuPanel, type MenuEntry } from './Menu'
+import MarkupTextarea from './MarkupTextarea'
+import WritingEditor, { type WritingApi } from './WritingEditor'
+import { callText, useAtomHtml, useSpanLook } from './writing'
+import { fill } from './editDom'
+
+// Il pannello di scrittura: il testo di una carta (o di un livello del template) si scrive già
+// formattato, grande, accanto all'anteprima che resta visibile. La barra mette grassetto, corsivo,
+// colore e stile, e inserisce icone, testi salvati e campi come gettoni; un clic su un gettone lo
+// cambia. Il codice c'è sempre ma resta nascosto: ‹/› Codice lo mostra com'è scritto.
+
+interface Props {
+  /** Che cosa si scrive: set, carta e campo, o template e livello */
+  title: React.ReactNode
+  /** Il testo con il markup; null se le carte scelte hanno testi diversi */
+  value: string | null
+  /** Campi che il testo può richiamare con {nome} */
+  fields: string[]
+  /** Testo mostrato quando il campo è vuoto (per esempio quello del template) */
+  placeholder?: string
+  onChange(value: string): void
+  onClose(): void
+}
+
+/** Il gettone aperto con un clic */
+interface TokenEdit {
+  el: HTMLElement
+  raw: string
+  x: number
+  y: number
+}
+
+export default function WritingPanel({
+  title,
+  value,
+  fields,
+  placeholder,
+  onChange,
+  onClose
+}: Props): React.JSX.Element {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const styles = useContext(StylesContext)
+  const editor = useRef<WritingApi | null>(null)
+  const bar = useRef<HTMLDivElement>(null)
+  const colorInput = useRef<HTMLInputElement>(null)
+  const [code, setCode] = useState(false)
+  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
+  const [token, setToken] = useState<TokenEdit | null>(null)
+  const atomHtml = useAtomHtml(fields)
+  const spanLook = useSpanLook()
+
+  const byType = (type: Variables[string]['type']): string[] =>
+    Object.entries(variables)
+      .filter(([, v]) => v.type === type)
+      .map(([n]) => n)
+      .sort((a, b) => a.localeCompare(b))
+  const styleNames = [...new Set([...Object.keys(styles), ...Object.keys(BUILTIN_STYLES)])].sort()
+
+  const open = (e: React.MouseEvent, items: MenuEntry[]): void => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    setMenu({ x: r.left, y: r.bottom + 4, items })
+  }
+  const closeMenu = useCallback(() => {
+    setMenu(null)
+    editor.current?.focus()
+  }, [])
+
+  const thumb = (raw: string): React.ReactNode => (
+    <span className="page-icon-thumb" dangerouslySetInnerHTML={{ __html: atomHtml(raw) }} />
+  )
+
+  /** Inserisce un gettone; un testo salvato con parametri si apre subito per scriverli */
+  const insert = (raw: string): void => {
+    const el = editor.current?.atom(raw)
+    const ref = refOf(raw)
+    if (!el || !ref || !parameterNames(variables[ref.name]).length) return
+    const r = el.getBoundingClientRect()
+    setToken({ el, raw, x: r.left, y: r.bottom + 6 })
+  }
+
+  const colors = byType('color')
+  const currentColor = (): string | null => attrValue(editor.current?.spanAttrs() ?? null, 'color')
+  const setColor = (c: string | null): void => editor.current?.span((a) => withAttr(a, 'color', c))
+  const currentStyle = (): string | null =>
+    attrStyles(editor.current?.spanAttrs() ?? null)[0] ?? null
+
+  const toolbar = (
+    <div className="page-toolbar write-toolbar" role="toolbar" ref={bar}>
+      {!code && (
+        <>
+          <Tool
+            label={<b>B</b>}
+            title={t('docTools.bold')}
+            onClick={() => editor.current?.mark('**')}
+          />
+          <Tool
+            label={<i>I</i>}
+            title={t('docTools.italic')}
+            onClick={() => editor.current?.mark('*')}
+          />
+          <Tool
+            label={t('write.color')}
+            title={t('write.colorHint')}
+            onClick={(e) => {
+              const now = currentColor()
+              open(e, [
+                ...colors.map((name) => ({
+                  label: name,
+                  checked: now === name,
+                  icon: (
+                    <span
+                      className="write-swatch"
+                      style={{ background: resolveColor(name, palette(variables)) }}
+                    />
+                  ),
+                  onClick: () => setColor(name)
+                })),
+                ...(colors.length ? ['sep' as const] : []),
+                { label: t('write.otherColor'), onClick: () => colorInput.current?.click() },
+                { label: t('write.noColor'), disabled: !now, onClick: () => setColor(null) }
+              ])
+            }}
+          />
+          <Tool
+            label={t('docTools.style')}
+            title={t('page.styleHint')}
+            onClick={(e) => {
+              const now = currentStyle()
+              open(e, [
+                ...styleNames.map((name) => ({
+                  label: name,
+                  checked: now === name,
+                  onClick: () => editor.current?.span((a) => withStyle(a, name))
+                })),
+                'sep' as const,
+                {
+                  label: t('page.noStyle'),
+                  disabled: !now,
+                  onClick: () => editor.current?.span((a) => withStyle(a, null))
+                }
+              ])
+            }}
+          />
+          <span className="sep" />
+          <Tool
+            label={t('write.icon')}
+            title={t('write.iconHint')}
+            onClick={(e) => {
+              const icons = byType('image')
+              open(
+                e,
+                icons.length
+                  ? icons.map((name) => ({
+                      label: name,
+                      icon: thumb(`{${name}}`),
+                      onClick: () => insert(`{${name}}`)
+                    }))
+                  : [{ label: t('write.noIcons'), disabled: true, onClick: () => undefined }]
+              )
+            }}
+          />
+          <Tool
+            label={t('write.savedText')}
+            title={t('write.savedTextHint')}
+            onClick={(e) => {
+              const texts = [...byType('text'), ...byType('value')].sort((a, b) =>
+                a.localeCompare(b)
+              )
+              open(
+                e,
+                texts.length
+                  ? texts.map((name) => ({
+                      label: name,
+                      icon: thumb(`{${name}}`),
+                      onClick: () => insert(`{${name}}`)
+                    }))
+                  : [{ label: t('write.noSavedText'), disabled: true, onClick: () => undefined }]
+              )
+            }}
+          />
+          <Tool
+            label={t('write.field')}
+            title={t('write.fieldHint')}
+            onClick={(e) =>
+              open(
+                e,
+                fields.length
+                  ? fields.map((name) => ({ label: name, onClick: () => insert(`{${name}}`) }))
+                  : [{ label: t('write.noFields'), disabled: true, onClick: () => undefined }]
+              )
+            }
+          />
+        </>
+      )}
+      <span className="write-toolbar-end">
+        <Tool
+          label={t('write.code')}
+          title={t('write.codeHint')}
+          onClick={() => setCode((c) => !c)}
+          active={code}
+        />
+        <Tool label={t('write.close')} title={t('write.closeHint')} onClick={onClose} />
+      </span>
+      <input
+        ref={colorInput}
+        type="color"
+        className="write-color-input"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => setColor(e.target.value)}
+      />
+      {menu && (
+        <MenuPanel x={menu.x} y={menu.y} items={menu.items} keep={bar} onClose={closeMenu} />
+      )}
+    </div>
+  )
+
+  return (
+    <div
+      className="write-panel"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !menu && !token) {
+          e.stopPropagation()
+          onClose()
+        }
+      }}
+    >
+      <div className="write-head">
+        <h2>{title}</h2>
+      </div>
+      {toolbar}
+      {value === null && <p className="write-note">{t('write.mixed')}</p>}
+      {code ? (
+        <MarkupTextarea
+          className="write-code"
+          value={value ?? ''}
+          fields={fields}
+          rows={12}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          autoFocus
+        />
+      ) : (
+        <WritingEditor
+          ref={editor}
+          value={value ?? ''}
+          placeholder={placeholder || t('write.placeholder')}
+          atomHtml={atomHtml}
+          spanLook={spanLook}
+          onChange={onChange}
+          onAtom={(el, raw) => {
+            const r = el.getBoundingClientRect()
+            setToken({ el, raw, x: r.left, y: r.bottom + 6 })
+          }}
+        />
+      )}
+      <p className="muted small write-hint">{t('write.hint')}</p>
+      {token && (
+        <TokenPopover
+          key={token.raw}
+          token={token}
+          fields={fields}
+          onApply={(raw) => {
+            editor.current?.replaceAtom(token.el, raw)
+            setToken(null)
+            editor.current?.focus()
+          }}
+          onClose={() => {
+            setToken(null)
+            editor.current?.focus()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Un tasto della barra che non toglie il fuoco al testo */
+function Tool({
+  label,
+  title,
+  onClick,
+  active,
+  disabled
+}: {
+  label: React.ReactNode
+  title: string
+  onClick(e: React.MouseEvent): void
+  active?: boolean
+  disabled?: boolean
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      className={'page-tool' + (active ? ' active' : '')}
+      title={title}
+      disabled={disabled}
+      aria-pressed={active}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  )
+}
+
+/** Il riquadro di un gettone: i parametri di un testo salvato, il codice, Togli */
+function TokenPopover({
+  token,
+  fields,
+  onApply,
+  onClose
+}: {
+  token: TokenEdit
+  fields: string[]
+  onApply(raw: string | null): void
+  onClose(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const ref = refOf(token.raw)
+  const v = ref ? variables[ref.name] : undefined
+  const params = ref && !fields.includes(ref.name) ? parameterNames(v) : []
+  const start = useMemo(() => {
+    if (!ref || !params.length || !ref.rest.startsWith(':')) return params.map(() => '')
+    const args = argumentSegments(ref.rest.slice(1), params).map((a) => a.text)
+    return placeArguments(args, params).map((x) => x ?? '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token.raw])
+  const [values, setValues] = useState<string[]>(start)
+  const [raw, setRaw] = useState(token.raw)
+  const box = useRef<HTMLDivElement>(null)
+  // il riquadro compare dopo essersi messo al suo posto: il fuoco va al primo campo dopo
+  useEffect(() => {
+    const id = requestAnimationFrame(() => box.current?.querySelector('input')?.focus())
+    return () => cancelAnimationFrame(id)
+  }, [])
+  const kind = !ref
+    ? t('write.token.other')
+    : fields.includes(ref.name)
+      ? t('write.token.field')
+      : v?.type === 'image'
+        ? t('write.token.icon')
+        : v?.type === 'text' || v?.type === 'value'
+          ? t('write.token.text')
+          : v?.type === 'color'
+            ? t('write.token.color')
+            : t('write.token.unknown')
+
+  const setValue = (i: number, x: string): void => {
+    const next = values.map((y, k) => (k === i ? x : y))
+    setValues(next)
+    if (ref) setRaw(callText(ref.name, params, next))
+  }
+
+  return (
+    <MenuPanel x={token.x} y={token.y} keep={box} onClose={onClose}>
+      <div
+        className="write-token-box"
+        ref={box}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            onApply(raw.trim() || null)
+          }
+        }}
+      >
+        <h4>
+          {kind}
+          {ref ? ` «${ref.name}»` : ''}
+        </h4>
+        {params.map((p, i) => (
+          <label key={p} className="write-token-row">
+            <span>{p}</span>
+            <input value={values[i] ?? ''} onChange={(e) => setValue(i, e.target.value)} />
+          </label>
+        ))}
+        <label className="write-token-row">
+          <span>{t('write.token.code')}</span>
+          <input
+            className="write-token-code"
+            value={raw}
+            spellCheck={false}
+            onChange={(e) => setRaw(e.target.value)}
+          />
+        </label>
+        <div className="write-token-actions">
+          <button type="button" className="danger" onClick={() => onApply(null)}>
+            {t('write.token.remove')}
+          </button>
+          <button type="button" className="primary" onClick={() => onApply(raw.trim() || null)}>
+            {t('write.token.done')}
+          </button>
+        </div>
+      </div>
+    </MenuPanel>
+  )
+}
+
+/**
+ * Il campo testo nel modulo della carta: mostra il testo formattato, con i gettoni, e un clic
+ * apre il pannello di scrittura
+ */
+export function WriteField({
+  value,
+  placeholder,
+  fields,
+  active,
+  column,
+  onOpen
+}: {
+  value: string
+  placeholder?: string
+  fields: string[]
+  active: boolean
+  column: string
+  onOpen(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const atomHtml = useAtomHtml(fields)
+  const spanLook = useSpanLook()
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    el.replaceChildren()
+    for (const l of cardLines(value)) {
+      const line = document.createElement('div')
+      line.className = 'write-line'
+      const info = prefixInfo(l.prefix)
+      const label = [
+        info.block === 'number' ? `${info.number}.` : info.block === 'bullet' ? '•' : '',
+        info.attrs ? `¶ ${info.attrs}` : ''
+      ]
+        .filter(Boolean)
+        .join(' ')
+      if (label) line.dataset.label = label
+      if (info.block) line.dataset.block = info.block
+      fill(line, l.nodes, atomHtml, spanLook)
+      if (!line.childNodes.length) line.appendChild(document.createElement('br'))
+      el.appendChild(line)
+    }
+  }, [value, atomHtml, spanLook])
+  return (
+    <div
+      className={'write-field' + (active ? ' active' : '') + (value ? '' : ' empty')}
+      title={t('write.openHint')}
+      onClick={(e) => {
+        e.preventDefault()
+        onOpen()
+      }}
+    >
+      {/* il primo controllo del campo: un clic sull'etichetta apre il pannello */}
+      <button type="button" className="write-field-open" data-column={column}>
+        {t('write.open')}
+      </button>
+      <div className="write-field-text" ref={box} />
+      {!value && <span className="write-field-empty">{placeholder || t('write.placeholder')}</span>}
+    </div>
+  )
+}

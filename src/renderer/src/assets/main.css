@@ -14711,3 +14711,255 @@ span.page-edit {
 .variable-param > .field-error {
   flex-basis: 100%;
 }
+
+/* pannello di scrittura: il testo della carta formattato, al posto della griglia del set */
+.write-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.write-head h2 {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.write-toolbar {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.write-toolbar-end {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.write-color-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.write-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  vertical-align: -2px;
+}
+
+.write-edit,
+.write-code {
+  min-height: 260px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.write-code {
+  width: 100%;
+  font-size: 14px;
+}
+
+.write-edit {
+  position: relative;
+  outline: none;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+
+.write-edit:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.write-edit.empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  color: #9a9aa0;
+  pointer-events: none;
+}
+
+.write-line {
+  min-height: 1.55em;
+}
+
+/* l'inizio della riga che resta com'era: elenco, titolo, stile del paragrafo */
+.write-line[data-label]::before {
+  content: attr(data-label);
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--muted, #777);
+  font-size: 0.7em;
+  font-weight: 500;
+  font-style: normal;
+  vertical-align: 0.15em;
+  user-select: none;
+}
+
+.write-line[data-block='h1'] {
+  font-size: 1.4em;
+  font-weight: 700;
+}
+
+.write-line[data-block='h2'] {
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+.write-line[data-block='note'] {
+  font-style: italic;
+}
+
+.write-line[data-block='rule'] {
+  border-top: 1px solid var(--border);
+  margin: 0.7em 0;
+  min-height: 0;
+}
+
+.write-chip {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 0.85em;
+  line-height: 1.35;
+  vertical-align: 0.05em;
+}
+
+.write-chip.field {
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+}
+
+.write-chip.text {
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.write-chip.unknown {
+  border: 1px solid #d33;
+  color: #d33;
+  font-family: ui-monospace, monospace;
+}
+
+.write-edit .page-edit-atom {
+  cursor: pointer;
+}
+
+.write-note {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+
+.write-hint {
+  margin: 0;
+}
+
+.write-token-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  min-width: 260px;
+}
+
+.write-token-box h4 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.write-token-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.write-token-code {
+  font-family: ui-monospace, monospace;
+}
+
+.write-token-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* il campo testo nel modulo della carta: formattato, un clic apre il pannello */
+.write-field {
+  position: relative;
+  width: 100%;
+  min-height: 3.2em;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.write-field:hover {
+  border-color: var(--accent);
+}
+
+.write-field.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.write-field-text {
+  max-height: 9em;
+  overflow: hidden;
+}
+
+.write-field.empty .write-field-text {
+  display: none;
+}
+
+.write-field-empty {
+  color: #9a9aa0;
+}
+
+.write-field-open {
+  float: right;
+  margin: -2px -4px 2px 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+/* nell'editor del template il pannello sta sotto la tela, che si restringe ma resta visibile */
+.editor-write {
+  flex: 0 0 auto;
+  max-height: 48%;
+  overflow: auto;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.editor-write .write-edit,
+.editor-write .write-code {
+  min-height: 110px;
+}

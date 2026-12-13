@@ -6381,5 +6381,42 @@ export const fr: Record<MessageKey, string> = {
   'page.duplicate': 'Dupliquer',
   'page.duplicateHint': 'Place une copie du bloc en dessous',
   'page.delete': 'Supprimer',
-  'page.deleteHint': 'Supprime le bloc (un cadre part avec son contenu)'
+  'page.deleteHint': 'Supprime le bloc (un cadre part avec son contenu)',
+  'write.color': 'Couleur ▾',
+  'write.colorHint': 'Colore le texte sélectionné avec une couleur du projet ou une autre couleur',
+  'write.otherColor': 'Autre couleur…',
+  'write.noColor': 'Retirer la couleur',
+  'write.icon': '+ Icône',
+  'write.iconHint': 'Insère une icône du projet au curseur',
+  'write.noIcons': "Le projet n'a pas encore d'icônes",
+  'write.savedText': '+ Texte enregistré',
+  'write.savedTextHint':
+    'Insère un texte ou une valeur réutilisable du projet : le modifier change toutes les cartes',
+  'write.noSavedText': "Le projet n'a pas encore de textes enregistrés",
+  'write.field': '+ Champ',
+  'write.fieldHint': "Insère la valeur d'un autre champ de la carte",
+  'write.noFields': 'Aucun champ à insérer',
+  'write.code': '‹/› Code',
+  'write.codeHint': "Affiche le texte tel qu'il est écrit dans le fichier, avec le balisage",
+  'write.close': '✕ Fermer',
+  'write.closeHint': 'Ferme le panneau (Échap) : ce que vous avez écrit est déjà dans la carte',
+  'write.mixed':
+    'Les cartes sélectionnées ont des textes différents : ce que vous écrivez les remplace tous',
+  'write.placeholder': 'Écrivez le texte ici…',
+  'write.hint':
+    "Le texte est écrit comme sur la carte. Un clic sur un jeton le modifie. Il s'enregistre tout seul · ⌘Z / Ctrl+Z annule",
+  'write.open': '✎ Écrire',
+  'write.openHint':
+    "Ouvre le panneau d'écriture : le texte mis en forme comme sur la carte, avec des boutons pour les icônes, les textes enregistrés et les champs",
+  'write.cardTitle': '{card} · champ {field}',
+  'write.layerTitle': 'Calque {layer}',
+  'write.token.code': 'Code',
+  'write.token.remove': 'Retirer',
+  'write.token.done': 'OK',
+  'write.token.field': 'Champ',
+  'write.token.icon': 'Icône',
+  'write.token.text': 'Texte enregistré',
+  'write.token.color': 'Couleur',
+  'write.token.unknown': 'Nom inconnu',
+  'write.token.other': 'Balisage'
 }

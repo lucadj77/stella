@@ -1,0 +1,91 @@
+import { createContext, useCallback, useContext, useMemo } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { parseAttrs, resolveStyles } from '../../../shared/model/markup'
+import { palette, resolveColor, variableFields } from '../../../shared/model/variables'
+import { substituteFields } from '../../../shared/model/bind'
+import { refOf } from '../../../shared/model/cardInlineEdit'
+import { AssetsContext, StylesContext, VariablesContext } from '../render/assets'
+import { MarkupInline } from '../render/MarkupText'
+import { DOC_UNIT } from '../render/DocumentPreview'
+
+// Ciò che il pannello di scrittura (WritingPanel) e il campo formattato del modulo della carta
+// hanno in comune: il disegno dei gettoni e delle porzioni con uno stile, il richiamo di un
+// testo salvato con i suoi parametri, e il modo di aprire il pannello dall'editor del template.
+
+/**
+ * Apre il pannello di scrittura per il testo di un livello del template: lo dà l'editor del
+ * template, che mostra il pannello sotto la tela
+ */
+export const WriteLayerContext = createContext<((id: string, fields: string[]) => void) | null>(
+  null
+)
+
+const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+
+/** Un valore di parametro scritto nel richiamo: tra virgolette se contiene separatori */
+const argText = (v: string): string => (/[:;"\s{}]/.test(v) ? `"${v.replace(/"/g, '“')}"` : v)
+
+/** Il richiamo di un testo salvato con i parametri con nome: {pesca:quante=2} */
+export function callText(name: string, params: string[], values: string[]): string {
+  const args = params
+    .map((p, i) => (values[i]?.trim() ? `${p}=${argText(values[i].trim())}` : ''))
+    .filter(Boolean)
+  return args.length ? `{${name}:${args.join(':')}}` : `{${name}}`
+}
+
+/** Il disegno dei gettoni: icone e testi salvati come sulla carta, campi come etichette */
+export function useAtomHtml(fields: string[]): (raw: string) => string {
+  const variables = useContext(VariablesContext)
+  const styles = useContext(StylesContext)
+  const assets = useContext(AssetsContext)
+  // lo stesso elenco di campi ricostruito a ogni disegno non ridisegna i gettoni
+  const fieldKey = fields.join('\n')
+  const fieldSet = useMemo(() => new Set(fieldKey.split('\n')), [fieldKey])
+  return useCallback(
+    (raw: string): string => {
+      const ref = refOf(raw)
+      if (ref && fieldSet.has(ref.name))
+        return `<span class="write-chip field">${esc(ref.name)}${esc(ref.rest)}</span>`
+      if (ref && !variables[ref.name]) return `<span class="write-chip unknown">${esc(raw)}</span>`
+      const isText = ref ? variables[ref.name]?.type === 'text' : false
+      try {
+        const text = substituteFields(raw, variableFields(variables))
+        const html = renderToStaticMarkup(
+          <AssetsContext.Provider value={assets}>
+            <StylesContext.Provider value={styles}>
+              <VariablesContext.Provider value={variables}>
+                <MarkupInline text={text} unit={DOC_UNIT} />
+              </VariablesContext.Provider>
+            </StylesContext.Provider>
+          </AssetsContext.Provider>
+        )
+        return isText ? `<span class="write-chip text">${html}</span>` : html
+      } catch {
+        return `<span class="write-chip unknown">${esc(raw)}</span>`
+      }
+    },
+    [fieldSet, variables, styles, assets]
+  )
+}
+
+/** L'aspetto di una porzione con attributi: colore, grassetto, corsivo… come sulla carta */
+export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> | null {
+  const variables = useContext(VariablesContext)
+  const styles = useContext(StylesContext)
+  return useCallback(
+    (raw: string) => {
+      const pal = palette(variables)
+      const a = resolveStyles(parseAttrs(raw).attrs, styles)
+      const out: Partial<CSSStyleDeclaration> = {}
+      if (a.color) out.color = resolveColor(a.color, pal)
+      if (a.highlight) out.backgroundColor = resolveColor(a.highlight, pal)
+      if (a.weight) out.fontWeight = String(a.weight)
+      if (a.italic) out.fontStyle = 'italic'
+      if (a.transform === 'upper') out.textTransform = 'uppercase'
+      if (a.transform === 'lower') out.textTransform = 'lowercase'
+      if (a.transform === 'smallcaps') out.fontVariant = 'small-caps'
+      return out
+    },
+    [variables, styles]
+  )
+}

@@ -1,3 +1,4 @@
+import { WriteLayerContext } from '../components/writing'
 import CombineButtons from './CombineButtons'
 import {
   COMFORT_DEG,
@@ -1487,6 +1488,7 @@ function TextProperties({
   const { t } = useI18n()
   const set = setLayer as SetFn<TextLayer>
   const translatable = useContext(ProjectLanguagesContext).length > 1
+  const writeLayer = useContext(WriteLayerContext)
   if (part === 'value')
     return (
       <>
@@ -1500,6 +1502,18 @@ function TextProperties({
               multiline
               markupFields={fields}
               onChange={(text) => set({ text })}
+              action={
+                writeLayer && (
+                  <button
+                    type="button"
+                    className="pick-btn"
+                    title={t('write.openHint')}
+                    onClick={() => writeLayer(l.id, fields ?? [])}
+                  >
+                    {t('write.open')}
+                  </button>
+                )
+              }
             />
           </Inherit>
         )}
@@ -1678,7 +1692,13 @@ function TextProperties({
             label={t('prop.transform')}
             hint={col('transform')}
             value={l.transform}
-            options={options(t, 'transform', ['none', 'upper', 'lower', 'capitalize', 'smallcaps'] as const)}
+            options={options(t, 'transform', [
+              'none',
+              'upper',
+              'lower',
+              'capitalize',
+              'smallcaps'
+            ] as const)}
             onChange={(transform) => set({ transform })}
           />
         </P>
