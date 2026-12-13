@@ -274,7 +274,7 @@ Markdown for basics plus `[text]{attributes}`. No HTML. Every line break starts 
 | `{sword tint=red size=150% raise=10 rotate=90 flip=h opacity=50%}`     | inline image with options (also with repeats: `{sword*2 tint=red}`)                            |
 | `{sword stroke=white/0.3}` · `{sword stroke=white/8%}` · `stroke=none` | outline of an inline image: colour/width in mm or % of its height; none removes the variable's |
 | `{cover}`, `{cover*3}`                                                 | the picture that image layer `cover` shows on this card                                        |
-| `{draw:2}`, `{trade:3:1}`, `{draw:{strength}}`                         | text variable with parameters: `{1}`, `{2}` in its text take the values                        |
+| `{draw:2}`, `{trade:give=3:get=1}`, `{draw:amount={strength}}`         | text variable with parameters: `{amount}`, `{give}` (or `{1}`, `{2}`) in its text take the values |
 | `\{`, `\*`, `\[`                                                       | literal characters                                                                             |
 
 Character attributes: `.style`, `color=`, `highlight=`, `size=` (14, +2, -1, 80%), `font=` (`Open_Sans`, underscores for spaces, or `{variable}`), `weight=`, `stroke=colour/width`, `spacing=` (‰), `features=` (OpenType features, comma separated: `features=lnum,smcp`; they replace the layer's `features` for that part), `raise=` (pt), `upper`, `lower`, `smallcaps`, `nowrap` (the span never breaks across lines), `balance` (paragraph only, `{balance} text` or `{center balance} text`: wrapped lines of similar length; document headings, anatomy labels and setup texts are always balanced), `bold`, `italic`, `underline`, `strike`, `left`, `center`, `right`, `justify`.
@@ -285,25 +285,27 @@ Colours: hex (`#A33A2A`), the 148 CSS colour names, colour variables (`red` or `
 
 ### Text variables with parameters
 
-A text variable whose text contains `{1}`, `{2}`... takes parameters: write them after the name, separated by colons. Definition in `stella.json`:
+A text variable can take parameters, values that change at each use. Give them names in `params` (in order) and write them in the text between braces. Definition in `stella.json`:
 
 ```json
 "variables": {
-  "draw": { "type": "text", "text": "[Draw {1}]{.keyword}: take {1} {1|card|cards} from the deck" },
-  "trade": { "type": "text", "text": "Give {1} {gold}, get {2} {wood}" },
-  "coin": { "type": "text", "text": "[{1}]{bg=circle bg-color=#D4A017 color=white weight=800}" }
+  "draw": { "type": "text", "text": "[Draw {amount}]{.keyword}: take {amount} {amount|card|cards} from the deck", "params": ["amount"] },
+  "trade": { "type": "text", "text": "Give {give} {gold}, get {get} {wood}", "params": ["give", "get"] },
+  "coin": { "type": "text", "text": "[{n}]{bg=circle bg-color=#D4A017 color=white weight=800}", "params": ["n"] }
 }
 ```
 
-Use in a cell, a template text or a document: `{draw:2}` → "Draw 2: take 2 cards from the deck"; `{trade:3:1}`; `{coin:5}` draws 5 on a gold circle (a number on an icon: no special variable type needed, use `bg=` with a shape, a file or an image variable). Rules:
+Use in a cell, a template text or a document: `{draw:amount=2}` or `{draw:2}` → "Draw 2: take 2 cards from the deck"; `{trade:give=3:get=1}`, `{trade:get=1:give=3}` and `{trade:3:1}` are the same; `{coin:5}` draws 5 on a gold circle (a number on an icon: no special variable type needed, use `bg=` with a shape, a file or an image variable). Rules:
 
-- `{1}` is the first parameter, `{2}` the second; the same placeholder can appear several times. Up to 9 is fine; keep to 1-3 in practice.
-- Singular and plural: `{1|card|cards}` writes the first word when parameter 1 is exactly 1, otherwise the second; an optional third word is for 0 (`{1|card|cards|no cards}`); a parameter that is not a number (the X of a glossary) takes the plural. The words can contain parameters (`{1|a card|{1} cards}`). Always use it when a number precedes a noun: `take {1} {1|card|cards}`, `[Draw {1}]{.keyword}: take {1} {1|card|cards}`.
-- A parameter can be a card field: `{draw:{strength}}`. Plain text works too, spaces included (`{search:fire sword}`); a colon inside a parameter is written `\:`.
-- The same variable can be used several times in one text, and a variable's text can call other variables, also with parameters (`{draw:{1}}` inside another variable), up to 5 levels.
-- Inside a variable's text `{1}` is always a parameter. Never name a variable or column with digits only (`1`, `2`): the app refuses new ones.
-- A missing parameter becomes empty and `check` reports it (`{trade:3}` → "{trade} needs parameter 2"); an unknown name stays as written and is reported too. Run `check` after adding them.
-- Translations: put the translated text with the same placeholders in `texts` (`"texts": { "it": "[Pesca {1}]{.keyword}: prendi {1} carte" }`); the parameters come from the card.
+- Arguments are separated by colons or semicolons (`{trade:3;1}`); a space also separates before a named argument (`{trade:give=3 get=1}`). Double quotes keep an argument whole: `{effect:"Draw: 2 cards"}`, `{trade:give="3; or 4"}`; prefer colons in what you write. `name=value` goes to that parameter, in any order; arguments without a name fill the remaining parameters in the order of `params`. Prefer named arguments when a variable has two or more parameters: the cells stay readable. A `name=` that the variable does not have is taken as plain text.
+- Parameter names: letters, digits, `_` and `-`, not digits only, no duplicates. Inside the variable's text a parameter wins over a field or a variable with the same name; still, avoid names of columns or layers.
+- Singular and plural: `{amount|card|cards}` writes the first word when the parameter is exactly 1, otherwise the second; an optional third word is for 0 (`{amount|card|cards|no cards}`); a value that is not a number (the X of a glossary) takes the plural. The words can contain parameters (`{amount|a card|{amount} cards}`). Always use it when a number precedes a noun.
+- An argument can be a card field: `{draw:amount={strength}}`. Plain text works too, spaces included (`{search:fire sword}`); a colon or semicolon inside an unquoted argument is written `\:` or `\;`.
+- The same variable can be used several times in one text, and a variable's text can call other variables, also with parameters (`{draw:amount={n}}` inside another variable), up to 5 levels.
+- Older projects use numbered placeholders without `params`: `{1}`, `{2}` take the first and second argument (`{1|card|cards}` for plurals). They still work, also next to named ones. Never name a variable or column with digits only (`1`, `2`): the app refuses new ones. When editing such a variable you may convert it: add `params`, replace `{1}` with `{name}` everywhere in `text` and `texts`; calls written in order keep working.
+- Renaming a parameter by hand in `stella.json` does not update the calls: also change every `name=` in cells, templates, other variables and documents (the app does this by itself).
+- A missing parameter becomes empty and `check` reports it by name (`{trade:give=3}` → "{trade} needs parameter get"); an unknown variable name stays as written and is reported too. Run `check` after adding them.
+- Translations: put the translated text with the same parameter names in `texts` (`"texts": { "it": "[Pesca {amount}]{.keyword}: prendi {amount} {amount|carta|carte}" }`); the values come from the card.
 - When to use them: a keyword or rule phrase repeated across many cards with a different number or word (Draw N, Gain N gold, Deal N damage to X). Prefer them to copying the same formatted sentence into every cell; then changing the wording or the style once changes every card.
 
 ### System variables

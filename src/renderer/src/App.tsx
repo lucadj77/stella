@@ -130,7 +130,8 @@ import {
   renameInDefinitions,
   renameInSheet,
   renameInTemplate,
-  type RefKind
+  type RefKind,
+  type RenameKind
 } from '../../shared/model/rename'
 import { hitTest, toLocal, worldBounds } from '../../shared/model/geometry'
 import { arrangeGroup } from '../../shared/model/arrange'
@@ -244,7 +245,12 @@ import { imageSize } from './render/imageSize'
 import { resolveAsset } from '../../shared/model/assets'
 import { useProjectFonts, useRegisterFonts } from './render/fonts'
 import VariableDialog, { VariableSwatch } from './components/VariableDialog'
-import { usedColors, type Variable, type Variables } from '../../shared/model/variables'
+import {
+  renamedParameters,
+  usedColors,
+  type Variable,
+  type Variables
+} from '../../shared/model/variables'
 import FormatDialog from './components/FormatDialog'
 import { isMacPlatform, platformKeys } from '../../shared/keys'
 import ExportToast, { type ExportRun } from './export/ExportToast'
@@ -2597,7 +2603,11 @@ function App(): React.JSX.Element {
     setProject((p) => {
       if (!p) return p
       const renaming = !!oldName && oldName !== name && v !== null
-      const base = renaming ? renameReferences(p, 'variable', oldName, name) : p
+      let base = renaming ? renameReferences(p, 'variable', oldName, name) : p
+      // parametri rinominati: cambiano i richiami con il nome, {scambia:dai=3}
+      const params = renamedParameters(p.file.variables?.[oldName ?? name], v ?? undefined)
+      for (const [was, now] of params)
+        base = renameReferences(base, 'parameter', `${name}:${was}`, `${name}:${now}`)
       const variables = { ...base.file.variables }
       if (renaming) delete variables[oldName]
       if (v === null) delete variables[name]
@@ -2605,12 +2615,16 @@ function App(): React.JSX.Element {
       setHistory((h) => ({
         past: [
           ...h.past.slice(-99),
-          { sets: p.sets, file: p.file, templates: renaming ? p.templates : undefined }
+          {
+            sets: p.sets,
+            file: p.file,
+            templates: renaming || params.length ? p.templates : undefined
+          }
         ],
         future: [],
         at: 0
       }))
-      if (renaming) markRenamed(p, base)
+      if (renaming || params.length) markRenamed(p, base)
       let order = renaming
         ? renameInOrder(base.file.order, 'variables', oldName, name)
         : base.file.order
@@ -7016,7 +7030,7 @@ function findScope(p: LoadedProject): FindScope {
 
 function renameReferences(
   p: LoadedProject,
-  kind: RefKind,
+  kind: RenameKind,
   from: string,
   to: string
 ): LoadedProject {

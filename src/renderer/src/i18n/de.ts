@@ -1632,6 +1632,7 @@ export const de: Record<MessageKey, string> = {
   'markupHelp.kind.variable': 'Variable',
   'markupHelp.kind.system': 'System',
   'markupHelp.kind.value': 'Wert',
+  'markupHelp.kind.parameter': 'Parameter',
   'markupHelp.attr.color': 'Textfarbe, aus der Palette oder hex: color=red, color=#A33A2A',
   'markupHelp.attr.highlight': 'Hervorhebungsfarbe hinter dem Text: highlight=yellow',
   'markupHelp.attr.size': 'Größe in pt, relativ oder in %: size=14, size=+2, size=80%',
@@ -2603,9 +2604,26 @@ export const de: Record<MessageKey, string> = {
     'Im Text lassen sich diese für eine einzelne Verwendung ändern: {spada tint=red size=150% rotate=90 flip=h opacity=50% stroke=white/0.3}',
   'variable.text': 'Text',
   'variable.textHint':
-    'Ersetzt {name}; kann Formatierung und andere Variablen verwenden. {1}, {2} sind Parameter: {name:3:1}. {1|card|cards} wählt Singular oder Plural',
+    'Ersetzt {name}; kann Formatierung und andere Variablen verwenden. Parameter werden mit Namen geschrieben, {amount}, und {amount|card|cards} wählt Singular oder Plural',
   'variable.tryWith': 'Testen mit',
   'variable.tryWithHint': 'Parameter für die Vorschau, getrennt durch : wie in {name:3:1}',
+  'variable.params': 'Parameter',
+  'variable.paramDefault': 'param',
+  'variable.addParam': 'Parameter hinzufügen',
+  'variable.addParamHint':
+    'Ein Wert, der bei jeder Verwendung angegeben wird: {name} in den Text schreiben und die Variable als {variable:name=3} verwenden, oder einfach {variable:3} der Reihe nach',
+  'variable.nameNumbered': '{1}, {2}… benennen',
+  'variable.nameNumberedHint':
+    'Macht aus {1}, {2} im Text benannte Parameter zum Umbenennen; Verwendungen wie {variable:3:1} funktionieren weiter',
+  'variable.invalidParam': 'Nur Buchstaben, Ziffern, _ und -, nicht nur Ziffern',
+  'variable.paramExists': 'Ein anderer Parameter hat diesen Namen',
+  'variable.paramHint':
+    '{{param}} in den Text schreiben; bei jeder Verwendung {variable:{param}=3}',
+  'variable.paramName': 'Parametername',
+  'variable.paramTest': 'Test',
+  'variable.removeParam':
+    'Parameter entfernen (Verwendungen der Reihe nach danach rücken um eins auf)',
+  'variable.removeShort': 'Entfernen',
   'variable.color': 'Farbe',
   'variable.value': 'Wert',
   'variable.valueHint': 'Text oder Zahl, verwendbar in Texten und Formeln',
