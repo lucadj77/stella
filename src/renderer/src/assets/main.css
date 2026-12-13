@@ -15004,6 +15004,8 @@ span.page-edit {
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--panel);
+  /* in un posto stretto (la finestra della variabile) l'anteprima va sopra le scelte */
+  container-type: inline-size;
 }
 
 .write-create h4 {
@@ -15279,4 +15281,22 @@ span.page-edit {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+}
+
+@container (max-width: 560px) {
+  .write-create-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .write-create-preview,
+  .write-create-preview.text {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .write-create-row {
+    grid-template-columns: 90px 1fr;
+  }
 }
