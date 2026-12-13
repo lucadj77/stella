@@ -6389,10 +6389,10 @@ export const fr: Record<MessageKey, string> = {
   'write.icon': '+ Icône',
   'write.iconHint': 'Insère une icône du projet au curseur',
   'write.noIcons': "Le projet n'a pas encore d'icônes",
-  'write.savedText': '+ Texte enregistré',
+  'write.savedText': '+ Variable',
   'write.savedTextHint':
-    'Insère un texte ou une valeur réutilisable du projet : le modifier change toutes les cartes',
-  'write.noSavedText': "Le projet n'a pas encore de textes enregistrés",
+    'Insère une variable de texte ou de valeur du projet : la modifier change toutes les cartes',
+  'write.noSavedText': "Le projet n'a pas encore de variables de texte",
   'write.field': '+ Champ',
   'write.fieldHint': "Insère la valeur d'un autre champ de la carte",
   'write.noFields': 'Aucun champ à insérer',
@@ -6407,7 +6407,7 @@ export const fr: Record<MessageKey, string> = {
     "Le texte est écrit comme sur la carte. Un clic sur un jeton le modifie. Il s'enregistre tout seul · ⌘Z / Ctrl+Z annule",
   'write.open': '✎ Écrire',
   'write.openHint':
-    "Ouvre le panneau d'écriture : le texte mis en forme comme sur la carte, avec des boutons pour les icônes, les textes enregistrés et les champs",
+    "Ouvre le panneau d'écriture : le texte mis en forme comme sur la carte, avec des boutons pour les icônes, les variables et les champs",
   'write.cardTitle': '{card} · champ {field}',
   'write.layerTitle': 'Calque {layer}',
   'write.token.code': 'Code',
@@ -6415,7 +6415,7 @@ export const fr: Record<MessageKey, string> = {
   'write.token.done': 'OK',
   'write.token.field': 'Champ',
   'write.token.icon': 'Icône',
-  'write.token.text': 'Texte enregistré',
+  'write.token.text': 'Variable',
   'write.token.color': 'Couleur',
   'write.token.unknown': 'Nom inconnu',
   'write.token.other': 'Balisage'

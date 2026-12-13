@@ -6294,10 +6294,10 @@ export const it: Record<MessageKey, string> = {
   'write.icon': '+ Icona',
   'write.iconHint': "Inserisce un'icona del progetto al cursore",
   'write.noIcons': 'Il progetto non ha ancora icone',
-  'write.savedText': '+ Testo salvato',
+  'write.savedText': '+ Variabile',
   'write.savedTextHint':
-    'Inserisce un testo o un valore riutilizzabile del progetto: se lo cambi, cambia in tutte le carte',
-  'write.noSavedText': 'Il progetto non ha ancora testi salvati',
+    'Inserisce una variabile di testo o di valore del progetto: se la cambi, cambia in tutte le carte',
+  'write.noSavedText': 'Il progetto non ha ancora variabili di testo',
   'write.field': '+ Campo',
   'write.fieldHint': 'Inserisce il valore di un altro campo della carta',
   'write.noFields': 'Nessun campo da inserire',
@@ -6311,7 +6311,7 @@ export const it: Record<MessageKey, string> = {
     'Il testo è scritto come sulla carta. Un clic su un gettone lo modifica. Si salva da solo · ⌘Z / Ctrl+Z annulla',
   'write.open': '✎ Scrivi',
   'write.openHint':
-    'Apre il pannello di scrittura: il testo formattato come sulla carta, con i pulsanti per icone, testi salvati e campi',
+    'Apre il pannello di scrittura: il testo formattato come sulla carta, con i pulsanti per icone, variabili e campi',
   'write.cardTitle': '{card} · campo {field}',
   'write.layerTitle': 'Livello {layer}',
   'write.token.code': 'Codice',
@@ -6319,7 +6319,7 @@ export const it: Record<MessageKey, string> = {
   'write.token.done': 'Fatto',
   'write.token.field': 'Campo',
   'write.token.icon': 'Icona',
-  'write.token.text': 'Testo salvato',
+  'write.token.text': 'Variabile',
   'write.token.color': 'Colore',
   'write.token.unknown': 'Nome sconosciuto',
   'write.token.other': 'Markup'

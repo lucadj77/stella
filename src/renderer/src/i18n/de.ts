@@ -6385,10 +6385,10 @@ export const de: Record<MessageKey, string> = {
   'write.icon': '+ Symbol',
   'write.iconHint': 'Fügt ein Symbol des Projekts am Cursor ein',
   'write.noIcons': 'Das Projekt hat noch keine Symbole',
-  'write.savedText': '+ Gespeicherter Text',
+  'write.savedText': '+ Variable',
   'write.savedTextHint':
-    'Fügt einen wiederverwendbaren Text oder Wert des Projekts ein: eine Änderung gilt für alle Karten',
-  'write.noSavedText': 'Das Projekt hat noch keine gespeicherten Texte',
+    'Fügt eine Text- oder Wertvariable des Projekts ein: eine Änderung gilt für alle Karten',
+  'write.noSavedText': 'Das Projekt hat noch keine Textvariablen',
   'write.field': '+ Feld',
   'write.fieldHint': 'Fügt den Wert eines anderen Felds der Karte ein',
   'write.noFields': 'Keine Felder zum Einfügen',
@@ -6402,7 +6402,7 @@ export const de: Record<MessageKey, string> = {
     'Der Text steht wie auf der Karte. Ein Klick auf ein Token ändert es. Er wird von selbst gespeichert · ⌘Z / Ctrl+Z macht rückgängig',
   'write.open': '✎ Schreiben',
   'write.openHint':
-    'Öffnet das Schreibfeld: der Text formatiert wie auf der Karte, mit Knöpfen für Symbole, gespeicherte Texte und Felder',
+    'Öffnet das Schreibfeld: der Text formatiert wie auf der Karte, mit Knöpfen für Symbole, Variablen und Felder',
   'write.cardTitle': '{card} · Feld {field}',
   'write.layerTitle': 'Ebene {layer}',
   'write.token.code': 'Code',
@@ -6410,7 +6410,7 @@ export const de: Record<MessageKey, string> = {
   'write.token.done': 'Fertig',
   'write.token.field': 'Feld',
   'write.token.icon': 'Symbol',
-  'write.token.text': 'Gespeicherter Text',
+  'write.token.text': 'Variable',
   'write.token.color': 'Farbe',
   'write.token.unknown': 'Unbekannter Name',
   'write.token.other': 'Markup'

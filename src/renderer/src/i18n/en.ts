@@ -6223,10 +6223,10 @@ export const en = {
   'write.icon': '+ Icon',
   'write.iconHint': 'Insert an icon of the project at the cursor',
   'write.noIcons': 'The project has no icons yet',
-  'write.savedText': '+ Saved text',
+  'write.savedText': '+ Variable',
   'write.savedTextHint':
-    'Insert a reusable text or value of the project: a change to it reaches every card',
-  'write.noSavedText': 'The project has no saved texts yet',
+    'Insert a text or value variable of the project: a change to it reaches every card',
+  'write.noSavedText': 'The project has no text variables yet',
   'write.field': '+ Field',
   'write.fieldHint': 'Insert the value of another field of the card',
   'write.noFields': 'No fields to insert',
@@ -6240,7 +6240,7 @@ export const en = {
     'The text is written as on the card. Click a token to change it. It is saved as you write · ⌘Z / Ctrl+Z undoes',
   'write.open': '✎ Write',
   'write.openHint':
-    'Open the writing panel: the text formatted as on the card, with buttons for icons, saved texts and fields',
+    'Open the writing panel: the text formatted as on the card, with buttons for icons, variables and fields',
   'write.cardTitle': '{card} · field {field}',
   'write.layerTitle': 'Layer {layer}',
   'write.token.code': 'Code',
@@ -6248,7 +6248,7 @@ export const en = {
   'write.token.done': 'Done',
   'write.token.field': 'Field',
   'write.token.icon': 'Icon',
-  'write.token.text': 'Saved text',
+  'write.token.text': 'Variable',
   'write.token.color': 'Color',
   'write.token.unknown': 'Unknown name',
   'write.token.other': 'Markup'
