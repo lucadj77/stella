@@ -152,12 +152,13 @@ describe('Card Creator import', () => {
     ])
     const tpl = r.templates[0]
     expect(tpl).toMatchObject({ name: 'Mostro', width: 50, height: 100, labelField: 'text' })
-    const [fondo, second] = tpl.front!
+    // il primo livello di Card Creator è in fondo: in Stella è l'ultimo dell'elenco
+    const [second, fondo] = tpl.front!
     expect(fondo.name).toBe('Fondo')
-    // immagine vuota con tinta: un rettangolo; il materiale Border aggiunge il contorno
-    expect(fondo.children![0]).toMatchObject({ type: 'shape', fill: '#FF0000', x: 0, w: 50 })
-    expect(fondo.children![1]).toMatchObject({ type: 'shape', name: 'image_border', fill: null })
-    const [text, image, icon] = second.children!
+    // immagine vuota con tinta: un rettangolo; il materiale Border aggiunge il contorno, sopra
+    expect(fondo.children![0]).toMatchObject({ type: 'shape', name: 'image_border', fill: null })
+    expect(fondo.children![1]).toMatchObject({ type: 'shape', fill: '#FF0000', x: 0, w: 50 })
+    const [icon, image, text] = second.children!
     expect(text).toMatchObject({
       type: 'text',
       x: 0,

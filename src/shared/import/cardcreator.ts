@@ -428,12 +428,16 @@ function convertBlueprint(
         !!color(p.data.tint)
       panels.set(p.id, { ...p, layer: unique(defaultName(p), names), asShape })
     }
+  // in Card Creator il primo livello è quello in fondo, in Stella il primo dell'elenco è in cima:
+  // si capovolgono sia i livelli sia i pannelli (il contorno di Border va sopra l'immagine)
   const convertSide = (list: Side[], prefix: string): RawLayer[] =>
-    list.map((s, i) => ({
-      type: 'group',
-      name: unique(cleanName(s.name || `${prefix}_${i + 1}`), names),
-      children: s.panels.flatMap((p) => convertPanel(panels.get(p.id)!, ctx, tn))
-    }))
+    list
+      .map((s, i): RawLayer => ({
+        type: 'group',
+        name: unique(cleanName(s.name || `${prefix}_${i + 1}`), names),
+        children: s.panels.flatMap((p) => convertPanel(panels.get(p.id)!, ctx, tn)).reverse()
+      }))
+      .reverse()
   const main = panels.get(str(bp.main_panel_id) ?? '')
   const raw: RawTemplate = {
     name,
