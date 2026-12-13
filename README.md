@@ -66,7 +66,7 @@ Each system builds its own packages well (the .dmg needs a Mac, the Windows inst
 
 ## License
 
-Stella is free software, licensed under the [GNU GPL version 3 or later](LICENSE): it can be used, studied, modified and redistributed, also with changes, as long as the redistributed versions stay under the same license with the source code available. Cards and other files made with Stella belong to their authors and are not covered by this license. Bundled icons, fonts and libraries keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Stella is free software, licensed under the [GNU GPL version 3 or later](LICENSE): it can be used, studied, modified and redistributed, also with changes, as long as the redistributed versions stay under the same license with the source code available. An [additional permission](APP-STORE-EXCEPTION.md) also allows publishing Stella through app stores such as the App Store and Google Play. Cards and other files made with Stella belong to their authors and are not covered by this license. Bundled icons, fonts and libraries keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Support
 
