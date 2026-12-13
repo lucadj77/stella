@@ -4021,7 +4021,7 @@ function App(): React.JSX.Element {
                     onClick={() => setEditingVariable(name)}
                     {...sidebarPreview.bind({ kind: 'variable', name })}
                   >
-                    <span>{`{${name}}`}</span>
+                    <span>{name}</span>
                     <VariableSwatch v={variables[name]} variables={variables} />
                   </button>
                 </li>

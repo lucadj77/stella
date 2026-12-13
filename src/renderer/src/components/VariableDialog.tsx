@@ -514,7 +514,14 @@ export function VariableSwatch({
   // il testo senza il codice della formattazione: si vede la frase
   return (
     <span className="muted small variable-text">
-      {v.type === 'text' ? plainText(v.text) : v.value}
+      {v.type === 'text'
+        ? plainText(
+            substituteFields(v.text, {
+              ...variableFields(variables),
+              ...Object.fromEntries(parameterNames(v).map((p) => [p, p]))
+            })
+          )
+        : v.value}
     </span>
   )
 }
