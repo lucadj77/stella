@@ -9,11 +9,12 @@ import { PROJECT_FILE, type Sheet } from '../../shared/project'
 import type { TtcImportOptions, TtcImportResult } from '../../shared/api'
 import {
   iconExtension,
+  type FontVariant,
   type IconCatalog,
   type IconCollection,
   type Sources
 } from '../../shared/library'
-import { iconCatalog } from '../library/catalogs'
+import { fontCatalog, iconCatalog } from '../library/catalogs'
 import { iconFileData, iconSource } from '../library/icons'
 import { updateSources } from '../library/sources'
 import { listAssets } from '../project/assets'
@@ -53,7 +54,17 @@ export function defaultTarget(source: string): string {
   return join(dirname(source), `${basename(source)} Stella`)
 }
 
-export async function importTtc(opts: TtcImportOptions): Promise<TtcImportResult> {
+/** Scarica un font Google nel progetto: quella dell'app o quella della versione web */
+export type FontDownloader = (
+  folder: string,
+  family: string,
+  variants: FontVariant[]
+) => Promise<unknown>
+
+export async function importTtc(
+  opts: TtcImportOptions,
+  downloadFont?: FontDownloader
+): Promise<TtcImportResult> {
   const { source, target } = opts
   if (!(await isTtcProject(source)))
     throw new MessageError(msg('ttc.notTtcProject', { folder: source }))
@@ -133,6 +144,16 @@ export async function importTtc(opts: TtcImportOptions): Promise<TtcImportResult
   await writeSpreadsheet(join(target, result.file.dataFile), result.sheets)
   await writeFile(join(target, PROJECT_FILE), JSON.stringify(result.file, null, 2) + '\n', 'utf8')
 
+  // i font di Google Fonts usati dai testi si scaricano nel progetto; gli altri restano da installare
+  let fonts = usedFonts(result.templates, result.sheets)
+  if (downloadFont && fonts.length) {
+    const added = await addGoogleFonts(target, result.templates, fonts, downloadFont, notes)
+    if (added.length) {
+      notes.push(msg('ttc.googleFonts', { fonts: added.join(', ') }))
+      fonts = fonts.filter((f) => !added.includes(f))
+    }
+  }
+
   return {
     folder: target,
     templates: result.templates.length,
@@ -143,8 +164,61 @@ export async function importTtc(opts: TtcImportOptions): Promise<TtcImportResult
     variables: Object.keys(result.file.variables ?? {}).length,
     notes,
     missingIcons: missing,
-    fonts: usedFonts(result.templates, result.sheets)
+    fonts
   }
+}
+
+/**
+ * Scarica da Google Fonts le famiglie usate che sono nel catalogo, con i pesi usati dai testi
+ * (il più vicino tra quelli che esistono) e il corsivo se serve. Restituisce le famiglie scaricate.
+ */
+async function addGoogleFonts(
+  target: string,
+  templates: RawTemplate[],
+  families: string[],
+  downloadFont: FontDownloader,
+  notes: Message[]
+): Promise<string[]> {
+  const catalog = new Map((await fontCatalog()).families.map((f) => [f[0].toLowerCase(), f]))
+  const used = new Map<string, FontVariant[]>()
+  const walk = (layers: RawLayer[] | undefined): void =>
+    layers?.forEach((l) => {
+      if (typeof l.font === 'string' && l.font) {
+        const list = used.get(l.font) ?? []
+        const v = { weight: Number(l.weight) || 400, italic: l.italic === true }
+        if (!list.some((x) => x.weight === v.weight && x.italic === v.italic)) list.push(v)
+        used.set(l.font, list)
+      }
+      walk(l.children)
+    })
+  for (const t of templates) {
+    walk(t.front)
+    walk(t.back)
+  }
+  const added: string[] = []
+  for (const family of families) {
+    const entry = catalog.get(family.toLowerCase())
+    if (!entry) continue
+    const [name, , weights, hasItalic] = entry
+    const variants: FontVariant[] = []
+    for (const v of used.get(family) ?? [{ weight: 400, italic: false }]) {
+      const weight = weights.reduce((a, b) =>
+        Math.abs(b - v.weight) < Math.abs(a - v.weight) ? b : a
+      )
+      const italic = v.italic && hasItalic === 1
+      if (!variants.some((x) => x.weight === weight && x.italic === italic))
+        variants.push({ weight, italic })
+    }
+    try {
+      await downloadFont(target, name, variants)
+      added.push(family)
+    } catch (e) {
+      notes.push(
+        msg('ttc.googleFontFailed', { font: family, error: String((e as Error).message ?? e) })
+      )
+    }
+  }
+  return added
 }
 
 /** Caratteri usati, tranne Nunito che è incluso nell'app */

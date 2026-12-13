@@ -2691,6 +2691,9 @@ export const de: Record<MessageKey, string> = {
   'cardcreator.textSize':
     'Card Creator: Textgrößen werden mit etwa 0,55 pt pro Einheit umgerechnet und verkleinern sich, damit sie in die Ebene passen. Vergleiche einige Karten mit Card Creator und passe die Größe bei Bedarf an',
   'cardcreator.unsupported.outline': '{template}: Textkonturen sind nur angenähert ({layers})',
+  'ttc.googleFonts': 'Von Google Fonts in das Projekt heruntergeladene Schriften: {fonts}',
+  'ttc.googleFontFailed':
+    'Die Schrift {font} konnte nicht von Google Fonts heruntergeladen werden: {error}',
   'firstSteps.title': 'Erste Schritte',
   'firstSteps.template': 'Eine Vorlage zeichnen',
   'firstSteps.set': 'Ein Set anlegen',

@@ -407,7 +407,7 @@ export const webApi: Api = {
   importTtc: async (options) => {
     for (const p of [options.source, options.target, options.iconFolder])
       if (p && !(await ensurePermission(p))) throw new MessageError(msg('web.permissionDenied'))
-    return importTtc(options)
+    return importTtc(options, downloadGoogleFont)
   },
   scanNandeck: async (source) => {
     if (!(await ensurePermission(source))) throw new MessageError(msg('web.permissionDenied'))

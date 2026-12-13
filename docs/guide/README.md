@@ -1525,7 +1525,7 @@ You choose the Tabletop Creator project folder (the one with the `.tcp` file and
 
 ![Importing from Tabletop Creator](img/importa-ttc.png)
 
-At the end the app lists what it could not convert, for example image masks and 9-slice images, and the fonts used that are not installed.
+At the end the app lists what it could not convert, for example image masks and 9-slice images, and the fonts used that are not installed. Fonts that are on Google Fonts are downloaded into the project on their own, when there is a network.
 
 ### Importing from Card Creator
 

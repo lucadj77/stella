@@ -1525,7 +1525,7 @@ Si indicano la cartella del progetto Tabletop Creator (quella con il file `.tcp`
 
 ![L'importazione da Tabletop Creator](img/importa-ttc.png)
 
-Al termine l'app elenca ciò che non ha potuto convertire, per esempio le maschere delle immagini e le immagini a 9 sezioni, e i font usati che non sono installati.
+Al termine l'app elenca ciò che non ha potuto convertire, per esempio le maschere delle immagini e le immagini a 9 sezioni, e i font usati che non sono installati. I font usati che sono su Google Fonts si scaricano da soli nel progetto, se c'è la rete.
 
 ### Importare da Card Creator
 

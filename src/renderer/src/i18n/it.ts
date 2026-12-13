@@ -2644,6 +2644,8 @@ export const it: Record<MessageKey, string> = {
     'Card Creator: le dimensioni del testo sono convertite a circa 0,55 pt per unità e si riducono per entrare nel livello. Confronta qualche carta con Card Creator e correggi la dimensione se serve',
   'cardcreator.unsupported.outline':
     '{template}: i contorni del testo sono approssimati ({layers})',
+  'ttc.googleFonts': 'Font scaricati da Google Fonts nel progetto: {fonts}',
+  'ttc.googleFontFailed': 'Impossibile scaricare il font {font} da Google Fonts: {error}',
   'firstSteps.title': 'Primi passi',
   'firstSteps.template': 'Disegna un template',
   'firstSteps.set': 'Crea un set',

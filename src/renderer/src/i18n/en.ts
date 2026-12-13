@@ -2602,6 +2602,8 @@ export const en = {
   'cardcreator.textSize':
     'Card Creator: text sizes are converted at about 0.55 pt per unit and shrink to fit the layer. Compare a few cards with Card Creator and adjust the size if needed',
   'cardcreator.unsupported.outline': '{template}: text outlines are approximate ({layers})',
+  'ttc.googleFonts': 'Fonts downloaded from Google Fonts into the project: {fonts}',
+  'ttc.googleFontFailed': 'Font {font} could not be downloaded from Google Fonts: {error}',
   'firstSteps.title': 'First steps',
   'firstSteps.template': 'Draw a template',
   'firstSteps.set': 'Create a set',

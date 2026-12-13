@@ -2687,6 +2687,9 @@ export const fr: Record<MessageKey, string> = {
     'Card Creator : les tailles de texte sont converties à environ 0,55 pt par unité et se réduisent pour tenir dans le calque. Comparez quelques cartes avec Card Creator et corrigez la taille si besoin',
   'cardcreator.unsupported.outline':
     '{template} : les contours du texte sont approximatifs ({layers})',
+  'ttc.googleFonts': 'Polices téléchargées depuis Google Fonts dans le projet : {fonts}',
+  'ttc.googleFontFailed':
+    'Impossible de télécharger la police {font} depuis Google Fonts : {error}',
   'firstSteps.title': 'Premiers pas',
   'firstSteps.template': 'Dessiner un modèle',
   'firstSteps.set': 'Créer un set',

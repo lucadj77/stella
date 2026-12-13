@@ -1116,7 +1116,9 @@ function registerIpc(): void {
 
   ipcMain.handle('ttc:default-target', (_, source: string) => defaultTarget(source))
   // l'importazione scrive solo nella cartella di destinazione, che deve essere nuova o vuota
-  ipcMain.handle('ttc:import', (_, options: TtcImportOptions) => importTtc(options))
+  ipcMain.handle('ttc:import', (_, options: TtcImportOptions) =>
+    importTtc(options, downloadGoogleFont)
+  )
   ipcMain.handle('nandeck:scan', (_, source: string) => scanNandeck(source))
   ipcMain.handle('dextrous:scan', (_, source: string, project?: string) =>
     scanDextrous(source, project)
