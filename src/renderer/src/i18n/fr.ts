@@ -6450,6 +6450,11 @@ export const fr: Record<MessageKey, string> = {
   'write.create.textHint':
     'Le texte sélectionné devient une variable à insérer partout avec + Variable.',
   'write.create.textOk': 'Enregistrer et remplacer',
+  'write.create.numbers': 'Nombres',
+  'write.create.numberParam': '{value} devient un paramètre',
+  'write.create.paramNameLabel': 'Nom du paramètre',
+  'write.create.paramName':
+    'Chaque paramètre a besoin de son propre nom : lettres, chiffres, - et _, différent des champs de la carte',
   'write.create.styleTitle': 'Enregistrer comme style',
   'write.create.styleHint':
     'Le style rejoint ceux du projet et remplace cette mise en forme : modifiez le style et tous les textes qui l’utilisent changent.',

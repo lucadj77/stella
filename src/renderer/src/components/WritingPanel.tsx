@@ -7,7 +7,14 @@ import {
   useRef,
   useState
 } from 'react'
-import { BUILTIN_STYLES } from '../../../shared/model/markup'
+import { createPortal } from 'react-dom'
+import {
+  BUILTIN_STYLES,
+  parseAttrs,
+  serializeAttrs,
+  type Attrs
+} from '../../../shared/model/markup'
+import FormatDialog from './FormatDialog'
 import {
   argumentSegments,
   palette,
@@ -26,7 +33,7 @@ import {
   withStyle
 } from '../../../shared/model/cardInlineEdit'
 import { useI18n } from '../i18n/context'
-import { StylesContext, VariablesContext } from '../render/assets'
+import { SaveStyleContext, StylesContext, VariablesContext } from '../render/assets'
 import { MenuPanel, type MenuEntry } from './Menu'
 import MarkupTextarea from './MarkupTextarea'
 import WritingEditor, { type WritingApi } from './WritingEditor'
@@ -84,6 +91,8 @@ export default function WritingPanel({
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
   const [token, setToken] = useState<TokenEdit | null>(null)
   const [create, setCreate] = useState<CreateRequest | null>(null)
+  const [format, setFormat] = useState<{ attrs: Attrs; sample: string } | null>(null)
+  const saveStyle = useContext(SaveStyleContext)
   // ciò che si è appena creato entra nel testo al giro dopo, quando le variabili e gli stili del
   // progetto lo contengono già e il gettone si può disegnare
   const pending = useRef<{ style: boolean; result: string } | null>(null)
@@ -93,7 +102,11 @@ export default function WritingPanel({
     pending.current = null
     editor.current?.focus()
     if (p.style) editor.current?.styleSpan(`.${p.result}`)
-    else editor.current?.atom(p.result)
+    else {
+      // il testo scelto se ne va tutto, con la sua formattazione: ora è nella variabile
+      editor.current?.selectWhole()
+      editor.current?.atom(p.result)
+    }
   })
   const atomHtml = useAtomHtml(fields)
   const spanLook = useSpanLook()
@@ -211,6 +224,19 @@ export default function WritingPanel({
               ])
             }}
           />
+          <Tool
+            label={t('format.button')}
+            title={t('format.buttonHint')}
+            onClick={() => {
+              const api = editor.current
+              if (!api) return
+              const raw = api.spanAttrs()
+              setFormat({
+                attrs: raw ? parseAttrs(raw).attrs : { styles: [] },
+                sample: api.spanText() || api.selected() || t('docTools.sample')
+              })
+            }}
+          />
           <span className="sep" />
           <Tool
             label={t('write.icon')}
@@ -324,6 +350,34 @@ export default function WritingPanel({
           }}
         />
       )}
+      {format &&
+        createPortal(
+          <FormatDialog
+            mode="text"
+            initial={format.attrs}
+            sample={format.sample}
+            onApply={(attrs) => {
+              setFormat(null)
+              editor.current?.focus()
+              const next = serializeAttrs(attrs) || null
+              editor.current?.span(() => next)
+            }}
+            onSaveStyle={
+              saveStyle
+                ? (name, attrs) => {
+                    saveStyle(name, serializeAttrs(attrs))
+                    setFormat(null)
+                    pending.current = { style: true, result: name }
+                  }
+                : undefined
+            }
+            onClose={() => {
+              setFormat(null)
+              editor.current?.focus()
+            }}
+          />,
+          document.body
+        )}
       {value === null && <p className="write-note">{t('write.mixed')}</p>}
       {code ? (
         <MarkupTextarea

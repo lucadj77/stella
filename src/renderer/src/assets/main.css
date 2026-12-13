@@ -15152,3 +15152,13 @@ span.page-edit {
   border: 1px solid var(--border);
   border-radius: 6px;
 }
+
+.write-create-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.write-create-param {
+  width: 90px;
+}

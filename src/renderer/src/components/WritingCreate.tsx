@@ -1,6 +1,11 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { BUILTIN_SHAPES, BUILTIN_STYLES } from '../../../shared/model/markup'
-import { nameFromImage, textVariableCall } from '../../../shared/model/cardInlineEdit'
+import {
+  nameFromImage,
+  numbersIn,
+  numbersToParams,
+  textVariableCall
+} from '../../../shared/model/cardInlineEdit'
 import {
   isValidVariableName,
   palette,
@@ -449,16 +454,33 @@ function NewText({
   const variables = useContext(VariablesContext)
   const save = useContext(SaveVariableContext)
   const [name, setName, error] = useVariableName()
-  const { params } = textVariableCall(name || DRAFT, request.text, request.fields)
-  const ready = !!name && !error && !!save
+  // i numeri scritti nel testo: quelli scelti diventano parametri, con un nome
+  const numbers = numbersIn(request.text)
+  const [picks, setPicks] = useState<{ on: boolean; name: string }[]>(() =>
+    numbers.map((_, i) => ({ on: false, name: i ? `n${i + 1}` : 'n' }))
+  )
+  const chosen = numbers.map((n, i) => ({ ...n, ...picks[i] })).filter((p) => p.on && p.name)
+  const paramError = chosen.some(
+    (p, i) =>
+      !isValidVariableName(p.name) ||
+      chosen.findIndex((q) => q.name === p.name) !== i ||
+      request.fields.includes(p.name)
+  )
+    ? t('write.create.paramName')
+    : null
+  const text = numbersToParams(request.text, chosen)
+  const values = Object.fromEntries(chosen.map((p) => [p.name, p.value]))
+  const fieldParams = textVariableCall(DRAFT, text, request.fields).params
+  const ready = !!name && !error && !paramError && !!save
   const draft: Variables = {
     ...variables,
     [DRAFT]: { type: 'text', text: request.text }
   }
   const create = (): void => {
     if (!ready) return
-    save(name, { type: 'text', text: request.text, ...(params.length ? { params } : {}) })
-    onDone(textVariableCall(name, request.text, request.fields).call)
+    const { params, call } = textVariableCall(name, text, request.fields, values)
+    save(name, { type: 'text', text, ...(params.length ? { params } : {}) })
+    onDone(call)
   }
   return (
     <>
@@ -476,9 +498,39 @@ function NewText({
         </div>
         <div className="write-create-fields">
           <NameRow value={name} error={error} onChange={setName} onEnter={create} />
-          {params.length > 0 && (
+          {numbers.map((n, i) => (
+            <Row key={n.at} label={i ? '' : t('write.create.numbers')}>
+              <label className="write-create-check">
+                <input
+                  type="checkbox"
+                  checked={picks[i].on}
+                  onChange={(e) =>
+                    setPicks(picks.map((p, k) => (k === i ? { ...p, on: e.target.checked } : p)))
+                  }
+                />
+                {t('write.create.numberParam', { value: n.value })}
+              </label>
+              {picks[i].on && (
+                <input
+                  className="write-create-param"
+                  value={picks[i].name}
+                  spellCheck={false}
+                  aria-label={t('write.create.paramNameLabel')}
+                  onChange={(e) =>
+                    setPicks(
+                      picks.map((p, k) => (k === i ? { ...p, name: e.target.value.trim() } : p))
+                    )
+                  }
+                />
+              )}
+            </Row>
+          ))}
+          {paramError && <span className="field-error">{paramError}</span>}
+          {fieldParams.length > 0 && (
             <p className="muted small">
-              {t('write.create.params', { params: params.map((p) => `{${p}}`).join(', ') })}
+              {t('write.create.params', {
+                params: fieldParams.map((p) => `{${p}}`).join(', ')
+              })}
             </p>
           )}
         </div>

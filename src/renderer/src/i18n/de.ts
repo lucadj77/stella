@@ -6445,6 +6445,11 @@ export const de: Record<MessageKey, string> = {
   'write.create.textHint':
     'Der ausgewählte Text wird zu einer Variable, die du überall mit + Variable einfügen kannst.',
   'write.create.textOk': 'Speichern und ersetzen',
+  'write.create.numbers': 'Zahlen',
+  'write.create.numberParam': '{value} wird zum Parameter',
+  'write.create.paramNameLabel': 'Parametername',
+  'write.create.paramName':
+    'Jeder Parameter braucht einen eigenen Namen: Buchstaben, Ziffern, - und _, kein Kartenfeld',
   'write.create.styleTitle': 'Als Stil speichern',
   'write.create.styleHint':
     'Der Stil kommt zu den Projektstilen und ersetzt diese Formatierung: Änderst du den Stil, ändern sich alle Texte, die ihn nutzen.',

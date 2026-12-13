@@ -159,15 +159,60 @@ export function nameFromImage(src: string, taken: (n: string) => boolean): strin
   return ''
 }
 
-/** Il testo della variabile e il richiamo: i campi diventano parametri con lo stesso nome */
+/**
+ * Il testo della variabile e il richiamo: i campi diventano parametri con lo stesso nome, che
+ * prendono il valore del campo; `values` dà i parametri con un valore fisso (un numero del testo)
+ */
 export function textVariableCall(
   name: string,
   text: string,
-  fields: string[]
+  fields: string[],
+  values: Record<string, string> = {}
 ): { params: string[]; call: string } {
-  const params = fields.filter((f) =>
+  const used = (f: string): boolean =>
     new RegExp(`(?<!\\\\)\\{${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\|[^}]*)?\\}`).test(text)
-  )
-  const args = params.map((p) => `${p}={${p}}`)
+  const fromFields = fields.filter((f) => !(f in values) && used(f))
+  const params = [...fromFields, ...Object.keys(values)]
+  const args = [
+    ...fromFields.map((p) => `${p}={${p}}`),
+    ...Object.entries(values).map(([p, v]) => `${p}=${v}`)
+  ]
   return { params, call: args.length ? `{${name}:${args.join(':')}}` : `{${name}}` }
+}
+
+/** Un numero scritto nel testo, fuori dalle graffe: può diventare un parametro della variabile */
+export interface TextNumber {
+  /** Posizione nel testo */
+  at: number
+  value: string
+}
+
+/** I numeri scritti nel testo, saltando richiami, campi e attributi tra graffe */
+export function numbersIn(text: string): TextNumber[] {
+  const out: TextNumber[] = []
+  const braces = /(?<!\\)\{[^{}]*\}/g
+  let from = 0
+  const scan = (end: number): void => {
+    const part = text.slice(from, end)
+    for (const m of part.matchAll(/(?<![\p{L}\p{N}_.,])\d+(?:[.,]\d+)?(?![\p{L}\p{N}_])/gu))
+      out.push({ at: from + m.index, value: m[0] })
+  }
+  for (const m of text.matchAll(braces)) {
+    scan(m.index)
+    from = m.index + m[0].length
+  }
+  scan(text.length)
+  return out
+}
+
+/** Il testo con i numeri scelti al posto di {nome}, dal fondo per non spostare le posizioni */
+export function numbersToParams(
+  text: string,
+  picks: { at: number; value: string; name: string }[]
+): string {
+  let out = text
+  for (const p of [...picks].sort((a, b) => b.at - a.at))
+    if (out.slice(p.at, p.at + p.value.length) === p.value)
+      out = out.slice(0, p.at) + `{${p.name}}` + out.slice(p.at + p.value.length)
+  return out
 }

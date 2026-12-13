@@ -5,6 +5,8 @@ import {
   cardLines,
   linesText,
   nameFromImage,
+  numbersIn,
+  numbersToParams,
   nextPrefix,
   prefixInfo,
   refOf,
@@ -116,6 +118,24 @@ describe('creare dal pannello', () => {
     expect(textVariableCall('t', '**Pesca** \\{forza}', ['forza'])).toEqual({
       params: [],
       call: '{t}'
+    })
+  })
+})
+
+describe('numeri che diventano parametri', () => {
+  it('trova i numeri fuori dalle graffe', () => {
+    const text = '[3]{bg=moneta stroke=black/0.3 weight=800} e {spada*2} x2 1,5'
+    expect(numbersIn(text).map((n) => n.value)).toEqual(['3', '1,5'])
+  })
+
+  it('mette i parametri al posto dei numeri scelti e li passa nel richiamo', () => {
+    const text = '[3]{bg=moneta color=white}'
+    const [n] = numbersIn(text)
+    const out = numbersToParams(text, [{ ...n, name: 'n' }])
+    expect(out).toBe('[{n}]{bg=moneta color=white}')
+    expect(textVariableCall('soldi', out, ['forza'], { n: '3' })).toEqual({
+      params: ['n'],
+      call: '{soldi:n=3}'
     })
   })
 })

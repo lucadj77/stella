@@ -35,6 +35,8 @@ export interface WritingApi {
   selected(): string
   /** Il testo scelto con il suo markup, senza l'inizio delle righe */
   selectedMarkup(): string
+  /** Allarga la scelta alla formattazione che copre tutto il testo scelto (per sostituirla) */
+  selectWhole(): void
   focus(): void
 }
 
@@ -279,6 +281,19 @@ export default function WritingEditor({
     sel?.addRange(r)
   }
 
+  /** Il grassetto o la porzione con stile più esterni che hanno tutto e solo il testo scelto */
+  const wholeHost = (r: Range): HTMLElement | null => {
+    const text = r.toString()
+    let host: HTMLElement | null = null
+    for (
+      let n: Node | null = r.commonAncestorContainer;
+      n && n !== root.current && !(n instanceof HTMLElement && n.classList.contains('write-line'));
+      n = n.parentNode
+    )
+      if (n instanceof HTMLElement && n.textContent === text) host = n
+    return host
+  }
+
   /** La porzione con attributi dove sta il cursore */
   const spanHost = (): HTMLElement | null => {
     const node = range()?.commonAncestorContainer
@@ -419,20 +434,21 @@ export default function WritingEditor({
     selected() {
       return range()?.toString() ?? ''
     },
+    selectWhole() {
+      const r = range()
+      const host = r && !r.collapsed ? wholeHost(r) : null
+      if (!r || !host) return
+      r.setStartBefore(host)
+      r.setEndAfter(host)
+      const sel = window.getSelection()
+      sel?.removeAllRanges()
+      sel?.addRange(r)
+      last.current = r.cloneRange()
+    },
     selectedMarkup() {
       const r = range()
       if (!r || r.collapsed) return ''
-      // tutto il testo di un grassetto o di una porzione con stile: si prende anche la formattazione
-      const text = r.toString()
-      let host: Node | null = null
-      for (
-        let n: Node | null = r.commonAncestorContainer;
-        n &&
-        n !== root.current &&
-        !(n instanceof HTMLElement && n.classList.contains('write-line'));
-        n = n.parentNode
-      )
-        if (n instanceof HTMLElement && n.textContent === text) host = n
+      const host = wholeHost(r)
       const box = document.createElement('div')
       box.appendChild(host ? host.cloneNode(true) : r.cloneContents())
       return linesText(readLines(box).map((l) => ({ ...l, prefix: '', suffix: '' }))).trim()

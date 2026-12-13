@@ -6283,6 +6283,11 @@ export const en = {
   'write.create.textHint':
     'The selected text becomes a variable you can insert anywhere with + Variable.',
   'write.create.textOk': 'Save and replace',
+  'write.create.numbers': 'Numbers',
+  'write.create.numberParam': '{value} becomes a parameter',
+  'write.create.paramNameLabel': 'Parameter name',
+  'write.create.paramName':
+    'Each parameter needs its own name: letters, digits, - and _, not a card field',
   'write.create.styleTitle': 'Save as style',
   'write.create.styleHint':
     'The style goes to the project styles and replaces this format: change the style and every text that uses it changes.',
