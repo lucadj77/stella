@@ -4,6 +4,26 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.17.0-beta.2
+
+### English
+
+#### New
+
+- **Writing panel**: long card texts are shown formatted in the form, and a click opens a large panel under the grid or the table, with the preview still visible. Bold, italic, color and style from a bar; icons, variables and fields go in as tokens, and a click on a token opens it (a variable shows one box per named parameter). The markup stays hidden behind **‹/› Code** and the file does not change. In the template editor the same panel opens under the canvas.
+- **Writing panel: Aa Format…** formats the selected text from a box in the panel: color, weight, outline, size and background (a shape or an image), with **More…** for the full format window.
+- **Create from the writing panel**: **+ Icon → New icon…** makes an icon on the spot (image, color, background shape, image or icon and its color, size, and under **More** rotation, flip, opacity, outline and the other settings; the name comes from the image) and inserts it; **+ Variable → Save selection as variable…** turns the selected text into a text variable, with the card fields it uses (and, if you choose, the numbers written in it) as named parameters, and puts the call in its place; **Style → Save as style…** saves the color and format of the text under the cursor, bold and italic included, as a project style and applies it.
+- **Variable window, redone**: it opens docked to the left and leaves the app visible, so the cards in the preview change while you choose. A large sample at the top, the everyday choices with dots and buttons (an icon's image, color, background and size), the writing panel for texts with **+ Parameter**, and the rest under **More** and **‹/› Code**, closed by default. In the sidebar, variables become **Icons & texts**, with **All**, **Icons**, **Texts**, **Colors** and **Values** to show one type at a time.
+
+### Italiano
+
+#### Novità
+
+- **Pannello di scrittura**: i testi lunghi della carta si vedono formattati nel modulo, e un clic apre un pannello grande sotto la griglia o la tabella, con l'anteprima sempre visibile. Grassetto, corsivo, colore e stile da una barra; icone, variabili e campi entrano come gettoni, e un clic su un gettone lo apre (una variabile mostra una casella per ogni parametro con nome). Il markup resta nascosto dietro **‹/› Codice** e il file non cambia. Nell'editor del template lo stesso pannello si apre sotto la tela.
+- **Pannello di scrittura: Aa Formatta…** formatta il testo scelto da un riquadro nel pannello: colore, peso, contorno, misura e sfondo (una forma o un'immagine), con **Altro…** per la finestra di formattazione completa.
+- **Creare dal pannello di scrittura**: **+ Icona → Nuova icona…** crea un'icona sul posto (immagine, colore, sfondo a forma, immagine o icona con il suo colore, misura, e sotto **Altro** rotazione, ribaltamento, opacità, contorno e le altre impostazioni; il nome viene dall'immagine) e la inserisce; **+ Variabile → Salva la selezione come variabile…** trasforma il testo scelto in una variabile di testo, con i campi della carta che usa (e, se vuoi, i numeri scritti) come parametri con nome, e mette il richiamo al suo posto; **Stile → Salva come stile…** salva colore e formattazione del testo dove sta il cursore, grassetto e corsivo compresi, come stile del progetto e lo applica.
+- **Finestra della variabile, rifatta**: si apre attaccata a sinistra e lascia visibile l'app, così le carte nell'anteprima cambiano mentre scegli. In alto un esempio grande, sotto le scelte di tutti i giorni a pallini e pulsanti (immagine, colore, sfondo e misura di un'icona), il pannello di scrittura per i testi con **+ Parametro**, e il resto sotto **Altro** e **‹/› Codice**, chiusi di base. Nella barra laterale le variabili diventano **Icone e testi**, con **Tutti**, **Icone**, **Testi**, **Colori** e **Valori** per vedere un tipo alla volta.
+
 ## 1.17.0-beta.1
 
 ### English
