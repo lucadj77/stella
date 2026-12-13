@@ -14966,3 +14966,22 @@ span.page-edit {
 .editor-write .write-code {
   min-height: 110px;
 }
+
+/* nel set il pannello sta in fondo alla colonna, sopra restano la griglia o la tabella */
+.set-write {
+  position: sticky;
+  bottom: -12px;
+  z-index: 5;
+  max-height: 55vh;
+  overflow: auto;
+  margin: 12px -16px -12px;
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.06);
+}
+
+.set-write .write-edit,
+.set-write .write-code {
+  min-height: 150px;
+}

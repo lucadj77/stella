@@ -744,11 +744,11 @@ Il pulsante **Aa Formatta…** sotto un campo di testo apre l'editor visuale: si
 
 ### 6.6 Il pannello di scrittura
 
-I testi lunghi della carta (la descrizione, gli effetti) nel modulo accanto all'anteprima si vedono già formattati. Un clic sul campo, o su **✎ Scrivi**, apre il **pannello di scrittura** al posto della griglia: il testo è grande e scritto come sulla carta, e l'anteprima resta a destra e cambia mentre scrivi. Per i testi corti (nome, numeri) il campo resta quello di sempre, con **✎** accanto per aprire il pannello.
+I testi lunghi della carta (la descrizione, gli effetti) nel modulo accanto all'anteprima si vedono già formattati. Un clic sul campo, o su **✎ Scrivi**, apre il **pannello di scrittura** in fondo alla colonna centrale: sopra restano la griglia o la tabella, per passare da una carta all'altra, e l'anteprima resta a destra e cambia mentre scrivi. Il testo è grande e scritto come sulla carta. Per i testi corti (nome, numeri) il campo resta quello di sempre, con **✎** accanto per aprire il pannello.
 
 La barra del pannello ha **B** e **I**, **Colore** (i colori del progetto o un altro colore), **Stile** (gli stili del progetto), **+ Icona**, **+ Variabile** (le variabili di testo e di valore) e **+ Campo** (il valore di un altro campo della carta). Icone, variabili e campi entrano come **gettoni**: un gettone si sposta e si cancella intero, e un clic lo apre. Per una variabile con i parametri il riquadro mostra una casella per ogni parametro, con il suo nome: non serve ricordare i due punti. Un segno grigio all'inizio di una riga indica lo stile del paragrafo (`¶ .flavor`) o il segno di un elenco o di un titolo: resta com'era.
 
-Il testo si salva da solo mentre scrivi e ⌘Z / Ctrl+Z annulla. **‹/› Codice** mostra il testo con il markup, come è scritto nel file, con i colori e i suggerimenti del [capitolo 6.4](#64-aiuto-alla-scrittura). **✕ Chiudi** (o Esc) torna alla griglia. Nel file non cambia nulla: il pannello scrive lo stesso markup che si scriverebbe a mano.
+Il testo si salva da solo mentre scrivi e ⌘Z / Ctrl+Z annulla. **‹/› Codice** mostra il testo con il markup, come è scritto nel file, con i colori e i suggerimenti del [capitolo 6.4](#64-aiuto-alla-scrittura). **✕ Chiudi** (o Esc) chiude il pannello. Nel file non cambia nulla: il pannello scrive lo stesso markup che si scriverebbe a mano.
 
 Nell'editor del template **✎ Scrivi** accanto al testo di un livello apre lo stesso pannello sotto la tela, che si restringe ma resta visibile.
 

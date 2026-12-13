@@ -59,7 +59,13 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
             </StylesContext.Provider>
           </AssetsContext.Provider>
         )
-        return isText ? `<span class="write-chip text">${html}</span>` : html
+        // {spada*forza}: quante icone lo dice un campo della carta, che qui non ha valore
+        const times = ref ? /^\*([^\s{}*]+)/.exec(ref.rest) : null
+        const count =
+          times && fieldSet.has(times[1])
+            ? `<span class="write-chip field">×${esc(times[1])}</span>`
+            : ''
+        return (isText ? `<span class="write-chip text">${html}</span>` : html) + count
       } catch {
         return `<span class="write-chip unknown">${esc(raw)}</span>`
       }
@@ -79,6 +85,19 @@ export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> |
       const out: Partial<CSSStyleDeclaration> = {}
       if (a.color) out.color = resolveColor(a.color, pal)
       if (a.highlight) out.backgroundColor = resolveColor(a.highlight, pal)
+      // riquadro in linea: un numero bianco in un cerchio colorato resta leggibile
+      const box = a.bgColor ?? a.fill
+      if (box) {
+        out.backgroundColor = resolveColor(box, pal)
+        out.padding = '0 0.3em'
+        out.borderRadius =
+          a.bg === 'circle' || a.radius === 'round'
+            ? '1em'
+            : a.bg === 'rounded'
+              ? '0.3em'
+              : '0.15em'
+      }
+      if (a.border) out.border = `1px solid ${resolveColor(a.border.color, pal)}`
       if (a.weight) out.fontWeight = String(a.weight)
       if (a.italic) out.fontStyle = 'italic'
       if (a.transform === 'upper') out.textTransform = 'uppercase'
