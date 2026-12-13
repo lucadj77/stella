@@ -4,6 +4,7 @@ import { followProjectChanges } from '../docRefs'
 import { numberParameters, renameParameter, renamedParameters, type Variables } from '../variables'
 import { placeArguments } from '../bind'
 import { suggestAt } from '../markupHelp'
+import { looksLikeAttrs, markupProblems } from '../markup'
 
 describe('nomi dei parametri', () => {
   it('nel testo diventano numeri, anche nelle forme', () => {
@@ -72,5 +73,13 @@ describe('nomi dei parametri', () => {
     const text = '{scambia:dai=1:'
     const r = suggestAt(text, text.length, { fields: [], assets: [], variables, styles: [] })
     expect(r?.items.map((i) => i.label)).toEqual(['ricevi='])
+  })
+})
+
+describe('richiamo con nomi a inizio riga', () => {
+  it('non è preso per attributi del paragrafo', () => {
+    expect(looksLikeAttrs('scambio:q1=1:m1=acqua:q2=2:m2=titanio')).toBe(false)
+    expect(looksLikeAttrs('.flavor center')).toBe(true)
+    expect(markupProblems('{scambio:q1=1:m1=acqua}')).toEqual([])
   })
 })

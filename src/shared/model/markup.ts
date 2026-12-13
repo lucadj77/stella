@@ -265,7 +265,8 @@ export function looksLikeAttrs(src: string): boolean {
     tokens.every(
       (tk) =>
         tk.startsWith('.') ||
-        tk.includes('=') ||
+        // {scambio:q1=1:m1=acqua} è il richiamo di una variabile: nessun attributo ha : nel nome
+        (tk.includes('=') && !/^[^=]*:/.test(tk)) ||
         tk === 'balance' ||
         (ALIGNS as readonly string[]).includes(tk)
     )
