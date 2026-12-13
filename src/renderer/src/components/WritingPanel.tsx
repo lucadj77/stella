@@ -481,8 +481,13 @@ export function WriteField({
       }}
     >
       {/* il primo controllo del campo: un clic sull'etichetta apre il pannello */}
-      <button type="button" className="write-field-open" data-column={column}>
-        {t('write.open')}
+      <button
+        type="button"
+        className="write-field-open"
+        data-column={column}
+        aria-label={t('write.open')}
+      >
+        ✎
       </button>
       <div className="write-field-text" ref={box} />
       {!value && <span className="write-field-empty">{placeholder || t('write.placeholder')}</span>}

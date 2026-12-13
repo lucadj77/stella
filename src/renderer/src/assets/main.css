@@ -14911,7 +14911,7 @@ span.page-edit {
   position: relative;
   width: 100%;
   min-height: 3.2em;
-  padding: 6px 8px;
+  padding: 6px 32px 6px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--panel);
@@ -14943,10 +14943,13 @@ span.page-edit {
 }
 
 .write-field-open {
-  float: right;
-  margin: -2px -4px 2px 8px;
-  padding: 2px 8px;
-  font-size: 12px;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 13px;
+  line-height: 22px;
 }
 
 /* nell'editor del template il pannello sta sotto la tela, che si restringe ma resta visibile */
