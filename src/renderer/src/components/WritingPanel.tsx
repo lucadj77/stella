@@ -39,6 +39,8 @@ import MarkupTextarea from './MarkupTextarea'
 import WritingEditor, { type WritingApi } from './WritingEditor'
 import {
   callText,
+  numberedCall,
+  numberedCount,
   EditVariableContext,
   SaveVariableContext,
   useAtomHtml,
@@ -168,7 +170,10 @@ export default function WritingPanel({
   const insert = (raw: string): void => {
     const el = editor.current?.atom(raw)
     const ref = refOf(raw)
-    if (!el || !ref || !parameterNames(variables[ref.name]).length) return
+    const v = ref ? variables[ref.name] : undefined
+    const wants =
+      !!v && (parameterNames(v).length > 0 || (v.type === 'text' && numberedCount(v.text) > 0))
+    if (!el || !wants) return
     const r = el.getBoundingClientRect()
     setToken({ el, raw, x: r.left, y: r.bottom + 6 })
   }
@@ -537,10 +542,19 @@ function TokenPopover({
   const variables = useContext(VariablesContext)
   const ref = refOf(token.raw)
   const v = ref ? variables[ref.name] : undefined
-  const params = ref && !fields.includes(ref.name) ? parameterNames(v) : []
+  const named = ref && !fields.includes(ref.name) ? parameterNames(v) : []
+  // senza nomi: {1}, {2} nel testo, un valore per posto
+  const numbered =
+    ref && !named.length && !fields.includes(ref.name) && v?.type === 'text'
+      ? numberedCount(v.text)
+      : 0
+  const params = named.length
+    ? named
+    : Array.from({ length: numbered }, (_, i) => t('write.token.arg', { n: i + 1 }))
   const start = useMemo(() => {
     if (!ref || !params.length || !ref.rest.startsWith(':')) return params.map(() => '')
-    const args = argumentSegments(ref.rest.slice(1), params).map((a) => a.text)
+    const args = argumentSegments(ref.rest.slice(1), named).map((a) => a.text)
+    if (!named.length) return params.map((_, i) => args[i] ?? '')
     return placeArguments(args, params).map((x) => x ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token.raw])
@@ -568,7 +582,7 @@ function TokenPopover({
   const setValue = (i: number, x: string): void => {
     const next = values.map((y, k) => (k === i ? x : y))
     setValues(next)
-    if (ref) setRaw(callText(ref.name, params, next))
+    if (ref) setRaw(named.length ? callText(ref.name, named, next) : numberedCall(ref.name, next))
   }
 
   return (

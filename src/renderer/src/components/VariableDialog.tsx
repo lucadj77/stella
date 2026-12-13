@@ -27,6 +27,7 @@ import TranslationFields from './TranslationFields'
 import AssetPicker from './AssetPicker'
 import IconBrowser from './IconBrowser'
 import WritingPanel from './WritingPanel'
+import { PLACEHOLDER, numberedCount } from './writing'
 import { Dots, IconFields, IconMore, NameRow, Row } from './WritingCreate'
 
 // Editor di una variabile del progetto (docs/specifica.md, 6.1), con l'anteprima in una frase.
@@ -518,7 +519,13 @@ export function VariableSwatch({
         ? plainText(
             substituteFields(v.text, {
               ...variableFields(variables),
-              ...Object.fromEntries(parameterNames(v).map((p) => [p, p]))
+              ...Object.fromEntries(parameterNames(v).map((p) => [p, p])),
+              ...Object.fromEntries(
+                Array.from({ length: numberedCount(v.text) }, (_, i) => [
+                  String(i + 1),
+                  PLACEHOLDER
+                ])
+              )
             })
           )
         : v.value}
