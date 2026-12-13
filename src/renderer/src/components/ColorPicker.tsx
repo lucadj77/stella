@@ -22,6 +22,7 @@ import { palette, resolveColor } from '../../../shared/model/variables'
 import { useI18n } from '../i18n/context'
 import { ProjectColorsContext, VariablesContext } from '../render/assets'
 import { cssColor, eyeDropper, rememberColor, useRecent } from './colorUtils'
+import { SaveVariableContext, useVariableName } from './writing'
 
 // Selettore colore dell'app, al posto di quello di sistema: area saturazione/valore, cursori per
 // tonalità e trasparenza, codice esadecimale, campi RGB o HSL, contagocce, colori del progetto e
@@ -79,7 +80,7 @@ export function ColorSwatch({
   )
 }
 
-function ColorPopover({
+export function ColorPopover({
   anchor,
   value,
   palette: pal,
@@ -95,6 +96,10 @@ function ColorPopover({
   const { t } = useI18n()
   const recent = useRecent()
   const used = useContext(ProjectColorsContext)
+  const save = useContext(SaveVariableContext)
+  // «Salva come colore del progetto»: il nome si scrive qui sotto, poi il colore si usa per nome
+  const [naming, setNaming] = useState(false)
+  const [name, setName, nameError] = useVariableName()
   const boxRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const [start] = useState(value)
@@ -148,10 +153,21 @@ function ColorPopover({
     apply(next.s === 0 ? { ...next, h: hsv.h } : next, c.a)
   }
 
-  const close = useEffectEvent((): void => {
+  /** Il colore scelto entra nel progetto con un nome e da qui in poi si usa per nome */
+  const saveColor = (): void => {
+    if (!save || !name || nameError) return
+    save(name, { type: 'color', color: hex })
+    setNaming(false)
+    setColor({ ...color, value: name })
+    onChange(name)
+  }
+
+  /** Chiude il selettore ricordando il colore scelto: con OK, Esc o un clic fuori */
+  const finish = (): void => {
     if (color.value !== start) rememberColor(color.value)
     onClose()
-  })
+  }
+  const close = useEffectEvent(finish)
 
   useLayoutEffect(() => {
     const r = anchor.getBoundingClientRect()
@@ -344,6 +360,40 @@ function ColorPopover({
       ) : (
         <p className="muted small">{t('color.noRecent')}</p>
       )}
+      {naming && save && (
+        <div className="color-row color-save">
+          <input
+            autoFocus
+            className={nameError ? 'invalid' : undefined}
+            placeholder={t('color.saveName')}
+            aria-label={t('color.saveName')}
+            value={name}
+            onChange={(e) => setName(e.target.value.trim())}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') saveColor()
+            }}
+          />
+          <button
+            type="button"
+            className="primary"
+            disabled={!name || !!nameError}
+            onClick={saveColor}
+          >
+            {t('color.saveOk')}
+          </button>
+          {nameError && <span className="field-error">{nameError}</span>}
+        </div>
+      )}
+      <div className="color-row color-actions">
+        {save && !naming && (
+          <button type="button" onClick={() => setNaming(true)} title={t('color.saveHint')}>
+            {t('color.save')}
+          </button>
+        )}
+        <button type="button" className="primary color-ok" onClick={finish}>
+          {t('color.ok')}
+        </button>
+      </div>
     </div>,
     document.body
   )

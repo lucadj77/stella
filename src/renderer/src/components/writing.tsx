@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { parseAttrs, resolveStyles } from '../../../shared/model/markup'
 import {
   palette,
+  parameterNames,
   isValidVariableName,
   resolveColor,
   variableFields,
@@ -38,6 +39,39 @@ const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt
 /** Un valore di parametro scritto nel richiamo: tra virgolette se contiene separatori */
 const argText = (v: string): string => (/[:;"\s{}]/.test(v) ? `"${v.replace(/"/g, '“')}"` : v)
 
+/**
+ * Quanti argomenti in ordine aspetta un testo salvato senza nomi, con {1}, {2} nel testo (le
+ * variabili create prima dei parametri con nome)
+ */
+export function numberedCount(text: string): number {
+  return Math.max(0, ...[...text.matchAll(/(?<!\\)\{(\d+)[|}]/g)].map((m) => Number(m[1])))
+}
+
+/** Segnaposto per i parametri senza valore nelle anteprime */
+export const PLACEHOLDER = 'x'
+
+function placeholderCall(name: string, named: string[], numbered: number): string {
+  if (named.length)
+    return callText(
+      name,
+      named,
+      named.map(() => PLACEHOLDER)
+    )
+  if (numbered)
+    return numberedCall(
+      name,
+      Array.from({ length: numbered }, () => PLACEHOLDER)
+    )
+  return `{${name}}`
+}
+
+/** Il richiamo con gli argomenti in ordine: {pt:2}, {scambia:3:1} */
+export function numberedCall(name: string, values: string[]): string {
+  const args = values.map((x) => x.trim())
+  while (args.length && !args[args.length - 1]) args.pop()
+  return args.length ? `{${name}:${args.map(argText).join(':')}}` : `{${name}}`
+}
+
 /** Il richiamo di un testo salvato con i parametri con nome: {pesca:quante=2} */
 export function callText(name: string, params: string[], values: string[]): string {
   const args = params
@@ -69,8 +103,14 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
         return `<span class="write-chip field">${esc(ref.name)}${esc(ref.rest)}</span>`
       if (ref && !variables[ref.name]) return `<span class="write-chip unknown">${esc(raw)}</span>`
       const isText = ref ? variables[ref.name]?.type === 'text' : false
+      // un testo con parametri richiamato senza valori mostra una lettera al loro posto
+      const v = ref ? variables[ref.name] : undefined
+      const shown =
+        ref && v?.type === 'text' && !ref.rest
+          ? placeholderCall(ref.name, parameterNames(v), numberedCount(v.text))
+          : raw
       try {
-        const text = substituteFields(raw, {
+        const text = substituteFields(shown, {
           ...variableFields(variables),
           ...fieldNames([...fieldSet])
         })

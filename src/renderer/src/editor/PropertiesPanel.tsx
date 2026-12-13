@@ -1,4 +1,5 @@
 import { WriteLayerContext } from '../components/writing'
+import { WriteField } from '../components/WritingPanel'
 import CombineButtons from './CombineButtons'
 import {
   COMFORT_DEG,
@@ -1495,26 +1496,33 @@ function TextProperties({
         {/* con una formula il valore è il suo risultato: il campo non serve */}
         {!computed && (
           <Inherit keys={['text']}>
-            <TextField
-              label={t(l.source.kind === 'column' ? 'prop.textDefault' : 'prop.text')}
-              hint={`${col()} ${t('prop.textFxHint')}`}
-              value={l.text}
-              multiline
-              markupFields={fields}
-              onChange={(text) => set({ text })}
-              action={
-                writeLayer && (
-                  <button
-                    type="button"
-                    className="pick-btn"
-                    title={t('write.openHint')}
-                    onClick={() => writeLayer(l.id, fields ?? [])}
-                  >
-                    {t('write.open')}
-                  </button>
-                )
-              }
-            />
+            {writeLayer ? (
+              // il testo si vede formattato, con i gettoni; un clic apre il pannello di scrittura,
+              // dove ‹/› Codice mostra il codice
+              <div className="field" title={`${col()} ${t('prop.textFxHint')}`}>
+                <span className="field-label">
+                  {t(l.source.kind === 'column' ? 'prop.textDefault' : 'prop.text')}
+                </span>
+                <span className="field-control">
+                  <WriteField
+                    value={l.text}
+                    fields={fields ?? []}
+                    active={false}
+                    column={l.id}
+                    onOpen={() => writeLayer(l.id, fields ?? [])}
+                  />
+                </span>
+              </div>
+            ) : (
+              <TextField
+                label={t(l.source.kind === 'column' ? 'prop.textDefault' : 'prop.text')}
+                hint={`${col()} ${t('prop.textFxHint')}`}
+                value={l.text}
+                multiline
+                markupFields={fields}
+                onChange={(text) => set({ text })}
+              />
+            )}
           </Inherit>
         )}
         {/* le traduzioni valgono solo per un testo fisso: una colonna si traduce con nome@lingua */}

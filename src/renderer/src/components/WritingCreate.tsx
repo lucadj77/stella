@@ -17,8 +17,8 @@ import {
 import { useI18n } from '../i18n/context'
 import MarkupText from '../render/MarkupText'
 import { SaveStyleContext, StylesContext, VariablesContext } from '../render/assets'
+import { ColorPopover } from './ColorPicker'
 import AssetPicker from './AssetPicker'
-import Segmented from './Segmented'
 import { NumberField, StrokeField } from '../editor/fields'
 import { BACKDROP_PAD } from '../../../shared/model/shapes'
 import { SaveVariableContext, useSpanLook, useVariableName } from './writing'
@@ -92,7 +92,8 @@ export function Dots({
   const named = Object.keys(pal)
     .filter((n) => n !== exclude)
     .sort((a, b) => a.localeCompare(b))
-  const input = useRef<HTMLInputElement>(null)
+  // «Altro colore…» apre il selettore di Stella, con OK e «Salva come colore del progetto…»
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const custom = value && !named.includes(value) && !BASE_COLORS.includes(value) ? value : null
   const dot = (c: string, title: string): React.JSX.Element => (
     <button
@@ -121,17 +122,22 @@ export function Dots({
       {named.map((n) => dot(n, n))}
       {BASE_COLORS.map((c) => dot(c, c))}
       {custom && dot(custom, custom)}
-      <button type="button" className="write-dot-more" onClick={() => input.current?.click()}>
+      <button
+        type="button"
+        className="write-dot-more"
+        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+      >
         {t('write.otherColor')}
       </button>
-      <input
-        ref={input}
-        type="color"
-        className="write-color-input"
-        tabIndex={-1}
-        aria-hidden
-        onChange={(e) => onChange(e.target.value)}
-      />
+      {anchor && (
+        <ColorPopover
+          anchor={anchor}
+          value={value ?? '#000000'}
+          palette={pal}
+          onChange={(c) => onChange(c)}
+          onClose={() => setAnchor(null)}
+        />
+      )}
     </span>
   )
 }
@@ -408,14 +414,21 @@ export function IconMore({
           <div className="field">
             <span className="field-label">{t('variable.flip')}</span>
             <span className="field-control">
-              <Segmented<Flip | 'none'>
-                value={v.flip ?? 'none'}
-                options={(['none', 'h', 'v', 'hv'] as const).map((x) => [
-                  x,
-                  t(`variable.flip.${x}`)
-                ])}
-                onChange={(f) => setV({ ...v, flip: f === 'none' ? undefined : f })}
-              />
+              <span className="write-shapes">
+                {(['none', 'h', 'v', 'hv'] as const).map((x) => (
+                  <button
+                    key={x}
+                    type="button"
+                    className={'write-shape' + ((v.flip ?? 'none') === x ? ' on' : '')}
+                    title={t(`variable.flip.${x}`)}
+                    aria-label={t(`variable.flip.${x}`)}
+                    aria-pressed={(v.flip ?? 'none') === x}
+                    onClick={() => setV({ ...v, flip: x === 'none' ? undefined : x })}
+                  >
+                    <FlipGlyph flip={x} />
+                  </button>
+                ))}
+              </span>
             </span>
           </div>
           <NumberField
@@ -456,6 +469,22 @@ export function IconMore({
 }
 
 /** Le forme di sfondo disegnate piccole, come si vedranno */
+/** Ribaltamento: nessuno, orizzontale, verticale, entrambi */
+function FlipGlyph({ flip }: { flip: Flip | 'none' }): React.JSX.Element {
+  const line = { stroke: 'currentColor', strokeWidth: 1.6, fill: 'none' } as const
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden>
+      {flip === 'none' && <path d="M4 4 L16 16 M16 4 L4 16" {...line} />}
+      {(flip === 'h' || flip === 'hv') && (
+        <path d="M2.5 10 H17.5 M5.5 7 L2.5 10 L5.5 13 M14.5 7 L17.5 10 L14.5 13" {...line} />
+      )}
+      {(flip === 'v' || flip === 'hv') && (
+        <path d="M10 2.5 V17.5 M7 5.5 L10 2.5 L13 5.5 M7 14.5 L10 17.5 L13 14.5" {...line} />
+      )}
+    </svg>
+  )
+}
+
 export function ShapeGlyph({ shape }: { shape: string }): React.JSX.Element {
   const common = { fill: 'currentColor' }
   return (
