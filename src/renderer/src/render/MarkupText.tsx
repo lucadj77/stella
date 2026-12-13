@@ -29,6 +29,7 @@ import {
 } from '../../../shared/model/variables'
 import {
   AssetsContext,
+  IconPlaceholderContext,
   InlineFigureContext,
   InlineImageReadyContext,
   StylesContext,
@@ -36,6 +37,8 @@ import {
   assetUrl
 } from './assets'
 import { useImageSize } from './imageSize'
+import LayeredIcon from './LayeredIcon'
+import { isLayeredIcon, splitCall } from '../../../shared/model/iconLayers'
 import { imageBackdrop, shapePath } from '../../../shared/model/shapes'
 import { TextOutline } from './outline'
 import { softOf } from './outlineFilter'
@@ -449,8 +452,12 @@ function Ref({
 }): React.JSX.Element {
   const assets = useContext(AssetsContext)
   const variables = useContext(VariablesContext)
-  const v = imageVariable(name, variables)
-  const res = name ? resolveAsset(v?.src ?? name, assets) : null
+  const placeholder = useContext(IconPlaceholderContext)
+  // {costo:3}: un'icona composta con i suoi argomenti
+  const call = splitCall(name)
+  const layered = imageVariable(call.name, variables)
+  const v = isLayeredIcon(layered) ? layered : imageVariable(name, variables)
+  const res = name && !isLayeredIcon(v) ? resolveAsset(v?.src ?? name, assets) : null
   const set = mergeImageSettings(v, image)
   const backdrop = imageBackdrop(v, variables)
   // l'immagine semplice resta un <img>; tinta, rotazione, opacità, contorno e sfondo hanno
@@ -472,6 +479,26 @@ function Ref({
   const pending = res?.ok && asSvg && !size ? true : undefined
   const scale = set.scale ?? 1
   const height = 1.15 * scale
+  if (isLayeredIcon(v)) {
+    return (
+      <>
+        {Array.from({ length: count }, (_, i) => (
+          <LayeredIcon
+            key={i}
+            name={call.name}
+            v={v}
+            rest={call.rest}
+            height={height}
+            placeholder={placeholder ?? undefined}
+            style={{
+              verticalAlign: `${-0.22 * scale + (set.raise ?? 0) / 100}em`,
+              margin: INLINE_MARGIN
+            }}
+          />
+        ))}
+      </>
+    )
+  }
   if (!res?.ok)
     return v ? (
       // variabile immagine con il file mancante: un riquadro al posto dell'icona

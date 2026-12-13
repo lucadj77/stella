@@ -1398,6 +1398,8 @@ export function documentProblems(src: string, ctx: DocumentContext): DocumentPro
     if (ctx.assets)
       for (const name of new Set(markupRefs(prepared))) {
         if (!name) continue
+        // un'icona composta, anche con gli argomenti ({costo:3}), non ha un file
+        if (imageVariable(name.split(':')[0], ctx.variables)?.layers) continue
         const v = imageVariable(name, ctx.variables)
         const r = resolveAsset(v ? v.src : name, ctx.assets)
         if (r.ok) continue

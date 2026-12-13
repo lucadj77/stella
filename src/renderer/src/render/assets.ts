@@ -34,6 +34,12 @@ export function assetUrl(path: string): string {
   return `gc-asset://project/${path.split('/').map(encodeURIComponent).join('/')}`
 }
 
+/**
+ * Il valore dei parametri di un'icona composta richiamata senza argomenti: nel pannello di
+ * scrittura una lettera, così si vede dove andrà il valore; sulla carta niente
+ */
+export const IconPlaceholderContext = createContext<((param: string) => string) | null>(null)
+
 /** Stili di testo del progetto (nome → attributi), usati con .nome nel markup */
 export const StylesContext = createContext<Record<string, string>>({})
 

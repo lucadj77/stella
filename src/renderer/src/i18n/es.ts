@@ -6392,6 +6392,23 @@ export const es: Record<MessageKey, string> = {
   'write.saveStyleHint': 'Primero coloca el cursor en un texto con color o formato',
   'write.create.name': 'Nombre',
   'write.create.cancel': 'Cancelar',
+  'iconLayers.fromGroup': 'Guardar como icono…',
+  'iconLayers.fromGroupHint':
+    'El grupo se convierte en un icono del proyecto, para usar en textos y capas de imagen',
+  'iconLayers.fromGroupText':
+    'El grupo se convierte en un icono compuesto, listado entre los Iconos. En su lugar, una capa de imagen muestra el icono. Los textos marcados se convierten en parámetros: cada uso puede cambiarlos.',
+  'iconLayers.fromGroupOk': 'Guardar el icono',
+  'iconLayers.layerName': 'Ya hay una capa llamada "{name}": elige otro nombre',
+  'iconLayers.sample': 'Prueba',
+  'iconLayers.title': 'Capas del icono «{name}»',
+  'iconLayers.paramsHint':
+    'Parámetros: {params}. Una capa con el nombre de un parámetro muestra su valor; en los textos escribe {n}.',
+  'iconLayers.noParams': 'Sin parámetros: el icono es siempre igual.',
+  'iconLayers.save': 'Guardar el icono',
+  'iconLayers.layers': 'Capas',
+  'iconLayers.edit': 'Editar capas…',
+  'iconLayers.newHint':
+    'Empieza como un círculo con el valor n. Editar capas… abre el editor de plantillas: imágenes, formas y textos, como una pequeña plantilla.',
   'write.iconKind.title': '¿Qué tipo de icono?',
   'write.iconKind.simple': 'Imagen simple',
   'write.iconKind.simpleHint': 'Una imagen o un símbolo, con un color y una forma de fondo.',

@@ -10,7 +10,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### New
 
-- **New icon** first asks for the kind of icon: **Simple image**, or **Number or text on top**, which writes a value on an image (coins, points, costs) as a text variable with the parameter `n`, listed among the Icons. **Composite image** is shown as coming soon.
+- **New icon** first asks for the kind of icon: **Simple image**; **Number or text on top**, which writes a value on an image (coins, points, costs) as a text variable with the parameter `n`, listed among the Icons; or **Composite image**, several images, shapes and texts in layers, edited in the template editor, with parameters (`{cost:3}`). A composite icon works in texts and as the source of an image layer.
+- **Save as icon…** on a group in the template editor turns the group into a composite icon and leaves an image layer that calls it.
 - A click on a simple icon's token in the writing panel also offers a color, only for that use (`{sword tint=red}`).
 
 #### Fixed
@@ -22,7 +23,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Novità
 
-- **Nuova icona** chiede prima il tipo di icona: **Immagine semplice**, oppure **Numero o testo sopra**, che scrive un valore sopra un'immagine (monete, punti, costi) come variabile di testo con il parametro `n`, elencata fra le Icone. **Immagine composta** compare come «in arrivo».
+- **Nuova icona** chiede prima il tipo di icona: **Immagine semplice**; **Numero o testo sopra**, che scrive un valore sopra un'immagine (monete, punti, costi) come variabile di testo con il parametro `n`, elencata fra le Icone; oppure **Immagine composta**, più immagini, forme e testi a livelli, modificata nell'editor dei template, con i parametri (`{costo:3}`). Un'icona composta funziona nei testi e come sorgente di un livello immagine.
+- **Salva come icona…** su un gruppo nell'editor dei template trasforma il gruppo in un'icona composta e lascia un livello immagine che la richiama.
 - Un clic sul gettone di un'icona semplice nel pannello di scrittura offre anche un colore, solo per quell'uso (`{spada tint=rosso}`).
 
 #### Correzioni

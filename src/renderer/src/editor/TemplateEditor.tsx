@@ -1,7 +1,8 @@
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
 import type { TextLayer } from '../../../shared/model/template'
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { IconEditorContext } from './iconEditor'
 import { useBindContext } from '../render/assets'
 import { bindCard, rowToCard } from '../../../shared/model/bind'
 import { projectSystem, systemOfSet, type ProjectMeta } from '../../../shared/model/system'
@@ -317,7 +318,8 @@ export default function TemplateEditor({
   const sameBack = backIsFront(state.template) && state.side === 'back'
   const mirroredBack = (isStandee(state.template) || sameBack) && state.side === 'back'
   // una faccia di dado non ha retro: l'editor resta sul fronte
-  const frontOnly = hasNoBack(state.template)
+  const iconEditor = useContext(IconEditorContext)
+  const frontOnly = iconEditor || hasNoBack(state.template)
   useEffect(() => {
     if (frontOnly && state.side === 'back') dispatch({ type: 'side', side: 'front' })
   }, [frontOnly, state.side, dispatch])

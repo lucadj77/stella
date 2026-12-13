@@ -6354,6 +6354,23 @@ export const it: Record<MessageKey, string> = {
   'write.saveStyleHint': 'Prima metti il cursore in un testo con un colore o una formattazione',
   'write.create.name': 'Nome',
   'write.create.cancel': 'Annulla',
+  'iconLayers.fromGroup': 'Salva come icona…',
+  'iconLayers.fromGroupHint':
+    "Il gruppo diventa un'icona del progetto, da usare nei testi e nei livelli immagine",
+  'iconLayers.fromGroupText':
+    "Il gruppo diventa un'icona composta, elencata fra le Icone. Al suo posto un livello immagine mostra l'icona. I testi spuntati diventano parametri: a ogni uso si possono cambiare.",
+  'iconLayers.fromGroupOk': "Salva l'icona",
+  'iconLayers.layerName': 'Un livello si chiama già "{name}": scegli un altro nome',
+  'iconLayers.sample': 'Prova',
+  'iconLayers.title': "Livelli dell'icona «{name}»",
+  'iconLayers.paramsHint':
+    'Parametri: {params}. Un livello con il nome di un parametro mostra il suo valore; nei testi scrivi {n}.',
+  'iconLayers.noParams': "Nessun parametro: l'icona è sempre uguale.",
+  'iconLayers.save': "Salva l'icona",
+  'iconLayers.layers': 'Livelli',
+  'iconLayers.edit': 'Modifica i livelli…',
+  'iconLayers.newHint':
+    "Parte da un cerchio con il valore n. Modifica i livelli… apre l'editor dei template: immagini, forme e testi, come un piccolo template.",
   'write.iconKind.title': 'Che tipo di icona?',
   'write.iconKind.simple': 'Immagine semplice',
   'write.iconKind.simpleHint': "Un'immagine o un simbolo, con un colore e una forma di sfondo.",

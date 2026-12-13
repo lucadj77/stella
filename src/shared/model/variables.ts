@@ -1,5 +1,6 @@
 // Variabili del progetto: vedi docs/specifica.md, sezione 6.1.
 import { translation } from './language'
+import type { RawLayer } from './normalize'
 
 /** Aspetto di un'immagine nel testo: valori della variabile o attributi in {nome tint=red} */
 export interface ImageSettings {
@@ -43,6 +44,23 @@ export interface ImageVariable extends ImageSettings {
   bgColor?: string
   /** Spazio tra l'immagine e il bordo dello sfondo, in frazione del lato per parte: 0.2 = 20% */
   bgPad?: number
+  /**
+   * Icona composta: più immagini e testi a livelli, come un piccolo template. Con i livelli `src`
+   * non conta. La misura resta quella di un'icona: l'altezza è quella della riga
+   */
+  layers?: IconLayers
+  /**
+   * Parametri dell'icona composta, in ordine: nei livelli sono campi ({n} nei testi, o la sorgente
+   * di un livello), e si richiama con {costo:3} o {costo:n=3}
+   */
+  params?: string[]
+}
+
+/** I livelli di un'icona composta, in mm, scritti come nei file dei template */
+export interface IconLayers {
+  width: number
+  height: number
+  layers: RawLayer[]
 }
 
 /** Testo con markup che prende il posto di {nome} */
@@ -189,7 +207,7 @@ export const hasParameters = (text: string, params?: string[]): boolean =>
 
 /** Parametri con nome della variabile, senza vuoti né doppioni */
 export function parameterNames(v: Variable | undefined): string[] {
-  if (v?.type !== 'text' || !v.params) return []
+  if ((v?.type !== 'text' && v?.type !== 'image') || !v.params) return []
   return [...new Set(v.params.map((p) => p.trim()).filter(Boolean))]
 }
 

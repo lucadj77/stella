@@ -6451,6 +6451,23 @@ export const fr: Record<MessageKey, string> = {
   'write.saveStyleHint': 'Placez d’abord le curseur dans un texte coloré ou mis en forme',
   'write.create.name': 'Nom',
   'write.create.cancel': 'Annuler',
+  'iconLayers.fromGroup': 'Enregistrer comme icône…',
+  'iconLayers.fromGroupHint':
+    'Le groupe devient une icône du projet, utilisable dans les textes et les calques image',
+  'iconLayers.fromGroupText':
+    "Le groupe devient une icône composée, listée parmi les Icônes. À sa place, un calque image affiche l'icône. Les textes cochés deviennent des paramètres : chaque usage peut les changer.",
+  'iconLayers.fromGroupOk': "Enregistrer l'icône",
+  'iconLayers.layerName': "Un calque s'appelle déjà « {name} » : choisissez un autre nom",
+  'iconLayers.sample': 'Essai',
+  'iconLayers.title': "Calques de l'icône «{name}»",
+  'iconLayers.paramsHint':
+    "Paramètres : {params}. Un calque qui porte le nom d'un paramètre affiche sa valeur ; dans les textes, écrivez {n}.",
+  'iconLayers.noParams': "Aucun paramètre : l'icône est toujours la même.",
+  'iconLayers.save': "Enregistrer l'icône",
+  'iconLayers.layers': 'Calques',
+  'iconLayers.edit': 'Modifier les calques…',
+  'iconLayers.newHint':
+    "Elle commence par un cercle avec la valeur n. Modifier les calques… ouvre l'éditeur de modèles : images, formes et textes, comme un petit modèle.",
   'write.iconKind.title': 'Quel type d’icône ?',
   'write.iconKind.simple': 'Image simple',
   'write.iconKind.simpleHint': 'Une image ou un symbole, avec une couleur et une forme de fond.',

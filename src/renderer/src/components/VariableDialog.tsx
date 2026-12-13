@@ -19,6 +19,8 @@ import {
   type Variables
 } from '../../../shared/model/variables'
 import { nameFromImage } from '../../../shared/model/cardInlineEdit'
+import { isLayeredIcon, renameIconParameter, starterIcon } from '../../../shared/model/iconLayers'
+import IconLayersEditor from './IconLayersEditor'
 import { BACKDROP_PAD } from '../../../shared/model/shapes'
 import { Dialog } from '../editor/dialogs'
 import { ColorField, TextField } from '../editor/fields'
@@ -79,6 +81,7 @@ export default function VariableDialog({
   // un'icona nuova: prima si sceglie se semplice, con un numero sopra o composta
   const [iconKind, setIconKind] = useState<IconKind | null>(initialName ? 'simple' : null)
   const [pickingBadge, setPickingBadge] = useState(false)
+  const [editingLayers, setEditingLayers] = useState(false)
   const badgePicked = useRef(false)
   const choosing = !initialName && v.type === 'image' && !iconKind
   const kind = variableKind(v)
@@ -126,7 +129,9 @@ export default function VariableDialog({
     return out
   }, [variables, initialName, name, v])
   const params = parameterNames(v)
-  const parametric = v.type === 'text' && hasParameters(v.text, params)
+  const layered = isLayeredIcon(v)
+  const parametric =
+    (v.type === 'text' && hasParameters(v.text, params)) || (layered && params.length > 0)
   const call = params.length
     ? params.map((p) => `${p}=${(tries[p] ?? '2').replace(/:/g, '\\:')}`).join(':')
     : tryWith
@@ -153,12 +158,21 @@ export default function VariableDialog({
         : cur
     )
   const setParams = (next: string[]): void =>
-    setV((cur) => (cur.type === 'text' ? { ...cur, params: next.length ? next : undefined } : cur))
+    setV((cur) =>
+      cur.type === 'text' || (cur.type === 'image' && cur.layers)
+        ? { ...cur, params: next.length ? next : undefined }
+        : cur
+    )
   /** Il parametro i prende un nome nuovo, e il testo lo segue */
   const renameParam = (i: number, to: string): void => {
     const from = params[i]
     if (to === from || !isValidVariableName(to) || params.includes(to)) return
     mapTexts((x) => renameParameter(x, from, to))
+    setV((cur) =>
+      cur.type === 'image' && cur.layers
+        ? { ...cur, layers: renameIconParameter(cur.layers, from, to) }
+        : cur
+    )
     setParams(params.map((p, k) => (k === i ? to : p)))
     setTries((tr) => ({ ...tr, [to]: tr[from] ?? '2' }))
   }
@@ -225,6 +239,11 @@ export default function VariableDialog({
             onPick={(k) => {
               setIconKind(k)
               if (k === 'badge') setPickingBadge(true)
+              if (k === 'composite') {
+                setV({ type: 'image', src: '', layers: starterIcon(), params: ['n'] })
+                setTries((tr) => ({ ...tr, n: '3' }))
+                setEditingLayers(true)
+              }
             }}
           />
           <div className="dialog-buttons">
@@ -243,7 +262,14 @@ export default function VariableDialog({
           <div className="write-create-fields variable-fields">
             <NameRow value={name} error={nameError} onChange={setName} onEnter={() => {}} />
             {nameWarning && <span className="field-error">{nameWarning}</span>}
-            {v.type === 'image' && (
+            {layered && (
+              <Row label={t('iconLayers.layers')}>
+                <button type="button" onClick={() => setEditingLayers(true)}>
+                  {t('iconLayers.edit')}
+                </button>
+              </Row>
+            )}
+            {v.type === 'image' && !layered && (
               <>
                 <Row label={t('write.create.image')}>
                   <button type="button" onClick={() => setPicking(true)}>
@@ -284,7 +310,7 @@ export default function VariableDialog({
               />
             </div>
           )}
-          {v.type === 'text' && (
+          {(v.type === 'text' || layered) && (
             <div className="variable-params">
               {params.map((p, i) => (
                 <ParameterRow
@@ -334,7 +360,7 @@ export default function VariableDialog({
             <div className="write-create-advanced">
               {initialName && kindButtons}
               <GroupField value={group} groups={groups} onChange={setGroup} />
-              {v.type === 'image' && (
+              {v.type === 'image' && !layered && (
                 <>
                   <label className="check variable-text-color" title={t('variable.textColorHint')}>
                     <input
@@ -405,6 +431,19 @@ export default function VariableDialog({
             </button>
           </div>
         </div>
+      )}
+      {editingLayers && v.type === 'image' && v.layers && (
+        <IconLayersEditor
+          name={name}
+          icon={v.layers}
+          params={params}
+          tries={tries}
+          onSave={(layers) => {
+            setV((cur) => (cur.type === 'image' ? { ...cur, layers } : cur))
+            setEditingLayers(false)
+          }}
+          onClose={() => setEditingLayers(false)}
+        />
       )}
       {pickingBadge && (
         <AssetPicker
@@ -528,6 +567,11 @@ function clean(v: Variable): Variable {
   }
   if (v.type !== 'image') return v
   const out: Variable = { type: 'image', src: v.src.trim() }
+  if (v.layers) {
+    out.layers = v.layers
+    const params = parameterNames(v)
+    if (params.length) out.params = params
+  }
   if (v.tint) out.tint = v.tint
   if (v.scale !== undefined && v.scale !== 1) out.scale = v.scale
   if (v.raise) out.raise = v.raise

@@ -6447,6 +6447,23 @@ export const de: Record<MessageKey, string> = {
   'write.saveStyleHint': 'Zuerst den Cursor in farbigen oder formatierten Text setzen',
   'write.create.name': 'Name',
   'write.create.cancel': 'Abbrechen',
+  'iconLayers.fromGroup': 'Als Symbol speichern…',
+  'iconLayers.fromGroupHint':
+    'Die Gruppe wird ein Symbol des Projekts, nutzbar in Texten und Bildebenen',
+  'iconLayers.fromGroupText':
+    'Die Gruppe wird ein zusammengesetztes Symbol unter den Symbolen. An ihrer Stelle zeigt eine Bildebene das Symbol. Die angehakten Texte werden Parameter: jede Verwendung kann sie ändern.',
+  'iconLayers.fromGroupOk': 'Symbol speichern',
+  'iconLayers.layerName': 'Eine Ebene heißt schon "{name}": wähle einen anderen Namen',
+  'iconLayers.sample': 'Probe',
+  'iconLayers.title': 'Ebenen des Symbols «{name}»',
+  'iconLayers.paramsHint':
+    'Parameter: {params}. Eine Ebene mit dem Namen eines Parameters zeigt seinen Wert; in Texten schreibst du {n}.',
+  'iconLayers.noParams': 'Keine Parameter: das Symbol ist immer gleich.',
+  'iconLayers.save': 'Symbol speichern',
+  'iconLayers.layers': 'Ebenen',
+  'iconLayers.edit': 'Ebenen bearbeiten…',
+  'iconLayers.newHint':
+    'Es beginnt als Kreis mit dem Wert n. Ebenen bearbeiten… öffnet den Vorlagen-Editor: Bilder, Formen und Texte, wie eine kleine Vorlage.',
   'write.iconKind.title': 'Welche Art von Symbol?',
   'write.iconKind.simple': 'Einfaches Bild',
   'write.iconKind.simpleHint': 'Ein Bild oder Zeichen, mit einer Farbe und einer Hintergrundform.',

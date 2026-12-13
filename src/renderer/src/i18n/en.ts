@@ -6282,6 +6282,23 @@ export const en = {
   'write.saveStyleHint': 'Put the cursor in text with a color or format first',
   'write.create.name': 'Name',
   'write.create.cancel': 'Cancel',
+  'iconLayers.fromGroup': 'Save as icon…',
+  'iconLayers.fromGroupHint':
+    'The group becomes an icon of the project, usable in texts and image layers',
+  'iconLayers.fromGroupText':
+    'The group becomes a composite icon, listed among the Icons. In its place an image layer shows the icon. The texts you tick become parameters: each use can change them.',
+  'iconLayers.fromGroupOk': 'Save icon',
+  'iconLayers.layerName': 'A layer is already called "{name}": choose another name',
+  'iconLayers.sample': 'Sample',
+  'iconLayers.title': 'Icon layers «{name}»',
+  'iconLayers.paramsHint':
+    'Parameters: {params}. A layer with the name of a parameter shows its value; in texts write {n}.',
+  'iconLayers.noParams': 'No parameters: the icon is always the same.',
+  'iconLayers.save': 'Save icon',
+  'iconLayers.layers': 'Layers',
+  'iconLayers.edit': 'Edit layers…',
+  'iconLayers.newHint':
+    'It starts as a circle with the value n. Edit layers… opens the template editor: images, shapes and texts, like a small template.',
   'write.iconKind.title': 'What kind of icon?',
   'write.iconKind.simple': 'Simple image',
   'write.iconKind.simpleHint': 'An image or a symbol, with a color and a background shape.',

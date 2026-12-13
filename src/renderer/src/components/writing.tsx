@@ -15,7 +15,13 @@ import {
 } from '../../../shared/model/variables'
 import { substituteFields } from '../../../shared/model/bind'
 import { refOf } from '../../../shared/model/cardInlineEdit'
-import { AssetsContext, StylesContext, VariablesContext, assetUrl } from '../render/assets'
+import {
+  AssetsContext,
+  IconPlaceholderContext,
+  StylesContext,
+  VariablesContext,
+  assetUrl
+} from '../render/assets'
 import { MarkupInline } from '../render/MarkupText'
 import { DOC_UNIT } from '../render/DocumentPreview'
 
@@ -122,7 +128,9 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
             <AssetsContext.Provider value={assets}>
               <StylesContext.Provider value={styles}>
                 <VariablesContext.Provider value={variables}>
-                  <MarkupInline text={text} unit={DOC_UNIT} />
+                  <IconPlaceholderContext.Provider value={iconPlaceholder}>
+                    <MarkupInline text={text} unit={DOC_UNIT} />
+                  </IconPlaceholderContext.Provider>
                 </VariablesContext.Provider>
               </StylesContext.Provider>
             </AssetsContext.Provider>
@@ -144,6 +152,9 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
 }
 
 const SHAPE_BG = new Set<string>(BUILTIN_SHAPES)
+
+/** Nel pannello un parametro senza valore di un'icona composta si vede come una lettera */
+const iconPlaceholder = (): string => PLACEHOLDER
 
 /** L'aspetto di una porzione con attributi: colore, grassetto, corsivo… come sulla carta */
 export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> | null {
