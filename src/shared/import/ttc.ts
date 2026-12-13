@@ -64,32 +64,32 @@ export function parseTtcJson(text: string): unknown {
 
 // ——— valori ———
 
-const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
+export const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined)
 
-function num(v: unknown): number | undefined {
+export function num(v: unknown): number | undefined {
   if (typeof v === 'number') return v
   if (typeof v !== 'string' || v.trim() === '') return undefined
   const n = Number(v.trim())
   return Number.isFinite(n) ? n : undefined
 }
 
-const bool = (v: unknown): boolean | undefined =>
+export const bool = (v: unknown): boolean | undefined =>
   v === true || v === 'True' || v === 'true'
     ? true
     : v === false || v === 'False'
       ? false
       : undefined
 
-function pair(v: unknown): [number, number] | undefined {
+export function pair(v: unknown): [number, number] | undefined {
   if (typeof v !== 'string') return undefined
   const p = v.split(',').map((x) => Number(x.trim()))
   return p.length === 2 && p.every(Number.isFinite) ? [p[0], p[1]] : undefined
 }
 
-const r3 = (n: number): number => Math.round(n * 1000) / 1000
+export const r3 = (n: number): number => Math.round(n * 1000) / 1000
 
 /** #RRGGBBAA di Tabletop Creator: senza trasparenza diventa #RRGGBB, del tutto trasparente null */
-function color(v: unknown): string | null | undefined {
+export function color(v: unknown): string | null | undefined {
   const s = str(v)?.trim()
   if (!s) return undefined
   const m = s.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i)
@@ -99,14 +99,14 @@ function color(v: unknown): string | null | undefined {
   return '#' + m[1].toUpperCase() + (alpha && alpha !== 'FF' ? alpha : '')
 }
 
-const isWhite = (c: string | null | undefined): boolean => !!c && /^#FFFFFF$/i.test(c)
+export const isWhite = (c: string | null | undefined): boolean => !!c && /^#FFFFFF$/i.test(c)
 
 // ——— nomi ———
 
 /** I nomi dei livelli sono anche intestazioni di colonna: niente punti */
-const cleanName = (s: string): string => s.trim().replace(/\./g, '_') || 'layer'
+export const cleanName = (s: string): string => s.trim().replace(/\./g, '_') || 'layer'
 
-function unique(name: string, taken: Set<string>): string {
+export function unique(name: string, taken: Set<string>): string {
   let out = name
   for (let n = 2; taken.has(out); n++) out = `${name}_${n}`
   taken.add(out)
@@ -114,7 +114,7 @@ function unique(name: string, taken: Set<string>): string {
 }
 
 /** Nome di file valido per il template: senza i caratteri vietati */
-const fileSafe = (s: string): string =>
+export const fileSafe = (s: string): string =>
   s
     .replace(/[\\/:*?"<>|]/g, '_')
     .replace(/^\./, '_')
@@ -122,7 +122,7 @@ const fileSafe = (s: string): string =>
 
 // ——— variabili e riferimenti {nome} ———
 
-interface Context {
+export interface Context {
   notes: Message[]
   /** File di assets/ del progetto, percorsi relativi */
   assets: string[]
@@ -146,7 +146,7 @@ function libraryRef(name: string, ctx: Context): string | null {
 }
 
 /** Sorgente di un'immagine: un file del progetto, un'icona della libreria o una variabile */
-function imageSource(value: string, ctx: Context): string {
+export function imageSource(value: string, ctx: Context): string {
   const v = value.trim()
   const ref = v.match(/^\{([^{}]+)\}$/)
   if (ref) return `{${refName(ref[1], ctx)}}`
@@ -181,7 +181,7 @@ const variableName = (s: string): string => s.replace(/[^\p{L}\p{N}_-]/gu, '_') 
 const ICON_SCALE = 0.7
 
 /** Testo di Tabletop Creator: tag convertiti nel markup, {codice} con i nomi delle variabili */
-function convertText(value: string, ctx: Context): string {
+export function convertText(value: string, ctx: Context): string {
   const r = convertRichText(value)
   r.unsupported.forEach((t) => ctx.unsupportedTags.add(t))
   return r.text.replace(/(?<!\\)\{([^{}]+)\}/g, (m, code: string) => {
@@ -191,7 +191,7 @@ function convertText(value: string, ctx: Context): string {
   })
 }
 
-function convertVariables(raw: unknown, ctx: Context): void {
+export function convertVariables(raw: unknown, ctx: Context): void {
   const list = ((raw as Json | undefined)?.variables as Json[] | undefined) ?? []
   // prima i nomi, così le variabili di testo possono richiamarsi tra loro
   for (const v of list) {
@@ -699,7 +699,7 @@ export function convertTtcProject(files: TtcFiles, assets: string[]): TtcImport 
 }
 
 /** Nome del foglio: Excel accetta al massimo 31 caratteri e non tutti i simboli */
-function sheetNameFor(name: string): string {
+export function sheetNameFor(name: string): string {
   if (isValidSheetName(name)) return name
   return (
     name
