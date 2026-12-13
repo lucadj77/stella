@@ -5031,14 +5031,15 @@ export const fr: Record<MessageKey, string> = {
   'tour.document.properties.title': 'Propriétés',
   'tour.document.properties.text':
     'Titre, auteur, tags et les autres propriétés du document. Elles ne sont imprimées que si tu coches « Afficher dans le document ».',
-  'tour.document.toolbar.title': 'Mettre en forme et insérer',
+  'tour.document.toolbar.title': 'Ajouter et mettre en forme',
   'tour.document.toolbar.text':
-    'Titres, gras, listes et styles, puis images, tableaux, encadrés, composants du projet dessinés tels qu’ils sont, anatomies et schémas de mise en place.',
+    'Ajoutez des titres, du texte, des listes, des composants du projet, des images, des tableaux, des cadres, des anatomies et des schémas de table. En écrivant : gras, italique, styles et icônes. Avec un bloc sélectionné : modifiez-le, déplacez-le, dupliquez-le ou supprimez-le.',
   'tour.document.text.title': 'Le texte',
-  'tour.document.text.text': 'Écris ici en Markdown. Il est enregistré pendant que tu écris.',
-  'tour.document.preview.title': 'Les pages',
+  'tour.document.text.text':
+    'Le même document en texte Markdown, pour qui préfère écrire le code. Les modifications ici et sur la page sont la même chose.',
+  'tour.document.preview.title': 'La page',
   'tour.document.preview.text':
-    'Le document tel qu’il sera imprimé. Un clic sur l’aperçu amène le texte à cet endroit.',
+    "Le document tel qu'il sera imprimé, et vous travaillez directement dessus : clic sur un texte pour écrire, clic sur un composant ou une image pour le sélectionner, glissez ⠿ pour déplacer un bloc, + en ajoute un dessous. Il s'enregistre pendant que vous travaillez.",
   'tour.note.head.title': 'Une note',
   'tour.note.head.text':
     'Les notes sont pour toi : idées, choses à faire, impressions de playtest. Elles ne sont ni imprimées ni exportées. Ici tu renommes, supprimes ou fermes la note.',

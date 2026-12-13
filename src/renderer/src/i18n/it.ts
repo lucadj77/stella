@@ -4949,14 +4949,15 @@ export const it: Record<MessageKey, string> = {
   'tour.document.properties.title': 'Proprietà',
   'tour.document.properties.text':
     'Titolo, autore, tag e le altre proprietà del documento. Si stampano solo se spunti «Mostra nel documento».',
-  'tour.document.toolbar.title': 'Formatta e inserisci',
+  'tour.document.toolbar.title': 'Aggiungi e formatta',
   'tour.document.toolbar.text':
-    'Titoli, grassetto, elenchi e stili, poi immagini, tabelle, riquadri, componenti del progetto disegnati come sono adesso, anatomie e schemi del tavolo.',
+    'Aggiungi titoli, testo, elenchi, componenti del progetto, immagini, tabelle, riquadri, anatomie e schemi del tavolo. Mentre scrivi: grassetto, corsivo, stili e icone. Con un blocco scelto: modificalo, spostalo, duplicalo o eliminalo.',
   'tour.document.text.title': 'Il testo',
-  'tour.document.text.text': 'Scrivi qui in Markdown. Si salva mentre scrivi.',
-  'tour.document.preview.title': 'Le pagine',
+  'tour.document.text.text':
+    'Lo stesso documento come testo Markdown, per chi preferisce scrivere il codice. Le modifiche qui e sulla pagina sono la stessa cosa.',
+  'tour.document.preview.title': 'La pagina',
   'tour.document.preview.text':
-    'Il documento come sarà stampato. Un clic sull’anteprima porta il testo a quel punto.',
+    "Il documento come sarà stampato, e ci lavori sopra: clic su un testo per scrivere, clic su un componente o su un'immagine per sceglierli, trascina ⠿ per spostare un blocco, + ne aggiunge uno sotto. Si salva mentre lavori.",
   'tour.note.head.title': 'Una nota',
   'tour.note.head.text':
     'Le note sono per te: idee, cose da fare, impressioni dei playtest. Non si stampano né si esportano. Qui rinomini, elimini o chiudi la nota.',

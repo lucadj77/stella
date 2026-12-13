@@ -4979,14 +4979,15 @@ export const es: Record<MessageKey, string> = {
   'tour.document.properties.title': 'Propiedades',
   'tour.document.properties.text':
     'Título, autor, etiquetas y las demás propiedades del documento. Solo se imprimen si marcas «Mostrar en el documento».',
-  'tour.document.toolbar.title': 'Dar formato e insertar',
+  'tour.document.toolbar.title': 'Añadir y dar formato',
   'tour.document.toolbar.text':
-    'Títulos, negrita, listas y estilos, luego imágenes, tablas, recuadros, componentes del proyecto dibujados tal como están, anatomías y esquemas de preparación.',
+    'Añade títulos, texto, listas, componentes del proyecto, imágenes, tablas, recuadros, anatomías y esquemas de mesa. Mientras escribes: negrita, cursiva, estilos e iconos. Con un bloque elegido: edítalo, muévelo, duplícalo o elimínalo.',
   'tour.document.text.title': 'El texto',
-  'tour.document.text.text': 'Escribe aquí en Markdown. Se guarda mientras escribes.',
-  'tour.document.preview.title': 'Las páginas',
+  'tour.document.text.text':
+    'El mismo documento como texto Markdown, para quien prefiere escribir el código. Los cambios aquí y en la página son lo mismo.',
+  'tour.document.preview.title': 'La página',
   'tour.document.preview.text':
-    'El documento tal como se imprimirá. Un clic en la vista previa lleva el texto a ese punto.',
+    'El documento tal como se imprimirá, y trabajas sobre él: clic en un texto para escribir, clic en un componente o en una imagen para elegirlos, arrastra ⠿ para mover un bloque, + añade uno debajo. Se guarda mientras trabajas.',
   'tour.note.head.title': 'Una nota',
   'tour.note.head.text':
     'Las notas son para ti: ideas, tareas, impresiones de los playtests. No se imprimen ni se exportan. Aquí cambias el nombre, eliminas o cierras la nota.',

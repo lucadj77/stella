@@ -1009,6 +1009,34 @@ export default function DocumentView({
     return { align: null, wrap: undefined }
   })()
 
+  const properties = (
+    <DocumentProperties
+      text={text}
+      shown={settings.showProperties}
+      onChange={onChange}
+      onShow={(show) => onChange(withDocumentSettings(text, { showProperties: show }))}
+    />
+  )
+  const problemList = problems.length > 0 && (
+    <ul className="document-problems">
+      {problems.map((p, i) => (
+        <li key={i}>
+          <button
+            className="link"
+            onClick={() => {
+              // il punto si mostra nel codice
+              setCodePref(1)
+              editor.current?.focus()
+              editor.current?.setSelectionRange(p.from, p.to)
+            }}
+          >
+            {t(p.message)}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     // anche le finestre (carta, anatomia, schema) mostrano le carte nella lingua del documento
     <LocalizationContext.Provider value={localization}>
@@ -1029,6 +1057,8 @@ export default function DocumentView({
           const search = e.code === 'KeyF' && mod && !e.altKey && !e.shiftKey
           if (!replace && !search) return
           e.preventDefault()
+          // si cerca nel testo: il codice si apre
+          setCodePref(1)
           setFind((f) => ({ replace: replace || (!!f?.replace && search), key: (f?.key ?? 0) + 1 }))
         }}
       >
@@ -1139,12 +1169,7 @@ export default function DocumentView({
             </nav>
           )}
           <div className={codeOpen ? 'document-editor' : 'document-editor code-hidden'}>
-            <DocumentProperties
-              text={text}
-              shown={settings.showProperties}
-              onChange={onChange}
-              onShow={(show) => onChange(withDocumentSettings(text, { showProperties: show }))}
-            />
+            {codeOpen && properties}
             {find && (
               <FindBar
                 editor={editor}
@@ -1186,23 +1211,7 @@ export default function DocumentView({
               onSelect={followCaret}
               onClick={followCaret}
             />
-            {problems.length > 0 && (
-              <ul className="document-problems">
-                {problems.map((p, i) => (
-                  <li key={i}>
-                    <button
-                      className="link"
-                      onClick={() => {
-                        editor.current?.focus()
-                        editor.current?.setSelectionRange(p.from, p.to)
-                      }}
-                    >
-                      {t(p.message)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {codeOpen && problemList}
             <p className="muted small">
               {t('documents.hint', { file: `${DOCUMENTS_DIR}/${name}.md` })}
             </p>
@@ -1217,6 +1226,8 @@ export default function DocumentView({
             />
           )}
           <div className="document-page-column">
+            {!codeOpen && properties}
+            {!codeOpen && problemList}
             <PageToolbar
               item={pageItem}
               textKind={textKind(pageItem)}

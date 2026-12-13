@@ -5023,14 +5023,15 @@ export const de: Record<MessageKey, string> = {
   'tour.document.properties.title': 'Eigenschaften',
   'tour.document.properties.text':
     'Titel, Autor, Tags und die anderen Eigenschaften des Dokuments. Sie werden nur gedruckt, wenn du „Im Dokument zeigen“ ankreuzt.',
-  'tour.document.toolbar.title': 'Formatieren und einfügen',
+  'tour.document.toolbar.title': 'Hinzufügen und formatieren',
   'tour.document.toolbar.text':
-    'Überschriften, Fett, Listen und Stile, dann Bilder, Tabellen, Kästen, Komponenten des Projekts so, wie sie gerade sind, Anatomien und Aufbaupläne.',
+    'Füge Überschriften, Text, Listen, Komponenten des Projekts, Bilder, Tabellen, Rahmen, Anatomien und Tischschemata hinzu. Beim Schreiben: fett, kursiv, Stile und Symbole. Mit einem ausgewählten Block: bearbeiten, verschieben, duplizieren oder löschen.',
   'tour.document.text.title': 'Der Text',
-  'tour.document.text.text': 'Schreibe hier in Markdown. Es wird beim Schreiben gespeichert.',
-  'tour.document.preview.title': 'Die Seiten',
+  'tour.document.text.text':
+    'Dasselbe Dokument als Markdown-Text, für alle, die lieber den Code schreiben. Änderungen hier und auf der Seite sind dasselbe.',
+  'tour.document.preview.title': 'Die Seite',
   'tour.document.preview.text':
-    'Das Dokument, wie es gedruckt wird. Ein Klick in die Vorschau führt den Text an diese Stelle.',
+    'Das Dokument, wie es gedruckt wird, und du arbeitest direkt darauf: Klick auf einen Text zum Schreiben, Klick auf eine Komponente oder ein Bild zum Auswählen, ⠿ ziehen, um einen Block zu verschieben, + fügt einen darunter hinzu. Es wird beim Arbeiten gespeichert.',
   'tour.note.head.title': 'Eine Notiz',
   'tour.note.head.text':
     'Notizen sind für dich: Ideen, Aufgaben, Eindrücke aus Playtests. Sie werden weder gedruckt noch exportiert. Hier benennst du die Notiz um, löschst oder schließt sie.',

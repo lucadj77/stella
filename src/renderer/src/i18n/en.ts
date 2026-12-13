@@ -4886,14 +4886,15 @@ export const en = {
   'tour.document.properties.title': 'Properties',
   'tour.document.properties.text':
     'Title, author, tags and the other properties of the document. They are printed only if you tick “Show in the document”.',
-  'tour.document.toolbar.title': 'Format and insert',
+  'tour.document.toolbar.title': 'Add and format',
   'tour.document.toolbar.text':
-    'Headings, bold, lists and styles, then images, tables, boxes, components of the project drawn as they are now, anatomies and table setups.',
+    'Add headings, text, lists, components of the project, images, tables, boxes, anatomies and table setups. While you write: bold, italic, styles and icons. With a block selected: edit, move, duplicate or delete it.',
   'tour.document.text.title': 'The text',
-  'tour.document.text.text': 'Write here in Markdown. It is saved while you write.',
-  'tour.document.preview.title': 'The pages',
+  'tour.document.text.text':
+    'The same document as Markdown text, for those who prefer to write the code. Changes here and on the page are the same thing.',
+  'tour.document.preview.title': 'The page',
   'tour.document.preview.text':
-    'The document as it will be printed. A click on the preview takes the text to that point.',
+    'The document as it will be printed, and you work right on it: click a text to write, click a component or an image to select it, drag ⠿ to move a block, + adds one below. It is saved while you work.',
   'tour.note.head.title': 'A note',
   'tour.note.head.text':
     'Notes are for you: ideas, to-dos, playtest impressions. They are not printed or exported. Here you rename, delete or close the note.',
