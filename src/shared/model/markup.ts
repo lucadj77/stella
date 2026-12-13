@@ -52,7 +52,16 @@ export interface Attrs {
 export type Inline =
   | { t: 'text'; text: string }
   | { t: 'br' }
-  | { t: 'span'; attrs: Attrs; children: Inline[] }
+  | {
+      t: 'span'
+      attrs: Attrs
+      children: Inline[]
+      /**
+       * Dove sta nel testo analizzato: tutta la porzione, il segno Markdown che la apre (**, *…)
+       * o, per [testo]{…}, gli attributi tra le graffe. Serve a chi riscrive il testo (docInlineEdit)
+       */
+      at?: { from: number; to: number; delim?: string; attrs?: [number, number] }
+    }
   /**
    * {nome}, {nome*3} o {nome tint=red rotate=90}: variabile, campo o immagine, risolta da chi
    * disegna; image sono gli attributi scritti dopo il nome
@@ -301,7 +310,11 @@ const ESCAPABLE = '\\{}[]*~^=+#>-._<'
 
 class InlineParser {
   problems: MarkupProblem[] = []
-  constructor(private s: string) {}
+  /** positions: le porzioni dicono dove stanno nel testo (`at`) */
+  constructor(
+    private s: string,
+    private positions = false
+  ) {}
 
   /** Analizza s[from, to) */
   parse(from: number, to: number): Inline[] {
@@ -351,7 +364,12 @@ class InlineParser {
             flush()
             const { attrs, problems } = parseAttrs(s.slice(close + 2, end), close + 2)
             this.problems.push(...problems)
-            out.push({ t: 'span', attrs, children: this.parse(i + 1, close) })
+            out.push({
+              t: 'span',
+              attrs,
+              children: this.parse(i + 1, close),
+              ...(this.positions ? { at: { from: i, to: end + 1, attrs: [close + 2, end] } } : {})
+            })
             i = end + 1
             continue
           }
@@ -376,7 +394,14 @@ class InlineParser {
           flush()
           const attrs: Attrs = { styles: [], ...delim.apply }
           if (delim.d === '==') attrs.highlight = DEFAULT_HIGHLIGHT
-          out.push({ t: 'span', attrs, children: this.parse(i + delim.d.length, close) })
+          out.push({
+            t: 'span',
+            attrs,
+            children: this.parse(i + delim.d.length, close),
+            ...(this.positions
+              ? { at: { from: i, to: close + delim.d.length, delim: delim.d } }
+              : {})
+          })
           i = close + delim.d.length
           continue
         }
@@ -492,6 +517,11 @@ export function parseInline(src: string): { children: Inline[]; problems: Markup
   const parser = new InlineParser(src)
   const children = parser.parse(0, src.length)
   return { children, problems: parser.problems }
+}
+
+/** Come parseInline, con le posizioni delle porzioni nel testo (`at`): per chi lo riscrive */
+export function parseInlineAt(src: string): Inline[] {
+  return new InlineParser(src, true).parse(0, src.length)
 }
 
 /** Analizza il testo di un livello in paragrafi */
