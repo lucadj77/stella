@@ -28,6 +28,8 @@ import {
   resolveColor,
   variableFields,
   PARAMS_KEY,
+  argumentSegments,
+  unquote,
   type Variables
 } from './variables'
 import {
@@ -827,7 +829,11 @@ function withParameters(
       if (!has(name) || (rest === undefined && !fields[name].match(PLACEHOLDER))) return m
       const names = fields[PARAMS_KEY(name)]?.split(':') ?? []
       const args = placeArguments(
-        rest === undefined ? [] : splitParameters(substituteFields(rest, fields, images, missing)),
+        rest === undefined
+          ? []
+          : argumentSegments(substituteFields(rest, fields, images, missing), names).map(
+              (a) => a.text
+            ),
         names
       )
       return fields[name].replace(PLACEHOLDER, (_, n: string, forms?: string) => {
@@ -851,17 +857,22 @@ function withParameters(
  * Mette ogni argomento al suo posto: dai=3 va al parametro dai, ovunque sia scritto; gli argomenti
  * senza nome riempiono in ordine i posti ancora liberi. Così {scambia:3:1},
  * {scambia:dai=3:ricevi=1} e {scambia:ricevi=1:dai=3} sono la stessa cosa. Un nome che la
- * variabile non ha lascia l'argomento com'è scritto, come uno senza nome.
+ * variabile non ha lascia l'argomento com'è scritto, come uno senza nome. Le virgolette attorno a
+ * un valore si tolgono ("a:b", dai="a; b"); un argomento tutto tra virgolette non ha mai un nome.
+ * \: e \; diventano : e ;.
  */
 export function placeArguments(args: string[], names: string[]): (string | undefined)[] {
-  if (!names.length) return args
+  const plain = (s: string): string => s.replace(/\\([:;])/g, '$1')
   const out: (string | undefined)[] = []
   const loose: string[] = []
   for (const a of args) {
-    const m = a.match(/^([\p{L}\p{N}_-]+)\s*=(.*)$/su)
+    const whole = unquote(a)
+    const m = whole.quoted ? null : a.trim().match(/^([\p{L}\p{N}_-]+)\s*=(.*)$/su)
     const at = m ? names.indexOf(m[1]) : -1
-    if (at >= 0) out[at] = m![2].trim()
-    else loose.push(a)
+    if (m && at >= 0) {
+      const v = unquote(m[2])
+      out[at] = v.quoted ? v.value : plain(v.value)
+    } else loose.push(whole.quoted ? whole.value : plain(whole.value))
   }
   let i = 0
   for (const a of loose) {
@@ -869,29 +880,6 @@ export function placeArguments(args: string[], names: string[]): (string | undef
     out[i++] = a
   }
   return out
-}
-
-/** Parametri divisi dai : che non sono scritti \: e non stanno dentro graffe */
-function splitParameters(s: string): string[] {
-  const out: string[] = []
-  let cur = ''
-  let depth = 0
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i]
-    if (c === '\\' && s[i + 1] === ':') {
-      cur += ':'
-      i++
-    } else if (c === ':' && depth === 0) {
-      out.push(cur)
-      cur = ''
-    } else {
-      if (c === '{') depth++
-      else if (c === '}') depth = Math.max(0, depth - 1)
-      cur += c
-    }
-  }
-  out.push(cur)
-  return out.map((a) => a.trim())
 }
 
 /**

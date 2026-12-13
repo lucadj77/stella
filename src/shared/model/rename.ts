@@ -1,7 +1,7 @@
 import type { Sheet } from '../project'
 import { splitLanguage } from './language'
 import type { Template } from './template'
-import type { Variables } from './variables'
+import { argumentSegments, type Variables } from './variables'
 import { walkLayers } from './normalize'
 
 // Rinomina di una variabile o di uno stile in tutti i punti che li richiamano: testi con markup,
@@ -76,32 +76,15 @@ function renameArgument(text: string, from: string, to: string): string {
   if (!text.includes(was)) return text
   return text.replace(CALL, (all, name: string, rest: string) => {
     if (name !== variable) return all
-    // i due punti che dividono gli argomenti: non scritti \: e non dentro graffe
-    const parts: string[] = []
-    let cur = ''
-    let depth = 0
-    for (let i = 0; i < rest.length; i++) {
-      const c = rest[i]
-      if (c === '\\' && rest[i + 1] === ':') {
-        cur += c + ':'
-        i++
-        continue
-      }
-      if (c === ':' && depth === 0) {
-        parts.push(cur)
-        cur = ''
-        continue
-      }
-      if (c === '{') depth++
-      else if (c === '}') depth = Math.max(0, depth - 1)
-      cur += c
+    // gli argomenti come li divide il richiamo (: ; o uno spazio prima di was=), dal fondo
+    let out = rest
+    for (const seg of argumentSegments(rest, [was]).reverse()) {
+      const m = seg.text.match(/^(\s*)([\p{L}\p{N}_-]+)(\s*=)/u)
+      if (!m || m[2] !== was) continue
+      const at = seg.from + m[1].length
+      out = out.slice(0, at) + now + out.slice(at + was.length)
     }
-    parts.push(cur)
-    const out = parts.map((p) => {
-      const m = p.match(/^(\s*)([\p{L}\p{N}_-]+)(\s*=)/u)
-      return m && m[2] === was ? m[1] + now + p.slice(m[1].length + was.length) : p
-    })
-    return `{${name}:${out.join(':')}}`
+    return `{${name}:${out}}`
   })
 }
 

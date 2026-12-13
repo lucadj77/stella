@@ -1,5 +1,11 @@
 import { NAMED_COLORS } from './colors'
-import { IMAGE_ATTRIBUTES, hasParameters, parameterNames, type Variables } from './variables'
+import {
+  IMAGE_ATTRIBUTES,
+  argumentSegments,
+  hasParameters,
+  parameterNames,
+  type Variables
+} from './variables'
 import { SYSTEM_VARIABLES } from './system'
 import { ATTRIBUTES, BUILTIN_SHAPES, BUILTIN_STYLES, type AttributeName } from './markup'
 
@@ -138,25 +144,26 @@ function refs(
   const typed = text.slice(open + 1, pos)
   // dopo il nome: attributi dell'immagine, {spada tint=red}
   const space = typed.search(/\s/)
-  if (space > 0) return imageAttributes(text, open + 1 + space, pos, end, ctx)
-  // {scambia:dai=3:ri…}: dopo i due punti, i parametri con nome non ancora scritti
+  // {scambia:dai=3:ri…}, {scambia:dai=3; ri…}, {scambia:dai=3 ri…}: dopo i due punti, i
+  // parametri con nome non ancora scritti
   const colon = typed.indexOf(':')
-  if (colon > 0) {
+  if (colon > 0 && (space < 0 || colon < space)) {
     const params = parameterNames(ctx.variables?.[typed.slice(0, colon)])
-    const last = typed.lastIndexOf(':')
-    const part = typed.slice(last + 1)
-    if (!params.length || part.includes('=')) return { from: pos, to: pos, items: [] }
+    const args = typed.slice(colon + 1)
+    const cut = Math.max(args.lastIndexOf(':'), args.lastIndexOf(';'), args.search(/\s\S*$/))
+    const part = args.slice(cut + 1)
+    const afterSpace = cut >= 0 && /\s/.test(args[cut])
+    if (!params.length || part.includes('=') || (afterSpace && !part))
+      return { from: pos, to: pos, items: [] }
     const used = new Set(
-      typed
-        .slice(colon + 1, last)
-        .split(':')
-        .map((a) => a.split('=')[0].trim())
+      argumentSegments(args.slice(0, cut + 1), params).map((a) => a.text.split('=')[0].trim())
     )
     const items = params
       .filter((n) => !used.has(n))
       .map((n): Suggestion => ({ kind: 'parameter', label: `${n}=`, insert: `${n}=` }))
-    return { from: open + 2 + last, to: end, items: rank(items, part.trim()) }
+    return { from: pos - part.length, to: end, items: rank(items, part) }
   }
+  if (space > 0) return imageAttributes(text, open + 1 + space, pos, end, ctx)
   const star = typed.indexOf('*')
   // dopo l'asterisco: il numero di ripetizioni, anche da un campo
   if (star >= 0) {

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { renameInDefinitions, renameInText } from '../rename'
 import { followProjectChanges } from '../docRefs'
-import { numberParameters, renameParameter, renamedParameters, type Variables } from '../variables'
-import { placeArguments } from '../bind'
+import {
+  numberParameters,
+  renameParameter,
+  renamedParameters,
+  variableFields,
+  type Variables
+} from '../variables'
+import { placeArguments, substituteFields } from '../bind'
 import { suggestAt } from '../markupHelp'
 import { looksLikeAttrs, markupProblems } from '../markup'
 
@@ -81,5 +87,61 @@ describe('richiamo con nomi a inizio riga', () => {
     expect(looksLikeAttrs('scambio:q1=1:m1=acqua:q2=2:m2=titanio')).toBe(false)
     expect(looksLikeAttrs('.flavor center')).toBe(true)
     expect(markupProblems('{scambio:q1=1:m1=acqua}')).toEqual([])
+  })
+})
+
+describe('separatori e virgolette', () => {
+  const vars: Variables = {
+    scambia: { type: 'text', text: 'Dai {dai}, ricevi {ricevi}', params: ['dai', 'ricevi'] },
+    vecchia: { type: 'text', text: '{1}|{2}' }
+  }
+  const f = variableFields(vars)
+
+  it('il punto e virgola divide come i due punti', () => {
+    expect(substituteFields('{scambia:3;1}', f)).toBe('Dai 3, ricevi 1')
+    expect(substituteFields('{scambia:ricevi=1; dai=3}', f)).toBe('Dai 3, ricevi 1')
+    expect(substituteFields('{vecchia:a;b}', f)).toBe('a|b')
+  })
+
+  it('uno spazio divide solo prima di un argomento con il nome di un parametro', () => {
+    expect(substituteFields('{scambia:dai=3 legno ricevi=1 pietra}', f)).toBe(
+      'Dai 3 legno, ricevi 1 pietra'
+    )
+    expect(substituteFields('{vecchia:due parole:x}', f)).toBe('due parole|x')
+  })
+
+  it('le virgolette tengono insieme un argomento', () => {
+    expect(substituteFields('{scambia:"a:b";"c; d"}', f)).toBe('Dai a:b, ricevi c; d')
+    expect(substituteFields('{scambia:dai="x ricevi=2":ricevi=1}', f)).toBe(
+      'Dai x ricevi=2, ricevi 1'
+    )
+    // tutto tra virgolette non ha nome: va in ordine
+    expect(substituteFields('{scambia:"ricevi=2":5}', f)).toBe('Dai ricevi=2, ricevi 5')
+    expect(substituteFields('{scambia:“a:b”:c}', f)).toBe('Dai a:b, ricevi c')
+    expect(substituteFields('{vecchia:a\\;b:c}', f)).toBe('a;b|c')
+  })
+
+  it('la rinomina trova gli argomenti divisi da ; e spazi', () => {
+    expect(
+      renameInText(
+        '{scambia:ricevi=1; dai=3} {scambia:ricevi=1 dai=2}',
+        'parameter',
+        'scambia:dai',
+        'scambia:offri'
+      )
+    ).toBe('{scambia:ricevi=1; offri=3} {scambia:ricevi=1 offri=2}')
+    expect(
+      renameInText('{scambia:ricevi="dai=1"}', 'parameter', 'scambia:dai', 'scambia:offri')
+    ).toBe('{scambia:ricevi="dai=1"}')
+  })
+
+  it('i suggerimenti dopo ; e dopo uno spazio', () => {
+    const ctx = { fields: [], assets: [], variables: vars, styles: [] }
+    const a = 'x {scambia:dai=1;'
+    expect(suggestAt(a, a.length, ctx)?.items.map((i) => i.label)).toEqual(['ricevi='])
+    const b = 'x {scambia:dai=1 ri'
+    expect(suggestAt(b, b.length, ctx)?.items.map((i) => i.label)).toEqual(['ricevi='])
+    const c = 'x {scambia:dai=1 '
+    expect(suggestAt(c, c.length, ctx)?.items ?? []).toEqual([])
   })
 })

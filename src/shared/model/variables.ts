@@ -123,6 +123,66 @@ export function renamedParameters(
   )
 }
 
+/** Un argomento del richiamo come è scritto, con la sua posizione nel testo degli argomenti */
+export interface ArgumentSegment {
+  text: string
+  from: number
+}
+
+const QUOTES: Record<string, string> = { '"': '"', '“': '”' }
+const NAMED_START = /^[\p{L}\p{N}_-]+\s*=\s*$/u
+
+/**
+ * Divide gli argomenti di un richiamo, {scambia:dai=3:ricevi=1}: li separano i due punti o il punto
+ * e virgola (come in Excel), e uno spazio prima di un argomento con il nome di un parametro
+ * ({scambia:dai=3 ricevi=1}). Non dividono un \: o \; scritto, ciò che sta dentro graffe e ciò che
+ * sta tra virgolette ("a:b", dai="a; b"). I pezzi restano come sono scritti.
+ */
+export function argumentSegments(s: string, names: string[] = []): ArgumentSegment[] {
+  const out: ArgumentSegment[] = []
+  let start = 0
+  let depth = 0
+  let quote: string | null = null
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]
+    if (quote) {
+      if (c === quote) quote = null
+      continue
+    }
+    if (c === '\\' && (s[i + 1] === ':' || s[i + 1] === ';')) {
+      i++
+      continue
+    }
+    if (c === '{') depth++
+    else if (c === '}') depth = Math.max(0, depth - 1)
+    if (depth > 0) continue
+    const so = s.slice(start, i)
+    if (c === ':' || c === ';') {
+      out.push({ text: so, from: start })
+      start = i + 1
+    } else if (c in QUOTES && (so.trim() === '' || NAMED_START.test(so.trimStart()))) {
+      quote = QUOTES[c]
+    } else if (/\s/.test(c) && so.trim() !== '' && names.length) {
+      const m = s.slice(i).match(/^\s+([\p{L}\p{N}_-]+)\s*=/u)
+      if (m && names.includes(m[1])) {
+        out.push({ text: so, from: start })
+        start = i
+      }
+    }
+  }
+  out.push({ text: s.slice(start), from: start })
+  return out
+}
+
+/** Un argomento tra virgolette senza le virgolette: "a:b" → a:b */
+export function unquote(s: string): { value: string; quoted: boolean } {
+  const t = s.trim()
+  const close = QUOTES[t[0]]
+  return close && t.length >= 2 && t.endsWith(close)
+    ? { value: t.slice(1, -1), quoted: true }
+    : { value: t, quoted: false }
+}
+
 /** Il testo di una variabile aspetta parametri: contiene {1}, {2}... (anche {1|carta|carte}) */
 export const hasParameters = (text: string, params?: string[]): boolean =>
   (params?.length ?? 0) > 0 || /(?<!\\)\{\d+(\|(?:[^{}]|\{\d+\})*)?\}/.test(text)
