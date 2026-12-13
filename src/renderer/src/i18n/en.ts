@@ -6274,6 +6274,9 @@ export const en = {
   'write.create.iconHint':
     'The icon is added to the project variables and inserted in the text. Change it later by clicking it.',
   'write.create.iconOk': 'Create and insert',
+  'write.create.backgroundImage': 'Image…',
+  'write.create.backgroundImageHint': 'Use an image or another icon as background',
+  'write.create.more': 'More',
   'write.create.textTitle': 'Save as variable',
   'write.create.params':
     'These fields become parameters: {params}. On this card the text still shows their values.',

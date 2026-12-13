@@ -5,6 +5,7 @@ import {
   isValidVariableName,
   palette,
   resolveColor,
+  type Flip,
   type ImageVariable,
   type Variables
 } from '../../../shared/model/variables'
@@ -12,6 +13,9 @@ import { useI18n } from '../i18n/context'
 import MarkupText from '../render/MarkupText'
 import { SaveStyleContext, StylesContext, VariablesContext } from '../render/assets'
 import AssetPicker from './AssetPicker'
+import Segmented from './Segmented'
+import { NumberField, StrokeField } from '../editor/fields'
+import { BACKDROP_PAD } from '../../../shared/model/shapes'
 import { fieldNames, SaveVariableContext, useSpanLook } from './writing'
 import { substituteFields } from '../../../shared/model/bind'
 
@@ -212,6 +216,9 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
   const [v, setV] = useState<ImageVariable>({ type: 'image', src: '' })
   const [name, setName, error, taken] = useVariableName()
   const [picking, setPicking] = useState(false)
+  const [pickingBg, setPickingBg] = useState(false)
+  const [more, setMore] = useState(false)
+  const bgIsShape = !v.bg || (BUILTIN_SHAPES as readonly string[]).includes(v.bg)
   const draft: Variables = { ...variables, [DRAFT]: v }
   const ready = !!v.src && !!name && !error && !!save
 
@@ -224,8 +231,14 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
     const out: ImageVariable = { type: 'image', src: v.src }
     if (v.tint) out.tint = v.tint
     if (v.scale && v.scale !== 1) out.scale = v.scale
+    if (v.raise) out.raise = v.raise
+    if (v.rotate) out.rotate = v.rotate
+    if (v.flip) out.flip = v.flip
+    if (v.opacity !== undefined && v.opacity !== 1) out.opacity = v.opacity
+    if (v.stroke) out.stroke = v.stroke
     if (v.bg) out.bg = v.bg
     if (v.bg && v.bgColor) out.bgColor = v.bgColor
+    if (v.bg && v.bgPad !== undefined && v.bgPad !== BACKDROP_PAD) out.bgPad = v.bgPad
     save(name, out)
     onDone(`{${name}}`)
   }
@@ -271,6 +284,15 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
                   <ShapeGlyph shape={s} />
                 </button>
               ))}
+              <button
+                type="button"
+                className={'write-shape' + (bgIsShape ? '' : ' on')}
+                title={t('write.create.backgroundImageHint')}
+                aria-pressed={!bgIsShape}
+                onClick={() => setPickingBg(true)}
+              >
+                {bgIsShape ? t('write.create.backgroundImage') : v.bg}
+              </button>
             </span>
           </Row>
           {v.bg && (
@@ -298,10 +320,100 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
             </span>
           </Row>
           <NameRow value={name} error={error} onChange={setName} onEnter={create} />
+          <button
+            type="button"
+            className="write-create-more"
+            aria-expanded={more}
+            onClick={() => setMore(!more)}
+          >
+            {more ? '▾' : '▸'} {t('write.create.more')}
+          </button>
+          {more && (
+            <div className="write-create-advanced">
+              <NumberField
+                label={t('variable.scale')}
+                hint={t('variable.scaleHint')}
+                value={v.scale ?? 1}
+                factor={100}
+                step={5}
+                min={0.1}
+                unit="%"
+                onChange={(scale) => setV({ ...v, scale })}
+              />
+              <NumberField
+                label={t('variable.raise')}
+                hint={t('variable.raiseHint')}
+                value={v.raise ?? 0}
+                step={5}
+                unit="%"
+                onChange={(raise) => setV({ ...v, raise })}
+              />
+              <NumberField
+                label={t('variable.rotate')}
+                hint={t('variable.rotateHint')}
+                value={v.rotate ?? 0}
+                step={15}
+                unit="°"
+                onChange={(rotate) => setV({ ...v, rotate })}
+              />
+              <div className="field">
+                <span className="field-label">{t('variable.flip')}</span>
+                <span className="field-control">
+                  <Segmented<Flip | 'none'>
+                    value={v.flip ?? 'none'}
+                    options={(['none', 'h', 'v', 'hv'] as const).map((x) => [
+                      x,
+                      t(`variable.flip.${x}`)
+                    ])}
+                    onChange={(f) => setV({ ...v, flip: f === 'none' ? undefined : f })}
+                  />
+                </span>
+              </div>
+              <NumberField
+                label={t('variable.opacity')}
+                value={v.opacity ?? 1}
+                factor={100}
+                step={5}
+                min={0}
+                max={1}
+                unit="%"
+                onChange={(opacity) => setV({ ...v, opacity })}
+              />
+              <StrokeField
+                label={t('variable.stroke')}
+                hint={t('variable.strokeHint')}
+                value={v.stroke ?? null}
+                allowPercent
+                widthTitle={t('variable.strokeWidth')}
+                onChange={(stroke) => setV({ ...v, stroke: stroke ?? undefined })}
+              />
+              {v.bg && (
+                <NumberField
+                  label={t('variable.bgPad')}
+                  hint={t('variable.bgPadHint')}
+                  value={v.bgPad ?? BACKDROP_PAD}
+                  factor={100}
+                  step={2}
+                  min={0}
+                  max={0.45}
+                  unit="%"
+                  onChange={(bgPad) => setV({ ...v, bgPad })}
+                />
+              )}
+            </div>
+          )}
         </div>
       </div>
       <p className="muted small">{t('write.create.iconHint')}</p>
       <Buttons ok={t('write.create.iconOk')} disabled={!ready} onCancel={onCancel} onOk={create} />
+      {pickingBg && (
+        <AssetPicker
+          extras
+          value={v.bg ?? ''}
+          onPick={(bg) => setV({ ...v, bg })}
+          onClose={() => setPickingBg(false)}
+        />
+      )}
       {picking && <AssetPicker value={v.src} onPick={pick} onClose={() => setPicking(false)} />}
     </>
   )

@@ -6383,6 +6383,9 @@ export const es: Record<MessageKey, string> = {
   'write.create.iconHint':
     'El icono se añade a las variables del proyecto y entra en el texto. Para cambiarlo después, haz clic en él.',
   'write.create.iconOk': 'Crear e insertar',
+  'write.create.backgroundImage': 'Imagen…',
+  'write.create.backgroundImageHint': 'Usar una imagen u otro icono como fondo',
+  'write.create.more': 'Más',
   'write.create.textTitle': 'Guardar como variable',
   'write.create.params':
     'Estos campos pasan a ser parámetros: {params}. En esta carta el texto sigue mostrando sus valores.',

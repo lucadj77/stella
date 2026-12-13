@@ -6436,6 +6436,9 @@ export const de: Record<MessageKey, string> = {
   'write.create.iconHint':
     'Das Symbol kommt zu den Projektvariablen und in den Text. Zum Ändern später darauf klicken.',
   'write.create.iconOk': 'Erstellen und einfügen',
+  'write.create.backgroundImage': 'Bild…',
+  'write.create.backgroundImageHint': 'Ein Bild oder ein anderes Symbol als Hintergrund verwenden',
+  'write.create.more': 'Mehr',
   'write.create.textTitle': 'Als Variable speichern',
   'write.create.params':
     'Diese Felder werden zu Parametern: {params}. Auf dieser Karte zeigt der Text weiter ihre Werte.',

@@ -754,7 +754,7 @@ In the template editor **✎ Write** next to a layer text opens the same panel u
 
 The panel also creates what is missing, without leaving the set and with the preview always in view; the box opens above the text:
 
-- **+ Icon → New icon…**: choose the image (the project images, your own files or the icon collection), the color, the background shape with its color, and the size. The name comes from the image and can be changed. **Create and insert** adds the icon variable to the project and puts it in the text.
+- **+ Icon → New icon…**: choose the image (the project images, your own files or the icon collection), the color, the background (a shape, an image or another icon) with its color, and the size; **More** opens the detailed settings of the variable window: exact size, vertical shift, rotation, flip, opacity, outline and space around the background. The name comes from the image and can be changed. **Create and insert** adds the icon variable to the project and puts it in the text.
 - **+ Variable → Save selection as variable…**: the selected text becomes a text variable, with its formatting, and a token takes its place. The card fields the text uses become parameters with the same name, and the call passes them the field value (`{damage:strength={strength}}`): nothing changes on the card, and elsewhere the same variable works with other values.
 - **Style → Save as style…**: with the cursor in colored or formatted text, saves the color and format (bold and italic included) as a project style and replaces them with the style. Changing the style changes every text that uses it.
 

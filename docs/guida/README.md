@@ -754,7 +754,7 @@ Nell'editor del template **✎ Scrivi** accanto al testo di un livello apre lo s
 
 Dal pannello si crea anche ciò che manca, senza uscire dal set e con l'anteprima sempre in vista; il riquadro si apre sopra il testo:
 
-- **+ Icona → Nuova icona…**: scegli l'immagine (quelle del progetto, i tuoi file o la raccolta di icone), il colore, la forma dello sfondo con il suo colore e la misura. Il nome viene dall'immagine e si può cambiare. **Crea e inserisci** aggiunge la variabile icona al progetto e la mette nel testo.
+- **+ Icona → Nuova icona…**: scegli l'immagine (quelle del progetto, i tuoi file o la raccolta di icone), il colore, lo sfondo (una forma, un'immagine o un'altra icona) con il suo colore e la misura; **Altro** apre le impostazioni di dettaglio della finestra della variabile: dimensione esatta, spostamento in alto, rotazione, ribaltamento, opacità, contorno e spazio attorno allo sfondo. Il nome viene dall'immagine e si può cambiare. **Crea e inserisci** aggiunge la variabile icona al progetto e la mette nel testo.
 - **+ Variabile → Salva la selezione come variabile…**: il testo scelto diventa una variabile di testo, con la sua formattazione, e al suo posto resta il gettone. I campi della carta che il testo usa diventano parametri con lo stesso nome, e il richiamo passa loro il valore del campo (`{danni:forza={forza}}`): sulla carta non cambia nulla, e altrove la stessa variabile si usa con altri valori.
 - **Stile → Salva come stile…**: con il cursore in un testo colorato o formattato, salva colore e formattazione (grassetto e corsivo compresi) come stile del progetto e li sostituisce con lo stile. Cambiando lo stile cambiano tutti i testi che lo usano.
 

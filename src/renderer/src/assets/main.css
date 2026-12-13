@@ -15134,3 +15134,21 @@ span.page-edit {
   font-size: 13px;
   text-align: center;
 }
+
+.write-create-more {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.write-create-advanced {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}

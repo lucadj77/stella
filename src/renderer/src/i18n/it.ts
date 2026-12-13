@@ -6345,6 +6345,9 @@ export const it: Record<MessageKey, string> = {
   'write.create.iconHint':
     "L'icona va tra le variabili del progetto ed entra nel testo. Per cambiarla dopo, fai clic sull'icona.",
   'write.create.iconOk': 'Crea e inserisci',
+  'write.create.backgroundImage': 'Immagine…',
+  'write.create.backgroundImageHint': "Usa come sfondo un'immagine o un'altra icona",
+  'write.create.more': 'Altro',
   'write.create.textTitle': 'Salva come variabile',
   'write.create.params':
     'Questi campi diventano parametri: {params}. Su questa carta il testo mostra ancora i loro valori.',
