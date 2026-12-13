@@ -6361,5 +6361,41 @@ export const es: Record<MessageKey, string> = {
   'write.token.color': 'Color',
   'write.token.unknown': 'Nombre desconocido',
   'write.token.other': 'Marcado',
-  'write.token.edit': 'Editar la variable…'
+  'write.token.edit': 'Editar la variable…',
+  'write.newIcon': 'Nuevo icono…',
+  'write.saveText': 'Guardar la selección como variable…',
+  'write.saveTextHint': 'Primero selecciona un texto',
+  'write.saveStyle': 'Guardar como estilo…',
+  'write.saveStyleHint': 'Primero coloca el cursor en un texto con color o formato',
+  'write.create.name': 'Nombre',
+  'write.create.cancel': 'Cancelar',
+  'write.create.iconTitle': 'Nuevo icono',
+  'write.create.noImage': 'Elige una imagen',
+  'write.create.image': 'Imagen',
+  'write.create.pickImage': 'Elegir imagen…',
+  'write.create.color': 'Color',
+  'write.create.originalColors': 'Colores originales',
+  'write.create.background': 'Fondo',
+  'write.create.noBackground': 'Sin fondo',
+  'write.create.backgroundColor': 'Color del fondo',
+  'write.create.textColor': 'Color del texto',
+  'write.create.size': 'Tamaño',
+  'write.create.iconHint':
+    'El icono se añade a las variables del proyecto y entra en el texto. Para cambiarlo después, haz clic en él.',
+  'write.create.iconOk': 'Crear e insertar',
+  'write.create.textTitle': 'Guardar como variable',
+  'write.create.params':
+    'Estos campos pasan a ser parámetros: {params}. En esta carta el texto sigue mostrando sus valores.',
+  'write.create.textHint':
+    'El texto seleccionado se convierte en una variable que puedes insertar en cualquier parte con + Variable.',
+  'write.create.textOk': 'Guardar y reemplazar',
+  'write.create.styleTitle': 'Guardar como estilo',
+  'write.create.styleHint':
+    'El estilo se añade a los del proyecto y sustituye este formato: si cambias el estilo, cambian todos los textos que lo usan.',
+  'write.create.styleOk': 'Guardar estilo',
+  'write.shape.circle': 'Círculo',
+  'write.shape.square': 'Cuadrado',
+  'write.shape.rounded': 'Cuadrado redondeado',
+  'write.shape.hexagon': 'Hexágono',
+  'write.shape.diamond': 'Rombo'
 }

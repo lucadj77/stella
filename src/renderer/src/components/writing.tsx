@@ -1,7 +1,12 @@
 import { createContext, useCallback, useContext, useMemo } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { parseAttrs, resolveStyles } from '../../../shared/model/markup'
-import { palette, resolveColor, variableFields } from '../../../shared/model/variables'
+import {
+  palette,
+  resolveColor,
+  variableFields,
+  type Variable
+} from '../../../shared/model/variables'
 import { substituteFields } from '../../../shared/model/bind'
 import { refOf } from '../../../shared/model/cardInlineEdit'
 import { AssetsContext, StylesContext, VariablesContext } from '../render/assets'
@@ -23,6 +28,9 @@ export const WriteLayerContext = createContext<((id: string, fields: string[]) =
 /** Apre la finestra di una variabile del progetto (dal riquadro di un gettone) */
 export const EditVariableContext = createContext<((name: string) => void) | null>(null)
 
+/** Crea una variabile del progetto dal pannello di scrittura (nuova icona, testo scelto) */
+export const SaveVariableContext = createContext<((name: string, v: Variable) => void) | null>(null)
+
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** Un valore di parametro scritto nel richiamo: tra virgolette se contiene separatori */
@@ -34,6 +42,14 @@ export function callText(name: string, params: string[], values: string[]): stri
     .map((p, i) => (values[i]?.trim() ? `${p}=${argText(values[i].trim())}` : ''))
     .filter(Boolean)
   return args.length ? `{${name}:${args.join(':')}}` : `{${name}}`
+}
+
+/**
+ * I campi della carta, che nel pannello non hanno un valore, scritti con il loro nome in blu: così
+ * un testo salvato che li richiama ({danni:forza={forza}}) si legge «Danni: forza»
+ */
+export function fieldNames(fields: string[]): Record<string, string> {
+  return Object.fromEntries(fields.map((f) => [f, `[${f}]{color=#2f6fde}`]))
 }
 
 /** Il disegno dei gettoni: icone e testi salvati come sulla carta, campi come etichette */
@@ -52,7 +68,10 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
       if (ref && !variables[ref.name]) return `<span class="write-chip unknown">${esc(raw)}</span>`
       const isText = ref ? variables[ref.name]?.type === 'text' : false
       try {
-        const text = substituteFields(raw, variableFields(variables))
+        const text = substituteFields(raw, {
+          ...variableFields(variables),
+          ...fieldNames([...fieldSet])
+        })
         const html = renderToStaticMarkup(
           <AssetsContext.Provider value={assets}>
             <StylesContext.Provider value={styles}>

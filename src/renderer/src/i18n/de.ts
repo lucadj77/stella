@@ -6414,5 +6414,41 @@ export const de: Record<MessageKey, string> = {
   'write.token.color': 'Farbe',
   'write.token.unknown': 'Unbekannter Name',
   'write.token.other': 'Markup',
-  'write.token.edit': 'Variable bearbeiten…'
+  'write.token.edit': 'Variable bearbeiten…',
+  'write.newIcon': 'Neues Symbol…',
+  'write.saveText': 'Auswahl als Variable speichern…',
+  'write.saveTextHint': 'Zuerst Text auswählen',
+  'write.saveStyle': 'Als Stil speichern…',
+  'write.saveStyleHint': 'Zuerst den Cursor in farbigen oder formatierten Text setzen',
+  'write.create.name': 'Name',
+  'write.create.cancel': 'Abbrechen',
+  'write.create.iconTitle': 'Neues Symbol',
+  'write.create.noImage': 'Bild wählen',
+  'write.create.image': 'Bild',
+  'write.create.pickImage': 'Bild wählen…',
+  'write.create.color': 'Farbe',
+  'write.create.originalColors': 'Originalfarben',
+  'write.create.background': 'Hintergrund',
+  'write.create.noBackground': 'Kein Hintergrund',
+  'write.create.backgroundColor': 'Hintergrundfarbe',
+  'write.create.textColor': 'Textfarbe',
+  'write.create.size': 'Größe',
+  'write.create.iconHint':
+    'Das Symbol kommt zu den Projektvariablen und in den Text. Zum Ändern später darauf klicken.',
+  'write.create.iconOk': 'Erstellen und einfügen',
+  'write.create.textTitle': 'Als Variable speichern',
+  'write.create.params':
+    'Diese Felder werden zu Parametern: {params}. Auf dieser Karte zeigt der Text weiter ihre Werte.',
+  'write.create.textHint':
+    'Der ausgewählte Text wird zu einer Variable, die du überall mit + Variable einfügen kannst.',
+  'write.create.textOk': 'Speichern und ersetzen',
+  'write.create.styleTitle': 'Als Stil speichern',
+  'write.create.styleHint':
+    'Der Stil kommt zu den Projektstilen und ersetzt diese Formatierung: Änderst du den Stil, ändern sich alle Texte, die ihn nutzen.',
+  'write.create.styleOk': 'Stil speichern',
+  'write.shape.circle': 'Kreis',
+  'write.shape.square': 'Quadrat',
+  'write.shape.rounded': 'Abgerundetes Quadrat',
+  'write.shape.hexagon': 'Sechseck',
+  'write.shape.diamond': 'Raute'
 }

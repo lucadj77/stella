@@ -145,3 +145,13 @@ describe('separatori e virgolette', () => {
     expect(suggestAt(c, c.length, ctx)?.items ?? []).toEqual([])
   })
 })
+
+describe('richiamo con un campo come argomento', () => {
+  it('{colpo:forza={forza}} prende il valore del campo della carta', () => {
+    const vars: Variables = {
+      colpo: { type: 'text', text: 'Colpisce con forza {forza}', params: ['forza'] }
+    }
+    const fields = { ...variableFields(vars), forza: '3' }
+    expect(substituteFields('A {colpo:forza={forza}} B', fields)).toBe('A Colpisce con forza 3 B')
+  })
+})

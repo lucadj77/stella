@@ -6419,5 +6419,41 @@ export const fr: Record<MessageKey, string> = {
   'write.token.color': 'Couleur',
   'write.token.unknown': 'Nom inconnu',
   'write.token.other': 'Balisage',
-  'write.token.edit': 'Modifier la variable…'
+  'write.token.edit': 'Modifier la variable…',
+  'write.newIcon': 'Nouvelle icône…',
+  'write.saveText': 'Enregistrer la sélection comme variable…',
+  'write.saveTextHint': 'Sélectionnez d’abord du texte',
+  'write.saveStyle': 'Enregistrer comme style…',
+  'write.saveStyleHint': 'Placez d’abord le curseur dans un texte coloré ou mis en forme',
+  'write.create.name': 'Nom',
+  'write.create.cancel': 'Annuler',
+  'write.create.iconTitle': 'Nouvelle icône',
+  'write.create.noImage': 'Choisissez une image',
+  'write.create.image': 'Image',
+  'write.create.pickImage': 'Choisir l’image…',
+  'write.create.color': 'Couleur',
+  'write.create.originalColors': 'Couleurs d’origine',
+  'write.create.background': 'Fond',
+  'write.create.noBackground': 'Aucun fond',
+  'write.create.backgroundColor': 'Couleur du fond',
+  'write.create.textColor': 'Couleur du texte',
+  'write.create.size': 'Taille',
+  'write.create.iconHint':
+    'L’icône rejoint les variables du projet et entre dans le texte. Pour la modifier ensuite, cliquez dessus.',
+  'write.create.iconOk': 'Créer et insérer',
+  'write.create.textTitle': 'Enregistrer comme variable',
+  'write.create.params':
+    'Ces champs deviennent des paramètres : {params}. Sur cette carte, le texte affiche toujours leurs valeurs.',
+  'write.create.textHint':
+    'Le texte sélectionné devient une variable à insérer partout avec + Variable.',
+  'write.create.textOk': 'Enregistrer et remplacer',
+  'write.create.styleTitle': 'Enregistrer comme style',
+  'write.create.styleHint':
+    'Le style rejoint ceux du projet et remplace cette mise en forme : modifiez le style et tous les textes qui l’utilisent changent.',
+  'write.create.styleOk': 'Enregistrer le style',
+  'write.shape.circle': 'Cercle',
+  'write.shape.square': 'Carré',
+  'write.shape.rounded': 'Carré arrondi',
+  'write.shape.hexagon': 'Hexagone',
+  'write.shape.diamond': 'Losange'
 }

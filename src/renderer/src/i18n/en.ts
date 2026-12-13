@@ -6252,7 +6252,43 @@ export const en = {
   'write.token.color': 'Color',
   'write.token.unknown': 'Unknown name',
   'write.token.other': 'Markup',
-  'write.token.edit': 'Edit variable…'
+  'write.token.edit': 'Edit variable…',
+  'write.newIcon': 'New icon…',
+  'write.saveText': 'Save selection as variable…',
+  'write.saveTextHint': 'Select some text first',
+  'write.saveStyle': 'Save as style…',
+  'write.saveStyleHint': 'Put the cursor in text with a color or format first',
+  'write.create.name': 'Name',
+  'write.create.cancel': 'Cancel',
+  'write.create.iconTitle': 'New icon',
+  'write.create.noImage': 'Choose an image',
+  'write.create.image': 'Image',
+  'write.create.pickImage': 'Choose image…',
+  'write.create.color': 'Color',
+  'write.create.originalColors': 'Original colors',
+  'write.create.background': 'Background',
+  'write.create.noBackground': 'No background',
+  'write.create.backgroundColor': 'Background color',
+  'write.create.textColor': 'Text color',
+  'write.create.size': 'Size',
+  'write.create.iconHint':
+    'The icon is added to the project variables and inserted in the text. Change it later by clicking it.',
+  'write.create.iconOk': 'Create and insert',
+  'write.create.textTitle': 'Save as variable',
+  'write.create.params':
+    'These fields become parameters: {params}. On this card the text still shows their values.',
+  'write.create.textHint':
+    'The selected text becomes a variable you can insert anywhere with + Variable.',
+  'write.create.textOk': 'Save and replace',
+  'write.create.styleTitle': 'Save as style',
+  'write.create.styleHint':
+    'The style goes to the project styles and replaces this format: change the style and every text that uses it changes.',
+  'write.create.styleOk': 'Save style',
+  'write.shape.circle': 'Circle',
+  'write.shape.square': 'Square',
+  'write.shape.rounded': 'Rounded square',
+  'write.shape.hexagon': 'Hexagon',
+  'write.shape.diamond': 'Diamond'
 }
 
 export type MessageKey = keyof typeof en

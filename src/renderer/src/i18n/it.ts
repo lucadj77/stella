@@ -6323,5 +6323,41 @@ export const it: Record<MessageKey, string> = {
   'write.token.color': 'Colore',
   'write.token.unknown': 'Nome sconosciuto',
   'write.token.other': 'Markup',
-  'write.token.edit': 'Modifica la variabile…'
+  'write.token.edit': 'Modifica la variabile…',
+  'write.newIcon': 'Nuova icona…',
+  'write.saveText': 'Salva la selezione come variabile…',
+  'write.saveTextHint': 'Prima scegli un pezzo di testo',
+  'write.saveStyle': 'Salva come stile…',
+  'write.saveStyleHint': 'Prima metti il cursore in un testo con un colore o una formattazione',
+  'write.create.name': 'Nome',
+  'write.create.cancel': 'Annulla',
+  'write.create.iconTitle': 'Nuova icona',
+  'write.create.noImage': "Scegli un'immagine",
+  'write.create.image': 'Immagine',
+  'write.create.pickImage': "Scegli l'immagine…",
+  'write.create.color': 'Colore',
+  'write.create.originalColors': 'Colori originali',
+  'write.create.background': 'Sfondo',
+  'write.create.noBackground': 'Nessuno sfondo',
+  'write.create.backgroundColor': 'Colore dello sfondo',
+  'write.create.textColor': 'Colore del testo',
+  'write.create.size': 'Misura',
+  'write.create.iconHint':
+    "L'icona va tra le variabili del progetto ed entra nel testo. Per cambiarla dopo, fai clic sull'icona.",
+  'write.create.iconOk': 'Crea e inserisci',
+  'write.create.textTitle': 'Salva come variabile',
+  'write.create.params':
+    'Questi campi diventano parametri: {params}. Su questa carta il testo mostra ancora i loro valori.',
+  'write.create.textHint':
+    'Il testo scelto diventa una variabile da inserire ovunque con + Variabile.',
+  'write.create.textOk': 'Salva e sostituisci',
+  'write.create.styleTitle': 'Salva come stile',
+  'write.create.styleHint':
+    'Lo stile va tra quelli del progetto e prende il posto di questa formattazione: cambiando lo stile cambiano tutti i testi che lo usano.',
+  'write.create.styleOk': 'Salva lo stile',
+  'write.shape.circle': 'Cerchio',
+  'write.shape.square': 'Quadrato',
+  'write.shape.rounded': 'Quadrato arrotondato',
+  'write.shape.hexagon': 'Esagono',
+  'write.shape.diamond': 'Rombo'
 }

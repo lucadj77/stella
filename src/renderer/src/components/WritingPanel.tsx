@@ -30,8 +30,15 @@ import { StylesContext, VariablesContext } from '../render/assets'
 import { MenuPanel, type MenuEntry } from './Menu'
 import MarkupTextarea from './MarkupTextarea'
 import WritingEditor, { type WritingApi } from './WritingEditor'
-import { callText, EditVariableContext, useAtomHtml, useSpanLook } from './writing'
+import {
+  callText,
+  EditVariableContext,
+  SaveVariableContext,
+  useAtomHtml,
+  useSpanLook
+} from './writing'
 import { fill } from './editDom'
+import WritingCreate, { type CreateRequest } from './WritingCreate'
 
 // Il pannello di scrittura: il testo di una carta (o di un livello del template) si scrive già
 // formattato, grande, accanto all'anteprima che resta visibile. La barra mette grassetto, corsivo,
@@ -76,6 +83,18 @@ export default function WritingPanel({
   const [code, setCode] = useState(false)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
   const [token, setToken] = useState<TokenEdit | null>(null)
+  const [create, setCreate] = useState<CreateRequest | null>(null)
+  // ciò che si è appena creato entra nel testo al giro dopo, quando le variabili e gli stili del
+  // progetto lo contengono già e il gettone si può disegnare
+  const pending = useRef<{ style: boolean; result: string } | null>(null)
+  useEffect(() => {
+    const p = pending.current
+    if (!p) return
+    pending.current = null
+    editor.current?.focus()
+    if (p.style) editor.current?.styleSpan(`.${p.result}`)
+    else editor.current?.atom(p.result)
+  })
   const atomHtml = useAtomHtml(fields)
   const spanLook = useSpanLook()
 
@@ -108,6 +127,7 @@ export default function WritingPanel({
     setToken({ el, raw, x: r.left, y: r.bottom + 6 })
   }
 
+  const canSave = !!useContext(SaveVariableContext)
   const colors = byType('color')
   const currentColor = (): string | null => attrValue(editor.current?.spanAttrs() ?? null, 'color')
   const setColor = (c: string | null): void => editor.current?.span((a) => withAttr(a, 'color', c))
@@ -156,6 +176,7 @@ export default function WritingPanel({
             title={t('page.styleHint')}
             onClick={(e) => {
               const now = currentStyle()
+              const attrs = editor.current?.spanAttrs() ?? null
               open(e, [
                 ...styleNames.map((name) => ({
                   label: name,
@@ -167,6 +188,25 @@ export default function WritingPanel({
                   label: t('page.noStyle'),
                   disabled: !now,
                   onClick: () => editor.current?.span((a) => withStyle(a, null))
+                },
+                {
+                  label: t('write.saveStyle'),
+                  disabled: !savableStyle(attrs),
+                  title: savableStyle(attrs) ? undefined : t('write.saveStyleHint'),
+                  onClick: () => {
+                    if (!attrs || !editor.current) return
+                    // il grassetto e il corsivo di tutta la porzione entrano nello stile
+                    const m = editor.current.spanMarks()
+                    const words = attrs.split(/\s+/)
+                    const full = [
+                      attrs,
+                      m.bold && !words.includes('bold') && !/weight=/.test(attrs) ? 'bold' : '',
+                      m.italic && !words.includes('italic') ? 'italic' : ''
+                    ]
+                      .filter(Boolean)
+                      .join(' ')
+                    setCreate({ kind: 'style', attrs: full, sample: editor.current.spanText() })
+                  }
                 }
               ])
             }}
@@ -177,16 +217,21 @@ export default function WritingPanel({
             title={t('write.iconHint')}
             onClick={(e) => {
               const icons = byType('image')
-              open(
-                e,
-                icons.length
+              open(e, [
+                ...(icons.length
                   ? icons.map((name) => ({
                       label: name,
                       icon: thumb(`{${name}}`),
                       onClick: () => insert(`{${name}}`)
                     }))
-                  : [{ label: t('write.noIcons'), disabled: true, onClick: () => undefined }]
-              )
+                  : [{ label: t('write.noIcons'), disabled: true, onClick: () => undefined }]),
+                'sep' as const,
+                {
+                  label: t('write.newIcon'),
+                  disabled: !canSave,
+                  onClick: () => setCreate({ kind: 'icon' })
+                }
+              ])
             }}
           />
           <Tool
@@ -196,16 +241,23 @@ export default function WritingPanel({
               const texts = [...byType('text'), ...byType('value')].sort((a, b) =>
                 a.localeCompare(b)
               )
-              open(
-                e,
-                texts.length
+              const chosen = editor.current?.selectedMarkup() ?? ''
+              open(e, [
+                ...(texts.length
                   ? texts.map((name) => ({
                       label: name,
                       icon: thumb(`{${name}}`),
                       onClick: () => insert(`{${name}}`)
                     }))
-                  : [{ label: t('write.noSavedText'), disabled: true, onClick: () => undefined }]
-              )
+                  : [{ label: t('write.noSavedText'), disabled: true, onClick: () => undefined }]),
+                'sep' as const,
+                {
+                  label: t('write.saveText'),
+                  disabled: !chosen || !canSave,
+                  title: chosen ? undefined : t('write.saveTextHint'),
+                  onClick: () => setCreate({ kind: 'text', text: chosen, fields })
+                }
+              ])
             }}
           />
           <Tool
@@ -259,6 +311,19 @@ export default function WritingPanel({
         <h2>{title}</h2>
       </div>
       {toolbar}
+      {create && !code && (
+        <WritingCreate
+          request={create}
+          onCancel={() => {
+            setCreate(null)
+            editor.current?.focus()
+          }}
+          onDone={(result) => {
+            pending.current = { style: create.kind === 'style', result }
+            setCreate(null)
+          }}
+        />
+      )}
       {value === null && <p className="write-note">{t('write.mixed')}</p>}
       {code ? (
         <MarkupTextarea
@@ -303,6 +368,11 @@ export default function WritingPanel({
       )}
     </div>
   )
+}
+
+/** Si salva come stile una porzione con attributi che non siano già un solo stile */
+function savableStyle(attrs: string | null): boolean {
+  return !!attrs?.trim() && !/^\.[\w-]+$/.test(attrs.trim())
 }
 
 /** Un tasto della barra che non toglie il fuoco al testo */

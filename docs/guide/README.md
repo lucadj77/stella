@@ -752,6 +752,12 @@ The text is saved as you write and ⌘Z / Ctrl+Z undoes. **‹/› Code** shows 
 
 In the template editor **✎ Write** next to a layer text opens the same panel under the canvas, which gets smaller but stays visible.
 
+The panel also creates what is missing, without leaving the set and with the preview always in view; the box opens above the text:
+
+- **+ Icon → New icon…**: choose the image (the project images, your own files or the icon collection), the color, the background shape with its color, and the size. The name comes from the image and can be changed. **Create and insert** adds the icon variable to the project and puts it in the text.
+- **+ Variable → Save selection as variable…**: the selected text becomes a text variable, with its formatting, and a token takes its place. The card fields the text uses become parameters with the same name, and the call passes them the field value (`{damage:strength={strength}}`): nothing changes on the card, and elsewhere the same variable works with other values.
+- **Style → Save as style…**: with the cursor in colored or formatted text, saves the color and format (bold and italic included) as a project style and replaces them with the style. Changing the style changes every text that uses it.
+
 ## 7. Variables and styles
 
 ### 7.1 Variables

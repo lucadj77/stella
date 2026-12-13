@@ -1,3 +1,4 @@
+import { isValidVariableName } from './variables'
 import { looksLikeAttrs } from './markup'
 import { markupTree, treeMarkup, type EdNode } from './docInlineEdit'
 
@@ -142,4 +143,31 @@ export function refOf(raw: string): RefInfo | null {
   const m = /^\{([^{}:*\s=]+)([\s\S]*)\}$/.exec(raw)
   if (!m || m[1].startsWith('.')) return null
   return { name: m[1], rest: m[2] }
+}
+
+/** Un nome di variabile ricavato dal nome di un'immagine: «Spada lunga.png» → «Spada_lunga» */
+export function nameFromImage(src: string, taken: (n: string) => boolean): string {
+  const base = src
+    .slice(src.lastIndexOf('/') + 1)
+    .replace(/\.[^.]*$/, '')
+    .trim()
+    .replace(/\s+/g, '_')
+    .replace(/[^\p{L}\p{N}_-]/gu, '')
+  if (!base || !isValidVariableName(base)) return ''
+  if (!taken(base)) return base
+  for (let i = 2; i < 100; i++) if (!taken(`${base}${i}`)) return `${base}${i}`
+  return ''
+}
+
+/** Il testo della variabile e il richiamo: i campi diventano parametri con lo stesso nome */
+export function textVariableCall(
+  name: string,
+  text: string,
+  fields: string[]
+): { params: string[]; call: string } {
+  const params = fields.filter((f) =>
+    new RegExp(`(?<!\\\\)\\{${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\|[^}]*)?\\}`).test(text)
+  )
+  const args = params.map((p) => `${p}={${p}}`)
+  return { params, call: args.length ? `{${name}:${args.join(':')}}` : `{${name}}` }
 }

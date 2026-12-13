@@ -4,9 +4,11 @@ import {
   attrValue,
   cardLines,
   linesText,
+  nameFromImage,
   nextPrefix,
   prefixInfo,
   refOf,
+  textVariableCall,
   withAttr,
   withStyle
 } from '../cardInlineEdit'
@@ -93,5 +95,27 @@ describe('refOf', () => {
     expect(refOf('{pesca:quante=2}')).toEqual({ name: 'pesca', rest: ':quante=2' })
     expect(refOf('{moneta*2}')).toEqual({ name: 'moneta', rest: '*2' })
     expect(refOf('![](x.png)')).toBeNull()
+  })
+})
+
+describe('creare dal pannello', () => {
+  it("ricava il nome di una nuova icona dall'immagine", () => {
+    const taken = (n: string): boolean => n === 'spada'
+    expect(nameFromImage('icons/Spada lunga.png', taken)).toBe('Spada_lunga')
+    expect(nameFromImage('spada.svg', taken)).toBe('spada2')
+    expect(nameFromImage('12.png', taken)).toBe('')
+  })
+
+  it('i campi del testo scelto diventano parametri del richiamo', () => {
+    expect(
+      textVariableCall('colpo', 'Colpisce con {forza} e {forza|un dado|dadi}', ['forza', 'nome'])
+    ).toEqual({
+      params: ['forza'],
+      call: '{colpo:forza={forza}}'
+    })
+    expect(textVariableCall('t', '**Pesca** \\{forza}', ['forza'])).toEqual({
+      params: [],
+      call: '{t}'
+    })
   })
 })

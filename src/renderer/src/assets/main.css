@@ -14994,3 +14994,143 @@ span.page-edit {
 .set-write .write-code {
   min-height: 150px;
 }
+
+/* creare sul posto dal pannello di scrittura: nuova icona, variabile, stile */
+.write-create {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.write-create h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.write-create-body {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.write-create-preview {
+  flex: 0 0 150px;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font-size: 22px;
+}
+
+.write-create-preview.text {
+  flex-basis: 220px;
+  font-size: 15px;
+  justify-content: flex-start;
+}
+
+.write-create-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.write-create-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.write-create-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.write-create-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.write-create-name {
+  width: 220px;
+}
+
+.write-create-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.write-dots,
+.write-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.write-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.write-dot.none {
+  position: relative;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* «nessun colore»: il pallino bianco barrato */
+.write-dot.none::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 2px;
+  background: #c0392b;
+  transform: rotate(-45deg);
+}
+
+.write-dot.on,
+.write-shape.on,
+.write-size.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.write-dot-more {
+  padding: 2px 8px;
+}
+
+.write-shape,
+.write-size {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.write-create-preview > .muted {
+  font-size: 13px;
+  text-align: center;
+}

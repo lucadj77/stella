@@ -21,12 +21,20 @@ export interface WritingApi {
   span(change: (current: string | null) => string | null): void
   /** Gli attributi della porzione dove sta il cursore, o null */
   spanAttrs(): string | null
+  /** Il testo della porzione dove sta il cursore */
+  spanText(): string
+  /** Grassetto e corsivo che coprono tutta la porzione dove sta il cursore */
+  spanMarks(): { bold: boolean; italic: boolean }
+  /** Dà uno stile alla porzione dove sta il cursore e ne toglie grassetto e corsivo */
+  styleSpan(attrs: string): void
   /** Inserisce un gettone al cursore e lo restituisce */
   atom(raw: string): HTMLElement | null
   /** Cambia un gettone (null lo toglie) */
   replaceAtom(el: HTMLElement, raw: string | null): void
   /** Il testo scelto, senza markup */
   selected(): string
+  /** Il testo scelto con il suo markup, senza l'inizio delle righe */
+  selectedMarkup(): string
   focus(): void
 }
 
@@ -271,6 +279,15 @@ export default function WritingEditor({
     sel?.addRange(r)
   }
 
+  /** La porzione con attributi dove sta il cursore */
+  const spanHost = (): HTMLElement | null => {
+    const node = range()?.commonAncestorContainer
+    const host = (node instanceof HTMLElement ? node : node?.parentElement)?.closest<HTMLElement>(
+      '[data-attrs]'
+    )
+    return host && root.current?.contains(host) ? host : null
+  }
+
   useImperativeHandle(ref, () => ({
     mark(m) {
       if (!range()) return
@@ -324,6 +341,31 @@ export default function WritingEditor({
       )
       return host && root.current?.contains(host) ? (host.dataset.attrs ?? null) : null
     },
+    spanMarks() {
+      const host = spanHost()
+      const text = host?.textContent?.trim() ?? ''
+      const covers = (sel: string): boolean =>
+        !!text &&
+        [...(host?.querySelectorAll(sel) ?? [])]
+          .map((e) => e.textContent)
+          .join('')
+          .trim() === text
+      return { bold: covers('b, strong'), italic: covers('i, em') }
+    },
+    styleSpan(attrs) {
+      const host = spanHost()
+      if (!host) return
+      host.querySelectorAll('b, strong, i, em').forEach((e) => e.replaceWith(...e.childNodes))
+      host.dataset.attrs = attrs
+      host.title = `{${attrs}}`
+      host.removeAttribute('style')
+      const st = look.current.spanLook?.(attrs)
+      if (st) Object.assign(host.style, st)
+      emit()
+    },
+    spanText() {
+      return spanHost()?.textContent ?? ''
+    },
     atom(raw) {
       const el = root.current
       if (!el) return null
@@ -376,6 +418,24 @@ export default function WritingEditor({
     },
     selected() {
       return range()?.toString() ?? ''
+    },
+    selectedMarkup() {
+      const r = range()
+      if (!r || r.collapsed) return ''
+      // tutto il testo di un grassetto o di una porzione con stile: si prende anche la formattazione
+      const text = r.toString()
+      let host: Node | null = null
+      for (
+        let n: Node | null = r.commonAncestorContainer;
+        n &&
+        n !== root.current &&
+        !(n instanceof HTMLElement && n.classList.contains('write-line'));
+        n = n.parentNode
+      )
+        if (n instanceof HTMLElement && n.textContent === text) host = n
+      const box = document.createElement('div')
+      box.appendChild(host ? host.cloneNode(true) : r.cloneContents())
+      return linesText(readLines(box).map((l) => ({ ...l, prefix: '', suffix: '' }))).trim()
     },
     focus() {
       const el = root.current
