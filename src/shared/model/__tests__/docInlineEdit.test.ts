@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { documentItems } from '../docBlocks'
-import { editParts, escapeText, markupTree, replacePart, treeMarkup } from '../docInlineEdit'
+import {
+  editParts,
+  escapeText,
+  finishPart,
+  markupTree,
+  neighborPart,
+  removeAndBack,
+  replacePart,
+  splitPart,
+  treeMarkup
+} from '../docInlineEdit'
 import { parseDocument } from '../document'
 import { plainText } from '../markup'
 
@@ -97,6 +107,59 @@ describe('parti da scrivere di un blocco', () => {
     expect(next.text).toBe(src.replace('Primo\nsecondo  \nterzo', 'Primo secondo<br>terzo!'))
     expect(parseDocument(next.text).map((b) => b.kind)).toEqual(
       parseDocument(src).map((b) => b.kind)
+    )
+  })
+})
+
+describe('fine della scrittura sulla pagina', () => {
+  const src = '# Titolo\n\nUno due\n\n- a\n- b\n\nFine'
+  const items = documentItems(src)
+
+  it('Invio divide il paragrafo', () => {
+    const r = splitPart(src, { from: items[1].from, part: 0 }, 'Uno', 'due', 'Nuovo')
+    expect(r.text).toBe('# Titolo\n\nUno\n\ndue\n\n- a\n- b\n\nFine')
+    expect(r.next).toMatchObject({ from: r.text.indexOf('due'), caret: 'start', fresh: false })
+  })
+
+  it('Invio in fondo aggiunge un paragrafo di prova, che va via se non si scrive', () => {
+    const r = splitPart(src, { from: items[0].from, part: 0 }, 'Titolo', '', 'Nuovo')
+    expect(r.text).toBe('# Titolo\n\nNuovo\n\nUno due\n\n- a\n- b\n\nFine')
+    expect(r.next).toMatchObject({ caret: 'all', fresh: true })
+    expect(finishPart(r.text, r.next!, null)).toBe(src)
+  })
+
+  it("Invio in un elenco aggiunge una voce; su una voce vuota chiude l'elenco", () => {
+    const list = items[2]
+    const r = splitPart(src, { from: list.from, part: 1 }, 'b', '', 'voce')
+    expect(r.text).toContain('- a\n- b\n- voce\n\nFine')
+    expect(r.next).toMatchObject({ from: list.from, part: 2, fresh: true })
+    const end = splitPart(r.text, r.next!, '', '', 'Testo')
+    expect(end.text).toContain('- a\n- b\n\nTesto\n\nFine')
+  })
+
+  it('cancellare una parte vuota torna al testo sopra', () => {
+    const r = removeAndBack(src, { from: items[2].from, part: 1 })
+    expect(r.text).toContain('- a\n\nFine')
+    expect(r.next).toMatchObject({ from: items[2].from, part: 0, caret: 'end' })
+    const p = removeAndBack(src, { from: items[1].from, part: 0 })
+    expect(p.text).toBe('# Titolo\n\n- a\n- b\n\nFine')
+    expect(p.next).toMatchObject({ from: 0, part: 0 })
+  })
+
+  it('su e giù tra i testi', () => {
+    expect(neighborPart(src, { from: items[2].from, part: 0 }, -1)).toMatchObject({
+      from: items[1].from,
+      caret: 'end'
+    })
+    expect(neighborPart(src, { from: items[2].from, part: 0 }, 1)).toMatchObject({
+      from: items[2].from,
+      part: 1
+    })
+  })
+
+  it('un testo svuotato toglie il blocco', () => {
+    expect(finishPart(src, { from: items[1].from, part: 0 }, '  ')).toBe(
+      '# Titolo\n\n- a\n- b\n\nFine'
     )
   })
 })
