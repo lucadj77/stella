@@ -466,6 +466,8 @@ export function WriteField({
         .join(' ')
       if (label) line.dataset.label = label
       if (info.block) line.dataset.block = info.block
+      const st = info.attrs ? spanLook(info.attrs) : null
+      if (st) Object.assign(line.style, st)
       fill(line, l.nodes, atomHtml, spanLook)
       if (!line.childNodes.length) line.appendChild(document.createElement('br'))
       el.appendChild(line)

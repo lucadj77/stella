@@ -73,6 +73,7 @@ function setPrefix(el: HTMLElement, prefix: string): void {
   if (info.block) el.dataset.block = info.block
   else delete el.dataset.block
   el.title = prefix.trim()
+  if (!info.attrs) el.removeAttribute('style')
   const words = info.attrs.split(/\s+/)
   el.style.textAlign = ['center', 'right', 'justify'].find((a) => words.includes(a)) ?? ''
   if (info.block === 'rule') el.contentEditable = 'false'
@@ -135,6 +136,10 @@ export default function WritingEditor({
     el.replaceChildren()
     for (const l of cardLines(text)) {
       const line = lineNode(document, l.prefix, l.suffix)
+      // lo stile del paragrafo ({.flavor}) si vede sulla riga, come sulla carta
+      const attrs = prefixInfo(l.prefix).attrs
+      const st = attrs ? look.current.spanLook?.(attrs) : null
+      if (st) Object.assign(line.style, st)
       fill(line, l.nodes, look.current.atomHtml, look.current.spanLook)
       if (!line.childNodes.length && l.prefix !== '---')
         line.appendChild(document.createElement('br'))
