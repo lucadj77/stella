@@ -1,13 +1,15 @@
 import type { Sheet } from '../project'
 import { splitLanguage } from './language'
 import type { Template } from './template'
-import type { Variables } from './variables'
+import { argumentSegments, type Variables } from './variables'
 import { walkLayers } from './normalize'
 
 // Rinomina di una variabile o di uno stile in tutti i punti che li richiamano: testi con markup,
 // proprietà dei livelli, formule, celle dei fogli, altre variabili e stili. Funzioni pure.
 
 export type RefKind = 'variable' | 'style'
+/** 'parameter': from e to sono `variabile:parametro`, e cambiano i richiami {scambia:dai=3} */
+export type RenameKind = RefKind | 'parameter'
 
 /** Attributi del markup il cui valore può essere una variabile colore o immagine */
 const VALUE_KEYS = new Set([
@@ -27,7 +29,7 @@ const PLAIN_KEYS = new Set(['color', 'fill', 'tint', 'src', 'options'])
 /** Il contenuto di una coppia di graffe: `spada*3 tint=red`, `.flavor center`, `color=rosso` */
 function renameInBraces(
   inner: string,
-  kind: RefKind,
+  kind: RenameKind,
   from: string,
   to: string,
   leadingName = true
@@ -62,8 +64,33 @@ function renameInBraces(
     .join('')
 }
 
+/** Un richiamo {scambia:…}: nome, poi i parametri che possono contenere una coppia di graffe */
+const CALL = /(?<!\\)\{([^{}:*\s]+):((?:[^{}]|\{[^{}]*\})*)\}/g
+
+/** {scambia:dai=3:ricevi=1} → {scambia:offri=3:ricevi=1}: il nome di un argomento */
+function renameArgument(text: string, from: string, to: string): string {
+  const colon = from.indexOf(':')
+  const variable = from.slice(0, colon)
+  const was = from.slice(colon + 1)
+  const now = to.slice(to.indexOf(':') + 1)
+  if (!text.includes(was)) return text
+  return text.replace(CALL, (all, name: string, rest: string) => {
+    if (name !== variable) return all
+    // gli argomenti come li divide il richiamo (: ; o uno spazio prima di was=), dal fondo
+    let out = rest
+    for (const seg of argumentSegments(rest, [was]).reverse()) {
+      const m = seg.text.match(/^(\s*)([\p{L}\p{N}_-]+)(\s*=)/u)
+      if (!m || m[2] !== was) continue
+      const at = seg.from + m[1].length
+      out = out.slice(0, at) + now + out.slice(at + was.length)
+    }
+    return `{${name}:${out}}`
+  })
+}
+
 /** Rinomina i riferimenti dentro un testo con markup o una formula; `\{` resta letterale */
-export function renameInText(text: string, kind: RefKind, from: string, to: string): string {
+export function renameInText(text: string, kind: RenameKind, from: string, to: string): string {
+  if (kind === 'parameter') return renameArgument(text, from, to)
   if (!text.includes(from)) return text
   // {raccogli:{forza}}: le graffe dei parametri nascondono quelle esterne all'espressione sotto
   if (kind !== 'style')
@@ -76,13 +103,19 @@ export function renameInText(text: string, kind: RefKind, from: string, to: stri
 }
 
 /** Un valore: per le proprietà colore e immagine vale anche il nome scritto senza graffe */
-function renameValue(v: string, plain: boolean, kind: RefKind, from: string, to: string): string {
+function renameValue(
+  v: string,
+  plain: boolean,
+  kind: RenameKind,
+  from: string,
+  to: string
+): string {
   if (plain && kind === 'variable' && v.trim() === from) return v.replace(from, to)
   return renameInText(v, kind, from, to)
 }
 
 /** Copia profonda di un oggetto con le stringhe rinominate; la chiave dice se il valore è "semplice" */
-function renameDeep<T>(o: T, kind: RefKind, from: string, to: string, key = ''): T {
+function renameDeep<T>(o: T, kind: RenameKind, from: string, to: string, key = ''): T {
   if (typeof o === 'string') {
     if (key === 'style') return (kind === 'style' && o === from ? to : o) as T
     if (key === 'name' || key === 'id' || key === 'type') return o
@@ -114,7 +147,12 @@ function renameDeep<T>(o: T, kind: RefKind, from: string, to: string, key = ''):
 const fieldNames = (t: Template): Set<string> =>
   new Set(walkLayers([...t.front, ...t.back]).map((l) => l.name))
 
-export function renameInTemplate(t: Template, kind: RefKind, from: string, to: string): Template {
+export function renameInTemplate(
+  t: Template,
+  kind: RenameKind,
+  from: string,
+  to: string
+): Template {
   if (kind === 'variable' && fieldNames(t).has(from)) return t
   const front = renameDeep(t.front, kind, from, to)
   const back = renameDeep(t.back, kind, from, to)
@@ -128,7 +166,7 @@ export function renameInTemplate(t: Template, kind: RefKind, from: string, to: s
 export function renameInSheet(
   s: Sheet,
   t: Template | null,
-  kind: RefKind,
+  kind: RenameKind,
   from: string,
   to: string
 ): Sheet {
@@ -169,13 +207,20 @@ export function renameInSheet(
 export function renameInDefinitions(
   variables: Variables,
   styles: Record<string, string>,
-  kind: RefKind,
+  kind: RenameKind,
   from: string,
   to: string
 ): { variables: Variables; styles: Record<string, string> } {
   const vars = Object.fromEntries(
     Object.entries(variables).map(([k, v]) => {
-      if (v.type === 'text') return [k, { ...v, text: renameInText(v.text, kind, from, to) }]
+      if (v.type === 'text') {
+        const texts = v.texts
+          ? Object.fromEntries(
+              Object.entries(v.texts).map(([l, x]) => [l, renameInText(x, kind, from, to)])
+            )
+          : undefined
+        return [k, { ...v, text: renameInText(v.text, kind, from, to), ...(texts && { texts }) }]
+      }
       if (v.type === 'value') return [k, { ...v, value: renameInText(v.value, kind, from, to) }]
       if (v.type === 'color')
         return [k, { ...v, color: renameValue(v.color, true, kind, from, to) }]
@@ -195,7 +240,10 @@ export function renameInDefinitions(
   return {
     variables: vars,
     styles: Object.fromEntries(
-      Object.entries(styles).map(([k, def]) => [k, renameInBraces(def, kind, from, to, false)])
+      Object.entries(styles).map(([k, def]) => [
+        k,
+        kind === 'parameter' ? def : renameInBraces(def, kind, from, to, false)
+      ])
     )
   }
 }

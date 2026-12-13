@@ -29,7 +29,8 @@ export function Dialog({
   onClose,
   className,
   guide,
-  videos
+  videos,
+  docked
 }: {
   title: string
   children: React.ReactNode
@@ -40,6 +41,8 @@ export function Dialog({
   guide?: GuideSection
   /** Schermate dei video tutorial aperti dall'icona play accanto al titolo */
   videos?: VideoSpot | readonly VideoSpot[]
+  /** Attaccata al lato sinistro, alta quanto l'app: il resto (l'anteprima) resta visibile */
+  docked?: boolean
 }): React.JSX.Element {
   const { t, lang } = useI18n()
   // F1 dentro una finestra mostra prima i suoi video
@@ -54,7 +57,7 @@ export function Dialog({
     // niente chiusura con un clic fuori: un clic sbagliato farebbe perdere quello che si sta
     // scrivendo; si chiude con la X, con Esc o con i tasti
     <div
-      className={'dialog-backdrop' + (className ? ' ' + className : '')}
+      className={'dialog-backdrop' + (docked ? ' docked' : '') + (className ? ' ' + className : '')}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
         // una finestra aperta sopra un'altra si chiude da sola

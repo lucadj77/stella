@@ -1,8 +1,11 @@
+import WritingPanel from '../components/WritingPanel'
+import { WriteLayerContext } from '../components/writing'
+import type { TextLayer } from '../../../shared/model/template'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useBindContext } from '../render/assets'
 import { bindCard, rowToCard } from '../../../shared/model/bind'
 import { projectSystem, systemOfSet, type ProjectMeta } from '../../../shared/model/system'
-import { findLayer, findParent, resizeTemplate } from '../../../shared/model/edit'
+import { findLayer, findParent, patchLayer, resizeTemplate } from '../../../shared/model/edit'
 import { useLayerNames } from './layerNames'
 import type { LoadedSet } from '../../../shared/project'
 import {
@@ -106,6 +109,8 @@ export default function TemplateEditor({
   // un livello immagine nuovo nasce dalla scelta dell'immagine
   const [pickingImage, setPickingImage] = useState(false)
   const [dropping, setDropping] = useState(false)
+  /** Il livello di testo aperto nel pannello di scrittura, sotto la tela */
+  const [writing, setWriting] = useState<{ id: string; fields: string[] } | null>(null)
   const [preview, setPreview] = useState<{ set: number; row: number } | null>(initialPreview)
   // la scelta di Dati resta al template: riaprendolo si rivede la stessa carta
   const previewChanged = useRef(onPreviewChange)
@@ -193,7 +198,7 @@ export default function TemplateEditor({
     // ⌘S lo gestisce l'app: salva tutto
     if (mod && k === 's') return
     const target = e.target as HTMLElement
-    if (target.closest('input, textarea, select, [role="dialog"]')) return
+    if (target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
     const layers = state.template[state.side]
     // ⌘Z e ⌘Y li gestisce l'app: la cronologia è una sola per tutto il progetto
     if (mod && (k === 'z' || k === 'y')) return
@@ -379,22 +384,50 @@ export default function TemplateEditor({
       base={base}
     />
   )
-  const propsPanel = (
-    <DisplayContext.Provider value={displayInfo}>
-      <PropertiesPanel
-        width={propsShown}
-        state={state}
-        dispatch={dispatch}
-        cmd={cmd}
-        sheets={sets.flatMap((s) =>
-          s.data ? [{ set: s.name, headers: s.data.headers, rows: s.data.rows }] : []
-        )}
-        onResize={(w, h, patch) => setResizing([w, h, patch])}
-        side={propsSide}
-        onToggleSide={togglePropsSide}
-        base={base}
+  // il pannello di scrittura: il testo del livello formattato, sotto la tela che resta visibile
+  const writingSide = writing
+    ? findLayer(state.template.front, writing.id)
+      ? 'front'
+      : findLayer(state.template.back, writing.id)
+        ? 'back'
+        : null
+    : null
+  const writingLayer =
+    writing && writingSide ? findLayer(state.template[writingSide], writing.id) : null
+  const writingPanel =
+    writing && writingSide && writingLayer?.type === 'text' ? (
+      <WritingPanel
+        title={t('write.layerTitle', { layer: writingLayer.name })}
+        value={(writingLayer as TextLayer).text}
+        fields={writing.fields}
+        onChange={(text) =>
+          dispatch({
+            type: 'change',
+            template: patchLayer(state.template, writingSide, writing.id, { text }),
+            key: `${writing.id}.text`
+          })
+        }
+        onClose={() => setWriting(null)}
       />
-    </DisplayContext.Provider>
+    ) : null
+  const propsPanel = (
+    <WriteLayerContext.Provider value={(id, fields) => setWriting({ id, fields })}>
+      <DisplayContext.Provider value={displayInfo}>
+        <PropertiesPanel
+          width={propsShown}
+          state={state}
+          dispatch={dispatch}
+          cmd={cmd}
+          sheets={sets.flatMap((s) =>
+            s.data ? [{ set: s.name, headers: s.data.headers, rows: s.data.rows }] : []
+          )}
+          onResize={(w, h, patch) => setResizing([w, h, patch])}
+          side={propsSide}
+          onToggleSide={togglePropsSide}
+          base={base}
+        />
+      </DisplayContext.Provider>
+    </WriteLayerContext.Provider>
   )
   const panels = [
     {
@@ -546,6 +579,7 @@ export default function TemplateEditor({
           }}
         >
           <Canvas state={state} display={display.template} dispatch={dispatch} />
+          {writingPanel && <div className="editor-write">{writingPanel}</div>}
           {mirroredBack && (
             <div className="canvas-problems standee-note">
               <div>{t(sameBack ? 'editor.tokenBack' : 'editor.standeeBack')}</div>

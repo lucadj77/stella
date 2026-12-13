@@ -1,12 +1,27 @@
 import { NAMED_COLORS } from './colors'
-import { IMAGE_ATTRIBUTES, hasParameters, type Variables } from './variables'
+import {
+  IMAGE_ATTRIBUTES,
+  argumentSegments,
+  hasParameters,
+  parameterNames,
+  type Variables
+} from './variables'
 import { SYSTEM_VARIABLES } from './system'
 import { ATTRIBUTES, BUILTIN_SHAPES, BUILTIN_STYLES, type AttributeName } from './markup'
 
 // Aiuto alla scrittura del markup (docs/specifica.md, 2.1): cosa proporre dove si trova il cursore.
 
 export type SuggestionKind =
-  'attribute' | 'style' | 'color' | 'shape' | 'image' | 'field' | 'value' | 'variable' | 'system'
+  | 'attribute'
+  | 'style'
+  | 'color'
+  | 'shape'
+  | 'image'
+  | 'field'
+  | 'value'
+  | 'variable'
+  | 'system'
+  | 'parameter'
 
 export interface Suggestion {
   kind: SuggestionKind
@@ -94,6 +109,9 @@ export function suggestAt(text: string, pos: number, ctx: HelpContext): Suggesti
   const token = text.slice(from, pos)
 
   if (!isAttr && !atLineStart) return refs(text, open, pos, end, ctx)
+  // {scambia:dai=1:… anche a inizio riga: il nome e i due punti dicono che è un richiamo
+  if (!isAttr && /^[^\s:=.]+:/.test(text.slice(open + 1, pos)))
+    return refs(text, open, pos, end, ctx)
   if (
     atLineStart &&
     !isAttr &&
@@ -126,6 +144,25 @@ function refs(
   const typed = text.slice(open + 1, pos)
   // dopo il nome: attributi dell'immagine, {spada tint=red}
   const space = typed.search(/\s/)
+  // {scambia:dai=3:ri…}, {scambia:dai=3; ri…}, {scambia:dai=3 ri…}: dopo i due punti, i
+  // parametri con nome non ancora scritti
+  const colon = typed.indexOf(':')
+  if (colon > 0 && (space < 0 || colon < space)) {
+    const params = parameterNames(ctx.variables?.[typed.slice(0, colon)])
+    const args = typed.slice(colon + 1)
+    const cut = Math.max(args.lastIndexOf(':'), args.lastIndexOf(';'), args.search(/\s\S*$/))
+    const part = args.slice(cut + 1)
+    const afterSpace = cut >= 0 && /\s/.test(args[cut])
+    if (!params.length || part.includes('=') || (afterSpace && !part))
+      return { from: pos, to: pos, items: [] }
+    const used = new Set(
+      argumentSegments(args.slice(0, cut + 1), params).map((a) => a.text.split('=')[0].trim())
+    )
+    const items = params
+      .filter((n) => !used.has(n))
+      .map((n): Suggestion => ({ kind: 'parameter', label: `${n}=`, insert: `${n}=` }))
+    return { from: pos - part.length, to: end, items: rank(items, part) }
+  }
   if (space > 0) return imageAttributes(text, open + 1 + space, pos, end, ctx)
   const star = typed.indexOf('*')
   // dopo l'asterisco: il numero di ripetizioni, anche da un campo
@@ -146,8 +183,14 @@ function refs(
   // una variabile di testo con {1}, {2} chiede i parametri: si scrive {raccogli:2}
   const varItems = unique(vars).map((n): Suggestion => {
     const v = ctx.variables?.[n]
-    return v?.type === 'text' && hasParameters(v.text)
-      ? { kind: 'variable', label: `${n}:…`, insert: `${n}:` }
+    const names = parameterNames(v)
+    return v?.type === 'text' && hasParameters(v.text, names)
+      ? {
+          kind: 'variable',
+          label: names.length ? `${n}:${names.map((p) => `${p}=…`).join(':')}` : `${n}:…`,
+          insert: `${n}:`,
+          more: names.length > 0
+        }
       : { kind: 'variable', label: n, insert: n + close }
   })
   // le variabili di sistema solo dopo il primo carattere: altrimenti coprono campi e variabili
