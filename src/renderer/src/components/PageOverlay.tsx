@@ -36,6 +36,33 @@ interface Props {
   onMove(item: DocItem, at: number): void
   /** Nuova larghezza in mm di un'immagine o di un componente di una riga */
   onResize(item: DocItem, image: number, width: number): void
+  /** Nuova larghezza in percentuale della riga di un riquadro, una tabella, un'anatomia o uno schema */
+  onResizeBlock(item: DocItem, percent: number): void
+}
+
+/** Gli elementi che si allargano trascinando il bordo destro */
+const WIDE = new Set<DocItem['kind']>(['box', 'table', 'anatomy', 'setup'])
+
+/** Il disegno di un blocco che si allarga, dentro il suo contenitore nell'anteprima */
+function wideShape(el: HTMLElement, it: DocItem): HTMLElement {
+  if (it.kind === 'table') return el.querySelector<HTMLElement>('table') ?? el
+  if (it.kind === 'anatomy' || it.kind === 'setup') {
+    const fig = el.querySelector<HTMLElement>('figure')
+    return fig?.querySelector<HTMLElement>('svg') ?? fig ?? el
+  }
+  return el
+}
+
+/** Larghezza della riga (lo spazio per il testo della pagina o del riquadro), in pixel sullo schermo */
+function rowWidth(row: HTMLElement): number {
+  const css = getComputedStyle(row)
+  const scale = row.offsetWidth ? row.getBoundingClientRect().width / row.offsetWidth : 1
+  const pad =
+    parseFloat(css.paddingLeft) +
+    parseFloat(css.paddingRight) +
+    parseFloat(css.borderLeftWidth) +
+    parseFloat(css.borderRightWidth)
+  return (row.offsetWidth - pad) * scale
 }
 
 const key = (it: Pick<DocItem, 'from' | 'kind'>): string =>
@@ -58,7 +85,8 @@ export default function PageOverlay({
   onSelect,
   onAdd,
   onMove,
-  onResize
+  onResize,
+  onResizeBlock
 }: Props): React.JSX.Element | null {
   const { t } = useI18n()
   const [rects, setRects] = useState<Map<string, Rect>>(new Map())
@@ -67,6 +95,8 @@ export default function PageOverlay({
   const [drag, setDrag] = useState<{ item: DocItem; y: number; slot: number } | null>(null)
   const [resize, setResize] = useState<{ width: number; start: Rect } | null>(null)
   const [imageRect, setImageRect] = useState<Rect | null>(null)
+  const [wide, setWide] = useState<{ rect: Rect; row: number } | null>(null)
+  const [widen, setWiden] = useState<number | null>(null)
   const [tick, setTick] = useState(0)
 
   const relative = (r: DOMRect): Rect => {
@@ -100,6 +130,17 @@ export default function PageOverlay({
         ? element(sheet, sel)?.querySelectorAll<HTMLElement>('figure[data-from]')[selected.image]
         : undefined
     setImageRect(fig ? relative((fig.firstElementChild ?? fig).getBoundingClientRect()) : null)
+    const el =
+      sel && selected.image === undefined && WIDE.has(sel.kind) ? element(sheet, sel) : null
+    const row = el && (sel!.kind === 'box' ? el.parentElement : el.closest<HTMLElement>('.doc-box'))
+    setWide(
+      el
+        ? {
+            rect: relative(wideShape(el, sel!).getBoundingClientRect()),
+            row: rowWidth(row ?? sheet)
+          }
+        : null
+    )
   }
   useLayoutEffect(() => {
     const frame = requestAnimationFrame(measure)
@@ -264,6 +305,27 @@ export default function PageOverlay({
     handle.addEventListener('pointerup', onUp)
   }
 
+  const startWiden = (e: React.PointerEvent, item: DocItem, r: Rect, row: number): void => {
+    e.preventDefault()
+    e.stopPropagation()
+    const handle = e.currentTarget as HTMLElement
+    handle.setPointerCapture(e.pointerId)
+    const x0 = e.clientX
+    let pct = Math.round((r.width / row) * 100)
+    const onMovePtr = (ev: PointerEvent): void => {
+      pct = Math.max(10, Math.min(100, Math.round(((r.width + ev.clientX - x0) / row) * 100)))
+      setWiden(pct)
+    }
+    const onUp = (): void => {
+      handle.removeEventListener('pointermove', onMovePtr)
+      handle.removeEventListener('pointerup', onUp)
+      setWiden(null)
+      if (Math.abs(pct - (r.width / row) * 100) >= 1) onResizeBlock(item, pct)
+    }
+    handle.addEventListener('pointermove', onMovePtr)
+    handle.addEventListener('pointerup', onUp)
+  }
+
   const lines = drag ? slotLines(drag.item) : []
   const line = drag ? lines[drag.slot] : undefined
 
@@ -334,6 +396,37 @@ export default function PageOverlay({
                 title={t('page.resize')}
                 style={{ left: r.left + w - 7, top: r.top + h - 7 }}
                 onPointerDown={(e) => startResize(e, item, selected.image!, imageRect)}
+              />
+            </>
+          )
+        })()}
+      {wide &&
+        (() => {
+          const item = selKey ? byKey.get(selKey) : undefined
+          if (!item) return null
+          const r = wide.rect
+          const w = widen === null ? r.width : (wide.row * widen) / 100
+          return (
+            <>
+              {widen !== null && (
+                <>
+                  <div
+                    className="page-image-outline"
+                    style={{ left: r.left - 2, top: r.top - 2, width: w + 4, height: r.height + 4 }}
+                  />
+                  <div
+                    className="page-size-label"
+                    style={{ left: r.left, top: r.top + r.height + 6 }}
+                  >
+                    {widen}%
+                  </div>
+                </>
+              )}
+              <div
+                className="page-resize page-resize-side"
+                title={t('page.resizeBlock')}
+                style={{ left: r.left + w - 5, top: r.top + r.height / 2 - 14 }}
+                onPointerDown={(e) => startWiden(e, item, r, wide.row)}
               />
             </>
           )

@@ -33,6 +33,8 @@ interface Props {
   onDuplicate(): void
   onDelete(): void
   onFormat(): void
+  /** L'HTML di un richiamo come lo disegna la pagina: la miniatura nel menu delle icone */
+  atomHtml(raw: string): string
 }
 
 export default function PageToolbar({
@@ -50,7 +52,8 @@ export default function PageToolbar({
   onMove,
   onDuplicate,
   onDelete,
-  onFormat
+  onFormat,
+  atomHtml
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const styles = useContext(StylesContext)
@@ -154,6 +157,12 @@ export default function PageToolbar({
               icons.length
                 ? icons.map((name) => ({
                     label: name,
+                    icon: (
+                      <span
+                        className="page-icon-thumb"
+                        dangerouslySetInnerHTML={{ __html: atomHtml(`{${name}}`) }}
+                      />
+                    ),
                     onClick: () => editor.current?.atom(`{${name}}`)
                   }))
                 : [{ label: t('page.noIcons'), disabled: true, onClick: () => undefined }]

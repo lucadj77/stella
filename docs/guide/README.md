@@ -1167,8 +1167,9 @@ The **Documents** section of the sidebar holds the texts that go with the game: 
 You write directly on the page, as in a word processor:
 
 - **a click on a text** (heading, paragraph, list item, note) puts the cursor there and you type; ⌘B / Ctrl+B, ⌘I / Ctrl+I and ⌘U / Ctrl+U add bold, italic and underline. Enter starts a new paragraph (in a list a new item; Enter on an empty item ends the list), ⇧Enter / Shift+Enter breaks the line in the same paragraph, Esc or a click outside finishes. Icons and variables stay as chips that do not break;
-- **a click on a component, an image, a table, a box, an anatomy or a table setup** selects it: an outline appears and the bar above the page shows what you can do. **Edit…**, or a double click, opens its window; for images and components ◧ ▣ ◨ align them and the bottom right corner drags to change their width;
+- **a click on a component, an image, a table, a box, an anatomy or a table setup** selects it: an outline appears and the bar above the page shows what you can do. **Edit…**, or a double click, opens its window; for images and components ◧ ▣ ◨ align them and the bottom right corner drags to change their width in millimeters; boxes, tables, anatomies and table setups have a handle on their right edge that changes their width as a percentage of the line;
 - moving the mouse over a block shows **+** on its left, which adds a block just below, and **⠿**, which drags to move the block: a line shows where it will go;
+- **Icon ▾** shows each icon and variable with its thumbnail;
 - the bar above the page has **+ Add** (heading, paragraph, list, note, line, component, image, table, box, anatomy, table setup), the kind of the selected block (for example from paragraph to heading), ↑ ↓ to move it (also Alt+↑ / Alt+↓), **Duplicate** (⌘D / Ctrl+D) and **Delete** (Delete). While you type it shows **B** _I_ U S, **Style ▾** with the project's styles and **Format…**, and **Icon ▾** with the icons and variables instead.
 
 ⌘Z / Ctrl+Z undoes the changes made on the page too. The file stays the same: Stella rewrites only the block you touched, and a document opened and saved without changes does not change.

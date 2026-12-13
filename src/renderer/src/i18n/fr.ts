@@ -6324,6 +6324,7 @@ export const fr: Record<MessageKey, string> = {
   'page.grip': 'Glisser pour déplacer le bloc ; clic pour le sélectionner',
   'page.gripBox': 'Glisser pour déplacer le cadre avec son contenu ; clic pour le sélectionner',
   'page.resize': 'Glisser pour changer la largeur',
+  'page.resizeBlock': 'Faites glisser pour changer la largeur (pourcentage de la ligne)',
   'page.groupText': 'Texte',
   'page.groupGame': 'Jeu et mise en page',
   'page.heading': 'Titre',

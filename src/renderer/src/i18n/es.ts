@@ -6267,6 +6267,7 @@ export const es: Record<MessageKey, string> = {
   'page.grip': 'Arrastra para mover el bloque; clic para elegirlo',
   'page.gripBox': 'Arrastra para mover el recuadro con su contenido; clic para elegirlo',
   'page.resize': 'Arrastra para cambiar el ancho',
+  'page.resizeBlock': 'Arrastra para cambiar el ancho (porcentaje de la línea)',
   'page.groupText': 'Texto',
   'page.groupGame': 'Juego y maquetación',
   'page.heading': 'Título',

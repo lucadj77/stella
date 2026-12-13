@@ -66,6 +66,7 @@ import {
   moveItem,
   moveItemBy,
   removeItem,
+  setBlockWidth,
   setFenceOption,
   setFigureLayout,
   setFigureOptions,
@@ -733,6 +734,11 @@ export default function DocumentView({
     commit(e.text, item.from)
   }
 
+  const pageResizeBlock = (item: DocItem, percent: number): void => {
+    const e = setBlockWidth(text, item, percent)
+    if (e) commit(e.text, item.from)
+  }
+
   const pageAlign = (a: 'left' | 'center' | 'right'): void => {
     const src = settle()
     const it = pageTarget(src)
@@ -1243,6 +1249,7 @@ export default function DocumentView({
               onMove={pageMove}
               onDuplicate={pageDuplicate}
               onDelete={pageDelete}
+              atomHtml={atomHtml}
               onFormat={() => {
                 const api = pageEditor.current
                 if (!api) return
@@ -1332,6 +1339,7 @@ export default function DocumentView({
                 }
                 onMove={pageDrop}
                 onResize={pageResize}
+                onResizeBlock={pageResizeBlock}
               />
             </div>
           </div>

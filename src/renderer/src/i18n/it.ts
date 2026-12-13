@@ -6230,6 +6230,7 @@ export const it: Record<MessageKey, string> = {
   'page.grip': 'Trascina per spostare il blocco; clic per sceglierlo',
   'page.gripBox': 'Trascina per spostare il riquadro con quello che contiene; clic per sceglierlo',
   'page.resize': 'Trascina per cambiare la larghezza',
+  'page.resizeBlock': 'Trascina per cambiare la larghezza (percentuale della riga)',
   'page.groupText': 'Testo',
   'page.groupGame': 'Gioco e impaginazione',
   'page.heading': 'Titolo',

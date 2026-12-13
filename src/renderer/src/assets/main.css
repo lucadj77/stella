@@ -14617,6 +14617,29 @@ select.fill-mode {
   touch-action: none;
 }
 
+.menu-icon:has(.page-icon-thumb) {
+  width: auto;
+  color: inherit;
+}
+
+.page-icon-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  max-width: 7em;
+  height: 1.8em;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 1.1em;
+}
+
+.page-resize-side {
+  width: 10px;
+  height: 28px;
+  cursor: ew-resize;
+}
+
 .page-size-label {
   position: absolute;
   padding: 1px 6px;

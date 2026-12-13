@@ -6318,6 +6318,7 @@ export const de: Record<MessageKey, string> = {
   'page.grip': 'Ziehen, um den Block zu verschieben; Klick, um ihn auszuwählen',
   'page.gripBox': 'Ziehen, um den Rahmen mit Inhalt zu verschieben; Klick, um ihn auszuwählen',
   'page.resize': 'Ziehen, um die Breite zu ändern',
+  'page.resizeBlock': 'Ziehen, um die Breite zu ändern (Prozent der Zeile)',
   'page.groupText': 'Text',
   'page.groupGame': 'Spiel und Layout',
   'page.heading': 'Überschrift',

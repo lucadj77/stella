@@ -25,7 +25,7 @@ export default function DocumentProperties({
 }): React.JSX.Element {
   const { t } = useI18n()
   const entries = documentProperties(text)
-  const [open, setOpen] = useState(entries.length > 0)
+  const [open, setOpen] = useState(false)
   /** La proprietà che si sta aggiungendo: entra nel testo quando ha un nome valido */
   const [draft, setDraft] = useState<{ key: string; value: string } | null>(null)
 

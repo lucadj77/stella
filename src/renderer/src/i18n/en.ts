@@ -6159,6 +6159,7 @@ export const en = {
   'page.grip': 'Drag to move the block; click to select it',
   'page.gripBox': 'Drag to move the box with its content; click to select it',
   'page.resize': 'Drag to change the width',
+  'page.resizeBlock': 'Drag to change the width (percentage of the line)',
   'page.groupText': 'Text',
   'page.groupGame': 'Game and layout',
   'page.heading': 'Heading',

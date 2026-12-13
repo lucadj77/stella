@@ -296,3 +296,43 @@ export function setFenceOption(
     to: item.from + next.length
   }
 }
+
+/** Scrive `width=N%` in una riga di commento (`<!-- box … -->` o `<!-- table … -->`); null la toglie */
+function commentWidth(line: string, value: string | null): string {
+  const re = /\s+width=\S+/i
+  if (re.test(line)) return line.replace(re, value === null ? '' : ` width=${value}`)
+  if (value === null) return line
+  return line.replace(/\s*-->\s*$/, ` width=${value} -->`)
+}
+
+/**
+ * Larghezza di un riquadro, una tabella, un'anatomia o uno schema del tavolo, in percentuale della
+ * riga (da 10 a 100; 100 toglie la larghezza). Si riscrive solo la riga che la porta.
+ */
+export function setBlockWidth(src: string, item: DocItem, percent: number): DocEdit | null {
+  const pct = Math.max(10, Math.min(100, Math.round(percent)))
+  const value = pct >= 100 ? null : `${pct}%`
+  if (item.kind === 'anatomy' || item.kind === 'setup')
+    return setFenceOption(src, item, 'width', value)
+  const replaceLine = (from: number, to: number, line: string): DocEdit => {
+    const text = src.slice(0, from) + line + src.slice(to)
+    return { text, from: item.from, to: item.to + line.length - (to - from) }
+  }
+  if (item.kind === 'box' && item.box) {
+    const { from, headTo } = item.box
+    return replaceLine(from, headTo, commentWidth(src.slice(from, headTo), value))
+  }
+  if (item.kind === 'table') {
+    const start = src.lastIndexOf('\n', item.to - 1) + 1
+    const last = src.slice(start, item.to)
+    if (/^\s*<!--\s*table\b/i.test(last)) {
+      const next = commentWidth(last, value)
+      // una riga dell'aspetto rimasta vuota si toglie, con il suo a capo
+      if (/^\s*<!--\s*table\s*-->\s*$/i.test(next)) return replaceLine(start - 1, item.to, '')
+      return replaceLine(start, item.to, next)
+    }
+    if (value === null) return null
+    return replaceLine(item.to, item.to, `\n<!-- table width=${value} -->`)
+  }
+  return null
+}

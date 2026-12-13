@@ -7,11 +7,13 @@ import {
   moveItem,
   moveItemBy,
   removeItem,
+  setBlockWidth,
   setFenceOption,
   setFigureLayout,
   setFigureOptions,
   withSourceOptions
 } from '../docBlocks'
+import type { DocItem } from '../docBlocks'
 
 const doc = [
   '---',
@@ -183,5 +185,30 @@ describe('opzioni delle immagini', () => {
     const right = setFenceOption(on, documentItems(on)[1], 'wrap', 'right').text
     expect(right).toContain('wrap: right')
     expect(setFenceOption(right, documentItems(right)[1], 'wrap', null).text).toBe(src)
+  })
+})
+
+describe('setBlockWidth', () => {
+  const find = (src: string, kind: string): DocItem =>
+    documentItems(src).find((i) => i.kind === kind)!
+  it('writes the width of a table, a box and an anatomy', () => {
+    const table = 'Intro\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nEnd\n'
+    const t1 = setBlockWidth(table, find(table, 'table'), 60)!.text
+    expect(t1).toBe('Intro\n\n| a | b |\n|---|---|\n| 1 | 2 |\n<!-- table width=60% -->\n\nEnd\n')
+    const t2 = setBlockWidth(t1, find(t1, 'table'), 75)!.text
+    expect(t2).toContain('<!-- table width=75% -->')
+    expect(setBlockWidth(t2, find(t2, 'table'), 100)!.text).toBe(table)
+    const styled = table.replace('| 1 | 2 |\n', '| 1 | 2 |\n<!-- table lines=rows -->\n')
+    expect(setBlockWidth(styled, find(styled, 'table'), 50)!.text).toContain(
+      '<!-- table lines=rows width=50% -->'
+    )
+    const box = '<!-- box fill=#fff -->\n\nIn\n\n<!-- /box -->\n'
+    const b1 = setBlockWidth(box, find(box, 'box'), 40)!.text
+    expect(b1.split('\n')[0]).toBe('<!-- box fill=#fff width=40% -->')
+    expect(setBlockWidth(b1, find(b1, 'box'), 100)!.text).toBe(box)
+    const an = '```anatomy\ncard: Set/1\n```\n'
+    expect(setBlockWidth(an, find(an, 'anatomy'), 55)!.text).toBe(
+      '```anatomy\nwidth: 55%\ncard: Set/1\n```\n'
+    )
   })
 })
