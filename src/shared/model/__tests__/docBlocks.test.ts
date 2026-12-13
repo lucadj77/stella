@@ -50,7 +50,15 @@ const slice = (src: string, k: number): string => {
 
 describe('blocchi della pagina', () => {
   it('elenca blocchi e riquadri con le loro righe', () => {
-    expect(kinds(doc)).toEqual(['heading', 'paragraph', 'box', 'list', 'table', 'figure', 'paragraph'])
+    expect(kinds(doc)).toEqual([
+      'heading',
+      'paragraph',
+      'box',
+      'list',
+      'table',
+      'figure',
+      'paragraph'
+    ])
     expect(slice(doc, 1)).toBe('Primo paragrafo\nche continua.')
     expect(slice(doc, 3)).toBe('- uno\n- due')
     expect(slice(doc, 4)).toBe('| a | b |\n|---|---|\n| 1 | 2 |\n<!-- table width=50% -->')
@@ -85,11 +93,19 @@ describe('blocchi della pagina', () => {
     expect(out).toContain('# Titolo\n\n# Titolo\n\nPrimo')
   })
 
-  it("sposta un blocco in un altro punto, anche dentro un riquadro e fuori", () => {
+  it('sposta un blocco in un altro punto, anche dentro un riquadro e fuori', () => {
     const items = documentItems(doc)
     const last = items[6]
     const intoBox = moveItem(doc, last, items[3].from).text
-    expect(kinds(intoBox)).toEqual(['heading', 'paragraph', 'box', 'paragraph', 'list', 'table', 'figure'])
+    expect(kinds(intoBox)).toEqual([
+      'heading',
+      'paragraph',
+      'box',
+      'paragraph',
+      'list',
+      'table',
+      'figure'
+    ])
     expect(documentItems(intoBox)[3].box).toBeDefined()
     const out = moveItem(doc, items[3], doc.length).text
     expect(out.endsWith('Fine\n\n- uno\n- due')).toBe(true)
@@ -107,10 +123,26 @@ describe('blocchi della pagina', () => {
     expect(up).toContain('Primo paragrafo\nche continua.\n\n# Titolo')
     // fuori dai riquadri il riquadro si salta intero
     const down = moveItemBy(doc, items[1], 1)!.text
-    expect(kinds(down)).toEqual(['heading', 'box', 'list', 'table', 'paragraph', 'figure', 'paragraph'])
+    expect(kinds(down)).toEqual([
+      'heading',
+      'box',
+      'list',
+      'table',
+      'paragraph',
+      'figure',
+      'paragraph'
+    ])
     // dentro il riquadro resta dentro
     const inside = moveItemBy(doc, items[3], 1)!.text
-    expect(kinds(inside)).toEqual(['heading', 'paragraph', 'box', 'table', 'list', 'figure', 'paragraph'])
+    expect(kinds(inside)).toEqual([
+      'heading',
+      'paragraph',
+      'box',
+      'table',
+      'list',
+      'figure',
+      'paragraph'
+    ])
     expect(documentItems(inside)[4].box).toBeDefined()
     expect(moveItemBy(doc, items[4], 1)).toBeNull()
     expect(moveItemBy(doc, items[0], -1)).toBeNull()

@@ -103,7 +103,10 @@ interface Props {
 export interface PageEdit {
   from: number
   part: number
-  render(tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'blockquote' | 'span', style?: React.CSSProperties): React.ReactNode
+  render(
+    tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'blockquote' | 'span',
+    style?: React.CSSProperties
+  ): React.ReactNode
 }
 
 /** Autore e versione per il contesto del documento, solo se ci sono */
@@ -432,7 +435,12 @@ function Block({
       return (
         <div className="doc-list">
           {b.items.map((it, k) => (
-            <div key={k} className="doc-item" data-part={k} style={{ marginLeft: `${it.depth * 1.4}em` }}>
+            <div
+              key={k}
+              className="doc-item"
+              data-part={k}
+              style={{ marginLeft: `${it.depth * 1.4}em` }}
+            >
               <span className="doc-marker">{it.ordered ? `${it.number}.` : '•'}</span>
               {edit?.part === k ? edit.render('span') : <span>{inline(it.text, k)}</span>}
             </div>

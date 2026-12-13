@@ -68,11 +68,11 @@ const TAG_MARK: Record<string, Mark> = {
 }
 
 /** Il contenuto del campo come albero (docInlineEdit) */
-export function domTree(parent: Node): EdNode[] {
+function domTree(parent: Node): EdNode[] {
   const out: EdNode[] = []
   parent.childNodes.forEach((n, k) => {
     if (n.nodeType === Node.TEXT_NODE) {
-      out.push({ t: 'text', text: (n.textContent ?? '').replace(/ /g, ' ') })
+      out.push({ t: 'text', text: (n.textContent ?? '').replace(/\u00a0/g, ' ') })
       return
     }
     if (!(n instanceof HTMLElement)) return
@@ -229,9 +229,10 @@ export default function PageTextEditor({
       if (!r) return
       dirty.current = true
       // dentro una porzione con attributi: si cambiano quelli
-      const host = (r.commonAncestorContainer instanceof HTMLElement
-        ? r.commonAncestorContainer
-        : r.commonAncestorContainer.parentElement
+      const host = (
+        r.commonAncestorContainer instanceof HTMLElement
+          ? r.commonAncestorContainer
+          : r.commonAncestorContainer.parentElement
       )?.closest<HTMLElement>('[data-attrs]')
       if (host && root.current?.contains(host)) {
         if (attrs === null) host.replaceWith(...host.childNodes)

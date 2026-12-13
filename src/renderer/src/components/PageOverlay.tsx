@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { documentSlots, type DocItem } from '../../../shared/model/docBlocks'
 import { DOC_UNIT } from '../render/DocumentPreview'
 import { useI18n } from '../i18n/context'
@@ -38,7 +38,8 @@ interface Props {
   onResize(item: DocItem, image: number, width: number): void
 }
 
-const key = (it: Pick<DocItem, 'from' | 'kind'>): string => `${it.kind === 'box' ? 'b' : 'k'}${it.from}`
+const key = (it: Pick<DocItem, 'from' | 'kind'>): string =>
+  `${it.kind === 'box' ? 'b' : 'k'}${it.from}`
 
 /** L'elemento dell'anteprima che disegna l'elemento */
 function element(page: ParentNode, it: DocItem): HTMLElement | null {
@@ -80,7 +81,7 @@ export default function PageOverlay({
   }
 
   // si rimisura quando cambia il testo, lo zoom o la pagina (una carta che finisce di disegnarsi)
-  useLayoutEffect(() => {
+  const measure = (): void => {
     const box = container.current
     const sheet = box?.querySelector<HTMLElement>('.doc-page')
     if (!box || !sheet) return
@@ -91,12 +92,18 @@ export default function PageOverlay({
     }
     setRects(next)
     setPage(relative(sheet.getBoundingClientRect()))
-    const sel = selected && items.find((it) => it.from === selected.from && (it.kind === 'box') === selected.box)
+    const sel =
+      selected &&
+      items.find((it) => it.from === selected.from && (it.kind === 'box') === selected.box)
     const fig =
       sel && selected.image !== undefined
         ? element(sheet, sel)?.querySelectorAll<HTMLElement>('figure[data-from]')[selected.image]
         : undefined
     setImageRect(fig ? relative((fig.firstElementChild ?? fig).getBoundingClientRect()) : null)
+  }
+  useLayoutEffect(() => {
+    const frame = requestAnimationFrame(measure)
+    return () => cancelAnimationFrame(frame)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, zoom, tick, selected])
 
@@ -166,13 +173,19 @@ export default function PageOverlay({
         if (r) out.push({ at: s.at, y: r.top - 3, left: r.left, width: r.width })
       } else if (s.boxEnd) {
         const r = rects.get(`b${s.boxEnd.from}`)
-        if (r) out.push({ at: s.at, y: r.top + r.height - pad / 2, left: r.left + pad, width: r.width - 2 * pad })
+        if (r)
+          out.push({
+            at: s.at,
+            y: r.top + r.height - pad / 2,
+            left: r.left + pad,
+            width: r.width - 2 * pad
+          })
       } else {
         const last = [...rects.values()].reduce((m, r) => Math.max(m, r.top + r.height), page.top)
         out.push({
           at: s.at,
           y: last + 4,
-          left: page.left + (page.width * 0.08),
+          left: page.left + page.width * 0.08,
           width: page.width * 0.84
         })
       }
@@ -244,7 +257,8 @@ export default function PageOverlay({
       handle.removeEventListener('pointermove', onMovePtr)
       handle.removeEventListener('pointerup', onUp)
       setResize(null)
-      if (Math.abs(width - r.width) > 1) onResize(item, image, Math.round(width / (DOC_UNIT * zoom)))
+      if (Math.abs(width - r.width) > 1)
+        onResize(item, image, Math.round(width / (DOC_UNIT * zoom)))
     }
     handle.addEventListener('pointermove', onMovePtr)
     handle.addEventListener('pointerup', onUp)
@@ -266,7 +280,10 @@ export default function PageOverlay({
               className={`page-outline${isSel ? ' selected' : ''}${item.kind === 'box' ? ' box' : ''}`}
               style={{ left: r.left - 3, top: r.top - 3, width: r.width + 6, height: r.height + 6 }}
             />
-            <div className="page-handles" style={{ left: Math.max(2, r.left - 54), top: r.top - 2 }}>
+            <div
+              className="page-handles"
+              style={{ left: Math.max(2, r.left - 54), top: r.top - 2 }}
+            >
               <button
                 type="button"
                 className="page-add"
@@ -293,34 +310,39 @@ export default function PageOverlay({
           </div>
         )
       })}
-      {imageRect && selected?.image !== undefined && (() => {
-        const item = selKey ? byKey.get(selKey) : undefined
-        if (!item) return null
-        const r = resize?.start ?? imageRect
-        const w = resize?.width ?? r.width
-        const h = resize ? (r.height * w) / r.width : r.height
-        return (
-          <>
-            <div
-              className="page-image-outline"
-              style={{ left: r.left - 2, top: r.top - 2, width: w + 4, height: h + 4 }}
-            />
-            {resize && (
-              <div className="page-size-label" style={{ left: r.left, top: r.top + h + 6 }}>
-                {Math.round(w / (DOC_UNIT * zoom))} mm
-              </div>
-            )}
-            <div
-              className="page-resize"
-              title={t('page.resize')}
-              style={{ left: r.left + w - 7, top: r.top + h - 7 }}
-              onPointerDown={(e) => startResize(e, item, selected.image!, imageRect)}
-            />
-          </>
-        )
-      })()}
+      {imageRect &&
+        selected?.image !== undefined &&
+        (() => {
+          const item = selKey ? byKey.get(selKey) : undefined
+          if (!item) return null
+          const r = resize?.start ?? imageRect
+          const w = resize?.width ?? r.width
+          const h = resize ? (r.height * w) / r.width : r.height
+          return (
+            <>
+              <div
+                className="page-image-outline"
+                style={{ left: r.left - 2, top: r.top - 2, width: w + 4, height: h + 4 }}
+              />
+              {resize && (
+                <div className="page-size-label" style={{ left: r.left, top: r.top + h + 6 }}>
+                  {Math.round(w / (DOC_UNIT * zoom))} mm
+                </div>
+              )}
+              <div
+                className="page-resize"
+                title={t('page.resize')}
+                style={{ left: r.left + w - 7, top: r.top + h - 7 }}
+                onPointerDown={(e) => startResize(e, item, selected.image!, imageRect)}
+              />
+            </>
+          )
+        })()}
       {line && (
-        <div className="page-drop-line" style={{ left: line.left, top: line.y - 2, width: line.width }} />
+        <div
+          className="page-drop-line"
+          style={{ left: line.left, top: line.y - 2, width: line.width }}
+        />
       )}
     </div>
   )

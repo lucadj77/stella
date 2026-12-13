@@ -169,7 +169,7 @@ export function escapeText(text: string, atStart: boolean): string {
     else if (c === '_' && !(WORD.test(prev) && WORD.test(next))) out += '\\_'
     else if (c === '<' && /^(br\b|!--)/i.test(text.slice(i + 1))) out += '\\<'
     else if ((c === '=' || c === '+') && next === c) out += '\\' + c
-    else if (c === '%' && next === '%') out += '%​'
+    else if (c === '%' && next === '%') out += '%\u200b'
     else out += c
   }
   if (atStart) {
@@ -326,7 +326,11 @@ export function splitPart(
   }
   const first = replacePart(src, part, before).text
   const kept = itemOf(first, it.from)
-  const e = insertAt(first, kept ? kept.to : first.length, lead + (filled(after) ? after.trim() : sample))
+  const e = insertAt(
+    first,
+    kept ? kept.to : first.length,
+    lead + (filled(after) ? after.trim() : sample)
+  )
   return {
     text: e.text,
     next: { from: e.from, part: 0, caret: filled(after) ? 'start' : 'all', fresh: !filled(after) }

@@ -5,28 +5,12 @@ import { useI18n } from '../i18n/context'
 import { StylesContext, VariablesContext } from '../render/assets'
 import { MenuPanel, type MenuEntry } from './Menu'
 import type { EditorApi } from './PageTextEditor'
+import { insertEntries, type InsertKind, type TextKind } from './pageInsert'
 import { ImageIcon } from './icons'
 
 // La barra sopra la pagina del documento: aggiunge blocchi, formatta il testo che si sta
 // scrivendo sulla pagina e agisce sul blocco scelto (modifica, tipo, allineamento, testo accanto,
 // su e giù, duplica, elimina). Tasti grandi con l'etichetta scritta, come chiesto per chi parte.
-
-export type InsertKind =
-  | 'heading'
-  | 'paragraph'
-  | 'list'
-  | 'numbered'
-  | 'quote'
-  | 'rule'
-  | 'table'
-  | 'box'
-  | 'image'
-  | 'component'
-  | 'anatomy'
-  | 'setup'
-
-/** Il tipo di un blocco di testo */
-export type TextKind = 'paragraph' | 'h1' | 'h2' | 'h3' | 'bullet' | 'number' | 'quote'
 
 interface Props {
   /** Il blocco scelto o quello che si scrive */
@@ -49,34 +33,6 @@ interface Props {
   onDuplicate(): void
   onDelete(): void
   onFormat(): void
-}
-
-/** Le voci del menu Aggiungi */
-export function insertEntries(
-  t: ReturnType<typeof useI18n>['t'],
-  onInsert: (k: InsertKind) => void
-): MenuEntry[] {
-  const item = (k: InsertKind, label: string, title: string): MenuEntry => ({
-    label,
-    title,
-    onClick: () => onInsert(k)
-  })
-  return [
-    { heading: t('page.groupText') },
-    item('heading', t('page.heading'), t('page.headingHint')),
-    item('paragraph', t('page.paragraph'), t('page.paragraphHint')),
-    item('list', t('page.list'), t('page.listHint')),
-    item('numbered', t('page.numbered'), t('page.numberedHint')),
-    item('quote', t('page.quote'), t('page.quoteHint')),
-    item('rule', t('page.rule'), t('page.ruleHint')),
-    { heading: t('page.groupGame') },
-    item('component', t('documents.insertCard'), t('documents.insertCardHint')),
-    item('image', t('docTools.image'), t('docTools.imageHint')),
-    item('table', t('documents.table'), t('documents.tableButtonHint')),
-    item('box', t('documents.box'), t('documents.boxButtonHint')),
-    item('anatomy', t('documents.anatomy'), t('documents.anatomyButtonHint')),
-    item('setup', t('documents.setup'), t('documents.setupButtonHint'))
-  ]
 }
 
 export default function PageToolbar({
@@ -152,8 +108,7 @@ export default function PageToolbar({
   const kindLabel = kinds.find((x) => x.k === textKind)?.label
 
   const figureLike = item?.kind === 'figure'
-  const wrapLike =
-    item?.kind === 'figure' || item?.kind === 'anatomy' || item?.kind === 'setup'
+  const wrapLike = item?.kind === 'figure' || item?.kind === 'anatomy' || item?.kind === 'setup'
 
   return (
     <div className="page-toolbar" role="toolbar" ref={bar}>
@@ -162,7 +117,12 @@ export default function PageToolbar({
         className="page-tool primary"
         title={t('page.addHint')}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={(e) => open(e, insertEntries(t, (k) => onInsert(k)))}
+        onClick={(e) =>
+          open(
+            e,
+            insertEntries(t, (k) => onInsert(k))
+          )
+        }
       >
         + {t('page.add')}
       </button>
@@ -231,7 +191,9 @@ export default function PageToolbar({
               {tool('▣', t('page.alignCenter'), () => onAlign('center'), {
                 active: align === 'center'
               })}
-              {tool('◨', t('page.alignRight'), () => onAlign('right'), { active: align === 'right' })}
+              {tool('◨', t('page.alignRight'), () => onAlign('right'), {
+                active: align === 'right'
+              })}
             </>
           )}
           {wrapLike &&
@@ -241,7 +203,11 @@ export default function PageToolbar({
               (e) =>
                 open(e, [
                   { label: t('page.wrapNone'), checked: !wrap, onClick: () => onWrap(null) },
-                  { label: t('page.wrapLeft'), checked: wrap === 'left', onClick: () => onWrap('left') },
+                  {
+                    label: t('page.wrapLeft'),
+                    checked: wrap === 'left',
+                    onClick: () => onWrap('left')
+                  },
                   {
                     label: t('page.wrapRight'),
                     checked: wrap === 'right',
@@ -249,7 +215,9 @@ export default function PageToolbar({
                   }
                 ])
             )}
-          {figureLike && image === null && <span className="muted small">{t('page.pickImage')}</span>}
+          {figureLike && image === null && (
+            <span className="muted small">{t('page.pickImage')}</span>
+          )}
           <span className="sep" />
           {tool('↑', t('page.up'), () => onMove(-1))}
           {tool('↓', t('page.down'), () => onMove(1))}
@@ -257,9 +225,23 @@ export default function PageToolbar({
           {tool(t('page.delete'), t('page.deleteHint'), onDelete, { danger: true })}
         </>
       )}
-      {menu && (
-        <MenuPanel x={menu.x} y={menu.y} items={menu.items} keep={bar} onClose={close} />
-      )}
+      {menu && <MenuPanel x={menu.x} y={menu.y} items={menu.items} keep={bar} onClose={close} />}
     </div>
   )
+}
+
+/** Il menu del + accanto alla maniglia di un blocco */
+export function InsertMenu({
+  x,
+  y,
+  onInsert,
+  onClose
+}: {
+  x: number
+  y: number
+  onInsert(k: InsertKind): void
+  onClose(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  return <MenuPanel x={x} y={y} items={insertEntries(t, onInsert)} onClose={onClose} />
 }

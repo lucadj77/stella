@@ -69,8 +69,7 @@ export function documentItems(source: string): DocItem[] {
   const items: DocItem[] = []
   blocks.forEach((b, k) => {
     // le proprietà mostrate in testa non sono un blocco del testo
-    if (b.from === 0 && b.kind === 'table' && !b.header.length && /^---\s*$/.test(lines[0]))
-      return
+    if (b.from === 0 && b.kind === 'table' && !b.header.length && /^---\s*$/.test(lines[0])) return
     const first = lineOf(b.from)
     const next = blocks[k + 1]
     let stop = next ? lineOf(next.from) : lines.length
@@ -192,11 +191,11 @@ export function moveItemBy(src: string, item: DocItem, dir: -1 | 1): DocEdit | n
   const inBox = item.kind !== 'box' && item.box ? item.box.from : null
   // gli elementi allo stesso livello: dentro un riquadro i suoi blocchi, fuori i riquadri interi
   const peers = documentItems(src).filter((it) =>
-    inBox !== null
-      ? it.kind !== 'box' && it.box?.from === inBox
-      : it.kind === 'box' || !it.box
+    inBox !== null ? it.kind !== 'box' && it.box?.from === inBox : it.kind === 'box' || !it.box
   )
-  const k = peers.findIndex((it) => it.from === item.from && (it.kind === 'box') === (item.kind === 'box'))
+  const k = peers.findIndex(
+    (it) => it.from === item.from && (it.kind === 'box') === (item.kind === 'box')
+  )
   if (k < 0) return null
   if (dir < 0) return k === 0 ? null : moveItem(src, item, peers[k - 1].from)
   if (k === peers.length - 1) return null
@@ -211,7 +210,13 @@ export function withSourceOptions(src: string, changes: Record<string, string | 
   const raw = src.trim()
   const q = raw.indexOf('?')
   const path = q < 0 ? raw : raw.slice(0, q)
-  const parts = q < 0 ? [] : raw.slice(q + 1).split('&').filter((p) => p.trim())
+  const parts =
+    q < 0
+      ? []
+      : raw
+          .slice(q + 1)
+          .split('&')
+          .filter((p) => p.trim())
   const keyOf = (p: string): string => p.split('=')[0].trim()
   const out: string[] = []
   const done = new Set<string>()
@@ -222,7 +227,8 @@ export function withSourceOptions(src: string, changes: Record<string, string | 
       done.add(k)
     } else out.push(p)
   }
-  for (const [k, v] of Object.entries(changes)) if (!done.has(k) && v !== null) out.push(`${k}=${v}`)
+  for (const [k, v] of Object.entries(changes))
+    if (!done.has(k) && v !== null) out.push(`${k}=${v}`)
   return out.length ? `${path}?${out.join('&')}` : path
 }
 

@@ -1,4 +1,15 @@
-import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
+import { createPortal } from 'react-dom'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { useScreenVideos } from '../videoScreen'
 import {
   isValidNoteName,
@@ -16,6 +27,8 @@ import {
   documentProblems,
   documentText,
   documentSettings,
+  figureAlign,
+  figureWrap,
   isCardSource,
   parseDocument,
   withDocumentSettings,
@@ -26,6 +39,7 @@ import { useI18n } from '../i18n/context'
 import {
   AssetsContext,
   LocalizationContext,
+  SaveStyleContext,
   StylesContext,
   VariablesContext
 } from '../render/assets'
@@ -43,13 +57,43 @@ import ImageDialog, { type DocImageValue } from './ImageDialog'
 import BoxDialog from './BoxDialog'
 import { boxStartLine, unwrapBox, wrapInBox, type DocBox } from '../../../shared/model/docBox'
 import DocumentProperties from './DocumentProperties'
-import { headingAt, toggleWrap } from '../../../shared/model/docEdit'
+import { headingAt, setHeading, toggleLines, toggleWrap } from '../../../shared/model/docEdit'
+import {
+  documentItems,
+  duplicateItem,
+  insertAt,
+  itemAt,
+  moveItem,
+  moveItemBy,
+  removeItem,
+  setFenceOption,
+  setFigureLayout,
+  setFigureOptions,
+  withSourceOptions,
+  type DocItem
+} from '../../../shared/model/docBlocks'
+import {
+  editParts,
+  finishPart,
+  isTextItem,
+  neighborPart,
+  removeAndBack,
+  splitPart,
+  type PageEditing
+} from '../../../shared/model/docInlineEdit'
+import PageOverlay, { type PageSelection } from './PageOverlay'
+import PageToolbar, { InsertMenu } from './PageToolbar'
+import type { InsertKind, TextKind } from './pageInsert'
+import PageTextEditor, { type EditCaret, type EditEnd, type EditorApi } from './PageTextEditor'
+import FormatDialog from './FormatDialog'
+import { MarkupInline } from '../render/MarkupText'
+import type { PageEdit } from '../render/DocumentPreview'
 import Menu from './Menu'
 import { runEdit } from './editRun'
 import FindBar from './FindBar'
 import Resizer from './Resizer'
 import { usePanelWidth } from './usePanelWidth'
-import { plainText } from '../../../shared/model/markup'
+import { parseAttrs, plainText, serializeAttrs, type Attrs } from '../../../shared/model/markup'
 import { messageFromError, type Message } from '../../../shared/messages'
 import { textTop } from './textareaScroll'
 
@@ -160,6 +204,13 @@ export default function DocumentView({
     to?: number
     /** L'immagine scritta sta in mezzo al testo */
     inline?: boolean
+  } | null>(null)
+  /** Componente di una riga di immagini da cambiare (dalla pagina) */
+  const [cardEdit, setCardEdit] = useState<{
+    alt: string
+    src: string
+    from: number
+    to: number
   } | null>(null)
   const [pageOpen, setPageOpen] = useState(false)
   /** Le occorrenze della ricerca, colorate nel testo */
@@ -297,10 +348,12 @@ export default function DocumentView({
   // senza una larghezza scelta il testo prende metà dello spazio che resta alle due colonne
   const settingsWidth = (pageOpen ? 266 : 0) + (outlineOpen ? 206 : 0)
   const halfWidth = Math.max(260, (bodyWidth - settingsWidth - 17) / 2)
+  /** Il pannello del codice: 1 aperto, 2 chiuso (di base chiuso: si lavora sulla pagina) */
+  const [codePref, setCodePref] = usePanelWidth('document.code', 2)
+  const codeOpen = codePref === 1
   const columns = [
     ...(outlineOpen ? ['200px'] : []),
-    editorWidth ? `${editorWidth}px` : 'minmax(0, 1fr)',
-    'auto',
+    ...(codeOpen ? [editorWidth ? `${editorWidth}px` : 'minmax(0, 1fr)', 'auto'] : []),
     'minmax(0, 1fr)',
     ...(pageOpen ? ['260px'] : [])
   ].join(' ')
@@ -554,6 +607,408 @@ export default function DocumentView({
     rewrite(before + lead + block + tail + after, before.length + lead.length + block.length)
   }
 
+  // ——— lavorare sulla pagina: scegliere, spostare e scrivere i blocchi sull'anteprima ———
+
+  const items = useMemo(() => documentItems(text), [text])
+  const [selected, setSelected] = useState<PageSelection | null>(null)
+  const [editing, setEditing] = useState<(PageEditing & { caret: EditCaret }) | null>(null)
+  const pageEditor = useRef<EditorApi | null>(null)
+  const [pageFormat, setPageFormat] = useState<{ attrs: Attrs; sample: string } | null>(null)
+  const [addMenu, setAddMenu] = useState<{ x: number; y: number; after: number } | null>(null)
+  const selItem = selected ? itemAt(items, selected.from, selected.box) : undefined
+  const editItem = editing ? itemAt(items, editing.from) : undefined
+  const pageItem = editItem ?? selItem ?? null
+  // un blocco che non c'è più (testo cambiato nel codice) non resta scelto
+  if (selected && !selItem) setSelected(null)
+  if (editing && !editItem) setEditing(null)
+  const saveStyle = useContext(SaveStyleContext)
+
+  /** Il disegno di un gettone del campo sulla pagina: icone e variabili come nel documento */
+  const atomHtml = useCallback(
+    (raw: string): string => {
+      const image = /^!\[([^\]]*)\]\(([^)]*)\)$/.exec(raw)
+      if (image) {
+        const src = image[2].trim()
+        const name = isCardSource(src)
+          ? src.slice(5).split('?')[0]
+          : (src.split('?')[0].split('/').pop() ?? src)
+        const label = (image[1] || name).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+        return `<span class="page-edit-chip">▣ ${label}</span>`
+      }
+      const ctx = {
+        project: shownProject,
+        ...docInfo,
+        language: localization?.language,
+        sets,
+        assets,
+        styles,
+        variables
+      }
+      try {
+        return renderToStaticMarkup(
+          <AssetsContext.Provider value={assets}>
+            <StylesContext.Provider value={styles}>
+              <VariablesContext.Provider value={variables}>
+                <MarkupInline text={documentText(raw, ctx)} unit={DOC_UNIT} />
+              </VariablesContext.Provider>
+            </StylesContext.Provider>
+          </AssetsContext.Provider>
+        )
+      } catch {
+        return raw.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+      }
+    },
+    [shownProject, docInfo, localization, sets, assets, styles, variables]
+  )
+
+  /** Scrive il testo nuovo e rimette il fuoco dove serve (la pagina, se non si dice altro) */
+  const commit = (next: string, at: number, focusPage = true): void => {
+    const before = document.activeElement as HTMLElement | null
+    if (next !== text) rewrite(next, at)
+    if (focusPage) preview.current?.focus({ preventScroll: true })
+    else if (before && before !== document.body && before.isConnected && before !== editor.current)
+      before.focus({ preventScroll: true })
+  }
+
+  /**
+   * Chiude il campo aperto sulla pagina e restituisce il testo con quello che c'era scritto: le
+   * azioni della barra partono da lì
+   */
+  const settle = (): string => {
+    if (!editing) return text
+    const body = pageEditor.current?.close() ?? null
+    setEditing(null)
+    return finishPart(text, editing, body)
+  }
+
+  /** L'elemento scelto (o scritto) nel testo `src`, che ha le stesse posizioni fino a lui */
+  const pageTarget = (src: string): DocItem | undefined => {
+    if (!pageItem) return undefined
+    return src === text
+      ? pageItem
+      : itemAt(documentItems(src), pageItem.from, pageItem.kind === 'box')
+  }
+
+  const pageMove = (dir: -1 | 1): void => {
+    const src = settle()
+    const it = pageTarget(src)
+    const e = it && moveItemBy(src, it, dir)
+    if (!it || !e) return commit(src, it?.from ?? 0)
+    commit(e.text, e.from)
+    setSelected({ from: e.from, box: it.kind === 'box' })
+  }
+
+  const pageDuplicate = (): void => {
+    const src = settle()
+    const it = pageTarget(src)
+    if (!it) return
+    const e = duplicateItem(src, it)
+    commit(e.text, e.from)
+    setSelected({ from: e.from, box: it.kind === 'box' })
+  }
+
+  const pageDelete = (): void => {
+    const src = settle()
+    const it = pageTarget(src)
+    if (!it) return
+    const e = removeItem(src, it)
+    commit(e.text, e.from)
+    setSelected(null)
+  }
+
+  const pageDrop = (item: DocItem, at: number): void => {
+    if (editing) {
+      // le posizioni della pagina sono quelle di prima: prima si chiude il campo
+      commit(settle(), item.from)
+      return
+    }
+    const e = moveItem(text, item, at)
+    if (e.text === text) return
+    commit(e.text, e.from)
+    setSelected({ from: e.from, box: item.kind === 'box' })
+  }
+
+  const pageResize = (item: DocItem, image: number, width: number): void => {
+    const e = setFigureOptions(text, item, image, { width: String(width), height: null })
+    commit(e.text, item.from)
+  }
+
+  const pageAlign = (a: 'left' | 'center' | 'right'): void => {
+    const src = settle()
+    const it = pageTarget(src)
+    if (!it || it.kind !== 'figure') return
+    commit(setFigureLayout(src, it, 'align', a === 'center' ? null : a).text, it.from)
+  }
+
+  const pageWrap = (w: 'left' | 'right' | null): void => {
+    const src = settle()
+    const it = pageTarget(src)
+    if (!it) return
+    if (it.kind === 'figure') commit(setFigureLayout(src, it, 'wrap', w).text, it.from)
+    else if (it.kind === 'anatomy' || it.kind === 'setup')
+      commit(setFenceOption(src, it, 'wrap', w).text, it.from)
+  }
+
+  /** Il tipo di un blocco di testo */
+  const textKind = (it: DocItem | null | undefined): TextKind | null => {
+    const b = it?.block
+    if (!b) return null
+    if (b.kind === 'heading') return b.level === 1 ? 'h1' : b.level === 2 ? 'h2' : 'h3'
+    if (b.kind === 'paragraph') return 'paragraph'
+    if (b.kind === 'quote') return 'quote'
+    if (b.kind === 'list') return b.items[0]?.ordered ? 'number' : 'bullet'
+    return null
+  }
+
+  const pageTextKind = (kind: TextKind): void => {
+    const src = settle()
+    const it = pageTarget(src)
+    const now = textKind(it)
+    if (!it || !now || now === kind) return commit(src, it?.from ?? 0)
+    // prima si toglie il tipo di adesso, poi si mette quello nuovo, sulle stesse righe
+    let out = src
+    let to = it.to
+    const step = (e: { text: string }): void => {
+      to += e.text.length - out.length
+      out = e.text
+    }
+    if (now.startsWith('h')) step(setHeading(out, it.from, to, 0))
+    else if (now !== 'paragraph')
+      step(toggleLines(out, it.from, to, now as 'bullet' | 'number' | 'quote'))
+    if (kind.startsWith('h')) step(setHeading(out, it.from, to, Number(kind.slice(1))))
+    else if (kind !== 'paragraph')
+      step(toggleLines(out, it.from, to, kind as 'bullet' | 'number' | 'quote'))
+    commit(out, it.from)
+    setSelected({ from: it.from, box: false })
+  }
+
+  /** Apre la finestra del blocco scelto: tabella, riquadro, anatomia, schema, immagine, componente */
+  const pageEdit = (target?: DocItem, image?: number): void => {
+    const src = settle()
+    const it = target ?? pageTarget(src)
+    if (src !== text) commit(src, it?.from ?? 0)
+    if (!it) return
+    if (it.kind === 'box' && it.box) setBoxEdit({ box: it.box, from: it.box.from, to: it.box.from })
+    else if (it.block?.kind === 'table')
+      setTableEdit({
+        value: {
+          header: it.block.header,
+          align: it.block.align,
+          rows: it.block.rows,
+          style: it.block.style
+        },
+        from: it.block.from,
+        to: it.block.to
+      })
+    else if (it.block?.kind === 'anatomy')
+      setAnatomyEdit({ value: it.block, from: it.block.from, to: it.block.to })
+    else if (it.block?.kind === 'setup')
+      setSetupEdit({ value: it.block, from: it.block.from, to: it.block.to })
+    else if (it.block?.kind === 'figure') {
+      const img = it.block.images[image ?? selected?.image ?? 0]
+      if (!img) return
+      if (isCardSource(img.src))
+        setCardEdit({ alt: img.alt, src: img.src, from: img.from, to: img.to })
+      else
+        setImageEdit({
+          value: { alt: img.alt, src: img.src },
+          from: img.from,
+          to: img.to,
+          inline: false
+        })
+    } else if (isTextItem(it)) {
+      setSelected(null)
+      setEditing({ from: it.from, part: 0, caret: 'end' })
+    }
+  }
+
+  /** Aggiunge un blocco sotto `after` (o sotto quello scelto, o in fondo) */
+  const pageInsert = (kind: InsertKind, after?: DocItem): void => {
+    const src = settle()
+    const it = after ?? pageTarget(src)
+    const target = it
+      ? src === text
+        ? it
+        : (itemAt(documentItems(src), it.from, it.kind === 'box') ?? it)
+      : undefined
+    const at = target ? target.to : src.length
+    if (src !== text) commit(src, at)
+    const text0: Partial<Record<InsertKind, string>> = {
+      heading: `## ${t('page.newHeading')}`,
+      paragraph: t('page.newParagraph'),
+      list: `- ${t('page.newItem')}`,
+      numbered: `1. ${t('page.newItem')}`,
+      quote: `> ${t('page.newNote')}`,
+      rule: '---'
+    }
+    const md = text0[kind]
+    if (md !== undefined) {
+      const e = insertAt(src, at, md)
+      commit(e.text, e.from)
+      if (kind === 'rule') setSelected({ from: e.from, box: false })
+      else {
+        setSelected(null)
+        setEditing({ from: e.from, part: 0, caret: 'all', fresh: true })
+      }
+      return
+    }
+    // le finestre scrivono dove sta il cursore: lo si mette sotto il blocco
+    lastCaret.current = at
+    setSelected(null)
+    if (kind === 'table') setTableEdit({})
+    else if (kind === 'box') setBoxEdit({ from: at, to: at })
+    else if (kind === 'image') setImageEdit({})
+    else if (kind === 'component') setInserting(true)
+    else if (kind === 'anatomy') setAnatomyEdit({})
+    else if (kind === 'setup') setSetupEdit({})
+  }
+
+  /** Come si è finito di scrivere sulla pagina */
+  const onEditEnd = (end: EditEnd): void => {
+    const ed = editing
+    setEditing(null)
+    if (!ed) return
+    if (end.kind === 'done') {
+      // clic fuori: si scrive dopo che il fuoco è arrivato dove si è fatto clic
+      if (!end.select) {
+        window.setTimeout(() => {
+          const el = editor.current
+          if (!el) return
+          const next = finishPart(el.value, ed, end.body)
+          if (next !== el.value) commit(next, ed.from, false)
+        }, 0)
+        return
+      }
+      commit(finishPart(text, ed, end.body), ed.from)
+      setSelected({ from: ed.from, box: false })
+      return
+    }
+    if (end.kind === 'split') {
+      const r = splitPart(text, ed, end.before, end.after, t('page.newParagraph'))
+      commit(r.text, ed.from)
+      if (r.next) setEditing(r.next)
+      return
+    }
+    if (end.kind === 'remove') {
+      const r = removeAndBack(text, ed)
+      commit(r.text, ed.from)
+      if (r.next) setEditing(r.next)
+      return
+    }
+    const src = finishPart(text, ed, end.body)
+    commit(src, ed.from)
+    const next = neighborPart(src, ed, end.dir)
+    if (next) setEditing(next)
+    else setSelected({ from: ed.from, box: false })
+  }
+
+  /** Il campo con cui si scrive sulla pagina, al posto del testo del blocco */
+  const pageEditRender: PageEdit | undefined =
+    editing && editItem
+      ? {
+          from: editing.from,
+          part: editing.part,
+          render: (tag, style) => {
+            const part = editParts(text, editItem)[editing.part]
+            if (!part) return null
+            return (
+              <PageTextEditor
+                key={`${editing.from}:${editing.part}`}
+                ref={pageEditor}
+                tag={tag}
+                style={style}
+                body={part.body}
+                caret={editing.caret}
+                atomHtml={atomHtml}
+                placeholder={t('page.placeholder')}
+                onEnd={onEditEnd}
+              />
+            )
+          }
+        }
+      : undefined
+
+  /** Clic sulla pagina: sul testo si scrive, sugli altri blocchi si sceglie */
+  const onPageClick = (e: React.MouseEvent): void => {
+    const target = e.target as HTMLElement
+    if (target.closest('.page-overlay, .document-zoom, .page-edit, a')) return
+    if (!window.getSelection()?.isCollapsed) return
+    const blockEl = target.closest<HTMLElement>('.doc-block')
+    const boxEl = target.closest<HTMLElement>('.doc-box')
+    if (!blockEl && !boxEl) {
+      setSelected(null)
+      return
+    }
+    const from = Number(blockEl ? blockEl.dataset.from : boxEl!.dataset.boxFrom)
+    // con il codice aperto il cursore del codice va allo stesso punto
+    const el = editor.current
+    if (codeOpen && el) {
+      el.setSelectionRange(from, from)
+      el.scrollTop = Math.max(0, textTop(el, from) - 8)
+      lastCaret.current = from
+    }
+    if (!blockEl) {
+      setSelected({ from, box: true })
+      preview.current?.focus({ preventScroll: true })
+      return
+    }
+    const it = itemAt(items, from)
+    if (!it) return
+    if (isTextItem(it)) {
+      const partEl = target.closest<HTMLElement>('[data-part]')
+      setSelected(null)
+      setEditing({
+        from,
+        part: partEl ? Number(partEl.dataset.part) : 0,
+        caret: { x: e.clientX, y: e.clientY }
+      })
+      return
+    }
+    const fig = target.closest('figure[data-from]')
+    const image =
+      it.kind === 'figure' && fig
+        ? [...blockEl.querySelectorAll('figure[data-from]')].indexOf(fig)
+        : undefined
+    setSelected({ from, box: false, ...(image !== undefined && image >= 0 ? { image } : {}) })
+    preview.current?.focus({ preventScroll: true })
+  }
+
+  /** Tasti sulla pagina con un blocco scelto */
+  const onPageKey = (e: React.KeyboardEvent): void => {
+    if ((e.target as HTMLElement).closest('.page-edit')) return
+    const mod = e.metaKey || e.ctrlKey
+    // annulla e ripeti passano al testo, che tiene la cronologia delle modifiche
+    if ((mod && e.key.toLowerCase() === 'z') || (e.ctrlKey && e.key.toLowerCase() === 'y')) {
+      e.preventDefault()
+      const el = editor.current
+      if (!el) return
+      el.focus({ preventScroll: true })
+      document.execCommand(e.shiftKey || e.key.toLowerCase() === 'y' ? 'redo' : 'undo')
+      preview.current?.focus({ preventScroll: true })
+      return
+    }
+    if (!selItem) return
+    if (e.key === 'Escape') setSelected(null)
+    else if (e.key === 'Delete' || e.key === 'Backspace') pageDelete()
+    else if (e.key === 'Enter') pageEdit()
+    else if (e.altKey && e.key === 'ArrowUp') pageMove(-1)
+    else if (e.altKey && e.key === 'ArrowDown') pageMove(1)
+    else if (mod && e.key.toLowerCase() === 'd') pageDuplicate()
+    else return
+    e.preventDefault()
+  }
+
+  /** Testo accanto e allineamento del blocco scelto, per la barra */
+  const pageLayout = ((): {
+    align: 'left' | 'center' | 'right' | null
+    wrap: 'left' | 'right' | null | undefined
+  } => {
+    const b = pageItem?.block
+    if (b?.kind === 'figure') return { align: figureAlign(b.images), wrap: figureWrap(b.images) }
+    if (b?.kind === 'anatomy' || b?.kind === 'setup') return { align: null, wrap: b.wrap ?? null }
+    return { align: null, wrap: undefined }
+  })()
+
   return (
     // anche le finestre (carta, anatomia, schema) mostrano le carte nella lingua del documento
     <LocalizationContext.Provider value={localization}>
@@ -618,6 +1073,14 @@ export default function DocumentView({
             ]}
           />
           <button
+            className={codeOpen ? 'active' : ''}
+            aria-pressed={codeOpen}
+            onClick={() => setCodePref(codeOpen ? 2 : 1)}
+            title={t('page.codeHint')}
+          >
+            {t(codeOpen ? 'page.hideCode' : 'page.showCode')}
+          </button>
+          <button
             className={outlineOpen ? 'active' : ''}
             onClick={() => setOutlinePref(outlineOpen ? -1 : 1)}
             title={t('documents.outlineHint')}
@@ -675,7 +1138,7 @@ export default function DocumentView({
               )}
             </nav>
           )}
-          <div className="document-editor">
+          <div className={codeOpen ? 'document-editor' : 'document-editor code-hidden'}>
             <DocumentProperties
               text={text}
               shown={settings.showProperties}
@@ -744,58 +1207,122 @@ export default function DocumentView({
               {t('documents.hint', { file: `${DOCUMENTS_DIR}/${name}.md` })}
             </p>
           </div>
-          <Resizer
-            width={editorWidth || halfWidth}
-            onChange={setEditorWidth}
-            edge="left"
-            min={260}
-            max={Math.max(260, bodyWidth - settingsWidth - 300)}
-          />
-          <div className="document-preview" ref={preview}>
-            <div className="document-zoom" role="group" aria-label={t('documents.zoom')}>
-              <button
-                type="button"
-                className={showPages ? 'active' : ''}
-                aria-pressed={showPages}
-                title={t('documents.pagesHint')}
-                onClick={() => setPagesMode(showPages ? 2 : 1)}
-              >
-                {t('documents.pages')}
-              </button>
-              <button type="button" title={t('documents.zoomOut')} onClick={() => zoomBy(-1)}>
-                −
-              </button>
-              <button
-                type="button"
-                className={zoomPct ? '' : 'active'}
-                title={t('documents.zoomFit')}
-                onClick={() => setZoomPct(0)}
-              >
-                {Math.round(zoom * 100)}%
-              </button>
-              <button type="button" title={t('documents.zoomIn')} onClick={() => zoomBy(1)}>
-                +
-              </button>
-            </div>
-            <DocumentPreview
-              text={text}
-              project={meta}
-              sets={sets}
-              templates={templates}
-              zoom={zoom}
-              pages={showPages}
-              scalable
-              localization={localization}
-              onPick={(from) => {
-                const el = editor.current
-                if (!el) return
-                el.focus()
-                el.setSelectionRange(from, from)
-                // il campo scorre fino al cursore: si toglie e si rimette il fuoco
-                el.blur()
-                el.focus()
+          {codeOpen && (
+            <Resizer
+              width={editorWidth || halfWidth}
+              onChange={setEditorWidth}
+              edge="left"
+              min={260}
+              max={Math.max(260, bodyWidth - settingsWidth - 300)}
+            />
+          )}
+          <div className="document-page-column">
+            <PageToolbar
+              item={pageItem}
+              textKind={textKind(pageItem)}
+              editor={editing ? pageEditor : null}
+              image={selected?.image ?? null}
+              align={pageLayout.align}
+              wrap={pageLayout.wrap}
+              onInsert={(k) => pageInsert(k)}
+              onTextKind={pageTextKind}
+              onEdit={() => pageEdit()}
+              onAlign={pageAlign}
+              onWrap={pageWrap}
+              onMove={pageMove}
+              onDuplicate={pageDuplicate}
+              onDelete={pageDelete}
+              onFormat={() => {
+                const api = pageEditor.current
+                if (!api) return
+                api.hold()
+                const raw = api.spanAttrs()
+                setPageFormat({
+                  attrs: raw ? parseAttrs(raw).attrs : { styles: [] },
+                  sample: api.selected() || t('docTools.sample')
+                })
               }}
             />
+            <div
+              className="document-preview"
+              ref={preview}
+              tabIndex={-1}
+              onClickCapture={onPageClick}
+              onDoubleClick={(e) => {
+                const target = e.target as HTMLElement
+                if (target.closest('.page-overlay, .document-zoom, .page-edit')) return
+                const blockEl = target.closest<HTMLElement>('.doc-block')
+                if (!blockEl) {
+                  const boxEl = target.closest<HTMLElement>('.doc-box')
+                  const box = boxEl && itemAt(items, Number(boxEl.dataset.boxFrom), true)
+                  if (box) pageEdit(box)
+                  return
+                }
+                const it = itemAt(items, Number(blockEl.dataset.from))
+                if (!it || isTextItem(it)) return
+                const fig = target.closest('figure[data-from]')
+                const image = fig
+                  ? [...blockEl.querySelectorAll('figure[data-from]')].indexOf(fig)
+                  : 0
+                pageEdit(it, Math.max(0, image))
+              }}
+              onKeyDown={onPageKey}
+            >
+              <div className="document-zoom" role="group" aria-label={t('documents.zoom')}>
+                <button
+                  type="button"
+                  className={showPages ? 'active' : ''}
+                  aria-pressed={showPages}
+                  title={t('documents.pagesHint')}
+                  onClick={() => setPagesMode(showPages ? 2 : 1)}
+                >
+                  {t('documents.pages')}
+                </button>
+                <button type="button" title={t('documents.zoomOut')} onClick={() => zoomBy(-1)}>
+                  −
+                </button>
+                <button
+                  type="button"
+                  className={zoomPct ? '' : 'active'}
+                  title={t('documents.zoomFit')}
+                  onClick={() => setZoomPct(0)}
+                >
+                  {Math.round(zoom * 100)}%
+                </button>
+                <button type="button" title={t('documents.zoomIn')} onClick={() => zoomBy(1)}>
+                  +
+                </button>
+              </div>
+              <DocumentPreview
+                text={text}
+                project={meta}
+                sets={sets}
+                templates={templates}
+                zoom={zoom}
+                pages={showPages}
+                scalable
+                localization={localization}
+                edit={pageEditRender}
+              />
+              <PageOverlay
+                container={preview}
+                text={text}
+                items={items}
+                selected={selected}
+                editing={editing?.from ?? null}
+                zoom={zoom}
+                onSelect={(sel) => {
+                  if (editing) commit(settle(), editing.from)
+                  setSelected(sel)
+                  preview.current?.focus({ preventScroll: true })
+                }}
+                onAdd={(item, at) =>
+                  setAddMenu({ ...at, after: item.from + (item.kind === 'box' ? 0.5 : 0) })
+                }
+                onMove={pageDrop}
+                onResize={pageResize}
+              />
+            </div>
           </div>
           {pageOpen && (
             <DocumentSettingsPanel
@@ -914,6 +1441,63 @@ export default function DocumentView({
               putBlock(md, anatomyEdit.from, anatomyEdit.to)
             }}
             onClose={() => setAnatomyEdit(null)}
+          />
+        )}
+        {cardEdit && (
+          <InsertCardDialog
+            pick={cardEdit.src}
+            sets={sets}
+            templates={templates}
+            project={meta}
+            onInsert={(ref) => {
+              const edit = cardEdit
+              setCardEdit(null)
+              // il componente nuovo tiene allineamento, testo accanto e didascalia di prima
+              const old = new URLSearchParams(edit.src.split('?')[1] ?? '')
+              const keep: Record<string, string | null> = {}
+              for (const k of ['align', 'wrap', 'caption']) if (old.get(k)) keep[k] = old.get(k)
+              const src = withSourceOptions(ref, keep)
+              putBlock(`![${edit.alt}](${src})`, edit.from, edit.to)
+            }}
+            onClose={() => setCardEdit(null)}
+          />
+        )}
+        {pageFormat &&
+          createPortal(
+            <FormatDialog
+              mode="text"
+              initial={pageFormat.attrs}
+              sample={pageFormat.sample}
+              onApply={(attrs) => {
+                setPageFormat(null)
+                pageEditor.current?.release()
+                pageEditor.current?.span(serializeAttrs(attrs) || null)
+              }}
+              onSaveStyle={
+                saveStyle
+                  ? (name, attrs) => {
+                      saveStyle(name, serializeAttrs(attrs))
+                      setPageFormat(null)
+                      pageEditor.current?.release()
+                      pageEditor.current?.span(`.${name}`)
+                    }
+                  : undefined
+              }
+              onClose={() => {
+                setPageFormat(null)
+                pageEditor.current?.release()
+              }}
+            />,
+            document.body
+          )}
+        {addMenu && (
+          <InsertMenu
+            x={addMenu.x}
+            y={addMenu.y}
+            onInsert={(k) =>
+              pageInsert(k, itemAt(items, Math.floor(addMenu.after), addMenu.after % 1 > 0))
+            }
+            onClose={() => setAddMenu(null)}
           />
         )}
         {inserting && (

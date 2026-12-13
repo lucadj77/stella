@@ -42,7 +42,7 @@ describe('testo scritto sulla pagina', () => {
   it('il testo scritto a mano non diventa markup', () => {
     const text = '# no, [x]{y} *a* 50% e %% due << <br> _a_'
     const md = escapeText(text, true)
-    expect(plainText(md)).toBe(text.replace('%%', '%​%'))
+    expect(plainText(md)).toBe(text.replace('%%', '%\u200b%'))
     expect(escapeText('- voce', true)).toBe('\\- voce')
     expect(escapeText('1. primo', true)).toBe('1\\. primo')
     expect(escapeText('- voce', false)).toBe('- voce')
@@ -103,7 +103,11 @@ describe('parti da scrivere di un blocco', () => {
 
   it('riscrivere un paragrafo cambia solo le sue righe', () => {
     const [p] = editParts(src, items[1])
-    const next = replacePart(src, p, treeMarkup(markupTree(p.body).concat({ t: 'text', text: '!' })))
+    const next = replacePart(
+      src,
+      p,
+      treeMarkup(markupTree(p.body).concat({ t: 'text', text: '!' }))
+    )
     expect(next.text).toBe(src.replace('Primo\nsecondo  \nterzo', 'Primo secondo<br>terzo!'))
     expect(parseDocument(next.text).map((b) => b.kind)).toEqual(
       parseDocument(src).map((b) => b.kind)

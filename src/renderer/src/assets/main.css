@@ -6931,6 +6931,7 @@ body[data-vision] .preview-card-inner > svg {
 
 /* l'anteprima è un foglio bianco, anche con il tema scuro: è ciò che si stampa */
 .document-preview {
+  position: relative;
   min-height: 0;
   overflow: auto;
   background: var(--bg);
@@ -14465,4 +14466,207 @@ select.fill-mode {
 .table-bar-turn .table-btn-end {
   margin: 0 10px;
   align-self: center;
+}
+
+/* ——— lavorare sulla pagina del documento ——— */
+
+.document-page-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.document-page-column > .document-preview {
+  flex: 1;
+}
+
+.document-preview:focus {
+  outline: none;
+}
+
+/* il codice chiuso resta nella finestra, fuori vista: tiene la cronologia di ⌘Z */
+.document-editor.code-hidden {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 600px;
+  height: 400px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}
+
+.page-toolbar .sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--border);
+}
+
+.page-tool {
+  min-height: 32px;
+  min-width: 34px;
+  padding: 4px 12px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.page-tool.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.page-tool.danger {
+  color: #d33;
+}
+
+.page-toolbar .muted {
+  margin: 0 4px;
+}
+
+.page-overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2;
+}
+
+.page-outline {
+  position: absolute;
+  border: 1.5px dashed var(--accent);
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.page-outline.selected {
+  border: 2px solid var(--accent);
+  opacity: 1;
+}
+
+.page-handles {
+  position: absolute;
+  display: flex;
+  gap: 2px;
+}
+
+.page-handles button {
+  width: 24px;
+  height: 26px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.page-handles button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.page-handles .page-grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.page-handles .page-grip:active {
+  cursor: grabbing;
+}
+
+.page-drop-line {
+  position: absolute;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.page-image-outline {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.page-resize {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.page-size-label {
+  position: absolute;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* il testo che si scrive sulla pagina: stesso aspetto del blocco, con un contorno leggero */
+.page-edit {
+  outline: 2px solid rgba(47, 111, 222, 0.35);
+  outline-offset: 2px;
+  border-radius: 2px;
+  min-height: 1em;
+  cursor: text;
+}
+
+span.page-edit {
+  display: inline-block;
+  min-width: 4em;
+}
+
+.page-edit:empty::before {
+  content: attr(data-placeholder);
+  color: #9a9aa0;
+}
+
+.page-edit-span {
+  text-decoration: underline dotted #8a3fb0;
+  text-underline-offset: 3px;
+}
+
+.page-edit-atom {
+  user-select: all;
+  border-radius: 3px;
+}
+
+.page-edit-atom:hover {
+  background: rgba(47, 111, 222, 0.12);
+}
+
+.page-edit-chip {
+  display: inline-block;
+  padding: 0 4px;
+  border: 1px solid #c8c8c4;
+  border-radius: 4px;
+  background: #f3f3f0;
+  color: #444;
+  font-size: 0.85em;
+  line-height: 1.3;
 }
