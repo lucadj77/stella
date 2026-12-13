@@ -2559,11 +2559,11 @@ export const en = {
   'variable.sampleAfter': 'this turn.',
   'variable.delete': 'Delete variable',
   'variable.save': 'Save variable',
-  'ttc.title': 'Import from Tabletop Creator',
+  'ttc.title': 'Import from Tabletop Creator or Card Creator',
   'ttc.intro':
-    'The project is converted into a new folder: templates, sets, variables and images. The Tabletop Creator folder is only read.',
-  'ttc.source': 'Tabletop Creator project',
-  'ttc.sourceHint': 'The folder with the .tcp file and the data folder',
+    'The project is converted into a new folder: templates, sets, variables and images. The Tabletop Creator or Card Creator folder is only read.',
+  'ttc.source': 'Tabletop Creator or Card Creator project',
+  'ttc.sourceHint': 'The folder with the .tcp or .cc file and the data folder',
   'ttc.target': 'New project folder',
   'ttc.targetHint': 'Created if missing; it must be empty',
   'ttc.icons': 'Icon folder (optional)',
@@ -2583,7 +2583,7 @@ export const en = {
   'ttc.open': 'Open project',
   'ttc.close': 'Close',
   'ttc.notTtcProject':
-    '{folder} is not a Tabletop Creator project (no data/blueprints folder or .tcp file)',
+    '{folder} is not a Tabletop Creator or Card Creator project (no data/blueprints folder or .tcp/.cc file)',
   'ttc.targetNotEmpty': 'The folder {folder} is not empty: choose a new or empty folder',
   'ttc.unreadableFile': 'File {file} could not be read: {error}',
   'ttc.renamedVariable': 'Variable {code} renamed {name}, because the name is used by the markup',
@@ -2604,6 +2604,11 @@ export const en = {
   'ttc.unsupported.falloff': '{template}: soft edges (falloff) are ignored ({layers})',
   'ttc.unsupported.cardShape':
     '{template}: the component shape is not a rectangle; it was imported as a rectangle',
+  'cardcreator.textSize':
+    'Card Creator: text sizes are converted at about 0.55 pt per unit and shrink to fit the layer. Compare a few cards with Card Creator and adjust the size if needed',
+  'cardcreator.unsupported.outline': '{template}: text outlines are approximate ({layers})',
+  'ttc.googleFonts': 'Fonts downloaded from Google Fonts into the project: {fonts}',
+  'ttc.googleFontFailed': 'Font {font} could not be downloaded from Google Fonts: {error}',
   'firstSteps.title': 'First steps',
   'firstSteps.template': 'Draw a template',
   'firstSteps.set': 'Create a set',
@@ -2637,13 +2642,13 @@ export const en = {
   'welcome.learnShort': 'New to Stella?',
   'start.dropHint': 'Drop the project folder to open it',
   'start.dropTip':
-    'You can also drag a project folder here to open it, or a Tabletop Creator project folder to import it.',
-  'start.dropTtc.title': 'Import this Tabletop Creator project?',
+    'You can also drag a project folder here to open it, or a Tabletop Creator or Card Creator project folder to import it.',
+  'start.dropTtc.title': 'Import this Tabletop Creator or Card Creator project?',
   'start.dropTtc':
-    '{folder} is a Tabletop Creator project. Stella converts it into a new project folder and leaves the original as it is.',
+    '{folder} is a Tabletop Creator or Card Creator project. Stella converts it into a new project folder and leaves the original as it is.',
   'start.dropTtc.ok': 'Import…',
   'start.dropNotProject':
-    'This is not a project folder. Drag the folder that contains stella.json (or a Tabletop Creator project folder).',
+    'This is not a project folder. Drag the folder that contains stella.json (or a Tabletop Creator or Card Creator project folder).',
   'start.newProject': 'New project…',
   'start.openProject': 'Open project…',
   'nandeck.title': 'Import from nanDECK',
@@ -4625,14 +4630,14 @@ export const en = {
     '{template}: flex containers that wrap stay on one row or column ({layers})',
   'start.import': 'Import…',
   'tip.import':
-    'Import a project: a Stella ZIP, or a project made with Tabletop Creator, nanDECK or Dextrous',
+    'Import a project: a Stella ZIP, or a project made with Tabletop Creator, Card Creator, nanDECK or Dextrous',
   'importProject.title': 'Import a project',
   'importProject.zip': 'Stella project (ZIP)',
   'importProject.zipText':
     'A whole project exported from Stella with Project > Export project as ZIP…',
-  'importProject.ttc': 'Tabletop Creator',
+  'importProject.ttc': 'Tabletop Creator / Card Creator',
   'importProject.ttcText':
-    'Converts a Tabletop Creator project folder into a new project. The original is not changed.',
+    'Converts a Tabletop Creator or Card Creator project folder into a new project. The original is not changed.',
   'importProject.nandeck': 'nanDECK',
   'importProject.nandeckText':
     'Converts the .nde scripts of a game into templates and sets. The import is partial; a skill helps finish it.',

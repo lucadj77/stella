@@ -21,6 +21,27 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Pannello di scrittura**: un testo salvato con `{1}`, `{2}` (parametri senza nome) mostra una casella per valore quando si clicca il suo gettone; le anteprime mostrano `x` al posto dei parametri senza valore; il testo di un livello del template si vede formattato nel pannello delle proprietà e un clic apre il pannello di scrittura; il riquadro Formatta si adatta alle finestre strette.
 - **Selettore colore**: **Altro colore…** nei riquadri nuovi apre il selettore di Stella invece di quello di sistema, e il selettore ha ora **OK** e **Salva come colore del progetto…** ovunque.
 - **Ribaltamento dell'icona** con quattro pulsanti a icona.
+## 1.17.0-beta.3
+
+### English
+
+#### New
+
+- **Import from Card Creator.** Projects made with Card Creator, the Pixelatto program Tabletop Creator grew from, are imported from the Tabletop Creator window (**Import… › Tabletop Creator / Card Creator**, or by dragging the folder onto the start screen): choose the folder with the `.cc` file. Each blueprint becomes a template, with a group for each of its layers and the panels as layers placed where they appear on the card; each set becomes a sheet, with a column only for what a card changes from its blueprint (text, image, tint, zoom, offset, visibility). Images in `assets/images` are copied, library icons come from the app catalogs, the **Border** material becomes rounded corners with a thin outline. Text size is converted approximately and text shrinks to fit, as in Card Creator.
+
+#### Improved
+
+- **Imports download their Google Fonts.** Importing from Tabletop Creator or Card Creator downloads into the new project the fonts of the texts that are on Google Fonts, with the weights they use; only the others are listed as fonts to install.
+
+### Italiano
+
+#### Novità
+
+- **Importazione da Card Creator.** I progetti fatti con Card Creator, il programma di Pixelatto da cui è nato Tabletop Creator, si importano dalla finestra di Tabletop Creator (**Importa… › Tabletop Creator / Card Creator**, o trascinando la cartella nella schermata iniziale): si sceglie la cartella con il file `.cc`. Ogni blueprint diventa un template, con un gruppo per ciascuno dei suoi livelli e i pannelli come livelli messi dove stanno sulla carta; ogni set diventa un foglio, con una colonna solo per ciò che una carta cambia rispetto al blueprint (testo, immagine, tinta, zoom, spostamento, visibilità). Le immagini di `assets/images` si copiano, le icone della libreria si prendono dai cataloghi dell'app, il materiale **Border** diventa angoli arrotondati con un sottile contorno. La dimensione del testo è convertita in modo approssimato e il testo si riduce per entrare, come in Card Creator.
+
+#### Migliorie
+
+- **Le importazioni scaricano i loro Google Font.** Importando da Tabletop Creator o da Card Creator, i font dei testi che sono su Google Fonts si scaricano nel nuovo progetto, con i pesi usati; restano da installare solo gli altri.
 
 ## 1.17.0-beta.2
 

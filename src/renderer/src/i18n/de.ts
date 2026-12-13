@@ -2646,11 +2646,11 @@ export const de: Record<MessageKey, string> = {
   'variable.sampleAfter': 'in diesem Zug.',
   'variable.delete': 'Variable löschen',
   'variable.save': 'Variable speichern',
-  'ttc.title': 'Import aus Tabletop Creator',
+  'ttc.title': 'Import aus Tabletop Creator oder Card Creator',
   'ttc.intro':
-    'Das Projekt wird in einen neuen Ordner umgewandelt: Vorlagen, Sets, Variablen und Bilder. Der Tabletop-Creator-Ordner wird nur gelesen.',
-  'ttc.source': 'Tabletop-Creator-Projekt',
-  'ttc.sourceHint': 'Der Ordner mit der .tcp-Datei und dem Datenordner',
+    'Das Projekt wird in einen neuen Ordner umgewandelt: Vorlagen, Sets, Variablen und Bilder. Der Ordner von Tabletop Creator oder Card Creator wird nur gelesen.',
+  'ttc.source': 'Projekt von Tabletop Creator oder Card Creator',
+  'ttc.sourceHint': 'Der Ordner mit der .tcp- oder .cc-Datei und dem Datenordner',
   'ttc.target': 'Neuer Projektordner',
   'ttc.targetHint': 'Wird angelegt, falls er fehlt; er muss leer sein',
   'ttc.icons': 'Symbolordner (optional)',
@@ -2670,7 +2670,7 @@ export const de: Record<MessageKey, string> = {
   'ttc.open': 'Projekt öffnen',
   'ttc.close': 'Schließen',
   'ttc.notTtcProject':
-    '{folder} ist kein Tabletop-Creator-Projekt (kein Ordner data/blueprints und keine .tcp-Datei)',
+    '{folder} ist kein Projekt von Tabletop Creator oder Card Creator (kein Ordner data/blueprints und keine .tcp- oder .cc-Datei)',
   'ttc.targetNotEmpty': 'Der Ordner {folder} ist nicht leer: Wähle einen neuen oder leeren Ordner',
   'ttc.unreadableFile': 'Die Datei {file} konnte nicht gelesen werden: {error}',
   'ttc.renamedVariable':
@@ -2694,6 +2694,12 @@ export const de: Record<MessageKey, string> = {
   'ttc.unsupported.falloff': '{template}: Weiche Kanten (Falloff) werden ignoriert ({layers})',
   'ttc.unsupported.cardShape':
     '{template}: Die Form der Komponente ist kein Rechteck; sie wurde als Rechteck importiert',
+  'cardcreator.textSize':
+    'Card Creator: Textgrößen werden mit etwa 0,55 pt pro Einheit umgerechnet und verkleinern sich, damit sie in die Ebene passen. Vergleiche einige Karten mit Card Creator und passe die Größe bei Bedarf an',
+  'cardcreator.unsupported.outline': '{template}: Textkonturen sind nur angenähert ({layers})',
+  'ttc.googleFonts': 'Von Google Fonts in das Projekt heruntergeladene Schriften: {fonts}',
+  'ttc.googleFontFailed':
+    'Die Schrift {font} konnte nicht von Google Fonts heruntergeladen werden: {error}',
   'firstSteps.title': 'Erste Schritte',
   'firstSteps.template': 'Eine Vorlage zeichnen',
   'firstSteps.set': 'Ein Set anlegen',
@@ -2730,13 +2736,13 @@ export const de: Record<MessageKey, string> = {
   'welcome.learnShort': 'Neu bei Stella?',
   'start.dropHint': 'Projektordner hier ablegen, um ihn zu öffnen',
   'start.dropTip':
-    'Du kannst auch einen Projektordner hierher ziehen, um ihn zu öffnen, oder einen Tabletop-Creator-Projektordner, um ihn zu importieren.',
-  'start.dropTtc.title': 'Dieses Tabletop-Creator-Projekt importieren?',
+    'Du kannst auch einen Projektordner hierher ziehen, um ihn zu öffnen, oder einen Projektordner von Tabletop Creator oder Card Creator, um ihn zu importieren.',
+  'start.dropTtc.title': 'Dieses Projekt von Tabletop Creator oder Card Creator importieren?',
   'start.dropTtc':
-    '{folder} ist ein Tabletop-Creator-Projekt. Stella wandelt es in einen neuen Projektordner um und lässt das Original unverändert.',
+    '{folder} ist ein Projekt von Tabletop Creator oder Card Creator. Stella wandelt es in einen neuen Projektordner um und lässt das Original unverändert.',
   'start.dropTtc.ok': 'Importieren…',
   'start.dropNotProject':
-    'Das ist kein Projektordner. Ziehe den Ordner, der stella.json enthält (oder einen Tabletop-Creator-Projektordner).',
+    'Das ist kein Projektordner. Ziehe den Ordner, der stella.json enthält (oder einen Projektordner von Tabletop Creator oder Card Creator).',
   'start.newProject': 'Neues Projekt…',
   'start.openProject': 'Projekt öffnen…',
   'nandeck.title': 'Import aus nanDECK',
@@ -4761,14 +4767,14 @@ export const de: Record<MessageKey, string> = {
     '{template}: Flex-Container mit Umbruch bleiben in einer Zeile oder Spalte ({layers})',
   'start.import': 'Importieren…',
   'tip.import':
-    'Ein Projekt importieren: eine Stella-ZIP-Datei oder ein mit Tabletop Creator, nanDECK oder Dextrous erstelltes Projekt',
+    'Ein Projekt importieren: eine Stella-ZIP-Datei oder ein mit Tabletop Creator, Card Creator, nanDECK oder Dextrous erstelltes Projekt',
   'importProject.title': 'Ein Projekt importieren',
   'importProject.zip': 'Stella-Projekt (ZIP)',
   'importProject.zipText':
     'Ein ganzes Projekt, aus Stella exportiert mit Projekt > Projekt als ZIP exportieren…',
-  'importProject.ttc': 'Tabletop Creator',
+  'importProject.ttc': 'Tabletop Creator / Card Creator',
   'importProject.ttcText':
-    'Wandelt einen Projektordner von Tabletop Creator in ein neues Projekt um. Das Original wird nicht verändert.',
+    'Wandelt einen Projektordner von Tabletop Creator oder Card Creator in ein neues Projekt um. Das Original wird nicht verändert.',
   'importProject.nandeck': 'nanDECK',
   'importProject.nandeckText':
     'Wandelt die .nde-Skripte eines Spiels in Vorlagen und Sets um. Der Import ist unvollständig; ein Skill hilft beim Fertigstellen.',

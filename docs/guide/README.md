@@ -181,8 +181,8 @@ The first time, when there are no recent projects yet, the screen welcomes you w
 ![The start screen with a recent project](img/ingresso.png)
 
 - **New project…** creates an empty folder with the structure of a project.
-- **Open project…** opens a folder that contains `stella.json`. Projects created when the app was called Naibi (`naibi.json`) or GameCreator (`gamecreator.json`) open too. It is quicker to drag the project folder onto the screen: it opens at once. Drag the folder of a Tabletop Creator project and Stella offers to import it.
-- **Import…** opens the choice of what to import: a **Stella project** as ZIP ([chapter 3.1](#31-managing-the-project)), a **Tabletop Creator** project ([chapter 15](#15-importing-from-tabletop-creator)), a **nanDECK** game ([chapter 15](#importing-from-nandeck)) or a **Dextrous** project, downloaded in pieces from the web app ([chapter 15](#importing-from-dextrous)).
+- **Open project…** opens a folder that contains `stella.json`. Projects created when the app was called Naibi (`naibi.json`) or GameCreator (`gamecreator.json`) open too. It is quicker to drag the project folder onto the screen: it opens at once. Drag the folder of a Tabletop Creator or Card Creator project and Stella offers to import it.
+- **Import…** opens the choice of what to import: a **Stella project** as ZIP ([chapter 3.1](#31-managing-the-project)), a **Tabletop Creator** or **Card Creator** project ([chapter 15](#15-importing-from-tabletop-creator)), a **nanDECK** game ([chapter 15](#importing-from-nandeck)) or a **Dextrous** project, downloaded in pieces from the web app ([chapter 15](#importing-from-dextrous)).
 - **Open the example project** opens the project used in this guide and in the videos: three sets (Characters, Items, Market), icons, variables and styles. The first time it is copied into Documents/Stella/Example, where it can be changed freely; after that the copy is opened. In the web version the copy lives in the storage the browser keeps for the site: you change and save it without choosing a folder, but it stays in that browser only.
 - **Double-click the `.stella` file**: when it opens a project, the desktop app writes a file with the project's name and the `.stella` extension in its folder (for example `My_game.stella`). Double-click that file to open the project in Stella. It works with the installed app on Windows (not the portable version), on Mac and with the `.deb` package on Linux (not the AppImage).
 - **Recent projects** shows up to 24 projects, with their first component as thumbnail, or the cover chosen in **Project info…** ([chapter 3](#3-the-project-window)). The × removes a project from the list without deleting the folder.
@@ -1525,7 +1525,18 @@ You choose the Tabletop Creator project folder (the one with the `.tcp` file and
 
 ![Importing from Tabletop Creator](img/importa-ttc.png)
 
-At the end the app lists what it could not convert, for example image masks and 9-slice images, and the fonts used that are not installed.
+At the end the app lists what it could not convert, for example image masks and 9-slice images, and the fonts used that are not installed. Fonts that are on Google Fonts are downloaded into the project on their own, when there is a network.
+
+### Importing from Card Creator
+
+Card Creator, the Pixelatto program that Tabletop Creator grew from, is imported from the same window: choose the project folder, the one with the `.cc` file and the `data` folder. Stella recognizes on its own which of the two programs made the project.
+
+- Each blueprint becomes a template and each set a sheet. Each blueprint layer becomes a group.
+- Panels become layers with fixed positions, as they appear on the card. If you later widen a layer, the others do not move on their own as in Card Creator.
+- The images in `assets/images` are copied into the project. Library icons come from the app catalogs, as for Tabletop Creator.
+- What a card changes from its blueprint (text, image, tint, zoom, offset, visibility) goes into a sheet column. Panels without a name are called `text`, `image`, `icon`, with a number when there is more than one.
+- The **Border** material becomes rounded corners with a thin outline.
+- Text size is converted approximately and text shrinks to fit the layer, as in Card Creator. Compare a few cards with the ones exported from Card Creator.
 
 ### Importing from nanDECK
 

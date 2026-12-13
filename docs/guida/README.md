@@ -181,8 +181,8 @@ La prima volta, quando non ci sono ancora progetti recenti, la schermata dà il 
 ![La schermata di ingresso con un progetto recente](img/ingresso.png)
 
 - **Nuovo progetto…** crea una cartella vuota con la struttura di un progetto.
-- **Apri progetto…** apre una cartella che contiene `stella.json`. Si aprono anche i progetti creati quando l'app si chiamava Naibi (`naibi.json`) o GameCreator (`gamecreator.json`). Si fa prima trascinando la cartella del progetto nella schermata: si apre subito. Trascinando la cartella di un progetto Tabletop Creator, Stella propone di importarlo.
-- **Importa…** apre la scelta di cosa importare: un **progetto Stella** in ZIP ([capitolo 3.1](#31-gestire-il-progetto)), un progetto di **Tabletop Creator** ([capitolo 15](#15-importare-da-tabletop-creator)), un gioco **nanDECK** ([capitolo 15](#importare-da-nandeck)) o un progetto **Dextrous**, scaricato a pezzi dall'app web ([capitolo 15](#importare-da-dextrous)).
+- **Apri progetto…** apre una cartella che contiene `stella.json`. Si aprono anche i progetti creati quando l'app si chiamava Naibi (`naibi.json`) o GameCreator (`gamecreator.json`). Si fa prima trascinando la cartella del progetto nella schermata: si apre subito. Trascinando la cartella di un progetto Tabletop Creator o Card Creator, Stella propone di importarlo.
+- **Importa…** apre la scelta di cosa importare: un **progetto Stella** in ZIP ([capitolo 3.1](#31-gestire-il-progetto)), un progetto di **Tabletop Creator** o **Card Creator** ([capitolo 15](#15-importare-da-tabletop-creator)), un gioco **nanDECK** ([capitolo 15](#importare-da-nandeck)) o un progetto **Dextrous**, scaricato a pezzi dall'app web ([capitolo 15](#importare-da-dextrous)).
 - **Apri il progetto di esempio** apre il progetto usato in questa guida e nei video: tre set (Personaggi, Oggetti, Mercato), icone, variabili e stili. La prima volta lo copia in Documenti/Stella/Esempio, dove si può modificare liberamente; poi apre quella copia. Nella versione web la copia sta nello spazio che il browser riserva al sito: si modifica e si salva senza scegliere una cartella, ma resta solo in quel browser.
 - **Doppio clic sul file `.stella`**: aprendo un progetto, l'app desktop scrive nella sua cartella un file con il nome del progetto e l'estensione `.stella` (per esempio `Il_mio_gioco.stella`). Con un doppio clic su quel file si apre Stella con il progetto. Funziona con l'app installata su Windows (non con la versione portable), su Mac e con il pacchetto `.deb` su Linux (non con l'AppImage).
 - **Progetti recenti** mostra fino a 24 progetti, con il primo componente come miniatura, o la copertina scelta in **Informazioni progetto…** ([capitolo 3](#3-la-finestra-del-progetto)). La × toglie un progetto dall'elenco senza cancellare la cartella.
@@ -1525,7 +1525,18 @@ Si indicano la cartella del progetto Tabletop Creator (quella con il file `.tcp`
 
 ![L'importazione da Tabletop Creator](img/importa-ttc.png)
 
-Al termine l'app elenca ciò che non ha potuto convertire, per esempio le maschere delle immagini e le immagini a 9 sezioni, e i font usati che non sono installati.
+Al termine l'app elenca ciò che non ha potuto convertire, per esempio le maschere delle immagini e le immagini a 9 sezioni, e i font usati che non sono installati. I font usati che sono su Google Fonts si scaricano da soli nel progetto, se c'è la rete.
+
+### Importare da Card Creator
+
+Card Creator, il programma di Pixelatto da cui è nato Tabletop Creator, si importa dalla stessa finestra: si sceglie la cartella del progetto, quella con il file `.cc` e la cartella `data`. Stella riconosce da sola di quale dei due programmi è il progetto.
+
+- Ogni blueprint diventa un template e ogni set un foglio. Ogni livello del blueprint diventa un gruppo.
+- I pannelli diventano livelli con posizioni fisse, come appaiono nella carta. Se poi si allarga un livello, gli altri non si spostano da soli come in Card Creator.
+- Le immagini di `assets/images` si copiano nel progetto. Le icone della libreria si prendono dai cataloghi dell'app, come per Tabletop Creator.
+- Ciò che una carta cambia rispetto al blueprint (testo, immagine, tinta, zoom, spostamento, visibilità) va in una colonna del foglio. I pannelli senza nome si chiamano `text`, `image`, `icon`, con un numero se ce n'è più d'uno.
+- Il materiale **Border** diventa angoli arrotondati con un sottile contorno.
+- La dimensione del testo è convertita in modo approssimato e il testo si riduce per entrare nel livello, come in Card Creator. Conviene confrontare qualche carta con quelle esportate da Card Creator.
 
 ### Importare da nanDECK
 
