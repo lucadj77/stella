@@ -3,7 +3,7 @@ import { BUILTIN_SHAPES, serializeAttrs, type Attrs } from '../../../shared/mode
 import { useI18n } from '../i18n/context'
 import MarkupText from '../render/MarkupText'
 import AssetPicker from './AssetPicker'
-import { Buttons, Dots, Row, ShapeGlyph } from './WritingCreate'
+import { Dots, Row, SaveAsVariable, ShapeGlyph } from './WritingCreate'
 
 // Formattare il testo scelto dal pannello di scrittura, con le scelte più usate a vista: colore,
 // peso, contorno, misura e sfondo. Come la nuova icona, il riquadro sta dentro il pannello e
@@ -21,6 +21,14 @@ const SIZES = ['80%', '100%', '125%', '150%']
 interface Props {
   initial: Attrs
   sample: string
+  /** Il testo scelto con il suo markup, senza la formattazione che si sta cambiando */
+  markup: string
+  /** Campi della carta, che nella variabile diventano parametri */
+  fields: string[]
+  /** Si apre già con «Salva come variabile» */
+  saveFirst?: boolean
+  /** Variabile creata: il richiamo prende il posto del testo scelto */
+  onSaved(call: string): void
   onApply(attrs: Attrs): void
   /** Apre la finestra completa, partendo da quello che si è scelto qui */
   onMore(attrs: Attrs): void
@@ -30,6 +38,10 @@ interface Props {
 export default function WritingFormat({
   initial,
   sample,
+  markup,
+  fields,
+  saveFirst,
+  onSaved,
   onApply,
   onMore,
   onCancel
@@ -37,6 +49,7 @@ export default function WritingFormat({
   const { t } = useI18n()
   const [a, setA] = useState<Attrs>(initial)
   const [pickingBg, setPickingBg] = useState(false)
+  const [saving, setSaving] = useState(!!saveFirst)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     box.current?.querySelector<HTMLElement>('button.primary')?.focus()
@@ -64,9 +77,12 @@ export default function WritingFormat({
         }
       }}
     >
-      <h4>{t('write.format.title')}</h4>
+      <h4>{saving ? t('write.create.textTitle') : t('write.format.title')}</h4>
       <div className="write-create-body">
-        <div className="write-create-preview text format">
+        <div
+          className="write-create-preview text format"
+          style={{ fontSize: shown.length > 6 ? 20 : 40 }}
+        >
           <MarkupText
             text={attrs ? `[${shown}]{${attrs}}` : shown}
             unit={12}
@@ -177,18 +193,36 @@ export default function WritingFormat({
           )}
         </div>
       </div>
-      <div className="write-create-actions">
-        <button type="button" className="write-create-more-btn" onClick={() => onMore(a)}>
-          {t('write.format.more')}
-        </button>
-        <span className="spacer" />
-        <Buttons
-          ok={t('format.apply')}
-          disabled={false}
-          onCancel={onCancel}
-          onOk={() => onApply(a)}
+      {saving ? (
+        <SaveAsVariable
+          key={attrs}
+          text={attrs ? `[${markup}]{${attrs}}` : markup}
+          fields={fields}
+          onCancel={() => (saveFirst ? onCancel() : setSaving(false))}
+          onDone={onSaved}
         />
-      </div>
+      ) : (
+        <div className="write-create-actions">
+          <button type="button" className="write-create-more-btn" onClick={() => onMore(a)}>
+            {t('write.format.more')}
+          </button>
+          <span className="spacer" />
+          <button type="button" onClick={onCancel}>
+            {t('write.create.cancel')}
+          </button>
+          <button
+            type="button"
+            disabled={!markup}
+            title={markup ? undefined : t('write.saveTextHint')}
+            onClick={() => setSaving(true)}
+          >
+            {t('write.format.saveVariable')}
+          </button>
+          <button type="button" className="primary" onClick={() => onApply(a)}>
+            {t('format.apply')}
+          </button>
+        </div>
+      )}
       {pickingBg && (
         <AssetPicker
           extras

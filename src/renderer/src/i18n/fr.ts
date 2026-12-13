@@ -6461,6 +6461,7 @@ export const fr: Record<MessageKey, string> = {
   'write.format.thick': 'Épais',
   'write.format.bgDefault': 'Couleur du texte',
   'write.format.more': 'Plus…',
+  'write.format.saveVariable': 'Enregistrer comme variable…',
   'write.create.numbers': 'Nombres',
   'write.create.numberParam': '{value} devient un paramètre',
   'write.create.paramNameLabel': 'Nom du paramètre',

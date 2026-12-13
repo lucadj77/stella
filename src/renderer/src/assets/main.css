@@ -15175,3 +15175,11 @@ span.page-edit {
   justify-content: center;
   font-size: 40px;
 }
+
+.write-create-save {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}

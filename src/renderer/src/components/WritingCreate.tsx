@@ -21,8 +21,7 @@ import AssetPicker from './AssetPicker'
 import Segmented from './Segmented'
 import { NumberField, StrokeField } from '../editor/fields'
 import { BACKDROP_PAD } from '../../../shared/model/shapes'
-import { fieldNames, SaveVariableContext, useSpanLook } from './writing'
-import { substituteFields } from '../../../shared/model/bind'
+import { SaveVariableContext, useSpanLook, useVariableName } from './writing'
 
 // Creare sul posto, dal pannello di scrittura: una nuova icona, una variabile dal testo scelto,
 // uno stile dalla porzione dove sta il cursore. Il riquadro si apre dentro il pannello, sopra il
@@ -31,8 +30,6 @@ import { substituteFields } from '../../../shared/model/bind'
 
 export type CreateRequest =
   | { kind: 'icon' }
-  /** Il testo scelto, con il markup, e i campi che richiama */
-  | { kind: 'text'; text: string; fields: string[] }
   /** Gli attributi della porzione e il suo testo, per l'anteprima */
   | { kind: 'style'; attrs: string; sample: string }
 
@@ -68,8 +65,6 @@ export default function WritingCreate({ request, onCancel, onDone }: Props): Rea
     >
       {request.kind === 'icon' ? (
         <NewIcon onCancel={onCancel} onDone={onDone} />
-      ) : request.kind === 'text' ? (
-        <NewText request={request} onCancel={onCancel} onDone={onDone} />
       ) : (
         <NewStyle request={request} onCancel={onCancel} onDone={onDone} />
       )}
@@ -150,7 +145,7 @@ export function Row({
 }
 
 /** Nome della cosa da creare, con l'errore sotto */
-function NameRow({
+export function NameRow({
   value,
   error,
   onChange,
@@ -203,21 +198,6 @@ export function Buttons({
       </button>
     </div>
   )
-}
-
-function useVariableName(): [string, (n: string) => void, string | null, (n: string) => boolean] {
-  const { t } = useI18n()
-  const variables = useContext(VariablesContext)
-  const [name, setName] = useState('')
-  const taken = (n: string): boolean => n in variables
-  const error = !name
-    ? null
-    : !isValidVariableName(name)
-      ? t('variable.invalidName')
-      : taken(name)
-        ? t('variable.exists')
-        : null
-  return [name, setName, error, taken]
 }
 
 function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Element {
@@ -449,101 +429,92 @@ export function ShapeGlyph({ shape }: { shape: string }): React.JSX.Element {
   )
 }
 
-function NewText({
-  request,
+/**
+ * Salvare come variabile di testo: il nome, i numeri del testo che diventano parametri (se si
+ * sceglie) e i campi della carta che lo diventano da soli. `text` è già il testo da salvare,
+ * con la sua formattazione; alla fine il richiamo prende il posto del testo scelto.
+ */
+export function SaveAsVariable({
+  text: source,
+  fields,
   onCancel,
   onDone
-}: Omit<Props, 'request'> & {
-  request: Extract<CreateRequest, { kind: 'text' }>
+}: {
+  text: string
+  fields: string[]
+  onCancel(): void
+  onDone(call: string): void
 }): React.JSX.Element {
   const { t } = useI18n()
-  const variables = useContext(VariablesContext)
   const save = useContext(SaveVariableContext)
   const [name, setName, error] = useVariableName()
   // i numeri scritti nel testo: quelli scelti diventano parametri, con un nome
-  const numbers = numbersIn(request.text)
+  const numbers = numbersIn(source)
   const [picks, setPicks] = useState<{ on: boolean; name: string }[]>(() =>
-    numbers.map((_, i) => ({ on: false, name: i ? `n${i + 1}` : 'n' }))
+    numbers.map((_, i) => ({ on: numbers.length === 1, name: i ? `n${i + 1}` : 'n' }))
   )
   const chosen = numbers.map((n, i) => ({ ...n, ...picks[i] })).filter((p) => p.on && p.name)
   const paramError = chosen.some(
     (p, i) =>
       !isValidVariableName(p.name) ||
       chosen.findIndex((q) => q.name === p.name) !== i ||
-      request.fields.includes(p.name)
+      fields.includes(p.name)
   )
     ? t('write.create.paramName')
     : null
-  const text = numbersToParams(request.text, chosen)
+  const text = numbersToParams(source, chosen)
   const values = Object.fromEntries(chosen.map((p) => [p.name, p.value]))
-  const fieldParams = textVariableCall(DRAFT, text, request.fields).params
-  const ready = !!name && !error && !paramError && !!save
-  const draft: Variables = {
-    ...variables,
-    [DRAFT]: { type: 'text', text: request.text }
-  }
+  const fieldParams = textVariableCall(DRAFT, text, fields).params
+  const ready = !!name && !error && !paramError && !!save && !!source
   const create = (): void => {
     if (!ready) return
-    const { params, call } = textVariableCall(name, text, request.fields, values)
+    const { params, call } = textVariableCall(name, text, fields, values)
     save(name, { type: 'text', text, ...(params.length ? { params } : {}) })
     onDone(call)
   }
+  // il riquadro si apre in fondo: si porta in vista e il fuoco va al nome
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: 'nearest' })
+    box.current?.querySelector<HTMLInputElement>('.write-create-name')?.focus()
+  }, [])
   return (
-    <>
-      <h4>{t('write.create.textTitle')}</h4>
-      <div className="write-create-body">
-        <div className="write-create-preview text">
-          <VariablesContext.Provider value={draft}>
-            <MarkupText
-              text={substituteFields(request.text, fieldNames(request.fields))}
-              unit={4}
-              ratio={1}
-              paragraphSpacing={0}
+    <div className="write-create-save" ref={box}>
+      <NameRow value={name} error={error} onChange={setName} onEnter={create} />
+      {numbers.map((n, i) => (
+        <Row key={n.at} label={i ? '' : t('write.create.numbers')}>
+          <label className="write-create-check">
+            <input
+              type="checkbox"
+              checked={picks[i].on}
+              onChange={(e) =>
+                setPicks(picks.map((p, k) => (k === i ? { ...p, on: e.target.checked } : p)))
+              }
             />
-          </VariablesContext.Provider>
-        </div>
-        <div className="write-create-fields">
-          <NameRow value={name} error={error} onChange={setName} onEnter={create} />
-          {numbers.map((n, i) => (
-            <Row key={n.at} label={i ? '' : t('write.create.numbers')}>
-              <label className="write-create-check">
-                <input
-                  type="checkbox"
-                  checked={picks[i].on}
-                  onChange={(e) =>
-                    setPicks(picks.map((p, k) => (k === i ? { ...p, on: e.target.checked } : p)))
-                  }
-                />
-                {t('write.create.numberParam', { value: n.value })}
-              </label>
-              {picks[i].on && (
-                <input
-                  className="write-create-param"
-                  value={picks[i].name}
-                  spellCheck={false}
-                  aria-label={t('write.create.paramNameLabel')}
-                  onChange={(e) =>
-                    setPicks(
-                      picks.map((p, k) => (k === i ? { ...p, name: e.target.value.trim() } : p))
-                    )
-                  }
-                />
-              )}
-            </Row>
-          ))}
-          {paramError && <span className="field-error">{paramError}</span>}
-          {fieldParams.length > 0 && (
-            <p className="muted small">
-              {t('write.create.params', {
-                params: fieldParams.map((p) => `{${p}}`).join(', ')
-              })}
-            </p>
+            {t('write.create.numberParam', { value: n.value })}
+          </label>
+          {picks[i].on && (
+            <input
+              className="write-create-param"
+              value={picks[i].name}
+              spellCheck={false}
+              aria-label={t('write.create.paramNameLabel')}
+              onChange={(e) =>
+                setPicks(picks.map((p, k) => (k === i ? { ...p, name: e.target.value.trim() } : p)))
+              }
+            />
           )}
-        </div>
-      </div>
+        </Row>
+      ))}
+      {paramError && <span className="field-error">{paramError}</span>}
+      {fieldParams.length > 0 && (
+        <p className="muted small">
+          {t('write.create.params', { params: fieldParams.map((p) => `{${p}}`).join(', ') })}
+        </p>
+      )}
       <p className="muted small">{t('write.create.textHint')}</p>
       <Buttons ok={t('write.create.textOk')} disabled={!ready} onCancel={onCancel} onOk={create} />
-    </>
+    </div>
   )
 }
 

@@ -94,7 +94,29 @@ export default function WritingPanel({
   const [create, setCreate] = useState<CreateRequest | null>(null)
   const [format, setFormat] = useState<{ attrs: Attrs; sample: string } | null>(null)
   // il riquadro semplice di Formatta…, dentro il pannello; «Altro…» apre la finestra completa
-  const [quick, setQuick] = useState<{ attrs: Attrs; sample: string } | null>(null)
+  const [quick, setQuick] = useState<{
+    attrs: Attrs
+    sample: string
+    markup: string
+    save: boolean
+  } | null>(null)
+  /** Formatta… (o Salva come variabile, che parte dallo stesso riquadro) sul testo scelto */
+  const openFormat = (save: boolean): void => {
+    const api = editor.current
+    if (!api) return
+    const raw = api.spanAttrs()
+    // la formattazione che si cambia resta fuori dal testo: nel riquadro torna come attributi
+    const all = api.selectedMarkup()
+    const outer = /^\[([\s\S]*)\]\{([^{}]*)\}$/.exec(all)
+    const markup = outer && raw !== null && outer[2] === raw ? outer[1] : all
+    setCreate(null)
+    setQuick({
+      attrs: raw ? parseAttrs(raw).attrs : { styles: [] },
+      sample: api.spanText() || api.selected() || t('docTools.sample'),
+      markup,
+      save
+    })
+  }
   const startCreate = (r: CreateRequest): void => {
     setQuick(null)
     setCreate(r)
@@ -234,16 +256,7 @@ export default function WritingPanel({
           <Tool
             label={t('format.button')}
             title={t('format.buttonHint')}
-            onClick={() => {
-              const api = editor.current
-              if (!api) return
-              const raw = api.spanAttrs()
-              setCreate(null)
-              setQuick({
-                attrs: raw ? parseAttrs(raw).attrs : { styles: [] },
-                sample: api.spanText() || api.selected() || t('docTools.sample')
-              })
-            }}
+            onClick={() => openFormat(false)}
           />
           <span className="sep" />
           <Tool
@@ -289,7 +302,7 @@ export default function WritingPanel({
                   label: t('write.saveText'),
                   disabled: !chosen || !canSave,
                   title: chosen ? undefined : t('write.saveTextHint'),
-                  onClick: () => startCreate({ kind: 'text', text: chosen, fields })
+                  onClick: () => openFormat(true)
                 }
               ])
             }}
@@ -350,6 +363,13 @@ export default function WritingPanel({
           key={quick.sample + serializeAttrs(quick.attrs)}
           initial={quick.attrs}
           sample={quick.sample}
+          markup={quick.markup}
+          fields={fields}
+          saveFirst={quick.save}
+          onSaved={(call) => {
+            setQuick(null)
+            pending.current = { style: false, result: call }
+          }}
           onApply={(attrs) => {
             setQuick(null)
             editor.current?.focus()

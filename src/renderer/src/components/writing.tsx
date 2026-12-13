@@ -1,8 +1,10 @@
-import { createContext, useCallback, useContext, useMemo } from 'react'
+import { useI18n } from '../i18n/context'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { parseAttrs, resolveStyles } from '../../../shared/model/markup'
 import {
   palette,
+  isValidVariableName,
   resolveColor,
   variableFields,
   type Variable
@@ -129,4 +131,25 @@ export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> |
     },
     [variables, styles]
   )
+}
+
+/** Il nome di una variabile nuova, con l'errore se non è valido o è già usato */
+export function useVariableName(): [
+  string,
+  (n: string) => void,
+  string | null,
+  (n: string) => boolean
+] {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const [name, setName] = useState('')
+  const taken = (n: string): boolean => n in variables
+  const error = !name
+    ? null
+    : !isValidVariableName(name)
+      ? t('variable.invalidName')
+      : taken(name)
+        ? t('variable.exists')
+        : null
+  return [name, setName, error, taken]
 }

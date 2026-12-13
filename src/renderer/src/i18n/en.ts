@@ -6294,6 +6294,7 @@ export const en = {
   'write.format.thick': 'Thick',
   'write.format.bgDefault': 'Text color',
   'write.format.more': 'More…',
+  'write.format.saveVariable': 'Save as variable…',
   'write.create.numbers': 'Numbers',
   'write.create.numberParam': '{value} becomes a parameter',
   'write.create.paramNameLabel': 'Parameter name',
