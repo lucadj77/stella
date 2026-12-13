@@ -75,8 +75,15 @@ export function textStyle(a: Attrs, k: Scale): CSSProperties {
   }
   if (a.features) Object.assign(s, featureStyle(a.features))
   if (a.raise) {
-    s.position = 'relative'
-    s.top = `${-a.raise * pt}px`
+    // spostare la linea di base e non la posizione: WebKit disegna fuori posto gli elementi in
+    // posizione relativa dentro un foreignObject. Con l'altezza di riga 0 la riga non cambia.
+    if (a.script) {
+      s.position = 'relative'
+      s.top = `${-a.raise * pt}px`
+    } else {
+      s.verticalAlign = `${a.raise * pt}px`
+      s.lineHeight = 0
+    }
   }
   if (a.transform === 'upper') s.textTransform = 'uppercase'
   if (a.transform === 'lower') s.textTransform = 'lowercase'

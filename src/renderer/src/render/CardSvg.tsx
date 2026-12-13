@@ -911,7 +911,9 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
   const adjusted =
     !isQrImage(l.src) &&
     (l.grayscale || l.brightness !== 1 || l.contrast !== 1 || l.saturation !== 1 || !!l.tint)
-  const filter = adjusted ? `url(#${id}-fx)` : undefined
+  // id diverso da quello degli effetti del livello (-fx): con lo stesso id un filtro solo valeva
+  // per tutti e due, e Chromium perdeva la tinta delle immagini con ombra o rilievo
+  const filter = adjusted ? `url(#${id}-adj)` : undefined
   const tile = l.fit === 'tile' && size
   const outline = l.stroke ? strokeWidth(l.stroke) : 0
   // ogni piastrella è la variabile intera, come nel testo: lo sfondo riempie la piastrella e
@@ -1004,7 +1006,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
         <clipPath id={`${id}-clip`}>
           <rect x={l.x} y={l.y} width={l.w} height={l.h} rx={l.radius} />
         </clipPath>
-        {adjusted && <ImageFilter id={`${id}-fx`} layer={l} />}
+        {adjusted && <ImageFilter id={`${id}-adj`} layer={l} />}
         {tile && !origins && (
           // la piastrella parte dalla posizione dell'immagine allineata e si ripete in ogni verso
           <pattern

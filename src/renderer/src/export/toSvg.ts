@@ -172,10 +172,12 @@ function walk(
     target = g
   }
   if (tag === 'svg') {
-    // forma di sfondo di un riquadro: si copia, nel posto dove è disegnata
+    // forma di sfondo di un riquadro, immagine nel testo, riga: si copia, nel posto dove è disegnata
     const b = local(el.getBoundingClientRect())
     const svg = el.cloneNode(true) as SVGSVGElement
     svg.removeAttribute('style')
+    // currentColor (righe ---, forme senza colore) resta quello del testo intorno
+    svg.setAttribute('color', cs.color)
     svg.setAttribute('x', String(round(b.x)))
     svg.setAttribute('y', String(round(b.y)))
     svg.setAttribute('width', String(round(b.w)))

@@ -6,8 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
-  type ReactNode
+  type CSSProperties
 } from 'react'
 import { resolveAsset } from '../../../shared/model/assets'
 import {
@@ -39,6 +38,7 @@ import {
 import { useImageSize } from './imageSize'
 import { imageBackdrop, shapePath } from '../../../shared/model/shapes'
 import { TextOutline } from './outline'
+import { softOf } from './outlineFilter'
 import { textStyle, type Scale } from './textStyle'
 
 // Disegna il markup del testo (docs/specifica.md, 2.1) come HTML dentro il foreignObject del
@@ -99,17 +99,23 @@ function BlockView({
   styles: Record<string, string>
   marginTop: number
 }): React.JSX.Element {
-  if (b.kind === 'rule')
+  if (b.kind === 'rule') {
+    // una linea SVG e non un bordo con opacità: WebKit sposterebbe il livello dell'opacità
+    const t = 0.25 * k.unit
     return (
-      <div
+      <svg
         style={{
-          height: 0,
-          borderTop: `${0.25 * k.unit}px solid currentColor`,
-          opacity: 0.45,
+          ...OWN_SVG,
+          display: 'block',
+          width: '100%',
+          height: t,
           margin: `${marginTop || 0.35 * k.unit * 4}px 0 ${0.35 * k.unit * 4}px`
         }}
-      />
+      >
+        <rect width="100%" height={t} fill="currentColor" opacity={0.45} />
+      </svg>
     )
+  }
   const kindStyle = BLOCK_STYLE[b.kind]
   const attrs = resolveStyles(
     kindStyle ? mergeAttrs({ styles: [kindStyle] }, b.attrs) : b.attrs,
@@ -200,8 +206,11 @@ function SpanView({
 
   // riquadro: la dimensione va sul contenitore, così le misure in em valgono per entrambi;
   // il colore va sul testo, così lo sfondo prende di base il colore del testo intorno
-  const { color, highlight, textRaise, ...rest } = a
+  const { color, highlight, textRaise, raise, ...rest } = a
   const outer = textStyle({ ...rest, styles: [] }, k)
+  // lo spostamento del riquadro sta su un contenitore: il riquadro ha già il suo allineamento
+  const lift = (box: React.JSX.Element): React.JSX.Element =>
+    raise ? <span style={textStyle({ styles: [], raise }, k)}>{box}</span> : box
   const textOnly = textStyle({ styles: [], color, highlight, raise: textRaise }, k)
   const [pv, ph] = a.pad ?? (a.bg ? [0, 0.4] : [0.2, 0.6])
   const fill = resolveColor(a.fill, k.pal)
@@ -212,7 +221,7 @@ function SpanView({
     : undefined
 
   if (!a.bg)
-    return (
+    return lift(
       <span
         style={{
           ...outer,
@@ -234,13 +243,12 @@ function SpanView({
       ? `${parseFloat(a.bgSize) / 100}em`
       : `${parseFloat(a.bgSize) * k.unit}px`
     : '1.45em'
-  return (
+  return lift(
     <span
       style={{
         ...outer,
         display: 'inline-grid',
         placeItems: 'center',
-        position: 'relative',
         minWidth: size,
         height: size,
         // più grande del livello di testo: i margini negativi gli lasciano lo stesso posto del
@@ -257,13 +265,17 @@ function SpanView({
         borderRadius: radius
       }}
     >
-      <Background
-        name={a.bg}
-        color={resolveColor(a.bgColor, k.pal)}
-        border={a.border && { ...a.border, color: resolveColor(a.border.color, k.pal) }}
-        unit={k.unit}
-      />
-      <span style={{ position: 'relative', ...textOnly }}>{inner}</span>
+      {/* la forma e il testo nella stessa cella della griglia: la forma copre anche il margine
+          interno, il testo viene dopo e sta sopra */}
+      <span style={{ ...BACK_LAYER, margin: `${-pv * k.unit}px ${-ph * k.unit}px` }}>
+        <Background
+          name={a.bg}
+          color={resolveColor(a.bgColor, k.pal)}
+          border={a.border && { ...a.border, color: resolveColor(a.border.color, k.pal) }}
+          unit={k.unit}
+        />
+      </span>
+      <span style={{ gridArea: '1 / 1', ...textOnly }}>{inner}</span>
     </span>
   )
 }
@@ -274,30 +286,111 @@ function SpanView({
  */
 const INLINE_MARGIN = '0 calc(0.04em + var(--gc-ls, 0px) / 2)'
 
-const FILL: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
+// WebKit (Safari, iPad, iPhone) disegna fuori posto, o non disegna, gli elementi HTML che dentro un
+// foreignObject diventano livelli a sé: maschere CSS, opacità, trasformazioni, filtri CSS,
+// posizioni relative o assolute (bug WebKit 23113). Le immagini nel testo e gli sfondi dei
+// riquadri sono quindi SVG in linea, che WebKit disegna bene, e gli strati si sovrappongono con la
+// griglia invece che con le posizioni.
 
-/** Sfondo del riquadro: una forma predefinita o un'immagine degli asset, colorabile */
+/**
+ * Gli SVG nel testo non prendono le regole dell'app per gli SVG delle carte (`.card-cell svg` dà
+ * un'ombra, `.table-stage svg` li allarga): un filtro CSS li farebbe anche sparire in WebKit
+ */
+const OWN_SVG: CSSProperties = { filter: 'none', maxWidth: 'none', maxHeight: 'none' }
+
+/** Uno strato che occupa tutta la cella della griglia del contenitore, sotto il testo */
+const BACK_LAYER: CSSProperties = {
+  gridArea: '1 / 1',
+  justifySelf: 'stretch',
+  alignSelf: 'stretch',
+  display: 'block'
+}
+
+/**
+ * Un SVG grande quanto il suo contenitore. Larghezza e altezza 0 con il minimo al 100%: così non
+ * conta quando il contenitore misura il contenuto, e poi lo riempie
+ */
+const FILL_SVG: CSSProperties = {
+  ...OWN_SVG,
+  display: 'block',
+  width: 0,
+  height: 0,
+  minWidth: '100%',
+  minHeight: '100%',
+  overflow: 'visible'
+}
+
+/** Un id valido negli attributi url(#…) */
+const svgId = (prefix: string, id: string): string => prefix + id.replace(/[^a-zA-Z0-9_-]/g, '')
+
+/**
+ * Un'immagine ricolorata: il colore passa attraverso la sagoma dell'immagine (maschera sul canale
+ * alfa; l'esportazione in SVG la converte da sé per i programmi che non leggono mask-type)
+ */
+function TintedImage({
+  id,
+  url,
+  tint,
+  x = 0,
+  y = 0,
+  width = '100%',
+  height = '100%'
+}: {
+  id: string
+  url: string
+  tint: string
+  x?: number | string
+  y?: number | string
+  width?: number | string
+  height?: number | string
+}): React.JSX.Element {
+  return (
+    <>
+      <mask id={id} style={{ maskType: 'alpha' }}>
+        <image
+          href={url}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
+          preserveAspectRatio="xMidYMid meet"
+        />
+      </mask>
+      <rect x={x} y={y} width={width} height={height} fill={tint} mask={`url(#${id})`} />
+    </>
+  )
+}
+
+/**
+ * Sfondo di un riquadro o di un'icona: una forma predefinita o un'immagine degli asset,
+ * colorabile, come SVG. Nel testo riempie il contenitore (style); dentro un altro SVG si danno x,
+ * y, larghezza e altezza.
+ */
 function Background({
   name,
   color,
   border,
-  unit
+  unit,
+  style,
+  box
 }: {
   name: string
   color?: string
   border?: { color: string; width: number }
   unit: number
+  style?: CSSProperties
+  box?: { x: number; y: number; w: number; h: number }
 }): React.JSX.Element {
   const assets = useContext(AssetsContext)
   const variables = useContext(VariablesContext)
+  const id = svgId('gc-bg', useId())
+  const place = box
+    ? { x: box.x, y: box.y, width: box.w, height: box.h }
+    : { style: { ...FILL_SVG, ...style } }
   const shape = shapePath(name)
   if (shape)
     return (
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={{ ...FILL, overflow: 'visible' }}
-      >
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible" {...place}>
         <path
           d={shape}
           fill={color ?? 'currentColor'}
@@ -311,20 +404,31 @@ function Background({
   const v = imageVariable(name, variables)
   const tint = color ?? (v?.tint ? resolveColor(v.tint, palette(variables)) : undefined)
   const res = resolveAsset(v?.src ?? name, assets)
-  if (!res.ok) return <span style={{ ...FILL, border: '1px dashed #E5484D' }} title={name} />
-  const url = assetUrl(res.path)
-  // con un colore l'immagine fa da maschera: ricolora le icone monocromatiche
-  if (tint)
+  if (!res.ok)
     return (
-      <span
-        style={{
-          ...FILL,
-          background: tint,
-          WebkitMask: `url("${url}") center / contain no-repeat`
-        }}
-      />
+      <svg overflow="visible" {...place}>
+        <title>{name}</title>
+        <rect
+          width="100%"
+          height="100%"
+          fill="none"
+          stroke="#E5484D"
+          strokeDasharray="3 2"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
     )
-  return <img src={url} style={{ ...FILL, objectFit: 'contain' }} alt="" />
+  const url = assetUrl(res.path)
+  return (
+    <svg overflow="visible" {...place}>
+      {/* con un colore l'immagine fa da maschera: ricolora le icone monocromatiche */}
+      {tint ? (
+        <TintedImage id={id} url={url} tint={tint} />
+      ) : (
+        <image href={url} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />
+      )}
+    </svg>
+  )
 }
 
 /** {nome} rimasto dopo i campi: un'immagine degli asset, ripetuta; altrimenti un errore */
@@ -348,13 +452,24 @@ function Ref({
   const v = imageVariable(name, variables)
   const res = name ? resolveAsset(v?.src ?? name, assets) : null
   const set = mergeImageSettings(v, image)
-  const size = useImageSize(res?.ok && set.tint ? assetUrl(res.path) : null)
+  const backdrop = imageBackdrop(v, variables)
+  // l'immagine semplice resta un <img>; tinta, rotazione, opacità, contorno e sfondo hanno
+  // bisogno di un SVG, e l'SVG delle proporzioni dell'immagine
+  const asSvg = !!(
+    set.tint ||
+    set.rotate ||
+    set.flip ||
+    (set.opacity !== undefined && set.opacity < 1) ||
+    set.stroke ||
+    backdrop
+  )
+  const size = useImageSize(res?.ok && asSvg ? assetUrl(res.path) : null)
   const ready = useContext(InlineImageReadyContext)
   const sized = !!size
   useLayoutEffect(() => {
     if (sized) ready()
   }, [sized, ready])
-  const pending = res?.ok && set.tint && !size ? true : undefined
+  const pending = res?.ok && asSvg && !size ? true : undefined
   const scale = set.scale ?? 1
   const height = 1.15 * scale
   if (!res?.ok)
@@ -379,164 +494,153 @@ function Ref({
       </span>
     )
   const url = assetUrl(res.path)
-  const transform = [
-    set.rotate ? `rotate(${set.rotate}deg)` : '',
-    set.flip ? `scale(${set.flip.includes('h') ? -1 : 1}, ${set.flip.includes('v') ? -1 : 1})` : ''
-  ]
-    .filter(Boolean)
-    .join(' ')
   const style: CSSProperties = {
     height: `${height}em`,
     verticalAlign: `${-0.22 * scale + (set.raise ?? 0) / 100}em`,
-    margin: INLINE_MARGIN,
-    transform: transform || undefined,
-    // con il contorno l'opacità va al contenitore, così si attenua anche il contorno
-    opacity: set.stroke ? undefined : set.opacity
+    margin: INLINE_MARGIN
   }
-  const outlined = (icons: ReactNode): React.JSX.Element => (
-    <ImageOutline
-      stroke={set.stroke}
-      height={height}
-      unit={unit}
-      opacity={set.opacity}
-      pal={palette(variables)}
-    >
-      {icons}
-    </ImageOutline>
-  )
-  const tint = set.tint ? resolveColor(set.tint, palette(variables)) : null
-  const backdrop = imageBackdrop(v, variables)
-  if (backdrop) {
-    // lo sfondo della variabile: un quadrato alto quanto l'icona, con l'immagine al centro
-    const inner = height * (1 - 2 * backdrop.pad)
-    const one: CSSProperties = {
-      ...style,
-      transform: undefined,
-      display: 'inline-grid',
-      placeItems: 'center',
-      position: 'relative',
-      width: `${height}em`
-    }
-    const icon: CSSProperties = {
-      position: 'relative',
-      height: `${inner}em`,
-      transform: transform || undefined
-    }
-    return outlined(
+  if (!asSvg)
+    return (
       <>
         {Array.from({ length: count }, (_, i) => (
-          <span key={i} style={one}>
-            <Background
-              name={backdrop.shape ?? backdrop.src ?? ''}
-              color={backdrop.color ? resolveColor(backdrop.color, palette(variables)) : undefined}
-              unit={1}
-            />
-            {tint ? (
-              <span
-                data-gc-pending={pending}
-                data-gc-icon=""
-                style={{
-                  ...icon,
-                  display: 'inline-block',
-                  width: `${size ? (inner * size.w) / size.h : inner}em`,
-                  background: tint,
-                  WebkitMask: `url("${url}") center / contain no-repeat`
-                }}
-              />
-            ) : (
-              <img src={url} alt="" data-gc-icon="" style={{ ...icon, width: 'auto' }} />
-            )}
-          </span>
+          <img key={i} src={url} alt="" data-gc-icon="" style={{ ...style, width: 'auto' }} />
         ))}
       </>
     )
-  }
-  return outlined(
+  return (
     <>
-      {Array.from({ length: count }, (_, i) =>
-        tint ? (
-          // la tinta usa l'immagine come maschera: serve la larghezza, presa dalle proporzioni
-          <span
-            key={i}
-            data-gc-pending={pending}
-            data-gc-icon=""
-            style={{
-              ...style,
-              display: 'inline-block',
-              width: `${size ? (height * size.w) / size.h : height}em`,
-              background: tint,
-              WebkitMask: `url("${url}") center / contain no-repeat`
-            }}
-          />
-        ) : (
-          <img key={i} src={url} alt="" data-gc-icon="" style={{ ...style, width: 'auto' }} />
-        )
-      )}
+      {Array.from({ length: count }, (_, i) => (
+        <IconSvg
+          key={i}
+          url={url}
+          ratio={size ? size.w / size.h : 1}
+          height={height}
+          set={set}
+          backdrop={backdrop}
+          unit={unit}
+          style={style}
+          pending={pending}
+        />
+      ))}
     </>
   )
 }
 
 /**
- * Il contorno di un'immagine nel testo: un filtro che allarga la sagoma, come quello dei livelli.
- * Sta su un contenitore e non sull'icona, perché il filtro viene prima della maschera che dà la
- * tinta e il contorno resterebbe nascosto. Gli attributi data- servono all'esportazione in SVG.
+ * Un'immagine nel testo come SVG: alta 100 unità, larga secondo le proporzioni (con lo sfondo
+ * della variabile è un quadrato con l'immagine al centro). Tinta, rotazione, ribaltamento,
+ * opacità e contorno stanno dentro l'SVG.
  */
-function ImageOutline({
-  stroke,
+function IconSvg({
+  url,
+  ratio,
   height,
+  set,
+  backdrop,
   unit,
-  opacity,
-  pal,
-  children
+  style,
+  pending
 }: {
-  stroke: ImageSettings['stroke']
-  /** Altezza dell'icona in em */
+  url: string
+  /** larghezza / altezza dell'immagine */
+  ratio: number
+  /** Altezza in em */
   height: number
+  set: ImageSettings
+  backdrop: ReturnType<typeof imageBackdrop>
   unit: number
-  opacity?: number
-  pal: Record<string, string>
-  children: ReactNode
+  style: CSSProperties
+  pending?: boolean
 }): React.JSX.Element {
-  const id = `gc-io${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
-  const box = useRef<HTMLSpanElement>(null)
-  // lo spessore in % dipende dall'altezza dell'icona, che è in em: serve il corpo del testo
-  const [fontPx, setFontPx] = useState(0)
-  const percent = typeof stroke?.width === 'string'
+  const variables = useContext(VariablesContext)
+  const pal = palette(variables)
+  const uid = useId()
+  const ref = useRef<SVGSVGElement>(null)
+  // il contorno va riportato alle unità dell'SVG (100 = altezza dell'icona): serve l'altezza in px
+  const [px, setPx] = useState(0)
+  const outlined = !!set.stroke
   useLayoutEffect(() => {
-    if (percent && box.current) setFontPx(parseFloat(getComputedStyle(box.current).fontSize) || 0)
-  }, [percent])
-  if (!stroke) return <>{children}</>
-  const r =
-    typeof stroke.width === 'string'
-      ? (parseFloat(stroke.width) / 100) * height * fontPx
-      : stroke.width * unit
-  const color = resolveColor(stroke.color, pal)
+    if (outlined && ref.current)
+      setPx(parseFloat(getComputedStyle(ref.current).fontSize) * height || 0)
+  }, [outlined, height])
+  const tint = set.tint ? resolveColor(set.tint, pal) : null
+  const W = backdrop ? 100 : 100 * ratio
+  // l'immagine: tutto il riquadro, o il centro del quadrato dello sfondo
+  const inner = backdrop ? 100 * (1 - 2 * backdrop.pad) : 100
+  const iw = backdrop ? Math.min(inner, inner * ratio) : W
+  const ih = backdrop ? Math.min(inner, inner / ratio) : 100
+  const ix = (W - iw) / 2
+  const iy = (100 - ih) / 2
+  const sx = set.flip?.includes('h') ? -1 : 1
+  const sy = set.flip?.includes('v') ? -1 : 1
+  const turn = [
+    set.rotate ? `rotate(${set.rotate} ${W / 2} 50)` : '',
+    sx < 0 || sy < 0 ? `translate(${W / 2} 50) scale(${sx} ${sy}) translate(${-W / 2} -50)` : ''
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const picture = tint ? (
+    <TintedImage
+      id={svgId('gc-it', uid)}
+      url={url}
+      tint={tint}
+      x={ix}
+      y={iy}
+      width={iw}
+      height={ih}
+    />
+  ) : (
+    <image href={url} x={ix} y={iy} width={iw} height={ih} preserveAspectRatio="xMidYMid meet" />
+  )
+  // contorno: in % dell'altezza dell'icona (100 unità) o in mm
+  const stroke = set.stroke
+  const rPx =
+    !stroke || !px
+      ? 0
+      : typeof stroke.width === 'string'
+        ? (parseFloat(stroke.width) / 100) * px
+        : stroke.width * unit
+  const r = px ? (rPx * 100) / px : 0
+  const outlineId = svgId('gc-io', uid)
   return (
-    <>
-      {r > 0 && (
-        <svg width={0} height={0} style={{ position: 'absolute' }} aria-hidden data-gc-defs="">
-          <filter
-            id={id}
-            x="-100%"
-            y="-100%"
-            width="300%"
-            height="300%"
-            primitiveUnits="userSpaceOnUse"
-          >
-            <TextOutline r={r} color={color} />
-          </filter>
-        </svg>
+    <svg
+      ref={ref}
+      data-gc-icon=""
+      data-gc-pending={pending}
+      viewBox={`0 0 ${W} 100`}
+      overflow="visible"
+      style={{ ...OWN_SVG, display: 'inline', ...style, width: `${(height * W) / 100}em` }}
+    >
+      {r > 0 && stroke && (
+        <filter
+          id={outlineId}
+          x="-100%"
+          y="-100%"
+          width="300%"
+          height="300%"
+          primitiveUnits="userSpaceOnUse"
+        >
+          <TextOutline
+            r={r}
+            color={resolveColor(stroke.color, pal)}
+            soft={(softOf(rPx) * 100) / px}
+          />
+        </filter>
       )}
-      <span
-        ref={box}
-        data-gc-outline={r > 0 ? color : undefined}
-        data-gc-outline-r={r > 0 ? r : undefined}
-        style={{ filter: r > 0 ? `url(#${id})` : undefined, opacity }}
+      <g
+        opacity={set.opacity !== undefined && set.opacity < 1 ? set.opacity : undefined}
+        filter={r > 0 ? `url(#${outlineId})` : undefined}
       >
-        {children}
-      </span>
-    </>
+        {backdrop && (
+          <Background
+            name={backdrop.shape ?? backdrop.src ?? ''}
+            color={backdrop.color ? resolveColor(backdrop.color, pal) : undefined}
+            unit={1}
+            box={{ x: 0, y: 0, w: 100, h: 100 }}
+          />
+        )}
+        <g transform={turn || undefined}>{picture}</g>
+      </g>
+    </svg>
   )
 }
-
-/** Proprietà del carattere come stile CSS */
