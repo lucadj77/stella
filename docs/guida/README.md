@@ -269,7 +269,7 @@ Le modifiche restano in memoria finché non si salva. Il pulsante **Salva** dive
 
 **Cerca una funzione**, nella barra in alto (⌘K / Ctrl+K), trova una funzione scrivendo che cosa vuoi fare: «aggiungere immagine», «nuovo template», «stampare». Nell'elenco compaiono le funzioni dell'app (icona con il fulmine), i capitoli di questa guida (icona con il libro) e i video tutorial (icona rossa con il play); le frecce scelgono, Invio apre, Esc chiude. Un capitolo della guida si apre nella finestra **Aiuto**, con **Apri nella guida** per la pagina completa. La ricerca non bada a maiuscole e accenti e tollera plurali e piccoli refusi. Una funzione che in quel momento non si può usare resta in elenco in grigio e dice quando torna disponibile (per esempio «Disponibile dopo una prima esportazione»); dove serve, Invio apre la finestra da cui partire.
 
-Nell'app per computer gli stessi comandi stanno anche nel menu dell'app (sul Mac nella barra in cima allo schermo, su Windows e Linux con il tasto Alt): **File** (apri, salva, esporta, backup, cestino, Google Sheets, ricarica, chiudi), **Modifica**, **Vista** (dimensione dell'interfaccia con ⌘+, ⌘− e ⌘0 / Ctrl+, Ctrl− e Ctrl+0, schermo intero) e **Aiuto**.
+Nell'app per computer gli stessi comandi stanno anche nel menu dell'app (sul Mac nella barra in cima allo schermo, su Windows e Linux con il tasto Alt): **File** (apri, salva, esporta, backup, cestino, Google Sheets, ricarica, chiudi), **Modifica**, **Vista** (le quattro aree, dimensione dell'interfaccia con ⌘+, ⌘− e ⌘0 / Ctrl+, Ctrl− e Ctrl+0, schermo intero) e **Aiuto**.
 
 ### 3.1 Gestire il progetto
 

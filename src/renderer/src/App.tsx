@@ -4185,6 +4185,11 @@ function App(): React.JSX.Element {
 
   // menu dell'app desktop: le stesse voci della barra, con le scorciatoie accanto
   const menuCommands: Record<string, () => void> = {
+    search: () => project && setSearching(true),
+    areaProject: () => project && setArea('project'),
+    areaComponents: () => project && setArea('components'),
+    areaDocuments: () => project && setArea('documents'),
+    areaPlaytest: () => project && setArea('playtest'),
     open: () => void open(),
     save: () => void saveAll(),
     export: () => openExport(),
@@ -4433,6 +4438,11 @@ function App(): React.JSX.Element {
       {
         label: t('menu.view'),
         items: [
+          { id: 'areaProject', label: t('area.project'), enabled: hasProject },
+          { id: 'areaComponents', label: t('area.components'), enabled: hasProject },
+          { id: 'areaDocuments', label: t('area.documents'), enabled: hasProject },
+          { id: 'areaPlaytest', label: t('area.playtest'), enabled: hasProject },
+          sep,
           { id: 'uiBigger', label: t('menu.uiBigger'), accelerator: 'CmdOrCtrl+Plus' },
           // ⌘= per le tastiere in cui + vuole il Maiuscolo
           { id: 'uiBigger', label: t('menu.uiBigger'), accelerator: 'CmdOrCtrl+=', visible: false },
@@ -4447,6 +4457,13 @@ function App(): React.JSX.Element {
         label: t('menu.help'),
         items: [
           { id: 'help', label: t('app.help'), accelerator: 'F1', showOnly: true },
+          {
+            id: 'search',
+            label: t('search.button').replace(/…$/, ''),
+            accelerator: 'CmdOrCtrl+K',
+            showOnly: true,
+            enabled: hasProject
+          },
           { id: 'aiTools', label: t('app.aiTools') },
           sep,
           { id: 'updates', label: t('update.check') },
