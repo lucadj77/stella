@@ -6569,6 +6569,8 @@ export const fr: Record<MessageKey, string> = {
   'search.syn.backup': 'copie sauvegarde sécurité restaurer',
   'search.syn.help': 'manuel guide balisage raccourcis formules aide',
   'help.part.back': '‹ Toute l’aide',
+  'drawer.open': 'Liste de cette zone',
+  'topbar.more': 'Plus',
   'area.tabs': 'Zones du projet',
   'area.project': 'Vue d’ensemble',
   'area.components': 'Composants',

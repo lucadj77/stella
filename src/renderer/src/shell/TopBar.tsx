@@ -6,13 +6,36 @@ import type { HistoryEntry } from '../history'
 import { useI18n } from '../i18n/context'
 import { languageName } from '../i18n/languageName'
 import type { Area } from '../navigation/navigation'
+import {
+  DocumentsIcon,
+  HomeIcon,
+  PanelIcon,
+  SearchIcon,
+  SetsIcon,
+  TablesIcon
+} from '../components/icons'
 import { AREAS } from './areas'
+import { useMinWidth, type WidthClass } from './useWidthClass'
+
+/** Sotto questa larghezza la barra completa non ci sta più su una riga: i menu vanno sotto ⋯ */
+const FULL_BAR_FROM = 1400
+
+const AREA_ICONS: Record<Area, () => React.JSX.Element> = {
+  project: HomeIcon,
+  components: SetsIcon,
+  documents: DocumentsIcon,
+  playtest: TablesIcon
+}
 
 interface Props {
   project: LoadedProject
   /** Area in cui ci si trova, e come passare a un'altra */
   area: Area
   onArea(area: Area): void
+  /** Larghezza della finestra: in media e stretta la barra si riduce e raccoglie i menu in ⋯ */
+  width: WidthClass
+  /** Apre l'elenco dell'area (la barra laterale a cassetto); manca dove non c'è un elenco */
+  onDrawer?(): void
   /** Passi da annullare e da ripristinare, validi per tutto il progetto */
   history: { past: HistoryEntry[]; future: HistoryEntry[] }
   /** Annulla (redo false) o ripristina uno o più passi */
@@ -53,6 +76,8 @@ export default function TopBar({
   project,
   area,
   onArea,
+  width,
+  onDrawer,
   history,
   onUndo,
   languages,
@@ -77,48 +102,167 @@ export default function TopBar({
   settings
 }: Props): React.JSX.Element {
   const { t, lang } = useI18n()
-  return (
-    <header className="toolbar">
-      <span className="project-name" title={project.folder}>
-        {project.file.name}
-      </span>
-      <nav className="area-tabs tour-areas" aria-label={t('area.tabs')}>
-        {AREAS.map((a) => (
+  // la barra completa ha bisogno di spazio: su finestre ampie ma non larghissime (un tablet in
+  // orizzontale, un portatile piccolo) resta su una riga con i menu raccolti sotto ⋯
+  const full = useMinWidth(FULL_BAR_FROM) && width === 'wide'
+  const playtestItems: MenuItem[] = [
+    ...(window.api.isWeb
+      ? []
+      : [
+          {
+            label: t('playtest.menu.tts'),
+            title: t('playtest.buttonHint'),
+            disabled: recording,
+            onClick: onPlaytestTts
+          }
+        ]),
+    { label: t('playtest.menu.table'), title: t('table.buttonHint'), onClick: onOpenTable },
+    {
+      label: t('games.compare.menu'),
+      title: t('games.compare.menuHint'),
+      onClick: onCompareGames
+    },
+    {
+      label: t('questionnaire.pasteMenu'),
+      title: t('questionnaire.pasteMenuHint'),
+      onClick: onPasteReplies
+    }
+  ]
+  // in larghezza media e stretta i menu meno usati stanno tutti sotto ⋯
+  const more: MenuEntry[] = [
+    ...(width === 'narrow'
+      ? [
+          {
+            label: t('editor.undo'),
+            disabled: !history.past.length,
+            onClick: () => onUndo(false)
+          },
+          {
+            label: t('editor.redo'),
+            disabled: !history.future.length,
+            onClick: () => onUndo(true)
+          },
+          { label: t('app.export'), title: t('tip.export'), onClick: onExport },
+          'sep' as const
+        ]
+      : []),
+    { heading: t('playtest.button') },
+    ...playtestItems,
+    ...projectMenu,
+    'sep',
+    { label: t('app.help'), title: t('tip.help'), onClick: onHelp }
+  ]
+  const tabs = (
+    <nav className="area-tabs tour-areas" aria-label={t('area.tabs')}>
+      {AREAS.map((a) => {
+        const Icon = AREA_ICONS[a]
+        return (
           <button
             key={a}
             className={a === area ? 'area-tab on' : 'area-tab'}
             aria-current={a === area ? 'page' : undefined}
             onClick={() => onArea(a)}
           >
+            <span className="area-tab-icon">
+              <Icon />
+            </span>
             {t(`area.${a}`)}
           </button>
-        ))}
-      </nav>
+        )
+      })}
+    </nav>
+  )
+  const save = (
+    <button
+      className="primary tour-save"
+      disabled={!dirty || saving}
+      title={t('app.saveHint')}
+      onClick={onSave}
+    >
+      {dirty ? t('app.save') : t('app.saved')}
+    </button>
+  )
+  const exporter = (
+    <span className="split-button tour-export">
+      <button onClick={onExport} title={t('tip.export')}>
+        {t('app.export')}
+      </button>
+      <Menu label="▾" title={t('app.exportMenu')} alignRight items={exportMenu} />
+    </span>
+  )
+  const undo = (
+    <>
+      <button
+        className="tool"
+        title={t('editor.undo')}
+        disabled={!history.past.length}
+        onClick={() => onUndo(false)}
+      >
+        ↶
+      </button>
+      <button
+        className="tool"
+        title={t('editor.redo')}
+        disabled={!history.future.length}
+        onClick={() => onUndo(true)}
+      >
+        ↷
+      </button>
+    </>
+  )
+  const history3 = (
+    <HistoryMenu
+      past={history.past}
+      future={history.future}
+      current={project}
+      placeName={(w) => (w.kind === 'set' ? (project.sets[w.index]?.name ?? '') : w.name)}
+      onTravel={onUndo}
+    />
+  )
+  if (!full)
+    return (
+      <header className="toolbar" data-width={width}>
+        {onDrawer && (
+          <button className="tool drawer-open" title={t('drawer.open')} onClick={onDrawer}>
+            <PanelIcon />
+          </button>
+        )}
+        <span className="project-name" title={project.folder}>
+          {project.file.name}
+        </span>
+        {width === 'wide' && tabs}
+        {width !== 'narrow' && (
+          <span className="tool-group">
+            {undo}
+            {width === 'wide' && history3}
+          </span>
+        )}
+        <span className="spacer" />
+        <button
+          className="tool search-icon tour-search"
+          title={t('search.button')}
+          aria-label={t('search.button')}
+          onClick={onSearch}
+        >
+          <SearchIcon />
+        </button>
+        {save}
+        {width !== 'narrow' && exporter}
+        <Menu className="tour-more" label="⋯" title={t('topbar.more')} alignRight items={more} />
+        {settings}
+        {width !== 'wide' && tabs}
+      </header>
+    )
+  return (
+    <header className="toolbar">
+      <span className="project-name" title={project.folder}>
+        {project.file.name}
+      </span>
+      {tabs}
       {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
       <span className="tool-group">
-        <button
-          className="tool"
-          title={t('editor.undo')}
-          disabled={!history.past.length}
-          onClick={() => onUndo(false)}
-        >
-          ↶
-        </button>
-        <button
-          className="tool"
-          title={t('editor.redo')}
-          disabled={!history.future.length}
-          onClick={() => onUndo(true)}
-        >
-          ↷
-        </button>
-        <HistoryMenu
-          past={history.past}
-          future={history.future}
-          current={project}
-          placeName={(w) => (w.kind === 'set' ? (project.sets[w.index]?.name ?? '') : w.name)}
-          onTravel={onUndo}
-        />
+        {undo}
+        {history3}
       </span>
       {languages.length > 0 && (
         <select
@@ -146,52 +290,14 @@ export default function TopBar({
         <kbd>{searchKey}</kbd>
       </button>
       {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
-      <button
-        className="primary tour-save"
-        disabled={!dirty || saving}
-        title={t('app.saveHint')}
-        onClick={onSave}
-      >
-        {dirty ? t('app.save') : t('app.saved')}
-      </button>
-      <span className="split-button tour-export">
-        <button onClick={onExport} title={t('tip.export')}>
-          {t('app.export')}
-        </button>
-        <Menu label="▾" title={t('app.exportMenu')} alignRight items={exportMenu} />
-      </span>
+      {save}
+      {exporter}
       {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
       <Menu
         className="tour-playtest"
         label={`${t('playtest.button')} ▾`}
         title={t('playtest.menuHint')}
-        items={[
-          ...(window.api.isWeb
-            ? []
-            : [
-                {
-                  label: t('playtest.menu.tts'),
-                  title: t('playtest.buttonHint'),
-                  disabled: recording,
-                  onClick: onPlaytestTts
-                }
-              ]),
-          {
-            label: t('playtest.menu.table'),
-            title: t('table.buttonHint'),
-            onClick: onOpenTable
-          },
-          {
-            label: t('games.compare.menu'),
-            title: t('games.compare.menuHint'),
-            onClick: onCompareGames
-          },
-          {
-            label: t('questionnaire.pasteMenu'),
-            title: t('questionnaire.pasteMenuHint'),
-            onClick: onPasteReplies
-          }
-        ]}
+        items={playtestItems}
       />
       <Menu
         className="tour-project"

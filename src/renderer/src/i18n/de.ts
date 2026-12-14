@@ -6565,6 +6565,8 @@ export const de: Record<MessageKey, string> = {
   'search.syn.backup': 'kopie sichern sicherheit wiederherstellen',
   'search.syn.help': 'handbuch anleitung markup tastenkürzel formeln hilfe',
   'help.part.back': '‹ Die ganze Hilfe',
+  'drawer.open': 'Liste dieses Bereichs',
+  'topbar.more': 'Mehr',
   'area.tabs': 'Bereiche des Projekts',
   'area.project': 'Übersicht',
   'area.components': 'Komponenten',

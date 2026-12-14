@@ -6399,6 +6399,8 @@ export const en = {
   'search.syn.backup': 'copy save safe restore',
   'search.syn.help': 'manual guide markup shortcuts formulas',
   'help.part.back': '‹ All the help',
+  'drawer.open': 'List of this area',
+  'topbar.more': 'More',
   'area.tabs': 'Areas of the project',
   'area.project': 'Overview',
   'area.components': 'Components',

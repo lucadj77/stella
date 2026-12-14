@@ -6472,6 +6472,8 @@ export const it: Record<MessageKey, string> = {
   'search.syn.backup': 'copia salvare sicurezza ripristinare backup',
   'search.syn.help': 'manuale guida markup scorciatoie formule aiuto',
   'help.part.back': '‹ Tutto l’aiuto',
+  'drawer.open': 'Elenco di quest’area',
+  'topbar.more': 'Altro',
   'area.tabs': 'Aree del progetto',
   'area.project': 'Panoramica',
   'area.components': 'Componenti',

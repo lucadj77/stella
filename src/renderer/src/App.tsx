@@ -295,6 +295,9 @@ import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
 import Sidebar from './shell/Sidebar'
 import TopBar from './shell/TopBar'
+import type { Area } from './navigation/navigation'
+import { installLongPress } from './shell/longPress'
+import { useWidthClass } from './shell/useWidthClass'
 import { AREA_SECTIONS, VisibleSections } from './shell/areas'
 import { DocumentsHome, PlaytestHome, ProjectHome, type HomeActions } from './home/AreaHomes'
 import { menuEntries, type CommandEntry } from './shell/searchEntries'
@@ -707,6 +710,13 @@ function App(): React.JSX.Element {
   /** Cerca e sostituisci in tutto il progetto */
   const [findingAll, setFindingAll] = useState(false)
   const [help, setHelp] = useState(false)
+  // larghezza della finestra; in media e stretta la barra laterale è un cassetto che si apre da ☰
+  const widthNow = useWidthClass()
+  // il cassetto resta aperto finché non si sceglie una voce o si cambia area
+  const [drawerFor, setDrawerFor] = useState<{ place: unknown; area: Area } | null>(null)
+  const drawer = drawerFor !== null && drawerFor.place === selected && drawerFor.area === area
+  // la pressione lunga apre i menu del tasto destro anche su iPad e iPhone
+  useEffect(() => installLongPress(), [])
   // la sezione della guida scelta dalla ricerca delle funzioni, da leggere nella finestra Aiuto
   const [helpPart, setHelpPart] = useState<string | undefined>(undefined)
   /** Ricerca delle funzioni aperta (⌘K / Ctrl+K) */
@@ -4060,7 +4070,7 @@ function App(): React.JSX.Element {
         sidebarWidth={sidebarWidth}
         sidebarSide={sidebarSide}
         toggleSidebarSide={toggleSidebarSide}
-        sidebarCompact={sidebarCompact}
+        sidebarCompact={sidebarCompact && widthNow === 'wide'}
         setSidebarCompact={setSidebarCompact}
         oneSection={oneSection}
         setOneSection={setOneSection}
@@ -4569,7 +4579,11 @@ function App(): React.JSX.Element {
                     <SaveStyleContext.Provider value={project ? saveStyle : null}>
                       <EditVariableContext.Provider value={project ? openVariable : null}>
                         <SaveVariableContext.Provider value={project ? saveVariable : null}>
-                          <div className="app">
+                          <div
+                            className="app"
+                            data-width={widthNow}
+                            data-drawer={drawer && widthNow !== 'wide' ? 'open' : undefined}
+                          >
                             <Tooltip />
                             {contextMenu.node}
                             {playtest.recording && (
@@ -4701,6 +4715,12 @@ function App(): React.JSX.Element {
                                 project={project}
                                 area={area}
                                 onArea={setArea}
+                                width={widthNow}
+                                onDrawer={
+                                  widthNow !== 'wide' && area !== 'project'
+                                    ? () => setDrawerFor({ place: selected, area })
+                                    : undefined
+                                }
                                 history={history}
                                 onUndo={undoData}
                                 onSearch={() => setSearching(true)}
@@ -4785,6 +4805,12 @@ function App(): React.JSX.Element {
 
                             {project ? (
                               <main className="workspace">
+                                {drawer && widthNow !== 'wide' && (
+                                  <div
+                                    className="drawer-backdrop"
+                                    onClick={() => setDrawerFor(null)}
+                                  />
+                                )}
                                 {sidebarSide === 'left' && (
                                   <>
                                     {sidebar}
