@@ -5040,7 +5040,7 @@ export const es: Record<MessageKey, string> = {
     'La guía, los vídeos y la lista de funciones de las fórmulas. F1 la abre desde cualquier lugar.',
   'tour.template.tools.title': 'Añadir capas',
   'tour.template.tools.text':
-    'Texto, imágenes, formas, cuadrículas, valores y puntos de anclaje: cada botón añade una capa a la plantilla, en la cara mostrada (anverso o reverso).',
+    'Texto, imágenes y formas: cada botón añade una capa a la plantilla, en la cara mostrada (anverso o reverso). Cuadrícula, valor y punto de anclaje están detrás de ›.',
   'tour.template.layers.title': 'Capas',
   'tour.template.layers.text':
     'Las capas de la plantilla, la de arriba delante. Los iconos indican de dónde toma la capa su contenido, la bloquean y la ocultan; arrastra una fila para cambiar el orden.',
@@ -5055,7 +5055,7 @@ export const es: Record<MessageKey, string> = {
     'Los ajustes de la capa elegida, o de la plantilla cuando no hay ninguna elegida. Un campo acepta un valor fijo, una columna de la hoja entre llaves o una fórmula tras =.',
   'tour.template.zoom.title': 'Guías y zoom',
   'tour.template.zoom.text':
-    'Muestra el sangrado y el área segura, ajusta la cuadrícula y a qué se ajustan las capas, y amplía o reduce.',
+    'Guías abre sangrado, área segura, cuadrícula y ajuste, y queda abierto hasta que lo cierres. Al lado, acerca o aleja.',
   'tour.document.head.title': 'El documento',
   'tour.document.head.text':
     'Su nombre, el índice, los ajustes de página, la vista previa PDF y la exportación a PDF, Word, HTML o Markdown.',

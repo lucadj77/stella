@@ -4947,7 +4947,7 @@ export const en = {
     'The guide, the videos and the list of formula functions. F1 opens it from anywhere.',
   'tour.template.tools.title': 'Add layers',
   'tour.template.tools.text':
-    'Text, images, shapes, grids, values and snap points: each button adds a layer to the template, on the side shown (front or back).',
+    'Text, images and shapes: every button adds a layer to the template, on the side shown (front or back). Grid, value and snap point are behind ›.',
   'tour.template.layers.title': 'Layers',
   'tour.template.layers.text':
     'The layers of the template, the top one in front. The icons show where a layer takes its content from, lock it and hide it; drag a row to change the order.',
@@ -4962,7 +4962,7 @@ export const en = {
     'The settings of the chosen layer, or of the template when none is chosen. A field accepts a fixed value, a column of the sheet in braces or a formula after =.',
   'tour.template.zoom.title': 'Guides and zoom',
   'tour.template.zoom.text':
-    'Show the bleed and the safe area, set the grid and what layers snap to, and zoom in or out.',
+    'Guides opens bleed, safe area, grid and snapping, and stays open until you close it. Next to it, zoom in and out.',
   'tour.document.head.title': 'The document',
   'tour.document.head.text':
     'Its name, the table of contents, the page settings, the PDF preview and the export to PDF, Word, HTML or Markdown.',
