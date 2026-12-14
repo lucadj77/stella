@@ -1424,7 +1424,8 @@ function App(): React.JSX.Element {
       file: { ...project.file, sets: order.map((i) => project.file.sets[i]) }
     })
     setFileDirty(true)
-    if (selected.kind === 'set') setSelected({ kind: 'set', index: order.indexOf(selected.index) })
+    // correzione del posto (funzione), non un'apertura: chi riordina dalla casa resta lì
+    setSelected((p) => (p.kind === 'set' ? { kind: 'set', index: order.indexOf(p.index) } : p))
   }
   const moveSet = (from: number, to: number): void =>
     reorderSets(moveItem(project?.sets.map((_, i) => i) ?? [], from, to))
