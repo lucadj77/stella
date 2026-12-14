@@ -453,7 +453,11 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
             ].join(' · ')}
           </div>
         </div>
-        <button title={t('manage.buttonHint')} onClick={actions.manage}>
+        <button
+          className="primary home-manage"
+          title={t('manage.buttonHint')}
+          onClick={actions.manage}
+        >
           {t('manage.button')}
         </button>
       </div>

@@ -16649,3 +16649,9 @@ button.home-next-item {
   border: 0;
   overflow: auto;
 }
+
+/* Gestisci il progetto: senza barra laterale, il suo accesso a vista sta nella Panoramica */
+.home-head .home-manage {
+  font-size: 15px;
+  padding: 10px 20px;
+}
