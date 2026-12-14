@@ -6613,5 +6613,6 @@ export const es: Record<MessageKey, string> = {
   'level.search.full': 'Interfaz completa: todas las herramientas a la vista',
   'level.search.simple': 'Interfaz sencilla: menos herramientas a la vista',
   'level.moreItems': 'Otras opciones ({n})',
-  'level.moreItemsHint': 'Opciones de la interfaz completa: también están en la búsqueda'
+  'level.moreItemsHint': 'Opciones de la interfaz completa: también están en la búsqueda',
+  'table.edit.moreGroups': 'Reglas y bots…'
 }

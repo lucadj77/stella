@@ -6502,7 +6502,8 @@ export const en = {
   'level.search.full': 'Full interface: all the tools in sight',
   'level.search.simple': 'Simple interface: fewer tools in sight',
   'level.moreItems': 'Other items ({n})',
-  'level.moreItemsHint': 'Items of the full interface: they are also in the search'
+  'level.moreItemsHint': 'Items of the full interface: they are also in the search',
+  'table.edit.moreGroups': 'Rules and bots…'
 }
 
 export type MessageKey = keyof typeof en

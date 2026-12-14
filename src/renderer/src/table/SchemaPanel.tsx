@@ -22,6 +22,7 @@ import { NOTE_MIN, PIECE_COLOR_NAMES, PIECE_COLORS } from '../../../shared/table
 import { hexHeight, newSnapGrid, type SnapGrid } from '../../../shared/tableGrid'
 import { draft, elementObject, emptyArea, removeElement, type ElementRef } from './schemaEdit'
 import { parseWhenLine, validCondition, type TableVariant } from '../../../shared/tableVariants'
+import { useFull } from '../shell/uiLevel'
 import BotPanel from './BotPanel'
 import FlowPanel from './FlowPanel'
 import type { TableCardScore } from '../../../shared/tableCardScore'
@@ -682,6 +683,8 @@ export default function SchemaPanel({
   const [lineError, setLineError] = useState(false)
   /** La scheda del pannello: una parte alla volta */
   const [tab, setTab] = useState<PanelTab>(() => (bots?.initial ? 'bots' : 'element'))
+  const full = useFull()
+  const [moreGroups, setMoreGroups] = useState(false)
   /** L'ultima scheda aperta di ogni gruppo */
   const [lastInGroup, setLastInGroup] = useState<Record<string, PanelTab>>({})
   if (lastInGroup[groupOf(tab).id] !== tab)
@@ -2547,13 +2550,21 @@ export default function SchemaPanel({
             : k === 'bots'
               ? (bots?.list.length ?? 0)
               : 0
+  // regole e bot: in Semplice compaiono se lo schema li usa già, o con «Regole e bot…»
+  const used = (g: (typeof TAB_GROUPS)[number]): boolean =>
+    g.id === 'setup' ||
+    (g.id === 'rules' && !!schema.flow) ||
+    (g.tabs as readonly PanelTab[]).some((k) => tabCount(k) > 0)
+  const shownGroups = TAB_GROUPS.filter(
+    (g) => full || moreGroups || used(g) || groupOf(tab).id === g.id
+  )
   return (
     <div className="table-edit-panel">
       {schema.bad.length > 0 && (
         <p className="error">{t('table.edit.bad', { n: schema.bad.length })}</p>
       )}
       <nav className="table-edit-groups" role="tablist">
-        {TAB_GROUPS.map((g) => {
+        {shownGroups.map((g) => {
           const on = groupOf(tab).id === g.id
           const n = (g.tabs as readonly PanelTab[]).reduce((sum, k) => sum + tabCount(k), 0)
           return (
@@ -2570,6 +2581,15 @@ export default function SchemaPanel({
             </button>
           )
         })}
+        {shownGroups.length < TAB_GROUPS.length && (
+          <button
+            className="link-button table-edit-more"
+            title={t('level.moreItemsHint')}
+            onClick={() => setMoreGroups(true)}
+          >
+            {t('table.edit.moreGroups')}
+          </button>
+        )}
       </nav>
       {groupOf(tab).tabs.length > 1 && (
         <nav className="table-edit-tabs" role="tablist">

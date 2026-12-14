@@ -6670,5 +6670,6 @@ export const de: Record<MessageKey, string> = {
   'level.search.full': 'Vollständige Oberfläche: alle Werkzeuge sichtbar',
   'level.search.simple': 'Einfache Oberfläche: weniger Werkzeuge sichtbar',
   'level.moreItems': 'Weitere Einträge ({n})',
-  'level.moreItemsHint': 'Einträge der vollständigen Oberfläche: sie sind auch in der Suche'
+  'level.moreItemsHint': 'Einträge der vollständigen Oberfläche: sie sind auch in der Suche',
+  'table.edit.moreGroups': 'Regeln und Bots…'
 }
