@@ -8,7 +8,7 @@ import { Folders, NativeFolder, fromBase64, toBase64 } from './fs/native'
 
 /** ID client OAuth (pubblici: finiscono comunque dentro l'app) */
 const CLIENT_IDS = {
-  ios: ''
+  ios: '84144842847-2es75nhg5kaca4pevv3vshmvrs39ss4t.apps.googleusercontent.com'
 }
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
