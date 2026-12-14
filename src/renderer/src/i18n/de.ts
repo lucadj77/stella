@@ -209,6 +209,12 @@ export const de: Record<MessageKey, string> = {
   'import.backupNote':
     'Vor dem Importieren erstellt Stella eine Sicherung des Projekts. Die Änderung lässt sich mit ⌘Z rückgängig machen und wird wie die anderen gespeichert.',
   'import.import': 'Importieren',
+  'newComponent.title': 'Neue Komponente',
+  'newComponent.name': 'Name der Komponente',
+  'newComponent.freshTemplate': 'Neue Vorlage',
+  'newComponent.existingTemplate': 'Vorhandene Vorlage',
+  'newComponent.noTemplates': 'Das Projekt hat noch keine Vorlagen',
+  'newComponent.templateName': 'Die Vorlage heißt «{name}»: es gibt schon eine mit diesem Namen',
   'newSet.title': 'Neues Set',
   'newSet.template': 'Vorlage',
   'newSet.sheet': 'Tabellenblatt',
@@ -2732,8 +2738,7 @@ export const de: Record<MessageKey, string> = {
   'ttc.googleFontFailed':
     'Die Schrift {font} konnte nicht von Google Fonts heruntergeladen werden: {error}',
   'firstSteps.title': 'Erste Schritte',
-  'firstSteps.template': 'Eine Vorlage zeichnen',
-  'firstSteps.set': 'Ein Set anlegen',
+  'firstSteps.set': 'Eine Komponente anlegen',
   'firstSteps.component': 'Die erste Komponente hinzufügen',
   'firstSteps.componentAction': 'Zum Set gehen',
   'firstSteps.export': 'Exportieren',
@@ -2913,12 +2918,12 @@ export const de: Record<MessageKey, string> = {
   'start.support': 'Stella unterstützen',
   'help.tab.start': 'Erste Schritte',
   'help.start.title': 'Vom leeren Projekt zu gedruckten Komponenten',
-  'help.start.template': 'Zeichne eine Vorlage.',
+  'help.start.template': 'Die Vorlage zeichnen.',
   'help.start.templateText':
-    'In der Seitenleiste das + neben Vorlagen. Wähle die Art und die Größe, füge dann mit der Werkzeugleiste über der Komponente Texte, Bilder und Formen hinzu.',
-  'help.start.set': 'Lege ein Set an.',
+    'Im Tab Vorlage der Komponente Texte, Bilder und Formen mit der Leiste über der Komponente hinzufügen.',
+  'help.start.set': 'Eine Komponente anlegen.',
   'help.start.setText':
-    'Das + neben Sets: Ein Set ist eine Gruppe von Komponenten, die mit derselben Vorlage gezeichnet werden, ein Tabellenblatt der Datendatei.',
+    'In Komponenten das + neben Komponenten (oder Neue Komponente in der Übersicht). Name, Art und Maße wählen: Es entsteht ein Set mit seiner Vorlage, schon gestaltet.',
   'help.start.component': 'Füge die Komponenten hinzu.',
   'help.start.componentText':
     'Im Set fügt + Karte (oder + Marker, + Plättchen…) eine Zeile hinzu; ihre Felder neben der Vorschau füllen die Ebenen der Vorlage.',

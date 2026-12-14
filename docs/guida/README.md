@@ -508,7 +508,7 @@ Le regole valgono in ordine e una regola dopo prevale; le frecce cambiano l'ordi
 
 ### 5.1 Creare un set
 
-Il + accanto a **Set** chiede il nome, il template e il foglio: un foglio nuovo, con le colonne che il template legge, o uno già presente nel file dei dati e non ancora collegato.
+Un componente è un set con il suo template. Il + accanto a **Componenti**, nella barra laterale, o **Nuovo componente** nella Panoramica, apre una finestra sola: il nome e poi il template. Con **Template nuovo** si scelgono tipo, formato, misure e disposizione di partenza (già su quella classica; **Vuoto** è la prima): nascono insieme il set, con un foglio nuovo, e il template, con lo stesso nome (se il nome è già preso il template riceve un numero), e si apre la scheda **Template** per disegnarlo. Con **Template che c'è già** si sceglie uno dei template del progetto e il foglio: un foglio nuovo, con le colonne che il template legge, o uno già presente nel file dei dati e non ancora collegato; si aprono le carte.
 
 ![La finestra del nuovo set](img/nuovo-set.png)
 

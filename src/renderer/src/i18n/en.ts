@@ -196,6 +196,13 @@ export const en = {
   'import.backupNote':
     'Before importing Stella makes a backup of the project. The change can be undone with ⌘Z and is saved like the others.',
   'import.import': 'Import',
+  'newComponent.title': 'New component',
+  'newComponent.name': 'Component name',
+  'newComponent.freshTemplate': 'New template',
+  'newComponent.existingTemplate': 'Existing template',
+  'newComponent.noTemplates': 'The project has no templates yet',
+  'newComponent.templateName':
+    'The template will be called «{name}»: a template with this name already exists',
   'newSet.title': 'New set',
   'newSet.template': 'Template',
   'newSet.sheet': 'Sheet',
@@ -2640,8 +2647,7 @@ export const en = {
   'ttc.googleFonts': 'Fonts downloaded from Google Fonts into the project: {fonts}',
   'ttc.googleFontFailed': 'Font {font} could not be downloaded from Google Fonts: {error}',
   'firstSteps.title': 'First steps',
-  'firstSteps.template': 'Draw a template',
-  'firstSteps.set': 'Create a set',
+  'firstSteps.set': 'Create a component',
   'firstSteps.component': 'Add the first component',
   'firstSteps.componentAction': 'Go to the set',
   'firstSteps.export': 'Export',
@@ -2817,12 +2823,12 @@ export const en = {
   'start.support': 'Support Stella',
   'help.tab.start': 'First steps',
   'help.start.title': 'From an empty project to printed components',
-  'help.start.template': 'Draw a template.',
+  'help.start.template': 'Draw the template.',
   'help.start.templateText':
-    'In the sidebar, the + next to Templates. Choose the kind and the size, then add texts, images and shapes with the toolbar above the component.',
-  'help.start.set': 'Create a set.',
+    'In the Template tab of the component add texts, images and shapes with the bar above the component.',
+  'help.start.set': 'Create a component.',
   'help.start.setText':
-    'The + next to Sets: a set is a group of components drawn with the same template, one sheet of the data file.',
+    'In Components, the + next to Components (or New component on the Overview). Choose name, kind and size: you get a set of cards with its template, already laid out.',
   'help.start.component': 'Add the components.',
   'help.start.componentText':
     'In the set, + Card (or + Token, + Tile…) adds a row; its fields next to the preview fill the layers of the template.',

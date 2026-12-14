@@ -30,7 +30,6 @@ const hasComponents = (p: LoadedProject): boolean =>
 export default function FirstSteps({
   project,
   exported,
-  onNewTemplate,
   onNewSet,
   onOpenSet,
   onExport
@@ -38,7 +37,7 @@ export default function FirstSteps({
   project: LoadedProject
   /** L'esportazione è già stata aperta da quando c'è un componente */
   exported: boolean
-  onNewTemplate(): void
+  /** «Nuovo componente»: un set con il suo template */
   onNewSet(): void
   /** Apre il primo set, dove si aggiunge il primo componente */
   onOpenSet(): void
@@ -51,15 +50,9 @@ export default function FirstSteps({
   if (!wanted || hidden) return null
   const steps: { done: boolean; label: MessageKey; action: MessageKey; run(): void }[] = [
     {
-      done: project.templates.length > 0,
-      label: 'firstSteps.template',
-      action: 'sidebar.newTemplate',
-      run: onNewTemplate
-    },
-    {
       done: project.sets.length > 0,
       label: 'firstSteps.set',
-      action: 'sidebar.newSet',
+      action: 'home.newComponent',
       run: onNewSet
     },
     {

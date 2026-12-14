@@ -508,7 +508,7 @@ Rules apply in order and a later rule wins; the arrows change the order. Each ru
 
 ### 5.1 Creating a set
 
-The + next to **Sets** asks for the name, the template and the sheet: a new sheet, with the columns the template reads, or one that is already in the data file and not yet linked.
+A component is a set with its template. The + next to **Components**, in the sidebar, or **New component** on the Overview, opens a single window: the name, then the template. With **New template** you choose kind, format, size and starting layout (already on the classic one; **Empty** comes first): the set, with a new sheet, and the template, with the same name (if the name is taken the template gets a number), are created together, and the **Template** tab opens to draw it. With **Existing template** you choose one of the project's templates and the sheet: a new sheet, with the columns the template reads, or one that is already in the data file and not yet linked; the cards open.
 
 ![The new set window](img/nuovo-set.png)
 

@@ -122,8 +122,8 @@ function Table({
 
 /** I primi passi: cosa si fa, con il capitolo della guida */
 const STEPS: [MessageKey, MessageKey, GuideSection][] = [
-  ['help.start.template', 'help.start.templateText', 'template'],
   ['help.start.set', 'help.start.setText', 'set'],
+  ['help.start.template', 'help.start.templateText', 'template'],
   ['help.start.component', 'help.start.componentText', 'set'],
   ['help.start.export', 'help.start.exportText', 'export']
 ]

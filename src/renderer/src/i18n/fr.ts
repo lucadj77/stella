@@ -210,6 +210,12 @@ export const fr: Record<MessageKey, string> = {
   'import.backupNote':
     "Avant l'import, Stella fait une sauvegarde du projet. Le changement peut être annulé avec ⌘Z et s'enregistre comme les autres.",
   'import.import': 'Importer',
+  'newComponent.title': 'Nouveau composant',
+  'newComponent.name': 'Nom du composant',
+  'newComponent.freshTemplate': 'Nouveau modèle',
+  'newComponent.existingTemplate': 'Modèle existant',
+  'newComponent.noTemplates': 'Le projet n’a pas encore de modèle',
+  'newComponent.templateName': 'Le modèle s’appellera «{name}» : il en existe déjà un avec ce nom',
   'newSet.title': 'Nouveau set',
   'newSet.template': 'Modèle',
   'newSet.sheet': 'Feuille',
@@ -2726,8 +2732,7 @@ export const fr: Record<MessageKey, string> = {
   'ttc.googleFontFailed':
     'Impossible de télécharger la police {font} depuis Google Fonts : {error}',
   'firstSteps.title': 'Premiers pas',
-  'firstSteps.template': 'Dessiner un modèle',
-  'firstSteps.set': 'Créer un set',
+  'firstSteps.set': 'Créez un composant',
   'firstSteps.component': 'Ajouter le premier composant',
   'firstSteps.componentAction': 'Aller au set',
   'firstSteps.export': 'Exporter',
@@ -2907,12 +2912,12 @@ export const fr: Record<MessageKey, string> = {
   'start.support': 'Soutenir Stella',
   'help.tab.start': 'Premiers pas',
   'help.start.title': "D'un projet vide aux composants imprimés",
-  'help.start.template': 'Dessinez un modèle.',
+  'help.start.template': 'Dessinez le modèle.',
   'help.start.templateText':
-    "Dans la barre latérale, le + à côté de Modèles. Choisissez le type et la taille, puis ajoutez des textes, des images et des formes avec la barre d'outils au-dessus du composant.",
-  'help.start.set': 'Créez un set.',
+    'Dans l’onglet Modèle du composant, ajoutez textes, images et formes avec la barre au-dessus du composant.',
+  'help.start.set': 'Créez un composant.',
   'help.start.setText':
-    'Le + à côté de Sets : un set est un groupe de composants dessinés avec le même modèle, une feuille du fichier de données.',
+    'Dans Composants, le + à côté de Composants (ou Nouveau composant dans la Vue d’ensemble). Choisissez nom, type et taille : vous obtenez un set de cartes avec son modèle, déjà mis en page.',
   'help.start.component': 'Ajoutez les composants.',
   'help.start.componentText':
     "Dans le set, + Carte (ou + Jeton, + Tuile…) ajoute une ligne ; ses champs, à côté de l'aperçu, remplissent les calques du modèle.",

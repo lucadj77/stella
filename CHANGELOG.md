@@ -17,6 +17,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Component header.** A set opens with its name, kind, size and number of elements on top, and two tabs: the elements (Cards, Tokens…) and **Template**. The Template tab says which sets use that template, and warns when other sets share it. A template opened on its own shows the sets that use it.
 - **Components in the sidebar.** In the Components area the sidebar lists the components (the sets) and stays on the open one also in its Template tab; + creates a new component. **Used by all** gathers images, styles, icons and texts. Templates appear only under **Other templates** when no set uses them directly: the template of a component opens from its tab.
 - **Card menu and More ▾.** In the grid every card has a **⋯** menu (also with a right click): duplicate, copy, paste after, copies, another template, delete. It always says what it acts on: "this card only" or "3 cards". The whole-component tools (fields, statistics, checks, sorting and filtering by column, template) are in **More ▾** next to the new **Search cards…** field, so the set opens with a single row of buttons. The ⋯ of the set moved next to its name.
+- **New component.** One window creates a component: the name, then a new template (kind, size, starting layout, already on the classic one) or an existing one. With a new template the set and its template are created together and the Template tab opens. The Help's first steps start from here.
 
 ### Italiano
 
@@ -29,6 +30,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Intestazione del componente.** Un set si apre con nome, tipo, misura e numero di elementi in alto, e due schede: gli elementi (Carte, Segnalini…) e **Template**. La scheda Template dice quali set usano quel template e avvisa quando lo condividono altri set. Un template aperto da solo mostra i set che lo usano.
 - **Componenti nella barra laterale.** Nell'area Componenti la barra laterale elenca i componenti (i set) e resta sul componente aperto anche nella sua scheda Template; il + crea un componente nuovo. **Usati da tutti** raccoglie immagini, stili e icone e testi. I template compaiono solo sotto **Altri template** quando nessun set li usa direttamente: il template di un componente si apre dalla sua scheda.
 - **Menu della carta e Altro ▾.** Nella griglia ogni carta ha un menu **⋯** (anche con il tasto destro): duplica, copia, incolla dopo, copie, un altro template, elimina. Dice sempre su che cosa agisce: «solo questa carta» o «3 carte». Gli strumenti di tutto il componente (campi, statistiche, controlli, ordine e filtro per colonna, template) sono in **Altro ▾** accanto al nuovo campo **Cerca carte…**, così il set si apre con una riga sola di pulsanti. Il ⋯ del set è passato accanto al suo nome.
+- **Nuovo componente.** Una finestra sola crea un componente: il nome, poi un template nuovo (tipo, misure, disposizione di partenza, già sulla classica) o uno che c'è già. Con un template nuovo set e template nascono insieme e si apre la scheda Template. I primi passi dell'Aiuto partono da qui.
 
 ## 1.18.0-beta.1
 

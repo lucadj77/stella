@@ -137,7 +137,7 @@ import { EditVariableContext, SaveVariableContext } from './components/writing'
 import { askChoice, askConfirm, confirmKey, showNotice } from './components/confirm'
 import ErrorBoundary from './components/ErrorBoundary'
 import FirstSteps from './components/FirstSteps'
-import { DuplicateDialog, NewSetDialog } from './components/setDialogs'
+import { DuplicateDialog, NewComponentDialog } from './components/setDialogs'
 import DataCheckDialog from './components/DataCheckDialog'
 import ImportSheetDialog from './components/ImportSheetDialog'
 import { renameSet } from '../../shared/model/renameSet'
@@ -2732,14 +2732,23 @@ function App(): React.JSX.Element {
     return () => clearTimeout(timer)
   }, [project, anyDirty, dirty, dirtySheets, trashedSheets, trashedTemplates, fileDirty])
 
-  const createSet = (name: string, template: string, sheetName: string | null): void => {
+  /**
+   * Crea un componente: il set e, con `fresh`, il template nuovo che usa. Con un template nuovo
+   * si apre la scheda Template, da disegnare; con uno che c'è già le carte
+   */
+  const createSet = (
+    name: string,
+    template: string,
+    sheetName: string | null,
+    fresh?: Template
+  ): void => {
     if (!project || (!sheetName && dataLocked())) return
     if (project.file.dataFile.toLowerCase().endsWith('.csv')) {
       setError({ key: 'save.csvOneSheet' })
       setCreatingSet(false)
       return
     }
-    const tpl = project.templates.find((x) => x.name === template) ?? null
+    const tpl = fresh ?? project.templates.find((x) => x.name === template) ?? null
     // un foglio non collegato si riprende dal file con le sue righe; si rilegge al salvataggio
     // un foglio già usato da un altro set si condivide: stessi dati, template diverso
     const data: Sheet = sheetName
@@ -2757,11 +2766,15 @@ function App(): React.JSX.Element {
       ...project,
       file: { ...project.file, sets: [...project.file.sets, def] },
       sets: [...project.sets, { ...def, data }],
+      ...(fresh ? { templates: [...project.templates, fresh] } : {}),
       unusedSheets: project.unusedSheets.filter((x) => x !== data.name)
     })
     if (!sheetName) setDirtySheets((d) => new Set(d).add(data.name))
+    if (fresh) setDirty((d) => new Set(d).add(fresh.name))
     setFileDirty(true)
     setSelected({ kind: 'set', index: project.sets.length })
+    // dal set alla sua scheda Template: il componente resta quello nuovo
+    if (fresh) setSelected({ kind: 'template', name: fresh.name })
     setCreatingSet(false)
   }
 
@@ -3280,7 +3293,8 @@ function App(): React.JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const createTemplate = ({
+  /** Il template nuovo scelto in una finestra, con sfondo, forma e disposizione di partenza */
+  const buildTemplate = ({
     name,
     width,
     height,
@@ -3288,7 +3302,7 @@ function App(): React.JSX.Element {
     shape,
     die,
     starter
-  }: NewTemplate): void => {
+  }: NewTemplate): Template => {
     // la pedina è una figura su fondo trasparente, con il retro specchiato dal fronte: niente
     // sfondi e niente abbondanza, il bordo è la figura stessa
     const standee = kind === 'standee'
@@ -3365,9 +3379,13 @@ function App(): React.JSX.Element {
               ]
             }
           : plain
+    return tpl
+  }
+  const createTemplate = (choice: NewTemplate): void => {
+    const tpl = buildTemplate(choice)
     setProject((p) => p && { ...p, templates: [...p.templates, tpl] })
-    setDirty((d) => new Set(d).add(name))
-    setSelected({ kind: 'template', name })
+    setDirty((d) => new Set(d).add(tpl.name))
+    setSelected({ kind: 'template', name: tpl.name })
     setCreating(false)
   }
 
@@ -4688,7 +4706,6 @@ function App(): React.JSX.Element {
                                 key={project.folder}
                                 project={project}
                                 exported={exportedIn === project.folder}
-                                onNewTemplate={() => setCreating(true)}
                                 onNewSet={() => setCreatingSet(true)}
                                 onOpenSet={() => setSelected({ kind: 'set', index: 0 })}
                                 onExport={openExport}
@@ -5190,7 +5207,7 @@ function App(): React.JSX.Element {
                               />
                             )}
                             {creatingSet && project && (
-                              <NewSetDialog
+                              <NewComponentDialog
                                 templates={project.templates}
                                 existing={[
                                   ...project.sets.map((x) => x.name),
@@ -5212,7 +5229,16 @@ function App(): React.JSX.Element {
                                     )
                                   ).values()
                                 ]}
-                                onCreate={createSet}
+                                onCreate={(name, choice, sheet) =>
+                                  'fresh' in choice
+                                    ? createSet(
+                                        name,
+                                        choice.fresh.name,
+                                        null,
+                                        buildTemplate(choice.fresh)
+                                      )
+                                    : createSet(name, choice.existing, sheet)
+                                }
                                 onClose={() => setCreatingSet(false)}
                               />
                             )}

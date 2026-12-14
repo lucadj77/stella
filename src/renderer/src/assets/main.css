@@ -16167,3 +16167,9 @@ button.home-next-item {
   flex: 0 1 220px;
   min-width: 120px;
 }
+
+/* Nuovo componente: template nuovo o esistente, allineato a sinistra come gli altri campi */
+.component-template-choice {
+  align-self: flex-start;
+  margin: 0;
+}
