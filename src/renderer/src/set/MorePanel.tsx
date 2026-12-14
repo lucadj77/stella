@@ -29,16 +29,17 @@ export default function MorePanel({
   // il pannello sta sopra le colonne vicine (anteprima, barra laterale) e non esce dalla finestra:
   // posizione fissa calcolata dal pulsante, così nessun contenitore lo taglia
   const panelRef = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null)
   useLayoutEffect(() => {
-    if (!open) return setAt(null)
+    if (!open) return
     const place = (): void => {
       const b = boxRef.current?.getBoundingClientRect()
-      const w = panelRef.current?.offsetWidth ?? 0
-      if (!b) return
-      const right = className !== 'set-more'
-      const x = right ? b.right - w : b.left
-      setAt({ left: Math.max(8, Math.min(x, window.innerWidth - w - 8)), top: b.bottom + 4 })
+      const el = panelRef.current
+      if (!b || !el) return
+      const w = el.offsetWidth
+      const x = className !== 'set-more' ? b.right - w : b.left
+      el.style.left = `${Math.max(8, Math.min(x, window.innerWidth - w - 8))}px`
+      el.style.top = `${b.bottom + 4}px`
+      el.style.visibility = 'visible'
     }
     place()
     window.addEventListener('resize', place)
@@ -84,11 +85,7 @@ export default function MorePanel({
         <div
           ref={panelRef}
           className="set-more-panel"
-          style={
-            at
-              ? { position: 'fixed', left: at.left, top: at.top, right: 'auto' }
-              : { visibility: 'hidden' }
-          }
+          style={{ position: 'fixed', right: 'auto', visibility: 'hidden' }}
         >
           {children}
         </div>
