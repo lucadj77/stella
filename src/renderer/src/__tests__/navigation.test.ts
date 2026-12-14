@@ -38,6 +38,27 @@ describe('area', () => {
   })
 })
 
+describe('componente del template', () => {
+  it('ricorda il set da cui si è aperto il template', () => {
+    let s = navigate(start, { type: 'place', place: { kind: 'set', index: 2 } })
+    expect(s.owner).toBe(2)
+    s = navigate(s, { type: 'go', target: { kind: 'template', name: 'carta' } })
+    expect(s.owner).toBe(2)
+    // una variante e un documento lasciano il componente com'è
+    s = navigate(s, { type: 'place', place: { kind: 'template', name: 'carta-oro' } })
+    expect(s.owner).toBe(2)
+    s = navigate(s, { type: 'place', place: { kind: 'document', name: 'regole' } })
+    expect(s.owner).toBe(2)
+    s = navigate(s, { type: 'place', place: { kind: 'set', index: 0 } })
+    expect(s.owner).toBe(0)
+  })
+  it('segue il set quando cambia posto', () => {
+    const s = navigate(start, { type: 'place', place: { kind: 'set', index: 1 } })
+    const t = navigate(s, { type: 'place', place: () => ({ kind: 'set', index: 4 }) })
+    expect(t.owner).toBe(4)
+  })
+})
+
 describe('samePlace', () => {
   it('confronta tipo e nome o indice', () => {
     expect(samePlace({ kind: 'set', index: 1 }, { kind: 'set', index: 1 })).toBe(true)
@@ -74,6 +95,7 @@ describe('navigate', () => {
       area: 'project',
       place: { kind: 'set', index: 0 },
       component: { kind: 'set', index: 0 },
+      owner: 0,
       table: true,
       playtest: 'partita 1',
       managing: { tab: 'styles', focus: 'titolo' }
@@ -89,6 +111,7 @@ describe('navigate', () => {
       area: 'documents',
       place: { kind: 'document', name: 'regole' },
       component: { kind: 'set', index: 0 },
+      owner: 0,
       table: true,
       playtest: null,
       managing: null

@@ -13,6 +13,8 @@ export default function SidebarSection({
   onToggle,
   onManage,
   actions,
+  hint,
+  hidden,
   children
 }: {
   id: string
@@ -26,16 +28,25 @@ export default function SidebarSection({
   onManage?(): void
   /** Pulsanti a destra del titolo, per esempio "+" */
   actions?: React.ReactNode
+  /** Spiegazione della sezione, sul titolo */
+  hint?: string
+  /** Sezione nascosta, per esempio quando non ha voci da mostrare */
+  hidden?: boolean
   children: React.ReactNode
 }): React.JSX.Element | null {
   const { t } = useI18n()
   // ogni area della barra in alto mostra solo le sue sezioni
   const visible = useContext(VisibleSections)
-  if (visible && !visible.includes(id)) return null
+  if (hidden || (visible && !visible.includes(id))) return null
   return (
     <section className={open ? 'sidebar-section' : 'sidebar-section closed'} id={`sidebar-${id}`}>
       <h2 className="with-action">
-        <button className="section-toggle" aria-expanded={open} onClick={() => onToggle(!open)}>
+        <button
+          className="section-toggle"
+          aria-expanded={open}
+          title={hint}
+          onClick={() => onToggle(!open)}
+        >
           <ChevronIcon open={open} />
           <span className="section-icon">{icon}</span>
           <span className="section-title">{title}</span>

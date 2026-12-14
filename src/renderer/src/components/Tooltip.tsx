@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 // Suggerimenti dell'app: il testo di `title` compare in un riquadro dopo una breve sosta
-// del puntatore, con lo stesso aspetto in tutta l'app e nei due temi. L'attributo si sposta
+// del puntatore, sopra l'elemento, con lo stesso aspetto in tutta l'app e nei due temi. L'attributo si sposta
 // in data-tip per non mostrare anche il suggerimento nativo.
 
 const DELAY_MS = 700
@@ -57,7 +57,8 @@ export default function Tooltip(): React.JSX.Element | null {
       timer = window.setTimeout(() => {
         if (current !== el || !el.isConnected) return
         const r = el.getBoundingClientRect()
-        const below = r.bottom + 60 < window.innerHeight
+        // sopra l'elemento, dove il cursore non lo copre; sotto solo se in alto manca spazio
+        const below = r.top - 60 < 0
         setTip({ text, x: r.left + r.width / 2, y: below ? r.bottom + GAP : r.top - GAP, below })
       }, DELAY_MS)
     }

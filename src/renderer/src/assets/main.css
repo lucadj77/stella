@@ -4419,55 +4419,6 @@ button.big {
   gap: 8px;
 }
 
-/* proprietà avanzate del pannello */
-.prop-item {
-  position: relative;
-}
-.prop-move {
-  position: absolute;
-  top: 2px;
-  left: -14px;
-  width: 14px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1;
-  opacity: 0;
-  cursor: pointer;
-}
-.prop-item:hover > .prop-move,
-.prop-move:focus-visible {
-  opacity: 1;
-}
-.prop-move:hover {
-  color: var(--text);
-}
-details.advanced {
-  margin: 4px 0 8px;
-}
-details.advanced > summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 12px;
-  padding: 4px 0;
-  user-select: none;
-}
-details.advanced > summary:hover {
-  color: var(--text);
-}
-details.advanced > button.link {
-  margin-top: 4px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--muted);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* Strumenti per gli agenti IA */
 .dialog:has(.ai-tools) {
   max-width: 720px;
@@ -15944,4 +15895,448 @@ button.home-next-item {
   white-space: normal;
   text-align: left;
   min-width: 0;
+}
+
+/* Il nome del progetto è il menu di tutto il progetto */
+.toolbar .project-menu {
+  font-weight: 600;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pagina Playtest: i modi di fare un playtest, in fila sotto il titolo */
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+/* Componente: intestazione con nome e schede sopra le carte o il template */
+.component-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.component-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+
+.component-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.component-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.component-title h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.component-detail {
+  font-size: 13px;
+}
+
+.component-tabs {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  align-self: flex-end;
+}
+
+.component-tabs button {
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  padding: 6px 16px;
+  background: transparent;
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+
+.component-tabs button.on {
+  background: var(--bg);
+  border-color: var(--border);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+
+.component-usage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 4px 0 8px;
+  font-size: 13px;
+}
+
+.component-usage.shared {
+  align-self: flex-start;
+  background: var(--warning-bg);
+  border-radius: 6px;
+  padding: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.component-header {
+  background: var(--panel);
+}
+
+.component-header.alone {
+  padding-bottom: 0;
+}
+
+/* Area Componenti: «Usati da tutti» separa i componenti da ciò che hanno in comune */
+.sidebar-shared {
+  margin: 14px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.sidebar-images {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  margin: 0 8px 6px;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-weight: 500;
+}
+
+.sidebar-images > span:nth-child(2) {
+  flex: 1;
+}
+
+.sidebar-images .section-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Set: «Altro ▾» apre un pannello con gli strumenti di tutto il componente */
+.set-more {
+  position: relative;
+}
+
+.set-more-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.set-more-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.set-more-label {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.set-more-group select {
+  max-width: 100%;
+}
+
+/* Griglia: il menu ⋯ della carta compare passando sopra o sulla carta scelta */
+.card-cell {
+  position: relative;
+}
+
+.card-more {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 6px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.card-cell:hover .card-more,
+.card-cell.selected .card-more,
+.card-cell:focus-visible .card-more {
+  display: inline-flex;
+}
+
+/* senza mouse (tablet) il ⋯ si vede sempre */
+@media (hover: none) {
+  .card-more {
+    display: inline-flex;
+  }
+}
+
+/* la ricerca fra le carte si stringe prima degli altri pulsanti */
+.set-header .row-filter {
+  flex: 0 1 220px;
+  min-width: 120px;
+}
+
+/* Nuovo componente: template nuovo o esistente, allineato a sinistra come gli altri campi */
+.component-template-choice {
+  align-self: flex-start;
+  margin: 0;
+}
+
+/* Pannello delle proprietà: le essenziali in alto, il resto in pannelli che si aprono uno alla volta */
+.prop-essentials {
+  margin: 12px 0 6px;
+  padding-bottom: 4px;
+}
+
+.properties .prop-essentials h3 {
+  margin-top: 16px;
+  border-top: none;
+  padding-top: 0;
+  color: var(--text);
+}
+
+.prop-essentials-hint {
+  margin: 6px 0 0;
+}
+
+.prop-item {
+  position: relative;
+  padding-right: 24px;
+}
+
+.prop-move {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 22px;
+  border-radius: 4px;
+  opacity: 0;
+}
+
+.prop-item:hover > .prop-move,
+.prop-move:focus-visible,
+.prop-essentials .prop-move {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .prop-move {
+    opacity: 1;
+  }
+}
+
+/* nei template derivati a destra c'è anche il segno dell'eredità */
+.properties.derived .prop-item {
+  padding-right: 50px;
+}
+
+.properties.derived .prop-move {
+  right: 26px;
+}
+
+.prop-move:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.prop-panel {
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.prop-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+}
+
+.prop-panel > summary:hover {
+  background: var(--accent-soft);
+}
+
+.prop-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prop-panel > summary::before {
+  content: '▸';
+  width: 10px;
+  color: var(--muted);
+}
+
+.prop-panel[open] > summary::before {
+  content: '▾';
+}
+
+.prop-panel[open] > summary {
+  border-bottom: 1px solid var(--border);
+  border-radius: 5px 5px 0 0;
+}
+
+.prop-panel-title {
+  flex: 1;
+}
+
+.prop-panel-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.prop-panel[open] {
+  padding-bottom: 8px;
+}
+
+.prop-panel[open] > :not(summary) {
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.prop-panel .prop-panel {
+  margin-left: 10px;
+}
+
+/* Campo di ricerca delle carte con i tastini filtro e ordine dentro, a destra */
+.row-search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 260px;
+  min-width: 160px;
+}
+
+.set-header .row-search .row-filter {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding-right: 58px;
+}
+
+.row-search-tool {
+  position: relative;
+}
+
+.row-search > .row-search-tool:nth-of-type(1) {
+  position: absolute;
+  right: 30px;
+}
+
+.row-search > .row-search-tool:last-of-type {
+  position: absolute;
+  right: 4px;
+}
+
+.row-search > .row-search-tool:only-of-type {
+  right: 4px;
+}
+
+.row-search-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.row-search-button:hover,
+.row-search-button.active {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.row-search-button.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.row-search-tool > .set-more-panel {
+  left: auto;
+  right: 0;
+  width: min(300px, calc(100vw - 32px));
+}
+
+@media (pointer: coarse) {
+  .row-search-button {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+  }
+
+  .set-header .row-search .row-filter {
+    padding-right: 74px;
+  }
+
+  .row-search > .row-search-tool:nth-of-type(1) {
+    right: 38px;
+  }
 }

@@ -122,8 +122,8 @@ function Table({
 
 /** I primi passi: cosa si fa, con il capitolo della guida */
 const STEPS: [MessageKey, MessageKey, GuideSection][] = [
-  ['help.start.template', 'help.start.templateText', 'template'],
   ['help.start.set', 'help.start.setText', 'set'],
+  ['help.start.template', 'help.start.templateText', 'template'],
   ['help.start.component', 'help.start.componentText', 'set'],
   ['help.start.export', 'help.start.exportText', 'export']
 ]
@@ -279,6 +279,7 @@ function GuideResults({
 export default function HelpDialog({
   onClose,
   onTour,
+  onAiTools,
   start = false,
   part
 }: {
@@ -287,6 +288,8 @@ export default function HelpDialog({
   onClose(): void
   /** Rifà il giro guidato della schermata in cui si è */
   onTour?(): void
+  /** Apre gli strumenti per le IA (CLI e skill), da qualsiasi schermata */
+  onAiTools?(): void
   /** Apre sui primi passi: nessun progetto aperto, o un progetto ancora senza componenti */
   start?: boolean
 }): React.JSX.Element {
@@ -329,7 +332,7 @@ export default function HelpDialog({
           </a>
         </p>
         {screenVideos.length > 0 && (
-          <details className="help-screen-videos" open>
+          <details className="help-screen-videos">
             <summary>{t('video.forScreen')}</summary>
             <div className="video-menu">
               <VideoList spots={screenVideos} />
@@ -489,6 +492,11 @@ export default function HelpDialog({
           </>
         )}
         <div className="dialog-buttons">
+          {onAiTools && (
+            <button className="help-ai" title={t('tip.aiTools')} onClick={onAiTools}>
+              {t('app.aiTools')}
+            </button>
+          )}
           {onTour && <button onClick={onTour}>{t('tour.again')}</button>}
           <button className="primary" onClick={onClose}>
             {t('about.close')}

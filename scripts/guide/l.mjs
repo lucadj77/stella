@@ -1,5 +1,5 @@
 // gruppo L: livello griglia (esagoni a incastro) e contenuto delle caselle (tracciato del punteggio)
-import { launch, makeProject, mockOpen, shot } from './lib.mjs'
+import { launch, makeProject, mockOpen, shot, afterOpen } from './lib.mjs'
 import { writeFileSync } from 'node:fs'
 const lang = process.argv[2]
 const it = lang === 'it'
@@ -157,6 +157,7 @@ writeFileSync(`${project}/templates/${track.name}.json`, JSON.stringify(track, n
 await mockOpen(app, project)
 await win.getByText(T['start.openProject']).click()
 await win.waitForTimeout(2500)
+await afterOpen(win, T)
 
 // plancia: il livello griglia selezionato, con le sue proprietà
 await win.locator('.sidebar').getByText(board.name, { exact: true }).first().click()
@@ -170,6 +171,15 @@ await win.waitForTimeout(800)
 await shot(win, `${lang}/griglia-livello`)
 
 // tracciato: la griglia con il contenuto delle caselle
+// nell'editor la barra laterale è a icone: si riapre per trovare il template
+if (
+  await win
+    .locator('.sidebar.compact')
+    .isVisible()
+    .catch(() => false)
+)
+  await win.locator('.sidebar-compact-btn').first().click()
+await win.waitForTimeout(300)
 await win.locator('.sidebar').getByText(trackName, { exact: true }).first().click()
 await win.waitForTimeout(1500)
 await win

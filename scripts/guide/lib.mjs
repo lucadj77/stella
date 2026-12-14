@@ -26,7 +26,9 @@ export async function launch({
   w = 1440,
   h = 900,
   theme = 'light',
-  open = true
+  open = true,
+  // il progetto si apre sulla Panoramica: di base si entra nel primo componente, come prima
+  overview = false
 } = {}) {
   const H = home(lang)
   mkdirSync(`${H}/.config`, { recursive: true })
@@ -68,6 +70,13 @@ export async function launch({
     await mockOpen(app, project)
     await win.getByText(T['start.openProject']).click()
     await win.waitForTimeout(2500)
+    // le foto chiudono l'app senza salvare: al giro dopo Stella propone di recuperare, si scarta
+    const discard = win.getByRole('button', { name: T['recovery.discard'], exact: true })
+    if (await discard.isVisible().catch(() => false)) {
+      await discard.click()
+      await win.waitForTimeout(800)
+    }
+    if (!overview) await openComponent(win)
   }
   return { app, win, T, project }
 }
@@ -152,3 +161,45 @@ export async function annotate(win, items) {
 }
 export const clearAnnotations = (win) =>
   win.evaluate(() => document.querySelectorAll('.guide-badge').forEach((e) => e.remove()))
+// una voce del menu del progetto (si apre dal nome del progetto): i gruppi si aprono uno alla volta
+export async function projectMenu(win, name) {
+  await win.locator('button.project-menu').click()
+  await win.waitForTimeout(300)
+  const item = win.getByRole('menuitem', { name, exact: true })
+  if (!(await item.isVisible().catch(() => false))) {
+    const heads = win.locator('.more-group-head')
+    const n = await heads.count()
+    for (let i = 0; i < n; i++) {
+      await heads.nth(i).click()
+      await win.waitForTimeout(150)
+      if (await item.isVisible().catch(() => false)) break
+    }
+  }
+  await item.click()
+}
+// apre il primo componente dalla Panoramica, dove si apre il progetto
+export async function openComponent(win, n = 0) {
+  // un progetto riaperto può tornare sull'ultima area: si passa dalla Panoramica
+  if (
+    !(await win
+      .locator('.home-tile')
+      .first()
+      .isVisible()
+      .catch(() => false))
+  ) {
+    await win.locator('.area-tab').first().click()
+    await win.waitForTimeout(800)
+  }
+  await win.locator('.home-tile button.primary').nth(n).click()
+  await win.waitForTimeout(1500)
+}
+// dopo un'apertura fatta dallo script: niente recupero, poi l'area voluta (0 Panoramica, 1 Componenti, 2 Documenti, 3 Playtest)
+export async function afterOpen(win, T, area = 1) {
+  const discard = win.getByRole('button', { name: T['recovery.discard'], exact: true })
+  if (await discard.isVisible().catch(() => false)) {
+    await discard.click()
+    await win.waitForTimeout(600)
+  }
+  await win.locator('.area-tab').nth(area).click()
+  await win.waitForTimeout(800)
+}

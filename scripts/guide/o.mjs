@@ -1,12 +1,11 @@
 // gruppo O: Informazioni progetto (nome, autore, versione, copertina, cartella)
-import { launch, shotEl, OUT } from './lib.mjs'
+import { launch, shotEl, OUT, projectMenu } from './lib.mjs'
 import { mkdirSync, rmSync } from 'node:fs'
 const lang = process.argv[2]
 mkdirSync(`${OUT}/${lang}`, { recursive: true })
 rmSync('/tmp/stella-guide/ud-' + lang, { recursive: true, force: true })
 const { app, win, T } = await launch({ lang })
-await win.getByRole('button', { name: `${T['app.projectMenu']} ▾` }).click()
-await win.getByRole('menuitem', { name: T['projectInfo.menu'] }).click()
+await projectMenu(win, T['projectInfo.menu'])
 await win.waitForTimeout(600)
 const dlg = win.locator('[role="dialog"]').first()
 const inputs = dlg.locator('input')

@@ -1,5 +1,5 @@
 // gruppo M: assistente formule (tasto fx) sul numero del tracciato del punteggio
-import { launch, makeProject, mockOpen, shot, shotEl } from './lib.mjs'
+import { launch, makeProject, mockOpen, shot, shotEl, afterOpen } from './lib.mjs'
 import { writeFileSync } from 'node:fs'
 const lang = process.argv[2]
 const it = lang === 'it'
@@ -105,7 +105,17 @@ writeFileSync(`${project}/templates/${track.name}.json`, JSON.stringify(track, n
 await mockOpen(app, project)
 await win.getByText(T['start.openProject']).click()
 await win.waitForTimeout(2500)
+await afterOpen(win, T)
 
+// nell'editor la barra laterale è a icone: si riapre per trovare il template
+if (
+  await win
+    .locator('.sidebar.compact')
+    .isVisible()
+    .catch(() => false)
+)
+  await win.locator('.sidebar-compact-btn').first().click()
+await win.waitForTimeout(300)
 await win.locator('.sidebar').getByText(trackName, { exact: true }).first().click()
 await win.waitForTimeout(1500)
 await win.locator('aside.layers').getByText(numName, { exact: true }).first().click()
@@ -159,14 +169,24 @@ await win
   .first()
   .click()
 await win.waitForTimeout(800)
-await win
-  .locator('.properties select')
-  .filter({ has: win.locator(`option[value="${it ? 'casella' : 'cell'}"]`) })
-  .last()
-  .selectOption('')
-await win.waitForTimeout(500)
-const create = win.locator('.fx-content-create')
-await create.scrollIntoViewIfNeeded()
+// il contenuto della griglia sta in un pannello che può essere chiuso: si aprono tutti
+await win.evaluate(() =>
+  document.querySelectorAll('.properties details.prop-panel').forEach((d) => (d.open = true))
+)
 await win.waitForTimeout(300)
-await shotEl(win, `${lang}/griglia-contenuto-crea`, create)
+// il campo del contenuto è cambiato con la scrittura visuale: se non c'è, l'immagine resta quella vecchia
+try {
+  await win
+    .locator('.properties select')
+    .filter({ has: win.locator(`option[value="${it ? 'casella' : 'cell'}"]`) })
+    .last()
+    .selectOption('', { timeout: 5000 })
+  await win.waitForTimeout(500)
+  const create = win.locator('.fx-content-create')
+  await create.scrollIntoViewIfNeeded()
+  await win.waitForTimeout(300)
+  await shotEl(win, `${lang}/griglia-contenuto-crea`, create)
+} catch {
+  console.log('manca griglia-contenuto-crea')
+}
 await app.close()

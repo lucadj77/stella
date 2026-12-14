@@ -5,9 +5,14 @@ const { app, win, T } = await launch({ lang })
 const it = lang === 'it'
 // panoramica annotata
 await annotate(win, [
-  [win.locator('.toolbar .project-name').first(), 1, 'after'],
-  [win.getByText(T['sidebar.sets'], { exact: true }).first(), 2, { dx: it ? 70 : 82 }],
-  [win.getByText(T['sidebar.templates'], { exact: true }).first(), 3, { dx: it ? 118 : 128 }],
+  [win.locator('.toolbar .project-name').first(), 1, 'tl'],
+  [
+    win.locator('.sidebar').getByText(T['sidebar.components'], { exact: true }).first(),
+    2,
+    { dx: it ? 110 : 116 }
+  ],
+  // intestazione del componente: nome, tipo, misura e le schede Carte / Template
+  [win.locator('.component-tabs').first(), 3, 'before'],
   // stili e variabili hanno il numero delle voci accanto al titolo
   [win.locator('#sidebar-styles .section-toggle'), 4, { dx: it ? 112 : 122 }],
   [win.locator('#sidebar-variables .section-toggle'), 5, { dx: it ? 137 : 147 }],
@@ -38,7 +43,7 @@ await win
   .locator('th', { hasText: it ? 'forza' : 'strength' })
   .first()
   .click()
-await win.getByPlaceholder(T['set.filter']).fill(it ? 'carte' : 'cards')
+await win.locator('.row-filter').fill(it ? 'carte' : 'cards')
 await win.mouse.move(700, 700)
 await win.waitForTimeout(800)
 await shot(win, `${lang}/ordina-filtra`, { clip: { x: 220, y: 46, width: 900, height: 520 } })
@@ -46,7 +51,7 @@ await win
   .getByRole('button', { name: T['set.clearView'] })
   .click()
   .catch(() => {})
-await win.getByPlaceholder(T['set.filter']).fill('')
+await win.locator('.row-filter').fill('')
 await win.waitForTimeout(500)
 // nuovo set
 // il + della sezione Set (il title può essere già passato al tooltip dell'app)
@@ -54,7 +59,9 @@ await win.locator('.sidebar button', { hasText: /^\+$/ }).first().click()
 await win.waitForTimeout(600)
 await shotEl(win, `${lang}/nuovo-set`, win.locator('[role="dialog"]').first(), 24)
 await win.keyboard.press('Escape')
-// aggiungi colonna
+// aggiungi campo: sta in Altro ▾
+await win.locator('.set-more > button').click()
+await win.waitForTimeout(300)
 await win.getByRole('button', { name: T['set.addColumn'] }).click()
 await win.waitForTimeout(600)
 await shotEl(win, `${lang}/aggiungi-colonna`, win.locator('[role="dialog"]').first(), 24)

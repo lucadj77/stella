@@ -1,5 +1,5 @@
 // gruppo F: generatore, esportazione, crediti, backup
-import { launch, shot, shotEl } from './lib.mjs'
+import { launch, shot, shotEl, projectMenu } from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
@@ -15,7 +15,7 @@ await win
   .click()
 await win.waitForTimeout(800)
 // Genera sta nel menu ▾ accanto a + Carta
-await win.locator('.set-actions .split-button .menu-button').first().click()
+await win.locator('.set-header .split-button .menu-button').first().click()
 await win.getByRole('menuitem', { name: T['set.generate'] }).click()
 await win.waitForTimeout(800)
 const set = dialog().locator('.generate-set').first()
@@ -89,8 +89,7 @@ await shotEl(win, `${lang}/crediti`, dialog(), 24)
 await close('dialog.close').catch(() => win.keyboard.press('Escape'))
 await close('export.close').catch(() => win.keyboard.press('Escape'))
 // backup
-await win.getByRole('button', { name: `${T['app.projectMenu']} ▾` }).click()
-await win.getByRole('menuitem', { name: T['app.backup'] }).click()
+await projectMenu(win, T['app.backup'])
 await win.waitForTimeout(1500)
 await shotEl(win, `${lang}/backup`, dialog(), 24)
 await close('dialog.close')
@@ -102,8 +101,7 @@ await app.evaluate(({ ipcMain }) => {
     ready: true
   }))
 })
-await win.getByRole('button', { name: `${T['app.projectMenu']} ▾` }).click()
-await win.getByRole('menuitem', { name: T['app.aiTools'] }).click()
+await projectMenu(win, T['app.aiTools'])
 await win.waitForTimeout(1500)
 await shotEl(win, `${lang}/strumenti-ia`, dialog(), 24)
 await app.close()

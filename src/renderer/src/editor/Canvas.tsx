@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCoarsePointer } from '../shell/useWidthClass'
 import {
   findLayer,
   transformInto,
@@ -133,6 +134,9 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const lengthUnit = useLengthUnit()
   const { template: tpl, side, selection, scope } = state
   const viewportRef = useRef<HTMLDivElement>(null)
+  // con il dito le maniglie sono il doppio, così si prendono senza mirare
+  const coarse = useCoarsePointer()
+  const handlePx = coarse ? HANDLE_PX * 2 : HANDLE_PX
   const overlayRef = useRef<SVGSVGElement>(null)
   const gesture = useRef<Gesture | null>(null)
   const marqueeStart = useRef<{ p0: Point; base: string[] } | null>(null)
@@ -329,12 +333,108 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     dispatch({ type: 'gestureStart' })
   }
 
+  /*
+   * Tocco: un dito sul vuoto sposta la vista (con il mouse lì si disegna il rettangolo di
+   * selezione); due dita ingrandiscono e spostano. Il secondo dito annulla il gesto del primo
+   */
+  const touches = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ d: number; s: number; mx: number; my: number } | null>(null)
+  const pan = useRef<{ id: number; x: number; y: number } | null>(null)
+  const cancelGesture = (): void => {
+    const g = gesture.current
+    if (g) {
+      gesture.current = null
+      dispatch({ type: 'gestureUpdate', template: g.start })
+      dispatch({ type: 'gestureEnd' })
+      setSnapped({ x: null, y: null })
+    }
+    if (marqueeStart.current) {
+      marqueeStart.current = null
+      setMarquee(null)
+    }
+    setFrozen(null)
+  }
+  const startPan = (e: React.PointerEvent): void => {
+    pan.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    viewportRef.current?.setPointerCapture(e.pointerId)
+  }
+  const touchDown = (e: React.PointerEvent): void => {
+    if (e.pointerType !== 'touch') return
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (touches.current.size !== 2) return
+    cancelGesture()
+    pan.current = null
+    const [a, b] = [...touches.current.values()]
+    pinch.current = {
+      d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+      s: scaleRef.current,
+      mx: (a.x + b.x) / 2,
+      my: (a.y + b.y) / 2
+    }
+    e.stopPropagation()
+  }
+  const touchMove = (e: React.PointerEvent): void => {
+    if (e.pointerType !== 'touch') return
+    const vp = viewportRef.current
+    if (pan.current?.id === e.pointerId && vp) {
+      vp.scrollLeft -= e.clientX - pan.current.x
+      vp.scrollTop -= e.clientY - pan.current.y
+      pan.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      e.stopPropagation()
+      return
+    }
+    if (!touches.current.has(e.pointerId)) return
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const p = pinch.current
+    const ov = overlayRef.current
+    if (!p || !vp || !ov || touches.current.size < 2) return
+    e.stopPropagation()
+    const [a, b] = [...touches.current.values()]
+    const mx = (a.x + b.x) / 2
+    const my = (a.y + b.y) / 2
+    const d = Math.hypot(a.x - b.x, a.y - b.y) || 1
+    const s = scaleRef.current
+    const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, (p.s * d) / p.d))
+    if (Math.abs(next - s) < 0.001) {
+      vp.scrollLeft -= mx - p.mx
+      vp.scrollTop -= my - p.my
+    } else {
+      // il punto della carta che era sotto le dita resta sotto le dita
+      const r = ov.getBoundingClientRect()
+      anchor.current = {
+        mm: { x: (p.mx - r.left) / s + stage.x, y: (p.my - r.top) / s + stage.y },
+        cx: mx,
+        cy: my
+      }
+      setZoom(next)
+    }
+    pinch.current = { ...p, mx, my }
+  }
+  const touchUp = (e: React.PointerEvent): void => {
+    if (e.pointerType !== 'touch') return
+    touches.current.delete(e.pointerId)
+    if (pan.current?.id === e.pointerId) {
+      pan.current = null
+      e.stopPropagation()
+    }
+    if (pinch.current) {
+      e.stopPropagation()
+      if (touches.current.size === 0) pinch.current = null
+    }
+  }
+
   const onPointerDown = (e: React.PointerEvent): void => {
     if (e.button !== 0) return
     const p = cardPoint(e)
     const { hit, scope: hitScope } = pick(p, e.altKey, !e.shiftKey)
     const top = e.altKey || e.shiftKey ? null : pick(p).hit
     if (!hit) {
+      if (e.pointerType === 'touch') {
+        // con il dito il vuoto sposta la vista; un tocco senza trascinare deseleziona
+        dispatch({ type: 'select', ids: [], scope })
+        startPan(e)
+        return
+      }
       // sul vuoto si trascina un rettangolo di selezione
       if (!e.shiftKey) dispatch({ type: 'select', ids: [], scope })
       marqueeStart.current = { p0: p, base: e.shiftKey ? selection : [] }
@@ -681,6 +781,10 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
       <div
         className="canvas-viewport"
         ref={viewportRef}
+        onPointerDownCapture={touchDown}
+        onPointerMoveCapture={touchMove}
+        onPointerUpCapture={touchUp}
+        onPointerCancelCapture={touchUp}
         onPointerDown={(e) => {
           // anche fuori dalla carta si può iniziare un rettangolo di selezione
           if (e.target !== e.currentTarget || e.button !== 0) return
@@ -689,6 +793,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
           const r = el.getBoundingClientRect()
           if (e.clientX - r.left >= el.clientWidth || e.clientY - r.top >= el.clientHeight) return
           if (!e.shiftKey) dispatch({ type: 'select', ids: [], scope: null })
+          if (e.pointerType === 'touch') return startPan(e)
           marqueeStart.current = { p0: cardPoint(e), base: e.shiftKey ? selection : [] }
           setFrozen(stage)
           overlayRef.current?.setPointerCapture(e.pointerId)
@@ -826,7 +931,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                     <circle
                       cx={lineCurve(l).mid.x}
                       cy={lineCurve(l).mid.y}
-                      r={(HANDLE_PX / 2) * px}
+                      r={(handlePx / 2) * px}
                       className="handle line-bend"
                       vectorEffect="non-scaling-stroke"
                       onPointerDown={(e) => {
@@ -842,7 +947,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                         key={i}
                         cx={x}
                         cy={l.y + l.h / 2}
-                        r={(HANDLE_PX / 2) * px}
+                        r={(handlePx / 2) * px}
                         className="handle line-end"
                         vectorEffect="non-scaling-stroke"
                         onPointerDown={(e) => {
@@ -897,7 +1002,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                       <circle
                         cx={l.x + l.w / 2}
                         cy={l.y - ROTATE_PX * px}
-                        r={(HANDLE_PX / 2) * px}
+                        r={(handlePx / 2) * px}
                         className="handle rotate"
                         vectorEffect="non-scaling-stroke"
                         onPointerDown={(e) => onHandleDown(e, l, 'rotate')}
@@ -911,10 +1016,10 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                           return (
                             <rect
                               key={h}
-                              x={pos.x - (HANDLE_PX / 2) * px}
-                              y={pos.y - (HANDLE_PX / 2) * px}
-                              width={HANDLE_PX * px}
-                              height={HANDLE_PX * px}
+                              x={pos.x - (handlePx / 2) * px}
+                              y={pos.y - (handlePx / 2) * px}
+                              width={handlePx * px}
+                              height={handlePx * px}
                               className={`handle h-${h}`}
                               vectorEffect="non-scaling-stroke"
                               onPointerDown={(e) => onHandleDown(e, l, h)}
@@ -1300,7 +1405,7 @@ function PointHandles({
 }): React.JSX.Element {
   const { t } = useI18n()
   const handles = pathHandles(layerSegments(layer))
-  const s = HANDLE_PX * px
+  const s = (useCoarsePointer() ? HANDLE_PX * 2 : HANDLE_PX) * px
   return (
     <g className="point-handles">
       <rect

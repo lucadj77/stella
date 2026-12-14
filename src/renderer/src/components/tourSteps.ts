@@ -43,15 +43,13 @@ export const PROJECT_TOUR: TourStep[] = [
   { target: ['.toolbar .project-name'], key: 'tour.project.name' },
   { target: ['.tour-areas'], key: 'tour.project.areas' },
   { target: ['.sidebar:not(.compact)', '.sidebar'], key: 'tour.project.sidebar' },
-  { target: ['.set-header'], key: 'tour.project.set' },
-  { target: ['.set-actions:not(.set-view-row)'], key: 'tour.project.setActions' },
-  { target: ['.set-view-row'], key: 'tour.project.filters' },
+  { target: ['.component-header'], key: 'tour.project.set' },
+  { target: ['.set-header'], key: 'tour.project.setActions' },
+  { target: ['.set-more'], key: 'tour.project.filters' },
   { target: ['.preview'], key: 'tour.project.preview' },
   { target: ['.tour-save'], key: 'tour.project.save' },
   { target: ['.tour-export'], key: 'tour.project.export' },
-  { target: ['.tour-playtest'], key: 'tour.project.playtest' },
   { target: ['.tour-search'], key: 'tour.project.search' },
-  { target: ['.tour-project'], key: 'tour.project.menu' },
   { target: ['.tour-help'], key: 'tour.project.help' },
   { target: ['.settings-button'], key: 'tour.settings' }
 ]

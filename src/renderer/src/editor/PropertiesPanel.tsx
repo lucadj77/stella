@@ -29,7 +29,7 @@ import AssetPicker from '../components/AssetPicker'
 import HelpTip from '../components/HelpTip'
 import Segmented from '../components/Segmented'
 import { ImageIcon } from '../components/icons'
-import { P, Section } from './advanced'
+import { Essentials, P, Section } from './advanced'
 import {
   attachGridGroup,
   detachGridGroup,
@@ -792,80 +792,89 @@ function LayerProperties({
       {same && l.type === 'shape' && (
         <ShapeProperties l={l} set={set} col={col} computed={computed} part="value" />
       )}
-      {layers.every((x) => x.type !== 'value') && (
-        <DrawnProperties
-          l={l}
-          set={set}
-          col={col}
-          multi={multi}
-          part="geometry"
-          align={<AlignSection state={state} dispatch={dispatch} />}
-        />
-      )}
-      {same && l.type === 'text' && (
-        <TextProperties
-          l={l}
-          set={set}
-          col={col}
-          computed={computed}
-          fields={labelChoices(tpl, sheets)}
-          part="rest"
-          readingCm={readingOf(tpl).cm}
-        />
-      )}
-      {same && l.type === 'image' && (
-        <ImageProperties l={l} set={set} col={col} computed={computed} part="rest" />
-      )}
-      {same && l.type === 'shape' && (
-        <ShapeProperties l={l} set={set} col={col} computed={computed} part="rest" />
-      )}
-      {same && l.type === 'grid' && (
-        <GridProperties
-          l={l}
-          set={set}
-          col={col}
-          computed={computed}
-          onInsert={() => setContentFor('content')}
-          onSelect={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
-          onRemove={() =>
-            dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, 'content') })
-          }
-        />
-      )}
-      {same && !multi && l.type === 'grid' && (
-        <CellRules
-          l={l}
-          template={tpl}
-          sheets={sheets}
-          onChange={(cellRules) => set({ cellRules } as Partial<Layer>)}
-          onContent={(k) => setContentFor(k)}
-          onSelectGroup={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
-          onRemoveContent={(k) =>
-            dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, k) })
-          }
-        />
-      )}
-      {contentFor !== null && l.type === 'grid' && (
-        <CellContentDialog
-          title={
-            contentFor === 'content'
-              ? t('cellContent.title')
-              : t('cellContent.ruleTitle', { n: contentFor + 1 })
-          }
-          groups={freeGroups()}
-          onPick={(c) => insertCellContent(contentFor, c)}
-          onClose={() => setContentFor(null)}
-        />
-      )}
-      {same && !multi && l.type === 'value' && (
-        <ValueProperties l={l} set={set} col={col} computed={computed} />
-      )}
-      {same && l.type === 'group' && <GroupProperties l={l as GroupLayer} set={set} col={col} />}
+      {/* in alto le essenziali del tipo di livello, sotto i pannelli: uno aperto alla volta */}
+      <Essentials
+        kind={same ? l.type : 'multi'}
+        title={t('editor.essentials', {
+          what: same ? t(`layerType.${l.type}` as MessageKey) : t('editor.essentialsMany'),
+          name: multi ? '' : `«${l.name}»`
+        })}
+      >
+        {layers.every((x) => x.type !== 'value') && (
+          <DrawnProperties
+            l={l}
+            set={set}
+            col={col}
+            multi={multi}
+            part="geometry"
+            align={<AlignSection state={state} dispatch={dispatch} />}
+          />
+        )}
+        {same && l.type === 'text' && (
+          <TextProperties
+            l={l}
+            set={set}
+            col={col}
+            computed={computed}
+            fields={labelChoices(tpl, sheets)}
+            part="rest"
+            readingCm={readingOf(tpl).cm}
+          />
+        )}
+        {same && l.type === 'image' && (
+          <ImageProperties l={l} set={set} col={col} computed={computed} part="rest" />
+        )}
+        {same && l.type === 'shape' && (
+          <ShapeProperties l={l} set={set} col={col} computed={computed} part="rest" />
+        )}
+        {same && l.type === 'grid' && (
+          <GridProperties
+            l={l}
+            set={set}
+            col={col}
+            computed={computed}
+            onInsert={() => setContentFor('content')}
+            onSelect={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
+            onRemove={() =>
+              dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, 'content') })
+            }
+          />
+        )}
+        {same && !multi && l.type === 'grid' && (
+          <CellRules
+            l={l}
+            template={tpl}
+            sheets={sheets}
+            onChange={(cellRules) => set({ cellRules } as Partial<Layer>)}
+            onContent={(k) => setContentFor(k)}
+            onSelectGroup={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
+            onRemoveContent={(k) =>
+              dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, k) })
+            }
+          />
+        )}
+        {contentFor !== null && l.type === 'grid' && (
+          <CellContentDialog
+            title={
+              contentFor === 'content'
+                ? t('cellContent.title')
+                : t('cellContent.ruleTitle', { n: contentFor + 1 })
+            }
+            groups={freeGroups()}
+            onPick={(c) => insertCellContent(contentFor, c)}
+            onClose={() => setContentFor(null)}
+          />
+        )}
+        {same && !multi && l.type === 'value' && (
+          <ValueProperties l={l} set={set} col={col} computed={computed} />
+        )}
+        {same && l.type === 'group' && <GroupProperties l={l as GroupLayer} set={set} col={col} />}
 
-      {layers.every((x) => x.type !== 'value') && (
-        <DrawnProperties l={l} set={set} col={col} multi={multi} part="appearance" />
-      )}
-      {!multi && l.type !== 'value' && <SnapProperties l={l} set={set} />}
+        {layers.every((x) => x.type !== 'value') && (
+          <DrawnProperties l={l} set={set} col={col} multi={multi} part="appearance" />
+        )}
+        {!multi && l.type !== 'value' && <SnapProperties l={l} set={set} />}
+      </Essentials>
     </InheritContext.Provider>
   )
 }
@@ -2413,7 +2422,7 @@ function GridProperties({
     l.cell === 'square' || l.cell === 'circle' || l.cell === 'diamond' || l.cell === 'path'
   return (
     <>
-      <Section scope="grid">
+      <Section scope="grid" title={t('editor.gridSection')}>
         <P id="cell">
           <SelectField<GridCell>
             label={t('prop.cell')}

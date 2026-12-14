@@ -5,7 +5,13 @@ const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
 const dialog = () => win.locator('[role="dialog"]').last()
 // scelta delle immagini dal campo ritratto
-await win.locator('.card-form .pick-btn').first().click()
+// il pulsante delle immagini (il primo .pick-btn ora è quello del pannello di scrittura)
+await win
+  .locator(
+    `.card-form .pick-btn:is([title="${T['assetPicker.open']}"], [data-tip="${T['assetPicker.open']}"])`
+  )
+  .first()
+  .click()
 await win.waitForTimeout(1200)
 await shotEl(win, `${lang}/scegli-immagine`, dialog(), 24)
 // importa icone

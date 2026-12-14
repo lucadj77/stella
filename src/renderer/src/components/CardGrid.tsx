@@ -16,6 +16,8 @@ interface Props {
   onSelect(index: number, e: React.MouseEvent): void
   /** Carte dentro il rettangolo tracciato trascinando sullo sfondo, nell'ordine della vista */
   onSelectArea?(indexes: number[]): void
+  /** Menu della carta: dal pulsante ⋯ che compare sulla carta o col tasto destro */
+  onMenu?(index: number, e: React.MouseEvent): void
   /**
    * Trascinando una carta (con le altre selezionate, se fa parte della selezione): vanno davanti
    * alla carta `before`, o in fondo se è il numero delle carte
@@ -51,6 +53,7 @@ function CardGrid({
   selection,
   onSelect,
   onSelectArea,
+  onMenu,
   onMove,
   scale,
   order,
@@ -216,6 +219,7 @@ function CardGrid({
               containIntrinsicSize: `auto ${Math.round(c.template.width * scale + 12)}px auto ${Math.round(c.template.height * scale + 36)}px`
             }}
             onClick={(e) => onSelect(i, e)}
+            onContextMenu={onMenu && ((e) => onMenu(i, e))}
             draggable={!!onMove}
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = 'move'
@@ -250,6 +254,21 @@ function CardGrid({
                 className="card-placeholder"
                 style={{ width: c.template.width * scale, height: c.template.height * scale }}
               />
+            )}
+            {onMenu && (
+              // dentro il pulsante della carta: uno span, non un altro pulsante
+              <span
+                className="card-more"
+                role="button"
+                aria-label={t('app.more')}
+                title={t('app.more')}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onMenu(i, e)
+                }}
+              >
+                ⋯
+              </span>
             )}
             <span className="card-caption" title={`${i + 1}`}>
               {marked?.has(i) && <span className="compare-dot" title={t('compare.changedCard')} />}

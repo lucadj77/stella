@@ -23,13 +23,8 @@ import {
   type TourState
 } from './components/tourSteps'
 import VideoButton from './components/VideoButton'
-import { useCurrentVideos, useScreenVideos } from './videoScreen'
+import { useCurrentVideos } from './videoScreen'
 import BackupDialog from './components/BackupDialog'
-import type { StatsFilter } from './components/StatsPanel'
-import ColorsMenu from './components/ColorsMenu'
-import { fieldValues, templateValue } from '../../shared/model/stats'
-import { colorKeys, keyColor, keyOf, type ColorKey } from '../../shared/model/setColors'
-import SplitImageDialog from './components/SplitImageDialog'
 import GoogleSheetsDialog, { type SheetImport } from './components/GoogleSheetsDialog'
 import TrashDialog from './components/TrashDialog'
 import ManageDialog from './manage/ManageDialog'
@@ -54,9 +49,7 @@ import {
   type SavedGeneration,
   type SetGenerator
 } from '../../shared/model/generate'
-import { randomSeed, setUsesRandom } from '../../shared/model/random'
 import { cardFingerprints, changedCards } from '../../shared/model/compare'
-import LegibilityDialog from './components/LegibilityDialog'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   DeletedItem,
@@ -70,16 +63,7 @@ import type {
 import { isValidNoteName } from '../../shared/project'
 import { messageFromError, msg, type Message } from '../../shared/messages'
 import {
-  bindCard,
-  bindRow,
-  computedValues,
-  rowToCard,
-  type BoundCard
-} from '../../shared/model/bind'
-import { systemOfSet, type ProjectMeta } from '../../shared/model/system'
-import {
   baseOf,
-  cardTemplate,
   descendantsOf,
   detach,
   isVariant,
@@ -89,43 +73,13 @@ import {
   reorderVariants,
   resolveTemplates,
   syncDerived,
-  TEMPLATE_COLUMN,
   variantFamily,
   variantsOf
 } from '../../shared/model/inherit'
 import VariantsDialog from './components/VariantsDialog'
-import type { GroupLayer, Layer, Side, Template } from '../../shared/model/template'
-import { hasNoBack, kindOf } from '../../shared/model/template'
-import { copyName as freeCopyName, countCards } from '../../shared/model/overview'
-import { KindIcon } from './export/exportIcons'
-import type { Bounds } from '../../shared/model/edit'
-import {
-  addColumn,
-  booleanColumns,
-  listColumns,
-  duplicateRows,
-  insertRow,
-  isValidSheetName,
-  moveRows,
-  newSheet,
-  removeRows,
-  applyOrder,
-  setColumns,
-  defaultHiddenColumns,
-  viewRows,
-  writeCells,
-  NO_VIEW,
-  type RowView
-} from '../../shared/model/sheet'
-import {
-  copyRows,
-  lostColumns,
-  parseCopiedRows,
-  pasteRows,
-  rowsToTsv,
-  ROWS_MIME,
-  type CopiedRows
-} from '../../shared/model/rowClipboard'
+import type { Side, Template } from '../../shared/model/template'
+import { copyName as freeCopyName } from '../../shared/model/overview'
+import { addColumn, isValidSheetName, newSheet } from '../../shared/model/sheet'
 import {
   renameInDefinitions,
   renameInSheet,
@@ -133,8 +87,6 @@ import {
   type RefKind,
   type RenameKind
 } from '../../shared/model/rename'
-import { hitTest, toLocal, worldBounds } from '../../shared/model/geometry'
-import { arrangeGroup } from '../../shared/model/arrange'
 import {
   denormalizeTemplate,
   isValidTemplateName,
@@ -142,8 +94,6 @@ import {
   normalizeTemplate,
   walkLayers
 } from '../../shared/model/normalize'
-import DataTable from './components/DataTable'
-import Segmented from './components/Segmented'
 import Resizer from './components/Resizer'
 import {
   useClosedSections,
@@ -153,7 +103,6 @@ import {
   usePanelSide,
   usePanelWidth
 } from './components/usePanelWidth'
-import PanelSideButton from './components/PanelSideButton'
 import { useDragReorder } from './components/useDragReorder'
 import {
   alphabetical,
@@ -180,23 +129,15 @@ import {
   TablesIcon
 } from './components/icons'
 import TemplateEditor from './editor/TemplateEditor'
-import { Dialog, NewTemplateDialog, type NewTemplate } from './editor/dialogs'
+import { NewTemplateDialog, type NewTemplate } from './editor/dialogs'
 import { KIND_CORNER } from '../../shared/model/kinds'
-import { applyDie, dieOf, dieSheet, dieStarterLayers } from '../../shared/model/dice'
+import { applyDie, dieSheet, dieStarterLayers } from '../../shared/model/dice'
 import { starterLayers } from '../../shared/model/starters'
-import CardGrid from './components/CardGrid'
-import CardForm from './components/CardForm'
-import WritingPanel from './components/WritingPanel'
 import { EditVariableContext, SaveVariableContext } from './components/writing'
-import ColumnsMenu from './components/ColumnsMenu'
 import { askChoice, askConfirm, confirmKey, showNotice } from './components/confirm'
 import ErrorBoundary from './components/ErrorBoundary'
 import FirstSteps from './components/FirstSteps'
-import { kindWords } from './i18n/kinds'
-import HelpTip from './components/HelpTip'
-import InlineEditor, { type InlineEdit } from './components/InlineEditor'
-import ValueInfo from './components/ValueInfo'
-import { AddColumnDialog, DuplicateDialog, NewSetDialog } from './components/setDialogs'
+import { DuplicateDialog, NewComponentDialog } from './components/setDialogs'
 import DataCheckDialog from './components/DataCheckDialog'
 import ImportSheetDialog from './components/ImportSheetDialog'
 import { renameSet } from '../../shared/model/renameSet'
@@ -222,7 +163,6 @@ import {
   type FindScope
 } from '../../shared/model/projectFind'
 import ProjectFindDialog from './components/ProjectFindDialog'
-import CardSvg from './render/CardSvg'
 import {
   AssetsContext,
   LocalizationContext,
@@ -235,8 +175,7 @@ import {
   assetUrl,
   onAssetsUpdate,
   publishAssetsUpdate,
-  SourcesContext,
-  useBindContext
+  SourcesContext
 } from './render/assets'
 import { imageSize } from './render/imageSize'
 import { resolveAsset } from '../../shared/model/assets'
@@ -295,6 +234,7 @@ import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
 import Sidebar from './shell/Sidebar'
 import TopBar from './shell/TopBar'
+import { ComponentHeader } from './shell/ComponentHeader'
 import type { Area } from './navigation/navigation'
 import { installLongPress } from './shell/longPress'
 import { useWidthClass } from './shell/useWidthClass'
@@ -305,15 +245,9 @@ import CommandSearch from './components/CommandSearch'
 import type { EditorChange } from './editor/TemplateEditor'
 import { LENGTH_UNITS, type LengthUnit } from '../../shared/model/units'
 import type { AgentLock, Theme } from '../../shared/api'
-import VisionFilters from './components/VisionFilters'
-import { VISIONS, type Vision } from '../../shared/vision'
-
-/** La visione dei colori scelta, che resta passando da un set all'altro finché l'app è aperta */
-let lastVision: Vision | null = null
+import SetView from './set/SetView'
 
 // finestre usate di rado: si caricano la prima volta che si aprono (la versione web parte prima)
-const GenerateDialog = lazy(() => import('./components/GenerateDialog'))
-const StatsPanel = lazy(() => import('./components/StatsPanel'))
 const ExportDialog = lazy(() => import('./export/ExportDialog'))
 
 /** Errori di apertura per cui si propone di ripristinare il file di progetto o un backup */
@@ -393,97 +327,6 @@ function loadUiZoom(): number {
   }
 }
 
-type View = 'table' | 'grid'
-
-/** Azioni sui componenti selezionati nella vista a griglia, per la tastiera e gli appunti */
-interface GridCommands {
-  /** C'è almeno un componente selezionato */
-  selected: boolean
-  /** Foglio in sola lettura: si può solo copiare */
-  readOnly: boolean
-  remove(cut?: boolean): Promise<void>
-  duplicate(): void
-  copy(): CopiedRows
-  paste(rows: CopiedRows): Promise<void>
-}
-
-/**
- * Ultimi componenti copiati: se gli appunti non tengono il tipo di Stella (alcuni sistemi lo
- * perdono), il testo uguale a quello copiato basta per riconoscerli
- */
-let lastCopied: { text: string; rows: CopiedRows } | null = null
-
-/** Tastiera e appunti della vista a griglia: montato solo in quella vista */
-function GridShortcuts(props: GridCommands): null {
-  const latest = useRef(props)
-  useEffect(() => {
-    latest.current = props
-  })
-  // Canc elimina i componenti selezionati, ⌘D li duplica, ⌘X ⌘C ⌘V li
-  // tagliano, copiano e incollano (anche in un altro set)
-  useEffect(() => {
-    const busy = (e: Event): boolean => {
-      const target = e.target instanceof HTMLElement ? e.target : null
-      return (
-        !!target?.closest('input, textarea, select, [contenteditable], [role="dialog"]') ||
-        !!document.querySelector('[role="dialog"]')
-      )
-    }
-    const onKey = (e: KeyboardEvent): void => {
-      const g = latest.current
-      if (e.defaultPrevented || e.altKey || busy(e)) return
-      const mod = e.metaKey || e.ctrlKey
-      if (g.readOnly) return
-      if (!mod && (e.key === 'Delete' || e.key === 'Backspace') && g.selected) {
-        e.preventDefault()
-        void g.remove()
-      } else if (mod && !e.shiftKey && e.key.toLowerCase() === 'd' && g.selected) {
-        e.preventDefault()
-        g.duplicate()
-      }
-    }
-    const onClipboard = (e: ClipboardEvent): void => {
-      const g = latest.current
-      if (busy(e)) return
-      if (e.type === 'paste') {
-        if (g.readOnly) return
-        const data = e.clipboardData
-        const rows =
-          parseCopiedRows(data?.getData(ROWS_MIME) ?? '') ??
-          (lastCopied && data?.getData('text/plain') === lastCopied.text ? lastCopied.rows : null)
-        if (!rows) return
-        e.preventDefault()
-        void g.paste(rows)
-        return
-      }
-      // con del testo selezionato nella pagina vale la copia normale
-      if (!g.selected || window.getSelection()?.toString()) return
-      const rows = g.copy()
-      const text = rowsToTsv(rows)
-      lastCopied = { text, rows }
-      e.clipboardData?.setData('text/plain', text)
-      e.clipboardData?.setData(ROWS_MIME, JSON.stringify(rows))
-      e.preventDefault()
-      if (e.type === 'cut' && !g.readOnly) void g.remove(true)
-    }
-    window.addEventListener('keydown', onKey)
-    document.addEventListener('copy', onClipboard)
-    document.addEventListener('cut', onClipboard)
-    document.addEventListener('paste', onClipboard)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.removeEventListener('copy', onClipboard)
-      document.removeEventListener('cut', onClipboard)
-      document.removeEventListener('paste', onClipboard)
-    }
-  }, [])
-  return null
-}
-/** Una riga già legata, con la sua posizione nel foglio */
-interface BoundRow {
-  index: number
-  card: BoundCard
-}
 /** Stato dei dati per annulla/ripristina */
 /** Stato del progetto per ⌘Z: vedi history.ts */
 type DataSnapshot = HistoryEntry
@@ -621,6 +464,7 @@ function App(): React.JSX.Element {
     managing,
     setManaging,
     area,
+    owner,
     setArea,
     go
   } = useNavigation<ManageTab>()
@@ -2888,14 +2732,23 @@ function App(): React.JSX.Element {
     return () => clearTimeout(timer)
   }, [project, anyDirty, dirty, dirtySheets, trashedSheets, trashedTemplates, fileDirty])
 
-  const createSet = (name: string, template: string, sheetName: string | null): void => {
+  /**
+   * Crea un componente: il set e, con `fresh`, il template nuovo che usa. Con un template nuovo
+   * si apre la scheda Template, da disegnare; con uno che c'è già le carte
+   */
+  const createSet = (
+    name: string,
+    template: string,
+    sheetName: string | null,
+    fresh?: Template
+  ): void => {
     if (!project || (!sheetName && dataLocked())) return
     if (project.file.dataFile.toLowerCase().endsWith('.csv')) {
       setError({ key: 'save.csvOneSheet' })
       setCreatingSet(false)
       return
     }
-    const tpl = project.templates.find((x) => x.name === template) ?? null
+    const tpl = fresh ?? project.templates.find((x) => x.name === template) ?? null
     // un foglio non collegato si riprende dal file con le sue righe; si rilegge al salvataggio
     // un foglio già usato da un altro set si condivide: stessi dati, template diverso
     const data: Sheet = sheetName
@@ -2913,11 +2766,15 @@ function App(): React.JSX.Element {
       ...project,
       file: { ...project.file, sets: [...project.file.sets, def] },
       sets: [...project.sets, { ...def, data }],
+      ...(fresh ? { templates: [...project.templates, fresh] } : {}),
       unusedSheets: project.unusedSheets.filter((x) => x !== data.name)
     })
     if (!sheetName) setDirtySheets((d) => new Set(d).add(data.name))
+    if (fresh) setDirty((d) => new Set(d).add(fresh.name))
     setFileDirty(true)
     setSelected({ kind: 'set', index: project.sets.length })
+    // dal set alla sua scheda Template: il componente resta quello nuovo
+    if (fresh) setSelected({ kind: 'template', name: fresh.name })
     setCreatingSet(false)
   }
 
@@ -3436,7 +3293,8 @@ function App(): React.JSX.Element {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const createTemplate = ({
+  /** Il template nuovo scelto in una finestra, con sfondo, forma e disposizione di partenza */
+  const buildTemplate = ({
     name,
     width,
     height,
@@ -3444,7 +3302,7 @@ function App(): React.JSX.Element {
     shape,
     die,
     starter
-  }: NewTemplate): void => {
+  }: NewTemplate): Template => {
     // la pedina è una figura su fondo trasparente, con il retro specchiato dal fronte: niente
     // sfondi e niente abbondanza, il bordo è la figura stessa
     const standee = kind === 'standee'
@@ -3521,9 +3379,13 @@ function App(): React.JSX.Element {
               ]
             }
           : plain
+    return tpl
+  }
+  const createTemplate = (choice: NewTemplate): void => {
+    const tpl = buildTemplate(choice)
     setProject((p) => p && { ...p, templates: [...p.templates, tpl] })
-    setDirty((d) => new Set(d).add(name))
-    setSelected({ kind: 'template', name })
+    setDirty((d) => new Set(d).add(tpl.name))
+    setSelected({ kind: 'template', name: tpl.name })
     setCreating(false)
   }
 
@@ -3532,6 +3394,28 @@ function App(): React.JSX.Element {
     selected.kind === 'template'
       ? project?.templates.find((x) => x.name === selected.name)
       : undefined
+  // il componente aperto: un set, oppure il set da cui si è passati alla scheda Template. Un
+  // template aperto da solo (Gestisci, ricerca, barra laterale) non ha componente
+  const componentSet =
+    current ??
+    (editing && owner !== null && project?.sets[owner]?.template === editing.name
+      ? project.sets[owner]
+      : null)
+  const componentTemplate = current
+    ? project?.templates.find((x) => x.name === current.template)
+    : editing
+  /** Apre la scheda Template del componente: la carta in anteprima è del suo set */
+  const openComponentTemplate = (set: LoadedSet, name: string): void => {
+    const sel: Selected = { kind: 'template', name }
+    const remembered = editorDataFor(project?.folder, name)
+    setEditPreview(
+      remembered?.set === set.name || !set.data?.rows.length
+        ? null
+        : { for: sel, set: set.name, row: 0 }
+    )
+    setSelected(sel)
+  }
+
   // i set del template, più quello da cui si è aperto se la carta usa un template suo
   const fromSet = editPreview?.for === selected ? editPreview : null
   const editorSets = editing
@@ -3737,8 +3621,8 @@ function App(): React.JSX.Element {
   }
   // sezioni della barra laterale, per la versione ridotta a icone
   const sidebarSections: [string, React.ReactNode, string][] = [
-    ['sets', <SetsIcon key="sets" />, t('sidebar.sets')],
-    ['templates', <TemplateIcon key="templates" />, t('sidebar.templates')],
+    ['sets', <SetsIcon key="sets" />, t('sidebar.components')],
+    ['templates', <TemplateIcon key="templates" />, t('sidebar.otherTemplates')],
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
     ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
@@ -4042,6 +3926,8 @@ function App(): React.JSX.Element {
     newNote: () => void newNote(),
     newTable: () => void newTable(),
     compareGames: () => setGamesCompare(true),
+    recordTts: window.api.isWeb ? null : () => setPlaytestDialog(true),
+    pasteReplies: () => setPasteReplies(true),
     manage: () => openManage(),
     exportAll: () => openExport()
   }
@@ -4052,6 +3938,7 @@ function App(): React.JSX.Element {
         lengthUnit={lengthUnit}
         project={project}
         selected={selected}
+        activeComponent={componentSet ? project.sets.indexOf(componentSet) : null}
         setSelected={setSelected}
         viewingPlaytest={viewingPlaytest}
         setViewingPlaytest={setViewingPlaytest}
@@ -4120,6 +4007,23 @@ function App(): React.JSX.Element {
     { label: t('findAll.menu'), title: t('findAll.menuHint'), onClick: () => setFindingAll(true) },
     { label: t('app.languages'), title: t('tip.languages'), onClick: () => setLanguagesOpen(true) },
     { label: t('app.aiTools'), title: t('tip.aiTools'), onClick: () => setAiTools(true) },
+    { heading: t('projectMenu.file') },
+    // nel browser le cartelle si gestiscono dal sistema
+    ...(window.api.isWeb
+      ? []
+      : ([
+          {
+            label: t('relocate.copyMenu'),
+            title: t('relocate.copyHint'),
+            onClick: () => void relocate('copy')
+          },
+          {
+            label: t('relocate.moveMenu'),
+            title: t('relocate.moveHint'),
+            onClick: () => void relocate('move')
+          }
+        ] as MenuItem[])),
+    { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject },
     { heading: t('projectMenu.data') },
     {
       label: t('app.googleSheets'),
@@ -4163,24 +4067,7 @@ function App(): React.JSX.Element {
       label: t('projectZip.importMenu'),
       title: t('projectZip.importHint'),
       onClick: () => void chooseZip()
-    },
-    { heading: t('projectMenu.file') },
-    // nel browser le cartelle si gestiscono dal sistema
-    ...(window.api.isWeb
-      ? []
-      : ([
-          {
-            label: t('relocate.copyMenu'),
-            title: t('relocate.copyHint'),
-            onClick: () => void relocate('copy')
-          },
-          {
-            label: t('relocate.moveMenu'),
-            title: t('relocate.moveHint'),
-            onClick: () => void relocate('move')
-          }
-        ] as MenuItem[])),
-    { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject }
+    }
   ]
 
   // menu dell'app desktop: le stesse voci della barra, con le scorciatoie accanto
@@ -4720,6 +4607,10 @@ function App(): React.JSX.Element {
                                   setHelp(false)
                                   setTouring(project ? 'project' : 'welcome')
                                 }}
+                                onAiTools={() => {
+                                  setHelp(false)
+                                  setAiTools(true)
+                                }}
                                 start={
                                   !project ||
                                   !project.sets.some((s) => (s.data?.rows.length ?? 0) > 0)
@@ -4758,11 +4649,6 @@ function App(): React.JSX.Element {
                                 onSave={() => void saveAll()}
                                 onExport={() => openExport()}
                                 exportMenu={exportMenu}
-                                recording={playtest.recording}
-                                onPlaytestTts={() => setPlaytestDialog(true)}
-                                onOpenTable={() => openTable(null)}
-                                onCompareGames={() => setGamesCompare(true)}
-                                onPasteReplies={() => setPasteReplies(true)}
                                 projectMenu={projectMenu}
                                 onHelp={() => setHelp(true)}
                                 video={<ScreenVideoButton />}
@@ -4820,7 +4706,6 @@ function App(): React.JSX.Element {
                                 key={project.folder}
                                 project={project}
                                 exported={exportedIn === project.folder}
-                                onNewTemplate={() => setCreating(true)}
                                 onNewSet={() => setCreatingSet(true)}
                                 onOpenSet={() => setSelected({ kind: 'set', index: 0 })}
                                 onExport={openExport}
@@ -4856,7 +4741,11 @@ function App(): React.JSX.Element {
                                       actions={homeActions}
                                     />
                                   ) : area === 'playtest' ? (
-                                    <PlaytestHome project={project} actions={homeActions} />
+                                    <PlaytestHome
+                                      project={project}
+                                      actions={homeActions}
+                                      recording={playtest.recording}
+                                    />
                                   ) : area === 'documents' &&
                                     !project.documents?.some((d) => d.name === openDocument) ? (
                                     <DocumentsHome project={project} actions={homeActions} />
@@ -4890,103 +4779,138 @@ function App(): React.JSX.Element {
                                       onDelete={() => void deleteDocument(openDocument)}
                                       onDuplicate={() => void duplicateDocument(openDocument)}
                                     />
-                                  ) : editing ? (
-                                    <TemplateEditor
-                                      key={`${editing.name}:${editorRev}`}
-                                      template={editing}
-                                      sets={editorSets}
-                                      initialPreview={editorPreview}
-                                      onPreviewChange={(p) =>
-                                        rememberEditorData(
-                                          project.folder,
-                                          editing.name,
-                                          p && editorSets[p.set]
-                                            ? { set: editorSets[p.set].name, row: p.row }
-                                            : null
-                                        )
-                                      }
-                                      projectName={project.file}
-                                      onChange={updateTemplate}
-                                      base={baseOf(project.templates, editing)}
-                                      onOpen={(name) => setSelected({ kind: 'template', name })}
-                                      onDetach={() => detachTemplate(editing.name)}
-                                      variants={variantFamily(project.templates, editing).map(
-                                        (x) => x.name
-                                      )}
-                                      onVariants={() => {
-                                        const fam = variantFamily(project.templates, editing)
-                                        if (fam.length) setVariantsFor(fam[0].name)
-                                      }}
-                                      menu={templateMenu(editing.name)}
-                                      restore={editorRestore}
-                                      onRestored={clearEditorRestore}
-                                      onOpenSet={(i, row) => {
-                                        const index = project.sets.indexOf(editorSets[i])
-                                        if (index < 0) return
-                                        const sel: Selected = { kind: 'set', index }
-                                        setOpenRow(row === undefined ? null : { for: sel, row })
-                                        setSelected(sel)
-                                      }}
-                                    />
-                                  ) : current ? (
-                                    <SetView
-                                      key={project.sets.indexOf(current)}
-                                      set={current}
-                                      sets={project.sets}
-                                      initialRow={
-                                        openRow?.for === selected ? openRow.row : undefined
-                                      }
-                                      projectName={project.file}
-                                      readOnly={readOnlyData}
-                                      templates={project.templates}
-                                      onChange={(sheet, key) =>
-                                        updateSheet(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          sheet,
-                                          key
-                                        )
-                                      }
-                                      onEditTemplate={(name, row) => {
-                                        const sel: Selected = { kind: 'template', name }
-                                        setEditPreview(
-                                          row === undefined || row < 0
-                                            ? null
-                                            : { for: sel, set: current.name, row }
-                                        )
-                                        setSelected(sel)
-                                      }}
-                                      menu={setMenu(selected.kind === 'set' ? selected.index : 0)}
-
-                                      onChangeTemplate={(name) =>
-                                        setTemplate(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          name
-                                        )
-                                      }
-                                      onChangeRandom={(seed, generated) =>
-                                        changeRandom(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          seed,
-                                          generated
-                                        )
-                                      }
-                                      onChangeColumns={(view) =>
-                                        setColumnsView(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          view
-                                        )
-                                      }
-                                      compare={
-                                        compareBase && changed
-                                          ? {
-                                              label: compareBase.label,
-                                              rows: changed[current.name] ?? []
+                                  ) : editing || current ? (
+                                    <div className="component-view">
+                                      <ComponentHeader
+                                        set={componentSet}
+                                        template={componentTemplate}
+                                        sets={project.sets}
+                                        tab={editing ? 'template' : 'items'}
+                                        unit={lengthUnit}
+                                        onTab={(tab) => {
+                                          if (!componentSet) return
+                                          if (tab === 'items')
+                                            setSelected({
+                                              kind: 'set',
+                                              index: project.sets.indexOf(componentSet)
+                                            })
+                                          else if (componentTemplate)
+                                            openComponentTemplate(
+                                              componentSet,
+                                              componentTemplate.name
+                                            )
+                                        }}
+                                        onOpenSet={(index) => setSelected({ kind: 'set', index })}
+                                        menu={
+                                          componentSet
+                                            ? setMenu(project.sets.indexOf(componentSet))
+                                            : undefined
+                                        }
+                                      />
+                                      <div className="component-body">
+                                        {editing ? (
+                                          <TemplateEditor
+                                            key={`${editing.name}:${editorRev}`}
+                                            template={editing}
+                                            sets={editorSets}
+                                            initialPreview={editorPreview}
+                                            onPreviewChange={(p) =>
+                                              rememberEditorData(
+                                                project.folder,
+                                                editing.name,
+                                                p && editorSets[p.set]
+                                                  ? { set: editorSets[p.set].name, row: p.row }
+                                                  : null
+                                              )
                                             }
-                                          : null
-                                      }
-                                      onCompare={() => setComparing(true)}
-                                      onEndCompare={() => setCompareBase(null)}
-                                    />
+                                            projectName={project.file}
+                                            onChange={updateTemplate}
+                                            base={baseOf(project.templates, editing)}
+                                            onOpen={(name) =>
+                                              setSelected({ kind: 'template', name })
+                                            }
+                                            onDetach={() => detachTemplate(editing.name)}
+                                            variants={variantFamily(project.templates, editing).map(
+                                              (x) => x.name
+                                            )}
+                                            onVariants={() => {
+                                              const fam = variantFamily(project.templates, editing)
+                                              if (fam.length) setVariantsFor(fam[0].name)
+                                            }}
+                                            menu={templateMenu(editing.name)}
+                                            restore={editorRestore}
+                                            onRestored={clearEditorRestore}
+                                            onOpenSet={(i, row) => {
+                                              const index = project.sets.indexOf(editorSets[i])
+                                              if (index < 0) return
+                                              const sel: Selected = { kind: 'set', index }
+                                              setOpenRow(
+                                                row === undefined ? null : { for: sel, row }
+                                              )
+                                              setSelected(sel)
+                                            }}
+                                          />
+                                        ) : current ? (
+                                          <SetView
+                                            key={project.sets.indexOf(current)}
+                                            set={current}
+                                            sets={project.sets}
+                                            initialRow={
+                                              openRow?.for === selected ? openRow.row : undefined
+                                            }
+                                            projectName={project.file}
+                                            readOnly={readOnlyData}
+                                            templates={project.templates}
+                                            onChange={(sheet, key) =>
+                                              updateSheet(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                sheet,
+                                                key
+                                              )
+                                            }
+                                            onEditTemplate={(name, row) => {
+                                              const sel: Selected = { kind: 'template', name }
+                                              setEditPreview(
+                                                row === undefined || row < 0
+                                                  ? null
+                                                  : { for: sel, set: current.name, row }
+                                              )
+                                              setSelected(sel)
+                                            }}
+
+                                            onChangeTemplate={(name) =>
+                                              setTemplate(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                name
+                                              )
+                                            }
+                                            onChangeRandom={(seed, generated) =>
+                                              changeRandom(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                seed,
+                                                generated
+                                              )
+                                            }
+                                            onChangeColumns={(view) =>
+                                              setColumnsView(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                view
+                                              )
+                                            }
+                                            compare={
+                                              compareBase && changed
+                                                ? {
+                                                    label: compareBase.label,
+                                                    rows: changed[current.name] ?? []
+                                                  }
+                                                : null
+                                            }
+                                            onCompare={() => setComparing(true)}
+                                            onEndCompare={() => setCompareBase(null)}
+                                          />
+                                        ) : null}
+                                      </div>
+                                    </div>
                                   ) : (
                                     <section className="content">
                                       {!project.sets.length && (
@@ -5283,7 +5207,7 @@ function App(): React.JSX.Element {
                               />
                             )}
                             {creatingSet && project && (
-                              <NewSetDialog
+                              <NewComponentDialog
                                 templates={project.templates}
                                 existing={[
                                   ...project.sets.map((x) => x.name),
@@ -5305,7 +5229,16 @@ function App(): React.JSX.Element {
                                     )
                                   ).values()
                                 ]}
-                                onCreate={createSet}
+                                onCreate={(name, choice, sheet) =>
+                                  'fresh' in choice
+                                    ? createSet(
+                                        name,
+                                        choice.fresh.name,
+                                        null,
+                                        buildTemplate(choice.fresh)
+                                      )
+                                    : createSet(name, choice.existing, sheet)
+                                }
                                 onClose={() => setCreatingSet(false)}
                               />
                             )}
@@ -5537,1313 +5470,6 @@ function App(): React.JSX.Element {
   )
 }
 
-function SetView({
-  set,
-  sets,
-  projectName,
-  readOnly,
-  templates,
-  onChange,
-  onEditTemplate,
-  menu,
-  onChangeTemplate,
-  onChangeRandom,
-  onChangeColumns,
-  compare,
-  onCompare,
-  onEndCompare,
-  initialRow
-}: {
-  set: LoadedSet
-  /** Carta da selezionare all'apertura (dall'editor del template), invece della prima */
-  initialRow?: number
-  /** Tutti i set del progetto: le statistiche possono mescolarne più d'uno in un mazzo */
-  sets: LoadedSet[]
-  /** Nome, autore e versione del progetto, per {project.name} e simili */
-  projectName: ProjectMeta
-  /** File dati in sola lettura: le modifiche ai dati non passano */
-  readOnly: boolean
-  templates: Template[]
-  onChange(sheet: Sheet, key?: string): void
-  /** Assegna al set un altro template */
-  onChangeTemplate(name: string): void
-  /** Nuovo seme dei numeri a caso; con `generated` le carte appena scritte da Genera */
-  onChangeRandom(
-    seed: number | undefined,
-    generated?: {
-      sheet: Sheet
-      generator?: SetGenerator | null
-      generations?: SavedGeneration[]
-    }
-  ): void
-  /** Colonne nascoste, livelli calcolati mostrati, colori della tabella */
-  onChangeColumns(
-    view: Pick<
-      SetDefinition,
-      'hiddenColumns' | 'showComputed' | 'pinnedProperties' | 'colors' | 'generations'
-    >
-  ): void
-  /** Apre nell'editor un template: quello del set o quello di una carta */
-  /** row: la carta da mostrare nell'editor */
-  onEditTemplate(name: string, row?: number): void
-  /** Duplica ed elimina il set */
-  /** Rinomina, duplica, elimina: il menu ⋯ accanto al nome */
-  menu: MenuItem[]
-  /** Confronto attivo: con che cosa e quali righe sono nuove o cambiate */
-  compare: { label: string; rows: number[] } | null
-  onCompare(): void
-  onEndCompare(): void
-}): React.JSX.Element {
-  const { t, lang } = useI18n()
-  const comma = lang !== 'en'
-  const [selection, setSelection] = useState<number[]>(() =>
-    initialRow !== undefined && initialRow < (set.data?.rows.length ?? 0) ? [initialRow] : [0]
-  )
-  const [chosenSide, setSide] = useState<Side>('front')
-  /** Il set usa numeri a caso: si può rigenerare con un altro seme */
-  const random = useMemo(() => setUsesRandom(set, templates), [set, templates])
-  const [addingColumn, setAddingColumn] = useState(false)
-  const [generating, setGenerating] = useState(false)
-  const [showStats, setShowStatsState] = useState(() => {
-    try {
-      return localStorage.getItem('stats.open') === '1'
-    } catch {
-      return false
-    }
-  })
-  const setShowStats = (open: boolean): void => {
-    setShowStatsState(open)
-    try {
-      localStorage.setItem('stats.open', open ? '1' : '0')
-    } catch {
-      // preferenza non essenziale
-    }
-  }
-  /** Filtro scelto con un clic nelle statistiche: solo quelle carte */
-  const [statsFilter, setStatsFilter] = useState<StatsFilter | null>(null)
-  /** Anteprima per chi vede i colori in modo diverso; null quando la barra è chiusa */
-  const [vision, setVisionState] = useState<Vision | null>(lastVision)
-  const setVision = (v: Vision | null): void => {
-    lastVision = v
-    setVisionState(v)
-  }
-  const [colorsOpen, setColorsOpen] = useState(false)
-  const [colorsFocus, setColorsFocus] = useState<string | null>(null)
-  const [splitting, setSplitting] = useState(false)
-  const [checkingText, setCheckingText] = useState(false)
-  const [focus, setFocus] = useState<{ column: string; seq: number } | null>(null)
-  /** Campi del modulo con i dettagli del livello aperti: restano aperti passando di carta in carta */
-  const [details, setDetails] = useState<Set<string>>(new Set())
-  /** Livello in modifica direttamente sulla carta in anteprima */
-  const [inline, setInline] = useState<InlineEdit | null>(null)
-  /** Livello fisso o con formula su cui si è fatto doppio clic */
-  const [info, setInfo] = useState<{ layer: Layer; box: Bounds; row: number } | null>(null)
-  /** Anteprima grande in una finestra */
-  const [big, setBig] = useState(false)
-  /** Il campo di testo aperto nel pannello di scrittura, al posto della griglia */
-  const [writing, setWriting] = useState<string | null>(null)
-  /** Ultimo clic sull'anteprima, per passare al livello sotto con un altro clic */
-  const lastPick = useRef<{ x: number; y: number; row: number; column: string } | null>(null)
-  const [rowView, setRowView] = useState<RowView>(NO_VIEW)
-  const [previewWidth, setPreviewWidth] = usePanelWidth('preview.v2', 380)
-  const windowHeight = useWindowHeight()
-  const [previewSide, togglePreviewSide] = usePanelSide('preview', 'right')
-  // dimensione delle miniature: pixel per millimetro
-  const [thumb, setThumb] = usePanelWidth('thumbScale', 2.6)
-  const contentRef = useRef<HTMLElement>(null)
-  const thumbRef = useRef(thumb)
-  useEffect(() => {
-    thumbRef.current = thumb
-  }, [thumb])
-  useEffect(() => {
-    const el = contentRef.current
-    if (!el) return
-    // Cmd/Ctrl + rotella o pizzico sul trackpad ingrandiscono le miniature
-    const onWheel = (e: WheelEvent): void => {
-      if (!e.ctrlKey && !e.metaKey) return
-      e.preventDefault()
-      const d = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 50)
-      setThumb(clampThumb(thumbRef.current * Math.exp(-d * 0.004)))
-    }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  })
-  // ogni set si apre nella griglia; la tabella si sceglie quando serve
-  const [view, setView] = useState<View>('grid')
-  useScreenVideos('set')
-
-  const template = templates.find((tpl) => tpl.name === set.template) ?? null
-  // i filtri valgono per le carte di questo set: griglia, anteprima e carta grande
-  useEffect(() => {
-    if (!vision || vision === 'normal' || !template) return
-    document.body.dataset.vision = vision
-    return () => {
-      delete document.body.dataset.vision
-    }
-  }, [vision, template])
-  // le facce di dado hanno solo il fronte
-  const frontOnly = hasNoBack(template)
-  const side: Side = frontOnly ? 'front' : chosenSide
-  const bindCtx = useBindContext()
-  const sheetSystem = useMemo(() => systemOfSet(projectName, set), [projectName, set])
-  const headers = set.data?.headers
-  /**
-   * Carte già legate, per riga: scrivendo in un campo cambia una riga sola, e le altre tengono
-   * la stessa carta (e la griglia non le ridisegna). Si riparte da zero quando cambia ciò che
-   * vale per tutte le righe, compresi il numero di righe e di copie del set.
-   */
-  const boundCache = useMemo(
-    () => new WeakMap<string[], BoundRow>(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      template,
-      templates,
-      headers,
-      bindCtx,
-      projectName,
-      set.name,
-      sheetSystem.rows,
-      sheetSystem.cards
-    ]
-  )
-  const cards = useMemo<BoundCard[]>(() => {
-    if (!template || !set.data) return []
-    const { headers, rows } = set.data
-    // il d4 legge anche le righe vicine: lì ogni riga si rilega sempre
-    const cache = dieOf(template) === 'd4' ? new WeakMap<string[], BoundRow>() : boundCache
-    return rows.map((row, i) => {
-      const hit = cache.get(row)
-      if (hit && hit.index === i) return hit.card
-      const card = bindRow(headers, row, template, templates, {
-        ...bindCtx,
-        system: { ...sheetSystem, number: i + 1 }
-      })
-      cache.set(row, { index: i, card })
-      return card
-    })
-  }, [template, templates, set.data, sheetSystem, bindCtx, boundCache])
-  /** Template di ogni carta: quello del set o quello della colonna template */
-  const rowTemplates = useMemo(
-    () =>
-      template && set.data
-        ? set.data.rows.map((r) => cardTemplate(set.data!.headers, r, template, templates).template)
-        : [],
-    [template, templates, set.data]
-  )
-
-  const [onlyChanged, setOnlyChanged] = useState(false)
-  /** Righe della ricerca e del confronto: quelle che contano le statistiche */
-  const searchedRows = useMemo(() => {
-    const rows = set.data ? viewRows(set.data, rowView) : []
-    if (!compare || !onlyChanged) return rows
-    const marked = new Set(compare.rows)
-    return rows.filter((r) => marked.has(r))
-  }, [set.data, rowView, compare, onlyChanged])
-  // il filtro delle statistiche si toglie quando si cambiano i dati sotto
-  const order = useMemo(() => {
-    if (!statsFilter) return searchedRows
-    const keep = new Set(statsFilter.rows)
-    return searchedRows.filter((r) => keep.has(r))
-  }, [searchedRows, statsFilter])
-
-  // colonne mostrate: tutte quelle modificabili, tranne le nascoste; i livelli fissi e con
-  // formula solo a richiesta
-  const allColumns = useMemo(
-    () => (set.data ? setColumns(set.data, template, [...new Set(rowTemplates)]) : []),
-    [set.data, template, rowTemplates]
-  )
-  const hidden = new Set(set.hiddenColumns ?? [])
-  const pinned = new Set(set.pinnedProperties ?? [])
-  const columns = allColumns.filter(
-    (c) => !hidden.has(c.header) && (!c.computed || set.showComputed)
-  )
-  const booleans = useMemo(
-    () => (set.data ? booleanColumns(set.data, template) : new Map<string, boolean | null>()),
-    [set.data, template]
-  )
-  // colonne con l'elenco del livello: in tabella si scelgono da una tendina
-  // le varianti del template del set: si scelgono nella colonna template
-  const family = useMemo(
-    () => (template ? variantFamily(templates, template) : []),
-    [template, templates]
-  )
-  const lists = useMemo(() => {
-    if (!template) return undefined
-    const out = listColumns(template)
-    if (family.length)
-      out.set(TEMPLATE_COLUMN, {
-        type: 'text',
-        options: family.map((x) => x.name),
-        fallback: template.name
-      })
-    return out
-  }, [template, family])
-  // nel generatore: le voci degli elenchi e, per la colonna template, le varianti del template
-  // del set e poi gli altri template con le stesse misure
-  const generatorChoices = useMemo(() => {
-    if (!template) return undefined
-    const out = listColumns(template)
-    const names = [
-      ...new Set([
-        ...(family.length ? family.map((x) => x.name) : [template.name]),
-        ...templates
-          .filter((x) => x.width === template.width && x.height === template.height)
-          .map((x) => x.name)
-      ])
-    ]
-    if (names.length > 1)
-      out.set(TEMPLATE_COLUMN, { type: 'text', options: names, fallback: template.name })
-    return out
-  }, [template, family, templates])
-  // le miniature delle varianti con i dati della carta scelta
-  const variantRow = set.data?.rows[selection[0] ?? -1]
-  const variantThumbs = useMemo(
-    () =>
-      variantRow && set.data
-        ? family.map((x) => ({
-            name: x.name,
-            template: bindCard(x, rowToCard(set.data!.headers, variantRow), bindCtx).template
-          }))
-        : [],
-    [family, variantRow, set.data, bindCtx]
-  )
-  // valori dei livelli fissi e con formula, solo quando si mostrano
-  const showsComputed = columns.some((c) => c.computed)
-  const computedRows = useMemo(
-    () =>
-      template && set.data && showsComputed
-        ? set.data.rows.map((r, i) =>
-            computedValues(
-              rowTemplates[i] ?? template,
-              rowToCard(set.data!.headers, r),
-              bindCtx.variables,
-              bindCtx.numbers
-            )
-          )
-        : [],
-    [template, rowTemplates, set.data, bindCtx, showsComputed]
-  )
-  const computed = useCallback(
-    (row: number): Record<string, string> => computedRows[row] ?? {},
-    [computedRows]
-  )
-  /** Il valore del template che la carta mostra quando la cella è vuota */
-  const fallback = useCallback(
-    (row: number, column: string): string => {
-      const tpl = rowTemplates[row] ?? template
-      return tpl ? templateValue(tpl, column) : ''
-    },
-    [rowTemplates, template]
-  )
-  // colori della tabella: i valori di ogni campo colorato, su tutte le righe del set
-  const colorData = useMemo(() => {
-    const out = new Map<string, { keys: ColorKey[]; values: string[] }>()
-    if (!set.data || !set.colors) return out
-    const rows = set.data.rows.map((_, i) => i)
-    for (const c of set.colors.columns) {
-      const values = fieldValues(
-        set.data,
-        c.column,
-        rows,
-        template,
-        templates,
-        bindCtx.variables,
-        bindCtx.numbers
-      ).values
-      out.set(c.column, { keys: colorKeys(values, comma), values })
-    }
-    return out
-  }, [set.data, set.colors, template, templates, bindCtx, comma])
-  const colorOf = useCallback(
-    (row: number, column: string): string | undefined => {
-      const c = set.colors?.columns.find((x) => x.column === column)
-      const d = c && colorData.get(column)
-      if (!c || !d) return undefined
-      const key = keyOf(d.keys, d.values[row] ?? '')
-      return key === null ? undefined : keyColor(c, d.keys, key)
-    },
-    [set.colors, colorData]
-  )
-  const wholeRow = !!set.colors?.wholeRow && set.colors.columns.length === 1
-  /** Valori o fasce di un campo, anche di uno non ancora colorato */
-  const keysOf = useCallback(
-    (column: string): ColorKey[] => {
-      const known = colorData.get(column)
-      if (known) return known.keys
-      if (!set.data) return []
-      const rows = set.data.rows.map((_, i) => i)
-      return colorKeys(
-        fieldValues(set.data, column, rows, template, templates, bindCtx.variables, bindCtx.numbers)
-          .values,
-        comma
-      )
-    },
-    [colorData, set.data, template, templates, bindCtx, comma]
-  )
-  // le parole per i componenti del set: carte, segnalini, facce...
-  const words = kindWords(t, template)
-
-  // PagSu e PagGiù passano alla carta precedente o successiva, nell'ordine della vista, anche
-  // mentre si scrive nei campi della carta (il campo resta lo stesso)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'PageDown' && e.key !== 'PageUp') return
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !order.length) return
-      const target = e.target instanceof HTMLElement ? e.target : null
-      if (target?.closest('[role="dialog"], select, .table-wrap textarea, .table-wrap input'))
-        return
-      e.preventDefault()
-      const at = order.indexOf(selection[0] ?? -1)
-      const next =
-        at < 0
-          ? order[e.key === 'PageDown' ? 0 : order.length - 1]
-          : order[Math.max(0, Math.min(order.length - 1, at + (e.key === 'PageDown' ? 1 : -1)))]
-      if (next === selection[0] && selection.length === 1) return
-      const column = target?.closest('.card-form') ? target.dataset.column : undefined
-      if (column) setFocus({ column, seq: Date.now() })
-      setSelection([next])
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
-
-  // ⌘A seleziona tutte le carte della vista, Esc torna a una sola; non mentre si scrive
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.defaultPrevented || !order.length) return
-      const target = e.target instanceof HTMLElement ? e.target : null
-      if (target?.closest('input, textarea, select, [contenteditable], [role="dialog"]')) return
-      const all = (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'a'
-      if (all) {
-        e.preventDefault()
-        const first = order.includes(selection[0]) ? selection[0] : order[0]
-        setSelection([first, ...order.filter((r) => r !== first)])
-      } else if (e.key === 'Escape' && selection.length > 1) {
-        e.preventDefault()
-        setSelection([selection[0]])
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
-
-  if (!set.data) {
-    return (
-      <section className="content">
-        <p className="muted">{t('set.noData')}</p>
-      </section>
-    )
-  }
-  const sheet = set.data
-  const localization = bindCtx.localization
-  const viewActive = rowView.sort !== null || rowView.filter.trim() !== ''
-  /** Clic su un'intestazione: crescente, decrescente, poi l'ordine del foglio */
-  const sortBy = (column: string): void =>
-    setRowView((v) =>
-      v.sort !== column
-        ? { ...v, sort: column, desc: false }
-        : v.desc
-          ? { ...v, sort: null, desc: false }
-          : { ...v, desc: true }
-    )
-  const current = selection[0] ?? -1
-  const card = cards[current]
-  // "Modifica template" apre quello della carta, che può essere diverso da quello del set
-  const cardTemplateName = rowTemplates[current]?.name ?? set.template
-  const none = current < 0 || current >= sheet.rows.length
-
-  /** Tutte le carte della vista, con quella mostrata per prima */
-  const selectAll = (): void =>
-    setSelection(none ? order : [current, ...order.filter((r) => r !== current)])
-
-  const addCard = (): void => {
-    const at = none ? sheet.rows.length : Math.max(...selection) + 1
-    onChange(insertRow(sheet, at))
-    setSelection([at])
-  }
-  const duplicate = (): void => {
-    onChange(duplicateRows(sheet, selection))
-    // ogni copia sta subito sotto la sua riga: le righe prima di lei sono slittate di quante copie
-    const sorted = [...new Set(selection)].sort((a, b) => a - b)
-    setSelection(sorted.map((row, k) => row + k + 1))
-  }
-  /** `cut`: tagliando non si chiede conferma, i componenti sono negli appunti */
-  const remove = async (cut = false): Promise<void> => {
-    if (
-      !cut &&
-      selection.length > 1 &&
-      !(await confirmKey(
-        t,
-        'set.deleteConfirm',
-        { what: words.count(selection.length) },
-        { danger: true }
-      ))
-    )
-      return
-    onChange(removeRows(sheet, selection))
-    setSelection([Math.min(Math.min(...selection), sheet.rows.length - selection.length - 1)])
-  }
-  const paste = async (rows: CopiedRows): Promise<void> => {
-    const lost = lostColumns(sheet, rows)
-    if (
-      lost.length &&
-      !(await confirmKey(t, 'set.pasteLost', { columns: lost.join(', ') }, { cancel: false }))
-    )
-      return
-    const at = none ? sheet.rows.length : Math.max(...selection) + 1
-    const { sheet: next, added } = pasteRows(sheet, rows, at)
-    onChange(next)
-    setSelection(added)
-  }
-
-  /** Livelli con un campo sotto il puntatore, dal più in alto, con dove stanno sulla carta */
-  const fieldsAt = (
-    e: React.MouseEvent<HTMLDivElement>,
-    allowed: Set<string>
-  ): { column: string; layer: Layer; box: Bounds; p: { x: number; y: number } }[] => {
-    const hits = layersAt(e)
-    const out: { column: string; layer: Layer; box: Bounds; p: { x: number; y: number } }[] = []
-    for (const { layer: l, chain, p } of hits) {
-      const column = l.source.kind === 'column' ? (l.source.column ?? l.name) : null
-      if (column && allowed.has(column) && !out.some((f) => f.column === column))
-        out.push({ column, layer: l, box: worldBounds(l, chain), p })
-    }
-    return out
-  }
-
-  /** Livelli della carta sotto il puntatore, dal più in alto; la scala è quella della carta cliccata */
-  const layersAt = (
-    e: React.MouseEvent<HTMLDivElement>
-  ): { layer: Layer; chain: GroupLayer[]; p: { x: number; y: number } }[] => {
-    if (!card) return []
-    const svg = e.currentTarget.querySelector('svg')
-    if (!svg) return []
-    const scale = Number(e.currentTarget.dataset.scale) || PREVIEW_SCALE
-    const r = svg.getBoundingClientRect()
-    const p = { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }
-    const layers = side === 'front' ? card.template.front : card.template.back
-    return hitsAt(layers, p).map((h) => ({ ...h, p }))
-  }
-
-  /** Colonna di ciò che si vede: in un'altra lingua quella tradotta, se il foglio la ha */
-  const shownColumn = (column: string): string => {
-    const translated = localization && `${column}@${localization.language}`
-    return translated && sheet.headers.includes(translated) ? translated : column
-  }
-
-  /**
-   * Clic su un livello della carta in anteprima: si va al campo della sua colonna. Alt+clic
-   * nello stesso punto passa al livello sotto, se anche quello ha un campo.
-   */
-  const pickField = (e: React.MouseEvent<HTMLDivElement>): void => {
-    // il secondo clic di un doppio clic apre la modifica sulla carta
-    if (e.detail > 1) return
-    const found = fieldsAt(e, new Set(columns.filter((c) => !c.computed).map((c) => c.header)))
-    if (!found.length) return
-    const p = found[0].p
-    const last = lastPick.current
-    const again =
-      e.altKey && last && last.row === current && Math.hypot(last.x - p.x, last.y - p.y) < 1
-        ? (found.findIndex((f) => f.column === last.column) + 1) % found.length
-        : 0
-    lastPick.current = { ...p, row: current, column: found[again].column }
-    setFocus({ column: shownColumn(found[again].column), seq: Date.now() })
-  }
-
-  /** Doppio clic sulla carta: si modifica il livello lì, sopra l'anteprima */
-  const editOnCard = (e: React.MouseEvent<HTMLDivElement>): void => {
-    if (none) return
-    // un livello fisso o con formula in cima non si modifica qui: si dice da dove viene il valore
-    const top = layersAt(e).find((h) => h.layer.type !== 'group')
-    if (top && top.layer.source.kind !== 'column') {
-      setInline(null)
-      setInfo({ layer: top.layer, box: worldBounds(top.layer, top.chain), row: current })
-      return
-    }
-    setInfo(null)
-    const found = fieldsAt(
-      e,
-      new Set(allColumns.filter((c) => !c.computed).map((c) => c.header))
-    ).filter((f) => ['text', 'image', 'shape', 'grid'].includes(f.layer.type))
-    if (!found.length) return
-    // dopo un Alt+clic si modifica il livello scelto, non quello in cima
-    const last = lastPick.current
-    const hit = (last && found.find((f) => f.column === last.column)) || found[0]
-    const column = shownColumn(hit.column)
-    const index = sheet.headers.indexOf(column)
-    const original = index < 0 ? '' : (sheet.rows[current]?.[index] ?? '')
-    // una griglia si cambia come una forma: il valore è il riempimento
-    const type = hit.layer.type === 'grid' ? 'shape' : hit.layer.type
-    setInline({ column, type, box: hit.box, original, row: current })
-  }
-
-  /** La carta selezionata, con clic, doppio clic e modifica sulla carta, alla scala data */
-  const cardStage = (scale: number): React.JSX.Element | null =>
-    card ? (
-      <div
-        className="preview-card"
-        data-scale={scale}
-        title={inline || info ? undefined : t('preview.clickHint')}
-        onClick={pickField}
-        onDoubleClick={editOnCard}
-      >
-        <div className="preview-card-inner">
-          <CardSvg template={card.template} side={side} scale={scale} />
-          {inline && inline.row === current && (
-            <InlineEditor
-              key={`${inline.row}:${inline.column}`}
-              edit={inline}
-              scale={scale}
-              value={sheet.rows[current]?.[sheet.headers.indexOf(inline.column)] ?? ''}
-              fields={sheet.headers.filter((h) => h !== 'amount' && !h.includes('.'))}
-              onChange={(v) =>
-                onChange(
-                  writeCells(sheet, [inline.row], inline.column, v),
-                  `cell:${inline.row}:${inline.column}`
-                )
-              }
-              onClose={() => setInline(null)}
-            />
-          )}
-          {info && info.row === current && (
-            <ValueInfo
-              layer={info.layer}
-              box={info.box}
-              scale={scale}
-              onEditTemplate={() => onEditTemplate(cardTemplateName, current)}
-              onClose={() => setInfo(null)}
-            />
-          )}
-        </div>
-      </div>
-    ) : null
-
-  // il modulo sta accanto all'anteprima, o nella finestra della carta grande
-  const cardForm = !none && (
-    <CardForm
-      key={selection.join(',')}
-      sheet={sheet}
-      row={current}
-      rows={selection}
-      template={rowTemplates[current] ?? template}
-      setTemplate={set.template}
-      variants={variantThumbs}
-      templateChoices={
-        template
-          ? templates
-              .filter((x) => x.width === template.width && x.height === template.height)
-              .map((x) => x.name)
-          : []
-      }
-      columns={columns}
-      booleans={booleans}
-      computed={computed}
-      focus={focus}
-      details={details}
-      pinned={pinned}
-      onTogglePin={(h) =>
-        onChangeColumns({
-          pinnedProperties: pinned.has(h) ? [...pinned].filter((x) => x !== h) : [...pinned, h]
-        })
-      }
-      onToggleDetails={(h) =>
-        setDetails((d) => {
-          const next = new Set(d)
-          if (next.has(h)) next.delete(h)
-          else next.add(h)
-          return next
-        })
-      }
-      onChange={onChange}
-      onWrite={big ? undefined : setWriting}
-      writing={writing}
-    />
-  )
-
-  // il pannello di scrittura sta sotto la griglia o la tabella, che restano visibili sopra
-  const writingIndex = writing ? sheet.headers.indexOf(writing) : -1
-  const writingFields = [
-    ...new Set([
-      ...sheet.headers.filter((h) => h !== 'amount' && !h.includes('.')),
-      ...(template
-        ? walkLayers([...template.front, ...template.back])
-            .filter((l) => l.type !== 'group')
-            .map((l) => l.name)
-        : [])
-    ])
-  ]
-  const writingValues = selection.map((r) => sheet.rows[r]?.[writingIndex] ?? '')
-  const writingPanel =
-    writing && !none && !big ? (
-      <WritingPanel
-        title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}
-        value={new Set(writingValues).size === 1 ? writingValues[0] : null}
-        fields={writingFields}
-        onChange={(v) =>
-          onChange(
-            writeCells(sheet, selection, writing, v),
-            `cell:${selection.join(',')}:${writing}`
-          )
-        }
-        onClose={() => setWriting(null)}
-      />
-    ) : null
-
-  // la scala si adatta al pannello: una plancia larga si riduce invece di uscire dai lati,
-  // una striscia alta non supera una parte dell'altezza della finestra
-  const previewScale = card
-    ? Math.min(
-        PREVIEW_SCALE,
-        Math.max(0.5, (previewWidth - PREVIEW_SIDE_ROOM) / card.template.width),
-        Math.max(PREVIEW_SCALE * 88, windowHeight * 0.6) / card.template.height
-      )
-    : PREVIEW_SCALE
-
-  const preview = (
-    <aside className="preview" data-side={previewSide} style={{ width: previewWidth }}>
-      <div className="preview-header">
-        <h2>
-          {t('preview.title')}
-          <PanelSideButton side={previewSide} onToggle={togglePreviewSide} />
-        </h2>
-        {!frontOnly && (
-          <Segmented<Side>
-            value={side}
-            options={[
-              ['front', t('preview.front'), t('tip.front')],
-              ['back', t('preview.back'), t('tip.back')]
-            ]}
-            onChange={setSide}
-          />
-        )}
-      </div>
-      {!template ? (
-        <p className="muted">{t('preview.noTemplate', { name: set.template })}</p>
-      ) : card ? (
-        <>
-          {big ? (
-            <div className="preview-card preview-card-away">
-              <button onClick={() => setBig(false)}>{t('preview.closeBig')}</button>
-            </div>
-          ) : (
-            cardStage(previewScale)
-          )}
-          <div className="preview-buttons">
-            <button
-              className="preview-edit"
-              title={t('tip.editTemplate', { name: cardTemplateName })}
-              onClick={() => onEditTemplate(cardTemplateName, current)}
-            >
-              <TemplateIcon /> {t('preview.editTemplate')}
-            </button>
-            {!big && (
-              <button className="preview-edit" onClick={() => setBig(true)}>
-                ⤢ {t('preview.openBig')}
-              </button>
-            )}
-          </div>
-          {card.problems.length > 0 && (
-            <div className="problems">
-              <h3>{t('preview.problems')}</h3>
-              <ul>
-                {card.problems.map((p, i) => (
-                  <li key={i}>{t(p)}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
-      ) : (
-        <p className="muted">
-          {sheet.rows.length ? t('preview.selectRow') : t('preview.emptySet')}
-        </p>
-      )}
-      {!big && cardForm}
-    </aside>
-  )
-
-  return (
-    <>
-      {previewSide === 'left' && (
-        <>
-          {preview}
-          <Resizer
-            width={previewWidth}
-            onChange={setPreviewWidth}
-            edge="left"
-            min={240}
-            max={640}
-          />
-        </>
-      )}
-      <section className="content" ref={contentRef}>
-        <div className="set-header">
-          <h1>
-            <KindIcon kind={kindOf(template)} size={24} />
-            {set.name}
-          </h1>
-          <Menu className="more-button" label="⋯" title={t('app.more')} items={menu} />
-
-          <span className="muted set-template">
-            {t('set.templateLabel')}
-            <select
-              value={set.template}
-              title={t('tip.setTemplate')}
-              onChange={(e) => onChangeTemplate(e.target.value)}
-            >
-              {/* un template mancante resta nell'elenco, così si vede quale manca */}
-              {!template && <option value={set.template}>{set.template}</option>}
-              {templates.map((x) => (
-                <option key={x.name} value={x.name}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-            · {t('set.counts', { rows: sheet.rows.length, what: words.count(countCards(sheet)) })}
-            {readOnly && (
-              <span className="readonly-badge" title={t('data.readOnlyHint')}>
-                {t('data.readOnlyBadge')}
-              </span>
-            )}
-          </span>
-          {view === 'grid' && (
-            <GridShortcuts
-              selected={!none}
-              readOnly={!!readOnly}
-              remove={remove}
-              duplicate={duplicate}
-              copy={() => copyRows(sheet, selection)}
-              paste={paste}
-            />
-          )}
-          <span className="spacer" />
-          {view === 'grid' && (
-            <input
-              type="range"
-              className="thumb-size"
-              min={THUMB_MIN}
-              max={THUMB_MAX}
-              step={0.1}
-              value={thumb}
-              title={t('set.thumbSize')}
-              onChange={(e) => setThumb(Number(e.target.value))}
-            />
-          )}
-          <Segmented<View>
-            value={view}
-            options={[
-              ['table', t('set.table'), t('tip.tableView')],
-              ['grid', t('set.grid'), t('tip.gridView')]
-            ]}
-            onChange={setView}
-          />
-        </div>
-        {/* carte, struttura del foglio, controlli; Elimina a destra, lontano da + Carta */}
-        <div className="set-actions">
-          <span className="action-group">
-            {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
-            <span className="split-button">
-              <button onClick={addCard} title={t('tip.addCard')}>
-                {words.add}
-              </button>
-              <Menu
-                label="▾"
-                title={t('tip.createMore')}
-                items={[
-                  {
-                    label: t('set.generate'),
-                    title: t('tip.generateCards'),
-                    onClick: () => setGenerating(true)
-                  },
-                  {
-                    label: t('set.split'),
-                    title: t('tip.split'),
-                    disabled: !template,
-                    onClick: () => setSplitting(true)
-                  }
-                ]}
-              />
-            </span>
-            <button disabled={none} onClick={duplicate} title={t('tip.duplicateCards')}>
-              {t('set.duplicate')}
-            </button>
-          </span>
-          <span className="action-group">
-            <button onClick={() => setAddingColumn(true)} title={t('tip.addColumn')}>
-              {t('set.addColumn')}
-            </button>
-            <ColumnsMenu
-              columns={allColumns}
-              hidden={hidden}
-              showComputed={!!set.showComputed}
-              onChange={onChangeColumns}
-              onReset={() => {
-                onChangeColumns({
-                  hiddenColumns: defaultHiddenColumns(allColumns, template, [
-                    ...new Set(rowTemplates)
-                  ]),
-                  showComputed: false
-                })
-                setDetails(new Set())
-              }}
-            />
-          </span>
-          <span className="action-group">
-            <button
-              className={showStats ? 'active' : undefined}
-              aria-pressed={showStats}
-              title={t('tip.stats')}
-              onClick={() => setShowStats(!showStats)}
-            >
-              {t('set.stats')}
-            </button>
-            {/* i controlli che non cambiano i dati */}
-            <Menu
-              label={`${t('set.checks')} ▾`}
-              title={t('tip.setChecks')}
-              items={[
-                { label: t('set.compare'), title: t('tip.compare'), onClick: onCompare },
-                {
-                  label: t('set.textCheck'),
-                  title: t('tip.textCheck'),
-                  disabled: !template,
-                  onClick: () => setCheckingText(true)
-                },
-                {
-                  label: t('set.vision'),
-                  title: t('tip.vision'),
-                  disabled: !template,
-                  onClick: () => setVision(vision ?? 'deutan')
-                }
-              ]}
-            />
-            {/* i colori valgono solo nella tabella */}
-            {view === 'table' && (
-              <ColorsMenu
-                columns={allColumns}
-                colors={set.colors}
-                keysOf={keysOf}
-                onChange={(colors) => onChangeColumns({ colors })}
-                open={colorsOpen}
-                onOpen={setColorsOpen}
-                focus={colorsFocus}
-              />
-            )}
-          </span>
-          {random && (
-            <span className="action-group seed-group">
-              <button
-                disabled={readOnly}
-                title={t('tip.regenerate')}
-                onClick={() => onChangeRandom(randomSeed())}
-              >
-                🎲 {t('set.regenerate')}
-              </button>
-              <SeedField
-                key={set.seed ?? ''}
-                seed={set.seed}
-                disabled={readOnly}
-                onChange={(seed) => onChangeRandom(seed)}
-              />
-            </span>
-          )}
-          <span className="action-group delete-group">
-            <button
-              className="danger"
-              disabled={none}
-              onClick={() => void remove()}
-              title={t('tip.deleteCards')}
-            >
-              {t('set.delete')}
-            </button>
-          </span>
-        </div>
-        {/* vista: filtro e ordine non cambiano i dati finché non si applica l'ordine */}
-        <div className="set-actions set-view-row">
-          <input
-            type="search"
-            className="row-filter"
-            placeholder={t('set.filter')}
-            title={t('tip.filterRows')}
-            value={rowView.filter}
-            onChange={(e) => setRowView((v) => ({ ...v, filter: e.target.value }))}
-          />
-          <select
-            className="row-filter-column"
-            title={t('tip.filterColumn')}
-            value={rowView.filterColumn ?? ''}
-            onChange={(e) => setRowView((v) => ({ ...v, filterColumn: e.target.value || null }))}
-          >
-            <option value="">{t('set.filterAll')}</option>
-            {sheet.headers
-              .filter((h) => h && !h.includes('.'))
-              .map((h) => (
-                <option key={h} value={h}>
-                  {h === 'amount' ? t('cardForm.amount') : h}
-                </option>
-              ))}
-          </select>
-          {view === 'grid' && (
-            <select
-              title={t('tip.sortColumn')}
-              value={rowView.sort ?? ''}
-              onChange={(e) =>
-                setRowView((v) => ({ ...v, sort: e.target.value || null, desc: false }))
-              }
-            >
-              <option value="">{t('set.sortNone')}</option>
-              {sheet.headers
-                .filter((h) => h && !h.includes('.'))
-                .map((h) => (
-                  <option key={h} value={h}>
-                    {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
-                  </option>
-                ))}
-            </select>
-          )}
-          {rowView.sort !== null && (
-            <>
-              {view === 'grid' && (
-                <button
-                  title={t('tip.sortDirection')}
-                  onClick={() => setRowView((v) => ({ ...v, desc: !v.desc }))}
-                >
-                  {rowView.desc ? '↓' : '↑'}
-                </button>
-              )}
-              <button
-                title={t('tip.applyOrder')}
-                onClick={() => {
-                  onChange(applyOrder(sheet, rowView))
-                  setRowView((v) => ({ ...v, sort: null, desc: false }))
-                }}
-              >
-                {t('set.applyOrder')}
-              </button>
-            </>
-          )}
-          {viewActive && (
-            <button title={t('tip.clearView')} onClick={() => setRowView(NO_VIEW)}>
-              {t('set.clearView')}
-            </button>
-          )}
-          {sheet.rows.length > 0 && (
-            <HelpTip text={view === 'grid' && template ? t('set.gridHint') : t('set.editHint')} />
-          )}
-        </div>
-        {compare && (
-          <div className="compare-bar set-hint">
-            <span className="compare-dot" />
-            <span>{t('compare.result', { n: compare.rows.length, since: compare.label })}</span>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={onlyChanged}
-                onChange={(e) => setOnlyChanged(e.target.checked)}
-              />
-              {t('compare.onlyChanged')}
-            </label>
-            <button onClick={onEndCompare}>{t('compare.end')}</button>
-          </div>
-        )}
-        {vision && template && (
-          <div className="vision-bar set-hint">
-            <VisionFilters />
-            <span>{t('vision.label')}</span>
-            <Segmented<Vision>
-              value={vision}
-              options={VISIONS.map((v) => [v, t(`vision.${v}`), t(`vision.${v}.tip`)])}
-              onChange={setVision}
-            />
-            <button onClick={() => setVision(null)}>{t('vision.end')}</button>
-          </div>
-        )}
-        {statsFilter && (
-          <div className="stats-filter-bar set-hint">
-            <span>
-              {t('stats.filtered', { label: statsFilter.label })} ({order.length}/
-              {sheet.rows.length})
-            </span>
-            <button onClick={() => setStatsFilter(null)}>{t('stats.clearFilter')}</button>
-          </div>
-        )}
-        {set.colors && (view === 'table' || !template) && (
-          <div className="colors-legend">
-            {set.colors.columns.flatMap((c) => {
-              const keys = colorData.get(c.column)?.keys ?? []
-              return keys.map((k) => (
-                <button
-                  key={`${c.column}|${k.key}`}
-                  className="colors-pill"
-                  title={t('colors.legendHint')}
-                  onClick={() => {
-                    setColorsFocus(c.column)
-                    setColorsOpen(true)
-                  }}
-                >
-                  <span className="colors-dot" style={{ background: keyColor(c, keys, k.key) }} />
-                  {set.colors!.columns.length > 1 ? `${c.column} ${k.label}` : k.label}
-                </button>
-              ))
-            })}
-          </div>
-        )}
-        {selection.length > 1 ? (
-          <div className="selection-bar set-hint">
-            <strong title={t('set.selectedHint')}>
-              {t('set.selected', { what: words.count(selection.length) })}
-            </strong>
-            {selection.length < order.length && (
-              <button title={t('tip.selectAll')} onClick={selectAll}>
-                {t('set.selectAll')}
-              </button>
-            )}
-            <button title={t('tip.selectNone')} onClick={() => setSelection([current])}>
-              {t('set.selectNone')}
-            </button>
-          </div>
-        ) : viewActive ? (
-          <p className="muted small set-hint">
-            {t('set.viewHint', { shown: order.length, total: sheet.rows.length })}
-          </p>
-        ) : null}
-        {sheet.rows.length === 0 && (
-          <div className="set-empty">
-            <p className="set-empty-title">{t('set.emptyTitle')}</p>
-            <p className="muted">{t('set.emptyText')}</p>
-            {!readOnly && (
-              <button className="primary big" onClick={addCard}>
-                {t('set.addFirst')}
-              </button>
-            )}
-          </div>
-        )}
-        {sheet.rows.length === 0 ? null : view === 'table' || !template ? (
-          <DataTable
-            sheet={sheet}
-            columns={columns}
-            booleans={booleans}
-            lists={lists}
-            computed={computed}
-            selected={selection}
-            onSelect={setSelection}
-            onChange={onChange}
-            rows={order}
-            sort={{ column: rowView.sort, desc: rowView.desc }}
-            onSort={sortBy}
-            addLabel={words.add}
-            fallback={fallback}
-            cellColor={set.colors && !wholeRow ? colorOf : undefined}
-            rowColor={wholeRow ? (row) => colorOf(row, set.colors!.columns[0].column) : undefined}
-          />
-        ) : (
-          <CardGrid
-            cards={cards}
-            side={side}
-            selected={current}
-            selection={selection}
-            onSelect={(i, e) => {
-              // come nella tabella: Maiuscolo seleziona un intervallo, ⌘ aggiunge o toglie
-              if (e.shiftKey && selection.length) {
-                const pa = order.indexOf(current)
-                const pb = order.indexOf(i)
-                const [a, b] = pa < pb ? [pa, pb] : [pb, pa]
-                setSelection([
-                  current,
-                  ...order.slice(Math.max(0, a), b + 1).filter((r) => r !== current)
-                ])
-              } else if (e.metaKey || e.ctrlKey) {
-                const next = selection.includes(i)
-                  ? selection.filter((r) => r !== i)
-                  : [...selection, i]
-                setSelection(next.length ? next : [i])
-              } else setSelection([i])
-            }}
-            onSelectArea={setSelection}
-            onMove={
-              viewActive
-                ? undefined
-                : (rows, before) => {
-                    const moved = moveRows(sheet, rows, before)
-                    if (moved.sheet === sheet) return
-                    onChange(moved.sheet)
-                    // la carta trascinata resta quella mostrata accanto
-                    const first = moved.rows[rows.indexOf(current)] ?? moved.rows[0]
-                    setSelection([first, ...moved.rows.filter((r) => r !== first)])
-                  }
-            }
-            scale={thumb}
-            order={order}
-            marked={compare ? new Set(compare.rows) : undefined}
-          />
-        )}
-        {writingPanel && <div className="set-write">{writingPanel}</div>}
-      </section>
-      {showStats && (
-        <Suspense fallback={null}>
-          <StatsPanel
-            set={set}
-            sheet={sheet}
-            sets={sets}
-            rows={searchedRows}
-            searched={rowView.filter.trim() !== '' || (!!compare && onlyChanged)}
-            columns={allColumns}
-            template={template}
-            templates={templates}
-            variables={bindCtx.variables}
-            numbers={bindCtx.numbers}
-            cards={cards}
-            bindOther={(other, row) => {
-              const tpl = templates.find((x) => x.name === other.template)
-              if (!tpl || !other.data) return null
-              return bindRow(other.data.headers, other.data.rows[row] ?? [], tpl, templates, {
-                ...bindCtx,
-                system: { ...systemOfSet(projectName, other), number: row + 1 }
-              })
-            }}
-            isDie={kindOf(template) === 'die'}
-            filter={statsFilter}
-            onFilter={setStatsFilter}
-            onShowCard={(row) => setSelection([row])}
-            onClose={() => setShowStats(false)}
-          />
-        </Suspense>
-      )}
-      {previewSide === 'right' && (
-        <>
-          <Resizer
-            width={previewWidth}
-            onChange={setPreviewWidth}
-            edge="right"
-            min={240}
-            max={640}
-          />
-          {preview}
-        </>
-      )}
-      {big && card && (
-        <Dialog
-          title={t('preview.bigTitle', { what: words.title, n: current + 1 })}
-          onClose={() => setBig(false)}
-        >
-          <div className="big-preview">
-            <div className="big-preview-bar">
-              <button
-                disabled={order.indexOf(current) <= 0}
-                title={t('preview.prevCard')}
-                onClick={() => setSelection([order[order.indexOf(current) - 1]])}
-              >
-                ←
-              </button>
-              {!frontOnly && (
-                <Segmented<Side>
-                  value={side}
-                  options={[
-                    ['front', t('preview.front'), t('tip.front')],
-                    ['back', t('preview.back'), t('tip.back')]
-                  ]}
-                  onChange={setSide}
-                />
-              )}
-              <button
-                disabled={order.indexOf(current) >= order.length - 1}
-                title={t('preview.nextCard')}
-                onClick={() => setSelection([order[order.indexOf(current) + 1]])}
-              >
-                →
-              </button>
-            </div>
-            <div className="big-preview-body">
-              <div className="big-preview-card">
-                {cardStage(
-                  Math.min(
-                    (window.innerHeight - 200) / card.template.height,
-                    (window.innerWidth - 560) / card.template.width
-                  )
-                )}
-                <p className="muted small">{t('preview.clickHint')}</p>
-              </div>
-              <div className="big-preview-form">{cardForm}</div>
-            </div>
-          </div>
-        </Dialog>
-      )}
-      {checkingText && (
-        <LegibilityDialog
-          cards={cards}
-          row={selection[0]}
-          onPick={(row) => {
-            setSelection([row])
-            setCheckingText(false)
-          }}
-          onClose={() => setCheckingText(false)}
-        />
-      )}
-      {splitting && template && (
-        <SplitImageDialog
-          sheet={sheet}
-          template={template}
-          onApply={(s) => {
-            onChange(s)
-            setSplitting(false)
-          }}
-          onClose={() => setSplitting(false)}
-        />
-      )}
-      {generating && (
-        <Suspense fallback={null}>
-          <GenerateDialog
-            sheet={sheet}
-            template={template}
-            choices={generatorChoices}
-            seed={set.seed}
-            generator={set.generator}
-            generations={set.generations}
-            onApply={(s, changes) => {
-              if (changes)
-                onChangeRandom(changes.seed, {
-                  sheet: s,
-                  generator: changes.generator,
-                  generations: changes.generations
-                })
-              else onChange(s)
-              setGenerating(false)
-            }}
-            onDeleteGeneration={(generations) => onChangeColumns({ generations })}
-            onClose={() => setGenerating(false)}
-          />
-        </Suspense>
-      )}
-      {addingColumn && (
-        <AddColumnDialog
-          sheet={sheet}
-          template={template}
-          onAdd={(h) => {
-            onChange(addColumn(sheet, h))
-            setAddingColumn(false)
-          }}
-          onClose={() => setAddingColumn(false)}
-        />
-      )}
-    </>
-  )
-}
-
-const PREVIEW_SCALE = 4.4
-/** Pixel del pannello anteprima non usati dalla carta: margini, bordo, barra di scorrimento e ombra */
-const PREVIEW_SIDE_ROOM = 60
-
-/** Altezza della finestra, aggiornata quando cambia */
-function useWindowHeight(): number {
-  const [h, setH] = useState(() => window.innerHeight)
-  useEffect(() => {
-    const on = (): void => setH(window.innerHeight)
-    window.addEventListener('resize', on)
-    return () => window.removeEventListener('resize', on)
-  }, [])
-  return h
-}
-
 /** Il progetto con i riferimenti a una variabile o a uno stile rinominati ovunque */
 /** Dove cerca il cerca e sostituisci nel progetto */
 function findScope(p: LoadedProject): FindScope {
@@ -6877,46 +5503,10 @@ function renameReferences(
   return { ...p, templates, sets, file: { ...p.file, ...defs } }
 }
 
-/**
- * Livelli sotto il punto, dal più in alto, entrando nei gruppi con i figli dove sono disegnati,
- * ognuno con i gruppi che lo contengono. I livelli che sulla carta non mostrano nulla (testo
- * vuoto, immagine senza file, opacità zero) non coprono quelli sotto.
- */
-function hitsAt(
-  layers: Layer[],
-  p: { x: number; y: number },
-  chain: GroupLayer[] = []
-): { layer: Layer; chain: GroupLayer[] }[] {
-  const out: { layer: Layer; chain: GroupLayer[] }[] = []
-  for (const l of layers) {
-    if (!hitTest(l, p) || l.opacity <= 0) continue
-    if (l.type === 'group') {
-      const g = arrangeGroup(l)
-      out.push(...hitsAt(g.children, toLocal(l, p), [...chain, g]), { layer: l, chain })
-    } else if (!isBlank(l)) out.push({ layer: l, chain })
-  }
-  return out
-}
-
 /** La schermata aperta: cambiandola, una schermata che aveva avuto un errore riparte */
 function screenKey(s: Selected, doc: string | null): string {
   if (doc) return `doc:${doc}`
   return s.kind === 'set' ? `set:${s.index}` : `${s.kind}:${s.name}`
-}
-
-function isBlank(l: Layer): boolean {
-  if (l.type === 'text') return !l.text.trim()
-  if (l.type === 'image') return !l.src.trim()
-  if (l.type === 'shape') return !l.fill && !l.stroke
-  if (l.type === 'grid') return !l.fill && !l.stroke && !l.background && !l.border
-  return false
-}
-
-const THUMB_MIN = 1.2
-const THUMB_MAX = 8
-
-function clampThumb(v: number): number {
-  return Math.min(THUMB_MAX, Math.max(THUMB_MIN, v))
 }
 
 export default App
@@ -6929,44 +5519,6 @@ function focusTopDialog(): void {
       ?.querySelector<HTMLElement>('input, select, textarea, button:not(.dialog-close)')
       ?.focus()
   })
-}
-
-/** Il seme del set: si applica uscendo dal campo o con Invio */
-function SeedField({
-  seed,
-  disabled,
-  onChange
-}: {
-  seed: number | undefined
-  disabled: boolean
-  onChange(seed: number): void
-}): React.JSX.Element {
-  const { t } = useI18n()
-  // la finestra rimonta il campo quando il seme cambia altrove (key)
-  const [text, setText] = useState(seed === undefined ? '' : String(seed))
-  const commit = (): void => {
-    const n = Math.round(Number(text))
-    if (text.trim() && Number.isFinite(n) && n >= 0 && n !== seed) onChange(n)
-    else setText(seed === undefined ? '' : String(seed))
-  }
-  return (
-    <label className="seed-field" title={t('tip.seed')}>
-      {t('set.seed')}
-      <input
-        type="number"
-        min={0}
-        step={1}
-        disabled={disabled}
-        placeholder={t('set.seedDefault')}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') commit()
-        }}
-      />
-    </label>
-  )
 }
 
 /**

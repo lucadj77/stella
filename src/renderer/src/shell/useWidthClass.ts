@@ -45,3 +45,17 @@ export function useMinWidth(px: number): boolean {
     () => true
   )
 }
+
+/** Vero se il puntatore principale è un dito (tablet, telefono): bersagli più grandi */
+export function useCoarsePointer(): boolean {
+  const query = '(pointer: coarse)'
+  return useSyncExternalStore(
+    (changed) => {
+      const list = window.matchMedia(query)
+      list.addEventListener('change', changed)
+      return () => list.removeEventListener('change', changed)
+    },
+    () => window.matchMedia(query).matches,
+    () => false
+  )
+}

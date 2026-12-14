@@ -1,5 +1,5 @@
 // gruppo P: seme e Rigenera di un set a caso, scelta dei componenti da esportare con prima e dopo
-import { launch, shotEl } from './lib.mjs'
+import { launch, shotEl, projectMenu } from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
@@ -13,15 +13,14 @@ await win
   .click()
 await win.waitForTimeout(800)
 // un backup prima delle modifiche
-await win.getByRole('button', { name: `${T['app.projectMenu']} ▾` }).click()
-await win.getByRole('menuitem', { name: T['app.backup'] }).click()
+await projectMenu(win, T['app.backup'])
 await win.waitForTimeout(1200)
 await dialog().getByRole('button', { name: T['backup.create'] }).click()
 await win.waitForTimeout(2000)
 await dialog().getByRole('button', { name: T['dialog.close'], exact: true }).last().click()
 await win.waitForTimeout(500)
 // risorse a caso nelle carte del mercato
-await win.locator('.set-actions .split-button .menu-button').first().click()
+await win.locator('.set-header .split-button .menu-button').first().click()
 await win.getByRole('menuitem', { name: T['set.generate'] }).click()
 await win.waitForTimeout(800)
 await dialog().getByText(T['generate.random'], { exact: true }).click()
@@ -33,7 +32,7 @@ await dialog().locator('.dialog-buttons button.primary').click()
 await win.waitForTimeout(1200)
 const rows = () => win.locator('.card-label').allInnerTexts()
 const before = (await rows()).join('|')
-await shotEl(win, `${lang}/rigenera`, win.locator('.set-actions').first(), 12)
+await shotEl(win, `${lang}/rigenera`, win.locator('.set-header').first(), 12)
 await win.getByRole('button', { name: `🎲 ${T['set.regenerate']}` }).click()
 await win.waitForTimeout(1000)
 const after = (await rows()).join('|')

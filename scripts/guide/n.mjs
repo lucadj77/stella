@@ -17,9 +17,9 @@ await dialog
   .fill(lang === 'it' ? 'Il mio gioco' : 'My game')
 await dialog.locator('button.primary').last().click()
 await win.waitForTimeout(2000)
-// primo passo: il template; secondo: il set, che resta vuoto
-for (const name of [lang === 'it' ? 'carta' : 'card', lang === 'it' ? 'mazzo' : 'deck']) {
-  await win.locator('.first-steps button').first().click()
+// primo passo: un componente (set e template insieme), che resta vuoto
+for (const name of [lang === 'it' ? 'mazzo' : 'deck']) {
+  await win.getByRole('button', { name: T['home.newComponent'] }).first().click()
   await win.waitForTimeout(500)
   await dialog.locator('input').first().fill(name)
   await dialog.locator('button.primary').last().click()

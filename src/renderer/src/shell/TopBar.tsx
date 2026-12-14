@@ -55,11 +55,6 @@ interface Props {
   onExport(): void
   exportMenu: MenuItem[]
   /** Una registrazione su Tabletop Simulator è in corso */
-  recording: boolean
-  onPlaytestTts(): void
-  onOpenTable(): void
-  onCompareGames(): void
-  onPasteReplies(): void
   projectMenu: MenuEntry[]
   onHelp(): void
   /** Apre la ricerca delle funzioni */
@@ -90,11 +85,6 @@ export default function TopBar({
   onSave,
   onExport,
   exportMenu,
-  recording,
-  onPlaytestTts,
-  onOpenTable,
-  onCompareGames,
-  onPasteReplies,
   projectMenu,
   onHelp,
   onSearch,
@@ -106,30 +96,7 @@ export default function TopBar({
   // la barra completa ha bisogno di spazio: su finestre ampie ma non larghissime (un tablet in
   // orizzontale, un portatile piccolo) resta su una riga con i menu raccolti sotto ⋯
   const full = useMinWidth(FULL_BAR_FROM) && width === 'wide'
-  const playtestItems: MenuItem[] = [
-    ...(window.api.isWeb
-      ? []
-      : [
-          {
-            label: t('playtest.menu.tts'),
-            title: t('playtest.buttonHint'),
-            disabled: recording,
-            onClick: onPlaytestTts
-          }
-        ]),
-    { label: t('playtest.menu.table'), title: t('table.buttonHint'), onClick: onOpenTable },
-    {
-      label: t('games.compare.menu'),
-      title: t('games.compare.menuHint'),
-      onClick: onCompareGames
-    },
-    {
-      label: t('questionnaire.pasteMenu'),
-      title: t('questionnaire.pasteMenuHint'),
-      onClick: onPasteReplies
-    }
-  ]
-  // sotto ⋯: poche voci dirette, poi i gruppi di Playtest e Progetto che si aprono uno alla volta
+  // sotto ⋯ (solo sul telefono): annulla, ripristina, esporta e aiuto
   const moreTop: Exclude<MenuItem, 'sep'>[] =
     width === 'narrow'
       ? [
@@ -146,11 +113,15 @@ export default function TopBar({
           { label: t('app.export'), title: t('tip.export'), onClick: onExport }
         ]
       : []
-  const moreGroups: MenuEntry[] = [
-    { heading: t('playtest.button') },
-    ...playtestItems,
-    ...projectMenu
-  ]
+  // il nome del progetto apre il menu di tutto il progetto
+  const nameMenu = (
+    <MoreMenu
+      className="project-name project-menu tour-project"
+      label={`${project.file.name} ▾`}
+      title={`${t('tip.projectMenu')} · ${project.folder}`}
+      groups={projectMenu}
+    />
+  )
   const tabs = (
     <nav className="area-tabs tour-areas" aria-label={t('area.tabs')}>
       {AREAS.map((a) => {
@@ -218,6 +189,11 @@ export default function TopBar({
       onTravel={onUndo}
     />
   )
+  const helpButton = (
+    <button className="tour-help" onClick={onHelp} title={t('tip.help')}>
+      {t('app.help')}
+    </button>
+  )
   if (!full)
     return (
       <header className="toolbar" data-width={width}>
@@ -226,9 +202,7 @@ export default function TopBar({
             <PanelIcon />
           </button>
         )}
-        <span className="project-name" title={project.folder}>
-          {project.file.name}
-        </span>
+        {nameMenu}
         {width === 'wide' && tabs}
         {width !== 'narrow' && (
           <span className="tool-group">
@@ -247,21 +221,26 @@ export default function TopBar({
         </button>
         {save}
         {width !== 'narrow' && exporter}
-        <MoreMenu
-          title={t('topbar.more')}
-          top={moreTop}
-          groups={moreGroups}
-          bottom={[{ label: t('app.help'), title: t('tip.help'), onClick: onHelp }]}
-        />
+        {width === 'narrow' ? (
+          // sul telefono non c'è posto: annulla, esporta e aiuto stanno sotto ⋯
+          <MoreMenu
+            className="tour-more"
+            label="⋯"
+            title={t('topbar.more')}
+            top={moreTop}
+            groups={[]}
+            bottom={[{ label: t('app.help'), title: t('tip.help'), onClick: onHelp }]}
+          />
+        ) : (
+          helpButton
+        )}
         {settings}
         {width !== 'wide' && tabs}
       </header>
     )
   return (
     <header className="toolbar">
-      <span className="project-name" title={project.folder}>
-        {project.file.name}
-      </span>
+      {nameMenu}
       {tabs}
       {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
       <span className="tool-group">
@@ -296,24 +275,8 @@ export default function TopBar({
       {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
       {save}
       {exporter}
-      {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
-      <Menu
-        className="tour-playtest"
-        label={`${t('playtest.button')} ▾`}
-        title={t('playtest.menuHint')}
-        items={playtestItems}
-      />
-      <Menu
-        className="tour-project"
-        label={`${t('app.projectMenu')} ▾`}
-        title={t('tip.projectMenu')}
-        alignRight
-        items={projectMenu}
-      />
       {video}
-      <button className="tour-help" onClick={onHelp} title={t('tip.help')}>
-        {t('app.help')}
-      </button>
+      {helpButton}
       {settings}
     </header>
   )
