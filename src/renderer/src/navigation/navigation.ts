@@ -24,6 +24,11 @@ export interface NavState<Tab extends string = string> {
   place: Place
   /** L'ultimo set o template visto, per ritrovarlo tornando da un documento a Componenti */
   component: Place
+  /**
+   * Il set da cui si è passati al template: con lui il template si mostra come scheda del
+   * componente. Chi disegna controlla che quel set usi davvero il template aperto
+   */
+  owner: number | null
   /** Tavolo di prova aperto sopra la schermata */
   table: boolean
   /** Riassunto di una partita aperto sopra la schermata */
@@ -54,6 +59,7 @@ export const START: NavState<never> = {
   area: 'project',
   place: { kind: 'set', index: 0 },
   component: { kind: 'set', index: 0 },
+  owner: 0,
   table: false,
   playtest: null,
   managing: null
@@ -73,13 +79,25 @@ export function placeArea(place: Place): Area {
   return place.kind === 'document' ? 'documents' : 'components'
 }
 
+/**
+ * Il set del componente dopo il passaggio a `place`: un set è il componente; un template aperto
+ * da un set ne diventa la scheda; da un template all'altro (varianti) e verso un documento il
+ * componente resta quello di prima
+ */
+function ownerAfter<Tab extends string>(state: NavState<Tab>, place: Place): number | null {
+  if (place.kind === 'set') return place.index
+  if (place.kind === 'template' && state.place.kind === 'set') return state.place.index
+  return state.owner
+}
+
 /** Lo stato con una schermata nuova: l'area la segue, e l'ultimo componente resta ricordato */
 function open<Tab extends string>(state: NavState<Tab>, place: Place): NavState<Tab> {
   return {
     ...state,
     place,
     area: placeArea(place),
-    component: place.kind === 'document' ? state.component : place
+    component: place.kind === 'document' ? state.component : place,
+    owner: ownerAfter(state, place)
   }
 }
 
@@ -102,7 +120,8 @@ export function navigate<Tab extends string>(
       return {
         ...state,
         place,
-        component: place.kind === 'document' ? state.component : place
+        component: place.kind === 'document' ? state.component : place,
+        owner: place.kind === 'set' ? place.index : state.owner
       }
     }
     case 'table': {

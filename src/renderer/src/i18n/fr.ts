@@ -5043,9 +5043,6 @@ export const fr: Record<MessageKey, string> = {
   'tour.project.export.title': 'Exporter',
   'tour.project.export.text':
     'PDF à imprimer, images, Tabletop Simulator et les autres formats. La flèche les liste tous.',
-  'tour.project.playtest.title': 'Playtest',
-  'tour.project.playtest.text':
-    'Essayez le jeu sur la table de Stella ou dans Tabletop Simulator, seul, avec des bots ou avec d’autres en ligne.',
   'tour.project.menu.title': 'Menu Projet',
   'tour.project.menu.text':
     'Ouvrir, créer et gérer les projets, les informations du projet, la localisation et les autres outils.',
@@ -6593,6 +6590,18 @@ export const fr: Record<MessageKey, string> = {
   'home.next.export': 'Imprimer ou exporter',
   'home.next.exportHint': 'PDF à imprimer, images, Tabletop Simulator',
   'home.template': 'Modèle',
+  'component.template': 'Modèle',
+  'component.templateOf': 'Modèle «{name}»',
+  'component.usedBy': 'utilisé par',
+  'component.alsoUsedBy': 'aussi par',
+  'component.noOtherSet': 'aucun autre set',
+  'component.noSet': 'aucun set ne l’utilise',
+  'component.sharedHint': 'Modifier ce modèle modifie aussi les autres sets qui l’utilisent',
+  'component.openSet': 'Ouvrir ce set',
+  'component.itemsHint': 'Les {what} de ce composant, avec leurs données',
+  'component.templateHint':
+    'Le modèle qui dessine chaque élément : calques, tailles, recto et verso',
+  'component.templateMissing': 'Le modèle utilisé par ce set est introuvable',
   'home.open': 'Ouvrir',
   'home.openBeside': 'Ouvrir à côté',
   'home.newComponent': 'Nouveau composant',

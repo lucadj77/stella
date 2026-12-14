@@ -21,8 +21,6 @@ import { systemOfSet, type ProjectMeta } from '../../../shared/model/system'
 import { cardTemplate, TEMPLATE_COLUMN, variantFamily } from '../../../shared/model/inherit'
 import type { GroupLayer, Layer, Side, Template } from '../../../shared/model/template'
 import { hasNoBack, kindOf } from '../../../shared/model/template'
-import { countCards } from '../../../shared/model/overview'
-import { KindIcon } from '../export/exportIcons'
 import type { Bounds } from '../../../shared/model/edit'
 import {
   addColumn,
@@ -916,10 +914,7 @@ export default function SetView({
       )}
       <section className="content" ref={contentRef}>
         <div className="set-header">
-          <h1>
-            <KindIcon kind={kindOf(template)} size={24} />
-            {set.name}
-          </h1>
+          {/* nome, tipo e numero di carte stanno nell'intestazione del componente */}
           <Menu className="more-button" label="⋯" title={t('app.more')} items={menu} />
 
           <span className="muted set-template">
@@ -937,7 +932,6 @@ export default function SetView({
                 </option>
               ))}
             </select>
-            · {t('set.counts', { rows: sheet.rows.length, what: words.count(countCards(sheet)) })}
             {readOnly && (
               <span className="readonly-badge" title={t('data.readOnlyHint')}>
                 {t('data.readOnlyBadge')}

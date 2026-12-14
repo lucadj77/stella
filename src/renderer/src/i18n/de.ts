@@ -5036,9 +5036,6 @@ export const de: Record<MessageKey, string> = {
   'tour.project.export.title': 'Exportieren',
   'tour.project.export.text':
     'PDF zum Drucken, Bilder, Tabletop Simulator und weitere Formate. Der Pfeil listet alle auf.',
-  'tour.project.playtest.title': 'Playtest',
-  'tour.project.playtest.text':
-    'Teste das Spiel auf Stellas Tisch oder in Tabletop Simulator, allein, mit Bots oder online mit anderen.',
   'tour.project.menu.title': 'Projektmenü',
   'tour.project.menu.text':
     'Projekte öffnen, anlegen und verwalten, Projektinformationen, Lokalisierung und weitere Werkzeuge.',
@@ -6589,6 +6586,19 @@ export const de: Record<MessageKey, string> = {
   'home.next.export': 'Drucken oder exportieren',
   'home.next.exportHint': 'PDF zum Drucken, Bilder, Tabletop Simulator',
   'home.template': 'Vorlage',
+  'component.template': 'Vorlage',
+  'component.templateOf': 'Vorlage «{name}»',
+  'component.usedBy': 'verwendet von',
+  'component.alsoUsedBy': 'auch von',
+  'component.noOtherSet': 'keinem anderen Set',
+  'component.noSet': 'kein Set verwendet sie',
+  'component.sharedHint':
+    'Wer diese Vorlage ändert, ändert auch die anderen Sets, die sie verwenden',
+  'component.openSet': 'Dieses Set öffnen',
+  'component.itemsHint': 'Die {what} dieser Komponente, mit ihren Daten',
+  'component.templateHint':
+    'Die Vorlage, die jedes Element zeichnet: Ebenen, Maße, Vorder- und Rückseite',
+  'component.templateMissing': 'Die Vorlage dieses Sets fehlt',
   'home.open': 'Öffnen',
   'home.openBeside': 'Daneben öffnen',
   'home.newComponent': 'Neue Komponente',

@@ -4895,9 +4895,6 @@ export const en = {
   'tour.project.export.title': 'Export',
   'tour.project.export.text':
     'PDF for printing, images, Tabletop Simulator and the other formats. The arrow lists them all.',
-  'tour.project.playtest.title': 'Playtest',
-  'tour.project.playtest.text':
-    'Try the game on Stella’s table or in Tabletop Simulator, alone, with bots or with others online.',
   'tour.project.menu.title': 'Project menu',
   'tour.project.menu.text':
     'Open, create and manage projects, project information, localization and the other tools.',
@@ -6423,6 +6420,17 @@ export const en = {
   'home.next.export': 'Print or export',
   'home.next.exportHint': 'PDF to print, images, Tabletop Simulator',
   'home.template': 'Template',
+  'component.template': 'Template',
+  'component.templateOf': 'Template «{name}»',
+  'component.usedBy': 'used by',
+  'component.alsoUsedBy': 'also used by',
+  'component.noOtherSet': 'no other set',
+  'component.noSet': 'no set uses it',
+  'component.sharedHint': 'Changing this template also changes the other sets that use it',
+  'component.openSet': 'Open this set',
+  'component.itemsHint': 'The {what} of this component, with their data',
+  'component.templateHint': 'The template that draws every element: layers, sizes, front and back',
+  'component.templateMissing': 'The template this set uses is missing',
   'home.open': 'Open',
   'home.openBeside': 'Open beside',
   'home.newComponent': 'New component',

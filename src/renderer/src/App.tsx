@@ -234,6 +234,7 @@ import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
 import Sidebar from './shell/Sidebar'
 import TopBar from './shell/TopBar'
+import { ComponentHeader } from './shell/ComponentHeader'
 import type { Area } from './navigation/navigation'
 import { installLongPress } from './shell/longPress'
 import { useWidthClass } from './shell/useWidthClass'
@@ -463,6 +464,7 @@ function App(): React.JSX.Element {
     managing,
     setManaging,
     area,
+    owner,
     setArea,
     go
   } = useNavigation<ManageTab>()
@@ -3374,6 +3376,28 @@ function App(): React.JSX.Element {
     selected.kind === 'template'
       ? project?.templates.find((x) => x.name === selected.name)
       : undefined
+  // il componente aperto: un set, oppure il set da cui si è passati alla scheda Template. Un
+  // template aperto da solo (Gestisci, ricerca, barra laterale) non ha componente
+  const componentSet =
+    current ??
+    (editing && owner !== null && project?.sets[owner]?.template === editing.name
+      ? project.sets[owner]
+      : null)
+  const componentTemplate = current
+    ? project?.templates.find((x) => x.name === current.template)
+    : editing
+  /** Apre la scheda Template del componente: la carta in anteprima è del suo set */
+  const openComponentTemplate = (set: LoadedSet, name: string): void => {
+    const sel: Selected = { kind: 'template', name }
+    const remembered = editorDataFor(project?.folder, name)
+    setEditPreview(
+      remembered?.set === set.name || !set.data?.rows.length
+        ? null
+        : { for: sel, set: set.name, row: 0 }
+    )
+    setSelected(sel)
+  }
+
   // i set del template, più quello da cui si è aperto se la carta usa un template suo
   const fromSet = editPreview?.for === selected ? editPreview : null
   const editorSets = editing
@@ -3884,6 +3908,8 @@ function App(): React.JSX.Element {
     newNote: () => void newNote(),
     newTable: () => void newTable(),
     compareGames: () => setGamesCompare(true),
+    recordTts: window.api.isWeb ? null : () => setPlaytestDialog(true),
+    pasteReplies: () => setPasteReplies(true),
     manage: () => openManage(),
     exportAll: () => openExport()
   }
@@ -4604,11 +4630,6 @@ function App(): React.JSX.Element {
                                 onSave={() => void saveAll()}
                                 onExport={() => openExport()}
                                 exportMenu={exportMenu}
-                                recording={playtest.recording}
-                                onPlaytestTts={() => setPlaytestDialog(true)}
-                                onOpenTable={() => openTable(null)}
-                                onCompareGames={() => setGamesCompare(true)}
-                                onPasteReplies={() => setPasteReplies(true)}
                                 projectMenu={projectMenu}
                                 onHelp={() => setHelp(true)}
                                 video={<ScreenVideoButton />}
@@ -4702,7 +4723,11 @@ function App(): React.JSX.Element {
                                       actions={homeActions}
                                     />
                                   ) : area === 'playtest' ? (
-                                    <PlaytestHome project={project} actions={homeActions} />
+                                    <PlaytestHome
+                                      project={project}
+                                      actions={homeActions}
+                                      recording={playtest.recording}
+                                    />
                                   ) : area === 'documents' &&
                                     !project.documents?.some((d) => d.name === openDocument) ? (
                                     <DocumentsHome project={project} actions={homeActions} />
@@ -4736,103 +4761,136 @@ function App(): React.JSX.Element {
                                       onDelete={() => void deleteDocument(openDocument)}
                                       onDuplicate={() => void duplicateDocument(openDocument)}
                                     />
-                                  ) : editing ? (
-                                    <TemplateEditor
-                                      key={`${editing.name}:${editorRev}`}
-                                      template={editing}
-                                      sets={editorSets}
-                                      initialPreview={editorPreview}
-                                      onPreviewChange={(p) =>
-                                        rememberEditorData(
-                                          project.folder,
-                                          editing.name,
-                                          p && editorSets[p.set]
-                                            ? { set: editorSets[p.set].name, row: p.row }
-                                            : null
-                                        )
-                                      }
-                                      projectName={project.file}
-                                      onChange={updateTemplate}
-                                      base={baseOf(project.templates, editing)}
-                                      onOpen={(name) => setSelected({ kind: 'template', name })}
-                                      onDetach={() => detachTemplate(editing.name)}
-                                      variants={variantFamily(project.templates, editing).map(
-                                        (x) => x.name
-                                      )}
-                                      onVariants={() => {
-                                        const fam = variantFamily(project.templates, editing)
-                                        if (fam.length) setVariantsFor(fam[0].name)
-                                      }}
-                                      menu={templateMenu(editing.name)}
-                                      restore={editorRestore}
-                                      onRestored={clearEditorRestore}
-                                      onOpenSet={(i, row) => {
-                                        const index = project.sets.indexOf(editorSets[i])
-                                        if (index < 0) return
-                                        const sel: Selected = { kind: 'set', index }
-                                        setOpenRow(row === undefined ? null : { for: sel, row })
-                                        setSelected(sel)
-                                      }}
-                                    />
-                                  ) : current ? (
-                                    <SetView
-                                      key={project.sets.indexOf(current)}
-                                      set={current}
-                                      sets={project.sets}
-                                      initialRow={
-                                        openRow?.for === selected ? openRow.row : undefined
-                                      }
-                                      projectName={project.file}
-                                      readOnly={readOnlyData}
-                                      templates={project.templates}
-                                      onChange={(sheet, key) =>
-                                        updateSheet(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          sheet,
-                                          key
-                                        )
-                                      }
-                                      onEditTemplate={(name, row) => {
-                                        const sel: Selected = { kind: 'template', name }
-                                        setEditPreview(
-                                          row === undefined || row < 0
-                                            ? null
-                                            : { for: sel, set: current.name, row }
-                                        )
-                                        setSelected(sel)
-                                      }}
-                                      menu={setMenu(selected.kind === 'set' ? selected.index : 0)}
-
-                                      onChangeTemplate={(name) =>
-                                        setTemplate(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          name
-                                        )
-                                      }
-                                      onChangeRandom={(seed, generated) =>
-                                        changeRandom(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          seed,
-                                          generated
-                                        )
-                                      }
-                                      onChangeColumns={(view) =>
-                                        setColumnsView(
-                                          selected.kind === 'set' ? selected.index : 0,
-                                          view
-                                        )
-                                      }
-                                      compare={
-                                        compareBase && changed
-                                          ? {
-                                              label: compareBase.label,
-                                              rows: changed[current.name] ?? []
+                                  ) : editing || current ? (
+                                    <div className="component-view">
+                                      <ComponentHeader
+                                        set={componentSet}
+                                        template={componentTemplate}
+                                        sets={project.sets}
+                                        tab={editing ? 'template' : 'items'}
+                                        unit={lengthUnit}
+                                        onTab={(tab) => {
+                                          if (!componentSet) return
+                                          if (tab === 'items')
+                                            setSelected({
+                                              kind: 'set',
+                                              index: project.sets.indexOf(componentSet)
+                                            })
+                                          else if (componentTemplate)
+                                            openComponentTemplate(
+                                              componentSet,
+                                              componentTemplate.name
+                                            )
+                                        }}
+                                        onOpenSet={(index) => setSelected({ kind: 'set', index })}
+                                      />
+                                      <div className="component-body">
+                                        {editing ? (
+                                          <TemplateEditor
+                                            key={`${editing.name}:${editorRev}`}
+                                            template={editing}
+                                            sets={editorSets}
+                                            initialPreview={editorPreview}
+                                            onPreviewChange={(p) =>
+                                              rememberEditorData(
+                                                project.folder,
+                                                editing.name,
+                                                p && editorSets[p.set]
+                                                  ? { set: editorSets[p.set].name, row: p.row }
+                                                  : null
+                                              )
                                             }
-                                          : null
-                                      }
-                                      onCompare={() => setComparing(true)}
-                                      onEndCompare={() => setCompareBase(null)}
-                                    />
+                                            projectName={project.file}
+                                            onChange={updateTemplate}
+                                            base={baseOf(project.templates, editing)}
+                                            onOpen={(name) =>
+                                              setSelected({ kind: 'template', name })
+                                            }
+                                            onDetach={() => detachTemplate(editing.name)}
+                                            variants={variantFamily(project.templates, editing).map(
+                                              (x) => x.name
+                                            )}
+                                            onVariants={() => {
+                                              const fam = variantFamily(project.templates, editing)
+                                              if (fam.length) setVariantsFor(fam[0].name)
+                                            }}
+                                            menu={templateMenu(editing.name)}
+                                            restore={editorRestore}
+                                            onRestored={clearEditorRestore}
+                                            onOpenSet={(i, row) => {
+                                              const index = project.sets.indexOf(editorSets[i])
+                                              if (index < 0) return
+                                              const sel: Selected = { kind: 'set', index }
+                                              setOpenRow(
+                                                row === undefined ? null : { for: sel, row }
+                                              )
+                                              setSelected(sel)
+                                            }}
+                                          />
+                                        ) : current ? (
+                                          <SetView
+                                            key={project.sets.indexOf(current)}
+                                            set={current}
+                                            sets={project.sets}
+                                            initialRow={
+                                              openRow?.for === selected ? openRow.row : undefined
+                                            }
+                                            projectName={project.file}
+                                            readOnly={readOnlyData}
+                                            templates={project.templates}
+                                            onChange={(sheet, key) =>
+                                              updateSheet(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                sheet,
+                                                key
+                                              )
+                                            }
+                                            onEditTemplate={(name, row) => {
+                                              const sel: Selected = { kind: 'template', name }
+                                              setEditPreview(
+                                                row === undefined || row < 0
+                                                  ? null
+                                                  : { for: sel, set: current.name, row }
+                                              )
+                                              setSelected(sel)
+                                            }}
+                                            menu={setMenu(
+                                              selected.kind === 'set' ? selected.index : 0
+                                            )}
+
+                                            onChangeTemplate={(name) =>
+                                              setTemplate(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                name
+                                              )
+                                            }
+                                            onChangeRandom={(seed, generated) =>
+                                              changeRandom(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                seed,
+                                                generated
+                                              )
+                                            }
+                                            onChangeColumns={(view) =>
+                                              setColumnsView(
+                                                selected.kind === 'set' ? selected.index : 0,
+                                                view
+                                              )
+                                            }
+                                            compare={
+                                              compareBase && changed
+                                                ? {
+                                                    label: compareBase.label,
+                                                    rows: changed[current.name] ?? []
+                                                  }
+                                                : null
+                                            }
+                                            onCompare={() => setComparing(true)}
+                                            onEndCompare={() => setCompareBase(null)}
+                                          />
+                                        ) : null}
+                                      </div>
+                                    </div>
                                   ) : (
                                     <section className="content">
                                       {!project.sets.length && (

@@ -4989,9 +4989,6 @@ export const es: Record<MessageKey, string> = {
   'tour.project.export.title': 'Exportar',
   'tour.project.export.text':
     'PDF para imprimir, imágenes, Tabletop Simulator y los demás formatos. La flecha los muestra todos.',
-  'tour.project.playtest.title': 'Playtest',
-  'tour.project.playtest.text':
-    'Prueba el juego en la mesa de Stella o en Tabletop Simulator, solo, con bots o con otros en línea.',
   'tour.project.menu.title': 'Menú Proyecto',
   'tour.project.menu.text':
     'Abre, crea y gestiona proyectos, la información del proyecto, la localización y las demás herramientas.',
@@ -6534,6 +6531,18 @@ export const es: Record<MessageKey, string> = {
   'home.next.export': 'Imprimir o exportar',
   'home.next.exportHint': 'PDF para imprimir, imágenes, Tabletop Simulator',
   'home.template': 'Plantilla',
+  'component.template': 'Plantilla',
+  'component.templateOf': 'Plantilla «{name}»',
+  'component.usedBy': 'usada por',
+  'component.alsoUsedBy': 'también por',
+  'component.noOtherSet': 'ningún otro set',
+  'component.noSet': 'ningún set la usa',
+  'component.sharedHint': 'Al cambiar esta plantilla cambian también los otros sets que la usan',
+  'component.openSet': 'Abrir este set',
+  'component.itemsHint': 'Los elementos ({what}) de este componente, con sus datos',
+  'component.templateHint':
+    'La plantilla que dibuja cada elemento: capas, medidas, anverso y reverso',
+  'component.templateMissing': 'Falta la plantilla que usa este set',
   'home.open': 'Abrir',
   'home.openBeside': 'Abrir al lado',
   'home.newComponent': 'Nuevo componente',

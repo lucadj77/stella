@@ -182,6 +182,9 @@ export interface HomeActions {
   newNote(): void
   newTable(): void
   compareGames(): void
+  /** Registra una partita su Tabletop Simulator; null nella versione web */
+  recordTts: (() => void) | null
+  pasteReplies(): void
   manage(): void
   exportAll(): void
 }
@@ -343,13 +346,38 @@ export function DocumentsHome({ project, actions }: Omit<Props, 'unit'>): React.
 }
 
 /** Playtest, finché non si apre un tavolo: i tavoli di gioco e le partite registrate */
-export function PlaytestHome({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
+export function PlaytestHome({
+  project,
+  actions,
+  recording
+}: Omit<Props, 'unit'> & {
+  /** Una registrazione su Tabletop Simulator è in corso */
+  recording: boolean
+}): React.JSX.Element {
   const { t } = useI18n()
   const games = project.playtests ?? []
   return (
     <div className="home">
       <div className="home-head">
         <h1>{t('area.playtest')}</h1>
+      </div>
+      {/* i modi di fare un playtest, che prima stavano nel menu Playtest della barra in alto */}
+      <div className="home-actions">
+        <button
+          className="primary"
+          title={t('table.buttonHint')}
+          onClick={() => actions.openTable(null)}
+        >
+          {t('playtest.menu.table')}
+        </button>
+        {actions.recordTts && (
+          <button title={t('playtest.buttonHint')} disabled={recording} onClick={actions.recordTts}>
+            {t('playtest.menu.tts')}
+          </button>
+        )}
+        <button title={t('questionnaire.pasteMenuHint')} onClick={actions.pasteReplies}>
+          {t('questionnaire.pasteMenu')}
+        </button>
         {games.length > 1 && (
           <button title={t('games.compare.menuHint')} onClick={actions.compareGames}>
             {t('games.compare.menu')}

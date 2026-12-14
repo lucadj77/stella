@@ -13,6 +13,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **The project name opens the project menu.** The **Project ▾** button is gone: a click on the name of the project, on the left of the top bar, opens the same commands, in groups that open one at a time and in a new order: Project, File, Data, Safety, Exchange.
 - **AI tools from the Help window.** **AI tools…** is also at the bottom of the **Help** window, so it can be reached from the start screen too.
 - The videos for the current screen, in the **Help** window, start closed.
+- **Playtest from its area.** The **Playtest ▾** menu of the top bar is gone: recording a game on Tabletop Simulator, playing on a Stella table, pasting answers from an email and comparing games are buttons on the page of the **Playtest** area. With fewer buttons, the top bar keeps **Help** in sight also on narrower windows; only on phones undo, export and help are gathered under **⋯**.
+- **Component header.** A set opens with its name, kind, size and number of elements on top, and two tabs: the elements (Cards, Tokens…) and **Template**. The Template tab says which sets use that template, and warns when other sets share it. A template opened on its own shows the sets that use it.
 
 ### Italiano
 
@@ -21,6 +23,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Il nome del progetto apre il menu del progetto.** Il pulsante **Progetto ▾** non c'è più: un clic sul nome del progetto, a sinistra nella barra in alto, apre gli stessi comandi, in gruppi che si aprono uno alla volta e in un ordine nuovo: Progetto, File, Dati, Sicurezza, Scambio.
 - **Strumenti IA dalla finestra Aiuto.** **Strumenti IA…** è anche in fondo alla finestra **Aiuto**, così si raggiunge anche dalla schermata d'ingresso.
 - I video per la schermata aperta, nella finestra **Aiuto**, partono chiusi.
+- **Il playtest dalla sua area.** Il menu **Playtest ▾** della barra in alto non c'è più: registrare una partita su Tabletop Simulator, giocare su un tavolo di Stella, incollare le risposte da una mail e confrontare le partite sono pulsanti nella pagina dell'area **Playtest**. Con meno pulsanti la barra in alto tiene **Aiuto** in vista anche nelle finestre più strette; solo sul telefono annulla, esporta e aiuto si raccolgono sotto **⋯**.
+- **Intestazione del componente.** Un set si apre con nome, tipo, misura e numero di elementi in alto, e due schede: gli elementi (Carte, Segnalini…) e **Template**. La scheda Template dice quali set usano quel template e avvisa quando lo condividono altri set. Un template aperto da solo mostra i set che lo usano.
 
 ## 1.18.0-beta.1
 

@@ -474,7 +474,7 @@ export default function TemplateEditor({
   return (
     <div className="editor" ref={editorRef}>
       <div className="editor-toolbar">
-        <h1>{state.template.name}</h1>
+        {/* il nome del template sta nell'intestazione del componente */}
         {menu && <Menu className="more-button" label="⋯" title={t('app.more')} items={menu} />}
         {variants.length > 0 && (
           <span className="variant-switch" role="group" aria-label={t('variants.switch')}>

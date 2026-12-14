@@ -4959,9 +4959,6 @@ export const it: Record<MessageKey, string> = {
   'tour.project.export.title': 'Esporta',
   'tour.project.export.text':
     'PDF da stampare, immagini, Tabletop Simulator e gli altri formati. La freccia li elenca tutti.',
-  'tour.project.playtest.title': 'Playtest',
-  'tour.project.playtest.text':
-    'Prova il gioco sul tavolo di Stella o in Tabletop Simulator, da solo, con i bot o con altri online.',
   'tour.project.menu.title': 'Menu Progetto',
   'tour.project.menu.text':
     'Apri, crea e gestisci i progetti, le informazioni del progetto, la localizzazione e gli altri strumenti.',
@@ -6496,6 +6493,18 @@ export const it: Record<MessageKey, string> = {
   'home.next.export': 'Stampare o esportare',
   'home.next.exportHint': 'PDF da stampare, immagini, Tabletop Simulator',
   'home.template': 'Template',
+  'component.template': 'Template',
+  'component.templateOf': 'Template «{name}»',
+  'component.usedBy': 'usato da',
+  'component.alsoUsedBy': 'anche da',
+  'component.noOtherSet': 'nessun altro set',
+  'component.noSet': 'nessun set lo usa',
+  'component.sharedHint': 'Cambiando questo template cambiano anche gli altri set che lo usano',
+  'component.openSet': 'Apri questo set',
+  'component.itemsHint': 'Le {what} di questo componente, con i loro dati',
+  'component.templateHint':
+    'Il template che disegna ogni elemento: livelli, misure, fronte e retro',
+  'component.templateMissing': 'Manca il template che questo set usa',
   'home.open': 'Apri',
   'home.openBeside': 'Apri accanto',
   'home.newComponent': 'Nuovo componente',
