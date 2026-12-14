@@ -41,6 +41,7 @@ export const WELCOME_TOUR: TourStep[] = [
 /** Il giro della schermata del progetto, la prima volta che se ne apre uno */
 export const PROJECT_TOUR: TourStep[] = [
   { target: ['.toolbar .project-name'], key: 'tour.project.name' },
+  { target: ['.tour-areas'], key: 'tour.project.areas' },
   { target: ['.sidebar:not(.compact)', '.sidebar'], key: 'tour.project.sidebar' },
   { target: ['.set-header'], key: 'tour.project.set' },
   { target: ['.set-actions:not(.set-view-row)'], key: 'tour.project.setActions' },
@@ -49,6 +50,7 @@ export const PROJECT_TOUR: TourStep[] = [
   { target: ['.tour-save'], key: 'tour.project.save' },
   { target: ['.tour-export'], key: 'tour.project.export' },
   { target: ['.tour-playtest'], key: 'tour.project.playtest' },
+  { target: ['.tour-search'], key: 'tour.project.search' },
   { target: ['.tour-project'], key: 'tour.project.menu' },
   { target: ['.tour-help'], key: 'tour.project.help' },
   { target: ['.settings-button'], key: 'tour.settings' }

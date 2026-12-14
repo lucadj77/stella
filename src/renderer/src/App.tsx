@@ -154,7 +154,6 @@ import {
   usePanelWidth
 } from './components/usePanelWidth'
 import PanelSideButton from './components/PanelSideButton'
-import SidebarSection from './components/SidebarSection'
 import { useDragReorder } from './components/useDragReorder'
 import {
   alphabetical,
@@ -171,8 +170,6 @@ import {
   type OrderKind
 } from '../../shared/model/order'
 import {
-  PanelIcon,
-  ExpandIcon,
   SetsIcon,
   StylesIcon,
   TemplateIcon,
@@ -180,9 +177,7 @@ import {
   NotesIcon,
   PlaytestIcon,
   DocumentsIcon,
-  TablesIcon,
-  CollapseAllIcon,
-  AccordionIcon
+  TablesIcon
 } from './components/icons'
 import TemplateEditor from './editor/TemplateEditor'
 import { Dialog, NewTemplateDialog, type NewTemplate } from './editor/dialogs'
@@ -246,9 +241,8 @@ import {
 import { imageSize } from './render/imageSize'
 import { resolveAsset } from '../../shared/model/assets'
 import { useProjectFonts, useRegisterFonts } from './render/fonts'
-import VariableDialog, { VariableSwatch } from './components/VariableDialog'
+import VariableDialog from './components/VariableDialog'
 import {
-  VARIABLE_TYPES,
   renamedParameters,
   usedColors,
   variableKind,
@@ -263,7 +257,6 @@ import { runExport, savedOptions } from './export/exportRun'
 import type { CutTexts } from '../../shared/cutPlan'
 import LanguagesDialog, { type LanguagesChange } from './components/LanguagesDialog'
 import ProjectInfoDialog, { type ProjectInfo } from './components/ProjectInfoDialog'
-import { languageName } from './i18n/languageName'
 import { localizationOf, projectLanguages } from '../../shared/model/language'
 import ImportTtcDialog from './components/ImportTtcDialog'
 import ImportNandeckDialog from './components/ImportNandeckDialog'
@@ -298,9 +291,19 @@ import { LANGUAGES, useI18n, type Language } from './i18n/context'
 import { THEMES, applyTheme, loadTheme } from './theme/theme'
 import { setLengthUnit, useLengthUnit } from './units'
 import type { HistoryEntry, Place } from './history'
-import HistoryMenu from './components/HistoryMenu'
+import { samePlace } from './navigation/navigation'
+import { useNavigation } from './navigation/useNavigation'
+import Sidebar from './shell/Sidebar'
+import TopBar from './shell/TopBar'
+import type { Area } from './navigation/navigation'
+import { installLongPress } from './shell/longPress'
+import { useWidthClass } from './shell/useWidthClass'
+import { AREA_SECTIONS, VisibleSections } from './shell/areas'
+import { DocumentsHome, PlaytestHome, ProjectHome, type HomeActions } from './home/AreaHomes'
+import { menuEntries, type CommandEntry } from './shell/searchEntries'
+import CommandSearch from './components/CommandSearch'
 import type { EditorChange } from './editor/TemplateEditor'
-import { LENGTH_UNITS, toUnit, type LengthUnit } from '../../shared/model/units'
+import { LENGTH_UNITS, type LengthUnit } from '../../shared/model/units'
 import type { AgentLock, Theme } from '../../shared/api'
 import VisionFilters from './components/VisionFilters'
 import { VISIONS, type Vision } from '../../shared/vision'
@@ -607,7 +610,20 @@ function App(): React.JSX.Element {
   }, [projectName])
   // icone e font importati: gli asset cambiano senza ricaricare il progetto
   useEffect(() => onAssetsUpdate((u) => setProject((p) => p && { ...p, ...u })), [setProject])
-  const [selected, setSelected] = useState<Selected>({ kind: 'set', index: 0 })
+  // dove ci si trova: schermata aperta, tavolo, riassunto di una partita, «Gestisci il progetto»
+  const {
+    selected,
+    setSelected,
+    tableOpen,
+    setTableOpen,
+    viewingPlaytest,
+    setViewingPlaytest,
+    managing,
+    setManaging,
+    area,
+    setArea,
+    go
+  } = useNavigation<ManageTab>()
   /**
    * Carta da mostrare nell'editor quando lo si apre da "Modifica template" di un set. Vale solo
    * per quella scelta (`for`): riaprendo il template in un altro modo l'editor parte senza dati.
@@ -625,10 +641,8 @@ function App(): React.JSX.Element {
   const [playtestDialog, setPlaytestDialog] = useState(false)
   const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
   const [playtestStopping, setPlaytestStopping] = useState(false)
-  const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
   /** «Confronta le partite» (Playtest ▾) */
   const [gamesCompare, setGamesCompare] = useState(false)
-  const [tableOpen, setTableOpen] = useState(false)
   /** Il tavolo da aprire, scelto nella colonna a sinistra */
   const [tableStart, setTableStart] = useState<string | null>(null)
   /** Il profilo di bot da aprire in Prepara il tavolo › Bot, insieme al tavolo */
@@ -668,8 +682,6 @@ function App(): React.JSX.Element {
   const [exportedIn, setExportedIn] = useState<string | null>(null)
   const [backingUp, setBackingUp] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
-  /** Finestra «Gestisci il progetto», con la scheda e la voce da mostrare */
-  const [managing, setManaging] = useState<{ tab: ManageTab; focus?: string } | null>(null)
   const [importingPackage, setImportingPackage] = useState<OpenedPackage | null>(null)
   const [importingZip, setImportingZip] = useState<OpenedProjectZip | null>(null)
   useEffect(
@@ -678,7 +690,7 @@ function App(): React.JSX.Element {
         if (tab) storeManageTab(tab)
         setManaging({ tab: tab ?? lastManageTab(), focus })
       }),
-    []
+    [setManaging]
   )
   const [sheetsOpen, setSheetsOpen] = useState(false)
   const [languagesOpen, setLanguagesOpen] = useState(false)
@@ -698,9 +710,28 @@ function App(): React.JSX.Element {
   /** Cerca e sostituisci in tutto il progetto */
   const [findingAll, setFindingAll] = useState(false)
   const [help, setHelp] = useState(false)
+  // larghezza della finestra; in media e stretta la barra laterale è un cassetto che si apre da ☰
+  const widthNow = useWidthClass()
+  // il cassetto resta aperto finché non si sceglie una voce o si cambia area
+  const [drawerFor, setDrawerFor] = useState<{ place: unknown; area: Area } | null>(null)
+  const drawer = drawerFor !== null && drawerFor.place === selected && drawerFor.area === area
+  // la pressione lunga apre i menu del tasto destro anche su iPad e iPhone
+  useEffect(() => installLongPress(), [])
+  // la sezione della guida scelta dalla ricerca delle funzioni, da leggere nella finestra Aiuto
+  const [helpPart, setHelpPart] = useState<string | undefined>(undefined)
+  /** Ricerca delle funzioni aperta (⌘K / Ctrl+K) */
+  const [searching, setSearching] = useState(false)
   // giro guidato: proposto al primo avvio, poi una volta sulla schermata del progetto
   const [tourState, setTourState] = useState<TourState>(loadTourState)
-  const [touring, setTouring] = useState<'welcome' | 'project' | TourSection | null>(null)
+  const [touring, setTouringState] = useState<'welcome' | 'project' | TourSection | null>(null)
+  // il giro del progetto indica barra laterale, set e anteprima: si fa nell'area Componenti
+  const setTouring = useCallback(
+    (tour: 'welcome' | 'project' | TourSection | null): void => {
+      if (tour === 'project') setArea('components')
+      setTouringState(tour)
+    },
+    [setArea]
+  )
   // le sezioni (template, documenti, tavolo…) hanno un giro breve la prima volta che ci si entra
   const [seenSections, setSeenSections] = useState<TourSection[]>(loadSeenSections)
   const changeTourState = (s: TourState): void => {
@@ -739,7 +770,7 @@ function App(): React.JSX.Element {
     if (!tourHasProject || tourState !== 'project' || touring) return undefined
     const timer = setTimeout(() => setTouring('project'), 1200)
     return () => clearTimeout(timer)
-  }, [tourHasProject, tourState, touring])
+  }, [tourHasProject, tourState, touring, setTouring])
   // quello di una sezione quando la sezione resta sullo schermo un momento (non di passaggio)
   useEffect(() => {
     if (!tourHasProject || tourState === 'off' || tourState === 'project' || touring)
@@ -751,7 +782,7 @@ function App(): React.JSX.Element {
       waiting = s
     }, 700)
     return () => clearInterval(timer)
-  }, [tourHasProject, tourState, touring, seenSections])
+  }, [tourHasProject, tourState, touring, seenSections, setTouring])
   const contextMenu = useContextMenu()
   // F1 apre l'aiuto da qualsiasi schermata
   useEffect(() => {
@@ -763,6 +794,18 @@ function App(): React.JSX.Element {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  // ⌘K / Ctrl+K apre e chiude la ricerca delle funzioni, con un progetto aperto
+  const hasProjectOpen = !!project
+  useEffect(() => {
+    if (!hasProjectOpen) return
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+      e.preventDefault()
+      setSearching((s) => !s)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [hasProjectOpen])
   // { ttc }: una cartella Tabletop Creator trascinata nella schermata di avvio
   const [importing, setImporting] = useState<
     false | 'ttc' | 'nandeck' | 'dextrous' | { ttc: string }
@@ -919,51 +962,56 @@ function App(): React.JSX.Element {
     }
   })
 
-  const load = useCallback(async (folder: string) => {
-    setLoading(true)
-    setError(null)
-    setRescueFolder(null)
-    try {
-      const loaded = await window.api.loadProject(folder)
-      // un progetto letto dal disco sostituisce tutto: niente controlli sui dati
-      setProjectState(loaded)
-      setDataChanged(false)
-      setDirty(new Set())
-      setDirtySheets(new Set())
-      setTrashedSheets(new Set())
-      setTrashedTemplates([])
-      setRestored([])
-      setCompareBase(null)
-      setFileDirty(false)
-      setHistoryRaw({ past: [], future: [], at: 0 })
-      // l'editor del template aperto riparte dal disco (Ricarica, o un agente che ha finito)
-      setEditorRev((r) => r + 1)
-      setSelected((s) =>
-        s.kind === 'set'
-          ? { kind: 'set', index: s.index < loaded.sets.length ? s.index : 0 }
-          : (s.kind === 'template' ? loaded.templates : (loaded.documents ?? [])).some(
-                (x) => x.name === s.name
-              )
-            ? s
-            : { kind: 'set', index: 0 }
-      )
-      updateThumbnail(loaded, true).catch((e) => console.error(e))
-      void offerRecovery.current(loaded)
-    } catch (e) {
-      const m = messageFromError(e)
-      setError(m)
-      // il file di progetto è rovinato o manca: si propone la copia o un backup
-      if (RESCUE_ERRORS.includes(m.key)) setRescueFolder(folder)
-      else if (m.key === 'load.noProjectFile')
-        // una cartella qualsiasi non ha stella.json: si propone solo se c'è qualcosa da ripristinare
-        window.api.projectRescue(folder).then(
-          (r) => (r.copy || r.backups.length) && setRescueFolder(folder),
-          () => undefined
+  const load = useCallback(
+    async (folder: string) => {
+      setLoading(true)
+      setError(null)
+      setRescueFolder(null)
+      try {
+        const loaded = await window.api.loadProject(folder)
+        // un altro progetto si apre sulla Panoramica; ricaricando lo stesso si resta dove si è
+        if (projectRef.current?.folder !== loaded.folder) setArea('project')
+        // un progetto letto dal disco sostituisce tutto: niente controlli sui dati
+        setProjectState(loaded)
+        setDataChanged(false)
+        setDirty(new Set())
+        setDirtySheets(new Set())
+        setTrashedSheets(new Set())
+        setTrashedTemplates([])
+        setRestored([])
+        setCompareBase(null)
+        setFileDirty(false)
+        setHistoryRaw({ past: [], future: [], at: 0 })
+        // l'editor del template aperto riparte dal disco (Ricarica, o un agente che ha finito)
+        setEditorRev((r) => r + 1)
+        setSelected((s) =>
+          s.kind === 'set'
+            ? { kind: 'set', index: s.index < loaded.sets.length ? s.index : 0 }
+            : (s.kind === 'template' ? loaded.templates : (loaded.documents ?? [])).some(
+                  (x) => x.name === s.name
+                )
+              ? s
+              : { kind: 'set', index: 0 }
         )
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+        updateThumbnail(loaded, true).catch((e) => console.error(e))
+        void offerRecovery.current(loaded)
+      } catch (e) {
+        const m = messageFromError(e)
+        setError(m)
+        // il file di progetto è rovinato o manca: si propone la copia o un backup
+        if (RESCUE_ERRORS.includes(m.key)) setRescueFolder(folder)
+        else if (m.key === 'load.noProjectFile')
+          // una cartella qualsiasi non ha stella.json: si propone solo se c'è qualcosa da ripristinare
+          window.api.projectRescue(folder).then(
+            (r) => (r.copy || r.backups.length) && setRescueFolder(folder),
+            () => undefined
+          )
+      } finally {
+        setLoading(false)
+      }
+    },
+    [setSelected, setArea]
+  )
 
   /** Rilegge solo i dati, quando il file dati è cambiato fuori da Stella; i template restano */
   const reloadData = useCallback(async () => {
@@ -1239,6 +1287,7 @@ function App(): React.JSX.Element {
     setProject(null)
     setError(null)
     setSelected({ kind: 'set', index: 0 })
+    setArea('project')
   }
 
   const updateTemplate = useCallback(
@@ -1651,12 +1700,7 @@ function App(): React.JSX.Element {
     if (where && exists) {
       if (where.kind === 'template')
         setEditorRestore({ side: last.side, selection: last.selection })
-      const same =
-        where.kind === selected.kind &&
-        (where.kind === 'set'
-          ? selected.kind === 'set' && selected.index === where.index
-          : 'name' in selected && selected.name === where.name)
-      if (!same) setSelected(where)
+      if (!samePlace(where, selected)) setSelected(where)
     }
   }
 
@@ -2565,7 +2609,7 @@ function App(): React.JSX.Element {
   const deleteDocument = async (name: string): Promise<void> => {
     if (!(await confirmKey(t, 'documents.deleteConfirm', { name }, { danger: true }))) return
     await documents.remove(name)
-    if (openDocument === name) setSelected({ kind: 'set', index: 0 })
+    if (openDocument === name) setSelected(() => ({ kind: 'set', index: 0 }))
   }
   /** Più documenti in un passo, con una sola conferma (Gestisci il progetto) */
   const deleteDocuments = async (names: string[]): Promise<void> => {
@@ -2575,7 +2619,7 @@ function App(): React.JSX.Element {
     )
       return
     for (const name of names) await documents.remove(name)
-    if (openDocument && names.includes(openDocument)) setSelected({ kind: 'set', index: 0 })
+    if (openDocument && names.includes(openDocument)) setSelected(() => ({ kind: 'set', index: 0 }))
   }
   /** Una copia del documento con un nome libero (Regolamento 2), che si apre */
   const duplicateDocument = async (name: string): Promise<void> => {
@@ -3709,494 +3753,6 @@ function App(): React.JSX.Element {
         ][])
       : [])
   ]
-  const sidebar =
-    project && sidebarCompact ? (
-      <nav className="sidebar compact" data-side={sidebarSide}>
-        <button
-          className="icon-btn sidebar-compact-btn"
-          title={t('sidebar.expand')}
-          onClick={() => setSidebarCompact(false)}
-        >
-          <PanelIcon />
-        </button>
-        <button
-          className="sidebar-icon"
-          title={t('manage.buttonHint')}
-          onClick={() => openManage()}
-        >
-          <ExpandIcon />
-        </button>
-        {sidebarSections.map(([id, icon, title]) => (
-          <button
-            key={id}
-            className="sidebar-icon"
-            title={title}
-            onClick={() => {
-              // apre il pannello sulla sezione scelta
-              toggleSection(id, true)
-              setSidebarCompact(false)
-              requestAnimationFrame(() =>
-                document.getElementById(`sidebar-${id}`)?.scrollIntoView({ block: 'start' })
-              )
-            }}
-          >
-            {icon}
-          </button>
-        ))}
-      </nav>
-    ) : (
-      project && (
-        <nav className="sidebar" data-side={sidebarSide} style={{ width: sidebarWidth }}>
-          <div className="sidebar-bar">
-            <button
-              className="icon-btn sidebar-compact-btn"
-              title={t('sidebar.compact')}
-              onClick={() => setSidebarCompact(true)}
-            >
-              <PanelIcon />
-            </button>
-            <button
-              className="sidebar-manage"
-              title={t('manage.buttonHint')}
-              onClick={() => openManage()}
-            >
-              <ExpandIcon />
-              {t('manage.button')}
-            </button>
-            {(() => {
-              // tutte chiuse: lo stesso pulsante le riapre
-              const allClosed = sidebarSections.every(([id]) => !sectionOpen(id))
-              const label = allClosed ? t('sidebar.expandAll') : t('sidebar.collapseAll')
-              return (
-                <button
-                  className="icon-btn sidebar-bar-btn"
-                  title={label}
-                  aria-label={label}
-                  onClick={() => sidebarSections.forEach(([id]) => setSection(id, allClosed))}
-                >
-                  <CollapseAllIcon expand={allClosed} />
-                </button>
-              )
-            })()}
-            <button
-              className={`icon-btn sidebar-bar-btn${oneSection ? ' on' : ''}`}
-              title={oneSection ? t('sidebar.oneSectionOn') : t('sidebar.oneSectionOff')}
-              aria-label={t('sidebar.oneSection')}
-              aria-pressed={oneSection}
-              onClick={() => setOneSection(!oneSection)}
-            >
-              <AccordionIcon />
-            </button>
-            <PanelSideButton side={sidebarSide} onToggle={toggleSidebarSide} />
-          </div>
-          <SidebarSection
-            id="sets"
-            onManage={() => openManage('sets')}
-            icon={<SetsIcon />}
-            title={t('sidebar.sets')}
-            open={sectionOpen('sets')}
-            onToggle={(open) => toggleSection('sets', open)}
-            actions={
-              <>
-                {project &&
-                  sortButton(
-                    project.sets.map((x) => x.name),
-                    sortSetsAlpha
-                  )}
-                <button
-                  className="icon-btn"
-                  title={t('sidebar.newSet')}
-                  onClick={() => setCreatingSet(true)}
-                >
-                  +
-                </button>
-              </>
-            }
-          >
-            <ul>
-              {project.sets.map((s, i) => (
-                <li key={s.name} {...dragSets.itemProps(i)}>
-                  <button
-                    className={selected.kind === 'set' && i === selected.index ? 'active' : ''}
-                    onClick={() => setSelected({ kind: 'set', index: i })}
-                    onContextMenu={(e) => contextMenu.open(e, setMenu(i))}
-                    {...sidebarPreview.bind({ kind: 'set', index: i })}
-                  >
-                    <span>
-                      <KindIcon
-                        kind={kindOf(project.templates.find((x) => x.name === s.template))}
-                        size={16}
-                      />
-                      {s.name}
-                      {s.data && dirtySheets.has(s.data.name) && (
-                        <span className="dirty-dot" title={t('app.unsaved')} />
-                      )}
-                    </span>
-                    <span className="muted">{s.data ? countCards(s.data) : '–'}</span>
-                  </button>
-                  <button
-                    className="icon-btn item-dup"
-                    title={t('app.more')}
-                    onClick={(e) => contextMenu.open(e, setMenu(i))}
-                  >
-                    ⋯
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </SidebarSection>
-          <SidebarSection
-            id="templates"
-            onManage={() => openManage('templates')}
-            icon={<TemplateIcon />}
-            title={t('sidebar.templates')}
-            open={sectionOpen('templates')}
-            onToggle={(open) => toggleSection('templates', open)}
-            actions={
-              <>
-                {sortButton(
-                  templateList.map((x) => x.name),
-                  () => setListOrder('templates', null)
-                )}
-                <button
-                  className="icon-btn"
-                  title={t('sidebar.newTemplate')}
-                  onClick={() => setCreating(true)}
-                >
-                  +
-                </button>
-              </>
-            }
-          >
-            <ul>
-              {templateList.map((tpl, i) => {
-                const variants = variantsOf(project.templates, tpl.name)
-                const onVariant =
-                  selected.kind === 'template' && variants.some((v) => v.name === selected.name)
-                return (
-                  <li key={tpl.name} {...dragTemplates.itemProps(i)}>
-                    <button
-                      className={
-                        (selected.kind === 'template' && selected.name === tpl.name) || onVariant
-                          ? 'active'
-                          : ''
-                      }
-                      onClick={() => setSelected({ kind: 'template', name: tpl.name })}
-                      onContextMenu={(e) => contextMenu.open(e, templateMenu(tpl.name))}
-                      {...sidebarPreview.bind({ kind: 'template', name: tpl.name })}
-                    >
-                      <span>
-                        <KindIcon kind={kindOf(tpl)} size={16} />
-                        {tpl.name}
-                        {(dirty.has(tpl.name) || variants.some((v) => dirty.has(v.name))) && (
-                          <span className="dirty-dot" title={t('app.unsaved')} />
-                        )}
-                      </span>
-                      <span
-                        className={tpl.extends ? 'muted derived-base' : 'muted'}
-                        title={
-                          tpl.extends ? `${t('inherit.derivedFrom')} ${tpl.extends}` : undefined
-                        }
-                      >
-                        {tpl.extends
-                          ? `↳ ${tpl.extends}`
-                          : // con le varianti il conteggio prende il posto delle misure
-                            !variants.length &&
-                            `${toUnit(tpl.width, lengthUnit)}×${toUnit(tpl.height, lengthUnit)}`}
-                      </span>
-                    </button>
-                    {variants.length > 0 && (
-                      <button
-                        className="variants-count"
-                        title={t('variants.openDialog')}
-                        onClick={() => setVariantsFor(tpl.name)}
-                      >
-                        {variants.length === 1
-                          ? t('variants.count.one')
-                          : t('variants.count', { n: variants.length })}
-                      </button>
-                    )}
-                    <button
-                      className="icon-btn item-dup"
-                      title={t('app.more')}
-                      onClick={(e) => contextMenu.open(e, templateMenu(tpl.name))}
-                    >
-                      ⋯
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </SidebarSection>
-          <SidebarSection
-            id="styles"
-            onManage={() => openManage('styles')}
-            icon={<StylesIcon />}
-            title={t('sidebar.styles')}
-            count={styleList.length}
-            open={sectionOpen('styles')}
-            onToggle={(open) => toggleSection('styles', open)}
-            actions={
-              <>
-                {sortButton(styleList, () => setListOrder('styles', null))}
-                <button
-                  className="icon-btn"
-                  title={t('sidebar.newStyle')}
-                  onClick={() => setEditingStyle('')}
-                >
-                  +
-                </button>
-              </>
-            }
-          >
-            {groupedItems('styles', styleList, dragStyles.dragging, (name, i) =>
-              // gli stili predefiniti non creati dall'utente stanno in una riga che si apre
-              !(name in (project.file.styles ?? {})) && !builtinStylesOpen ? null : (
-                <li key={name} {...dragStyles.itemProps(i)}>
-                  <button
-                    onClick={() => setEditingStyle(name)}
-                    {...sidebarPreview.bind({ kind: 'style', name })}
-                  >
-                    <span>.{name}</span>
-                    {!(name in (project.file.styles ?? {})) && (
-                      <span className="muted small">{t('sidebar.builtinStyle')}</span>
-                    )}
-                  </button>
-                </li>
-              )
-            )}
-            {builtinStyles > 0 && (
-              <li>
-                <button
-                  className="muted small builtin-styles-toggle"
-                  aria-expanded={builtinStylesOpen}
-                  title={t('sidebar.builtinStylesHint')}
-                  onClick={() => setBuiltinStylesOpen((v) => !v)}
-                >
-                  {builtinStylesOpen ? '▾' : '▸'} {t('sidebar.builtinStyles', { n: builtinStyles })}
-                </button>
-              </li>
-            )}
-          </SidebarSection>
-          <SidebarSection
-            id="variables"
-            onManage={() => openManage('variables')}
-            icon={<VariablesIcon />}
-            title={t('sidebar.variables')}
-            count={allVariables.length}
-            open={sectionOpen('variables')}
-            onToggle={(open) => toggleSection('variables', open)}
-            actions={
-              <>
-                {sortButton(
-                  variableList.map(([n]) => n),
-                  () => setListOrder('variables', null)
-                )}
-                <button
-                  className="icon-btn"
-                  title={t('sidebar.newVariable')}
-                  onClick={() => setEditingVariable('')}
-                >
-                  +
-                </button>
-              </>
-            }
-          >
-            <div className="sidebar-kinds" role="tablist">
-              {(['all', ...VARIABLE_TYPES] as const).map((k) => (
-                <button
-                  key={k}
-                  role="tab"
-                  aria-selected={variableTab === k}
-                  className={variableTab === k ? 'on' : undefined}
-                  onClick={() => setVariableTab(k)}
-                >
-                  {t(k === 'all' ? 'sidebar.kindAll' : `sidebar.kind.${k}`)}
-                </button>
-              ))}
-            </div>
-            {groupedItems(
-              'variables',
-              variableList.map(([n]) => n),
-              dragVariables.dragging,
-              (name, i) => (
-                <li key={name} {...dragVariables.itemProps(i)}>
-                  <button
-                    onClick={() => setEditingVariable(name)}
-                    {...sidebarPreview.bind({ kind: 'variable', name })}
-                  >
-                    <span>{name}</span>
-                    <VariableSwatch v={variables[name]} variables={variables} />
-                  </button>
-                </li>
-              )
-            )}
-          </SidebarSection>
-          <SidebarSection
-            id="documents"
-            onManage={() => openManage('documents')}
-            icon={<DocumentsIcon />}
-            title={t('sidebar.documents')}
-            open={sectionOpen('documents')}
-            onToggle={(open) => toggleSection('documents', open)}
-            actions={
-              <button
-                className="icon-btn"
-                title={t('sidebar.newDocument')}
-                onClick={() => void newDocument()}
-              >
-                +
-              </button>
-            }
-          >
-            <ul>
-              {(project.documents ?? []).map((d) => (
-                <li key={d.name}>
-                  <button
-                    className={openDocument === d.name ? 'active' : ''}
-                    onClick={() => setSelected({ kind: 'document', name: d.name })}
-                    onContextMenu={(e) => contextMenu.open(e, documentMenu(d.name))}
-                  >
-                    <span>{d.name}</span>
-                  </button>
-                  <button
-                    className="icon-btn item-dup"
-                    title={t('app.more')}
-                    onClick={(e) => contextMenu.open(e, documentMenu(d.name))}
-                  >
-                    ⋯
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!project.documents?.length && (
-              <button
-                className="sidebar-add"
-                title={t('sidebar.noDocuments')}
-                onClick={() => void newDocument()}
-              >
-                {t('sidebar.addDocument')}
-              </button>
-            )}
-          </SidebarSection>
-          <SidebarSection
-            id="notes"
-            onManage={() => openManage('notes')}
-            icon={<NotesIcon />}
-            title={t('sidebar.notes')}
-            open={sectionOpen('notes')}
-            onToggle={(open) => toggleSection('notes', open)}
-            actions={
-              <button
-                className="icon-btn"
-                title={t('sidebar.newNote')}
-                onClick={() => void newNote()}
-              >
-                +
-              </button>
-            }
-          >
-            <ul>
-              {(project.notes ?? []).map((n) => (
-                <li key={n.name}>
-                  <button
-                    className={openNote === n.name ? 'active' : ''}
-                    onClick={() => {
-                      if (openNote && openNote !== n.name) flushNote(openNote)
-                      setOpenNote(openNote === n.name ? null : n.name)
-                    }}
-                  >
-                    <span>{n.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!project.notes?.length && (
-              <button
-                className="sidebar-add"
-                title={t('sidebar.noNotes')}
-                onClick={() => void newNote()}
-              >
-                {t('sidebar.addNote')}
-              </button>
-            )}
-          </SidebarSection>
-          <SidebarSection
-            id="tables"
-            icon={<TablesIcon />}
-            title={t('sidebar.tables')}
-            open={sectionOpen('tables')}
-            onToggle={(open) => toggleSection('tables', open)}
-            actions={
-              <button className="icon-btn" title={t('tables.new')} onClick={() => void newTable()}>
-                +
-              </button>
-            }
-          >
-            <ul>
-              {(project.tables ?? []).map((d) => (
-                <li key={d.name}>
-                  <button
-                    title={t('tables.openHint')}
-                    onClick={() => openTable(d.name)}
-                    onContextMenu={(e) => contextMenu.open(e, tableMenu(d.name))}
-                  >
-                    <span>{d.name}</span>
-                  </button>
-                  <button
-                    className="icon-btn item-dup"
-                    title={t('app.more')}
-                    onClick={(e) => contextMenu.open(e, tableMenu(d.name))}
-                  >
-                    ⋯
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!project.tables?.length && (
-              <button className="sidebar-add" onClick={() => void newTable()}>
-                {t('tables.add')}
-              </button>
-            )}
-          </SidebarSection>
-          {!!project.playtests?.length && (
-            <SidebarSection
-              id="playtest"
-              icon={<PlaytestIcon />}
-              title={t('sidebar.playtest')}
-              open={sectionOpen('playtest')}
-              onToggle={(open) => toggleSection('playtest', open)}
-            >
-              <ul>
-                {project.playtests.map((p) => (
-                  <li key={p.name}>
-                    <button
-                      className={viewingPlaytest === p.name ? 'active' : ''}
-                      onClick={() => setViewingPlaytest(p.name)}
-                      onContextMenu={(e) => contextMenu.open(e, playtestMenu(p.name))}
-                    >
-                      <span>{p.name}</span>
-                    </button>
-                    <button
-                      className="icon-btn item-dup"
-                      title={t('app.more')}
-                      onClick={(e) => contextMenu.open(e, playtestMenu(p.name))}
-                    >
-                      ⋯
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </SidebarSection>
-          )}
-          {project.unusedSheets.length > 0 && (
-            <p className="muted small">
-              {t('sidebar.unusedSheets', { names: project.unusedSheets.join(', ') })}
-            </p>
-          )}
-        </nav>
-      )
-    )
 
   /**
    * Azioni su un set o un template: le stesse nel ⋯ della barra laterale, col tasto destro
@@ -4315,16 +3871,13 @@ function App(): React.JSX.Element {
   }
   const manageActions: ManageActions = {
     openSet: (index) => {
-      setManaging(null)
-      setSelected({ kind: 'set', index })
+      go({ kind: 'set', index })
     },
     openTemplate: (name) => {
-      setManaging(null)
-      setSelected({ kind: 'template', name })
+      go({ kind: 'template', name })
     },
     openDocument: (name) => {
-      setManaging(null)
-      setSelected({ kind: 'document', name })
+      go({ kind: 'document', name })
     },
     openNote: (name) => {
       setManaging(null)
@@ -4353,8 +3906,7 @@ function App(): React.JSX.Element {
       void newTable()
     },
     openPlaytest: (name) => {
-      setManaging(null)
-      setViewingPlaytest(name)
+      go({ kind: 'playtest', name })
     },
     playtestMenu,
     openBot: (name) => {
@@ -4423,6 +3975,7 @@ function App(): React.JSX.Element {
           )} · ${t('export.menu.repeatHint')}`
         : t('export.menu.repeatHint'),
       disabled: !lastExport || !!exportRun?.progress,
+      disabledWhy: lastExport ? t('search.why.exporting') : t('search.why.noExport'),
       onClick: () => void repeatExport()
     },
     ...((project?.file.export?.named ?? []).length
@@ -4474,6 +4027,88 @@ function App(): React.JSX.Element {
     }
   ]
   // cinque gruppi con il titolo, nello stesso ordine del menu File dell'app desktop
+  const homeActions: HomeActions = {
+    openSet: (index) => go({ kind: 'set', index }),
+    openTemplate: (name) => go({ kind: 'template', name }),
+    openDocument: (name) => go({ kind: 'document', name }),
+    openNote: (name) => {
+      if (openNote && openNote !== name) flushNote(openNote)
+      setOpenNote(name)
+    },
+    openTable,
+    openGame: (name) => go({ kind: 'playtest', name }),
+    newSet: () => setCreatingSet(true),
+    newDocument: () => void newDocument(),
+    newNote: () => void newNote(),
+    newTable: () => void newTable(),
+    compareGames: () => setGamesCompare(true),
+    manage: () => openManage(),
+    exportAll: () => openExport()
+  }
+  // ogni area mostra le sue sezioni; la Panoramica non ha barra laterale
+  const sidebar = project && area !== 'project' && (
+    <VisibleSections.Provider value={AREA_SECTIONS[area]}>
+      <Sidebar
+        lengthUnit={lengthUnit}
+        project={project}
+        selected={selected}
+        setSelected={setSelected}
+        viewingPlaytest={viewingPlaytest}
+        setViewingPlaytest={setViewingPlaytest}
+        openNote={openNote}
+        setOpenNote={setOpenNote}
+        openTable={openTable}
+        dirty={dirty}
+        setCreating={setCreating}
+        setEditingStyle={setEditingStyle}
+        setEditingVariable={setEditingVariable}
+        variableTab={variableTab}
+        setVariableTab={setVariableTab}
+        setCreatingSet={setCreatingSet}
+        contextMenu={contextMenu}
+        setVariantsFor={setVariantsFor}
+        dirtySheets={dirtySheets}
+        sidebarWidth={sidebarWidth}
+        sidebarSide={sidebarSide}
+        toggleSidebarSide={toggleSidebarSide}
+        sidebarCompact={sidebarCompact && widthNow === 'wide'}
+        setSidebarCompact={setSidebarCompact}
+        oneSection={oneSection}
+        setOneSection={setOneSection}
+        sidebarPreview={sidebarPreview}
+        sortSetsAlpha={sortSetsAlpha}
+        setListOrder={setListOrder}
+        flushNote={flushNote}
+        newNote={newNote}
+        newTable={newTable}
+        tableMenu={tableMenu}
+        playtestMenu={playtestMenu}
+        openDocument={openDocument}
+        newDocument={newDocument}
+        documentMenu={documentMenu}
+        styleList={styleList}
+        builtinStyles={builtinStyles}
+        builtinStylesOpen={builtinStylesOpen}
+        setBuiltinStylesOpen={setBuiltinStylesOpen}
+        variables={variables}
+        allVariables={allVariables}
+        variableList={variableList}
+        templateList={templateList}
+        dragSets={dragSets}
+        dragTemplates={dragTemplates}
+        dragStyles={dragStyles}
+        dragVariables={dragVariables}
+        groupedItems={groupedItems}
+        sortButton={sortButton}
+        sectionOpen={sectionOpen}
+        setSection={setSection}
+        toggleSection={toggleSection}
+        sidebarSections={sidebarSections.filter(([id]) => AREA_SECTIONS[area].includes(id))}
+        setMenu={setMenu}
+        templateMenu={templateMenu}
+      />
+    </VisibleSections.Provider>
+  )
   const projectMenu: MenuEntry[] = [
     { heading: t('projectMenu.project') },
     {
@@ -4550,6 +4185,11 @@ function App(): React.JSX.Element {
 
   // menu dell'app desktop: le stesse voci della barra, con le scorciatoie accanto
   const menuCommands: Record<string, () => void> = {
+    search: () => project && setSearching(true),
+    areaProject: () => project && setArea('project'),
+    areaComponents: () => project && setArea('components'),
+    areaDocuments: () => project && setArea('documents'),
+    areaPlaytest: () => project && setArea('playtest'),
     open: () => void open(),
     save: () => void saveAll(),
     export: () => openExport(),
@@ -4578,6 +4218,135 @@ function App(): React.JSX.Element {
     openFolder: () => project && void window.api.showFolder(project.folder),
     updates: checkForUpdateNow,
     website: () => window.open(WEBSITE)
+  }
+  // le funzioni che la ricerca trova: creare qualcosa, salvare, e le voci dei menu della barra
+  const searchCommands = (): CommandEntry[] => {
+    const fn = (
+      id: string,
+      title: string,
+      where: string,
+      run: () => void,
+      syn?: string,
+      shortcut?: string
+    ): CommandEntry => ({
+      id,
+      kind: 'function',
+      title: title.replace(/…$/, ''),
+      where,
+      keywords: syn,
+      shortcut,
+      run
+    })
+    const synonyms = new Map<string, string>([
+      [t('export.menu.components'), t('search.syn.export')],
+      [t('app.backup'), t('search.syn.backup')]
+    ])
+    return [
+      fn(
+        'newSet',
+        t('sidebar.newSet'),
+        t('sidebar.sets'),
+        () => setCreatingSet(true),
+        t('search.syn.newSet')
+      ),
+      fn(
+        'newTemplate',
+        t('sidebar.newTemplate'),
+        t('sidebar.templates'),
+        () => setCreating(true),
+        t('search.syn.newTemplate')
+      ),
+      fn(
+        'newDocument',
+        t('sidebar.newDocument'),
+        t('sidebar.documents'),
+        () => void newDocument(),
+        t('search.syn.newDocument')
+      ),
+      fn(
+        'newNote',
+        t('sidebar.newNote'),
+        t('sidebar.notes'),
+        () => void newNote(),
+        t('search.syn.newNote')
+      ),
+      fn(
+        'newTable',
+        t('tables.new'),
+        t('sidebar.tables'),
+        () => void newTable(),
+        t('search.syn.newTable')
+      ),
+      fn(
+        'newStyle',
+        t('sidebar.newStyle'),
+        t('sidebar.styles'),
+        () => setEditingStyle(''),
+        t('search.syn.newStyle')
+      ),
+      fn(
+        'newVariable',
+        t('sidebar.newVariable'),
+        t('sidebar.variables'),
+        () => setEditingVariable(''),
+        t('search.syn.newVariable')
+      ),
+      fn(
+        'images',
+        t('search.images'),
+        t('manage.menu'),
+        () => openManage('images'),
+        t('search.syn.images')
+      ),
+      {
+        ...fn(
+          'save',
+          t('app.save'),
+          t('projectMenu.project'),
+          () => void saveAll(),
+          t('search.syn.save'),
+          keyLabel('⌘S')
+        ),
+        disabled: !anyDirty || saving,
+        why: saving ? t('search.why.saving') : t('search.why.saved')
+      },
+      ...menuEntries(
+        'export',
+        t('app.export').replace(/…$/, ''),
+        exportMenu,
+        (l) => synonyms.get(l),
+        true
+      ).map((e) =>
+        // senza un'esportazione da ripetere, la voce porta alla finestra che ne fa una
+        e.disabled && !lastExport
+          ? { ...e, instead: { label: t('app.export').replace(/…$/, ''), run: () => openExport() } }
+          : e
+      ),
+      fn(
+        'table',
+        t('playtest.menu.table'),
+        t('playtest.button'),
+        () => openTable(null),
+        t('search.syn.newTable')
+      ),
+      fn(
+        'compareGames',
+        t('games.compare.menu'),
+        t('playtest.button'),
+        () => setGamesCompare(true),
+        t('games.compare.menuHint')
+      ),
+      ...menuEntries('project', t('app.projectMenu'), projectMenu, (l) => synonyms.get(l)),
+      fn(
+        'help',
+        t('app.help'),
+        t('app.help'),
+        () => setHelp(true),
+        `${t('tip.help')} ${t('search.syn.help')}`,
+        'F1'
+      ),
+      { ...fn('tour', t('search.tour'), t('app.help'), () => setTouring('project')), kind: 'path' }
+    ]
   }
   const commandsRef = useRef(menuCommands)
   useEffect(() => {
@@ -4669,6 +4438,11 @@ function App(): React.JSX.Element {
       {
         label: t('menu.view'),
         items: [
+          { id: 'areaProject', label: t('area.project'), enabled: hasProject },
+          { id: 'areaComponents', label: t('area.components'), enabled: hasProject },
+          { id: 'areaDocuments', label: t('area.documents'), enabled: hasProject },
+          { id: 'areaPlaytest', label: t('area.playtest'), enabled: hasProject },
+          sep,
           { id: 'uiBigger', label: t('menu.uiBigger'), accelerator: 'CmdOrCtrl+Plus' },
           // ⌘= per le tastiere in cui + vuole il Maiuscolo
           { id: 'uiBigger', label: t('menu.uiBigger'), accelerator: 'CmdOrCtrl+=', visible: false },
@@ -4683,6 +4457,13 @@ function App(): React.JSX.Element {
         label: t('menu.help'),
         items: [
           { id: 'help', label: t('app.help'), accelerator: 'F1', showOnly: true },
+          {
+            id: 'search',
+            label: t('search.button').replace(/…$/, ''),
+            accelerator: 'CmdOrCtrl+K',
+            showOnly: true,
+            enabled: hasProject
+          },
           { id: 'aiTools', label: t('app.aiTools') },
           sep,
           { id: 'updates', label: t('update.check') },
@@ -4822,7 +4603,11 @@ function App(): React.JSX.Element {
                     <SaveStyleContext.Provider value={project ? saveStyle : null}>
                       <EditVariableContext.Provider value={project ? openVariable : null}>
                         <SaveVariableContext.Provider value={project ? saveVariable : null}>
-                          <div className="app">
+                          <div
+                            className="app"
+                            data-width={widthNow}
+                            data-drawer={drawer && widthNow !== 'wide' ? 'open' : undefined}
+                          >
                             <Tooltip />
                             {contextMenu.node}
                             {playtest.recording && (
@@ -4914,9 +4699,23 @@ function App(): React.JSX.Element {
                               />
                             )}
                             {!window.api.isWeb && <UpdateNotice dirty={anyDirty} />}
+                            {searching && project && (
+                              <CommandSearch
+                                getCommands={searchCommands}
+                                onClose={() => setSearching(false)}
+                                onGuide={(anchor) => {
+                                  setHelpPart(anchor)
+                                  setHelp(true)
+                                }}
+                              />
+                            )}
                             {help && (
                               <HelpDialog
-                                onClose={() => setHelp(false)}
+                                part={helpPart}
+                                onClose={() => {
+                                  setHelp(false)
+                                  setHelpPart(undefined)
+                                }}
                                 onTour={() => {
                                   setHelp(false)
                                   setTouring(project ? 'project' : 'welcome')
@@ -4936,131 +4735,39 @@ function App(): React.JSX.Element {
                               />
                             )}
                             {project && (
-                              <header className="toolbar">
-                                <span className="project-name" title={project.folder}>
-                                  {project.file.name}
-                                </span>
-                                {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
-                                <span className="tool-group">
-                                  <button
-                                    className="tool"
-                                    title={t('editor.undo')}
-                                    disabled={!history.past.length}
-                                    onClick={() => undoData(false)}
-                                  >
-                                    ↶
-                                  </button>
-                                  <button
-                                    className="tool"
-                                    title={t('editor.redo')}
-                                    disabled={!history.future.length}
-                                    onClick={() => undoData(true)}
-                                  >
-                                    ↷
-                                  </button>
-                                  <HistoryMenu
-                                    past={history.past}
-                                    future={history.future}
-                                    current={project}
-                                    placeName={(w) =>
-                                      w.kind === 'set'
-                                        ? (project.sets[w.index]?.name ?? '')
-                                        : w.name
-                                    }
-                                    onTravel={undoData}
-                                  />
-                                </span>
-                                {languages.length > 0 && (
-                                  <select
-                                    className="card-language"
-                                    value={localization?.language ?? languages[0]}
-                                    title={t('tip.cardLanguage')}
-                                    aria-label={t('app.cardLanguage')}
-                                    onChange={(e) =>
-                                      setCardLanguage(
-                                        e.target.value === languages[0] ? null : e.target.value
-                                      )
-                                    }
-                                  >
-                                    {languages.map((l) => (
-                                      <option key={l} value={l}>
-                                        {languageName(l, lang)}
-                                      </option>
-                                    ))}
-                                  </select>
-                                )}
-                                {loading && <span className="muted">{t('app.loading')}</span>}
-                                <span className="spacer" />
-                                {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
-                                <button
-                                  className="primary tour-save"
-                                  disabled={!anyDirty || saving}
-                                  title={t('app.saveHint')}
-                                  onClick={() => void saveAll()}
-                                >
-                                  {anyDirty ? t('app.save') : t('app.saved')}
-                                </button>
-                                <span className="split-button tour-export">
-                                  <button onClick={() => openExport()} title={t('tip.export')}>
-                                    {t('app.export')}
-                                  </button>
-                                  <Menu
-                                    label="▾"
-                                    title={t('app.exportMenu')}
-                                    alignRight
-                                    items={exportMenu}
-                                  />
-                                </span>
-                                {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
-                                <Menu
-                                  className="tour-playtest"
-                                  label={`${t('playtest.button')} ▾`}
-                                  title={t('playtest.menuHint')}
-                                  items={[
-                                    ...(window.api.isWeb
-                                      ? []
-                                      : [
-                                          {
-                                            label: t('playtest.menu.tts'),
-                                            title: t('playtest.buttonHint'),
-                                            disabled: playtest.recording,
-                                            onClick: () => setPlaytestDialog(true)
-                                          }
-                                        ]),
-                                    {
-                                      label: t('playtest.menu.table'),
-                                      title: t('table.buttonHint'),
-                                      onClick: () => openTable(null)
-                                    },
-                                    {
-                                      label: t('games.compare.menu'),
-                                      title: t('games.compare.menuHint'),
-                                      onClick: () => setGamesCompare(true)
-                                    },
-                                    {
-                                      label: t('questionnaire.pasteMenu'),
-                                      title: t('questionnaire.pasteMenuHint'),
-                                      onClick: () => setPasteReplies(true)
-                                    }
-                                  ]}
-                                />
-                                <Menu
-                                  className="tour-project"
-                                  label={`${t('app.projectMenu')} ▾`}
-                                  title={t('tip.projectMenu')}
-                                  alignRight
-                                  items={projectMenu}
-                                />
-                                <ScreenVideoButton />
-                                <button
-                                  className="tour-help"
-                                  onClick={() => setHelp(true)}
-                                  title={t('tip.help')}
-                                >
-                                  {t('app.help')}
-                                </button>
-                                {settings}
-                              </header>
+                              <TopBar
+                                project={project}
+                                area={area}
+                                onArea={setArea}
+                                width={widthNow}
+                                onDrawer={
+                                  widthNow !== 'wide' && area !== 'project'
+                                    ? () => setDrawerFor({ place: selected, area })
+                                    : undefined
+                                }
+                                history={history}
+                                onUndo={undoData}
+                                onSearch={() => setSearching(true)}
+                                searchKey={keyLabel('⌘K')}
+                                languages={languages}
+                                cardLanguage={localization?.language}
+                                onCardLanguage={setCardLanguage}
+                                loading={loading}
+                                dirty={anyDirty}
+                                saving={saving}
+                                onSave={() => void saveAll()}
+                                onExport={() => openExport()}
+                                exportMenu={exportMenu}
+                                recording={playtest.recording}
+                                onPlaytestTts={() => setPlaytestDialog(true)}
+                                onOpenTable={() => openTable(null)}
+                                onCompareGames={() => setGamesCompare(true)}
+                                onPasteReplies={() => setPasteReplies(true)}
+                                projectMenu={projectMenu}
+                                onHelp={() => setHelp(true)}
+                                video={<ScreenVideoButton />}
+                                settings={settings}
+                              />
                             )}
 
                             {project && error && <div className="banner error">{t(error)}</div>}
@@ -5122,6 +4829,12 @@ function App(): React.JSX.Element {
 
                             {project ? (
                               <main className="workspace">
+                                {drawer && widthNow !== 'wide' && (
+                                  <div
+                                    className="drawer-backdrop"
+                                    onClick={() => setDrawerFor(null)}
+                                  />
+                                )}
                                 {sidebarSide === 'left' && (
                                   <>
                                     {sidebar}
@@ -5135,9 +4848,20 @@ function App(): React.JSX.Element {
                                     )}
                                   </>
                                 )}
-                                <ErrorBoundary key={screenKey(selected, openDocument)}>
-                                  {openDocument &&
-                                  project.documents?.some((d) => d.name === openDocument) ? (
+                                <ErrorBoundary key={`${area}:${screenKey(selected, openDocument)}`}>
+                                  {area === 'project' ? (
+                                    <ProjectHome
+                                      project={project}
+                                      unit={lengthUnit}
+                                      actions={homeActions}
+                                    />
+                                  ) : area === 'playtest' ? (
+                                    <PlaytestHome project={project} actions={homeActions} />
+                                  ) : area === 'documents' &&
+                                    !project.documents?.some((d) => d.name === openDocument) ? (
+                                    <DocumentsHome project={project} actions={homeActions} />
+                                  ) : openDocument &&
+                                    project.documents?.some((d) => d.name === openDocument) ? (
                                     <DocumentView
                                       key={openDocument}
                                       name={openDocument}

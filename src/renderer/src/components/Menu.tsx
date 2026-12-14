@@ -6,6 +6,8 @@ export type MenuItem =
       label: string
       onClick(): void
       disabled?: boolean
+      /** Perché è spenta e quando torna disponibile: lo mostra la ricerca delle funzioni */
+      disabledWhy?: string
       /** Azione che toglie qualcosa: in rosso, in fondo al menu */
       danger?: boolean
       /** Suggerimento al passaggio del mouse */

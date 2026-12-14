@@ -1,4 +1,6 @@
+import { useContext } from 'react'
 import { useI18n } from '../i18n/context'
+import { VisibleSections } from '../shell/areas'
 import { ChevronIcon, ExpandIcon } from './icons'
 
 /** Sezione della barra laterale: il titolo apre e chiude l'elenco */
@@ -25,8 +27,11 @@ export default function SidebarSection({
   /** Pulsanti a destra del titolo, per esempio "+" */
   actions?: React.ReactNode
   children: React.ReactNode
-}): React.JSX.Element {
+}): React.JSX.Element | null {
   const { t } = useI18n()
+  // ogni area della barra in alto mostra solo le sue sezioni
+  const visible = useContext(VisibleSections)
+  if (visible && !visible.includes(id)) return null
   return (
     <section className={open ? 'sidebar-section' : 'sidebar-section closed'} id={`sidebar-${id}`}>
       <h2 className="with-action">

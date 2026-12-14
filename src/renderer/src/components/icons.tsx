@@ -456,3 +456,24 @@ export function HistoryIcon(): React.JSX.Element {
     </svg>
   )
 }
+
+/** Panoramica: una casa */
+export function HomeIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <path d="M2 7.5 8 2.5l6 5" />
+      <path d="M3.5 6.5V13.5h9V6.5" />
+      <path d="M6.5 13.5V9.5h3v4" />
+    </Outline>
+  )
+}
+
+/** Ricerca: una lente */
+export function SearchIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <circle cx="7" cy="7" r="4.5" />
+      <path d="M10.5 10.5 14 14" />
+    </Outline>
+  )
+}
