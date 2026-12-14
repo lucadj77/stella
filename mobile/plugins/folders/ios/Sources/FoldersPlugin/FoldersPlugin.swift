@@ -1,0 +1,337 @@
+import Foundation
+import Capacitor
+import UIKit
+import UniformTypeIdentifiers
+
+/// Cartelle per la versione mobile di Stella (src/web/fs/native.ts). Tre tipi di radice:
+/// "app" (Documenti dell'app, visibile nell'app File), "data" (dati privati dell'app) e le
+/// cartelle scelte con il selettore di documenti, ricordate con un segnalibro.
+/// I percorsi sono relativi alla radice, con / come separatore; "" è la radice stessa.
+/// Gli errori hanno come codice il nome dell'errore del browser: NotFoundError,
+/// TypeMismatchError, NotAllowedError, InvalidModificationError, AbortError.
+@objc(FoldersPlugin)
+public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
+    public let identifier = "FoldersPlugin"
+    public let jsName = "StellaFolders"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "roots", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stat", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "list", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "read", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "mkdir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise)
+    ]
+
+    private struct FolderError: Error {
+        let code: String
+        let message: String
+    }
+
+    private let storeKey = "stella.folders"
+    private let queue = DispatchQueue(label: "stella.folders", qos: .userInitiated)
+    /// Cartelle scelte con l'accesso già aperto (startAccessingSecurityScopedResource)
+    private var active: [String: URL] = [:]
+    private var pickCall: CAPPluginCall?
+
+    // ——— Radici ———
+
+    private func saved() -> [String: [String: Any]] {
+        UserDefaults.standard.dictionary(forKey: storeKey) as? [String: [String: Any]] ?? [:]
+    }
+
+    private func save(_ id: String, bookmark: Data, name: String) {
+        var all = saved()
+        all[id] = ["bookmark": bookmark, "name": name]
+        UserDefaults.standard.set(all, forKey: storeKey)
+    }
+
+    private func base(_ root: String) throws -> URL {
+        let fm = FileManager.default
+        if root == "app" {
+            return fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        }
+        if root == "data" {
+            let url = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("Stella", isDirectory: true)
+            try fm.createDirectory(at: url, withIntermediateDirectories: true)
+            return url
+        }
+        if let url = active[root] { return url }
+        guard let entry = saved()[root], let data = entry["bookmark"] as? Data else {
+            throw FolderError(code: "NotFoundError", message: "unknown folder \(root)")
+        }
+        var stale = false
+        let url: URL
+        do {
+            url = try URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+        } catch {
+            // il segnalibro non vale più (cartella spostata, servizio scollegato): va scelta di nuovo
+            throw FolderError(code: "NotAllowedError", message: "bookmark: \(error.localizedDescription)")
+        }
+        guard url.startAccessingSecurityScopedResource() else {
+            throw FolderError(code: "NotAllowedError", message: "no access to \(url.lastPathComponent)")
+        }
+        if stale, let fresh = try? url.bookmarkData() {
+            save(root, bookmark: fresh, name: entry["name"] as? String ?? url.lastPathComponent)
+        }
+        active[root] = url
+        return url
+    }
+
+    private func parts(_ path: String) -> [String] {
+        path.split(separator: "/").map(String.init).filter { !$0.isEmpty && $0 != "." }
+    }
+
+    private func url(_ root: String, _ path: String) throws -> URL {
+        var url = try base(root)
+        for p in parts(path) { url.appendPathComponent(p) }
+        return url
+    }
+
+    // ——— File in iCloud non ancora scaricati ———
+
+    /// Il segnaposto di un file di iCloud non scaricato: .nome.icloud accanto al nome vero
+    private func placeholder(_ url: URL) -> URL {
+        url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent).icloud")
+    }
+
+    private func exists(_ url: URL) -> (exists: Bool, dir: Bool) {
+        var isDir: ObjCBool = false
+        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) {
+            return (true, isDir.boolValue)
+        }
+        if FileManager.default.fileExists(atPath: placeholder(url).path) { return (true, false) }
+        return (false, false)
+    }
+
+    private func info(_ url: URL) throws -> [String: Any] {
+        let (found, dir) = exists(url)
+        if !found { throw FolderError(code: "NotFoundError", message: url.lastPathComponent) }
+        let real = FileManager.default.fileExists(atPath: url.path) ? url : placeholder(url)
+        let values = try? real.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+        let mtime = (values?.contentModificationDate?.timeIntervalSince1970 ?? 0) * 1000
+        return [
+            "name": url.lastPathComponent,
+            "dir": dir,
+            "size": dir ? 0 : (values?.fileSize ?? 0),
+            "mtime": mtime,
+            "cloud": real != url
+        ]
+    }
+
+    // ——— Lettura e scrittura coordinate (i servizi come iCloud e Google Drive scaricano qui) ———
+
+    private func coordinatedRead(_ url: URL) throws -> Data {
+        if !FileManager.default.fileExists(atPath: url.path) {
+            try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+        }
+        var coordError: NSError?
+        var result: Result<Data, Error> = .failure(FolderError(code: "NotFoundError", message: url.lastPathComponent))
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordError) { u in
+            result = Result { try Data(contentsOf: u) }
+        }
+        if let e = coordError { throw e }
+        return try result.get()
+    }
+
+    private func coordinatedWrite(_ url: URL, _ data: Data) throws {
+        var coordError: NSError?
+        var result: Result<Void, Error> = .success(())
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &coordError) { u in
+            result = Result { try data.write(to: u, options: .atomic) }
+        }
+        if let e = coordError { throw e }
+        try result.get()
+    }
+
+    private func coordinatedDelete(_ url: URL) throws {
+        var coordError: NSError?
+        var result: Result<Void, Error> = .success(())
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forDeleting, error: &coordError) { u in
+            result = Result { try FileManager.default.removeItem(at: u) }
+        }
+        if let e = coordError { throw e }
+        try result.get()
+    }
+
+    // ——— Esecuzione ———
+
+    private func run(_ call: CAPPluginCall, _ job: @escaping () throws -> [String: Any]?) {
+        queue.async {
+            do {
+                if let res = try job() { call.resolve(res) } else { call.resolve() }
+            } catch let e as FolderError {
+                call.reject(e.message, e.code)
+            } catch let e as NSError {
+                let code: String
+                switch (e.domain, e.code) {
+                case (NSCocoaErrorDomain, NSFileReadNoSuchFileError), (NSCocoaErrorDomain, NSFileNoSuchFileError):
+                    code = "NotFoundError"
+                case (NSCocoaErrorDomain, NSFileReadNoPermissionError), (NSCocoaErrorDomain, NSFileWriteNoPermissionError):
+                    code = "NotAllowedError"
+                default:
+                    code = "UnknownError"
+                }
+                call.reject(e.localizedDescription, code, e)
+            }
+        }
+    }
+
+    // ——— Metodi ———
+
+    @objc func roots(_ call: CAPPluginCall) {
+        run(call) {
+            let list = self.saved().map { (id, v) in ["id": id, "name": v["name"] as? String ?? ""] }
+            return ["app": try self.base("app").path, "saved": list]
+        }
+    }
+
+    @objc func pick(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false)
+            picker.delegate = self
+            picker.allowsMultipleSelection = false
+            self.pickCall = call
+            self.bridge?.viewController?.present(picker, animated: true)
+        }
+    }
+
+    public func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let call = pickCall, let url = urls.first else { return }
+        pickCall = nil
+        guard url.startAccessingSecurityScopedResource() else {
+            call.reject("no access to \(url.lastPathComponent)", "NotAllowedError")
+            return
+        }
+        do {
+            let bookmark = try url.bookmarkData()
+            // la stessa cartella scelta di nuovo tiene il suo id
+            let id = active.first(where: { $0.value.standardizedFileURL == url.standardizedFileURL })?.key
+                ?? UUID().uuidString
+            save(id, bookmark: bookmark, name: url.lastPathComponent)
+            active[id] = url
+            call.resolve(["id": id, "name": url.lastPathComponent])
+        } catch {
+            call.reject(error.localizedDescription, "NotAllowedError", error)
+        }
+    }
+
+    public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        pickCall?.reject("cancelled", "AbortError")
+        pickCall = nil
+    }
+
+    @objc func forget(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        run(call) {
+            self.active.removeValue(forKey: root)?.stopAccessingSecurityScopedResource()
+            var all = self.saved()
+            all.removeValue(forKey: root)
+            UserDefaults.standard.set(all, forKey: self.storeKey)
+            return nil
+        }
+    }
+
+    @objc func stat(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        let path = call.getString("path") ?? ""
+        run(call) { try self.info(try self.url(root, path)) }
+    }
+
+    @objc func list(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        let path = call.getString("path") ?? ""
+        run(call) {
+            let dir = try self.url(root, path)
+            let (found, isDir) = self.exists(dir)
+            if !found { throw FolderError(code: "NotFoundError", message: path) }
+            if !isDir { throw FolderError(code: "TypeMismatchError", message: path) }
+            var names: [String] = []
+            var coordError: NSError?
+            var listError: Error?
+            NSFileCoordinator().coordinate(readingItemAt: dir, options: [], error: &coordError) { u in
+                do {
+                    names = try FileManager.default.contentsOfDirectory(atPath: u.path)
+                } catch {
+                    listError = error
+                }
+            }
+            if let e = coordError { throw e }
+            if let e = listError { throw e }
+            var seen = Set<String>()
+            var entries: [[String: Any]] = []
+            for raw in names where raw != ".DS_Store" {
+                // un segnaposto di iCloud vale come il file che rappresenta
+                var name = raw
+                if raw.hasPrefix("."), raw.hasSuffix(".icloud") {
+                    name = String(raw.dropFirst().dropLast(".icloud".count))
+                }
+                if seen.contains(name) { continue }
+                seen.insert(name)
+                if let i = try? self.info(dir.appendingPathComponent(name)) { entries.append(i) }
+            }
+            return ["entries": entries]
+        }
+    }
+
+    @objc func read(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        let path = call.getString("path") ?? ""
+        run(call) {
+            let file = try self.url(root, path)
+            let (found, isDir) = self.exists(file)
+            if !found { throw FolderError(code: "NotFoundError", message: path) }
+            if isDir { throw FolderError(code: "TypeMismatchError", message: path) }
+            return ["data": try self.coordinatedRead(file).base64EncodedString()]
+        }
+    }
+
+    @objc func write(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        let path = call.getString("path") ?? ""
+        let data = Data(base64Encoded: call.getString("data") ?? "") ?? Data()
+        run(call) {
+            let file = try self.url(root, path)
+            if self.exists(file).dir { throw FolderError(code: "TypeMismatchError", message: path) }
+            if !self.exists(file.deletingLastPathComponent()).dir {
+                throw FolderError(code: "NotFoundError", message: path)
+            }
+            try self.coordinatedWrite(file, data)
+            return nil
+        }
+    }
+
+    @objc func mkdir(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        let path = call.getString("path") ?? ""
+        run(call) {
+            let dir = try self.url(root, path)
+            let (found, isDir) = self.exists(dir)
+            if found && isDir { return nil }
+            if found { throw FolderError(code: "TypeMismatchError", message: path) }
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false)
+            return nil
+        }
+    }
+
+    @objc func remove(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        let path = call.getString("path") ?? ""
+        let recursive = call.getBool("recursive") ?? false
+        run(call) {
+            let target = try self.url(root, path)
+            let (found, isDir) = self.exists(target)
+            if !found { throw FolderError(code: "NotFoundError", message: path) }
+            if isDir && !recursive,
+               let kids = try? FileManager.default.contentsOfDirectory(atPath: target.path), !kids.isEmpty {
+                throw FolderError(code: "InvalidModificationError", message: path)
+            }
+            let real = FileManager.default.fileExists(atPath: target.path) ? target : self.placeholder(target)
+            try self.coordinatedDelete(real)
+            return nil
+        }
+    }
+}

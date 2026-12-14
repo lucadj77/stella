@@ -1,4 +1,5 @@
 import { ROOTS, getAll, put } from './idb'
+import { NativeFolder, isNativeApp, pickNativeFolder } from './native'
 
 // Cartelle che l'utente ha scelto nel browser. Il browser non dà percorsi veri: ogni cartella
 // scelta diventa /<nome>, e i file sotto di essa /<nome>/sotto/file. Così il codice del progetto
@@ -16,18 +17,34 @@ export const DATA_ROOT = '/' + DATA_KEY
 
 /** Le cartelle già autorizzate in passato, da leggere prima di avviare l'app */
 export async function loadRoots(): Promise<void> {
+  const native = isNativeApp()
   try {
-    roots.set(DATA_KEY, await navigator.storage.getDirectory())
+    // nell'app per tablet e telefono i dati stanno nella cartella privata dell'app
+    roots.set(
+      DATA_KEY,
+      native
+        ? (new NativeFolder('data', '', DATA_KEY) as unknown as FileSystemDirectoryHandle)
+        : await navigator.storage.getDirectory()
+    )
   } catch (e) {
     console.error(e)
   }
+  if (native)
+    roots.set(APP_KEY, new NativeFolder('app', '', APP_KEY) as unknown as FileSystemDirectoryHandle)
   try {
     for (const { key, value } of await getAll<FileSystemDirectoryHandle>(ROOTS))
-      roots.set(key, value)
+      roots.set(key, (NativeFolder.revive(value) as unknown as FileSystemDirectoryHandle) ?? value)
   } catch (e) {
     console.error(e)
   }
 }
+
+/**
+ * App per tablet e telefono: la cartella dei documenti dell'app, che l'app File mostra come
+ * «Sul mio iPad › Stella Game Center». Ci stanno i progetti copiati sul dispositivo.
+ */
+export const APP_KEY = 'Stella'
+export const APP_ROOT = '/' + APP_KEY
 
 /**
  * Una cartella solo in memoria (l'ospite di un tavolo in rete): si perde chiudendo la pagina.
@@ -89,6 +106,10 @@ export function fsError(code: string, path: string): Error {
 
 /** Sceglie una cartella con la finestra del browser; null se l'utente annulla */
 export async function pickFolder(id = 'stella'): Promise<string | null> {
+  if (isNativeApp()) {
+    const folder = await pickNativeFolder()
+    return folder ? await addRoot(folder as unknown as FileSystemDirectoryHandle) : null
+  }
   try {
     const handle = await window.showDirectoryPicker({ id, mode: 'readwrite' })
     return await addRoot(handle)
