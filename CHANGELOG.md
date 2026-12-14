@@ -4,39 +4,61 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## 1.17.0-beta.5
+## 1.17.0
 
 ### English
 
+This version gathers the 1.17.0 betas: writing without code, documents edited on the page, and icons made of several layers.
+
 #### New
 
-- **New icon** first asks for the kind of icon: **Simple image**; **Number or text on top**, which writes a value on an image (coins, points, costs) as a text variable with the parameter `n`, listed among the Icons; or **Composite image**, several images, shapes and texts in layers, edited in the template editor, with parameters (`{cost:3}`). A composite icon works in texts and as the source of an image layer.
-- **Save as icon…** on a group in the template editor turns the group into a composite icon and leaves an image layer that calls it.
-- A click on a simple icon's token in the writing panel also offers a color, only for that use (`{sword tint=red}`).
+- **Writing panel.** Long card texts are shown formatted in the form, and a click opens a large panel under the grid or the table, with the preview still visible; in the template editor it opens under the canvas. Bold, italic, color, style and **Aa Format…** from a bar; icons, variables and fields go in as tokens, and a click on a token opens it (parameters, a color for a simple icon). The markup stays hidden behind **‹/› Code** and the file does not change.
+- **Create without leaving the set.** **+ Icon → New icon…** makes an icon on the spot; **+ Variable → Save selection as variable…** turns the selected text into a text variable, with the card fields and numbers it uses as parameters; **Style → Save as style…** saves the format of the text as a project style.
+- **Three kinds of icon.** A new icon first asks for its kind: **Simple image**; **Number or text on top**, a value written on an image or a shape (coins, points, costs); or **Composite image**, several images, shapes and texts in layers, edited in the template editor, with parameters (`{cost:3}`). A composite icon works in texts and as the source of an image layer, and **Save as icon…** turns a group of the template editor into one.
+- **Variable window, redone.** It opens docked to the left so the cards in the preview change while you choose: a large sample, the everyday choices with dots and buttons, the writing panel for texts, and the rest under **More** and **‹/› Code**. In the sidebar, variables become **Icons & texts**, with **All**, **Icons**, **Texts**, **Colors** and **Values**.
+- **Variables with named parameters.** `Give {give}, get {get}` is called with names in any order, `{trade:give=3:get=1}`, or in order as before, `{trade:3:1}`; `;` also separates arguments and double quotes keep one whole. Renaming a parameter updates the calls across the project; **Give names to {1}, {2}…** converts old variables.
+- **Documents: work on the page.** A click on a heading, paragraph, list item or note lets you type right there, with a format bar above the page; a click on a component, image, table, box, anatomy or table setup selects it, to edit, align, resize, move or delete it. **+** and **+ Add** insert blocks, **⠿** drags them. The code is hidden by default (**Show code**); the file format does not change.
+- **Import from Card Creator**, from **Import… › Tabletop Creator / Card Creator**: blueprints become templates and sets become sheets.
+
+#### Improved
+
+- **Imports download their Google Fonts**, with the weights they use.
+- **Safari, iPad and iPhone**: colored icons, badges with a shape and the `---` line in card texts appear as in the desktop app.
+- **Color picker**: **More color…** opens Stella's picker, which now has **OK** and **Save as project color…** everywhere.
+- **Icon flip** is chosen with four icon buttons; light lines separate the fields in the creation boxes.
 
 #### Fixed
 
-- In the writing panel menus every icon showed the same drawing.
-- The writing panel shows the image behind a text with an image background.
-- A variable's text shows icons that are image files (not variables) instead of marking them as errors; parameters `{1}`, `{2}` without names are listed under Parameters, each with its test value.
-- A semi-transparent tint on an icon or on its background image lets the image show through, as on image layers.
-- Light lines separate the fields in the creation boxes.
+- A tinted image layer with a shadow or bevel lost its tint.
+- A semi-transparent tint on an icon or on its background image now lets the image show through, as on image layers.
+- In the writing panel menus every icon showed the same drawing; icons that are image files were marked as errors in a variable's text.
 
 ### Italiano
 
+Questa versione raccoglie le beta della 1.17.0: scrivere senza codice, documenti modificati sulla pagina e icone fatte di più livelli.
+
 #### Novità
 
-- **Nuova icona** chiede prima il tipo di icona: **Immagine semplice**; **Numero o testo sopra**, che scrive un valore sopra un'immagine (monete, punti, costi) come variabile di testo con il parametro `n`, elencata fra le Icone; oppure **Immagine composta**, più immagini, forme e testi a livelli, modificata nell'editor dei template, con i parametri (`{costo:3}`). Un'icona composta funziona nei testi e come sorgente di un livello immagine.
-- **Salva come icona…** su un gruppo nell'editor dei template trasforma il gruppo in un'icona composta e lascia un livello immagine che la richiama.
-- Un clic sul gettone di un'icona semplice nel pannello di scrittura offre anche un colore, solo per quell'uso (`{spada tint=rosso}`).
+- **Pannello di scrittura.** I testi lunghi della carta si vedono formattati nel modulo, e un clic apre un pannello grande sotto la griglia o la tabella, con l'anteprima sempre visibile; nell'editor del template si apre sotto la tela. Grassetto, corsivo, colore, stile e **Aa Formatta…** da una barra; icone, variabili e campi entrano come gettoni, e un clic su un gettone lo apre (parametri, un colore per un'icona semplice). Il markup resta nascosto dietro **‹/› Codice** e il file non cambia.
+- **Creare senza uscire dal set.** **+ Icona → Nuova icona…** crea un'icona sul posto; **+ Variabile → Salva la selezione come variabile…** trasforma il testo scelto in una variabile di testo, con i campi e i numeri che usa come parametri; **Stile → Salva come stile…** salva la formattazione del testo come stile del progetto.
+- **Tre tipi di icona.** Una nuova icona chiede prima il tipo: **Immagine semplice**; **Numero o testo sopra**, un valore scritto sopra un'immagine o una forma (monete, punti, costi); oppure **Immagine composta**, più immagini, forme e testi a livelli, modificata nell'editor dei template, con i parametri (`{costo:3}`). Un'icona composta funziona nei testi e come sorgente di un livello immagine, e **Salva come icona…** trasforma in icona un gruppo dell'editor dei template.
+- **Finestra della variabile, rifatta.** Si apre attaccata a sinistra, così le carte nell'anteprima cambiano mentre scegli: un esempio grande, le scelte di tutti i giorni a pallini e pulsanti, il pannello di scrittura per i testi, e il resto sotto **Altro** e **‹/› Codice**. Nella barra laterale le variabili diventano **Icone e testi**, con **Tutti**, **Icone**, **Testi**, **Colori** e **Valori**.
+- **Variabili con parametri con nome.** `Dai {dai}, ricevi {ricevi}` si richiama con i nomi in qualsiasi ordine, `{scambia:dai=3:ricevi=1}`, oppure in ordine come prima, `{scambia:3:1}`; anche `;` divide gli argomenti e le virgolette ne tengono intero uno. Rinominare un parametro aggiorna i richiami in tutto il progetto; **Dai un nome a {1}, {2}…** converte le variabili vecchie.
+- **Documenti: si lavora sulla pagina.** Un clic su un titolo, un paragrafo, una voce di elenco o una nota permette di scrivere lì, con una barra di formattazione sopra la pagina; un clic su un componente, un'immagine, una tabella, un riquadro, un'anatomia o uno schema del tavolo lo sceglie, per modificarlo, allinearlo, ridimensionarlo, spostarlo o eliminarlo. **+** e **+ Aggiungi** inseriscono blocchi, **⠿** li trascina. Il codice di base è nascosto (**Mostra il codice**); il formato del file non cambia.
+- **Importazione da Card Creator**, da **Importa… › Tabletop Creator / Card Creator**: i blueprint diventano template e i set diventano fogli.
+
+#### Migliorie
+
+- **Le importazioni scaricano i loro Google Font**, con i pesi usati.
+- **Safari, iPad e iPhone**: icone colorate, badge con una forma e la riga `---` nei testi delle carte si vedono come nell'app per computer.
+- **Selettore colore**: **Altro colore…** apre il selettore di Stella, che ha ora **OK** e **Salva come colore del progetto…** ovunque.
+- **Ribaltamento dell'icona** con quattro pulsanti a icona; linee leggere separano i campi nei riquadri di creazione.
 
 #### Correzioni
 
-- Nei menu del pannello di scrittura tutte le icone mostravano lo stesso disegno.
-- Il pannello di scrittura mostra l'immagine dietro un testo con uno sfondo d'immagine.
-- Il testo di una variabile mostra le icone che sono file d'immagine (non variabili) invece di segnarle come errori; i parametri `{1}`, `{2}` senza nome sono elencati sotto Parametri, ognuno con il suo valore di prova.
-- Una tinta semitrasparente su un'icona o sulla sua immagine di sfondo lascia vedere l'immagine, come nei livelli immagine.
-- Linee leggere separano i campi nei riquadri di creazione.
+- Un livello immagine colorato con ombra o rilievo perdeva la tinta.
+- Una tinta semitrasparente su un'icona o sulla sua immagine di sfondo ora lascia vedere l'immagine, come nei livelli immagine.
+- Nei menu del pannello di scrittura tutte le icone mostravano lo stesso disegno; le icone che sono file d'immagine erano segnate come errori nel testo di una variabile.
 
 ## 1.17.0-beta.4
 
