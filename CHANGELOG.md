@@ -4,6 +4,26 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Changed
+
+- **No more sidebar.** Components, Documents and Playtest open on a home of their own, with cards: **Open**, **⋯** (also with a right click) and, on each section, **Chosen order** / **By name** and **Filter**. With the chosen order you reorder the cards by dragging them, and the order is saved in the project. A click on the area, even the one already open, takes you back to its home.
+- **The name with ▾** of the open component or document lists the others, to switch from one to another without going back.
+- **Styles and variables** opens over the left side, from the button next to the name of the component, in the Components home and in documents; × or Esc close it.
+- The **Overview** is now a summary: what to do next, and a row of small cards for each area, with **Other (N)** leading to the area.
+
+### Italiano
+
+#### Modifiche
+
+- **Niente più barra laterale.** Componenti, Documenti e Playtest si aprono su una casa a schede: **Apri**, **⋯** (anche con il tasto destro) e, su ogni sezione, **Ordine scelto** / **Per nome** e **Filtra**. Con l'ordine scelto le schede si riordinano trascinandole, e l'ordine si salva nel progetto. Un clic sull'area, anche su quella già aperta, riporta alla sua casa.
+- **Il nome con ▾** del componente o del documento aperto elenca gli altri, per passare dall'uno all'altro senza tornare indietro.
+- **Stili e variabili** si apre sopra il lato sinistro, dal pulsante accanto al nome del componente, nella casa dei Componenti e nei documenti; si chiude con × o Esc.
+- La **Panoramica** ora è un riassunto: che cosa fare adesso e una riga di piccole schede per ogni area, con **Altro (N)** che porta all'area.
+
 ## 1.18.0-beta.3
 
 ### English
