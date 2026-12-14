@@ -13,9 +13,9 @@ const { app, win, T } = await launch({ lang })
 const it = lang === 'it'
 // panoramica annotata
 await annotate(win, [
-  [win.locator('.toolbar .project-name').first(), 1, 'tl'],
+  [win.locator('.toolbar .project-name').first(), 1, 'after'],
   // il nome con ▾: gli altri componenti
-  [win.locator('.component-switch').first(), 2, 'tl'],
+  [win.locator('.component-switch').first(), 2, 'bc'],
   // intestazione del componente: nome, tipo, misura e le schede Carte / Template
   [win.locator('.component-tabs').first(), 3, 'before'],
   // il pulsante del pannello «Stili e variabili» e il menu ⋯ del componente
