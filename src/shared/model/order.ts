@@ -2,7 +2,9 @@
 // le voci sono in ordine alfabetico; trascinandole si salva l'ordine scelto, e le voci che non
 // ci sono ancora (per esempio una variabile nuova) vanno in fondo, in ordine alfabetico.
 
-export type OrderKind = 'templates' | 'styles' | 'variables'
+/** Anche documenti, note, tavoli e partite registrate, riordinati trascinando le schedine */
+export type OrderKind =
+  'templates' | 'styles' | 'variables' | 'documents' | 'notes' | 'tables' | 'playtests'
 
 /** Elenchi che si possono dividere in gruppi */
 export type GroupKind = 'styles' | 'variables'
@@ -50,7 +52,7 @@ export function renameInOrder(
   let out = order
   if (list?.includes(from)) out = { ...out, [kind]: list.map((n) => (n === from ? to : n)) }
   // il gruppo segue la voce rinominata
-  if (kind !== 'templates') {
+  if (kind === 'styles' || kind === 'variables') {
     const group = order?.groups?.[kind]?.[from]
     if (group) out = setGroup(setGroup(out, kind, from, ''), kind, to, group)
   }

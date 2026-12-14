@@ -22,6 +22,11 @@ export interface NavState<Tab extends string = string> {
   area: Area
   /** Schermata aperta: un set, un template o un documento */
   place: Place
+  /**
+   * In Componenti e Documenti si vede la casa dell'area (le schedine) e non la schermata di
+   * `place`: succede scegliendo l'area nella barra in alto, anche quella già scelta
+   */
+  home: boolean
   /** L'ultimo set o template visto, per ritrovarlo tornando da un documento a Componenti */
   component: Place
   /**
@@ -58,6 +63,7 @@ export type NavAction<Tab extends string = string> =
 export const START: NavState<never> = {
   area: 'project',
   place: { kind: 'set', index: 0 },
+  home: true,
   component: { kind: 'set', index: 0 },
   owner: 0,
   table: false,
@@ -95,6 +101,7 @@ function open<Tab extends string>(state: NavState<Tab>, place: Place): NavState<
   return {
     ...state,
     place,
+    home: false,
     area: placeArea(place),
     component: place.kind === 'document' ? state.component : place,
     owner: ownerAfter(state, place)
@@ -155,11 +162,12 @@ export function navigate<Tab extends string>(
       return { ...open(state, t), managing: null }
     }
     case 'area': {
-      if (action.area === state.area) return state
-      // tornando a Componenti da un documento si ritrova l'ultimo set o template
+      // un'area si apre sempre sulla sua casa: la scheda già scelta riporta alla casa
+      if (action.area === state.area && state.home) return state
+      // la schermata da ritrovare aprendo un componente è l'ultimo set o template
       if (action.area === 'components' && state.place.kind === 'document')
-        return { ...state, area: 'components', place: state.component }
-      return { ...state, area: action.area }
+        return { ...state, area: 'components', home: true, place: state.component }
+      return { ...state, area: action.area, home: true }
     }
   }
 }

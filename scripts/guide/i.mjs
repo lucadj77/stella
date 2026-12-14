@@ -1,5 +1,5 @@
 // gruppo I: documenti (documento con anteprima, inserisci carta, tabella, anatomia, schema del tavolo)
-import { launch, makeProject, mockOpen, shot, shotEl } from './lib.mjs'
+import { launch, makeProject, mockOpen, shot, shotEl, openFromHome } from './lib.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const lang = process.argv[2]
 const it = lang === 'it'
@@ -132,11 +132,7 @@ if (await discard.isVisible().catch(() => false)) await discard.click()
 // i documenti stanno nella loro area
 await win.locator('.area-tab').nth(2).click()
 await win.waitForTimeout(800)
-await win
-  .locator('.sidebar')
-  .getByText(it ? 'Regolamento' : 'Rules', { exact: true })
-  .first()
-  .click()
+await openFromHome(win, it ? 'Regolamento' : 'Rules', 2)
 await win.waitForTimeout(2500)
 await shot(win, `${lang}/documento`)
 

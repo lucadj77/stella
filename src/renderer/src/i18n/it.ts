@@ -4983,9 +4983,9 @@ export const it: Record<MessageKey, string> = {
   'tour.project.search.title': 'Cerca una funzione',
   'tour.project.search.text':
     'Scrivi che cosa vuoi fare: la ricerca trova funzioni, capitoli della guida e video tutorial.',
-  'tour.project.sidebar.title': 'Che cosa c’è in quest’area',
+  'tour.project.sidebar.title': 'Passare da un componente all’altro',
   'tour.project.sidebar.text':
-    'Ogni area elenca qui le sue cose. In Componenti: set, template, stili e variabili. Un clic apre la voce; un pallino segna quelle con modifiche non salvate.',
+    'Il nome con ▾ elenca gli altri componenti; la scheda Componenti in alto li mostra tutti a schede. «Stili e variabili» apre stili, icone e testi mentre lavori.',
   'tour.project.set.title': 'Il componente aperto',
   'tour.project.set.text':
     'Il nome del componente, la misura e il numero di carte, e due schede: le carte e il template che le disegna.',
@@ -6572,5 +6572,23 @@ export const it: Record<MessageKey, string> = {
   'sidebar.allTemplatesHint':
     'I template dei componenti si aprono dalla loro scheda Template; qui li puoi elencare tutti',
   'level.fewerItems': 'Meno voci',
-  'table.edit.lessGroups': 'Nascondi regole e bot che non usi'
+  'table.edit.lessGroups': 'Nascondi regole e bot che non usi',
+  'home.sortManual': 'Ordine scelto',
+  'home.sortName': 'Per nome',
+  'home.sortHint':
+    'Ordine scelto: trascina le schede per cambiarlo. Per nome: cambia solo la vista',
+  'home.filter': 'Filtra',
+  'home.filterPlaceholder': 'Filtra per nome…',
+  'home.filterNone': 'Nessuna voce corrisponde al filtro',
+  'home.dragHint': 'Trascina per cambiare l’ordine',
+  'home.templatesUnused': 'Template non usati ({n})',
+  'home.templatesAll': 'Tutti i template ({n})',
+  'home.images': 'Immagini del progetto ({n})',
+  'home.more': 'Altro ({n}) ›',
+  'component.switchHint': 'Passa a un altro componente',
+  'component.all': 'Tutti i componenti',
+  'documents.switchHint': 'Passa a un altro documento o a una nota',
+  'documents.all': 'Tutti i documenti',
+  'styles.drawer': 'Stili e variabili',
+  'styles.drawerHint': 'Stili, icone e testi del progetto: inseriscili mentre lavori'
 }

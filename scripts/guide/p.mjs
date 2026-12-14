@@ -1,5 +1,5 @@
 // gruppo P: seme e Rigenera di un set a caso, scelta dei componenti da esportare con prima e dopo
-import { launch, shotEl, projectMenu } from './lib.mjs'
+import { launch, shotEl, projectMenu, openFromHome } from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
@@ -7,10 +7,7 @@ if (process.env.DEBUG)
   win.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 400)))
 if (process.env.DEBUG) win.on('pageerror', (e) => console.log('PAGEERROR', e.message))
 const dialog = () => win.locator('[role="dialog"]').last()
-await win
-  .locator('.sidebar')
-  .getByText(it ? 'Mercato' : 'Market', { exact: true })
-  .click()
+await openFromHome(win, it ? 'Mercato' : 'Market')
 await win.waitForTimeout(800)
 // un backup prima delle modifiche
 await projectMenu(win, T['app.backup'])

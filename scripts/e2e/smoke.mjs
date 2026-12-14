@@ -46,8 +46,8 @@ try {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] })
   }, project)
   await win.getByText('Open project…').click()
-  // il progetto si apre sulla Panoramica: il riquadro del componente porta alle sue carte
-  const tile = win.locator('.home-tile', { hasText: 'Characters' }).locator('button.primary')
+  // il progetto si apre sulla Panoramica: la scheda del componente porta alle sue carte
+  const tile = win.locator('.home-chip', { hasText: 'Characters' })
   await tile.waitFor({ timeout: 30000 })
   check((await win.locator('.area-tabs button').count()) === 4, 'the top bar shows the 4 areas')
   await tile.click()

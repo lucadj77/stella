@@ -25,6 +25,10 @@ interface Props {
   onOpenSet(index: number): void
   /** Menu ⋯ del set (rinomina, duplica, elimina…), accanto al nome */
   menu?: MenuItem[]
+  /** Menu ▾ del nome: gli altri componenti, per passare dall'uno all'altro */
+  switcher?: MenuItem[]
+  /** Apre il pannello «Stili e variabili» */
+  onStyles?(): void
 }
 
 /**
@@ -41,7 +45,9 @@ export function ComponentHeader({
   unit,
   onTab,
   onOpenSet,
-  menu
+  menu,
+  switcher,
+  onStyles
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const words = kindWords(t, template)
@@ -110,8 +116,26 @@ export function ComponentHeader({
     <header className="component-header">
       <div className="component-title">
         <KindIcon kind={kindOf(template)} size={22} />
-        <h1>{set.name}</h1>
+        {switcher ? (
+          <Menu
+            className="component-switch"
+            label={
+              <span role="heading" aria-level={1}>
+                {set.name} ▾
+              </span>
+            }
+            title={t('component.switchHint')}
+            items={switcher}
+          />
+        ) : (
+          <h1>{set.name}</h1>
+        )}
         {menu && <Menu className="more-button" label="⋯" title={t('app.more')} items={menu} />}
+        {onStyles && (
+          <button className="styles-open" title={t('styles.drawerHint')} onClick={onStyles}>
+            {t('styles.drawer')}
+          </button>
+        )}
         <span className="muted component-detail">
           {[capital(words.many), size, words.count(n)].filter(Boolean).join(' · ')}
         </span>

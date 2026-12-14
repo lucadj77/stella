@@ -1,5 +1,5 @@
 // gruppo D: testo, markup, variabili, stili
-import { launch, shot, shotEl } from './lib.mjs'
+import { launch, shot, shotEl, stylesPanel } from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
@@ -52,27 +52,24 @@ await shotEl(win, `${lang}/formatta`, dialog(), 24)
 await dialog().getByRole('button', { name: T['format.cancel'], exact: true }).click()
 await win.waitForTimeout(300)
 // variabile icona: con più di sei voci la sezione delle variabili parte chiusa
+await stylesPanel(win, 1)
 await win
-  .locator('#sidebar-variables .section-toggle[aria-expanded="false"]')
-  .click({ timeout: 2000 })
-  .catch(() => {})
-await win.waitForTimeout(300)
-await win
-  .locator('.sidebar')
+  .locator('.styles-drawer')
   .getByText(it ? '{spada}' : '{sword}', { exact: true })
   .click()
 await win.waitForTimeout(800)
 await shotEl(win, `${lang}/variabile-icona`, dialog(), 24)
 await dialog().getByRole('button', { name: T['dialog.cancel'], exact: true }).click()
 await win
-  .locator('.sidebar')
+  .locator('.styles-drawer')
   .getByText(it ? '{rapida}' : '{quick}', { exact: true })
   .click()
 await win.waitForTimeout(800)
 await shotEl(win, `${lang}/variabile-testo`, dialog(), 24)
 await dialog().getByRole('button', { name: T['dialog.cancel'], exact: true }).click()
 // stile
-await win.locator('.sidebar').getByText('.keyword', { exact: true }).click()
+await stylesPanel(win, 0)
+await win.locator('.styles-drawer').getByText('.keyword', { exact: true }).click()
 await win.waitForTimeout(800)
 await shotEl(win, `${lang}/stile`, dialog(), 24)
 await win.keyboard.press('Escape')

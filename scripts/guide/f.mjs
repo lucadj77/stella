@@ -1,5 +1,5 @@
 // gruppo F: generatore, esportazione, crediti, backup
-import { launch, shot, shotEl, projectMenu } from './lib.mjs'
+import { launch, shot, shotEl, projectMenu, openFromHome } from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
@@ -9,10 +9,7 @@ const close = async (key = 'dialog.cancel') => {
   await win.waitForTimeout(400)
 }
 // generatore sul set Mercato
-await win
-  .locator('.sidebar')
-  .getByText(it ? 'Mercato' : 'Market', { exact: true })
-  .click()
+await openFromHome(win, it ? 'Mercato' : 'Market')
 await win.waitForTimeout(800)
 // Genera sta nel menu ▾ accanto a + Carta
 await win.locator('.set-header .split-button .menu-button').first().click()

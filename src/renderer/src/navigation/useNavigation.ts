@@ -19,6 +19,8 @@ export interface Navigation<Tab extends string> {
   managing: Managing<Tab> | null
   /** Area scelta nella barra in alto */
   area: Area
+  /** Si vede la casa dell'area (vedi NavState.home) */
+  home: boolean
   /** Il set da cui si è aperto il template (vedi NavState.owner) */
   owner: number | null
   setArea: (area: Area) => void
@@ -55,6 +57,7 @@ export function useNavigation<Tab extends string>(): Navigation<Tab> {
       viewingPlaytest: state.playtest,
       managing: state.managing,
       area: state.area,
+      home: state.home,
       owner: state.owner,
       setArea,
       go,

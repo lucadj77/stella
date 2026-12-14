@@ -1,7 +1,7 @@
 import { useContext, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { isImageAsset } from '../../../shared/model/assets'
 import type { LoadedProject } from '../../../shared/project'
-import { TEMPLATE_COLUMN, variantsOf } from '../../../shared/model/inherit'
+import { variantsOf } from '../../../shared/model/inherit'
 import type { GroupKind, OrderKind } from '../../../shared/model/order'
 import { countCards } from '../../../shared/model/overview'
 import { kindOf, type Template } from '../../../shared/model/template'
@@ -33,6 +33,7 @@ import { VariableSwatch } from '../components/VariableDialog'
 import { KindIcon } from '../export/exportIcons'
 import type { Place } from '../history'
 import { useI18n } from '../i18n/context'
+import { usedTemplateNames } from './usedTemplates'
 import { useOpenArea } from './openAreas'
 import { openManage } from '../manage/manageTypes'
 import { VisibleSections } from './areas'
@@ -683,26 +684,4 @@ export default function Sidebar({
       )}
     </nav>
   )
-}
-
-/**
- * I template usati: quelli dei set, quelli scelti per singole carte (colonna template) e, per
- * ognuno, i template da cui deriva, che servono a disegnarlo
- */
-function usedTemplateNames(project: LoadedProject): Set<string> {
-  const used = new Set<string>()
-  for (const s of project.sets) {
-    used.add(s.template)
-    const col = s.data?.headers.indexOf(TEMPLATE_COLUMN) ?? -1
-    if (col >= 0) for (const row of s.data!.rows) if (row[col]) used.add(String(row[col]).trim())
-  }
-  const byName = new Map(project.templates.map((t) => [t.name, t]))
-  for (const name of [...used]) {
-    let base = byName.get(name)?.extends
-    while (base && !used.has(base)) {
-      used.add(base)
-      base = byName.get(base)?.extends
-    }
-  }
-  return used
 }

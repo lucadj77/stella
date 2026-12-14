@@ -1,5 +1,13 @@
 // gruppo C: editor dei template
-import { launch, shot, shotEl, annotate, clearAnnotations } from './lib.mjs'
+import {
+  launch,
+  shot,
+  shotEl,
+  annotate,
+  clearAnnotations,
+  newComponent,
+  openFromHome
+} from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
@@ -57,7 +65,7 @@ await win.getByRole('button', { name: T['preview.front'], exact: true }).first()
 // nell'editor la barra laterale è a icone: si torna alle carte, dove c'è il + di Componenti
 await win.locator('.component-tabs button').first().click()
 await win.waitForTimeout(1000)
-await win.locator('.sidebar button', { hasText: /^\+$/ }).first().click()
+await newComponent(win)
 await win.waitForTimeout(600)
 // un segnalino: il tipo propone i formati tondi
 await win.locator('[role="dialog"]').getByRole('radio', { name: T['kind.token'] }).click()
@@ -68,11 +76,7 @@ await win
 await shotEl(win, `${lang}/nuovo-template`, win.locator('[role="dialog"]').first(), 24)
 await win.keyboard.press('Escape')
 // template mercato: livello valore
-await win
-  .locator('.sidebar')
-  .getByText(it ? 'Mercato' : 'Market', { exact: true })
-  .first()
-  .click()
+await openFromHome(win, it ? 'Mercato' : 'Market')
 await win.waitForTimeout(1200)
 // il componente mercato si apre sulle carte: la scheda Template apre l'editor
 if (

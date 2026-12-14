@@ -7,7 +7,13 @@ import { useSyncExternalStore } from 'react'
 // con l'area chiusa (`show`), e la ricerca delle funzioni trova tutto.
 
 export type OpenArea =
-  'editorGuides' | 'editorTools' | 'projectMenu' | 'tableRules' | 'sidebarTemplates'
+  | 'editorGuides'
+  | 'editorTools'
+  | 'projectMenu'
+  | 'tableRules'
+  | 'sidebarTemplates'
+  /** La sezione dei template nella casa dei Componenti */
+  | 'homeTemplates'
 
 const KEY = 'openAreas'
 const DEFAULT_KEY = 'openAreasDefault'

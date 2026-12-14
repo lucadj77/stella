@@ -179,19 +179,10 @@ export async function projectMenu(win, name) {
   }
   await item.click()
 }
-// apre il primo componente dalla Panoramica, dove si apre il progetto
+// apre un componente dalla casa dei Componenti (la Panoramica ha solo le schedine piccole)
 export async function openComponent(win, n = 0) {
-  // un progetto riaperto può tornare sull'ultima area: si passa dalla Panoramica
-  if (
-    !(await win
-      .locator('.home-tile')
-      .first()
-      .isVisible()
-      .catch(() => false))
-  ) {
-    await win.locator('.area-tab').first().click()
-    await win.waitForTimeout(800)
-  }
+  await win.locator('.area-tab').nth(1).click()
+  await win.waitForTimeout(800)
   await win.locator('.home-tile button.primary').nth(n).click()
   await win.waitForTimeout(1500)
 }
@@ -204,4 +195,33 @@ export async function afterOpen(win, T, area = 1) {
   }
   await win.locator('.area-tab').nth(area).click()
   await win.waitForTimeout(800)
+}
+// apre una voce dalla casa di un'area (1 Componenti, 2 Documenti, 3 Playtest) cercando la scheda
+// con quel nome; nella casa dei Componenti ci sono anche i template (sezione aperta negli script)
+export async function openFromHome(win, name, area = 1) {
+  await win.locator('.area-tab').nth(area).click()
+  await win.waitForTimeout(800)
+  const title = win.locator('.home-tile-title').filter({ hasText: new RegExp(`^${name}$`) })
+  await win.locator('.home-tile').filter({ has: title }).first().locator('button.primary').click()
+  await win.waitForTimeout(1200)
+}
+// «+ Nuovo componente» dalla casa dei Componenti
+export async function newComponent(win) {
+  await win.locator('.area-tab').nth(1).click()
+  await win.waitForTimeout(800)
+  await win.locator('.home-list').first().locator('.home-new').click()
+}
+// apre il pannello «Stili e variabili» sulla scheda voluta (0 Stili, 1 Icone e testi)
+export async function stylesPanel(win, tab) {
+  if (
+    !(await win
+      .locator('.styles-drawer')
+      .isVisible()
+      .catch(() => false))
+  ) {
+    await win.locator('.styles-open, .home-mini:has-text("")').first().click()
+    await win.waitForTimeout(400)
+  }
+  await win.locator('.styles-drawer-tabs button').nth(tab).click()
+  await win.waitForTimeout(400)
 }

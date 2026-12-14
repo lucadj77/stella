@@ -42,7 +42,7 @@ export const WELCOME_TOUR: TourStep[] = [
 export const PROJECT_TOUR: TourStep[] = [
   { target: ['.toolbar .project-name'], key: 'tour.project.name' },
   { target: ['.tour-areas'], key: 'tour.project.areas' },
-  { target: ['.sidebar:not(.compact)', '.sidebar'], key: 'tour.project.sidebar' },
+  { target: ['.component-switch'], key: 'tour.project.sidebar' },
   { target: ['.component-header'], key: 'tour.project.set' },
   { target: ['.set-header'], key: 'tour.project.setActions' },
   { target: ['.set-more'], key: 'tour.project.filters' },

@@ -5060,9 +5060,9 @@ export const de: Record<MessageKey, string> = {
   'tour.project.search.title': 'Eine Funktion suchen',
   'tour.project.search.text':
     'Schreib, was du tun möchtest: Die Suche findet Funktionen, Kapitel der Anleitung und Videotutorials.',
-  'tour.project.sidebar.title': 'Was dieser Bereich enthält',
+  'tour.project.sidebar.title': 'Zwischen Komponenten wechseln',
   'tour.project.sidebar.text':
-    'Jeder Bereich listet hier seine Dinge auf. In Komponenten: Sets, Vorlagen, Stile und Variablen. Ein Klick öffnet den Eintrag; ein Punkt markiert die mit ungespeicherten Änderungen.',
+    'Der Name mit ▾ listet die anderen Komponenten; der Reiter Komponenten oben zeigt alle als Karten. „Stile und Variablen“ öffnet Stile, Symbole und Texte beim Arbeiten.',
   'tour.project.set.title': 'Die geöffnete Komponente',
   'tour.project.set.text':
     'Der Name der Komponente, ihre Größe und die Zahl der Karten, und zwei Tabs: die Karten und die Vorlage, die sie zeichnet.',
@@ -6666,5 +6666,23 @@ export const de: Record<MessageKey, string> = {
   'sidebar.allTemplatesHint':
     'Die Vorlagen der Komponenten öffnen sich über ihren Reiter Vorlage; hier kannst du alle auflisten',
   'level.fewerItems': 'Weniger Einträge',
-  'table.edit.lessGroups': 'Nicht genutzte Regeln und Bots ausblenden'
+  'table.edit.lessGroups': 'Nicht genutzte Regeln und Bots ausblenden',
+  'home.sortManual': 'Gewählte Reihenfolge',
+  'home.sortName': 'Nach Name',
+  'home.sortHint':
+    'Gewählte Reihenfolge: Karten ziehen, um sie zu ändern. Nach Name: ändert nur die Ansicht',
+  'home.filter': 'Filtern',
+  'home.filterPlaceholder': 'Nach Name filtern…',
+  'home.filterNone': 'Nichts passt zum Filter',
+  'home.dragHint': 'Ziehen, um die Reihenfolge zu ändern',
+  'home.templatesUnused': 'Unbenutzte Vorlagen ({n})',
+  'home.templatesAll': 'Alle Vorlagen ({n})',
+  'home.images': 'Bilder des Projekts ({n})',
+  'home.more': 'Weitere ({n}) ›',
+  'component.switchHint': 'Zu einer anderen Komponente wechseln',
+  'component.all': 'Alle Komponenten',
+  'documents.switchHint': 'Zu einem anderen Dokument oder einer Notiz wechseln',
+  'documents.all': 'Alle Dokumente',
+  'styles.drawer': 'Stile und Variablen',
+  'styles.drawerHint': 'Stile, Symbole und Texte des Projekts: beim Arbeiten einfügen'
 }

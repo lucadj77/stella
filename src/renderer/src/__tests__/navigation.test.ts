@@ -94,6 +94,7 @@ describe('navigate', () => {
     expect(s).toEqual({
       area: 'project',
       place: { kind: 'set', index: 0 },
+      home: true,
       component: { kind: 'set', index: 0 },
       owner: 0,
       table: true,
@@ -110,12 +111,23 @@ describe('navigate', () => {
     expect(s).toEqual({
       area: 'documents',
       place: { kind: 'document', name: 'regole' },
+      home: false,
       component: { kind: 'set', index: 0 },
       owner: 0,
       table: true,
       playtest: null,
       managing: null
     })
+  })
+  it("un'area si apre sulla sua casa, anche quella già scelta", () => {
+    const doc = navigate(start, { type: 'go', target: { kind: 'document', name: 'regole' } })
+    expect(doc.home).toBe(false)
+    const back = navigate(doc, { type: 'area', area: 'documents' })
+    expect(back.home).toBe(true)
+    expect(back.place).toEqual({ kind: 'document', name: 'regole' })
+    expect(navigate(back, { type: 'area', area: 'documents' })).toBe(back)
+    const comp = navigate(doc, { type: 'area', area: 'components' })
+    expect(comp).toMatchObject({ area: 'components', home: true, place: { kind: 'set', index: 0 } })
   })
   it('go sulla stessa schermata dà comunque uno stato nuovo', () => {
     const target = { kind: 'set', index: 0 } as const

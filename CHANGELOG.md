@@ -4,6 +4,32 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.18.0-beta.4
+
+### English
+
+#### Changed
+
+- **No more sidebar.** Components, Documents and Playtest open on a home of their own, with cards: **Open**, **⋯** (also with a right click) and, on each section, **Chosen order** / **By name** and **Filter**. With the chosen order you reorder the cards by dragging them, and the order is saved in the project. A click on the area, even the one already open, takes you back to its home.
+- **The name with ▾** of the open component or document lists the others, to switch from one to another without going back.
+- **Styles and variables** opens over the left side, from the button next to the name of the component, in the Components home and in documents; × or Esc close it.
+- The **Overview** is now a summary: what to do next, and a row of small cards for each area, with **Other (N)** leading to the area.
+- Cards in the homes are larger and show a preview: the cards of a component, the top of the first page of a document, the first lines of a note, the table as it is at the start of a game.
+- **Manage the project** is a large button at the top right of the Overview.
+- The **Cards** / **Template** tabs of a component look like the app's other switches.
+
+### Italiano
+
+#### Modifiche
+
+- **Niente più barra laterale.** Componenti, Documenti e Playtest si aprono su una casa a schede: **Apri**, **⋯** (anche con il tasto destro) e, su ogni sezione, **Ordine scelto** / **Per nome** e **Filtra**. Con l'ordine scelto le schede si riordinano trascinandole, e l'ordine si salva nel progetto. Un clic sull'area, anche su quella già aperta, riporta alla sua casa.
+- **Il nome con ▾** del componente o del documento aperto elenca gli altri, per passare dall'uno all'altro senza tornare indietro.
+- **Stili e variabili** si apre sopra il lato sinistro, dal pulsante accanto al nome del componente, nella casa dei Componenti e nei documenti; si chiude con × o Esc.
+- La **Panoramica** ora è un riassunto: che cosa fare adesso e una riga di piccole schede per ogni area, con **Altro (N)** che porta all'area.
+- Le schede delle case sono più grandi e mostrano un'anteprima: le carte di un componente, la cima della prima pagina di un documento, le prime righe di una nota, il tavolo com'è all'inizio della partita.
+- **Gestisci il progetto** è un pulsante grande in alto a destra nella Panoramica.
+- Le schede **Carte** / **Template** di un componente hanno lo stile degli altri selettori dell'app.
+
 ## 1.18.0-beta.3
 
 ### English

@@ -90,7 +90,7 @@ import PageTextEditor, { type EditCaret, type EditEnd, type EditorApi } from './
 import FormatDialog from './FormatDialog'
 import { MarkupInline } from '../render/MarkupText'
 import type { PageEdit } from '../render/DocumentPreview'
-import Menu from './Menu'
+import Menu, { type MenuEntry } from './Menu'
 import { runEdit } from './editRun'
 import FindBar from './FindBar'
 import Resizer from './Resizer'
@@ -139,6 +139,10 @@ interface Props {
   onRename(name: string): void
   onDelete(): void
   onDuplicate(): void
+  /** Menu ▾ accanto al nome: gli altri documenti e le note, per passare dall'uno all'altro */
+  switcher?: MenuEntry[]
+  /** Apre il pannello «Stili e variabili» */
+  onStyles?(): void
   /** Cresce quando si sceglie Esporta ▾ › Questo documento…: apre la finestra di esportazione */
   exportRequest?: number
 }
@@ -178,6 +182,8 @@ export default function DocumentView({
   fonts,
   onChange,
   onRename,
+  switcher,
+  onStyles,
   onDelete,
   onDuplicate,
   exportRequest = 0
@@ -1084,6 +1090,19 @@ export default function DocumentView({
               if (e.key === 'Escape') setDraftName(name)
             }}
           />
+          {switcher && (
+            <Menu
+              className="document-switch"
+              label="▾"
+              title={t('documents.switchHint')}
+              items={switcher}
+            />
+          )}
+          {onStyles && (
+            <button className="styles-open" title={t('styles.drawerHint')} onClick={onStyles}>
+              {t('styles.drawer')}
+            </button>
+          )}
           <Menu
             className="more-button"
             label="⋯"

@@ -5065,9 +5065,9 @@ export const fr: Record<MessageKey, string> = {
   'tour.project.search.title': 'Chercher une fonction',
   'tour.project.search.text':
     'Écrivez ce que vous voulez faire : la recherche trouve des fonctions, des chapitres du guide et des tutoriels vidéo.',
-  'tour.project.sidebar.title': 'Le contenu de cette zone',
+  'tour.project.sidebar.title': 'Passer d’un composant à l’autre',
   'tour.project.sidebar.text':
-    'Chaque zone liste ici ses éléments. Dans Composants : sets, modèles, styles et variables. Un clic ouvre l’élément ; un point marque ceux qui ont des modifications non enregistrées.',
+    'Le nom avec ▾ liste les autres composants ; l’onglet Composants en haut les montre tous en fiches. « Styles et variables » ouvre styles, icônes et textes pendant que vous travaillez.',
   'tour.project.set.title': 'Le composant ouvert',
   'tour.project.set.text':
     'Le nom du composant, sa taille et le nombre de cartes, et deux onglets : les cartes et le modèle qui les dessine.',
@@ -6667,5 +6667,24 @@ export const fr: Record<MessageKey, string> = {
   'sidebar.allTemplatesHint':
     'Les modèles des composants s’ouvrent depuis leur onglet Modèle ; ici vous pouvez tous les lister',
   'level.fewerItems': 'Moins d’éléments',
-  'table.edit.lessGroups': 'Masquer les règles et bots que vous n’utilisez pas'
+  'table.edit.lessGroups': 'Masquer les règles et bots que vous n’utilisez pas',
+  'home.sortManual': 'Ordre choisi',
+  'home.sortName': 'Par nom',
+  'home.sortHint':
+    'Ordre choisi : faites glisser les fiches pour le changer. Par nom : ne change que l’affichage',
+  'home.filter': 'Filtrer',
+  'home.filterPlaceholder': 'Filtrer par nom…',
+  'home.filterNone': 'Rien ne correspond au filtre',
+  'home.dragHint': 'Faites glisser pour changer l’ordre',
+  'home.templatesUnused': 'Modèles inutilisés ({n})',
+  'home.templatesAll': 'Tous les modèles ({n})',
+  'home.images': 'Images du projet ({n})',
+  'home.more': 'Autres ({n}) ›',
+  'component.switchHint': 'Passer à un autre composant',
+  'component.all': 'Tous les composants',
+  'documents.switchHint': 'Passer à un autre document ou à une note',
+  'documents.all': 'Tous les documents',
+  'styles.drawer': 'Styles et variables',
+  'styles.drawerHint':
+    'Styles, icônes et textes du projet : insérez-les pendant que vous travaillez'
 }

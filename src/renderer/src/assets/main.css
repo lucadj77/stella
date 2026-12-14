@@ -15577,7 +15577,7 @@ span.page-edit {
 
 .home-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(375px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -15596,7 +15596,7 @@ span.page-edit {
 }
 
 .home-tile-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -15620,7 +15620,7 @@ span.page-edit {
 .home-thumbs {
   background: var(--bg);
   border-radius: 8px;
-  min-height: 136px;
+  min-height: 204px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15957,23 +15957,31 @@ button.home-next-item {
   display: flex;
   gap: 2px;
   margin-left: auto;
-  align-self: flex-end;
+  align-self: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
 }
 
+/* come le aree in alto: tasto piatto, quello scelto in colore */
 .component-tabs button {
-  border: 1px solid var(--border);
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
+  border: 0;
+  border-radius: 7px;
   padding: 6px 16px;
   background: transparent;
-  font-weight: 600;
-  margin-bottom: -1px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.component-tabs button:hover:not(:disabled, .on) {
+  background: var(--panel);
 }
 
 .component-tabs button.on {
-  background: var(--bg);
-  border-color: var(--border);
-  box-shadow: inset 0 3px 0 var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .component-usage {
@@ -16410,4 +16418,279 @@ button.home-next-item {
 .sidebar-all {
   margin: 2px 0 6px 6px;
   font-size: 12px;
+}
+
+/* Case delle aree: sezioni a schedine con ordine, filtro e ⋯ (al posto della barra laterale) */
+.home-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 30px;
+}
+
+.home-list-head .home-section {
+  margin: 0;
+}
+
+.home-section-hint {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.home-mini {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+
+.home-filter {
+  min-height: 28px;
+  width: 200px;
+  font-size: 13px;
+}
+
+.home-tile-actions button.home-tile-more {
+  flex: 0 0 auto;
+  min-width: 36px;
+}
+
+.home-tile[draggable='true'] {
+  cursor: grab;
+}
+
+.home-tile.dragging {
+  opacity: 0.4;
+}
+
+.home-tile.drop-before {
+  box-shadow: -4px 0 0 var(--accent);
+}
+
+.home-tile.drop-after {
+  box-shadow: 4px 0 0 var(--accent);
+}
+
+.home-more {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.home-more-toggle {
+  min-height: 36px;
+}
+
+.home-all {
+  align-self: flex-start;
+}
+
+/* Panoramica: una riga di piccole schede per area */
+.home-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-row .home-section .link-button {
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+}
+
+.home-row-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.home-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.home-chip .home-thumbs {
+  align-self: stretch;
+  padding: 6px;
+}
+
+.home-chip-title {
+  font-weight: 600;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.home-chip-more {
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  border-style: dashed;
+  min-height: 44px;
+}
+
+/* Nome del componente con ▾: apre l'elenco degli altri componenti */
+.component-title .component-switch {
+  font-size: 20px;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 6px;
+  margin-left: -6px;
+  cursor: pointer;
+}
+
+.component-title .component-switch:hover,
+.component-title .component-switch.active {
+  background: var(--accent-soft);
+}
+
+.document-switch {
+  min-width: 32px;
+}
+
+.home-row .home-section .link-button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.home-row .home-section .link-button:hover {
+  color: var(--accent);
+}
+
+/* «Stili e variabili»: pannello a scomparsa sopra il lato sinistro, al posto della barra laterale */
+.workspace {
+  position: relative;
+}
+
+.styles-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 31;
+  width: min(340px, 88vw);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  box-shadow: 8px 0 24px rgb(0 0 0 / 0.16);
+  display: flex;
+  flex-direction: column;
+}
+
+.styles-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.styles-drawer-head strong {
+  flex: 1;
+}
+
+.styles-drawer-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.styles-drawer-tabs button {
+  border-color: transparent;
+  background: none;
+}
+
+.styles-drawer-tabs button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.styles-drawer .sidebar-bar,
+.styles-drawer .sidebar-shared,
+.styles-drawer .sidebar-images,
+.styles-drawer .section-toggle {
+  display: none;
+}
+
+/* la scheda in alto dice già quale sezione è aperta: della sua intestazione restano solo i tasti
+   per aggiungere e per aprire la gestione */
+.styles-drawer .sidebar-section > h2 {
+  justify-content: flex-end;
+  min-height: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  background: none;
+}
+
+.styles-drawer > .sidebar {
+  position: static;
+  flex: 1;
+  width: auto !important;
+  display: block !important;
+  box-shadow: none;
+  border: 0;
+  overflow: auto;
+}
+
+/* Gestisci il progetto: senza barra laterale, il suo accesso a vista sta nella Panoramica */
+.home-head .home-manage {
+  font-size: 15px;
+  padding: 10px 20px;
+}
+
+/* Miniatura di un documento o di una nota: la cima della prima pagina, rimpicciolita */
+.home-doc-thumb {
+  align-items: flex-start;
+  overflow: hidden;
+}
+
+.home-doc-sheet {
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+  background: #fff;
+  overflow: hidden;
+  max-height: 100%;
+}
+
+/* Miniatura di una nota: le prime righe del testo */
+.home-note-thumb {
+  display: block;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  padding: 10px 12px;
+}
+
+.home-note-thumb > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
