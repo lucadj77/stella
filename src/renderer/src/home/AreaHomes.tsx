@@ -214,7 +214,7 @@ function setItems(
       key: set.name,
       title: set.name,
       detail: `${size}${words.count(n)}`,
-      thumbs: <SetThumbs project={project} set={set} n={3} height={112} />,
+      thumbs: <SetThumbs project={project} set={set} n={3} height={168} />,
       primary: [t('home.open'), () => actions.openSet(i)],
       secondary: tpl ? [t('home.template'), () => actions.openTemplate(tpl.name)] : undefined,
       menu: () => actions.setMenu(i)
@@ -475,7 +475,7 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
         items={project.sets.map((s, i) => ({
           key: s.name,
           title: s.name,
-          thumb: <SetThumbs project={project} set={s} n={1} height={64} />,
+          thumb: <SetThumbs project={project} set={s} n={1} height={96} />,
           detail: kindWords(
             t,
             project.templates.find((x) => x.name === s.template)

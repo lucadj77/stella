@@ -15577,7 +15577,7 @@ span.page-edit {
 
 .home-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(375px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -15596,7 +15596,7 @@ span.page-edit {
 }
 
 .home-tile-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -15620,7 +15620,7 @@ span.page-edit {
 .home-thumbs {
   background: var(--bg);
   border-radius: 8px;
-  min-height: 136px;
+  min-height: 204px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16501,8 +16501,8 @@ button.home-next-item {
 
 .home-row-items {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
 }
 
 .home-chip {
@@ -16510,7 +16510,7 @@ button.home-next-item {
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--panel);
@@ -16527,6 +16527,7 @@ button.home-next-item {
 
 .home-chip-title {
   font-weight: 600;
+  font-size: 15px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
