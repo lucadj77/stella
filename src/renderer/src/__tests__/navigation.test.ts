@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  areaOf,
-  navigate,
-  placeArea,
-  samePlace,
-  START,
-  type NavState
-} from '../navigation/navigation'
+import { navigate, placeArea, samePlace, START, type NavState } from '../navigation/navigation'
 
 type Tab = 'sets' | 'styles'
 const start = START as NavState<Tab>
@@ -17,12 +10,31 @@ describe('area', () => {
     expect(placeArea({ kind: 'template', name: 'carta' })).toBe('components')
     expect(placeArea({ kind: 'document', name: 'regole' })).toBe('documents')
   })
-  it('ciò che sta sopra la schermata conta di più', () => {
-    const doc: NavState<Tab> = { ...start, place: { kind: 'document', name: 'regole' } }
-    expect(areaOf(doc)).toBe('documents')
-    expect(areaOf({ ...doc, table: true })).toBe('playtest')
-    expect(areaOf({ ...doc, playtest: 'partita 1' })).toBe('playtest')
-    expect(areaOf({ ...doc, table: true, managing: { tab: 'sets' } })).toBe('project')
+  it('si parte dalla Panoramica', () => {
+    expect(start.area).toBe('project')
+  })
+  it('aprire una schermata porta nella sua area', () => {
+    const doc = navigate(start, { type: 'place', place: { kind: 'document', name: 'regole' } })
+    expect(doc.area).toBe('documents')
+    const tpl = navigate(doc, { type: 'go', target: { kind: 'template', name: 'carta' } })
+    expect(tpl.area).toBe('components')
+  })
+  it('correggere la schermata con una funzione lascia l’area', () => {
+    const s = navigate(start, { type: 'place', place: () => ({ kind: 'set', index: 2 }) })
+    expect(s.area).toBe('project')
+    expect(s.place).toEqual({ kind: 'set', index: 2 })
+    expect(s.component).toEqual({ kind: 'set', index: 2 })
+  })
+  it('scegliere un’area non cambia la schermata, salvo tornare da un documento', () => {
+    let s = navigate(start, { type: 'place', place: { kind: 'template', name: 'carta' } })
+    s = navigate(s, { type: 'place', place: { kind: 'document', name: 'regole' } })
+    expect(s.component).toEqual({ kind: 'template', name: 'carta' })
+    const play = navigate(s, { type: 'area', area: 'playtest' })
+    expect(play.area).toBe('playtest')
+    expect(play.place).toEqual({ kind: 'document', name: 'regole' })
+    const comp = navigate(play, { type: 'area', area: 'components' })
+    expect(comp.place).toEqual({ kind: 'template', name: 'carta' })
+    expect(navigate(comp, { type: 'area', area: 'components' })).toBe(comp)
   })
 })
 
@@ -59,7 +71,9 @@ describe('navigate', () => {
     s = navigate(s, { type: 'playtest', name: 'partita 1' })
     s = navigate(s, { type: 'managing', managing: { tab: 'styles', focus: 'titolo' } })
     expect(s).toEqual({
+      area: 'project',
       place: { kind: 'set', index: 0 },
+      component: { kind: 'set', index: 0 },
       table: true,
       playtest: 'partita 1',
       managing: { tab: 'styles', focus: 'titolo' }
@@ -72,7 +86,9 @@ describe('navigate', () => {
     const open: NavState<Tab> = { ...start, table: true, managing: { tab: 'sets' } }
     const s = navigate(open, { type: 'go', target: { kind: 'document', name: 'regole' } })
     expect(s).toEqual({
+      area: 'documents',
       place: { kind: 'document', name: 'regole' },
+      component: { kind: 'set', index: 0 },
       table: true,
       playtest: null,
       managing: null

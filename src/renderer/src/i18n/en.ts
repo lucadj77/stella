@@ -4870,9 +4870,15 @@ export const en = {
   'tour.project.name.title': 'Your project',
   'tour.project.name.text':
     'The name of the open project. Undo and Redo next to it work across the whole project, on every screen.',
-  'tour.project.sidebar.title': 'Everything in the project',
+  'tour.project.areas.title': 'The four areas',
+  'tour.project.areas.text':
+    'Overview is the home of the project; Components holds cards, tokens, tiles, dice and boards with their templates; Documents the rulebook and your notes; Playtest the game tables and the recorded games.',
+  'tour.project.search.title': 'Search a function',
+  'tour.project.search.text':
+    'Write what you want to do: the search finds functions, chapters of the guide and video tutorials.',
+  'tour.project.sidebar.title': 'What is in this area',
   'tour.project.sidebar.text':
-    'Sets, templates, documents, images and the game table. Click an item to open it; a dot marks the ones with unsaved changes.',
+    'Each area lists its own things here. In Components: sets, templates, styles and variables. A click opens the item; a dot marks those with unsaved changes.',
   'tour.project.set.title': 'The open set',
   'tour.project.set.text':
     'The set name, the size of the cards in the grid, and the switch between the data table and the card grid. Edit template, under the preview, opens the template editor.',
@@ -6391,7 +6397,36 @@ export const en = {
   'search.syn.newVariable': 'icon symbol image badge reusable text',
   'search.syn.images': 'add import picture image art illustration asset',
   'search.syn.backup': 'copy save safe restore',
-  'search.syn.help': 'manual guide markup shortcuts formulas'
+  'search.syn.help': 'manual guide markup shortcuts formulas',
+  'help.part.back': '‹ All the help',
+  'area.tabs': 'Areas of the project',
+  'area.project': 'Overview',
+  'area.components': 'Components',
+  'area.documents': 'Documents',
+  'area.playtest': 'Playtest',
+  'home.next': 'What do you want to do now?',
+  'home.show': 'Show',
+  'home.hide': 'Hide',
+  'home.next.component': 'Add a component',
+  'home.next.componentHint': 'Cards, tokens, tiles, dice or boards',
+  'home.next.document': 'Write the rules',
+  'home.next.documentHint': 'A document with a page, to print or export',
+  'home.next.table': 'Try the game on the table',
+  'home.next.tableHint': 'Play with your components, alone or with others',
+  'home.next.export': 'Print or export',
+  'home.next.exportHint': 'PDF to print, images, Tabletop Simulator',
+  'home.template': 'Template',
+  'home.open': 'Open',
+  'home.openBeside': 'Open beside',
+  'home.newComponent': 'New component',
+  'home.newComponentHint': 'A new set of cards, tokens, tiles, dice or boards',
+  'home.noDocuments': 'No documents yet',
+  'home.noDocumentsHint': 'Rulebook, sell sheet, frequently asked questions',
+  'home.noTables': 'No game table yet',
+  'home.noTablesHint': 'Play with your components, alone or with others',
+  'home.documentsTitle': 'Documents and notes',
+  'home.documentsHint': 'the texts that go with the game, to print or export',
+  'home.notesHint': 'jottings for you: they are not printed'
 }
 
 export type MessageKey = keyof typeof en

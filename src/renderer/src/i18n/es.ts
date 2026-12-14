@@ -4963,9 +4963,15 @@ export const es: Record<MessageKey, string> = {
   'tour.project.name.title': 'Tu proyecto',
   'tour.project.name.text':
     'El nombre del proyecto abierto. Deshacer y Rehacer, al lado, valen para todo el proyecto, en cada pantalla.',
-  'tour.project.sidebar.title': 'Todo el proyecto',
+  'tour.project.areas.title': 'Las cuatro áreas',
+  'tour.project.areas.text':
+    'Resumen es la casa del proyecto; Componentes contiene cartas, fichas, losetas, dados y tableros con sus plantillas; Documentos el reglamento y tus notas; Playtest las mesas de juego y las partidas grabadas.',
+  'tour.project.search.title': 'Buscar una función',
+  'tour.project.search.text':
+    'Escribe qué quieres hacer: la búsqueda encuentra funciones, capítulos de la guía y videotutoriales.',
+  'tour.project.sidebar.title': 'Lo que hay en esta área',
   'tour.project.sidebar.text':
-    'Sets, plantillas, documentos, imágenes y la mesa de juego. Un clic abre el elemento; un punto marca los que tienen cambios sin guardar.',
+    'Cada área muestra aquí sus cosas. En Componentes: sets, plantillas, estilos y variables. Un clic abre el elemento; un punto marca los que tienen cambios sin guardar.',
   'tour.project.set.title': 'El set abierto',
   'tour.project.set.text':
     'El nombre del set, el tamaño de las cartas en la cuadrícula y el cambio entre la tabla de datos y la cuadrícula de cartas. «Editar plantilla», bajo la vista previa, abre el editor de plantillas.',
@@ -6502,5 +6508,34 @@ export const es: Record<MessageKey, string> = {
   'search.syn.newVariable': 'icono símbolo imagen ficha texto reutilizable variable',
   'search.syn.images': 'añadir importar imagen ilustración dibujo',
   'search.syn.backup': 'copia guardar seguridad restaurar',
-  'search.syn.help': 'manual guía marcado atajos fórmulas ayuda'
+  'search.syn.help': 'manual guía marcado atajos fórmulas ayuda',
+  'help.part.back': '‹ Toda la ayuda',
+  'area.tabs': 'Áreas del proyecto',
+  'area.project': 'Resumen',
+  'area.components': 'Componentes',
+  'area.documents': 'Documentos',
+  'area.playtest': 'Playtest',
+  'home.next': '¿Qué quieres hacer ahora?',
+  'home.show': 'Mostrar',
+  'home.hide': 'Ocultar',
+  'home.next.component': 'Añadir un componente',
+  'home.next.componentHint': 'Cartas, fichas, losetas, dados o tableros',
+  'home.next.document': 'Escribir el reglamento',
+  'home.next.documentHint': 'Un documento con una página, para imprimir o exportar',
+  'home.next.table': 'Probar el juego en la mesa',
+  'home.next.tableHint': 'Juega con tus componentes, solo o con otros',
+  'home.next.export': 'Imprimir o exportar',
+  'home.next.exportHint': 'PDF para imprimir, imágenes, Tabletop Simulator',
+  'home.template': 'Plantilla',
+  'home.open': 'Abrir',
+  'home.openBeside': 'Abrir al lado',
+  'home.newComponent': 'Nuevo componente',
+  'home.newComponentHint': 'Un nuevo set de cartas, fichas, losetas, dados o tableros',
+  'home.noDocuments': 'Ningún documento',
+  'home.noDocumentsHint': 'Reglamento, ficha de venta, preguntas frecuentes',
+  'home.noTables': 'Ninguna mesa de juego',
+  'home.noTablesHint': 'Juega con tus componentes, solo o con otros',
+  'home.documentsTitle': 'Documentos y notas',
+  'home.documentsHint': 'los textos que acompañan al juego, para imprimir o exportar',
+  'home.notesHint': 'apuntes para ti: no se imprimen'
 }

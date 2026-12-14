@@ -10,13 +10,15 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### New
 
-- **Search a function.** A new field in the top bar, also opened with ⌘K / Ctrl+K: write what you want to do and choose among the functions of the app (create a set, a template, a document, export, back up, the items of the **Project** menu…), the chapters of the guide and the video tutorials. Each result has an icon for its kind. The search ignores capitals and accents and tolerates plurals and small typos; arrows and Enter work from the keyboard.
+- **Four areas and a home for the project.** The top bar now has four areas: **Overview**, **Components**, **Documents** and **Playtest**. A project opens on Overview, a page with a tile for each component (first cards, size, buttons for the cards and the template), the documents, the game tables and the most frequent next steps. The sidebar shows only the sections of the open area. Nothing was removed: every function is where it was, inside its area, and **Manage the project** still lists everything.
+- **Search a function.** A new field in the top bar, also opened with ⌘K / Ctrl+K: write what you want to do and choose among the functions of the app (create a set, a template, a document, export, back up, the items of the **Project** menu…), the chapters of the guide and the video tutorials. Each result has an icon for its kind. A chapter of the guide opens inside the Help window, with its text and images. The search ignores capitals and accents and tolerates plurals and small typos; arrows and Enter work from the keyboard.
 
 ### Italiano
 
 #### Novità
 
-- **Cerca una funzione.** Un campo nuovo nella barra in alto, che si apre anche con ⌘K / Ctrl+K: scrivi che cosa vuoi fare e scegli fra le funzioni dell'app (creare un set, un template, un documento, esportare, fare una copia di sicurezza, le voci del menu **Progetto**…), i capitoli della guida e i video tutorial. Ogni risultato ha un'icona per il suo tipo. La ricerca non bada a maiuscole e accenti e tollera plurali e piccoli refusi; frecce e Invio funzionano dalla tastiera.
+- **Quattro aree e una casa per il progetto.** La barra in alto ha ora quattro aree: **Panoramica**, **Componenti**, **Documenti** e **Playtest**. Il progetto si apre sulla Panoramica, una pagina con un riquadro per ogni componente (prime carte, misura, pulsanti per le carte e il template), i documenti, i tavoli di gioco e i passi successivi più frequenti. La barra laterale mostra solo le sezioni dell'area aperta. Non è stato tolto nulla: ogni funzione è dov'era, dentro la sua area, e **Gestisci il progetto** elenca ancora tutto.
+- **Cerca una funzione.** Un campo nuovo nella barra in alto, che si apre anche con ⌘K / Ctrl+K: scrivi che cosa vuoi fare e scegli fra le funzioni dell'app (creare un set, un template, un documento, esportare, fare una copia di sicurezza, le voci del menu **Progetto**…), i capitoli della guida e i video tutorial. Ogni risultato ha un'icona per il suo tipo. Un capitolo della guida si apre dentro la finestra Aiuto, con il testo e le immagini. La ricerca non bada a maiuscole e accenti e tollera plurali e piccoli refusi; frecce e Invio funzionano dalla tastiera.
 
 ## 1.17.0
 

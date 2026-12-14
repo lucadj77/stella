@@ -184,11 +184,18 @@ function GuideImage({ src, alt }: { src: string; alt: string }): React.JSX.Eleme
 }
 
 /** Risultati della ricerca nella guida: titolo, un pezzo del testo, la sezione da leggere qui */
-function GuideResults({ query }: { query: string }): React.JSX.Element {
+function GuideResults({
+  query,
+  only
+}: {
+  query: string
+  /** Ancora di una sola sezione da mostrare aperta, al posto dei risultati di una ricerca */
+  only?: string
+}): React.JSX.Element {
   const { t, lang } = useI18n()
   const [parts, setParts] = useState<GuidePart[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(only ?? null)
   useEffect(() => {
     let live = true
     loadGuide(lang).then(
@@ -199,7 +206,15 @@ function GuideResults({ query }: { query: string }): React.JSX.Element {
       live = false
     }
   }, [lang])
-  const hits = useMemo(() => (parts ? searchGuide(parts, query) : []), [parts, query])
+  const hits = useMemo(
+    () =>
+      !parts
+        ? []
+        : only
+          ? parts.filter((p) => p.anchor === only).map((part) => ({ part, snippet: '' }))
+          : searchGuide(parts, query),
+    [parts, query, only]
+  )
   if (failed) return <p className="muted">{t('help.search.failed')}</p>
   if (!parts) return <p className="muted">{t('help.search.loading')}</p>
   if (!hits.length) return <p className="muted">{t('help.search.none', { q: query.trim() })}</p>
@@ -264,8 +279,11 @@ function GuideResults({ query }: { query: string }): React.JSX.Element {
 export default function HelpDialog({
   onClose,
   onTour,
-  start = false
+  start = false,
+  part
 }: {
+  /** Ancora di una sezione della guida da mostrare subito, scelta dalla ricerca delle funzioni */
+  part?: string
   onClose(): void
   /** Rifà il giro guidato della schermata in cui si è */
   onTour?(): void
@@ -285,6 +303,7 @@ export default function HelpDialog({
   }
   const [query, setQuery] = useState('')
   const searching = query.trim().length >= 2
+  const [shown, setShown] = useState(part)
   const field = t('help.sampleField')
   const icon = t('help.sampleIcon')
 
@@ -335,6 +354,13 @@ export default function HelpDialog({
         {searching ? (
           <div className="help-body">
             <GuideResults query={query} />
+          </div>
+        ) : shown ? (
+          <div className="help-body">
+            <button className="help-part-back" onClick={() => setShown(undefined)}>
+              {t('help.part.back')}
+            </button>
+            <GuideResults key={shown} query="" only={shown} />
           </div>
         ) : (
           <>

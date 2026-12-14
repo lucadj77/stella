@@ -295,6 +295,8 @@ import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
 import Sidebar from './shell/Sidebar'
 import TopBar from './shell/TopBar'
+import { AREA_SECTIONS, VisibleSections } from './shell/areas'
+import { DocumentsHome, PlaytestHome, ProjectHome, type HomeActions } from './home/AreaHomes'
 import { menuEntries, type CommandEntry } from './shell/searchEntries'
 import CommandSearch from './components/CommandSearch'
 import type { EditorChange } from './editor/TemplateEditor'
@@ -615,6 +617,8 @@ function App(): React.JSX.Element {
     setViewingPlaytest,
     managing,
     setManaging,
+    area,
+    setArea,
     go
   } = useNavigation<ManageTab>()
   /**
@@ -703,11 +707,21 @@ function App(): React.JSX.Element {
   /** Cerca e sostituisci in tutto il progetto */
   const [findingAll, setFindingAll] = useState(false)
   const [help, setHelp] = useState(false)
+  // la sezione della guida scelta dalla ricerca delle funzioni, da leggere nella finestra Aiuto
+  const [helpPart, setHelpPart] = useState<string | undefined>(undefined)
   /** Ricerca delle funzioni aperta (⌘K / Ctrl+K) */
   const [searching, setSearching] = useState(false)
   // giro guidato: proposto al primo avvio, poi una volta sulla schermata del progetto
   const [tourState, setTourState] = useState<TourState>(loadTourState)
-  const [touring, setTouring] = useState<'welcome' | 'project' | TourSection | null>(null)
+  const [touring, setTouringState] = useState<'welcome' | 'project' | TourSection | null>(null)
+  // il giro del progetto indica barra laterale, set e anteprima: si fa nell'area Componenti
+  const setTouring = useCallback(
+    (tour: 'welcome' | 'project' | TourSection | null): void => {
+      if (tour === 'project') setArea('components')
+      setTouringState(tour)
+    },
+    [setArea]
+  )
   // le sezioni (template, documenti, tavolo…) hanno un giro breve la prima volta che ci si entra
   const [seenSections, setSeenSections] = useState<TourSection[]>(loadSeenSections)
   const changeTourState = (s: TourState): void => {
@@ -746,7 +760,7 @@ function App(): React.JSX.Element {
     if (!tourHasProject || tourState !== 'project' || touring) return undefined
     const timer = setTimeout(() => setTouring('project'), 1200)
     return () => clearTimeout(timer)
-  }, [tourHasProject, tourState, touring])
+  }, [tourHasProject, tourState, touring, setTouring])
   // quello di una sezione quando la sezione resta sullo schermo un momento (non di passaggio)
   useEffect(() => {
     if (!tourHasProject || tourState === 'off' || tourState === 'project' || touring)
@@ -758,7 +772,7 @@ function App(): React.JSX.Element {
       waiting = s
     }, 700)
     return () => clearInterval(timer)
-  }, [tourHasProject, tourState, touring, seenSections])
+  }, [tourHasProject, tourState, touring, seenSections, setTouring])
   const contextMenu = useContextMenu()
   // F1 apre l'aiuto da qualsiasi schermata
   useEffect(() => {
@@ -945,6 +959,8 @@ function App(): React.JSX.Element {
       setRescueFolder(null)
       try {
         const loaded = await window.api.loadProject(folder)
+        // un altro progetto si apre sulla Panoramica; ricaricando lo stesso si resta dove si è
+        if (projectRef.current?.folder !== loaded.folder) setArea('project')
         // un progetto letto dal disco sostituisce tutto: niente controlli sui dati
         setProjectState(loaded)
         setDataChanged(false)
@@ -984,7 +1000,7 @@ function App(): React.JSX.Element {
         setLoading(false)
       }
     },
-    [setSelected]
+    [setSelected, setArea]
   )
 
   /** Rilegge solo i dati, quando il file dati è cambiato fuori da Stella; i template restano */
@@ -1261,6 +1277,7 @@ function App(): React.JSX.Element {
     setProject(null)
     setError(null)
     setSelected({ kind: 'set', index: 0 })
+    setArea('project')
   }
 
   const updateTemplate = useCallback(
@@ -2582,7 +2599,7 @@ function App(): React.JSX.Element {
   const deleteDocument = async (name: string): Promise<void> => {
     if (!(await confirmKey(t, 'documents.deleteConfirm', { name }, { danger: true }))) return
     await documents.remove(name)
-    if (openDocument === name) setSelected({ kind: 'set', index: 0 })
+    if (openDocument === name) setSelected(() => ({ kind: 'set', index: 0 }))
   }
   /** Più documenti in un passo, con una sola conferma (Gestisci il progetto) */
   const deleteDocuments = async (names: string[]): Promise<void> => {
@@ -2592,7 +2609,7 @@ function App(): React.JSX.Element {
     )
       return
     for (const name of names) await documents.remove(name)
-    if (openDocument && names.includes(openDocument)) setSelected({ kind: 'set', index: 0 })
+    if (openDocument && names.includes(openDocument)) setSelected(() => ({ kind: 'set', index: 0 }))
   }
   /** Una copia del documento con un nome libero (Regolamento 2), che si apre */
   const duplicateDocument = async (name: string): Promise<void> => {
@@ -3999,66 +4016,87 @@ function App(): React.JSX.Element {
     }
   ]
   // cinque gruppi con il titolo, nello stesso ordine del menu File dell'app desktop
-  const sidebar = project && (
-    <Sidebar
-      lengthUnit={lengthUnit}
-      project={project}
-      selected={selected}
-      setSelected={setSelected}
-      viewingPlaytest={viewingPlaytest}
-      setViewingPlaytest={setViewingPlaytest}
-      openNote={openNote}
-      setOpenNote={setOpenNote}
-      openTable={openTable}
-      dirty={dirty}
-      setCreating={setCreating}
-      setEditingStyle={setEditingStyle}
-      setEditingVariable={setEditingVariable}
-      variableTab={variableTab}
-      setVariableTab={setVariableTab}
-      setCreatingSet={setCreatingSet}
-      contextMenu={contextMenu}
-      setVariantsFor={setVariantsFor}
-      dirtySheets={dirtySheets}
-      sidebarWidth={sidebarWidth}
-      sidebarSide={sidebarSide}
-      toggleSidebarSide={toggleSidebarSide}
-      sidebarCompact={sidebarCompact}
-      setSidebarCompact={setSidebarCompact}
-      oneSection={oneSection}
-      setOneSection={setOneSection}
-      sidebarPreview={sidebarPreview}
-      sortSetsAlpha={sortSetsAlpha}
-      setListOrder={setListOrder}
-      flushNote={flushNote}
-      newNote={newNote}
-      newTable={newTable}
-      tableMenu={tableMenu}
-      playtestMenu={playtestMenu}
-      openDocument={openDocument}
-      newDocument={newDocument}
-      documentMenu={documentMenu}
-      styleList={styleList}
-      builtinStyles={builtinStyles}
-      builtinStylesOpen={builtinStylesOpen}
-      setBuiltinStylesOpen={setBuiltinStylesOpen}
-      variables={variables}
-      allVariables={allVariables}
-      variableList={variableList}
-      templateList={templateList}
-      dragSets={dragSets}
-      dragTemplates={dragTemplates}
-      dragStyles={dragStyles}
-      dragVariables={dragVariables}
-      groupedItems={groupedItems}
-      sortButton={sortButton}
-      sectionOpen={sectionOpen}
-      setSection={setSection}
-      toggleSection={toggleSection}
-      sidebarSections={sidebarSections}
-      setMenu={setMenu}
-      templateMenu={templateMenu}
-    />
+  const homeActions: HomeActions = {
+    openSet: (index) => go({ kind: 'set', index }),
+    openTemplate: (name) => go({ kind: 'template', name }),
+    openDocument: (name) => go({ kind: 'document', name }),
+    openNote: (name) => {
+      if (openNote && openNote !== name) flushNote(openNote)
+      setOpenNote(name)
+    },
+    openTable,
+    openGame: (name) => go({ kind: 'playtest', name }),
+    newSet: () => setCreatingSet(true),
+    newDocument: () => void newDocument(),
+    newNote: () => void newNote(),
+    newTable: () => void newTable(),
+    compareGames: () => setGamesCompare(true),
+    manage: () => openManage(),
+    exportAll: () => openExport()
+  }
+  // ogni area mostra le sue sezioni; la Panoramica non ha barra laterale
+  const sidebar = project && area !== 'project' && (
+    <VisibleSections.Provider value={AREA_SECTIONS[area]}>
+      <Sidebar
+        lengthUnit={lengthUnit}
+        project={project}
+        selected={selected}
+        setSelected={setSelected}
+        viewingPlaytest={viewingPlaytest}
+        setViewingPlaytest={setViewingPlaytest}
+        openNote={openNote}
+        setOpenNote={setOpenNote}
+        openTable={openTable}
+        dirty={dirty}
+        setCreating={setCreating}
+        setEditingStyle={setEditingStyle}
+        setEditingVariable={setEditingVariable}
+        variableTab={variableTab}
+        setVariableTab={setVariableTab}
+        setCreatingSet={setCreatingSet}
+        contextMenu={contextMenu}
+        setVariantsFor={setVariantsFor}
+        dirtySheets={dirtySheets}
+        sidebarWidth={sidebarWidth}
+        sidebarSide={sidebarSide}
+        toggleSidebarSide={toggleSidebarSide}
+        sidebarCompact={sidebarCompact}
+        setSidebarCompact={setSidebarCompact}
+        oneSection={oneSection}
+        setOneSection={setOneSection}
+        sidebarPreview={sidebarPreview}
+        sortSetsAlpha={sortSetsAlpha}
+        setListOrder={setListOrder}
+        flushNote={flushNote}
+        newNote={newNote}
+        newTable={newTable}
+        tableMenu={tableMenu}
+        playtestMenu={playtestMenu}
+        openDocument={openDocument}
+        newDocument={newDocument}
+        documentMenu={documentMenu}
+        styleList={styleList}
+        builtinStyles={builtinStyles}
+        builtinStylesOpen={builtinStylesOpen}
+        setBuiltinStylesOpen={setBuiltinStylesOpen}
+        variables={variables}
+        allVariables={allVariables}
+        variableList={variableList}
+        templateList={templateList}
+        dragSets={dragSets}
+        dragTemplates={dragTemplates}
+        dragStyles={dragStyles}
+        dragVariables={dragVariables}
+        groupedItems={groupedItems}
+        sortButton={sortButton}
+        sectionOpen={sectionOpen}
+        setSection={setSection}
+        toggleSection={toggleSection}
+        sidebarSections={sidebarSections.filter(([id]) => AREA_SECTIONS[area].includes(id))}
+        setMenu={setMenu}
+        templateMenu={templateMenu}
+      />
+    </VisibleSections.Provider>
   )
   const projectMenu: MenuEntry[] = [
     { heading: t('projectMenu.project') },
@@ -4627,11 +4665,19 @@ function App(): React.JSX.Element {
                               <CommandSearch
                                 getCommands={searchCommands}
                                 onClose={() => setSearching(false)}
+                                onGuide={(anchor) => {
+                                  setHelpPart(anchor)
+                                  setHelp(true)
+                                }}
                               />
                             )}
                             {help && (
                               <HelpDialog
-                                onClose={() => setHelp(false)}
+                                part={helpPart}
+                                onClose={() => {
+                                  setHelp(false)
+                                  setHelpPart(undefined)
+                                }}
                                 onTour={() => {
                                   setHelp(false)
                                   setTouring(project ? 'project' : 'welcome')
@@ -4653,6 +4699,8 @@ function App(): React.JSX.Element {
                             {project && (
                               <TopBar
                                 project={project}
+                                area={area}
+                                onArea={setArea}
                                 history={history}
                                 onUndo={undoData}
                                 onSearch={() => setSearching(true)}
@@ -4750,9 +4798,20 @@ function App(): React.JSX.Element {
                                     )}
                                   </>
                                 )}
-                                <ErrorBoundary key={screenKey(selected, openDocument)}>
-                                  {openDocument &&
-                                  project.documents?.some((d) => d.name === openDocument) ? (
+                                <ErrorBoundary key={`${area}:${screenKey(selected, openDocument)}`}>
+                                  {area === 'project' ? (
+                                    <ProjectHome
+                                      project={project}
+                                      unit={lengthUnit}
+                                      actions={homeActions}
+                                    />
+                                  ) : area === 'playtest' ? (
+                                    <PlaytestHome project={project} actions={homeActions} />
+                                  ) : area === 'documents' &&
+                                    !project.documents?.some((d) => d.name === openDocument) ? (
+                                    <DocumentsHome project={project} actions={homeActions} />
+                                  ) : openDocument &&
+                                    project.documents?.some((d) => d.name === openDocument) ? (
                                     <DocumentView
                                       key={openDocument}
                                       name={openDocument}

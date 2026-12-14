@@ -15,8 +15,15 @@ export interface Managing<Tab extends string = string> {
 }
 
 export interface NavState<Tab extends string = string> {
+  /**
+   * Area scelta nella barra in alto. In Panoramica e in Playtest, e in Documenti finché non si
+   * apre un documento, si vede la pagina dell'area e non la schermata di `place`
+   */
+  area: Area
   /** Schermata aperta: un set, un template o un documento */
   place: Place
+  /** L'ultimo set o template visto, per ritrovarlo tornando da un documento a Componenti */
+  component: Place
   /** Tavolo di prova aperto sopra la schermata */
   table: boolean
   /** Riassunto di una partita aperto sopra la schermata */
@@ -41,9 +48,12 @@ export type NavAction<Tab extends string = string> =
   | { type: 'playtest'; name: Update<string | null> }
   | { type: 'managing'; managing: Update<Managing<Tab> | null> }
   | { type: 'go'; target: Target<Tab> }
+  | { type: 'area'; area: Area }
 
 export const START: NavState<never> = {
+  area: 'project',
   place: { kind: 'set', index: 0 },
+  component: { kind: 'set', index: 0 },
   table: false,
   playtest: null,
   managing: null
@@ -63,11 +73,14 @@ export function placeArea(place: Place): Area {
   return place.kind === 'document' ? 'documents' : 'components'
 }
 
-/** L'area in cui ci si trova: ciò che sta sopra la schermata conta più della schermata */
-export function areaOf(state: NavState): Area {
-  if (state.managing) return 'project'
-  if (state.table || state.playtest !== null) return 'playtest'
-  return placeArea(state.place)
+/** Lo stato con una schermata nuova: l'area la segue, e l'ultimo componente resta ricordato */
+function open<Tab extends string>(state: NavState<Tab>, place: Place): NavState<Tab> {
+  return {
+    ...state,
+    place,
+    area: placeArea(place),
+    component: place.kind === 'document' ? state.component : place
+  }
 }
 
 /**
@@ -80,8 +93,17 @@ export function navigate<Tab extends string>(
 ): NavState<Tab> {
   switch (action.type) {
     case 'place': {
-      const place = apply(state.place, action.place)
-      return place === state.place ? state : { ...state, place }
+      // un valore è una schermata da aprire, e l'area la segue; una funzione è una correzione
+      // della schermata di adesso (un set che cambia posto, un nome che non c'è più) e lascia
+      // l'area com'è
+      if (typeof action.place !== 'function') return open(state, action.place)
+      const place = action.place(state.place)
+      if (place === state.place) return state
+      return {
+        ...state,
+        place,
+        component: place.kind === 'document' ? state.component : place
+      }
     }
     case 'table': {
       const table = apply(state.table, action.open)
@@ -111,7 +133,14 @@ export function navigate<Tab extends string>(
       // una schermata: «Gestisci il progetto» si chiude, tavolo e riassunto restano come sono.
       // Lo stato è sempre nuovo, anche sulla stessa schermata: chi ricorda «per quale apertura»
       // vale una scelta (la carta in anteprima nell'editor) confronta proprio l'oggetto
-      return { ...state, place: t, managing: null }
+      return { ...open(state, t), managing: null }
+    }
+    case 'area': {
+      if (action.area === state.area) return state
+      // tornando a Componenti da un documento si ritrova l'ultimo set o template
+      if (action.area === 'components' && state.place.kind === 'document')
+        return { ...state, area: 'components', place: state.component }
+      return { ...state, area: action.area }
     }
   }
 }

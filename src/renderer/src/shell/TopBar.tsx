@@ -5,9 +5,14 @@ import Menu, { type MenuEntry, type MenuItem } from '../components/Menu'
 import type { HistoryEntry } from '../history'
 import { useI18n } from '../i18n/context'
 import { languageName } from '../i18n/languageName'
+import type { Area } from '../navigation/navigation'
+import { AREAS } from './areas'
 
 interface Props {
   project: LoadedProject
+  /** Area in cui ci si trova, e come passare a un'altra */
+  area: Area
+  onArea(area: Area): void
   /** Passi da annullare e da ripristinare, validi per tutto il progetto */
   history: { past: HistoryEntry[]; future: HistoryEntry[] }
   /** Annulla (redo false) o ripristina uno o più passi */
@@ -46,6 +51,8 @@ interface Props {
 /** Barra in alto con il progetto aperto: nome, annulla, lingua, salva, esporta e i menu */
 export default function TopBar({
   project,
+  area,
+  onArea,
   history,
   onUndo,
   languages,
@@ -75,6 +82,18 @@ export default function TopBar({
       <span className="project-name" title={project.folder}>
         {project.file.name}
       </span>
+      <nav className="area-tabs tour-areas" aria-label={t('area.tabs')}>
+        {AREAS.map((a) => (
+          <button
+            key={a}
+            className={a === area ? 'area-tab on' : 'area-tab'}
+            aria-current={a === area ? 'page' : undefined}
+            onClick={() => onArea(a)}
+          >
+            {t(`area.${a}`)}
+          </button>
+        ))}
+      </nav>
       {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
       <span className="tool-group">
         <button

@@ -5017,9 +5017,15 @@ export const fr: Record<MessageKey, string> = {
   'tour.project.name.title': 'Votre projet',
   'tour.project.name.text':
     'Le nom du projet ouvert. Annuler et Rétablir, juste à côté, valent pour tout le projet, sur chaque écran.',
-  'tour.project.sidebar.title': 'Tout le projet',
+  'tour.project.areas.title': 'Les quatre zones',
+  'tour.project.areas.text':
+    'Vue d’ensemble est la maison du projet ; Composants contient cartes, jetons, tuiles, dés et plateaux avec leurs modèles ; Documents la règle du jeu et vos notes ; Playtest les tables de jeu et les parties enregistrées.',
+  'tour.project.search.title': 'Chercher une fonction',
+  'tour.project.search.text':
+    'Écrivez ce que vous voulez faire : la recherche trouve des fonctions, des chapitres du guide et des tutoriels vidéo.',
+  'tour.project.sidebar.title': 'Le contenu de cette zone',
   'tour.project.sidebar.text':
-    'Sets, modèles, documents, images et table de jeu. Un clic ouvre l’élément ; un point signale ceux qui ont des modifications non enregistrées.',
+    'Chaque zone liste ici ses éléments. Dans Composants : sets, modèles, styles et variables. Un clic ouvre l’élément ; un point marque ceux qui ont des modifications non enregistrées.',
   'tour.project.set.title': 'Le set ouvert',
   'tour.project.set.text':
     'Le nom du set, la taille des cartes dans la grille et le passage du tableau de données à la grille des cartes. « Modifier le modèle », sous l’aperçu, ouvre l’éditeur de modèle.',
@@ -6561,5 +6567,34 @@ export const fr: Record<MessageKey, string> = {
   'search.syn.newVariable': 'icône symbole image jeton texte réutilisable variable',
   'search.syn.images': 'ajouter importer image illustration dessin',
   'search.syn.backup': 'copie sauvegarde sécurité restaurer',
-  'search.syn.help': 'manuel guide balisage raccourcis formules aide'
+  'search.syn.help': 'manuel guide balisage raccourcis formules aide',
+  'help.part.back': '‹ Toute l’aide',
+  'area.tabs': 'Zones du projet',
+  'area.project': 'Vue d’ensemble',
+  'area.components': 'Composants',
+  'area.documents': 'Documents',
+  'area.playtest': 'Playtest',
+  'home.next': 'Que voulez-vous faire maintenant ?',
+  'home.show': 'Afficher',
+  'home.hide': 'Masquer',
+  'home.next.component': 'Ajouter un composant',
+  'home.next.componentHint': 'Cartes, jetons, tuiles, dés ou plateaux',
+  'home.next.document': 'Écrire les règles',
+  'home.next.documentHint': 'Un document avec une page, à imprimer ou exporter',
+  'home.next.table': 'Essayer le jeu sur la table',
+  'home.next.tableHint': 'Jouez avec vos composants, seul ou à plusieurs',
+  'home.next.export': 'Imprimer ou exporter',
+  'home.next.exportHint': 'PDF à imprimer, images, Tabletop Simulator',
+  'home.template': 'Modèle',
+  'home.open': 'Ouvrir',
+  'home.openBeside': 'Ouvrir à côté',
+  'home.newComponent': 'Nouveau composant',
+  'home.newComponentHint': 'Un nouveau set de cartes, jetons, tuiles, dés ou plateaux',
+  'home.noDocuments': 'Aucun document',
+  'home.noDocumentsHint': 'Livret de règles, fiche de vente, questions fréquentes',
+  'home.noTables': 'Aucune table de jeu',
+  'home.noTablesHint': 'Jouez avec vos composants, seul ou à plusieurs',
+  'home.documentsTitle': 'Documents et notes',
+  'home.documentsHint': 'les textes qui accompagnent le jeu, à imprimer ou exporter',
+  'home.notesHint': 'des notes pour vous : elles ne s’impriment pas'
 }

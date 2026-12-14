@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchEntries, type SearchKind } from '../../../shared/commandSearch'
 import type { GuidePart } from '../../../shared/guideSearch'
-import { guideLink } from '../guideLinks'
 import { useI18n } from '../i18n/context'
 import { guideEntries, videoEntries, type CommandEntry } from '../shell/searchEntries'
 import { loadGuide } from './guideText'
@@ -13,6 +12,8 @@ interface Props {
    */
   getCommands(): CommandEntry[]
   onClose(): void
+  /** Apre una sezione della guida, data la sua ancora */
+  onGuide(anchor: string): void
 }
 
 /** L'icona dice che cos'è la voce: una funzione, un percorso guidato, la guida, un video */
@@ -46,7 +47,7 @@ const MAX_HELP = 6
  * Ricerca delle funzioni: si scrive che cosa si vuole fare e si sceglie fra le funzioni dell'app,
  * la guida e i video. Frecce e Invio dalla tastiera, Esc chiude.
  */
-export default function CommandSearch({ getCommands, onClose }: Props): React.JSX.Element {
+export default function CommandSearch({ getCommands, onClose, onGuide }: Props): React.JSX.Element {
   const { t, lang } = useI18n()
   const [commands] = useState(getCommands)
   const [query, setQuery] = useState('')
@@ -64,8 +65,8 @@ export default function CommandSearch({ getCommands, onClose }: Props): React.JS
     }
   }, [lang])
   const guideList = useMemo(
-    () => guideEntries(guide, t('search.guide'), (anchor) => window.open(guideLink(lang, anchor))),
-    [guide, lang, t]
+    () => guideEntries(guide, t('search.guide'), onGuide),
+    [guide, onGuide, t]
   )
   const videoList = useMemo(
     () =>

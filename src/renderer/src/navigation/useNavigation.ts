@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useReducer } from 'react'
 import type { Place } from '../history'
 import {
-  areaOf,
   navigate,
   START,
   type Area,
@@ -18,8 +17,9 @@ export interface Navigation<Tab extends string> {
   tableOpen: boolean
   viewingPlaytest: string | null
   managing: Managing<Tab> | null
-  /** Area in cui ci si trova */
+  /** Area scelta nella barra in alto */
   area: Area
+  setArea: (area: Area) => void
   /** Va a una schermata, o apre il tavolo, un riassunto o «Gestisci il progetto» */
   go: (target: Target<Tab>) => void
   setSelected: (place: Update<Place>) => void
@@ -35,6 +35,7 @@ export function useNavigation<Tab extends string>(): Navigation<Tab> {
     START as NavState<Tab>
   )
   const go = useCallback((target: Target<Tab>) => dispatch({ type: 'go', target }), [])
+  const setArea = useCallback((area: Area) => dispatch({ type: 'area', area }), [])
   const setSelected = useCallback((place: Update<Place>) => dispatch({ type: 'place', place }), [])
   const setTableOpen = useCallback((open: Update<boolean>) => dispatch({ type: 'table', open }), [])
   const setViewingPlaytest = useCallback(
@@ -51,13 +52,14 @@ export function useNavigation<Tab extends string>(): Navigation<Tab> {
       tableOpen: state.table,
       viewingPlaytest: state.playtest,
       managing: state.managing,
-      area: areaOf(state),
+      area: state.area,
+      setArea,
       go,
       setSelected,
       setTableOpen,
       setViewingPlaytest,
       setManaging
     }),
-    [state, go, setSelected, setTableOpen, setViewingPlaytest, setManaging]
+    [state, go, setArea, setSelected, setTableOpen, setViewingPlaytest, setManaging]
   )
 }

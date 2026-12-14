@@ -4934,9 +4934,15 @@ export const it: Record<MessageKey, string> = {
   'tour.project.name.title': 'Il tuo progetto',
   'tour.project.name.text':
     'Il nome del progetto aperto. Annulla e Ripristina accanto valgono per tutto il progetto, in ogni schermata.',
-  'tour.project.sidebar.title': 'Tutto il progetto',
+  'tour.project.areas.title': 'Le quattro aree',
+  'tour.project.areas.text':
+    'Panoramica è la casa del progetto; Componenti contiene carte, segnalini, tessere, dadi e plance con i loro template; Documenti il regolamento e le tue note; Playtest i tavoli di gioco e le partite registrate.',
+  'tour.project.search.title': 'Cerca una funzione',
+  'tour.project.search.text':
+    'Scrivi che cosa vuoi fare: la ricerca trova funzioni, capitoli della guida e video tutorial.',
+  'tour.project.sidebar.title': 'Che cosa c’è in quest’area',
   'tour.project.sidebar.text':
-    'Set, template, documenti, immagini e tavolo di gioco. Un clic apre la voce; un pallino segna quelle con modifiche non salvate.',
+    'Ogni area elenca qui le sue cose. In Componenti: set, template, stili e variabili. Un clic apre la voce; un pallino segna quelle con modifiche non salvate.',
   'tour.project.set.title': 'Il set aperto',
   'tour.project.set.text':
     'Il nome del set, la grandezza delle carte nella griglia e il passaggio fra la tabella dei dati e la griglia delle carte. «Modifica template», sotto l’anteprima, apre l’editor del template.',
@@ -6464,5 +6470,34 @@ export const it: Record<MessageKey, string> = {
   'search.syn.newVariable': 'icona simbolo immagine gettone testo riutilizzabile variabile',
   'search.syn.images': 'aggiungere importare immagine figura illustrazione disegno',
   'search.syn.backup': 'copia salvare sicurezza ripristinare backup',
-  'search.syn.help': 'manuale guida markup scorciatoie formule aiuto'
+  'search.syn.help': 'manuale guida markup scorciatoie formule aiuto',
+  'help.part.back': '‹ Tutto l’aiuto',
+  'area.tabs': 'Aree del progetto',
+  'area.project': 'Panoramica',
+  'area.components': 'Componenti',
+  'area.documents': 'Documenti',
+  'area.playtest': 'Playtest',
+  'home.next': 'Che cosa vuoi fare adesso?',
+  'home.show': 'Mostra',
+  'home.hide': 'Nascondi',
+  'home.next.component': 'Aggiungere un componente',
+  'home.next.componentHint': 'Carte, segnalini, tessere, dadi o plance',
+  'home.next.document': 'Scrivere il regolamento',
+  'home.next.documentHint': 'Un documento con una pagina, da stampare o esportare',
+  'home.next.table': 'Provare il gioco sul tavolo',
+  'home.next.tableHint': 'Gioca con i tuoi componenti, da solo o con altri',
+  'home.next.export': 'Stampare o esportare',
+  'home.next.exportHint': 'PDF da stampare, immagini, Tabletop Simulator',
+  'home.template': 'Template',
+  'home.open': 'Apri',
+  'home.openBeside': 'Apri accanto',
+  'home.newComponent': 'Nuovo componente',
+  'home.newComponentHint': 'Un nuovo set di carte, segnalini, tessere, dadi o plance',
+  'home.noDocuments': 'Nessun documento',
+  'home.noDocumentsHint': 'Regolamento, scheda di vendita, domande frequenti',
+  'home.noTables': 'Nessun tavolo di gioco',
+  'home.noTablesHint': 'Gioca con i tuoi componenti, da solo o con altri',
+  'home.documentsTitle': 'Documenti e note',
+  'home.documentsHint': 'i testi che accompagnano il gioco, da stampare o esportare',
+  'home.notesHint': 'appunti per te: non si stampano'
 }
