@@ -43,4 +43,5 @@ repositories {
 dependencies {
     implementation project(':capacitor-android')
     implementation "androidx.core:core:$androidxCoreVersion"
+    implementation "androidx.activity:activity:$androidxActivityVersion"
 }
