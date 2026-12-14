@@ -15,6 +15,7 @@ import {
   TablesIcon
 } from '../components/icons'
 import { AREAS } from './areas'
+import MoreMenu from './MoreMenu'
 import { useMinWidth, type WidthClass } from './useWidthClass'
 
 /** Sotto questa larghezza la barra completa non ci sta più su una riga: i menu vanno sotto ⋯ */
@@ -128,9 +129,9 @@ export default function TopBar({
       onClick: onPasteReplies
     }
   ]
-  // in larghezza media e stretta i menu meno usati stanno tutti sotto ⋯
-  const more: MenuEntry[] = [
-    ...(width === 'narrow'
+  // sotto ⋯: poche voci dirette, poi i gruppi di Playtest e Progetto che si aprono uno alla volta
+  const moreTop: Exclude<MenuItem, 'sep'>[] =
+    width === 'narrow'
       ? [
           {
             label: t('editor.undo'),
@@ -142,15 +143,13 @@ export default function TopBar({
             disabled: !history.future.length,
             onClick: () => onUndo(true)
           },
-          { label: t('app.export'), title: t('tip.export'), onClick: onExport },
-          'sep' as const
+          { label: t('app.export'), title: t('tip.export'), onClick: onExport }
         ]
-      : []),
+      : []
+  const moreGroups: MenuEntry[] = [
     { heading: t('playtest.button') },
     ...playtestItems,
-    ...projectMenu,
-    'sep',
-    { label: t('app.help'), title: t('tip.help'), onClick: onHelp }
+    ...projectMenu
   ]
   const tabs = (
     <nav className="area-tabs tour-areas" aria-label={t('area.tabs')}>
@@ -248,7 +247,12 @@ export default function TopBar({
         </button>
         {save}
         {width !== 'narrow' && exporter}
-        <Menu className="tour-more" label="⋯" title={t('topbar.more')} alignRight items={more} />
+        <MoreMenu
+          title={t('topbar.more')}
+          top={moreTop}
+          groups={moreGroups}
+          bottom={[{ label: t('app.help'), title: t('tip.help'), onClick: onHelp }]}
+        />
         {settings}
         {width !== 'wide' && tabs}
       </header>

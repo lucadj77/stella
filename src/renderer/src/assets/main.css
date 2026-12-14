@@ -15916,3 +15916,24 @@ button.home-next-item {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Menu ⋯ della barra in alto: gruppi che si aprono uno alla volta */
+.more-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 250px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+}
+
+.menu-panel .more-group-head {
+  font-weight: 600;
+}
+
+.more-group-items {
+  display: flex;
+  flex-direction: column;
+  padding-left: 12px;
+  margin: 0 0 4px 10px;
+  border-left: 2px solid var(--border);
+}
