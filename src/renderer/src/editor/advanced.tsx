@@ -7,18 +7,15 @@ import { searchToggle } from './propSearch'
 
 // Pannello delle proprietà a «essenziali» e pannelli. In alto le essenziali del tipo di livello
 // (testo, immagine, forma…); sotto un pannello per gruppo di voci (posizione, aspetto, tipografia…),
-// uno aperto alla volta. ↑ porta una voce fra le essenziali, × la rimanda nel suo pannello. Le
-// scelte sono preferenze dell'interfaccia, ricordate per tipo di livello tra una sessione e
-// l'altra come il lucchetto delle proporzioni. Vedi docs/specifica.md, sezione 1.
+// uno aperto alla volta, tutti chiusi ogni volta che si sceglie un livello. ↑ porta una voce fra
+// le essenziali, × la rimanda nel suo pannello. Le essenziali sono preferenze dell'interfaccia,
+// ricordate per tipo di livello tra una sessione e l'altra come il lucchetto delle proporzioni. Vedi docs/specifica.md, sezione 1.
 
 const ESSENTIALS_KEY = 'essentialFields'
-const PANEL_KEY = 'propertyPanel'
 const listeners = new Set<() => void>()
 
 /** tipo:sezione.voce → true se è fra le essenziali, false se sta nel suo pannello; manca = di base */
 type Prefs = Record<string, boolean>
-/** tipo di livello → sezione aperta; null = tutti chiusi */
-type Panels = Record<string, string | null>
 
 function read<T>(key: string): T {
   try {
@@ -29,8 +26,7 @@ function read<T>(key: string): T {
 }
 
 let prefs = read<Prefs>(ESSENTIALS_KEY)
-let panels = read<Panels>(PANEL_KEY)
-let snapshot = { prefs, panels }
+let snapshot = { prefs }
 
 function store(key: string, value: unknown): void {
   try {
@@ -40,20 +36,16 @@ function store(key: string, value: unknown): void {
   }
 }
 
-function save(next: { prefs?: Prefs; panels?: Panels }): void {
+function save(next: { prefs?: Prefs }): void {
   if (next.prefs) {
     prefs = next.prefs
     store(ESSENTIALS_KEY, prefs)
   }
-  if (next.panels) {
-    panels = next.panels
-    store(PANEL_KEY, panels)
-  }
-  snapshot = { prefs, panels }
+  snapshot = { prefs }
   listeners.forEach((l) => l())
 }
 
-function useStore(): { prefs: Prefs; panels: Panels } {
+function useStore(): { prefs: Prefs } {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l)
@@ -72,25 +64,18 @@ const DEFAULT_ESSENTIALS: Record<string, string[]> = {
 }
 /** Le voci che restano sempre fra le essenziali: font e dimensione di un testo */
 const FIXED: Record<string, string[]> = { text: ['text.font', 'text.size'] }
-/** Il pannello aperto di base: quello del tipo di livello, altrimenti posizione e dimensioni */
-const DEFAULT_PANEL: Record<string, string> = {
-  text: 'text',
-  image: 'image',
-  shape: 'shape',
-  grid: 'grid'
-}
 
 const isEssential = (p: Prefs, kind: string, item: string): boolean =>
   (FIXED[kind] ?? []).includes(item) ||
   (p[`${kind}:${item}`] ?? (DEFAULT_ESSENTIALS[kind] ?? []).includes(item))
 
-const openPanel = (p: Panels, kind: string): string | null =>
-  kind in p ? p[kind] : (DEFAULT_PANEL[kind] ?? 'geometry')
-
 interface Area {
   kind: string
   /** Dove vanno le essenziali; null finché non è disegnato */
   el: HTMLElement | null
+  /** Il pannello aperto; null = tutti chiusi, come quando si sceglie un livello */
+  open: string | null
+  setOpen: (scope: string | null) => void
 }
 
 const AreaContext = createContext<Area | null>(null)
@@ -112,9 +97,10 @@ export function Essentials({
   const { t } = useI18n()
   const { prefs: p } = useStore()
   const [el, setEl] = useState<HTMLElement | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
   const changed = Object.keys(p).some((k) => k.startsWith(kind + ':'))
   return (
-    <AreaContext.Provider value={{ kind, el }}>
+    <AreaContext.Provider value={{ kind, el, open, setOpen }}>
       <div className="prop-essentials" role="group" aria-label={title}>
         <div className="prop-essentials-items" ref={setEl} />
         <p className="muted small prop-essentials-hint">
@@ -213,7 +199,7 @@ export function Section({
   children: React.ReactNode
 }): React.JSX.Element {
   const area = useContext(AreaContext)
-  const { prefs: p, panels: open } = useStore()
+  const { prefs: p } = useStore()
   if (!area)
     return (
       <>
@@ -222,7 +208,7 @@ export function Section({
       </>
     )
   const kind = area.kind
-  const isOpen = openPanel(open, kind) === scope
+  const isOpen = area.open === scope
   const count = countItems(children, (id) => !isEssential(p, kind, `${scope}.${id}`))
   return (
     <details
@@ -232,8 +218,8 @@ export function Section({
         // aperti o richiusi dalla ricerca: la scelta dell'utente resta quella salvata
         if (searchToggle(e.currentTarget as HTMLDetailsElement)) return
         const now = (e.currentTarget as HTMLDetailsElement).open
-        if (now && !isOpen) save({ panels: { ...panels, [kind]: scope } })
-        else if (!now && isOpen) save({ panels: { ...panels, [kind]: null } })
+        if (now && !isOpen) area.setOpen(scope)
+        else if (!now && isOpen) area.setOpen(null)
       }}
     >
       <summary>

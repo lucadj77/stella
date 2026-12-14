@@ -11,6 +11,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Changed
 
 - **Commands that open on request.** Some groups of less used commands now sit closed behind a button and stay open, also after a restart, until you close them: **Guides** in the bottom bar of the template editor (bleed, safe area, grid, snapping), **›** next to the editor tools (Grid, Value, Snap), **Other items** in the project menu, **Show all templates** in the sidebar, **Rules and bots…** in Prepare the table. What the project already uses stays in sight, and the search finds everything. If you used Stella before this version you find them all open, as before.
+- The property panels of a template layer start closed every time you choose a layer, and you open the one you need; **Tabletop Simulator** (snap point) is now one of them, with ✓ when the layer has a snap point.
 - The **Template** field of a single card shows only when the card has a template of its own; otherwise choose it from the card's **⋯** menu.
 - **On a phone** windows and the chosen card open full screen, a tap no longer shows the tooltip of the button, and **Saved** shows up only when there is something to save.
 
@@ -19,6 +20,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Modifiche
 
 - **Comandi che si aprono a richiesta.** Alcuni gruppi di comandi meno usati ora stanno chiusi in un tasto e, una volta aperti, restano aperti, anche dopo un riavvio, finché non li richiudi: **Guide** nella barra in basso dell'editor del template (abbondanza, area sicura, griglia, aggancio), **›** accanto agli strumenti dell'editor (Griglia, Valore, Snap), **Altre voci** nel menu del progetto, **Mostra tutti i template** nella barra laterale, **Regole e bot…** in Prepara il tavolo. Ciò che il progetto usa già resta in vista, e la ricerca trova tutto. Chi usava Stella prima di questa versione li trova tutti aperti, come prima.
+- I pannelli delle proprietà di un livello del template sono chiusi ogni volta che si sceglie un livello, e si apre quello che serve; anche **Tabletop Simulator** (snap point) è uno di loro, con ✓ quando il livello ha uno snap point.
 - Il campo **Template** di una singola carta compare solo se la carta ha un template suo; altrimenti si sceglie dal menu **⋯** della carta.
 - **Sul telefono** le finestre e la carta scelta si aprono a tutto schermo, un tocco non mostra più il suggerimento del tasto e **Salvato** compare solo quando c'è da salvare.
 
