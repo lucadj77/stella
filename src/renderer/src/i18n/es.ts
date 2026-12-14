@@ -6627,5 +6627,161 @@ export const es: Record<MessageKey, string> = {
   'documents.switchHint': 'Ir a otro documento o a una nota',
   'documents.all': 'Todos los documentos',
   'styles.drawer': 'Estilos y variables',
-  'styles.drawerHint': 'Estilos, iconos y textos del proyecto: insértalos mientras trabajas'
+  'styles.drawerHint': 'Estilos, iconos y textos del proyecto: insértalos mientras trabajas',
+  'path.list': 'Recorridos guiados',
+  'path.where': 'Recorrido guiado',
+  'path.quit': 'Salir del recorrido',
+  'path.close': 'Cerrar',
+  'path.doneTitle': '¡Hecho!',
+  'path.wait': 'El recorrido avanza solo cuando lo hayas hecho.',
+  'path.fields.title': 'Lo que cambia de una carta a otra',
+  'path.fields.hint': 'Añade un campo y conéctalo a la plantilla',
+  'path.fields.done':
+    'Ahora cada carta muestra su propio valor en esa capa. Cámbialo en el formulario y la carta lo sigue.',
+  'path.fields.more.title': 'Abre Más',
+  'path.fields.more.text':
+    'Lo que cambia de una carta a otra (nombre, coste, texto) es un campo. Los campos se añaden desde Más ▾.',
+  'path.fields.add.title': 'Añade un campo',
+  'path.fields.add.text': 'Haz clic en Añadir campo.',
+  'path.fields.name.title': 'Ponle nombre',
+  'path.fields.name.text':
+    'Escribe un nombre corto, por ejemplo coste, y confirma. Un campo de texto, número o color funciona igual.',
+  'path.fields.fill.title': 'Rellénalo',
+  'path.fields.fill.text':
+    'Elige una carta y escribe su valor en el campo nuevo del formulario. Hazlo con dos o tres cartas, con valores distintos.',
+  'path.fields.template.title': 'Abre la plantilla',
+  'path.fields.template.text':
+    'La plantilla dibuja todas las cartas. Ábrela desde la pestaña Plantilla.',
+  'path.fields.layer.title': 'Elige la capa',
+  'path.fields.layer.text':
+    'Haz clic en la capa que debe mostrar el campo, por ejemplo el texto de la esquina. Si aún no existe, añade un texto con los botones sobre la carta.',
+  'path.fields.source.title': 'Conéctala al campo',
+  'path.fields.source.text':
+    'En Toma su valor de, elige Campo y luego el campo que creaste. La carta de la vista previa cambia enseguida.',
+  'path.fields.see.title': 'Mira las cartas',
+  'path.fields.see.text': 'Vuelve a las cartas: cada una muestra su propio valor.',
+  'path.first.title': 'Tu primer componente',
+  'path.first.hint': 'Cartas, losetas o fichas: de cero a las primeras cartas',
+  'path.first.done':
+    'Tienes un componente con sus cartas y su plantilla. Para decidir qué cambia de una carta a otra, prueba el recorrido Lo que cambia de una carta a otra.',
+  'path.first.new.title': 'Nuevo componente',
+  'path.first.new.text': 'Haz clic en Nuevo componente.',
+  'path.first.dialog.title': 'Elige qué es',
+  'path.first.dialog.text':
+    'Ponle un nombre, elige el tipo (cartas, losetas, fichas…) y el tamaño, y créalo. Sirve una plantilla nueva.',
+  'path.first.card.title': 'Añade una carta',
+  'path.first.card.text': 'Cada clic añade una carta. Añade dos o tres.',
+  'path.first.fill.title': 'Escribe en el formulario',
+  'path.first.fill.text':
+    'Elige una carta y rellena aquí sus campos. La carta cambia mientras escribes.',
+  'path.first.template.title': 'Abre la plantilla',
+  'path.first.template.text':
+    'La plantilla es el dibujo que comparten todas las cartas. Ábrela desde la pestaña Plantilla.',
+  'path.first.tools.title': 'Dibuja',
+  'path.first.tools.text':
+    'Con estos botones añades textos, imágenes y formas. Arrástralos sobre la carta y cámbialos en el panel lateral.',
+  'path.images.title': 'Una imagen distinta en cada carta',
+  'path.images.hint': 'Un campo de imagen y las imágenes del proyecto',
+  'path.images.done': 'Ahora cada carta muestra la imagen elegida en su campo.',
+  'path.images.folder.title': 'Las imágenes del proyecto',
+  'path.images.folder.text':
+    'Tus imágenes están aquí: añádelas arrastrándolas o ponlas en la carpeta images del proyecto. Luego haz clic en Siguiente.',
+  'path.images.more.title': 'Abre Más',
+  'path.images.more.text':
+    'La imagen cambia de una carta a otra, así que es un campo. Los campos se añaden desde Más ▾.',
+  'path.images.add.title': 'Añade un campo',
+  'path.images.add.text': 'Haz clic en Añadir campo.',
+  'path.images.name.title': 'Un campo de imagen',
+  'path.images.name.text': 'Ponle un nombre, por ejemplo retrato, elige el tipo imagen y confirma.',
+  'path.images.pick.title': 'Elige las imágenes',
+  'path.images.pick.text':
+    'Elige una carta y toma su imagen con el botón junto al campo nuevo. Hazlo con algunas cartas.',
+  'path.images.template.title': 'Abre la plantilla',
+  'path.images.template.text':
+    'Ahora la plantilla debe mostrar la imagen. Abre la pestaña Plantilla.',
+  'path.images.layer.title': 'Una capa de imagen',
+  'path.images.layer.text':
+    'Añade una imagen con estos botones o haz clic en la capa de imagen que ya está en la carta.',
+  'path.images.source.title': 'Conéctala al campo',
+  'path.images.source.text':
+    'En Toma su valor de, elige Campo y luego el campo de imagen. Cada carta muestra su imagen.',
+  'path.icons.title': 'Iconos en el texto',
+  'path.icons.hint': 'Crea un icono y escríbelo en una carta con {nombre}',
+  'path.icons.done':
+    'Dondequiera que escribas el nombre entre llaves aparece el icono, en todas las cartas y documentos.',
+  'path.icons.open.title': 'Estilos y variables',
+  'path.icons.open.text': 'Los iconos están en el panel Estilos y variables. Ábrelo.',
+  'path.icons.tab.title': 'Iconos y textos',
+  'path.icons.tab.text': 'Elige la pestaña Iconos y textos y haz clic en Siguiente.',
+  'path.icons.add.title': 'Un icono nuevo',
+  'path.icons.add.text': 'Haz clic en + para crearlo.',
+  'path.icons.kind.title': 'Nombre e imagen',
+  'path.icons.kind.text':
+    'Elige el tipo de icono, ponle un nombre corto, por ejemplo moneda, y una imagen de tus archivos o del catálogo. Luego guarda.',
+  'path.icons.use.title': 'Escríbelo en una carta',
+  'path.icons.use.text':
+    'En un campo de texto del formulario escribe el nombre entre llaves, por ejemplo Paga 2 {moneda}. El icono aparece en la carta.',
+  'path.pdf.title': 'Imprimir un PDF de prueba',
+  'path.pdf.hint': 'Tamaño, anverso y reverso, marcas de corte',
+  'path.pdf.done':
+    'El PDF está listo para imprimir. Imprímelo al 100 % (tamaño real), sin ajustar a la página.',
+  'path.pdf.open.title': 'Exportar',
+  'path.pdf.open.text': 'Todo lo que sale de Stella pasa por Exportar. Haz clic.',
+  'path.pdf.goal.title': 'Imprimir en casa',
+  'path.pdf.goal.text': 'Elige Imprimir en casa: un PDF para tu impresora.',
+  'path.pdf.options.title': 'Las opciones',
+  'path.pdf.options.text':
+    'Elige los componentes, el tamaño de página, los reversos (en la página siguiente o al lado) y las marcas de corte. La vista previa lateral muestra la página.',
+  'path.pdf.run.title': 'Crea el PDF',
+  'path.pdf.run.text': 'Haz clic en Exportar y elige dónde guardarlo. Luego haz clic en Siguiente.',
+  'path.tts.title': 'Exportar para Tabletop Simulator',
+  'path.tts.hint': 'Mazos y fichas listos para cargar en el juego',
+  'path.tts.done':
+    'En Tabletop Simulator abre Objetos › Objetos guardados: tus componentes están ahí.',
+  'path.tts.open.title': 'Exportar',
+  'path.tts.open.text': 'Haz clic en Exportar.',
+  'path.tts.goal.title': 'Tabletop Simulator',
+  'path.tts.goal.text': 'Elige Tabletop Simulator.',
+  'path.tts.options.title': 'Las opciones',
+  'path.tts.options.text':
+    'Elige los componentes y en qué se convierte cada uno (mazo, ficha, loseta). La carpeta es Saved Objects del juego, ya propuesta.',
+  'path.tts.run.title': 'Exportar',
+  'path.tts.run.text': 'Haz clic en Exportar y luego en Siguiente.',
+  'path.rules.title': 'El reglamento con una carta dentro',
+  'path.rules.hint': 'Un documento con un componente insertado en el texto',
+  'path.rules.done':
+    'La carta del documento sigue al proyecto: cámbiala y cambia también el reglamento. Expórtalo a PDF desde Exportar documento.',
+  'path.rules.new.title': 'Nuevo documento',
+  'path.rules.new.text': 'Haz clic en Nuevo documento.',
+  'path.rules.write.title': 'Escribe',
+  'path.rules.write.text':
+    'Escribe en la página como en un procesador de textos: un título, un párrafo. Luego haz clic en Siguiente.',
+  'path.rules.add.title': 'Añadir',
+  'path.rules.add.text': 'Haz clic en Añadir: inserta un bloque debajo del elegido.',
+  'path.rules.component.title': 'Un componente',
+  'path.rules.component.text': 'Elige la opción componente.',
+  'path.rules.pick.title': 'Qué carta',
+  'path.rules.pick.text':
+    'Elige el componente y la carta, anverso o reverso, y el tamaño. Luego insértala.',
+  'path.rules.see.title': 'En la página',
+  'path.rules.see.text': 'La carta está en el documento, dibujada desde el proyecto.',
+  'path.play.title': 'Una partida de prueba',
+  'path.play.hint': 'Prepara la mesa y juega, solo o con otros',
+  'path.play.done': 'Al final, Fin de la partida da el resumen, que queda en el área Playtest.',
+  'path.play.new.title': 'Nueva mesa de juego',
+  'path.play.new.text': 'Haz clic en Nueva mesa de juego.',
+  'path.play.prepare.title': 'Prepara la mesa',
+  'path.play.prepare.text': 'La mesa está vacía: haz clic en Preparar la mesa.',
+  'path.play.add.title': 'Añade los componentes',
+  'path.play.add.text':
+    'Desde Añadir ▾ elige un mazo, una carta, una reserva de fichas o un área para cada jugador. Luego haz clic en Siguiente.',
+  'path.play.place.title': 'Colócalos',
+  'path.play.place.text':
+    'Arrastra los elementos a donde van al empezar la partida. Todo se guarda solo.',
+  'path.play.play.title': 'Volver a jugar',
+  'path.play.play.text':
+    'Haz clic en Volver a jugar: la partida empieza con la mesa tal como la preparaste.',
+  'path.play.move.title': 'Juega',
+  'path.play.move.text':
+    'Arrastra las cartas, doble clic para girarlas, clic derecho para los demás movimientos. Partida › Jugar en red invita a otros.'
 }

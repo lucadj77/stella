@@ -433,6 +433,7 @@ export default function Sidebar({
             {sortButton(styleList, () => setListOrder('styles', null))}
             <button
               className="icon-btn"
+              data-path="add-style"
               title={t('sidebar.newStyle')}
               onClick={() => setEditingStyle('')}
             >
@@ -486,6 +487,7 @@ export default function Sidebar({
             )}
             <button
               className="icon-btn"
+              data-path="add-variable"
               title={t('sidebar.newVariable')}
               onClick={() => setEditingVariable('')}
             >

@@ -6686,5 +6686,162 @@ export const fr: Record<MessageKey, string> = {
   'documents.all': 'Tous les documents',
   'styles.drawer': 'Styles et variables',
   'styles.drawerHint':
-    'Styles, icônes et textes du projet : insérez-les pendant que vous travaillez'
+    'Styles, icônes et textes du projet : insérez-les pendant que vous travaillez',
+  'path.list': 'Parcours guidés',
+  'path.where': 'Parcours guidé',
+  'path.quit': 'Quitter le parcours',
+  'path.close': 'Fermer',
+  'path.doneTitle': 'Terminé !',
+  'path.wait': 'Le parcours avance tout seul quand c’est fait.',
+  'path.fields.title': 'Ce qui change d’une carte à l’autre',
+  'path.fields.hint': 'Ajoute un champ et relie-le au modèle',
+  'path.fields.done':
+    'Chaque carte affiche maintenant sa propre valeur dans ce calque. Change-la dans le formulaire et la carte suit.',
+  'path.fields.more.title': 'Ouvre Plus',
+  'path.fields.more.text':
+    'Ce qui change d’une carte à l’autre (nom, coût, texte) est un champ. Les champs s’ajoutent depuis Plus ▾.',
+  'path.fields.add.title': 'Ajoute un champ',
+  'path.fields.add.text': 'Clique sur Ajouter un champ.',
+  'path.fields.name.title': 'Donne-lui un nom',
+  'path.fields.name.text':
+    'Écris un nom court, par exemple coût, et confirme. Un champ texte, nombre ou couleur fonctionne de la même façon.',
+  'path.fields.fill.title': 'Remplis-le',
+  'path.fields.fill.text':
+    'Choisis une carte et écris sa valeur dans le nouveau champ du formulaire. Fais-le pour deux ou trois cartes, avec des valeurs différentes.',
+  'path.fields.template.title': 'Ouvre le modèle',
+  'path.fields.template.text':
+    'Le modèle dessine toutes les cartes. Ouvre-le depuis l’onglet Modèle.',
+  'path.fields.layer.title': 'Choisis le calque',
+  'path.fields.layer.text':
+    'Clique sur le calque qui doit afficher le champ, par exemple le texte dans le coin. S’il n’existe pas encore, ajoute un texte avec les boutons au-dessus de la carte.',
+  'path.fields.source.title': 'Relie-le au champ',
+  'path.fields.source.text':
+    'Dans Prend sa valeur de, choisis Champ puis le champ que tu as créé. La carte de l’aperçu change aussitôt.',
+  'path.fields.see.title': 'Regarde les cartes',
+  'path.fields.see.text': 'Reviens aux cartes : chacune affiche sa propre valeur.',
+  'path.first.title': 'Ton premier composant',
+  'path.first.hint': 'Cartes, tuiles ou jetons : de rien aux premières cartes',
+  'path.first.done':
+    'Tu as un composant avec ses cartes et son modèle. Pour décider ce qui change d’une carte à l’autre, essaie le parcours Ce qui change d’une carte à l’autre.',
+  'path.first.new.title': 'Nouveau composant',
+  'path.first.new.text': 'Clique sur Nouveau composant.',
+  'path.first.dialog.title': 'Choisis ce que c’est',
+  'path.first.dialog.text':
+    'Donne-lui un nom, choisis le type (cartes, tuiles, jetons…) et la taille, puis crée-le. Un nouveau modèle convient.',
+  'path.first.card.title': 'Ajoute une carte',
+  'path.first.card.text': 'Chaque clic ajoute une carte. Ajoutes-en deux ou trois.',
+  'path.first.fill.title': 'Écris dans le formulaire',
+  'path.first.fill.text':
+    'Choisis une carte et remplis ici ses champs. La carte change pendant que tu écris.',
+  'path.first.template.title': 'Ouvre le modèle',
+  'path.first.template.text':
+    'Le modèle est le dessin que toutes les cartes partagent. Ouvre-le depuis l’onglet Modèle.',
+  'path.first.tools.title': 'Dessine',
+  'path.first.tools.text':
+    'Avec ces boutons tu ajoutes textes, images et formes. Fais-les glisser sur la carte et modifie-les dans le panneau sur le côté.',
+  'path.images.title': 'Une image différente sur chaque carte',
+  'path.images.hint': 'Un champ image et les images du projet',
+  'path.images.done': 'Chaque carte affiche maintenant l’image choisie dans son champ.',
+  'path.images.folder.title': 'Les images du projet',
+  'path.images.folder.text':
+    'Tes images sont ici : ajoute-les en les faisant glisser, ou mets-les dans le dossier images du projet. Puis clique sur Suivant.',
+  'path.images.more.title': 'Ouvre Plus',
+  'path.images.more.text':
+    'L’image change d’une carte à l’autre, c’est donc un champ. Les champs s’ajoutent depuis Plus ▾.',
+  'path.images.add.title': 'Ajoute un champ',
+  'path.images.add.text': 'Clique sur Ajouter un champ.',
+  'path.images.name.title': 'Un champ image',
+  'path.images.name.text':
+    'Donne-lui un nom, par exemple portrait, choisis le type image et confirme.',
+  'path.images.pick.title': 'Choisis les images',
+  'path.images.pick.text':
+    'Choisis une carte et prends son image avec le bouton à côté du nouveau champ. Fais-le pour quelques cartes.',
+  'path.images.template.title': 'Ouvre le modèle',
+  'path.images.template.text': 'Le modèle doit maintenant afficher l’image. Ouvre l’onglet Modèle.',
+  'path.images.layer.title': 'Un calque image',
+  'path.images.layer.text':
+    'Ajoute une image avec ces boutons, ou clique sur le calque image déjà présent sur la carte.',
+  'path.images.source.title': 'Relie-le au champ',
+  'path.images.source.text':
+    'Dans Prend sa valeur de, choisis Champ puis le champ image. Chaque carte affiche son image.',
+  'path.icons.title': 'Icônes dans le texte',
+  'path.icons.hint': 'Crée une icône et écris-la dans une carte avec {nom}',
+  'path.icons.done':
+    'Partout où tu écris le nom entre accolades, l’icône apparaît, dans toutes les cartes et tous les documents.',
+  'path.icons.open.title': 'Styles et variables',
+  'path.icons.open.text': 'Les icônes sont dans le panneau Styles et variables. Ouvre-le.',
+  'path.icons.tab.title': 'Icônes et textes',
+  'path.icons.tab.text': 'Choisis l’onglet Icônes et textes, puis clique sur Suivant.',
+  'path.icons.add.title': 'Une nouvelle icône',
+  'path.icons.add.text': 'Clique sur + pour la créer.',
+  'path.icons.kind.title': 'Nom et image',
+  'path.icons.kind.text':
+    'Choisis le type d’icône, donne-lui un nom court, par exemple pièce, et une image de tes fichiers ou du catalogue. Puis enregistre.',
+  'path.icons.use.title': 'Écris-la dans une carte',
+  'path.icons.use.text':
+    'Dans un champ texte du formulaire, écris le nom entre accolades, par exemple Paie 2 {pièce}. L’icône apparaît dans la carte.',
+  'path.pdf.title': 'Imprimer un PDF d’essai',
+  'path.pdf.hint': 'Format, recto verso et traits de coupe',
+  'path.pdf.done':
+    'Le PDF est prêt à imprimer. Imprime-le à 100 % (taille réelle), sans ajuster à la page.',
+  'path.pdf.open.title': 'Exporter',
+  'path.pdf.open.text': 'Tout ce qui sort de Stella passe par Exporter. Clique dessus.',
+  'path.pdf.goal.title': 'Imprimer à la maison',
+  'path.pdf.goal.text': 'Choisis Imprimer à la maison : un PDF pour ton imprimante.',
+  'path.pdf.options.title': 'Les options',
+  'path.pdf.options.text':
+    'Choisis les composants, le format de page, les dos (page suivante ou à côté) et les traits de coupe. L’aperçu sur le côté montre la page.',
+  'path.pdf.run.title': 'Crée le PDF',
+  'path.pdf.run.text': 'Clique sur Exporter et choisis où l’enregistrer. Puis clique sur Suivant.',
+  'path.tts.title': 'Exporter pour Tabletop Simulator',
+  'path.tts.hint': 'Paquets et jetons prêts à charger dans le jeu',
+  'path.tts.done':
+    'Dans Tabletop Simulator, ouvre Objets › Objets sauvegardés : tes composants y sont.',
+  'path.tts.open.title': 'Exporter',
+  'path.tts.open.text': 'Clique sur Exporter.',
+  'path.tts.goal.title': 'Tabletop Simulator',
+  'path.tts.goal.text': 'Choisis Tabletop Simulator.',
+  'path.tts.options.title': 'Les options',
+  'path.tts.options.text':
+    'Choisis les composants et ce que devient chacun (paquet, jeton, tuile). Le dossier est Saved Objects du jeu, déjà proposé.',
+  'path.tts.run.title': 'Exporter',
+  'path.tts.run.text': 'Clique sur Exporter, puis sur Suivant.',
+  'path.rules.title': 'La règle avec une carte dedans',
+  'path.rules.hint': 'Un document avec un composant inséré dans le texte',
+  'path.rules.done':
+    'La carte dans le document suit le projet : modifie-la et la règle change aussi. Exporte-la en PDF depuis Exporter le document.',
+  'path.rules.new.title': 'Nouveau document',
+  'path.rules.new.text': 'Clique sur Nouveau document.',
+  'path.rules.write.title': 'Écris',
+  'path.rules.write.text':
+    'Écris sur la page comme dans un traitement de texte : un titre, un paragraphe. Puis clique sur Suivant.',
+  'path.rules.add.title': 'Ajouter',
+  'path.rules.add.text': 'Clique sur Ajouter : cela insère un bloc sous celui choisi.',
+  'path.rules.component.title': 'Un composant',
+  'path.rules.component.text': 'Choisis l’élément composant.',
+  'path.rules.pick.title': 'Quelle carte',
+  'path.rules.pick.text':
+    'Choisis le composant et la carte, recto ou verso, et la taille. Puis insère-la.',
+  'path.rules.see.title': 'Sur la page',
+  'path.rules.see.text': 'La carte est dans le document, dessinée depuis le projet.',
+  'path.play.title': 'Une partie d’essai',
+  'path.play.hint': 'Prépare la table et joue, seul ou avec d’autres',
+  'path.play.done':
+    'À la fin, Fin de partie donne le résumé de la partie, gardé dans l’espace Playtest.',
+  'path.play.new.title': 'Nouvelle table de jeu',
+  'path.play.new.text': 'Clique sur Nouvelle table de jeu.',
+  'path.play.prepare.title': 'Prépare la table',
+  'path.play.prepare.text': 'La table est vide : clique sur Préparer la table.',
+  'path.play.add.title': 'Ajoute les composants',
+  'path.play.add.text':
+    'Depuis Ajouter ▾ choisis un paquet, une carte, une réserve de jetons ou une zone pour chaque joueur. Puis clique sur Suivant.',
+  'path.play.place.title': 'Place-les',
+  'path.play.place.text':
+    'Fais glisser les éléments là où ils sont au début de la partie. Tout s’enregistre tout seul.',
+  'path.play.play.title': 'Retour au jeu',
+  'path.play.play.text':
+    'Clique sur Retour au jeu : la partie commence avec la table telle que tu l’as préparée.',
+  'path.play.move.title': 'Joue',
+  'path.play.move.text':
+    'Fais glisser les cartes, double-clique pour les retourner, clic droit pour les autres coups. Partie › Jouer en ligne invite d’autres joueurs.'
 }

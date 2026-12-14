@@ -6684,5 +6684,163 @@ export const de: Record<MessageKey, string> = {
   'documents.switchHint': 'Zu einem anderen Dokument oder einer Notiz wechseln',
   'documents.all': 'Alle Dokumente',
   'styles.drawer': 'Stile und Variablen',
-  'styles.drawerHint': 'Stile, Symbole und Texte des Projekts: beim Arbeiten einfügen'
+  'styles.drawerHint': 'Stile, Symbole und Texte des Projekts: beim Arbeiten einfügen',
+  'path.list': 'Geführte Wege',
+  'path.where': 'Geführter Weg',
+  'path.quit': 'Weg verlassen',
+  'path.close': 'Schließen',
+  'path.doneTitle': 'Fertig!',
+  'path.wait': 'Der Weg geht von selbst weiter, sobald du es getan hast.',
+  'path.fields.title': 'Was sich von Karte zu Karte ändert',
+  'path.fields.hint': 'Ein Feld hinzufügen und mit der Vorlage verbinden',
+  'path.fields.done':
+    'Jede Karte zeigt jetzt in dieser Ebene ihren eigenen Wert. Ändere ihn im Formular, und die Karte folgt.',
+  'path.fields.more.title': 'Öffne Mehr',
+  'path.fields.more.text':
+    'Was sich von Karte zu Karte ändert (Name, Kosten, Text), ist ein Feld. Felder fügst du über Mehr ▾ hinzu.',
+  'path.fields.add.title': 'Füge ein Feld hinzu',
+  'path.fields.add.text': 'Klicke auf Feld hinzufügen.',
+  'path.fields.name.title': 'Gib ihm einen Namen',
+  'path.fields.name.text':
+    'Schreibe einen kurzen Namen, zum Beispiel Kosten, und bestätige. Text-, Zahl- und Farbfelder funktionieren gleich.',
+  'path.fields.fill.title': 'Fülle es aus',
+  'path.fields.fill.text':
+    'Wähle eine Karte und trage ihren Wert in das neue Feld des Formulars ein. Mach das für zwei oder drei Karten mit verschiedenen Werten.',
+  'path.fields.template.title': 'Öffne die Vorlage',
+  'path.fields.template.text':
+    'Die Vorlage zeichnet alle Karten. Öffne sie über den Reiter Vorlage.',
+  'path.fields.layer.title': 'Wähle die Ebene',
+  'path.fields.layer.text':
+    'Klicke auf die Ebene, die das Feld zeigen soll, etwa den Text in der Ecke. Gibt es sie noch nicht, füge mit den Knöpfen über der Karte einen Text hinzu.',
+  'path.fields.source.title': 'Verbinde sie mit dem Feld',
+  'path.fields.source.text':
+    'Wähle bei Nimmt den Wert aus erst Feld und dann das Feld, das du angelegt hast. Die Karte in der Vorschau ändert sich sofort.',
+  'path.fields.see.title': 'Sieh dir die Karten an',
+  'path.fields.see.text': 'Geh zurück zu den Karten: Jede zeigt ihren eigenen Wert.',
+  'path.first.title': 'Deine erste Komponente',
+  'path.first.hint': 'Karten, Plättchen oder Marker: von null zu den ersten Karten',
+  'path.first.done':
+    'Du hast eine Komponente mit ihren Karten und ihrer Vorlage. Um festzulegen, was sich von Karte zu Karte ändert, probiere den Weg Was sich von Karte zu Karte ändert.',
+  'path.first.new.title': 'Neue Komponente',
+  'path.first.new.text': 'Klicke auf Neue Komponente.',
+  'path.first.dialog.title': 'Wähle, was es ist',
+  'path.first.dialog.text':
+    'Gib ihr einen Namen, wähle die Art (Karten, Plättchen, Marker…) und die Größe und lege sie an. Eine neue Vorlage passt.',
+  'path.first.card.title': 'Füge eine Karte hinzu',
+  'path.first.card.text': 'Jeder Klick fügt eine Karte hinzu. Füge zwei oder drei hinzu.',
+  'path.first.fill.title': 'Schreib ins Formular',
+  'path.first.fill.text':
+    'Wähle eine Karte und fülle hier ihre Felder aus. Die Karte ändert sich beim Schreiben.',
+  'path.first.template.title': 'Öffne die Vorlage',
+  'path.first.template.text':
+    'Die Vorlage ist die Zeichnung, die alle Karten teilen. Öffne sie über den Reiter Vorlage.',
+  'path.first.tools.title': 'Zeichne',
+  'path.first.tools.text':
+    'Mit diesen Knöpfen fügst du Texte, Bilder und Formen hinzu. Zieh sie auf der Karte zurecht und ändere sie im Feld an der Seite.',
+  'path.images.title': 'Ein anderes Bild auf jeder Karte',
+  'path.images.hint': 'Ein Bildfeld und die Bilder des Projekts',
+  'path.images.done': 'Jede Karte zeigt jetzt das Bild aus ihrem Feld.',
+  'path.images.folder.title': 'Die Bilder des Projekts',
+  'path.images.folder.text':
+    'Deine Bilder liegen hier: Füge sie per Ziehen hinzu oder lege sie in den Ordner images des Projekts. Klicke dann auf Weiter.',
+  'path.images.more.title': 'Öffne Mehr',
+  'path.images.more.text':
+    'Das Bild ändert sich von Karte zu Karte, also ist es ein Feld. Felder fügst du über Mehr ▾ hinzu.',
+  'path.images.add.title': 'Füge ein Feld hinzu',
+  'path.images.add.text': 'Klicke auf Feld hinzufügen.',
+  'path.images.name.title': 'Ein Bildfeld',
+  'path.images.name.text':
+    'Gib ihm einen Namen, zum Beispiel Porträt, wähle die Art Bild und bestätige.',
+  'path.images.pick.title': 'Wähle die Bilder',
+  'path.images.pick.text':
+    'Wähle eine Karte und hol ihr Bild mit dem Knopf neben dem neuen Feld. Mach das für ein paar Karten.',
+  'path.images.template.title': 'Öffne die Vorlage',
+  'path.images.template.text': 'Jetzt muss die Vorlage das Bild zeigen. Öffne den Reiter Vorlage.',
+  'path.images.layer.title': 'Eine Bildebene',
+  'path.images.layer.text':
+    'Füge mit diesen Knöpfen ein Bild hinzu oder klicke auf die Bildebene, die schon auf der Karte ist.',
+  'path.images.source.title': 'Verbinde sie mit dem Feld',
+  'path.images.source.text':
+    'Wähle bei Nimmt den Wert aus erst Feld und dann das Bildfeld. Jede Karte zeigt ihr Bild.',
+  'path.icons.title': 'Symbole im Text',
+  'path.icons.hint': 'Erstelle ein Symbol und schreib es mit {name} in eine Karte',
+  'path.icons.done':
+    'Wo immer du den Namen in geschweiften Klammern schreibst, erscheint das Symbol, in allen Karten und Dokumenten.',
+  'path.icons.open.title': 'Stile und Variablen',
+  'path.icons.open.text': 'Symbole liegen im Feld Stile und Variablen. Öffne es.',
+  'path.icons.tab.title': 'Symbole und Texte',
+  'path.icons.tab.text': 'Wähle den Reiter Symbole und Texte und klicke dann auf Weiter.',
+  'path.icons.add.title': 'Ein neues Symbol',
+  'path.icons.add.text': 'Klicke auf +, um es anzulegen.',
+  'path.icons.kind.title': 'Name und Bild',
+  'path.icons.kind.text':
+    'Wähle die Art des Symbols, gib ihm einen kurzen Namen, zum Beispiel Münze, und ein Bild aus deinen Dateien oder dem Katalog. Dann speichern.',
+  'path.icons.use.title': 'Schreib es in eine Karte',
+  'path.icons.use.text':
+    'Schreib in ein Textfeld des Formulars den Namen in geschweiften Klammern, zum Beispiel Zahle 2 {Münze}. Das Symbol erscheint in der Karte.',
+  'path.pdf.title': 'Ein Test-PDF drucken',
+  'path.pdf.hint': 'Format, Vorder- und Rückseite, Schnittmarken',
+  'path.pdf.done':
+    'Das PDF ist druckfertig. Drucke es mit 100 % (tatsächliche Größe), nicht an die Seite angepasst.',
+  'path.pdf.open.title': 'Exportieren',
+  'path.pdf.open.text': 'Alles, was Stella verlässt, geht über Exportieren. Klicke darauf.',
+  'path.pdf.goal.title': 'Zu Hause drucken',
+  'path.pdf.goal.text': 'Wähle Zu Hause drucken: ein PDF für deinen Drucker.',
+  'path.pdf.options.title': 'Die Optionen',
+  'path.pdf.options.text':
+    'Wähle die Komponenten, das Seitenformat, die Rückseiten (auf der nächsten Seite oder daneben) und die Schnittmarken. Die Vorschau daneben zeigt die Seite.',
+  'path.pdf.run.title': 'Erstelle das PDF',
+  'path.pdf.run.text':
+    'Klicke auf Exportieren und wähle, wo es gespeichert wird. Klicke dann auf Weiter.',
+  'path.tts.title': 'Für Tabletop Simulator exportieren',
+  'path.tts.hint': 'Stapel und Marker, bereit zum Laden im Spiel',
+  'path.tts.done':
+    'Öffne in Tabletop Simulator Objekte › Gespeicherte Objekte: Dort sind deine Komponenten.',
+  'path.tts.open.title': 'Exportieren',
+  'path.tts.open.text': 'Klicke auf Exportieren.',
+  'path.tts.goal.title': 'Tabletop Simulator',
+  'path.tts.goal.text': 'Wähle Tabletop Simulator.',
+  'path.tts.options.title': 'Die Optionen',
+  'path.tts.options.text':
+    'Wähle die Komponenten und was jede wird (Stapel, Marker, Plättchen). Der Ordner ist Saved Objects des Spiels, schon vorgeschlagen.',
+  'path.tts.run.title': 'Exportieren',
+  'path.tts.run.text': 'Klicke auf Exportieren, dann auf Weiter.',
+  'path.rules.title': 'Die Spielregel mit einer Karte darin',
+  'path.rules.hint': 'Ein Dokument mit einer Komponente im Text',
+  'path.rules.done':
+    'Die Karte im Dokument folgt dem Projekt: Änderst du sie, ändert sich auch die Spielregel. Exportiere sie als PDF über Dokument exportieren.',
+  'path.rules.new.title': 'Neues Dokument',
+  'path.rules.new.text': 'Klicke auf Neues Dokument.',
+  'path.rules.write.title': 'Schreib',
+  'path.rules.write.text':
+    'Schreib auf der Seite wie in einem Textprogramm: eine Überschrift, einen Absatz. Klicke dann auf Weiter.',
+  'path.rules.add.title': 'Hinzufügen',
+  'path.rules.add.text': 'Klicke auf Hinzufügen: Das fügt einen Block unter dem gewählten ein.',
+  'path.rules.component.title': 'Eine Komponente',
+  'path.rules.component.text': 'Wähle den Eintrag Komponente.',
+  'path.rules.pick.title': 'Welche Karte',
+  'path.rules.pick.text':
+    'Wähle die Komponente und die Karte, Vorder- oder Rückseite, und die Größe. Dann füge sie ein.',
+  'path.rules.see.title': 'Auf der Seite',
+  'path.rules.see.text': 'Die Karte ist im Dokument, aus dem Projekt gezeichnet.',
+  'path.play.title': 'Eine Testpartie',
+  'path.play.hint': 'Bereite den Tisch vor und spiele, allein oder mit anderen',
+  'path.play.done':
+    'Am Ende gibt Spielende eine Zusammenfassung der Partie, die im Bereich Playtest bleibt.',
+  'path.play.new.title': 'Neuer Spieltisch',
+  'path.play.new.text': 'Klicke auf Neuer Spieltisch.',
+  'path.play.prepare.title': 'Bereite den Tisch vor',
+  'path.play.prepare.text': 'Der Tisch ist leer: Klicke auf Tisch vorbereiten.',
+  'path.play.add.title': 'Füge die Komponenten hinzu',
+  'path.play.add.text':
+    'Wähle über Hinzufügen ▾ einen Stapel, eine Karte, einen Markervorrat oder einen Bereich für jeden Spieler. Klicke dann auf Weiter.',
+  'path.play.place.title': 'Platziere sie',
+  'path.play.place.text':
+    'Zieh die Elemente dorthin, wo sie zu Spielbeginn liegen. Alles speichert sich von selbst.',
+  'path.play.play.title': 'Zurück zum Spielen',
+  'path.play.play.text':
+    'Klicke auf Zurück zum Spielen: Die Partie beginnt mit dem Tisch, wie du ihn vorbereitet hast.',
+  'path.play.move.title': 'Spiel',
+  'path.play.move.text':
+    'Zieh die Karten, doppelklicke zum Umdrehen, Rechtsklick für die anderen Züge. Partie › Online spielen lädt andere ein.'
 }

@@ -979,7 +979,7 @@ export default function SetView({
         <div className="set-header">
           {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
           <span className="split-button">
-            <button onClick={addCard} title={t('tip.addCard')}>
+            <button data-path="add-card" onClick={addCard} title={t('tip.addCard')}>
               {words.add}
             </button>
             <Menu
@@ -1147,7 +1147,11 @@ export default function SetView({
           <MorePanel label={`${t('set.more')} ▾`} title={t('tip.setMore')}>
             <div className="set-more-group">
               <span className="set-more-label">{t('set.moreFields')}</span>
-              <button onClick={() => setAddingColumn(true)} title={t('tip.addColumn')}>
+              <button
+                data-path="add-field"
+                onClick={() => setAddingColumn(true)}
+                title={t('tip.addColumn')}
+              >
                 {t('set.addColumn')}
               </button>
               <ColumnsMenu

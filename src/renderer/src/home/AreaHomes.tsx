@@ -7,6 +7,8 @@ import { orderNames, type OrderKind } from '../../../shared/model/order'
 import { toUnit, type LengthUnit } from '../../../shared/model/units'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { MenuItem } from '../components/Menu'
+import { GUIDED_PATHS, type PathId } from '../components/guidedPaths'
+import type { MessageKey } from '../i18n/en'
 import { useI18n } from '../i18n/context'
 import { kindWords } from '../i18n/kinds'
 import { useCards } from '../manage/cards'
@@ -70,11 +72,13 @@ const NEXT_KEY = 'home.next.closed'
 /** «Che cosa vuoi fare adesso?»: quattro strade, in un riquadro che si chiude e resta chiuso */
 function Next({
   started,
-  actions
+  actions,
+  onPath
 }: {
   /** Il progetto ha già dei componenti: il riquadro parte chiuso */
   started: boolean
   actions: [title: string, hint: string, run: () => void][]
+  onPath(id: PathId): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const [open, setOpen] = useState(() => {
@@ -111,6 +115,24 @@ function Next({
           ))}
         </div>
       )}
+      {open && (
+        <>
+          <h3 className="home-paths-head">{t('path.list')}</h3>
+          <div className="home-next-list home-paths">
+            {GUIDED_PATHS.map((p) => (
+              <button key={p.id} className="home-next-item home-path" onClick={() => onPath(p.id)}>
+                <span className="home-tile-title">
+                  <span className="home-path-icon" aria-hidden>
+                    ▶
+                  </span>{' '}
+                  {t(`path.${p.id}.title` as MessageKey)}
+                </span>
+                <span className="home-tile-detail">{t(`path.${p.id}.hint` as MessageKey)}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   )
 }
@@ -134,6 +156,8 @@ export interface HomeActions {
   manage(): void
   images(): void
   exportAll(): void
+  /** Fa partire un percorso guidato */
+  startPath(id: PathId): void
   goArea(area: Area): void
   /** Apre il pannello «Stili e variabili» */
   styles(): void
@@ -273,6 +297,7 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
         </button>
         <button
           className="home-more-toggle"
+          data-path="images"
           title={t('sidebar.imagesHint')}
           onClick={actions.images}
         >
@@ -466,6 +491,7 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
       </div>
       <Next
         started={started}
+        onPath={actions.startPath}
         actions={[
           [t('home.next.component'), t('home.next.componentHint'), actions.newSet],
           [t('home.next.document'), t('home.next.documentHint'), actions.newDocument],

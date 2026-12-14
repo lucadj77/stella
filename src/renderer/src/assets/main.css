@@ -16694,3 +16694,41 @@ button.home-next-item {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Percorsi guidati: l'elenco nella Panoramica e la nuvoletta, con l'ombra più leggera del giro
+   perché si lavora anche fuori dalla parte indicata */
+.home-paths-head {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.home-path-icon {
+  color: #2e9e5b;
+  font-size: 11px;
+}
+
+.guided-path-spot {
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.22);
+}
+
+.guided-path .tour-bubble {
+  border-color: #2e9e5b;
+}
+
+.guided-path-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #2e9e5b;
+  margin-bottom: 4px;
+}
+
+.guided-path-wait {
+  margin: 8px 0 0;
+}
