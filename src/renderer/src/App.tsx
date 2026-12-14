@@ -4008,8 +4008,18 @@ function App(): React.JSX.Element {
     },
     { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
     { label: t('findAll.menu'), title: t('findAll.menuHint'), onClick: () => setFindingAll(true) },
-    { label: t('app.languages'), title: t('tip.languages'), onClick: () => setLanguagesOpen(true) },
-    { label: t('app.aiTools'), title: t('tip.aiTools'), onClick: () => setAiTools(true) },
+    {
+      label: t('app.languages'),
+      title: t('tip.languages'),
+      onClick: () => setLanguagesOpen(true),
+      full: !project?.file.languages?.length
+    },
+    {
+      label: t('app.aiTools'),
+      title: t('tip.aiTools'),
+      onClick: () => setAiTools(true),
+      full: true
+    },
     { heading: t('projectMenu.file') },
     // nel browser le cartelle si gestiscono dal sistema
     ...(window.api.isWeb
@@ -4031,12 +4041,14 @@ function App(): React.JSX.Element {
     {
       label: t('app.googleSheets'),
       title: t('tip.googleSheets'),
-      onClick: () => setSheetsOpen(true)
+      onClick: () => setSheetsOpen(true),
+      full: true
     },
     {
       label: t('app.reloadFromDisk'),
       title: t('tip.reload'),
-      onClick: async () => project && (await discardOk()) && load(project.folder)
+      onClick: async () => project && (await discardOk()) && load(project.folder),
+      full: true
     },
     { label: t('sidebar.checkData'), onClick: () => setCheckingData(true) },
     {
@@ -4050,7 +4062,8 @@ function App(): React.JSX.Element {
       }),
       title: t('data.readOnlyHint'),
       checked: readOnlyData,
-      onClick: () => setDataReadOnly(!readOnlyData)
+      onClick: () => setDataReadOnly(!readOnlyData),
+      full: !readOnlyData
     },
     { heading: t('projectMenu.safety') },
     { label: t('app.backup'), title: t('tip.backup'), onClick: () => setBackingUp(true) },
@@ -4059,17 +4072,20 @@ function App(): React.JSX.Element {
     {
       label: t('package.importMenu'),
       title: t('package.importHint'),
-      onClick: () => void chooseImportPackage()
+      onClick: () => void chooseImportPackage(),
+      full: true
     },
     {
       label: t('projectZip.exportMenu'),
       title: t('projectZip.exportHint'),
-      onClick: () => void exportProjectZip()
+      onClick: () => void exportProjectZip(),
+      full: true
     },
     {
       label: t('projectZip.importMenu'),
       title: t('projectZip.importHint'),
-      onClick: () => void chooseZip()
+      onClick: () => void chooseZip(),
+      full: true
     }
   ]
 
@@ -4239,9 +4255,7 @@ function App(): React.JSX.Element {
       // il livello dell'interfaccia: si offre solo quello che non è già attivo
       uiLevel === 'simple'
         ? fn('levelFull', t('level.search.full'), t('app.settings'), () => setUiLevel('full'))
-        : fn('levelSimple', t('level.search.simple'), t('app.settings'), () =>
-            setUiLevel('simple')
-          )
+        : fn('levelSimple', t('level.search.simple'), t('app.settings'), () => setUiLevel('simple'))
     ]
   }
   const commandsRef = useRef(menuCommands)

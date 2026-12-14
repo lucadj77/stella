@@ -6500,7 +6500,9 @@ export const en = {
   'level.notice.full': 'Switch to Full',
   'level.notice.ok': 'OK',
   'level.search.full': 'Full interface: all the tools in sight',
-  'level.search.simple': 'Simple interface: fewer tools in sight'
+  'level.search.simple': 'Simple interface: fewer tools in sight',
+  'level.moreItems': 'Other items ({n})',
+  'level.moreItemsHint': 'Items of the full interface: they are also in the search'
 }
 
 export type MessageKey = keyof typeof en

@@ -34,6 +34,7 @@ import { KindIcon } from '../export/exportIcons'
 import type { Place } from '../history'
 import { useI18n } from '../i18n/context'
 import LevelSwitch, { LevelToggle } from './LevelSwitch'
+import { useFull } from './uiLevel'
 import { openManage } from '../manage/manageTypes'
 import { VisibleSections } from './areas'
 
@@ -173,7 +174,11 @@ export default function Sidebar({
   const visible = useContext(VisibleSections)
   /** I template che non usa nessuno: né un componente, né una singola carta, né un derivato */
   const usedTemplates = usedTemplateNames(project)
-  const otherTemplates = templateList.filter((tpl) => !usedTemplates.has(tpl.name))
+  // nell'interfaccia completa l'elenco di tutti i template, come prima dei componenti
+  const full = useFull()
+  const otherTemplates = full
+    ? templateList
+    : templateList.filter((tpl) => !usedTemplates.has(tpl.name))
   return sidebarCompact ? (
     <nav className="sidebar compact" data-side={sidebarSide}>
       <button
@@ -310,8 +315,8 @@ export default function Sidebar({
         id="templates"
         onManage={() => openManage('templates')}
         icon={<TemplateIcon />}
-        title={t('sidebar.otherTemplates')}
-        hint={t('sidebar.otherTemplatesHint')}
+        title={t(full ? 'sidebar.templates' : 'sidebar.otherTemplates')}
+        hint={full ? undefined : t('sidebar.otherTemplatesHint')}
         hidden={!otherTemplates.length}
         open={sectionOpen('templates')}
         onToggle={(open) => toggleSection('templates', open)}
@@ -333,7 +338,7 @@ export default function Sidebar({
       >
         <ul>
           {templateList.map((tpl, i) => {
-            // i template usati da un set si aprono dal loro componente
+            // in Semplice i template usati da un set si aprono dal loro componente
             if (!otherTemplates.includes(tpl)) return null
             const variants = variantsOf(project.templates, tpl.name)
             const onVariant =

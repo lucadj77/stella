@@ -6611,5 +6611,7 @@ export const es: Record<MessageKey, string> = {
   'level.notice.full': 'Cambiar a Completa',
   'level.notice.ok': 'De acuerdo',
   'level.search.full': 'Interfaz completa: todas las herramientas a la vista',
-  'level.search.simple': 'Interfaz sencilla: menos herramientas a la vista'
+  'level.search.simple': 'Interfaz sencilla: menos herramientas a la vista',
+  'level.moreItems': 'Otras opciones ({n})',
+  'level.moreItemsHint': 'Opciones de la interfaz completa: también están en la búsqueda'
 }

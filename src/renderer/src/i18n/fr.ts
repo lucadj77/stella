@@ -6669,5 +6669,7 @@ export const fr: Record<MessageKey, string> = {
   'level.notice.full': 'Passer à Complète',
   'level.notice.ok': 'D’accord',
   'level.search.full': 'Interface complète : tous les outils visibles',
-  'level.search.simple': 'Interface simple : moins d’outils visibles'
+  'level.search.simple': 'Interface simple : moins d’outils visibles',
+  'level.moreItems': 'Autres éléments ({n})',
+  'level.moreItemsHint': 'Éléments de l’interface complète : ils sont aussi dans la recherche'
 }

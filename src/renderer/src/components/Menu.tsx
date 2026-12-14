@@ -8,6 +8,8 @@ export type MenuItem =
       disabled?: boolean
       /** Perché è spenta e quando torna disponibile: lo mostra la ricerca delle funzioni */
       disabledWhy?: string
+      /** Dell'interfaccia completa: in Semplice sta sotto «Altre voci» (solo nei menu a gruppi) */
+      full?: boolean
       /** Azione che toglie qualcosa: in rosso, in fondo al menu */
       danger?: boolean
       /** Suggerimento al passaggio del mouse */
