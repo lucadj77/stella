@@ -4784,6 +4784,11 @@ function App(): React.JSX.Element {
                                             )
                                         }}
                                         onOpenSet={(index) => setSelected({ kind: 'set', index })}
+                                        menu={
+                                          componentSet
+                                            ? setMenu(project.sets.indexOf(componentSet))
+                                            : undefined
+                                        }
                                       />
                                       <div className="component-body">
                                         {editing ? (
@@ -4855,9 +4860,6 @@ function App(): React.JSX.Element {
                                               )
                                               setSelected(sel)
                                             }}
-                                            menu={setMenu(
-                                              selected.kind === 'set' ? selected.index : 0
-                                            )}
 
                                             onChangeTemplate={(name) =>
                                               setTemplate(

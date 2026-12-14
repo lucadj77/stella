@@ -16082,3 +16082,88 @@ button.home-next-item {
   width: 16px;
   height: 16px;
 }
+
+/* Set: «Altro ▾» apre un pannello con gli strumenti di tutto il componente */
+.set-more {
+  position: relative;
+}
+
+.set-more-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.set-more-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.set-more-label {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.set-more-group select {
+  max-width: 100%;
+}
+
+/* Griglia: il menu ⋯ della carta compare passando sopra o sulla carta scelta */
+.card-cell {
+  position: relative;
+}
+
+.card-more {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 6px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.card-cell:hover .card-more,
+.card-cell.selected .card-more,
+.card-cell:focus-visible .card-more {
+  display: inline-flex;
+}
+
+/* senza mouse (tablet) il ⋯ si vede sempre */
+@media (hover: none) {
+  .card-more {
+    display: inline-flex;
+  }
+}
+
+/* la ricerca fra le carte si stringe prima degli altri pulsanti */
+.set-header .row-filter {
+  flex: 0 1 220px;
+  min-width: 120px;
+}

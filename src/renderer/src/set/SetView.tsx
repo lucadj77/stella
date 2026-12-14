@@ -62,6 +62,8 @@ import CardGrid from '../components/CardGrid'
 import CardForm from '../components/CardForm'
 import WritingPanel from '../components/WritingPanel'
 import ColumnsMenu from '../components/ColumnsMenu'
+import { useContextMenu } from '../components/useContextMenu'
+import MorePanel from './MorePanel'
 import { confirmKey } from '../components/confirm'
 import { kindWords } from '../i18n/kinds'
 import HelpTip from '../components/HelpTip'
@@ -82,6 +84,13 @@ let lastVision: Vision | null = null
  * perdono), il testo uguale a quello copiato basta per riconoscerli
  */
 let lastCopied: { text: string; rows: CopiedRows } | null = null
+
+/** Copia le carte negli appunti dal menu della carta, come ⌘C nella griglia */
+function copyToClipboard(rows: CopiedRows): void {
+  const text = rowsToTsv(rows)
+  lastCopied = { text, rows }
+  void navigator.clipboard?.writeText(text).catch(() => undefined)
+}
 
 const GenerateDialog = lazy(() => import('../components/GenerateDialog'))
 const StatsPanel = lazy(() => import('../components/StatsPanel'))
@@ -181,7 +190,6 @@ export default function SetView({
   templates,
   onChange,
   onEditTemplate,
-  menu,
   onChangeTemplate,
   onChangeRandom,
   onChangeColumns,
@@ -222,9 +230,6 @@ export default function SetView({
   /** Apre nell'editor un template: quello del set o quello di una carta */
   /** row: la carta da mostrare nell'editor */
   onEditTemplate(name: string, row?: number): void
-  /** Duplica ed elimina il set */
-  /** Rinomina, duplica, elimina: il menu ⋯ accanto al nome */
-  menu: MenuItem[]
   /** Confronto attivo: con che cosa e quali righe sono nuove o cambiate */
   compare: { label: string; rows: number[] } | null
   onCompare(): void
@@ -268,6 +273,7 @@ export default function SetView({
   const [splitting, setSplitting] = useState(false)
   const [checkingText, setCheckingText] = useState(false)
   const [focus, setFocus] = useState<{ column: string; seq: number } | null>(null)
+  const cardContext = useContextMenu()
   /** Campi del modulo con i dettagli del livello aperti: restano aperti passando di carta in carta */
   const [details, setDetails] = useState<Set<string>>(new Set())
   /** Livello in modifica direttamente sulla carta in anteprima */
@@ -597,39 +603,86 @@ export default function SetView({
     onChange(insertRow(sheet, at))
     setSelection([at])
   }
-  const duplicate = (): void => {
-    onChange(duplicateRows(sheet, selection))
+  const duplicate = (rows = selection): void => {
+    onChange(duplicateRows(sheet, rows))
     // ogni copia sta subito sotto la sua riga: le righe prima di lei sono slittate di quante copie
-    const sorted = [...new Set(selection)].sort((a, b) => a - b)
+    const sorted = [...new Set(rows)].sort((a, b) => a - b)
     setSelection(sorted.map((row, k) => row + k + 1))
   }
   /** `cut`: tagliando non si chiede conferma, i componenti sono negli appunti */
-  const remove = async (cut = false): Promise<void> => {
+  const remove = async (cut = false, rows = selection): Promise<void> => {
     if (
       !cut &&
-      selection.length > 1 &&
+      rows.length > 1 &&
       !(await confirmKey(
         t,
         'set.deleteConfirm',
-        { what: words.count(selection.length) },
+        { what: words.count(rows.length) },
         { danger: true }
       ))
     )
       return
-    onChange(removeRows(sheet, selection))
-    setSelection([Math.min(Math.min(...selection), sheet.rows.length - selection.length - 1)])
+    onChange(removeRows(sheet, rows))
+    setSelection([Math.min(Math.min(...rows), sheet.rows.length - rows.length - 1)])
   }
-  const paste = async (rows: CopiedRows): Promise<void> => {
+  const paste = async (rows: CopiedRows, after = selection): Promise<void> => {
     const lost = lostColumns(sheet, rows)
     if (
       lost.length &&
       !(await confirmKey(t, 'set.pasteLost', { columns: lost.join(', ') }, { cancel: false }))
     )
       return
-    const at = none ? sheet.rows.length : Math.max(...selection) + 1
+    const at = after.length ? Math.max(...after) + 1 : sheet.rows.length
     const { sheet: next, added } = pasteRows(sheet, rows, at)
     onChange(next)
     setSelection(added)
+  }
+  const copy = (rows: number[]): void => copyToClipboard(copyRows(sheet, rows))
+  const sameSize = template
+    ? templates.filter((x) => x.width === template.width && x.height === template.height)
+    : []
+  /**
+   * Menu ⋯ di una carta (anche col tasto destro): agisce sulle carte selezionate se la carta ne fa
+   * parte, altrimenti solo su di lei. Il testo dice sempre su quante carte
+   */
+  const cardMenu = (rows: number[]): MenuItem[] => {
+    const many = rows.length > 1
+    const what = many ? words.count(rows.length) : t(`kind.${kindOf(template)}.thisOnly`)
+    const field = (column: string) => () => setFocus({ column, seq: Date.now() })
+    return [
+      {
+        label: t('cardMenu.duplicate', { what }),
+        title: t('tip.duplicateCards'),
+        disabled: !!readOnly,
+        onClick: () => duplicate(rows)
+      },
+      { label: t('cardMenu.copy', { what }), onClick: () => copy(rows) },
+      {
+        label: t('cardMenu.pasteAfter'),
+        disabled: !!readOnly || !lastCopied,
+        onClick: () => lastCopied && void paste(lastCopied.rows, rows)
+      },
+      'sep',
+      {
+        label: t('cardMenu.copies'),
+        title: t('cardForm.amountHint'),
+        disabled: !!readOnly || many,
+        onClick: field('amount')
+      },
+      {
+        label: t('cardMenu.otherTemplate'),
+        title: t('cardMenu.otherTemplateHint'),
+        disabled: !!readOnly || many || sameSize.length < 2,
+        onClick: field(TEMPLATE_COLUMN)
+      },
+      'sep',
+      {
+        label: t('cardMenu.delete', { what }),
+        danger: true,
+        disabled: !!readOnly,
+        onClick: () => void remove(false, rows)
+      }
+    ]
   }
 
   /** Livelli con un campo sotto il puntatore, dal più in alto, con dove stanno sulla carta */
@@ -913,31 +966,50 @@ export default function SetView({
         </>
       )}
       <section className="content" ref={contentRef}>
+        {/* una riga sola: aggiungere, cercare, la vista; il resto del componente sta in «Altro ▾» e le
+            azioni sulla singola carta nel suo menu ⋯ (o col tasto destro) */}
         <div className="set-header">
-          {/* nome, tipo e numero di carte stanno nell'intestazione del componente */}
-          <Menu className="more-button" label="⋯" title={t('app.more')} items={menu} />
-
-          <span className="muted set-template">
-            {t('set.templateLabel')}
-            <select
-              value={set.template}
-              title={t('tip.setTemplate')}
-              onChange={(e) => onChangeTemplate(e.target.value)}
-            >
-              {/* un template mancante resta nell'elenco, così si vede quale manca */}
-              {!template && <option value={set.template}>{set.template}</option>}
-              {templates.map((x) => (
-                <option key={x.name} value={x.name}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-            {readOnly && (
-              <span className="readonly-badge" title={t('data.readOnlyHint')}>
-                {t('data.readOnlyBadge')}
-              </span>
-            )}
+          {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
+          <span className="split-button">
+            <button onClick={addCard} title={t('tip.addCard')}>
+              {words.add}
+            </button>
+            <Menu
+              label="▾"
+              title={t('tip.createMore')}
+              items={[
+                {
+                  label: t('set.generate'),
+                  title: t('tip.generateCards'),
+                  onClick: () => setGenerating(true)
+                },
+                {
+                  label: t('set.split'),
+                  title: t('tip.split'),
+                  disabled: !template,
+                  onClick: () => setSplitting(true)
+                }
+              ]}
+            />
           </span>
+          <input
+            type="search"
+            className="row-filter"
+            placeholder={t('set.search', { what: words.many })}
+            title={t('tip.filterRows')}
+            value={rowView.filter}
+            onChange={(e) => setRowView((v) => ({ ...v, filter: e.target.value }))}
+          />
+          {viewActive && (
+            <button title={t('tip.clearView')} onClick={() => setRowView(NO_VIEW)}>
+              {t('set.clearView')}
+            </button>
+          )}
+          {readOnly && (
+            <span className="readonly-badge" title={t('data.readOnlyHint')}>
+              {t('data.readOnlyBadge')}
+            </span>
+          )}
           {view === 'grid' && (
             <GridShortcuts
               selected={!none}
@@ -948,120 +1020,22 @@ export default function SetView({
               paste={paste}
             />
           )}
-          <span className="spacer" />
-          {view === 'grid' && (
-            <input
-              type="range"
-              className="thumb-size"
-              min={THUMB_MIN}
-              max={THUMB_MAX}
-              step={0.1}
-              value={thumb}
-              title={t('set.thumbSize')}
-              onChange={(e) => setThumb(Number(e.target.value))}
-            />
-          )}
-          <Segmented<View>
-            value={view}
-            options={[
-              ['table', t('set.table'), t('tip.tableView')],
-              ['grid', t('set.grid'), t('tip.gridView')]
-            ]}
-            onChange={setView}
-          />
-        </div>
-        {/* carte, struttura del foglio, controlli; Elimina a destra, lontano da + Carta */}
-        <div className="set-actions">
-          <span className="action-group">
-            {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
-            <span className="split-button">
-              <button onClick={addCard} title={t('tip.addCard')}>
-                {words.add}
+          {/* nella tabella non c'è il menu ⋯ della carta: duplica ed elimina restano qui */}
+          {view === 'table' && (
+            <span className="action-group">
+              <button disabled={none} onClick={() => duplicate()} title={t('tip.duplicateCards')}>
+                {t('set.duplicate')}
               </button>
-              <Menu
-                label="▾"
-                title={t('tip.createMore')}
-                items={[
-                  {
-                    label: t('set.generate'),
-                    title: t('tip.generateCards'),
-                    onClick: () => setGenerating(true)
-                  },
-                  {
-                    label: t('set.split'),
-                    title: t('tip.split'),
-                    disabled: !template,
-                    onClick: () => setSplitting(true)
-                  }
-                ]}
-              />
+              <button
+                className="danger"
+                disabled={none}
+                onClick={() => void remove()}
+                title={t('tip.deleteCards')}
+              >
+                {t('set.delete')}
+              </button>
             </span>
-            <button disabled={none} onClick={duplicate} title={t('tip.duplicateCards')}>
-              {t('set.duplicate')}
-            </button>
-          </span>
-          <span className="action-group">
-            <button onClick={() => setAddingColumn(true)} title={t('tip.addColumn')}>
-              {t('set.addColumn')}
-            </button>
-            <ColumnsMenu
-              columns={allColumns}
-              hidden={hidden}
-              showComputed={!!set.showComputed}
-              onChange={onChangeColumns}
-              onReset={() => {
-                onChangeColumns({
-                  hiddenColumns: defaultHiddenColumns(allColumns, template, [
-                    ...new Set(rowTemplates)
-                  ]),
-                  showComputed: false
-                })
-                setDetails(new Set())
-              }}
-            />
-          </span>
-          <span className="action-group">
-            <button
-              className={showStats ? 'active' : undefined}
-              aria-pressed={showStats}
-              title={t('tip.stats')}
-              onClick={() => setShowStats(!showStats)}
-            >
-              {t('set.stats')}
-            </button>
-            {/* i controlli che non cambiano i dati */}
-            <Menu
-              label={`${t('set.checks')} ▾`}
-              title={t('tip.setChecks')}
-              items={[
-                { label: t('set.compare'), title: t('tip.compare'), onClick: onCompare },
-                {
-                  label: t('set.textCheck'),
-                  title: t('tip.textCheck'),
-                  disabled: !template,
-                  onClick: () => setCheckingText(true)
-                },
-                {
-                  label: t('set.vision'),
-                  title: t('tip.vision'),
-                  disabled: !template,
-                  onClick: () => setVision(vision ?? 'deutan')
-                }
-              ]}
-            />
-            {/* i colori valgono solo nella tabella */}
-            {view === 'table' && (
-              <ColorsMenu
-                columns={allColumns}
-                colors={set.colors}
-                keysOf={keysOf}
-                onChange={(colors) => onChangeColumns({ colors })}
-                open={colorsOpen}
-                onOpen={setColorsOpen}
-                focus={colorsFocus}
-              />
-            )}
-          </span>
+          )}
           {random && (
             <span className="action-group seed-group">
               <button
@@ -1079,90 +1053,173 @@ export default function SetView({
               />
             </span>
           )}
-          <span className="action-group delete-group">
-            <button
-              className="danger"
-              disabled={none}
-              onClick={() => void remove()}
-              title={t('tip.deleteCards')}
-            >
-              {t('set.delete')}
-            </button>
-          </span>
-        </div>
-        {/* vista: filtro e ordine non cambiano i dati finché non si applica l'ordine */}
-        <div className="set-actions set-view-row">
-          <input
-            type="search"
-            className="row-filter"
-            placeholder={t('set.filter')}
-            title={t('tip.filterRows')}
-            value={rowView.filter}
-            onChange={(e) => setRowView((v) => ({ ...v, filter: e.target.value }))}
-          />
-          <select
-            className="row-filter-column"
-            title={t('tip.filterColumn')}
-            value={rowView.filterColumn ?? ''}
-            onChange={(e) => setRowView((v) => ({ ...v, filterColumn: e.target.value || null }))}
-          >
-            <option value="">{t('set.filterAll')}</option>
-            {sheet.headers
-              .filter((h) => h && !h.includes('.'))
-              .map((h) => (
-                <option key={h} value={h}>
-                  {h === 'amount' ? t('cardForm.amount') : h}
-                </option>
+          <MorePanel label={`${t('set.more')} ▾`} title={t('tip.setMore')}>
+            <div className="set-more-group">
+              <span className="set-more-label">{t('set.moreFields')}</span>
+              <button onClick={() => setAddingColumn(true)} title={t('tip.addColumn')}>
+                {t('set.addColumn')}
+              </button>
+              <ColumnsMenu
+                columns={allColumns}
+                hidden={hidden}
+                showComputed={!!set.showComputed}
+                onChange={onChangeColumns}
+                onReset={() => {
+                  onChangeColumns({
+                    hiddenColumns: defaultHiddenColumns(allColumns, template, [
+                      ...new Set(rowTemplates)
+                    ]),
+                    showComputed: false
+                  })
+                  setDetails(new Set())
+                }}
+              />
+            </div>
+            <div className="set-more-group">
+              <span className="set-more-label">{t('set.moreChecks')}</span>
+              <button
+                className={showStats ? 'active' : undefined}
+                aria-pressed={showStats}
+                title={t('tip.stats')}
+                onClick={() => setShowStats(!showStats)}
+              >
+                {t('set.stats')}
+              </button>
+              {[
+                { label: t('set.compare'), title: t('tip.compare'), onClick: onCompare },
+                {
+                  label: t('set.textCheck'),
+                  title: t('tip.textCheck'),
+                  disabled: !template,
+                  onClick: () => setCheckingText(true)
+                },
+                {
+                  label: t('set.vision'),
+                  title: t('tip.vision'),
+                  disabled: !template,
+                  onClick: () => setVision(vision ?? 'deutan')
+                }
+              ].map((c) => (
+                <button key={c.label} title={c.title} disabled={c.disabled} onClick={c.onClick}>
+                  {c.label}
+                </button>
               ))}
-          </select>
-          {view === 'grid' && (
-            <select
-              title={t('tip.sortColumn')}
-              value={rowView.sort ?? ''}
-              onChange={(e) =>
-                setRowView((v) => ({ ...v, sort: e.target.value || null, desc: false }))
-              }
-            >
-              <option value="">{t('set.sortNone')}</option>
-              {sheet.headers
-                .filter((h) => h && !h.includes('.'))
-                .map((h) => (
-                  <option key={h} value={h}>
-                    {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
+              {view === 'table' && (
+                <ColorsMenu
+                  columns={allColumns}
+                  colors={set.colors}
+                  keysOf={keysOf}
+                  onChange={(colors) => onChangeColumns({ colors })}
+                  open={colorsOpen}
+                  onOpen={setColorsOpen}
+                  focus={colorsFocus}
+                />
+              )}
+            </div>
+            <div className="set-more-group">
+              <span className="set-more-label">{t('set.moreSort')}</span>
+              <select
+                className="row-filter-column"
+                title={t('tip.filterColumn')}
+                value={rowView.filterColumn ?? ''}
+                onChange={(e) =>
+                  setRowView((v) => ({ ...v, filterColumn: e.target.value || null }))
+                }
+              >
+                <option value="">{t('set.filterAll')}</option>
+                {sheet.headers
+                  .filter((h) => h && !h.includes('.'))
+                  .map((h) => (
+                    <option key={h} value={h}>
+                      {h === 'amount' ? t('cardForm.amount') : h}
+                    </option>
+                  ))}
+              </select>
+              {view === 'grid' && (
+                <select
+                  title={t('tip.sortColumn')}
+                  value={rowView.sort ?? ''}
+                  onChange={(e) =>
+                    setRowView((v) => ({ ...v, sort: e.target.value || null, desc: false }))
+                  }
+                >
+                  <option value="">{t('set.sortNone')}</option>
+                  {sheet.headers
+                    .filter((h) => h && !h.includes('.'))
+                    .map((h) => (
+                      <option key={h} value={h}>
+                        {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
+                      </option>
+                    ))}
+                </select>
+              )}
+              {rowView.sort !== null && (
+                <>
+                  {view === 'grid' && (
+                    <button
+                      title={t('tip.sortDirection')}
+                      onClick={() => setRowView((v) => ({ ...v, desc: !v.desc }))}
+                    >
+                      {rowView.desc ? '↓' : '↑'}
+                    </button>
+                  )}
+                  <button
+                    title={t('tip.applyOrder')}
+                    onClick={() => {
+                      onChange(applyOrder(sheet, rowView))
+                      setRowView((v) => ({ ...v, sort: null, desc: false }))
+                    }}
+                  >
+                    {t('set.applyOrder')}
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="set-more-group">
+              <label className="set-more-label" title={t('tip.setTemplate')}>
+                {t('set.moreTemplate')}
+              </label>
+              <select
+                value={set.template}
+                title={t('tip.setTemplate')}
+                onChange={(e) => onChangeTemplate(e.target.value)}
+              >
+                {/* un template mancante resta nell'elenco, così si vede quale manca */}
+                {!template && <option value={set.template}>{set.template}</option>}
+                {templates.map((x) => (
+                  <option key={x.name} value={x.name}>
+                    {x.name}
                   </option>
                 ))}
-            </select>
+              </select>
+            </div>
+          </MorePanel>
+          <span className="spacer" />
+          {view === 'grid' && (
+            <input
+              type="range"
+              className="thumb-size"
+              min={THUMB_MIN}
+              max={THUMB_MAX}
+              step={0.1}
+              value={thumb}
+              title={t('set.thumbSize')}
+              onChange={(e) => setThumb(Number(e.target.value))}
+            />
           )}
-          {rowView.sort !== null && (
-            <>
-              {view === 'grid' && (
-                <button
-                  title={t('tip.sortDirection')}
-                  onClick={() => setRowView((v) => ({ ...v, desc: !v.desc }))}
-                >
-                  {rowView.desc ? '↓' : '↑'}
-                </button>
-              )}
-              <button
-                title={t('tip.applyOrder')}
-                onClick={() => {
-                  onChange(applyOrder(sheet, rowView))
-                  setRowView((v) => ({ ...v, sort: null, desc: false }))
-                }}
-              >
-                {t('set.applyOrder')}
-              </button>
-            </>
-          )}
-          {viewActive && (
-            <button title={t('tip.clearView')} onClick={() => setRowView(NO_VIEW)}>
-              {t('set.clearView')}
-            </button>
-          )}
+          <Segmented<View>
+            value={view}
+            options={[
+              ['grid', t('set.grid'), t('tip.gridView')],
+              ['table', t('set.table'), t('tip.tableView')]
+            ]}
+            onChange={setView}
+          />
           {sheet.rows.length > 0 && (
             <HelpTip text={view === 'grid' && template ? t('set.gridHint') : t('set.editHint')} />
           )}
         </div>
+
         {compare && (
           <div className="compare-bar set-hint">
             <span className="compare-dot" />
@@ -1292,6 +1349,11 @@ export default function SetView({
               } else setSelection([i])
             }}
             onSelectArea={setSelection}
+            onMenu={(i, e) => {
+              const rows = selection.includes(i) ? selection : [i]
+              if (!selection.includes(i)) setSelection([i])
+              cardContext.open(e, cardMenu(rows))
+            }}
             onMove={
               viewActive
                 ? undefined
@@ -1310,6 +1372,7 @@ export default function SetView({
           />
         )}
         {writingPanel && <div className="set-write">{writingPanel}</div>}
+        {cardContext.node}
       </section>
       {showStats && (
         <Suspense fallback={null}>

@@ -520,7 +520,7 @@ Un set si apre nella **griglia**, con i componenti disegnati; **Tabella** lo mos
 
 La **tabella** mostra il testo delle celle come appare sul componente: grassetto, colori, icone e variabili, con le icone ripetute (`{spada*forza}`) secondo il valore della riga. Il testo scritto, con il markup, si vede passando il mouse sulla cella e quando la si modifica. Per il resto funziona come un foglio di calcolo: doppio clic o digitazione per modificare una cella, Alt+Invio per andare a capo dentro la cella, trascinamento del numero di riga per spostare un componente.
 
-**+ Carta** (o **+ Segnalino**, **+ Tessera**… secondo il tipo), **Duplica** ed **Elimina** agiscono sulle righe selezionate (Maiuscolo o ⌘ / Ctrl per selezionarne più di una, anche nella griglia). **Elimina** sta in fondo a destra nella riga dei pulsanti ed è rosso solo quando ci sono componenti selezionati. Con più componenti selezionati il modulo a destra li modifica in blocco: ciò che si scrive in un campo va in tutte, mentre i campi con valori diversi restano vuoti e non cambiano finché non li si tocca.
+**+ Carta** (o **+ Segnalino**, **+ Tessera**… secondo il tipo) aggiunge un componente dopo quelli selezionati. Nella griglia ogni carta ha un menu **⋯**, che compare passandoci sopra o sulla carta scelta (sempre, su un tablet), e lo stesso menu si apre con il tasto destro: **Duplica**, **Copia**, **Incolla dopo**, **Copie…** (porta al campo delle copie), **Usa un altro template…** (porta al campo del template della carta) ed **Elimina**. Il testo dice su quante carte agisce: «solo questa carta», oppure «3 carte» se la carta fa parte di una selezione (Maiuscolo o ⌘ / Ctrl per selezionarne più di una). Nella tabella **Duplica** ed **Elimina** sono nella riga in alto. Con più componenti selezionati il modulo a destra li modifica in blocco: ciò che si scrive in un campo va in tutte, mentre i campi con valori diversi restano vuoti e non cambiano finché non li si tocca.
 
 Il campo **Copie** (la colonna `amount` del foglio, che nella tabella ha per titolo **Copie amount**) indica quante copie stampare di ogni componente; vuoto vale 1.
 
@@ -554,15 +554,15 @@ Il doppio clic modifica il livello direttamente sul componente: per un testo si 
 
 ### 5.3 Ordinare e filtrare
 
-Un clic sull'intestazione di una colonna ordina i componenti (crescente, poi decrescente, poi l'ordine del foglio); nella griglia la colonna si sceglie dal menu. Il campo **Filtra…** mostra solo le righe che contengono un testo, in tutte le colonne o in una sola.
+Un clic sull'intestazione di una colonna ordina i componenti (crescente, poi decrescente, poi l'ordine del foglio); nella griglia la colonna si sceglie in **Altro ▾ › Ordina e filtra**. Il campo **Cerca carte…** (o segnalini, tessere…) mostra solo le righe che contengono un testo; in **Altro ▾** si sceglie se cercare in tutte le colonne o in una sola.
 
 Ordinamento e filtro cambiano solo la vista: il foglio e l'esportazione restano come sono. **Applica questo ordine** riordina il foglio come lo si vede; **Mostra tutto** toglie ordinamento e filtro.
 
 ![Carte ordinate per forza e filtrate](img/ordina-filtra.png)
 
-I controlli sul set stanno nel menu **Controlli ▾** della riga dei pulsanti, accanto a **Statistiche**; **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**.
+Ciò che riguarda tutto il componente sta in **Altro ▾**, accanto alla ricerca: **+ Campo** e **Campi**, **Statistiche** e i controlli (**Confronta…**, **Controlla leggibilità…**, **Anteprima daltonismo**, nella tabella anche i colori), l'ordine e il filtro per colonna e il template del componente. **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**. Il menu ⋯ accanto al nome del componente lo rinomina, lo duplica o lo elimina.
 
-**Statistiche** (nella riga dei pulsanti, accanto a **Controlli ▾**) apre il pannello delle statistiche a destra della tabella o della griglia: i componenti restano visibili e si continua a lavorare. Il tasto accanto alla **×** stacca il pannello e ne fa una finestra mobile, da spostare con la maniglia puntinata e ridimensionare dall'angolo, come le note.
+**Statistiche** (in **Altro ▾**) apre il pannello delle statistiche a destra della tabella o della griglia: i componenti restano visibili e si continua a lavorare. Il tasto accanto alla **×** stacca il pannello e ne fa una finestra mobile, da spostare con la maniglia puntinata e ridimensionare dall'angolo, come le note.
 
 Le statistiche contano quello che il componente mostra davvero: una cella vuota vale il valore del template (nella tabella si vede in grigio corsivo), e contano anche i livelli con formula (segnati con ƒ). Le copie della colonna `amount` contano, a meno di togliere **Conta le copie**; con un filtro della ricerca attivo contano solo i componenti trovati. Le schede:
 

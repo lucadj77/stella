@@ -520,7 +520,7 @@ A set opens in the **grid**, with the components drawn; **Table** shows it as a 
 
 The **table** shows the text of the cells as it looks on the component: bold, colors, icons and variables, with repeated icons (`{sword*strength}`) following the value of the row. The written text, with its markup, shows when you hover over the cell and while you edit it. Otherwise it works like a spreadsheet: double-click or type to edit a cell, Alt+Enter for a new line inside the cell, drag the row number to move a component.
 
-**+ Card** (or **+ Token**, **+ Tile**… depending on the kind), **Duplicate** and **Delete** act on the selected rows (Shift or ⌘ / Ctrl to select more than one, in the grid too). **Delete** sits at the right end of the button row and is red only when components are selected. With several components selected the form on the right edits them in bulk: what you type in a field goes into all of them, while fields with different values stay empty and do not change until you touch them.
+**+ Card** (or **+ Token**, **+ Tile**… depending on the kind) adds a component after the selected ones. In the grid every card has a **⋯** menu, which shows up when you hover it or on the chosen card (always, on a tablet), and the same menu opens with a right click: **Duplicate**, **Copy**, **Paste after**, **Copies…** (goes to the copies field), **Use another template…** (goes to the card's template field) and **Delete**. The text says how many cards it acts on: "this card only", or "3 cards" when the card is part of a selection (Shift or ⌘ / Ctrl to select more than one). In the table **Duplicate** and **Delete** are in the top row. With several components selected the form on the right edits them in bulk: what you type in a field goes into all of them, while fields with different values stay empty and do not change until you touch them.
 
 The **Copies** field (the `amount` column of the sheet, headed **Copies amount** in the table) says how many copies of each component to print; empty means 1.
 
@@ -554,15 +554,15 @@ Double-clicking edits the layer right on the component: a box over the layer for
 
 ### 5.3 Sorting and filtering
 
-Clicking a column heading sorts the components (ascending, then descending, then the sheet order); in the grid you pick the column from the menu. The **Filter…** field shows only the rows that contain some text, in all columns or in one.
+Clicking a column heading sorts the components (ascending, then descending, then the sheet order); in the grid you pick the column in **More ▾ › Sort and filter**. The **Search cards…** field (or tokens, tiles…) shows only the rows that contain some text; in **More ▾** you choose whether to search all columns or one.
 
 Sorting and filtering change only the view: the sheet and the export stay as they are. **Apply this order** reorders the sheet as you see it; **Show all** clears sorting and filter.
 
 ![Cards sorted by strength and filtered](img/ordina-filtra.png)
 
-The checks on the set are in the **Checks ▾** menu of the button row, next to **Statistics**; **Generate…** and **Split image…** are in the ▾ next to **+ Card**.
+What concerns the whole component is in **More ▾**, next to the search: **+ Field** and **Fields**, **Statistics** and the checks (**Compare…**, **Check readability…**, **Color blindness preview**, in the table also the colors), sorting and filtering by column, and the template of the component. **Generate…** and **Split image…** are in the ▾ next to **+ Card**. The ⋯ menu next to the component name renames, duplicates or deletes it.
 
-**Statistics** (in the row of buttons, next to **Checks ▾**) opens the statistics panel on the right of the table or of the grid: the components stay in sight and you keep working. The button next to **×** detaches the panel into a floating window, which you move by its dotted handle and resize from the corner, like the notes.
+**Statistics** (in **More ▾**) opens the statistics panel on the right of the table or of the grid: the components stay in sight and you keep working. The button next to **×** detaches the panel into a floating window, which you move by its dotted handle and resize from the corner, like the notes.
 
 The statistics count what the component really shows: an empty cell counts as the template's value (the table shows it in grey italics), and formula layers count too (marked with ƒ). Copies from the `amount` column count, unless you untick **Count the copies**; with a search filter only the components found count. The tabs:
 

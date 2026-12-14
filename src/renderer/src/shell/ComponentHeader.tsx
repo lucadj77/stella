@@ -2,6 +2,7 @@ import { countCards } from '../../../shared/model/overview'
 import { kindOf, type Template } from '../../../shared/model/template'
 import { toUnit, type LengthUnit } from '../../../shared/model/units'
 import type { LoadedSet } from '../../../shared/project'
+import Menu, { type MenuItem } from '../components/Menu'
 import { KindIcon } from '../export/exportIcons'
 import { useI18n } from '../i18n/context'
 import { kindWords } from '../i18n/kinds'
@@ -22,6 +23,8 @@ interface Props {
   unit: LengthUnit
   onTab(tab: ComponentTab): void
   onOpenSet(index: number): void
+  /** Menu ⋯ del set (rinomina, duplica, elimina…), accanto al nome */
+  menu?: MenuItem[]
 }
 
 /**
@@ -37,7 +40,8 @@ export function ComponentHeader({
   tab,
   unit,
   onTab,
-  onOpenSet
+  onOpenSet,
+  menu
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const words = kindWords(t, template)
@@ -107,6 +111,7 @@ export function ComponentHeader({
       <div className="component-title">
         <KindIcon kind={kindOf(template)} size={22} />
         <h1>{set.name}</h1>
+        {menu && <Menu className="more-button" label="⋯" title={t('app.more')} items={menu} />}
         <span className="muted component-detail">
           {[capital(words.many), size, words.count(n)].filter(Boolean).join(' · ')}
         </span>
