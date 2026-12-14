@@ -15957,23 +15957,31 @@ button.home-next-item {
   display: flex;
   gap: 2px;
   margin-left: auto;
-  align-self: flex-end;
+  align-self: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
 }
 
+/* come le aree in alto: tasto piatto, quello scelto in colore */
 .component-tabs button {
-  border: 1px solid var(--border);
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
+  border: 0;
+  border-radius: 7px;
   padding: 6px 16px;
   background: transparent;
-  font-weight: 600;
-  margin-bottom: -1px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.component-tabs button:hover:not(:disabled, .on) {
+  background: var(--panel);
 }
 
 .component-tabs button.on {
-  background: var(--bg);
-  border-color: var(--border);
-  box-shadow: inset 0 3px 0 var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .component-usage {
