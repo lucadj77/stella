@@ -1,5 +1,15 @@
 import { Capacitor } from '@capacitor/core'
 import { Folders, NativeFolder, nativeStats, pickNativeFolder } from './fs/native'
+import {
+  driveDownload,
+  driveList,
+  driveReady,
+  driveRoot,
+  driveSignIn,
+  driveSignedIn,
+  driveUpload,
+  type Progress
+} from './drive'
 
 // «Prova accesso»: solo nel prototipo per tablet e telefono (tappa M1). Un pulsante in un angolo
 // apre un pannello, fatto senza React per non toccare l'interfaccia dell'app, che prova a
@@ -87,7 +97,11 @@ function sample(files: Found['files']): Found['files'] {
   return [...files].sort((a, b) => score(a.path) - score(b.path)).slice(0, 25)
 }
 
+/** L'ultima cartella provata: è quella che si carica su Drive */
+let lastFolder: NativeFolder | null = null
+
 async function probe(folder: NativeFolder, label: string): Promise<void> {
+  lastFolder = folder
   log(`\n== ${label} (${folder.name || folder.root})`)
   log('Elenco in corso…')
   const found: Found = { files: [], dirs: 0, cloud: 0, errors: [], shown: performance.now() }
@@ -180,6 +194,107 @@ async function remembered(): Promise<void> {
   }
 }
 
+// ——— Google Drive tramite API (cartella «Stella» creata dall'app) ———
+
+function driveCheck(): boolean {
+  if (!driveReady()) {
+    log('\nGoogle Drive: manca ancora l’ID client Google in questa versione')
+    return false
+  }
+  return true
+}
+
+async function driveLogin(): Promise<void> {
+  if (!driveCheck()) return
+  const t0 = performance.now()
+  try {
+    await driveSignIn()
+    log(`\nGoogle Drive: accesso fatto (${ms(t0)})`)
+  } catch (e) {
+    log(`\nGoogle Drive: accesso NON riuscito: ${err(e)}`)
+  }
+}
+
+const every = (label: string): ((p: Progress) => void) => {
+  let shown = performance.now()
+  return (p) => {
+    if (performance.now() - shown < 3000) return
+    shown = performance.now()
+    log(`  … ${label} ${p.files} file, ${kb(p.bytes)}`)
+  }
+}
+
+async function driveUp(): Promise<void> {
+  if (!driveCheck()) return
+  if (!driveSignedIn()) return log('\nGoogle Drive: prima premi «Drive: accedi»')
+  if (!lastFolder) return log('\nGoogle Drive: prima apri una cartella (o le cartelle ricordate)')
+  const name = lastFolder.name || 'Stella'
+  log(`\n== Carico «${name}» su Drive, nella cartella Stella`)
+  const t0 = performance.now()
+  try {
+    const p = await driveUpload(lastFolder, name, every('caricati'))
+    log(`Caricati ${p.files} file, ${kb(p.bytes)} in ${ms(t0)}`)
+    for (const e of p.errors.slice(0, 8)) log(`  ERRORE ${e}`)
+  } catch (e) {
+    log(`Caricamento: ERRORE ${err(e)}`)
+  }
+}
+
+/** Confronta file per file due cartelle del dispositivo */
+async function compare(a: NativeFolder, b: NativeFolder): Promise<void> {
+  let same = 0
+  const diff: string[] = []
+  const walk = async (path: string): Promise<void> => {
+    const entries = await new NativeFolder(a.root, join(a.path, path), '').list()
+    for (const e of entries) {
+      if (e.name.startsWith('.')) continue
+      const sub = path ? `${path}/${e.name}` : e.name
+      if (e.dir) {
+        await walk(sub)
+        continue
+      }
+      try {
+        const [x, y] = await Promise.all([
+          Folders.read({ root: a.root, path: join(a.path, sub) }),
+          Folders.read({ root: b.root, path: join(b.path, sub) })
+        ])
+        if (x.data === y.data) same++
+        else diff.push(`${sub} (diverso)`)
+      } catch (e) {
+        diff.push(`${sub} (${err(e)})`)
+      }
+    }
+  }
+  await walk('')
+  log(`Confronto con l’originale: ${same} file uguali, ${diff.length} diversi o mancanti`)
+  for (const d of diff.slice(0, 8)) log(`  ${d}`)
+}
+
+const join = (a: string, b: string): string => (a && b ? `${a}/${b}` : a || b)
+
+async function driveDown(): Promise<void> {
+  if (!driveCheck()) return
+  if (!driveSignedIn()) return log('\nGoogle Drive: prima premi «Drive: accedi»')
+  log('\n== Cartella Stella su Drive (quello che l’app vede)')
+  try {
+    const items = await driveList(await driveRoot())
+    if (!items.length) return log('  vuota')
+    for (const i of items) log(`  ${i.mimeType.endsWith('folder') ? '[cartella] ' : ''}${i.name}`)
+    const remote =
+      items.find((i) => i.name === lastFolder?.name && i.mimeType.endsWith('folder')) ??
+      items.find((i) => i.mimeType.endsWith('folder'))
+    if (!remote) return
+    log(`Scarico «${remote.name}» nella cartella dell’app, in Da Drive`)
+    const t0 = performance.now()
+    const { progress: p, folder } = await driveDownload(remote, every('scaricati'))
+    log(`Scaricati ${p.files} file, ${kb(p.bytes)} in ${ms(t0)}`)
+    for (const e of p.errors.slice(0, 8)) log(`  ERRORE ${e}`)
+    if (lastFolder && lastFolder.name === remote.name) await compare(lastFolder, folder)
+  } catch (e) {
+    log(`Drive: ERRORE ${err(e)}`)
+  }
+}
+
 function header(): void {
   log(`Prova accesso di Stella ${__APP_VERSION__} — ${new Date().toLocaleString('it-IT')}`)
   log(`Sistema: ${Capacitor.getPlatform()} — ${navigator.userAgent}`)
@@ -222,11 +337,9 @@ function open(): void {
     ),
     button('Apri cartella…', pick),
     button('Cartelle ricordate', remembered),
-    button('Google Drive (API)', () =>
-      log(
-        '\nGoogle Drive tramite API: in attesa delle credenziali Google, arriva in una versione successiva'
-      )
-    ),
+    button('Drive: accedi', driveLogin),
+    button('Drive: carica', driveUp),
+    button('Drive: elenca e scarica', driveDown),
     button('Copia il rapporto', async () => {
       try {
         await navigator.clipboard.writeText(lines.join('\n'))

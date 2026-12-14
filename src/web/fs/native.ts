@@ -32,6 +32,8 @@ export interface FoldersPlugin {
   write(t: Target & { data: string }): Promise<void>
   mkdir(t: Target): Promise<void>
   remove(t: Target & { recursive?: boolean }): Promise<void>
+  /** iOS: accesso OAuth nel browser di sistema; risponde con l'indirizzo di ritorno */
+  authenticate(o: { url: string; scheme: string }): Promise<{ url: string }>
 }
 
 export const Folders = registerPlugin<FoldersPlugin>('StellaFolders')
@@ -56,14 +58,14 @@ async function call<T>(job: () => Promise<T>, what: string): Promise<T> {
 
 const join = (a: string, b: string): string => (a ? `${a}/${b}` : b)
 
-function toBase64(bytes: Uint8Array): string {
+export function toBase64(bytes: Uint8Array): string {
   let s = ''
   for (let i = 0; i < bytes.length; i += 0x8000)
     s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
   return btoa(s)
 }
 
-function fromBase64(data: string): Uint8Array {
+export function fromBase64(data: string): Uint8Array {
   const s = atob(data)
   const out = new Uint8Array(s.length)
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i)

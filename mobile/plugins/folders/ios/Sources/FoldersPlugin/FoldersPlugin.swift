@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 import UIKit
 import UniformTypeIdentifiers
+import AuthenticationServices
 
 /// Cartelle per la versione mobile di Stella (src/web/fs/native.ts). Tre tipi di radice:
 /// "app" (Documenti dell'app, visibile nell'app File), "data" (dati privati dell'app) e le
@@ -10,7 +11,8 @@ import UniformTypeIdentifiers
 /// Gli errori hanno come codice il nome dell'errore del browser: NotFoundError,
 /// TypeMismatchError, NotAllowedError, InvalidModificationError, AbortError.
 @objc(FoldersPlugin)
-public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
+public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate,
+    ASWebAuthenticationPresentationContextProviding {
     public let identifier = "FoldersPlugin"
     public let jsName = "StellaFolders"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -22,7 +24,8 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
         CAPPluginMethod(name: "read", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "mkdir", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "authenticate", returnType: CAPPluginReturnPromise)
     ]
 
     private struct FolderError: Error {
@@ -35,6 +38,7 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
     /// Cartelle scelte con l'accesso già aperto (startAccessingSecurityScopedResource)
     private var active: [String: URL] = [:]
     private var pickCall: CAPPluginCall?
+    private var authSession: ASWebAuthenticationSession?
 
     // ——— Radici ———
 
@@ -343,5 +347,39 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
             try self.coordinatedDelete(real)
             return nil
         }
+    }
+
+    // ——— Accesso a un servizio (Google Drive) nel browser di sistema ———
+
+    /// Apre `url` in una finestra del browser di sistema e risponde con l'indirizzo di ritorno
+    /// che comincia con `scheme` (OAuth con PKCE: il codice viaggia in quell'indirizzo)
+    @objc func authenticate(_ call: CAPPluginCall) {
+        guard let s = call.getString("url"), let url = URL(string: s),
+              let scheme = call.getString("scheme") else {
+            call.reject("url and scheme required", "TypeError")
+            return
+        }
+        DispatchQueue.main.async {
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { back, error in
+                self.authSession = nil
+                if let back = back {
+                    call.resolve(["url": back.absoluteString])
+                } else if let e = error as? ASWebAuthenticationSessionError, e.code == .canceledLogin {
+                    call.reject("cancelled", "AbortError")
+                } else {
+                    call.reject(error?.localizedDescription ?? "authentication failed", "NotAllowedError")
+                }
+            }
+            session.presentationContextProvider = self
+            self.authSession = session
+            if !session.start() {
+                self.authSession = nil
+                call.reject("cannot start authentication", "NotAllowedError")
+            }
+        }
+    }
+
+    public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        bridge?.viewController?.view.window ?? ASPresentationAnchor()
     }
 }
