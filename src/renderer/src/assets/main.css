@@ -4419,55 +4419,6 @@ button.big {
   gap: 8px;
 }
 
-/* proprietà avanzate del pannello */
-.prop-item {
-  position: relative;
-}
-.prop-move {
-  position: absolute;
-  top: 2px;
-  left: -14px;
-  width: 14px;
-  height: 18px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1;
-  opacity: 0;
-  cursor: pointer;
-}
-.prop-item:hover > .prop-move,
-.prop-move:focus-visible {
-  opacity: 1;
-}
-.prop-move:hover {
-  color: var(--text);
-}
-details.advanced {
-  margin: 4px 0 8px;
-}
-details.advanced > summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 12px;
-  padding: 4px 0;
-  user-select: none;
-}
-details.advanced > summary:hover {
-  color: var(--text);
-}
-details.advanced > button.link {
-  margin-top: 4px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--muted);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* Strumenti per gli agenti IA */
 .dialog:has(.ai-tools) {
   max-width: 720px;
@@ -16172,4 +16123,119 @@ button.home-next-item {
 .component-template-choice {
   align-self: flex-start;
   margin: 0;
+}
+
+/* Pannello delle proprietà: le essenziali in alto, il resto in pannelli che si aprono uno alla volta */
+.prop-essentials {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+}
+
+.properties .prop-essentials h3 {
+  margin-top: 16px;
+  border-top: none;
+  padding-top: 0;
+  color: var(--text);
+}
+
+.prop-essentials-hint {
+  margin: 6px 0 0;
+}
+
+.prop-item {
+  position: relative;
+  padding-right: 24px;
+}
+
+.prop-move {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 22px;
+  border-radius: 4px;
+  opacity: 0;
+}
+
+.prop-item:hover > .prop-move,
+.prop-move:focus-visible,
+.prop-essentials .prop-move {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .prop-move {
+    opacity: 1;
+  }
+}
+
+/* nei template derivati a destra c'è anche il segno dell'eredità */
+.properties.derived .prop-item {
+  padding-right: 50px;
+}
+
+.properties.derived .prop-move {
+  right: 26px;
+}
+
+.prop-move:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.prop-panel {
+  border-top: 1px solid var(--border);
+}
+
+.prop-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 0;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  list-style: none;
+}
+
+.prop-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prop-panel > summary::before {
+  content: '▸';
+  width: 10px;
+}
+
+.prop-panel[open] > summary::before {
+  content: '▾';
+}
+
+.prop-panel[open] > summary {
+  color: var(--text);
+}
+
+.prop-panel-title {
+  flex: 1;
+}
+
+.prop-panel-count {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.prop-panel[open] {
+  padding-bottom: 8px;
+}
+
+.prop-panel .prop-panel {
+  margin-left: 10px;
 }
