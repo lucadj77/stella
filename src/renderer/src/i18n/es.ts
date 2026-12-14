@@ -2586,7 +2586,8 @@ export const es: Record<MessageKey, string> = {
     'Sustituye a {name}; puede usar formato y otras variables. Los parámetros se escriben por nombre, {amount}, y {amount|card|cards} elige singular o plural',
   'variable.tryWith': 'Probar con',
   'variable.tryWithHint': 'Parámetros para la vista previa, separados por : como en {name:3:1}',
-  'variable.numberedHint': "Parámetro {param}: el valor escrito en la llamada, en orden ({name:3}). Dale un nombre para que sea más claro",
+  'variable.numberedHint':
+    'Parámetro {param}: el valor escrito en la llamada, en orden ({name:3}). Dale un nombre para que sea más claro',
   'variable.params': 'Parámetros',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Añadir parámetro',
@@ -6474,5 +6475,32 @@ export const es: Record<MessageKey, string> = {
   'write.shape.square': 'Cuadrado',
   'write.shape.rounded': 'Cuadrado redondeado',
   'write.shape.hexagon': 'Hexágono',
-  'write.shape.diamond': 'Rombo'
+  'write.shape.diamond': 'Rombo',
+  'search.button': 'Buscar una función…',
+  'search.buttonHint':
+    'Encuentra una función, un capítulo de la guía o un vídeo escribiendo lo que quieres hacer ({key})',
+  'search.title': 'Buscar una función',
+  'search.placeholder': '¿Qué quieres hacer?',
+  'search.functions': 'Funciones',
+  'search.help': 'Recorridos guiados, guía y vídeos',
+  'search.empty': 'Sin resultados para «{query}». Prueba con otras palabras.',
+  'search.hint': '↑ ↓ para moverte · Intro para abrir · Esc para cerrar',
+  'search.unavailable': 'No disponible ahora',
+  'search.guide': 'Guía',
+  'search.video': 'Vídeo {n}',
+  'search.tour': 'Recorrido guiado por la interfaz',
+  'search.images': 'Imágenes del proyecto',
+  'search.syn.save': 'guardar escribir disco',
+  'search.syn.export':
+    'imprimir impresión pdf imágenes png maquetar páginas hoja tabletop simulator',
+  'search.syn.newSet': 'añadir crear cartas fichas losetas dados tableros componente mazo',
+  'search.syn.newTemplate': 'crear diseñar aspecto maquetación carta plantilla',
+  'search.syn.newDocument': 'crear escribir reglamento reglas ficha de venta texto',
+  'search.syn.newNote': 'escribir apunte recordatorio idea',
+  'search.syn.newTable': 'jugar probar partida playtest prueba',
+  'search.syn.newStyle': 'fuente tipografía color negrita formato texto',
+  'search.syn.newVariable': 'icono símbolo imagen ficha texto reutilizable variable',
+  'search.syn.images': 'añadir importar imagen ilustración dibujo',
+  'search.syn.backup': 'copia guardar seguridad restaurar',
+  'search.syn.help': 'manual guía marcado atajos fórmulas ayuda'
 }

@@ -2536,7 +2536,8 @@ export const en = {
     'Replaces {name}; it can use formatting and other variables. Parameters are written by name, {amount}, and {amount|card|cards} picks singular or plural',
   'variable.tryWith': 'Try with',
   'variable.tryWithHint': 'Parameters for the preview, separated by : as in {name:3:1}',
-  'variable.numberedHint': "Parameter {param}: the value written in the call, in order ({name:3}). Give it a name to make it clearer",
+  'variable.numberedHint':
+    'Parameter {param}: the value written in the call, in order ({name:3}). Give it a name to make it clearer',
   'variable.params': 'Parameters',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Add parameter',
@@ -6364,7 +6365,33 @@ export const en = {
   'write.shape.square': 'Square',
   'write.shape.rounded': 'Rounded square',
   'write.shape.hexagon': 'Hexagon',
-  'write.shape.diamond': 'Diamond'
+  'write.shape.diamond': 'Diamond',
+  'search.button': 'Search a function…',
+  'search.buttonHint':
+    'Find a function, a chapter of the guide or a video by writing what you want to do ({key})',
+  'search.title': 'Search a function',
+  'search.placeholder': 'What do you want to do?',
+  'search.functions': 'Functions',
+  'search.help': 'Guided paths, guide and videos',
+  'search.empty': 'Nothing found for “{query}”. Try with other words.',
+  'search.hint': '↑ ↓ to move · Enter to open · Esc to close',
+  'search.unavailable': 'Not available now',
+  'search.guide': 'Guide',
+  'search.video': 'Video {n}',
+  'search.tour': 'Guided tour of the interface',
+  'search.images': 'Images of the project',
+  'search.syn.save': 'store write disk',
+  'search.syn.export': 'print pdf images png lay out pages sheet tabletop simulator',
+  'search.syn.newSet': 'add create cards tokens tiles dice boards component deck',
+  'search.syn.newTemplate': 'create design look layout card template',
+  'search.syn.newDocument': 'create write rulebook rules sell sheet text',
+  'search.syn.newNote': 'write memo reminder idea',
+  'search.syn.newTable': 'play test try game playtest',
+  'search.syn.newStyle': 'font colour color bold format text',
+  'search.syn.newVariable': 'icon symbol image badge reusable text',
+  'search.syn.images': 'add import picture image art illustration asset',
+  'search.syn.backup': 'copy save safe restore',
+  'search.syn.help': 'manual guide markup shortcuts formulas'
 }
 
 export type MessageKey = keyof typeof en

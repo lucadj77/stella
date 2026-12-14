@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Search a function.** A new field in the top bar, also opened with ⌘K / Ctrl+K: write what you want to do and choose among the functions of the app (create a set, a template, a document, export, back up, the items of the **Project** menu…), the chapters of the guide and the video tutorials. Each result has an icon for its kind. The search ignores capitals and accents and tolerates plurals and small typos; arrows and Enter work from the keyboard.
+
+### Italiano
+
+#### Novità
+
+- **Cerca una funzione.** Un campo nuovo nella barra in alto, che si apre anche con ⌘K / Ctrl+K: scrivi che cosa vuoi fare e scegli fra le funzioni dell'app (creare un set, un template, un documento, esportare, fare una copia di sicurezza, le voci del menu **Progetto**…), i capitoli della guida e i video tutorial. Ogni risultato ha un'icona per il suo tipo. La ricerca non bada a maiuscole e accenti e tollera plurali e piccoli refusi; frecce e Invio funzionano dalla tastiera.
+
 ## 1.17.0
 
 ### English

@@ -33,6 +33,10 @@ interface Props {
   onPasteReplies(): void
   projectMenu: MenuEntry[]
   onHelp(): void
+  /** Apre la ricerca delle funzioni */
+  onSearch(): void
+  /** La scorciatoia della ricerca, come si scrive su questo sistema */
+  searchKey: string
   /** Pulsante del video di questa schermata */
   video: ReactNode
   /** Pulsante e pannello delle impostazioni */
@@ -60,6 +64,8 @@ export default function TopBar({
   onPasteReplies,
   projectMenu,
   onHelp,
+  onSearch,
+  searchKey,
   video,
   settings
 }: Props): React.JSX.Element {
@@ -112,6 +118,14 @@ export default function TopBar({
       )}
       {loading && <span className="muted">{t('app.loading')}</span>}
       <span className="spacer" />
+      <button
+        className="search-open tour-search"
+        title={t('search.buttonHint', { key: searchKey })}
+        onClick={onSearch}
+      >
+        <span>{t('search.button')}</span>
+        <kbd>{searchKey}</kbd>
+      </button>
       {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
       <button
         className="primary tour-save"

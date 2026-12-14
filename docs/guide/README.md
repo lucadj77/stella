@@ -263,6 +263,8 @@ Drag the notes panel's left edge to widen it. The button next to the title detac
 
 Changes stay in memory until you save. The **Save** button reads **Saved** when there is nothing to write.
 
+**Search a function**, in the top bar (⌘K / Ctrl+K), finds a function when you write what you want to do: “add image”, “new template”, “print”. The list shows the functions of the app (lightning icon), the chapters of this guide (book icon) and the video tutorials (red play icon); the arrows choose, Enter opens, Esc closes. The search ignores capitals and accents and tolerates plurals and small typos. A function that cannot be used at that moment stays in the list, greyed out.
+
 In the desktop app the same commands are also in the app menu (on the Mac in the bar at the top of the screen, on Windows and Linux with the Alt key): **File** (open, save, export, backup, trash, Google Sheets, reload, close), **Edit**, **View** (interface size with ⌘+, ⌘− and ⌘0 / Ctrl+, Ctrl− and Ctrl+0, full screen) and **Help**.
 
 ### 3.1 Managing the project

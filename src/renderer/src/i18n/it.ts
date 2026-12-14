@@ -2575,7 +2575,8 @@ export const it: Record<MessageKey, string> = {
     'Sostituisce {nome}; può avere formattazione e altre variabili. I parametri si scrivono per nome, {quante}, e {quante|carta|carte} sceglie singolare o plurale',
   'variable.tryWith': 'Prova con',
   'variable.tryWithHint': "Parametri per l'anteprima, divisi da : come in {nome:3:1}",
-  'variable.numberedHint': "Parametro {param}: il valore scritto nel richiamo, in ordine ({nome:3}). Dagli un nome per renderlo più chiaro",
+  'variable.numberedHint':
+    'Parametro {param}: il valore scritto nel richiamo, in ordine ({nome:3}). Dagli un nome per renderlo più chiaro',
   'variable.params': 'Parametri',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Aggiungi parametro',
@@ -6436,5 +6437,32 @@ export const it: Record<MessageKey, string> = {
   'write.shape.square': 'Quadrato',
   'write.shape.rounded': 'Quadrato arrotondato',
   'write.shape.hexagon': 'Esagono',
-  'write.shape.diamond': 'Rombo'
+  'write.shape.diamond': 'Rombo',
+  'search.button': 'Cerca una funzione…',
+  'search.buttonHint':
+    'Trova una funzione, un capitolo della guida o un video scrivendo che cosa vuoi fare ({key})',
+  'search.title': 'Cerca una funzione',
+  'search.placeholder': 'Che cosa vuoi fare?',
+  'search.functions': 'Funzioni',
+  'search.help': 'Percorsi guidati, guida e video',
+  'search.empty': 'Nessun risultato per «{query}». Prova con altre parole.',
+  'search.hint': '↑ ↓ per spostarti · Invio per aprire · Esc per chiudere',
+  'search.unavailable': 'Non disponibile adesso',
+  'search.guide': 'Guida',
+  'search.video': 'Video {n}',
+  'search.tour': "Giro guidato dell'interfaccia",
+  'search.images': 'Immagini del progetto',
+  'search.syn.save': 'salvare registrare scrivere disco',
+  'search.syn.export':
+    'stampare stampa pdf immagini png impaginare pagine foglio tabletop simulator esportare',
+  'search.syn.newSet': 'aggiungere creare carte segnalini tessere dadi plance componente mazzo',
+  'search.syn.newTemplate': 'creare disegnare aspetto grafica impaginazione carta template modello',
+  'search.syn.newDocument': 'creare scrivere regolamento regole scheda di vendita testo',
+  'search.syn.newNote': 'scrivere appunto promemoria idea',
+  'search.syn.newTable': 'giocare provare partita playtest prova',
+  'search.syn.newStyle': 'font carattere colore grassetto formattare testo',
+  'search.syn.newVariable': 'icona simbolo immagine gettone testo riutilizzabile variabile',
+  'search.syn.images': 'aggiungere importare immagine figura illustrazione disegno',
+  'search.syn.backup': 'copia salvare sicurezza ripristinare backup',
+  'search.syn.help': 'manuale guida markup scorciatoie formule aiuto'
 }

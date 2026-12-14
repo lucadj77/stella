@@ -263,6 +263,8 @@ Il pannello delle note si allarga trascinandone il bordo sinistro. Il pulsante a
 
 Le modifiche restano in memoria finché non si salva. Il pulsante **Salva** diventa **Salvato** quando non c'è nulla da scrivere.
 
+**Cerca una funzione**, nella barra in alto (⌘K / Ctrl+K), trova una funzione scrivendo che cosa vuoi fare: «aggiungere immagine», «nuovo template», «stampare». Nell'elenco compaiono le funzioni dell'app (icona con il fulmine), i capitoli di questa guida (icona con il libro) e i video tutorial (icona rossa con il play); le frecce scelgono, Invio apre, Esc chiude. La ricerca non bada a maiuscole e accenti e tollera plurali e piccoli refusi. Una funzione che in quel momento non si può usare resta in elenco in grigio.
+
 Nell'app per computer gli stessi comandi stanno anche nel menu dell'app (sul Mac nella barra in cima allo schermo, su Windows e Linux con il tasto Alt): **File** (apri, salva, esporta, backup, cestino, Google Sheets, ricarica, chiudi), **Modifica**, **Vista** (dimensione dell'interfaccia con ⌘+, ⌘− e ⌘0 / Ctrl+, Ctrl− e Ctrl+0, schermo intero) e **Aiuto**.
 
 ### 3.1 Gestire il progetto

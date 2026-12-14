@@ -295,6 +295,8 @@ import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
 import Sidebar from './shell/Sidebar'
 import TopBar from './shell/TopBar'
+import { menuEntries, type CommandEntry } from './shell/searchEntries'
+import CommandSearch from './components/CommandSearch'
 import type { EditorChange } from './editor/TemplateEditor'
 import { LENGTH_UNITS, type LengthUnit } from '../../shared/model/units'
 import type { AgentLock, Theme } from '../../shared/api'
@@ -701,6 +703,8 @@ function App(): React.JSX.Element {
   /** Cerca e sostituisci in tutto il progetto */
   const [findingAll, setFindingAll] = useState(false)
   const [help, setHelp] = useState(false)
+  /** Ricerca delle funzioni aperta (⌘K / Ctrl+K) */
+  const [searching, setSearching] = useState(false)
   // giro guidato: proposto al primo avvio, poi una volta sulla schermata del progetto
   const [tourState, setTourState] = useState<TourState>(loadTourState)
   const [touring, setTouring] = useState<'welcome' | 'project' | TourSection | null>(null)
@@ -766,6 +770,18 @@ function App(): React.JSX.Element {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  // ⌘K / Ctrl+K apre e chiude la ricerca delle funzioni, con un progetto aperto
+  const hasProjectOpen = !!project
+  useEffect(() => {
+    if (!hasProjectOpen) return
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+      e.preventDefault()
+      setSearching((s) => !s)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [hasProjectOpen])
   // { ttc }: una cartella Tabletop Creator trascinata nella schermata di avvio
   const [importing, setImporting] = useState<
     false | 'ttc' | 'nandeck' | 'dextrous' | { ttc: string }
@@ -4149,6 +4165,129 @@ function App(): React.JSX.Element {
     updates: checkForUpdateNow,
     website: () => window.open(WEBSITE)
   }
+  // le funzioni che la ricerca trova: creare qualcosa, salvare, e le voci dei menu della barra
+  const searchCommands = (): CommandEntry[] => {
+    const fn = (
+      id: string,
+      title: string,
+      where: string,
+      run: () => void,
+      syn?: string,
+      shortcut?: string
+    ): CommandEntry => ({
+      id,
+      kind: 'function',
+      title: title.replace(/…$/, ''),
+      where,
+      keywords: syn,
+      shortcut,
+      run
+    })
+    const synonyms = new Map<string, string>([
+      [t('export.menu.components'), t('search.syn.export')],
+      [t('app.backup'), t('search.syn.backup')]
+    ])
+    return [
+      fn(
+        'newSet',
+        t('sidebar.newSet'),
+        t('sidebar.sets'),
+        () => setCreatingSet(true),
+        t('search.syn.newSet')
+      ),
+      fn(
+        'newTemplate',
+        t('sidebar.newTemplate'),
+        t('sidebar.templates'),
+        () => setCreating(true),
+        t('search.syn.newTemplate')
+      ),
+      fn(
+        'newDocument',
+        t('sidebar.newDocument'),
+        t('sidebar.documents'),
+        () => void newDocument(),
+        t('search.syn.newDocument')
+      ),
+      fn(
+        'newNote',
+        t('sidebar.newNote'),
+        t('sidebar.notes'),
+        () => void newNote(),
+        t('search.syn.newNote')
+      ),
+      fn(
+        'newTable',
+        t('tables.new'),
+        t('sidebar.tables'),
+        () => void newTable(),
+        t('search.syn.newTable')
+      ),
+      fn(
+        'newStyle',
+        t('sidebar.newStyle'),
+        t('sidebar.styles'),
+        () => setEditingStyle(''),
+        t('search.syn.newStyle')
+      ),
+      fn(
+        'newVariable',
+        t('sidebar.newVariable'),
+        t('sidebar.variables'),
+        () => setEditingVariable(''),
+        t('search.syn.newVariable')
+      ),
+      fn(
+        'images',
+        t('search.images'),
+        t('manage.menu'),
+        () => openManage('images'),
+        t('search.syn.images')
+      ),
+      {
+        ...fn(
+          'save',
+          t('app.save'),
+          t('projectMenu.project'),
+          () => void saveAll(),
+          t('search.syn.save'),
+          keyLabel('⌘S')
+        ),
+        disabled: !anyDirty || saving
+      },
+      ...menuEntries(
+        'export',
+        t('app.export').replace(/…$/, ''),
+        exportMenu,
+        (l) => synonyms.get(l),
+        true
+      ),
+      fn(
+        'table',
+        t('playtest.menu.table'),
+        t('playtest.button'),
+        () => openTable(null),
+        t('search.syn.newTable')
+      ),
+      fn(
+        'compareGames',
+        t('games.compare.menu'),
+        t('playtest.button'),
+        () => setGamesCompare(true),
+        t('games.compare.menuHint')
+      ),
+      ...menuEntries('project', t('app.projectMenu'), projectMenu, (l) => synonyms.get(l)),
+      fn(
+        'help',
+        t('app.help'),
+        t('app.help'),
+        () => setHelp(true),
+        `${t('tip.help')} ${t('search.syn.help')}`,
+        'F1'
+      ),
+      { ...fn('tour', t('search.tour'), t('app.help'), () => setTouring('project')), kind: 'path' }
+    ]
+  }
   const commandsRef = useRef(menuCommands)
   useEffect(() => {
     commandsRef.current = menuCommands
@@ -4484,6 +4623,12 @@ function App(): React.JSX.Element {
                               />
                             )}
                             {!window.api.isWeb && <UpdateNotice dirty={anyDirty} />}
+                            {searching && project && (
+                              <CommandSearch
+                                getCommands={searchCommands}
+                                onClose={() => setSearching(false)}
+                              />
+                            )}
                             {help && (
                               <HelpDialog
                                 onClose={() => setHelp(false)}
@@ -4510,6 +4655,8 @@ function App(): React.JSX.Element {
                                 project={project}
                                 history={history}
                                 onUndo={undoData}
+                                onSearch={() => setSearching(true)}
+                                searchKey={keyLabel('⌘K')}
                                 languages={languages}
                                 cardLanguage={localization?.language}
                                 onCardLanguage={setCardLanguage}

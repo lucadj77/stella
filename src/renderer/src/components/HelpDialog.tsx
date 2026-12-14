@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { guideParts, markWords, searchGuide, type GuidePart } from '../../../shared/guideSearch'
+import { markWords, searchGuide, type GuidePart } from '../../../shared/guideSearch'
+import { loadGuide } from './guideText'
 import { ATTRIBUTES, BUILTIN_SHAPES, BUILTIN_STYLES } from '../../../shared/model/markup'
 import { IMAGE_ATTRIBUTES } from '../../../shared/model/variables'
 import { SYSTEM_VARIABLES } from '../../../shared/model/system'
@@ -150,22 +151,6 @@ function savedTab(): Tab | null {
   } catch {
     return null
   }
-}
-
-/** Il testo della guida nella lingua data, caricato la prima volta che si cerca */
-const guideCache = new Map<string, Promise<GuidePart[]>>()
-function loadGuide(lang: string): Promise<GuidePart[]> {
-  const key = lang === 'it' ? 'it' : 'en'
-  let p = guideCache.get(key)
-  if (!p) {
-    p = (
-      key === 'it'
-        ? import('../../../../docs/guida/README.md?raw')
-        : import('../../../../docs/guide/README.md?raw')
-    ).then((m) => guideParts(m.default))
-    guideCache.set(key, p)
-  }
-  return p
 }
 
 /** Quante immagini ha una sezione */

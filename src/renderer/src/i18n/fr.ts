@@ -2615,7 +2615,8 @@ export const fr: Record<MessageKey, string> = {
     'Remplace {name} ; il peut utiliser la mise en forme et d’autres variables. Les paramètres s’écrivent par leur nom, {amount}, et {amount|card|cards} choisit le singulier ou le pluriel',
   'variable.tryWith': 'Essayer avec',
   'variable.tryWithHint': 'Paramètres pour l’aperçu, séparés par : comme dans {name:3:1}',
-  'variable.numberedHint': "Paramètre {param} : la valeur écrite dans l’appel, dans l’ordre ({name:3}). Donnez-lui un nom pour plus de clarté",
+  'variable.numberedHint':
+    'Paramètre {param} : la valeur écrite dans l’appel, dans l’ordre ({name:3}). Donnez-lui un nom pour plus de clarté',
   'variable.params': 'Paramètres',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Ajouter un paramètre',
@@ -6533,5 +6534,32 @@ export const fr: Record<MessageKey, string> = {
   'write.shape.square': 'Carré',
   'write.shape.rounded': 'Carré arrondi',
   'write.shape.hexagon': 'Hexagone',
-  'write.shape.diamond': 'Losange'
+  'write.shape.diamond': 'Losange',
+  'search.button': 'Chercher une fonction…',
+  'search.buttonHint':
+    'Trouvez une fonction, un chapitre du guide ou une vidéo en écrivant ce que vous voulez faire ({key})',
+  'search.title': 'Chercher une fonction',
+  'search.placeholder': 'Que voulez-vous faire ?',
+  'search.functions': 'Fonctions',
+  'search.help': 'Parcours guidés, guide et vidéos',
+  'search.empty': 'Aucun résultat pour « {query} ». Essayez avec d’autres mots.',
+  'search.hint': '↑ ↓ pour se déplacer · Entrée pour ouvrir · Échap pour fermer',
+  'search.unavailable': 'Indisponible pour le moment',
+  'search.guide': 'Guide',
+  'search.video': 'Vidéo {n}',
+  'search.tour': "Visite guidée de l'interface",
+  'search.images': 'Images du projet',
+  'search.syn.save': 'sauvegarder écrire disque',
+  'search.syn.export':
+    'imprimer impression pdf images png mettre en page pages feuille tabletop simulator',
+  'search.syn.newSet': 'ajouter créer cartes jetons tuiles dés plateaux composant paquet',
+  'search.syn.newTemplate': 'créer dessiner apparence mise en page carte modèle',
+  'search.syn.newDocument': 'créer écrire règles livret fiche de vente texte',
+  'search.syn.newNote': 'écrire mémo rappel idée',
+  'search.syn.newTable': 'jouer tester partie playtest essai',
+  'search.syn.newStyle': 'police couleur gras formater texte',
+  'search.syn.newVariable': 'icône symbole image jeton texte réutilisable variable',
+  'search.syn.images': 'ajouter importer image illustration dessin',
+  'search.syn.backup': 'copie sauvegarde sécurité restaurer',
+  'search.syn.help': 'manuel guide balisage raccourcis formules aide'
 }

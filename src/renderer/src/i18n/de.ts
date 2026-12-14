@@ -2621,7 +2621,8 @@ export const de: Record<MessageKey, string> = {
     'Ersetzt {name}; kann Formatierung und andere Variablen verwenden. Parameter werden mit Namen geschrieben, {amount}, und {amount|card|cards} wählt Singular oder Plural',
   'variable.tryWith': 'Testen mit',
   'variable.tryWithHint': 'Parameter für die Vorschau, getrennt durch : wie in {name:3:1}',
-  'variable.numberedHint': "Parameter {param}: der Wert im Aufruf, der Reihe nach ({name:3}). Gib ihm einen Namen, damit er klarer ist",
+  'variable.numberedHint':
+    'Parameter {param}: der Wert im Aufruf, der Reihe nach ({name:3}). Gib ihm einen Namen, damit er klarer ist',
   'variable.params': 'Parameter',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Parameter hinzufügen',
@@ -6529,5 +6530,32 @@ export const de: Record<MessageKey, string> = {
   'write.shape.square': 'Quadrat',
   'write.shape.rounded': 'Abgerundetes Quadrat',
   'write.shape.hexagon': 'Sechseck',
-  'write.shape.diamond': 'Raute'
+  'write.shape.diamond': 'Raute',
+  'search.button': 'Funktion suchen…',
+  'search.buttonHint':
+    'Eine Funktion, ein Kapitel der Anleitung oder ein Video finden: einfach schreiben, was du tun möchtest ({key})',
+  'search.title': 'Funktion suchen',
+  'search.placeholder': 'Was möchtest du tun?',
+  'search.functions': 'Funktionen',
+  'search.help': 'Geführte Wege, Anleitung und Videos',
+  'search.empty': 'Nichts gefunden für „{query}“. Versuche es mit anderen Wörtern.',
+  'search.hint': '↑ ↓ zum Bewegen · Eingabe zum Öffnen · Esc zum Schließen',
+  'search.unavailable': 'Jetzt nicht verfügbar',
+  'search.guide': 'Anleitung',
+  'search.video': 'Video {n}',
+  'search.tour': 'Geführte Tour durch die Oberfläche',
+  'search.images': 'Bilder des Projekts',
+  'search.syn.save': 'sichern schreiben festplatte',
+  'search.syn.export': 'drucken druck pdf bilder png seiten layout bogen tabletop simulator',
+  'search.syn.newSet':
+    'hinzufügen erstellen karten marker plättchen würfel spielpläne komponente deck',
+  'search.syn.newTemplate': 'erstellen gestalten aussehen layout karte vorlage',
+  'search.syn.newDocument': 'erstellen schreiben regelheft regeln sell sheet text',
+  'search.syn.newNote': 'schreiben notiz merkzettel idee',
+  'search.syn.newTable': 'spielen testen partie playtest probe',
+  'search.syn.newStyle': 'schrift farbe fett formatieren text',
+  'search.syn.newVariable': 'symbol icon bild marker wiederverwendbarer text variable',
+  'search.syn.images': 'hinzufügen importieren bild illustration zeichnung',
+  'search.syn.backup': 'kopie sichern sicherheit wiederherstellen',
+  'search.syn.help': 'handbuch anleitung markup tastenkürzel formeln hilfe'
 }
