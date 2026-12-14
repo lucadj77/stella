@@ -111,14 +111,20 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
         let (found, dir) = exists(url)
         if !found { throw FolderError(code: "NotFoundError", message: url.lastPathComponent) }
         let real = FileManager.default.fileExists(atPath: url.path) ? url : placeholder(url)
-        let values = try? real.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+        let values = try? real.resourceValues(forKeys: [
+            .fileSizeKey, .contentModificationDateKey, .ubiquitousItemDownloadingStatusKey,
+        ])
         let mtime = (values?.contentModificationDate?.timeIntervalSince1970 ?? 0) * 1000
+        // da iOS 17 iCloud Drive non usa più i segnaposto .icloud: un file non scaricato ha il
+        // suo nome e lo stato di download dice se il contenuto c'è
+        let status = values?.ubiquitousItemDownloadingStatus
+        let remote = status != nil && status != .current && !dir
         return [
             "name": url.lastPathComponent,
             "dir": dir,
             "size": dir ? 0 : (values?.fileSize ?? 0),
             "mtime": mtime,
-            "cloud": real != url
+            "cloud": real != url || remote
         ]
     }
 
