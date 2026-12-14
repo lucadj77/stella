@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useReturnFocus } from './useReturnFocus'
 
 /** Una voce del menu; 'sep' è una linea che separa i gruppi */
 export type MenuItem =
@@ -53,6 +54,7 @@ export function MenuPanel({
   onClose
 }: PanelProps): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null)
+  useReturnFocus()
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
 
   useLayoutEffect(() => {
@@ -66,6 +68,42 @@ export function MenuPanel({
     setPos({ left, top })
   }, [x, y, alignRight])
 
+  // le frecce scorrono le voci, Home ed End vanno alla prima e all'ultima: dal tasto che ha
+  // aperto il menu o da una voce, non mentre si scrive in un campo
+  const moveFocus = (e: KeyboardEvent): void => {
+    const panel = ref.current
+    if (!panel) return
+    const active = document.activeElement as HTMLElement | null
+    const inPanel = !!active && panel.contains(active)
+    const typing = !!active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)
+    if (typing || active?.isContentEditable) return
+    if (!inPanel && active && active !== document.body && !keep?.current?.contains(active)) return
+    const items = [
+      ...panel.querySelectorAll<HTMLElement>(
+        '[role^="menuitem"]:not([disabled]), button.menu-item:not([disabled])'
+      )
+    ].filter((el) => el.offsetParent !== null)
+    if (!items.length) return
+    e.preventDefault()
+    e.stopPropagation()
+    const at = inPanel ? items.indexOf(active!) : -1
+    const next =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? items.length - 1
+          : e.key === 'ArrowDown'
+            ? (at + 1) % items.length
+            : at <= 0
+              ? items.length - 1
+              : at - 1
+    items[next].focus()
+  }
+  const moveRef = useRef(moveFocus)
+  useLayoutEffect(() => {
+    moveRef.current = moveFocus
+  })
+
   useEffect(() => {
     const onDown = (e: PointerEvent): void => {
       const target = e.target as Node
@@ -73,6 +111,10 @@ export function MenuPanel({
       onClose()
     }
     const onKey = (e: KeyboardEvent): void => {
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+        moveRef.current(e)
+        return
+      }
       if (e.key !== 'Escape') return
       // chiude solo il menu, non la finestra sotto
       e.stopPropagation()

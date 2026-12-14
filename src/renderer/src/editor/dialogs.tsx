@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useReturnFocus } from '../components/useReturnFocus'
 import type { GuideSection } from '../../../shared/donate'
 import { guideSectionLink } from '../guideLinks'
 import VideoButton from '../components/VideoButton'
@@ -36,6 +37,7 @@ export function Dialog({
   // F1 dentro una finestra mostra prima i suoi video
   useScreenVideos(videos, 2)
   const ref = useRef<HTMLDivElement>(null)
+  useReturnFocus()
   // Esc chiude anche quando nessun campo ha il fuoco: la finestra lo prende se nessuno lo ha
   useEffect(() => {
     const el = ref.current

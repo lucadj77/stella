@@ -454,7 +454,14 @@ function SummaryRow({
       </h2>
       <div className="home-row-items">
         {items.slice(0, MAX).map((x) => (
-          <button key={x.key} className="home-chip" onClick={x.open} title={x.title}>
+          <button
+            key={x.key}
+            className="home-chip"
+            onClick={x.open}
+            title={x.title}
+            // la miniatura ha dentro i testi della carta: il nome per chi legge con la sintesi vocale
+            aria-label={x.detail ? `${x.title}, ${x.detail}` : x.title}
+          >
             {x.thumb}
             <span className="home-chip-title">{x.title}</span>
             {x.detail && <span className="home-tile-detail">{x.detail}</span>}

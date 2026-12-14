@@ -14,6 +14,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **A new example: Marvels.** Explore the example now offers the game of the new videos in two versions: Marvels, simple, included in Stella (10 specimens, 3 patrons, the board, the tokens, a die and the rules), and Marvels, complete, downloaded from the site the first time (about 12 MB). It replaces the old example with characters, items and a market.
 
+- **Keyboard.** The arrow keys, Home and End move through the items of the menus; after Esc the focus goes back to the button that opened a menu, a window, the search or More ▾, so you carry on from there.
+
 #### Fixed
 
 - The window of an icon, text or color opened from Styles and variables is no longer hidden behind the panel.
@@ -26,6 +28,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Percorsi guidati.** Otto piccoli lavori veri, fatti un passo alla volta nel tuo progetto: cosa cambia da una carta all'altra, il primo componente, un'immagine diversa per ogni carta, icone nel testo, un PDF di prova, Tabletop Simulator, il regolamento con una carta dentro, una partita di prova. Sono nella Panoramica, sotto Che cosa vuoi fare adesso?, e nella ricerca. Una nuvoletta indica il tasto da usare, il percorso apre la schermata giusta e va avanti da solo quando fai quello che chiede; niente è bloccato.
 
 - **Un esempio nuovo: Meraviglie.** Esplora l'esempio ora propone il gioco dei nuovi video in due versioni: Meraviglie semplice, incluso in Stella (10 reperti, 3 mecenati, il tabellone, i gettoni, un dado e il regolamento), e Meraviglie completo, scaricato dal sito la prima volta (circa 12 MB). Prende il posto del vecchio esempio con personaggi, oggetti e mercato.
+
+- **Tastiera.** Le frecce, Home e Fine scorrono le voci dei menu; dopo Esc il fuoco torna al tasto che ha aperto un menu, una finestra, la ricerca o Altro ▾, e si continua da lì.
 
 #### Corretto
 

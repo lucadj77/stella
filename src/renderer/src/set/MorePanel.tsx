@@ -29,6 +29,7 @@ export default function MorePanel({
   // il pannello sta sopra le colonne vicine (anteprima, barra laterale) e non esce dalla finestra:
   // posizione fissa calcolata dal pulsante, così nessun contenitore lo taglia
   const panelRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => {
     if (!open) return
     const place = (): void => {
@@ -58,7 +59,11 @@ export default function MorePanel({
       if (!boxRef.current?.contains(target) && !target.closest?.('.colors-legend')) setOpen(false)
     }
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !document.querySelector('[role="dialog"]')) setOpen(false)
+      // una finestra aperta sopra il pannello si chiude da sola; il percorso guidato non conta
+      if (e.key !== 'Escape' || document.querySelector('.dialog-backdrop')) return
+      const inside = panelRef.current?.contains(document.activeElement)
+      setOpen(false)
+      if (inside) buttonRef.current?.focus()
     }
     window.addEventListener('pointerdown', onDown)
     window.addEventListener('keydown', onKey)
@@ -71,6 +76,7 @@ export default function MorePanel({
   return (
     <div className={className} ref={boxRef}>
       <button
+        ref={buttonRef}
         className={
           [buttonClassName, open && 'active', on && 'on'].filter(Boolean).join(' ') || undefined
         }

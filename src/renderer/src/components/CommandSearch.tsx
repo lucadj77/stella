@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useReturnFocus } from './useReturnFocus'
 import { searchEntries, type SearchKind } from '../../../shared/commandSearch'
 import type { GuidePart } from '../../../shared/guideSearch'
 import { useI18n } from '../i18n/context'
@@ -54,6 +55,8 @@ export default function CommandSearch({ getCommands, onClose, onGuide }: Props):
   const [at, setAt] = useState(0)
   const [guide, setGuide] = useState<GuidePart[]>([])
   const list = useRef<HTMLDivElement>(null)
+  // chiusa la ricerca, il fuoco torna dov'era (il tasto della lente, o il punto in cui si lavorava)
+  useReturnFocus()
   useEffect(() => {
     let live = true
     loadGuide(lang).then(
