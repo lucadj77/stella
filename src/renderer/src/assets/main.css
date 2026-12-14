@@ -15918,10 +15918,12 @@ button.home-next-item {
 }
 
 /* Menu ⋯ della barra in alto: gruppi che si aprono uno alla volta */
+/* larghezza fissa: il pannello si posiziona quando si apre, e un gruppo aperto dopo non deve
+   allargarlo oltre il bordo della finestra; le voci lunghe vanno a capo */
 .more-menu {
   display: flex;
   flex-direction: column;
-  min-width: 250px;
+  width: min(300px, calc(100vw - 28px));
   max-height: calc(100vh - 90px);
   overflow-y: auto;
 }
@@ -15936,4 +15938,10 @@ button.home-next-item {
   padding-left: 12px;
   margin: 0 0 4px 10px;
   border-left: 2px solid var(--border);
+}
+
+.more-menu .menu-item > span {
+  white-space: normal;
+  text-align: left;
+  min-width: 0;
 }
