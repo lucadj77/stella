@@ -1,21 +1,18 @@
 // gruppo B: finestra del progetto e dati
-import { launch, shot, shotEl, annotate, clearAnnotations } from './lib.mjs'
+import { launch, shot, shotEl, annotate, clearAnnotations, newComponent, openFromHome } from './lib.mjs'
 const lang = process.argv[2]
 const { app, win, T } = await launch({ lang })
 const it = lang === 'it'
 // panoramica annotata
 await annotate(win, [
   [win.locator('.toolbar .project-name').first(), 1, 'tl'],
-  [
-    win.locator('.sidebar').getByText(T['sidebar.components'], { exact: true }).first(),
-    2,
-    { dx: it ? 110 : 116 }
-  ],
+  // il nome con ▾: gli altri componenti
+  [win.locator('.component-switch').first(), 2, 'after'],
   // intestazione del componente: nome, tipo, misura e le schede Carte / Template
   [win.locator('.component-tabs').first(), 3, 'before'],
-  // stili e variabili hanno il numero delle voci accanto al titolo
-  [win.locator('#sidebar-styles .section-toggle'), 4, { dx: it ? 112 : 122 }],
-  [win.locator('#sidebar-variables .section-toggle'), 5, { dx: it ? 137 : 147 }],
+  // il pulsante del pannello «Stili e variabili» e il menu ⋯ del componente
+  [win.locator('.styles-open').first(), 4, 'after'],
+  [win.locator('.component-title .more-button').first(), 5, 'before'],
   [win.locator('.card-grid').first(), 6, { dx: -14, dy: 0 }],
   [win.locator('.preview-header h2').first(), 7, 'after'],
   [win.locator('.card-form h3').first(), 8, { dx: 60 }]
@@ -55,10 +52,11 @@ await win.locator('.row-filter').fill('')
 await win.waitForTimeout(500)
 // nuovo set
 // il + della sezione Set (il title può essere già passato al tooltip dell'app)
-await win.locator('.sidebar button', { hasText: /^\+$/ }).first().click()
+await newComponent(win)
 await win.waitForTimeout(600)
 await shotEl(win, `${lang}/nuovo-set`, win.locator('[role="dialog"]').first(), 24)
 await win.keyboard.press('Escape')
+await openFromHome(win, it ? 'Personaggi' : 'Characters')
 // aggiungi campo: sta in Altro ▾
 await win.locator('.set-more > button').click()
 await win.waitForTimeout(300)

@@ -1,5 +1,5 @@
 // gruppo M: assistente formule (tasto fx) sul numero del tracciato del punteggio
-import { launch, makeProject, mockOpen, shot, shotEl, afterOpen } from './lib.mjs'
+import { launch, makeProject, mockOpen, shot, shotEl, afterOpen, openFromHome } from './lib.mjs'
 import { writeFileSync } from 'node:fs'
 const lang = process.argv[2]
 const it = lang === 'it'
@@ -107,16 +107,7 @@ await win.getByText(T['start.openProject']).click()
 await win.waitForTimeout(2500)
 await afterOpen(win, T)
 
-// nell'editor la barra laterale è a icone: si riapre per trovare il template
-if (
-  await win
-    .locator('.sidebar.compact')
-    .isVisible()
-    .catch(() => false)
-)
-  await win.locator('.sidebar-compact-btn').first().click()
-await win.waitForTimeout(300)
-await win.locator('.sidebar').getByText(trackName, { exact: true }).first().click()
+await openFromHome(win, trackName)
 await win.waitForTimeout(1500)
 await win.locator('aside.layers').getByText(numName, { exact: true }).first().click()
 await win.waitForTimeout(800)
