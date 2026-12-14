@@ -83,6 +83,7 @@ import {
 } from './project/recent'
 import { projectRescue, restoreProjectBackup, restoreProjectFileCopy } from './project/rescue'
 import { prepareExample } from './project/example'
+import type { ExampleKind } from '../shared/example'
 import { saveData, type DataChanges } from './project/save'
 import { markDataWritten, stopWatchingData, watchDataFile } from './project/watchData'
 import { copyProject, moveProject } from './project/relocate'
@@ -463,7 +464,9 @@ function registerIpc(): void {
 
   ipcMain.handle('recent:list', () => listRecent())
   ipcMain.handle('recent:remove', (_, folder: string) => removeRecent(folder))
-  ipcMain.handle('example:prepare', (_, lang: string) => prepareExample(lang))
+  ipcMain.handle('example:prepare', (_, lang: string, kind?: ExampleKind) =>
+    prepareExample(lang, kind === 'full' ? 'full' : 'simple')
+  )
 
   // la miniatura è sempre quella del progetto aperto: le immagini arrivano da lì
   ipcMain.handle(

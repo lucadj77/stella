@@ -22,7 +22,7 @@ const api: Api = {
   },
   recentProjects: () => ipcRenderer.invoke('recent:list'),
   removeRecentProject: (folder) => ipcRenderer.invoke('recent:remove', folder),
-  prepareExampleProject: (lang) => ipcRenderer.invoke('example:prepare', lang),
+  prepareExampleProject: (lang, kind) => ipcRenderer.invoke('example:prepare', lang, kind),
   saveThumbnail: (template, context, onlyIfMissing) =>
     ipcRenderer.invoke('project:thumbnail', template, context, onlyIfMissing),
   defaultProjectsFolder: () => ipcRenderer.invoke('project:default-parent'),

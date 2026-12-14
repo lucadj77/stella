@@ -2759,7 +2759,7 @@ export const fr: Record<MessageKey, string> = {
   'welcome.scratchText': 'Un projet vide : Stella vous montre chaque fois l’étape suivante.',
   'welcome.example': 'Explorer l’exemple',
   'welcome.exampleText':
-    'Un petit jeu avec des personnages, des objets et un marché, prêt à être regardé et modifié. C’est le projet du guide et des vidéos.',
+    'Merveilles, un petit jeu sur les cabinets de curiosités, à regarder et à modifier. C’est le projet des vidéos, en version simple ou complète.',
   'welcome.step1': 'Dessinez un modèle.',
   'welcome.step1Text': 'La mise en page d’un composant : textes, images et formes, recto et verso.',
   'welcome.step2': 'Remplissez un set.',
@@ -2850,7 +2850,7 @@ export const fr: Record<MessageKey, string> = {
   'nandeck.note.htmlTags': 'Balises HTML non converties : {tags}',
   'start.example': 'Ouvrir le projet d’exemple',
   'tip.example':
-    'Le projet du guide et des vidéos, copié dans Documents/Stella/Example la première fois',
+    'Merveilles, le projet des vidéos : la version simple est dans Stella, la complète se télécharge depuis le site. Les deux sont copiées dans Documents/Stella la première fois',
   'start.recent': 'Projets récents',
   'start.missing': 'Dossier introuvable',
   'start.remove': 'Retirer de la liste (le dossier n’est pas supprimé)',
@@ -6843,5 +6843,15 @@ export const fr: Record<MessageKey, string> = {
     'Clique sur Retour au jeu : la partie commence avec la table telle que tu l’as préparée.',
   'path.play.move.title': 'Joue',
   'path.play.move.text':
-    'Fais glisser les cartes, double-clique pour les retourner, clic droit pour les autres coups. Partie › Jouer en ligne invite d’autres joueurs.'
+    'Fais glisser les cartes, double-clique pour les retourner, clic droit pour les autres coups. Partie › Jouer en ligne invite d’autres joueurs.',
+  'example.title': 'Explorer l’exemple',
+  'example.simple': 'Marvels, simple',
+  'example.simpleText':
+    'Inclus dans Stella, il s’ouvre tout de suite : 10 spécimens, 3 mécènes, le plateau, les jetons, un dé et la règle.',
+  'example.full': 'Marvels, complet',
+  'example.fullText':
+    'Le jeu complet des vidéos, avec tous les composants, les tables et la règle. Téléchargé depuis le site de Stella la première fois (environ 12 Mo), puis il s’ouvre comme tout projet.',
+  'example.downloading': 'Téléchargement de l’exemple complet…',
+  'example.downloadFailed':
+    'Impossible de télécharger l’exemple complet. Vérifie la connexion et réessaie, ou ouvre l’exemple simple.'
 }

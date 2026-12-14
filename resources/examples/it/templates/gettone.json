@@ -1,0 +1,87 @@
+{
+ "name": "gettone",
+ "kind": "token",
+ "width": 24,
+ "height": 24,
+ "bleed": 2,
+ "safeMargin": 2,
+ "shape": "ellipse",
+ "backFromFront": true,
+ "labelField": "tipo",
+ "front": [
+  {
+   "type": "value",
+   "name": "tipo",
+   "value": "Fiorino"
+  },
+  {
+   "type": "value",
+   "name": "tinta",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({tipo}=\"Sigillo\"; \"#FBE7D8\"; \"#6E4F17\")"
+   }
+  },
+  {
+   "type": "text",
+   "name": "valore",
+   "x": 0,
+   "y": 13.2,
+   "w": 24,
+   "h": 7,
+   "text": "1",
+   "font": "Cinzel",
+   "weight": 700,
+   "size": 13,
+   "color": "{tinta}",
+   "align": "center",
+   "valign": "middle"
+  },
+  {
+   "type": "image",
+   "name": "icona",
+   "x": 6.5,
+   "y": 3.8,
+   "w": 11,
+   "h": 10,
+   "src": "icons/two-coins",
+   "fit": "contain",
+   "tint": "{tinta}",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({tipo}=\"Sigillo\"; \"icons/wax-seal\"; \"icons/two-coins\")"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "anello",
+   "shape": "ellipse",
+   "x": 2.6,
+   "y": 2.6,
+   "w": 18.8,
+   "h": 18.8,
+   "fill": null,
+   "stroke": {
+    "color": "{tinta}",
+    "width": 0.35
+   }
+  },
+  {
+   "type": "shape",
+   "name": "disco",
+   "shape": "star",
+   "sides": 36,
+   "innerRatio": 0.95,
+   "x": -1,
+   "y": -1,
+   "w": 26,
+   "h": 26,
+   "fill": "#B68A33",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({tipo}=\"Sigillo\"; \"radial-gradient(#C8483C, #7E1F18)\"; \"radial-gradient(#FBE3A0, #B68A33)\")"
+   }
+  }
+ ],
+ "back": []
+}

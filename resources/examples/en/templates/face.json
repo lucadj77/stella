@@ -1,0 +1,79 @@
+{
+ "name": "face",
+ "kind": "die",
+ "die": "d6",
+ "width": 16,
+ "height": 16,
+ "bleed": 1,
+ "safeMargin": 1,
+ "cornerRadius": 0,
+ "labelField": "family",
+ "front": [
+  {
+   "type": "value",
+   "name": "family",
+   "value": "Sea"
+  },
+  {
+   "type": "value",
+   "name": "color",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({family}=\"Sea\"; \"#24506B\"; IF({family}=\"Fossils\"; \"#6E4B2A\"; IF({family}=\"Flyers\"; \"#7A2E3A\"; IF({family}=\"Land\"; \"#5A3D63\"; IF({family}=\"Flora\"; \"#2F5E3A\"; \"#3A3226\")))))"
+   }
+  },
+  {
+   "type": "value",
+   "name": "icon",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({family}=\"Sea\"; \"icons/jellyfish\"; IF({family}=\"Fossils\"; \"icons/ammonite-fossil\"; IF({family}=\"Flyers\"; \"icons/hummingbird\"; IF({family}=\"Land\"; \"icons/frog\"; IF({family}=\"Flora\"; \"icons/fern\"; IF({family}=\"Lens\"; \"icons/magnifying-glass\"; IF({family}=\"Seal\"; \"icons/wax-seal\"; IF({family}=\"Florin\"; \"icons/two-coins\"; \"icons/crown\"))))))))"
+   }
+  },
+  {
+   "type": "image",
+   "name": "symbol",
+   "x": 3,
+   "y": 3,
+   "w": 10,
+   "h": 10,
+   "src": "{icon}",
+   "fit": "contain",
+   "tint": "#FFF6DC",
+   "source": {
+    "kind": "formula",
+    "expr": "={icon}"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "box",
+   "shape": "rect",
+   "x": 1.2,
+   "y": 1.2,
+   "w": 13.6,
+   "h": 13.6,
+   "radius": 2.2,
+   "fill": "{color}",
+   "stroke": {
+    "color": "gold",
+    "width": 0.35
+   }
+  },
+  {
+   "type": "shape",
+   "name": "card",
+   "shape": "rect",
+   "x": -1,
+   "y": -1,
+   "w": 18,
+   "h": 18,
+   "fill": "radial-gradient(#FCF6E6, #E6D6B4)",
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
+  }
+ ],
+ "back": []
+}

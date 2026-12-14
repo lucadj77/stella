@@ -1,0 +1,830 @@
+{
+ "name": "reperto",
+ "width": 63,
+ "height": 88,
+ "bleed": 3,
+ "safeMargin": 3,
+ "cornerRadius": 3,
+ "front": [
+  {
+   "type": "group",
+   "name": "stelle",
+   "x": 21.5,
+   "y": 82.6,
+   "w": 20,
+   "h": 3.0,
+   "layout": "row",
+   "gap": 0.8,
+   "justify": "center",
+   "alignItems": "center",
+   "repeat": "{rarita}",
+   "children": [
+    {
+     "type": "shape",
+     "name": "stella",
+     "shape": "star",
+     "sides": 5,
+     "innerRatio": 0.45,
+     "x": 0,
+     "y": 0,
+     "w": 2.7,
+     "h": 2.7,
+     "fill": "linear-gradient(180deg, #F2D584, #A57A27)",
+     "stroke": {
+      "color": "#6E5420",
+      "width": 0.15
+     }
+    }
+   ]
+  },
+  {
+   "type": "value",
+   "name": "famiglia",
+   "value": "Mare"
+  },
+  {
+   "type": "value",
+   "name": "rarita",
+   "value": "1"
+  },
+  {
+   "type": "value",
+   "name": "punti",
+   "value": "3"
+  },
+  {
+   "type": "value",
+   "name": "colore",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({famiglia}=\"Mare\"; \"#24506B\"; IF({famiglia}=\"Fossili\"; \"#6E4B2A\"; IF({famiglia}=\"Volatili\"; \"#7A2E3A\"; IF({famiglia}=\"Terra\"; \"#5A3D63\"; IF({famiglia}=\"Flora\"; \"#2F5E3A\"; \"#3A3226\")))))"
+   }
+  },
+  {
+   "type": "value",
+   "name": "costo",
+   "source": {
+    "kind": "formula",
+    "expr": "={rarita}+1"
+   }
+  },
+  {
+   "type": "value",
+   "name": "icona",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({famiglia}=\"Mare\"; \"icons/jellyfish\"; IF({famiglia}=\"Fossili\"; \"icons/ammonite-fossil\"; IF({famiglia}=\"Volatili\"; \"icons/hummingbird\"; IF({famiglia}=\"Terra\"; \"icons/frog\"; IF({famiglia}=\"Flora\"; \"icons/fern\"; IF({famiglia}=\"Lente\"; \"icons/magnifying-glass\"; IF({famiglia}=\"Sigillo\"; \"icons/wax-seal\"; IF({famiglia}=\"Fiorino\"; \"icons/two-coins\"; \"icons/crown\"))))))))"
+   }
+  },
+  {
+   "type": "text",
+   "name": "numero",
+   "x": 6.2,
+   "y": 80.4,
+   "w": 20,
+   "h": 2.6,
+   "text": "N. 001",
+   "font": "EB Garamond",
+   "size": 5,
+   "color": "#5E4E3A",
+   "valign": "middle",
+   "wrap": false
+  },
+  {
+   "type": "text",
+   "name": "effetto",
+   "x": 7,
+   "y": 69.8,
+   "w": 49,
+   "h": 10.2,
+   "text": "Effetto",
+   "font": "EB Garamond",
+   "size": 7.6,
+   "lineHeight": 1.15,
+   "color": "#2B2118",
+   "align": "center",
+   "valign": "middle",
+   "fit": "shrink",
+   "balance": true
+  },
+  {
+   "type": "shape",
+   "name": "filetto centrale",
+   "shape": "line",
+   "x": 20,
+   "y": 69.2,
+   "w": 23,
+   "h": 1,
+   "stroke": {
+    "color": "oro",
+    "width": 0.3
+   }
+  },
+  {
+   "type": "shape",
+   "name": "rombo",
+   "shape": "polygon",
+   "sides": 4,
+   "x": 30.2,
+   "y": 68.4,
+   "w": 2.6,
+   "h": 1.6,
+   "fill": "oro"
+  },
+  {
+   "type": "text",
+   "name": "latino",
+   "x": 6,
+   "y": 63.6,
+   "w": 51,
+   "h": 4.4,
+   "text": "Nomen latinum",
+   "font": "EB Garamond",
+   "italic": true,
+   "size": 7.4,
+   "color": "#6B5A45",
+   "align": "center",
+   "valign": "middle",
+   "fit": "shrink"
+  },
+  {
+   "type": "text",
+   "name": "nome",
+   "x": 6,
+   "y": 56.6,
+   "w": 51,
+   "h": 7.4,
+   "text": "Nome",
+   "font": "Cormorant Garamond",
+   "weight": 700,
+   "size": 15,
+   "color": "{colore}",
+   "align": "center",
+   "valign": "middle",
+   "fit": "shrink",
+   "letterSpacing": 10
+  },
+  {
+   "type": "group",
+   "name": "medaglione",
+   "children": [
+    {
+     "type": "text",
+     "name": "valore",
+     "x": 46,
+     "y": 47.1,
+     "w": 11,
+     "h": 11,
+     "text": "{punti}",
+     "font": "Cinzel",
+     "weight": 700,
+     "size": 14,
+     "color": "{colore}",
+     "align": "center",
+     "valign": "middle",
+     "source": {
+      "kind": "fixed"
+     },
+     "stroke": {
+      "color": "#FBF3DA",
+      "width": 0.35
+     }
+    },
+    {
+     "type": "shape",
+     "name": "disco interno",
+     "shape": "ellipse",
+     "x": 47.2,
+     "y": 48.3,
+     "w": 8.6,
+     "h": 8.6,
+     "fill": "radial-gradient(#FFF4D0, #E8C778)",
+     "stroke": {
+      "color": "#8C6A26",
+      "width": 0.2
+     }
+    },
+    {
+     "type": "shape",
+     "name": "disco",
+     "shape": "star",
+     "sides": 16,
+     "innerRatio": 0.88,
+     "x": 45.5,
+     "y": 46.6,
+     "w": 12,
+     "h": 12,
+     "fill": "linear-gradient(160deg, #F6DC8E, #A57A27 60%, #7A5718)",
+     "shadow": {
+      "color": "#00000066",
+      "blur": 0.8,
+      "dx": 0.3,
+      "dy": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "cornice oro",
+   "shape": "rect",
+   "x": 6,
+   "y": 12.5,
+   "w": 51,
+   "h": 41.5,
+   "radius": 1.2,
+   "fill": null,
+   "stroke": {
+    "color": "oro",
+    "width": 0.6
+   }
+  },
+  {
+   "type": "shape",
+   "name": "vignetta",
+   "shape": "rect",
+   "x": 6,
+   "y": 12.5,
+   "w": 51,
+   "h": 41.5,
+   "radius": 1.2,
+   "fill": "radial-gradient(#00000000 55%, #3B2A1455)",
+   "blend": "multiply"
+  },
+  {
+   "type": "group",
+   "name": "finestra",
+   "clip": true,
+   "children": [
+    {
+     "type": "image",
+     "name": "illustrazione",
+     "x": 6,
+     "y": 12.5,
+     "w": 51,
+     "h": 41.5,
+     "src": "illustrazioni/medusa-dorata",
+     "fit": "cover",
+     "saturation": 1.05
+    },
+    {
+     "type": "shape",
+     "name": "maschera",
+     "shape": "rect",
+     "x": 6,
+     "y": 12.5,
+     "w": 51,
+     "h": 41.5,
+     "radius": 1.2,
+     "fill": "#FFFFFF"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "ombra finestra",
+   "shape": "rect",
+   "x": 6,
+   "y": 12.5,
+   "w": 51,
+   "h": 41.5,
+   "radius": 1.2,
+   "fill": "#E9DCC0",
+   "shadow": {
+    "color": "#3B2A1466",
+    "blur": 1.2,
+    "dx": 0,
+    "dy": 0.6
+   }
+  },
+  {
+   "type": "text",
+   "name": "prezzo",
+   "x": 36,
+   "y": 5.6,
+   "w": 19.2,
+   "h": 5.3,
+   "text": "{costo} {fiorino}",
+   "font": "Cinzel",
+   "weight": 700,
+   "size": 8.5,
+   "color": "#F7EBCB",
+   "align": "right",
+   "valign": "middle",
+   "source": {
+    "kind": "fixed"
+   },
+   "wrap": false
+  },
+  {
+   "type": "image",
+   "name": "simbolo",
+   "x": 8.2,
+   "y": 6.15,
+   "w": 4.2,
+   "h": 4.2,
+   "src": "{icona}",
+   "fit": "contain",
+   "tint": "#F7EBCB",
+   "source": {
+    "kind": "formula",
+    "expr": "={icona}"
+   }
+  },
+  {
+   "type": "text",
+   "name": "etichetta",
+   "x": 13,
+   "y": 5.6,
+   "w": 28,
+   "h": 5.3,
+   "text": "{famiglia}",
+   "font": "Cormorant Garamond",
+   "weight": 700,
+   "size": 8.5,
+   "color": "#F7EBCB",
+   "align": "left",
+   "valign": "middle",
+   "letterSpacing": 120,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {}
+  },
+  {
+   "type": "shape",
+   "name": "fascia",
+   "shape": "rect",
+   "x": 6,
+   "y": 5.2,
+   "w": 51,
+   "h": 6.1,
+   "radius": 1,
+   "fill": "{colore}",
+   "stroke": {
+    "color": "oro",
+    "width": 0.35
+   }
+  },
+  {
+   "type": "group",
+   "name": "fregio nw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "punta nw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 1.7999999999999998,
+     "y": 1.7999999999999998,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "tondo nw",
+     "shape": "ellipse",
+     "x": 1.9,
+     "y": 1.9,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "fregio ne",
+   "children": [
+    {
+     "type": "shape",
+     "name": "punta ne",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 58.0,
+     "y": 1.7999999999999998,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "tondo ne",
+     "shape": "ellipse",
+     "x": 58.1,
+     "y": 1.9,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "fregio sw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "punta sw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 1.7999999999999998,
+     "y": 83.0,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "tondo sw",
+     "shape": "ellipse",
+     "x": 1.9,
+     "y": 83.1,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "fregio se",
+   "children": [
+    {
+     "type": "shape",
+     "name": "punta se",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 58.0,
+     "y": 83.0,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "tondo se",
+     "shape": "ellipse",
+     "x": 58.1,
+     "y": 83.1,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "targhetta stelle",
+   "shape": "rect",
+   "x": 22,
+   "y": 82.5,
+   "w": 19,
+   "h": 3.2,
+   "fill": "paper",
+   "radius": 1.6,
+   "stroke": {
+    "color": "oro",
+    "width": 0.3
+   }
+  },
+  {
+   "type": "shape",
+   "name": "filetto sottile",
+   "shape": "rect",
+   "x": 4.3,
+   "y": 4.3,
+   "w": 54.4,
+   "h": 79.4,
+   "radius": 0.8,
+   "fill": null,
+   "stroke": {
+    "color": "oro",
+    "width": 0.12
+   }
+  },
+  {
+   "type": "shape",
+   "name": "filetto",
+   "shape": "rect",
+   "x": 3.4,
+   "y": 3.4,
+   "w": 56.2,
+   "h": 81.2,
+   "radius": 1.4,
+   "fill": null,
+   "stroke": {
+    "color": "oro",
+    "width": 0.35
+   }
+  },
+  {
+   "type": "shape",
+   "name": "bordo",
+   "shape": "rect",
+   "x": 1.6,
+   "y": 1.6,
+   "w": 59.8,
+   "h": 84.8,
+   "radius": 2.4,
+   "fill": null,
+   "stroke": {
+    "color": "{colore}",
+    "width": 1.1
+   }
+  },
+  {
+   "type": "shape",
+   "name": "carta",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 69,
+   "h": 94,
+   "fill": "radial-gradient(#FCF6E6, #E6D6B4)",
+   "locked": true
+  }
+ ],
+ "back": [
+  {
+   "type": "text",
+   "name": "sottotitolo",
+   "x": 8,
+   "y": 60,
+   "w": 47,
+   "h": 6,
+   "text": "{set.name}",
+   "font": "Cormorant Garamond",
+   "weight": 600,
+   "italic": false,
+   "size": 10,
+   "color": "#E9CB78",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 200,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "text",
+   "name": "titolo",
+   "x": 4,
+   "y": 50,
+   "w": 55,
+   "h": 10,
+   "text": "Meraviglie",
+   "font": "Cinzel",
+   "weight": 700,
+   "size": 13.5,
+   "color": "#F2DFA6",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 60,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   },
+   "shadow": {
+    "color": "#00000088",
+    "blur": 0.6,
+    "dx": 0,
+    "dy": 0.4
+   },
+   "texts": {
+    "en": "Marvels"
+   }
+  },
+  {
+   "type": "image",
+   "name": "emblema",
+   "x": 24.5,
+   "y": 25.5,
+   "w": 14,
+   "h": 14,
+   "src": "icons/magnifying-glass",
+   "fit": "contain",
+   "tint": "#2A3B47",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "rosa interna",
+   "shape": "ellipse",
+   "x": 21.5,
+   "y": 22.5,
+   "w": 20,
+   "h": 20,
+   "fill": "radial-gradient(#FFF1C8, #D9B460)",
+   "stroke": {
+    "color": "#7A5718",
+    "width": 0.3
+   },
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "rosa",
+   "shape": "star",
+   "sides": 24,
+   "innerRatio": 0.8,
+   "x": 16.5,
+   "y": 17.5,
+   "w": 30,
+   "h": 30,
+   "fill": "linear-gradient(160deg, #F6DC8E, #A57A27 60%, #7A5718)",
+   "shadow": {
+    "color": "#00000088",
+    "blur": 1.2,
+    "dx": 0,
+    "dy": 0.6
+   },
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "raggiera",
+   "shape": "star",
+   "sides": 8,
+   "innerRatio": 0.25,
+   "x": 6.5,
+   "y": 7.5,
+   "w": 50,
+   "h": 50,
+   "fill": "radial-gradient(#E9CB7855, #E9CB7800 70%)",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "group",
+   "name": "retro fregio nw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "retro fregio punta nw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 3.288,
+     "y": 3.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "retro fregio tondo nw",
+     "shape": "ellipse",
+     "x": 3.4,
+     "y": 3.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "retro fregio ne",
+   "children": [
+    {
+     "type": "shape",
+     "name": "retro fregio punta ne",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 56.288,
+     "y": 3.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "retro fregio tondo ne",
+     "shape": "ellipse",
+     "x": 56.4,
+     "y": 3.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "retro fregio sw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "retro fregio punta sw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 3.288,
+     "y": 81.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "retro fregio tondo sw",
+     "shape": "ellipse",
+     "x": 3.4,
+     "y": 81.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "retro fregio se",
+   "children": [
+    {
+     "type": "shape",
+     "name": "retro fregio punta se",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 56.288,
+     "y": 81.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "retro fregio tondo se",
+     "shape": "ellipse",
+     "x": 56.4,
+     "y": 81.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "retro filetto sottile",
+   "shape": "rect",
+   "x": 6,
+   "y": 6,
+   "w": 51,
+   "h": 76,
+   "radius": 0.8,
+   "fill": null,
+   "stroke": {
+    "color": "oro",
+    "width": 0.15
+   }
+  },
+  {
+   "type": "shape",
+   "name": "retro filetto",
+   "shape": "rect",
+   "x": 5,
+   "y": 5,
+   "w": 53,
+   "h": 78,
+   "radius": 1.4,
+   "fill": null,
+   "stroke": {
+    "color": "oro",
+    "width": 0.4
+   }
+  },
+  {
+   "type": "shape",
+   "name": "retro fondo",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 69,
+   "h": 94,
+   "fill": "radial-gradient(#2E4352, #131C23)",
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
+  }
+ ],
+ "labelField": "nome"
+}

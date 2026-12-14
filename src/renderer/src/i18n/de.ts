@@ -2766,7 +2766,7 @@ export const de: Record<MessageKey, string> = {
   'welcome.scratchText': 'Ein leeres Projekt: Stella zeigt dir jedes Mal den nächsten Schritt.',
   'welcome.example': 'Das Beispiel erkunden',
   'welcome.exampleText':
-    'Ein kleines Spiel mit Figuren, Gegenständen und einem Markt, zum Ansehen und Ändern. Es ist das Projekt aus dem Handbuch und den Videos.',
+    'Wunder, ein kleines Spiel über Wunderkammern, zum Ansehen und Ändern. Es ist das Projekt der Videos, in einer einfachen oder einer vollständigen Fassung.',
   'welcome.step1': 'Eine Vorlage zeichnen.',
   'welcome.step1Text':
     'Das Layout einer Komponente: Texte, Bilder und Formen, Vorder- und Rückseite.',
@@ -2857,7 +2857,7 @@ export const de: Record<MessageKey, string> = {
   'nandeck.note.htmlTags': 'Nicht umgewandelte HTML-Tags: {tags}',
   'start.example': 'Beispielprojekt öffnen',
   'tip.example':
-    'Das Projekt aus dem Handbuch und den Videos, beim ersten Mal nach Documents/Stella/Example kopiert',
+    'Wunder, das Projekt der Videos: die einfache Fassung ist in Stella, die vollständige wird von der Website geladen. Beide werden beim ersten Mal nach Dokumente/Stella kopiert',
   'start.recent': 'Zuletzt geöffnete Projekte',
   'start.missing': 'Ordner nicht gefunden',
   'start.remove': 'Aus der Liste entfernen (der Ordner wird nicht gelöscht)',
@@ -6842,5 +6842,15 @@ export const de: Record<MessageKey, string> = {
     'Klicke auf Zurück zum Spielen: Die Partie beginnt mit dem Tisch, wie du ihn vorbereitet hast.',
   'path.play.move.title': 'Spiel',
   'path.play.move.text':
-    'Zieh die Karten, doppelklicke zum Umdrehen, Rechtsklick für die anderen Züge. Partie › Online spielen lädt andere ein.'
+    'Zieh die Karten, doppelklicke zum Umdrehen, Rechtsklick für die anderen Züge. Partie › Online spielen lädt andere ein.',
+  'example.title': 'Das Beispiel ansehen',
+  'example.simple': 'Marvels, einfach',
+  'example.simpleText':
+    'In Stella enthalten, öffnet sich sofort: 10 Fundstücke, 3 Mäzene, der Spielplan, die Marker, ein Würfel und die Regeln.',
+  'example.full': 'Marvels, vollständig',
+  'example.fullText':
+    'Das ganze Spiel der Videos, mit allen Komponenten, den Spieltischen und den Regeln. Wird beim ersten Mal von der Stella-Website geladen (etwa 12 MB) und öffnet sich dann wie jedes Projekt.',
+  'example.downloading': 'Das vollständige Beispiel wird geladen…',
+  'example.downloadFailed':
+    'Das vollständige Beispiel konnte nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal, oder öffne das einfache.'
 }

@@ -12,9 +12,12 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Guided paths.** Eight small real jobs, done one step at a time in your own project: what changes from card to card, your first component, a different image on each card, icons in the text, a test PDF, Tabletop Simulator, the rulebook with a card inside, a test game. They are in the Overview, under What do you want to do now?, and in the search. A bubble points at the button to use, the path opens the right screen and moves on by itself when you do what it asks; nothing is locked.
 
+- **A new example: Marvels.** Explore the example now offers the game of the new videos in two versions: Marvels, simple, included in Stella (10 specimens, 3 patrons, the board, the tokens, a die and the rules), and Marvels, complete, downloaded from the site the first time (about 12 MB). It replaces the old example with characters, items and a market.
+
 #### Fixed
 
 - The window of an icon, text or color opened from Styles and variables is no longer hidden behind the panel.
+- In the web version the fonts of a project in WOFF2 files named like Google Fonts downloads (eb-garamond-latin-400-normal.woff2) get their full family name, so texts no longer report them as missing.
 
 ### Italiano
 
@@ -22,9 +25,12 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Percorsi guidati.** Otto piccoli lavori veri, fatti un passo alla volta nel tuo progetto: cosa cambia da una carta all'altra, il primo componente, un'immagine diversa per ogni carta, icone nel testo, un PDF di prova, Tabletop Simulator, il regolamento con una carta dentro, una partita di prova. Sono nella Panoramica, sotto Che cosa vuoi fare adesso?, e nella ricerca. Una nuvoletta indica il tasto da usare, il percorso apre la schermata giusta e va avanti da solo quando fai quello che chiede; niente è bloccato.
 
+- **Un esempio nuovo: Meraviglie.** Esplora l'esempio ora propone il gioco dei nuovi video in due versioni: Meraviglie semplice, incluso in Stella (10 reperti, 3 mecenati, il tabellone, i gettoni, un dado e il regolamento), e Meraviglie completo, scaricato dal sito la prima volta (circa 12 MB). Prende il posto del vecchio esempio con personaggi, oggetti e mercato.
+
 #### Corretto
 
 - La finestra di un'icona, un testo o un colore aperta da Stili e variabili non resta più nascosta dietro il pannello.
+- Nella versione web i font di un progetto in file WOFF2 con i nomi dei download di Google Fonts (eb-garamond-latin-400-normal.woff2) prendono il nome intero della famiglia, e i testi non li segnalano più come mancanti.
 
 ## 1.18.0-beta.4
 

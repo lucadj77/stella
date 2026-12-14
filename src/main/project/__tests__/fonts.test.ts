@@ -32,6 +32,19 @@ describe('fontInfo', () => {
 })
 
 describe('infoFromPath', () => {
+  it('reads the whole family from the Fontsource names', () => {
+    expect(infoFromPath('fonts/eb-garamond-latin-600-italic.woff2')).toEqual({
+      family: 'Eb Garamond',
+      weight: '600',
+      style: 'italic'
+    })
+    expect(infoFromPath('fonts/cinzel-latin-700-normal.woff2')).toEqual({
+      family: 'Cinzel',
+      weight: '700',
+      style: 'normal'
+    })
+  })
+
   it('uses the folder as family', () => {
     expect(infoFromPath('fonts/Open Sans/OpenSans-BoldItalic.ttf')).toEqual({
       family: 'Open Sans',

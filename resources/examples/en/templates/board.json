@@ -1,0 +1,440 @@
+{
+ "name": "board",
+ "kind": "board",
+ "width": 420,
+ "height": 297,
+ "bleed": 3,
+ "safeMargin": 5,
+ "cornerRadius": 0,
+ "front": [
+  {
+   "type": "text",
+   "name": "die note",
+   "x": 131.0,
+   "y": 203,
+   "w": 218.0,
+   "h": 30,
+   "text": "**Expedition die.** The first player rolls it at the start of the round: specimens of the rolled family cost 1 {florin} less. On {lens} each player may swap a market card with the top card of the deck.",
+   "font": "EB Garamond",
+   "size": 14,
+   "color": "#2B2118",
+   "valign": "middle",
+   "fit": "shrink",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "it": "**Dado della spedizione.** Il primo giocatore lo tira all’inizio del giro: i reperti della famiglia uscita costano 1 {florin} in meno. Con {lens} ognuno può scambiare una carta del mercato con la prima del mazzo."
+   }
+  },
+  {
+   "type": "image",
+   "name": "compass",
+   "x": 87.00000000000001,
+   "y": 199,
+   "w": 34,
+   "h": 34,
+   "src": "icons/compass",
+   "fit": "contain",
+   "tint": "#7A5718",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "die disc",
+   "shape": "ellipse",
+   "x": 81.00000000000001,
+   "y": 193,
+   "w": 46,
+   "h": 46,
+   "fill": "radial-gradient(#FFF6DC, #EAD8AE)",
+   "stroke": {
+    "color": "gold",
+    "width": 0.8
+   },
+   "shadow": {
+    "color": "#3B2A1444",
+    "blur": 1.5,
+    "dx": 0,
+    "dy": 0.8
+   }
+  },
+  {
+   "type": "text",
+   "name": "market labels",
+   "x": 75.0,
+   "y": 188,
+   "w": 270,
+   "h": 6,
+   "text": "Market · take a specimen and pay its price · then reveal the top card of the deck",
+   "font": "EB Garamond",
+   "italic": true,
+   "size": 13,
+   "color": "#6B5A45",
+   "align": "center",
+   "valign": "middle",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "it": "Mercato · prendi un reperto e paga il suo prezzo · poi scopri la prima carta del mazzo"
+   }
+  },
+  {
+   "type": "grid",
+   "name": "market",
+   "x": 75.0,
+   "y": 98,
+   "w": 270,
+   "h": 88,
+   "rows": 1,
+   "columns": 4,
+   "cellSize": {
+    "w": 63,
+    "h": 88
+   },
+   "gap": 6,
+   "radius": 3,
+   "fill": "#FFFFFF55",
+   "stroke": {
+    "color": "#9C7426",
+    "width": 0.5,
+    "dash": "dashed"
+   },
+   "groups": [
+    {
+     "type": "group",
+     "name": "slot",
+     "children": [
+      {
+       "type": "text",
+       "name": "slot number",
+       "x": 75.0,
+       "y": 134,
+       "w": 63,
+       "h": 16,
+       "text": "=CELLNUMBER(\"up\"; \"rows\"; \"straight\"; \"all\"; 1)",
+       "font": "Cinzel",
+       "weight": 700,
+       "size": 30,
+       "color": "#B08D3C55",
+       "align": "center",
+       "valign": "middle",
+       "source": {
+        "kind": "formula",
+        "expr": "=CELLNUMBER(\"up\"; \"rows\"; \"straight\"; \"all\"; 1)"
+       }
+      }
+     ]
+    }
+   ],
+   "content": "slot"
+  },
+  {
+   "type": "text",
+   "name": "subtitle",
+   "x": 61.000000000000014,
+   "y": 80,
+   "w": 298.0,
+   "h": 9,
+   "text": "The exhibition of the cabinet of curiosities",
+   "font": "Cormorant Garamond",
+   "weight": 600,
+   "size": 17,
+   "color": "#6B5A45",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 40,
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "it": "La mostra del gabinetto delle meraviglie"
+   }
+  },
+  {
+   "type": "text",
+   "name": "title",
+   "x": 61.000000000000014,
+   "y": 60,
+   "w": 298.0,
+   "h": 22,
+   "text": "Marvels",
+   "font": "Cinzel",
+   "weight": 700,
+   "size": 46,
+   "color": "#24506B",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 80,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "it": "Meraviglie"
+   },
+   "stroke": {
+    "color": "#FBF3DA",
+    "width": 0.5
+   },
+   "shadow": {
+    "color": "#3B2A1455",
+    "blur": 0.8,
+    "dx": 0,
+    "dy": 0.6
+   }
+  },
+  {
+   "type": "grid",
+   "name": "track",
+   "x": 33.80000000000001,
+   "y": 26.700000000000003,
+   "w": 352.4,
+   "h": 243.6,
+   "rows": 9,
+   "columns": 13,
+   "cellSize": {
+    "w": 26,
+    "h": 26
+   },
+   "gap": 1.2,
+   "radius": 2,
+   "fill": "#F7EED8",
+   "stroke": {
+    "color": "#9C7426",
+    "width": 0.4
+   },
+   "groups": [
+    {
+     "type": "group",
+     "name": "space",
+     "children": [
+      {
+       "type": "text",
+       "name": "score",
+       "x": 33.80000000000001,
+       "y": 26.700000000000003,
+       "w": 26,
+       "h": 26,
+       "text": "0",
+       "font": "Cinzel",
+       "weight": 700,
+       "size": 15,
+       "color": "#4A3B28",
+       "align": "center",
+       "valign": "middle",
+       "source": {
+        "kind": "formula",
+        "expr": "=CELLNUMBER(\"up\"; \"rows\"; \"path\"; \"visible\"; 0)"
+       }
+      }
+     ]
+    }
+   ],
+   "content": "space",
+   "cellRules": [
+    {
+     "when": "=AND({cell.row} > 1; {cell.row} < 9; {cell.column} > 1; {cell.column} < 13)",
+     "hidden": true
+    },
+    {
+     "when": "=MOD({score}; 5) = 0",
+     "fill": "linear-gradient(160deg, #F6DC8E, #C99A3E)"
+    },
+    {
+     "when": "={score} = 0",
+     "fill": "linear-gradient(160deg, #F6DC8E, #A57A27)"
+    }
+   ],
+   "snap": {
+    "tags": "",
+    "rotated": false,
+    "angle": null
+   }
+  },
+  {
+   "type": "image",
+   "name": "background plate",
+   "x": 61.000000000000014,
+   "y": 53.900000000000006,
+   "w": 298.0,
+   "h": 189.2,
+   "src": "plates/haeckel-discomedusae",
+   "fit": "cover",
+   "opacity": 0.12,
+   "blend": "multiply",
+   "grayscale": true,
+   "fade": {
+    "kind": "radial",
+    "angle": 0,
+    "from": 1,
+    "to": 0,
+    "start": 0.3,
+    "end": 1
+   },
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "group",
+   "name": "frame nw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "frame point nw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 4.576,
+     "y": 4.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "frame round nw",
+     "shape": "ellipse",
+     "x": 4.8,
+     "y": 4.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "frame ne",
+   "children": [
+    {
+     "type": "shape",
+     "name": "frame point ne",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 408.576,
+     "y": 4.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "frame round ne",
+     "shape": "ellipse",
+     "x": 408.8,
+     "y": 4.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "frame sw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "frame point sw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 4.576,
+     "y": 285.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "frame round sw",
+     "shape": "ellipse",
+     "x": 4.8,
+     "y": 285.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "frame se",
+   "children": [
+    {
+     "type": "shape",
+     "name": "frame point se",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 408.576,
+     "y": 285.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "frame round se",
+     "shape": "ellipse",
+     "x": 408.8,
+     "y": 285.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "thin frame",
+   "shape": "rect",
+   "x": 10,
+   "y": 10,
+   "w": 400,
+   "h": 277,
+   "radius": 1,
+   "fill": null,
+   "stroke": {
+    "color": "gold",
+    "width": 0.3
+   }
+  },
+  {
+   "type": "shape",
+   "name": "frame rule",
+   "shape": "rect",
+   "x": 8,
+   "y": 8,
+   "w": 404,
+   "h": 281,
+   "radius": 1.6,
+   "fill": null,
+   "stroke": {
+    "color": "gold",
+    "width": 0.8
+   }
+  },
+  {
+   "type": "shape",
+   "name": "card",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 426,
+   "h": 303,
+   "fill": "radial-gradient(#FCF6E6, #E6D6B4)",
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
+  }
+ ],
+ "back": []
+}

@@ -2673,7 +2673,7 @@ export const en = {
   'welcome.scratchText': 'An empty project: Stella shows you the next step each time.',
   'welcome.example': 'Explore the example',
   'welcome.exampleText':
-    'A small game with characters, items and a market, ready to look at and change. It is the project of the guide and the videos.',
+    'Marvels, a small game about cabinets of curiosities, ready to look at and change. It is the project of the videos, in a simple version or a complete one.',
   'welcome.step1': 'Draw a template.',
   'welcome.step1Text': 'The layout of a component: texts, images and shapes, front and back.',
   'welcome.step2': 'Fill a set.',
@@ -2762,7 +2762,7 @@ export const en = {
   'nandeck.note.htmlTags': 'HTML tags not converted: {tags}',
   'start.example': 'Open the example project',
   'tip.example':
-    'The project of the guide and the videos, copied into Documents/Stella/Example the first time',
+    'Marvels, the project of the videos: the simple version is in Stella, the complete one is downloaded from the site. Both are copied into Documents/Stella the first time',
   'start.recent': 'Recent projects',
   'start.missing': 'Folder not found',
   'start.remove': 'Remove from the list (the folder is not deleted)',
@@ -6669,7 +6669,17 @@ export const en = {
     'Click Back to playing: the game starts with the table as you prepared it.',
   'path.play.move.title': 'Play',
   'path.play.move.text':
-    'Drag the cards, double-click to flip them, right-click for the other moves. Game › Play online invites others.'
+    'Drag the cards, double-click to flip them, right-click for the other moves. Game › Play online invites others.',
+  'example.title': 'Explore the example',
+  'example.simple': 'Marvels, simple',
+  'example.simpleText':
+    'Included in Stella, it opens at once: 10 specimens, 3 patrons, the board, the tokens, a die and the rules.',
+  'example.full': 'Marvels, complete',
+  'example.fullText':
+    'The whole game of the videos, with every component, the tables and the rules. Downloaded from the Stella site the first time (about 12 MB), then it opens like any project.',
+  'example.downloading': 'Downloading the complete example…',
+  'example.downloadFailed':
+    'The complete example could not be downloaded. Check the connection and try again, or open the simple one.'
 }
 
 export type MessageKey = keyof typeof en

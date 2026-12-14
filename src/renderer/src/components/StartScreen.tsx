@@ -82,9 +82,9 @@ export default function StartScreen({
 
   /** Primo avvio, o nessun progetto recente: la schermata spiega da dove si comincia */
   const firstRun = recent !== null && recent.length === 0
-  const openExample = (): void => {
-    window.api.prepareExampleProject(lang).then(onOpen, (e) => console.error(e))
-  }
+  // l'esempio: prima si sceglie fra quello semplice e quello completo (ExampleChoiceDialog)
+  const [exampleChoice, setExampleChoice] = useState(false)
+  const openExample = (): void => setExampleChoice(true)
 
   // una cartella di progetto trascinata qui si apre; quella di un progetto Tabletop Creator si
   // propone di importarla. Le cartelle si leggono durante l'evento: dopo non si può più.
@@ -297,6 +297,15 @@ export default function StartScreen({
         <WhatsNewDialog version={version} onClose={() => setWhatsNew(false)} />
       )}
       {desktop && <DesktopFeaturesDialog onClose={() => setDesktop(false)} />}
+      {exampleChoice && (
+        <ExampleChoiceDialog
+          onOpen={(folder) => {
+            setExampleChoice(false)
+            onOpen(folder)
+          }}
+          onClose={() => setExampleChoice(false)}
+        />
+      )}
       {importChoice && (
         <ImportChoiceDialog
           onChoose={(kind) => {
@@ -327,6 +336,50 @@ export default function StartScreen({
         />
       )}
     </div>
+  )
+}
+
+/**
+ * L'esempio Meraviglie in due versioni: quella semplice è nell'app e si apre subito, quella
+ * completa si scarica dal sito la prima volta (src/shared/example.ts)
+ */
+function ExampleChoiceDialog({
+  onOpen,
+  onClose
+}: {
+  onOpen(folder: string): void
+  onClose(): void
+}): React.JSX.Element {
+  const { t, lang } = useI18n()
+  const [busy, setBusy] = useState<'simple' | 'full' | null>(null)
+  const [error, setError] = useState<Message | null>(null)
+  const choose = (kind: 'simple' | 'full'): void => {
+    setBusy(kind)
+    setError(null)
+    window.api.prepareExampleProject(lang, kind).then(onOpen, (e) => {
+      setBusy(null)
+      setError(messageFromError(e))
+    })
+  }
+  return (
+    <Dialog title={t('example.title')} onClose={onClose}>
+      <div className="import-choices">
+        <button className="welcome-choice" disabled={!!busy} onClick={() => choose('simple')}>
+          <span className="welcome-choice-title">{t('example.simple')}</span>
+          <span className="welcome-choice-text">{t('example.simpleText')}</span>
+        </button>
+        <button className="welcome-choice" disabled={!!busy} onClick={() => choose('full')}>
+          <span className="welcome-choice-title">{t('example.full')}</span>
+          <span className="welcome-choice-text">
+            {busy === 'full' ? t('example.downloading') : t('example.fullText')}
+          </span>
+        </button>
+      </div>
+      {error && <p className="field-error">{t(error)}</p>}
+      <div className="dialog-buttons">
+        <button onClick={onClose}>{t('format.cancel')}</button>
+      </div>
+    </Dialog>
   )
 }
 

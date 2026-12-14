@@ -2728,7 +2728,7 @@ export const es: Record<MessageKey, string> = {
   'welcome.scratchText': 'Un proyecto vacío: Stella te muestra el siguiente paso en cada momento.',
   'welcome.example': 'Explorar el ejemplo',
   'welcome.exampleText':
-    'Un pequeño juego con personajes, objetos y un mercado, listo para mirar y modificar. Es el proyecto de la guía y de los vídeos.',
+    'Maravillas, un pequeño juego sobre gabinetes de curiosidades, para mirar y modificar. Es el proyecto de los vídeos, en versión sencilla o completa.',
   'welcome.step1': 'Dibuja una plantilla.',
   'welcome.step1Text': 'El diseño de un componente: textos, imágenes y formas, anverso y reverso.',
   'welcome.step2': 'Rellena un set.',
@@ -2818,7 +2818,7 @@ export const es: Record<MessageKey, string> = {
   'nandeck.note.htmlTags': 'Etiquetas HTML no convertidas: {tags}',
   'start.example': 'Abrir el proyecto de ejemplo',
   'tip.example':
-    'El proyecto de la guía y de los vídeos, copiado en Documentos/Stella/Example la primera vez',
+    'Maravillas, el proyecto de los vídeos: la versión sencilla está en Stella, la completa se descarga del sitio. Las dos se copian en Documentos/Stella la primera vez',
   'start.recent': 'Proyectos recientes',
   'start.missing': 'Carpeta no encontrada',
   'start.remove': 'Quitar de la lista (la carpeta no se elimina)',
@@ -6784,5 +6784,15 @@ export const es: Record<MessageKey, string> = {
     'Haz clic en Volver a jugar: la partida empieza con la mesa tal como la preparaste.',
   'path.play.move.title': 'Juega',
   'path.play.move.text':
-    'Arrastra las cartas, doble clic para girarlas, clic derecho para los demás movimientos. Partida › Jugar en red invita a otros.'
+    'Arrastra las cartas, doble clic para girarlas, clic derecho para los demás movimientos. Partida › Jugar en red invita a otros.',
+  'example.title': 'Explorar el ejemplo',
+  'example.simple': 'Marvels, sencillo',
+  'example.simpleText':
+    'Incluido en Stella, se abre enseguida: 10 especímenes, 3 mecenas, el tablero, las fichas, un dado y el reglamento.',
+  'example.full': 'Marvels, completo',
+  'example.fullText':
+    'El juego completo de los vídeos, con todos los componentes, las mesas y el reglamento. Se descarga del sitio de Stella la primera vez (unos 12 MB) y luego se abre como cualquier proyecto.',
+  'example.downloading': 'Descargando el ejemplo completo…',
+  'example.downloadFailed':
+    'No se pudo descargar el ejemplo completo. Comprueba la conexión e inténtalo de nuevo, o abre el sencillo.'
 }

@@ -47,15 +47,15 @@ try {
   }, project)
   await win.getByText('Open project…').click()
   // il progetto si apre sulla Panoramica: la scheda del componente porta alle sue carte
-  const tile = win.locator('.home-chip', { hasText: 'Characters' })
+  const tile = win.locator('.home-chip[title="Specimens"]')
   await tile.waitFor({ timeout: 30000 })
   check((await win.locator('.area-tabs button').count()) === 4, 'the top bar shows the 4 areas')
   await tile.click()
   await win.locator('.card-cell svg').first().waitFor({ timeout: 30000 })
-  check((await win.locator('.card-cell').count()) === 6, 'the grid shows the 6 characters')
+  check((await win.locator('.card-cell').count()) === 10, 'the grid shows the 10 specimens')
 
   step('change the name of the first card in the form')
-  const name = win.locator('.card-form textarea, .card-form input[type=text]').nth(1)
+  const name = win.locator('.card-form textarea, .card-form input[type=text]').nth(0)
   await win.locator('.card-cell').first().click()
   const before = await name.inputValue()
   await name.fill(before + ' E2E')

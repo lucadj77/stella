@@ -2715,7 +2715,7 @@ export const it: Record<MessageKey, string> = {
   'welcome.scratchText': 'Un progetto vuoto: Stella ti indica ogni volta il passo successivo.',
   'welcome.example': "Esplora l'esempio",
   'welcome.exampleText':
-    'Un piccolo gioco con personaggi, oggetti e un mercato, da guardare e modificare. È il progetto della guida e dei video.',
+    'Meraviglie, un piccolo gioco sulle camere delle meraviglie, da guardare e modificare. È il progetto dei video, in versione semplice o completa.',
   'welcome.step1': 'Disegna un template.',
   'welcome.step1Text': 'La disposizione di un componente: testi, immagini e forme, fronte e retro.',
   'welcome.step2': 'Compila un set.',
@@ -2804,7 +2804,7 @@ export const it: Record<MessageKey, string> = {
   'nandeck.note.htmlTags': 'Tag HTML non convertiti: {tags}',
   'start.example': 'Apri il progetto di esempio',
   'tip.example':
-    'Il progetto della guida e dei video, copiato in Documenti/Stella/Esempio la prima volta',
+    'Meraviglie, il progetto dei video: la versione semplice è in Stella, quella completa si scarica dal sito. Tutte e due si copiano in Documenti/Stella la prima volta',
   'start.recent': 'Progetti recenti',
   'start.missing': 'Cartella non trovata',
   'start.remove': "Togli dall'elenco (la cartella non viene cancellata)",
@@ -6746,5 +6746,15 @@ export const it: Record<MessageKey, string> = {
     'Fai clic su Torna a giocare: la partita parte con il tavolo come l’hai preparato.',
   'path.play.move.title': 'Gioca',
   'path.play.move.text':
-    'Trascina le carte, doppio clic per girarle, tasto destro per le altre mosse. Partita › Gioca in rete invita altri.'
+    'Trascina le carte, doppio clic per girarle, tasto destro per le altre mosse. Partita › Gioca in rete invita altri.',
+  'example.title': "Esplora l'esempio",
+  'example.simple': 'Meraviglie semplice',
+  'example.simpleText':
+    'Incluso in Stella, si apre subito: 10 reperti, 3 mecenati, il tabellone, i gettoni, un dado e il regolamento.',
+  'example.full': 'Meraviglie completo',
+  'example.fullText':
+    'Il gioco intero dei video, con tutti i componenti, i tavoli e il regolamento. Si scarica dal sito di Stella la prima volta (circa 12 MB), poi si apre come ogni progetto.',
+  'example.downloading': "Scarico l'esempio completo…",
+  'example.downloadFailed':
+    "Non sono riuscito a scaricare l'esempio completo. Controlla la connessione e riprova, oppure apri quello semplice."
 }

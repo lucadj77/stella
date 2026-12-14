@@ -1,0 +1,127 @@
+{
+ "extends": "reperto",
+ "changes": {
+  "template": {
+   "labelField": "nome"
+  },
+  "layers": {
+   "finestra": {
+    "visible": false
+   },
+   "vignetta": {
+    "visible": false
+   },
+   "stelle": {
+    "visible": false
+   },
+   "targhetta stelle": {
+    "visible": false
+   },
+   "prezzo": {
+    "visible": false
+   },
+   "ombra finestra": {
+    "fill": "radial-gradient(#FFF8E6, #EADBB8)"
+   },
+   "effetto": {
+    "size": 9,
+    "y": 70,
+    "h": 12
+   },
+   "etichetta": {
+    "text": "Mecenate",
+    "texts": {
+     "en": "Patron"
+    },
+    "w": 40
+   },
+   "simbolo": {
+    "source": {
+     "kind": "fixed"
+    },
+    "src": "icons/crown"
+   },
+   "sottotitolo": {}
+  },
+  "added": [
+   {
+    "side": "front",
+    "after": "cornice oro",
+    "layer": {
+     "type": "image",
+     "name": "stemma icona",
+     "x": 24,
+     "y": 24,
+     "w": 15,
+     "h": 15,
+     "src": "{icona}",
+     "fit": "contain",
+     "tint": "#F7EBCB",
+     "source": {
+      "kind": "formula",
+      "expr": "={icona}"
+     }
+    }
+   },
+   {
+    "side": "front",
+    "after": "stemma icona",
+    "layer": {
+     "type": "shape",
+     "name": "scudo",
+     "shape": "path",
+     "path": "M0 0 L1 0 L1 0.55 C1 0.8 0.75 0.93 0.5 1 C0.25 0.93 0 0.8 0 0.55 Z",
+     "x": 18,
+     "y": 18.5,
+     "w": 27,
+     "h": 31,
+     "fill": "{colore}",
+     "stroke": {
+      "color": "oro",
+      "width": 0.8
+     },
+     "shadow": {
+      "color": "#3B2A1466",
+      "blur": 1.2,
+      "dx": 0,
+      "dy": 0.7
+     }
+    }
+   },
+   {
+    "side": "front",
+    "after": "scudo",
+    "layer": {
+     "type": "image",
+     "name": "corona",
+     "x": 23.5,
+     "y": 13.3,
+     "w": 16,
+     "h": 7,
+     "src": "icons/crown",
+     "fit": "contain",
+     "tint": "#B08D3C",
+     "source": {
+      "kind": "fixed"
+     }
+    }
+   },
+   {
+    "side": "front",
+    "after": "corona",
+    "layer": {
+     "type": "shape",
+     "name": "raggi",
+     "shape": "star",
+     "sides": 16,
+     "innerRatio": 0.2,
+     "x": 6.5,
+     "y": 8,
+     "w": 50,
+     "h": 50,
+     "fill": "radial-gradient(#B08D3C33, #B08D3C00 70%)"
+    }
+   }
+  ]
+ }
+}

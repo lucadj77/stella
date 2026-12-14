@@ -1,0 +1,38 @@
+{
+ "extends": "specimen",
+ "variant": true,
+ "variantOrder": 1,
+ "changes": {
+  "template": {},
+  "layers": {
+   "border": {
+    "stroke": {
+     "color": "#B08D3C",
+     "width": 1.6
+    }
+   },
+   "card": {
+    "fill": "radial-gradient(#FFF7DE, #E7CB86)"
+   },
+   "rule": {
+    "stroke": {
+     "color": "#8C6A26",
+     "width": 0.6
+    }
+   },
+   "thin rule": {
+    "stroke": {
+     "color": "#8C6A26",
+     "width": 0.25
+    }
+   },
+   "star plate": {
+    "fill": "{color}"
+   },
+   "star": {
+    "fill": "linear-gradient(180deg, #FFF0B8, #D9AE4A)"
+   }
+  },
+  "added": []
+ }
+}
