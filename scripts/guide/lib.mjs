@@ -213,7 +213,12 @@ export async function newComponent(win) {
 }
 // apre il pannello «Stili e variabili» sulla scheda voluta (0 Stili, 1 Icone e testi)
 export async function stylesPanel(win, tab) {
-  if (!(await win.locator('.styles-drawer').isVisible().catch(() => false))) {
+  if (
+    !(await win
+      .locator('.styles-drawer')
+      .isVisible()
+      .catch(() => false))
+  ) {
     await win.locator('.styles-open, .home-mini:has-text("")').first().click()
     await win.waitForTimeout(400)
   }

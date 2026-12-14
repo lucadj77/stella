@@ -1,5 +1,13 @@
 // gruppo B: finestra del progetto e dati
-import { launch, shot, shotEl, annotate, clearAnnotations, newComponent, openFromHome } from './lib.mjs'
+import {
+  launch,
+  shot,
+  shotEl,
+  annotate,
+  clearAnnotations,
+  newComponent,
+  openFromHome
+} from './lib.mjs'
 const lang = process.argv[2]
 const { app, win, T } = await launch({ lang })
 const it = lang === 'it'

@@ -1,5 +1,13 @@
 // gruppo C: editor dei template
-import { launch, shot, shotEl, annotate, clearAnnotations, newComponent, openFromHome } from './lib.mjs'
+import {
+  launch,
+  shot,
+  shotEl,
+  annotate,
+  clearAnnotations,
+  newComponent,
+  openFromHome
+} from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
