@@ -300,9 +300,9 @@ export const en = {
   'sidebar.sets': 'Sets',
   'sidebar.templates': 'Templates',
   'sidebar.components': 'Components',
-  'sidebar.otherTemplates': 'Other templates',
+  'sidebar.otherTemplates': 'Unused templates',
   'sidebar.otherTemplatesHint':
-    'Templates that no set uses directly: bases of derived templates, tests, new templates. The template of a component opens from its Template tab',
+    'Templates that nothing uses: no component, no single card and no derived template. The template of a component opens from its Template tab',
   'sidebar.shared': 'Used by all',
   'sidebar.sharedHint': 'Images, styles and variables that every component can use',
   'sidebar.images': 'Images',

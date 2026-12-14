@@ -306,9 +306,9 @@ export const es: Record<MessageKey, string> = {
   'sidebar.sets': 'Sets',
   'sidebar.templates': 'Plantillas',
   'sidebar.components': 'Componentes',
-  'sidebar.otherTemplates': 'Otras plantillas',
+  'sidebar.otherTemplates': 'Plantillas sin usar',
   'sidebar.otherTemplatesHint':
-    'Las plantillas que ningún set usa directamente: bases de las derivadas, pruebas, plantillas nuevas. La plantilla de un componente se abre desde su pestaña Plantilla',
+    'Las plantillas que nada usa: ningún componente, ninguna carta suelta, ninguna plantilla derivada. La plantilla de un componente se abre desde su pestaña Plantilla',
   'sidebar.shared': 'Usados por todos',
   'sidebar.sharedHint': 'Imágenes, estilos y variables que cualquier componente puede usar',
   'sidebar.images': 'Imágenes',

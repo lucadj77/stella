@@ -313,9 +313,9 @@ export const fr: Record<MessageKey, string> = {
   'sidebar.sets': 'Sets',
   'sidebar.templates': 'Modèles',
   'sidebar.components': 'Composants',
-  'sidebar.otherTemplates': 'Autres modèles',
+  'sidebar.otherTemplates': 'Modèles non utilisés',
   'sidebar.otherTemplatesHint':
-    'Les modèles qu’aucun set n’utilise directement : bases des modèles dérivés, essais, nouveaux modèles. Le modèle d’un composant s’ouvre depuis son onglet Modèle',
+    'Les modèles que rien n’utilise : aucun composant, aucune carte seule, aucun modèle dérivé. Le modèle d’un composant s’ouvre depuis son onglet Modèle',
   'sidebar.shared': 'Utilisés par tous',
   'sidebar.sharedHint': 'Images, styles et variables que chaque composant peut utiliser',
   'sidebar.images': 'Images',

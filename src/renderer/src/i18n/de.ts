@@ -312,9 +312,9 @@ export const de: Record<MessageKey, string> = {
   'sidebar.sets': 'Sets',
   'sidebar.templates': 'Vorlagen',
   'sidebar.components': 'Komponenten',
-  'sidebar.otherTemplates': 'Weitere Vorlagen',
+  'sidebar.otherTemplates': 'Unbenutzte Vorlagen',
   'sidebar.otherTemplatesHint':
-    'Vorlagen, die kein Set direkt verwendet: Basen abgeleiteter Vorlagen, Versuche, neue Vorlagen. Die Vorlage einer Komponente öffnet sich über ihren Tab Vorlage',
+    'Vorlagen, die nichts verwendet: keine Komponente, keine einzelne Karte, keine abgeleitete Vorlage. Die Vorlage einer Komponente öffnet sich über ihren Tab Vorlage',
   'sidebar.shared': 'Für alle',
   'sidebar.sharedHint': 'Bilder, Stile und Variablen, die jede Komponente verwenden kann',
   'sidebar.images': 'Bilder',

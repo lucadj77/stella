@@ -27,12 +27,8 @@ const panel = async (h) => {
   return { clip: { x: b.x, y: 96, width: Math.min(b.width, 1440 - b.x), height: h } }
 }
 await clearAnnotations(win)
-// pannello del testo con Avanzate aperte
-const adv = props.getByText(/^(Avanzate|Advanced) \(/).first()
-await adv.click()
-await win.waitForTimeout(500)
+// pannello del testo: le essenziali in alto, aperto il pannello Tipografia
 await shot(win, `${lang}/proprieta-testo`, await panel(904))
-await adv.click()
 // formula: livello rango
 await layer(it ? 'rango' : 'rank').click()
 await win.waitForTimeout(500)
@@ -57,8 +53,8 @@ await win.getByRole('button', { name: T['preview.back'], exact: true }).first().
 await win.waitForTimeout(800)
 await shot(win, `${lang}/editor-retro`)
 await win.getByRole('button', { name: T['preview.front'], exact: true }).first().click()
-// nuovo template
-await win.getByTitle(T['sidebar.newTemplate']).first().click()
+// nuovo template: si crea con il componente, dalla finestra Nuovo componente
+await win.getByTitle(T['home.newComponent']).first().click()
 await win.waitForTimeout(600)
 // un segnalino: il tipo propone i formati tondi
 await win.locator('[role="dialog"]').getByRole('radio', { name: T['kind.token'] }).click()
@@ -74,6 +70,10 @@ await win
   .getByText(it ? 'mercato' : 'market', { exact: true })
   .first()
   .click()
+await win.waitForTimeout(1200)
+// il componente mercato si apre sulle carte: la scheda Template apre l'editor
+if (await win.locator('.component-tabs').isVisible().catch(() => false))
+  await win.locator('.component-tabs button').nth(1).click()
 await win.waitForTimeout(1200)
 await win.locator('.preview-data select').first().selectOption({ index: 1 })
 await win.waitForTimeout(600)

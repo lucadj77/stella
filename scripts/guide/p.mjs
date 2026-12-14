@@ -1,5 +1,5 @@
 // gruppo P: seme e Rigenera di un set a caso, scelta dei componenti da esportare con prima e dopo
-import { launch, shotEl } from './lib.mjs'
+import { launch, shotEl, projectMenu } from './lib.mjs'
 const lang = process.argv[2]
 const it = lang === 'it'
 const { app, win, T } = await launch({ lang, h: 1000 })
@@ -13,8 +13,7 @@ await win
   .click()
 await win.waitForTimeout(800)
 // un backup prima delle modifiche
-await win.getByRole('button', { name: `${T['app.projectMenu']} ▾` }).click()
-await win.getByRole('menuitem', { name: T['app.backup'] }).click()
+await projectMenu(win, T['app.backup'])
 await win.waitForTimeout(1200)
 await dialog().getByRole('button', { name: T['backup.create'] }).click()
 await win.waitForTimeout(2000)

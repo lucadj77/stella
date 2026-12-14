@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /**
  * «Altro ▾» del componente: un pannello che si apre sotto il pulsante con gli strumenti che
@@ -25,6 +25,29 @@ export default function MorePanel({
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
+
+  // il pannello sta sopra le colonne vicine (anteprima, barra laterale) e non esce dalla finestra:
+  // posizione fissa calcolata dal pulsante, così nessun contenitore lo taglia
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!open) return setAt(null)
+    const place = (): void => {
+      const b = boxRef.current?.getBoundingClientRect()
+      const w = panelRef.current?.offsetWidth ?? 0
+      if (!b) return
+      const right = className !== 'set-more'
+      const x = right ? b.right - w : b.left
+      setAt({ left: Math.max(8, Math.min(x, window.innerWidth - w - 8)), top: b.bottom + 4 })
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open, className])
 
   useEffect(() => {
     if (!open) return
@@ -57,7 +80,19 @@ export default function MorePanel({
       >
         {label}
       </button>
-      {open && <div className="set-more-panel">{children}</div>}
+      {open && (
+        <div
+          ref={panelRef}
+          className="set-more-panel"
+          style={
+            at
+              ? { position: 'fixed', left: at.left, top: at.top, right: 'auto' }
+              : { visibility: 'hidden' }
+          }
+        >
+          {children}
+        </div>
+      )}
     </div>
   )
 }
