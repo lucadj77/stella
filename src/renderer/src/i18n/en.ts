@@ -276,6 +276,14 @@ export const en = {
 
   'sidebar.sets': 'Sets',
   'sidebar.templates': 'Templates',
+  'sidebar.components': 'Components',
+  'sidebar.otherTemplates': 'Other templates',
+  'sidebar.otherTemplatesHint':
+    'Templates that no set uses directly: bases of derived templates, tests, new templates. The template of a component opens from its Template tab',
+  'sidebar.shared': 'Used by all',
+  'sidebar.sharedHint': 'Images, styles and variables that every component can use',
+  'sidebar.images': 'Images',
+  'sidebar.imagesHint': 'The images of the project, in Manage the project',
   'sidebarPreview.set': 'Template {template} · {n} rows',
   'sidebarPreview.noCards': 'Nothing to show',
   'sidebarPreview.template': '{w} × {h} mm · front and back',

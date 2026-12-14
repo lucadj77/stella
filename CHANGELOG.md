@@ -15,6 +15,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - The videos for the current screen, in the **Help** window, start closed.
 - **Playtest from its area.** The **Playtest ▾** menu of the top bar is gone: recording a game on Tabletop Simulator, playing on a Stella table, pasting answers from an email and comparing games are buttons on the page of the **Playtest** area. With fewer buttons, the top bar keeps **Help** in sight also on narrower windows; only on phones undo, export and help are gathered under **⋯**.
 - **Component header.** A set opens with its name, kind, size and number of elements on top, and two tabs: the elements (Cards, Tokens…) and **Template**. The Template tab says which sets use that template, and warns when other sets share it. A template opened on its own shows the sets that use it.
+- **Components in the sidebar.** In the Components area the sidebar lists the components (the sets) and stays on the open one also in its Template tab; + creates a new component. **Used by all** gathers images, styles, icons and texts. Templates appear only under **Other templates** when no set uses them directly: the template of a component opens from its tab.
 
 ### Italiano
 
@@ -25,6 +26,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - I video per la schermata aperta, nella finestra **Aiuto**, partono chiusi.
 - **Il playtest dalla sua area.** Il menu **Playtest ▾** della barra in alto non c'è più: registrare una partita su Tabletop Simulator, giocare su un tavolo di Stella, incollare le risposte da una mail e confrontare le partite sono pulsanti nella pagina dell'area **Playtest**. Con meno pulsanti la barra in alto tiene **Aiuto** in vista anche nelle finestre più strette; solo sul telefono annulla, esporta e aiuto si raccolgono sotto **⋯**.
 - **Intestazione del componente.** Un set si apre con nome, tipo, misura e numero di elementi in alto, e due schede: gli elementi (Carte, Segnalini…) e **Template**. La scheda Template dice quali set usano quel template e avvisa quando lo condividono altri set. Un template aperto da solo mostra i set che lo usano.
+- **Componenti nella barra laterale.** Nell'area Componenti la barra laterale elenca i componenti (i set) e resta sul componente aperto anche nella sua scheda Template; il + crea un componente nuovo. **Usati da tutti** raccoglie immagini, stili e icone e testi. I template compaiono solo sotto **Altri template** quando nessun set li usa direttamente: il template di un componente si apre dalla sua scheda.
 
 ## 1.18.0-beta.1
 

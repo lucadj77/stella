@@ -280,6 +280,14 @@ export const it: Record<MessageKey, string> = {
 
   'sidebar.sets': 'Set',
   'sidebar.templates': 'Template',
+  'sidebar.components': 'Componenti',
+  'sidebar.otherTemplates': 'Altri template',
+  'sidebar.otherTemplatesHint':
+    'I template che nessun set usa direttamente: basi dei derivati, prove, template nuovi. Il template di un componente si apre dalla sua scheda Template',
+  'sidebar.shared': 'Usati da tutti',
+  'sidebar.sharedHint': 'Immagini, stili e variabili che ogni componente può usare',
+  'sidebar.images': 'Immagini',
+  'sidebar.imagesHint': 'Le immagini del progetto, in Gestisci il progetto',
   'sidebarPreview.set': 'Template {template} · {n} righe',
   'sidebarPreview.noCards': 'Nessun componente da mostrare',
   'sidebarPreview.template': '{w} × {h} mm · fronte e retro',

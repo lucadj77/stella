@@ -16049,3 +16049,36 @@ button.home-next-item {
 .component-header.alone {
   padding-bottom: 0;
 }
+
+/* Area Componenti: «Usati da tutti» separa i componenti da ciò che hanno in comune */
+.sidebar-shared {
+  margin: 14px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.sidebar-images {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  margin: 0 8px 6px;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-weight: 500;
+}
+
+.sidebar-images > span:nth-child(2) {
+  flex: 1;
+}
+
+.sidebar-images .section-icon svg {
+  width: 16px;
+  height: 16px;
+}

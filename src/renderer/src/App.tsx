@@ -3603,8 +3603,8 @@ function App(): React.JSX.Element {
   }
   // sezioni della barra laterale, per la versione ridotta a icone
   const sidebarSections: [string, React.ReactNode, string][] = [
-    ['sets', <SetsIcon key="sets" />, t('sidebar.sets')],
-    ['templates', <TemplateIcon key="templates" />, t('sidebar.templates')],
+    ['sets', <SetsIcon key="sets" />, t('sidebar.components')],
+    ['templates', <TemplateIcon key="templates" />, t('sidebar.otherTemplates')],
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
     ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
@@ -3920,6 +3920,7 @@ function App(): React.JSX.Element {
         lengthUnit={lengthUnit}
         project={project}
         selected={selected}
+        activeComponent={componentSet ? project.sets.indexOf(componentSet) : null}
         setSelected={setSelected}
         viewingPlaytest={viewingPlaytest}
         setViewingPlaytest={setViewingPlaytest}

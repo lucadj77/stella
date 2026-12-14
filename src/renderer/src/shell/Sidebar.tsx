@@ -1,4 +1,5 @@
-import type { Dispatch, ReactNode, SetStateAction } from 'react'
+import { useContext, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { isImageAsset } from '../../../shared/model/assets'
 import type { LoadedProject } from '../../../shared/project'
 import { variantsOf } from '../../../shared/model/inherit'
 import type { GroupKind, OrderKind } from '../../../shared/model/order'
@@ -11,6 +12,7 @@ import {
   CollapseAllIcon,
   DocumentsIcon,
   ExpandIcon,
+  ImageIcon,
   NotesIcon,
   PanelIcon,
   PlaytestIcon,
@@ -32,6 +34,7 @@ import { KindIcon } from '../export/exportIcons'
 import type { Place } from '../history'
 import { useI18n } from '../i18n/context'
 import { openManage } from '../manage/manageTypes'
+import { VisibleSections } from './areas'
 
 type DragReorder = ReturnType<typeof useDragReorder>
 type VariableTab = 'image' | 'text' | 'color' | 'value' | 'all'
@@ -41,6 +44,8 @@ export interface SidebarProps {
   lengthUnit: LengthUnit
   project: LoadedProject
   selected: Place
+  /** Il set del componente aperto, anche quando se ne mostra la scheda Template */
+  activeComponent: number | null
   setSelected: (place: Place) => void
   viewingPlaytest: string | null
   setViewingPlaytest: (name: string | null) => void
@@ -107,6 +112,7 @@ export default function Sidebar({
   lengthUnit,
   project,
   selected,
+  activeComponent,
   setSelected,
   viewingPlaytest,
   setViewingPlaytest,
@@ -163,6 +169,10 @@ export default function Sidebar({
   templateMenu
 }: SidebarProps): React.JSX.Element {
   const { t } = useI18n()
+  const visible = useContext(VisibleSections)
+  /** I template che nessun set usa direttamente: basi dei derivati, prove, template nuovi */
+  const usedTemplates = new Set(project.sets.map((s) => s.template))
+  const otherTemplates = templateList.filter((tpl) => !usedTemplates.has(tpl.name))
   return sidebarCompact ? (
     <nav className="sidebar compact" data-side={sidebarSide}>
       <button
@@ -241,7 +251,7 @@ export default function Sidebar({
         id="sets"
         onManage={() => openManage('sets')}
         icon={<SetsIcon />}
-        title={t('sidebar.sets')}
+        title={t('sidebar.components')}
         open={sectionOpen('sets')}
         onToggle={(open) => toggleSection('sets', open)}
         actions={
@@ -253,7 +263,7 @@ export default function Sidebar({
               )}
             <button
               className="icon-btn"
-              title={t('sidebar.newSet')}
+              title={t('home.newComponent')}
               onClick={() => setCreatingSet(true)}
             >
               +
@@ -265,7 +275,7 @@ export default function Sidebar({
           {project.sets.map((s, i) => (
             <li key={s.name} {...dragSets.itemProps(i)}>
               <button
-                className={selected.kind === 'set' && i === selected.index ? 'active' : ''}
+                className={i === activeComponent ? 'active' : ''}
                 onClick={() => setSelected({ kind: 'set', index: i })}
                 onContextMenu={(e) => contextMenu.open(e, setMenu(i))}
                 {...sidebarPreview.bind({ kind: 'set', index: i })}
@@ -297,7 +307,9 @@ export default function Sidebar({
         id="templates"
         onManage={() => openManage('templates')}
         icon={<TemplateIcon />}
-        title={t('sidebar.templates')}
+        title={t('sidebar.otherTemplates')}
+        hint={t('sidebar.otherTemplatesHint')}
+        hidden={!otherTemplates.length}
         open={sectionOpen('templates')}
         onToggle={(open) => toggleSection('templates', open)}
         actions={
@@ -318,6 +330,8 @@ export default function Sidebar({
       >
         <ul>
           {templateList.map((tpl, i) => {
+            // i template usati da un set si aprono dal loro componente
+            if (!otherTemplates.includes(tpl)) return null
             const variants = variantsOf(project.templates, tpl.name)
             const onVariant =
               selected.kind === 'template' && variants.some((v) => v.name === selected.name)
@@ -374,6 +388,24 @@ export default function Sidebar({
           })}
         </ul>
       </SidebarSection>
+      {visible?.includes('styles') && (
+        <>
+          <h3 className="sidebar-shared" title={t('sidebar.sharedHint')}>
+            {t('sidebar.shared')}
+          </h3>
+          <button
+            className="sidebar-images"
+            title={t('sidebar.imagesHint')}
+            onClick={() => openManage('images')}
+          >
+            <span className="section-icon">
+              <ImageIcon />
+            </span>
+            <span>{t('sidebar.images')}</span>
+            <span className="muted">{project.assets.filter(isImageAsset).length}</span>
+          </button>
+        </>
+      )}
       <SidebarSection
         id="styles"
         onManage={() => openManage('styles')}
