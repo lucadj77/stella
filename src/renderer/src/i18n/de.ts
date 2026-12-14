@@ -6777,7 +6777,7 @@ export const de: Record<MessageKey, string> = {
     'Wähle die Art des Symbols, gib ihm einen kurzen Namen, zum Beispiel Münze, und ein Bild aus deinen Dateien oder dem Katalog. Dann speichern.',
   'path.icons.use.title': 'Schreib es in eine Karte',
   'path.icons.use.text':
-    'Schreib in ein Textfeld des Formulars den Namen in geschweiften Klammern, zum Beispiel Zahle 2 {Münze}. Das Symbol erscheint in der Karte.',
+    'Schreib in ein Textfeld des Formulars den Namen in geschweiften Klammern, zum Beispiel Zahle 2 {coin}. Das Symbol erscheint in der Karte.',
   'path.pdf.title': 'Ein Test-PDF drucken',
   'path.pdf.hint': 'Format, Vorder- und Rückseite, Schnittmarken',
   'path.pdf.done':

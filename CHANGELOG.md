@@ -4,6 +4,28 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Guided paths.** Eight small real jobs, done one step at a time in your own project: what changes from card to card, your first component, a different image on each card, icons in the text, a test PDF, Tabletop Simulator, the rulebook with a card inside, a test game. They are in the Overview, under What do you want to do now?, and in the search. A bubble points at the button to use, the path opens the right screen and moves on by itself when you do what it asks; nothing is locked.
+
+#### Fixed
+
+- The window of an icon, text or color opened from Styles and variables is no longer hidden behind the panel.
+
+### Italiano
+
+#### Novità
+
+- **Percorsi guidati.** Otto piccoli lavori veri, fatti un passo alla volta nel tuo progetto: cosa cambia da una carta all'altra, il primo componente, un'immagine diversa per ogni carta, icone nel testo, un PDF di prova, Tabletop Simulator, il regolamento con una carta dentro, una partita di prova. Sono nella Panoramica, sotto Che cosa vuoi fare adesso?, e nella ricerca. Una nuvoletta indica il tasto da usare, il percorso apre la schermata giusta e va avanti da solo quando fai quello che chiede; niente è bloccato.
+
+#### Corretto
+
+- La finestra di un'icona, un testo o un colore aperta da Stili e variabili non resta più nascosta dietro il pannello.
+
 ## 1.18.0-beta.4
 
 ### English

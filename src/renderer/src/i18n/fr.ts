@@ -6765,7 +6765,7 @@ export const fr: Record<MessageKey, string> = {
   'path.images.source.text':
     'Dans Prend sa valeur de, choisis Champ puis le champ image. Chaque carte affiche son image.',
   'path.icons.title': 'Icônes dans le texte',
-  'path.icons.hint': 'Crée une icône et écris-la dans une carte avec {nom}',
+  'path.icons.hint': 'Crée une icône et écris-la dans une carte avec {name}',
   'path.icons.done':
     'Partout où tu écris le nom entre accolades, l’icône apparaît, dans toutes les cartes et tous les documents.',
   'path.icons.open.title': 'Styles et variables',
@@ -6779,7 +6779,7 @@ export const fr: Record<MessageKey, string> = {
     'Choisis le type d’icône, donne-lui un nom court, par exemple pièce, et une image de tes fichiers ou du catalogue. Puis enregistre.',
   'path.icons.use.title': 'Écris-la dans une carte',
   'path.icons.use.text':
-    'Dans un champ texte du formulaire, écris le nom entre accolades, par exemple Paie 2 {pièce}. L’icône apparaît dans la carte.',
+    'Dans un champ texte du formulaire, écris le nom entre accolades, par exemple Paie 2 {coin}. L’icône apparaît dans la carte.',
   'path.pdf.title': 'Imprimer un PDF d’essai',
   'path.pdf.hint': 'Format, recto verso et traits de coupe',
   'path.pdf.done':

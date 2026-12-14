@@ -6707,7 +6707,7 @@ export const es: Record<MessageKey, string> = {
   'path.images.source.text':
     'En Toma su valor de, elige Campo y luego el campo de imagen. Cada carta muestra su imagen.',
   'path.icons.title': 'Iconos en el texto',
-  'path.icons.hint': 'Crea un icono y escríbelo en una carta con {nombre}',
+  'path.icons.hint': 'Crea un icono y escríbelo en una carta con {name}',
   'path.icons.done':
     'Dondequiera que escribas el nombre entre llaves aparece el icono, en todas las cartas y documentos.',
   'path.icons.open.title': 'Estilos y variables',
@@ -6721,7 +6721,7 @@ export const es: Record<MessageKey, string> = {
     'Elige el tipo de icono, ponle un nombre corto, por ejemplo moneda, y una imagen de tus archivos o del catálogo. Luego guarda.',
   'path.icons.use.title': 'Escríbelo en una carta',
   'path.icons.use.text':
-    'En un campo de texto del formulario escribe el nombre entre llaves, por ejemplo Paga 2 {moneda}. El icono aparece en la carta.',
+    'En un campo de texto del formulario escribe el nombre entre llaves, por ejemplo Paga 2 {coin}. El icono aparece en la carta.',
   'path.pdf.title': 'Imprimir un PDF de prueba',
   'path.pdf.hint': 'Tamaño, anverso y reverso, marcas de corte',
   'path.pdf.done':

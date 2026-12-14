@@ -57,7 +57,9 @@ export default function GuidedPathView({
   const [rect, setRect] = useState<Rect | null>(null)
   const step = path.steps[i]
   const goRef = useRef(onGo)
-  goRef.current = onGo
+  useEffect(() => {
+    goRef.current = onGo
+  })
 
   // la schermata del passo, una volta sola quando ci si arriva
   useEffect(() => {

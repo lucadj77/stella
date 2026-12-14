@@ -8087,11 +8087,7 @@ export default function TableView({
                     ? t('table.edit.savesOnLeave')
                     : t('table.edit.saving')}
               </span>
-              <button
-                className="primary"
-                data-path="table-play"
-                onClick={() => void closeEditor()}
-              >
+              <button className="primary" data-path="table-play" onClick={() => void closeEditor()}>
                 {t('table.edit.cancel')}
               </button>
             </nav>
