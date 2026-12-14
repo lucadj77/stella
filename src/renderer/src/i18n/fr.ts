@@ -5016,7 +5016,7 @@ export const fr: Record<MessageKey, string> = {
     'Langue, thème, comptage d’utilisation et autres préférences. Depuis Aide, vous pouvez refaire cette visite à tout moment.',
   'tour.project.name.title': 'Votre projet',
   'tour.project.name.text':
-    'Le nom du projet ouvert. Annuler et Rétablir, juste à côté, valent pour tout le projet, sur chaque écran.',
+    'Le nom du projet ouvert. Un clic ouvre le menu de tout le projet : informations, fichier, données, sauvegardes et échange. Annuler et Rétablir à côté valent pour tout le projet, sur chaque écran.',
   'tour.project.areas.title': 'Les quatre zones',
   'tour.project.areas.text':
     'Vue d’ensemble est la maison du projet ; Composants contient cartes, jetons, tuiles, dés et plateaux avec leurs modèles ; Documents la règle du jeu et vos notes ; Playtest les tables de jeu et les parties enregistrées.',

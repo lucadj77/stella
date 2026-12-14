@@ -146,11 +146,16 @@ export default function TopBar({
           { label: t('app.export'), title: t('tip.export'), onClick: onExport }
         ]
       : []
-  const moreGroups: MenuEntry[] = [
-    { heading: t('playtest.button') },
-    ...playtestItems,
-    ...projectMenu
-  ]
+  const moreGroups: MenuEntry[] = [{ heading: t('playtest.button') }, ...playtestItems]
+  // il nome del progetto apre il menu di tutto il progetto
+  const nameMenu = (
+    <MoreMenu
+      className="project-name project-menu tour-project"
+      label={`${project.file.name} ▾`}
+      title={`${t('tip.projectMenu')} · ${project.folder}`}
+      groups={projectMenu}
+    />
+  )
   const tabs = (
     <nav className="area-tabs tour-areas" aria-label={t('area.tabs')}>
       {AREAS.map((a) => {
@@ -226,9 +231,7 @@ export default function TopBar({
             <PanelIcon />
           </button>
         )}
-        <span className="project-name" title={project.folder}>
-          {project.file.name}
-        </span>
+        {nameMenu}
         {width === 'wide' && tabs}
         {width !== 'narrow' && (
           <span className="tool-group">
@@ -248,6 +251,8 @@ export default function TopBar({
         {save}
         {width !== 'narrow' && exporter}
         <MoreMenu
+          className="tour-more"
+          label="⋯"
           title={t('topbar.more')}
           top={moreTop}
           groups={moreGroups}
@@ -259,9 +264,7 @@ export default function TopBar({
     )
   return (
     <header className="toolbar">
-      <span className="project-name" title={project.folder}>
-        {project.file.name}
-      </span>
+      {nameMenu}
       {tabs}
       {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
       <span className="tool-group">
@@ -302,13 +305,6 @@ export default function TopBar({
         label={`${t('playtest.button')} ▾`}
         title={t('playtest.menuHint')}
         items={playtestItems}
-      />
-      <Menu
-        className="tour-project"
-        label={`${t('app.projectMenu')} ▾`}
-        title={t('tip.projectMenu')}
-        alignRight
-        items={projectMenu}
       />
       {video}
       <button className="tour-help" onClick={onHelp} title={t('tip.help')}>

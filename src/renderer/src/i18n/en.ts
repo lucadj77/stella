@@ -4869,7 +4869,7 @@ export const en = {
     'Language, theme, usage count and the other preferences. From Help you can take this tour again at any time.',
   'tour.project.name.title': 'Your project',
   'tour.project.name.text':
-    'The name of the open project. Undo and Redo next to it work across the whole project, on every screen.',
+    'The name of the open project. A click opens the menu of the whole project: information, file, data, backups and exchange. Undo and Redo next to it work for the whole project, on every screen.',
   'tour.project.areas.title': 'The four areas',
   'tour.project.areas.text':
     'Overview is the home of the project; Components holds cards, tokens, tiles, dice and boards with their templates; Documents the rulebook and your notes; Playtest the game tables and the recorded games.',

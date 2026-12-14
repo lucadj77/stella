@@ -51,7 +51,6 @@ export const PROJECT_TOUR: TourStep[] = [
   { target: ['.tour-export'], key: 'tour.project.export' },
   { target: ['.tour-playtest'], key: 'tour.project.playtest' },
   { target: ['.tour-search'], key: 'tour.project.search' },
-  { target: ['.tour-project'], key: 'tour.project.menu' },
   { target: ['.tour-help'], key: 'tour.project.help' },
   { target: ['.settings-button'], key: 'tour.settings' }
 ]

@@ -15945,3 +15945,11 @@ button.home-next-item {
   text-align: left;
   min-width: 0;
 }
+
+/* Il nome del progetto è il menu di tutto il progetto */
+.toolbar .project-menu {
+  font-weight: 600;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

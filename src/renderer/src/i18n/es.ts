@@ -4962,7 +4962,7 @@ export const es: Record<MessageKey, string> = {
     'Idioma, tema, recuento de uso y las demás preferencias. Desde Ayuda puedes repetir este recorrido cuando quieras.',
   'tour.project.name.title': 'Tu proyecto',
   'tour.project.name.text':
-    'El nombre del proyecto abierto. Deshacer y Rehacer, al lado, valen para todo el proyecto, en cada pantalla.',
+    'El nombre del proyecto abierto. Un clic abre el menú de todo el proyecto: información, archivo, datos, copias de seguridad e intercambio. Deshacer y Rehacer al lado valen para todo el proyecto, en cada pantalla.',
   'tour.project.areas.title': 'Las cuatro áreas',
   'tour.project.areas.text':
     'Resumen es la casa del proyecto; Componentes contiene cartas, fichas, losetas, dados y tableros con sus plantillas; Documentos el reglamento y tus notas; Playtest las mesas de juego y las partidas grabadas.',

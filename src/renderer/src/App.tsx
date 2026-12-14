@@ -3962,6 +3962,23 @@ function App(): React.JSX.Element {
     { label: t('findAll.menu'), title: t('findAll.menuHint'), onClick: () => setFindingAll(true) },
     { label: t('app.languages'), title: t('tip.languages'), onClick: () => setLanguagesOpen(true) },
     { label: t('app.aiTools'), title: t('tip.aiTools'), onClick: () => setAiTools(true) },
+    { heading: t('projectMenu.file') },
+    // nel browser le cartelle si gestiscono dal sistema
+    ...(window.api.isWeb
+      ? []
+      : ([
+          {
+            label: t('relocate.copyMenu'),
+            title: t('relocate.copyHint'),
+            onClick: () => void relocate('copy')
+          },
+          {
+            label: t('relocate.moveMenu'),
+            title: t('relocate.moveHint'),
+            onClick: () => void relocate('move')
+          }
+        ] as MenuItem[])),
+    { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject },
     { heading: t('projectMenu.data') },
     {
       label: t('app.googleSheets'),
@@ -4005,24 +4022,7 @@ function App(): React.JSX.Element {
       label: t('projectZip.importMenu'),
       title: t('projectZip.importHint'),
       onClick: () => void chooseZip()
-    },
-    { heading: t('projectMenu.file') },
-    // nel browser le cartelle si gestiscono dal sistema
-    ...(window.api.isWeb
-      ? []
-      : ([
-          {
-            label: t('relocate.copyMenu'),
-            title: t('relocate.copyHint'),
-            onClick: () => void relocate('copy')
-          },
-          {
-            label: t('relocate.moveMenu'),
-            title: t('relocate.moveHint'),
-            onClick: () => void relocate('move')
-          }
-        ] as MenuItem[])),
-    { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject }
+    }
   ]
 
   // menu dell'app desktop: le stesse voci della barra, con le scorciatoie accanto
@@ -4561,6 +4561,10 @@ function App(): React.JSX.Element {
                                 onTour={() => {
                                   setHelp(false)
                                   setTouring(project ? 'project' : 'welcome')
+                                }}
+                                onAiTools={() => {
+                                  setHelp(false)
+                                  setAiTools(true)
                                 }}
                                 start={
                                   !project ||

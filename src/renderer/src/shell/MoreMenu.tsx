@@ -22,26 +22,35 @@ function Row({ item, close }: { item: Item; close(): void }): React.JSX.Element 
 }
 
 /**
- * Il menu ⋯ della barra in alto nelle finestre non larghissime: poche voci dirette e i gruppi
- * dei menu Playtest e Progetto come righe che si aprono una alla volta, così il menu resta corto.
+ * Un menu a gruppi: poche voci dirette e i gruppi come righe che si aprono una alla volta, così il
+ * menu resta corto. Lo usano il nome del progetto (il menu del progetto) e ⋯ nelle finestre strette.
  */
 export default function MoreMenu({
+  label,
+  className,
   title,
-  top,
+  top = [],
   groups,
-  bottom
+  bottom = []
 }: {
+  label: React.ReactNode
+  className?: string
   title: string
   /** Voci sempre visibili in cima */
-  top: Item[]
+  top?: Item[]
   /** Voci con i titoli dei gruppi, come nei menu a discesa */
   groups: MenuEntry[]
   /** Voci sempre visibili in fondo */
-  bottom: Item[]
+  bottom?: Item[]
 }): React.JSX.Element {
   const [open, setOpen] = useState<string | null>(null)
   return (
-    <Menu className="tour-more" label="⋯" title={title} alignRight>
+    <Menu
+      className={className}
+      label={label}
+      title={title}
+      alignRight={className?.includes('tour-more')}
+    >
       {(close) => (
         <div className="more-menu">
           {top.map((item) => (
@@ -67,7 +76,7 @@ export default function MoreMenu({
               )}
             </div>
           ))}
-          <div className="menu-sep" role="separator" />
+          {bottom.length > 0 && <div className="menu-sep" role="separator" />}
           {bottom.map((item) => (
             <Row key={item.label} item={item} close={close} />
           ))}

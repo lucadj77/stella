@@ -5009,7 +5009,7 @@ export const de: Record<MessageKey, string> = {
     'Sprache, Design, Nutzungszählung und weitere Einstellungen. Über die Hilfe kannst du diese Tour jederzeit wiederholen.',
   'tour.project.name.title': 'Dein Projekt',
   'tour.project.name.text':
-    'Der Name des geöffneten Projekts. Rückgängig und Wiederholen daneben gelten für das ganze Projekt, auf jedem Bildschirm.',
+    'Der Name des geöffneten Projekts. Ein Klick öffnet das Menü des ganzen Projekts: Informationen, Datei, Daten, Sicherungen und Austausch. Rückgängig und Wiederholen daneben gelten für das ganze Projekt, auf jedem Bildschirm.',
   'tour.project.areas.title': 'Die vier Bereiche',
   'tour.project.areas.text':
     'Übersicht ist das Zuhause des Projekts; Komponenten enthält Karten, Marker, Plättchen, Würfel und Spielpläne mit ihren Vorlagen; Dokumente die Spielregel und deine Notizen; Playtest die Spieltische und die aufgezeichneten Partien.',

@@ -4933,7 +4933,7 @@ export const it: Record<MessageKey, string> = {
     'Lingua, tema, conteggio d’uso e le altre preferenze. Da Aiuto puoi rifare questo giro quando vuoi.',
   'tour.project.name.title': 'Il tuo progetto',
   'tour.project.name.text':
-    'Il nome del progetto aperto. Annulla e Ripristina accanto valgono per tutto il progetto, in ogni schermata.',
+    'Il nome del progetto aperto. Un clic apre il menu di tutto il progetto: informazioni, file, dati, copie di sicurezza e scambio. Annulla e Ripristina accanto valgono per tutto il progetto, in ogni schermata.',
   'tour.project.areas.title': 'Le quattro aree',
   'tour.project.areas.text':
     'Panoramica è la casa del progetto; Componenti contiene carte, segnalini, tessere, dadi e plance con i loro template; Documenti il regolamento e le tue note; Playtest i tavoli di gioco e le partite registrate.',

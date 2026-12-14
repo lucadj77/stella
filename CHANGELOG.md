@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Changed
+
+- **The project name opens the project menu.** The **Project ▾** button is gone: a click on the name of the project, on the left of the top bar, opens the same commands, in groups that open one at a time and in a new order: Project, File, Data, Safety, Exchange.
+- **AI tools from the Help window.** **AI tools…** is also at the bottom of the **Help** window, so it can be reached from the start screen too.
+- The videos for the current screen, in the **Help** window, start closed.
+
+### Italiano
+
+#### Modifiche
+
+- **Il nome del progetto apre il menu del progetto.** Il pulsante **Progetto ▾** non c'è più: un clic sul nome del progetto, a sinistra nella barra in alto, apre gli stessi comandi, in gruppi che si aprono uno alla volta e in un ordine nuovo: Progetto, File, Dati, Sicurezza, Scambio.
+- **Strumenti IA dalla finestra Aiuto.** **Strumenti IA…** è anche in fondo alla finestra **Aiuto**, così si raggiunge anche dalla schermata d'ingresso.
+- I video per la schermata aperta, nella finestra **Aiuto**, partono chiusi.
+
 ## 1.18.0-beta.1
 
 ### English
