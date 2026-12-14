@@ -5060,9 +5060,9 @@ export const de: Record<MessageKey, string> = {
   'tour.project.search.title': 'Eine Funktion suchen',
   'tour.project.search.text':
     'Schreib, was du tun möchtest: Die Suche findet Funktionen, Kapitel der Anleitung und Videotutorials.',
-  'tour.project.sidebar.title': 'Was dieser Bereich enthält',
+  'tour.project.sidebar.title': 'Zwischen Komponenten wechseln',
   'tour.project.sidebar.text':
-    'Jeder Bereich listet hier seine Dinge auf. In Komponenten: Sets, Vorlagen, Stile und Variablen. Ein Klick öffnet den Eintrag; ein Punkt markiert die mit ungespeicherten Änderungen.',
+    'Der Name mit ▾ listet die anderen Komponenten; der Reiter Komponenten oben zeigt alle als Karten. „Stile und Variablen“ öffnet Stile, Symbole und Texte beim Arbeiten.',
   'tour.project.set.title': 'Die geöffnete Komponente',
   'tour.project.set.text':
     'Der Name der Komponente, ihre Größe und die Zahl der Karten, und zwei Tabs: die Karten und die Vorlage, die sie zeichnet.',
@@ -6682,5 +6682,7 @@ export const de: Record<MessageKey, string> = {
   'component.switchHint': 'Zu einer anderen Komponente wechseln',
   'component.all': 'Alle Komponenten',
   'documents.switchHint': 'Zu einem anderen Dokument oder einer Notiz wechseln',
-  'documents.all': 'Alle Dokumente'
+  'documents.all': 'Alle Dokumente',
+  'styles.drawer': 'Stile und Variablen',
+  'styles.drawerHint': 'Stile, Symbole und Texte des Projekts: beim Arbeiten einfügen'
 }

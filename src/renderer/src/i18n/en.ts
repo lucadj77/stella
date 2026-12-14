@@ -4919,9 +4919,9 @@ export const en = {
   'tour.project.search.title': 'Search a function',
   'tour.project.search.text':
     'Write what you want to do: the search finds functions, chapters of the guide and video tutorials.',
-  'tour.project.sidebar.title': 'What is in this area',
+  'tour.project.sidebar.title': 'Moving between components',
   'tour.project.sidebar.text':
-    'Each area lists its own things here. In Components: sets, templates, styles and variables. A click opens the item; a dot marks those with unsaved changes.',
+    'The name with ▾ lists the other components; the Components tab at the top shows them all as cards. Styles and variables opens styles, icons and texts while you work.',
   'tour.project.set.title': 'The open component',
   'tour.project.set.text':
     'The name of the component, its size and number of cards, and two tabs: the cards and the template that draws them.',
@@ -6513,7 +6513,9 @@ export const en = {
   'component.switchHint': 'Go to another component',
   'component.all': 'All components',
   'documents.switchHint': 'Go to another document or note',
-  'documents.all': 'All documents'
+  'documents.all': 'All documents',
+  'styles.drawer': 'Styles and variables',
+  'styles.drawerHint': 'Styles, icons and texts of the project: insert them while you work'
 }
 
 export type MessageKey = keyof typeof en

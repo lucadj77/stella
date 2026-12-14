@@ -134,6 +134,8 @@ export interface HomeActions {
   images(): void
   exportAll(): void
   goArea(area: Area): void
+  /** Apre il pannello «Stili e variabili» */
+  styles(): void
   /** Apre un menu (⋯ o clic destro) nel punto dell'evento */
   menu(e: React.MouseEvent, items: MenuItem[]): void
   setMenu(index: number): MenuItem[]
@@ -244,6 +246,11 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
         items={setItems(project, unit, actions, t)}
         onMove={actions.moveSet}
         onMenu={actions.menu}
+        extra={
+          <button className="home-mini" title={t('styles.drawerHint')} onClick={actions.styles}>
+            {t('styles.drawer')}
+          </button>
+        }
         newTile={
           <NewTile
             title={t('home.newComponent')}

@@ -141,6 +141,8 @@ interface Props {
   onDuplicate(): void
   /** Menu ▾ accanto al nome: gli altri documenti e le note, per passare dall'uno all'altro */
   switcher?: MenuEntry[]
+  /** Apre il pannello «Stili e variabili» */
+  onStyles?(): void
   /** Cresce quando si sceglie Esporta ▾ › Questo documento…: apre la finestra di esportazione */
   exportRequest?: number
 }
@@ -181,6 +183,7 @@ export default function DocumentView({
   onChange,
   onRename,
   switcher,
+  onStyles,
   onDelete,
   onDuplicate,
   exportRequest = 0
@@ -1094,6 +1097,11 @@ export default function DocumentView({
               title={t('documents.switchHint')}
               items={switcher}
             />
+          )}
+          {onStyles && (
+            <button className="styles-open" title={t('styles.drawerHint')} onClick={onStyles}>
+              {t('styles.drawer')}
+            </button>
           )}
           <Menu
             className="more-button"

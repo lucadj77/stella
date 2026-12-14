@@ -5065,9 +5065,9 @@ export const fr: Record<MessageKey, string> = {
   'tour.project.search.title': 'Chercher une fonction',
   'tour.project.search.text':
     'Écrivez ce que vous voulez faire : la recherche trouve des fonctions, des chapitres du guide et des tutoriels vidéo.',
-  'tour.project.sidebar.title': 'Le contenu de cette zone',
+  'tour.project.sidebar.title': 'Passer d’un composant à l’autre',
   'tour.project.sidebar.text':
-    'Chaque zone liste ici ses éléments. Dans Composants : sets, modèles, styles et variables. Un clic ouvre l’élément ; un point marque ceux qui ont des modifications non enregistrées.',
+    'Le nom avec ▾ liste les autres composants ; l’onglet Composants en haut les montre tous en fiches. « Styles et variables » ouvre styles, icônes et textes pendant que vous travaillez.',
   'tour.project.set.title': 'Le composant ouvert',
   'tour.project.set.text':
     'Le nom du composant, sa taille et le nombre de cartes, et deux onglets : les cartes et le modèle qui les dessine.',
@@ -6683,5 +6683,8 @@ export const fr: Record<MessageKey, string> = {
   'component.switchHint': 'Passer à un autre composant',
   'component.all': 'Tous les composants',
   'documents.switchHint': 'Passer à un autre document ou à une note',
-  'documents.all': 'Tous les documents'
+  'documents.all': 'Tous les documents',
+  'styles.drawer': 'Styles et variables',
+  'styles.drawerHint':
+    'Styles, icônes et textes du projet : insérez-les pendant que vous travaillez'
 }

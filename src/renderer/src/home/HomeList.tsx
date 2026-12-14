@@ -45,7 +45,8 @@ export function HomeList({
   onMove,
   onMenu,
   newTile,
-  empty
+  empty,
+  extra
 }: {
   /** Per ricordare l'ordine scelto per questa sezione */
   id: string
@@ -60,6 +61,8 @@ export function HomeList({
   newTile?: React.ReactNode
   /** Al posto delle schedine quando la sezione è vuota */
   empty?: React.ReactNode
+  /** Altri pulsanti sull'intestazione, dopo ordine e filtro */
+  extra?: React.ReactNode
 }): React.JSX.Element {
   const { t } = useI18n()
   const [sort, setSortState] = useState<Sort>(() => readSort(id))
@@ -119,6 +122,7 @@ export function HomeList({
             )}
           </>
         )}
+        {extra}
       </div>
       {items.length === 0 && empty ? (
         empty
