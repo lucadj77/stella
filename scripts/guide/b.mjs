@@ -15,12 +15,12 @@ const it = lang === 'it'
 await annotate(win, [
   [win.locator('.toolbar .project-name').first(), 1, 'tl'],
   // il nome con ▾: gli altri componenti
-  [win.locator('.component-switch').first(), 2, 'after'],
+  [win.locator('.component-switch').first(), 2, 'tl'],
   // intestazione del componente: nome, tipo, misura e le schede Carte / Template
   [win.locator('.component-tabs').first(), 3, 'before'],
   // il pulsante del pannello «Stili e variabili» e il menu ⋯ del componente
-  [win.locator('.styles-open').first(), 4, 'after'],
-  [win.locator('.component-title .more-button').first(), 5, 'before'],
+  [win.locator('.styles-open').first(), 4, 'tr'],
+  [win.locator('.component-title .more-button').first(), 5, 'tr'],
   [win.locator('.card-grid').first(), 6, { dx: -14, dy: 0 }],
   [win.locator('.preview-header h2').first(), 7, 'after'],
   [win.locator('.card-form h3').first(), 8, { dx: 60 }]
