@@ -263,7 +263,6 @@ import { runExport, savedOptions } from './export/exportRun'
 import type { CutTexts } from '../../shared/cutPlan'
 import LanguagesDialog, { type LanguagesChange } from './components/LanguagesDialog'
 import ProjectInfoDialog, { type ProjectInfo } from './components/ProjectInfoDialog'
-import { languageName } from './i18n/languageName'
 import { localizationOf, projectLanguages } from '../../shared/model/language'
 import ImportTtcDialog from './components/ImportTtcDialog'
 import ImportNandeckDialog from './components/ImportNandeckDialog'
@@ -300,7 +299,7 @@ import { setLengthUnit, useLengthUnit } from './units'
 import type { HistoryEntry, Place } from './history'
 import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
-import HistoryMenu from './components/HistoryMenu'
+import TopBar from './shell/TopBar'
 import type { EditorChange } from './editor/TemplateEditor'
 import { LENGTH_UNITS, toUnit, type LengthUnit } from '../../shared/model/units'
 import type { AgentLock, Theme } from '../../shared/api'
@@ -4939,131 +4938,29 @@ function App(): React.JSX.Element {
                               />
                             )}
                             {project && (
-                              <header className="toolbar">
-                                <span className="project-name" title={project.folder}>
-                                  {project.file.name}
-                                </span>
-                                {/* annulla e ripristina valgono per tutto il progetto, in ogni schermata */}
-                                <span className="tool-group">
-                                  <button
-                                    className="tool"
-                                    title={t('editor.undo')}
-                                    disabled={!history.past.length}
-                                    onClick={() => undoData(false)}
-                                  >
-                                    ↶
-                                  </button>
-                                  <button
-                                    className="tool"
-                                    title={t('editor.redo')}
-                                    disabled={!history.future.length}
-                                    onClick={() => undoData(true)}
-                                  >
-                                    ↷
-                                  </button>
-                                  <HistoryMenu
-                                    past={history.past}
-                                    future={history.future}
-                                    current={project}
-                                    placeName={(w) =>
-                                      w.kind === 'set'
-                                        ? (project.sets[w.index]?.name ?? '')
-                                        : w.name
-                                    }
-                                    onTravel={undoData}
-                                  />
-                                </span>
-                                {languages.length > 0 && (
-                                  <select
-                                    className="card-language"
-                                    value={localization?.language ?? languages[0]}
-                                    title={t('tip.cardLanguage')}
-                                    aria-label={t('app.cardLanguage')}
-                                    onChange={(e) =>
-                                      setCardLanguage(
-                                        e.target.value === languages[0] ? null : e.target.value
-                                      )
-                                    }
-                                  >
-                                    {languages.map((l) => (
-                                      <option key={l} value={l}>
-                                        {languageName(l, lang)}
-                                      </option>
-                                    ))}
-                                  </select>
-                                )}
-                                {loading && <span className="muted">{t('app.loading')}</span>}
-                                <span className="spacer" />
-                                {/* dal più usato al meno usato; ciò che serve di rado sta nel menu Progetto */}
-                                <button
-                                  className="primary tour-save"
-                                  disabled={!anyDirty || saving}
-                                  title={t('app.saveHint')}
-                                  onClick={() => void saveAll()}
-                                >
-                                  {anyDirty ? t('app.save') : t('app.saved')}
-                                </button>
-                                <span className="split-button tour-export">
-                                  <button onClick={() => openExport()} title={t('tip.export')}>
-                                    {t('app.export')}
-                                  </button>
-                                  <Menu
-                                    label="▾"
-                                    title={t('app.exportMenu')}
-                                    alignRight
-                                    items={exportMenu}
-                                  />
-                                </span>
-                                {/* un solo pulsante Playtest: registrare su TTS o giocare sul tavolo di Stella */}
-                                <Menu
-                                  className="tour-playtest"
-                                  label={`${t('playtest.button')} ▾`}
-                                  title={t('playtest.menuHint')}
-                                  items={[
-                                    ...(window.api.isWeb
-                                      ? []
-                                      : [
-                                          {
-                                            label: t('playtest.menu.tts'),
-                                            title: t('playtest.buttonHint'),
-                                            disabled: playtest.recording,
-                                            onClick: () => setPlaytestDialog(true)
-                                          }
-                                        ]),
-                                    {
-                                      label: t('playtest.menu.table'),
-                                      title: t('table.buttonHint'),
-                                      onClick: () => openTable(null)
-                                    },
-                                    {
-                                      label: t('games.compare.menu'),
-                                      title: t('games.compare.menuHint'),
-                                      onClick: () => setGamesCompare(true)
-                                    },
-                                    {
-                                      label: t('questionnaire.pasteMenu'),
-                                      title: t('questionnaire.pasteMenuHint'),
-                                      onClick: () => setPasteReplies(true)
-                                    }
-                                  ]}
-                                />
-                                <Menu
-                                  className="tour-project"
-                                  label={`${t('app.projectMenu')} ▾`}
-                                  title={t('tip.projectMenu')}
-                                  alignRight
-                                  items={projectMenu}
-                                />
-                                <ScreenVideoButton />
-                                <button
-                                  className="tour-help"
-                                  onClick={() => setHelp(true)}
-                                  title={t('tip.help')}
-                                >
-                                  {t('app.help')}
-                                </button>
-                                {settings}
-                              </header>
+                              <TopBar
+                                project={project}
+                                history={history}
+                                onUndo={undoData}
+                                languages={languages}
+                                cardLanguage={localization?.language}
+                                onCardLanguage={setCardLanguage}
+                                loading={loading}
+                                dirty={anyDirty}
+                                saving={saving}
+                                onSave={() => void saveAll()}
+                                onExport={() => openExport()}
+                                exportMenu={exportMenu}
+                                recording={playtest.recording}
+                                onPlaytestTts={() => setPlaytestDialog(true)}
+                                onOpenTable={() => openTable(null)}
+                                onCompareGames={() => setGamesCompare(true)}
+                                onPasteReplies={() => setPasteReplies(true)}
+                                projectMenu={projectMenu}
+                                onHelp={() => setHelp(true)}
+                                video={<ScreenVideoButton />}
+                                settings={settings}
+                              />
                             )}
 
                             {project && error && <div className="banner error">{t(error)}</div>}
