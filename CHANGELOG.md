@@ -4,7 +4,7 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.17.0-beta.5
 
 ### English
 
@@ -18,6 +18,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - In the writing panel menus every icon showed the same drawing.
 - The writing panel shows the image behind a text with an image background.
+- A variable's text shows icons that are image files (not variables) instead of marking them as errors; parameters `{1}`, `{2}` without names are listed under Parameters, each with its test value.
+- A semi-transparent tint on an icon or on its background image lets the image show through, as on image layers.
+- Light lines separate the fields in the creation boxes.
 
 ### Italiano
 
@@ -31,6 +34,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - Nei menu del pannello di scrittura tutte le icone mostravano lo stesso disegno.
 - Il pannello di scrittura mostra l'immagine dietro un testo con uno sfondo d'immagine.
+- Il testo di una variabile mostra le icone che sono file d'immagine (non variabili) invece di segnarle come errori; i parametri `{1}`, `{2}` senza nome sono elencati sotto Parametri, ognuno con il suo valore di prova.
+- Una tinta semitrasparente su un'icona o sulla sua immagine di sfondo lascia vedere l'immagine, come nei livelli immagine.
+- Linee leggere separano i campi nei riquadri di creazione.
 
 ## 1.17.0-beta.4
 
