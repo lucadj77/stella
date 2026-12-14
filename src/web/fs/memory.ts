@@ -19,7 +19,8 @@ const TYPES: Record<string, string> = {
   md: 'text/markdown',
   txt: 'text/plain'
 }
-const typeOf = (name: string): string => TYPES[name.split('.').pop()?.toLowerCase() ?? ''] ?? ''
+export const typeOf = (name: string): string =>
+  TYPES[name.split('.').pop()?.toLowerCase() ?? ''] ?? ''
 
 const domError = (name: string, message: string): DOMException => new DOMException(message, name)
 

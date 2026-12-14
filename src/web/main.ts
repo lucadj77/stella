@@ -5,6 +5,7 @@ import { exportPageApi } from './exportFrame'
 import { addMemoryRoot, loadRoots } from './fs/roots'
 import { MemoryFolder } from './fs/memory'
 import { showUnsupported } from './unsupported'
+import { isNativeApp } from './fs/native'
 
 async function start(): Promise<void> {
   // la pagina delle esportazioni (iframe) usa i file del progetto aperto nella pagina principale
@@ -15,13 +16,15 @@ async function start(): Promise<void> {
   } else {
     // l'ospite di un tavolo in rete apre il progetto dell'host in memoria: va in ogni browser
     const guest = new URLSearchParams(location.search).has('join')
-    if (!guest && !('showDirectoryPicker' in window)) return showUnsupported()
+    if (!guest && !isNativeApp() && !('showDirectoryPicker' in window)) return showUnsupported()
     await loadRoots()
     if (guest)
       addMemoryRoot('.guest', new MemoryFolder('.guest') as unknown as FileSystemDirectoryHandle)
     window.api = webApi
   }
   await import('../renderer/src/main')
+  // prototipo per tablet e telefono (tappa M1): la prova di accesso alle cartelle
+  if (!page && isNativeApp()) (await import('./probe')).installProbe()
 }
 
 start()

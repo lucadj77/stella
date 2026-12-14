@@ -1,0 +1,25 @@
+{
+  "name": "stella-folders",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cartelle native per la versione mobile di Stella (cartella dell'app, cartelle scelte con il selettore di sistema)",
+  "license": "GPL-3.0-or-later",
+  "files": [
+    "android/src/main/",
+    "android/build.gradle",
+    "android/proguard-rules.pro",
+    "ios/Sources",
+    "Package.swift"
+  ],
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=9.0.0"
+  }
+}

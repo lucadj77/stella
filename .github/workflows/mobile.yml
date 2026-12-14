@@ -1,0 +1,82 @@
+# App per tablet e telefono (prototipo, tappa M1): la versione web dentro Capacitor (mobile/,
+# docs/mobile.md). Android: un APK di prova da scaricare dagli artefatti della corsa e installare
+# sul telefono. iOS: solo un controllo che il progetto si compili per il simulatore; l'app per
+# iPad e iPhone si costruisce con Xcode sul Mac, perché va firmata con l'account dell'autore.
+name: Mobile
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - mobile/**
+      - src/web/**
+      - capacitor.config.ts
+      - package.json
+      - package-lock.json
+      - .github/workflows/mobile.yml
+  pull_request:
+    paths:
+      - mobile/**
+      - src/web/**
+      - capacitor.config.ts
+      - .github/workflows/mobile.yml
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Capacitor 9 vuole Node 24
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Versione web
+        run: |
+          npm ci --ignore-scripts
+          npx vite build -c vite.web.config.mts
+          npx cap sync android
+      - name: APK di prova
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stella-android-prova
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Versione web
+        run: |
+          npm ci --ignore-scripts
+          npx vite build -c vite.web.config.mts
+          npx cap sync ios
+      # l'Xcode più recente dell'immagine: Capacitor 9 vuole Xcode 27
+      - name: Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] && sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+      - name: Compilazione per il simulatore
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          exit ${PIPESTATUS[0]}

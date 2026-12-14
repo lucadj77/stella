@@ -64,6 +64,7 @@ import { defaultNandeckTarget, importNandeck, scanNandeck } from '../main/import
 import { defaultDextrousTarget, importDextrous, scanDextrous } from '../main/import/dextrous'
 import { readRealPath, realPathMatches, toRealPath, virtualRoot } from '../shared/realPath'
 import { addRoot, ensurePermission, hasPermission, pickFolder } from './fs/roots'
+import { isNativeApp } from './fs/native'
 import { inspectDropped } from '../main/project/launcher'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from '../main/project/projectZip'
 import { assetChanged, assetUrl, openAssets } from './assets'
@@ -478,6 +479,9 @@ export const webApi: Api = {
  * scarica se il browser non sa mostrarlo (Word). Una cartella non fa nulla.
  */
 async function openExportedFile(path: string): Promise<string> {
+  // nell'app per tablet e telefono il file è già nella cartella del progetto, visibile nell'app
+  // File: aprirlo da qui (scheda nuova, scaricamento) non funziona nella vista web dell'app
+  if (isNativeApp()) return ''
   const name = basename(path)
   if (!name.includes('.')) return ''
   const type = browserViewable(path)
