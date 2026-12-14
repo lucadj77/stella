@@ -6667,5 +6667,21 @@ export const fr: Record<MessageKey, string> = {
   'sidebar.allTemplatesHint':
     'Les modèles des composants s’ouvrent depuis leur onglet Modèle ; ici vous pouvez tous les lister',
   'level.fewerItems': 'Moins d’éléments',
-  'table.edit.lessGroups': 'Masquer les règles et bots que vous n’utilisez pas'
+  'table.edit.lessGroups': 'Masquer les règles et bots que vous n’utilisez pas',
+  'home.sortManual': 'Ordre choisi',
+  'home.sortName': 'Par nom',
+  'home.sortHint':
+    'Ordre choisi : faites glisser les fiches pour le changer. Par nom : ne change que l’affichage',
+  'home.filter': 'Filtrer',
+  'home.filterPlaceholder': 'Filtrer par nom…',
+  'home.filterNone': 'Rien ne correspond au filtre',
+  'home.dragHint': 'Faites glisser pour changer l’ordre',
+  'home.templatesUnused': 'Modèles inutilisés ({n})',
+  'home.templatesAll': 'Tous les modèles ({n})',
+  'home.images': 'Images du projet ({n})',
+  'home.more': 'Autres ({n}) ›',
+  'component.switchHint': 'Passer à un autre composant',
+  'component.all': 'Tous les composants',
+  'documents.switchHint': 'Passer à un autre document ou à une note',
+  'documents.all': 'Tous les documents'
 }

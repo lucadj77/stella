@@ -1,39 +1,25 @@
 import { useState } from 'react'
+import { isImageAsset } from '../../../shared/model/assets'
+import { isVariant } from '../../../shared/model/inherit'
 import { countCards } from '../../../shared/model/overview'
 import type { Template } from '../../../shared/model/template'
+import { orderNames, type OrderKind } from '../../../shared/model/order'
 import { toUnit, type LengthUnit } from '../../../shared/model/units'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
+import type { MenuItem } from '../components/Menu'
 import { useI18n } from '../i18n/context'
 import { kindWords } from '../i18n/kinds'
 import { useCards } from '../manage/cards'
 import { Thumb } from '../manage/Thumb'
+import type { Area } from '../navigation/navigation'
+import { useOpenArea } from '../shell/openAreas'
+import { usedTemplateNames } from '../shell/usedTemplates'
+import { HomeList, type HomeItem } from './HomeList'
 
-// Le pagine d'ingresso delle aree: la Panoramica (la casa del progetto), e quello che Documenti
-// e Playtest mostrano finché non si apre un documento o un tavolo. Sono riquadri grandi con un
-// nome, una riga di descrizione e i pulsanti per aprire o creare.
-
-const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
-
-function Tile({
-  title,
-  detail,
-  children,
-  actions
-}: {
-  title: string
-  detail?: string
-  children?: React.ReactNode
-  actions: React.ReactNode
-}): React.JSX.Element {
-  return (
-    <div className="home-tile">
-      {children}
-      <div className="home-tile-title">{title}</div>
-      {detail && <div className="home-tile-detail">{detail}</div>}
-      <div className="home-tile-actions">{actions}</div>
-    </div>
-  )
-}
+// Le case delle aree. La Panoramica è il riassunto del progetto: i prossimi passi e una riga di
+// piccole schede per area, con «Altro» che porta alla casa dell'area. Componenti, Documenti e
+// Playtest hanno la loro casa a schedine, con ordine, filtro e ⋯: è l'unico posto in cui si
+// gestiscono, al posto della vecchia barra laterale.
 
 function NewTile({
   title,
@@ -75,48 +61,6 @@ function Empty({
       </div>
       <button onClick={onClick}>{action}</button>
     </div>
-  )
-}
-
-function SetTile({
-  project,
-  set,
-  unit,
-  onOpen,
-  onTemplate
-}: {
-  project: LoadedProject
-  set: LoadedSet
-  unit: LengthUnit
-  onOpen(): void
-  onTemplate(name: string): void
-}): React.JSX.Element {
-  const { t } = useI18n()
-  const cards = useCards(project)
-  const tpl: Template | undefined = project.templates.find((x) => x.name === set.template)
-  const words = kindWords(t, tpl)
-  const n = set.data ? countCards(set.data) : 0
-  const size = tpl ? `${toUnit(tpl.width, unit)} × ${toUnit(tpl.height, unit)} ${unit} · ` : ''
-  return (
-    <Tile
-      title={set.name}
-      detail={`${size}${words.count(n)}`}
-      actions={
-        <>
-          <button className="primary" onClick={onOpen}>
-            {capital(words.many)}
-          </button>
-          {tpl && <button onClick={() => onTemplate(tpl.name)}>{t('home.template')}</button>}
-        </>
-      }
-    >
-      <div className="home-thumbs">
-        {tpl &&
-          cards(tpl, set, 3).map((card, i) => (
-            <Thumb key={i} card={card} height={112} width={96} />
-          ))}
-      </div>
-    </Tile>
   )
 }
 
@@ -178,6 +122,7 @@ export interface HomeActions {
   openTable(name: string | null): void
   openGame(name: string): void
   newSet(): void
+  newTemplate(): void
   newDocument(): void
   newNote(): void
   newTable(): void
@@ -186,7 +131,19 @@ export interface HomeActions {
   recordTts: (() => void) | null
   pasteReplies(): void
   manage(): void
+  images(): void
   exportAll(): void
+  goArea(area: Area): void
+  /** Apre un menu (⋯ o clic destro) nel punto dell'evento */
+  menu(e: React.MouseEvent, items: MenuItem[]): void
+  setMenu(index: number): MenuItem[]
+  templateMenu(name: string): MenuItem[]
+  documentMenu(name: string): MenuItem[]
+  tableMenu(name: string): MenuItem[]
+  gameMenu(name: string): MenuItem[]
+  moveSet(from: number, to: number): void
+  /** Salva l'ordine scelto a mano di un elenco */
+  setOrder(kind: OrderKind, names: string[]): void
 }
 
 interface Props {
@@ -195,67 +152,286 @@ interface Props {
   actions: HomeActions
 }
 
-function DocumentTiles({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
-  const { t } = useI18n()
-  const docs = project.documents ?? []
-  return docs.length ? (
-    <div className="home-grid">
-      {docs.map((d) => (
-        <Tile
-          key={d.name}
-          title={d.name}
-          actions={
-            <button className="primary" onClick={() => actions.openDocument(d.name)}>
-              {t('home.open')}
-            </button>
-          }
-        />
-      ))}
-      <NewTile title={t('sidebar.newDocument')} onClick={actions.newDocument} />
+/** Le voci di un elenco nell'ordine scelto a mano, e la funzione che le sposta */
+function ordered<T extends { name: string }>(
+  list: T[],
+  saved: string[] | undefined,
+  kind: OrderKind,
+  actions: HomeActions
+): [T[], (from: number, to: number) => void] {
+  const byName = new Map(list.map((x) => [x.name, x]))
+  const names = orderNames(
+    list.map((x) => x.name),
+    // senza un ordine salvato vale quello in cui arrivano dal progetto
+    saved ?? list.map((x) => x.name)
+  )
+  const move = (from: number, to: number): void => {
+    const next = [...names]
+    const [x] = next.splice(from, 1)
+    next.splice(to, 0, x)
+    actions.setOrder(kind, next)
+  }
+  return [names.map((n) => byName.get(n)!), move]
+}
+
+function SetThumbs({
+  project,
+  set,
+  n,
+  height
+}: {
+  project: LoadedProject
+  set: LoadedSet
+  n: number
+  height: number
+}): React.JSX.Element {
+  const cards = useCards(project)
+  const tpl = project.templates.find((x) => x.name === set.template)
+  return (
+    <div className="home-thumbs" style={{ minHeight: height + 24 }}>
+      {tpl &&
+        cards(tpl, set, n).map((card, i) => (
+          <Thumb key={i} card={card} height={height} width={Math.round(height * 0.86)} />
+        ))}
     </div>
-  ) : (
-    <Empty
-      title={t('home.noDocuments')}
-      hint={t('home.noDocumentsHint')}
-      action={`+ ${t('sidebar.newDocument')}`}
-      onClick={actions.newDocument}
+  )
+}
+
+function setItems(
+  project: LoadedProject,
+  unit: LengthUnit,
+  actions: HomeActions,
+  t: T
+): HomeItem[] {
+  return project.sets.map((set, i) => {
+    const tpl: Template | undefined = project.templates.find((x) => x.name === set.template)
+    const words = kindWords(t, tpl)
+    const n = set.data ? countCards(set.data) : 0
+    const size = tpl ? `${toUnit(tpl.width, unit)} × ${toUnit(tpl.height, unit)} ${unit} · ` : ''
+    return {
+      key: set.name,
+      title: set.name,
+      detail: `${size}${words.count(n)}`,
+      thumbs: <SetThumbs project={project} set={set} n={3} height={112} />,
+      primary: [t('home.open'), () => actions.openSet(i)],
+      secondary: tpl ? [t('home.template'), () => actions.openTemplate(tpl.name)] : undefined,
+      menu: () => actions.setMenu(i)
+    }
+  })
+}
+
+type T = ReturnType<typeof useI18n>['t']
+
+/** Componenti: tutti i componenti a schedine, poi i template e le immagini, a richiesta */
+export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Element {
+  const { t } = useI18n()
+  const [templatesOpen, setTemplatesOpen] = useOpenArea('homeTemplates')
+  const [allTemplates, setAllTemplates] = useOpenArea('sidebarTemplates')
+  const used = usedTemplateNames(project)
+  const [templates, moveTemplate] = ordered(
+    project.templates.filter((x) => !isVariant(project.templates, x)),
+    project.file.order?.templates,
+    'templates',
+    actions
+  )
+  const shown = allTemplates ? templates : templates.filter((x) => !used.has(x.name))
+  const images = project.assets.filter(isImageAsset).length
+  return (
+    <div className="home">
+      <HomeList
+        id="sets"
+        title={t('area.components')}
+        items={setItems(project, unit, actions, t)}
+        onMove={actions.moveSet}
+        onMenu={actions.menu}
+        newTile={
+          <NewTile
+            title={t('home.newComponent')}
+            hint={t('home.newComponentHint')}
+            onClick={actions.newSet}
+          />
+        }
+      />
+      <div className="home-more">
+        <button
+          className="home-more-toggle"
+          aria-expanded={templatesOpen}
+          onClick={() => setTemplatesOpen(!templatesOpen)}
+        >
+          {templatesOpen ? '▾' : '▸'}{' '}
+          {allTemplates
+            ? t('home.templatesAll', { n: templates.length })
+            : t('home.templatesUnused', { n: shown.length })}
+        </button>
+        <button
+          className="home-more-toggle"
+          title={t('sidebar.imagesHint')}
+          onClick={actions.images}
+        >
+          ▸ {t('home.images', { n: images })}
+        </button>
+      </div>
+      {templatesOpen && (
+        <HomeList
+          id="templates"
+          title={allTemplates ? t('sidebar.templates') : t('sidebar.otherTemplates')}
+          hint={allTemplates ? undefined : t('sidebar.otherTemplatesHint')}
+          items={shown.map((tpl) => ({
+            key: tpl.name,
+            title: tpl.name,
+            detail: tpl.extends
+              ? `↳ ${tpl.extends}`
+              : `${toUnit(tpl.width, unit)} × ${toUnit(tpl.height, unit)} ${unit}`,
+            primary: [t('home.open'), () => actions.openTemplate(tpl.name)],
+            menu: () => actions.templateMenu(tpl.name)
+          }))}
+          onMove={
+            allTemplates
+              ? moveTemplate
+              : (from, to) => {
+                  // spostando fra i soli non usati, l'ordine completo segue
+                  const names = templates.map((x) => x.name)
+                  const a = names.indexOf(shown[from].name)
+                  const b = names.indexOf(shown[Math.min(to, shown.length - 1)].name)
+                  moveTemplate(a, b)
+                }
+          }
+          onMenu={actions.menu}
+          newTile={<NewTile title={t('sidebar.newTemplate')} onClick={actions.newTemplate} />}
+        />
+      )}
+      {templatesOpen && (
+        <button className="link-button home-all" onClick={() => setAllTemplates(!allTemplates)}>
+          {allTemplates
+            ? t('sidebar.unusedOnly')
+            : t('sidebar.allTemplates', { n: templates.length })}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function DocumentList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
+  const { t } = useI18n()
+  const [docs, move] = ordered(
+    project.documents ?? [],
+    project.file.order?.documents,
+    'documents',
+    actions
+  )
+  return (
+    <HomeList
+      id="documents"
+      title={t('sidebar.documents')}
+      hint={t('home.documentsHint')}
+      items={docs.map((d) => ({
+        key: d.name,
+        title: d.name,
+        primary: [t('home.open'), () => actions.openDocument(d.name)],
+        menu: () => actions.documentMenu(d.name)
+      }))}
+      onMove={move}
+      onMenu={actions.menu}
+      newTile={<NewTile title={t('sidebar.newDocument')} onClick={actions.newDocument} />}
+      empty={
+        <Empty
+          title={t('home.noDocuments')}
+          hint={t('home.noDocumentsHint')}
+          action={`+ ${t('sidebar.newDocument')}`}
+          onClick={actions.newDocument}
+        />
+      }
     />
   )
 }
 
-function TableTiles({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
+function TableList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
   const { t } = useI18n()
-  const tables = project.tables ?? []
-  return tables.length ? (
-    <div className="home-grid">
-      {tables.map((d) => (
-        <Tile
-          key={d.name}
-          title={d.name}
-          actions={
-            <button className="primary" onClick={() => actions.openTable(d.name)}>
-              {t('home.open')}
-            </button>
-          }
+  const [tables, move] = ordered(
+    project.tables ?? [],
+    project.file.order?.tables,
+    'tables',
+    actions
+  )
+  return (
+    <HomeList
+      id="tables"
+      title={t('sidebar.tables')}
+      items={tables.map((d) => ({
+        key: d.name,
+        title: d.name,
+        primary: [t('home.open'), () => actions.openTable(d.name)],
+        menu: () => actions.tableMenu(d.name)
+      }))}
+      onMove={move}
+      onMenu={actions.menu}
+      newTile={<NewTile title={t('tables.new')} onClick={actions.newTable} />}
+      empty={
+        <Empty
+          title={t('home.noTables')}
+          hint={t('home.noTablesHint')}
+          action={`+ ${t('tables.new')}`}
+          onClick={actions.newTable}
         />
-      ))}
-      <NewTile title={t('tables.new')} onClick={actions.newTable} />
-    </div>
-  ) : (
-    <Empty
-      title={t('home.noTables')}
-      hint={t('home.noTablesHint')}
-      action={`+ ${t('tables.new')}`}
-      onClick={actions.newTable}
+      }
     />
   )
 }
 
-/** Panoramica: la casa del progetto, con tutto ciò che contiene e le strade per proseguire */
-export function ProjectHome({ project, unit, actions }: Props): React.JSX.Element {
+/** Una riga della Panoramica: poche schede piccole e «Altro» verso la casa dell'area */
+function SummaryRow({
+  title,
+  items,
+  more,
+  onNew,
+  newLabel
+}: {
+  title: string
+  items: { key: string; title: string; detail?: string; thumb?: React.ReactNode; open(): void }[]
+  more(): void
+  onNew(): void
+  newLabel: string
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const MAX = 6
+  return (
+    <section className="home-row">
+      <h2 className="home-section">
+        <button className="link-button" onClick={more}>
+          {title}
+        </button>
+      </h2>
+      <div className="home-row-items">
+        {items.slice(0, MAX).map((x) => (
+          <button key={x.key} className="home-chip" onClick={x.open} title={x.title}>
+            {x.thumb}
+            <span className="home-chip-title">{x.title}</span>
+            {x.detail && <span className="home-tile-detail">{x.detail}</span>}
+          </button>
+        ))}
+        {items.length > MAX ? (
+          <button className="home-chip home-chip-more" onClick={more}>
+            {t('home.more', { n: items.length - MAX })}
+          </button>
+        ) : (
+          <button className="home-chip home-chip-more" onClick={onNew}>
+            + {newLabel}
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Panoramica: il riassunto del progetto, da cui si arriva a tutto in fretta */
+export function ProjectHome({ project, actions }: Props): React.JSX.Element {
   const { t } = useI18n()
   const count = (label: string, n: number): string => `${label}: ${n}`
   const started = project.sets.some((s) => (s.data?.rows.length ?? 0) > 0)
+  const order = project.file.order
+  const [docs] = ordered(project.documents ?? [], order?.documents, 'documents', actions)
+  const [notes] = ordered(project.notes ?? [], order?.notes, 'notes', actions)
+  const [tables] = ordered(project.tables ?? [], order?.tables, 'tables', actions)
   return (
     <div className="home">
       <div className="home-head">
@@ -283,69 +459,90 @@ export function ProjectHome({ project, unit, actions }: Props): React.JSX.Elemen
           [t('home.next.export'), t('home.next.exportHint'), actions.exportAll]
         ]}
       />
-      <h2 className="home-section">{t('area.components')}</h2>
-      <div className="home-grid">
-        {project.sets.map((s, i) => (
-          <SetTile
-            key={s.name}
-            project={project}
-            set={s}
-            unit={unit}
-            onOpen={() => actions.openSet(i)}
-            onTemplate={actions.openTemplate}
-          />
-        ))}
-        <NewTile
-          title={t('home.newComponent')}
-          hint={t('home.newComponentHint')}
-          onClick={actions.newSet}
-        />
-      </div>
-      <h2 className="home-section">{t('area.documents')}</h2>
-      <DocumentTiles project={project} actions={actions} />
-      <h2 className="home-section">{t('area.playtest')}</h2>
-      <TableTiles project={project} actions={actions} />
+      <SummaryRow
+        title={t('area.components')}
+        items={project.sets.map((s, i) => ({
+          key: s.name,
+          title: s.name,
+          thumb: <SetThumbs project={project} set={s} n={1} height={64} />,
+          detail: kindWords(
+            t,
+            project.templates.find((x) => x.name === s.template)
+          ).count(s.data ? countCards(s.data) : 0),
+          open: () => actions.openSet(i)
+        }))}
+        more={() => actions.goArea('components')}
+        onNew={actions.newSet}
+        newLabel={t('home.newComponent')}
+      />
+      <SummaryRow
+        title={t('area.documents')}
+        items={[
+          ...docs.map((d) => ({
+            key: `d:${d.name}`,
+            title: d.name,
+            open: () => actions.openDocument(d.name)
+          })),
+          ...notes.map((n) => ({
+            key: `n:${n.name}`,
+            title: n.name,
+            detail: t('sidebar.notes'),
+            open: () => actions.openNote(n.name)
+          }))
+        ]}
+        more={() => actions.goArea('documents')}
+        onNew={actions.newDocument}
+        newLabel={t('sidebar.newDocument')}
+      />
+      <SummaryRow
+        title={t('area.playtest')}
+        items={tables.map((d) => ({
+          key: d.name,
+          title: d.name,
+          open: () => actions.openTable(d.name)
+        }))}
+        more={() => actions.goArea('playtest')}
+        onNew={actions.newTable}
+        newLabel={t('tables.new')}
+      />
     </div>
   )
 }
 
-/** Documenti, finché non se ne apre uno: i documenti da stampare e le note per sé */
+/** Documenti: i documenti da stampare e le note per sé */
 export function DocumentsHome({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element {
   const { t } = useI18n()
-  const notes = project.notes ?? []
+  const [notes, moveNote] = ordered(
+    project.notes ?? [],
+    project.file.order?.notes,
+    'notes',
+    actions
+  )
   return (
     <div className="home">
-      <div className="home-head">
-        <h1>{t('home.documentsTitle')}</h1>
-      </div>
-      <h2 className="home-section">
-        {t('sidebar.documents')} · {t('home.documentsHint')}
-      </h2>
-      <DocumentTiles project={project} actions={actions} />
-      <h2 className="home-section">
-        {t('sidebar.notes')} · {t('home.notesHint')}
-      </h2>
-      <div className="home-grid">
-        {notes.map((n) => (
-          <Tile
-            key={n.name}
-            title={n.name}
-            detail={n.text
-              .replace(/[#*_>`[\]]/g, '')
-              .trim()
-              .slice(0, 90)}
-            actions={
-              <button onClick={() => actions.openNote(n.name)}>{t('home.openBeside')}</button>
-            }
-          />
-        ))}
-        <NewTile title={t('sidebar.newNote')} onClick={actions.newNote} />
-      </div>
+      <DocumentList project={project} actions={actions} />
+      <HomeList
+        id="notes"
+        title={t('sidebar.notes')}
+        hint={t('home.notesHint')}
+        items={notes.map((n) => ({
+          key: n.name,
+          title: n.name,
+          detail: n.text
+            .replace(/[#*_>`[\]]/g, '')
+            .trim()
+            .slice(0, 90),
+          primary: [t('home.openBeside'), () => actions.openNote(n.name)]
+        }))}
+        onMove={moveNote}
+        onMenu={actions.menu}
+        newTile={<NewTile title={t('sidebar.newNote')} onClick={actions.newNote} />}
+      />
     </div>
   )
 }
 
-/** Playtest, finché non si apre un tavolo: i tavoli di gioco e le partite registrate */
+/** Playtest: i modi di provare il gioco, i tavoli di gioco e le partite registrate */
 export function PlaytestHome({
   project,
   actions,
@@ -355,12 +552,14 @@ export function PlaytestHome({
   recording: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
-  const games = project.playtests ?? []
+  const [games, moveGame] = ordered(
+    project.playtests ?? [],
+    project.file.order?.playtests,
+    'playtests',
+    actions
+  )
   return (
     <div className="home">
-      <div className="home-head">
-        <h1>{t('area.playtest')}</h1>
-      </div>
       {/* i modi di fare un playtest, che prima stavano nel menu Playtest della barra in alto */}
       <div className="home-actions">
         <button
@@ -384,21 +583,20 @@ export function PlaytestHome({
           </button>
         )}
       </div>
-      <h2 className="home-section">{t('sidebar.tables')}</h2>
-      <TableTiles project={project} actions={actions} />
+      <TableList project={project} actions={actions} />
       {games.length > 0 && (
-        <>
-          <h2 className="home-section">{t('sidebar.playtest')}</h2>
-          <div className="home-grid">
-            {games.map((g) => (
-              <Tile
-                key={g.name}
-                title={g.name}
-                actions={<button onClick={() => actions.openGame(g.name)}>{t('home.open')}</button>}
-              />
-            ))}
-          </div>
-        </>
+        <HomeList
+          id="playtests"
+          title={t('sidebar.playtest')}
+          items={games.map((g) => ({
+            key: g.name,
+            title: g.name,
+            primary: [t('home.open'), () => actions.openGame(g.name)],
+            menu: () => actions.gameMenu(g.name)
+          }))}
+          onMove={moveGame}
+          onMenu={actions.menu}
+        />
       )}
     </div>
   )

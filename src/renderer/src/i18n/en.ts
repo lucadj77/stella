@@ -6498,7 +6498,22 @@ export const en = {
   'sidebar.allTemplatesHint':
     'The templates of the components open from their Template tab; here you can list them all',
   'level.fewerItems': 'Fewer items',
-  'table.edit.lessGroups': 'Hide rules and bots you are not using'
+  'table.edit.lessGroups': 'Hide rules and bots you are not using',
+  'home.sortManual': 'Chosen order',
+  'home.sortName': 'By name',
+  'home.sortHint': 'Chosen order: drag the cards to change it. By name: only changes the view',
+  'home.filter': 'Filter',
+  'home.filterPlaceholder': 'Filter by name…',
+  'home.filterNone': 'Nothing matches the filter',
+  'home.dragHint': 'Drag to change the order',
+  'home.templatesUnused': 'Unused templates ({n})',
+  'home.templatesAll': 'All templates ({n})',
+  'home.images': 'Project images ({n})',
+  'home.more': 'Other ({n}) ›',
+  'component.switchHint': 'Go to another component',
+  'component.all': 'All components',
+  'documents.switchHint': 'Go to another document or note',
+  'documents.all': 'All documents'
 }
 
 export type MessageKey = keyof typeof en

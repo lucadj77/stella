@@ -16411,3 +16411,164 @@ button.home-next-item {
   margin: 2px 0 6px 6px;
   font-size: 12px;
 }
+
+/* Case delle aree: sezioni a schedine con ordine, filtro e ⋯ (al posto della barra laterale) */
+.home-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 30px;
+}
+
+.home-list-head .home-section {
+  margin: 0;
+}
+
+.home-section-hint {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.home-mini {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+
+.home-filter {
+  min-height: 28px;
+  width: 200px;
+  font-size: 13px;
+}
+
+.home-tile-actions button.home-tile-more {
+  flex: 0 0 auto;
+  min-width: 36px;
+}
+
+.home-tile[draggable='true'] {
+  cursor: grab;
+}
+
+.home-tile.dragging {
+  opacity: 0.4;
+}
+
+.home-tile.drop-before {
+  box-shadow: -4px 0 0 var(--accent);
+}
+
+.home-tile.drop-after {
+  box-shadow: 4px 0 0 var(--accent);
+}
+
+.home-more {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.home-more-toggle {
+  min-height: 36px;
+}
+
+.home-all {
+  align-self: flex-start;
+}
+
+/* Panoramica: una riga di piccole schede per area */
+.home-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-row .home-section .link-button {
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+}
+
+.home-row-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.home-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.home-chip .home-thumbs {
+  align-self: stretch;
+  padding: 6px;
+}
+
+.home-chip-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.home-chip-more {
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  border-style: dashed;
+  min-height: 44px;
+}
+
+/* Nome del componente con ▾: apre l'elenco degli altri componenti */
+.component-title .component-switch {
+  font-size: 20px;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 6px;
+  margin-left: -6px;
+  cursor: pointer;
+}
+
+.component-title .component-switch:hover,
+.component-title .component-switch.active {
+  background: var(--accent-soft);
+}
+
+.document-switch {
+  min-width: 32px;
+}
+
+.home-row .home-section .link-button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.home-row .home-section .link-button:hover {
+  color: var(--accent);
+}

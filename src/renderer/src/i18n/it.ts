@@ -6572,5 +6572,21 @@ export const it: Record<MessageKey, string> = {
   'sidebar.allTemplatesHint':
     'I template dei componenti si aprono dalla loro scheda Template; qui li puoi elencare tutti',
   'level.fewerItems': 'Meno voci',
-  'table.edit.lessGroups': 'Nascondi regole e bot che non usi'
+  'table.edit.lessGroups': 'Nascondi regole e bot che non usi',
+  'home.sortManual': 'Ordine scelto',
+  'home.sortName': 'Per nome',
+  'home.sortHint':
+    'Ordine scelto: trascina le schede per cambiarlo. Per nome: cambia solo la vista',
+  'home.filter': 'Filtra',
+  'home.filterPlaceholder': 'Filtra per nome…',
+  'home.filterNone': 'Nessuna voce corrisponde al filtro',
+  'home.dragHint': 'Trascina per cambiare l’ordine',
+  'home.templatesUnused': 'Template non usati ({n})',
+  'home.templatesAll': 'Tutti i template ({n})',
+  'home.images': 'Immagini del progetto ({n})',
+  'home.more': 'Altro ({n}) ›',
+  'component.switchHint': 'Passa a un altro componente',
+  'component.all': 'Tutti i componenti',
+  'documents.switchHint': 'Passa a un altro documento o a una nota',
+  'documents.all': 'Tutti i documenti'
 }

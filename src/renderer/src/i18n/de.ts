@@ -6666,5 +6666,21 @@ export const de: Record<MessageKey, string> = {
   'sidebar.allTemplatesHint':
     'Die Vorlagen der Komponenten öffnen sich über ihren Reiter Vorlage; hier kannst du alle auflisten',
   'level.fewerItems': 'Weniger Einträge',
-  'table.edit.lessGroups': 'Nicht genutzte Regeln und Bots ausblenden'
+  'table.edit.lessGroups': 'Nicht genutzte Regeln und Bots ausblenden',
+  'home.sortManual': 'Gewählte Reihenfolge',
+  'home.sortName': 'Nach Name',
+  'home.sortHint':
+    'Gewählte Reihenfolge: Karten ziehen, um sie zu ändern. Nach Name: ändert nur die Ansicht',
+  'home.filter': 'Filtern',
+  'home.filterPlaceholder': 'Nach Name filtern…',
+  'home.filterNone': 'Nichts passt zum Filter',
+  'home.dragHint': 'Ziehen, um die Reihenfolge zu ändern',
+  'home.templatesUnused': 'Unbenutzte Vorlagen ({n})',
+  'home.templatesAll': 'Alle Vorlagen ({n})',
+  'home.images': 'Bilder des Projekts ({n})',
+  'home.more': 'Weitere ({n}) ›',
+  'component.switchHint': 'Zu einer anderen Komponente wechseln',
+  'component.all': 'Alle Komponenten',
+  'documents.switchHint': 'Zu einem anderen Dokument oder einer Notiz wechseln',
+  'documents.all': 'Alle Dokumente'
 }

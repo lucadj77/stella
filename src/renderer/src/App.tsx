@@ -239,7 +239,13 @@ import type { Area } from './navigation/navigation'
 import { installLongPress } from './shell/longPress'
 import { useWidthClass } from './shell/useWidthClass'
 import { AREA_SECTIONS, VisibleSections } from './shell/areas'
-import { DocumentsHome, PlaytestHome, ProjectHome, type HomeActions } from './home/AreaHomes'
+import {
+  ComponentsHome,
+  DocumentsHome,
+  PlaytestHome,
+  ProjectHome,
+  type HomeActions
+} from './home/AreaHomes'
 import { menuEntries, type CommandEntry } from './shell/searchEntries'
 import CommandSearch from './components/CommandSearch'
 import type { EditorChange } from './editor/TemplateEditor'
@@ -464,6 +470,7 @@ function App(): React.JSX.Element {
     managing,
     setManaging,
     area,
+    home: areaHome,
     owner,
     setArea,
     go
@@ -3922,6 +3929,7 @@ function App(): React.JSX.Element {
     openTable,
     openGame: (name) => go({ kind: 'playtest', name }),
     newSet: () => setCreatingSet(true),
+    newTemplate: () => setCreating(true),
     newDocument: () => void newDocument(),
     newNote: () => void newNote(),
     newTable: () => void newTable(),
@@ -3929,10 +3937,20 @@ function App(): React.JSX.Element {
     recordTts: window.api.isWeb ? null : () => setPlaytestDialog(true),
     pasteReplies: () => setPasteReplies(true),
     manage: () => openManage(),
-    exportAll: () => openExport()
+    images: () => openManage('images'),
+    exportAll: () => openExport(),
+    goArea: setArea,
+    menu: contextMenu.open,
+    setMenu,
+    templateMenu,
+    documentMenu,
+    tableMenu,
+    gameMenu: playtestMenu,
+    moveSet,
+    setOrder: setListOrder
   }
-  // ogni area mostra le sue sezioni; la Panoramica non ha barra laterale
-  const sidebar = project && area !== 'project' && (
+  // la barra laterale resta solo in Componenti; le altre aree hanno la loro casa a schedine
+  const sidebar = project && area === 'components' && (
     <VisibleSections.Provider value={AREA_SECTIONS[area]}>
       <Sidebar
         lengthUnit={lengthUnit}
@@ -4763,8 +4781,15 @@ function App(): React.JSX.Element {
                                       recording={playtest.recording}
                                     />
                                   ) : area === 'documents' &&
-                                    !project.documents?.some((d) => d.name === openDocument) ? (
+                                    (areaHome ||
+                                      !project.documents?.some((d) => d.name === openDocument)) ? (
                                     <DocumentsHome project={project} actions={homeActions} />
+                                  ) : area === 'components' && areaHome ? (
+                                    <ComponentsHome
+                                      project={project}
+                                      unit={lengthUnit}
+                                      actions={homeActions}
+                                    />
                                   ) : openDocument &&
                                     project.documents?.some((d) => d.name === openDocument) ? (
                                     <DocumentView
@@ -4778,6 +4803,35 @@ function App(): React.JSX.Element {
                                       others={project.documents
                                         .map((d) => d.name)
                                         .filter((n) => n !== openDocument)}
+                                      switcher={[
+                                        ...orderNames(
+                                          project.documents.map((d) => d.name),
+                                          project.file.order?.documents ??
+                                            project.documents.map((d) => d.name)
+                                        ).map((n) => ({
+                                          label: n,
+                                          checked: n === openDocument,
+                                          onClick: () => go({ kind: 'document', name: n })
+                                        })),
+                                        ...(project.notes?.length
+                                          ? [
+                                              { heading: t('sidebar.notes') },
+                                              ...project.notes.map((n) => ({
+                                                label: n.name,
+                                                onClick: () => homeActions.openNote(n.name)
+                                              }))
+                                            ]
+                                          : []),
+                                        'sep' as const,
+                                        {
+                                          label: t('documents.all'),
+                                          onClick: () => setArea('documents')
+                                        },
+                                        {
+                                          label: `+ ${t('sidebar.newDocument')}`,
+                                          onClick: () => void newDocument()
+                                        }
+                                      ]}
                                       project={project.file.name}
                                       file={project.file}
                                       sets={project.sets}
@@ -4798,6 +4852,22 @@ function App(): React.JSX.Element {
                                   ) : editing || current ? (
                                     <div className="component-view">
                                       <ComponentHeader
+                                        switcher={[
+                                          ...project.sets.map((s, i) => ({
+                                            label: s.name,
+                                            checked: s === componentSet,
+                                            onClick: () => setSelected({ kind: 'set', index: i })
+                                          })),
+                                          'sep' as const,
+                                          {
+                                            label: t('component.all'),
+                                            onClick: () => setArea('components')
+                                          },
+                                          {
+                                            label: `+ ${t('home.newComponent')}`,
+                                            onClick: () => setCreatingSet(true)
+                                          }
+                                        ]}
                                         set={componentSet}
                                         template={componentTemplate}
                                         sets={project.sets}

@@ -6609,5 +6609,21 @@ export const es: Record<MessageKey, string> = {
   'sidebar.allTemplatesHint':
     'Las plantillas de los componentes se abren desde su pestaña Plantilla; aquí puedes listarlas todas',
   'level.fewerItems': 'Menos opciones',
-  'table.edit.lessGroups': 'Ocultar reglas y bots que no usas'
+  'table.edit.lessGroups': 'Ocultar reglas y bots que no usas',
+  'home.sortManual': 'Orden elegido',
+  'home.sortName': 'Por nombre',
+  'home.sortHint':
+    'Orden elegido: arrastra las fichas para cambiarlo. Por nombre: solo cambia la vista',
+  'home.filter': 'Filtrar',
+  'home.filterPlaceholder': 'Filtrar por nombre…',
+  'home.filterNone': 'Nada coincide con el filtro',
+  'home.dragHint': 'Arrastra para cambiar el orden',
+  'home.templatesUnused': 'Plantillas sin usar ({n})',
+  'home.templatesAll': 'Todas las plantillas ({n})',
+  'home.images': 'Imágenes del proyecto ({n})',
+  'home.more': 'Otros ({n}) ›',
+  'component.switchHint': 'Ir a otro componente',
+  'component.all': 'Todos los componentes',
+  'documents.switchHint': 'Ir a otro documento o a una nota',
+  'documents.all': 'Todos los documentos'
 }

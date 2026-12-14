@@ -5,7 +5,11 @@ import { useState } from 'react'
  * Metà superiore della voce: prima; metà inferiore: dopo. `onMove` riceve la posizione che la voce
  * avrà dopo lo spostamento e la voce su cui è stata lasciata; `dragging` è la voce trascinata.
  */
-export function useDragReorder(onMove: (from: number, to: number, target: number) => void): {
+export function useDragReorder(
+  onMove: (from: number, to: number, target: number) => void,
+  /** 'x' per le griglie che scorrono in orizzontale, come le schedine delle case */
+  axis: 'x' | 'y' = 'y'
+): {
   dragging: number | null
   itemProps(i: number): React.HTMLAttributes<HTMLElement> & { draggable: boolean }
 } {
@@ -37,7 +41,8 @@ export function useDragReorder(onMove: (from: number, to: number, target: number
         if (dragging === null) return
         e.preventDefault()
         const r = e.currentTarget.getBoundingClientRect()
-        const after = e.clientY > r.top + r.height / 2
+        const after =
+          axis === 'x' ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2
         if (drop?.index !== i || drop.after !== after) setDrop({ index: i, after })
       },
       onDrop: (e) => {

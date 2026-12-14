@@ -182,4 +182,3 @@ describe('card score', () => {
     expect(pts.get(pieces[6].id)?.value).toBe(3)
   })
 })
-
