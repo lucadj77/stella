@@ -802,13 +802,13 @@ export const es: Record<MessageKey, string> = {
   'editor.multiSelection':
     'Muévelas juntas sobre el componente, o agrúpalas para tratarlas como una sola capa.',
   'source.properties': 'Otras columnas para esta capa: {columns}',
-  'source.label': 'Valor en los componentes',
-  'source.short.column': 'Columna',
+  'source.label': 'Toma el valor de',
+  'source.short.column': 'Campo',
   'source.kind.column': 'Columna de la hoja',
   'source.kind.fixed': 'Fijo',
   'source.kind.formula': 'Fórmula',
-  'source.column': 'Columna',
-  'source.columnHint': 'Vacío: la columna con el mismo nombre que la capa',
+  'source.column': 'Campo',
+  'source.columnHint': 'Vacío: el campo con el mismo nombre que la capa',
   'source.formula': 'Fórmula',
   'source.formulaHint':
     '{field} toma el valor de la fila. Con + - * / y un resultado numérico se calcula: {forza}+2, {nome}.png',
@@ -817,9 +817,9 @@ export const es: Record<MessageKey, string> = {
   'source.formulaNote': 'Se calcula para cada componente a partir de los campos de su fila.',
   'source.formulaPreview': 'Primer componente de {set}: {value}',
   'source.columnFound':
-    'De la columna “{column}” ({sets}). Una celda vacía usa el valor predeterminado de justo debajo.',
+    'Del campo “{column}” ({sets}). Un campo vacío usa el valor predeterminado de justo debajo.',
   'source.columnMissing':
-    'Ninguna hoja tiene aún una columna “{column}”: todos los componentes muestran el valor fijado abajo.',
+    'Ningún componente tiene aún un campo “{column}”: todos los componentes muestran el valor fijado abajo.',
   'layers.title': 'Capas',
   'layers.empty': 'No hay capas. Añade una con la barra de herramientas.',
   'layers.up': 'Traer adelante',
@@ -865,7 +865,7 @@ export const es: Record<MessageKey, string> = {
   'source.options': 'Opciones',
   'source.optionsEmpty': 'Aún no hay opciones: añade la primera.',
   'source.option': 'Opción {n}',
-  'source.optionDefault': 'Se usa cuando la celda está vacía (valor de la plantilla)',
+  'source.optionDefault': 'Se usa cuando el campo está vacío (valor de la plantilla)',
   'source.optionUp': 'Subir',
   'source.optionDrag': 'Arrastra para cambiar el orden',
   'source.optionDown': 'Bajar',
@@ -1187,8 +1187,7 @@ export const es: Record<MessageKey, string> = {
   'prop.srcDefault': 'Imagen predeterminada',
   'editor.essentials': '{what} {name} · esenciales',
   'editor.essentialsMany': 'Capas',
-  'editor.essentialsHint':
-    '↑ en un panel trae aquí una opción, × la devuelve. Se recuerda para cada tipo de capa.',
+  'editor.essentialsHint': '↑ en un panel trae aquí una opción, × la devuelve.',
   'editor.resetEssentials': 'Volver a las predeterminadas',
   'editor.toEssentials': 'Mostrar entre las esenciales',
   'editor.fromEssentials': 'Devolver a su panel',

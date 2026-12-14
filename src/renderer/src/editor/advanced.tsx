@@ -115,8 +115,7 @@ export function Essentials({
   const changed = Object.keys(p).some((k) => k.startsWith(kind + ':'))
   return (
     <AreaContext.Provider value={{ kind, el }}>
-      <div className="prop-essentials">
-        <h3>{title}</h3>
+      <div className="prop-essentials" role="group" aria-label={title}>
         <div className="prop-essentials-items" ref={setEl} />
         <p className="muted small prop-essentials-hint">
           {t('editor.essentialsHint')}

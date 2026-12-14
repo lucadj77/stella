@@ -821,13 +821,13 @@ export const fr: Record<MessageKey, string> = {
   'editor.multiSelection':
     'Déplacez-les ensemble sur le composant, ou groupez-les pour les traiter comme un seul calque.',
   'source.properties': 'Autres colonnes pour ce calque : {columns}',
-  'source.label': 'Valeur sur les composants',
-  'source.short.column': 'Colonne',
+  'source.label': 'Prend la valeur de',
+  'source.short.column': 'Champ',
   'source.kind.column': 'Colonne de la feuille',
   'source.kind.fixed': 'Fixe',
   'source.kind.formula': 'Formule',
-  'source.column': 'Colonne',
-  'source.columnHint': 'Vide : la colonne qui porte le même nom que le calque',
+  'source.column': 'Champ',
+  'source.columnHint': 'Vide : le champ qui porte le même nom que le calque',
   'source.formula': 'Formule',
   'source.formulaHint':
     '{field} prend la valeur de la ligne. Avec + - * / et un résultat numérique, elle est calculée : {forza}+2, {nome}.png',
@@ -836,9 +836,9 @@ export const fr: Record<MessageKey, string> = {
   'source.formulaNote': 'Calculée pour chaque composant à partir des champs de sa ligne.',
   'source.formulaPreview': 'Premier composant de {set} : {value}',
   'source.columnFound':
-    'De la colonne « {column} » ({sets}). Une cellule vide utilise la valeur par défaut juste en dessous.',
+    'Du champ « {column} » ({sets}). Un champ vide utilise la valeur par défaut juste en dessous.',
   'source.columnMissing':
-    "Aucune feuille n'a encore de colonne « {column} » : chaque composant affiche la valeur définie ci-dessous.",
+    "Aucun composant n'a encore de champ « {column} » : chaque composant affiche la valeur définie ci-dessous.",
   'layers.title': 'Calques',
   'layers.empty': "Aucun calque. Ajoutez-en un avec la barre d'outils.",
   'layers.up': 'Avancer',
@@ -884,7 +884,7 @@ export const fr: Record<MessageKey, string> = {
   'source.options': 'Choix',
   'source.optionsEmpty': 'Pas encore de choix : ajoutez le premier.',
   'source.option': 'Choix {n}',
-  'source.optionDefault': 'Utilisé quand la cellule est vide (valeur du modèle)',
+  'source.optionDefault': 'Utilisé quand le champ est vide (valeur du modèle)',
   'source.optionUp': 'Monter',
   'source.optionDrag': "Faites glisser pour changer l'ordre",
   'source.optionDown': 'Descendre',
@@ -1207,8 +1207,7 @@ export const fr: Record<MessageKey, string> = {
   'prop.srcDefault': 'Image par défaut',
   'editor.essentials': '{what} {name} · essentiels',
   'editor.essentialsMany': 'Calques',
-  'editor.essentialsHint':
-    '↑ dans un panneau amène une option ici, × la renvoie. Mémorisé pour chaque type de calque.',
+  'editor.essentialsHint': '↑ dans un panneau amène une option ici, × la renvoie.',
   'editor.resetEssentials': 'Revenir à ceux par défaut',
   'editor.toEssentials': 'Afficher parmi les essentiels',
   'editor.fromEssentials': 'Renvoyer dans son panneau',

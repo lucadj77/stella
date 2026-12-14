@@ -16127,7 +16127,7 @@ button.home-next-item {
 
 /* Pannello delle proprietà: le essenziali in alto, il resto in pannelli che si aprono uno alla volta */
 .prop-essentials {
-  margin: 0 0 6px;
+  margin: 12px 0 6px;
   padding-bottom: 4px;
 }
 
@@ -16190,19 +16190,28 @@ button.home-next-item {
 }
 
 .prop-panel {
-  border-top: 1px solid var(--border);
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
 }
 
 .prop-panel > summary {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 0;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: var(--bg);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text);
   list-style: none;
+}
+
+.prop-panel > summary:hover {
+  background: var(--accent-soft);
 }
 
 .prop-panel > summary::-webkit-details-marker {
@@ -16212,6 +16221,7 @@ button.home-next-item {
 .prop-panel > summary::before {
   content: '▸';
   width: 10px;
+  color: var(--muted);
 }
 
 .prop-panel[open] > summary::before {
@@ -16219,7 +16229,8 @@ button.home-next-item {
 }
 
 .prop-panel[open] > summary {
-  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  border-radius: 5px 5px 0 0;
 }
 
 .prop-panel-title {
@@ -16227,13 +16238,24 @@ button.home-next-item {
 }
 
 .prop-panel-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--panel);
   font-weight: 400;
   font-size: 11px;
+  line-height: 18px;
+  text-align: center;
   color: var(--muted);
 }
 
 .prop-panel[open] {
   padding-bottom: 8px;
+}
+
+.prop-panel[open] > :not(summary) {
+  margin-left: 10px;
+  margin-right: 10px;
 }
 
 .prop-panel .prop-panel {

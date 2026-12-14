@@ -819,13 +819,13 @@ export const de: Record<MessageKey, string> = {
   'editor.multiSelection':
     'Verschiebe sie gemeinsam auf der Komponente oder gruppiere sie, um sie wie eine Ebene zu behandeln.',
   'source.properties': 'Andere Spalten für diese Ebene: {columns}',
-  'source.label': 'Wert bei den Komponenten',
-  'source.short.column': 'Spalte',
+  'source.label': 'Übernimmt den Wert aus',
+  'source.short.column': 'Feld',
   'source.kind.column': 'Tabellenspalte',
   'source.kind.fixed': 'Fest',
   'source.kind.formula': 'Formel',
-  'source.column': 'Spalte',
-  'source.columnHint': 'Leer: die Spalte mit demselben Namen wie die Ebene',
+  'source.column': 'Feld',
+  'source.columnHint': 'Leer: das Feld mit demselben Namen wie die Ebene',
   'source.formula': 'Formel',
   'source.formulaHint':
     '{field} übernimmt den Wert aus der Zeile. Mit + - * / und einem numerischen Ergebnis wird gerechnet: {forza}+2, {nome}.png',
@@ -834,9 +834,9 @@ export const de: Record<MessageKey, string> = {
   'source.formulaNote': 'Für jede Komponente aus den Feldern ihrer Zeile berechnet.',
   'source.formulaPreview': 'Erste Komponente von {set}: {value}',
   'source.columnFound':
-    'Aus der Spalte „{column}“ ({sets}). Eine leere Zelle verwendet den Standardwert direkt darunter.',
+    'Aus dem Feld „{column}“ ({sets}). Ein leeres Feld verwendet den Standardwert direkt darunter.',
   'source.columnMissing':
-    'Noch kein Tabellenblatt hat eine Spalte „{column}“: Jede Komponente zeigt den unten festgelegten Wert.',
+    'Noch keine Komponente hat ein Feld „{column}“: jede Komponente zeigt den unten festgelegten Wert.',
   'layers.title': 'Ebenen',
   'layers.empty': 'Keine Ebenen. Füge eine mit der Werkzeugleiste hinzu.',
   'layers.up': 'Nach vorn',
@@ -882,7 +882,7 @@ export const de: Record<MessageKey, string> = {
   'source.options': 'Optionen',
   'source.optionsEmpty': 'Noch keine Optionen: Füge die erste hinzu.',
   'source.option': 'Option {n}',
-  'source.optionDefault': 'Wird verwendet, wenn die Zelle leer ist (Wert der Vorlage)',
+  'source.optionDefault': 'Gilt, wenn das Feld leer ist (Wert der Vorlage)',
   'source.optionUp': 'Nach oben',
   'source.optionDrag': 'Ziehen, um die Reihenfolge zu ändern',
   'source.optionDown': 'Nach unten',
@@ -1210,7 +1210,7 @@ export const de: Record<MessageKey, string> = {
   'editor.essentials': '{what} {name} · Wichtigstes',
   'editor.essentialsMany': 'Ebenen',
   'editor.essentialsHint':
-    '↑ in einem Bereich holt eine Einstellung hierher, × schickt sie zurück. Für jede Ebenenart gespeichert.',
+    '↑ in einem Bereich holt eine Einstellung hierher, × schickt sie zurück.',
   'editor.resetEssentials': 'Zurück zur Grundauswahl',
   'editor.toEssentials': 'Unter Wichtigstes zeigen',
   'editor.fromEssentials': 'Zurück in seinen Bereich',

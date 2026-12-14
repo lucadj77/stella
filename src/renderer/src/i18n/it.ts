@@ -801,13 +801,13 @@ export const it: Record<MessageKey, string> = {
   'editor.multiSelection':
     'Spostali insieme sul componente, o raggruppali per trattarli come un solo livello.',
   'source.properties': 'Altre colonne di questo livello: {columns}',
-  'source.label': 'Valore sui componenti',
-  'source.short.column': 'Colonna',
+  'source.label': 'Prende il valore da',
+  'source.short.column': 'Campo',
   'source.kind.column': 'Colonna del foglio',
   'source.kind.fixed': 'Fisso',
   'source.kind.formula': 'Formula',
-  'source.column': 'Colonna',
-  'source.columnHint': 'Vuoto: la colonna con lo stesso nome del livello',
+  'source.column': 'Campo',
+  'source.columnHint': 'Vuoto: il campo con lo stesso nome del livello',
   'source.formula': 'Formula',
   'source.formulaHint':
     '{campo} prende il valore della riga. Con + - * / e un risultato numerico si calcola: {forza}+2, {nome}.png',
@@ -816,9 +816,9 @@ export const it: Record<MessageKey, string> = {
   'source.formulaNote': 'Calcolato per ogni componente dai campi della sua riga.',
   'source.formulaPreview': 'Primo componente di {set}: {value}',
   'source.columnFound':
-    'Dalla colonna «{column}» ({sets}). Una cella vuota usa il valore di base qui sotto.',
+    'Dal campo «{column}» ({sets}). Un campo vuoto usa il valore di base qui sotto.',
   'source.columnMissing':
-    'Nessun foglio ha ancora una colonna «{column}»: tutti i componenti mostrano il valore impostato qui sotto.',
+    'Nessun componente ha ancora un campo «{column}»: tutti i componenti mostrano il valore impostato qui sotto.',
   'layers.title': 'Livelli',
   'layers.empty': 'Nessun livello. Aggiungine uno dalla barra degli strumenti.',
   'layers.up': 'Porta avanti',
@@ -864,7 +864,7 @@ export const it: Record<MessageKey, string> = {
   'source.options': 'Voci',
   'source.optionsEmpty': 'Nessuna voce: aggiungi la prima.',
   'source.option': 'Voce {n}',
-  'source.optionDefault': 'Vale quando la cella è vuota (valore del template)',
+  'source.optionDefault': 'Vale quando il campo è vuoto (valore del template)',
   'source.optionUp': 'Sposta su',
   'source.optionDrag': 'Trascina per cambiare l’ordine',
   'source.optionDown': 'Sposta giù',
@@ -1186,8 +1186,7 @@ export const it: Record<MessageKey, string> = {
   'prop.srcDefault': 'Immagine di base',
   'editor.essentials': '{what} {name} · essenziali',
   'editor.essentialsMany': 'Livelli',
-  'editor.essentialsHint':
-    '↑ in un pannello porta qui una voce, × la rimanda indietro. Ricordate per ogni tipo di livello.',
+  'editor.essentialsHint': '↑ in un pannello porta qui una voce, × la rimanda indietro.',
   'editor.resetEssentials': 'Torna a quelle di base',
   'editor.toEssentials': 'Mostra fra le essenziali',
   'editor.fromEssentials': 'Rimanda nel suo pannello',

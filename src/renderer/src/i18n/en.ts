@@ -790,13 +790,13 @@ export const en = {
   'editor.multiSelection':
     'Move them together on the component, or group them to treat them as one layer.',
   'source.properties': 'Other columns for this layer: {columns}',
-  'source.label': 'Value on components',
-  'source.short.column': 'Column',
+  'source.label': 'Takes the value from',
+  'source.short.column': 'Field',
   'source.kind.column': 'Sheet column',
   'source.kind.fixed': 'Fixed',
   'source.kind.formula': 'Formula',
-  'source.column': 'Column',
-  'source.columnHint': 'Empty: the column with the same name as the layer',
+  'source.column': 'Field',
+  'source.columnHint': 'Empty: the field with the same name as the layer',
   'source.formula': 'Formula',
   'source.formulaHint':
     '{field} takes the value from the row. With + - * / and a numeric result it is calculated: {forza}+2, {nome}.png',
@@ -805,9 +805,9 @@ export const en = {
   'source.formulaNote': 'Calculated for each component from the fields of its row.',
   'source.formulaPreview': 'First component of {set}: {value}',
   'source.columnFound':
-    'From column “{column}” ({sets}). An empty cell uses the default value just below.',
+    'From the field “{column}” ({sets}). An empty field uses the default value just below.',
   'source.columnMissing':
-    'No sheet has a column “{column}” yet: every component shows the value set below.',
+    'No component has a field “{column}” yet: every component shows the value set below.',
   'layers.title': 'Layers',
   'layers.empty': 'No layers. Add one with the toolbar.',
   'layers.up': 'Bring forward',
@@ -853,7 +853,7 @@ export const en = {
   'source.options': 'Choices',
   'source.optionsEmpty': 'No choices yet: add the first one.',
   'source.option': 'Choice {n}',
-  'source.optionDefault': 'Used when the cell is empty (template value)',
+  'source.optionDefault': 'Used when the field is empty (template value)',
   'source.optionUp': 'Move up',
   'source.optionDrag': 'Drag to change the order',
   'source.optionDown': 'Move down',
@@ -1170,8 +1170,7 @@ export const en = {
   'prop.srcDefault': 'Default image',
   'editor.essentials': '{what} {name} · essentials',
   'editor.essentialsMany': 'Layers',
-  'editor.essentialsHint':
-    '↑ in a panel brings an item here, × sends it back. Remembered for each kind of layer.',
+  'editor.essentialsHint': '↑ in a panel brings an item here, × sends it back.',
   'editor.resetEssentials': 'Back to the default ones',
   'editor.toEssentials': 'Show among the essentials',
   'editor.fromEssentials': 'Back to its panel',
