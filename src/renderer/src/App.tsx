@@ -251,6 +251,7 @@ import {
   VARIABLE_TYPES,
   renamedParameters,
   usedColors,
+  variableKind,
   type Variable,
   type VariableType,
   type Variables
@@ -3540,7 +3541,10 @@ function App(): React.JSX.Element {
   )
   // la sezione mostra un tipo alla volta: icone, testi, colori o valori
   const variableList =
-    variableTab === 'all' ? allVariables : allVariables.filter(([, v]) => v.type === variableTab)
+    variableTab === 'all'
+      ? allVariables
+      : // un testo con sfondo ([{n}]{bg=oro}) sta tra le icone
+        allVariables.filter(([, v]) => variableKind(v) === variableTab)
   const templateList = orderNames(project?.templates.map((x) => x.name) ?? [], order?.templates)
     .flatMap((n) => project?.templates.find((x) => x.name === n) ?? [])
     // le varianti stanno dentro il loro template

@@ -145,6 +145,25 @@ export function refOf(raw: string): RefInfo | null {
   return { name: m[1], rest: m[2] }
 }
 
+/** La tinta scritta in un richiamo d'icona ({spada tint=red}), o null */
+export function refTint(raw: string): string | null {
+  const ref = refOf(raw)
+  const m = ref && /(?:^|\s)(?:tint|color)=(\S+)/.exec(ref.rest)
+  return m ? m[1] : null
+}
+
+/** Il richiamo d'icona con un'altra tinta (null = quella della variabile); gli altri attributi restano */
+export function withRefTint(raw: string, tint: string | null): string {
+  const ref = refOf(raw)
+  if (!ref || ref.rest.trim().startsWith(':') || ref.rest.trim().startsWith('*')) return raw
+  const others = ref.rest
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w && !/^(?:tint|color)=/.test(w))
+  const attrs = [...others, ...(tint ? [`tint=${tint}`] : [])]
+  return `{${ref.name}${attrs.length ? ' ' + attrs.join(' ') : ''}}`
+}
+
 /** Un nome di variabile ricavato dal nome di un'immagine: «Spada lunga.png» → «Spada_lunga» */
 export function nameFromImage(src: string, taken: (n: string) => boolean): string {
   const base = src

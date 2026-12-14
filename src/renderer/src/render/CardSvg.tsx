@@ -27,6 +27,7 @@ import { useI18n } from '../i18n/context'
 import { isQrImage } from '../../../shared/model/qr'
 import {
   AssetsContext,
+  VariablesContext,
   InlineImageReadyContext,
   OverflowCheckContext,
   ShowEmptyContext,
@@ -41,6 +42,8 @@ import { backdropInner } from '../../../shared/model/shapes'
 import { cropRect } from '../../../shared/model/crop'
 import { gridGeometry } from '../../../shared/model/grid'
 import MarkupText from './MarkupText'
+import { LayeredImage } from './LayeredIcon'
+import { imageVariable } from '../../../shared/model/variables'
 import { plainText } from '../../../shared/model/markup'
 import { curveArc } from '../../../shared/model/curve'
 import { TextOutline } from './outline'
@@ -350,7 +353,7 @@ export function CardOutline({
 }
 
 /** Il primo livello dell'elenco è quello in cima, come nel pannello livelli */
-function LayerList({ layers, uid }: { layers: Layer[]; uid: string }): React.JSX.Element {
+export function LayerList({ layers, uid }: { layers: Layer[]; uid: string }): React.JSX.Element {
   return (
     <>
       {[...layers].reverse().map((l) => (
@@ -810,6 +813,19 @@ function zoomRect<B extends { x: number; y: number; w: number; h: number }>(
 }
 
 function ImageView({ layer, id }: { layer: ImageLayer; id: string }): React.JSX.Element | null {
+  const variables = useContext(VariablesContext)
+  // un'icona composta: i suoi livelli nel riquadro del livello
+  if (imageVariable(layer.src.split(':')[0], variables)?.layers)
+    return (
+      <LayeredImage
+        src={layer.src}
+        x={layer.x}
+        y={layer.y}
+        w={layer.w}
+        h={layer.h}
+        cover={layer.fit === 'cover'}
+      />
+    )
   // con la texture lo sfondo della variabile si ripete con ogni piastrella (ImageBody)
   if (layer.fit === 'tile') return <ImageBody layer={layer} id={id} />
   // con lo sfondo di una variabile l'immagine sta nel quadrato interno, sopra la forma

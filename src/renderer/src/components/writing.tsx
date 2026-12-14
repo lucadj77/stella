@@ -1,10 +1,13 @@
 import { useI18n } from '../i18n/context'
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { parseAttrs, resolveStyles } from '../../../shared/model/markup'
+import { uniqueSvgIds } from '../render/staticIds'
+import { BUILTIN_SHAPES, parseAttrs, resolveStyles } from '../../../shared/model/markup'
+import { resolveAsset } from '../../../shared/model/assets'
 import {
   palette,
   parameterNames,
+  imageVariable,
   isValidVariableName,
   resolveColor,
   variableFields,
@@ -12,7 +15,13 @@ import {
 } from '../../../shared/model/variables'
 import { substituteFields } from '../../../shared/model/bind'
 import { refOf } from '../../../shared/model/cardInlineEdit'
-import { AssetsContext, StylesContext, VariablesContext } from '../render/assets'
+import {
+  AssetsContext,
+  IconPlaceholderContext,
+  StylesContext,
+  VariablesContext,
+  assetUrl
+} from '../render/assets'
 import { MarkupInline } from '../render/MarkupText'
 import { DOC_UNIT } from '../render/DocumentPreview'
 
@@ -101,7 +110,8 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
       const ref = refOf(raw)
       if (ref && fieldSet.has(ref.name))
         return `<span class="write-chip field">${esc(ref.name)}${esc(ref.rest)}</span>`
-      if (ref && !variables[ref.name]) return `<span class="write-chip unknown">${esc(raw)}</span>`
+      if (ref && !variables[ref.name] && !resolveAsset(ref.name, assets).ok)
+        return `<span class="write-chip unknown">${esc(raw)}</span>`
       const isText = ref ? variables[ref.name]?.type === 'text' : false
       // un testo con parametri richiamato senza valori mostra una lettera al loro posto
       const v = ref ? variables[ref.name] : undefined
@@ -114,14 +124,18 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
           ...variableFields(variables),
           ...fieldNames([...fieldSet])
         })
-        const html = renderToStaticMarkup(
-          <AssetsContext.Provider value={assets}>
-            <StylesContext.Provider value={styles}>
-              <VariablesContext.Provider value={variables}>
-                <MarkupInline text={text} unit={DOC_UNIT} />
-              </VariablesContext.Provider>
-            </StylesContext.Provider>
-          </AssetsContext.Provider>
+        const html = uniqueSvgIds(
+          renderToStaticMarkup(
+            <AssetsContext.Provider value={assets}>
+              <StylesContext.Provider value={styles}>
+                <VariablesContext.Provider value={variables}>
+                  <IconPlaceholderContext.Provider value={iconPlaceholder}>
+                    <MarkupInline text={text} unit={DOC_UNIT} />
+                  </IconPlaceholderContext.Provider>
+                </VariablesContext.Provider>
+              </StylesContext.Provider>
+            </AssetsContext.Provider>
+          )
         )
         // {spada*forza}: quante icone lo dice un campo della carta, che qui non ha valore
         const times = ref ? /^\*([^\s{}*]+)/.exec(ref.rest) : null
@@ -138,10 +152,16 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
   )
 }
 
+const SHAPE_BG = new Set<string>(BUILTIN_SHAPES)
+
+/** Nel pannello un parametro senza valore di un'icona composta si vede come una lettera */
+const iconPlaceholder = (): string => PLACEHOLDER
+
 /** L'aspetto di una porzione con attributi: colore, grassetto, corsivo… come sulla carta */
 export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> | null {
   const variables = useContext(VariablesContext)
   const styles = useContext(StylesContext)
+  const assets = useContext(AssetsContext)
   return useCallback(
     (raw: string) => {
       const pal = palette(variables)
@@ -161,6 +181,19 @@ export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> |
               ? '0.3em'
               : '0.15em'
       }
+      // sfondo d'immagine ([3]{bg=moneta}): l'immagine dietro il testo, senza tinta
+      const img = a.bg && !SHAPE_BG.has(a.bg) ? (imageVariable(a.bg, variables)?.src ?? a.bg) : null
+      const file = img ? resolveAsset(img, assets) : null
+      if (file?.ok) {
+        out.backgroundImage = `url("${assetUrl(file.path)}")`
+        out.backgroundSize = 'contain'
+        out.backgroundPosition = 'center'
+        out.backgroundRepeat = 'no-repeat'
+        out.display = 'inline-block'
+        out.minWidth = '1.6em'
+        out.lineHeight = '1.6em'
+        out.textAlign = 'center'
+      }
       if (a.border) out.border = `1px solid ${resolveColor(a.border.color, pal)}`
       if (a.weight) out.fontWeight = String(a.weight)
       if (a.italic) out.fontStyle = 'italic'
@@ -169,7 +202,7 @@ export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> |
       if (a.transform === 'smallcaps') out.fontVariant = 'small-caps'
       return out
     },
-    [variables, styles]
+    [variables, styles, assets]
   )
 }
 
@@ -192,4 +225,12 @@ export function useVariableName(): [
         ? t('variable.exists')
         : null
   return [name, setName, error, taken]
+}
+
+/** Il parametro del numero sopra un'immagine */
+export const BADGE_PARAM = 'n'
+
+/** Una variabile di testo che scrive il numero `n` sopra l'immagine (o la forma) `bg` */
+export function badgeText(bg: string, color = 'white'): string {
+  return `[{${BADGE_PARAM}}]{bg=${bg} color=${color}}`
 }

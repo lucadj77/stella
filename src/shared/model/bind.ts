@@ -401,7 +401,11 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
             out = { ...out, src: substituteFields(out.src, fields) }
             // una variabile immagine prevale su un file con lo stesso nome
             // {spada} come sorgente vale quanto spada
-            const v = imageVariable(out.src.trim().replace(/^\{(.*)\}$/, '$1'), ctx.variables)
+            const wanted = out.src.trim().replace(/^\{(.*)\}$/, '$1')
+            // un'icona composta ({costo:3}) si disegna con i suoi livelli: resta il richiamo
+            const layered = !!imageVariable(wanted.split(':')[0], ctx.variables)?.layers
+            if (layered) out = { ...out, src: wanted }
+            const v = layered ? undefined : imageVariable(wanted, ctx.variables)
             if (v) {
               const [flipH, flipV] = combineFlip(v.flip, out.flipH, out.flipV)
               const backdrop = imageBackdrop(v, ctx.variables)
@@ -570,6 +574,8 @@ function textProblems(layer: string, text: string, ctx: BindContext): Message[] 
   if (ctx.assets)
     for (const name of new Set(markupRefs(text))) {
       if (!name) continue
+      // un'icona composta, anche con gli argomenti ({costo:3}), non ha un file
+      if (imageVariable(name.split(':')[0], ctx.variables)?.layers) continue
       // di una variabile immagine si controlla il file
       const v = imageVariable(name, ctx.variables)
       const r = resolveAsset(v ? v.src : name, ctx.assets)

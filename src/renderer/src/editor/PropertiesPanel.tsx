@@ -22,6 +22,9 @@ import {
   useRef,
   useState
 } from 'react'
+import { IconEditorContext } from './iconEditor'
+import { imageVariable } from '../../../shared/model/variables'
+import SaveGroupIcon from './SaveGroupIcon'
 import AssetPicker from '../components/AssetPicker'
 import HelpTip from '../components/HelpTip'
 import Segmented from '../components/Segmented'
@@ -375,6 +378,7 @@ function TemplateProperties({
         'revert'
       )
   }
+  const icon = useContext(IconEditorContext)
   return (
     <InheritContext.Provider value={inherit}>
       <h2>{t('editor.templateProperties')}</h2>
@@ -382,52 +386,56 @@ function TemplateProperties({
         <span className="field-label">{t('prop.name')}</span>
         <span className="field-control">{tpl.name}</span>
       </div>
-      <Inherit keys={['kind']}>
-        <SelectField<ComponentKind>
-          label={t('prop.kind')}
-          help={t('prop.kindHint')}
-          value={kindOf(tpl)}
-          options={COMPONENT_KINDS.map((k) => [k, t(`kind.${k}`)] as [ComponentKind, string])}
-          onChange={(kind) => set({ kind: kind === 'card' ? undefined : kind }, 'kind')}
-        />
-      </Inherit>
-      {die && (
-        <DieField
-          template={tpl}
-          die={die}
-          // in un derivato il dado è quello del base, come le misure
-          disabled={!!base}
-          onChange={(d) => {
-            const next = applyDie(tpl, d)
-            const patch: Partial<Template> = {
-              die: next.die,
-              shape: next.shape,
-              shapePath: next.shapePath,
-              shapeRotation: next.shapeRotation,
-              shapeFlipH: next.shapeFlipH,
-              shapeFlipV: next.shapeFlipV
-            }
-            if (next.height !== tpl.height) onResize(next.width, next.height, patch)
-            else set(patch, 'die')
-          }}
-        />
+      {!icon && (
+        <>
+          <Inherit keys={['kind']}>
+            <SelectField<ComponentKind>
+              label={t('prop.kind')}
+              help={t('prop.kindHint')}
+              value={kindOf(tpl)}
+              options={COMPONENT_KINDS.map((k) => [k, t(`kind.${k}`)] as [ComponentKind, string])}
+              onChange={(kind) => set({ kind: kind === 'card' ? undefined : kind }, 'kind')}
+            />
+          </Inherit>
+          {die && (
+            <DieField
+              template={tpl}
+              die={die}
+              // in un derivato il dado è quello del base, come le misure
+              disabled={!!base}
+              onChange={(d) => {
+                const next = applyDie(tpl, d)
+                const patch: Partial<Template> = {
+                  die: next.die,
+                  shape: next.shape,
+                  shapePath: next.shapePath,
+                  shapeRotation: next.shapeRotation,
+                  shapeFlipH: next.shapeFlipH,
+                  shapeFlipV: next.shapeFlipV
+                }
+                if (next.height !== tpl.height) onResize(next.width, next.height, patch)
+                else set(patch, 'die')
+              }}
+            />
+          )}
+          {(kindOf(tpl) === 'token' || tpl.backFromFront) && !isStandee(tpl) && !hasNoBack(tpl) && (
+            <Inherit keys={['backFromFront']}>
+              <BackFromFrontField
+                locked={!!tpl.backFromFront}
+                onChange={(on) => set({ backFromFront: on || undefined }, 'backFromFront')}
+              />
+            </Inherit>
+          )}
+          <Inherit keys={['ttsTags']}>
+            <TextField
+              label={t('prop.ttsTags')}
+              hint={t('editor.ttsTagsHint')}
+              value={tpl.ttsTags ?? ''}
+              onChange={(v) => set({ ttsTags: v.trim() ? v : undefined }, 'ttsTags')}
+            />
+          </Inherit>
+        </>
       )}
-      {(kindOf(tpl) === 'token' || tpl.backFromFront) && !isStandee(tpl) && !hasNoBack(tpl) && (
-        <Inherit keys={['backFromFront']}>
-          <BackFromFrontField
-            locked={!!tpl.backFromFront}
-            onChange={(on) => set({ backFromFront: on || undefined }, 'backFromFront')}
-          />
-        </Inherit>
-      )}
-      <Inherit keys={['ttsTags']}>
-        <TextField
-          label={t('prop.ttsTags')}
-          hint={t('editor.ttsTagsHint')}
-          value={tpl.ttsTags ?? ''}
-          onChange={(v) => set({ ttsTags: v.trim() ? v : undefined }, 'ttsTags')}
-        />
-      </Inherit>
       {base ? (
         // le misure della carta sono sempre quelle del base
         <div className="field" title={t('inherit.sizeFromBase')}>
@@ -461,119 +469,129 @@ function TemplateProperties({
           }}
         />
       )}
-      <Inherit keys={['bleed']}>
-        <NumberField
-          label={t('prop.bleed')}
-          help={t('help.word.bleed')}
-          value={tpl.bleed}
-          min={0}
-          unit="mm"
-          onChange={(bleed) => set({ bleed }, 'bleed')}
-        />
-      </Inherit>
-      <Inherit keys={['safeMargin']}>
-        <NumberField
-          label={t('prop.safeMargin')}
-          help={t('help.word.safe')}
-          value={tpl.safeMargin}
-          min={0}
-          unit="mm"
-          onChange={(safeMargin) => set({ safeMargin }, 'safeMargin')}
-        />
-      </Inherit>
-      {!dieOwnsShape(die) && (
+      {!icon && (
         <>
-          <Inherit keys={['shape']}>
-            <SelectField<CardShape>
-              label={t('prop.cardShape')}
-              help={t('editor.cardShapeHint')}
-              value={tpl.shape ?? 'rect'}
-              options={options(t, 'cardShape', ['rect', 'ellipse', 'hexagon', 'path'] as const)}
-              onChange={(shape) => set({ shape }, 'shape')}
+          <Inherit keys={['bleed']}>
+            <NumberField
+              label={t('prop.bleed')}
+              help={t('help.word.bleed')}
+              value={tpl.bleed}
+              min={0}
+              unit="mm"
+              onChange={(bleed) => set({ bleed }, 'bleed')}
             />
           </Inherit>
-          {(tpl.shape ?? 'rect') === 'rect' && (
-            <Inherit keys={['cornerRadius']}>
-              <NumberField
-                label={t('prop.cornerRadius')}
-                value={tpl.cornerRadius}
-                min={0}
-                unit="mm"
-                onChange={(cornerRadius) => set({ cornerRadius }, 'cornerRadius')}
-              />
-            </Inherit>
-          )}
-          {tpl.shape === 'hexagon' &&
-            !base &&
-            (() => {
-              const fit = hexagonFit(tpl.width, tpl.height)
-              if (fit.w === tpl.width && fit.h === tpl.height) return null
-              return (
-                <div className="field">
-                  <span className="field-label" />
-                  <div className="field-control">
-                    <button type="button" onClick={() => onResize(fit.w, fit.h)}>
-                      {t('editor.hexagonFit', {
-                        w: toUnit(fit.w, lengthUnit).toLocaleString(lang),
-                        h: formatLength(fit.h, lengthUnit, lang)
-                      })}
-                    </button>
-                  </div>
-                  <p className="field-note">{t('editor.hexagonFitHint')}</p>
-                </div>
-              )
-            })()}
-          {tpl.shape === 'path' && (
-            <Inherit keys={['shapePath']}>
-              <OutlineField
-                hint={t('editor.cardOutlineHint')}
-                empty={!tpl.shapePath?.trim()}
-                onTraced={({ path }) => set({ shapePath: path }, 'shapePath')}
-              />
-            </Inherit>
-          )}
-          <Inherit keys={['shapeRotation', 'shapeFlipH', 'shapeFlipV']}>
-            <ShapeOrientation
-              template={tpl}
-              // in un derivato le misure sono quelle del base: niente quarti di giro
-              canTurn={!base}
-              onTurn={(by) => {
-                const shapeRotation = (((tpl.shapeRotation ?? 0) + by + 360) % 360) as ShapeRotation
-                // un quarto di giro scambia larghezza e altezza: il contenuto resta com'è, come quando
-                // si cambiano le misure
-                if (tpl.width === tpl.height)
-                  set({ shapeRotation: shapeRotation || undefined }, 'shapeRotation')
-                else onResize(tpl.height, tpl.width, { shapeRotation: shapeRotation || undefined })
-              }}
-              onHalfTurn={() =>
-                set(
-                  {
-                    shapeRotation:
-                      ((((tpl.shapeRotation ?? 0) + 180) % 360) as ShapeRotation) || undefined
-                  },
-                  'shapeRotation'
-                )
-              }
-              onFlip={(key) => set({ [key]: tpl[key] ? undefined : true }, key)}
+          <Inherit keys={['safeMargin']}>
+            <NumberField
+              label={t('prop.safeMargin')}
+              help={t('help.word.safe')}
+              value={tpl.safeMargin}
+              min={0}
+              unit="mm"
+              onChange={(safeMargin) => set({ safeMargin }, 'safeMargin')}
             />
           </Inherit>
+          {!dieOwnsShape(die) && (
+            <>
+              <Inherit keys={['shape']}>
+                <SelectField<CardShape>
+                  label={t('prop.cardShape')}
+                  help={t('editor.cardShapeHint')}
+                  value={tpl.shape ?? 'rect'}
+                  options={options(t, 'cardShape', ['rect', 'ellipse', 'hexagon', 'path'] as const)}
+                  onChange={(shape) => set({ shape }, 'shape')}
+                />
+              </Inherit>
+              {(tpl.shape ?? 'rect') === 'rect' && (
+                <Inherit keys={['cornerRadius']}>
+                  <NumberField
+                    label={t('prop.cornerRadius')}
+                    value={tpl.cornerRadius}
+                    min={0}
+                    unit="mm"
+                    onChange={(cornerRadius) => set({ cornerRadius }, 'cornerRadius')}
+                  />
+                </Inherit>
+              )}
+              {tpl.shape === 'hexagon' &&
+                !base &&
+                (() => {
+                  const fit = hexagonFit(tpl.width, tpl.height)
+                  if (fit.w === tpl.width && fit.h === tpl.height) return null
+                  return (
+                    <div className="field">
+                      <span className="field-label" />
+                      <div className="field-control">
+                        <button type="button" onClick={() => onResize(fit.w, fit.h)}>
+                          {t('editor.hexagonFit', {
+                            w: toUnit(fit.w, lengthUnit).toLocaleString(lang),
+                            h: formatLength(fit.h, lengthUnit, lang)
+                          })}
+                        </button>
+                      </div>
+                      <p className="field-note">{t('editor.hexagonFitHint')}</p>
+                    </div>
+                  )
+                })()}
+              {tpl.shape === 'path' && (
+                <Inherit keys={['shapePath']}>
+                  <OutlineField
+                    hint={t('editor.cardOutlineHint')}
+                    empty={!tpl.shapePath?.trim()}
+                    onTraced={({ path }) => set({ shapePath: path }, 'shapePath')}
+                  />
+                </Inherit>
+              )}
+              <Inherit keys={['shapeRotation', 'shapeFlipH', 'shapeFlipV']}>
+                <ShapeOrientation
+                  template={tpl}
+                  // in un derivato le misure sono quelle del base: niente quarti di giro
+                  canTurn={!base}
+                  onTurn={(by) => {
+                    const shapeRotation = (((tpl.shapeRotation ?? 0) + by + 360) %
+                      360) as ShapeRotation
+                    // un quarto di giro scambia larghezza e altezza: il contenuto resta com'è, come quando
+                    // si cambiano le misure
+                    if (tpl.width === tpl.height)
+                      set({ shapeRotation: shapeRotation || undefined }, 'shapeRotation')
+                    else
+                      onResize(tpl.height, tpl.width, { shapeRotation: shapeRotation || undefined })
+                  }}
+                  onHalfTurn={() =>
+                    set(
+                      {
+                        shapeRotation:
+                          ((((tpl.shapeRotation ?? 0) + 180) % 360) as ShapeRotation) || undefined
+                      },
+                      'shapeRotation'
+                    )
+                  }
+                  onFlip={(key) => set({ [key]: tpl[key] ? undefined : true }, key)}
+                />
+              </Inherit>
+            </>
+          )}
         </>
       )}
       <Inherit keys={['guides']}>
         <GuideFields template={tpl} set={set} />
       </Inherit>
-      <Inherit keys={['labelField']}>
-        <SelectField<string>
-          label={t('prop.labelField')}
-          hint={t('editor.labelFieldHint')}
-          value={tpl.labelField ?? ''}
-          options={[
-            ['', t('editor.labelFieldAuto')],
-            ...labelChoices(tpl, sheets).map((f): [string, string] => [f, f])
-          ]}
-          onChange={(f) => set({ labelField: f || null }, 'labelField')}
-        />
-      </Inherit>
+      {!icon && (
+        <>
+          <Inherit keys={['labelField']}>
+            <SelectField<string>
+              label={t('prop.labelField')}
+              hint={t('editor.labelFieldHint')}
+              value={tpl.labelField ?? ''}
+              options={[
+                ['', t('editor.labelFieldAuto')],
+                ...labelChoices(tpl, sheets).map((f): [string, string] => [f, f])
+              ]}
+              onChange={(f) => set({ labelField: f || null }, 'labelField')}
+            />
+          </Inherit>
+        </>
+      )}
       <p className="muted small">{t('editor.noSelectionHint')}</p>
     </InheritContext.Provider>
   )
@@ -722,6 +740,14 @@ function LayerProperties({
             {t(`layerType.${l.type}` as MessageKey)}
             {l.type === 'shape' && ` · ${t(`shape.${l.shape}` as MessageKey)}`}
           </h2>
+          {l.type === 'group' && (
+            <SaveGroupIcon
+              group={l}
+              template={tpl}
+              side={side}
+              onDone={(next, selection) => dispatch({ type: 'change', template: next, selection })}
+            />
+          )}
           <TextField
             label={t('prop.name')}
             // il nome di un livello ereditato è la sua colonna: si cambia nel base
@@ -1822,7 +1848,10 @@ function ImageProperties({
   const set = setLayer as SetFn<ImageLayer>
   const names = useAssetNames()
   const assets = useContext(AssetsContext)
+  const variables = useContext(VariablesContext)
   const res = resolveAsset(l.src, assets)
+  // un'icona composta ({costo:3}) non è un file
+  const layered = !!imageVariable(l.src.replace(/^\{/, '').split(':')[0], variables)?.layers
   const listId = `assets-${l.id}`
   const [picking, setPicking] = useState(false)
   const [cropping, setCropping] = useState(false)
@@ -1884,7 +1913,7 @@ function ImageProperties({
             <option key={n} value={n} />
           ))}
         </datalist>
-        {!computed && !res.ok && res.reason !== 'empty' && !l.src.includes('{') && (
+        {!computed && !layered && !res.ok && res.reason !== 'empty' && !l.src.includes('{') && (
           <p className="field-note">
             {res.reason === 'ambiguous'
               ? t('editor.srcAmbiguous', { files: res.candidates.join(', ') })

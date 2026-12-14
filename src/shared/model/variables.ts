@@ -1,5 +1,6 @@
 // Variabili del progetto: vedi docs/specifica.md, sezione 6.1.
 import { translation } from './language'
+import type { RawLayer } from './normalize'
 
 /** Aspetto di un'immagine nel testo: valori della variabile o attributi in {nome tint=red} */
 export interface ImageSettings {
@@ -43,6 +44,23 @@ export interface ImageVariable extends ImageSettings {
   bgColor?: string
   /** Spazio tra l'immagine e il bordo dello sfondo, in frazione del lato per parte: 0.2 = 20% */
   bgPad?: number
+  /**
+   * Icona composta: più immagini e testi a livelli, come un piccolo template. Con i livelli `src`
+   * non conta. La misura resta quella di un'icona: l'altezza è quella della riga
+   */
+  layers?: IconLayers
+  /**
+   * Parametri dell'icona composta, in ordine: nei livelli sono campi ({n} nei testi, o la sorgente
+   * di un livello), e si richiama con {costo:3} o {costo:n=3}
+   */
+  params?: string[]
+}
+
+/** I livelli di un'icona composta, in mm, scritti come nei file dei template */
+export interface IconLayers {
+  width: number
+  height: number
+  layers: RawLayer[]
 }
 
 /** Testo con markup che prende il posto di {nome} */
@@ -189,7 +207,7 @@ export const hasParameters = (text: string, params?: string[]): boolean =>
 
 /** Parametri con nome della variabile, senza vuoti né doppioni */
 export function parameterNames(v: Variable | undefined): string[] {
-  if (v?.type !== 'text' || !v.params) return []
+  if ((v?.type !== 'text' && v?.type !== 'image') || !v.params) return []
   return [...new Set(v.params.map((p) => p.trim()).filter(Boolean))]
 }
 
@@ -299,6 +317,19 @@ export function resolveFont(font: string, vars: Variables | undefined): string {
   if (!m) return font
   const value = variableFields(vars)[m[1].trim()]
   return value === undefined ? font : value.trim()
+}
+
+/**
+ * Un testo che è solo una porzione con uno sfondo, come `[{n}]{bg=oro color=white}`: un numero o
+ * una parola sopra un'immagine. Nell'interfaccia si mostra tra le icone.
+ */
+export function isBadgeText(v: Variable | undefined): boolean {
+  return v?.type === 'text' && /^\[[^[\]]*\]\{(?:[^{}]*\s)?bg=[^\s{}]+[^{}]*\}$/.test(v.text.trim())
+}
+
+/** Il tipo con cui una variabile si mostra: un testo con sfondo sta tra le icone */
+export function variableKind(v: Variable): VariableType {
+  return isBadgeText(v) ? 'image' : v.type
 }
 
 /** Variabile immagine con questo nome, se c'è */

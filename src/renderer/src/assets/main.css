@@ -15054,9 +15054,24 @@ span.page-edit {
   gap: 8px;
 }
 
+/* una linea leggera fra un campo e l'altro: distingue i campi che vanno a capo */
+.write-create-fields > .write-create-row + .write-create-row,
+.write-create-fields > .field + .field,
+.write-create-fields > .write-create-row + .field,
+.write-create-fields > .field + .write-create-row {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
 .write-create-label {
   font-size: 13px;
   color: var(--muted);
+}
+
+/* un campo che va a capo tiene il nome in alto, accanto alla prima riga */
+.write-create-row > .write-create-label {
+  align-self: start;
+  padding-top: 6px;
 }
 
 .write-create-control {
@@ -15299,4 +15314,80 @@ span.page-edit {
   .write-create-row {
     grid-template-columns: 90px 1fr;
   }
+}
+
+/* Nuova icona: che tipo di icona (semplice, numero sopra, composta) */
+.icon-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.icon-kinds > p {
+  margin: 0;
+}
+.icon-kind {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  white-space: normal;
+}
+.icon-kind > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.icon-kind-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--bg-soft, rgba(127, 127, 127, 0.12));
+}
+.icon-kind:disabled {
+  opacity: 0.55;
+}
+.icon-kind-soon {
+  font-weight: 400;
+  font-size: 0.85em;
+}
+
+/* icona composta: l'editor dei template a tutto schermo */
+.icon-layers {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.icon-layers-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.icon-layers-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.icon-layers-end {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.icon-layers-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }

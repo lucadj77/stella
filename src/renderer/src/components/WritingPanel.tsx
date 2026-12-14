@@ -20,6 +20,7 @@ import {
   palette,
   parameterNames,
   resolveColor,
+  variableKind,
   type Variables
 } from '../../../shared/model/variables'
 import { placeArguments } from '../../../shared/model/bind'
@@ -29,7 +30,9 @@ import {
   cardLines,
   prefixInfo,
   refOf,
+  refTint,
   withAttr,
+  withRefTint,
   withStyle
 } from '../../../shared/model/cardInlineEdit'
 import { useI18n } from '../i18n/context'
@@ -47,7 +50,7 @@ import {
   useSpanLook
 } from './writing'
 import { fill } from './editDom'
-import WritingCreate, { type CreateRequest } from './WritingCreate'
+import WritingCreate, { Dots, type CreateRequest } from './WritingCreate'
 import WritingFormat from './WritingFormat'
 
 // Il pannello di scrittura: il testo di una carta (o di un livello del template) si scrive già
@@ -148,7 +151,8 @@ export default function WritingPanel({
 
   const byType = (type: Variables[string]['type']): string[] =>
     Object.entries(variables)
-      .filter(([, v]) => v.type === type)
+      // un numero sopra un'immagine ([{n}]{bg=oro}) sta tra le icone
+      .filter(([, v]) => variableKind(v) === type)
       .map(([n]) => n)
       .sort((a, b) => a.localeCompare(b))
   const styleNames = [...new Set([...Object.keys(styles), ...Object.keys(BUILTIN_STYLES)])].sort()
@@ -571,7 +575,7 @@ function TokenPopover({
     ? t('write.token.other')
     : fields.includes(ref.name)
       ? t('write.token.field')
-      : v?.type === 'image'
+      : v && variableKind(v) === 'image'
         ? t('write.token.icon')
         : v?.type === 'text' || v?.type === 'value'
           ? t('write.token.text')
@@ -607,6 +611,16 @@ function TokenPopover({
             <input value={values[i] ?? ''} onChange={(e) => setValue(i, e.target.value)} />
           </label>
         ))}
+        {v?.type === 'image' && ref && !ref.rest.trim().startsWith('*') && (
+          <div className="write-token-row">
+            <span>{t('write.token.tint')}</span>
+            <Dots
+              value={refTint(raw) ?? undefined}
+              none={t('write.create.originalColors')}
+              onChange={(c) => setRaw(withRefTint(raw, c ?? null))}
+            />
+          </div>
+        )}
         <label className="write-token-row">
           <span>{t('write.token.code')}</span>
           <input

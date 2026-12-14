@@ -12,8 +12,13 @@ import {
   resolveColor,
   type Flip,
   type ImageVariable,
-  type Variables
+  type Variable,
+  type Variables,
+  variableFields
 } from '../../../shared/model/variables'
+import { substituteFields } from '../../../shared/model/bind'
+import { starterIcon } from '../../../shared/model/iconLayers'
+import IconLayersEditor from './IconLayersEditor'
 import { useI18n } from '../i18n/context'
 import MarkupText from '../render/MarkupText'
 import { SaveStyleContext, StylesContext, VariablesContext } from '../render/assets'
@@ -21,7 +26,13 @@ import { ColorPopover } from './ColorPicker'
 import AssetPicker from './AssetPicker'
 import { NumberField, StrokeField } from '../editor/fields'
 import { BACKDROP_PAD } from '../../../shared/model/shapes'
-import { SaveVariableContext, useSpanLook, useVariableName } from './writing'
+import {
+  BADGE_PARAM,
+  SaveVariableContext,
+  badgeText,
+  useSpanLook,
+  useVariableName
+} from './writing'
 
 // Creare sul posto, dal pannello di scrittura: una nuova icona, una variabile dal testo scelto,
 // uno stile dalla porzione dove sta il cursore. Il riquadro si apre dentro il pannello, sopra il
@@ -213,7 +224,169 @@ export function Buttons({
   )
 }
 
-function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Element {
+function NewIcon(props: Omit<Props, 'request'>): React.JSX.Element {
+  const [kind, setKind] = useState<IconKind | null>(null)
+  if (!kind) return <IconKindChooser onPick={setKind} />
+  if (kind === 'badge') return <NewBadge {...props} onBack={() => setKind(null)} />
+  if (kind === 'composite') return <NewComposite {...props} onBack={() => setKind(null)} />
+  return <NewSimpleIcon {...props} />
+}
+
+/**
+ * Un'icona composta: si parte da un cerchio con il numero n, e i livelli si cambiano nell'editor
+ * dei template, a tutto schermo. Salvando l'editor l'icona entra nel progetto e nel testo
+ */
+function NewComposite({
+  onCancel,
+  onDone,
+  onBack
+}: Omit<Props, 'request'> & { onBack(): void }): React.JSX.Element {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const save = useContext(SaveVariableContext)
+  const [name, setName, error] = useVariableName()
+  const [icon, setIcon] = useState(() => starterIcon())
+  const [editing, setEditing] = useState(false)
+  const v: ImageVariable = { type: 'image', src: '', layers: icon, params: ['n'] }
+  const draft: Variables = { ...variables, [DRAFT]: v }
+  const ready = !!name && !error && !!save
+  const create = (): void => {
+    if (!ready) return
+    save(name, v)
+    onDone(`{${name}:3}`)
+  }
+  return (
+    <>
+      <h4>{t('write.iconKind.composite')}</h4>
+      <div className="write-create-body">
+        <div className="write-create-preview">
+          <VariablesContext.Provider value={draft}>
+            <MarkupText text={`Aa {${DRAFT}:3} Aa`} unit={6} ratio={1} paragraphSpacing={0} />
+          </VariablesContext.Provider>
+        </div>
+        <div className="write-create-fields">
+          <Row label={t('iconLayers.layers')}>
+            <button type="button" onClick={() => setEditing(true)}>
+              {t('iconLayers.edit')}
+            </button>
+          </Row>
+          <NameRow value={name} error={error} onChange={setName} onEnter={create} />
+        </div>
+      </div>
+      <p className="muted small">{t('iconLayers.newHint')}</p>
+      <Buttons ok={t('write.create.iconOk')} disabled={!ready} onCancel={onCancel} onOk={create} />
+      <button type="button" className="write-create-more" onClick={onBack}>
+        ‹ {t('write.iconKind.back')}
+      </button>
+      {editing && (
+        <IconLayersEditor
+          name={name}
+          icon={icon}
+          params={['n']}
+          tries={{ n: '3' }}
+          onSave={(next) => {
+            setIcon(next)
+            setEditing(false)
+          }}
+          onClose={() => setEditing(false)}
+        />
+      )}
+    </>
+  )
+}
+
+/**
+ * Un numero o un testo sopra un'immagine: una variabile di testo [{n}]{bg=immagine color=white}
+ * con il parametro n. Poi si cambia come gli altri testi formattati.
+ */
+function NewBadge({
+  onCancel,
+  onDone,
+  onBack
+}: Omit<Props, 'request'> & { onBack(): void }): React.JSX.Element {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const save = useContext(SaveVariableContext)
+  const [bg, setBg] = useState('')
+  const [color, setColor] = useState('white')
+  const [sample, setSample] = useState('3')
+  const [name, setName, error, taken] = useVariableName()
+  const [picking, setPicking] = useState(true)
+  const v: Variable = {
+    type: 'text',
+    text: badgeText(bg || 'circle', color),
+    params: [BADGE_PARAM]
+  }
+  const draft: Variables = { ...variables, [DRAFT]: v }
+  const ready = !!bg && !!name && !error && !!save
+
+  const picked = useRef(false)
+  const pick = (src: string): void => {
+    picked.current = true
+    setBg(src)
+    setName(name || nameFromImage(src, taken))
+  }
+  const create = (): void => {
+    if (!ready) return
+    save(name, v)
+    onDone(`{${name}:${sample.trim().replace(/:/g, '\\:') || '3'}}`)
+  }
+  const preview = substituteFields(`Aa {${DRAFT}:${sample || ' '}} Aa`, variableFields(draft))
+
+  return (
+    <>
+      <h4>{t('write.iconKind.badge')}</h4>
+      <div className="write-create-body">
+        <div className="write-create-preview">
+          {bg ? (
+            <VariablesContext.Provider value={draft}>
+              <MarkupText text={preview} unit={6} ratio={1} paragraphSpacing={0} />
+            </VariablesContext.Provider>
+          ) : (
+            <span className="muted">{t('write.create.noImage')}</span>
+          )}
+        </div>
+        <div className="write-create-fields">
+          <Row label={t('write.iconKind.under')}>
+            <button type="button" onClick={() => setPicking(true)}>
+              {bg || t('write.create.pickImage')}
+            </button>
+          </Row>
+          <Row label={t('write.iconKind.textColor')}>
+            <Dots value={color} onChange={(c) => setColor(c || 'white')} />
+          </Row>
+          <Row label={t('write.iconKind.sample')}>
+            <input
+              type="text"
+              value={sample}
+              aria-label={t('write.iconKind.sample')}
+              onChange={(e) => setSample(e.target.value)}
+            />
+          </Row>
+          <NameRow value={name} error={error} onChange={setName} onEnter={create} />
+        </div>
+      </div>
+      <p className="muted small">{t('write.iconKind.badgeDone')}</p>
+      <Buttons ok={t('write.create.iconOk')} disabled={!ready} onCancel={onCancel} onOk={create} />
+      <button type="button" className="write-create-more" onClick={onBack}>
+        ‹ {t('write.iconKind.back')}
+      </button>
+      {picking && (
+        <AssetPicker
+          extras
+          value={bg}
+          onPick={pick}
+          onClose={() => {
+            setPicking(false)
+            if (!picked.current) onBack()
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function NewSimpleIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Element {
   const { t } = useI18n()
   const variables = useContext(VariablesContext)
   const save = useContext(SaveVariableContext)
@@ -272,6 +445,76 @@ function NewIcon({ onCancel, onDone }: Omit<Props, 'request'>): React.JSX.Elemen
       <Buttons ok={t('write.create.iconOk')} disabled={!ready} onCancel={onCancel} onOk={create} />
       {picking && <AssetPicker value={v.src} onPick={pick} onClose={() => setPicking(false)} />}
     </>
+  )
+}
+
+export type IconKind = 'simple' | 'badge' | 'composite'
+
+/**
+ * Prima di creare un'icona: immagine semplice, con un numero o un testo sopra (un testo con
+ * sfondo, vedi isBadgeText), o composta da più livelli
+ */
+export function IconKindChooser({ onPick }: { onPick(kind: IconKind): void }): React.JSX.Element {
+  const { t } = useI18n()
+  const kinds: { kind: IconKind; glyph: React.ReactNode; soon?: boolean }[] = [
+    {
+      kind: 'simple',
+      glyph: (
+        <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden>
+          <rect x="2" y="3" width="16" height="14" rx="2" fill="none" stroke="currentColor" />
+          <path d="M4 15 L8.5 9.5 L11.5 12.5 L13.5 10.5 L16 15 Z" fill="currentColor" />
+          <circle cx="13.5" cy="6.8" r="1.5" fill="currentColor" />
+        </svg>
+      )
+    },
+    {
+      kind: 'badge',
+      glyph: (
+        <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden>
+          <circle cx="10" cy="10" r="8.5" fill="currentColor" />
+          <text
+            x="10"
+            y="14"
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="700"
+            fill="var(--bg, #fff)"
+          >
+            3
+          </text>
+        </svg>
+      )
+    },
+    {
+      kind: 'composite',
+      glyph: (
+        <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden>
+          <rect x="2" y="6" width="11" height="11" rx="2" fill="none" stroke="currentColor" />
+          <rect x="7" y="2" width="11" height="11" rx="2" fill="currentColor" opacity=".5" />
+        </svg>
+      )
+    }
+  ]
+  return (
+    <div className="icon-kinds" role="group" aria-label={t('write.iconKind.title')}>
+      <p className="muted small">{t('write.iconKind.title')}</p>
+      {kinds.map((k) => (
+        <button
+          key={k.kind}
+          type="button"
+          className="icon-kind"
+          disabled={k.soon}
+          onClick={() => onPick(k.kind)}
+        >
+          <span className="icon-kind-glyph">{k.glyph}</span>
+          <span>
+            <b>{t(`write.iconKind.${k.kind}`)}</b>
+            {k.soon && <span className="icon-kind-soon"> {t('write.iconKind.soon')}</span>}
+            <span className="muted small">{t(`write.iconKind.${k.kind}Hint`)}</span>
+          </span>
+        </button>
+      ))}
+    </div>
   )
 }
 
