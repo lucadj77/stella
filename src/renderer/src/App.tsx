@@ -3993,9 +3993,6 @@ function App(): React.JSX.Element {
             {t(tab === 'styles' ? 'sidebar.styles' : 'sidebar.variables')}
           </button>
         ))}
-        <button title={t('sidebar.imagesHint')} onClick={() => openManage('images')}>
-          {t('sidebar.images')} ›
-        </button>
       </div>
       <VisibleSections.Provider value={[stylesTab]}>
         <Sidebar

@@ -225,10 +225,10 @@ Se una schermata va in errore, al suo posto compare un messaggio con **Riprova**
 
    Il nome del progetto, a sinistra nella barra in alto, apre il menu del progetto con i comandi usati di rado, in cinque gruppi che si aprono uno alla volta. **Progetto**: **Informazioni progetto…** (vedi sotto), **Gestisci il progetto…**, **Cerca e sostituisci…**, **Localizzazione…** ([5.7](#57-componenti-in-più-lingue)) e **Strumenti IA…** ([capitolo 16](#16-lavorare-con-un-agente-ia)). **File**: **Salva una copia…** (copia la cartella del progetto in una cartella nuova o vuota; il progetto aperto resta quello di prima, e alla fine si può aprire la copia), **Sposta…** (sposta la cartella e riapre il progetto dal posto nuovo, con i suoi backup) e **Chiudi progetto**. **Dati**: **Google Sheets…**, **Ricarica dal disco** (rilegge il progetto, perdendo le modifiche non salvate), **Controlla file dati…**, **Apri la cartella del progetto** (la apre nel Finder, in Esplora file o nel gestore dei file) e il file dei dati **in sola lettura** ([5.5](#55-modificare-il-file-in-excel)). **Sicurezza**: **Backup…** e **Cestino…**. **Scambio**: pacchetti e progetto in ZIP. Il menu **File** dell'app per computer ha le stesse voci nello stesso ordine. Copia e spostamento chiedono prima di salvare le modifiche, e ci sono solo nell'app per computer.
 
-2. **Componenti.** Un clic apre le carte (o tessere, segnalini…) del componente; il numero è il loro totale, copie comprese.
+2. **Nome del componente con ▾.** Apre l'elenco degli altri componenti per passare da uno all'altro, con **Tutti i componenti** (torna alla casa dell'area) e **+ Nuovo componente**.
 3. **Schede Carte e Template** del componente aperto: la seconda apre il suo template nell'editor. Accanto al nome ci sono il tipo, il formato in millimetri e il numero di carte.
-4. **Stili** di testo del progetto ([capitolo 7](#7-variabili-e-stili)).
-5. **Variabili** del progetto, con un'anteprima.
+4. **Stili e variabili.** Apre a sinistra il pannello con gli stili di testo, le icone e i testi del progetto ([capitolo 7](#7-variabili-e-stili)); si chiude con × o Esc.
+5. **⋯ del componente**: rinomina, duplica, elimina e le altre voci del componente.
 6. **Componenti del set**, in tabella o in griglia.
 7. **Anteprima** del componente selezionato, fronte o retro. **Modifica template** apre il template del componente, cioè quello del set o quello scelto per il componente, già caricato nell'anteprima dell'editor (il menu **Dati** in alto a destra mostra il set e il numero del componente); **Ingrandisci** apre il componente grande con il modulo accanto.
 8. **Campi del componente** selezionato, modificabili come le celle della tabella.
@@ -249,7 +249,7 @@ La barra in alto si adatta alla larghezza della finestra. Sotto i 1400 punti la 
 
 **Il nome con ▾.** In un componente aperto, il nome in alto con ▾ elenca gli altri componenti: un clic passa a quello scelto, **Tutti i componenti** torna alla casa. Allo stesso modo, nel documento aperto, ▾ accanto al nome elenca gli altri documenti e le note.
 
-**Stili e variabili.** Il pulsante **Stili e variabili**, accanto al nome del componente, nella casa dei Componenti e nei documenti, apre un pannello sopra il lato sinistro con due schede, **Stili** e **Icone e testi**, e **Immagini ›**. Resta aperto mentre lavori; si chiude con × o Esc e ricorda la scheda. Soffermando il mouse su una voce compare un'anteprima: una frase con lo stile, l'icona o il colore di una variabile.
+**Stili e variabili.** Il pulsante **Stili e variabili**, accanto al nome del componente, nella casa dei Componenti e nei documenti, apre un pannello sopra il lato sinistro con due schede, **Stili** e **Icone e testi**; in cima a ogni scheda ci sono + per aggiungere e il tasto che apre la sua scheda in Gestisci il progetto. Le immagini del progetto stanno nella casa dei Componenti. Resta aperto mentre lavori; si chiude con × o Esc e ricorda la scheda. Soffermando il mouse su una voce compare un'anteprima: una frase con lo stile, l'icona o il colore di una variabile.
 
 Il pulsante ⋯ accanto al nome del set o del template aperto apre un menu per rinominarlo, duplicarlo, eliminarlo e, per un template, crearne un derivato (**Deriva**). Lo stesso menu si apre dal ⋯ della sua scheda nella casa dei Componenti, o con il tasto destro sulla scheda.
 

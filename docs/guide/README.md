@@ -225,10 +225,10 @@ If a screen fails, a message with **Try again** and **Copy the details** (to sen
 
    The name of the project, on the left of the top bar, opens the project menu with the commands used less often, in five groups that open one at a time. **Project**: **Project info…** (see below), **Manage the project…**, **Find and replace…**, **Localization…** ([5.7](#57-components-in-several-languages)) and **AI tools…** ([chapter 16](#16-working-with-an-ai-agent)). **File**: **Save a copy…** (copies the project folder to a new or empty folder; the open project stays the same, and at the end you can open the copy), **Move…** (moves the folder and reopens the project from the new place, with its backups) and **Close project**. **Data**: **Google Sheets…**, **Reload from disk** (reads the project again, losing unsaved changes), **Check data file…**, **Open project folder** (opens it in Finder, Explorer or the file manager) and the data file **read-only** ([5.5](#55-editing-the-file-in-excel)). **Safety**: **Backup…** and **Trash…**. **Exchange**: packages and project ZIP. The **File** menu of the desktop app has the same items in the same order. Copy and move ask you to save your changes first, and exist only in the desktop app.
 
-2. **Components.** A click opens the cards (or tiles, tokens…) of the component; the number is their total, copies included.
+2. **Component name with ▾.** Opens the list of the other components to switch between them, with **All components** (back to the area home) and **+ New component**.
 3. **Cards and Template tabs** of the open component: the second opens its template in the editor. Next to the name are the kind, the format in millimeters and the number of cards.
-4. Project text **styles** ([chapter 7](#7-variables-and-styles)).
-5. Project **variables**, with a preview.
+4. **Styles and variables.** Opens on the left the panel with the project's text styles, icons and texts ([chapter 7](#7-variables-and-styles)); close it with × or Esc.
+5. **⋯ of the component**: rename, duplicate, delete and the other component items.
 6. **Components of the set**, in a table or a grid.
 7. **Preview** of the selected component, front or back. **Edit template** opens the component's template, that is the set's or the one chosen for the component, with it already loaded in the editor's preview (the **Data** menu at the top right shows the set and the component number); **Enlarge** opens the component large with the form next to it.
 8. **Fields of the selected component**, editable like the table cells.
@@ -249,7 +249,7 @@ The top bar adapts to the width of the window. Below 1400 points the search beco
 
 **The name with ▾.** In an open component, the name at the top with ▾ lists the other components: a click switches to the chosen one, **All components** goes back to the home. In the same way, in the open document, ▾ next to the name lists the other documents and the notes.
 
-**Styles and variables.** The **Styles and variables** button, next to the name of the component, in the Components home and in documents, opens a panel over the left side with two tabs, **Styles** and **Icons & texts**, and **Images ›**. It stays open while you work; × or Esc close it, and it remembers the tab. Hovering over an item shows a preview: a sentence in a style, the icon or color of a variable.
+**Styles and variables.** The **Styles and variables** button, next to the name of the component, in the Components home and in documents, opens a panel over the left side with two tabs, **Styles** and **Icons & texts**; at the top of each tab are + to add and the button that opens its tab in Manage the project. The project images are in the Components home. It stays open while you work; × or Esc close it, and it remembers the tab. Hovering over an item shows a preview: a sentence in a style, the icon or color of a variable.
 
 The ⋯ button next to the name of the open set or template opens a menu to rename it, duplicate it, delete it and, for a template, create a derived one (**Derive**). The same menu opens from the ⋯ of its card in the Components home, or with a right click on the card.
 
