@@ -15,7 +15,7 @@ await win
   .click()
 await win.waitForTimeout(800)
 // Genera sta nel menu ▾ accanto a + Carta
-await win.locator('.set-actions .split-button .menu-button').first().click()
+await win.locator('.set-header .split-button .menu-button').first().click()
 await win.getByRole('menuitem', { name: T['set.generate'] }).click()
 await win.waitForTimeout(800)
 const set = dialog().locator('.generate-set').first()

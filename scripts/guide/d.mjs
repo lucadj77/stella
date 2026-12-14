@@ -37,10 +37,9 @@ await ta.evaluate(
   it ? 'due carte' : 'two cards'
 )
 // il pulsante del campo con la selezione, l'unico attivo
-await win
-  .locator('.card-form button:not([disabled])', { hasText: T['format.button'] })
-  .first()
-  .click()
+// Formatta…: nel modulo della carta non c'è più la barra del campo; si chiede al campo stesso
+// la scheda di formattazione, come fa il menu Stile delle barre di testo
+await ta.evaluate((el) => el.dispatchEvent(new Event('stella-open-format')))
 await win.waitForTimeout(800)
 await dialog().locator('input[type=checkbox]').first().check()
 await dialog()

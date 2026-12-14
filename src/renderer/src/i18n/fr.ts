@@ -2742,8 +2742,8 @@ export const fr: Record<MessageKey, string> = {
     'Impossible de télécharger la police {font} depuis Google Fonts : {error}',
   'firstSteps.title': 'Premiers pas',
   'firstSteps.set': 'Créez un composant',
-  'firstSteps.component': 'Ajouter le premier composant',
-  'firstSteps.componentAction': 'Aller au set',
+  'firstSteps.component': 'Remplis le composant',
+  'firstSteps.componentAction': 'Ouvrir le composant',
   'firstSteps.export': 'Exporter',
   'firstSteps.hide': 'Masquer les premiers pas, aussi dans les autres projets',
   'app.emptyProject':

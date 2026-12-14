@@ -2657,8 +2657,8 @@ export const en = {
   'ttc.googleFontFailed': 'Font {font} could not be downloaded from Google Fonts: {error}',
   'firstSteps.title': 'First steps',
   'firstSteps.set': 'Create a component',
-  'firstSteps.component': 'Add the first component',
-  'firstSteps.componentAction': 'Go to the set',
+  'firstSteps.component': 'Fill in the component',
+  'firstSteps.componentAction': 'Open the component',
   'firstSteps.export': 'Export',
   'firstSteps.hide': 'Hide the first steps, also in other projects',
   'app.emptyProject':

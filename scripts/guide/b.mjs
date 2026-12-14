@@ -5,10 +5,14 @@ const { app, win, T } = await launch({ lang })
 const it = lang === 'it'
 // panoramica annotata
 await annotate(win, [
-  [win.locator('.toolbar .project-name').first(), 1, 'after'],
-  [win.getByText(T['sidebar.components'], { exact: true }).first(), 2, { dx: it ? 110 : 116 }],
+  [win.locator('.toolbar .project-name').first(), 1, 'tl'],
+  [
+    win.locator('.sidebar').getByText(T['sidebar.components'], { exact: true }).first(),
+    2,
+    { dx: it ? 110 : 116 }
+  ],
   // intestazione del componente: nome, tipo, misura e le schede Carte / Template
-  [win.locator('.component-tabs').first(), 3, 'after'],
+  [win.locator('.component-tabs').first(), 3, 'before'],
   // stili e variabili hanno il numero delle voci accanto al titolo
   [win.locator('#sidebar-styles .section-toggle'), 4, { dx: it ? 112 : 122 }],
   [win.locator('#sidebar-variables .section-toggle'), 5, { dx: it ? 137 : 147 }],

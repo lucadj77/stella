@@ -2749,8 +2749,8 @@ export const de: Record<MessageKey, string> = {
     'Die Schrift {font} konnte nicht von Google Fonts heruntergeladen werden: {error}',
   'firstSteps.title': 'Erste Schritte',
   'firstSteps.set': 'Eine Komponente anlegen',
-  'firstSteps.component': 'Die erste Komponente hinzufügen',
-  'firstSteps.componentAction': 'Zum Set gehen',
+  'firstSteps.component': 'Die Komponente füllen',
+  'firstSteps.componentAction': 'Komponente öffnen',
   'firstSteps.export': 'Exportieren',
   'firstSteps.hide': 'Die ersten Schritte ausblenden, auch in anderen Projekten',
   'app.emptyProject':

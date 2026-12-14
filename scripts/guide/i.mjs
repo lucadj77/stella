@@ -127,6 +127,11 @@ writeFileSync(`${project}/docs/${it ? 'Regolamento' : 'Rules'}.md`, doc)
 await mockOpen(app, project)
 await win.getByText(T['start.openProject']).click()
 await win.waitForTimeout(2500)
+const discard = win.getByRole('button', { name: T['recovery.discard'], exact: true })
+if (await discard.isVisible().catch(() => false)) await discard.click()
+// i documenti stanno nella loro area
+await win.locator('.area-tab').nth(2).click()
+await win.waitForTimeout(800)
 await win
   .locator('.sidebar')
   .getByText(it ? 'Regolamento' : 'Rules', { exact: true })

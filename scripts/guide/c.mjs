@@ -54,7 +54,10 @@ await win.waitForTimeout(800)
 await shot(win, `${lang}/editor-retro`)
 await win.getByRole('button', { name: T['preview.front'], exact: true }).first().click()
 // nuovo template: si crea con il componente, dalla finestra Nuovo componente
-await win.getByTitle(T['home.newComponent']).first().click()
+// nell'editor la barra laterale è a icone: si torna alle carte, dove c'è il + di Componenti
+await win.locator('.component-tabs button').first().click()
+await win.waitForTimeout(1000)
+await win.locator('.sidebar button', { hasText: /^\+$/ }).first().click()
 await win.waitForTimeout(600)
 // un segnalino: il tipo propone i formati tondi
 await win.locator('[role="dialog"]').getByRole('radio', { name: T['kind.token'] }).click()
@@ -67,12 +70,17 @@ await win.keyboard.press('Escape')
 // template mercato: livello valore
 await win
   .locator('.sidebar')
-  .getByText(it ? 'mercato' : 'market', { exact: true })
+  .getByText(it ? 'Mercato' : 'Market', { exact: true })
   .first()
   .click()
 await win.waitForTimeout(1200)
 // il componente mercato si apre sulle carte: la scheda Template apre l'editor
-if (await win.locator('.component-tabs').isVisible().catch(() => false))
+if (
+  await win
+    .locator('.component-tabs')
+    .isVisible()
+    .catch(() => false)
+)
   await win.locator('.component-tabs button').nth(1).click()
 await win.waitForTimeout(1200)
 await win.locator('.preview-data select').first().selectOption({ index: 1 })

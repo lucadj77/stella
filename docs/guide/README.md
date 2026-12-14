@@ -225,8 +225,8 @@ If a screen fails, a message with **Try again** and **Copy the details** (to sen
 
    The name of the project, on the left of the top bar, opens the project menu with the commands used less often, in five groups that open one at a time. **Project**: **Project info…** (see below), **Manage the project…**, **Find and replace…**, **Localization…** ([5.7](#57-components-in-several-languages)) and **AI tools…** ([chapter 16](#16-working-with-an-ai-agent)). **File**: **Save a copy…** (copies the project folder to a new or empty folder; the open project stays the same, and at the end you can open the copy), **Move…** (moves the folder and reopens the project from the new place, with its backups) and **Close project**. **Data**: **Google Sheets…**, **Reload from disk** (reads the project again, losing unsaved changes), **Check data file…**, **Open project folder** (opens it in Finder, Explorer or the file manager) and the data file **read-only** ([5.5](#55-editing-the-file-in-excel)). **Safety**: **Backup…** and **Trash…**. **Exchange**: packages and project ZIP. The **File** menu of the desktop app has the same items in the same order. Copy and move ask you to save your changes first, and exist only in the desktop app.
 
-2. **Sets.** A click opens the components of the set; the number is their total, copies included.
-3. **Templates.** A click opens the template in the editor; next to it is the format in millimeters.
+2. **Components.** A click opens the cards (or tiles, tokens…) of the component; the number is their total, copies included.
+3. **Cards and Template tabs** of the open component: the second opens its template in the editor. Next to the name are the kind, the format in millimeters and the number of cards.
 4. Project text **styles** ([chapter 7](#7-variables-and-styles)).
 5. Project **variables**, with a preview.
 6. **Components of the set**, in a table or a grid.

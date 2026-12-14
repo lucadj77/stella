@@ -225,8 +225,8 @@ Se una schermata va in errore, al suo posto compare un messaggio con **Riprova**
 
    Il nome del progetto, a sinistra nella barra in alto, apre il menu del progetto con i comandi usati di rado, in cinque gruppi che si aprono uno alla volta. **Progetto**: **Informazioni progetto…** (vedi sotto), **Gestisci il progetto…**, **Cerca e sostituisci…**, **Localizzazione…** ([5.7](#57-componenti-in-più-lingue)) e **Strumenti IA…** ([capitolo 16](#16-lavorare-con-un-agente-ia)). **File**: **Salva una copia…** (copia la cartella del progetto in una cartella nuova o vuota; il progetto aperto resta quello di prima, e alla fine si può aprire la copia), **Sposta…** (sposta la cartella e riapre il progetto dal posto nuovo, con i suoi backup) e **Chiudi progetto**. **Dati**: **Google Sheets…**, **Ricarica dal disco** (rilegge il progetto, perdendo le modifiche non salvate), **Controlla file dati…**, **Apri la cartella del progetto** (la apre nel Finder, in Esplora file o nel gestore dei file) e il file dei dati **in sola lettura** ([5.5](#55-modificare-il-file-in-excel)). **Sicurezza**: **Backup…** e **Cestino…**. **Scambio**: pacchetti e progetto in ZIP. Il menu **File** dell'app per computer ha le stesse voci nello stesso ordine. Copia e spostamento chiedono prima di salvare le modifiche, e ci sono solo nell'app per computer.
 
-2. **Set.** Un clic apre i componenti del set; il numero è il loro totale, copie comprese.
-3. **Template.** Un clic apre il template nell'editor; accanto c'è il formato in millimetri.
+2. **Componenti.** Un clic apre le carte (o tessere, segnalini…) del componente; il numero è il loro totale, copie comprese.
+3. **Schede Carte e Template** del componente aperto: la seconda apre il suo template nell'editor. Accanto al nome ci sono il tipo, il formato in millimetri e il numero di carte.
 4. **Stili** di testo del progetto ([capitolo 7](#7-variabili-e-stili)).
 5. **Variabili** del progetto, con un'anteprima.
 6. **Componenti del set**, in tabella o in griglia.

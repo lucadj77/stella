@@ -2711,8 +2711,8 @@ export const es: Record<MessageKey, string> = {
   'ttc.googleFontFailed': 'No se pudo descargar la fuente {font} de Google Fonts: {error}',
   'firstSteps.title': 'Primeros pasos',
   'firstSteps.set': 'Crea un componente',
-  'firstSteps.component': 'Añade el primer componente',
-  'firstSteps.componentAction': 'Ir al set',
+  'firstSteps.component': 'Rellena el componente',
+  'firstSteps.componentAction': 'Abrir el componente',
   'firstSteps.export': 'Exportar',
   'firstSteps.hide': 'Ocultar los primeros pasos, también en otros proyectos',
   'app.emptyProject':
