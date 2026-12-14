@@ -14,7 +14,6 @@ import {
 } from '../../../shared/model/sheet'
 import { walkLayers } from '../../../shared/model/normalize'
 import { splitLanguage } from '../../../shared/model/language'
-import { useFull } from '../shell/uiLevel'
 import {
   PRIMARY_PROPERTY,
   type Crop,
@@ -101,7 +100,6 @@ function CardForm({
   writing
 }: Props): React.JSX.Element {
   const { t } = useI18n()
-  const full = useFull()
   const words = kindWords(t, template)
   const boxRef = useRef<HTMLDivElement>(null)
   const columnsOf = (type: 'text' | 'image'): Set<string> => {
@@ -364,9 +362,9 @@ function CardForm({
           </div>
         )
       }
-      // in Semplice il template della singola carta si sceglie dal menu ⋯ della carta; il campo
-      // resta in vista quando la carta (o una delle carte scelte) ne ha già uno suo
-      if (!full && !own && value !== null) return null
+      // il template della singola carta si sceglie dal menu ⋯ della carta; il campo resta in
+      // vista quando la carta (o una delle carte scelte) ne ha già uno suo
+      if (!own && value !== null) return null
       return (
         <label key={h} className={className} title={t('cardForm.templateHint')}>
           <span className="field-label">{t('cardForm.template')}</span>

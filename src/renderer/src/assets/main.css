@@ -16341,40 +16341,6 @@ button.home-next-item {
   }
 }
 
-/* livello dell'interfaccia: in fondo alla barra laterale, sempre in vista */
-.sidebar:not(.compact) {
-  display: flex;
-  flex-direction: column;
-}
-.level-switch {
-  position: sticky;
-  bottom: -12px;
-  margin: auto -12px -12px;
-  padding: 10px 12px 12px;
-  background: var(--bg);
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.level-switch .segmented {
-  display: flex;
-}
-.level-switch .segmented button {
-  flex: 1;
-}
-.sidebar.compact .spacer {
-  flex: 1;
-}
-.level-toggle {
-  font-weight: 700;
-}
-.level-notice {
-  left: 20px;
-  right: auto;
-  bottom: 96px;
-}
-
 /* ----- larghezza stretta (telefono, sotto 700 punti) ----- */
 @media (max-width: 699px) {
   /* le finestre occupano tutto lo schermo */
@@ -16434,4 +16400,14 @@ button.home-next-item {
   .dialog-backdrop:not(.confirm-backdrop) {
     z-index: 50;
   }
+}
+
+/* tasti che aprono e chiudono un'area compressa */
+.tool.area-toggle {
+  min-width: 28px;
+  font-weight: 700;
+}
+.sidebar-all {
+  margin: 2px 0 6px 6px;
+  font-size: 12px;
 }

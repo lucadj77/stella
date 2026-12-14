@@ -20,7 +20,7 @@ import {
 } from '../../../shared/model/template'
 import { rebase, resolveTemplate } from '../../../shared/model/inherit'
 import { walkLayers } from '../../../shared/model/normalize'
-import { useFull } from '../shell/uiLevel'
+import { useOpenArea } from '../shell/openAreas'
 import { useI18n } from '../i18n/context'
 import Segmented from '../components/Segmented'
 import Resizer from '../components/Resizer'
@@ -324,7 +324,7 @@ export default function TemplateEditor({
   useEffect(() => {
     if (frontOnly && state.side === 'back') dispatch({ type: 'side', side: 'front' })
   }, [frontOnly, state.side, dispatch])
-  const full = useFull()
+  const [moreTools, setMoreTools] = useOpenArea('editorTools')
   const usedKinds = new Set(
     walkLayers([...state.template.front, ...state.template.back]).map((l) => l.type)
   )
@@ -343,13 +343,22 @@ export default function TemplateEditor({
         }
         items={shapeItems}
       />
-      {/* griglia, valore e punti di aggancio: interfaccia completa, o se il template li usa già */}
-      {(full || usedKinds.has('grid')) &&
+      {/* griglia, valore e punti di aggancio stanno in un tasto che si apre; quelli che il
+          template usa già restano in vista */}
+      {(moreTools || usedKinds.has('grid')) &&
         tool(<GridIcon />, t('tool.short.grid'), t('tool.grid'), () => cmd.add('grid'))}
-      {(full || usedKinds.has('value')) &&
+      {(moreTools || usedKinds.has('value')) &&
         tool('#', t('tool.short.value'), t('tool.value'), () => cmd.add('value'))}
-      {(full || usedKinds.has('snap')) &&
+      {(moreTools || usedKinds.has('snap')) &&
         tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
+      <button
+        className="tool area-toggle"
+        aria-expanded={moreTools}
+        title={t(moreTools ? 'tool.lessHint' : 'tool.moreHint')}
+        onClick={() => setMoreTools(!moreTools)}
+      >
+        {moreTools ? '‹' : '›'}
+      </button>
     </>
   )
 

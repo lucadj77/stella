@@ -6486,26 +6486,19 @@ export const en = {
   'home.documentsTitle': 'Documents and notes',
   'home.documentsHint': 'the texts that go with the game, to print or export',
   'home.notesHint': 'jottings for you: they are not printed',
-  'level.label': 'Interface',
-  'level.hint':
-    'How many tools are in sight. Simple keeps the less used ones one click away, Full shows them all; nothing is ever locked, and the search finds everything.',
-  'level.simple': 'Simple',
-  'level.full': 'Full',
-  'level.simpleHint': 'The less used tools are one click away and in the search',
-  'level.fullHint': 'All the tools in sight',
-  'level.toggle': 'Interface: {level}. Click for {other}',
-  'level.notice.title': 'Simple interface',
-  'level.notice.text':
-    'Stella now starts with the Simple interface: some less used tools are one click further, and the search finds them all. What your project already uses stays in sight. To see everything as before, choose Full at the bottom of the sidebar or in ⚙.',
-  'level.notice.full': 'Switch to Full',
-  'level.notice.ok': 'OK',
-  'level.search.full': 'Full interface: all the tools in sight',
-  'level.search.simple': 'Simple interface: fewer tools in sight',
   'level.moreItems': 'Other items ({n})',
-  'level.moreItemsHint': 'Items of the full interface: they are also in the search',
+  'level.moreItemsHint': 'Less used items: they are also in the search',
   'table.edit.moreGroups': 'Rules and bots…',
   'editor.guidesOpen': 'Show bleed, safe area, grid and snapping',
-  'editor.guidesClose': 'Hide these commands: the guides stay as they are'
+  'editor.guidesClose': 'Hide these commands: the guides stay as they are',
+  'tool.moreHint': 'More layers: grid, value, snap point',
+  'tool.lessHint': 'Hide grid, value and snap point (the layers stay)',
+  'sidebar.allTemplates': 'Show all templates ({n})',
+  'sidebar.unusedOnly': 'Show only unused templates',
+  'sidebar.allTemplatesHint':
+    'The templates of the components open from their Template tab; here you can list them all',
+  'level.fewerItems': 'Fewer items',
+  'table.edit.lessGroups': 'Hide rules and bots you are not using'
 }
 
 export type MessageKey = keyof typeof en

@@ -54,6 +54,7 @@ import { ruleAnchor } from '../../../shared/model/cells'
 import CardSvg, { CardOutline } from '../render/CardSvg'
 import { ShowEmptyContext } from '../render/assets'
 import { GridIcon } from '../components/icons'
+import { useOpenArea } from '../shell/openAreas'
 import { useI18n } from '../i18n/context'
 import { useLengthUnit } from '../units'
 import { UNIT_LABEL, fromUnit, toUnit, type LengthUnit } from '../../../shared/model/units'
@@ -145,11 +146,8 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const [fitScale, setFitScale] = useState(4)
   const [zoom, setZoom] = useState<number | null>(null)
   // guide, griglia e aggancio stanno chiusi in un tasto in basso: si aprono per lavorarci
-  const [toolsOpen, setToolsOpen] = useState(() => localStorage.getItem('editorGuidesOpen') === '1')
-  const toggleTools = (): void => {
-    localStorage.setItem('editorGuidesOpen', toolsOpen ? '0' : '1')
-    setToolsOpen(!toolsOpen)
-  }
+  const [toolsOpen, setToolsOpen] = useOpenArea('editorGuides')
+  const toggleTools = (): void => setToolsOpen(!toolsOpen)
   const [guides, setGuides] = useState(loadGuides)
   // durante un gesto l'area intorno alla carta resta ferma, altrimenti la carta scivolerebbe
   const [frozen, setFrozen] = useState<Bounds | null>(null)

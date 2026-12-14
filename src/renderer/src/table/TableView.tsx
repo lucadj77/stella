@@ -53,7 +53,6 @@ import {
   type TableCardScore
 } from '../../../shared/tableCardScore'
 import type { PreviewPoint } from './CardScoreAssistant'
-import { useFull } from '../shell/uiLevel'
 import SimDialog from './SimDialog'
 import FeedbackDialog from './FeedbackDialog'
 import SearchDialog from './SearchDialog'
@@ -2703,7 +2702,6 @@ export default function TableView({
   }
   /** Le partite fra soli bot: la finestra e una partita giocata in memoria */
   const [simOpen, setSimOpen] = useState(false)
-  const fullUi = useFull()
   const simPlay = (bots: BotProfile[], first: number, change: BalanceChange | null): SimGame => {
     if (!baseLayout || !placesWorld || !scoreWorld) throw new Error('no table')
     // un esperimento: le stesse partite con un valore del foglio cambiato, solo in memoria
@@ -8020,9 +8018,7 @@ export default function TableView({
               {source?.kind === 'table' &&
                 (() => {
                   const ctxs = editContexts(variants, choice, !!range && range.max > range.min)
-                  // le modifiche per numero di giocatori sono dell'interfaccia completa; con le
-                  // varianti, o con una scelta già fatta, restano in vista
-                  if (!ctxs.length || !(fullUi || variants.length || editCtx)) return null
+                  if (!ctxs.length) return null
                   return (
                     <label
                       className={`table-edit-ctx${editCtx ? ' on' : ''}`}

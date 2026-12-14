@@ -6655,24 +6655,17 @@ export const fr: Record<MessageKey, string> = {
   'home.documentsTitle': 'Documents et notes',
   'home.documentsHint': 'les textes qui accompagnent le jeu, à imprimer ou exporter',
   'home.notesHint': 'des notes pour vous : elles ne s’impriment pas',
-  'level.label': 'Interface',
-  'level.hint':
-    'Combien d’outils sont visibles. Simple garde les moins utilisés à un clic, Complète les montre tous ; rien n’est jamais bloqué, et la recherche trouve tout.',
-  'level.simple': 'Simple',
-  'level.full': 'Complète',
-  'level.simpleHint': 'Les outils moins utilisés sont à un clic et dans la recherche',
-  'level.fullHint': 'Tous les outils visibles',
-  'level.toggle': 'Interface : {level}. Cliquez pour {other}',
-  'level.notice.title': 'Interface simple',
-  'level.notice.text':
-    'Stella démarre maintenant avec l’interface Simple : quelques outils moins utilisés sont à un clic de plus, et la recherche les trouve tous. Ce que votre projet utilise déjà reste visible. Pour tout voir comme avant, choisissez Complète en bas de la barre latérale ou dans ⚙.',
-  'level.notice.full': 'Passer à Complète',
-  'level.notice.ok': 'D’accord',
-  'level.search.full': 'Interface complète : tous les outils visibles',
-  'level.search.simple': 'Interface simple : moins d’outils visibles',
   'level.moreItems': 'Autres éléments ({n})',
-  'level.moreItemsHint': 'Éléments de l’interface complète : ils sont aussi dans la recherche',
+  'level.moreItemsHint': 'Éléments moins utilisés : ils sont aussi dans la recherche',
   'table.edit.moreGroups': 'Règles et bots…',
   'editor.guidesOpen': 'Afficher fond perdu, zone sûre, grille et magnétisme',
-  'editor.guidesClose': 'Masquer ces commandes : les repères restent tels quels'
+  'editor.guidesClose': 'Masquer ces commandes : les repères restent tels quels',
+  'tool.moreHint': 'Autres calques : grille, valeur, point d’accroche',
+  'tool.lessHint': 'Masquer grille, valeur et point d’accroche (les calques restent)',
+  'sidebar.allTemplates': 'Afficher tous les modèles ({n})',
+  'sidebar.unusedOnly': 'Afficher seulement les modèles inutilisés',
+  'sidebar.allTemplatesHint':
+    'Les modèles des composants s’ouvrent depuis leur onglet Modèle ; ici vous pouvez tous les lister',
+  'level.fewerItems': 'Moins d’éléments',
+  'table.edit.lessGroups': 'Masquer les règles et bots que vous n’utilisez pas'
 }
