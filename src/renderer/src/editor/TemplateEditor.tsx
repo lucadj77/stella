@@ -20,6 +20,7 @@ import {
 } from '../../../shared/model/template'
 import { rebase, resolveTemplate } from '../../../shared/model/inherit'
 import { walkLayers } from '../../../shared/model/normalize'
+import { useFull } from '../shell/uiLevel'
 import { useI18n } from '../i18n/context'
 import Segmented from '../components/Segmented'
 import Resizer from '../components/Resizer'
@@ -323,6 +324,10 @@ export default function TemplateEditor({
   useEffect(() => {
     if (frontOnly && state.side === 'back') dispatch({ type: 'side', side: 'front' })
   }, [frontOnly, state.side, dispatch])
+  const full = useFull()
+  const usedKinds = new Set(
+    walkLayers([...state.template.front, ...state.template.back]).map((l) => l.type)
+  )
   const toolButtons = (
     <>
       {tool('T', t('tool.short.text'), t('tool.text'), () => cmd.add('text'))}
@@ -338,9 +343,13 @@ export default function TemplateEditor({
         }
         items={shapeItems}
       />
-      {tool(<GridIcon />, t('tool.short.grid'), t('tool.grid'), () => cmd.add('grid'))}
-      {tool('#', t('tool.short.value'), t('tool.value'), () => cmd.add('value'))}
-      {tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
+      {/* griglia, valore e punti di aggancio: interfaccia completa, o se il template li usa già */}
+      {(full || usedKinds.has('grid')) &&
+        tool(<GridIcon />, t('tool.short.grid'), t('tool.grid'), () => cmd.add('grid'))}
+      {(full || usedKinds.has('value')) &&
+        tool('#', t('tool.short.value'), t('tool.value'), () => cmd.add('value'))}
+      {(full || usedKinds.has('snap')) &&
+        tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
     </>
   )
 

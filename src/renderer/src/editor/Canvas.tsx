@@ -31,6 +31,7 @@ import { cardArea, unionBounds } from '../../../shared/model/align'
 import { linesOf, nearest, snapBox, type SnapLines } from '../../../shared/model/snap'
 import { snapPoints } from '../../../shared/model/ttsSnap'
 import { walkLayers } from '../../../shared/model/normalize'
+import { useFull } from '../shell/uiLevel'
 import {
   insertPathPoint,
   layerSegments,
@@ -143,6 +144,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const [marquee, setMarquee] = useState<Bounds | null>(null)
   const [fitScale, setFitScale] = useState(4)
   const [zoom, setZoom] = useState<number | null>(null)
+  const full = useFull()
   const [guides, setGuides] = useState(loadGuides)
   // durante un gesto l'area intorno alla carta resta ferma, altrimenti la carta scivolerebbe
   const [frozen, setFrozen] = useState<Bounds | null>(null)
@@ -1034,83 +1036,96 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
         </div>
       </div>
       <div className="zoom-controls">
-        <button
-          className={guides.bleed ? 'active' : ''}
-          aria-pressed={guides.bleed}
-          onClick={() => setGuide('bleed', !guides.bleed)}
-          title={t('tip.showBleed')}
-        >
-          {t('editor.showBleed')}
-        </button>
-        <button
-          className={guides.safe ? 'active' : ''}
-          aria-pressed={guides.safe}
-          onClick={() => setGuide('safe', !guides.safe)}
-          title={t('tip.showSafe')}
-        >
-          {t('editor.showSafe')}
-        </button>
-        {walkLayers(layers).some((l) => l.snap) && (
-          <button
-            className={guides.ttsSnaps ? 'active' : ''}
-            aria-pressed={guides.ttsSnaps}
-            onClick={() => setGuide('ttsSnaps', !guides.ttsSnaps)}
-            title={t('tip.showSnaps')}
-          >
-            {t('editor.showSnaps')}
-          </button>
+        {/* le guide restano disegnate come sono: in Semplice si nascondono solo i tasti */}
+        {full && (
+          <>
+            <button
+              className={guides.bleed ? 'active' : ''}
+              aria-pressed={guides.bleed}
+              onClick={() => setGuide('bleed', !guides.bleed)}
+              title={t('tip.showBleed')}
+            >
+              {t('editor.showBleed')}
+            </button>
+            <button
+              className={guides.safe ? 'active' : ''}
+              aria-pressed={guides.safe}
+              onClick={() => setGuide('safe', !guides.safe)}
+              title={t('tip.showSafe')}
+            >
+              {t('editor.showSafe')}
+            </button>
+            {walkLayers(layers).some((l) => l.snap) && (
+              <button
+                className={guides.ttsSnaps ? 'active' : ''}
+                aria-pressed={guides.ttsSnaps}
+                onClick={() => setGuide('ttsSnaps', !guides.ttsSnaps)}
+                title={t('tip.showSnaps')}
+              >
+                {t('editor.showSnaps')}
+              </button>
+            )}
+          </>
         )}
-        <span className="zoom-sep" />
-        <button
-          className={guides.grid ? 'active' : ''}
-          aria-pressed={guides.grid}
-          onClick={() => setGuide('grid', !guides.grid)}
-          title={t('tip.showGrid')}
-        >
-          {t('editor.showGrid')}
-        </button>
-        <GridStepField
-          title={t('editor.gridStepX')}
-          mm={guides.gridStep}
-          parts={guides.gridColumns}
-          divide={guides.gridDivideX}
-          unit={lengthUnit}
-          onMm={(n) => setGuide('gridStep', n)}
-          onParts={(n) => setGuide('gridColumns', n)}
-          onDivide={(on) => setGuide('gridDivideX', on)}
-        />
-        <span className="muted small">×</span>
-        <GridStepField
-          title={t('editor.gridStepY')}
-          mm={guides.gridStepY ?? guides.gridStep}
-          parts={guides.gridRows}
-          divide={guides.gridDivideY}
-          unit={lengthUnit}
-          onMm={(n) => setGuide('gridStepY', n)}
-          onParts={(n) => setGuide('gridRows', n)}
-          onDivide={(on) => setGuide('gridDivideY', on)}
-        />
-        <span className="zoom-sep" />
-        <span className="muted small" title={t('editor.snapHint')}>
-          {t('editor.snap')}
-        </span>
-        <button
-          className={guides.snapGrid ? 'active' : ''}
-          aria-pressed={guides.snapGrid}
-          title={t('editor.snapHint')}
-          onClick={() => setGuide('snapGrid', !guides.snapGrid)}
-        >
-          {t('editor.snapGrid')}
-        </button>
-        <button
-          className={guides.snapObjects ? 'active' : ''}
-          aria-pressed={guides.snapObjects}
-          title={t('editor.snapHint')}
-          onClick={() => setGuide('snapObjects', !guides.snapObjects)}
-        >
-          {t('editor.snapObjects')}
-        </button>
-        <span className="zoom-sep" />
+        {(full || guides.grid) && (
+          <>
+            <span className="zoom-sep" />
+            <button
+              className={guides.grid ? 'active' : ''}
+              aria-pressed={guides.grid}
+              onClick={() => setGuide('grid', !guides.grid)}
+              title={t('tip.showGrid')}
+            >
+              {t('editor.showGrid')}
+            </button>
+            <GridStepField
+              title={t('editor.gridStepX')}
+              mm={guides.gridStep}
+              parts={guides.gridColumns}
+              divide={guides.gridDivideX}
+              unit={lengthUnit}
+              onMm={(n) => setGuide('gridStep', n)}
+              onParts={(n) => setGuide('gridColumns', n)}
+              onDivide={(on) => setGuide('gridDivideX', on)}
+            />
+            <span className="muted small">×</span>
+            <GridStepField
+              title={t('editor.gridStepY')}
+              mm={guides.gridStepY ?? guides.gridStep}
+              parts={guides.gridRows}
+              divide={guides.gridDivideY}
+              unit={lengthUnit}
+              onMm={(n) => setGuide('gridStepY', n)}
+              onParts={(n) => setGuide('gridRows', n)}
+              onDivide={(on) => setGuide('gridDivideY', on)}
+            />
+          </>
+        )}
+        {full && (
+          <>
+            <span className="zoom-sep" />
+            <span className="muted small" title={t('editor.snapHint')}>
+              {t('editor.snap')}
+            </span>
+            <button
+              className={guides.snapGrid ? 'active' : ''}
+              aria-pressed={guides.snapGrid}
+              title={t('editor.snapHint')}
+              onClick={() => setGuide('snapGrid', !guides.snapGrid)}
+            >
+              {t('editor.snapGrid')}
+            </button>
+            <button
+              className={guides.snapObjects ? 'active' : ''}
+              aria-pressed={guides.snapObjects}
+              title={t('editor.snapHint')}
+              onClick={() => setGuide('snapObjects', !guides.snapObjects)}
+            >
+              {t('editor.snapObjects')}
+            </button>
+            <span className="zoom-sep" />
+          </>
+        )}
         <button onClick={() => setZoom(stepZoom(scale, -1))} title={t('editor.zoomOut')}>
           −
         </button>
