@@ -31,7 +31,6 @@ import { cardArea, unionBounds } from '../../../shared/model/align'
 import { linesOf, nearest, snapBox, type SnapLines } from '../../../shared/model/snap'
 import { snapPoints } from '../../../shared/model/ttsSnap'
 import { walkLayers } from '../../../shared/model/normalize'
-import { useFull } from '../shell/uiLevel'
 import {
   insertPathPoint,
   layerSegments,
@@ -54,6 +53,7 @@ import { gridGeometry } from '../../../shared/model/grid'
 import { ruleAnchor } from '../../../shared/model/cells'
 import CardSvg, { CardOutline } from '../render/CardSvg'
 import { ShowEmptyContext } from '../render/assets'
+import { GridIcon } from '../components/icons'
 import { useI18n } from '../i18n/context'
 import { useLengthUnit } from '../units'
 import { UNIT_LABEL, fromUnit, toUnit, type LengthUnit } from '../../../shared/model/units'
@@ -144,7 +144,12 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const [marquee, setMarquee] = useState<Bounds | null>(null)
   const [fitScale, setFitScale] = useState(4)
   const [zoom, setZoom] = useState<number | null>(null)
-  const full = useFull()
+  // guide, griglia e aggancio stanno chiusi in un tasto in basso: si aprono per lavorarci
+  const [toolsOpen, setToolsOpen] = useState(() => localStorage.getItem('editorGuidesOpen') === '1')
+  const toggleTools = (): void => {
+    localStorage.setItem('editorGuidesOpen', toolsOpen ? '0' : '1')
+    setToolsOpen(!toolsOpen)
+  }
   const [guides, setGuides] = useState(loadGuides)
   // durante un gesto l'area intorno alla carta resta ferma, altrimenti la carta scivolerebbe
   const [frozen, setFrozen] = useState<Bounds | null>(null)
@@ -1036,8 +1041,8 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
         </div>
       </div>
       <div className="zoom-controls">
-        {/* le guide restano disegnate come sono: in Semplice si nascondono solo i tasti */}
-        {full && (
+        {/* le guide restano disegnate come sono: chiuso il tasto, si nascondono solo i comandi */}
+        {toolsOpen && (
           <>
             <button
               className={guides.bleed ? 'active' : ''}
@@ -1067,7 +1072,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
             )}
           </>
         )}
-        {(full || guides.grid) && (
+        {toolsOpen && (
           <>
             <span className="zoom-sep" />
             <button
@@ -1101,7 +1106,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
             />
           </>
         )}
-        {full && (
+        {toolsOpen && (
           <>
             <span className="zoom-sep" />
             <span className="muted small" title={t('editor.snapHint')}>
@@ -1126,6 +1131,15 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
             <span className="zoom-sep" />
           </>
         )}
+        <button
+          className={'guides-toggle' + (toolsOpen ? ' active' : '')}
+          aria-expanded={toolsOpen}
+          title={t(toolsOpen ? 'editor.guidesClose' : 'editor.guidesOpen')}
+          onClick={toggleTools}
+        >
+          <GridIcon /> {t('editor.guides')} {toolsOpen ? '›' : '‹'}
+        </button>
+        <span className="zoom-sep" />
         <button onClick={() => setZoom(stepZoom(scale, -1))} title={t('editor.zoomOut')}>
           −
         </button>

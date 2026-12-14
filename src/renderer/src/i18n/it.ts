@@ -6577,5 +6577,7 @@ export const it: Record<MessageKey, string> = {
   'level.search.simple': 'Interfaccia semplice: meno strumenti in vista',
   'level.moreItems': 'Altre voci ({n})',
   'level.moreItemsHint': 'Voci dell’interfaccia completa: sono anche nella ricerca',
-  'table.edit.moreGroups': 'Regole e bot…'
+  'table.edit.moreGroups': 'Regole e bot…',
+  'editor.guidesOpen': 'Mostra abbondanza, area sicura, griglia e aggancio',
+  'editor.guidesClose': 'Nascondi questi comandi: le guide restano come sono'
 }

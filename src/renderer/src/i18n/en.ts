@@ -6503,7 +6503,9 @@ export const en = {
   'level.search.simple': 'Simple interface: fewer tools in sight',
   'level.moreItems': 'Other items ({n})',
   'level.moreItemsHint': 'Items of the full interface: they are also in the search',
-  'table.edit.moreGroups': 'Rules and bots…'
+  'table.edit.moreGroups': 'Rules and bots…',
+  'editor.guidesOpen': 'Show bleed, safe area, grid and snapping',
+  'editor.guidesClose': 'Hide these commands: the guides stay as they are'
 }
 
 export type MessageKey = keyof typeof en

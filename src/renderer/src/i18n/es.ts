@@ -6614,5 +6614,7 @@ export const es: Record<MessageKey, string> = {
   'level.search.simple': 'Interfaz sencilla: menos herramientas a la vista',
   'level.moreItems': 'Otras opciones ({n})',
   'level.moreItemsHint': 'Opciones de la interfaz completa: también están en la búsqueda',
-  'table.edit.moreGroups': 'Reglas y bots…'
+  'table.edit.moreGroups': 'Reglas y bots…',
+  'editor.guidesOpen': 'Mostrar sangrado, área segura, cuadrícula y ajuste',
+  'editor.guidesClose': 'Ocultar estos comandos: las guías se quedan como están'
 }

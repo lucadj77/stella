@@ -6672,5 +6672,7 @@ export const fr: Record<MessageKey, string> = {
   'level.search.simple': 'Interface simple : moins d’outils visibles',
   'level.moreItems': 'Autres éléments ({n})',
   'level.moreItemsHint': 'Éléments de l’interface complète : ils sont aussi dans la recherche',
-  'table.edit.moreGroups': 'Règles et bots…'
+  'table.edit.moreGroups': 'Règles et bots…',
+  'editor.guidesOpen': 'Afficher fond perdu, zone sûre, grille et magnétisme',
+  'editor.guidesClose': 'Masquer ces commandes : les repères restent tels quels'
 }

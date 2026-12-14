@@ -9,6 +9,7 @@ import { type SavedGeneration, type SetGenerator } from '../../../shared/model/g
 import { randomSeed, setUsesRandom } from '../../../shared/model/random'
 import LegibilityDialog from '../components/LegibilityDialog'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useWidthClass } from '../shell/useWidthClass'
 import type { LoadedSet, SetDefinition, Sheet } from '../../../shared/project'
 import {
   bindCard,
@@ -290,6 +291,13 @@ export default function SetView({
   const [previewWidth, setPreviewWidth] = usePanelWidth('preview.v2', 380)
   const windowHeight = useWindowHeight()
   const [previewSide, togglePreviewSide] = usePanelSide('preview', 'right')
+  // sul telefono la carta scelta si apre a tutto schermo, sopra la griglia
+  const narrow = useWidthClass() === 'narrow'
+  const [cardSheet, setCardSheet] = useState(false)
+  const select = (rows: number[]): void => {
+    setSelection(rows)
+    if (narrow) setCardSheet(true)
+  }
   // dimensione delle miniature: pixel per millimetro
   const [thumb, setThumb] = usePanelWidth('thumbScale', 2.6)
   const contentRef = useRef<HTMLElement>(null)
@@ -953,7 +961,7 @@ export default function SetView({
 
   return (
     <>
-      {previewSide === 'left' && (
+      {previewSide === 'left' && !narrow && (
         <>
           {preview}
           <Resizer
@@ -1339,7 +1347,7 @@ export default function SetView({
             lists={lists}
             computed={computed}
             selected={selection}
-            onSelect={setSelection}
+            onSelect={select}
             onChange={onChange}
             rows={order}
             sort={{ column: rowView.sort, desc: rowView.desc }}
@@ -1370,7 +1378,7 @@ export default function SetView({
                   ? selection.filter((r) => r !== i)
                   : [...selection, i]
                 setSelection(next.length ? next : [i])
-              } else setSelection([i])
+              } else select([i])
             }}
             onSelectArea={setSelection}
             onMenu={(i, e) => {
@@ -1428,7 +1436,19 @@ export default function SetView({
           />
         </Suspense>
       )}
-      {previewSide === 'right' && (
+      {narrow && cardSheet && (
+        <div className="card-sheet" role="dialog" aria-label={t('preview.title')}>
+          <button
+            className="card-sheet-close"
+            aria-label={t('dialog.close')}
+            onClick={() => setCardSheet(false)}
+          >
+            ×
+          </button>
+          {preview}
+        </div>
+      )}
+      {previewSide === 'right' && !narrow && (
         <>
           <Resizer
             width={previewWidth}

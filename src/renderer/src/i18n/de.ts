@@ -6671,5 +6671,7 @@ export const de: Record<MessageKey, string> = {
   'level.search.simple': 'Einfache Oberfläche: weniger Werkzeuge sichtbar',
   'level.moreItems': 'Weitere Einträge ({n})',
   'level.moreItemsHint': 'Einträge der vollständigen Oberfläche: sie sind auch in der Suche',
-  'table.edit.moreGroups': 'Regeln und Bots…'
+  'table.edit.moreGroups': 'Regeln und Bots…',
+  'editor.guidesOpen': 'Anschnitt, sicheren Bereich, Raster und Einrasten zeigen',
+  'editor.guidesClose': 'Diese Befehle ausblenden: die Hilfslinien bleiben, wie sie sind'
 }
