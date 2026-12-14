@@ -6469,11 +6469,11 @@ export const de: Record<MessageKey, string> = {
   'write.iconKind.simpleHint': 'Ein Bild oder Zeichen, mit einer Farbe und einer Hintergrundform.',
   'write.iconKind.badge': 'Zahl oder Text darauf',
   'write.iconKind.badgeHint':
-    'Ein Wert auf einem Bild, bei jeder Verwendung anders: Münzen, Punkte, Kosten.',
+    'Ein Wert auf einem Bild oder einer Form, bei jeder Verwendung anders: Münzen, Punkte, Kosten.',
   'write.iconKind.composite': 'Zusammengesetztes Bild',
   'write.iconKind.compositeHint': 'Mehrere Bilder und Texte in Ebenen, wie eine kleine Vorlage.',
   'write.iconKind.soon': '(demnächst)',
-  'write.iconKind.under': 'Bild darunter',
+  'write.iconKind.under': 'Bild oder Form darunter',
   'write.iconKind.textColor': 'Textfarbe',
   'write.iconKind.sample': 'Testwert',
   'write.iconKind.badgeDone':

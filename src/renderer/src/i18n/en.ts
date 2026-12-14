@@ -6304,11 +6304,11 @@ export const en = {
   'write.iconKind.simpleHint': 'An image or a symbol, with a color and a background shape.',
   'write.iconKind.badge': 'Number or text on top',
   'write.iconKind.badgeHint':
-    'A value written on an image, which changes each time you use it: coins, points, costs.',
+    'A value written on an image or a shape, which changes each time you use it: coins, points, costs.',
   'write.iconKind.composite': 'Composite image',
   'write.iconKind.compositeHint': 'Several images and texts in layers, like a small template.',
   'write.iconKind.soon': '(coming soon)',
-  'write.iconKind.under': 'Image underneath',
+  'write.iconKind.under': 'Image or shape underneath',
   'write.iconKind.textColor': 'Text color',
   'write.iconKind.sample': 'Sample value',
   'write.iconKind.badgeDone':

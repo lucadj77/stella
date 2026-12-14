@@ -6473,11 +6473,11 @@ export const fr: Record<MessageKey, string> = {
   'write.iconKind.simpleHint': 'Une image ou un symbole, avec une couleur et une forme de fond.',
   'write.iconKind.badge': 'Nombre ou texte dessus',
   'write.iconKind.badgeHint':
-    'Une valeur écrite sur une image, différente à chaque usage : pièces, points, coûts.',
+    'Une valeur écrite sur une image ou une forme, différente à chaque usage : pièces, points, coûts.',
   'write.iconKind.composite': 'Image composée',
   'write.iconKind.compositeHint': 'Plusieurs images et textes en calques, comme un petit modèle.',
   'write.iconKind.soon': '(bientôt)',
-  'write.iconKind.under': 'Image dessous',
+  'write.iconKind.under': 'Image ou forme dessous',
   'write.iconKind.textColor': 'Couleur du texte',
   'write.iconKind.sample': 'Valeur d’essai',
   'write.iconKind.badgeDone':

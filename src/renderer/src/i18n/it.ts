@@ -6376,11 +6376,11 @@ export const it: Record<MessageKey, string> = {
   'write.iconKind.simpleHint': "Un'immagine o un simbolo, con un colore e una forma di sfondo.",
   'write.iconKind.badge': 'Numero o testo sopra',
   'write.iconKind.badgeHint':
-    "Un valore scritto sopra un'immagine, diverso a ogni uso: monete, punti, costi.",
+    "Un valore scritto sopra un'immagine o una forma, diverso a ogni uso: monete, punti, costi.",
   'write.iconKind.composite': 'Immagine composta',
   'write.iconKind.compositeHint': 'Più immagini e testi a livelli, come un piccolo template.',
   'write.iconKind.soon': '(in arrivo)',
-  'write.iconKind.under': 'Immagine sotto',
+  'write.iconKind.under': 'Immagine o forma sotto',
   'write.iconKind.textColor': 'Colore del testo',
   'write.iconKind.sample': 'Valore di prova',
   'write.iconKind.badgeDone':
