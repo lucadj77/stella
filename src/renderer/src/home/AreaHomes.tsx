@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/context'
 import { kindWords } from '../i18n/kinds'
 import { useCards } from '../manage/cards'
 import { Thumb } from '../manage/Thumb'
+import { DocThumb, TableThumb } from './HomePreviews'
 import type { Area } from '../navigation/navigation'
 import { useOpenArea } from '../shell/openAreas'
 import { usedTemplateNames } from '../shell/usedTemplates'
@@ -334,6 +335,7 @@ function DocumentList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Elem
       items={docs.map((d) => ({
         key: d.name,
         title: d.name,
+        thumbs: <DocThumb project={project} text={d.text} height={168} />,
         primary: [t('home.open'), () => actions.openDocument(d.name)],
         menu: () => actions.documentMenu(d.name)
       }))}
@@ -367,6 +369,7 @@ function TableList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element
       items={tables.map((d) => ({
         key: d.name,
         title: d.name,
+        thumbs: <TableThumb project={project} text={d.text} height={168} />,
         primary: [t('home.open'), () => actions.openTable(d.name)],
         menu: () => actions.tableMenu(d.name)
       }))}
@@ -492,12 +495,14 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
           ...docs.map((d) => ({
             key: `d:${d.name}`,
             title: d.name,
+            thumb: <DocThumb project={project} text={d.text} height={96} />,
             open: () => actions.openDocument(d.name)
           })),
           ...notes.map((n) => ({
             key: `n:${n.name}`,
             title: n.name,
             detail: t('sidebar.notes'),
+            thumb: <DocThumb project={project} text={n.text} height={96} />,
             open: () => actions.openNote(n.name)
           }))
         ]}
@@ -510,6 +515,7 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
         items={tables.map((d) => ({
           key: d.name,
           title: d.name,
+          thumb: <TableThumb project={project} text={d.text} height={96} />,
           open: () => actions.openTable(d.name)
         }))}
         more={() => actions.goArea('playtest')}
@@ -539,10 +545,7 @@ export function DocumentsHome({ project, actions }: Omit<Props, 'unit'>): React.
         items={notes.map((n) => ({
           key: n.name,
           title: n.name,
-          detail: n.text
-            .replace(/[#*_>`[\]]/g, '')
-            .trim()
-            .slice(0, 90),
+          thumbs: <DocThumb project={project} text={n.text} height={168} />,
           primary: [t('home.openBeside'), () => actions.openNote(n.name)]
         }))}
         onMove={moveNote}

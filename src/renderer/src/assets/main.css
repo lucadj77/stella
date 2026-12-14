@@ -16656,3 +16656,17 @@ button.home-next-item {
   font-size: 15px;
   padding: 10px 20px;
 }
+
+/* Miniatura di un documento o di una nota: la cima della prima pagina, rimpicciolita */
+.home-doc-thumb {
+  align-items: flex-start;
+  overflow: hidden;
+}
+
+.home-doc-sheet {
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+  background: #fff;
+  overflow: hidden;
+  max-height: 100%;
+}
