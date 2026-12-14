@@ -16678,3 +16678,19 @@ button.home-next-item {
   overflow: hidden;
   max-height: 100%;
 }
+
+/* Miniatura di una nota: le prime righe del testo */
+.home-note-thumb {
+  display: block;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  padding: 10px 12px;
+}
+
+.home-note-thumb > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

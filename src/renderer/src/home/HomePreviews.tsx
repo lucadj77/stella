@@ -48,6 +48,35 @@ export function DocThumb({
   )
 }
 
+/** Una nota: le sue prime righe, come testo semplice */
+export function NoteThumb({ text, height }: { text: string; height: number }): React.JSX.Element {
+  const lines = useMemo(
+    () =>
+      text
+        .split('\n')
+        .map((l) =>
+          l
+            .replace(/^\s*(#{1,6}|[-*+>]|\d+\.)\s+/, '')
+            .replace(/[*_`]/g, '')
+            .trim()
+        )
+        .filter(Boolean)
+        .slice(0, 12),
+    [text]
+  )
+  return (
+    <div
+      className="home-thumbs home-note-thumb"
+      style={{ height: height + 24, minHeight: height + 24, fontSize: height > 120 ? 14 : 11 }}
+      aria-hidden
+    >
+      {lines.map((l, i) => (
+        <div key={i}>{l}</div>
+      ))}
+    </div>
+  )
+}
+
 /** Il tavolo all'inizio, per due giocatori: piano, sfondi, aree e pezzi */
 export function TableThumb({
   project,

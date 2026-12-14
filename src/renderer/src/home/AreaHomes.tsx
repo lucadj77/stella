@@ -11,7 +11,7 @@ import { useI18n } from '../i18n/context'
 import { kindWords } from '../i18n/kinds'
 import { useCards } from '../manage/cards'
 import { Thumb } from '../manage/Thumb'
-import { DocThumb, TableThumb } from './HomePreviews'
+import { DocThumb, NoteThumb, TableThumb } from './HomePreviews'
 import type { Area } from '../navigation/navigation'
 import { useOpenArea } from '../shell/openAreas'
 import { usedTemplateNames } from '../shell/usedTemplates'
@@ -502,7 +502,7 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
             key: `n:${n.name}`,
             title: n.name,
             detail: t('sidebar.notes'),
-            thumb: <DocThumb project={project} text={n.text} height={96} />,
+            thumb: <NoteThumb text={n.text} height={96} />,
             open: () => actions.openNote(n.name)
           }))
         ]}
@@ -545,7 +545,7 @@ export function DocumentsHome({ project, actions }: Omit<Props, 'unit'>): React.
         items={notes.map((n) => ({
           key: n.name,
           title: n.name,
-          thumbs: <DocThumb project={project} text={n.text} height={168} />,
+          thumbs: <NoteThumb text={n.text} height={168} />,
           primary: [t('home.openBeside'), () => actions.openNote(n.name)]
         }))}
         onMove={moveNote}
