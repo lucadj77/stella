@@ -22,6 +22,8 @@ export const en = {
   'set.moreFields': 'Fields',
   'set.moreChecks': 'Checks',
   'set.moreSort': 'Sort and filter',
+  'set.searchIn': 'Search in',
+  'set.sortLabel': 'Sort',
   'set.moreTemplate': 'Template of the component',
   'cardMenu.duplicate': 'Duplicate {what}',
   'cardMenu.copy': 'Copy {what}',
@@ -4929,7 +4931,7 @@ export const en = {
     'Add cards, search them and switch between grid and table. The ⋯ on each card, or a right click, duplicates, copies or deletes it.',
   'tour.project.filters.title': 'More',
   'tour.project.filters.text':
-    'More ▾ has what concerns the whole component: fields, statistics, checks, sorting and filtering by column, and the template.',
+    'More ▾ has what concerns the whole component: fields, statistics, checks and the template. The two small buttons in the search field choose the column to search in and the order of the cards.',
   'tour.project.preview.title': 'Preview',
   'tour.project.preview.text': 'The selected card at full size, front and back.',
   'tour.project.save.title': 'Save',

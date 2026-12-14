@@ -23,6 +23,8 @@ export const de: Record<MessageKey, string> = {
   'set.moreFields': 'Felder',
   'set.moreChecks': 'Prüfungen',
   'set.moreSort': 'Sortieren und filtern',
+  'set.searchIn': 'Suchen in',
+  'set.sortLabel': 'Sortieren',
   'set.moreTemplate': 'Vorlage der Komponente',
   'cardMenu.duplicate': '{what} duplizieren',
   'cardMenu.copy': '{what} kopieren',
@@ -5069,7 +5071,7 @@ export const de: Record<MessageKey, string> = {
     'Karten hinzufügen, suchen und zwischen Raster und Tabelle wechseln. Das ⋯ auf jeder Karte oder ein Rechtsklick dupliziert, kopiert oder löscht sie.',
   'tour.project.filters.title': 'Mehr',
   'tour.project.filters.text':
-    'Mehr ▾ enthält, was die ganze Komponente betrifft: Felder, Statistik, Prüfungen, Sortieren und Filtern nach Spalte und die Vorlage.',
+    'Mehr ▾ enthält, was die ganze Komponente betrifft: Felder, Statistik, Prüfungen und die Vorlage. Die zwei kleinen Knöpfe im Suchfeld wählen die Spalte, in der gesucht wird, und die Reihenfolge der Karten.',
   'tour.project.preview.title': 'Vorschau',
   'tour.project.preview.text': 'Die ausgewählte Karte in voller Größe, Vorder- und Rückseite.',
   'tour.project.save.title': 'Speichern',

@@ -554,13 +554,13 @@ Il doppio clic modifica il livello direttamente sul componente: per un testo si 
 
 ### 5.3 Ordinare e filtrare
 
-Un clic sull'intestazione di una colonna ordina i componenti (crescente, poi decrescente, poi l'ordine del foglio); nella griglia la colonna si sceglie in **Altro ▾ › Ordina e filtra**. Il campo **Cerca carte…** (o segnalini, tessere…) mostra solo le righe che contengono un testo; in **Altro ▾** si sceglie se cercare in tutte le colonne o in una sola.
+Un clic sull'intestazione di una colonna ordina i componenti (crescente, poi decrescente, poi l'ordine del foglio); nella griglia la colonna si sceglie con il tastino con le due frecce dentro il campo di ricerca. Il campo **Cerca carte…** (o segnalini, tessere…) mostra solo le righe che contengono un testo; il tastino con l'imbuto, accanto, sceglie se cercare in tutte le colonne o in una sola. Un tastino acceso dice che un filtro o un ordine sono scelti.
 
 Ordinamento e filtro cambiano solo la vista: il foglio e l'esportazione restano come sono. **Applica questo ordine** riordina il foglio come lo si vede; **Mostra tutto** toglie ordinamento e filtro.
 
 ![Carte ordinate per forza e filtrate](img/ordina-filtra.png)
 
-Ciò che riguarda tutto il componente sta in **Altro ▾**, accanto alla ricerca: **+ Campo** e **Campi**, **Statistiche** e i controlli (**Confronta…**, **Controlla leggibilità…**, **Anteprima daltonismo**, nella tabella anche i colori), l'ordine e il filtro per colonna e il template del componente. **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**. Il menu ⋯ accanto al nome del componente lo rinomina, lo duplica o lo elimina.
+Ciò che riguarda tutto il componente sta in **Altro ▾**, accanto alla ricerca: **+ Campo** e **Campi**, **Statistiche** e i controlli (**Confronta…**, **Controlla leggibilità…**, **Anteprima daltonismo**, nella tabella anche i colori) e il template del componente. **Genera…** e **Dividi immagine…** sono nel ▾ accanto a **+ Carta**. Il menu ⋯ accanto al nome del componente lo rinomina, lo duplica o lo elimina.
 
 **Statistiche** (in **Altro ▾**) apre il pannello delle statistiche a destra della tabella o della griglia: i componenti restano visibili e si continua a lavorare. Il tasto accanto alla **×** stacca il pannello e ne fa una finestra mobile, da spostare con la maniglia puntinata e ridimensionare dall'angolo, come le note.
 

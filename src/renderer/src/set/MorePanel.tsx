@@ -9,10 +9,18 @@ import { useEffect, useRef, useState } from 'react'
 export default function MorePanel({
   label,
   title,
+  className = 'set-more',
+  buttonClassName,
+  on = false,
   children
 }: {
-  label: string
+  label: React.ReactNode
   title?: string
+  /** classe del contenitore: i tastini del campo di ricerca ne usano una propria */
+  className?: string
+  buttonClassName?: string
+  /** acceso anche da chiuso: un filtro o un ordine scelti */
+  on?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
@@ -37,11 +45,14 @@ export default function MorePanel({
   }, [open])
 
   return (
-    <div className="set-more" ref={boxRef}>
+    <div className={className} ref={boxRef}>
       <button
-        className={open ? 'active' : undefined}
+        className={
+          [buttonClassName, open && 'active', on && 'on'].filter(Boolean).join(' ') || undefined
+        }
         aria-expanded={open}
         title={title}
+        aria-label={title}
         onClick={() => setOpen(!open)}
       >
         {label}

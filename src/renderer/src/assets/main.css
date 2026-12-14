@@ -16239,3 +16239,82 @@ button.home-next-item {
 .prop-panel .prop-panel {
   margin-left: 10px;
 }
+
+/* Campo di ricerca delle carte con i tastini filtro e ordine dentro, a destra */
+.row-search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 260px;
+  min-width: 160px;
+}
+
+.set-header .row-search .row-filter {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding-right: 58px;
+}
+
+.row-search-tool {
+  position: relative;
+}
+
+.row-search > .row-search-tool:nth-of-type(1) {
+  position: absolute;
+  right: 30px;
+}
+
+.row-search > .row-search-tool:last-of-type {
+  position: absolute;
+  right: 4px;
+}
+
+.row-search > .row-search-tool:only-of-type {
+  right: 4px;
+}
+
+.row-search-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.row-search-button:hover,
+.row-search-button.active {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.row-search-button.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.row-search-tool > .set-more-panel {
+  left: auto;
+  right: 0;
+  width: min(300px, calc(100vw - 32px));
+}
+
+@media (pointer: coarse) {
+  .row-search-button {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+  }
+
+  .set-header .row-search .row-filter {
+    padding-right: 74px;
+  }
+
+  .row-search > .row-search-tool:nth-of-type(1) {
+    right: 38px;
+  }
+}

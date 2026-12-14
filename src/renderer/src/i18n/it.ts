@@ -23,6 +23,8 @@ export const it: Record<MessageKey, string> = {
   'set.moreFields': 'Campi',
   'set.moreChecks': 'Controlli',
   'set.moreSort': 'Ordina e filtra',
+  'set.searchIn': 'Cerca in',
+  'set.sortLabel': 'Ordina',
   'set.moreTemplate': 'Template del componente',
   'cardMenu.duplicate': 'Duplica {what}',
   'cardMenu.copy': 'Copia {what}',
@@ -4993,7 +4995,7 @@ export const it: Record<MessageKey, string> = {
     'Aggiungi carte, cercale e passa dalla griglia alla tabella. Il ⋯ su ogni carta, o il tasto destro, la duplica, la copia o la elimina.',
   'tour.project.filters.title': 'Altro',
   'tour.project.filters.text':
-    'Altro ▾ ha ciò che riguarda tutto il componente: campi, statistiche, controlli, ordine e filtro per colonna, e il template.',
+    "Altro ▾ ha ciò che riguarda tutto il componente: campi, statistiche, controlli e il template. I due tastini nel campo di ricerca scelgono la colonna in cui cercare e l'ordine delle carte.",
   'tour.project.preview.title': 'Anteprima',
   'tour.project.preview.text': 'La carta selezionata a grandezza piena, fronte e retro.',
   'tour.project.save.title': 'Salva',

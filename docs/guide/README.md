@@ -554,13 +554,13 @@ Double-clicking edits the layer right on the component: a box over the layer for
 
 ### 5.3 Sorting and filtering
 
-Clicking a column heading sorts the components (ascending, then descending, then the sheet order); in the grid you pick the column in **More ▾ › Sort and filter**. The **Search cards…** field (or tokens, tiles…) shows only the rows that contain some text; in **More ▾** you choose whether to search all columns or one.
+Clicking a column heading sorts the components (ascending, then descending, then the sheet order); in the grid you pick the column with the small button with two arrows inside the search field. The **Search cards…** field (or tokens, tiles…) shows only the rows that contain some text; the small funnel button next to it chooses whether to search all columns or one. A highlighted button means a filter or an order is chosen.
 
 Sorting and filtering change only the view: the sheet and the export stay as they are. **Apply this order** reorders the sheet as you see it; **Show all** clears sorting and filter.
 
 ![Cards sorted by strength and filtered](img/ordina-filtra.png)
 
-What concerns the whole component is in **More ▾**, next to the search: **+ Field** and **Fields**, **Statistics** and the checks (**Compare…**, **Check readability…**, **Color blindness preview**, in the table also the colors), sorting and filtering by column, and the template of the component. **Generate…** and **Split image…** are in the ▾ next to **+ Card**. The ⋯ menu next to the component name renames, duplicates or deletes it.
+What concerns the whole component is in **More ▾**, next to the search: **+ Field** and **Fields**, **Statistics** and the checks (**Compare…**, **Check readability…**, **Color blindness preview**, in the table also the colors) and the template of the component. **Generate…** and **Split image…** are in the ▾ next to **+ Card**. The ⋯ menu next to the component name renames, duplicates or deletes it.
 
 **Statistics** (in **More ▾**) opens the statistics panel on the right of the table or of the grid: the components stay in sight and you keep working. The button next to **×** detaches the panel into a floating window, which you move by its dotted handle and resize from the corner, like the notes.
 

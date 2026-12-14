@@ -23,6 +23,8 @@ export const es: Record<MessageKey, string> = {
   'set.moreFields': 'Campos',
   'set.moreChecks': 'Controles',
   'set.moreSort': 'Ordenar y filtrar',
+  'set.searchIn': 'Buscar en',
+  'set.sortLabel': 'Ordenar',
   'set.moreTemplate': 'Plantilla del componente',
   'cardMenu.duplicate': 'Duplicar {what}',
   'cardMenu.copy': 'Copiar {what}',
@@ -5022,7 +5024,7 @@ export const es: Record<MessageKey, string> = {
     'Añade cartas, búscalas y pasa de la cuadrícula a la tabla. El ⋯ de cada carta, o el clic derecho, la duplica, la copia o la elimina.',
   'tour.project.filters.title': 'Más',
   'tour.project.filters.text':
-    'Más ▾ reúne lo que afecta a todo el componente: campos, estadísticas, controles, orden y filtro por columna, y la plantilla.',
+    'Más ▾ reúne lo que afecta a todo el componente: campos, estadísticas, controles y la plantilla. Los dos botones pequeños del campo de búsqueda eligen la columna donde buscar y el orden de las cartas.',
   'tour.project.preview.title': 'Vista previa',
   'tour.project.preview.text': 'La carta seleccionada a tamaño completo, anverso y reverso.',
   'tour.project.save.title': 'Guardar',

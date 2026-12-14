@@ -22,6 +22,8 @@ export const fr: Record<MessageKey, string> = {
   'set.moreFields': 'Champs',
   'set.moreChecks': 'Contrôles',
   'set.moreSort': 'Trier et filtrer',
+  'set.searchIn': 'Chercher dans',
+  'set.sortLabel': 'Trier',
   'set.moreTemplate': 'Modèle du composant',
   'cardMenu.duplicate': 'Dupliquer {what}',
   'cardMenu.copy': 'Copier {what}',
@@ -5075,7 +5077,7 @@ export const fr: Record<MessageKey, string> = {
     'Ajoutez des cartes, cherchez-les et passez de la grille au tableau. Le ⋯ sur chaque carte, ou un clic droit, la duplique, la copie ou la supprime.',
   'tour.project.filters.title': 'Plus',
   'tour.project.filters.text':
-    'Plus ▾ réunit ce qui concerne tout le composant : champs, statistiques, contrôles, tri et filtre par colonne, et le modèle.',
+    "Plus ▾ réunit ce qui concerne tout le composant : champs, statistiques, contrôles et le modèle. Les deux petits boutons du champ de recherche choisissent la colonne où chercher et l'ordre des cartes.",
   'tour.project.preview.title': 'Aperçu',
   'tour.project.preview.text': 'La carte sélectionnée en grand, recto et verso.',
   'tour.project.save.title': 'Enregistrer',

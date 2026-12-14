@@ -55,7 +55,7 @@ import Segmented from '../components/Segmented'
 import Resizer from '../components/Resizer'
 import { usePanelSide, usePanelWidth } from '../components/usePanelWidth'
 import PanelSideButton from '../components/PanelSideButton'
-import { TemplateIcon } from '../components/icons'
+import { TemplateIcon, FilterIcon, SortIcon } from '../components/icons'
 import { Dialog } from '../editor/dialogs'
 import { dieOf } from '../../../shared/model/dice'
 import CardGrid from '../components/CardGrid'
@@ -992,14 +992,97 @@ export default function SetView({
               ]}
             />
           </span>
-          <input
-            type="search"
-            className="row-filter"
-            placeholder={t('set.search', { what: words.many })}
-            title={t('tip.filterRows')}
-            value={rowView.filter}
-            onChange={(e) => setRowView((v) => ({ ...v, filter: e.target.value }))}
-          />
+          <span className="row-search">
+            <input
+              type="search"
+              className="row-filter"
+              placeholder={t('set.search', { what: words.many })}
+              title={t('tip.filterRows')}
+              value={rowView.filter}
+              onChange={(e) => setRowView((v) => ({ ...v, filter: e.target.value }))}
+            />
+            <MorePanel
+              className="row-search-tool"
+              buttonClassName="row-search-button"
+              label={<FilterIcon />}
+              title={t('tip.filterColumn')}
+              on={rowView.filterColumn !== null}
+            >
+              <div className="set-more-group">
+                <span className="set-more-label">{t('set.searchIn')}</span>
+                <select
+                  className="row-filter-column"
+                  title={t('tip.filterColumn')}
+                  value={rowView.filterColumn ?? ''}
+                  onChange={(e) =>
+                    setRowView((v) => ({ ...v, filterColumn: e.target.value || null }))
+                  }
+                >
+                  <option value="">{t('set.filterAll')}</option>
+                  {sheet.headers
+                    .filter((h) => h && !h.includes('.'))
+                    .map((h) => (
+                      <option key={h} value={h}>
+                        {h === 'amount' ? t('cardForm.amount') : h}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </MorePanel>
+            {/* in tabella si ordina dai titoli delle colonne */}
+            {(view === 'grid' || rowView.sort !== null) && (
+              <MorePanel
+                className="row-search-tool"
+                buttonClassName="row-search-button"
+                label={<SortIcon />}
+                title={t('tip.sortColumn')}
+                on={rowView.sort !== null}
+              >
+                <div className="set-more-group">
+                  <span className="set-more-label">{t('set.sortLabel')}</span>
+                  {view === 'grid' && (
+                    <select
+                      title={t('tip.sortColumn')}
+                      value={rowView.sort ?? ''}
+                      onChange={(e) =>
+                        setRowView((v) => ({ ...v, sort: e.target.value || null, desc: false }))
+                      }
+                    >
+                      <option value="">{t('set.sortNone')}</option>
+                      {sheet.headers
+                        .filter((h) => h && !h.includes('.'))
+                        .map((h) => (
+                          <option key={h} value={h}>
+                            {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
+                          </option>
+                        ))}
+                    </select>
+                  )}
+                  {rowView.sort !== null && (
+                    <>
+                      {view === 'grid' && (
+                        <button
+                          title={t('tip.sortDirection')}
+                          onClick={() => setRowView((v) => ({ ...v, desc: !v.desc }))}
+                        >
+                          {rowView.desc ? '↓' : '↑'}
+                        </button>
+                      )}
+                      <button
+                        title={t('tip.applyOrder')}
+                        onClick={() => {
+                          onChange(applyOrder(sheet, rowView))
+                          setRowView((v) => ({ ...v, sort: null, desc: false }))
+                        }}
+                      >
+                        {t('set.applyOrder')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </MorePanel>
+            )}
+          </span>
           {viewActive && (
             <button title={t('tip.clearView')} onClick={() => setRowView(NO_VIEW)}>
               {t('set.clearView')}
@@ -1114,65 +1197,6 @@ export default function SetView({
                   onOpen={setColorsOpen}
                   focus={colorsFocus}
                 />
-              )}
-            </div>
-            <div className="set-more-group">
-              <span className="set-more-label">{t('set.moreSort')}</span>
-              <select
-                className="row-filter-column"
-                title={t('tip.filterColumn')}
-                value={rowView.filterColumn ?? ''}
-                onChange={(e) =>
-                  setRowView((v) => ({ ...v, filterColumn: e.target.value || null }))
-                }
-              >
-                <option value="">{t('set.filterAll')}</option>
-                {sheet.headers
-                  .filter((h) => h && !h.includes('.'))
-                  .map((h) => (
-                    <option key={h} value={h}>
-                      {h === 'amount' ? t('cardForm.amount') : h}
-                    </option>
-                  ))}
-              </select>
-              {view === 'grid' && (
-                <select
-                  title={t('tip.sortColumn')}
-                  value={rowView.sort ?? ''}
-                  onChange={(e) =>
-                    setRowView((v) => ({ ...v, sort: e.target.value || null, desc: false }))
-                  }
-                >
-                  <option value="">{t('set.sortNone')}</option>
-                  {sheet.headers
-                    .filter((h) => h && !h.includes('.'))
-                    .map((h) => (
-                      <option key={h} value={h}>
-                        {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
-                      </option>
-                    ))}
-                </select>
-              )}
-              {rowView.sort !== null && (
-                <>
-                  {view === 'grid' && (
-                    <button
-                      title={t('tip.sortDirection')}
-                      onClick={() => setRowView((v) => ({ ...v, desc: !v.desc }))}
-                    >
-                      {rowView.desc ? '↓' : '↑'}
-                    </button>
-                  )}
-                  <button
-                    title={t('tip.applyOrder')}
-                    onClick={() => {
-                      onChange(applyOrder(sheet, rowView))
-                      setRowView((v) => ({ ...v, sort: null, desc: false }))
-                    }}
-                  >
-                    {t('set.applyOrder')}
-                  </button>
-                </>
               )}
             </div>
             <div className="set-more-group">
