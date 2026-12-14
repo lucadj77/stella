@@ -16623,8 +16623,21 @@ button.home-next-item {
   font-weight: 600;
 }
 
-.styles-drawer .sidebar-bar {
+.styles-drawer .sidebar-bar,
+.styles-drawer .sidebar-shared,
+.styles-drawer .sidebar-images,
+.styles-drawer .section-toggle {
   display: none;
+}
+
+/* la scheda in alto dice già quale sezione è aperta: della sua intestazione restano solo i tasti
+   per aggiungere e per aprire la gestione */
+.styles-drawer .sidebar-section > h2 {
+  justify-content: flex-end;
+  min-height: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  background: none;
 }
 
 .styles-drawer > .sidebar {
