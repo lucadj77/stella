@@ -298,6 +298,8 @@ import { LANGUAGES, useI18n, type Language } from './i18n/context'
 import { THEMES, applyTheme, loadTheme } from './theme/theme'
 import { setLengthUnit, useLengthUnit } from './units'
 import type { HistoryEntry, Place } from './history'
+import { samePlace } from './navigation/navigation'
+import { useNavigation } from './navigation/useNavigation'
 import HistoryMenu from './components/HistoryMenu'
 import type { EditorChange } from './editor/TemplateEditor'
 import { LENGTH_UNITS, toUnit, type LengthUnit } from '../../shared/model/units'
@@ -607,7 +609,18 @@ function App(): React.JSX.Element {
   }, [projectName])
   // icone e font importati: gli asset cambiano senza ricaricare il progetto
   useEffect(() => onAssetsUpdate((u) => setProject((p) => p && { ...p, ...u })), [setProject])
-  const [selected, setSelected] = useState<Selected>({ kind: 'set', index: 0 })
+  // dove ci si trova: schermata aperta, tavolo, riassunto di una partita, «Gestisci il progetto»
+  const {
+    selected,
+    setSelected,
+    tableOpen,
+    setTableOpen,
+    viewingPlaytest,
+    setViewingPlaytest,
+    managing,
+    setManaging,
+    go
+  } = useNavigation<ManageTab>()
   /**
    * Carta da mostrare nell'editor quando lo si apre da "Modifica template" di un set. Vale solo
    * per quella scelta (`for`): riaprendo il template in un altro modo l'editor parte senza dati.
@@ -625,10 +638,8 @@ function App(): React.JSX.Element {
   const [playtestDialog, setPlaytestDialog] = useState(false)
   const [playtest, setPlaytest] = useState<PlaytestStatus>({ recording: false })
   const [playtestStopping, setPlaytestStopping] = useState(false)
-  const [viewingPlaytest, setViewingPlaytest] = useState<string | null>(null)
   /** «Confronta le partite» (Playtest ▾) */
   const [gamesCompare, setGamesCompare] = useState(false)
-  const [tableOpen, setTableOpen] = useState(false)
   /** Il tavolo da aprire, scelto nella colonna a sinistra */
   const [tableStart, setTableStart] = useState<string | null>(null)
   /** Il profilo di bot da aprire in Prepara il tavolo › Bot, insieme al tavolo */
@@ -668,8 +679,6 @@ function App(): React.JSX.Element {
   const [exportedIn, setExportedIn] = useState<string | null>(null)
   const [backingUp, setBackingUp] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
-  /** Finestra «Gestisci il progetto», con la scheda e la voce da mostrare */
-  const [managing, setManaging] = useState<{ tab: ManageTab; focus?: string } | null>(null)
   const [importingPackage, setImportingPackage] = useState<OpenedPackage | null>(null)
   const [importingZip, setImportingZip] = useState<OpenedProjectZip | null>(null)
   useEffect(
@@ -678,7 +687,7 @@ function App(): React.JSX.Element {
         if (tab) storeManageTab(tab)
         setManaging({ tab: tab ?? lastManageTab(), focus })
       }),
-    []
+    [setManaging]
   )
   const [sheetsOpen, setSheetsOpen] = useState(false)
   const [languagesOpen, setLanguagesOpen] = useState(false)
@@ -919,51 +928,54 @@ function App(): React.JSX.Element {
     }
   })
 
-  const load = useCallback(async (folder: string) => {
-    setLoading(true)
-    setError(null)
-    setRescueFolder(null)
-    try {
-      const loaded = await window.api.loadProject(folder)
-      // un progetto letto dal disco sostituisce tutto: niente controlli sui dati
-      setProjectState(loaded)
-      setDataChanged(false)
-      setDirty(new Set())
-      setDirtySheets(new Set())
-      setTrashedSheets(new Set())
-      setTrashedTemplates([])
-      setRestored([])
-      setCompareBase(null)
-      setFileDirty(false)
-      setHistoryRaw({ past: [], future: [], at: 0 })
-      // l'editor del template aperto riparte dal disco (Ricarica, o un agente che ha finito)
-      setEditorRev((r) => r + 1)
-      setSelected((s) =>
-        s.kind === 'set'
-          ? { kind: 'set', index: s.index < loaded.sets.length ? s.index : 0 }
-          : (s.kind === 'template' ? loaded.templates : (loaded.documents ?? [])).some(
-                (x) => x.name === s.name
-              )
-            ? s
-            : { kind: 'set', index: 0 }
-      )
-      updateThumbnail(loaded, true).catch((e) => console.error(e))
-      void offerRecovery.current(loaded)
-    } catch (e) {
-      const m = messageFromError(e)
-      setError(m)
-      // il file di progetto è rovinato o manca: si propone la copia o un backup
-      if (RESCUE_ERRORS.includes(m.key)) setRescueFolder(folder)
-      else if (m.key === 'load.noProjectFile')
-        // una cartella qualsiasi non ha stella.json: si propone solo se c'è qualcosa da ripristinare
-        window.api.projectRescue(folder).then(
-          (r) => (r.copy || r.backups.length) && setRescueFolder(folder),
-          () => undefined
+  const load = useCallback(
+    async (folder: string) => {
+      setLoading(true)
+      setError(null)
+      setRescueFolder(null)
+      try {
+        const loaded = await window.api.loadProject(folder)
+        // un progetto letto dal disco sostituisce tutto: niente controlli sui dati
+        setProjectState(loaded)
+        setDataChanged(false)
+        setDirty(new Set())
+        setDirtySheets(new Set())
+        setTrashedSheets(new Set())
+        setTrashedTemplates([])
+        setRestored([])
+        setCompareBase(null)
+        setFileDirty(false)
+        setHistoryRaw({ past: [], future: [], at: 0 })
+        // l'editor del template aperto riparte dal disco (Ricarica, o un agente che ha finito)
+        setEditorRev((r) => r + 1)
+        setSelected((s) =>
+          s.kind === 'set'
+            ? { kind: 'set', index: s.index < loaded.sets.length ? s.index : 0 }
+            : (s.kind === 'template' ? loaded.templates : (loaded.documents ?? [])).some(
+                  (x) => x.name === s.name
+                )
+              ? s
+              : { kind: 'set', index: 0 }
         )
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+        updateThumbnail(loaded, true).catch((e) => console.error(e))
+        void offerRecovery.current(loaded)
+      } catch (e) {
+        const m = messageFromError(e)
+        setError(m)
+        // il file di progetto è rovinato o manca: si propone la copia o un backup
+        if (RESCUE_ERRORS.includes(m.key)) setRescueFolder(folder)
+        else if (m.key === 'load.noProjectFile')
+          // una cartella qualsiasi non ha stella.json: si propone solo se c'è qualcosa da ripristinare
+          window.api.projectRescue(folder).then(
+            (r) => (r.copy || r.backups.length) && setRescueFolder(folder),
+            () => undefined
+          )
+      } finally {
+        setLoading(false)
+      }
+    },
+    [setSelected]
+  )
 
   /** Rilegge solo i dati, quando il file dati è cambiato fuori da Stella; i template restano */
   const reloadData = useCallback(async () => {
@@ -1651,12 +1663,7 @@ function App(): React.JSX.Element {
     if (where && exists) {
       if (where.kind === 'template')
         setEditorRestore({ side: last.side, selection: last.selection })
-      const same =
-        where.kind === selected.kind &&
-        (where.kind === 'set'
-          ? selected.kind === 'set' && selected.index === where.index
-          : 'name' in selected && selected.name === where.name)
-      if (!same) setSelected(where)
+      if (!samePlace(where, selected)) setSelected(where)
     }
   }
 
@@ -4315,16 +4322,13 @@ function App(): React.JSX.Element {
   }
   const manageActions: ManageActions = {
     openSet: (index) => {
-      setManaging(null)
-      setSelected({ kind: 'set', index })
+      go({ kind: 'set', index })
     },
     openTemplate: (name) => {
-      setManaging(null)
-      setSelected({ kind: 'template', name })
+      go({ kind: 'template', name })
     },
     openDocument: (name) => {
-      setManaging(null)
-      setSelected({ kind: 'document', name })
+      go({ kind: 'document', name })
     },
     openNote: (name) => {
       setManaging(null)
@@ -4353,8 +4357,7 @@ function App(): React.JSX.Element {
       void newTable()
     },
     openPlaytest: (name) => {
-      setManaging(null)
-      setViewingPlaytest(name)
+      go({ kind: 'playtest', name })
     },
     playtestMenu,
     openBot: (name) => {

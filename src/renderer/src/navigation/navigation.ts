@@ -1,0 +1,117 @@
+import type { Place } from '../history'
+
+// Dove si trova l'utente nell'app: la schermata aperta e ciò che le sta sopra (tavolo di prova,
+// riassunto di una partita, finestra «Gestisci il progetto»). È uno stato solo, con una funzione
+// pura che lo cambia: la barra in alto, la barra laterale e la ricerca delle funzioni lo leggono
+// e lo cambiano allo stesso modo.
+
+/** Le aree dell'app: ogni schermata appartiene a una sola */
+export type Area = 'project' | 'components' | 'documents' | 'playtest'
+
+/** Finestra «Gestisci il progetto»: la scheda e la voce da mostrare */
+export interface Managing<Tab extends string = string> {
+  tab: Tab
+  focus?: string
+}
+
+export interface NavState<Tab extends string = string> {
+  /** Schermata aperta: un set, un template o un documento */
+  place: Place
+  /** Tavolo di prova aperto sopra la schermata */
+  table: boolean
+  /** Riassunto di una partita aperto sopra la schermata */
+  playtest: string | null
+  /** «Gestisci il progetto» aperta sopra la schermata */
+  managing: Managing<Tab> | null
+}
+
+/** Un valore nuovo, o una funzione che lo ricava da quello di prima (come i setter di React) */
+export type Update<T> = T | ((before: T) => T)
+
+/** Destinazione di `go`: una schermata, oppure qualcosa che le si apre sopra */
+export type Target<Tab extends string = string> =
+  | Place
+  | { kind: 'table' }
+  | { kind: 'playtest'; name: string }
+  | { kind: 'manage'; tab: Tab; focus?: string }
+
+export type NavAction<Tab extends string = string> =
+  | { type: 'place'; place: Update<Place> }
+  | { type: 'table'; open: Update<boolean> }
+  | { type: 'playtest'; name: Update<string | null> }
+  | { type: 'managing'; managing: Update<Managing<Tab> | null> }
+  | { type: 'go'; target: Target<Tab> }
+
+export const START: NavState<never> = {
+  place: { kind: 'set', index: 0 },
+  table: false,
+  playtest: null,
+  managing: null
+}
+
+function apply<T>(before: T, update: Update<T>): T {
+  return typeof update === 'function' ? (update as (b: T) => T)(before) : update
+}
+
+export function samePlace(a: Place, b: Place): boolean {
+  if (a.kind === 'set') return b.kind === 'set' && a.index === b.index
+  return a.kind === b.kind && a.name === (b as { name: string }).name
+}
+
+/** L'area di una schermata: set e template sono componenti, un documento è un documento */
+export function placeArea(place: Place): Area {
+  return place.kind === 'document' ? 'documents' : 'components'
+}
+
+/** L'area in cui ci si trova: ciò che sta sopra la schermata conta più della schermata */
+export function areaOf(state: NavState): Area {
+  if (state.managing) return 'project'
+  if (state.table || state.playtest !== null) return 'playtest'
+  return placeArea(state.place)
+}
+
+/**
+ * Lo stato dopo un'azione. Restituisce lo stesso oggetto quando non cambia nulla, così React
+ * non ridisegna.
+ */
+export function navigate<Tab extends string>(
+  state: NavState<Tab>,
+  action: NavAction<Tab>
+): NavState<Tab> {
+  switch (action.type) {
+    case 'place': {
+      const place = apply(state.place, action.place)
+      return place === state.place ? state : { ...state, place }
+    }
+    case 'table': {
+      const table = apply(state.table, action.open)
+      return table === state.table ? state : { ...state, table }
+    }
+    case 'playtest': {
+      const playtest = apply(state.playtest, action.name)
+      return playtest === state.playtest ? state : { ...state, playtest }
+    }
+    case 'managing': {
+      const managing = apply(state.managing, action.managing)
+      return managing === state.managing ? state : { ...state, managing }
+    }
+    case 'go': {
+      const t = action.target
+      if (t.kind === 'table') return state.table ? state : { ...state, table: true }
+      if (t.kind === 'playtest')
+        // un riassunto si apre da «Gestisci il progetto» o dalla barra laterale: la finestra si chiude
+        return state.playtest === t.name && !state.managing
+          ? state
+          : { ...state, playtest: t.name, managing: null }
+      if (t.kind === 'manage')
+        return {
+          ...state,
+          managing: t.focus === undefined ? { tab: t.tab } : { tab: t.tab, focus: t.focus }
+        }
+      // una schermata: «Gestisci il progetto» si chiude, tavolo e riassunto restano come sono.
+      // Lo stato è sempre nuovo, anche sulla stessa schermata: chi ricorda «per quale apertura»
+      // vale una scelta (la carta in anteprima nell'editor) confronta proprio l'oggetto
+      return { ...state, place: t, managing: null }
+    }
+  }
+}
