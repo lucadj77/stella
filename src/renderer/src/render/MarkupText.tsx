@@ -326,9 +326,25 @@ const FILL_SVG: CSSProperties = {
 /** Un id valido negli attributi url(#…) */
 const svgId = (prefix: string, id: string): string => prefix + id.replace(/[^a-zA-Z0-9_-]/g, '')
 
+/** Un colore senza trasparenza: #rgb, #rrggbb, un nome, o con l'alfa al massimo */
+function opaque(color: string): boolean {
+  const c = color.trim().toLowerCase()
+  const hex = /^#([0-9a-f]{4}|[0-9a-f]{8})$/.exec(c)
+  if (hex) return hex[1].length === 4 ? hex[1][3] === 'f' : hex[1].slice(6) === 'ff'
+  const fn = /^(?:rgba?|hsla?)\(([^)]*)\)$/.exec(c)
+  if (fn) {
+    const parts = fn[1].split(/[\s,/]+/).filter(Boolean)
+    if (parts.length < 4) return true
+    const a = parts[3]
+    return (a.endsWith('%') ? parseFloat(a) / 100 : parseFloat(a)) >= 1
+  }
+  return c !== 'transparent'
+}
+
 /**
  * Un'immagine ricolorata: il colore passa attraverso la sagoma dell'immagine (maschera sul canale
- * alfa; l'esportazione in SVG la converte da sé per i programmi che non leggono mask-type)
+ * alfa; l'esportazione in SVG la converte da sé per i programmi che non leggono mask-type). Una
+ * tinta piena la ricolora del tutto; semitrasparente la colora solo in parte.
  */
 function TintedImage({
   id,
@@ -347,8 +363,20 @@ function TintedImage({
   width?: number | string
   height?: number | string
 }): React.JSX.Element {
+  // una tinta trasparente lascia vedere l'immagine sotto, come la tinta dei livelli immagine
+  const see = !opaque(tint)
   return (
     <>
+      {see && (
+        <image
+          href={url}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
+          preserveAspectRatio="xMidYMid meet"
+        />
+      )}
       <mask id={id} style={{ maskType: 'alpha' }}>
         <image
           href={url}
