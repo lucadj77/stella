@@ -16340,3 +16340,37 @@ button.home-next-item {
     right: 38px;
   }
 }
+
+/* livello dell'interfaccia: in fondo alla barra laterale, sempre in vista */
+.sidebar:not(.compact) {
+  display: flex;
+  flex-direction: column;
+}
+.level-switch {
+  position: sticky;
+  bottom: -12px;
+  margin: auto -12px -12px;
+  padding: 10px 12px 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.level-switch .segmented {
+  display: flex;
+}
+.level-switch .segmented button {
+  flex: 1;
+}
+.sidebar.compact .spacer {
+  flex: 1;
+}
+.level-toggle {
+  font-weight: 700;
+}
+.level-notice {
+  left: 20px;
+  right: auto;
+  bottom: 96px;
+}

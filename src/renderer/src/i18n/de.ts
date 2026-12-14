@@ -6653,5 +6653,20 @@ export const de: Record<MessageKey, string> = {
   'home.noTablesHint': 'Spiele mit deinen Komponenten, allein oder mit anderen',
   'home.documentsTitle': 'Dokumente und Notizen',
   'home.documentsHint': 'die Texte zum Spiel, zum Drucken oder Exportieren',
-  'home.notesHint': 'Notizen für dich: sie werden nicht gedruckt'
+  'home.notesHint': 'Notizen für dich: sie werden nicht gedruckt',
+  'level.label': 'Oberfläche',
+  'level.hint':
+    'Wie viele Werkzeuge sichtbar sind. Einfach lässt die seltener genutzten einen Klick entfernt, Vollständig zeigt alle; nichts wird gesperrt, und die Suche findet alles.',
+  'level.simple': 'Einfach',
+  'level.full': 'Vollständig',
+  'level.simpleHint': 'Seltener genutzte Werkzeuge sind einen Klick entfernt und in der Suche',
+  'level.fullHint': 'Alle Werkzeuge sichtbar',
+  'level.toggle': 'Oberfläche: {level}. Klicken für {other}',
+  'level.notice.title': 'Einfache Oberfläche',
+  'level.notice.text':
+    'Stella startet jetzt mit der einfachen Oberfläche: einige seltener genutzte Werkzeuge sind einen Klick weiter, und die Suche findet sie alle. Was dein Projekt schon nutzt, bleibt sichtbar. Um alles wie vorher zu sehen, wähle Vollständig unten in der Seitenleiste oder in ⚙.',
+  'level.notice.full': 'Zu Vollständig wechseln',
+  'level.notice.ok': 'OK',
+  'level.search.full': 'Vollständige Oberfläche: alle Werkzeuge sichtbar',
+  'level.search.simple': 'Einfache Oberfläche: weniger Werkzeuge sichtbar'
 }

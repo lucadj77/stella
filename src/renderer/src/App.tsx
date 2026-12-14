@@ -10,6 +10,8 @@ import type { UsagesNav } from './components/UsagesSection'
 import AgentLockOverlay from './components/AgentLockOverlay'
 import HelpDialog from './components/HelpDialog'
 import Tour, { TourOffer } from './components/Tour'
+import { LevelNotice } from './shell/LevelSwitch'
+import { useUiLevel, type UiLevel } from './shell/uiLevel'
 import {
   loadTourState,
   loadSeenSections,
@@ -567,6 +569,7 @@ function App(): React.JSX.Element {
   const [searching, setSearching] = useState(false)
   // giro guidato: proposto al primo avvio, poi una volta sulla schermata del progetto
   const [tourState, setTourState] = useState<TourState>(loadTourState)
+  const [uiLevel, setUiLevel] = useUiLevel()
   const [touring, setTouringState] = useState<'welcome' | 'project' | TourSection | null>(null)
   // il giro del progetto indica barra laterale, set e anteprima: si fa nell'area Componenti
   const setTouring = useCallback(
@@ -4232,7 +4235,13 @@ function App(): React.JSX.Element {
         `${t('tip.help')} ${t('search.syn.help')}`,
         'F1'
       ),
-      { ...fn('tour', t('search.tour'), t('app.help'), () => setTouring('project')), kind: 'path' }
+      { ...fn('tour', t('search.tour'), t('app.help'), () => setTouring('project')), kind: 'path' },
+      // il livello dell'interfaccia: si offre solo quello che non è già attivo
+      uiLevel === 'simple'
+        ? fn('levelFull', t('level.search.full'), t('app.settings'), () => setUiLevel('full'))
+        : fn('levelSimple', t('level.search.simple'), t('app.settings'), () =>
+            setUiLevel('simple')
+          )
     ]
   }
   const commandsRef = useRef(menuCommands)
@@ -4366,6 +4375,18 @@ function App(): React.JSX.Element {
       {() => (
         <>
           <div className="settings-menu">
+            <label className="muted" htmlFor="ui-level" title={t('level.hint')}>
+              {t('level.label')}
+            </label>
+            <select
+              id="ui-level"
+              value={uiLevel}
+              title={t('level.hint')}
+              onChange={(e) => setUiLevel(e.target.value as UiLevel)}
+            >
+              <option value="simple">{t('level.simple')}</option>
+              <option value="full">{t('level.full')}</option>
+            </select>
             {/* nel browser l'ingrandimento è quello del browser stesso */}
             {!window.api.isWeb && (
               <>
@@ -4996,6 +5017,7 @@ function App(): React.JSX.Element {
                                 onDecline={() => changeTourState('off')}
                               />
                             )}
+                            {project && !touring && <LevelNotice />}
                             {touring && (
                               <Tour
                                 key={touring}

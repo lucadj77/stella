@@ -6485,7 +6485,22 @@ export const en = {
   'home.noTablesHint': 'Play with your components, alone or with others',
   'home.documentsTitle': 'Documents and notes',
   'home.documentsHint': 'the texts that go with the game, to print or export',
-  'home.notesHint': 'jottings for you: they are not printed'
+  'home.notesHint': 'jottings for you: they are not printed',
+  'level.label': 'Interface',
+  'level.hint':
+    'How many tools are in sight. Simple keeps the less used ones one click away, Full shows them all; nothing is ever locked, and the search finds everything.',
+  'level.simple': 'Simple',
+  'level.full': 'Full',
+  'level.simpleHint': 'The less used tools are one click away and in the search',
+  'level.fullHint': 'All the tools in sight',
+  'level.toggle': 'Interface: {level}. Click for {other}',
+  'level.notice.title': 'Simple interface',
+  'level.notice.text':
+    'Stella now starts with the Simple interface: some less used tools are one click further, and the search finds them all. What your project already uses stays in sight. To see everything as before, choose Full at the bottom of the sidebar or in ⚙.',
+  'level.notice.full': 'Switch to Full',
+  'level.notice.ok': 'OK',
+  'level.search.full': 'Full interface: all the tools in sight',
+  'level.search.simple': 'Simple interface: fewer tools in sight'
 }
 
 export type MessageKey = keyof typeof en

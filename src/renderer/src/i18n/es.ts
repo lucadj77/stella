@@ -6596,5 +6596,20 @@ export const es: Record<MessageKey, string> = {
   'home.noTablesHint': 'Juega con tus componentes, solo o con otros',
   'home.documentsTitle': 'Documentos y notas',
   'home.documentsHint': 'los textos que acompañan al juego, para imprimir o exportar',
-  'home.notesHint': 'apuntes para ti: no se imprimen'
+  'home.notesHint': 'apuntes para ti: no se imprimen',
+  'level.label': 'Interfaz',
+  'level.hint':
+    'Cuántas herramientas están a la vista. Sencilla deja las menos usadas a un clic, Completa las muestra todas; nada queda bloqueado y la búsqueda lo encuentra todo.',
+  'level.simple': 'Sencilla',
+  'level.full': 'Completa',
+  'level.simpleHint': 'Las herramientas menos usadas están a un clic y en la búsqueda',
+  'level.fullHint': 'Todas las herramientas a la vista',
+  'level.toggle': 'Interfaz: {level}. Clic para {other}',
+  'level.notice.title': 'Interfaz sencilla',
+  'level.notice.text':
+    'Stella ahora empieza con la interfaz Sencilla: algunas herramientas menos usadas están un clic más allá, y la búsqueda las encuentra todas. Lo que tu proyecto ya usa sigue a la vista. Para verlo todo como antes, elige Completa al pie de la barra lateral o en ⚙.',
+  'level.notice.full': 'Cambiar a Completa',
+  'level.notice.ok': 'De acuerdo',
+  'level.search.full': 'Interfaz completa: todas las herramientas a la vista',
+  'level.search.simple': 'Interfaz sencilla: menos herramientas a la vista'
 }

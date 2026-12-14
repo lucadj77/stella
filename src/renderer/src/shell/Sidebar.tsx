@@ -33,6 +33,7 @@ import { VariableSwatch } from '../components/VariableDialog'
 import { KindIcon } from '../export/exportIcons'
 import type { Place } from '../history'
 import { useI18n } from '../i18n/context'
+import LevelSwitch, { LevelToggle } from './LevelSwitch'
 import { openManage } from '../manage/manageTypes'
 import { VisibleSections } from './areas'
 
@@ -202,6 +203,8 @@ export default function Sidebar({
           {icon}
         </button>
       ))}
+      <span className="spacer" />
+      <LevelToggle />
     </nav>
   ) : (
     <nav className="sidebar" data-side={sidebarSide} style={{ width: sidebarWidth }}>
@@ -668,6 +671,7 @@ export default function Sidebar({
           {t('sidebar.unusedSheets', { names: project.unusedSheets.join(', ') })}
         </p>
       )}
+      <LevelSwitch />
     </nav>
   )
 }
