@@ -102,7 +102,14 @@ export default function CommandSearch({ getCommands, onClose, onGuide }: Props):
     list.current?.querySelector('.search-row.current')?.scrollIntoView({ block: 'nearest' })
   }, [current, shown])
   const run = (entry: CommandEntry | undefined): void => {
-    if (!entry || entry.disabled) return
+    if (!entry) return
+    if (entry.disabled) {
+      // una funzione spenta porta a ciò che la rende disponibile, se c'è
+      if (!entry.instead) return
+      onClose()
+      entry.instead.run()
+      return
+    }
     onClose()
     entry.run()
   }
@@ -126,7 +133,7 @@ export default function CommandSearch({ getCommands, onClose, onGuide }: Props):
       type="button"
       role="option"
       aria-selected={i === current}
-      aria-disabled={entry.disabled || undefined}
+      aria-disabled={(entry.disabled && !entry.instead) || undefined}
       className={
         'search-row' + (i === current ? ' current' : '') + (entry.disabled ? ' disabled' : '')
       }
@@ -137,7 +144,10 @@ export default function CommandSearch({ getCommands, onClose, onGuide }: Props):
       <span className="search-text">
         <span className="search-title">{entry.title}</span>
         <span className="search-where">
-          {entry.disabled ? t('search.unavailable') : entry.where}
+          {entry.disabled
+            ? (entry.why ?? t('search.unavailable')) +
+              (entry.instead ? ` · ${t('search.instead', { what: entry.instead.label })}` : '')
+            : entry.where}
         </span>
       </span>
       {entry.shortcut && <kbd className="search-key">{entry.shortcut}</kbd>}

@@ -8,6 +8,10 @@ export interface CommandEntry extends SearchEntry {
   run(): void
   /** Scorciatoia da tastiera, solo da mostrare */
   shortcut?: string
+  /** Per una funzione spenta: quando torna disponibile */
+  why?: string
+  /** Per una funzione spenta: che cosa fare al suo posto, con il nome del pulsante */
+  instead?: { label: string; run(): void }
 }
 
 /** Senza i puntini e la freccia dei menu: «Esporta…» si legge «Esporta» */
@@ -42,6 +46,7 @@ export function menuEntries(
       where: group,
       keywords: [item.title, synonyms(item.label)].filter(Boolean).join(' '),
       disabled: item.disabled,
+      why: item.disabled ? item.disabledWhy : undefined,
       shortcut: item.shortcut,
       run: item.onClick
     })

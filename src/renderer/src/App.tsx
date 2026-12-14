@@ -3975,6 +3975,7 @@ function App(): React.JSX.Element {
           )} · ${t('export.menu.repeatHint')}`
         : t('export.menu.repeatHint'),
       disabled: !lastExport || !!exportRun?.progress,
+      disabledWhy: lastExport ? t('search.why.exporting') : t('search.why.noExport'),
       onClick: () => void repeatExport()
     },
     ...((project?.file.export?.named ?? []).length
@@ -4301,7 +4302,8 @@ function App(): React.JSX.Element {
           t('search.syn.save'),
           keyLabel('⌘S')
         ),
-        disabled: !anyDirty || saving
+        disabled: !anyDirty || saving,
+        why: saving ? t('search.why.saving') : t('search.why.saved')
       },
       ...menuEntries(
         'export',
@@ -4309,6 +4311,11 @@ function App(): React.JSX.Element {
         exportMenu,
         (l) => synonyms.get(l),
         true
+      ).map((e) =>
+        // senza un'esportazione da ripetere, la voce porta alla finestra che ne fa una
+        e.disabled && !lastExport
+          ? { ...e, instead: { label: t('app.export').replace(/…$/, ''), run: () => openExport() } }
+          : e
       ),
       fn(
         'table',
