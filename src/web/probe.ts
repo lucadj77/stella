@@ -19,6 +19,19 @@ function log(s = ''): void {
 
 const ms = (t0: number): string => `${Math.round(performance.now() - t0)} ms`
 const kb = (n: number): string => `${(n / 1024).toFixed(1)} KB`
+/** Una chiamata al plugin che non risponde in `secs` secondi diventa un errore TimeoutError */
+function limit<T>(p: Promise<T>, secs: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      const e = new Error(`${what}: nessuna risposta in ${secs} s`)
+      e.name = 'TimeoutError'
+      reject(e)
+    }, secs * 1000)
+  })
+  return Promise.race([p, late]).finally(() => clearTimeout(timer))
+}
+
 const err = (e: unknown): string =>
   `${(e as DOMException)?.name ?? 'Errore'}: ${(e as Error)?.message ?? String(e)}`
 
@@ -27,6 +40,7 @@ interface Found {
   dirs: number
   cloud: number
   errors: string[]
+  shown: number
 }
 
 /** Le voci fino a 4 livelli e 600 voci: quanto basta per un progetto */
@@ -34,10 +48,17 @@ async function walk(folder: NativeFolder, found: Found, depth = 0): Promise<void
   if (depth > 4 || found.files.length + found.dirs > 600) return
   let entries
   try {
-    entries = await folder.list()
+    const t0 = performance.now()
+    entries = await limit(folder.list(), 60, 'elenco')
+    const took = performance.now() - t0
+    if (took > 2000) log(`  elenco lento: ${folder.path || '/'} (${ms(t0)})`)
   } catch (e) {
     found.errors.push(`${folder.path || '/'}: ${err(e)}`)
     return
+  }
+  if (performance.now() - found.shown > 3000) {
+    found.shown = performance.now()
+    log(`  … ${found.files.length} file, ${found.dirs} cartelle finora (${folder.path || '/'})`)
   }
   for (const e of entries) {
     const path = folder.path ? `${folder.path}/${e.name}` : e.name
@@ -68,7 +89,8 @@ function sample(files: Found['files']): Found['files'] {
 
 async function probe(folder: NativeFolder, label: string): Promise<void> {
   log(`\n== ${label} (${folder.name || folder.root})`)
-  const found: Found = { files: [], dirs: 0, cloud: 0, errors: [] }
+  log('Elenco in corso…')
+  const found: Found = { files: [], dirs: 0, cloud: 0, errors: [], shown: performance.now() }
   let t0 = performance.now()
   await walk(folder, found)
   log(
@@ -95,7 +117,11 @@ async function probe(folder: NativeFolder, label: string): Promise<void> {
   for (const f of sample(found.files)) {
     const t1 = performance.now()
     try {
-      const { data } = await Folders.read({ root: folder.root, path: f.path })
+      const { data } = await limit(
+        Folders.read({ root: folder.root, path: f.path }),
+        120,
+        'lettura'
+      )
       const n = Math.floor((data.length * 3) / 4)
       bytes += n
       ok++

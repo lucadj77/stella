@@ -252,7 +252,11 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
             var names: [String] = []
             var coordError: NSError?
             var listError: Error?
-            NSFileCoordinator().coordinate(readingItemAt: dir, options: [], error: &coordError) { u in
+            // solo i metadati già presenti: senza questa opzione iCloud e Google Drive scaricano
+            // tutta la cartella prima di rispondere
+            NSFileCoordinator().coordinate(
+                readingItemAt: dir, options: [.immediatelyAvailableMetadataOnly], error: &coordError
+            ) { u in
                 do {
                     names = try FileManager.default.contentsOfDirectory(atPath: u.path)
                 } catch {
