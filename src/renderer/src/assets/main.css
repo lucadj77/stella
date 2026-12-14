@@ -15054,9 +15054,24 @@ span.page-edit {
   gap: 8px;
 }
 
+/* una linea leggera fra un campo e l'altro: distingue i campi che vanno a capo */
+.write-create-fields > .write-create-row + .write-create-row,
+.write-create-fields > .field + .field,
+.write-create-fields > .write-create-row + .field,
+.write-create-fields > .field + .write-create-row {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
 .write-create-label {
   font-size: 13px;
   color: var(--muted);
+}
+
+/* un campo che va a capo tiene il nome in alto, accanto alla prima riga */
+.write-create-row > .write-create-label {
+  align-self: start;
+  padding-top: 6px;
 }
 
 .write-create-control {
