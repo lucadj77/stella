@@ -87,7 +87,7 @@ export default function VariableDialog({
   const kind = variableKind(v)
   // si tiene il contenuto di ogni tipo, così cambiare tipo per prova non lo perde
   // parametri per l'anteprima di una variabile di testo con {1}, {2}: {raccogli:2}
-  const [tryWith, setTryWith] = useState('2')
+  const [tryWith, setTryWith] = useState<string[]>([])
   // valori di prova dei parametri con nome, per nome
   const [tries, setTries] = useState<Record<string, string>>({})
   const [byType, setByType] = useState<Partial<Record<VariableType, Variable>>>({})
@@ -132,10 +132,6 @@ export default function VariableDialog({
   const layered = isLayeredIcon(v)
   const parametric =
     (v.type === 'text' && hasParameters(v.text, params)) || (layered && params.length > 0)
-  const call = params.length
-    ? params.map((p) => `${p}=${(tries[p] ?? '2').replace(/:/g, '\\:')}`).join(':')
-    : tryWith
-  const ref = parametric ? `{${name || '_'}:${call}}` : `{${name || '_'}}`
   // {1}, {2} nel testo senza nomi: si possono convertire in parametri con nome
   const numbered =
     v.type === 'text' && !params.length
@@ -143,7 +139,16 @@ export default function VariableDialog({
           (a, b) => a - b
         )
       : []
+  // i valori di prova di {1}, {2}…: «2» dove non se n'è scritto uno
+  function numberedTries(): string[] {
+    const max = numbered.length ? numbered[numbered.length - 1] : 1
+    return Array.from({ length: max }, (_, i) => tryWith[i] ?? '2')
+  }
 
+  const call = params.length
+    ? params.map((p) => `${p}=${(tries[p] ?? '2').replace(/:/g, '\\:')}`).join(':')
+    : numberedTries().join(':')
+  const ref = parametric ? `{${name || '_'}:${call}}` : `{${name || '_'}}`
   /** Testo e traduzioni con una modifica: rinomina o numerazione dei parametri */
   const mapTexts = (f: (text: string) => string): void =>
     setV((cur) =>
@@ -305,13 +310,36 @@ export default function VariableDialog({
               <WritingPanel
                 params
                 value={v.text}
-                fields={params}
+                fields={params.length ? params : numbered.map(String)}
                 onChange={(text) => setV({ ...v, text })}
               />
             </div>
           )}
           {(v.type === 'text' || layered) && (
             <div className="variable-params">
+              {numbered.map((n, i) => (
+                <div
+                  key={`n${n}`}
+                  className="field"
+                  title={t('variable.numberedHint', { param: `{${n}}` })}
+                >
+                  <span className="field-label">{i === 0 ? t('variable.params') : ''}</span>
+                  <span className="field-control variable-param">
+                    <span className="write-chip field variable-param-number">{`{${n}}`}</span>
+                    <span className="muted small">{t('variable.paramTest')}</span>
+                    <input
+                      className="variable-param-test"
+                      aria-label={t('variable.paramTest')}
+                      value={numberedTries()[n - 1]}
+                      onChange={(e) => {
+                        const next = numberedTries()
+                        next[n - 1] = e.target.value
+                        setTryWith(next)
+                      }}
+                    />
+                  </span>
+                </div>
+              ))}
               {params.map((p, i) => (
                 <ParameterRow
                   key={i}
@@ -325,7 +353,9 @@ export default function VariableDialog({
                 />
               ))}
               <div className="field">
-                <span className="field-label">{params.length ? '' : t('variable.params')}</span>
+                <span className="field-label">
+                  {params.length || numbered.length ? '' : t('variable.params')}
+                </span>
                 <span className="field-control">
                   <button onClick={addParam} title={t('variable.addParamHint')}>
                     {t('variable.addParam')}
@@ -337,14 +367,6 @@ export default function VariableDialog({
                   )}
                 </span>
               </div>
-              {parametric && !params.length && (
-                <TextField
-                  label={t('variable.tryWith')}
-                  hint={t('variable.tryWithHint')}
-                  value={tryWith}
-                  onChange={setTryWith}
-                />
-              )}
             </div>
           )}
           {usages && <UsagesSection {...usages} />}

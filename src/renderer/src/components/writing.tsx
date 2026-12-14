@@ -110,7 +110,8 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
       const ref = refOf(raw)
       if (ref && fieldSet.has(ref.name))
         return `<span class="write-chip field">${esc(ref.name)}${esc(ref.rest)}</span>`
-      if (ref && !variables[ref.name]) return `<span class="write-chip unknown">${esc(raw)}</span>`
+      if (ref && !variables[ref.name] && !resolveAsset(ref.name, assets).ok)
+        return `<span class="write-chip unknown">${esc(raw)}</span>`
       const isText = ref ? variables[ref.name]?.type === 'text' : false
       // un testo con parametri richiamato senza valori mostra una lettera al loro posto
       const v = ref ? variables[ref.name] : undefined

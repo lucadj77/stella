@@ -2575,6 +2575,7 @@ export const it: Record<MessageKey, string> = {
     'Sostituisce {nome}; può avere formattazione e altre variabili. I parametri si scrivono per nome, {quante}, e {quante|carta|carte} sceglie singolare o plurale',
   'variable.tryWith': 'Prova con',
   'variable.tryWithHint': "Parametri per l'anteprima, divisi da : come in {nome:3:1}",
+  'variable.numberedHint': "Parametro {param}: il valore scritto nel richiamo, in ordine ({nome:3}). Dagli un nome per renderlo più chiaro",
   'variable.params': 'Parametri',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Aggiungi parametro',

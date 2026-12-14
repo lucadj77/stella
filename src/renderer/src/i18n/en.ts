@@ -2536,6 +2536,7 @@ export const en = {
     'Replaces {name}; it can use formatting and other variables. Parameters are written by name, {amount}, and {amount|card|cards} picks singular or plural',
   'variable.tryWith': 'Try with',
   'variable.tryWithHint': 'Parameters for the preview, separated by : as in {name:3:1}',
+  'variable.numberedHint': "Parameter {param}: the value written in the call, in order ({name:3}). Give it a name to make it clearer",
   'variable.params': 'Parameters',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Add parameter',

@@ -2586,6 +2586,7 @@ export const es: Record<MessageKey, string> = {
     'Sustituye a {name}; puede usar formato y otras variables. Los parámetros se escriben por nombre, {amount}, y {amount|card|cards} elige singular o plural',
   'variable.tryWith': 'Probar con',
   'variable.tryWithHint': 'Parámetros para la vista previa, separados por : como en {name:3:1}',
+  'variable.numberedHint': "Parámetro {param}: el valor escrito en la llamada, en orden ({name:3}). Dale un nombre para que sea más claro",
   'variable.params': 'Parámetros',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Añadir parámetro',

@@ -2621,6 +2621,7 @@ export const de: Record<MessageKey, string> = {
     'Ersetzt {name}; kann Formatierung und andere Variablen verwenden. Parameter werden mit Namen geschrieben, {amount}, und {amount|card|cards} wählt Singular oder Plural',
   'variable.tryWith': 'Testen mit',
   'variable.tryWithHint': 'Parameter für die Vorschau, getrennt durch : wie in {name:3:1}',
+  'variable.numberedHint': "Parameter {param}: der Wert im Aufruf, der Reihe nach ({name:3}). Gib ihm einen Namen, damit er klarer ist",
   'variable.params': 'Parameter',
   'variable.paramDefault': 'param',
   'variable.addParam': 'Parameter hinzufügen',
