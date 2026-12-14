@@ -6533,7 +6533,7 @@ export const en = {
   'path.fields.add.text': 'Click Add field.',
   'path.fields.name.title': 'Name it',
   'path.fields.name.text':
-    'Write a short name, such as cost, and confirm. A text, number or color field all work the same way.',
+    'Type a short name in Other column, such as cost, and click Add. Text, numbers and colors all work the same way.',
   'path.fields.fill.title': 'Fill it in',
   'path.fields.fill.text':
     'Choose a card and write its value in the new field of the form. Do it for two or three cards, with different values.',
@@ -6555,15 +6555,15 @@ export const en = {
   'path.first.new.text': 'Click New component.',
   'path.first.dialog.title': 'Choose what it is',
   'path.first.dialog.text':
-    'Give it a name, choose the kind (cards, tiles, tokens…) and the size, then create it. A new template is fine.',
+    'Give it a name, choose the kind (cards, tiles, tokens…) and the size, then create it. Its template opens.',
+  'path.first.cards.title': 'Now the cards',
+  'path.first.cards.text':
+    'The template is ready. Go to the Cards tab to make the cards that use it.',
   'path.first.card.title': 'Add a card',
   'path.first.card.text': 'Each click adds a card. Add two or three.',
   'path.first.fill.title': 'Write in the form',
   'path.first.fill.text':
     'Choose a card and fill in its fields here. The card changes as you write.',
-  'path.first.template.title': 'Open the template',
-  'path.first.template.text':
-    'The template is the drawing all the cards share. Open it from the Template tab.',
   'path.first.tools.title': 'Draw',
   'path.first.tools.text':
     'With these buttons you add text, images and shapes. Drag them on the card and change them in the panel on the side.',
@@ -6579,7 +6579,8 @@ export const en = {
   'path.images.add.title': 'Add a field',
   'path.images.add.text': 'Click Add field.',
   'path.images.name.title': 'An image field',
-  'path.images.name.text': 'Name it, for example picture, choose the image kind and confirm.',
+  'path.images.name.text':
+    'Type a name in Other column, such as picture, and click Add. The field will hold the name of each card’s image.',
   'path.images.pick.title': 'Choose the images',
   'path.images.pick.text':
     'Choose a card and pick its image with the button next to the new field. Do it for a few cards.',
@@ -6644,7 +6645,7 @@ export const en = {
   'path.rules.add.title': 'Add',
   'path.rules.add.text': 'Click Add: it inserts a block below the one you chose.',
   'path.rules.component.title': 'A component',
-  'path.rules.component.text': 'Choose the component item.',
+  'path.rules.component.text': 'Choose Insert component.',
   'path.rules.pick.title': 'Which card',
   'path.rules.pick.text':
     'Choose the component and the card, front or back, and the size. Then insert it.',

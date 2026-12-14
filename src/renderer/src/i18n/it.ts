@@ -6608,7 +6608,7 @@ export const it: Record<MessageKey, string> = {
   'path.fields.add.text': 'Fai clic su Aggiungi campo.',
   'path.fields.name.title': 'Dagli un nome',
   'path.fields.name.text':
-    'Scrivi un nome breve, per esempio costo, e conferma. Un campo di testo, numero o colore funziona allo stesso modo.',
+    'Scrivi un nome breve in Altra colonna, per esempio costo, e premi Aggiungi. Testi, numeri e colori funzionano allo stesso modo.',
   'path.fields.fill.title': 'Riempilo',
   'path.fields.fill.text':
     'Scegli una carta e scrivi il suo valore nel campo nuovo del modulo. Fallo per due o tre carte, con valori diversi.',
@@ -6630,15 +6630,15 @@ export const it: Record<MessageKey, string> = {
   'path.first.new.text': 'Fai clic su Nuovo componente.',
   'path.first.dialog.title': 'Scegli che cos’è',
   'path.first.dialog.text':
-    'Dagli un nome, scegli il tipo (carte, tessere, segnalini…) e la misura, poi crealo. Va bene un template nuovo.',
+    'Dagli un nome, scegli il tipo (carte, tessere, segnalini…) e la misura, poi crealo. Si apre il suo template.',
+  'path.first.cards.title': 'Ora le carte',
+  'path.first.cards.text':
+    'Il template è pronto. Passa alla scheda Carte per creare le carte che lo usano.',
   'path.first.card.title': 'Aggiungi una carta',
   'path.first.card.text': 'Ogni clic aggiunge una carta. Aggiungine due o tre.',
   'path.first.fill.title': 'Scrivi nel modulo',
   'path.first.fill.text':
     'Scegli una carta e riempi qui i suoi campi. La carta cambia mentre scrivi.',
-  'path.first.template.title': 'Apri il template',
-  'path.first.template.text':
-    'Il template è il disegno che tutte le carte hanno in comune. Aprilo dalla scheda Template.',
   'path.first.tools.title': 'Disegna',
   'path.first.tools.text':
     'Con questi pulsanti aggiungi testi, immagini e forme. Trascinali sulla carta e cambiali nel pannello di lato.',
@@ -6655,7 +6655,7 @@ export const it: Record<MessageKey, string> = {
   'path.images.add.text': 'Fai clic su Aggiungi campo.',
   'path.images.name.title': 'Un campo immagine',
   'path.images.name.text':
-    'Dagli un nome, per esempio ritratto, scegli il tipo immagine e conferma.',
+    'Scrivi un nome in Altra colonna, per esempio ritratto, e premi Aggiungi. Il campo conterrà il nome dell’immagine di ogni carta.',
   'path.images.pick.title': 'Scegli le immagini',
   'path.images.pick.text':
     'Scegli una carta e prendi la sua immagine con il pulsante accanto al campo nuovo. Fallo per qualche carta.',
@@ -6721,7 +6721,7 @@ export const it: Record<MessageKey, string> = {
   'path.rules.add.title': 'Aggiungi',
   'path.rules.add.text': 'Fai clic su Aggiungi: inserisce un blocco sotto quello scelto.',
   'path.rules.component.title': 'Un componente',
-  'path.rules.component.text': 'Scegli la voce del componente.',
+  'path.rules.component.text': 'Scegli Inserisci componente.',
   'path.rules.pick.title': 'Quale carta',
   'path.rules.pick.text':
     'Scegli il componente e la carta, fronte o retro, e la misura. Poi inseriscila.',

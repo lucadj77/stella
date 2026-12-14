@@ -6704,7 +6704,7 @@ export const fr: Record<MessageKey, string> = {
   'path.fields.add.text': 'Clique sur Ajouter un champ.',
   'path.fields.name.title': 'Donne-lui un nom',
   'path.fields.name.text':
-    'Écris un nom court, par exemple coût, et confirme. Un champ texte, nombre ou couleur fonctionne de la même façon.',
+    'Écris un nom court dans Autre colonne, par exemple cout, puis clique sur Ajouter. Textes, nombres et couleurs fonctionnent de la même façon.',
   'path.fields.fill.title': 'Remplis-le',
   'path.fields.fill.text':
     'Choisis une carte et écris sa valeur dans le nouveau champ du formulaire. Fais-le pour deux ou trois cartes, avec des valeurs différentes.',
@@ -6727,15 +6727,15 @@ export const fr: Record<MessageKey, string> = {
   'path.first.new.text': 'Clique sur Nouveau composant.',
   'path.first.dialog.title': 'Choisis ce que c’est',
   'path.first.dialog.text':
-    'Donne-lui un nom, choisis le type (cartes, tuiles, jetons…) et la taille, puis crée-le. Un nouveau modèle convient.',
+    'Donne-lui un nom, choisis le type (cartes, tuiles, jetons…) et la taille, puis crée-le. Son modèle s’ouvre.',
+  'path.first.cards.title': 'Maintenant les cartes',
+  'path.first.cards.text':
+    'Le modèle est prêt. Passe à l’onglet Cartes pour créer les cartes qui l’utilisent.',
   'path.first.card.title': 'Ajoute une carte',
   'path.first.card.text': 'Chaque clic ajoute une carte. Ajoutes-en deux ou trois.',
   'path.first.fill.title': 'Écris dans le formulaire',
   'path.first.fill.text':
     'Choisis une carte et remplis ici ses champs. La carte change pendant que tu écris.',
-  'path.first.template.title': 'Ouvre le modèle',
-  'path.first.template.text':
-    'Le modèle est le dessin que toutes les cartes partagent. Ouvre-le depuis l’onglet Modèle.',
   'path.first.tools.title': 'Dessine',
   'path.first.tools.text':
     'Avec ces boutons tu ajoutes textes, images et formes. Fais-les glisser sur la carte et modifie-les dans le panneau sur le côté.',
@@ -6752,7 +6752,7 @@ export const fr: Record<MessageKey, string> = {
   'path.images.add.text': 'Clique sur Ajouter un champ.',
   'path.images.name.title': 'Un champ image',
   'path.images.name.text':
-    'Donne-lui un nom, par exemple portrait, choisis le type image et confirme.',
+    'Écris un nom dans Autre colonne, par exemple portrait, puis clique sur Ajouter. Le champ contiendra le nom de l’image de chaque carte.',
   'path.images.pick.title': 'Choisis les images',
   'path.images.pick.text':
     'Choisis une carte et prends son image avec le bouton à côté du nouveau champ. Fais-le pour quelques cartes.',
@@ -6818,7 +6818,7 @@ export const fr: Record<MessageKey, string> = {
   'path.rules.add.title': 'Ajouter',
   'path.rules.add.text': 'Clique sur Ajouter : cela insère un bloc sous celui choisi.',
   'path.rules.component.title': 'Un composant',
-  'path.rules.component.text': 'Choisis l’élément composant.',
+  'path.rules.component.text': 'Choisis Insérer un composant.',
   'path.rules.pick.title': 'Quelle carte',
   'path.rules.pick.text':
     'Choisis le composant et la carte, recto ou verso, et la taille. Puis insère-la.',

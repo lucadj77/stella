@@ -23,14 +23,14 @@ export interface GuidedPath {
 
 export type PathId = 'fields' | 'first' | 'images' | 'icons' | 'pdf' | 'tts' | 'rules' | 'play'
 
-const DIALOG = ['[role="dialog"]:not(.guided-path):not(.table-view):not(.tour)']
+const DIALOG = ['[role="dialog"]:not(.guided-path):not(.table-view):not(.tour):not(.styles-drawer)']
 const MORE = ['.set-more > button']
 const ADD_FIELD = ['[data-path="add-field"]']
 const FORM = ['.card-form']
 const TEMPLATE_TAB = ['.component-tabs button:nth-child(2)']
 const ITEMS_TAB = ['.component-tabs button:first-child']
 const LAYERS = ['aside.layers']
-const NEW_TILE = ['.home-list .home-new', '.home-empty button']
+const NEW = (what: string): string[] => [`[data-path="new-${what}"]`]
 
 /** Aggiungere un campo: Altro ▾, Aggiungi campo, la finestra del nome */
 const addField: PathStep[] = [
@@ -66,12 +66,12 @@ export const GUIDED_PATHS: GuidedPath[] = [
   {
     id: 'first',
     steps: [
-      { key: 'new', target: NEW_TILE, done: DIALOG, go: 'components' },
-      { key: 'dialog', target: DIALOG, gone: DIALOG },
-      { key: 'card', target: ['[data-path="add-card"]'] },
-      { key: 'fill', target: FORM },
-      { key: 'template', target: TEMPLATE_TAB, done: LAYERS },
-      { key: 'tools', target: ['.editor-toolbar .tool-group'] }
+      { key: 'new', target: NEW('component'), done: DIALOG, go: 'components' },
+      { key: 'dialog', target: DIALOG, done: [...LAYERS, '[data-path="add-card"]'] },
+      { key: 'tools', target: ['.editor-toolbar .tool-group'] },
+      { key: 'cards', target: ITEMS_TAB, done: ['[data-path="add-card"]'] },
+      { key: 'card', target: ['[data-path="add-card"]'], done: FORM },
+      { key: 'fill', target: FORM }
     ]
   },
   {
@@ -89,7 +89,11 @@ export const GUIDED_PATHS: GuidedPath[] = [
     id: 'icons',
     steps: [
       { key: 'open', target: ['.styles-open'], done: ['.styles-drawer'], go: 'firstSet' },
-      { key: 'tab', target: ['.styles-drawer-tabs button:nth-child(2)'] },
+      {
+        key: 'tab',
+        target: ['.styles-drawer-tabs button:nth-child(2)'],
+        done: ['[data-path="add-variable"]']
+      },
       { key: 'add', target: ['[data-path="add-variable"]'], done: DIALOG },
       { key: 'kind', target: DIALOG, gone: DIALOG },
       { key: 'use', target: FORM }
@@ -100,7 +104,7 @@ export const GUIDED_PATHS: GuidedPath[] = [
   {
     id: 'rules',
     steps: [
-      { key: 'new', target: NEW_TILE, done: ['[data-path="page-add"]'], go: 'documents' },
+      { key: 'new', target: NEW('document'), done: ['[data-path="page-add"]'], go: 'documents' },
       { key: 'write', target: ['.doc-page'] },
       { key: 'add', target: ['[data-path="page-add"]'], done: ['.menu-panel'] },
       { key: 'component', target: ['.menu-panel'], done: DIALOG },
@@ -111,7 +115,7 @@ export const GUIDED_PATHS: GuidedPath[] = [
   {
     id: 'play',
     steps: [
-      { key: 'new', target: NEW_TILE, done: ['.table-view'], go: 'playtest' },
+      { key: 'new', target: NEW('table'), done: ['.table-view'], go: 'playtest' },
       { key: 'prepare', target: ['.table-btn-prepare'], done: ['.table-edit-bar'] },
       { key: 'add', target: ['.table-edit-bar button.primary'] },
       { key: 'place', target: ['.table-stage'] },

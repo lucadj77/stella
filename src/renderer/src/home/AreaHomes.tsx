@@ -27,14 +27,17 @@ import { HomeList, type HomeItem } from './HomeList'
 function NewTile({
   title,
   hint,
+  path,
   onClick
 }: {
   title: string
   hint?: string
+  /** Il nome per i percorsi guidati */
+  path?: string
   onClick(): void
 }): React.JSX.Element {
   return (
-    <button className="home-tile home-new" onClick={onClick}>
+    <button className="home-tile home-new" data-path={path} onClick={onClick}>
       <span className="home-new-plus" aria-hidden="true">
         +
       </span>
@@ -49,11 +52,13 @@ function Empty({
   title,
   hint,
   action,
+  path,
   onClick
 }: {
   title: string
   hint: string
   action: string
+  path?: string
   onClick(): void
 }): React.JSX.Element {
   return (
@@ -62,7 +67,9 @@ function Empty({
         <div className="home-tile-title">{title}</div>
         <div className="home-tile-detail">{hint}</div>
       </div>
-      <button onClick={onClick}>{action}</button>
+      <button data-path={path} onClick={onClick}>
+        {action}
+      </button>
     </div>
   )
 }
@@ -280,6 +287,7 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
           <NewTile
             title={t('home.newComponent')}
             hint={t('home.newComponentHint')}
+            path="new-component"
             onClick={actions.newSet}
           />
         }
@@ -366,12 +374,19 @@ function DocumentList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Elem
       }))}
       onMove={move}
       onMenu={actions.menu}
-      newTile={<NewTile title={t('sidebar.newDocument')} onClick={actions.newDocument} />}
+      newTile={
+        <NewTile
+          title={t('sidebar.newDocument')}
+          path="new-document"
+          onClick={actions.newDocument}
+        />
+      }
       empty={
         <Empty
           title={t('home.noDocuments')}
           hint={t('home.noDocumentsHint')}
           action={`+ ${t('sidebar.newDocument')}`}
+          path="new-document"
           onClick={actions.newDocument}
         />
       }
@@ -400,12 +415,13 @@ function TableList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element
       }))}
       onMove={move}
       onMenu={actions.menu}
-      newTile={<NewTile title={t('tables.new')} onClick={actions.newTable} />}
+      newTile={<NewTile title={t('tables.new')} path="new-table" onClick={actions.newTable} />}
       empty={
         <Empty
           title={t('home.noTables')}
           hint={t('home.noTablesHint')}
           action={`+ ${t('tables.new')}`}
+          path="new-table"
           onClick={actions.newTable}
         />
       }

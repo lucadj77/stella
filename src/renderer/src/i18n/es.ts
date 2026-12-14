@@ -6645,7 +6645,7 @@ export const es: Record<MessageKey, string> = {
   'path.fields.add.text': 'Haz clic en Añadir campo.',
   'path.fields.name.title': 'Ponle nombre',
   'path.fields.name.text':
-    'Escribe un nombre corto, por ejemplo coste, y confirma. Un campo de texto, número o color funciona igual.',
+    'Escribe un nombre corto en Otra columna, por ejemplo coste, y pulsa Añadir. Textos, números y colores funcionan igual.',
   'path.fields.fill.title': 'Rellénalo',
   'path.fields.fill.text':
     'Elige una carta y escribe su valor en el campo nuevo del formulario. Hazlo con dos o tres cartas, con valores distintos.',
@@ -6668,15 +6668,15 @@ export const es: Record<MessageKey, string> = {
   'path.first.new.text': 'Haz clic en Nuevo componente.',
   'path.first.dialog.title': 'Elige qué es',
   'path.first.dialog.text':
-    'Ponle un nombre, elige el tipo (cartas, losetas, fichas…) y el tamaño, y créalo. Sirve una plantilla nueva.',
+    'Ponle un nombre, elige el tipo (cartas, losetas, fichas…) y el tamaño, y créalo. Se abre su plantilla.',
+  'path.first.cards.title': 'Ahora las cartas',
+  'path.first.cards.text':
+    'La plantilla está lista. Pasa a la pestaña Cartas para crear las cartas que la usan.',
   'path.first.card.title': 'Añade una carta',
   'path.first.card.text': 'Cada clic añade una carta. Añade dos o tres.',
   'path.first.fill.title': 'Escribe en el formulario',
   'path.first.fill.text':
     'Elige una carta y rellena aquí sus campos. La carta cambia mientras escribes.',
-  'path.first.template.title': 'Abre la plantilla',
-  'path.first.template.text':
-    'La plantilla es el dibujo que comparten todas las cartas. Ábrela desde la pestaña Plantilla.',
   'path.first.tools.title': 'Dibuja',
   'path.first.tools.text':
     'Con estos botones añades textos, imágenes y formas. Arrástralos sobre la carta y cámbialos en el panel lateral.',
@@ -6692,7 +6692,8 @@ export const es: Record<MessageKey, string> = {
   'path.images.add.title': 'Añade un campo',
   'path.images.add.text': 'Haz clic en Añadir campo.',
   'path.images.name.title': 'Un campo de imagen',
-  'path.images.name.text': 'Ponle un nombre, por ejemplo retrato, elige el tipo imagen y confirma.',
+  'path.images.name.text':
+    'Escribe un nombre en Otra columna, por ejemplo retrato, y pulsa Añadir. El campo tendrá el nombre de la imagen de cada carta.',
   'path.images.pick.title': 'Elige las imágenes',
   'path.images.pick.text':
     'Elige una carta y toma su imagen con el botón junto al campo nuevo. Hazlo con algunas cartas.',
@@ -6759,7 +6760,7 @@ export const es: Record<MessageKey, string> = {
   'path.rules.add.title': 'Añadir',
   'path.rules.add.text': 'Haz clic en Añadir: inserta un bloque debajo del elegido.',
   'path.rules.component.title': 'Un componente',
-  'path.rules.component.text': 'Elige la opción componente.',
+  'path.rules.component.text': 'Elige Insertar componente.',
   'path.rules.pick.title': 'Qué carta',
   'path.rules.pick.text':
     'Elige el componente y la carta, anverso o reverso, y el tamaño. Luego insértala.',

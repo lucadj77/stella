@@ -15156,6 +15156,8 @@ span.page-edit {
    e si può usare */
 .dialog-backdrop.docked {
   inset: 0 auto 0 0;
+  /* sopra il pannello Stili e variabili, che sta anche lui a sinistra e la apre */
+  z-index: 40;
   width: min(480px, 100%);
   padding: 0;
   align-items: stretch;

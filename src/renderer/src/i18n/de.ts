@@ -6702,7 +6702,7 @@ export const de: Record<MessageKey, string> = {
   'path.fields.add.text': 'Klicke auf Feld hinzufügen.',
   'path.fields.name.title': 'Gib ihm einen Namen',
   'path.fields.name.text':
-    'Schreibe einen kurzen Namen, zum Beispiel Kosten, und bestätige. Text-, Zahl- und Farbfelder funktionieren gleich.',
+    'Schreib einen kurzen Namen in Andere Spalte, zum Beispiel kosten, und klicke auf Hinzufügen. Texte, Zahlen und Farben funktionieren genauso.',
   'path.fields.fill.title': 'Fülle es aus',
   'path.fields.fill.text':
     'Wähle eine Karte und trage ihren Wert in das neue Feld des Formulars ein. Mach das für zwei oder drei Karten mit verschiedenen Werten.',
@@ -6725,15 +6725,15 @@ export const de: Record<MessageKey, string> = {
   'path.first.new.text': 'Klicke auf Neue Komponente.',
   'path.first.dialog.title': 'Wähle, was es ist',
   'path.first.dialog.text':
-    'Gib ihr einen Namen, wähle die Art (Karten, Plättchen, Marker…) und die Größe und lege sie an. Eine neue Vorlage passt.',
+    'Gib ihr einen Namen, wähle die Art (Karten, Plättchen, Marker…) und die Größe und lege sie an. Ihre Vorlage öffnet sich.',
+  'path.first.cards.title': 'Jetzt die Karten',
+  'path.first.cards.text':
+    'Die Vorlage ist fertig. Wechsle zum Reiter Karten, um die Karten zu erstellen, die sie nutzen.',
   'path.first.card.title': 'Füge eine Karte hinzu',
   'path.first.card.text': 'Jeder Klick fügt eine Karte hinzu. Füge zwei oder drei hinzu.',
   'path.first.fill.title': 'Schreib ins Formular',
   'path.first.fill.text':
     'Wähle eine Karte und fülle hier ihre Felder aus. Die Karte ändert sich beim Schreiben.',
-  'path.first.template.title': 'Öffne die Vorlage',
-  'path.first.template.text':
-    'Die Vorlage ist die Zeichnung, die alle Karten teilen. Öffne sie über den Reiter Vorlage.',
   'path.first.tools.title': 'Zeichne',
   'path.first.tools.text':
     'Mit diesen Knöpfen fügst du Texte, Bilder und Formen hinzu. Zieh sie auf der Karte zurecht und ändere sie im Feld an der Seite.',
@@ -6750,7 +6750,7 @@ export const de: Record<MessageKey, string> = {
   'path.images.add.text': 'Klicke auf Feld hinzufügen.',
   'path.images.name.title': 'Ein Bildfeld',
   'path.images.name.text':
-    'Gib ihm einen Namen, zum Beispiel Porträt, wähle die Art Bild und bestätige.',
+    'Schreib einen Namen in Andere Spalte, zum Beispiel bild, und klicke auf Hinzufügen. Das Feld enthält den Namen des Bildes jeder Karte.',
   'path.images.pick.title': 'Wähle die Bilder',
   'path.images.pick.text':
     'Wähle eine Karte und hol ihr Bild mit dem Knopf neben dem neuen Feld. Mach das für ein paar Karten.',
@@ -6817,7 +6817,7 @@ export const de: Record<MessageKey, string> = {
   'path.rules.add.title': 'Hinzufügen',
   'path.rules.add.text': 'Klicke auf Hinzufügen: Das fügt einen Block unter dem gewählten ein.',
   'path.rules.component.title': 'Eine Komponente',
-  'path.rules.component.text': 'Wähle den Eintrag Komponente.',
+  'path.rules.component.text': 'Wähle Komponente einfügen.',
   'path.rules.pick.title': 'Welche Karte',
   'path.rules.pick.text':
     'Wähle die Komponente und die Karte, Vorder- oder Rückseite, und die Größe. Dann füge sie ein.',
