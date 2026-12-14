@@ -389,6 +389,15 @@ a:focus-visible {
 .feature:nth-child(6) {
   --c: var(--fg-2);
 }
+.feature:nth-child(7) {
+  --c: var(--green);
+}
+.feature:nth-child(8) {
+  --c: var(--accent);
+}
+.feature:nth-child(9) {
+  --c: var(--red);
+}
 .feature p {
   color: var(--fg-2);
 }
