@@ -219,7 +219,8 @@ export default function TopBar({
         >
           <SearchIcon />
         </button>
-        {save}
+        {/* sul telefono «Salvato» non dice nulla di utile: compare solo quando c'è da salvare */}
+        {(width !== 'narrow' || dirty) && save}
         {width !== 'narrow' && exporter}
         {width === 'narrow' ? (
           // sul telefono non c'è posto: annulla, esporta e aiuto stanno sotto ⋯

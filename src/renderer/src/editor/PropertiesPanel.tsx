@@ -889,9 +889,9 @@ function SnapProperties({ l, set }: { l: Layer; set: SetFn<Layer> }): React.JSX.
   const own = l.type === 'snap'
   const change = (patch: Partial<LayerSnap>): void =>
     set({ snap: { ...(snap ?? SNAP_DEFAULTS), ...patch } })
-  return (
+  const content = (
     <Inherit keys={['snap']}>
-      <h3>{t('editor.ttsSnap')}</h3>
+      {own && <h3>{t('editor.ttsSnap')}</h3>}
       {!own && (
         <CheckField
           label={l.type === 'grid' ? t('prop.snapCells') : t('prop.snap')}
@@ -935,6 +935,14 @@ function SnapProperties({ l, set }: { l: Layer; set: SetFn<Layer> }): React.JSX.
         </>
       )}
     </Inherit>
+  )
+  // sui livelli che non sono snap point è un pannello che si apre a richiesta, come gli altri
+  return own ? (
+    content
+  ) : (
+    <Section scope="tts" title={snap ? `${t('editor.ttsSnap')} ✓` : t('editor.ttsSnap')}>
+      {content}
+    </Section>
   )
 }
 

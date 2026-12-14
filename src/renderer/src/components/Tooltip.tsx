@@ -47,6 +47,8 @@ export default function Tooltip(): React.JSX.Element | null {
       setTip(null)
     }
     const onOver = (e: PointerEvent): void => {
+      // con il dito non c'è passaggio: il suggerimento coprirebbe ciò che si è appena toccato
+      if (e.pointerType === 'touch') return hide()
       const el = tipTarget(e.target)
       if (el === current) return
       hide()

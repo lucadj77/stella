@@ -53,6 +53,8 @@ import { gridGeometry } from '../../../shared/model/grid'
 import { ruleAnchor } from '../../../shared/model/cells'
 import CardSvg, { CardOutline } from '../render/CardSvg'
 import { ShowEmptyContext } from '../render/assets'
+import { GridIcon } from '../components/icons'
+import { useOpenArea } from '../shell/openAreas'
 import { useI18n } from '../i18n/context'
 import { useLengthUnit } from '../units'
 import { UNIT_LABEL, fromUnit, toUnit, type LengthUnit } from '../../../shared/model/units'
@@ -143,6 +145,9 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const [marquee, setMarquee] = useState<Bounds | null>(null)
   const [fitScale, setFitScale] = useState(4)
   const [zoom, setZoom] = useState<number | null>(null)
+  // guide, griglia e aggancio stanno chiusi in un tasto in basso: si aprono per lavorarci
+  const [toolsOpen, setToolsOpen] = useOpenArea('editorGuides')
+  const toggleTools = (): void => setToolsOpen(!toolsOpen)
   const [guides, setGuides] = useState(loadGuides)
   // durante un gesto l'area intorno alla carta resta ferma, altrimenti la carta scivolerebbe
   const [frozen, setFrozen] = useState<Bounds | null>(null)
@@ -1034,81 +1039,103 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
         </div>
       </div>
       <div className="zoom-controls">
-        <button
-          className={guides.bleed ? 'active' : ''}
-          aria-pressed={guides.bleed}
-          onClick={() => setGuide('bleed', !guides.bleed)}
-          title={t('tip.showBleed')}
-        >
-          {t('editor.showBleed')}
-        </button>
-        <button
-          className={guides.safe ? 'active' : ''}
-          aria-pressed={guides.safe}
-          onClick={() => setGuide('safe', !guides.safe)}
-          title={t('tip.showSafe')}
-        >
-          {t('editor.showSafe')}
-        </button>
-        {walkLayers(layers).some((l) => l.snap) && (
-          <button
-            className={guides.ttsSnaps ? 'active' : ''}
-            aria-pressed={guides.ttsSnaps}
-            onClick={() => setGuide('ttsSnaps', !guides.ttsSnaps)}
-            title={t('tip.showSnaps')}
-          >
-            {t('editor.showSnaps')}
-          </button>
+        {/* le guide restano disegnate come sono: chiuso il tasto, si nascondono solo i comandi */}
+        {toolsOpen && (
+          <>
+            <button
+              className={guides.bleed ? 'active' : ''}
+              aria-pressed={guides.bleed}
+              onClick={() => setGuide('bleed', !guides.bleed)}
+              title={t('tip.showBleed')}
+            >
+              {t('editor.showBleed')}
+            </button>
+            <button
+              className={guides.safe ? 'active' : ''}
+              aria-pressed={guides.safe}
+              onClick={() => setGuide('safe', !guides.safe)}
+              title={t('tip.showSafe')}
+            >
+              {t('editor.showSafe')}
+            </button>
+            {walkLayers(layers).some((l) => l.snap) && (
+              <button
+                className={guides.ttsSnaps ? 'active' : ''}
+                aria-pressed={guides.ttsSnaps}
+                onClick={() => setGuide('ttsSnaps', !guides.ttsSnaps)}
+                title={t('tip.showSnaps')}
+              >
+                {t('editor.showSnaps')}
+              </button>
+            )}
+          </>
         )}
-        <span className="zoom-sep" />
+        {toolsOpen && (
+          <>
+            <span className="zoom-sep" />
+            <button
+              className={guides.grid ? 'active' : ''}
+              aria-pressed={guides.grid}
+              onClick={() => setGuide('grid', !guides.grid)}
+              title={t('tip.showGrid')}
+            >
+              {t('editor.showGrid')}
+            </button>
+            <GridStepField
+              title={t('editor.gridStepX')}
+              mm={guides.gridStep}
+              parts={guides.gridColumns}
+              divide={guides.gridDivideX}
+              unit={lengthUnit}
+              onMm={(n) => setGuide('gridStep', n)}
+              onParts={(n) => setGuide('gridColumns', n)}
+              onDivide={(on) => setGuide('gridDivideX', on)}
+            />
+            <span className="muted small">×</span>
+            <GridStepField
+              title={t('editor.gridStepY')}
+              mm={guides.gridStepY ?? guides.gridStep}
+              parts={guides.gridRows}
+              divide={guides.gridDivideY}
+              unit={lengthUnit}
+              onMm={(n) => setGuide('gridStepY', n)}
+              onParts={(n) => setGuide('gridRows', n)}
+              onDivide={(on) => setGuide('gridDivideY', on)}
+            />
+          </>
+        )}
+        {toolsOpen && (
+          <>
+            <span className="zoom-sep" />
+            <span className="muted small" title={t('editor.snapHint')}>
+              {t('editor.snap')}
+            </span>
+            <button
+              className={guides.snapGrid ? 'active' : ''}
+              aria-pressed={guides.snapGrid}
+              title={t('editor.snapHint')}
+              onClick={() => setGuide('snapGrid', !guides.snapGrid)}
+            >
+              {t('editor.snapGrid')}
+            </button>
+            <button
+              className={guides.snapObjects ? 'active' : ''}
+              aria-pressed={guides.snapObjects}
+              title={t('editor.snapHint')}
+              onClick={() => setGuide('snapObjects', !guides.snapObjects)}
+            >
+              {t('editor.snapObjects')}
+            </button>
+            <span className="zoom-sep" />
+          </>
+        )}
         <button
-          className={guides.grid ? 'active' : ''}
-          aria-pressed={guides.grid}
-          onClick={() => setGuide('grid', !guides.grid)}
-          title={t('tip.showGrid')}
+          className={'guides-toggle' + (toolsOpen ? ' active' : '')}
+          aria-expanded={toolsOpen}
+          title={t(toolsOpen ? 'editor.guidesClose' : 'editor.guidesOpen')}
+          onClick={toggleTools}
         >
-          {t('editor.showGrid')}
-        </button>
-        <GridStepField
-          title={t('editor.gridStepX')}
-          mm={guides.gridStep}
-          parts={guides.gridColumns}
-          divide={guides.gridDivideX}
-          unit={lengthUnit}
-          onMm={(n) => setGuide('gridStep', n)}
-          onParts={(n) => setGuide('gridColumns', n)}
-          onDivide={(on) => setGuide('gridDivideX', on)}
-        />
-        <span className="muted small">×</span>
-        <GridStepField
-          title={t('editor.gridStepY')}
-          mm={guides.gridStepY ?? guides.gridStep}
-          parts={guides.gridRows}
-          divide={guides.gridDivideY}
-          unit={lengthUnit}
-          onMm={(n) => setGuide('gridStepY', n)}
-          onParts={(n) => setGuide('gridRows', n)}
-          onDivide={(on) => setGuide('gridDivideY', on)}
-        />
-        <span className="zoom-sep" />
-        <span className="muted small" title={t('editor.snapHint')}>
-          {t('editor.snap')}
-        </span>
-        <button
-          className={guides.snapGrid ? 'active' : ''}
-          aria-pressed={guides.snapGrid}
-          title={t('editor.snapHint')}
-          onClick={() => setGuide('snapGrid', !guides.snapGrid)}
-        >
-          {t('editor.snapGrid')}
-        </button>
-        <button
-          className={guides.snapObjects ? 'active' : ''}
-          aria-pressed={guides.snapObjects}
-          title={t('editor.snapHint')}
-          onClick={() => setGuide('snapObjects', !guides.snapObjects)}
-        >
-          {t('editor.snapObjects')}
+          <GridIcon /> {t('editor.guides')} {toolsOpen ? '›' : '‹'}
         </button>
         <span className="zoom-sep" />
         <button onClick={() => setZoom(stepZoom(scale, -1))} title={t('editor.zoomOut')}>

@@ -232,7 +232,7 @@ function CardForm({
   const field = (
     h: string,
     opts: { index: number; calc: boolean; prop?: boolean }
-  ): React.JSX.Element => {
+  ): React.JSX.Element | null => {
     const { index, calc } = opts
     const value = valueOf(h, calc)
     const dot = h.indexOf('.')
@@ -362,6 +362,9 @@ function CardForm({
           </div>
         )
       }
+      // il template della singola carta si sceglie dal menu ⋯ della carta; il campo resta in
+      // vista quando la carta (o una delle carte scelte) ne ha già uno suo
+      if (!own && value !== null) return null
       return (
         <label key={h} className={className} title={t('cardForm.templateHint')}>
           <span className="field-label">{t('cardForm.template')}</span>

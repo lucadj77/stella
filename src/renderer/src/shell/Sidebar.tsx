@@ -33,6 +33,7 @@ import { VariableSwatch } from '../components/VariableDialog'
 import { KindIcon } from '../export/exportIcons'
 import type { Place } from '../history'
 import { useI18n } from '../i18n/context'
+import { useOpenArea } from './openAreas'
 import { openManage } from '../manage/manageTypes'
 import { VisibleSections } from './areas'
 
@@ -172,7 +173,11 @@ export default function Sidebar({
   const visible = useContext(VisibleSections)
   /** I template che non usa nessuno: né un componente, né una singola carta, né un derivato */
   const usedTemplates = usedTemplateNames(project)
-  const otherTemplates = templateList.filter((tpl) => !usedTemplates.has(tpl.name))
+  // l'elenco di tutti i template, come prima dei componenti, si apre e si chiude a richiesta
+  const [full, setAllTemplates] = useOpenArea('sidebarTemplates')
+  const otherTemplates = full
+    ? templateList
+    : templateList.filter((tpl) => !usedTemplates.has(tpl.name))
   return sidebarCompact ? (
     <nav className="sidebar compact" data-side={sidebarSide}>
       <button
@@ -302,13 +307,21 @@ export default function Sidebar({
             </li>
           ))}
         </ul>
+        <button
+          className="link-button sidebar-all"
+          aria-expanded={full}
+          title={t('sidebar.allTemplatesHint')}
+          onClick={() => setAllTemplates(!full)}
+        >
+          {full ? t('sidebar.unusedOnly') : t('sidebar.allTemplates', { n: templateList.length })}
+        </button>
       </SidebarSection>
       <SidebarSection
         id="templates"
         onManage={() => openManage('templates')}
         icon={<TemplateIcon />}
-        title={t('sidebar.otherTemplates')}
-        hint={t('sidebar.otherTemplatesHint')}
+        title={t(full ? 'sidebar.templates' : 'sidebar.otherTemplates')}
+        hint={full ? undefined : t('sidebar.otherTemplatesHint')}
         hidden={!otherTemplates.length}
         open={sectionOpen('templates')}
         onToggle={(open) => toggleSection('templates', open)}
@@ -330,7 +343,7 @@ export default function Sidebar({
       >
         <ul>
           {templateList.map((tpl, i) => {
-            // i template usati da un set si aprono dal loro componente
+            // chiuso l'elenco completo, i template usati da un set si aprono dal loro componente
             if (!otherTemplates.includes(tpl)) return null
             const variants = variantsOf(project.templates, tpl.name)
             const onVariant =

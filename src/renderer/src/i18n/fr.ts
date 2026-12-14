@@ -5093,7 +5093,7 @@ export const fr: Record<MessageKey, string> = {
     'Le guide, les vidéos et la liste des fonctions des formules. F1 l’ouvre depuis n’importe où.',
   'tour.template.tools.title': 'Ajouter des calques',
   'tour.template.tools.text':
-    'Texte, images, formes, grilles, valeurs et points d’accroche : chaque bouton ajoute un calque au modèle, sur la face affichée (recto ou verso).',
+    'Texte, images et formes : chaque bouton ajoute un calque au modèle, sur la face affichée (recto ou verso). Grille, valeur et point d’accroche sont derrière ›.',
   'tour.template.layers.title': 'Calques',
   'tour.template.layers.text':
     'Les calques du modèle, celui du haut devant. Les icônes indiquent d’où le calque tire son contenu, le verrouillent et le masquent ; fais glisser une ligne pour changer l’ordre.',
@@ -5108,7 +5108,7 @@ export const fr: Record<MessageKey, string> = {
     'Les réglages du calque choisi, ou du modèle quand aucun n’est choisi. Un champ accepte une valeur fixe, une colonne de la feuille entre accolades ou une formule après =.',
   'tour.template.zoom.title': 'Repères et zoom',
   'tour.template.zoom.text':
-    'Affiche le fond perdu et la zone de sécurité, règle la grille et ce à quoi les calques s’accrochent, et zoome.',
+    'Repères ouvre fond perdu, zone sûre, grille et magnétisme, et reste ouvert jusqu’à ce que vous le fermiez. À côté, zoomez ou dézoomez.',
   'tour.document.head.title': 'Le document',
   'tour.document.head.text':
     'Son nom, la table des matières, les réglages de page, l’aperçu PDF et l’export en PDF, Word, HTML ou Markdown.',
@@ -6654,5 +6654,18 @@ export const fr: Record<MessageKey, string> = {
   'home.noTablesHint': 'Jouez avec vos composants, seul ou à plusieurs',
   'home.documentsTitle': 'Documents et notes',
   'home.documentsHint': 'les textes qui accompagnent le jeu, à imprimer ou exporter',
-  'home.notesHint': 'des notes pour vous : elles ne s’impriment pas'
+  'home.notesHint': 'des notes pour vous : elles ne s’impriment pas',
+  'level.moreItems': 'Autres éléments ({n})',
+  'level.moreItemsHint': 'Éléments moins utilisés : ils sont aussi dans la recherche',
+  'table.edit.moreGroups': 'Règles et bots…',
+  'editor.guidesOpen': 'Afficher fond perdu, zone sûre, grille et magnétisme',
+  'editor.guidesClose': 'Masquer ces commandes : les repères restent tels quels',
+  'tool.moreHint': 'Autres calques : grille, valeur, point d’accroche',
+  'tool.lessHint': 'Masquer grille, valeur et point d’accroche (les calques restent)',
+  'sidebar.allTemplates': 'Afficher tous les modèles ({n})',
+  'sidebar.unusedOnly': 'Afficher seulement les modèles inutilisés',
+  'sidebar.allTemplatesHint':
+    'Les modèles des composants s’ouvrent depuis leur onglet Modèle ; ici vous pouvez tous les lister',
+  'level.fewerItems': 'Moins d’éléments',
+  'table.edit.lessGroups': 'Masquer les règles et bots que vous n’utilisez pas'
 }

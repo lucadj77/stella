@@ -58,6 +58,8 @@ export async function launch({
       localStorage.setItem('language', l)
       localStorage.setItem('theme', t)
       localStorage.setItem('tour', 'off')
+      // le foto mostrano anche i comandi che si aprono a richiesta (Griglia, Guide, Altre voci…)
+      localStorage.setItem('openAreasDefault', 'open')
     },
     [lang, theme]
   )

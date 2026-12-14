@@ -20,6 +20,7 @@ import {
 } from '../../../shared/model/template'
 import { rebase, resolveTemplate } from '../../../shared/model/inherit'
 import { walkLayers } from '../../../shared/model/normalize'
+import { useOpenArea } from '../shell/openAreas'
 import { useI18n } from '../i18n/context'
 import Segmented from '../components/Segmented'
 import Resizer from '../components/Resizer'
@@ -323,6 +324,10 @@ export default function TemplateEditor({
   useEffect(() => {
     if (frontOnly && state.side === 'back') dispatch({ type: 'side', side: 'front' })
   }, [frontOnly, state.side, dispatch])
+  const [moreTools, setMoreTools] = useOpenArea('editorTools')
+  const usedKinds = new Set(
+    walkLayers([...state.template.front, ...state.template.back]).map((l) => l.type)
+  )
   const toolButtons = (
     <>
       {tool('T', t('tool.short.text'), t('tool.text'), () => cmd.add('text'))}
@@ -338,9 +343,22 @@ export default function TemplateEditor({
         }
         items={shapeItems}
       />
-      {tool(<GridIcon />, t('tool.short.grid'), t('tool.grid'), () => cmd.add('grid'))}
-      {tool('#', t('tool.short.value'), t('tool.value'), () => cmd.add('value'))}
-      {tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
+      {/* griglia, valore e punti di aggancio stanno in un tasto che si apre; quelli che il
+          template usa già restano in vista */}
+      {(moreTools || usedKinds.has('grid')) &&
+        tool(<GridIcon />, t('tool.short.grid'), t('tool.grid'), () => cmd.add('grid'))}
+      {(moreTools || usedKinds.has('value')) &&
+        tool('#', t('tool.short.value'), t('tool.value'), () => cmd.add('value'))}
+      {(moreTools || usedKinds.has('snap')) &&
+        tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
+      <button
+        className="tool area-toggle"
+        aria-expanded={moreTools}
+        title={t(moreTools ? 'tool.lessHint' : 'tool.moreHint')}
+        onClick={() => setMoreTools(!moreTools)}
+      >
+        {moreTools ? '‹' : '›'}
+      </button>
     </>
   )
 

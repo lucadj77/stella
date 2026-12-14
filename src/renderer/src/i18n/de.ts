@@ -5088,7 +5088,7 @@ export const de: Record<MessageKey, string> = {
     'Die Anleitung, die Videos und die Liste der Formelfunktionen. F1 öffnet sie von überall.',
   'tour.template.tools.title': 'Ebenen hinzufügen',
   'tour.template.tools.text':
-    'Text, Bilder, Formen, Raster, Werte und Einrastpunkte: Jede Schaltfläche fügt der Vorlage eine Ebene hinzu, auf der gezeigten Seite (Vorder- oder Rückseite).',
+    'Text, Bilder und Formen: jede Schaltfläche fügt der Vorlage eine Ebene hinzu, auf der gezeigten Seite (Vorder- oder Rückseite). Raster, Wert und Einrastpunkt liegen hinter ›.',
   'tour.template.layers.title': 'Ebenen',
   'tour.template.layers.text':
     'Die Ebenen der Vorlage, die oberste liegt vorne. Die Symbole zeigen, woher eine Ebene ihren Inhalt nimmt, sperren und verbergen sie; ziehe eine Zeile, um die Reihenfolge zu ändern.',
@@ -5103,7 +5103,7 @@ export const de: Record<MessageKey, string> = {
     'Die Einstellungen der gewählten Ebene oder der Vorlage, wenn keine gewählt ist. Ein Feld nimmt einen festen Wert, eine Spalte des Blatts in geschweiften Klammern oder eine Formel nach = an.',
   'tour.template.zoom.title': 'Hilfslinien und Zoom',
   'tour.template.zoom.text':
-    'Zeige Beschnitt und Sicherheitsbereich, stelle das Raster ein und woran Ebenen einrasten, und zoome hinein oder heraus.',
+    'Hilfslinien öffnet Anschnitt, sicheren Bereich, Raster und Einrasten und bleibt offen, bis du es schließt. Daneben vergrößern oder verkleinern.',
   'tour.document.head.title': 'Das Dokument',
   'tour.document.head.text':
     'Sein Name, das Inhaltsverzeichnis, die Seiteneinstellungen, die PDF-Vorschau und der Export als PDF, Word, HTML oder Markdown.',
@@ -6653,5 +6653,18 @@ export const de: Record<MessageKey, string> = {
   'home.noTablesHint': 'Spiele mit deinen Komponenten, allein oder mit anderen',
   'home.documentsTitle': 'Dokumente und Notizen',
   'home.documentsHint': 'die Texte zum Spiel, zum Drucken oder Exportieren',
-  'home.notesHint': 'Notizen für dich: sie werden nicht gedruckt'
+  'home.notesHint': 'Notizen für dich: sie werden nicht gedruckt',
+  'level.moreItems': 'Weitere Einträge ({n})',
+  'level.moreItemsHint': 'Seltener genutzte Einträge: sie sind auch in der Suche',
+  'table.edit.moreGroups': 'Regeln und Bots…',
+  'editor.guidesOpen': 'Anschnitt, sicheren Bereich, Raster und Einrasten zeigen',
+  'editor.guidesClose': 'Diese Befehle ausblenden: die Hilfslinien bleiben, wie sie sind',
+  'tool.moreHint': 'Weitere Ebenen: Raster, Wert, Einrastpunkt',
+  'tool.lessHint': 'Raster, Wert und Einrastpunkt ausblenden (die Ebenen bleiben)',
+  'sidebar.allTemplates': 'Alle Vorlagen zeigen ({n})',
+  'sidebar.unusedOnly': 'Nur unbenutzte Vorlagen zeigen',
+  'sidebar.allTemplatesHint':
+    'Die Vorlagen der Komponenten öffnen sich über ihren Reiter Vorlage; hier kannst du alle auflisten',
+  'level.fewerItems': 'Weniger Einträge',
+  'table.edit.lessGroups': 'Nicht genutzte Regeln und Bots ausblenden'
 }

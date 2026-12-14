@@ -5011,7 +5011,7 @@ export const it: Record<MessageKey, string> = {
     'La guida, i video e l’elenco delle funzioni delle formule. F1 lo apre da qualsiasi punto.',
   'tour.template.tools.title': 'Aggiungi livelli',
   'tour.template.tools.text':
-    'Testo, immagini, forme, griglie, valori e punti di aggancio: ogni pulsante aggiunge un livello al template, sul lato mostrato (fronte o retro).',
+    'Testo, immagini e forme: ogni pulsante aggiunge un livello al template, sul lato mostrato (fronte o retro). Griglia, valore e punto di aggancio stanno dietro ›.',
   'tour.template.layers.title': 'Livelli',
   'tour.template.layers.text':
     'I livelli del template, quello in alto sta davanti. Le icone dicono da dove il livello prende il contenuto, lo bloccano e lo nascondono; trascina una riga per cambiare l’ordine.',
@@ -5026,7 +5026,7 @@ export const it: Record<MessageKey, string> = {
     'Le impostazioni del livello scelto, o del template quando non ne è scelto nessuno. Un campo accetta un valore fisso, una colonna del foglio fra graffe o una formula dopo =.',
   'tour.template.zoom.title': 'Guide e zoom',
   'tour.template.zoom.text':
-    'Mostra l’abbondanza e l’area sicura, imposta la griglia e a che cosa si agganciano i livelli, e ingrandisci o rimpicciolisci.',
+    'Guide apre abbondanza, area sicura, griglia e aggancio, e resta aperto finché non lo chiudi. Accanto, ingrandisci o rimpicciolisci.',
   'tour.document.head.title': 'Il documento',
   'tour.document.head.text':
     'Il nome, l’indice, le impostazioni della pagina, l’anteprima PDF e l’esportazione in PDF, Word, HTML o Markdown.',
@@ -6559,5 +6559,18 @@ export const it: Record<MessageKey, string> = {
   'home.noTablesHint': 'Gioca con i tuoi componenti, da solo o con altri',
   'home.documentsTitle': 'Documenti e note',
   'home.documentsHint': 'i testi che accompagnano il gioco, da stampare o esportare',
-  'home.notesHint': 'appunti per te: non si stampano'
+  'home.notesHint': 'appunti per te: non si stampano',
+  'level.moreItems': 'Altre voci ({n})',
+  'level.moreItemsHint': 'Voci meno usate: sono anche nella ricerca',
+  'table.edit.moreGroups': 'Regole e bot…',
+  'editor.guidesOpen': 'Mostra abbondanza, area sicura, griglia e aggancio',
+  'editor.guidesClose': 'Nascondi questi comandi: le guide restano come sono',
+  'tool.moreHint': 'Altri livelli: griglia, valore, punto di aggancio',
+  'tool.lessHint': 'Nascondi griglia, valore e punto di aggancio (i livelli restano)',
+  'sidebar.allTemplates': 'Mostra tutti i template ({n})',
+  'sidebar.unusedOnly': 'Mostra solo i template non usati',
+  'sidebar.allTemplatesHint':
+    'I template dei componenti si aprono dalla loro scheda Template; qui li puoi elencare tutti',
+  'level.fewerItems': 'Meno voci',
+  'table.edit.lessGroups': 'Nascondi regole e bot che non usi'
 }
