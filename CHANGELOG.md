@@ -4,61 +4,67 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.18.0
 
 ### English
 
+This version gathers the 1.18.0 betas: a new interface for whoever opens Stella for the first time, with four areas, homes made of cards, guided paths and a new example, Marvels.
+
 #### New
 
-- **Guided paths.** Eight small real jobs, done one step at a time in your own project: what changes from card to card, your first component, a different image on each card, icons in the text, a test PDF, Tabletop Simulator, the rulebook with a card inside, a test game. They are in the Overview, under What do you want to do now?, and in the search. A bubble points at the button to use, the path opens the right screen and moves on by itself when you do what it asks; nothing is locked.
+- **Four areas.** The top bar has **Overview**, **Components**, **Documents** and **Playtest**. A project opens on the Overview: what to do next, warnings, and a row of small cards for each area. **Manage the project** is a large button at its top right.
+- **Homes made of cards instead of the sidebar.** Components, Documents and Playtest open on a home of their own, with large cards and a preview (the first cards of a component, the top of a document, the first lines of a note, a table at the start of a game). Cards are reordered by dragging, sorted by name or filtered; **⋯** or a right click opens their menu. The name with ▾ of the open component or document lists the others.
+- **Component = set + template.** A component opens with its name, kind, size and number of elements on top, and two tabs: the elements (Cards, Tokens…) and **Template**. **New component** creates the set and its template in one window. Every card has a **⋯** menu that says what it acts on; the whole-component tools are in **More ▾**; **Search cards** holds filter and order.
+- **Styles and variables** open in a panel over the left side, from the button next to the name; × , Esc or a click outside close it.
+- **Search a function** (⌘K / Ctrl+K): app functions, guide chapters and videos, with what to do when a function is not available yet.
+- **Guided paths.** Eight small real jobs, done one step at a time in your own project: what changes from card to card, your first component, a different image on each card, icons in the text, a test PDF, Tabletop Simulator, the rulebook with a card inside, a test game. They are in the Overview, under What do you want to do now?, and in the search.
+- **A new example: Marvels.** Explore the example offers Marvels, simple, included in Stella, and Marvels, complete, downloaded from the site the first time (about 12 MB).
+- **Pick a piece in an automation.** `pick @table set=Players "Who gets the ball?"` lets whoever presses the button tap one of the highlighted pieces; the chosen piece is `@this` for the following lines, such as `move @ball to=@this`.
 
-- **A new example: Marvels.** Explore the example now offers the game of the new videos in two versions: Marvels, simple, included in Stella (10 specimens, 3 patrons, the board, the tokens, a die and the rules), and Marvels, complete, downloaded from the site the first time (about 12 MB). It replaces the old example with characters, items and a market.
+#### Improved
 
-- **Keyboard.** The arrow keys, Home and End move through the items of the menus; after Esc the focus goes back to the button that opened a menu, a window, the search or More ▾, so you carry on from there.
-
-- **Pick a piece in an automation.** `pick @table set=Players "Who gets the ball?"` lets whoever presses the button (or starts the automation) tap one of the highlighted pieces; the chosen piece is `@this` for the following lines, such as `move @ball to=@this`. Esc cancels. Bots pick at random; online, the player who presses chooses on their own table. **Set up the table › Automations** has the new **Let the player pick a piece** line.
+- **Fewer things on screen at once.** Less used command groups (editor guides and tools, other items of the project menu, table rules and bots) sit closed behind a button and stay open until you close them. The property panels of a layer start closed, with the essential properties of the layer type on top; **Takes the value from: Field** replaces **Value on components: Column**.
+- **The project name opens the project menu**, with the shortcuts; a button next to it closes the project. Playtest commands are buttons in the Playtest area.
+- **Narrow windows, tablets and phones.** The top bar adapts to the width of the window (language choice included); touch gets taller buttons, long press menus, pinch and pan in the template editor; on a phone windows and the chosen card open full screen.
+- **Keyboard.** Arrows, Home and End move through menu items; after Esc the focus goes back to the button that opened a menu or a window.
 
 #### Fixed
 
-- The window of an icon, text or color opened from Styles and variables is no longer hidden behind the panel.
-- In the web version the fonts of a project in WOFF2 files named like Google Fonts downloads (eb-garamond-latin-400-normal.woff2) get their full family name, so texts no longer report them as missing.
-- `move` with a card or a pawn that has a `name=` now finds it where it is, even after it was moved, and `to=@<name>` puts the piece on top of that card or pawn where it is now. Before, a moved ball did not move at all, and a piece sent to a moved player went to where that player started.
-- A button next to the project name closes the project and goes back to the start screen; the project menu shows the shortcuts (Find and replace, Close project).
-- The language of the components can be chosen also when the top bar is compact (narrower windows).
-- In the card form the translated fields (effect@en) show the formatted text like the main field, with the variables in their language.
-- A layered icon used with parameters (medal:value=2) counts as used, and renaming it updates the layers that call it; in the icon editor the layers that are not parameters are fixed.
-- More space under the Cards / Template tabs and under the heading of the open property panels.
-- Typing `{` or `*` in a short card field no longer turns it into the formatted box while you write: the field keeps focus and the suggestions open.
-- The Styles and variables panel closes when you click outside it.
-- Export and Tabletop Simulator no longer list layered icons called with parameters (`medaglione:valore=3`) as missing images.
-- An empty document: a click on the page starts the first paragraph.
+- `move` with a named card or pawn finds it where it is now, and `to=@<name>` goes to where that piece is now.
+- Typing `{` in a short card field keeps the field and its suggestions open; translated fields (effect@en) are shown formatted, with the variables in their language.
+- Layered icons called with parameters count as used, follow renames, and are no longer reported as missing images when exporting; in the icon editor the layers that are not parameters are fixed.
+- An empty document can be written by clicking on the page; windows opened from Styles and variables are no longer hidden behind the panel; More ▾ closes when one of its items opens a window.
+- In the web version, project fonts in WOFF2 files named like Google Fonts downloads get their full family name.
 
 ### Italiano
 
+Questa versione raccoglie le beta della 1.18.0: un'interfaccia nuova per chi apre Stella la prima volta, con quattro aree, case a schede, percorsi guidati e un nuovo esempio, Meraviglie.
+
 #### Novità
 
-- **Percorsi guidati.** Otto piccoli lavori veri, fatti un passo alla volta nel tuo progetto: cosa cambia da una carta all'altra, il primo componente, un'immagine diversa per ogni carta, icone nel testo, un PDF di prova, Tabletop Simulator, il regolamento con una carta dentro, una partita di prova. Sono nella Panoramica, sotto Che cosa vuoi fare adesso?, e nella ricerca. Una nuvoletta indica il tasto da usare, il percorso apre la schermata giusta e va avanti da solo quando fai quello che chiede; niente è bloccato.
+- **Quattro aree.** La barra in alto ha **Panoramica**, **Componenti**, **Documenti** e **Playtest**. Il progetto si apre sulla Panoramica: che cosa fare adesso, gli avvisi e una riga di piccole schede per ogni area. **Gestisci il progetto** è un pulsante grande in alto a destra.
+- **Case a schede al posto della barra laterale.** Componenti, Documenti e Playtest si aprono su una casa loro, con schede grandi e un'anteprima (le prime carte di un componente, la cima di un documento, le prime righe di una nota, un tavolo all'inizio della partita). Le schede si riordinano trascinandole, si ordinano per nome o si filtrano; **⋯** o il tasto destro aprono il loro menu. Il nome con ▾ del componente o del documento aperto elenca gli altri.
+- **Componente = set + template.** Un componente si apre con nome, tipo, misura e numero di elementi in alto, e due schede: gli elementi (Carte, Segnalini…) e **Template**. **Nuovo componente** crea set e template in una finestra sola. Ogni carta ha un menu **⋯** che dice su che cosa agisce; gli strumenti di tutto il componente sono in **Altro ▾**; **Cerca carte** contiene filtro e ordine.
+- **Stili e variabili** si aprono in un pannello sopra il lato sinistro, dal pulsante accanto al nome; si chiude con ×, Esc o un clic fuori.
+- **Cerca una funzione** (⌘K / Ctrl+K): funzioni dell'app, capitoli della guida e video, con che cosa fare quando una funzione non è ancora disponibile.
+- **Percorsi guidati.** Otto piccoli lavori veri, fatti un passo alla volta nel tuo progetto: cosa cambia da una carta all'altra, il primo componente, un'immagine diversa per ogni carta, icone nel testo, un PDF di prova, Tabletop Simulator, il regolamento con una carta dentro, una partita di prova. Sono nella Panoramica, sotto Che cosa vuoi fare adesso?, e nella ricerca.
+- **Un esempio nuovo: Meraviglie.** Esplora l'esempio propone Meraviglie semplice, incluso in Stella, e Meraviglie completo, scaricato dal sito la prima volta (circa 12 MB).
+- **Scegliere un pezzo in un'automazione.** `pick @table set=Cestisti "A chi passi la palla?"` fa toccare a chi preme il pulsante uno dei pezzi evidenziati; il pezzo scelto è `@this` per le righe dopo, come `move @pallone to=@this`.
 
-- **Un esempio nuovo: Meraviglie.** Esplora l'esempio ora propone il gioco dei nuovi video in due versioni: Meraviglie semplice, incluso in Stella (10 reperti, 3 mecenati, il tabellone, i gettoni, un dado e il regolamento), e Meraviglie completo, scaricato dal sito la prima volta (circa 12 MB). Prende il posto del vecchio esempio con personaggi, oggetti e mercato.
+#### Migliorato
 
-- **Tastiera.** Le frecce, Home e Fine scorrono le voci dei menu; dopo Esc il fuoco torna al tasto che ha aperto un menu, una finestra, la ricerca o Altro ▾, e si continua da lì.
-
-- **Scegliere un pezzo in un'automazione.** `pick @table set=Cestisti "A chi passi la palla?"` fa toccare a chi preme il pulsante (o fa partire l'automazione) uno dei pezzi evidenziati; il pezzo scelto è `@this` per le righe dopo, come `move @pallone to=@this`. Esc annulla. I bot ne scelgono uno a caso; in rete sceglie chi preme, sul suo tavolo. **Prepara il tavolo › Automazioni** ha la nuova riga **Fai scegliere un pezzo**.
+- **Meno cose sullo schermo insieme.** I gruppi di comandi meno usati (guide e strumenti dell'editor, altre voci del menu del progetto, regole e bot del tavolo) stanno chiusi in un tasto e restano aperti finché non li richiudi. I pannelli delle proprietà di un livello partono chiusi, con in alto le proprietà essenziali del tipo di livello; **Prende il valore da: Campo** sostituisce **Valore sui componenti: Colonna**.
+- **Il nome del progetto apre il menu del progetto**, con le scorciatoie; un tasto accanto chiude il progetto. I comandi del playtest sono pulsanti nell'area Playtest.
+- **Finestre strette, tablet e telefoni.** La barra in alto si adatta alla larghezza della finestra (scelta della lingua compresa); al tocco pulsanti più alti, menu con la pressione lunga, pizzico e spostamento nell'editor del template; sul telefono finestre e carta scelta a tutto schermo.
+- **Tastiera.** Frecce, Home e Fine scorrono le voci dei menu; dopo Esc il fuoco torna al tasto che ha aperto un menu o una finestra.
 
 #### Corretto
 
-- La finestra di un'icona, un testo o un colore aperta da Stili e variabili non resta più nascosta dietro il pannello.
-- Nella versione web i font di un progetto in file WOFF2 con i nomi dei download di Google Fonts (eb-garamond-latin-400-normal.woff2) prendono il nome intero della famiglia, e i testi non li segnalano più come mancanti.
-- `move` con una carta o una pedina che ha `name=` ora la trova dove sta, anche dopo che è stata spostata, e `to=@<nome>` posa il pezzo sopra quella carta o pedina, dove sta adesso. Prima un pallone spostato non si muoveva affatto, e un pezzo mandato a un cestista spostato finiva dove il cestista era all'inizio.
-- Un tasto accanto al nome del progetto lo chiude e torna alla schermata d'ingresso; il menu del progetto mostra le scorciatoie (Cerca e sostituisci, Chiudi progetto).
-- La lingua dei componenti si sceglie anche quando la barra in alto è compatta (finestre più strette).
-- Nel modulo della carta i campi tradotti (effetto@en) mostrano il testo formattato come il campo principale, con le variabili nella loro lingua.
-- Un'icona composta usata con i parametri (medaglione:valore=2) risulta usata, e rinominarla aggiorna i livelli che la richiamano; nell'editor dell'icona i livelli che non sono parametri sono fissi.
-- Più spazio sotto le schede Carte / Template e sotto l'intestazione dei pannelli delle proprietà aperti.
-- Scrivendo `{` o `*` in un campo corto della carta il campo non diventa più il riquadro formattato mentre scrivi: resta il cursore e si aprono i suggerimenti.
-- Il pannello Stili e variabili si chiude con un clic fuori.
-- L'esportazione e Tabletop Simulator non segnalano più come immagini mancanti le icone composte richiamate con i parametri (`medaglione:valore=3`).
-- Documento vuoto: un clic sulla pagina comincia il primo paragrafo.
+- `move` con una carta o una pedina con nome la trova dove sta adesso, e `to=@<nome>` va dove quel pezzo sta adesso.
+- Scrivendo `{` in un campo corto della carta il campo e i suggerimenti restano aperti; i campi tradotti (effetto@en) si vedono formattati, con le variabili nella loro lingua.
+- Le icone composte richiamate con i parametri risultano usate, seguono le rinomine e non sono più segnalate come immagini mancanti all'esportazione; nell'editor dell'icona i livelli che non sono parametri sono fissi.
+- Un documento vuoto si scrive con un clic sulla pagina; le finestre aperte da Stili e variabili non restano più dietro il pannello; Altro ▾ si chiude quando una sua voce apre una finestra.
+- Nella versione web i font del progetto in file WOFF2 con i nomi dei download di Google Fonts prendono il nome intero della famiglia.
 
 ## 1.18.0-beta.4
 
