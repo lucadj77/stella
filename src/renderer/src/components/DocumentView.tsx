@@ -1287,7 +1287,14 @@ export default function DocumentView({
               className="document-preview"
               ref={preview}
               tabIndex={-1}
-              onClickCapture={onPageClick}
+              onClickCapture={(e) => {
+                // il documento vuoto: un clic sulla pagina comincia il primo paragrafo
+                if (!items.length && (e.target as HTMLElement).closest('.doc-page')) {
+                  pageInsert('paragraph')
+                  return
+                }
+                onPageClick(e)
+              }}
               onDoubleClick={(e) => {
                 const target = e.target as HTMLElement
                 if (target.closest('.page-overlay, .document-zoom, .page-edit')) return
@@ -1343,6 +1350,7 @@ export default function DocumentView({
                 scalable
                 localization={localization}
                 edit={pageEditRender}
+                emptyHint={t('documents.emptyClick')}
               />
               <PageOverlay
                 container={preview}

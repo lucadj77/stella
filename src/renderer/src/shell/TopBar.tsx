@@ -8,6 +8,7 @@ import { languageName } from '../i18n/languageName'
 import type { Area } from '../navigation/navigation'
 import {
   DocumentsIcon,
+  ExitIcon,
   HomeIcon,
   PanelIcon,
   SearchIcon,
@@ -56,6 +57,10 @@ interface Props {
   exportMenu: MenuItem[]
   /** Una registrazione su Tabletop Simulator è in corso */
   projectMenu: MenuEntry[]
+  /** Chiude il progetto e torna alla schermata d'ingresso */
+  onClose(): void
+  /** La scorciatoia per chiudere, come si scrive su questo sistema; vuota se non c'è */
+  closeKey: string
   onHelp(): void
   /** Apre la ricerca delle funzioni */
   onSearch(): void
@@ -86,6 +91,8 @@ export default function TopBar({
   onExport,
   exportMenu,
   projectMenu,
+  onClose,
+  closeKey,
   onHelp,
   onSearch,
   searchKey,
@@ -113,14 +120,24 @@ export default function TopBar({
           { label: t('app.export'), title: t('tip.export'), onClick: onExport }
         ]
       : []
-  // il nome del progetto apre il menu di tutto il progetto
+  // il nome del progetto apre il menu di tutto il progetto; accanto, il tasto per chiuderlo
   const nameMenu = (
-    <MoreMenu
-      className="project-name project-menu tour-project"
-      label={`${project.file.name} ▾`}
-      title={`${t('tip.projectMenu')} · ${project.folder}`}
-      groups={projectMenu}
-    />
+    <>
+      <button
+        className="tool project-close"
+        title={t('tip.closeProject') + (closeKey ? ` (${closeKey})` : '')}
+        aria-label={t('app.closeProjectLong')}
+        onClick={onClose}
+      >
+        <ExitIcon />
+      </button>
+      <MoreMenu
+        className="project-name project-menu tour-project"
+        label={`${project.file.name} ▾`}
+        title={`${t('tip.projectMenu')} · ${project.folder}`}
+        groups={projectMenu}
+      />
+    </>
   )
   const tabs = (
     <nav className="area-tabs tour-areas" aria-label={t('area.tabs')}>
@@ -194,6 +211,23 @@ export default function TopBar({
       {t('app.help')}
     </button>
   )
+  // la lingua in cui si vedono i componenti; nella barra compatta solo il codice (IT, EN)
+  const languageSelect = (short: boolean): ReactNode =>
+    languages.length > 0 && (
+      <select
+        className="card-language"
+        value={cardLanguage ?? languages[0]}
+        title={t('tip.cardLanguage')}
+        aria-label={t('app.cardLanguage')}
+        onChange={(e) => onCardLanguage(e.target.value === languages[0] ? null : e.target.value)}
+      >
+        {languages.map((l) => (
+          <option key={l} value={l}>
+            {short ? l.toUpperCase() : languageName(l, lang)}
+          </option>
+        ))}
+      </select>
+    )
   if (!full)
     return (
       <header className="toolbar" data-width={width}>
@@ -210,6 +244,7 @@ export default function TopBar({
             {width === 'wide' && history3}
           </span>
         )}
+        {languageSelect(true)}
         <span className="spacer" />
         <button
           className="tool search-icon tour-search"
@@ -248,21 +283,7 @@ export default function TopBar({
         {undo}
         {history3}
       </span>
-      {languages.length > 0 && (
-        <select
-          className="card-language"
-          value={cardLanguage ?? languages[0]}
-          title={t('tip.cardLanguage')}
-          aria-label={t('app.cardLanguage')}
-          onChange={(e) => onCardLanguage(e.target.value === languages[0] ? null : e.target.value)}
-        >
-          {languages.map((l) => (
-            <option key={l} value={l}>
-              {languageName(l, lang)}
-            </option>
-          ))}
-        </select>
-      )}
+      {languageSelect(false)}
       {loading && <span className="muted">{t('app.loading')}</span>}
       <span className="spacer" />
       <button

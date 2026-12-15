@@ -1,0 +1,440 @@
+{
+ "name": "tabellone",
+ "kind": "board",
+ "width": 420,
+ "height": 297,
+ "bleed": 3,
+ "safeMargin": 5,
+ "cornerRadius": 0,
+ "front": [
+  {
+   "type": "text",
+   "name": "nota dado",
+   "x": 131.0,
+   "y": 203,
+   "w": 218.0,
+   "h": 30,
+   "text": "**Dado della spedizione.** Il primo giocatore lo tira all’inizio del giro: i reperti della famiglia uscita costano 1 {fiorino} in meno. Con {lente} ognuno può scambiare una carta del mercato con la prima del mazzo.",
+   "font": "EB Garamond",
+   "size": 14,
+   "color": "#2B2118",
+   "valign": "middle",
+   "fit": "shrink",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "en": "**Expedition die.** The first player rolls it at the start of the round: specimens of the rolled family cost 1 {fiorino} less. On {lente} each player may swap a market card with the top card of the deck."
+   }
+  },
+  {
+   "type": "image",
+   "name": "bussola",
+   "x": 87.00000000000001,
+   "y": 199,
+   "w": 34,
+   "h": 34,
+   "src": "icons/compass",
+   "fit": "contain",
+   "tint": "#7A5718",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "disco dado",
+   "shape": "ellipse",
+   "x": 81.00000000000001,
+   "y": 193,
+   "w": 46,
+   "h": 46,
+   "fill": "radial-gradient(#FFF6DC, #EAD8AE)",
+   "stroke": {
+    "color": "oro",
+    "width": 0.8
+   },
+   "shadow": {
+    "color": "#3B2A1444",
+    "blur": 1.5,
+    "dx": 0,
+    "dy": 0.8
+   }
+  },
+  {
+   "type": "text",
+   "name": "etichette mercato",
+   "x": 75.0,
+   "y": 188,
+   "w": 270,
+   "h": 6,
+   "text": "Mercato · prendi un reperto e paga il suo prezzo · poi scopri la prima carta del mazzo",
+   "font": "EB Garamond",
+   "italic": true,
+   "size": 13,
+   "color": "#6B5A45",
+   "align": "center",
+   "valign": "middle",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "en": "Market · take a specimen and pay its price · then reveal the top card of the deck"
+   }
+  },
+  {
+   "type": "grid",
+   "name": "mercato",
+   "x": 75.0,
+   "y": 98,
+   "w": 270,
+   "h": 88,
+   "rows": 1,
+   "columns": 4,
+   "cellSize": {
+    "w": 63,
+    "h": 88
+   },
+   "gap": 6,
+   "radius": 3,
+   "fill": "#FFFFFF55",
+   "stroke": {
+    "color": "#9C7426",
+    "width": 0.5,
+    "dash": "dashed"
+   },
+   "groups": [
+    {
+     "type": "group",
+     "name": "posto",
+     "children": [
+      {
+       "type": "text",
+       "name": "posto numero",
+       "x": 75.0,
+       "y": 134,
+       "w": 63,
+       "h": 16,
+       "text": "=CELLNUMBER(\"up\"; \"rows\"; \"straight\"; \"all\"; 1)",
+       "font": "Cinzel",
+       "weight": 700,
+       "size": 30,
+       "color": "#B08D3C55",
+       "align": "center",
+       "valign": "middle",
+       "source": {
+        "kind": "formula",
+        "expr": "=CELLNUMBER(\"up\"; \"rows\"; \"straight\"; \"all\"; 1)"
+       }
+      }
+     ]
+    }
+   ],
+   "content": "posto"
+  },
+  {
+   "type": "text",
+   "name": "sottotitolo",
+   "x": 61.000000000000014,
+   "y": 80,
+   "w": 298.0,
+   "h": 9,
+   "text": "La mostra del gabinetto delle meraviglie",
+   "font": "Cormorant Garamond",
+   "weight": 600,
+   "size": 17,
+   "color": "#6B5A45",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 40,
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "en": "The exhibition of the cabinet of curiosities"
+   }
+  },
+  {
+   "type": "text",
+   "name": "titolo",
+   "x": 61.000000000000014,
+   "y": 60,
+   "w": 298.0,
+   "h": 22,
+   "text": "Meraviglie",
+   "font": "Cinzel",
+   "weight": 700,
+   "size": 46,
+   "color": "#24506B",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 80,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {
+    "en": "Marvels"
+   },
+   "stroke": {
+    "color": "#FBF3DA",
+    "width": 0.5
+   },
+   "shadow": {
+    "color": "#3B2A1455",
+    "blur": 0.8,
+    "dx": 0,
+    "dy": 0.6
+   }
+  },
+  {
+   "type": "grid",
+   "name": "percorso",
+   "x": 33.80000000000001,
+   "y": 26.700000000000003,
+   "w": 352.4,
+   "h": 243.6,
+   "rows": 9,
+   "columns": 13,
+   "cellSize": {
+    "w": 26,
+    "h": 26
+   },
+   "gap": 1.2,
+   "radius": 2,
+   "fill": "#F7EED8",
+   "stroke": {
+    "color": "#9C7426",
+    "width": 0.4
+   },
+   "groups": [
+    {
+     "type": "group",
+     "name": "casella",
+     "children": [
+      {
+       "type": "text",
+       "name": "punteggio",
+       "x": 33.80000000000001,
+       "y": 26.700000000000003,
+       "w": 26,
+       "h": 26,
+       "text": "0",
+       "font": "Cinzel",
+       "weight": 700,
+       "size": 15,
+       "color": "#4A3B28",
+       "align": "center",
+       "valign": "middle",
+       "source": {
+        "kind": "formula",
+        "expr": "=CELLNUMBER(\"up\"; \"rows\"; \"path\"; \"visible\"; 0)"
+       }
+      }
+     ]
+    }
+   ],
+   "content": "casella",
+   "cellRules": [
+    {
+     "when": "=AND({cell.row} > 1; {cell.row} < 9; {cell.column} > 1; {cell.column} < 13)",
+     "hidden": true
+    },
+    {
+     "when": "=MOD({punteggio}; 5) = 0",
+     "fill": "linear-gradient(160deg, #F6DC8E, #C99A3E)"
+    },
+    {
+     "when": "={punteggio} = 0",
+     "fill": "linear-gradient(160deg, #F6DC8E, #A57A27)"
+    }
+   ],
+   "snap": {
+    "tags": "",
+    "rotated": false,
+    "angle": null
+   }
+  },
+  {
+   "type": "image",
+   "name": "tavola di fondo",
+   "x": 61.000000000000014,
+   "y": 53.900000000000006,
+   "w": 298.0,
+   "h": 189.2,
+   "src": "tavole/haeckel-discomedusae",
+   "fit": "cover",
+   "opacity": 0.12,
+   "blend": "multiply",
+   "grayscale": true,
+   "fade": {
+    "kind": "radial",
+    "angle": 0,
+    "from": 1,
+    "to": 0,
+    "start": 0.3,
+    "end": 1
+   },
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "group",
+   "name": "cornice nw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "cornice punta nw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 4.576,
+     "y": 4.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "cornice tondo nw",
+     "shape": "ellipse",
+     "x": 4.8,
+     "y": 4.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "cornice ne",
+   "children": [
+    {
+     "type": "shape",
+     "name": "cornice punta ne",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 408.576,
+     "y": 4.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "cornice tondo ne",
+     "shape": "ellipse",
+     "x": 408.8,
+     "y": 4.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "cornice sw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "cornice punta sw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 4.576,
+     "y": 285.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "cornice tondo sw",
+     "shape": "ellipse",
+     "x": 4.8,
+     "y": 285.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "cornice se",
+   "children": [
+    {
+     "type": "shape",
+     "name": "cornice punta se",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 408.576,
+     "y": 285.576,
+     "w": 6.816,
+     "h": 6.816,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "cornice tondo se",
+     "shape": "ellipse",
+     "x": 408.8,
+     "y": 285.8,
+     "w": 6.4,
+     "h": 6.4,
+     "fill": "#E7D7B6"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "cornice sottile",
+   "shape": "rect",
+   "x": 10,
+   "y": 10,
+   "w": 400,
+   "h": 277,
+   "radius": 1,
+   "fill": null,
+   "stroke": {
+    "color": "oro",
+    "width": 0.3
+   }
+  },
+  {
+   "type": "shape",
+   "name": "cornice filetto",
+   "shape": "rect",
+   "x": 8,
+   "y": 8,
+   "w": 404,
+   "h": 281,
+   "radius": 1.6,
+   "fill": null,
+   "stroke": {
+    "color": "oro",
+    "width": 0.8
+   }
+  },
+  {
+   "type": "shape",
+   "name": "carta",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 426,
+   "h": 303,
+   "fill": "radial-gradient(#FCF6E6, #E6D6B4)",
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
+  }
+ ],
+ "back": []
+}

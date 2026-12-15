@@ -1,0 +1,127 @@
+{
+ "extends": "specimen",
+ "changes": {
+  "template": {
+   "labelField": "name"
+  },
+  "layers": {
+   "window": {
+    "visible": false
+   },
+   "vignette": {
+    "visible": false
+   },
+   "stars": {
+    "visible": false
+   },
+   "star plate": {
+    "visible": false
+   },
+   "price": {
+    "visible": false
+   },
+   "window shadow": {
+    "fill": "radial-gradient(#FFF8E6, #EADBB8)"
+   },
+   "effect": {
+    "size": 9,
+    "y": 70,
+    "h": 12
+   },
+   "label": {
+    "text": "Patron",
+    "texts": {
+     "it": "Mecenate"
+    },
+    "w": 40
+   },
+   "symbol": {
+    "source": {
+     "kind": "fixed"
+    },
+    "src": "icons/crown"
+   },
+   "subtitle": {}
+  },
+  "added": [
+   {
+    "side": "front",
+    "after": "gold frame",
+    "layer": {
+     "type": "image",
+     "name": "crest icon",
+     "x": 24,
+     "y": 24,
+     "w": 15,
+     "h": 15,
+     "src": "{icon}",
+     "fit": "contain",
+     "tint": "#F7EBCB",
+     "source": {
+      "kind": "formula",
+      "expr": "={icon}"
+     }
+    }
+   },
+   {
+    "side": "front",
+    "after": "crest icon",
+    "layer": {
+     "type": "shape",
+     "name": "shield",
+     "shape": "path",
+     "path": "M0 0 L1 0 L1 0.55 C1 0.8 0.75 0.93 0.5 1 C0.25 0.93 0 0.8 0 0.55 Z",
+     "x": 18,
+     "y": 18.5,
+     "w": 27,
+     "h": 31,
+     "fill": "{color}",
+     "stroke": {
+      "color": "gold",
+      "width": 0.8
+     },
+     "shadow": {
+      "color": "#3B2A1466",
+      "blur": 1.2,
+      "dx": 0,
+      "dy": 0.7
+     }
+    }
+   },
+   {
+    "side": "front",
+    "after": "shield",
+    "layer": {
+     "type": "image",
+     "name": "crown",
+     "x": 23.5,
+     "y": 13.3,
+     "w": 16,
+     "h": 7,
+     "src": "icons/crown",
+     "fit": "contain",
+     "tint": "#B08D3C",
+     "source": {
+      "kind": "fixed"
+     }
+    }
+   },
+   {
+    "side": "front",
+    "after": "crown",
+    "layer": {
+     "type": "shape",
+     "name": "rays",
+     "shape": "star",
+     "sides": 16,
+     "innerRatio": 0.2,
+     "x": 6.5,
+     "y": 8,
+     "w": 50,
+     "h": 50,
+     "fill": "radial-gradient(#B08D3C33, #B08D3C00 70%)"
+    }
+   }
+  ]
+ }
+}

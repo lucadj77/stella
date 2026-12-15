@@ -8,6 +8,7 @@ import {
   resolveAsset
 } from '../../../shared/model/assets'
 import { assetUrl } from '../render/assets'
+import { imageVariable } from '../../../shared/model/variables'
 import { isGenericFont, markupFonts } from '../../../shared/model/fonts'
 import { cardFingerprints } from '../../../shared/model/compare'
 import { buildSets } from '../../../shared/exportJob'
@@ -195,6 +196,10 @@ async function missingImages(
       )
     return reachable.get(url)!
   }
+  // un'icona composta richiamata con i parametri (medaglione:valore=3) non è un file
+  const layered = (src: string): boolean =>
+    !!imageVariable(src.trim().replace(/^\{/, '').split(':')[0], project.file.variables ?? {})
+      ?.layers
   for (const set of sets)
     for (const c of set.cards) {
       const layers = walkLayers(sides.flatMap((side) => c.template[side]))
@@ -206,6 +211,7 @@ async function missingImages(
               l.visible &&
               l.missing !== 'hide' &&
               l.src.trim() !== '' &&
+              !layered(l.src) &&
               !resolveAsset(l.src, project.assets).ok
           )
           .map((l) => (l.type === 'image' ? l.src.trim() : ''))

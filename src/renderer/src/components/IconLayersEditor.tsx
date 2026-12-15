@@ -28,7 +28,7 @@ export default function IconLayersEditor({
 }): React.JSX.Element {
   const { t } = useI18n()
   // i livelli si leggono una volta: l'editor li riconosce dagli id, che restano gli stessi
-  const [tpl, setTpl] = useState<Template>(() => iconTemplate(name || 'icon', icon))
+  const [tpl, setTpl] = useState<Template>(() => iconTemplate(name || 'icon', icon, params))
   const past = useRef<Template[]>([])
   const future = useRef<Template[]>([])
   // il set cambia solo con i parametri e i valori di prova: la tela non si ridisegna a ogni livello

@@ -1,0 +1,79 @@
+{
+ "name": "faccia",
+ "kind": "die",
+ "die": "d6",
+ "width": 16,
+ "height": 16,
+ "bleed": 1,
+ "safeMargin": 1,
+ "cornerRadius": 0,
+ "labelField": "famiglia",
+ "front": [
+  {
+   "type": "value",
+   "name": "famiglia",
+   "value": "Mare"
+  },
+  {
+   "type": "value",
+   "name": "colore",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({famiglia}=\"Mare\"; \"#24506B\"; IF({famiglia}=\"Fossili\"; \"#6E4B2A\"; IF({famiglia}=\"Volatili\"; \"#7A2E3A\"; IF({famiglia}=\"Terra\"; \"#5A3D63\"; IF({famiglia}=\"Flora\"; \"#2F5E3A\"; \"#3A3226\")))))"
+   }
+  },
+  {
+   "type": "value",
+   "name": "icona",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({famiglia}=\"Mare\"; \"icons/jellyfish\"; IF({famiglia}=\"Fossili\"; \"icons/ammonite-fossil\"; IF({famiglia}=\"Volatili\"; \"icons/hummingbird\"; IF({famiglia}=\"Terra\"; \"icons/frog\"; IF({famiglia}=\"Flora\"; \"icons/fern\"; IF({famiglia}=\"Lente\"; \"icons/magnifying-glass\"; IF({famiglia}=\"Sigillo\"; \"icons/wax-seal\"; IF({famiglia}=\"Fiorino\"; \"icons/two-coins\"; \"icons/crown\"))))))))"
+   }
+  },
+  {
+   "type": "image",
+   "name": "simbolo",
+   "x": 3,
+   "y": 3,
+   "w": 10,
+   "h": 10,
+   "src": "{icona}",
+   "fit": "contain",
+   "tint": "#FFF6DC",
+   "source": {
+    "kind": "formula",
+    "expr": "={icona}"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "riquadro",
+   "shape": "rect",
+   "x": 1.2,
+   "y": 1.2,
+   "w": 13.6,
+   "h": 13.6,
+   "radius": 2.2,
+   "fill": "{colore}",
+   "stroke": {
+    "color": "oro",
+    "width": 0.35
+   }
+  },
+  {
+   "type": "shape",
+   "name": "carta",
+   "shape": "rect",
+   "x": -1,
+   "y": -1,
+   "w": 18,
+   "h": 18,
+   "fill": "radial-gradient(#FCF6E6, #E6D6B4)",
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
+  }
+ ],
+ "back": []
+}

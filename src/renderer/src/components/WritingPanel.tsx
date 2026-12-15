@@ -1,3 +1,4 @@
+import { splitLanguage } from '../../../shared/model/language'
 import {
   useCallback,
   useContext,
@@ -72,6 +73,8 @@ interface Props {
   onClose?(): void
   /** I campi sono i parametri di una variabile di testo: «+ Parametro» al posto di «+ Campo» */
   params?: boolean
+  /** Lingua del campo (effetto@en): le variabili si mostrano in quella lingua */
+  language?: string
 }
 
 /** Il gettone aperto con un clic */
@@ -89,7 +92,8 @@ export default function WritingPanel({
   placeholder,
   onChange,
   onClose,
-  params
+  params,
+  language
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const variables = useContext(VariablesContext)
@@ -146,7 +150,7 @@ export default function WritingPanel({
       editor.current?.atom(p.result)
     }
   })
-  const atomHtml = useAtomHtml(fields)
+  const atomHtml = useAtomHtml(fields, language)
   const spanLook = useSpanLook()
 
   const byType = (type: Variables[string]['type']): string[] =>
@@ -674,7 +678,7 @@ export function WriteField({
   onOpen(): void
 }): React.JSX.Element {
   const { t } = useI18n()
-  const atomHtml = useAtomHtml(fields)
+  const atomHtml = useAtomHtml(fields, splitLanguage(column).language ?? undefined)
   const spanLook = useSpanLook()
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {

@@ -14,12 +14,13 @@ import {
   type TriggerKind
 } from './tableAuto'
 
-export type LineKind = 'on' | 'ask' | 'if' | 'else' | AutoStep['verb']
+export type LineKind = 'on' | 'ask' | 'pick' | 'if' | 'else' | AutoStep['verb']
 
 /** I tipi di riga, nell'ordine dei menu */
 export const LINE_KINDS: LineKind[] = [
   'on',
   'ask',
+  'pick',
   'if',
   'else',
   'refill',
@@ -112,6 +113,13 @@ export function lineForm(line: string): LineForm | null {
       ...(a.on[0].filters ? { filters: filterText(a.on[0].filters) } : {})
     }
   if (a.ask) return { kind: 'ask' }
+  if (a.pick)
+    return {
+      kind: 'pick',
+      ref: a.pick.ref,
+      ...(a.pick.filters ? { filters: filterText(a.pick.filters) } : {}),
+      ...(a.pick.prompt ? { name: a.pick.prompt } : {})
+    }
   const alt = a.alts?.[0]
   if (alt && !alt.conds.length) return { kind: 'else' }
   const conds = alt ? alt.conds : a.conds
@@ -188,6 +196,11 @@ export function formLine(f: LineForm): string {
       break
     case 'ask':
       parts.push('ask')
+      break
+    case 'pick':
+      parts.push('pick', at(f.ref) || '@table')
+      if (f.filters) parts.push(f.filters)
+      if (f.name) parts.push(q(f.name))
       break
     case 'else':
       parts.push('else')

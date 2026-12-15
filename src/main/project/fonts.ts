@@ -208,12 +208,27 @@ const WEIGHT_WORDS: [RegExp, number][] = [
 ]
 
 /**
- * Famiglia, peso e stile dal percorso, per i file che non si leggono: la cartella sotto fonts/
- * è la famiglia (fonts/Open Sans/OpenSans-Bold.ttf), altrimenti la parte del nome prima di "-".
+ * Famiglia, peso e stile dal percorso, per i file che non si leggono (i WOFF2 nella versione web):
+ * la cartella sotto fonts/ è la famiglia (fonts/Open Sans/OpenSans-Bold.ttf), i nomi di Fontsource
+ * (eb-garamond-latin-400-normal) la danno per intero, altrimenti è la parte del nome prima di "-".
  */
 export function infoFromPath(path: string): FontInfo {
   const parts = path.split('/')
   const file = parts[parts.length - 1].replace(/\.[^.]+$/, '')
+  // i file di Fontsource (Google Fonts): eb-garamond-latin-400-italic
+  const fs =
+    /^([a-z0-9]+(?:-[a-z0-9]+)*?)-(?:latin|latin-ext|cyrillic|cyrillic-ext|greek|greek-ext|vietnamese)-([1-9]00)-(normal|italic)$/.exec(
+      file
+    )
+  if (parts.length <= 2 && fs)
+    return {
+      family: fs[1]
+        .split('-')
+        .map((w) => w[0].toUpperCase() + w.slice(1))
+        .join(' '),
+      weight: fs[2],
+      style: fs[3] === 'italic' ? 'italic' : 'normal'
+    }
   const dash = file.indexOf('-')
   const family =
     parts.length > 2 ? parts[1] : (dash > 0 ? file.slice(0, dash) : file).replace(/_/g, ' ')

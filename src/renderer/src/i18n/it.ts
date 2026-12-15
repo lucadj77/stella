@@ -2715,7 +2715,7 @@ export const it: Record<MessageKey, string> = {
   'welcome.scratchText': 'Un progetto vuoto: Stella ti indica ogni volta il passo successivo.',
   'welcome.example': "Esplora l'esempio",
   'welcome.exampleText':
-    'Un piccolo gioco con personaggi, oggetti e un mercato, da guardare e modificare. È il progetto della guida e dei video.',
+    'Meraviglie, un piccolo gioco sulle camere delle meraviglie, da guardare e modificare. È il progetto dei video, in versione semplice o completa.',
   'welcome.step1': 'Disegna un template.',
   'welcome.step1Text': 'La disposizione di un componente: testi, immagini e forme, fronte e retro.',
   'welcome.step2': 'Compila un set.',
@@ -2804,7 +2804,7 @@ export const it: Record<MessageKey, string> = {
   'nandeck.note.htmlTags': 'Tag HTML non convertiti: {tags}',
   'start.example': 'Apri il progetto di esempio',
   'tip.example':
-    'Il progetto della guida e dei video, copiato in Documenti/Stella/Esempio la prima volta',
+    'Meraviglie, il progetto dei video: la versione semplice è in Stella, quella completa si scarica dal sito. Tutte e due si copiano in Documenti/Stella la prima volta',
   'start.recent': 'Progetti recenti',
   'start.missing': 'Cartella non trovata',
   'start.remove': "Togli dall'elenco (la cartella non viene cancellata)",
@@ -5243,6 +5243,8 @@ export const it: Record<MessageKey, string> = {
     "L'automazione sta per fare le sue mosse sul tavolo. Puoi annullarle con ⌘Z / Ctrl+Z.",
   'table.auto.askOk': 'Esegui',
   'table.button.nothing': '“{name}”: niente da fare adesso.',
+  'table.pick.prompt': '“{name}”: scegli un pezzo',
+  'table.pick.hint': 'Tocca uno dei pezzi evidenziati. Esc annulla.',
   'table.button.noAuto': 'Non c’è un’automazione che si chiama “{name}”.',
   'table.button.notYours': 'Questo pulsante lo può premere solo {who}.',
   'table.button.notNow': 'Questo pulsante funziona solo durante “{when}”.',
@@ -5978,6 +5980,8 @@ export const it: Record<MessageKey, string> = {
   'table.flow.subject.counter': 'contatore',
   'table.flow.line.on': 'Quando…',
   'table.flow.line.ask': 'Chiedi conferma',
+  'table.flow.line.pick': 'Fai scegliere un pezzo',
+  'table.flow.pickHint': 'Domanda (facoltativa)',
   'table.flow.line.if': 'Se…',
   'table.flow.line.else': 'Altrimenti',
   'table.flow.elseIf': 'altrimenti',
@@ -6590,5 +6594,172 @@ export const it: Record<MessageKey, string> = {
   'documents.switchHint': 'Passa a un altro documento o a una nota',
   'documents.all': 'Tutti i documenti',
   'styles.drawer': 'Stili e variabili',
-  'styles.drawerHint': 'Stili, icone e testi del progetto: inseriscili mentre lavori'
+  'styles.drawerHint': 'Stili, icone e testi del progetto: inseriscili mentre lavori',
+  'path.list': 'Percorsi guidati',
+  'path.where': 'Percorso guidato',
+  'path.quit': 'Lascia il percorso',
+  'path.close': 'Chiudi',
+  'path.doneTitle': 'Fatto!',
+  'path.wait': 'Il percorso va avanti da solo quando l’hai fatto.',
+  'path.fields.title': 'Cosa cambia da una carta all’altra',
+  'path.fields.hint': 'Aggiungi un campo e collegalo al template',
+  'path.fields.done':
+    'Ora ogni carta mostra il suo valore in quel livello. Cambialo nel modulo e la carta lo segue.',
+  'path.fields.more.title': 'Apri Altro',
+  'path.fields.more.text':
+    'Quello che cambia da una carta all’altra (nome, costo, testo) è un campo. I campi si aggiungono da Altro ▾.',
+  'path.fields.add.title': 'Aggiungi un campo',
+  'path.fields.add.text': 'Fai clic su Aggiungi campo.',
+  'path.fields.name.title': 'Dagli un nome',
+  'path.fields.name.text':
+    'Scrivi un nome breve in Altra colonna, per esempio costo, e premi Aggiungi. Testi, numeri e colori funzionano allo stesso modo.',
+  'path.fields.fill.title': 'Riempilo',
+  'path.fields.fill.text':
+    'Scegli una carta e scrivi il suo valore nel campo nuovo del modulo. Fallo per due o tre carte, con valori diversi.',
+  'path.fields.template.title': 'Apri il template',
+  'path.fields.template.text': 'Il template disegna tutte le carte. Aprilo dalla scheda Template.',
+  'path.fields.layer.title': 'Scegli il livello',
+  'path.fields.layer.text':
+    'Fai clic sul livello che deve mostrare il campo, per esempio il testo nell’angolo. Se non c’è ancora, aggiungi un testo con i pulsanti sopra la carta.',
+  'path.fields.source.title': 'Collegalo al campo',
+  'path.fields.source.text':
+    'In Prende il valore da scegli Campo e poi il campo che hai creato. La carta nell’anteprima cambia subito.',
+  'path.fields.see.title': 'Guarda le carte',
+  'path.fields.see.text': 'Torna alle carte: ognuna mostra il suo valore.',
+  'path.first.title': 'Il primo componente',
+  'path.first.hint': 'Carte, tessere o segnalini: da zero alle prime carte',
+  'path.first.done':
+    'Hai un componente con le sue carte e il suo template. Per decidere cosa cambia da una carta all’altra, prova il percorso Cosa cambia da una carta all’altra.',
+  'path.first.new.title': 'Nuovo componente',
+  'path.first.new.text': 'Fai clic su Nuovo componente.',
+  'path.first.dialog.title': 'Scegli che cos’è',
+  'path.first.dialog.text':
+    'Dagli un nome, scegli il tipo (carte, tessere, segnalini…) e la misura, poi crealo. Si apre il suo template.',
+  'path.first.cards.title': 'Ora le carte',
+  'path.first.cards.text':
+    'Il template è pronto. Passa alla scheda Carte per creare le carte che lo usano.',
+  'path.first.card.title': 'Aggiungi una carta',
+  'path.first.card.text': 'Ogni clic aggiunge una carta. Aggiungine due o tre.',
+  'path.first.fill.title': 'Scrivi nel modulo',
+  'path.first.fill.text':
+    'Scegli una carta e riempi qui i suoi campi. La carta cambia mentre scrivi.',
+  'path.first.tools.title': 'Disegna',
+  'path.first.tools.text':
+    'Con questi pulsanti aggiungi testi, immagini e forme. Trascinali sulla carta e cambiali nel pannello di lato.',
+  'path.images.title': 'Un’immagine diversa per ogni carta',
+  'path.images.hint': 'Un campo immagine e le immagini del progetto',
+  'path.images.done': 'Ora ogni carta mostra l’immagine scelta nel suo campo.',
+  'path.images.folder.title': 'Le immagini del progetto',
+  'path.images.folder.text':
+    'Le tue immagini stanno qui: aggiungile trascinandole, o mettile nella cartella images del progetto. Poi fai clic su Avanti.',
+  'path.images.more.title': 'Apri Altro',
+  'path.images.more.text':
+    'L’immagine cambia da una carta all’altra, quindi è un campo. I campi si aggiungono da Altro ▾.',
+  'path.images.add.title': 'Aggiungi un campo',
+  'path.images.add.text': 'Fai clic su Aggiungi campo.',
+  'path.images.name.title': 'Un campo immagine',
+  'path.images.name.text':
+    'Scrivi un nome in Altra colonna, per esempio ritratto, e premi Aggiungi. Il campo conterrà il nome dell’immagine di ogni carta.',
+  'path.images.pick.title': 'Scegli le immagini',
+  'path.images.pick.text':
+    'Scegli una carta e prendi la sua immagine con il pulsante accanto al campo nuovo. Fallo per qualche carta.',
+  'path.images.template.title': 'Apri il template',
+  'path.images.template.text': 'Ora il template deve mostrare l’immagine. Apri la scheda Template.',
+  'path.images.layer.title': 'Un livello immagine',
+  'path.images.layer.text':
+    'Aggiungi un’immagine con questi pulsanti, o fai clic sul livello immagine che c’è già sulla carta.',
+  'path.images.source.title': 'Collegalo al campo',
+  'path.images.source.text':
+    'In Prende il valore da scegli Campo e poi il campo immagine. Ogni carta mostra la sua immagine.',
+  'path.icons.title': 'Icone nel testo',
+  'path.icons.hint': 'Crea un’icona e scrivila in una carta con {nome}',
+  'path.icons.done':
+    'Dovunque scrivi il nome fra graffe compare l’icona, in tutte le carte e i documenti.',
+  'path.icons.open.title': 'Stili e variabili',
+  'path.icons.open.text': 'Le icone stanno nel pannello Stili e variabili. Aprilo.',
+  'path.icons.tab.title': 'Icone e testi',
+  'path.icons.tab.text': 'Scegli la scheda Icone e testi, poi fai clic su Avanti.',
+  'path.icons.add.title': 'Una nuova icona',
+  'path.icons.add.text': 'Fai clic su + per crearla.',
+  'path.icons.kind.title': 'Nome e immagine',
+  'path.icons.kind.text':
+    'Scegli il tipo di icona, dalle un nome breve, per esempio moneta, e un’immagine dai tuoi file o dal catalogo. Poi salva.',
+  'path.icons.use.title': 'Scrivila in una carta',
+  'path.icons.use.text':
+    'In un campo di testo del modulo scrivi il nome fra graffe, per esempio Paga 2 {moneta}. L’icona compare nella carta.',
+  'path.pdf.title': 'Stampare un PDF di prova',
+  'path.pdf.hint': 'Formato, fronte e retro, segni di taglio',
+  'path.pdf.done':
+    'Il PDF è pronto da stampare. Stampalo al 100% (dimensioni reali), non adattato alla pagina.',
+  'path.pdf.open.title': 'Esporta',
+  'path.pdf.open.text': 'Tutto quello che esce da Stella passa da Esporta. Fai clic.',
+  'path.pdf.goal.title': 'Stampare a casa',
+  'path.pdf.goal.text': 'Scegli Stampare a casa: un PDF per la tua stampante.',
+  'path.pdf.options.title': 'Le opzioni',
+  'path.pdf.options.text':
+    'Scegli i componenti, il formato della pagina, i retri (nella pagina dopo o accanto) e i segni di taglio. L’anteprima di lato mostra la pagina.',
+  'path.pdf.run.title': 'Crea il PDF',
+  'path.pdf.run.text': 'Fai clic su Esporta e scegli dove salvarlo. Poi fai clic su Avanti.',
+  'path.tts.title': 'Esportare per Tabletop Simulator',
+  'path.tts.hint': 'Mazzi e segnalini pronti da caricare nel gioco',
+  'path.tts.done':
+    'In Tabletop Simulator apri Oggetti › Oggetti salvati: i tuoi componenti sono lì.',
+  'path.tts.open.title': 'Esporta',
+  'path.tts.open.text': 'Fai clic su Esporta.',
+  'path.tts.goal.title': 'Tabletop Simulator',
+  'path.tts.goal.text': 'Scegli Tabletop Simulator.',
+  'path.tts.options.title': 'Le opzioni',
+  'path.tts.options.text':
+    'Scegli i componenti e come diventa ognuno (mazzo, segnalino, tessera). La cartella è Saved Objects del gioco, già proposta.',
+  'path.tts.run.title': 'Esporta',
+  'path.tts.run.text': 'Fai clic su Esporta, poi su Avanti.',
+  'path.rules.title': 'Il regolamento con una carta dentro',
+  'path.rules.hint': 'Un documento con un componente inserito nel testo',
+  'path.rules.done':
+    'La carta nel documento segue il progetto: cambiala e cambia anche il regolamento. Esportalo in PDF da Esporta documento.',
+  'path.rules.new.title': 'Nuovo documento',
+  'path.rules.new.text': 'Fai clic su Nuovo documento.',
+  'path.rules.write.title': 'Scrivi',
+  'path.rules.write.text':
+    'Fai clic sulla pagina e scrivi come in un programma di scrittura; + Aggiungi mette un titolo o un altro paragrafo. Poi fai clic su Avanti.',
+  'path.rules.add.title': 'Aggiungi',
+  'path.rules.add.text': 'Fai clic su Aggiungi: inserisce un blocco sotto quello scelto.',
+  'path.rules.component.title': 'Un componente',
+  'path.rules.component.text': 'Scegli Inserisci componente.',
+  'path.rules.pick.title': 'Quale carta',
+  'path.rules.pick.text':
+    'Scegli il componente e la carta, fronte o retro, e la misura. Poi inseriscila.',
+  'path.rules.see.title': 'Sulla pagina',
+  'path.rules.see.text': 'La carta è nel documento, disegnata dal progetto.',
+  'path.play.title': 'Una partita di prova',
+  'path.play.hint': 'Prepara il tavolo e gioca, da solo o con altri',
+  'path.play.done':
+    'Alla fine, Fine partita dà il riassunto della partita, che resta nell’area Playtest.',
+  'path.play.new.title': 'Nuovo tavolo di gioco',
+  'path.play.new.text': 'Fai clic su Nuovo tavolo di gioco.',
+  'path.play.prepare.title': 'Prepara il tavolo',
+  'path.play.prepare.text': 'Il tavolo è vuoto: fai clic su Prepara il tavolo.',
+  'path.play.add.title': 'Aggiungi i componenti',
+  'path.play.add.text':
+    'Da Aggiungi ▾ scegli un mazzo, una carta, una riserva di segnalini o un’area per ogni giocatore. Poi fai clic su Avanti.',
+  'path.play.place.title': 'Mettili al loro posto',
+  'path.play.place.text':
+    'Trascina gli elementi dove stanno all’inizio della partita. Tutto si salva da solo.',
+  'path.play.play.title': 'Torna a giocare',
+  'path.play.play.text':
+    'Fai clic su Torna a giocare: la partita parte con il tavolo come l’hai preparato.',
+  'path.play.move.title': 'Gioca',
+  'path.play.move.text':
+    'Trascina le carte, doppio clic per girarle, tasto destro per le altre mosse. Partita › Gioca in rete invita altri.',
+  'example.title': "Esplora l'esempio",
+  'example.simple': 'Meraviglie semplice',
+  'example.simpleText':
+    'Incluso in Stella, si apre subito: 10 reperti, 3 mecenati, il tabellone, i gettoni, un dado e il regolamento.',
+  'example.full': 'Meraviglie completo',
+  'example.fullText':
+    'Il gioco intero dei video, con tutti i componenti, i tavoli e il regolamento. Si scarica dal sito di Stella la prima volta (circa 12 MB), poi si apre come ogni progetto.',
+  'example.downloading': "Scarico l'esempio completo…",
+  'example.downloadFailed':
+    "Non sono riuscito a scaricare l'esempio completo. Controlla la connessione e riprova, oppure apri quello semplice.",
+  'documents.emptyClick': 'Il documento è vuoto: fai clic qui per cominciare a scrivere.'
 }

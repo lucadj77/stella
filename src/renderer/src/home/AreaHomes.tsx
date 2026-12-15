@@ -7,6 +7,8 @@ import { orderNames, type OrderKind } from '../../../shared/model/order'
 import { toUnit, type LengthUnit } from '../../../shared/model/units'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import type { MenuItem } from '../components/Menu'
+import { GUIDED_PATHS, type PathId } from '../components/guidedPaths'
+import type { MessageKey } from '../i18n/en'
 import { useI18n } from '../i18n/context'
 import { kindWords } from '../i18n/kinds'
 import { useCards } from '../manage/cards'
@@ -25,14 +27,17 @@ import { HomeList, type HomeItem } from './HomeList'
 function NewTile({
   title,
   hint,
+  path,
   onClick
 }: {
   title: string
   hint?: string
+  /** Il nome per i percorsi guidati */
+  path?: string
   onClick(): void
 }): React.JSX.Element {
   return (
-    <button className="home-tile home-new" onClick={onClick}>
+    <button className="home-tile home-new" data-path={path} onClick={onClick}>
       <span className="home-new-plus" aria-hidden="true">
         +
       </span>
@@ -47,11 +52,13 @@ function Empty({
   title,
   hint,
   action,
+  path,
   onClick
 }: {
   title: string
   hint: string
   action: string
+  path?: string
   onClick(): void
 }): React.JSX.Element {
   return (
@@ -60,7 +67,9 @@ function Empty({
         <div className="home-tile-title">{title}</div>
         <div className="home-tile-detail">{hint}</div>
       </div>
-      <button onClick={onClick}>{action}</button>
+      <button data-path={path} onClick={onClick}>
+        {action}
+      </button>
     </div>
   )
 }
@@ -70,11 +79,13 @@ const NEXT_KEY = 'home.next.closed'
 /** «Che cosa vuoi fare adesso?»: quattro strade, in un riquadro che si chiude e resta chiuso */
 function Next({
   started,
-  actions
+  actions,
+  onPath
 }: {
   /** Il progetto ha già dei componenti: il riquadro parte chiuso */
   started: boolean
   actions: [title: string, hint: string, run: () => void][]
+  onPath(id: PathId): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const [open, setOpen] = useState(() => {
@@ -111,6 +122,24 @@ function Next({
           ))}
         </div>
       )}
+      {open && (
+        <>
+          <h3 className="home-paths-head">{t('path.list')}</h3>
+          <div className="home-next-list home-paths">
+            {GUIDED_PATHS.map((p) => (
+              <button key={p.id} className="home-next-item home-path" onClick={() => onPath(p.id)}>
+                <span className="home-tile-title">
+                  <span className="home-path-icon" aria-hidden>
+                    ▶
+                  </span>{' '}
+                  {t(`path.${p.id}.title` as MessageKey)}
+                </span>
+                <span className="home-tile-detail">{t(`path.${p.id}.hint` as MessageKey)}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   )
 }
@@ -134,6 +163,8 @@ export interface HomeActions {
   manage(): void
   images(): void
   exportAll(): void
+  /** Fa partire un percorso guidato */
+  startPath(id: PathId): void
   goArea(area: Area): void
   /** Apre il pannello «Stili e variabili» */
   styles(): void
@@ -256,6 +287,7 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
           <NewTile
             title={t('home.newComponent')}
             hint={t('home.newComponentHint')}
+            path="new-component"
             onClick={actions.newSet}
           />
         }
@@ -273,6 +305,7 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
         </button>
         <button
           className="home-more-toggle"
+          data-path="images"
           title={t('sidebar.imagesHint')}
           onClick={actions.images}
         >
@@ -341,12 +374,19 @@ function DocumentList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Elem
       }))}
       onMove={move}
       onMenu={actions.menu}
-      newTile={<NewTile title={t('sidebar.newDocument')} onClick={actions.newDocument} />}
+      newTile={
+        <NewTile
+          title={t('sidebar.newDocument')}
+          path="new-document"
+          onClick={actions.newDocument}
+        />
+      }
       empty={
         <Empty
           title={t('home.noDocuments')}
           hint={t('home.noDocumentsHint')}
           action={`+ ${t('sidebar.newDocument')}`}
+          path="new-document"
           onClick={actions.newDocument}
         />
       }
@@ -375,12 +415,13 @@ function TableList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Element
       }))}
       onMove={move}
       onMenu={actions.menu}
-      newTile={<NewTile title={t('tables.new')} onClick={actions.newTable} />}
+      newTile={<NewTile title={t('tables.new')} path="new-table" onClick={actions.newTable} />}
       empty={
         <Empty
           title={t('home.noTables')}
           hint={t('home.noTablesHint')}
           action={`+ ${t('tables.new')}`}
+          path="new-table"
           onClick={actions.newTable}
         />
       }
@@ -413,7 +454,14 @@ function SummaryRow({
       </h2>
       <div className="home-row-items">
         {items.slice(0, MAX).map((x) => (
-          <button key={x.key} className="home-chip" onClick={x.open} title={x.title}>
+          <button
+            key={x.key}
+            className="home-chip"
+            onClick={x.open}
+            title={x.title}
+            // la miniatura ha dentro i testi della carta: il nome per chi legge con la sintesi vocale
+            aria-label={x.detail ? `${x.title}, ${x.detail}` : x.title}
+          >
             {x.thumb}
             <span className="home-chip-title">{x.title}</span>
             {x.detail && <span className="home-tile-detail">{x.detail}</span>}
@@ -466,6 +514,7 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
       </div>
       <Next
         started={started}
+        onPath={actions.startPath}
         actions={[
           [t('home.next.component'), t('home.next.componentHint'), actions.newSet],
           [t('home.next.document'), t('home.next.documentHint'), actions.newDocument],

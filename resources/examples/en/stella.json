@@ -1,71 +1,235 @@
 {
-  "formatVersion": 1,
-  "name": "Example",
-  "dataFile": "data/cards.xlsx",
-  "sets": [
-    {
-      "name": "Characters",
-      "template": "character"
-    },
-    {
-      "name": "Items",
-      "template": "item"
-    },
-    {
-      "name": "Market",
-      "template": "market"
-    }
-  ],
-  "styles": {
-    "keyword": "weight=800 color=#7A3FA0 smallcaps",
-    "flavor": "italic size=90% color=#6B6255 center"
+ "formatVersion": 1,
+ "name": "Marvels simple",
+ "names": {},
+ "author": "Luca Di Gialleonardo",
+ "version": "1.0",
+ "dataFile": "data/cards.xlsx",
+ "languages": [
+  "en",
+  "it"
+ ],
+ "numberFormat": "en",
+ "sets": [
+  {
+   "name": "Specimens",
+   "template": "specimen",
+   "names": {
+    "it": "Reperti"
+   }
   },
-  "variables": {
-    "sword": {
-      "type": "image",
-      "src": "sword",
-      "tint": "ruby"
-    },
-    "shield": {
-      "type": "image",
-      "src": "shield",
-      "tint": "#2F5DA8",
-      "scale": 1.2
-    },
-    "wood": {
-      "type": "image",
-      "src": "wood",
-      "tint": "#8A5A2B",
-      "scale": 1.2
-    },
-    "stone": {
-      "type": "image",
-      "src": "stone",
-      "tint": "#6E6A64",
-      "scale": 1.2
-    },
-    "wheat": {
-      "type": "image",
-      "src": "wheat",
-      "tint": "#C49A1E",
-      "scale": 1.2
-    },
-    "coin": {
-      "type": "image",
-      "src": "coin",
-      "tint": "#B07A1E"
-    },
-    "ruby": {
-      "type": "color",
-      "color": "#A33A2A"
-    },
-    "hand": {
-      "type": "value",
-      "value": "7"
-    },
-    "quick": {
-      "type": "text",
-      "text": "[Quick]{border=#7A3FA0/0.3 radius=round color=#7A3FA0}"
-    }
+  {
+   "name": "Patrons",
+   "template": "patron",
+   "names": {
+    "it": "Mecenati"
+   }
+  },
+  {
+   "name": "Board",
+   "template": "board",
+   "names": {
+    "it": "Tabellone"
+   }
+  },
+  {
+   "name": "Tokens",
+   "template": "token",
+   "names": {
+    "it": "Gettoni"
+   }
+  },
+  {
+   "name": "Die",
+   "template": "face",
+   "names": {
+    "it": "Dado"
+   }
   }
+ ],
+ "styles": {
+  "keyword": "weight=600 color=#7A2E1E smallcaps"
+ },
+ "variables": {
+  "gold": {
+   "type": "color",
+   "color": "#B08D3C"
+  },
+  "ink": {
+   "type": "color",
+   "color": "#2B2118"
+  },
+  "paper": {
+   "type": "color",
+   "color": "#EDE0C4"
+  },
+  "lightflorin": {
+   "type": "image",
+   "src": "icons/two-coins",
+   "tint": "#F2D584",
+   "scale": 1.1
+  },
+  "florin": {
+   "type": "image",
+   "src": "icons/two-coins",
+   "tint": "#A8822F",
+   "scale": 1.15
+  },
+  "seal": {
+   "type": "image",
+   "src": "icons/wax-seal",
+   "tint": "#8E2A22",
+   "scale": 1.15
+  },
+  "lens": {
+   "type": "image",
+   "src": "icons/magnifying-glass",
+   "tint": "#6B4E2E",
+   "scale": 1.1
+  },
+  "sea": {
+   "type": "image",
+   "src": "icons/jellyfish",
+   "tint": "#FFFFFF",
+   "bg": "circle",
+   "bgColor": "#24506B",
+   "bgPad": 0.2,
+   "scale": 1.25,
+   "raise": -8
+  },
+  "fossils": {
+   "type": "image",
+   "src": "icons/ammonite-fossil",
+   "tint": "#FFFFFF",
+   "bg": "circle",
+   "bgColor": "#6E4B2A",
+   "bgPad": 0.2,
+   "scale": 1.25,
+   "raise": -8
+  },
+  "flyers": {
+   "type": "image",
+   "src": "icons/hummingbird",
+   "tint": "#FFFFFF",
+   "bg": "circle",
+   "bgColor": "#7A2E3A",
+   "bgPad": 0.2,
+   "scale": 1.25,
+   "raise": -8
+  },
+  "land": {
+   "type": "image",
+   "src": "icons/frog",
+   "tint": "#FFFFFF",
+   "bg": "circle",
+   "bgColor": "#5A3D63",
+   "bgPad": 0.2,
+   "scale": 1.25,
+   "raise": -8
+  },
+  "flora": {
+   "type": "image",
+   "src": "icons/fern",
+   "tint": "#FFFFFF",
+   "bg": "circle",
+   "bgColor": "#2F5E3A",
+   "bgPad": 0.2,
+   "scale": 1.25,
+   "raise": -8
+  },
+  "take": {
+   "type": "text",
+   "text": "When it enters your cabinet, take {n} {what}.",
+   "texts": {
+    "it": "Quando entra nella vetrina, prendi {n} {what}."
+   },
+   "params": [
+    "n",
+    "what"
+   ]
+  },
+  "look": {
+   "type": "text",
+   "text": "When it enters your cabinet, {lens} look at the top {n} cards of the deck and keep one.",
+   "texts": {
+    "it": "Quando entra nella vetrina, {lens} guarda le prime {n} carte del mazzo e tienine una."
+   },
+   "params": [
+    "n"
+   ]
+  },
+  "perfamily": {
+   "type": "text",
+   "text": "Worth {n} more {n|point|points} for each other {fam} in your cabinet.",
+   "texts": {
+    "it": "Vale {n} {n|punto|punti} in più per ogni altro {fam} nella tua vetrina."
+   },
+   "params": [
+    "fam",
+    "n"
+   ]
+  },
+  "central": {
+   "type": "text",
+   "text": "Worth {n} more {n|point|points} if it is in the central case.",
+   "texts": {
+    "it": "Vale {n} {n|punto|punti} in più se è nella teca centrale."
+   },
+   "params": [
+    "n"
+   ]
+  },
+  "neighbors": {
+   "type": "text",
+   "text": "Worth {n} more {n|point|points} for each adjacent specimen of another family.",
+   "texts": {
+    "it": "Vale {n} {n|punto|punti} in più per ogni reperto vicino di un’altra famiglia."
+   },
+   "params": [
+    "n"
+   ]
+  },
+  "discount": {
+   "type": "text",
+   "text": "The next specimen you buy costs {n} {florin} less.",
+   "texts": {
+    "it": "Il prossimo reperto che acquisti costa {n} {florin} in meno."
+   },
+   "params": [
+    "n"
+   ]
+  },
+  "each": {
+   "type": "text",
+   "text": "Each {fam} in your cabinet is worth {n} {n|point|points}.",
+   "texts": {
+    "it": "Ogni {fam} nella tua vetrina vale {n} {n|punto|punti}."
+   },
+   "params": [
+    "fam",
+    "n"
+   ]
+  }
+ },
+ "export": {
+  "named": [
+   {
+    "name": "Print at home",
+    "kind": "pdf",
+    "options": {
+     "page": "A4",
+     "marks": "corners",
+     "sides": "both",
+     "duplex": "long"
+    }
+   },
+   {
+    "name": "Tabletop Simulator",
+    "kind": "tts",
+    "options": {
+     "destination": "project"
+    }
+   }
+  ]
+ }
 }

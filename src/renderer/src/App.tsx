@@ -10,6 +10,8 @@ import type { UsagesNav } from './components/UsagesSection'
 import AgentLockOverlay from './components/AgentLockOverlay'
 import HelpDialog from './components/HelpDialog'
 import Tour, { TourOffer } from './components/Tour'
+import GuidedPathView from './components/GuidedPath'
+import { GUIDED_PATHS, type PathGo, type PathId } from './components/guidedPaths'
 import {
   loadTourState,
   loadSeenSections,
@@ -226,6 +228,7 @@ import DocumentView from './components/DocumentView'
 import { useDocuments } from './components/useDocuments'
 import { BUILTIN_STYLES, parseAttrs, serializeAttrs } from '../../shared/model/markup'
 import { LANGUAGES, useI18n, type Language } from './i18n/context'
+import type { MessageKey } from './i18n/en'
 import { THEMES, applyTheme, loadTheme } from './theme/theme'
 import { setLengthUnit, useLengthUnit } from './units'
 import type { HistoryEntry, Place } from './history'
@@ -585,8 +588,24 @@ function App(): React.JSX.Element {
       if (e.key === 'Escape' && !document.querySelector('.dialog-backdrop, .menu-panel'))
         setStylesOpen(false)
     }
+    // un clic fuori dal pannello lo chiude (non le finestre e i menu aperti dal pannello stesso)
+    const onDown = (e: PointerEvent): void => {
+      const target = e.target as Element | null
+      if (!target?.closest || document.querySelector('.dialog-backdrop, .menu-panel')) return
+      if (
+        target.closest(
+          '.styles-drawer, .styles-open, .guided-path, .sidebar-preview, [role="dialog"], [role="menu"], [role="listbox"]'
+        )
+      )
+        return
+      setStylesOpen(false)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onDown, true)
+    }
   }, [stylesOpen])
   const drawer = stylesOpen
   // la pressione lunga apre i menu del tasto destro anche su iPad e iPhone
@@ -607,6 +626,8 @@ function App(): React.JSX.Element {
     [go]
   )
   // le sezioni (template, documenti, tavolo…) hanno un giro breve la prima volta che ci si entra
+  // il percorso guidato in corso: mentre c'è, i giri delle sezioni aspettano
+  const [guiding, setGuiding] = useState<PathId | null>(null)
   const [seenSections, setSeenSections] = useState<TourSection[]>(loadSeenSections)
   const changeTourState = (s: TourState): void => {
     setTourState(s)
@@ -647,7 +668,7 @@ function App(): React.JSX.Element {
   }, [tourHasProject, tourState, touring, setTouring])
   // quello di una sezione quando la sezione resta sullo schermo un momento (non di passaggio)
   useEffect(() => {
-    if (!tourHasProject || tourState === 'off' || tourState === 'project' || touring)
+    if (!tourHasProject || tourState === 'off' || tourState === 'project' || touring || guiding)
       return undefined
     let waiting: TourSection | null = null
     const timer = setInterval(() => {
@@ -656,7 +677,7 @@ function App(): React.JSX.Element {
       waiting = s
     }, 700)
     return () => clearInterval(timer)
-  }, [tourHasProject, tourState, touring, seenSections, setTouring])
+  }, [tourHasProject, tourState, touring, guiding, seenSections, setTouring])
   const contextMenu = useContextMenu()
   // F1 apre l'aiuto da qualsiasi schermata
   useEffect(() => {
@@ -3935,6 +3956,15 @@ function App(): React.JSX.Element {
     }
   ]
   // cinque gruppi con il titolo, nello stesso ordine del menu File dell'app desktop
+  /** Porta alla schermata da cui parte un passo del percorso guidato */
+  const pathGo = (where: PathGo): void => {
+    if (where === 'firstSet') {
+      if (selected.kind === 'set' && !areaHome) return
+      if (project?.sets.length)
+        go({ kind: 'set', index: selected.kind === 'set' ? selected.index : 0 })
+      else setArea('components')
+    } else setArea(where)
+  }
   const homeActions: HomeActions = {
     openSet: (index) => go({ kind: 'set', index }),
     openTemplate: (name) => go({ kind: 'template', name }),
@@ -3957,6 +3987,7 @@ function App(): React.JSX.Element {
     images: () => openManage('images'),
     exportAll: () => openExport(),
     goArea: setArea,
+    startPath: (id) => setGuiding(id),
     styles: () => setStylesOpen(true),
     menu: contextMenu.open,
     setMenu,
@@ -4066,7 +4097,12 @@ function App(): React.JSX.Element {
       onClick: () => setInfoOpen(true)
     },
     { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
-    { label: t('findAll.menu'), title: t('findAll.menuHint'), onClick: () => setFindingAll(true) },
+    {
+      label: t('findAll.menu'),
+      title: t('findAll.menuHint'),
+      shortcut: keyLabel('⇧⌘F'),
+      onClick: () => setFindingAll(true)
+    },
     {
       label: t('app.languages'),
       title: t('tip.languages'),
@@ -4095,7 +4131,13 @@ function App(): React.JSX.Element {
             onClick: () => void relocate('move')
           }
         ] as MenuItem[])),
-    { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject },
+    {
+      label: t('app.closeProjectLong'),
+      title: t('tip.closeProject'),
+      // ⌘W c'è solo nell'app: nel browser chiude la scheda
+      shortcut: window.api.isWeb ? undefined : keyLabel('⌘W'),
+      onClick: closeProject
+    },
     { heading: t('projectMenu.data') },
     {
       label: t('app.googleSheets'),
@@ -4310,7 +4352,17 @@ function App(): React.JSX.Element {
         `${t('tip.help')} ${t('search.syn.help')}`,
         'F1'
       ),
-      { ...fn('tour', t('search.tour'), t('app.help'), () => setTouring('project')), kind: 'path' }
+      { ...fn('tour', t('search.tour'), t('app.help'), () => setTouring('project')), kind: 'path' },
+      ...GUIDED_PATHS.map((p) => ({
+        ...fn(
+          `path.${p.id}`,
+          t(`path.${p.id}.title` as MessageKey),
+          t('path.where'),
+          () => setGuiding(p.id),
+          t(`path.${p.id}.hint` as MessageKey)
+        ),
+        kind: 'path' as const
+      }))
     ]
   }
   const commandsRef = useRef(menuCommands)
@@ -4723,6 +4775,8 @@ function App(): React.JSX.Element {
                                 onExport={() => openExport()}
                                 exportMenu={exportMenu}
                                 projectMenu={projectMenu}
+                                onClose={closeProject}
+                                closeKey={window.api.isWeb ? '' : keyLabel('⌘W')}
                                 onHelp={() => setHelp(true)}
                                 video={<ScreenVideoButton />}
                                 settings={settings}
@@ -5090,6 +5144,14 @@ function App(): React.JSX.Element {
                               <TourOffer
                                 onStart={() => setTouring('welcome')}
                                 onDecline={() => changeTourState('off')}
+                              />
+                            )}
+                            {guiding && project && (
+                              <GuidedPathView
+                                key={guiding}
+                                path={GUIDED_PATHS.find((p) => p.id === guiding)!}
+                                onGo={pathGo}
+                                onEnd={() => setGuiding(null)}
                               />
                             )}
                             {touring && (

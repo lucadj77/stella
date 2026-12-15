@@ -1541,6 +1541,7 @@ export default function ExportDialog({
               role="radio"
               aria-checked={goal === g}
               className={'export-goal' + (goal === g ? ' active' : '')}
+              data-goal={g}
               disabled={running}
               onClick={() => chooseGoal(g)}
             >

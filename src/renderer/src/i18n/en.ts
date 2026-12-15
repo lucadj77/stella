@@ -2673,7 +2673,7 @@ export const en = {
   'welcome.scratchText': 'An empty project: Stella shows you the next step each time.',
   'welcome.example': 'Explore the example',
   'welcome.exampleText':
-    'A small game with characters, items and a market, ready to look at and change. It is the project of the guide and the videos.',
+    'Marvels, a small game about cabinets of curiosities, ready to look at and change. It is the project of the videos, in a simple version or a complete one.',
   'welcome.step1': 'Draw a template.',
   'welcome.step1Text': 'The layout of a component: texts, images and shapes, front and back.',
   'welcome.step2': 'Fill a set.',
@@ -2762,7 +2762,7 @@ export const en = {
   'nandeck.note.htmlTags': 'HTML tags not converted: {tags}',
   'start.example': 'Open the example project',
   'tip.example':
-    'The project of the guide and the videos, copied into Documents/Stella/Example the first time',
+    'Marvels, the project of the videos: the simple version is in Stella, the complete one is downloaded from the site. Both are copied into Documents/Stella the first time',
   'start.recent': 'Recent projects',
   'start.missing': 'Folder not found',
   'start.remove': 'Remove from the list (the folder is not deleted)',
@@ -5178,6 +5178,8 @@ export const en = {
     'The automation is about to make its moves on the table. You can undo them with ⌘Z / Ctrl+Z.',
   'table.auto.askOk': 'Run',
   'table.button.nothing': '“{name}”: nothing to do now.',
+  'table.pick.prompt': '“{name}”: pick a piece',
+  'table.pick.hint': 'Tap one of the highlighted pieces. Esc cancels.',
   'table.button.noAuto': 'No automation is called “{name}”.',
   'table.button.notYours': 'Only {who} can press this button.',
   'table.button.notNow': 'This button works only during “{when}”.',
@@ -5909,6 +5911,8 @@ export const en = {
   'table.flow.subject.counter': 'counter',
   'table.flow.line.on': 'When…',
   'table.flow.line.ask': 'Ask for confirmation',
+  'table.flow.line.pick': 'Let the player pick a piece',
+  'table.flow.pickHint': 'Question (optional)',
   'table.flow.line.if': 'If…',
   'table.flow.line.else': 'Otherwise',
   'table.flow.elseIf': 'otherwise',
@@ -6515,7 +6519,172 @@ export const en = {
   'documents.switchHint': 'Go to another document or note',
   'documents.all': 'All documents',
   'styles.drawer': 'Styles and variables',
-  'styles.drawerHint': 'Styles, icons and texts of the project: insert them while you work'
+  'styles.drawerHint': 'Styles, icons and texts of the project: insert them while you work',
+  'path.list': 'Guided paths',
+  'path.where': 'Guided path',
+  'path.quit': 'Leave the path',
+  'path.close': 'Close',
+  'path.doneTitle': 'Done!',
+  'path.wait': 'The path moves on by itself when you have done it.',
+  'path.fields.title': 'What changes from card to card',
+  'path.fields.hint': 'Add a field and link it to the template',
+  'path.fields.done':
+    'Each card now shows its own value in that layer. Change it in the form and the card follows.',
+  'path.fields.more.title': 'Open More',
+  'path.fields.more.text':
+    'What changes from one card to another (name, cost, text) is a field. Fields are added from More ▾.',
+  'path.fields.add.title': 'Add a field',
+  'path.fields.add.text': 'Click Add field.',
+  'path.fields.name.title': 'Name it',
+  'path.fields.name.text':
+    'Type a short name in Other column, such as cost, and click Add. Text, numbers and colors all work the same way.',
+  'path.fields.fill.title': 'Fill it in',
+  'path.fields.fill.text':
+    'Choose a card and write its value in the new field of the form. Do it for two or three cards, with different values.',
+  'path.fields.template.title': 'Open the template',
+  'path.fields.template.text': 'The template draws all the cards. Open it from the Template tab.',
+  'path.fields.layer.title': 'Choose the layer',
+  'path.fields.layer.text':
+    'Click the layer that should show the field, such as the text in the corner. If there is none yet, add a text with the buttons above the card.',
+  'path.fields.source.title': 'Link it to the field',
+  'path.fields.source.text':
+    'In Takes its value from, choose Field and then the field you created. The card in the preview changes at once.',
+  'path.fields.see.title': 'Look at the cards',
+  'path.fields.see.text': 'Go back to the cards: each one shows its own value.',
+  'path.first.title': 'Your first component',
+  'path.first.hint': 'Cards, tiles or tokens: from nothing to the first cards',
+  'path.first.done':
+    'You have a component with its cards and its template. To decide what changes from card to card, try the path What changes from card to card.',
+  'path.first.new.title': 'New component',
+  'path.first.new.text': 'Click New component.',
+  'path.first.dialog.title': 'Choose what it is',
+  'path.first.dialog.text':
+    'Give it a name, choose the kind (cards, tiles, tokens…) and the size, then create it. Its template opens.',
+  'path.first.cards.title': 'Now the cards',
+  'path.first.cards.text':
+    'The template is ready. Go to the Cards tab to make the cards that use it.',
+  'path.first.card.title': 'Add a card',
+  'path.first.card.text': 'Each click adds a card. Add two or three.',
+  'path.first.fill.title': 'Write in the form',
+  'path.first.fill.text':
+    'Choose a card and fill in its fields here. The card changes as you write.',
+  'path.first.tools.title': 'Draw',
+  'path.first.tools.text':
+    'With these buttons you add text, images and shapes. Drag them on the card and change them in the panel on the side.',
+  'path.images.title': 'A different image on each card',
+  'path.images.hint': 'An image field and the project images',
+  'path.images.done': 'Each card now shows the image chosen in its field.',
+  'path.images.folder.title': 'The project images',
+  'path.images.folder.text':
+    'Your images are here: add them by dragging them in, or put them in the images folder of the project. Then click Next.',
+  'path.images.more.title': 'Open More',
+  'path.images.more.text':
+    'The image changes from card to card, so it is a field. Fields are added from More ▾.',
+  'path.images.add.title': 'Add a field',
+  'path.images.add.text': 'Click Add field.',
+  'path.images.name.title': 'An image field',
+  'path.images.name.text':
+    'Type a name in Other column, such as picture, and click Add. The field will hold the name of each card’s image.',
+  'path.images.pick.title': 'Choose the images',
+  'path.images.pick.text':
+    'Choose a card and pick its image with the button next to the new field. Do it for a few cards.',
+  'path.images.template.title': 'Open the template',
+  'path.images.template.text': 'Now the template must show the image. Open the Template tab.',
+  'path.images.layer.title': 'An image layer',
+  'path.images.layer.text':
+    'Add an image with these buttons, or click the image layer that is already on the card.',
+  'path.images.source.title': 'Link it to the field',
+  'path.images.source.text':
+    'In Takes its value from, choose Field and then the image field. Each card shows its own image.',
+  'path.icons.title': 'Icons in the text',
+  'path.icons.hint': 'Create an icon and write it in a card with {name}',
+  'path.icons.done':
+    'Wherever you write the name in braces, the icon appears, in every card and document.',
+  'path.icons.open.title': 'Styles and variables',
+  'path.icons.open.text': 'Icons live in the Styles and variables panel. Open it.',
+  'path.icons.tab.title': 'Icons and texts',
+  'path.icons.tab.text': 'Choose the Icons & texts tab, then click Next.',
+  'path.icons.add.title': 'A new icon',
+  'path.icons.add.text': 'Click + to create it.',
+  'path.icons.kind.title': 'Name and image',
+  'path.icons.kind.text':
+    'Choose the kind of icon, give it a short name, such as coin, and an image from your files or from the catalog. Then save.',
+  'path.icons.use.title': 'Write it in a card',
+  'path.icons.use.text':
+    'In a text field of the form, write the name in braces, for example Pay 2 {coin}. The icon appears in the card.',
+  'path.pdf.title': 'Print a test PDF',
+  'path.pdf.hint': 'Page size, both sides and cut marks',
+  'path.pdf.done': 'The PDF is ready to print. Print at 100% (actual size), not fit to page.',
+  'path.pdf.open.title': 'Export',
+  'path.pdf.open.text': 'Everything that leaves Stella goes through Export. Click it.',
+  'path.pdf.goal.title': 'Print at home',
+  'path.pdf.goal.text': 'Choose Print at home: a PDF for your printer.',
+  'path.pdf.options.title': 'The options',
+  'path.pdf.options.text':
+    'Choose the components, the page size, the backs (on the following page or side by side) and the cut marks. The preview on the side shows the page.',
+  'path.pdf.run.title': 'Create the PDF',
+  'path.pdf.run.text': 'Click Export and choose where to save it. Then click Next.',
+  'path.tts.title': 'Export to Tabletop Simulator',
+  'path.tts.hint': 'Decks and tokens ready to load in the game',
+  'path.tts.done':
+    'In Tabletop Simulator, open Objects › Saved Objects: your components are there.',
+  'path.tts.open.title': 'Export',
+  'path.tts.open.text': 'Click Export.',
+  'path.tts.goal.title': 'Tabletop Simulator',
+  'path.tts.goal.text': 'Choose Tabletop Simulator.',
+  'path.tts.options.title': 'The options',
+  'path.tts.options.text':
+    'Choose the components and how each becomes an object (deck, token, tile). The folder is Saved Objects of the game, already proposed.',
+  'path.tts.run.title': 'Export',
+  'path.tts.run.text': 'Click Export, then Next.',
+  'path.rules.title': 'The rulebook with a card inside',
+  'path.rules.hint': 'A document with a component inserted in the text',
+  'path.rules.done':
+    'The card in the document follows the project: change it and the rulebook changes too. Export it as PDF from Export document.',
+  'path.rules.new.title': 'New document',
+  'path.rules.new.text': 'Click New document.',
+  'path.rules.write.title': 'Write',
+  'path.rules.write.text':
+    'Click on the page and write as in a word processor; + Add puts in a title or another paragraph. Then click Next.',
+  'path.rules.add.title': 'Add',
+  'path.rules.add.text': 'Click Add: it inserts a block below the one you chose.',
+  'path.rules.component.title': 'A component',
+  'path.rules.component.text': 'Choose Insert component.',
+  'path.rules.pick.title': 'Which card',
+  'path.rules.pick.text':
+    'Choose the component and the card, front or back, and the size. Then insert it.',
+  'path.rules.see.title': 'On the page',
+  'path.rules.see.text': 'The card is in the document, drawn from the project.',
+  'path.play.title': 'A test game',
+  'path.play.hint': 'Set up the table and play, alone or with others',
+  'path.play.done': 'At the end, End game gives a summary of the game, saved in the Playtest area.',
+  'path.play.new.title': 'New game table',
+  'path.play.new.text': 'Click New game table.',
+  'path.play.prepare.title': 'Set up the table',
+  'path.play.prepare.text': 'The table is empty: click Set up the table.',
+  'path.play.add.title': 'Add the components',
+  'path.play.add.text':
+    'From Add ▾ choose a deck, a card, a supply of tokens or an area for each player. Then click Next.',
+  'path.play.place.title': 'Place them',
+  'path.play.place.text':
+    'Drag the elements where they go at the start of the game. Everything saves by itself.',
+  'path.play.play.title': 'Back to playing',
+  'path.play.play.text':
+    'Click Back to playing: the game starts with the table as you prepared it.',
+  'path.play.move.title': 'Play',
+  'path.play.move.text':
+    'Drag the cards, double-click to flip them, right-click for the other moves. Game › Play online invites others.',
+  'example.title': 'Explore the example',
+  'example.simple': 'Marvels, simple',
+  'example.simpleText':
+    'Included in Stella, it opens at once: 10 specimens, 3 patrons, the board, the tokens, a die and the rules.',
+  'example.full': 'Marvels, complete',
+  'example.fullText':
+    'The whole game of the videos, with every component, the tables and the rules. Downloaded from the Stella site the first time (about 12 MB), then it opens like any project.',
+  'example.downloading': 'Downloading the complete example…',
+  'example.downloadFailed':
+    'The complete example could not be downloaded. Check the connection and try again, or open the simple one.',
+  'documents.emptyClick': 'The document is empty: click here to start writing.'
 }
 
 export type MessageKey = keyof typeof en

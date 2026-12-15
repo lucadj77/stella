@@ -1,3 +1,4 @@
+import { splitLanguage } from '../../../shared/model/language'
 import Menu, { type MenuItem } from '../components/Menu'
 import { useScreenVideos } from '../videoScreen'
 import type { StatsFilter } from '../components/StatsPanel'
@@ -876,6 +877,7 @@ export default function SetView({
         title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}
         value={new Set(writingValues).size === 1 ? writingValues[0] : null}
         fields={writingFields}
+        language={splitLanguage(writing).language ?? undefined}
         onChange={(v) =>
           onChange(
             writeCells(sheet, selection, writing, v),
@@ -979,7 +981,7 @@ export default function SetView({
         <div className="set-header">
           {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
           <span className="split-button">
-            <button onClick={addCard} title={t('tip.addCard')}>
+            <button data-path="add-card" onClick={addCard} title={t('tip.addCard')}>
               {words.add}
             </button>
             <Menu
@@ -1144,10 +1146,14 @@ export default function SetView({
               />
             </span>
           )}
-          <MorePanel label={`${t('set.more')} ▾`} title={t('tip.setMore')}>
+          <MorePanel label={`${t('set.more')} ▾`} title={t('tip.setMore')} closeOnAction>
             <div className="set-more-group">
               <span className="set-more-label">{t('set.moreFields')}</span>
-              <button onClick={() => setAddingColumn(true)} title={t('tip.addColumn')}>
+              <button
+                data-path="add-field"
+                onClick={() => setAddingColumn(true)}
+                title={t('tip.addColumn')}
+              >
                 {t('set.addColumn')}
               </button>
               <ColumnsMenu

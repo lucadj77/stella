@@ -1,0 +1,830 @@
+{
+ "name": "specimen",
+ "width": 63,
+ "height": 88,
+ "bleed": 3,
+ "safeMargin": 3,
+ "cornerRadius": 3,
+ "front": [
+  {
+   "type": "group",
+   "name": "stars",
+   "x": 21.5,
+   "y": 82.6,
+   "w": 20,
+   "h": 3.0,
+   "layout": "row",
+   "gap": 0.8,
+   "justify": "center",
+   "alignItems": "center",
+   "repeat": "{rarity}",
+   "children": [
+    {
+     "type": "shape",
+     "name": "star",
+     "shape": "star",
+     "sides": 5,
+     "innerRatio": 0.45,
+     "x": 0,
+     "y": 0,
+     "w": 2.7,
+     "h": 2.7,
+     "fill": "linear-gradient(180deg, #F2D584, #A57A27)",
+     "stroke": {
+      "color": "#6E5420",
+      "width": 0.15
+     }
+    }
+   ]
+  },
+  {
+   "type": "value",
+   "name": "family",
+   "value": "Sea"
+  },
+  {
+   "type": "value",
+   "name": "rarity",
+   "value": "1"
+  },
+  {
+   "type": "value",
+   "name": "points",
+   "value": "3"
+  },
+  {
+   "type": "value",
+   "name": "color",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({family}=\"Sea\"; \"#24506B\"; IF({family}=\"Fossils\"; \"#6E4B2A\"; IF({family}=\"Flyers\"; \"#7A2E3A\"; IF({family}=\"Land\"; \"#5A3D63\"; IF({family}=\"Flora\"; \"#2F5E3A\"; \"#3A3226\")))))"
+   }
+  },
+  {
+   "type": "value",
+   "name": "cost",
+   "source": {
+    "kind": "formula",
+    "expr": "={rarity}+1"
+   }
+  },
+  {
+   "type": "value",
+   "name": "icon",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({family}=\"Sea\"; \"icons/jellyfish\"; IF({family}=\"Fossils\"; \"icons/ammonite-fossil\"; IF({family}=\"Flyers\"; \"icons/hummingbird\"; IF({family}=\"Land\"; \"icons/frog\"; IF({family}=\"Flora\"; \"icons/fern\"; IF({family}=\"Lens\"; \"icons/magnifying-glass\"; IF({family}=\"Seal\"; \"icons/wax-seal\"; IF({family}=\"Florin\"; \"icons/two-coins\"; \"icons/crown\"))))))))"
+   }
+  },
+  {
+   "type": "text",
+   "name": "number",
+   "x": 6.2,
+   "y": 80.4,
+   "w": 20,
+   "h": 2.6,
+   "text": "N. 001",
+   "font": "EB Garamond",
+   "size": 5,
+   "color": "#5E4E3A",
+   "valign": "middle",
+   "wrap": false
+  },
+  {
+   "type": "text",
+   "name": "effect",
+   "x": 7,
+   "y": 69.8,
+   "w": 49,
+   "h": 10.2,
+   "text": "Effect",
+   "font": "EB Garamond",
+   "size": 7.6,
+   "lineHeight": 1.15,
+   "color": "#2B2118",
+   "align": "center",
+   "valign": "middle",
+   "fit": "shrink",
+   "balance": true
+  },
+  {
+   "type": "shape",
+   "name": "center rule",
+   "shape": "line",
+   "x": 20,
+   "y": 69.2,
+   "w": 23,
+   "h": 1,
+   "stroke": {
+    "color": "gold",
+    "width": 0.3
+   }
+  },
+  {
+   "type": "shape",
+   "name": "diamond",
+   "shape": "polygon",
+   "sides": 4,
+   "x": 30.2,
+   "y": 68.4,
+   "w": 2.6,
+   "h": 1.6,
+   "fill": "gold"
+  },
+  {
+   "type": "text",
+   "name": "latin",
+   "x": 6,
+   "y": 63.6,
+   "w": 51,
+   "h": 4.4,
+   "text": "Nomen latinum",
+   "font": "EB Garamond",
+   "italic": true,
+   "size": 7.4,
+   "color": "#6B5A45",
+   "align": "center",
+   "valign": "middle",
+   "fit": "shrink"
+  },
+  {
+   "type": "text",
+   "name": "name",
+   "x": 6,
+   "y": 56.6,
+   "w": 51,
+   "h": 7.4,
+   "text": "Name",
+   "font": "Cormorant Garamond",
+   "weight": 700,
+   "size": 15,
+   "color": "{color}",
+   "align": "center",
+   "valign": "middle",
+   "fit": "shrink",
+   "letterSpacing": 10
+  },
+  {
+   "type": "group",
+   "name": "medallion",
+   "children": [
+    {
+     "type": "text",
+     "name": "value",
+     "x": 46,
+     "y": 47.1,
+     "w": 11,
+     "h": 11,
+     "text": "{points}",
+     "font": "Cinzel",
+     "weight": 700,
+     "size": 14,
+     "color": "{color}",
+     "align": "center",
+     "valign": "middle",
+     "source": {
+      "kind": "fixed"
+     },
+     "stroke": {
+      "color": "#FBF3DA",
+      "width": 0.35
+     }
+    },
+    {
+     "type": "shape",
+     "name": "inner disc",
+     "shape": "ellipse",
+     "x": 47.2,
+     "y": 48.3,
+     "w": 8.6,
+     "h": 8.6,
+     "fill": "radial-gradient(#FFF4D0, #E8C778)",
+     "stroke": {
+      "color": "#8C6A26",
+      "width": 0.2
+     }
+    },
+    {
+     "type": "shape",
+     "name": "disc",
+     "shape": "star",
+     "sides": 16,
+     "innerRatio": 0.88,
+     "x": 45.5,
+     "y": 46.6,
+     "w": 12,
+     "h": 12,
+     "fill": "linear-gradient(160deg, #F6DC8E, #A57A27 60%, #7A5718)",
+     "shadow": {
+      "color": "#00000066",
+      "blur": 0.8,
+      "dx": 0.3,
+      "dy": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "gold frame",
+   "shape": "rect",
+   "x": 6,
+   "y": 12.5,
+   "w": 51,
+   "h": 41.5,
+   "radius": 1.2,
+   "fill": null,
+   "stroke": {
+    "color": "gold",
+    "width": 0.6
+   }
+  },
+  {
+   "type": "shape",
+   "name": "vignette",
+   "shape": "rect",
+   "x": 6,
+   "y": 12.5,
+   "w": 51,
+   "h": 41.5,
+   "radius": 1.2,
+   "fill": "radial-gradient(#00000000 55%, #3B2A1455)",
+   "blend": "multiply"
+  },
+  {
+   "type": "group",
+   "name": "window",
+   "clip": true,
+   "children": [
+    {
+     "type": "image",
+     "name": "illustration",
+     "x": 6,
+     "y": 12.5,
+     "w": 51,
+     "h": 41.5,
+     "src": "illustrations/golden-jellyfish",
+     "fit": "cover",
+     "saturation": 1.05
+    },
+    {
+     "type": "shape",
+     "name": "mask",
+     "shape": "rect",
+     "x": 6,
+     "y": 12.5,
+     "w": 51,
+     "h": 41.5,
+     "radius": 1.2,
+     "fill": "#FFFFFF"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "window shadow",
+   "shape": "rect",
+   "x": 6,
+   "y": 12.5,
+   "w": 51,
+   "h": 41.5,
+   "radius": 1.2,
+   "fill": "#E9DCC0",
+   "shadow": {
+    "color": "#3B2A1466",
+    "blur": 1.2,
+    "dx": 0,
+    "dy": 0.6
+   }
+  },
+  {
+   "type": "text",
+   "name": "price",
+   "x": 36,
+   "y": 5.6,
+   "w": 19.2,
+   "h": 5.3,
+   "text": "{cost} {florin}",
+   "font": "Cinzel",
+   "weight": 700,
+   "size": 8.5,
+   "color": "#F7EBCB",
+   "align": "right",
+   "valign": "middle",
+   "source": {
+    "kind": "fixed"
+   },
+   "wrap": false
+  },
+  {
+   "type": "image",
+   "name": "symbol",
+   "x": 8.2,
+   "y": 6.15,
+   "w": 4.2,
+   "h": 4.2,
+   "src": "{icon}",
+   "fit": "contain",
+   "tint": "#F7EBCB",
+   "source": {
+    "kind": "formula",
+    "expr": "={icon}"
+   }
+  },
+  {
+   "type": "text",
+   "name": "label",
+   "x": 13,
+   "y": 5.6,
+   "w": 28,
+   "h": 5.3,
+   "text": "{family}",
+   "font": "Cormorant Garamond",
+   "weight": 700,
+   "size": 8.5,
+   "color": "#F7EBCB",
+   "align": "left",
+   "valign": "middle",
+   "letterSpacing": 120,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   },
+   "texts": {}
+  },
+  {
+   "type": "shape",
+   "name": "band",
+   "shape": "rect",
+   "x": 6,
+   "y": 5.2,
+   "w": 51,
+   "h": 6.1,
+   "radius": 1,
+   "fill": "{color}",
+   "stroke": {
+    "color": "gold",
+    "width": 0.35
+   }
+  },
+  {
+   "type": "group",
+   "name": "ornament nw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "point nw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 1.7999999999999998,
+     "y": 1.7999999999999998,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "round nw",
+     "shape": "ellipse",
+     "x": 1.9,
+     "y": 1.9,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "ornament ne",
+   "children": [
+    {
+     "type": "shape",
+     "name": "point ne",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 58.0,
+     "y": 1.7999999999999998,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "round ne",
+     "shape": "ellipse",
+     "x": 58.1,
+     "y": 1.9,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "ornament sw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "point sw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 1.7999999999999998,
+     "y": 83.0,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "round sw",
+     "shape": "ellipse",
+     "x": 1.9,
+     "y": 83.1,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "ornament se",
+   "children": [
+    {
+     "type": "shape",
+     "name": "point se",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 58.0,
+     "y": 83.0,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "round se",
+     "shape": "ellipse",
+     "x": 58.1,
+     "y": 83.1,
+     "w": 3,
+     "h": 3,
+     "fill": "#E9DABB"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "star plate",
+   "shape": "rect",
+   "x": 22,
+   "y": 82.5,
+   "w": 19,
+   "h": 3.2,
+   "fill": "paper",
+   "radius": 1.6,
+   "stroke": {
+    "color": "gold",
+    "width": 0.3
+   }
+  },
+  {
+   "type": "shape",
+   "name": "thin rule",
+   "shape": "rect",
+   "x": 4.3,
+   "y": 4.3,
+   "w": 54.4,
+   "h": 79.4,
+   "radius": 0.8,
+   "fill": null,
+   "stroke": {
+    "color": "gold",
+    "width": 0.12
+   }
+  },
+  {
+   "type": "shape",
+   "name": "rule",
+   "shape": "rect",
+   "x": 3.4,
+   "y": 3.4,
+   "w": 56.2,
+   "h": 81.2,
+   "radius": 1.4,
+   "fill": null,
+   "stroke": {
+    "color": "gold",
+    "width": 0.35
+   }
+  },
+  {
+   "type": "shape",
+   "name": "border",
+   "shape": "rect",
+   "x": 1.6,
+   "y": 1.6,
+   "w": 59.8,
+   "h": 84.8,
+   "radius": 2.4,
+   "fill": null,
+   "stroke": {
+    "color": "{color}",
+    "width": 1.1
+   }
+  },
+  {
+   "type": "shape",
+   "name": "card",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 69,
+   "h": 94,
+   "fill": "radial-gradient(#FCF6E6, #E6D6B4)",
+   "locked": true
+  }
+ ],
+ "back": [
+  {
+   "type": "text",
+   "name": "subtitle",
+   "x": 8,
+   "y": 60,
+   "w": 47,
+   "h": 6,
+   "text": "{set.name}",
+   "font": "Cormorant Garamond",
+   "weight": 600,
+   "italic": false,
+   "size": 10,
+   "color": "#E9CB78",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 200,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "text",
+   "name": "title",
+   "x": 4,
+   "y": 50,
+   "w": 55,
+   "h": 10,
+   "text": "Marvels",
+   "font": "Cinzel",
+   "weight": 700,
+   "size": 13.5,
+   "color": "#F2DFA6",
+   "align": "center",
+   "valign": "middle",
+   "letterSpacing": 60,
+   "transform": "upper",
+   "source": {
+    "kind": "fixed"
+   },
+   "shadow": {
+    "color": "#00000088",
+    "blur": 0.6,
+    "dx": 0,
+    "dy": 0.4
+   },
+   "texts": {
+    "it": "Meraviglie"
+   }
+  },
+  {
+   "type": "image",
+   "name": "emblem",
+   "x": 24.5,
+   "y": 25.5,
+   "w": 14,
+   "h": 14,
+   "src": "icons/magnifying-glass",
+   "fit": "contain",
+   "tint": "#2A3B47",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "inner rosette",
+   "shape": "ellipse",
+   "x": 21.5,
+   "y": 22.5,
+   "w": 20,
+   "h": 20,
+   "fill": "radial-gradient(#FFF1C8, #D9B460)",
+   "stroke": {
+    "color": "#7A5718",
+    "width": 0.3
+   },
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "rosette",
+   "shape": "star",
+   "sides": 24,
+   "innerRatio": 0.8,
+   "x": 16.5,
+   "y": 17.5,
+   "w": 30,
+   "h": 30,
+   "fill": "linear-gradient(160deg, #F6DC8E, #A57A27 60%, #7A5718)",
+   "shadow": {
+    "color": "#00000088",
+    "blur": 1.2,
+    "dx": 0,
+    "dy": 0.6
+   },
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "shape",
+   "name": "sunburst",
+   "shape": "star",
+   "sides": 8,
+   "innerRatio": 0.25,
+   "x": 6.5,
+   "y": 7.5,
+   "w": 50,
+   "h": 50,
+   "fill": "radial-gradient(#E9CB7855, #E9CB7800 70%)",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "group",
+   "name": "back ornament nw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "back ornament point nw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 3.288,
+     "y": 3.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "back ornament round nw",
+     "shape": "ellipse",
+     "x": 3.4,
+     "y": 3.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "back ornament ne",
+   "children": [
+    {
+     "type": "shape",
+     "name": "back ornament point ne",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 56.288,
+     "y": 3.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "back ornament round ne",
+     "shape": "ellipse",
+     "x": 56.4,
+     "y": 3.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "back ornament sw",
+   "children": [
+    {
+     "type": "shape",
+     "name": "back ornament point sw",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 3.288,
+     "y": 81.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "back ornament round sw",
+     "shape": "ellipse",
+     "x": 3.4,
+     "y": 81.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "back ornament se",
+   "children": [
+    {
+     "type": "shape",
+     "name": "back ornament point se",
+     "shape": "star",
+     "sides": 4,
+     "innerRatio": 0.38,
+     "x": 56.288,
+     "y": 81.288,
+     "w": 3.408,
+     "h": 3.408,
+     "fill": "linear-gradient(160deg, #E9CB78, #9C7426)"
+    },
+    {
+     "type": "shape",
+     "name": "back ornament round se",
+     "shape": "ellipse",
+     "x": 56.4,
+     "y": 81.4,
+     "w": 3.2,
+     "h": 3.2,
+     "fill": "#1C2A34"
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "back thin rule",
+   "shape": "rect",
+   "x": 6,
+   "y": 6,
+   "w": 51,
+   "h": 76,
+   "radius": 0.8,
+   "fill": null,
+   "stroke": {
+    "color": "gold",
+    "width": 0.15
+   }
+  },
+  {
+   "type": "shape",
+   "name": "back rule",
+   "shape": "rect",
+   "x": 5,
+   "y": 5,
+   "w": 53,
+   "h": 78,
+   "radius": 1.4,
+   "fill": null,
+   "stroke": {
+    "color": "gold",
+    "width": 0.4
+   }
+  },
+  {
+   "type": "shape",
+   "name": "back background",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 69,
+   "h": 94,
+   "fill": "radial-gradient(#2E4352, #131C23)",
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
+  }
+ ],
+ "labelField": "name"
+}

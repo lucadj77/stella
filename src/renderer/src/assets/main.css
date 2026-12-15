@@ -12960,6 +12960,18 @@ button.wide {
 .table-sim-stuck {
   color: var(--danger, #c0392b);
 }
+.table-pick {
+  fill: none;
+  stroke: var(--accent, #2f7de1);
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+  animation: table-pick-dash 0.8s linear infinite;
+}
+@keyframes table-pick-dash {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
 .table-bot-ask {
   position: absolute;
   left: 12px;
@@ -15156,6 +15168,8 @@ span.page-edit {
    e si può usare */
 .dialog-backdrop.docked {
   inset: 0 auto 0 0;
+  /* sopra il pannello Stili e variabili, che sta anche lui a sinistra e la apre */
+  z-index: 40;
   width: min(480px, 100%);
   padding: 0;
   align-items: stretch;
@@ -15933,7 +15947,8 @@ button.home-next-item {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 16px 0;
+  /* spazio sotto anche quando l'ultima riga è quella del titolo con le schede */
+  padding: 10px 16px 10px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -15989,7 +16004,7 @@ button.home-next-item {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 6px;
-  padding: 4px 0 8px;
+  padding: 4px 0 0;
   font-size: 13px;
 }
 
@@ -16003,10 +16018,6 @@ button.home-next-item {
 
 .component-header {
   background: var(--panel);
-}
-
-.component-header.alone {
-  padding-bottom: 0;
 }
 
 /* Area Componenti: «Usati da tutti» separa i componenti da ciò che hanno in comune */
@@ -16239,6 +16250,8 @@ button.home-next-item {
 .prop-panel[open] > summary {
   border-bottom: 1px solid var(--border);
   border-radius: 5px 5px 0 0;
+  /* un po' d'aria fra l'intestazione e il contenuto (i tasti di allineamento stavano attaccati) */
+  margin-bottom: 8px;
 }
 
 .prop-panel-title {
@@ -16693,4 +16706,46 @@ button.home-next-item {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Percorsi guidati: l'elenco nella Panoramica e la nuvoletta, con l'ombra più leggera del giro
+   perché si lavora anche fuori dalla parte indicata */
+.home-paths-head {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.home-path-icon {
+  color: #2e9e5b;
+  font-size: 11px;
+}
+
+.guided-path-spot {
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.22);
+}
+
+.guided-path .tour-bubble {
+  border-color: #2e9e5b;
+}
+
+.guided-path-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #2e9e5b;
+  margin-bottom: 4px;
+}
+
+.guided-path-wait {
+  margin: 8px 0 0;
+}
+
+.doc-empty-start {
+  cursor: text;
 }

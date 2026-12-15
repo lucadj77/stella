@@ -739,6 +739,19 @@ export default function FlowPanel({
             </>
           )
           break
+        case 'pick':
+          fields = (
+            <>
+              {place('ref', undefined, true)}
+              {onlyPieces}
+              <Text
+                value={f.name ?? ''}
+                placeholder={t('table.flow.pickHint')}
+                onCommit={(v) => change({ name: v.trim() || undefined })}
+              />
+            </>
+          )
+          break
         case 'shuffle':
         case 'roll':
           fields = place('ref')

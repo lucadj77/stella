@@ -168,7 +168,7 @@ export const webApi: Api = {
   recentProjects: () => listRecent(),
   removeRecentProject: (f) => removeRecent(f),
   // l'esempio incluso nella build, copiato nello spazio del sito
-  prepareExampleProject: (lang) => prepareWebExample(lang),
+  prepareExampleProject: (lang, kind) => prepareWebExample(lang, kind),
   saveThumbnail: async (template, context, onlyIfMissing) => {
     const f = folder
     if (!f || (onlyIfMissing && (await hasThumbnail(f)))) return

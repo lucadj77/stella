@@ -118,6 +118,12 @@ function CardForm({
   const imageColumns = columnsOf('image')
   /** Colonna di cui si sta scegliendo l'immagine */
   const [picking, setPicking] = useState<string | null>(null)
+  /**
+   * Il campo in cui si sta scrivendo: resta un campo da scrivere anche quando il testo prende
+   * una «{» o un «*» (altrimenti diventerebbe il riquadro formattato e si perderebbero il fuoco
+   * e i suggerimenti). Diventa formattato quando si esce dal campo
+   */
+  const [typing, setTyping] = useState<string | null>(null)
   /** Colonna del ritaglio (livello.crop) che si sta modificando nella finestra */
   const [cropping, setCropping] = useState<string | null>(null)
   const assets = useContext(AssetsContext)
@@ -188,8 +194,10 @@ function CardForm({
    * quelli già scritti con il markup
    */
   const longText = (h: string): boolean => {
-    const l = layerOf.get(h)
+    // una traduzione (effetto@en) è lunga come la sua colonna
+    const l = layerOf.get(h) ?? layerOf.get(splitLanguage(h).base)
     if (l?.type !== 'text') return false
+    if (typing === h) return false
     const v = valueOf(h) ?? ''
     if (/[{}*[\]\n]/.test(v)) return true
     return l.wrap && l.h >= l.size * 0.3528 * (l.lineHeight || 1.2) * 2.5
@@ -532,6 +540,8 @@ function CardForm({
             <>
               <MarkupTextarea
                 {...common}
+                onFocus={() => setTyping(h)}
+                onBlur={() => setTyping((v) => (v === h ? null : v))}
                 fields={fields}
                 rows={Math.min(8, Math.max(2, common.value.split('\n').length))}
               />

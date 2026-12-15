@@ -57,6 +57,18 @@ export const texts = {
         [
           'Importa da altri programmi',
           'I progetti di Tabletop Creator, nanDECK e Dextrous si convertono in progetti di Stella, con template, dati e immagini; di nanDECK gli script più complessi si convertono solo in parte. Il progetto originale resta com’è.'
+        ],
+        [
+          'Tavolo di gioco',
+          'Provi il gioco sul tavolo di Stella, da solo o in rete con altri nel browser: regole automatiche, bot che giocano al posto di chi manca, varianti per numero di giocatori.'
+        ],
+        [
+          'Playtest che decidono',
+          'Le partite sul tavolo di Stella e su Tabletop Simulator si registrano da sole: riassunto, dati, confronto fra versioni e un questionario da mandare ai tester.'
+        ],
+        [
+          'Per cominciare',
+          'Otto percorsi guidati accompagnano i primi lavori dentro il tuo progetto, e l’esempio Meraviglie mostra un gioco finito, in versione semplice o completa.'
         ]
       ]
     },
@@ -379,6 +391,18 @@ export const texts = {
         [
           'Import from other programs',
           'Tabletop Creator, nanDECK and Dextrous projects convert into Stella projects, with templates, data and images; the most complex nanDECK scripts convert only in part. The original project stays as it is.'
+        ],
+        [
+          'Game table',
+          'Try the game on the Stella table, alone or online with others in the browser: automatic rules, bots that play for whoever is missing, variants by number of players.'
+        ],
+        [
+          'Playtests that decide',
+          'Games on the Stella table and on Tabletop Simulator are recorded by themselves: summary, data, comparison between versions and a questionnaire to send to the testers.'
+        ],
+        [
+          'Getting started',
+          'Eight guided paths go with your first jobs inside your own project, and the Marvels example shows a finished game, in a simple or a complete version.'
         ]
       ]
     },

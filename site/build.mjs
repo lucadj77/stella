@@ -52,7 +52,17 @@ const ICONS = [
   // importa: freccia dentro una cartella
   icon(
     '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9.5 13.5 12 16l2.5-2.5"/>'
-  )
+  ),
+  // tavolo di gioco: piano con due pedine
+  icon(
+    '<rect x="3" y="11" width="18" height="9" rx="2"/><circle cx="9" cy="6.5" r="2"/><path d="M7.5 11l1.5-2.5 1.5 2.5"/><circle cx="15" cy="6.5" r="2"/><path d="M13.5 11l1.5-2.5 1.5 2.5"/>'
+  ),
+  // playtest: grafico a barre
+  icon(
+    '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7"/><rect x="11" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/>'
+  ),
+  // per cominciare: freccia di avvio in un cerchio
+  icon('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>')
 ]
 // icone della sezione sui dati locali: computer con lucchetto, documento, cartella con freccia
 const LOCAL_ICONS = [

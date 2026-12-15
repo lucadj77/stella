@@ -1,0 +1,38 @@
+{
+ "extends": "reperto",
+ "variant": true,
+ "variantOrder": 1,
+ "changes": {
+  "template": {},
+  "layers": {
+   "bordo": {
+    "stroke": {
+     "color": "#B08D3C",
+     "width": 1.6
+    }
+   },
+   "carta": {
+    "fill": "radial-gradient(#FFF7DE, #E7CB86)"
+   },
+   "filetto": {
+    "stroke": {
+     "color": "#8C6A26",
+     "width": 0.6
+    }
+   },
+   "filetto sottile": {
+    "stroke": {
+     "color": "#8C6A26",
+     "width": 0.25
+    }
+   },
+   "targhetta stelle": {
+    "fill": "{colore}"
+   },
+   "stella": {
+    "fill": "linear-gradient(180deg, #FFF0B8, #D9AE4A)"
+   }
+  },
+  "added": []
+ }
+}

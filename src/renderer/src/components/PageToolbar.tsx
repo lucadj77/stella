@@ -118,6 +118,7 @@ export default function PageToolbar({
       <button
         type="button"
         className="page-tool primary"
+        data-path="page-add"
         title={t('page.addHint')}
         onMouseDown={(e) => e.preventDefault()}
         onClick={(e) =>
