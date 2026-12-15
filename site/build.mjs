@@ -10,6 +10,7 @@ const template = readFileSync(`${here}template.html`, 'utf8')
 const contactTemplate = readFileSync(`${here}contact.html`, 'utf8')
 const tableTemplate = readFileSync(`${here}table.html`, 'utf8')
 const codesignTemplate = readFileSync(`${here}codesign.html`, 'utf8')
+const privacyTemplate = readFileSync(`${here}privacy.html`, 'utf8')
 const esc = (s) =>
   String(s)
     .replace(/&/g, '&amp;')
@@ -20,6 +21,8 @@ const esc = (s) =>
 const links = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
 // la pagina Code signing policy (nata per la domanda a SignPath Foundation; oggi dice che le versioni non sono firmate)
 const CODESIGN_DIR = { en: 'code-signing-policy/', it: 'it/code-signing-policy/' }
+// informativa sulla privacy (chiesta da Google per StellaSync)
+const PRIVACY_DIR = { en: 'privacy/', it: 'it/privacy/' }
 // bandierine nel tasto della lingua, disegnate qui per non dipendere dalle emoji del sistema
 const FLAGS = {
   it: '<svg class="flag" viewBox="0 0 3 2" width="21" height="14" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
@@ -160,6 +163,7 @@ for (const lang of ['it', 'en']) {
     channelHref: 'https://www.youtube.com/@lucadjit?sub_confirmation=1',
     tableHref: 'table/',
     codesignHref: `${t.root}${CODESIGN_DIR[lang]}`,
+    privacyHref: `${t.root}${PRIVACY_DIR[lang]}`,
     tableImg: `${t.root}img/tavolo-${lang}.jpg`,
     wunderImg: `${t.root}img/wunderkammer-${lang}.jpg`,
     heroVideo: `${t.root}video/stella-${lang}`,
@@ -257,6 +261,7 @@ for (const lang of ['it', 'en']) {
     'tableSections',
     'tableVideos',
     'codesignSections',
+    'privacySections',
     'wunderVideos'
   ])
   const html = render(template, data)
@@ -270,6 +275,7 @@ for (const lang of ['it', 'en']) {
       root: lang === 'en' ? '../' : '../../',
       home: '../',
       codesignHref: `${lang === 'en' ? '../' : '../../'}${CODESIGN_DIR[lang]}`,
+      privacyHref: `${lang === 'en' ? '../' : '../../'}${PRIVACY_DIR[lang]}`,
       contactOtherHref: lang === 'en' ? '../it/contact/' : '../../contact/',
       contactKey,
       contactJson: JSON.stringify({
@@ -294,6 +300,7 @@ for (const lang of ['it', 'en']) {
       root: tableRoot,
       home: '../',
       codesignHref: `${tableRoot}${CODESIGN_DIR[lang]}`,
+      privacyHref: `${tableRoot}${PRIVACY_DIR[lang]}`,
       tableOtherHref: lang === 'en' ? '../it/table/' : '../../table/',
       tableImg: `${tableRoot}img/tavolo-${lang}.jpg`,
       guideHref:
@@ -328,8 +335,29 @@ for (const lang of ['it', 'en']) {
       root: codesignRoot,
       home: '../',
       codesignHref: `${codesignRoot}${CODESIGN_DIR[lang]}`,
+      privacyHref: `${codesignRoot}${PRIVACY_DIR[lang]}`,
       codesignOtherHref: `${codesignRoot}${CODESIGN_DIR[t.otherLang]}`,
       codesignSections: t.codesign.sections
+        .map(
+          ([h, ps]) =>
+            `<div class="codesign-part"><h2>${esc(h)}</h2>${ps.map((p) => `<p>${links(p)}</p>`).join('')}</div>`
+        )
+        .join('\n')
+    })
+  )
+  // informativa sulla privacy: privacy/ in inglese, it/privacy/ in italiano
+  const privacyDir = `${out}/${PRIVACY_DIR[lang]}`
+  mkdirSync(privacyDir, { recursive: true })
+  writeFileSync(
+    `${privacyDir}index.html`,
+    render(privacyTemplate, {
+      ...data,
+      root: codesignRoot,
+      home: '../',
+      codesignHref: `${codesignRoot}${CODESIGN_DIR[lang]}`,
+      privacyHref: `${codesignRoot}${PRIVACY_DIR[lang]}`,
+      privacyOtherHref: `${codesignRoot}${PRIVACY_DIR[t.otherLang]}`,
+      privacySections: t.privacy.sections
         .map(
           ([h, ps]) =>
             `<div class="codesign-part"><h2>${esc(h)}</h2>${ps.map((p) => `<p>${links(p)}</p>`).join('')}</div>`
