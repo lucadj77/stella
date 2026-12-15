@@ -5,6 +5,7 @@ import { translateLayer } from './edit'
 import type { GroupLayer, Layer, Template, TextLayer } from './template'
 import {
   argumentSegments,
+  parameterDefaults,
   parameterNames,
   type IconLayers,
   type ImageVariable,
@@ -59,7 +60,10 @@ export function iconArguments(
 ): Record<string, string> {
   const names = parameterNames(v)
   const args = placeArguments(rest ? argumentSegments(rest, names).map((a) => a.text) : [], names)
-  return Object.fromEntries(names.map((p, i) => [p, args[i] ?? (fallback ? fallback(p) : '')]))
+  const defaults = v.type === 'text' || v.type === 'image' ? parameterDefaults(v, names) : []
+  return Object.fromEntries(
+    names.map((p, i) => [p, args[i] ?? defaults[i] ?? (fallback ? fallback(p) : '')])
+  )
 }
 
 /** Divide {costo:n=3} in nome e argomenti */

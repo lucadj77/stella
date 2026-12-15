@@ -2681,7 +2681,7 @@ export const de: Record<MessageKey, string> = {
   'variable.paramHint':
     '{{param}} in den Text schreiben; bei jeder Verwendung {variable:{param}=3}',
   'variable.paramName': 'Parametername',
-  'variable.paramTest': 'Test',
+  'variable.paramTest': 'Standard',
   'variable.removeParam':
     'Parameter entfernen (Verwendungen der Reihe nach danach rücken um eins auf)',
   'variable.removeShort': 'Entfernen',
@@ -6857,5 +6857,43 @@ export const de: Record<MessageKey, string> = {
   'example.downloading': 'Das vollständige Beispiel wird geladen…',
   'example.downloadFailed':
     'Das vollständige Beispiel konnte nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal, oder öffne das einfache.',
-  'documents.emptyClick': 'Das Dokument ist leer: Klicke hier, um mit dem Schreiben zu beginnen.'
+  'documents.emptyClick': 'Das Dokument ist leer: Klicke hier, um mit dem Schreiben zu beginnen.',
+  'explode.button': 'In Formen zerlegen…',
+  'explode.hint':
+    'Verwandelt die SVG-Zeichnung in eine Gruppe von Formebenen, die du einzeln ändern kannst: Füllung, Kontur, Position.',
+  'explode.title': 'In Formen zerlegen',
+  'explode.reading': 'Zeichnung wird gelesen…',
+  'explode.done':
+    'Das Bild wird zu einer Gruppe von Formebenen ({count}). Einiges wird angenähert:',
+  'explode.undo': 'Du kannst es danach jederzeit rückgängig machen.',
+  'explode.warn.gradient': 'Verläufe werden zu ihrer Durchschnittsfarbe;',
+  'explode.warn.outline': 'die Kontur der Bildebene wird nicht übernommen;',
+  'explode.warn.markers': 'Pfeilspitzen und andere Linienmarkierungen werden weggelassen;',
+  'explode.warn.varies':
+    'das Bild kommt aus der Tabelle: jede Karte zeichnet diese Formen, auch die, die ein anderes Bild wählen;',
+  'explode.warn.groupOpacity':
+    'die Transparenz einer Gruppe der Zeichnung gilt für jede Form einzeln;',
+  'explode.refused': 'Dieses Bild lässt sich nicht in Formen zerlegen:',
+  'explode.reason.invalid': 'die Datei ist kein SVG, das Stella lesen kann.',
+  'explode.reason.unreadable': 'die Datei konnte nicht geöffnet werden.',
+  'explode.reason.empty': 'sie enthält keine sichtbaren Formen.',
+  'explode.reason.tooMany':
+    'sie hat {count} Formen, die Grenze liegt bei {max}. Für so detaillierte Zeichnungen eignet sich ein Vektorprogramm (Inkscape, Illustrator, Affinity) besser.',
+  'explode.reason.text':
+    'sie enthält Text. Wandle den Text zuerst in einem Vektorprogramm in Pfade um.',
+  'explode.reason.raster': 'sie enthält Rasterbilder (Fotos, PNG oder JPG).',
+  'explode.reason.filter': 'sie verwendet Filter (Unschärfe, Schatten und ähnliche Effekte).',
+  'explode.reason.pattern': 'sie verwendet Muster als Füllung.',
+  'explode.reason.clip':
+    'sie verwendet Beschneidungspfade aus mehreren Formen oder verschachtelte.',
+  'explode.reason.mask': 'sie verwendet Masken, die nicht aus einer einzigen weißen Form bestehen.',
+  'explode.reason.nested': 'sie enthält andere SVG-Zeichnungen oder Symbole mit eigenem Rahmen.',
+  'explode.reason.tile': 'die Ebene wiederholt das Bild als Textur.',
+  'explode.reason.slice': 'die Ebene verwendet das Bild als 9-teiligen Rahmen.',
+  'explode.reason.field':
+    'das Bild wechselt von Karte zu Karte (es ist mit einem Feld geschrieben).',
+  'explode.shape': 'form',
+  'explode.clip': 'zuschnitt',
+  'field.strokeRound': 'Rund',
+  'field.strokeRoundHint': 'Runde Linienenden und Ecken, wie bei Symbolen aus Linien'
 }

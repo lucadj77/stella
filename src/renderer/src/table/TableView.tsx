@@ -166,7 +166,12 @@ import {
   writeTableSchema,
   type TableSchema
 } from '../../../shared/tableSchema'
-import { parseTags, snapPoints, type SnapPoint } from '../../../shared/model/ttsSnap'
+import {
+  iconsWithSnaps,
+  parseTags,
+  snapPoints,
+  type SnapPoint
+} from '../../../shared/model/ttsSnap'
 import { bindRow, cardFields, computedValues, rowToCard } from '../../../shared/model/bind'
 import { cardTemplate } from '../../../shared/model/inherit'
 import SchemaPanel from './SchemaPanel'
@@ -2300,16 +2305,23 @@ export default function TableView({
    */
   const snapTable = useMemo(() => {
     const out = new Map<string, SnapPoint[]>()
+    // anche gli snap point dentro le icone composte usate dai livelli immagine
+    const variables = project.file.variables
+    const ctx = { variables }
+    const iconSnaps = iconsWithSnaps(variables).length > 0
     for (const set of sets) {
       const tpl = templates.find((x) => x.name === set.template)
-      if (!set.data || !tpl || !snapPoints(tpl.front).length) continue
+      if (!set.data || !tpl) continue
+      const images = iconSnaps && walkLayers([...tpl.front]).some((l) => l.type === 'image')
+      if (!images && !snapPoints(tpl.front).length) continue
       set.data.rows.forEach((row, i) => {
-        const pts = snapPoints(bindRow(set.data!.headers, row, tpl, templates).template.front)
+        const bound = bindRow(set.data!.headers, row, tpl, templates, ctx).template.front
+        const pts = snapPoints(bound, ctx)
         if (pts.length) out.set(`${set.name}/${i + 1}`, pts)
       })
     }
     return out
-  }, [sets, templates])
+  }, [sets, templates, project.file.variables])
   /** I tag TTS di ogni riga dei set il cui template ne ha: `set/riga` → tag */
   const tagTable = useMemo(() => {
     const out = new Map<string, string[]>()

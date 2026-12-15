@@ -661,6 +661,20 @@ export function StrokeField({
               <option value="dotted">{t('dash.dotted')}</option>
             </select>
           )}
+          {dashable && (
+            <label className="check" title={t('field.strokeRoundHint')}>
+              <input
+                type="checkbox"
+                checked={!!value.round}
+                onChange={(e) => {
+                  const { round: _old, ...rest } = value
+                  void _old
+                  onChange(e.target.checked ? { ...rest, round: true } : rest)
+                }}
+              />
+              {t('field.strokeRound')}
+            </label>
+          )}
         </>
       ) : (
         <span className="muted">{t('field.none')}</span>

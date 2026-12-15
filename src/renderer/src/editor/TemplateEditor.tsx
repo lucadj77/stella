@@ -623,6 +623,7 @@ export default function TemplateEditor({
       {pickingImage && (
         <AssetPicker
           value=""
+          extras="variables"
           onPick={(src) => cmd.add('image', undefined, { src })}
           onSkip={() => {
             setPickingImage(false)

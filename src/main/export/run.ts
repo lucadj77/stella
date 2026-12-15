@@ -467,7 +467,7 @@ async function exportTts(
             nickname: fieldText(card, o.nickname),
             description: fieldText(card, o.description),
             memo: playtestMemo(project, set.name, card.n),
-            extras: ttsExtras(card.template, setTags(plan.object.tags, card))
+            extras: ttsExtras(card.template, setTags(plan.object.tags, card), env.context)
           })
       })
     )
@@ -556,7 +556,7 @@ async function exportPieces(
         description: fieldText(p.card, o.description),
         memo: playtestMemo(project, plan.set.name, p.card.n),
         count: p.count,
-        extras: ttsExtras(p.card.template, setTags(plan.object.tags, p.card)),
+        extras: ttsExtras(p.card.template, setTags(plan.object.tags, p.card), env.context),
         card: { w: p.card.template.width, h: p.card.template.height }
       })
     }

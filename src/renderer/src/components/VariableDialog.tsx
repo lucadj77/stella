@@ -89,7 +89,18 @@ export default function VariableDialog({
   // parametri per l'anteprima di una variabile di testo con {1}, {2}: {raccogli:2}
   const [tryWith, setTryWith] = useState<string[]>([])
   // valori di prova dei parametri con nome, per nome
-  const [tries, setTries] = useState<Record<string, string>>({})
+  // i valori base dei parametri (si salvano nella variabile); l'anteprima usa 2 dove mancano
+  const baseValues = (v.type === 'text' || v.type === 'image') && v.defaults ? v.defaults : {}
+  const tries: Record<string, string> = Object.fromEntries(
+    Object.entries(baseValues).filter(([, x]) => x !== '')
+  )
+  const setBase = (p: string, value: string): void =>
+    setV((cur) => {
+      if (cur.type !== 'text' && cur.type !== 'image') return cur
+      const next = { ...(cur.defaults ?? {}), [p]: value }
+      if (value === '') delete next[p]
+      return { ...cur, defaults: Object.keys(next).length ? next : undefined }
+    })
   const [byType, setByType] = useState<Partial<Record<VariableType, Variable>>>({})
   const [picking, setPicking] = useState(false)
   const [more, setMore] = useState(false)
@@ -179,7 +190,10 @@ export default function VariableDialog({
         : cur
     )
     setParams(params.map((p, k) => (k === i ? to : p)))
-    setTries((tr) => ({ ...tr, [to]: tr[from] ?? '2' }))
+    // il valore base segue il parametro
+    const base = baseValues[from]
+    setBase(from, '')
+    if (base) setBase(to, base)
   }
   const addParam = (): void => {
     let n = params.length + 1
@@ -246,7 +260,6 @@ export default function VariableDialog({
               if (k === 'badge') setPickingBadge(true)
               if (k === 'composite') {
                 setV({ type: 'image', src: '', layers: starterIcon(), params: ['n'] })
-                setTries((tr) => ({ ...tr, n: '3' }))
                 setEditingLayers(true)
               }
             }}
@@ -346,10 +359,13 @@ export default function VariableDialog({
                   first={i === 0}
                   name={p}
                   taken={params.filter((_, k) => k !== i)}
-                  test={tries[p] ?? '2'}
+                  test={baseValues[p] ?? ''}
                   onRename={(to) => renameParam(i, to)}
-                  onTest={(x) => setTries((tr) => ({ ...tr, [p]: x }))}
-                  onRemove={() => setParams(params.filter((_, k) => k !== i))}
+                  onTest={(x) => setBase(p, x)}
+                  onRemove={() => {
+                    setBase(p, '')
+                    setParams(params.filter((_, k) => k !== i))
+                  }}
                 />
               ))}
               <div className="field">
@@ -474,7 +490,6 @@ export default function VariableDialog({
           onPick={(bg) => {
             badgePicked.current = true
             setV({ type: 'text', text: badgeText(bg), params: [BADGE_PARAM] })
-            setTries((tr) => ({ ...tr, [BADGE_PARAM]: '3' }))
             setName((n) => n || nameFromImage(bg, (x) => x in variables))
           }}
           onClose={() => {
@@ -578,6 +593,17 @@ function ParameterRow({
   )
 }
 
+/** I valori base dei parametri che ci sono ancora, solo quelli scritti */
+function baseOf(
+  v: { defaults?: Record<string, string> },
+  params: string[]
+): Record<string, string> | undefined {
+  const out = Object.fromEntries(
+    params.filter((p) => v.defaults?.[p]).map((p) => [p, v.defaults![p]])
+  )
+  return Object.keys(out).length ? out : undefined
+}
+
 /** Nel file si scrivono solo i valori diversi dai default */
 function clean(v: Variable): Variable {
   if (v.type === 'text') {
@@ -585,6 +611,8 @@ function clean(v: Variable): Variable {
     const out: Variable = { type: 'text', text: v.text }
     if (v.texts) out.texts = v.texts
     if (params.length) out.params = params
+    const defaults = baseOf(v, params)
+    if (defaults) out.defaults = defaults
     return out
   }
   if (v.type !== 'image') return v
@@ -593,6 +621,8 @@ function clean(v: Variable): Variable {
     out.layers = v.layers
     const params = parameterNames(v)
     if (params.length) out.params = params
+    const defaults = baseOf(v, params)
+    if (defaults) out.defaults = defaults
   }
   if (v.tint) out.tint = v.tint
   if (v.scale !== undefined && v.scale !== 1) out.scale = v.scale

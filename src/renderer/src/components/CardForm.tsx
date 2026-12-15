@@ -674,6 +674,7 @@ function CardForm({
       {picking !== null && (
         <AssetPicker
           value={valueOf(picking) ?? ''}
+          extras="variables"
           onPick={(name) => write(picking, name)}
           onClose={() => setPicking(null)}
         />

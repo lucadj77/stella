@@ -21,6 +21,8 @@ import { useMinWidth, type WidthClass } from './useWidthClass'
 
 /** Sotto questa larghezza la barra completa non ci sta più su una riga: i menu vanno sotto ⋯ */
 const FULL_BAR_FROM = 1400
+const ROOMY_FROM = 1300
+const TABS_INLINE_FROM = 1180
 
 const AREA_ICONS: Record<Area, () => React.JSX.Element> = {
   project: HomeIcon,
@@ -103,6 +105,13 @@ export default function TopBar({
   // la barra completa ha bisogno di spazio: su finestre ampie ma non larghissime (un tablet in
   // orizzontale, un portatile piccolo) resta su una riga con i menu raccolti sotto ⋯
   const full = useMinWidth(FULL_BAR_FROM) && width === 'wide'
+  // la barra compatta sotto i 1300 punti (un iPad in orizzontale) non ha posto per tutto:
+  // la cronologia resta nel menu del progetto e «Salvato» compare solo quando c'è da salvare
+  const roomy = useMinWidth(ROOMY_FROM)
+  // sotto i 1180 punti (quanto un iPad Air in orizzontale) le aree vanno su una riga loro, come
+  // nelle finestre medie: con «Salva» accanto a Esporta non ci starebbero
+  const inlineRoom = useMinWidth(TABS_INLINE_FROM)
+  const tabsInline = width === 'wide' && inlineRoom
   // sotto ⋯ (solo sul telefono): annulla, ripristina, esporta e aiuto
   const moreTop: Exclude<MenuItem, 'sep'>[] =
     width === 'narrow'
@@ -230,18 +239,18 @@ export default function TopBar({
     )
   if (!full)
     return (
-      <header className="toolbar" data-width={width}>
+      <header className="toolbar" data-width={width === 'wide' && !tabsInline ? 'medium' : width}>
         {onDrawer && (
           <button className="tool drawer-open" title={t('drawer.open')} onClick={onDrawer}>
             <PanelIcon />
           </button>
         )}
         {nameMenu}
-        {width === 'wide' && tabs}
+        {tabsInline && tabs}
         {width !== 'narrow' && (
           <span className="tool-group">
             {undo}
-            {width === 'wide' && history3}
+            {width === 'wide' && roomy && history3}
           </span>
         )}
         {languageSelect(true)}
@@ -255,7 +264,7 @@ export default function TopBar({
           <SearchIcon />
         </button>
         {/* sul telefono «Salvato» non dice nulla di utile: compare solo quando c'è da salvare */}
-        {(width !== 'narrow' || dirty) && save}
+        {((width !== 'narrow' && roomy) || dirty) && save}
         {width !== 'narrow' && exporter}
         {width === 'narrow' ? (
           // sul telefono non c'è posto: annulla, esporta e aiuto stanno sotto ⋯
@@ -271,7 +280,7 @@ export default function TopBar({
           helpButton
         )}
         {settings}
-        {width !== 'wide' && tabs}
+        {!tabsInline && tabs}
       </header>
     )
   return (

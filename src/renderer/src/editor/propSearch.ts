@@ -50,6 +50,16 @@ export function filterProperties(root: HTMLElement, query: string): boolean {
         sectionAny = true
         continue
       }
+      // un pannello il cui titolo contiene il testo cercato si mostra intero, come una sezione
+      if (
+        el.matches('details.prop-panel') &&
+        has(el.querySelector(':scope > summary .prop-panel-title')?.textContent ?? null)
+      ) {
+        openAll(el)
+        sectionAny = true
+        any = true
+        continue
+      }
       const fields = el.matches('.field') ? [el] : Array.from(el.querySelectorAll('.field'))
       if (!fields.some(labelHit)) {
         hide.add(el)

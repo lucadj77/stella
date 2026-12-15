@@ -2672,7 +2672,7 @@ export const fr: Record<MessageKey, string> = {
   'variable.paramExists': 'Un autre paramètre porte ce nom',
   'variable.paramHint': 'Écrivez {{param}} dans le texte ; à chaque usage {variable:{param}=3}',
   'variable.paramName': 'Nom du paramètre',
-  'variable.paramTest': 'essai',
+  'variable.paramTest': 'base',
   'variable.removeParam':
     'Retirer le paramètre (les usages dans l’ordre après lui remontent d’un cran)',
   'variable.removeShort': 'Retirer',
@@ -6858,5 +6858,42 @@ export const fr: Record<MessageKey, string> = {
   'example.downloading': 'Téléchargement de l’exemple complet…',
   'example.downloadFailed':
     'Impossible de télécharger l’exemple complet. Vérifie la connexion et réessaie, ou ouvre l’exemple simple.',
-  'documents.emptyClick': 'Le document est vide : cliquez ici pour commencer à écrire.'
+  'documents.emptyClick': 'Le document est vide : cliquez ici pour commencer à écrire.',
+  'explode.button': 'Décomposer en formes…',
+  'explode.hint':
+    'Transforme le dessin SVG en un groupe de calques forme à modifier un par un : remplissage, contour, position.',
+  'explode.title': 'Décomposer en formes',
+  'explode.reading': 'Lecture du dessin…',
+  'explode.done':
+    "L'image deviendra un groupe de calques forme ({count}). Certaines choses seront approchées :",
+  'explode.undo': 'Vous pourrez toujours annuler ensuite.',
+  'explode.warn.gradient': 'les dégradés deviennent leur couleur moyenne ;',
+  'explode.warn.outline': "le contour du calque image n'est pas repris ;",
+  'explode.warn.markers': 'les pointes de flèche et autres marqueurs de ligne sont omis ;',
+  'explode.warn.varies':
+    "l'image vient de la feuille : chaque carte dessinera ces formes, même celles qui choisissent une autre image ;",
+  'explode.warn.groupOpacity':
+    "la transparence d'un groupe du dessin s'appliquera à chaque forme séparément ;",
+  'explode.refused': 'Cette image ne peut pas être décomposée en formes :',
+  'explode.reason.invalid': "le fichier n'est pas un SVG que Stella sait lire.",
+  'explode.reason.unreadable': "le fichier n'a pas pu être ouvert.",
+  'explode.reason.empty': 'il ne contient aucune forme visible.',
+  'explode.reason.tooMany':
+    'il a {count} formes et la limite est {max}. Pour des dessins aussi détaillés, un éditeur vectoriel (Inkscape, Illustrator, Affinity) convient mieux.',
+  'explode.reason.text':
+    "il contient du texte. Convertissez d'abord le texte en tracés dans un éditeur vectoriel.",
+  'explode.reason.raster': 'il contient des images matricielles (photos, PNG ou JPG).',
+  'explode.reason.filter': 'il utilise des filtres (flous, ombres et effets semblables).',
+  'explode.reason.pattern': 'il utilise des motifs comme remplissage.',
+  'explode.reason.clip':
+    'il utilise des tracés de découpe faits de plusieurs formes, ou imbriqués.',
+  'explode.reason.mask': 'il utilise des masques qui ne sont pas une seule forme blanche.',
+  'explode.reason.nested': "il contient d'autres dessins SVG ou symboles avec leur propre cadre.",
+  'explode.reason.tile': "le calque répète l'image comme une texture.",
+  'explode.reason.slice': "le calque utilise l'image comme cadre en 9 parties.",
+  'explode.reason.field': "l'image change d'une carte à l'autre (elle est écrite avec un champ).",
+  'explode.shape': 'forme',
+  'explode.clip': 'decoupe',
+  'field.strokeRound': 'Arrondi',
+  'field.strokeRoundHint': 'Extrémités et angles arrondis, comme dans les icônes dessinées au trait'
 }

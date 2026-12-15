@@ -4,6 +4,38 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.18.1-beta.1
+
+### English
+
+#### New
+
+- **Break into shapes.** An SVG image layer, in a template or in the editor of a layered icon, has **Break into shapes…**: the drawing becomes a group of shape layers whose fill, outline and position can be changed one by one. Up to 40 shapes; images with text, raster pictures or filters inside are refused; gradients become their average colour, with a warning first.
+- **Round outline.** Shape outlines have a **Round** box for rounded ends and corners, as in line icons.
+- **Default values for parameters.** In the variable window each parameter has a **default** (it was **try**): the value used when a call does not give that parameter, saved in the variable (`defaults`), for text variables and composite images.
+- **Snap points inside composite images.** Snap points placed in the layers of a composite image now reach every card that uses it in an image layer, in Tabletop Simulator, on Stella's table and in the editor: they follow the icon's position, size and rotation, and their tags can read the icon's parameters (`{type}` with `medal:type=wood`).
+
+#### Fixed
+
+- Between 1080 and 1300 points wide (an iPad in landscape) the top bar no longer runs off the screen: below 1300 the history button and Saved step aside, below 1180 the areas go on a row of their own.
+- The search in the layer properties shows a whole panel when its title matches (position finds Position and size).
+- Choosing the image of an image layer (new layer, properties, card form) also offers the image variables, and the image field suggests them when you type `{`.
+
+### Italiano
+
+#### Novità
+
+- **Scomponi in forme.** Un livello immagine SVG, nel template o nell'editor di un'icona composta, ha **Scomponi in forme…**: il disegno diventa un gruppo di livelli forma di cui cambiare riempimento, contorno e posizione uno per uno. Fino a 40 forme; le immagini con testo, immagini raster o filtri dentro vengono rifiutate; le sfumature diventano il loro colore medio, con un avviso prima.
+- **Contorno tondo.** Il contorno delle forme ha la casella **Tondo** per estremità e angoli arrotondati, come nelle icone a tratto.
+- **Valori base dei parametri.** Nella finestra della variabile ogni parametro ha un valore **base** (era **prova**): il valore usato quando un richiamo non dà quel parametro, salvato nella variabile (`defaults`), per le variabili di testo e le immagini composte.
+- **Snap point dentro le immagini composte.** Gli snap point messi nei livelli di un'immagine composta ora arrivano su ogni carta che la usa in un livello immagine, in Tabletop Simulator, sul tavolo di Stella e nell'editor: seguono posizione, misura e rotazione dell'icona, e i loro tag possono leggere i parametri dell'icona (`{tipo}` con `medaglione:tipo=legno`).
+
+#### Corretto
+
+- Fra 1080 e 1300 punti di larghezza (un iPad in orizzontale) la barra in alto non esce più dallo schermo: sotto i 1300 la cronologia e «Salvato» si fanno da parte, sotto i 1180 le aree vanno su una riga loro.
+- La ricerca nelle proprietà del livello mostra intero un pannello il cui titolo corrisponde (posizione trova Posizione e dimensioni).
+- La scelta dell'immagine di un livello immagine (livello nuovo, proprietà, modulo della carta) propone anche le variabili immagine, e il campo dell'immagine le suggerisce scrivendo `{`.
+
 ## 1.18.0
 
 ### English

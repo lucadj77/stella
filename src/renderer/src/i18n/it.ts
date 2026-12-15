@@ -2633,7 +2633,7 @@ export const it: Record<MessageKey, string> = {
   'variable.paramExists': 'Un altro parametro ha questo nome',
   'variable.paramHint': 'Scrivi {{param}} nel testo; a ogni uso {variabile:{param}=3}',
   'variable.paramName': 'Nome del parametro',
-  'variable.paramTest': 'prova',
+  'variable.paramTest': 'base',
   'variable.removeParam': 'Togli il parametro (gli usi in ordine dopo di lui scalano di uno)',
   'variable.removeShort': 'Togli',
   'variable.color': 'Colore',
@@ -6761,5 +6761,41 @@ export const it: Record<MessageKey, string> = {
   'example.downloading': "Scarico l'esempio completo…",
   'example.downloadFailed':
     "Non sono riuscito a scaricare l'esempio completo. Controlla la connessione e riprova, oppure apri quello semplice.",
-  'documents.emptyClick': 'Il documento è vuoto: fai clic qui per cominciare a scrivere.'
+  'documents.emptyClick': 'Il documento è vuoto: fai clic qui per cominciare a scrivere.',
+  'explode.button': 'Scomponi in forme…',
+  'explode.hint':
+    'Trasforma il disegno SVG in un gruppo di livelli forma da cambiare uno per uno: riempimento, contorno, posizione.',
+  'explode.title': 'Scomponi in forme',
+  'explode.reading': 'Lettura del disegno…',
+  'explode.done':
+    "L'immagine diventerà un gruppo di livelli forma ({count}). Alcune cose saranno approssimate:",
+  'explode.undo': 'Potrai sempre annullare dopo.',
+  'explode.warn.gradient': 'le sfumature diventano il loro colore medio;',
+  'explode.warn.outline': 'il contorno del livello immagine non viene riportato;',
+  'explode.warn.markers': 'le punte di freccia e gli altri segni sulle linee vengono tralasciati;',
+  'explode.warn.varies':
+    "l'immagine viene dal foglio: ogni carta disegnerà queste forme, anche quelle che scelgono un'altra immagine;",
+  'explode.warn.groupOpacity':
+    'la trasparenza di un gruppo del disegno varrà per ogni forma separatamente;',
+  'explode.refused': 'Questa immagine non si può scomporre in forme:',
+  'explode.reason.invalid': 'il file non è un SVG che Stella riesce a leggere.',
+  'explode.reason.unreadable': 'non è stato possibile aprire il file.',
+  'explode.reason.empty': 'non contiene forme visibili.',
+  'explode.reason.tooMany':
+    'ha {count} forme e il limite è {max}. Per disegni così dettagliati è meglio un editor vettoriale (Inkscape, Illustrator, Affinity).',
+  'explode.reason.text':
+    'contiene del testo. Converti prima il testo in tracciati con un editor vettoriale.',
+  'explode.reason.raster': 'contiene immagini raster (foto, PNG o JPG).',
+  'explode.reason.filter': 'usa dei filtri (sfocature, ombre ed effetti simili).',
+  'explode.reason.pattern': 'usa dei motivi come riempimento.',
+  'explode.reason.clip': "usa ritagli fatti di più forme, o uno dentro l'altro.",
+  'explode.reason.mask': 'usa maschere che non sono una sola forma bianca.',
+  'explode.reason.nested': 'contiene altri disegni SVG o simboli con un loro riquadro.',
+  'explode.reason.tile': "il livello ripete l'immagine come texture.",
+  'explode.reason.slice': "il livello usa l'immagine come cornice a 9 sezioni.",
+  'explode.reason.field': "l'immagine cambia da carta a carta (è scritta con un campo).",
+  'explode.shape': 'forma',
+  'explode.clip': 'ritaglio',
+  'field.strokeRound': 'Tondo',
+  'field.strokeRoundHint': 'Estremità e angoli tondi, come nelle icone disegnate a tratto'
 }

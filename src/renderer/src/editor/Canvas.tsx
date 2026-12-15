@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCoarsePointer } from '../shell/useWidthClass'
 import {
   findLayer,
@@ -52,7 +52,7 @@ import {
 import { gridGeometry } from '../../../shared/model/grid'
 import { ruleAnchor } from '../../../shared/model/cells'
 import CardSvg, { CardOutline } from '../render/CardSvg'
-import { ShowEmptyContext } from '../render/assets'
+import { AssetsContext, ShowEmptyContext, StylesContext, VariablesContext } from '../render/assets'
 import { GridIcon } from '../components/icons'
 import { useOpenArea } from '../shell/openAreas'
 import { useI18n } from '../i18n/context'
@@ -136,6 +136,10 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const lengthUnit = useLengthUnit()
   const { template: tpl, side, selection, scope } = state
   const viewportRef = useRef<HTMLDivElement>(null)
+  // per gli snap point dentro le icone composte usate dai livelli immagine
+  const variables = useContext(VariablesContext)
+  const styles = useContext(StylesContext)
+  const assets = useContext(AssetsContext)
   // con il dito le maniglie sono il doppio, così si prendono senza mirare
   const coarse = useCoarsePointer()
   const handlePx = coarse ? HANDLE_PX * 2 : HANDLE_PX
@@ -874,25 +878,27 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                 </Framed>
               ))}
             {/* snap point di Tabletop Simulator: non si stampano, si vedono solo qui */}
-            {(guides.ttsSnaps ? snapPoints(display[side]) : []).map((p, i) => (
-              <g key={`snap${i}`} className="tts-snap" transform={`translate(${p.x} ${p.y})`}>
-                <circle r={6 * px} vectorEffect="non-scaling-stroke" />
-                <path
-                  d={`M${-9 * px} 0H${9 * px}M0 ${-9 * px}V${9 * px}`}
-                  vectorEffect="non-scaling-stroke"
-                />
-                {/* come in TTS: la freccia punta dove andrà il lato alto dell'oggetto */}
-                {p.angle !== null && (
+            {(guides.ttsSnaps ? snapPoints(display[side], { variables, styles, assets }) : []).map(
+              (p, i) => (
+                <g key={`snap${i}`} className="tts-snap" transform={`translate(${p.x} ${p.y})`}>
+                  <circle r={6 * px} vectorEffect="non-scaling-stroke" />
                   <path
-                    className="tts-snap-dir"
-                    d={`M0 0V${-16 * px}M${-4 * px} ${-12 * px}L0 ${-16 * px}L${4 * px} ${-12 * px}`}
-                    transform={`rotate(${p.angle})`}
+                    d={`M${-9 * px} 0H${9 * px}M0 ${-9 * px}V${9 * px}`}
                     vectorEffect="non-scaling-stroke"
                   />
-                )}
-                {p.tags.length > 0 && <title>{p.tags.join(', ')}</title>}
-              </g>
-            ))}
+                  {/* come in TTS: la freccia punta dove andrà il lato alto dell'oggetto */}
+                  {p.angle !== null && (
+                    <path
+                      className="tts-snap-dir"
+                      d={`M0 0V${-16 * px}M${-4 * px} ${-12 * px}L0 ${-16 * px}L${4 * px} ${-12 * px}`}
+                      transform={`rotate(${p.angle})`}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  )}
+                  {p.tags.length > 0 && <title>{p.tags.join(', ')}</title>}
+                </g>
+              )
+            )}
             {snapped.x !== null && (
               <line
                 x1={snapped.x}

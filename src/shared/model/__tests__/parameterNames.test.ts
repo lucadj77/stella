@@ -155,3 +155,33 @@ describe('richiamo con un campo come argomento', () => {
     expect(substituteFields('A {colpo:forza={forza}} B', fields)).toBe('A Colpisce con forza 3 B')
   })
 })
+
+describe('valori base dei parametri', () => {
+  const vars: Variables = {
+    scambia: {
+      type: 'text',
+      text: 'Dai {dai}, ricevi {ricevi}',
+      params: ['dai', 'ricevi'],
+      defaults: { ricevi: '1' }
+    }
+  }
+  it('valgono quando il richiamo non dà il parametro', () => {
+    const fields = variableFields(vars)
+    expect(substituteFields('{scambia:dai=3}', fields)).toBe('Dai 3, ricevi 1')
+    expect(substituteFields('{scambia:3:2}', fields)).toBe('Dai 3, ricevi 2')
+    expect(substituteFields('{scambia:ricevi=4}', fields)).toBe('Dai , ricevi 4')
+  })
+
+  it('valgono anche per le icone composte', async () => {
+    const { iconArguments } = await import('../iconLayers')
+    const v = {
+      type: 'image' as const,
+      src: '',
+      params: ['n', 'colore'],
+      defaults: { colore: 'oro' },
+      layers: { width: 10, height: 10, layers: [] }
+    }
+    expect(iconArguments(v, 'n=3')).toEqual({ n: '3', colore: 'oro' })
+    expect(iconArguments(v, 'colore=rosso')).toEqual({ n: '', colore: 'rosso' })
+  })
+})
