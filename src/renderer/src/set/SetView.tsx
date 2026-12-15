@@ -1146,7 +1146,7 @@ export default function SetView({
               />
             </span>
           )}
-          <MorePanel label={`${t('set.more')} ▾`} title={t('tip.setMore')}>
+          <MorePanel label={`${t('set.more')} ▾`} title={t('tip.setMore')} closeOnAction>
             <div className="set-more-group">
               <span className="set-more-label">{t('set.moreFields')}</span>
               <button

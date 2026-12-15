@@ -12,6 +12,7 @@ export default function MorePanel({
   className = 'set-more',
   buttonClassName,
   on = false,
+  closeOnAction = false,
   children
 }: {
   label: React.ReactNode
@@ -21,6 +22,8 @@ export default function MorePanel({
   buttonClassName?: string
   /** acceso anche da chiuso: un filtro o un ordine scelti */
   on?: boolean
+  /** Un pulsante del pannello lo chiude: le sue voci aprono finestre e pannelli */
+  closeOnAction?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
@@ -92,6 +95,10 @@ export default function MorePanel({
           ref={panelRef}
           className="set-more-panel"
           style={{ position: 'fixed', right: 'auto', visibility: 'hidden' }}
+          // la finestra che si apre non deve restare sotto il pannello
+          onClick={(e) => {
+            if (closeOnAction && (e.target as HTMLElement).closest('button')) setOpen(false)
+          }}
         >
           {children}
         </div>
