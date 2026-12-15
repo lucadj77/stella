@@ -34,7 +34,8 @@ export default function StartScreen({
   onImportNandeck,
   onImportDextrous,
   onImportZip,
-  onHelp
+  onHelp,
+  onDriveProjects
 }: {
   error: Message | null
   /** Cartella del progetto che non si è aperto per il file di progetto rovinato o mancante */
@@ -52,6 +53,8 @@ export default function StartScreen({
   /** Importa un progetto intero da uno ZIP */
   onImportZip(): void
   onHelp(): void
+  /** StellaSync: scarica un progetto da Google Drive (solo nell'app per computer) */
+  onDriveProjects?(): void
 }): React.JSX.Element {
   const { t, lang } = useI18n()
   useScreenVideos('start')
@@ -190,6 +193,7 @@ export default function StartScreen({
             onChoose={onChoose}
             onImport={() => setImportChoice(true)}
             onHelp={onHelp}
+            onDriveProjects={onDriveProjects}
           />
         ) : (
           <div className="start-actions">
@@ -206,6 +210,11 @@ export default function StartScreen({
             <button onClick={() => setImportChoice(true)} title={t('tip.import')}>
               {t('start.import')}
             </button>
+            {onDriveProjects && (
+              <button onClick={onDriveProjects} title={t('sync.driveProjectsHint')}>
+                {t('sync.driveProjects')}
+              </button>
+            )}
             <button disabled={loading} title={t('tip.example')} onClick={openExample}>
               {t('start.example')}
             </button>
@@ -434,9 +443,11 @@ function Welcome({
   onExample,
   onChoose,
   onImport,
-  onHelp
+  onHelp,
+  onDriveProjects
 }: {
   loading: boolean
+  onDriveProjects?(): void
   onCreate(): void
   onExample(): void
   onChoose(): void
@@ -488,6 +499,11 @@ function Welcome({
         <button onClick={onImport} title={t('tip.import')}>
           {t('start.import')}
         </button>
+        {onDriveProjects && (
+          <button onClick={onDriveProjects} title={t('sync.driveProjectsHint')}>
+            {t('sync.driveProjects')}
+          </button>
+        )}
         <button onClick={onHelp} title={t('tip.help')}>
           {t('app.help')}
         </button>

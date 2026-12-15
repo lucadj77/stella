@@ -1536,6 +1536,22 @@ I backup stanno fuori dal progetto, di base in `Documenti/Stella/Backup`. Le imm
 
 Lo stesso si fa da **Importa… › Backup di Stella** nella schermata iniziale, anche con un backup portato da un altro computer: si sceglie lo zip, poi la cartella in cui estrarlo. Le immagini di un backup non sono nello zip ma nella cartella `assets` accanto, che va copiata insieme.
 
+### 14.1 StellaSync: progetti su Google Drive
+
+StellaSync tiene una copia dei progetti nel tuo Google Drive, per lavorarci da un altro computer. Sul computer il progetto resta dov'è: la copia su Drive sta in una cartella **StellaSync** che Stella crea e usa solo per sincronizzare. Google Drive per computer non serve.
+
+**Collegare l'account.** **⚙ › StellaSync…** (o il pulsante nella Panoramica) › **Collega Google Drive** apre il browser per l'accesso a Google. Stella chiede solo il permesso sui file che crea lei (`drive.file`): non vede né cambia il resto del tuo Drive. **Scollega** toglie il permesso da quel computer.
+
+**Sincronizzare un progetto.** Con il progetto aperto, **Sincronizza questo progetto** crea la sua cartella in StellaSync e la riempie. Su un altro computer, **Progetti su Drive** nella schermata iniziale elenca i progetti sincronizzati: **Scarica** ne mette una copia nella cartella indicata (di base `Documenti/Stella`, **Cambia cartella…** per sceglierne un'altra) e la apre. Da lì i due computer si tengono allineati. **Smetti di sincronizzare** scollega il progetto su quel computer; la copia su Drive resta.
+
+**Quando.** Di base Stella sincronizza all'apertura del progetto, una decina di secondi dopo ogni salvataggio e alla chiusura dell'app; si può aggiungere un intervallo fisso (ogni 5, 15, 30 o 60 minuti). Ogni momento si spegne nella finestra di StellaSync e vale per quel computer; con tutti spenti si sincronizza solo con **Sincronizza ora**. Le sincronizzazioni automatiche aspettano che tutto sia salvato; quello che arriva da Drive aggiorna il progetto aperto. La riga **StellaSync** nella Panoramica dice quando è stata l'ultima.
+
+**Conflitti.** Se lo stesso file è cambiato su due computer fra una sincronizzazione e l'altra, resta la versione del computer che sincronizza e quella di Drive viene salvata accanto, con «Drive» e la data nel nome (per esempio `carta (Drive 2026-12-15 18.05).json`). Per evitarli conviene sincronizzare prima di cambiare computer, o lasciare attiva la sincronizzazione alla chiusura.
+
+**Copie di sicurezza.** Alla prima sincronizzazione del giorno (o della settimana, o mai) Stella copia il progetto dentro Drive, in `StellaSync/Copie di sicurezza`, senza ricaricare i file; di base tiene le ultime 5. Nella finestra di StellaSync, **Scarica come nuovo progetto** riporta una copia in una cartella nuova e la apre: il progetto attuale non viene toccato. Sono in più rispetto ai backup sul computer del capitolo precedente, non al loro posto.
+
+**La cartella StellaSync non si apre con Stella.** Se usi anche Google Drive per computer, la cartella StellaSync compare fra i tuoi file: Stella rifiuta di aprire i progetti che stanno lì, perché i file creati o cambiati in quel modo non arriverebbero agli altri dispositivi. Apri il progetto originale, o scaricalo con **Progetti su Drive**.
+
 ## 15. Importare da Tabletop Creator
 
 **Importa da Tabletop Creator…** converte un progetto di Tabletop Creator in un progetto Stella nuovo: template, set, variabili e immagini. La cartella originale viene solo letta.

@@ -97,6 +97,7 @@ import {
   setProjectFolder
 } from './protocol'
 import { guardWindow, registerCloseGuard } from './closeGuard'
+import { refuseStellaSyncCopy, registerSyncIpc, syncOnClose } from './sync'
 import { clearRecovery, readRecovery, writeRecovery } from './project/recovery'
 import { downloadSkill, type SkillKind } from '../shared/skill'
 import { MessageError, msg } from '../shared/messages'
@@ -374,6 +375,8 @@ function registerIpc(): void {
   })
 
   ipcMain.handle('project:load', async (event, folder: string) => {
+    // una copia tenuta da StellaSync non si apre: si lavora sull'originale
+    await refuseStellaSyncCopy(folder)
     const project = await loadProject(folder)
     setProjectFolder(folder)
     projectName = project.file.name || folder
@@ -820,6 +823,18 @@ function registerIpc(): void {
       tableHost?.change(id, change)
   )
   app.on('before-quit', () => void stopTableHost())
+  registerSyncIpc(getProjectFolder)
+  // StellaSync all'uscita: si aspetta al massimo 20 secondi
+  let quitSynced = false
+  app.on('will-quit', (e) => {
+    const folder = getProjectFolder()
+    if (quitSynced || !folder) return
+    e.preventDefault()
+    quitSynced = true
+    void Promise.race([syncOnClose(folder), new Promise((r) => setTimeout(r, 20_000))]).finally(
+      () => app.quit()
+    )
+  })
   ipcMain.handle('playtest:status', () => playtestStatus())
   ipcMain.handle(
     'playtest:regenerate',

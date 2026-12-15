@@ -31,7 +31,11 @@ const GUIDE_SECTIONS = {
   generate: { it: '10-generare-i-componenti', en: '10-generating-components' },
   export: { it: '11-esportare', en: '11-exporting' },
   pick: { it: '116-scegliere-i-componenti', en: '116-choosing-the-components' },
-  manage: { it: '31-gestire-il-progetto', en: '31-managing-the-project' }
+  manage: { it: '31-gestire-il-progetto', en: '31-managing-the-project' },
+  stellasync: {
+    it: '141-stellasync-progetti-su-google-drive',
+    en: '141-stellasync-projects-on-google-drive'
+  }
 } as const
 export type GuideSection = keyof typeof GUIDE_SECTIONS
 export const guideSectionUrl = (section: GuideSection, lang: string, ref = 'main'): string =>

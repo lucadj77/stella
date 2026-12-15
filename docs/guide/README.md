@@ -1536,6 +1536,22 @@ Backups are kept outside the project, by default in `Documents/Stella/Backup`. I
 
 You can do the same from **Import… › Stella backup** on the start screen, also with a backup brought from another computer: choose the zip, then the folder to extract it to. The images of a backup are not in the zip but in the `assets` folder next to it, which must be copied along.
 
+### 14.1 StellaSync: projects on Google Drive
+
+StellaSync keeps a copy of your projects in your Google Drive, so you can work on them from another computer. On the computer the project stays where it is: the copy on Drive is in a **StellaSync** folder that Stella creates and uses only to sync. Google Drive for desktop is not needed.
+
+**Connecting the account.** **⚙ › StellaSync…** (or the button on the Overview) › **Connect Google Drive** opens the browser to sign in to Google. Stella only asks for permission on the files it creates (`drive.file`): it neither sees nor changes the rest of your Drive. **Disconnect** removes the permission from that computer.
+
+**Syncing a project.** With the project open, **Sync this project** creates its folder in StellaSync and fills it. On another computer, **Projects on Drive** on the start screen lists the synced projects: **Download** puts a copy in the folder shown (by default `Documents/Stella`, **Change folder…** to pick another) and opens it. From then on the two computers stay in step. **Stop syncing** unlinks the project on that computer; the copy on Drive stays.
+
+**When.** By default Stella syncs when the project opens, about ten seconds after each save and when the app closes; you can add a fixed interval (every 5, 15, 30 or 60 minutes). Each moment can be turned off in the StellaSync window and applies to that computer; with all of them off, Stella syncs only with **Sync now**. Automatic syncs wait until everything is saved; what comes from Drive updates the open project. The **StellaSync** line on the Overview says when the last one was.
+
+**Conflicts.** If the same file changed on two computers between syncs, the version of the computer that is syncing stays and the one on Drive is saved next to it, with "Drive" and the date in the name (for example `card (Drive 2026-12-15 18.05).json`). To avoid them, sync before switching computer, or leave syncing on close turned on.
+
+**Backups.** At the first sync of the day (or of the week, or never) Stella copies the project inside Drive, into `StellaSync/Copie di sicurezza`, without uploading the files again; by default it keeps the last 5. In the StellaSync window, **Download as a new project** brings a backup back into a new folder and opens it: the current project is not touched. They come in addition to the backups on the computer described above, not instead of them.
+
+**The StellaSync folder does not open in Stella.** If you also use Google Drive for desktop, the StellaSync folder shows up among your files: Stella refuses to open the projects in there, because files created or changed that way would not reach the other devices. Open the original project, or download it with **Projects on Drive**.
+
 ## 15. Importing from Tabletop Creator
 
 **Import from Tabletop Creator…** converts a Tabletop Creator project into a new Stella project: templates, sets, variables and images. The original folder is only read.

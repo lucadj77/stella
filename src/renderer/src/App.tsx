@@ -27,6 +27,8 @@ import {
 import VideoButton from './components/VideoButton'
 import { useCurrentVideos } from './videoScreen'
 import BackupDialog from './components/BackupDialog'
+import SyncDialog, { DriveProjectsDialog, SyncLine } from './sync/SyncDialog'
+import { useStellaSync } from './sync/useStellaSync'
 import GoogleSheetsDialog, { type SheetImport } from './components/GoogleSheetsDialog'
 import TrashDialog from './components/TrashDialog'
 import ManageDialog from './manage/ManageDialog'
@@ -900,6 +902,15 @@ function App(): React.JSX.Element {
     },
     [setSelected, setArea]
   )
+
+  // StellaSync: sincronizzazione con Google Drive (solo nell'app per computer)
+  const stellaSync = useStellaSync({
+    folder: project?.folder ?? null,
+    dirty: anyDirty,
+    reload: load
+  })
+  const [syncOpen, setSyncOpen] = useState(false)
+  const [driveOpen, setDriveOpen] = useState(false)
 
   /** Rilegge solo i dati, quando il file dati è cambiato fuori da Stella; i template restano */
   const reloadData = useCallback(async () => {
@@ -4602,6 +4613,15 @@ function App(): React.JSX.Element {
                 </option>
               ))}
             </select>
+            {stellaSync && (
+              <button
+                className="settings-sync"
+                title={t('sync.menuHint')}
+                onClick={() => setSyncOpen(true)}
+              >
+                {t('sync.menu')}
+              </button>
+            )}
           </div>
         </>
       )}
@@ -4848,6 +4868,16 @@ function App(): React.JSX.Element {
                                       project={project}
                                       unit={lengthUnit}
                                       actions={homeActions}
+                                      sync={
+                                        stellaSync && (
+                                          <SyncLine
+                                            sync={stellaSync}
+                                            dirty={anyDirty}
+                                            save={saveAll}
+                                            onOpen={() => setSyncOpen(true)}
+                                          />
+                                        )
+                                      }
                                     />
                                   ) : area === 'playtest' ? (
                                     <PlaytestHome
@@ -5138,6 +5168,7 @@ function App(): React.JSX.Element {
                                 onImportNandeck={() => setImporting('nandeck')}
                                 onImportDextrous={() => setImporting('dextrous')}
                                 onImportZip={() => void chooseZip()}
+                                onDriveProjects={stellaSync ? () => setDriveOpen(true) : undefined}
                               />
                             )}
                             {!project && tourState === 'ask' && !touring && (
@@ -5533,6 +5564,25 @@ function App(): React.JSX.Element {
                                 if (await discardOk()) load(folder)
                               }}
                               onClose={() => setBackingUp(false)}
+                            />
+                          )}
+                          {syncOpen && stellaSync && (
+                            <SyncDialog
+                              sync={stellaSync}
+                              projectName={project?.file.name}
+                              dirty={anyDirty}
+                              save={saveAll}
+                              onOpenProject={async (folder) => {
+                                if (await discardOk()) load(folder)
+                              }}
+                              onClose={() => setSyncOpen(false)}
+                            />
+                          )}
+                          {driveOpen && stellaSync && (
+                            <DriveProjectsDialog
+                              sync={stellaSync}
+                              onOpenProject={load}
+                              onClose={() => setDriveOpen(false)}
                             />
                           )}
                           {exportRun && (

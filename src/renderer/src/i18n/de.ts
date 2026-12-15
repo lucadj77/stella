@@ -6895,5 +6895,81 @@ export const de: Record<MessageKey, string> = {
   'explode.shape': 'form',
   'explode.clip': 'zuschnitt',
   'field.strokeRound': 'Rund',
-  'field.strokeRoundHint': 'Runde Linienenden und Ecken, wie bei Symbolen aus Linien'
+  'field.strokeRoundHint': 'Runde Linienenden und Ecken, wie bei Symbolen aus Linien',
+  'sync.menu': 'StellaSync…',
+  'sync.menuHint':
+    'Synchronisiert Projekte mit deinem Google Drive, um auf einem anderen Computer daran zu arbeiten',
+  'sync.intro':
+    'Bewahre eine Kopie deiner Projekte in deinem Google Drive auf und arbeite auf einem anderen Computer daran. Stella sieht nur die Dateien, die sie selbst anlegt, in einem Ordner StellaSync; auf diesem Computer bleibt das Projekt, wo es ist.',
+  'sync.unavailable': 'Diese Version von Stella kann sich nicht mit Google Drive verbinden.',
+  'sync.connect': 'Google Drive verbinden',
+  'sync.connecting': 'Schließe die Anmeldung im Browser ab…',
+  'sync.browserOk': 'Stella ist mit Google Drive verbunden. Du kannst diese Seite schließen.',
+  'sync.browserFail':
+    'Die Anmeldung ist fehlgeschlagen. Geh zurück zu Stella und versuche es erneut.',
+  'sync.account': 'Verbunden als {email}',
+  'sync.disconnect': 'Trennen',
+  'sync.disconnectConfirm.title': 'Google Drive trennen?',
+  'sync.disconnectConfirm':
+    'Die Projekte bleiben auf Drive und auf diesem Computer, werden hier aber nicht mehr synchronisiert, bis du dich wieder verbindest.',
+  'sync.disconnectConfirm.ok': 'Trennen',
+  'sync.project': 'Dieses Projekt',
+  'sync.attach': 'Dieses Projekt synchronisieren',
+  'sync.saveAndAttach': 'Speichern und dieses Projekt synchronisieren',
+  'sync.attachHint':
+    'Legt eine Kopie im Ordner StellaSync auf Drive an. Auf diesem Computer bleibt das Projekt, wo es ist.',
+  'sync.synced': 'Mit StellaSync synchronisiert als „{name}“',
+  'sync.lastSync': 'Letzte Synchronisierung: {when}',
+  'sync.never': 'nie',
+  'sync.now': 'Jetzt synchronisieren',
+  'sync.saveAndSync': 'Speichern und synchronisieren',
+  'sync.detach': 'Synchronisierung beenden',
+  'sync.detachConfirm.title': 'Synchronisierung dieses Projekts beenden?',
+  'sync.detachConfirm':
+    'Dieser Computer synchronisiert es nicht mehr. Die Kopie „{name}“ auf Drive bleibt erhalten, mit ihren Sicherungen.',
+  'sync.detachConfirm.ok': 'Beenden',
+  'sync.working': 'Synchronisiere… {done} von {total}',
+  'sync.backingUp': 'Sicherung auf Drive…',
+  'sync.downloading': 'Wird heruntergeladen…',
+  'sync.done': 'Synchronisiert: {up} Dateien gesendet, {down} empfangen.',
+  'sync.upToDate': 'Alles ist aktuell.',
+  'sync.backupMade': 'Sicherung erstellt: {name}.',
+  'sync.conflicts':
+    'Hier und auf einem anderen Gerät geändert: Die Version dieses Computers bleibt, die andere wird daneben gespeichert:',
+  'sync.errors': 'Nicht synchronisiert, Stella versucht es beim nächsten Mal erneut:',
+  'sync.when': 'Wann auf diesem Computer synchronisiert wird',
+  'sync.onOpen': 'Beim Öffnen des Projekts',
+  'sync.afterSave': 'Kurz nach dem Speichern',
+  'sync.onClose': 'Beim Beenden von Stella',
+  'sync.every': 'Außerdem alle',
+  'sync.everyMinutes': '{n} Minuten',
+  'sync.everyNever': '(nie)',
+  'sync.manualOnly':
+    'Wenn alles aus ist, synchronisiert Stella nur, wenn du auf Jetzt synchronisieren drückst. Automatische Synchronisierungen warten, bis alles gespeichert ist.',
+  'sync.backups': 'Sicherungen auf Drive',
+  'sync.backupsEvery': 'Sicherung erstellen',
+  'sync.backups.day': 'bei der ersten Synchronisierung des Tages',
+  'sync.backups.week': 'bei der ersten Synchronisierung der Woche',
+  'sync.backups.off': 'nie',
+  'sync.backupsKeep': 'Sicherungen pro Projekt behalten',
+  'sync.backupsList': 'Sicherungen dieses Projekts',
+  'sync.backupsNone': 'Noch keine Sicherungen.',
+  'sync.restore': 'Als neues Projekt herunterladen',
+  'sync.restoreName': '{name} (Sicherung {date})',
+  'sync.changeFolder': 'Ordner ändern…',
+  'sync.driveProjects': 'Projekte auf Drive',
+  'sync.driveProjectsHint':
+    'Ein mit StellaSync synchronisiertes Projekt von einem anderen Computer herunterladen',
+  'sync.driveProjectsIntro':
+    'Mit StellaSync synchronisierte Projekte von deinen anderen Computern. Ein heruntergeladenes Projekt ist ein neuer Ordner auf diesem Computer, der synchron bleibt.',
+  'sync.driveProjectsNone':
+    'Noch keine Projekte auf Drive. Öffne auf dem anderen Computer ein Projekt und wähle StellaSync… › Dieses Projekt synchronisieren.',
+  'sync.download': 'Herunterladen',
+  'sync.downloadTo': 'Es kommt in diesen Ordner:',
+  'sync.insideCopy':
+    'Dieser Ordner ist eine von StellaSync auf Google Drive verwaltete Kopie und kann hier nicht geöffnet werden: Öffne das ursprüngliche Projekt oder lade es mit Projekte auf Drive herunter.',
+  'sync.notSynced': 'Dieses Projekt wird nicht mit StellaSync synchronisiert.',
+  'sync.home.synced': 'StellaSync: synchronisiert {when}',
+  'sync.home.off': 'StellaSync: nicht synchronisiert',
+  'sync.home.reloaded': 'Mit den Änderungen von Drive aktualisiert.'
 }
