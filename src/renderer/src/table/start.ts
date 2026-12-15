@@ -35,6 +35,7 @@ import {
 } from '../../../shared/table'
 import {
   parseTableSchema,
+  seatPick,
   TABLE_FENCE,
   withRow,
   type CellRule,
@@ -505,12 +506,17 @@ export interface GameLayout {
   placed?: { area: number; seat: number | null; dx: number; dy: number }[]
 }
 
-/** Un'area del giocatore per un posto: {seat} diventa il suo numero (da 1), {color} il suo colore */
+/**
+ * Un'area del giocatore per un posto: {seat} diventa il suo numero (da 1), {color} il suo colore e
+ * {seat:A|B|C} la voce del suo posto (A al primo, B al secondo…)
+ */
 export function seatArea(a: TableArea, seat: number, color: string): TableArea {
   const text = JSON.stringify(a)
-  if (!text.includes('{seat}') && !text.includes('{color}')) return a
+  if (!text.includes('{seat') && !text.includes('{color}')) return a
   return JSON.parse(
-    text.replaceAll('{seat}', String(seat + 1)).replaceAll('{color}', color || 'white')
+    seatPick(text, seat)
+      .replaceAll('{seat}', String(seat + 1))
+      .replaceAll('{color}', color || 'white')
   ) as TableArea
 }
 
@@ -697,13 +703,13 @@ export function layoutTable(
       })
     )
     // le opzioni dei mazzi (where, with, split): ogni riga deck al primo mazzo del suo set
-    const deckExtras = new Map<PieceInit, ItemExtra>()
+    // (anche le righe deck senza opzioni prendono il loro mazzo, così le altre non lo rubano)
+    const deckExtras = new Map<PieceInit, ItemExtra | undefined>()
     items.forEach((it, k) => {
-      const extra = area.extras[k]
-      if (it.kind !== 'deck' || !extra) return
+      if (it.kind !== 'deck') return
       const set = resolveCard(it.card, sets)?.card.set
       const p = inits.find((q) => q.kind === 'deck' && q.card.set === set && !deckExtras.has(q))
-      if (p) deckExtras.set(p, extra)
+      if (p) deckExtras.set(p, area.extras[k])
     })
     for (const p of inits) {
       const ex = deckExtras.get(p)
@@ -717,6 +723,7 @@ export function layoutTable(
           ? { stack: true }
           : {}),
         ...(ex?.with?.length ? { with: ex.with } : {}),
+        ...(ex?.each ? { own: true } : {}),
         ...(ex?.where
           ? {
               rows: whereRows(

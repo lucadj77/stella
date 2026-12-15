@@ -87,6 +87,23 @@ describe('newTable', () => {
     const t = newTable([...inits, { ...inits[2], x: 300 }], copies, 1)
     expect(t.pieces).toHaveLength(4)
   })
+  it('a deck with each takes a whole copy of the set, also after another deck', () => {
+    const own = { ...inits[2], x: 300, own: true }
+    const t = newTable([...inits, own, { ...own, x: 400 }], copies, 1)
+    expect(t.pieces).toHaveLength(6)
+    expect(pieceById(t, 'p3')!.cards).toHaveLength(6)
+    // la copia intera: anche le carte che lo schema mette già sul tavolo
+    expect(pieceById(t, 'p5')!.cards).toHaveLength(8)
+    expect(pieceById(t, 'p6')!.cards).toHaveLength(8)
+  })
+  it('a deck with each still keeps only the chosen rows', () => {
+    const own = { ...inits[2], own: true, rows: { prod: [1, 2] } }
+    const t = newTable([own, { ...own, x: 300 }], copies, 1)
+    expect(t.pieces.map((p) => p.cards.map((c) => c.row).sort())).toEqual([
+      [1, 2],
+      [1, 2]
+    ])
+  })
   it('copies are removed one at a time', () => {
     const twice = (s: string): TableCard[] => [...copies(s), ...copies(s)]
     const deck = pieceById(newTable(inits, twice, 3), 'p3')!

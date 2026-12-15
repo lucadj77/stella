@@ -153,6 +153,11 @@ export interface ItemExtra {
   where?: { column: string; value: string; op?: WhereOp }
   /** Altri set le cui carte si mescolano nel mazzo (with=set,set) */
   with?: string[]
+  /**
+   * Il mazzo è una copia intera del set (`each`): in un'area del giocatore ognuno ha la sua, e
+   * non toglie carte agli altri mazzi dello stesso set
+   */
+  each?: boolean
 }
 
 /**
@@ -482,6 +487,25 @@ export function withRow(ref: string): string {
   return `${path}/1${q < 0 ? '' : ref.slice(q)}`
 }
 
+/** `{seat:Rosso|Verde|Blu}`: una voce per posto, in ordine dal primo */
+export const SEAT_LIST = /\{seat:([^{}"]*)\}/g
+
+/**
+ * Il testo con `{seat:A|B|C}` sostituito dalla voce del posto (da 0); vuoto per i posti oltre la
+ * lista
+ */
+export function seatPick(text: string, seat: number): string {
+  return text.replace(SEAT_LIST, (_, list: string) => list.split('|')[seat]?.trim() ?? '')
+}
+
+/** Le voci di ogni `{seat:…}` del testo, per controllare i nomi dei set */
+export function seatChoices(text: string): string[] {
+  const m = [...text.matchAll(SEAT_LIST)]
+  if (!m.length) return [text]
+  const most = Math.max(...m.map((x) => x[1].split('|').length))
+  return Array.from({ length: most }, (_, k) => seatPick(text, k))
+}
+
 const newArea = (kind: AreaKind, label: string): TableArea => ({
   kind,
   label,
@@ -498,7 +522,7 @@ const newArea = (kind: AreaKind, label: string): TableArea => ({
 
 /** Le opzioni che il tavolo aggiunge alle righe della preparazione */
 const TABLE_OPTS =
-  /^(accepts|face|tag|tags|leftover|shuffle|split|where|with|stack)=|^(snap|hidden)$/i
+  /^(accepts|face|tag|tags|leftover|shuffle|split|where|with|stack)=|^(snap|hidden|each)$/i
 
 export function parseTableSchema(lines: string[], starts: number[]): TableSchema {
   const out: TableSchema = { players: { min: 1, max: 4 }, areas: [], bad: [] }
@@ -1021,7 +1045,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (head !== 'deck' || !list.length) ok = false
         else extra.with = list
       } else if (k2 === 'hidden') extra.toBox = true
-      else if (k2 === 'stack') {
+      else if (k2 === 'each') {
+        if (head !== 'deck') ok = false
+        else extra.each = true
+      } else if (k2 === 'stack') {
         if ((head !== 'deck' && head !== 'card') || !/^(yes|no)$/i.test(value)) ok = false
         else if (value.toLowerCase() === 'yes') extra.stack = true
       } else if (k2 === 'shuffle') {
@@ -1290,7 +1317,15 @@ function areaLines(
     if (extra?.toBox) opts.push('leftover=box')
     if (extra?.ordered) opts.push('shuffle=no')
     if (extra?.stack) opts.push('stack=yes')
-    const enc = (x: string): string => encodeURIComponent(x).replace(/%2F/g, '/')
+    // le graffe di {seat} e {seat:A|B} restano leggibili
+    const enc = (x: string): string =>
+      encodeURIComponent(x)
+        .replace(/%2F/g, '/')
+        .replace(/%7B/g, '{')
+        .replace(/%7D/g, '}')
+        .replace(/%7C/g, '|')
+        .replace(/%3A/g, ':')
+    if (extra?.each) opts.push('each')
     if (extra?.where)
       opts.push(`where=${enc(extra.where.column)}${extra.where.op ?? '='}${enc(extra.where.value)}`)
     if (extra?.with?.length) opts.push(`with=${extra.with.map(enc).join(',')}`)

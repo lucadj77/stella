@@ -1452,6 +1452,15 @@ La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte
 
 Una **griglia** di caselle grandi come le carte di un set tiene una carta per casella: scegli quali carte accetta ogni casella, quale faccia è in alto e con **Riempi** quale mazzo la riempie all'inizio. Anche i punti di aggancio dei template fatti per Tabletop Simulator funzionano sul tavolo.
 
+**Carte per ogni giocatore.** Un mazzo messo nell'area del giocatore si ripete per ogni posto. Sceglilo e, nella scheda **Elemento**, la voce **Carte per ogni giocatore** dice cosa riceve ognuno:
+
+- **Una copia intera del set a testa**: tutti partono con lo stesso mazzo completo, come i mazzi iniziali dei deck building;
+- **Un set diverso per ogni giocatore**: scegli il set del giocatore 1, quello del giocatore 2 e così via, per esempio le carte rosse al primo e le verdi al secondo;
+- **Solo le carte con il numero del giocatore**: un solo set, con una colonna o un campo calcolato che vale 1 sulle carte del giocatore 1, 2 su quelle del giocatore 2 e così via;
+- **Tutte al giocatore 1**: il primo posto prende tutto il set e gli altri restano vuoti.
+
+Il mazzo segue il numero del posto, non il colore scelto: con i colori di base il giocatore 1 è rosso, il 2 blu, il 3 verde e il 4 giallo. Se il mazzo ha un nome, le **Carte iniziali** di un'area nascosta pescano la mano dal mazzo di ogni giocatore.
+
 Lo schema si salva da solo mentre lo cambi, come documenti, note e bot; accanto a **Torna a giocare** si legge dove è stato salvato. Se stai cambiando un solo caso (un numero di giocatori o una variante, con **Modifiche per**) si salva quando esci da quel caso. ↶ e ↷ (⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Y) annullano e rifanno le modifiche, anche dopo il salvataggio. **Codice** mostra il testo del file, per leggerlo o cambiarlo direttamente, e **Torna a giocare** inizia una partita col tavolo nuovo.
 
 ### 13.4 Turni e automazioni

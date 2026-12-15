@@ -1452,6 +1452,15 @@ The **hand** is the strip below the table, in your color: drag cards from the ta
 
 A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. The snap points of the templates made for Tabletop Simulator work on the table too.
 
+**Cards for each player.** A deck placed in the player area is repeated for every seat. Choose it and, in the **Element** tab, **Cards for each player** says what each player gets:
+
+- **A full copy of the set each**: everyone starts with the same complete deck, like the starting decks of deck-building games;
+- **A different set for each player**: choose the set of player 1, the set of player 2 and so on, for example the red cards for the first and the green ones for the second;
+- **Only the cards with the player's number**: a single set, with a column or a calculated field that holds 1 on the cards of player 1, 2 on those of player 2 and so on;
+- **All to player 1**: the first seat takes the whole set and the others stay empty.
+
+The deck follows the seat number, not the chosen color: with the default colors player 1 is red, 2 blue, 3 green and 4 yellow. If the deck has a name, the **Starting cards** of a hidden area deal each player's hand from their own deck.
+
 The schema saves itself while you change it, like documents, notes and bots; next to **Back to the game** you can read where it was saved. If you are changing a single case (a player count or a variant, with **Changes for**) it is saved when you leave that case. ↶ and ↷ (⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Y) undo and redo the changes, even after saving. **Code** shows the text of the file, to read it or change it directly, and **Back to the game** starts a game with the new table.
 
 ### 13.4 Turns and automations

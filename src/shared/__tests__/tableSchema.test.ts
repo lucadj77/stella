@@ -3,6 +3,8 @@ import {
   parseCells,
   parseTableSchema,
   schemaSource,
+  seatChoices,
+  seatPick,
   withRow,
   writeTableSchema
 } from '../tableSchema'
@@ -115,6 +117,27 @@ describe('parseTableSchema', () => {
     expect(back).toContain('where=livello=1 split=3')
     expect(back).toContain('with=sponsor,meeple%20TTS')
     expect(parse(back).areas[0].extras).toEqual(h.areas[0].extras)
+  })
+  it('reads and writes decks for every player', () => {
+    const h = parse(
+      'area player\ndeck Base 0,0 name=mio each\ndeck {seat:Rosso|Carte%20verdi} 80,0\ndeck Carte 160,0 where=Giocatore={seat}'
+    )
+    expect(h.bad).toEqual([])
+    expect(h.areas[0].extras[0]).toEqual({ each: true })
+    expect(h.areas[0].setup.items[1]).toMatchObject({ card: '{seat:Rosso|Carte%20verdi}/1' })
+    expect(h.areas[0].extras[2]).toEqual({ where: { column: 'Giocatore', value: '{seat}' } })
+    const back = schemaSource(h)
+    expect(back).toContain('name=mio each')
+    expect(back).toContain('deck {seat:Rosso|Carte%20verdi}/1 80,0')
+    expect(back).toContain('where=Giocatore={seat}')
+    expect(parse(back).areas[0].extras).toEqual(h.areas[0].extras)
+    expect(parse('card Base/1 0,0 each').bad).toHaveLength(1)
+  })
+  it('picks the entry of each seat', () => {
+    expect(seatPick('{seat:Rosso|Verde|Blu}/1', 1)).toBe('Verde/1')
+    expect(seatPick('{seat:Rosso|Verde}/1', 3)).toBe('/1')
+    expect(seatChoices('{seat:A|B}/{seat:1|2|3}')).toEqual(['A/1', 'B/2', '/3'])
+    expect(seatChoices('Base/1')).toEqual(['Base/1'])
   })
   it('reads and writes starting cards of a hand', () => {
     const h = parse('area player\nhand "Mano" others=none from=@produzioni count=3 from=@premi')

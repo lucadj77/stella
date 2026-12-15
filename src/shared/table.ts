@@ -372,6 +372,11 @@ export interface PieceInit {
   with?: string[]
   /** Mazzo: per set, le sole righe (da 1) che prende; un set assente le prende tutte */
   rows?: Record<string, number[]>
+  /**
+   * Mazzo: una copia intera del set tutta sua (`each`), senza togliere carte agli altri mazzi;
+   * in un'area del giocatore ogni posto ha la sua
+   */
+  own?: boolean
 }
 
 /** Numeri a caso ripetibili dal seme (mulberry32) */
@@ -471,7 +476,8 @@ export function newTable(
     // toccano: tutte, o solo le righe scelte; quelle prese non vanno ai mazzi dopo
     const all: TableCard[] = []
     for (const set of [p.card.set, ...(p.with ?? [])]) {
-      const left = pool(set)
+      // `each`: le carte vengono da una copia nuova del set, non da quelle rimaste
+      const left = p.own ? [...copies(set)] : pool(set)
       const only = p.rows?.[set]
       const keep: TableCard[] = []
       for (const c of left) (!only || only.includes(c.row) ? all : keep).push(c)

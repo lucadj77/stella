@@ -11,6 +11,7 @@ import {
   type CellFace,
   type CellRule,
   type HandOthers,
+  type ItemExtra,
   type TableArea,
   type ElementKind,
   type TableQuestion,
@@ -730,9 +731,124 @@ export default function SchemaPanel({
           it.kind === 'deck' &&
           (k < ai || (k === ai && j < i)) &&
           setOf(it.card) === setOf(card) &&
-          !x.extras[j]?.where
+          !x.extras[j]?.where &&
+          !x.extras[j]?.each
       )
     )
+  /** Le colonne del foglio e i campi calcolati di un set, per `where=` */
+  const columnsOf = (set: string): string[] => {
+    const cols = (sets.find((x) => x.name === set)?.data?.headers ?? []).filter((h) => h.trim())
+    const low = new Set(cols.map((c) => c.toLowerCase()))
+    return [...cols, ...(fields[set] ?? []).filter((f) => !low.has(f.toLowerCase()))]
+  }
+  /**
+   * Come un mazzo in un'area del giocatore dà le carte a ogni posto: tutto al primo (come prima),
+   * una copia intera a testa (`each`), un set per posto (`{seat:A|B}`) o le righe col suo numero
+   * (`where=colonna={seat}`)
+   */
+  const perPlayer = (card: string, extra: ItemExtra, ai: number, i: number): React.ReactNode => {
+    const side = /[?&]side=back/.test(card) ? '?side=back' : ''
+    const path = card.replace(/[?&]side=(back|front)/, '')
+    const list = /^\{seat:([^{}]*)\}(?:\/(\d+))?$/.exec(path)
+    const mode = list
+      ? 'list'
+      : extra.each
+        ? 'each'
+        : extra.where?.value === '{seat}'
+          ? 'rows'
+          : 'first'
+    const entries = list ? list[1].split('|').map((x) => decodeURIComponent(x.trim())) : []
+    const base = list ? entries.find(Boolean) || setNames[0] || '' : setOf(card)
+    const enc = (x: string): string => x.replace(/%/g, '%25').replace(/ /g, '%20')
+    const listCard = (names: string[]): string =>
+      `{seat:${names.map(enc).join('|')}}/${list?.[2] ?? '1'}${side}`
+    const setDeck = (f: (target: { card: string }, x: ItemExtra) => void): void =>
+      edit((d) => {
+        const target = d.areas[ai].setup.items[i]
+        if (target.kind !== 'deck') return
+        const x = { ...(d.areas[ai].extras[i] ?? {}) }
+        f(target, x)
+        d.areas[ai].extras[i] = x
+      })
+    const choose = (m: string): void =>
+      setDeck((target, x) => {
+        // si parte sempre da un mazzo del solo set, senza le altre scelte per giocatore
+        target.card = `${enc(base)}/1${side}`
+        delete x.each
+        if (x.where?.value === '{seat}') delete x.where
+        if (m === 'each') x.each = true
+        if (m === 'list')
+          target.card = listCard(Array.from({ length: schema.players.max }, () => base))
+        if (m === 'rows') {
+          const cols = columnsOf(base)
+          const col =
+            cols.find((c) => /^(giocatore|player|seat|posto)$/i.test(c)) ?? cols[0] ?? 'Player'
+          x.where = { column: col, value: '{seat}' }
+        }
+      })
+    const seats = Math.max(schema.players.max, entries.length)
+    return (
+      <div className="table-edit-perplayer">
+        <label>
+          {t('table.edit.perPlayer')}
+          <select value={mode} onChange={(e) => choose(e.target.value)}>
+            {(['first', 'each', 'list', 'rows'] as const).map((m) => (
+              <option key={m} value={m}>
+                {t(`table.edit.perPlayer.${m}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {mode === 'list' &&
+          Array.from({ length: seats }, (_, k) => (
+            <label key={k}>
+              {t('table.seat', { n: k + 1 })}
+              <select
+                value={entries[k] ?? ''}
+                onChange={(e) =>
+                  setDeck((target) => {
+                    const now = Array.from({ length: seats }, (_, j) => entries[j] ?? '')
+                    now[k] = e.target.value
+                    target.card = listCard(now)
+                  })
+                }
+              >
+                <option value="">{t('table.edit.perPlayer.nothing')}</option>
+                {[...new Set([...setNames, ...entries.filter(Boolean)])].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        {mode === 'rows' && (
+          <label>
+            {t('table.edit.perPlayer.column')}
+            <select
+              value={extra.where?.column ?? ''}
+              onChange={(e) =>
+                setDeck((_, x) => (x.where = { column: e.target.value, value: '{seat}' }))
+              }
+            >
+              {[...new Set([...columnsOf(base), extra.where?.column ?? ''])]
+                .filter(Boolean)
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+        <p className="muted table-help">
+          {mode === 'first' && sharedDeck(card, ai, i)
+            ? t('table.edit.sharedDeck')
+            : t(`table.edit.perPlayer.${mode}Hint`)}
+        </p>
+      </div>
+    )
+  }
   /** «Solo se…»: in che caso delle varianti vale un elemento (o un'area nascosta) */
   const onlyIfField = (ai: number, kind: ElementKind, index: number): React.ReactNode => {
     const obj = schema.areas[ai] ? elementObject(schema.areas[ai], kind, index) : undefined
@@ -1544,7 +1660,8 @@ export default function SchemaPanel({
               />
             </label>
           )}
-          {it.kind === 'deck' && sharedDeck(it.card, ai, i) && (
+          {it.kind === 'deck' && seat && perPlayer(it.card, extra, ai, i)}
+          {it.kind === 'deck' && !seat && sharedDeck(it.card, ai, i) && (
             <p className="muted table-help">{t('table.edit.sharedDeck')}</p>
           )}
           {(it.kind === 'card' || it.kind === 'zone') && (
