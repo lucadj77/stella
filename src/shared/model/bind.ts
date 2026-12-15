@@ -28,6 +28,7 @@ import {
   resolveColor,
   variableFields,
   PARAMS_KEY,
+  DEFAULTS_KEY,
   argumentSegments,
   unquote,
   type Variables
@@ -834,7 +835,9 @@ function withParameters(
       // {raccogli} senza parametri: solo se il testo ne aspetta, per segnalarli
       if (!has(name) || (rest === undefined && !fields[name].match(PLACEHOLDER))) return m
       const names = fields[PARAMS_KEY(name)]?.split(':') ?? []
-      const args = placeArguments(
+      // i valori base dei parametri che il richiamo non dà
+      const defaults = JSON.parse(fields[DEFAULTS_KEY(name)] ?? '[]') as (string | null)[]
+      const placed = placeArguments(
         rest === undefined
           ? []
           : argumentSegments(substituteFields(rest, fields, images, missing), names).map(
@@ -842,6 +845,9 @@ function withParameters(
             ),
         names
       )
+      const args = names.length
+        ? names.map((_, i) => placed[i] ?? defaults[i] ?? undefined)
+        : placed
       return fields[name].replace(PLACEHOLDER, (_, n: string, forms?: string) => {
         const arg = args[Number(n) - 1]
         if (arg === undefined) missing?.(name, names[Number(n) - 1] ?? n)

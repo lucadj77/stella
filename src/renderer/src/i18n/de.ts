@@ -2681,7 +2681,7 @@ export const de: Record<MessageKey, string> = {
   'variable.paramHint':
     '{{param}} in den Text schreiben; bei jeder Verwendung {variable:{param}=3}',
   'variable.paramName': 'Parametername',
-  'variable.paramTest': 'Test',
+  'variable.paramTest': 'Standard',
   'variable.removeParam':
     'Parameter entfernen (Verwendungen der Reihe nach danach rücken um eins auf)',
   'variable.removeShort': 'Entfernen',

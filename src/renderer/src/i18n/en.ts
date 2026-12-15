@@ -2594,7 +2594,7 @@ export const en = {
   'variable.paramExists': 'Another parameter has this name',
   'variable.paramHint': 'Write {{param}} in the text; in each use {variable:{param}=3}',
   'variable.paramName': 'Parameter name',
-  'variable.paramTest': 'try',
+  'variable.paramTest': 'default',
   'variable.removeParam': 'Remove parameter (uses in order after it move up by one)',
   'variable.removeShort': 'Remove',
   'variable.color': 'Color',

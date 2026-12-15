@@ -54,6 +54,8 @@ export interface ImageVariable extends ImageSettings {
    * di un livello), e si richiama con {costo:3} o {costo:n=3}
    */
   params?: string[]
+  /** Valore base di un parametro, usato quando il richiamo non lo dà: parametro → valore */
+  defaults?: Record<string, string>
 }
 
 /** I livelli di un'icona composta, in mm, scritti come nei file dei template */
@@ -74,6 +76,8 @@ export interface TextVariable {
    * {dai|carta|carte}), e si richiama con {scambia:3:1} o {scambia:ricevi=1:dai=3}
    */
   params?: string[]
+  /** Valore base di un parametro, usato quando il richiamo non lo dà: parametro → valore */
+  defaults?: Record<string, string>
 }
 
 /** Colore con un nome, usabile in ogni proprietà colore */
@@ -217,6 +221,20 @@ export function parameterNames(v: Variable | undefined): string[] {
  */
 export const PARAMS_KEY = (name: string): string => `\u0001params:${name}`
 
+/** Chiave nascosta tra i campi con i valori base dei parametri, in JSON, nell'ordine dei nomi */
+export const DEFAULTS_KEY = (name: string): string => `\u0001defaults:${name}`
+
+/** I valori base dei parametri nell'ordine dei nomi: null dove non c'è */
+export function parameterDefaults(
+  v: { defaults?: Record<string, string> },
+  params: string[]
+): (string | null)[] {
+  return params.map((p) => {
+    const d = v.defaults?.[p]
+    return d !== undefined && d !== '' ? d : null
+  })
+}
+
 /**
  * Nel testo di una variabile, i parametri con nome diventano numeri: {dai} → {1},
  * {dai|carta|carte} → {1|carta|carte}, anche dentro le forme. Il resto del testo non cambia.
@@ -258,6 +276,8 @@ export function variableFields(
       const params = parameterNames(v)
       out[name] = numberParameters(translation(v.texts, language) ?? v.text, params)
       if (params.length) names[PARAMS_KEY(name)] = params.join(':')
+      const defaults = parameterDefaults(v, params)
+      if (defaults.some((d) => d !== null)) names[DEFAULTS_KEY(name)] = JSON.stringify(defaults)
     } else if (v.type === 'value') out[name] = translation(v.values, language) ?? v.value
   }
   for (let i = 0; i < MAX_DEPTH; i++) {

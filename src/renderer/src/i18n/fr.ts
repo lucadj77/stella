@@ -2672,7 +2672,7 @@ export const fr: Record<MessageKey, string> = {
   'variable.paramExists': 'Un autre paramètre porte ce nom',
   'variable.paramHint': 'Écrivez {{param}} dans le texte ; à chaque usage {variable:{param}=3}',
   'variable.paramName': 'Nom du paramètre',
-  'variable.paramTest': 'essai',
+  'variable.paramTest': 'base',
   'variable.removeParam':
     'Retirer le paramètre (les usages dans l’ordre après lui remontent d’un cran)',
   'variable.removeShort': 'Retirer',
