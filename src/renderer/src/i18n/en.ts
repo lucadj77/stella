@@ -6645,7 +6645,7 @@ export const en = {
   'path.rules.new.text': 'Click New document.',
   'path.rules.write.title': 'Write',
   'path.rules.write.text':
-    'Write on the page as in a word processor: a title, a paragraph. Then click Next.',
+    'Click on the page and write as in a word processor; + Add puts in a title or another paragraph. Then click Next.',
   'path.rules.add.title': 'Add',
   'path.rules.add.text': 'Click Add: it inserts a block below the one you chose.',
   'path.rules.component.title': 'A component',
@@ -6683,7 +6683,8 @@ export const en = {
     'The whole game of the videos, with every component, the tables and the rules. Downloaded from the Stella site the first time (about 12 MB), then it opens like any project.',
   'example.downloading': 'Downloading the complete example…',
   'example.downloadFailed':
-    'The complete example could not be downloaded. Check the connection and try again, or open the simple one.'
+    'The complete example could not be downloaded. Check the connection and try again, or open the simple one.',
+  'documents.emptyClick': 'The document is empty: click here to start writing.'
 }
 
 export type MessageKey = keyof typeof en

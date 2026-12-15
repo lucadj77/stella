@@ -5328,7 +5328,7 @@ export const fr: Record<MessageKey, string> = {
   'table.auto.askOk': 'Lancer',
   'table.button.nothing': "« {name} » : rien à faire pour l'instant.",
   'table.pick.prompt': '« {name} » : choisissez une pièce',
-  'table.pick.hint': 'Touchez l\'une des pièces en surbrillance. Échap annule.',
+  'table.pick.hint': "Touchez l'une des pièces en surbrillance. Échap annule.",
   'table.button.noAuto': "Aucune automatisation ne s'appelle « {name} ».",
   'table.button.notYours': 'Seul {who} peut appuyer sur ce bouton.',
   'table.button.notNow': 'Ce bouton ne fonctionne que pendant « {when} ».',
@@ -6818,7 +6818,7 @@ export const fr: Record<MessageKey, string> = {
   'path.rules.new.text': 'Clique sur Nouveau document.',
   'path.rules.write.title': 'Écris',
   'path.rules.write.text':
-    'Écris sur la page comme dans un traitement de texte : un titre, un paragraphe. Puis clique sur Suivant.',
+    'Clique sur la page et écris comme dans un traitement de texte ; + Ajouter insère un titre ou un autre paragraphe. Puis clique sur Suivant.',
   'path.rules.add.title': 'Ajouter',
   'path.rules.add.text': 'Clique sur Ajouter : cela insère un bloc sous celui choisi.',
   'path.rules.component.title': 'Un composant',
@@ -6857,5 +6857,6 @@ export const fr: Record<MessageKey, string> = {
     'Le jeu complet des vidéos, avec tous les composants, les tables et la règle. Téléchargé depuis le site de Stella la première fois (environ 12 Mo), puis il s’ouvre comme tout projet.',
   'example.downloading': 'Téléchargement de l’exemple complet…',
   'example.downloadFailed':
-    'Impossible de télécharger l’exemple complet. Vérifie la connexion et réessaie, ou ouvre l’exemple simple.'
+    'Impossible de télécharger l’exemple complet. Vérifie la connexion et réessaie, ou ouvre l’exemple simple.',
+  'documents.emptyClick': 'Le document est vide : cliquez ici pour commencer à écrire.'
 }

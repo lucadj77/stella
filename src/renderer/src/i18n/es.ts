@@ -6760,7 +6760,7 @@ export const es: Record<MessageKey, string> = {
   'path.rules.new.text': 'Haz clic en Nuevo documento.',
   'path.rules.write.title': 'Escribe',
   'path.rules.write.text':
-    'Escribe en la página como en un procesador de textos: un título, un párrafo. Luego haz clic en Siguiente.',
+    'Haz clic en la página y escribe como en un procesador de textos; + Añadir pone un título u otro párrafo. Luego haz clic en Siguiente.',
   'path.rules.add.title': 'Añadir',
   'path.rules.add.text': 'Haz clic en Añadir: inserta un bloque debajo del elegido.',
   'path.rules.component.title': 'Un componente',
@@ -6798,5 +6798,6 @@ export const es: Record<MessageKey, string> = {
     'El juego completo de los vídeos, con todos los componentes, las mesas y el reglamento. Se descarga del sitio de Stella la primera vez (unos 12 MB) y luego se abre como cualquier proyecto.',
   'example.downloading': 'Descargando el ejemplo completo…',
   'example.downloadFailed':
-    'No se pudo descargar el ejemplo completo. Comprueba la conexión e inténtalo de nuevo, o abre el sencillo.'
+    'No se pudo descargar el ejemplo completo. Comprueba la conexión e inténtalo de nuevo, o abre el sencillo.',
+  'documents.emptyClick': 'El documento está vacío: haz clic aquí para empezar a escribir.'
 }

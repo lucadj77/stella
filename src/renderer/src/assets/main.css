@@ -16745,3 +16745,7 @@ button.home-next-item {
 .guided-path-wait {
   margin: 8px 0 0;
 }
+
+.doc-empty-start {
+  cursor: text;
+}

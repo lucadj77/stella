@@ -588,8 +588,24 @@ function App(): React.JSX.Element {
       if (e.key === 'Escape' && !document.querySelector('.dialog-backdrop, .menu-panel'))
         setStylesOpen(false)
     }
+    // un clic fuori dal pannello lo chiude (non le finestre e i menu aperti dal pannello stesso)
+    const onDown = (e: PointerEvent): void => {
+      const target = e.target as Element | null
+      if (!target?.closest || document.querySelector('.dialog-backdrop, .menu-panel')) return
+      if (
+        target.closest(
+          '.styles-drawer, .styles-open, .guided-path, .sidebar-preview, [role="dialog"], [role="menu"], [role="listbox"]'
+        )
+      )
+        return
+      setStylesOpen(false)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onDown, true)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onDown, true)
+    }
   }, [stylesOpen])
   const drawer = stylesOpen
   // la pressione lunga apre i menu del tasto destro anche su iPad e iPhone

@@ -94,6 +94,8 @@ interface Props {
    * Il blocco che si sta scrivendo sulla pagina (PageTextEditor): al posto del suo testo, o di
    * quello della voce `part` di un elenco, c'è il campo che `render` restituisce
    */
+  /** Il testo del documento vuoto quando si può scrivere sulla pagina */
+  emptyHint?: string
   edit?: PageEdit
   /** Lingua delle carte del documento (documentLocalization); nessuna per la principale */
   localization?: Localization
@@ -156,7 +158,8 @@ export default function DocumentPreview({
   scalable = false,
   onPick,
   edit,
-  localization
+  localization,
+  emptyHint
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const assets = useContext(AssetsContext)
@@ -192,7 +195,11 @@ export default function DocumentPreview({
         ...(scaled ? { transform: `scale(${zoom})` } : {})
       }}
     >
-      {!blocks.length && <p className="muted">{t('documents.empty')}</p>}
+      {!blocks.length && (
+        <p className={emptyHint ? 'muted doc-empty-start' : 'muted'}>
+          {emptyHint ?? t('documents.empty')}
+        </p>
+      )}
       {groups(blocks).map(({ box, items }) => {
         /* chiave per posizione: scrivendo prima di una carta la carta non si ridisegna */
         const list = items.map(({ block: b, k }) => (

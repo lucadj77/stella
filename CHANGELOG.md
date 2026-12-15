@@ -28,6 +28,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - In the card form the translated fields (effect@en) show the formatted text like the main field, with the variables in their language.
 - A layered icon used with parameters (medal:value=2) counts as used, and renaming it updates the layers that call it; in the icon editor the layers that are not parameters are fixed.
 - More space under the Cards / Template tabs and under the heading of the open property panels.
+- Typing `{` or `*` in a short card field no longer turns it into the formatted box while you write: the field keeps focus and the suggestions open.
+- The Styles and variables panel closes when you click outside it.
+- Export and Tabletop Simulator no longer list layered icons called with parameters (`medaglione:valore=3`) as missing images.
+- An empty document: a click on the page starts the first paragraph.
 
 ### Italiano
 
@@ -51,6 +55,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - Nel modulo della carta i campi tradotti (effetto@en) mostrano il testo formattato come il campo principale, con le variabili nella loro lingua.
 - Un'icona composta usata con i parametri (medaglione:valore=2) risulta usata, e rinominarla aggiorna i livelli che la richiamano; nell'editor dell'icona i livelli che non sono parametri sono fissi.
 - Più spazio sotto le schede Carte / Template e sotto l'intestazione dei pannelli delle proprietà aperti.
+- Scrivendo `{` o `*` in un campo corto della carta il campo non diventa più il riquadro formattato mentre scrivi: resta il cursore e si aprono i suggerimenti.
+- Il pannello Stili e variabili si chiude con un clic fuori.
+- L'esportazione e Tabletop Simulator non segnalano più come immagini mancanti le icone composte richiamate con i parametri (`medaglione:valore=3`).
+- Documento vuoto: un clic sulla pagina comincia il primo paragrafo.
 
 ## 1.18.0-beta.4
 

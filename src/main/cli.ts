@@ -16,6 +16,7 @@ import {
 } from './cliParse'
 import { bindRow, rowToCard } from '../shared/model/bind'
 import { systemOfSet } from '../shared/model/system'
+import { imageVariable } from '../shared/model/variables'
 import { documentLocalization, documentProblems } from '../shared/model/document'
 import { isGenericFont } from '../shared/model/fonts'
 import { HEAVY_PNG_BYTES, megabytes, resolveAsset } from '../shared/model/assets'
@@ -359,7 +360,17 @@ async function check(p: Parsed): Promise<number> {
       // le immagini dei livelli: l'app le segnala solo all'esportazione
       for (const side of ['front', 'back'] as const)
         for (const l of visibleLayers(bound.template[side]))
-          if (l.type === 'image' && l.visible && l.missing !== 'hide' && l.src.trim()) {
+          if (
+            l.type === 'image' &&
+            l.visible &&
+            l.missing !== 'hide' &&
+            l.src.trim() &&
+            // un'icona composta richiamata con i parametri (medaglione:valore=3) non è un file
+            !imageVariable(
+              l.src.trim().replace(/^\{/, '').split(':')[0],
+              project.file.variables ?? {}
+            )?.layers
+          ) {
             const r = resolveAsset(l.src, project.assets)
             if (r.ok && /\.png$/i.test(r.path)) {
               const bytes = await pngSize(r.path)

@@ -6817,7 +6817,7 @@ export const de: Record<MessageKey, string> = {
   'path.rules.new.text': 'Klicke auf Neues Dokument.',
   'path.rules.write.title': 'Schreib',
   'path.rules.write.text':
-    'Schreib auf der Seite wie in einem Textprogramm: eine Überschrift, einen Absatz. Klicke dann auf Weiter.',
+    'Klicke auf die Seite und schreib wie in einem Textprogramm; + Hinzufügen fügt eine Überschrift oder einen weiteren Absatz ein. Klicke dann auf Weiter.',
   'path.rules.add.title': 'Hinzufügen',
   'path.rules.add.text': 'Klicke auf Hinzufügen: Das fügt einen Block unter dem gewählten ein.',
   'path.rules.component.title': 'Eine Komponente',
@@ -6856,5 +6856,6 @@ export const de: Record<MessageKey, string> = {
     'Das ganze Spiel der Videos, mit allen Komponenten, den Spieltischen und den Regeln. Wird beim ersten Mal von der Stella-Website geladen (etwa 12 MB) und öffnet sich dann wie jedes Projekt.',
   'example.downloading': 'Das vollständige Beispiel wird geladen…',
   'example.downloadFailed':
-    'Das vollständige Beispiel konnte nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal, oder öffne das einfache.'
+    'Das vollständige Beispiel konnte nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal, oder öffne das einfache.',
+  'documents.emptyClick': 'Das Dokument ist leer: Klicke hier, um mit dem Schreiben zu beginnen.'
 }
