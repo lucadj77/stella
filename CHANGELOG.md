@@ -17,6 +17,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Fixed
 
 - Between 1080 and 1300 points wide (an iPad in landscape) the top bar no longer runs off the screen: below 1300 the history button and Saved step aside, below 1180 the areas go on a row of their own.
+- The search in the layer properties shows a whole panel when its title matches (position finds Position and size).
+- Choosing the image of an image layer (new layer, properties, card form) also offers the image variables, and the image field suggests them when you type `{`.
 
 ### Italiano
 
@@ -29,6 +31,8 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Corretto
 
 - Fra 1080 e 1300 punti di larghezza (un iPad in orizzontale) la barra in alto non esce più dallo schermo: sotto i 1300 la cronologia e «Salvato» si fanno da parte, sotto i 1180 le aree vanno su una riga loro.
+- La ricerca nelle proprietà del livello mostra intero un pannello il cui titolo corrisponde (posizione trova Posizione e dimensioni).
+- La scelta dell'immagine di un livello immagine (livello nuovo, proprietà, modulo della carta) propone anche le variabili immagine, e il campo dell'immagine le suggerisce scrivendo `{`.
 
 ## 1.18.0
 

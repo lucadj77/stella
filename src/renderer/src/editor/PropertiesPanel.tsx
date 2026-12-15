@@ -1932,11 +1932,19 @@ function ImageProperties({
         {picking && (
           <AssetPicker
             value={l.src}
+            extras="variables"
             onPick={(src) => set({ src })}
             onClose={() => setPicking(false)}
           />
         )}
         <datalist id={listId}>
+          {/* le variabili immagine prima, tra graffe: scrivendo { il campo propone quelle */}
+          {Object.keys(variables)
+            .filter((v) => variables[v].type === 'image')
+            .sort()
+            .map((v) => (
+              <option key={`{${v}}`} value={`{${v}}`} />
+            ))}
           {names.map((n) => (
             <option key={n} value={n} />
           ))}
