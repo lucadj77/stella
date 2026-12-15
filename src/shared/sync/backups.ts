@@ -3,7 +3,7 @@ import type { Remote } from './types'
 import { BACKUPS_NAME } from './types'
 
 // Copie di sicurezza in StellaSync: una copia del progetto fatta da Drive stesso (files.copy, niente
-// caricamenti), in StellaSync/Copie di sicurezza/<progetto>/<data ora>. Se ne tengono le ultime N.
+// caricamenti), in StellaSync/Backups/<progetto>/<data ora>. Se ne tengono le ultime N.
 
 export type BackupEvery = 'day' | 'week' | 'off'
 

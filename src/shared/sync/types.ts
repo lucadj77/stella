@@ -11,7 +11,7 @@ export const INFO_FILE = '.stella-sync-info.json'
 /** Cartella principale su Drive */
 export const ROOT_NAME = 'StellaSync'
 /** Cartella delle copie di sicurezza dentro StellaSync */
-export const BACKUPS_NAME = 'Copie di sicurezza'
+export const BACKUPS_NAME = 'Backups'
 
 /** Stato di un file com'era all'ultima sincronizzazione riuscita */
 export interface SyncedFile {

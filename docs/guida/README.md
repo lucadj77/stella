@@ -1548,7 +1548,7 @@ StellaSync tiene una copia dei progetti nel tuo Google Drive, per lavorarci da u
 
 **Conflitti.** Se lo stesso file è cambiato su due computer fra una sincronizzazione e l'altra, resta la versione del computer che sincronizza e quella di Drive viene salvata accanto, con «Drive» e la data nel nome (per esempio `carta (Drive 2026-12-15 18.05).json`). Per evitarli conviene sincronizzare prima di cambiare computer, o lasciare attiva la sincronizzazione alla chiusura.
 
-**Copie di sicurezza.** Alla prima sincronizzazione del giorno (o della settimana, o mai) Stella copia il progetto dentro Drive, in `StellaSync/Copie di sicurezza`, senza ricaricare i file; di base tiene le ultime 5. Nella finestra di StellaSync, **Scarica come nuovo progetto** riporta una copia in una cartella nuova e la apre: il progetto attuale non viene toccato. Sono in più rispetto ai backup sul computer del capitolo precedente, non al loro posto.
+**Copie di sicurezza.** Alla prima sincronizzazione del giorno (o della settimana, o mai) Stella copia il progetto dentro Drive, in `StellaSync/Backups`, senza ricaricare i file; di base tiene le ultime 5. Nella finestra di StellaSync, **Scarica come nuovo progetto** riporta una copia in una cartella nuova e la apre: il progetto attuale non viene toccato. Sono in più rispetto ai backup sul computer del capitolo precedente, non al loro posto.
 
 **La cartella StellaSync non si apre con Stella.** Se usi anche Google Drive per computer, la cartella StellaSync compare fra i tuoi file: Stella rifiuta di aprire i progetti che stanno lì, perché i file creati o cambiati in quel modo non arriverebbero agli altri dispositivi. Apri il progetto originale, o scaricalo con **Progetti su Drive**.
 
