@@ -1126,6 +1126,7 @@ Uno **snap point** è un punto della plancia (o di una tessera, di un segnalino,
 
 - lo strumento **Snap** (P) aggiunge un livello che è solo uno snap point: nell'editor è un mirino blu, nelle stampe e nelle immagini non si vede, e il punto è il centro del suo riquadro;
 - ogni altro livello ha in fondo alle proprietà la sezione **Tabletop Simulator** con **Snap point**: il punto va al centro del livello. Per una griglia l'opzione è **Snap point in ogni casella**, comoda per le caselle di una plancia. Uno snap point su un livello del **contenuto delle caselle** si ripete in ogni casella, spostato come il contenuto.
+- gli snap point messi nei livelli di un'**immagine composta** valgono su ogni carta che la usa in un livello immagine: si spostano, si ingrandiscono e girano con l'icona nel riquadro del livello, e i loro tag possono leggere i parametri del richiamo, come `{tipo}` in un'icona richiamata con `medaglione:tipo=legno`.
 
 In entrambi i casi **Tag dello snap** fa attirare al punto solo gli oggetti con uno di quei tag (vuoto: tutti), e **Ruotato** fa prendere all'oggetto anche una rotazione: di base quella del livello, oppure un **Angolo dello snap** a scelta.
 

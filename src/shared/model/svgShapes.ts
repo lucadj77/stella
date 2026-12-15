@@ -1126,6 +1126,44 @@ function walk(
   })
 }
 
+/**
+ * I pezzi staccati di una forma: ogni sottotracciato chiuso che non sta dentro un altro (o sta
+ * dentro un buco) è un pezzo, con i sottotracciati che fanno da buchi dentro di lui; un
+ * sottotracciato aperto (una linea) è un pezzo a sé
+ */
+function islands(item: Drawn): Drawn[] {
+  if (item.paths.length < 2) return [item]
+  const closed = item.paths.map((sp) => sp.closed)
+  const polys = item.paths.map(polygon)
+  const areas = polys.map((q) => Math.abs(signedArea(q)))
+  const containers = item.paths.map((_, i) =>
+    closed[i]
+      ? item.paths
+          .map((_, j) => j)
+          .filter(
+            (j) => j !== i && closed[j] && areas[j] > areas[i] && inside(polys[i][0], polys[j])
+          )
+      : []
+  )
+  const depth = containers.map((c) => c.length)
+  /** Il pezzo di ogni sottotracciato: se stesso se è un contorno, il contenitore più vicino se è un buco */
+  const owner = item.paths.map((_, i) => {
+    if (depth[i] % 2 === 0) return i
+    const near = containers[i]
+      .filter((j) => depth[j] === depth[i] - 1)
+      .sort((a, b) => areas[a] - areas[b])[0]
+    return near ?? i
+  })
+  const groups = new Map<number, Subpath[]>()
+  item.paths.forEach((sp, i) => groups.set(owner[i], [...(groups.get(owner[i]) ?? []), sp]))
+  if (groups.size < 2) return [item]
+  return [...groups.values()].map((paths, n) => ({
+    ...item,
+    paths,
+    id: item.id && n > 0 ? `${item.id}-${n + 1}` : item.id
+  }))
+}
+
 /** Un ritaglio rettangolare (dritto) che contiene tutto il riquadro non taglia niente */
 function covers(paths: Subpath[], box: Bounds): boolean {
   if (paths.length !== 1) return false
@@ -1194,10 +1232,13 @@ export function readSvg(
     throw e
   }
   if (!ctx.out.length) return { refused: 'empty' }
+  // un tracciato fatto di pezzi staccati (molte icone disegnano tutto con un solo <path>) diventa
+  // una forma per pezzo, ognuno con i suoi buchi; se così si passa il limite, resta com'è
+  const split = ctx.out.flatMap(islands)
   return {
     size,
     toNatural: viewBoxMatrix(box, size, root.attrs.preserveAspectRatio),
-    items: ctx.out,
+    items: split.length <= MAX_SHAPES ? split : ctx.out,
     warnings: [...ctx.warnings]
   }
 }

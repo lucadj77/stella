@@ -241,6 +241,15 @@ describe('explodeImage', () => {
     expect(explode('<rect width="1" height="1"', {})).toEqual({ ok: false, reason: 'invalid' })
   })
 
+  it('un tracciato con pezzi staccati diventa una forma per pezzo, con i suoi buchi', () => {
+    const d = readSvg(
+      '<svg viewBox="0 0 40 10"><path id="a" d="M0 0h10v10h-10z M20 0h10v10h-10z M2 2v6h6v-6z M32 2l4 4"/></svg>'
+    )
+    if ('refused' in d) throw new Error(d.refused)
+    expect(d.items.map((i) => i.paths.length)).toEqual([2, 1, 1])
+    expect(d.items.map((i) => i.id)).toEqual(['a', 'a-2', 'a-3'])
+  })
+
   it('la misura naturale viene da width/height con il viewBox adattato', () => {
     const d = readSvg(
       '<svg width="20" height="10" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'

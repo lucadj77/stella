@@ -864,8 +864,10 @@ export interface TtsExtras {
  * template, o quelli scelti per il set nell'esportazione (`setTags`, con i campi già sostituiti)
  * che li prendono al posto loro
  */
-export function ttsExtras(t: Template, setTags?: string): TtsExtras {
-  return { tags: parseTags(setTags ?? t.ttsTags), snaps: snapPoints(t.front) }
+export function ttsExtras(t: Template, setTags?: string, ctx?: ExportContext): TtsExtras {
+  // con le variabili del progetto anche gli snap point dentro le icone composte
+  const bind = ctx && { variables: ctx.variables, styles: ctx.styles, assets: ctx.assets }
+  return { tags: parseTags(setTags ?? t.ttsTags), snaps: snapPoints(t.front, bind) }
 }
 
 /**

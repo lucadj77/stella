@@ -243,3 +243,67 @@ describe('snap point di Tabletop Simulator', () => {
     expect(plain.ObjectStates[0]).not.toHaveProperty('Tags')
   })
 })
+
+describe('snap point dentro le icone composte', () => {
+  const variables = {
+    medaglione: {
+      type: 'image',
+      src: '',
+      params: ['tipo'],
+      layers: {
+        width: 20,
+        height: 10,
+        layers: [{ type: 'snap', name: 'p', x: 2, y: 2, snap: { tags: '{tipo}, base' } }]
+      }
+    }
+  } as never
+
+  it('il punto dell’icona va nel riquadro del livello immagine, con i tag dei parametri', () => {
+    const t = plancia([
+      {
+        type: 'image',
+        name: 'icona',
+        x: 100,
+        y: 0,
+        w: 40,
+        h: 40,
+        fit: 'contain',
+        src: 'medaglione:tipo=rosso'
+      }
+    ])
+    // contain: scala 2, l'icona 40×20 centrata in altezza (10 mm sopra)
+    expect(snapPoints(t.front, { variables })).toEqual([
+      { x: 110, y: 20, angle: null, tags: ['rosso', 'base'] }
+    ])
+    // cover (il default delle immagini): scala 4, l'icona 80×40 centrata in larghezza
+    const cover = plancia([
+      { type: 'image', name: 'icona', x: 0, y: 0, w: 40, h: 40, src: 'medaglione:tipo=rosso' }
+    ])
+    expect(snapPoints(cover.front, { variables })[0]).toMatchObject({ x: 0, y: 20 })
+    // senza le variabili del progetto l'icona resta un'immagine come le altre
+    expect(snapPoints(t.front)).toEqual([])
+  })
+
+  it('segue la rotazione del livello e vale anche nell’esportazione', () => {
+    const t = plancia([
+      {
+        type: 'image',
+        name: 'icona',
+        x: 0,
+        y: 0,
+        w: 40,
+        h: 40,
+        rotation: 90,
+        fit: 'contain',
+        src: 'medaglione:tipo=blu'
+      }
+    ])
+    const [p] = snapPoints(t.front, { variables })
+    // il punto (10, 20) ruotato di 90° attorno al centro (20, 20)
+    expect(p.x).toBeCloseTo(20)
+    expect(p.y).toBeCloseTo(10)
+    expect(
+      ttsExtras(t, undefined, { assets: [], fonts: [], styles: {}, variables }).snaps
+    ).toHaveLength(1)
+  })
+})

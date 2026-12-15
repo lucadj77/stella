@@ -1126,6 +1126,7 @@ A **snap point** is a spot on a board (or on a tile, token or card) where object
 
 - the **Snap** tool (P) adds a layer that is only a snap point: a blue crosshair in the editor, invisible in prints and images, with the point at the centre of its box;
 - every other layer has, at the bottom of its properties, the **Tabletop Simulator** section with **Snap point**: the point goes at the centre of the layer. For a grid the option is **Snap point in each cell**, handy for the spaces of a board. A snap point on a layer of the **cell content** repeats in every cell, moved like the content.
+- snap points placed on the layers of a **composite image** count on every card that uses it in an image layer: they move, scale and turn with the icon inside the layer's box, and their tags can read the parameters of the call, like `{type}` in an icon called as `medal:type=wood`.
 
 In both cases **Snap tags** makes the point attract only objects with one of those tags (empty: all of them), and **Rotated** also gives the object a rotation: the layer's own by default, or a chosen **Snap angle**.
 

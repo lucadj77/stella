@@ -12,6 +12,11 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Break into shapes.** An SVG image layer, in a template or in the editor of a layered icon, has **Break into shapes…**: the drawing becomes a group of shape layers whose fill, outline and position can be changed one by one. Up to 40 shapes; images with text, raster pictures or filters inside are refused; gradients become their average colour, with a warning first.
 - **Round outline.** Shape outlines have a **Round** box for rounded ends and corners, as in line icons.
+- **Snap points inside composite images.** Snap points placed in the layers of a composite image now reach every card that uses it in an image layer, in Tabletop Simulator, on Stella's table and in the editor: they follow the icon's position, size and rotation, and their tags can read the icon's parameters (`{type}` with `medal:type=wood`).
+
+#### Fixed
+
+- Between 1080 and 1300 points wide (an iPad in landscape) the top bar no longer runs off the screen: below 1300 the history button and Saved step aside, below 1180 the areas go on a row of their own.
 
 ### Italiano
 
@@ -19,6 +24,11 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Scomponi in forme.** Un livello immagine SVG, nel template o nell'editor di un'icona composta, ha **Scomponi in forme…**: il disegno diventa un gruppo di livelli forma di cui cambiare riempimento, contorno e posizione uno per uno. Fino a 40 forme; le immagini con testo, immagini raster o filtri dentro vengono rifiutate; le sfumature diventano il loro colore medio, con un avviso prima.
 - **Contorno tondo.** Il contorno delle forme ha la casella **Tondo** per estremità e angoli arrotondati, come nelle icone a tratto.
+- **Snap point dentro le immagini composte.** Gli snap point messi nei livelli di un'immagine composta ora arrivano su ogni carta che la usa in un livello immagine, in Tabletop Simulator, sul tavolo di Stella e nell'editor: seguono posizione, misura e rotazione dell'icona, e i loro tag possono leggere i parametri dell'icona (`{tipo}` con `medaglione:tipo=legno`).
+
+#### Corretto
+
+- Fra 1080 e 1300 punti di larghezza (un iPad in orizzontale) la barra in alto non esce più dallo schermo: sotto i 1300 la cronologia e «Salvato» si fanno da parte, sotto i 1180 le aree vanno su una riga loro.
 
 ## 1.18.0
 
