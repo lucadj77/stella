@@ -12,6 +12,7 @@ import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 import android.util.Base64;
 import androidx.activity.result.ActivityResult;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -521,5 +522,75 @@ public class FoldersPlugin extends Plugin {
         } catch (Exception e) {
             fail(call, e);
         }
+    }
+
+    // Condividi (file esportati): il foglio di condivisione di Android
+
+    @PluginMethod
+    public void share(PluginCall call) {
+        String root = call.getString("root", "");
+        String path = call.getString("path", "");
+        try {
+            Uri uri;
+            File base = fileRoot(root);
+            if (base != null) {
+                File f = fileAt(base, path);
+                if (!f.isFile()) throw new FolderException("NotFoundError", path);
+                uri = FileProvider.getUriForFile(
+                    getContext(), getContext().getPackageName() + ".fileprovider", f
+                );
+            } else {
+                Info i = safAt(root, path);
+                uri = DocumentsContract.buildDocumentUriUsingTree(treeOf(root), i.docId);
+            }
+            String type = getContext().getContentResolver().getType(uri);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(type != null ? type : "application/octet-stream");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, nameOf(path));
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(chooser);
+            JSObject out = new JSObject();
+            out.put("done", true);
+            call.resolve(out);
+        } catch (Exception e) {
+            fail(call, e);
+        }
+    }
+
+    // Segreti (token di Google per StellaSync): preferenze private dell'app, che le altre app
+    // non possono leggere
+
+    private SharedPreferences secrets() {
+        return getContext().getSharedPreferences("stella.secrets", Context.MODE_PRIVATE);
+    }
+
+    @PluginMethod
+    public void secretGet(PluginCall call) {
+        String key = call.getString("key");
+        if (key == null) {
+            call.reject("key required", "TypeError");
+            return;
+        }
+        JSObject out = new JSObject();
+        String value = secrets().getString(key, null);
+        out.put("value", value == null ? JSObject.NULL : value);
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void secretSet(PluginCall call) {
+        String key = call.getString("key");
+        if (key == null) {
+            call.reject("key required", "TypeError");
+            return;
+        }
+        String value = call.getString("value");
+        SharedPreferences.Editor e = secrets().edit();
+        if (value == null) e.remove(key);
+        else e.putString(key, value);
+        e.apply();
+        call.resolve();
     }
 }

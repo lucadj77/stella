@@ -3,6 +3,7 @@ import type { MessageKey } from './en'
 export const de: Record<MessageKey, string> = {
   'app.reload': 'Neu laden',
   'app.loading': 'Wird geladen…',
+  'app.loadingCloud': 'Wird aus iCloud geladen: {done} von {total} Dateien…',
   'app.uiSize': 'Größe der Oberfläche',
   'app.uiSizeHint': 'Vergrößert Texte und Bedienelemente der gesamten App',
   'app.save': 'Speichern',

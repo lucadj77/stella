@@ -3,6 +3,7 @@
 export const en = {
   'app.reload': 'Reload',
   'app.loading': 'Loading…',
+  'app.loadingCloud': 'Downloading from iCloud: {done} of {total} files…',
   'app.uiSize': 'Interface size',
   'app.uiSizeHint': 'Enlarges text and controls of the whole app',
   'app.save': 'Save',

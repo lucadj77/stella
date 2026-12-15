@@ -277,10 +277,14 @@ export interface SyncApi {
 }
 
 export interface Api {
-  /** StellaSync, solo nell'app per computer */
+  /** StellaSync: nell'app per computer e in quella per tablet e telefono */
   sync?: SyncApi
   /** Versione web (src/web): alcune funzioni ci sono solo nell'app desktop */
   readonly isWeb: boolean
+  /** App per tablet e telefono (Capacitor): versione web dentro un'app installata */
+  readonly mobileApp?: boolean
+  /** App per tablet e telefono: file scaricati da iCloud prima di aprire un progetto */
+  onLoadProgress?(cb: (p: { done: number; total: number } | null) => void): () => void
   /** Solo nel web: URL di un file sotto assets/; nell'app desktop c'è il protocollo gc-asset:// */
   assetUrl?(path: string): string
   chooseProjectFolder(): Promise<string | null>

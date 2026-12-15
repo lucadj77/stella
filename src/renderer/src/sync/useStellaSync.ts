@@ -20,6 +20,8 @@ export interface StellaSync {
   refresh(): Promise<void>
   saveSettings(s: SyncSettings): Promise<void>
   clearReport(): void
+  /** l'app per tablet va in secondo piano, appena salvato: sincronizza se l'impostazione lo chiede */
+  background(): Promise<void>
 }
 
 const AFTER_SAVE_DELAY = 10_000
@@ -126,6 +128,22 @@ export function useStellaSync(opts: {
     return () => clearInterval(timer)
   }, [settings?.everyMinutes, opts.folder, auto])
 
+  // app per tablet e telefono: quando torna in primo piano, come all'apertura
+  useEffect(() => {
+    if (!api || !window.api.mobileApp) return
+    const onShow = (): void => {
+      if (document.visibilityState === 'visible' && settings?.onOpen) void auto()
+    }
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [api, settings?.onOpen, auto])
+
+  const background = useCallback(async () => {
+    if (!api || busyRef.current || !folderRef.current || !settings?.onClose) return
+    const s = await api.status()
+    if (s.signedIn && s.project) await run()
+  }, [api, settings?.onClose, run])
+
   const saveSettings = useCallback(
     async (s: SyncSettings) => {
       if (!api) return
@@ -147,6 +165,7 @@ export function useStellaSync(opts: {
     attach,
     refresh,
     saveSettings,
+    background,
     clearReport: () => {
       setReport(null)
       setError(null)

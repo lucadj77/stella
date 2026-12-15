@@ -1,3 +1,4 @@
+import { LoadingText } from './LoadingText'
 import { useEffect, useState } from 'react'
 import type { RecentProject } from '../../../shared/api'
 import { projectFolderName } from '../../../shared/model/projectName'
@@ -221,7 +222,7 @@ export default function StartScreen({
             <button onClick={onHelp} title={t('tip.help')}>
               {t('app.help')}
             </button>
-            {loading && <span className="muted">{t('app.loading')}</span>}
+            {loading && <LoadingText />}
           </div>
         )}
         {!firstRun && <h2 className="start-title">{t('start.recent')}</h2>}
@@ -507,7 +508,7 @@ function Welcome({
         <button onClick={onHelp} title={t('tip.help')}>
           {t('app.help')}
         </button>
-        {loading && <span className="muted">{t('app.loading')}</span>}
+        {loading && <LoadingText />}
       </p>
     </section>
   )

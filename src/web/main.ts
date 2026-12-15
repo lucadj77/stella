@@ -23,8 +23,6 @@ async function start(): Promise<void> {
     window.api = webApi
   }
   await import('../renderer/src/main')
-  // prototipo per tablet e telefono (tappa M1): la prova di accesso alle cartelle
-  if (!page && isNativeApp()) (await import('./probe')).installProbe()
 }
 
 start()

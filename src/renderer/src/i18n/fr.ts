@@ -3,6 +3,7 @@ import type { MessageKey } from './en'
 export const fr: Record<MessageKey, string> = {
   'app.reload': 'Recharger',
   'app.loading': 'Chargement…',
+  'app.loadingCloud': 'Téléchargement depuis iCloud : {done} sur {total} fichiers…',
   'app.uiSize': "Taille de l'interface",
   'app.uiSizeHint': "Agrandit le texte et les commandes de toute l'application",
   'app.save': 'Enregistrer',
