@@ -413,7 +413,7 @@ The main properties by layer type:
 
   **Fit and crop** also has flips, adjustments (grayscale, brightness, contrast, saturation), radius, outline and what to do when the image is missing. The stroke follows the silhouette of what you see: around the drawing of a PNG or SVG with transparency, around the whole picture (a box) when it has no transparency, such as a JPG photo.
 
-- **Shape**: type, fill (none, color, or linear or radial gradient), stroke (solid, dashed, dotted) and corner radius. Polygons and stars have the number of sides or points; a line goes from point A to point B, and the round handle in its middle curves it (**Curve**, in mm; back on the straight line it is straight again); the "path or image outline" shape takes the outline of a PNG with transparency or of an SVG.
+- **Shape**: type, fill (none, color, or linear or radial gradient), stroke (solid, dashed, dotted; **Round** rounds line ends and corners, as in icons drawn with lines) and corner radius. Polygons and stars have the number of sides or points; a line goes from point A to point B, and the round handle in its middle curves it (**Curve**, in mm; back on the straight line it is straight again); the "path or image outline" shape takes the outline of a PNG with transparency or of an SVG.
 
   **Edit points** (or a double-click on the shape) shows the single points of the outline on the canvas: drag a square to move a point, a circle to change a curve; a double-click on the outline adds a point, a click on a point and Delete removes it, Esc finishes. A rectangle, ellipse, polygon or star becomes a path the first time you move a point. With a point chosen, **Corner of this point** rounds it (only a point between two straight sides); **Corner radius** rounds every corner of a path, curved parts included.
 
@@ -842,6 +842,8 @@ The **Images** tab of **Manage the project** ([3.1](#31-managing-the-project)), 
 - **Make template folders…** offers to put the images that only one template uses in a folder named after the template, and tells you how many and where before moving them.
 
 Single-color icons (black SVGs on a transparent background) are recolored with the layer's **Tint** property or with the variable's tint. The tint is laid over the image: a solid color recolors it completely, a semi-transparent one tints it only partly. For example black at 20% (`#00000033`) darkens a forest, and the image stays opaque.
+
+**Break into shapes…**, in the properties of an SVG image layer (also in the editor of layered icons), turns the drawing into a group of shape layers, one for each shape in the file, to change one by one: fill, outline, position, points. The group takes the layer's name, opacity and effects and stays in the same place on the card; fit, crop, zoom, rotation, flip, tint and adjustments of the image end up in the shapes. What went outside the box stays hidden by a clip. It is meant for retouching an icon or a simple drawing, not as a replacement for a vector editor: it accepts up to 40 shapes, and Stella refuses, explaining why, drawings with text, raster images, filters, patterns or complicated clipping. Gradients become their average color, and the app says so before going ahead; **Undo** brings the image back.
 
 ### 8.2 Importing icons
 

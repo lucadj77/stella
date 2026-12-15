@@ -6684,7 +6684,42 @@ export const en = {
   'example.downloading': 'Downloading the complete example…',
   'example.downloadFailed':
     'The complete example could not be downloaded. Check the connection and try again, or open the simple one.',
-  'documents.emptyClick': 'The document is empty: click here to start writing.'
+  'documents.emptyClick': 'The document is empty: click here to start writing.',
+  'explode.button': 'Break into shapes…',
+  'explode.hint':
+    'Turns the SVG drawing into a group of shape layers you can change one by one: fill, outline, position.',
+  'explode.title': 'Break into shapes',
+  'explode.reading': 'Reading the drawing…',
+  'explode.done':
+    'The image will become a group of shape layers ({count}). Some things will be approximated:',
+  'explode.undo': 'You can always undo afterwards.',
+  'explode.warn.gradient': 'gradients become their average colour;',
+  'explode.warn.outline': 'the outline of the image layer is not carried over;',
+  'explode.warn.markers': 'arrowheads and other line markers are left out;',
+  'explode.warn.varies':
+    'the image comes from the sheet: every card will draw these shapes, also those that pick another image;',
+  'explode.warn.groupOpacity':
+    'the transparency of a group in the drawing will apply to each shape separately;',
+  'explode.refused': "This image can't be broken into shapes:",
+  'explode.reason.invalid': "the file isn't an SVG that Stella can read.",
+  'explode.reason.unreadable': 'the file could not be opened.',
+  'explode.reason.empty': 'there are no visible shapes in it.',
+  'explode.reason.tooMany':
+    'it has {count} shapes and the limit is {max}. For drawings this detailed a vector editor (Inkscape, Illustrator, Affinity) works better.',
+  'explode.reason.text': 'it contains text. Convert the text to outlines in a vector editor first.',
+  'explode.reason.raster': 'it contains raster images (photos, PNG or JPG).',
+  'explode.reason.filter': 'it uses filters (blur, shadows and similar effects).',
+  'explode.reason.pattern': 'it uses fill patterns.',
+  'explode.reason.clip': 'it uses clipping paths made of several shapes, or nested ones.',
+  'explode.reason.mask': "it uses masks that aren't a single white shape.",
+  'explode.reason.nested': 'it contains other SVG drawings or symbols with their own frame.',
+  'explode.reason.tile': 'the layer repeats the image as a texture.',
+  'explode.reason.slice': 'the layer uses the image as a 9-slice frame.',
+  'explode.reason.field': 'the image changes from card to card (it is written with a field).',
+  'explode.shape': 'shape',
+  'explode.clip': 'clip',
+  'field.strokeRound': 'Round',
+  'field.strokeRoundHint': 'Round line ends and corners, as in icons drawn with lines'
 }
 
 export type MessageKey = keyof typeof en

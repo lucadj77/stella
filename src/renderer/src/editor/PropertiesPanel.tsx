@@ -25,6 +25,7 @@ import {
 import { IconEditorContext } from './iconEditor'
 import { imageVariable } from '../../../shared/model/variables'
 import SaveGroupIcon from './SaveGroupIcon'
+import ExplodeImage from './ExplodeImage'
 import AssetPicker from '../components/AssetPicker'
 import HelpTip from '../components/HelpTip'
 import Segmented from '../components/Segmented'
@@ -745,6 +746,16 @@ function LayerProperties({
               group={l}
               template={tpl}
               side={side}
+              onDone={(next, selection) => dispatch({ type: 'change', template: next, selection })}
+            />
+          )}
+          {l.type === 'image' && !from && (
+            <ExplodeImage
+              key={l.id}
+              layer={l}
+              template={tpl}
+              side={side}
+              sheets={sheets}
               onDone={(next, selection) => dispatch({ type: 'change', template: next, selection })}
             />
           )}

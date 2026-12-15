@@ -472,11 +472,21 @@ function LayerEffects({ id, layer: l }: { id: string; layer: LayerBase }): React
 function strokeProps(
   s: Stroke | null,
   fontSizeMm?: number
-): { stroke?: string; strokeWidth?: number; strokeDasharray?: string; strokeLinecap?: 'round' } {
+): {
+  stroke?: string
+  strokeWidth?: number
+  strokeDasharray?: string
+  strokeLinecap?: 'round'
+  strokeLinejoin?: 'round'
+} {
   if (!s) return {}
   const w = strokeWidth(s, fontSizeMm)
-  return { stroke: s.color, strokeWidth: w, ...dash(s, w) }
+  return { stroke: s.color, strokeWidth: w, ...dash(s, w), ...roundEnds(s) }
 }
+
+/** Estremità e angoli tondi del contorno */
+const roundEnds = (s: Stroke): { strokeLinecap?: 'round'; strokeLinejoin?: 'round' } =>
+  s.round ? { strokeLinecap: 'round', strokeLinejoin: 'round' } : {}
 
 /** Trattini lunghi tre volte lo spessore; i punti sono trattini nulli con le estremità tonde */
 function dash(s: Stroke, w: number): { strokeDasharray?: string; strokeLinecap?: 'round' } {
@@ -661,6 +671,7 @@ export function ShapeBody({
           fill={fill}
           stroke={l.stroke?.color}
           strokeWidth={typeof sw === 'number' ? sw / k : undefined}
+          {...(l.stroke ? roundEnds(l.stroke) : {})}
           {...(l.stroke && typeof sw === 'number' ? dash(l.stroke, sw / k) : {})}
         />
       )

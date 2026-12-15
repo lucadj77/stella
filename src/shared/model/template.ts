@@ -24,6 +24,8 @@ export interface Stroke {
   width: number | string
   /** Tratteggio; assente vuol dire linea continua */
   dash?: 'dashed' | 'dotted'
+  /** Estremità e angoli tondi (come le icone disegnate a tratto); assente: vivi */
+  round?: boolean
 }
 
 /**

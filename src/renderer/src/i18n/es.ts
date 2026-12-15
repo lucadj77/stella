@@ -6799,5 +6799,42 @@ export const es: Record<MessageKey, string> = {
   'example.downloading': 'Descargando el ejemplo completo…',
   'example.downloadFailed':
     'No se pudo descargar el ejemplo completo. Comprueba la conexión e inténtalo de nuevo, o abre el sencillo.',
-  'documents.emptyClick': 'El documento está vacío: haz clic aquí para empezar a escribir.'
+  'documents.emptyClick': 'El documento está vacío: haz clic aquí para empezar a escribir.',
+  'explode.button': 'Descomponer en formas…',
+  'explode.hint':
+    'Convierte el dibujo SVG en un grupo de capas de forma que puedes cambiar una a una: relleno, contorno, posición.',
+  'explode.title': 'Descomponer en formas',
+  'explode.reading': 'Leyendo el dibujo…',
+  'explode.done':
+    'La imagen se convertirá en un grupo de capas de forma ({count}). Algunas cosas se aproximarán:',
+  'explode.undo': 'Siempre podrás deshacerlo después.',
+  'explode.warn.gradient': 'los degradados se convierten en su color medio;',
+  'explode.warn.outline': 'el contorno de la capa de imagen no se conserva;',
+  'explode.warn.markers': 'las puntas de flecha y otros marcadores de línea se omiten;',
+  'explode.warn.varies':
+    'la imagen viene de la hoja: cada carta dibujará estas formas, también las que eligen otra imagen;',
+  'explode.warn.groupOpacity':
+    'la transparencia de un grupo del dibujo se aplicará a cada forma por separado;',
+  'explode.refused': 'Esta imagen no se puede descomponer en formas:',
+  'explode.reason.invalid': 'el archivo no es un SVG que Stella pueda leer.',
+  'explode.reason.unreadable': 'no se ha podido abrir el archivo.',
+  'explode.reason.empty': 'no contiene formas visibles.',
+  'explode.reason.tooMany':
+    'tiene {count} formas y el límite es {max}. Para dibujos tan detallados es mejor un editor vectorial (Inkscape, Illustrator, Affinity).',
+  'explode.reason.text':
+    'contiene texto. Convierte antes el texto en trazados con un editor vectorial.',
+  'explode.reason.raster': 'contiene imágenes de mapa de bits (fotos, PNG o JPG).',
+  'explode.reason.filter': 'usa filtros (desenfoques, sombras y efectos parecidos).',
+  'explode.reason.pattern': 'usa motivos como relleno.',
+  'explode.reason.clip': 'usa recortes formados por varias formas, o unos dentro de otros.',
+  'explode.reason.mask': 'usa máscaras que no son una sola forma blanca.',
+  'explode.reason.nested': 'contiene otros dibujos SVG o símbolos con su propio marco.',
+  'explode.reason.tile': 'la capa repite la imagen como textura.',
+  'explode.reason.slice': 'la capa usa la imagen como marco de 9 secciones.',
+  'explode.reason.field': 'la imagen cambia de una carta a otra (está escrita con un campo).',
+  'explode.shape': 'forma',
+  'explode.clip': 'recorte',
+  'field.strokeRound': 'Redondeado',
+  'field.strokeRoundHint':
+    'Extremos y esquinas redondeados, como en los iconos dibujados con trazos'
 }

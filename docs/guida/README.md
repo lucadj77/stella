@@ -413,7 +413,7 @@ Le proprietà principali per tipo di livello:
 
   In **Adattamento e ritaglio** ci sono anche riflessioni, regolazioni (scala di grigi, luminosità, contrasto, saturazione), raggio, contorno e cosa fare se l'immagine manca. Il contorno segue la sagoma di ciò che si vede: attorno al disegno di una PNG o SVG con trasparenza, attorno all'immagine intera (un riquadro) se non ha trasparenza, come una foto JPG.
 
-- **Forma**: tipo, riempimento (nessuno, colore o sfumatura lineare o radiale), contorno (continuo, tratteggiato, a punti) e raggio degli angoli. Poligoni e stelle hanno il numero di lati o punte; la linea va da un punto A a un punto B, e la maniglia tonda al suo centro la curva (**Curva**, in mm; riportata sulla retta torna dritta); la forma "tracciato o sagoma da immagine" prende la sagoma di una PNG con trasparenza o di una SVG.
+- **Forma**: tipo, riempimento (nessuno, colore o sfumatura lineare o radiale), contorno (continuo, tratteggiato, a punti; **Tondo** arrotonda estremità e angoli, come nelle icone disegnate a tratto) e raggio degli angoli. Poligoni e stelle hanno il numero di lati o punte; la linea va da un punto A a un punto B, e la maniglia tonda al suo centro la curva (**Curva**, in mm; riportata sulla retta torna dritta); la forma "tracciato o sagoma da immagine" prende la sagoma di una PNG con trasparenza o di una SVG.
 
   **Modifica punti** (o un doppio clic sulla forma) mostra sulla tela i singoli punti del contorno: trascina un quadrato per spostare un punto, un cerchio per cambiare una curva; un doppio clic sul contorno aggiunge un punto, un clic su un punto e Canc lo toglie, Esc finisce. Un rettangolo, un'ellisse, un poligono o una stella diventano un tracciato la prima volta che sposti un punto. Con un punto scelto, **Angolo di questo punto** lo arrotonda (solo un punto tra due lati dritti); **Raggio angoli** arrotonda tutti gli angoli di un tracciato, anche nelle parti curve.
 
@@ -842,6 +842,8 @@ La scheda **Immagini** di **Gestisci il progetto** ([3.1](#31-gestire-il-progett
 - **Crea cartelle per template…** propone di mettere in una cartella con il nome del template le immagini che usa solo quel template, e prima di spostarle dice quante sono e dove vanno.
 
 Le icone a un colore (SVG nere su fondo trasparente) si ricolorano con la proprietà **Colorazione** del livello o con la tinta della variabile. La colorazione si stende sopra l'immagine: un colore pieno la ricolora del tutto, un colore semitrasparente la tinge solo in parte. Per esempio nero al 20% (`#00000033`) scurisce un bosco, e l'immagine resta opaca.
+
+**Scomponi in forme…**, nelle proprietà di un livello immagine SVG (anche nell'editor delle icone composte), trasforma il disegno in un gruppo di livelli forma, uno per ogni forma del file, da cambiare uno per uno: riempimento, contorno, posizione, punti. Il gruppo prende il nome, l'opacità e gli effetti del livello e resta nello stesso punto della carta; adattamento, ritaglio, zoom, rotazione, ribaltamento, colorazione e regolazioni dell'immagine finiscono nelle forme. Quello che usciva dal riquadro resta nascosto da un ritaglio. Serve per ritoccare un'icona o un disegno semplice, non sostituisce un editor vettoriale: si accettano fino a 40 forme, e Stella rifiuta, spiegando il motivo, i disegni con testi, immagini raster, filtri, motivi o ritagli complicati. Le sfumature diventano il loro colore medio e l'app lo dice prima di procedere; **Annulla** riporta l'immagine com'era.
 
 ### 8.2 Importare icone
 
