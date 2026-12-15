@@ -149,9 +149,12 @@ export default function SyncDialog({
   dirty,
   save,
   onOpenProject,
+  onDriveProjects,
   onClose
 }: {
   sync: StellaSync
+  /** apre l'elenco dei progetti su Drive */
+  onDriveProjects(): void
   /** nome del progetto aperto, se ce n'è uno */
   projectName?: string
   dirty: boolean
@@ -201,6 +204,13 @@ export default function SyncDialog({
       <div className="sync-dialog">
         <p className="sync-intro">{t('sync.intro')}</p>
         <AccountBox sync={sync} />
+        {status?.signedIn && (
+          <div className="sync-actions">
+            <button title={t('sync.driveProjectsHint')} onClick={onDriveProjects}>
+              {t('sync.driveProjects')}…
+            </button>
+          </div>
+        )}
         {status?.signedIn && projectName && (
           <fieldset>
             <legend>{t('sync.project')}</legend>

@@ -5575,13 +5575,19 @@ function App(): React.JSX.Element {
                               onOpenProject={async (folder) => {
                                 if (await discardOk()) load(folder)
                               }}
+                              onDriveProjects={() => {
+                                setSyncOpen(false)
+                                setDriveOpen(true)
+                              }}
                               onClose={() => setSyncOpen(false)}
                             />
                           )}
                           {driveOpen && stellaSync && (
                             <DriveProjectsDialog
                               sync={stellaSync}
-                              onOpenProject={load}
+                              onOpenProject={async (folder) => {
+                                if (await discardOk()) load(folder)
+                              }}
                               onClose={() => setDriveOpen(false)}
                             />
                           )}
