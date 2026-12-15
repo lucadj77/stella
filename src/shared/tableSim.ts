@@ -1,11 +1,18 @@
 // Partite fra soli bot, senza tavolo da guardare: si giocano in memoria una dopo l'altra, con le
 // stesse regole del tavolo (turni, automazioni, blocchi) e gli stessi profili, e alla fine si
 // contano punteggi, vittorie, giri e partite bloccate. Serve a provare il bilanciamento.
-import { applyAction, type TableAction, type TableActionBody, type TableState } from './table'
+import {
+  applyAction,
+  topCard,
+  type TableAction,
+  type TableActionBody,
+  type TableState
+} from './table'
 import {
   autoReady,
   blockedBy,
   placeEvents,
+  pickCandidates,
   runAutomation,
   triggered,
   turnEvents,
@@ -104,7 +111,17 @@ function chain(
     ev?: TurnEvent
   ): boolean => {
     if (!autoReady(auto, st, world, s, ev?.card, ev?.piece)) return false
-    const run = runAutomation(auto, st, world, s, { skipBlocks, card: ev?.card, piece: ev?.piece })
+    let card = ev?.card
+    let piece = ev?.piece
+    // pick: un pezzo a caso fra quelli possibili
+    if (auto.pick) {
+      const c = pickCandidates(auto, st, world, s, { card, piece })
+      if (!c.length) return false
+      const p = c[world.random(c.length)]
+      piece = p.id
+      card = p.cards.length ? topCard(p) : undefined
+    }
+    const run = runAutomation(auto, st, world, s, { skipBlocks, card, piece })
     if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
     if (st.flow && run.steps.some((b) => b.type === 'turn')) {
       let s2 = st

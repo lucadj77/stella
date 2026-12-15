@@ -132,10 +132,18 @@ export interface AutoBranch {
   steps: AutoStep[]
 }
 
+/** `pick @posto [filtri] ["domanda"]`: chi la fa partire sceglie un pezzo, che diventa `@this` */
+export interface AutoPick {
+  ref: string
+  filters?: Record<string, string>
+  prompt?: string
+}
+
 export interface Automation {
   name: string
   on: Trigger[]
   ask: boolean
+  pick?: AutoPick
   conds: AutoCond[]
   steps: AutoStep[]
   /**
@@ -168,6 +176,7 @@ function words(line: string): { text: string; quoted: boolean }[] | null {
 // un posto: @nome, anche con i campi della carta (`@riserva-{card.attore}`), o @this
 const REF = /^@(?:[\p{L}\p{N}_-]|\{(?:card|piece)\.[^{}\s]+\})+$/u
 const CMPS: Cmp[] = ['>=', '<=', '!=', '=', '>', '<']
+const isThisRef = (ref: string | undefined): boolean => ref?.toLowerCase() === '@this'
 
 /** Legge una riga dentro un'automazione; null se non si capisce */
 export function parseAutoLine(a: Automation, line: string): boolean {
@@ -226,6 +235,17 @@ export function parseAutoLine(a: Automation, line: string): boolean {
   if (head === 'ask') {
     if (rest.length) return false
     a.ask = true
+    return true
+  }
+  // pick @table set=Cestisti "A chi passi?": un pezzo scelto con un clic, poi @this
+  if (head === 'pick') {
+    if (a.pick || a.alts?.length || free.length !== 1 || !REF.test(free[0]) || isThisRef(free[0]))
+      return false
+    a.pick = {
+      ref: free[0],
+      ...(Object.keys(opts).length ? { filters: opts } : {}),
+      ...(text?.trim() ? { prompt: text.trim() } : {})
+    }
     return true
   }
   if (head === 'if') {
@@ -510,8 +530,11 @@ export interface AutoBox {
 export type AutoPlace =
   | { kind: 'cells'; cells: AutoBox[] }
   | { kind: 'zone'; box: AutoBox }
-  /** Un pezzo con quel nome (mazzo, riserva, segnalino, dado) e dove sta all'inizio */
-  | { kind: 'piece'; name: string; home?: { x: number; y: number } }
+  /**
+   * Un pezzo con quel nome (mazzo, riserva, segnalino, dado) e dove sta all'inizio; `single`: un
+   * pezzo solo (una carta, una pedina), che le automazioni trovano dove sta adesso
+   */
+  | { kind: 'piece'; name: string; home?: { x: number; y: number }; single?: boolean }
 
 /** Quello che l'esecuzione chiede al tavolo disegnato */
 export interface AutoWorld {
@@ -616,6 +639,12 @@ function deckOf(s: TableState, place: AutoPlace | null): TablePiece | undefined 
         (p.kind === 'card' &&
           (!place.home || (Math.abs(p.x - place.home.x) < 1 && Math.abs(p.y - place.home.y) < 1))))
   )
+}
+
+/** Il pezzo solo con quel nome (una carta, una pedina), dove sta adesso */
+function singleOf(s: TableState, place: AutoPlace | null): TablePiece | undefined {
+  if (place?.kind !== 'piece' || !place.single) return undefined
+  return s.pieces.find((p) => p.name === place.name && !p.zone && p.kind === 'card')
 }
 
 const emptyCells = (
@@ -1006,6 +1035,40 @@ function shuffled(n: number, random: (n: number) => number): number[] {
  * Esegue un'automazione sullo stato: le mosse che produce, gli avvisi e le righe di log. Le
  * condizioni si controllano prima; false = non fa niente (null).
  */
+/**
+ * I pezzi fra cui sceglie `pick`: quelli del posto (`@table`, `@common`, `@area`, una griglia, una
+ * zona, un pezzo con nome) che passano i filtri; il pezzo scelto diventa `@this`
+ */
+export function pickCandidates(
+  a: Automation,
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null,
+  ctx: AutoCtx = {}
+): TablePiece[] {
+  if (!a.pick) return []
+  const ref = cardFields(a.pick.ref, world, ctx.card)
+  const filters = fieldsIn(a.pick.filters, world, ctx.card) ?? {}
+  const name = ref.slice(1).toLowerCase()
+  const onTable = s.pieces.filter((p) => !p.zone && p.kind !== 'note')
+  const inAreas = (who: number | null): TablePiece[] => {
+    const boxes = world.pieces?.areas(who) ?? []
+    return onTable.filter((p) => boxes.some((b) => inBox(p, b)))
+  }
+  const list =
+    name === 'table'
+      ? onTable
+      : name === 'common'
+        ? inAreas(null)
+        : name === 'area'
+          ? seat === null
+            ? []
+            : inAreas(seat)
+          : piecesIn(s, world.place(ref, seat)).filter((p) => p.kind !== 'note')
+  if (!Object.keys(filters).length) return list
+  return world.pieces ? list.filter((p) => pieceMatches(p, filters, world.pieces!)) : []
+}
+
 export function runAutomation(
   a: Automation,
   state: TableState,
@@ -1176,9 +1239,11 @@ export function runAutomation(
         const { to: toRef, count: _count, face: _face, ...filters } = st.opts
         void _count
         void _face
-        // to=@this: sopra la carta che ha fatto scattare l'automazione
-        const onto = isThis(toRef) ? thisPiece() : undefined
-        const to = onto ? null : world.place(toRef, seat)
+        // to=@this: sopra la carta che ha fatto scattare l'automazione (o quella scelta con pick);
+        // to=@<pezzo con nome>: sopra di lui, dove sta adesso
+        const named = isThis(toRef) ? null : world.place(toRef, seat)
+        const onto = isThis(toRef) ? thisPiece() : singleOf(s, named)
+        const to = onto ? null : named
         if (!to && !onto) break
         const match = matcher(filters, world)
         const supply =
@@ -1206,7 +1271,7 @@ export function runAutomation(
             return s === before ? undefined : s.pieces[s.pieces.length - 1]
           }
           if (place?.kind === 'piece') {
-            const d = deckOf(s, place)
+            const d = deckOf(s, place) ?? singleOf(s, place)
             if (!d) return undefined
             if (d.kind === 'card') return done.has(d.id) ? undefined : d
             const before = s
@@ -1225,7 +1290,7 @@ export function runAutomation(
           const f = face(st.opts)
           if (onto) {
             const t = pieceById(s, onto.id)
-            if (!t) break
+            if (!t || t.id === p.id) break
             const spot = spotOnTop(s, t, p)
             push({ type: 'move', id: p.id, x: spot.x, y: spot.y })
             if (f !== undefined && pieceById(s, p.id)?.faceUp !== f)

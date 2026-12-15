@@ -16,10 +16,13 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Keyboard.** The arrow keys, Home and End move through the items of the menus; after Esc the focus goes back to the button that opened a menu, a window, the search or More ▾, so you carry on from there.
 
+- **Pick a piece in an automation.** `pick @table set=Players "Who gets the ball?"` lets whoever presses the button (or starts the automation) tap one of the highlighted pieces; the chosen piece is `@this` for the following lines, such as `move @ball to=@this`. Esc cancels. Bots pick at random; online, the player who presses chooses on their own table. **Set up the table › Automations** has the new **Let the player pick a piece** line.
+
 #### Fixed
 
 - The window of an icon, text or color opened from Styles and variables is no longer hidden behind the panel.
 - In the web version the fonts of a project in WOFF2 files named like Google Fonts downloads (eb-garamond-latin-400-normal.woff2) get their full family name, so texts no longer report them as missing.
+- `move` with a card or a pawn that has a `name=` now finds it where it is, even after it was moved, and `to=@<name>` puts the piece on top of that card or pawn where it is now. Before, a moved ball did not move at all, and a piece sent to a moved player went to where that player started.
 
 ### Italiano
 
@@ -31,10 +34,13 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Tastiera.** Le frecce, Home e Fine scorrono le voci dei menu; dopo Esc il fuoco torna al tasto che ha aperto un menu, una finestra, la ricerca o Altro ▾, e si continua da lì.
 
+- **Scegliere un pezzo in un'automazione.** `pick @table set=Cestisti "A chi passi la palla?"` fa toccare a chi preme il pulsante (o fa partire l'automazione) uno dei pezzi evidenziati; il pezzo scelto è `@this` per le righe dopo, come `move @pallone to=@this`. Esc annulla. I bot ne scelgono uno a caso; in rete sceglie chi preme, sul suo tavolo. **Prepara il tavolo › Automazioni** ha la nuova riga **Fai scegliere un pezzo**.
+
 #### Corretto
 
 - La finestra di un'icona, un testo o un colore aperta da Stili e variabili non resta più nascosta dietro il pannello.
 - Nella versione web i font di un progetto in file WOFF2 con i nomi dei download di Google Fonts (eb-garamond-latin-400-normal.woff2) prendono il nome intero della famiglia, e i testi non li segnalano più come mancanti.
+- `move` con una carta o una pedina che ha `name=` ora la trova dove sta, anche dopo che è stata spostata, e `to=@<nome>` posa il pezzo sopra quella carta o pedina, dove sta adesso. Prima un pallone spostato non si muoveva affatto, e un pezzo mandato a un cestista spostato finiva dove il cestista era all'inizio.
 
 ## 1.18.0-beta.4
 

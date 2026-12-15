@@ -76,7 +76,7 @@ export type Reserved = Record<number, 'host' | 'bot'>
 export type NetRequest =
   | { kind: 'action'; body: TableActionBody }
   /** Un pulsante del tavolo, che esegue un'automazione per un posto */
-  | { kind: 'press'; auto: string; seat: number | null }
+  | { kind: 'press'; auto: string; seat: number | null; piece?: string }
   /** Annulla l'ultima mossa, se è sua */
   | { kind: 'undo' }
   | { kind: 'person'; name?: string; color?: string; role?: NetRole }
@@ -251,7 +251,8 @@ export function parseRequest(v: unknown): NetRequest | null {
   if (r.kind === 'press') {
     if (typeof r.auto !== 'string') return null
     const seat = typeof r.seat === 'number' && Number.isInteger(r.seat) ? r.seat : null
-    return { kind: 'press', auto: r.auto, seat }
+    const piece = typeof r.piece === 'string' && r.piece.length < 100 ? r.piece : undefined
+    return { kind: 'press', auto: r.auto, seat, ...(piece ? { piece } : {}) }
   }
   if (r.kind === 'undo') return { kind: 'undo' }
   if (r.kind === 'point') {

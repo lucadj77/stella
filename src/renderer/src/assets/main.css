@@ -12960,6 +12960,18 @@ button.wide {
 .table-sim-stuck {
   color: var(--danger, #c0392b);
 }
+.table-pick {
+  fill: none;
+  stroke: var(--accent, #2f7de1);
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+  animation: table-pick-dash 0.8s linear infinite;
+}
+@keyframes table-pick-dash {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
 .table-bot-ask {
   position: absolute;
   left: 12px;

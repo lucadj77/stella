@@ -4,6 +4,8 @@ import { useCurrentVideos, useScreenVideos } from '../videoScreen'
 import VideoButton from '../components/VideoButton'
 import {
   autoReady,
+  boxOf,
+  pickCandidates,
   runAutomation,
   placeEvents,
   watchesPlaces,
@@ -1332,7 +1334,12 @@ export default function TableView({
           layout.inits.find((p) => p.name === `${name}#${seat}`) ??
           layout.inits.find((p) => p.name === name)
         if (piece?.name)
-          return { kind: 'piece', name: piece.name, home: { x: piece.x, y: piece.y } }
+          return {
+            kind: 'piece',
+            name: piece.name,
+            home: { x: piece.x, y: piece.y },
+            ...(piece.kind === 'card' ? { single: true } : {})
+          }
         return null
       },
       hands: (seat) => layout.hands.filter((h) => h.seat === seat),
@@ -1347,6 +1354,55 @@ export default function TableView({
    * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`
    */
+  /** `pick` di un'automazione: i pezzi fra cui scegliere con un clic (o un tocco) */
+  const [picking, setPicking] = useState<{
+    ids: string[]
+    prompt: string
+    resolve: (id: string | null) => void
+  } | null>(null)
+  const pickingRef = useRef(picking)
+  pickingRef.current = picking
+  /** Fa scegliere un pezzo fra quelli dati; null se si annulla */
+  const choosePiece = (ids: string[], prompt: string): Promise<string | null> =>
+    new Promise((resolve) => {
+      pickingRef.current?.resolve(null)
+      setPicking({
+        ids,
+        prompt,
+        resolve: (id) => {
+          setPicking(null)
+          resolve(id)
+        }
+      })
+    })
+  // Esc annulla la scelta
+  useEffect(() => {
+    if (!picking) return
+    const key = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      picking.resolve(null)
+    }
+    window.addEventListener('keydown', key, true)
+    return () => window.removeEventListener('keydown', key, true)
+  }, [picking])
+  /**
+   * Il pezzo scelto per il `pick` di un'automazione: uno solo possibile, preso subito; null se non
+   * ce n'è nessuno o si annulla
+   */
+  const pickFor = async (
+    auto: Automation,
+    st: TableState,
+    world: AutoWorld,
+    seat: number | null,
+    card?: TableCard,
+    piece?: string
+  ): Promise<string | null> => {
+    const ids = pickCandidates(auto, st, world, seat, { card, piece }).map((p) => p.id)
+    if (ids.length <= 1) return ids[0] ?? null
+    return choosePiece(ids, auto.pick?.prompt || t('table.pick.prompt', { name: auto.name }))
+  }
   const runTurn = (body: TableActionBody): Promise<void> => runChain(body, null)
   /** Menu Partita: i controlli di blocco delle automazioni spenti per questa partita */
   const [blocksOff, setBlocksOff] = useState(false)
@@ -1358,7 +1414,7 @@ export default function TableView({
    */
   const runChain = async (
     body: TableActionBody | null,
-    pressed: { auto: Automation; seat: number | null } | null,
+    pressed: { auto: Automation; seat: number | null; piece?: string } | null,
     /** Un ospite del tavolo in rete: firma le mosse e riceve gli avvisi che lo riguardano */
     from?: { by: string; id: string },
     /** Un bot: firma col suo posto; `bot` sono le mosse della regola che ha scelto */
@@ -1366,8 +1422,21 @@ export default function TableView({
   ): Promise<void> => {
     if (guest) {
       if (body) sendGuestAction(body)
-      else if (pressed)
-        guest.request({ kind: 'press', auto: pressed.auto.name, seat: pressed.seat })
+      else if (pressed) {
+        // il pezzo di `pick` lo sceglie l'ospite, sul suo tavolo
+        let piece = pressed.piece
+        if (pressed.auto.pick && !piece && state && placesWorld) {
+          const w: AutoWorld = { ...placesWorld, ...(scoreWorld ? { pieces: scoreWorld } : {}) }
+          piece = (await pickFor(pressed.auto, state, w, pressed.seat)) ?? undefined
+          if (!piece) return
+        }
+        guest.request({
+          kind: 'press',
+          auto: pressed.auto.name,
+          seat: pressed.seat,
+          ...(piece ? { piece } : {})
+        })
+      }
       return
     }
     if ((lookOnly.current && !from) || !state) return
@@ -1428,6 +1497,8 @@ export default function TableView({
     if (body || extra?.bot) placed(was0)
     const shown: string[] = []
     let runs = 0
+    /** `pick` annullato (o senza pezzi): niente avviso «nulla da fare» */
+    let cancelled = false
     /** Esegue un'automazione; false = non ha fatto niente */
     const fire = async (
       auto: Automation,
@@ -1435,7 +1506,9 @@ export default function TableView({
       button = false,
       skipBlocks = false,
       card?: TableCard,
-      piece?: string
+      piece?: string,
+      /** Il pezzo già scelto per `pick` (da un ospite) */
+      picked?: string
     ): Promise<boolean> => {
       if (!world || !autoReady(auto, st, world, seat, card, piece)) return false
       if (
@@ -1447,6 +1520,21 @@ export default function TableView({
         }))
       )
         return false
+      // pick: chi la fa partire sceglie un pezzo, che diventa @this
+      if (auto.pick) {
+        const ok = pickCandidates(auto, st, world, seat, { card, piece })
+        if (!ok.length) return false
+        const id = picked
+          ? ok.find((p) => p.id === picked)?.id
+          : await pickFor(auto, st, world, seat, card, piece)
+        if (!id) {
+          cancelled = true
+          return false
+        }
+        const chosen = pieceById(st, id)
+        piece = id
+        card = chosen?.cards.length ? topCard(chosen) : undefined
+      }
       const run = runAutomation(auto, st, world, seat, { skipBlocks, card, piece })
       // niente da fare (es. mercato già pieno): non si registra nulla
       if (!run || (!run.steps.length && !run.messages.length && !run.logs.length)) return false
@@ -1492,8 +1580,11 @@ export default function TableView({
       if (world) queue.push(...placeEvents(autos, wasState, st, world, players, mover))
       return true
     }
-    if (pressed && !(await fire(pressed.auto, pressed.seat, true))) {
-      tell(t('table.button.nothing', { name: pressed.auto.name }))
+    if (
+      pressed &&
+      !(await fire(pressed.auto, pressed.seat, true, false, undefined, undefined, pressed.piece))
+    ) {
+      if (!cancelled) tell(t('table.button.nothing', { name: pressed.auto.name }))
       return
     }
     while (queue.length && runs < 20) {
@@ -2674,8 +2765,17 @@ export default function TableView({
       const auto = layout?.automations?.find(
         (a) => a.name === b?.run || a.name.toLowerCase() === label
       )
-      if (auto) await runChain(null, { auto, seat: b?.seat ?? seatN }, undefined, { by })
-      else setGameNotice(t('table.button.noAuto', { name: queued.press }))
+      if (auto) {
+        const seatB = b?.seat ?? seatN
+        // il pezzo di `pick`, per un bot: uno a caso fra quelli possibili
+        let piece: string | undefined
+        if (auto.pick && state && placesWorld) {
+          const w: AutoWorld = { ...placesWorld, ...(scoreWorld ? { pieces: scoreWorld } : {}) }
+          const c = pickCandidates(auto, state, w, seatB)
+          if (c.length) piece = c[w.random(c.length)].id
+        }
+        await runChain(null, { auto, seat: seatB, ...(piece ? { piece } : {}) }, undefined, { by })
+      } else setGameNotice(t('table.button.noAuto', { name: queued.press }))
       return
     }
     if (done.n > 0 && (!done.again || done.n >= 20)) return advance()
@@ -4632,6 +4732,17 @@ export default function TableView({
     // il secondo dito (pizzico) non comincia un altro gesto
     if (e.pointerType === 'touch' && !e.isPrimary) return
     const el = (e.target as Element).closest('[data-piece]')
+    // la scelta di un pezzo per un'automazione (pick): un clic su uno di quelli evidenziati; sul
+    // vuoto il tavolo si sposta ancora, gli altri pezzi non si muovono
+    if (picking) {
+      const id = el?.getAttribute('data-piece')
+      if (id && picking.ids.includes(id)) {
+        e.preventDefault()
+        picking.resolve(id)
+        return
+      }
+      if (el || (!spaceHeld && e.button === 0 && e.pointerType !== 'touch')) return
+    }
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
     const add = e.metaKey || e.ctrlKey
@@ -6683,7 +6794,8 @@ export default function TableView({
         window.api.tableNetFace(e.from.id, p.id, topCard(p))
     } else if (r.kind === 'press') {
       const auto = layout?.automations?.find((a) => a.name === r.auto)
-      if (auto) void runChain(null, { auto, seat: r.seat }, from)
+      if (auto)
+        void runChain(null, { auto, seat: r.seat, ...(r.piece ? { piece: r.piece } : {}) }, from)
     } else if (r.kind === 'undo') undo(from.by)
   })
   useEffect(() => (hosting ? window.api.onTableNet((e) => onNet(e)) : undefined), [hosting])
@@ -8518,6 +8630,25 @@ export default function TableView({
                           {pointers.map((p) => (
                             <TablePointer key={`${p.who}-${p.at}`} p={p} k={viewOf(i).k} />
                           ))}
+                          {picking &&
+                            state?.pieces
+                              .filter((p) => picking.ids.includes(p.id) && !p.zone)
+                              .map((p) => {
+                                const b = boxOf(p)
+                                const m = 1.5
+                                return (
+                                  <rect
+                                    key={`pick-${p.id}`}
+                                    className="table-pick"
+                                    x={b.x - m}
+                                    y={b.y - m}
+                                    width={b.w + 2 * m}
+                                    height={b.h + 2 * m}
+                                    rx={2}
+                                    strokeWidth={2.5 / viewOf(i).k}
+                                  />
+                                )
+                              })}
                           {botArrowList.length > 0 && (
                             <BotArrows
                               arrows={botArrowList}
@@ -8547,6 +8678,17 @@ export default function TableView({
                     onSave={simSave}
                     onClose={() => setSimOpen(false)}
                   />
+                )}
+                {picking && (
+                  <div className="table-bot-ask table-pick-ask" role="dialog">
+                    <div className="table-bot-ask-title">{picking.prompt}</div>
+                    <div className="table-bot-ask-rule">{t('table.pick.hint')}</div>
+                    <div className="table-bot-ask-buttons">
+                      <button type="button" onClick={() => picking.resolve(null)}>
+                        {t('dialog.cancel')}
+                      </button>
+                    </div>
+                  </div>
                 )}
                 {botAsk && (
                   <div className="table-bot-ask" role="dialog">
