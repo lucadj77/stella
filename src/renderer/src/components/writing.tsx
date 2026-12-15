@@ -98,7 +98,7 @@ export function fieldNames(fields: string[]): Record<string, string> {
 }
 
 /** Il disegno dei gettoni: icone e testi salvati come sulla carta, campi come etichette */
-export function useAtomHtml(fields: string[]): (raw: string) => string {
+export function useAtomHtml(fields: string[], language?: string): (raw: string) => string {
   const variables = useContext(VariablesContext)
   const styles = useContext(StylesContext)
   const assets = useContext(AssetsContext)
@@ -121,7 +121,8 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
           : raw
       try {
         const text = substituteFields(shown, {
-          ...variableFields(variables),
+          // le variabili nella lingua del campo (effetto@en): come sulla carta in quella lingua
+          ...variableFields(variables, language),
           ...fieldNames([...fieldSet])
         })
         const html = uniqueSvgIds(
@@ -148,7 +149,7 @@ export function useAtomHtml(fields: string[]): (raw: string) => string {
         return `<span class="write-chip unknown">${esc(raw)}</span>`
       }
     },
-    [fieldSet, variables, styles, assets]
+    [fieldSet, variables, styles, assets, language]
   )
 }
 

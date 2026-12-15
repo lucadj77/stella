@@ -111,6 +111,8 @@ function renameValue(
   to: string
 ): string {
   if (plain && kind === 'variable' && v.trim() === from) return v.replace(from, to)
+  // un'icona composta richiamata con i parametri: medaglione:valore=2
+  if (plain && kind === 'variable' && v.trim().startsWith(from + ':')) return v.replace(from, to)
   return renameInText(v, kind, from, to)
 }
 

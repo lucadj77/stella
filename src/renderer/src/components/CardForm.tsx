@@ -188,7 +188,8 @@ function CardForm({
    * quelli già scritti con il markup
    */
   const longText = (h: string): boolean => {
-    const l = layerOf.get(h)
+    // una traduzione (effetto@en) è lunga come la sua colonna
+    const l = layerOf.get(h) ?? layerOf.get(splitLanguage(h).base)
     if (l?.type !== 'text') return false
     const v = valueOf(h) ?? ''
     if (/[{}*[\]\n]/.test(v)) return true

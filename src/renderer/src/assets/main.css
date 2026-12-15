@@ -15947,7 +15947,8 @@ button.home-next-item {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 16px 0;
+  /* spazio sotto anche quando l'ultima riga è quella del titolo con le schede */
+  padding: 10px 16px 10px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -16003,7 +16004,7 @@ button.home-next-item {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 6px;
-  padding: 4px 0 8px;
+  padding: 4px 0 0;
   font-size: 13px;
 }
 
@@ -16017,10 +16018,6 @@ button.home-next-item {
 
 .component-header {
   background: var(--panel);
-}
-
-.component-header.alone {
-  padding-bottom: 0;
 }
 
 /* Area Componenti: «Usati da tutti» separa i componenti da ciò che hanno in comune */
@@ -16253,6 +16250,8 @@ button.home-next-item {
 .prop-panel[open] > summary {
   border-bottom: 1px solid var(--border);
   border-radius: 5px 5px 0 0;
+  /* un po' d'aria fra l'intestazione e il contenuto (i tasti di allineamento stavano attaccati) */
+  margin-bottom: 8px;
 }
 
 .prop-panel-title {

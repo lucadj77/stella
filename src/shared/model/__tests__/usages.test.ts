@@ -66,3 +66,21 @@ describe('dove è usato', () => {
     expect(cardRanges([1, 3, 4, 6, 7, 8, 10])).toBe('1, 3, 4, 6–8, 10')
   })
 })
+
+describe('icona composta con i parametri', () => {
+  it('un livello immagine medaglione:valore=2 la usa', () => {
+    const t = normalizeTemplate({
+      name: 'c',
+      width: 10,
+      height: 10,
+      front: [{ type: 'image', name: 'm', src: 'medaglione:valore=2' }],
+      back: []
+    })
+    const u = findUsages(
+      { templates: [t], sets: [], variables: {}, styles: {} },
+      'variable',
+      'medaglione'
+    )
+    expect(u.templates).toEqual([{ name: 'c', layers: ['m'] }])
+  })
+})

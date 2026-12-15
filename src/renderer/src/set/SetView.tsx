@@ -1,3 +1,4 @@
+import { splitLanguage } from '../../../shared/model/language'
 import Menu, { type MenuItem } from '../components/Menu'
 import { useScreenVideos } from '../videoScreen'
 import type { StatsFilter } from '../components/StatsPanel'
@@ -876,6 +877,7 @@ export default function SetView({
         title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}
         value={new Set(writingValues).size === 1 ? writingValues[0] : null}
         fields={writingFields}
+        language={splitLanguage(writing).language ?? undefined}
         onChange={(v) =>
           onChange(
             writeCells(sheet, selection, writing, v),

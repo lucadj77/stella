@@ -20,8 +20,17 @@ export function isLayeredIcon(
   return v?.type === 'image' && !!v.layers
 }
 
-/** Il piccolo template che disegna l'icona: senza abbondanza, margini né angoli */
-export function iconTemplate(name: string, icon: IconLayers): Template {
+/**
+ * Il piccolo template che disegna l'icona: senza abbondanza, margini né angoli. Con i parametri
+ * (nell'editor), i livelli che leggerebbero una colonna che non è un parametro diventano fissi:
+ * nell'icona non c'è altro da leggere
+ */
+export function iconTemplate(name: string, icon: IconLayers, params?: string[]): Template {
+  const fix = (l: Layer): Layer => {
+    if (l.type === 'group') return { ...l, children: l.children.map(fix) }
+    if (!params || l.source.kind !== 'column') return l
+    return params.includes(l.source.column ?? l.name) ? l : { ...l, source: { kind: 'fixed' } }
+  }
   return {
     name,
     width: icon.width,
@@ -29,7 +38,7 @@ export function iconTemplate(name: string, icon: IconLayers): Template {
     bleed: 0,
     safeMargin: 0,
     cornerRadius: 0,
-    front: icon.layers.map((l, i) => normalizeLayer(l, i)),
+    front: icon.layers.map((l, i) => fix(normalizeLayer(l, i))),
     back: []
   }
 }
@@ -135,7 +144,10 @@ export function groupToIcon(group: GroupLayer, params: string[]): IconLayers {
   const moved = translateLayer({ ...group, rotation: 0 }, -group.x, -group.y)
   const asParam = (l: Layer): Layer => {
     if (l.type === 'group') return { ...l, children: l.children.map(asParam) }
-    return params.includes(l.name) ? { ...l, source: { kind: 'column', column: null } } : l
+    // gli altri livelli sono fissi: un'icona non ha colonne, solo i parametri
+    return params.includes(l.name)
+      ? { ...l, source: { kind: 'column', column: null } }
+      : { ...l, source: { kind: 'fixed' } }
   }
   return {
     width: Math.max(1, group.w),

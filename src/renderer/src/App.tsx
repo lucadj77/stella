@@ -4081,7 +4081,12 @@ function App(): React.JSX.Element {
       onClick: () => setInfoOpen(true)
     },
     { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
-    { label: t('findAll.menu'), title: t('findAll.menuHint'), onClick: () => setFindingAll(true) },
+    {
+      label: t('findAll.menu'),
+      title: t('findAll.menuHint'),
+      shortcut: keyLabel('⇧⌘F'),
+      onClick: () => setFindingAll(true)
+    },
     {
       label: t('app.languages'),
       title: t('tip.languages'),
@@ -4110,7 +4115,13 @@ function App(): React.JSX.Element {
             onClick: () => void relocate('move')
           }
         ] as MenuItem[])),
-    { label: t('app.closeProjectLong'), title: t('tip.closeProject'), onClick: closeProject },
+    {
+      label: t('app.closeProjectLong'),
+      title: t('tip.closeProject'),
+      // ⌘W c'è solo nell'app: nel browser chiude la scheda
+      shortcut: window.api.isWeb ? undefined : keyLabel('⌘W'),
+      onClick: closeProject
+    },
     { heading: t('projectMenu.data') },
     {
       label: t('app.googleSheets'),
@@ -4748,6 +4759,8 @@ function App(): React.JSX.Element {
                                 onExport={() => openExport()}
                                 exportMenu={exportMenu}
                                 projectMenu={projectMenu}
+                                onClose={closeProject}
+                                closeKey={window.api.isWeb ? '' : keyLabel('⌘W')}
                                 onHelp={() => setHelp(true)}
                                 video={<ScreenVideoButton />}
                                 settings={settings}

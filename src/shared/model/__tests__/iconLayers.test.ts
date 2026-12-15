@@ -83,3 +83,21 @@ describe('icone composte', () => {
     expect(iconCall('x', [{ name: 'a', value: 'b c' }])).toBe('x:a="b c"')
   })
 })
+
+describe('icone composte richiamate con i parametri', () => {
+  it("nell'editor i livelli che non sono parametri sono fissi", () => {
+    const tpl = iconTemplate(
+      'm',
+      {
+        width: 10,
+        height: 10,
+        layers: [
+          { type: 'text', name: 'valore', text: '1' },
+          { type: 'shape', name: 'disco', shape: 'ellipse' }
+        ]
+      },
+      ['valore']
+    )
+    expect(tpl.front.map((l) => l.source.kind)).toEqual(['column', 'fixed'])
+  })
+})

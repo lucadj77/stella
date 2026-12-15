@@ -468,6 +468,17 @@ export function HomeIcon(): React.JSX.Element {
   )
 }
 
+/** Chiudi il progetto: una porta con una freccia che esce */
+export function ExitIcon(): React.JSX.Element {
+  return (
+    <Outline>
+      <path d="M9.5 2.5h-6v11h6" />
+      <path d="M7 8h7" />
+      <path d="M11.5 5.5 14 8l-2.5 2.5" />
+    </Outline>
+  )
+}
+
 /** Ricerca: una lente */
 export function SearchIcon(): React.JSX.Element {
   return (
