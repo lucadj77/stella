@@ -23,6 +23,11 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - The window of an icon, text or color opened from Styles and variables is no longer hidden behind the panel.
 - In the web version the fonts of a project in WOFF2 files named like Google Fonts downloads (eb-garamond-latin-400-normal.woff2) get their full family name, so texts no longer report them as missing.
 - `move` with a card or a pawn that has a `name=` now finds it where it is, even after it was moved, and `to=@<name>` puts the piece on top of that card or pawn where it is now. Before, a moved ball did not move at all, and a piece sent to a moved player went to where that player started.
+- A button next to the project name closes the project and goes back to the start screen; the project menu shows the shortcuts (Find and replace, Close project).
+- The language of the components can be chosen also when the top bar is compact (narrower windows).
+- In the card form the translated fields (effect@en) show the formatted text like the main field, with the variables in their language.
+- A layered icon used with parameters (medal:value=2) counts as used, and renaming it updates the layers that call it; in the icon editor the layers that are not parameters are fixed.
+- More space under the Cards / Template tabs and under the heading of the open property panels.
 
 ### Italiano
 
@@ -41,6 +46,11 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - La finestra di un'icona, un testo o un colore aperta da Stili e variabili non resta più nascosta dietro il pannello.
 - Nella versione web i font di un progetto in file WOFF2 con i nomi dei download di Google Fonts (eb-garamond-latin-400-normal.woff2) prendono il nome intero della famiglia, e i testi non li segnalano più come mancanti.
 - `move` con una carta o una pedina che ha `name=` ora la trova dove sta, anche dopo che è stata spostata, e `to=@<nome>` posa il pezzo sopra quella carta o pedina, dove sta adesso. Prima un pallone spostato non si muoveva affatto, e un pezzo mandato a un cestista spostato finiva dove il cestista era all'inizio.
+- Un tasto accanto al nome del progetto lo chiude e torna alla schermata d'ingresso; il menu del progetto mostra le scorciatoie (Cerca e sostituisci, Chiudi progetto).
+- La lingua dei componenti si sceglie anche quando la barra in alto è compatta (finestre più strette).
+- Nel modulo della carta i campi tradotti (effetto@en) mostrano il testo formattato come il campo principale, con le variabili nella loro lingua.
+- Un'icona composta usata con i parametri (medaglione:valore=2) risulta usata, e rinominarla aggiorna i livelli che la richiamano; nell'editor dell'icona i livelli che non sono parametri sono fissi.
+- Più spazio sotto le schede Carte / Template e sotto l'intestazione dei pannelli delle proprietà aperti.
 
 ## 1.18.0-beta.4
 
