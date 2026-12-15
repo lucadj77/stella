@@ -163,7 +163,10 @@ export const texts = {
         components: ['Componenti', 'Carte, plance, segnalini, tessere e dadi.'],
         text: ['Testo e formule', 'Cosa c’è scritto sulle carte e come cambia da una all’altra.'],
         data: ['Dati e lingue', 'Il foglio di calcolo e i giochi in più lingue.'],
-        play: ['Il tavolo di gioco', 'Giocare il prototipo dentro Stella, prepararne il tavolo e le regole.'],
+        play: [
+          'Il tavolo di gioco',
+          'Giocare il prototipo dentro Stella, prepararne il tavolo e le regole.'
+        ],
         table: ['Dal file al tavolo', 'Stampa, Tabletop Simulator e regolamento.'],
         tools: ['Strumenti', 'Per lavorare meglio e senza perdere niente.'],
         deep: [
@@ -215,9 +218,21 @@ export const texts = {
       beta: 'Il tavolo di gioco è nella versione beta di Stella, che si scarica dalle release di GitHub.',
       betaLink: 'Scarica la beta',
       doors: [
-        ['Giocare', 'Aprire un tavolo, muovere i pezzi, pescare, tirare i dadi, seguire i turni.', 'play'],
-        ['Preparare un tavolo', 'Disporre componenti, griglie e mazzi, poi turni, regole automatiche e punteggi.', 'prepare'],
-        ['Giocare in rete', 'Aprire la partita a chi è sulla tua rete Wi-Fi o altrove, con un link.', 'online']
+        [
+          'Giocare',
+          'Aprire un tavolo, muovere i pezzi, pescare, tirare i dadi, seguire i turni.',
+          'play'
+        ],
+        [
+          'Preparare un tavolo',
+          'Disporre componenti, griglie e mazzi, poi turni, regole automatiche e punteggi.',
+          'prepare'
+        ],
+        [
+          'Giocare in rete',
+          'Aprire la partita a chi è sulla tua rete Wi-Fi o altrove, con un link.',
+          'online'
+        ]
       ],
       play: {
         title: 'Giocare',
@@ -252,7 +267,8 @@ export const texts = {
         ]
       },
       videosTitle: 'I video',
-      videosText: 'Tutti i video usano Bottega, un piccolo gioco da 2-4 giocatori fatto apposta: scarica il progetto per seguirli passo passo.',
+      videosText:
+        'Tutti i video usano Bottega, un piccolo gioco da 2-4 giocatori fatto apposta: scarica il progetto per seguirli passo passo.',
       projectFull: 'Il progetto Bottega, con il tavolo pronto',
       projectStart: 'Bottega senza tavolo, per costruirlo seguendo il video 37',
       guide: 'Il capitolo della guida sul tavolo di gioco, con tutti i comandi',
@@ -278,6 +294,43 @@ export const texts = {
         'Il modulo invia solo quello che scrivi qui (nome, email, oggetto e messaggio), tramite il servizio Web3Forms, e solo a me. L’email mi serve per risponderti: non la uso per altro e non la passo a nessuno. Il resto del sito e il programma non raccolgono dati personali.',
       issues: 'Per segnalare un errore puoi anche aprire una segnalazione su GitHub.',
       back: 'Torna al sito'
+    },
+    privacy: {
+      title: 'Privacy',
+      pageTitle: 'Privacy – Stella Game Center',
+      intro: 'Quali dati usa Stella, dove vanno e come si spegne ciò che va in rete.',
+      updated: 'Ultimo aggiornamento: 15 dicembre 2026.',
+      sections: [
+        [
+          'In breve',
+          [
+            'Stella è un programma per computer che tiene i progetti sul tuo disco. Non ha account e non ha un server suo: l’autore non riceve i tuoi progetti né i tuoi dati.'
+          ]
+        ],
+        [
+          'Google Drive (StellaSync)',
+          [
+            'StellaSync è facoltativo e parte solo se colleghi il tuo account Google in Stella (⚙ › StellaSync…). Serve a tenere una copia dei progetti che scegli nel tuo Google Drive, per lavorarci da altri computer o dispositivi.',
+            'Stella chiede a Google solo il permesso «drive.file»: può vedere e cambiare soltanto i file e le cartelle che ha creato lei (la cartella StellaSync, i progetti che sincronizzi e le loro copie di sicurezza in StellaSync/Backups). Non vede, non legge e non cambia nessun altro file del tuo Drive. Legge anche l’indirizzo email dell’account, solo per mostrarti a quale account è collegata.',
+            'I dati passano direttamente fra il tuo computer e Google: non attraversano server dell’autore né di altri. Il permesso di accesso resta sul tuo computer, cifrato con il portachiavi del sistema dove c’è (Mac, Windows e la maggior parte dei Linux). Stella non usa i dati di Google per pubblicità, non li vende, non li condivide con nessuno e non li usa per addestrare modelli di intelligenza artificiale.',
+            'Scollega, nella finestra di StellaSync, toglie il permesso da quel computer; puoi toglierlo anche dal tuo [account Google](https://myaccount.google.com/permissions). I file in StellaSync restano nel tuo Drive finché non li cancelli tu.',
+            'L’uso dei dati ricevuti dalle API di Google rispetta le [norme sui dati utente dei servizi API di Google](https://developers.google.com/terms/api-services-user-data-policy), compresi i requisiti di uso limitato.'
+          ]
+        ],
+        [
+          'Cosa altro va in rete',
+          [
+            'All’avvio Stella chiede a GitHub (api.github.com) se esiste una versione più recente e, una volta al giorno, manda a GoatCounter un conteggio d’uso con la versione di Stella, il sistema (Mac, Windows o Linux) e la lingua dell’interfaccia. Nessuna delle due richieste contiene dati dei progetti né identificativi. Il conteggio si spegne in ⚙ › Conteggio d’uso; GoatCounter non usa cookie e non conserva l’indirizzo IP.',
+            'Solo quando lo chiedi tu, Stella contatta GitHub, Google Fonts, game-icons.net, Iconify e npm per aggiornamenti, font e icone, YouTube per i video tutorial e Cloudflare per le partite in rete. I dettagli sono nella pagina [Code signing policy](../code-signing-policy/).'
+          ]
+        ],
+        [
+          'Contatti',
+          [
+            'Stella è scritta da Luca Di Gialleonardo. Per domande sulla privacy usa la [pagina dei contatti](../contact/).'
+          ]
+        ]
+      ]
     },
     codesign: {
       title: 'Code signing policy',
@@ -312,6 +365,7 @@ export const texts = {
           'Privacy',
           [
             'Stella tiene i progetti sul tuo computer e non ha account. Non manda informazioni ad altri sistemi in rete se non lo chiedi tu, con due eccezioni: all’avvio chiede a GitHub (api.github.com) se esiste una versione più recente e, una volta al giorno, manda a GoatCounter il conteggio d’uso descritto più sotto. Nessuna delle due richieste contiene dati dei progetti né identificativi; i due servizi vedono l’indirizzo IP, come per qualsiasi pagina web.',
+            'Se colleghi un account Google per StellaSync, Stella scambia con Google Drive i progetti che scegli di sincronizzare: lo spiega la pagina [Privacy](../privacy/).',
             'Solo quando lo chiedi tu, Stella contatta: GitHub per scaricare un aggiornamento o il file della skill degli strumenti IA; Google Fonts, game-icons.net, Iconify e npm per cercare e scaricare font e icone; YouTube, aperto nel browser, per i video tutorial; Cloudflare per le partite in rete, dove lo stato della partita passa da Cloudflare per arrivare agli altri giocatori.',
             'Il conteggio d’uso manda tre eventi: la versione di Stella, il sistema (Mac, Windows o Linux) e la lingua dell’interfaccia. Serve a sapere quante persone usano Stella e in quali lingue tradurla. Al primo avvio un messaggio lo spiega e permette di spegnerlo; si spegne anche in ⚙ › Conteggio d’uso. GoatCounter non usa cookie e non conserva l’indirizzo IP. Anche il sito conta le visite con GoatCounter.'
           ]
@@ -331,6 +385,7 @@ export const texts = {
       support: 'Offrimi un caffè',
       contact: 'Scrivimi',
       codesign: 'Code signing policy',
+      privacy: 'Privacy',
       by: 'Un progetto di Luca Di Gialleonardo · Predigarama Games'
     }
   },
@@ -498,7 +553,10 @@ export const texts = {
           'What is written on the cards and how it changes from one to the next.'
         ],
         data: ['Data and languages', 'The spreadsheet and games in several languages.'],
-        play: ['The game table', 'Playing your prototype inside Stella, preparing its table and rules.'],
+        play: [
+          'The game table',
+          'Playing your prototype inside Stella, preparing its table and rules.'
+        ],
         table: ['From file to table', 'Printing, Tabletop Simulator and the rulebook.'],
         tools: ['Tools', 'To work better and never lose anything.'],
         deep: [
@@ -549,9 +607,21 @@ export const texts = {
       beta: 'The game table is in the beta version of Stella, which you download from the GitHub releases.',
       betaLink: 'Download the beta',
       doors: [
-        ['Playing', 'Open a table, move the pieces, draw, roll the dice, follow the turns.', 'play'],
-        ['Preparing a table', 'Lay out components, grids and decks, then turns, automatic rules and scores.', 'prepare'],
-        ['Playing online', 'Open the game to people on your Wi-Fi network or elsewhere, with a link.', 'online']
+        [
+          'Playing',
+          'Open a table, move the pieces, draw, roll the dice, follow the turns.',
+          'play'
+        ],
+        [
+          'Preparing a table',
+          'Lay out components, grids and decks, then turns, automatic rules and scores.',
+          'prepare'
+        ],
+        [
+          'Playing online',
+          'Open the game to people on your Wi-Fi network or elsewhere, with a link.',
+          'online'
+        ]
       ],
       play: {
         title: 'Playing',
@@ -586,7 +656,8 @@ export const texts = {
         ]
       },
       videosTitle: 'The videos',
-      videosText: 'All the videos use Workshop, a small 2-4 player game made for them: download the project to follow along step by step.',
+      videosText:
+        'All the videos use Workshop, a small 2-4 player game made for them: download the project to follow along step by step.',
       projectFull: 'The Workshop project, with the table ready',
       projectStart: 'Workshop without a table, to build it along with video 37',
       guide: 'The guide chapter on the game table, with every command',
@@ -612,10 +683,48 @@ export const texts = {
       issues: 'To report a bug you can also open an issue on GitHub.',
       back: 'Back to the site'
     },
+    privacy: {
+      title: 'Privacy policy',
+      pageTitle: 'Privacy policy – Stella Game Center',
+      intro: 'What data Stella uses, where it goes, and how to turn off what goes online.',
+      updated: 'Last updated: 15 December 2026.',
+      sections: [
+        [
+          'In short',
+          [
+            'Stella is a desktop program that keeps projects on your disk. It has no accounts and no server of its own: the author never receives your projects or your data.'
+          ]
+        ],
+        [
+          'Google Drive (StellaSync)',
+          [
+            'StellaSync is optional and starts only if you connect your Google account in Stella (⚙ › StellaSync…). It keeps a copy of the projects you choose in your Google Drive, so you can work on them from other computers or devices.',
+            'Stella asks Google only for the "drive.file" permission: it can see and change only the files and folders it created itself (the StellaSync folder, the projects you sync and their backups in StellaSync/Backups). It does not see, read or change any other file in your Drive. It also reads the account’s email address, only to show you which account it is connected to.',
+            'Data travels directly between your computer and Google: it does not pass through servers of the author or anyone else. The access permission stays on your computer, encrypted with the system keychain where there is one (Mac, Windows and most Linux desktops). Stella does not use Google data for advertising, does not sell it, does not share it with anyone and does not use it to train artificial intelligence models.',
+            'Disconnect, in the StellaSync window, removes the permission from that computer; you can also remove it from your [Google account](https://myaccount.google.com/permissions). The files in StellaSync stay in your Drive until you delete them.',
+            'Stella’s use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.'
+          ]
+        ],
+        [
+          'What else goes online',
+          [
+            'At startup Stella asks GitHub (api.github.com) whether a newer version exists and, once a day, sends GoatCounter a usage count with the Stella version, the system (Mac, Windows or Linux) and the interface language. Neither request contains project data or identifiers. The count can be turned off in ⚙ › Usage count; GoatCounter uses no cookies and does not keep IP addresses.',
+            'Only when you ask, Stella contacts GitHub, Google Fonts, game-icons.net, Iconify and npm for updates, fonts and icons, YouTube for the video tutorials and Cloudflare for online games. Details are on the [Code signing policy](../code-signing-policy/) page.'
+          ]
+        ],
+        [
+          'Contact',
+          [
+            'Stella is written by Luca Di Gialleonardo. For privacy questions use the [contact page](../contact/).'
+          ]
+        ]
+      ]
+    },
     codesign: {
       title: 'Code signing policy',
       pageTitle: 'Code signing policy – Stella Game Center',
-      intro: 'Whether Stella’s releases are signed, how they are built, who approves them and what the app sends over the network.',
+      intro:
+        'Whether Stella’s releases are signed, how they are built, who approves them and what the app sends over the network.',
       updated: 'Last updated: 12 December 2026.',
       sections: [
         [
@@ -644,6 +753,7 @@ export const texts = {
           'Privacy',
           [
             'Stella keeps your projects on your computer and has no accounts. It does not send information to other networked systems unless you ask for it, with two exceptions: when it starts, it asks GitHub (api.github.com) whether a newer version exists and, once a day, it sends GoatCounter the usage count described below. Neither request carries project data or identifiers; both services see your IP address, as with any web page.',
+            'If you connect a Google account for StellaSync, Stella exchanges the projects you choose to sync with Google Drive: see the [Privacy policy](../privacy/) page.',
             'Only when you ask for it, Stella contacts: GitHub, to download an update or the AI tools skill file; Google Fonts, game-icons.net, Iconify and npm, to search and download fonts and icons; YouTube, opened in your browser, for the video tutorials; Cloudflare, for online games, where the game state goes through Cloudflare to reach the other players.',
             'The usage count sends three events: the Stella version, the system (Mac, Windows or Linux) and the interface language. It tells how many people use Stella and which languages to translate it into. On first launch a message explains it and lets you turn it off; you can also turn it off in ⚙ › Usage count. GoatCounter uses no cookies and does not keep the IP address. The website counts visits with GoatCounter too.'
           ]
@@ -663,6 +773,7 @@ export const texts = {
       support: 'Buy me a coffee',
       contact: 'Contact me',
       codesign: 'Code signing policy',
+      privacy: 'Privacy',
       by: 'A project by Luca Di Gialleonardo · Predigarama Games'
     }
   }
@@ -1213,7 +1324,10 @@ export const videos = [
       en: 'A game of Workshop inside Stella: the turn bar, automations, the hand, scores and the summary at the end.'
     },
     minutes: 4,
-    url: { it: 'https://www.youtube.com/watch?v=o04-FyQCcHo', en: 'https://www.youtube.com/watch?v=UIuzR_BHuVs' },
+    url: {
+      it: 'https://www.youtube.com/watch?v=o04-FyQCcHo',
+      en: 'https://www.youtube.com/watch?v=UIuzR_BHuVs'
+    },
     project: { it: 'progetti/bottega.zip', en: 'progetti/workshop.zip' }
   },
   {
@@ -1225,7 +1339,10 @@ export const videos = [
       en: 'Taking, flipping and rotating pieces, the deck, the die, the piece menu, the hand and moving around the view.'
     },
     minutes: 7,
-    url: { it: 'https://www.youtube.com/watch?v=8r6VdChMxsw', en: 'https://www.youtube.com/watch?v=Bh9fgK46WR8' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=8r6VdChMxsw',
+      en: 'https://www.youtube.com/watch?v=Bh9fgK46WR8'
+    }
   },
   {
     n: 37,
@@ -1236,7 +1353,10 @@ export const videos = [
       en: 'The Workshop table built from scratch with the menus: areas, boards, grids, deck, counters and hand.'
     },
     minutes: 10,
-    url: { it: 'https://www.youtube.com/watch?v=FSjjje0U_wE', en: 'https://www.youtube.com/watch?v=MXXw63TZROU' },
+    url: {
+      it: 'https://www.youtube.com/watch?v=FSjjje0U_wE',
+      en: 'https://www.youtube.com/watch?v=MXXw63TZROU'
+    },
     project: { it: 'progetti/bottega-inizio.zip', en: 'progetti/workshop-start.zip' }
   },
   {
@@ -1248,7 +1368,10 @@ export const videos = [
       en: 'Workshop’s turns and six rules the table applies by itself, with a button on the table and a test game.'
     },
     minutes: 17,
-    url: { it: 'https://www.youtube.com/watch?v=ntlneZJe0nc', en: 'https://www.youtube.com/watch?v=htq2Jmv_DII' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=ntlneZJe0nc',
+      en: 'https://www.youtube.com/watch?v=htq2Jmv_DII'
+    }
   },
   {
     n: 39,
@@ -1259,7 +1382,10 @@ export const videos = [
       en: 'One Workshop table for two players and four variants: length, events, secret commissions and masters.'
     },
     minutes: 11,
-    url: { it: 'https://www.youtube.com/watch?v=tMoZ-mbDaow', en: 'https://www.youtube.com/watch?v=8tcXUw3sEEA' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=tMoZ-mbDaow',
+      en: 'https://www.youtube.com/watch?v=8tcXUw3sEEA'
+    }
   },
   {
     n: 40,
@@ -1270,7 +1396,10 @@ export const videos = [
       en: 'The table counts the points while you play: score rows without formulas, points written by hand and points of a single card.'
     },
     minutes: 12,
-    url: { it: 'https://www.youtube.com/watch?v=m6RjXuyczB0', en: 'https://www.youtube.com/watch?v=Z5U0UJsIwNI' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=m6RjXuyczB0',
+      en: 'https://www.youtube.com/watch?v=Z5U0UJsIwNI'
+    }
   },
   {
     n: 41,
@@ -1281,7 +1410,10 @@ export const videos = [
       en: 'Notes, saving and resuming a test game, move by move replay and the playtest summary.'
     },
     minutes: 6,
-    url: { it: 'https://www.youtube.com/watch?v=W4INH2Kvl80', en: 'https://www.youtube.com/watch?v=DJVKR5C6lOM' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=W4INH2Kvl80',
+      en: 'https://www.youtube.com/watch?v=DJVKR5C6lOM'
+    }
   },
   {
     n: 42,
@@ -1292,7 +1424,10 @@ export const videos = [
       en: 'Other people join from their browser with a link, from a computer, tablet or phone: seats, hidden hands, notes and the end of the game.'
     },
     minutes: 7,
-    url: { it: 'https://www.youtube.com/watch?v=zrG2r_af0UU', en: 'https://www.youtube.com/watch?v=j681y20uaTU' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=zrG2r_af0UU',
+      en: 'https://www.youtube.com/watch?v=j681y20uaTU'
+    }
   },
   {
     n: 43,
@@ -1303,7 +1438,10 @@ export const videos = [
       en: 'An agent prepares the table from the rulebook and works on the rest of the project; you check and fix it with Stella’s menus.'
     },
     minutes: 6,
-    url: { it: 'https://www.youtube.com/watch?v=2lJ3c4pX1og', en: 'https://www.youtube.com/watch?v=i7IH72Ky8k0' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=2lJ3c4pX1og',
+      en: 'https://www.youtube.com/watch?v=i7IH72Ky8k0'
+    }
   },
   {
     n: 44,
@@ -1314,7 +1452,10 @@ export const videos = [
       en: 'The groundwork and the specimen card template: frame, colours and icons per family, text and illustration.'
     },
     minutes: 33,
-    url: { it: 'https://www.youtube.com/watch?v=LG3D-stKdws', en: 'https://www.youtube.com/watch?v=rCsKC8hL9lw' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=LG3D-stKdws',
+      en: 'https://www.youtube.com/watch?v=rCsKC8hL9lw'
+    }
   },
   {
     n: 45,
@@ -1325,7 +1466,10 @@ export const videos = [
       en: 'The first cards written by hand in the form, then the others imported from a spreadsheet.'
     },
     minutes: 7,
-    url: { it: 'https://www.youtube.com/watch?v=94OVrzbEMg4', en: 'https://www.youtube.com/watch?v=ZpRPuo0QjXw' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=94OVrzbEMg4',
+      en: 'https://www.youtube.com/watch?v=ZpRPuo0QjXw'
+    }
   },
   {
     n: 46,
@@ -1336,7 +1480,10 @@ export const videos = [
       en: 'A derived template for the patrons, the room tiles, tokens made with Generate and a die with the family faces.'
     },
     minutes: 13,
-    url: { it: 'https://www.youtube.com/watch?v=fVJweSKEAzw', en: 'https://www.youtube.com/watch?v=P-JxkWdEmNI' }
+    url: {
+      it: 'https://www.youtube.com/watch?v=fVJweSKEAzw',
+      en: 'https://www.youtube.com/watch?v=P-JxkWdEmNI'
+    }
   },
   {
     n: 47,
@@ -1347,7 +1494,10 @@ export const videos = [
       en: 'The A3 board with a self-numbering score track, then the double-sided export for printing at home.'
     },
     minutes: 13,
-    url: { it: 'https://www.youtube.com/watch?v=DbA1e0QA5pQ', en: 'https://www.youtube.com/watch?v=5OgKQjXvrCk' },
+    url: {
+      it: 'https://www.youtube.com/watch?v=DbA1e0QA5pQ',
+      en: 'https://www.youtube.com/watch?v=5OgKQjXvrCk'
+    },
     // il progetto completo, in italiano e in inglese
     project: { it: 'progetti/wunderkammer.zip', en: 'progetti/wunderkammer.zip' }
   }
