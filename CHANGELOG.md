@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **StellaSync: projects on Google Drive.** Connect your Google account in **⚙ › StellaSync…** and choose **Sync this project**: Stella keeps a copy of the project in a StellaSync folder of your Drive, while on this computer the project stays where it is. On another computer, **Projects on Drive** on the start screen downloads it into a folder of your choice, and from then on the two copies stay in sync. Google Drive for desktop is not needed. Stella syncs when a project opens, shortly after saving and when it closes, or only with **Sync now**: each moment can be turned off in the StellaSync window, on each computer. A file changed in both places keeps this computer's version and saves the other next to it, with the date. Stella only sees the files it creates (Google's `drive.file` permission), never the rest of your Drive.
+- **Backups on Drive.** The first sync of the day (or of the week) also makes a backup of the project inside Drive, without uploading anything again; the last 5 are kept, and the number can be changed. **Download as a new project** gets one back in a new folder, without touching the current project.
+- A folder kept by StellaSync (for example the StellaSync folder seen through Google Drive for desktop) does not open: Stella asks you to open the original project or to download it with **Projects on Drive**.
+
+### Italiano
+
+#### Novità
+
+- **StellaSync: progetti su Google Drive.** Collega il tuo account Google in **⚙ › StellaSync…** e scegli **Sincronizza questo progetto**: Stella tiene una copia del progetto in una cartella StellaSync del tuo Drive, mentre su questo computer il progetto resta dov'è. Su un altro computer, **Progetti su Drive** nella schermata iniziale lo scarica in una cartella a scelta, e da lì le due copie restano allineate. Google Drive per computer non serve. Stella sincronizza all'apertura del progetto, poco dopo ogni salvataggio e alla chiusura, oppure solo con **Sincronizza ora**: ogni momento si spegne nella finestra di StellaSync, computer per computer. Un file cambiato in tutti e due i posti tiene la versione di questo computer e salva l'altra accanto, con la data. Stella vede solo i file che crea lei (permesso `drive.file` di Google), mai il resto del tuo Drive.
+- **Copie di sicurezza su Drive.** La prima sincronizzazione del giorno (o della settimana) fa anche una copia del progetto dentro Drive, senza ricaricare nulla; se ne tengono le ultime 5, e il numero si cambia. **Scarica come nuovo progetto** ne riporta una in una cartella nuova, senza toccare il progetto attuale.
+- Una cartella tenuta da StellaSync (per esempio la cartella StellaSync vista con Google Drive per computer) non si apre: Stella chiede di aprire il progetto originale o di scaricarlo con **Progetti su Drive**.
+
 ## 1.18.1-beta.1
 
 ### English

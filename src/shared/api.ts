@@ -91,6 +91,57 @@ export interface BackupSettings {
   keep: number
 }
 
+/** StellaSync: quando sincronizzare, su questo dispositivo */
+export interface SyncSettings {
+  /** all'apertura del progetto */
+  onOpen: boolean
+  /** poco dopo ogni salvataggio */
+  afterSave: boolean
+  /** ogni N minuti mentre il progetto è aperto (0 = mai) */
+  everyMinutes: number
+  /** alla chiusura del progetto o dell'app */
+  onClose: boolean
+  /** copie di sicurezza su Drive: alla prima sincronizzazione del giorno o della settimana */
+  backups: 'day' | 'week' | 'off'
+  /** quante copie tenere per progetto */
+  keep: number
+}
+
+export interface SyncStatus {
+  /** questa versione di Stella può collegarsi a Google */
+  available: boolean
+  signedIn: boolean
+  email?: string
+  /** il progetto aperto si sincronizza */
+  project?: { name: string; lastSync?: string; lastBackup?: string }
+}
+
+export interface SyncReport {
+  uploaded: number
+  downloaded: number
+  removed: number
+  /** [file, copia di Drive tenuta accanto] */
+  conflicts: Array<[string, string]>
+  errors: Array<[string, string]>
+  /** nome della copia di sicurezza fatta in questa sincronizzazione */
+  backup?: string
+  /** sono cambiati file del progetto sul computer: va ricaricato */
+  changedLocal: boolean
+}
+
+export interface SyncProgress {
+  folder: string
+  phase: 'sync' | 'backup'
+  done: number
+  total: number
+}
+
+export interface SyncRemoteItem {
+  id: string
+  name: string
+  modified: string
+}
+
 export interface BackupItem {
   file: string
   name: string
@@ -204,7 +255,30 @@ export interface ProjectZipSummary {
   backup?: boolean
 }
 
+/** StellaSync: sincronizzazione dei progetti con Google Drive */
+export interface SyncApi {
+  status(): Promise<SyncStatus>
+  /** apre il browser per l'accesso a Google; restituisce l'indirizzo dell'account */
+  signIn(page: { ok: string; fail: string }): Promise<string>
+  signOut(): Promise<void>
+  settings(): Promise<SyncSettings>
+  saveSettings(s: SyncSettings): Promise<void>
+  /** il progetto aperto comincia a sincronizzarsi */
+  attach(name: string): Promise<SyncReport>
+  run(): Promise<SyncReport>
+  detach(): Promise<void>
+  projects(): Promise<SyncRemoteItem[]>
+  /** scarica un progetto di StellaSync in una cartella nuova dentro parent */
+  download(id: string, name: string, parent: string): Promise<string>
+  backups(): Promise<SyncRemoteItem[]>
+  /** scarica una copia di sicurezza come progetto nuovo dentro parent */
+  restore(id: string, name: string, parent: string): Promise<string>
+  onProgress(cb: (p: SyncProgress) => void): () => void
+}
+
 export interface Api {
+  /** StellaSync, solo nell'app per computer */
+  sync?: SyncApi
   /** Versione web (src/web): alcune funzioni ci sono solo nell'app desktop */
   readonly isWeb: boolean
   /** Solo nel web: URL di un file sotto assets/; nell'app desktop c'è il protocollo gc-asset:// */

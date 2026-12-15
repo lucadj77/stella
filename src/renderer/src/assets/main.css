@@ -16749,3 +16749,84 @@ button.home-next-item {
 .doc-empty-start {
   cursor: text;
 }
+
+/* StellaSync: riga nella Panoramica e finestre */
+.sync-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -6px 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sync-line.on .sync-line-state::before {
+  content: '☁ ';
+}
+.sync-line-problem {
+  background: var(--warning-bg);
+  color: var(--text);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.dialog:has(> .sync-dialog) {
+  width: 600px;
+}
+.sync-dialog {
+  display: grid;
+  gap: 12px;
+}
+.sync-dialog p {
+  margin: 0;
+}
+.sync-dialog fieldset {
+  display: grid;
+  gap: 8px;
+}
+.sync-dialog label.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sync-dialog label:not(.check) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sync-dialog label:not(.check) input {
+  width: 72px;
+}
+.sync-dialog label:not(.check) {
+  white-space: nowrap;
+}
+.sync-dialog h4 {
+  margin: 6px 0 0;
+}
+.sync-account,
+.sync-actions,
+.sync-parent {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sync-parent .muted {
+  word-break: break-all;
+}
+.sync-backups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.sync-backups li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sync-report .banner ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}

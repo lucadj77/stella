@@ -1,0 +1,175 @@
+import { app, safeStorage, shell } from 'electron'
+import { createHash, randomBytes } from 'crypto'
+import { createServer } from 'http'
+import { readFile, rm } from 'fs/promises'
+import { join } from 'path'
+import { writeFileSafe } from '../fs'
+
+// Accesso a Google per StellaSync sul computer: browser del sistema, ritorno su 127.0.0.1 con PKCE
+// (il metodo di Google per le app installate). Il token di aggiornamento resta cifrato con
+// safeStorage (Portachiavi su Mac, DPAPI su Windows, portachiavi del desktop su Linux).
+
+const CLIENT_ID = '84144842847-o54tp524mmlckordn93g3iqgr51sg26h.apps.googleusercontent.com'
+/** per Google non è un segreto nelle app installate, ma resta fuori dal repo pubblico */
+const CLIENT_SECRET = import.meta.env?.MAIN_VITE_GOOGLE_SECRET ?? ''
+const SCOPE = 'https://www.googleapis.com/auth/drive.file'
+const TOKEN_URL = 'https://oauth2.googleapis.com/token'
+
+interface Stored {
+  refresh: string
+  email?: string
+}
+
+let access: { token: string; expires: number } | null = null
+let stored: Stored | null | undefined
+
+const tokenFile = (): string => join(app.getPath('userData'), 'stellasync-token.bin')
+
+export const syncAvailable = (): boolean => !!CLIENT_SECRET
+
+async function load(): Promise<Stored | null> {
+  if (stored !== undefined) return stored
+  try {
+    const raw = await readFile(tokenFile())
+    const text = safeStorage.isEncryptionAvailable()
+      ? safeStorage.decryptString(raw)
+      : raw.toString('utf8')
+    stored = JSON.parse(text) as Stored
+  } catch {
+    stored = null
+  }
+  return stored
+}
+
+async function save(s: Stored | null): Promise<void> {
+  stored = s
+  if (!s) {
+    await rm(tokenFile(), { force: true })
+    return
+  }
+  const text = JSON.stringify(s)
+  await writeFileSafe(
+    tokenFile(),
+    safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(text) : Buffer.from(text)
+  )
+}
+
+async function tokenRequest(params: Record<string, string>): Promise<{
+  access_token: string
+  refresh_token?: string
+  expires_in: number
+}> {
+  const res = await fetch(TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, ...params })
+  })
+  const d = (await res.json()) as {
+    access_token?: string
+    refresh_token?: string
+    expires_in?: number
+    error?: string
+    error_description?: string
+  }
+  if (!res.ok || !d.access_token) {
+    const err = new Error(
+      `Google ${res.status}: ${d.error ?? ''} ${d.error_description ?? ''}`.trim()
+    )
+    // accesso revocato o scaduto: serve ricollegarsi
+    if (d.error === 'invalid_grant') await save(null)
+    throw err
+  }
+  access = { token: d.access_token, expires: Date.now() + (d.expires_in ?? 3600) * 1000 - 60_000 }
+  return {
+    access_token: d.access_token,
+    refresh_token: d.refresh_token,
+    expires_in: d.expires_in ?? 3600
+  }
+}
+
+const b64url = (b: Buffer): string => b.toString('base64url')
+
+/** Collega l'account: apre il browser e aspetta il ritorno (al massimo 5 minuti) */
+export async function signIn(pageText: { ok: string; fail: string }): Promise<void> {
+  if (!CLIENT_SECRET) throw new Error('StellaSync: Google client secret missing in this build')
+  const verifier = b64url(randomBytes(32))
+  const challenge = b64url(createHash('sha256').update(verifier).digest())
+  const state = b64url(randomBytes(16))
+  const server = createServer()
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const port = (server.address() as { port: number }).port
+  const redirect = `http://127.0.0.1:${port}`
+  try {
+    const code = await new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout')), 5 * 60_000)
+      server.on('request', (req, res) => {
+        const url = new URL(req.url ?? '/', redirect)
+        const got = url.searchParams.get('code')
+        const ok = !!got && url.searchParams.get('state') === state
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+        res.end(
+          `<!doctype html><meta charset="utf-8"><title>Stella</title><body style="font:16px system-ui;margin:4em;text-align:center">${ok ? pageText.ok : pageText.fail}</body>`
+        )
+        if (url.pathname !== '/' || (!got && !url.searchParams.get('error'))) return
+        clearTimeout(timer)
+        if (ok) resolve(got)
+        else reject(new Error(url.searchParams.get('error') ?? 'state'))
+      })
+      const p = new URLSearchParams({
+        client_id: CLIENT_ID,
+        redirect_uri: redirect,
+        response_type: 'code',
+        scope: SCOPE,
+        code_challenge: challenge,
+        code_challenge_method: 'S256',
+        state,
+        access_type: 'offline',
+        prompt: 'consent'
+      })
+      void shell.openExternal(`https://accounts.google.com/o/oauth2/v2/auth?${p}`)
+    })
+    const t = await tokenRequest({
+      grant_type: 'authorization_code',
+      code,
+      code_verifier: verifier,
+      redirect_uri: redirect
+    })
+    if (!t.refresh_token) throw new Error('Google: refresh token missing')
+    await save({ refresh: t.refresh_token })
+  } finally {
+    server.close()
+  }
+}
+
+export async function signedIn(): Promise<boolean> {
+  return !!(await load())
+}
+
+export async function rememberEmail(email: string): Promise<void> {
+  const s = await load()
+  if (s && s.email !== email) await save({ ...s, email })
+}
+
+export async function accountEmail(): Promise<string | undefined> {
+  return (await load())?.email
+}
+
+/** Token d'accesso valido, rinnovato quando scade */
+export async function accessToken(): Promise<string> {
+  if (access && access.expires > Date.now()) return access.token
+  const s = await load()
+  if (!s) throw new Error('StellaSync: not signed in')
+  return (await tokenRequest({ grant_type: 'refresh_token', refresh_token: s.refresh }))
+    .access_token
+}
+
+/** Scollega l'account e revoca il permesso */
+export async function signOut(): Promise<void> {
+  const s = await load()
+  access = null
+  await save(null)
+  if (s)
+    await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(s.refresh)}`, {
+      method: 'POST'
+    }).catch(() => undefined)
+}

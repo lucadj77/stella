@@ -7,3 +7,6 @@ out
 examples/*/export
 *.tsbuildinfo
 dist-cli
+
+# client secret di Google per StellaSync (mai nel repo)
+.env.local

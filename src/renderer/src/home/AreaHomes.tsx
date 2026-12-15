@@ -184,6 +184,8 @@ interface Props {
   project: LoadedProject
   unit: LengthUnit
   actions: HomeActions
+  /** riga di StellaSync sotto il titolo, nell'app per computer */
+  sync?: React.ReactNode
 }
 
 /** Le voci di un elenco nell'ordine scelto a mano, e la funzione che le sposta */
@@ -482,7 +484,7 @@ function SummaryRow({
 }
 
 /** Panoramica: il riassunto del progetto, da cui si arriva a tutto in fretta */
-export function ProjectHome({ project, actions }: Props): React.JSX.Element {
+export function ProjectHome({ project, actions, sync }: Props): React.JSX.Element {
   const { t } = useI18n()
   const count = (label: string, n: number): string => `${label}: ${n}`
   const started = project.sets.some((s) => (s.data?.rows.length ?? 0) > 0)
@@ -512,6 +514,7 @@ export function ProjectHome({ project, actions }: Props): React.JSX.Element {
           {t('manage.button')}
         </button>
       </div>
+      {sync}
       <Next
         started={started}
         onPath={actions.startPath}

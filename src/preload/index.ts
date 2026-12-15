@@ -20,6 +20,25 @@ const api: Api = {
     ipcRenderer.on('project:open-request', listener)
     return () => ipcRenderer.removeListener('project:open-request', listener)
   },
+  sync: {
+    status: () => ipcRenderer.invoke('sync:status'),
+    signIn: (page) => ipcRenderer.invoke('sync:sign-in', page),
+    signOut: () => ipcRenderer.invoke('sync:sign-out'),
+    settings: () => ipcRenderer.invoke('sync:settings'),
+    saveSettings: (s) => ipcRenderer.invoke('sync:save-settings', s),
+    attach: (name) => ipcRenderer.invoke('sync:attach', name),
+    run: () => ipcRenderer.invoke('sync:run'),
+    detach: () => ipcRenderer.invoke('sync:detach'),
+    projects: () => ipcRenderer.invoke('sync:projects'),
+    download: (id, name, parent) => ipcRenderer.invoke('sync:download', id, name, parent),
+    backups: () => ipcRenderer.invoke('sync:backups'),
+    restore: (id, name, parent) => ipcRenderer.invoke('sync:restore', id, name, parent),
+    onProgress: (cb) => {
+      const listener = (_: unknown, p: Parameters<typeof cb>[0]): void => cb(p)
+      ipcRenderer.on('sync:progress', listener)
+      return () => ipcRenderer.removeListener('sync:progress', listener)
+    }
+  },
   recentProjects: () => ipcRenderer.invoke('recent:list'),
   removeRecentProject: (folder) => ipcRenderer.invoke('recent:remove', folder),
   prepareExampleProject: (lang, kind) => ipcRenderer.invoke('example:prepare', lang, kind),
