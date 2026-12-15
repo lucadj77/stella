@@ -850,6 +850,7 @@ export const de: Record<MessageKey, string> = {
   'layers.ungroupShort': 'Gruppierung aufheben',
   'layers.duplicateShort': 'Duplizieren',
   'layers.deleteShort': 'Löschen',
+  'layers.rename': 'Umbenennen',
   'layers.gridContent': 'Inhalt',
   'layers.gridRule': 'Regel {n}',
   'layers.lock': 'Sperren',

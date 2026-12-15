@@ -24,6 +24,7 @@ import {
 import type { Commands } from './commands'
 import type { EditorAction, EditorState } from './useEditor'
 import PanelSideButton from '../components/PanelSideButton'
+import { useContextMenu } from '../components/useContextMenu'
 import type { PanelSide } from '../components/usePanelWidth'
 
 interface Props {
@@ -144,6 +145,33 @@ export default function LayersPanel({
     dispatch({ type: 'select', ids, scope: parent })
   }
 
+  // menu del tasto destro (o della pressione lunga sul tablet): le azioni della barra in basso
+  // valgono per la selezione, che si aggiorna prima che si scelga una voce
+  const menu = useContextMenu()
+  const latest = useRef(cmd)
+  useEffect(() => {
+    latest.current = cmd
+  })
+  const rowMenu = (l: Layer, own: boolean, e: React.MouseEvent): void => {
+    if (!selection.includes(l.id)) {
+      anchor.current = l.id
+      dispatch({ type: 'select', ids: [l.id], scope: findParent(layers, l.id)?.id ?? null })
+    }
+    const c = (): Commands => latest.current
+    const one = selection.includes(l.id) ? selection.length <= 1 : true
+    menu.open(e, [
+      ...(own && one ? [{ label: t('layers.rename'), onClick: () => setRenaming(l.id) }] : []),
+      { label: t('layers.up'), onClick: () => c().move('up') },
+      { label: t('layers.down'), onClick: () => c().move('down') },
+      { label: t('layers.groupShort'), onClick: () => c().group() },
+      ...(l.type === 'group'
+        ? [{ label: t('layers.ungroupShort'), onClick: () => c().ungroup() }]
+        : []),
+      { label: t('layers.duplicateShort'), onClick: () => c().duplicate() },
+      { label: t('layers.deleteShort'), onClick: () => c().remove() }
+    ])
+  }
+
   const rename = (l: Layer, name: string): void => {
     setRenaming(null)
     const clean = name.trim()
@@ -184,6 +212,7 @@ export default function LayersPanel({
             style={{ paddingLeft: 6 + depth * 14 }}
             onClick={(e) => select(l, e)}
             onDoubleClick={() => own && setRenaming(l.id)}
+            onContextMenu={(e) => rowMenu(l, own, e)}
             draggable={renaming !== l.id && own}
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = 'move'
@@ -375,6 +404,7 @@ export default function LayersPanel({
           <span className="layers-action-label">{t('layers.deleteShort')}</span>
         </button>
       </div>
+      {menu.node}
     </aside>
   )
 }

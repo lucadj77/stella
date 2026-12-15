@@ -23,6 +23,24 @@ async function start(): Promise<void> {
     window.api = webApi
   }
   await import('../renderer/src/main')
+  if (!page && isNativeApp()) keepFocusedFieldVisible()
+}
+
+/**
+ * App per tablet e telefono: quando la tastiera a schermo si apre e copre il campo in cui si
+ * scrive (per esempio in una finestra in basso), lo si riporta in vista.
+ */
+function keepFocusedFieldVisible(): void {
+  const vv = window.visualViewport
+  if (!vv) return
+  vv.addEventListener('resize', () => {
+    const el = document.activeElement
+    if (!(el instanceof HTMLElement) || !el.matches('input, textarea, select, [contenteditable]'))
+      return
+    const r = el.getBoundingClientRect()
+    if (r.bottom > vv.offsetTop + vv.height || r.top < vv.offsetTop)
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  })
 }
 
 start()

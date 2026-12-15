@@ -821,6 +821,7 @@ export const en = {
   'layers.ungroupShort': 'Ungroup',
   'layers.duplicateShort': 'Duplicate',
   'layers.deleteShort': 'Delete',
+  'layers.rename': 'Rename',
   'layers.gridContent': 'content',
   'layers.gridRule': 'rule {n}',
   'layers.lock': 'Lock',
