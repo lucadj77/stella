@@ -75,6 +75,7 @@ import {
   downloadGoogleFont,
   dropImages,
   openPackage,
+  openWordFile,
   savePackage,
   systemFonts
 } from './library'
@@ -352,6 +353,7 @@ export const webApi: Api = {
     writeAssetFiles(projectFolder(), files, replaced, sources),
   savePackage: (kind, name, data) => savePackage(projectFolder(), kind, name, data),
   openPackage: () => openPackage(),
+  openWordFile: () => openWordFile(),
   moveImages: (paths, folder) => moveImages(projectFolder(), paths, folder),
   restoreImages: (files) => restoreImages(projectFolder(), files),
   // nel browser l'immagine si scarica solo dai siti che lo permettono (CORS)

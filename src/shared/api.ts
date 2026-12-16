@@ -539,6 +539,8 @@ export interface Api {
   savePackage(kind: 'template' | 'set', name: string, data: Uint8Array): Promise<string | null>
   /** Sceglie un pacchetto da importare; null se l'utente annulla */
   openPackage(): Promise<{ name: string; data: Uint8Array } | null>
+  /** Sceglie un documento di Word (.docx) da importare nei Documenti; null se l'utente annulla */
+  openWordFile(): Promise<{ name: string; data: Uint8Array } | null>
   /** Sposta immagini di assets/ nel cestino del progetto (deleted/assets/) */
   trashImages(paths: string[]): Promise<AssetsUpdate>
   /** Sposta immagini in una cartella sotto assets/ ('' per la radice), creandola se manca */

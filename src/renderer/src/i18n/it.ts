@@ -2224,6 +2224,22 @@ export const it: Record<MessageKey, string> = {
   'tables.rename': 'Nome del tavolo di gioco',
   'sidebar.addDocument': '+ Documento',
   'sidebar.addNote': '+ Nota',
+  'documents.word.import': 'Importa da Word…',
+  'documents.word.hint':
+    'Trasforma un file di Word (.docx) in un documento: titoli, grassetto, elenchi, tabelle e immagini. Da Google Documenti: File › Scarica › Microsoft Word.',
+  'documents.word.unreadable': '«{file}» non è un documento di Word che Stella sa leggere.',
+  'documents.word.lostTitle': 'Documento importato',
+  'documents.word.lost':
+    'Alcune parti del file di Word non hanno un equivalente nel documento e sono state tolte o semplificate: {what}.',
+  'documents.word.lost.textBoxes': 'caselle di testo (il loro testo ora è in paragrafi normali)',
+  'documents.word.lost.columns': 'colonne',
+  'documents.word.lost.footnotes': 'note a piè di pagina',
+  'documents.word.lost.headers': 'intestazioni e piè di pagina',
+  'documents.word.lost.charts': 'grafici e diagrammi',
+  'documents.word.lost.equations': 'equazioni',
+  'documents.word.lost.links': 'collegamenti (il testo resta)',
+  'documents.word.lost.images': 'immagini in formati che Stella non legge',
+  'documents.word.lost.comments': 'commenti',
   'sidebar.newDocument': 'Nuovo documento',
   'sidebar.noDocuments':
     'Regolamento, sell sheet, appendice: testi con i componenti del gioco, da esportare.',
@@ -6545,6 +6561,7 @@ export const it: Record<MessageKey, string> = {
     'stampare stampa pdf immagini png impaginare pagine foglio tabletop simulator esportare',
   'search.syn.newSet': 'aggiungere creare carte segnalini tessere dadi plance componente mazzo',
   'search.syn.newTemplate': 'creare disegnare aspetto grafica impaginazione carta template modello',
+  'search.syn.importWord': 'importare word docx google documenti convertire aprire file',
   'search.syn.newDocument': 'creare scrivere regolamento regole scheda di vendita testo',
   'search.syn.newNote': 'scrivere appunto promemoria idea',
   'search.syn.newTable': 'giocare provare partita playtest prova',
@@ -6922,10 +6939,10 @@ export const it: Record<MessageKey, string> = {
   'sync.home.synced': 'StellaSync: sincronizzato {when}',
   'sync.home.off': 'StellaSync: non sincronizzato',
   'sync.home.reloaded': 'Aggiornato con le modifiche arrivate da Drive.',
-  'home.kindFilter': "Mostra un solo tipo",
-  'home.kindAll': "Tutti",
-  'home.outOfFilter': "Fuori dal filtro ({n})",
-  'home.clearFilter': "Togli il filtro",
-  'home.outMore': "altri {n}",
-  'home.kindDice': "Dadi"
+  'home.kindFilter': 'Mostra un solo tipo',
+  'home.kindAll': 'Tutti',
+  'home.outOfFilter': 'Fuori dal filtro ({n})',
+  'home.clearFilter': 'Togli il filtro',
+  'home.outMore': 'altri {n}',
+  'home.kindDice': 'Dadi'
 }

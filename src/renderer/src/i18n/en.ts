@@ -2190,6 +2190,22 @@ export const en = {
   'tables.rename': 'Name of the game table',
   'sidebar.addDocument': '+ Document',
   'sidebar.addNote': '+ Note',
+  'documents.word.import': 'Import from Word…',
+  'documents.word.hint':
+    'Turns a Word file (.docx) into a document: titles, bold, lists, tables and images. From Google Docs: File › Download › Microsoft Word.',
+  'documents.word.unreadable': '“{file}” is not a Word document that Stella can read.',
+  'documents.word.lostTitle': 'Document imported',
+  'documents.word.lost':
+    'Some parts of the Word file have no equivalent in the document and were left out or simplified: {what}.',
+  'documents.word.lost.textBoxes': 'text boxes (their text is now normal paragraphs)',
+  'documents.word.lost.columns': 'columns',
+  'documents.word.lost.footnotes': 'footnotes',
+  'documents.word.lost.headers': 'headers and footers',
+  'documents.word.lost.charts': 'charts and diagrams',
+  'documents.word.lost.equations': 'equations',
+  'documents.word.lost.links': 'links (the text stays)',
+  'documents.word.lost.images': 'images in formats Stella does not read',
+  'documents.word.lost.comments': 'comments',
   'sidebar.newDocument': 'New document',
   'sidebar.noDocuments':
     'Rules, sell sheet, appendix: text with the components of the game, to export.',
@@ -6472,6 +6488,7 @@ export const en = {
   'search.syn.export': 'print pdf images png lay out pages sheet tabletop simulator',
   'search.syn.newSet': 'add create cards tokens tiles dice boards component deck',
   'search.syn.newTemplate': 'create design look layout card template',
+  'search.syn.importWord': 'import word docx google docs convert open file',
   'search.syn.newDocument': 'create write rulebook rules sell sheet text',
   'search.syn.newNote': 'write memo reminder idea',
   'search.syn.newTable': 'play test try game playtest',
@@ -6842,12 +6859,12 @@ export const en = {
   'sync.home.synced': 'StellaSync: synced {when}',
   'sync.home.off': 'StellaSync: not synced',
   'sync.home.reloaded': 'Updated with the changes that came from Drive.',
-  'home.kindFilter': "Show only one kind",
-  'home.kindAll': "All",
-  'home.outOfFilter': "Outside the filter ({n})",
-  'home.clearFilter': "Clear the filter",
-  'home.outMore': "{n} more",
-  'home.kindDice': "Dice"
+  'home.kindFilter': 'Show only one kind',
+  'home.kindAll': 'All',
+  'home.outOfFilter': 'Outside the filter ({n})',
+  'home.clearFilter': 'Clear the filter',
+  'home.outMore': '{n} more',
+  'home.kindDice': 'Dice'
 }
 
 export type MessageKey = keyof typeof en

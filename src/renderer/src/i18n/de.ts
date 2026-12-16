@@ -2264,6 +2264,22 @@ export const de: Record<MessageKey, string> = {
   'tables.rename': 'Name des Spieltischs',
   'sidebar.addDocument': '+ Dokument',
   'sidebar.addNote': '+ Notiz',
+  'documents.word.import': 'Aus Word importieren…',
+  'documents.word.hint':
+    'Macht aus einer Word-Datei (.docx) ein Dokument: Überschriften, Fettdruck, Listen, Tabellen und Bilder. Aus Google Docs: Datei › Herunterladen › Microsoft Word.',
+  'documents.word.unreadable': '„{file}“ ist kein Word-Dokument, das Stella lesen kann.',
+  'documents.word.lostTitle': 'Dokument importiert',
+  'documents.word.lost':
+    'Einige Teile der Word-Datei haben im Dokument keine Entsprechung und wurden weggelassen oder vereinfacht: {what}.',
+  'documents.word.lost.textBoxes': 'Textfelder (ihr Text steht jetzt in normalen Absätzen)',
+  'documents.word.lost.columns': 'Spalten',
+  'documents.word.lost.footnotes': 'Fußnoten',
+  'documents.word.lost.headers': 'Kopf- und Fußzeilen',
+  'documents.word.lost.charts': 'Diagramme',
+  'documents.word.lost.equations': 'Formeln',
+  'documents.word.lost.links': 'Links (der Text bleibt)',
+  'documents.word.lost.images': 'Bilder in Formaten, die Stella nicht liest',
+  'documents.word.lost.comments': 'Kommentare',
   'sidebar.newDocument': 'Neues Dokument',
   'sidebar.noDocuments':
     'Regeln, Verkaufsblatt, Anhang: Text mit den Komponenten des Spiels, zum Exportieren.',
@@ -6638,6 +6654,7 @@ export const de: Record<MessageKey, string> = {
   'search.syn.newSet':
     'hinzufügen erstellen karten marker plättchen würfel spielpläne komponente deck',
   'search.syn.newTemplate': 'erstellen gestalten aussehen layout karte vorlage',
+  'search.syn.importWord': 'importieren word docx google docs umwandeln öffnen datei',
   'search.syn.newDocument': 'erstellen schreiben regelheft regeln sell sheet text',
   'search.syn.newNote': 'schreiben notiz merkzettel idee',
   'search.syn.newTable': 'spielen testen partie playtest probe',
@@ -7021,10 +7038,10 @@ export const de: Record<MessageKey, string> = {
   'sync.home.synced': 'StellaSync: synchronisiert {when}',
   'sync.home.off': 'StellaSync: nicht synchronisiert',
   'sync.home.reloaded': 'Mit den Änderungen von Drive aktualisiert.',
-  'home.kindFilter': "Nur eine Art zeigen",
-  'home.kindAll': "Alle",
-  'home.outOfFilter': "Außerhalb des Filters ({n})",
-  'home.clearFilter': "Filter entfernen",
-  'home.outMore': "{n} weitere",
-  'home.kindDice': "Würfel"
+  'home.kindFilter': 'Nur eine Art zeigen',
+  'home.kindAll': 'Alle',
+  'home.outOfFilter': 'Außerhalb des Filters ({n})',
+  'home.clearFilter': 'Filter entfernen',
+  'home.outMore': '{n} weitere',
+  'home.kindDice': 'Würfel'
 }

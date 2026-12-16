@@ -238,6 +238,29 @@ export async function openPackage(): Promise<{ name: string; data: Uint8Array } 
   return { name: file.name, data: new Uint8Array(await file.arrayBuffer()) }
 }
 
+/** Sceglie un documento di Word (.docx) da importare; null se l'utente annulla */
+export async function openWordFile(): Promise<{ name: string; data: Uint8Array } | null> {
+  let handles: FileSystemFileHandle[]
+  try {
+    handles = await (window as PickerWindow).showOpenFilePicker!({
+      id: 'stella-word',
+      types: [
+        {
+          description: 'Word',
+          accept: {
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx']
+          }
+        }
+      ]
+    })
+  } catch (e) {
+    if ((e as DOMException).name === 'AbortError') return null
+    throw e
+  }
+  const file = await handles[0].getFile()
+  return { name: file.name, data: new Uint8Array(await file.arrayBuffer()) }
+}
+
 /** Nel browser il pacchetto va in export/ dentro la cartella del progetto */
 export async function savePackage(
   folder: string,

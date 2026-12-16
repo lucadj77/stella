@@ -2258,6 +2258,23 @@ export const fr: Record<MessageKey, string> = {
   'tables.rename': 'Nom de la table de jeu',
   'sidebar.addDocument': '+ Document',
   'sidebar.addNote': '+ Note',
+  'documents.word.import': 'Importer depuis Word…',
+  'documents.word.hint':
+    'Transforme un fichier Word (.docx) en document : titres, gras, listes, tableaux et images. Depuis Google Docs : Fichier › Télécharger › Microsoft Word.',
+  'documents.word.unreadable': '« {file} » n’est pas un document Word que Stella sait lire.',
+  'documents.word.lostTitle': 'Document importé',
+  'documents.word.lost':
+    'Certaines parties du fichier Word n’ont pas d’équivalent dans le document et ont été retirées ou simplifiées : {what}.',
+  'documents.word.lost.textBoxes':
+    'zones de texte (leur texte est maintenant en paragraphes normaux)',
+  'documents.word.lost.columns': 'colonnes',
+  'documents.word.lost.footnotes': 'notes de bas de page',
+  'documents.word.lost.headers': 'en-têtes et pieds de page',
+  'documents.word.lost.charts': 'graphiques et diagrammes',
+  'documents.word.lost.equations': 'équations',
+  'documents.word.lost.links': 'liens (le texte reste)',
+  'documents.word.lost.images': 'images dans des formats que Stella ne lit pas',
+  'documents.word.lost.comments': 'commentaires',
   'sidebar.newDocument': 'Nouveau document',
   'sidebar.noDocuments':
     'Règles, fiche de vente, annexe : du texte avec les composants du jeu, à exporter.',
@@ -6640,6 +6657,7 @@ export const fr: Record<MessageKey, string> = {
     'imprimer impression pdf images png mettre en page pages feuille tabletop simulator',
   'search.syn.newSet': 'ajouter créer cartes jetons tuiles dés plateaux composant paquet',
   'search.syn.newTemplate': 'créer dessiner apparence mise en page carte modèle',
+  'search.syn.importWord': 'importer word docx google docs convertir ouvrir fichier',
   'search.syn.newDocument': 'créer écrire règles livret fiche de vente texte',
   'search.syn.newNote': 'écrire mémo rappel idée',
   'search.syn.newTable': 'jouer tester partie playtest essai',
@@ -7021,10 +7039,10 @@ export const fr: Record<MessageKey, string> = {
   'sync.home.synced': 'StellaSync : synchronisé {when}',
   'sync.home.off': 'StellaSync : non synchronisé',
   'sync.home.reloaded': 'Mis à jour avec les modifications venues de Drive.',
-  'home.kindFilter': "Afficher un seul type",
-  'home.kindAll': "Tous",
-  'home.outOfFilter': "Hors du filtre ({n})",
-  'home.clearFilter': "Retirer le filtre",
-  'home.outMore': "{n} de plus",
-  'home.kindDice': "Dés"
+  'home.kindFilter': 'Afficher un seul type',
+  'home.kindAll': 'Tous',
+  'home.outOfFilter': 'Hors du filtre ({n})',
+  'home.clearFilter': 'Retirer le filtre',
+  'home.outMore': '{n} de plus',
+  'home.kindDice': 'Dés'
 }

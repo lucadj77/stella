@@ -1201,6 +1201,8 @@ To reprint only some components, below the sets there is **Choose components…*
 
 The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. The **New document** card creates one, **Open** opens it.
 
+**Import from Word…**, beside **New document** (and in the ▾ menu beside the name of an open document, or by searching for the function), turns a Word file (.docx) into a project document with the same name: headings, paragraphs aligned center or right, bold, italic, underline, strikethrough, bulleted and numbered lists, quotes, tables and images, at the width they had in Word. The images go to the assets, in `documents/<document name>/`. What a document cannot hold is lost or simplified, and a window says what at the end: text boxes (their text becomes normal paragraphs), columns, footnotes, headers and footers, charts, equations, links (the text stays), comments and images in formats Stella does not read. A **Google Docs** document is imported by downloading it with **File › Download › Microsoft Word (.docx)**.
+
 You write directly on the page, as in a word processor:
 
 - **a click on a text** (heading, paragraph, list item, note) puts the cursor there and you type; ⌘B / Ctrl+B, ⌘I / Ctrl+I and ⌘U / Ctrl+U add bold, italic and underline. Enter starts a new paragraph (in a list a new item; Enter on an empty item ends the list), ⇧Enter / Shift+Enter breaks the line in the same paragraph, Esc or a click outside finishes. Icons and variables stay as chips that do not break;

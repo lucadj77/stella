@@ -1201,6 +1201,8 @@ Per ristampare solo alcuni componenti, sotto i set c'è **Scegli i componenti…
 
 Nell'area **Documenti** si scrivono i testi che accompagnano il gioco: il regolamento, una sell sheet, un'appendice, le domande frequenti. La scheda **Nuovo documento** ne crea uno, **Apri** lo apre.
 
+**Importa da Word…**, accanto a **Nuovo documento** (e nel menu ▾ accanto al nome di un documento aperto, o cercando la funzione), trasforma un file di Word (.docx) in un documento del progetto con lo stesso nome: titoli, paragrafi allineati al centro o a destra, grassetto, corsivo, sottolineato, barrato, elenchi puntati e numerati, citazioni, tabelle e immagini, con la larghezza che avevano in Word. Le immagini vanno negli asset, in `documents/<nome del documento>/`. Ciò che il documento non ha si perde o si semplifica, e alla fine una finestra dice cosa: caselle di testo (il loro testo diventa paragrafi normali), colonne, note a piè di pagina, intestazioni e piè di pagina, grafici, equazioni, collegamenti (resta il testo), commenti e immagini in formati che Stella non legge. Un documento di **Google Documenti** si importa scaricandolo con **File › Scarica › Microsoft Word (.docx)**.
+
 Il documento si scrive direttamente sulla pagina, come in un programma di videoscrittura:
 
 - **un clic su un testo** (titolo, paragrafo, voce di elenco, nota) mette lì il cursore e si scrive; ⌘B / Ctrl+B, ⌘I / Ctrl+I e ⌘U / Ctrl+U mettono grassetto, corsivo e sottolineato. Invio comincia un paragrafo nuovo (in un elenco una voce nuova; Invio su una voce vuota chiude l'elenco), ⇧Invio / Maiusc+Invio va a capo nello stesso paragrafo, Esc o un clic fuori finisce. Le icone e le variabili restano dei gettoni che non si spezzano;
