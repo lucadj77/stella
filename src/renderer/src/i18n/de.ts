@@ -1237,7 +1237,12 @@ export const de: Record<MessageKey, string> = {
   'crop.height': 'Höhe',
   'crop.lock': 'Proportionen des Rahmens',
   'crop.hint':
-    'Ziehe das Rechteck, um es zu verschieben, und die weißen Quadrate, um die Größe zu ändern. Die Werte sind Prozente des Bilds. Die Datei in assets wird nicht verändert.',
+    'Ziehe das Rechteck, um es zu verschieben, und die weißen Quadrate, um die Größe zu ändern. Um einen kleinen Teil eines großen Bilds zuzuschneiden, vergrößere mit den Schaltflächen, dem Regler oder ⌘/Strg + Mausrad und ziehe das Bild außerhalb des Rechtecks, oder überall mit gedrückter Leertaste, um dich zu bewegen. Die Werte sind Prozente des Bilds. Die Datei in assets wird nicht verändert.',
+  'crop.zoom': 'Zoom',
+  'crop.zoomIn': 'Vergrößern',
+  'crop.zoomOut': 'Verkleinern',
+  'crop.fit': 'Einpassen',
+  'crop.zoomCrop': 'Auf Zuschnitt zoomen',
   'crop.remove': 'Zuschnitt entfernen',
   'crop.apply': 'Zuschnitt',
   'prop.imageRotation': 'Bild drehen',

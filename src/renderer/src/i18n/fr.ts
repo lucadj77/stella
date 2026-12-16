@@ -1234,7 +1234,12 @@ export const fr: Record<MessageKey, string> = {
   'crop.height': 'Hauteur',
   'crop.lock': 'Proportions du cadre',
   'crop.hint':
-    "Faites glisser le rectangle pour le déplacer et les carrés blancs pour le redimensionner. Les valeurs sont des pourcentages de l'image. Le fichier dans assets n'est pas modifié.",
+    "Faites glisser le rectangle pour le déplacer et les carrés blancs pour le redimensionner. Pour recadrer une petite partie d'une grande image, agrandissez avec les boutons, le curseur ou ⌘/Ctrl + molette, puis faites glisser l'image hors du rectangle, ou n'importe où en maintenant Espace, pour vous déplacer. Les valeurs sont des pourcentages de l'image. Le fichier dans assets n'est pas modifié.",
+  'crop.zoom': 'Zoom',
+  'crop.zoomIn': 'Agrandir',
+  'crop.zoomOut': 'Réduire',
+  'crop.fit': 'Ajuster',
+  'crop.zoomCrop': 'Zoomer sur le recadrage',
   'crop.remove': 'Supprimer le recadrage',
   'crop.apply': 'Recadrer',
   'prop.imageRotation': "Pivoter l'image",

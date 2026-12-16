@@ -1214,7 +1214,12 @@ export const it: Record<MessageKey, string> = {
   'crop.height': 'Altezza',
   'crop.lock': 'Proporzioni del riquadro',
   'crop.hint':
-    "Trascina il rettangolo per spostarlo e i quadratini bianchi per ridimensionarlo. I valori sono in percentuale dell'immagine. Il file in assets non cambia.",
+    "Trascina il rettangolo per spostarlo e i quadratini bianchi per ridimensionarlo. Per ritagliare un pezzetto di un'immagine grande, ingrandisci con i pulsanti, il cursore o ⌘/Ctrl + rotella, poi trascina l'immagine fuori dal rettangolo, o dove vuoi tenendo premuta la barra spaziatrice, per spostarti. I valori sono in percentuale dell'immagine. Il file in assets non cambia.",
+  'crop.zoom': 'Ingrandimento',
+  'crop.zoomIn': 'Ingrandisci',
+  'crop.zoomOut': 'Riduci',
+  'crop.fit': 'Adatta',
+  'crop.zoomCrop': 'Ingrandisci il ritaglio',
   'crop.remove': 'Togli ritaglio',
   'crop.apply': 'Ritaglia',
   'prop.imageRotation': 'Ruota immagine',

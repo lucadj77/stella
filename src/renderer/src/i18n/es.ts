@@ -1214,7 +1214,12 @@ export const es: Record<MessageKey, string> = {
   'crop.height': 'Alto',
   'crop.lock': 'Proporciones del marco',
   'crop.hint':
-    'Arrastra el rectángulo para moverlo y los cuadrados blancos para cambiar su tamaño. Los valores son porcentajes de la imagen. El archivo de assets no se modifica.',
+    'Arrastra el rectángulo para moverlo y los cuadrados blancos para cambiar su tamaño. Para recortar una parte pequeña de una imagen grande, amplía con los botones, el control deslizante o ⌘/Ctrl + rueda, y arrastra la imagen fuera del rectángulo, o en cualquier sitio manteniendo pulsado Espacio, para desplazarte. Los valores son porcentajes de la imagen. El archivo de assets no se modifica.',
+  'crop.zoom': 'Zoom',
+  'crop.zoomIn': 'Ampliar',
+  'crop.zoomOut': 'Reducir',
+  'crop.fit': 'Ajustar',
+  'crop.zoomCrop': 'Ampliar el recorte',
   'crop.remove': 'Quitar recorte',
   'crop.apply': 'Recortar',
   'prop.imageRotation': 'Girar imagen',

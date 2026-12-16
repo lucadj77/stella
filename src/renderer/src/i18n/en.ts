@@ -1197,7 +1197,12 @@ export const en = {
   'crop.height': 'Height',
   'crop.lock': 'Proportions of the frame',
   'crop.hint':
-    'Drag the rectangle to move it and the white squares to resize it. Values are percentages of the image. The file in assets is not changed.',
+    'Drag the rectangle to move it and the white squares to resize it. To crop a small part of a large image, zoom in with the buttons, the slider or ⌘/Ctrl + wheel, then drag the image outside the rectangle, or anywhere while holding Space, to move around. Values are percentages of the image. The file in assets is not changed.',
+  'crop.zoom': 'Zoom',
+  'crop.zoomIn': 'Zoom in',
+  'crop.zoomOut': 'Zoom out',
+  'crop.fit': 'Fit',
+  'crop.zoomCrop': 'Zoom to crop',
   'crop.remove': 'Remove crop',
   'crop.apply': 'Crop',
   'prop.imageRotation': 'Rotate image',

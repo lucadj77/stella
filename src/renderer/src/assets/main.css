@@ -5254,7 +5254,7 @@ select.from-template {
 
 /* ritaglio delle immagini */
 .dialog:has(> .crop-dialog) {
-  max-width: min(720px, 94vw);
+  max-width: min(1060px, 96vw);
 }
 
 .crop-dialog {
@@ -5272,6 +5272,56 @@ select.from-template {
   overflow: hidden;
 }
 
+/* la vista dell'immagine: scorre quando l'immagine è ingrandita */
+.crop-view {
+  align-self: center;
+  overflow: auto;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.crop-view.zoomed .crop-area {
+  cursor: grab;
+}
+
+.crop-view.zoomed.space .crop-area,
+.crop-view.zoomed.space .crop-rect {
+  cursor: grab;
+}
+
+.crop-view.panning .crop-area,
+.crop-view.panning .crop-rect {
+  cursor: grabbing;
+}
+
+.crop-view.pixels img {
+  image-rendering: pixelated;
+}
+
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.crop-zoom input[type='range'] {
+  width: 220px;
+}
+
+.crop-zoom-btn {
+  min-width: 34px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.crop-zoom-value {
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .crop-area img {
   display: block;
 }
@@ -5281,8 +5331,7 @@ select.from-template {
   box-sizing: border-box;
   border: 2px solid #fff;
   outline: 1px solid rgb(0 0 0 / 60%);
-  /* fuori dal ritaglio l'immagine si scurisce */
-  box-shadow: 0 0 0 9999px rgb(0 0 0 / 50%);
+  /* fuori dal ritaglio l'immagine si scurisce: l'ombra è nello stile del componente */
   cursor: move;
 }
 
