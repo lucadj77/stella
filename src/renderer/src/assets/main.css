@@ -143,6 +143,15 @@ a.button {
   background: var(--panel);
 }
 
+/* fra 1180 e 1300 punti (iPad in orizzontale) la barra con le aree sulla stessa riga stava stretta
+   di qualche pixel e l'ultimo pulsante usciva dallo schermo */
+@media (max-width: 1299px) {
+  .toolbar {
+    gap: 6px;
+    padding: 8px;
+  }
+}
+
 .project-name {
   font-weight: 600;
   margin-left: 8px;
