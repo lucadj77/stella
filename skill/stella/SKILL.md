@@ -241,6 +241,7 @@ A template can be based on another one and store only its differences. The app a
 - Inherited layers cannot be deleted or reordered: hide them with `"visible": false`. Do not write `front`/`back` in a derived template.
 - When you rename a layer of a base template by hand, rename it in the `changes` of its derived templates too (the app does this itself).
 - A sheet column `template` picks the template of a single card (empty: the set's template). It must have the same size as the set's template.
+- A Value layer named `template` with a formula in the set's template picks the template (usually a variant) of each card from its data, e.g. `=IF({rank} = 1; "ace"; "card")`; a non-empty `template` cell still wins.
 - `"variant": true` next to `extends` makes the derived template a **variant** of its base ("Variants" in the app): it is hidden in the sidebar under its base, cards pick it in the `template` column with thumbnails, and it travels in the base's package. Use variants when several layers change together (frame + band color); use a `List` source when each layer is picked on its own. Variants of a variant are not supported: derive variants from the base. Optional `"variantOrder": 1, 2, …` sets their order (thumbnails, editor); without it they follow the others.
 
 ### Properties of every layer (defaults)

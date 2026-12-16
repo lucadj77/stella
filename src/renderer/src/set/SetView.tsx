@@ -20,7 +20,12 @@ import {
   type BoundCard
 } from '../../../shared/model/bind'
 import { systemOfSet, type ProjectMeta } from '../../../shared/model/system'
-import { cardTemplate, TEMPLATE_COLUMN, variantFamily } from '../../../shared/model/inherit'
+import {
+  cardTemplate,
+  TEMPLATE_COLUMN,
+  templateRule,
+  variantFamily
+} from '../../../shared/model/inherit'
 import type { GroupLayer, Layer, Side, Template } from '../../../shared/model/template'
 import { hasNoBack, kindOf } from '../../../shared/model/template'
 import type { Bounds } from '../../../shared/model/edit'
@@ -461,7 +466,7 @@ export default function SetView({
   const lists = useMemo(() => {
     if (!template) return undefined
     const out = listColumns(template)
-    if (family.length)
+    if (family.length && !templateRule(template))
       out.set(TEMPLATE_COLUMN, {
         type: 'text',
         options: family.map((x) => x.name),
@@ -867,7 +872,8 @@ export default function SetView({
       setTemplate={set.template}
       variants={variantThumbs}
       templateChoices={
-        template
+        // con il livello Valore «template» la variante la sceglie la formula, non la carta
+        template && !templateRule(template)
           ? templates
               .filter((x) => x.width === template.width && x.height === template.height)
               .map((x) => x.name)

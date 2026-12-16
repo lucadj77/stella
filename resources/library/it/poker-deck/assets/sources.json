@@ -1,5 +1,5 @@
 {
-  "icons/hearts.svg": {
+  "icons/cuori.svg": {
     "kind": "icon",
     "source": "game-icons.net",
     "id": "skoll/hearts",
@@ -9,7 +9,7 @@
     "url": "https://game-icons.net/1x1/skoll/hearts.html",
     "imported": "2026-12-16"
   },
-  "icons/diamonds.svg": {
+  "icons/quadri.svg": {
     "kind": "icon",
     "source": "game-icons.net",
     "id": "skoll/diamonds",
@@ -19,7 +19,7 @@
     "url": "https://game-icons.net/1x1/skoll/diamonds.html",
     "imported": "2026-12-16"
   },
-  "icons/clubs.svg": {
+  "icons/fiori.svg": {
     "kind": "icon",
     "source": "game-icons.net",
     "id": "skoll/clubs",
@@ -29,7 +29,7 @@
     "url": "https://game-icons.net/1x1/skoll/clubs.html",
     "imported": "2026-12-16"
   },
-  "icons/spades.svg": {
+  "icons/picche.svg": {
     "kind": "icon",
     "source": "game-icons.net",
     "id": "skoll/spades",
@@ -59,7 +59,7 @@
     "url": "https://game-icons.net/1x1/lorc/crown.html",
     "imported": "2026-12-16"
   },
-  "courts/jack-clubs.svg": {
+  "courts/fante-fiori.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_jack_of_clubs.svg",
@@ -69,7 +69,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_clubs.svg",
     "imported": "2026-12-16"
   },
-  "courts/jack-diamonds.svg": {
+  "courts/fante-quadri.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_jack_of_diamonds.svg",
@@ -79,7 +79,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_diamonds.svg",
     "imported": "2026-12-16"
   },
-  "courts/jack-hearts.svg": {
+  "courts/fante-cuori.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_jack_of_hearts.svg",
@@ -89,7 +89,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_hearts.svg",
     "imported": "2026-12-16"
   },
-  "courts/jack-spades.svg": {
+  "courts/fante-picche.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_jack_of_spades.svg",
@@ -99,7 +99,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_spades.svg",
     "imported": "2026-12-16"
   },
-  "courts/king-clubs.svg": {
+  "courts/re-fiori.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_king_of_clubs.svg",
@@ -109,7 +109,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_clubs.svg",
     "imported": "2026-12-16"
   },
-  "courts/king-diamonds.svg": {
+  "courts/re-quadri.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_king_of_diamonds.svg",
@@ -119,7 +119,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_diamonds.svg",
     "imported": "2026-12-16"
   },
-  "courts/king-hearts.svg": {
+  "courts/re-cuori.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_king_of_hearts.svg",
@@ -129,7 +129,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_hearts.svg",
     "imported": "2026-12-16"
   },
-  "courts/king-spades.svg": {
+  "courts/re-picche.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_king_of_spades.svg",
@@ -139,7 +139,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_spades.svg",
     "imported": "2026-12-16"
   },
-  "courts/queen-clubs.svg": {
+  "courts/donna-fiori.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_queen_of_clubs.svg",
@@ -149,7 +149,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_queen_of_clubs.svg",
     "imported": "2026-12-16"
   },
-  "courts/queen-diamonds.svg": {
+  "courts/donna-quadri.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_queen_of_diamonds.svg",
@@ -159,7 +159,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_queen_of_diamonds.svg",
     "imported": "2026-12-16"
   },
-  "courts/queen-hearts.svg": {
+  "courts/donna-cuori.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_queen_of_hearts.svg",
@@ -169,7 +169,7 @@
     "url": "https://commons.wikimedia.org/wiki/File:English_pattern_queen_of_hearts.svg",
     "imported": "2026-12-16"
   },
-  "courts/queen-spades.svg": {
+  "courts/donna-picche.svg": {
     "kind": "image",
     "source": "Wikimedia Commons",
     "id": "English_pattern_queen_of_spades.svg",

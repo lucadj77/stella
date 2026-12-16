@@ -4,21 +4,21 @@
 
 ## How it's made
 
-1. **Two fields.** The template `card` has two Value layers, `suit` (spades, hearts, diamonds, clubs) and `rank` (1-13). They are the only columns of the sheet, with `template` and `amount`.
-2. **Calculated fields.** More Value layers with a formula: `label` writes A, 2…10, J, Q, K with `PICK({rank}; "A"; "2"; …)`; `ink` picks the color with `=IF(INLIST({suit}; "hearts, diamonds"); "suit_red"; "suit_black")`, the names of two color variables; `pip` is the icon of the suit; `figure` is the image of the court card.
+1. **Two lists.** The template `carta` has two Value layers whose source is a list: `seme` (picche, cuori, quadri, fiori) and `valore` (A, 2…10, J, Q, K, Jolly). A card only picks these two: they are the only columns of the sheet, with `amount`. Every other layer is Fixed or has a formula, so it is not asked on the card.
+2. **Calculated fields.** More Value layers with a formula: `numero` turns the rank into 1-14 (`=IF({valore} = "A"; 1; IF({valore} = "J"; 11; …))`); `ink` picks the color with `=IF(INLIST({seme}; "cuori, quadri"); "suit_red"; "suit_black")`, the names of two color variables; `pip` is the icon of the suit; `figure` is the image of the court card.
 3. **Colors as variables.** `paper`, `rule`, `suit_red`, `suit_black` and the three colors of the back are project variables: change one in **Variables** and every card follows.
-4. **The suit symbols.** The grid `pips` has 3 columns and 13 rows. Its content is one symbol; a cell rule hides the cells the rank does not use (`=NOT(INLIST({cell.index}; PICK({rank}; …)))`), a second rule gives the lower half its own content, the symbol upside down.
-5. **Variants.** In the ⋯ menu of the template, **Variants…**: `ace` shows one large symbol, `court` the picture in its frame, `joker` the jester and the word JOKER. Each variant only switches layers on and off.
+4. **The suit symbols.** The grid `pips` has 3 columns and 13 rows. Its content is one symbol; a cell rule hides the cells the rank does not use (`=NOT(INLIST({cell.index}; PICK({numero}; …)))`), a second rule gives the lower half its own content, the symbol upside down.
+5. **Variants chosen by a formula.** In the ⋯ menu of the template, **Variants…**: `asso` shows one large symbol, `figura` the picture in its frame, `jolly` the jester and the word JOKER. Each variant only switches layers on and off. Nobody picks them by hand: the Value layer `template` has the formula `=IF({numero} = 14; "jolly"; IF({numero} = 1; "asso"; IF({numero} > 10; "figura"; "carta")))`, and its result chooses the variant of each card.
 6. **The pictures.** The court cards are the English pattern by Dmitry Fomin (CC0), with the corner indices removed: Stella draws its own indices and the large suit symbols.
 7. **The back.** A diamond grid with interlocking cells, a frame and a medallion with the crown.
-8. **The generator.** **Generate…** → **Saved generations** → *Mazzo standard*: every combination of suit, rank and template, with a filter that keeps the right template for each rank (`=OR(AND({rank} = 1; {template} = "ace"); …)`). It rebuilds the 52 cards; the two jokers are separate rows.
+8. **The generator.** **Generate…** → **Saved generations** → *Mazzo standard*: every combination of suit and rank. It rebuilds the 52 cards; the variants follow by themselves. The two jokers are separate rows.
 9. **Two languages.** Italian is the main language, English the translation: the names of the project and of the set, and the word JOKER (JOLLY), written under the fixed text of the layer.
 10. **The game table.** **Play** opens `Poker`: a shuffled deck, a discard pile and five cards in each player's hand.
 
 ## Try this
 
 - Change `suit_red` in **Variables** to a deep blue: all hearts and diamonds change.
-- Add a variant `big ace` for the ace of spades only, with a larger symbol, and pick it in the card form.
+- Add a variant `big ace` with a larger symbol, and send the ace of spades to it from the `template` formula: `IF(AND({numero} = 1; {seme} = "picche"); "big ace"; …)`.
 - Change the back: try `cell: circle` in the `lattice` grid, or another icon in the medallion.
 
 ## Learn more

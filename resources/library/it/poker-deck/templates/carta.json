@@ -1,28 +1,66 @@
 {
- "name": "card",
+ "name": "carta",
  "width": 63,
  "height": 88,
  "bleed": 3,
  "safeMargin": 3,
  "cornerRadius": 3,
- "labelField": "label",
+ "labelField": "valore",
  "front": [
   {
    "type": "value",
-   "name": "suit",
-   "value": "hearts"
+   "name": "seme",
+   "value": "cuori",
+   "source": {
+    "kind": "column",
+    "column": null,
+    "options": [
+     "picche",
+     "cuori",
+     "quadri",
+     "fiori"
+    ]
+   }
   },
   {
    "type": "value",
-   "name": "rank",
-   "value": "7"
+   "name": "valore",
+   "value": "7",
+   "source": {
+    "kind": "column",
+    "column": null,
+    "options": [
+     "A",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "J",
+     "Q",
+     "K",
+     "Jolly"
+    ]
+   }
   },
   {
    "type": "value",
-   "name": "label",
+   "name": "numero",
    "source": {
     "kind": "formula",
-    "expr": "=PICK({rank}; \"A\"; \"2\"; \"3\"; \"4\"; \"5\"; \"6\"; \"7\"; \"8\"; \"9\"; \"10\"; \"J\"; \"Q\"; \"K\")"
+    "expr": "=IF({valore} = \"A\"; 1; IF({valore} = \"J\"; 11; IF({valore} = \"Q\"; 12; IF({valore} = \"K\"; 13; IF({valore} = \"Jolly\"; 14; {valore})))))"
+   }
+  },
+  {
+   "type": "value",
+   "name": "template",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({numero} = 14; \"jolly\"; IF({numero} = 1; \"asso\"; IF({numero} > 10; \"figura\"; \"carta\")))"
    }
   },
   {
@@ -30,15 +68,7 @@
    "name": "ink",
    "source": {
     "kind": "formula",
-    "expr": "=IF(INLIST({suit}; \"hearts, diamonds\"); \"suit_red\"; \"suit_black\")"
-   }
-  },
-  {
-   "type": "value",
-   "name": "pip",
-   "source": {
-    "kind": "formula",
-    "expr": "=\"icons/\" & {suit}"
+    "expr": "=IF(INLIST({seme}; \"cuori, quadri\"); \"suit_red\"; \"suit_black\")"
    }
   },
   {
@@ -46,7 +76,15 @@
    "name": "figure",
    "source": {
     "kind": "formula",
-    "expr": "=IF({rank} > 10; \"courts/\" & PICK({rank} - 10; \"jack\"; \"queen\"; \"king\") & \"-\" & {suit}; \"\")"
+    "expr": "=IF(AND({numero} > 10; {numero} < 14); \"courts/\" & PICK({numero} - 10; \"fante\"; \"donna\"; \"re\") & \"-\" & {seme}; \"\")"
+   }
+  },
+  {
+   "type": "value",
+   "name": "pip",
+   "source": {
+    "kind": "formula",
+    "expr": "=\"icons/\" & {seme}"
    }
   },
   {
@@ -56,7 +94,7 @@
    "y": 3.2,
    "w": 9.6,
    "h": 8,
-   "text": "{label}",
+   "text": "{valore}",
    "font": "Playfair Display",
    "size": 19,
    "align": "center",
@@ -90,7 +128,7 @@
    "y": 76.8,
    "w": 9.6,
    "h": 8,
-   "text": "{label}",
+   "text": "{valore}",
    "font": "Playfair Display",
    "size": 19,
    "align": "center",
@@ -160,7 +198,10 @@
         "expr": "={pip}"
        }
       }
-     ]
+     ],
+     "source": {
+      "kind": "fixed"
+     }
     },
     {
      "type": "group",
@@ -182,14 +223,17 @@
         "expr": "={pip}"
        }
       }
-     ]
+     ],
+     "source": {
+      "kind": "fixed"
+     }
     }
    ],
    "content": "pip up",
    "centered": true,
    "cellRules": [
     {
-     "when": "=NOT(INLIST({cell.index}; PICK({rank}; \"\"; \"2, 38\"; \"2, 20, 38\"; \"1, 3, 37, 39\"; \"1, 3, 20, 37, 39\"; \"1, 3, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 29, 37, 39\"; \"1, 3, 13, 15, 20, 25, 27, 37, 39\"; \"1, 3, 8, 13, 15, 25, 27, 32, 37, 39\"; \"\"; \"\"; \"\")))",
+     "when": "=NOT(INLIST({cell.index}; PICK({numero}; \"\"; \"2, 38\"; \"2, 20, 38\"; \"1, 3, 37, 39\"; \"1, 3, 20, 37, 39\"; \"1, 3, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 29, 37, 39\"; \"1, 3, 13, 15, 20, 25, 27, 37, 39\"; \"1, 3, 8, 13, 15, 25, 27, 32, 37, 39\"; \"\"; \"\"; \"\")))",
      "hidden": true
     },
     {
@@ -197,7 +241,10 @@
      "content": "pip down",
      "centered": true
     }
-   ]
+   ],
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "image",
@@ -260,6 +307,9 @@
      "stroke": {
       "color": "rule",
       "width": 0.35
+     },
+     "source": {
+      "kind": "fixed"
      }
     },
     {
@@ -275,7 +325,10 @@
       "kind": "fixed"
      }
     }
-   ]
+   ],
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "group",
@@ -291,7 +344,10 @@
      "h": 39,
      "src": "icons/joker",
      "fit": "contain",
-     "tint": "{ink}"
+     "tint": "{ink}",
+     "source": {
+      "kind": "fixed"
+     }
     },
     {
      "type": "text",
@@ -363,7 +419,10 @@
       "kind": "fixed"
      }
     }
-   ]
+   ],
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "shape",
@@ -378,6 +437,9 @@
    "stroke": {
     "color": "rule",
     "width": 0.2
+   },
+   "source": {
+    "kind": "fixed"
    }
   },
   {
@@ -389,7 +451,10 @@
    "w": 69,
    "h": 94,
    "fill": "paper",
-   "locked": true
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
   }
  ],
  "back": [
@@ -402,7 +467,10 @@
    "h": 16,
    "src": "icons/crown",
    "fit": "contain",
-   "tint": "back_light"
+   "tint": "back_light",
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "shape",
@@ -416,6 +484,9 @@
    "stroke": {
     "color": "back_light",
     "width": 0.6
+   },
+   "source": {
+    "kind": "fixed"
    }
   },
   {
@@ -439,7 +510,10 @@
    "stroke": null,
    "clip": true,
    "groups": [],
-   "content": ""
+   "content": "",
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "shape",
@@ -454,6 +528,9 @@
    "stroke": {
     "color": "back_light",
     "width": 0.5
+   },
+   "source": {
+    "kind": "fixed"
    }
   },
   {
@@ -465,7 +542,10 @@
    "w": 69,
    "h": 94,
    "fill": "paper",
-   "locked": true
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
   }
  ]
 }

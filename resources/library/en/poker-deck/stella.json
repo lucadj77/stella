@@ -42,7 +42,7 @@
        {
         "column": "rank",
         "values": [
-         "1",
+         "A",
          "2",
          "3",
          "4",
@@ -52,22 +52,9 @@
          "8",
          "9",
          "10",
-         "11",
-         "12",
-         "13"
-        ],
-        "pick": 1,
-        "repeat": false,
-        "ordered": false,
-        "icons": false,
-        "separator": " "
-       },
-       {
-        "column": "template",
-        "values": [
-         "card",
-         "ace",
-         "court"
+         "J",
+         "Q",
+         "K"
         ],
         "pick": 1,
         "repeat": false,
@@ -76,7 +63,6 @@
         "separator": " "
        }
       ],
-      "filter": "=OR(AND({rank} = 1; {template} = \"ace\"); AND({rank} > 10; {template} = \"court\"); AND({rank} > 1; {rank} < 11; {template} = \"card\"))",
       "copies": 1
      }
     }

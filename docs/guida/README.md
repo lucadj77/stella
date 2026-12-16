@@ -470,6 +470,8 @@ Fra i template compare solo il template, non le sue varianti; la finestra delle 
 
 Nella scheda di una carta il campo **Variante** mostra la carta disegnata con il template e con ciascuna variante: un clic sceglie. Oltre 8 varianti il campo mostra la scelta attuale, e un clic apre un menu con le miniature e la ricerca. La scelta va nella colonna `template` del foglio (vuota: il template del set), come per un template qualsiasi; nella tabella la colonna si sceglie da una tendina. Le varianti viaggiano nel pacchetto del loro template.
 
+Quando la variante dipende dai dati della carta, può sceglierla una formula: aggiungi al template un livello Value chiamato `template` con una formula, per esempio `=IF({valore} = 1; "asso"; "carta")`. Il risultato è il template di ogni carta, quindi la scheda non mostra più il campo **Variante** e il foglio non ha bisogno della colonna `template`. Un nome scritto a mano nella colonna `template` vince comunque sulla formula.
+
 Varianti o elenco (4.4)? L'elenco va bene quando ogni livello si sceglie per conto suo; le varianti quando più livelli cambiano insieme, perché la carta sceglie la combinazione con un clic.
 
 ### 4.8 La griglia

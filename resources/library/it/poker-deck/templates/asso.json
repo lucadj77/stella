@@ -1,5 +1,5 @@
 {
- "extends": "card",
+ "extends": "carta",
  "variant": true,
  "variantOrder": 1,
  "changes": {

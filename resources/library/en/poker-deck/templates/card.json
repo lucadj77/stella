@@ -5,24 +5,62 @@
  "bleed": 3,
  "safeMargin": 3,
  "cornerRadius": 3,
- "labelField": "label",
+ "labelField": "rank",
  "front": [
   {
    "type": "value",
    "name": "suit",
-   "value": "hearts"
+   "value": "hearts",
+   "source": {
+    "kind": "column",
+    "column": null,
+    "options": [
+     "spades",
+     "hearts",
+     "diamonds",
+     "clubs"
+    ]
+   }
   },
   {
    "type": "value",
    "name": "rank",
-   "value": "7"
+   "value": "7",
+   "source": {
+    "kind": "column",
+    "column": null,
+    "options": [
+     "A",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10",
+     "J",
+     "Q",
+     "K",
+     "Joker"
+    ]
+   }
   },
   {
    "type": "value",
-   "name": "label",
+   "name": "number",
    "source": {
     "kind": "formula",
-    "expr": "=PICK({rank}; \"A\"; \"2\"; \"3\"; \"4\"; \"5\"; \"6\"; \"7\"; \"8\"; \"9\"; \"10\"; \"J\"; \"Q\"; \"K\")"
+    "expr": "=IF({rank} = \"A\"; 1; IF({rank} = \"J\"; 11; IF({rank} = \"Q\"; 12; IF({rank} = \"K\"; 13; IF({rank} = \"Joker\"; 14; {rank})))))"
+   }
+  },
+  {
+   "type": "value",
+   "name": "template",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({number} = 14; \"joker\"; IF({number} = 1; \"ace\"; IF({number} > 10; \"court\"; \"card\")))"
    }
   },
   {
@@ -35,18 +73,18 @@
   },
   {
    "type": "value",
-   "name": "pip",
+   "name": "figure",
    "source": {
     "kind": "formula",
-    "expr": "=\"icons/\" & {suit}"
+    "expr": "=IF(AND({number} > 10; {number} < 14); \"courts/\" & PICK({number} - 10; \"jack\"; \"queen\"; \"king\") & \"-\" & {suit}; \"\")"
    }
   },
   {
    "type": "value",
-   "name": "figure",
+   "name": "pip",
    "source": {
     "kind": "formula",
-    "expr": "=IF({rank} > 10; \"courts/\" & PICK({rank} - 10; \"jack\"; \"queen\"; \"king\") & \"-\" & {suit}; \"\")"
+    "expr": "=\"icons/\" & {suit}"
    }
   },
   {
@@ -56,7 +94,7 @@
    "y": 3.2,
    "w": 9.6,
    "h": 8,
-   "text": "{label}",
+   "text": "{rank}",
    "font": "Playfair Display",
    "size": 19,
    "align": "center",
@@ -90,7 +128,7 @@
    "y": 76.8,
    "w": 9.6,
    "h": 8,
-   "text": "{label}",
+   "text": "{rank}",
    "font": "Playfair Display",
    "size": 19,
    "align": "center",
@@ -160,7 +198,10 @@
         "expr": "={pip}"
        }
       }
-     ]
+     ],
+     "source": {
+      "kind": "fixed"
+     }
     },
     {
      "type": "group",
@@ -182,14 +223,17 @@
         "expr": "={pip}"
        }
       }
-     ]
+     ],
+     "source": {
+      "kind": "fixed"
+     }
     }
    ],
    "content": "pip up",
    "centered": true,
    "cellRules": [
     {
-     "when": "=NOT(INLIST({cell.index}; PICK({rank}; \"\"; \"2, 38\"; \"2, 20, 38\"; \"1, 3, 37, 39\"; \"1, 3, 20, 37, 39\"; \"1, 3, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 29, 37, 39\"; \"1, 3, 13, 15, 20, 25, 27, 37, 39\"; \"1, 3, 8, 13, 15, 25, 27, 32, 37, 39\"; \"\"; \"\"; \"\")))",
+     "when": "=NOT(INLIST({cell.index}; PICK({number}; \"\"; \"2, 38\"; \"2, 20, 38\"; \"1, 3, 37, 39\"; \"1, 3, 20, 37, 39\"; \"1, 3, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 29, 37, 39\"; \"1, 3, 13, 15, 20, 25, 27, 37, 39\"; \"1, 3, 8, 13, 15, 25, 27, 32, 37, 39\"; \"\"; \"\"; \"\")))",
      "hidden": true
     },
     {
@@ -197,7 +241,10 @@
      "content": "pip down",
      "centered": true
     }
-   ]
+   ],
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "image",
@@ -260,6 +307,9 @@
      "stroke": {
       "color": "rule",
       "width": 0.35
+     },
+     "source": {
+      "kind": "fixed"
      }
     },
     {
@@ -275,7 +325,10 @@
       "kind": "fixed"
      }
     }
-   ]
+   ],
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "group",
@@ -291,7 +344,10 @@
      "h": 39,
      "src": "icons/joker",
      "fit": "contain",
-     "tint": "{ink}"
+     "tint": "{ink}",
+     "source": {
+      "kind": "fixed"
+     }
     },
     {
      "type": "text",
@@ -363,7 +419,10 @@
       "kind": "fixed"
      }
     }
-   ]
+   ],
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "shape",
@@ -378,6 +437,9 @@
    "stroke": {
     "color": "rule",
     "width": 0.2
+   },
+   "source": {
+    "kind": "fixed"
    }
   },
   {
@@ -389,7 +451,10 @@
    "w": 69,
    "h": 94,
    "fill": "paper",
-   "locked": true
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
   }
  ],
  "back": [
@@ -402,7 +467,10 @@
    "h": 16,
    "src": "icons/crown",
    "fit": "contain",
-   "tint": "back_light"
+   "tint": "back_light",
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "shape",
@@ -416,6 +484,9 @@
    "stroke": {
     "color": "back_light",
     "width": 0.6
+   },
+   "source": {
+    "kind": "fixed"
    }
   },
   {
@@ -439,7 +510,10 @@
    "stroke": null,
    "clip": true,
    "groups": [],
-   "content": ""
+   "content": "",
+   "source": {
+    "kind": "fixed"
+   }
   },
   {
    "type": "shape",
@@ -454,6 +528,9 @@
    "stroke": {
     "color": "back_light",
     "width": 0.5
+   },
+   "source": {
+    "kind": "fixed"
    }
   },
   {
@@ -465,7 +542,10 @@
    "w": 69,
    "h": 94,
    "fill": "paper",
-   "locked": true
+   "locked": true,
+   "source": {
+    "kind": "fixed"
+   }
   }
  ]
 }
