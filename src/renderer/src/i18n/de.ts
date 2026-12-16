@@ -6236,6 +6236,21 @@ export const de: Record<MessageKey, string> = {
   'table.move.bagRandom': '{who} lässt {what} zufällig ziehen',
   'table.edit.sharedDeck':
     'Ein anderer Stapel dieses Sets steht im Schema zuerst und nimmt alle seine Karten: Dieser beginnt leer und zeigt nur seinen Platz. Für einen Ablagestapel verwende eine Zone.',
+  'table.edit.perPlayer': 'Karten für jeden Spieler',
+  'table.edit.perPlayer.first': 'Alle an Spieler 1',
+  'table.edit.perPlayer.each': 'Eine vollständige Kopie des Sets für jeden',
+  'table.edit.perPlayer.list': 'Ein anderes Set für jeden Spieler',
+  'table.edit.perPlayer.rows': 'Nur die Karten mit der Nummer des Spielers',
+  'table.edit.perPlayer.firstHint':
+    'Spieler 1 bekommt alle Karten des Sets, die anderen einen leeren Platz. Wähle eine andere Option, damit jeder Spieler eigene Karten bekommt.',
+  'table.edit.perPlayer.eachHint':
+    'Jeder Spieler beginnt mit allen Karten des Sets, wie die Startstapel in Deckbau-Spielen. Andere Stapel desselben Sets bekommen trotzdem ihre Karten.',
+  'table.edit.perPlayer.listHint':
+    'Spieler 1 bekommt das erste Set, Spieler 2 das zweite und so weiter. Der Stapel folgt der Platznummer, nicht der Farbe, die der Spieler wählt.',
+  'table.edit.perPlayer.rowsHint':
+    'Jeder Spieler bekommt die Karten, deren Spalte (oder berechnetes Feld) seine Nummer enthält: 1 für Spieler 1, 2 für Spieler 2 und so weiter.',
+  'table.edit.perPlayer.column': 'Spalte mit der Nummer',
+  'table.edit.perPlayer.nothing': '(nichts)',
   'table.edit.handFrom': 'Startkarten: aus dem Stapel',
   'table.edit.handsNoPlayer':
     'Füge einen Spielerbereich hinzu, um den Spielern eine Hand oder andere verdeckte Bereiche zu geben.',

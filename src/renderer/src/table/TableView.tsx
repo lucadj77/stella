@@ -8065,6 +8065,25 @@ export default function TableView({
           )}
           {editing && (
             <nav className="table-areas table-edit-bar" aria-label={t('table.edit.button')}>
+              {sets.filter((x) => (x.data?.rows.length ?? 0) > 0).length > 1 && (
+                <label className="table-edit-from" title={t('table.edit.fromHint')}>
+                  {t('table.edit.from')}
+                  <select value={newSet} onChange={(e) => setNewSet(e.target.value)}>
+                    <option value="">
+                      {sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}
+                    </option>
+                    {sets
+                      .filter((x) => (x.data?.rows.length ?? 0) > 0)
+                      .slice(1)
+                      .map((x) => (
+                        <option key={x.name} value={x.name}>
+                          {x.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
+              {/* prima si sceglie da quale set, poi si aggiunge */}
               <Menu
                 className="primary"
                 label={<>+ {t('table.edit.addMenu')} ▾</>}
@@ -8091,24 +8110,6 @@ export default function TableView({
                   onClick: () => addToSchema(k)
                 }))}
               />
-              {sets.filter((x) => (x.data?.rows.length ?? 0) > 0).length > 1 && (
-                <label className="table-edit-from" title={t('table.edit.fromHint')}>
-                  {t('table.edit.from')}
-                  <select value={newSet} onChange={(e) => setNewSet(e.target.value)}>
-                    <option value="">
-                      {sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}
-                    </option>
-                    {sets
-                      .filter((x) => (x.data?.rows.length ?? 0) > 0)
-                      .slice(1)
-                      .map((x) => (
-                        <option key={x.name} value={x.name}>
-                          {x.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-              )}
               {source?.kind === 'table' &&
                 range &&
                 (range.max > range.min || variants.length > 0) && (

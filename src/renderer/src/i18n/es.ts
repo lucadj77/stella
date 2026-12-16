@@ -6186,6 +6186,21 @@ export const es: Record<MessageKey, string> = {
   'table.move.bagRandom': '{who} hace que {what} robe al azar',
   'table.edit.sharedDeck':
     'Otro mazo de este set va antes en el esquema y se queda con todas sus cartas: este empieza vacío y solo muestra su lugar. Para un descarte usa una zona.',
+  'table.edit.perPlayer': 'Cartas para cada jugador',
+  'table.edit.perPlayer.first': 'Todas al jugador 1',
+  'table.edit.perPlayer.each': 'Una copia completa del set para cada uno',
+  'table.edit.perPlayer.list': 'Un set distinto para cada jugador',
+  'table.edit.perPlayer.rows': 'Solo las cartas con el número del jugador',
+  'table.edit.perPlayer.firstHint':
+    'El jugador 1 recibe todas las cartas del set y los demás un sitio vacío. Elige otra opción para dar a cada jugador sus propias cartas.',
+  'table.edit.perPlayer.eachHint':
+    'Cada jugador empieza con todas las cartas del set, como los mazos iniciales de los juegos de construcción de mazos. Los otros mazos del mismo set reciben igualmente sus cartas.',
+  'table.edit.perPlayer.listHint':
+    'El jugador 1 recibe el primer set, el jugador 2 el segundo, etc. El mazo sigue el número del puesto, no el color que elige el jugador.',
+  'table.edit.perPlayer.rowsHint':
+    'Cada jugador recibe las cartas cuya columna (o campo calculado) tiene su número: 1 para el jugador 1, 2 para el jugador 2, etc.',
+  'table.edit.perPlayer.column': 'Columna con el número',
+  'table.edit.perPlayer.nothing': '(nada)',
   'table.edit.handFrom': 'Cartas iniciales: del mazo',
   'table.edit.handsNoPlayer':
     'Añade una zona de jugador para dar a los jugadores una mano u otras zonas ocultas.',

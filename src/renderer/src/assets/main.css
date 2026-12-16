@@ -11971,6 +11971,19 @@ button.wide {
   text-align: center;
   background: #ffffffee;
 }
+.table-edit-perplayer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.table-edit-perplayer select {
+  max-width: 100%;
+  min-width: 0;
+}
+.table-edit-perplayer p {
+  margin: 0;
+}
 .table-edit-with {
   display: flex;
   flex-wrap: wrap;

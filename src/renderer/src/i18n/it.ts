@@ -6152,6 +6152,21 @@ export const it: Record<MessageKey, string> = {
   'table.move.bagRandom': '{who} fa pescare {what} a caso',
   'table.edit.sharedDeck':
     'Un altro mazzo di questo set viene prima nello schema e prende tutte le carte: questo parte vuoto e si vede solo il suo posto. Per una pila degli scarti usa una zona.',
+  'table.edit.perPlayer': 'Carte per ogni giocatore',
+  'table.edit.perPlayer.first': 'Tutte al giocatore 1',
+  'table.edit.perPlayer.each': 'Una copia intera del set a testa',
+  'table.edit.perPlayer.list': 'Un set diverso per ogni giocatore',
+  'table.edit.perPlayer.rows': 'Solo le carte con il numero del giocatore',
+  'table.edit.perPlayer.firstHint':
+    'Il giocatore 1 riceve tutte le carte del set e gli altri un posto vuoto. Scegli un’altra voce per dare a ogni giocatore le sue carte.',
+  'table.edit.perPlayer.eachHint':
+    'Ogni giocatore parte con tutte le carte del set, come i mazzi iniziali dei deck building. Gli altri mazzi dello stesso set ricevono comunque le loro carte.',
+  'table.edit.perPlayer.listHint':
+    'Il giocatore 1 riceve il primo set, il giocatore 2 il secondo e così via. Il mazzo segue il numero del posto, non il colore scelto dal giocatore.',
+  'table.edit.perPlayer.rowsHint':
+    'Ogni giocatore riceve le carte che nella colonna (o nel campo calcolato) hanno il suo numero: 1 per il giocatore 1, 2 per il giocatore 2 e così via.',
+  'table.edit.perPlayer.column': 'Colonna con il numero',
+  'table.edit.perPlayer.nothing': '(niente)',
   'table.edit.handFrom': 'Carte iniziali: dal mazzo',
   'table.edit.handsNoPlayer':
     "Aggiungi un'area del giocatore per dare ai giocatori una mano o altre aree nascoste.",

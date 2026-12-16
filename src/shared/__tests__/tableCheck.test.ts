@@ -13,6 +13,14 @@ area player "Bottega"
 card Botteghe/{seat} 0,0`
     expect(tableProblems(text, SETS)).toEqual([])
   })
+  it('checks every entry of a list per seat', () => {
+    const text = `players 2-4
+area player "Bottega"
+deck {seat:Artigiani|Carte%20rare|Artigianni} 0,0`
+    expect(tableProblems(text, SETS)).toEqual([
+      { line: 3, problem: 'set "Artigianni" not found in the project' }
+    ])
+  })
   it('reports lines not understood and sets that do not exist', () => {
     const text = `players 2-4
 area common "Centro"
