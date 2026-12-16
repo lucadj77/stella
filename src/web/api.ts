@@ -89,7 +89,6 @@ import {
 } from './recent'
 import { FrameWindow, exportPageApi } from './exportFrame'
 import { prepareWebExample } from './example'
-import { printNative } from './nativePrint'
 
 // window.api nella versione web: le stesse funzioni dell'app desktop (src/preload), fatte nel
 // browser. Il codice dei progetti è quello di src/main/project, che qui legge e scrive i file
@@ -165,7 +164,6 @@ const desktopOnly = (): Promise<never> => Promise.reject(new MessageError(msg('w
 export const webApi: Api = {
   isWeb: true,
   mobileApp: isNativeApp(),
-  printFrame: isNativeApp() ? printNative : undefined,
   sync: isNativeApp() ? createSyncApi(() => folder) : undefined,
   assetUrl,
   chooseProjectFolder: () => pickFolder('stella-project'),

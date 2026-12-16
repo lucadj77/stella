@@ -2037,6 +2037,8 @@ export const fr: Record<MessageKey, string> = {
   'export.previewCopies': '{n} copies identiques',
   'export.previewEmpty': 'Rien à exporter avec ces options.',
   'export.close': 'Fermer',
+  'export.desktopOnly':
+    "Les exports (PDF à imprimer, imprimerie, traceur de découpe, images) se font avec Stella sur l'ordinateur : sur tablette ou téléphone le résultat ne serait pas assez précis. Avec StellaSync, vous retrouvez le même projet sur l'ordinateur.",
   'export.cancel': 'Arrêter',
   'export.preparing': 'Préparation…',
   'export.progress': '{done} sur {total}…',

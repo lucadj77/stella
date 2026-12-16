@@ -28,8 +28,7 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
         CAPPluginMethod(name: "authenticate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "secretGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "secretSet", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise)
     ]
 
     private struct FolderError: Error {
@@ -413,40 +412,6 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
             }
             sheet.completionWithItemsHandler = { _, done, _, _ in call.resolve(["done": done]) }
             vc.present(sheet, animated: true)
-        }
-    }
-
-    /// Stampa di iOS con la pagina dell'app (le pagine da stampare le prepara la pagina con il CSS
-    /// di stampa): da lì si sceglie una stampante o si salva il PDF in File con Condividi
-    @objc func print(_ call: CAPPluginCall) {
-        let title = call.getString("title") ?? "Stella"
-        DispatchQueue.main.async {
-            guard let vc = self.bridge?.viewController, let web = self.bridge?.webView else {
-                call.reject("no view", "UnknownError")
-                return
-            }
-            let info = UIPrintInfo(dictionary: nil)
-            info.outputType = .general
-            info.jobName = title
-            let controller = UIPrintInteractionController.shared
-            controller.printInfo = info
-            let formatter = web.viewPrintFormatter()
-            // le pagine hanno già i loro margini: niente bordo in più
-            formatter.perPageContentInsets = .zero
-            controller.printFormatter = formatter
-            let done: UIPrintInteractionController.CompletionHandler = { _, completed, error in
-                if let error = error {
-                    call.reject(error.localizedDescription, "UnknownError")
-                } else {
-                    call.resolve(["done": completed])
-                }
-            }
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                let r = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.midY, width: 1, height: 1)
-                controller.present(from: r, in: vc.view, animated: true, completionHandler: done)
-            } else {
-                controller.present(animated: true, completionHandler: done)
-            }
         }
     }
 

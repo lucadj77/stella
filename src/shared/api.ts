@@ -297,8 +297,6 @@ export interface Api {
   readonly isWeb: boolean
   /** App per tablet e telefono (Capacitor): versione web dentro un'app installata */
   readonly mobileApp?: boolean
-  /** App per tablet e telefono: stampa del sistema con il contenuto di una cornice (PDF compreso) */
-  printFrame?(doc: Document, title: string): Promise<boolean>
   /** App per tablet e telefono: file scaricati da iCloud prima di aprire un progetto */
   onLoadProgress?(cb: (p: { done: number; total: number } | null) => void): () => void
   /** Solo nel web: URL di un file sotto assets/; nell'app desktop c'è il protocollo gc-asset:// */

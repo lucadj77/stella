@@ -1082,7 +1082,8 @@ function App(): React.JSX.Element {
   const repeatExport = async (): Promise<void> => {
     const last = project?.file.export?.last
     if (!project || exporting !== null || exportRun?.progress) return
-    if (!last) return openExport()
+    // nell'app per tablet e telefono le esportazioni rimandano al computer
+    if (!last || window.api.mobileApp) return openExport()
     const what = savedOptions(last.kind, project.file.export)
     const languages = projectLanguages(project.file)
     setExportRun({ what, progress: { done: 0, total: 0 } })

@@ -1975,6 +1975,8 @@ export const en = {
   'export.previewCopies': '{n} identical copies',
   'export.previewEmpty': 'Nothing to export with these options.',
   'export.close': 'Close',
+  'export.desktopOnly':
+    'Exports (PDF for printing, print shop, cutting plotter, images) are made with Stella on the computer: on a tablet or phone the result would not be precise enough. With StellaSync you find the same project on the computer too.',
   'export.cancel': 'Stop',
   'export.preparing': 'Preparing…',
   'export.progress': '{done} of {total}…',

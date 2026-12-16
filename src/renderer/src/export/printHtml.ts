@@ -38,11 +38,6 @@ export async function printHtml(
     if (text) paginate(win.document, text[0], text[1])
     // il nome proposto per il file è il titolo della pagina
     win.document.title = title
-    // nell'app per tablet e telefono la stampa del browser non c'è: quella del sistema
-    if (window.api.printFrame) {
-      await window.api.printFrame(win.document, title)
-      return
-    }
     win.focus()
     win.print()
   } finally {

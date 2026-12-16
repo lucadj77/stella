@@ -49,6 +49,7 @@ import { docFontFamily } from '../render/docFont'
 import DocumentSettingsPanel from './DocumentSettingsPanel'
 import type { DocExportKind } from './DocumentExportDialog'
 import { printHtml } from '../export/printHtml'
+import DesktopOnlyDialog from '../export/DesktopOnlyDialog'
 import InsertCardDialog from './InsertCardDialog'
 import TableDialog, { type TableValue } from './TableDialog'
 import type { Setup } from '../../../shared/model/setup'
@@ -1152,13 +1153,17 @@ export default function DocumentView({
           >
             {t('documents.page')}
           </button>
-          <button
-            onClick={() => void previewPdf()}
-            disabled={pdfBusy}
-            title={t(window.api.isWeb ? 'documents.pdfPreviewWebHint' : 'documents.pdfPreviewHint')}
-          >
-            {pdfBusy ? t('documents.pdfPreviewBusy') : t('documents.pdfPreview')}
-          </button>
+          {!window.api.mobileApp && (
+            <button
+              onClick={() => void previewPdf()}
+              disabled={pdfBusy}
+              title={t(
+                window.api.isWeb ? 'documents.pdfPreviewWebHint' : 'documents.pdfPreviewHint'
+              )}
+            >
+              {pdfBusy ? t('documents.pdfPreviewBusy') : t('documents.pdfPreview')}
+            </button>
+          )}
           <button onClick={() => setExporting(true)} title={t('documents.exportHint')}>
             {t('documents.exportButton')}
           </button>
@@ -1384,12 +1389,16 @@ export default function DocumentView({
         </div>
         {exporting && (
           <Suspense fallback={null}>
-            <DocumentExportDialog
-              name={name}
-              problems={problems.length}
-              onExport={exportAs}
-              onClose={() => setExporting(false)}
-            />
+            {window.api.mobileApp ? (
+              <DesktopOnlyDialog onClose={() => setExporting(false)} />
+            ) : (
+              <DocumentExportDialog
+                name={name}
+                problems={problems.length}
+                onExport={exportAs}
+                onClose={() => setExporting(false)}
+              />
+            )}
           </Suspense>
         )}
         {imageEdit && (

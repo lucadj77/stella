@@ -2014,6 +2014,8 @@ export const es: Record<MessageKey, string> = {
   'export.previewCopies': '{n} copias idénticas',
   'export.previewEmpty': 'No hay nada que exportar con estas opciones.',
   'export.close': 'Cerrar',
+  'export.desktopOnly':
+    'Las exportaciones (PDF para imprimir, imprenta, plotter de corte, imágenes) se hacen con Stella en el ordenador: en la tableta o el teléfono el resultado no sería lo bastante preciso. Con StellaSync encuentras el mismo proyecto también en el ordenador.',
   'export.cancel': 'Detener',
   'export.preparing': 'Preparando…',
   'export.progress': '{done} de {total}…',

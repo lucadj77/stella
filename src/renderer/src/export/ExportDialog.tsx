@@ -34,6 +34,7 @@ import { exportSummary, previewItems } from '../../../shared/exportPreview'
 import type { VideoSpot } from '../../../shared/videoSpots'
 import { Dialog } from '../editor/dialogs'
 import CreditsDialog from './CreditsDialog'
+import DesktopOnlyDialog from './DesktopOnlyDialog'
 import OffsetHelp from './OffsetHelp'
 import ExportPreview from './ExportPreview'
 import ComponentPicker, { type PickedRows } from './ComponentPicker'
@@ -76,7 +77,18 @@ const presetPattern = (label: string): string => {
 const AUDIENCE_PATTERN = { mpc: presetPattern('preset.mpc'), tgc: presetPattern('preset.tgc') }
 type Audience = 'generic' | 'mpc' | 'tgc'
 
-export default function ExportDialog({
+/** Nell'app per tablet e telefono le esportazioni rimandano al computer */
+export default function ExportDialog(
+  props: Parameters<typeof ExportDialogFull>[0]
+): React.JSX.Element {
+  return window.api.mobileApp ? (
+    <DesktopOnlyDialog onClose={props.onClose} />
+  ) : (
+    <ExportDialogFull {...props} />
+  )
+}
+
+function ExportDialogFull({
   project,
   changed,
   language = null,
@@ -1536,7 +1548,7 @@ export default function ExportDialog({
     >
       <div className="export-dialog">
         <div className="export-goals" role="radiogroup" aria-label={t('export.goal')}>
-          {EXPORT_GOALS.filter((g) => !(g === 'tts' && window.api.mobileApp)).map((g) => (
+          {EXPORT_GOALS.map((g) => (
             <button
               key={g}
               type="button"

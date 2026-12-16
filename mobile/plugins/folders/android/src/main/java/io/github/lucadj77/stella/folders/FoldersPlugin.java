@@ -8,9 +8,6 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Environment;
-import android.print.PrintAttributes;
-import android.print.PrintDocumentAdapter;
-import android.print.PrintManager;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 import android.util.Base64;
@@ -528,24 +525,6 @@ public class FoldersPlugin extends Plugin {
     }
 
     // Condividi (file esportati): il foglio di condivisione di Android
-
-    /** Stampa di Android con la pagina dell'app; da lì si salva anche il PDF */
-    @PluginMethod
-    public void print(PluginCall call) {
-        String title = call.getString("title", "Stella");
-        getBridge().executeOnMainThread(() -> {
-            try {
-                PrintManager pm = (PrintManager) getContext().getSystemService(Context.PRINT_SERVICE);
-                PrintDocumentAdapter adapter = getBridge().getWebView().createPrintDocumentAdapter(title);
-                pm.print(title, adapter, new PrintAttributes.Builder().setMinMargins(PrintAttributes.Margins.NO_MARGINS).build());
-                JSObject ret = new JSObject();
-                ret.put("done", true);
-                call.resolve(ret);
-            } catch (Exception e) {
-                call.reject(e.getMessage());
-            }
-        });
-    }
 
     @PluginMethod
     public void share(PluginCall call) {
