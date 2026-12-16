@@ -533,7 +533,7 @@ public class FoldersPlugin extends Plugin {
     @PluginMethod
     public void print(PluginCall call) {
         String title = call.getString("title", "Stella");
-        getActivity().runOnUiThread(() -> {
+        getBridge().executeOnMainThread(() -> {
             try {
                 PrintManager pm = (PrintManager) getContext().getSystemService(Context.PRINT_SERVICE);
                 PrintDocumentAdapter adapter = getBridge().getWebView().createPrintDocumentAdapter(title);
