@@ -39,6 +39,8 @@ export interface FoldersPlugin {
   secretSet(o: { key: string; value: string | null }): Promise<void>
   /** Foglio «Condividi» del sistema per un file */
   share(t: Target): Promise<{ done: boolean }>
+  /** Stampa del sistema con la pagina dell'app (da lì anche il PDF) */
+  print(o: { title: string }): Promise<{ done: boolean }>
 }
 
 export const Folders = registerPlugin<FoldersPlugin>('StellaFolders')

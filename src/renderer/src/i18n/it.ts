@@ -1869,7 +1869,7 @@ export const it: Record<MessageKey, string> = {
   'export.cmykHint':
     'Serve Ghostscript installato sul computer (per esempio con Homebrew: brew install ghostscript). Senza, il PDF resta in RGB e un avviso lo segnala.',
   'export.printed':
-    "Le pagine del PDF sono andate alla finestra di stampa del browser: se l'hai chiusa senza salvare, esporta di nuovo.",
+    "Le pagine del PDF sono andate alla finestra di stampa: se l'hai chiusa senza salvare, esporta di nuovo.",
   'export.cmykUnavailable':
     'Il PDF è rimasto in RGB: Ghostscript non è installato, o la conversione in CMYK non è riuscita.',
   'export.posterSplit': 'Dividi su più pagine i componenti più grandi della pagina',

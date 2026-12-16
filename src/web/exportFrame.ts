@@ -3,6 +3,8 @@ import type { CapturedImage, RenderWindow } from '../main/export/run'
 import type { ExportContext, Scene } from '../shared/export'
 import type { ExportPageApi } from '../shared/api'
 import { Watchdog } from '../shared/exportWait'
+import { isNativeApp } from './fs/native'
+import { printNative } from './nativePrint'
 import type { PageCard } from '../renderer/src/export/ExportPage'
 
 // La finestra nascosta delle esportazioni nella versione web: un iframe invisibile con la stessa
@@ -184,10 +186,19 @@ export class FrameWindow implements RenderWindow {
 
   /** Le pagine vanno alla finestra di stampa, da cui si sceglie "Salva come PDF" */
   async printToPdf(): Promise<null> {
+    const doc = this.frame.contentDocument
+    // nell'app per tablet e telefono: la stampa del sistema
+    if (isNativeApp() && doc) {
+      await printNative(doc, this.title)
+      return null
+    }
     this.frame.contentWindow?.focus()
     this.frame.contentWindow?.print()
     return null
   }
+
+  /** Nome proposto per il PDF nella stampa del sistema */
+  title = 'Stella'
 
   close(): void {
     for (const id of [...this.waiting.keys()]) this.settle(id, new Error('export closed'))

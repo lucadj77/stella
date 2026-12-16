@@ -1840,7 +1840,7 @@ export const en = {
   'export.cmykHint':
     'Needs Ghostscript installed on the computer (for example with Homebrew: brew install ghostscript). Without it the PDF stays RGB and a warning says so.',
   'export.printed':
-    'The PDF pages went to the browser print window: if you closed it without saving, export again.',
+    'The PDF pages went to the print window: if you closed it without saving, export again.',
   'export.cmykUnavailable':
     'The PDF stayed in RGB: Ghostscript is not installed, or the CMYK conversion failed.',
   'export.posterSplit': 'Split components larger than the page over several pages',

@@ -1898,7 +1898,7 @@ export const fr: Record<MessageKey, string> = {
   'export.cmykHint':
     "Nécessite Ghostscript installé sur l'ordinateur (par exemple avec Homebrew : brew install ghostscript). Sans lui, le PDF reste en RVB et un avertissement l'indique.",
   'export.printed':
-    "Les pages du PDF ont été envoyées à la fenêtre d'impression du navigateur : si vous l'avez fermée sans enregistrer, exportez de nouveau.",
+    "Les pages du PDF ont été envoyées à la fenêtre d'impression : si vous l'avez fermée sans enregistrer, exportez de nouveau.",
   'export.cmykUnavailable':
     "Le PDF est resté en RVB : Ghostscript n'est pas installé, ou la conversion en CMJN a échoué.",
   'export.posterSplit': 'Répartir les composants plus grands que la page sur plusieurs pages',
