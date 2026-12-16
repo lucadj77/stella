@@ -346,7 +346,7 @@ Selected layers are copied with ⌘C / Ctrl+C (⌘X / Ctrl+X to cut them) and pa
 
 ### 4.3 Template properties
 
-With no layer selected, the panel shows the template properties: the kind of component, size, bleed (3 mm by default), safe margin, component shape (rectangle with rounded corners, circle or ellipse, hexagon, outline taken from an image), shape orientation, manual guides and **Component name**, the field shown under each component in the grid (the row number by default).
+With no layer selected, the panel shows the template properties: the kind of component, size, bleed (3 mm by default), safe margin, component shape (rectangle with rounded corners, circle or ellipse, hexagon, outline taken from an image), shape orientation, manual guides and **Component name**, the field shown under each component in the grid (by default the letters A, B, C… Z, AA, AB…, which do not get mixed up with the number of copies).
 
 **Shape orientation** turns or mirrors only the outline, not the content: ⟲ and ⟳ make a quarter turn and swap width and height (a hexagon with a flat top gets a point on top), **180°** turns the shape upside down (a shield taken from an image ends up point up), ⇆ and ⇅ mirror it. With a quarter turn the layers adjust as when you change the size.
 

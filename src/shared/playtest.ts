@@ -6,6 +6,7 @@
 import { safeName } from './export'
 import { cubeFaces, DIE_ROWS, isCubeDie, type DieType } from './model/dice'
 import { changesMarkdown, type DataChanges, type PlaytestData } from './playtestData'
+import { rowLetters } from './model/rowLetters'
 
 /** Cartella del progetto con i playtest registrati */
 export const PLAYTEST_DIR = 'playtest'
@@ -195,7 +196,11 @@ function imageOf(url: string | undefined, catalog: PlaytestCatalog): { file: str
 
 const safeFolder = (s: string): string => safeName(s || 'Stella')
 
-const rowLabel = (r: PlaytestRow): string => r.name || r.id
+/** Il codice da mostrare: la colonna id se c'è, se no le lettere della riga (A, B… AA) */
+export const rowCode = (r: Pick<PlaytestRow, 'n' | 'id'>): string =>
+  r.id === String(r.n) ? rowLetters(r.n - 1) : r.id
+
+const rowLabel = (r: PlaytestRow): string => r.name || rowCode(r)
 
 function fromRow(
   set: PlaytestSet,
@@ -203,9 +208,9 @@ function fromRow(
   kind: PlaytestComponent['kind']
 ): PlaytestComponent {
   if (!row) return { ref: `${set.name}/?`, label: set.name, kind, set: set.name, known: false }
-  // un nome che è solo un numero (o nessun nome) dice poco: si aggiunge il set, "biglietti 4"
+  // un nome che è solo un numero (o nessun nome) dice poco: si aggiunge il set, "biglietti D"
   const name = rowLabel(row)
-  const label = /^\d+$/.test(name) ? `${set.name} ${name}` : name
+  const label = !row.name || /^\d+$/.test(name) ? `${set.name} ${name}` : name
   return { ref: `${set.name}/${row.id}`, label, kind, set: set.name, known: true }
 }
 
@@ -879,7 +884,11 @@ function labelOfRef(ref: string, catalog: PlaytestCatalog): string {
     const row = set?.rows.find((r) => r.id === ref.slice(i + 1))
     // il codice si aggiunge al nome solo se è un vero codice, non il numero di riga
     if (row)
-      return row.name ? (row.id === String(row.n) ? row.name : `${row.name} (${row.id})`) : row.id
+      return row.name
+        ? row.id === String(row.n)
+          ? row.name
+          : `${row.name} (${row.id})`
+        : `${set!.name} ${rowCode(row)}`
   }
   return ref
 }

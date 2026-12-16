@@ -16,6 +16,7 @@ import Segmented from '../components/Segmented'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import CardSvg from '../render/CardSvg'
+import { rowLetters } from '../../../shared/model/rowLetters'
 
 // Scelta dei singoli componenti da esportare, dentro i set scelti: tutti, nessuno, uno per uno o
 // quelli nuovi o cambiati rispetto all'ultima esportazione o a un backup. Con un backup si vede
@@ -258,7 +259,7 @@ export default function ComponentPicker({
                           (on.has(row) ? ' active' : '') +
                           (isChanged ? ' changed' : '')
                         }
-                        title={c.label || String(c.n)}
+                        title={c.label || rowLetters(c.n - 1)}
                       >
                         {compareView ? (
                           <span className="pick-pair">
@@ -283,7 +284,7 @@ export default function ComponentPicker({
                           {isChanged && (
                             <span className="compare-dot" title={t('compare.changedCard')} />
                           )}
-                          <span className="card-label">{c.label || c.n}</span>
+                          <span className="card-label">{c.label || rowLetters(c.n - 1)}</span>
                         </span>
                       </label>
                     )

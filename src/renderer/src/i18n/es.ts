@@ -956,7 +956,7 @@ export const es: Record<MessageKey, string> = {
   'editor.snapRotatedHint': 'El objeto que se imanta toma también esta rotación',
   'prop.snapFollow': 'Misma rotación que la capa',
   'prop.snapAngle': 'Ángulo del anclaje',
-  'editor.labelFieldAuto': 'Número de fila',
+  'editor.labelFieldAuto': 'Letras (A, B, C…)',
   'editor.valueHint':
     'No se dibuja en el componente. Úsalo como {{name}} en fórmulas y textos de otras capas; una columna de la hoja con el mismo nombre lo cambia en cada componente.',
   'layerType.group': 'Grupo',

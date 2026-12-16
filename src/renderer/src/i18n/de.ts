@@ -976,7 +976,7 @@ export const de: Record<MessageKey, string> = {
   'editor.snapRotatedHint': 'Das einrastende Objekt übernimmt auch diese Drehung',
   'prop.snapFollow': 'Gleiche Drehung wie die Ebene',
   'prop.snapAngle': 'Snap-Winkel',
-  'editor.labelFieldAuto': 'Zeilennummer',
+  'editor.labelFieldAuto': 'Buchstaben (A, B, C…)',
   'editor.valueHint':
     'Wird nicht auf der Komponente gezeichnet. Verwende es als {{name}} in Formeln und Texten anderer Ebenen; eine Tabellenspalte mit demselben Namen ändert es pro Komponente.',
   'layerType.group': 'Gruppe',

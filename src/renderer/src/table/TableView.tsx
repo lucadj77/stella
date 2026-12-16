@@ -84,6 +84,7 @@ import {
   playtestJsonl,
   playtestMarkdown,
   playtestName,
+  rowCode,
   tableRecordFromJsonl,
   type PlaytestActionKind,
   type PlaytestRecord
@@ -2233,7 +2234,7 @@ export default function TableView({
   const cardNames = useMemo(
     () =>
       Object.fromEntries(
-        catalog.sets.map((x) => [x.name, x.rows.map((r) => r.name || r.id)])
+        catalog.sets.map((x) => [x.name, x.rows.map((r) => r.name || rowCode(r))])
       ) as Record<string, string[]>,
     [catalog]
   )
@@ -2252,7 +2253,7 @@ export default function TableView({
       return t('table.pieceName', { shape, color })
     }
     const row = catalog.sets.find((s) => s.name === c.set)?.rows[c.row - 1]
-    return row?.name || `${c.set} ${row?.id ?? c.row}`
+    return row?.name || `${c.set} ${row ? rowCode(row) : c.row}`
   }
   const what = (p: TablePiece): string =>
     p.kind === 'note'

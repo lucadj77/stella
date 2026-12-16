@@ -3,6 +3,7 @@ import type { BoundCard } from '../../../shared/model/bind'
 import type { Side } from '../../../shared/model/template'
 import CardSvg from '../render/CardSvg'
 import { useI18n } from '../i18n/context'
+import { rowLetters } from '../../../shared/model/rowLetters'
 
 /** Una carta che non cambia non si ridisegna quando cambia un'altra carta */
 const GridCard = memo(CardSvg)
@@ -272,7 +273,7 @@ function CardGrid({
             )}
             <span className="card-caption" title={`${i + 1}`}>
               {marked?.has(i) && <span className="compare-dot" title={t('compare.changedCard')} />}
-              <span className="card-label">{c.label || i + 1}</span>
+              <span className="card-label">{c.label || rowLetters(i)}</span>
               {c.amount !== 1 && <span className="muted"> {t('set.copies', { n: c.amount })}</span>}
               {c.problems.length > 0 && <span className="problem-dot" aria-label="!" />}
             </span>

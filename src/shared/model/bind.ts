@@ -595,7 +595,8 @@ function textProblems(layer: string, text: string, ctx: BindContext): Message[] 
 }
 
 function cardLabel(template: Template, fields: Record<string, string>): string {
-  // senza un campo scelto il nome è il numero della riga, che la vista mostra al posto del vuoto
+  // senza un campo scelto il nome è vuoto: la vista mostra al suo posto le lettere della riga
+  // (rowLetters: A, B… AA), che non si confondono con il numero di copie
   return template.labelField ? (fields[template.labelField] ?? '') : ''
 }
 

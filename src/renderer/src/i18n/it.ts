@@ -955,7 +955,7 @@ export const it: Record<MessageKey, string> = {
   'editor.snapRotatedHint': "Anche l'oggetto che si aggancia prende questa rotazione",
   'prop.snapFollow': 'Stessa rotazione del livello',
   'prop.snapAngle': 'Angolo dello snap',
-  'editor.labelFieldAuto': 'Numero di riga',
+  'editor.labelFieldAuto': 'Lettere (A, B, C…)',
   'editor.valueHint':
     'Non si disegna sul componente. Usalo come {{name}} nelle formule e nei testi degli altri livelli; una colonna del foglio con lo stesso nome lo cambia componente per componente.',
   'layerType.group': 'Gruppo',

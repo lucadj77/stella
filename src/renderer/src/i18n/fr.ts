@@ -975,7 +975,7 @@ export const fr: Record<MessageKey, string> = {
   'editor.snapRotatedHint': "L'objet aimanté prend aussi cette rotation",
   'prop.snapFollow': 'Même rotation que le calque',
   'prop.snapAngle': "Angle d'aimantation",
-  'editor.labelFieldAuto': 'Numéro de ligne',
+  'editor.labelFieldAuto': 'Lettres (A, B, C…)',
   'editor.valueHint':
     "Non dessinée sur le composant. Utilisez-la comme {{name}} dans les formules et les textes d'autres calques ; une colonne de la feuille portant le même nom la modifie pour chaque composant.",
   'layerType.group': 'Groupe',

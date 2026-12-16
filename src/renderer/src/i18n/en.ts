@@ -944,7 +944,7 @@ export const en = {
   'editor.snapRotatedHint': 'The object that snaps also takes this rotation',
   'prop.snapFollow': 'Same rotation as the layer',
   'prop.snapAngle': 'Snap angle',
-  'editor.labelFieldAuto': 'Row number',
+  'editor.labelFieldAuto': 'Letters (A, B, C…)',
   'editor.valueHint':
     'Not drawn on the component. Use it as {{name}} in formulas and texts of other layers; a sheet column with the same name changes it per component.',
   'layerType.group': 'Group',
