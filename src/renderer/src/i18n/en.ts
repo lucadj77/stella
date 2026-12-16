@@ -6723,9 +6723,9 @@ export const en = {
   'field.strokeRound': 'Round',
   'field.strokeRoundHint': 'Round line ends and corners, as in icons drawn with lines',
   'sync.menu': 'StellaSync…',
-  'sync.menuHint': 'Sync projects with your Google Drive, to work on them from another computer',
+  'sync.menuHint': 'Sync projects with your Google Drive, to work on them from another device',
   'sync.intro':
-    'Keep a copy of your projects in your Google Drive and work on them from another computer. Stella only sees the files it creates, in a StellaSync folder; on this computer the project stays where it is.',
+    'Keep a copy of your projects in your Google Drive and work on them from another device. Stella only sees the files it creates, in a StellaSync folder; on this device the project stays where it is.',
   'sync.unavailable': 'This version of Stella cannot connect to Google Drive.',
   'sync.connect': 'Connect Google Drive',
   'sync.connecting': 'Finish signing in in your browser…',
@@ -6735,13 +6735,13 @@ export const en = {
   'sync.disconnect': 'Disconnect',
   'sync.disconnectConfirm.title': 'Disconnect Google Drive?',
   'sync.disconnectConfirm':
-    'Projects stay on Drive and on this computer, but they stop syncing here until you connect again.',
+    'Projects stay on Drive and on this device, but they stop syncing here until you connect again.',
   'sync.disconnectConfirm.ok': 'Disconnect',
   'sync.project': 'This project',
   'sync.attach': 'Sync this project',
   'sync.saveAndAttach': 'Save and sync this project',
   'sync.attachHint':
-    'Creates a copy in the StellaSync folder on Drive. The project stays where it is on this computer.',
+    'Creates a copy in the StellaSync folder on Drive. The project stays where it is on this device.',
   'sync.synced': 'Synced with StellaSync as «{name}»',
   'sync.lastSync': 'Last sync: {when}',
   'sync.never': 'never',
@@ -6750,7 +6750,7 @@ export const en = {
   'sync.detach': 'Stop syncing',
   'sync.detachConfirm.title': 'Stop syncing this project?',
   'sync.detachConfirm':
-    'This computer stops syncing it. The copy «{name}» on Drive stays, with its backups.',
+    'This device stops syncing it. The copy «{name}» on Drive stays, with its backups.',
   'sync.detachConfirm.ok': 'Stop syncing',
   'sync.working': 'Syncing… {done} of {total}',
   'sync.backingUp': 'Making a backup on Drive…',
@@ -6759,9 +6759,9 @@ export const en = {
   'sync.upToDate': 'Everything is up to date.',
   'sync.backupMade': 'Backup made: {name}.',
   'sync.conflicts':
-    "Changed both here and on another device: this computer's version stays, the other is saved next to it:",
+    "Changed both here and on another device: this device's version stays, the other is saved next to it:",
   'sync.errors': 'Not synced, Stella will try again next time:',
-  'sync.when': 'When to sync on this computer',
+  'sync.when': 'When to sync on this device',
   'sync.onOpen': 'When a project opens',
   'sync.afterSave': 'Shortly after saving',
   'sync.onClose': 'When Stella closes',
@@ -6782,11 +6782,11 @@ export const en = {
   'sync.restoreName': '{name} (backup {date})',
   'sync.changeFolder': 'Change folder…',
   'sync.driveProjects': 'Projects on Drive',
-  'sync.driveProjectsHint': 'Download a project synced with StellaSync from another computer',
+  'sync.driveProjectsHint': 'Download a project synced with StellaSync from another device',
   'sync.driveProjectsIntro':
-    'Projects synced with StellaSync from your other computers. A downloaded project is a new folder on this computer that stays in sync.',
+    'Projects synced with StellaSync from your other devices. A downloaded project is a new folder on this device that stays in sync.',
   'sync.driveProjectsNone':
-    'No projects on Drive yet. On the other computer open a project and choose StellaSync… › Sync this project.',
+    'No projects on Drive yet. On the other device open a project and choose StellaSync… › Sync this project.',
   'sync.download': 'Download',
   'sync.downloadTo': 'It goes into this folder:',
   'sync.insideCopy':
