@@ -16793,6 +16793,8 @@ button.home-next-item {
 }
 .dialog:has(> .sync-dialog) {
   width: 600px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .sync-dialog {
   display: grid;
@@ -16804,6 +16806,12 @@ button.home-next-item {
 .sync-dialog fieldset {
   display: grid;
   gap: 8px;
+  /* un fieldset non si stringe sotto il suo contenuto: senza questo esce dalla finestra */
+  min-width: 0;
+}
+.sync-dialog select {
+  max-width: 100%;
+  min-width: 0;
 }
 .sync-dialog label.check {
   display: flex;
@@ -16819,7 +16827,7 @@ button.home-next-item {
   width: 72px;
 }
 .sync-dialog label:not(.check) {
-  white-space: nowrap;
+  flex-wrap: wrap;
 }
 .sync-dialog h4 {
   margin: 6px 0 0;

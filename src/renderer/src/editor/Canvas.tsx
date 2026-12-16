@@ -347,7 +347,20 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
    * selezione); due dita ingrandiscono e spostano. Il secondo dito annulla il gesto del primo
    */
   const touches = useRef(new Map<number, { x: number; y: number }>())
-  const pinch = useRef<{ d: number; s: number; mx: number; my: number } | null>(null)
+  // durante il pizzico la carta si ingrandisce con una trasformazione CSS (niente ridisegno a ogni
+  // fotogramma); lo zoom vero si applica una volta sola, quando le dita si staccano
+  const pinch = useRef<{
+    d: number
+    s: number
+    ox: number
+    oy: number
+    left: number
+    top: number
+    next: number
+    mx: number
+    my: number
+  } | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const pan = useRef<{ id: number; x: number; y: number } | null>(null)
   const cancelGesture = (): void => {
     const g = gesture.current
@@ -374,11 +387,19 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     cancelGesture()
     pan.current = null
     const [a, b] = [...touches.current.values()]
+    const r = stageRef.current?.getBoundingClientRect()
+    const mx = (a.x + b.x) / 2
+    const my = (a.y + b.y) / 2
     pinch.current = {
       d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
       s: scaleRef.current,
-      mx: (a.x + b.x) / 2,
-      my: (a.y + b.y) / 2
+      ox: mx,
+      oy: my,
+      left: r?.left ?? 0,
+      top: r?.top ?? 0,
+      next: scaleRef.current,
+      mx,
+      my
     }
     e.stopPropagation()
   }
@@ -402,22 +423,39 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     const mx = (a.x + b.x) / 2
     const my = (a.y + b.y) / 2
     const d = Math.hypot(a.x - b.x, a.y - b.y) || 1
-    const s = scaleRef.current
     const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, (p.s * d) / p.d))
-    if (Math.abs(next - s) < 0.001) {
-      vp.scrollLeft -= mx - p.mx
-      vp.scrollTop -= my - p.my
-    } else {
-      // il punto della carta che era sotto le dita resta sotto le dita
-      const r = ov.getBoundingClientRect()
-      anchor.current = {
-        mm: { x: (p.mx - r.left) / s + stage.x, y: (p.my - r.top) / s + stage.y },
-        cx: mx,
-        cy: my
-      }
-      setZoom(next)
+    // il punto della carta che era sotto le dita all'inizio resta sotto le dita
+    const k = next / p.s
+    const tx = mx - p.left - (p.ox - p.left) * k
+    const ty = my - p.top - (p.oy - p.top) * k
+    const st = stageRef.current
+    if (st) {
+      st.style.transformOrigin = '0 0'
+      st.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`
     }
-    pinch.current = { ...p, mx, my }
+    pinch.current = { ...p, next, mx, my }
+  }
+  /** Fine del pizzico: toglie la trasformazione e applica lo zoom vero allo stesso punto */
+  const endPinch = (): void => {
+    const p = pinch.current
+    pinch.current = null
+    const st = stageRef.current
+    if (st) st.style.transform = ''
+    if (!p) return
+    const vp = viewportRef.current
+    if (Math.abs(p.next - p.s) < 0.001) {
+      if (vp) {
+        vp.scrollLeft -= p.mx - p.ox
+        vp.scrollTop -= p.my - p.oy
+      }
+      return
+    }
+    anchor.current = {
+      mm: { x: (p.ox - p.left) / p.s + stage.x, y: (p.oy - p.top) / p.s + stage.y },
+      cx: p.mx,
+      cy: p.my
+    }
+    setZoom(p.next)
   }
   const touchUp = (e: React.PointerEvent): void => {
     if (e.pointerType !== 'touch') return
@@ -428,7 +466,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     }
     if (pinch.current) {
       e.stopPropagation()
-      if (touches.current.size === 0) pinch.current = null
+      if (touches.current.size < 2) endPinch()
     }
   }
 
@@ -808,7 +846,11 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
           overlayRef.current?.setPointerCapture(e.pointerId)
         }}
       >
-        <div className="canvas-stage" style={{ width: stage.w * scale, height: stage.h * scale }}>
+        <div
+          className="canvas-stage"
+          ref={stageRef}
+          style={{ width: stage.w * scale, height: stage.h * scale }}
+        >
           <ShowEmptyContext.Provider value={true}>
             <CardSvg
               template={display}

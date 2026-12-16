@@ -79,10 +79,21 @@ export function createSyncApi(projectFolder: () => string | null): SyncApi {
     status: async () => {
       const folder = projectFolder()
       const m = folder ? await readWebManifest(folder) : null
+      const isIn = await signedIn()
+      let email = await accountEmail()
+      // collegato ma senza indirizzo (la lettura era fallita dopo l'accesso): lo si chiede di nuovo
+      if (isIn && !email) {
+        try {
+          email = (await remote().about()).email
+          await rememberEmail(email)
+        } catch {
+          // senza rete resta il punto interrogativo
+        }
+      }
       return {
         available: syncAvailable(),
-        signedIn: await signedIn(),
-        email: await accountEmail(),
+        signedIn: isIn,
+        email,
         project: m ? { name: m.name, lastSync: m.lastSync, lastBackup: m.lastBackup } : undefined
       }
     },
