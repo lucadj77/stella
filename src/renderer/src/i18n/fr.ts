@@ -6928,6 +6928,8 @@ export const fr: Record<MessageKey, string> = {
     "Gardez une copie de vos projets dans votre Google Drive et travaillez-y depuis un autre appareil. Stella ne voit que les fichiers qu'elle crée, dans un dossier StellaSync ; sur cet appareil le projet reste où il est.",
   'sync.unavailable': 'Cette version de Stella ne peut pas se connecter à Google Drive.',
   'sync.connect': 'Connecter Google Drive',
+  'sync.keychainNote':
+    "Sur Mac, Stella garde la connexion Google dans le Trousseau, sous « Stella Safe Storage ». À la première connexion, et parfois après une mise à jour de Stella, macOS demande le mot de passe de session du Mac pour l'autoriser : c'est normal. Saisissez le mot de passe du Mac et appuyez sur « Toujours autoriser ». Si vous appuyez sur « Refuser », Stella ne peut pas lire la connexion et il faudra reconnecter Google Drive.",
   'sync.connecting': 'Terminez la connexion dans votre navigateur…',
   'sync.browserOk': 'Stella est connectée à Google Drive. Vous pouvez fermer cette page.',
   'sync.browserFail': "La connexion n'a pas abouti. Revenez à Stella et réessayez.",

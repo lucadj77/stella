@@ -6829,6 +6829,8 @@ export const it: Record<MessageKey, string> = {
     "Tieni una copia dei progetti nel tuo Google Drive e lavoraci da un altro dispositivo. Stella vede solo i file che crea lei, in una cartella StellaSync; su questo dispositivo il progetto resta dov'è.",
   'sync.unavailable': 'Questa versione di Stella non può collegarsi a Google Drive.',
   'sync.connect': 'Collega Google Drive',
+  'sync.keychainNote':
+    "Sul Mac Stella tiene l'accesso a Google nel Portachiavi, alla voce «Stella Safe Storage». Al primo collegamento, e a volte dopo un aggiornamento di Stella, macOS chiede la password di login del Mac per lasciarglielo usare: è normale. Inserisci la password del Mac e premi «Sempre». Se premi «Rifiuta», Stella non può leggere l'accesso e dovrai ricollegare Google Drive.",
   'sync.connecting': "Completa l'accesso nel browser…",
   'sync.browserOk': 'Stella è collegata a Google Drive. Puoi chiudere questa pagina.',
   'sync.browserFail': "L'accesso non è riuscito. Torna in Stella e riprova.",

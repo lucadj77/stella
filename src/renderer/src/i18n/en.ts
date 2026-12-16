@@ -6750,6 +6750,8 @@ export const en = {
     'Keep a copy of your projects in your Google Drive and work on them from another device. Stella only sees the files it creates, in a StellaSync folder; on this device the project stays where it is.',
   'sync.unavailable': 'This version of Stella cannot connect to Google Drive.',
   'sync.connect': 'Connect Google Drive',
+  'sync.keychainNote':
+    'On a Mac, Stella keeps the Google sign-in in the Keychain, under “Stella Safe Storage”. The first time you connect, and sometimes after a Stella update, macOS asks for your Mac login password to let Stella use it: this is normal. Enter your Mac password and press “Always Allow”. If you press “Deny”, Stella cannot read the sign-in and you will have to connect Google Drive again.',
   'sync.connecting': 'Finish signing in in your browser…',
   'sync.browserOk': 'Stella is connected to Google Drive. You can close this page.',
   'sync.browserFail': 'Sign-in did not complete. Go back to Stella and try again.',

@@ -115,9 +115,16 @@ export function AccountBox({ sync }: { sync: StellaSync }): React.JSX.Element {
         </>
       )}
       {signInError && <div className="banner error">{t(signInError)}</div>}
+      {/* sul Mac l'accesso a Google sta nel Portachiavi: macOS chiede la password del Mac
+          la prima volta e dopo alcuni aggiornamenti di Stella, ed è meglio saperlo prima */}
+      {KEYCHAIN_NOTE && <p className="muted small sync-keychain">{t('sync.keychainNote')}</p>}
     </div>
   )
 }
+
+// solo nell'app per Mac: nella versione web e su iPad l'accesso non passa dal Portachiavi di macOS
+const KEYCHAIN_NOTE =
+  !window.api.isWeb && typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
 
 /** Cartella dove scaricare un progetto, con il tasto per cambiarla */
 function useParentFolder(): [string, React.JSX.Element] {
