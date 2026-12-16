@@ -6807,7 +6807,13 @@ export const en = {
   'sync.notSynced': 'This project is not synced with StellaSync.',
   'sync.home.synced': 'StellaSync: synced {when}',
   'sync.home.off': 'StellaSync: not synced',
-  'sync.home.reloaded': 'Updated with the changes that came from Drive.'
+  'sync.home.reloaded': 'Updated with the changes that came from Drive.',
+  'home.kindFilter': "Show only one kind",
+  'home.kindAll': "All",
+  'home.outOfFilter': "Outside the filter ({n})",
+  'home.clearFilter': "Clear the filter",
+  'home.outMore': "{n} more",
+  'home.kindDice': "Dice"
 }
 
 export type MessageKey = keyof typeof en

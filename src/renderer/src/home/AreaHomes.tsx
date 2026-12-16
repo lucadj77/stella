@@ -17,7 +17,8 @@ import { DocThumb, NoteThumb, TableThumb } from './HomePreviews'
 import type { Area } from '../navigation/navigation'
 import { useOpenArea } from '../shell/openAreas'
 import { usedTemplateNames } from '../shell/usedTemplates'
-import { HomeList, type HomeItem } from './HomeList'
+import { HomeList, type HomeItem, type HomeKind } from './HomeList'
+import { homeKind } from './kindBadge'
 
 // Le case delle aree. La Panoramica è il riassunto del progetto: i prossimi passi e una riga di
 // piccole schede per area, con «Altro» che porta alla casa dell'area. Componenti, Documenti e
@@ -251,7 +252,8 @@ function setItems(
       thumbs: <SetThumbs project={project} set={set} n={3} height={168} />,
       primary: [t('home.open'), () => actions.openSet(i)],
       secondary: tpl ? [t('home.template'), () => actions.openTemplate(tpl.name)] : undefined,
-      menu: () => actions.setMenu(i)
+      menu: () => actions.setMenu(i),
+      kind: homeKind(t, tpl)
     }
   })
 }
@@ -276,6 +278,7 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
     <div className="home">
       <HomeList
         id="sets"
+        scope={project.file.name}
         title={t('area.components')}
         items={setItems(project, unit, actions, t)}
         onMove={actions.moveSet}
@@ -326,7 +329,8 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
               ? `↳ ${tpl.extends}`
               : `${toUnit(tpl.width, unit)} × ${toUnit(tpl.height, unit)} ${unit}`,
             primary: [t('home.open'), () => actions.openTemplate(tpl.name)],
-            menu: () => actions.templateMenu(tpl.name)
+            menu: () => actions.templateMenu(tpl.name),
+            kind: homeKind(t, tpl)
           }))}
           onMove={
             allTemplates
@@ -440,7 +444,14 @@ function SummaryRow({
   newLabel
 }: {
   title: string
-  items: { key: string; title: string; detail?: string; thumb?: React.ReactNode; open(): void }[]
+  items: {
+    key: string
+    title: string
+    detail?: string
+    thumb?: React.ReactNode
+    kind?: HomeKind
+    open(): void
+  }[]
   more(): void
   onNew(): void
   newLabel: string
@@ -464,6 +475,11 @@ function SummaryRow({
             // la miniatura ha dentro i testi della carta: il nome per chi legge con la sintesi vocale
             aria-label={x.detail ? `${x.title}, ${x.detail}` : x.title}
           >
+            {x.kind && (
+              <span className="home-kind-badge" title={x.kind.label}>
+                {x.kind.badge}
+              </span>
+            )}
             {x.thumb}
             <span className="home-chip-title">{x.title}</span>
             {x.detail && <span className="home-tile-detail">{x.detail}</span>}
@@ -527,16 +543,17 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
       />
       <SummaryRow
         title={t('area.components')}
-        items={project.sets.map((s, i) => ({
-          key: s.name,
-          title: s.name,
-          thumb: <SetThumbs project={project} set={s} n={1} height={96} />,
-          detail: kindWords(
-            t,
-            project.templates.find((x) => x.name === s.template)
-          ).count(s.data ? countCards(s.data) : 0),
-          open: () => actions.openSet(i)
-        }))}
+        items={project.sets.map((s, i) => {
+          const tpl = project.templates.find((x) => x.name === s.template)
+          return {
+            key: s.name,
+            title: s.name,
+            thumb: <SetThumbs project={project} set={s} n={1} height={96} />,
+            detail: kindWords(t, tpl).count(s.data ? countCards(s.data) : 0),
+            kind: homeKind(t, tpl),
+            open: () => actions.openSet(i)
+          }
+        })}
         more={() => actions.goArea('components')}
         onNew={actions.newSet}
         newLabel={t('home.newComponent')}

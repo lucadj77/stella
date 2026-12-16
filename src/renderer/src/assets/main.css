@@ -16568,6 +16568,121 @@ button.home-next-item {
   max-width: 100%;
 }
 
+/* Il tipo del componente, nell'angolo in alto a sinistra della scheda */
+.home-tile,
+.home-chip {
+  position: relative;
+}
+
+.home-kind-badge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.home-tile-title .home-kind-badge {
+  position: static;
+  margin-right: 8px;
+  vertical-align: -5px;
+  box-shadow: none;
+}
+
+.home-chip .home-kind-badge {
+  top: 14px;
+  left: 16px;
+  width: 24px;
+  height: 24px;
+}
+
+.home-chip .home-kind-badge svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Filtro per tipo: Tutti · Carte 12 · Segnalini 3… */
+.home-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.home-kinds button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 18px;
+}
+
+.home-kinds button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.home-kinds-n {
+  opacity: 0.7;
+  font-size: 12px;
+}
+
+/* Le voci fuori dal filtro: non spariscono, restano piccole in fondo */
+.home-out {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.home-out-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.home-out-head .home-section {
+  margin: 0;
+}
+
+.home-out-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-out-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: 260px;
+  padding: 4px 12px;
+  border-radius: 18px;
+  color: var(--muted);
+}
+
+.home-out-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-out-more {
+  border-style: dashed;
+}
+
 .home-chip-more {
   align-items: center;
   justify-content: center;

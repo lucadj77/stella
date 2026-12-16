@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Kind of component at a glance.** In Components and in the Overview every card has a badge in its corner with the kind of component (for dice, the shape of the face). When a project has two kinds or more, a row **All · Cards · Tokens…** with the count of each kind shows one kind only; Stella remembers it for each project.
+- **Filters never hide anything.** In the homes of the areas, the items left out by a filter (by kind or by name) stay at the bottom as small chips under **Outside the filter (N)**, with **Clear the filter**: a forgotten filter no longer looks like something lost.
+
+### Italiano
+
+#### Novità
+
+- **Il tipo del componente a colpo d'occhio.** In Componenti e nella Panoramica ogni scheda ha nell'angolo un bollino con il tipo di componente (per i dadi, la forma della faccia). Quando un progetto ha almeno due tipi, una fila **Tutti · Carte · Segnalini…** con il numero di ciascun tipo ne mostra uno solo; Stella lo ricorda per ogni progetto.
+- **I filtri non nascondono più nulla.** Nelle case delle aree le voci escluse da un filtro (per tipo o per nome) restano in fondo come piccoli chip sotto **Fuori dal filtro (N)**, con **Togli il filtro**: un filtro dimenticato non sembra più qualcosa di perso.
+
 ## 1.18.1-beta.2
 
 ### English
