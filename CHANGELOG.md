@@ -4,6 +4,28 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Projects on Drive** recognizes the projects already on this device: instead of downloading them again it offers **Open**, and says whether the copy is in sync, whether Drive has a newer version, whether there are changes not yet on Drive or whether it changed on both sides. **Download another copy** is still there.
+
+#### Fixes
+
+- The StellaSync window no longer spills past its right edge on narrow windows.
+
+### Italiano
+
+#### Novità
+
+- **Progetti su Drive** riconosce i progetti già su questo dispositivo: invece di riscaricarli propone **Apri**, e dice se la copia è sincronizzata, se su Drive c'è una versione più recente, se ci sono modifiche non ancora su Drive o se è cambiata da tutte e due le parti. **Scarica un'altra copia** resta disponibile.
+
+#### Correzioni
+
+- La finestra di StellaSync non esce più dal bordo destro nelle finestre strette.
+
 ## 1.18.1-beta.2
 
 ### English
