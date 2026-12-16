@@ -14,6 +14,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Backups on Drive.** The first sync of the day (or of the week) also makes a backup of the project inside Drive, without uploading anything again; the last 5 are kept, and the number can be changed. **Download as a new project** gets one back in a new folder, without touching the current project.
 - A folder kept by StellaSync (for example the StellaSync folder seen through Google Drive for desktop) does not open: Stella asks you to open the original project or to download it with **Projects on Drive**.
 - **Game table: cards for each player.** A deck in the player area now has **Cards for each player** in **Prepare the table**: a full copy of the set each (the starting decks of deck-building games), a different set for each player (the red deck to player 1, the green one to player 2…) or only the cards with the player's number. In the table file: `each`, `{seat:Red|Green|Blue}` and `where=Player={seat}`.
+- In **Prepare the table**, **From:** now comes before **+ Add ▾**: first choose the set, then add the element.
 
 ### Italiano
 
@@ -23,6 +24,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Copie di sicurezza su Drive.** La prima sincronizzazione del giorno (o della settimana) fa anche una copia del progetto dentro Drive, senza ricaricare nulla; se ne tengono le ultime 5, e il numero si cambia. **Scarica come nuovo progetto** ne riporta una in una cartella nuova, senza toccare il progetto attuale.
 - Una cartella tenuta da StellaSync (per esempio la cartella StellaSync vista con Google Drive per computer) non si apre: Stella chiede di aprire il progetto originale o di scaricarlo con **Progetti su Drive**.
 - **Tavolo di gioco: carte per ogni giocatore.** Un mazzo nell'area del giocatore ha ora **Carte per ogni giocatore** in **Prepara il tavolo**: una copia intera del set a testa (i mazzi iniziali dei deck building), un set diverso per ogni giocatore (il mazzo rosso al giocatore 1, il verde al giocatore 2…) o solo le carte con il numero del giocatore. Nel file del tavolo: `each`, `{seat:Rosso|Verde|Blu}` e `where=Giocatore={seat}`.
+- In **Prepara il tavolo** il menu **Da:** viene ora prima di **+ Aggiungi ▾**: prima si sceglie il set, poi si aggiunge l'elemento.
 
 ## 1.18.1-beta.1
 
