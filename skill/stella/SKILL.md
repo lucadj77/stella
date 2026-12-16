@@ -57,7 +57,7 @@ The Windows installer (1.2.0-beta.9 and later) already lets sandboxed agents rea
 ## Workflow
 
 1. Run `begin` before changing anything in the project, with `--note` saying in a few words what you are doing. If it fails because the app has unsaved changes, stop: tell the user to save (or reload) in the Stella app, and start again only when they say so. Reading commands (`info`, `check`, `template`, `rows`, `render`) do not need `begin`.
-2. Run `info` and `notes` to learn the project before changing anything; the notes hold what the user wants remembered. Card numbers (`--card`, `#3` in `check`) are row numbers of the set, from 1.
+2. Run `info` and `notes` to learn the project before changing anything; the notes hold what the user wants remembered. Build following **Building it well** below. Card numbers (`--card`, `#3` in `check`) are row numbers of the set, from 1.
 3. Change data with `rows` + `set-rows` (read the rows as JSON, edit, write them back). Never write the .xlsx/.ods file directly: `set-rows` keeps the other sheets and the cells you do not change (formulas, dates, formatting) intact; a changed cell becomes plain text, or a number when it reads back the same. Cells with a number format in Excel are read as Excel shows them (`50%`, `1 234.50 €`, decimal point, non-breaking space for thousands); writing `60%` or `3.50 €` back into such a cell stores the number and keeps the format. Changing cells of existing sheets leaves the rest of an .xlsx untouched (charts included); adding, renaming or deleting a set rewrites the whole file and drops charts and pivot tables.
 4. Rename sets and templates only with `rename-set` and `rename-template`: renaming files by hand breaks the references to them. Change templates, variables and styles by editing the JSON files. Keep the existing formatting style; keep unknown keys as they are. `set-rows`, `rename-set` and `rename-template` also refuse on their own (exit code 2) when the app has unsaved changes, or when the app is open on the project and you did not run `begin`.
 5. After every change run `check`, then `render` the cards you touched and look at the images. Fix what is wrong before reporting.
@@ -66,6 +66,39 @@ The Windows installer (1.2.0-beta.9 and later) already lets sandboxed agents rea
 To leave a note for the user or for your next session, write a Markdown file in `notes/` (between `begin` and `end`, so the open app picks it up); change an existing note only when asked.
 
 Ask before deleting sets, templates, layers or assets, and before replacing many rows the user did not ask to change.
+
+## Building it well
+
+Build every project as tidily as you can, whether you create it, extend it or fix it: what is the same on every card is written once, what changes is written in one place only, and what can be computed is computed. The cards must look the same; the project must be easy to change later. Follow these rules while you work, not only when asked.
+
+- **Where each layer takes its value** (`source`, see Templates): **Fixed** for what is the same on every card (frames, backgrounds, decorations, labels such as "Cost"); **Column** ("Field" in the app) for what changes freely (names, rules text, art); **List** (`options`) for a column that picks among a few values (frames, band colours, family icons); **Formula** for what follows from other values (the colour from the family, the art from the name with `{name}`, a text from a number). Never ask the user to type in the sheet what a formula can work out.
+- **Formulas read layers, not bare columns.** A formula, a text or a variable that needs a per-card value reads a layer: if the value is only a column, add a `value` layer with that name and read `{that layer}`. When the same calculation is needed in several layers, compute it once in a `value` layer and refer to it.
+- **Variables for what recurs.** A colour used in two places or more becomes a `color` variable; a phrase, keyword or reminder that repeats on several cards becomes a `text` variable (with parameters when only a number or a word changes: `{draw:2}`, defaults with `defaults`, plurals with `{1|card|cards}`); an icon used in texts or in several layers becomes an `image` variable (tint, background, outline set once); a composite icon that changes only in a number or colour becomes one composite image variable with parameters; a game constant (hand size, starting coins) becomes a `value` variable. Formatting repeated in markup (`{color=… weight=…}`) becomes a style.
+- **Templates: share, derive, vary.** Sets with the same layout use the same template. A template that is another one with a few differences is a derived template (`extends`), never a copy. When several layers change together per card (frame, band and icon of a rarity), make **variants** of the base and pick them in the `template` column; when one piece changes on its own, use a **List** on that layer. Several derived templates that differ only in one property of one layer are better as a List.
+- **Data.** One column per meaning; no text in the cells that a variable or a fixed layer can give; numbers as numbers, so that formulas and `stats` can use them.
+- **Layers.** Short names that say what the layer is (they are also column names); groups for parts that move together; in derived templates hide inherited layers instead of rebuilding them.
+
+### Reviewing a project
+
+When the user asks to review, tidy up or rationalize a project (or to check whether it is "built well"), first look without changing anything: `info`, `template` for every template, `rows --json` for every set, `check`. Look for these signs:
+
+| Sign | Proposal |
+| --- | --- |
+| A column layer whose column is missing, or has the same value on every row | Fixed |
+| A column with few different values (up to about 8) used for images, colours or frames | List with those `options` |
+| A column whose value always follows from another one (every row with `family` = Sea has `band` = #1F5A8A) | Formula from the other column, or images named after the value (`{family}`); then the column can go |
+| The same colour written in two places or more (layers, styles, markup) | Colour variable |
+| The same words in many cells (three rows or more), maybe with a different number | Text variable, with a parameter for the number |
+| The same icon with the same tint or background in several places | Image variable |
+| Composite icons or images that differ only in a number or a colour | One composite image variable with parameters |
+| The same formula in several layers, or a long formula repeated in cells | One `value` layer read by the others |
+| A formula or text reading a field that is only a column | A `value` layer with that name |
+| A long `IF` chain on one field | A `value` layer, images or variables named after the values, or a List |
+| Two templates of the same size whose layers are mostly the same | Derived template, or variants of one base |
+| Derived templates differing only in one property of one layer | A List on that layer of the base |
+| The same markup attributes in many texts | A style |
+
+Report the findings to the user grouped by kind, each with where it is, what you propose and what it saves (cells the user will no longer fill in, places to change when a colour changes); say which changes leave every card the same and which change something on purpose. Apply only what the user accepts, one kind at a time, inside `begin`/`end`. Before the first change `render` the sets into a folder (`--out`) and after each change render them again and compare: the cards must look the same unless the change was meant to alter them. Never drop a column or delete a template, variable or image without asking (see Workflow).
 
 ## Project folder
 

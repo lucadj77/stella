@@ -8,6 +8,23 @@ import { useI18n } from '../i18n/context'
 // per aprire e il ⋯ con le voci che prima stavano nel menu della barra laterale. Sull'intestazione
 // due tastini: l'ordine (scelto a mano, che si cambia trascinando le schedine, o per nome) e il
 // filtro per nome. L'ordine per nome cambia solo la vista; quello scelto a mano resta nel progetto.
+// Se le voci hanno un tipo (carte, segnalini…) e i tipi sono almeno due, una fila di pulsanti
+// filtra per tipo. Un filtro non fa mai sparire nulla: le voci escluse restano in fondo come
+// piccoli chip, così chi ha dimenticato un filtro acceso non crede di aver perso qualcosa.
+
+/** Il tipo di una voce: il bollino nell'angolo e il gruppo del filtro per tipo */
+export interface HomeKind {
+  /** Il gruppo del filtro */
+  key: string
+  /** Il nome del tipo, per il bollino */
+  label: string
+  /** Il nome al plurale con la maiuscola, per il filtro: «Carte» */
+  many: string
+  /** L'icona del gruppo, nel filtro */
+  icon: React.ReactNode
+  /** L'icona nell'angolo della scheda: per i dadi, la forma della faccia */
+  badge: React.ReactNode
+}
 
 export interface HomeItem {
   key: string
@@ -21,6 +38,8 @@ export interface HomeItem {
   secondary?: [string, () => void]
   /** Le voci del ⋯ e del clic destro */
   menu?: () => MenuItem[]
+  /** Il tipo: bollino nell'angolo e filtro per tipo */
+  kind?: HomeKind
 }
 
 type Sort = 'manual' | 'name'
@@ -35,6 +54,20 @@ function readSort(id: string): Sort {
   }
 }
 
+const kindKey = (scope: string, id: string): string => `home.kind.${scope}\u0001${id}`
+
+function readKind(scope: string | undefined, id: string): string | null {
+  if (!scope) return null
+  try {
+    return localStorage.getItem(kindKey(scope, id))
+  } catch {
+    return null
+  }
+}
+
+/** Oltre questi, i chip delle voci escluse si raccolgono in «altri N» */
+const MAX_OUT = 20
+
 const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 export function HomeList({
@@ -46,7 +79,8 @@ export function HomeList({
   onMenu,
   newTile,
   empty,
-  extra
+  extra,
+  scope
 }: {
   /** Per ricordare l'ordine scelto per questa sezione */
   id: string
@@ -63,10 +97,14 @@ export function HomeList({
   empty?: React.ReactNode
   /** Altri pulsanti sull'intestazione, dopo ordine e filtro */
   extra?: React.ReactNode
+  /** Per ricordare il filtro per tipo di questo progetto; senza, vale finché la vista resta */
+  scope?: string
 }): React.JSX.Element {
   const { t } = useI18n()
   const [sort, setSortState] = useState<Sort>(() => readSort(id))
   const [filter, setFilter] = useState<string | null>(null)
+  const [kindState, setKindState] = useState<string | null>(() => readKind(scope, id))
+  const [allOut, setAllOut] = useState(false)
   const drag = useDragReorder((from, to) => onMove?.(from, to), 'x')
   const setSort = (next: Sort): void => {
     setSortState(next)
@@ -76,15 +114,45 @@ export function HomeList({
       // senza memoria locale l'ordine vale finché la pagina resta aperta
     }
   }
+  // i tipi presenti, nell'ordine in cui compaiono, con quante voci ha ciascuno
+  const kinds: { kind: HomeKind; n: number }[] = []
+  for (const item of items) {
+    if (!item.kind) continue
+    const found = kinds.find((x) => x.kind.key === item.kind?.key)
+    if (found) found.n++
+    else kinds.push({ kind: item.kind, n: 1 })
+  }
+  const kindFilter = kinds.length > 1 ? kinds.some((x) => x.kind.key === kindState) : false
+  const kind = kindFilter ? kindState : null
+  const setKind = (next: string | null): void => {
+    setKindState(next)
+    setAllOut(false)
+    if (!scope) return
+    try {
+      if (next) localStorage.setItem(kindKey(scope, id), next)
+      else localStorage.removeItem(kindKey(scope, id))
+    } catch {
+      // senza memoria locale il filtro vale finché la vista resta aperta
+    }
+  }
   const query = fold(filter?.trim() ?? '')
   const indexed = items.map((item, i) => ({ item, i }))
   const sorted =
     sort === 'name'
       ? [...indexed].sort((a, b) => alphabetical(a.item.title, b.item.title))
       : indexed
-  const shown = query ? sorted.filter(({ item }) => fold(item.title).includes(query)) : sorted
+  const fits = (item: HomeItem): boolean =>
+    (!query || fold(item.title).includes(query)) && (!kind || item.kind?.key === kind)
+  const filtered = !!query || !!kind
+  const shown = filtered ? sorted.filter(({ item }) => fits(item)) : sorted
+  const out = filtered ? sorted.filter(({ item }) => !fits(item)) : []
+  const outShown = allOut ? out : out.slice(0, MAX_OUT)
+  const clearFilters = (): void => {
+    setFilter(null)
+    setKind(null)
+  }
   // si trascina solo quando si vede l'ordine scelto a mano, tutto intero
-  const draggable = !!onMove && sort === 'manual' && !query && items.length > 1
+  const draggable = !!onMove && sort === 'manual' && !filtered && items.length > 1
   const sortMenu: MenuItem[] = [
     { label: t('home.sortManual'), checked: sort === 'manual', onClick: () => setSort('manual') },
     { label: t('home.sortName'), checked: sort === 'name', onClick: () => setSort('name') }
@@ -124,6 +192,29 @@ export function HomeList({
         )}
         {extra}
       </div>
+      {kinds.length > 1 && (
+        <div className="home-kinds" role="radiogroup" aria-label={t('home.kindFilter')}>
+          <button
+            role="radio"
+            aria-checked={!kind}
+            className={!kind ? 'active' : ''}
+            onClick={() => setKind(null)}
+          >
+            {t('home.kindAll')} <span className="home-kinds-n">{items.length}</span>
+          </button>
+          {kinds.map(({ kind: k, n }) => (
+            <button
+              key={k.key}
+              role="radio"
+              aria-checked={kind === k.key}
+              className={kind === k.key ? 'active' : ''}
+              onClick={() => setKind(kind === k.key ? null : k.key)}
+            >
+              {k.icon} {k.many} <span className="home-kinds-n">{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {items.length === 0 && empty ? (
         empty
       ) : (
@@ -131,6 +222,16 @@ export function HomeList({
           {shown.map(({ item, i }) => {
             const menu = item.menu
             const dragProps = draggable ? drag.itemProps(i) : undefined
+            const badge = item.kind && (
+              <span
+                className="home-kind-badge"
+                title={item.kind.label}
+                role="img"
+                aria-label={item.kind.label}
+              >
+                {item.kind.badge}
+              </span>
+            )
             return (
               <div
                 key={item.key}
@@ -139,8 +240,12 @@ export function HomeList({
                 title={draggable ? t('home.dragHint') : undefined}
                 onContextMenu={menu ? (e) => onMenu(e, menu()) : undefined}
               >
+                {item.thumbs && badge}
                 {item.thumbs}
-                <div className="home-tile-title">{item.title}</div>
+                <div className="home-tile-title">
+                  {!item.thumbs && badge}
+                  {item.title}
+                </div>
                 {item.detail && <div className="home-tile-detail">{item.detail}</div>}
                 <div className="home-tile-actions">
                   <button className="primary" onClick={item.primary[1]}>
@@ -163,10 +268,42 @@ export function HomeList({
               </div>
             )
           })}
-          {!query && newTile}
+          {!filtered && newTile}
         </div>
       )}
-      {query && !shown.length && <p className="muted small">{t('home.filterNone')}</p>}
+      {filtered && !shown.length && <p className="muted small">{t('home.filterNone')}</p>}
+      {out.length > 0 && (
+        <div className="home-out">
+          <div className="home-out-head">
+            <span className="home-section">{t('home.outOfFilter', { n: out.length })}</span>
+            <button className="home-mini" onClick={clearFilters}>
+              {t('home.clearFilter')}
+            </button>
+          </div>
+          <div className="home-out-items">
+            {outShown.map(({ item }) => {
+              const menu = item.menu
+              return (
+                <button
+                  key={item.key}
+                  className="home-out-chip"
+                  title={item.kind ? `${item.title} · ${item.kind.label}` : item.title}
+                  onClick={item.primary[1]}
+                  onContextMenu={menu ? (e) => onMenu(e, menu()) : undefined}
+                >
+                  {item.kind?.badge}
+                  <span>{item.title}</span>
+                </button>
+              )
+            })}
+            {out.length > outShown.length && (
+              <button className="home-out-chip home-out-more" onClick={() => setAllOut(true)}>
+                {t('home.outMore', { n: out.length - outShown.length })}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

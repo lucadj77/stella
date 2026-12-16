@@ -4,12 +4,15 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.18.1-beta.3
 
 ### English
 
 #### New
 
+- **Kind of component at a glance.** In Components and in the Overview every card has a badge in its corner with the kind of component (for dice, the shape of the face). When a project has two kinds or more, a row **All · Cards · Tokens…** with the count of each kind shows one kind only; Stella remembers it for each project.
+- **Filters never hide anything.** In the homes of the areas, the items left out by a filter (by kind or by name) stay at the bottom as small chips under **Outside the filter (N)**, with **Clear the filter**: a forgotten filter no longer looks like something lost.
+- **AI agents build tidier projects.** The skill for AI agents has new rules for building well (fixed, field, list and formula layers set right, variables for what recurs, derived templates and variants instead of copies, formulas that read value layers) and a way to review an existing project: the agent lists what can be rationalized and applies only what you accept, checking that the cards stay the same.
 - **Projects on Drive** recognizes the projects already on this device: instead of downloading them again it offers **Open**, and says whether the copy is in sync, whether Drive has a newer version, whether there are changes not yet on Drive or whether it changed on both sides. **Download another copy** is still there.
 
 #### Fixes
@@ -20,6 +23,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Novità
 
+- **Il tipo del componente a colpo d'occhio.** In Componenti e nella Panoramica ogni scheda ha nell'angolo un bollino con il tipo di componente (per i dadi, la forma della faccia). Quando un progetto ha almeno due tipi, una fila **Tutti · Carte · Segnalini…** con il numero di ciascun tipo ne mostra uno solo; Stella lo ricorda per ogni progetto.
+- **I filtri non nascondono più nulla.** Nelle case delle aree le voci escluse da un filtro (per tipo o per nome) restano in fondo come piccoli chip sotto **Fuori dal filtro (N)**, con **Togli il filtro**: un filtro dimenticato non sembra più qualcosa di perso.
+- **Gli agenti IA costruiscono progetti più ordinati.** La skill per gli agenti IA ha nuove regole per costruire bene (livelli fissi, campo, elenco e formula impostati giusti, variabili per ciò che si ripete, template derivati e varianti invece di copie, formule che leggono livelli valore) e un modo per rivedere un progetto esistente: l'agente elenca cosa si può razionalizzare e applica solo ciò che accetti, controllando che le carte restino uguali.
 - **Progetti su Drive** riconosce i progetti già su questo dispositivo: invece di riscaricarli propone **Apri**, e dice se la copia è sincronizzata, se su Drive c'è una versione più recente, se ci sono modifiche non ancora su Drive o se è cambiata da tutte e due le parti. **Scarica un'altra copia** resta disponibile.
 
 #### Correzioni
