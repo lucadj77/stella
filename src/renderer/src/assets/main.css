@@ -98,6 +98,11 @@ html {
 }
 
 body {
+  /* iPad e iPhone (app e Safari): la barra di stato e gli angoli dello schermo non coprono
+     l'interfaccia. Sul computer queste distanze valgono 0 */
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+    env(safe-area-inset-left, 0px);
   background: var(--bg);
   color: var(--text);
   font:
@@ -16829,4 +16834,17 @@ button.home-next-item {
 .sync-report .banner ul {
   margin: 4px 0 0;
   padding-left: 18px;
+}
+
+/* iPad e iPhone: anche ciò che copre tutto lo schermo resta sotto la barra di stato */
+.dialog-backdrop,
+.dialog:has(.setup-full),
+.table-view,
+.icon-layers,
+.search-backdrop,
+.card-sheet {
+  top: env(safe-area-inset-top, 0px);
+}
+.dialog:has(.setup-full) {
+  height: calc(100vh - env(safe-area-inset-top, 0px));
 }
