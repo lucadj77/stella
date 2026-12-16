@@ -38,6 +38,24 @@ export default function ColorsMenu({
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const boxRef = useRef<HTMLDivElement>(null)
+  // il pannello non va oltre il fondo della finestra (sul tablet la tastiera e lo schermo
+  // basso lo tagliavano): l'altezza è quella che resta sotto il pulsante
+  const [maxH, setMaxH] = useState<number | undefined>(undefined)
+  useEffect(() => {
+    if (!open) return
+    const fit = (): void => {
+      const r = boxRef.current?.getBoundingClientRect()
+      const h = window.visualViewport?.height ?? window.innerHeight
+      if (r) setMaxH(Math.max(160, h - r.bottom - 16))
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    window.visualViewport?.addEventListener('resize', fit)
+    return () => {
+      window.removeEventListener('resize', fit)
+      window.visualViewport?.removeEventListener('resize', fit)
+    }
+  }, [open])
   const [expanded, setExpanded] = useState<string | null>(null)
   /** La chiave di cui si sceglie il colore: campo e valore */
   const [picking, setPicking] = useState<{ column: string; key: string } | null>(null)
@@ -100,7 +118,11 @@ export default function ColorsMenu({
         {list.length ? ` (${list.length})` : ''}
       </button>
       {open && (
-        <div className="columns-menu-panel colors-menu-panel" role="dialog">
+        <div
+          className="columns-menu-panel colors-menu-panel"
+          role="dialog"
+          style={maxH ? { maxHeight: maxH } : undefined}
+        >
           <p className="colors-menu-title">{t('colors.title')}</p>
           <p className="muted small">{t('colors.hint')}</p>
           <div className="colors-menu-list">
@@ -197,7 +219,7 @@ export default function ColorsMenu({
             })}
           </div>
           <label
-            className="columns-menu-item columns-menu-computed"
+            className="columns-menu-item columns-menu-computed colors-whole-row"
             title={t('colors.wholeRowHint')}
           >
             <input

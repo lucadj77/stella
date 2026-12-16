@@ -6203,6 +6203,16 @@ details.usages button.link {
   width: 320px;
   max-height: 70vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* «Colora tutta la riga» resta sempre visibile in fondo, anche con molti campi */
+.colors-whole-row {
+  position: sticky;
+  bottom: -10px;
+  background: var(--panel);
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--border);
 }
 
 .colors-menu-title {
