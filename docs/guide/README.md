@@ -1442,7 +1442,7 @@ The **hand** is the strip below the table, in your color: drag cards from the ta
 
 ### 13.3 Preparing the table
 
-**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; the **+ Add ▾** menu adds one in the middle of the view (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area); with more sets, **From:** picks the set new decks, cards and pieces take their cards from. Hovering over a box shows its kind and name. The panel on the right has three groups: **Table** (the Element, Areas and Players and variants tabs), **Rules** (Overview, Turns, Automations and Scores) and **Bots**. The tabs are:
+**Prepare the table** (the pencil in the top bar) switches to the mode that changes the table itself instead of playing on it. The elements become boxes you drag; with more sets, first pick in **From:** the set new decks, cards and pieces take their cards from, then the **+ Add ▾** menu next to it adds one in the middle of the view (a grid, a deck, a single component, a zone, a supply, a bag, a piece such as a pawn or a cube, a die, a counter, a snap point, a text marker, a button, a hidden area). Hovering over a box shows its kind and name. The panel on the right has three groups: **Table** (the Element, Areas and Players and variants tabs), **Rules** (Overview, Turns, Automations and Scores) and **Bots**. The tabs are:
 
 - **Element**: position, card, name, label and the options of the element; the options needed less often are under **More options**;
 - **Areas**: the common areas, one under the other, and the player area, repeated for every seat, with its hidden areas (**Others see** the backs, nothing, the fronts…) and the **Starting cards** dealt from one or more decks; an area can have a grid to snap the pieces to and can grow when pieces are dropped on its edge;
@@ -1451,6 +1451,15 @@ The **hand** is the strip below the table, in your color: drag cards from the ta
 - **Overview**: the whole game on one page, from the setup (decks, starting hands) to the round, phase, turn and step, with the automations of each moment, those tied to places and the buttons; you can change an automation from here too.
 
 A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. The snap points of the templates made for Tabletop Simulator work on the table too.
+
+**Cards for each player.** A deck placed in the player area is repeated for every seat. Choose it and, in the **Element** tab, **Cards for each player** says what each player gets:
+
+- **A full copy of the set each**: everyone starts with the same complete deck, like the starting decks of deck-building games;
+- **A different set for each player**: choose the set of player 1, the set of player 2 and so on, for example the red cards for the first and the green ones for the second;
+- **Only the cards with the player's number**: a single set, with a column or a calculated field that holds 1 on the cards of player 1, 2 on those of player 2 and so on;
+- **All to player 1**: the first seat takes the whole set and the others stay empty.
+
+The deck follows the seat number, not the chosen color: with the default colors player 1 is red, 2 blue, 3 green and 4 yellow. If the deck has a name, the **Starting cards** of a hidden area deal each player's hand from their own deck.
 
 The schema saves itself while you change it, like documents, notes and bots; next to **Back to the game** you can read where it was saved. If you are changing a single case (a player count or a variant, with **Changes for**) it is saved when you leave that case. ↶ and ↷ (⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Y) undo and redo the changes, even after saving. **Code** shows the text of the file, to read it or change it directly, and **Back to the game** starts a game with the new table.
 

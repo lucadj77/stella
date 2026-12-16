@@ -6236,6 +6236,21 @@ export const fr: Record<MessageKey, string> = {
   'table.move.bagRandom': '{who} fait piocher {what} au hasard',
   'table.edit.sharedDeck':
     "Une autre pioche de ce set vient avant dans le schéma et prend toutes ses cartes : celle-ci commence vide et n'affiche que son emplacement. Pour une défausse, utilisez une zone.",
+  'table.edit.perPlayer': 'Cartes pour chaque joueur',
+  'table.edit.perPlayer.first': 'Toutes au joueur 1',
+  'table.edit.perPlayer.each': 'Une copie complète du set chacun',
+  'table.edit.perPlayer.list': 'Un set différent pour chaque joueur',
+  'table.edit.perPlayer.rows': 'Seulement les cartes avec le numéro du joueur',
+  'table.edit.perPlayer.firstHint':
+    'Le joueur 1 reçoit toutes les cartes du set et les autres une place vide. Choisissez une autre option pour donner à chaque joueur ses propres cartes.',
+  'table.edit.perPlayer.eachHint':
+    'Chaque joueur commence avec toutes les cartes du set, comme les pioches de départ des jeux de deck-building. Les autres pioches du même set reçoivent quand même leurs cartes.',
+  'table.edit.perPlayer.listHint':
+    'Le joueur 1 reçoit le premier set, le joueur 2 le deuxième, etc. La pioche suit le numéro de la place, pas la couleur choisie par le joueur.',
+  'table.edit.perPlayer.rowsHint':
+    'Chaque joueur reçoit les cartes dont la colonne (ou le champ calculé) contient son numéro : 1 pour le joueur 1, 2 pour le joueur 2, etc.',
+  'table.edit.perPlayer.column': 'Colonne avec le numéro',
+  'table.edit.perPlayer.nothing': '(rien)',
   'table.edit.handFrom': 'Cartes de départ : depuis la pioche',
   'table.edit.handsNoPlayer':
     "Ajoutez une zone de joueur pour donner aux joueurs une main ou d'autres zones cachées.",

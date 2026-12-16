@@ -6074,6 +6074,21 @@ export const en = {
   'table.move.bagRandom': '{who} makes {what} draw at random',
   'table.edit.sharedDeck':
     'Another deck of this set comes first in the schema and takes all its cards: this one starts empty and shows only its place. For a discard pile use a zone.',
+  'table.edit.perPlayer': 'Cards for each player',
+  'table.edit.perPlayer.first': 'All to player 1',
+  'table.edit.perPlayer.each': 'A full copy of the set each',
+  'table.edit.perPlayer.list': 'A different set for each player',
+  'table.edit.perPlayer.rows': "Only the cards with the player's number",
+  'table.edit.perPlayer.firstHint':
+    'Player 1 gets every card of the set and the others get an empty place. Choose another option to give each player their own cards.',
+  'table.edit.perPlayer.eachHint':
+    'Every player starts with all the cards of the set, like the starting decks of deck-building games. Other decks of the same set still get their cards.',
+  'table.edit.perPlayer.listHint':
+    'Player 1 gets the first set, player 2 the second and so on. The deck follows the seat number, not the color the player chooses.',
+  'table.edit.perPlayer.rowsHint':
+    'Each player gets the cards whose column (or calculated field) holds their number: 1 for player 1, 2 for player 2 and so on.',
+  'table.edit.perPlayer.column': 'Column with the number',
+  'table.edit.perPlayer.nothing': '(nothing)',
   'table.edit.handFrom': 'Starting cards: from deck',
   'table.edit.handsNoPlayer': 'Add a player area to give the players a hand or other hidden areas.',
   'table.edit.addHand': '+ Hidden area',

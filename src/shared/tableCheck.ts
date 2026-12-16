@@ -1,6 +1,6 @@
 // Lo schema di un file tables/<nome>.table e il suo controllo: righe che non si capiscono e set che
 // il progetto non ha. Lo usano l'app (avviso nella barra del tavolo) e `stella check`.
-import { parseTableSchema, type TableSchema } from './tableSchema'
+import { parseTableSchema, seatChoices, type TableSchema } from './tableSchema'
 import {
   defaultPicks,
   effectiveTable,
@@ -105,7 +105,12 @@ export function tableProblems(text: string, sets: string[]): TableProblem[] {
       ...a.supplies.map((x) => x.card),
       ...a.bags.flatMap((b) => b.items.map((i) => i.card))
     ]
-    const names = refs.map(refSetName).filter((n): n is string => n !== null)
+    // {seat:A|B}: ogni voce è un set da controllare (una voce vuota non dà niente a quel posto)
+    const names = refs
+      .flatMap(seatChoices)
+      .filter((r) => r && !r.startsWith('/') && !r.startsWith('?'))
+      .map(refSetName)
+      .filter((n): n is string => n !== null)
     for (const t of a.tokens) if (t.kind === 'die' && !t.ref.startsWith('@')) names.push(t.ref)
     for (const g of a.grids) if ('set' in g.cell) names.push(g.cell.set)
     for (const e of Object.values(a.extras)) for (const w of e.with ?? []) names.push(w)
