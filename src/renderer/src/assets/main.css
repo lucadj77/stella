@@ -8003,6 +8003,23 @@ button.more-button {
   max-height: none;
 }
 
+/* schermi bassi (tablet in orizzontale): la colonna scorre tutta insieme, così l'elenco delle
+   parti non resta schiacciato sotto il disegno */
+@media (max-height: 900px) {
+  .anatomy-detail {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .anatomy-detail .anatomy-layers {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow-y: visible;
+  }
+  .anatomy-card svg {
+    max-height: 42vh;
+  }
+}
+
 .anatomy-mode .insert-card-code {
   max-height: 5lh;
   overflow-y: auto;
