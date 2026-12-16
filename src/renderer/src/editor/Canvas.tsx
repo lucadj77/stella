@@ -827,6 +827,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
             onDoubleClick={onDoubleClick}
           >
             {guides.grid && (

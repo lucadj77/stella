@@ -843,6 +843,11 @@ export const fr: Record<MessageKey, string> = {
   'layers.title': 'Calques',
   'layers.empty': "Aucun calque. Ajoutez-en un avec la barre d'outils.",
   'layers.up': 'Avancer',
+  'layers.fromBaseWhy':
+    'Il vient du modèle de base : dans un modèle dérivé, il ne peut être ni déplacé, ni groupé, ni supprimé (on peut le masquer)',
+  'layers.groupWhy': "Seuls les calques d'un même groupe peuvent être groupés",
+  'layers.multi': 'Plusieurs calques',
+  'layers.multiHint': "Chaque toucher ajoute le calque à la sélection ou l'en retire",
   'layers.down': 'Reculer',
   'layers.group': 'Grouper (⌘G)',
   'layers.ungroup': 'Dissocier (⇧⌘G)',

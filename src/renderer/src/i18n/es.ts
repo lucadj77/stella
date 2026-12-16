@@ -824,6 +824,11 @@ export const es: Record<MessageKey, string> = {
   'layers.title': 'Capas',
   'layers.empty': 'No hay capas. Añade una con la barra de herramientas.',
   'layers.up': 'Traer adelante',
+  'layers.fromBaseWhy':
+    'Viene de la plantilla base: en una derivada no se puede mover, agrupar ni eliminar (se puede ocultar)',
+  'layers.groupWhy': 'Solo se agrupan capas del mismo grupo',
+  'layers.multi': 'Varias capas',
+  'layers.multiHint': 'Cada toque añade la capa a la selección o la quita',
   'layers.down': 'Enviar atrás',
   'layers.group': 'Agrupar (⌘G)',
   'layers.ungroup': 'Desagrupar (⇧⌘G)',

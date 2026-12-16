@@ -812,6 +812,11 @@ export const en = {
   'layers.title': 'Layers',
   'layers.empty': 'No layers. Add one with the toolbar.',
   'layers.up': 'Bring forward',
+  'layers.fromBaseWhy':
+    "It comes from the base template: in a derived template it can't be moved, grouped or deleted (you can hide it)",
+  'layers.groupWhy': 'Only layers in the same group can be grouped',
+  'layers.multi': 'Select several',
+  'layers.multiHint': 'Each tap adds the layer to the selection or removes it',
   'layers.down': 'Send backward',
   'layers.group': 'Group (⌘G)',
   'layers.ungroup': 'Ungroup (⇧⌘G)',

@@ -823,6 +823,11 @@ export const it: Record<MessageKey, string> = {
   'layers.title': 'Livelli',
   'layers.empty': 'Nessun livello. Aggiungine uno dalla barra degli strumenti.',
   'layers.up': 'Porta avanti',
+  'layers.fromBaseWhy':
+    'Viene dal template base: in un derivato non si sposta, non si raggruppa e non si elimina (si può nascondere)',
+  'layers.groupWhy': 'Si raggruppano solo livelli che stanno nello stesso gruppo',
+  'layers.multi': 'Più livelli',
+  'layers.multiHint': 'Ogni tocco aggiunge il livello alla selezione o lo toglie',
   'layers.down': 'Porta indietro',
   'layers.group': 'Raggruppa (⌘G)',
   'layers.ungroup': 'Separa (⇧⌘G)',

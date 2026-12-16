@@ -695,6 +695,10 @@ textarea.invalid {
   display: flex;
   background: repeating-conic-gradient(var(--bg) 0 25%, var(--panel) 0 50%) 0 0 / 16px 16px;
   position: relative;
+  /* col dito spostamento e ingrandimento li gestisce l'editor: il browser non deve
+     prendersi il gesto (altrimenti annulla il trascinamento dopo pochi pixel) */
+  touch-action: none;
+  -webkit-touch-callout: none;
 }
 
 .canvas-stage {
@@ -958,6 +962,19 @@ textarea.invalid {
 
 .layer-rename {
   flex: 1;
+}
+
+.layers-multi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.layers-multi input {
+  width: 20px;
+  height: 20px;
 }
 
 .layers-actions {

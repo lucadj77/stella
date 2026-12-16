@@ -841,6 +841,11 @@ export const de: Record<MessageKey, string> = {
   'layers.title': 'Ebenen',
   'layers.empty': 'Keine Ebenen. Füge eine mit der Werkzeugleiste hinzu.',
   'layers.up': 'Nach vorn',
+  'layers.fromBaseWhy':
+    'Stammt aus der Basisvorlage: in einer abgeleiteten Vorlage lässt sie sich nicht verschieben, gruppieren oder löschen (nur ausblenden)',
+  'layers.groupWhy': 'Nur Ebenen in derselben Gruppe lassen sich gruppieren',
+  'layers.multi': 'Mehrere Ebenen',
+  'layers.multiHint': 'Jedes Tippen fügt die Ebene der Auswahl hinzu oder entfernt sie',
   'layers.down': 'Nach hinten',
   'layers.group': 'Gruppieren (⌘G)',
   'layers.ungroup': 'Gruppierung aufheben (⇧⌘G)',
