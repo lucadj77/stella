@@ -142,6 +142,18 @@ export interface SyncRemoteItem {
   modified: string
 }
 
+/** Copia sul dispositivo rispetto a Drive: uguale, Drive più recente, modifiche locali, entrambe */
+export type SyncCopyState = 'same' | 'remote' | 'local' | 'both'
+
+/** Progetto di StellaSync già presente sul dispositivo */
+export interface SyncLocalCopy {
+  /** cartella su Drive */
+  id: string
+  folder: string
+  /** null: confronto non riuscito (per esempio senza rete) */
+  state: SyncCopyState | null
+}
+
 export interface BackupItem {
   file: string
   name: string
@@ -268,6 +280,8 @@ export interface SyncApi {
   run(): Promise<SyncReport>
   detach(): Promise<void>
   projects(): Promise<SyncRemoteItem[]>
+  /** quali di queste cartelle sono progetti di StellaSync, e se sono allineati con Drive */
+  copies(folders: string[]): Promise<SyncLocalCopy[]>
   /** scarica un progetto di StellaSync in una cartella nuova dentro parent */
   download(id: string, name: string, parent: string): Promise<string>
   backups(): Promise<SyncRemoteItem[]>
@@ -277,10 +291,14 @@ export interface SyncApi {
 }
 
 export interface Api {
-  /** StellaSync, solo nell'app per computer */
+  /** StellaSync: nell'app per computer e in quella per tablet e telefono */
   sync?: SyncApi
   /** Versione web (src/web): alcune funzioni ci sono solo nell'app desktop */
   readonly isWeb: boolean
+  /** App per tablet e telefono (Capacitor): versione web dentro un'app installata */
+  readonly mobileApp?: boolean
+  /** App per tablet e telefono: file scaricati da iCloud prima di aprire un progetto */
+  onLoadProgress?(cb: (p: { done: number; total: number } | null) => void): () => void
   /** Solo nel web: URL di un file sotto assets/; nell'app desktop c'è il protocollo gc-asset:// */
   assetUrl?(path: string): string
   chooseProjectFolder(): Promise<string | null>

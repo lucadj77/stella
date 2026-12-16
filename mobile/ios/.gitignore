@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# team di sviluppo Apple di chi compila (npm run ios:team)
+App/App/Team.xcconfig

@@ -34,6 +34,11 @@ export interface FoldersPlugin {
   remove(t: Target & { recursive?: boolean }): Promise<void>
   /** iOS: accesso OAuth nel browser di sistema; risponde con l'indirizzo di ritorno */
   authenticate(o: { url: string; scheme: string }): Promise<{ url: string }>
+  /** Segreti dell'app: Portachiavi su iOS, preferenze private su Android */
+  secretGet(o: { key: string }): Promise<{ value: string | null }>
+  secretSet(o: { key: string; value: string | null }): Promise<void>
+  /** Foglio «Condividi» del sistema per un file */
+  share(t: Target): Promise<{ done: boolean }>
 }
 
 export const Folders = registerPlugin<FoldersPlugin>('StellaFolders')
@@ -96,6 +101,11 @@ export class NativeFile {
       lastModified: info.mtime || Date.now(),
       type: typeOf(this.name)
     })
+  }
+  /** Dimensione e data senza leggere il file */
+  async info(): Promise<{ size: number; mtime: number }> {
+    const e = await call(() => Folders.stat({ root: this.root, path: this.path }), this.path)
+    return { size: e.size, mtime: e.mtime || Date.now() }
   }
   async createWritable(): Promise<{
     write(d: unknown): Promise<void>
@@ -222,4 +232,61 @@ export async function pickNativeFolder(): Promise<NativeFolder | null> {
     if ((e as DOMException).name === 'AbortError') return null
     throw e
   }
+}
+
+/**
+ * iCloud: scarica i file della cartella che non sono ancora sul dispositivo (leggerli li fa
+ * scaricare), quattro per volta, con l'avanzamento; null alla fine. Nelle altre cartelle non fa nulla.
+ */
+export async function downloadFromCloud(
+  path: string,
+  progress: (p: { done: number; total: number } | null) => void
+): Promise<void> {
+  const { rootOf } = await import('./roots')
+  let handle: unknown
+  try {
+    const { handle: root, parts } = rootOf(path)
+    handle = root
+    for (const p of parts) handle = await (handle as NativeFolder).getDirectoryHandle(p)
+  } catch {
+    return
+  }
+  if (!(handle instanceof NativeFolder)) return
+  const missing: string[] = []
+  const walk = async (dir: NativeFolder): Promise<void> => {
+    for (const e of await dir.list()) {
+      if (e.dir) await walk(new NativeFolder(dir.root, join(dir.path, e.name), e.name))
+      else if (e.cloud) missing.push(join(dir.path, e.name))
+    }
+  }
+  await walk(handle)
+  if (!missing.length) return
+  const root = handle.root
+  let done = 0
+  progress({ done, total: missing.length })
+  try {
+    let next = 0
+    const worker = async (): Promise<void> => {
+      while (next < missing.length) {
+        const p = missing[next++]
+        await call(() => Folders.read({ root, path: p }), p)
+        progress({ done: ++done, total: missing.length })
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()])
+  } finally {
+    progress(null)
+  }
+}
+
+/** Foglio «Condividi» per un file (percorso come in shims/fs.ts); falso se non si può */
+export async function shareFile(path: string): Promise<boolean> {
+  const { rootOf } = await import('./roots')
+  const { handle, parts } = rootOf(path)
+  if (!(handle instanceof NativeFolder)) return false
+  await call(
+    () => Folders.share({ root: handle.root, path: join(handle.path, parts.join('/')) }),
+    path
+  )
+  return true
 }

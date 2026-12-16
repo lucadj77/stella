@@ -3,6 +3,7 @@ import type { MessageKey } from './en'
 export const de: Record<MessageKey, string> = {
   'app.reload': 'Neu laden',
   'app.loading': 'Wird geladen…',
+  'app.loadingCloud': 'Wird aus iCloud geladen: {done} von {total} Dateien…',
   'app.uiSize': 'Größe der Oberfläche',
   'app.uiSizeHint': 'Vergrößert Texte und Bedienelemente der gesamten App',
   'app.save': 'Speichern',
@@ -840,6 +841,11 @@ export const de: Record<MessageKey, string> = {
   'layers.title': 'Ebenen',
   'layers.empty': 'Keine Ebenen. Füge eine mit der Werkzeugleiste hinzu.',
   'layers.up': 'Nach vorn',
+  'layers.fromBaseWhy':
+    'Stammt aus der Basisvorlage: in einer abgeleiteten Vorlage lässt sie sich nicht verschieben, gruppieren oder löschen (nur ausblenden)',
+  'layers.groupWhy': 'Nur Ebenen in derselben Gruppe lassen sich gruppieren',
+  'layers.multi': 'Mehrere Ebenen',
+  'layers.multiHint': 'Jedes Tippen fügt die Ebene der Auswahl hinzu oder entfernt sie',
   'layers.down': 'Nach hinten',
   'layers.group': 'Gruppieren (⌘G)',
   'layers.ungroup': 'Gruppierung aufheben (⇧⌘G)',
@@ -849,6 +855,7 @@ export const de: Record<MessageKey, string> = {
   'layers.ungroupShort': 'Gruppierung aufheben',
   'layers.duplicateShort': 'Duplizieren',
   'layers.deleteShort': 'Löschen',
+  'layers.rename': 'Umbenennen',
   'layers.gridContent': 'Inhalt',
   'layers.gridRule': 'Regel {n}',
   'layers.lock': 'Sperren',
@@ -6913,9 +6920,9 @@ export const de: Record<MessageKey, string> = {
   'field.strokeRoundHint': 'Runde Linienenden und Ecken, wie bei Symbolen aus Linien',
   'sync.menu': 'StellaSync…',
   'sync.menuHint':
-    'Synchronisiert Projekte mit deinem Google Drive, um auf einem anderen Computer daran zu arbeiten',
+    'Synchronisiert Projekte mit deinem Google Drive, um auf einem anderen Gerät daran zu arbeiten',
   'sync.intro':
-    'Bewahre eine Kopie deiner Projekte in deinem Google Drive auf und arbeite auf einem anderen Computer daran. Stella sieht nur die Dateien, die sie selbst anlegt, in einem Ordner StellaSync; auf diesem Computer bleibt das Projekt, wo es ist.',
+    'Bewahre eine Kopie deiner Projekte in deinem Google Drive auf und arbeite auf einem anderen Gerät daran. Stella sieht nur die Dateien, die sie selbst anlegt, in einem Ordner StellaSync; auf diesem Gerät bleibt das Projekt, wo es ist.',
   'sync.unavailable': 'Diese Version von Stella kann sich nicht mit Google Drive verbinden.',
   'sync.connect': 'Google Drive verbinden',
   'sync.connecting': 'Schließe die Anmeldung im Browser ab…',
@@ -6926,13 +6933,13 @@ export const de: Record<MessageKey, string> = {
   'sync.disconnect': 'Trennen',
   'sync.disconnectConfirm.title': 'Google Drive trennen?',
   'sync.disconnectConfirm':
-    'Die Projekte bleiben auf Drive und auf diesem Computer, werden hier aber nicht mehr synchronisiert, bis du dich wieder verbindest.',
+    'Die Projekte bleiben auf Drive und auf diesem Gerät, werden hier aber nicht mehr synchronisiert, bis du dich wieder verbindest.',
   'sync.disconnectConfirm.ok': 'Trennen',
   'sync.project': 'Dieses Projekt',
   'sync.attach': 'Dieses Projekt synchronisieren',
   'sync.saveAndAttach': 'Speichern und dieses Projekt synchronisieren',
   'sync.attachHint':
-    'Legt eine Kopie im Ordner StellaSync auf Drive an. Auf diesem Computer bleibt das Projekt, wo es ist.',
+    'Legt eine Kopie im Ordner StellaSync auf Drive an. Auf diesem Gerät bleibt das Projekt, wo es ist.',
   'sync.synced': 'Mit StellaSync synchronisiert als „{name}“',
   'sync.lastSync': 'Letzte Synchronisierung: {when}',
   'sync.never': 'nie',
@@ -6941,7 +6948,7 @@ export const de: Record<MessageKey, string> = {
   'sync.detach': 'Synchronisierung beenden',
   'sync.detachConfirm.title': 'Synchronisierung dieses Projekts beenden?',
   'sync.detachConfirm':
-    'Dieser Computer synchronisiert es nicht mehr. Die Kopie „{name}“ auf Drive bleibt erhalten, mit ihren Sicherungen.',
+    'Dieses Gerät synchronisiert es nicht mehr. Die Kopie „{name}“ auf Drive bleibt erhalten, mit ihren Sicherungen.',
   'sync.detachConfirm.ok': 'Beenden',
   'sync.working': 'Synchronisiere… {done} von {total}',
   'sync.backingUp': 'Sicherung auf Drive…',
@@ -6950,9 +6957,9 @@ export const de: Record<MessageKey, string> = {
   'sync.upToDate': 'Alles ist aktuell.',
   'sync.backupMade': 'Sicherung erstellt: {name}.',
   'sync.conflicts':
-    'Hier und auf einem anderen Gerät geändert: Die Version dieses Computers bleibt, die andere wird daneben gespeichert:',
+    'Hier und auf einem anderen Gerät geändert: Die Version dieses Geräts bleibt, die andere wird daneben gespeichert:',
   'sync.errors': 'Nicht synchronisiert, Stella versucht es beim nächsten Mal erneut:',
-  'sync.when': 'Wann auf diesem Computer synchronisiert wird',
+  'sync.when': 'Wann auf diesem Gerät synchronisiert wird',
   'sync.onOpen': 'Beim Öffnen des Projekts',
   'sync.afterSave': 'Kurz nach dem Speichern',
   'sync.onClose': 'Beim Beenden von Stella',
@@ -6974,12 +6981,22 @@ export const de: Record<MessageKey, string> = {
   'sync.changeFolder': 'Ordner ändern…',
   'sync.driveProjects': 'Projekte auf Drive',
   'sync.driveProjectsHint':
-    'Ein mit StellaSync synchronisiertes Projekt von einem anderen Computer herunterladen',
+    'Ein mit StellaSync synchronisiertes Projekt von einem anderen Gerät herunterladen',
   'sync.driveProjectsIntro':
-    'Mit StellaSync synchronisierte Projekte von deinen anderen Computern. Ein heruntergeladenes Projekt ist ein neuer Ordner auf diesem Computer, der synchron bleibt.',
+    'Mit StellaSync synchronisierte Projekte von deinen anderen Geräten. Ein heruntergeladenes Projekt ist ein neuer Ordner auf diesem Gerät, der synchron bleibt.',
   'sync.driveProjectsNone':
-    'Noch keine Projekte auf Drive. Öffne auf dem anderen Computer ein Projekt und wähle StellaSync… › Dieses Projekt synchronisieren.',
+    'Noch keine Projekte auf Drive. Öffne auf dem anderen Gerät ein Projekt und wähle StellaSync… › Dieses Projekt synchronisieren.',
   'sync.download': 'Herunterladen',
+  'sync.copyChecking': '· prüfe, ob es schon hier ist…',
+  'sync.copy.same': 'Schon auf diesem Gerät, synchron',
+  'sync.copy.remote': 'Schon auf diesem Gerät: auf Drive gibt es eine neuere Version',
+  'sync.copy.local': 'Schon auf diesem Gerät: Änderungen hier sind noch nicht auf Drive',
+  'sync.copy.both': 'Schon auf diesem Gerät: hier und auf Drive geändert',
+  'sync.copy.unknown': 'Schon auf diesem Gerät (Vergleich mit Drive nicht möglich)',
+  'sync.openCopy': 'Öffnen',
+  'sync.downloadAgain': 'Weitere Kopie laden',
+  'sync.downloadAgainHint':
+    'Lädt das Projekt in einen neuen Ordner, getrennt von dem, den du schon hast',
   'sync.downloadTo': 'Es kommt in diesen Ordner:',
   'sync.insideCopy':
     'Dieser Ordner ist eine von StellaSync auf Google Drive verwaltete Kopie und kann hier nicht geöffnet werden: Öffne das ursprüngliche Projekt oder lade es mit Projekte auf Drive herunter.',

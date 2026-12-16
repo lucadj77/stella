@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { attachProject, freeName, listProjects, manifestForDownload, syncProject } from '../engine'
+import {
+  attachProject,
+  compareProject,
+  freeName,
+  listProjects,
+  manifestForDownload,
+  syncProject
+} from '../engine'
 import { backupDue, listBackups, makeBackup } from '../backups'
 import { conflictName, planSync } from '../plan'
 import { skipped } from '../types'
@@ -49,6 +56,20 @@ describe('StellaSync', () => {
     r = await syncProject(a, drive, (await a.readManifest())!)
     expect(r.removedLocal).toEqual(['images/logo.png'])
     expect(a.files.has('images/logo.png')).toBe(false)
+  })
+
+  it('confronta con Drive senza cambiare niente', async () => {
+    const { drive, a, b } = await twoComputers()
+    const state = async (x: MemLocal): Promise<string> =>
+      compareProject(x, drive, (await x.readManifest())!)
+    expect(await state(b)).toBe('same')
+    a.put('templates/carta.json', 'T2')
+    expect(await state(a)).toBe('local')
+    await syncProject(a, drive, (await a.readManifest())!)
+    expect(await state(b)).toBe('remote')
+    expect(b.get('templates/carta.json')).toBe('T1')
+    b.put('images/logo.png', 'PNG2')
+    expect(await state(b)).toBe('both')
   })
 
   it('senza cambiamenti non trasferisce nulla e non ricalcola le impronte', async () => {

@@ -45,7 +45,8 @@ export class DriveRemote implements Remote {
   private readonly f: typeof fetch
   private readonly sleep: (ms: number) => Promise<void>
   constructor(private readonly opts: DriveOptions) {
-    this.f = opts.fetch ?? fetch
+    // fetch va chiamato sulla finestra: Safari rifiuta fetch staccato da window
+    this.f = opts.fetch ?? ((input, init) => fetch(input, init))
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)))
   }
 

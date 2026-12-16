@@ -25,7 +25,10 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
         CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "mkdir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "authenticate", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "authenticate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "secretGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "secretSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise)
     ]
 
     private struct FolderError: Error {
@@ -377,6 +380,78 @@ public class FoldersPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegat
                 call.reject("cannot start authentication", "NotAllowedError")
             }
         }
+    }
+
+    // ——— Condividi (file esportati) ———
+
+    @objc func share(_ call: CAPPluginCall) {
+        let root = call.getString("root") ?? ""
+        let path = call.getString("path") ?? ""
+        let file: URL
+        do {
+            file = try url(root, path)
+        } catch {
+            call.reject("\(error)", "NotFoundError")
+            return
+        }
+        if !exists(file).exists {
+            call.reject(path, "NotFoundError")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else {
+                call.reject("no view", "UnknownError")
+                return
+            }
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            // su iPad il foglio è un riquadro che deve partire da un punto dello schermo
+            if let pop = sheet.popoverPresentationController {
+                pop.sourceView = vc.view
+                pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.midY, width: 1, height: 1)
+                pop.permittedArrowDirections = []
+            }
+            sheet.completionWithItemsHandler = { _, done, _, _ in call.resolve(["done": done]) }
+            vc.present(sheet, animated: true)
+        }
+    }
+
+    // ——— Segreti nel Portachiavi (token di Google per StellaSync) ———
+
+    private func secretQuery(_ key: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: "io.github.lucadj77.stella",
+         kSecAttrAccount as String: key]
+    }
+
+    @objc func secretGet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key") else { call.reject("key required", "TypeError"); return }
+        var q = secretQuery(key)
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess,
+           let data = out as? Data, let value = String(data: data, encoding: .utf8) {
+            call.resolve(["value": value])
+        } else {
+            call.resolve(["value": NSNull()])
+        }
+    }
+
+    @objc func secretSet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key") else { call.reject("key required", "TypeError"); return }
+        let q = secretQuery(key)
+        SecItemDelete(q as CFDictionary)
+        if let value = call.getString("value") {
+            var add = q
+            add[kSecValueData as String] = Data(value.utf8)
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            let status = SecItemAdd(add as CFDictionary, nil)
+            if status != errSecSuccess {
+                call.reject("keychain \(status)", "UnknownError")
+                return
+            }
+        }
+        call.resolve()
     }
 
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {

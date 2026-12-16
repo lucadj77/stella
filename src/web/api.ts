@@ -63,8 +63,9 @@ import { defaultTarget, importTtc } from '../main/import/ttc'
 import { defaultNandeckTarget, importNandeck, scanNandeck } from '../main/import/nandeck'
 import { defaultDextrousTarget, importDextrous, scanDextrous } from '../main/import/dextrous'
 import { readRealPath, realPathMatches, toRealPath, virtualRoot } from '../shared/realPath'
-import { addRoot, ensurePermission, hasPermission, pickFolder } from './fs/roots'
-import { isNativeApp } from './fs/native'
+import { APP_ROOT, addRoot, ensurePermission, hasPermission, pickFolder } from './fs/roots'
+import { createSyncApi } from './sync'
+import { downloadFromCloud, isNativeApp, shareFile } from './fs/native'
 import { inspectDropped } from '../main/project/launcher'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from '../main/project/projectZip'
 import { assetChanged, assetUrl, openAssets } from './assets'
@@ -79,6 +80,7 @@ import {
 } from './library'
 import {
   addRecent,
+  listDeviceProjects,
   hasThumbnail,
   listRecent,
   recentName,
@@ -98,6 +100,7 @@ let projectName = ''
 let dirty = false
 let cancelled = false
 const progressListeners = new Set<(p: ExportProgress) => void>()
+const loadListeners = new Set<(p: { done: number; total: number } | null) => void>()
 
 addEventListener('beforeunload', (e) => {
   if (dirty) e.preventDefault()
@@ -160,12 +163,14 @@ const desktopOnly = (): Promise<never> => Promise.reject(new MessageError(msg('w
 
 export const webApi: Api = {
   isWeb: true,
+  mobileApp: isNativeApp(),
+  sync: isNativeApp() ? createSyncApi(() => folder) : undefined,
   assetUrl,
   chooseProjectFolder: () => pickFolder('stella-project'),
   // nel browser le cartelle del progetto si gestiscono dal sistema: il menu non ha la voce
   relocateProject: async () => null,
   renameProjectFolder: async () => null,
-  recentProjects: () => listRecent(),
+  recentProjects: () => (isNativeApp() ? listDeviceProjects(APP_ROOT) : listRecent()),
   removeRecentProject: (f) => removeRecent(f),
   // l'esempio incluso nella build, copiato nello spazio del sito
   prepareExampleProject: (lang, kind) => prepareWebExample(lang, kind),
@@ -174,7 +179,8 @@ export const webApi: Api = {
     if (!f || (onlyIfMissing && (await hasThumbnail(f)))) return
     await saveThumbnail(f, template, context)
   },
-  defaultProjectsFolder: async () => '',
+  // nell'app per tablet e telefono: la cartella dell'app («Sul mio iPad › Stella»)
+  defaultProjectsFolder: async () => (isNativeApp() ? APP_ROOT : ''),
   // nel browser non c'è un percorso da copiare: il file dei dati si mette poi nella cartella
   chooseDataFile: async () => null,
   createProject: async (name, parent, data) => {
@@ -204,9 +210,18 @@ export const webApi: Api = {
     if (!(await ensurePermission(parent))) throw new MessageError(msg('web.permissionDenied'))
     return extractProjectZip(data, parent, name)
   },
+  onLoadProgress: (cb) => {
+    loadListeners.add(cb)
+    return () => loadListeners.delete(cb)
+  },
   loadProject: async (f) => {
     // il browser chiede il permesso sulla cartella a ogni sessione
     if (!(await ensurePermission(f))) throw new MessageError(msg('web.permissionDenied'))
+    // iCloud: prima si scaricano i file che non sono ancora sul dispositivo, con l'avanzamento
+    if (isNativeApp())
+      await downloadFromCloud(f, (p) => loadListeners.forEach((l) => l(p))).catch((e) =>
+        console.error(e)
+      )
     const project = await loadProject(f)
     await openAssets(f)
     folder = f
@@ -479,10 +494,13 @@ export const webApi: Api = {
  * scarica se il browser non sa mostrarlo (Word). Una cartella non fa nulla.
  */
 async function openExportedFile(path: string): Promise<string> {
-  // nell'app per tablet e telefono il file è già nella cartella del progetto, visibile nell'app
-  // File: aprirlo da qui (scheda nuova, scaricamento) non funziona nella vista web dell'app
-  if (isNativeApp()) return ''
   const name = basename(path)
+  // nell'app per tablet e telefono: il foglio «Condividi» del sistema (salva in File, AirDrop,
+  // stampa, Mail…); una cartella si vede già nell'app File
+  if (isNativeApp()) {
+    if (name.includes('.')) await shareFile(path).catch((e) => console.error(e))
+    return ''
+  }
   if (!name.includes('.')) return ''
   const type = browserViewable(path)
   // la scheda si apre subito, durante il clic: dopo un'attesa il browser la bloccherebbe

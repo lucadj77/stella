@@ -105,6 +105,8 @@ export default function ExportDialog({
   const [kind, setKindState] = useState<ExportKind>(() => {
     if (startProfile) return startProfile.kind
     const k = localStorage.getItem(KIND_KEY)
+    // Tabletop Simulator è solo per computer: sul tablet non c'è
+    if (k === 'tts' && window.api.mobileApp) return 'images'
     return k === 'pdf' || k === 'tts' || k === 'cut' ? k : 'images'
   })
   const setKind = (k: ExportKind): void => {
@@ -1534,7 +1536,7 @@ export default function ExportDialog({
     >
       <div className="export-dialog">
         <div className="export-goals" role="radiogroup" aria-label={t('export.goal')}>
-          {EXPORT_GOALS.map((g) => (
+          {EXPORT_GOALS.filter((g) => !(g === 'tts' && window.api.mobileApp)).map((g) => (
             <button
               key={g}
               type="button"

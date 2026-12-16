@@ -54,7 +54,16 @@ import {
   type SetGenerator
 } from '../../shared/model/generate'
 import { cardFingerprints, changedCards } from '../../shared/model/compare'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import type {
   DeletedItem,
   LoadedProject,
@@ -2587,6 +2596,25 @@ function App(): React.JSX.Element {
     setFileDirty(true)
   }
 
+  // app per tablet e telefono: quando va in secondo piano il sistema può chiuderla senza avviso,
+  // quindi si salva subito e, se richiesto, si sincronizza con StellaSync
+  const background = useRef({
+    dirty: anyDirty,
+    save: (): Promise<boolean> => Promise.resolve(true),
+    sync: stellaSync
+  })
+  useEffect(() => {
+    if (!window.api.mobileApp) return
+    const onHide = async (): Promise<void> => {
+      if (document.visibilityState !== 'hidden') return
+      const b = background.current
+      if (b.dirty && !(await b.save())) return
+      await b.sync?.background()
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
+
   /** Salva tutto; dice se è riuscito (falso anche se l'utente rinuncia o c'è un errore) */
   const saveAll = async (): Promise<boolean> => {
     if (!project || saving) return false
@@ -2712,6 +2740,9 @@ function App(): React.JSX.Element {
       setSaving(false)
     }
   }
+  useLayoutEffect(() => {
+    background.current = { dirty: anyDirty, save: saveAll, sync: stellaSync }
+  })
   // chiudendo la finestra (o uscendo dall'app) con modifiche non salvate: salva, scarta o resta
   const closeRequest = useRef<() => Promise<void>>(async () => undefined)
   const askingClose = useRef(false)
