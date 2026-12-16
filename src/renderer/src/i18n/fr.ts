@@ -1898,7 +1898,7 @@ export const fr: Record<MessageKey, string> = {
   'export.cmykHint':
     "Nécessite Ghostscript installé sur l'ordinateur (par exemple avec Homebrew : brew install ghostscript). Sans lui, le PDF reste en RVB et un avertissement l'indique.",
   'export.printed':
-    "Les pages du PDF ont été envoyées à la fenêtre d'impression du navigateur : si vous l'avez fermée sans enregistrer, exportez de nouveau.",
+    "Les pages du PDF ont été envoyées à la fenêtre d'impression : si vous l'avez fermée sans enregistrer, exportez de nouveau.",
   'export.cmykUnavailable':
     "Le PDF est resté en RVB : Ghostscript n'est pas installé, ou la conversion en CMJN a échoué.",
   'export.posterSplit': 'Répartir les composants plus grands que la page sur plusieurs pages',
@@ -2037,6 +2037,8 @@ export const fr: Record<MessageKey, string> = {
   'export.previewCopies': '{n} copies identiques',
   'export.previewEmpty': 'Rien à exporter avec ces options.',
   'export.close': 'Fermer',
+  'export.desktopOnly':
+    "Les exports (PDF à imprimer, imprimerie, traceur de découpe, images) se font avec Stella sur l'ordinateur : sur tablette ou téléphone le résultat ne serait pas assez précis. Avec StellaSync, vous retrouvez le même projet sur l'ordinateur.",
   'export.cancel': 'Arrêter',
   'export.preparing': 'Préparation…',
   'export.progress': '{done} sur {total}…',
@@ -6926,6 +6928,8 @@ export const fr: Record<MessageKey, string> = {
     "Gardez une copie de vos projets dans votre Google Drive et travaillez-y depuis un autre appareil. Stella ne voit que les fichiers qu'elle crée, dans un dossier StellaSync ; sur cet appareil le projet reste où il est.",
   'sync.unavailable': 'Cette version de Stella ne peut pas se connecter à Google Drive.',
   'sync.connect': 'Connecter Google Drive',
+  'sync.keychainNote':
+    "Sur Mac, Stella garde la connexion Google dans le Trousseau, sous « Stella Safe Storage ». À la première connexion, et parfois après une mise à jour de Stella, macOS demande le mot de passe de session du Mac pour l'autoriser : c'est normal. Saisissez le mot de passe du Mac et appuyez sur « Toujours autoriser ». Si vous appuyez sur « Refuser », Stella ne peut pas lire la connexion et il faudra reconnecter Google Drive.",
   'sync.connecting': 'Terminez la connexion dans votre navigateur…',
   'sync.browserOk': 'Stella est connectée à Google Drive. Vous pouvez fermer cette page.',
   'sync.browserFail': "La connexion n'a pas abouti. Revenez à Stella et réessayez.",

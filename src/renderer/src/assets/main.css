@@ -16967,6 +16967,10 @@ button.home-next-item {
 .sync-dialog p {
   margin: 0;
 }
+.sync-keychain {
+  flex-basis: 100%;
+  margin: 0;
+}
 .sync-copy {
   display: block;
 }

@@ -1869,7 +1869,7 @@ export const it: Record<MessageKey, string> = {
   'export.cmykHint':
     'Serve Ghostscript installato sul computer (per esempio con Homebrew: brew install ghostscript). Senza, il PDF resta in RGB e un avviso lo segnala.',
   'export.printed':
-    "Le pagine del PDF sono andate alla finestra di stampa del browser: se l'hai chiusa senza salvare, esporta di nuovo.",
+    "Le pagine del PDF sono andate alla finestra di stampa: se l'hai chiusa senza salvare, esporta di nuovo.",
   'export.cmykUnavailable':
     'Il PDF è rimasto in RGB: Ghostscript non è installato, o la conversione in CMYK non è riuscita.',
   'export.posterSplit': 'Dividi su più pagine i componenti più grandi della pagina',
@@ -2006,6 +2006,8 @@ export const it: Record<MessageKey, string> = {
   'export.previewCopies': '{n} copie uguali',
   'export.previewEmpty': 'Niente da esportare con queste opzioni.',
   'export.close': 'Chiudi',
+  'export.desktopOnly':
+    'Le esportazioni (PDF per la stampa, tipografia, plotter da taglio, immagini) si fanno con Stella sul computer: sul tablet e sul telefono il risultato non sarebbe abbastanza preciso. Con StellaSync trovi lo stesso progetto anche sul computer.',
   'export.cancel': 'Interrompi',
   'export.preparing': 'Preparazione…',
   'export.progress': '{done} di {total}…',
@@ -6827,6 +6829,8 @@ export const it: Record<MessageKey, string> = {
     "Tieni una copia dei progetti nel tuo Google Drive e lavoraci da un altro dispositivo. Stella vede solo i file che crea lei, in una cartella StellaSync; su questo dispositivo il progetto resta dov'è.",
   'sync.unavailable': 'Questa versione di Stella non può collegarsi a Google Drive.',
   'sync.connect': 'Collega Google Drive',
+  'sync.keychainNote':
+    "Sul Mac Stella tiene l'accesso a Google nel Portachiavi, alla voce «Stella Safe Storage». Al primo collegamento, e a volte dopo un aggiornamento di Stella, macOS chiede la password di login del Mac per lasciarglielo usare: è normale. Inserisci la password del Mac e premi «Sempre». Se premi «Rifiuta», Stella non può leggere l'accesso e dovrai ricollegare Google Drive.",
   'sync.connecting': "Completa l'accesso nel browser…",
   'sync.browserOk': 'Stella è collegata a Google Drive. Puoi chiudere questa pagina.',
   'sync.browserFail': "L'accesso non è riuscito. Torna in Stella e riprova.",

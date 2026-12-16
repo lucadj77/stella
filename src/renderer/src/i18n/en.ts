@@ -1840,7 +1840,7 @@ export const en = {
   'export.cmykHint':
     'Needs Ghostscript installed on the computer (for example with Homebrew: brew install ghostscript). Without it the PDF stays RGB and a warning says so.',
   'export.printed':
-    'The PDF pages went to the browser print window: if you closed it without saving, export again.',
+    'The PDF pages went to the print window: if you closed it without saving, export again.',
   'export.cmykUnavailable':
     'The PDF stayed in RGB: Ghostscript is not installed, or the CMYK conversion failed.',
   'export.posterSplit': 'Split components larger than the page over several pages',
@@ -1975,6 +1975,8 @@ export const en = {
   'export.previewCopies': '{n} identical copies',
   'export.previewEmpty': 'Nothing to export with these options.',
   'export.close': 'Close',
+  'export.desktopOnly':
+    'Exports (PDF for printing, print shop, cutting plotter, images) are made with Stella on the computer: on a tablet or phone the result would not be precise enough. With StellaSync you find the same project on the computer too.',
   'export.cancel': 'Stop',
   'export.preparing': 'Preparing…',
   'export.progress': '{done} of {total}…',
@@ -6748,6 +6750,8 @@ export const en = {
     'Keep a copy of your projects in your Google Drive and work on them from another device. Stella only sees the files it creates, in a StellaSync folder; on this device the project stays where it is.',
   'sync.unavailable': 'This version of Stella cannot connect to Google Drive.',
   'sync.connect': 'Connect Google Drive',
+  'sync.keychainNote':
+    'On a Mac, Stella keeps the Google sign-in in the Keychain, under “Stella Safe Storage”. The first time you connect, and sometimes after a Stella update, macOS asks for your Mac login password to let Stella use it: this is normal. Enter your Mac password and press “Always Allow”. If you press “Deny”, Stella cannot read the sign-in and you will have to connect Google Drive again.',
   'sync.connecting': 'Finish signing in in your browser…',
   'sync.browserOk': 'Stella is connected to Google Drive. You can close this page.',
   'sync.browserFail': 'Sign-in did not complete. Go back to Stella and try again.',
