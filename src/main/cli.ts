@@ -42,6 +42,9 @@ import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
 import { loadProject } from './project/load'
 import { createProject } from './project/create'
+import { createFromLibrary } from './project/exampleLibrary'
+import { LIBRARY_EXAMPLES } from '../shared/exampleLibrary'
+import { en as enMessages } from '../renderer/src/i18n/en'
 import { saveData } from './project/save'
 import { inspectDataFile } from './project/inspect'
 import { checkDataFile } from '../shared/model/dataCheck'
@@ -113,7 +116,11 @@ Commands:
                                        Draw cards as PNG files (default folder: export/stella-render)
   export <project> --profile NAME [--lang L|all]
                                        Run a named export profile saved in the project
-  new <name> <parent folder>           Create an empty project
+  new <name> <parent folder> [--example ID [--lang en|it]]
+                                       Create an empty project, or a copy of an example of the
+                                       library (see examples) with English (en, the default) or
+                                       Italian (it) as the main language
+  examples                             The examples of the library, for new --example
   stats <project> <set> [--column C]  How many cards have each value of every field (or one),
                                        with sum, average, median, mode, min, max and standard
                                        deviation of numbers; empty cells count with the
@@ -794,9 +801,29 @@ async function exportProfile(p: Parsed): Promise<number> {
 
 async function create(p: Parsed): Promise<number> {
   const [name, parent] = p.positional
-  if (!name || !parent) throw new CliError('usage: stella new <name> <parent folder>')
-  const folder = await createProject(name, resolve(parent))
+  if (!name || !parent)
+    throw new CliError('usage: stella new <name> <parent folder> [--example ID [--lang en|it]]')
+  const example = typeof p.flags.example === 'string' ? p.flags.example : undefined
+  if (p.flags.example === true) throw new CliError('--example needs the name of an example')
+  const folder = example
+    ? await createFromLibrary(
+        example,
+        typeof p.flags.lang === 'string' ? p.flags.lang : 'en',
+        name,
+        resolve(parent)
+      )
+    : await createProject(name, resolve(parent))
   print(`Created ${folder}`)
+  return 0
+}
+
+/** Gli esempi della libreria, da creare con `stella new --example` */
+async function examples(): Promise<number> {
+  const en = enMessages as Record<string, string>
+  for (const e of LIBRARY_EXAMPLES)
+    print(
+      `${e.id}\t${en[`library.${e.id}.title`] ?? e.id} (${e.kinds.join(', ')}): ${en[`library.${e.id}.text`] ?? ''}`
+    )
   return 0
 }
 
@@ -1172,6 +1199,7 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   render,
   export: exportProfile,
   new: create,
+  examples,
   notes,
   playtests,
   docs,
@@ -1212,7 +1240,9 @@ export async function runCli(args: string[]): Promise<number> {
 function visibleLayers(layers: Layer[]): Layer[] {
   return layers.flatMap((l) => {
     if (!l.visible) return []
-    const inner = innerLayers(l)
+    // una griglia legata ai valori della carta ha il contenuto di ogni casella in `cells`, con i
+    // campi già sostituiti; i suoi `groups` sono il modello, con {campi} ancora da leggere
+    const inner = l.type === 'grid' && l.cells ? l.cells : innerLayers(l)
     return inner ? [l, ...visibleLayers(inner)] : [l]
   })
 }

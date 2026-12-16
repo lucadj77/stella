@@ -180,7 +180,7 @@ The first time, when there are no recent projects yet, the screen welcomes you w
 
 ![The start screen with a recent project](img/ingresso.png)
 
-- **New project…** creates an empty folder with the structure of a project.
+- **New project…** creates a project. **Blank** makes an empty folder with the structure of a project. **From an example** copies a small ready-made project, chosen from the tiles, into the new folder: for now the **Poker deck**, 52 cards and 2 jokers drawn by a single template with variants, a grid for the suits and a saved generation. Each example has English and Italian texts: with the interface in Italian the copy has Italian as its main language and English as its translation, otherwise the other way round. The note **How it's made** (in Italian **Come è fatto**) opens next to the project and explains how it is made, step by step, with links to the guide and the videos.
 - **Open project…** opens a folder that contains `stella.json`. Projects created when the app was called Naibi (`naibi.json`) or GameCreator (`gamecreator.json`) open too. It is quicker to drag the project folder onto the screen: it opens at once. Drag the folder of a Tabletop Creator or Card Creator project and Stella offers to import it.
 - **Import…** opens the choice of what to import: a **Stella project** as ZIP ([chapter 3.1](#31-managing-the-project)), a **Tabletop Creator** or **Card Creator** project ([chapter 15](#15-importing-from-tabletop-creator)), a **nanDECK** game ([chapter 15](#importing-from-nandeck)) or a **Dextrous** project, downloaded in pieces from the web app ([chapter 15](#importing-from-dextrous)).
 - **Open the example project** lets you choose between the two versions of **Marvels**, the game of the videos, a small game about cabinets of curiosities. **Marvels, simple** is included in Stella: 10 specimens, 3 patrons, the board, the tokens, a die and the rules. **Marvels, complete** is the whole game, with every component, the tables and the rules: it is downloaded from the Stella site the first time (about 12 MB) and needs a connection. Both are copied into Documents/Stella (Marvels simple, Marvels), where they can be changed freely; after that the copy is opened. In the web version the copy lives in the storage the browser keeps for the site: you change and save it without choosing a folder, but it stays in that browser only. The projects in the pictures of this guide are smaller and only show the features.
@@ -274,7 +274,6 @@ Drag the notes panel's left edge to widen it. The button next to the title detac
 Changes stay in memory until you save. The **Save** button reads **Saved** when there is nothing to write (on a phone it shows up only when there is something to save).
 
 **Commands that open on request.** Some groups of less used commands sit closed behind a button: **Guides** in the bottom bar of the template editor (bleed, safe area, grid, snapping), **›** next to the editor tools (Grid, Value and Snap), **Other items** at the bottom of the project menu, **Unused templates** in the Components home, **Rules and bots…** in Prepare the table. A click opens them, and they stay open, also the next times you start Stella, until you close them with the same button. What the project already uses stays in sight even with the button closed (for example Grid, if the template already has a grid), and **Search a function** finds everything. If you installed Stella before version 1.18 you find them open, as before.
-
 
 **Search a function**, in the top bar (⌘K / Ctrl+K), finds a function when you write what you want to do: “add image”, “new template”, “print”. The list shows the functions of the app (lightning icon), the chapters of this guide (book icon) and the video tutorials (red play icon); the arrows choose, Enter opens, Esc closes. A chapter of the guide opens in the **Help** window, with **Open in the guide** for the full page. The search ignores capitals and accents and tolerates plurals and small typos. A function that cannot be used at that moment stays in the list, greyed out, and says when it becomes available (for example “Available after a first export”); where it helps, Enter opens the window to start from.
 
@@ -712,16 +711,16 @@ The shapes `circle`, `square`, `rounded`, `hexagon` and `diamond` are always ava
 
 ### 6.3 Fields, variables and icons
 
-| Write                            | You get                                                                    |
-| -------------------------------- | -------------------------------------------------------------------------- |
-| `{strength}`                     | the value of the component's `strength` field                              |
-| `{sword}`                        | the `sword` variable: an icon, a text, a color or a value                  |
-| `{sword*3}` · `{sword*strength}` | the icon repeated three times, or as many times as the field says          |
-| `{draw:2}` · `{trade:give=3:get=1}` | a text variable with parameters (section 7.1)                           |
-| `{wood}`                         | an image from `assets/` with that name, as tall as the line                |
-| `{sword tint=red size=150%}`     | the icon with attributes for this use only                                 |
-| `{sword stroke=white/0.3}`       | the icon with a white 0.3 mm outline (`white/8%`: in % of the icon height) |
-| `\{`, `\*`, `\[`                 | the literal character                                                      |
+| Write                               | You get                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------- |
+| `{strength}`                        | the value of the component's `strength` field                              |
+| `{sword}`                           | the `sword` variable: an icon, a text, a color or a value                  |
+| `{sword*3}` · `{sword*strength}`    | the icon repeated three times, or as many times as the field says          |
+| `{draw:2}` · `{trade:give=3:get=1}` | a text variable with parameters (section 7.1)                              |
+| `{wood}`                            | an image from `assets/` with that name, as tall as the line                |
+| `{sword tint=red size=150%}`        | the icon with attributes for this use only                                 |
+| `{sword stroke=white/0.3}`          | the icon with a white 0.3 mm outline (`white/8%`: in % of the icon height) |
+| `\{`, `\*`, `\[`                    | the literal character                                                      |
 
 Stella knows some values by itself, the **system variables**, written like fields, also in formulas: `{project.name}` (the game), `{project.author}` and `{project.version}` (from **Project info…**), `{set.name}`, `{template.name}`, `{card.number}` (the component's row in the set), `{set.rows}`, `{set.cards}` (components with copies), `{card.copies}`, `{card.copy}` (the printed copy, for example to write `{card.copy}/{card.copies}`), `{card.side}` (`front` or `back`) and `{date}`. A footer like `{set.name} {card.number}/{set.rows}` numbers the components by itself. The names start with `card.` for tokens, tiles and the other components too.
 

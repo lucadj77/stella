@@ -180,7 +180,7 @@ La prima volta, quando non ci sono ancora progetti recenti, la schermata dà il 
 
 ![La schermata di ingresso con un progetto recente](img/ingresso.png)
 
-- **Nuovo progetto…** crea una cartella vuota con la struttura di un progetto.
+- **Nuovo progetto…** crea un progetto. **Vuoto** fa una cartella vuota con la struttura di un progetto. **Da un esempio** copia nella nuova cartella un piccolo progetto pronto, scelto fra i riquadri: per ora il **Mazzo da poker**, 52 carte e 2 jolly disegnati da un solo template con varianti, una griglia per i semi e una generazione salvata. Ogni esempio ha i testi in inglese e in italiano: con l'interfaccia in italiano la copia ha l'italiano come lingua principale e l'inglese come traduzione, altrimenti il contrario. Accanto al progetto si apre la nota **Come è fatto** (in inglese **How it's made**), che spiega passo per passo come è fatto, con i link alla guida e ai video.
 - **Apri progetto…** apre una cartella che contiene `stella.json`. Si aprono anche i progetti creati quando l'app si chiamava Naibi (`naibi.json`) o GameCreator (`gamecreator.json`). Si fa prima trascinando la cartella del progetto nella schermata: si apre subito. Trascinando la cartella di un progetto Tabletop Creator o Card Creator, Stella propone di importarlo.
 - **Importa…** apre la scelta di cosa importare: un **progetto Stella** in ZIP ([capitolo 3.1](#31-gestire-il-progetto)), un progetto di **Tabletop Creator** o **Card Creator** ([capitolo 15](#15-importare-da-tabletop-creator)), un gioco **nanDECK** ([capitolo 15](#importare-da-nandeck)) o un progetto **Dextrous**, scaricato a pezzi dall'app web ([capitolo 15](#importare-da-dextrous)).
 - **Apri il progetto di esempio** fa scegliere fra le due versioni di **Meraviglie**, il gioco dei video, un piccolo gioco sulle camere delle meraviglie. **Meraviglie semplice** è incluso in Stella: 10 reperti, 3 mecenati, il tabellone, i gettoni, un dado e il regolamento. **Meraviglie completo** è il gioco intero, con tutti i componenti, i tavoli e il regolamento: si scarica dal sito di Stella la prima volta (circa 12 MB) e serve la connessione. Tutti e due si copiano in Documenti/Stella (Meraviglie semplice, Meraviglie), dove si modificano liberamente; le volte dopo si apre quella copia. Nella versione web la copia sta nello spazio che il browser riserva al sito: si modifica e si salva senza scegliere una cartella, ma resta solo in quel browser. I progetti usati nelle immagini di questa guida sono più piccoli e servono solo a mostrare le funzioni.
@@ -274,7 +274,6 @@ Il pannello delle note si allarga trascinandone il bordo sinistro. Il pulsante a
 Le modifiche restano in memoria finché non si salva. Il pulsante **Salva** diventa **Salvato** quando non c'è nulla da scrivere (sul telefono compare solo quando c'è da salvare).
 
 **Comandi che si aprono a richiesta.** Alcuni gruppi di comandi meno usati stanno chiusi in un tasto: **Guide** nella barra in basso dell'editor del template (abbondanza, area sicura, griglia, aggancio), **›** accanto agli strumenti dell'editor (Griglia, Valore e Snap), **Altre voci** in fondo al menu del progetto, **Template non usati** nella casa dei Componenti, **Regole e bot…** in Prepara il tavolo. Un clic li apre, e restano aperti, anche alle aperture successive di Stella, finché non li richiudi con lo stesso tasto. Ciò che il progetto usa già resta in vista anche a tasto chiuso (per esempio Griglia, se il template ha già una griglia), e **Cerca una funzione** trova tutto. Chi ha installato Stella prima della versione 1.18 li trova aperti, come prima.
-
 
 **Cerca una funzione**, nella barra in alto (⌘K / Ctrl+K), trova una funzione scrivendo che cosa vuoi fare: «aggiungere immagine», «nuovo template», «stampare». Nell'elenco compaiono le funzioni dell'app (icona con il fulmine), i capitoli di questa guida (icona con il libro) e i video tutorial (icona rossa con il play); le frecce scelgono, Invio apre, Esc chiude. Un capitolo della guida si apre nella finestra **Aiuto**, con **Apri nella guida** per la pagina completa. La ricerca non bada a maiuscole e accenti e tollera plurali e piccoli refusi. Una funzione che in quel momento non si può usare resta in elenco in grigio e dice quando torna disponibile (per esempio «Disponibile dopo una prima esportazione»); dove serve, Invio apre la finestra da cui partire.
 
@@ -712,16 +711,16 @@ Le forme `circle`, `square`, `rounded`, `hexagon` e `diamond` sono sempre dispon
 
 ### 6.3 Campi, variabili e icone
 
-| Scrivi                        | Ottieni                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------- |
-| `{forza}`                     | il valore del campo `forza` del componente                                          |
-| `{spada}`                     | la variabile `spada`: un'icona, un testo, un colore o un valore                     |
-| `{spada*3}` · `{spada*forza}` | l'icona ripetuta tre volte, o tante volte quanto vale il campo                      |
-| `{legno}`                     | un'immagine di `assets/` con quel nome, alta quanto la riga                         |
-| `{spada tint=red size=150%}`  | l'icona con attributi validi solo per questo uso                                    |
-| `{spada stroke=white/0.3}`    | l'icona con un contorno bianco di 0,3 mm (`white/8%`: in % dell'altezza dell'icona) |
-| `{pesca:2}` · `{scambia:dai=3:ricevi=1}` | una variabile di testo con parametri (sezione 7.1)                       |
-| `\{`, `\*`, `\[`              | il carattere letterale                                                              |
+| Scrivi                                   | Ottieni                                                                             |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| `{forza}`                                | il valore del campo `forza` del componente                                          |
+| `{spada}`                                | la variabile `spada`: un'icona, un testo, un colore o un valore                     |
+| `{spada*3}` · `{spada*forza}`            | l'icona ripetuta tre volte, o tante volte quanto vale il campo                      |
+| `{legno}`                                | un'immagine di `assets/` con quel nome, alta quanto la riga                         |
+| `{spada tint=red size=150%}`             | l'icona con attributi validi solo per questo uso                                    |
+| `{spada stroke=white/0.3}`               | l'icona con un contorno bianco di 0,3 mm (`white/8%`: in % dell'altezza dell'icona) |
+| `{pesca:2}` · `{scambia:dai=3:ricevi=1}` | una variabile di testo con parametri (sezione 7.1)                                  |
+| `\{`, `\*`, `\[`                         | il carattere letterale                                                              |
 
 Stella conosce da sé alcuni valori, le **variabili di sistema**, che si scrivono come i campi, anche nelle formule: `{project.name}` (il gioco), `{project.author}` e `{project.version}` (da **Informazioni progetto…**), `{set.name}`, `{template.name}`, `{card.number}` (la riga del componente nel set), `{set.rows}`, `{set.cards}` (i componenti con le copie), `{card.copies}`, `{card.copy}` (la copia stampata, per scrivere per esempio `{card.copy}/{card.copies}`), `{card.side}` (`front` o `back`) e `{date}`. Un piè di pagina come `{set.name} {card.number}/{set.rows}` numera i componenti da solo. I nomi cominciano con `card.` anche per segnalini, tessere e gli altri componenti.
 

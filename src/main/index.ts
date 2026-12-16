@@ -61,6 +61,7 @@ import {
 } from './updater'
 import { countUsage, setUsage, usageStatus } from './usage'
 import { createProject } from './project/create'
+import { createFromLibrary } from './project/exampleLibrary'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openTunnel, type Tunnel } from './table/tunnel'
@@ -518,6 +519,11 @@ function registerIpc(): void {
     'project:create',
     (_, name: string, parent: string, data?: 'xlsx' | 'ods', existing?: string) =>
       createProject(name, parent, data, existing)
+  )
+  ipcMain.handle(
+    'project:create-from-example',
+    (_, id: string, lang: string, name: string, parent: string) =>
+      createFromLibrary(id, lang, name, parent)
   )
   ipcMain.handle('project:choose-data-file', async () => {
     const result = await dialog.showOpenDialog({

@@ -1,0 +1,202 @@
+{
+  "icons/hearts.svg": {
+    "kind": "icon",
+    "source": "game-icons.net",
+    "id": "skoll/hearts",
+    "title": "hearts",
+    "author": "Skoll",
+    "license": "CC-BY-3.0",
+    "url": "https://game-icons.net/1x1/skoll/hearts.html",
+    "imported": "2026-12-16"
+  },
+  "icons/diamonds.svg": {
+    "kind": "icon",
+    "source": "game-icons.net",
+    "id": "skoll/diamonds",
+    "title": "diamonds",
+    "author": "Skoll",
+    "license": "CC-BY-3.0",
+    "url": "https://game-icons.net/1x1/skoll/diamonds.html",
+    "imported": "2026-12-16"
+  },
+  "icons/clubs.svg": {
+    "kind": "icon",
+    "source": "game-icons.net",
+    "id": "skoll/clubs",
+    "title": "clubs",
+    "author": "Skoll",
+    "license": "CC-BY-3.0",
+    "url": "https://game-icons.net/1x1/skoll/clubs.html",
+    "imported": "2026-12-16"
+  },
+  "icons/spades.svg": {
+    "kind": "icon",
+    "source": "game-icons.net",
+    "id": "skoll/spades",
+    "title": "spades",
+    "author": "Skoll",
+    "license": "CC-BY-3.0",
+    "url": "https://game-icons.net/1x1/skoll/spades.html",
+    "imported": "2026-12-16"
+  },
+  "icons/joker.svg": {
+    "kind": "icon",
+    "source": "game-icons.net",
+    "id": "delapouite/jester-hat",
+    "title": "jester-hat",
+    "author": "Delapouite",
+    "license": "CC-BY-3.0",
+    "url": "https://game-icons.net/1x1/delapouite/jester-hat.html",
+    "imported": "2026-12-16"
+  },
+  "icons/crown.svg": {
+    "kind": "icon",
+    "source": "game-icons.net",
+    "id": "lorc/crown",
+    "title": "crown",
+    "author": "Lorc",
+    "license": "CC-BY-3.0",
+    "url": "https://game-icons.net/1x1/lorc/crown.html",
+    "imported": "2026-12-16"
+  },
+  "courts/jack-clubs.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_jack_of_clubs.svg",
+    "title": "English pattern jack of clubs (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_clubs.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/jack-diamonds.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_jack_of_diamonds.svg",
+    "title": "English pattern jack of diamonds (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_diamonds.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/jack-hearts.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_jack_of_hearts.svg",
+    "title": "English pattern jack of hearts (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_hearts.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/jack-spades.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_jack_of_spades.svg",
+    "title": "English pattern jack of spades (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_jack_of_spades.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/king-clubs.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_king_of_clubs.svg",
+    "title": "English pattern king of clubs (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_clubs.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/king-diamonds.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_king_of_diamonds.svg",
+    "title": "English pattern king of diamonds (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_diamonds.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/king-hearts.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_king_of_hearts.svg",
+    "title": "English pattern king of hearts (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_hearts.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/king-spades.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_king_of_spades.svg",
+    "title": "English pattern king of spades (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_king_of_spades.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/queen-clubs.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_queen_of_clubs.svg",
+    "title": "English pattern queen of clubs (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_queen_of_clubs.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/queen-diamonds.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_queen_of_diamonds.svg",
+    "title": "English pattern queen of diamonds (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_queen_of_diamonds.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/queen-hearts.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_queen_of_hearts.svg",
+    "title": "English pattern queen of hearts (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_queen_of_hearts.svg",
+    "imported": "2026-12-16"
+  },
+  "courts/queen-spades.svg": {
+    "kind": "image",
+    "source": "Wikimedia Commons",
+    "id": "English_pattern_queen_of_spades.svg",
+    "title": "English pattern queen of spades (picture only)",
+    "author": "Dmitry Fomin",
+    "license": "CC0-1.0",
+    "url": "https://commons.wikimedia.org/wiki/File:English_pattern_queen_of_spades.svg",
+    "imported": "2026-12-16"
+  },
+  "fonts/playfair-display-latin-400-normal.woff2": {
+    "kind": "font",
+    "source": "Google Fonts",
+    "id": "Playfair Display",
+    "title": "Playfair Display",
+    "author": "Claus Eggers Sørensen",
+    "license": "OFL-1.1",
+    "url": "https://fonts.google.com/specimen/Playfair+Display",
+    "imported": "2026-12-16"
+  },
+  "fonts/playfair-display-latin-700-normal.woff2": {
+    "kind": "font",
+    "source": "Google Fonts",
+    "id": "Playfair Display",
+    "title": "Playfair Display",
+    "author": "Claus Eggers Sørensen",
+    "license": "OFL-1.1",
+    "url": "https://fonts.google.com/specimen/Playfair+Display",
+    "imported": "2026-12-16"
+  }
+}

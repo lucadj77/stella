@@ -1,0 +1,17 @@
+{
+ "extends": "card",
+ "variant": true,
+ "variantOrder": 2,
+ "changes": {
+  "template": {},
+  "layers": {
+   "pips": {
+    "visible": false
+   },
+   "court": {
+    "visible": true
+   }
+  },
+  "added": []
+ }
+}

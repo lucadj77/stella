@@ -1,0 +1,29 @@
+{
+ "extends": "card",
+ "variant": true,
+ "variantOrder": 3,
+ "changes": {
+  "template": {},
+  "layers": {
+   "pips": {
+    "visible": false
+   },
+   "joker": {
+    "visible": true
+   },
+   "index": {
+    "visible": false
+   },
+   "index 2": {
+    "visible": false
+   },
+   "index pip": {
+    "visible": false
+   },
+   "index pip 2": {
+    "visible": false
+   }
+  },
+  "added": []
+ }
+}

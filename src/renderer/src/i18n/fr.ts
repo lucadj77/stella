@@ -3825,6 +3825,15 @@ export const fr: Record<MessageKey, string> = {
   'newProject.existingNote':
     "Stella travaille sur une copie du fichier, dans le dossier de données du projet : l'original ne change pas. Les feuilles sont liées aux sets avec Nouveau set. Lisez d'abord « Utiliser un fichier Excel que vous avez déjà » dans le guide.",
   'newProject.notEmpty': "Le dossier {folder} existe déjà et n'est pas vide.",
+  'newProject.blank': 'Vide',
+  'newProject.blankHint': 'Un projet vide, pour partir de zéro',
+  'newProject.fromExample': "À partir d'un exemple",
+  'newProject.fromExampleHint':
+    'Un petit projet prêt à modifier, avec une note qui explique comment il est fait',
+  'library.unknown': "Il n'y a pas d'exemple appelé {id}.",
+  'library.poker-deck.title': 'Jeu de poker',
+  'library.poker-deck.text':
+    "52 cartes et 2 jokers à partir d'un seul modèle : variantes, une grille pour les enseignes, une génération enregistrée.",
   'update.available': 'Stella {version} est disponible.',
   'update.whatsNew': 'Nouveautés',
   'update.download': 'Télécharger',
@@ -7008,10 +7017,10 @@ export const fr: Record<MessageKey, string> = {
   'sync.home.synced': 'StellaSync : synchronisé {when}',
   'sync.home.off': 'StellaSync : non synchronisé',
   'sync.home.reloaded': 'Mis à jour avec les modifications venues de Drive.',
-  'home.kindFilter': "Afficher un seul type",
-  'home.kindAll': "Tous",
-  'home.outOfFilter': "Hors du filtre ({n})",
-  'home.clearFilter': "Retirer le filtre",
-  'home.outMore': "{n} de plus",
-  'home.kindDice': "Dés"
+  'home.kindFilter': 'Afficher un seul type',
+  'home.kindAll': 'Tous',
+  'home.outOfFilter': 'Hors du filtre ({n})',
+  'home.clearFilter': 'Retirer le filtre',
+  'home.outMore': '{n} de plus',
+  'home.kindDice': 'Dés'
 }

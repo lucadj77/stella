@@ -33,6 +33,7 @@ import { readAssetFiles, writeAssetFiles } from '../main/project/packageFiles'
 import { readBackupVersion, readPrinted, savePrinted } from '../main/project/versions'
 import { fetchGoogleSheet } from '../main/project/googleSheets'
 import { createProject } from '../main/project/create'
+import { createWebLibraryProject } from './exampleLibrary'
 import { saveData } from '../main/project/save'
 import { inspectDataFile } from '../main/project/inspect'
 import { saveExportProfiles } from '../main/project/exportProfiles'
@@ -187,6 +188,11 @@ export const webApi: Api = {
     if (!parent) throw new MessageError(msg('web.chooseParent'))
     if (!(await ensurePermission(parent))) throw new MessageError(msg('web.permissionDenied'))
     return createProject(name, parent, data)
+  },
+  createFromExample: async (id, lang, name, parent) => {
+    if (!parent) throw new MessageError(msg('web.chooseParent'))
+    if (!(await ensurePermission(parent))) throw new MessageError(msg('web.permissionDenied'))
+    return createWebLibraryProject(id, lang, name, parent)
   },
   // una cartella trascinata diventa una delle cartelle concesse, come se fosse stata scelta;
   // un file non dice in che cartella sta

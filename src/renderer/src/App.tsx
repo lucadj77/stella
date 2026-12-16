@@ -862,7 +862,8 @@ function App(): React.JSX.Element {
   })
 
   const load = useCallback(
-    async (folder: string) => {
+    // note: una nota da aprire accanto al progetto (la nota di un esempio della libreria)
+    async (folder: string, note?: string) => {
       setLoading(true)
       setError(null)
       setRescueFolder(null)
@@ -892,6 +893,7 @@ function App(): React.JSX.Element {
               ? s
               : { kind: 'set', index: 0 }
         )
+        if (note && loaded.notes.some((n) => n.name === note)) setOpenNote(note)
         updateThumbnail(loaded, true).catch((e) => console.error(e))
         void offerRecovery.current(loaded)
       } catch (e) {

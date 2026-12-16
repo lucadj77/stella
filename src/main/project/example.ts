@@ -21,7 +21,7 @@ function bundledExample(lang: string): string {
 }
 
 /** Copia ricorsiva file per file: funziona anche da dentro app.asar */
-async function copyTree(from: string, to: string): Promise<void> {
+export async function copyTree(from: string, to: string): Promise<void> {
   await mkdir(to, { recursive: true })
   for (const entry of await readdir(from, { withFileTypes: true })) {
     const src = join(from, entry.name)

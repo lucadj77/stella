@@ -11,6 +11,8 @@ import { messageFromError, type Message } from '../../../shared/messages'
 import { Dialog } from '../editor/dialogs'
 import { askConfirm, showNotice } from './confirm'
 import { useI18n } from '../i18n/context'
+import { LIBRARY_EXAMPLES, libraryNote } from '../../../shared/exampleLibrary'
+import Segmented from './Segmented'
 import type { MessageKey } from '../i18n/en'
 import appIcon from '../assets/app-icon.png'
 import predigaramaLogo from '../assets/predigarama-logo.png'
@@ -44,7 +46,8 @@ export default function StartScreen({
   loading: boolean
   /** Dimensione dell'interfaccia, tema e lingua */
   settings: React.ReactNode
-  onOpen(folder: string): void
+  /** Apre il progetto; `note` è la nota da aprire accanto (quella di un esempio della libreria) */
+  onOpen(folder: string, note?: string): void
   /** Sceglie una cartella di progetto e la apre */
   onChoose(): void
   /** Importa un progetto Tabletop Creator; con source la cartella è già scelta */
@@ -338,9 +341,9 @@ export default function StartScreen({
       )}
       {creating && (
         <NewProjectDialog
-          onCreate={(folder) => {
+          onCreate={(folder, note) => {
             setCreating(false)
-            onOpen(folder)
+            onOpen(folder, note)
           }}
           onClose={() => setCreating(false)}
         />
@@ -514,14 +517,29 @@ function Welcome({
   )
 }
 
+// Le anteprime degli esempi della libreria: nella build, non nel progetto creato
+const LIBRARY_PREVIEWS = import.meta.glob('../../../../resources/library/previews/*.png', {
+  query: '?url',
+  import: 'default',
+  eager: true
+}) as Record<string, string>
+
+const libraryPreview = (id: string): string | undefined =>
+  Object.entries(LIBRARY_PREVIEWS).find(([k]) => k.endsWith(`/${id}.png`))?.[1]
+
 function NewProjectDialog({
   onCreate,
   onClose
 }: {
-  onCreate(folder: string): void
+  /** `note`: la nota da aprire accanto al progetto, per un esempio della libreria */
+  onCreate(folder: string, note?: string): void
   onClose(): void
 }): React.JSX.Element {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  // da dove parte il progetto: vuoto o da un esempio della libreria (src/shared/exampleLibrary.ts)
+  const [source, setSource] = useState<'blank' | 'example'>('blank')
+  const [exampleId, setExampleId] = useState(LIBRARY_EXAMPLES[0].id)
+  const exampleTitle = (id: string): string => t(`library.${id}.title` as MessageKey)
   const [name, setName] = useState('')
   const [parent, setParent] = useState(() => localStorage.getItem(PARENT_KEY) ?? '')
   const [error, setError] = useState<Message | null>(null)
@@ -543,6 +561,12 @@ function NewProjectDialog({
     setBusy(true)
     setError(null)
     try {
+      if (source === 'example') {
+        const folder = await window.api.createFromExample(exampleId, lang, name, parent.trim())
+        localStorage.setItem(PARENT_KEY, parent.trim())
+        onCreate(folder, libraryNote(lang))
+        return
+      }
       const folder =
         data === 'existing'
           ? await window.api.createProject(name, parent.trim(), undefined, existing)
@@ -561,9 +585,52 @@ function NewProjectDialog({
         className="dialog-form new-project"
         onSubmit={(e) => {
           e.preventDefault()
-          if (target && !busy && (data !== 'existing' || existing)) create()
+          if (target && !busy && (source === 'example' || data !== 'existing' || existing)) create()
         }}
       >
+        <Segmented
+          value={source}
+          options={[
+            ['blank', t('newProject.blank'), t('newProject.blankHint')],
+            ['example', t('newProject.fromExample'), t('newProject.fromExampleHint')]
+          ]}
+          onChange={(v) => {
+            setSource(v)
+            if (v === 'example' && !name.trim()) setName(exampleTitle(exampleId))
+            if (v === 'blank' && name === exampleTitle(exampleId)) setName('')
+          }}
+        />
+        {source === 'example' && (
+          <div className="library-grid" role="listbox" aria-label={t('newProject.fromExample')}>
+            {LIBRARY_EXAMPLES.map((e) => {
+              const preview = libraryPreview(e.id)
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  role="option"
+                  aria-selected={e.id === exampleId}
+                  className={'library-tile' + (e.id === exampleId ? ' active' : '')}
+                  onClick={() => {
+                    // il nome segue l'esempio finché l'utente non ne scrive un altro
+                    if (!name.trim() || name === exampleTitle(exampleId))
+                      setName(exampleTitle(e.id))
+                    setExampleId(e.id)
+                  }}
+                >
+                  {preview && <img src={preview} alt="" />}
+                  <span className="library-tile-title">{exampleTitle(e.id)}</span>
+                  <span className="library-tile-text">
+                    {t(`library.${e.id}.text` as MessageKey)}
+                  </span>
+                  <span className="library-tile-kinds">
+                    {e.kinds.map((k) => t(`kind.${k}.many` as MessageKey)).join(' · ')}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
         <label>
           {t('prop.name')}
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
@@ -590,36 +657,38 @@ function NewProjectDialog({
             </button>
           </span>
         </label>
-        <details className="new-project-more" open={data !== 'xlsx'}>
-          <summary>{t('newProject.more')}</summary>
-          <p className="field-note">{t('newProject.dataNote')}</p>
-          <label>
-            {t('newProject.dataFile')}
-            <select value={data} onChange={(e) => setData(e.target.value as typeof data)}>
-              <option value="xlsx">{t('newProject.xlsx')}</option>
-              <option value="ods">{t('newProject.ods')}</option>
-              {!window.api.isWeb && <option value="existing">{t('newProject.existing')}</option>}
-            </select>
-          </label>
-          {data === 'existing' && (
+        {source === 'blank' && (
+          <details className="new-project-more" open={data !== 'xlsx'}>
+            <summary>{t('newProject.more')}</summary>
+            <p className="field-note">{t('newProject.dataNote')}</p>
             <label>
-              {t('newProject.existingFile')}
-              <span className="field-control">
-                <input value={existing} title={existing} readOnly />
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const f = await window.api.chooseDataFile()
-                    if (f) setExisting(f)
-                  }}
-                >
-                  {t('export.choose')}
-                </button>
-              </span>
+              {t('newProject.dataFile')}
+              <select value={data} onChange={(e) => setData(e.target.value as typeof data)}>
+                <option value="xlsx">{t('newProject.xlsx')}</option>
+                <option value="ods">{t('newProject.ods')}</option>
+                {!window.api.isWeb && <option value="existing">{t('newProject.existing')}</option>}
+              </select>
             </label>
-          )}
-          {data === 'existing' && <p className="field-note">{t('newProject.existingNote')}</p>}
-        </details>
+            {data === 'existing' && (
+              <label>
+                {t('newProject.existingFile')}
+                <span className="field-control">
+                  <input value={existing} title={existing} readOnly />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const f = await window.api.chooseDataFile()
+                      if (f) setExisting(f)
+                    }}
+                  >
+                    {t('export.choose')}
+                  </button>
+                </span>
+              </label>
+            )}
+            {data === 'existing' && <p className="field-note">{t('newProject.existingNote')}</p>}
+          </details>
+        )}
         <p className="field-note">
           {target ? t('newProject.folder', { folder: target }) : t('newProject.hint')}
         </p>
@@ -631,7 +700,7 @@ function NewProjectDialog({
           <button
             type="submit"
             className="primary"
-            disabled={!target || busy || (data === 'existing' && !existing)}
+            disabled={!target || busy || (source === 'blank' && data === 'existing' && !existing)}
           >
             {t('newTemplate.create')}
           </button>

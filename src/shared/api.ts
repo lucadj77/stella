@@ -345,6 +345,11 @@ export interface Api {
     data?: 'xlsx' | 'ods',
     existing?: string
   ): Promise<string>
+  /**
+   * Crea un progetto in <parent>/<nome> copiando un esempio della libreria
+   * (src/shared/exampleLibrary.ts) nella lingua dell'interfaccia; restituisce la cartella
+   */
+  createFromExample(id: string, lang: string, name: string, parent: string): Promise<string>
   /** Sceglie un file di dati che c'è già (.xlsx, .ods, .csv); null se l'utente annulla */
   chooseDataFile(): Promise<string | null>
   loadProject(folder: string): Promise<LoadedProject>

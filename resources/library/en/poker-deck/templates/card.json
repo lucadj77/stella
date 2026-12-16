@@ -1,0 +1,471 @@
+{
+ "name": "card",
+ "width": 63,
+ "height": 88,
+ "bleed": 3,
+ "safeMargin": 3,
+ "cornerRadius": 3,
+ "labelField": "label",
+ "front": [
+  {
+   "type": "value",
+   "name": "suit",
+   "value": "hearts"
+  },
+  {
+   "type": "value",
+   "name": "rank",
+   "value": "7"
+  },
+  {
+   "type": "value",
+   "name": "label",
+   "source": {
+    "kind": "formula",
+    "expr": "=PICK({rank}; \"A\"; \"2\"; \"3\"; \"4\"; \"5\"; \"6\"; \"7\"; \"8\"; \"9\"; \"10\"; \"J\"; \"Q\"; \"K\")"
+   }
+  },
+  {
+   "type": "value",
+   "name": "ink",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF(INLIST({suit}; \"hearts, diamonds\"); \"suit_red\"; \"suit_black\")"
+   }
+  },
+  {
+   "type": "value",
+   "name": "pip",
+   "source": {
+    "kind": "formula",
+    "expr": "=\"icons/\" & {suit}"
+   }
+  },
+  {
+   "type": "value",
+   "name": "figure",
+   "source": {
+    "kind": "formula",
+    "expr": "=IF({rank} > 10; \"courts/\" & PICK({rank} - 10; \"jack\"; \"queen\"; \"king\") & \"-\" & {suit}; \"\")"
+   }
+  },
+  {
+   "type": "text",
+   "name": "index",
+   "x": 1.6,
+   "y": 3.2,
+   "w": 9.6,
+   "h": 8,
+   "text": "{label}",
+   "font": "Playfair Display",
+   "size": 19,
+   "align": "center",
+   "valign": "middle",
+   "wrap": false,
+   "weight": 700,
+   "color": "{ink}",
+   "letterSpacing": -40,
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "image",
+   "name": "index pip",
+   "x": 3.55,
+   "y": 11.4,
+   "w": 5.6,
+   "h": 5.6,
+   "src": "{pip}",
+   "fit": "contain",
+   "tint": "{ink}",
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "text",
+   "name": "index 2",
+   "x": 51.8,
+   "y": 76.8,
+   "w": 9.6,
+   "h": 8,
+   "text": "{label}",
+   "font": "Playfair Display",
+   "size": 19,
+   "align": "center",
+   "valign": "middle",
+   "wrap": false,
+   "weight": 700,
+   "color": "{ink}",
+   "letterSpacing": -40,
+   "rotation": 180,
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "image",
+   "name": "index pip 2",
+   "x": 53.85,
+   "y": 71.0,
+   "w": 5.6,
+   "h": 5.6,
+   "src": "{pip}",
+   "fit": "contain",
+   "tint": "{ink}",
+   "rotation": 180,
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "grid",
+   "name": "pips",
+   "x": 13.5,
+   "y": 9.5,
+   "w": 36,
+   "h": 69,
+   "cell": "square",
+   "rows": 13,
+   "columns": 3,
+   "cellSize": {
+    "w": 12.0,
+    "h": 5.308
+   },
+   "cellRatio": 1,
+   "gap": 0,
+   "padding": 0,
+   "radius": 0,
+   "fill": null,
+   "stroke": null,
+   "clipCells": false,
+   "groups": [
+    {
+     "type": "group",
+     "name": "pip up",
+     "children": [
+      {
+       "type": "image",
+       "name": "suit symbol",
+       "x": 14.3,
+       "y": 6.953846153846153,
+       "w": 10.4,
+       "h": 10.4,
+       "src": "{pip}",
+       "fit": "contain",
+       "tint": "{ink}",
+       "source": {
+        "kind": "formula",
+        "expr": "={pip}"
+       }
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "name": "pip down",
+     "children": [
+      {
+       "type": "image",
+       "name": "suit symbol down",
+       "x": 14.3,
+       "y": 44.107692307692304,
+       "w": 10.4,
+       "h": 10.4,
+       "src": "{pip}",
+       "fit": "contain",
+       "tint": "{ink}",
+       "rotation": 180,
+       "source": {
+        "kind": "formula",
+        "expr": "={pip}"
+       }
+      }
+     ]
+    }
+   ],
+   "content": "pip up",
+   "centered": true,
+   "cellRules": [
+    {
+     "when": "=NOT(INLIST({cell.index}; PICK({rank}; \"\"; \"2, 38\"; \"2, 20, 38\"; \"1, 3, 37, 39\"; \"1, 3, 20, 37, 39\"; \"1, 3, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 37, 39\"; \"1, 3, 11, 19, 21, 29, 37, 39\"; \"1, 3, 13, 15, 20, 25, 27, 37, 39\"; \"1, 3, 8, 13, 15, 25, 27, 32, 37, 39\"; \"\"; \"\"; \"\")))",
+     "hidden": true
+    },
+    {
+     "when": "={cell.row} > 7",
+     "content": "pip down",
+     "centered": true
+    }
+   ]
+  },
+  {
+   "type": "image",
+   "name": "ace pip",
+   "x": 14,
+   "y": 26.5,
+   "w": 35,
+   "h": 35,
+   "src": "{pip}",
+   "fit": "contain",
+   "tint": "{ink}",
+   "visible": false,
+   "source": {
+    "kind": "fixed"
+   }
+  },
+  {
+   "type": "group",
+   "name": "court",
+   "visible": false,
+   "children": [
+    {
+     "type": "image",
+     "name": "court pip",
+     "x": 15.5,
+     "y": 14.4,
+     "w": 8,
+     "h": 8,
+     "src": "{pip}",
+     "fit": "contain",
+     "tint": "{ink}",
+     "source": {
+      "kind": "fixed"
+     }
+    },
+    {
+     "type": "image",
+     "name": "court pip 2",
+     "x": 39.5,
+     "y": 65.6,
+     "w": 8,
+     "h": 8,
+     "src": "{pip}",
+     "fit": "contain",
+     "tint": "{ink}",
+     "rotation": 180,
+     "source": {
+      "kind": "fixed"
+     }
+    },
+    {
+     "type": "shape",
+     "name": "court frame",
+     "shape": "rect",
+     "x": 11.5,
+     "y": 12.0,
+     "w": 40,
+     "h": 64,
+     "fill": null,
+     "stroke": {
+      "color": "rule",
+      "width": 0.35
+     }
+    },
+    {
+     "type": "image",
+     "name": "court picture",
+     "x": 11.5,
+     "y": 12.0,
+     "w": 40,
+     "h": 64,
+     "src": "{figure}",
+     "fit": "fill",
+     "source": {
+      "kind": "fixed"
+     }
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "name": "joker",
+   "visible": false,
+   "children": [
+    {
+     "type": "image",
+     "name": "jester",
+     "x": 12,
+     "y": 22,
+     "w": 39,
+     "h": 39,
+     "src": "icons/joker",
+     "fit": "contain",
+     "tint": "{ink}"
+    },
+    {
+     "type": "text",
+     "name": "joker word",
+     "x": 12,
+     "y": 64,
+     "w": 39,
+     "h": 9,
+     "text": "JOKER",
+     "font": "Playfair Display",
+     "size": 13,
+     "align": "center",
+     "valign": "middle",
+     "wrap": false,
+     "weight": 700,
+     "color": "{ink}",
+     "letterSpacing": 300,
+     "texts": {
+      "it": "JOLLY"
+     },
+     "source": {
+      "kind": "fixed"
+     }
+    },
+    {
+     "type": "text",
+     "name": "joker index",
+     "x": 2.2,
+     "y": 4,
+     "w": 7,
+     "h": 40,
+     "text": "J\nO\nK\nE\nR",
+     "font": "Playfair Display",
+     "size": 9.5,
+     "align": "center",
+     "valign": "middle",
+     "wrap": true,
+     "weight": 700,
+     "color": "{ink}",
+     "lineHeight": 1.0,
+     "texts": {
+      "it": "J\nO\nL\nL\nY"
+     },
+     "source": {
+      "kind": "fixed"
+     }
+    },
+    {
+     "type": "text",
+     "name": "joker index 2",
+     "x": 53.8,
+     "y": 44,
+     "w": 7,
+     "h": 40,
+     "text": "J\nO\nK\nE\nR",
+     "font": "Playfair Display",
+     "size": 9.5,
+     "align": "center",
+     "valign": "middle",
+     "wrap": true,
+     "weight": 700,
+     "color": "{ink}",
+     "lineHeight": 1.0,
+     "rotation": 180,
+     "texts": {
+      "it": "J\nO\nL\nL\nY"
+     },
+     "source": {
+      "kind": "fixed"
+     }
+    }
+   ]
+  },
+  {
+   "type": "shape",
+   "name": "inner rule",
+   "shape": "rect",
+   "x": 2.6,
+   "y": 2.6,
+   "w": 57.8,
+   "h": 82.8,
+   "radius": 1.6,
+   "fill": null,
+   "stroke": {
+    "color": "rule",
+    "width": 0.2
+   }
+  },
+  {
+   "type": "shape",
+   "name": "card",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 69,
+   "h": 94,
+   "fill": "paper",
+   "locked": true
+  }
+ ],
+ "back": [
+  {
+   "type": "image",
+   "name": "back crown",
+   "x": 23.5,
+   "y": 36,
+   "w": 16,
+   "h": 16,
+   "src": "icons/crown",
+   "fit": "contain",
+   "tint": "back_light"
+  },
+  {
+   "type": "shape",
+   "name": "medallion",
+   "shape": "ellipse",
+   "x": 18.5,
+   "y": 31,
+   "w": 26,
+   "h": 26,
+   "fill": "back_dark",
+   "stroke": {
+    "color": "back_light",
+    "width": 0.6
+   }
+  },
+  {
+   "type": "grid",
+   "name": "lattice",
+   "x": 6,
+   "y": 6,
+   "w": 51,
+   "h": 76,
+   "cell": "diamond",
+   "rows": 31,
+   "columns": 10,
+   "cellSize": null,
+   "cellRatio": 1,
+   "interlock": true,
+   "gap": 0.5,
+   "zoom": 1.08,
+   "padding": 0,
+   "radius": 0,
+   "fill": "back_mid",
+   "stroke": null,
+   "clip": true,
+   "groups": [],
+   "content": ""
+  },
+  {
+   "type": "shape",
+   "name": "back frame",
+   "shape": "rect",
+   "x": 4.6,
+   "y": 4.6,
+   "w": 53.8,
+   "h": 78.8,
+   "radius": 1.2,
+   "fill": "back_dark",
+   "stroke": {
+    "color": "back_light",
+    "width": 0.5
+   }
+  },
+  {
+   "type": "shape",
+   "name": "back card",
+   "shape": "rect",
+   "x": -3,
+   "y": -3,
+   "w": 69,
+   "h": 94,
+   "fill": "paper",
+   "locked": true
+  }
+ ]
+}

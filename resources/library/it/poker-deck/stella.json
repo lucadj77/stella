@@ -1,0 +1,137 @@
+{
+ "formatVersion": 1,
+ "name": "Mazzo da poker",
+ "names": {
+  "en": "Poker deck"
+ },
+ "author": "Luca Di Gialleonardo",
+ "version": "1.0",
+ "dataFile": "data/cards.xlsx",
+ "languages": [
+  "it",
+  "en"
+ ],
+ "numberFormat": "it",
+ "sets": [
+  {
+   "name": "Carte",
+   "template": "card",
+   "names": {
+    "en": "Cards"
+   },
+   "generations": [
+    {
+     "name": "Mazzo standard",
+     "mode": "replace",
+     "spec": {
+      "columns": [
+       {
+        "column": "suit",
+        "values": [
+         "spades",
+         "hearts",
+         "diamonds",
+         "clubs"
+        ],
+        "pick": 1,
+        "repeat": false,
+        "ordered": false,
+        "icons": false,
+        "separator": " "
+       },
+       {
+        "column": "rank",
+        "values": [
+         "1",
+         "2",
+         "3",
+         "4",
+         "5",
+         "6",
+         "7",
+         "8",
+         "9",
+         "10",
+         "11",
+         "12",
+         "13"
+        ],
+        "pick": 1,
+        "repeat": false,
+        "ordered": false,
+        "icons": false,
+        "separator": " "
+       },
+       {
+        "column": "template",
+        "values": [
+         "card",
+         "ace",
+         "court"
+        ],
+        "pick": 1,
+        "repeat": false,
+        "ordered": false,
+        "icons": false,
+        "separator": " "
+       }
+      ],
+      "filter": "=OR(AND({rank} = 1; {template} = \"ace\"); AND({rank} > 10; {template} = \"court\"); AND({rank} > 1; {rank} < 11; {template} = \"card\"))",
+      "copies": 1
+     }
+    }
+   ]
+  }
+ ],
+ "variables": {
+  "paper": {
+   "type": "color",
+   "color": "#FBF8F1"
+  },
+  "rule": {
+   "type": "color",
+   "color": "#C8B68A"
+  },
+  "suit_red": {
+   "type": "color",
+   "color": "#B3262E"
+  },
+  "suit_black": {
+   "type": "color",
+   "color": "#1E2230"
+  },
+  "back_dark": {
+   "type": "color",
+   "color": "#7A1F26"
+  },
+  "back_mid": {
+   "type": "color",
+   "color": "#932A31"
+  },
+  "back_light": {
+   "type": "color",
+   "color": "#E8C98A"
+  }
+ },
+ "export": {
+  "named": [
+   {
+    "name": "Stampa a casa",
+    "kind": "pdf",
+    "options": {
+     "page": "A4",
+     "marks": "corners",
+     "sides": "both",
+     "duplex": "long"
+    }
+   },
+   {
+    "name": "Tabletop Simulator",
+    "kind": "tts",
+    "options": {
+     "destination": "project"
+    }
+   }
+  ]
+ }
+}

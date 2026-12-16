@@ -48,6 +48,8 @@ const api: Api = {
   defaultProjectsFolder: () => ipcRenderer.invoke('project:default-parent'),
   createProject: (name, parent, data, existing) =>
     ipcRenderer.invoke('project:create', name, parent, data, existing),
+  createFromExample: (id, lang, name, parent) =>
+    ipcRenderer.invoke('project:create-from-example', id, lang, name, parent),
   chooseDataFile: () => ipcRenderer.invoke('project:choose-data-file'),
   saveTemplate: (template) => ipcRenderer.invoke('template:save', template),
   deleteTemplate: (file) => ipcRenderer.invoke('template:delete', file),

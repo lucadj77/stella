@@ -3828,6 +3828,15 @@ export const de: Record<MessageKey, string> = {
   'newProject.existingNote':
     'Stella arbeitet mit einer Kopie der Datei im Datenordner des Projekts: Das Original ändert sich nicht. Tabellenblätter werden mit Neues Set mit Sets verknüpft. Lies zuerst „Eine bereits vorhandene Excel-Datei verwenden“ im Handbuch.',
   'newProject.notEmpty': 'Der Ordner {folder} existiert bereits und ist nicht leer.',
+  'newProject.blank': 'Leer',
+  'newProject.blankHint': 'Ein leeres Projekt, um bei null anzufangen',
+  'newProject.fromExample': 'Aus einem Beispiel',
+  'newProject.fromExampleHint':
+    'Ein kleines fertiges Projekt zum Ändern, mit einer Notiz, wie es gemacht ist',
+  'library.unknown': 'Es gibt kein Beispiel namens {id}.',
+  'library.poker-deck.title': 'Pokerdeck',
+  'library.poker-deck.text':
+    '52 Karten und 2 Joker aus einer einzigen Vorlage: Varianten, ein Raster für die Farben, eine gespeicherte Generierung.',
   'update.available': 'Stella {version} ist verfügbar.',
   'update.whatsNew': 'Was ist neu',
   'update.download': 'Herunterladen',
@@ -7008,10 +7017,10 @@ export const de: Record<MessageKey, string> = {
   'sync.home.synced': 'StellaSync: synchronisiert {when}',
   'sync.home.off': 'StellaSync: nicht synchronisiert',
   'sync.home.reloaded': 'Mit den Änderungen von Drive aktualisiert.',
-  'home.kindFilter': "Nur eine Art zeigen",
-  'home.kindAll': "Alle",
-  'home.outOfFilter': "Außerhalb des Filters ({n})",
-  'home.clearFilter': "Filter entfernen",
-  'home.outMore': "{n} weitere",
-  'home.kindDice': "Würfel"
+  'home.kindFilter': 'Nur eine Art zeigen',
+  'home.kindAll': 'Alle',
+  'home.outOfFilter': 'Außerhalb des Filters ({n})',
+  'home.clearFilter': 'Filter entfernen',
+  'home.outMore': '{n} weitere',
+  'home.kindDice': 'Würfel'
 }

@@ -3714,6 +3714,15 @@ export const en = {
   'newProject.existingNote':
     'Stella works on a copy of the file, in the project\'s data folder: the original does not change. Sheets are linked to sets with New set. Read "Using an Excel file you already have" in the guide first.',
   'newProject.notEmpty': 'The folder {folder} already exists and is not empty.',
+  'newProject.blank': 'Blank',
+  'newProject.blankHint': 'An empty project, to start from scratch',
+  'newProject.fromExample': 'From an example',
+  'newProject.fromExampleHint':
+    'A small ready-made project to change, with a note on how it is made',
+  'library.unknown': 'There is no example called {id}.',
+  'library.poker-deck.title': 'Poker deck',
+  'library.poker-deck.text':
+    '52 cards and 2 jokers from one template: variants, a grid for the suits, a saved generation.',
   'update.available': 'Stella {version} is available.',
   'update.whatsNew': "What's new",
   'update.download': 'Download',
@@ -6829,12 +6838,12 @@ export const en = {
   'sync.home.synced': 'StellaSync: synced {when}',
   'sync.home.off': 'StellaSync: not synced',
   'sync.home.reloaded': 'Updated with the changes that came from Drive.',
-  'home.kindFilter': "Show only one kind",
-  'home.kindAll': "All",
-  'home.outOfFilter': "Outside the filter ({n})",
-  'home.clearFilter': "Clear the filter",
-  'home.outMore': "{n} more",
-  'home.kindDice': "Dice"
+  'home.kindFilter': 'Show only one kind',
+  'home.kindAll': 'All',
+  'home.outOfFilter': 'Outside the filter ({n})',
+  'home.clearFilter': 'Clear the filter',
+  'home.outMore': '{n} more',
+  'home.kindDice': 'Dice'
 }
 
 export type MessageKey = keyof typeof en
