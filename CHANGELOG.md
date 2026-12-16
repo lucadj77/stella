@@ -11,7 +11,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Zoom in the crop window.** To crop a small part of a large image, zoom in with **−** and **+**, the slider or ⌘/Ctrl + wheel (and the trackpad pinch) under the pointer, and move around by dragging the image outside the rectangle, or anywhere while holding Space. **Fit** shows the whole image again, **Zoom to crop** fills the view with the rectangle; a small crop opens already zoomed. The image has more room in the window.
-- **Notes written as formatted text.** Titles, lists, bold and italic look as they will, without the Markdown signs; the bar has **B**, *I*, **H1**, **H2**, **•** and **1.**. The note file stays Markdown, and **‹/› Code** shows it; tables are shown and edited from there.
+- **Notes written as formatted text.** Titles, lists, bold and italic look as they will, without the Markdown signs; the bar has **B**, _I_, **H1**, **H2**, **•** and **1.**. The note file stays Markdown, and **‹/› Code** shows it; tables are shown and edited from there.
 - **Import from Word.** In Documents, **Import from Word…** turns a .docx file into a document: headings, bold, italic, lists, quotes, tables and images (into the assets). A window says what Word had that the document cannot hold. From Google Docs: File › Download › Microsoft Word.
 - **Component names with letters.** When the template does not choose a field for the name, components are called A, B, C… Z, AA, AB… instead of the row number, which got mixed up with the number of copies. Also on the game table and in playtest reports; exported file names do not change.
 
@@ -20,7 +20,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Novità
 
 - **Ingrandimento nel ritaglio.** Per ritagliare un pezzetto di un'immagine grande si ingrandisce con **−** e **+**, il cursore o ⌘/Ctrl + rotella (e il pizzico del trackpad) sotto il puntatore, e ci si sposta trascinando l'immagine fuori dal rettangolo, o dove si vuole tenendo premuta la barra spaziatrice. **Adatta** torna all'immagine intera, **Ingrandisci il ritaglio** riempie la vista con il rettangolo; un ritaglio piccolo si apre già ingrandito. L'immagine ha più spazio nella finestra.
-- **Note scritte come testo formattato.** Titoli, elenchi, grassetto e corsivo si vedono come saranno, senza i segni del Markdown; la barra ha **B**, *I*, **H1**, **H2**, **•** e **1.**. Il file della nota resta in Markdown e **‹/› Codice** lo mostra; le tabelle si vedono e si modificano da lì.
+- **Note scritte come testo formattato.** Titoli, elenchi, grassetto e corsivo si vedono come saranno, senza i segni del Markdown; la barra ha **B**, _I_, **H1**, **H2**, **•** e **1.**. Il file della nota resta in Markdown e **‹/› Codice** lo mostra; le tabelle si vedono e si modificano da lì.
 - **Importa da Word.** Nei Documenti, **Importa da Word…** trasforma un file .docx in un documento: titoli, grassetto, corsivo, elenchi, citazioni, tabelle e immagini (negli asset). Una finestra dice cosa c'era in Word che il documento non può tenere. Da Google Documenti: File › Scarica › Microsoft Word.
 - **Nomi dei componenti a lettere.** Quando il template non sceglie un campo per il nome, i componenti si chiamano A, B, C… Z, AA, AB… invece del numero di riga, che si confondeva con il numero di copie. Anche sul tavolo di gioco e nei resoconti dei playtest; i nomi dei file esportati non cambiano.
 
