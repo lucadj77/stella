@@ -142,6 +142,18 @@ export interface SyncRemoteItem {
   modified: string
 }
 
+/** Copia sul dispositivo rispetto a Drive: uguale, Drive più recente, modifiche locali, entrambe */
+export type SyncCopyState = 'same' | 'remote' | 'local' | 'both'
+
+/** Progetto di StellaSync già presente sul dispositivo */
+export interface SyncLocalCopy {
+  /** cartella su Drive */
+  id: string
+  folder: string
+  /** null: confronto non riuscito (per esempio senza rete) */
+  state: SyncCopyState | null
+}
+
 export interface BackupItem {
   file: string
   name: string
@@ -268,6 +280,8 @@ export interface SyncApi {
   run(): Promise<SyncReport>
   detach(): Promise<void>
   projects(): Promise<SyncRemoteItem[]>
+  /** quali di queste cartelle sono progetti di StellaSync, e se sono allineati con Drive */
+  copies(folders: string[]): Promise<SyncLocalCopy[]>
   /** scarica un progetto di StellaSync in una cartella nuova dentro parent */
   download(id: string, name: string, parent: string): Promise<string>
   backups(): Promise<SyncRemoteItem[]>

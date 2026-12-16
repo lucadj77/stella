@@ -6793,6 +6793,16 @@ export const en = {
   'sync.driveProjectsNone':
     'No projects on Drive yet. On the other device open a project and choose StellaSync… › Sync this project.',
   'sync.download': 'Download',
+  'sync.copyChecking': '· checking whether it is already here…',
+  'sync.copy.same': 'Already on this device, in sync',
+  'sync.copy.remote': 'Already on this device: Drive has a newer version',
+  'sync.copy.local': 'Already on this device: changes here are not on Drive yet',
+  'sync.copy.both': 'Already on this device: changed both here and on Drive',
+  'sync.copy.unknown': 'Already on this device (could not compare with Drive)',
+  'sync.openCopy': 'Open',
+  'sync.downloadAgain': 'Download another copy',
+  'sync.downloadAgainHint':
+    'Download the project to a new folder, separate from the one you already have',
   'sync.downloadTo': 'It goes into this folder:',
   'sync.insideCopy':
     'This folder is a copy kept by StellaSync on Google Drive and cannot be opened here: open the original project, or download it with Projects on Drive.',

@@ -1,6 +1,12 @@
-import type { SyncReport, SyncRemoteItem, SyncSettings } from '../api'
+import type { SyncLocalCopy, SyncReport, SyncRemoteItem, SyncSettings } from '../api'
 import type { DriveRemote } from './drive'
-import { attachProject, listProjects, manifestForDownload, syncProject } from './engine'
+import {
+  attachProject,
+  compareProject,
+  listProjects,
+  manifestForDownload,
+  syncProject
+} from './engine'
 import { backupDue, listBackups, makeBackup } from './backups'
 import type { LocalFs } from './types'
 import { MessageError, msg } from '../messages'
@@ -92,6 +98,24 @@ export class SyncService {
 
   projects(): Promise<SyncRemoteItem[]> {
     return listProjects(this.host.remote())
+  }
+
+  /** Le cartelle che sono progetti di StellaSync, con il confronto con Drive */
+  async copies(folders: string[]): Promise<SyncLocalCopy[]> {
+    const out: SyncLocalCopy[] = []
+    for (const folder of folders) {
+      const local = this.host.local(folder)
+      const m = await local.readManifest().catch(() => null)
+      if (!m) continue
+      let state: SyncLocalCopy['state'] = null
+      try {
+        state = await compareProject(local, this.host.remote(), m)
+      } catch {
+        // senza rete o cartella cancellata su Drive: si sa solo che il progetto c'è
+      }
+      out.push({ id: m.folderId, folder, state })
+    }
+    return out
   }
 
   /** Scarica un progetto di StellaSync in una cartella nuova; restituisce la cartella */

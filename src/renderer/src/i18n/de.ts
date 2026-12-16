@@ -6972,6 +6972,16 @@ export const de: Record<MessageKey, string> = {
   'sync.driveProjectsNone':
     'Noch keine Projekte auf Drive. Öffne auf dem anderen Gerät ein Projekt und wähle StellaSync… › Dieses Projekt synchronisieren.',
   'sync.download': 'Herunterladen',
+  'sync.copyChecking': '· prüfe, ob es schon hier ist…',
+  'sync.copy.same': 'Schon auf diesem Gerät, synchron',
+  'sync.copy.remote': 'Schon auf diesem Gerät: auf Drive gibt es eine neuere Version',
+  'sync.copy.local': 'Schon auf diesem Gerät: Änderungen hier sind noch nicht auf Drive',
+  'sync.copy.both': 'Schon auf diesem Gerät: hier und auf Drive geändert',
+  'sync.copy.unknown': 'Schon auf diesem Gerät (Vergleich mit Drive nicht möglich)',
+  'sync.openCopy': 'Öffnen',
+  'sync.downloadAgain': 'Weitere Kopie laden',
+  'sync.downloadAgainHint':
+    'Lädt das Projekt in einen neuen Ordner, getrennt von dem, den du schon hast',
   'sync.downloadTo': 'Es kommt in diesen Ordner:',
   'sync.insideCopy':
     'Dieser Ordner ist eine von StellaSync auf Google Drive verwaltete Kopie und kann hier nicht geöffnet werden: Öffne das ursprüngliche Projekt oder lade es mit Projekte auf Drive herunter.',

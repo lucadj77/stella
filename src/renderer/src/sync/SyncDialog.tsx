@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { SyncRemoteItem, SyncSettings } from '../../../shared/api'
+import type { SyncRemoteItem, SyncLocalCopy, SyncSettings } from '../../../shared/api'
 import { messageFromError, type Message } from '../../../shared/messages'
 import { confirmKey } from '../components/confirm'
 import NumInput from '../components/NumInput'
@@ -382,10 +382,28 @@ export function DriveProjectsDialog({
   const [parent, parentBox] = useParentFolder()
   const signedIn = !!sync.status?.signedIn
 
+  // i progetti già su questo dispositivo: si aprono invece di scaricarli di nuovo
+  const [copies, setCopies] = useState<Map<string, SyncLocalCopy> | null>(null)
   useEffect(() => {
     if (!signedIn) return
     window.api.sync!.projects().then(setItems, (e) => setError(messageFromError(e)))
+    window.api
+      .recentProjects()
+      .then((r) => window.api.sync!.copies(r.filter((p) => !p.missing).map((p) => p.folder)))
+      .then(
+        (list) => {
+          const m = new Map<string, SyncLocalCopy>()
+          for (const c of list) if (!m.has(c.id)) m.set(c.id, c)
+          setCopies(m)
+        },
+        () => setCopies(new Map())
+      )
   }, [signedIn])
+
+  const open = (c: SyncLocalCopy): void => {
+    onClose()
+    onOpenProject(c.folder)
+  }
 
   const download = async (p: SyncRemoteItem): Promise<void> => {
     setWorking(p.id)
@@ -413,24 +431,54 @@ export function DriveProjectsDialog({
           ) : items.length ? (
             <>
               <ul className="sync-backups">
-                {items.map((p) => (
-                  <li key={p.id}>
-                    <span>
-                      {p.name}
-                      <span className="muted small">
-                        {' '}
-                        · {new Date(p.modified).toLocaleDateString(lang)}
+                {items.map((p) => {
+                  const c = copies?.get(p.id)
+                  return (
+                    <li key={p.id}>
+                      <span>
+                        {p.name}
+                        <span className="muted small">
+                          {' '}
+                          · {new Date(p.modified).toLocaleDateString(lang)}
+                        </span>
+                        {copies === null ? (
+                          <span className="muted small sync-copy">{t('sync.copyChecking')}</span>
+                        ) : (
+                          c && (
+                            <span
+                              className={'small sync-copy' + (c.state === 'same' ? ' muted' : '')}
+                            >
+                              {t(c.state ? `sync.copy.${c.state}` : 'sync.copy.unknown')}
+                            </span>
+                          )
+                        )}
                       </span>
-                    </span>
-                    <button
-                      className="primary"
-                      disabled={!!working || !parent}
-                      onClick={() => download(p)}
-                    >
-                      {t('sync.download')}
-                    </button>
-                  </li>
-                ))}
+                      {c ? (
+                        <span className="sync-copy-actions">
+                          <button className="primary" disabled={!!working} onClick={() => open(c)}>
+                            {t('sync.openCopy')}
+                          </button>
+                          <button
+                            className="small"
+                            title={t('sync.downloadAgainHint')}
+                            disabled={!!working || !parent}
+                            onClick={() => download(p)}
+                          >
+                            {t('sync.downloadAgain')}
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          className="primary"
+                          disabled={!!working || !parent || copies === null}
+                          onClick={() => download(p)}
+                        >
+                          {t('sync.download')}
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
               <p className="muted small">{t('sync.downloadTo')}</p>
               {parentBox}

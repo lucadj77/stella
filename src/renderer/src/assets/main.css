@@ -16803,6 +16803,15 @@ button.home-next-item {
 .sync-dialog p {
   margin: 0;
 }
+.sync-copy {
+  display: block;
+}
+.sync-copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
 .sync-dialog fieldset {
   display: grid;
   gap: 8px;

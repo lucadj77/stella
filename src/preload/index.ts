@@ -30,6 +30,7 @@ const api: Api = {
     run: () => ipcRenderer.invoke('sync:run'),
     detach: () => ipcRenderer.invoke('sync:detach'),
     projects: () => ipcRenderer.invoke('sync:projects'),
+    copies: (folders) => ipcRenderer.invoke('sync:copies', folders),
     download: (id, name, parent) => ipcRenderer.invoke('sync:download', id, name, parent),
     backups: () => ipcRenderer.invoke('sync:backups'),
     restore: (id, name, parent) => ipcRenderer.invoke('sync:restore', id, name, parent),

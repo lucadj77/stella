@@ -136,6 +136,8 @@ export function registerSyncIpc(projectFolder: () => string | null): void {
 
   ipcMain.handle('sync:projects', (): Promise<SyncRemoteItem[]> => service.projects())
 
+  ipcMain.handle('sync:copies', (_, folders: string[]) => service.copies(folders))
+
   ipcMain.handle('sync:download', (event, id: string, name: string, parent: string) =>
     service.download(id, name, parent, sendTo(event.sender))
   )

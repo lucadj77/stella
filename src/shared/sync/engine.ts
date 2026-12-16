@@ -1,5 +1,6 @@
 import { conflictName, planSync, type LocalNow, type SyncAction } from './plan'
 import type { LocalFs, Remote, RemoteFile, SyncManifest } from './types'
+import type { SyncCopyState } from '../api'
 import { MARKER_FILE, skipped } from './types'
 
 // Motore della sincronizzazione: legge i due lati, fa il confronto e lo esegue.
@@ -70,6 +71,39 @@ export interface SyncOptions {
   now?: () => Date
 }
 
+/** Dispositivo: l'impronta (MD5) si ricalcola solo se dimensione o data sono cambiate */
+async function scanLocal(
+  local: LocalFs,
+  base: SyncManifest['files']
+): Promise<Map<string, LocalNow>> {
+  const files = await local.list()
+  const localNow = new Map<string, LocalNow>()
+  for (const [path, f] of files) {
+    if (skipped(path)) continue
+    const b = base[path]
+    const md5 = b && b.size === f.size && b.mtime === f.mtime ? b.md5 : await local.hash(path)
+    localNow.set(path, { ...f, md5 })
+  }
+  return localNow
+}
+
+/**
+ * Confronta senza cambiare niente: 'same' tutto uguale, 'remote' su Drive c'è di più recente,
+ * 'local' sul dispositivo ci sono modifiche non ancora su Drive, 'both' cambiato dalle due parti
+ */
+export async function compareProject(
+  local: LocalFs,
+  remote: Remote,
+  manifest: SyncManifest
+): Promise<SyncCopyState> {
+  const tree = await remote.tree(manifest.folderId)
+  const actions = planSync(await scanLocal(local, manifest.files), manifest.files, tree.files)
+  const up = actions.some((a) => a.kind === 'upload' || a.kind === 'trashRemote')
+  const down = actions.some((a) => a.kind === 'download' || a.kind === 'removeLocal')
+  const conflict = actions.some((a) => a.kind === 'conflict')
+  return conflict || (up && down) ? 'both' : up ? 'local' : down ? 'remote' : 'same'
+}
+
 /** Sincronizza il progetto con la sua cartella su Drive; aggiorna e salva il registro */
 export async function syncProject(
   local: LocalFs,
@@ -88,16 +122,7 @@ export async function syncProject(
     errors: []
   }
 
-  // dispositivo: l'impronta (MD5) si ricalcola solo se dimensione o data sono cambiate
-  const files = await local.list()
-  const localNow = new Map<string, LocalNow>()
-  for (const [path, f] of files) {
-    if (skipped(path)) continue
-    const b = base[path]
-    const md5 = b && b.size === f.size && b.mtime === f.mtime ? b.md5 : await local.hash(path)
-    localNow.set(path, { ...f, md5 })
-  }
-
+  const localNow = await scanLocal(local, base)
   const tree = await remote.tree(manifest.folderId)
   const folders = { ...tree.folders, '': manifest.folderId }
   const remoteByPath = new Map<string, RemoteFile>(tree.files.map((f) => [f.path, f]))

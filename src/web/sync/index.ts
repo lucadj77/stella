@@ -125,6 +125,7 @@ export function createSyncApi(projectFolder: () => string | null): SyncApi {
       if (folder) await rm(`${folder}/${MANIFEST_FILE}`, { force: true })
     },
     projects: () => service.projects(),
+    copies: (folders) => service.copies(folders),
     download: (id, name, parent) => service.download(id, name, parent, progress),
     backups: () => service.backups(projectFolder()),
     restore: (id, name, parent) => service.restore(id, name, parent, progress),

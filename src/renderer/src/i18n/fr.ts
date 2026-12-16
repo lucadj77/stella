@@ -6972,6 +6972,16 @@ export const fr: Record<MessageKey, string> = {
   'sync.driveProjectsNone':
     "Aucun projet sur Drive pour l'instant. Sur l'autre appareil, ouvrez un projet et choisissez StellaSync… › Synchroniser ce projet.",
   'sync.download': 'Télécharger',
+  'sync.copyChecking': '· vérification de sa présence ici…',
+  'sync.copy.same': 'Déjà sur cet appareil, synchronisé',
+  'sync.copy.remote': 'Déjà sur cet appareil : Drive a une version plus récente',
+  'sync.copy.local': "Déjà sur cet appareil : des modifications d'ici ne sont pas encore sur Drive",
+  'sync.copy.both': 'Déjà sur cet appareil : modifié ici et sur Drive',
+  'sync.copy.unknown': 'Déjà sur cet appareil (comparaison avec Drive impossible)',
+  'sync.openCopy': 'Ouvrir',
+  'sync.downloadAgain': 'Télécharger une autre copie',
+  'sync.downloadAgainHint':
+    'Télécharge le projet dans un nouveau dossier, séparé de celui que vous avez déjà',
   'sync.downloadTo': 'Il va dans ce dossier :',
   'sync.insideCopy':
     "Ce dossier est une copie gérée par StellaSync sur Google Drive et ne peut pas être ouvert ici : ouvrez le projet d'origine, ou téléchargez-le avec Projets sur Drive.",
