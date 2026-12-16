@@ -5,14 +5,12 @@ import { exists, writeFileSafe } from '../fs'
 import { MessageError, msg } from '../../shared/messages'
 import type { SyncReport, SyncRemoteItem, SyncSettings, SyncStatus } from '../../shared/api'
 import { DriveRemote } from '../../shared/sync/drive'
+import { freeName } from '../../shared/sync/engine'
 import {
-  attachProject,
-  freeName,
-  listProjects,
-  manifestForDownload,
-  syncProject
-} from '../../shared/sync/engine'
-import { backupDue, listBackups, makeBackup } from '../../shared/sync/backups'
+  DEFAULT_SYNC_SETTINGS,
+  SyncService,
+  type SyncPhaseCallback
+} from '../../shared/sync/service'
 import { MANIFEST_FILE, MARKER_FILE } from '../../shared/sync/types'
 import { NodeLocalFs, readManifest } from './localFs'
 import {
@@ -27,15 +25,6 @@ import {
 
 // StellaSync sul computer: collega l'account, sincronizza i progetti scelti, scarica quelli che
 // stanno su Drive, fa e ripristina le copie di sicurezza.
-
-export const DEFAULT_SYNC_SETTINGS: SyncSettings = {
-  onOpen: true,
-  afterSave: true,
-  everyMinutes: 0,
-  onClose: true,
-  backups: 'day',
-  keep: 5
-}
 
 const settingsFile = (): string => join(app.getPath('userData'), 'stellasync-settings.json')
 
@@ -61,54 +50,25 @@ export async function refuseStellaSyncCopy(folder: string): Promise<void> {
   if (await insideStellaSync(folder)) throw new MessageError(msg('sync.insideCopy'))
 }
 
-// una sola sincronizzazione per volta su ogni progetto
-const running = new Map<string, Promise<SyncReport>>()
+const service = new SyncService({
+  remote,
+  local: (folder) => new NodeLocalFs(folder),
+  settings: readSyncSettings,
+  account: accountEmail,
+  emptyFolder,
+  dropManifest: (folder) => rm(join(folder, MANIFEST_FILE), { force: true })
+})
 
-async function runSync(folder: string, sender?: WebContents): Promise<SyncReport> {
-  const current = running.get(folder)
-  if (current) return current
-  const job = (async (): Promise<SyncReport> => {
-    const local = new NodeLocalFs(folder)
-    const manifest = await local.readManifest()
-    if (!manifest) throw new MessageError(msg('sync.notSynced'))
-    const send = (phase: 'sync' | 'backup', done: number, total: number): void => {
-      if (sender && !sender.isDestroyed())
-        sender.send('sync:progress', { folder, phase, done, total })
-    }
-    const r = await syncProject(local, remote(), manifest, {
-      onProgress: (p) => send('sync', p.done, p.total)
-    })
-    const report: SyncReport = {
-      uploaded: r.uploaded.length,
-      downloaded: r.downloaded.length,
-      removed: r.removedLocal.length,
-      conflicts: r.conflicts,
-      errors: r.errors,
-      changedLocal: r.downloaded.length + r.removedLocal.length + r.conflicts.length > 0
-    }
-    const settings = await readSyncSettings()
-    const now = new Date()
-    if (!r.errors.length && backupDue(manifest.lastBackup, settings.backups, now)) {
-      try {
-        send('backup', 0, 1)
-        const b = await makeBackup(remote(), manifest.folderId, manifest.name, settings.keep, now)
-        manifest.lastBackup = now.toISOString()
-        await local.writeManifest(manifest)
-        report.backup = b.name
-        send('backup', 1, 1)
-      } catch (e) {
-        report.errors.push(['backup', e instanceof Error ? e.message : String(e)])
-      }
-    }
-    return report
-  })()
-  running.set(folder, job)
-  try {
-    return await job
-  } finally {
-    running.delete(folder)
+/** Avanzamento verso la finestra che ha chiesto */
+function sendTo(sender?: WebContents): (folder: string) => SyncPhaseCallback {
+  return (folder) => (phase, done, total) => {
+    if (sender && !sender.isDestroyed())
+      sender.send('sync:progress', { folder, phase, done, total })
   }
 }
+
+const runSync = (folder: string, sender?: WebContents): Promise<SyncReport> =>
+  service.run(folder, sendTo(sender)(folder))
 
 /** Sincronizza alla chiusura, se il progetto si sincronizza e l'impostazione lo chiede */
 export async function syncOnClose(folder: string | null): Promise<void> {
@@ -159,10 +119,7 @@ export function registerSyncIpc(projectFolder: () => string | null): void {
   ipcMain.handle('sync:attach', async (event, name: string) => {
     const folder = projectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
-    const local = new NodeLocalFs(folder)
-    if (!(await local.readManifest()))
-      await attachProject(local, remote(), name, await accountEmail())
-    return runSync(folder, event.sender)
+    return service.attach(folder, name, sendTo(event.sender)(folder))
   })
 
   ipcMain.handle('sync:run', (event) => {
@@ -177,42 +134,17 @@ export function registerSyncIpc(projectFolder: () => string | null): void {
     if (folder) await rm(join(folder, MANIFEST_FILE), { force: true })
   })
 
-  ipcMain.handle('sync:projects', async (): Promise<SyncRemoteItem[]> => listProjects(remote()))
+  ipcMain.handle('sync:projects', (): Promise<SyncRemoteItem[]> => service.projects())
 
-  /** Scarica un progetto di StellaSync in una cartella nuova; restituisce la cartella */
-  ipcMain.handle('sync:download', async (event, id: string, name: string, parent: string) => {
-    const folder = await emptyFolder(parent, name)
-    const local = new NodeLocalFs(folder)
-    await local.writeManifest(manifestForDownload(id, name, await accountEmail()))
-    const r = await runSync(folder, event.sender)
-    if (r.errors.length) throw new Error(r.errors.map((e) => `${e[0]}: ${e[1]}`).join('\n'))
-    return folder
-  })
+  ipcMain.handle('sync:copies', (_, folders: string[]) => service.copies(folders))
 
-  ipcMain.handle('sync:backups', async (): Promise<SyncRemoteItem[]> => {
-    const folder = projectFolder()
-    const m = folder ? await readManifest(folder) : null
-    return m ? listBackups(remote(), m.folderId) : []
-  })
+  ipcMain.handle('sync:download', (event, id: string, name: string, parent: string) =>
+    service.download(id, name, parent, sendTo(event.sender))
+  )
 
-  /** Scarica una copia di sicurezza come progetto nuovo, non sincronizzato */
-  ipcMain.handle('sync:restore', async (event, id: string, name: string, parent: string) => {
-    const folder = await emptyFolder(parent, name)
-    const local = new NodeLocalFs(folder)
-    const m = manifestForDownload(id, name)
-    const r = await syncProject(local, remote(), m, {
-      onProgress: (p) => {
-        if (!event.sender.isDestroyed())
-          event.sender.send('sync:progress', {
-            folder,
-            phase: 'sync',
-            done: p.done,
-            total: p.total
-          })
-      }
-    })
-    await rm(join(folder, MANIFEST_FILE), { force: true })
-    if (r.errors.length) throw new Error(r.errors.map((e) => `${e[0]}: ${e[1]}`).join('\n'))
-    return folder
-  })
+  ipcMain.handle('sync:backups', (): Promise<SyncRemoteItem[]> => service.backups(projectFolder()))
+
+  ipcMain.handle('sync:restore', (event, id: string, name: string, parent: string) =>
+    service.restore(id, name, parent, sendTo(event.sender))
+  )
 }

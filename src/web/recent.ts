@@ -3,6 +3,8 @@ import type { ExportContext, Scene } from '../shared/export'
 import type { Template } from '../shared/model/template'
 import { RECENT, del, get, getAll, put } from './fs/idb'
 import { FrameWindow } from './exportFrame'
+import { access, readdir } from './shims/fs'
+import { LEGACY_PROJECT_FILES, PROJECT_FILE } from '../shared/project'
 
 // Progetti recenti della versione web, nel database del browser (vedi main/project/recent.ts)
 
@@ -21,6 +23,49 @@ export async function listRecent(): Promise<RecentProject[]> {
   return all
     .map(({ key, value }) => ({ folder: key, ...value, missing: false }))
     .sort((a, b) => b.openedAt - a.openedAt)
+}
+
+/**
+ * App per tablet e telefono: anche i progetti nella cartella dell'app che non sono fra i recenti
+ * (copiati con l'app File, o arrivati con una versione precedente); i recenti dentro la cartella
+ * dell'app che non ci sono più risultano mancanti.
+ */
+export async function listDeviceProjects(appRoot: string): Promise<RecentProject[]> {
+  const recent = await listRecent()
+  let names: string[]
+  try {
+    names = (await readdir(appRoot)) as string[]
+  } catch {
+    return recent
+  }
+  const present = new Set<string>()
+  for (const n of names) {
+    if (n.startsWith('.')) continue
+    const folder = `${appRoot}/${n}`
+    for (const f of [PROJECT_FILE, ...LEGACY_PROJECT_FILES])
+      if (
+        await access(`${folder}/${f}`).then(
+          () => true,
+          () => false
+        )
+      ) {
+        present.add(folder)
+        break
+      }
+  }
+  const known = new Set(recent.map((r) => r.folder))
+  const marked = recent.map((r) =>
+    r.folder.startsWith(appRoot + '/') && !present.has(r.folder) ? { ...r, missing: true } : r
+  )
+  const others = [...present]
+    .filter((f) => !known.has(f))
+    .map((folder) => ({
+      folder,
+      name: folder.slice(appRoot.length + 1),
+      openedAt: 0,
+      missing: false
+    }))
+  return [...marked, ...others]
 }
 
 export async function addRecent(folder: string, name: string): Promise<void> {

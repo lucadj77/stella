@@ -321,6 +321,46 @@ export default function SetView({
   })
   // ogni set si apre nella griglia; la tabella si sceglie quando serve
   const [view, setView] = useState<View>('grid')
+  // sul tablet il pizzico con due dita sulla griglia fa da barretta della dimensione
+  const setThumbRef = useRef(setThumb)
+  useEffect(() => {
+    setThumbRef.current = setThumb
+  })
+  useEffect(() => {
+    if (view !== 'grid') return
+    let start: { d: number; s: number } | null = null
+    let frame = 0
+    const dist = (e: TouchEvent): number =>
+      Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      ) || 1
+    const onStart = (e: TouchEvent): void => {
+      if (e.touches.length !== 2 || !(e.target as Element).closest?.('.card-grid')) return
+      start = { d: dist(e), s: thumbRef.current }
+    }
+    const onMove = (e: TouchEvent): void => {
+      if (!start || e.touches.length !== 2) return
+      e.preventDefault()
+      const next = Math.min(THUMB_MAX, Math.max(THUMB_MIN, (start.s * dist(e)) / start.d))
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => setThumbRef.current(Math.round(next * 10) / 10))
+    }
+    const onEnd = (e: TouchEvent): void => {
+      if (e.touches.length < 2) start = null
+    }
+    document.addEventListener('touchstart', onStart, { passive: true })
+    document.addEventListener('touchmove', onMove, { passive: false })
+    document.addEventListener('touchend', onEnd)
+    document.addEventListener('touchcancel', onEnd)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('touchstart', onStart)
+      document.removeEventListener('touchmove', onMove)
+      document.removeEventListener('touchend', onEnd)
+      document.removeEventListener('touchcancel', onEnd)
+    }
+  }, [view])
   useScreenVideos('set')
 
   const template = templates.find((tpl) => tpl.name === set.template) ?? null

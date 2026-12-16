@@ -1,5 +1,6 @@
 import { Buffer } from 'buffer'
 import { fsError, rootOf } from '../fs/roots'
+import { NativeFile } from '../fs/native'
 
 // fs/promises di Node nella versione web, sopra la File System Access API: solo le funzioni che
 // usa il codice del progetto (src/main/project, src/main/export/run.ts), con gli stessi codici
@@ -156,6 +157,11 @@ export async function stat(path: string): Promise<{
   if (!h) throw fsError('ENOENT', path)
   if (h.kind === 'directory')
     return { size: 0, mtimeMs: 0, isFile: () => false, isDirectory: () => true }
+  // nell'app per tablet e telefono: senza leggere tutto il file
+  if (h instanceof NativeFile) {
+    const i = await h.info()
+    return { size: i.size, mtimeMs: i.mtime, isFile: () => true, isDirectory: () => false }
+  }
   const f = await (h as FileSystemFileHandle).getFile()
   return { size: f.size, mtimeMs: f.lastModified, isFile: () => true, isDirectory: () => false }
 }

@@ -23,4 +23,4 @@ npx cap sync
 ```
 
 - **Android**: il workflow `Mobile` costruisce un APK di prova a ogni modifica, da scaricare dagli artefatti della corsa. In locale: `cd mobile/android && ./gradlew assembleDebug` (serve Android Studio o l'SDK Android).
-- **iOS**: serve Xcode 27 su un Mac. `npx cap open ios`, poi in Xcode si sceglie il proprio team in Signing & Capabilities, si collega l'iPad o l'iPhone e si preme Run. Con un Apple ID gratuito l'app dura 7 giorni.
+- **iOS**: serve Xcode 27 su un Mac. `npx cap open ios`, poi in Xcode si sceglie il proprio team in Signing & Capabilities, si collega l'iPad o l'iPhone e si preme Run. Con un Apple ID gratuito l'app dura 7 giorni. Dopo aver scelto il team, `npm run ios:team` lo sposta in `mobile/ios/App/App/Team.xcconfig` (escluso da git): così il progetto condiviso non risulta modificato e `git pull` funziona.

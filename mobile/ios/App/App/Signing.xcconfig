@@ -1,0 +1,3 @@
+// Firma dell'app: il team di sviluppo di chi compila sta in Team.xcconfig, accanto a questo file
+// ed escluso da git (vedi npm run ios:team). Così Xcode non lo scrive nel progetto condiviso.
+#include? "Team.xcconfig"

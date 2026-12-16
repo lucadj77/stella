@@ -12,6 +12,7 @@ import {
 import { layerStatus, revertLayer } from '../../../shared/model/inherit'
 import { useI18n } from '../i18n/context'
 import HelpTip from '../components/HelpTip'
+import { useCoarsePointer } from '../shell/useWidthClass'
 import {
   ColumnIcon,
   FixedIcon,
@@ -24,6 +25,7 @@ import {
 import type { Commands } from './commands'
 import type { EditorAction, EditorState } from './useEditor'
 import PanelSideButton from '../components/PanelSideButton'
+import { useContextMenu } from '../components/useContextMenu'
 import type { PanelSide } from '../components/usePanelWidth'
 
 interface Props {
@@ -120,6 +122,9 @@ export default function LayersPanel({
   const anchor = useRef<string | null>(null)
   // ⌘ (Ctrl) aggiunge o toglie un livello; Maiuscolo seleziona l'intervallo tra l'ultimo
   // livello scelto e quello cliccato, nello stesso gruppo
+  // con il dito non c'è ⌘/Ctrl: l'interruttore «Più livelli» fa aggiungere ogni tocco alla selezione
+  const coarse = useCoarsePointer()
+  const [multi, setMulti] = useState(false)
   const select = (l: Layer, e: React.MouseEvent): void => {
     const parentLayer = findParent(layers, l.id)
     const parent = parentLayer?.id ?? null
@@ -135,13 +140,49 @@ export default function LayersPanel({
       const [a, b] = from < to ? [from, to] : [to, from]
       ids = siblings.slice(a, b + 1).map((x) => x.id)
     } else {
-      if ((e.metaKey || e.ctrlKey) && sameParent)
+      if ((e.metaKey || e.ctrlKey || multi) && sameParent)
         ids = selection.includes(l.id)
           ? selection.filter((id) => id !== l.id)
           : [...selection, l.id]
       anchor.current = l.id
     }
     dispatch({ type: 'select', ids, scope: parent })
+  }
+
+  // menu del tasto destro (o della pressione lunga sul tablet): le azioni della barra in basso
+  // valgono per la selezione, che si aggiorna prima che si scelga una voce
+  const menu = useContextMenu()
+  const latest = useRef(cmd)
+  useEffect(() => {
+    latest.current = cmd
+  })
+  const rowMenu = (l: Layer, own: boolean, e: React.MouseEvent): void => {
+    if (!selection.includes(l.id)) {
+      anchor.current = l.id
+      dispatch({ type: 'select', ids: [l.id], scope: findParent(layers, l.id)?.id ?? null })
+    }
+    const c = (): Commands => latest.current
+    const one = selection.includes(l.id) ? selection.length <= 1 : true
+    // le voci spente dicono perché: in un derivato i livelli del base non si spostano né si
+    // raggruppano; si raggruppano solo livelli dello stesso gruppo
+    const base = !own ? { disabled: true, disabledWhy: t('layers.fromBaseWhy') } : {}
+    const groupOff = own && !one && !cmd.canGroup
+    menu.open(e, [
+      ...(own && one ? [{ label: t('layers.rename'), onClick: () => setRenaming(l.id) }] : []),
+      { label: t('layers.up'), onClick: () => c().move('up'), ...base },
+      { label: t('layers.down'), onClick: () => c().move('down'), ...base },
+      {
+        label: t('layers.groupShort'),
+        onClick: () => c().group(),
+        ...base,
+        ...(groupOff ? { disabled: true, disabledWhy: t('layers.groupWhy') } : {})
+      },
+      ...(l.type === 'group'
+        ? [{ label: t('layers.ungroupShort'), onClick: () => c().ungroup(), ...base }]
+        : []),
+      { label: t('layers.duplicateShort'), onClick: () => c().duplicate() },
+      { label: t('layers.deleteShort'), onClick: () => c().remove(), ...base }
+    ])
   }
 
   const rename = (l: Layer, name: string): void => {
@@ -184,6 +225,7 @@ export default function LayersPanel({
             style={{ paddingLeft: 6 + depth * 14 }}
             onClick={(e) => select(l, e)}
             onDoubleClick={() => own && setRenaming(l.id)}
+            onContextMenu={(e) => rowMenu(l, own, e)}
             draggable={renaming !== l.id && own}
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = 'move'
@@ -351,6 +393,12 @@ export default function LayersPanel({
           <p className="muted small">{t('layers.empty')}</p>
         )}
       </div>
+      {coarse && (
+        <label className="layers-multi" title={t('layers.multiHint')}>
+          <input type="checkbox" checked={multi} onChange={(e) => setMulti(e.target.checked)} />{' '}
+          {t('layers.multi')}
+        </label>
+      )}
       <div className="layers-actions">
         <button disabled={!cmd.canMove} title={t('layers.up')} onClick={() => cmd.move('up')}>
           ↑
@@ -375,6 +423,7 @@ export default function LayersPanel({
           <span className="layers-action-label">{t('layers.deleteShort')}</span>
         </button>
       </div>
+      {menu.node}
     </aside>
   )
 }

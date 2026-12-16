@@ -98,6 +98,11 @@ html {
 }
 
 body {
+  /* iPad e iPhone (app e Safari): la barra di stato e gli angoli dello schermo non coprono
+     l'interfaccia. Sul computer queste distanze valgono 0 */
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+    env(safe-area-inset-left, 0px);
   background: var(--bg);
   color: var(--text);
   font:
@@ -136,6 +141,15 @@ a.button {
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
   background: var(--panel);
+}
+
+/* fra 1180 e 1300 punti (iPad in orizzontale) la barra con le aree sulla stessa riga stava stretta
+   di qualche pixel e l'ultimo pulsante usciva dallo schermo */
+@media (max-width: 1299px) {
+  .toolbar {
+    gap: 6px;
+    padding: 8px;
+  }
 }
 
 .project-name {
@@ -690,6 +704,10 @@ textarea.invalid {
   display: flex;
   background: repeating-conic-gradient(var(--bg) 0 25%, var(--panel) 0 50%) 0 0 / 16px 16px;
   position: relative;
+  /* col dito spostamento e ingrandimento li gestisce l'editor: il browser non deve
+     prendersi il gesto (altrimenti annulla il trascinamento dopo pochi pixel) */
+  touch-action: none;
+  -webkit-touch-callout: none;
 }
 
 .canvas-stage {
@@ -953,6 +971,19 @@ textarea.invalid {
 
 .layer-rename {
   flex: 1;
+}
+
+.layers-multi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.layers-multi input {
+  width: 20px;
+  height: 20px;
 }
 
 .layers-actions {
@@ -6181,6 +6212,16 @@ details.usages button.link {
   width: 320px;
   max-height: 70vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* «Colora tutta la riga» resta sempre visibile in fondo, anche con molti campi */
+.colors-whole-row {
+  position: sticky;
+  bottom: -10px;
+  background: var(--panel);
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--border);
 }
 
 .colors-menu-title {
@@ -7969,6 +8010,23 @@ button.more-button {
   flex: 1;
   min-height: 80px;
   max-height: none;
+}
+
+/* schermi bassi (tablet in orizzontale): la colonna scorre tutta insieme, così l'elenco delle
+   parti non resta schiacciato sotto il disegno */
+@media (max-height: 900px) {
+  .anatomy-detail {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .anatomy-detail .anatomy-layers {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow-y: visible;
+  }
+  .anatomy-card svg {
+    max-height: 42vh;
+  }
 }
 
 .anatomy-mode .insert-card-code {
@@ -16784,6 +16842,8 @@ button.home-next-item {
 }
 .dialog:has(> .sync-dialog) {
   width: 600px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .sync-dialog {
   display: grid;
@@ -16792,9 +16852,24 @@ button.home-next-item {
 .sync-dialog p {
   margin: 0;
 }
+.sync-copy {
+  display: block;
+}
+.sync-copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
 .sync-dialog fieldset {
   display: grid;
   gap: 8px;
+  /* un fieldset non si stringe sotto il suo contenuto: senza questo esce dalla finestra */
+  min-width: 0;
+}
+.sync-dialog select {
+  max-width: 100%;
+  min-width: 0;
 }
 .sync-dialog label.check {
   display: flex;
@@ -16810,7 +16885,7 @@ button.home-next-item {
   width: 72px;
 }
 .sync-dialog label:not(.check) {
-  white-space: nowrap;
+  flex-wrap: wrap;
 }
 .sync-dialog h4 {
   margin: 6px 0 0;
@@ -16842,4 +16917,17 @@ button.home-next-item {
 .sync-report .banner ul {
   margin: 4px 0 0;
   padding-left: 18px;
+}
+
+/* iPad e iPhone: anche ciò che copre tutto lo schermo resta sotto la barra di stato */
+.dialog-backdrop,
+.dialog:has(.setup-full),
+.table-view,
+.icon-layers,
+.search-backdrop,
+.card-sheet {
+  top: env(safe-area-inset-top, 0px);
+}
+.dialog:has(.setup-full) {
+  height: calc(100vh - env(safe-area-inset-top, 0px));
 }
