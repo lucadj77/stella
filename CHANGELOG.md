@@ -16,7 +16,6 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **StellaSync in the web version.** Stella in the browser connects to Google Drive too: **Projects on Drive** downloads a project into the site's private space, and the sign-in lasts one hour without saving anything on the computer. **⚙ › StellaSync… › Sign out and erase everything** syncs, disconnects Google and erases what the site saved, for a computer that is not yours.
 - **Safari and Firefox.** The web version now works in these browsers too: projects are kept in the site's private space (new, imported or from Drive), since they cannot open folders on the computer.
 
-
 #### Fixes
 
 - **Tab in the card form.** Tab goes straight to the next field: the properties, eye and pin buttons beside each field are no longer in the Tab order (they still work with the mouse).
