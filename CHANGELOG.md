@@ -11,12 +11,22 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Visible if.** Under the **Visible** checkbox of every layer, **Condition…** opens the formula assistant: the layer shows only on the components where the condition is true, for example `{points} > 0`. No need to put the layer in a group with a Formula source; a `layer.visible` column in the sheet still wins.
+- **SWITCH formula.** `SWITCH(value; case; result; …; otherwise)` gives the result of the first case equal to the value, with an optional last result for everything else: `=SWITCH({family}; "sea"; "blue"; "land"; "green"; "grey")`. It replaces chains of nested IFs, and the formula assistant offers it as **By value**, with **+ Another case**.
+
+#### Fixes
+
+- **Phones.** Manage project, Help and the Styles and variables panel fit the screen: tabs and filters on one line that scrolls sideways, the list above its details, the last rows no longer under the bar at the bottom.
 
 ### Italiano
 
 #### Novità
 
 - **Visibile se.** Sotto la spunta **Visibile** di ogni livello, **Condizione…** apre l'assistente delle formule: il livello si vede solo sui componenti in cui la condizione è vera, per esempio `{punti} > 0`. Non serve più chiudere il livello in un gruppo con la fonte Formula; una colonna `livello.visible` nel foglio vince ancora.
+- **Formula SWITCH.** `SWITCH(valore; caso; risultato; …; altrimenti)` dà il risultato del primo caso uguale al valore, con un ultimo risultato facoltativo per tutto il resto: `=SWITCH({famiglia}; "mare"; "blu"; "terra"; "verde"; "grigio")`. Sostituisce le catene di IF uno dentro l'altro, e l'assistente delle formule la propone come **Secondo il valore**, con **+ Un altro caso**.
+
+#### Correzioni
+
+- **Telefono.** Gestisci il progetto, Aiuto e il pannello Stili e variabili stanno nello schermo: schede e filtri su una riga che scorre di lato, l'elenco sopra i suoi dettagli, le ultime righe non più sotto la barra in basso.
 
 ## 1.19.0-beta.2
 

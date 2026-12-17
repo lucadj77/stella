@@ -43,6 +43,11 @@ export const FUNCTION_SPECS: Record<string, FunctionSpec> = {
     args: [a('condition', 'condition'), a('ifTrue', 'result'), a('ifFalse', 'result')],
     min: 2
   },
+  SWITCH: {
+    args: [a('value', 'value'), a('case', 'value'), a('result', 'result')],
+    variadic: true,
+    min: 3
+  },
   AND: { args: [a('condition', 'condition')], variadic: true, min: 1 },
   OR: { args: [a('condition', 'condition')], variadic: true, min: 1 },
   NOT: { args: [a('condition', 'condition')] },
@@ -70,6 +75,8 @@ export const FUNCTION_SPECS: Record<string, FunctionSpec> = {
 export function argSpec(fn: string, i: number): ArgSpec {
   const spec = FUNCTION_SPECS[fn]
   if (!spec) return a('value', 'value')
+  // SWITCH: dopo l'espressione, coppie valore → risultato
+  if (fn === 'SWITCH' && i > 0) return spec.args[i % 2 === 1 ? 1 : 2]
   return spec.args[Math.min(i, spec.args.length - 1)]
 }
 
@@ -144,6 +151,7 @@ export const CATALOG: Record<FormulaCategory, CatalogEntry[]> = {
   condition: [
     { id: 'if', fn: 'IF', make: () => call('IF', E, E, E) },
     cases,
+    { id: 'switch', fn: 'SWITCH', make: () => call('SWITCH', E, E, E, E, E, E) },
     { id: 'compare', make: () => bin('=', E, E) },
     { id: 'and', fn: 'AND', make: () => call('AND', E, E) },
     { id: 'or', fn: 'OR', make: () => call('OR', E, E) },
@@ -250,6 +258,26 @@ export function addArg(root: FormulaNode, path: NodePath, at?: number): FormulaN
   const args = [...n.args]
   args.splice(at ?? args.length, 0, E)
   return replaceAt(root, path, { ...n, args })
+}
+
+/** SWITCH: aggiunge una coppia valore → risultato prima del predefinito, se c'è */
+export function addSwitchCase(root: FormulaNode, path: NodePath): FormulaNode {
+  const n = nodeAt(root, path)
+  if (n?.k !== 'call') return root
+  const args = [...n.args]
+  const at = args.length % 2 === 0 ? args.length - 1 : args.length
+  args.splice(at, 0, E, E)
+  return replaceAt(root, path, { ...n, args })
+}
+
+/** Ruolo dell'argomento i di SWITCH: espressione, valore n, risultato n, o predefinito */
+export function switchRole(
+  argCount: number,
+  i: number
+): { role: 'value' | 'case' | 'result' | 'otherwise'; n: number } {
+  if (i === 0) return { role: 'value', n: 0 }
+  if (argCount % 2 === 0 && i === argCount - 1) return { role: 'otherwise', n: 0 }
+  return { role: i % 2 === 1 ? 'case' : 'result', n: Math.ceil(i / 2) }
 }
 
 export function hasEmpty(n: FormulaNode): boolean {
