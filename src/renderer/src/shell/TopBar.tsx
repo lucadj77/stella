@@ -61,6 +61,8 @@ interface Props {
   projectMenu: MenuEntry[]
   /** Chiude il progetto e torna alla schermata d'ingresso */
   onClose(): void
+  /** tasto di StellaSync accanto al nome del progetto, se StellaSync c'è */
+  syncButton?: React.ReactNode
   /** La scorciatoia per chiudere, come si scrive su questo sistema; vuota se non c'è */
   closeKey: string
   onHelp(): void
@@ -94,6 +96,7 @@ export default function TopBar({
   exportMenu,
   projectMenu,
   onClose,
+  syncButton,
   closeKey,
   onHelp,
   onSearch,
@@ -140,6 +143,7 @@ export default function TopBar({
       >
         <ExitIcon />
       </button>
+      {syncButton}
       <MoreMenu
         className="project-name project-menu tour-project"
         label={`${project.file.name} ▾`}

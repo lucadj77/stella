@@ -6859,6 +6859,8 @@ export const en = {
   'sync.home.synced': 'StellaSync: synced {when}',
   'sync.home.off': 'StellaSync: not synced',
   'sync.recentSynced': 'Synced with StellaSync',
+  'sync.button': 'StellaSync: status and sync',
+  'sync.settingsMenu': 'StellaSync settings…',
   'sync.wipe': 'Sign out and erase everything…',
   'sync.wipeHint': 'For a computer that is not yours: syncs the open project, disconnects Google and erases projects, settings and recent projects from this browser',
   'sync.wipeConfirm.title': 'Erase everything from this browser?',

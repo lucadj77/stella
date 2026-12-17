@@ -3,6 +3,7 @@ import { Folders, toBase64 } from '../fs/native'
 import {
   webAccessToken,
   webAccountEmail,
+  webForgetAccessToken,
   webRememberEmail,
   webSignIn,
   webSignOut,
@@ -131,15 +132,16 @@ export async function signIn(): Promise<void> {
 
 export async function signOut(): Promise<void> {
   if (inBrowser()) return webSignOut()
-  const s = await load()
+  // niente revoca presso Google: il permesso vale per tutti i dispositivi collegati, e ritirarlo
+  // qui scollegherebbe anche gli altri
   access = null
   await save(null)
-  if (s)
-    await CapacitorHttp.post({
-      url: 'https://oauth2.googleapis.com/revoke',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      data: { token: s.refresh }
-    }).catch(() => undefined)
+}
+
+/** Il token d'accesso in memoria non vale più (Google l'ha rifiutato) */
+export function forgetAccessToken(): void {
+  if (inBrowser()) webForgetAccessToken()
+  else access = null
 }
 
 /** Token d'accesso valido, rinnovato quando scade */

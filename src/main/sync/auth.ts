@@ -155,6 +155,11 @@ export async function accountEmail(): Promise<string | undefined> {
 }
 
 /** Token d'accesso valido, rinnovato quando scade */
+/** Il token d'accesso in memoria non vale più: il prossimo si chiede con quello di aggiornamento */
+export function forgetAccessToken(): void {
+  access = null
+}
+
 export async function accessToken(): Promise<string> {
   if (access && access.expires > Date.now()) return access.token
   const s = await load()
@@ -165,11 +170,8 @@ export async function accessToken(): Promise<string> {
 
 /** Scollega l'account e revoca il permesso */
 export async function signOut(): Promise<void> {
-  const s = await load()
+  // niente revoca presso Google: il permesso vale per tutti i dispositivi collegati (computer,
+  // tablet, browser), e ritirarlo qui scollegherebbe anche gli altri
   access = null
   await save(null)
-  if (s)
-    await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(s.refresh)}`, {
-      method: 'POST'
-    }).catch(() => undefined)
 }

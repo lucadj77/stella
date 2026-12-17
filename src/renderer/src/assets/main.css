@@ -17021,6 +17021,82 @@ button.home-next-item {
 .sync-dialog p {
   margin: 0;
 }
+.sync-button-box {
+  position: relative;
+  display: inline-flex;
+}
+
+.sync-button {
+  color: var(--muted);
+}
+
+.sync-button.on {
+  color: var(--accent);
+}
+
+.sync-button.syncing {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.sync-button.syncing .sync-icon {
+  animation: sync-pulse 1.2s ease-in-out infinite;
+}
+
+.sync-button.problem {
+  color: #fff;
+  background: var(--danger, #c0392b);
+  border-color: var(--danger, #c0392b);
+}
+
+@keyframes sync-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.sync-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+  background: var(--panel, #fff);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+}
+
+.sync-pop-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.sync-pop-title .sync-icon {
+  color: var(--accent);
+}
+
+.sync-pop-state {
+  margin: 6px 0;
+}
+
+.sync-pop p {
+  margin: 4px 0;
+}
+
+.sync-pop-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 10px;
+}
+
 .sync-wipe {
   margin-top: 16px;
   padding-top: 12px;

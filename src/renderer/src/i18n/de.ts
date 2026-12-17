@@ -7038,6 +7038,8 @@ export const de: Record<MessageKey, string> = {
   'sync.home.synced': 'StellaSync: synchronisiert {when}',
   'sync.home.off': 'StellaSync: nicht synchronisiert',
   'sync.recentSynced': 'Mit StellaSync synchronisiert',
+  'sync.button': 'StellaSync: Status und Synchronisierung',
+  'sync.settingsMenu': 'StellaSync-Einstellungen…',
   'sync.wipe': 'Abmelden und alles löschen…',
   'sync.wipeHint': 'Für einen Computer, der nicht Ihnen gehört: synchronisiert das offene Projekt, trennt Google und löscht Projekte, Einstellungen und zuletzt geöffnete Projekte aus diesem Browser',
   'sync.wipeConfirm.title': 'Alles aus diesem Browser löschen?',

@@ -23,6 +23,11 @@ export class DriveError extends Error {
 export interface DriveOptions {
   /** token d'accesso valido (rinnovato da chi lo fornisce) */
   token: () => Promise<string>
+  /**
+   * Dimentica il token d'accesso in memoria: Google l'ha rifiutato (401), per esempio perché il
+   * permesso è stato ritirato o rinnovato altrove; il prossimo token() ne chiede uno nuovo
+   */
+  invalidate?: () => void
   fetch?: typeof fetch
   /** attesa fra un tentativo e l'altro, sostituibile nei test */
   sleep?: (ms: number) => Promise<void>
@@ -52,6 +57,7 @@ export class DriveRemote implements Remote {
 
   /** Richiesta con ripetizione e attesa crescente sui limiti di Google e sugli errori del server */
   async request(url: string, init: RequestInit = {}): Promise<Response> {
+    let renewed = false
     for (let attempt = 0; ; attempt++) {
       const token = await this.opts.token()
       const headers = new Headers(init.headers)
@@ -66,6 +72,11 @@ export class DriveRemote implements Remote {
       }
       if (res.ok) return res
       const body = await res.text()
+      if (res.status === 401 && !renewed && this.opts.invalidate) {
+        renewed = true
+        this.opts.invalidate()
+        continue
+      }
       const limited =
         res.status === 429 ||
         res.status >= 500 ||

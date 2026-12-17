@@ -15,6 +15,7 @@ import { Capacitor } from '@capacitor/core'
 import { WebLocalFs, readWebManifest } from './localFs'
 import {
   accessToken,
+  forgetAccessToken,
   accountEmail,
   rememberEmail,
   signIn,
@@ -39,7 +40,8 @@ export async function readSyncSettings(): Promise<SyncSettings> {
 }
 
 let drive: DriveRemote | null = null
-const remote = (): DriveRemote => (drive ??= new DriveRemote({ token: accessToken }))
+const remote = (): DriveRemote =>
+  (drive ??= new DriveRemote({ token: accessToken, invalidate: forgetAccessToken }))
 
 async function emptyFolder(parent: string, name: string): Promise<string> {
   await mkdir(parent, { recursive: true })

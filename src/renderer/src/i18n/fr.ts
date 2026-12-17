@@ -7039,6 +7039,8 @@ export const fr: Record<MessageKey, string> = {
   'sync.home.synced': 'StellaSync : synchronisé {when}',
   'sync.home.off': 'StellaSync : non synchronisé',
   'sync.recentSynced': 'Synchronisé avec StellaSync',
+  'sync.button': 'StellaSync : état et synchronisation',
+  'sync.settingsMenu': 'Réglages de StellaSync…',
   'sync.wipe': 'Se déconnecter et tout effacer…',
   'sync.wipeHint': 'Pour un ordinateur qui n\'est pas le vôtre : synchronise le projet ouvert, déconnecte Google et efface de ce navigateur projets, réglages et projets récents',
   'sync.wipeConfirm.title': 'Tout effacer de ce navigateur ?',

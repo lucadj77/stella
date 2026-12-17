@@ -7,6 +7,7 @@ import { Dialog } from '../editor/dialogs'
 import { SyncIcon } from '../components/icons'
 import { useI18n } from '../i18n/context'
 import type { StellaSync } from './useStellaSync'
+import { useWipe } from './useWipe'
 
 // Finestra di StellaSync: account Google, questo progetto, quando sincronizzare, copie di sicurezza
 
@@ -134,10 +135,6 @@ const BROWSER_SPACE = '/Stella'
 /** Il browser apre le cartelle del computer (Chrome, Edge, Opera) */
 const FOLDERS = typeof window !== 'undefined' && 'showDirectoryPicker' in window
 
-/**
- * «Esci e cancella tutto», solo nel browser: per chi usa Stella su un computer non suo. Prima
- * sincronizza il progetto aperto, se è collegato, poi scollega Google e cancella i dati del sito.
- */
 function WipeBox({
   sync,
   dirty,
@@ -148,49 +145,19 @@ function WipeBox({
   save(): Promise<boolean>
 }): React.JSX.Element | null {
   const { t } = useI18n()
-  const [wiping, setWiping] = useState(false)
-  const api = window.api.sync
-  if (!api?.wipe) return null
-  const go = async (): Promise<void> => {
-    const lost = (await api.unsyncedInBrowser?.().catch(() => [])) ?? []
-    const ok = await confirmKey(
-      t,
-      'sync.wipeConfirm',
-      { lost: lost.length ? t('sync.wipeLost', { names: lost.join(', ') }) : '' },
-      { danger: true }
-    )
-    if (!ok) return
-    setWiping(true)
-    try {
-      if (sync.status?.signedIn && sync.status.project) {
-        let synced = true
-        try {
-          if (dirty && !(await save())) synced = false
-          else await api.run()
-        } catch {
-          synced = false
-        }
-        if (!synced && !(await confirmKey(t, 'sync.wipeSyncFailed', undefined, { danger: true })))
-          return
-      }
-      await api.wipe!()
-      // la pagina riparte vuota, senza ricreare nulla
-      location.replace(location.pathname + '?wiped')
-    } finally {
-      setWiping(false)
-    }
-  }
+  const w = useWipe(sync, dirty, save)
+  if (!w) return null
   return (
     <div className="sync-wipe">
       <button
         className="danger"
-        disabled={wiping || sync.busy}
+        disabled={w.wiping || sync.busy}
         title={t('sync.wipeHint')}
-        onClick={go}
+        onClick={w.wipe}
       >
         {t('sync.wipe')}
       </button>
-      {wiping && <span className="muted small">{t('sync.wiping')}</span>}
+      {w.wiping && <span className="muted small">{t('sync.wiping')}</span>}
       <p className="muted small">{t('sync.wipeHint')}.</p>
     </div>
   )

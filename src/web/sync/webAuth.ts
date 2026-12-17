@@ -38,7 +38,6 @@ interface Gis {
         callback: (r: TokenResponse) => void
         error_callback?: (e: { type?: string; message?: string }) => void
       }): TokenClient
-      revoke(token: string, done?: () => void): void
     }
   }
 }
@@ -115,22 +114,22 @@ export function webRememberEmail(email: string): void {
   if (session) write({ ...session, email })
 }
 
+/** Il token non vale più: al prossimo uso se ne chiede uno nuovo a Google */
+export function webForgetAccessToken(): void {
+  if (session) write({ ...session, expires: 0 })
+}
+
 /** Collega l'account: va chiamata subito dopo un clic, perché si apre una finestra di Google */
 export async function webSignIn(): Promise<void> {
   await requestToken(session ? '' : undefined)
 }
 
-/** Scollega l'account e ritira il permesso dato a Stella */
+/**
+ * Scollega l'account in questa scheda: il token si dimentica (scade comunque entro un'ora). Non si
+ * ritira il permesso presso Google, che vale anche per gli altri dispositivi collegati.
+ */
 export async function webSignOut(): Promise<void> {
-  const s = session
   write(null)
-  if (!s) return
-  try {
-    const g = await loadGis()
-    await new Promise<void>((resolve) => g.accounts.oauth2.revoke(s.token, resolve))
-  } catch {
-    // senza rete il token scade comunque entro un'ora
-  }
 }
 
 /**
