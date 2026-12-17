@@ -1986,6 +1986,32 @@ export const en = {
   'export.preparing': 'Preparing…',
   'export.progress': '{done} of {total}…',
   'export.done': 'Files exported: {n}.',
+  'export.cloud.label': 'Online',
+  'export.cloud.upload': 'Upload to Steam Cloud',
+  'export.cloud.hint':
+    'Images and models go to your Steam Cloud through Tabletop Simulator 2, which must be open (the main menu is enough). The objects in Saved Objects then work in multiplayer and on other computers, with no Cloud Manager. Only changed files are uploaded again. Anyone with the address can see a file.',
+  'export.cloud.replace': 'Replace changed files',
+  'export.cloud.replaceNote':
+    'When an image changes, its old version is deleted from Steam Cloud to save space. A game saved before this export loses the changed images until you take the updated object again from Saved Objects. Turn it off to keep the old files.',
+  'export.cloud.cleanup': 'Clean up files no longer used…',
+  'export.cloud.looking': 'Reading Steam Cloud…',
+  'export.cloud.nothingUnused': 'Every file in the project’s Steam Cloud folder is in use.',
+  'export.cloud.unusedList':
+    'Files no object uses any more: {n} ({mb} MB). Deleting them cannot be undone, and games saved with them lose those images.',
+  'export.cloud.deleteN': 'Delete files: {n}',
+  'export.cloud.deleted': 'Files deleted from Steam Cloud: {n}.',
+  'export.cloud.result':
+    'Steam Cloud: uploaded {uploaded}, already online {reused}, old versions deleted {deleted}.',
+  'export.cloud.notInstalled':
+    'Tabletop Simulator 2 was not found ({file} is missing). Start the game once, then export again.',
+  'export.cloud.notRunning':
+    'Tabletop Simulator is not open, or its access is off. Open the game (the main menu is enough) and check Settings > Other > Tools > AI Assistant Access: Stella uses the same access to upload.',
+  'export.cloud.unauthorized':
+    'Tabletop Simulator refused the connection. Close and reopen the game, then export again.',
+  'export.cloud.tooLarge': '{file} is larger than 100 MB, the Steam Cloud limit for one file.',
+  'export.cloud.failed':
+    'Upload to Steam Cloud failed ({error}). The objects were saved with the files on this computer.',
+  'export.cloud.deleteFailed': 'An old version could not be deleted from Steam Cloud: {error}',
   'export.cancelled': 'Stopped. Files exported: {n}.',
   'export.openFolder': 'Open {folder}',
   'export.missingFonts':
@@ -6862,18 +6888,23 @@ export const en = {
   'sync.button': 'StellaSync: status and sync',
   'sync.settingsMenu': 'StellaSync settings…',
   'sync.wipe': 'Sign out and erase everything…',
-  'sync.wipeHint': 'For a computer that is not yours: syncs the open project, disconnects Google and erases projects, settings and recent projects from this browser',
+  'sync.wipeHint':
+    'For a computer that is not yours: syncs the open project, disconnects Google and erases projects, settings and recent projects from this browser',
   'sync.wipeConfirm.title': 'Erase everything from this browser?',
-  'sync.wipeConfirm': 'If the open project is connected to StellaSync, it syncs first. Then Stella disconnects Google and erases from this browser the projects saved in the site, the settings and the recent projects list. The projects on Drive stay.{lost}',
+  'sync.wipeConfirm':
+    'If the open project is connected to StellaSync, it syncs first. Then Stella disconnects Google and erases from this browser the projects saved in the site, the settings and the recent projects list. The projects on Drive stay.{lost}',
   'sync.wipeConfirm.ok': 'Sign out and erase',
   'sync.wipeLost': '\n\nThese projects are not on Drive and will be lost: {names}.',
   'sync.wipeSyncFailed.title': 'Erase anyway?',
-  'sync.wipeSyncFailed': 'The sync did not succeed: the latest changes to the open project may not be on Drive.',
+  'sync.wipeSyncFailed':
+    'The sync did not succeed: the latest changes to the open project may not be on Drive.',
   'sync.wipeSyncFailed.ok': 'Erase anyway',
   'sync.wiping': 'Erasing…',
-  'sync.browserSpace': 'Stella\'s space in this browser',
-  'sync.browserSpaceNote': 'In this browser projects are kept in the site\'s private space, which the browser can empty (Safari does if you do not use Stella for a few days). Keep them on Google Drive with StellaSync.',
-  'web.noFolders': 'This browser does not open folders on your computer: projects are kept in the site\'s space. Use Projects on Drive, New project or Import.',
+  'sync.browserSpace': "Stella's space in this browser",
+  'sync.browserSpaceNote':
+    "In this browser projects are kept in the site's private space, which the browser can empty (Safari does if you do not use Stella for a few days). Keep them on Google Drive with StellaSync.",
+  'web.noFolders':
+    "This browser does not open folders on your computer: projects are kept in the site's space. Use Projects on Drive, New project or Import.",
   'sync.home.reloaded': 'Updated with the changes that came from Drive.',
   'home.kindFilter': 'Show only one kind',
   'home.kindAll': 'All',

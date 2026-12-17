@@ -37,6 +37,7 @@ import CreditsDialog from './CreditsDialog'
 import DesktopOnlyDialog from './DesktopOnlyDialog'
 import OffsetHelp from './OffsetHelp'
 import ExportPreview from './ExportPreview'
+import TtsCloudCleanup from './TtsCloudCleanup'
 import ComponentPicker, { type PickedRows } from './ComponentPicker'
 import LivePreview from './LivePreview'
 import { ResultLinks } from './ExportToast'
@@ -1319,6 +1320,25 @@ function ExportDialogFull({
               {folderField(tts.ttsFolder, defaults.tts, 'ttsFolder')}
             </Row>
           )}
+          <Row
+            label={t('export.cloud.label')}
+            hint={t('export.cloud.hint')}
+            help={
+              tts.cloud ? (
+                <>
+                  {check(
+                    tts.cloudReplace !== false,
+                    (cloudReplace) => patch({ cloudReplace }),
+                    'export.cloud.replace'
+                  )}
+                  <p className="export-hint">{t('export.cloud.replaceNote')}</p>
+                  <TtsCloudCleanup project={project.file.name} />
+                </>
+              ) : undefined
+            }
+          >
+            {check(!!tts.cloud, (cloud) => patch({ cloud }), 'export.cloud.upload')}
+          </Row>
         </>
       )}
       <Section
@@ -1598,6 +1618,7 @@ function ExportDialogFull({
                 ? t('export.cancelled', { n: result.files })
                 : t('export.done', { n: result.files })}
             </p>
+            {result.cloud && <p>{t('export.cloud.result', result.cloud)}</p>}
             {result.warnings.map((w, i) => (
               <p key={i} className="field-error">
                 {t(w)}

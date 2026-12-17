@@ -53,6 +53,7 @@ import type {
   ExportProfiles,
   ExportProgress,
   ExportResult,
+  TtsCloudFile,
   Scene
 } from './export'
 import type { IconifySet } from './iconify'
@@ -493,6 +494,10 @@ export interface Api {
   /** Esporta immagini, PDF o Tabletop Simulator; l'avanzamento arriva a onExportProgress */
   runExport(job: ExportJob, context: ExportContext): Promise<ExportResult>
   cancelExport(): void
+  /** File della cartella del progetto su Steam Cloud che nessun oggetto esportato usa più */
+  ttsCloudUnused(project: string): Promise<TtsCloudFile[]>
+  /** Cancella da Steam Cloud i file scelti; restituisce quanti */
+  ttsCloudDelete(project: string, files: TtsCloudFile[]): Promise<number>
   onExportProgress(cb: (p: ExportProgress) => void): () => void
   chooseExportFolder(current: string): Promise<string | null>
   /** Ricorda le opzioni di esportazione nel file di progetto */

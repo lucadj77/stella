@@ -2017,6 +2017,34 @@ export const it: Record<MessageKey, string> = {
   'export.preparing': 'Preparazione…',
   'export.progress': '{done} di {total}…',
   'export.done': 'File esportati: {n}.',
+  'export.cloud.label': 'Online',
+  'export.cloud.upload': 'Carica su Steam Cloud',
+  'export.cloud.hint':
+    'Immagini e modelli vanno sul tuo Steam Cloud attraverso Tabletop Simulator 2, che deve essere aperto (basta il menu principale). Gli oggetti in Saved Objects funzionano così anche in multigiocatore e su altri computer, senza Cloud Manager. Si ricaricano solo i file cambiati. Chi conosce l’indirizzo di un file può vederlo.',
+  'export.cloud.replace': 'Sostituisci i file cambiati',
+  'export.cloud.replaceNote':
+    'Quando un’immagine cambia, la sua versione vecchia si cancella da Steam Cloud per risparmiare spazio. Una partita salvata prima di questa esportazione perde le immagini cambiate finché non riprendi l’oggetto aggiornato da Saved Objects. Spegnila per tenere i vecchi file.',
+  'export.cloud.cleanup': 'Pulisci file non più usati…',
+  'export.cloud.looking': 'Lettura di Steam Cloud…',
+  'export.cloud.nothingUnused':
+    'Tutti i file della cartella del progetto su Steam Cloud sono in uso.',
+  'export.cloud.unusedList':
+    'File che nessun oggetto usa più: {n} ({mb} MB). La cancellazione non si può annullare, e le partite salvate con questi file perdono quelle immagini.',
+  'export.cloud.deleteN': 'Cancella i file: {n}',
+  'export.cloud.deleted': 'File cancellati da Steam Cloud: {n}.',
+  'export.cloud.result':
+    'Steam Cloud: caricati {uploaded}, già online {reused}, versioni vecchie cancellate {deleted}.',
+  'export.cloud.notInstalled':
+    'Tabletop Simulator 2 non trovato (manca {file}). Avvia il gioco una volta, poi esporta di nuovo.',
+  'export.cloud.notRunning':
+    'Tabletop Simulator non è aperto, o l’accesso è spento. Apri il gioco (basta il menu principale) e controlla Settings > Other > Tools > AI Assistant Access: Stella usa lo stesso accesso per caricare.',
+  'export.cloud.unauthorized':
+    'Tabletop Simulator ha rifiutato il collegamento. Chiudi e riapri il gioco, poi esporta di nuovo.',
+  'export.cloud.tooLarge': '{file} supera 100 MB, il limite di Steam Cloud per un file.',
+  'export.cloud.failed':
+    'Caricamento su Steam Cloud non riuscito ({error}). Gli oggetti sono stati salvati con i file di questo computer.',
+  'export.cloud.deleteFailed':
+    'Una versione vecchia non si è potuta cancellare da Steam Cloud: {error}',
   'export.cancelled': 'Interrotto. File esportati: {n}.',
   'export.openFolder': 'Apri {folder}',
   'export.missingFonts':
@@ -6942,18 +6970,23 @@ export const it: Record<MessageKey, string> = {
   'sync.button': 'StellaSync: stato e sincronizzazione',
   'sync.settingsMenu': 'Impostazioni di StellaSync…',
   'sync.wipe': 'Esci e cancella tutto…',
-  'sync.wipeHint': 'Per un computer che non è il tuo: sincronizza il progetto aperto, scollega Google e cancella da questo browser progetti, impostazioni e recenti',
+  'sync.wipeHint':
+    'Per un computer che non è il tuo: sincronizza il progetto aperto, scollega Google e cancella da questo browser progetti, impostazioni e recenti',
   'sync.wipeConfirm.title': 'Cancellare tutto da questo browser?',
-  'sync.wipeConfirm': 'Se il progetto aperto è collegato a StellaSync, prima si sincronizza. Poi Stella scollega Google e cancella da questo browser i progetti salvati nel sito, le impostazioni e l\'elenco dei recenti. I progetti su Drive restano.{lost}',
+  'sync.wipeConfirm':
+    "Se il progetto aperto è collegato a StellaSync, prima si sincronizza. Poi Stella scollega Google e cancella da questo browser i progetti salvati nel sito, le impostazioni e l'elenco dei recenti. I progetti su Drive restano.{lost}",
   'sync.wipeConfirm.ok': 'Esci e cancella',
   'sync.wipeLost': '\n\nQuesti progetti non sono su Drive e andranno persi: {names}.',
   'sync.wipeSyncFailed.title': 'Cancellare comunque?',
-  'sync.wipeSyncFailed': 'La sincronizzazione non è riuscita: le ultime modifiche del progetto aperto potrebbero non essere su Drive.',
+  'sync.wipeSyncFailed':
+    'La sincronizzazione non è riuscita: le ultime modifiche del progetto aperto potrebbero non essere su Drive.',
   'sync.wipeSyncFailed.ok': 'Cancella comunque',
   'sync.wiping': 'Cancellazione in corso…',
   'sync.browserSpace': 'Spazio di Stella in questo browser',
-  'sync.browserSpaceNote': 'In questo browser i progetti stanno nello spazio privato del sito, e il browser può svuotarlo (Safari lo fa se non usi Stella per qualche giorno). Tienili su Google Drive con StellaSync.',
-  'web.noFolders': 'Questo browser non apre le cartelle del computer: i progetti stanno nello spazio del sito. Usa Progetti su Drive, Nuovo progetto o Importa.',
+  'sync.browserSpaceNote':
+    'In questo browser i progetti stanno nello spazio privato del sito, e il browser può svuotarlo (Safari lo fa se non usi Stella per qualche giorno). Tienili su Google Drive con StellaSync.',
+  'web.noFolders':
+    'Questo browser non apre le cartelle del computer: i progetti stanno nello spazio del sito. Usa Progetti su Drive, Nuovo progetto o Importa.',
   'sync.home.reloaded': 'Aggiornato con le modifiche arrivate da Drive.',
   'home.kindFilter': 'Mostra un solo tipo',
   'home.kindAll': 'Tutti',

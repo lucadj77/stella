@@ -120,6 +120,8 @@ import { defaultTarget, importTtc } from './import/ttc'
 import { defaultNandeckTarget, importNandeck, scanNandeck } from './import/nandeck'
 import { defaultDextrousTarget, importDextrous, scanDextrous } from './import/dextrous'
 import { runExport } from './export/run'
+import { ttsCloudEnv, ttsErrorMessage } from './tts/env'
+import { deleteCloudFiles, unusedCloudFiles, type CloudFile } from './tts/cloud'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
 import { saveExportProfiles } from './project/exportProfiles'
@@ -706,10 +708,29 @@ function registerIpc(): void {
       documents: app.getPath('documents'),
       context,
       onProgress: (p) => !event.sender.isDestroyed() && event.sender.send('export:progress', p),
-      isCancelled: () => cancelExport
+      isCancelled: () => cancelExport,
+      ttsCloud: ttsCloudEnv(app.getPath('home'), folder)
     })
   })
   ipcMain.on('export:cancel', () => (cancelExport = true))
+
+  // ——— File del progetto su Steam Cloud (TTS 2) che nessun oggetto usa più ———
+  ipcMain.handle('tts-cloud:unused', async (_, project: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    try {
+      return await unusedCloudFiles(app.getPath('home'), folder, project)
+    } catch (e) {
+      throw new MessageError(ttsErrorMessage(e, app.getPath('home')))
+    }
+  })
+  ipcMain.handle('tts-cloud:delete', async (_, project: string, files: CloudFile[]) => {
+    try {
+      return await deleteCloudFiles(app.getPath('home'), project, files)
+    } catch (e) {
+      throw new MessageError(ttsErrorMessage(e, app.getPath('home')))
+    }
+  })
 
   ipcMain.handle('export:choose-folder', async (_, current: string) => {
     const result = await dialog.showOpenDialog({

@@ -59,6 +59,7 @@ export default function ExportToast({
               ×
             </button>
           </div>
+          {result?.cloud && <p className="small">{t('export.cloud.result', result.cloud)}</p>}
           {!!result?.warnings.length && (
             <details>
               <summary>{t('export.toast.warnings', { n: result.warnings.length })}</summary>

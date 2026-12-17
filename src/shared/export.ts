@@ -138,6 +138,13 @@ export interface TtsOptions extends Omit<CommonOptions, 'folder'> {
   /** Campo per Nickname e Description; vuoto per lasciarli vuoti */
   nickname: string
   description: string
+  /**
+   * Carica immagini e modelli su Steam Cloud attraverso Tabletop Simulator 2 aperto: i JSON
+   * puntano agli indirizzi online invece che ai file del computer. Solo nell'app per computer.
+   */
+  cloud?: boolean
+  /** Con cloud: cancella dal cloud la versione vecchia dei file cambiati (assente: sì) */
+  cloudReplace?: boolean
   /** Oggetto da creare per ogni set, per nome del set; un set assente diventa un mazzo di carte */
   objects?: Record<string, TtsSetObject>
 }
@@ -410,6 +417,19 @@ export interface ExportResult {
 
   warnings: Message[]
   cancelled: boolean
+  /** Caricamento su Steam Cloud: file caricati, già online e versioni vecchie cancellate */
+  cloud?: { uploaded: number; reused: number; deleted: number }
+}
+
+/** Un file su Steam Cloud, come lo elenca Tabletop Simulator 2 */
+export interface TtsCloudFile {
+  id: string
+  name: string
+  url: string
+  size: number
+  date: string
+  folder: string
+  revision: string
 }
 
 export interface ExportProgress {

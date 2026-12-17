@@ -36,6 +36,7 @@ import { cutInstructions, planCut, type Translate } from '../shared/cutPlan'
 import { localizationOf, missingTranslations, projectLanguages } from '../shared/model/language'
 import { numberFormatting } from '../shared/model/numberFormat'
 import { runExport } from './export/run'
+import { ttsCloudEnv } from './tts/env'
 import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
 import { ExportWindow } from './export/window'
@@ -111,8 +112,11 @@ Commands:
   render <project> [--set S] [--card N[,M,A-B]] [--side front|back|both]
          [--dpi 150] [--out folder] [--lang L]
                                        Draw cards as PNG files (default folder: export/stella-render)
-  export <project> --profile NAME [--lang L|all]
-                                       Run a named export profile saved in the project
+  export <project> --profile NAME [--lang L|all] [--tts-cloud [--tts-cloud-keep]]
+                                       Run a named export profile saved in the project;
+                                       --tts-cloud uploads a Tabletop Simulator export to Steam
+                                       Cloud through the open game (TTS 2), --tts-cloud-keep
+                                       keeps the old versions of changed files online
   new <name> <parent folder>           Create an empty project
   stats <project> <set> [--column C]  How many cards have each value of every field (or one),
                                        with sum, average, median, mode, min, max and standard
@@ -696,9 +700,14 @@ async function exportJob(project: LoadedProject, job: ExportJob): Promise<number
       variables: project.file.variables ?? {}
     },
     onProgress: () => undefined,
-    isCancelled: () => false
+    isCancelled: () => false,
+    ttsCloud: ttsCloudEnv(app.getPath('home'), project.folder)
   })
   print(`${r.files} files in ${r.folders.join(', ') || '(nothing exported)'}`)
+  if (r.cloud)
+    print(
+      `Steam Cloud: ${r.cloud.uploaded} uploaded, ${r.cloud.reused} already online, ${r.cloud.deleted} old versions deleted`
+    )
   for (const w of r.warnings) print(`Warning: ${messageText(w)}`)
   return 0
 }
@@ -784,7 +793,13 @@ async function exportProfile(p: Parsed): Promise<number> {
             : {
                 ...base,
                 kind: 'tts',
-                options: { ...DEFAULT_TTS, nickname: project.file.name, ...profile.options }
+                options: {
+                  ...DEFAULT_TTS,
+                  nickname: project.file.name,
+                  ...profile.options,
+                  ...(p.flags['tts-cloud'] ? { cloud: true } : {}),
+                  ...(p.flags['tts-cloud-keep'] ? { cloudReplace: false } : {})
+                }
               }
     const code = await exportJob(project, job)
     if (code) return code
