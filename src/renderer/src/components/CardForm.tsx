@@ -278,6 +278,8 @@ function CardForm({
     const pinTool = opts.prop && (
       <span className="field-tools">
         <button
+          // fuori dal Tab: Tab passa da un campo al successivo, il mouse li usa
+          tabIndex={-1}
           className={'icon-btn' + (pinned.has(h) ? ' on' : '')}
           aria-pressed={pinned.has(h)}
           title={t(pinned.has(h) ? 'cardForm.unpin' : 'cardForm.pin')}
@@ -296,6 +298,8 @@ function CardForm({
       <span className="field-tools">
         {layerOf.has(h) && !calc && (
           <button
+            // fuori dal Tab: Tab passa da un campo al successivo, il mouse li usa
+            tabIndex={-1}
             className={'icon-btn' + (details.has(h) ? ' on' : '')}
             aria-expanded={details.has(h)}
             title={t('cardForm.details')}
@@ -311,6 +315,8 @@ function CardForm({
         )}
         {layerOf.has(h) && !calc && (
           <button
+            // fuori dal Tab: Tab passa da un campo al successivo, il mouse li usa
+            tabIndex={-1}
             className={'icon-btn' + (isVisible ? '' : ' off')}
             aria-pressed={!isVisible}
             title={t('cardForm.toggleVisible')}
