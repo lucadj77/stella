@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixes
+
+- **On-screen keyboard.** On phones and tablets, in the browser too, the keyboard no longer covers the fields at the bottom of windows: they can be scrolled into view and the field you type in stays visible.
+- **Stella on the iPhone Home screen.** Added to the Home screen from Safari, Stella opens full screen with its own icon and a status bar matching the app.
+
+### Italiano
+
+#### Correzioni
+
+- **Tastiera a schermo.** Su telefono e tablet, anche nel browser, la tastiera non copre più i campi in fondo alle finestre: si possono scorrere in vista e il campo in cui scrivi resta visibile.
+- **Stella sulla schermata Home dell'iPhone.** Aggiunta alla schermata Home da Safari, Stella si apre a tutto schermo con la sua icona e una barra di stato intonata all'app.
+
 ## 1.19.0-beta.1
 
 ### English

@@ -1267,6 +1267,16 @@ textarea.invalid {
   z-index: 10;
 }
 
+/* tastiera a schermo aperta (tablet e telefono): le finestre lasciano libero lo spazio della
+   tastiera, così i campi in basso si possono scorrere in vista */
+html.keyboard-open .dialog-backdrop {
+  padding-bottom: calc(16px + var(--kb, 0px));
+  align-items: safe flex-start;
+}
+html.keyboard-open body {
+  padding-bottom: var(--kb, 0px);
+}
+
 .dialog-backdrop.confirm-backdrop {
   /* sopra le altre finestre, anche il blocco dell'agente IA */
   z-index: 2000;

@@ -26,24 +26,40 @@ async function start(): Promise<void> {
     window.api = webApi
   }
   await import('../renderer/src/main')
-  if (!page && isNativeApp()) keepFocusedFieldVisible()
+  if (!page) keepFocusedFieldVisible()
 }
 
 /**
- * App per tablet e telefono: quando la tastiera a schermo si apre e copre il campo in cui si
- * scrive (per esempio in una finestra in basso), lo si riporta in vista.
+ * Tablet e telefono (app e browser): la tastiera a schermo copre la parte bassa della pagina, ma
+ * le finestre e i pannelli fissi restano alti quanto lo schermo e i campi in basso non si
+ * raggiungono più. Si scrive l'altezza della tastiera in --kb (lo spazio in fondo che il CSS
+ * lascia libero) e si riporta in vista il campo in cui si scrive.
  */
 function keepFocusedFieldVisible(): void {
   const vv = window.visualViewport
-  if (!vv) return
-  vv.addEventListener('resize', () => {
+  if (!vv || !window.matchMedia?.('(pointer: coarse)').matches) return
+  const root = document.documentElement
+  const isField = (el: Element | null): el is HTMLElement =>
+    el instanceof HTMLElement && el.matches('input, textarea, select, [contenteditable]')
+  const reveal = (): void => {
     const el = document.activeElement
-    if (!(el instanceof HTMLElement) || !el.matches('input, textarea, select, [contenteditable]'))
-      return
+    if (!isField(el)) return
     const r = el.getBoundingClientRect()
-    if (r.bottom > vv.offsetTop + vv.height || r.top < vv.offsetTop)
+    if (r.bottom > vv.offsetTop + vv.height - 8 || r.top < vv.offsetTop)
       el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  })
+  }
+  const update = (): void => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+    // sotto i 80 px è la barra del browser che cambia, non la tastiera
+    root.style.setProperty('--kb', kb > 80 ? `${kb}px` : '0px')
+    root.classList.toggle('keyboard-open', kb > 80)
+    reveal()
+  }
+  vv.addEventListener('resize', update)
+  vv.addEventListener('scroll', update)
+  // la tastiera si apre dopo il tocco: si ricontrolla quando ha finito di salire
+  document.addEventListener('focusin', () => window.setTimeout(update, 350))
+  document.addEventListener('focusout', () => window.setTimeout(update, 350))
 }
 
 /**
