@@ -1358,6 +1358,11 @@ export const es: Record<MessageKey, string> = {
   'newTemplate.title': 'Nueva plantilla',
   'newTemplate.format': 'Formato',
   'newTemplate.create': 'Crear',
+  'ready.own': 'Desde cero',
+  'ready.title': 'Plantillas listas',
+  'ready.add': 'Añadir',
+  'ready.hint':
+    'Una plantilla terminada, con variantes, imágenes, un set de ejemplo y una nota sobre cómo está hecha. Elige una para leer qué muestra.',
   'newTemplate.invalidName':
     'El nombre es también el nombre del archivo: evita / \\ : * ? " < > | y un punto al principio',
   'newTemplate.exists': 'Ya existe una plantilla con este nombre',
@@ -4639,6 +4644,7 @@ export const es: Record<MessageKey, string> = {
   'projectZip.target': 'El proyecto se extraerá en {folder}',
   'projectZip.chooseFolder': 'Elige dónde poner la carpeta del proyecto',
   'projectZip.extractOpen': 'Extraer y abrir',
+  'ready.unknown': 'No hay una plantilla lista «{id}»',
   'package.notZip': '{file} no es un archivo ZIP',
   'package.notPackage': '{file} no es un paquete de Stella, o viene de una versión más reciente',
   'package.dropNoProject': 'Para importar un paquete, abre primero el proyecto donde ponerlo',

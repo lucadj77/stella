@@ -1379,6 +1379,11 @@ export const fr: Record<MessageKey, string> = {
   'newTemplate.title': 'Nouveau modèle',
   'newTemplate.format': 'Format',
   'newTemplate.create': 'Créer',
+  'ready.own': 'À partir de zéro',
+  'ready.title': 'Modèles prêts',
+  'ready.add': 'Ajouter',
+  'ready.hint':
+    "Un modèle terminé, avec variantes, images, un set d'exemple et une note sur sa construction. Choisissez-en un pour lire ce qu'il montre.",
   'newTemplate.invalidName':
     'Le nom est aussi le nom du fichier : évitez / \\ : * ? " < > | et un point au début',
   'newTemplate.exists': 'Un modèle portant ce nom existe déjà',
@@ -4693,6 +4698,7 @@ export const fr: Record<MessageKey, string> = {
   'projectZip.target': 'Le projet sera extrait dans {folder}',
   'projectZip.chooseFolder': 'Choisissez où placer le dossier du projet',
   'projectZip.extractOpen': 'Extraire et ouvrir',
+  'ready.unknown': 'Aucun modèle prêt « {id} »',
   'package.notZip': "{file} n'est pas un fichier ZIP",
   'package.notPackage': "{file} n'est pas un paquet Stella, ou provient d'une version plus récente",
   'package.dropNoProject': "Pour importer un paquet, ouvrez d'abord le projet qui doit le recevoir",

@@ -556,6 +556,8 @@ export interface Api {
   savePackage(kind: 'template' | 'set', name: string, data: Uint8Array): Promise<string | null>
   /** Sceglie un pacchetto da importare; null se l'utente annulla */
   openPackage(): Promise<{ name: string; data: Uint8Array } | null>
+  /** Lo ZIP di un template pronto incluso nell'app (shared/readyTemplates.ts), in en o it */
+  readyTemplate(id: string, lang: string): Promise<{ name: string; data: Uint8Array }>
   /** Sceglie un documento di Word (.docx) da importare nei Documenti; null se l'utente annulla */
   openWordFile(): Promise<{ name: string; data: Uint8Array } | null>
   /** Sposta immagini di assets/ nel cestino del progetto (deleted/assets/) */

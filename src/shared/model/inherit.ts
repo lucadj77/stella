@@ -1,4 +1,6 @@
 import { msg, type Message } from '../messages'
+// bind.ts usa cardTemplate: le due funzioni si chiamano solo a lavoro avviato
+import { fieldSets, rowToCard } from './bind'
 import { refit } from './edit'
 import { isArranged, walkLayers } from './normalize'
 import {
@@ -481,6 +483,22 @@ export function baseTemplateValue(base: Template, k: InheritableTemplateKey): un
 export const TEMPLATE_COLUMN = 'template'
 
 /**
+ * Il livello Valore `template` del template del set, se calcola il template di ogni carta con
+ * una formula: allora la carta non sceglie la variante, la sceglie la formula.
+ */
+export function templateRule(t: Template): Layer | undefined {
+  return walkLayers([...t.front, ...t.back]).find(
+    (l) => l.type === 'value' && l.name === TEMPLATE_COLUMN && l.source.kind === 'formula'
+  )
+}
+
+/** Il template che la formula del livello `template` sceglie per la carta, o '' */
+function autoTemplate(headers: string[], row: string[], setTemplate: Template): string {
+  if (!templateRule(setTemplate)) return ''
+  return (fieldSets(setTemplate, rowToCard(headers, row)).main[TEMPLATE_COLUMN] ?? '').trim()
+}
+
+/**
  * Template di una carta: quello scritto nella colonna `template`, se esiste e ha le misure del
  * template del set (le carte di un set si stampano insieme), altrimenti quello del set.
  */
@@ -491,7 +509,7 @@ export function cardTemplate(
   list: Template[]
 ): { template: Template; problem?: Message } {
   const i = headers.indexOf(TEMPLATE_COLUMN)
-  const name = i < 0 ? '' : (row[i] ?? '').trim()
+  const name = (i < 0 ? '' : (row[i] ?? '').trim()) || autoTemplate(headers, row, setTemplate)
   if (!name || name === setTemplate.name) return { template: setTemplate }
   const t = list.find((x) => x.name === name)
   if (!t) return { template: setTemplate, problem: msg('inherit.cardTemplateMissing', { name }) }

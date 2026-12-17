@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { markupTree, treeMarkup } from '../../../shared/model/docInlineEdit'
+import { markupTree, treeMarkup, type EdNode } from '../../../shared/model/docInlineEdit'
 import {
   noteLines,
   noteSource,
@@ -44,7 +44,7 @@ function lineNode(
   }
   el.className = 'nw-line'
   if (line.attrs !== undefined) el.dataset.attrs = line.attrs
-  const tree = markupTree(line.body)
+  const tree = noteTree(line.body)
   // per riconoscere una riga non toccata e riscriverla com'era
   el.dataset.orig = line.src
   el.dataset.ik = line.kind
@@ -53,6 +53,28 @@ function lineNode(
   if (!el.childNodes.length) el.appendChild(doc.createElement('br'))
   return el
 }
+
+/**
+ * Pezzi fissi di una riga: il codice tra apici inversi (si vede in monospazio, com'è, senza icone
+ * né variabili) e i link `[testo](https://…)` (si vede il testo, un clic apre la pagina)
+ */
+const FIXED = /`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\)/g
+const LINK = /^\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)$/
+
+/** Il testo di una riga come albero, con il codice come pezzo fisso */
+function noteTree(body: string): EdNode[] {
+  const out: EdNode[] = []
+  let last = 0
+  for (const m of body.matchAll(FIXED)) {
+    out.push(...markupTree(body.slice(last, m.index)))
+    out.push({ t: 'atom', raw: m[0] })
+    last = m.index + m[0].length
+  }
+  out.push(...markupTree(body.slice(last)))
+  return out
+}
+
+const escapeHtml = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** Le righe scritte nel campo */
 function readLines(root: HTMLElement): NoteLine[] {
@@ -136,6 +158,10 @@ export default function NoteWriter({
       )
     )
   const atomHtml = (raw: string): string => {
+    if (raw.startsWith('`')) return `<code class="nw-code">${escapeHtml(raw.slice(1, -1))}</code>`
+    const link = LINK.exec(raw)
+    if (link)
+      return `<a class="nw-link" href="${escapeHtml(link[2])}" title="${escapeHtml(link[2])}">${escapeHtml(link[1])}</a>`
     try {
       return wrap(<MarkupInline text={raw} unit={UNIT} />)
     } catch {
@@ -327,6 +353,13 @@ export default function NoteWriter({
             if (s) document.execCommand('insertText', false, s)
           }}
           onDrop={(e) => e.preventDefault()}
+          onClick={(e) => {
+            // un link si apre nel browser
+            const a = (e.target as HTMLElement).closest('a.nw-link')
+            if (!(a instanceof HTMLAnchorElement)) return
+            e.preventDefault()
+            window.open(a.href)
+          }}
         />
       </div>
     </>

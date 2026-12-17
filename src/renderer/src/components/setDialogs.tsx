@@ -5,6 +5,7 @@ import { isValidTemplateName, walkLayers } from '../../../shared/model/normalize
 import type { Template } from '../../../shared/model/template'
 import { Dialog, type NewTemplate } from '../editor/dialogs'
 import { useTemplateFields } from '../editor/templateFields'
+import ReadyTemplates, { ReadyModeTabs } from '../editor/ReadyTemplates'
 import { useI18n } from '../i18n/context'
 
 /** Template scelto per un componente nuovo: uno nuovo da creare o il nome di uno esistente */
@@ -28,6 +29,7 @@ export function NewComponentDialog({
   unusedSheets,
   usedSheets = [],
   onCreate,
+  onReady,
   onClose
 }: {
   templates: Template[]
@@ -37,10 +39,14 @@ export function NewComponentDialog({
   /** Fogli già usati da un set: il nuovo set ne condivide i dati */
   usedSheets?: { sheet: string; set: string }[]
   onCreate(name: string, template: ComponentTemplate, sheet: string | null): void
+  /** Aggiunge un template pronto con il suo set d'esempio (shared/readyTemplates.ts) */
+  onReady?(id: string): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const [name, setName] = useState('')
+  const [ready, setReady] = useState(false)
+  const [picked, setPicked] = useState<string | null>(null)
   const [fresh, setFresh] = useState(true)
   const [template, setTemplate] = useState(templates[0]?.name ?? '')
   const fields = useTemplateFields(true)
@@ -62,11 +68,21 @@ export function NewComponentDialog({
   )
 
   return (
-    <Dialog title={t('newComponent.title')} onClose={onClose} guide="set" videos="newSet">
+    <Dialog
+      title={t('newComponent.title')}
+      onClose={onClose}
+      guide="set"
+      videos="newSet"
+      className={ready ? 'ready-dialog' : undefined}
+    >
       <form
         className="dialog-form"
         onSubmit={(e) => {
           e.preventDefault()
+          if (ready) {
+            if (picked) onReady?.(picked)
+            return
+          }
           if (!valid) return
           onCreate(
             name,
@@ -75,91 +91,98 @@ export function NewComponentDialog({
           )
         }}
       >
-        <label>
-          {t('newComponent.name')}
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        {error && <p className="field-error">{error}</p>}
-        <div className="kind-choice" role="radiogroup" aria-label={t('newSet.template')}>
-          <span className="kind-choice-label">{t('newSet.template')}</span>
-          <div className="segmented component-template-choice">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={fresh}
-              className={fresh ? 'active' : ''}
-              onClick={() => setFresh(true)}
-            >
-              {t('newComponent.freshTemplate')}
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={!fresh}
-              className={!fresh ? 'active' : ''}
-              disabled={!templates.length}
-              title={templates.length ? undefined : t('newComponent.noTemplates')}
-              onClick={() => setFresh(false)}
-            >
-              {t('newComponent.existingTemplate')}
-            </button>
-          </div>
-        </div>
-        {fresh ? (
-          <>
-            {name && templateName !== name && (
-              <p className="muted small">
-                {t('newComponent.templateName', { name: templateName })}
-              </p>
-            )}
-            {fields.node}
-          </>
+        {onReady && <ReadyModeTabs ready={ready} onChange={setReady} />}
+        {ready && onReady ? (
+          <ReadyTemplates selected={picked} onSelect={setPicked} onPick={onReady} />
         ) : (
           <>
             <label>
-              {t('newSet.template')}
-              <select value={template} onChange={(e) => setTemplate(e.target.value)}>
-                {templates.map((x) => (
-                  <option key={x.name} value={x.name}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
+              {t('newComponent.name')}
+              <input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
             </label>
-            {(unusedSheets.length > 0 || usedSheets.length > 0) && (
-              <label>
-                {t('newSet.sheet')}
-                <select
-                  value={sheet}
-                  onChange={(e) => {
-                    setSheet(e.target.value)
-                    const used = usedSheets.some((x) => x.sheet === e.target.value)
-                    if (e.target.value && !name && !used) setName(e.target.value)
-                  }}
+            {error && <p className="field-error">{error}</p>}
+            <div className="kind-choice" role="radiogroup" aria-label={t('newSet.template')}>
+              <span className="kind-choice-label">{t('newSet.template')}</span>
+              <div className="segmented component-template-choice">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={fresh}
+                  className={fresh ? 'active' : ''}
+                  onClick={() => setFresh(true)}
                 >
-                  <option value="">{t('newSet.newSheet')}</option>
-                  {unusedSheets.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                  {usedSheets.length > 0 && (
-                    <optgroup label={t('newSet.sharedGroup')}>
-                      {usedSheets.map((x) => (
-                        <option key={x.sheet} value={x.sheet}>
-                          {t('newSet.sharedOption', { sheet: x.sheet, set: x.set })}
+                  {t('newComponent.freshTemplate')}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!fresh}
+                  className={!fresh ? 'active' : ''}
+                  disabled={!templates.length}
+                  title={templates.length ? undefined : t('newComponent.noTemplates')}
+                  onClick={() => setFresh(false)}
+                >
+                  {t('newComponent.existingTemplate')}
+                </button>
+              </div>
+            </div>
+            {fresh ? (
+              <>
+                {name && templateName !== name && (
+                  <p className="muted small">
+                    {t('newComponent.templateName', { name: templateName })}
+                  </p>
+                )}
+                {fields.node}
+              </>
+            ) : (
+              <>
+                <label>
+                  {t('newSet.template')}
+                  <select value={template} onChange={(e) => setTemplate(e.target.value)}>
+                    {templates.map((x) => (
+                      <option key={x.name} value={x.name}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {(unusedSheets.length > 0 || usedSheets.length > 0) && (
+                  <label>
+                    {t('newSet.sheet')}
+                    <select
+                      value={sheet}
+                      onChange={(e) => {
+                        setSheet(e.target.value)
+                        const used = usedSheets.some((x) => x.sheet === e.target.value)
+                        if (e.target.value && !name && !used) setName(e.target.value)
+                      }}
+                    >
+                      <option value="">{t('newSet.newSheet')}</option>
+                      {unusedSheets.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
                         </option>
                       ))}
-                    </optgroup>
-                  )}
-                </select>
-              </label>
-            )}
-            {shared && <p className="muted small">{t('newSet.sharedNote')}</p>}
-            {!sheet && tpl && (
-              <p className="muted small">
-                {t('newSet.columns', { columns: templateColumns(tpl).join(', ') })}
-              </p>
+                      {usedSheets.length > 0 && (
+                        <optgroup label={t('newSet.sharedGroup')}>
+                          {usedSheets.map((x) => (
+                            <option key={x.sheet} value={x.sheet}>
+                              {t('newSet.sharedOption', { sheet: x.sheet, set: x.set })}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </select>
+                  </label>
+                )}
+                {shared && <p className="muted small">{t('newSet.sharedNote')}</p>}
+                {!sheet && tpl && (
+                  <p className="muted small">
+                    {t('newSet.columns', { columns: templateColumns(tpl).join(', ') })}
+                  </p>
+                )}
+              </>
             )}
           </>
         )}
@@ -167,8 +190,8 @@ export function NewComponentDialog({
           <button type="button" onClick={onClose}>
             {t('dialog.cancel')}
           </button>
-          <button type="submit" className="primary" disabled={!valid}>
-            {t('newSet.create')}
+          <button type="submit" className="primary" disabled={ready ? !picked : !valid}>
+            {ready ? t('ready.add') : t('newSet.create')}
           </button>
         </div>
       </form>

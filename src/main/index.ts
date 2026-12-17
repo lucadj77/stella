@@ -50,6 +50,7 @@ import { htmlToPdf, previewPdf } from './export/docPdf'
 import { dropDeleted, listDeleted, readDeleted } from './project/trash'
 import { moveImages, restoreImages, trashImages } from './project/imageFiles'
 import { readAssetFiles, writeAssetFiles } from './project/packageFiles'
+import { readReadyTemplate } from './project/packageImport'
 import { readBackupVersion, readPrinted, savePrinted } from './project/versions'
 import { fetchGoogleSheet } from './project/googleSheets'
 import {
@@ -983,6 +984,9 @@ function registerIpc(): void {
       await writeFile(result.filePath, data)
       return result.filePath
     }
+  )
+  ipcMain.handle('ready-template:read', (_, id: string, lang: string) =>
+    readReadyTemplate(id, lang)
   )
   ipcMain.handle('package:open', async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender)

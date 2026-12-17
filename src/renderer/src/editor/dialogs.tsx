@@ -11,6 +11,7 @@ import { isValidTemplateName } from '../../../shared/model/normalize'
 import { useI18n } from '../i18n/context'
 import { useTemplateFields } from './templateFields'
 import type { StarterKey } from '../../../shared/model/starters'
+import ReadyTemplates, { ReadyModeTabs } from './ReadyTemplates'
 
 export function Dialog({
   title,
@@ -102,14 +103,19 @@ export interface NewTemplate {
 export function NewTemplateDialog({
   existing,
   onCreate,
+  onReady,
   onClose
 }: {
   existing: string[]
   onCreate(t: NewTemplate): void
+  /** Aggiunge un template pronto (shared/readyTemplates.ts); senza, la scheda non c'è */
+  onReady?(id: string): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const [name, setName] = useState('')
+  const [ready, setReady] = useState(false)
+  const [picked, setPicked] = useState<string | null>(null)
   const fields = useTemplateFields()
   const error = !name
     ? null
@@ -121,26 +127,41 @@ export function NewTemplateDialog({
   const valid = name && !error && fields.valid
 
   return (
-    <Dialog title={t('newTemplate.title')} onClose={onClose} guide="template" videos="newTemplate">
+    <Dialog
+      title={t('newTemplate.title')}
+      onClose={onClose}
+      guide="template"
+      videos="newTemplate"
+      className={ready ? 'ready-dialog' : undefined}
+    >
       <form
         className="dialog-form"
         onSubmit={(e) => {
           e.preventDefault()
-          if (valid) onCreate(fields.value(name))
+          if (ready) {
+            if (picked) onReady?.(picked)
+          } else if (valid) onCreate(fields.value(name))
         }}
       >
-        <label>
-          {t('prop.name')}
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        {error && <p className="field-error">{error}</p>}
-        {fields.node}
+        {onReady && <ReadyModeTabs ready={ready} onChange={setReady} />}
+        {ready && onReady ? (
+          <ReadyTemplates selected={picked} onSelect={setPicked} onPick={onReady} />
+        ) : (
+          <>
+            <label>
+              {t('prop.name')}
+              <input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+            </label>
+            {error && <p className="field-error">{error}</p>}
+            {fields.node}
+          </>
+        )}
         <div className="dialog-buttons">
           <button type="button" onClick={onClose}>
             {t('dialog.cancel')}
           </button>
-          <button type="submit" className="primary" disabled={!valid}>
-            {t('newTemplate.create')}
+          <button type="submit" className="primary" disabled={ready ? !picked : !valid}>
+            {ready ? t('ready.add') : t('newTemplate.create')}
           </button>
         </div>
       </form>

@@ -9,6 +9,7 @@ import {
   rebase,
   reorderVariants,
   resolveTemplates,
+  templateRule,
   variantFamily,
   variantsOf
 } from '../inherit'
@@ -72,6 +73,33 @@ describe('varianti', () => {
     const b = bindRow(['template', 'nome'], ['Carta blu', 'Drago'], carta, all)
     expect((b.template.front[0] as ImageLayer).src).toBe('cornici/blu')
     expect(b.problems).toEqual([])
+  })
+
+  it('il livello Value template con una formula sceglie la variante da solo', () => {
+    const conRegola = normalizeTemplate({
+      name: 'Carta',
+      width: 63,
+      height: 88,
+      front: [
+        { type: 'image', name: 'cornice', src: 'cornici/rossa' },
+        { type: 'value', name: 'forza', value: '1' },
+        {
+          type: 'value',
+          name: 'template',
+          source: { kind: 'formula', expr: '=IF({forza} > 5; "Carta blu"; "Carta")' }
+        }
+      ],
+      back: []
+    })
+    const list = [conRegola, rebase(conRegola, blu)]
+    const forte = bindRow(['forza'], ['7'], conRegola, list)
+    expect((forte.template.front[0] as ImageLayer).src).toBe('cornici/blu')
+    const debole = bindRow(['forza'], ['2'], conRegola, list)
+    expect((debole.template.front[0] as ImageLayer).src).toBe('cornici/rossa')
+    // la colonna template scritta a mano vince sulla formula
+    const scelta = bindRow(['template', 'forza'], ['Carta', '9'], conRegola, list)
+    expect((scelta.template.front[0] as ImageLayer).src).toBe('cornici/rossa')
+    expect(templateRule(carta)).toBeUndefined()
   })
 
   it('rendere indipendente una variante toglie anche il segno', () => {
