@@ -1,4 +1,5 @@
 import { LoadingText } from './LoadingText'
+import { SyncIcon } from './icons'
 import { useEffect, useState } from 'react'
 import type { RecentProject } from '../../../shared/api'
 import { projectFolderName } from '../../../shared/model/projectName'
@@ -19,6 +20,10 @@ import { WhatsNewDialog } from './UpdateNotice'
 import { checkForUpdateNow } from './updateCheck'
 import RescueDialog from './RescueDialog'
 import { restoreBackupFromFile } from './restoreBackupFile'
+
+/** Browser che non apre le cartelle (Safari, Firefox): i progetti stanno nello spazio del sito */
+const BROWSER_SPACE_ONLY =
+  window.api.isWeb && !window.api.mobileApp && !('showDirectoryPicker' in window)
 
 // Schermata di ingresso: progetti recenti con miniatura, nuovo progetto, apertura e importazione.
 
@@ -213,7 +218,7 @@ export default function StartScreen({
             </button>
             {onDriveProjects && (
               <button onClick={onDriveProjects} title={t('sync.driveProjectsHint')}>
-                {t('sync.driveProjects')}
+                <SyncIcon /> {t('sync.driveProjects')}
               </button>
             )}
             <button disabled={loading} title={t('tip.example')} onClick={openExample}>
@@ -224,6 +229,9 @@ export default function StartScreen({
             </button>
             {loading && <LoadingText />}
           </div>
+        )}
+        {!firstRun && BROWSER_SPACE_ONLY && (
+          <p className="muted small">{t('sync.browserSpaceNote')}</p>
         )}
         {!firstRun && <h2 className="start-title">{t('start.recent')}</h2>}
         <ul className="recent-list">
@@ -242,7 +250,10 @@ export default function StartScreen({
                     <span className="recent-initial">{p.name.trim().charAt(0).toUpperCase()}</span>
                   )}
                 </span>
-                <span className="recent-name">{p.name}</span>
+                <span className="recent-name">
+                  {p.synced && <SyncIcon title={t('sync.recentSynced')} />}
+                  {p.name}
+                </span>
                 <span className="recent-meta muted small">
                   {p.missing ? t('start.missing') : date(p.openedAt)}
                 </span>
@@ -502,7 +513,7 @@ function Welcome({
         </button>
         {onDriveProjects && (
           <button onClick={onDriveProjects} title={t('sync.driveProjectsHint')}>
-            {t('sync.driveProjects')}
+            <SyncIcon /> {t('sync.driveProjects')}
           </button>
         )}
         <button onClick={onHelp} title={t('tip.help')}>
@@ -510,6 +521,7 @@ function Welcome({
         </button>
         {loading && <LoadingText />}
       </p>
+      {BROWSER_SPACE_ONLY && <p className="muted small">{t('sync.browserSpaceNote')}</p>}
     </section>
   )
 }
@@ -568,28 +580,31 @@ function NewProjectDialog({
           {t('prop.name')}
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <label>
-          {t('newProject.location')}
-          <span className="field-control">
-            {/* nel browser la cartella si sceglie solo con la finestra: non ha un percorso vero */}
-            <input
-              value={parent}
-              title={parent}
-              readOnly={window.api.isWeb}
-              onChange={(e) => setParent(e.target.value)}
-            />
-            <button
-              type="button"
-              title={t('tip.chooseFolder')}
-              onClick={async () => {
-                const f = await window.api.chooseFolder(parent || undefined)
-                if (f) setParent(f)
-              }}
-            >
-              {t('export.choose')}
-            </button>
-          </span>
-        </label>
+        {/* Safari e Firefox: il progetto va nello spazio del sito, non c'è altro da scegliere */}
+        {!BROWSER_SPACE_ONLY && (
+          <label>
+            {t('newProject.location')}
+            <span className="field-control">
+              {/* nel browser la cartella si sceglie solo con la finestra: non ha un percorso vero */}
+              <input
+                value={parent}
+                title={parent}
+                readOnly={window.api.isWeb}
+                onChange={(e) => setParent(e.target.value)}
+              />
+              <button
+                type="button"
+                title={t('tip.chooseFolder')}
+                onClick={async () => {
+                  const f = await window.api.chooseFolder(parent || undefined)
+                  if (f) setParent(f)
+                }}
+              >
+                {t('export.choose')}
+              </button>
+            </span>
+          </label>
+        )}
         <details className="new-project-more" open={data !== 'xlsx'}>
           <summary>{t('newProject.more')}</summary>
           <p className="field-note">{t('newProject.dataNote')}</p>

@@ -1,3 +1,4 @@
+import { MessageError, msg } from '../../shared/messages'
 import { ROOTS, getAll, put } from './idb'
 import { NativeFolder, isNativeApp, pickNativeFolder } from './native'
 
@@ -31,6 +32,15 @@ export async function loadRoots(): Promise<void> {
   }
   if (native)
     roots.set(APP_KEY, new NativeFolder('app', '', APP_KEY) as unknown as FileSystemDirectoryHandle)
+  else
+    try {
+      // nel browser: i progetti scaricati da Drive (e tutti, dove non si aprono cartelle) stanno
+      // nello spazio privato del sito, che non chiede permessi e non compare fra i file
+      const space = await navigator.storage.getDirectory()
+      roots.set(APP_KEY, await space.getDirectoryHandle(APP_KEY, { create: true }))
+    } catch (e) {
+      console.error(e)
+    }
   try {
     for (const { key, value } of await getAll<FileSystemDirectoryHandle>(ROOTS))
       roots.set(key, (NativeFolder.revive(value) as unknown as FileSystemDirectoryHandle) ?? value)
@@ -45,6 +55,13 @@ export async function loadRoots(): Promise<void> {
  */
 export const APP_KEY = 'Stella'
 export const APP_ROOT = '/' + APP_KEY
+
+/** Il browser lascia aprire le cartelle del computer (Chrome, Edge, Opera; non Safari e Firefox) */
+export const hasFolderAccess = (): boolean => isNativeApp() || 'showDirectoryPicker' in window
+
+/** Spazi che non hanno bisogno del permesso del browser */
+const ownSpace = (path: string): boolean =>
+  [DATA_ROOT, APP_ROOT, '/.guest'].some((r) => path === r || path.startsWith(r + '/'))
 
 /**
  * Una cartella solo in memoria (l'ospite di un tavolo in rete): si perde chiudendo la pagina.
@@ -79,8 +96,7 @@ export function rootOf(path: string): { handle: FileSystemDirectoryHandle; parts
  */
 export async function ensurePermission(path: string): Promise<boolean> {
   const { handle } = rootOf(path)
-  if (path === DATA_ROOT || path.startsWith(DATA_ROOT + '/')) return true
-  if (path.startsWith('/.guest')) return true
+  if (ownSpace(path)) return true
   const opts = { mode: 'readwrite' as const }
   if ((await handle.queryPermission(opts)) === 'granted') return true
   return (await handle.requestPermission(opts)) === 'granted'
@@ -88,8 +104,7 @@ export async function ensurePermission(path: string): Promise<boolean> {
 
 /** Il permesso c'è già, senza chiederlo: per ciò che parte da solo, come il backup automatico */
 export async function hasPermission(path: string): Promise<boolean> {
-  if (path === DATA_ROOT || path.startsWith(DATA_ROOT + '/')) return true
-  if (path.startsWith('/.guest')) return true
+  if (ownSpace(path)) return true
   try {
     return (await rootOf(path).handle.queryPermission({ mode: 'readwrite' })) === 'granted'
   } catch {
@@ -110,6 +125,7 @@ export async function pickFolder(id = 'stella'): Promise<string | null> {
     const folder = await pickNativeFolder()
     return folder ? await addRoot(folder as unknown as FileSystemDirectoryHandle) : null
   }
+  if (!hasFolderAccess()) throw new MessageError(msg('web.noFolders'))
   try {
     const handle = await window.showDirectoryPicker({ id, mode: 'readwrite' })
     return await addRoot(handle)

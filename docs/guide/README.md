@@ -1565,6 +1565,10 @@ StellaSync keeps a copy of your projects in your Google Drive, so you can work o
 
 **The StellaSync folder does not open in Stella.** If you also use Google Drive for desktop, the StellaSync folder shows up among your files: Stella refuses to open the projects in there, because files created or changed that way would not reach the other devices. Open the original project, or download it with **Projects on Drive**.
 
+**In the web version.** StellaSync also works in Stella opened in the browser, to work from a computer that is not yours. The Google sign-in lasts one hour and stays only in that tab: no key to sign in again is saved on the computer. Projects downloaded with **Projects on Drive** go into the site's private space, which does not show among the computer's files. At the end, **⚙ › StellaSync… › Sign out and erase everything** syncs the open project, disconnects Google and erases projects, settings and recent projects from that browser; it warns first if some project is not on Drive. The browser stays signed in to your Google account, though: use a private window, which forgets it when closed, or sign out of Google when you are done.
+
+**Safari and Firefox.** These browsers do not let websites open folders on your computer: Stella keeps projects in the site's private space there (new, imported or downloaded from Drive) and exports download as files. The browser can empty that space, and Safari does if you do not use the site for a few days: keep your projects on Drive with StellaSync.
+
 ## 15. Importing from Tabletop Creator
 
 **Import from Tabletop Creator…** converts a Tabletop Creator project into a new Stella project: templates, sets, variables and images. The original folder is only read.
@@ -1662,7 +1666,7 @@ All the details, the options and how to launch the command on each system are in
 
 Stella also runs in the browser, with nothing to install, at <https://stella.lucadj.eu/app/> (the beta version in `/beta/`). It is for places where a program cannot be installed, for example work computers that block unsigned programs. It works on the project folders of your computer: the projects are the same files as the app's, and you can open them with one or the other.
 
-It needs Chrome, Edge or Opera (Brave only after turning on `brave://flags/#file-system-access-api`); Firefox and Safari lack the folder access it needs. In every session the browser asks for permission on the project folder when you open it.
+With Chrome, Edge or Opera (Brave only after turning on `brave://flags/#file-system-access-api`) Stella opens folders on your computer, and in every session the browser asks for permission on the project folder when you open it. Firefox and Safari do not open folders: there projects are kept in the site's private space, and it is best to keep them on Drive with StellaSync (section 14.1).
 
 What differs from the desktop app (the list is also at the bottom of the start screen, under **What the desktop app adds**):
 

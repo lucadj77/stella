@@ -5,6 +5,7 @@ import { RECENT, del, get, getAll, put } from './fs/idb'
 import { FrameWindow } from './exportFrame'
 import { access, readdir } from './shims/fs'
 import { LEGACY_PROJECT_FILES, PROJECT_FILE } from '../shared/project'
+import { MANIFEST_FILE } from '../shared/sync/types'
 
 // Progetti recenti della versione web, nel database del browser (vedi main/project/recent.ts)
 
@@ -65,7 +66,14 @@ export async function listDeviceProjects(appRoot: string): Promise<RecentProject
       openedAt: 0,
       missing: false
     }))
-  return [...marked, ...others]
+  const has = (folder: string): Promise<boolean> =>
+    access(`${folder}/${MANIFEST_FILE}`).then(
+      () => true,
+      () => false
+    )
+  return Promise.all(
+    [...marked, ...others].map(async (r) => (r.missing ? r : { ...r, synced: await has(r.folder) }))
+  )
 }
 
 export async function addRecent(folder: string, name: string): Promise<void> {

@@ -4,6 +4,7 @@ import { exists, writeFileSafe } from '../fs'
 import { join } from 'path'
 import { app } from 'electron'
 import { projectFilePath } from './projectFile'
+import { MANIFEST_FILE } from '../../shared/sync/types'
 import type { RecentProject } from '../../shared/api'
 import type { ExportContext, Scene } from '../../shared/export'
 import type { Template } from '../../shared/model/template'
@@ -54,7 +55,8 @@ export async function listRecent(): Promise<RecentProject[]> {
       } catch {
         // nessuna miniatura: progetto senza template o mai disegnato
       }
-      return { ...e, missing, thumbnail }
+      const synced = !missing && (await exists(join(e.folder, MANIFEST_FILE)))
+      return { ...e, missing, thumbnail, synced }
     })
   )
 }

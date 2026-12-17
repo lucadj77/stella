@@ -63,8 +63,16 @@ import { defaultTarget, importTtc } from '../main/import/ttc'
 import { defaultNandeckTarget, importNandeck, scanNandeck } from '../main/import/nandeck'
 import { defaultDextrousTarget, importDextrous, scanDextrous } from '../main/import/dextrous'
 import { readRealPath, realPathMatches, toRealPath, virtualRoot } from '../shared/realPath'
-import { APP_ROOT, addRoot, ensurePermission, hasPermission, pickFolder } from './fs/roots'
+import {
+  APP_ROOT,
+  addRoot,
+  ensurePermission,
+  hasFolderAccess,
+  hasPermission,
+  pickFolder
+} from './fs/roots'
 import { createSyncApi } from './sync'
+import { syncAvailable } from './sync/auth'
 import { downloadFromCloud, isNativeApp, shareFile } from './fs/native'
 import { inspectDropped } from '../main/project/launcher'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from '../main/project/projectZip'
@@ -83,7 +91,6 @@ import {
   addRecent,
   listDeviceProjects,
   hasThumbnail,
-  listRecent,
   recentName,
   removeRecent,
   saveThumbnail
@@ -165,13 +172,14 @@ const desktopOnly = (): Promise<never> => Promise.reject(new MessageError(msg('w
 export const webApi: Api = {
   isWeb: true,
   mobileApp: isNativeApp(),
-  sync: isNativeApp() ? createSyncApi(() => folder) : undefined,
+  sync: syncAvailable() ? createSyncApi(() => folder) : undefined,
   assetUrl,
   chooseProjectFolder: () => pickFolder('stella-project'),
   // nel browser le cartelle del progetto si gestiscono dal sistema: il menu non ha la voce
   relocateProject: async () => null,
   renameProjectFolder: async () => null,
-  recentProjects: () => (isNativeApp() ? listDeviceProjects(APP_ROOT) : listRecent()),
+  // anche i progetti nello spazio dell'app (tablet) o del sito (browser)
+  recentProjects: () => listDeviceProjects(APP_ROOT),
   removeRecentProject: (f) => removeRecent(f),
   // l'esempio incluso nella build, copiato nello spazio del sito
   prepareExampleProject: (lang, kind) => prepareWebExample(lang, kind),
@@ -180,8 +188,9 @@ export const webApi: Api = {
     if (!f || (onlyIfMissing && (await hasThumbnail(f)))) return
     await saveThumbnail(f, template, context)
   },
-  // nell'app per tablet e telefono: la cartella dell'app («Sul mio iPad › Stella»)
-  defaultProjectsFolder: async () => (isNativeApp() ? APP_ROOT : ''),
+  // nell'app per tablet e telefono: la cartella dell'app («Sul mio iPad › Stella»); nei browser
+  // che non aprono cartelle (Safari, Firefox) lo spazio privato del sito
+  defaultProjectsFolder: async () => (hasFolderAccess() && !isNativeApp() ? '' : APP_ROOT),
   // nel browser non c'è un percorso da copiare: il file dei dati si mette poi nella cartella
   chooseDataFile: async () => null,
   createProject: async (name, parent, data) => {

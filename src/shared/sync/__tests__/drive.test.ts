@@ -40,6 +40,29 @@ describe('DriveRemote', () => {
     expect(new Headers(calls[0].init.headers).get('Authorization')).toBe('Bearer TOK')
   })
 
+  it('con un 401 dimentica il token e riprova una volta sola', async () => {
+    let tok = 'OLD'
+    const { fetch, calls } = fake([
+      (url, init) =>
+        url.includes('/about')
+          ? new Headers(init?.headers).get('Authorization') === 'Bearer NEW'
+            ? json({ user: { emailAddress: 'a@b.c', displayName: 'A' } })
+            : json({ error: { message: 'Invalid Credentials' } }, 401)
+          : undefined
+    ])
+    const d = new DriveRemote({
+      token: async () => tok,
+      invalidate: () => (tok = 'NEW'),
+      fetch,
+      sleep: async () => undefined
+    })
+    expect(await d.about()).toEqual({ email: 'a@b.c', name: 'A' })
+    expect(calls).toHaveLength(2)
+    tok = 'OLD'
+    const d2 = new DriveRemote({ token: async () => 'OLD', invalidate: () => undefined, fetch })
+    await expect(d2.about()).rejects.toThrow('Google Drive 401')
+  })
+
   it('non ripete un errore vero e ne riporta il messaggio', async () => {
     const { fetch, calls } = fake([() => json({ error: { message: 'File not found' } }, 404)])
     const d = new DriveRemote({ token: async () => 'T', fetch, sleep: async () => undefined })

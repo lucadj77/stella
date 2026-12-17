@@ -15,6 +15,7 @@ import { MANIFEST_FILE, MARKER_FILE } from '../../shared/sync/types'
 import { NodeLocalFs, readManifest } from './localFs'
 import {
   accessToken,
+  forgetAccessToken,
   accountEmail,
   rememberEmail,
   signIn,
@@ -38,7 +39,8 @@ export async function readSyncSettings(): Promise<SyncSettings> {
 }
 
 let drive: DriveRemote | null = null
-const remote = (): DriveRemote => (drive ??= new DriveRemote({ token: accessToken }))
+const remote = (): DriveRemote =>
+  (drive ??= new DriveRemote({ token: accessToken, invalidate: forgetAccessToken }))
 
 /** La cartella è una copia tenuta da StellaSync (per esempio dentro Google Drive per computer) */
 export async function insideStellaSync(folder: string): Promise<boolean> {

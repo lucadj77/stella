@@ -28,6 +28,7 @@ import VideoButton from './components/VideoButton'
 import { useCurrentVideos } from './videoScreen'
 import BackupDialog from './components/BackupDialog'
 import SyncDialog, { DriveProjectsDialog, SyncLine } from './sync/SyncDialog'
+import SyncButton from './sync/SyncButton'
 import { useStellaSync } from './sync/useStellaSync'
 import GoogleSheetsDialog, { type SheetImport } from './components/GoogleSheetsDialog'
 import TrashDialog from './components/TrashDialog'
@@ -139,7 +140,8 @@ import {
   NotesIcon,
   PlaytestIcon,
   DocumentsIcon,
-  TablesIcon
+  TablesIcon,
+  SyncIcon
 } from './components/icons'
 import TemplateEditor from './editor/TemplateEditor'
 import { NewTemplateDialog, type NewTemplate } from './editor/dialogs'
@@ -4689,7 +4691,7 @@ function App(): React.JSX.Element {
                 title={t('sync.menuHint')}
                 onClick={() => setSyncOpen(true)}
               >
-                {t('sync.menu')}
+                <SyncIcon /> {t('sync.menu')}
               </button>
             )}
           </div>
@@ -4866,6 +4868,16 @@ function App(): React.JSX.Element {
                                 exportMenu={exportMenu}
                                 projectMenu={projectMenu}
                                 onClose={closeProject}
+                                syncButton={
+                                  stellaSync && (
+                                    <SyncButton
+                                      sync={stellaSync}
+                                      dirty={anyDirty}
+                                      save={saveAll}
+                                      onOpen={() => setSyncOpen(true)}
+                                    />
+                                  )
+                                }
                                 closeKey={window.api.isWeb ? '' : keyLabel('⌘W')}
                                 onHelp={() => setHelp(true)}
                                 video={<ScreenVideoButton />}

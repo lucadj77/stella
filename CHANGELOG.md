@@ -4,6 +4,26 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **StellaSync icon.** Projects synced with StellaSync show a small cloud next to their name among the recent projects; the same icon marks the StellaSync buttons (⚙ menu, Overview, Drive projects).
+- **Own icon for .stella files.** In Finder and Explorer, project files have a sheet with the Stella star instead of the app icon; at the smallest sizes the star fills the icon, so it is easy to recognize.
+- **StellaSync in the web version.** Stella in the browser connects to Google Drive too: **Projects on Drive** downloads a project into the site's private space, and the sign-in lasts one hour without saving anything on the computer. **⚙ › StellaSync… › Sign out and erase everything** syncs, disconnects Google and erases what the site saved, for a computer that is not yours.
+- **Safari and Firefox.** The web version now works in these browsers too: projects are kept in the site's private space (new, imported or from Drive), since they cannot open folders on the computer.
+
+### Italiano
+
+#### Novità
+
+- **Icona di StellaSync.** I progetti sincronizzati con StellaSync hanno una piccola nuvola accanto al nome fra i progetti recenti; la stessa icona segna i pulsanti di StellaSync (menu ⚙, Panoramica, Progetti su Drive).
+- **Icona propria dei file .stella.** Nel Finder e in Esplora file i file dei progetti hanno un foglio con la stella di Stella invece dell'icona dell'app; nelle misure più piccole la stella riempie l'icona e si riconosce bene.
+- **StellaSync nella versione web.** Anche Stella nel browser si collega a Google Drive: **Progetti su Drive** scarica un progetto nello spazio privato del sito, e l'accesso dura un'ora senza salvare niente sul computer. **⚙ › StellaSync… › Esci e cancella tutto** sincronizza, scollega Google e cancella ciò che il sito ha salvato, per un computer che non è il tuo.
+- **Safari e Firefox.** La versione web ora funziona anche in questi browser: i progetti stanno nello spazio privato del sito (nuovi, importati o da Drive), perché lì non si aprono le cartelle del computer.
+
 ## 1.18.1-beta.4
 
 ### English
