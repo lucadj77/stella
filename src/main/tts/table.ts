@@ -7,7 +7,7 @@ import { readFile } from 'fs/promises'
 import { TtsClient } from './automation'
 
 /** Nome dell'argomento di lua.run con il codice da eseguire */
-export const LUA_SOURCE_ARG = 'code'
+export const LUA_SOURCE_ARG = 'script'
 const LUA_TIMEOUT = 60_000
 /** Distanza fra gli oggetti messi sul tavolo, in unità di TTS */
 const SPACING = 5
