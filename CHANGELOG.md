@@ -4,7 +4,7 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.19.0-beta.4
 
 ### English
 
@@ -18,6 +18,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Fixes
 
+- Online table: cloudflared 2026.12.2.
 - `stella check` read the images in the cells of a grid without the fields of each cell, and reported them as missing.
 
 ### Italiano
@@ -32,6 +33,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Correzioni
 
+- Tavolo in rete: cloudflared 2026.12.2.
 - `stella check` leggeva le immagini nelle caselle di una griglia senza i campi di ogni casella, e le segnalava come mancanti.
 
 ## 1.19.0-beta.3
