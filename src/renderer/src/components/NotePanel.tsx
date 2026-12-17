@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { isValidNoteName } from '../../../shared/project'
-import { noteParts, type TableBlock } from '../../../shared/model/noteParts'
-import MarkupText from '../render/MarkupText'
 import { useI18n } from '../i18n/context'
 import { DetachIcon, DockIcon, TrashIcon } from './icons'
+import NoteWriter from './NoteWriter'
 import Resizer from './Resizer'
-import Segmented from './Segmented'
 import { usePanelWidth } from './usePanelWidth'
 
-// Una nota del progetto (notes/<nome>.md), accanto a qualsiasi schermata: si scrive in Markdown e
-// si salva da sola mentre si scrive. Il pannello si allarga trascinandone il bordo, oppure si
+// Una nota del progetto (notes/<nome>.md), accanto a qualsiasi schermata: si scrive come testo
+// formattato (NoteWriter) o, aprendo il codice, in Markdown, e si salva da sola mentre si scrive. Il pannello si allarga trascinandone il bordo, oppure si
 // stacca e diventa una finestra mobile sopra l'app, da spostare e ridimensionare.
 
 interface Floating {
@@ -72,8 +70,8 @@ export default function NotePanel({
   onClose
 }: Props): React.JSX.Element {
   const { t } = useI18n()
-  // una nota già scritta si apre in anteprima, una nuova (vuota) per scriverla
-  const [mode, setMode] = useState<'edit' | 'preview'>(text.trim() ? 'preview' : 'edit')
+  // il Markdown si vede solo a richiesta: di base la nota si scrive formattata
+  const [code, setCode] = useState(false)
   // il pannello si ricrea con un'altra nota o un nome nuovo (key), quindi basta lo stato iniziale
   const [draftName, setDraftName] = useState(name)
   const [width, setWidth] = usePanelWidth('note', 380)
@@ -200,37 +198,36 @@ export default function NotePanel({
           ×
         </button>
       </div>
-      <Segmented<'edit' | 'preview'>
-        value={mode}
-        onChange={setMode}
-        options={[
-          ['edit', t('notes.edit')],
-          ['preview', t('notes.preview')]
-        ]}
-      />
-      {mode === 'edit' ? (
-        <textarea
-          className="note-text"
-          value={text}
-          placeholder={t('notes.placeholder')}
-          spellCheck
-          autoFocus
-          onChange={(e) => onChange(e.target.value)}
-        />
+      {code ? (
+        <>
+          <div className="note-tools" role="toolbar">
+            <span className="muted small">{t('notes.codeHint')}</span>
+            <button className="note-tool note-code on" onClick={() => setCode(false)}>
+              {t('write.code')}
+            </button>
+          </div>
+          <textarea
+            className="note-text"
+            value={text}
+            placeholder={t('notes.placeholder')}
+            spellCheck
+            autoFocus
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </>
       ) : (
-        <div className="note-preview">
-          {text.trim() ? (
-            noteParts(text).map((p, k) =>
-              p.kind === 'text' ? (
-                <MarkupText key={k} text={p.text} unit={3.8} ratio={1} paragraphSpacing={1.5} />
-              ) : (
-                <NoteTable key={k} table={p.table} />
-              )
-            )
-          ) : (
-            <p className="muted">{t('notes.empty')}</p>
-          )}
-        </div>
+        <>
+          <NoteWriter
+            text={text}
+            placeholder={t('notes.writePlaceholder')}
+            onChange={onChange}
+            extra={
+              <button className="note-tool note-code" onClick={() => setCode(true)}>
+                {t('write.code')}
+              </button>
+            }
+          />
+        </>
       )}
       <p className="muted small">{t('notes.hint', { file: `notes/${name}.md` })}</p>
     </aside>
@@ -242,38 +239,5 @@ export default function NotePanel({
       <Resizer width={width} onChange={setWidth} edge="right" min={260} max={900} />
       {aside}
     </>
-  )
-}
-
-/** Tabella Markdown della nota, con il testo delle celle nel markup delle carte */
-function NoteTable({ table }: { table: TableBlock }): React.JSX.Element {
-  const cell = (text: string): React.JSX.Element => (
-    <MarkupText text={text} unit={3.8} ratio={1} paragraphSpacing={0} />
-  )
-  return (
-    <div className="note-table">
-      <table>
-        <thead>
-          <tr>
-            {table.header.map((h, k) => (
-              <th key={k} style={{ textAlign: table.align[k] ?? undefined }}>
-                {cell(h)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {table.rows.map((r, i) => (
-            <tr key={i}>
-              {r.map((c, k) => (
-                <td key={k} style={{ textAlign: table.align[k] ?? undefined }}>
-                  {cell(c)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   )
 }

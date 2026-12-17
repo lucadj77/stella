@@ -4,6 +4,152 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.0-beta.3
+
+### English
+
+#### New
+
+- **Visible if.** Under the **Visible** checkbox of every layer, **Condition…** opens the formula assistant: the layer shows only on the components where the condition is true, for example `{points} > 0`. No need to put the layer in a group with a Formula source; a `layer.visible` column in the sheet still wins.
+- **SWITCH formula.** `SWITCH(value; case; result; …; otherwise)` gives the result of the first case equal to the value, with an optional last result for everything else: `=SWITCH({family}; "sea"; "blue"; "land"; "green"; "grey")`. It replaces chains of nested IFs, and the formula assistant offers it among the guided choices as **A value for each value of a field**, with **+ Another case**.
+
+#### Fixes
+
+- **Phones.** Manage project, Help and the Styles and variables panel fit the screen: tabs and filters on one line that scrolls sideways, the list above its details, the last rows no longer under the bar at the bottom.
+
+### Italiano
+
+#### Novità
+
+- **Visibile se.** Sotto la spunta **Visibile** di ogni livello, **Condizione…** apre l'assistente delle formule: il livello si vede solo sui componenti in cui la condizione è vera, per esempio `{punti} > 0`. Non serve più chiudere il livello in un gruppo con la fonte Formula; una colonna `livello.visible` nel foglio vince ancora.
+- **Formula SWITCH.** `SWITCH(valore; caso; risultato; …; altrimenti)` dà il risultato del primo caso uguale al valore, con un ultimo risultato facoltativo per tutto il resto: `=SWITCH({famiglia}; "mare"; "blu"; "terra"; "verde"; "grigio")`. Sostituisce le catene di IF uno dentro l'altro, e l'assistente delle formule la propone fra le scelte guidate come **Un valore per ogni valore di un campo**, con **+ Un altro caso**.
+
+#### Correzioni
+
+- **Telefono.** Gestisci il progetto, Aiuto e il pannello Stili e variabili stanno nello schermo: schede e filtri su una riga che scorre di lato, l'elenco sopra i suoi dettagli, le ultime righe non più sotto la barra in basso.
+
+## 1.19.0-beta.2
+
+### English
+
+#### Fixes
+
+- **On-screen keyboard.** On phones and tablets, in the browser too, the keyboard no longer covers the fields at the bottom of windows: they can be scrolled into view and the field you type in stays visible.
+- **Stella on the iPhone Home screen.** Added to the Home screen from Safari, Stella opens full screen with its own icon and a status bar matching the app.
+- **Phones.** On the table the components open from the new **Pieces** tab at the bottom, in a panel that leaves the table visible, instead of covering it; the component language moves under ⋯ so the project name fits in the top bar; the document commands scroll sideways on one line; the links at the bottom of the start screen no longer break word by word.
+
+### Italiano
+
+#### Correzioni
+
+- **Tastiera a schermo.** Su telefono e tablet, anche nel browser, la tastiera non copre più i campi in fondo alle finestre: si possono scorrere in vista e il campo in cui scrivi resta visibile.
+- **Stella sulla schermata Home dell'iPhone.** Aggiunta alla schermata Home da Safari, Stella si apre a tutto schermo con la sua icona e una barra di stato intonata all'app.
+- **Telefono.** Sul tavolo i componenti si aprono dalla nuova scheda **Pezzi** in fondo, in un pannello che lascia vedere il tavolo invece di coprirlo; la lingua dei componenti passa sotto ⋯, così nella barra in alto c'è posto per il nome del progetto; i comandi dei documenti scorrono di lato su una riga; i collegamenti in fondo alla schermata iniziale non vanno più a capo parola per parola.
+
+## 1.19.0-beta.1
+
+### English
+
+#### New
+
+- **Upload to Steam Cloud for Tabletop Simulator 2.** In the Tabletop Simulator export, **Upload to Steam Cloud** sends images and models to your Steam Cloud through the open game (the main menu is enough), and the objects in Saved Objects use the online addresses: they work in multiplayer and on other computers without the Cloud Manager. Only changed files are uploaded again; **Replace changed files** (on by default) deletes their old versions, and **Clean up files no longer used…** lists and deletes, after confirmation, what no object uses. From the command line: `export --profile NAME --tts-cloud`.
+- **Open table in Tabletop Simulator.** With Steam Cloud upload, **Open table** can add the exported objects to the game hosted in Tabletop Simulator, or update the images of Stella's objects already on a table you set up, leaving positions, deck order and cards in hand as they are (`--tts-table add|update` from the command line).
+- **StellaSync icon.** Projects synced with StellaSync show a small cloud next to their name among the recent projects; the same icon marks the StellaSync buttons (⚙ menu, Overview, Drive projects).
+- **Own icon for .stella files.** In Finder and Explorer, project files have a sheet with the Stella star instead of the app icon; at the smallest sizes the star fills the icon, so it is easy to recognize.
+- **StellaSync in the web version.** Stella in the browser connects to Google Drive too: **Projects on Drive** downloads a project into the site's private space, and the sign-in lasts one hour without saving anything on the computer. **⚙ › StellaSync… › Sign out and erase everything** syncs, disconnects Google and erases what the site saved, for a computer that is not yours.
+- **Safari and Firefox.** The web version now works in these browsers too: projects are kept in the site's private space (new, imported or from Drive), since they cannot open folders on the computer.
+- **⌘↩ / Ctrl+Enter in the card form.** In a text field it opens the writing panel, in an image field the image picker, like the button beside the field (its tooltip shows the shortcut).
+
+#### Fixes
+
+- **Tab in the card form.** Tab goes straight to the next field: the properties, eye, pin, writing (✎) and image buttons beside each field are no longer in the Tab order (they still work with the mouse).
+- **Tabletop Simulator folder.** By default the export goes to Saved Objects › Stella › project name instead of straight into Saved Objects, so Stella's objects do not mix with yours; a folder chosen in **Saved Objects** works as before. Earlier exports stay where they are.
+
+### Italiano
+
+#### Novità
+
+- **Caricamento su Steam Cloud per Tabletop Simulator 2.** Nell'esportazione per Tabletop Simulator, **Carica su Steam Cloud** manda immagini e modelli sul tuo Steam Cloud attraverso il gioco aperto (basta il menu principale), e gli oggetti in Saved Objects usano gli indirizzi online: funzionano in multigiocatore e su altri computer senza il Cloud Manager. Si ricaricano solo i file cambiati; **Sostituisci i file cambiati** (acceso di base) ne cancella le versioni vecchie, e **Pulisci file non più usati…** elenca e cancella, dopo conferma, ciò che nessun oggetto usa. Dalla riga di comando: `export --profile NOME --tts-cloud`.
+- **Tavolo aperto in Tabletop Simulator.** Con il caricamento su Steam Cloud, **Tavolo aperto** può aggiungere gli oggetti esportati alla partita ospitata in Tabletop Simulator, oppure aggiornare le immagini degli oggetti di Stella su un tavolo già preparato, lasciando posizioni, ordine dei mazzi e carte in mano come sono (`--tts-table add|update` dalla riga di comando).
+- **Icona di StellaSync.** I progetti sincronizzati con StellaSync hanno una piccola nuvola accanto al nome fra i progetti recenti; la stessa icona segna i pulsanti di StellaSync (menu ⚙, Panoramica, Progetti su Drive).
+- **Icona propria dei file .stella.** Nel Finder e in Esplora file i file dei progetti hanno un foglio con la stella di Stella invece dell'icona dell'app; nelle misure più piccole la stella riempie l'icona e si riconosce bene.
+- **StellaSync nella versione web.** Anche Stella nel browser si collega a Google Drive: **Progetti su Drive** scarica un progetto nello spazio privato del sito, e l'accesso dura un'ora senza salvare niente sul computer. **⚙ › StellaSync… › Esci e cancella tutto** sincronizza, scollega Google e cancella ciò che il sito ha salvato, per un computer che non è il tuo.
+- **Safari e Firefox.** La versione web ora funziona anche in questi browser: i progetti stanno nello spazio privato del sito (nuovi, importati o da Drive), perché lì non si aprono le cartelle del computer.
+- **⌘↩ / Ctrl+Invio nel modulo della carta.** In un campo di testo apre il pannello di scrittura, in un campo immagine la scelta delle immagini, come il pulsante accanto al campo (il suo suggerimento mostra la scorciatoia).
+
+#### Correzioni
+
+- **Tab nel modulo della carta.** Tab passa subito al campo successivo: i pulsanti proprietà, occhio, puntina, scrittura (✎) e immagine accanto a ogni campo non sono più nell'ordine del Tab (col mouse funzionano come prima).
+- **Cartella di Tabletop Simulator.** Di base l'esportazione va in Saved Objects › Stella › nome del progetto invece che direttamente in Saved Objects, così gli oggetti di Stella non si mescolano ai tuoi; una cartella scelta in **Saved Objects** funziona come prima. Le esportazioni precedenti restano dove sono.
+
+## 1.18.1
+
+### English
+
+This version gathers the 1.18.1 betas: StellaSync to keep projects on Google Drive, cards for each player on the game table, break into shapes, notes written as formatted text and import from Word.
+
+#### New
+
+- **StellaSync: projects on Google Drive.** In **⚙ › StellaSync…** connect your Google account and choose **Sync this project**: Stella keeps a copy in a StellaSync folder of your Drive, and on another computer **Projects on Drive** downloads it and keeps the two copies in sync. Google Drive for desktop is not needed, and Stella only sees the files it creates. The first sync of the day (or of the week) also keeps a backup inside Drive; **Download as a new project** gets one back. **Projects on Drive** recognizes the projects already on the device and says whether they are in sync.
+- **Game table: cards for each player.** A deck in the player area has **Cards for each player** in **Prepare the table**: a full copy of the set each, a different set for each player or only the cards with the player's number (`each`, `{seat:Red|Green|Blue}`, `where=Player={seat}`). **From:** now comes before **+ Add ▾**.
+- **Break into shapes.** An SVG image layer, in a template or in a layered icon, becomes a group of shape layers (up to 40) whose fill, outline and position can be changed one by one. Shape outlines have a **Round** box.
+- **Default values for parameters** of text variables and composite images (`defaults`), and **snap points inside composite images**, which reach every card using the icon, in Tabletop Simulator, on Stella's table and in the editor.
+- **Kind of component at a glance.** Cards in Components and in the Overview have a badge with the kind, and a row **All · Cards · Tokens…** shows one kind only. Items left out by a filter stay at the bottom as small chips under **Outside the filter (N)**.
+- **Zoom in the crop window**, with **−** and **+**, the slider, ⌘/Ctrl + wheel or the pinch, **Fit** and **Zoom to crop**.
+- **Notes written as formatted text**, with **B**, _I_, **H1**, **H2**, **•**, **1.** and **‹/› Code** for the Markdown.
+- **Import from Word.** In Documents, **Import from Word…** turns a .docx file into a document, with headings, lists, tables and images.
+- **Component names with letters.** Without a name field, components are called A, B, C… instead of the row number.
+- **AI agents build tidier projects**: new rules in the skill, and a way to review an existing project.
+
+#### Fixes
+
+- The top bar no longer runs off the screen between 1080 and 1300 points wide (an iPad in landscape).
+- The search in the layer properties shows a whole panel when its title matches; choosing an image also offers image variables.
+- The StellaSync window no longer spills past its right edge on narrow windows.
+
+### Italiano
+
+Questa versione raccoglie le beta della 1.18.1: StellaSync per tenere i progetti su Google Drive, carte per ogni giocatore sul tavolo di gioco, scomponi in forme, note scritte come testo formattato e importazione da Word.
+
+#### Novità
+
+- **StellaSync: progetti su Google Drive.** In **⚙ › StellaSync…** collega il tuo account Google e scegli **Sincronizza questo progetto**: Stella tiene una copia in una cartella StellaSync del tuo Drive, e su un altro computer **Progetti su Drive** la scarica e tiene allineate le due copie. Google Drive per computer non serve, e Stella vede solo i file che crea lei. La prima sincronizzazione del giorno (o della settimana) tiene anche una copia di sicurezza dentro Drive; **Scarica come nuovo progetto** ne riporta una. **Progetti su Drive** riconosce i progetti già sul dispositivo e dice se sono allineati.
+- **Tavolo di gioco: carte per ogni giocatore.** Un mazzo nell'area del giocatore ha **Carte per ogni giocatore** in **Prepara il tavolo**: una copia intera del set a testa, un set diverso per ogni giocatore o solo le carte con il numero del giocatore (`each`, `{seat:Rosso|Verde|Blu}`, `where=Giocatore={seat}`). **Da:** viene ora prima di **+ Aggiungi ▾**.
+- **Scomponi in forme.** Un livello immagine SVG, nel template o in un'icona composta, diventa un gruppo di livelli forma (fino a 40) di cui cambiare riempimento, contorno e posizione uno per uno. Il contorno delle forme ha la casella **Tondo**.
+- **Valori base dei parametri** delle variabili di testo e delle immagini composte (`defaults`), e **snap point dentro le immagini composte**, che arrivano su ogni carta che usa l'icona, in Tabletop Simulator, sul tavolo di Stella e nell'editor.
+- **Il tipo del componente a colpo d'occhio.** Le schede in Componenti e nella Panoramica hanno un bollino con il tipo, e una fila **Tutti · Carte · Segnalini…** ne mostra uno solo. Le voci escluse da un filtro restano in fondo come piccoli chip sotto **Fuori dal filtro (N)**.
+- **Ingrandimento nel ritaglio**, con **−** e **+**, il cursore, ⌘/Ctrl + rotella o il pizzico, **Adatta** e **Ingrandisci il ritaglio**.
+- **Note scritte come testo formattato**, con **B**, _I_, **H1**, **H2**, **•**, **1.** e **‹/› Codice** per il Markdown.
+- **Importa da Word.** Nei Documenti, **Importa da Word…** trasforma un file .docx in un documento, con titoli, elenchi, tabelle e immagini.
+- **Nomi dei componenti a lettere.** Senza un campo per il nome, i componenti si chiamano A, B, C… invece del numero di riga.
+- **Gli agenti IA costruiscono progetti più ordinati**: nuove regole nella skill e un modo per rivedere un progetto esistente.
+
+#### Correzioni
+
+- Fra 1080 e 1300 punti di larghezza (un iPad in orizzontale) la barra in alto non esce più dallo schermo.
+- La ricerca nelle proprietà del livello mostra intero un pannello il cui titolo corrisponde; la scelta di un'immagine propone anche le variabili immagine.
+- La finestra di StellaSync non esce più dal bordo destro nelle finestre strette.
+
+## 1.18.1-beta.4
+
+### English
+
+#### New
+
+- **Zoom in the crop window.** To crop a small part of a large image, zoom in with **−** and **+**, the slider or ⌘/Ctrl + wheel (and the trackpad pinch) under the pointer, and move around by dragging the image outside the rectangle, or anywhere while holding Space. **Fit** shows the whole image again, **Zoom to crop** fills the view with the rectangle; a small crop opens already zoomed. The image has more room in the window.
+- **Notes written as formatted text.** Titles, lists, bold and italic look as they will, without the Markdown signs; the bar has **B**, _I_, **H1**, **H2**, **•** and **1.**. The note file stays Markdown, and **‹/› Code** shows it; tables are shown and edited from there.
+- **Import from Word.** In Documents, **Import from Word…** turns a .docx file into a document: headings, bold, italic, lists, quotes, tables and images (into the assets). A window says what Word had that the document cannot hold. From Google Docs: File › Download › Microsoft Word.
+- **Component names with letters.** When the template does not choose a field for the name, components are called A, B, C… Z, AA, AB… instead of the row number, which got mixed up with the number of copies. Also on the game table and in playtest reports; exported file names do not change.
+
+### Italiano
+
+#### Novità
+
+- **Ingrandimento nel ritaglio.** Per ritagliare un pezzetto di un'immagine grande si ingrandisce con **−** e **+**, il cursore o ⌘/Ctrl + rotella (e il pizzico del trackpad) sotto il puntatore, e ci si sposta trascinando l'immagine fuori dal rettangolo, o dove si vuole tenendo premuta la barra spaziatrice. **Adatta** torna all'immagine intera, **Ingrandisci il ritaglio** riempie la vista con il rettangolo; un ritaglio piccolo si apre già ingrandito. L'immagine ha più spazio nella finestra.
+- **Note scritte come testo formattato.** Titoli, elenchi, grassetto e corsivo si vedono come saranno, senza i segni del Markdown; la barra ha **B**, _I_, **H1**, **H2**, **•** e **1.**. Il file della nota resta in Markdown e **‹/› Codice** lo mostra; le tabelle si vedono e si modificano da lì.
+- **Importa da Word.** Nei Documenti, **Importa da Word…** trasforma un file .docx in un documento: titoli, grassetto, corsivo, elenchi, citazioni, tabelle e immagini (negli asset). Una finestra dice cosa c'era in Word che il documento non può tenere. Da Google Documenti: File › Scarica › Microsoft Word.
+- **Nomi dei componenti a lettere.** Quando il template non sceglie un campo per il nome, i componenti si chiamano A, B, C… Z, AA, AB… invece del numero di riga, che si confondeva con il numero di copie. Anche sul tavolo di gioco e nei resoconti dei playtest; i nomi dei file esportati non cambiano.
+
 ## 1.18.1-beta.3
 
 ### English

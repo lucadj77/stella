@@ -28,6 +28,7 @@ import VideoButton from './components/VideoButton'
 import { useCurrentVideos } from './videoScreen'
 import BackupDialog from './components/BackupDialog'
 import SyncDialog, { DriveProjectsDialog, SyncLine } from './sync/SyncDialog'
+import SyncButton from './sync/SyncButton'
 import { useStellaSync } from './sync/useStellaSync'
 import GoogleSheetsDialog, { type SheetImport } from './components/GoogleSheetsDialog'
 import TrashDialog from './components/TrashDialog'
@@ -75,6 +76,7 @@ import type {
 } from '../../shared/project'
 import { isValidNoteName } from '../../shared/project'
 import { messageFromError, msg, type Message } from '../../shared/messages'
+import { docxName, importDocx } from '../../shared/import/docx'
 import {
   baseOf,
   descendantsOf,
@@ -138,7 +140,8 @@ import {
   NotesIcon,
   PlaytestIcon,
   DocumentsIcon,
-  TablesIcon
+  TablesIcon,
+  SyncIcon
 } from './components/icons'
 import TemplateEditor from './editor/TemplateEditor'
 import { NewTemplateDialog, type NewTemplate } from './editor/dialogs'
@@ -862,8 +865,7 @@ function App(): React.JSX.Element {
   })
 
   const load = useCallback(
-    // note: una nota da aprire accanto al progetto (la nota di un esempio della libreria)
-    async (folder: string, note?: string) => {
+    async (folder: string) => {
       setLoading(true)
       setError(null)
       setRescueFolder(null)
@@ -893,7 +895,6 @@ function App(): React.JSX.Element {
               ? s
               : { kind: 'set', index: 0 }
         )
-        if (note && loaded.notes.some((n) => n.name === note)) setOpenNote(note)
         updateThumbnail(loaded, true).catch((e) => console.error(e))
         void offerRecovery.current(loaded)
       } catch (e) {
@@ -2518,6 +2519,35 @@ function App(): React.JSX.Element {
     const name = await documents.create(t('documents.newName'))
     if (name) setSelected({ kind: 'document', name })
   }
+  /**
+   * Un documento di Word diventa un documento del progetto: il testo in Markdown, le immagini in
+   * assets/documents/<nome>/. Alla fine dice che cosa di Word non è passato.
+   */
+  const importWordDocument = async (): Promise<void> => {
+    if (!project) return
+    try {
+      const picked = await window.api.openWordFile()
+      if (!picked) return
+      const name = docxName(picked.name)
+      const result = await importDocx(picked.data, name, project.assets).catch(() => {
+        throw new Error(t('documents.word.unreadable', { file: picked.name }))
+      })
+      if (result.images.length)
+        publishAssetsUpdate(await window.api.writeAssetFiles(result.images, [], {}))
+      const created = await documents.restore(name, result.markdown)
+      if (created) setSelected({ kind: 'document', name: created })
+      if (result.lost.length)
+        await showNotice(
+          t,
+          t('documents.word.lostTitle'),
+          t('documents.word.lost', {
+            what: result.lost.map((l) => t(`documents.word.lost.${l}` as MessageKey)).join(', ')
+          })
+        )
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
   const deleteDocument = async (name: string): Promise<void> => {
     if (!(await confirmKey(t, 'documents.deleteConfirm', { name }, { danger: true }))) return
     await documents.remove(name)
@@ -4023,6 +4053,7 @@ function App(): React.JSX.Element {
     newSet: () => setCreatingSet(true),
     newTemplate: () => setCreating(true),
     newDocument: () => void newDocument(),
+    importWord: () => void importWordDocument(),
     newNote: () => void newNote(),
     newTable: () => void newTable(),
     compareGames: () => setGamesCompare(true),
@@ -4314,6 +4345,13 @@ function App(): React.JSX.Element {
         t('sidebar.documents'),
         () => void newDocument(),
         t('search.syn.newDocument')
+      ),
+      fn(
+        'importWord',
+        t('documents.word.import'),
+        t('sidebar.documents'),
+        () => void importWordDocument(),
+        t('search.syn.importWord')
       ),
       fn(
         'newNote',
@@ -4653,7 +4691,7 @@ function App(): React.JSX.Element {
                 title={t('sync.menuHint')}
                 onClick={() => setSyncOpen(true)}
               >
-                {t('sync.menu')}
+                <SyncIcon /> {t('sync.menu')}
               </button>
             )}
           </div>
@@ -4830,6 +4868,16 @@ function App(): React.JSX.Element {
                                 exportMenu={exportMenu}
                                 projectMenu={projectMenu}
                                 onClose={closeProject}
+                                syncButton={
+                                  stellaSync && (
+                                    <SyncButton
+                                      sync={stellaSync}
+                                      dirty={anyDirty}
+                                      save={saveAll}
+                                      onOpen={() => setSyncOpen(true)}
+                                    />
+                                  )
+                                }
                                 closeKey={window.api.isWeb ? '' : keyLabel('⌘W')}
                                 onHelp={() => setHelp(true)}
                                 video={<ScreenVideoButton />}
@@ -4970,6 +5018,11 @@ function App(): React.JSX.Element {
                                         {
                                           label: `+ ${t('sidebar.newDocument')}`,
                                           onClick: () => void newDocument()
+                                        },
+                                        {
+                                          label: t('documents.word.import'),
+                                          title: t('documents.word.hint'),
+                                          onClick: () => void importWordDocument()
                                         }
                                       ]}
                                       project={project.file.name}

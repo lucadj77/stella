@@ -6,10 +6,18 @@
     <title>Stella</title>
     <link rel="icon" type="image/png" href="./icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
+    <!-- aggiunta alla schermata Home di iPhone e iPad: si apre a tutto schermo, con l'icona di
+         Stella e la barra di stato sopra lo sfondo dell'app -->
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Stella" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#f6f6f4" />
     <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; frame-src 'self'"
+      content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; frame-src 'self' https://accounts.google.com"
     />
     <style>
       .unsupported {

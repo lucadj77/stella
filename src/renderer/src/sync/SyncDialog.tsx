@@ -4,8 +4,10 @@ import { messageFromError, type Message } from '../../../shared/messages'
 import { confirmKey } from '../components/confirm'
 import NumInput from '../components/NumInput'
 import { Dialog } from '../editor/dialogs'
+import { SyncIcon } from '../components/icons'
 import { useI18n } from '../i18n/context'
 import type { StellaSync } from './useStellaSync'
+import { useWipe } from './useWipe'
 
 // Finestra di StellaSync: account Google, questo progetto, quando sincronizzare, copie di sicurezza
 
@@ -126,26 +128,68 @@ export function AccountBox({ sync }: { sync: StellaSync }): React.JSX.Element {
 const KEYCHAIN_NOTE =
   !window.api.isWeb && typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
 
+/** Versione web in un normale browser (non l'app per tablet e telefono) */
+const BROWSER = window.api.isWeb && !window.api.mobileApp
+/** Lo spazio privato del sito, dove il browser tiene i progetti scaricati (src/web/fs/roots.ts) */
+const BROWSER_SPACE = '/Stella'
+/** Il browser apre le cartelle del computer (Chrome, Edge, Opera) */
+const FOLDERS = typeof window !== 'undefined' && 'showDirectoryPicker' in window
+
+function WipeBox({
+  sync,
+  dirty,
+  save
+}: {
+  sync: StellaSync
+  dirty: boolean
+  save(): Promise<boolean>
+}): React.JSX.Element | null {
+  const { t } = useI18n()
+  const w = useWipe(sync, dirty, save)
+  if (!w) return null
+  return (
+    <div className="sync-wipe">
+      <button
+        className="danger"
+        disabled={w.wiping || sync.busy}
+        title={t('sync.wipeHint')}
+        onClick={w.wipe}
+      >
+        {t('sync.wipe')}
+      </button>
+      {w.wiping && <span className="muted small">{t('sync.wiping')}</span>}
+      <p className="muted small">{t('sync.wipeHint')}.</p>
+    </div>
+  )
+}
+
 /** Cartella dove scaricare un progetto, con il tasto per cambiarla */
 function useParentFolder(): [string, React.JSX.Element] {
   const { t } = useI18n()
   const [parent, setParent] = useState('')
   useEffect(() => {
-    void window.api.defaultProjectsFolder().then(setParent)
+    // nel browser, senza una cartella scelta, si scarica nello spazio del sito
+    void window.api
+      .defaultProjectsFolder()
+      .then((f) => setParent(f || (BROWSER ? BROWSER_SPACE : '')))
   }, [])
   return [
     parent,
     <div className="sync-parent" key="parent">
-      <span className="muted small">{parent}</span>
-      <button
-        className="small"
-        onClick={async () => {
-          const f = await window.api.chooseFolder(parent)
-          if (f) setParent(f)
-        }}
-      >
-        {t('sync.changeFolder')}
-      </button>
+      <span className="muted small">
+        {BROWSER && parent === BROWSER_SPACE ? t('sync.browserSpace') : parent}
+      </span>
+      {(!BROWSER || FOLDERS) && (
+        <button
+          className="small"
+          onClick={async () => {
+            const f = await window.api.chooseFolder(parent)
+            if (f) setParent(f)
+          }}
+        >
+          {t('sync.changeFolder')}
+        </button>
+      )}
     </div>
   ]
 }
@@ -214,7 +258,7 @@ export default function SyncDialog({
         {status?.signedIn && (
           <div className="sync-actions">
             <button title={t('sync.driveProjectsHint')} onClick={onDriveProjects}>
-              {t('sync.driveProjects')}…
+              <SyncIcon /> {t('sync.driveProjects')}…
             </button>
           </div>
         )}
@@ -236,7 +280,7 @@ export default function SyncDialog({
                     disabled={sync.busy}
                     onClick={() => saveThen(sync.run)}
                   >
-                    {dirty ? t('sync.saveAndSync') : t('sync.now')}
+                    <SyncIcon /> {dirty ? t('sync.saveAndSync') : t('sync.now')}
                   </button>
                   <button
                     disabled={sync.busy}
@@ -367,6 +411,7 @@ export default function SyncDialog({
             )}
           </fieldset>
         )}
+        <WipeBox sync={sync} dirty={dirty} save={save} />
       </div>
     </Dialog>
   )
@@ -554,11 +599,11 @@ export function SyncLine({
             await sync.run()
           }}
         >
-          {dirty ? t('sync.saveAndSync') : t('sync.now')}
+          <SyncIcon /> {dirty ? t('sync.saveAndSync') : t('sync.now')}
         </button>
       )}
       <button className="small" onClick={onOpen} title={t('sync.menuHint')}>
-        {t('sync.menu')}
+        <SyncIcon /> {t('sync.menu')}
       </button>
     </div>
   )

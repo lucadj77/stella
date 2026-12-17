@@ -680,6 +680,9 @@ export const en = {
   'assetPicker.variables': 'Image variables',
   'assetPicker.files': 'Images in assets/',
   'assetPicker.open': 'Choose from the images in assets/',
+  'cardForm.writeTip':
+    'Open the writing panel: the text formatted as on the card, with buttons for icons, variables and fields (⌘↩ / Ctrl+Enter)',
+  'cardForm.pickImageTip': 'Choose from the images in assets/ (⌘↩ / Ctrl+Enter)',
   'editor.srcMissing': 'No image with this name in assets/',
   'editor.srcAmbiguous': 'Several images match: {files}. Add the folder or the extension.',
   'editor.previewData': 'Data',
@@ -850,7 +853,7 @@ export const en = {
   'layerType.image': 'Image',
   'layerType.shape': 'Shape',
   'source.formulaHelp':
-    'Start with = for an Excel-style expression: =IF({strength}>3; "Strong"; "Weak"). Functions: IF, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (how many times a text contains another: COUNTIN({cost}; "gold")), COUNTICONS (how many icons a text holds, {fire*3} counts 3), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & joins text. The fx button builds the formula step by step.',
+    'Start with = for an Excel-style expression: =IF({strength}>3; "Strong"; "Weak"). Functions: IF, SWITCH, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (how many times a text contains another: COUNTIN({cost}; "gold")), COUNTICONS (how many icons a text holds, {fire*3} counts 3), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & joins text. The fx button builds the formula step by step.',
   'source.formulaError': 'Formula error: {error}',
   'source.formulaPreviewDefaults': 'With the template values: {value}',
   'source.computedHint': 'Calculated by the formula above',
@@ -944,7 +947,7 @@ export const en = {
   'editor.snapRotatedHint': 'The object that snaps also takes this rotation',
   'prop.snapFollow': 'Same rotation as the layer',
   'prop.snapAngle': 'Snap angle',
-  'editor.labelFieldAuto': 'Row number',
+  'editor.labelFieldAuto': 'Letters (A, B, C…)',
   'editor.valueHint':
     'Not drawn on the component. Use it as {{name}} in formulas and texts of other layers; a sheet column with the same name changes it per component.',
   'layerType.group': 'Group',
@@ -1129,6 +1132,15 @@ export const en = {
     'The layer fades from one opacity to the other along a direction, or from the center outwards',
   'prop.opacity': 'Opacity',
   'prop.visible': 'Visible',
+  'prop.visibleCondition.add': 'Condition…',
+  'prop.visibleCondition.addHint':
+    'Show the layer only on the cards where a condition is true, for example {punti} > 0',
+  'prop.visibleCondition.if': 'Visible if:',
+  'prop.visibleCondition.edit': 'Change the condition',
+  'prop.visibleCondition.remove': 'Remove the condition',
+  'prop.visibleCondition.title': 'Visible if… ({layer})',
+  'prop.visibleCondition.hint':
+    'The layer shows on the cards where the condition is true. A {column} column in the sheet wins over the condition.',
   'prop.locked': 'Locked',
   'prop.innerShadow': 'Inner shadow',
   'prop.bevel': 'Bevel',
@@ -1197,7 +1209,12 @@ export const en = {
   'crop.height': 'Height',
   'crop.lock': 'Proportions of the frame',
   'crop.hint':
-    'Drag the rectangle to move it and the white squares to resize it. Values are percentages of the image. The file in assets is not changed.',
+    'Drag the rectangle to move it and the white squares to resize it. To crop a small part of a large image, zoom in with the buttons, the slider or ⌘/Ctrl + wheel, then drag the image outside the rectangle, or anywhere while holding Space, to move around. Values are percentages of the image. The file in assets is not changed.',
+  'crop.zoom': 'Zoom',
+  'crop.zoomIn': 'Zoom in',
+  'crop.zoomOut': 'Zoom out',
+  'crop.fit': 'Fit',
+  'crop.zoomCrop': 'Zoom to crop',
   'crop.remove': 'Remove crop',
   'crop.apply': 'Crop',
   'prop.imageRotation': 'Rotate image',
@@ -1981,6 +1998,46 @@ export const en = {
   'export.preparing': 'Preparing…',
   'export.progress': '{done} of {total}…',
   'export.done': 'Files exported: {n}.',
+  'export.cloud.label': 'Online',
+  'export.cloud.upload': 'Upload to Steam Cloud',
+  'export.cloud.hint':
+    'Images and models go to your Steam Cloud through Tabletop Simulator 2, which must be open (the main menu is enough). The objects in Saved Objects then work in multiplayer and on other computers, with no Cloud Manager. Only changed files are uploaded again. Anyone with the address can see a file.',
+  'export.cloud.replace': 'Replace changed files',
+  'export.cloud.replaceNote':
+    'When an image changes, its old version is deleted from Steam Cloud to save space. A game saved before this export loses the changed images until you take the updated object again from Saved Objects. Turn it off to keep the old files.',
+  'export.cloud.cleanup': 'Clean up files no longer used…',
+  'export.cloud.looking': 'Reading Steam Cloud…',
+  'export.cloud.nothingUnused': 'Every file in the project’s Steam Cloud folder is in use.',
+  'export.cloud.unusedList':
+    'Files no object uses any more: {n} ({mb} MB). Deleting them cannot be undone, and games saved with them lose those images.',
+  'export.cloud.deleteN': 'Delete files: {n}',
+  'export.cloud.deleted': 'Files deleted from Steam Cloud: {n}.',
+  'export.cloud.result':
+    'Steam Cloud: uploaded {uploaded}, already online {reused}, old versions deleted {deleted}.',
+  'export.cloud.notInstalled':
+    'Tabletop Simulator 2 was not found ({file} is missing). Start the game once, then export again.',
+  'export.cloud.notRunning':
+    'Tabletop Simulator is not open, or its access is off. Open the game (the main menu is enough) and check Settings > Other > Tools > AI Assistant Access: Stella uses the same access to upload.',
+  'export.cloud.unauthorized':
+    'Tabletop Simulator refused the connection. Close and reopen the game, then export again.',
+  'export.cloud.tooLarge': '{file} is larger than 100 MB, the Steam Cloud limit for one file.',
+  'export.cloud.failed':
+    'Upload to Steam Cloud failed ({error}). The objects were saved with the files on this computer.',
+  'export.cloud.table': 'Open table',
+  'export.cloud.tableSaved': 'Leave it as it is',
+  'export.cloud.tableAdd': 'Add the objects',
+  'export.cloud.tableUpdate': 'Update Stella’s objects',
+  'export.cloud.tableSavedNote':
+    'The objects are in Saved Objects: take them onto the table yourself.',
+  'export.cloud.tableAddNote':
+    'The exported objects are laid out in rows in the middle of the table, beside what is already there. The game must be hosted on this computer.',
+  'export.cloud.tableUpdateNote':
+    'For a table already set up: the objects exported by Stella get the new images and stay where they are, decks in the same order and cards in hand included. Cards added to or removed from a set are taken from Saved Objects. Then save the game. The game must be hosted on this computer.',
+  'export.cloud.added': 'Objects placed on the open table: {n}.',
+  'export.cloud.updated': 'Objects updated on the open table: {n}.',
+  'export.cloud.tableFailed':
+    'The open table could not be changed (is a game hosted in Tabletop Simulator?): {error}',
+  'export.cloud.deleteFailed': 'An old version could not be deleted from Steam Cloud: {error}',
   'export.cancelled': 'Stopped. Files exported: {n}.',
   'export.openFolder': 'Open {folder}',
   'export.missingFonts':
@@ -2162,6 +2219,14 @@ export const en = {
   'notes.preview': 'Preview',
   'notes.placeholder': 'Write here in Markdown: # heading, - list, **bold**…',
   'notes.empty': 'The note is empty.',
+  'notes.writePlaceholder': 'Write here…',
+  'notes.codeHint': 'The note in Markdown: what is written here is the file.',
+  'notes.bold': 'Bold',
+  'notes.italic': 'Italic',
+  'notes.heading': 'Title',
+  'notes.subheading': 'Subtitle',
+  'notes.bullets': 'Bulleted list',
+  'notes.numbers': 'Numbered list',
   'notes.hint': 'Saved as you type in {file}.',
   'sidebar.documents': 'Documents',
   'sidebar.tables': 'Game tables',
@@ -2177,6 +2242,22 @@ export const en = {
   'tables.rename': 'Name of the game table',
   'sidebar.addDocument': '+ Document',
   'sidebar.addNote': '+ Note',
+  'documents.word.import': 'Import from Word…',
+  'documents.word.hint':
+    'Turns a Word file (.docx) into a document: titles, bold, lists, tables and images. From Google Docs: File › Download › Microsoft Word.',
+  'documents.word.unreadable': '“{file}” is not a Word document that Stella can read.',
+  'documents.word.lostTitle': 'Document imported',
+  'documents.word.lost':
+    'Some parts of the Word file have no equivalent in the document and were left out or simplified: {what}.',
+  'documents.word.lost.textBoxes': 'text boxes (their text is now normal paragraphs)',
+  'documents.word.lost.columns': 'columns',
+  'documents.word.lost.footnotes': 'footnotes',
+  'documents.word.lost.headers': 'headers and footers',
+  'documents.word.lost.charts': 'charts and diagrams',
+  'documents.word.lost.equations': 'equations',
+  'documents.word.lost.links': 'links (the text stays)',
+  'documents.word.lost.images': 'images in formats Stella does not read',
+  'documents.word.lost.comments': 'comments',
   'sidebar.newDocument': 'New document',
   'sidebar.noDocuments':
     'Rules, sell sheet, appendix: text with the components of the game, to export.',
@@ -2980,6 +3061,7 @@ export const en = {
   'help.formula.expr': 'Excel-style expression, starting with =',
   'help.formula.operators': 'Comparisons, and & to join texts',
   'help.functions': 'Functions',
+  'help.fn.SWITCH': 'SWITCH(value; if it is; then; …; otherwise)',
   'help.fn.IF': 'IF(condition; if true; if false)',
   'help.fn.AND': 'True if all the conditions are true',
   'help.fn.OR': 'True if at least one condition is true',
@@ -3006,6 +3088,7 @@ export const en = {
     'The running number of the cell, in the order you choose: "up"/"down", "rows"/"columns", "straight"/"snake"/"path", "all"/"visible", then the starting number',
   'help.examplesIntro':
     'The examples use a card with strength 4, defense 2, name Dragon, cost "gold gold wood" and an empty note.',
+  'help.ex.SWITCH': '=SWITCH({family}; "sea"; "blue"; "land"; "green"; "grey") → blue',
   'help.ex.IF': '=IF({strength}>3; "Strong"; "Weak") → Strong',
   'help.ex.AND': '=IF(AND({strength}>3; {defense}>1); "Yes"; "No") → Yes',
   'help.ex.OR': '=OR({strength}>3; {defense}>3) → true',
@@ -3714,15 +3797,6 @@ export const en = {
   'newProject.existingNote':
     'Stella works on a copy of the file, in the project\'s data folder: the original does not change. Sheets are linked to sets with New set. Read "Using an Excel file you already have" in the guide first.',
   'newProject.notEmpty': 'The folder {folder} already exists and is not empty.',
-  'newProject.blank': 'Blank',
-  'newProject.blankHint': 'An empty project, to start from scratch',
-  'newProject.fromExample': 'From an example',
-  'newProject.fromExampleHint':
-    'A small ready-made project to change, with a note on how it is made',
-  'library.unknown': 'There is no example called {id}.',
-  'library.poker-deck.title': 'Poker deck',
-  'library.poker-deck.text':
-    '52 cards and 2 jokers from one template: variants, a grid for the suits, a saved generation.',
   'update.available': 'Stella {version} is available.',
   'update.whatsNew': "What's new",
   'update.download': 'Download',
@@ -3982,6 +4056,7 @@ export const en = {
   'fx.negative': 'Negative number',
   'fx.addCase': '+ Case',
   'fx.removeCase': 'Remove this case',
+  'fx.addSwitchCase': '+ Another case',
   'fx.addArg': '+ {what}',
   'fx.clear': 'Empty the box',
   'fx.removeArg': 'Remove the box',
@@ -4060,6 +4135,8 @@ export const en = {
   'fx.arg.operator': 'Operator',
   'fx.arg.when': 'When ({n})',
   'fx.arg.then': 'Then',
+  'fx.arg.switchCase': 'If it is ({n})',
+  'fx.arg.switchResult': 'Then ({n})',
   'fx.arg.otherwise': 'Otherwise',
   'fx.op.=': 'equals',
   'fx.op.<>': 'different from',
@@ -4071,6 +4148,7 @@ export const en = {
   'fx.op.-': 'minus',
   'fx.op.*': 'times',
   'fx.op./': 'divided by',
+  'fx.fn.SWITCH': 'Result by value',
   'fx.fn.IF': 'Conditional result',
   'fx.fn.AND': 'All true',
   'fx.fn.OR': 'At least one true',
@@ -4097,6 +4175,9 @@ export const en = {
   'fx.fn.CELLNUMBER': 'Running number',
   'fx.entry.if': 'Conditional result',
   'fx.entry.if.hint': 'One value if the condition is true, another if it is false',
+  'fx.entry.switch': 'By value',
+  'fx.entry.switch.hint':
+    'Checks one value and gives a result for each listed case, with one for everything else',
   'fx.entry.cases': 'Several cases',
   'fx.entry.cases.hint':
     'A list of conditions checked in order, with a value for each and one for all the rest',
@@ -4188,6 +4269,8 @@ export const en = {
   'fx.s.when': 'When',
   'fx.s.whenAlso': '; when it',
   'fx.s.atLeast': 'is at least',
+  'fx.s.byValue': 'Depending on',
+  'fx.s.isValue': 'if it is',
   'fx.s.if': 'If',
   'fx.s.isEmptyShowNothing': 'is empty, show nothing; otherwise show',
   'fx.s.calc': 'Calculate',
@@ -4204,6 +4287,7 @@ export const en = {
   'fx.b.first': 'First value',
   'fx.b.second': 'Second value',
   'fx.b.item': 'Item',
+  'fx.b.case': 'Value',
   'fx.b.field': 'Field',
   'fx.b.threshold': 'Threshold',
   'fx.b.value': 'Value to check',
@@ -4271,6 +4355,9 @@ export const en = {
   'fx.card.random.hint': 'An item chosen at random for each cell, the same at every export',
   'fx.card.notEmpty': 'Show only if a field is not empty',
   'fx.card.notEmpty.hint': 'Nothing when the cell of the row is empty',
+  'fx.card.byValue': 'A value for each value of a field',
+  'fx.card.byValue.hint':
+    'For example blue for “sea”, green for “land”, grey for everything else: instead of nested IFs',
   'fx.card.ranges': 'Low, medium, high',
   'fx.card.ranges.hint': 'A value for each range of a number',
   'fx.card.calc': 'Calculate a number',
@@ -5905,6 +5992,7 @@ export const en = {
   'table.net.linksInternet':
     'Send this link to the other players: it works from anywhere, until you stop the game.',
   'table.phone.table': 'Table',
+  'table.phone.pieces': 'Pieces',
   'table.hand.tapToPlay': 'Double-tap the table where to put the chosen card',
   'table.hand.clickToPlay': 'Double-click the table where to put the chosen cards',
   'table.hand.multi': 'Choose several with a click',
@@ -6468,6 +6556,7 @@ export const en = {
   'search.syn.export': 'print pdf images png lay out pages sheet tabletop simulator',
   'search.syn.newSet': 'add create cards tokens tiles dice boards component deck',
   'search.syn.newTemplate': 'create design look layout card template',
+  'search.syn.importWord': 'import word docx google docs convert open file',
   'search.syn.newDocument': 'create write rulebook rules sell sheet text',
   'search.syn.newNote': 'write memo reminder idea',
   'search.syn.newTable': 'play test try game playtest',
@@ -6837,6 +6926,27 @@ export const en = {
   'sync.notSynced': 'This project is not synced with StellaSync.',
   'sync.home.synced': 'StellaSync: synced {when}',
   'sync.home.off': 'StellaSync: not synced',
+  'sync.recentSynced': 'Synced with StellaSync',
+  'sync.button': 'StellaSync: status and sync',
+  'sync.settingsMenu': 'StellaSync settings…',
+  'sync.wipe': 'Sign out and erase everything…',
+  'sync.wipeHint':
+    'For a computer that is not yours: syncs the open project, disconnects Google and erases projects, settings and recent projects from this browser',
+  'sync.wipeConfirm.title': 'Erase everything from this browser?',
+  'sync.wipeConfirm':
+    'If the open project is connected to StellaSync, it syncs first. Then Stella disconnects Google and erases from this browser the projects saved in the site, the settings and the recent projects list. The projects on Drive stay.{lost}',
+  'sync.wipeConfirm.ok': 'Sign out and erase',
+  'sync.wipeLost': '\n\nThese projects are not on Drive and will be lost: {names}.',
+  'sync.wipeSyncFailed.title': 'Erase anyway?',
+  'sync.wipeSyncFailed':
+    'The sync did not succeed: the latest changes to the open project may not be on Drive.',
+  'sync.wipeSyncFailed.ok': 'Erase anyway',
+  'sync.wiping': 'Erasing…',
+  'sync.browserSpace': "Stella's space in this browser",
+  'sync.browserSpaceNote':
+    "In this browser projects are kept in the site's private space, which the browser can empty (Safari does if you do not use Stella for a few days). Keep them on Google Drive with StellaSync.",
+  'web.noFolders':
+    "This browser does not open folders on your computer: projects are kept in the site's space. Use Projects on Drive, New project or Import.",
   'sync.home.reloaded': 'Updated with the changes that came from Drive.',
   'home.kindFilter': 'Show only one kind',
   'home.kindAll': 'All',

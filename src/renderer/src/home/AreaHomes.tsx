@@ -155,6 +155,8 @@ export interface HomeActions {
   newSet(): void
   newTemplate(): void
   newDocument(): void
+  /** Importa un documento di Word (.docx) */
+  importWord(): void
   newNote(): void
   newTable(): void
   compareGames(): void
@@ -381,11 +383,19 @@ function DocumentList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Elem
       onMove={move}
       onMenu={actions.menu}
       newTile={
-        <NewTile
-          title={t('sidebar.newDocument')}
-          path="new-document"
-          onClick={actions.newDocument}
-        />
+        <>
+          <NewTile
+            title={t('sidebar.newDocument')}
+            path="new-document"
+            onClick={actions.newDocument}
+          />
+          <NewTile
+            title={t('documents.word.import')}
+            hint={t('documents.word.hint')}
+            path="import-word"
+            onClick={actions.importWord}
+          />
+        </>
       }
       empty={
         <Empty

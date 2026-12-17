@@ -53,6 +53,7 @@ import type {
   ExportProfiles,
   ExportProgress,
   ExportResult,
+  TtsCloudFile,
   Scene
 } from './export'
 import type { IconifySet } from './iconify'
@@ -79,6 +80,8 @@ export interface RecentProject {
   missing: boolean
   /** Immagine della prima carta come data URL */
   thumbnail?: string
+  /** Il progetto è collegato a StellaSync (ha il registro della sincronizzazione) */
+  synced?: boolean
 }
 
 /** API esposta dal preload al renderer come window.api */
@@ -288,6 +291,16 @@ export interface SyncApi {
   /** scarica una copia di sicurezza come progetto nuovo dentro parent */
   restore(id: string, name: string, parent: string): Promise<string>
   onProgress(cb: (p: SyncProgress) => void): () => void
+  /**
+   * Solo nella versione web in un normale browser: i progetti nello spazio del sito che non sono
+   * su Drive (andrebbero persi con «Esci e cancella tutto»)
+   */
+  unsyncedInBrowser?(): Promise<string[]>
+  /**
+   * Solo nella versione web in un normale browser: scollega Google, ritira il permesso e cancella
+   * tutto ciò che il sito ha salvato (progetti nello spazio del sito, impostazioni, recenti)
+   */
+  wipe?(): Promise<void>
 }
 
 export interface Api {
@@ -345,11 +358,6 @@ export interface Api {
     data?: 'xlsx' | 'ods',
     existing?: string
   ): Promise<string>
-  /**
-   * Crea un progetto in <parent>/<nome> copiando un esempio della libreria
-   * (src/shared/exampleLibrary.ts) nella lingua dell'interfaccia; restituisce la cartella
-   */
-  createFromExample(id: string, lang: string, name: string, parent: string): Promise<string>
   /** Sceglie un file di dati che c'è già (.xlsx, .ods, .csv); null se l'utente annulla */
   chooseDataFile(): Promise<string | null>
   loadProject(folder: string): Promise<LoadedProject>
@@ -486,6 +494,10 @@ export interface Api {
   /** Esporta immagini, PDF o Tabletop Simulator; l'avanzamento arriva a onExportProgress */
   runExport(job: ExportJob, context: ExportContext): Promise<ExportResult>
   cancelExport(): void
+  /** File della cartella del progetto su Steam Cloud che nessun oggetto esportato usa più */
+  ttsCloudUnused(project: string): Promise<TtsCloudFile[]>
+  /** Cancella da Steam Cloud i file scelti; restituisce quanti */
+  ttsCloudDelete(project: string, files: TtsCloudFile[]): Promise<number>
   onExportProgress(cb: (p: ExportProgress) => void): () => void
   chooseExportFolder(current: string): Promise<string | null>
   /** Ricorda le opzioni di esportazione nel file di progetto */
@@ -544,6 +556,8 @@ export interface Api {
   savePackage(kind: 'template' | 'set', name: string, data: Uint8Array): Promise<string | null>
   /** Sceglie un pacchetto da importare; null se l'utente annulla */
   openPackage(): Promise<{ name: string; data: Uint8Array } | null>
+  /** Sceglie un documento di Word (.docx) da importare nei Documenti; null se l'utente annulla */
+  openWordFile(): Promise<{ name: string; data: Uint8Array } | null>
   /** Sposta immagini di assets/ nel cestino del progetto (deleted/assets/) */
   trashImages(paths: string[]): Promise<AssetsUpdate>
   /** Sposta immagini in una cartella sotto assets/ ('' per la radice), creandola se manca */

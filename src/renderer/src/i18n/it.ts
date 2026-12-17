@@ -689,6 +689,9 @@ export const it: Record<MessageKey, string> = {
   'assetPicker.variables': 'Variabili immagine',
   'assetPicker.files': 'Immagini di assets/',
   'assetPicker.open': 'Scegli tra le immagini di assets/',
+  'cardForm.writeTip':
+    'Apre il pannello di scrittura: il testo formattato come sulla carta, con i pulsanti per icone, variabili e campi (⌘↩ / Ctrl+Invio)',
+  'cardForm.pickImageTip': 'Scegli tra le immagini di assets/ (⌘↩ / Ctrl+Invio)',
   'editor.srcMissing': 'Nessuna immagine con questo nome in assets/',
   'editor.srcAmbiguous':
     "Più immagini corrispondono: {files}. Aggiungi la cartella o l'estensione.",
@@ -861,7 +864,7 @@ export const it: Record<MessageKey, string> = {
   'layerType.image': 'Immagine',
   'layerType.shape': 'Forma',
   'source.formulaHelp':
-    'Inizia con = per un\'espressione come in Excel: =IF({forza}>3; "Forte"; "Debole"). Funzioni: IF, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (quante volte un testo ne contiene un altro: COUNTIN({costo}; "oro")), COUNTICONS (quante icone ci sono in un testo, {fuoco*3} conta 3), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & unisce i testi. Il tasto fx costruisce la formula passo per passo.',
+    'Inizia con = per un\'espressione come in Excel: =IF({forza}>3; "Forte"; "Debole"). Funzioni: IF, SWITCH, AND, OR, NOT, MIN, MAX, ABS, ROUND, FLOOR, CEILING, UPPER, LOWER, LEN, CONCAT, ISBLANK, COUNTIN (quante volte un testo ne contiene un altro: COUNTIN({costo}; "oro")), COUNTICONS (quante icone ci sono in un testo, {fuoco*3} conta 3), INLIST, MOD, PICK, CELLNUMBER, RAND, RANDBETWEEN. & unisce i testi. Il tasto fx costruisce la formula passo per passo.',
   'source.formulaError': 'Errore nella formula: {error}',
   'source.formulaPreviewDefaults': 'Con i valori del template: {value}',
   'source.computedHint': 'Calcolato dalla formula sopra',
@@ -955,7 +958,7 @@ export const it: Record<MessageKey, string> = {
   'editor.snapRotatedHint': "Anche l'oggetto che si aggancia prende questa rotazione",
   'prop.snapFollow': 'Stessa rotazione del livello',
   'prop.snapAngle': 'Angolo dello snap',
-  'editor.labelFieldAuto': 'Numero di riga',
+  'editor.labelFieldAuto': 'Lettere (A, B, C…)',
   'editor.valueHint':
     'Non si disegna sul componente. Usalo come {{name}} nelle formule e nei testi degli altri livelli; una colonna del foglio con lo stesso nome lo cambia componente per componente.',
   'layerType.group': 'Gruppo',
@@ -1144,6 +1147,15 @@ export const it: Record<MessageKey, string> = {
     "Il livello passa da un'opacità all'altra lungo una direzione, o dal centro verso i bordi",
   'prop.opacity': 'Opacità',
   'prop.visible': 'Visibile',
+  'prop.visibleCondition.add': 'Condizione…',
+  'prop.visibleCondition.addHint':
+    'Mostra il livello solo sulle carte in cui una condizione è vera, per esempio {punti} > 0',
+  'prop.visibleCondition.if': 'Visibile se:',
+  'prop.visibleCondition.edit': 'Cambia la condizione',
+  'prop.visibleCondition.remove': 'Togli la condizione',
+  'prop.visibleCondition.title': 'Visibile se… ({layer})',
+  'prop.visibleCondition.hint':
+    'Il livello si vede sulle carte in cui la condizione è vera. Una colonna {column} nel foglio vince sulla condizione.',
   'prop.locked': 'Bloccato',
   'prop.innerShadow': 'Ombra interna',
   'prop.bevel': 'Rilievo',
@@ -1214,7 +1226,12 @@ export const it: Record<MessageKey, string> = {
   'crop.height': 'Altezza',
   'crop.lock': 'Proporzioni del riquadro',
   'crop.hint':
-    "Trascina il rettangolo per spostarlo e i quadratini bianchi per ridimensionarlo. I valori sono in percentuale dell'immagine. Il file in assets non cambia.",
+    "Trascina il rettangolo per spostarlo e i quadratini bianchi per ridimensionarlo. Per ritagliare un pezzetto di un'immagine grande, ingrandisci con i pulsanti, il cursore o ⌘/Ctrl + rotella, poi trascina l'immagine fuori dal rettangolo, o dove vuoi tenendo premuta la barra spaziatrice, per spostarti. I valori sono in percentuale dell'immagine. Il file in assets non cambia.",
+  'crop.zoom': 'Ingrandimento',
+  'crop.zoomIn': 'Ingrandisci',
+  'crop.zoomOut': 'Riduci',
+  'crop.fit': 'Adatta',
+  'crop.zoomCrop': 'Ingrandisci il ritaglio',
   'crop.remove': 'Togli ritaglio',
   'crop.apply': 'Ritaglia',
   'prop.imageRotation': 'Ruota immagine',
@@ -2012,6 +2029,47 @@ export const it: Record<MessageKey, string> = {
   'export.preparing': 'Preparazione…',
   'export.progress': '{done} di {total}…',
   'export.done': 'File esportati: {n}.',
+  'export.cloud.label': 'Online',
+  'export.cloud.upload': 'Carica su Steam Cloud',
+  'export.cloud.hint':
+    'Immagini e modelli vanno sul tuo Steam Cloud attraverso Tabletop Simulator 2, che deve essere aperto (basta il menu principale). Gli oggetti in Saved Objects funzionano così anche in multigiocatore e su altri computer, senza Cloud Manager. Si ricaricano solo i file cambiati. Chi conosce l’indirizzo di un file può vederlo.',
+  'export.cloud.replace': 'Sostituisci i file cambiati',
+  'export.cloud.replaceNote':
+    'Quando un’immagine cambia, la sua versione vecchia si cancella da Steam Cloud per risparmiare spazio. Una partita salvata prima di questa esportazione perde le immagini cambiate finché non riprendi l’oggetto aggiornato da Saved Objects. Spegnila per tenere i vecchi file.',
+  'export.cloud.cleanup': 'Pulisci file non più usati…',
+  'export.cloud.looking': 'Lettura di Steam Cloud…',
+  'export.cloud.nothingUnused':
+    'Tutti i file della cartella del progetto su Steam Cloud sono in uso.',
+  'export.cloud.unusedList':
+    'File che nessun oggetto usa più: {n} ({mb} MB). La cancellazione non si può annullare, e le partite salvate con questi file perdono quelle immagini.',
+  'export.cloud.deleteN': 'Cancella i file: {n}',
+  'export.cloud.deleted': 'File cancellati da Steam Cloud: {n}.',
+  'export.cloud.result':
+    'Steam Cloud: caricati {uploaded}, già online {reused}, versioni vecchie cancellate {deleted}.',
+  'export.cloud.notInstalled':
+    'Tabletop Simulator 2 non trovato (manca {file}). Avvia il gioco una volta, poi esporta di nuovo.',
+  'export.cloud.notRunning':
+    'Tabletop Simulator non è aperto, o l’accesso è spento. Apri il gioco (basta il menu principale) e controlla Settings > Other > Tools > AI Assistant Access: Stella usa lo stesso accesso per caricare.',
+  'export.cloud.unauthorized':
+    'Tabletop Simulator ha rifiutato il collegamento. Chiudi e riapri il gioco, poi esporta di nuovo.',
+  'export.cloud.tooLarge': '{file} supera 100 MB, il limite di Steam Cloud per un file.',
+  'export.cloud.failed':
+    'Caricamento su Steam Cloud non riuscito ({error}). Gli oggetti sono stati salvati con i file di questo computer.',
+  'export.cloud.table': 'Tavolo aperto',
+  'export.cloud.tableSaved': 'Non toccarlo',
+  'export.cloud.tableAdd': 'Aggiungi gli oggetti',
+  'export.cloud.tableUpdate': 'Aggiorna gli oggetti di Stella',
+  'export.cloud.tableSavedNote': 'Gli oggetti sono in Saved Objects: li prendi tu sul tavolo.',
+  'export.cloud.tableAddNote':
+    'Gli oggetti esportati vanno in righe al centro del tavolo, accanto a ciò che c’è già. La partita deve essere ospitata su questo computer.',
+  'export.cloud.tableUpdateNote':
+    'Per un tavolo già preparato: gli oggetti esportati da Stella prendono le immagini nuove e restano dove sono, con i mazzi nello stesso ordine e le carte in mano. Le carte aggiunte o tolte da un set si prendono da Saved Objects. Poi salva la partita. La partita deve essere ospitata su questo computer.',
+  'export.cloud.added': 'Oggetti messi sul tavolo aperto: {n}.',
+  'export.cloud.updated': 'Oggetti aggiornati sul tavolo aperto: {n}.',
+  'export.cloud.tableFailed':
+    'Non è stato possibile cambiare il tavolo aperto (c’è una partita ospitata in Tabletop Simulator?): {error}',
+  'export.cloud.deleteFailed':
+    'Una versione vecchia non si è potuta cancellare da Steam Cloud: {error}',
   'export.cancelled': 'Interrotto. File esportati: {n}.',
   'export.openFolder': 'Apri {folder}',
   'export.missingFonts':
@@ -2195,6 +2253,14 @@ export const it: Record<MessageKey, string> = {
   'notes.preview': 'Anteprima',
   'notes.placeholder': 'Scrivi qui in Markdown: # titolo, - elenco, **grassetto**…',
   'notes.empty': 'La nota è vuota.',
+  'notes.writePlaceholder': 'Scrivi qui…',
+  'notes.codeHint': 'La nota in Markdown: ciò che è scritto qui è il file.',
+  'notes.bold': 'Grassetto',
+  'notes.italic': 'Corsivo',
+  'notes.heading': 'Titolo',
+  'notes.subheading': 'Sottotitolo',
+  'notes.bullets': 'Elenco puntato',
+  'notes.numbers': 'Elenco numerato',
   'notes.hint': 'Si salva mentre scrivi in {file}.',
   'sidebar.documents': 'Documenti',
   'sidebar.tables': 'Tavoli di gioco',
@@ -2211,6 +2277,22 @@ export const it: Record<MessageKey, string> = {
   'tables.rename': 'Nome del tavolo di gioco',
   'sidebar.addDocument': '+ Documento',
   'sidebar.addNote': '+ Nota',
+  'documents.word.import': 'Importa da Word…',
+  'documents.word.hint':
+    'Trasforma un file di Word (.docx) in un documento: titoli, grassetto, elenchi, tabelle e immagini. Da Google Documenti: File › Scarica › Microsoft Word.',
+  'documents.word.unreadable': '«{file}» non è un documento di Word che Stella sa leggere.',
+  'documents.word.lostTitle': 'Documento importato',
+  'documents.word.lost':
+    'Alcune parti del file di Word non hanno un equivalente nel documento e sono state tolte o semplificate: {what}.',
+  'documents.word.lost.textBoxes': 'caselle di testo (il loro testo ora è in paragrafi normali)',
+  'documents.word.lost.columns': 'colonne',
+  'documents.word.lost.footnotes': 'note a piè di pagina',
+  'documents.word.lost.headers': 'intestazioni e piè di pagina',
+  'documents.word.lost.charts': 'grafici e diagrammi',
+  'documents.word.lost.equations': 'equazioni',
+  'documents.word.lost.links': 'collegamenti (il testo resta)',
+  'documents.word.lost.images': 'immagini in formati che Stella non legge',
+  'documents.word.lost.comments': 'commenti',
   'sidebar.newDocument': 'Nuovo documento',
   'sidebar.noDocuments':
     'Regolamento, sell sheet, appendice: testi con i componenti del gioco, da esportare.',
@@ -3025,6 +3107,7 @@ export const it: Record<MessageKey, string> = {
   'help.formula.expr': 'Espressione come in Excel, con = iniziale',
   'help.formula.operators': 'Confronti, e & per unire i testi',
   'help.functions': 'Funzioni',
+  'help.fn.SWITCH': 'SWITCH(valore; se vale; allora; …; altrimenti)',
   'help.fn.IF': 'IF(condizione; se vera; se falsa)',
   'help.fn.AND': 'Vero se tutte le condizioni sono vere',
   'help.fn.OR': 'Vero se almeno una condizione è vera',
@@ -3051,6 +3134,7 @@ export const it: Record<MessageKey, string> = {
     'Il numero continuo della casella, nell\'ordine che scegli: "up"/"down" (crescente o decrescente), "rows"/"columns", "straight"/"snake"/"path" (a serpentina, a percorso), "all"/"visible", poi il numero da cui partire',
   'help.examplesIntro':
     'Gli esempi usano una carta con forza 4, difesa 2, nome Drago, costo "oro oro legno" e nota vuota.',
+  'help.ex.SWITCH': '=SWITCH({famiglia}; "mare"; "blu"; "terra"; "verde"; "grigio") → blu',
   'help.ex.IF': '=IF({forza}>3; "Forte"; "Debole") → Forte',
   'help.ex.AND': '=IF(AND({forza}>3; {difesa}>1); "Sì"; "No") → Sì',
   'help.ex.OR': '=OR({forza}>3; {difesa}>3) → true',
@@ -3766,15 +3850,6 @@ export const it: Record<MessageKey, string> = {
   'newProject.existingNote':
     'Stella lavora su una copia del file, nella cartella data del progetto: l\'originale non cambia. I fogli si collegano ai set con Nuovo set. Prima leggi "Usare un file Excel che hai già" nella guida.',
   'newProject.notEmpty': 'La cartella {folder} esiste già e non è vuota.',
-  'newProject.blank': 'Vuoto',
-  'newProject.blankHint': 'Un progetto vuoto, per partire da zero',
-  'newProject.fromExample': 'Da un esempio',
-  'newProject.fromExampleHint':
-    'Un piccolo progetto pronto da modificare, con una nota su come è fatto',
-  'library.unknown': "Non c'è un esempio che si chiama {id}.",
-  'library.poker-deck.title': 'Mazzo da poker',
-  'library.poker-deck.text':
-    '52 carte e 2 jolly da un solo template: varianti, una griglia per i semi, una generazione salvata.',
   'update.available': 'È disponibile Stella {version}.',
   'update.whatsNew': 'Novità',
   'update.download': 'Scarica',
@@ -4038,6 +4113,7 @@ export const it: Record<MessageKey, string> = {
   'fx.negative': 'Numero negativo',
   'fx.addCase': '+ Caso',
   'fx.removeCase': 'Togli questo caso',
+  'fx.addSwitchCase': '+ Un altro caso',
   'fx.addArg': '+ {what}',
   'fx.clear': 'Svuota la casella',
   'fx.removeArg': 'Togli la casella',
@@ -4118,6 +4194,8 @@ export const it: Record<MessageKey, string> = {
   'fx.arg.operator': 'Operatore',
   'fx.arg.when': 'Quando ({n})',
   'fx.arg.then': 'Allora',
+  'fx.arg.switchCase': 'Se vale ({n})',
+  'fx.arg.switchResult': 'Allora ({n})',
   'fx.arg.otherwise': 'Altrimenti',
   'fx.op.=': 'uguale a',
   'fx.op.<>': 'diverso da',
@@ -4129,6 +4207,7 @@ export const it: Record<MessageKey, string> = {
   'fx.op.-': 'meno',
   'fx.op.*': 'per',
   'fx.op./': 'diviso',
+  'fx.fn.SWITCH': 'Risultato secondo il valore',
   'fx.fn.IF': 'Risultato condizionato',
   'fx.fn.AND': 'Tutte vere',
   'fx.fn.OR': 'Almeno una vera',
@@ -4155,6 +4234,9 @@ export const it: Record<MessageKey, string> = {
   'fx.fn.CELLNUMBER': 'Numero continuo',
   'fx.entry.if': 'Risultato condizionato',
   'fx.entry.if.hint': 'Un valore se la condizione è vera, un altro se è falsa',
+  'fx.entry.switch': 'Secondo il valore',
+  'fx.entry.switch.hint':
+    'Controlla un valore e dà un risultato per ognuno dei casi elencati, con uno per tutto il resto',
   'fx.entry.cases': 'Più casi',
   'fx.entry.cases.hint':
     'Un elenco di condizioni controllate in ordine, con un valore per ognuna e uno per tutto il resto',
@@ -4246,6 +4328,8 @@ export const it: Record<MessageKey, string> = {
   'fx.s.when': 'Quando',
   'fx.s.whenAlso': '; quando',
   'fx.s.atLeast': 'è almeno',
+  'fx.s.byValue': 'Secondo',
+  'fx.s.isValue': 'se vale',
   'fx.s.if': 'Se',
   'fx.s.isEmptyShowNothing': 'è vuoto non mostrare niente; altrimenti mostra',
   'fx.s.calc': 'Calcola',
@@ -4262,6 +4346,7 @@ export const it: Record<MessageKey, string> = {
   'fx.b.first': 'Primo valore',
   'fx.b.second': 'Secondo valore',
   'fx.b.item': 'Voce',
+  'fx.b.case': 'Valore',
   'fx.b.field': 'Campo',
   'fx.b.threshold': 'Soglia',
   'fx.b.value': 'Valore da controllare',
@@ -4329,6 +4414,9 @@ export const it: Record<MessageKey, string> = {
   'fx.card.random.hint': 'Una voce scelta a caso per ogni casella, la stessa a ogni esportazione',
   'fx.card.notEmpty': 'Mostra solo se un campo non è vuoto',
   'fx.card.notEmpty.hint': 'Niente quando la cella della riga è vuota',
+  'fx.card.byValue': 'Un valore per ogni valore di un campo',
+  'fx.card.byValue.hint':
+    "Per esempio blu per «mare», verde per «terra», grigio per tutto il resto: al posto di tanti IF uno dentro l'altro",
   'fx.card.ranges': 'Basso, medio, alto',
   'fx.card.ranges.hint': 'Un valore per ogni fascia di un numero',
   'fx.card.calc': 'Calcola un numero',
@@ -5974,6 +6062,7 @@ export const it: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Manda questo link agli altri giocatori: funziona da ovunque, finché non chiudi la partita.',
   'table.phone.table': 'Tavolo',
+  'table.phone.pieces': 'Pezzi',
   'table.hand.tapToPlay': 'Tocca due volte il tavolo dove posare la carta scelta',
   'table.hand.clickToPlay': 'Doppio clic sul tavolo dove posare le carte scelte',
   'table.hand.multi': 'Scegli più carte con un clic',
@@ -6541,6 +6630,7 @@ export const it: Record<MessageKey, string> = {
     'stampare stampa pdf immagini png impaginare pagine foglio tabletop simulator esportare',
   'search.syn.newSet': 'aggiungere creare carte segnalini tessere dadi plance componente mazzo',
   'search.syn.newTemplate': 'creare disegnare aspetto grafica impaginazione carta template modello',
+  'search.syn.importWord': 'importare word docx google documenti convertire aprire file',
   'search.syn.newDocument': 'creare scrivere regolamento regole scheda di vendita testo',
   'search.syn.newNote': 'scrivere appunto promemoria idea',
   'search.syn.newTable': 'giocare provare partita playtest prova',
@@ -6917,6 +7007,27 @@ export const it: Record<MessageKey, string> = {
   'sync.notSynced': 'Questo progetto non si sincronizza con StellaSync.',
   'sync.home.synced': 'StellaSync: sincronizzato {when}',
   'sync.home.off': 'StellaSync: non sincronizzato',
+  'sync.recentSynced': 'Sincronizzato con StellaSync',
+  'sync.button': 'StellaSync: stato e sincronizzazione',
+  'sync.settingsMenu': 'Impostazioni di StellaSync…',
+  'sync.wipe': 'Esci e cancella tutto…',
+  'sync.wipeHint':
+    'Per un computer che non è il tuo: sincronizza il progetto aperto, scollega Google e cancella da questo browser progetti, impostazioni e recenti',
+  'sync.wipeConfirm.title': 'Cancellare tutto da questo browser?',
+  'sync.wipeConfirm':
+    "Se il progetto aperto è collegato a StellaSync, prima si sincronizza. Poi Stella scollega Google e cancella da questo browser i progetti salvati nel sito, le impostazioni e l'elenco dei recenti. I progetti su Drive restano.{lost}",
+  'sync.wipeConfirm.ok': 'Esci e cancella',
+  'sync.wipeLost': '\n\nQuesti progetti non sono su Drive e andranno persi: {names}.',
+  'sync.wipeSyncFailed.title': 'Cancellare comunque?',
+  'sync.wipeSyncFailed':
+    'La sincronizzazione non è riuscita: le ultime modifiche del progetto aperto potrebbero non essere su Drive.',
+  'sync.wipeSyncFailed.ok': 'Cancella comunque',
+  'sync.wiping': 'Cancellazione in corso…',
+  'sync.browserSpace': 'Spazio di Stella in questo browser',
+  'sync.browserSpaceNote':
+    'In questo browser i progetti stanno nello spazio privato del sito, e il browser può svuotarlo (Safari lo fa se non usi Stella per qualche giorno). Tienili su Google Drive con StellaSync.',
+  'web.noFolders':
+    'Questo browser non apre le cartelle del computer: i progetti stanno nello spazio del sito. Usa Progetti su Drive, Nuovo progetto o Importa.',
   'sync.home.reloaded': 'Aggiornato con le modifiche arrivate da Drive.',
   'home.kindFilter': 'Mostra un solo tipo',
   'home.kindAll': 'Tutti',

@@ -9,7 +9,9 @@ import {
   readText,
   removeArg,
   replaceAt,
-  writeText
+  writeText,
+  addSwitchCase,
+  switchRole
 } from '../formulaAssist'
 import { serializeAttrs } from '../markup'
 
@@ -251,5 +253,27 @@ describe('frasi annidate e condizioni composte', () => {
     const { firstGuidedBlank, guide } = await import('../formulaAssist')
     const n = replaceAt(node('IF({forza} > 3; "a"; "b")'), [2], { k: 'empty' })
     expect(firstGuidedBlank(guide(n, { inCell: false }), n)).toEqual([2])
+  })
+})
+
+describe("SWITCH nell'assistente", () => {
+  it('riconosce i ruoli degli argomenti', () => {
+    expect(switchRole(6, 0).role).toBe('value')
+    expect(switchRole(6, 3)).toEqual({ role: 'case', n: 2 })
+    expect(switchRole(6, 4)).toEqual({ role: 'result', n: 2 })
+    expect(switchRole(6, 5).role).toBe('otherwise')
+    expect(switchRole(5, 4).role).toBe('result')
+  })
+  it('aggiunge una coppia prima del predefinito', () => {
+    const n = addSwitchCase(
+      {
+        k: 'call',
+        fn: 'SWITCH',
+        args: [{ k: 'num', v: 1 }, { k: 'empty' }, { k: 'empty' }, { k: 'str', v: 'x' }]
+      },
+      []
+    )
+    expect(n.k === 'call' && n.args.length).toBe(6)
+    expect(n.k === 'call' && n.args[5]).toEqual({ k: 'str', v: 'x' })
   })
 })

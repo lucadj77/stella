@@ -61,6 +61,8 @@ interface Props {
   projectMenu: MenuEntry[]
   /** Chiude il progetto e torna alla schermata d'ingresso */
   onClose(): void
+  /** tasto di StellaSync accanto al nome del progetto, se StellaSync c'è */
+  syncButton?: React.ReactNode
   /** La scorciatoia per chiudere, come si scrive su questo sistema; vuota se non c'è */
   closeKey: string
   onHelp(): void
@@ -94,6 +96,7 @@ export default function TopBar({
   exportMenu,
   projectMenu,
   onClose,
+  syncButton,
   closeKey,
   onHelp,
   onSearch,
@@ -126,7 +129,14 @@ export default function TopBar({
             disabled: !history.future.length,
             onClick: () => onUndo(true)
           },
-          { label: t('app.export'), title: t('tip.export'), onClick: onExport }
+          { label: t('app.export'), title: t('tip.export'), onClick: onExport },
+          // la lingua dei componenti: nella barra lascerebbe al nome del progetto una lettera
+          ...(languages.length > 1
+            ? languages.map((l) => ({
+                label: `${(cardLanguage ?? languages[0]) === l ? '✓ ' : ''}${t('app.cardLanguage')}: ${languageName(l, lang)}`,
+                onClick: () => onCardLanguage(l === languages[0] ? null : l)
+              }))
+            : [])
         ]
       : []
   // il nome del progetto apre il menu di tutto il progetto; accanto, il tasto per chiuderlo
@@ -140,6 +150,7 @@ export default function TopBar({
       >
         <ExitIcon />
       </button>
+      {syncButton}
       <MoreMenu
         className="project-name project-menu tour-project"
         label={`${project.file.name} ▾`}
@@ -253,7 +264,7 @@ export default function TopBar({
             {width === 'wide' && roomy && history3}
           </span>
         )}
-        {languageSelect(true)}
+        {width !== 'narrow' && languageSelect(true)}
         <span className="spacer" />
         <button
           className="tool search-icon tour-search"

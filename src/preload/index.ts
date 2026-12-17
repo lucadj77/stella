@@ -48,8 +48,6 @@ const api: Api = {
   defaultProjectsFolder: () => ipcRenderer.invoke('project:default-parent'),
   createProject: (name, parent, data, existing) =>
     ipcRenderer.invoke('project:create', name, parent, data, existing),
-  createFromExample: (id, lang, name, parent) =>
-    ipcRenderer.invoke('project:create-from-example', id, lang, name, parent),
   chooseDataFile: () => ipcRenderer.invoke('project:choose-data-file'),
   saveTemplate: (template) => ipcRenderer.invoke('template:save', template),
   deleteTemplate: (file) => ipcRenderer.invoke('template:delete', file),
@@ -88,6 +86,8 @@ const api: Api = {
   setTheme: (theme) => ipcRenderer.send('theme:set', theme),
   runExport: (job, context) => ipcRenderer.invoke('export:run', job, context),
   cancelExport: () => ipcRenderer.send('export:cancel'),
+  ttsCloudUnused: (project) => ipcRenderer.invoke('tts-cloud:unused', project),
+  ttsCloudDelete: (project, files) => ipcRenderer.invoke('tts-cloud:delete', project, files),
   onExportProgress: (cb) => {
     const listener = (_: unknown, p: Parameters<typeof cb>[0]): void => cb(p)
     ipcRenderer.on('export:progress', listener)
@@ -145,6 +145,7 @@ const api: Api = {
   savePackage: (kind: 'template' | 'set', name: string, data: Uint8Array) =>
     ipcRenderer.invoke('package:save', kind, name, data),
   openPackage: () => ipcRenderer.invoke('package:open'),
+  openWordFile: () => ipcRenderer.invoke('document:open-word'),
   moveImages: (paths: string[], folder: string) => ipcRenderer.invoke('images:move', paths, folder),
   restoreImages: (files: string[]) => ipcRenderer.invoke('images:restore', files),
   dropImages: (files: { name: string; data: Uint8Array }[], to?: string) =>

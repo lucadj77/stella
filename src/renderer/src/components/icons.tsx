@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 /** Icona immagine: cornice con montagna e sole, nel colore del testo */
 export function ImageIcon(): React.JSX.Element {
   return (
@@ -524,6 +526,44 @@ export function SortIcon(): React.JSX.Element {
       style={{ verticalAlign: '-0.125em' }}
     >
       <path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5" />
+    </svg>
+  )
+}
+
+/** StellaSync: nuvola piena con due frecce in cerchio scavate, nel colore del testo */
+export function SyncIcon({ title }: { title?: string }): React.JSX.Element {
+  const mask = 'sync-icon-' + useId().replace(/:/g, '')
+  return (
+    <svg
+      width="1.1em"
+      height="1.1em"
+      viewBox="0 0 16 16"
+      aria-hidden={title ? undefined : true}
+      role={title ? 'img' : undefined}
+      className="sync-icon"
+      style={{ verticalAlign: '-0.18em', flex: 'none' }}
+    >
+      {title && <title>{title}</title>}
+      <mask id={mask}>
+        <rect width="16" height="16" fill="#fff" />
+        <g
+          fill="none"
+          stroke="#000"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5.5 9.6A2.5 2.5 0 0 1 10 8.1" />
+          <path d="M10.4 6.6 10 8.1 8.5 7.8" />
+          <path d="M10.5 9.6A2.5 2.5 0 0 1 6 11.1" />
+          <path d="M5.6 12.6 6 11.1 7.5 11.4" />
+        </g>
+      </mask>
+      <path
+        mask={`url(#${mask})`}
+        fill="currentColor"
+        d="M4.2 14h7.9a3.4 3.4 0 0 0 .4-6.78A5 5 0 0 0 2.9 8.7 2.7 2.7 0 0 0 4.2 14Z"
+      />
     </svg>
   )
 }

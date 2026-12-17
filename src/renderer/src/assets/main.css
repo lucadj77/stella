@@ -1267,6 +1267,16 @@ textarea.invalid {
   z-index: 10;
 }
 
+/* tastiera a schermo aperta (tablet e telefono): le finestre lasciano libero lo spazio della
+   tastiera, così i campi in basso si possono scorrere in vista */
+html.keyboard-open .dialog-backdrop {
+  padding-bottom: calc(16px + var(--kb, 0px));
+  align-items: safe flex-start;
+}
+html.keyboard-open body {
+  padding-bottom: var(--kb, 0px);
+}
+
 .dialog-backdrop.confirm-backdrop {
   /* sopra le altre finestre, anche il blocco dell'agente IA */
   z-index: 2000;
@@ -3751,6 +3761,24 @@ div.font-row {
   cursor: pointer;
 }
 
+/* telefono: l'autore su una riga sua e i collegamenti sotto, che vanno a capo interi */
+@media (max-width: 699px) {
+  .start-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .start-author {
+    flex: 1 0 100%;
+    justify-content: center;
+    margin-right: 0;
+  }
+  .start-footer .about-link {
+    white-space: nowrap;
+  }
+}
+
 .start-footer .about-link:hover {
   color: var(--text);
   text-decoration: underline;
@@ -4066,6 +4094,11 @@ button.big {
 
 .recent-name {
   font-weight: 600;
+}
+
+.recent-name .sync-icon {
+  margin-right: 5px;
+  color: var(--accent);
 }
 
 .recent-name,
@@ -5254,7 +5287,7 @@ select.from-template {
 
 /* ritaglio delle immagini */
 .dialog:has(> .crop-dialog) {
-  max-width: min(720px, 94vw);
+  max-width: min(1060px, 96vw);
 }
 
 .crop-dialog {
@@ -5272,6 +5305,56 @@ select.from-template {
   overflow: hidden;
 }
 
+/* la vista dell'immagine: scorre quando l'immagine è ingrandita */
+.crop-view {
+  align-self: center;
+  overflow: auto;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.crop-view.zoomed .crop-area {
+  cursor: grab;
+}
+
+.crop-view.zoomed.space .crop-area,
+.crop-view.zoomed.space .crop-rect {
+  cursor: grab;
+}
+
+.crop-view.panning .crop-area,
+.crop-view.panning .crop-rect {
+  cursor: grabbing;
+}
+
+.crop-view.pixels img {
+  image-rendering: pixelated;
+}
+
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.crop-zoom input[type='range'] {
+  width: 220px;
+}
+
+.crop-zoom-btn {
+  min-width: 34px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.crop-zoom-value {
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .crop-area img {
   display: block;
 }
@@ -5281,8 +5364,7 @@ select.from-template {
   box-sizing: border-box;
   border: 2px solid #fff;
   outline: 1px solid rgb(0 0 0 / 60%);
-  /* fuori dal ritaglio l'immagine si scurisce */
-  box-shadow: 0 0 0 9999px rgb(0 0 0 / 50%);
+  /* fuori dal ritaglio l'immagine si scurisce: l'ombra è nello stile del componente */
   cursor: move;
 }
 
@@ -6812,6 +6894,24 @@ body[data-vision] .preview-card-inner > svg {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* telefono: i comandi del documento in una riga che scorre di lato, invece di andare a capo
+   parola per parola e uscire dallo schermo */
+@media (max-width: 699px) {
+  .document-head {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .document-head > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* il nome del documento resta leggibile: la regola generale più sotto lo stringerebbe a zero */
+  .document-head input.document-name {
+    flex: 1 0 160px;
+    min-width: 160px;
+  }
 }
 
 .document-head .document-name {
@@ -10299,6 +10399,60 @@ button.wide {
   grid-template-columns: minmax(0, 1fr) 270px;
 }
 
+/* Telefono: elenco delle immagini sopra, dettagli sotto; scorre tutta la finestra */
+@media (max-width: 700px) {
+  .manage-dialog .images-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .images-grid-wrap,
+  .manage-table-wrap {
+    height: auto;
+    max-height: 50vh;
+  }
+  /* schede e filtri su una riga che scorre di lato, invece di tre righe */
+  .manage-tabs,
+  .manage-dialog .images-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .manage-tabs button,
+  .manage-dialog .images-filters > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  .manage-tabs button {
+    padding: 8px 10px;
+  }
+  .images-side {
+    max-height: none;
+    border-left: 0;
+    padding-left: 0;
+  }
+  /* Aiuto: la finestra prende la larghezza dello schermo e scorre una volta sola */
+  .dialog:has(> .help-dialog) {
+    width: auto;
+    max-width: 100%;
+  }
+  .help-body {
+    max-height: none;
+    overflow: visible;
+  }
+  .help-table td:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .help-dialog > .segmented {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .help-dialog > .segmented button {
+    white-space: nowrap;
+    flex: none;
+  }
+}
+
 .manage-used {
   white-space: nowrap;
 }
@@ -12861,15 +13015,20 @@ button.wide {
     border-top: 1px solid var(--border);
     box-shadow: 0 -6px 20px rgb(0 0 0 / 25%);
   }
+  /* telefono: i componenti in un pannello dal basso, sopra le schede in fondo, che lascia
+     vedere il tavolo in alto dove si trascinano i pezzi */
   .table-tray-side {
     position: fixed;
     left: 0;
-    top: 0;
-    bottom: 0;
-    width: min(260px, 80vw);
+    right: 0;
+    bottom: calc(49px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 55vh;
     z-index: 20;
     overflow-y: auto;
-    box-shadow: 6px 0 20px rgb(0 0 0 / 25%);
+    border-right: none;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 25%);
   }
   .table-side-resize {
     display: none;
@@ -16800,6 +16959,11 @@ button.home-next-item {
   flex-direction: column;
 }
 
+/* Telefono: il pannello finisce sopra la barra delle aree in basso */
+.app[data-width='narrow'] .styles-drawer {
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+
 .styles-drawer-head {
   display: flex;
   align-items: center;
@@ -16967,6 +17131,92 @@ button.home-next-item {
 .sync-dialog p {
   margin: 0;
 }
+.sync-button-box {
+  position: relative;
+  display: inline-flex;
+}
+
+.sync-button {
+  color: var(--muted);
+}
+
+.sync-button.on {
+  color: var(--accent);
+}
+
+.sync-button.syncing {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.sync-button.syncing .sync-icon {
+  animation: sync-pulse 1.2s ease-in-out infinite;
+}
+
+.sync-button.problem {
+  color: #fff;
+  background: var(--danger, #c0392b);
+  border-color: var(--danger, #c0392b);
+}
+
+@keyframes sync-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.sync-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px;
+  background: var(--panel, #fff);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+}
+
+.sync-pop-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.sync-pop-title .sync-icon {
+  color: var(--accent);
+}
+
+.sync-pop-state {
+  margin: 6px 0;
+}
+
+.sync-pop p {
+  margin: 4px 0;
+}
+
+.sync-pop-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sync-wipe {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sync-wipe p {
+  margin: 6px 0 0;
+}
+
 .sync-keychain {
   flex-basis: 100%;
   margin: 0;
@@ -17051,57 +17301,165 @@ button.home-next-item {
   height: calc(100vh - env(safe-area-inset-top, 0px));
 }
 
-/* la libreria di esempi in «Nuovo progetto»: riquadri grandi con anteprima, titolo e una frase */
-.library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
-  max-height: 46vh;
-  overflow-y: auto;
-  padding: 2px;
-}
-
-.library-tile {
+/* nota scritta come testo formattato (NoteWriter) */
+.note-tools {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
-  padding: 10px;
-  text-align: left;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
 }
 
-.library-tile:hover {
-  border-color: var(--accent);
+.note-tool {
+  min-width: 34px;
+  padding: 4px 8px;
+  font-size: 14px;
 }
 
-.library-tile.active {
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-  padding: 9px;
-}
-
-.library-tile img {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 6px;
-  margin-bottom: 4px;
-}
-
-.library-tile-title {
-  font-size: 15px;
+.note-tool-bold {
   font-weight: 700;
 }
 
-.library-tile-text {
-  color: var(--muted);
-  line-height: 1.35;
+.note-tool-italic {
+  font-style: italic;
+  font-family: Georgia, serif;
 }
 
-.library-tile-kinds {
-  color: var(--muted);
+.note-tools .note-code {
+  margin-left: auto;
+}
+
+.note-tool.on {
+  background: var(--accent-soft, rgb(37 99 235 / 12%));
+}
+
+.note-writer-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.note-writer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg, #fff);
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  counter-reset: nw;
+}
+
+.note-writer:focus {
+  border-color: var(--accent, #2563eb);
+}
+
+.note-writer.empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  left: 11px;
+  top: 9px;
+  color: var(--muted, #888);
+  pointer-events: none;
+}
+
+.note-writer .nw-line {
+  position: relative;
+  min-height: 1.5em;
+}
+
+.note-writer .nw-line:not([data-k='number']) {
+  counter-reset: nw;
+}
+
+.note-writer .nw-line[data-k='h1'] {
+  margin: 0.4em 0 0.15em;
+  font-size: 1.45em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.note-writer .nw-line[data-k='h2'] {
+  margin: 0.35em 0 0.1em;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.note-writer .nw-line[data-k='note'] {
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+  color: var(--muted, #666);
+}
+
+.note-writer .nw-line[data-k='bullet'],
+.note-writer .nw-line[data-k='number'] {
+  padding-left: 1.6em;
+}
+
+.note-writer .nw-line[data-k='bullet']::before {
+  content: '•';
+  position: absolute;
+  left: 0.5em;
+}
+
+.note-writer .nw-line[data-k='number'] {
+  counter-increment: nw;
+}
+
+.note-writer .nw-line[data-k='number']::before {
+  content: counter(nw) '.';
+  position: absolute;
+  left: 0;
+  width: 1.3em;
+  text-align: right;
+}
+
+.note-writer .nw-fixed {
+  margin: 4px 0;
+  user-select: none;
+}
+
+.note-writer .nw-fixed pre {
+  margin: 0;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--muted, #666);
   font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.note-writer .page-edit-atom {
+  display: inline-block;
+}
+
+/* Visibile se: la condizione al posto della spunta, con la × per toglierla */
+.visible-condition {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.visible-condition-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 12px;
+}
+.visible-condition-text code {
+  color: var(--accent);
+}
+.visible-condition-remove {
+  flex: none;
+  padding: 0 6px;
+}
+.visible-condition-add {
+  display: block;
+  margin: 2px 0 6px auto;
 }

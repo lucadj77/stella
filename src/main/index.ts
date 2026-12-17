@@ -61,7 +61,6 @@ import {
 } from './updater'
 import { countUsage, setUsage, usageStatus } from './usage'
 import { createProject } from './project/create'
-import { createFromLibrary } from './project/exampleLibrary'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openTunnel, type Tunnel } from './table/tunnel'
@@ -121,6 +120,8 @@ import { defaultTarget, importTtc } from './import/ttc'
 import { defaultNandeckTarget, importNandeck, scanNandeck } from './import/nandeck'
 import { defaultDextrousTarget, importDextrous, scanDextrous } from './import/dextrous'
 import { runExport } from './export/run'
+import { ttsCloudEnv, ttsErrorMessage } from './tts/env'
+import { deleteCloudFiles, unusedCloudFiles, type CloudFile } from './tts/cloud'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
 import { saveExportProfiles } from './project/exportProfiles'
@@ -165,7 +166,7 @@ import {
 } from './project/agentLock'
 import type { FontVariant, IconCollection, IconImport, Sources } from '../shared/library'
 import {
-  defaultTtsFolder,
+  stellaTtsFolder,
   type ExportContext,
   type ExportJob,
   type ExportProfiles
@@ -520,11 +521,6 @@ function registerIpc(): void {
     (_, name: string, parent: string, data?: 'xlsx' | 'ods', existing?: string) =>
       createProject(name, parent, data, existing)
   )
-  ipcMain.handle(
-    'project:create-from-example',
-    (_, id: string, lang: string, name: string, parent: string) =>
-      createFromLibrary(id, lang, name, parent)
-  )
   ipcMain.handle('project:choose-data-file', async () => {
     const result = await dialog.showOpenDialog({
       properties: ['openFile'],
@@ -712,10 +708,29 @@ function registerIpc(): void {
       documents: app.getPath('documents'),
       context,
       onProgress: (p) => !event.sender.isDestroyed() && event.sender.send('export:progress', p),
-      isCancelled: () => cancelExport
+      isCancelled: () => cancelExport,
+      ttsCloud: ttsCloudEnv(app.getPath('home'), folder)
     })
   })
   ipcMain.on('export:cancel', () => (cancelExport = true))
+
+  // ——— File del progetto su Steam Cloud (TTS 2) che nessun oggetto usa più ———
+  ipcMain.handle('tts-cloud:unused', async (_, project: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    try {
+      return await unusedCloudFiles(app.getPath('home'), folder, project)
+    } catch (e) {
+      throw new MessageError(ttsErrorMessage(e, app.getPath('home')))
+    }
+  })
+  ipcMain.handle('tts-cloud:delete', async (_, project: string, files: CloudFile[]) => {
+    try {
+      return await deleteCloudFiles(app.getPath('home'), project, files)
+    } catch (e) {
+      throw new MessageError(ttsErrorMessage(e, app.getPath('home')))
+    }
+  })
 
   ipcMain.handle('export:choose-folder', async (_, current: string) => {
     const result = await dialog.showOpenDialog({
@@ -734,14 +749,14 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     return {
       export: folder ? join(folder, 'export') : '',
-      tts: defaultTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
+      tts: stellaTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
     }
   })
 
   // ——— Playtest su Tabletop Simulator ———
   const ttsRoot = (folder: string): string =>
     folder.trim() ||
-    defaultTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
+    stellaTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
   onPlaytestStatus((s) => {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send('playtest:status', s)
   })
@@ -974,6 +989,19 @@ function registerIpc(): void {
     const options = {
       properties: ['openFile' as const],
       filters: [{ name: 'Stella package', extensions: ['zip'] }]
+    }
+    const result = win
+      ? await dialog.showOpenDialog(win, options)
+      : await dialog.showOpenDialog(options)
+    if (result.canceled || !result.filePaths.length) return null
+    const file = result.filePaths[0]
+    return { name: basename(file), data: new Uint8Array(await readFile(file)) }
+  })
+  ipcMain.handle('document:open-word', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      properties: ['openFile' as const],
+      filters: [{ name: 'Word', extensions: ['docx'] }]
     }
     const result = win
       ? await dialog.showOpenDialog(win, options)

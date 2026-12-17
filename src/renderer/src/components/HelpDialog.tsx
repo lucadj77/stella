@@ -46,6 +46,7 @@ const MARKDOWN: [string, MessageKey][] = [
 
 const FUNCTIONS = [
   'IF',
+  'SWITCH',
   'AND',
   'OR',
   'NOT',

@@ -1,7 +1,16 @@
 import { Capacitor, CapacitorHttp } from '@capacitor/core'
 import { Folders, toBase64 } from '../fs/native'
+import {
+  webAccessToken,
+  webAccountEmail,
+  webForgetAccessToken,
+  webRememberEmail,
+  webSignIn,
+  webSignOut,
+  webSignedIn
+} from './webAuth'
 
-// Accesso a Google per StellaSync nell'app per tablet e telefono: OAuth con PKCE nel browser del
+// Accesso a Google per StellaSync nell'app per tablet e telefono (nel browser: webAuth.ts): OAuth con PKCE nel browser del
 // sistema (iOS: ASWebAuthenticationSession nel plugin). Il token di aggiornamento sta nel
 // Portachiavi; quello d'accesso solo in memoria.
 
@@ -26,8 +35,11 @@ const clientId = (): string => CLIENT_IDS[Capacitor.getPlatform()] ?? ''
 const scheme = (): string => clientId().split('.').reverse().join('.')
 const redirect = (): string => `${scheme()}:/oauth2redirect`
 
+/** Versione web in un normale browser, non dentro l'app per tablet e telefono */
+const inBrowser = (): boolean => !Capacitor.isNativePlatform()
+
 /** Su Android l'accesso arriverà con il client OAuth di Android (prova da fare) */
-export const syncAvailable = (): boolean => !!clientId()
+export const syncAvailable = (): boolean => inBrowser() || !!clientId()
 
 async function load(): Promise<Stored | null> {
   if (stored !== undefined) return stored
@@ -45,10 +57,13 @@ async function save(s: Stored | null): Promise<void> {
   await Folders.secretSet({ key: SECRET, value: s ? JSON.stringify(s) : null })
 }
 
-export const signedIn = async (): Promise<boolean> => !!(await load())
-export const accountEmail = async (): Promise<string | undefined> => (await load())?.email
+export const signedIn = async (): Promise<boolean> =>
+  inBrowser() ? webSignedIn() : !!(await load())
+export const accountEmail = async (): Promise<string | undefined> =>
+  inBrowser() ? webAccountEmail() : (await load())?.email
 
 export async function rememberEmail(email: string): Promise<void> {
+  if (inBrowser()) return webRememberEmail(email)
   const s = await load()
   if (s) await save({ ...s, email })
 }
@@ -81,6 +96,7 @@ async function tokenRequest(params: Record<string, string>): Promise<{ refresh?:
 
 /** Collega l'account nel browser del sistema */
 export async function signIn(): Promise<void> {
+  if (inBrowser()) return webSignIn()
   if (!syncAvailable()) throw new Error('StellaSync: Google sign-in not available on this device')
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)))
   const challenge = b64url(
@@ -115,19 +131,22 @@ export async function signIn(): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  const s = await load()
+  if (inBrowser()) return webSignOut()
+  // niente revoca presso Google: il permesso vale per tutti i dispositivi collegati, e ritirarlo
+  // qui scollegherebbe anche gli altri
   access = null
   await save(null)
-  if (s)
-    await CapacitorHttp.post({
-      url: 'https://oauth2.googleapis.com/revoke',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      data: { token: s.refresh }
-    }).catch(() => undefined)
+}
+
+/** Il token d'accesso in memoria non vale più (Google l'ha rifiutato) */
+export function forgetAccessToken(): void {
+  if (inBrowser()) webForgetAccessToken()
+  else access = null
 }
 
 /** Token d'accesso valido, rinnovato quando scade */
 export async function accessToken(): Promise<string> {
+  if (inBrowser()) return webAccessToken()
   if (access && Date.now() < access.expires) return access.token
   const s = await load()
   if (!s) throw new Error('StellaSync: not signed in')

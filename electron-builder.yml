@@ -21,6 +21,8 @@ fileAssociations:
     description: Stella Game Center project
     mimeType: application/x-stella-project
     role: Editor
+    # icona propria dei file .stella (build/document.icns e .ico), con le misure piccole leggibili
+    icon: document
 asarUnpack:
   - resources/**
 win:

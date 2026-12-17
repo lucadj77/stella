@@ -346,7 +346,8 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
                 say(msg('bind.formulaField', { layer: `${layer.name}.${key}`, field: f }))
               if (r.error)
                 say(msg('bind.formulaError', { layer: `${layer.name}.${key}`, error: r.error }))
-              value = r.value
+              // la condizione di visibilità vale come un SE: vuoto, 0, FALSE e no nascondono
+              value = key === 'visible' ? String(truthy(r.value)) : r.value
             } else {
               const missing = boundFields(text).filter((f) => !(f in fields))
               for (const f of missing)
@@ -595,7 +596,8 @@ function textProblems(layer: string, text: string, ctx: BindContext): Message[] 
 }
 
 function cardLabel(template: Template, fields: Record<string, string>): string {
-  // senza un campo scelto il nome è il numero della riga, che la vista mostra al posto del vuoto
+  // senza un campo scelto il nome è vuoto: la vista mostra al suo posto le lettere della riga
+  // (rowLetters: A, B… AA), che non si confondono con il numero di copie
   return template.labelField ? (fields[template.labelField] ?? '') : ''
 }
 

@@ -10,10 +10,20 @@ condividono ciò che il browser ricorda (progetti recenti, impostazioni).
 
 ## Browser
 
-Serve la File System Access API, che c'è solo nei browser basati su Chromium: Chrome, Edge, Opera.
-Brave la tiene spenta: si attiva in `brave://flags/#file-system-access-api` e si riavvia Brave.
-Firefox, Safari e Brave senza l'impostazione mostrano una pagina che lo spiega. Il permesso sulla cartella del progetto
-si chiede a ogni sessione: il browser lo domanda quando si apre il progetto.
+Con la File System Access API (Chrome, Edge, Opera; Brave dopo `brave://flags/#file-system-access-api`)
+Stella apre le cartelle del computer. Il permesso sulla cartella del progetto si chiede a ogni
+sessione: il browser lo domanda quando si apre il progetto.
+
+Dove manca (Firefox, Safari, Brave senza l'impostazione) i progetti stanno nello spazio privato del
+sito (Origin Private File System, cartella `/Stella`): nuovi, importati o scaricati da Drive con
+StellaSync. Serve `FileSystemFileHandle.createWritable`; i browser che non l'hanno mostrano una
+pagina che lo spiega. Safari svuota lo spazio dopo alcuni giorni senza visite: la pagina iniziale lo
+dice e suggerisce StellaSync.
+
+StellaSync nel browser usa Google Identity Services (modello «token», ID client «Stella web» con le
+origini del sito e di `http://localhost:5173`): un token d'accesso di un'ora in `sessionStorage`,
+nessun token di aggiornamento. **Esci e cancella tutto** ritira il token e cancella spazio privato,
+IndexedDB, localStorage e sessionStorage, poi apre `?wiped`.
 
 ## Cosa manca rispetto all'app desktop
 
