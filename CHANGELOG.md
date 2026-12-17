@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **StellaSync icon.** Projects synced with StellaSync show a small cloud next to their name among the recent projects; the same icon marks the StellaSync buttons (⚙ menu, Overview, Drive projects).
+- **Own icon for .stella files.** In Finder and Explorer, project files have a sheet with the Stella star instead of the app icon; at the smallest sizes the star fills the icon, so it is easy to recognize.
+
+### Italiano
+
+#### Novità
+
+- **Icona di StellaSync.** I progetti sincronizzati con StellaSync hanno una piccola nuvola accanto al nome fra i progetti recenti; la stessa icona segna i pulsanti di StellaSync (menu ⚙, Panoramica, Progetti su Drive).
+- **Icona propria dei file .stella.** Nel Finder e in Esplora file i file dei progetti hanno un foglio con la stella di Stella invece dell'icona dell'app; nelle misure più piccole la stella riempie l'icona e si riconosce bene.
+
 ## 1.18.1-beta.4
 
 ### English

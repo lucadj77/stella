@@ -1,4 +1,5 @@
 import { LoadingText } from './LoadingText'
+import { SyncIcon } from './icons'
 import { useEffect, useState } from 'react'
 import type { RecentProject } from '../../../shared/api'
 import { projectFolderName } from '../../../shared/model/projectName'
@@ -213,7 +214,7 @@ export default function StartScreen({
             </button>
             {onDriveProjects && (
               <button onClick={onDriveProjects} title={t('sync.driveProjectsHint')}>
-                {t('sync.driveProjects')}
+                <SyncIcon /> {t('sync.driveProjects')}
               </button>
             )}
             <button disabled={loading} title={t('tip.example')} onClick={openExample}>
@@ -242,7 +243,10 @@ export default function StartScreen({
                     <span className="recent-initial">{p.name.trim().charAt(0).toUpperCase()}</span>
                   )}
                 </span>
-                <span className="recent-name">{p.name}</span>
+                <span className="recent-name">
+                  {p.synced && <SyncIcon title={t('sync.recentSynced')} />}
+                  {p.name}
+                </span>
                 <span className="recent-meta muted small">
                   {p.missing ? t('start.missing') : date(p.openedAt)}
                 </span>
@@ -502,7 +506,7 @@ function Welcome({
         </button>
         {onDriveProjects && (
           <button onClick={onDriveProjects} title={t('sync.driveProjectsHint')}>
-            {t('sync.driveProjects')}
+            <SyncIcon /> {t('sync.driveProjects')}
           </button>
         )}
         <button onClick={onHelp} title={t('tip.help')}>

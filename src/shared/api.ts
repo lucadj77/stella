@@ -79,6 +79,8 @@ export interface RecentProject {
   missing: boolean
   /** Immagine della prima carta come data URL */
   thumbnail?: string
+  /** Il progetto è collegato a StellaSync (ha il registro della sincronizzazione) */
+  synced?: boolean
 }
 
 /** API esposta dal preload al renderer come window.api */

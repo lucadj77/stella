@@ -4,6 +4,7 @@ import { messageFromError, type Message } from '../../../shared/messages'
 import { confirmKey } from '../components/confirm'
 import NumInput from '../components/NumInput'
 import { Dialog } from '../editor/dialogs'
+import { SyncIcon } from '../components/icons'
 import { useI18n } from '../i18n/context'
 import type { StellaSync } from './useStellaSync'
 
@@ -214,7 +215,7 @@ export default function SyncDialog({
         {status?.signedIn && (
           <div className="sync-actions">
             <button title={t('sync.driveProjectsHint')} onClick={onDriveProjects}>
-              {t('sync.driveProjects')}…
+              <SyncIcon /> {t('sync.driveProjects')}…
             </button>
           </div>
         )}
@@ -236,7 +237,7 @@ export default function SyncDialog({
                     disabled={sync.busy}
                     onClick={() => saveThen(sync.run)}
                   >
-                    {dirty ? t('sync.saveAndSync') : t('sync.now')}
+                    <SyncIcon /> {dirty ? t('sync.saveAndSync') : t('sync.now')}
                   </button>
                   <button
                     disabled={sync.busy}
@@ -554,11 +555,11 @@ export function SyncLine({
             await sync.run()
           }}
         >
-          {dirty ? t('sync.saveAndSync') : t('sync.now')}
+          <SyncIcon /> {dirty ? t('sync.saveAndSync') : t('sync.now')}
         </button>
       )}
       <button className="small" onClick={onOpen} title={t('sync.menuHint')}>
-        {t('sync.menu')}
+        <SyncIcon /> {t('sync.menu')}
       </button>
     </div>
   )

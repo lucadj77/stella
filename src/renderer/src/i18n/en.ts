@@ -6858,6 +6858,7 @@ export const en = {
   'sync.notSynced': 'This project is not synced with StellaSync.',
   'sync.home.synced': 'StellaSync: synced {when}',
   'sync.home.off': 'StellaSync: not synced',
+  'sync.recentSynced': 'Synced with StellaSync',
   'sync.home.reloaded': 'Updated with the changes that came from Drive.',
   'home.kindFilter': 'Show only one kind',
   'home.kindAll': 'All',

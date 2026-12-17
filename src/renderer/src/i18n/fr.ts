@@ -7038,6 +7038,7 @@ export const fr: Record<MessageKey, string> = {
   'sync.notSynced': "Ce projet n'est pas synchronisé avec StellaSync.",
   'sync.home.synced': 'StellaSync : synchronisé {when}',
   'sync.home.off': 'StellaSync : non synchronisé',
+  'sync.recentSynced': 'Synchronisé avec StellaSync',
   'sync.home.reloaded': 'Mis à jour avec les modifications venues de Drive.',
   'home.kindFilter': 'Afficher un seul type',
   'home.kindAll': 'Tous',

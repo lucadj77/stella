@@ -139,7 +139,8 @@ import {
   NotesIcon,
   PlaytestIcon,
   DocumentsIcon,
-  TablesIcon
+  TablesIcon,
+  SyncIcon
 } from './components/icons'
 import TemplateEditor from './editor/TemplateEditor'
 import { NewTemplateDialog, type NewTemplate } from './editor/dialogs'
@@ -4689,7 +4690,7 @@ function App(): React.JSX.Element {
                 title={t('sync.menuHint')}
                 onClick={() => setSyncOpen(true)}
               >
-                {t('sync.menu')}
+                <SyncIcon /> {t('sync.menu')}
               </button>
             )}
           </div>

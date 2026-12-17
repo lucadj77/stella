@@ -4068,6 +4068,11 @@ button.big {
   font-weight: 600;
 }
 
+.recent-name .sync-icon {
+  margin-right: 5px;
+  color: var(--accent);
+}
+
 .recent-name,
 .recent-path {
   overflow: hidden;
