@@ -8,12 +8,11 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
-This version gathers the 1.18.1 betas: StellaSync to keep projects on Google Drive, cards for each player on the game table, break into shapes, notes written as formatted text, import from Word and Stella on the tablet.
+This version gathers the 1.18.1 betas: StellaSync to keep projects on Google Drive, cards for each player on the game table, break into shapes, notes written as formatted text and import from Word.
 
 #### New
 
 - **StellaSync: projects on Google Drive.** In **⚙ › StellaSync…** connect your Google account and choose **Sync this project**: Stella keeps a copy in a StellaSync folder of your Drive, and on another computer **Projects on Drive** downloads it and keeps the two copies in sync. Google Drive for desktop is not needed, and Stella only sees the files it creates. The first sync of the day (or of the week) also keeps a backup inside Drive; **Download as a new project** gets one back. **Projects on Drive** recognizes the projects already on the device and says whether they are in sync.
-- **Stella on the tablet.** The iPad app uses StellaSync, touch, iCloud and Share; exports point you to the computer.
 - **Game table: cards for each player.** A deck in the player area has **Cards for each player** in **Prepare the table**: a full copy of the set each, a different set for each player or only the cards with the player's number (`each`, `{seat:Red|Green|Blue}`, `where=Player={seat}`). **From:** now comes before **+ Add ▾**.
 - **Break into shapes.** An SVG image layer, in a template or in a layered icon, becomes a group of shape layers (up to 40) whose fill, outline and position can be changed one by one. Shape outlines have a **Round** box.
 - **Default values for parameters** of text variables and composite images (`defaults`), and **snap points inside composite images**, which reach every card using the icon, in Tabletop Simulator, on Stella's table and in the editor.
@@ -32,12 +31,11 @@ This version gathers the 1.18.1 betas: StellaSync to keep projects on Google Dri
 
 ### Italiano
 
-Questa versione raccoglie le beta della 1.18.1: StellaSync per tenere i progetti su Google Drive, carte per ogni giocatore sul tavolo di gioco, scomponi in forme, note scritte come testo formattato, importazione da Word e Stella sul tablet.
+Questa versione raccoglie le beta della 1.18.1: StellaSync per tenere i progetti su Google Drive, carte per ogni giocatore sul tavolo di gioco, scomponi in forme, note scritte come testo formattato e importazione da Word.
 
 #### Novità
 
 - **StellaSync: progetti su Google Drive.** In **⚙ › StellaSync…** collega il tuo account Google e scegli **Sincronizza questo progetto**: Stella tiene una copia in una cartella StellaSync del tuo Drive, e su un altro computer **Progetti su Drive** la scarica e tiene allineate le due copie. Google Drive per computer non serve, e Stella vede solo i file che crea lei. La prima sincronizzazione del giorno (o della settimana) tiene anche una copia di sicurezza dentro Drive; **Scarica come nuovo progetto** ne riporta una. **Progetti su Drive** riconosce i progetti già sul dispositivo e dice se sono allineati.
-- **Stella sul tablet.** L'app per iPad usa StellaSync, il tocco, iCloud e Condividi; le esportazioni rimandano al computer.
 - **Tavolo di gioco: carte per ogni giocatore.** Un mazzo nell'area del giocatore ha **Carte per ogni giocatore** in **Prepara il tavolo**: una copia intera del set a testa, un set diverso per ogni giocatore o solo le carte con il numero del giocatore (`each`, `{seat:Rosso|Verde|Blu}`, `where=Giocatore={seat}`). **Da:** viene ora prima di **+ Aggiungi ▾**.
 - **Scomponi in forme.** Un livello immagine SVG, nel template o in un'icona composta, diventa un gruppo di livelli forma (fino a 40) di cui cambiare riempimento, contorno e posizione uno per uno. Il contorno delle forme ha la casella **Tondo**.
 - **Valori base dei parametri** delle variabili di testo e delle immagini composte (`defaults`), e **snap point dentro le immagini composte**, che arrivano su ogni carta che usa l'icona, in Tabletop Simulator, sul tavolo di Stella e nell'editor.
