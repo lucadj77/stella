@@ -43,16 +43,16 @@ export async function findCloudflared(): Promise<string | null> {
  * un file diverso non si avvia. Per aggiornarla: nuova versione e nuove impronte da
  * https://github.com/cloudflare/cloudflared/releases
  */
-export const CLOUDFLARED_VERSION = '2026.12.0'
+export const CLOUDFLARED_VERSION = '2026.12.1'
 const CLOUDFLARED_SHA256: Record<string, string> = {
   'cloudflared-darwin-arm64.tgz':
-    '95b34a85e06aa1d11e3b62fc305fa41078f33db0774f9c6ef5a298f52b1ba9dc',
+    '872ccacd4f19360dd8a96f24b80bdae766ed7a8771cf3b8d69dbad864d6da079',
   'cloudflared-darwin-amd64.tgz':
-    '0a36e20797f48bf8db09baa95a99a5f1293ebdc027b46ad9bc82b3166e0d791b',
+    '74334170b013434334d5575d868b82006fed7a69ce8de14639382a6c4608b43e',
   'cloudflared-windows-amd64.exe':
-    'd0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba',
-  'cloudflared-linux-amd64': '55a73f40dfac9bee4a3bde83d8e8ff9364ba35816c4921adca949dc4fb9ba3ef',
-  'cloudflared-linux-arm64': '113022beb797eb4bb1fa4a32f451aac7ea013dbfad1a55ee22b59c424bf2d373'
+    'a2d069c637a199e208a83fc38247ae7cccd128d90d2335ed74f31224cb83db3b',
+  'cloudflared-linux-amd64': '0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657',
+  'cloudflared-linux-arm64': 'b577984c074b37547753266775915340caf31b43893d26f62093bec172b89ae9'
 }
 
 /** Il file delle release di cloudflared per questo sistema; null = sistema non previsto */

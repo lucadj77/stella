@@ -265,7 +265,7 @@ Renaming a set also renames its sheet in the data file. If the sheet is already 
 
 **Styles and variables.** Their headings show how many items they hold: with more than six items the section starts closed, and Stella remembers for each project whether you opened or closed it. They can be split into groups with the **Group** field of their window: the items of a group sit under its heading, which closes and opens with a click, after the items without a group. An item dragged onto a group heading joins that group; dragged onto another item, it takes that item's group (or none). With more than 12 items, a field above the list filters them by name. In the window of a style or variable, **Where it is used** lists the templates (with their layers), the sets (with component numbers) and the other variables and styles that refer to it; clicking a template or set opens it.
 
-**Notes.** The **Notes** section holds notes about the project. Until there are documents or notes, their sections show a **+ Document** and a **+ Note** button. The + creates a note, a click opens it in a panel beside any screen, where you write in Markdown (**Preview** shows it formatted, tables included) and rename it from its title. A note already written opens in **Preview**, a new one ready for writing.
+**Notes.** The **Notes** section holds notes about the project. Until there are documents or notes, their sections show a **+ Document** and a **+ Note** button. The + creates a note, a click opens it in a panel beside any screen, where you write it as formatted text and rename it from its title. The bar above the text has **B** (bold), *I* (italic), **H1** (title), **H2** (subtitle), **•** (bulleted list) and **1.** (numbered list); ⌘B / Ctrl+B and ⌘I / Ctrl+I work as in a word processor. Enter at the end of a title goes back to normal text, Enter on an empty item ends the list. The note file stays in Markdown: **‹/› Code** shows it to write it by hand, and tables, which the formatted text shows but does not change, are edited there.
 
 Drag the notes panel's left edge to widen it. The button next to the title detaches it into a floating window, which you move by dragging the dotted handle at the top and resize from the bottom right corner; the same button docks it again. Stella remembers the width and position. Notes save themselves as you type, as `notes/<name>.md` files of the project; the bin moves them to `deleted`. An AI working on the project reads them with `stella notes`.
 
@@ -346,7 +346,7 @@ Selected layers are copied with ⌘C / Ctrl+C (⌘X / Ctrl+X to cut them) and pa
 
 ### 4.3 Template properties
 
-With no layer selected, the panel shows the template properties: the kind of component, size, bleed (3 mm by default), safe margin, component shape (rectangle with rounded corners, circle or ellipse, hexagon, outline taken from an image), shape orientation, manual guides and **Component name**, the field shown under each component in the grid (the row number by default).
+With no layer selected, the panel shows the template properties: the kind of component, size, bleed (3 mm by default), safe margin, component shape (rectangle with rounded corners, circle or ellipse, hexagon, outline taken from an image), shape orientation, manual guides and **Component name**, the field shown under each component in the grid (by default the letters A, B, C… Z, AA, AB…, which do not get mixed up with the number of copies).
 
 **Shape orientation** turns or mirrors only the outline, not the content: ⟲ and ⟳ make a quarter turn and swap width and height (a hexagon with a flat top gets a point on top), **180°** turns the shape upside down (a shield taken from an image ends up point up), ⇆ and ⇅ mirror it. With a quarter turn the layers adjust as when you change the size.
 
@@ -1200,6 +1200,8 @@ To reprint only some components, below the sets there is **Choose components…*
 ## 12. Documents
 
 The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. The **New document** card creates one, **Open** opens it.
+
+**Import from Word…**, beside **New document** (and in the ▾ menu beside the name of an open document, or by searching for the function), turns a Word file (.docx) into a project document with the same name: headings, paragraphs aligned center or right, bold, italic, underline, strikethrough, bulleted and numbered lists, quotes, tables and images, at the width they had in Word. The images go to the assets, in `documents/<document name>/`. What a document cannot hold is lost or simplified, and a window says what at the end: text boxes (their text becomes normal paragraphs), columns, footnotes, headers and footers, charts, equations, links (the text stays), comments and images in formats Stella does not read. A **Google Docs** document is imported by downloading it with **File › Download › Microsoft Word (.docx)**.
 
 You write directly on the page, as in a word processor:
 

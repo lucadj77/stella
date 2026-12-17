@@ -24,6 +24,7 @@ import CardSvg from '../render/CardSvg'
 import Segmented from './Segmented'
 import { loadCatalog } from './fontCatalog'
 import { xRatio } from '../legibility/xRatio'
+import { rowLetters } from '../../../shared/model/rowLetters'
 
 /** Un testo più lungo di così è testo da leggere, non un titolo */
 const LONG_TEXT = 80
@@ -317,7 +318,7 @@ export default function LegibilityDialog({
   }, [cards, upsideDown, t])
 
   const label = (row: number): string => {
-    const s = cards[row]?.label || String(row + 1)
+    const s = cards[row]?.label || rowLetters(row)
     return s.length > 40 ? `${s.slice(0, 40)}…` : s
   }
   const sideName = (side: Side): string => t(side === 'front' ? 'preview.front' : 'preview.back')

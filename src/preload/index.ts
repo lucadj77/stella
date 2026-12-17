@@ -143,6 +143,7 @@ const api: Api = {
   savePackage: (kind: 'template' | 'set', name: string, data: Uint8Array) =>
     ipcRenderer.invoke('package:save', kind, name, data),
   openPackage: () => ipcRenderer.invoke('package:open'),
+  openWordFile: () => ipcRenderer.invoke('document:open-word'),
   moveImages: (paths: string[], folder: string) => ipcRenderer.invoke('images:move', paths, folder),
   restoreImages: (files: string[]) => ipcRenderer.invoke('images:restore', files),
   dropImages: (files: { name: string; data: Uint8Array }[], to?: string) =>

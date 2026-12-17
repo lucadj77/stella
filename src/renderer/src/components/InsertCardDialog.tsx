@@ -33,6 +33,7 @@ import CaptionField from './CaptionField'
 import InlineField from './InlineField'
 import { parseInlineHeight } from '../../../shared/model/docInline'
 import FormattedField, { TextFormatBar } from './TextFormatBar'
+import { rowLetters } from '../../../shared/model/rowLetters'
 
 /**
  * Chiave dell'etichetta di un livello: con fronte e retro lo stesso nome può stare su entrambi;
@@ -503,7 +504,7 @@ export default function InsertCardDialog({
           }}
         >
           <CardSvg template={c.template} side={side} scale={80 / c.template.width} />
-          <span>{c.label || `#${i + 1}`}</span>
+          <span>{c.label || rowLetters(i)}</span>
         </button>
       ))}
       {shown.length > MAX_SHOWN && (

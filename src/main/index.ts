@@ -976,6 +976,19 @@ function registerIpc(): void {
     const file = result.filePaths[0]
     return { name: basename(file), data: new Uint8Array(await readFile(file)) }
   })
+  ipcMain.handle('document:open-word', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      properties: ['openFile' as const],
+      filters: [{ name: 'Word', extensions: ['docx'] }]
+    }
+    const result = win
+      ? await dialog.showOpenDialog(win, options)
+      : await dialog.showOpenDialog(options)
+    if (result.canceled || !result.filePaths.length) return null
+    const file = result.filePaths[0]
+    return { name: basename(file), data: new Uint8Array(await readFile(file)) }
+  })
   ipcMain.handle('images:trash', async (_, paths: string[]) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))

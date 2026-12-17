@@ -5254,7 +5254,7 @@ select.from-template {
 
 /* ritaglio delle immagini */
 .dialog:has(> .crop-dialog) {
-  max-width: min(720px, 94vw);
+  max-width: min(1060px, 96vw);
 }
 
 .crop-dialog {
@@ -5272,6 +5272,56 @@ select.from-template {
   overflow: hidden;
 }
 
+/* la vista dell'immagine: scorre quando l'immagine è ingrandita */
+.crop-view {
+  align-self: center;
+  overflow: auto;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+.crop-view.zoomed .crop-area {
+  cursor: grab;
+}
+
+.crop-view.zoomed.space .crop-area,
+.crop-view.zoomed.space .crop-rect {
+  cursor: grab;
+}
+
+.crop-view.panning .crop-area,
+.crop-view.panning .crop-rect {
+  cursor: grabbing;
+}
+
+.crop-view.pixels img {
+  image-rendering: pixelated;
+}
+
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.crop-zoom input[type='range'] {
+  width: 220px;
+}
+
+.crop-zoom-btn {
+  min-width: 34px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.crop-zoom-value {
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .crop-area img {
   display: block;
 }
@@ -5281,8 +5331,7 @@ select.from-template {
   box-sizing: border-box;
   border: 2px solid #fff;
   outline: 1px solid rgb(0 0 0 / 60%);
-  /* fuori dal ritaglio l'immagine si scurisce */
-  box-shadow: 0 0 0 9999px rgb(0 0 0 / 50%);
+  /* fuori dal ritaglio l'immagine si scurisce: l'ombra è nello stile del componente */
   cursor: move;
 }
 
@@ -17049,4 +17098,141 @@ button.home-next-item {
 }
 .dialog:has(.setup-full) {
   height: calc(100vh - env(safe-area-inset-top, 0px));
+}
+
+/* nota scritta come testo formattato (NoteWriter) */
+.note-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.note-tool {
+  min-width: 34px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+.note-tool-bold {
+  font-weight: 700;
+}
+
+.note-tool-italic {
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+
+.note-tools .note-code {
+  margin-left: auto;
+}
+
+.note-tool.on {
+  background: var(--accent-soft, rgb(37 99 235 / 12%));
+}
+
+.note-writer-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.note-writer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg, #fff);
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+  counter-reset: nw;
+}
+
+.note-writer:focus {
+  border-color: var(--accent, #2563eb);
+}
+
+.note-writer.empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  left: 11px;
+  top: 9px;
+  color: var(--muted, #888);
+  pointer-events: none;
+}
+
+.note-writer .nw-line {
+  position: relative;
+  min-height: 1.5em;
+}
+
+.note-writer .nw-line:not([data-k='number']) {
+  counter-reset: nw;
+}
+
+.note-writer .nw-line[data-k='h1'] {
+  margin: 0.4em 0 0.15em;
+  font-size: 1.45em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.note-writer .nw-line[data-k='h2'] {
+  margin: 0.35em 0 0.1em;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.note-writer .nw-line[data-k='note'] {
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+  color: var(--muted, #666);
+}
+
+.note-writer .nw-line[data-k='bullet'],
+.note-writer .nw-line[data-k='number'] {
+  padding-left: 1.6em;
+}
+
+.note-writer .nw-line[data-k='bullet']::before {
+  content: '•';
+  position: absolute;
+  left: 0.5em;
+}
+
+.note-writer .nw-line[data-k='number'] {
+  counter-increment: nw;
+}
+
+.note-writer .nw-line[data-k='number']::before {
+  content: counter(nw) '.';
+  position: absolute;
+  left: 0;
+  width: 1.3em;
+  text-align: right;
+}
+
+.note-writer .nw-fixed {
+  margin: 4px 0;
+  user-select: none;
+}
+
+.note-writer .nw-fixed pre {
+  margin: 0;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--muted, #666);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.note-writer .page-edit-atom {
+  display: inline-block;
 }
