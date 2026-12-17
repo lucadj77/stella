@@ -94,7 +94,8 @@ export function atomNode(
   el.className = 'page-edit-atom'
   el.contentEditable = 'false'
   el.dataset.raw = raw
-  el.title = raw
+  // il codice tra apici inversi si legge già com'è: nessun suggerimento
+  if (!raw.startsWith('`')) el.title = raw
   el.innerHTML = atomHtml(raw)
   return el
 }

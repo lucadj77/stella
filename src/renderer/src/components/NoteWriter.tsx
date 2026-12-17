@@ -1,6 +1,6 @@
 import { useContext, useLayoutEffect, useRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { markupTree, treeMarkup } from '../../../shared/model/docInlineEdit'
+import { markupTree, treeMarkup, type EdNode } from '../../../shared/model/docInlineEdit'
 import {
   noteLines,
   noteSource,
@@ -44,7 +44,7 @@ function lineNode(
   }
   el.className = 'nw-line'
   if (line.attrs !== undefined) el.dataset.attrs = line.attrs
-  const tree = markupTree(line.body)
+  const tree = noteTree(line.body)
   // per riconoscere una riga non toccata e riscriverla com'era
   el.dataset.orig = line.src
   el.dataset.ik = line.kind
@@ -53,6 +53,24 @@ function lineNode(
   if (!el.childNodes.length) el.appendChild(doc.createElement('br'))
   return el
 }
+
+/** Il codice tra apici inversi: si vede in monospazio e resta com'è, senza icone né variabili */
+const CODE = /`[^`\n]+`/g
+
+/** Il testo di una riga come albero, con il codice come pezzo fisso */
+function noteTree(body: string): EdNode[] {
+  const out: EdNode[] = []
+  let last = 0
+  for (const m of body.matchAll(CODE)) {
+    out.push(...markupTree(body.slice(last, m.index)))
+    out.push({ t: 'atom', raw: m[0] })
+    last = m.index + m[0].length
+  }
+  out.push(...markupTree(body.slice(last)))
+  return out
+}
+
+const escapeHtml = (s: string): string => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** Le righe scritte nel campo */
 function readLines(root: HTMLElement): NoteLine[] {
@@ -136,6 +154,7 @@ export default function NoteWriter({
       )
     )
   const atomHtml = (raw: string): string => {
+    if (raw.startsWith('`')) return `<code class="nw-code">${escapeHtml(raw.slice(1, -1))}</code>`
     try {
       return wrap(<MarkupInline text={raw} unit={UNIT} />)
     } catch {

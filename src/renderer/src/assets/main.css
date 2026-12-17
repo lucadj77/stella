@@ -17367,6 +17367,16 @@ button.home-next-item {
   pointer-events: none;
 }
 
+.note-writer .nw-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+}
+
 .note-writer .nw-line {
   position: relative;
   min-height: 1.5em;
