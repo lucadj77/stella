@@ -2083,6 +2083,20 @@ export const de: Record<MessageKey, string> = {
     '{file} ist größer als 100 MB, die Grenze der Steam Cloud für eine Datei.',
   'export.cloud.failed':
     'Hochladen in die Steam Cloud fehlgeschlagen ({error}). Die Objekte wurden mit den Dateien dieses Computers gespeichert.',
+  'export.cloud.table': 'Offener Tisch',
+  'export.cloud.tableSaved': 'Nicht verändern',
+  'export.cloud.tableAdd': 'Objekte hinzufügen',
+  'export.cloud.tableUpdate': 'Stella-Objekte aktualisieren',
+  'export.cloud.tableSavedNote':
+    'Die Objekte liegen in Saved Objects: Du holst sie selbst auf den Tisch.',
+  'export.cloud.tableAddNote':
+    'Die exportierten Objekte kommen in einer Reihe in die Tischmitte, neben das, was schon dort liegt. Das Spiel muss auf diesem Computer gehostet sein.',
+  'export.cloud.tableUpdateNote':
+    'Für einen schon vorbereiteten Tisch: Die von Stella exportierten Objekte bekommen die neuen Bilder und bleiben, wo sie sind, mit Stapeln in derselben Reihenfolge und Karten auf der Hand. Karten, die einem Set hinzugefügt oder entfernt wurden, holst du aus Saved Objects. Speichere danach das Spiel. Das Spiel muss auf diesem Computer gehostet sein.',
+  'export.cloud.added': 'Objekte auf den offenen Tisch gelegt: {n}.',
+  'export.cloud.updated': 'Objekte auf dem offenen Tisch aktualisiert: {n}.',
+  'export.cloud.tableFailed':
+    'Der offene Tisch konnte nicht geändert werden (ist in Tabletop Simulator ein Spiel gehostet?): {error}',
   'export.cloud.deleteFailed':
     'Eine alte Version konnte nicht aus der Steam Cloud gelöscht werden: {error}',
   'export.cancelled': 'Gestoppt. Exportierte Dateien: {n}.',

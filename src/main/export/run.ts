@@ -28,6 +28,7 @@ import {
   type Scene,
   type TtsDeckCard,
   type TtsOptions,
+  type TtsTableMode,
   type TtsPiece,
   isTokenLike,
   type TtsPieceKind,
@@ -112,9 +113,18 @@ export interface TtsCloudEnv {
     project: string
     jsonFiles: string[]
     replace: boolean
+    /** Il tavolo aperto dopo il caricamento */
+    table: TtsTableMode
     onTotal(n: number): void
     onStep(): void
-  }): Promise<{ uploaded: number; reused: number; deleted: number; warnings: Message[] }>
+  }): Promise<{
+    uploaded: number
+    reused: number
+    deleted: number
+    added?: number
+    updated?: number
+    warnings: Message[]
+  }>
 }
 
 interface Ctx {
@@ -426,13 +436,20 @@ async function exportTts(
     project,
     jsonFiles: ctx.ttsJson,
     replace: o.cloudReplace !== false,
+    table: o.cloudTable ?? 'saved',
     onTotal: (n) => {
       ctx.progress.total += n
       ctx.env.onProgress({ ...ctx.progress })
     },
     onStep: () => step(ctx)
   })
-  ctx.result.cloud = { uploaded: r.uploaded, reused: r.reused, deleted: r.deleted }
+  ctx.result.cloud = {
+    uploaded: r.uploaded,
+    reused: r.reused,
+    deleted: r.deleted,
+    ...(r.added !== undefined ? { added: r.added } : {}),
+    ...(r.updated !== undefined ? { updated: r.updated } : {})
+  }
   ctx.result.warnings.push(...r.warnings)
 }
 

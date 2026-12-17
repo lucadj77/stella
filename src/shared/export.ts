@@ -145,6 +145,12 @@ export interface TtsOptions extends Omit<CommonOptions, 'folder'> {
   cloud?: boolean
   /** Con cloud: cancella dal cloud la versione vecchia dei file cambiati (assente: sì) */
   cloudReplace?: boolean
+  /**
+   * Con cloud, il tavolo aperto in Tabletop Simulator: 'saved' non lo tocca (gli oggetti si prendono
+   * da Saved Objects), 'add' ci mette gli oggetti esportati, 'update' cambia solo gli indirizzi delle
+   * immagini negli oggetti di Stella già sul tavolo (assente: 'saved')
+   */
+  cloudTable?: TtsTableMode
   /** Oggetto da creare per ogni set, per nome del set; un set assente diventa un mazzo di carte */
   objects?: Record<string, TtsSetObject>
 }
@@ -417,9 +423,15 @@ export interface ExportResult {
 
   warnings: Message[]
   cancelled: boolean
-  /** Caricamento su Steam Cloud: file caricati, già online e versioni vecchie cancellate */
-  cloud?: { uploaded: number; reused: number; deleted: number }
+  /**
+   * Caricamento su Steam Cloud: file caricati, già online e versioni vecchie cancellate; added e
+   * updated sono gli oggetti messi o aggiornati sul tavolo aperto
+   */
+  cloud?: { uploaded: number; reused: number; deleted: number; added?: number; updated?: number }
 }
+
+/** Cosa fare del tavolo aperto in Tabletop Simulator dopo il caricamento su Steam Cloud */
+export type TtsTableMode = 'saved' | 'add' | 'update'
 
 /** Un file su Steam Cloud, come lo elenca Tabletop Simulator 2 */
 export interface TtsCloudFile {

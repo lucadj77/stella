@@ -131,6 +131,11 @@ export interface CloudUploadResult {
   reused: number
   deleted: number
   warnings: string[]
+  /**
+   * Indirizzo vecchio → nuovo per aggiornare il tavolo aperto: l'indirizzo sul computer di ogni
+   * file e l'indirizzo online della versione precedente di un file cambiato
+   */
+  urlMap: Record<string, string>
 }
 
 const sha1 = (data: Buffer): string => createHash('sha1').update(data).digest('hex')
@@ -138,7 +143,13 @@ const sha1 = (data: Buffer): string => createHash('sha1').update(data).digest('h
 export async function uploadToCloud(o: CloudUploadOptions): Promise<CloudUploadResult> {
   const client = await TtsClient.open(o.home)
   const folder = cloudFolder(o.project)
-  const result: CloudUploadResult = { uploaded: 0, reused: 0, deleted: 0, warnings: [] }
+  const result: CloudUploadResult = {
+    uploaded: 0,
+    reused: 0,
+    deleted: 0,
+    warnings: [],
+    urlMap: {}
+  }
 
   const jsons = new Map<string, unknown>()
   const urls = new Set<string>()
@@ -212,6 +223,11 @@ export async function uploadToCloud(o: CloudUploadOptions): Promise<CloudUploadR
   }
   for (const [file, data] of jsons)
     await writeFile(file, JSON.stringify(walk(data, new Set(), map), null, 2) + '\n')
+  for (const [from, to] of map) result.urlMap[from] = to
+  for (const [path, sha] of shaOf) {
+    const old = before[path] && before[path] !== sha ? manifest.files[before[path]] : undefined
+    if (old && old.url !== manifest.files[sha].url) result.urlMap[old.url] = manifest.files[sha].url
+  }
 
   if (o.replace && stale.size) {
     const byUrl = new Map(online.files.map((f) => [f.url, f]))

@@ -24,6 +24,7 @@ import {
   type PdfOptions,
   type TtsObjectType,
   type TtsOptions,
+  type TtsTableMode,
   type TtsSetObject,
   type CutOptions
 } from '../../../shared/export'
@@ -1332,6 +1333,27 @@ function ExportDialogFull({
                     'export.cloud.replace'
                   )}
                   <p className="export-hint">{t('export.cloud.replaceNote')}</p>
+                  <label className="export-inline">
+                    {t('export.cloud.table')}
+                    {select<TtsTableMode>(
+                      tts.cloudTable ?? 'saved',
+                      [
+                        ['saved', t('export.cloud.tableSaved')],
+                        ['add', t('export.cloud.tableAdd')],
+                        ['update', t('export.cloud.tableUpdate')]
+                      ],
+                      (cloudTable) => patch({ cloudTable })
+                    )}
+                  </label>
+                  <p className="export-hint">
+                    {t(
+                      tts.cloudTable === 'add'
+                        ? 'export.cloud.tableAddNote'
+                        : tts.cloudTable === 'update'
+                          ? 'export.cloud.tableUpdateNote'
+                          : 'export.cloud.tableSavedNote'
+                    )}
+                  </p>
                   <TtsCloudCleanup project={project.file.name} />
                 </>
               ) : undefined
@@ -1619,6 +1641,12 @@ function ExportDialogFull({
                 : t('export.done', { n: result.files })}
             </p>
             {result.cloud && <p>{t('export.cloud.result', result.cloud)}</p>}
+            {result.cloud?.added !== undefined && (
+              <p>{t('export.cloud.added', { n: result.cloud.added })}</p>
+            )}
+            {result.cloud?.updated !== undefined && (
+              <p>{t('export.cloud.updated', { n: result.cloud.updated })}</p>
+            )}
             {result.warnings.map((w, i) => (
               <p key={i} className="field-error">
                 {t(w)}

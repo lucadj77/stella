@@ -2014,6 +2014,20 @@ export const en = {
   'export.cloud.tooLarge': '{file} is larger than 100 MB, the Steam Cloud limit for one file.',
   'export.cloud.failed':
     'Upload to Steam Cloud failed ({error}). The objects were saved with the files on this computer.',
+  'export.cloud.table': 'Open table',
+  'export.cloud.tableSaved': 'Leave it as it is',
+  'export.cloud.tableAdd': 'Add the objects',
+  'export.cloud.tableUpdate': 'Update Stella’s objects',
+  'export.cloud.tableSavedNote':
+    'The objects are in Saved Objects: take them onto the table yourself.',
+  'export.cloud.tableAddNote':
+    'The exported objects are placed in a row in the middle of the table, beside what is already there. The game must be hosted on this computer.',
+  'export.cloud.tableUpdateNote':
+    'For a table already set up: the objects exported by Stella get the new images and stay where they are, decks in the same order and cards in hand included. Cards added to or removed from a set are taken from Saved Objects. Then save the game. The game must be hosted on this computer.',
+  'export.cloud.added': 'Objects placed on the open table: {n}.',
+  'export.cloud.updated': 'Objects updated on the open table: {n}.',
+  'export.cloud.tableFailed':
+    'The open table could not be changed (is a game hosted in Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed': 'An old version could not be deleted from Steam Cloud: {error}',
   'export.cancelled': 'Stopped. Files exported: {n}.',
   'export.openFolder': 'Open {folder}',

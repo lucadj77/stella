@@ -2077,6 +2077,20 @@ export const fr: Record<MessageKey, string> = {
   'export.cloud.tooLarge': '{file} dépasse 100 Mo, la limite de Steam Cloud pour un fichier.',
   'export.cloud.failed':
     'Envoi sur Steam Cloud échoué ({error}). Les objets ont été enregistrés avec les fichiers de cet ordinateur.',
+  'export.cloud.table': 'Table ouverte',
+  'export.cloud.tableSaved': 'Ne pas la toucher',
+  'export.cloud.tableAdd': 'Ajouter les objets',
+  'export.cloud.tableUpdate': 'Mettre à jour les objets de Stella',
+  'export.cloud.tableSavedNote':
+    'Les objets sont dans Saved Objects : prends-les toi-même sur la table.',
+  'export.cloud.tableAddNote':
+    'Les objets exportés sont posés en ligne au milieu de la table, à côté de ce qui s’y trouve déjà. La partie doit être hébergée sur cet ordinateur.',
+  'export.cloud.tableUpdateNote':
+    'Pour une table déjà prête : les objets exportés par Stella prennent les nouvelles images et restent à leur place, avec les paquets dans le même ordre et les cartes en main. Les cartes ajoutées ou retirées d’un set se prennent dans Saved Objects. Ensuite, sauvegarde la partie. La partie doit être hébergée sur cet ordinateur.',
+  'export.cloud.added': 'Objets posés sur la table ouverte : {n}.',
+  'export.cloud.updated': 'Objets mis à jour sur la table ouverte : {n}.',
+  'export.cloud.tableFailed':
+    'Impossible de modifier la table ouverte (une partie est-elle hébergée dans Tabletop Simulator ?) : {error}',
   'export.cloud.deleteFailed':
     'Une ancienne version n’a pas pu être supprimée de Steam Cloud : {error}',
   'export.cancelled': 'Arrêté. Fichiers exportés : {n}.',
