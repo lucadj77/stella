@@ -4612,7 +4612,10 @@ export default function TableView({
   const handCount = (s: number): number =>
     state ? state.pieces.filter((p) => p.zone?.startsWith(`hand:${s}:`)).length : 0
   // ——— vassoio dei componenti e salvataggio dello schema ———
-  const [tray, setTray] = useState(() => sources[0]?.kind === 'free')
+  // sul telefono i componenti coprirebbero il tavolo: si aprono dalla scheda in fondo
+  const [tray, setTray] = useState(
+    () => sources[0]?.kind === 'free' && sizeNow() !== 'narrow' && sizeNow() !== 'short'
+  )
   const [saved, setSaved] = useState<string | null>(null)
   const saveSchema = async (): Promise<void> => {
     if (!state) return
@@ -6110,6 +6113,12 @@ export default function TableView({
   /** Telefoni: il pannello di destra aperto sopra il tavolo */
   const [sideOpen, setSideOpen] = useState(false)
   const size = useTableSize()
+  // sul telefono un pannello alla volta: aprendo mosse, note, punteggi o inquadrature si chiudono
+  // i componenti
+  useEffect(() => {
+    if ((size === 'narrow' || size === 'short') && (sideOpen || scoresOpen || framing))
+      setTray(false)
+  }, [size, sideOpen, scoresOpen, framing])
   /** Con poca altezza la mano sta a lato, in colonna */
   const handSide = size === 'short'
   const [side, setSide] = useState(
@@ -9442,15 +9451,29 @@ export default function TableView({
           {size === 'narrow' && !editing && (
             <nav className="table-phone-nav" aria-label={t('table.title')}>
               <button
-                aria-pressed={!sideOpen && !scoresOpen && !framing}
+                aria-pressed={!sideOpen && !scoresOpen && !framing && !tray}
                 onClick={() => {
                   setSideOpen(false)
                   setScoresOpen(false)
                   setFraming(false)
+                  setTray(false)
                 }}
               >
                 {t('table.phone.table')}
               </button>
+              {!observer && role === 'admin' && (
+                <button
+                  aria-pressed={tray}
+                  onClick={() => {
+                    setTray((v) => !v)
+                    setSideOpen(false)
+                    setScoresOpen(false)
+                    setFraming(false)
+                  }}
+                >
+                  {t('table.phone.pieces')}
+                </button>
+              )}
               {(['moves', 'notes'] as const).map((tab) => (
                 <button
                   key={tab}

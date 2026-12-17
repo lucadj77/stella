@@ -6070,6 +6070,7 @@ export const es: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Envía este enlace a los demás jugadores: funciona desde cualquier sitio, hasta que detengas la partida.',
   'table.phone.table': 'Mesa',
+  'table.phone.pieces': 'Piezas',
   'table.hand.tapToPlay': 'Toca dos veces la mesa donde poner la carta elegida',
   'table.hand.clickToPlay': 'Doble clic en la mesa donde poner las cartas elegidas',
   'table.hand.multi': 'Elegir varias con un clic',
