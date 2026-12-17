@@ -94,8 +94,8 @@ export function atomNode(
   el.className = 'page-edit-atom'
   el.contentEditable = 'false'
   el.dataset.raw = raw
-  // il codice tra apici inversi si legge già com'è: nessun suggerimento
-  if (!raw.startsWith('`')) el.title = raw
+  // codice e link delle note hanno già il loro aspetto: nessun suggerimento col markup
+  if (!/^(`|\[[^\]]*\]\(https?:)/.test(raw)) el.title = raw
   el.innerHTML = atomHtml(raw)
   return el
 }

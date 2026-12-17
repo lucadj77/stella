@@ -17367,6 +17367,12 @@ button.home-next-item {
   pointer-events: none;
 }
 
+.note-writer .nw-link {
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .note-writer .nw-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
