@@ -20,6 +20,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Fixes
 
 - **Tab in the card form.** Tab goes straight to the next field: the properties, eye and pin buttons beside each field are no longer in the Tab order (they still work with the mouse).
+
 ### Italiano
 
 #### Novità
