@@ -2084,7 +2084,7 @@ export const fr: Record<MessageKey, string> = {
   'export.cloud.tableSavedNote':
     'Les objets sont dans Saved Objects : prends-les toi-même sur la table.',
   'export.cloud.tableAddNote':
-    'Les objets exportés sont posés en ligne au milieu de la table, à côté de ce qui s’y trouve déjà. La partie doit être hébergée sur cet ordinateur.',
+    'Les objets exportés sont disposés en rangées au milieu de la table, à côté de ce qui s’y trouve déjà. La partie doit être hébergée sur cet ordinateur.',
   'export.cloud.tableUpdateNote':
     'Pour une table déjà prête : les objets exportés par Stella prennent les nouvelles images et restent à leur place, avec les paquets dans le même ordre et les cartes en main. Les cartes ajoutées ou retirées d’un set se prennent dans Saved Objects. Ensuite, sauvegarde la partie. La partie doit être hébergée sur cet ordinateur.',
   'export.cloud.added': 'Objets posés sur la table ouverte : {n}.',

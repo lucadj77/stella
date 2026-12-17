@@ -2021,7 +2021,7 @@ export const en = {
   'export.cloud.tableSavedNote':
     'The objects are in Saved Objects: take them onto the table yourself.',
   'export.cloud.tableAddNote':
-    'The exported objects are placed in a row in the middle of the table, beside what is already there. The game must be hosted on this computer.',
+    'The exported objects are laid out in rows in the middle of the table, beside what is already there. The game must be hosted on this computer.',
   'export.cloud.tableUpdateNote':
     'For a table already set up: the objects exported by Stella get the new images and stay where they are, decks in the same order and cards in hand included. Cards added to or removed from a set are taken from Saved Objects. Then save the game. The game must be hosted on this computer.',
   'export.cloud.added': 'Objects placed on the open table: {n}.',

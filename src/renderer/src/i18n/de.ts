@@ -2090,7 +2090,7 @@ export const de: Record<MessageKey, string> = {
   'export.cloud.tableSavedNote':
     'Die Objekte liegen in Saved Objects: Du holst sie selbst auf den Tisch.',
   'export.cloud.tableAddNote':
-    'Die exportierten Objekte kommen in einer Reihe in die Tischmitte, neben das, was schon dort liegt. Das Spiel muss auf diesem Computer gehostet sein.',
+    'Die exportierten Objekte kommen in Reihen in die Tischmitte, neben das, was schon dort liegt. Das Spiel muss auf diesem Computer gehostet sein.',
   'export.cloud.tableUpdateNote':
     'Für einen schon vorbereiteten Tisch: Die von Stella exportierten Objekte bekommen die neuen Bilder und bleiben, wo sie sind, mit Stapeln in derselben Reihenfolge und Karten auf der Hand. Karten, die einem Set hinzugefügt oder entfernt wurden, holst du aus Saved Objects. Speichere danach das Spiel. Das Spiel muss auf diesem Computer gehostet sein.',
   'export.cloud.added': 'Objekte auf den offenen Tisch gelegt: {n}.',

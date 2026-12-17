@@ -2052,7 +2052,7 @@ export const it: Record<MessageKey, string> = {
   'export.cloud.tableUpdate': 'Aggiorna gli oggetti di Stella',
   'export.cloud.tableSavedNote': 'Gli oggetti sono in Saved Objects: li prendi tu sul tavolo.',
   'export.cloud.tableAddNote':
-    'Gli oggetti esportati vanno in fila al centro del tavolo, accanto a ciò che c’è già. La partita deve essere ospitata su questo computer.',
+    'Gli oggetti esportati vanno in righe al centro del tavolo, accanto a ciò che c’è già. La partita deve essere ospitata su questo computer.',
   'export.cloud.tableUpdateNote':
     'Per un tavolo già preparato: gli oggetti esportati da Stella prendono le immagini nuove e restano dove sono, con i mazzi nello stesso ordine e le carte in mano. Le carte aggiunte o tolte da un set si prendono da Saved Objects. Poi salva la partita. La partita deve essere ospitata su questo computer.',
   'export.cloud.added': 'Oggetti messi sul tavolo aperto: {n}.',
