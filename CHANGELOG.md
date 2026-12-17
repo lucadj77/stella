@@ -31,10 +31,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **StellaSync nella versione web.** Anche Stella nel browser si collega a Google Drive: **Progetti su Drive** scarica un progetto nello spazio privato del sito, e l'accesso dura un'ora senza salvare niente sul computer. **⚙ › StellaSync… › Esci e cancella tutto** sincronizza, scollega Google e cancella ciò che il sito ha salvato, per un computer che non è il tuo.
 - **Safari e Firefox.** La versione web ora funziona anche in questi browser: i progetti stanno nello spazio privato del sito (nuovi, importati o da Drive), perché lì non si aprono le cartelle del computer.
 
-
 #### Correzioni
 
 - **Tab nel modulo della carta.** Tab passa subito al campo successivo: i pulsanti proprietà, occhio e puntina accanto a ogni campo non sono più nell'ordine del Tab (col mouse funzionano come prima).
+
 ## 1.18.1-beta.4
 
 ### English
