@@ -17021,6 +17021,16 @@ button.home-next-item {
 .sync-dialog p {
   margin: 0;
 }
+.sync-wipe {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.sync-wipe p {
+  margin: 6px 0 0;
+}
+
 .sync-keychain {
   flex-basis: 100%;
   margin: 0;

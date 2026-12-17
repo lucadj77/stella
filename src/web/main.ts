@@ -4,7 +4,7 @@ import { webApi } from './api'
 import { exportPageApi } from './exportFrame'
 import { addMemoryRoot, loadRoots } from './fs/roots'
 import { MemoryFolder } from './fs/memory'
-import { showUnsupported } from './unsupported'
+import { showUnsupported, showWiped } from './unsupported'
 import { isNativeApp } from './fs/native'
 
 async function start(): Promise<void> {
@@ -15,8 +15,11 @@ async function start(): Promise<void> {
     window.api = { ...host.api, exportPage: page }
   } else {
     // l'ospite di un tavolo in rete apre il progetto dell'host in memoria: va in ogni browser
-    const guest = new URLSearchParams(location.search).has('join')
-    if (!guest && !isNativeApp() && !('showDirectoryPicker' in window)) return showUnsupported()
+    const query = new URLSearchParams(location.search)
+    // dopo «Esci e cancella tutto»: niente che ricrei i dati del sito
+    if (query.has('wiped')) return showWiped()
+    const guest = query.has('join')
+    if (!guest && !isNativeApp() && !canSaveProjects()) return showUnsupported()
     await loadRoots()
     if (guest)
       addMemoryRoot('.guest', new MemoryFolder('.guest') as unknown as FileSystemDirectoryHandle)
@@ -41,6 +44,19 @@ function keepFocusedFieldVisible(): void {
     if (r.bottom > vv.offsetTop + vv.height || r.top < vv.offsetTop)
       el.scrollIntoView({ block: 'center', behavior: 'smooth' })
   })
+}
+
+/**
+ * Il browser può tenere i progetti: aprendo le cartelle del computer (Chrome, Edge, Opera) o,
+ * dove non si può (Safari, Firefox), nel suo spazio privato, se sa scriverci i file.
+ */
+function canSaveProjects(): boolean {
+  if ('showDirectoryPicker' in window) return true
+  return (
+    typeof navigator.storage?.getDirectory === 'function' &&
+    typeof FileSystemFileHandle !== 'undefined' &&
+    'createWritable' in FileSystemFileHandle.prototype
+  )
 }
 
 start()

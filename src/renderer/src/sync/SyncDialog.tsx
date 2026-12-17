@@ -127,6 +127,73 @@ export function AccountBox({ sync }: { sync: StellaSync }): React.JSX.Element {
 const KEYCHAIN_NOTE =
   !window.api.isWeb && typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
 
+/** Versione web in un normale browser (non l'app per tablet e telefono) */
+const BROWSER = window.api.isWeb && !window.api.mobileApp
+/** Il browser apre le cartelle del computer (Chrome, Edge, Opera) */
+const FOLDERS = typeof window !== 'undefined' && 'showDirectoryPicker' in window
+
+/**
+ * «Esci e cancella tutto», solo nel browser: per chi usa Stella su un computer non suo. Prima
+ * sincronizza il progetto aperto, se è collegato, poi scollega Google e cancella i dati del sito.
+ */
+function WipeBox({
+  sync,
+  dirty,
+  save
+}: {
+  sync: StellaSync
+  dirty: boolean
+  save(): Promise<boolean>
+}): React.JSX.Element | null {
+  const { t } = useI18n()
+  const [wiping, setWiping] = useState(false)
+  const api = window.api.sync
+  if (!api?.wipe) return null
+  const go = async (): Promise<void> => {
+    const lost = (await api.unsyncedInBrowser?.().catch(() => [])) ?? []
+    const ok = await confirmKey(
+      t,
+      'sync.wipeConfirm',
+      { lost: lost.length ? t('sync.wipeLost', { names: lost.join(', ') }) : '' },
+      { danger: true }
+    )
+    if (!ok) return
+    setWiping(true)
+    try {
+      if (sync.status?.signedIn && sync.status.project) {
+        let synced = true
+        try {
+          if (dirty && !(await save())) synced = false
+          else await api.run()
+        } catch {
+          synced = false
+        }
+        if (!synced && !(await confirmKey(t, 'sync.wipeSyncFailed', undefined, { danger: true })))
+          return
+      }
+      await api.wipe!()
+      // la pagina riparte vuota, senza ricreare nulla
+      location.replace(location.pathname + '?wiped')
+    } finally {
+      setWiping(false)
+    }
+  }
+  return (
+    <div className="sync-wipe">
+      <button
+        className="danger"
+        disabled={wiping || sync.busy}
+        title={t('sync.wipeHint')}
+        onClick={go}
+      >
+        {t('sync.wipe')}
+      </button>
+      {wiping && <span className="muted small">{t('sync.wiping')}</span>}
+      <p className="muted small">{t('sync.wipeHint')}.</p>
+    </div>
+  )
+}
+
 /** Cartella dove scaricare un progetto, con il tasto per cambiarla */
 function useParentFolder(): [string, React.JSX.Element] {
   const { t } = useI18n()
@@ -137,16 +204,20 @@ function useParentFolder(): [string, React.JSX.Element] {
   return [
     parent,
     <div className="sync-parent" key="parent">
-      <span className="muted small">{parent}</span>
-      <button
-        className="small"
-        onClick={async () => {
-          const f = await window.api.chooseFolder(parent)
-          if (f) setParent(f)
-        }}
-      >
-        {t('sync.changeFolder')}
-      </button>
+      <span className="muted small">
+        {BROWSER && (!parent || parent === '/Stella') ? t('sync.browserSpace') : parent}
+      </span>
+      {(!BROWSER || FOLDERS) && (
+        <button
+          className="small"
+          onClick={async () => {
+            const f = await window.api.chooseFolder(parent)
+            if (f) setParent(f)
+          }}
+        >
+          {t('sync.changeFolder')}
+        </button>
+      )}
     </div>
   ]
 }
@@ -368,6 +439,7 @@ export default function SyncDialog({
             )}
           </fieldset>
         )}
+        <WipeBox sync={sync} dirty={dirty} save={save} />
       </div>
     </Dialog>
   )

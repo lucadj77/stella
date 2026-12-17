@@ -1565,6 +1565,10 @@ StellaSync tiene una copia dei progetti nel tuo Google Drive, per lavorarci da u
 
 **La cartella StellaSync non si apre con Stella.** Se usi anche Google Drive per computer, la cartella StellaSync compare fra i tuoi file: Stella rifiuta di aprire i progetti che stanno lì, perché i file creati o cambiati in quel modo non arriverebbero agli altri dispositivi. Apri il progetto originale, o scaricalo con **Progetti su Drive**.
 
+**Nella versione web.** StellaSync funziona anche in Stella aperta nel browser, per lavorare da un computer che non è il tuo. L'accesso a Google vale un'ora e resta solo in quella scheda: sul computer non si salva nessuna chiave per rientrare. I progetti scaricati con **Progetti su Drive** vanno nello spazio privato del sito, che non compare fra i file del computer. Alla fine, **⚙ › StellaSync… › Esci e cancella tutto** sincronizza il progetto aperto, scollega Google e cancella da quel browser progetti, impostazioni e recenti; prima avvisa se qualche progetto non è su Drive. Il browser resta comunque collegato al tuo account Google: usa una finestra in incognito, che lo dimentica alla chiusura, o esci da Google a fine lavoro.
+
+**Safari e Firefox.** Questi browser non lasciano aprire le cartelle del computer: Stella vi tiene i progetti nello spazio privato del sito (nuovi, importati o scaricati da Drive) e gli export si scaricano come file. Il browser può svuotare quello spazio, e Safari lo fa se non usi il sito per qualche giorno: tieni i progetti su Drive con StellaSync.
+
 ## 15. Importare da Tabletop Creator
 
 **Importa da Tabletop Creator…** converte un progetto di Tabletop Creator in un progetto Stella nuovo: template, set, variabili e immagini. La cartella originale viene solo letta.
@@ -1662,7 +1666,7 @@ Tutti i dettagli, le opzioni e come lanciare il comando su ogni sistema sono in 
 
 Stella funziona anche nel browser, senza installare nulla, all'indirizzo <https://stella.lucadj.eu/app/> (la versione beta in `/beta/`). Serve dove un programma non si può installare, per esempio sui computer di lavoro che bloccano i programmi non firmati. Lavora sulle cartelle dei progetti del tuo computer: i progetti sono gli stessi file dell'app, e si possono aprire ora con l'una ora con l'altra.
 
-Servono Chrome, Edge o Opera (Brave solo dopo aver attivato `brave://flags/#file-system-access-api`); Firefox e Safari non hanno l'accesso alle cartelle che serve. A ogni sessione il browser chiede il permesso sulla cartella del progetto, quando lo apri.
+Con Chrome, Edge o Opera (Brave solo dopo aver attivato `brave://flags/#file-system-access-api`) Stella apre le cartelle del computer, e a ogni sessione il browser chiede il permesso sulla cartella del progetto, quando lo apri. Firefox e Safari non aprono le cartelle: lì i progetti stanno nello spazio privato del sito, e conviene tenerli su Drive con StellaSync (capitolo 14.1).
 
 Cosa cambia rispetto all'app per computer (l'elenco è anche in fondo alla schermata di ingresso, in **Cosa ha in più la versione desktop**):
 

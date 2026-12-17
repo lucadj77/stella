@@ -22,6 +22,13 @@ function db(): Promise<IDBDatabase> {
   return opening
 }
 
+/** Chiude il database, che altrimenti impedirebbe di cancellarlo */
+export async function closeDb(): Promise<void> {
+  const d = await opening?.catch(() => null)
+  d?.close()
+  opening = null
+}
+
 function done<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result)

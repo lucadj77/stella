@@ -290,6 +290,16 @@ export interface SyncApi {
   /** scarica una copia di sicurezza come progetto nuovo dentro parent */
   restore(id: string, name: string, parent: string): Promise<string>
   onProgress(cb: (p: SyncProgress) => void): () => void
+  /**
+   * Solo nella versione web in un normale browser: i progetti nello spazio del sito che non sono
+   * su Drive (andrebbero persi con «Esci e cancella tutto»)
+   */
+  unsyncedInBrowser?(): Promise<string[]>
+  /**
+   * Solo nella versione web in un normale browser: scollega Google, ritira il permesso e cancella
+   * tutto ciò che il sito ha salvato (progetti nello spazio del sito, impostazioni, recenti)
+   */
+  wipe?(): Promise<void>
 }
 
 export interface Api {
