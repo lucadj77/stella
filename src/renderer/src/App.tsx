@@ -128,6 +128,7 @@ import {
   groupNames,
   groupOf,
   setGroup,
+  withGroups,
   type GroupKind,
   type ListOrder,
   type OrderKind
@@ -2391,7 +2392,8 @@ function App(): React.JSX.Element {
         sets: project.sets,
         assets: project.assets,
         variables: project.file.variables ?? {},
-        styles: project.file.styles ?? {}
+        styles: project.file.styles ?? {},
+        notes: project.notes ?? []
       },
       opened.conflicts,
       choices
@@ -2443,7 +2445,16 @@ function App(): React.JSX.Element {
     }
     const varsChanged = Object.keys(plan.variables).length > 0
     const stylesChanged = Object.keys(plan.styles).length > 0
-    const fileChanged = plan.sets.length > 0 || varsChanged || stylesChanged
+    const groupsChanged = Object.keys(plan.groups).length > 0
+    const fileChanged = plan.sets.length > 0 || varsChanged || stylesChanged || groupsChanged
+    // le note del pacchetto (come è fatto un template pronto) si scrivono subito, come le altre
+    try {
+      for (const n of plan.notes) await window.api.saveNote(n.name, n.text)
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+    if (plan.notes.length)
+      setNotes((notes) => [...notes, ...plan.notes].sort((a, b) => a.name.localeCompare(b.name)))
     setHistory((h) => ({
       past: [
         ...h.past.slice(-99),
@@ -2470,7 +2481,8 @@ function App(): React.JSX.Element {
                 ...p.file,
                 sets: defs,
                 variables: { ...(p.file.variables ?? {}), ...plan.variables },
-                styles: { ...(p.file.styles ?? {}), ...plan.styles }
+                styles: { ...(p.file.styles ?? {}), ...plan.styles },
+                ...(groupsChanged ? { order: withGroups(p.file.order, plan.groups) } : {})
               }
             : p.file
         }
@@ -2493,6 +2505,8 @@ function App(): React.JSX.Element {
         t('package.renamedTitle'),
         plan.renamed.map((r) => `${r.from} → ${r.to}`).join(', ')
       )
+    // la nota di un template pronto spiega com'è fatto: si apre subito
+    if (plan.notes.length) setOpenNote(plan.notes[0].name)
   }
 
   /** Apre il punto di un risultato del cerca nel progetto */
@@ -3501,6 +3515,23 @@ function App(): React.JSX.Element {
           : plain
     return tpl
   }
+  /**
+   * Un template pronto (shared/readyTemplates.ts) entra come un pacchetto: con quello che c'è già
+   * nel progetto si chiede cosa fare, altrimenti si aggiunge subito; poi si apre la sua nota
+   */
+  const addReadyTemplate = async (id: string): Promise<void> => {
+    const current = projectRef.current
+    if (!current) return
+    setCreating(false)
+    try {
+      const opened = await readPackage(current, await window.api.readyTemplate(id, lang))
+      if (opened.conflicts.length) setImportingPackage(opened)
+      else await importPackage(opened, {})
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
+
   const createTemplate = (choice: NewTemplate): void => {
     const tpl = buildTemplate(choice)
     setProject((p) => p && { ...p, templates: [...p.templates, tpl] })
@@ -5505,6 +5536,10 @@ function App(): React.JSX.Element {
                                     )
                                   ).values()
                                 ]}
+                                onReady={(id) => {
+                                  setCreatingSet(false)
+                                  void addReadyTemplate(id)
+                                }}
                                 onCreate={(name, choice, sheet) =>
                                   'fresh' in choice
                                     ? createSet(
@@ -5522,6 +5557,7 @@ function App(): React.JSX.Element {
                               <NewTemplateDialog
                                 existing={templateNames()}
                                 onCreate={createTemplate}
+                                onReady={(id) => void addReadyTemplate(id)}
                                 onClose={() => setCreating(false)}
                               />
                             )}

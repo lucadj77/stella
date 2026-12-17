@@ -1,8 +1,8 @@
 import { fetchGoogleSheet } from './project/googleSheets'
 import { matchTabs } from '../shared/model/googleSheets'
 import { app } from 'electron'
-import { readFile, stat } from 'fs/promises'
-import { join, resolve } from 'path'
+import { mkdir, readFile, stat, writeFile } from 'fs/promises'
+import { dirname, join, resolve } from 'path'
 import Papa from 'papaparse'
 import { messageFromError, type Message } from '../shared/messages'
 import type { LoadedProject, Sheet } from '../shared/project'
@@ -52,7 +52,14 @@ import { sharingSets } from '../shared/model/sharedSheets'
 import { renameSet } from '../shared/model/renameSet'
 import { renameTemplate } from '../shared/model/renameTemplate'
 import { followInDocuments } from '../shared/model/docRefs'
-import { saveDocument } from './project/notes'
+import { readNotes, saveDocument } from './project/notes'
+import {
+  importPackageInto,
+  packageZip,
+  readPackageZip,
+  readReadyTemplate
+} from './project/packageImport'
+import { READY_TEMPLATES, readyLanguage } from '../shared/readyTemplates'
 import { isValidSheetName, setColumns } from '../shared/model/sheet'
 import {
   atLeast,
@@ -122,6 +129,16 @@ Commands:
                                        --tts-table add puts the objects on the hosted table,
                                        update changes the images of Stella's objects on it
   new <name> <parent folder>           Create an empty project
+  add-template <project> [<id>|<file.zip>] [--lang en|it]
+                                       Add a ready template of the app (without id: the list),
+                                       or a template or set package, with its variants,
+                                       variables, images, fonts, sample set and note; names
+                                       already in the project get a free one (backup first)
+  pack <project> (--set S | --template T) [--notes] [--all-variables] --out <file.zip>
+                                       Write the package of a set (with its templates) or of a
+                                       template, as Export package in the app; --notes puts
+                                       the project notes in it, --all-variables every variable,
+                                       style and file (also those a formula names by pieces)
   stats <project> <set> [--column C]  How many cards have each value of every field (or one),
                                        with sum, average, median, mode, min, max and standard
                                        deviation of numbers; empty cells count with the
@@ -826,6 +843,70 @@ async function create(p: Parsed): Promise<number> {
   return 0
 }
 
+/** I template pronti, o un template pronto o un pacchetto aggiunto al progetto */
+async function addTemplate(p: Parsed): Promise<number> {
+  const lang = readyLanguage(typeof p.flags.lang === 'string' ? p.flags.lang : 'en')
+  const what = p.positional[1]
+  if (!what) {
+    if (p.flags.json) print(JSON.stringify(READY_TEMPLATES, null, 2))
+    else
+      for (const t of READY_TEMPLATES)
+        print(`${t.id.padEnd(16)} ${t.kind.padEnd(6)} ${t.name[lang]}: ${t.text[lang]}`)
+    return 0
+  }
+  const project = await open(p.positional[0])
+  await checkWritable(project.folder)
+  checkDataWritable(project)
+  const picked = what.toLowerCase().endsWith('.zip')
+    ? { name: what, data: new Uint8Array(await readFile(resolve(what))) }
+    : await readReadyTemplate(what, lang)
+  const pkg = await readPackageZip(picked)
+  const done = await backup(project)
+  const plan = await importPackageInto(project, pkg)
+  print(
+    [
+      `Templates: ${plan.templates.map((t) => t.raw.name).join(', ') || 'none'}`,
+      `Sets: ${plan.sets.map((x) => x.set.definition.name).join(', ') || 'none'}`,
+      `Variables: ${Object.keys(plan.variables).length}, styles: ${Object.keys(plan.styles).length}, files: ${plan.files.length}`,
+      ...(plan.notes.length ? [`Notes: ${plan.notes.map((n) => n.name).join(', ')}`] : []),
+      ...plan.renamed.map((r) => `Renamed ${r.kind} ${r.from} -> ${r.to} (already in the project)`)
+    ].join('\n')
+  )
+  done()
+  return 0
+}
+
+async function pack(p: Parsed): Promise<number> {
+  const project = await open(p.positional[0])
+  const out = p.flags.out
+  if (typeof out !== 'string') throw new CliError('missing --out file.zip')
+  const set = typeof p.flags.set === 'string' ? p.flags.set : undefined
+  const template = typeof p.flags.template === 'string' ? p.flags.template : undefined
+  if (!set === !template) throw new CliError('give --set or --template')
+  if (set) findSet(project, set)
+  if (template && !project.templates.some((t) => t.name === template))
+    throw new CliError(`no template "${template}"`)
+  const notes = p.flags.notes
+    ? (await readNotes(project.folder)).map((n) => ({ name: n.name, text: n.text }))
+    : []
+  const { data, manifest } = await packageZip(
+    project,
+    {
+      ...(set
+        ? { kind: 'set' as const, name: set }
+        : { kind: 'template' as const, name: template! }),
+      everything: !!p.flags['all-variables']
+    },
+    notes
+  )
+  await mkdir(dirname(resolve(out)), { recursive: true })
+  await writeFile(resolve(out), data)
+  print(
+    `${resolve(out)}: ${manifest.templates.length} templates, ${manifest.sets.length} sets, ${manifest.assets.length} files, ${notes.length} notes`
+  )
+  return 0
+}
+
 async function begin(p: Parsed): Promise<number> {
   const project = await open(p.positional[0])
   const note = typeof p.flags.note === 'string' ? p.flags.note : undefined
@@ -1198,6 +1279,8 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   render,
   export: exportProfile,
   new: create,
+  'add-template': addTemplate,
+  pack,
   notes,
   playtests,
   docs,
@@ -1238,7 +1321,8 @@ export async function runCli(args: string[]): Promise<number> {
 function visibleLayers(layers: Layer[]): Layer[] {
   return layers.flatMap((l) => {
     if (!l.visible) return []
-    const inner = innerLayers(l)
+    // di una griglia legata contano le caselle, con i campi di ognuna, non i gruppi grezzi
+    const inner = l.type === 'grid' && l.cells ? l.cells : innerLayers(l)
     return inner ? [l, ...visibleLayers(inner)] : [l]
   })
 }

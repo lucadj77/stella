@@ -77,6 +77,7 @@ import { downloadFromCloud, isNativeApp, shareFile } from './fs/native'
 import { inspectDropped } from '../main/project/launcher'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from '../main/project/projectZip'
 import { assetChanged, assetUrl, openAssets } from './assets'
+import { readWebReadyTemplate } from './readyTemplates'
 import {
   addImages,
   copySystemFont,
@@ -365,6 +366,7 @@ export const webApi: Api = {
     writeAssetFiles(projectFolder(), files, replaced, sources),
   savePackage: (kind, name, data) => savePackage(projectFolder(), kind, name, data),
   openPackage: () => openPackage(),
+  readyTemplate: (id, lang) => readWebReadyTemplate(id, lang),
   openWordFile: () => openWordFile(),
   moveImages: (paths, folder) => moveImages(projectFolder(), paths, folder),
   restoreImages: (files) => restoreImages(projectFolder(), files),

@@ -1356,6 +1356,11 @@ export const it: Record<MessageKey, string> = {
   'newTemplate.title': 'Nuovo template',
   'newTemplate.format': 'Formato',
   'newTemplate.create': 'Crea',
+  'ready.own': 'Da zero',
+  'ready.title': 'Template pronti',
+  'ready.add': 'Aggiungi',
+  'ready.hint':
+    "Un template finito, con varianti, immagini, un set d'esempio e una nota su come è fatto. Scegline uno per leggere cosa mostra.",
   'newTemplate.invalidName':
     'Il nome è anche il nome del file: evita / \\ : * ? " < > | e il punto iniziale',
   'newTemplate.exists': 'Esiste già un template con questo nome',
@@ -4619,6 +4624,7 @@ export const it: Record<MessageKey, string> = {
   'projectZip.target': 'Il progetto sarà estratto in {folder}',
   'projectZip.chooseFolder': 'Scegli dove mettere la cartella del progetto',
   'projectZip.extractOpen': 'Estrai e apri',
+  'ready.unknown': "Non c'è un template pronto «{id}»",
   'package.notZip': '{file} non è un file ZIP',
   'package.notPackage': '{file} non è un pacchetto di Stella, o viene da una versione più nuova',
   'package.dropNoProject': 'Per importare un pacchetto apri prima il progetto in cui metterlo',

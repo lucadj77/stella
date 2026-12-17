@@ -7,6 +7,7 @@ import { imageUsages } from './imageUsage'
 import { TEMPLATE_COLUMN, variantsOf } from './inherit'
 import { denormalizeTemplate, walkLayers, type RawTemplate } from './normalize'
 import type { Template } from './template'
+import type { ListOrder } from './order'
 import { findUsages } from './usages'
 import type { Variables } from './variables'
 
@@ -37,6 +38,10 @@ export interface PackageManifest {
   assets: string[]
   /** Voci di assets/sources.json dei file nel pacchetto */
   sources: Sources
+  /** Gruppo delle variabili e degli stili del pacchetto, come nella barra laterale */
+  groups?: ListOrder['groups']
+  /** Note da aggiungere al progetto (notes/<name>.md): per esempio come è fatto il template */
+  notes?: { name: string; text: string }[]
 }
 
 export interface PackageProject {
@@ -47,6 +52,8 @@ export interface PackageProject {
   sources: Sources
   variables: Variables
   styles: Record<string, string>
+  /** Ordine e gruppi della barra laterale: i gruppi di variabili e stili viaggiano con loro */
+  order?: ListOrder
 }
 
 /** Il template con i suoi base, dal più lontano */
@@ -64,7 +71,15 @@ function withBases(name: string, templates: Template[], out: Template[]): void {
  */
 export function collectPackage(
   p: PackageProject,
-  what: { kind: 'template' | 'set'; name: string }
+  what: {
+    kind: 'template' | 'set'
+    name: string
+    /**
+     * Tutte le variabili, gli stili e i file del progetto, anche quelli che si trovano solo con
+     * una formula che compone il nome (per esempio {elemento} & "_scuro"): per i template pronti
+     */
+    everything?: boolean
+  }
 ): PackageManifest {
   const sets = what.kind === 'set' ? p.sets.filter((s) => s.name === what.name) : []
   const templates: Template[] = []
@@ -90,8 +105,8 @@ export function collectPackage(
 
   // variabili e stili: usati dai template e dai set, o da quelli già presi; fino a che non
   // se ne aggiunge nessuno
-  const vars = new Set<string>()
-  const styles = new Set<string>()
+  const vars = new Set<string>(what.everything ? Object.keys(p.variables) : [])
+  const styles = new Set<string>(what.everything ? Object.keys(p.styles) : [])
   const varUse = Object.keys(p.variables).map((n) => [n, findUsages(scope, 'variable', n)] as const)
   const styleUse = Object.keys(p.styles).map((n) => [n, findUsages(scope, 'style', n)] as const)
   for (let changed = true; changed;) {
@@ -114,7 +129,8 @@ export function collectPackage(
       }
   }
 
-  const assets = new Set<string>()
+  // con everything entrano anche i file che una formula sceglie per nome
+  const assets = new Set<string>(what.everything ? p.assets : [])
   for (const [path, u] of imageUsages({
     templates: p.templates,
     sets: p.sets,
@@ -157,6 +173,18 @@ export function collectPackage(
   for (const f of p.fonts) if (families.has(f.family.toLowerCase())) assets.add(f.path)
 
   const list = [...assets].sort()
+  const groupsOf = (kind: 'variables' | 'styles', names: Set<string>): Record<string, string> =>
+    Object.fromEntries(
+      Object.entries(p.order?.groups?.[kind] ?? {}).filter(([n, g]) => names.has(n) && g)
+    )
+  const groups: NonNullable<ListOrder['groups']> = {}
+  for (const [kind, names] of [
+    ['variables', vars],
+    ['styles', styles]
+  ] as const) {
+    const g = groupsOf(kind, names)
+    if (Object.keys(g).length) groups[kind] = g
+  }
   return {
     format: PACKAGE_FORMAT,
     kind: what.kind,
@@ -171,7 +199,8 @@ export function collectPackage(
     variables: Object.fromEntries([...vars].sort().map((n) => [n, p.variables[n]])),
     styles: Object.fromEntries([...styles].sort().map((n) => [n, p.styles[n]])),
     assets: list,
-    sources: Object.fromEntries(list.filter((a) => p.sources[a]).map((a) => [a, p.sources[a]]))
+    sources: Object.fromEntries(list.filter((a) => p.sources[a]).map((a) => [a, p.sources[a]])),
+    ...(Object.keys(groups).length ? { groups } : {})
   }
 }
 
@@ -202,7 +231,22 @@ export function parseManifest(json: unknown): PackageManifest | null {
     variables: obj(m.variables),
     styles: obj<string>(m.styles),
     assets,
-    sources: obj(m.sources)
+    sources: obj(m.sources),
+    ...(m.groups && typeof m.groups === 'object'
+      ? {
+          groups: {
+            variables: obj<string>(m.groups.variables),
+            styles: obj<string>(m.groups.styles)
+          }
+        }
+      : {}),
+    ...(Array.isArray(m.notes)
+      ? {
+          notes: m.notes.filter(
+            (n) => n && typeof n.name === 'string' && n.name.trim() && typeof n.text === 'string'
+          )
+        }
+      : {})
   }
 }
 
@@ -278,6 +322,31 @@ export function findConflicts(
 /** Due immagini con lo stesso nome senza estensione: le carte non saprebbero quale usare */
 const sameKind = (a: string, b: string): boolean => isImageAsset(a) && isImageAsset(b)
 
+/**
+ * Nel livello Valore `template` che sceglie la variante con una formula, i nomi dei template
+ * rinominati: "Jolly" diventa "Jolly 2" se il progetto aveva già un Jolly
+ */
+function renameInTemplateRule<T>(raw: T, names: Map<string, string>): T {
+  const walk = (x: unknown): unknown => {
+    if (Array.isArray(x)) return x.map(walk)
+    if (!x || typeof x !== 'object') return x
+    const o = x as Record<string, unknown>
+    const src = o.source as { kind?: string; expr?: string } | undefined
+    if (o.type === 'value' && o.name === TEMPLATE_COLUMN && src?.kind === 'formula' && src.expr)
+      return {
+        ...o,
+        source: {
+          ...src,
+          expr: src.expr.replace(/"([^"]*)"/g, (q, n: string) =>
+            names.has(n) ? JSON.stringify(names.get(n)) : q
+          )
+        }
+      }
+    return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, walk(v)]))
+  }
+  return walk(raw) as T
+}
+
 /** Nome libero: "Eroe", "Eroe 2", "Eroe 3"... */
 export function freeName(base: string, taken: string[]): string {
   let name = base
@@ -296,6 +365,10 @@ export interface ImportPlan {
   sources: Sources
   /** Nomi cambiati, da dire a chi importa */
   renamed: { kind: 'template' | 'set'; from: string; to: string }[]
+  /** Gruppi delle variabili e degli stili aggiunti o sostituiti */
+  groups: NonNullable<ListOrder['groups']>
+  /** Note da aggiungere, con un nome libero */
+  notes: { name: string; text: string }[]
 }
 
 /**
@@ -310,6 +383,11 @@ export function planImport(
     assets: string[]
     variables: Variables
     styles: Record<string, string>
+    /**
+     * Note già nel progetto: una nota del pacchetto uguale a una di queste non si aggiunge, una
+     * con lo stesso nome e un altro testo prende un nome libero
+     */
+    notes?: { name: string; text: string }[]
   },
   conflicts: PackageConflict[],
   choices: Record<string, ConflictChoice>
@@ -338,6 +416,7 @@ export function planImport(
   for (const t of templates) {
     t.raw = { ...t.raw, name: rt(t.raw.name) }
     if (t.raw.extends) t.raw.extends = rt(t.raw.extends)
+    if (tName.size) t.raw = renameInTemplateRule(t.raw, tName)
   }
 
   const takenS = [...p.sets.map((s) => s.name), ...m.sets.map((s) => s.definition.name)]
@@ -391,5 +470,23 @@ export function planImport(
     files.push({ from: a, to, ...(existing && existing !== to ? { replaces: existing } : {}) })
     if (m.sources[a]) sources[to] = m.sources[a]
   }
-  return { templates, sets, variables, styles, files, sources, renamed }
+  const groups: ImportPlan['groups'] = {}
+  for (const [kind, added] of [
+    ['variables', variables],
+    ['styles', styles]
+  ] as const) {
+    const g = Object.fromEntries(
+      Object.entries(m.groups?.[kind] ?? {}).filter(([n, x]) => n in added && x.trim())
+    )
+    if (Object.keys(g).length) groups[kind] = g
+  }
+  const takenN = (p.notes ?? []).map((n) => n.name)
+  const notes = (m.notes ?? [])
+    .filter((n) => !p.notes?.some((x) => x.name === n.name.trim() && x.text === n.text))
+    .map((n) => {
+      const name = freeName(n.name.trim(), takenN)
+      takenN.push(name)
+      return { name, text: n.text }
+    })
+  return { templates, sets, variables, styles, files, sources, renamed, groups, notes }
 }

@@ -155,4 +155,82 @@ describe('pacchetti', () => {
       replaces: 'altre/mago.svg'
     })
   })
+
+  it('gruppi e note viaggiano con il pacchetto; una nota uguale non si aggiunge due volte', () => {
+    const m = {
+      ...collectPackage(
+        {
+          ...project,
+          order: { groups: { variables: { oro: 'Eroe', rosso: 'Eroe', ricco: 'Altro' } } }
+        },
+        { kind: 'template', name: 'Eroe' }
+      ),
+      notes: [{ name: 'Eroe', text: 'Come è fatto' }]
+    }
+    expect(m.groups).toEqual({ variables: { oro: 'Eroe', rosso: 'Eroe' } })
+    expect(parseManifest(JSON.parse(JSON.stringify(m)))).toMatchObject({
+      groups: { variables: { oro: 'Eroe', rosso: 'Eroe' } },
+      notes: [{ name: 'Eroe', text: 'Come è fatto' }]
+    })
+    const target = { templates: [], sets: [], assets: [], variables: {}, styles: {} }
+    const plan = planImport(m, target, [], {})
+    expect(plan.groups).toEqual({ variables: { oro: 'Eroe', rosso: 'Eroe' } })
+    expect(plan.notes).toEqual([{ name: 'Eroe', text: 'Come è fatto' }])
+    // la stessa nota c'è già: niente; un'altra con quel nome: nome libero
+    expect(planImport(m, { ...target, notes: m.notes }, [], {}).notes).toEqual([])
+    expect(
+      planImport(m, { ...target, notes: [{ name: 'Eroe', text: 'mia' }] }, [], {}).notes
+    ).toEqual([{ name: 'Eroe 2', text: 'Come è fatto' }])
+    // una variabile che resta quella del progetto non cambia gruppo
+    const kept = planImport(
+      m,
+      { ...target, variables: { oro: { type: 'color', color: '#000' } } },
+      [],
+      {}
+    )
+    expect(kept.groups).toEqual({ variables: { rosso: 'Eroe' } })
+  })
+
+  it('un template rinominato all’importazione cambia nome anche nella formula del livello template', () => {
+    const conRegola = normalizeTemplate({
+      name: 'Carta',
+      width: 63,
+      height: 88,
+      front: [
+        {
+          type: 'value',
+          name: 'template',
+          source: { kind: 'formula', expr: '=IF({x} > 1; "Jolly"; "Carta")' }
+        }
+      ],
+      back: []
+    })
+    const jolly = normalizeTemplate({
+      name: 'Jolly',
+      extends: 'Carta',
+      variant: true,
+      changes: {}
+    } as never)
+    const m = collectPackage(
+      { ...project, templates: resolveTemplates([conRegola, jolly]).templates, sets: [] },
+      { kind: 'template', name: 'Carta' }
+    )
+    const target = {
+      templates: resolveTemplates([
+        normalizeTemplate({ name: 'Jolly', width: 10, height: 10, front: [], back: [] })
+      ]).templates,
+      sets: [],
+      assets: [],
+      variables: {},
+      styles: {}
+    }
+    const plan = planImport(
+      m,
+      target,
+      findConflicts(m, target, () => false),
+      {}
+    )
+    const carta = plan.templates.find((t) => t.raw.name === 'Carta')!.raw
+    expect(JSON.stringify(carta)).toContain('\\"Jolly 2\\"; \\"Carta\\"')
+  })
 })

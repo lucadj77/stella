@@ -1339,6 +1339,11 @@ export const en = {
   'newTemplate.title': 'New template',
   'newTemplate.format': 'Format',
   'newTemplate.create': 'Create',
+  'ready.own': 'From scratch',
+  'ready.title': 'Ready templates',
+  'ready.add': 'Add',
+  'ready.hint':
+    'A finished template with variants, images, a sample set and a note on how it is made. Choose one to read what it shows.',
   'newTemplate.invalidName':
     'The name is also the file name: avoid / \\ : * ? " < > | and a leading dot',
   'newTemplate.exists': 'A template with this name already exists',
@@ -4556,6 +4561,7 @@ export const en = {
   'projectZip.target': 'The project will be extracted into {folder}',
   'projectZip.chooseFolder': 'Choose where to put the project folder',
   'projectZip.extractOpen': 'Extract and open',
+  'ready.unknown': 'No ready template "{id}"',
   'package.notZip': '{file} is not a ZIP file',
   'package.notPackage': '{file} is not a Stella package, or comes from a newer version',
   'package.dropNoProject': 'To import a package, first open the project to put it in',

@@ -82,6 +82,17 @@ export function setGroup(
   return Object.keys(out).length ? out : undefined
 }
 
+/** Mette più voci nei loro gruppi, per esempio quelle di un pacchetto importato */
+export function withGroups(
+  order: ListOrder | undefined,
+  groups: ListOrder['groups']
+): ListOrder | undefined {
+  let out = order
+  for (const kind of ['variables', 'styles'] as const)
+    for (const [name, g] of Object.entries(groups?.[kind] ?? {})) out = setGroup(out, kind, name, g)
+  return out
+}
+
 /** Nomi dei gruppi usati dalle voci che esistono, in ordine alfabetico */
 export function groupNames(
   order: ListOrder | undefined,

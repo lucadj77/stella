@@ -26,7 +26,8 @@ export async function exportPackage(
       fonts: project.fonts,
       sources: project.sources,
       variables: project.file.variables ?? {},
-      styles: project.file.styles ?? {}
+      styles: project.file.styles ?? {},
+      order: project.file.order
     },
     what
   )

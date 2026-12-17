@@ -1382,6 +1382,11 @@ export const de: Record<MessageKey, string> = {
   'newTemplate.title': 'Neue Vorlage',
   'newTemplate.format': 'Format',
   'newTemplate.create': 'Erstellen',
+  'ready.own': 'Von Grund auf',
+  'ready.title': 'Fertige Vorlagen',
+  'ready.add': 'Hinzufügen',
+  'ready.hint':
+    'Eine fertige Vorlage mit Varianten, Bildern, einem Beispiel-Set und einer Notiz, wie sie gemacht ist. Wähle eine, um zu lesen, was sie zeigt.',
   'newTemplate.invalidName':
     'Der Name ist auch der Dateiname: Vermeide / \\ : * ? " < > | und einen Punkt am Anfang',
   'newTemplate.exists': 'Eine Vorlage mit diesem Namen existiert bereits',
@@ -4689,6 +4694,7 @@ export const de: Record<MessageKey, string> = {
   'projectZip.target': 'Das Projekt wird in {folder} entpackt',
   'projectZip.chooseFolder': 'Wähle, wohin der Projektordner kommt',
   'projectZip.extractOpen': 'Entpacken und öffnen',
+  'ready.unknown': 'Keine fertige Vorlage „{id}“',
   'package.notZip': '{file} ist keine ZIP-Datei',
   'package.notPackage': '{file} ist kein Stella-Paket oder stammt aus einer neueren Version',
   'package.dropNoProject': 'Um ein Paket zu importieren, öffne zuerst das Projekt, in das es soll',
