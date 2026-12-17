@@ -6907,8 +6907,10 @@ body[data-vision] .preview-card-inner > svg {
     flex: none;
     white-space: nowrap;
   }
-  .document-head .document-name {
-    flex: 1 0 140px;
+  /* il nome del documento resta leggibile: la regola generale più sotto lo stringerebbe a zero */
+  .document-head input.document-name {
+    flex: 1 0 160px;
+    min-width: 160px;
   }
 }
 
