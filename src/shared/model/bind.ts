@@ -346,7 +346,8 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
                 say(msg('bind.formulaField', { layer: `${layer.name}.${key}`, field: f }))
               if (r.error)
                 say(msg('bind.formulaError', { layer: `${layer.name}.${key}`, error: r.error }))
-              value = r.value
+              // la condizione di visibilità vale come un SE: vuoto, 0, FALSE e no nascondono
+              value = key === 'visible' ? String(truthy(r.value)) : r.value
             } else {
               const missing = boundFields(text).filter((f) => !(f in fields))
               for (const f of missing)

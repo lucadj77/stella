@@ -8,6 +8,8 @@ import {
 } from '../../../shared/model/formula'
 import {
   addArg,
+  addSwitchCase,
+  switchRole,
   argSpec,
   availableSentences,
   catalogEntries,
@@ -586,6 +588,12 @@ function argLabel(
   call: Extract<FormulaNode, { k: 'call' }>,
   i: number
 ): string {
+  if (call.fn === 'SWITCH') {
+    const r = switchRole(call.args.length, i)
+    if (r.role === 'value') return t('fx.arg.value')
+    if (r.role === 'otherwise') return t('fx.arg.otherwise')
+    return t(r.role === 'case' ? 'fx.arg.switchCase' : 'fx.arg.switchResult', { n: r.n })
+  }
   const spec = FUNCTION_SPECS[call.fn]
   const base = t(`fx.arg.${argSpec(call.fn, i).key}` as MessageKey)
   return spec?.variadic && i >= spec.args.length - 1 ? `${base} ${i - spec.args.length + 2}` : base
@@ -988,7 +996,19 @@ function NodeView(props: ViewProps): React.JSX.Element {
       <div className="fx-node">
         {head(t(`fx.fn.${node.fn}` as MessageKey), node.fn)}
         {node.args.map((arg, i) => slot(argLabel(t, node, i), arg, i))}
-        {spec?.variadic && (
+        {node.fn === 'SWITCH' && (
+          <button
+            type="button"
+            className="fx-add"
+            onClick={() => {
+              const at = node.args.length % 2 === 0 ? node.args.length - 1 : node.args.length
+              onChange(addSwitchCase(root, path), [...path, at])
+            }}
+          >
+            {t('fx.addSwitchCase')}
+          </button>
+        )}
+        {spec?.variadic && node.fn !== 'SWITCH' && (
           <button
             type="button"
             className="fx-add"

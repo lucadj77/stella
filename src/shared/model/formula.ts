@@ -349,6 +349,18 @@ const FUNCTIONS: Record<string, Fn> = {
     if (a.length < 2 || a.length > 3) throw new FormulaError('IF needs 2 or 3 arguments')
     return toBool(a[0]()) ? a[1]() : a.length > 2 ? a[2]() : ''
   },
+  /**
+   * Il risultato del primo valore uguale all'espressione, come in Excel:
+   * SWITCH({famiglia}; "mare"; "blu"; "terra"; "verde"; "grigio"). Con un numero dispari di
+   * coppie l'ultimo argomento è il predefinito; senza predefinito e senza uguali dà testo vuoto
+   */
+  SWITCH: (a) => {
+    if (a.length < 3) throw new FormulaError('SWITCH needs a value, then value-result pairs')
+    const v = a[0]()
+    const pairs = a.length - 1
+    for (let i = 1; i + 1 < a.length; i += 2) if (compare(v, a[i]()) === 0) return a[i + 1]()
+    return pairs % 2 === 1 ? a[a.length - 1]() : ''
+  },
   AND: (a) => a.every((x) => toBool(x())),
   OR: (a) => a.some((x) => toBool(x())),
   NOT: (a) => !toBool(a[0]?.() ?? false),

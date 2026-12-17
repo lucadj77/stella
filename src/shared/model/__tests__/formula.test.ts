@@ -110,3 +110,26 @@ describe('MOD e PICK', () => {
     expect(evaluateFormula('=COUNTICONS("")', {}).value).toBe('0')
   })
 })
+
+describe('SWITCH', () => {
+  const f = { famiglia: 'Mare' }
+  it('dà il risultato del primo caso uguale, senza badare alle maiuscole', () => {
+    expect(evaluateFormula('=SWITCH({famiglia}; "terra"; "verde"; "mare"; "blu")', f).value).toBe(
+      'blu'
+    )
+  })
+  it('usa il predefinito, o il testo vuoto se manca', () => {
+    expect(evaluateFormula('=SWITCH({famiglia}; "terra"; "verde"; "grigio")', f).value).toBe(
+      'grigio'
+    )
+    expect(evaluateFormula('=SWITCH({famiglia}; "terra"; "verde")', f).value).toBe('')
+  })
+  it('confronta i numeri come numeri', () => {
+    expect(evaluateFormula('=SWITCH({n}; 1; "uno"; 2; "due"; "tanti")', { n: '2' }).value).toBe(
+      'due'
+    )
+  })
+  it('vuole almeno valore, caso e risultato', () => {
+    expect(evaluateFormula('=SWITCH({n}; 1)', { n: '1' }).error).toBeTruthy()
+  })
+})

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { WriteLayerContext } from '../components/writing'
 import { WriteField } from '../components/WritingPanel'
 import CombineButtons from './CombineButtons'
@@ -734,93 +735,64 @@ function LayerProperties({
   }
 
   return (
-    <InheritContext.Provider value={inherit}>
-      {!multi && (
-        <>
-          <h2>
-            {t(`layerType.${l.type}` as MessageKey)}
-            {l.type === 'shape' && ` · ${t(`shape.${l.shape}` as MessageKey)}`}
-          </h2>
-          {l.type === 'group' && (
-            <SaveGroupIcon
-              group={l}
-              template={tpl}
-              side={side}
-              onDone={(next, selection) => dispatch({ type: 'change', template: next, selection })}
+    <FormulaScopeContext.Provider value={{ template: tpl, sheets }}>
+      <InheritContext.Provider value={inherit}>
+        {!multi && (
+          <>
+            <h2>
+              {t(`layerType.${l.type}` as MessageKey)}
+              {l.type === 'shape' && ` · ${t(`shape.${l.shape}` as MessageKey)}`}
+            </h2>
+            {l.type === 'group' && (
+              <SaveGroupIcon
+                group={l}
+                template={tpl}
+                side={side}
+                onDone={(next, selection) =>
+                  dispatch({ type: 'change', template: next, selection })
+                }
+              />
+            )}
+            {l.type === 'image' && !from && (
+              <ExplodeImage
+                key={l.id}
+                layer={l}
+                template={tpl}
+                side={side}
+                sheets={sheets}
+                onDone={(next, selection) =>
+                  dispatch({ type: 'change', template: next, selection })
+                }
+              />
+            )}
+            <TextField
+              label={t('prop.name')}
+              // il nome di un livello ereditato è la sua colonna: si cambia nel base
+              hint={from ? t('inherit.nameFromBase') : t('editor.nameHint')}
+              disabled={!!from}
+              value={l.name}
+              validate={validateName}
+              // si applica uscendo dal campo: i richiami {nome} e la colonna seguono il nome finito
+              deferred
+              onChange={(name) => set({ name })}
             />
-          )}
-          {l.type === 'image' && !from && (
-            <ExplodeImage
-              key={l.id}
-              layer={l}
-              template={tpl}
-              side={side}
-              sheets={sheets}
-              onDone={(next, selection) => dispatch({ type: 'change', template: next, selection })}
-            />
-          )}
-          <TextField
-            label={t('prop.name')}
-            // il nome di un livello ereditato è la sua colonna: si cambia nel base
-            hint={from ? t('inherit.nameFromBase') : t('editor.nameHint')}
-            disabled={!!from}
-            value={l.name}
-            validate={validateName}
-            // si applica uscendo dal campo: i richiami {nome} e la colonna seguono il nome finito
-            deferred
-            onChange={(name) => set({ name })}
-          />
-          {base && !from && <p className="muted small">{t('inherit.addedLayer')}</p>}
-          <Inherit keys={['source']}>
-            <ValueSource
-              key={l.id}
-              layer={l}
-              template={tpl}
-              sheets={sheets}
-              set={set}
-              autoOpen={fxFor === l.id}
-              onAutoOpened={() => setFxFor?.(null)}
-              onVaryCells={l.type === 'grid' ? () => setContentFor('content') : undefined}
-            />
-          </Inherit>
-        </>
-      )}
-
-      {/* il valore che la fonte decide, subito sotto la fonte; poi posizione e allineamento */}
-      {same && l.type === 'text' && (
-        <TextProperties
-          l={l}
-          set={set}
-          col={col}
-          computed={computed}
-          fields={labelChoices(tpl, sheets)}
-          part="value"
-        />
-      )}
-      {same && l.type === 'image' && (
-        <ImageProperties l={l} set={set} col={col} computed={computed} part="value" />
-      )}
-      {same && l.type === 'shape' && (
-        <ShapeProperties l={l} set={set} col={col} computed={computed} part="value" />
-      )}
-      {/* in alto le essenziali del tipo di livello, sotto i pannelli: uno aperto alla volta */}
-      <Essentials
-        kind={same ? l.type : 'multi'}
-        title={t('editor.essentials', {
-          what: same ? t(`layerType.${l.type}` as MessageKey) : t('editor.essentialsMany'),
-          name: multi ? '' : `«${l.name}»`
-        })}
-      >
-        {layers.every((x) => x.type !== 'value') && (
-          <DrawnProperties
-            l={l}
-            set={set}
-            col={col}
-            multi={multi}
-            part="geometry"
-            align={<AlignSection state={state} dispatch={dispatch} />}
-          />
+            {base && !from && <p className="muted small">{t('inherit.addedLayer')}</p>}
+            <Inherit keys={['source']}>
+              <ValueSource
+                key={l.id}
+                layer={l}
+                template={tpl}
+                sheets={sheets}
+                set={set}
+                autoOpen={fxFor === l.id}
+                onAutoOpened={() => setFxFor?.(null)}
+                onVaryCells={l.type === 'grid' ? () => setContentFor('content') : undefined}
+              />
+            </Inherit>
+          </>
         )}
+
+        {/* il valore che la fonte decide, subito sotto la fonte; poi posizione e allineamento */}
         {same && l.type === 'text' && (
           <TextProperties
             l={l}
@@ -828,65 +800,102 @@ function LayerProperties({
             col={col}
             computed={computed}
             fields={labelChoices(tpl, sheets)}
-            part="rest"
-            readingCm={readingOf(tpl).cm}
+            part="value"
           />
         )}
         {same && l.type === 'image' && (
-          <ImageProperties l={l} set={set} col={col} computed={computed} part="rest" />
+          <ImageProperties l={l} set={set} col={col} computed={computed} part="value" />
         )}
         {same && l.type === 'shape' && (
-          <ShapeProperties l={l} set={set} col={col} computed={computed} part="rest" />
+          <ShapeProperties l={l} set={set} col={col} computed={computed} part="value" />
         )}
-        {same && l.type === 'grid' && (
-          <GridProperties
-            l={l}
-            set={set}
-            col={col}
-            computed={computed}
-            onInsert={() => setContentFor('content')}
-            onSelect={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
-            onRemove={() =>
-              dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, 'content') })
-            }
-          />
-        )}
-        {same && !multi && l.type === 'grid' && (
-          <CellRules
-            l={l}
-            template={tpl}
-            sheets={sheets}
-            onChange={(cellRules) => set({ cellRules } as Partial<Layer>)}
-            onContent={(k) => setContentFor(k)}
-            onSelectGroup={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
-            onRemoveContent={(k) =>
-              dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, k) })
-            }
-          />
-        )}
-        {contentFor !== null && l.type === 'grid' && (
-          <CellContentDialog
-            title={
-              contentFor === 'content'
-                ? t('cellContent.title')
-                : t('cellContent.ruleTitle', { n: contentFor + 1 })
-            }
-            groups={freeGroups()}
-            onPick={(c) => insertCellContent(contentFor, c)}
-            onClose={() => setContentFor(null)}
-          />
-        )}
-        {same && !multi && l.type === 'value' && (
-          <ValueProperties l={l} set={set} col={col} computed={computed} />
-        )}
-        {same && l.type === 'group' && <GroupProperties l={l as GroupLayer} set={set} col={col} />}
+        {/* in alto le essenziali del tipo di livello, sotto i pannelli: uno aperto alla volta */}
+        <Essentials
+          kind={same ? l.type : 'multi'}
+          title={t('editor.essentials', {
+            what: same ? t(`layerType.${l.type}` as MessageKey) : t('editor.essentialsMany'),
+            name: multi ? '' : `«${l.name}»`
+          })}
+        >
+          {layers.every((x) => x.type !== 'value') && (
+            <DrawnProperties
+              l={l}
+              set={set}
+              col={col}
+              multi={multi}
+              part="geometry"
+              align={<AlignSection state={state} dispatch={dispatch} />}
+            />
+          )}
+          {same && l.type === 'text' && (
+            <TextProperties
+              l={l}
+              set={set}
+              col={col}
+              computed={computed}
+              fields={labelChoices(tpl, sheets)}
+              part="rest"
+              readingCm={readingOf(tpl).cm}
+            />
+          )}
+          {same && l.type === 'image' && (
+            <ImageProperties l={l} set={set} col={col} computed={computed} part="rest" />
+          )}
+          {same && l.type === 'shape' && (
+            <ShapeProperties l={l} set={set} col={col} computed={computed} part="rest" />
+          )}
+          {same && l.type === 'grid' && (
+            <GridProperties
+              l={l}
+              set={set}
+              col={col}
+              computed={computed}
+              onInsert={() => setContentFor('content')}
+              onSelect={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
+              onRemove={() =>
+                dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, 'content') })
+              }
+            />
+          )}
+          {same && !multi && l.type === 'grid' && (
+            <CellRules
+              l={l}
+              template={tpl}
+              sheets={sheets}
+              onChange={(cellRules) => set({ cellRules } as Partial<Layer>)}
+              onContent={(k) => setContentFor(k)}
+              onSelectGroup={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
+              onRemoveContent={(k) =>
+                dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, k) })
+              }
+            />
+          )}
+          {contentFor !== null && l.type === 'grid' && (
+            <CellContentDialog
+              title={
+                contentFor === 'content'
+                  ? t('cellContent.title')
+                  : t('cellContent.ruleTitle', { n: contentFor + 1 })
+              }
+              groups={freeGroups()}
+              onPick={(c) => insertCellContent(contentFor, c)}
+              onClose={() => setContentFor(null)}
+            />
+          )}
+          {same && !multi && l.type === 'value' && (
+            <ValueProperties l={l} set={set} col={col} computed={computed} />
+          )}
+          {same && l.type === 'group' && (
+            <GroupProperties l={l as GroupLayer} set={set} col={col} />
+          )}
 
-        {layers.every((x) => x.type !== 'value') && (
-          <DrawnProperties l={l} set={set} col={col} multi={multi} part="appearance" />
-        )}
-        {!multi && l.type !== 'value' && <SnapProperties l={l} set={set} />}
-      </Essentials>
-    </InheritContext.Provider>
+          {layers.every((x) => x.type !== 'value') && (
+            <DrawnProperties l={l} set={set} col={col} multi={multi} part="appearance" />
+          )}
+          {!multi && l.type !== 'value' && <SnapProperties l={l} set={set} />}
+        </Essentials>
+      </InheritContext.Provider>
+    </FormulaScopeContext.Provider>
   )
 }
 
@@ -1434,13 +1443,7 @@ function AppearanceProperties({
         />
       </P>
       <P id="visible">
-        <CheckField
-          label={t('prop.visible')}
-          hint={l.type === 'group' ? col() : col('visible')}
-          disabled={l.type === 'group' && l.source.kind === 'formula'}
-          value={l.visible}
-          onChange={(visible) => set({ visible })}
-        />
+        <VisibleField l={l} set={set} col={col} multi={multi} />
       </P>
       <P id="locked" adv>
         <CheckField
@@ -1451,6 +1454,131 @@ function AppearanceProperties({
         />
       </P>
     </Section>
+  )
+}
+
+/** Il template e i fogli del livello scelto: servono all'assistente delle formule */
+const FormulaScopeContext = createContext<{ template: Template; sheets: Props['sheets'] } | null>(
+  null
+)
+
+/**
+ * Visibile: una spunta oppure una condizione (=formula) che decide carta per carta se il livello
+ * si vede. La condizione sta in bound.visible; la colonna livello.visible del foglio vince
+ */
+function VisibleField({
+  l,
+  set,
+  col,
+  multi
+}: {
+  l: Layer
+  set: SetFn<Layer>
+  col(prop?: string): string
+  multi: boolean
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const scope = useContext(FormulaScopeContext)
+  const variables = useContext(VariablesContext)
+  const numbers = numberFormatting(useContext(NumberSettingsContext))
+  const [open, setOpen] = useState(false)
+  // un gruppo con la fonte Formula decide già da sé se si vede
+  const groupFormula = l.type === 'group' && l.source.kind === 'formula'
+  const cond = multi || groupFormula ? undefined : l.bound?.visible
+  const canCondition = !multi && !groupFormula && !!scope
+  const setCondition = (expr: string | null): void => {
+    const rest = Object.fromEntries(Object.entries(l.bound ?? {}).filter(([k]) => k !== 'visible'))
+    const text = expr?.trim() ?? ''
+    if (!text) set({ bound: Object.keys(rest).length ? rest : undefined })
+    else set({ bound: { ...rest, visible: text.startsWith('=') ? text : `=${text}` } })
+  }
+  const dialog = (): React.JSX.Element | null => {
+    if (!open || !scope) return null
+    const { template, sheets } = scope
+    const headers = [...new Set(sheets.flatMap((s) => s.headers))].filter(
+      (h) => h !== 'amount' && !h.includes('.')
+    )
+    const sample = sheets.find((s) => s.rows.length)
+    const fields = cardFields(
+      template,
+      sample ? rowToCard(sample.headers, sample.rows[0]) : { fields: {}, amount: 1 },
+      variables,
+      undefined,
+      'front',
+      numbers
+    )
+    // fuori dal pannello: la ricerca nelle proprietà nasconde ciò che non contiene la parola cercata
+    return createPortal(
+      <Suspense fallback={null}>
+        <FormulaDialog
+          title={t('prop.visibleCondition.title', { layer: l.name })}
+          value={cond ?? ''}
+          expect="bool"
+          condition
+          columns={headers}
+          layers={walkLayers([...template.front, ...template.back])
+            .filter((x) => x.id !== l.id && x.type !== 'group')
+            .map((x) => x.name)}
+          sample={fields}
+          sampleLabel={sample ? t('fx.firstCardOf', { set: sample.set }) : undefined}
+          onApply={(expr) => setCondition(expr)}
+          onClose={() => setOpen(false)}
+        />
+      </Suspense>,
+      document.body
+    )
+  }
+  if (cond !== undefined)
+    return (
+      <>
+        <Row
+          label={t('prop.visible')}
+          hint={t('prop.visibleCondition.hint', { column: col('visible') })}
+        >
+          <span className="visible-condition">
+            <button
+              type="button"
+              className="visible-condition-text"
+              title={t('prop.visibleCondition.edit')}
+              onClick={() => setOpen(true)}
+            >
+              {t('prop.visibleCondition.if')} <code>{cond.replace(/^=/, '')}</code>
+            </button>
+            <button
+              type="button"
+              className="visible-condition-remove"
+              title={t('prop.visibleCondition.remove')}
+              aria-label={t('prop.visibleCondition.remove')}
+              onClick={() => setCondition(null)}
+            >
+              ×
+            </button>
+          </span>
+        </Row>
+        {dialog()}
+      </>
+    )
+  return (
+    <>
+      <CheckField
+        label={t('prop.visible')}
+        hint={l.type === 'group' ? col() : col('visible')}
+        disabled={groupFormula}
+        value={l.visible}
+        onChange={(visible) => set({ visible })}
+      />
+      {canCondition && (
+        <button
+          type="button"
+          className="visible-condition-add link small"
+          title={t('prop.visibleCondition.addHint')}
+          onClick={() => setOpen(true)}
+        >
+          {t('prop.visibleCondition.add')}
+        </button>
+      )}
+      {dialog()}
+    </>
   )
 }
 

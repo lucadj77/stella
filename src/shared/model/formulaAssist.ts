@@ -43,6 +43,11 @@ export const FUNCTION_SPECS: Record<string, FunctionSpec> = {
     args: [a('condition', 'condition'), a('ifTrue', 'result'), a('ifFalse', 'result')],
     min: 2
   },
+  SWITCH: {
+    args: [a('value', 'value'), a('case', 'value'), a('result', 'result')],
+    variadic: true,
+    min: 3
+  },
   AND: { args: [a('condition', 'condition')], variadic: true, min: 1 },
   OR: { args: [a('condition', 'condition')], variadic: true, min: 1 },
   NOT: { args: [a('condition', 'condition')] },
@@ -70,6 +75,8 @@ export const FUNCTION_SPECS: Record<string, FunctionSpec> = {
 export function argSpec(fn: string, i: number): ArgSpec {
   const spec = FUNCTION_SPECS[fn]
   if (!spec) return a('value', 'value')
+  // SWITCH: dopo l'espressione, coppie valore → risultato
+  if (fn === 'SWITCH' && i > 0) return spec.args[i % 2 === 1 ? 1 : 2]
   return spec.args[Math.min(i, spec.args.length - 1)]
 }
 
@@ -144,6 +151,7 @@ export const CATALOG: Record<FormulaCategory, CatalogEntry[]> = {
   condition: [
     { id: 'if', fn: 'IF', make: () => call('IF', E, E, E) },
     cases,
+    { id: 'switch', fn: 'SWITCH', make: () => call('SWITCH', E, E, E, E, E, E) },
     { id: 'compare', make: () => bin('=', E, E) },
     { id: 'and', fn: 'AND', make: () => call('AND', E, E) },
     { id: 'or', fn: 'OR', make: () => call('OR', E, E) },
@@ -250,6 +258,26 @@ export function addArg(root: FormulaNode, path: NodePath, at?: number): FormulaN
   const args = [...n.args]
   args.splice(at ?? args.length, 0, E)
   return replaceAt(root, path, { ...n, args })
+}
+
+/** SWITCH: aggiunge una coppia valore → risultato prima del predefinito, se c'è */
+export function addSwitchCase(root: FormulaNode, path: NodePath): FormulaNode {
+  const n = nodeAt(root, path)
+  if (n?.k !== 'call') return root
+  const args = [...n.args]
+  const at = args.length % 2 === 0 ? args.length - 1 : args.length
+  args.splice(at, 0, E, E)
+  return replaceAt(root, path, { ...n, args })
+}
+
+/** Ruolo dell'argomento i di SWITCH: espressione, valore n, risultato n, o predefinito */
+export function switchRole(
+  argCount: number,
+  i: number
+): { role: 'value' | 'case' | 'result' | 'otherwise'; n: number } {
+  if (i === 0) return { role: 'value', n: 0 }
+  if (argCount % 2 === 0 && i === argCount - 1) return { role: 'otherwise', n: 0 }
+  return { role: i % 2 === 1 ? 'case' : 'result', n: Math.ceil(i / 2) }
 }
 
 export function hasEmpty(n: FormulaNode): boolean {
@@ -984,6 +1012,28 @@ const inListShow: SentenceTemplate = {
       : null
 }
 
+/** SWITCH(campo; "mare"; A; "terra"; B; C): un risultato per ogni valore del campo */
+const byValue: SentenceTemplate = {
+  id: 'byValue',
+  make: (_, d) =>
+    call('SWITCH', field(d.field), { k: 'str', v: '' }, d.yes, { k: 'str', v: '' }, d.yes, d.no),
+  parts: (n) => {
+    if (!isCall(n, 'SWITCH') || n.args.length < 3) return null
+    const len = n.args.length
+    const withDefault = len % 2 === 0
+    const out: SentencePart[] = [txt('fx.s.byValue'), blank([0], 'value', 'fx.b.field')]
+    const pairs = Math.floor((len - 1) / 2)
+    for (let k = 0; k < pairs; k++) {
+      const i = 1 + 2 * k
+      out.push(txt('fx.s.isValue'), blank([i], 'value', 'fx.b.case'))
+      out.push(txt('fx.s.show'), blank([i + 1], 'result', 'fx.b.show'))
+    }
+    if (withDefault) out.push(txt('fx.s.otherwise'), blank([len - 1], 'result', 'fx.b.otherwise'))
+    out.push({ add: [], label: 'fx.addSwitchCase', pair: true, at: withDefault ? len - 1 : len })
+    return out
+  }
+}
+
 /** INLIST(campo; "drago, orco"): vero se il campo è uno di quelli elencati */
 const inListCond: SentenceTemplate = {
   id: 'inListCond',
@@ -1010,6 +1060,7 @@ export const SENTENCES: SentenceTemplate[] = [
   dealing,
   cycling,
   ranges,
+  byValue,
   inCellsShow,
   inCellsCond,
   inListShow,
@@ -1033,6 +1084,7 @@ export const START_ORDER = [
   'alternate',
   'checkerboard',
   'inCells',
+  'byValue',
   'inList',
   'cycle',
   'random',

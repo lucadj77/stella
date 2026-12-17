@@ -10399,6 +10399,60 @@ button.wide {
   grid-template-columns: minmax(0, 1fr) 270px;
 }
 
+/* Telefono: elenco delle immagini sopra, dettagli sotto; scorre tutta la finestra */
+@media (max-width: 700px) {
+  .manage-dialog .images-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .images-grid-wrap,
+  .manage-table-wrap {
+    height: auto;
+    max-height: 50vh;
+  }
+  /* schede e filtri su una riga che scorre di lato, invece di tre righe */
+  .manage-tabs,
+  .manage-dialog .images-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .manage-tabs button,
+  .manage-dialog .images-filters > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  .manage-tabs button {
+    padding: 8px 10px;
+  }
+  .images-side {
+    max-height: none;
+    border-left: 0;
+    padding-left: 0;
+  }
+  /* Aiuto: la finestra prende la larghezza dello schermo e scorre una volta sola */
+  .dialog:has(> .help-dialog) {
+    width: auto;
+    max-width: 100%;
+  }
+  .help-body {
+    max-height: none;
+    overflow: visible;
+  }
+  .help-table td:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .help-dialog > .segmented {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .help-dialog > .segmented button {
+    white-space: nowrap;
+    flex: none;
+  }
+}
+
 .manage-used {
   white-space: nowrap;
 }
@@ -16905,6 +16959,11 @@ button.home-next-item {
   flex-direction: column;
 }
 
+/* Telefono: il pannello finisce sopra la barra delle aree in basso */
+.app[data-width='narrow'] .styles-drawer {
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+
 .styles-drawer-head {
   display: flex;
   align-items: center;
@@ -17377,4 +17436,30 @@ button.home-next-item {
 
 .note-writer .page-edit-atom {
   display: inline-block;
+}
+
+/* Visibile se: la condizione al posto della spunta, con la × per toglierla */
+.visible-condition {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.visible-condition-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 12px;
+}
+.visible-condition-text code {
+  color: var(--accent);
+}
+.visible-condition-remove {
+  flex: none;
+  padding: 0 6px;
+}
+.visible-condition-add {
+  display: block;
+  margin: 2px 0 6px auto;
 }
