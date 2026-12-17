@@ -4,6 +4,56 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.18.1
+
+### English
+
+This version gathers the 1.18.1 betas: StellaSync to keep projects on Google Drive, cards for each player on the game table, break into shapes, notes written as formatted text, import from Word and Stella on the tablet.
+
+#### New
+
+- **StellaSync: projects on Google Drive.** In **⚙ › StellaSync…** connect your Google account and choose **Sync this project**: Stella keeps a copy in a StellaSync folder of your Drive, and on another computer **Projects on Drive** downloads it and keeps the two copies in sync. Google Drive for desktop is not needed, and Stella only sees the files it creates. The first sync of the day (or of the week) also keeps a backup inside Drive; **Download as a new project** gets one back. **Projects on Drive** recognizes the projects already on the device and says whether they are in sync.
+- **Stella on the tablet.** The iPad app uses StellaSync, touch, iCloud and Share; exports point you to the computer.
+- **Game table: cards for each player.** A deck in the player area has **Cards for each player** in **Prepare the table**: a full copy of the set each, a different set for each player or only the cards with the player's number (`each`, `{seat:Red|Green|Blue}`, `where=Player={seat}`). **From:** now comes before **+ Add ▾**.
+- **Break into shapes.** An SVG image layer, in a template or in a layered icon, becomes a group of shape layers (up to 40) whose fill, outline and position can be changed one by one. Shape outlines have a **Round** box.
+- **Default values for parameters** of text variables and composite images (`defaults`), and **snap points inside composite images**, which reach every card using the icon, in Tabletop Simulator, on Stella's table and in the editor.
+- **Kind of component at a glance.** Cards in Components and in the Overview have a badge with the kind, and a row **All · Cards · Tokens…** shows one kind only. Items left out by a filter stay at the bottom as small chips under **Outside the filter (N)**.
+- **Zoom in the crop window**, with **−** and **+**, the slider, ⌘/Ctrl + wheel or the pinch, **Fit** and **Zoom to crop**.
+- **Notes written as formatted text**, with **B**, _I_, **H1**, **H2**, **•**, **1.** and **‹/› Code** for the Markdown.
+- **Import from Word.** In Documents, **Import from Word…** turns a .docx file into a document, with headings, lists, tables and images.
+- **Component names with letters.** Without a name field, components are called A, B, C… instead of the row number.
+- **AI agents build tidier projects**: new rules in the skill, and a way to review an existing project.
+
+#### Fixes
+
+- The top bar no longer runs off the screen between 1080 and 1300 points wide (an iPad in landscape).
+- The search in the layer properties shows a whole panel when its title matches; choosing an image also offers image variables.
+- The StellaSync window no longer spills past its right edge on narrow windows.
+
+### Italiano
+
+Questa versione raccoglie le beta della 1.18.1: StellaSync per tenere i progetti su Google Drive, carte per ogni giocatore sul tavolo di gioco, scomponi in forme, note scritte come testo formattato, importazione da Word e Stella sul tablet.
+
+#### Novità
+
+- **StellaSync: progetti su Google Drive.** In **⚙ › StellaSync…** collega il tuo account Google e scegli **Sincronizza questo progetto**: Stella tiene una copia in una cartella StellaSync del tuo Drive, e su un altro computer **Progetti su Drive** la scarica e tiene allineate le due copie. Google Drive per computer non serve, e Stella vede solo i file che crea lei. La prima sincronizzazione del giorno (o della settimana) tiene anche una copia di sicurezza dentro Drive; **Scarica come nuovo progetto** ne riporta una. **Progetti su Drive** riconosce i progetti già sul dispositivo e dice se sono allineati.
+- **Stella sul tablet.** L'app per iPad usa StellaSync, il tocco, iCloud e Condividi; le esportazioni rimandano al computer.
+- **Tavolo di gioco: carte per ogni giocatore.** Un mazzo nell'area del giocatore ha **Carte per ogni giocatore** in **Prepara il tavolo**: una copia intera del set a testa, un set diverso per ogni giocatore o solo le carte con il numero del giocatore (`each`, `{seat:Rosso|Verde|Blu}`, `where=Giocatore={seat}`). **Da:** viene ora prima di **+ Aggiungi ▾**.
+- **Scomponi in forme.** Un livello immagine SVG, nel template o in un'icona composta, diventa un gruppo di livelli forma (fino a 40) di cui cambiare riempimento, contorno e posizione uno per uno. Il contorno delle forme ha la casella **Tondo**.
+- **Valori base dei parametri** delle variabili di testo e delle immagini composte (`defaults`), e **snap point dentro le immagini composte**, che arrivano su ogni carta che usa l'icona, in Tabletop Simulator, sul tavolo di Stella e nell'editor.
+- **Il tipo del componente a colpo d'occhio.** Le schede in Componenti e nella Panoramica hanno un bollino con il tipo, e una fila **Tutti · Carte · Segnalini…** ne mostra uno solo. Le voci escluse da un filtro restano in fondo come piccoli chip sotto **Fuori dal filtro (N)**.
+- **Ingrandimento nel ritaglio**, con **−** e **+**, il cursore, ⌘/Ctrl + rotella o il pizzico, **Adatta** e **Ingrandisci il ritaglio**.
+- **Note scritte come testo formattato**, con **B**, _I_, **H1**, **H2**, **•**, **1.** e **‹/› Codice** per il Markdown.
+- **Importa da Word.** Nei Documenti, **Importa da Word…** trasforma un file .docx in un documento, con titoli, elenchi, tabelle e immagini.
+- **Nomi dei componenti a lettere.** Senza un campo per il nome, i componenti si chiamano A, B, C… invece del numero di riga.
+- **Gli agenti IA costruiscono progetti più ordinati**: nuove regole nella skill e un modo per rivedere un progetto esistente.
+
+#### Correzioni
+
+- Fra 1080 e 1300 punti di larghezza (un iPad in orizzontale) la barra in alto non esce più dallo schermo.
+- La ricerca nelle proprietà del livello mostra intero un pannello il cui titolo corrisponde; la scelta di un'immagine propone anche le variabili immagine.
+- La finestra di StellaSync non esce più dal bordo destro nelle finestre strette.
+
 ## 1.18.1-beta.4
 
 ### English
