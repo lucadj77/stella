@@ -1417,6 +1417,14 @@ export function defaultTtsFolder(platform: string, home: string, documents: stri
 }
 
 /**
+ * Cartella predefinita delle esportazioni TTS: una cartella Stella dentro Saved Objects, con dentro
+ * una cartella per progetto, così gli oggetti di Stella non si mescolano a quelli dell'utente
+ */
+export function stellaTtsFolder(platform: string, home: string, documents: string): string {
+  return `${defaultTtsFolder(platform, home, documents)}${platform === 'win32' ? '\\' : '/'}Stella`
+}
+
+/**
  * Indirizzo di un'immagine locale per i FaceURL/BackURL di Tabletop Simulator: file:/// seguito
  * dal percorso così com'è, senza codifica (spazi e lettere accentate come sono). Su Windows TTS
  * legge solo la forma che scrive lui stesso, con le \; con le / e i %20 di un URL standard non

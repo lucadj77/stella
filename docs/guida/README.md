@@ -1103,7 +1103,7 @@ L'anteprima accanto alle opzioni mostra in piccolo i file che l'esportazione scr
 
 ### 11.4 Tabletop Simulator
 
-Crea per ogni set i fogli di immagini (fino a 10 × 7, con la griglia scelta in automatico per ridurre gli spazi vuoti) e il file del mazzo da caricare in Tabletop Simulator. **Salva in** sceglie se i file vanno nella cartella del progetto, in quella degli oggetti salvati di Tabletop Simulator o in entrambe (la scelta predefinita). Nella sezione **Nome e descrizione** il nickname e la descrizione dei componenti possono venire da un campo; di base sono vuoti.
+Crea per ogni set i fogli di immagini (fino a 10 × 7, con la griglia scelta in automatico per ridurre gli spazi vuoti) e il file del mazzo da caricare in Tabletop Simulator. **Salva in** sceglie se i file vanno nella cartella del progetto, in quella degli oggetti salvati di Tabletop Simulator o in entrambe (la scelta predefinita). Negli oggetti salvati i file vanno di base in **Stella › nome del progetto**, così restano separati dagli altri oggetti e ogni progetto ha la sua cartella; con **Saved Objects** si sceglie un'altra cartella, e dentro Stella crea quella del progetto. Nella sezione **Nome e descrizione** il nickname e la descrizione dei componenti possono venire da un campo; di base sono vuoti.
 
 Con **Copie** attivo, **Copie nel foglio** decide dove finiscono le copie di un componente: una volta sola nel foglio, e il file del mazzo la moltiplica (è la scelta predefinita e tiene i fogli piccoli), oppure ripetute nel foglio quante volte dice `amount`. La seconda serve quando si caricano i fogli a mano in Tabletop Simulator, senza il file del mazzo: ogni posizione del foglio è un componente.
 

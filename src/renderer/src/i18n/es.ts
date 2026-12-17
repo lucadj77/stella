@@ -688,6 +688,9 @@ export const es: Record<MessageKey, string> = {
   'assetPicker.variables': 'Variables de imagen',
   'assetPicker.files': 'Imágenes en assets/',
   'assetPicker.open': 'Elegir entre las imágenes de assets/',
+  'cardForm.writeTip':
+    'Abre el panel de escritura: el texto con formato como en la carta, con botones para iconos, variables y campos (⌘↩ / Ctrl+Intro)',
+  'cardForm.pickImageTip': 'Elegir entre las imágenes de assets/ (⌘↩ / Ctrl+Intro)',
   'editor.srcMissing': 'No hay ninguna imagen con este nombre en assets/',
   'editor.srcAmbiguous': 'Varias imágenes coinciden: {files}. Añade la carpeta o la extensión.',
   'editor.previewData': 'Datos',

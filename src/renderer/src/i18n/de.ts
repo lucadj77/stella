@@ -702,6 +702,9 @@ export const de: Record<MessageKey, string> = {
   'assetPicker.variables': 'Bildvariablen',
   'assetPicker.files': 'Bilder in assets/',
   'assetPicker.open': 'Aus den Bildern in assets/ wählen',
+  'cardForm.writeTip':
+    'Öffnet das Schreibfeld: der Text formatiert wie auf der Karte, mit Knöpfen für Symbole, Variablen und Felder (⌘↩ / Ctrl+Eingabe)',
+  'cardForm.pickImageTip': 'Aus den Bildern in assets/ wählen (⌘↩ / Ctrl+Eingabe)',
   'editor.srcMissing': 'Kein Bild mit diesem Namen in assets/',
   'editor.srcAmbiguous': 'Mehrere Bilder passen: {files}. Gib den Ordner oder die Endung an.',
   'editor.previewData': 'Daten',

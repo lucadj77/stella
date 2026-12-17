@@ -680,6 +680,9 @@ export const en = {
   'assetPicker.variables': 'Image variables',
   'assetPicker.files': 'Images in assets/',
   'assetPicker.open': 'Choose from the images in assets/',
+  'cardForm.writeTip':
+    'Open the writing panel: the text formatted as on the card, with buttons for icons, variables and fields (⌘↩ / Ctrl+Enter)',
+  'cardForm.pickImageTip': 'Choose from the images in assets/ (⌘↩ / Ctrl+Enter)',
   'editor.srcMissing': 'No image with this name in assets/',
   'editor.srcAmbiguous': 'Several images match: {files}. Add the folder or the extension.',
   'editor.previewData': 'Data',

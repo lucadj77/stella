@@ -546,6 +546,13 @@ function CardForm({
             <>
               <MarkupTextarea
                 {...common}
+                onKeyDown={(e) => {
+                  // ⌘/Ctrl+Invio apre il pannello di scrittura, come la matita
+                  if (onWrite && !opts.prop && isOpenKey(e)) {
+                    e.preventDefault()
+                    onWrite(h)
+                  }
+                }}
                 onFocus={() => setTyping(h)}
                 onBlur={() => setTyping((v) => (v === h ? null : v))}
                 fields={fields}
@@ -555,7 +562,8 @@ function CardForm({
                 <button
                   type="button"
                   className="pick-btn"
-                  title={t('write.openHint')}
+                  tabIndex={-1}
+                  title={t('cardForm.writeTip')}
                   onClick={(e) => {
                     e.preventDefault()
                     onWrite(h)
@@ -591,6 +599,13 @@ function CardForm({
             <>
               <input
                 {...common}
+                onKeyDown={(e) => {
+                  // ⌘/Ctrl+Invio apre la scelta delle immagini, come il pulsante
+                  if (isOpenKey(e)) {
+                    e.preventDefault()
+                    setPicking(h)
+                  }
+                }}
                 onDragOver={(e) => {
                   if (dragHasFiles(e)) e.preventDefault()
                 }}
@@ -603,7 +618,8 @@ function CardForm({
               />
               <button
                 className="pick-btn"
-                title={t('assetPicker.open')}
+                tabIndex={-1}
+                title={t('cardForm.pickImageTip')}
                 onClick={(e) => {
                   e.preventDefault()
                   setPicking(h)
@@ -705,3 +721,8 @@ const COMMON_KEYS = [
 ]
 
 export default CardForm
+
+/** ⌘/Ctrl+Invio in un campo: apre il pannello di scrittura o la scelta delle immagini */
+function isOpenKey(e: React.KeyboardEvent): boolean {
+  return e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey
+}

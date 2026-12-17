@@ -4,7 +4,7 @@ import { dieColliderObj, dieObj, dieRotations, dieSolid } from '../../shared/mod
 import { mkdir, readdir, rm, writeFile } from 'fs/promises'
 import { dirname, join, resolve } from 'path'
 import {
-  defaultTtsFolder,
+  stellaTtsFolder,
   ttsImageUrl,
   pageSize,
   safeName,
@@ -447,7 +447,7 @@ async function exportTtsFiles(
   const lang = ctx.language ? [ctx.language] : []
   if (o.destination !== 'tts') targets.push(join(env.projectFolder, 'export', ...lang, 'tts'))
   if (o.destination !== 'project') {
-    const root = o.ttsFolder.trim() || defaultTtsFolder(env.platform, env.home, env.documents)
+    const root = o.ttsFolder.trim() || stellaTtsFolder(env.platform, env.home, env.documents)
     targets.push(join(root, safeName(project || 'Stella'), ...lang))
   }
   for (const t of targets) if (!ctx.result.folders.includes(t)) ctx.result.folders.push(t)

@@ -1103,7 +1103,7 @@ The preview next to the options shows, small, the files the export will write, w
 
 ### 11.4 Tabletop Simulator
 
-For each set it creates the image sheets (up to 10 × 7, with the grid chosen automatically to reduce empty slots) and the deck file to load in Tabletop Simulator. **Save to** chooses whether files go to the project folder, to Tabletop Simulator's saved objects folder, or both (the default). In the **Name and description** section, the components' nickname and description can come from a field; by default they are empty.
+For each set it creates the image sheets (up to 10 × 7, with the grid chosen automatically to reduce empty slots) and the deck file to load in Tabletop Simulator. **Save to** chooses whether files go to the project folder, to Tabletop Simulator's saved objects folder, or both (the default). In saved objects, files go by default to **Stella › project name**, so they stay apart from your other objects and each project has its own folder; **Saved Objects** chooses another folder, and Stella creates the project folder inside it. In the **Name and description** section, the components' nickname and description can come from a field; by default they are empty.
 
 With **Copies** on, **Copies on the sheet** decides where a component's copies go: once on the sheet, with the deck file multiplying it (the default, which keeps sheets small), or repeated on the sheet as many times as `amount` says. The second is for loading the sheets into Tabletop Simulator by hand, without the deck file: each slot of the sheet is one component.
 

@@ -166,7 +166,7 @@ import {
 } from './project/agentLock'
 import type { FontVariant, IconCollection, IconImport, Sources } from '../shared/library'
 import {
-  defaultTtsFolder,
+  stellaTtsFolder,
   type ExportContext,
   type ExportJob,
   type ExportProfiles
@@ -749,14 +749,14 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     return {
       export: folder ? join(folder, 'export') : '',
-      tts: defaultTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
+      tts: stellaTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
     }
   })
 
   // ——— Playtest su Tabletop Simulator ———
   const ttsRoot = (folder: string): string =>
     folder.trim() ||
-    defaultTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
+    stellaTtsFolder(process.platform, app.getPath('home'), app.getPath('documents'))
   onPlaytestStatus((s) => {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send('playtest:status', s)
   })

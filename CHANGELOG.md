@@ -15,10 +15,12 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Own icon for .stella files.** In Finder and Explorer, project files have a sheet with the Stella star instead of the app icon; at the smallest sizes the star fills the icon, so it is easy to recognize.
 - **StellaSync in the web version.** Stella in the browser connects to Google Drive too: **Projects on Drive** downloads a project into the site's private space, and the sign-in lasts one hour without saving anything on the computer. **⚙ › StellaSync… › Sign out and erase everything** syncs, disconnects Google and erases what the site saved, for a computer that is not yours.
 - **Safari and Firefox.** The web version now works in these browsers too: projects are kept in the site's private space (new, imported or from Drive), since they cannot open folders on the computer.
+- **⌘↩ / Ctrl+Enter in the card form.** In a text field it opens the writing panel, in an image field the image picker, like the button beside the field (its tooltip shows the shortcut).
 
 #### Fixes
 
-- **Tab in the card form.** Tab goes straight to the next field: the properties, eye and pin buttons beside each field are no longer in the Tab order (they still work with the mouse).
+- **Tab in the card form.** Tab goes straight to the next field: the properties, eye, pin, writing (✎) and image buttons beside each field are no longer in the Tab order (they still work with the mouse).
+- **Tabletop Simulator folder.** By default the export goes to Saved Objects › Stella › project name instead of straight into Saved Objects, so Stella's objects do not mix with yours; a folder chosen in **Saved Objects** works as before. Earlier exports stay where they are.
 
 ### Italiano
 
@@ -29,10 +31,12 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Icona propria dei file .stella.** Nel Finder e in Esplora file i file dei progetti hanno un foglio con la stella di Stella invece dell'icona dell'app; nelle misure più piccole la stella riempie l'icona e si riconosce bene.
 - **StellaSync nella versione web.** Anche Stella nel browser si collega a Google Drive: **Progetti su Drive** scarica un progetto nello spazio privato del sito, e l'accesso dura un'ora senza salvare niente sul computer. **⚙ › StellaSync… › Esci e cancella tutto** sincronizza, scollega Google e cancella ciò che il sito ha salvato, per un computer che non è il tuo.
 - **Safari e Firefox.** La versione web ora funziona anche in questi browser: i progetti stanno nello spazio privato del sito (nuovi, importati o da Drive), perché lì non si aprono le cartelle del computer.
+- **⌘↩ / Ctrl+Invio nel modulo della carta.** In un campo di testo apre il pannello di scrittura, in un campo immagine la scelta delle immagini, come il pulsante accanto al campo (il suo suggerimento mostra la scorciatoia).
 
 #### Correzioni
 
-- **Tab nel modulo della carta.** Tab passa subito al campo successivo: i pulsanti proprietà, occhio e puntina accanto a ogni campo non sono più nell'ordine del Tab (col mouse funzionano come prima).
+- **Tab nel modulo della carta.** Tab passa subito al campo successivo: i pulsanti proprietà, occhio, puntina, scrittura (✎) e immagine accanto a ogni campo non sono più nell'ordine del Tab (col mouse funzionano come prima).
+- **Cartella di Tabletop Simulator.** Di base l'esportazione va in Saved Objects › Stella › nome del progetto invece che direttamente in Saved Objects, così gli oggetti di Stella non si mescolano ai tuoi; una cartella scelta in **Saved Objects** funziona come prima. Le esportazioni precedenti restano dove sono.
 
 ## 1.18.1-beta.4
 
