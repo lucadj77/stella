@@ -86,6 +86,8 @@ const api: Api = {
   setTheme: (theme) => ipcRenderer.send('theme:set', theme),
   runExport: (job, context) => ipcRenderer.invoke('export:run', job, context),
   cancelExport: () => ipcRenderer.send('export:cancel'),
+  ttsCloudUnused: (project) => ipcRenderer.invoke('tts-cloud:unused', project),
+  ttsCloudDelete: (project, files) => ipcRenderer.invoke('tts-cloud:delete', project, files),
   onExportProgress: (cb) => {
     const listener = (_: unknown, p: Parameters<typeof cb>[0]): void => cb(p)
     ipcRenderer.on('export:progress', listener)

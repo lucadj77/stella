@@ -138,6 +138,19 @@ export interface TtsOptions extends Omit<CommonOptions, 'folder'> {
   /** Campo per Nickname e Description; vuoto per lasciarli vuoti */
   nickname: string
   description: string
+  /**
+   * Carica immagini e modelli su Steam Cloud attraverso Tabletop Simulator 2 aperto: i JSON
+   * puntano agli indirizzi online invece che ai file del computer. Solo nell'app per computer.
+   */
+  cloud?: boolean
+  /** Con cloud: cancella dal cloud la versione vecchia dei file cambiati (assente: sì) */
+  cloudReplace?: boolean
+  /**
+   * Con cloud, il tavolo aperto in Tabletop Simulator: 'saved' non lo tocca (gli oggetti si prendono
+   * da Saved Objects), 'add' ci mette gli oggetti esportati, 'update' cambia solo gli indirizzi delle
+   * immagini negli oggetti di Stella già sul tavolo (assente: 'saved')
+   */
+  cloudTable?: TtsTableMode
   /** Oggetto da creare per ogni set, per nome del set; un set assente diventa un mazzo di carte */
   objects?: Record<string, TtsSetObject>
 }
@@ -410,6 +423,25 @@ export interface ExportResult {
 
   warnings: Message[]
   cancelled: boolean
+  /**
+   * Caricamento su Steam Cloud: file caricati, già online e versioni vecchie cancellate; added e
+   * updated sono gli oggetti messi o aggiornati sul tavolo aperto
+   */
+  cloud?: { uploaded: number; reused: number; deleted: number; added?: number; updated?: number }
+}
+
+/** Cosa fare del tavolo aperto in Tabletop Simulator dopo il caricamento su Steam Cloud */
+export type TtsTableMode = 'saved' | 'add' | 'update'
+
+/** Un file su Steam Cloud, come lo elenca Tabletop Simulator 2 */
+export interface TtsCloudFile {
+  id: string
+  name: string
+  url: string
+  size: number
+  date: string
+  folder: string
+  revision: string
 }
 
 export interface ExportProgress {
@@ -1394,6 +1426,14 @@ export function defaultTtsFolder(platform: string, home: string, documents: stri
   if (platform === 'win32')
     return `${documents}\\My Games\\Tabletop Simulator\\Saves\\Saved Objects`
   return `${home}/.local/share/Tabletop Simulator/Saves/Saved Objects`
+}
+
+/**
+ * Cartella predefinita delle esportazioni TTS: una cartella Stella dentro Saved Objects, con dentro
+ * una cartella per progetto, così gli oggetti di Stella non si mescolano a quelli dell'utente
+ */
+export function stellaTtsFolder(platform: string, home: string, documents: string): string {
+  return `${defaultTtsFolder(platform, home, documents)}${platform === 'win32' ? '\\' : '/'}Stella`
 }
 
 /**

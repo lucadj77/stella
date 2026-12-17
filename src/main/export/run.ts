@@ -4,7 +4,7 @@ import { dieColliderObj, dieObj, dieRotations, dieSolid } from '../../shared/mod
 import { mkdir, readdir, rm, writeFile } from 'fs/promises'
 import { dirname, join, resolve } from 'path'
 import {
-  defaultTtsFolder,
+  stellaTtsFolder,
   ttsImageUrl,
   pageSize,
   safeName,
@@ -28,6 +28,7 @@ import {
   type Scene,
   type TtsDeckCard,
   type TtsOptions,
+  type TtsTableMode,
   type TtsPiece,
   isTokenLike,
   type TtsPieceKind,
@@ -52,7 +53,7 @@ import {
 import { plainText } from '../../shared/model/markup'
 import { substituteFields } from '../../shared/model/bind'
 import { palette, resolveColor } from '../../shared/model/variables'
-import { msg } from '../../shared/messages'
+import { msg, type Message } from '../../shared/messages'
 import { duplexTestPages, type DuplexTestText } from '../../shared/duplexTest'
 import type { Side, Template } from '../../shared/model/template'
 import { isLanguageCode } from '../../shared/model/language'
@@ -98,6 +99,32 @@ export interface RunEnv {
   context: ExportContext
   onProgress(p: ExportProgress): void
   isCancelled(): boolean
+  /**
+   * Caricamento su Steam Cloud attraverso Tabletop Simulator 2 (solo nell'app per computer):
+   * check prima di disegnare, per non esportare a metà; upload dopo, sui JSON scritti
+   */
+  ttsCloud?: TtsCloudEnv
+}
+
+export interface TtsCloudEnv {
+  /** Lancia un MessageError se il gioco non è raggiungibile */
+  check(): Promise<void>
+  upload(o: {
+    project: string
+    jsonFiles: string[]
+    replace: boolean
+    /** Il tavolo aperto dopo il caricamento */
+    table: TtsTableMode
+    onTotal(n: number): void
+    onStep(): void
+  }): Promise<{
+    uploaded: number
+    reused: number
+    deleted: number
+    added?: number
+    updated?: number
+    warnings: Message[]
+  }>
 }
 
 interface Ctx {
@@ -107,6 +134,8 @@ interface Ctx {
   progress: ExportProgress
   /** Sottocartella della lingua delle carte, se non è la principale */
   language?: string
+  /** JSON degli oggetti TTS scritti, per il caricamento su Steam Cloud */
+  ttsJson?: string[]
 }
 
 export async function runExport(job: ExportJob, env: RunEnv): Promise<ExportResult> {
@@ -139,7 +168,7 @@ export async function runExport(job: ExportJob, env: RunEnv): Promise<ExportResu
   return result
 }
 
-class Cancelled extends Error {}
+export class Cancelled extends Error {}
 
 function step(ctx: Ctx): void {
   if (ctx.env.isCancelled()) throw new Cancelled()
@@ -152,6 +181,11 @@ function outputFolder(ctx: Ctx, folder: string): string {
   const out = ctx.language ? join(base, ctx.language) : base
   if (!ctx.result.folders.includes(out)) ctx.result.folders.push(out)
   return out
+}
+
+async function writeTtsJson(ctx: Ctx, file: string, object: unknown): Promise<void> {
+  await write(ctx, file, JSON.stringify(object, null, 2) + '\n')
+  ctx.ttsJson?.push(file)
 }
 
 async function write(ctx: Ctx, file: string, data: Buffer | string): Promise<void> {
@@ -392,12 +426,45 @@ async function exportTts(
   sets: ExportSet[],
   project: string
 ): Promise<void> {
+  const cloud = o.cloud ? ctx.env.ttsCloud : undefined
+  // prima di disegnare: se il gioco non risponde, niente esportazione a metà
+  if (cloud) await cloud.check()
+  ctx.ttsJson = []
+  await exportTtsFiles(ctx, o, sets, project)
+  if (!cloud || !ctx.ttsJson.length) return
+  const r = await cloud.upload({
+    project,
+    jsonFiles: ctx.ttsJson,
+    replace: o.cloudReplace !== false,
+    table: o.cloudTable ?? 'saved',
+    onTotal: (n) => {
+      ctx.progress.total += n
+      ctx.env.onProgress({ ...ctx.progress })
+    },
+    onStep: () => step(ctx)
+  })
+  ctx.result.cloud = {
+    uploaded: r.uploaded,
+    reused: r.reused,
+    deleted: r.deleted,
+    ...(r.added !== undefined ? { added: r.added } : {}),
+    ...(r.updated !== undefined ? { updated: r.updated } : {})
+  }
+  ctx.result.warnings.push(...r.warnings)
+}
+
+async function exportTtsFiles(
+  ctx: Ctx,
+  o: TtsOptions,
+  sets: ExportSet[],
+  project: string
+): Promise<void> {
   const env = ctx.env
   const targets: string[] = []
   const lang = ctx.language ? [ctx.language] : []
   if (o.destination !== 'tts') targets.push(join(env.projectFolder, 'export', ...lang, 'tts'))
   if (o.destination !== 'project') {
-    const root = o.ttsFolder.trim() || defaultTtsFolder(env.platform, env.home, env.documents)
+    const root = o.ttsFolder.trim() || stellaTtsFolder(env.platform, env.home, env.documents)
     targets.push(join(root, safeName(project || 'Stella'), ...lang))
   }
   for (const t of targets) if (!ctx.result.folders.includes(t)) ctx.result.folders.push(t)
@@ -496,7 +563,7 @@ async function exportTts(
         })
       }
       const object = ttsSavedObject(set.name, ttsSheets, deck, t0.width, t0.height)
-      await write(ctx, join(target, `${stem}.json`), JSON.stringify(object, null, 2) + '\n')
+      await writeTtsJson(ctx, join(target, `${stem}.json`), object)
       // miniatura mostrata da Tabletop Simulator tra gli oggetti salvati
       await write(ctx, join(target, `${stem}.png`), thumb)
     }
@@ -568,7 +635,7 @@ async function exportPieces(
       w: size.width,
       h: size.height
     })
-    await write(ctx, join(target, `${stem}.json`), JSON.stringify(object, null, 2) + '\n')
+    await writeTtsJson(ctx, join(target, `${stem}.json`), object)
     await write(ctx, join(target, `${stem}.png`), thumb)
   }
 }
@@ -664,7 +731,7 @@ async function exportDice(
       die === 'd2' ? 3 : 2,
       imageUrl(env, colliderFile)
     )
-    await write(ctx, join(target, `${stem}.json`), JSON.stringify(object, null, 2) + '\n')
+    await writeTtsJson(ctx, join(target, `${stem}.json`), object)
     await write(ctx, join(target, `${stem}.png`), thumb)
   }
 }

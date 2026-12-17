@@ -129,6 +129,18 @@ export async function runExport(
     r.folders.push(...one.folders.filter((f) => !r.folders.includes(f)))
     r.paths = [...(r.paths ?? []), ...(one.paths ?? [])]
     r.warnings.push(...one.warnings)
+    if (one.cloud)
+      r.cloud = {
+        uploaded: (r.cloud?.uploaded ?? 0) + one.cloud.uploaded,
+        reused: (r.cloud?.reused ?? 0) + one.cloud.reused,
+        deleted: (r.cloud?.deleted ?? 0) + one.cloud.deleted,
+        ...(one.cloud.added !== undefined || r.cloud?.added !== undefined
+          ? { added: (r.cloud?.added ?? 0) + (one.cloud.added ?? 0) }
+          : {}),
+        ...(one.cloud.updated !== undefined || r.cloud?.updated !== undefined
+          ? { updated: (r.cloud?.updated ?? 0) + (one.cloud.updated ?? 0) }
+          : {})
+      }
     if (one.cancelled) {
       r.cancelled = true
       break

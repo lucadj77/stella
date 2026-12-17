@@ -688,6 +688,9 @@ export const es: Record<MessageKey, string> = {
   'assetPicker.variables': 'Variables de imagen',
   'assetPicker.files': 'Imágenes en assets/',
   'assetPicker.open': 'Elegir entre las imágenes de assets/',
+  'cardForm.writeTip':
+    'Abre el panel de escritura: el texto con formato como en la carta, con botones para iconos, variables y campos (⌘↩ / Ctrl+Intro)',
+  'cardForm.pickImageTip': 'Elegir entre las imágenes de assets/ (⌘↩ / Ctrl+Intro)',
   'editor.srcMissing': 'No hay ninguna imagen con este nombre en assets/',
   'editor.srcAmbiguous': 'Varias imágenes coinciden: {files}. Añade la carpeta o la extensión.',
   'editor.previewData': 'Datos',
@@ -2025,6 +2028,46 @@ export const es: Record<MessageKey, string> = {
   'export.preparing': 'Preparando…',
   'export.progress': '{done} de {total}…',
   'export.done': 'Archivos exportados: {n}.',
+  'export.cloud.label': 'En línea',
+  'export.cloud.upload': 'Subir a Steam Cloud',
+  'export.cloud.hint':
+    'Las imágenes y los modelos van a tu Steam Cloud a través de Tabletop Simulator 2, que debe estar abierto (basta el menú principal). Así los objetos de Saved Objects funcionan en multijugador y en otros ordenadores, sin Cloud Manager. Solo se vuelven a subir los archivos cambiados. Quien conozca la dirección de un archivo puede verlo.',
+  'export.cloud.replace': 'Sustituir los archivos cambiados',
+  'export.cloud.replaceNote':
+    'Cuando una imagen cambia, su versión antigua se borra de Steam Cloud para ahorrar espacio. Una partida guardada antes de esta exportación pierde las imágenes cambiadas hasta que vuelvas a tomar el objeto actualizado de Saved Objects. Desactívalo para conservar los archivos antiguos.',
+  'export.cloud.cleanup': 'Limpiar archivos que ya no se usan…',
+  'export.cloud.looking': 'Leyendo Steam Cloud…',
+  'export.cloud.nothingUnused':
+    'Todos los archivos de la carpeta del proyecto en Steam Cloud están en uso.',
+  'export.cloud.unusedList':
+    'Archivos que ya no usa ningún objeto: {n} ({mb} MB). El borrado no se puede deshacer, y las partidas guardadas con estos archivos pierden esas imágenes.',
+  'export.cloud.deleteN': 'Borrar los archivos: {n}',
+  'export.cloud.deleted': 'Archivos borrados de Steam Cloud: {n}.',
+  'export.cloud.result':
+    'Steam Cloud: subidos {uploaded}, ya en línea {reused}, versiones antiguas borradas {deleted}.',
+  'export.cloud.notInstalled':
+    'No se encontró Tabletop Simulator 2 (falta {file}). Inicia el juego una vez y vuelve a exportar.',
+  'export.cloud.notRunning':
+    'Tabletop Simulator no está abierto, o su acceso está desactivado. Abre el juego (basta el menú principal) y revisa Settings > Other > Tools > AI Assistant Access: Stella usa el mismo acceso para subir.',
+  'export.cloud.unauthorized':
+    'Tabletop Simulator rechazó la conexión. Cierra y vuelve a abrir el juego, luego exporta de nuevo.',
+  'export.cloud.tooLarge': '{file} supera 100 MB, el límite de Steam Cloud para un archivo.',
+  'export.cloud.failed':
+    'No se pudo subir a Steam Cloud ({error}). Los objetos se guardaron con los archivos de este ordenador.',
+  'export.cloud.table': 'Mesa abierta',
+  'export.cloud.tableSaved': 'No tocarla',
+  'export.cloud.tableAdd': 'Añadir los objetos',
+  'export.cloud.tableUpdate': 'Actualizar los objetos de Stella',
+  'export.cloud.tableSavedNote': 'Los objetos están en Saved Objects: los pones tú en la mesa.',
+  'export.cloud.tableAddNote':
+    'Los objetos exportados se colocan en filas en el centro de la mesa, junto a lo que ya hay. La partida debe estar alojada en este ordenador.',
+  'export.cloud.tableUpdateNote':
+    'Para una mesa ya preparada: los objetos exportados por Stella toman las imágenes nuevas y se quedan donde están, con los mazos en el mismo orden y las cartas en la mano. Las cartas añadidas o quitadas de un set se toman de Saved Objects. Después guarda la partida. La partida debe estar alojada en este ordenador.',
+  'export.cloud.added': 'Objetos colocados en la mesa abierta: {n}.',
+  'export.cloud.updated': 'Objetos actualizados en la mesa abierta: {n}.',
+  'export.cloud.tableFailed':
+    'No se ha podido cambiar la mesa abierta (¿hay una partida alojada en Tabletop Simulator?): {error}',
+  'export.cloud.deleteFailed': 'No se pudo borrar una versión antigua de Steam Cloud: {error}',
   'export.cancelled': 'Detenido. Archivos exportados: {n}.',
   'export.openFolder': 'Abrir {folder}',
   'export.missingFonts':
@@ -6981,18 +7024,23 @@ export const es: Record<MessageKey, string> = {
   'sync.button': 'StellaSync: estado y sincronización',
   'sync.settingsMenu': 'Ajustes de StellaSync…',
   'sync.wipe': 'Salir y borrar todo…',
-  'sync.wipeHint': 'Para un ordenador que no es tuyo: sincroniza el proyecto abierto, desconecta Google y borra de este navegador proyectos, ajustes y recientes',
+  'sync.wipeHint':
+    'Para un ordenador que no es tuyo: sincroniza el proyecto abierto, desconecta Google y borra de este navegador proyectos, ajustes y recientes',
   'sync.wipeConfirm.title': '¿Borrar todo de este navegador?',
-  'sync.wipeConfirm': 'Si el proyecto abierto está conectado a StellaSync, primero se sincroniza. Después Stella desconecta Google y borra de este navegador los proyectos guardados en el sitio, los ajustes y la lista de recientes. Los proyectos en Drive se quedan.{lost}',
+  'sync.wipeConfirm':
+    'Si el proyecto abierto está conectado a StellaSync, primero se sincroniza. Después Stella desconecta Google y borra de este navegador los proyectos guardados en el sitio, los ajustes y la lista de recientes. Los proyectos en Drive se quedan.{lost}',
   'sync.wipeConfirm.ok': 'Salir y borrar',
   'sync.wipeLost': '\n\nEstos proyectos no están en Drive y se perderán: {names}.',
   'sync.wipeSyncFailed.title': '¿Borrar de todos modos?',
-  'sync.wipeSyncFailed': 'La sincronización no ha funcionado: puede que los últimos cambios del proyecto abierto no estén en Drive.',
+  'sync.wipeSyncFailed':
+    'La sincronización no ha funcionado: puede que los últimos cambios del proyecto abierto no estén en Drive.',
   'sync.wipeSyncFailed.ok': 'Borrar de todos modos',
   'sync.wiping': 'Borrando…',
   'sync.browserSpace': 'Espacio de Stella en este navegador',
-  'sync.browserSpaceNote': 'En este navegador los proyectos se guardan en el espacio privado del sitio, que el navegador puede vaciar (Safari lo hace si no usas Stella durante unos días). Mantenlos en Google Drive con StellaSync.',
-  'web.noFolders': 'Este navegador no abre carpetas del ordenador: los proyectos se guardan en el espacio del sitio. Usa Proyectos en Drive, Nuevo proyecto o Importar.',
+  'sync.browserSpaceNote':
+    'En este navegador los proyectos se guardan en el espacio privado del sitio, que el navegador puede vaciar (Safari lo hace si no usas Stella durante unos días). Mantenlos en Google Drive con StellaSync.',
+  'web.noFolders':
+    'Este navegador no abre carpetas del ordenador: los proyectos se guardan en el espacio del sitio. Usa Proyectos en Drive, Nuevo proyecto o Importar.',
   'sync.home.reloaded': 'Actualizado con los cambios llegados de Drive.',
   'home.kindFilter': 'Mostrar un solo tipo',
   'home.kindAll': 'Todos',

@@ -332,6 +332,9 @@ export const webApi: Api = {
   cancelExport: () => {
     cancelled = true
   },
+  // Steam Cloud passa dal gioco aperto sul computer: nel browser non c'è
+  ttsCloudUnused: async () => [],
+  ttsCloudDelete: async () => 0,
   onExportProgress: (cb) => {
     progressListeners.add(cb)
     return () => progressListeners.delete(cb)

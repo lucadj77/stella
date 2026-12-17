@@ -29,13 +29,15 @@ import {
   type CutOptions,
   type ExportJob,
   type ExportSet,
-  type SidesChoice
+  type SidesChoice,
+  type TtsTableMode
 } from '../shared/export'
 import { buildSets } from '../shared/exportJob'
 import { cutInstructions, planCut, type Translate } from '../shared/cutPlan'
 import { localizationOf, missingTranslations, projectLanguages } from '../shared/model/language'
 import { numberFormatting } from '../shared/model/numberFormat'
 import { runExport } from './export/run'
+import { ttsCloudEnv } from './tts/env'
 import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
 import { ExportWindow } from './export/window'
@@ -112,7 +114,13 @@ Commands:
          [--dpi 150] [--out folder] [--lang L]
                                        Draw cards as PNG files (default folder: export/stella-render)
   export <project> --profile NAME [--lang L|all]
-                                       Run a named export profile saved in the project
+         [--tts-cloud [--tts-cloud-keep] [--tts-table add|update]]
+                                       Run a named export profile saved in the project;
+                                       --tts-cloud uploads a Tabletop Simulator export to Steam
+                                       Cloud through the open game (TTS 2), --tts-cloud-keep
+                                       keeps the old versions of changed files online,
+                                       --tts-table add puts the objects on the hosted table,
+                                       update changes the images of Stella's objects on it
   new <name> <parent folder>           Create an empty project
   stats <project> <set> [--column C]  How many cards have each value of every field (or one),
                                        with sum, average, median, mode, min, max and standard
@@ -696,9 +704,16 @@ async function exportJob(project: LoadedProject, job: ExportJob): Promise<number
       variables: project.file.variables ?? {}
     },
     onProgress: () => undefined,
-    isCancelled: () => false
+    isCancelled: () => false,
+    ttsCloud: ttsCloudEnv(app.getPath('home'), project.folder)
   })
   print(`${r.files} files in ${r.folders.join(', ') || '(nothing exported)'}`)
+  if (r.cloud)
+    print(
+      `Steam Cloud: ${r.cloud.uploaded} uploaded, ${r.cloud.reused} already online, ${r.cloud.deleted} old versions deleted`
+    )
+  if (r.cloud?.added !== undefined) print(`Open table: ${r.cloud.added} objects added`)
+  if (r.cloud?.updated !== undefined) print(`Open table: ${r.cloud.updated} objects updated`)
   for (const w of r.warnings) print(`Warning: ${messageText(w)}`)
   return 0
 }
@@ -774,6 +789,10 @@ async function exportProfile(p: Parsed): Promise<number> {
   for (const language of cliLanguages(project, p, true)) {
     const sets = buildSets(project, profile.options.sets ?? [], language)
     const base = { project: project.file.name, sets, ...(language ? { language } : {}) }
+    const table = p.flags['tts-table']
+    if (table !== undefined && table !== 'add' && table !== 'update' && table !== 'saved')
+      throw new CliError('--tts-table: add, update or saved')
+    const ttsTable = table as TtsTableMode | undefined
     const job: ExportJob =
       profile.kind === 'images'
         ? { ...base, kind: 'images', options: { ...DEFAULT_IMAGE, ...profile.options } }
@@ -784,7 +803,14 @@ async function exportProfile(p: Parsed): Promise<number> {
             : {
                 ...base,
                 kind: 'tts',
-                options: { ...DEFAULT_TTS, nickname: project.file.name, ...profile.options }
+                options: {
+                  ...DEFAULT_TTS,
+                  nickname: project.file.name,
+                  ...profile.options,
+                  ...(p.flags['tts-cloud'] ? { cloud: true } : {}),
+                  ...(p.flags['tts-cloud-keep'] ? { cloudReplace: false } : {}),
+                  ...(ttsTable ? { cloudTable: ttsTable } : {})
+                }
               }
     const code = await exportJob(project, job)
     if (code) return code

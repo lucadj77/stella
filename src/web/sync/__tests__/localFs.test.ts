@@ -38,6 +38,8 @@ describe('StellaSync sul disco della versione web', () => {
     // senza cambiamenti nulla da fare; poi una modifica torna indietro
     const r3 = await syncProject(lb, drive, (await lb.readManifest())!)
     expect(r3.uploaded.length + r3.downloaded.length).toBe(0)
+    // stessa misura: la modifica si riconosce dall'orario, che deve essere almeno 1 ms dopo
+    await new Promise((r) => setTimeout(r, 5))
     await writeFile(`${b}/templates/carta.json`, 'T2')
     await syncProject(lb, drive, (await lb.readManifest())!)
     await syncProject(la, drive, (await la.readManifest())!)
