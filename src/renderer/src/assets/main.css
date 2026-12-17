@@ -17378,3 +17378,29 @@ button.home-next-item {
 .note-writer .page-edit-atom {
   display: inline-block;
 }
+
+/* Visibile se: la condizione al posto della spunta, con la × per toglierla */
+.visible-condition {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.visible-condition-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 12px;
+}
+.visible-condition-text code {
+  color: var(--accent);
+}
+.visible-condition-remove {
+  flex: none;
+  padding: 0 6px;
+}
+.visible-condition-add {
+  display: block;
+  margin: 2px 0 6px auto;
+}

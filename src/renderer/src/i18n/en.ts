@@ -1132,6 +1132,15 @@ export const en = {
     'The layer fades from one opacity to the other along a direction, or from the center outwards',
   'prop.opacity': 'Opacity',
   'prop.visible': 'Visible',
+  'prop.visibleCondition.add': 'Condition…',
+  'prop.visibleCondition.addHint':
+    'Show the layer only on the cards where a condition is true, for example {punti} > 0',
+  'prop.visibleCondition.if': 'Visible if:',
+  'prop.visibleCondition.edit': 'Change the condition',
+  'prop.visibleCondition.remove': 'Remove the condition',
+  'prop.visibleCondition.title': 'Visible if… ({layer})',
+  'prop.visibleCondition.hint':
+    'The layer shows on the cards where the condition is true. A {column} column in the sheet wins over the condition.',
   'prop.locked': 'Locked',
   'prop.innerShadow': 'Inner shadow',
   'prop.bevel': 'Bevel',

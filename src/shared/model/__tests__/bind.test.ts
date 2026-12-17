@@ -59,6 +59,42 @@ describe('bindCard', () => {
   })
 })
 
+describe('condizione di visibilità', () => {
+  const tpl = normalizeTemplate({
+    name: 't',
+    front: [
+      {
+        type: 'text',
+        name: 'scudo',
+        text: 'x',
+        bound: { visible: '={punti} > 0' }
+      }
+    ]
+  })
+  const visible = (headers: string[], row: string[]): boolean =>
+    bindCard(tpl, rowToCard(headers, row)).template.front[0].visible
+
+  it('mostra il livello solo dove la condizione è vera', () => {
+    expect(visible(['punti'], ['3'])).toBe(true)
+    expect(visible(['punti'], ['0'])).toBe(false)
+  })
+
+  it('un risultato che non è vero o falso vale come in un SE', () => {
+    const t2 = normalizeTemplate({
+      name: 't',
+      front: [{ type: 'text', name: 'scudo', text: 'x', bound: { visible: '={punti}' } }]
+    })
+    const v = (p: string): boolean =>
+      bindCard(t2, rowToCard(['punti'], [p])).template.front[0].visible
+    expect(v('5')).toBe(true)
+    expect(v('0')).toBe(false)
+  })
+
+  it('la colonna scudo.visible del foglio vince sulla condizione', () => {
+    expect(visible(['punti', 'scudo.visible'], ['0', 'true'])).toBe(true)
+  })
+})
+
 describe('parseValue', () => {
   it('converte numeri, booleani, contorni e none', () => {
     expect(parseValue('size', 10, '12,5')).toBe(12.5)

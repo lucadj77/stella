@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Visible if.** Under the **Visible** checkbox of every layer, **Condition…** opens the formula assistant: the layer shows only on the components where the condition is true, for example `{points} > 0`. No need to put the layer in a group with a Formula source; a `layer.visible` column in the sheet still wins.
+
+### Italiano
+
+#### Novità
+
+- **Visibile se.** Sotto la spunta **Visibile** di ogni livello, **Condizione…** apre l'assistente delle formule: il livello si vede solo sui componenti in cui la condizione è vera, per esempio `{punti} > 0`. Non serve più chiudere il livello in un gruppo con la fonte Formula; una colonna `livello.visible` nel foglio vince ancora.
+
 ## 1.19.0-beta.2
 
 ### English

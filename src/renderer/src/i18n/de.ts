@@ -1171,6 +1171,15 @@ export const de: Record<MessageKey, string> = {
     'Die Ebene blendet entlang einer Richtung oder von der Mitte nach außen von einer Deckkraft zur anderen aus',
   'prop.opacity': 'Deckkraft',
   'prop.visible': 'Sichtbar',
+  'prop.visibleCondition.add': 'Bedingung…',
+  'prop.visibleCondition.addHint':
+    'Die Ebene nur auf Karten zeigen, auf denen eine Bedingung wahr ist, zum Beispiel {punti} > 0',
+  'prop.visibleCondition.if': 'Sichtbar wenn:',
+  'prop.visibleCondition.edit': 'Bedingung ändern',
+  'prop.visibleCondition.remove': 'Bedingung entfernen',
+  'prop.visibleCondition.title': 'Sichtbar wenn… ({layer})',
+  'prop.visibleCondition.hint':
+    'Die Ebene ist auf den Karten sichtbar, auf denen die Bedingung wahr ist. Eine Spalte {column} im Blatt hat Vorrang vor der Bedingung.',
   'prop.locked': 'Gesperrt',
   'prop.innerShadow': 'Innerer Schatten',
   'prop.bevel': 'Abschrägung',

@@ -1149,6 +1149,15 @@ export const es: Record<MessageKey, string> = {
     'La capa pasa de una opacidad a otra a lo largo de una dirección, o desde el centro hacia fuera',
   'prop.opacity': 'Opacidad',
   'prop.visible': 'Visible',
+  'prop.visibleCondition.add': 'Condición…',
+  'prop.visibleCondition.addHint':
+    'Mostrar la capa solo en las cartas donde una condición es verdadera, por ejemplo {punti} > 0',
+  'prop.visibleCondition.if': 'Visible si:',
+  'prop.visibleCondition.edit': 'Cambiar la condición',
+  'prop.visibleCondition.remove': 'Quitar la condición',
+  'prop.visibleCondition.title': 'Visible si… ({layer})',
+  'prop.visibleCondition.hint':
+    'La capa se ve en las cartas donde la condición es verdadera. Una columna {column} en la hoja tiene prioridad sobre la condición.',
   'prop.locked': 'Bloqueada',
   'prop.innerShadow': 'Sombra interior',
   'prop.bevel': 'Bisel',

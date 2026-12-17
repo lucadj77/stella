@@ -1168,6 +1168,15 @@ export const fr: Record<MessageKey, string> = {
     "Le calque passe d'une opacité à l'autre le long d'une direction, ou du centre vers l'extérieur",
   'prop.opacity': 'Opacité',
   'prop.visible': 'Visible',
+  'prop.visibleCondition.add': 'Condition…',
+  'prop.visibleCondition.addHint':
+    'Afficher le calque seulement sur les cartes où une condition est vraie, par exemple {punti} > 0',
+  'prop.visibleCondition.if': 'Visible si :',
+  'prop.visibleCondition.edit': 'Modifier la condition',
+  'prop.visibleCondition.remove': 'Retirer la condition',
+  'prop.visibleCondition.title': 'Visible si… ({layer})',
+  'prop.visibleCondition.hint':
+    'Le calque s’affiche sur les cartes où la condition est vraie. Une colonne {column} dans la feuille l’emporte sur la condition.',
   'prop.locked': 'Verrouillé',
   'prop.innerShadow': 'Ombre interne',
   'prop.bevel': 'Biseau',

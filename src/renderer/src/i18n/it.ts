@@ -1147,6 +1147,15 @@ export const it: Record<MessageKey, string> = {
     "Il livello passa da un'opacità all'altra lungo una direzione, o dal centro verso i bordi",
   'prop.opacity': 'Opacità',
   'prop.visible': 'Visibile',
+  'prop.visibleCondition.add': 'Condizione…',
+  'prop.visibleCondition.addHint':
+    'Mostra il livello solo sulle carte in cui una condizione è vera, per esempio {punti} > 0',
+  'prop.visibleCondition.if': 'Visibile se:',
+  'prop.visibleCondition.edit': 'Cambia la condizione',
+  'prop.visibleCondition.remove': 'Togli la condizione',
+  'prop.visibleCondition.title': 'Visibile se… ({layer})',
+  'prop.visibleCondition.hint':
+    'Il livello si vede sulle carte in cui la condizione è vera. Una colonna {column} nel foglio vince sulla condizione.',
   'prop.locked': 'Bloccato',
   'prop.innerShadow': 'Ombra interna',
   'prop.bevel': 'Rilievo',
