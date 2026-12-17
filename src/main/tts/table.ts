@@ -36,7 +36,7 @@ export function spawnLua(objectJson: string, x: number): string {
 
 /**
  * Lua che, quando tutti gli oggetti sono pronti (immagini caricate), li dispone in righe centrate
- * larghe al massimo l'80% del tavolo, con lo spazio preso dalla misura vera di ciascuno, e li
+ * larghe al massimo il 60% del tavolo, con lo spazio preso dalla misura vera di ciascuno, e li
  * sblocca se non erano bloccati nell'esportazione
  */
 export function layoutLua(objects: { guid: string; locked: boolean }[]): string {
@@ -58,7 +58,7 @@ local function layout()
   local t = Tables and Tables.getTableObject and Tables.getTableObject()
   if t then
     local b = t.getBounds()
-    maxw = b.size.x * 0.8
+    maxw = b.size.x * 0.6
     top = b.center.y + b.size.y / 2
   end
   local rows, row = {}, { items = {}, w = 0, d = 0 }
