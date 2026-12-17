@@ -6122,6 +6122,7 @@ export const de: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Sende diesen Link an die anderen Spieler: Er funktioniert von überall, bis du die Partie beendest.',
   'table.phone.table': 'Tisch',
+  'table.phone.pieces': 'Teile',
   'table.hand.tapToPlay': 'Tippe zweimal auf den Tisch, wo die gewählte Karte hin soll',
   'table.hand.clickToPlay': 'Doppelklicke auf den Tisch, wo die gewählten Karten hin sollen',
   'table.hand.multi': 'Mehrere per Klick wählen',

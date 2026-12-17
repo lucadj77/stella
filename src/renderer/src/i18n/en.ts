@@ -5968,6 +5968,7 @@ export const en = {
   'table.net.linksInternet':
     'Send this link to the other players: it works from anywhere, until you stop the game.',
   'table.phone.table': 'Table',
+  'table.phone.pieces': 'Pieces',
   'table.hand.tapToPlay': 'Double-tap the table where to put the chosen card',
   'table.hand.clickToPlay': 'Double-click the table where to put the chosen cards',
   'table.hand.multi': 'Choose several with a click',

@@ -129,7 +129,14 @@ export default function TopBar({
             disabled: !history.future.length,
             onClick: () => onUndo(true)
           },
-          { label: t('app.export'), title: t('tip.export'), onClick: onExport }
+          { label: t('app.export'), title: t('tip.export'), onClick: onExport },
+          // la lingua dei componenti: nella barra lascerebbe al nome del progetto una lettera
+          ...(languages.length > 1
+            ? languages.map((l) => ({
+                label: `${(cardLanguage ?? languages[0]) === l ? '✓ ' : ''}${t('app.cardLanguage')}: ${languageName(l, lang)}`,
+                onClick: () => onCardLanguage(l === languages[0] ? null : l)
+              }))
+            : [])
         ]
       : []
   // il nome del progetto apre il menu di tutto il progetto; accanto, il tasto per chiuderlo
@@ -257,7 +264,7 @@ export default function TopBar({
             {width === 'wide' && roomy && history3}
           </span>
         )}
-        {languageSelect(true)}
+        {width !== 'narrow' && languageSelect(true)}
         <span className="spacer" />
         <button
           className="tool search-icon tour-search"

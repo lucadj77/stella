@@ -1267,6 +1267,16 @@ textarea.invalid {
   z-index: 10;
 }
 
+/* tastiera a schermo aperta (tablet e telefono): le finestre lasciano libero lo spazio della
+   tastiera, così i campi in basso si possono scorrere in vista */
+html.keyboard-open .dialog-backdrop {
+  padding-bottom: calc(16px + var(--kb, 0px));
+  align-items: safe flex-start;
+}
+html.keyboard-open body {
+  padding-bottom: var(--kb, 0px);
+}
+
 .dialog-backdrop.confirm-backdrop {
   /* sopra le altre finestre, anche il blocco dell'agente IA */
   z-index: 2000;
@@ -3749,6 +3759,24 @@ div.font-row {
   color: var(--muted);
   font-size: 12px;
   cursor: pointer;
+}
+
+/* telefono: l'autore su una riga sua e i collegamenti sotto, che vanno a capo interi */
+@media (max-width: 699px) {
+  .start-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .start-author {
+    flex: 1 0 100%;
+    justify-content: center;
+    margin-right: 0;
+  }
+  .start-footer .about-link {
+    white-space: nowrap;
+  }
 }
 
 .start-footer .about-link:hover {
@@ -6866,6 +6894,24 @@ body[data-vision] .preview-card-inner > svg {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* telefono: i comandi del documento in una riga che scorre di lato, invece di andare a capo
+   parola per parola e uscire dallo schermo */
+@media (max-width: 699px) {
+  .document-head {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .document-head > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* il nome del documento resta leggibile: la regola generale più sotto lo stringerebbe a zero */
+  .document-head input.document-name {
+    flex: 1 0 160px;
+    min-width: 160px;
+  }
 }
 
 .document-head .document-name {
@@ -12915,15 +12961,20 @@ button.wide {
     border-top: 1px solid var(--border);
     box-shadow: 0 -6px 20px rgb(0 0 0 / 25%);
   }
+  /* telefono: i componenti in un pannello dal basso, sopra le schede in fondo, che lascia
+     vedere il tavolo in alto dove si trascinano i pezzi */
   .table-tray-side {
     position: fixed;
     left: 0;
-    top: 0;
-    bottom: 0;
-    width: min(260px, 80vw);
+    right: 0;
+    bottom: calc(49px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 55vh;
     z-index: 20;
     overflow-y: auto;
-    box-shadow: 6px 0 20px rgb(0 0 0 / 25%);
+    border-right: none;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 25%);
   }
   .table-side-resize {
     display: none;

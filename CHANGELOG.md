@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.0-beta.2
+
+### English
+
+#### Fixes
+
+- **On-screen keyboard.** On phones and tablets, in the browser too, the keyboard no longer covers the fields at the bottom of windows: they can be scrolled into view and the field you type in stays visible.
+- **Stella on the iPhone Home screen.** Added to the Home screen from Safari, Stella opens full screen with its own icon and a status bar matching the app.
+- **Phones.** On the table the components open from the new **Pieces** tab at the bottom, in a panel that leaves the table visible, instead of covering it; the component language moves under ⋯ so the project name fits in the top bar; the document commands scroll sideways on one line; the links at the bottom of the start screen no longer break word by word.
+
+### Italiano
+
+#### Correzioni
+
+- **Tastiera a schermo.** Su telefono e tablet, anche nel browser, la tastiera non copre più i campi in fondo alle finestre: si possono scorrere in vista e il campo in cui scrivi resta visibile.
+- **Stella sulla schermata Home dell'iPhone.** Aggiunta alla schermata Home da Safari, Stella si apre a tutto schermo con la sua icona e una barra di stato intonata all'app.
+- **Telefono.** Sul tavolo i componenti si aprono dalla nuova scheda **Pezzi** in fondo, in un pannello che lascia vedere il tavolo invece di coprirlo; la lingua dei componenti passa sotto ⋯, così nella barra in alto c'è posto per il nome del progetto; i comandi dei documenti scorrono di lato su una riga; i collegamenti in fondo alla schermata iniziale non vanno più a capo parola per parola.
+
 ## 1.19.0-beta.1
 
 ### English
