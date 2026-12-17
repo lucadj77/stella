@@ -1012,6 +1012,28 @@ const inListShow: SentenceTemplate = {
       : null
 }
 
+/** SWITCH(campo; "mare"; A; "terra"; B; C): un risultato per ogni valore del campo */
+const byValue: SentenceTemplate = {
+  id: 'byValue',
+  make: (_, d) =>
+    call('SWITCH', field(d.field), { k: 'str', v: '' }, d.yes, { k: 'str', v: '' }, d.yes, d.no),
+  parts: (n) => {
+    if (!isCall(n, 'SWITCH') || n.args.length < 3) return null
+    const len = n.args.length
+    const withDefault = len % 2 === 0
+    const out: SentencePart[] = [txt('fx.s.byValue'), blank([0], 'value', 'fx.b.field')]
+    const pairs = Math.floor((len - 1) / 2)
+    for (let k = 0; k < pairs; k++) {
+      const i = 1 + 2 * k
+      out.push(txt('fx.s.isValue'), blank([i], 'value', 'fx.b.case'))
+      out.push(txt('fx.s.show'), blank([i + 1], 'result', 'fx.b.show'))
+    }
+    if (withDefault) out.push(txt('fx.s.otherwise'), blank([len - 1], 'result', 'fx.b.otherwise'))
+    out.push({ add: [], label: 'fx.addSwitchCase', pair: true, at: withDefault ? len - 1 : len })
+    return out
+  }
+}
+
 /** INLIST(campo; "drago, orco"): vero se il campo è uno di quelli elencati */
 const inListCond: SentenceTemplate = {
   id: 'inListCond',
@@ -1038,6 +1060,7 @@ export const SENTENCES: SentenceTemplate[] = [
   dealing,
   cycling,
   ranges,
+  byValue,
   inCellsShow,
   inCellsCond,
   inListShow,
@@ -1061,6 +1084,7 @@ export const START_ORDER = [
   'alternate',
   'checkerboard',
   'inCells',
+  'byValue',
   'inList',
   'cycle',
   'random',

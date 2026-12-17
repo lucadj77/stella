@@ -11,7 +11,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Visible if.** Under the **Visible** checkbox of every layer, **Condition…** opens the formula assistant: the layer shows only on the components where the condition is true, for example `{points} > 0`. No need to put the layer in a group with a Formula source; a `layer.visible` column in the sheet still wins.
-- **SWITCH formula.** `SWITCH(value; case; result; …; otherwise)` gives the result of the first case equal to the value, with an optional last result for everything else: `=SWITCH({family}; "sea"; "blue"; "land"; "green"; "grey")`. It replaces chains of nested IFs, and the formula assistant offers it as **By value**, with **+ Another case**.
+- **SWITCH formula.** `SWITCH(value; case; result; …; otherwise)` gives the result of the first case equal to the value, with an optional last result for everything else: `=SWITCH({family}; "sea"; "blue"; "land"; "green"; "grey")`. It replaces chains of nested IFs, and the formula assistant offers it among the guided choices as **A value for each value of a field**, with **+ Another case**.
 
 #### Fixes
 
@@ -22,7 +22,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Novità
 
 - **Visibile se.** Sotto la spunta **Visibile** di ogni livello, **Condizione…** apre l'assistente delle formule: il livello si vede solo sui componenti in cui la condizione è vera, per esempio `{punti} > 0`. Non serve più chiudere il livello in un gruppo con la fonte Formula; una colonna `livello.visible` nel foglio vince ancora.
-- **Formula SWITCH.** `SWITCH(valore; caso; risultato; …; altrimenti)` dà il risultato del primo caso uguale al valore, con un ultimo risultato facoltativo per tutto il resto: `=SWITCH({famiglia}; "mare"; "blu"; "terra"; "verde"; "grigio")`. Sostituisce le catene di IF uno dentro l'altro, e l'assistente delle formule la propone come **Secondo il valore**, con **+ Un altro caso**.
+- **Formula SWITCH.** `SWITCH(valore; caso; risultato; …; altrimenti)` dà il risultato del primo caso uguale al valore, con un ultimo risultato facoltativo per tutto il resto: `=SWITCH({famiglia}; "mare"; "blu"; "terra"; "verde"; "grigio")`. Sostituisce le catene di IF uno dentro l'altro, e l'assistente delle formule la propone fra le scelte guidate come **Un valore per ogni valore di un campo**, con **+ Un altro caso**.
 
 #### Correzioni
 
