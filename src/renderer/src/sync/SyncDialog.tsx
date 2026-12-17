@@ -129,6 +129,8 @@ const KEYCHAIN_NOTE =
 
 /** Versione web in un normale browser (non l'app per tablet e telefono) */
 const BROWSER = window.api.isWeb && !window.api.mobileApp
+/** Lo spazio privato del sito, dove il browser tiene i progetti scaricati (src/web/fs/roots.ts) */
+const BROWSER_SPACE = '/Stella'
 /** Il browser apre le cartelle del computer (Chrome, Edge, Opera) */
 const FOLDERS = typeof window !== 'undefined' && 'showDirectoryPicker' in window
 
@@ -199,13 +201,16 @@ function useParentFolder(): [string, React.JSX.Element] {
   const { t } = useI18n()
   const [parent, setParent] = useState('')
   useEffect(() => {
-    void window.api.defaultProjectsFolder().then(setParent)
+    // nel browser, senza una cartella scelta, si scarica nello spazio del sito
+    void window.api
+      .defaultProjectsFolder()
+      .then((f) => setParent(f || (BROWSER ? BROWSER_SPACE : '')))
   }, [])
   return [
     parent,
     <div className="sync-parent" key="parent">
       <span className="muted small">
-        {BROWSER && (!parent || parent === '/Stella') ? t('sync.browserSpace') : parent}
+        {BROWSER && parent === BROWSER_SPACE ? t('sync.browserSpace') : parent}
       </span>
       {(!BROWSER || FOLDERS) && (
         <button
