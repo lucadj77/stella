@@ -247,6 +247,7 @@ export default function SetupDialog({
     x: number
     y: number
     size: number
+    grid?: string
   } | null>(null)
   /** Scelta di una carta da aggiungere alla fila o alla mano con questo indice */
   const [addingCard, setAddingCard] = useState<number | null>(null)
@@ -803,7 +804,8 @@ export default function SetupDialog({
     if (
       cell?.board !== cellHint?.board ||
       cell?.row !== cellHint?.row ||
-      cell?.col !== cellHint?.col
+      cell?.col !== cellHint?.col ||
+      cell?.grid !== cellHint?.grid
     )
       setCellHint(cell)
     if (mx || my) d.only = d.drop = false
@@ -845,7 +847,15 @@ export default function SetupDialog({
       setItems(
         n.items.map((it, j) =>
           j === cellHint.item && it.kind !== 'arrow'
-            ? ({ ...it, on: { item: n.name, row: cellHint.row, col: cellHint.col } } as Item)
+            ? ({
+                ...it,
+                on: {
+                  item: n.name,
+                  row: cellHint.row,
+                  col: cellHint.col,
+                  ...(cellHint.grid ? { grid: cellHint.grid } : {})
+                }
+              } as Item)
             : it
         )
       )

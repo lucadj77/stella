@@ -50,9 +50,11 @@ interface Common {
   hidden?: boolean
   /**
    * Sopra la casella di una plancia: nome dell'elemento e casella (riga, colonna da 1). Il centro
-   * dell'elemento va al centro della casella; x e y si calcolano. Non per le frecce.
+   * dell'elemento va al centro della casella; x e y si calcolano. Non per le frecce. `grid` è il
+   * nome della griglia, se la plancia ne ha più d'una (assente = la prima). Una fila o una mano
+   * mette la prima carta sulla casella e le altre sulle caselle che seguono.
    */
-  on?: { item: string; row: number; col: number }
+  on?: { item: string; row: number; col: number; grid?: string }
 }
 
 /** Aspetto di zone e forme; i valori assenti sono quelli di base del tipo */
@@ -107,6 +109,8 @@ export type SetupItem = Common &
         /** In fila verso destra (di base) o in colonna verso il basso */
         direction?: 'right' | 'down'
         label: string
+        /** Sopra le caselle di una plancia: i centri delle carte, calcolati (non si scrivono) */
+        cellCenters?: { x: number; y: number }[]
       } & Cards)
     | ({
         kind: 'hand'
@@ -116,6 +120,8 @@ export type SetupItem = Common &
         /** Apertura del ventaglio in gradi; assente = 30 */
         spread?: number
         label: string
+        /** Sopra le caselle di una plancia: i centri delle carte, calcolati (non si scrivono) */
+        cellCenters?: { x: number; y: number }[]
       } & Cards)
     | ({
         kind: 'zone'
@@ -552,9 +558,14 @@ function parseItem(line: string, from: number): SetupItem | null {
           break
         }
         case 'cell': {
-          const m = /^(\d+),(\d+)$/.exec(v)
-          if (!m || Number(m[1]) < 1 || Number(m[2]) < 1) return null
-          opts[key] = { row: Number(m[1]), col: Number(m[2]) }
+          // `3,4`, o `percorso:3,4` con il nome della griglia (gli spazi come %20)
+          const m = /^(?:(.+):)?(\d+),(\d+)$/.exec(v)
+          if (!m || Number(m[2]) < 1 || Number(m[3]) < 1) return null
+          opts[key] = {
+            row: Number(m[2]),
+            col: Number(m[3]),
+            ...(m[1] ? { grid: m[1].replace(/%20/g, ' ') } : {})
+          }
           break
         }
         default:
@@ -573,7 +584,9 @@ function parseItem(line: string, from: number): SetupItem | null {
     to: from + line.length,
     ...(s('name') ? { name: s('name') } : {}),
     ...(opts.lock ? { lock: true } : {}),
-    ...(on ? { on: { item: on, ...(opts.cell as { row: number; col: number }) } } : {})
+    ...(on
+      ? { on: { item: on, ...(opts.cell as { row: number; col: number; grid?: string }) } }
+      : {})
   }
   const coords = points.filter((p): p is { x: number; y: number } => typeof p !== 'string')
   // sopra una casella la posizione si calcola: non si scrive
@@ -811,7 +824,7 @@ const ref = (s: string): string => s.replace(/ /g, '%20')
 /** La posizione: le coordinate, o la casella della plancia su cui sta */
 const at = (it: SetupItem): string =>
   it.on && it.kind !== 'arrow'
-    ? `on=@${it.on.item} cell=${it.on.row},${it.on.col}`
+    ? `on=@${it.on.item} cell=${it.on.grid ? `${ref(it.on.grid)}:` : ''}${it.on.row},${it.on.col}`
     : `${r(it.x)},${r(it.y)}`
 
 /** Le opzioni comuni, il nome e il blocco, in fondo alla riga prima dell'etichetta */
