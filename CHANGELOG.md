@@ -14,6 +14,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Fixes
 
+- **Phones.** Help tables put the code above its explanation, so shortcuts no longer break letter by letter, and full-screen windows scroll on their own while the page below stays still. The template editor, card anatomy, table setup and Prepare the table are no longer reachable on a phone: a notice says to use a computer or a tablet.
 - **Table setup.** An element with **Only if…** was written again in the setup at every save of the editor when the current choice had its variant off.
 
 ### Italiano
@@ -24,6 +25,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Correzioni
 
+- **Telefono.** Le tabelle dell'Aiuto mettono il codice sopra la spiegazione, così le scorciatoie non si spezzano più lettera per lettera, e le finestre a tutto schermo scorrono da sole mentre la pagina sotto resta ferma. L'editor dei template, l'anatomia della carta, lo schema del tavolo e Prepara il tavolo non si raggiungono più dal telefono: un avviso dice di usare un computer o un tablet.
 - **Schema del tavolo.** Un elemento con **Solo se…** si riscriveva nello schema a ogni salvataggio dell'editor quando la scelta corrente aveva la sua variante spenta.
 
 ## 1.19.0-beta.4
