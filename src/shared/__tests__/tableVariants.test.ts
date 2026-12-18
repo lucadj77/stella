@@ -344,4 +344,41 @@ deck Artigiani 300,24 name=artigiani where=giocatori<=4`
       'when not "Maestri"\n  deck Artigiani 300,24 name=artigiani where=giocatori<={players}'
     )
   })
+
+  it('does not duplicate a «Solo se…» element when its variant is off', () => {
+    const file = [
+      'players 2-4',
+      'variant "Mecenati"',
+      '',
+      'area common "Mostra"',
+      'card Tabellone/1 0,0',
+      'when "Mecenati"',
+      '  deck Mecenati/1?side=back 580,0 count=5 name=mecenati',
+      'supply Gettoni/1 510,110 "Fiorini"',
+      '',
+      'area player "Sala"',
+      'hand "Mano"',
+      'when "Mecenati"',
+      '  hand "Mecenate" from=@mecenati count=1'
+    ].join('\n')
+    // l'editor mostra anche gli elementi spenti, con il loro «Solo se…»
+    const edited = file
+      .split('\n')
+      .filter((l) => !/^(variant|when)/.test(l))
+      .map((l) => l.trim())
+      .join('\n')
+    const place = (l: string): string | undefined =>
+      /Mecenat/.test(l) ? 'when "Mecenati"' : undefined
+    for (const on of [true, false]) {
+      let t = file
+      for (let k = 0; k < 3; k++)
+        t = mergeEdited(t, { players: 2, picks: { Mecenati: on } }, edited, place)
+      expect(t).toBe(file)
+    }
+    // cambiato da spento: la riga si aggiorna al suo posto
+    const moved = edited.replace('580,0', '600,0')
+    const out = mergeEdited(file, { players: 2, picks: { Mecenati: false } }, moved, place)
+    expect(out.match(/deck Mecenati/g)).toHaveLength(1)
+    expect(out).toContain('when "Mecenati"\n  deck Mecenati/1?side=back 600,0')
+  })
 })

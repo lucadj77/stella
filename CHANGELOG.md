@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixes
+
+- **Table setup.** An element with **Only if…** was written again in the setup at every save of the editor when the current choice had its variant off.
+
+### Italiano
+
+#### Correzioni
+
+- **Schema del tavolo.** Un elemento con **Solo se…** si riscriveva nello schema a ogni salvataggio dell'editor quando la scelta corrente aveva la sua variante spenta.
+
 ## 1.19.0-beta.4
 
 ### English

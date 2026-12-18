@@ -477,6 +477,28 @@ export function mergeEdited(
       match.set(i, j)
       used.add(j)
     })
+  // una riga con «Solo se…» che nel file sta in un blocco spento per questa scelta (l'editor la
+  // mostra lo stesso) ritrova la sua riga: quella prende il posto della vecchia, che non resta doppia
+  const taken = new Set<number>()
+  const placed = new Set<number>()
+  const known = variantsOf(text)
+  if (place)
+    for (const pass of [key, loose])
+      next.forEach((l, i) => {
+        if (match.has(i) || placed.has(i) || !l.trim() || place(l) === undefined) return
+        const want = pass(l)
+        const j = read.findIndex(
+          (r, s) =>
+            r.kind === 'line' &&
+            !effSet.has(s) &&
+            !taken.has(s) &&
+            r.path.length > 0 &&
+            pass(computeLine(r.text, known, choice).text) === want
+        )
+        if (j < 0) return
+        taken.add(j)
+        placed.add(i)
+      })
   // le righe del file che non sono nel testo effettivo (altri casi, variant, when) restano,
   // agganciate all'ultima riga attiva che le precede e che c'è ancora
   const kept = new Set(match.values())
@@ -517,7 +539,7 @@ export function mergeEdited(
       if (kept.has(i)) anchor = i
       return
     }
-    if (l.kind === 'when' || l.kind === 'blank') return
+    if (l.kind === 'when' || l.kind === 'blank' || taken.has(i)) return
     const list = after.get(anchor) ?? []
     list.push(i)
     after.set(anchor, list)
