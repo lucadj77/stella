@@ -2037,9 +2037,17 @@ export const en = {
   'export.cloud.tableAddNote':
     'The exported objects are laid out in rows in the middle of the table, beside what is already there. The game must be hosted on this computer.',
   'export.cloud.tableUpdateNote':
-    'For a table already set up: the objects exported by Stella get the new images and stay where they are, decks in the same order and cards in hand included. Cards added to or removed from a set are taken from Saved Objects. Then save the game. The game must be hosted on this computer.',
+    'For a table already set up: every object exported by Stella takes everything from the new export (images, name, description, tags, snap points, size, scale and thickness) and stays where it is, decks in the same order and cards in hand included. New cards go in a pile beside the table; cards no longer in the project are listed and left on the table. Then save the game. The game must be hosted on this computer.',
   'export.cloud.added': 'Objects placed on the open table: {n}.',
-  'export.cloud.updated': 'Objects updated on the open table: {n}.',
+  'export.cloud.table.updated': 'Open table: {n} objects updated where they are.',
+  'export.cloud.table.recreated':
+    '{n} pieces changed type and were created again in the same place.',
+  'export.cloud.table.added': '{n} new cards or pieces are beside the table, on the right.',
+  'export.cloud.table.missing':
+    "No longer in the project, left on the table (remove them if you don't need them): {names}.",
+  'export.cloud.table.none': 'Open table: everything was already up to date.',
+  'export.cloud.table.save': 'Save the game in Tabletop Simulator to keep the changes.',
+  'export.cloud.newCards': '{project}: new cards',
   'export.cloud.tableFailed':
     'The open table could not be changed (is a game hosted in Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed': 'An old version could not be deleted from Steam Cloud: {error}',

@@ -730,7 +730,14 @@ async function exportJob(project: LoadedProject, job: ExportJob): Promise<number
       `Steam Cloud: ${r.cloud.uploaded} uploaded, ${r.cloud.reused} already online, ${r.cloud.deleted} old versions deleted`
     )
   if (r.cloud?.added !== undefined) print(`Open table: ${r.cloud.added} objects added`)
-  if (r.cloud?.updated !== undefined) print(`Open table: ${r.cloud.updated} objects updated`)
+  if (r.cloud?.table) {
+    const u = r.cloud.table
+    print(
+      `Open table: ${u.updated} updated, ${u.recreated} recreated, ${u.added} new (beside the table)`
+    )
+    if (u.missing.length)
+      print(`Not in the project any more (left on the table): ${u.missing.join(', ')}`)
+  }
   for (const w of r.warnings) print(`Warning: ${messageText(w)}`)
   return 0
 }

@@ -2076,9 +2076,17 @@ export const es: Record<MessageKey, string> = {
   'export.cloud.tableAddNote':
     'Los objetos exportados se colocan en filas en el centro de la mesa, junto a lo que ya hay. La partida debe estar alojada en este ordenador.',
   'export.cloud.tableUpdateNote':
-    'Para una mesa ya preparada: los objetos exportados por Stella toman las imágenes nuevas y se quedan donde están, con los mazos en el mismo orden y las cartas en la mano. Las cartas añadidas o quitadas de un set se toman de Saved Objects. Después guarda la partida. La partida debe estar alojada en este ordenador.',
+    'Para una mesa ya preparada: cada objeto exportado por Stella toma todo de la nueva exportación (imágenes, nombre, descripción, etiquetas, puntos de anclaje, medidas, escala y grosor) y se queda donde está, con los mazos en el mismo orden y las cartas en la mano. Las cartas nuevas van en un mazo junto a la mesa; las que el proyecto ya no tiene se enumeran y se quedan en la mesa. Luego guarda la partida. La partida debe estar alojada en este ordenador.',
   'export.cloud.added': 'Objetos colocados en la mesa abierta: {n}.',
-  'export.cloud.updated': 'Objetos actualizados en la mesa abierta: {n}.',
+  'export.cloud.table.updated': 'Mesa abierta: {n} objetos actualizados donde están.',
+  'export.cloud.table.recreated':
+    '{n} piezas cambiaron de tipo y se crearon de nuevo en el mismo sitio.',
+  'export.cloud.table.added': '{n} cartas o piezas nuevas están junto a la mesa, a la derecha.',
+  'export.cloud.table.missing':
+    'Ya no están en el proyecto, se quedan en la mesa (quítalas si no las necesitas): {names}.',
+  'export.cloud.table.none': 'Mesa abierta: todo estaba ya actualizado.',
+  'export.cloud.table.save': 'Guarda la partida en Tabletop Simulator para conservar los cambios.',
+  'export.cloud.newCards': '{project}: cartas nuevas',
   'export.cloud.tableFailed':
     'No se ha podido cambiar la mesa abierta (¿hay una partida alojada en Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed': 'No se pudo borrar una versión antigua de Steam Cloud: {error}',

@@ -27,7 +27,8 @@ import {
   type ImageOptions,
   type PdfOptions,
   type TtsOptions,
-  type CutOptions
+  type CutOptions,
+  type TableUpdateResult
 } from '../../../shared/export'
 import { cutInstructions, planCut, type CutTexts } from '../../../shared/cutPlan'
 import type { FontCheck } from '../render/fonts'
@@ -100,7 +101,25 @@ export function buildJob(
     ? { ...base, kind, options }
     : kind === 'pdf'
       ? { ...base, kind, options }
-      : { ...base, kind, options }
+      : {
+          ...base,
+          kind,
+          options,
+          ...(changed ? { partial: true } : {}),
+          ...(texts
+            ? { newCards: texts.tr('export.cloud.newCards', { project: base.project }) }
+            : {})
+        }
+}
+
+/** I riepiloghi del tavolo aperto di più lingue, insieme */
+function sumTable(a?: TableUpdateResult, b?: TableUpdateResult): TableUpdateResult {
+  return {
+    updated: (a?.updated ?? 0) + (b?.updated ?? 0),
+    recreated: (a?.recreated ?? 0) + (b?.recreated ?? 0),
+    added: (a?.added ?? 0) + (b?.added ?? 0),
+    missing: [...new Set([...(a?.missing ?? []), ...(b?.missing ?? [])])]
+  }
 }
 
 /** Esporta lingua per lingua, ognuna nella sua cartella, e aggiunge gli avvisi */
@@ -137,8 +156,8 @@ export async function runExport(
         ...(one.cloud.added !== undefined || r.cloud?.added !== undefined
           ? { added: (r.cloud?.added ?? 0) + (one.cloud.added ?? 0) }
           : {}),
-        ...(one.cloud.updated !== undefined || r.cloud?.updated !== undefined
-          ? { updated: (r.cloud?.updated ?? 0) + (one.cloud.updated ?? 0) }
+        ...(one.cloud.table || r.cloud?.table
+          ? { table: sumTable(r.cloud?.table, one.cloud.table) }
           : {})
       }
     if (one.cancelled) {

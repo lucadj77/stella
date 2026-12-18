@@ -394,7 +394,14 @@ export type ExportJob =
       /** Solo la pagina di prova del fronte-retro, con questi testi: le carte non servono */
       duplexTest?: DuplexTestText
     })
-  | (JobBase & { kind: 'tts'; options: TtsOptions })
+  | (JobBase & {
+      kind: 'tts'
+      options: TtsOptions
+      /** Solo una parte delle carte (le cambiate, o quelle scelte): sul tavolo nulla è «sparito» */
+      partial?: boolean
+      /** Nome del mazzetto delle carte nuove sul tavolo aperto, nella lingua dell'app */
+      newCards?: string
+    })
   | (JobBase & {
       kind: 'cut'
       options: CutOptions
@@ -403,6 +410,18 @@ export type ExportJob =
       /** Lingua dei numeri nei nomi dei file e nelle istruzioni: 18.29 o 18,29 */
       locale?: string
     })
+
+/** Che cosa è cambiato sul tavolo aperto di TTS2 con «Aggiorna gli oggetti di Stella» */
+export interface TableUpdateResult {
+  /** Carte e pezzi aggiornati, dove sono */
+  updated: number
+  /** Pezzi che hanno cambiato tipo, ricreati nella stessa posizione */
+  recreated: number
+  /** Carte e pezzi nuovi, messi accanto al tavolo */
+  added: number
+  /** Nomi delle carte e dei pezzi che il progetto non ha più: restano sul tavolo */
+  missing: string[]
+}
 
 /** Contesto del disegno: immagini e stili del progetto aperto */
 export interface ExportContext {
@@ -427,7 +446,14 @@ export interface ExportResult {
    * Caricamento su Steam Cloud: file caricati, già online e versioni vecchie cancellate; added e
    * updated sono gli oggetti messi o aggiornati sul tavolo aperto
    */
-  cloud?: { uploaded: number; reused: number; deleted: number; added?: number; updated?: number }
+  cloud?: {
+    uploaded: number
+    reused: number
+    deleted: number
+    added?: number
+    /** «Aggiorna gli oggetti di Stella» sul tavolo aperto */
+    table?: TableUpdateResult
+  }
 }
 
 /** Cosa fare del tavolo aperto in Tabletop Simulator dopo il caricamento su Steam Cloud */

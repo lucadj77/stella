@@ -2100,9 +2100,18 @@ export const fr: Record<MessageKey, string> = {
   'export.cloud.tableAddNote':
     'Les objets exportés sont disposés en rangées au milieu de la table, à côté de ce qui s’y trouve déjà. La partie doit être hébergée sur cet ordinateur.',
   'export.cloud.tableUpdateNote':
-    'Pour une table déjà prête : les objets exportés par Stella prennent les nouvelles images et restent à leur place, avec les paquets dans le même ordre et les cartes en main. Les cartes ajoutées ou retirées d’un set se prennent dans Saved Objects. Ensuite, sauvegarde la partie. La partie doit être hébergée sur cet ordinateur.',
+    'Pour une table déjà préparée : chaque objet exporté par Stella reprend tout de la nouvelle exportation (images, nom, description, tags, points d’accroche, mesures, échelle et épaisseur) et reste où il est, avec les paquets dans le même ordre et les cartes en main. Les nouvelles cartes vont dans un paquet à côté de la table ; celles que le projet n’a plus sont listées et restent sur la table. Puis sauvegarde la partie. La partie doit être hébergée sur cet ordinateur.',
   'export.cloud.added': 'Objets posés sur la table ouverte : {n}.',
-  'export.cloud.updated': 'Objets mis à jour sur la table ouverte : {n}.',
+  'export.cloud.table.updated': 'Table ouverte : {n} objets mis à jour à leur place.',
+  'export.cloud.table.recreated':
+    '{n} pièces ont changé de type et ont été recréées au même endroit.',
+  'export.cloud.table.added': '{n} cartes ou pièces nouvelles sont à côté de la table, à droite.',
+  'export.cloud.table.missing':
+    'Plus dans le projet, laissées sur la table (retire-les si elles ne servent plus) : {names}.',
+  'export.cloud.table.none': 'Table ouverte : tout était déjà à jour.',
+  'export.cloud.table.save':
+    'Sauvegarde la partie dans Tabletop Simulator pour garder les modifications.',
+  'export.cloud.newCards': '{project} : nouvelles cartes',
   'export.cloud.tableFailed':
     'Impossible de modifier la table ouverte (une partie est-elle hébergée dans Tabletop Simulator ?) : {error}',
   'export.cloud.deleteFailed':

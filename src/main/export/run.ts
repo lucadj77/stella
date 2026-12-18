@@ -29,6 +29,7 @@ import {
   type TtsDeckCard,
   type TtsOptions,
   type TtsTableMode,
+  type TableUpdateResult,
   type TtsPiece,
   isTokenLike,
   type TtsPieceKind,
@@ -115,6 +116,11 @@ export interface TtsCloudEnv {
     replace: boolean
     /** Il tavolo aperto dopo il caricamento */
     table: TtsTableMode
+    /** I set esportati e se solo in parte: per dire quali pezzi del tavolo non ci sono più */
+    sets: string[]
+    partial: boolean
+    /** Nome del mazzetto delle carte nuove */
+    newCards: string
     onTotal(n: number): void
     onStep(): void
   }): Promise<{
@@ -122,7 +128,7 @@ export interface TtsCloudEnv {
     reused: number
     deleted: number
     added?: number
-    updated?: number
+    table?: TableUpdateResult
     warnings: Message[]
   }>
 }
@@ -158,7 +164,7 @@ export async function runExport(job: ExportJob, env: RunEnv): Promise<ExportResu
     else if (job.kind === 'pdf') await exportPdf(ctx, job.options, sets, job.project)
     else if (job.kind === 'cut')
       await exportCut(ctx, job.options, sets, job.project, job.instructions, job.locale)
-    else await exportTts(ctx, job.options, sets, job.project)
+    else await exportTts(ctx, job.options, sets, job.project, job)
   } catch (e) {
     if (!(e instanceof Cancelled)) throw e
     result.cancelled = true
@@ -424,7 +430,8 @@ async function exportTts(
   ctx: Ctx,
   o: TtsOptions,
   sets: ExportSet[],
-  project: string
+  project: string,
+  job: { partial?: boolean; newCards?: string }
 ): Promise<void> {
   const cloud = o.cloud ? ctx.env.ttsCloud : undefined
   // prima di disegnare: se il gioco non risponde, niente esportazione a metà
@@ -437,6 +444,9 @@ async function exportTts(
     jsonFiles: ctx.ttsJson,
     replace: o.cloudReplace !== false,
     table: o.cloudTable ?? 'saved',
+    sets: sets.map((s) => s.name),
+    partial: !!job.partial,
+    newCards: job.newCards || `${project || 'Stella'} +`,
     onTotal: (n) => {
       ctx.progress.total += n
       ctx.env.onProgress({ ...ctx.progress })
@@ -448,7 +458,7 @@ async function exportTts(
     reused: r.reused,
     deleted: r.deleted,
     ...(r.added !== undefined ? { added: r.added } : {}),
-    ...(r.updated !== undefined ? { updated: r.updated } : {})
+    ...(r.table ? { table: r.table } : {})
   }
   ctx.result.warnings.push(...r.warnings)
 }

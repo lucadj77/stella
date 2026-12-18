@@ -2106,9 +2106,18 @@ export const de: Record<MessageKey, string> = {
   'export.cloud.tableAddNote':
     'Die exportierten Objekte kommen in Reihen in die Tischmitte, neben das, was schon dort liegt. Das Spiel muss auf diesem Computer gehostet sein.',
   'export.cloud.tableUpdateNote':
-    'Für einen schon vorbereiteten Tisch: Die von Stella exportierten Objekte bekommen die neuen Bilder und bleiben, wo sie sind, mit Stapeln in derselben Reihenfolge und Karten auf der Hand. Karten, die einem Set hinzugefügt oder entfernt wurden, holst du aus Saved Objects. Speichere danach das Spiel. Das Spiel muss auf diesem Computer gehostet sein.',
+    'Für einen bereits aufgebauten Tisch: Jedes von Stella exportierte Objekt übernimmt alles aus dem neuen Export (Bilder, Name, Beschreibung, Tags, Snap-Punkte, Maße, Skalierung und Dicke) und bleibt, wo es ist, Stapel in derselben Reihenfolge und Karten auf der Hand eingeschlossen. Neue Karten kommen als Stapel neben den Tisch; Karten, die das Projekt nicht mehr hat, werden aufgelistet und bleiben auf dem Tisch. Danach das Spiel speichern. Das Spiel muss auf diesem Computer gehostet werden.',
   'export.cloud.added': 'Objekte auf den offenen Tisch gelegt: {n}.',
-  'export.cloud.updated': 'Objekte auf dem offenen Tisch aktualisiert: {n}.',
+  'export.cloud.table.updated': 'Offener Tisch: {n} Objekte an ihrem Platz aktualisiert.',
+  'export.cloud.table.recreated':
+    '{n} Teile haben den Typ gewechselt und wurden an derselben Stelle neu erstellt.',
+  'export.cloud.table.added': '{n} neue Karten oder Teile liegen rechts neben dem Tisch.',
+  'export.cloud.table.missing':
+    'Nicht mehr im Projekt, auf dem Tisch gelassen (entferne sie, wenn du sie nicht brauchst): {names}.',
+  'export.cloud.table.none': 'Offener Tisch: Alles war schon aktuell.',
+  'export.cloud.table.save':
+    'Speichere das Spiel in Tabletop Simulator, um die Änderungen zu behalten.',
+  'export.cloud.newCards': '{project}: neue Karten',
   'export.cloud.tableFailed':
     'Der offene Tisch konnte nicht geändert werden (ist in Tabletop Simulator ein Spiel gehostet?): {error}',
   'export.cloud.deleteFailed':

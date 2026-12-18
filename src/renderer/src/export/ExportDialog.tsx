@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import TableUpdateSummary from './TableUpdateSummary'
 import NumInput from '../components/NumInput'
 import type { LoadedProject } from '../../../shared/project'
 import { NET_TAB_MAX, netGrid, netTabDepth } from '../../../shared/exportPlan'
@@ -1640,13 +1641,19 @@ function ExportDialogFull({
                 ? t('export.cancelled', { n: result.files })
                 : t('export.done', { n: result.files })}
             </p>
-            {result.cloud && <p>{t('export.cloud.result', result.cloud)}</p>}
+            {result.cloud && (
+              <p>
+                {t('export.cloud.result', {
+                  uploaded: result.cloud.uploaded,
+                  reused: result.cloud.reused,
+                  deleted: result.cloud.deleted
+                })}
+              </p>
+            )}
             {result.cloud?.added !== undefined && (
               <p>{t('export.cloud.added', { n: result.cloud.added })}</p>
             )}
-            {result.cloud?.updated !== undefined && (
-              <p>{t('export.cloud.updated', { n: result.cloud.updated })}</p>
-            )}
+            {result.cloud?.table && <TableUpdateSummary table={result.cloud.table} />}
             {result.warnings.map((w, i) => (
               <p key={i} className="field-error">
                 {t(w)}

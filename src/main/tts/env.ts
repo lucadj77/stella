@@ -60,7 +60,12 @@ export function ttsCloudEnv(home: string, projectFolder: string): TtsCloudEnv {
         try {
           const client = await TtsClient.open(home)
           if (o.table === 'add') out.added = await addToTable(client, tableFiles(o.jsonFiles))
-          else out.updated = await updateTable(client, r.urlMap)
+          else
+            out.table = await updateTable(client, tableFiles(o.jsonFiles), {
+              newDeckName: o.newCards,
+              sets: o.sets,
+              partial: o.partial
+            })
         } catch (e) {
           warnings.push(tableErrorMessage(e, home))
         }
