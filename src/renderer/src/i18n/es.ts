@@ -2975,6 +2975,11 @@ export const es: Record<MessageKey, string> = {
   'web.restoreConfirm.ok': 'Restaurar',
   'web.pdfHint':
     'En la versión web las páginas van a la ventana de impresión del navegador: elige «Guardar como PDF», márgenes «Ninguno» y activa «Gráficos de fondo». Una ventana por cada PDF.',
+  'phone.notHere':
+    'Esta parte se prepara en tableta u ordenador: en el teléfono Stella sirve para ver el proyecto, cambiar los datos y jugar.',
+  'phone.templateEditor':
+    'El editor de plantillas se usa en tableta u ordenador: en el teléfono Stella sirve para ver el proyecto, cambiar los datos y jugar.',
+  'phone.back': 'Volver a los componentes',
   'about.close': 'Cerrar',
   'app.aiTools': 'Herramientas de IA…',
   'tip.aiTools': 'Permite que un agente de IA (Claude Code, Codex…) trabaje en proyectos de Stella',

@@ -51,6 +51,8 @@ import type { DocExportKind } from './DocumentExportDialog'
 import { printHtml } from '../export/printHtml'
 import DesktopOnlyDialog from '../export/DesktopOnlyDialog'
 import InsertCardDialog from './InsertCardDialog'
+import PhoneOnlyDialog from './PhoneOnlyDialog'
+import { useWidthClass } from '../shell/useWidthClass'
 import TableDialog, { type TableValue } from './TableDialog'
 import type { Setup } from '../../../shared/model/setup'
 import MarkupTextarea, { type TextMark } from './MarkupTextarea'
@@ -196,6 +198,7 @@ export default function DocumentView({
   const variables = useContext(VariablesContext)
   const [draftName, setDraftName] = useState(name)
   const [inserting, setInserting] = useState(false)
+  const narrow = useWidthClass() === 'narrow'
   /** Anatomia aperta: nuova, o quella del testo tra from e to */
   const [anatomyEdit, setAnatomyEdit] = useState<{
     value?: Anatomy
@@ -1455,7 +1458,13 @@ export default function DocumentView({
             }}
           />
         )}
-        {setupEdit && (
+        {setupEdit && narrow && (
+          <PhoneOnlyDialog title={t('documents.setup')} onClose={() => setSetupEdit(null)} />
+        )}
+        {anatomyEdit && narrow && (
+          <PhoneOnlyDialog title={t('documents.anatomy')} onClose={() => setAnatomyEdit(null)} />
+        )}
+        {setupEdit && !narrow && (
           <Suspense fallback={null}>
             <SetupDialog
               initial={setupEdit.value}
@@ -1484,7 +1493,7 @@ export default function DocumentView({
             />
           </Suspense>
         )}
-        {anatomyEdit && (
+        {anatomyEdit && !narrow && (
           <InsertCardDialog
             anatomy
             initial={anatomyEdit.value}

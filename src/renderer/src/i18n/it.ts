@@ -2962,6 +2962,11 @@ export const it: Record<MessageKey, string> = {
   'web.restoreConfirm.ok': 'Ripristina',
   'web.pdfHint':
     'Nella versione web le pagine vanno alla finestra di stampa del browser: scegli "Salva come PDF", margini "Nessuno" e attiva "Grafica di sfondo". Una finestra per ogni PDF.',
+  'phone.notHere':
+    'Questa parte si prepara su tablet o computer: sul telefono Stella serve per guardare il progetto, cambiare i dati e giocare.',
+  'phone.templateEditor':
+    "L'editor dei template si usa su tablet o computer: sul telefono Stella serve per guardare il progetto, cambiare i dati e giocare.",
+  'phone.back': 'Torna ai componenti',
   'about.close': 'Chiudi',
   'app.aiTools': 'Strumenti IA…',
   'tip.aiTools': 'Fai lavorare un agente IA (Claude Code, Codex…) sui progetti Stella',

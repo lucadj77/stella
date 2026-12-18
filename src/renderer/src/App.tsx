@@ -5119,7 +5119,23 @@ function App(): React.JSX.Element {
                                         }
                                       />
                                       <div className="component-body">
-                                        {editing ? (
+                                        {editing && widthNow === 'narrow' ? (
+                                          <div className="phone-only-notice">
+                                            <p>{t('phone.templateEditor')}</p>
+                                            <button
+                                              onClick={() =>
+                                                componentSet
+                                                  ? setSelected({
+                                                      kind: 'set',
+                                                      index: project.sets.indexOf(componentSet)
+                                                    })
+                                                  : setArea('components')
+                                              }
+                                            >
+                                              {t('phone.back')}
+                                            </button>
+                                          </div>
+                                        ) : editing ? (
                                           <TemplateEditor
                                             key={`${editing.name}:${editorRev}`}
                                             template={editing}

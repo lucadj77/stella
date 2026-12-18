@@ -2918,6 +2918,11 @@ export const en = {
   'web.restoreConfirm.ok': 'Restore',
   'web.pdfHint':
     'In the web version the pages go to the browser print window: choose "Save as PDF", margins "None" and turn on "Background graphics". One window for each PDF.',
+  'phone.notHere':
+    'This is prepared on a tablet or computer: on a phone Stella is for looking at the project, changing the data and playing.',
+  'phone.templateEditor':
+    'The template editor is used on a tablet or computer: on a phone Stella is for looking at the project, changing the data and playing.',
+  'phone.back': 'Back to the components',
   'about.close': 'Close',
   'app.aiTools': 'AI tools…',
   'tip.aiTools': 'Let an AI agent (Claude Code, Codex…) work on Stella projects',

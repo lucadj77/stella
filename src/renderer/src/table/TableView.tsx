@@ -1,3 +1,4 @@
+import { MEDIUM_FROM } from '../shell/useWidthClass'
 import { questionnaireUrl } from '../../../shared/feedbackLink'
 import { OverflowCheckContext, useBindContext } from '../render/assets'
 import { useCurrentVideos, useScreenVideos } from '../videoScreen'
@@ -5117,6 +5118,8 @@ export default function TableView({
   }, [editing, editSel, layout, sets, templates])
   const openEditor = (): void => {
     if (guest) return
+    // sul telefono Prepara il tavolo non c'è: si prepara su tablet o computer
+    if (window.innerWidth < MEDIUM_FROM) return
     if (!source) return
     const schema: TableSchema =
       source.kind === 'table'

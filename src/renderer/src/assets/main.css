@@ -10438,7 +10438,23 @@ button.wide {
     max-height: none;
     overflow: visible;
   }
+  /* tabelle dell'Aiuto: il codice sopra, la spiegazione sotto, invece di due colonne strette */
+  .help-table,
+  .help-table tbody,
+  .help-table tr,
+  .help-table td {
+    display: block;
+    width: auto;
+  }
+  .help-table tr {
+    border-top: 1px solid var(--border);
+    padding: 6px 0;
+  }
+  .help-table td,
   .help-table td:first-child {
+    width: auto;
+    border-top: 0;
+    padding: 2px 0;
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -16605,12 +16621,26 @@ button.home-next-item {
     max-width: 100vw !important;
     min-width: 0;
     min-height: 100dvh;
+    /* scorre la finestra, non la pagina sotto (Safari su iPhone passava il dito alla pagina) */
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     border-radius: 0;
     border: 0;
     box-sizing: border-box;
   }
   .confirm-backdrop > .dialog {
     max-width: 100%;
+  }
+  .dialog-backdrop {
+    overscroll-behavior: contain;
+  }
+  /* con una finestra aperta la pagina sotto resta ferma */
+  html:has(.dialog-backdrop),
+  body:has(.dialog-backdrop),
+  body:has(.dialog-backdrop) .workspace {
+    overflow: hidden;
   }
 }
 
@@ -16636,6 +16666,17 @@ button.home-next-item {
   width: 44px;
   height: 44px;
   font-size: 22px;
+}
+
+/* sul telefono l'editor dei template non c'è: niente scheda Template, un avviso se ci si arriva */
+.app[data-width='narrow'] .component-tabs {
+  display: none;
+}
+.phone-only-notice {
+  max-width: 420px;
+  margin: 32px auto;
+  padding: 0 16px;
+  line-height: 1.5;
 }
 
 /* sul telefono il nome del progetto si accorcia per lasciare posto ai tasti */
