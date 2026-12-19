@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixes
+
+- **Android phones.** Screens leave some room at the bottom, so the last lines (the card preview, for example) are no longer covered. In documents the page commands stay on one line that scrolls, and while the keyboard is open the bars hide, so the text being written is no longer squeezed into a narrow strip.
+
+### Italiano
+
+#### Correzioni
+
+- **Telefoni Android.** Le schermate lasciano un po' di spazio in basso, così le ultime righe (per esempio l'anteprima della carta) non restano coperte. Nei documenti i comandi della pagina stanno su una riga che scorre e, con la tastiera aperta, le barre si nascondono: il testo che si scrive non resta più in una finestrella stretta.
+
 ## 1.19.0-beta.6
 
 ### English

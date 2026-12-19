@@ -16668,6 +16668,38 @@ button.home-next-item {
   font-size: 22px;
 }
 
+/* telefono: la scheda della carta scorre fin sotto la barra delle aree, che le sta sopra; senza
+   questo spazio le ultime righe (i campi in fondo) restavano coperte */
+.app[data-width='narrow'] .card-sheet {
+  padding-bottom: calc(58px + 24px + env(safe-area-inset-bottom, 0px));
+}
+.app[data-width='narrow'] .workspace {
+  padding-bottom: calc(58px + 16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* telefono, documenti: i comandi della pagina in una riga che scorre di lato invece di tre righe */
+@media (max-width: 699px) {
+  .page-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .page-toolbar > * {
+    flex: none;
+  }
+}
+
+/* telefono con la tastiera aperta: si tolgono barra in alto, barra delle aree, intestazione e
+   proprietà del documento, così la pagina che si scrive resta grande */
+html.keyboard-open .app[data-width='narrow'] .toolbar,
+html.keyboard-open .app[data-width='narrow'] .document-head,
+html.keyboard-open .app[data-width='narrow'] .document-properties {
+  display: none;
+}
+html.keyboard-open .app[data-width='narrow'] .workspace {
+  padding-bottom: 0;
+}
+
 /* sul telefono l'editor dei template non c'è: niente scheda Template, un avviso se ci si arriva */
 .app[data-width='narrow'] .component-tabs {
   display: none;

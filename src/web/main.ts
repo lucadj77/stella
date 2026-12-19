@@ -52,7 +52,12 @@ function keepFocusedFieldVisible(): void {
     const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
     // sotto i 80 px è la barra del browser che cambia, non la tastiera
     root.style.setProperty('--kb', kb > 80 ? `${kb}px` : '0px')
-    root.classList.toggle('keyboard-open', kb > 80)
+    // Chrome su Android può restringere tutta la pagina invece di coprirla con la tastiera: allora
+    // kb resta 0, ma con un campo attivo la finestra è molto più bassa dello schermo
+    const shrunk =
+      isField(document.activeElement) &&
+      vv.height < Math.min(screen.height, screen.width * 3) * 0.62
+    root.classList.toggle('keyboard-open', kb > 80 || shrunk)
     reveal()
   }
   vv.addEventListener('resize', update)
