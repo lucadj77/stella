@@ -11,6 +11,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Update the whole open table.** **Open table › Update Stella's objects** (Tabletop Simulator 2) no longer changes only the images: every card and piece exported by Stella also takes its name, description, tags, snap points, size, scale and thickness, and stays where it is, decks in the same order and cards in hand included. New cards go in a pile beside the table; cards no longer in the project are listed and left on the table; a piece that changed type is created again in the same place. A summary after the export says what changed.
+- **Anatomy: click the part to explain.** In the anatomy window a click on an element of the card adds its label, as ticking its layer does; the element under the mouse is outlined. Ticking in the list still works.
 
 #### Fixes
 
@@ -23,6 +24,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Novità
 
 - **Aggiornare tutto il tavolo aperto.** **Tavolo aperto › Aggiorna gli oggetti di Stella** (Tabletop Simulator 2) non cambia più solo le immagini: ogni carta e pezzo esportato da Stella prende anche nome, descrizione, tag, snap point, misure, scala e spessore, e resta dov'è, con i mazzi nello stesso ordine e le carte in mano. Le carte nuove vanno in un mazzetto accanto al tavolo; quelle che il progetto non ha più si elencano e restano sul tavolo; un pezzo che ha cambiato tipo si ricrea nello stesso posto. Dopo l'esportazione un riepilogo dice cosa è cambiato.
+- **Anatomia: clic sulla parte da spiegare.** Nella finestra dell'anatomia un clic su un elemento della carta ne aggiunge l'etichetta, come la spunta del suo livello; l'elemento sotto il mouse si vede contornato. La spunta nell'elenco resta.
 
 #### Correzioni
 

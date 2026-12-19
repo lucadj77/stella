@@ -17590,3 +17590,13 @@ button.home-next-item {
   min-height: 2.8em;
   font-size: 13px;
 }
+
+/* Anatomia: un clic su un elemento della carta ne aggiunge l'etichetta */
+.anatomy-pick {
+  cursor: pointer;
+}
+.anatomy-pick-hover {
+  stroke: var(--accent);
+  stroke-width: 0.5;
+  stroke-dasharray: 1.5 1;
+}

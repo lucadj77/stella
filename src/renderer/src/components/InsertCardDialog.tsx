@@ -16,6 +16,7 @@ import {
   anatomyCardSource,
   calloutFace,
   gridContent,
+  layerBounds,
   type Anatomy,
   type CardRef
 } from '../../../shared/model/document'
@@ -335,6 +336,29 @@ export default function InsertCardDialog({
         layers: layerNames(face === 'front' ? template.front : template.back)
       }))
     : []
+  /** L'elemento più piccolo della faccia che contiene il punto (mm): nome, casella e riquadro */
+  const layerAtPoint = (
+    face: Side,
+    x: number,
+    y: number
+  ): { name: string; cell: number; b: { x: number; y: number; w: number; h: number } } | null => {
+    if (!template) return null
+    const list = face === 'front' ? template.front : template.back
+    let best: {
+      name: string
+      cell: number
+      b: { x: number; y: number; w: number; h: number }
+    } | null = null
+    for (const l of layerNames(list)) {
+      for (let cell = 1; cell <= Math.max(1, l.cells); cell++) {
+        const b = layerBounds(list, l.name, cell)
+        if (!b || b.w <= 0 || b.h <= 0) continue
+        if (x < b.x || y < b.y || x > b.x + b.w || y > b.y + b.h) continue
+        if (!best || b.w * b.h < best.b.w * best.b.h) best = { name: l.name, cell, b }
+      }
+    }
+    return best
+  }
   const text = !ref
     ? ''
     : pick !== undefined
@@ -423,6 +447,13 @@ export default function InsertCardDialog({
           unit={unit}
           maxWidth={pageWidth * (preview.width ?? (preview.wrap ? WRAP_WIDTH : 1))}
           font={pageFont * (preview.font ?? 1)}
+          layerAt={(face, x, y) => layerAtPoint(face, x, y)?.b ?? null}
+          onPickLayer={(face, x, y) => {
+            const hit = layerAtPoint(face, x, y)
+            if (!hit) return
+            const key = labelKey(face, hit.name, hit.cell)
+            if (!labels.has(key)) setLabels(new Map(labels).set(key, hit.name))
+          }}
           onMovePoint={(index, at) => {
             const key = keyOf(index)
             if (!key) return

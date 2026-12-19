@@ -2518,6 +2518,8 @@ export const de: Record<MessageKey, string> = {
   'documents.editAnatomy': 'Anatomie bearbeiten',
   'documents.anatomyHint':
     'Hake die Teile der Komponente an, die erklärt werden sollen, und schreibe ihre Beschriftungen. Die Beschriftungen stehen auf der Seite, die dem jeweiligen Teil am nächsten ist. Ziehe einen Punkt in der Zeichnung, um zu verschieben, wo seine Linie endet (Doppelklick setzt ihn zurück); ziehe eine Beschriftung nach oben oder unten, um ihre Höhe zu wählen (entferne `label` aus dem Code, um sie wieder automatisch zu machen); doppelklicke auf eine Beschriftung, um ihren Text zu ändern. Du kannst auch den Code unten bearbeiten.',
+  'documents.anatomy.pickLayer':
+    'Klicke auf ein Element der Karte, um seine Beschriftung hinzuzufügen',
   'documents.anatomy.dragPoint':
     'Ziehen, um den Punkt zu verschieben; Doppelklick setzt ihn zurück',
   'documents.anatomy.editLabel':

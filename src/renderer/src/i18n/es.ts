@@ -2483,6 +2483,7 @@ export const es: Record<MessageKey, string> = {
   'documents.editAnatomy': 'Editar anatomía',
   'documents.anatomyHint':
     'Marca las partes del componente que quieres explicar y escribe sus etiquetas. Las etiquetas van en el lado más cercano a cada parte. Arrastra un punto del dibujo para mover dónde termina su línea (doble clic lo devuelve a su sitio); arrastra una etiqueta hacia arriba o abajo para elegir su altura (quita `label` del código para que vuelva a ser automática); haz doble clic en una etiqueta para cambiar su texto. También puedes editar el código de abajo.',
+  'documents.anatomy.pickLayer': 'Haz clic en un elemento de la carta para añadir su etiqueta',
   'documents.anatomy.dragPoint': 'Arrastra para mover el punto; doble clic lo devuelve a su sitio',
   'documents.anatomy.editLabel':
     'Arrastra hacia arriba o abajo para mover la etiqueta; doble clic para cambiar el texto',

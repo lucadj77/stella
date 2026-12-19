@@ -1293,7 +1293,7 @@ Nel testo è `wrap=left` o `wrap=right` dopo il `?` di un'immagine o di un compo
 
 ### 12.4 Anatomia di un componente
 
-**Anatomia** disegna un componente con le etichette che ne spiegano le parti, collegate da una linea ai livelli del template. La finestra ha due colonne: a sinistra si sceglie il componente come in **Inserisci componente**, a destra si vede l'anatomia come uscirà nel documento e sotto si spuntano i livelli da spiegare e si scrive l'etichetta di ciascuno.
+**Anatomia** disegna un componente con le etichette che ne spiegano le parti, collegate da una linea ai livelli del template. La finestra ha due colonne: a sinistra si sceglie il componente come in **Inserisci componente**, a destra si vede l'anatomia come uscirà nel documento e sotto si spuntano i livelli da spiegare e si scrive l'etichetta di ciascuno. Si può anche fare clic sull'elemento da spiegare direttamente sul disegno: l'elemento sotto il mouse si vede contornato e il clic aggiunge la sua etichetta, come la spunta. Fra elementi sovrapposti vale il più piccolo; dentro una griglia, quello della casella cliccata.
 
 Sopra le etichette una piccola barra mette grassetto, corsivo, sottolineato, barrato o uno stile del progetto sul testo selezionato dell'etichetta in cui si sta scrivendo. Ogni etichetta va dal lato del componente più vicino al suo livello; componente ed etichette si riducono per stare nella pagina. Con il cursore dentro un'anatomia, lo stesso tasto la apre per modificarla. Nel testo l'anatomia è un blocco come questo, che si può anche scrivere a mano:
 

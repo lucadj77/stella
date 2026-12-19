@@ -1293,7 +1293,7 @@ In the text it is `wrap=left` or `wrap=right` after the `?` of an image or a com
 
 ### 12.4 Anatomy of a component
 
-**Anatomy** draws a component with labels that explain its parts, joined by a line to the layers of the template. The window has two columns: on the left you choose the component as in **Insert component**, on the right you see the anatomy as it will look in the document, and below it you tick the layers to explain and write a label for each.
+**Anatomy** draws a component with labels that explain its parts, joined by a line to the layers of the template. The window has two columns: on the left you choose the component as in **Insert component**, on the right you see the anatomy as it will look in the document, and below it you tick the layers to explain and write a label for each. You can also click the element to explain right on the drawing: the element under the mouse is outlined and the click adds its label, as ticking does. Among overlapping elements the smallest wins; inside a grid, the one in the space you clicked.
 
 Above the labels a small bar applies bold, italic, underline, strikethrough or a project style to the selected text of the label you are writing in. Each label goes on the side of the component nearest to its layer; component and labels shrink to fit the page. With the cursor inside an anatomy, the same button opens it for editing. In the text the anatomy is a block like this, which you can also write by hand:
 

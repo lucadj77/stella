@@ -2433,6 +2433,7 @@ export const en = {
   'documents.editAnatomy': 'Edit anatomy',
   'documents.anatomyHint':
     'Tick the parts of the component to explain and write their labels. Labels go on the side nearest to each part. Drag a point on the drawing to move where its line ends (double-click puts it back); drag a label up or down to choose its height (remove `label` from the code to make it automatic again); double-click a label to change its text. You can also edit the code below.',
+  'documents.anatomy.pickLayer': 'Click an element of the card to add its label',
   'documents.anatomy.dragPoint': 'Drag to move the point; double-click puts it back',
   'documents.anatomy.editLabel':
     'Drag up or down to move the label; double-click to change the text',

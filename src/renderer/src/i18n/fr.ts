@@ -2510,6 +2510,7 @@ export const fr: Record<MessageKey, string> = {
   'documents.editAnatomy': 'Modifier l’anatomie',
   'documents.anatomyHint':
     'Cochez les parties du composant à expliquer et écrivez leurs étiquettes. Les étiquettes se placent du côté le plus proche de chaque partie. Faites glisser un point sur le dessin pour déplacer l’extrémité de son trait (un double-clic le remet en place) ; faites glisser une étiquette vers le haut ou le bas pour choisir sa hauteur (retirez `label` du code pour la remettre en automatique) ; double-cliquez sur une étiquette pour changer son texte. Vous pouvez aussi modifier le code ci-dessous.',
+  'documents.anatomy.pickLayer': 'Cliquez sur un élément de la carte pour ajouter son étiquette',
   'documents.anatomy.dragPoint':
     'Glisser pour déplacer le point ; un double-clic le remet en place',
   'documents.anatomy.editLabel':
