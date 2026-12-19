@@ -279,4 +279,34 @@ describe('file e mani sulle caselle, più griglie', () => {
     expect(one.x + one.w / 2).toBeCloseTo(12.5)
     expect(one.y + one.h / 2).toBeCloseTo(87.5)
   })
+
+  it('salta le caselle nascoste dalle regole delle caselle', () => {
+    const hollow = [
+      normalizeTemplate({
+        name: 'plancia',
+        width: 100,
+        height: 100,
+        front: [
+          {
+            ...grid('percorso', 0, 1, 4, 25),
+            cellRules: [{ when: '{cell.column} = 2', hidden: true }]
+          }
+        ]
+      } as RawTemplate),
+      templates[1]
+    ]
+    const v = setupView(
+      setup('card Plance/1 0,0 name=p\nrow Carte/1-2 on=@p cell=1,1'),
+      sets,
+      hollow,
+      1000,
+      3
+    )
+    const it = (v.items ?? [])[1]
+    if (it?.kind !== 'row') throw new Error('no row')
+    expect(spreadCards(it, sets, hollow).cards.map((c) => [c.cx, c.cy])).toEqual([
+      [12.5, 12.5],
+      [62.5, 12.5]
+    ])
+  })
 })
