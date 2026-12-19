@@ -195,6 +195,18 @@ export default function InsertCardDialog({
         ]) ?? []
       )
   )
+  /** Il cursore nel campo di un'etichetta appena aggiunta (clic sulla carta o spunta) */
+  const focusLabel = (key: string): void => {
+    // dopo che il campo è comparso
+    setTimeout(() => {
+      const box = document.querySelector(`[data-label-key="${CSS.escape(key)}"]`)
+      const el = box?.querySelector('textarea')
+      if (!el) return
+      el.scrollIntoView({ block: 'nearest' })
+      el.focus()
+      el.select()
+    }, 0)
+  }
   /** Punti spostati delle etichette (at), per labelKey */
   const [points, setPoints] = useState<Map<string, { x: number; y: number }>>(
     () =>
@@ -453,6 +465,7 @@ export default function InsertCardDialog({
             if (!hit) return
             const key = labelKey(face, hit.name, hit.cell)
             if (!labels.has(key)) setLabels(new Map(labels).set(key, hit.name))
+            focusLabel(key)
           }}
           onMovePoint={(index, at) => {
             const key = keyOf(index)
@@ -676,15 +689,17 @@ export default function InsertCardDialog({
             const k = labelKey(face, l.name)
             const own = labelsOf(labels, face, l.name)
             const field = (key: string): React.JSX.Element => (
-              <FormattedField
-                singleLine
-                value={labels.get(key) ?? ''}
-                placeholder={t('documents.anatomyLabel')}
-                onFocus={(el) => {
-                  labelField.current = el
-                }}
-                onChange={(v) => setLabels(new Map(labels).set(key, v))}
-              />
+              <span data-label-key={key} className="anatomy-label-field">
+                <FormattedField
+                  singleLine
+                  value={labels.get(key) ?? ''}
+                  placeholder={t('documents.anatomyLabel')}
+                  onFocus={(el) => {
+                    labelField.current = el
+                  }}
+                  onChange={(v) => setLabels(new Map(labels).set(key, v))}
+                />
+              </span>
             )
             /** Sposta l'etichetta su un'altra casella, al suo posto nell'ordine */
             const moveTo = (key: string, cell: number): void => {
@@ -703,6 +718,7 @@ export default function InsertCardDialog({
                       if (e.target.checked) next.set(k, l.name)
                       else own.forEach((o) => next.delete(o.key))
                       setLabels(next)
+                      if (e.target.checked) focusLabel(k)
                     }}
                   />
                   {l.name}

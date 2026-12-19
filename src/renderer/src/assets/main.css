@@ -17600,3 +17600,6 @@ button.home-next-item {
   stroke-width: 0.5;
   stroke-dasharray: 1.5 1;
 }
+.anatomy-label-field {
+  display: contents;
+}
