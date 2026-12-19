@@ -2112,6 +2112,8 @@ export const fr: Record<MessageKey, string> = {
   'export.cloud.table.save':
     'Sauvegarde la partie dans Tabletop Simulator pour garder les modifications.',
   'export.cloud.newCards': '{project} : nouvelles cartes',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 a continué à indiquer que la table était en cours de chargement. Attendez que la table soit entièrement chargée (ou hébergez une partie depuis le menu), puis exportez à nouveau : les fichiers déjà envoyés ne sont pas renvoyés.',
   'export.cloud.tableFailed':
     'Impossible de modifier la table ouverte (une partie est-elle hébergée dans Tabletop Simulator ?) : {error}',
   'export.cloud.deleteFailed':

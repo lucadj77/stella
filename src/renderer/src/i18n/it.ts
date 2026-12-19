@@ -2079,6 +2079,8 @@ export const it: Record<MessageKey, string> = {
   'export.cloud.table.none': 'Tavolo aperto: era già tutto aggiornato.',
   'export.cloud.table.save': 'Salva la partita in Tabletop Simulator per tenere le modifiche.',
   'export.cloud.newCards': '{project}: carte nuove',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 ha continuato a dire che il tavolo si stava ancora caricando. Aspetta che il tavolo sia caricato del tutto (o ospita una partita dal menu), poi esporta di nuovo: i file già caricati non si ricaricano.',
   'export.cloud.tableFailed':
     'Non è stato possibile cambiare il tavolo aperto (c’è una partita ospitata in Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed':

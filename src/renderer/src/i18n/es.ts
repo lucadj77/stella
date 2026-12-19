@@ -2087,6 +2087,8 @@ export const es: Record<MessageKey, string> = {
   'export.cloud.table.none': 'Mesa abierta: todo estaba ya actualizado.',
   'export.cloud.table.save': 'Guarda la partida en Tabletop Simulator para conservar los cambios.',
   'export.cloud.newCards': '{project}: cartas nuevas',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 siguió diciendo que la mesa aún se estaba cargando. Espera a que la mesa termine de cargarse (o aloja una partida desde el menú) y exporta de nuevo: los archivos ya subidos no se vuelven a subir.',
   'export.cloud.tableFailed':
     'No se ha podido cambiar la mesa abierta (¿hay una partida alojada en Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed': 'No se pudo borrar una versión antigua de Steam Cloud: {error}',

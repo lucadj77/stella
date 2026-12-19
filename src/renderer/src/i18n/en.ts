@@ -2048,6 +2048,8 @@ export const en = {
   'export.cloud.table.none': 'Open table: everything was already up to date.',
   'export.cloud.table.save': 'Save the game in Tabletop Simulator to keep the changes.',
   'export.cloud.newCards': '{project}: new cards',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 kept saying the table was still loading. Wait until the table is fully loaded (or host a game from the menu), then export again: the files already uploaded are not uploaded again.',
   'export.cloud.tableFailed':
     'The open table could not be changed (is a game hosted in Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed': 'An old version could not be deleted from Steam Cloud: {error}',

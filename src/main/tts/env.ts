@@ -32,6 +32,7 @@ export function ttsErrorMessage(e: unknown, home: string): Message {
 
 /** Messaggio per un errore sul tavolo aperto (di solito: nessun tavolo ospitato) */
 function tableErrorMessage(e: unknown, home: string): Message {
+  if (e instanceof TtsError && e.code === 'not_ready') return msg('export.cloud.tableNotReady')
   if (e instanceof TtsError && !['not_installed', 'not_running', 'connection'].includes(e.code))
     return msg('export.cloud.tableFailed', { error: `${e.code}: ${e.message}` })
   return ttsErrorMessage(e, home)

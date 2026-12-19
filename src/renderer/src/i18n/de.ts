@@ -2118,6 +2118,8 @@ export const de: Record<MessageKey, string> = {
   'export.cloud.table.save':
     'Speichere das Spiel in Tabletop Simulator, um die Änderungen zu behalten.',
   'export.cloud.newCards': '{project}: neue Karten',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 meldete weiter, dass der Tisch noch lädt. Warte, bis der Tisch ganz geladen ist (oder hoste ein Spiel im Menü), und exportiere erneut: bereits hochgeladene Dateien werden nicht erneut hochgeladen.',
   'export.cloud.tableFailed':
     'Der offene Tisch konnte nicht geändert werden (ist in Tabletop Simulator ein Spiel gehostet?): {error}',
   'export.cloud.deleteFailed':
