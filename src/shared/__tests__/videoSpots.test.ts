@@ -37,14 +37,14 @@ describe('video tutorial nelle schermate', () => {
   })
 
   it('apre il video al minuto del capitolo nella lingua giusta', () => {
-    const it = videoLink([20, 3], 'it')!
-    expect(it.url).toBe('https://www.youtube.com/watch?v=zLVh4VNaADg&t=241s')
-    expect(it.chapter).toBe('Formattare una parte del testo')
-    const en = videoLink([20, 3], 'en')!
-    expect(en.url).toBe('https://www.youtube.com/watch?v=-zQmXMRJBog&t=222s')
+    const it = videoLink([9, 1], 'it')!
+    expect(it.url).toBe('https://www.youtube.com/watch?v=JbMrUWr6MzA&t=64s')
+    expect(it.chapter).toBe('Icone e stili dentro il testo')
+    const en = videoLink([9, 1], 'en')!
+    expect(en.url).toBe('https://www.youtube.com/watch?v=czavAf-D-cQ&t=65s')
     // una lingua che non ha video usa quelli in inglese
-    expect(videoLink([20, 3], 'de')!.url).toBe(en.url)
-    expect(videoLink([2], 'it')!.url).toBe('https://www.youtube.com/watch?v=l7tMw_gYE7k')
+    expect(videoLink([9, 1], 'de')!.url).toBe(en.url)
+    expect(videoLink([2], 'it')!.url).toBe('https://www.youtube.com/watch?v=6qwgoeyZu3U')
   })
 
   it('più schermate insieme non ripetono la stessa voce', () => {

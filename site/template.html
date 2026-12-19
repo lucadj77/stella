@@ -95,6 +95,40 @@
       </div>
     </section>
 
+    <section id="web" class="web">
+      <div class="wrap">
+        <div class="web-text">
+          {{ornament}}
+          <h2>{{web.title}}</h2>
+          <p>{{web.text}}</p>
+          <ol class="web-steps">
+            {{web.steps}}
+          </ol>
+          <p>{{web.devices}}</p>
+          <p class="web-limits">{{web.limits}}</p>
+          <p><a href="{{web.moreHref}}">{{web.more}}</a>{{web.syncLink}}</p>
+        </div>
+        <div class="web-side">
+          <video
+            class="web-video"
+            controls
+            playsinline
+            preload="none"
+            poster="{{webVideo}}.jpg"
+            aria-label="{{web.videoLabel}}"
+          >
+            <source media="(max-width: 600px)" src="{{webVideo}}-v.mp4" type="video/mp4" />
+            <source src="{{webVideo}}.mp4" type="video/mp4" />
+          </video>
+          <div class="web-actions">
+            <a class="btn primary" href="{{root}}app/">{{web.open}}</a>
+            <a class="btn" href="{{root}}beta/">{{web.beta}}</a>
+            <a class="btn" href="#download">{{web.download}}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="wunderkammer" class="wunder-promo">
       <div class="wrap">
         <a class="wunder-promo-img" href="{{wunderHref}}"
@@ -107,9 +141,7 @@
           <div class="wunder-actions">
             <a class="btn primary" href="{{wunderHref}}">{{wunderPromo.button}}</a>
             <a class="btn" href="{{shortHref}}">{{wunderPromo.short}}</a>
-            <a class="btn" href="{{root}}progetti/wunderkammer.zip" download
-              >{{wunderPromo.project}}</a
-            >
+            <a class="btn" href="{{wunderZip}}" download>{{wunderPromo.project}}</a>
           </div>
         </div>
         <div class="videos wunder-videos">{{wunderVideos}}</div>
@@ -224,23 +256,6 @@
         <p class="support">
           <a href="https://paypal.me/DiGialleonardo">{{download.support}}</a>
         </p>
-      </div>
-    </section>
-
-    <section id="web" class="web">
-      <div class="wrap">
-        <div class="section-head" style="margin-bottom: 0">
-          {{ornament}}
-          <h2>{{web.title}}</h2>
-          <p>{{web.text}}</p>
-          <p class="web-limits">{{web.limits}}</p>
-          <p><a href="{{web.moreHref}}">{{web.more}}</a></p>
-        </div>
-        <div class="web-actions">
-          <a class="btn primary" href="{{root}}app/">{{web.open}}</a>
-          <a class="btn" href="{{root}}beta/">{{web.beta}}</a>
-          <a class="btn" href="#download">{{web.download}}</a>
-        </div>
       </div>
     </section>
 

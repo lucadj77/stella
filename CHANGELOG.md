@@ -4,6 +4,76 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.0
+
+### English
+
+This version gathers the 1.19.0 betas: ready templates, Steam Cloud and the open table for Tabletop Simulator 2, conditions on layer visibility, the SWITCH formula, icons in curved text, and Stella in the browser on phones and tablets.
+
+#### New
+
+- **Ready templates.** **New template** and **New component** have a **Ready templates** tab: sixteen finished templates, each in its own style (French card, color card, character and holographic character, deck-building action in two styles, trading card, mission, event, resource token in two styles, number token, hex terrain tile, player board, track board, icon die). **Add** brings in the template with its variants, variables, images, fonts, a set of sample cards and a note on how it is made. From the command line: `stella add-template` and `stella pack`.
+- **The variant from a formula.** A Value layer named `template` with a formula chooses each card's template or variant from its fields; a `template` cell in the sheet still wins.
+- **Packages carry groups and notes**, and a renamed template keeps its `template` formula in step.
+- **Steam Cloud for Tabletop Simulator 2.** **Upload to Steam Cloud** sends images and models through the open game, so the objects work in multiplayer and on other computers without the Cloud Manager. Only changed files are uploaded again, old versions are replaced, and **Clean up files no longer used…** deletes, after confirmation, what no object uses.
+- **Open table.** **Open table** adds the exported objects to the hosted game, or updates Stella's objects already on a table: name, description, tags, snap points, size, scale and images change, while positions, deck order and cards in hand stay. New cards go in a pile beside the table, cards no longer in the project are listed and left in place, and a summary says what changed.
+- **Visible if.** Under the **Visible** checkbox of every layer, **Condition…** opens the formula assistant: the layer shows only where the condition is true.
+- **SWITCH formula.** `SWITCH(value; case; result; …; otherwise)` replaces chains of nested IFs; the formula assistant offers it as **A value for each value of a field**.
+- **Icons and styles in curved text.** A text layer with **Curve** shows the icons and styles written in its text, every letter and icon following the arc.
+- **Anatomy: click the part to explain.** In the anatomy window a click on an element of the card adds its label and puts the cursor in its field.
+- **Table setup on a board's spaces.** A row or a hand attached to a space fills the following spaces at the grid's step; boards with several grids work too (`cell=track:1,4`).
+- **Code and links in notes.** Text between backticks shows as code; a link `[text](https://…)` opens its page.
+- **StellaSync in the web version**, with **Sign out and erase everything** for a computer that is not yours, and a cloud icon next to synced projects.
+- **Safari and Firefox.** The web version works in these browsers too, with projects kept in the site's private space.
+- **Stella on phones and tablets.** In the browser, or added to the Home screen, Stella is made for looking at the project, its data and playing: the keyboard no longer covers fields, the table opens components from a **Pieces** tab, windows, Help and Manage project fit the screen. The template editor, anatomy and table setup stay on computers and tablets.
+- **New video tutorials.** The red play buttons, Help and the search open the 29 videos of the new series, which builds Marvels from an empty project; StellaSync has its own video.
+- **Own icon for .stella files**, and **⌘↩ / Ctrl+Enter** in the card form opens the writing panel or the image picker.
+
+#### Fixes
+
+- Tab in the card form goes straight to the next field.
+- By default the Tabletop Simulator export goes to Saved Objects › Stella › project name.
+- The **Edit history** button shows again in windows narrower than 1300 points.
+- Spaces hidden by a grid's space rules no longer count in the table setup.
+- An element with **Only if…** was written again in the table setup at every save.
+- `stella check` no longer reports images in grid cells as missing.
+- The website has a section on Stella in the browser, on tablets and phones, and is easier for search engines to find.
+- Online table: cloudflared 2026.12.2.
+
+### Italiano
+
+Questa versione raccoglie le beta della 1.19.0: template pronti, Steam Cloud e tavolo aperto per Tabletop Simulator 2, condizioni sulla visibilità dei livelli, la formula SWITCH, icone nel testo curvo e Stella nel browser su telefono e tablet.
+
+#### Novità
+
+- **Template pronti.** **Nuovo template** e **Nuovo componente** hanno una scheda **Template pronti**: sedici template finiti, ognuno nel suo stile (carta francese, carta a colori, personaggio e personaggio olografico, azione da deck-building in due stili, carta collezionabile, missione, evento, segnalino risorsa in due stili, segnalino numerico, tessera esagonale, plancia del giocatore, tabellone a percorso, dado a icone). **Aggiungi** porta nel progetto il template con varianti, variabili, immagini, font, un set di carte d'esempio e una nota su come è fatto. Dalla riga di comando: `stella add-template` e `stella pack`.
+- **La variante da una formula.** Un livello Value chiamato `template` con una formula sceglie il template o la variante di ogni carta dai suoi campi; una cella `template` nel foglio vince ancora.
+- **I pacchetti portano gruppi e note**, e un template rinominato tiene allineata la sua formula `template`.
+- **Steam Cloud per Tabletop Simulator 2.** **Carica su Steam Cloud** manda immagini e modelli attraverso il gioco aperto, così gli oggetti funzionano in multigiocatore e su altri computer senza il Cloud Manager. Si ricaricano solo i file cambiati, le versioni vecchie si sostituiscono, e **Pulisci file non più usati…** cancella, dopo conferma, ciò che nessun oggetto usa.
+- **Tavolo aperto.** **Tavolo aperto** aggiunge gli oggetti esportati alla partita ospitata, oppure aggiorna gli oggetti di Stella già sul tavolo: cambiano nome, descrizione, tag, snap point, misure, scala e immagini, mentre posizioni, ordine dei mazzi e carte in mano restano. Le carte nuove vanno in un mazzetto accanto al tavolo, quelle che il progetto non ha più si elencano e restano al loro posto, e un riepilogo dice cosa è cambiato.
+- **Visibile se.** Sotto la spunta **Visibile** di ogni livello, **Condizione…** apre l'assistente delle formule: il livello si vede solo dove la condizione è vera.
+- **Formula SWITCH.** `SWITCH(valore; caso; risultato; …; altrimenti)` sostituisce le catene di IF uno dentro l'altro; l'assistente delle formule la propone come **Un valore per ogni valore di un campo**.
+- **Icone e stili nel testo curvo.** Un livello di testo con **Curva** mostra le icone e gli stili scritti nel testo, con ogni lettera e icona che segue l'arco.
+- **Anatomia: clic sulla parte da spiegare.** Nella finestra dell'anatomia un clic su un elemento della carta ne aggiunge l'etichetta e porta il cursore nel suo campo.
+- **Schema del tavolo sulle caselle.** Una fila o una mano agganciata a una casella riempie le caselle che seguono con il passo della griglia; funzionano anche le plance con più griglie (`cell=percorso:1,4`).
+- **Codice e link nelle note.** Il testo tra apici inversi si vede come codice; un link `[testo](https://…)` apre la sua pagina.
+- **StellaSync nella versione web**, con **Esci e cancella tutto** per un computer che non è il tuo, e una nuvola accanto ai progetti sincronizzati.
+- **Safari e Firefox.** La versione web funziona anche in questi browser, con i progetti nello spazio privato del sito.
+- **Stella su telefono e tablet.** Nel browser, o aggiunta alla schermata Home, Stella serve a guardare il progetto, i dati e a giocare: la tastiera non copre più i campi, il tavolo apre i componenti dalla scheda **Pezzi**, finestre, Aiuto e Gestisci il progetto stanno nello schermo. L'editor dei template, l'anatomia e lo schema del tavolo restano su computer e tablet.
+- **Nuovi video tutorial.** I pulsanti play rossi, l'Aiuto e la ricerca aprono i 29 video della nuova serie, che costruisce Meraviglie da un progetto vuoto; StellaSync ha il suo video.
+- **Icona propria dei file .stella**, e **⌘↩ / Ctrl+Invio** nel modulo della carta apre il pannello di scrittura o la scelta delle immagini.
+
+#### Correzioni
+
+- Tab nel modulo della carta passa subito al campo successivo.
+- Di base l'esportazione per Tabletop Simulator va in Saved Objects › Stella › nome del progetto.
+- Il pulsante **Cronologia delle modifiche** compare di nuovo nelle finestre più strette di 1300 punti.
+- Le caselle nascoste dalle regole delle caselle di una griglia non contano più nello schema del tavolo.
+- Un elemento con **Solo se…** si riscriveva nello schema del tavolo a ogni salvataggio.
+- `stella check` non segnala più come mancanti le immagini nelle caselle di una griglia.
+- Il sito ha una sezione su Stella nel browser, su tablet e telefono, e si trova più facilmente nei motori di ricerca.
+- Tavolo in rete: cloudflared 2026.12.2.
+
 ## 1.19.0-beta.7
 
 ### English

@@ -561,25 +561,61 @@ a:focus-visible {
   color: var(--accent-fg);
 }
 
-/* web */
+/* web: browser, tablet e telefono, con il video */
 .web .wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
   align-items: center;
 }
-.web-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  align-items: stretch;
+.web-text h2 {
+  margin-bottom: 12px;
 }
-.web p + p {
+.web-text p + p,
+.web-steps + p {
   margin-top: 10px;
+}
+.web-steps {
+  margin: 14px 0 0;
+  padding-left: 1.4em;
+}
+.web-steps li + li {
+  margin-top: 6px;
 }
 .web-limits {
   border-left: 4px solid var(--yellow);
   padding-left: 14px;
+}
+.web-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.web-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #f6f5f0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+.web-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .web .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .web-video {
+    aspect-ratio: 9 / 16;
+    width: auto;
+    height: 75vh;
+    max-width: 100%;
+    align-self: center;
+  }
 }
 
 /* tutorial: i video divisi in gruppi; «Inizia qui» in un riquadro, gli altri in fila sotto */

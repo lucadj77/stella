@@ -4,62 +4,48 @@ Stella è un'app per creare i componenti di un gioco da tavolo a partire da un f
 
 Questa guida segue l'ordine in cui di solito si lavora: creare un progetto, disegnare un template, inserire i componenti, rifinire testi e immagini, esportare. Gli esempi parlano spesso di carte, il componente più comune, ma quasi tutto vale allo stesso modo per gli altri. Gli esempi vengono da un piccolo progetto con tre set: personaggi, oggetti e carte mercato.
 
-Video tutorial su YouTube, senza voce ([tutta la playlist](https://www.youtube.com/playlist?list=PLd3mtbjgiPEo)):
+Video tutorial su YouTube, senza voce: costruiscono passo per passo Meraviglie, il gioco d'esempio ([progetto completo da scaricare](https://stella.lucadj.eu/progetti/meraviglie.zip), [tutta la playlist](https://www.youtube.com/playlist?list=PLd3mtbjgiPEo)):
 
 **Inizia qui**
 
-- 15 · [Installare Stella e la versione web](https://www.youtube.com/watch?v=Jx6QC7Ucfrw) (3 minuti)
-- 1 · [Panoramica delle funzioni di base](https://www.youtube.com/watch?v=GYwoJcKFGSg) (4 minuti)
-- 2 · [Il tuo primo componente da zero](https://www.youtube.com/watch?v=l7tMw_gYE7k) (10 minuti)
-- 14 · [Un gioco completo, dall’idea al tavolo](https://www.youtube.com/watch?v=hQx902sBZIQ) (20 minuti)
+- 1 · [Stella in tre minuti](https://www.youtube.com/watch?v=mJ4Y82qX1gg) (3 minuti)
+- 2 · [Installare e aggiornare](https://www.youtube.com/watch?v=6qwgoeyZu3U) (4 minuti)
+- 3 · [La prima carta in dieci minuti](https://www.youtube.com/watch?v=OCKwNXL67-o) (3 minuti)
 
-**Componenti**
+**Il gioco passo per passo**
 
-- 7 · [Plance, tessere, segnalini e dadi](https://www.youtube.com/watch?v=8wrjo3743w8) (9 minuti)
-- 8 · [Le griglie: caselle, numeri e regole](https://www.youtube.com/watch?v=uJCO9J_bdLI) (10 minuti)
-- 11 · [Immagini, icone e font](https://www.youtube.com/watch?v=LhgecwJeUWU) (6 minuti)
-- 16 · [Generare le carte e dividere un’immagine](https://www.youtube.com/watch?v=tiB1KT81WlE) (7 minuti)
+- 4 · [Il lavoro preparatorio](https://www.youtube.com/watch?v=RxZRGuGuap8) (9 minuti)
+- 5 · [I livelli del template](https://www.youtube.com/watch?v=ZE2Nfrbpjv0) (6 minuti)
+- 6 · [Le decorazioni](https://www.youtube.com/watch?v=6leL9m6F9_s) (8 minuti)
+- 7 · [Cosa cambia da una carta all’altra](https://www.youtube.com/watch?v=9nUHhVKTTnk) (4 minuti)
+- 8 · [Valore e Formula](https://www.youtube.com/watch?v=fIpg_-NRIOA) (10 minuti)
+- 9 · [Testo, icone e stili](https://www.youtube.com/watch?v=JbMrUWr6MzA) (7 minuti)
+- 10 · [Variabili con parametri](https://www.youtube.com/watch?v=1BsUQj30sTk) (6 minuti)
+- 11 · [Il set delle carte](https://www.youtube.com/watch?v=Yj_8oDWDEGg) (3 minuti)
+- 12 · [Template derivati o varianti?](https://www.youtube.com/watch?v=1VMFbt4A6xU) (6 minuti)
+- 13 · [Tessere, segnalini e dadi](https://www.youtube.com/watch?v=V9Tnht8q0aU) (12 minuti)
+- 14 · [Generare i componenti](https://www.youtube.com/watch?v=8K-aELFg3Os) (3 minuti)
+- 15 · [Il tabellone](https://www.youtube.com/watch?v=j0eXsEYM1fQ) (14 minuti)
+- 16 · [Statistiche e bilanciamento](https://www.youtube.com/watch?v=kE4dht9xkGs) (2 minuti)
+- 17 · [Il regolamento e gli altri documenti](https://www.youtube.com/watch?v=KEWsc4Q7FfU) (6 minuti)
+- 18 · [Una seconda lingua](https://www.youtube.com/watch?v=PEV0v74eYCM) (3 minuti)
+- 19 · [Stampare](https://www.youtube.com/watch?v=AA6vg4VT9ow) (2 minuti)
 
-**Testo e formule**
+**Dal gioco al tavolo**
 
-- 4 · [Testo, icone, stili e formule](https://www.youtube.com/watch?v=2I0ABob4DoQ) (5 minuti)
-- 13 · [L’assistente formule](https://www.youtube.com/watch?v=z-LHAFi0z3Y) (11 minuti)
-
-**Dati e lingue**
-
-- 10 · [I dati dal foglio di calcolo](https://www.youtube.com/watch?v=EtS5nl_aKAg) (9 minuti)
-- 12 · [Un gioco in più lingue](https://www.youtube.com/watch?v=1eV4QzH_3XI) (6 minuti)
-
-**Dal file al tavolo**
-
-- 9 · [Stampare i componenti](https://www.youtube.com/watch?v=y1hWXNolGC8) (9 minuti)
-- 3 · [Da Stella a Tabletop Simulator](https://www.youtube.com/watch?v=73utF9RZoKU) (5 minuti)
-- 19 · [Snap point e tag per Tabletop Simulator](https://www.youtube.com/watch?v=nJ9AjWRp_0E) (6 minuti)
-- 34 · [Registrare un playtest su Tabletop Simulator](https://www.youtube.com/watch?v=wp63rUw9DKQ) (6 minuti)
-- 5 · [Il regolamento e gli altri documenti](https://www.youtube.com/watch?v=DT5c1bqGnFk) (5 minuti)
+- 20 · [Tabletop Simulator](https://www.youtube.com/watch?v=5Vov2tCEBkA) (4 minuti)
+- 21 · [Preparare il tavolo](https://www.youtube.com/watch?v=uVkNY5j579k) (6 minuti)
+- 22 · [Giocare sul tavolo](https://www.youtube.com/watch?v=K-iIzle7S2s) (2 minuti)
+- 23 · [Turni, automazioni e punteggi](https://www.youtube.com/watch?v=efwLX8Z9HTE) (3 minuti)
+- 24 · [Varianti, salvare e rivedere](https://www.youtube.com/watch?v=-qIk3JJB02Y) (2 minuti)
+- 25 · [Bot e partite fra bot](https://www.youtube.com/watch?v=sbB9SWdeeKg) (2 minuti)
+- 26 · [Giocare in rete](https://www.youtube.com/watch?v=JVne9iHLW5k) (3 minuti)
 
 **Strumenti**
 
-- 6 · [Stella con un agente IA](https://www.youtube.com/watch?v=ymvGmxgpxgA) (4 minuti)
-- 17 · [Backup e recupero](https://www.youtube.com/watch?v=2fPQwU0LlFg) (5 minuti)
-- 18 · [Lavorare più veloce](https://www.youtube.com/watch?v=p1nM-sH1cvE) (5 minuti)
-
-**Approfondimenti**
-
-- 20 · [Approfondimento: il testo](https://www.youtube.com/watch?v=zLVh4VNaADg) (13 minuti), con il [progetto «Mercanti» da scaricare](https://stella.lucadj.eu/progetti/mercanti.zip)
-- 21 · [Approfondimento: icone e variabili](https://www.youtube.com/watch?v=gYUayFjoemo) (11 minuti), con il [progetto «Contratti» da scaricare](https://stella.lucadj.eu/progetti/contratti.zip)
-- 22 · [Approfondimento: due campi, tutta la carta](https://www.youtube.com/watch?v=sOHOWDYIoPk) (10 minuti), con il [progetto «Incontri» da scaricare](https://stella.lucadj.eu/progetti/incontri.zip)
-- 23 · [Approfondimento: le formule](https://www.youtube.com/watch?v=ipwS6RiEa50) (16 minuti), con il [progetto «Bestiario» da scaricare](https://stella.lucadj.eu/progetti/bestiario.zip)
-- 24 · [Approfondimento: il tabellone](https://www.youtube.com/watch?v=I2RtWcY2YWo) (28 minuti), con il [progetto «Tabellone» da scaricare](https://stella.lucadj.eu/progetti/tabellone.zip)
-- 25 · [Approfondimento: giocare con il caso](https://www.youtube.com/watch?v=bp4MGWdtzHo) (12 minuti), con il [progetto «Risorse» da scaricare](https://stella.lucadj.eu/progetti/risorse.zip)
-- 26 · [Approfondimento: impaginare un template](https://www.youtube.com/watch?v=9RCQ24GUg3Q) (16 minuti), con il [progetto «Locanda» da scaricare](https://stella.lucadj.eu/progetti/locanda.zip)
-- 27 · [Approfondimento: immagini e forme](https://www.youtube.com/watch?v=klhDqqy7_iw) (16 minuti), con il [progetto «Spedizione» da scaricare](https://stella.lucadj.eu/progetti/spedizione.zip)
-- 28 · [Approfondimento: le statistiche del set](https://www.youtube.com/watch?v=PodvOU8QTGo) (8 minuti), con il [progetto «Schermaglia» da scaricare](https://stella.lucadj.eu/progetti/schermaglia.zip)
-- 29 · [Approfondimento: generare i componenti](https://www.youtube.com/watch?v=rS9THc4awyM) (10 minuti), con il [progetto «Reclute» da scaricare](https://stella.lucadj.eu/progetti/reclute.zip)
-- 30 · [Approfondimento: variabili con parametri](https://www.youtube.com/watch?v=vm97xLxhHEw) (10 minuti), con il [progetto «Gilda» da scaricare](https://stella.lucadj.eu/progetti/gilda.zip)
-- 31 · [Approfondimento: elenchi e varianti](https://www.youtube.com/watch?v=MKPHaSY_oE8) (9 minuti), con il [progetto «Torneo» da scaricare](https://stella.lucadj.eu/progetti/torneo.zip)
-- 32 · [Approfondimento: template derivati o varianti?](https://www.youtube.com/watch?v=sML3oq7CRrQ) (9 minuti), con il [progetto «Campionato» da scaricare](https://stella.lucadj.eu/progetti/campionato.zip)
-- 33 · [Approfondimento: gestisci il progetto e le immagini](https://www.youtube.com/watch?v=AVGgWvpGRnc) (10 minuti), con il [progetto «Cripta» da scaricare](https://stella.lucadj.eu/progetti/cripta.zip)
+- 27 · [Gestire il progetto](https://www.youtube.com/watch?v=4mbT1O0cLC4) (2 minuti)
+- 28 · [Stella con un agente IA](https://www.youtube.com/watch?v=7rwsGeZXTeA) (5 minuti)
+- 29 · [StellaSync: i progetti su Google Drive](https://www.youtube.com/watch?v=xITfiTfY-Ps) (5 minuti)
 
 English version: [../guide/README.md](../guide/README.md).
 
@@ -1684,6 +1670,17 @@ Cosa cambia rispetto all'app per computer (l'elenco è anche in fondo alla scher
 - i font di Google arrivano solo con l'alfabeto latino; i font del computer si copiano solo in Chrome ed Edge, dopo il permesso;
 - i cataloghi di icone e font sono quelli della versione pubblicata e non si aggiornano;
 - non ci sono il comando `stella` e il controllo degli aggiornamenti (il sito è sempre all'ultima versione), e la dimensione dell'interfaccia si regola con lo zoom del browser.
+
+### 17.1 Su tablet e telefono
+
+La versione web funziona anche su iPad, iPhone e sui tablet e telefoni Android. Conviene aggiungerla alla schermata Home: si apre a tutto schermo, come un'app.
+
+- **iPhone e iPad**: apri <https://stella.lucadj.eu/app/> in Safari, tocca **Condividi** e poi **Aggiungi alla schermata Home**.
+- **Android**: apri lo stesso indirizzo in Chrome, apri il menu **⋮** e scegli **Installa app** (o **Aggiungi a schermata Home**).
+
+Lì i progetti stanno nello spazio privato del sito: per lavorarci anche dal computer collega StellaSync (capitolo 14.1) da **⚙ › StellaSync…** e scarica i progetti con **Progetti su Drive**.
+
+Sul **tablet** c'è quasi tutto: carte, dati, template e documenti, con le dita (pressione lunga per il menu dei livelli, due dita per lo zoom). Sul **telefono** si guardano le carte, si correggono i dati e si gioca sul tavolo (scheda **Pezzi** per i pezzi da prendere); l'editor dei template, l'anatomia, lo schema del tavolo e **Prepara il tavolo** si usano su tablet e computer.
 
 ## 18. I file del progetto
 
