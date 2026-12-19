@@ -132,4 +132,32 @@ describe('aggiornare il tavolo aperto', () => {
       Transform: { posX: 5, posZ: 2, scaleX: 2 }
     })
   })
+
+  it('una carta uscita dal mazzo prende la faccia nuova anche se cambia casella nel foglio', () => {
+    // sul tavolo: carta 3 da sola (mazzo aperto), casella 2 del foglio vecchio
+    const table = [card(3, { GUID: 'c3' })]
+    // la carta 2 è stata tolta: la 3 diventa la seconda carta del foglio nuovo
+    const fresh = freshPieces([
+      {
+        Name: 'Deck',
+        ContainedObjects: [
+          card(1, { CustomDeck: { '1': sheet('nuovo') } }),
+          card(3, { CardID: 101, CustomDeck: { '1': sheet('nuovo') } })
+        ]
+      }
+    ])
+    const plan = planUpdate(table, fresh, how)
+    expect(plan.updated).toBe(1)
+    expect(plan.replace[0].data).toMatchObject({
+      GUID: 'c3',
+      CardID: 101,
+      CustomDeck: { '1': { FaceURL: 'nuovo' } }
+    })
+  })
+
+  it('stesso foglio con un altro numero e stessa casella: niente da cambiare', () => {
+    const table = [card(2, { GUID: 'c2', CardID: 301, CustomDeck: { '3': sheet('face1') } })]
+    const plan = planUpdate(table, freshPieces([card(2)]), how)
+    expect(plan.replace).toEqual([])
+  })
 })

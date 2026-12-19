@@ -9,7 +9,9 @@
 export type TtsData = Record<string, unknown>
 
 /** I campi che restano quelli del tavolo */
-const KEEP = new Set(['GUID', 'Transform', 'Locked', 'ContainedObjects', 'DeckIDs', 'CardID'])
+const KEEP = new Set(['GUID', 'Transform', 'Locked', 'ContainedObjects', 'DeckIDs'])
+/** I campi della faccia di una carta: si confrontano insieme (foglio e casella), non uno per uno */
+const FACE = new Set(['CardID', 'CustomDeck'])
 /** I campi che Stella scrive solo quando servono: se mancano nei file nuovi, si tolgono */
 const OPTIONAL = ['Tags', 'AttachedSnapPoints']
 const CARD = new Set(['Card', 'CardCustom'])
@@ -71,7 +73,8 @@ export function covers(fresh: unknown, old: unknown): boolean {
 /** Il pezzo del tavolo è diverso da quello appena esportato, in quello che decide Stella */
 export function needsUpdate(old: TtsData, fresh: TtsData): boolean {
   for (const [k, v] of Object.entries(fresh))
-    if (!KEEP.has(k) && k !== 'Name' && !covers(v, old[k])) return true
+    if (!KEEP.has(k) && !FACE.has(k) && k !== 'Name' && !covers(v, old[k])) return true
+  if (cardFace(fresh) !== cardFace(old)) return true
   for (const k of OPTIONAL) if (!(k in fresh) && !blank(old[k])) return true
   const ft = isObj(fresh.Transform) ? fresh.Transform : {}
   const ot = isObj(old.Transform) ? old.Transform : {}
@@ -87,7 +90,6 @@ export function mergePiece(old: TtsData, fresh: TtsData): TtsData {
   for (const k of OPTIONAL) if (!(k in fresh)) delete out[k]
   // carta o mazzo: il nome dell'oggetto resta quello del tavolo (Card dentro un mazzo)
   if (kindOf(old.Name) === kindOf(fresh.Name)) out.Name = old.Name
-  if ('CardID' in fresh && !('CardID' in old)) out.CardID = fresh.CardID
   const t = isObj(old.Transform) ? { ...old.Transform } : {}
   if (isObj(fresh.Transform))
     for (const k of ['scaleX', 'scaleY', 'scaleZ'])
@@ -99,6 +101,17 @@ export function mergePiece(old: TtsData, fresh: TtsData): TtsData {
 /** Un foglio di carte di un mazzo, per riconoscere lo stesso foglio con un numero diverso */
 const sheetKey = (e: unknown): string =>
   isObj(e) ? JSON.stringify([e.FaceURL, e.BackURL, e.NumWidth, e.NumHeight]) : ''
+
+/**
+ * La faccia di una carta: il suo foglio e la casella nel foglio. Il numero del foglio cambia da
+ * un mazzo all'altro, quindi non conta; conta la casella, che cambia quando cambiano le carte del
+ * foglio (una tolta o aggiunta prima di lei)
+ */
+export function cardFace(d: TtsData): string {
+  if (typeof d.CardID !== 'number') return ''
+  const own = isObj(d.CustomDeck) ? d.CustomDeck : {}
+  return `${sheetKey(own[String(Math.floor(d.CardID / 100))])}#${d.CardID % 100}`
+}
 
 /**
  * Riscrive i numeri delle carte di un mazzo: ogni carta porta il suo foglio (CustomDeck), ma fogli

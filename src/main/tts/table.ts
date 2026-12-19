@@ -3,7 +3,8 @@
 // lasciando posizioni, ordine dei mazzi e carte in mano come sono. Tutto passa da lua.run,
 // che richiede un tavolo ospitato su questo computer.
 
-import { readFile } from 'fs/promises'
+import { readFile, writeFile } from 'fs/promises'
+import { dirname, join } from 'path'
 import type { TableUpdateResult } from '../../shared/export'
 import { TtsClient } from './automation'
 import { freshPieces, planUpdate, type TtsData } from './tableUpdate'
@@ -244,6 +245,12 @@ export async function updateTable(
   // un elenco vuoto, in JSON di Lua, può tornare come oggetto
   const list = Array.isArray(table) ? table : Object.values(table)
   const plan = planUpdate(list, freshPieces(objects), how)
+  // quello che il tavolo aveva e quello che si cambia, per capire un aggiornamento che non torna
+  if (jsonFiles.length)
+    await writeFile(
+      join(dirname(jsonFiles[0]), 'tts-table-update.json'),
+      JSON.stringify({ table: list, plan }, null, 1)
+    ).catch(() => undefined)
   if (plan.replace.length || plan.popped.length || plan.added.length)
     await client.run(
       'lua.run',
