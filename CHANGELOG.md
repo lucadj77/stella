@@ -12,11 +12,14 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Android phones.** Screens leave some room at the bottom, so the last lines (the card preview, for example) are no longer covered. In documents the page commands stay on one line that scrolls, and while the keyboard is open the bars hide, so the text being written is no longer squeezed into a narrow strip.
 
+- **Website.** The site has a sitemap, canonical addresses and structured data, so search engines find it more easily; the beta web version stays out of search results.
+
 ### Italiano
 
 #### Correzioni
 
 - **Telefoni Android.** Le schermate lasciano un po' di spazio in basso, così le ultime righe (per esempio l'anteprima della carta) non restano coperte. Nei documenti i comandi della pagina stanno su una riga che scorre e, con la tastiera aperta, le barre si nascondono: il testo che si scrive non resta più in una finestrella stretta.
+- **Sito.** Il sito ha una mappa per i motori di ricerca, indirizzi canonici e dati strutturati, così si trova più facilmente; la versione web beta resta fuori dai risultati di ricerca.
 
 ## 1.19.0-beta.6
 
