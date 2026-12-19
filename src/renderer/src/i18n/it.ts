@@ -224,6 +224,21 @@ export const it: Record<MessageKey, string> = {
   'newSet.sharedNote':
     'Il nuovo set usa le stesse righe: una modifica ai dati vale per tutti i set del foglio. Scegli un nome diverso dal foglio.',
   'newSet.columns': 'Il nuovo foglio avrà le colonne: {columns}',
+  'changeSheet.menu': 'Cambia foglio dati…',
+  'tip.changeSheet':
+    'Collega il set a un altro foglio del file dati; il foglio di adesso resta nel file',
+  'changeSheet.title': 'Cambia foglio dati di {set}',
+  'changeSheet.current': 'Foglio di adesso: {sheet}',
+  'changeSheet.currentMissing': 'Il set ora non ha un foglio nel file dati.',
+  'changeSheet.none':
+    'Il file dati non ha altri fogli da scegliere. Aggiungine uno in Excel (o importalo con Controlla file dati…) e ricarica.',
+  'changeSheet.sheet': 'Nuovo foglio',
+  'changeSheet.unusedGroup': 'Fogli non collegati a un set',
+  'changeSheet.missing':
+    'Questo foglio non ha colonne che il template legge: {columns}. Puoi aggiungerle dopo con Aggiungi un campo.',
+  'changeSheet.keep':
+    'Il foglio {sheet} non si cancella: se nessun altro set lo usa resta nel file dati, tra i fogli non collegati a un set.',
+  'changeSheet.ok': 'Cambia foglio',
   'addColumn.title': 'Aggiungi un campo',
   'addColumn.missing': 'Colonne che il template legge e che mancano nel foglio:',
   'addColumn.property': 'Proprietà di un livello',

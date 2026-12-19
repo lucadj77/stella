@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Change data sheet of a set.** The set's ⋯ menu has **Change data sheet…**: it links an existing set to another sheet of the data file, one not linked to a set or one used by another set (the data is then shared). The window lists the columns the template reads that the new sheet lacks. The previous sheet stays in the data file among the sheets not linked to a set.
+
+### Italiano
+
+#### Novità
+
+- **Cambia foglio dati di un set.** Il menu ⋯ del set ha **Cambia foglio dati…**: collega un set che c'è già a un altro foglio del file dati, uno non collegato o uno usato da un altro set (e allora i dati si condividono). La finestra elenca le colonne che il template legge e il foglio nuovo non ha. Il foglio di prima resta nel file dati, tra i fogli non collegati.
+
 ## 1.19.1-beta.1
 
 ### English

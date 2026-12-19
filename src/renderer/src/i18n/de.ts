@@ -231,6 +231,21 @@ export const de: Record<MessageKey, string> = {
   'newSet.sharedNote':
     'Das neue Set verwendet dieselben Zeilen: Eine Änderung der Daten gilt für jedes Set auf dem Tabellenblatt. Wähle einen Namen, der sich vom Tabellenblatt unterscheidet.',
   'newSet.columns': 'Das neue Tabellenblatt hat die Spalten: {columns}',
+  'changeSheet.menu': 'Datenblatt wechseln…',
+  'tip.changeSheet':
+    'Das Set mit einem anderen Tabellenblatt der Datendatei verknüpfen; das jetzige bleibt in der Datei',
+  'changeSheet.title': 'Datenblatt von {set} wechseln',
+  'changeSheet.current': 'Jetziges Tabellenblatt: {sheet}',
+  'changeSheet.currentMissing': 'Das Set hat zurzeit kein Tabellenblatt in der Datendatei.',
+  'changeSheet.none':
+    'Die Datendatei hat kein anderes Tabellenblatt zur Auswahl. Lege eines in Excel an (oder importiere es mit Datendatei prüfen…) und lade neu.',
+  'changeSheet.sheet': 'Neues Tabellenblatt',
+  'changeSheet.unusedGroup': 'Nicht mit einem Set verknüpfte Tabellenblätter',
+  'changeSheet.missing':
+    'Diesem Tabellenblatt fehlen Spalten, die die Vorlage liest: {columns}. Du kannst sie danach mit Feld hinzufügen ergänzen.',
+  'changeSheet.keep':
+    'Das Tabellenblatt {sheet} wird nicht gelöscht: Nutzt es kein anderes Set, bleibt es in der Datendatei bei den nicht verknüpften Blättern.',
+  'changeSheet.ok': 'Blatt wechseln',
   'addColumn.title': 'Feld hinzufügen',
   'addColumn.missing': 'Spalten, die die Vorlage liest und die diesem Tabellenblatt fehlen:',
   'addColumn.property': 'Eigenschaft einer Ebene',

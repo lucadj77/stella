@@ -512,6 +512,8 @@ A component is a set with its template. The **New component** card, in the Compo
 
 The sheet can also be one already used by another set: the two sets share the rows and each draws them with its own template, for example "Red troops" and "Yellow troops" from the same "Troops" sheet. A change to the data made in one of them applies to every set on the sheet. The new set needs a name different from the sheet. Renaming a set with a shared sheet does not rename the sheet, and deleting it leaves the sheet in the file while another set uses it.
 
+To link an existing set to another sheet, choose **Change data sheet…** from the set's ⋯ menu: you can pick a sheet not linked to a set or the sheet of another set (the data is then shared). If the new sheet lacks columns that the template reads, the window lists them: you add them afterwards with **Add a field**. The previous sheet is not deleted: if no other set uses it, it stays in the data file among the sheets not linked to a set, and another set can take it back. The change is saved with the project.
+
 ### 5.2 Table and grid
 
 A set opens in the **grid**, with the components drawn; **Table** shows it as a spreadsheet.

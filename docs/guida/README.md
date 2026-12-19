@@ -512,6 +512,8 @@ Un componente è un set con il suo template. La scheda **Nuovo componente**, nel
 
 Il foglio può essere anche uno già usato da un altro set: i due set condividono le righe e ognuno le disegna col suo template, per esempio "Truppe rosse" e "Truppe gialle" dallo stesso foglio "Truppe". Una modifica ai dati fatta in uno dei due vale per tutti i set del foglio. Il nuovo set deve avere un nome diverso dal foglio. Rinominare un set con il foglio condiviso non rinomina il foglio, ed eliminarlo lascia il foglio nel file finché lo usa un altro set.
 
+Per collegare un set che c'è già a un altro foglio, dal menu ⋯ del set scegli **Cambia foglio dati…**: puoi scegliere un foglio non collegato o quello di un altro set (e allora i dati si condividono). Se il foglio nuovo non ha colonne che il template legge, la finestra le elenca: le aggiungi poi con **Aggiungi un campo**. Il foglio di prima non si cancella: se nessun altro set lo usa resta nel file dati, tra i fogli non collegati, e un altro set può riprenderlo. Il cambio si salva con il progetto.
+
 ### 5.2 Tabella e griglia
 
 Un set si apre nella **griglia**, con i componenti disegnati; **Tabella** lo mostra come foglio di calcolo.

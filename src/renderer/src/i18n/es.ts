@@ -227,6 +227,21 @@ export const es: Record<MessageKey, string> = {
   'newSet.sharedNote':
     'El nuevo set usa las mismas filas: un cambio en los datos se aplica a todos los sets de la hoja. Elige un nombre distinto del de la hoja.',
   'newSet.columns': 'La hoja nueva tendrá las columnas: {columns}',
+  'changeSheet.menu': 'Cambiar hoja de datos…',
+  'tip.changeSheet':
+    'Enlaza el set con otra hoja del archivo de datos; la hoja actual se queda en el archivo',
+  'changeSheet.title': 'Cambiar hoja de datos de {set}',
+  'changeSheet.current': 'Hoja actual: {sheet}',
+  'changeSheet.currentMissing': 'El set ahora no tiene hoja en el archivo de datos.',
+  'changeSheet.none':
+    'El archivo de datos no tiene otras hojas para elegir. Añade una en Excel (o impórtala con Comprobar el archivo de datos…) y vuelve a cargar.',
+  'changeSheet.sheet': 'Hoja nueva',
+  'changeSheet.unusedGroup': 'Hojas sin enlazar a ningún set',
+  'changeSheet.missing':
+    'A esta hoja le faltan columnas que lee la plantilla: {columns}. Puedes añadirlas después con Añadir un campo.',
+  'changeSheet.keep':
+    'La hoja {sheet} no se borra: si ningún otro set la usa, se queda en el archivo de datos entre las hojas sin enlazar.',
+  'changeSheet.ok': 'Cambiar hoja',
   'addColumn.title': 'Añadir un campo',
   'addColumn.missing': 'Columnas que lee la plantilla y que esta hoja no tiene:',
   'addColumn.property': 'Propiedad de una capa',

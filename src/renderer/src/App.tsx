@@ -153,7 +153,8 @@ import { EditVariableContext, SaveVariableContext } from './components/writing'
 import { askChoice, askConfirm, confirmKey, showNotice } from './components/confirm'
 import ErrorBoundary from './components/ErrorBoundary'
 import FirstSteps from './components/FirstSteps'
-import { DuplicateDialog, NewComponentDialog } from './components/setDialogs'
+import { ChangeSheetDialog, DuplicateDialog, NewComponentDialog } from './components/setDialogs'
+import { changeSheet, sheetChoices } from '../../shared/model/changeSheet'
 import DataCheckDialog from './components/DataCheckDialog'
 import ImportSheetDialog from './components/ImportSheetDialog'
 import { renameSet } from '../../shared/model/renameSet'
@@ -723,6 +724,7 @@ function App(): React.JSX.Element {
   const [duplicating, setDuplicating] = useState<Selected | null>(null)
   /** Set di cui si sta cambiando il nome */
   const [renamingSet, setRenamingSet] = useState<number | null>(null)
+  const [changingSheet, setChangingSheet] = useState<number | null>(null)
   /** Template di cui si sta cambiando il nome */
   const [renamingTemplate, setRenamingTemplate] = useState<string | null>(null)
   // nome nuovo per un tavolo di gioco o un playtest (dal menu della barra laterale)
@@ -2670,8 +2672,7 @@ function App(): React.JSX.Element {
       ? []
       : [
           ...new Map(
-            project.sets
-              .map((x) => x.data)
+            [...project.sets.map((x) => x.data), ...(project.unusedData ?? [])]
               .filter((d): d is Sheet => !!d && dirtySheets.has(d.name))
               .map((d) => [d.name, d])
           ).values()
@@ -2996,6 +2997,34 @@ function App(): React.JSX.Element {
         const next = new Set(d)
         next.delete(before.name)
         return next.add(after.name)
+      })
+    setFileDirty(true)
+  }
+
+  /**
+   * Collega il set a un altro foglio del file dati. Il foglio di prima resta nel file, tra quelli
+   * non collegati, se nessun altro set lo usa; le sue modifiche non salvate si salvano comunque
+   */
+  const changeSheetAt = (index: number, sheet: string): void => {
+    if (!project) return
+    const before = project.sets[index].data
+    const r = changeSheet(project, index, sheet)
+    if (!r) return
+    // come per la rinomina: i passi precedenti hanno l'altro foglio, annullarli lo perderebbe
+    setHistoryRaw({ past: [], future: [], at: 0 })
+    setProject({
+      ...project,
+      file: r.file,
+      sets: r.sets,
+      unusedSheets: r.unusedSheets,
+      unusedData: r.unusedData ?? []
+    })
+    const left = r.left
+    if (left && before && dirtySheets.has(before.name))
+      setDirtySheets((d) => {
+        const next = new Set(d)
+        next.delete(before.name)
+        return next.add(left.name)
       })
     setFileDirty(true)
   }
@@ -3795,6 +3824,15 @@ function App(): React.JSX.Element {
    */
   const setMenu = (index: number): MenuItem[] => [
     { label: t('rename.ok'), title: t('tip.renameSet'), onClick: () => setRenamingSet(index) },
+    {
+      label: t('changeSheet.menu'),
+      title: t('tip.changeSheet'),
+      onClick: () => {
+        if (project?.file.dataFile.toLowerCase().endsWith('.csv'))
+          setError({ key: 'save.csvOneSheet' })
+        else setChangingSheet(index)
+      }
+    },
     {
       label: t('sidebar.duplicate'),
       title: t('tip.duplicateSet'),
@@ -5423,6 +5461,27 @@ function App(): React.JSX.Element {
                                   setRenamingSet(null)
                                 }}
                                 onClose={() => setRenamingSet(null)}
+                              />
+                            )}
+                            {changingSheet !== null && project?.sets[changingSheet] && (
+                              <ChangeSheetDialog
+                                set={project.sets[changingSheet].name}
+                                current={project.sets[changingSheet].data?.name ?? null}
+                                template={
+                                  project.templates.find(
+                                    (x) => x.name === project.sets[changingSheet].template
+                                  ) ?? null
+                                }
+                                {...sheetChoices(project, changingSheet)}
+                                sheets={[
+                                  ...project.sets.flatMap((x) => (x.data ? [x.data] : [])),
+                                  ...(project.unusedData ?? [])
+                                ]}
+                                onChange={(sheet) => {
+                                  changeSheetAt(changingSheet, sheet)
+                                  setChangingSheet(null)
+                                }}
+                                onClose={() => setChangingSheet(null)}
                               />
                             )}
                             {duplicating && project && (

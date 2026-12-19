@@ -351,3 +351,95 @@ export function DuplicateDialog({
     </Dialog>
   )
 }
+
+/**
+ * «Cambia foglio dati…» di un set: lo collega a un foglio non collegato o a quello di un altro set.
+ * Il foglio di prima resta nel file dati, tra quelli non collegati, se nessun altro set lo usa
+ */
+export function ChangeSheetDialog({
+  set,
+  current,
+  template,
+  unused,
+  used,
+  sheets,
+  onChange,
+  onClose
+}: {
+  set: string
+  /** Foglio collegato ora, null se manca nel file dati */
+  current: string | null
+  template: Template | null
+  unused: string[]
+  used: { sheet: string; set: string }[]
+  /** Intestazioni dei fogli che si possono scegliere, per avvisare delle colonne che mancano */
+  sheets: Pick<Sheet, 'name' | 'headers'>[]
+  onChange(sheet: string): void
+  onClose(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [sheet, setSheet] = useState(unused[0] ?? used[0]?.sheet ?? '')
+  const columns = template ? templateColumns(template).filter((c) => c !== 'amount') : []
+  const headers = sheets.find((x) => x.name === sheet)
+  const missing = sheet && headers ? columns.filter((c) => !headers.headers.includes(c)) : []
+  const shared = used.some((x) => x.sheet === sheet)
+  const none = unused.length === 0 && used.length === 0
+
+  return (
+    <Dialog title={t('changeSheet.title', { set })} onClose={onClose} guide="set">
+      <form
+        className="dialog-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (sheet) onChange(sheet)
+        }}
+      >
+        <p className="muted small">
+          {current ? t('changeSheet.current', { sheet: current }) : t('changeSheet.currentMissing')}
+        </p>
+        {none ? (
+          <p>{t('changeSheet.none')}</p>
+        ) : (
+          <label>
+            {t('changeSheet.sheet')}
+            <select value={sheet} onChange={(e) => setSheet(e.target.value)} autoFocus>
+              {unused.length > 0 && (
+                <optgroup label={t('changeSheet.unusedGroup')}>
+                  {unused.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {used.length > 0 && (
+                <optgroup label={t('newSet.sharedGroup')}>
+                  {used.map((x) => (
+                    <option key={x.sheet} value={x.sheet}>
+                      {t('newSet.sharedOption', { sheet: x.sheet, set: x.set })}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </label>
+        )}
+        {shared && <p className="muted small">{t('newSet.sharedNote')}</p>}
+        {missing.length > 0 && (
+          <p className="field-warning">
+            {t('changeSheet.missing', { columns: missing.join(', ') })}
+          </p>
+        )}
+        {current && <p className="muted small">{t('changeSheet.keep', { sheet: current })}</p>}
+        <div className="dialog-buttons">
+          <button type="button" onClick={onClose}>
+            {t('dialog.cancel')}
+          </button>
+          <button type="submit" className="primary" disabled={!sheet}>
+            {t('changeSheet.ok')}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}

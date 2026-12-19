@@ -219,6 +219,21 @@ export const en = {
   'newSet.sharedNote':
     'The new set uses the same rows: a change to the data applies to every set on the sheet. Choose a name different from the sheet.',
   'newSet.columns': 'The new sheet will have the columns: {columns}',
+  'changeSheet.menu': 'Change data sheet…',
+  'tip.changeSheet':
+    'Link the set to another sheet of the data file; the current sheet stays in the file',
+  'changeSheet.title': 'Change data sheet of {set}',
+  'changeSheet.current': 'Current sheet: {sheet}',
+  'changeSheet.currentMissing': 'The set has no sheet in the data file right now.',
+  'changeSheet.none':
+    'The data file has no other sheet to choose. Add one in Excel (or import one with Check data file…) and reload.',
+  'changeSheet.sheet': 'New sheet',
+  'changeSheet.unusedGroup': 'Sheets not linked to a set',
+  'changeSheet.missing':
+    'This sheet lacks columns that the template reads: {columns}. You can add them afterwards with Add a field.',
+  'changeSheet.keep':
+    'The sheet {sheet} is not deleted: if no other set uses it, it stays in the data file among the sheets not linked to a set.',
+  'changeSheet.ok': 'Change sheet',
   'addColumn.title': 'Add a field',
   'addColumn.missing': 'Columns the template reads that this sheet lacks:',
   'addColumn.property': 'Property of a layer',
