@@ -109,7 +109,7 @@ export default function TopBar({
   // orizzontale, un portatile piccolo) resta su una riga con i menu raccolti sotto ⋯
   const full = useMinWidth(FULL_BAR_FROM) && width === 'wide'
   // la barra compatta sotto i 1300 punti (un iPad in orizzontale) non ha posto per tutto:
-  // la cronologia resta nel menu del progetto e «Salvato» compare solo quando c'è da salvare
+  // «Salvato» compare solo quando c'è da salvare (la cronologia resta, è un'icona sola)
   const roomy = useMinWidth(ROOMY_FROM)
   // sotto i 1180 punti (quanto un iPad Air in orizzontale) le aree vanno su una riga loro, come
   // nelle finestre medie: con «Salva» accanto a Esporta non ci starebbero
@@ -261,7 +261,7 @@ export default function TopBar({
         {width !== 'narrow' && (
           <span className="tool-group">
             {undo}
-            {width === 'wide' && roomy && history3}
+            {history3}
           </span>
         )}
         {width !== 'narrow' && languageSelect(true)}

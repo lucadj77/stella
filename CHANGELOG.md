@@ -15,6 +15,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Fixes
 
+- **History button.** The **Edit history** button next to undo and redo shows again in windows narrower than 1300 points.
 - **Table setup on a board's spaces.** A row or a hand attached to a space (`on=@board cell=r,c`) puts its first card on that space and the others on the following spaces, at the grid's step, instead of centring the whole row on one space. Boards with several grids work too: dragging attaches to the nearest space of any grid, and in the code the grid's name goes before the space (`cell=track:1,4`).
 - **Phones.** Help tables put the code above its explanation, so shortcuts no longer break letter by letter, and full-screen windows scroll on their own while the page below stays still. The template editor, card anatomy, table setup and Prepare the table are no longer reachable on a phone: a notice says to use a computer or a tablet.
 - **Table setup.** An element with **Only if…** was written again in the setup at every save of the editor when the current choice had its variant off.
@@ -28,6 +29,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Correzioni
 
+- **Pulsante della cronologia.** Il pulsante **Cronologia delle modifiche** accanto ad annulla e ripristina compare di nuovo nelle finestre più strette di 1300 punti.
 - **Schema del tavolo sulle caselle.** Una fila o una mano agganciata a una casella (`on=@plancia cell=r,c`) mette la prima carta su quella casella e le altre sulle caselle che seguono, con il passo della griglia, invece di centrare tutta la fila su una casella. Funzionano anche le plance con più griglie: trascinando ci si aggancia alla casella più vicina di qualsiasi griglia, e nel codice il nome della griglia va davanti alla casella (`cell=percorso:1,4`).
 - **Telefono.** Le tabelle dell'Aiuto mettono il codice sopra la spiegazione, così le scorciatoie non si spezzano più lettera per lettera, e le finestre a tutto schermo scorrono da sole mentre la pagina sotto resta ferma. L'editor dei template, l'anatomia della carta, lo schema del tavolo e Prepara il tavolo non si raggiungono più dal telefono: un avviso dice di usare un computer o un tablet.
 - **Schema del tavolo.** Un elemento con **Solo se…** si riscriveva nello schema a ogni salvataggio dell'editor quando la scelta corrente aveva la sua variante spenta.
