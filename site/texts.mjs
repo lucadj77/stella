@@ -160,36 +160,34 @@ export const texts = {
         'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#17-la-versione-web',
       // il video su StellaSync: finché l'indirizzo è vuoto il link non compare
       sync: 'Guarda il video su StellaSync',
-      syncHref: '',
+      syncHref: 'https://www.youtube.com/watch?v=xITfiTfY-Ps',
       videoLabel:
         'Stella su tablet e telefono: aggiungerla alla schermata Home, StellaSync, cosa si fa su ogni dispositivo'
     },
     tutorial: {
       title: 'Tutorial',
-      text: 'Video brevi per imparare subito a usare Stella Game Center, e approfondimenti su un argomento alla volta.',
+      text: 'Una serie di video che costruisce un gioco intero, Meraviglie, da un progetto vuoto fino alla stampa e al tavolo di gioco: ogni video spiega una parte di Stella Game Center.',
       soon: 'I primi video arrivano a breve.',
       playlist: 'Tutti i video nella playlist di YouTube',
       news: 'Escono di continuo nuovi tutorial: iscriviti al canale YouTube per sapere ogni volta che ne pubblico uno.',
       subscribe: 'Iscriviti al canale',
       // i gruppi della sezione, nell'ordine in cui compaiono
       groups: {
-        start: ['Inizia qui', 'Il percorso consigliato per cominciare.'],
-        wunder: [
-          'Un esempio di gioco completo',
-          'Quattro video collegati: un gioco di carte con grafica professionale, dal primo template all’esportazione per la stampa.'
+        start: [
+          'Inizia qui',
+          'Il gioco d’esempio in tre minuti, l’installazione e una prima carta.'
         ],
-        components: ['Componenti', 'Carte, plance, segnalini, tessere e dadi.'],
-        text: ['Testo e formule', 'Cosa c’è scritto sulle carte e come cambia da una all’altra.'],
-        data: ['Dati e lingue', 'Il foglio di calcolo e i giochi in più lingue.'],
+        game: [
+          'Il gioco passo per passo',
+          'Meraviglie costruito da un progetto vuoto: template, dati, formule, gli altri componenti, il regolamento e la stampa.'
+        ],
         play: [
-          'Il tavolo di gioco',
-          'Giocare il prototipo dentro Stella, prepararne il tavolo e le regole.'
+          'Dal gioco al tavolo',
+          'Tabletop Simulator, il tavolo di gioco di Stella con turni, automazioni, bot e partite in rete.'
         ],
-        table: ['Dal file al tavolo', 'Stampa, Tabletop Simulator e regolamento.'],
-        tools: ['Strumenti', 'Per lavorare meglio e senza perdere niente.'],
-        deep: [
-          'Approfondimenti',
-          'Un argomento alla volta, con tutte le opzioni e un progetto da scaricare per seguire passo passo.'
+        tools: [
+          'Strumenti',
+          'Gestire il progetto, lavorare con un agente IA e tenere i progetti su Google Drive.'
         ]
       },
       project: 'Scarica il progetto del video {n}',
@@ -215,11 +213,11 @@ export const texts = {
       discordLink: 'Entra nel server Discord'
     },
     wunderPromo: {
-      title: 'Un esempio di gioco completo, passo per passo',
-      text: 'Un gioco inventato solo per mostrare Stella: carte reperto illustrate con tavole naturalistiche, mecenati, sale, gettoni, un dado e un tabellone con il percorso dei punti. Quattro video mostrano come nasce tutto in Stella, dal primo template ai file per la stampa a casa.',
-      button: 'Guarda il primo video',
+      title: 'Meraviglie, un gioco completo passo per passo',
+      text: 'Un gioco inventato solo per mostrare Stella: carte reperto illustrate con tavole naturalistiche, mecenati, sale, gettoni, un dado e un tabellone con il percorso dei punti. I tutorial lo costruiscono da un progetto vuoto, un video per ogni passo, fino alla stampa e al tavolo di gioco.',
+      button: 'Guarda Meraviglie in tre minuti',
       short: 'Guarda in 40 secondi',
-      project: 'Scarica il progetto completo (34 MB)',
+      project: 'Scarica il progetto completo (12 MB)',
       alt: 'I componenti del gioco d’esempio: tabellone, carte reperto, mecenate, sala, gettoni e dado'
     },
     tablePromo: {
@@ -566,38 +564,30 @@ export const texts = {
         'https://github.com/lucadj77/stella/blob/main/docs/guide/README.md#17-the-web-version',
       // the StellaSync video: while the address is empty the link is hidden
       sync: 'Watch the StellaSync video',
-      syncHref: '',
+      syncHref: 'https://www.youtube.com/watch?v=Sc_oQqnmw3E',
       videoLabel:
         'Stella on tablets and phones: adding it to the Home Screen, StellaSync, what you do on each device'
     },
     tutorial: {
       title: 'Tutorials',
-      text: 'Short videos to start using Stella Game Center right away, and deep dives on one topic at a time.',
+      text: 'A series of videos that builds a whole game, Marvels, from an empty project to printing and the game table: each video explains one part of Stella Game Center.',
       soon: 'The first videos are coming soon.',
       playlist: 'All the videos in the YouTube playlist',
       news: 'New tutorials come out all the time: subscribe to the YouTube channel to hear about each new one.',
       subscribe: 'Subscribe to the channel',
       groups: {
-        start: ['Start here', 'The suggested path to get started.'],
-        wunder: [
-          'An example of a complete game',
-          'Four connected videos: a card game with professional graphics, from the first template to the print export.'
+        start: ['Start here', 'The example game in three minutes, installing and a first card.'],
+        game: [
+          'The game step by step',
+          'Marvels built from an empty project: templates, data, formulas, the other components, the rulebook and printing.'
         ],
-        components: ['Components', 'Cards, boards, tokens, tiles and dice.'],
-        text: [
-          'Text and formulas',
-          'What is written on the cards and how it changes from one to the next.'
-        ],
-        data: ['Data and languages', 'The spreadsheet and games in several languages.'],
         play: [
-          'The game table',
-          'Playing your prototype inside Stella, preparing its table and rules.'
+          'From the game to the table',
+          'Tabletop Simulator, and Stella’s game table with turns, automations, bots and online games.'
         ],
-        table: ['From file to table', 'Printing, Tabletop Simulator and the rulebook.'],
-        tools: ['Tools', 'To work better and never lose anything.'],
-        deep: [
-          'Deep dives',
-          'One topic at a time, with every option and a project to download and follow along.'
+        tools: [
+          'Tools',
+          'Managing the project, working with an AI agent and keeping projects on Google Drive.'
         ]
       },
       project: 'Download the project of video {n}',
@@ -622,11 +612,11 @@ export const texts = {
       discordLink: 'Join the Discord server'
     },
     wunderPromo: {
-      title: 'An example of a complete game, step by step',
-      text: 'A game made up only to show Stella: specimen cards illustrated with natural history plates, patrons, rooms, tokens, a die and a board with the score track. Four videos show how it all comes together in Stella, from the first template to the files for printing at home.',
-      button: 'Watch the first video',
+      title: 'Marvels, a complete game step by step',
+      text: 'A game made up only to show Stella: specimen cards illustrated with natural history plates, patrons, rooms, tokens, a die and a board with the score track. The tutorials build it from an empty project, one video for each step, up to printing and the game table.',
+      button: 'Watch Marvels in three minutes',
       short: 'Watch it in 40 seconds',
-      project: 'Download the complete project (34 MB)',
+      project: 'Download the complete project (12 MB)',
       alt: 'The components of the example game: board, specimen cards, patron, room, tokens and die'
     },
     tablePromo: {
@@ -820,738 +810,423 @@ export const texts = {
 export const videos = [
   {
     n: 1,
-    it: 'Panoramica delle funzioni di base',
-    en: 'An overview of the basic functions',
+    it: 'Stella in tre minuti',
+    en: 'Stella in three minutes',
     about: {
-      it: 'Cosa fa Stella, in quattro minuti: template, set, esportazione.',
-      en: 'What Stella does, in four minutes: templates, sets, export.'
+      it: 'Un giro veloce su Meraviglie, il gioco d’esempio finito: le quattro aree di Stella, un componente con il suo template, il regolamento, la stampa e il tavolo di gioco.',
+      en: 'A quick tour of Marvels, the finished example game: Stella’s four areas, a component with its template, the rulebook, printing and the game table.'
     },
-    minutes: 4,
+    minutes: 3,
     url: {
-      it: 'https://www.youtube.com/watch?v=GYwoJcKFGSg',
-      en: 'https://www.youtube.com/watch?v=qe6E6msuJDw'
+      it: 'https://www.youtube.com/watch?v=mJ4Y82qX1gg',
+      en: 'https://www.youtube.com/watch?v=zUDfCUXEGA0'
     }
   },
   {
     n: 2,
-    it: 'Il tuo primo componente da zero',
-    en: 'Your first component from scratch',
+    it: 'Installare e aggiornare',
+    en: 'Install and update',
     about: {
-      it: 'Un template e un set da un progetto vuoto, passo per passo.',
-      en: 'A template and a set from an empty project, step by step.'
+      it: 'Come installare Stella su Mac, Windows e Linux, come aprire la versione web nel browser e come arrivano gli aggiornamenti, anche quelli beta.',
+      en: 'How to install Stella on Mac, Windows and Linux, how to open the web version in the browser, and how updates arrive, beta ones included.'
     },
-    minutes: 10,
+    minutes: 4,
     url: {
-      it: 'https://www.youtube.com/watch?v=l7tMw_gYE7k',
-      en: 'https://www.youtube.com/watch?v=dIXdNuigAnY'
+      it: 'https://www.youtube.com/watch?v=6qwgoeyZu3U',
+      en: 'https://www.youtube.com/watch?v=BhghDDWihxs'
     }
   },
   {
     n: 3,
-    it: 'Da Stella a Tabletop Simulator',
-    en: 'From Stella to Tabletop Simulator',
+    it: 'La prima carta in dieci minuti',
+    en: 'Your first card in ten minutes',
     about: {
-      it: 'Mazzi, segnalini e plance pronti da caricare in Tabletop Simulator.',
-      en: 'Decks, tokens and boards ready to load into Tabletop Simulator.'
+      it: 'Una prima carta da zero, semplificata: un progetto nuovo, un componente, titolo, immagine e testo, tre carte e il PDF da stampare.',
+      en: 'A first card from scratch, simplified: a new project, a component, title, image and text, three cards and the PDF to print.'
     },
-    minutes: 5,
+    minutes: 3,
     url: {
-      it: 'https://www.youtube.com/watch?v=73utF9RZoKU',
-      en: 'https://www.youtube.com/watch?v=k01RVCPnH1s'
+      it: 'https://www.youtube.com/watch?v=OCKwNXL67-o',
+      en: 'https://www.youtube.com/watch?v=DwqSU9vyyXA'
     }
   },
   {
     n: 4,
-    it: 'Testo, icone, stili e formule',
-    en: 'Text, icons, styles and formulas',
+    it: 'Il lavoro preparatorio',
+    en: 'The groundwork',
     about: {
-      it: 'Il testo sulle carte: icone nel testo, stili e le prime formule.',
-      en: 'Text on the cards: icons in the text, styles and the first formulas.'
+      it: 'Si parte da un progetto vuoto e dallo schizzo della carta: prima di disegnare si preparano le immagini, i colori, le icone, i caratteri e gli stili che il gioco userà.',
+      en: 'We start from an empty project and a sketch of the card: before drawing, we prepare the images, colours, icons, fonts and styles the game will use.'
     },
-    minutes: 5,
+    minutes: 9,
     url: {
-      it: 'https://www.youtube.com/watch?v=2I0ABob4DoQ',
-      en: 'https://www.youtube.com/watch?v=SKoi6EaFY6k'
+      it: 'https://www.youtube.com/watch?v=RxZRGuGuap8',
+      en: 'https://www.youtube.com/watch?v=Npyv1GJq_jw'
     }
   },
   {
     n: 5,
-    it: 'Il regolamento e gli altri documenti',
-    en: 'The rulebook and other documents',
+    it: 'I livelli del template',
+    en: 'The template layers',
     about: {
-      it: 'Il regolamento con le carte vere dentro, esportato in PDF e Word.',
-      en: 'The rulebook with the real cards in it, exported to PDF and Word.'
+      it: 'Il componente Reperti e il suo template, costruito livello per livello sulla tela vuota: fondo e cornice, la finestra dell’illustrazione, i testi e il medaglione dei punti.',
+      en: 'The Specimens component and its template, built layer by layer on the empty canvas: background and frame, the illustration window, the texts and the points medallion.'
     },
     minutes: 6,
     url: {
-      it: 'https://www.youtube.com/watch?v=DT5c1bqGnFk',
-      en: 'https://www.youtube.com/watch?v=OANiGw-J0MQ'
+      it: 'https://www.youtube.com/watch?v=ZE2Nfrbpjv0',
+      en: 'https://www.youtube.com/watch?v=CvyFU3bmiyA'
     }
   },
   {
     n: 6,
-    it: 'Stella con un agente IA',
-    en: 'Stella with an AI agent',
+    it: 'Le decorazioni',
+    en: 'The decorations',
     about: {
-      it: 'Il comando stella e la skill per lavorare con un agente IA.',
-      en: 'The stella command and the skill for working with an AI agent.'
+      it: 'Le decorazioni del reperto: bordo e filetti, il fregio d’angolo raggruppato e duplicato, la finestra dell’illustrazione con ombra e bordo, il medaglione con sfumature e ombra.',
+      en: 'The specimen’s decorations: border and rules, the corner ornament grouped and duplicated, the illustration window with shadow and border, the medallion with gradients and shadow.'
     },
-    minutes: 4,
+    minutes: 8,
     url: {
-      it: 'https://www.youtube.com/watch?v=ymvGmxgpxgA',
-      en: 'https://www.youtube.com/watch?v=7EylDX9GKOU'
+      it: 'https://www.youtube.com/watch?v=6leL9m6F9_s',
+      en: 'https://www.youtube.com/watch?v=3vpHbPC9yuc'
     }
   },
   {
     n: 7,
-    it: 'Plance, tessere, segnalini e dadi',
-    en: 'Boards, tiles, tokens and dice',
+    it: 'Cosa cambia da una carta all’altra',
+    en: 'What changes from card to card',
     about: {
-      it: 'Gli altri componenti oltre alle carte: forme, misure e dadi.',
-      en: 'The components beyond cards: shapes, sizes and dice.'
+      it: 'Che cosa cambia da una carta all’altra: i livelli Campo, le prime carte nel modulo, un elenco per la famiglia e la fascia con il suo nome, fino a tre carte diverse.',
+      en: 'What changes from card to card: Field layers, the first cards in the form, a list for the family and the band with its name, up to three different cards.'
     },
-    minutes: 9,
+    minutes: 4,
     url: {
-      it: 'https://www.youtube.com/watch?v=8wrjo3743w8',
-      en: 'https://www.youtube.com/watch?v=uFpBpGkuAYc'
+      it: 'https://www.youtube.com/watch?v=9nUHhVKTTnk',
+      en: 'https://www.youtube.com/watch?v=oOPAp8F3r8Q'
     }
   },
   {
     n: 8,
-    it: 'Le griglie: caselle, numeri e regole',
-    en: 'Grids: cells, numbers and rules',
+    it: 'Valore e Formula',
+    en: 'Value and Formula',
     about: {
-      it: 'Griglie di caselle per plance e tracciati: numeri, regole e contenuti diversi.',
-      en: 'Grids of cells for boards and tracks: numbers, rules and different content.'
+      it: 'Livelli Valore calcolati con una formula: la fascia prende il colore e il simbolo della famiglia, le stelle si ripetono secondo la rarità e il prezzo si calcola da solo.',
+      en: 'Value layers calculated with a formula: the band takes the family’s colour and symbol, the stars repeat according to rarity and the price works itself out.'
     },
     minutes: 10,
     url: {
-      it: 'https://www.youtube.com/watch?v=uJCO9J_bdLI',
-      en: 'https://www.youtube.com/watch?v=TtTKJ9p3pxA'
+      it: 'https://www.youtube.com/watch?v=fIpg_-NRIOA',
+      en: 'https://www.youtube.com/watch?v=bGG3ectZQ64'
     }
   },
   {
     n: 9,
-    it: 'Stampare i componenti',
-    en: 'Printing your components',
+    it: 'Testo, icone e stili',
+    en: 'Text, icons and styles',
     about: {
-      it: 'Il PDF da stampare a casa o in tipografia, fronte e retro.',
-      en: 'The PDF for home or print shop, fronts and backs.'
+      it: 'Il testo dell’effetto con icone e stili scelti dai pulsanti dell’editor, le variabili che cambiano un colore su tutte le carte, il testo che si riduce per stare nel riquadro e il retro della carta.',
+      en: 'The effect text with icons and styles picked from the editor buttons, variables that change a colour on every card, text that shrinks to fit its box, and the card back.'
     },
-    minutes: 9,
+    minutes: 7,
     url: {
-      it: 'https://www.youtube.com/watch?v=y1hWXNolGC8',
-      en: 'https://www.youtube.com/watch?v=lV4Sccgbm0I'
+      it: 'https://www.youtube.com/watch?v=JbMrUWr6MzA',
+      en: 'https://www.youtube.com/watch?v=czavAf-D-cQ'
     }
   },
   {
     n: 10,
-    it: 'I dati dal foglio di calcolo',
-    en: 'Data from the spreadsheet',
+    it: 'Variabili con parametri',
+    en: 'Variables with parameters',
     about: {
-      it: 'Le carte da un foglio Excel, LibreOffice o Google Sheets.',
-      en: 'Cards from an Excel, LibreOffice or Google Sheets file.'
+      it: 'Le regole simili si scrivono una volta sola, come variabili di testo con parametri: ogni carta dà solo i numeri.',
+      en: 'Similar rules are written only once, as text variables with parameters: each card just gives the numbers.'
     },
-    minutes: 9,
+    minutes: 6,
     url: {
-      it: 'https://www.youtube.com/watch?v=EtS5nl_aKAg',
-      en: 'https://www.youtube.com/watch?v=hlKHMJOoNos'
+      it: 'https://www.youtube.com/watch?v=1BsUQj30sTk',
+      en: 'https://www.youtube.com/watch?v=62FymRvv5Vw'
     }
   },
   {
     n: 11,
-    it: 'Immagini, icone e font',
-    en: 'Images, icons and fonts',
+    it: 'Il set delle carte',
+    en: 'The card set',
     about: {
-      it: 'Immagini, cataloghi di icone e font per i componenti.',
-      en: 'Images, icon catalogs and fonts for your components.'
+      it: 'Dalle prime carte alle 40 del gioco: la vista Tabella, il foglio Excel preparato a parte, l’importazione con il confronto riga per riga, poi cercare, filtrare e ordinare.',
+      en: 'From the first cards to the game’s 40: the Table view, the Excel sheet prepared separately, the import with its row-by-row comparison, then searching, filtering and sorting.'
     },
-    minutes: 6,
+    minutes: 3,
     url: {
-      it: 'https://www.youtube.com/watch?v=LhgecwJeUWU',
-      en: 'https://www.youtube.com/watch?v=Rw60_QDED9Q'
+      it: 'https://www.youtube.com/watch?v=Yj_8oDWDEGg',
+      en: 'https://www.youtube.com/watch?v=lAI_HnDhfN4'
     }
   },
   {
     n: 12,
-    it: 'Un gioco in più lingue',
-    en: 'A game in several languages',
+    it: 'Template derivati o varianti?',
+    en: 'Derived templates or variants?',
     about: {
-      it: 'Gli stessi componenti in più lingue, dal foglio e nei testi fissi.',
-      en: 'The same components in several languages, from the sheet and in fixed texts.'
+      it: 'Varianti o template derivati: il reperto raro come variante dello stesso template, il mecenate come template derivato con un set suo, e una modifica al template base che arriva a entrambi.',
+      en: 'Variants or derived templates: the rare specimen as a variant of the same template, the patron as a derived template with its own set, and a change to the base template that reaches both.'
     },
     minutes: 6,
     url: {
-      it: 'https://www.youtube.com/watch?v=1eV4QzH_3XI',
-      en: 'https://www.youtube.com/watch?v=gszofbPThzU'
+      it: 'https://www.youtube.com/watch?v=1VMFbt4A6xU',
+      en: 'https://www.youtube.com/watch?v=wI1T60vLY0g'
     }
   },
   {
     n: 13,
-    it: 'L’assistente formule',
-    en: 'The formula assistant',
+    it: 'Tessere, segnalini e dadi',
+    en: 'Tiles, tokens and dice',
     about: {
-      it: 'Le formule costruite a parole, senza scriverle a mano.',
-      en: 'Formulas built in plain words, without typing them.'
+      it: 'Tre componenti nuovi, ognuno con il suo tipo e formato: il gettone rotondo con le monete, la sala come tessera quadrata e la faccia del dado.',
+      en: 'Three new components, each with its own type and format: the round token with coins, the hall as a square tile, and the die face.'
     },
-    minutes: 11,
+    minutes: 12,
     url: {
-      it: 'https://www.youtube.com/watch?v=z-LHAFi0z3Y',
-      en: 'https://www.youtube.com/watch?v=5Go9c8dgOSc'
-    }
-  },
-  {
-    n: 16,
-    it: 'Generare le carte e dividere un’immagine',
-    en: 'Generating cards and splitting an image',
-    about: {
-      it: 'Tante carte in un colpo solo, e una mappa divisa tra le carte.',
-      en: 'Many cards in one go, and a map split across cards.'
-    },
-    minutes: 7,
-    url: {
-      it: 'https://www.youtube.com/watch?v=tiB1KT81WlE',
-      en: 'https://www.youtube.com/watch?v=p46_avMl4dU'
-    }
-  },
-  {
-    n: 17,
-    it: 'Backup e recupero',
-    en: 'Backups and recovery',
-    about: {
-      it: 'Annullare, i backup automatici, il ripristino e il cestino.',
-      en: 'Undo, automatic backups, restoring and the trash.'
-    },
-    minutes: 5,
-    url: {
-      it: 'https://www.youtube.com/watch?v=2fPQwU0LlFg',
-      en: 'https://www.youtube.com/watch?v=AeSwGYOWRCs'
-    }
-  },
-  {
-    n: 18,
-    it: 'Lavorare più veloce',
-    en: 'Working faster',
-    about: {
-      it: 'Le scorciatoie e i gesti per il lavoro di tutti i giorni.',
-      en: 'Shortcuts and gestures for everyday work.'
-    },
-    minutes: 5,
-    url: {
-      it: 'https://www.youtube.com/watch?v=p1nM-sH1cvE',
-      en: 'https://www.youtube.com/watch?v=sdlhIDNbUyg'
+      it: 'https://www.youtube.com/watch?v=V9Tnht8q0aU',
+      en: 'https://www.youtube.com/watch?v=bS5BKKi7K7E'
     }
   },
   {
     n: 14,
-    it: 'Un gioco completo, dall’idea al tavolo',
-    en: 'A complete game, from idea to table',
+    it: 'Generare i componenti',
+    en: 'Generating components',
     about: {
-      it: 'Carte, monete, plancia, dado e regolamento, fino al PDF e a Tabletop Simulator.',
-      en: 'Cards, coins, board, die and rulebook, all the way to the PDF and Tabletop Simulator.'
+      it: 'Genera… crea i componenti al posto nostro: le facce del dado da un elenco, i gettoni da tutte le combinazioni, il retro delle sale da un’immagine divisa in quattro.',
+      en: 'Generate… creates components for us: the die faces from a list, the tokens from every combination, the backs of the halls from one image split in four.'
     },
-    minutes: 20,
+    minutes: 3,
     url: {
-      it: 'https://www.youtube.com/watch?v=hQx902sBZIQ',
-      en: 'https://www.youtube.com/watch?v=zRINs94xW4o'
+      it: 'https://www.youtube.com/watch?v=8K-aELFg3Os',
+      en: 'https://www.youtube.com/watch?v=th8FDZpDQls'
     }
   },
   {
     n: 15,
-    it: 'Installare Stella e la versione web',
-    en: 'Installing Stella and the web version',
+    it: 'Il tabellone',
+    en: 'The board',
     about: {
-      it: 'Mac, Windows e Linux, gli avvisi della prima apertura, gli aggiornamenti e la versione nel browser.',
-      en: 'Mac, Windows and Linux, the first-launch warnings, updates and the browser version.'
+      it: 'Il tabellone A3 del gioco finito: tavola di fondo sfumata, cornici e fregi presi dalle carte, il titolo, il percorso dei punti, il mercato e lo spazio del dado.',
+      en: 'The finished game’s A3 board: a faded background plate, frames and ornaments taken from the cards, the title, the score track, the market and the die spot.'
+    },
+    minutes: 14,
+    url: {
+      it: 'https://www.youtube.com/watch?v=j0eXsEYM1fQ',
+      en: 'https://www.youtube.com/watch?v=nm35mHQzoCI'
+    }
+  },
+  {
+    n: 16,
+    it: 'Statistiche e bilanciamento',
+    en: 'Statistics and balance',
+    about: {
+      it: 'I numeri del mazzo di 40 reperti: famiglie, rarità, punti, la probabilità di pesca e il dado; poi leggibilità e daltonismo.',
+      en: 'The numbers of the 40-specimen deck: families, rarity, points, drawing odds and the die; then legibility and colour blindness.'
+    },
+    minutes: 2,
+    url: {
+      it: 'https://www.youtube.com/watch?v=kE4dht9xkGs',
+      en: 'https://www.youtube.com/watch?v=Di6lEfUs6Kc'
+    }
+  },
+  {
+    n: 17,
+    it: 'Il regolamento e gli altri documenti',
+    en: 'The rulebook and the other documents',
+    about: {
+      it: 'Il regolamento di Meraviglie importato da Word: pagina e caratteri, icone nel testo, l’anatomia della carta e lo schema del tavolo dentro le regole, il PDF e le note.',
+      en: 'The Marvels rulebook imported from Word: page and fonts, icons in the text, the card anatomy and the table layout inside the rules, the PDF and notes.'
+    },
+    minutes: 6,
+    url: {
+      it: 'https://www.youtube.com/watch?v=KEWsc4Q7FfU',
+      en: 'https://www.youtube.com/watch?v=g8WI3QC1VUo'
+    }
+  },
+  {
+    n: 18,
+    it: 'Una seconda lingua',
+    en: 'A second language',
+    about: {
+      it: 'Meraviglie anche in inglese: aggiungere una lingua, le colonne da tradurre, le carte e il regolamento in inglese.',
+      en: 'Marvels in English too: adding a language, the columns to translate, the cards and the rulebook in English.'
     },
     minutes: 3,
     url: {
-      it: 'https://www.youtube.com/watch?v=Jx6QC7Ucfrw',
-      en: 'https://www.youtube.com/watch?v=n_9rcC9e_14'
+      it: 'https://www.youtube.com/watch?v=PEV0v74eYCM',
+      en: 'https://www.youtube.com/watch?v=j6NrOT4g-SM'
     }
   },
   {
     n: 19,
-    it: 'Snap point e tag per Tabletop Simulator',
-    en: 'Snap points and tags for Tabletop Simulator',
+    it: 'Stampare',
+    en: 'Printing',
     about: {
-      it: 'Dove si agganciano gli oggetti sulla plancia, e quali: tag dei template, snap su livelli e griglie.',
-      en: 'Where objects snap on the board, and which ones: template tags, snaps on layers and grids.'
+      it: 'Stampare il gioco: il PDF a casa fronte e retro, il tabellone su più fogli, i file per la tipografia, i plotter da taglio casalinghi, i profili e i crediti.',
+      en: 'Printing the game: the home PDF front and back, the board over several sheets, files for a print shop, home cutting plotters, profiles and credits.'
     },
-    minutes: 6,
+    minutes: 2,
     url: {
-      it: 'https://www.youtube.com/watch?v=nJ9AjWRp_0E',
-      en: 'https://www.youtube.com/watch?v=XSceyDoLmw8'
+      it: 'https://www.youtube.com/watch?v=AA6vg4VT9ow',
+      en: 'https://www.youtube.com/watch?v=kGBoOfBgIhw'
     }
   },
   {
     n: 20,
-    it: 'Approfondimento: il testo',
-    en: 'Deep dive: text',
+    it: 'Tabletop Simulator',
+    en: 'Tabletop Simulator',
     about: {
-      it: 'Formattazione, adattamento al riquadro, markup e stili, con tutte le opzioni.',
-      en: 'Formatting, fitting the box, markup and styles, with every option.'
+      it: 'Meraviglie su Tabletop Simulator: tag e snap point, l’esportazione, il caricamento su Steam Cloud, il tavolo aperto che si aggiorna e la registrazione di un playtest.',
+      en: 'Marvels on Tabletop Simulator: tags and snap points, exporting, uploading to Steam Cloud, the open table that updates, and recording a playtest.'
     },
-    minutes: 13,
+    minutes: 4,
     url: {
-      it: 'https://www.youtube.com/watch?v=zLVh4VNaADg',
-      en: 'https://www.youtube.com/watch?v=-zQmXMRJBog'
-    },
-    // il progetto da scaricare per seguire il video
-    project: {
-      it: 'progetti/mercanti.zip',
-      en: 'progetti/merchants.zip'
+      it: 'https://www.youtube.com/watch?v=5Vov2tCEBkA',
+      en: 'https://www.youtube.com/watch?v=_I_vyCWEib4'
     }
   },
   {
     n: 21,
-    it: 'Approfondimento: icone e variabili',
-    en: 'Deep dive: icons and variables',
+    it: 'Preparare il tavolo',
+    en: 'Preparing the table',
     about: {
-      it: 'Icone nel testo, variabili di ogni tipo, icone ripetute, nei dati e dalle formule.',
-      en: 'Icons in text, every kind of variable, repeated icons, icons in the data and from formulas.'
+      it: 'Il tavolo di Meraviglie costruito da zero: la mostra con tabellone, mercato, mazzo, dado e riserve, e la sala di ogni giocatore, da 2 a 4 giocatori.',
+      en: 'The Marvels table built from scratch: the display with board, market, deck, die and supplies, and each player’s hall, for 2 to 4 players.'
     },
-    minutes: 11,
+    minutes: 6,
     url: {
-      it: 'https://www.youtube.com/watch?v=gYUayFjoemo',
-      en: 'https://www.youtube.com/watch?v=Sg-ktAAh1Ww'
-    },
-    project: {
-      it: 'progetti/contratti.zip',
-      en: 'progetti/contracts.zip'
+      it: 'https://www.youtube.com/watch?v=uVkNY5j579k',
+      en: 'https://www.youtube.com/watch?v=NObK7VPeHc0'
     }
   },
   {
     n: 22,
-    it: 'Approfondimento: due campi, tutta la carta',
-    en: 'Deep dive: two fields, the whole card',
+    it: 'Giocare sul tavolo',
+    en: 'Playing on the table',
     about: {
-      it: 'Due livelli Valore e tutto il resto della carta calcolato da formule e variabili.',
-      en: 'Two Value layers, and the rest of the card computed by formulas and variables.'
+      it: 'Si gioca sul tavolo preparato nel video precedente: il mazzo e il mercato, prendere un reperto, la mano, la vista di ogni giocatore e il registro delle mosse.',
+      en: 'Playing on the table prepared in the previous video: the deck and the market, taking a specimen, the hand, each player’s view and the move log.'
     },
-    minutes: 10,
+    minutes: 2,
     url: {
-      it: 'https://www.youtube.com/watch?v=sOHOWDYIoPk',
-      en: 'https://www.youtube.com/watch?v=43E0tSVZQHM'
-    },
-    project: {
-      it: 'progetti/incontri.zip',
-      en: 'progetti/encounters.zip'
+      it: 'https://www.youtube.com/watch?v=K-iIzle7S2s',
+      en: 'https://www.youtube.com/watch?v=gc7jBNCDzqg'
     }
   },
   {
     n: 23,
-    it: 'Approfondimento: le formule',
-    en: 'Deep dive: formulas',
+    it: 'Turni, automazioni e punteggi',
+    en: 'Turns, automations and scoring',
     about: {
-      it: 'Le funzioni una alla volta su un bestiario: testo, calcoli, confronti, elenchi, colori, variabili di sistema e griglie.',
-      en: 'The functions one at a time on a bestiary: text, calculations, comparisons, lists, colors, system variables and grids.'
+      it: 'Il tavolo impara le regole: turni con due passi, l’automazione che fa pagare il reperto e quella che riempie il mercato, i punti calcolati dalla vetrina.',
+      en: 'The table learns the rules: two-step turns, the automation that makes you pay for a specimen and the one that refills the market, points calculated from the showcase.'
     },
-    minutes: 15,
+    minutes: 3,
     url: {
-      it: 'https://www.youtube.com/watch?v=ipwS6RiEa50',
-      en: 'https://www.youtube.com/watch?v=h3hayhBaID0'
-    },
-    project: {
-      it: 'progetti/bestiario.zip',
-      en: 'progetti/bestiary.zip'
+      it: 'https://www.youtube.com/watch?v=efwLX8Z9HTE',
+      en: 'https://www.youtube.com/watch?v=MkFNnUW8q48'
     }
   },
   {
     n: 24,
-    it: 'Approfondimento: il tabellone',
-    en: 'Deep dive: the game board',
+    it: 'Varianti, salvare e rivedere',
+    en: 'Variants, saving and replaying',
     about: {
-      it: 'Un tabellone da 38 cm pezzo per pezzo, la plancia giocatore, le pedine, la stampa a poster e Tabletop Simulator.',
-      en: 'A 38 cm board piece by piece, the player board, pawns, poster printing and Tabletop Simulator.'
+      it: 'Da 2 a 4 giocatori, la variante dei mecenati con il suo mazzo e la mano segreta, salvare la partita e rivederla.',
+      en: 'From 2 to 4 players, the patrons variant with its own deck and secret hand, saving the game and replaying it.'
     },
-    minutes: 28,
+    minutes: 2,
     url: {
-      it: 'https://www.youtube.com/watch?v=I2RtWcY2YWo',
-      en: 'https://www.youtube.com/watch?v=_Dvf3MXblf0'
-    },
-    project: {
-      it: 'progetti/tabellone.zip',
-      en: 'progetti/game-board.zip'
+      it: 'https://www.youtube.com/watch?v=-qIk3JJB02Y',
+      en: 'https://www.youtube.com/watch?v=vt_37UwqD2w'
     }
   },
   {
     n: 25,
-    it: 'Approfondimento: giocare con il caso',
-    en: 'Deep dive: playing with chance',
+    it: 'Bot e partite fra bot',
+    en: 'Bots and bot-only games',
     about: {
-      it: 'Una griglia di risorse riempita a caso: tutto a caso, con le quantità, con le caselle vuote e dal foglio.',
-      en: 'A resource grid filled at random: all random, with quantities, with empty cells and from the sheet.'
+      it: 'Due profili di bot fatti con le mosse pronte, un bot come avversario e cento partite fra soli bot per vedere se il gioco è bilanciato.',
+      en: 'Two bot profiles built from ready-made moves, a bot as an opponent, and a hundred bot-only games to see whether the game is balanced.'
     },
-    minutes: 12,
+    minutes: 2,
     url: {
-      it: 'https://www.youtube.com/watch?v=bp4MGWdtzHo',
-      en: 'https://www.youtube.com/watch?v=NcbSnlPjj3o'
-    },
-    project: {
-      it: 'progetti/risorse.zip',
-      en: 'progetti/resources.zip'
+      it: 'https://www.youtube.com/watch?v=sbB9SWdeeKg',
+      en: 'https://www.youtube.com/watch?v=PvH432_Zb_E'
     }
   },
   {
     n: 26,
-    it: 'Approfondimento: impaginare un template',
-    en: 'Deep dive: laying out a template',
+    it: 'Giocare in rete',
+    en: 'Playing online',
     about: {
-      it: 'Misure, guide e griglia, allineamenti, gruppi e maschere, Disponi i figli, Scala i livelli e vincoli, il retro e i template derivati.',
-      en: 'Sizes, guides and grid, alignment, groups and masks, Arrange children, Scale layers and constraints, the back and derived templates.'
+      it: 'Una partita di Meraviglie con altri giocatori su computer, tablet e telefono: il pannello Gioca in rete, Wi-Fi o Internet, il codice per entrare, le persone al tavolo e la chiusura della partita.',
+      en: 'A game of Marvels with other players on computers, tablets and phones: the Play online panel, Wi-Fi or Internet, the join code, the people at the table and closing the game.'
     },
-    minutes: 16,
+    minutes: 3,
     url: {
-      it: 'https://www.youtube.com/watch?v=9RCQ24GUg3Q',
-      en: 'https://www.youtube.com/watch?v=bCB3t14oRGg'
-    },
-    project: {
-      it: 'progetti/locanda.zip',
-      en: 'progetti/tavern.zip'
+      it: 'https://www.youtube.com/watch?v=JVne9iHLW5k',
+      en: 'https://www.youtube.com/watch?v=y4hF789Tw64'
     }
   },
   {
     n: 27,
-    it: 'Approfondimento: immagini e forme',
-    en: 'Deep dive: images and shapes',
+    it: 'Gestire il progetto',
+    en: 'Managing the project',
     about: {
-      it: 'Adattamenti, ritaglio, trama, colorazione, contorno, forme, riempimenti e la sezione Aspetto, su carte luogo, segnalini e tessere esagonali.',
-      en: 'Fit, crop, texture, tint, stroke, shapes, fills and the Appearance section, on place cards, tokens and hexagonal tiles.'
+      it: 'Gestire il progetto: che cosa usa che cosa, le immagini, i backup, il cestino e le informazioni del progetto.',
+      en: 'Managing the project: what uses what, images, backups, the bin and the project information.'
     },
-    minutes: 16,
+    minutes: 2,
     url: {
-      it: 'https://www.youtube.com/watch?v=klhDqqy7_iw',
-      en: 'https://www.youtube.com/watch?v=WJUt8pr3BTI'
-    },
-    project: {
-      it: 'progetti/spedizione.zip',
-      en: 'progetti/expedition.zip'
+      it: 'https://www.youtube.com/watch?v=4mbT1O0cLC4',
+      en: 'https://www.youtube.com/watch?v=51_uWr4PVEg'
     }
   },
   {
     n: 28,
-    it: 'Approfondimento: le statistiche del set',
-    en: 'Deep dive: set statistics',
+    it: 'Stella con un agente IA',
+    en: 'Stella with an AI agent',
     about: {
-      it: 'Valori, incrocio, dispersione, probabilità di pesca e dei dadi, testi, copia e colori della tabella, su un gioco di schermaglie.',
-      en: 'Values, cross table, scatter, draw and dice odds, texts, copy and table colors, on a skirmish game.'
+      it: 'Stella si usa da sola, ma un agente IA collegato con la skill e la riga di comando può fare molto lavoro: dallo schizzo al template, le carte, l’ordine nel progetto, il regolamento da Word, il tavolo e i bot.',
+      en: 'Stella works on its own, but an AI agent connected through the skill and the command line can do a lot of the work: from sketch to template, the cards, tidying the project, the rulebook from Word, the table and the bots.'
     },
-    minutes: 8,
+    minutes: 5,
     url: {
-      it: 'https://www.youtube.com/watch?v=PodvOU8QTGo',
-      en: 'https://www.youtube.com/watch?v=LJ0VJqpbHIk'
-    },
-    project: {
-      it: 'progetti/schermaglia.zip',
-      en: 'progetti/skirmish.zip'
+      it: 'https://www.youtube.com/watch?v=7rwsGeZXTeA',
+      en: 'https://www.youtube.com/watch?v=A4esNKSrOdA'
     }
   },
   {
     n: 29,
-    it: 'Approfondimento: generare i componenti',
-    en: 'Deep dive: generating components',
+    it: 'StellaSync: i progetti su Google Drive',
+    en: 'StellaSync: projects on Google Drive',
     about: {
-      it: 'Genera in tutte le sue parti: combinazioni, filtro, giri, cartelle, estrazioni a caso con i pesi e sequenze, su un set di reclute.',
-      en: 'Generate in all its parts: combinations, filter, rounds, folders, weighted random draws and sequences, on a recruits set.'
+      it: 'StellaSync tiene i progetti su Google Drive: collegare l’account, sincronizzare un progetto e aprirlo su un altro computer, quando si sincronizza, i conflitti, le copie di sicurezza, il browser, il tablet e il telefono.',
+      en: 'StellaSync keeps projects on Google Drive: connecting the account, syncing a project and opening it on another computer, when it syncs, conflicts, backups, the browser, tablets and phones.'
     },
-    minutes: 10,
+    minutes: 5,
     url: {
-      it: 'https://www.youtube.com/watch?v=rS9THc4awyM',
-      en: 'https://www.youtube.com/watch?v=NH1moTH0Y6o'
-    },
-    project: {
-      it: 'progetti/reclute.zip',
-      en: 'progetti/recruits.zip'
+      it: 'https://www.youtube.com/watch?v=xITfiTfY-Ps',
+      en: 'https://www.youtube.com/watch?v=Sc_oQqnmw3E'
     }
-  },
-  {
-    n: 30,
-    it: 'Approfondimento: variabili con parametri',
-    en: 'Deep dive: variables with parameters',
-    about: {
-      it: 'Una frase che si ripete con un numero diverso, scritta una volta: {pesca:2}, singolare e plurale, un numero su un’icona, parametri dai campi e nel regolamento.',
-      en: 'A sentence repeated with a different number, written once: {draw:2}, singular and plural, a number on an icon, parameters from fields and in the rulebook.'
-    },
-    minutes: 10,
-    url: {
-      it: 'https://www.youtube.com/watch?v=vm97xLxhHEw',
-      en: 'https://www.youtube.com/watch?v=IeybeY3G3_o'
-    },
-    project: {
-      it: 'progetti/gilda.zip',
-      en: 'progetti/guild.zip'
-    }
-  },
-  {
-    n: 31,
-    it: 'Approfondimento: elenchi e varianti',
-    en: 'Deep dive: lists and variants',
-    about: {
-      it: 'Cornici, colori e ranghi scelti da un elenco deciso nel template, con miniature e campioni; le varianti del template, scelte carta per carta.',
-      en: 'Frames, colors and ranks picked from a list set in the template, with thumbnails and swatches; template variants, picked card by card.'
-    },
-    minutes: 9,
-    url: {
-      it: 'https://www.youtube.com/watch?v=MKPHaSY_oE8',
-      en: 'https://www.youtube.com/watch?v=O0851xdtCok'
-    },
-    project: {
-      it: 'progetti/torneo.zip',
-      en: 'progetti/tournament.zip'
-    }
-  },
-  {
-    n: 32,
-    it: 'Approfondimento: template derivati o varianti?',
-    en: 'Deep dive: derived templates or variants?',
-    about: {
-      it: 'Tre squadre di calcio: un mazzo per squadra con i template derivati e i set sullo stesso foglio, oppure un mazzo unico con le varianti. Quando scegliere l’uno o le altre.',
-      en: 'Three soccer teams: one deck per team with derived templates and sets on the same sheet, or a single deck with variants. When to choose one or the other.'
-    },
-    minutes: 9,
-    url: {
-      it: 'https://www.youtube.com/watch?v=sML3oq7CRrQ',
-      en: 'https://www.youtube.com/watch?v=4BpaDnG7CiQ'
-    },
-    project: {
-      it: 'progetti/campionato.zip',
-      en: 'progetti/league.zip'
-    }
-  },
-  {
-    n: 33,
-    it: 'Approfondimento: gestisci il progetto e le immagini',
-    en: 'Deep dive: manage the project and its images',
-    about: {
-      it: 'Dove è usato ogni set, template, stile, variabile e immagine; le immagini non usate da eliminare, le cartelle senza rompere le carte, le immagini nuove trascinate ovunque e i pacchetti trascinati sulla finestra.',
-      en: 'Where each set, template, style, variable and image is used; unused images to delete, folders without breaking the cards, new images dropped anywhere and packages dropped on the window.'
-    },
-    minutes: 10,
-    url: {
-      it: 'https://www.youtube.com/watch?v=AVGgWvpGRnc',
-      en: 'https://www.youtube.com/watch?v=BlM3cMkgkWQ'
-    },
-    project: {
-      it: 'progetti/cripta.zip',
-      en: 'progetti/crypt.zip'
-    }
-  },
-  {
-    n: 34,
-    it: 'Registrare un playtest su Tabletop Simulator',
-    en: 'Recording a playtest on Tabletop Simulator',
-    about: {
-      it: 'Una partita su Tabletop Simulator registrata da Stella: mosse, note in chat e nel notebook, il riassunto alla fine, la sezione Playtest e il log per un agente IA.',
-      en: 'A game on Tabletop Simulator recorded by Stella: moves, notes in the chat and in the notebook, the summary at the end, the Playtest section and the log for an AI agent.'
-    },
-    minutes: 6,
-    url: {
-      it: 'https://www.youtube.com/watch?v=wp63rUw9DKQ',
-      en: 'https://www.youtube.com/watch?v=FJYqhOqZdgg'
-    }
-  },
-  {
-    n: 35,
-    it: 'Il tavolo di gioco in cinque minuti',
-    en: 'The game table in five minutes',
-    about: {
-      it: 'Una partita a Bottega dentro Stella: la barra del turno, le automazioni, la mano, i punteggi e il riassunto alla fine.',
-      en: 'A game of Workshop inside Stella: the turn bar, automations, the hand, scores and the summary at the end.'
-    },
-    minutes: 4,
-    url: {
-      it: 'https://www.youtube.com/watch?v=o04-FyQCcHo',
-      en: 'https://www.youtube.com/watch?v=UIuzR_BHuVs'
-    },
-    project: { it: 'progetti/bottega.zip', en: 'progetti/workshop.zip' }
-  },
-  {
-    n: 36,
-    it: 'Giocare: pezzi, mano e vista',
-    en: 'Playing: pieces, hand and view',
-    about: {
-      it: 'Prendere, girare e ruotare i pezzi, il mazzo, il dado, il menu dei pezzi, la mano e come muoversi nella vista.',
-      en: 'Taking, flipping and rotating pieces, the deck, the die, the piece menu, the hand and moving around the view.'
-    },
-    minutes: 7,
-    url: {
-      it: 'https://www.youtube.com/watch?v=8r6VdChMxsw',
-      en: 'https://www.youtube.com/watch?v=Bh9fgK46WR8'
-    }
-  },
-  {
-    n: 37,
-    it: 'Preparare il tavolo di gioco',
-    en: 'Preparing the game table',
-    about: {
-      it: 'Il tavolo di Bottega costruito da zero con i menu: aree, tabelloni, griglie, mazzo, contatori e mano.',
-      en: 'The Workshop table built from scratch with the menus: areas, boards, grids, deck, counters and hand.'
-    },
-    minutes: 10,
-    url: {
-      it: 'https://www.youtube.com/watch?v=FSjjje0U_wE',
-      en: 'https://www.youtube.com/watch?v=MXXw63TZROU'
-    },
-    project: { it: 'progetti/bottega-inizio.zip', en: 'progetti/workshop-start.zip' }
-  },
-  {
-    n: 38,
-    it: 'Turni e automazioni',
-    en: 'Turns and automations',
-    about: {
-      it: 'I turni di Bottega e sei regole che il tavolo applica da solo, con un pulsante sul tavolo e una partita di prova.',
-      en: 'Workshop’s turns and six rules the table applies by itself, with a button on the table and a test game.'
-    },
-    minutes: 17,
-    url: {
-      it: 'https://www.youtube.com/watch?v=ntlneZJe0nc',
-      en: 'https://www.youtube.com/watch?v=htq2Jmv_DII'
-    }
-  },
-  {
-    n: 39,
-    it: 'Le varianti',
-    en: 'Variants',
-    about: {
-      it: 'Un solo tavolo per Bottega con due giocatori e con quattro varianti: durata, eventi, commissioni segrete e maestri.',
-      en: 'One Workshop table for two players and four variants: length, events, secret commissions and masters.'
-    },
-    minutes: 11,
-    url: {
-      it: 'https://www.youtube.com/watch?v=tMoZ-mbDaow',
-      en: 'https://www.youtube.com/watch?v=8tcXUw3sEEA'
-    }
-  },
-  {
-    n: 40,
-    it: 'I punteggi',
-    en: 'Scores',
-    about: {
-      it: 'Il tavolo conta i punti mentre si gioca: righe di punteggio senza formule, punti scritti a mano e punti di una singola carta.',
-      en: 'The table counts the points while you play: score rows without formulas, points written by hand and points of a single card.'
-    },
-    minutes: 12,
-    url: {
-      it: 'https://www.youtube.com/watch?v=m6RjXuyczB0',
-      en: 'https://www.youtube.com/watch?v=Z5U0UJsIwNI'
-    }
-  },
-  {
-    n: 41,
-    it: 'Salvare, rivedere e chiudere il test',
-    en: 'Saving, replaying and ending the test',
-    about: {
-      it: 'Note, salvataggio e ripresa di una partita di prova, il replay mossa per mossa e il riassunto del playtest.',
-      en: 'Notes, saving and resuming a test game, move by move replay and the playtest summary.'
-    },
-    minutes: 6,
-    url: {
-      it: 'https://www.youtube.com/watch?v=W4INH2Kvl80',
-      en: 'https://www.youtube.com/watch?v=DJVKR5C6lOM'
-    }
-  },
-  {
-    n: 42,
-    it: 'Giocare in rete',
-    en: 'Playing online',
-    about: {
-      it: 'Altre persone entrano dal browser con un link, da computer, tablet o telefono: posti, mani nascoste, note e fine della partita.',
-      en: 'Other people join from their browser with a link, from a computer, tablet or phone: seats, hidden hands, notes and the end of the game.'
-    },
-    minutes: 7,
-    url: {
-      it: 'https://www.youtube.com/watch?v=zrG2r_af0UU',
-      en: 'https://www.youtube.com/watch?v=j681y20uaTU'
-    }
-  },
-  {
-    n: 43,
-    it: 'Un agente IA per il tavolo e per tutto il progetto',
-    en: 'An AI agent for the table and the whole project',
-    about: {
-      it: 'Un agente prepara il tavolo dal regolamento e lavora sul resto del progetto; si controlla e si corregge con i menu di Stella.',
-      en: 'An agent prepares the table from the rulebook and works on the rest of the project; you check and fix it with Stella’s menus.'
-    },
-    minutes: 6,
-    url: {
-      it: 'https://www.youtube.com/watch?v=2lJ3c4pX1og',
-      en: 'https://www.youtube.com/watch?v=i7IH72Ky8k0'
-    }
-  },
-  {
-    n: 44,
-    it: 'Un esempio di gioco completo (1 di 4): una carta professionale, passo per passo',
-    en: 'An example of a complete game (1 of 4): a professional card, step by step',
-    about: {
-      it: 'Il lavoro preparatorio e il template della carta reperto: cornice, colori e icone per famiglia, testo e illustrazione.',
-      en: 'The groundwork and the specimen card template: frame, colours and icons per family, text and illustration.'
-    },
-    minutes: 33,
-    url: {
-      it: 'https://www.youtube.com/watch?v=LG3D-stKdws',
-      en: 'https://www.youtube.com/watch?v=rCsKC8hL9lw'
-    }
-  },
-  {
-    n: 45,
-    it: 'Un esempio di gioco completo (2 di 4): il set di carte',
-    en: 'An example of a complete game (2 of 4): the card set',
-    about: {
-      it: 'Le prime carte scritte a mano nel modulo, poi le altre importate da un foglio di calcolo.',
-      en: 'The first cards written by hand in the form, then the others imported from a spreadsheet.'
-    },
-    minutes: 7,
-    url: {
-      it: 'https://www.youtube.com/watch?v=94OVrzbEMg4',
-      en: 'https://www.youtube.com/watch?v=ZpRPuo0QjXw'
-    }
-  },
-  {
-    n: 46,
-    it: 'Un esempio di gioco completo (3 di 4): mecenati, sale, gettoni e dado',
-    en: 'An example of a complete game (3 of 4): patrons, rooms, tokens and die',
-    about: {
-      it: 'Un template derivato per i mecenati, le tessere delle sale, i gettoni creati con Genera e un dado con le facce delle famiglie.',
-      en: 'A derived template for the patrons, the room tiles, tokens made with Generate and a die with the family faces.'
-    },
-    minutes: 13,
-    url: {
-      it: 'https://www.youtube.com/watch?v=fVJweSKEAzw',
-      en: 'https://www.youtube.com/watch?v=P-JxkWdEmNI'
-    }
-  },
-  {
-    n: 47,
-    it: 'Un esempio di gioco completo (4 di 4): il tabellone e la stampa',
-    en: 'An example of a complete game (4 of 4): the board and printing',
-    about: {
-      it: 'Il tabellone A3 con il percorso dei punti numerato da solo, poi l’esportazione fronte-retro per stampare a casa.',
-      en: 'The A3 board with a self-numbering score track, then the double-sided export for printing at home.'
-    },
-    minutes: 13,
-    url: {
-      it: 'https://www.youtube.com/watch?v=DbA1e0QA5pQ',
-      en: 'https://www.youtube.com/watch?v=5OgKQjXvrCk'
-    },
-    // il progetto completo, in italiano e in inglese
-    project: { it: 'progetti/wunderkammer.zip', en: 'progetti/wunderkammer.zip' }
   }
 ]
 
 // Le playlist con tutti i video, una per lingua
 // i gruppi della sezione Tutorial e l'ordine dei video in ciascuno (i numeri restano quelli di YouTube)
 export const videoGroups = {
-  start: [15, 1, 2, 14],
-  wunder: [44, 45, 46, 47],
-  components: [7, 8, 11, 16],
-  text: [4, 13],
-  data: [10, 12],
-  play: [35, 36, 37, 38, 39, 40, 41, 42, 43],
-  table: [9, 3, 19, 34, 5],
-  tools: [6, 17, 18],
-  deep: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
+  start: [1, 2, 3],
+  game: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+  play: [20, 21, 22, 23, 24, 25, 26],
+  tools: [27, 28, 29]
 }
+
+// i video mostrati nella sezione di Meraviglie, il gioco d'esempio costruito nei tutorial
+export const promoVideos = [1, 4, 15, 21]
 
 export const playlists = {
   it: 'https://www.youtube.com/playlist?list=PLd3mtbjgiPEo',

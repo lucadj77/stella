@@ -26,6 +26,7 @@ This version gathers the 1.19.0 betas: ready templates, Steam Cloud and the open
 - **StellaSync in the web version**, with **Sign out and erase everything** for a computer that is not yours, and a cloud icon next to synced projects.
 - **Safari and Firefox.** The web version works in these browsers too, with projects kept in the site's private space.
 - **Stella on phones and tablets.** In the browser, or added to the Home screen, Stella is made for looking at the project, its data and playing: the keyboard no longer covers fields, the table opens components from a **Pieces** tab, windows, Help and Manage project fit the screen. The template editor, anatomy and table setup stay on computers and tablets.
+- **New video tutorials.** The red play buttons, Help and the search open the 29 videos of the new series, which builds Marvels from an empty project; StellaSync has its own video.
 - **Own icon for .stella files**, and **⌘↩ / Ctrl+Enter** in the card form opens the writing panel or the image picker.
 
 #### Fixes
@@ -59,6 +60,7 @@ Questa versione raccoglie le beta della 1.19.0: template pronti, Steam Cloud e t
 - **StellaSync nella versione web**, con **Esci e cancella tutto** per un computer che non è il tuo, e una nuvola accanto ai progetti sincronizzati.
 - **Safari e Firefox.** La versione web funziona anche in questi browser, con i progetti nello spazio privato del sito.
 - **Stella su telefono e tablet.** Nel browser, o aggiunta alla schermata Home, Stella serve a guardare il progetto, i dati e a giocare: la tastiera non copre più i campi, il tavolo apre i componenti dalla scheda **Pezzi**, finestre, Aiuto e Gestisci il progetto stanno nello schermo. L'editor dei template, l'anatomia e lo schema del tavolo restano su computer e tablet.
+- **Nuovi video tutorial.** I pulsanti play rossi, l'Aiuto e la ricerca aprono i 29 video della nuova serie, che costruisce Meraviglie da un progetto vuoto; StellaSync ha il suo video.
 - **Icona propria dei file .stella**, e **⌘↩ / Ctrl+Invio** nel modulo della carta apre il pannello di scrittura o la scelta delle immagini.
 
 #### Correzioni

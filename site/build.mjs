@@ -1,7 +1,7 @@
 // Costruisce il sito di presentazione in una cartella: index.html (italiano), en/index.html, stile, script,
 // immagini (logo e screenshot presi dalla guida). Uso: node site/build.mjs <cartella di uscita>
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { contactKey, playlists, texts, videoGroups, videos } from './texts.mjs'
+import { contactKey, playlists, promoVideos, texts, videoGroups, videos } from './texts.mjs'
 
 const here = new URL('.', import.meta.url).pathname
 const repo = new URL('..', import.meta.url).pathname
@@ -235,9 +235,10 @@ for (const lang of ['it', 'en']) {
       ? ` · <a href="${esc(t.web.syncHref)}">${esc(t.web.sync)}</a>`
       : '',
     shortHref: SHORTS[lang],
-    wunderHref: videos.find((v) => v.n === 44)?.url[lang] ?? '#tutorial',
-    // i quattro video del Wunderkammer, anche nella sezione dedicata della home
-    wunderVideos: videoGroups.wunder
+    wunderHref: videos.find((v) => v.n === 1)?.url[lang] ?? '#tutorial',
+    wunderZip: `${t.root}progetti/${lang === 'it' ? 'meraviglie' : 'marvels'}.zip`,
+    // alcuni video della serie di Meraviglie, nella sezione dedicata della home
+    wunderVideos: promoVideos
       .map((n) => videos.find((v) => v.n === n))
       .filter((v) => v && v.url[lang])
       .map((v) => videoCard(v, lang, t.root))
@@ -361,7 +362,9 @@ for (const lang of ['it', 'en']) {
   const tp = t.tablePage
   const tableDir = lang === 'en' ? `${out}/table` : `${out}/it/table`
   const tableRoot = lang === 'en' ? '../' : '../../'
+  // il tavolo di gioco di Stella: i video dopo quello su Tabletop Simulator
   const tableVideos = videoGroups.play
+    .filter((n) => n !== 20)
     .map((n) => videos.find((v) => v.n === n))
     .filter((v) => v && v.url[lang])
   mkdirSync(tableDir, { recursive: true })

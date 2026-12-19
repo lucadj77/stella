@@ -251,7 +251,7 @@ export default function SyncDialog({
   }
 
   return (
-    <Dialog title="StellaSync" onClose={onClose} guide="stellasync">
+    <Dialog title="StellaSync" onClose={onClose} guide="stellasync" videos="sync">
       <div className="sync-dialog">
         <p className="sync-intro">{t('sync.intro')}</p>
         <AccountBox sync={sync} />
@@ -472,7 +472,7 @@ export function DriveProjectsDialog({
   }
 
   return (
-    <Dialog title={t('sync.driveProjects')} onClose={onClose} guide="stellasync">
+    <Dialog title={t('sync.driveProjects')} onClose={onClose} guide="stellasync" videos="sync">
       <div className="sync-dialog">
         <p className="sync-intro">{t('sync.driveProjectsIntro')}</p>
         <AccountBox sync={sync} />

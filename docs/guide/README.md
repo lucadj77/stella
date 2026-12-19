@@ -4,62 +4,48 @@ Stella is an app for making the components of a board game from a spreadsheet: c
 
 This guide follows the usual order of work: create a project, design a template, enter the components, refine texts and images, export. The examples often talk about cards, the most common component, but almost everything works the same way for the others. The examples come from a small project with three sets: characters, items and market cards.
 
-Video tutorials on YouTube, no voice ([whole playlist](https://www.youtube.com/playlist?list=PLC6t-d7-3DO0)):
+YouTube video tutorials, without voice: they build Marvels, the example game, step by step ([complete project to download](https://stella.lucadj.eu/progetti/marvels.zip), [whole playlist](https://www.youtube.com/playlist?list=PLC6t-d7-3DO0)):
 
 **Start here**
 
-- 15 · [Installing Stella and the web version](https://www.youtube.com/watch?v=n_9rcC9e_14) (3 minutes)
-- 1 · [An overview of the basic functions](https://www.youtube.com/watch?v=qe6E6msuJDw) (4 minutes)
-- 2 · [Your first component from scratch](https://www.youtube.com/watch?v=dIXdNuigAnY) (10 minutes)
-- 14 · [A complete game, from idea to table](https://www.youtube.com/watch?v=zRINs94xW4o) (20 minutes)
+- 1 · [Stella in three minutes](https://www.youtube.com/watch?v=zUDfCUXEGA0) (3 minutes)
+- 2 · [Install and update](https://www.youtube.com/watch?v=BhghDDWihxs) (4 minutes)
+- 3 · [Your first card in ten minutes](https://www.youtube.com/watch?v=DwqSU9vyyXA) (3 minutes)
 
-**Components**
+**The game step by step**
 
-- 7 · [Boards, tiles, tokens and dice](https://www.youtube.com/watch?v=uFpBpGkuAYc) (9 minutes)
-- 8 · [Grids: cells, numbers and rules](https://www.youtube.com/watch?v=TtTKJ9p3pxA) (9 minutes)
-- 11 · [Images, icons and fonts](https://www.youtube.com/watch?v=Rw60_QDED9Q) (6 minutes)
-- 16 · [Generating cards and splitting an image](https://www.youtube.com/watch?v=p46_avMl4dU) (7 minutes)
+- 4 · [The groundwork](https://www.youtube.com/watch?v=Npyv1GJq_jw) (9 minutes)
+- 5 · [The template layers](https://www.youtube.com/watch?v=CvyFU3bmiyA) (6 minutes)
+- 6 · [The decorations](https://www.youtube.com/watch?v=3vpHbPC9yuc) (8 minutes)
+- 7 · [What changes from card to card](https://www.youtube.com/watch?v=oOPAp8F3r8Q) (4 minutes)
+- 8 · [Value and Formula](https://www.youtube.com/watch?v=bGG3ectZQ64) (10 minutes)
+- 9 · [Text, icons and styles](https://www.youtube.com/watch?v=czavAf-D-cQ) (7 minutes)
+- 10 · [Variables with parameters](https://www.youtube.com/watch?v=62FymRvv5Vw) (6 minutes)
+- 11 · [The card set](https://www.youtube.com/watch?v=lAI_HnDhfN4) (3 minutes)
+- 12 · [Derived templates or variants?](https://www.youtube.com/watch?v=wI1T60vLY0g) (6 minutes)
+- 13 · [Tiles, tokens and dice](https://www.youtube.com/watch?v=bS5BKKi7K7E) (12 minutes)
+- 14 · [Generating components](https://www.youtube.com/watch?v=th8FDZpDQls) (3 minutes)
+- 15 · [The board](https://www.youtube.com/watch?v=nm35mHQzoCI) (14 minutes)
+- 16 · [Statistics and balance](https://www.youtube.com/watch?v=Di6lEfUs6Kc) (2 minutes)
+- 17 · [The rulebook and the other documents](https://www.youtube.com/watch?v=g8WI3QC1VUo) (6 minutes)
+- 18 · [A second language](https://www.youtube.com/watch?v=j6NrOT4g-SM) (3 minutes)
+- 19 · [Printing](https://www.youtube.com/watch?v=kGBoOfBgIhw) (2 minutes)
 
-**Text and formulas**
+**From the game to the table**
 
-- 4 · [Text, icons, styles and formulas](https://www.youtube.com/watch?v=SKoi6EaFY6k) (5 minutes)
-- 13 · [The formula assistant](https://www.youtube.com/watch?v=5Go9c8dgOSc) (11 minutes)
-
-**Data and languages**
-
-- 10 · [Data from the spreadsheet](https://www.youtube.com/watch?v=hlKHMJOoNos) (9 minutes)
-- 12 · [A game in several languages](https://www.youtube.com/watch?v=gszofbPThzU) (6 minutes)
-
-**From file to table**
-
-- 9 · [Printing your components](https://www.youtube.com/watch?v=lV4Sccgbm0I) (9 minutes)
-- 3 · [From Stella to Tabletop Simulator](https://www.youtube.com/watch?v=k01RVCPnH1s) (5 minutes)
-- 19 · [Snap points and tags for Tabletop Simulator](https://www.youtube.com/watch?v=XSceyDoLmw8) (6 minutes)
-- 34 · [Recording a playtest on Tabletop Simulator](https://www.youtube.com/watch?v=FJYqhOqZdgg) (6 minutes)
-- 5 · [The rulebook and other documents](https://www.youtube.com/watch?v=OANiGw-J0MQ) (5 minutes)
+- 20 · [Tabletop Simulator](https://www.youtube.com/watch?v=_I_vyCWEib4) (4 minutes)
+- 21 · [Preparing the table](https://www.youtube.com/watch?v=NObK7VPeHc0) (6 minutes)
+- 22 · [Playing on the table](https://www.youtube.com/watch?v=gc7jBNCDzqg) (2 minutes)
+- 23 · [Turns, automations and scoring](https://www.youtube.com/watch?v=MkFNnUW8q48) (3 minutes)
+- 24 · [Variants, saving and replaying](https://www.youtube.com/watch?v=vt_37UwqD2w) (2 minutes)
+- 25 · [Bots and bot-only games](https://www.youtube.com/watch?v=PvH432_Zb_E) (2 minutes)
+- 26 · [Playing online](https://www.youtube.com/watch?v=y4hF789Tw64) (3 minutes)
 
 **Tools**
 
-- 6 · [Stella with an AI agent](https://www.youtube.com/watch?v=7EylDX9GKOU) (4 minutes)
-- 17 · [Backups and recovery](https://www.youtube.com/watch?v=AeSwGYOWRCs) (5 minutes)
-- 18 · [Working faster](https://www.youtube.com/watch?v=sdlhIDNbUyg) (5 minutes)
-
-**Deep dives**
-
-- 20 · [Deep dive: text](https://www.youtube.com/watch?v=-zQmXMRJBog) (13 minutes), with the ["Merchants" project to download](https://stella.lucadj.eu/progetti/merchants.zip)
-- 21 · [Deep dive: icons and variables](https://www.youtube.com/watch?v=Sg-ktAAh1Ww) (12 minutes), with the ["Contracts" project to download](https://stella.lucadj.eu/progetti/contracts.zip)
-- 22 · [Deep dive: two fields, the whole card](https://www.youtube.com/watch?v=43E0tSVZQHM) (9 minutes), with the ["Encounters" project to download](https://stella.lucadj.eu/progetti/encounters.zip)
-- 23 · [Deep dive: formulas](https://www.youtube.com/watch?v=h3hayhBaID0) (15 minutes), with the ["Bestiary" project to download](https://stella.lucadj.eu/progetti/bestiary.zip)
-- 24 · [Deep dive: the game board](https://www.youtube.com/watch?v=_Dvf3MXblf0) (27 minutes), with the ["Game board" project to download](https://stella.lucadj.eu/progetti/game-board.zip)
-- 25 · [Deep dive: playing with chance](https://www.youtube.com/watch?v=NcbSnlPjj3o) (12 minutes), with the ["Resources" project to download](https://stella.lucadj.eu/progetti/resources.zip)
-- 26 · [Deep dive: laying out a template](https://www.youtube.com/watch?v=bCB3t14oRGg) (16 minutes), with the ["Tavern" project to download](https://stella.lucadj.eu/progetti/tavern.zip)
-- 27 · [Deep dive: images and shapes](https://www.youtube.com/watch?v=WJUt8pr3BTI) (16 minutes), with the ["Expedition" project to download](https://stella.lucadj.eu/progetti/expedition.zip)
-- 28 · [Deep dive: set statistics](https://www.youtube.com/watch?v=LJ0VJqpbHIk) (8 minutes), with the ["Skirmish" project to download](https://stella.lucadj.eu/progetti/skirmish.zip)
-- 29 · [Deep dive: generating components](https://www.youtube.com/watch?v=NH1moTH0Y6o) (10 minutes), with the ["Recruits" project to download](https://stella.lucadj.eu/progetti/recruits.zip)
-- 30 · [Deep dive: variables with parameters](https://www.youtube.com/watch?v=IeybeY3G3_o) (10 minutes), with the ["Guild" project to download](https://stella.lucadj.eu/progetti/guild.zip)
-- 31 · [Deep dive: lists and variants](https://www.youtube.com/watch?v=O0851xdtCok) (9 minutes), with the ["Tournament" project to download](https://stella.lucadj.eu/progetti/tournament.zip)
-- 32 · [Deep dive: derived templates or variants?](https://www.youtube.com/watch?v=4BpaDnG7CiQ) (9 minutes), with the ["League" project to download](https://stella.lucadj.eu/progetti/league.zip)
-- 33 · [Deep dive: manage the project and its images](https://www.youtube.com/watch?v=BlM3cMkgkWQ) (10 minutes), with the ["Crypt" project to download](https://stella.lucadj.eu/progetti/crypt.zip)
+- 27 · [Managing the project](https://www.youtube.com/watch?v=51_uWr4PVEg) (2 minutes)
+- 28 · [Stella with an AI agent](https://www.youtube.com/watch?v=A4esNKSrOdA) (5 minutes)
+- 29 · [StellaSync: projects on Google Drive](https://www.youtube.com/watch?v=Sc_oQqnmw3E) (5 minutes)
 
 Versione italiana: [../guida/README.md](../guida/README.md).
 
