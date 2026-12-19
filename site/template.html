@@ -6,11 +6,12 @@
     <title>{{title}}</title>
     <meta name="description" content="{{description}}" />
     <link rel="icon" href="{{root}}img/stella.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="en" href="https://stella.lucadj.eu/" />
-    <link rel="alternate" hreflang="it" href="https://stella.lucadj.eu/it/" />
+    {{seoHead}}
     <meta property="og:title" content="{{title}}" />
     <meta property="og:description" content="{{description}}" />
     <meta property="og:image" content="https://stella.lucadj.eu/img/{{lang}}/progetto.jpg" />
+    <meta property="og:type" content="website" />
+    {{jsonLd}}
     <link rel="stylesheet" href="{{root}}style.css" />
   </head>
   <body>

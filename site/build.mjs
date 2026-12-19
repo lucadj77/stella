@@ -23,6 +23,64 @@ const links = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">
 const CODESIGN_DIR = { en: 'code-signing-policy/', it: 'it/code-signing-policy/' }
 // informativa sulla privacy (chiesta da Google per StellaSync)
 const PRIVACY_DIR = { en: 'privacy/', it: 'it/privacy/' }
+// indirizzo pubblico del sito: serve a canonical, hreflang, sitemap e dati strutturati
+const SITE = 'https://stella.lucadj.eu/'
+// le pagine pubbliche, con la cartella inglese e quella italiana (la home inglese è la radice)
+const PAGES = {
+  home: { en: '', it: 'it/' },
+  table: { en: 'table/', it: 'it/table/' },
+  contact: { en: 'contact/', it: 'it/contact/' },
+  codesign: CODESIGN_DIR,
+  privacy: PRIVACY_DIR
+}
+// righe del <head> per i motori di ricerca: indirizzo canonico, versioni nelle due lingue
+// (l'inglese è anche quella predefinita) e indirizzo per le anteprime dei link
+const seoHead = (page, lang) =>
+  [
+    `<link rel="canonical" href="${SITE}${PAGES[page][lang]}" />`,
+    `<link rel="alternate" hreflang="en" href="${SITE}${PAGES[page].en}" />`,
+    `<link rel="alternate" hreflang="it" href="${SITE}${PAGES[page].it}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${SITE}${PAGES[page].en}" />`,
+    `<meta property="og:url" content="${SITE}${PAGES[page][lang]}" />`,
+    `<meta property="og:site_name" content="Stella Game Center" />`
+  ].join('\n    ')
+// dati strutturati della home: dicono a Google che il sito si chiama Stella Game Center e che
+// descrive un programma gratuito per Mac, Windows e Linux
+const jsonLd = (lang, t) =>
+  `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE}#website`,
+        name: 'Stella Game Center',
+        alternateName: 'Stella',
+        url: SITE,
+        inLanguage: ['en', 'it']
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Stella Game Center',
+        alternateName: 'Stella',
+        description: t.description,
+        url: `${SITE}${PAGES.home[lang]}`,
+        inLanguage: lang,
+        applicationCategory: 'DesignApplication',
+        operatingSystem: 'macOS, Windows, Linux',
+        downloadUrl: 'https://github.com/lucadj77/stella/releases/latest',
+        image: `${SITE}img/${lang}/progetto.jpg`,
+        license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        author: { '@type': 'Person', name: 'Luca Di Gialleonardo' },
+        sameAs: [
+          'https://github.com/lucadj77/stella',
+          'https://www.youtube.com/@lucadjit',
+          'https://discord.gg/bkP3a3CwkP'
+        ]
+      }
+    ]
+  }).replace(/</g, '\\u003c')}</script>`
 // bandierine nel tasto della lingua, disegnate qui per non dipendere dalle emoji del sistema
 const FLAGS = {
   it: '<svg class="flag" viewBox="0 0 3 2" width="21" height="14" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
@@ -162,6 +220,8 @@ for (const lang of ['it', 'en']) {
     // il canale con la richiesta di iscrizione già aperta
     channelHref: 'https://www.youtube.com/@lucadjit?sub_confirmation=1',
     tableHref: 'table/',
+    seoHead: seoHead('home', lang),
+    jsonLd: jsonLd(lang, t),
     codesignHref: `${t.root}${CODESIGN_DIR[lang]}`,
     privacyHref: `${t.root}${PRIVACY_DIR[lang]}`,
     tableImg: `${t.root}img/tavolo-${lang}.jpg`,
@@ -248,6 +308,8 @@ for (const lang of ['it', 'en']) {
     return tpl.replace(/\{\{([\w.]+)\}\}/g, (_, key) => (raw.has(key) ? get(key) : esc(get(key))))
   }
   const raw = new Set([
+    'seoHead',
+    'jsonLd',
     'features.items',
     'local.items',
     'shots.items',
@@ -276,6 +338,7 @@ for (const lang of ['it', 'en']) {
       home: '../',
       codesignHref: `${lang === 'en' ? '../' : '../../'}${CODESIGN_DIR[lang]}`,
       privacyHref: `${lang === 'en' ? '../' : '../../'}${PRIVACY_DIR[lang]}`,
+      seoHead: seoHead('contact', lang),
       contactOtherHref: lang === 'en' ? '../it/contact/' : '../../contact/',
       contactKey,
       contactJson: JSON.stringify({
@@ -301,6 +364,7 @@ for (const lang of ['it', 'en']) {
       home: '../',
       codesignHref: `${tableRoot}${CODESIGN_DIR[lang]}`,
       privacyHref: `${tableRoot}${PRIVACY_DIR[lang]}`,
+      seoHead: seoHead('table', lang),
       tableOtherHref: lang === 'en' ? '../it/table/' : '../../table/',
       tableImg: `${tableRoot}img/tavolo-${lang}.jpg`,
       guideHref:
@@ -336,6 +400,7 @@ for (const lang of ['it', 'en']) {
       home: '../',
       codesignHref: `${codesignRoot}${CODESIGN_DIR[lang]}`,
       privacyHref: `${codesignRoot}${PRIVACY_DIR[lang]}`,
+      seoHead: seoHead('codesign', lang),
       codesignOtherHref: `${codesignRoot}${CODESIGN_DIR[t.otherLang]}`,
       codesignSections: t.codesign.sections
         .map(
@@ -356,6 +421,7 @@ for (const lang of ['it', 'en']) {
       home: '../',
       codesignHref: `${codesignRoot}${CODESIGN_DIR[lang]}`,
       privacyHref: `${codesignRoot}${PRIVACY_DIR[lang]}`,
+      seoHead: seoHead('privacy', lang),
       privacyOtherHref: `${codesignRoot}${PRIVACY_DIR[t.otherLang]}`,
       privacySections: t.privacy.sections
         .map(
@@ -367,4 +433,27 @@ for (const lang of ['it', 'en']) {
   )
   writeFileSync(lang === 'en' ? `${out}/index.html` : `${out}/it/index.html`, html)
 }
+// mappa del sito per i motori di ricerca, con le due lingue di ogni pagina, e robots.txt che la indica
+const today = new Date().toISOString().slice(0, 10)
+writeFileSync(
+  `${out}/sitemap.xml`,
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${Object.values(PAGES)
+  .flatMap((p) =>
+    ['en', 'it'].map(
+      (lang) => `  <url>
+    <loc>${SITE}${p[lang]}</loc>
+    <lastmod>${today}</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${p.en}" />
+    <xhtml:link rel="alternate" hreflang="it" href="${SITE}${p.it}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${p.en}" />
+  </url>`
+    )
+  )
+  .join('\n')}
+</urlset>
+`
+)
+writeFileSync(`${out}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`)
 console.log(`sito in ${out}`)
