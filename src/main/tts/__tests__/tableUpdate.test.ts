@@ -160,4 +160,21 @@ describe('aggiornare il tavolo aperto', () => {
     const plan = planUpdate(table, freshPieces([card(2)]), how)
     expect(plan.replace).toEqual([])
   })
+
+  it('un mazzo con carte di misura nuova prende la scala nuova', () => {
+    const table: TtsData[] = [
+      {
+        Name: 'Deck',
+        GUID: 'd1',
+        Transform: { posX: 4, scaleX: 1, scaleY: 1, scaleZ: 1 },
+        ContainedObjects: [card(1), card(2)]
+      }
+    ]
+    const big = { posX: 0, scaleX: 1.4, scaleY: 1, scaleZ: 1.4 }
+    const fresh = freshPieces([
+      { Name: 'Deck', ContainedObjects: [card(1, { Transform: big }), card(2, { Transform: big })] }
+    ])
+    const plan = planUpdate(table, fresh, how)
+    expect(plan.replace[0].data.Transform).toMatchObject({ posX: 4, scaleX: 1.4, scaleZ: 1.4 })
+  })
 })

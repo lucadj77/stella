@@ -4,7 +4,6 @@
 // che richiede un tavolo ospitato su questo computer.
 
 import { readFile, writeFile } from 'fs/promises'
-import { dirname, join } from 'path'
 import type { TableUpdateResult } from '../../shared/export'
 import { TtsClient } from './automation'
 import { freshPieces, planUpdate, type TtsData } from './tableUpdate'
@@ -233,7 +232,9 @@ export async function addToTable(client: TtsClient, jsonFiles: string[]): Promis
 export async function updateTable(
   client: TtsClient,
   jsonFiles: string[],
-  how: { newDeckName: string; sets: string[]; partial: boolean }
+  how: { newDeckName: string; sets: string[]; partial: boolean },
+  /** Dove scrivere cosa c'era sul tavolo e cosa si è cambiato (fuori da Saved Objects) */
+  logFile?: string
 ): Promise<TableUpdateResult> {
   const objects: TtsData[] = []
   for (const file of jsonFiles) {
@@ -246,11 +247,8 @@ export async function updateTable(
   const list = Array.isArray(table) ? table : Object.values(table)
   const plan = planUpdate(list, freshPieces(objects), how)
   // quello che il tavolo aveva e quello che si cambia, per capire un aggiornamento che non torna
-  if (jsonFiles.length)
-    await writeFile(
-      join(dirname(jsonFiles[0]), 'tts-table-update.json'),
-      JSON.stringify({ table: list, plan }, null, 1)
-    ).catch(() => undefined)
+  if (logFile)
+    await writeFile(logFile, JSON.stringify({ table: list, plan }, null, 1)).catch(() => undefined)
   if (plan.replace.length || plan.popped.length || plan.added.length)
     await client.run(
       'lua.run',

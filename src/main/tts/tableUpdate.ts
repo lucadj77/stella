@@ -247,6 +247,14 @@ export function planUpdate(
       }
       if (any) {
         data = { ...data, ContainedObjects: inside }
+        // la misura di un mazzo è la scala del mazzo, non quella delle carte che contiene
+        const first = inside.find((c) => isObj(c.Transform) && stellaMemo(c))
+        if (first && isObj(first.Transform)) {
+          const t: TtsData = isObj(data.Transform) ? { ...data.Transform } : {}
+          for (const k of ['scaleX', 'scaleY', 'scaleZ'])
+            if (typeof first.Transform[k] === 'number') t[k] = first.Transform[k]
+          data.Transform = t
+        }
         if (DECK.has(top.Name as string)) renumberDeck(data)
         changed = true
       }

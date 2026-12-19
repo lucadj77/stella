@@ -1,6 +1,7 @@
 // Il caricamento su Steam Cloud come lo usa l'esportazione (RunEnv.ttsCloud), con gli errori del
 // gioco tradotti in messaggi per l'utente.
 
+import { join } from 'path'
 import { MessageError, messageFromError, msg, type Message } from '../../shared/messages'
 import { Cancelled, type TtsCloudEnv } from '../export/run'
 import { TtsClient, TtsError, ttsConfigFile } from './automation'
@@ -62,11 +63,12 @@ export function ttsCloudEnv(home: string, projectFolder: string): TtsCloudEnv {
           const client = await TtsClient.open(home)
           if (o.table === 'add') out.added = await addToTable(client, tableFiles(o.jsonFiles))
           else
-            out.table = await updateTable(client, tableFiles(o.jsonFiles), {
-              newDeckName: o.newCards,
-              sets: o.sets,
-              partial: o.partial
-            })
+            out.table = await updateTable(
+              client,
+              tableFiles(o.jsonFiles),
+              { newDeckName: o.newCards, sets: o.sets, partial: o.partial },
+              join(projectFolder, 'export', 'tts-table-update.json')
+            )
         } catch (e) {
           warnings.push(tableErrorMessage(e, home))
         }
