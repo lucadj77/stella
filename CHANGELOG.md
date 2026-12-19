@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixes
+
+- **Icons chosen by parameters in the text variable window.** A text variable with an icon and a quantity that both come from parameters, such as `{{m1}*{q1}}`, now shows the icons with the parameters' default values while you write it, instead of its code.
+
+### Italiano
+
+#### Correzioni
+
+- **Icone scelte dai parametri nella finestra delle variabili di testo.** Una variabile di testo con un'icona e una quantità che vengono entrambe dai parametri, come `{{m1}*{q1}}`, ora mentre la scrivi mostra le icone con i valori base dei parametri, invece del suo codice.
+
 ## 1.19.0
 
 ### English

@@ -324,6 +324,7 @@ export default function VariableDialog({
                 params
                 value={v.text}
                 fields={params.length ? params : numbered.map(String)}
+                base={baseValues}
                 onChange={(text) => setV({ ...v, text })}
               />
             </div>

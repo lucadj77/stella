@@ -97,14 +97,32 @@ export function fieldNames(fields: string[]): Record<string, string> {
   return Object.fromEntries(fields.map((f) => [f, `[${f}]{color=#2f6fde}`]))
 }
 
-/** Il disegno dei gettoni: icone e testi salvati come sulla carta, campi come etichette */
-export function useAtomHtml(fields: string[], language?: string): (raw: string) => string {
+/**
+ * Il disegno dei gettoni: icone e testi salvati come sulla carta, campi come etichette. base: i
+ * valori base dei parametri di una variabile; dentro un gettone composto ({{icona}*{quante}}) un
+ * parametro con un valore base prende quello, così l'icona si vede come sulla carta
+ */
+export function useAtomHtml(
+  fields: string[],
+  language?: string,
+  base?: Record<string, string>
+): (raw: string) => string {
   const variables = useContext(VariablesContext)
   const styles = useContext(StylesContext)
   const assets = useContext(AssetsContext)
   // lo stesso elenco di campi ricostruito a ogni disegno non ridisegna i gettoni
   const fieldKey = fields.join('\n')
   const fieldSet = useMemo(() => new Set(fieldKey.split('\n')), [fieldKey])
+  const baseKey = JSON.stringify(base ?? {})
+  const baseValues = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(JSON.parse(baseKey) as Record<string, string>).filter(
+          ([k, x]) => fieldSet.has(k) && x.trim() !== ''
+        )
+      ),
+    [baseKey, fieldSet]
+  )
   return useCallback(
     (raw: string): string => {
       const ref = refOf(raw)
@@ -123,7 +141,8 @@ export function useAtomHtml(fields: string[], language?: string): (raw: string) 
         const text = substituteFields(shown, {
           // le variabili nella lingua del campo (effetto@en): come sulla carta in quella lingua
           ...variableFields(variables, language),
-          ...fieldNames([...fieldSet])
+          ...fieldNames([...fieldSet]),
+          ...baseValues
         })
         const html = uniqueSvgIds(
           renderToStaticMarkup(
@@ -149,7 +168,7 @@ export function useAtomHtml(fields: string[], language?: string): (raw: string) 
         return `<span class="write-chip unknown">${esc(raw)}</span>`
       }
     },
-    [fieldSet, variables, styles, assets, language]
+    [fieldSet, baseValues, variables, styles, assets, language]
   )
 }
 

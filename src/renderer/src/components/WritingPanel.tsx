@@ -75,6 +75,8 @@ interface Props {
   params?: boolean
   /** Lingua del campo (effetto@en): le variabili si mostrano in quella lingua */
   language?: string
+  /** I valori base dei parametri (variabile di testo): i gettoni composti li usano per disegnarsi */
+  base?: Record<string, string>
 }
 
 /** Il gettone aperto con un clic */
@@ -93,7 +95,8 @@ export default function WritingPanel({
   onChange,
   onClose,
   params,
-  language
+  language,
+  base
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const variables = useContext(VariablesContext)
@@ -150,7 +153,7 @@ export default function WritingPanel({
       editor.current?.atom(p.result)
     }
   })
-  const atomHtml = useAtomHtml(fields, language)
+  const atomHtml = useAtomHtml(fields, language, base)
   const spanLook = useSpanLook()
 
   const byType = (type: Variables[string]['type']): string[] =>
