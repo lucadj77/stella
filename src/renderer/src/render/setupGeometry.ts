@@ -7,6 +7,7 @@ import {
   parseCardRef
 } from '../../../shared/model/document'
 import { gridGeometry } from '../../../shared/model/grid'
+import { hiddenCells, ruleCellFields } from '../../../shared/model/cells'
 import { walkLayers } from '../../../shared/model/normalize'
 import {
   SETUP_HAND_SPREAD,
@@ -45,6 +46,17 @@ export function cardSize(
 }
 
 /** Il template della carta richiamata, o null */
+/** I campi della riga della carta (intestazioni del set → valori), per le regole delle caselle */
+function cardFields(card: string, sets: LoadedSet[]): Record<string, string> {
+  const ref = parseCardRef(anatomyCardSource(card))
+  if (isMessage(ref)) return {}
+  const found = findCard(ref, sets)
+  if (isMessage(found)) return {}
+  const headers = found.set.data?.headers ?? []
+  const row = found.set.data?.rows[found.row] ?? []
+  return Object.fromEntries(headers.map((h, i) => [h, row[i] ?? '']))
+}
+
 function cardTemplate(card: string, sets: LoadedSet[], templates: Template[]): Template | null {
   const ref = parseCardRef(anatomyCardSource(card))
   if (isMessage(ref)) return null
@@ -304,12 +316,16 @@ export function boardCells(
   const cy = box.y + turned.h / 2
   const cells: BoardCell[] = []
   let least = Infinity
+  const fields = cardFields(board.card, sets)
   for (const g of grids) {
     const geo = gridGeometry(g)
+    // le caselle nascoste dalle regole delle caselle non ci sono: niente aggancio né file lì
+    const hidden = hiddenCells(ruleCellFields(g, fields)[0] ?? {})
     const side = Math.min(geo.cell.w, geo.cell.h) * k
     least = Math.min(least, side)
     // dalla carta dritta (mm del template) al tavolo: misura, rotazione attorno al centro, posto
     geo.centers.forEach((c, n) => {
+      if (hidden.has(n + 1)) return
       const px = (g.x + c.x) * k - size.w / 2
       const py = (g.y + c.y) * k - size.h / 2
       cells.push({

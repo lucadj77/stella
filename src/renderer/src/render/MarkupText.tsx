@@ -91,6 +91,25 @@ export function MarkupInline({ text, unit }: { text: string; unit: number }): Re
   return <Inlines list={children} k={{ unit, ratio: 1, pal, vars: variables }} styles={styles} />
 }
 
+/**
+ * Una lista di elementi del markup già analizzati, in HTML: i pezzi del testo curvo (una lettera
+ * o un'icona con i suoi stili). `unit` sono i pixel per millimetro.
+ */
+export function InlineList({
+  list,
+  unit,
+  ratio
+}: {
+  list: Inline[]
+  unit: number
+  ratio: number
+}): React.JSX.Element {
+  const styles = useContext(StylesContext)
+  const variables = useContext(VariablesContext)
+  const pal = useMemo(() => palette(variables), [variables])
+  return <Inlines list={list} k={{ unit, ratio, pal, vars: variables }} styles={styles} />
+}
+
 function BlockView({
   block: b,
   k,

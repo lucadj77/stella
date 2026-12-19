@@ -4,6 +4,28 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.0-beta.6
+
+### English
+
+#### New
+
+- **Icons and styles in curved text.** A text layer with **Curve** now shows the icons and the styles written in its text: every letter and icon follows the arc, turned like the arc at that point, with bold, italics, colors and the project's styles. Text without icons or styles is drawn as before.
+
+#### Fixes
+
+- **Table setup on a board's spaces.** Spaces hidden by the grid's space rules no longer count: a row or a card is no longer attached to them, and a row skips them.
+
+### Italiano
+
+#### Novità
+
+- **Icone e stili nel testo curvo.** Un livello di testo con **Curva** ora mostra le icone e gli stili scritti nel testo: ogni lettera e ogni icona segue l'arco, girata come l'arco in quel punto, con grassetti, corsivi, colori e stili del progetto. Il testo senza icone né stili si disegna come prima.
+
+#### Correzioni
+
+- **Schema del tavolo sulle caselle.** Le caselle nascoste dalle regole delle caselle della griglia non contano più: una fila o una carta non si aggancia lì, e una fila le salta.
+
 ## 1.19.0-beta.5
 
 ### English
