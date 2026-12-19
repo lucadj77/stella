@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ProjectMeta } from '../../../shared/model/system'
 import type { LoadedSet } from '../../../shared/project'
 import type { Side, Template } from '../../../shared/model/template'
@@ -105,7 +106,10 @@ export default function AnatomyDiagram({
   dragHint = '',
   onEditLabel,
   editHint = '',
-  onMoveLabel
+  onMoveLabel,
+  layerAt,
+  onPickLayer,
+  pickHint = ''
 }: {
   anatomy: Anatomy
   sets: LoadedSet[]
@@ -129,7 +133,16 @@ export default function AnatomyDiagram({
   editHint?: string
   /** Etichetta trascinata in su o in giù: labelY, undefined se torna all'altezza del punto */
   onMoveLabel?(index: number, y: number | undefined): void
+  /** Il riquadro (mm della carta) dell'elemento sotto un punto della faccia, da evidenziare */
+  layerAt?(face: Side, x: number, y: number): { x: number; y: number; w: number; h: number } | null
+  /** Clic su un elemento della carta: il punto in mm della faccia */
+  onPickLayer?(face: Side, x: number, y: number): void
+  pickHint?: string
 }): React.JSX.Element | null {
+  const [hover, setHover] = useState<{
+    face: Side
+    b: { x: number; y: number; w: number; h: number }
+  } | null>(null)
   const card = useBoundCard(anatomyCardSource(anatomy.card), sets, templates, project)
   if (!card) return null
   const t = card.template
@@ -216,6 +229,18 @@ export default function AnatomyDiagram({
   const above = Math.max(0, ...[...placedL, ...placedR].map((p) => -p.y))
   const total = above + Math.max(height, ...[...placedL, ...placedR].map((p) => p.y + p.h))
   const w = cardsEnd + right
+
+  /** Il punto del mouse in mm della faccia (dritta, senza la riduzione del disegno) */
+  const facePoint = (
+    e: React.MouseEvent<SVGElement>,
+    face: Side
+  ): { x: number; y: number } | null => {
+    const svg = e.currentTarget.ownerSVGElement
+    const m = svg?.getScreenCTM()
+    if (!m) return null
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
+    return { x: (pt.x - faceX(face)) / s, y: pt.y / s }
+  }
 
   /** Trascinando un punto: la posizione nell'area del livello, in frazioni, al massimo mezza area fuori */
   const startDrag = (e: React.PointerEvent<SVGCircleElement>, index: number): void => {
@@ -358,6 +383,40 @@ export default function AnatomyDiagram({
           <Edged>
             <CardSvg template={t} side={face} scale={s} />
           </Edged>
+          {onPickLayer && layerAt && (
+            <>
+              {hover?.face === face && (
+                <rect
+                  className="anatomy-pick-hover"
+                  x={hover.b.x * s}
+                  y={hover.b.y * s}
+                  width={hover.b.w * s}
+                  height={hover.b.h * s}
+                  fill="none"
+                  pointerEvents="none"
+                />
+              )}
+              {/* sopra la carta: un clic su un elemento ne aggiunge l'etichetta */}
+              <rect
+                className="anatomy-pick"
+                width={width}
+                height={height}
+                fill="transparent"
+                onPointerMove={(e) => {
+                  const p = facePoint(e, face)
+                  const b = p && layerAt(face, p.x, p.y)
+                  setHover(b ? { face, b } : null)
+                }}
+                onPointerLeave={() => setHover(null)}
+                onClick={(e) => {
+                  const p = facePoint(e, face)
+                  if (p) onPickLayer(face, p.x, p.y)
+                }}
+              >
+                <title>{pickHint}</title>
+              </rect>
+            </>
+          )}
         </g>
       ))}
       {placedL.map((p, k) => label(p, 'left', k))}

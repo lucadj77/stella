@@ -2037,9 +2037,19 @@ export const en = {
   'export.cloud.tableAddNote':
     'The exported objects are laid out in rows in the middle of the table, beside what is already there. The game must be hosted on this computer.',
   'export.cloud.tableUpdateNote':
-    'For a table already set up: the objects exported by Stella get the new images and stay where they are, decks in the same order and cards in hand included. Cards added to or removed from a set are taken from Saved Objects. Then save the game. The game must be hosted on this computer.',
+    'For a table already set up: every object exported by Stella takes everything from the new export (images, name, description, tags, snap points, size, scale and thickness) and stays where it is, decks in the same order and cards in hand included. New cards go in a pile beside the table; cards no longer in the project are listed and left on the table. Then save the game. The game must be hosted on this computer.',
   'export.cloud.added': 'Objects placed on the open table: {n}.',
-  'export.cloud.updated': 'Objects updated on the open table: {n}.',
+  'export.cloud.table.updated': 'Open table: {n} objects updated where they are.',
+  'export.cloud.table.recreated':
+    '{n} pieces changed type and were created again in the same place.',
+  'export.cloud.table.added': '{n} new cards or pieces are beside the table, on the right.',
+  'export.cloud.table.missing':
+    "No longer in the project, left on the table (remove them if you don't need them): {names}.",
+  'export.cloud.table.none': 'Open table: everything was already up to date.',
+  'export.cloud.table.save': 'Save the game in Tabletop Simulator to keep the changes.',
+  'export.cloud.newCards': '{project}: new cards',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 kept saying the table was still loading. Wait until the table is fully loaded (or host a game from the menu), then export again: the files already uploaded are not uploaded again.',
   'export.cloud.tableFailed':
     'The open table could not be changed (is a game hosted in Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed': 'An old version could not be deleted from Steam Cloud: {error}',
@@ -2425,6 +2435,7 @@ export const en = {
   'documents.editAnatomy': 'Edit anatomy',
   'documents.anatomyHint':
     'Tick the parts of the component to explain and write their labels. Labels go on the side nearest to each part. Drag a point on the drawing to move where its line ends (double-click puts it back); drag a label up or down to choose its height (remove `label` from the code to make it automatic again); double-click a label to change its text. You can also edit the code below.',
+  'documents.anatomy.pickLayer': 'Click an element of the card to add its label',
   'documents.anatomy.dragPoint': 'Drag to move the point; double-click puts it back',
   'documents.anatomy.editLabel':
     'Drag up or down to move the label; double-click to change the text',
@@ -2910,6 +2921,11 @@ export const en = {
   'web.restoreConfirm.ok': 'Restore',
   'web.pdfHint':
     'In the web version the pages go to the browser print window: choose "Save as PDF", margins "None" and turn on "Background graphics". One window for each PDF.',
+  'phone.notHere':
+    'This is prepared on a tablet or computer: on a phone Stella is for looking at the project, changing the data and playing.',
+  'phone.templateEditor':
+    'The template editor is used on a tablet or computer: on a phone Stella is for looking at the project, changing the data and playing.',
+  'phone.back': 'Back to the components',
   'about.close': 'Close',
   'app.aiTools': 'AI tools…',
   'tip.aiTools': 'Let an AI agent (Claude Code, Codex…) work on Stella projects',

@@ -16,6 +16,7 @@ import {
   anatomyCardSource,
   calloutFace,
   gridContent,
+  layerBounds,
   type Anatomy,
   type CardRef
 } from '../../../shared/model/document'
@@ -194,6 +195,18 @@ export default function InsertCardDialog({
         ]) ?? []
       )
   )
+  /** Il cursore nel campo di un'etichetta appena aggiunta (clic sulla carta o spunta) */
+  const focusLabel = (key: string): void => {
+    // dopo che il campo è comparso
+    setTimeout(() => {
+      const box = document.querySelector(`[data-label-key="${CSS.escape(key)}"]`)
+      const el = box?.querySelector('textarea')
+      if (!el) return
+      el.scrollIntoView({ block: 'nearest' })
+      el.focus()
+      el.select()
+    }, 0)
+  }
   /** Punti spostati delle etichette (at), per labelKey */
   const [points, setPoints] = useState<Map<string, { x: number; y: number }>>(
     () =>
@@ -335,6 +348,29 @@ export default function InsertCardDialog({
         layers: layerNames(face === 'front' ? template.front : template.back)
       }))
     : []
+  /** L'elemento più piccolo della faccia che contiene il punto (mm): nome, casella e riquadro */
+  const layerAtPoint = (
+    face: Side,
+    x: number,
+    y: number
+  ): { name: string; cell: number; b: { x: number; y: number; w: number; h: number } } | null => {
+    if (!template) return null
+    const list = face === 'front' ? template.front : template.back
+    let best: {
+      name: string
+      cell: number
+      b: { x: number; y: number; w: number; h: number }
+    } | null = null
+    for (const l of layerNames(list)) {
+      for (let cell = 1; cell <= Math.max(1, l.cells); cell++) {
+        const b = layerBounds(list, l.name, cell)
+        if (!b || b.w <= 0 || b.h <= 0) continue
+        if (x < b.x || y < b.y || x > b.x + b.w || y > b.y + b.h) continue
+        if (!best || b.w * b.h < best.b.w * best.b.h) best = { name: l.name, cell, b }
+      }
+    }
+    return best
+  }
   const text = !ref
     ? ''
     : pick !== undefined
@@ -423,6 +459,14 @@ export default function InsertCardDialog({
           unit={unit}
           maxWidth={pageWidth * (preview.width ?? (preview.wrap ? WRAP_WIDTH : 1))}
           font={pageFont * (preview.font ?? 1)}
+          layerAt={(face, x, y) => layerAtPoint(face, x, y)?.b ?? null}
+          onPickLayer={(face, x, y) => {
+            const hit = layerAtPoint(face, x, y)
+            if (!hit) return
+            const key = labelKey(face, hit.name, hit.cell)
+            if (!labels.has(key)) setLabels(new Map(labels).set(key, hit.name))
+            focusLabel(key)
+          }}
           onMovePoint={(index, at) => {
             const key = keyOf(index)
             if (!key) return
@@ -645,15 +689,17 @@ export default function InsertCardDialog({
             const k = labelKey(face, l.name)
             const own = labelsOf(labels, face, l.name)
             const field = (key: string): React.JSX.Element => (
-              <FormattedField
-                singleLine
-                value={labels.get(key) ?? ''}
-                placeholder={t('documents.anatomyLabel')}
-                onFocus={(el) => {
-                  labelField.current = el
-                }}
-                onChange={(v) => setLabels(new Map(labels).set(key, v))}
-              />
+              <span data-label-key={key} className="anatomy-label-field">
+                <FormattedField
+                  singleLine
+                  value={labels.get(key) ?? ''}
+                  placeholder={t('documents.anatomyLabel')}
+                  onFocus={(el) => {
+                    labelField.current = el
+                  }}
+                  onChange={(v) => setLabels(new Map(labels).set(key, v))}
+                />
+              </span>
             )
             /** Sposta l'etichetta su un'altra casella, al suo posto nell'ordine */
             const moveTo = (key: string, cell: number): void => {
@@ -672,6 +718,7 @@ export default function InsertCardDialog({
                       if (e.target.checked) next.set(k, l.name)
                       else own.forEach((o) => next.delete(o.key))
                       setLabels(next)
+                      if (e.target.checked) focusLabel(k)
                     }}
                   />
                   {l.name}

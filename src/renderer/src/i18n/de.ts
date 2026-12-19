@@ -2106,9 +2106,20 @@ export const de: Record<MessageKey, string> = {
   'export.cloud.tableAddNote':
     'Die exportierten Objekte kommen in Reihen in die Tischmitte, neben das, was schon dort liegt. Das Spiel muss auf diesem Computer gehostet sein.',
   'export.cloud.tableUpdateNote':
-    'Für einen schon vorbereiteten Tisch: Die von Stella exportierten Objekte bekommen die neuen Bilder und bleiben, wo sie sind, mit Stapeln in derselben Reihenfolge und Karten auf der Hand. Karten, die einem Set hinzugefügt oder entfernt wurden, holst du aus Saved Objects. Speichere danach das Spiel. Das Spiel muss auf diesem Computer gehostet sein.',
+    'Für einen bereits aufgebauten Tisch: Jedes von Stella exportierte Objekt übernimmt alles aus dem neuen Export (Bilder, Name, Beschreibung, Tags, Snap-Punkte, Maße, Skalierung und Dicke) und bleibt, wo es ist, Stapel in derselben Reihenfolge und Karten auf der Hand eingeschlossen. Neue Karten kommen als Stapel neben den Tisch; Karten, die das Projekt nicht mehr hat, werden aufgelistet und bleiben auf dem Tisch. Danach das Spiel speichern. Das Spiel muss auf diesem Computer gehostet werden.',
   'export.cloud.added': 'Objekte auf den offenen Tisch gelegt: {n}.',
-  'export.cloud.updated': 'Objekte auf dem offenen Tisch aktualisiert: {n}.',
+  'export.cloud.table.updated': 'Offener Tisch: {n} Objekte an ihrem Platz aktualisiert.',
+  'export.cloud.table.recreated':
+    '{n} Teile haben den Typ gewechselt und wurden an derselben Stelle neu erstellt.',
+  'export.cloud.table.added': '{n} neue Karten oder Teile liegen rechts neben dem Tisch.',
+  'export.cloud.table.missing':
+    'Nicht mehr im Projekt, auf dem Tisch gelassen (entferne sie, wenn du sie nicht brauchst): {names}.',
+  'export.cloud.table.none': 'Offener Tisch: Alles war schon aktuell.',
+  'export.cloud.table.save':
+    'Speichere das Spiel in Tabletop Simulator, um die Änderungen zu behalten.',
+  'export.cloud.newCards': '{project}: neue Karten',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 meldete weiter, dass der Tisch noch lädt. Warte, bis der Tisch ganz geladen ist (oder hoste ein Spiel im Menü), und exportiere erneut: bereits hochgeladene Dateien werden nicht erneut hochgeladen.',
   'export.cloud.tableFailed':
     'Der offene Tisch konnte nicht geändert werden (ist in Tabletop Simulator ein Spiel gehostet?): {error}',
   'export.cloud.deleteFailed':
@@ -2509,6 +2520,8 @@ export const de: Record<MessageKey, string> = {
   'documents.editAnatomy': 'Anatomie bearbeiten',
   'documents.anatomyHint':
     'Hake die Teile der Komponente an, die erklärt werden sollen, und schreibe ihre Beschriftungen. Die Beschriftungen stehen auf der Seite, die dem jeweiligen Teil am nächsten ist. Ziehe einen Punkt in der Zeichnung, um zu verschieben, wo seine Linie endet (Doppelklick setzt ihn zurück); ziehe eine Beschriftung nach oben oder unten, um ihre Höhe zu wählen (entferne `label` aus dem Code, um sie wieder automatisch zu machen); doppelklicke auf eine Beschriftung, um ihren Text zu ändern. Du kannst auch den Code unten bearbeiten.',
+  'documents.anatomy.pickLayer':
+    'Klicke auf ein Element der Karte, um seine Beschriftung hinzuzufügen',
   'documents.anatomy.dragPoint':
     'Ziehen, um den Punkt zu verschieben; Doppelklick setzt ihn zurück',
   'documents.anatomy.editLabel':
@@ -3008,6 +3021,11 @@ export const de: Record<MessageKey, string> = {
   'web.restoreConfirm.ok': 'Wiederherstellen',
   'web.pdfHint':
     'In der Webversion gehen die Seiten an das Druckfenster des Browsers: Wähle „Als PDF speichern“, Ränder „Keine“ und aktiviere „Hintergrundgrafiken“. Ein Fenster pro PDF.',
+  'phone.notHere':
+    'Das wird auf Tablet oder Computer vorbereitet: auf dem Telefon dient Stella zum Ansehen des Projekts, Ändern der Daten und Spielen.',
+  'phone.templateEditor':
+    'Der Vorlageneditor wird auf Tablet oder Computer benutzt: auf dem Telefon dient Stella zum Ansehen des Projekts, Ändern der Daten und Spielen.',
+  'phone.back': 'Zurück zu den Komponenten',
   'about.close': 'Schließen',
   'app.aiTools': 'KI-Werkzeuge…',
   'tip.aiTools': 'Lass einen KI-Agenten (Claude Code, Codex…) an Stella-Projekten arbeiten',

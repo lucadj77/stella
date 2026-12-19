@@ -6,6 +6,7 @@ import {
 } from '../../../shared/model/docEdit'
 import { CLEAR_LINE } from '../../../shared/model/document'
 import { useI18n } from '../i18n/context'
+import { MEDIUM_FROM } from '../shell/useWidthClass'
 import { runEdit as run } from './editRun'
 import type { FormatControl } from './MarkupTextarea'
 import { StyleMenu, ToolButton, WrapTools } from './TextFormatBar'
@@ -96,8 +97,12 @@ export default function DocumentToolbar({
         run(editor.current, (s, a) => insertLineBefore(s, a, CLEAR_LINE))
       )}
       {button(t('documents.insertCard'), t('documents.insertCardHint'), onCard)}
-      {button(t('documents.anatomy'), t('documents.anatomyButtonHint'), onAnatomy)}
-      {button(t('documents.setup'), t('documents.setupButtonHint'), onSetup)}
+      {window.innerWidth >= MEDIUM_FROM && (
+        <>
+          {button(t('documents.anatomy'), t('documents.anatomyButtonHint'), onAnatomy)}
+          {button(t('documents.setup'), t('documents.setupButtonHint'), onSetup)}
+        </>
+      )}
     </div>
   )
 }

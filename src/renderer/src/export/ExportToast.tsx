@@ -1,4 +1,5 @@
 import { MAX_OPEN_FILES, type ExportProgress, type ExportResult } from '../../../shared/export'
+import TableUpdateSummary from './TableUpdateSummary'
 import { browserViewable } from '../../../shared/viewable'
 import type { Message } from '../../../shared/messages'
 import { useI18n } from '../i18n/context'
@@ -59,13 +60,19 @@ export default function ExportToast({
               ×
             </button>
           </div>
-          {result?.cloud && <p className="small">{t('export.cloud.result', result.cloud)}</p>}
+          {result?.cloud && (
+            <p className="small">
+              {t('export.cloud.result', {
+                uploaded: result.cloud.uploaded,
+                reused: result.cloud.reused,
+                deleted: result.cloud.deleted
+              })}
+            </p>
+          )}
           {result?.cloud?.added !== undefined && (
             <p className="small">{t('export.cloud.added', { n: result.cloud.added })}</p>
           )}
-          {result?.cloud?.updated !== undefined && (
-            <p className="small">{t('export.cloud.updated', { n: result.cloud.updated })}</p>
-          )}
+          {result?.cloud?.table && <TableUpdateSummary table={result.cloud.table} small />}
           {!!result?.warnings.length && (
             <details>
               <summary>{t('export.toast.warnings', { n: result.warnings.length })}</summary>

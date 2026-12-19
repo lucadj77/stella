@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { parseDocument } from '../../../shared/model/document'
 import { setupSource, type Setup } from '../../../shared/model/setup'
-import { cardLabelPlace, setupView, textBoxes, textExtent } from '../render/setupGeometry'
+import {
+  cardLabelPlace,
+  setupView,
+  spreadCards,
+  textBoxes,
+  textExtent
+} from '../render/setupGeometry'
 import { normalizeTemplate, type RawTemplate } from '../../../shared/model/normalize'
 import type { LoadedSet } from '../../../shared/project'
 
@@ -193,5 +199,84 @@ describe('file, mani, caselle e frecce agganciate', () => {
   it('ruota zone e testi attorno al centro', () => {
     const v = setupView(setup('zone 0,0 40x20 rotate=90'), sets, templates, 1000, 3)
     expect(v.boxes[0]).toMatchObject({ x: 10, y: -10, w: 20, h: 40 })
+  })
+})
+
+describe('file e mani sulle caselle, più griglie', () => {
+  const sets: LoadedSet[] = [
+    {
+      name: 'Plance',
+      template: 'plancia',
+      data: { name: 'Plance', headers: ['n'], rows: [['A']] }
+    },
+    {
+      name: 'Carte',
+      template: 'carta',
+      data: { name: 'Carte', headers: ['n'], rows: [['a'], ['b'], ['c']] }
+    }
+  ]
+  const grid = (name: string, y: number, rows: number, columns: number, h: number): object => ({
+    type: 'grid',
+    name,
+    x: 0,
+    y,
+    w: 100,
+    h,
+    rows,
+    columns,
+    gap: 0,
+    padding: 0
+  })
+  const templates = [
+    normalizeTemplate({
+      name: 'plancia',
+      width: 100,
+      height: 100,
+      front: [grid('mercato', 0, 2, 4, 50), grid('percorso', 75, 1, 4, 25)]
+    } as RawTemplate),
+    normalizeTemplate({ name: 'carta', width: 20, height: 30 } as RawTemplate)
+  ]
+  const centers = (src: string): number[][] => {
+    const v = setupView(setup(src), sets, templates, 1000, 3)
+    const it = (v.items ?? [])[1]
+    if (it?.kind !== 'row' && it?.kind !== 'hand') throw new Error('no row')
+    return spreadCards(it, sets, templates).cards.map((c) => [c.cx, c.cy])
+  }
+
+  it('mette una carta per casella, con il passo della griglia', () => {
+    expect(centers('card Plance/1 0,0 name=p\nrow Carte/1-3 on=@p cell=1,2 gap=40')).toEqual([
+      [37.5, 12.5],
+      [62.5, 12.5],
+      [87.5, 12.5]
+    ])
+    // oltre l'ultima casella della riga si va alla riga sotto
+    expect(centers('card Plance/1 0,0 name=p\nhand Carte/1-2 on=@p cell=1,4')).toEqual([
+      [87.5, 12.5],
+      [12.5, 37.5]
+    ])
+    expect(
+      centers('card Plance/1 0,0 name=p\nrow Carte/1-2 on=@p cell=1,1 direction=down')
+    ).toEqual([
+      [12.5, 12.5],
+      [12.5, 37.5]
+    ])
+  })
+
+  it('usa la griglia col nome dato, e lo scrive', () => {
+    const src = 'card Plance/1 0,0 name=p\nrow Carte/1-2 on=@p cell=percorso:1,3'
+    expect(centers(src)).toEqual([
+      [62.5, 87.5],
+      [87.5, 87.5]
+    ])
+    expect(setupSource(setup(src))).toContain('on=@p cell=percorso:1,3')
+    const one = setupView(
+      setup('card Plance/1 0,0 name=p\ncard Carte/1 on=@p cell=percorso:1,1'),
+      sets,
+      templates,
+      1000,
+      3
+    ).boxes[1]
+    expect(one.x + one.w / 2).toBeCloseTo(12.5)
+    expect(one.y + one.h / 2).toBeCloseTo(87.5)
   })
 })

@@ -2068,9 +2068,19 @@ export const it: Record<MessageKey, string> = {
   'export.cloud.tableAddNote':
     'Gli oggetti esportati vanno in righe al centro del tavolo, accanto a ciò che c’è già. La partita deve essere ospitata su questo computer.',
   'export.cloud.tableUpdateNote':
-    'Per un tavolo già preparato: gli oggetti esportati da Stella prendono le immagini nuove e restano dove sono, con i mazzi nello stesso ordine e le carte in mano. Le carte aggiunte o tolte da un set si prendono da Saved Objects. Poi salva la partita. La partita deve essere ospitata su questo computer.',
+    'Per un tavolo già preparato: ogni oggetto esportato da Stella prende tutto dall’esportazione nuova (immagini, nome, descrizione, tag, snap point, misure, scala e spessore) e resta dov’è, con i mazzi nello stesso ordine e le carte in mano. Le carte nuove vanno in un mazzetto accanto al tavolo; quelle che il progetto non ha più si elencano e restano sul tavolo. Poi salva la partita. La partita deve essere ospitata su questo computer.',
   'export.cloud.added': 'Oggetti messi sul tavolo aperto: {n}.',
-  'export.cloud.updated': 'Oggetti aggiornati sul tavolo aperto: {n}.',
+  'export.cloud.table.updated': 'Tavolo aperto: {n} oggetti aggiornati dove sono.',
+  'export.cloud.table.recreated':
+    '{n} pezzi hanno cambiato tipo e sono stati ricreati nello stesso posto.',
+  'export.cloud.table.added': '{n} carte o pezzi nuovi sono accanto al tavolo, a destra.',
+  'export.cloud.table.missing':
+    'Non più nel progetto, rimasti sul tavolo (toglili se non servono): {names}.',
+  'export.cloud.table.none': 'Tavolo aperto: era già tutto aggiornato.',
+  'export.cloud.table.save': 'Salva la partita in Tabletop Simulator per tenere le modifiche.',
+  'export.cloud.newCards': '{project}: carte nuove',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 ha continuato a dire che il tavolo si stava ancora caricando. Aspetta che il tavolo sia caricato del tutto (o ospita una partita dal menu), poi esporta di nuovo: i file già caricati non si ricaricano.',
   'export.cloud.tableFailed':
     'Non è stato possibile cambiare il tavolo aperto (c’è una partita ospitata in Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed':
@@ -2463,6 +2473,7 @@ export const it: Record<MessageKey, string> = {
   'documents.editAnatomy': "Modifica l'anatomia",
   'documents.anatomyHint':
     "Spunta le parti del componente da spiegare e scrivi le etichette. Ogni etichetta va dal lato più vicino alla sua parte. Trascina un punto sul disegno per spostare dove arriva la sua linea (un doppio clic lo rimette a posto); trascina un'etichetta in su o in giù per sceglierne l'altezza (togli `label` dal codice per tornare automatica); fai doppio clic su un'etichetta per cambiarne il testo. Puoi anche modificare il codice qui sotto.",
+  'documents.anatomy.pickLayer': 'Clic su un elemento della carta per aggiungere la sua etichetta',
   'documents.anatomy.dragPoint':
     'Trascina per spostare il punto; un doppio clic lo rimette a posto',
   'documents.anatomy.editLabel':
@@ -2954,6 +2965,11 @@ export const it: Record<MessageKey, string> = {
   'web.restoreConfirm.ok': 'Ripristina',
   'web.pdfHint':
     'Nella versione web le pagine vanno alla finestra di stampa del browser: scegli "Salva come PDF", margini "Nessuno" e attiva "Grafica di sfondo". Una finestra per ogni PDF.',
+  'phone.notHere':
+    'Questa parte si prepara su tablet o computer: sul telefono Stella serve per guardare il progetto, cambiare i dati e giocare.',
+  'phone.templateEditor':
+    "L'editor dei template si usa su tablet o computer: sul telefono Stella serve per guardare il progetto, cambiare i dati e giocare.",
+  'phone.back': 'Torna ai componenti',
   'about.close': 'Chiudi',
   'app.aiTools': 'Strumenti IA…',
   'tip.aiTools': 'Fai lavorare un agente IA (Claude Code, Codex…) sui progetti Stella',

@@ -2076,9 +2076,19 @@ export const es: Record<MessageKey, string> = {
   'export.cloud.tableAddNote':
     'Los objetos exportados se colocan en filas en el centro de la mesa, junto a lo que ya hay. La partida debe estar alojada en este ordenador.',
   'export.cloud.tableUpdateNote':
-    'Para una mesa ya preparada: los objetos exportados por Stella toman las imágenes nuevas y se quedan donde están, con los mazos en el mismo orden y las cartas en la mano. Las cartas añadidas o quitadas de un set se toman de Saved Objects. Después guarda la partida. La partida debe estar alojada en este ordenador.',
+    'Para una mesa ya preparada: cada objeto exportado por Stella toma todo de la nueva exportación (imágenes, nombre, descripción, etiquetas, puntos de anclaje, medidas, escala y grosor) y se queda donde está, con los mazos en el mismo orden y las cartas en la mano. Las cartas nuevas van en un mazo junto a la mesa; las que el proyecto ya no tiene se enumeran y se quedan en la mesa. Luego guarda la partida. La partida debe estar alojada en este ordenador.',
   'export.cloud.added': 'Objetos colocados en la mesa abierta: {n}.',
-  'export.cloud.updated': 'Objetos actualizados en la mesa abierta: {n}.',
+  'export.cloud.table.updated': 'Mesa abierta: {n} objetos actualizados donde están.',
+  'export.cloud.table.recreated':
+    '{n} piezas cambiaron de tipo y se crearon de nuevo en el mismo sitio.',
+  'export.cloud.table.added': '{n} cartas o piezas nuevas están junto a la mesa, a la derecha.',
+  'export.cloud.table.missing':
+    'Ya no están en el proyecto, se quedan en la mesa (quítalas si no las necesitas): {names}.',
+  'export.cloud.table.none': 'Mesa abierta: todo estaba ya actualizado.',
+  'export.cloud.table.save': 'Guarda la partida en Tabletop Simulator para conservar los cambios.',
+  'export.cloud.newCards': '{project}: cartas nuevas',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 siguió diciendo que la mesa aún se estaba cargando. Espera a que la mesa termine de cargarse (o aloja una partida desde el menú) y exporta de nuevo: los archivos ya subidos no se vuelven a subir.',
   'export.cloud.tableFailed':
     'No se ha podido cambiar la mesa abierta (¿hay una partida alojada en Tabletop Simulator?): {error}',
   'export.cloud.deleteFailed': 'No se pudo borrar una versión antigua de Steam Cloud: {error}',
@@ -2475,6 +2485,7 @@ export const es: Record<MessageKey, string> = {
   'documents.editAnatomy': 'Editar anatomía',
   'documents.anatomyHint':
     'Marca las partes del componente que quieres explicar y escribe sus etiquetas. Las etiquetas van en el lado más cercano a cada parte. Arrastra un punto del dibujo para mover dónde termina su línea (doble clic lo devuelve a su sitio); arrastra una etiqueta hacia arriba o abajo para elegir su altura (quita `label` del código para que vuelva a ser automática); haz doble clic en una etiqueta para cambiar su texto. También puedes editar el código de abajo.',
+  'documents.anatomy.pickLayer': 'Haz clic en un elemento de la carta para añadir su etiqueta',
   'documents.anatomy.dragPoint': 'Arrastra para mover el punto; doble clic lo devuelve a su sitio',
   'documents.anatomy.editLabel':
     'Arrastra hacia arriba o abajo para mover la etiqueta; doble clic para cambiar el texto',
@@ -2967,6 +2978,11 @@ export const es: Record<MessageKey, string> = {
   'web.restoreConfirm.ok': 'Restaurar',
   'web.pdfHint':
     'En la versión web las páginas van a la ventana de impresión del navegador: elige «Guardar como PDF», márgenes «Ninguno» y activa «Gráficos de fondo». Una ventana por cada PDF.',
+  'phone.notHere':
+    'Esta parte se prepara en tableta u ordenador: en el teléfono Stella sirve para ver el proyecto, cambiar los datos y jugar.',
+  'phone.templateEditor':
+    'El editor de plantillas se usa en tableta u ordenador: en el teléfono Stella sirve para ver el proyecto, cambiar los datos y jugar.',
+  'phone.back': 'Volver a los componentes',
   'about.close': 'Cerrar',
   'app.aiTools': 'Herramientas de IA…',
   'tip.aiTools': 'Permite que un agente de IA (Claude Code, Codex…) trabaje en proyectos de Stella',

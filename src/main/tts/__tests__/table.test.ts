@@ -6,8 +6,9 @@ import {
   luaString,
   rowPositions,
   spawnLua,
-  tableFiles,
-  updateLua
+  applyLua,
+  readLua,
+  tableFiles
 } from '../table'
 
 describe('tavolo aperto', () => {
@@ -24,11 +25,13 @@ describe('tavolo aperto', () => {
     )
   })
 
-  it('aggiorna solo gli indirizzi, con le virgolette e le \\ protette', () => {
-    const lua = updateLua({ 'file:///C:\\a "b".png': 'https://x/1/' })
-    expect(lua).toContain('["file:///C:\\\\a \\"b\\".png"] = "https://x/1/",')
-    expect(lua).toContain('string.find(x, \'"stella"\', 1, true)')
-    expect(lua).toContain('spawnObjectData({ data = data })')
+  it('legge gli oggetti con pezzi di Stella e ricrea quelli cambiati', () => {
+    expect(readLua()).toContain('string.find(v.Memo, \'"stella"\', 1, true)')
+    expect(readLua()).toContain('return JSON.encode(list)')
+    const lua = applyLua([{ guid: 'a1', data: { Name: 'Card' } }], [], [{ Name: 'Deck' }])
+    expect(lua).toContain('JSON.decode([[{"replace":[{"guid":"a1","data":{"Name":"Card"}}]')
+    expect(lua).toContain('spawnObjectData({ data = r.data })')
+    expect(lua).toContain('getHandTransform()')
   })
 
   it('legge il numero restituito', () => {

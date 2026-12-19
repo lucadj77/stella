@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Anatomy } from '../../../shared/model/document'
 import type { ProjectMeta } from '../../../shared/model/system'
-import type { Template } from '../../../shared/model/template'
+import type { Side, Template } from '../../../shared/model/template'
 import type { LoadedSet } from '../../../shared/project'
 import { useI18n } from '../i18n/context'
 import AnatomyDiagram from '../render/AnatomyDiagram'
@@ -19,7 +19,9 @@ export default function AnatomyCanvas({
   font,
   onMovePoint,
   onMoveLabel,
-  onLabel
+  onLabel,
+  layerAt,
+  onPickLayer
 }: {
   anatomy: Anatomy
   sets: LoadedSet[]
@@ -32,6 +34,10 @@ export default function AnatomyCanvas({
   onMoveLabel(index: number, y: number | undefined): void
   /** Nuovo testo dell'etichetta `index` di anatomy.callouts */
   onLabel(index: number, text: string): void
+  /** Il riquadro dell'elemento sotto un punto della carta (mm), da evidenziare */
+  layerAt?(face: Side, x: number, y: number): { x: number; y: number; w: number; h: number } | null
+  /** Clic su un elemento della carta: ne aggiunge l'etichetta */
+  onPickLayer?(face: Side, x: number, y: number): void
 }): React.JSX.Element {
   const { t } = useI18n()
   const box = useRef<HTMLDivElement>(null)
@@ -59,6 +65,9 @@ export default function AnatomyCanvas({
         dragHint={t('documents.anatomy.dragPoint')}
         onMovePoint={onMovePoint}
         onMoveLabel={onMoveLabel}
+        layerAt={layerAt}
+        onPickLayer={onPickLayer}
+        pickHint={t('documents.anatomy.pickLayer')}
         editHint={t('documents.anatomy.editLabel')}
         onEditLabel={(index, el) => {
           const c = anatomy.callouts[index]

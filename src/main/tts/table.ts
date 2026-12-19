@@ -1,10 +1,12 @@
 // Il tavolo aperto in Tabletop Simulator 2 dopo il caricamento su Steam Cloud: Stella ci mette gli
-// oggetti esportati, oppure aggiorna gli indirizzi delle immagini negli oggetti di Stella già sul
-// tavolo, lasciando posizioni, ordine dei mazzi e carte in mano come sono. Tutto passa da lua.run,
+// oggetti esportati, oppure aggiorna gli oggetti di Stella già sul tavolo (vedi tableUpdate.ts),
+// lasciando posizioni, ordine dei mazzi e carte in mano come sono. Tutto passa da lua.run,
 // che richiede un tavolo ospitato su questo computer.
 
-import { readFile } from 'fs/promises'
+import { readFile, writeFile } from 'fs/promises'
+import type { TableUpdateResult } from '../../shared/export'
 import { TtsClient } from './automation'
+import { freshPieces, planUpdate, type TtsData } from './tableUpdate'
 
 /** Nome dell'argomento di lua.run con il codice da eseguire */
 export const LUA_SOURCE_ARG = 'script'
@@ -95,40 +97,76 @@ return #list`
 }
 
 /**
- * Lua che sostituisce gli indirizzi negli oggetti del tavolo esportati da Stella (Memo con
- * "stella", anche nelle carte di un mazzo o nei pezzi di un sacchetto): l'oggetto si ricrea dagli
- * stessi dati, quindi resta dov'è con lo stesso contenuto. Restituisce quanti oggetti ha cambiato.
+ * Lua che restituisce, in JSON, i dati degli oggetti del tavolo con dentro un pezzo esportato da
+ * Stella (Memo con "stella", anche nelle carte di un mazzo o nei pezzi di un sacchetto)
  */
-export function updateLua(urlMap: Record<string, string>): string {
-  const entries = Object.entries(urlMap)
-    .map(([from, to]) => `  [${luaQuoted(from)}] = ${luaQuoted(to)},`)
-    .join('\n')
-  return `local map = {
-${entries}
-}
-local function fix(v)
-  local changed, stella = false, false
-  for k, x in pairs(v) do
-    if type(x) == 'string' then
-      if map[x] then v[k] = map[x]; changed = true end
-      if k == 'Memo' and string.find(x, '"stella"', 1, true) then stella = true end
-    elseif type(x) == 'table' then
-      local c, s = fix(x)
-      changed = changed or c
-      stella = stella or s
+export function readLua(): string {
+  return `local function stella(v)
+  if type(v) ~= 'table' then return false end
+  if type(v.Memo) == 'string' and string.find(v.Memo, '"stella"', 1, true) then return true end
+  if type(v.ContainedObjects) == 'table' then
+    for _, c in ipairs(v.ContainedObjects) do
+      if stella(c) then return true end
     end
   end
-  return changed, stella
+  return false
 end
-local n = 0
+local list = {}
 for _, o in ipairs(getAllObjects()) do
   local data = o.getData()
-  local changed, stella = fix(data)
-  if changed and stella then
+  if stella(data) then table.insert(list, data) end
+end
+return JSON.encode(list)`
+}
+
+/**
+ * Lua che ricrea gli oggetti cambiati dove sono (una carta in mano torna nella stessa mano), mette
+ * i pezzi usciti da un mazzo dove dice il loro Transform e i pezzi nuovi in colonna accanto al
+ * tavolo, a destra. Restituisce quanti oggetti ha creato.
+ */
+export function applyLua(
+  replace: { guid: string; data: unknown }[],
+  popped: unknown[],
+  added: unknown[]
+): string {
+  const json = JSON.stringify({ replace, popped, added })
+  return `local plan = JSON.decode(${luaLongString(json)})
+local hand = {}
+for _, color in ipairs(Player.getAvailableColors and Player.getAvailableColors() or {}) do
+  local p = Player[color]
+  if p and p.getHandObjects then
+    for _, h in ipairs(p.getHandObjects() or {}) do hand[h.getGUID()] = color end
+  end
+end
+local n = 0
+for _, r in ipairs(plan.replace or {}) do
+  local o = getObjectFromGUID(r.guid)
+  if o then
+    local color = hand[r.guid]
     o.destruct()
-    spawnObjectData({ data = data })
+    local made = spawnObjectData({ data = r.data })
+    if made and color then
+      local t = Player[color].getHandTransform()
+      if t then made.setPosition(t.position) end
+    end
     n = n + 1
   end
+end
+for _, d in ipairs(plan.popped or {}) do
+  if spawnObjectData({ data = d }) then n = n + 1 end
+end
+local x, top = 25, 2
+local t = Tables and Tables.getTableObject and Tables.getTableObject()
+if t then
+  local b = t.getBounds()
+  x = b.center.x + b.size.x / 2 + 4
+  top = b.center.y + b.size.y / 2 + 2
+end
+local z = 0
+for i, d in ipairs(plan.added or {}) do
+  local o = spawnObjectData({ data = d, position = { x, top, z } })
+  if o then n = n + 1 end
+  z = z - 4
 end
 return n`
 }
@@ -187,14 +225,42 @@ export async function addToTable(client: TtsClient, jsonFiles: string[]): Promis
   return spawned.length
 }
 
-/** Aggiorna gli indirizzi negli oggetti di Stella sul tavolo; restituisce quanti ne ha cambiati */
+/**
+ * Aggiorna gli oggetti di Stella sul tavolo con i file appena esportati (che hanno già gli
+ * indirizzi di Steam Cloud)
+ */
 export async function updateTable(
   client: TtsClient,
-  urlMap: Record<string, string>
-): Promise<number> {
-  if (!Object.keys(urlMap).length) return 0
-  const r = await client.run('lua.run', { [LUA_SOURCE_ARG]: updateLua(urlMap) }, LUA_TIMEOUT)
-  return luaNumber(r)
+  jsonFiles: string[],
+  how: { newDeckName: string; sets: string[]; partial: boolean },
+  /** Dove scrivere cosa c'era sul tavolo e cosa si è cambiato (fuori da Saved Objects) */
+  logFile?: string
+): Promise<TableUpdateResult> {
+  const objects: TtsData[] = []
+  for (const file of jsonFiles) {
+    const saved = JSON.parse(await readFile(file, 'utf8')) as { ObjectStates?: TtsData[] }
+    objects.push(...(saved.ObjectStates ?? []))
+  }
+  const read = luaString(await client.run('lua.run', { [LUA_SOURCE_ARG]: readLua() }, LUA_TIMEOUT))
+  const table = read ? (JSON.parse(read) as TtsData[] | Record<string, TtsData>) : []
+  // un elenco vuoto, in JSON di Lua, può tornare come oggetto
+  const list = Array.isArray(table) ? table : Object.values(table)
+  const plan = planUpdate(list, freshPieces(objects), how)
+  // quello che il tavolo aveva e quello che si cambia, per capire un aggiornamento che non torna
+  if (logFile)
+    await writeFile(logFile, JSON.stringify({ table: list, plan }, null, 1)).catch(() => undefined)
+  if (plan.replace.length || plan.popped.length || plan.added.length)
+    await client.run(
+      'lua.run',
+      { [LUA_SOURCE_ARG]: applyLua(plan.replace, plan.popped, plan.added) },
+      LUA_TIMEOUT
+    )
+  return {
+    updated: plan.updated,
+    recreated: plan.recreated,
+    added: plan.addedCount,
+    missing: plan.missing
+  }
 }
 
 /**

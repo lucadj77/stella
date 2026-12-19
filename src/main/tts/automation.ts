@@ -151,6 +151,9 @@ export interface Operation {
 
 const FINAL = new Set(['succeeded', 'failed', 'cancelled'])
 
+/** Quanto si aspetta un tavolo che sta ancora caricando (not_ready) */
+const NOT_READY_WAIT = 30_000
+
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
 /** Collegamento al gioco aperto: istanza (dal saluto) e comandi */
@@ -175,6 +178,23 @@ export class TtsClient {
    * hanno fino a 10 minuti dal gioco. Un'attesa scaduta non annulla l'operazione.
    */
   async run<T>(command: string, args: Record<string, unknown>, timeoutMs = 30_000): Promise<T> {
+    // il gioco risponde not_ready mentre il tavolo finisce di caricarsi: si riprova per un po'
+    const until = Date.now() + NOT_READY_WAIT
+    for (;;) {
+      try {
+        return await this.once<T>(command, args, timeoutMs)
+      } catch (e) {
+        if (!(e instanceof TtsError) || e.code !== 'not_ready' || Date.now() > until) throw e
+        await sleep(1000)
+      }
+    }
+  }
+
+  private async once<T>(
+    command: string,
+    args: Record<string, unknown>,
+    timeoutMs: number
+  ): Promise<T> {
     const operationId = randomBytes(16).toString('hex')
     let op = (await request(this.conn, {
       method: 'invoke',

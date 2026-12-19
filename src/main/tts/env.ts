@@ -1,6 +1,7 @@
 // Il caricamento su Steam Cloud come lo usa l'esportazione (RunEnv.ttsCloud), con gli errori del
 // gioco tradotti in messaggi per l'utente.
 
+import { join } from 'path'
 import { MessageError, messageFromError, msg, type Message } from '../../shared/messages'
 import { Cancelled, type TtsCloudEnv } from '../export/run'
 import { TtsClient, TtsError, ttsConfigFile } from './automation'
@@ -32,6 +33,7 @@ export function ttsErrorMessage(e: unknown, home: string): Message {
 
 /** Messaggio per un errore sul tavolo aperto (di solito: nessun tavolo ospitato) */
 function tableErrorMessage(e: unknown, home: string): Message {
+  if (e instanceof TtsError && e.code === 'not_ready') return msg('export.cloud.tableNotReady')
   if (e instanceof TtsError && !['not_installed', 'not_running', 'connection'].includes(e.code))
     return msg('export.cloud.tableFailed', { error: `${e.code}: ${e.message}` })
   return ttsErrorMessage(e, home)
@@ -60,7 +62,13 @@ export function ttsCloudEnv(home: string, projectFolder: string): TtsCloudEnv {
         try {
           const client = await TtsClient.open(home)
           if (o.table === 'add') out.added = await addToTable(client, tableFiles(o.jsonFiles))
-          else out.updated = await updateTable(client, r.urlMap)
+          else
+            out.table = await updateTable(
+              client,
+              tableFiles(o.jsonFiles),
+              { newDeckName: o.newCards, sets: o.sets, partial: o.partial },
+              join(projectFolder, 'export', 'tts-table-update.json')
+            )
         } catch (e) {
           warnings.push(tableErrorMessage(e, home))
         }

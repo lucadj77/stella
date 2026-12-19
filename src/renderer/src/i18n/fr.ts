@@ -2100,9 +2100,20 @@ export const fr: Record<MessageKey, string> = {
   'export.cloud.tableAddNote':
     'Les objets exportés sont disposés en rangées au milieu de la table, à côté de ce qui s’y trouve déjà. La partie doit être hébergée sur cet ordinateur.',
   'export.cloud.tableUpdateNote':
-    'Pour une table déjà prête : les objets exportés par Stella prennent les nouvelles images et restent à leur place, avec les paquets dans le même ordre et les cartes en main. Les cartes ajoutées ou retirées d’un set se prennent dans Saved Objects. Ensuite, sauvegarde la partie. La partie doit être hébergée sur cet ordinateur.',
+    'Pour une table déjà préparée : chaque objet exporté par Stella reprend tout de la nouvelle exportation (images, nom, description, tags, points d’accroche, mesures, échelle et épaisseur) et reste où il est, avec les paquets dans le même ordre et les cartes en main. Les nouvelles cartes vont dans un paquet à côté de la table ; celles que le projet n’a plus sont listées et restent sur la table. Puis sauvegarde la partie. La partie doit être hébergée sur cet ordinateur.',
   'export.cloud.added': 'Objets posés sur la table ouverte : {n}.',
-  'export.cloud.updated': 'Objets mis à jour sur la table ouverte : {n}.',
+  'export.cloud.table.updated': 'Table ouverte : {n} objets mis à jour à leur place.',
+  'export.cloud.table.recreated':
+    '{n} pièces ont changé de type et ont été recréées au même endroit.',
+  'export.cloud.table.added': '{n} cartes ou pièces nouvelles sont à côté de la table, à droite.',
+  'export.cloud.table.missing':
+    'Plus dans le projet, laissées sur la table (retire-les si elles ne servent plus) : {names}.',
+  'export.cloud.table.none': 'Table ouverte : tout était déjà à jour.',
+  'export.cloud.table.save':
+    'Sauvegarde la partie dans Tabletop Simulator pour garder les modifications.',
+  'export.cloud.newCards': '{project} : nouvelles cartes',
+  'export.cloud.tableNotReady':
+    'Tabletop Simulator 2 a continué à indiquer que la table était en cours de chargement. Attendez que la table soit entièrement chargée (ou hébergez une partie depuis le menu), puis exportez à nouveau : les fichiers déjà envoyés ne sont pas renvoyés.',
   'export.cloud.tableFailed':
     'Impossible de modifier la table ouverte (une partie est-elle hébergée dans Tabletop Simulator ?) : {error}',
   'export.cloud.deleteFailed':
@@ -2501,6 +2512,7 @@ export const fr: Record<MessageKey, string> = {
   'documents.editAnatomy': 'Modifier l’anatomie',
   'documents.anatomyHint':
     'Cochez les parties du composant à expliquer et écrivez leurs étiquettes. Les étiquettes se placent du côté le plus proche de chaque partie. Faites glisser un point sur le dessin pour déplacer l’extrémité de son trait (un double-clic le remet en place) ; faites glisser une étiquette vers le haut ou le bas pour choisir sa hauteur (retirez `label` du code pour la remettre en automatique) ; double-cliquez sur une étiquette pour changer son texte. Vous pouvez aussi modifier le code ci-dessous.',
+  'documents.anatomy.pickLayer': 'Cliquez sur un élément de la carte pour ajouter son étiquette',
   'documents.anatomy.dragPoint':
     'Glisser pour déplacer le point ; un double-clic le remet en place',
   'documents.anatomy.editLabel':
@@ -3002,6 +3014,11 @@ export const fr: Record<MessageKey, string> = {
   'web.restoreConfirm.ok': 'Restaurer',
   'web.pdfHint':
     'Dans la version web, les pages vont dans la fenêtre d’impression du navigateur : choisissez « Enregistrer au format PDF », marges « Aucune » et activez « Graphiques d’arrière-plan ». Une fenêtre pour chaque PDF.',
+  'phone.notHere':
+    'Cette partie se prépare sur tablette ou ordinateur : sur téléphone, Stella sert à regarder le projet, modifier les données et jouer.',
+  'phone.templateEditor':
+    "L'éditeur de modèles s'utilise sur tablette ou ordinateur : sur téléphone, Stella sert à regarder le projet, modifier les données et jouer.",
+  'phone.back': 'Retour aux composants',
   'about.close': 'Fermer',
   'app.aiTools': 'Outils IA…',
   'tip.aiTools': 'Laissez un agent IA (Claude Code, Codex…) travailler sur les projets Stella',

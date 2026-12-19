@@ -110,6 +110,23 @@ export function spreadCards(
   templates: Template[]
 ): { cards: PlacedCard[]; box: Box } {
   const sizes = it.cards.map((c) => itemCardSize(c, sets, templates, it.scale ?? 1))
+  const at = it.cellCenters
+  if (at && at.length === it.cards.length) {
+    // sopra le caselle di una plancia: ogni carta al centro della sua casella
+    const cards = it.cards.map((card, i) => ({
+      card,
+      cx: at[i].x,
+      cy: at[i].y,
+      w: sizes[i].w,
+      h: sizes[i].h,
+      rotate: 0
+    }))
+    const x0 = Math.min(...cards.map((c) => c.cx - c.w / 2))
+    const y0 = Math.min(...cards.map((c) => c.cy - c.h / 2))
+    const x1 = Math.max(...cards.map((c) => c.cx + c.w / 2))
+    const y1 = Math.max(...cards.map((c) => c.cy + c.h / 2))
+    return { cards, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } }
+  }
   if (it.kind === 'row') {
     const gap = it.gap ?? SETUP_ROW_GAP
     const down = it.direction === 'down'
@@ -241,49 +258,91 @@ function edgePoint(
   return { x: cx + dx * t + (dx / len) * gap, y: cy + dy * t + (dy / len) * gap }
 }
 
-/** La griglia di un template su cui si appoggia un segnalino: la prima del fronte (o del retro) */
-function boardGrid(t: Template, side: Side): GridLayer | null {
+/** Le griglie di un template su cui si appoggiano i segnalini, del fronte (o del retro) */
+function boardGrids(t: Template, side: Side): GridLayer[] {
   const layers = side === 'back' ? t.back : t.front
-  return (walkLayers(layers).find((l) => l.type === 'grid') as GridLayer | undefined) ?? null
+  return walkLayers(layers).filter(
+    (l): l is GridLayer => l.type === 'grid' && l.columns >= 1 && l.rows >= 1
+  )
 }
 
-/** Le caselle della plancia disegnata nel riquadro `box`, sul tavolo; null senza griglia */
+/** Una casella della plancia sul tavolo: riga e colonna da 1, centro, lato e griglia */
+export interface BoardCell {
+  row: number
+  col: number
+  x: number
+  y: number
+  size: number
+  /** Il nome della griglia, solo se la plancia ne ha più d'una */
+  grid?: string
+}
+
+/**
+ * Le caselle della plancia disegnata nel riquadro `box`, sul tavolo, nell'ordine delle righe;
+ * con `grid` solo quelle della griglia con quel nome (assente: tutte le griglie). Null senza
+ * griglie.
+ */
 export function boardCells(
   board: SetupItem,
   box: Box,
   sets: LoadedSet[],
-  templates: Template[]
-): { cells: { row: number; col: number; x: number; y: number }[]; size: number } | null {
+  templates: Template[],
+  grid?: string
+): { cells: BoardCell[]; size: number } | null {
   if (board.kind !== 'card' && board.kind !== 'deck') return null
   const t = cardTemplate(board.card, sets, templates)
   const size = cardSize(board.card, sets, templates, board.scale ?? 1)
   if (!t || !size) return null
-  const grid = boardGrid(t, size.side)
-  if (!grid || grid.columns < 1 || grid.rows < 1) return null
-  const geo = gridGeometry(grid)
+  const all = boardGrids(t, size.side)
+  const grids = grid === undefined ? all : all.filter((g) => g.name === grid)
+  if (!grids.length) return null
   const k = size.w / t.width
   const a = (board.rotate * Math.PI) / 180
   // in un mazzo la carta in cima sta nell'angolo in alto a sinistra del riquadro
   const turned = turnedSize(size.w, size.h, board.rotate)
   const cx = box.x + turned.w / 2
   const cy = box.y + turned.h / 2
-  // dalla carta dritta (mm del template) al tavolo: misura, rotazione attorno al centro, posto
-  const cells = geo.centers.map((c, n) => {
-    const px = (grid.x + c.x) * k - size.w / 2
-    const py = (grid.y + c.y) * k - size.h / 2
-    return {
-      row: Math.floor(n / grid.columns) + 1,
-      col: (n % grid.columns) + 1,
-      x: cx + px * Math.cos(a) - py * Math.sin(a),
-      y: cy + px * Math.sin(a) + py * Math.cos(a)
-    }
-  })
-  return { cells, size: Math.min(geo.cell.w, geo.cell.h) * k }
+  const cells: BoardCell[] = []
+  let least = Infinity
+  for (const g of grids) {
+    const geo = gridGeometry(g)
+    const side = Math.min(geo.cell.w, geo.cell.h) * k
+    least = Math.min(least, side)
+    // dalla carta dritta (mm del template) al tavolo: misura, rotazione attorno al centro, posto
+    geo.centers.forEach((c, n) => {
+      const px = (g.x + c.x) * k - size.w / 2
+      const py = (g.y + c.y) * k - size.h / 2
+      cells.push({
+        row: Math.floor(n / g.columns) + 1,
+        col: (n % g.columns) + 1,
+        x: cx + px * Math.cos(a) - py * Math.sin(a),
+        y: cy + px * Math.sin(a) + py * Math.cos(a),
+        size: side,
+        ...(all.length > 1 ? { grid: g.name } : {})
+      })
+    })
+  }
+  return { cells, size: least }
+}
+
+/** Le caselle di una griglia della plancia: quella col nome dato, o la prima */
+function gridCells(
+  board: SetupItem,
+  box: Box,
+  sets: LoadedSet[],
+  templates: Template[],
+  grid?: string
+): BoardCell[] {
+  const b = boardCells(board, box, sets, templates, grid)
+  if (!b) return []
+  if (grid !== undefined) return b.cells
+  const first = b.cells[0]?.grid
+  return b.cells.filter((c) => c.grid === first)
 }
 
 /**
- * Il centro della casella `row`, `col` (da 1) della griglia della plancia disegnata nel riquadro
- * `box`, o null se la plancia o la casella non ci sono
+ * Il centro della casella `row`, `col` (da 1) della griglia `grid` (assente: la prima) della
+ * plancia disegnata nel riquadro `box`, o null se la plancia o la casella non ci sono
  */
 export function cellCenter(
   board: SetupItem,
@@ -291,10 +350,42 @@ export function cellCenter(
   row: number,
   col: number,
   sets: LoadedSet[],
-  templates: Template[]
+  templates: Template[],
+  grid?: string
 ): { x: number; y: number } | null {
-  const b = boardCells(board, box, sets, templates)
-  return b?.cells.find((c) => c.row === row && c.col === col) ?? null
+  return (
+    gridCells(board, box, sets, templates, grid).find((c) => c.row === row && c.col === col) ?? null
+  )
+}
+
+/**
+ * I centri di `n` carte di una fila o di una mano sopra la plancia: la prima sulla casella data,
+ * le altre sulle caselle che seguono (a destra, poi la riga sotto; in giù per una colonna). Oltre
+ * l'ultima casella si continua con lo stesso passo.
+ */
+export function cellRun(
+  board: SetupItem,
+  box: Box,
+  on: { row: number; col: number; grid?: string },
+  n: number,
+  down: boolean,
+  sets: LoadedSet[],
+  templates: Template[]
+): { x: number; y: number }[] | null {
+  const cells = gridCells(board, box, sets, templates, on.grid)
+  const start = cells.findIndex((c) => c.row === on.row && c.col === on.col)
+  if (start < 0) return null
+  const order = down
+    ? cells.filter((c) => c.col === on.col && c.row >= on.row).sort((p, q) => p.row - q.row)
+    : cells.slice(start)
+  const out: { x: number; y: number }[] = order.slice(0, n).map((c) => ({ x: c.x, y: c.y }))
+  while (out.length < n) {
+    const last = out[out.length - 1]
+    const prev = out[out.length - 2]
+    const step = prev ? { x: last.x - prev.x, y: last.y - prev.y } : { x: cells[0].size, y: 0 }
+    out.push({ x: last.x + step.x, y: last.y + step.y })
+  }
+  return out
 }
 
 /** La casella della plancia sotto un punto del tavolo, o null se il punto non ne ha una vicina */
@@ -305,10 +396,10 @@ export function cellAt(
   y: number,
   sets: LoadedSet[],
   templates: Template[]
-): { row: number; col: number; x: number; y: number; size: number } | null {
+): BoardCell | null {
   const b = boardCells(board, box, sets, templates)
   if (!b) return null
-  let best: (typeof b.cells)[number] | null = null
+  let best: BoardCell | null = null
   let dist = Infinity
   for (const c of b.cells) {
     const d = Math.hypot(c.x - x, c.y - y)
@@ -317,7 +408,7 @@ export function cellAt(
       best = c
     }
   }
-  return best && dist <= b.size * 0.75 ? { ...best, size: b.size } : null
+  return best && dist <= best.size * 0.75 ? best : null
 }
 
 /**
@@ -365,7 +456,18 @@ export function resolveItems(
     if (b < 0 || b === i) return
     const board = out[b]
     if (board.kind !== 'arrow' && board.on) return
-    const c = cellCenter(board, boxes[b], it.on.row, it.on.col, sets, templates)
+    if (it.kind === 'row' || it.kind === 'hand') {
+      // una carta per casella, dalla casella data in avanti
+      const down = it.kind === 'row' && it.direction === 'down'
+      const run = cellRun(board, boxes[b], it.on, it.cards.length, down, sets, templates)
+      if (!run) return
+      const next = { ...it, cellCenters: run }
+      const box = spreadCards(next, sets, templates).box
+      out[i] = { ...next, x: box.x, y: box.y }
+      boxes[i] = box
+      return
+    }
+    const c = cellCenter(board, boxes[b], it.on.row, it.on.col, sets, templates, it.on.grid)
     if (!c) return
     // un testo si centra con le sue righe, se si sa il corpo
     const own =

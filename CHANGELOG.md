@@ -4,18 +4,34 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.19.0-beta.5
 
 ### English
 
+#### New
+
+- **Update the whole open table.** **Open table › Update Stella's objects** (Tabletop Simulator 2) no longer changes only the images: every card and piece exported by Stella also takes its name, description, tags, snap points, size, scale and thickness, and stays where it is, decks in the same order and cards in hand included. New cards go in a pile beside the table; cards no longer in the project are listed and left on the table; a piece that changed type is created again in the same place. A summary after the export says what changed.
+- **Anatomy: click the part to explain.** In the anatomy window a click on an element of the card adds its label, as ticking its layer does; the element under the mouse is outlined and the cursor goes to its label's field. Ticking in the list still works, and also moves the cursor there.
+
 #### Fixes
 
+- **History button.** The **Edit history** button next to undo and redo shows again in windows narrower than 1300 points.
+- **Table setup on a board's spaces.** A row or a hand attached to a space (`on=@board cell=r,c`) puts its first card on that space and the others on the following spaces, at the grid's step, instead of centring the whole row on one space. Boards with several grids work too: dragging attaches to the nearest space of any grid, and in the code the grid's name goes before the space (`cell=track:1,4`).
+- **Phones.** Help tables put the code above its explanation, so shortcuts no longer break letter by letter, and full-screen windows scroll on their own while the page below stays still. The template editor, card anatomy, table setup and Prepare the table are no longer reachable on a phone: a notice says to use a computer or a tablet.
 - **Table setup.** An element with **Only if…** was written again in the setup at every save of the editor when the current choice had its variant off.
 
 ### Italiano
 
+#### Novità
+
+- **Aggiornare tutto il tavolo aperto.** **Tavolo aperto › Aggiorna gli oggetti di Stella** (Tabletop Simulator 2) non cambia più solo le immagini: ogni carta e pezzo esportato da Stella prende anche nome, descrizione, tag, snap point, misure, scala e spessore, e resta dov'è, con i mazzi nello stesso ordine e le carte in mano. Le carte nuove vanno in un mazzetto accanto al tavolo; quelle che il progetto non ha più si elencano e restano sul tavolo; un pezzo che ha cambiato tipo si ricrea nello stesso posto. Dopo l'esportazione un riepilogo dice cosa è cambiato.
+- **Anatomia: clic sulla parte da spiegare.** Nella finestra dell'anatomia un clic su un elemento della carta ne aggiunge l'etichetta, come la spunta del suo livello; l'elemento sotto il mouse si vede contornato e il cursore va nel campo della sua etichetta. La spunta nell'elenco resta, e anche lei porta il cursore nel campo.
+
 #### Correzioni
 
+- **Pulsante della cronologia.** Il pulsante **Cronologia delle modifiche** accanto ad annulla e ripristina compare di nuovo nelle finestre più strette di 1300 punti.
+- **Schema del tavolo sulle caselle.** Una fila o una mano agganciata a una casella (`on=@plancia cell=r,c`) mette la prima carta su quella casella e le altre sulle caselle che seguono, con il passo della griglia, invece di centrare tutta la fila su una casella. Funzionano anche le plance con più griglie: trascinando ci si aggancia alla casella più vicina di qualsiasi griglia, e nel codice il nome della griglia va davanti alla casella (`cell=percorso:1,4`).
+- **Telefono.** Le tabelle dell'Aiuto mettono il codice sopra la spiegazione, così le scorciatoie non si spezzano più lettera per lettera, e le finestre a tutto schermo scorrono da sole mentre la pagina sotto resta ferma. L'editor dei template, l'anatomia della carta, lo schema del tavolo e Prepara il tavolo non si raggiungono più dal telefono: un avviso dice di usare un computer o un tablet.
 - **Schema del tavolo.** Un elemento con **Solo se…** si riscriveva nello schema a ogni salvataggio dell'editor quando la scelta corrente aveva la sua variante spenta.
 
 ## 1.19.0-beta.4

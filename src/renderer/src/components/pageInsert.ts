@@ -1,5 +1,6 @@
 import type { MenuEntry } from './Menu'
 import type { useI18n } from '../i18n/context'
+import { MEDIUM_FROM } from '../shell/useWidthClass'
 
 // I blocchi che si aggiungono dalla pagina di un documento (barra e + accanto alla maniglia)
 
@@ -43,7 +44,12 @@ export function insertEntries(
     item('image', t('docTools.image'), t('docTools.imageHint')),
     item('table', t('documents.table'), t('documents.tableButtonHint')),
     item('box', t('documents.box'), t('documents.boxButtonHint')),
-    item('anatomy', t('documents.anatomy'), t('documents.anatomyButtonHint')),
-    item('setup', t('documents.setup'), t('documents.setupButtonHint'))
+    // anatomia e schema del tavolo si preparano su tablet o computer, non sul telefono
+    ...(window.innerWidth < MEDIUM_FROM
+      ? []
+      : [
+          item('anatomy', t('documents.anatomy'), t('documents.anatomyButtonHint')),
+          item('setup', t('documents.setup'), t('documents.setupButtonHint'))
+        ])
   ]
 }

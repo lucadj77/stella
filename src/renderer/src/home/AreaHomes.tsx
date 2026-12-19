@@ -1,3 +1,4 @@
+import { MEDIUM_FROM } from '../shell/useWidthClass'
 import { useState } from 'react'
 import { isImageAsset } from '../../../shared/model/assets'
 import { isVariant } from '../../../shared/model/inherit'
@@ -253,7 +254,11 @@ function setItems(
       detail: `${size}${words.count(n)}`,
       thumbs: <SetThumbs project={project} set={set} n={3} height={168} />,
       primary: [t('home.open'), () => actions.openSet(i)],
-      secondary: tpl ? [t('home.template'), () => actions.openTemplate(tpl.name)] : undefined,
+      // sul telefono l'editor dei template non c'è
+      secondary:
+        tpl && window.innerWidth >= MEDIUM_FROM
+          ? [t('home.template'), () => actions.openTemplate(tpl.name)]
+          : undefined,
       menu: () => actions.setMenu(i),
       kind: homeKind(t, tpl)
     }
