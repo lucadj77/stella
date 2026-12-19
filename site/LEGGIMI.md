@@ -19,6 +19,10 @@ alle novità e alla CLI. In inglese alla radice, in italiano in `it/`. La versio
 Per vedere il sito in locale: `node site/build.mjs /tmp/pages && npx serve /tmp/pages` (o un qualsiasi server
 statico; aperto come file:// il download non legge GitHub).
 
+## Motori di ricerca
+
+`build.mjs` scrive `sitemap.xml` (le pagine dell'elenco `PAGES`, ognuna con la versione nell'altra lingua) e `robots.txt`, che la indica. Ogni pagina ha nel `<head>` (segnaposto `{{seoHead}}`) l'indirizzo canonico, le versioni en/it con l'inglese come predefinita (`x-default`) e `og:url`; la home ha anche i dati strutturati JSON-LD (`WebSite` e `SoftwareApplication`, nome «Stella Game Center»). Una pagina pubblica nuova va aggiunta a `PAGES` e il suo template deve avere `{{seoHead}}`. La beta della versione web (`/beta/`) prende `noindex` dall'azione Web. Search Console: proprietà del dominio `lucadj.eu`, verificata con un record TXT su Hostinger; lì si invia la sitemap.
+
 ## Dominio
 
 Il sito risponde a `stella.lucadj.eu`: un record CNAME `stella` → `lucadj77.github.io` nel DNS di `lucadj.eu` (Hostinger) e il dominio personalizzato nelle impostazioni Pages del repo (Settings → Pages → Custom domain, con «Enforce HTTPS»). Con la pubblicazione tramite GitHub Actions il file `CNAME` non serve. Il vecchio indirizzo `lucadj77.github.io/stella/` rimanda a quello nuovo, sottocartelle comprese.
