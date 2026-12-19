@@ -8,6 +8,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState
 } from 'react'
@@ -41,7 +42,8 @@ import { convertForeignObject } from '../export/toSvg'
 import { backdropInner } from '../../../shared/model/shapes'
 import { cropRect } from '../../../shared/model/crop'
 import { gridGeometry } from '../../../shared/model/grid'
-import MarkupText from './MarkupText'
+import MarkupText, { InlineList } from './MarkupText'
+import { arcPoint, curvePieces, richCurve } from '../../../shared/model/curvePieces'
 import { LayeredImage } from './LayeredIcon'
 import { imageVariable } from '../../../shared/model/variables'
 import { plainText } from '../../../shared/model/markup'
@@ -386,7 +388,15 @@ function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.
         {l.type === 'grid' && <GridView layer={l} id={id} uid={uid} />}
         {l.type === 'image' && <ImageView layer={l} id={id} />}
         {l.type === 'text' &&
-          (l.curve ? <CurvedTextView layer={l} id={id} /> : <TextView layer={l} id={id} />)}
+          (l.curve ? (
+            richCurve(l.text) ? (
+              <CurvedMarkupView layer={l} id={id} />
+            ) : (
+              <CurvedTextView layer={l} id={id} />
+            )
+          ) : (
+            <TextView layer={l} id={id} />
+          ))}
         {l.type === 'group' && <GroupView layer={l} id={id} uid={uid} />}
       </g>
     </g>
@@ -1404,6 +1414,178 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
           {text}
         </textPath>
       </text>
+    </g>
+  )
+}
+
+/**
+ * Testo curvo con stili e icone: la riga si misura dritta, in HTML come gli altri testi, poi ogni
+ * lettera e ogni icona si mette al suo posto lungo l'arco, girata come l'arco in quel punto.
+ */
+function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX.Element {
+  const s = TEXT_SCALE
+  const pieces = useMemo(
+    () => curvePieces(l.text, l.transform === 'smallcaps' ? 'none' : l.transform),
+    [l.text, l.transform]
+  )
+  const measureRef = useRef<HTMLDivElement>(null)
+  const [pad0, pad1, pad2, pad3] = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
+  /** Posizioni misurate (in unità del disegno, al corpo base) per la chiave dei pezzi */
+  const [metrics, setMetrics] = useState<{
+    key: string
+    x: number[]
+    w: number[]
+    width: number
+    baseline: number
+    height: number
+  } | null>(null)
+  const [arrivals, setArrivals] = useState(0)
+  useLayoutEffect(() => {
+    const again = (): void => setArrivals((n) => n + 1)
+    const el = measureRef.current
+    const image = (e: Event): void => {
+      if (e.target instanceof HTMLImageElement) again()
+    }
+    el?.addEventListener('load', image, true)
+    el?.addEventListener('error', image, true)
+    document.fonts.addEventListener('loadingdone', again)
+    return () => {
+      el?.removeEventListener('load', image, true)
+      el?.removeEventListener('error', image, true)
+      document.fonts.removeEventListener('loadingdone', again)
+    }
+  }, [])
+  const base = l.fit === 'grow' ? Math.max(l.minSize, l.maxSize) : l.size
+  const baseMm = base * PT_TO_MM
+  const key = `${arrivals}|${l.text}|${l.transform}|${base}|${l.font}|${l.weight}|${l.italic}|${l.letterSpacing}|${l.features}`
+  useLayoutEffect(() => {
+    const el = measureRef.current
+    if (!el || (metrics && metrics.key === key)) return
+    if (document.fonts.status === 'loading') return
+    const spans = [...el.querySelectorAll<HTMLElement>('[data-piece]')]
+    const mark = el.querySelector<HTMLElement>('[data-baseline]')
+    setMetrics({
+      key,
+      x: spans.map((p) => p.offsetLeft),
+      w: spans.map((p) => p.offsetWidth),
+      width: el.scrollWidth,
+      baseline: mark ? mark.offsetTop : baseMm * s * 0.8,
+      height: el.offsetHeight
+    })
+  })
+  const ready = metrics && metrics.key === key ? metrics : null
+  // l'arco al corpo base; con shrink e grow il corpo cambia in proporzione alla riga misurata
+  const room = Math.max(0.1, l.w - pad1 - pad3) * s
+  let f = 1
+  if (ready && ready.width > 0 && (l.fit === 'shrink' || l.fit === 'grow')) {
+    const want = (base * room) / ready.width
+    const next =
+      l.fit === 'shrink'
+        ? Math.max(l.minSize, Math.min(base, Math.floor(want * 2) / 2))
+        : Math.max(Math.min(l.minSize, l.maxSize), Math.min(base, Math.floor(want * 2) / 2))
+    f = next / base
+  }
+  const size = base * f
+  const sizeMm = size * PT_TO_MM
+  const arc = curveArc({
+    x: pad3 * s,
+    y: pad0 * s,
+    w: room,
+    h: Math.max(0.1, l.h - pad0 - pad2) * s,
+    curve: l.curve,
+    size: sizeMm * s,
+    valign: l.valign
+  })
+  const lineW = ready ? ready.width * f : 0
+  const over = !!ready && lineW > arc.length + 2
+  // con «tronca» le lettere si avvicinano finché la riga sta sull'arco
+  const squeeze = over && l.fit === 'truncate' ? arc.length / lineW : 1
+  const usedW = lineW * squeeze
+  const start =
+    l.align === 'center' || l.align === 'justify'
+      ? -usedW / 2
+      : l.align === 'right'
+        ? arc.length / 2 - usedW
+        : -arc.length / 2
+  const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const font: React.CSSProperties = {
+    fontFamily: `'${l.font}', sans-serif`,
+    fontWeight: l.weight,
+    fontStyle: l.italic ? 'italic' : 'normal',
+    fontSize: baseMm * s,
+    lineHeight: 1.2,
+    letterSpacing: `${l.letterSpacing / 1000}em`,
+    ...featureStyle(l.features),
+    ...(l.transform === 'smallcaps' ? { fontVariantCaps: 'small-caps' as const } : {}),
+    ['--gc-ls' as string]: `${(l.letterSpacing / 1000) * baseMm * s}px`,
+    color: l.color,
+    textDecorationLine:
+      [l.underline && 'underline', l.strike && 'line-through'].filter(Boolean).join(' ') ||
+      undefined,
+    whiteSpace: 'pre'
+  }
+  /** La riga dritta; con `only` si vede solo quel pezzo (-1: tutti, per misurare) */
+  const line = (only: number, ref?: React.Ref<HTMLDivElement>): React.JSX.Element => (
+    <div ref={ref} style={{ ...font, display: 'inline-block', width: 'max-content' }}>
+      <span data-baseline="" style={{ display: 'inline-block', width: 0, height: 0 }} />
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          data-piece=""
+          style={only >= 0 && only !== i ? { visibility: 'hidden' } : undefined}
+        >
+          <InlineList list={[p.node]} unit={s} ratio={1} />
+        </span>
+      ))}
+    </div>
+  )
+  const w = l.w * s
+  const h = l.h * s
+  return (
+    <g
+      transform={`translate(${l.x} ${l.y}) scale(${1 / s})`}
+      data-text={l.name}
+      data-pt={size}
+      data-overflow={over && l.fit !== 'truncate' ? l.name : undefined}
+      data-overflow-fixed={over && l.fit !== 'shrink' && l.fit !== 'grow' ? '' : undefined}
+      filter={outline > 0 ? `url(#${id}-outline)` : undefined}
+    >
+      {outline > 0 && l.stroke && (
+        <defs>
+          <filter
+            id={`${id}-outline`}
+            filterUnits="userSpaceOnUse"
+            x={-outline - w / 2}
+            y={-outline - h / 2}
+            width={2 * w + 2 * outline}
+            height={2 * h + 2 * outline}
+          >
+            <TextOutline r={outline} color={l.stroke.color} />
+          </filter>
+        </defs>
+      )}
+      {/* la riga dritta, invisibile: dà la larghezza e la posizione di ogni pezzo */}
+      <foreignObject width={1} height={1} overflow="hidden" visibility="hidden">
+        {line(-1, measureRef)}
+      </foreignObject>
+      {ready &&
+        pieces.map((p, i) => {
+          const pw = ready.w[i] ?? 0
+          if (!pw && !p.ref) return null
+          const u = start + (ready.x[i] + pw / 2) * f * squeeze
+          const at = arcPoint({ x: pad3 * s, w: room, base: arc.base, sag: arc.sag }, u)
+          // tutta la riga, con visibile solo questo pezzo: stessa linea di base della misura
+          return (
+            <g
+              key={i}
+              transform={`translate(${at.x} ${at.y}) rotate(${at.angle}) scale(${f}) translate(${-(ready.x[i] + pw / 2)} ${-ready.baseline})`}
+            >
+              <foreignObject width={ready.width} height={ready.height} overflow="visible">
+                {line(i)}
+              </foreignObject>
+            </g>
+          )
+        })}
     </g>
   )
 }

@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Icons and styles in curved text.** A text layer with **Curve** now shows the icons and the styles written in its text: every letter and icon follows the arc, turned like the arc at that point, with bold, italics, colors and the project's styles. Text without icons or styles is drawn as before.
+
+### Italiano
+
+#### Novità
+
+- **Icone e stili nel testo curvo.** Un livello di testo con **Curva** ora mostra le icone e gli stili scritti nel testo: ogni lettera e ogni icona segue l'arco, girata come l'arco in quel punto, con grassetti, corsivi, colori e stili del progetto. Il testo senza icone né stili si disegna come prima.
+
 ## 1.19.0-beta.5
 
 ### English
