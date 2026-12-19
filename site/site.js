@@ -162,3 +162,10 @@ document.addEventListener('click', function (e) {
     v.controls = true
   }
 })()
+
+// il video della sezione web: sul telefono parte il verticale, quindi anche la copertina è verticale
+;(function () {
+  var v = document.querySelector('video.web-video')
+  if (v && window.matchMedia && window.matchMedia('(max-width: 600px)').matches)
+    v.poster = v.poster.replace(/\.jpg$/, '-v.jpg')
+})()

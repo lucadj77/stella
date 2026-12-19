@@ -1685,6 +1685,17 @@ What differs from the desktop app (the list is also at the bottom of the start s
 - the icon and font catalogs are those of the published version and do not update;
 - there is no `stella` command and no update check (the site is always at the latest version), and the interface size is set with the browser zoom.
 
+### 17.1 On tablets and phones
+
+The web version also runs on iPad, iPhone and Android tablets and phones. It is best to add it to the Home Screen: it then opens full screen, like an app.
+
+- **iPhone and iPad**: open <https://stella.lucadj.eu/app/> in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android**: open the same address in Chrome, open the **⋮** menu and choose **Install app** (or **Add to Home screen**).
+
+There, projects are kept in the site's private space: to work on them from your computer too, connect StellaSync (section 14.1) from **⚙ › StellaSync…** and download your projects with **Projects on Drive**.
+
+A **tablet** has almost everything: cards, data, templates and documents, by touch (long press for the layer menu, two fingers to zoom). On a **phone** you browse cards, edit data and play on the table (the **Pieces** tab holds the pieces to take); the template editor, anatomy, table layout and **Prepare the table** are used on a tablet or computer.
+
 ## 18. Project files
 
 ```

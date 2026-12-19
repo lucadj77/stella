@@ -1685,6 +1685,17 @@ Cosa cambia rispetto all'app per computer (l'elenco è anche in fondo alla scher
 - i cataloghi di icone e font sono quelli della versione pubblicata e non si aggiornano;
 - non ci sono il comando `stella` e il controllo degli aggiornamenti (il sito è sempre all'ultima versione), e la dimensione dell'interfaccia si regola con lo zoom del browser.
 
+### 17.1 Su tablet e telefono
+
+La versione web funziona anche su iPad, iPhone e sui tablet e telefoni Android. Conviene aggiungerla alla schermata Home: si apre a tutto schermo, come un'app.
+
+- **iPhone e iPad**: apri <https://stella.lucadj.eu/app/> in Safari, tocca **Condividi** e poi **Aggiungi alla schermata Home**.
+- **Android**: apri lo stesso indirizzo in Chrome, apri il menu **⋮** e scegli **Installa app** (o **Aggiungi a schermata Home**).
+
+Lì i progetti stanno nello spazio privato del sito: per lavorarci anche dal computer collega StellaSync (capitolo 14.1) da **⚙ › StellaSync…** e scarica i progetti con **Progetti su Drive**.
+
+Sul **tablet** c'è quasi tutto: carte, dati, template e documenti, con le dita (pressione lunga per il menu dei livelli, due dita per lo zoom). Sul **telefono** si guardano le carte, si correggono i dati e si gioca sul tavolo (scheda **Pezzi** per i pezzi da prendere); l'editor dei template, l'anatomia, lo schema del tavolo e **Prepara il tavolo** si usano su tablet e computer.
+
 ## 18. I file del progetto
 
 ```

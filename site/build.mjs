@@ -227,6 +227,13 @@ for (const lang of ['it', 'en']) {
     tableImg: `${t.root}img/tavolo-${lang}.jpg`,
     wunderImg: `${t.root}img/wunderkammer-${lang}.jpg`,
     heroVideo: `${t.root}video/stella-${lang}`,
+    webVideo: `${t.root}video/mobile-${lang}`,
+    'web.steps': t.web.steps
+      .map(([h, p]) => `<li><strong>${esc(h)}</strong> ${esc(p)}</li>`)
+      .join('\n'),
+    'web.syncLink': t.web.syncHref
+      ? ` · <a href="${esc(t.web.syncHref)}">${esc(t.web.sync)}</a>`
+      : '',
     shortHref: SHORTS[lang],
     wunderHref: videos.find((v) => v.n === 44)?.url[lang] ?? '#tutorial',
     // i quattro video del Wunderkammer, anche nella sezione dedicata della home
@@ -311,6 +318,8 @@ for (const lang of ['it', 'en']) {
     'seoHead',
     'jsonLd',
     'features.items',
+    'web.steps',
+    'web.syncLink',
     'local.items',
     'shots.items',
     'shots.shorts',

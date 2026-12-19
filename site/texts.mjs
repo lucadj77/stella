@@ -12,7 +12,7 @@ export const texts = {
       'Stella è un programma libero per Mac, Windows e Linux che disegna carte, plance, segnalini, dadi e gli altri componenti di un gioco a partire da un foglio di calcolo.',
     nav: {
       download: 'Scarica',
-      web: 'Prova nel browser',
+      web: 'Browser, tablet e telefono',
       tutorial: 'Tutorial',
       guide: 'Guida',
       news: 'Novità',
@@ -135,16 +135,34 @@ export const texts = {
       failed: 'Non riesco a leggere l’ultima versione: scaricala dalla pagina delle release.'
     },
     web: {
-      title: 'Provare Stella nel browser',
-      text: 'La versione web serve a provare Stella senza installare nulla, o a usarla sui computer dove non si può installare: funziona in Chrome (anche sui Chromebook), Edge o Opera e lavora sugli stessi progetti del tuo computer.',
+      title: 'Nel browser, su tablet e telefono',
+      text: 'Stella funziona anche nel browser, senza installare nulla: sul computer, sul Chromebook, sul tablet e sul telefono. Aggiunta alla schermata Home si apre a tutto schermo, come un’app.',
+      steps: [
+        ['Apri il sito', 'Vai su stella.lucadj.eu/app dal browser del dispositivo.'],
+        [
+          'Aggiungilo alla schermata Home',
+          'Su iPhone e iPad, in Safari: Condividi › Aggiungi alla schermata Home. Su Android, in Chrome: menu ⋮ › Installa app.'
+        ],
+        [
+          'Collega StellaSync',
+          'Da ⚙ › StellaSync… colleghi il tuo Google Drive: i progetti passano dal computer al tablet e al telefono.'
+        ]
+      ],
+      devices:
+        'Sul tablet c’è quasi tutto: carte, dati, template e documenti, con le dita. Sul telefono guardi le carte, correggi i dati e giochi sul tavolo; template, anatomia e schema del tavolo si lavorano su tablet e computer.',
       limits:
-        'Ha però dei limiti rispetto all’app: il PDF passa dalla finestra di stampa del browser e non c’è la conversione in CMYK, l’esportazione per Tabletop Simulator chiede qualche passaggio in più, i font di Google hanno solo l’alfabeto latino, mancano il comando stella e gli aggiornamenti dei cataloghi di icone e font. Per usare al meglio tutte le funzioni ti consiglio la versione desktop.',
+        'Rispetto all’app per computer ha dei limiti: il PDF passa dalla finestra di stampa del browser e non c’è la conversione in CMYK, l’esportazione per Tabletop Simulator chiede qualche passaggio in più, i font di Google hanno solo l’alfabeto latino, mancano il comando stella e gli aggiornamenti dei cataloghi di icone e font. Per usare al meglio tutte le funzioni ti consiglio la versione desktop.',
       download: 'Scarica la versione desktop',
       open: 'Apri la versione web',
       beta: 'versione beta',
       more: 'Cosa manca rispetto all’app',
       moreHref:
-        'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#17-la-versione-web'
+        'https://github.com/lucadj77/stella/blob/main/docs/guida/README.md#17-la-versione-web',
+      // il video su StellaSync: finché l'indirizzo è vuoto il link non compare
+      sync: 'Guarda il video su StellaSync',
+      syncHref: '',
+      videoLabel:
+        'Stella su tablet e telefono: aggiungerla alla schermata Home, StellaSync, cosa si fa su ogni dispositivo'
     },
     tutorial: {
       title: 'Tutorial',
@@ -401,7 +419,7 @@ export const texts = {
       'Stella is a free program for Mac, Windows and Linux that draws cards, boards, tokens, dice and the other components of a game from a spreadsheet.',
     nav: {
       download: 'Download',
-      web: 'Try in the browser',
+      web: 'Browser, tablet, phone',
       tutorial: 'Tutorials',
       guide: 'Guide',
       news: 'What’s new',
@@ -523,16 +541,34 @@ export const texts = {
       failed: 'The latest version could not be read: download it from the releases page.'
     },
     web: {
-      title: 'Try Stella in the browser',
-      text: 'The web version lets you try Stella without installing anything, or use it on computers where nothing can be installed: it runs in Chrome (Chromebooks too), Edge or Opera and works on the same projects on your computer.',
+      title: 'In the browser, on tablets and phones',
+      text: 'Stella also runs in the browser, with nothing to install: on computers, Chromebooks, tablets and phones. Added to the Home Screen, it opens full screen, like an app.',
+      steps: [
+        ['Open the site', 'Go to stella.lucadj.eu/app in the device’s browser.'],
+        [
+          'Add it to the Home Screen',
+          'On iPhone and iPad, in Safari: Share › Add to Home Screen. On Android, in Chrome: ⋮ menu › Install app.'
+        ],
+        [
+          'Connect StellaSync',
+          'From ⚙ › StellaSync… connect your Google Drive: your projects move between computer, tablet and phone.'
+        ]
+      ],
+      devices:
+        'A tablet has almost everything: cards, data, templates and documents, by touch. On a phone you browse cards, edit data and play on the table; templates, anatomy and table layout are done on a tablet or computer.',
       limits:
-        'It does have limits compared with the app: PDFs go through the browser print dialog with no CMYK conversion, the Tabletop Simulator export needs a few extra steps, Google fonts come with the Latin alphabet only, and there is no stella command and no catalog updates for icons and fonts. To get the most out of every feature, I recommend the desktop version.',
+        'Compared with the desktop app it has limits: PDFs go through the browser print dialog with no CMYK conversion, the Tabletop Simulator export needs a few extra steps, Google fonts come with the Latin alphabet only, and there is no stella command and no catalog updates for icons and fonts. To get the most out of every feature, I recommend the desktop version.',
       download: 'Download the desktop version',
       open: 'Open the web version',
       beta: 'beta version',
       more: 'What the desktop app adds',
       moreHref:
-        'https://github.com/lucadj77/stella/blob/main/docs/guide/README.md#17-the-web-version'
+        'https://github.com/lucadj77/stella/blob/main/docs/guide/README.md#17-the-web-version',
+      // the StellaSync video: while the address is empty the link is hidden
+      sync: 'Watch the StellaSync video',
+      syncHref: '',
+      videoLabel:
+        'Stella on tablets and phones: adding it to the Home Screen, StellaSync, what you do on each device'
     },
     tutorial: {
       title: 'Tutorials',
