@@ -1434,9 +1434,9 @@ You play as on a real table, with the mouse:
 
 A right click on a piece, or the **⋯** button that appears next to the chosen piece, opens its menu with all the commands, so you don't need to remember the keys. The **Keys** tab of the side panel lists them all, in groups.
 
-The view moves with Space+drag (or the right button), the wheel zooms, W A S D or the arrows scroll. The box at the bottom right has the camera, which lists the areas to **Frame** (also Shift+1-9, Shift+0 for the whole table), the zoom, **Split** (two views of the table side by side or one above the other, for example the common area and your own) and **View as**, which shows the table as a player sees it.
+The view moves with Space+drag (or the right button), the wheel zooms, W A S D or the arrows scroll. The box at the bottom right has the camera, which lists the areas to **Frame** (also Shift+1-9, Shift+0 for the whole table), the zoom, **Split** (two views of the table side by side or one above the other, for example the common area and your own; zoom, **Fit** and the keys act on the view you clicked last, the wheel on the one under the pointer) and **View as**, which shows the table as a player sees it. **Panel**, in the top bar, opens and closes the right panel with the preview, the moves and the notes (the ✕ next to its tabs closes it too): it starts open with a wide window and closed with a narrower one.
 
-The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards, the menus lay them in one row or in several and make them overlap. A player can have more than one hidden area (hand, objectives…): each has its tab.
+The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards, the menus lay them in one row or in several and make them overlap. The last menu moves it **Below**, **On the left** or **On the right** of the table, handy on wide screens: at the side the cards wrap and you drag the edge facing the table to widen it. A player can have more than one hidden area (hand, objectives…): each has its tab.
 
 ### 13.3 Preparing the table
 

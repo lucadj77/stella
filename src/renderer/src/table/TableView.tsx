@@ -283,6 +283,12 @@ interface HandView {
 }
 const HAND_VIEW: HandView = { layout: 'row', perRow: 0, overlap: 0 }
 const HAND_MAX = 360
+/** Larghezza della mano messa a lato del tavolo, in pixel: di base, minima e massima */
+const HAND_W_DEFAULT = 360
+const HAND_W_MIN = 160
+const HAND_W_MAX = 1200
+/** Dove sta la mano: sotto il tavolo o a lato (comodo con gli schermi larghi) */
+type HandPlace = 'bottom' | 'left' | 'right'
 /** Le carte delle mani degli altri, rimpicciolite */
 const OTHER_HAND_SCALE = 0.4
 
@@ -2484,7 +2490,8 @@ export default function TableView({
 
   // ——— vista: zoom e spostamento ———
   // la vista può essere unica o divisa in due riquadri (aree comuni e aree dei giocatori), ognuno
-  // con il suo zoom; i tasti e i pulsanti della vista valgono per il riquadro sotto il mouse
+  // con il suo zoom; i tasti e i pulsanti della vista valgono per l'ultimo riquadro cliccato (la
+  // rotella e le due dita per quello sotto il puntatore, senza cambiarlo)
   const [split, setSplit] = useState<'single' | 'rows' | 'cols'>(
     () => (localStorage.getItem('stella.tableSplit') as 'rows' | 'cols' | null) ?? 'single'
   )
@@ -3963,13 +3970,16 @@ export default function TableView({
       : null
   }
   const [vbs, setVbs] = useState<(ViewBox | null)[]>([null, null])
-  /** Cambia la vista del riquadro attivo (quello sotto il mouse) */
+  /** Cambia la vista del riquadro attivo (l'ultimo cliccato) o di quello indicato */
   // finché nessuno sposta o ingrandisce la vista, segue le dimensioni dei riquadri
   const touched = useRef(false)
-  const setVb = (u: ViewBox | null | ((v: ViewBox | null) => ViewBox | null)): void => {
+  const setVb = (
+    u: ViewBox | null | ((v: ViewBox | null) => ViewBox | null),
+    pane = paneRef.current
+  ): void => {
     touched.current = true
+    const i = Math.min(pane, panes.length - 1)
     setVbs((prev) => {
-      const i = Math.min(paneRef.current, panes.length - 1)
       const next = [...prev]
       next[i] = typeof u === 'function' ? u(prev[i]) : u
       return next
@@ -4033,9 +4043,9 @@ export default function TableView({
   }, [sharpKey])
   /** Due dita sul tavolo: il gesto del primo dito si ferma */
   const pinching = useRef(false)
-  const zoomBy = (f: number, at?: { x: number; y: number }): void =>
+  const zoomBy = (f: number, at?: { x: number; y: number }, pane = paneRef.current): void =>
     setVb((v) => {
-      const cur = v ?? view
+      const cur = v ?? viewOf(Math.min(pane, panes.length - 1))
       const k = Math.min(MAX_K, Math.max(MIN_K, cur.k * f))
       if (!at) return { ...cur, k }
       // il punto sotto il puntatore resta fermo
@@ -4044,7 +4054,7 @@ export default function TableView({
         cx: at.x - ((at.x - cur.cx) * cur.k) / k,
         cy: at.y - ((at.y - cur.cy) * cur.k) / k
       }
-    })
+    }, pane)
   /**
    * La misura dei riquadri del tavolo e della mano, tenuta finché qualcosa può spostarli (un clic,
    * la rotella, la finestra che cambia misura): durante un trascinamento si chiede a ogni movimento
@@ -4097,8 +4107,8 @@ export default function TableView({
       if (!el) return () => {}
       const onWheel = (e: WheelEvent): void => {
         e.preventDefault()
-        paneRef.current = i
-        zoomBy(Math.exp(-e.deltaY * 0.0015), toTable(e.clientX, e.clientY))
+        // la rotella ingrandisce il riquadro sotto il puntatore, ma non lo rende quello attivo
+        zoomBy(Math.exp(-e.deltaY * 0.0015), toTable(e.clientX, e.clientY), i)
       }
       // due dita: si ingrandisce e si sposta il tavolo (telefoni e tablet)
       let last: { d: number; mx: number; my: number } | null = null
@@ -4115,14 +4125,13 @@ export default function TableView({
         const my = (a.clientY + b.clientY) / 2
         pinching.current = true
         if (last && d > 0 && last.d > 0) {
-          paneRef.current = i
           const p0 = toTable(last.mx, last.my)
           const p1 = toTable(mx, my)
           setVb((v) => {
-            const cur = v ?? view
+            const cur = v ?? viewOf(i)
             return { ...cur, cx: cur.cx - (p1.x - p0.x), cy: cur.cy - (p1.y - p0.y) }
-          })
-          zoomBy(d / last.d, p1)
+          }, i)
+          zoomBy(d / last.d, p1, i)
         }
         last = { d, mx, my }
       }
@@ -4180,6 +4189,16 @@ export default function TableView({
     () => localStorage.setItem('stella.tableHandView', JSON.stringify(handView)),
     [handView]
   )
+  /** La mano sotto il tavolo o a lato, e quanto è larga a lato; restano per la volta dopo */
+  const [handPlace, setHandPlace] = useState<HandPlace>(() => {
+    const v = localStorage.getItem('stella.tableHandPlace')
+    return v === 'left' || v === 'right' ? v : 'bottom'
+  })
+  useEffect(() => localStorage.setItem('stella.tableHandPlace', handPlace), [handPlace])
+  const [handW, setHandW] = useState(
+    () => Number(localStorage.getItem('stella.tableHandW')) || HAND_W_DEFAULT
+  )
+  useEffect(() => localStorage.setItem('stella.tableHandW', String(Math.round(handW))), [handW])
   /** Una carta trascinata sta sopra la mano */
   const [handHot, setHandHot] = useState(false)
   /** L'ultima carta della mano cliccata: da lei parte la scelta di un intervallo (⌥/Alt+clic) */
@@ -6171,9 +6190,19 @@ export default function TableView({
   // su un piano scuro le scritte delle aree diventano chiare
   const darkTable = !!tableColor && /^#[0-9a-f]{6}$/i.test(tableColor) && !lightColor(tableColor)
   // larghezza della barra a destra, trascinando il bordo; resta per la volta dopo
-  /** Telefoni: il pannello di destra aperto sopra il tavolo */
-  const [sideOpen, setSideOpen] = useState(false)
+  /**
+   * Il pannello di destra (anteprima, mosse, note): si apre e si chiude col pulsante Pannello; di
+   * base aperto con la finestra ampia, chiuso con quella media, stretta o bassa (lì sopra il tavolo)
+   */
+  const [sideOpen, setSideOpen] = useState(() => sizeNow() === 'wide')
   const size = useTableSize()
+  // cambiando spazio della finestra il pannello torna come è di base per quello spazio
+  const sizeWas = useRef(size)
+  useEffect(() => {
+    if (sizeWas.current === size) return
+    sizeWas.current = size
+    setSideOpen(size === 'wide')
+  }, [size])
   // sul telefono un pannello alla volta: aprendo mosse, note, punteggi o inquadrature si chiudono
   // i componenti
   useEffect(() => {
@@ -6182,6 +6211,12 @@ export default function TableView({
   }, [size, sideOpen, scoresOpen, framing])
   /** Con poca altezza la mano sta a lato, in colonna */
   const handSide = size === 'short'
+  /**
+   * La mano a lato scelta da chi gioca (non sul telefono): una colonna larga quanto si vuole, con le
+   * carte che vanno a capo
+   */
+  const handAside = !handSide && size !== 'narrow' && handPlace !== 'bottom'
+  const handWrap = handView.layout === 'wrap' || handAside
   const [side, setSide] = useState(
     () => Number(localStorage.getItem('stella.tableSide')) || SIDE_DEFAULT
   )
@@ -6326,16 +6361,20 @@ export default function TableView({
     seat?: number | null
   ): void => {
     // con la vista divisa, un'area comune va nel primo riquadro, quella di un giocatore nel secondo
-    if (split !== 'single' && seat !== undefined) paneRef.current = seat === null ? 0 : 1
-    const room = rooms[Math.min(paneRef.current, panes.length - 1)]
-    setVb({
-      cx: b.x + b.w / 2,
-      cy: b.y + b.h / 2,
-      k: Math.min(
-        MAX_K,
-        Math.max(MIN_K, Math.min(room.w / (b.w + FIT_MARGIN), room.h / (b.h + FIT_MARGIN)))
-      )
-    })
+    const pane =
+      split !== 'single' && seat !== undefined ? (seat === null ? 0 : 1) : paneRef.current
+    const room = rooms[Math.min(pane, panes.length - 1)]
+    setVb(
+      {
+        cx: b.x + b.w / 2,
+        cy: b.y + b.h / 2,
+        k: Math.min(
+          MAX_K,
+          Math.max(MIN_K, Math.min(room.w / (b.w + FIT_MARGIN), room.h / (b.h + FIT_MARGIN)))
+        )
+      },
+      pane
+    )
   }
   const frames = layout?.frames ?? []
   const frameName = (f: (typeof frames)[number]): string =>
@@ -7548,8 +7587,9 @@ export default function TableView({
                 <span className="table-btn-label">{t('table.edit.button')}</span>
               </button>
             )}
-            {/* con poco spazio il pannello di destra (anteprima, mosse, note) si apre a richiesta */}
-            {size !== 'wide' && !editing && (
+            {/* il pannello di destra (anteprima, mosse, note) si apre e si chiude; sul telefono
+                stretto ci sono le schede in fondo */}
+            {!editing && (
               <button
                 className={`table-panel-btn${sideOpen ? ' active' : ''}`}
                 aria-pressed={sideOpen}
@@ -8300,7 +8340,7 @@ export default function TableView({
                 />
               </aside>
             )}
-            <div className="table-main">
+            <div className={`table-main${handAside ? ` hand-${handPlace}` : ''}`}>
               {code && (
                 <div className="table-code">
                   <div className="table-code-bar">
@@ -8394,9 +8434,7 @@ export default function TableView({
                             } as React.CSSProperties)
                           : undefined
                       }
-                      onPointerEnter={() => {
-                        if (!gesture) setPane(i)
-                      }}
+                      onPointerDownCapture={() => setPane(i)}
                     >
                       {!source ? (
                         <p className="table-empty">{t('table.noSetup')}</p>
@@ -9029,6 +9067,7 @@ export default function TableView({
                   style={
                     {
                       '--hand-h': `${handH}px`,
+                      '--hand-w': `${handW}px`,
                       ...(viewSeat >= 0 ? { '--seat': seatColor(viewSeat) } : {})
                     } as React.CSSProperties
                   }
@@ -9036,14 +9075,27 @@ export default function TableView({
                   <div
                     className="table-hand-split"
                     role="separator"
-                    aria-orientation="horizontal"
-                    title={t('table.handSize')}
+                    aria-orientation={handAside ? 'vertical' : 'horizontal'}
+                    title={t(handAside ? 'table.handWidth' : 'table.handSize')}
                     onPointerDown={(e) => {
                       e.currentTarget.setPointerCapture(e.pointerId)
+                      const sx = e.clientX
                       const sy = e.clientY
                       const h0 = handH
+                      const w0 = handW
+                      // a lato si trascina il bordo verso il tavolo: cambia la larghezza
                       const move = (ev: PointerEvent): void =>
-                        setHandH(Math.min(HAND_MAX, Math.max(HAND_MIN, h0 + sy - ev.clientY)))
+                        handAside
+                          ? setHandW(
+                              Math.min(
+                                HAND_W_MAX,
+                                Math.max(
+                                  HAND_W_MIN,
+                                  w0 + (handPlace === 'right' ? sx - ev.clientX : ev.clientX - sx)
+                                )
+                              )
+                            )
+                          : setHandH(Math.min(HAND_MAX, Math.max(HAND_MIN, h0 + sy - ev.clientY)))
                       const up = (): void => {
                         window.removeEventListener('pointermove', move)
                         window.removeEventListener('pointerup', up)
@@ -9084,7 +9136,7 @@ export default function TableView({
                         +
                       </button>
                       <select
-                        value={handView.layout === 'row' ? 'row' : `wrap${handView.perRow}`}
+                        value={handWrap ? `wrap${handView.perRow}` : 'row'}
                         title={t('table.hand.layout')}
                         onChange={(e) => {
                           const v = e.target.value
@@ -9095,7 +9147,7 @@ export default function TableView({
                           )
                         }}
                       >
-                        <option value="row">{t('table.hand.row')}</option>
+                        {!handAside && <option value="row">{t('table.hand.row')}</option>}
                         <option value="wrap0">{t('table.hand.wrap')}</option>
                         {[3, 4, 5, 6, 8, 10].map((n) => (
                           <option key={n} value={`wrap${n}`}>
@@ -9115,6 +9167,16 @@ export default function TableView({
                             {n ? t('table.hand.overlapN', { n }) : t('table.hand.noOverlap')}
                           </option>
                         ))}
+                      </select>
+                      <select
+                        value={handPlace}
+                        title={t('table.hand.place')}
+                        aria-label={t('table.hand.place')}
+                        onChange={(e) => setHandPlace(e.target.value as HandPlace)}
+                      >
+                        <option value="bottom">{t('table.hand.placeBottom')}</option>
+                        <option value="left">{t('table.hand.placeLeft')}</option>
+                        <option value="right">{t('table.hand.placeRight')}</option>
                       </select>
                     </span>
                     {!observer && (
@@ -9153,7 +9215,7 @@ export default function TableView({
                     )}
                   </div>
                   <div
-                    className={`table-hand-cards${handView.layout === 'wrap' && !handSide ? ' wrap' : ''}`}
+                    className={`table-hand-cards${handWrap && !handSide ? ' wrap' : ''}`}
                     style={{ gap: handView.overlap ? 0 : undefined }}
                     onPointerDown={startHandBand}
                   >
@@ -9180,10 +9242,7 @@ export default function TableView({
                       const bh = side ? w : h
                       // a capo ogni perRow carte; la prima di ogni riga non copre niente
                       const lineStart =
-                        k === 0 ||
-                        (handView.layout === 'wrap' &&
-                          handView.perRow > 0 &&
-                          k % handView.perRow === 0)
+                        k === 0 || (handWrap && handView.perRow > 0 && k % handView.perRow === 0)
                       const cover =
                         lineStart || handSide ? 0 : ((handH * bw) / bh) * (handView.overlap / 100)
                       // il segno di dove va la carta trascinata, contando solo quelle che restano
@@ -9248,7 +9307,7 @@ export default function TableView({
               )}
             </div>
             <div
-              className="table-split"
+              className={`table-split${sideOpen || editing ? '' : ' closed'}`}
               role="separator"
               aria-orientation="vertical"
               title={t('table.resizeSide')}
@@ -9391,6 +9450,14 @@ export default function TableView({
                     )}
                   </button>
                 ))}
+                <button
+                  className="table-side-close"
+                  onClick={() => setSideOpen(false)}
+                  title={t('table.side.close')}
+                  aria-label={t('table.side.close')}
+                >
+                  ✕
+                </button>
               </div>
               {sideTab === 'moves' && (
                 <>
