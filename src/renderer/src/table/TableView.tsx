@@ -579,18 +579,20 @@ function CardWrites({
 }
 
 /**
- * Tasti − e + ai lati di un contatore: un clic toglie o aggiunge 1 (come i tasti − e + con il
- * contatore scelto). Restano dritti col pezzo, che può essere ruotato
+ * Tasti − e + negli angoli in alto di un contatore, dentro il suo bordo: un clic toglie o aggiunge
+ * 1 (come i tasti − e + con il contatore scelto). Sono tenui per non coprire il numero e si
+ * scuriscono col puntatore sopra
  */
 function CounterSteps({ id, w, h }: { id: string; w: number; h: number }): React.JSX.Element {
-  const r = Math.min(Math.max(Math.min(w, h) * 0.16, 2), 3.2)
-  const gap = r * 0.25
+  const r = Math.min(Math.max(Math.min(w, h) * 0.12, 1.6), 2.6)
+  // dentro l'angolo arrotondato del contatore
+  const inset = Math.max(r * 0.45, 1)
   const arm = r * 0.5
   return (
     <>
       {[-1, 1].map((by) => {
-        const cx = by < 0 ? -gap - r : w + gap + r
-        const cy = h / 2
+        const cx = by < 0 ? inset + r : w - inset - r
+        const cy = inset + r
         return (
           <g key={by} className="table-step" data-step={`${by}:${id}`}>
             <title>{by < 0 ? '−1' : '+1'}</title>
