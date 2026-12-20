@@ -33,6 +33,9 @@ import {
   refOf,
   refTint,
   withAttr,
+  withFlag,
+  withAlign,
+  hasFlag,
   withRefTint,
   withStyle
 } from '../../../shared/model/cardInlineEdit'
@@ -233,6 +236,41 @@ export default function WritingPanel({
                 ...(colors.length ? ['sep' as const] : []),
                 { label: t('write.otherColor'), onClick: () => colorInput.current?.click() },
                 { label: t('write.noColor'), disabled: !now, onClick: () => setColor(null) }
+              ])
+            }}
+          />
+          <Tool
+            label="_ _"
+            title={t('write.nowrap')}
+            onClick={() =>
+              editor.current?.span((a) => withFlag(a, 'nowrap', !hasFlag(a, 'nowrap')))
+            }
+          />
+          <Tool
+            label={t('write.para')}
+            title={t('write.paraHint')}
+            onClick={(e) => {
+              const words = (editor.current?.paraAttrs() ?? '').split(/\s+/)
+              const align =
+                (['center', 'right', 'justify'] as const).find((a) => words.includes(a)) ?? 'left'
+              const balanced = words.includes('balance')
+              open(e, [
+                ...(['left', 'center', 'right', 'justify'] as const).map((a) => ({
+                  label: t(`align.${a}`),
+                  checked: align === a,
+                  onClick: () => editor.current?.para((x) => withAlign(x, a))
+                })),
+                'sep' as const,
+                {
+                  label: t('prop.balance'),
+                  checked: balanced,
+                  onClick: () =>
+                    editor.current?.para((x) => {
+                      const w = x.split(/\s+/).filter((y) => y && y !== 'balance')
+                      if (!balanced) w.push('balance')
+                      return w.join(' ')
+                    })
+                }
               ])
             }}
           />

@@ -227,5 +227,5 @@ Un template derivato ha `extends` con il nome del template base e in `changes` s
 
 ### Template per carta
 
-Una colonna facoltativa `template` nel foglio sceglie il template di una singola carta; vuota vale il template del set. Il template scelto deve avere le misure di quello del set, perché le carte di un set si stampano insieme; altrimenti la carta usa il template del set e Stella lo segnala.
+Una colonna facoltativa `template` nel foglio sceglie il template di una singola carta; vuota vale il template del set. Il template scelto deve avere le misure di quello del set, perché le carte di un set si stampano insieme; altrimenti la carta usa il template del set e Stella lo segnala. Se la cella è vuota e il template del set ha un livello Valore `template` con una formula, la formula sceglie il template della carta; legge i campi della carta, le variabili del progetto e quelle di sistema, come `{set.name}`.
 

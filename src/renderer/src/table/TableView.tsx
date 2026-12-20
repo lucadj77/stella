@@ -910,7 +910,12 @@ function makeScoreWorld(
       // un campo calcolato: un livello del template con quel nome (Valore, formula); il template
       // è quello della riga, anche derivato (colonna template)
       const base = templates.find((x) => x.name === set.template)
-      const tpl = base ? cardTemplate(set.data.headers, row, base, templates).template : undefined
+      const tpl = base
+        ? cardTemplate(set.data.headers, row, base, templates, {
+            variables,
+            system: { set: set.name, number: card.row }
+          }).template
+        : undefined
       const layer = tpl
         ? walkLayers([...tpl.front, ...tpl.back]).find((l) => l.name.trim().toLowerCase() === want)
         : undefined

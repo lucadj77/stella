@@ -12,6 +12,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Image button in the writing panel.** Next to **+ Icon** there is **+ Image**: it opens the project images and puts the chosen one into the text at the cursor, in line like an icon.
 - **Size of the tiles in the area homes.** A slider on the right of each section heading (Components, Templates, Documents…) makes the tiles smaller or larger; the thumbnails shrink with them and Stella remembers the size. On tiles that can be dragged to change the order, the pointer becomes a hand.
+- **Keep together and paragraph in the writing panel.** **_ _** keeps the selected text on one line (`_4{coin}_`) and **Paragraph ▾** sets the alignment and balanced lines (`{center}`, `{balance}`) without switching to code.
+- **Outer crop marks to the edge of the sheet.** In the PDF, **Outer marks: To the edge of the sheet** extends the cut lines around the block of components to the edge of the sheet, to line it up on the paper cutter, whatever the marks between components.
+- **`{set.name}` in the variant formula.** The formula of a Value layer named `template` now reads the system variables and the project variables, so one template with variants can give each deck its own look (one deck per player with the same cards).
 
 #### Game table
 
@@ -24,6 +27,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Tasto Immagine nel pannello di scrittura.** Accanto a **+ Icona** c'è **+ Immagine**: apre le immagini del progetto e mette quella scelta nel testo, al cursore, in linea come un'icona.
 - **Dimensione delle schede nelle case delle aree.** Un cursore a destra dell'intestazione di ogni sezione (Componenti, Template, Documenti…) rimpicciolisce o ingrandisce le schede; le miniature si adattano e Stella ricorda la misura. Sulle schede che si trascinano per cambiare l'ordine il puntatore diventa una mano.
+- **Non spezzare e paragrafo nel pannello di scrittura.** **_ _** tiene il testo scelto su una riga (`_4{moneta}_`) e **Paragrafo ▾** imposta l'allineamento e le righe bilanciate (`{center}`, `{balance}`) senza passare al codice.
+- **Segni di taglio esterni fino al bordo del foglio.** Nel PDF, **Segni esterni: Fino al bordo del foglio** prolunga le linee di taglio attorno al blocco di componenti fino al bordo del foglio, per allinearlo alla taglierina, qualunque siano i segni tra un componente e l'altro.
+- **`{set.name}` nella formula della variante.** La formula di un livello Valore chiamato `template` legge ora le variabili di sistema e quelle del progetto, così un solo template con varianti dà a ogni mazzo il suo aspetto (un mazzo per giocatore con le stesse carte).
 
 #### Tavolo di gioco
 

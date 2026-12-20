@@ -214,5 +214,5 @@ A derived template has `extends` with the name of the base template and in `chan
 
 ### Template per card
 
-An optional `template` column in the sheet chooses the template of a single card; empty means the template of the set. The chosen template must have the size of the set's one, because the cards of a set are printed together; otherwise the card uses the set's template and Stella reports it.
+An optional `template` column in the sheet chooses the template of a single card; empty means the template of the set. The chosen template must have the size of the set's one, because the cards of a set are printed together; otherwise the card uses the set's template and Stella reports it. If the cell is empty and the set's template has a Value layer `template` with a formula, the formula picks the card's template; it reads the card's fields, the project variables and the system variables, such as `{set.name}`.
 

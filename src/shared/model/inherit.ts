@@ -1,6 +1,8 @@
 import { msg, type Message } from '../messages'
 // bind.ts usa cardTemplate: le due funzioni si chiamano solo a lavoro avviato
 import { fieldSets, rowToCard } from './bind'
+import type { SystemInfo } from './system'
+import type { Variables } from './variables'
 import { refit } from './edit'
 import { isArranged, walkLayers } from './normalize'
 import {
@@ -492,10 +494,28 @@ export function templateRule(t: Template): Layer | undefined {
   )
 }
 
+/**
+ * Quello che la formula del livello `template` sa della carta oltre alla riga: le variabili del
+ * progetto e quelle di sistema, come {set.name} (un mazzo per giocatore con le stesse carte)
+ */
+export interface TemplateRuleContext {
+  variables?: Variables
+  system?: SystemInfo
+}
+
 /** Il template che la formula del livello `template` sceglie per la carta, o '' */
-function autoTemplate(headers: string[], row: string[], setTemplate: Template): string {
+function autoTemplate(
+  headers: string[],
+  row: string[],
+  setTemplate: Template,
+  ctx: TemplateRuleContext = {}
+): string {
   if (!templateRule(setTemplate)) return ''
-  return (fieldSets(setTemplate, rowToCard(headers, row)).main[TEMPLATE_COLUMN] ?? '').trim()
+  return (
+    fieldSets(setTemplate, rowToCard(headers, row), ctx.variables, ctx.system).main[
+      TEMPLATE_COLUMN
+    ] ?? ''
+  ).trim()
 }
 
 /**
@@ -506,10 +526,11 @@ export function cardTemplate(
   headers: string[],
   row: string[],
   setTemplate: Template,
-  list: Template[]
+  list: Template[],
+  ctx: TemplateRuleContext = {}
 ): { template: Template; problem?: Message } {
   const i = headers.indexOf(TEMPLATE_COLUMN)
-  const name = (i < 0 ? '' : (row[i] ?? '').trim()) || autoTemplate(headers, row, setTemplate)
+  const name = (i < 0 ? '' : (row[i] ?? '').trim()) || autoTemplate(headers, row, setTemplate, ctx)
   if (!name || name === setTemplate.name) return { template: setTemplate }
   const t = list.find((x) => x.name === name)
   if (!t) return { template: setTemplate, problem: msg('inherit.cardTemplateMissing', { name }) }

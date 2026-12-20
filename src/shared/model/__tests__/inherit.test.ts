@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { patchLayer, removeLayers, insertLayer, moveLayer, newLayer } from '../edit'
 import {
+  cardTemplate,
   detach,
   diffTemplate,
   layerStatus,
@@ -224,5 +225,29 @@ describe('rinomina del base non ancora salvata', () => {
     // un derivato rinominato tiene invece il suo origin
     const own = resolveTemplates([renamedBase, { ...d, name: 'speciale2', origin: 'speciale' }])
     expect(own.templates[1].origin).toBe('speciale')
+  })
+})
+
+describe('variante scelta dalla formula del livello template', () => {
+  const carta = normalizeTemplate({
+    name: 'carta',
+    front: [
+      {
+        type: 'value',
+        name: 'template',
+        source: { kind: 'formula', expr: '=IF({set.name}="Rosso"; "rosso"; "carta")' }
+      }
+    ],
+    back: []
+  })
+  const rosso = { ...newDerived(carta, 'rosso'), variant: true }
+  it('legge il nome del set', () => {
+    expect(
+      cardTemplate(['nome'], ['A'], carta, [carta, rosso], { system: { set: 'Rosso' } }).template
+        .name
+    ).toBe('rosso')
+    expect(
+      cardTemplate(['nome'], ['A'], carta, [carta, rosso], { system: { set: 'Blu' } }).template.name
+    ).toBe('carta')
   })
 })
