@@ -5097,6 +5097,9 @@ export const es: Record<MessageKey, string> = {
   'table.feedback.noQuestions':
     'Para pedir la opinión de los jugadores al final, añade preguntas en Preparar la mesa › Reglas › Preguntas.',
   'table.feedback.title': 'Preguntas de final de partida',
+  'table.feedback.skip': 'Saltar',
+  'table.feedback.freeTitle': 'Notas sobre la partida',
+  'table.feedback.freeNote': 'Notas sobre la partida: qué funcionó, qué cambiarías',
   'table.feedback.optional':
     'Responder es opcional: puedes saltarlo o responder más tarde desde la ventana del playtest (Playtests en la barra lateral).',
   'table.question.mail': 'Recibir también las respuestas por correo, con un enlace',
@@ -5122,6 +5125,7 @@ export const es: Record<MessageKey, string> = {
   'table.feedback.button': 'Preguntas',
   'table.feedback.hint': 'Responde a las preguntas de final de partida escritas para esta mesa',
   'table.move.feedback': '{who} ha respondido a las preguntas de final de partida',
+  'table.move.freeNote': '{who} escribió una nota sobre la partida',
   'tour.ask.title': '¿Un recorrido rápido?',
   'tour.ask.text':
     'Unos globos, uno a la vez, muestran dónde está cada cosa. Lleva un minuto y puedes parar cuando quieras.',

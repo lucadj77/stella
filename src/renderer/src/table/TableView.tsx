@@ -166,6 +166,7 @@ import {
   areaElementLines,
   schemaSource,
   writeTableSchema,
+  type TableQuestion,
   type TableSchema
 } from '../../../shared/tableSchema'
 import {
@@ -1087,8 +1088,10 @@ export default function TableView({
   })
   useEffect(() => localStorage.setItem('stella.tablePalette', JSON.stringify(palette)), [palette])
   const seatColor = (n: number): string => seats[n]?.color || palette[n % palette.length]
-  // cambia solo con i nomi: le aree si chiamano come i giocatori
-  const seatKey = seats.map((x) => x.name).join('\n')
+  // cambia con i nomi e i colori dei posti: le aree si chiamano come i giocatori, e un tavolo può
+  // scegliere componenti e aree col colore del posto ({seat.color}); anche i colori di base della
+  // tavolozza contano, per i posti che non ne hanno uno loro
+  const seatKey = seats.map((x) => `${x.name}|${x.color}`).join('\n') + '\n' + palette.join(',')
   const setSeatField = (n: number, field: 'name' | 'color' | 'bot', value: string): void =>
     setSeats((prev) => {
       const next = [...prev]
@@ -3275,7 +3278,12 @@ export default function TableView({
       if (a.type === 'turn') {
         for (const line of turnLog(a, s.turn, after.turn, after.flow)) push(line)
       } else if (a.type === 'feedback') {
-        if (a.answers.length) push(t('table.move.feedback', { who: a.by }))
+        if (a.answers.length)
+          push(
+            t(layout?.questions?.length ? 'table.move.feedback' : 'table.move.freeNote', {
+              who: a.by
+            })
+          )
       } else if (a.type === 'note') {
         // una nota privata la vedono chi l'ha scritta e gli amministratori
         if (a.shared || viewRole === 'admin' || a.by === author)
@@ -3606,6 +3614,14 @@ export default function TableView({
   }
   // ——— le domande di fine partita (`question` del tavolo) ———
   const questions = layout?.questions ?? []
+  /**
+   * Il modulo di fine partita: le domande del tavolo o, se non ce ne sono, una sola nota libera
+   * (il testo è dell'app, non del tavolo), che nel riassunto diventa una nota di chi la scrive
+   */
+  const freeNote = !questions.length
+  const formQuestions: TableQuestion[] = freeNote
+    ? [{ text: t('table.feedback.freeNote'), kind: 'text' }]
+    : questions
   /** Le risposte già date, per posto: vale l'ultima */
   const answeredBySeat = useMemo(() => {
     const m = new Map<number, FeedbackAnswer[]>()
@@ -3679,17 +3695,21 @@ export default function TableView({
       { ...body, n: prev.length + 1, at: new Date().toISOString(), by: seatName(k) } as TableAction
     ])
   }
-  /** «Fine partita»: il riassunto subito; con delle domande si apre il modulo, e ogni risposta lo aggiorna */
+  /**
+   * «Fine partita»: il riassunto subito, poi il modulo (le domande o la nota libera); ogni risposta
+   * aggiorna il riassunto
+   */
   const askEndTest = (): void => {
-    void endTest(!questions.length)
-    if (questions.length && humanSeats.length) {
+    void endTest(freeNote)
+    if (humanSeats.length) {
       if (hosting) setFeedbackAsk(true)
       setFeedbackOpen('end')
     }
   }
-  const feedbackDialog = (feedbackOpen || guestAsked) && questions.length > 0 && (
+  const feedbackDialog = (feedbackOpen || guestAsked) && (
     <FeedbackDialog
-      questions={questions}
+      questions={formQuestions}
+      title={freeNote ? t('table.feedback.freeTitle') : undefined}
       seats={answerSeats}
       answered={answeredBySeat}
       link={questionsLink}
@@ -3769,8 +3789,8 @@ export default function TableView({
       })
       if (choice === 'cancel') return
       if (choice === 'ok') {
-        // con delle domande prima il modulo: il tavolo resta aperto
-        if (questions.length && humanSeats.length) {
+        // prima il modulo (le domande o la nota libera): il tavolo resta aperto
+        if (humanSeats.length) {
           askEndTest()
           return
         }
@@ -3813,6 +3833,16 @@ export default function TableView({
       const name = a.type === 'auto' ? a.name : (a as { auto?: string }).auto
       return name ? { auto: name } : { player: a.by }
     }
+    // senza domande la risposta al modulo è una nota libera: conta l'ultima di ogni posto, se scritta
+    const lastFeedback = new Map<number, TableAction>()
+    if (freeNote)
+      for (const a of actions)
+        if (a.type === 'feedback' && a.answers.length) lastFeedback.set(a.seat, a)
+    const freeNoteOf = (a: TableAction): string | null => {
+      if (a.type !== 'feedback' || lastFeedback.get(a.seat) !== a) return null
+      const v = a.answers[0]
+      return typeof v === 'string' && v.trim() ? v.trim() : null
+    }
     const hands: Record<string, string[]> = {}
     for (const p of state.pieces)
       if (p.zone?.startsWith('hand:')) (hands[zoneName(p.zone)] ??= []).push(what(p))
@@ -3853,8 +3883,15 @@ export default function TableView({
         n: i + 1,
         time: e.a.at,
         ...autoFields(e.a),
-        action: e.a.type === 'auto' ? 'auto' : kind(e.a),
+        action: e.a.type === 'auto' ? 'auto' : freeNoteOf(e.a) !== null ? 'note' : kind(e.a),
         ...(e.a.type === 'note' ? { note: e.a.text, shared: e.a.shared } : {}),
+        ...(freeNoteOf(e.a) !== null
+          ? {
+              player: seatName((e.a as { seat: number }).seat),
+              note: freeNoteOf(e.a)!,
+              shared: true
+            }
+          : {}),
         // il riassunto mette già il suo segno alle note
         text: e.text.replace(/^📝 /, '')
       })),
@@ -6896,8 +6933,8 @@ export default function TableView({
     const r = e.request
     if (r.kind === 'action') {
       if (r.body.type === 'feedback') {
-        // ognuno risponde per il suo posto, e solo con delle domande
-        if (typeof e.from.role !== 'number' || !questions.length) return
+        // ognuno risponde per il suo posto (alle domande o con la nota libera)
+        if (typeof e.from.role !== 'number') return
         void runChain({ ...r.body, seat: e.from.role }, null, from)
         return
       }
