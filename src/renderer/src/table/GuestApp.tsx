@@ -22,6 +22,15 @@ import { showPointer } from './pointers'
 import type { NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
 
 /** Quello che il disegno delle carte prende dal progetto (come in App) */
+/**
+ * Valori vuoti fissi per i contesti: un `{}` nuovo a ogni giro cambierebbe le facce delle carte
+ * (faceBitmapsFor) e le farebbe ridisegnare tutte a ogni mossa, nei progetti senza stili o variabili
+ */
+const NO_ASSETS: NonNullable<LoadedProject['assets']> = []
+const NO_SOURCES: NonNullable<LoadedProject['sources']> = {}
+const NO_STYLES: NonNullable<LoadedProject['file']['styles']> = {}
+const NO_VARIABLES: NonNullable<LoadedProject['file']['variables']> = {}
+
 function ProjectContexts({
   project,
   children
@@ -39,14 +48,15 @@ function ProjectContexts({
     }),
     [project]
   )
+  const languages = useMemo(() => projectLanguages(project.file), [project])
   return (
-    <AssetsContext.Provider value={project.assets ?? []}>
-      <SourcesContext.Provider value={project.sources ?? {}}>
-        <StylesContext.Provider value={project.file.styles ?? {}}>
-          <VariablesContext.Provider value={project.file.variables ?? {}}>
+    <AssetsContext.Provider value={project.assets ?? NO_ASSETS}>
+      <SourcesContext.Provider value={project.sources ?? NO_SOURCES}>
+        <StylesContext.Provider value={project.file.styles ?? NO_STYLES}>
+          <VariablesContext.Provider value={project.file.variables ?? NO_VARIABLES}>
             <LocalizationContext.Provider value={localization}>
               <NumberSettingsContext.Provider value={numbers}>
-                <ProjectLanguagesContext.Provider value={projectLanguages(project.file)}>
+                <ProjectLanguagesContext.Provider value={languages}>
                   {children}
                 </ProjectLanguagesContext.Provider>
               </NumberSettingsContext.Provider>
