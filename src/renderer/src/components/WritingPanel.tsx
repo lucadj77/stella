@@ -33,6 +33,9 @@ import {
   refOf,
   refTint,
   withAttr,
+  withFlag,
+  withAlign,
+  hasFlag,
   withRefTint,
   withStyle
 } from '../../../shared/model/cardInlineEdit'
@@ -40,6 +43,7 @@ import { useI18n } from '../i18n/context'
 import { SaveStyleContext, StylesContext, VariablesContext } from '../render/assets'
 import { MenuPanel, type MenuEntry } from './Menu'
 import MarkupTextarea from './MarkupTextarea'
+import AssetPicker from './AssetPicker'
 import WritingEditor, { type WritingApi } from './WritingEditor'
 import {
   callText,
@@ -105,6 +109,8 @@ export default function WritingPanel({
   const bar = useRef<HTMLDivElement>(null)
   const colorInput = useRef<HTMLInputElement>(null)
   const [code, setCode] = useState(false)
+  // «+ Immagine»: la scelta di un'immagine del progetto da mettere nel testo come un'icona
+  const [picking, setPicking] = useState(false)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
   const [token, setToken] = useState<TokenEdit | null>(null)
   const [create, setCreate] = useState<CreateRequest | null>(null)
@@ -234,6 +240,41 @@ export default function WritingPanel({
             }}
           />
           <Tool
+            label="_ _"
+            title={t('write.nowrap')}
+            onClick={() =>
+              editor.current?.span((a) => withFlag(a, 'nowrap', !hasFlag(a, 'nowrap')))
+            }
+          />
+          <Tool
+            label={t('write.para')}
+            title={t('write.paraHint')}
+            onClick={(e) => {
+              const words = (editor.current?.paraAttrs() ?? '').split(/\s+/)
+              const align =
+                (['center', 'right', 'justify'] as const).find((a) => words.includes(a)) ?? 'left'
+              const balanced = words.includes('balance')
+              open(e, [
+                ...(['left', 'center', 'right', 'justify'] as const).map((a) => ({
+                  label: t(`align.${a}`),
+                  checked: align === a,
+                  onClick: () => editor.current?.para((x) => withAlign(x, a))
+                })),
+                'sep' as const,
+                {
+                  label: t('prop.balance'),
+                  checked: balanced,
+                  onClick: () =>
+                    editor.current?.para((x) => {
+                      const w = x.split(/\s+/).filter((y) => y && y !== 'balance')
+                      if (!balanced) w.push('balance')
+                      return w.join(' ')
+                    })
+                }
+              ])
+            }}
+          />
+          <Tool
             label={t('docTools.style')}
             title={t('page.styleHint')}
             onClick={(e) => {
@@ -300,6 +341,11 @@ export default function WritingPanel({
                 }
               ])
             }}
+          />
+          <Tool
+            label={t('write.image')}
+            title={t('write.imageHint')}
+            onClick={() => setPicking(true)}
           />
           <Tool
             label={t('write.savedText')}
@@ -429,6 +475,18 @@ export default function WritingPanel({
           }}
         />
       )}
+      {picking &&
+        createPortal(
+          <AssetPicker
+            value=""
+            onPick={(name) => {
+              editor.current?.focus()
+              insert(`{${name}}`)
+            }}
+            onClose={() => setPicking(false)}
+          />,
+          document.body
+        )}
       {format &&
         createPortal(
           <FormatDialog

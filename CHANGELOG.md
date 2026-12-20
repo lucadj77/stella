@@ -4,6 +4,38 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.1-beta.4
+
+### English
+
+#### Improvements
+
+- **Image button in the writing panel.** Next to **+ Icon** there is **+ Image**: it opens the project images and puts the chosen one into the text at the cursor, in line like an icon.
+- **Size of the tiles in the area homes.** A slider on the right of each section heading (Components, Templates, Documents…) makes the tiles smaller or larger; the thumbnails shrink with them and Stella remembers the size. On tiles that can be dragged to change the order, the pointer becomes a hand.
+- **Keep together and paragraph in the writing panel.** **_ _** keeps the selected text on one line (`_4{coin}_`) and **Paragraph ▾** sets the alignment and balanced lines (`{center}`, `{balance}`) without switching to code.
+- **Outer crop marks to the edge of the sheet.** In the PDF, **Outer marks: To the edge of the sheet** extends the cut lines around the block of components to the edge of the sheet, to line it up on the paper cutter, whatever the marks between components.
+- **`{set.name}` in the variant formula.** The formula of a Value layer named `template` now reads the system variables and the project variables, so one template with variants can give each deck its own look (one deck per player with the same cards).
+
+#### Game table
+
+- **Calculations without scores.** A table line `calc <name> = <formula>` works out a value for each player with the same formulas as the score rows (`COUNT`, `SUM`, `DISTINCT`, counters), but it does not go into the score sheet and does not show the **Scores** button. Automations read it with `{calc.<name>}` in texts and counters and with `if calc <name>` in conditions, on the state of that moment. `stella check` reports missing calculations, wrong formulas and unknown places.
+- **Ranges of numbered places.** In the score and calculation terms `p[@pos + 1..@goal]` stands for all the places `p1`, `p2`… between the two numbers, so a route along a track is one term instead of one per space.
+
+### Italiano
+
+#### Miglioramenti
+
+- **Tasto Immagine nel pannello di scrittura.** Accanto a **+ Icona** c'è **+ Immagine**: apre le immagini del progetto e mette quella scelta nel testo, al cursore, in linea come un'icona.
+- **Dimensione delle schede nelle case delle aree.** Un cursore a destra dell'intestazione di ogni sezione (Componenti, Template, Documenti…) rimpicciolisce o ingrandisce le schede; le miniature si adattano e Stella ricorda la misura. Sulle schede che si trascinano per cambiare l'ordine il puntatore diventa una mano.
+- **Non spezzare e paragrafo nel pannello di scrittura.** **_ _** tiene il testo scelto su una riga (`_4{moneta}_`) e **Paragrafo ▾** imposta l'allineamento e le righe bilanciate (`{center}`, `{balance}`) senza passare al codice.
+- **Segni di taglio esterni fino al bordo del foglio.** Nel PDF, **Segni esterni: Fino al bordo del foglio** prolunga le linee di taglio attorno al blocco di componenti fino al bordo del foglio, per allinearlo alla taglierina, qualunque siano i segni tra un componente e l'altro.
+- **`{set.name}` nella formula della variante.** La formula di un livello Valore chiamato `template` legge ora le variabili di sistema e quelle del progetto, così un solo template con varianti dà a ogni mazzo il suo aspetto (un mazzo per giocatore con le stesse carte).
+
+#### Tavolo di gioco
+
+- **Calcoli senza punteggi.** Una riga del tavolo `calc <nome> = <formula>` calcola un valore per ogni giocatore con le stesse formule delle righe dei punteggi (`COUNT`, `SUM`, `DISTINCT`, contatori), ma non entra nel foglio dei punteggi e non fa comparire il pulsante **Punteggi**. Le automazioni lo leggono con `{calc.<nome>}` nei testi e nei contatori e con `if calc <nome>` nelle condizioni, sullo stato di quel momento. `stella check` segnala i calcoli che non ci sono, le formule sbagliate e i posti sconosciuti.
+- **Intervalli di posti numerati.** Nei termini dei punteggi e dei calcoli `p[@pos + 1..@meta]` vale tutti i posti `p1`, `p2`… fra i due numeri, così un percorso su un tracciato è un termine solo invece di uno per casella.
+
 ## 1.19.1-beta.3
 
 ### English

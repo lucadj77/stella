@@ -83,7 +83,10 @@ export function bindRow(
   templates: Template[],
   ctx: BindContext = {}
 ): BoundCard {
-  const { template, problem } = cardTemplate(headers, row, setTemplate, templates)
+  const { template, problem } = cardTemplate(headers, row, setTemplate, templates, {
+    variables: ctx.variables,
+    system: ctx.system
+  })
   const bound = bindCard(template, rowToCard(headers, row), ctx)
   return problem ? { ...bound, problems: [problem, ...bound.problems] } : bound
 }

@@ -422,9 +422,15 @@ export default function SetView({
   const rowTemplates = useMemo(
     () =>
       template && set.data
-        ? set.data.rows.map((r) => cardTemplate(set.data!.headers, r, template, templates).template)
+        ? set.data.rows.map(
+            (r, i) =>
+              cardTemplate(set.data!.headers, r, template, templates, {
+                variables: bindCtx.variables,
+                system: { ...sheetSystem, number: i + 1 }
+              }).template
+          )
         : [],
-    [template, templates, set.data]
+    [template, templates, set.data, bindCtx.variables, sheetSystem]
   )
 
   const [onlyChanged, setOnlyChanged] = useState(false)

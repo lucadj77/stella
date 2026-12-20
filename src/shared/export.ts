@@ -57,6 +57,8 @@ export interface PdfOptions extends CommonOptions {
   markColor: string
   /** Segni di taglio sopra le carte invece che sotto */
   marksOver: boolean
+  /** I segni sul bordo esterno delle carte arrivano fino al bordo del foglio (per la taglierina) */
+  marksToEdge?: boolean
   sides: SidesChoice
   /** Fronte-retro: retri su pagine alternate, specchiati per la rilegatura scelta */
   duplex: 'none' | 'long' | 'short'
@@ -812,7 +814,9 @@ export function planPdfPages(o: PdfOptions, g: Grid, instances: Instance[]): Pdf
  * per non attraversare gli altri set: si taglia prima tra un set e l'altro, poi le carte.
  */
 export function cropMarks(o: PdfOptions, g: Grid, cards: PlacedCard[], local = false): SceneLine[] {
-  if (o.marks === 'none' || !cards.length) return []
+  if (!cards.length) return []
+  const toEdge = o.marksToEdge && o.marks !== 'lines' ? edgeMarks(o, g, cards) : []
+  if (o.marks === 'none') return toEdge
   const page = pageSize(o)
   const trims = cards.map((c) => ({
     l: c.x + g.bleed,
@@ -844,6 +848,48 @@ export function cropMarks(o: PdfOptions, g: Grid, cards: PlacedCard[], local = f
       out.push({ x1: t.l - d - len, y1: y, x2: t.l - d, y2: y })
       out.push({ x1: t.r + d, y1: y, x2: t.r + d + len, y2: y })
     }
+  }
+  return [...out, ...toEdge]
+}
+
+/**
+ * Le linee di rifilo del bordo esterno delle carte prolungate fino al bordo del foglio, per
+ * allineare il foglio alla taglierina: ogni linea va dalla carta al bordo, fermandosi prima di
+ * un'altra carta che sta in mezzo (con più set sulla pagina)
+ */
+export function edgeMarks(o: PdfOptions, g: Grid, cards: PlacedCard[]): SceneLine[] {
+  const page = pageSize(o)
+  const d = g.bleed
+  const round = (v: number): number => Math.round(v * 1000) / 1000
+  const cells = cards.map((c) => ({ l: c.x, t: c.y, r: c.x + g.cellW, b: c.y + g.cellH }))
+  const out: SceneLine[] = []
+  const xs = new Map<number, { t: number; b: number }>()
+  const ys = new Map<number, { l: number; r: number }>()
+  for (const c of cells) {
+    for (const x of [round(c.l + d), round(c.r - d)]) {
+      const v = xs.get(x)
+      xs.set(x, { t: Math.min(v?.t ?? Infinity, c.t), b: Math.max(v?.b ?? -Infinity, c.b) })
+    }
+    for (const y of [round(c.t + d), round(c.b - d)]) {
+      const v = ys.get(y)
+      ys.set(y, { l: Math.min(v?.l ?? Infinity, c.l), r: Math.max(v?.r ?? -Infinity, c.r) })
+    }
+  }
+  const eps = 1e-6
+  for (const [x, { t, b }] of xs) {
+    // le carte che la linea verticale attraverserebbe sopra e sotto
+    const on = cells.filter((c) => x > c.l + eps && x < c.r - eps)
+    const top = Math.max(0, ...on.filter((c) => c.b <= t + eps).map((c) => c.b))
+    const bottom = Math.min(page.height, ...on.filter((c) => c.t >= b - eps).map((c) => c.t))
+    if (t - top > eps) out.push({ x1: x, y1: top, x2: x, y2: t })
+    if (bottom - b > eps) out.push({ x1: x, y1: b, x2: x, y2: bottom })
+  }
+  for (const [y, { l, r }] of ys) {
+    const on = cells.filter((c) => y > c.t + eps && y < c.b - eps)
+    const left = Math.max(0, ...on.filter((c) => c.r <= l + eps).map((c) => c.r))
+    const right = Math.min(page.width, ...on.filter((c) => c.l >= r - eps).map((c) => c.l))
+    if (l - left > eps) out.push({ x1: left, y1: y, x2: l, y2: y })
+    if (right - r > eps) out.push({ x1: r, y1: y, x2: right, y2: y })
   }
   return out
 }

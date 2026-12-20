@@ -213,6 +213,8 @@ export function formLine(f: LineForm): string {
       if (f.filters && (f.subject === 'count' || f.subject === 'empty' || f.subject === 'placed'))
         parts.push(f.filters)
       if ((f.subject === 'score' || f.subject === 'variant') && f.name) parts.push(q(f.name))
+      // if calc nome: il nome del calcolo, senza @ né virgolette
+      if (f.subject === 'calc') parts.push((f.ref ?? '').replace(/^@/, '').trim() || 'calc')
       // `if variant "X"` basta da solo (vale se è scelta), e `if empty @x` (ha caselle vuote)
       if (!(
         (f.subject === 'variant' || f.subject === 'empty') &&

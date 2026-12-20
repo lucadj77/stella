@@ -5,6 +5,7 @@ import {
   linesText,
   nextPrefix,
   prefixInfo,
+  withParaAttrs,
   type CardLine
 } from '../../../shared/model/cardInlineEdit'
 import { atomNode, domTree, fill, type SpanLook } from './editDom'
@@ -19,6 +20,10 @@ export interface WritingApi {
   mark(m: Mark): void
   /** Cambia gli attributi della porzione scelta (o di quella dove sta il cursore) */
   span(change: (current: string | null) => string | null): void
+  /** Cambia gli attributi dei paragrafi scelti (o di quello dove sta il cursore) */
+  para(change: (attrs: string) => string): void
+  /** Gli attributi del paragrafo dove sta il cursore ("" se non ne ha) */
+  paraAttrs(): string
   /** Gli attributi della porzione dove sta il cursore, o null */
   spanAttrs(): string | null
   /** Il testo della porzione dove sta il cursore */
@@ -86,6 +91,7 @@ function setPrefix(el: HTMLElement, prefix: string): void {
   if (!info.attrs) el.removeAttribute('style')
   const words = info.attrs.split(/\s+/)
   el.style.textAlign = ['center', 'right', 'justify'].find((a) => words.includes(a)) ?? ''
+  el.style.textWrap = words.includes('balance') ? 'balance' : ''
   if (info.block === 'rule') el.contentEditable = 'false'
   else el.removeAttribute('contenteditable')
 }
@@ -347,6 +353,31 @@ export default function WritingEditor({
       sel?.removeAllRanges()
       sel?.addRange(after)
       emit()
+    },
+    para(change) {
+      const r = range()
+      if (!r || !root.current) return
+      const lineOf = (n: Node): HTMLElement | null =>
+        (n instanceof HTMLElement ? n : n.parentElement)?.closest<HTMLElement>('.write-line') ??
+        null
+      const first = lineOf(r.startContainer)
+      const last = lineOf(r.endContainer)
+      if (!first) return
+      const lines = [...root.current.querySelectorAll<HTMLElement>('.write-line')]
+      const a = lines.indexOf(first)
+      const b = last ? lines.indexOf(last) : a
+      for (const line of lines.slice(a, Math.max(a, b) + 1))
+        if (line.dataset.block !== 'rule')
+          setPrefix(line, withParaAttrs(line.dataset.prefix ?? '', change))
+      emit()
+    },
+    paraAttrs() {
+      const r = range()
+      const n = r?.startContainer
+      const line = (n instanceof HTMLElement ? n : n?.parentElement)?.closest<HTMLElement>(
+        '.write-line'
+      )
+      return line ? prefixInfo(line.dataset.prefix ?? '').attrs : ''
     },
     spanAttrs() {
       const r = range()

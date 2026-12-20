@@ -1,5 +1,6 @@
 import type { TableScore } from '../../../shared/tableScore'
 import type { TableCardScore } from '../../../shared/tableCardScore'
+import type { TableCalc } from '../../../shared/tableScore'
 import type { TableFlow } from '../../../shared/tableTurns'
 import type { Automation } from '../../../shared/tableAuto'
 import type { SnapGrid } from '../../../shared/tableGrid'
@@ -500,6 +501,8 @@ export interface GameLayout {
   scores?: TableScore[]
   /** I punti dei singoli componenti (`card score`) */
   cardScores?: TableCardScore[]
+  /** I calcoli dello schema (`calc nome = formula`), letti dalle automazioni */
+  calcs?: TableCalc[]
   /** I pulsanti, con il posto dell'area in cui stanno (null = area comune) */
   buttons?: (TableButton & { seat: number | null; frame?: number })[]
   /** Dove è finita ogni copia di un'area dello schema (per indice in schema.areas) */
@@ -595,7 +598,8 @@ export function layoutTable(
     ...(schema.flow ? { flow: schema.flow, players } : {}),
     ...(schema.automations?.length ? { automations: schema.automations } : {}),
     ...(schema.scores?.length ? { scores: schema.scores } : {}),
-    ...(schema.cardScores?.length ? { cardScores: schema.cardScores } : {})
+    ...(schema.cardScores?.length ? { cardScores: schema.cardScores } : {}),
+    ...(schema.calcs?.length ? { calcs: schema.calcs } : {})
   }
   // il riquadro di ogni area nelle sue coordinate
   const bounds = schema.areas.map((raw) => {

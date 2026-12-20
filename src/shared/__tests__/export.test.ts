@@ -158,6 +158,28 @@ describe('impaginazione PDF', () => {
     // 3 colonne senza spaziatura: 4 linee verticali e 4 orizzontali
     expect(cropMarks(o, g, page.cards)).toHaveLength(8)
   })
+  it('i segni esterni arrivano al bordo del foglio, anche senza segni interni', () => {
+    const o = pdf({ marks: 'none', marksToEdge: true, spacing: 5 })
+    const g = pdfGrid(o, tpl)
+    const [page] = planPdfPages(o, g, expandCopies([card(1, 4)], true))
+    const lines = cropMarks(o, g, page.cards)
+    // 4 carte (3 + 1): ogni linea di rifilo verticale va in alto fino a 0
+    expect(lines.length).toBeGreaterThan(0)
+    expect(lines.some((l) => l.y1 === 0)).toBe(true)
+    expect(lines.some((l) => l.x1 === 0)).toBe(true)
+    // nessuna linea attraversa una carta
+    for (const l of lines)
+      for (const c of page.cards) {
+        const inside = (x: number, y: number): boolean =>
+          x > c.x + 1e-6 && x < c.x + g.cellW - 1e-6 && y > c.y + 1e-6 && y < c.y + g.cellH - 1e-6
+        expect(inside((l.x1 + l.x2) / 2, (l.y1 + l.y2) / 2)).toBe(false)
+      }
+    // con le linee intere l'opzione non aggiunge niente
+    const o2 = pdf({ marks: 'lines', marksToEdge: true })
+    expect(cropMarks(o2, pdfGrid(o2, tpl), page.cards)).toHaveLength(
+      cropMarks(pdf({ marks: 'lines' }), pdfGrid(o2, tpl), page.cards).length
+    )
+  })
 })
 
 describe('Tabletop Simulator', () => {

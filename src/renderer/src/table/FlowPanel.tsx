@@ -126,6 +126,7 @@ const SUBJECTS: AutoCond['subject'][] = [
   'empty',
   'counter',
   'score',
+  'calc',
   'variant'
 ]
 
@@ -579,8 +580,10 @@ export default function FlowPanel({
               <Pick
                 value={f.subject ?? 'round'}
                 options={SUBJECTS.filter(
-                  // senza varianti nello schema la condizione non avrebbe un nome da scegliere
-                  (x) => x !== 'variant' || !!schema.variants?.length || f.subject === 'variant'
+                  // senza varianti (o calcoli) nello schema la condizione non avrebbe un nome da scegliere
+                  (x) =>
+                    (x !== 'variant' || !!schema.variants?.length || f.subject === 'variant') &&
+                    (x !== 'calc' || !!schema.calcs?.length || f.subject === 'calc')
                 ).map((x) => ({ value: x, label: t(`table.flow.subject.${x}`) }))}
                 onChange={(v) => {
                   const subject = v as NonNullable<LineForm['subject']>
@@ -588,6 +591,11 @@ export default function FlowPanel({
                   const ref = COND_REF.includes(subject) && !f.ref ? places[0]?.value : f.ref
                   // una variante vuole il suo nome (`if variant` da solo non è valido): parte dalla
                   // prima, attiva
+                  if (subject === 'calc') {
+                    const names = (schema.calcs ?? []).map((x) => x.name)
+                    change({ subject, ref: f.ref && names.includes(f.ref) ? f.ref : names[0] })
+                    return
+                  }
                   if (subject === 'variant') {
                     const names = (schema.variants ?? []).flatMap((x) =>
                       x.options.length ? x.options : [x.name]
@@ -619,6 +627,13 @@ export default function FlowPanel({
                   options={(schema.scores ?? []).map((x) => ({ value: x.label, label: x.label }))}
                   empty={t('table.score.total')}
                   onChange={(v) => change({ name: v || undefined })}
+                />
+              )}
+              {f.subject === 'calc' && (
+                <Pick
+                  value={f.ref ?? ''}
+                  options={(schema.calcs ?? []).map((x) => ({ value: x.name, label: x.name }))}
+                  onChange={(v) => change({ ref: v || undefined })}
                 />
               )}
               {f.subject === 'variant' && (

@@ -87,6 +87,22 @@ export function prefixInfo(prefix: string): PrefixInfo {
   return { attrs, block: 'bullet' }
 }
 
+/** La parte iniziale con gli attributi del paragrafo cambiati (vuoti = tolti), elenco o titolo compresi */
+export function withParaAttrs(prefix: string, change: (attrs: string) => string): string {
+  const info = prefixInfo(prefix)
+  const m = LEAD_ATTRS.exec(prefix)
+  const rest = info.attrs && m ? prefix.slice(m[0].length) : prefix
+  const next = change(info.attrs).trim()
+  return next ? `{${next}} ${rest}` : rest
+}
+
+/** Gli attributi del paragrafo con l'allineamento scelto (left = nessuno) */
+export function withAlign(attrs: string, align: 'left' | 'center' | 'right' | 'justify'): string {
+  const words = attrWords(attrs).filter((w) => !['left', 'center', 'right', 'justify'].includes(w))
+  if (align !== 'left') words.push(align)
+  return words.join(' ')
+}
+
 /** La parte iniziale della riga che segue, quando si va a capo: un elenco continua */
 export function nextPrefix(prefix: string): string {
   const info = prefixInfo(prefix)
@@ -109,6 +125,17 @@ export function withAttr(attrs: string | null, key: string, value: string | null
   if (value !== null) words.push(`${key}=${value}`)
   return words.length ? words.join(' ') : null
 }
+
+/** Gli attributi con una parola senza valore (come `nowrap`) aggiunta o tolta */
+export function withFlag(attrs: string | null, key: string, on: boolean): string | null {
+  const words = attrWords(attrs ?? '').filter((w) => w !== key)
+  if (on) words.push(key)
+  return words.length ? words.join(' ') : null
+}
+
+/** C'è la parola senza valore negli attributi */
+export const hasFlag = (attrs: string | null, key: string): boolean =>
+  attrWords(attrs ?? '').includes(key)
 
 /** Gli attributi con lo stile (.nome) messo al posto di quelli che c'erano, o tolto (null) */
 export function withStyle(attrs: string | null, style: string | null): string | null {

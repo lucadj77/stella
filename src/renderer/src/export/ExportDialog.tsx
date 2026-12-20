@@ -826,6 +826,7 @@ function ExportDialogFull({
             : pdf.marks === 'corners'
               ? t('export.marksShort', { v: len(pdf.markLength) })
               : t('export.marksLinesShort'),
+          pdf.marksToEdge && pdf.marks !== 'lines' ? t('export.marksToEdgeShort') : '',
           !pdf.bleed && pdf.spacing > 0 ? t('export.spacingShort', { v: len(pdf.spacing) }) : ''
         ]
           .filter(Boolean)
@@ -859,6 +860,13 @@ function ExportDialogFull({
           reason={t('export.onlyCornerMarks')}
         >
           {mm(pdf.markLength, (markLength) => patch({ markLength }))}
+        </Row>
+        <Row
+          label={t('export.marksToEdgeLabel')}
+          disabled={pdf.marks === 'lines'}
+          reason={t('export.marksToEdgeLines')}
+        >
+          {check(!!pdf.marksToEdge, (marksToEdge) => patch({ marksToEdge }), 'export.marksToEdge')}
         </Row>
         <Row
           label={t('export.markWidth')}

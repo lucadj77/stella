@@ -15,7 +15,7 @@ import {
   type TableState
 } from './table'
 import { flowPhases, type TableFlow, type TurnOp, type TurnState } from './tableTurns'
-import { countPieces, pieceMatches, type ScoreWorld } from './tableScore'
+import { calcValue, countPieces, pieceMatches, type ScoreWorld, type TableCalc } from './tableScore'
 
 /** Quando scatta un'automazione */
 export type TriggerKind =
@@ -82,7 +82,17 @@ type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 /** Una condizione: un numero letto dal tavolo confrontato con un altro */
 export interface AutoCond {
   subject:
-    'empty' | 'count' | 'placed' | 'round' | 'hand' | 'counter' | 'players' | 'score' | 'variant'
+    | 'empty'
+    | 'count'
+    | 'placed'
+    | 'round'
+    | 'hand'
+    | 'counter'
+    | 'players'
+    | 'score'
+    | 'variant'
+    | 'calc'
+  /** Il posto o il pezzo (@nome); per `calc` il nome del calcolo */
   ref?: string
   /** placed: da quando si contano le carte arrivate (manca = dall'inizio del passo) */
   since?: 'turn' | 'phase' | 'round' | 'game'
@@ -252,9 +262,12 @@ export function parseAutoLine(a: Automation, line: string): boolean {
     const subject = free[0]?.toLowerCase()
     const needsRef =
       subject === 'empty' || subject === 'count' || subject === 'placed' || subject === 'counter'
-    const ref = needsRef ? free[1] : undefined
+    const isCalc = subject === 'calc'
+    const ref = needsRef || isCalc ? free[1] : undefined
     if (needsRef && !REF.test(ref ?? '')) return false
-    const tail = free.slice(needsRef ? 2 : 1)
+    // if calc nome >= 3: il nome di un calcolo del tavolo, senza @
+    if (isCalc && !/^[\p{L}\p{N}_]+$/u.test(ref ?? '')) return false
+    const tail = free.slice(needsRef || isCalc ? 2 : 1)
     let cmp: Cmp = '>'
     let value = 0
     let expr: string | undefined
@@ -282,7 +295,8 @@ export function parseAutoLine(a: Automation, line: string): boolean {
         'counter',
         'players',
         'score',
-        'variant'
+        'variant',
+        'calc'
       ].includes(subject ?? '')
     )
       return false
@@ -547,6 +561,10 @@ export interface AutoWorld {
   seatName?(seat: number): string
   /** Il punteggio di un giocatore in quello stato: una riga del foglio o il totale */
   score?(s: TableState, seat: number, label?: string): number
+  /** I calcoli dello schema (`calc nome = formula`), letti con {calc.nome} e `if calc nome` */
+  calcs?: TableCalc[]
+  /** Il numero di giocatori, per {players} nei calcoli */
+  players?: number
   /** Il valore di una variabile del progetto (testo o valore), per `{nome}` nei testi */
   variable?(name: string): string | undefined
   /** Una voce o un interruttore delle varianti scelto per questa partita */
@@ -572,6 +590,12 @@ export function fillText(
     // {card.campo}: un campo della carta entrata o uscita (colonna del foglio o livello del template)
     const cf = /^card\.(.+)$/i.exec(name)
     if (cf) return (card && world.pieces?.field(card, cf[1].trim())) ?? all
+    // {calc.nome}: un calcolo del tavolo, fatto adesso per il giocatore
+    const cc = /^calc\.(.+)$/i.exec(name)
+    if (cc) {
+      const v = calcOf(world, s, seat, cc[1])
+      return v === undefined ? all : String(v)
+    }
     const turn = s.turn
     const phase = turn && s.flow ? s.flow.phases[turn.phase] : undefined
     switch (name) {
@@ -595,6 +619,21 @@ export function fillText(
     }
     return world.variable?.(name) ?? all
   })
+}
+
+/**
+ * Un calcolo del tavolo per un giocatore (null: nessuno, i posti personali valgono 0), sullo
+ * stato di adesso; undefined se lo schema non ha quel calcolo
+ */
+export function calcOf(
+  world: AutoWorld,
+  s: TableState,
+  seat: number | null,
+  name: string
+): number | undefined {
+  if (!world.calcs?.length || !world.pieces) return undefined
+  const pieces: ScoreWorld = { ...world.pieces, place: (ref, who) => world.place(ref, who) }
+  return calcValue(world.calcs, name, s, pieces, seat, s.players ?? world.players ?? 1)
 }
 
 export interface AutoRun {
@@ -771,6 +810,8 @@ function measure(
       return world.variant?.(c.label ?? '') ? 1 : 0
     case 'score':
       return seat === null ? 0 : (world.score?.(s, seat, c.label) ?? 0)
+    case 'calc':
+      return calcOf(world, s, seat, c.ref ?? '') ?? 0
     case 'empty':
       return emptyCells(s, world.place(ref!, seat), matcher(c.filters, world)).length
     case 'count': {

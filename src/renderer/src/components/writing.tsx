@@ -220,6 +220,11 @@ export function useSpanLook(): (attrs: string) => Partial<CSSStyleDeclaration> |
       if (a.transform === 'upper') out.textTransform = 'uppercase'
       if (a.transform === 'lower') out.textTransform = 'lowercase'
       if (a.transform === 'smallcaps') out.fontVariant = 'small-caps'
+      // testo che non va a capo: una linea tratteggiata sotto lo fa vedere nel pannello
+      if (a.nowrap) {
+        out.whiteSpace = 'nowrap'
+        out.borderBottom = '1px dashed currentColor'
+      }
       return out
     },
     [variables, styles, assets]

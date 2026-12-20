@@ -35,7 +35,10 @@ export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
         ...(die ? { die } : {}),
         rows: rows.map((row, k) => {
           const card = rowToCard(headers, row)
-          const own = cardTemplate(headers, row, tpl, project.templates).template
+          const own = cardTemplate(headers, row, tpl, project.templates, {
+            variables: project.file.variables,
+            system: { set: s.name }
+          }).template
           // il campo nome del template, come nella lista del set: anche un livello calcolato
           const label = own.labelField
             ? (card.fields[own.labelField] ?? '').trim() ||
