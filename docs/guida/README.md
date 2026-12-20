@@ -1434,9 +1434,9 @@ Si gioca come su un tavolo vero, col mouse:
 
 Un clic destro su un pezzo, o il pulsante **⋯** che compare accanto al pezzo scelto, apre il suo menu con tutti i comandi, così non serve ricordare i tasti. La scheda **Tasti** del pannello laterale li elenca tutti, divisi per gruppi.
 
-La vista si sposta con Spazio+trascina (o col tasto destro), la rotella ingrandisce, W A S D o le frecce scorrono. Il riquadro in basso a destra ha la telecamera, che elenca le aree da **Inquadra**re (anche Maiusc+1-9, Maiusc+0 per tutto il tavolo), lo zoom, **Dividi** (due viste del tavolo affiancate o una sopra l'altra, per esempio l'area comune e la tua) e **Guarda come**, che mostra il tavolo come lo vede un giocatore.
+La vista si sposta con Spazio+trascina (o col tasto destro), la rotella ingrandisce, W A S D o le frecce scorrono. Il riquadro in basso a destra ha la telecamera, che elenca le aree da **Inquadra**re (anche Maiusc+1-9, Maiusc+0 per tutto il tavolo), lo zoom, **Dividi** (due viste del tavolo affiancate o una sopra l'altra, per esempio l'area comune e la tua; zoom, **Adatta** e i tasti valgono per l'ultima vista su cui hai cliccato, la rotella per quella sotto il puntatore) e **Guarda come**, che mostra il tavolo come lo vede un giocatore. **Pannello**, nella barra in alto, apre e chiude il pannello a destra con l'anteprima, le mosse e le note (anche la ✕ accanto alle sue schede lo chiude): con la finestra ampia è aperto all'inizio, con quella più stretta è chiuso.
 
-La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte dal tavolo e viceversa, le riordini, le giri. − e + cambiano la grandezza delle carte, i menu le dispongono su una fila o su più file e le fanno sovrapporre. Un giocatore può avere più aree nascoste (mano, obiettivi…): ognuna ha la sua linguetta.
+La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte dal tavolo e viceversa, le riordini, le giri. − e + cambiano la grandezza delle carte, i menu le dispongono su una fila o su più file e le fanno sovrapporre. L'ultimo menu la sposta **Sotto**, **A sinistra** o **A destra** del tavolo, comodo con gli schermi larghi: a lato le carte vanno a capo e il bordo verso il tavolo si trascina per allargarla. Un giocatore può avere più aree nascoste (mano, obiettivi…): ognuna ha la sua linguetta.
 
 ### 13.3 Preparare il tavolo
 

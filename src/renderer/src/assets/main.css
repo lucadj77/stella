@@ -17673,3 +17673,71 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .anatomy-label-field {
   display: contents;
 }
+
+/* ----- pannello di destra chiuso e mano a lato ----- */
+.table-side-tabs > .table-side-close {
+  margin-left: auto;
+  min-width: 32px;
+  color: var(--muted);
+}
+/* ampio: il pannello chiuso lascia tutto lo spazio al tavolo */
+.table-view.size-wide .table-side:not(.open):not(.editing),
+.table-view.size-wide .table-split.closed {
+  display: none;
+}
+/* la mano a lato del tavolo, larga quanto si trascina il suo bordo; le carte vanno a capo */
+.table-main.hand-right {
+  flex-direction: row;
+}
+.table-main.hand-left {
+  flex-direction: row-reverse;
+}
+.table-main.hand-left > .table-hand,
+.table-main.hand-right > .table-hand {
+  width: var(--hand-w, 360px);
+  max-width: 70%;
+  min-height: 0;
+  border-top: 0;
+}
+.table-main.hand-right > .table-hand {
+  border-left: 1px solid var(--border);
+}
+.table-main.hand-left > .table-hand {
+  border-right: 1px solid var(--border);
+}
+.table-main.hand-right > .table-hand[style*='--seat'] {
+  border-left: 4px solid var(--seat);
+}
+.table-main.hand-left > .table-hand[style*='--seat'] {
+  border-right: 4px solid var(--seat);
+}
+.table-main.hand-left .table-hand-split,
+.table-main.hand-right .table-hand-split {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  height: auto;
+  cursor: col-resize;
+}
+.table-main.hand-right .table-hand-split {
+  left: -4px;
+  right: auto;
+}
+.table-main.hand-left .table-hand-split {
+  right: -4px;
+  left: auto;
+}
+.table-main.hand-left .table-hand-tabs,
+.table-main.hand-right .table-hand-tabs,
+.table-main.hand-left .table-hand-view,
+.table-main.hand-right .table-hand-view {
+  flex-wrap: wrap;
+}
+.table-main.hand-left .table-hand-cards.wrap,
+.table-main.hand-right .table-hand-cards.wrap {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  align-content: flex-start;
+  padding-right: 6px;
+}
