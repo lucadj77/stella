@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improvements
+
+- **Counter buttons inside the counter.** The − and + buttons of table counters now sit inside the counter, in its top corners, and are faint so they don't hide the number; they darken when the pointer is over them.
+
+### Italiano
+
+#### Miglioramenti
+
+- **Tasti dei contatori dentro il contatore.** I tasti − e + dei contatori del tavolo ora stanno dentro il contatore, negli angoli in alto, e sono tenui per non coprire il numero; si scuriscono quando ci passi sopra col puntatore.
+
 ## 1.19.1-beta.2
 
 ### English

@@ -12162,25 +12162,28 @@ button.wide {
 }
 .table-step {
   cursor: pointer;
+  opacity: 0.22;
+  transition: opacity 0.12s;
+}
+.table-step:hover {
+  opacity: 1;
 }
 .table-step circle {
   fill: #ffffff;
   stroke: #1f2a44;
-  stroke-opacity: 0.35;
   stroke-width: 0.3;
-  opacity: 0.85;
 }
 .table-step path {
   stroke: #1f2a44;
-  stroke-width: 0.55;
+  stroke-width: 0.5;
   stroke-linecap: round;
   pointer-events: none;
 }
 .table-step:hover circle {
-  opacity: 1;
-  fill: #e8efff;
-  stroke: #2563eb;
-  stroke-opacity: 1;
+  fill: #1f2a44;
+}
+.table-step:hover path {
+  stroke: #ffffff;
 }
 .table-resize {
   fill: #ffffff;
