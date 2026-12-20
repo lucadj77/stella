@@ -578,6 +578,35 @@ function CardWrites({
   )
 }
 
+/**
+ * Tasti − e + ai lati di un contatore: un clic toglie o aggiunge 1 (come i tasti − e + con il
+ * contatore scelto). Restano dritti col pezzo, che può essere ruotato
+ */
+function CounterSteps({ id, w, h }: { id: string; w: number; h: number }): React.JSX.Element {
+  const r = Math.min(Math.max(Math.min(w, h) * 0.16, 2), 3.2)
+  const gap = r * 0.25
+  const arm = r * 0.5
+  return (
+    <>
+      {[-1, 1].map((by) => {
+        const cx = by < 0 ? -gap - r : w + gap + r
+        const cy = h / 2
+        return (
+          <g key={by} className="table-step" data-step={`${by}:${id}`}>
+            <title>{by < 0 ? '−1' : '+1'}</title>
+            <circle cx={cx} cy={cy} r={r} />
+            <path
+              d={
+                `M${cx - arm} ${cy}H${cx + arm}` + (by > 0 ? `M${cx} ${cy - arm}V${cy + arm}` : '')
+              }
+            />
+          </g>
+        )
+      })}
+    </>
+  )
+}
+
 const Piece = memo(function Piece({
   piece,
   x,
@@ -590,11 +619,14 @@ const Piece = memo(function Piece({
   project,
   writes,
   glide,
-  sharp
+  sharp,
+  steps
 }: {
   piece: TablePiece
   x: number
   y: number
+  /** Tasti − e + ai lati di un segnalino contatore (non per chi guarda né mentre si prepara) */
+  steps?: boolean
   /** Scivola alla posizione nuova (le mosse che arrivano dagli altri, le automazioni, l'annulla) */
   glide?: boolean
   selected: boolean
@@ -682,6 +714,9 @@ const Piece = memo(function Piece({
                   : undefined
             }
           />
+          {steps && piece.kind === 'counter' && !piece.score && (
+            <CounterSteps id={piece.id} w={w} h={h} />
+          )}
           {piece.kind === 'note' && selected && !piece.locked && !piece.zone && (
             <rect
               className="table-resize"
@@ -3036,6 +3071,8 @@ export default function TableView({
   /** Doppio clic: si scrive nel segnalino di testo o nella casella scrivibile sotto il puntatore */
   const startWriting = (e: React.MouseEvent): void => {
     if (!state || !layout || observer || editing) return
+    // un doppio clic sui tasti − e + di un contatore li preme due volte e basta
+    if ((e.target as Element).closest('[data-step]')) return
     const at = toTable(e.clientX, e.clientY)
     // il segnalino di testo più in alto sotto il puntatore
     const p = [...state.pieces]
@@ -4759,6 +4796,18 @@ export default function TableView({
         return
       }
       if (el || (!spaceHeld && e.button === 0 && e.pointerType !== 'touch')) return
+    }
+    // i tasti − e + di un contatore: cambiano il valore senza prendere il pezzo
+    const step = e.button === 0 && (e.target as Element).closest('[data-step]')
+    if (step && !observer && !spaceHeld) {
+      const [by, id] = step.getAttribute('data-step')!.split(/:(.*)/s)
+      const p = pieceById(state, id)
+      if (p) {
+        e.preventDefault()
+        e.stopPropagation()
+        tally([p], Number(by))
+        return
+      }
     }
     const at = toTable(e.clientX, e.clientY)
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -8510,6 +8559,7 @@ export default function TableView({
                                 project={meta}
                                 writes={cardWrites.get(p.id)}
                                 sharp={sharps[i] ?? null}
+                                steps={!editing && !observer && !picking}
                               />
                             )
                           })}

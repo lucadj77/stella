@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.1-beta.2
+
+### English
+
+#### New
+
+- **Change data sheet of a set.** The set's ⋯ menu has **Change data sheet…**: it links an existing set to another sheet of the data file, one not linked to a set or one used by another set (the data is then shared). The window lists the columns the template reads that the new sheet lacks. The previous sheet stays in the data file among the sheets not linked to a set.
+- **− and + buttons on table counters.** During a game every counter has a small − button on its left and a + button on its right: a click takes 1 off or adds 1, like the − and + keys. Observers don't see them, and neither does the score counter, which Stella computes by itself.
+
+### Italiano
+
+#### Novità
+
+- **Cambia foglio dati di un set.** Il menu ⋯ del set ha **Cambia foglio dati…**: collega un set che c'è già a un altro foglio del file dati, uno non collegato o uno usato da un altro set (e allora i dati si condividono). La finestra elenca le colonne che il template legge e il foglio nuovo non ha. Il foglio di prima resta nel file dati, tra i fogli non collegati.
+- **Tasti − e + sui contatori del tavolo.** Durante la partita ogni contatore ha un piccolo tasto − a sinistra e uno + a destra: un clic toglie o aggiunge 1, come i tasti − e +. Non li vede chi guarda la partita senza giocare, e non li ha il contatore del punteggio, che Stella calcola da sola.
+
 ## 1.19.1-beta.1
 
 ### English

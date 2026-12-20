@@ -512,6 +512,8 @@ A component is a set with its template. The **New component** card, in the Compo
 
 The sheet can also be one already used by another set: the two sets share the rows and each draws them with its own template, for example "Red troops" and "Yellow troops" from the same "Troops" sheet. A change to the data made in one of them applies to every set on the sheet. The new set needs a name different from the sheet. Renaming a set with a shared sheet does not rename the sheet, and deleting it leaves the sheet in the file while another set uses it.
 
+To link an existing set to another sheet, choose **Change data sheet…** from the set's ⋯ menu: you can pick a sheet not linked to a set or the sheet of another set (the data is then shared). If the new sheet lacks columns that the template reads, the window lists them: you add them afterwards with **Add a field**. The previous sheet is not deleted: if no other set uses it, it stays in the data file among the sheets not linked to a set, and another set can take it back. The change is saved with the project.
+
 ### 5.2 Table and grid
 
 A set opens in the **grid**, with the components drawn; **Table** shows it as a spreadsheet.
@@ -1424,7 +1426,7 @@ You play as on a real table, with the mouse:
 - **drag** a piece to move it; drag on the empty table to choose several pieces, ⌘ / Ctrl+click adds or removes one;
 - **drag a deck**, a supply or a bag to take the top piece; a long press, or Alt+drag, takes the whole pile;
 - a card dropped on a deck just lies on it; holding **G** while dropping puts it on the pile, holding **B** at the bottom;
-- **F** flips, **Q** and **E** rotate (by 90° or by the degrees chosen in **Prepare the table › Players and variants**, such as 60° for hexagonal tiles; during the game each player changes their own step with **Rotation step** in the piece menu, and the table's value stays the starting one), **R** shuffles a deck or rolls a die, **+** and **−** change a counter, **L** locks a piece in place, **Del** removes it; the keys act on the piece under the pointer or on the chosen ones;
+- **F** flips, **Q** and **E** rotate (by 90° or by the degrees chosen in **Prepare the table › Players and variants**, such as 60° for hexagonal tiles; during the game each player changes their own step with **Rotation step** in the piece menu, and the table's value stays the starting one), **R** shuffles a deck or rolls a die, **+** and **−** change a counter (or click the small − and + buttons at its sides), **L** locks a piece in place, **Del** removes it; the keys act on the piece under the pointer or on the chosen ones;
 - the digits **1-9** draw that many cards from a deck into the hand, or arrange the chosen pieces in that many rows;
 - **I** (or **Search…** in the menu of a deck, a bag or a supply) opens a scrolling grid with every piece inside it: choose the ones you want (for a supply, how many), whether they come out face up or face down, then **Put in my hand** or **Place on the table** and click where they go. On a grid that accepts them they fill its free cells, from the clicked one onwards; on a free spot they are laid out in a nearly square block (as many rows as columns); on a hand, another player's too, they go into it. The log says what was taken, without naming face-down pieces; it is one move for ⌘Z / Ctrl+Z. Guests of an online game cannot search, because the hidden pieces never reach their browser;
 - **Shift** shows the other face of a piece (for a hidden card, everyone sees a mark of who is peeking), **Z** held is a magnifier;

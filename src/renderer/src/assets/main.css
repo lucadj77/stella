@@ -12160,6 +12160,28 @@ button.wide {
   gap: 2px 8px;
   align-items: center;
 }
+.table-step {
+  cursor: pointer;
+}
+.table-step circle {
+  fill: #ffffff;
+  stroke: #1f2a44;
+  stroke-opacity: 0.35;
+  stroke-width: 0.3;
+  opacity: 0.85;
+}
+.table-step path {
+  stroke: #1f2a44;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.table-step:hover circle {
+  opacity: 1;
+  fill: #e8efff;
+  stroke: #2563eb;
+  stroke-opacity: 1;
+}
 .table-resize {
   fill: #ffffff;
   stroke: #2563eb;

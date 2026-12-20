@@ -232,6 +232,22 @@ export const fr: Record<MessageKey, string> = {
   'newSet.sharedNote':
     "Le nouveau set utilise les mêmes lignes : une modification des données s'applique à tous les sets de la feuille. Choisissez un nom différent de celui de la feuille.",
   'newSet.columns': 'La nouvelle feuille aura les colonnes : {columns}',
+  'changeSheet.menu': 'Changer la feuille de données…',
+  'tip.changeSheet':
+    'Lier le set à une autre feuille du fichier de données ; la feuille actuelle reste dans le fichier',
+  'changeSheet.title': 'Changer la feuille de données de {set}',
+  'changeSheet.current': 'Feuille actuelle : {sheet}',
+  'changeSheet.currentMissing':
+    "Le set n'a pas de feuille dans le fichier de données pour l'instant.",
+  'changeSheet.none':
+    "Le fichier de données n'a pas d'autre feuille à choisir. Ajoutez-en une dans Excel (ou importez-la avec Vérifier le fichier de données…) et rechargez.",
+  'changeSheet.sheet': 'Nouvelle feuille',
+  'changeSheet.unusedGroup': 'Feuilles non liées à un set',
+  'changeSheet.missing':
+    'Il manque à cette feuille des colonnes que le modèle lit : {columns}. Vous pourrez les ajouter ensuite avec Ajouter un champ.',
+  'changeSheet.keep':
+    "La feuille {sheet} n'est pas supprimée : si aucun autre set ne l'utilise, elle reste dans le fichier de données parmi les feuilles non liées.",
+  'changeSheet.ok': 'Changer de feuille',
   'addColumn.title': 'Ajouter un champ',
   'addColumn.missing': "Colonnes que le modèle lit et que cette feuille n'a pas :",
   'addColumn.property': "Propriété d'un calque",
