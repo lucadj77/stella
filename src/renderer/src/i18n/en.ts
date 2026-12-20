@@ -6451,6 +6451,9 @@ export const en = {
   'write.noColor': 'Remove color',
   'write.icon': '+ Icon',
   'write.iconHint': 'Insert an icon of the project at the cursor',
+  'write.image': '+ Image',
+  'write.imageHint':
+    'Insert an image of the project at the cursor, in line with the text like an icon',
   'write.noIcons': 'The project has no icons yet',
   'write.savedText': '+ Variable',
   'write.savedTextHint':
@@ -6669,6 +6672,7 @@ export const en = {
   'home.filterPlaceholder': 'Filter by name…',
   'home.filterNone': 'Nothing matches the filter',
   'home.dragHint': 'Drag to change the order',
+  'home.tileSize': 'Size of the tiles',
   'home.templatesUnused': 'Unused templates ({n})',
   'home.templatesAll': 'All templates ({n})',
   'home.images': 'Project images ({n})',

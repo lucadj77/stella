@@ -6524,6 +6524,9 @@ export const it: Record<MessageKey, string> = {
   'write.noColor': 'Togli il colore',
   'write.icon': '+ Icona',
   'write.iconHint': "Inserisce un'icona del progetto al cursore",
+  'write.image': '+ Immagine',
+  'write.imageHint':
+    "Inserisce un'immagine del progetto al cursore, in linea con il testo come un'icona",
   'write.noIcons': 'Il progetto non ha ancora icone',
   'write.savedText': '+ Variabile',
   'write.savedTextHint':
@@ -6745,6 +6748,7 @@ export const it: Record<MessageKey, string> = {
   'home.filterPlaceholder': 'Filtra per nome…',
   'home.filterNone': 'Nessuna voce corrisponde al filtro',
   'home.dragHint': 'Trascina per cambiare l’ordine',
+  'home.tileSize': 'Dimensione delle schede',
   'home.templatesUnused': 'Template non usati ({n})',
   'home.templatesAll': 'Tutti i template ({n})',
   'home.images': 'Immagini del progetto ({n})',

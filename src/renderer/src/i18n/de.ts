@@ -6619,6 +6619,8 @@ export const de: Record<MessageKey, string> = {
   'write.noColor': 'Farbe entfernen',
   'write.icon': '+ Symbol',
   'write.iconHint': 'Fügt ein Symbol des Projekts am Cursor ein',
+  'write.image': '+ Bild',
+  'write.imageHint': 'Fügt ein Bild des Projekts am Cursor ein, in der Textzeile wie ein Symbol',
   'write.noIcons': 'Das Projekt hat noch keine Symbole',
   'write.savedText': '+ Variable',
   'write.savedTextHint':
@@ -6842,6 +6844,7 @@ export const de: Record<MessageKey, string> = {
   'home.filterPlaceholder': 'Nach Name filtern…',
   'home.filterNone': 'Nichts passt zum Filter',
   'home.dragHint': 'Ziehen, um die Reihenfolge zu ändern',
+  'home.tileSize': 'Größe der Kacheln',
   'home.templatesUnused': 'Unbenutzte Vorlagen ({n})',
   'home.templatesAll': 'Alle Vorlagen ({n})',
   'home.images': 'Bilder des Projekts ({n})',

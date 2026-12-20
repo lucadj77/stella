@@ -54,6 +54,21 @@ function readSort(id: string): Sort {
   }
 }
 
+/** Larghezza minima delle schede, scelta col cursore dell'intestazione e ricordata per sezione */
+export const TILE_MIN = 220
+export const TILE_MAX = 600
+const TILE_BASE = 375
+const sizeKey = (id: string): string => `home.size.${id}`
+
+function readSize(id: string): number {
+  try {
+    const n = Number(localStorage.getItem(sizeKey(id)))
+    return n >= TILE_MIN && n <= TILE_MAX ? n : TILE_BASE
+  } catch {
+    return TILE_BASE
+  }
+}
+
 const kindKey = (scope: string, id: string): string => `home.kind.${scope}\u0001${id}`
 
 function readKind(scope: string | undefined, id: string): string | null {
@@ -105,6 +120,15 @@ export function HomeList({
   const [filter, setFilter] = useState<string | null>(null)
   const [kindState, setKindState] = useState<string | null>(() => readKind(scope, id))
   const [allOut, setAllOut] = useState(false)
+  const [size, setSizeState] = useState(() => readSize(id))
+  const setSize = (n: number): void => {
+    setSizeState(n)
+    try {
+      localStorage.setItem(sizeKey(id), String(n))
+    } catch {
+      // senza memoria locale la misura vale finché la vista resta aperta
+    }
+  }
   const drag = useDragReorder((from, to) => onMove?.(from, to), 'x')
   const setSort = (next: Sort): void => {
     setSortState(next)
@@ -191,6 +215,19 @@ export function HomeList({
           </>
         )}
         {extra}
+        {items.length > 0 && (
+          <input
+            type="range"
+            className="thumb-size home-size"
+            min={TILE_MIN}
+            max={TILE_MAX}
+            step={5}
+            value={size}
+            title={t('home.tileSize')}
+            aria-label={t('home.tileSize')}
+            onChange={(e) => setSize(Number(e.target.value))}
+          />
+        )}
       </div>
       {kinds.length > 1 && (
         <div className="home-kinds" role="radiogroup" aria-label={t('home.kindFilter')}>
@@ -218,7 +255,16 @@ export function HomeList({
       {items.length === 0 && empty ? (
         empty
       ) : (
-        <div className="home-grid">
+        <div
+          className="home-grid"
+          style={
+            {
+              '--home-tile-min': `${size}px`,
+              // le miniature si rimpiccioliscono con le schede piccole, per vederle intere
+              '--home-thumb-zoom': Math.min(1, size / TILE_BASE)
+            } as React.CSSProperties
+          }
+        >
           {shown.map(({ item, i }) => {
             const menu = item.menu
             const dragProps = draggable ? drag.itemProps(i) : undefined
@@ -236,7 +282,9 @@ export function HomeList({
               <div
                 key={item.key}
                 {...dragProps}
-                className={['home-tile', dragProps?.className].filter(Boolean).join(' ')}
+                className={['home-tile', draggable && 'home-tile-drag', dragProps?.className]
+                  .filter(Boolean)
+                  .join(' ')}
                 title={draggable ? t('home.dragHint') : undefined}
                 onContextMenu={menu ? (e) => onMenu(e, menu()) : undefined}
               >
