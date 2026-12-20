@@ -9,6 +9,7 @@ import type { FeedbackAnswer } from '../../../shared/table'
 
 export default function FeedbackDialog({
   questions,
+  title,
   seats,
   answered,
   ending,
@@ -20,6 +21,8 @@ export default function FeedbackDialog({
   onClose
 }: {
   questions: TableQuestion[]
+  /** Il titolo della finestra, se non è quello delle domande (la nota libera) */
+  title?: string
   /** I posti per cui chi guarda può rispondere: tutti quelli dei giocatori qui, o solo il suo */
   seats: { seat: number; name: string }[]
   /** I posti che hanno già risposto (e le risposte, per correggerle) */
@@ -67,7 +70,7 @@ export default function FeedbackDialog({
   const missing = ending?.all.filter((s) => !answered.has(s.seat)) ?? []
   return createPortal(
     <Dialog
-      title={t('table.feedback.title')}
+      title={title ?? t('table.feedback.title')}
       onClose={onClose}
       className="table-sim-backdrop table-feedback-backdrop"
     >
@@ -185,6 +188,8 @@ export default function FeedbackDialog({
         )}
         {!later && <p className="muted small">{t('table.feedback.optional')}</p>}
         <div className="dialog-buttons">
+          {/* a fine test il riassunto è già scritto: chiudere salta le risposte che mancano */}
+          {ending && <button onClick={onClose}>{t('table.feedback.skip')}</button>}
           {!ending && !later && (
             <button
               onClick={() => {

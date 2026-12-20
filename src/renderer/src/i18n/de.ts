@@ -5148,6 +5148,9 @@ export const de: Record<MessageKey, string> = {
   'table.feedback.noQuestions':
     'Um die Spieler am Ende nach ihrer Meinung zu fragen, füge Fragen unter Tisch vorbereiten › Regeln › Fragen hinzu.',
   'table.feedback.title': 'Fragen zum Spielende',
+  'table.feedback.skip': 'Überspringen',
+  'table.feedback.freeTitle': 'Notizen zur Partie',
+  'table.feedback.freeNote': 'Notizen zur Partie: was gut lief, was du ändern würdest',
   'table.feedback.optional':
     'Antworten ist freiwillig: Du kannst es überspringen oder später im Playtest-Fenster antworten (Playtests in der Seitenleiste).',
   'table.question.mail': 'Antworten auch per E-Mail empfangen, mit einem Link',
@@ -5173,6 +5176,7 @@ export const de: Record<MessageKey, string> = {
   'table.feedback.button': 'Fragen',
   'table.feedback.hint': 'Die für diesen Tisch geschriebenen Fragen zum Spielende beantworten',
   'table.move.feedback': '{who} hat die Fragen zum Spielende beantwortet',
+  'table.move.freeNote': '{who} hat eine Notiz zur Partie geschrieben',
   'tour.ask.title': 'Kurze Tour gefällig?',
   'tour.ask.text':
     'Ein paar Hinweise, einer nach dem anderen, zeigen, wo was ist. Das dauert eine Minute, und du kannst jederzeit aufhören.',

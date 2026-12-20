@@ -5004,6 +5004,9 @@ export const en = {
   'table.feedback.noQuestions':
     'To ask the players for their opinion at the end, add questions in Prepare the table › Rules › Questions.',
   'table.feedback.title': 'End-of-game questions',
+  'table.feedback.skip': 'Skip',
+  'table.feedback.freeTitle': 'Notes on the game',
+  'table.feedback.freeNote': 'Notes on the game: what worked, what you would change',
   'table.feedback.optional':
     'Answering is optional: you can skip it, or answer later from the playtest window (Playtests in the sidebar).',
   'table.question.mail': 'Receive answers by email too, with a link',
@@ -5029,6 +5032,7 @@ export const en = {
   'table.feedback.button': 'Questions',
   'table.feedback.hint': 'Answer the end-of-game questions written for this table',
   'table.move.feedback': '{who} answered the end-of-game questions',
+  'table.move.freeNote': '{who} wrote a note on the game',
   'tour.ask.title': 'Take a quick tour?',
   'tour.ask.text':
     'A few tips, one at a time, show where things are. It takes a minute and you can stop whenever you like.',

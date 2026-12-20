@@ -277,6 +277,7 @@ const ExportDialog = lazy(() => import('./export/ExportDialog'))
 const RESCUE_ERRORS = ['load.emptyProjectFile', 'load.unreadableProjectFile']
 
 const NO_SOURCES = {}
+const NO_ASSETS: NonNullable<LoadedProject['assets']> = []
 const NO_STYLES: Record<string, string> = {}
 /** Da quante voci stili e variabili hanno il campo per filtrarle */
 const FILTER_FROM = 12
@@ -4770,7 +4771,7 @@ function App(): React.JSX.Element {
   )
 
   return (
-    <AssetsContext.Provider value={project?.assets ?? []}>
+    <AssetsContext.Provider value={project?.assets ?? NO_ASSETS}>
       <SourcesContext.Provider value={project?.sources ?? NO_SOURCES}>
         <StylesContext.Provider value={project?.file.styles ?? NO_STYLES}>
           <VariablesContext.Provider value={liveVariables}>
