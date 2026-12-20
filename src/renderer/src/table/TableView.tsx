@@ -1345,6 +1345,7 @@ export default function TableView({
       (!layout.automations?.length &&
         !layout.scores?.length &&
         !layout.cardScores?.length &&
+        !layout.calcs?.length &&
         !botProfiles.length)
     )
       return null
@@ -1390,10 +1391,11 @@ export default function TableView({
       random: (n) => Math.floor(Math.random() * n),
       seatName: (seat) => seatName(seat),
       variable: (name) => projectVars[name],
-      variant: (name) => isPicked(name, variants, choice)
+      variant: (name) => isPicked(name, variants, choice),
+      ...(layout.calcs?.length ? { calcs: layout.calcs, players } : {})
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layout, seatKey, projectVars, choice, botProfiles.length])
+  }, [layout, seatKey, projectVars, choice, botProfiles.length, players])
   /**
    * Una mossa dei turni e le automazioni che fa scattare (anche a catena, al massimo 20): tutte
    * insieme nel log, dopo l'eventuale conferma di quelle con `ask`

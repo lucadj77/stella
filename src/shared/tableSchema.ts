@@ -10,7 +10,14 @@ import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup
 import type { TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
 import { hexHeight, newSnapGrid, type SnapGrid } from './tableGrid'
-import { parseScoreLine, scoreLine, type TableScore } from './tableScore'
+import {
+  calcLine,
+  parseCalcLine,
+  parseScoreLine,
+  scoreLine,
+  type TableCalc,
+  type TableScore
+} from './tableScore'
 import { cardScoreLine, parseCardScoreLine, type TableCardScore } from './tableCardScore'
 
 export const TABLE_FENCE = 'table'
@@ -238,6 +245,8 @@ export interface TableSchema {
   scores?: TableScore[]
   /** I punti dei singoli componenti (`card score`) */
   cardScores?: TableCardScore[]
+  /** I calcoli per giocatore (`calc nome = formula`), fuori dal foglio dei punteggi */
+  calcs?: TableCalc[]
   areas: TableArea[]
   /** Righe che non si capiscono */
   bad: { from: number; to: number }[]
@@ -579,6 +588,12 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const cs = parseCardScoreLine(l)
       if (!cs) return bad()
       ;(out.cardScores ??= []).push(cs)
+      return
+    }
+    if (/^calc(\s|$)/i.test(l)) {
+      const c = parseCalcLine(l)
+      if (!c) return bad()
+      ;(out.calcs ??= []).push(c)
       return
     }
     if (/^score(\s|$)/i.test(l)) {
@@ -1476,6 +1491,7 @@ export function schemaSource(schema: TableSchema): string {
   if (schema.color) lines.push(`color ${schema.color}`)
   if (schema.rotation && schema.rotation !== 90) lines.push(`rotation ${schema.rotation}`)
   if (schema.flow) lines.push('', ...flowLines(schema.flow))
+  if (schema.calcs?.length) lines.push('', ...schema.calcs.map(calcLine))
   if (schema.scores?.length) lines.push('', ...schema.scores.map(scoreLine))
   if (schema.cardScores?.length)
     lines.push(...(schema.scores?.length ? [] : ['']), ...schema.cardScores.map(cardScoreLine))

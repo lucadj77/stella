@@ -1,5 +1,6 @@
 // Lo schema di un file tables/<nome>.table e il suo controllo: righe che non si capiscono e set che
 // il progetto non ha. Lo usano l'app (avviso nella barra del tavolo) e `stella check`.
+import { evaluateFormula } from './model/formula'
 import { parseTableSchema, seatChoices, type TableSchema } from './tableSchema'
 import {
   defaultPicks,
@@ -116,10 +117,89 @@ export function tableProblems(text: string, sets: string[]): TableProblem[] {
     for (const e of Object.values(a.extras)) for (const w of e.with ?? []) names.push(w)
     for (const n of names) if (n && !known.has(n)) missing.add(n)
   }
+  out.push(...calcProblems(s, lines))
   for (const n of missing) {
     const enc = n.replace(/%/g, '%25').replace(/ /g, '%20')
     const at = lines.findIndex((l) => !/^\s*\/\//.test(l) && (l.includes(n) || l.includes(enc)))
     out.push({ line: at + 1, problem: `set "${n}" not found in the project` })
   }
   return out.sort((x, y) => x.line - y.line)
+}
+
+/** I posti con un nome nello schema: griglie, elementi, mani, segnalini, riserve */
+function placeNames(s: TableSchema): Set<string> {
+  const out = new Set<string>(['area', 'hand', 'common', 'table'])
+  for (const a of s.areas) {
+    const lists: unknown[][] = [
+      a.setup.items,
+      a.grids,
+      a.hands,
+      a.tokens,
+      a.supplies,
+      a.fills,
+      a.bags
+    ]
+    for (const list of lists)
+      for (const x of list) {
+        const name = (x as { name?: unknown }).name
+        if (typeof name === 'string' && name) out.add(name.replace(/^@/, '').toLowerCase())
+      }
+  }
+  return out
+}
+
+/**
+ * I problemi dei calcoli (`calc nome = formula`): formule che non si leggono, posti che non ci sono,
+ * {calc.nome} e `if calc nome` che nominano un calcolo che non c'è
+ */
+function calcProblems(s: TableSchema, lines: string[]): TableProblem[] {
+  const out: TableProblem[] = []
+  const calcs = s.calcs ?? []
+  const names = new Set(calcs.map((c) => c.name.toLowerCase()))
+  const places = placeNames(s)
+  const lineOf = (re: RegExp): number => {
+    const at = lines.findIndex((l) => !/^\s*\/\//.test(l) && re.test(l))
+    return at + 1
+  }
+  const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const NAME = '[\\p{L}\\p{N}_-]+'
+  for (const c of calcs) {
+    const line = lineOf(new RegExp(`^\\s*calc\\s+${esc(c.name)}\\s*=`, 'iu'))
+    const fn = new RegExp(
+      `\\b(?:COUNT|SUM|DISTINCT)\\(\\s*(@?${NAME})(\\[[^\\[\\]]*\\.\\.[^\\[\\]]*\\])?`,
+      'giu'
+    )
+    for (const m of c.formula.matchAll(fn)) {
+      const place = m[1].replace(/^@/, '').toLowerCase()
+      const ok = m[2]
+        ? [...places].some((p) => p.startsWith(place) && /^\d+$/.test(p.slice(place.length)))
+        : places.has(place)
+      if (!ok)
+        out.push({
+          line,
+          problem: `calc "${c.name}": place "${m[1]}${m[2] ? '[…]' : ''}" not found`
+        })
+    }
+    // la forma della formula: posti, segnalini e campi diventano 1
+    const shape = c.formula
+      .replace(new RegExp(`\\b(COUNT|SUM|DISTINCT)\\((?:[^()]|\\([^()]*\\))*\\)`, 'giu'), '1')
+      .replace(new RegExp(`@${NAME}`, 'gu'), '1')
+      .replace(/\{[^{}]*\}/g, '1')
+    const r = evaluateFormula(`=${shape}`, {})
+    if (r.error) out.push({ line, problem: `calc "${c.name}": ${r.error}` })
+    for (const m of c.formula.matchAll(/\{calc\.([^{}]+)\}/giu))
+      if (!names.has(m[1].trim().toLowerCase()))
+        out.push({ line, problem: `calc "${m[1]}" not found` })
+  }
+  // {calc.nome} e `if calc nome` nelle automazioni
+  lines.forEach((l, k) => {
+    if (/^\s*\/\//.test(l) || /^\s*calc\s/i.test(l)) return
+    for (const m of l.matchAll(/\{calc\.([^{}]+)\}/giu))
+      if (!names.has(m[1].trim().toLowerCase()))
+        out.push({ line: k + 1, problem: `calc "${m[1]}" not found` })
+    const cond = /\bif\s+(?:not\s+)?calc\s+([\p{L}\p{N}_]+)/iu.exec(l)
+    if (cond && !names.has(cond[1].toLowerCase()))
+      out.push({ line: k + 1, problem: `calc "${cond[1]}" not found` })
+  })
+  return out
 }

@@ -6117,6 +6117,7 @@ export const it: Record<MessageKey, string> = {
   'table.flow.valueHint':
     'Un numero, o un calcolo come 6 + {round} (campi {round}, {players}, {seat}, {score}, {@contatore}, variabili del progetto; una formula di Stella dopo =)',
   'table.flow.subject.variant': 'variante',
+  'table.flow.subject.calc': "calcolo",
   'table.flow.variantOn': 'è scelta',
   'table.flow.variantOff': 'non è scelta',
   'table.flow.subject.placed': 'carte messe in',

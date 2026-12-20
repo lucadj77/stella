@@ -10,10 +10,21 @@
 // colonna=valore per le colonne del foglio. {round}, {players}, {seat} e le righe sopra ({Etichetta})
 // si usano come campi.
 // Le righe manuali le scrive chi gioca (azione `score`); il totale è la somma delle righe.
+// I calcoli (`calc nome = formula`) usano le stesse formule ma non sono punteggi: non entrano nel
+// foglio né nei totali, e le automazioni li leggono con {calc.nome} e `if calc nome`.
+// Un intervallo di posti numerati, `p[@pos+1..@meta]`, vale come tutti i posti p1, p2… fra i due
+// numeri (quelli che non ci sono si saltano; se l'inizio supera la fine non c'è nessun posto).
 
 import { evaluateFormula } from './model/formula'
 import type { AutoBox, AutoPlace } from './tableAuto'
 import type { TableCard, TablePiece, TableState } from './table'
+
+/** Un calcolo del tavolo: `calc nome = formula`, per giocatore, fuori dal foglio dei punteggi */
+export interface TableCalc {
+  name: string
+  /** La formula, senza il segno = davanti */
+  formula: string
+}
 
 export interface TableScore {
   label: string
@@ -227,6 +238,54 @@ const topField = (p: TablePiece, column: string, world: ScoreWorld): string | un
   return c ? world.field(c, column) : undefined
 }
 
+/** Un estremo di un intervallo di posti: un numero, @segnalino o un calcolo con questi */
+function rangeEnd(
+  src: string,
+  s: TableState,
+  world: ScoreWorld,
+  seat: number,
+  errors: string[]
+): number | null {
+  const text = src.replace(/@([\p{L}\p{N}_-]+)/gu, (all, name: string) => {
+    const v = pieceValue(s, world, name, seat)
+    if (v === null) errors.push(all)
+    return String(v ?? 0)
+  })
+  const r = evaluateFormula(`=${text}`, {})
+  const n = Number(r.value)
+  if (r.error || !Number.isFinite(n) || !text.trim()) {
+    errors.push(src.trim() || '..')
+    return null
+  }
+  return Math.round(n)
+}
+
+/** I pezzi dei posti `nome1`…`nomeN` fra i due estremi; quelli che non ci sono si saltano */
+function rangePieces(
+  s: TableState,
+  world: ScoreWorld,
+  name: string,
+  from: string,
+  to: string,
+  seat: number,
+  errors: string[]
+): TablePiece[] | null {
+  const a = rangeEnd(from, s, world, seat, errors)
+  const b = rangeEnd(to, s, world, seat, errors)
+  if (a === null || b === null) return null
+  const out: TablePiece[] = []
+  const seen = new Set<string>()
+  // al massimo 500 posti, per non fermare il tavolo con un estremo sbagliato
+  for (let i = a; i <= b && i <= a + 500; i++) {
+    for (const p of piecesIn(s, world, `${name}${i}`, seat) ?? [])
+      if (!seen.has(p.id)) {
+        seen.add(p.id)
+        out.push(p)
+      }
+  }
+  return out
+}
+
 /**
  * Sostituisce i termini del tavolo con i numeri del giocatore; gli errori (posti che non ci sono)
  * vanno in `errors`
@@ -260,8 +319,10 @@ export function tableTerms(
       }
     )
   }
+  // p[a..b]: un intervallo di posti numerati, con numeri, segnalini (@pos) e calcoli semplici
+  const RANGE = `${NAME}\\[[^\\[\\]]*\\.\\.[^\\[\\]]*\\]`
   const fn = new RegExp(
-    `\\b(COUNT|SUM|DISTINCT)\\(\\s*(${PLACE})(?:\\.(${NAME}))?([^()]*)\\)`,
+    `\\b(COUNT|SUM|DISTINCT)\\(\\s*(${RANGE}|${PLACE})(?:\\.(${NAME}))?([^()]*)\\)`,
     'giu'
   )
   out = out.replace(fn, (all, f: string, place: string, col: string | undefined, rest) => {
@@ -276,7 +337,10 @@ export function tableTerms(
       const raw = unquote(m[2].trim())
       filters.push({ key: m[1].trim().toLowerCase(), value: ctx ? ctx.value(raw) : raw })
     }
-    const pieces = piecesIn(s, world, place, seat, ctx)
+    const range = /^([\p{L}\p{N}_-]+)\[(.*)\.\.(.*)\]$/su.exec(place)
+    const pieces = range
+      ? rangePieces(s, world, range[1], range[2], range[3], seat, errors)
+      : piecesIn(s, world, place, seat, ctx)
     if (!pieces) {
       errors.push(place)
       return '0'
@@ -393,4 +457,68 @@ export function parseScoreLine(line: string): TableScore | null {
   if (/^manual$/i.test(rest)) return { label, manual: true }
   if (!rest.startsWith('=') || rest.length < 2) return null
   return { label, formula: rest }
+}
+
+/**
+ * I valori dei calcoli per un giocatore (null = nessun giocatore, come in `round.end`: i posti
+ * personali valgono 0), in ordine: ognuno può usare quelli prima, come `{nome}` o `{calc.nome}`.
+ * Con `upTo` si ferma a quel calcolo. Gli errori (formule sbagliate, posti che non ci sono) vanno
+ * in `errors`, col nome del calcolo
+ */
+export function calcValues(
+  calcs: TableCalc[],
+  s: TableState,
+  world: ScoreWorld,
+  seat: number | null,
+  players: number,
+  upTo?: string,
+  errors?: string[]
+): Record<string, number> {
+  const out: Record<string, number> = {}
+  const fields: Record<string, string> = {
+    round: String(s.turn?.round ?? 0),
+    players: String(players),
+    seat: seat === null ? '0' : String(seat + 1)
+  }
+  const want = upTo?.toLowerCase()
+  for (const c of calcs) {
+    const errs: string[] = []
+    // -1: nessun giocatore, quindi niente aree né pezzi personali
+    const text = tableTerms(c.formula, s, world, seat ?? -1, errs)
+    const r = evaluateFormula(`=${text}`, fields)
+    const n = Number(r.value)
+    const v = Number.isFinite(n) && r.value !== '' ? n : 0
+    if (errors && (r.error || errs.length || !Number.isFinite(n)))
+      errors.push(`${c.name}: ${r.error ?? (errs.length ? errs.join(', ') : r.value)}`)
+    out[c.name.toLowerCase()] = v
+    fields[c.name] = String(v)
+    fields[`calc.${c.name}`] = String(v)
+    if (want && c.name.toLowerCase() === want) break
+  }
+  return out
+}
+
+/** Il valore di un calcolo per un giocatore; undefined se il calcolo non c'è */
+export function calcValue(
+  calcs: TableCalc[],
+  name: string,
+  s: TableState,
+  world: ScoreWorld,
+  seat: number | null,
+  players: number
+): number | undefined {
+  const key = name.trim().toLowerCase()
+  if (!calcs.some((c) => c.name.toLowerCase() === key)) return undefined
+  return calcValues(calcs, s, world, seat, players, key)[key]
+}
+
+/** La riga dello schema di un calcolo */
+export const calcLine = (c: TableCalc): string => `calc ${c.name} = ${c.formula}`
+
+/** Legge una riga `calc nome = formula`; null se non si capisce */
+export function parseCalcLine(line: string): TableCalc | null {
+  const m = /^calc\s+([\p{L}\p{N}_]+)\s*=\s*(.+)$/isu.exec(line.trim())
+  if (!m) return null
+  const formula = m[2].trim().replace(/^=\s*/, '')
+  return formula ? { name: m[1], formula } : null
 }

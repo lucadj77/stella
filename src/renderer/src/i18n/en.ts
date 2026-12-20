@@ -6047,6 +6047,7 @@ export const en = {
   'table.flow.valueHint':
     'A number, or a calculation such as 6 + {round} (fields {round}, {players}, {seat}, {score}, {@counter}, project variables; a Stella formula after =)',
   'table.flow.subject.variant': 'variant',
+  'table.flow.subject.calc': "calculation",
   'table.flow.variantOn': 'is chosen',
   'table.flow.variantOff': 'is not chosen',
   'table.flow.subject.placed': 'cards placed in',

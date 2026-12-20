@@ -6203,6 +6203,7 @@ export const de: Record<MessageKey, string> = {
   'table.flow.valueHint':
     'Eine Zahl oder eine Berechnung wie 6 + {round} (Felder {round}, {players}, {seat}, {score}, {@counter}, Projektvariablen; eine Stella-Formel nach =)',
   'table.flow.subject.variant': 'Variante',
+  'table.flow.subject.calc': "Berechnung",
   'table.flow.variantOn': 'ist gewählt',
   'table.flow.variantOff': 'ist nicht gewählt',
   'table.flow.subject.placed': 'Karten platziert in',

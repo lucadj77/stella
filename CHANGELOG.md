@@ -13,12 +13,22 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Image button in the writing panel.** Next to **+ Icon** there is **+ Image**: it opens the project images and puts the chosen one into the text at the cursor, in line like an icon.
 - **Size of the tiles in the area homes.** A slider on the right of each section heading (Components, Templates, Documents…) makes the tiles smaller or larger; the thumbnails shrink with them and Stella remembers the size. On tiles that can be dragged to change the order, the pointer becomes a hand.
 
+#### Game table
+
+- **Calculations without scores.** A table line `calc <name> = <formula>` works out a value for each player with the same formulas as the score rows (`COUNT`, `SUM`, `DISTINCT`, counters), but it does not go into the score sheet and does not show the **Scores** button. Automations read it with `{calc.<name>}` in texts and counters and with `if calc <name>` in conditions, on the state of that moment. `stella check` reports missing calculations, wrong formulas and unknown places.
+- **Ranges of numbered places.** In the score and calculation terms `p[@pos + 1..@goal]` stands for all the places `p1`, `p2`… between the two numbers, so a route along a track is one term instead of one per space.
+
 ### Italiano
 
 #### Miglioramenti
 
 - **Tasto Immagine nel pannello di scrittura.** Accanto a **+ Icona** c'è **+ Immagine**: apre le immagini del progetto e mette quella scelta nel testo, al cursore, in linea come un'icona.
 - **Dimensione delle schede nelle case delle aree.** Un cursore a destra dell'intestazione di ogni sezione (Componenti, Template, Documenti…) rimpicciolisce o ingrandisce le schede; le miniature si adattano e Stella ricorda la misura. Sulle schede che si trascinano per cambiare l'ordine il puntatore diventa una mano.
+
+#### Tavolo di gioco
+
+- **Calcoli senza punteggi.** Una riga del tavolo `calc <nome> = <formula>` calcola un valore per ogni giocatore con le stesse formule delle righe dei punteggi (`COUNT`, `SUM`, `DISTINCT`, contatori), ma non entra nel foglio dei punteggi e non fa comparire il pulsante **Punteggi**. Le automazioni lo leggono con `{calc.<nome>}` nei testi e nei contatori e con `if calc <nome>` nelle condizioni, sullo stato di quel momento. `stella check` segnala i calcoli che non ci sono, le formule sbagliate e i posti sconosciuti.
+- **Intervalli di posti numerati.** Nei termini dei punteggi e dei calcoli `p[@pos + 1..@meta]` vale tutti i posti `p1`, `p2`… fra i due numeri, così un percorso su un tracciato è un termine solo invece di uno per casella.
 
 ## 1.19.1-beta.3
 
