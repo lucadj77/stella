@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.1-beta.5
+
+### English
+
+#### Game table
+
+- **The right panel can be closed.** The **Panel** button in the top bar now opens and closes the panel with the preview, the moves and the notes also when the window is wide, and the ✕ next to its tabs closes it. It starts open with a wide window and closed with a narrower one, so the table gets all the room.
+- **Hand on the side.** A new menu in the hand bar puts it **Below**, **On the left** or **On the right** of the table, handy on wide screens. At the side the cards wrap, and dragging the edge facing the table makes the hand wider or narrower. Stella remembers the choice.
+- **Split view follows your click.** With the view split in two, zoom, **Fit** and the keys act on the view you clicked last, not on the one under the mouse, which changed while you moved towards the buttons. The wheel still zooms the view under the pointer, without changing the active one.
+
+### Italiano
+
+#### Tavolo di gioco
+
+- **Il pannello di destra si chiude.** Il pulsante **Pannello** nella barra in alto ora apre e chiude il pannello con l'anteprima, le mosse e le note anche con la finestra ampia, e la ✕ accanto alle sue schede lo chiude. All'inizio è aperto con la finestra ampia e chiuso con quella più stretta, così il tavolo ha tutto lo spazio.
+- **Mano a lato.** Un nuovo menu nella barra della mano la mette **Sotto**, **A sinistra** o **A destra** del tavolo, comodo con gli schermi larghi. A lato le carte vanno a capo, e trascinando il bordo verso il tavolo la mano si allarga o si stringe. Stella ricorda la scelta.
+- **La vista divisa segue il clic.** Con la vista divisa in due, zoom, **Adatta** e i tasti valgono per l'ultima vista su cui hai cliccato, non per quella sotto il mouse, che cambiava mentre andavi verso i pulsanti. La rotella ingrandisce sempre la vista sotto il puntatore, senza cambiare quella attiva.
+
 ## 1.19.1-beta.4
 
 ### English
