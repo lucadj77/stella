@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.1-beta.6
+
+### English
+
+#### Game table
+
+- **Faster online games for guests.** In projects without project styles, every move made a remote guest redraw all the cards from scratch, which took seconds at each move. Now a move only updates what changed.
+- **A free note at the end of the test.** On a table without `question` lines, **End game** (and closing the table with **Write the summary**) still opens the form, with a single free note, "Notes on the game". The note goes into the playtest summary under the seat's name; **Skip** closes the form as before. Tables with questions do not change.
+- **Seat colors update the table.** Changing only the color of a seat, for example from **Names and colors**, now redraws the components and areas tied to the player’s color, without closing the table and keeping the moves made.
+
+### Italiano
+
+#### Tavolo di gioco
+
+- **Partite in rete più veloci per gli ospiti.** Nei progetti senza stili di progetto, a ogni mossa l'ospite collegato da remoto ridisegnava da capo tutte le carte, e ci volevano secondi a ogni mossa. Ora una mossa aggiorna solo quello che cambia.
+- **Una nota libera a fine test.** Su un tavolo senza righe `question`, **Fine partita** (e la chiusura del tavolo con **Scrivi il riassunto**) apre lo stesso il modulo, con una sola nota libera, «Note sulla partita». La nota finisce nel riassunto del playtest a nome del posto; **Salta** chiude il modulo come prima. I tavoli con le domande non cambiano.
+- **Il colore dei posti aggiorna il tavolo.** Cambiare solo il colore di un posto, per esempio da **Nomi e colori**, ora ridisegna componenti e aree legati al colore del giocatore, senza chiudere il tavolo e tenendo le mosse fatte.
+
 ## 1.19.1-beta.5
 
 ### English
