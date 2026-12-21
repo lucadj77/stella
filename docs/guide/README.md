@@ -1048,7 +1048,7 @@ The PDF is vector, with embedded fonts. The choices that matter are the paper (p
 - **Bleed**: with bleed the components touch and crop marks are outside.
 - **Rotation**: rotates components when they would not fit otherwise or more of them fit.
 - **Poster**: splits components larger than the page (a board, for example) over several pages, with an overlap.
-- **Fold**: front and back side by side, to fold.
+- **Fold**: front and back side by side, to fold. Normally the back is to the right of the front and the fold is on the right edge. With **Rotation** Stella also tries the other arrangements and keeps the one that fits the most components: the back above the front, upside down, with the fold on the top edge, and the pairs turned by 90°. The summary under **Layout** says how many fit and, when it applies, "fold at the top".
 - **Dice**: shows up when you export a set of die faces. **Faces** places them side by side like cards; **To fold** prints each die opened out, to cut, fold and glue (see below). With **Faces** each row of a d3 is printed twice, once for each of its faces, and triangle faces (d4, d8, d20) interlock, one up and one down, so they take half the space: without bleed two neighbouring faces share the same cut, with bleed there is room for both between the edges.
 - **Crop marks**: at the corners or as full lines, with length, width and color. **Outer marks: To the edge of the sheet** extends the cut lines around the block of components to the edge of the sheet, to line the sheet up on the paper cutter; the marks between components stay as they are, even none.
 - **Duplex**: backs on alternate pages, flipping the sheet on the long or short edge. Choose the same edge in the printer's settings. If the backs come out shifted from the fronts, **Back offset** in **Pages and files** moves them: see _Aligning fronts and backs_ below.
@@ -1167,7 +1167,7 @@ For each sheet the `<project>_plotter` folder holds:
 
 If Design Space says the image is too large, make the area a few millimetres smaller and export again.
 
-**Front and back.** With **Front and back side by side, to fold** each component becomes a single piece, twice as wide, with front and back next to each other and the fold in the middle; the sheet is turned if more fit that way. Without this option only the front is exported. Sets of die faces come out as nets to fold, with tabs.
+**Front and back.** With **Front and back side by side, to fold** each component becomes a single piece, twice as wide, with front and back next to each other and the fold in the middle; if more fit that way, the back goes above the front (fold at the top), the pair is turned by 90° or the sheet is turned. Without this option only the front is exported. Sets of die faces come out as nets to fold, with tabs.
 
 Each new export removes the sheets of the previous one from the folder, since they had other names.
 

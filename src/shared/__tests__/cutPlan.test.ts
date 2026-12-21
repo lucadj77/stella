@@ -125,10 +125,13 @@ describe('esportazione per plotter da taglio', () => {
     const plan = planCut(o, [{ name: 'm', cards: cards(1) }], 'g')
     const [sheet] = plan.sheets
     expect(sheet.cut).toHaveLength(1)
-    expect(sheet.width).toBeCloseTo(127, 2)
+    // nell'area A4 della Cricut affiancate ne entrano 2, con la piega in alto e la coppia girata 3:
+    // retro e fronte uno accanto all'altro, lunghi 88, con la piega verticale in mezzo
+    expect(sheet.width).toBeCloseTo(176, 2)
+    expect(sheet.height).toBeCloseTo(63.5, 2)
     expect(sheet.folds).toHaveLength(1)
-    expect(sheet.folds[0].x1).toBeCloseTo(63.5, 2)
-    expect(sheet.folds[0].y2 - sheet.folds[0].y1).toBeCloseTo(88, 2)
+    expect(sheet.folds[0].x1).toBeCloseTo(88, 2)
+    expect(Math.abs(sheet.folds[0].y2 - sheet.folds[0].y1)).toBeCloseTo(63.5, 2)
     expect(sheetFiles(o, sheet).map((f) => f.kind)).toEqual(['folds'])
   })
 

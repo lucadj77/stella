@@ -1048,7 +1048,7 @@ Il PDF è vettoriale, con i font incorporati. Tra le scelte che contano ci sono 
 - **Abbondanza**: con l'abbondanza i componenti si toccano e i segni di taglio sono all'esterno.
 - **Rotazione**: ruota i componenti se altrimenti non entrano o ne entrano di più.
 - **Poster**: divide su più pagine i componenti più grandi della pagina (per esempio una plancia), con una sovrapposizione.
-- **Piegatura**: fronte e retro affiancati, da piegare.
+- **Piegatura**: fronte e retro affiancati, da piegare. Di solito il retro sta a destra del fronte e la piega è sul lato destro. Con la **Rotazione** Stella prova anche le altre disposizioni e tiene quella in cui entrano più componenti: il retro sopra il fronte, capovolto, con la piega sul lato in alto, e le coppie girate di 90°. Il riassunto sotto **Disposizione** dice quanti ne entrano e, se serve, «piega in alto».
 - **Dadi**: compare quando si esporta un set di facce di dado. **Facce** le mette una accanto all'altra come le carte; **Da piegare** stampa ogni dado aperto, da ritagliare, piegare e incollare (vedi sotto). Con **Facce** ogni riga di un d3 si stampa due volte, una per ognuna delle sue facce, e le facce triangolari (d4, d8, d20) si incastrano una in su e una in giù, così occupano metà spazio: senza abbondanza due facce vicine hanno lo stesso taglio, con l'abbondanza tra i lati resta lo spazio per entrambe.
 - **Segni di taglio**: agli angoli o a linee intere, con lunghezza, spessore e colore. **Segni esterni: Fino al bordo del foglio** prolunga le linee di taglio del contorno del blocco di componenti fino al bordo del foglio, per allineare il foglio alla taglierina; i segni tra un componente e l'altro restano come sono, anche nessuno.
 - **Fronte-retro**: retri su pagine alternate, girando il foglio sul lato lungo o corto. Scegli lo stesso lato nelle impostazioni della stampante. Se i retri escono spostati rispetto ai fronti, **Spostamento retri** in **Pagine e file** li sposta: vedi _Allineare fronti e retri_ qui sotto.
@@ -1167,7 +1167,7 @@ Per ogni foglio nella cartella `<progetto>_plotter` ci sono:
 
 Se Design Space dice che l'immagine è troppo grande, riduci l'area di qualche millimetro ed esporta di nuovo.
 
-**Fronte e retro.** Con **Fronte e retro affiancati, da piegare** ogni componente diventa un pezzo solo, largo il doppio, con il fronte e il retro uno accanto all'altro e la piega nel mezzo; il foglio si gira se così ne entrano di più. Senza questa opzione si esporta solo il fronte. I set di facce di dado escono come sviluppi da piegare, con le linguette.
+**Fronte e retro.** Con **Fronte e retro affiancati, da piegare** ogni componente diventa un pezzo solo, largo il doppio, con il fronte e il retro uno accanto all'altro e la piega nel mezzo; se così ne entrano di più il retro va sopra il fronte (piega in alto), la coppia si gira di 90° o si gira il foglio. Senza questa opzione si esporta solo il fronte. I set di facce di dado escono come sviluppi da piegare, con le linguette.
 
 Ogni nuova esportazione toglie dalla cartella i fogli di quella precedente, che avevano altri nomi.
 
