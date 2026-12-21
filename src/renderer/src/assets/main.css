@@ -12433,7 +12433,9 @@ button.wide {
   padding: 18px 26px;
   border-radius: 12px;
   border: 2px solid var(--accent);
-  background: var(--panel);
+  /* un po' trasparente: si intravede il tavolo, il testo resta leggibile */
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  backdrop-filter: blur(2px);
   color: var(--text);
   font-size: 18px;
   font-weight: 600;
