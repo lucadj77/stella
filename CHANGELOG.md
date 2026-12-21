@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.1-beta.7
+
+### English
+
+#### StellaSync
+
+- **Sync from the terminal.** `stella sync <project>` sends the changes of a project already linked to StellaSync to Google Drive and brings in the others, as **Sync now** does in the app (backup on Drive included when due), so an AI working remotely no longer needs someone to press the button. It prints files sent, received, removed, conflicts and errors (`--json` for the same report as JSON); `--status` only says whether account and project are linked and when the last sync was. It never links the account or the project, never opens the browser, and follows the rules of the other writes (`begin`/`end` with the app open, exit code 3 with unsaved changes).
+- **One sync at a time.** The app and the command no longer sync the same project together: the second one waits for the first to finish.
+- **After an AI's work.** While an AI works on the project (`begin` … `end`) the app makes no automatic syncs; when it finishes, if "Shortly after saving" is on, the app syncs as after a save.
+
+### Italiano
+
+#### StellaSync
+
+- **Sincronizzare dal terminale.** `stella sync <progetto>` manda su Google Drive le modifiche di un progetto già collegato a StellaSync e riceve le altre, come **Sincronizza ora** nell'app (copia di sicurezza su Drive compresa, se è il momento): un'IA che lavora da remoto non ha più bisogno che qualcuno prema il pulsante. Stampa file inviati, ricevuti, tolti, conflitti ed errori (`--json` per lo stesso risultato in JSON); `--status` dice solo se account e progetto sono collegati e quando è stata l'ultima sincronizzazione. Non collega mai l'account né il progetto, non apre il browser e segue le regole delle altre scritture (`begin`/`end` con l'app aperta, codice di uscita 3 con modifiche non salvate).
+- **Una sincronizzazione per volta.** L'app e il comando non sincronizzano più lo stesso progetto insieme: il secondo aspetta che finisca il primo.
+- **Dopo il lavoro di un'IA.** Mentre un'IA lavora sul progetto (`begin` … `end`) l'app non sincronizza da sola; quando finisce, se è attivo «Poco dopo il salvataggio», sincronizza come dopo un salvataggio.
+
 ## 1.19.1-beta.6
 
 ### English
