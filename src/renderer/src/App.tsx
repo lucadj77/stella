@@ -920,9 +920,13 @@ function App(): React.JSX.Element {
   )
 
   // StellaSync: sincronizzazione con Google Drive (solo nell'app per computer)
+  // Un'IA che lavora con il comando stella (vedi docs/cli.md): `stella begin` legge da qui se ci sono
+  // modifiche non salvate; mentre lavora l'app è bloccata, quando finisce si ricarica il progetto
+  const [agentLock, setAgentLock] = useState<{ folder: string; lock: AgentLock } | null>(null)
   const stellaSync = useStellaSync({
     folder: project?.folder ?? null,
     dirty: anyDirty,
+    locked: !!agentLock && agentLock.folder === project?.folder,
     reload: load
   })
   const [syncOpen, setSyncOpen] = useState(false)
@@ -984,9 +988,6 @@ function App(): React.JSX.Element {
     setFileDirty(true)
   }
 
-  // Un'IA che lavora con il comando stella (vedi docs/cli.md): `stella begin` legge da qui se ci sono
-  // modifiche non salvate; mentre lavora l'app è bloccata, quando finisce si ricarica il progetto
-  const [agentLock, setAgentLock] = useState<{ folder: string; lock: AgentLock } | null>(null)
   const folder = project?.folder ?? null
   // un altro progetto si apre nella sua lingua principale
   const cardLanguage = shownLanguage?.folder === folder ? shownLanguage.language : null

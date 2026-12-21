@@ -29,6 +29,8 @@ const AFTER_SAVE_DELAY = 10_000
 export function useStellaSync(opts: {
   folder: string | null
   dirty: boolean
+  /** un'IA lavora sul progetto con il comando stella (begin … end): niente automatiche */
+  locked?: boolean
   reload(folder: string): void
 }): StellaSync | null {
   const api = window.api.sync
@@ -39,11 +41,13 @@ export function useStellaSync(opts: {
   const [report, setReport] = useState<SyncReport | null>(null)
   const [error, setError] = useState<Message | null>(null)
   const dirty = useRef(opts.dirty)
+  const locked = useRef(!!opts.locked)
   const busyRef = useRef(false)
   const folderRef = useRef(opts.folder)
   const reload = useRef(opts.reload)
   useLayoutEffect(() => {
     dirty.current = opts.dirty
+    locked.current = !!opts.locked
     folderRef.current = opts.folder
     reload.current = opts.reload
   })
@@ -94,7 +98,7 @@ export function useStellaSync(opts: {
 
   /** automatica: solo se il progetto si sincronizza, l'account è collegato e tutto è salvato */
   const auto = useCallback(async () => {
-    if (!api || dirty.current || busyRef.current || !folderRef.current) return
+    if (!api || dirty.current || locked.current || busyRef.current || !folderRef.current) return
     const s = await api.status()
     if (s.signedIn && s.project) await run()
   }, [api, run])
@@ -119,6 +123,17 @@ export function useStellaSync(opts: {
     const timer = setTimeout(() => void auto(), AFTER_SAVE_DELAY)
     return () => clearTimeout(timer)
   }, [opts.dirty, settings?.afterSave, auto])
+
+  // quando un'IA finisce di lavorare (stella end) l'app ricarica il progetto: le sue modifiche
+  // sono salvate sul disco e partono come dopo un salvataggio
+  const wasLocked = useRef(false)
+  useEffect(() => {
+    const ended = wasLocked.current && !opts.locked
+    wasLocked.current = !!opts.locked
+    if (!ended || !settings?.afterSave) return
+    const timer = setTimeout(() => void auto(), AFTER_SAVE_DELAY)
+    return () => clearTimeout(timer)
+  }, [opts.locked, settings?.afterSave, auto])
 
   // ogni N minuti
   useEffect(() => {

@@ -4,6 +4,8 @@
 
 /** Nome del registro della sincronizzazione nella cartella del progetto sul dispositivo */
 export const MANIFEST_FILE = '.stella-sync.json'
+/** Blocco di chi sta sincronizzando il progetto (app o comando stella sync) */
+export const SYNC_LOCK_FILE = '.stella-sync.lock'
 /** File segnale in ogni progetto su Drive: Stella per computer non apre progetti lì dentro */
 export const MARKER_FILE = '.stellasync'
 /** Chi ha sincronizzato per ultimo, nella cartella del progetto su Drive */
@@ -101,6 +103,7 @@ export interface Remote {
 /** Nomi che non si sincronizzano mai */
 const SKIP_NAMES = new Set([
   MANIFEST_FILE,
+  SYNC_LOCK_FILE,
   MARKER_FILE,
   INFO_FILE,
   '.stella-app',

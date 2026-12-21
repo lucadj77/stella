@@ -15,7 +15,7 @@ const CLIENT_SECRET = import.meta.env?.MAIN_VITE_GOOGLE_SECRET ?? ''
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 
-interface Stored {
+export interface Stored {
   refresh: string
   email?: string
 }
@@ -27,14 +27,42 @@ const tokenFile = (): string => join(app.getPath('userData'), 'stellasync-token.
 
 export const syncAvailable = (): boolean => !!CLIENT_SECRET
 
+/** Il file del token c'è: l'account è stato collegato su questo computer */
+export async function tokenSaved(): Promise<boolean> {
+  return readFile(tokenFile()).then(
+    () => true,
+    () => false
+  )
+}
+
+/**
+ * Legge il token salvato; null se l'account non è collegato. A differenza di load() un file che non
+ * si decifra è un errore (per esempio il Portachiavi ha negato l'accesso), non «non collegato»
+ */
+export async function readStoredToken(): Promise<Stored | null> {
+  let raw: Buffer
+  try {
+    raw = await readFile(tokenFile())
+  } catch {
+    return null
+  }
+  const text = safeStorage.isEncryptionAvailable()
+    ? safeStorage.decryptString(raw)
+    : raw.toString('utf8')
+  const s = JSON.parse(text) as Stored
+  if (typeof s?.refresh !== 'string') throw new Error('StellaSync: token file not valid')
+  return s
+}
+
+/** Il comando stella legge il token in un processo a parte e lo passa qui */
+export function setStoredToken(s: Stored | null): void {
+  stored = s
+}
+
 async function load(): Promise<Stored | null> {
   if (stored !== undefined) return stored
   try {
-    const raw = await readFile(tokenFile())
-    const text = safeStorage.isEncryptionAvailable()
-      ? safeStorage.decryptString(raw)
-      : raw.toString('utf8')
-    stored = JSON.parse(text) as Stored
+    stored = await readStoredToken()
   } catch {
     stored = null
   }
@@ -54,6 +82,9 @@ async function save(s: Stored | null): Promise<void> {
   )
 }
 
+/** Google non accetta più il collegamento (revocato o scaduto): va rifatto nell'app */
+export class AccessRevokedError extends Error {}
+
 async function tokenRequest(params: Record<string, string>): Promise<{
   access_token: string
   refresh_token?: string
@@ -62,6 +93,8 @@ async function tokenRequest(params: Record<string, string>): Promise<{
   const res = await fetch(TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    // senza rete o con la rete bloccata non si resta in attesa
+    signal: AbortSignal.timeout(30_000),
     body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, ...params })
   })
   const d = (await res.json()) as {
@@ -72,12 +105,13 @@ async function tokenRequest(params: Record<string, string>): Promise<{
     error_description?: string
   }
   if (!res.ok || !d.access_token) {
-    const err = new Error(
-      `Google ${res.status}: ${d.error ?? ''} ${d.error_description ?? ''}`.trim()
-    )
+    const text = `Google ${res.status}: ${d.error ?? ''} ${d.error_description ?? ''}`.trim()
     // accesso revocato o scaduto: serve ricollegarsi
-    if (d.error === 'invalid_grant') await save(null)
-    throw err
+    if (d.error === 'invalid_grant') {
+      await save(null)
+      throw new AccessRevokedError(text)
+    }
+    throw new Error(text)
   }
   access = { token: d.access_token, expires: Date.now() + (d.expires_in ?? 3600) * 1000 - 60_000 }
   return {
@@ -154,12 +188,12 @@ export async function accountEmail(): Promise<string | undefined> {
   return (await load())?.email
 }
 
-/** Token d'accesso valido, rinnovato quando scade */
 /** Il token d'accesso in memoria non vale più: il prossimo si chiede con quello di aggiornamento */
 export function forgetAccessToken(): void {
   access = null
 }
 
+/** Token d'accesso valido, rinnovato quando scade */
 export async function accessToken(): Promise<string> {
   if (access && access.expires > Date.now()) return access.token
   const s = await load()

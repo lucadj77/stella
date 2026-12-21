@@ -7102,6 +7102,8 @@ export const es: Record<MessageKey, string> = {
   'sync.insideCopy':
     'Esta carpeta es una copia que StellaSync guarda en Google Drive y no se puede abrir aquí: abre el proyecto original o descárgalo con Proyectos en Drive.',
   'sync.notSynced': 'Este proyecto no se sincroniza con StellaSync.',
+  'sync.busy':
+    'Todavía hay otra sincronización de este proyecto en curso (en Stella o con el comando stella). Vuelve a intentarlo en un momento.',
   'sync.home.synced': 'StellaSync: sincronizado {when}',
   'sync.home.off': 'StellaSync: no sincronizado',
   'sync.recentSynced': 'Sincronizado con StellaSync',
