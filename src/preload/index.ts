@@ -115,6 +115,7 @@ const api: Api = {
   tableNetFaceDone: (id, svg) => ipcRenderer.send('tableNet:faceDone', id, svg),
   tableNetPoint: (pointer) => ipcRenderer.send('tableNet:point', pointer),
   tableNetNotice: (id, text) => ipcRenderer.send('tableNet:notice', id, text),
+  tableNetAsk: (id, ask, askId) => ipcRenderer.send('tableNet:ask', id, ask, askId),
   tableNetChange: (id, change) => ipcRenderer.send('tableNet:change', id, change),
   onTableNet: (cb) => {
     const listener = (_: unknown, e: Parameters<typeof cb>[0]): void => cb(e)

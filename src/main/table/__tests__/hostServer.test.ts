@@ -130,6 +130,15 @@ describe('server del tavolo in rete', () => {
       e = await next()
       while (e.type !== 'notice') e = await next()
       expect(e.text).toBe('ciao')
+      // una domanda a una persona sola (pick di un'automazione a catena), poi chiusa
+      host.ask(anna.id, { id: 'q1', auto: 'B', pick: { ids: ['c1', 'c2'] } })
+      e = await next()
+      while (e.type !== 'ask') e = await next()
+      expect(e.ask).toEqual({ id: 'q1', auto: 'B', pick: { ids: ['c1', 'c2'] } })
+      host.ask(anna.id, null, 'q1')
+      e = await next()
+      while (e.type !== 'askDone') e = await next()
+      expect(e.id).toBe('q1')
       // chi guarda indica un punto (Tab): lo vedono l'host e gli altri, non è una mossa
       const pt = await fetch(`${base}/api/request`, {
         method: 'POST',

@@ -1,4 +1,12 @@
-import type { NetGame, NetHostEvent, NetPerson, NetPointer, NetRole, NetView } from './tableNet'
+import type {
+  NetAsk,
+  NetGame,
+  NetHostEvent,
+  NetPerson,
+  NetPointer,
+  NetRole,
+  NetView
+} from './tableNet'
 import type { TableCard } from './table'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
 import type { UsageState } from './usage'
@@ -489,6 +497,8 @@ export interface Api {
   /** L'host indica un punto del tavolo (Tab) agli ospiti */
   tableNetPoint(pointer: NetPointer): void
   tableNetNotice(id: string | null, text: string): void
+  /** Una domanda a un ospite per un'automazione della sua mossa; ask null = non vale più */
+  tableNetAsk(id: string, ask: NetAsk | null, askId?: string): void
   tableNetChange(id: string, change: { name?: string; color?: string; role?: NetRole }): void
   onTableNet(cb: (e: NetHostEvent) => void): () => void
   /** Esporta immagini, PDF o Tabletop Simulator; l'avanzamento arriva a onExportProgress */

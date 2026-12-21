@@ -5426,6 +5426,7 @@ export const es: Record<MessageKey, string> = {
   'table.button.nothing': '«{name}»: nada que hacer ahora.',
   'table.pick.prompt': '«{name}»: elige una pieza',
   'table.pick.hint': 'Toca una de las piezas resaltadas. Esc cancela.',
+  'table.pick.wait': 'Esperando a {name} («{auto}»)…',
   'table.button.noAuto': 'No hay ninguna automatización llamada «{name}».',
   'table.button.notYours': 'Solo {who} puede pulsar este botón.',
   'table.button.notNow': 'Este botón solo funciona durante «{when}».',

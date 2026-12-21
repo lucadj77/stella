@@ -285,6 +285,7 @@ export const webApi: Api = {
   tableNetFaceDone: () => undefined,
   tableNetPoint: () => undefined,
   tableNetNotice: () => undefined,
+  tableNetAsk: () => undefined,
   tableNetChange: () => undefined,
   onTableNet: () => () => undefined,
   onPlaytestStatus: () => () => undefined,

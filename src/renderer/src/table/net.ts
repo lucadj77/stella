@@ -1,5 +1,5 @@
 // Il collegamento di un ospite al tavolo in rete, come lo vede la finestra del tavolo
-import type { NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
+import type { NetAsk, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
 import type { TableCard } from '../../../shared/table'
 
 export interface GuestLink {
@@ -12,6 +12,10 @@ export interface GuestLink {
   clearNotice(): void
   /** Le facce nascoste che l'host ha mandato a chi guarda (Maiusc), per pezzo */
   faces: Record<string, TableCard>
+  /** Una domanda dell'host per un'automazione della propria mossa (`ask` o `pick`) */
+  ask: NetAsk | null
+  /** Risponde alla domanda: ok false = annullata */
+  answer(id: string, ok: boolean, piece?: string): void
 }
 
 /** La versione web pubblica, per gli ospiti quando l'app non ha la sua (beta: ha il tavolo) */

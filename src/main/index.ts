@@ -66,7 +66,7 @@ import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openTunnel, type Tunnel } from './table/tunnel'
 import { networkInterfaces } from 'os'
-import type { NetGame, NetPerson, NetPointer, NetView } from '../shared/tableNet'
+import type { NetAsk, NetGame, NetPerson, NetPointer, NetView } from '../shared/tableNet'
 import type { TableCard } from '../shared/table'
 import {
   ensureLauncher,
@@ -839,6 +839,9 @@ function registerIpc(): void {
   )
   ipcMain.on('tableNet:point', (_, pointer: NetPointer) => tableHost?.point(pointer))
   ipcMain.on('tableNet:notice', (_, id: string | null, text: string) => tableHost?.notice(id, text))
+  ipcMain.on('tableNet:ask', (_, id: string, ask: NetAsk | null, askId?: string) =>
+    tableHost?.ask(id, ask, askId)
+  )
   ipcMain.on(
     'tableNet:change',
     (_, id: string, change: { name?: string; color?: string; role?: NetPerson['role'] }) =>

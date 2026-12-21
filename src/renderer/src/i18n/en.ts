@@ -5332,6 +5332,7 @@ export const en = {
   'table.button.nothing': '“{name}”: nothing to do now.',
   'table.pick.prompt': '“{name}”: pick a piece',
   'table.pick.hint': 'Tap one of the highlighted pieces. Esc cancels.',
+  'table.pick.wait': 'Waiting for {name} (“{auto}”)…',
   'table.button.noAuto': 'No automation is called “{name}”.',
   'table.button.notYours': 'Only {who} can press this button.',
   'table.button.notNow': 'This button works only during “{when}”.',

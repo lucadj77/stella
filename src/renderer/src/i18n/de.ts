@@ -5480,6 +5480,7 @@ export const de: Record<MessageKey, string> = {
   'table.button.nothing': '„{name}“: Jetzt gibt es nichts zu tun.',
   'table.pick.prompt': '„{name}“: Wähle ein Teil',
   'table.pick.hint': 'Tippe auf eines der hervorgehobenen Teile. Esc bricht ab.',
+  'table.pick.wait': 'Warten auf {name} („{auto}“) …',
   'table.button.noAuto': 'Es gibt keine Automatisierung namens „{name}“.',
   'table.button.notYours': 'Nur {who} kann diese Schaltfläche drücken.',
   'table.button.notNow': 'Diese Schaltfläche funktioniert nur während „{when}“.',

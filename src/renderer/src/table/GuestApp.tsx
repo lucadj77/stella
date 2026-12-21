@@ -19,7 +19,7 @@ import TableView from './TableView'
 import { PIECE_COLORS, SEAT_COLORS, type TableCard } from '../../../shared/table'
 import type { LoadedProject } from '../../../shared/project'
 import { showPointer } from './pointers'
-import type { NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
+import type { NetAsk, NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
 
 /** Quello che il disegno delle carte prende dal progetto (come in App) */
 /**
@@ -96,6 +96,8 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
   const [notice, setNotice] = useState<string | null>(null)
   /** Le facce nascoste mandate dall'host mentre si guarda un pezzo coperto */
   const [faces, setFaces] = useState<Record<string, TableCard>>({})
+  /** La domanda dell'host per un'automazione della propria mossa (conferma o scelta di un pezzo) */
+  const [ask, setAsk] = useState<NetAsk | null>(null)
   const [projectName, setProjectName] = useState('')
   /** I colori che l'amministratore lascia scegliere, e quelli già presi */
   const [palette, setPalette] = useState<string[]>(SEAT_COLORS)
@@ -185,6 +187,8 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
         } else if (e.type === 'notice') setNotice(e.text)
         else if (e.type === 'face') setFaces((f) => ({ ...f, [e.id]: e.card }))
         else if (e.type === 'point') showPointer(e.pointer)
+        else if (e.type === 'ask') setAsk(e.ask)
+        else if (e.type === 'askDone') setAsk((a) => (a?.id === e.id ? null : a))
         else if (e.type === 'bye') {
           stop.done = true
           setPhase('ended')
@@ -242,7 +246,20 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
         <TableView
           project={project}
           initialTable={game.table}
-          guest={{ you, people, game, request, notice, clearNotice: () => setNotice(null), faces }}
+          guest={{
+            you,
+            people,
+            game,
+            request,
+            notice,
+            clearNotice: () => setNotice(null),
+            faces,
+            ask,
+            answer: (id, ok, piece) => {
+              setAsk((a) => (a?.id === id ? null : a))
+              request({ kind: 'answer', ask: id, ok, ...(piece ? { piece } : {}) })
+            }
+          }}
           onClose={() => {
             if (source.current) source.current.done = true
             setPhase('ended')

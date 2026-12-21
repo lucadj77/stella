@@ -64,6 +64,7 @@ import { guestLink, joinAddress, type GuestLink } from './net'
 import {
   seatsFrom,
   signature,
+  type NetAsk,
   type NetGame,
   type NetHostEvent,
   type NetPerson,
@@ -1448,8 +1449,50 @@ export default function TableView({
     return () => window.removeEventListener('keydown', key, true)
   }, [picking])
   /**
+   * Tavolo in rete: le domande (`ask`, `pick`) delle automazioni fatte partire da un ospite, che
+   * risponde lui sul suo tavolo. Si annullano se si scollega, dopo qualche minuto o dall'host.
+   */
+  const guestAsks = useRef(
+    new Map<
+      string,
+      { person: string; ids?: string[]; done: (a: { piece?: string } | null) => void }
+    >()
+  )
+  /** La domanda che l'host aspetta da un ospite, per mostrarla con «Annulla» */
+  const [guestWait, setGuestWait] = useState<{ id: string; name: string; auto: string } | null>(
+    null
+  )
+  const GUEST_ASK_MS = 5 * 60 * 1000
+  const askGuest = (
+    from: { by: string; id: string },
+    ask: Omit<NetAsk, 'id'>
+  ): Promise<{ piece?: string } | null> =>
+    new Promise((resolve) => {
+      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+      let timer: ReturnType<typeof setTimeout> | undefined = undefined
+      const done = (a: { piece?: string } | null): void => {
+        if (!guestAsks.current.delete(id)) return
+        clearTimeout(timer)
+        setGuestWait((w) => (w?.id === id ? null : w))
+        // la domanda non vale più: l'ospite chiude la sua scelta, se è ancora aperta
+        window.api.tableNetAsk(from.id, null, id)
+        resolve(a)
+      }
+      timer = setTimeout(() => done(null), GUEST_ASK_MS)
+      guestAsks.current.set(id, { person: from.id, ids: ask.pick?.ids, done })
+      setGuestWait({ id, name: from.by, auto: ask.auto })
+      window.api.tableNetAsk(from.id, { ...ask, id })
+    })
+  // chiudendo il tavolo le domande in attesa si annullano
+  useEffect(() => {
+    const asks = guestAsks.current
+    return () => {
+      for (const a of [...asks.values()]) a.done(null)
+    }
+  }, [])
+  /**
    * Il pezzo scelto per il `pick` di un'automazione: uno solo possibile, preso subito; null se non
-   * ce n'è nessuno o si annulla
+   * ce n'è nessuno o si annulla. Con `from` (la mossa di un ospite) sceglie l'ospite.
    */
   const pickFor = async (
     auto: Automation,
@@ -1457,10 +1500,18 @@ export default function TableView({
     world: AutoWorld,
     seat: number | null,
     card?: TableCard,
-    piece?: string
+    piece?: string,
+    from?: { by: string; id: string }
   ): Promise<string | null> => {
     const ids = pickCandidates(auto, st, world, seat, { card, piece }).map((p) => p.id)
     if (ids.length <= 1) return ids[0] ?? null
+    if (from) {
+      const a = await askGuest(from, {
+        auto: auto.name,
+        pick: { ids, ...(auto.pick?.prompt ? { prompt: auto.pick.prompt } : {}) }
+      })
+      return a?.piece ?? null
+    }
     return choosePiece(ids, auto.pick?.prompt || t('table.pick.prompt', { name: auto.name }))
   }
   const runTurn = (body: TableActionBody): Promise<void> => runChain(body, null)
@@ -1571,13 +1622,16 @@ export default function TableView({
       picked?: string
     ): Promise<boolean> => {
       if (!world || !autoReady(auto, st, world, seat, card, piece)) return false
+      // la conferma la dà chi ha fatto la mossa: un ospite sul suo tavolo
       if (
         auto.ask &&
-        !(await askConfirm({
-          title: t('table.auto.askTitle', { name: auto.name }),
-          message: t('table.auto.askMessage'),
-          ok: t('table.auto.askOk')
-        }))
+        !(from
+          ? await askGuest(from, { auto: auto.name })
+          : await askConfirm({
+              title: t('table.auto.askTitle', { name: auto.name }),
+              message: t('table.auto.askMessage'),
+              ok: t('table.auto.askOk')
+            }))
       )
         return false
       // pick: chi la fa partire sceglie un pezzo, che diventa @this
@@ -1586,7 +1640,7 @@ export default function TableView({
         if (!ok.length) return false
         const id = picked
           ? ok.find((p) => p.id === picked)?.id
-          : await pickFor(auto, st, world, seat, card, piece)
+          : await pickFor(auto, st, world, seat, card, piece, from)
         if (!id) {
           cancelled = true
           return false
@@ -2119,6 +2173,38 @@ export default function TableView({
     if (guestNotice) guest?.clearNotice()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guestNotice])
+  // tavolo in rete, ospite: l'host chiede di confermare (`ask`) o di scegliere un pezzo (`pick`)
+  // per un'automazione partita dalla propria mossa, anche a catena
+  const guestAsk = guest?.ask ?? null
+  useEffect(() => {
+    if (!guestAsk || !guest) return
+    let open = true
+    const answer = (ok: boolean, piece?: string): void => {
+      if (!open) return
+      open = false
+      guest.answer(guestAsk.id, ok, piece)
+    }
+    if (guestAsk.pick)
+      void choosePiece(
+        guestAsk.pick.ids,
+        guestAsk.pick.prompt || t('table.pick.prompt', { name: guestAsk.auto })
+      ).then((id) => answer(!!id, id ?? undefined))
+    else
+      void askConfirm({
+        title: t('table.auto.askTitle', { name: guestAsk.auto }),
+        message: t('table.auto.askMessage'),
+        ok: t('table.auto.askOk')
+      }).then((ok) => answer(ok))
+    return () => {
+      // l'host non aspetta più (tempo scaduto, annullata): si chiude la scelta ancora aperta
+      if (open && guestAsk.pick) {
+        open = false
+        pickingRef.current?.resolve(null)
+      }
+      open = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guestAsk?.id])
   const refreshGames = (): void => {
     void window.api
       .listTableGames()
@@ -6917,6 +7003,9 @@ export default function TableView({
     if (e.type === 'people') {
       setNetPeople(e.people)
       setSeats((prev) => seatsFrom(e.people, prev, players))
+      // chi si scollega non risponde più: la sua domanda si annulla, come con Esc
+      for (const a of [...guestAsks.current.values()])
+        if (!e.people.some((p) => p.id === a.person && p.online)) a.done(null)
       return
     }
     if (e.type === 'faceWanted') {
@@ -6956,6 +7045,14 @@ export default function TableView({
       if (auto)
         void runChain(null, { auto, seat: r.seat, ...(r.piece ? { piece: r.piece } : {}) }, from)
     } else if (r.kind === 'undo') undo(from.by)
+    else if (r.kind === 'answer') {
+      // solo chi ha ricevuto la domanda risponde, e con uno dei pezzi proposti
+      const a = guestAsks.current.get(r.ask)
+      if (!a || a.person !== e.from.id) return
+      if (!r.ok) a.done(null)
+      else if (!a.ids) a.done({})
+      else a.done(r.piece && a.ids.includes(r.piece) ? { piece: r.piece } : null)
+    }
   })
   useEffect(() => (hosting ? window.api.onTableNet((e) => onNet(e)) : undefined), [hosting])
   /** Fine partita: sempre in vista (con i turni accanto al turno, se no nella barra in alto) */
@@ -8845,6 +8942,21 @@ export default function TableView({
                     <div className="table-bot-ask-rule">{t('table.pick.hint')}</div>
                     <div className="table-bot-ask-buttons">
                       <button type="button" onClick={() => picking.resolve(null)}>
+                        {t('dialog.cancel')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {guestWait && (
+                  <div className="table-bot-ask table-pick-ask" role="status">
+                    <div className="table-bot-ask-title">
+                      {t('table.pick.wait', { name: guestWait.name, auto: guestWait.auto })}
+                    </div>
+                    <div className="table-bot-ask-buttons">
+                      <button
+                        type="button"
+                        onClick={() => guestAsks.current.get(guestWait.id)?.done(null)}
+                      >
                         {t('dialog.cancel')}
                       </button>
                     </div>
