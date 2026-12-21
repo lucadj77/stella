@@ -9,7 +9,8 @@ import {
   planPdf,
   planTts,
   posterLayout,
-  sheetPage
+  sheetPage,
+  ttsLowestDpi
 } from '../exportPlan'
 import { normalizeTemplate } from '../model/normalize'
 
@@ -69,6 +70,14 @@ describe("piano dell'esportazione", () => {
     expect(pages[0].clip).toBeDefined()
     // senza poster resta una pagina che esce dai bordi, segnalata
     expect(planPdf({ ...o, poster: false }, sets, 'gioco').overflow).toEqual(['plancia'])
+  })
+
+  it('Tabletop Simulator: i DPI di ogni dimensione massima, i più bassi fra i fogli', () => {
+    const many = [{ name: 's', cards: Array.from({ length: 69 }, (_, i) => card(i + 1)) }]
+    // 69 carte 63×88 in un foglio 10×7: 630 mm su 4096 px
+    expect(ttsLowestDpi(DEFAULT_TTS, many, 4096)).toBe(165)
+    expect(ttsLowestDpi(DEFAULT_TTS, many, 8192)).toBe(300)
+    expect(ttsLowestDpi(DEFAULT_TTS, [], 4096)).toBeNull()
   })
 
   it("Tabletop Simulator: la carta nascosta occupa l'ultima posizione del foglio", () => {
