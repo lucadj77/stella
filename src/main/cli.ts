@@ -85,6 +85,19 @@ import {
   readAppState,
   UnsavedChangesError
 } from './project/agentLock'
+import { spawn } from 'child_process'
+import { readManifest } from './sync/localFs'
+import { readSyncSettings, syncFolder } from './sync'
+import {
+  AccessRevokedError,
+  accessToken,
+  readStoredToken,
+  syncAvailable,
+  tokenSaved,
+  setStoredToken,
+  type Stored
+} from './sync/auth'
+import type { SyncReport } from '../shared/api'
 
 // Il comando stella: lo stesso programma dell'app, avviato con --cli, senza finestre. Serve a chi
 // lavora su un progetto da terminale, in particolare a un'IA: legge, controlla, scrive i dati e
@@ -166,11 +179,18 @@ Commands:
                                        unsaved changes in the project, otherwise the app locks
                                        itself until 'end'
   end <project>                        Finish working: the app unlocks and reloads the project
+  sync <project> [--json]              Synchronize a project already linked to StellaSync with
+                                       Google Drive, as Sync now in the app (backup on Drive
+                                       included when due): exit code 1 if there are conflicts or
+                                       files not synced, 2 if it could not start, 3 if the app
+                                       has unsaved changes. It never links the account or the
+                                       project: that is done in the app
+  sync <project> --status [--json]     Account linked, project linked, last sync (changes nothing)
   version                              The version of this stella command (also --version)
   help                                 This text
 
 <project> is the project folder (the one with stella.json).
-Add --json to info, check, check-data, template, stats, notes, playtests and docs for machine-readable output.`
+Add --json to info, check, check-data, template, stats, notes, playtests, docs and sync for machine-readable output.`
 
 const print = (s = ''): void => {
   process.stdout.write(s + '\n')
@@ -1274,6 +1294,209 @@ async function end(p: Parsed): Promise<number> {
   return 0
 }
 
+// --- StellaSync ---------------------------------------------------------------------------
+
+const SYNC_IN_APP = 'in the Stella app, with ⚙ › StellaSync…'
+const TOKEN_MARK = 'STELLA-SYNC-TOKEN '
+/** Quanto si aspetta la lettura del token prima di pensare che il sistema chieda un permesso */
+const TOKEN_TIMEOUT = 20_000
+
+/**
+ * Comando nascosto: legge il token di StellaSync e lo scrive su stdout per il processo che l'ha
+ * lanciato (vedi storedToken)
+ */
+async function syncTokenProbe(): Promise<number> {
+  try {
+    process.stdout.write(TOKEN_MARK + JSON.stringify(await readStoredToken()) + '\n')
+    return 0
+  } catch (e) {
+    process.stderr.write(`${e instanceof Error ? e.message : String(e)}\n`)
+    return 4
+  }
+}
+
+/**
+ * Il token di StellaSync, cifrato con il portachiavi del sistema. Su Mac e Linux la lettura può
+ * aprire una richiesta di permesso (Portachiavi dopo un aggiornamento dell'app, portachiavi del
+ * desktop bloccato) che da remoto nessuno conferma: si legge in un processo a parte, che si chiude
+ * se non risponde. Su Windows (DPAPI) non ci sono richieste.
+ */
+async function storedToken(): Promise<Stored | null> {
+  if (process.platform === 'win32') return readStoredToken()
+  const at = process.argv.indexOf('--cli')
+  const [exe, ...pre] = process.argv.slice(0, at)
+  return new Promise((resolvePromise, reject) => {
+    const child = spawn(exe, [...pre, '--cli', '__sync-token'], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, ELECTRON_ENABLE_LOGGING: '' }
+    })
+    let out = ''
+    let err = ''
+    child.stdout.on('data', (d: Buffer) => (out += d.toString('utf8')))
+    child.stderr.on('data', (d: Buffer) => (err += d.toString('utf8')))
+    const timer = setTimeout(() => {
+      child.kill()
+      reject(
+        new CliError(
+          process.platform === 'darwin'
+            ? 'macOS did not let Stella read the saved Google account in time: it is probably asking, on the computer\'s screen, for access to the keychain item "Stella Safe Storage" (this happens after an update of the app). Someone at the computer must choose Always Allow (or open the Stella app once), then try again'
+            : 'the system keyring did not answer in time (it may be locked and asking for its password on the screen): unlock it on the computer, then try again'
+        )
+      )
+    }, TOKEN_TIMEOUT)
+    child.on('error', (e) => {
+      clearTimeout(timer)
+      reject(e)
+    })
+    child.on('exit', (code) => {
+      clearTimeout(timer)
+      const line = out.split('\n').find((l) => l.startsWith(TOKEN_MARK))
+      if (code === 0 && line) {
+        resolvePromise(JSON.parse(line.slice(TOKEN_MARK.length)) as Stored | null)
+        return
+      }
+      const why = err.trim().split('\n').pop() || `exit code ${code}`
+      reject(
+        new CliError(
+          `the Google account is linked, but its saved key could not be read from the system keyring (${why}). If the computer asked for permission, allow it; otherwise disconnect and connect Google Drive again ${SYNC_IN_APP}`
+        )
+      )
+    })
+  })
+}
+
+function syncReportText(name: string, r: SyncReport): string[] {
+  const lines = [`${name}: synchronized with Google Drive`]
+  lines.push(`Sent: ${r.uploaded}`, `Received: ${r.downloaded}`, `Removed here: ${r.removed}`)
+  if (r.conflicts.length) {
+    lines.push(
+      `Conflicts: ${r.conflicts.length} (this computer's version is kept, the Drive version is saved next to it)`
+    )
+    for (const [file, copy] of r.conflicts) lines.push(`  ${file}  ->  Drive version: ${copy}`)
+  }
+  if (r.errors.length) {
+    lines.push(`Not synced: ${r.errors.length} (Stella tries again at the next sync)`)
+    for (const [file, why] of r.errors) lines.push(`  ${file}: ${why}`)
+  }
+  lines.push(r.backup ? `Backup on Drive: ${r.backup}` : 'Backup on Drive: not due')
+  if (!r.uploaded && !r.downloaded && !r.removed && !r.conflicts.length && !r.errors.length)
+    lines.push('Everything was already up to date.')
+  return lines
+}
+
+async function syncCommand(p: Parsed): Promise<number> {
+  const project = await open(p.positional[0])
+  const folder = project.folder
+  const json = !!p.flags.json
+  const manifest = await readManifest(folder)
+  const appState = await readAppState(folder)
+  const agentLock = await readAgentLock(folder)
+
+  // l'account: prima se c'è il file, poi se si legge
+  let account: { linked: boolean; email?: string; problem?: string }
+  if (!(await tokenSaved())) account = { linked: false }
+  else
+    try {
+      const s = await storedToken()
+      setStoredToken(s)
+      account = s ? { linked: true, email: s.email } : { linked: false }
+    } catch (e) {
+      account = { linked: true, problem: e instanceof Error ? e.message : String(e) }
+    }
+
+  if (p.flags.status) {
+    const settings = await readSyncSettings()
+    const status = {
+      available: syncAvailable(),
+      account,
+      project: manifest
+        ? {
+            linked: true,
+            name: manifest.name,
+            account: manifest.account,
+            lastSync: manifest.lastSync,
+            lastBackup: manifest.lastBackup
+          }
+        : { linked: false },
+      app: { open: !!appState, unsavedChanges: !!appState?.dirty, begun: !!agentLock },
+      backups: { every: settings.backups, keep: settings.keep }
+    }
+    if (json) print(JSON.stringify(status, null, 2))
+    else {
+      if (!status.available) print('StellaSync: not available in this build of Stella')
+      print(
+        account.linked
+          ? `Google account: linked${account.email ? ` (${account.email})` : ''}${account.problem ? `, but ${account.problem}` : ''}`
+          : `Google account: not linked (link it in the Stella app: ⚙ › StellaSync… › Connect Google Drive)`
+      )
+      print(
+        manifest
+          ? `Project: linked to StellaSync as "${manifest.name}"${manifest.account ? ` (account ${manifest.account})` : ''}`
+          : `Project: not linked to StellaSync (open it in the Stella app, then ⚙ › StellaSync… › Sync this project)`
+      )
+      if (manifest) {
+        print(`Last sync: ${manifest.lastSync ?? 'never'}`)
+        print(`Last backup on Drive: ${manifest.lastBackup ?? 'never'}`)
+      }
+      print(
+        `Backups on Drive: ${settings.backups === 'off' ? 'off' : `every ${settings.backups}, keep ${settings.keep}`}`
+      )
+      print(
+        `Stella app: ${!appState ? 'not open on this project' : appState.dirty ? 'open, with unsaved changes' : agentLock ? 'open, locked by "begin"' : 'open (run "begin" before syncing)'}`
+      )
+    }
+    return 0
+  }
+
+  if (!syncAvailable())
+    throw new CliError(
+      'this build of Stella cannot connect to Google Drive (StellaSync not available)'
+    )
+  if (!manifest)
+    throw new CliError(
+      `this project is not linked to StellaSync: open it in the Stella app, then ⚙ › StellaSync… › Sync this project. This command does not link projects`
+    )
+  if (account.problem) throw new CliError(account.problem)
+  if (!account.linked)
+    throw new CliError(
+      `no Google account is linked to Stella on this computer: link it in the Stella app: ⚙ › StellaSync… › Connect Google Drive. This command does not sign in`
+    )
+  // la sincronizzazione può scaricare file: valgono le regole delle altre scritture
+  if (appState?.dirty) {
+    process.stderr.write(`stella: ${UNSAVED}\n`)
+    return 3
+  }
+  await checkWritable(folder)
+  if (account.email && manifest.account && account.email !== manifest.account)
+    process.stderr.write(
+      `stella: warning: the project was linked with ${manifest.account}, Stella is now connected as ${account.email}\n`
+    )
+
+  // prima di toccare qualcosa: Google risponde e accetta ancora il collegamento
+  try {
+    await accessToken()
+  } catch (e) {
+    if (e instanceof AccessRevokedError)
+      throw new CliError(
+        `Google no longer accepts Stella's link to the account (revoked or expired): connect Google Drive again ${SYNC_IN_APP}`
+      )
+    // fetch senza risposta: niente rete, nome non risolto, tempo scaduto
+    const network = e instanceof TypeError || (e instanceof Error && e.name === 'TimeoutError')
+    const why =
+      e instanceof Error ? (e.cause instanceof Error ? e.cause.message : e.message) : String(e)
+    throw new CliError(
+      network
+        ? `cannot reach Google (${why}): check the internet connection and try again`
+        : `Google refused the sync (${why})`
+    )
+  }
+
+  const report = await syncFolder(folder)
+  if (json) print(JSON.stringify(report, null, 2))
+  else for (const line of syncReportText(manifest.name, report)) print(line)
+  return report.conflicts.length || report.errors.length ? 1 : 0
+}
+
 const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   info,
   check,
@@ -1295,7 +1518,9 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   stats,
   'check-data': checkData,
   begin,
-  end
+  end,
+  sync: syncCommand,
+  '__sync-token': syncTokenProbe
 }
 
 /** Esegue il comando e restituisce il codice di uscita */

@@ -34,6 +34,11 @@ export interface SyncHost {
   emptyFolder(parent: string, name: string): Promise<string>
   /** toglie il registro della sincronizzazione dalla cartella */
   dropManifest(folder: string): Promise<void>
+  /**
+   * Blocco fra processi (app e comando stella sync sullo stesso computer): aspetta chi sta
+   * sincronizzando il progetto e restituisce la funzione che lascia il blocco
+   */
+  lock?(folder: string): Promise<() => Promise<void>>
 }
 
 export class SyncService {
@@ -50,6 +55,15 @@ export class SyncService {
   }
 
   private async job(folder: string, send?: SyncPhaseCallback): Promise<SyncReport> {
+    const unlock = await this.host.lock?.(folder)
+    try {
+      return await this.locked(folder, send)
+    } finally {
+      await unlock?.().catch(() => undefined)
+    }
+  }
+
+  private async locked(folder: string, send?: SyncPhaseCallback): Promise<SyncReport> {
     const { host } = this
     const local = host.local(folder)
     const manifest = await local.readManifest()

@@ -6983,6 +6983,8 @@ export const en = {
   'sync.insideCopy':
     'This folder is a copy kept by StellaSync on Google Drive and cannot be opened here: open the original project, or download it with Projects on Drive.',
   'sync.notSynced': 'This project is not synced with StellaSync.',
+  'sync.busy':
+    'Another sync of this project is still running (in Stella or with the stella command). Try again in a moment.',
   'sync.home.synced': 'StellaSync: synced {when}',
   'sync.home.off': 'StellaSync: not synced',
   'sync.recentSynced': 'Synced with StellaSync',

@@ -11,6 +11,8 @@ import { backupDue, listBackups, makeBackup } from '../backups'
 import { conflictName, planSync } from '../plan'
 import { skipped } from '../types'
 import { MemDrive, MemLocal } from './fakes'
+import { DEFAULT_SYNC_SETTINGS, SyncService } from '../service'
+import type { DriveRemote } from '../drive'
 
 async function twoComputers(): Promise<{
   drive: MemDrive
@@ -185,5 +187,43 @@ describe('copie di sicurezza', () => {
     expect(restored.get('images/logo.png')).toBe('PNG')
     // le copie non compaiono fra i progetti
     expect((await listProjects(drive)).map((p) => p.name)).toEqual(['Harvest'])
+  })
+})
+
+describe('SyncService e il blocco fra processi', () => {
+  const host = (
+    drive: MemDrive,
+    local: MemLocal,
+    log: string[]
+  ): ConstructorParameters<typeof SyncService>[0] => ({
+    remote: () => drive as unknown as DriveRemote,
+    local: () => local,
+    settings: async () => ({ ...DEFAULT_SYNC_SETTINGS, backups: 'off' }),
+    account: async () => undefined,
+    emptyFolder: async () => 'x',
+    dropManifest: async () => undefined,
+    lock: async (folder) => {
+      log.push(`lock ${folder}`)
+      return async () => {
+        log.push(`unlock ${folder}`)
+      }
+    }
+  })
+
+  it('prende il blocco prima di sincronizzare e lo lascia dopo', async () => {
+    const { drive, a } = await twoComputers()
+    a.put('notes/n.md', 'x')
+    const log: string[] = []
+    const r = await new SyncService(host(drive, a, log)).run('/p')
+    expect(r.uploaded).toBe(1)
+    expect(log).toEqual(['lock /p', 'unlock /p'])
+  })
+
+  it('lascia il blocco anche quando la sincronizzazione non parte', async () => {
+    const drive = new MemDrive()
+    const log: string[] = []
+    const e = await new SyncService(host(drive, new MemLocal(), log)).run('/p').catch((x) => x)
+    expect(String(e)).toContain('sync.notSynced')
+    expect(log).toEqual(['lock /p', 'unlock /p'])
   })
 })

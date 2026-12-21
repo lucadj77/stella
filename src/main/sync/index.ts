@@ -13,6 +13,7 @@ import {
 } from '../../shared/sync/service'
 import { MANIFEST_FILE, MARKER_FILE } from '../../shared/sync/types'
 import { NodeLocalFs, readManifest } from './localFs'
+import { lockSync } from './lock'
 import {
   accessToken,
   forgetAccessToken,
@@ -58,7 +59,8 @@ const service = new SyncService({
   settings: readSyncSettings,
   account: accountEmail,
   emptyFolder,
-  dropManifest: (folder) => rm(join(folder, MANIFEST_FILE), { force: true })
+  dropManifest: (folder) => rm(join(folder, MANIFEST_FILE), { force: true }),
+  lock: (folder) => lockSync(folder)
 })
 
 /** Avanzamento verso la finestra che ha chiesto */
@@ -77,6 +79,14 @@ export async function syncOnClose(folder: string | null): Promise<void> {
   if (!folder || !(await readManifest(folder))) return
   if (!(await readSyncSettings()).onClose || !(await signedIn())) return
   await runSync(folder).catch((e) => console.error(e))
+}
+
+/**
+ * Sincronizza senza finestra (comando stella sync): come Sincronizza ora, copia di sicurezza
+ * compresa; gli errori arrivano a chi chiama
+ */
+export function syncFolder(folder: string, progress?: SyncPhaseCallback): Promise<SyncReport> {
+  return service.run(folder, progress)
 }
 
 async function emptyFolder(parent: string, name: string): Promise<string> {
