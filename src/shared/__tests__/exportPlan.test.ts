@@ -245,6 +245,59 @@ describe('piegatura e fogli di prova', () => {
     expect(fold[0].x1).toBeCloseTo(front.x + 3 + 63)
   })
 
+  it('piegatura senza rotazione: il retro resta sempre a destra', () => {
+    const cards = Array.from({ length: 4 }, (_, i) => card(i + 1))
+    const o = { ...DEFAULT_PDF, fold: true, bleed: true, autoRotate: false }
+    const page = planPdf(o, [{ name: 'a', cards }], 'gioco').docs[0].pages[0]
+    expect(page.items[0].matrix).toBeUndefined()
+    expect(page.items[1].x - page.items[0].x).toBe(63)
+  })
+
+  it('piegatura con la rotazione: piega in alto quando entrano più coppie', () => {
+    // A4 verticale, margini 10: coppie affiancate 132 × 94 → 1 × 2; una sopra l'altra 69 × 182 → 2 × 1;
+    // coppie affiancate ruotate 94 × 132 → 2 × 2
+    const cards = Array.from({ length: 4 }, (_, i) => card(i + 1))
+    const o = { ...DEFAULT_PDF, fold: true, bleed: true, autoRotate: true }
+    const plan = planPdf(o, [{ name: 'a', cards }], 'gioco')
+    expect(plan.docs[0].pages).toHaveLength(1)
+    const page = plan.docs[0].pages[0]
+    expect(page.items).toHaveLength(8)
+    // coppia girata di 90° in senso orario: il fronte sopra, il retro sotto
+    const [front, back] = page.items
+    expect(front.matrix?.slice(0, 4)).toEqual([0, 1, -1, 0])
+    expect(back.matrix?.slice(0, 4)).toEqual([0, 1, -1, 0])
+    expect(back.y).toBeGreaterThan(front.y)
+    // la piega è orizzontale sulla pagina, tra le due carte
+    const fold = page.folds![0]
+    expect(fold.y1).toBeCloseTo(fold.y2)
+    expect(fold.y1).toBeCloseTo(back.y)
+  })
+
+  it('piegatura in alto: il retro sopra il fronte, capovolto', () => {
+    // carta 55 × 40 su A4 verticale: affiancate 116 × 46 → 1 × 6, una sopra l'altra 61 × 86 → 3 × 3
+    const wide = normalizeTemplate({
+      name: 'w',
+      width: 55,
+      height: 40,
+      bleed: 3,
+      front: [],
+      back: []
+    })
+    const cards = Array.from({ length: 4 }, (_, i) => ({ ...card(i + 1), template: wide }))
+    const o = { ...DEFAULT_PDF, fold: true, bleed: true, autoRotate: true }
+    const page = planPdf(o, [{ name: 'a', cards }], 'gioco').docs[0].pages[0]
+    const [front, back] = page.items
+    expect(front.matrix).toEqual([1, 0, 0, 1, front.x + 3, front.y])
+    expect(back.matrix?.slice(0, 4)).toEqual([-1, 0, 0, -1])
+    expect(back.y).toBeLessThan(front.y)
+    // il fronte ha l'abbondanza sotto e ai lati, non sulla piega
+    const ys = front.clip!.map((p) => p[1])
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(40 + 3)
+    const fold = page.folds![0]
+    expect(fold.y1).toBeCloseTo(fold.y2)
+    expect(fold.x2 - fold.x1).toBeCloseTo(55)
+  })
+
   it('fogli di prova: un PDF in più con tutte le carte rimpicciolite', () => {
     const cards = Array.from({ length: 3 }, (_, i) => card(i + 1))
     const plan = planPdf(

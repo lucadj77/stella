@@ -688,6 +688,11 @@ export interface Grid {
   bleed: number
   /** Carte ruotate di 90°: la cella ha larghezza e altezza scambiate */
   rotated: boolean
+  /**
+   * Nei fogli da piegare, dove sta il retro rispetto al fronte, prima dell'eventuale rotazione:
+   * a destra (piega sul lato destro della carta) o sopra (piega sul lato in alto)
+   */
+  fold?: 'right' | 'top'
 }
 
 /**
@@ -698,14 +703,39 @@ export function pdfGrid(
   o: PdfOptions,
   card: { width: number; height: number; bleed: number }
 ): Grid {
-  // nella piegatura la cella è la coppia fronte e retro, che non si ruota
-  const upright = gridFor(o, o.fold ? { ...card, width: 2 * card.width } : card, false)
-  if (!o.autoRotate || o.layout === 'fixed' || o.fold) return upright
+  if (o.fold) return foldGrid(o, card)
+  const upright = gridFor(o, card, false)
+  if (!o.autoRotate || o.layout === 'fixed') return upright
   const turned = gridFor(o, card, true)
   // si ruota quando la carta dritta non entra e ruotata sì, o quando ruotata ne entrano di più
   if (gridOverflows(upright) && !gridOverflows(turned)) return turned
   if (gridOverflows(turned)) return upright
   return turned.cols * turned.rows > upright.cols * upright.rows ? turned : upright
+}
+
+/**
+ * Nella piegatura la cella è la coppia fronte e retro: il retro a destra (piega sul lato destro)
+ * o sopra (piega in alto). Con la rotazione automatica si prova anche la coppia girata di 90° e
+ * si tiene la disposizione in cui entrano più coppie; a parità resta quella di sempre, retro a
+ * destra e carte dritte
+ */
+function foldGrid(o: PdfOptions, card: { width: number; height: number; bleed: number }): Grid {
+  const right = { ...card, width: 2 * card.width }
+  const top = { ...card, height: 2 * card.height }
+  const upright: Grid = { ...gridFor(o, right, false), fold: 'right' }
+  if (!o.autoRotate || o.layout === 'fixed') return upright
+  const options: Grid[] = [
+    upright,
+    { ...gridFor(o, top, false), fold: 'top' },
+    { ...gridFor(o, right, true), fold: 'right' },
+    { ...gridFor(o, top, true), fold: 'top' }
+  ]
+  let best = upright
+  for (const g of options.slice(1)) {
+    if (gridOverflows(g)) continue
+    if (gridOverflows(best) || g.cols * g.rows > best.cols * best.rows) best = g
+  }
+  return best
 }
 
 function gridFor(

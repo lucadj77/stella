@@ -266,6 +266,8 @@ function sameGrid(a: Grid, b: Grid): boolean {
   return (
     a.cols === b.cols &&
     a.rows === b.rows &&
+    a.fold === b.fold &&
+    (!a.fold || a.rotated === b.rotated) &&
     eq(a.cellW, b.cellW) &&
     eq(a.cellH, b.cellH) &&
     eq(a.bleed, b.bleed)
@@ -369,8 +371,10 @@ export function shelfPages(
 // ——— Piegatura ———
 
 /**
- * Fogli da piegare: ogni carta occupa una cella larga il doppio, con il fronte a sinistra e il
- * retro a destra, dritti. Piegando lungo la linea tratteggiata il retro finisce dietro il fronte.
+ * Fogli da piegare: ogni carta occupa una cella doppia con il fronte e il retro. Di solito il
+ * retro sta a destra del fronte, dritto, e si piega lungo la linea tratteggiata verticale. Quando
+ * così ne entrano di più (rotazione automatica) il retro sta sopra il fronte, capovolto, e la
+ * piega è sul lato in alto della carta; la coppia può anche essere girata di 90° sulla pagina.
  * Con l'abbondanza la coppia ha l'abbondanza solo all'esterno.
  */
 function foldPages(o: PdfOptions, set: ExportSet, grid: Grid): { side: Side; page: ScenePage }[] {
@@ -381,47 +385,118 @@ function foldPages(o: PdfOptions, set: ExportSet, grid: Grid): { side: Side; pag
     expandCopies(set.cards, o.copies)
   )
   const mode = o.bleed ? ('bleed' as const) : ('cut' as const)
-  const b = grid.bleed
-  return plans.map((plan) => ({
-    side: 'front' as const,
-    page: {
-      width: page.width,
-      height: page.height,
-      items: plan.cards.flatMap((c) => {
-        const t = c.instance.card.template
-        return [
-          { x: c.x, y: c.y, template: t, side: 'front' as const, mode, crop: { l: 0, r: b } },
-          {
-            x: c.x + t.width,
-            y: c.y,
-            template: t,
-            side: 'back' as const,
-            mode,
-            crop: { l: b, r: 0 }
-          }
-        ]
-      }),
-      lines: [...cropMarks(o, grid, plan.cards), ...foldMarks(o, grid, plan.cards)],
-      // la piega per tutta l'altezza della coppia, tra il fronte e il retro
-      folds: plan.cards.map((c) => {
-        const t = c.instance.card.template
-        const x = c.x + b + t.width
-        return { x1: x, y1: c.y + b, x2: x, y2: c.y + b + t.height, dash: true }
-      })
+  return plans.map((plan) => {
+    const pairs = plan.cards.map((c) => foldPair(grid, c, mode, o.markLength))
+    return {
+      side: 'front' as const,
+      page: {
+        width: page.width,
+        height: page.height,
+        items: pairs.flatMap((p) => p.items),
+        lines: [...cropMarks(o, grid, plan.cards), ...pairs.flatMap((p) => p.marks)],
+        // la piega per tutto il lato della coppia, tra il fronte e il retro
+        folds: pairs.map((p) => p.fold)
+      }
     }
-  }))
+  })
 }
 
-/** Trattini della piegatura nei margini, sopra e sotto ogni coppia */
-function foldMarks(o: PdfOptions, g: Grid, cards: PlacedCard[]): SceneLine[] {
-  const len = Math.max(2, o.markLength)
-  return cards.flatMap((c) => {
-    const x = c.x + g.cellW / 2
-    return [
-      { x1: x, y1: c.y - len, x2: x, y2: c.y, dash: true },
-      { x1: x, y1: c.y + g.cellH, x2: x, y2: c.y + g.cellH + len, dash: true }
-    ]
+type Affine = [number, number, number, number, number, number]
+
+/** a dopo b: prima si applica b, poi a */
+function compose(a: Affine, b: Affine): Affine {
+  return [
+    a[0] * b[0] + a[2] * b[1],
+    a[1] * b[0] + a[3] * b[1],
+    a[0] * b[2] + a[2] * b[3],
+    a[1] * b[2] + a[3] * b[3],
+    a[0] * b[4] + a[2] * b[5] + a[4],
+    a[1] * b[4] + a[3] * b[5] + a[5]
+  ]
+}
+
+const applyAffine = (m: Affine, x: number, y: number): [number, number] => [
+  m[0] * x + m[2] * y + m[4],
+  m[1] * x + m[3] * y + m[5]
+]
+
+/**
+ * Una coppia da piegare nella sua cella: i due lati, la piega e i trattini della piega nei
+ * margini. Le misure si calcolano nella coppia dritta (fronte in basso o a sinistra), poi si
+ * portano sulla pagina, girate di 90° in senso orario se la griglia è ruotata.
+ */
+function foldPair(
+  g: Grid,
+  c: PlacedCard,
+  mode: CardMode,
+  markLength: number
+): { items: SceneItem[]; fold: SceneLine; marks: SceneLine[] } {
+  const t = c.instance.card.template
+  const b = g.bleed
+  const W = t.width
+  const H = t.height
+  const top = g.fold === 'top'
+  const len = Math.max(2, markLength)
+  const dash = (x1: number, y1: number, x2: number, y2: number): SceneLine => ({
+    x1,
+    y1,
+    x2,
+    y2,
+    dash: true
   })
+  if (!top && !g.rotated) {
+    // retro a destra, dritto: com'è sempre stato
+    const x = c.x + b + W
+    return {
+      items: [
+        { x: c.x, y: c.y, template: t, side: 'front', mode, crop: { l: 0, r: b } },
+        { x: c.x + W, y: c.y, template: t, side: 'back', mode, crop: { l: b, r: 0 } }
+      ],
+      fold: dash(x, c.y + b, x, c.y + b + H),
+      marks: [dash(x, c.y - len, x, c.y), dash(x, c.y + g.cellH, x, c.y + g.cellH + len)]
+    }
+  }
+  // la coppia dritta: larga PW e alta PH
+  const PW = top ? W + 2 * b : 2 * W + 2 * b
+  const PH = top ? 2 * H + 2 * b : H + 2 * b
+  const toPage: Affine = g.rotated ? [0, 1, -1, 0, c.x + PH, c.y] : [1, 0, 0, 1, c.x, c.y]
+  const pt = (x: number, y: number): [number, number] => applyAffine(toPage, x, y)
+  const line = (x1: number, y1: number, x2: number, y2: number): SceneLine => {
+    const [a1, b1] = pt(x1, y1)
+    const [a2, b2] = pt(x2, y2)
+    return dash(a1, b1, a2, b2)
+  }
+  const side = (s: Side, m: Affine, l: number, tp: number, r: number, bt: number): SceneItem => {
+    const clip = [pt(l, tp), pt(r, tp), pt(r, bt), pt(l, bt)]
+    return {
+      x: Math.min(...clip.map((p) => p[0])),
+      y: Math.min(...clip.map((p) => p[1])),
+      template: t,
+      side: s,
+      mode,
+      matrix: compose(toPage, m),
+      clip
+    }
+  }
+  if (top) {
+    // il retro sopra, capovolto: piegato in alto e girata la carta sul lato verticale, è dritto
+    return {
+      items: [
+        side('front', [1, 0, 0, 1, b, b + H], 0, b + H, PW, PH),
+        side('back', [-1, 0, 0, -1, b + W, b + H], 0, 0, PW, b + H)
+      ],
+      fold: line(b, b + H, b + W, b + H),
+      marks: [line(-len, b + H, 0, b + H), line(PW, b + H, PW + len, b + H)]
+    }
+  }
+  return {
+    items: [
+      side('front', [1, 0, 0, 1, b, b], 0, 0, b + W, PH),
+      side('back', [1, 0, 0, 1, b + W, b], b + W, 0, PW, PH)
+    ],
+    fold: line(b + W, b, b + W, b + H),
+    marks: [line(b + W, -len, b + W, 0), line(b + W, PH, b + W, PH + len)]
+  }
 }
 
 // ——— Sviluppi dei dadi ———

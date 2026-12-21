@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.1-beta.8
+
+### English
+
+#### PDF export
+
+- **The fold moves where more cards fit.** In sheets to fold (**Front and back side by side, to fold**) the back was always to the right of the front. With **Rotate the components** on, Stella now also tries the back above the front, upside down, with the fold on the top edge, and the pairs turned by 90°, and keeps the arrangement that fits the most pairs per page; when they tie, nothing changes. On A4 portrait with bleed, poker cards go from 2 to 4 per page. The layout hint says "fold at the top" when it applies. Rotation is no longer turned off with folding. The same choice applies to the cutting plotter export.
+
+### Italiano
+
+#### Esportazione PDF
+
+- **La piega si sposta dove entrano più carte.** Nei fogli da piegare (**Fronte e retro affiancati, da piegare**) il retro stava sempre a destra del fronte. Con **Ruota i componenti** attivo, Stella prova anche il retro sopra il fronte, capovolto, con la piega sul lato in alto, e le coppie girate di 90°, e tiene la disposizione in cui entrano più coppie per pagina; a parità non cambia nulla. Su A4 verticale con l'abbondanza le carte poker passano da 2 a 4 per pagina. Il suggerimento della disposizione dice «piega in alto» quando serve. La rotazione non si spegne più con la piegatura. La stessa scelta vale per l'esportazione per plotter da taglio.
+
 ## 1.19.1-beta.7
 
 ### English

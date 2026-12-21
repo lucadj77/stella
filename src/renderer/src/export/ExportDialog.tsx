@@ -591,7 +591,7 @@ function ExportDialogFull({
             cols: g.cols,
             rows: g.rows,
             n: g.cols * g.rows
-          })
+          }) + (g.fold === 'top' ? t('export.perPageFoldTop') : '')
   }
   const foldReason = t('export.notWithFold')
   const bleedChoice = (
@@ -734,7 +734,7 @@ function ExportDialogFull({
         title={t('export.layoutSection')}
         summary={[
           pdf.fold ? t('export.foldShort') : perPage,
-          pdf.layout === 'auto' && !pdf.fold && pdf.autoRotate ? t('export.rotateShort') : '',
+          pdf.layout === 'auto' && pdf.autoRotate ? t('export.rotateShort') : '',
           pdf.layout === 'auto' && !pdf.fold && pdf.poster ? t('export.posterShort') : '',
           t('export.marginsShort', { v: len(pdf.margin) })
         ]
@@ -778,8 +778,8 @@ function ExportDialogFull({
         </Row>
         <Row
           label={t('export.rotate')}
-          disabled={pdf.fold || pdf.layout === 'fixed'}
-          reason={pdf.fold ? foldReason : t('export.onlyAutoLayout')}
+          disabled={pdf.layout === 'fixed'}
+          reason={t('export.onlyAutoLayout')}
         >
           {check(pdf.autoRotate, (autoRotate) => patch({ autoRotate }), 'export.autoRotate')}
         </Row>
