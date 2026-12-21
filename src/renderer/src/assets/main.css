@@ -12422,11 +12422,12 @@ button.wide {
 }
 
 /* avviso del tavolo (automazioni, blocchi, pulsanti): grande, al centro dello schermo */
+/* in alto al centro, sotto le barre: al centro copriva troppo tavolo */
 .table-toast {
   position: fixed;
   left: 50%;
-  top: 45%;
-  transform: translate(-50%, -50%);
+  top: 64px;
+  transform: translateX(-50%);
   z-index: 2000;
   max-width: min(640px, 80vw);
   padding: 18px 26px;
@@ -12448,7 +12449,7 @@ button.wide {
 @keyframes table-toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -46%);
+    transform: translate(-50%, -8px);
   }
 }
 
