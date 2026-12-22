@@ -402,7 +402,7 @@ export default function Sidebar({
           })}
         </ul>
       </SidebarSection>
-      {visible?.includes('styles') && (
+      {(!visible || visible.includes('styles')) && (
         <>
           <h3 className="sidebar-shared" title={t('sidebar.sharedHint')}>
             {t('sidebar.shared')}
