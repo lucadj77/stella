@@ -172,6 +172,7 @@ import {
   type ExportJob,
   type ExportProfiles
 } from '../shared/export'
+import { lastFolder, rememberFolder } from './lastFolder'
 
 /** Progetto aperto nell'app, per il blocco mentre lavora un'IA */
 let stateFolder: string | null = null
@@ -939,10 +940,12 @@ function registerIpc(): void {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))
     const result = await dialog.showOpenDialog({
+      defaultPath: await lastFolder('images'),
       properties: ['openFile', 'multiSelections'],
       filters: [{ name: 'Images', extensions: IMAGE_EXTENSIONS.map((e) => e.slice(1)) }]
     })
     if (result.canceled || !result.filePaths.length) return null
+    await rememberFolder('images', result.filePaths[0])
     await copyImages(folder, result.filePaths, to)
     return assetsUpdate(folder)
   })

@@ -15,6 +15,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Fixed
 
 - **The eye now hides layers with a "Visible if" condition.** Closing the eye in the Layers panel hides the layer in the editor and on the cards even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card.
+- **Add images starts from the last folder you used.** The window that copies images into the project now opens in the folder of the last images you added, even after restarting Stella, instead of Downloads.
 
 ### Italiano
 
@@ -25,6 +26,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Correzioni
 
 - **L'occhio ora nasconde i livelli con la condizione "Visibile se".** Chiudendo l'occhio nel pannello Livelli il livello sparisce nell'editor e sulle carte anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta.
+- **Aggiungi immagini riparte dall'ultima cartella usata.** La finestra che copia le immagini nel progetto si apre nella cartella delle ultime immagini aggiunte, anche dopo aver riavviato Stella, invece che su Download.
 
 ## 1.19.2-beta.1
 
