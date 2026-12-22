@@ -4196,6 +4196,8 @@ export const es: Record<MessageKey, string> = {
   'fx.resultError': 'Error: {error}',
   'fx.result': 'Resultado en {card}: {value}',
   'fx.resultDefaults': 'Resultado con los valores de la plantilla: {value}',
+  'fx.baseValueNote':
+    'Con la celda vacía, {field} vale igualmente «{value}», el valor base de la capa {field}: para esta condición no está vacío. Para dejarlo vacío, borra el valor base de la capa.',
   'fx.cells': 'Primeras celdas',
   'fx.apply': 'Usar fórmula',
   'fx.choose': 'Elegir…',

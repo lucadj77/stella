@@ -4177,6 +4177,8 @@ export const it: Record<MessageKey, string> = {
   'fx.resultError': 'Errore: {error}',
   'fx.result': 'Risultato per {card}: {value}',
   'fx.resultDefaults': 'Risultato con i valori del template: {value}',
+  'fx.baseValueNote':
+    'Con la cella vuota {field} vale comunque «{value}», il valore di base del livello {field}: per questa condizione non è vuoto. Per lasciarlo vuoto, cancella il valore di base del livello.',
   'fx.cells': 'Prime caselle',
   'fx.apply': 'Usa la formula',
   'fx.choose': 'Scegli…',

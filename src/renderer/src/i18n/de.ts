@@ -4242,6 +4242,8 @@ export const de: Record<MessageKey, string> = {
   'fx.resultError': 'Fehler: {error}',
   'fx.result': 'Ergebnis bei {card}: {value}',
   'fx.resultDefaults': 'Ergebnis mit den Werten der Vorlage: {value}',
+  'fx.baseValueNote':
+    'Bei leerer Zelle gilt für {field} trotzdem „{value}“, der Grundwert der Ebene {field}: Für diese Bedingung ist es nicht leer. Damit es leer bleibt, lösche den Grundwert der Ebene.',
   'fx.cells': 'Erste Zellen',
   'fx.apply': 'Formel verwenden',
   'fx.choose': 'Auswählen…',

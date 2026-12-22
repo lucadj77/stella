@@ -18249,3 +18249,10 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   align-content: flex-start;
   padding-right: 6px;
 }
+
+/* condizione su un campo che con la cella vuota vale il valore di base del livello */
+.fx-base-note {
+  background: var(--warning-bg);
+  border-radius: 6px;
+  padding: 6px 8px;
+}

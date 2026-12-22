@@ -78,6 +78,11 @@ interface Props {
   /** La formula deve dare vero o falso, come il filtro del generatore */
   condition?: boolean
   /**
+   * Campi che con la cella vuota valgono il valore di base del livello con lo stesso nome: una
+   * condizione che li prova vuoti li trova pieni, e la finestra lo dice
+   */
+  baseValues?: Record<string, string>
+  /**
    * Il livello è una griglia: le variazioni casella per casella non si fanno qui ma sul
    * contenuto delle caselle, che questo crea (e chiude la finestra)
    */
@@ -150,6 +155,7 @@ export default function FormulaDialog({
   sampleLabel,
   cells,
   condition,
+  baseValues,
   onVaryCells,
   startScreen = false,
   onApply,
@@ -386,18 +392,32 @@ export default function FormulaDialog({
       : expect === 'bool' && /^(true|false)$/i.test(v)
         ? t(/^true$/i.test(v) ? 'fx.yes' : 'fx.no')
         : v
+  // i campi della condizione che con la cella vuota hanno comunque un valore
+  const withBase =
+    condition && baseValues
+      ? [...new Set([...text.matchAll(/\{([^{}:]+)\}/g)].map((m) => m[1].trim()))].filter((f) =>
+          baseValues[f]?.trim()
+        )
+      : []
   const resultLine = (
-    <p className={`small ${textError || result?.error ? 'fx-error' : 'muted'}`}>
-      {textError
-        ? t('fx.syntaxError', { error: textError })
-        : incomplete
-          ? t('fx.incomplete')
-          : result?.error
-            ? t('fx.resultError', { error: result.error })
-            : sampleLabel
-              ? t('fx.result', { value: shown(result?.value), card: sampleLabel })
-              : t('fx.resultDefaults', { value: shown(result?.value) })}
-    </p>
+    <>
+      <p className={`small ${textError || result?.error ? 'fx-error' : 'muted'}`}>
+        {textError
+          ? t('fx.syntaxError', { error: textError })
+          : incomplete
+            ? t('fx.incomplete')
+            : result?.error
+              ? t('fx.resultError', { error: result.error })
+              : sampleLabel
+                ? t('fx.result', { value: shown(result?.value), card: sampleLabel })
+                : t('fx.resultDefaults', { value: shown(result?.value) })}
+      </p>
+      {withBase.map((f) => (
+        <p key={f} className="small fx-base-note">
+          {t('fx.baseValueNote', { field: f, value: baseValues![f] })}
+        </p>
+      ))}
+    </>
   )
   const stripView = strip && (
     <div className="fx-strip" aria-label={t('fx.cells')}>
