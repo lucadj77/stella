@@ -3549,7 +3549,7 @@ export const es: Record<MessageKey, string> = {
   'legibility.contrastItem': '{ratio}, mínimo {min}',
   'legibility.pairs': 'Colores parecidos',
   'legibility.pairsHint':
-    'Colores de la misma capa, distintos de una carta a otra, que las personas con deficiencia de visión del color confunden. Pruébalos con la Vista previa para daltonismo del menú Herramientas.',
+    'Colores de la misma capa, distintos de una carta a otra, que las personas con deficiencia de visión del color confunden. Pruébalos con la Vista previa para daltonismo, en Más ▾ › Controles encima de las cartas del set.',
   'legibility.onlySignal': 'El color como única señal',
   'legibility.onlySignalHint':
     'Los componentes se diferencian por el color de estas capas, y ningún texto o imagen dice lo mismo: añade un símbolo, una palabra o un patrón.',

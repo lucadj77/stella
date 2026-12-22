@@ -3534,7 +3534,7 @@ export const it: Record<MessageKey, string> = {
   'legibility.contrastItem': '{ratio}, almeno {min}',
   'legibility.pairs': 'Colori che si confondono',
   'legibility.pairsHint':
-    'Colori dello stesso livello, diversi da carta a carta, che chi vede i colori in modo diverso confonde. Provali con Anteprima daltonismo nel menu Strumenti.',
+    'Colori dello stesso livello, diversi da carta a carta, che chi vede i colori in modo diverso confonde. Provali con Anteprima daltonismo, in Altro ▾ › Controlli sopra le carte del set.',
   'legibility.onlySignal': 'Il colore come unico segnale',
   'legibility.onlySignalHint':
     'I componenti si distinguono per il colore di questi livelli, e nessun testo o immagine dice la stessa cosa: aggiungi un simbolo, una parola o un motivo.',

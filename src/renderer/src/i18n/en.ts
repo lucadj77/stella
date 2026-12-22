@@ -3484,7 +3484,7 @@ export const en = {
   'legibility.contrastItem': '{ratio}, at least {min}',
   'legibility.pairs': 'Colors that look alike',
   'legibility.pairsHint':
-    'Colors of the same layer, different from card to card, that people with a color vision deficiency confuse. Try them with Color blindness preview in the Tools menu.',
+    'Colors of the same layer, different from card to card, that people with a color vision deficiency confuse. Try them with Color blindness preview, in More ▾ › Checks above the cards of the set.',
   'legibility.onlySignal': 'Color as the only signal',
   'legibility.onlySignalHint':
     'The components differ by the color of these layers, and no text or image tells the same thing: add a symbol, a word or a pattern.',

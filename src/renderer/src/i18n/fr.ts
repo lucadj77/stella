@@ -3591,7 +3591,7 @@ export const fr: Record<MessageKey, string> = {
   'legibility.contrastItem': '{ratio}, au moins {min}',
   'legibility.pairs': 'Couleurs qui se ressemblent',
   'legibility.pairsHint':
-    "Couleurs d'un même calque, différentes d'une carte à l'autre, que les personnes daltoniennes confondent. Essayez-les avec Aperçu daltonisme dans le menu Outils.",
+    "Couleurs d'un même calque, différentes d'une carte à l'autre, que les personnes daltoniennes confondent. Essayez-les avec Aperçu daltonisme, dans Plus ▾ › Contrôles au-dessus des cartes du set.",
   'legibility.onlySignal': 'Couleur comme seul signal',
   'legibility.onlySignalHint':
     'Les composants se distinguent par la couleur de ces calques, et aucun texte ni image ne dit la même chose : ajoutez un symbole, un mot ou un motif.',

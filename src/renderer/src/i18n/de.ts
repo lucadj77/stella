@@ -3592,7 +3592,7 @@ export const de: Record<MessageKey, string> = {
   'legibility.contrastItem': '{ratio}, mindestens {min}',
   'legibility.pairs': 'Ähnlich aussehende Farben',
   'legibility.pairsHint':
-    'Farben derselben Ebene, die sich von Karte zu Karte unterscheiden und die Menschen mit Farbfehlsichtigkeit verwechseln. Probiere sie mit der Vorschau für Farbfehlsichtigkeit im Menü Werkzeuge aus.',
+    'Farben derselben Ebene, die sich von Karte zu Karte unterscheiden und die Menschen mit Farbfehlsichtigkeit verwechseln. Probiere sie mit der Vorschau für Farbfehlsichtigkeit aus, unter Mehr ▾ › Prüfungen über den Karten des Sets.',
   'legibility.onlySignal': 'Farbe als einziges Signal',
   'legibility.onlySignalHint':
     'Die Komponenten unterscheiden sich durch die Farbe dieser Ebenen, und kein Text und kein Bild sagt dasselbe: Füge ein Symbol, ein Wort oder ein Muster hinzu.',
