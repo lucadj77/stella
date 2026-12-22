@@ -12627,6 +12627,52 @@ button.wide {
 .table-prefs.table-scores {
   max-height: 82vh;
 }
+/* il tasto Preferenze del tavolo: colorato perché si trovi subito */
+.table-bar button.table-prefs-btn {
+  background: #2f6fde;
+  border-color: #2459b8;
+  color: #fff;
+  font-weight: 600;
+}
+.table-bar button.table-prefs-btn:hover {
+  background: #4a83e6;
+}
+.table-bar button.table-prefs-btn.active {
+  background: #2459b8;
+  box-shadow: 0 0 0 3px rgba(47, 111, 222, 0.35);
+}
+/* la vista in piccolo: una sezione, due una sopra l'altra, due affiancate */
+.table-split-mini {
+  position: relative;
+  width: 34px;
+  height: 22px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+}
+.on > .table-split-mini {
+  border-color: var(--accent);
+}
+.table-split-mini.is-rows::after,
+.table-split-mini.is-cols::after {
+  content: '';
+  position: absolute;
+  background: var(--muted);
+}
+.on > .table-split-mini::after {
+  background: var(--accent);
+}
+.table-split-mini.is-rows::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+.table-split-mini.is-cols::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
 /* la mano in piccolo: il tavolo e la striscia della mano sotto o a lato */
 .table-hand-mini {
   position: relative;

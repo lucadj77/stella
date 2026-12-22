@@ -37,6 +37,9 @@ export default function TablePrefs(props: {
   /** Dimensione minima delle etichette sullo schermo, px (0 = nessuna) */
   labelMin: number
   onLabelMin(px: number): void
+  /** La vista divisa (null se il tavolo non c'è ancora) */
+  split: 'single' | 'rows' | 'cols' | null
+  onSplit(v: 'single' | 'rows' | 'cols'): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -161,6 +164,25 @@ export default function TablePrefs(props: {
         </div>
         <span className="table-prefs-label">{t('table.prefs.labelsHint')}</span>
       </div>
+      {props.split && (
+        <div className="table-prefs-group">
+          <h4>{t('table.split')}</h4>
+          <div className="table-prefs-choices" role="group" aria-label={t('table.split')}>
+            {(['single', 'rows', 'cols'] as const).map((v) => (
+              <button
+                key={v}
+                className={`table-prefs-tile table-prefs-wide${props.split === v ? ' on' : ''}`}
+                aria-pressed={props.split === v}
+                title={t('table.splitHint')}
+                onClick={() => props.onSplit(v)}
+              >
+                <span className={`table-split-mini is-${v}`} aria-hidden />
+                {t(`table.split${v === 'single' ? 'Single' : v === 'rows' ? 'Rows' : 'Cols'}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {hand && (
         <div className="table-prefs-group">
           <h4>{t('table.prefs.hand')}</h4>

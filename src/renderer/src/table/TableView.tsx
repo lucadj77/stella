@@ -7771,7 +7771,7 @@ export default function TableView({
             )}
             {!editing && (
               <button
-                className={`table-iconable${prefsOpen ? ' active' : ''}`}
+                className={`table-iconable table-prefs-btn${prefsOpen ? ' active' : ''}`}
                 aria-pressed={prefsOpen}
                 aria-label={t('table.prefs.title')}
                 title={t('table.prefs.hint')}
@@ -8216,6 +8216,8 @@ export default function TableView({
               onHandMulti={setHandMulti}
               labelMin={labelMin}
               onLabelMin={setLabelMin}
+              split={source ? split : null}
+              onSplit={setSplit}
               onClose={() => setPrefsOpen(false)}
             />
           )}
