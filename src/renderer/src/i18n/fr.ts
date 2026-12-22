@@ -3054,7 +3054,7 @@ export const fr: Record<MessageKey, string> = {
   'app.help': 'Aide',
   'tip.help': 'Balisage du texte, variables système, formules et raccourcis clavier (F1)',
   'help.title': 'Aide',
-  'help.guide': "Ouvrir le guide complet de l'utilisateur (en ligne)",
+  'help.guide': 'Lire le guide complet',
   'help.support':
     "Stella Game Center est une application gratuite. Si elle vous est utile, vous pouvez m'offrir un café (PayPal)",
   'help.site': 'Site web : stella.lucadj.eu',
@@ -3118,7 +3118,7 @@ export const fr: Record<MessageKey, string> = {
   'help.search.loading': 'Chargement du guide…',
   'help.search.none': 'Rien dans le guide pour « {q} ». Essayez un autre mot, ou moins de mots.',
   'help.search.failed': 'Impossible de charger le guide.',
-  'help.search.open': 'Ouvrir dans le guide',
+  'help.search.open': 'Lire dans le guide',
   'help.search.image': 'avec une image',
   'help.search.images': 'avec {n} images',
   'help.search.imageOpen': "Ouvrir l'image en taille réelle",
@@ -6845,6 +6845,19 @@ export const fr: Record<MessageKey, string> = {
   'search.syn.backup': 'copie sauvegarde sécurité restaurer',
   'search.syn.help': 'manuel guide balisage raccourcis formules aide',
   'help.part.back': '‹ Toute l’aide',
+  'help.read.contents': 'Sommaire',
+  'help.read.prev': '‹ Précédente',
+  'help.read.next': 'Suivante ›',
+  'help.read.online': 'Ouvrir en ligne',
+  'help.read.loading': 'Chargement du guide…',
+  'help.read.window': 'Ouvrir dans une fenêtre séparée',
+  'help.read.windowTip':
+    'Le guide dans sa propre fenêtre : on peut l’agrandir, la déplacer et la garder à côté de Stella',
+  'help.read.offline':
+    'Pas de connexion internet : les images du guide ne peuvent pas être téléchargées. Le texte se lit quand même.',
+  'help.read.imagesFailed':
+    'Certaines images du guide n’ont pas pu être téléchargées : vérifiez la connexion internet. Le texte se lit quand même.',
+  'guide.window.title': 'Guide de Stella',
   'drawer.open': 'Liste de cette zone',
   'topbar.more': 'Plus',
   'search.why.noExport': 'Disponible après une première exportation',

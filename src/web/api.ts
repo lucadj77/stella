@@ -175,6 +175,15 @@ export const webApi: Api = {
   mobileApp: isNativeApp(),
   sync: syncAvailable() ? createSyncApi(() => folder) : undefined,
   assetUrl,
+  // nel browser la guida si apre in un'altra finestra della stessa pagina
+  openGuideWindow: isNativeApp()
+    ? undefined
+    : (anchor) =>
+        void window.open(
+          `${location.pathname}#guide${anchor ? '=' + encodeURIComponent(anchor) : ''}`,
+          'stella-guide',
+          'popup,width=1000,height=860'
+        ),
   chooseProjectFolder: () => pickFolder('stella-project'),
   // nel browser le cartelle del progetto si gestiscono dal sistema: il menu non ha la voce
   relocateProject: async () => null,
