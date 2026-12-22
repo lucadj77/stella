@@ -3108,7 +3108,7 @@ button.danger:hover:not(:disabled) {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.dialog:has(> .asset-picker) {
+.dialog:has(> .dialog-body > .asset-picker) {
   max-width: min(760px, 92vw);
   width: 760px;
 }
@@ -3240,8 +3240,8 @@ button.danger:hover:not(:disabled) {
 }
 
 /* importazione di icone e font */
-.dialog:has(> .icon-browser),
-.dialog:has(> .font-picker) {
+.dialog:has(> .dialog-body > .icon-browser),
+.dialog:has(> .dialog-body > .font-picker) {
   max-width: min(980px, 94vw);
   width: 980px;
 }
@@ -3574,7 +3574,7 @@ div.font-row {
   grid-column: 1 / -1;
 }
 
-.dialog:has(> .credits-dialog) {
+.dialog:has(> .dialog-body > .credits-dialog) {
   max-width: min(640px, 92vw);
   width: 640px;
 }
@@ -4438,7 +4438,7 @@ button.big {
   text-align: left;
 }
 
-.dialog:has(> .generate-dialog) {
+.dialog:has(> .dialog-body > .generate-dialog) {
   max-width: none;
 }
 
@@ -4502,7 +4502,7 @@ button.big {
   font-size: 12px;
   word-break: break-all;
 }
-.dialog:has(> .backup-dialog) {
+.dialog:has(> .dialog-body > .backup-dialog) {
   max-width: none;
 }
 .backup-intro {
@@ -5319,7 +5319,7 @@ select.from-template {
 }
 
 /* ritaglio delle immagini */
-.dialog:has(> .crop-dialog) {
+.dialog:has(> .dialog-body > .crop-dialog) {
   max-width: min(1060px, 96vw);
 }
 
@@ -8469,7 +8469,7 @@ button.more-button {
   color: #55555a;
 }
 
-.dialog:has(> .table-dialog) {
+.dialog:has(> .dialog-body > .table-dialog) {
   max-width: min(980px, 94vw);
   width: auto;
   max-height: calc(100vh - 32px);
@@ -8477,7 +8477,7 @@ button.more-button {
 }
 
 /* assistente formule */
-.dialog:has(> .formula-dialog) {
+.dialog:has(> .dialog-body > .formula-dialog) {
   max-width: min(1040px, calc(100vw - 40px));
   width: min(1040px, calc(100vw - 40px));
 }
@@ -9222,7 +9222,7 @@ button.wide {
   margin: 2px 0 4px;
 }
 
-.dialog:has(> .cell-picker) {
+.dialog:has(> .dialog-body > .cell-picker) {
   max-width: min(800px, 92vw);
 }
 
@@ -10113,7 +10113,7 @@ button.wide {
 }
 
 /* Immagini del progetto */
-.dialog:has(> .images-dialog) {
+.dialog:has(> .dialog-body > .images-dialog) {
   max-width: min(1060px, 96vw);
   width: 1060px;
 }
@@ -10304,7 +10304,7 @@ button.wide {
 }
 
 /* Pacchetti di template e set */
-.dialog:has(> .package-dialog) {
+.dialog:has(> .dialog-body > .package-dialog) {
   max-width: min(720px, 94vw);
   width: 720px;
 }
@@ -10381,7 +10381,7 @@ button.wide {
 }
 
 /* Gestisci il progetto */
-.dialog:has(> .manage-dialog) {
+.dialog:has(> .dialog-body > .manage-dialog) {
   max-width: min(1180px, 96vw);
   width: 1180px;
 }
@@ -10611,7 +10611,7 @@ button.wide {
   text-decoration: underline;
 }
 
-.dialog:has(> .manage-dialog) {
+.dialog:has(> .dialog-body > .manage-dialog) {
   /* in alto, così passando da una scheda all'altra non si sposta */
   align-self: start;
   margin-top: 3vh;
@@ -10929,7 +10929,7 @@ button.wide {
 }
 
 /* la finestra delle varianti */
-.dialog:has(> .variants-dialog) {
+.dialog:has(> .dialog-body > .variants-dialog) {
   max-width: min(1100px, 94vw);
 }
 
@@ -17738,7 +17738,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   padding: 1px 6px;
   border-radius: 4px;
 }
-.dialog:has(> .sync-dialog) {
+.dialog:has(> .dialog-body > .sync-dialog) {
   width: 600px;
   max-width: 100%;
   box-sizing: border-box;
