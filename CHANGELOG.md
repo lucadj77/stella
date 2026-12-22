@@ -12,11 +12,19 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **A manual for writing tables by hand.** [Programming the game table](docs/guide/table-commands.md) teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic.
 
+#### Fixed
+
+- **The eye now hides layers with a "Visible if" condition.** Closing the eye in the Layers panel hides the layer in the editor and on the cards even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card.
+
 ### Italiano
 
 #### Novità
 
 - **Un manuale per scrivere i tavoli a mano.** [Programmare il tavolo di gioco](docs/guida/tavolo-comandi.md) insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento.
+
+#### Correzioni
+
+- **L'occhio ora nasconde i livelli con la condizione "Visibile se".** Chiudendo l'occhio nel pannello Livelli il livello sparisce nell'editor e sulle carte anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta.
 
 ## 1.19.2-beta.1
 
