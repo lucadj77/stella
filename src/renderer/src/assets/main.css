@@ -12605,11 +12605,12 @@ button.wide {
 /* la trasparenza: righe sotto lo sfondo del messaggio */
 .table-prefs-stripes {
   display: block;
-  width: 32px;
-  height: 18px;
+  width: 36px;
+  height: 20px;
   border-radius: 3px;
   border: 1px solid var(--border);
-  background: repeating-linear-gradient(45deg, var(--text) 0 3px, transparent 3px 6px);
+  /* sotto, i colori del tavolo: più lo sfondo è trasparente, più si vedono */
+  background: repeating-linear-gradient(45deg, #2f6b4f 0 4px, #e0a030 4px 8px);
   overflow: hidden;
 }
 .table-prefs-swatch {
