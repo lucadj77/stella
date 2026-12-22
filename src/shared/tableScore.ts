@@ -244,14 +244,15 @@ function rangeEnd(
   s: TableState,
   world: ScoreWorld,
   seat: number,
-  errors: string[]
+  errors: string[],
+  fields: Record<string, string> = {}
 ): number | null {
   const text = src.replace(/@([\p{L}\p{N}_-]+)/gu, (all, name: string) => {
     const v = pieceValue(s, world, name, seat)
     if (v === null) errors.push(all)
     return String(v ?? 0)
   })
-  const r = evaluateFormula(`=${text}`, {})
+  const r = evaluateFormula(`=${text}`, fields)
   const n = Number(r.value)
   if (r.error || !Number.isFinite(n) || !text.trim()) {
     errors.push(src.trim() || '..')
@@ -268,10 +269,11 @@ function rangePieces(
   from: string,
   to: string,
   seat: number,
-  errors: string[]
+  errors: string[],
+  fields?: Record<string, string>
 ): TablePiece[] | null {
-  const a = rangeEnd(from, s, world, seat, errors)
-  const b = rangeEnd(to, s, world, seat, errors)
+  const a = rangeEnd(from, s, world, seat, errors, fields)
+  const b = rangeEnd(to, s, world, seat, errors, fields)
   if (a === null || b === null) return null
   const out: TablePiece[] = []
   const seen = new Set<string>()
@@ -296,7 +298,9 @@ export function tableTerms(
   world: ScoreWorld,
   seat: number,
   errors: string[],
-  ctx?: TermContext
+  ctx?: TermContext,
+  /** I campi che gli estremi degli intervalli possono usare: `p[@pos + 1..{meta}]` */
+  fields?: Record<string, string>
 ): string {
   const NAME = '[\\p{L}\\p{N}_-]+'
   const PLACE = `@?${NAME}(?:\\+self)?`
@@ -339,7 +343,7 @@ export function tableTerms(
     }
     const range = /^([\p{L}\p{N}_-]+)\[(.*)\.\.(.*)\]$/su.exec(place)
     const pieces = range
-      ? rangePieces(s, world, range[1], range[2], range[3], seat, errors)
+      ? rangePieces(s, world, range[1], range[2], range[3], seat, errors, fields)
       : piecesIn(s, world, place, seat, ctx)
     if (!pieces) {
       errors.push(place)
@@ -472,7 +476,13 @@ export function calcValues(
   seat: number | null,
   players: number,
   upTo?: string,
-  errors?: string[]
+  errors?: string[],
+  /**
+   * I campi di un pezzo, per i calcoli fatti su di lui (il filtro `if=` di `pick`, le righe dopo):
+   * `{card.<campo>}` e `{cell.grid|num|row|col}`, messi nel testo prima di tutto, così valgono
+   * anche negli intervalli e nei filtri (`p[@pos + 1..{cell.num}]`, `merce={card.merce}`)
+   */
+  extra?: (name: string) => string | undefined
 ): Record<string, number> {
   const out: Record<string, number> = {}
   const fields: Record<string, string> = {
@@ -484,9 +494,14 @@ export function calcValues(
   for (const c of calcs) {
     const errs: string[] = []
     // -1: nessun giocatore, quindi niente aree né pezzi personali
-    const text = tableTerms(c.formula, s, world, seat ?? -1, errs)
+    const formula = c.formula.replace(/\{((?:card|cell)\.[^{}]+)\}/giu, (_all, n: string) =>
+      pieceField(n, extra)
+    )
+    const text = tableTerms(formula, s, world, seat ?? -1, errs, undefined, fields)
     const r = evaluateFormula(`=${text}`, fields)
-    const n = Number(r.value)
+    // un confronto (AND, >, …) dà vero o falso: valgono 1 e 0
+    const bool = /^(true|false)$/i.exec(String(r.value).trim())?.[1].toLowerCase()
+    const n = bool ? (bool === 'true' ? 1 : 0) : Number(r.value)
     const v = Number.isFinite(n) && r.value !== '' ? n : 0
     if (errors && (r.error || errs.length || !Number.isFinite(n)))
       errors.push(`${c.name}: ${r.error ?? (errs.length ? errs.join(', ') : r.value)}`)
@@ -498,6 +513,16 @@ export function calcValues(
   return out
 }
 
+/**
+ * Un campo del pezzo per i calcoli: quello dato, o senza un pezzo (come in `stella check`) 0, e un
+ * testo vuoto per `cell.grid`
+ */
+function pieceField(name: string, extra?: (name: string) => string | undefined): string {
+  const v = extra?.(name)
+  if (v !== undefined) return v
+  return name.trim().toLowerCase() === 'cell.grid' ? '' : '0'
+}
+
 /** Il valore di un calcolo per un giocatore; undefined se il calcolo non c'è */
 export function calcValue(
   calcs: TableCalc[],
@@ -505,11 +530,12 @@ export function calcValue(
   s: TableState,
   world: ScoreWorld,
   seat: number | null,
-  players: number
+  players: number,
+  extra?: (name: string) => string | undefined
 ): number | undefined {
   const key = name.trim().toLowerCase()
   if (!calcs.some((c) => c.name.toLowerCase() === key)) return undefined
-  return calcValues(calcs, s, world, seat, players, key)[key]
+  return calcValues(calcs, s, world, seat, players, key, undefined, extra)[key]
 }
 
 /** La riga dello schema di un calcolo */

@@ -5341,6 +5341,7 @@ export const en = {
     'The automation is about to make its moves on the table. You can undo them with ⌘Z / Ctrl+Z.',
   'table.auto.askOk': 'Run',
   'table.button.nothing': '“{name}”: nothing to do now.',
+  'table.pick.none': '“{name}”: no piece to pick now.',
   'table.pick.prompt': '“{name}”: pick a piece',
   'table.pick.hint': 'Tap one of the highlighted pieces. Esc cancels.',
   'table.pick.wait': 'Waiting for {name} (“{auto}”)…',

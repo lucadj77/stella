@@ -550,6 +550,15 @@ export type AutoPlace =
    */
   | { kind: 'piece'; name: string; home?: { x: number; y: number }; single?: boolean }
 
+/** La casella di una griglia dove sta un pezzo: righe e colonne da 1 */
+export interface AutoCell {
+  grid: string
+  r: number
+  c: number
+  /** La griglia con il suo posto: due pezzi sono nella stessa griglia se la chiave è la stessa */
+  key: string
+}
+
 /** Quello che l'esecuzione chiede al tavolo disegnato */
 export interface AutoWorld {
   place(ref: string, seat: number | null): AutoPlace | null
@@ -571,6 +580,36 @@ export interface AutoWorld {
   variant?(name: string): boolean
   /** Le aree e i dati delle carte, per i posti @table/@common/@area e i filtri di lock e simili */
   pieces?: Pick<ScoreWorld, 'areas' | 'field' | 'tags'>
+  /** La casella di griglia dove sta un pezzo, per `{cell.…}` e il filtro `near=` di `pick` */
+  cellOf?(p: TablePiece): AutoCell | undefined
+}
+
+/**
+ * I campi di un pezzo: `{card.<campo>}` della carta e `{cell.grid}`, `{cell.num}` (il numero in
+ * fondo al nome della griglia: 7 per p7), `{cell.row}`, `{cell.col}` della sua casella (fuori da
+ * una griglia: vuoto e 0). undefined se il campo non è di questi o manca il pezzo
+ */
+export function pieceFields(
+  world: AutoWorld,
+  s: TableState,
+  card?: TableCard,
+  piece?: string
+): (name: string) => string | undefined {
+  return (raw) => {
+    const name = raw.trim()
+    const cf = /^card\.(.+)$/i.exec(name)
+    if (cf) return card ? (world.pieces?.field(card, cf[1].trim()) ?? '') : undefined
+    const key = /^cell\.(grid|num|row|col)$/i.exec(name)?.[1].toLowerCase()
+    if (!key) return undefined
+    const p = piece ? pieceById(s, piece) : undefined
+    if (!p) return undefined
+    const cell = world.cellOf?.(p)
+    if (key === 'grid') return cell?.grid ?? ''
+    if (!cell) return '0'
+    if (key === 'row') return String(cell.r)
+    if (key === 'col') return String(cell.c)
+    return /(\d+)$/.exec(cell.grid)?.[1] ?? '0'
+  }
 }
 
 /**
@@ -583,17 +622,22 @@ export function fillText(
   s: TableState,
   world: AutoWorld,
   seat: number | null,
-  card?: TableCard
+  card?: TableCard,
+  /** Il pezzo dell'automazione (`@this`), per `{cell.…}` */
+  piece?: string
 ): string {
+  const own = pieceFields(world, s, card, piece)
   return text.replace(/\{([^{}]+)\}/g, (all, raw: string) => {
     const name = raw.trim()
     // {card.campo}: un campo della carta entrata o uscita (colonna del foglio o livello del template)
     const cf = /^card\.(.+)$/i.exec(name)
     if (cf) return (card && world.pieces?.field(card, cf[1].trim())) ?? all
-    // {calc.nome}: un calcolo del tavolo, fatto adesso per il giocatore
+    // {cell.num}…: la casella del pezzo
+    if (/^cell\./i.test(name)) return own(name) ?? all
+    // {calc.nome}: un calcolo del tavolo, fatto adesso per il giocatore (e per la carta, se c'è)
     const cc = /^calc\.(.+)$/i.exec(name)
     if (cc) {
-      const v = calcOf(world, s, seat, cc[1])
+      const v = calcOf(world, s, seat, cc[1], own)
       return v === undefined ? all : String(v)
     }
     const turn = s.turn
@@ -629,11 +673,13 @@ export function calcOf(
   world: AutoWorld,
   s: TableState,
   seat: number | null,
-  name: string
+  name: string,
+  /** I campi del pezzo su cui si fa il calcolo (`{card.…}`, `{cell.…}`) */
+  extra?: (name: string) => string | undefined
 ): number | undefined {
   if (!world.calcs?.length || !world.pieces) return undefined
   const pieces: ScoreWorld = { ...world.pieces, place: (ref, who) => world.place(ref, who) }
-  return calcValue(world.calcs, name, s, pieces, seat, s.players ?? world.players ?? 1)
+  return calcValue(world.calcs, name, s, pieces, seat, s.players ?? world.players ?? 1, extra)
 }
 
 export interface AutoRun {
@@ -811,7 +857,7 @@ function measure(
     case 'score':
       return seat === null ? 0 : (world.score?.(s, seat, c.label) ?? 0)
     case 'calc':
-      return calcOf(world, s, seat, c.ref ?? '') ?? 0
+      return calcOf(world, s, seat, c.ref ?? '', pieceFields(world, s, ctx.card, ctx.piece)) ?? 0
     case 'empty':
       return emptyCells(s, world.place(ref!, seat), matcher(c.filters, world)).length
     case 'count': {
@@ -874,10 +920,11 @@ function target(
   s: TableState,
   world: AutoWorld,
   seat: number | null,
-  card?: TableCard
+  card?: TableCard,
+  piece?: string
 ): number {
   if (c.expr === undefined) return c.value
-  const text = fillText(c.expr, s, world, seat, card)
+  const text = fillText(c.expr, s, world, seat, card, piece)
   const r = evaluateFormula(text, { seat: seat === null ? '0' : String(seat + 1) })
   const n = Number(r.value)
   return Number.isFinite(n) ? n : NaN
@@ -909,7 +956,7 @@ const condsHold = (
   ctx: AutoCtx
 ): boolean =>
   conds.every((c) =>
-    compare(measure(c, s, world, seat, ctx), c.cmp, target(c, s, world, seat, ctx.card))
+    compare(measure(c, s, world, seat, ctx), c.cmp, target(c, s, world, seat, ctx.card, ctx.piece))
   )
 
 /**
@@ -1089,7 +1136,9 @@ export function pickCandidates(
 ): TablePiece[] {
   if (!a.pick) return []
   const ref = cardFields(a.pick.ref, world, ctx.card)
-  const filters = fieldsIn(a.pick.filters, world, ctx.card) ?? {}
+  // if=, near=, dist=, diag= non sono colonne: le altre chiavi sono i filtri di sempre
+  const { if: test, near, dist, diag, ...rest } = a.pick.filters ?? {}
+  const filters = fieldsIn(rest, world, ctx.card) ?? {}
   const name = ref.slice(1).toLowerCase()
   const onTable = s.pieces.filter((p) => !p.zone && p.kind !== 'note')
   const inAreas = (who: number | null): TablePiece[] => {
@@ -1106,8 +1155,88 @@ export function pickCandidates(
             ? []
             : inAreas(seat)
           : piecesIn(s, world.place(ref, seat)).filter((p) => p.kind !== 'note')
-  if (!Object.keys(filters).length) return list
-  return world.pieces ? list.filter((p) => pieceMatches(p, filters, world.pieces!)) : []
+  let out = !Object.keys(filters).length
+    ? list
+    : world.pieces
+      ? list.filter((p) => pieceMatches(p, filters, world.pieces!))
+      : []
+  if (near !== undefined) out = nearOnly(out, s, world, seat, ctx, near, dist, diag)
+  if (test !== undefined) out = out.filter((p) => pickTest(test, p, s, world, seat))
+  return out
+}
+
+/** `dist=` di `pick`: `2` = da 1 a 2 passi, `2..3` = da 2 a 3; null se non si capisce */
+export function pickDist(dist: string | undefined): [number, number] | null {
+  if (dist === undefined) return [1, 1]
+  const m = /^\s*(\d+)\s*(?:\.\.\s*(\d+)\s*)?$/.exec(dist)
+  if (!m) return null
+  return m[2] === undefined ? [1, Number(m[1])] : [Number(m[1]), Number(m[2])]
+}
+
+/**
+ * `near=@<pezzo> [dist=<n>] [diag=yes]`: i pezzi nella stessa griglia di quel pezzo, a quella
+ * distanza in caselle (senza diagonali: passi in orizzontale e in verticale; con le diagonali
+ * conta anche un passo in obliquo). Il pezzo può essere `@this`
+ */
+function nearOnly(
+  list: TablePiece[],
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null,
+  ctx: AutoCtx,
+  near: string,
+  dist: string | undefined,
+  diag: string | undefined
+): TablePiece[] {
+  const range = pickDist(dist)
+  if (!range || !world.cellOf) return []
+  const ref = cardFields(near, world, ctx.card)
+  let from: TablePiece | undefined
+  if (isThisRef(ref)) from = ctx.piece ? pieceById(s, ctx.piece) : undefined
+  else {
+    const place = world.place(ref, seat)
+    from =
+      place?.kind === 'piece'
+        ? s.pieces.find((p) => p.name === place.name && !p.zone)
+        : piecesIn(s, place).find((p) => p.kind !== 'note')
+  }
+  const home = from && world.cellOf(from)
+  if (!home) return []
+  const diagonal = /^(yes|si|sì|true|1)$/i.test(diag ?? '')
+  return list.filter((p) => {
+    if (p.id === from!.id) return false
+    const c = world.cellOf!(p)
+    if (!c || c.key !== home.key) return false
+    const dr = Math.abs(c.r - home.r)
+    const dc = Math.abs(c.c - home.c)
+    const d = diagonal ? Math.max(dr, dc) : dr + dc
+    return d >= range[0] && d <= range[1]
+  })
+}
+
+/**
+ * `if=<formula>` di `pick`: la formula fatta per un pezzo candidato, che resta se il risultato è
+ * vero (VERO, o un numero diverso da 0). Nella formula `{card.<campo>}` è la sua carta,
+ * `{cell.grid}`, `{cell.num}`, `{cell.row}`, `{cell.col}` la sua casella, e `{calc.<nome>}` un
+ * calcolo fatto su di lui (il calcolo vede gli stessi campi)
+ */
+function pickTest(
+  formula: string,
+  p: TablePiece,
+  s: TableState,
+  world: AutoWorld,
+  seat: number | null
+): boolean {
+  const card = p.cards.length ? topCard(p) : undefined
+  const text = fillText(formula, s, world, seat, card, p.id).trim()
+  const r = evaluateFormula(text.startsWith('=') ? text : `=${text}`, {
+    seat: seat === null ? '0' : String(seat + 1)
+  })
+  if (r.error) return false
+  const v = String(r.value).trim()
+  if (/^(true|vero)$/i.test(v)) return true
+  const n = Number(v.replace(',', '.'))
+  return Number.isFinite(n) && v !== '' && n !== 0
 }
 
 export function runAutomation(
@@ -1174,7 +1303,7 @@ export function runAutomation(
     return true
   }
   /** Il testo con i campi al loro posto, sullo stato di quel momento */
-  const say = (text: string): string => fillText(text, s, world, seat, card)
+  const say = (text: string): string => fillText(text, s, world, seat, card, opts.piece)
   const face = (o: Record<string, string>): boolean | undefined =>
     o.face === 'up' ? true : o.face === 'down' ? false : undefined
 

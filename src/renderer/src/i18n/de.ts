@@ -5489,6 +5489,7 @@ export const de: Record<MessageKey, string> = {
     'Die Automatisierung führt gleich ihre Aktionen am Tisch aus. Du kannst sie mit ⌘Z / Ctrl+Z rückgängig machen.',
   'table.auto.askOk': 'Ausführen',
   'table.button.nothing': '„{name}“: Jetzt gibt es nichts zu tun.',
+  'table.pick.none': '„{name}“: Jetzt gibt es kein Teil zur Auswahl.',
   'table.pick.prompt': '„{name}“: Wähle ein Teil',
   'table.pick.hint': 'Tippe auf eines der hervorgehobenen Teile. Esc bricht ab.',
   'table.pick.wait': 'Warten auf {name} („{auto}“) …',
