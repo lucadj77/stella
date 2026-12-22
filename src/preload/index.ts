@@ -4,6 +4,7 @@ import type { Api } from '../shared/api'
 
 const api: Api = {
   isWeb: false,
+  openGuideWindow: (anchor) => ipcRenderer.send('guide:open-window', anchor ?? ''),
   chooseProjectFolder: () => ipcRenderer.invoke('project:choose-folder'),
   relocateProject: (mode, text) => ipcRenderer.invoke('project:relocate', mode, text),
   renameProjectFolder: (name) => ipcRenderer.invoke('project:rename-folder', name),

@@ -3017,7 +3017,7 @@ export const es: Record<MessageKey, string> = {
   'app.help': 'Ayuda',
   'tip.help': 'Marcado de texto, variables del sistema, fórmulas y atajos de teclado (F1)',
   'help.title': 'Ayuda',
-  'help.guide': 'Abrir la guía de usuario completa (en línea)',
+  'help.guide': 'Leer la guía completa',
   'help.support':
     'Stella Game Center es una app gratuita. Si te resulta útil, puedes invitarme a un café (PayPal)',
   'help.site': 'Sitio web: stella.lucadj.eu',
@@ -3079,7 +3079,7 @@ export const es: Record<MessageKey, string> = {
   'help.search.none':
     'No hay nada en la guía para «{q}». Prueba con otra palabra o con menos palabras.',
   'help.search.failed': 'No se pudo cargar la guía.',
-  'help.search.open': 'Abrir en la guía',
+  'help.search.open': 'Leer en la guía',
   'help.search.image': 'con una imagen',
   'help.search.images': 'con {n} imágenes',
   'help.search.imageOpen': 'Abrir la imagen a tamaño completo',
@@ -3919,7 +3919,7 @@ export const es: Record<MessageKey, string> = {
   'newProject.existing': 'Un archivo que ya tienes (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'Archivo',
   'newProject.existingNote':
-    'Stella trabaja con una copia del archivo, en la carpeta de datos del proyecto: el original no cambia. Las hojas se vinculan a sets con Nuevo set. Lee antes «Usar un archivo de Excel que ya tienes» en la guía.',
+    'Stella trabaja con una copia del archivo, en la carpeta de datos del proyecto: el original no cambia. Las hojas se vinculan con Nuevo componente › Plantilla existente. Lee antes «Usar un archivo de Excel que ya tienes» en la guía.',
   'newProject.notEmpty': 'La carpeta {folder} ya existe y no está vacía.',
   'update.available': 'Stella {version} está disponible.',
   'update.whatsNew': 'Novedades',
@@ -6809,6 +6809,19 @@ export const es: Record<MessageKey, string> = {
   'search.syn.backup': 'copia guardar seguridad restaurar',
   'search.syn.help': 'manual guía marcado atajos fórmulas ayuda',
   'help.part.back': '‹ Toda la ayuda',
+  'help.read.contents': 'Índice',
+  'help.read.prev': '‹ Anterior',
+  'help.read.next': 'Siguiente ›',
+  'help.read.online': 'Abrir en línea',
+  'help.read.loading': 'Cargando la guía…',
+  'help.read.window': 'Abrir en una ventana aparte',
+  'help.read.windowTip':
+    'La guía en su propia ventana: se puede maximizar, mover y tener junto a Stella',
+  'help.read.offline':
+    'Sin conexión a internet: las imágenes de la guía no se pueden descargar. El texto se lee igualmente.',
+  'help.read.imagesFailed':
+    'Algunas imágenes de la guía no se han descargado: comprueba la conexión a internet. El texto se lee igualmente.',
+  'guide.window.title': 'Guía de Stella',
   'drawer.open': 'Lista de esta área',
   'topbar.more': 'Más',
   'search.why.noExport': 'Disponible después de una primera exportación',

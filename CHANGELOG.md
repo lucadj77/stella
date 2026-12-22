@@ -11,14 +11,52 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Shared image folders.** Images you use in several games no longer need a copy in each project. In **Manage the project › Images**, **Add shared folder…** picks a folder on the computer (also in Google Drive): the project remembers it by name, each computer remembers where it is, so the same project works on Mac and Windows. Shared images are called by name like the others; a project image with the same name wins, and `@Base/sword` picks the shared one. Change an image in the folder and every project that uses it follows. Shared images are not moved or deleted from Stella, **Copy into the project** makes a version for one game, and images dragged from the shared folder are not copied. The project ZIP, online games, backups and template and set packages take the shared images in use along, in the project's `shared` folder. On another computer a notice asks where the folder is. The `stella` command reads the same settings and takes `--shared Name=<folder>`.
-- **A manual for writing tables by hand.** [Programming the game table](docs/guide/table-commands.md) teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic.
 
 ### Italiano
 
 #### Novità
 
 - **Cartelle di immagini condivise.** Le immagini che usi in più giochi non devono più avere una copia in ogni progetto. In **Gestisci il progetto › Immagini**, **Aggiungi cartella condivisa…** sceglie una cartella del computer (anche in Google Drive): il progetto la ricorda per nome, ogni computer ricorda dove sta, così lo stesso progetto funziona sul Mac e su Windows. Le immagini condivise si richiamano per nome come le altre; un'immagine del progetto con lo stesso nome vince, e `@Base/spada` sceglie quella condivisa. Modifichi un'immagine nella cartella e tutti i progetti che la usano si aggiornano. Da Stella le immagini condivise non si spostano né si eliminano, **Copia nel progetto** fa una versione per un solo gioco, e le immagini trascinate dalla cartella condivisa non si copiano. Lo ZIP del progetto, le partite in rete, i backup e i pacchetti di template e set portano con sé le immagini condivise usate, nella cartella `shared` del progetto. Su un altro computer un avviso chiede dov'è la cartella. Il comando `stella` legge le stesse impostazioni e accetta `--shared Nome=<cartella>`.
-- **Un manuale per scrivere i tavoli a mano.** [Programmare il tavolo di gioco](docs/guida/tavolo-comandi.md) insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento.
+
+## 1.19.2
+
+### English
+
+This version brings the whole user guide inside Stella, fixes the Help button on the game table and gives the large windows their width back. It also includes the 1.19.2 beta: picks that follow the game.
+
+#### New
+
+- **The complete guide inside Stella.** **Read the complete user guide**, in the Help window (F1), opens the guide in the app instead of the browser: the chapters on the left, one section at a time on the right, with **‹ Previous** and **Next ›**. Links between sections stay in the window; code blocks and tables read as such. Search results and **Search a function** open the section there. The pictures still come from the internet: without a connection a notice says so and the text can be read anyway.
+- **The guide in its own window.** **Open in a separate window** moves the guide to a window of its own, to maximize, move and keep next to Stella while you work.
+- **A manual for writing tables by hand.** *Programming the game table* teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic. It comes after the guide in the Help window, and in the search.
+- **Picks that follow the game.** `pick` takes the filters `if=<formula>` (only the pieces for which the formula is true, reading their card, their grid cell, counters and calculations) and `near=@<piece> dist=<n> diag=yes` (only the pieces within n steps in the same grid). After the choice `{cell.num}` gives the chosen piece's cell.
+- Calculations that compare (`AND`, `>`…) are worth 1 when true and 0 when false.
+
+#### Fixes
+
+- On the game table the **Help** button and F1 seemed to do nothing: the window opened behind the table.
+- Guide and New project window: linking an existing Excel sheet no longer refers to the removed sidebar and to New set.
+
+- **Wide windows are wide again.** Since 1.19.1 Manage the project, Help, the image and font pickers, the formula assistant and other large windows opened only 480 px wide, with tabs on several rows. They have their own width again.
+
+### Italiano
+
+Questa versione porta tutta la guida dentro Stella, corregge il tasto Aiuto sul tavolo di gioco e ridà alle finestre grandi la loro larghezza. Comprende anche la beta della 1.19.2: scelte che seguono la partita.
+
+#### Novità
+
+- **La guida completa dentro Stella.** **Leggi la guida completa**, nella finestra Aiuto (F1), apre la guida nell'app invece che nel browser: i capitoli a sinistra, una sezione alla volta a destra, con **‹ Precedente** e **Successiva ›**. I link fra le sezioni restano nella finestra; blocchi di codice e tabelle si leggono come tali. I risultati della ricerca e **Cerca una funzione** aprono lì la sezione. Le immagini arrivano ancora da internet: senza connessione un avviso lo dice e il testo si legge lo stesso.
+- **La guida in una finestra sua.** **Apri in una finestra a parte** porta la guida in una finestra a parte, da ingrandire, spostare e tenere accanto a Stella mentre si lavora.
+- **Un manuale per scrivere i tavoli a mano.** *Programmare il tavolo di gioco* insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento. Si legge dopo la guida nella finestra Aiuto, e si trova con la ricerca.
+- **Scelte che seguono la partita.** `pick` ha i filtri `if=<formula>` (solo i pezzi per cui la formula è vera, leggendo la loro carta, la loro casella, i contatori e i calcoli) e `near=@<pezzo> dist=<n> diag=yes` (solo i pezzi a non più di n passi nella stessa griglia). Dopo la scelta `{cell.num}` dà la casella del pezzo scelto.
+- I calcoli che confrontano (`AND`, `>`…) valgono 1 se veri e 0 se falsi.
+
+#### Correzioni
+
+- Sul tavolo di gioco il tasto **Aiuto** e F1 sembravano non fare nulla: la finestra si apriva dietro il tavolo.
+- Guida e finestra Nuovo progetto: collegare un foglio Excel esistente non cita più la barra laterale tolta né Nuovo set.
+
+- **Le finestre larghe tornano larghe.** Dalla 1.19.1 Gestisci il progetto, Aiuto, la scelta di immagini e font, l'assistente delle formule e altre finestre grandi si aprivano larghe solo 480 px, con le schede su più righe. Hanno di nuovo la loro larghezza.
 
 ## 1.19.2-beta.1
 

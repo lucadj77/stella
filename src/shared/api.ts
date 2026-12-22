@@ -320,6 +320,9 @@ export interface Api {
   readonly mobileApp?: boolean
   /** App per tablet e telefono: file scaricati da iCloud prima di aprire un progetto */
   onLoadProgress?(cb: (p: { done: number; total: number } | null) => void): () => void
+  /** Apre la guida in una finestra a parte, alla sezione data; manca dove non ci sono finestre
+   * (app per tablet e telefono) */
+  openGuideWindow?(anchor?: string): void
   /** Solo nel web: URL di un file sotto assets/; nell'app desktop c'è il protocollo gc-asset:// */
   assetUrl?(path: string): string
   chooseProjectFolder(): Promise<string | null>
