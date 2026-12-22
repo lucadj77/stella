@@ -153,6 +153,7 @@ import { EditVariableContext, SaveVariableContext } from './components/writing'
 import { askChoice, askConfirm, confirmKey, showNotice } from './components/confirm'
 import ErrorBoundary from './components/ErrorBoundary'
 import FirstSteps from './components/FirstSteps'
+import { columnLayers } from '../../shared/model/columnTemplate'
 import { ChangeSheetDialog, DuplicateDialog, NewComponentDialog } from './components/setDialogs'
 import { changeSheet, sheetChoices } from '../../shared/model/changeSheet'
 import DataCheckDialog from './components/DataCheckDialog'
@@ -2901,7 +2902,8 @@ function App(): React.JSX.Element {
     fresh?: Template
   ): void => {
     if (!project || (!sheetName && dataLocked())) return
-    if (project.file.dataFile.toLowerCase().endsWith('.csv')) {
+    // un CSV ha un foglio solo: si può collegare quello, non crearne un altro
+    if (!sheetName && project.file.dataFile.toLowerCase().endsWith('.csv')) {
       setError({ key: 'save.csvOneSheet' })
       setCreatingSet(false)
       return
@@ -3487,7 +3489,8 @@ function App(): React.JSX.Element {
     kind,
     shape,
     die,
-    starter
+    starter,
+    columns
   }: NewTemplate): Template => {
     // la pedina è una figura su fondo trasparente, con il retro specchiato dal fronte: niente
     // sfondi e niente abbondanza, il bordo è la figura stessa
@@ -3544,27 +3547,38 @@ function App(): React.JSX.Element {
               ...plain.front
             ]
           }
-        : starter
+        : columns
           ? {
               ...plain,
-              // la disposizione scelta nella finestra, sopra lo sfondo
+              // un livello per ogni colonna del foglio scelto, sopra lo sfondo
               front: [
-                ...starterLayers(
-                  starter,
-                  width,
-                  height,
-                  plain.safeMargin,
-                  plain.bleed,
-                  {
-                    title: t('starter.sample.title'),
-                    text: t('starter.sample.text')
-                  },
-                  shape
-                ).map((l, i) => normalizeLayer(l, i)),
+                ...columnLayers(columns, width, height, plain.safeMargin, shape).map((l, i) =>
+                  normalizeLayer(l, i)
+                ),
                 ...plain.front
               ]
             }
-          : plain
+          : starter
+            ? {
+                ...plain,
+                // la disposizione scelta nella finestra, sopra lo sfondo
+                front: [
+                  ...starterLayers(
+                    starter,
+                    width,
+                    height,
+                    plain.safeMargin,
+                    plain.bleed,
+                    {
+                      title: t('starter.sample.title'),
+                      text: t('starter.sample.text')
+                    },
+                    shape
+                  ).map((l, i) => normalizeLayer(l, i)),
+                  ...plain.front
+                ]
+              }
+            : plain
     return tpl
   }
   /**
@@ -5265,7 +5279,6 @@ function App(): React.JSX.Element {
                                               )
                                               setSelected(sel)
                                             }}
-
                                             onChangeTemplate={(name) =>
                                               setTemplate(
                                                 selected.kind === 'set' ? selected.index : 0,
@@ -5620,6 +5633,11 @@ function App(): React.JSX.Element {
                                   ...project.unusedSheets
                                 ]}
                                 unusedSheets={project.unusedSheets}
+                                sheets={[
+                                  ...project.sets.flatMap((x) => (x.data ? [x.data] : [])),
+                                  ...(project.unusedData ?? [])
+                                ]}
+                                assets={project.assets}
                                 usedSheets={[
                                   ...new Map(
                                     project.sets.flatMap((x) =>
@@ -5643,7 +5661,7 @@ function App(): React.JSX.Element {
                                     ? createSet(
                                         name,
                                         choice.fresh.name,
-                                        null,
+                                        sheet,
                                         buildTemplate(choice.fresh)
                                       )
                                     : createSet(name, choice.existing, sheet)

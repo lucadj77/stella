@@ -213,6 +213,15 @@ export const es: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Plantilla nueva',
   'newComponent.existingTemplate': 'Plantilla existente',
   'newComponent.noTemplates': 'El proyecto aún no tiene plantillas',
+  'newComponent.fromSheet':
+    'La plantilla empieza con una capa por columna, ya vinculada: {columns}. Luego las mueves y cambias de tamaño en el lienzo.',
+  'newComponent.fromSheetEmpty':
+    'La hoja no tiene columnas que convertir en capas: la plantilla empieza vacía.',
+  'newComponent.kind.text': 'texto',
+  'newComponent.kind.longText': 'texto largo',
+  'newComponent.kind.number': 'número',
+  'newComponent.kind.image': 'imagen',
+  'newComponent.kind.color': 'color',
   'newComponent.templateName': 'La plantilla se llamará «{name}»: ya existe una con este nombre',
   'newSet.title': 'Nuevo set',
   'newSet.template': 'Plantilla',

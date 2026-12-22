@@ -5,6 +5,7 @@ import { isValidTemplateName, walkLayers } from '../../../shared/model/normalize
 import type { Template } from '../../../shared/model/template'
 import { Dialog, type NewTemplate } from '../editor/dialogs'
 import { useTemplateFields } from '../editor/templateFields'
+import { sheetColumns } from '../../../shared/model/columnTemplate'
 import ReadyTemplates, { ReadyModeTabs } from '../editor/ReadyTemplates'
 import { useI18n } from '../i18n/context'
 
@@ -20,14 +21,17 @@ function freeTemplateName(name: string, taken: string[]): string {
 
 /**
  * «Nuovo componente»: un set con il suo template, in una finestra sola. Il template è nuovo (tipo,
- * misure, disposizione di partenza, già sulla classica) o uno che c'è già; con un template che
- * c'è già si può anche ripartire da un foglio del file dei dati
+ * misure, disposizione di partenza, già sulla classica) o uno che c'è già. Si può ripartire da
+ * un foglio del file dei dati: con un template nuovo, il template nasce con un livello per ogni
+ * colonna del foglio
  */
 export function NewComponentDialog({
   templates,
   existing,
   unusedSheets,
   usedSheets = [],
+  sheets = [],
+  assets = [],
   onCreate,
   onReady,
   onClose
@@ -38,6 +42,10 @@ export function NewComponentDialog({
   unusedSheets: string[]
   /** Fogli già usati da un set: il nuovo set ne condivide i dati */
   usedSheets?: { sheet: string; set: string }[]
+  /** Intestazioni e righe dei fogli, per il template con un livello per colonna */
+  sheets?: Pick<Sheet, 'name' | 'headers' | 'rows'>[]
+  /** Immagini del progetto, per riconoscere le colonne di immagini */
+  assets?: string[]
   onCreate(name: string, template: ComponentTemplate, sheet: string | null): void
   /** Aggiunge un template pronto con il suo set d'esempio (shared/readyTemplates.ts) */
   onReady?(id: string): void
@@ -49,15 +57,19 @@ export function NewComponentDialog({
   const [picked, setPicked] = useState<string | null>(null)
   const [fresh, setFresh] = useState(true)
   const [template, setTemplate] = useState(templates[0]?.name ?? '')
-  const fields = useTemplateFields(true)
   // foglio esistente non collegato, oppure '' per crearne uno nuovo
   const [sheet, setSheet] = useState('')
-  const shared = !fresh && usedSheets.some((x) => x.sheet === sheet)
+  // un template nuovo da un foglio che c'è già: un livello per colonna, niente disposizione
+  const fields = useTemplateFields(true, fresh && !!sheet)
+  const sheetChoice = fresh && fields.kind === 'die' ? '' : sheet
+  const shared = usedSheets.some((x) => x.sheet === sheetChoice)
+  const sheetData = sheets.find((x) => x.name === sheetChoice)
+  const columns = fresh && sheetData ? sheetColumns(sheetData, assets) : null
   const error = !name
     ? null
     : !isValidSheetName(name) || (fresh && !isValidTemplateName(name))
       ? t('newSet.invalidName')
-      : existing.includes(name) && (name !== sheet || shared)
+      : existing.includes(name) && (name !== sheetChoice || shared)
         ? t('newSet.exists')
         : null
   const valid = !!name && !error && (fresh ? fields.valid : !!template)
@@ -65,6 +77,41 @@ export function NewComponentDialog({
   const templateName = freeTemplateName(
     name,
     templates.map((x) => x.name)
+  )
+
+  const sheetSelect = (
+    <>
+      {(unusedSheets.length > 0 || usedSheets.length > 0) && (
+        <label>
+          {t('newSet.sheet')}
+          <select
+            value={sheet}
+            onChange={(e) => {
+              setSheet(e.target.value)
+              const used = usedSheets.some((x) => x.sheet === e.target.value)
+              if (e.target.value && !name && !used) setName(e.target.value)
+            }}
+          >
+            <option value="">{t('newSet.newSheet')}</option>
+            {unusedSheets.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+            {usedSheets.length > 0 && (
+              <optgroup label={t('newSet.sharedGroup')}>
+                {usedSheets.map((x) => (
+                  <option key={x.sheet} value={x.sheet}>
+                    {t('newSet.sharedOption', { sheet: x.sheet, set: x.set })}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+        </label>
+      )}
+      {shared && <p className="muted small">{t('newSet.sharedNote')}</p>}
+    </>
   )
 
   return (
@@ -86,8 +133,10 @@ export function NewComponentDialog({
           if (!valid) return
           onCreate(
             name,
-            fresh ? { fresh: fields.value(templateName) } : { existing: template },
-            fresh ? null : sheet || null
+            fresh
+              ? { fresh: { ...fields.value(templateName), ...(columns ? { columns } : {}) } }
+              : { existing: template },
+            sheetChoice || null
           )
         }}
       >
@@ -133,6 +182,18 @@ export function NewComponentDialog({
                     {t('newComponent.templateName', { name: templateName })}
                   </p>
                 )}
+                {fields.kind !== 'die' && sheetSelect}
+                {columns && (
+                  <p className="muted small">
+                    {columns.length
+                      ? t('newComponent.fromSheet', {
+                          columns: columns
+                            .map((c) => `${c.column} (${t(`newComponent.kind.${c.kind}`)})`)
+                            .join(', ')
+                        })
+                      : t('newComponent.fromSheetEmpty')}
+                  </p>
+                )}
                 {fields.node}
               </>
             ) : (
@@ -147,36 +208,7 @@ export function NewComponentDialog({
                     ))}
                   </select>
                 </label>
-                {(unusedSheets.length > 0 || usedSheets.length > 0) && (
-                  <label>
-                    {t('newSet.sheet')}
-                    <select
-                      value={sheet}
-                      onChange={(e) => {
-                        setSheet(e.target.value)
-                        const used = usedSheets.some((x) => x.sheet === e.target.value)
-                        if (e.target.value && !name && !used) setName(e.target.value)
-                      }}
-                    >
-                      <option value="">{t('newSet.newSheet')}</option>
-                      {unusedSheets.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                      {usedSheets.length > 0 && (
-                        <optgroup label={t('newSet.sharedGroup')}>
-                          {usedSheets.map((x) => (
-                            <option key={x.sheet} value={x.sheet}>
-                              {t('newSet.sharedOption', { sheet: x.sheet, set: x.set })}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                    </select>
-                  </label>
-                )}
-                {shared && <p className="muted small">{t('newSet.sharedNote')}</p>}
+                {sheetSelect}
                 {!sheet && tpl && (
                   <p className="muted small">
                     {t('newSet.columns', { columns: templateColumns(tpl).join(', ') })}

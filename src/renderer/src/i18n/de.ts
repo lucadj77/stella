@@ -217,6 +217,15 @@ export const de: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Neue Vorlage',
   'newComponent.existingTemplate': 'Vorhandene Vorlage',
   'newComponent.noTemplates': 'Das Projekt hat noch keine Vorlagen',
+  'newComponent.fromSheet':
+    'Die Vorlage beginnt mit einer Ebene pro Spalte, schon verknüpft: {columns}. Danach verschiebst und skalierst du sie auf der Arbeitsfläche.',
+  'newComponent.fromSheetEmpty':
+    'Das Blatt hat keine Spalten, aus denen Ebenen werden können: Die Vorlage beginnt leer.',
+  'newComponent.kind.text': 'Text',
+  'newComponent.kind.longText': 'langer Text',
+  'newComponent.kind.number': 'Zahl',
+  'newComponent.kind.image': 'Bild',
+  'newComponent.kind.color': 'Farbe',
   'newComponent.templateName': 'Die Vorlage heißt «{name}»: es gibt schon eine mit diesem Namen',
   'newSet.title': 'Neues Set',
   'newSet.template': 'Vorlage',

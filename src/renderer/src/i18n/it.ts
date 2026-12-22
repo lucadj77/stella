@@ -210,6 +210,15 @@ export const it: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Template nuovo',
   'newComponent.existingTemplate': 'Template esistente',
   'newComponent.noTemplates': 'Il progetto non ha ancora template',
+  'newComponent.fromSheet':
+    'Il template parte con un livello per ogni colonna, già collegato: {columns}. Poi li sposti e ridimensioni sulla tela.',
+  'newComponent.fromSheetEmpty':
+    'Il foglio non ha colonne da trasformare in livelli: il template parte vuoto.',
+  'newComponent.kind.text': 'testo',
+  'newComponent.kind.longText': 'testo lungo',
+  'newComponent.kind.number': 'numero',
+  'newComponent.kind.image': 'immagine',
+  'newComponent.kind.color': 'colore',
   'newComponent.templateName': 'Il template si chiamerà «{name}»: ce n’è già uno con questo nome',
   'newSet.title': 'Nuovo set',
   'newSet.template': 'Template',

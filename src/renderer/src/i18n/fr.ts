@@ -218,6 +218,15 @@ export const fr: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Nouveau modèle',
   'newComponent.existingTemplate': 'Modèle existant',
   'newComponent.noTemplates': 'Le projet n’a pas encore de modèle',
+  'newComponent.fromSheet':
+    'Le modèle commence avec un calque par colonne, déjà relié : {columns}. Ensuite, déplacez-les et redimensionnez-les sur le canevas.',
+  'newComponent.fromSheetEmpty':
+    'La feuille n’a pas de colonnes à transformer en calques : le modèle commence vide.',
+  'newComponent.kind.text': 'texte',
+  'newComponent.kind.longText': 'texte long',
+  'newComponent.kind.number': 'nombre',
+  'newComponent.kind.image': 'image',
+  'newComponent.kind.color': 'couleur',
   'newComponent.templateName': 'Le modèle s’appellera «{name}» : il en existe déjà un avec ce nom',
   'newSet.title': 'Nouveau set',
   'newSet.template': 'Modèle',

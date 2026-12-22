@@ -204,6 +204,15 @@ export const en = {
   'newComponent.freshTemplate': 'New template',
   'newComponent.existingTemplate': 'Existing template',
   'newComponent.noTemplates': 'The project has no templates yet',
+  'newComponent.fromSheet':
+    'The template starts with one layer per column, already linked to it: {columns}. Then move and resize them on the canvas.',
+  'newComponent.fromSheetEmpty':
+    'The sheet has no columns to turn into layers: the template starts empty.',
+  'newComponent.kind.text': 'text',
+  'newComponent.kind.longText': 'long text',
+  'newComponent.kind.number': 'number',
+  'newComponent.kind.image': 'image',
+  'newComponent.kind.color': 'color',
   'newComponent.templateName':
     'The template will be called «{name}»: a template with this name already exists',
   'newSet.title': 'New set',

@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **A template from a sheet you already have.** In **New component**, with **New template**, the **Sheet** menu now also lists the sheets already in the data file. Choose one and the template starts with one layer per column, named after it and already linked: images where the cells are file names or addresses, colored shapes for color codes, texts for the rest. The set uses the sheet's rows, so the cards are there right away; then you arrange the layers on the canvas.
+
+### Italiano
+
+#### Novità
+
+- **Un template da un foglio che hai già.** In **Nuovo componente**, con **Template nuovo**, il menu **Foglio** elenca ora anche i fogli già presenti nel file dei dati. Scegline uno e il template nasce con un livello per ogni colonna, con il suo nome e già collegato: immagini dove le celle sono nomi di file o indirizzi, forme colorate per i codici colore, testi per il resto. Il set usa le righe del foglio, quindi le carte ci sono subito; poi sistemi i livelli sulla tela.
+
 ## 1.19.2-beta.1
 
 ### English
