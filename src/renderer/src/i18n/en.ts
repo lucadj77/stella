@@ -2980,7 +2980,7 @@ export const en = {
   'app.help': 'Help',
   'tip.help': 'Text markup, system variables, formulas and keyboard shortcuts (F1)',
   'help.title': 'Help',
-  'help.guide': 'Open the complete user guide (online)',
+  'help.guide': 'Read the complete user guide',
   'help.support':
     'Stella Game Center is a free app. If it is useful to you, you can buy me a coffee (PayPal)',
   'help.site': 'Website: stella.lucadj.eu',
@@ -3040,7 +3040,7 @@ export const en = {
   'help.search.loading': 'Loading the guide…',
   'help.search.none': 'Nothing in the guide for “{q}”. Try another word, or fewer words.',
   'help.search.failed': 'The guide could not be loaded.',
-  'help.search.open': 'Open in the guide',
+  'help.search.open': 'Read in the guide',
   'help.search.image': 'with an image',
   'help.search.images': 'with {n} images',
   'help.search.imageOpen': 'Open the image full size',
@@ -3867,7 +3867,7 @@ export const en = {
   'newProject.existing': 'A file you already have (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'File',
   'newProject.existingNote':
-    'Stella works on a copy of the file, in the project\'s data folder: the original does not change. Sheets are linked to sets with New set. Read "Using an Excel file you already have" in the guide first.',
+    'Stella works on a copy of the file, in the project\'s data folder: the original does not change. Sheets are linked with New component › Existing template. Read "Using an Excel file you already have" in the guide first.',
   'newProject.notEmpty': 'The folder {folder} already exists and is not empty.',
   'update.available': 'Stella {version} is available.',
   'update.whatsNew': "What's new",
@@ -6692,6 +6692,19 @@ export const en = {
   'search.syn.backup': 'copy save safe restore',
   'search.syn.help': 'manual guide markup shortcuts formulas',
   'help.part.back': '‹ All the help',
+  'help.read.contents': 'Contents',
+  'help.read.prev': '‹ Previous',
+  'help.read.next': 'Next ›',
+  'help.read.online': 'Open online',
+  'help.read.loading': 'Loading the guide…',
+  'help.read.window': 'Open in a separate window',
+  'help.read.windowTip':
+    'The guide in its own window: you can maximize it, move it and keep it next to Stella',
+  'help.read.offline':
+    'No internet connection: the pictures of the guide cannot be downloaded. The text can be read anyway.',
+  'help.read.imagesFailed':
+    'Some pictures of the guide could not be downloaded: check the internet connection. The text can be read anyway.',
+  'guide.window.title': 'Stella guide',
   'drawer.open': 'List of this area',
   'topbar.more': 'More',
   'search.why.noExport': 'Available after a first export',

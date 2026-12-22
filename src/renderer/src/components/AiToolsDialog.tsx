@@ -64,7 +64,7 @@ export default function AiToolsDialog({ onClose }: { onClose(): void }): React.J
   }
 
   return (
-    <Dialog title={t('ai.title')} onClose={onClose} videos="ai">
+    <Dialog title={t('ai.title')} onClose={onClose} videos="ai" className="help-backdrop">
       <div className="ai-tools">
         <p>{t('ai.intro')}</p>
         <ol>

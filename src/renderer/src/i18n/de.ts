@@ -3080,7 +3080,7 @@ export const de: Record<MessageKey, string> = {
   'app.help': 'Hilfe',
   'tip.help': 'Markup für Text, Systemvariablen, Formeln und Tastenkürzel (F1)',
   'help.title': 'Hilfe',
-  'help.guide': 'Das vollständige Benutzerhandbuch öffnen (online)',
+  'help.guide': 'Das vollständige Handbuch lesen',
   'help.support':
     'Stella Game Center ist eine kostenlose App. Wenn sie dir nützt, kannst du mir einen Kaffee spendieren (PayPal)',
   'help.site': 'Website: stella.lucadj.eu',
@@ -3144,7 +3144,7 @@ export const de: Record<MessageKey, string> = {
   'help.search.loading': 'Handbuch wird geladen…',
   'help.search.none': 'Nichts im Handbuch zu „{q}“. Versuche ein anderes Wort oder weniger Wörter.',
   'help.search.failed': 'Das Handbuch konnte nicht geladen werden.',
-  'help.search.open': 'Im Handbuch öffnen',
+  'help.search.open': 'Im Handbuch lesen',
   'help.search.image': 'mit einem Bild',
   'help.search.images': 'mit {n} Bildern',
   'help.search.imageOpen': 'Das Bild in voller Größe öffnen',
@@ -3985,7 +3985,7 @@ export const de: Record<MessageKey, string> = {
   'newProject.existing': 'Eine bereits vorhandene Datei (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'Datei',
   'newProject.existingNote':
-    'Stella arbeitet mit einer Kopie der Datei im Datenordner des Projekts: Das Original ändert sich nicht. Tabellenblätter werden mit Neues Set mit Sets verknüpft. Lies zuerst „Eine bereits vorhandene Excel-Datei verwenden“ im Handbuch.',
+    'Stella arbeitet mit einer Kopie der Datei im Datenordner des Projekts: Das Original ändert sich nicht. Tabellenblätter werden mit Neue Komponente › Vorhandene Vorlage verknüpft. Lies zuerst „Eine bereits vorhandene Excel-Datei verwenden“ im Handbuch.',
   'newProject.notEmpty': 'Der Ordner {folder} existiert bereits und ist nicht leer.',
   'update.available': 'Stella {version} ist verfügbar.',
   'update.whatsNew': 'Was ist neu',
@@ -6861,6 +6861,19 @@ export const de: Record<MessageKey, string> = {
   'search.syn.backup': 'kopie sichern sicherheit wiederherstellen',
   'search.syn.help': 'handbuch anleitung markup tastenkürzel formeln hilfe',
   'help.part.back': '‹ Die ganze Hilfe',
+  'help.read.contents': 'Inhalt',
+  'help.read.prev': '‹ Zurück',
+  'help.read.next': 'Weiter ›',
+  'help.read.online': 'Online öffnen',
+  'help.read.loading': 'Handbuch wird geladen…',
+  'help.read.window': 'In einem eigenen Fenster öffnen',
+  'help.read.windowTip':
+    'Das Handbuch in einem eigenen Fenster: man kann es maximieren, verschieben und neben Stella halten',
+  'help.read.offline':
+    'Keine Internetverbindung: Die Bilder des Handbuchs können nicht geladen werden. Der Text lässt sich trotzdem lesen.',
+  'help.read.imagesFailed':
+    'Einige Bilder des Handbuchs wurden nicht geladen: Internetverbindung prüfen. Der Text lässt sich trotzdem lesen.',
+  'guide.window.title': 'Stella-Handbuch',
   'drawer.open': 'Liste dieses Bereichs',
   'topbar.more': 'Mehr',
   'search.why.noExport': 'Verfügbar nach einem ersten Export',
