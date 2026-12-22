@@ -4917,10 +4917,15 @@ function App(): React.JSX.Element {
                                   setHelp(false)
                                   setHelpPart(undefined)
                                 }}
-                                onTour={() => {
-                                  setHelp(false)
-                                  setTouring(project ? 'project' : 'welcome')
-                                }}
+                                onTour={
+                                  // il giro guidato mostra la schermata del progetto, che il tavolo copre
+                                  tableOpen
+                                    ? undefined
+                                    : () => {
+                                        setHelp(false)
+                                        setTouring(project ? 'project' : 'welcome')
+                                      }
+                                }
                                 onAiTools={() => {
                                   setHelp(false)
                                   setAiTools(true)

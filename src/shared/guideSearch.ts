@@ -7,7 +7,8 @@ export interface GuidePart {
   anchor: string
   /** Titolo come si legge, senza i segni del Markdown */
   title: string
-  /** 2 per i capitoli (##), 3 e 4 per le sezioni */
+  /** 2 per i capitoli (##), 3 e 4 per le sezioni; 1 per il titolo di un documento (#) con
+   * la sua introduzione, solo con guideParts(md, true) */
   level: number
   /** Capitolo che contiene la sezione, per le sezioni di livello 3 e 4 */
   chapter?: string
@@ -25,6 +26,13 @@ export interface GuideParagraph {
   item?: boolean
   /** Un'immagine della guida al posto del testo: src come nel Markdown (img/editor.png) */
   image?: { src: string; alt: string }
+  /** Il testo con il suo Markdown (link, grassetto, codice), per leggerlo com'è nella guida;
+   * manca quando non ha segni */
+  md?: string
+  /** Un blocco di codice: text sono le sue righe, così come sono */
+  code?: boolean
+  /** Una tabella: le celle di ogni riga, con il loro Markdown; la prima riga è l'intestazione */
+  rows?: string[][]
 }
 
 export interface GuideHit {
@@ -64,9 +72,11 @@ function paragraphOf(md: string): GuideParagraph {
   const item = /^([-*]|\d+\.)\s+/.exec(md)
   const rest = item ? md.slice(item[0].length) : md
   const bold = /^\*\*([^*]+)\*\*(:?)\s*/.exec(rest)
+  const body = bold ? rest.slice(bold[0].length) : rest
   const out: GuideParagraph = bold
-    ? { lead: plainMarkdown(bold[1] + bold[2]), text: plainMarkdown(rest.slice(bold[0].length)) }
-    : { text: plainMarkdown(rest) }
+    ? { lead: plainMarkdown(bold[1] + bold[2]), text: plainMarkdown(body) }
+    : { text: plainMarkdown(body) }
+  if (/[*_`[<\\]/.test(body)) out.md = body.replace(/[ \t]+/g, ' ').trim()
   return item ? { ...out, item: true } : out
 }
 
@@ -83,19 +93,19 @@ function imagesOf(line: string): { src: string; alt: string }[] {
   return out
 }
 
-/** Le righe di una tabella Markdown come testo: celle separate da « · », senza la riga dei trattini */
-function tableLine(line: string): string | null {
+/** Le celle di una riga di tabella Markdown; null per la riga dei trattini */
+function tableCells(line: string): string[] | null {
   const cells = line
     .trim()
     .replace(/^\||\|$/g, '')
     .split(/(?<!\\)\|/)
     .map((c) => c.trim())
   if (cells.every((c) => /^:?-+:?$/.test(c))) return null
-  return cells.filter(Boolean).join(' · ')
+  return cells
 }
 
 /** La guida divisa in sezioni, una per titolo di livello 2, 3 o 4; l'indice resta fuori */
-export function guideParts(md: string): GuidePart[] {
+export function guideParts(md: string, withTitle = false): GuidePart[] {
   const parts: GuidePart[] = []
   const used = new Map<string, number>()
   let current: { part: GuidePart; lines: string[] } | null = null
@@ -109,8 +119,42 @@ export function guideParts(md: string): GuidePart[] {
       if (para.length) paragraphs.push(paragraphOf(para.join(' ')))
       para = []
     }
+    let code: string[] | null = null
+    let rows: string[][] | null = null
+    const endTable = (): void => {
+      if (rows?.length)
+        paragraphs.push({
+          // nel testo, per la ricerca, le celle di una riga separate da « · »
+          text: rows.map((r) => plainMarkdown(r.filter(Boolean).join(' · '))).join('\n'),
+          rows
+        })
+      rows = null
+    }
     for (const raw of current.lines) {
       const line = raw.trimEnd()
+      // i blocchi di codice restano com'erano, riga per riga
+      if (/^\s*(```|~~~)/.test(line)) {
+        if (code) {
+          paragraphs.push({ text: code.join('\n'), code: true })
+          code = null
+        } else {
+          flush()
+          endTable()
+          code = []
+        }
+        continue
+      }
+      if (code) {
+        code.push(raw.replace(/\s+$/, ''))
+        continue
+      }
+      if (/^\s*\|/.test(line) && !imagesOf(line).length) {
+        flush()
+        const cells = tableCells(line)
+        if (cells) (rows ??= []).push(cells)
+        continue
+      }
+      endTable()
       if (!line.trim()) {
         flush()
         continue
@@ -122,18 +166,14 @@ export function guideParts(md: string): GuidePart[] {
         for (const image of images) paragraphs.push({ text: '', image })
         continue
       }
-      if (/^\s*\|/.test(line)) {
-        flush()
-        const row = tableLine(line)
-        if (row) paragraphs.push({ text: plainMarkdown(row) })
-        continue
-      }
       // una voce di un elenco comincia un paragrafo suo
       if (/^\s*([-*]|\d+\.)\s/.test(line)) flush()
       para.push(line.trim())
     }
+    if (code) paragraphs.push({ text: code.join('\n'), code: true })
+    endTable()
     flush()
-    current.part.paragraphs = paragraphs.filter((p) => p.text || p.lead || p.image)
+    current.part.paragraphs = paragraphs.filter((p) => p.text || p.lead || p.image || p.rows)
     current.part.text = current.part.paragraphs
       .filter((p) => !p.image)
       .map((p) => (p.lead ? p.lead + (p.text ? ' ' + p.text : '') : p.text))
@@ -143,7 +183,9 @@ export function guideParts(md: string): GuidePart[] {
   }
   for (const line of md.split('\n')) {
     if (/^(```|````)/.test(line.trim())) fence = !fence
-    const m = fence ? null : /^(#{2,4})\s+(.+?)\s*#*\s*$/.exec(line)
+    const m = fence
+      ? null
+      : (withTitle ? /^(#{1,4})\s+(.+?)\s*#*\s*$/ : /^(#{2,4})\s+(.+?)\s*#*\s*$/).exec(line)
     if (!m) {
       current?.lines.push(line)
       continue
@@ -172,6 +214,29 @@ export function guideParts(md: string): GuidePart[] {
   }
   close()
   return parts
+}
+
+/**
+ * La sezione indicata da un link della guida, fra quelle lette: #ancora nello stesso documento
+ * di `from`, file.md o file.md#ancora per un altro documento (README.md è la guida); null se il
+ * link porta fuori
+ */
+export function resolveGuideLink(
+  parts: GuidePart[],
+  href: string,
+  from: string | undefined
+): string | null {
+  const hash = href.indexOf('#')
+  const file = (hash < 0 ? href : href.slice(0, hash)).replace(/^\.\//, '')
+  const frag = hash < 0 ? '' : decodeURIComponent(href.slice(hash + 1))
+  let doc: string
+  if (!file) doc = from && from.includes('.md') ? from.slice(0, from.indexOf('.md') + 3) : ''
+  else if (file === 'README.md') doc = ''
+  else if (/^[^/]+\.md$/.test(file)) doc = file
+  else if (!/[/.]/.test(file)) return parts.some((p) => p.anchor === file) ? file : null
+  else return null
+  const target = doc ? (frag ? `${doc}#${frag}` : doc) : frag || (parts[0]?.anchor ?? '')
+  return parts.some((p) => p.anchor === target) ? target : null
 }
 
 /** Minuscole e senza accenti, per trovare «modalita» in «modalità» */

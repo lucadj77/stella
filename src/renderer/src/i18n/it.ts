@@ -3004,7 +3004,7 @@ export const it: Record<MessageKey, string> = {
   'app.help': 'Aiuto',
   'tip.help': 'Markup del testo, variabili di sistema, formule e scorciatoie da tastiera (F1)',
   'help.title': 'Aiuto',
-  'help.guide': 'Apri la guida completa (online)',
+  'help.guide': 'Leggi la guida completa',
   'help.support':
     "Stella Game Center è un'app gratuita. Se ti è utile, puoi offrirmi un caffè (PayPal)",
   'help.site': 'Sito: stella.lucadj.eu/it',
@@ -3066,7 +3066,7 @@ export const it: Record<MessageKey, string> = {
   'help.search.loading': 'Carico la guida…',
   'help.search.none': 'Nella guida non c’è niente per «{q}». Prova un’altra parola, o meno parole.',
   'help.search.failed': 'Non è stato possibile caricare la guida.',
-  'help.search.open': 'Apri nella guida',
+  'help.search.open': 'Leggi nella guida',
   'help.search.image': 'con un’immagine',
   'help.search.images': 'con {n} immagini',
   'help.search.imageOpen': 'Apri l’immagine a grandezza piena',
@@ -6748,6 +6748,19 @@ export const it: Record<MessageKey, string> = {
   'search.syn.backup': 'copia salvare sicurezza ripristinare backup',
   'search.syn.help': 'manuale guida markup scorciatoie formule aiuto',
   'help.part.back': '‹ Tutto l’aiuto',
+  'help.read.contents': 'Indice',
+  'help.read.prev': '‹ Precedente',
+  'help.read.next': 'Successiva ›',
+  'help.read.online': 'Apri online',
+  'help.read.loading': 'Carico la guida…',
+  'help.read.window': 'Apri in una finestra a parte',
+  'help.read.windowTip':
+    'La guida in una finestra sua: si può ingrandire, spostare e tenere accanto a Stella',
+  'help.read.offline':
+    'Nessuna connessione a internet: le immagini della guida non si possono scaricare. Il testo si legge lo stesso.',
+  'help.read.imagesFailed':
+    'Alcune immagini della guida non si sono scaricate: controlla la connessione a internet. Il testo si legge lo stesso.',
+  'guide.window.title': 'Guida di Stella',
   'drawer.open': 'Elenco di quest’area',
   'topbar.more': 'Altro',
   'search.why.noExport': 'Disponibile dopo una prima esportazione',

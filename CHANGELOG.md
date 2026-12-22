@@ -8,29 +8,59 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
-#### New
-
-- **A manual for writing tables by hand.** [Programming the game table](docs/guide/table-commands.md) teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic.
-
 #### Fixes
 
-- **Wide windows are wide again.** Since 1.19.1 Manage the project, Help, the image and font pickers, the formula assistant and other large windows opened only 480 px wide, with tabs on several rows. They have their own width again.
 - **The eye now hides layers with a "Visible if" condition.** Closing the eye in the Layers panel hides the layer in the editor and on the cards even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card.
 - **Add images starts from the last folder you used.** The window that copies images into the project now opens in the folder of the last images you added, even after restarting Stella, instead of Downloads.
 - **"Visible if" warns when an empty cell is not empty.** If the condition tests a field whose layer has a base value (an image, a text), the window explains that an empty cell takes that value, so the condition sees it as filled, and that clearing the layer's base value leaves it empty.
 
 ### Italiano
 
-#### Novità
-
-- **Un manuale per scrivere i tavoli a mano.** [Programmare il tavolo di gioco](docs/guida/tavolo-comandi.md) insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento.
-
 #### Correzioni
 
-- **Le finestre larghe tornano larghe.** Dalla 1.19.1 Gestisci il progetto, Aiuto, la scelta di immagini e font, l'assistente delle formule e altre finestre grandi si aprivano larghe solo 480 px, con le schede su più righe. Hanno di nuovo la loro larghezza.
 - **L'occhio ora nasconde i livelli con la condizione "Visibile se".** Chiudendo l'occhio nel pannello Livelli il livello sparisce nell'editor e sulle carte anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta.
 - **Aggiungi immagini riparte dall'ultima cartella usata.** La finestra che copia le immagini nel progetto si apre nella cartella delle ultime immagini aggiunte, anche dopo aver riavviato Stella, invece che su Download.
 - **«Visibile se» avvisa quando una cella vuota non è vuota.** Se la condizione prova un campo il cui livello ha un valore di base (un'immagine, un testo), la finestra spiega che la cella vuota prende quel valore, quindi per la condizione è piena, e che cancellando il valore di base del livello resta vuota.
+
+## 1.19.2
+
+### English
+
+This version brings the whole user guide inside Stella, fixes the Help button on the game table and gives the large windows their width back. It also includes the 1.19.2 beta: picks that follow the game.
+
+#### New
+
+- **The complete guide inside Stella.** **Read the complete user guide**, in the Help window (F1), opens the guide in the app instead of the browser: the chapters on the left, one section at a time on the right, with **‹ Previous** and **Next ›**. Links between sections stay in the window; code blocks and tables read as such. Search results and **Search a function** open the section there. The pictures still come from the internet: without a connection a notice says so and the text can be read anyway.
+- **The guide in its own window.** **Open in a separate window** moves the guide to a window of its own, to maximize, move and keep next to Stella while you work.
+- **A manual for writing tables by hand.** *Programming the game table* teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic. It comes after the guide in the Help window, and in the search.
+- **Picks that follow the game.** `pick` takes the filters `if=<formula>` (only the pieces for which the formula is true, reading their card, their grid cell, counters and calculations) and `near=@<piece> dist=<n> diag=yes` (only the pieces within n steps in the same grid). After the choice `{cell.num}` gives the chosen piece's cell.
+- Calculations that compare (`AND`, `>`…) are worth 1 when true and 0 when false.
+
+#### Fixes
+
+- On the game table the **Help** button and F1 seemed to do nothing: the window opened behind the table.
+- Guide and New project window: linking an existing Excel sheet no longer refers to the removed sidebar and to New set.
+
+- **Wide windows are wide again.** Since 1.19.1 Manage the project, Help, the image and font pickers, the formula assistant and other large windows opened only 480 px wide, with tabs on several rows. They have their own width again.
+
+### Italiano
+
+Questa versione porta tutta la guida dentro Stella, corregge il tasto Aiuto sul tavolo di gioco e ridà alle finestre grandi la loro larghezza. Comprende anche la beta della 1.19.2: scelte che seguono la partita.
+
+#### Novità
+
+- **La guida completa dentro Stella.** **Leggi la guida completa**, nella finestra Aiuto (F1), apre la guida nell'app invece che nel browser: i capitoli a sinistra, una sezione alla volta a destra, con **‹ Precedente** e **Successiva ›**. I link fra le sezioni restano nella finestra; blocchi di codice e tabelle si leggono come tali. I risultati della ricerca e **Cerca una funzione** aprono lì la sezione. Le immagini arrivano ancora da internet: senza connessione un avviso lo dice e il testo si legge lo stesso.
+- **La guida in una finestra sua.** **Apri in una finestra a parte** porta la guida in una finestra a parte, da ingrandire, spostare e tenere accanto a Stella mentre si lavora.
+- **Un manuale per scrivere i tavoli a mano.** *Programmare il tavolo di gioco* insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento. Si legge dopo la guida nella finestra Aiuto, e si trova con la ricerca.
+- **Scelte che seguono la partita.** `pick` ha i filtri `if=<formula>` (solo i pezzi per cui la formula è vera, leggendo la loro carta, la loro casella, i contatori e i calcoli) e `near=@<pezzo> dist=<n> diag=yes` (solo i pezzi a non più di n passi nella stessa griglia). Dopo la scelta `{cell.num}` dà la casella del pezzo scelto.
+- I calcoli che confrontano (`AND`, `>`…) valgono 1 se veri e 0 se falsi.
+
+#### Correzioni
+
+- Sul tavolo di gioco il tasto **Aiuto** e F1 sembravano non fare nulla: la finestra si apriva dietro il tavolo.
+- Guida e finestra Nuovo progetto: collegare un foglio Excel esistente non cita più la barra laterale tolta né Nuovo set.
+
+- **Le finestre larghe tornano larghe.** Dalla 1.19.1 Gestisci il progetto, Aiuto, la scelta di immagini e font, l'assistente delle formule e altre finestre grandi si aprivano larghe solo 480 px, con le schede su più righe. Hanno di nuovo la loro larghezza.
 
 ## 1.19.2-beta.1
 

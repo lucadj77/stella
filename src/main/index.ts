@@ -89,6 +89,7 @@ import { saveData, type DataChanges } from './project/save'
 import { markDataWritten, stopWatchingData, watchDataFile } from './project/watchData'
 import { copyProject, moveProject } from './project/relocate'
 import { inspectDataFile } from './project/inspect'
+import { closeGuideWindow, isGuideWindow, openGuideWindow } from './guideWindow'
 import { readSpreadsheet } from './project/spreadsheet'
 import { projectFilePath } from './project/projectFile'
 import {
@@ -213,7 +214,7 @@ if (!cliArgs)
     if (!isLauncherFile(path)) return
     e.preventDefault()
     const folder = dirname(path)
-    const win = BrowserWindow.getAllWindows()[0]
+    const win = BrowserWindow.getAllWindows().find((w) => !isGuideWindow(w))
     if (launchAsked && win && !win.webContents.isDestroyed()) {
       win.webContents.send('project:open-request', folder)
       if (win.isMinimized()) win.restore()
@@ -314,6 +315,7 @@ function createWindow(): void {
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
   })
+  mainWindow.on('closed', closeGuideWindow)
 
   // i link si aprono nel browser, solo se sono indirizzi web o di posta: un progetto scaricato da
   // altri non deve poter aprire file o programmi del computer
@@ -715,6 +717,9 @@ function registerIpc(): void {
     })
   })
   ipcMain.on('export:cancel', () => (cancelExport = true))
+  ipcMain.on('guide:open-window', (_, anchor: unknown) =>
+    openGuideWindow(typeof anchor === 'string' ? anchor : '', isWebLink)
+  )
 
   // ——— File del progetto su Steam Cloud (TTS 2) che nessun oggetto usa più ———
   ipcMain.handle('tts-cloud:unused', async (_, project: string) => {
@@ -1262,7 +1267,7 @@ if (!cliArgs)
     app.on('will-quit', () => stateFolder && clearAppState(stateFolder))
 
     app.on('activate', function () {
-      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+      if (!BrowserWindow.getAllWindows().some((w) => !isGuideWindow(w))) createWindow()
     })
   })
 
