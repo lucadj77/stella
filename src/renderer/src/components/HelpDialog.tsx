@@ -8,13 +8,14 @@ import {
   DISCORD_URL,
   DONATE_URL,
   siteUrl,
+  guideSectionAnchor,
   tutorialsUrl,
   type GuideSection
 } from '../../../shared/donate'
 import { videoStartUrl } from '../../../shared/videoSpots'
 import { VideoList } from './VideoButton'
 import { useCurrentVideos } from '../videoScreen'
-import { guideImageLink, guideLink, guideSectionLink } from '../guideLinks'
+import GuideReader, { GuideImage, GuideParagraphs } from './GuideReader'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/en'
@@ -164,39 +165,19 @@ function Marked({ text, query }: { text: string; query: string }): React.JSX.Ele
   )
 }
 
-/** Un'immagine della guida, presa da GitHub solo quando si apre la sezione; se non arriva (senza
- * rete, o in una versione di prova che non ha ancora il suo tag) resta la descrizione */
-function GuideImage({ src, alt }: { src: string; alt: string }): React.JSX.Element {
-  const { t, lang } = useI18n()
-  const [failed, setFailed] = useState(false)
-  const url = guideImageLink(lang, src)
-  return (
-    <figure className="guide-hit-figure">
-      {failed ? (
-        <p className="muted">{t('help.search.imageMissing', { alt })}</p>
-      ) : (
-        <a href={url} target="_blank" rel="noreferrer" title={t('help.search.imageOpen')}>
-          <img src={url} alt={alt} loading="lazy" onError={() => setFailed(true)} />
-        </a>
-      )}
-      {!failed && alt && <figcaption className="muted">{alt}</figcaption>}
-    </figure>
-  )
-}
-
 /** Risultati della ricerca nella guida: titolo, un pezzo del testo, la sezione da leggere qui */
 function GuideResults({
   query,
-  only
+  onRead
 }: {
   query: string
-  /** Ancora di una sola sezione da mostrare aperta, al posto dei risultati di una ricerca */
-  only?: string
+  /** Apre la sezione nella guida completa */
+  onRead(anchor: string): void
 }): React.JSX.Element {
   const { t, lang } = useI18n()
   const [parts, setParts] = useState<GuidePart[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [open, setOpen] = useState<string | null>(only ?? null)
+  const [open, setOpen] = useState<string | null>(null)
   useEffect(() => {
     let live = true
     loadGuide(lang).then(
@@ -207,15 +188,7 @@ function GuideResults({
       live = false
     }
   }, [lang])
-  const hits = useMemo(
-    () =>
-      !parts
-        ? []
-        : only
-          ? parts.filter((p) => p.anchor === only).map((part) => ({ part, snippet: '' }))
-          : searchGuide(parts, query),
-    [parts, query, only]
-  )
+  const hits = useMemo(() => (parts ? searchGuide(parts, query) : []), [parts, query])
   if (failed) return <p className="muted">{t('help.search.failed')}</p>
   if (!parts) return <p className="muted">{t('help.search.loading')}</p>
   if (!hits.length) return <p className="muted">{t('help.search.none', { q: query.trim() })}</p>
@@ -239,20 +212,17 @@ function GuideResults({
                   : t('help.search.images', { n: images(part) })}
               </span>
             )}
-            <a
-              className="guide-hit-open"
-              href={guideLink(lang, part.anchor)}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <button className="guide-hit-open link" onClick={() => onRead(part.anchor)}>
               {t('help.search.open')}
-            </a>
+            </button>
           </div>
           {open === part.anchor ? (
             <div className="guide-hit-text">
               {part.paragraphs.map((p, i) =>
                 p.image ? (
                   <GuideImage key={i} src={p.image.src} alt={p.image.alt} />
+                ) : p.code || p.rows ? (
+                  <GuideParagraphs key={i} paragraphs={[p]} onAnchor={onRead} />
                 ) : (
                   <p key={i} className={p.item ? 'guide-hit-item' : undefined}>
                     {p.lead && (
@@ -307,17 +277,18 @@ export default function HelpDialog({
   }
   const [query, setQuery] = useState('')
   const searching = query.trim().length >= 2
-  const [shown, setShown] = useState(part)
+  // la guida completa aperta nella finestra, alla sezione data ('' per l'inizio); null se chiusa
+  const [reading, setReading] = useState<string | null>(part ?? null)
   const field = t('help.sampleField')
   const icon = t('help.sampleIcon')
 
   return (
     <Dialog title={t('help.title')} onClose={onClose} className="help-backdrop">
-      <div className="help-dialog">
+      <div className={'help-dialog' + (reading !== null ? ' reading' : '')}>
         <p className="help-guide">
-          <a href={guideLink(lang)} target="_blank" rel="noreferrer">
+          <button className="link" onClick={() => setReading('')}>
             {t('help.guide')}
-          </a>
+          </button>
           {' · '}
           <a href={siteUrl(lang)} target="_blank" rel="noreferrer">
             {t('help.site')}
@@ -327,12 +298,14 @@ export default function HelpDialog({
             {t('help.discord')}
           </a>
         </p>
-        <p className="help-support">
-          <a href={DONATE_URL} target="_blank" rel="noreferrer">
-            {t('help.support')}
-          </a>
-        </p>
-        {screenVideos.length > 0 && (
+        {reading === null && (
+          <p className="help-support">
+            <a href={DONATE_URL} target="_blank" rel="noreferrer">
+              {t('help.support')}
+            </a>
+          </p>
+        )}
+        {reading === null && screenVideos.length > 0 && (
           <details className="help-screen-videos">
             <summary>{t('video.forScreen')}</summary>
             <div className="video-menu">
@@ -346,7 +319,10 @@ export default function HelpDialog({
           placeholder={t('help.search.placeholder')}
           aria-label={t('help.search.placeholder')}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setReading(null)
+          }}
           onKeyDown={(e) => {
             // Esc svuota la ricerca; con il campo già vuoto chiude la finestra come sempre
             if (e.key === 'Escape' && query) {
@@ -355,16 +331,15 @@ export default function HelpDialog({
             }
           }}
         />
-        {searching ? (
+        {reading !== null ? (
+          <GuideReader
+            key={reading}
+            anchor={reading || undefined}
+            onBack={() => setReading(null)}
+          />
+        ) : searching ? (
           <div className="help-body">
-            <GuideResults query={query} />
-          </div>
-        ) : shown ? (
-          <div className="help-body">
-            <button className="help-part-back" onClick={() => setShown(undefined)}>
-              {t('help.part.back')}
-            </button>
-            <GuideResults key={shown} query="" only={shown} />
+            <GuideResults query={query} onRead={setReading} />
           </div>
         ) : (
           <>
@@ -387,9 +362,12 @@ export default function HelpDialog({
                     {STEPS.map(([title, text, section]) => (
                       <li key={title}>
                         <strong>{t(title)}</strong> {t(text)}{' '}
-                        <a href={guideSectionLink(section, lang)} target="_blank" rel="noreferrer">
+                        <button
+                          className="link"
+                          onClick={() => setReading(guideSectionAnchor(section, lang))}
+                        >
                           {t('help.start.inGuide')}
-                        </a>
+                        </button>
                       </li>
                     ))}
                   </ol>

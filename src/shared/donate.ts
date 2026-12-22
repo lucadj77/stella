@@ -38,5 +38,8 @@ const GUIDE_SECTIONS = {
   }
 } as const
 export type GuideSection = keyof typeof GUIDE_SECTIONS
+/** L'ancora di un capitolo della guida nella lingua data (inglese per le lingue senza guida) */
+export const guideSectionAnchor = (section: GuideSection, lang: string): string =>
+  lang === 'it' ? GUIDE_SECTIONS[section].it : GUIDE_SECTIONS[section].en
 export const guideSectionUrl = (section: GuideSection, lang: string, ref = 'main'): string =>
-  guideUrl(lang, lang === 'it' ? GUIDE_SECTIONS[section].it : GUIDE_SECTIONS[section].en, ref)
+  guideUrl(lang, guideSectionAnchor(section, lang), ref)
