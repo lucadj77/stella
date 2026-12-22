@@ -211,7 +211,7 @@ export default function TablePrefs(props: {
                     onClick={() => props.onHandView({ layout: 'wrap', perRow: n })}
                   >
                     {n ? (
-                      n
+                      t('table.hand.perRow', { n })
                     ) : (
                       <>
                         <span className="table-cards-mini wrap" />
