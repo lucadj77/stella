@@ -4100,6 +4100,8 @@ export const en = {
   'fx.resultError': 'Error: {error}',
   'fx.result': 'Result on {card}: {value}',
   'fx.resultDefaults': 'Result with the template values: {value}',
+  'fx.baseValueNote':
+    "With an empty cell, {field} is still «{value}», the base value of the {field} layer: for this condition it is not empty. To leave it empty, clear the layer's base value.",
   'fx.cells': 'First cells',
   'fx.apply': 'Use formula',
   'fx.choose': 'Choose…',
