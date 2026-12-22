@@ -12,11 +12,19 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **A manual for writing tables by hand.** [Programming the game table](docs/guide/table-commands.md) teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic.
 
+#### Fixes
+
+- **Wide windows are wide again.** Since 1.19.1 Manage the project, Help, the image and font pickers, the formula assistant and other large windows opened only 480 px wide, with tabs on several rows. They have their own width again.
+
 ### Italiano
 
 #### Novità
 
 - **Un manuale per scrivere i tavoli a mano.** [Programmare il tavolo di gioco](docs/guida/tavolo-comandi.md) insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento.
+
+#### Correzioni
+
+- **Le finestre larghe tornano larghe.** Dalla 1.19.1 Gestisci il progetto, Aiuto, la scelta di immagini e font, l'assistente delle formule e altre finestre grandi si aprivano larghe solo 480 px, con le schede su più righe. Hanno di nuovo la loro larghezza.
 
 ## 1.19.2-beta.1
 
