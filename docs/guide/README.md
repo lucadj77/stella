@@ -1411,7 +1411,7 @@ When you use **Save as project color…** in the color picker, Stella looks for 
 
 The game table is where you play your prototype without leaving Stella: alone to try a rule, with friends sitting at the same computer or with players connected from their own browser. The components are those of the project, drawn as in the export, and every change to the sheet or a template shows up the next time the table opens. The table keeps the log of every move, the notes and the scores, and at the end of the test it writes the same summary as a recording on Tabletop Simulator.
 
-A table is a file `tables/<name>.table` in the project, with one line per element: what goes on the table, where, the decks, the hands, the turns, the automatic rules and the score sheet. You don't need to write it by hand: **Prepare the table** builds it with menus, and an AI agent can write it from the rulebook ([chapter 16](#16-working-with-an-ai-agent)). The format is described in [docs/format.md](../format.md).
+A table is a file `tables/<name>.table` in the project, with one line per element: what goes on the table, where, the decks, the hands, the turns, the automatic rules and the score sheet. You don't need to write it by hand: **Prepare the table** builds it with menus, and an AI agent can write it from the rulebook ([chapter 16](#16-working-with-an-ai-agent)). The format is described in [docs/format.md](../format.md); to learn how to write it by hand, line by line, read the manual [Programming the game table](table-commands.md).
 
 ### 13.1 Opening a table
 

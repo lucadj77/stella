@@ -11,12 +11,14 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **A template from a sheet you already have.** In **New component**, with **New template**, the **Sheet** menu now also lists the sheets already in the data file. Choose one and the template starts with one layer per column, named after it and already linked: images where the cells are file names or addresses, colored shapes for color codes, texts for the rest. The set uses the sheet's rows, so the cards are there right away; then you arrange the layers on the canvas.
+- **A manual for writing tables by hand.** [Programming the game table](docs/guide/table-commands.md) teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic.
 
 ### Italiano
 
 #### Novità
 
 - **Un template da un foglio che hai già.** In **Nuovo componente**, con **Template nuovo**, il menu **Foglio** elenca ora anche i fogli già presenti nel file dei dati. Scegline uno e il template nasce con un livello per ogni colonna, con il suo nome e già collegato: immagini dove le celle sono nomi di file o indirizzi, forme colorate per i codici colore, testi per il resto. Il set usa le righe del foglio, quindi le carte ci sono subito; poi sistemi i livelli sulla tela.
+- **Un manuale per scrivere i tavoli a mano.** [Programmare il tavolo di gioco](docs/guida/tavolo-comandi.md) insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento.
 
 ## 1.19.2-beta.1
 
