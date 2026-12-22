@@ -6679,6 +6679,8 @@ export const en = {
   'help.read.next': 'Next ›',
   'help.read.online': 'Open online',
   'help.read.loading': 'Loading the guide…',
+  'help.read.smaller': 'Smaller text',
+  'help.read.bigger': 'Larger text',
   'help.read.window': 'Open in a separate window',
   'help.read.windowTip':
     'The guide in its own window: you can maximize it, move it and keep it next to Stella',

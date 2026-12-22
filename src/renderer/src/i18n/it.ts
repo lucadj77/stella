@@ -6753,6 +6753,8 @@ export const it: Record<MessageKey, string> = {
   'help.read.next': 'Successiva ›',
   'help.read.online': 'Apri online',
   'help.read.loading': 'Carico la guida…',
+  'help.read.smaller': 'Testo più piccolo',
+  'help.read.bigger': 'Testo più grande',
   'help.read.window': 'Apri in una finestra a parte',
   'help.read.windowTip':
     'La guida in una finestra sua: si può ingrandire, spostare e tenere accanto a Stella',

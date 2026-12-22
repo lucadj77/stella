@@ -6852,6 +6852,8 @@ export const fr: Record<MessageKey, string> = {
   'help.read.next': 'Suivante ›',
   'help.read.online': 'Ouvrir en ligne',
   'help.read.loading': 'Chargement du guide…',
+  'help.read.smaller': 'Texte plus petit',
+  'help.read.bigger': 'Texte plus grand',
   'help.read.window': 'Ouvrir dans une fenêtre séparée',
   'help.read.windowTip':
     'Le guide dans sa propre fenêtre : on peut l’agrandir, la déplacer et la garder à côté de Stella',

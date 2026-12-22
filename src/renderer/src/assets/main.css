@@ -5621,15 +5621,47 @@ select.from-template {
 .guide-reader-text {
   overflow-y: auto;
   padding-right: 8px;
+  /* la grandezza scelta con A− e A+ (--guide-size); tutto il resto la segue in em */
+  font-size: var(--guide-size, 15px);
 }
 
-.guide-reader-text h2,
-.guide-reader-text h3 {
+.guide-reader-text h2 {
+  font-size: 1.5em;
   margin: 2px 0 10px;
 }
 
-.guide-reader-text p {
-  font-size: 14px;
+.guide-reader-text h3 {
+  font-size: 1.25em;
+  margin: 2px 0 10px;
+}
+
+.guide-reader-text p,
+.guide-reader-text .guide-reader-sections,
+.guide-reader-text .guide-reader-steps button {
+  font-size: 1em;
+}
+
+.guide-reader-text .guide-hit-chapter,
+.guide-reader-text .guide-hit-figure figcaption {
+  font-size: 0.85em;
+}
+
+.guide-reader-text .guide-code {
+  font-size: 0.87em;
+}
+
+.guide-reader-text .guide-table {
+  font-size: 0.93em;
+}
+
+.guide-reader-zoom {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.guide-reader-zoom button {
+  min-width: 40px;
+  font-weight: 700;
 }
 
 .guide-reader-text .guide-hit-figure img {

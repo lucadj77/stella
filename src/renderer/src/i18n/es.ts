@@ -6789,6 +6789,8 @@ export const es: Record<MessageKey, string> = {
   'help.read.next': 'Siguiente ›',
   'help.read.online': 'Abrir en línea',
   'help.read.loading': 'Cargando la guía…',
+  'help.read.smaller': 'Texto más pequeño',
+  'help.read.bigger': 'Texto más grande',
   'help.read.window': 'Abrir en una ventana aparte',
   'help.read.windowTip':
     'La guía en su propia ventana: se puede maximizar, mover y tener junto a Stella',

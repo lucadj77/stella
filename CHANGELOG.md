@@ -8,6 +8,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### New
+
+- **Text size in the guide.** **A−** and **A+** at the top of the guide make its text smaller or larger, in the Help window and in the separate window; Stella remembers the size. The text now starts a little larger than before (15 instead of 14 points).
+
 #### Fixes
 
 - **The eye now hides layers with a "Visible if" condition.** Closing the eye in the Layers panel hides the layer in the editor and on the cards even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card.
@@ -15,6 +19,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **"Visible if" warns when an empty cell is not empty.** If the condition tests a field whose layer has a base value (an image, a text), the window explains that an empty cell takes that value, so the condition sees it as filled, and that clearing the layer's base value leaves it empty.
 
 ### Italiano
+
+#### Novità
+
+- **Grandezza del testo nella guida.** **A−** e **A+** in cima alla guida rimpiccioliscono o ingrandiscono il testo, nella finestra Aiuto e in quella a parte; Stella ricorda la grandezza. Il testo parte un po' più grande di prima (15 punti invece di 14).
 
 #### Correzioni
 

@@ -6848,6 +6848,8 @@ export const de: Record<MessageKey, string> = {
   'help.read.next': 'Weiter ›',
   'help.read.online': 'Online öffnen',
   'help.read.loading': 'Handbuch wird geladen…',
+  'help.read.smaller': 'Kleinerer Text',
+  'help.read.bigger': 'Größerer Text',
   'help.read.window': 'In einem eigenen Fenster öffnen',
   'help.read.windowTip':
     'Das Handbuch in einem eigenen Fenster: man kann es maximieren, verschieben und neben Stella halten',
