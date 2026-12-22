@@ -1305,6 +1305,31 @@ html.keyboard-open body {
 .dialog:focus {
   outline: none;
 }
+/* il titolo sposta la finestra; arrotolata resta solo lui e il resto dell'app si usa */
+.dialog h2.dialog-grip {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.dialog h2.dialog-grip:active {
+  cursor: grabbing;
+}
+/* il contenuto non cambia l'impaginazione delle finestre a colonna */
+.dialog-body {
+  display: contents;
+}
+.dialog-backdrop.rolled {
+  pointer-events: none;
+}
+.dialog-backdrop.rolled .dialog {
+  pointer-events: auto;
+}
+.dialog.rolled h2 {
+  margin-bottom: 0;
+}
+.dialog-body[hidden] {
+  display: none;
+}
 
 .dialog h2 {
   display: flex;
@@ -1323,7 +1348,8 @@ html.keyboard-open body {
   overflow-wrap: anywhere;
 }
 
-.dialog-close {
+.dialog-close,
+.dialog-roll {
   flex: none;
   width: 30px;
   height: 30px;
@@ -1337,7 +1363,8 @@ html.keyboard-open body {
   cursor: pointer;
 }
 
-.dialog-close:hover {
+.dialog-close:hover,
+.dialog-roll:hover {
   color: var(--text);
   background: rgba(127, 127, 127, 0.15);
   border-color: var(--border);

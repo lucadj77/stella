@@ -175,6 +175,7 @@ import {
 } from '../../shared/model/docRefs'
 import {
   findInProject,
+  isColorHit,
   replaceInProject,
   type FindHit,
   type FindPlace,
@@ -2662,7 +2663,7 @@ function App(): React.JSX.Element {
   /** Dove lo stesso codice è scritto ancora a mano (i nomi delle variabili non si toccano) */
   const colorUses =
     colorOffer && project
-      ? findInProject(findScope(project), colorOffer.color, { wholeWord: true })
+      ? findInProject(findScope(project), colorOffer.color, { wholeWord: true }).filter(isColorHit)
       : []
   // nessun'altra copia: non si propone niente (e la proposta non resta in sospeso)
   if (colorOffer && !colorUses.length) setColorOffer(null)
@@ -5705,6 +5706,7 @@ function App(): React.JSX.Element {
                                 query: colorOffer.color,
                                 replacement: colorOffer.name,
                                 options: { wholeWord: true },
+                                only: isColorHit,
                                 intro: t('findAll.colorOffer', {
                                   color: colorOffer.color,
                                   name: colorOffer.name,

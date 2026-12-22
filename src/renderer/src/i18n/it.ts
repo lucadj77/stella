@@ -3274,6 +3274,9 @@ export const it: Record<MessageKey, string> = {
   'app.backup': 'Backup…',
   'tip.backup': 'Copie di sicurezza del progetto, da ripristinare se qualcosa va storto',
   'dialog.close': 'Chiudi',
+  'dialog.move': 'Trascina per spostare · doppio clic per arrotolare',
+  'dialog.roll': "Arrotola: resta solo il titolo e si vede quello che c'è sotto",
+  'dialog.unroll': 'Srotola',
   'backup.title': 'Backup del progetto',
   'backup.intro':
     'Un backup contiene i file salvati del progetto, senza la cartella export. Ripristinarlo crea una nuova cartella accanto al progetto, senza toccare quello attuale.',

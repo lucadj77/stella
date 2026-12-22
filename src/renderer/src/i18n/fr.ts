@@ -3327,6 +3327,9 @@ export const fr: Record<MessageKey, string> = {
   'app.backup': 'Sauvegarde…',
   'tip.backup': 'Copies de sécurité du projet, à restaurer en cas de problème',
   'dialog.close': 'Fermer',
+  'dialog.move': 'Glisser pour déplacer · double-clic pour enrouler',
+  'dialog.roll': "Enrouler : seul le titre reste et on voit ce qu'il y a dessous",
+  'dialog.unroll': 'Dérouler',
   'backup.title': 'Sauvegarde du projet',
   'backup.intro':
     "Une sauvegarde contient les fichiers enregistrés du projet, sans le dossier d'export. La restaurer crée un nouveau dossier à côté du projet, sans toucher à l'actuel.",

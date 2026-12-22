@@ -289,3 +289,6 @@ export function replaceInProject(
   }
   return { documents, notes, sets, templates, variables, count }
 }
+
+/** Un risultato in un colore di un livello (colore, riempimento, contorno, tinta, sfondo, ombra) */
+export const isColorHit = (h: FindHit): boolean => h.place.kind === 'layer' && !!h.place.path

@@ -3226,6 +3226,9 @@ export const en = {
   'app.backup': 'Backup…',
   'tip.backup': 'Safety copies of the project, to restore if something goes wrong',
   'dialog.close': 'Close',
+  'dialog.move': 'Drag to move · double-click to roll up',
+  'dialog.roll': 'Roll up: keep only the title and see what is underneath',
+  'dialog.unroll': 'Unroll',
   'backup.title': 'Project backup',
   'backup.intro':
     'A backup holds the saved project files, without the export folder. Restoring it creates a new folder next to the project, leaving the current one untouched.',

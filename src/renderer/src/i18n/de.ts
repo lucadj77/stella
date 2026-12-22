@@ -3331,6 +3331,9 @@ export const de: Record<MessageKey, string> = {
   'app.backup': 'Sicherung…',
   'tip.backup': 'Sicherheitskopien des Projekts, zum Wiederherstellen, falls etwas schiefgeht',
   'dialog.close': 'Schließen',
+  'dialog.move': 'Ziehen zum Verschieben · Doppelklick zum Einrollen',
+  'dialog.roll': 'Einrollen: nur der Titel bleibt, darunter wird alles sichtbar',
+  'dialog.unroll': 'Ausrollen',
   'backup.title': 'Projektsicherung',
   'backup.intro':
     'Eine Sicherung enthält die gespeicherten Projektdateien, ohne den Exportordner. Beim Wiederherstellen entsteht ein neuer Ordner neben dem Projekt; das aktuelle bleibt unberührt.',

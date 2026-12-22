@@ -3286,6 +3286,9 @@ export const es: Record<MessageKey, string> = {
   'app.backup': 'Copia de seguridad…',
   'tip.backup': 'Copias de seguridad del proyecto, para restaurar si algo sale mal',
   'dialog.close': 'Cerrar',
+  'dialog.move': 'Arrastra para mover · doble clic para enrollar',
+  'dialog.roll': 'Enrollar: queda solo el título y se ve lo que hay debajo',
+  'dialog.unroll': 'Desenrollar',
   'backup.title': 'Copia de seguridad del proyecto',
   'backup.intro':
     'Una copia de seguridad contiene los archivos guardados del proyecto, sin la carpeta de exportación. Al restaurarla se crea una carpeta nueva junto al proyecto, sin tocar la actual.',
