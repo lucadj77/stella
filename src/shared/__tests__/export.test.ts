@@ -217,14 +217,15 @@ describe('Tabletop Simulator', () => {
     ) as { ObjectStates: Record<string, unknown>[] }
     expect(one.ObjectStates[0]).toMatchObject({ Name: 'CardCustom', CardID: 100, Nickname: 'Eroi' })
   })
-  it('le carte orizzontali vanno di traverso: il lato corto misura come il lato lungo del poker', () => {
+  it('le carte orizzontali: il lato corto misura come il lato lungo del poker, senza SidewaysCard', () => {
     const sheet = { faceUrl: 'f', backUrl: 'b', cols: 1, rows: 1, uniqueBack: false }
     const card = [{ sheet: 0, slot: 0, nickname: '', description: '' }]
     // plancia grande come due carte da poker affiancate: 126 × 88, giusta a scala 1
     const wide = ttsSavedObject('Plancia', [sheet], card, 126, 88) as {
       ObjectStates: { SidewaysCard: boolean; Transform: { scaleX: number } }[]
     }
-    expect(wide.ObjectStates[0].SidewaysCard).toBe(true)
+    // SidewaysCard girerebbe di 90° lo zoom con Alt di una carta già orizzontale
+    expect(wide.ObjectStates[0].SidewaysCard).toBe(false)
     expect(wide.ObjectStates[0].Transform.scaleX).toBe(1)
     const tall = ttsSavedObject('Eroi', [sheet], card, 63, 88) as typeof wide
     expect(tall.ObjectStates[0]).toMatchObject({ SidewaysCard: false, Transform: { scaleX: 1 } })

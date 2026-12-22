@@ -1147,11 +1147,12 @@ export function ttsSavedObject(
   cards: TtsDeckCard[],
   /** Larghezza della carta in mm, per la scala */
   cardWidth = 63,
-  /** Altezza della carta in mm: le carte orizzontali sono "di traverso" in TTS */
+  /** Altezza della carta in mm: la scala viene sempre dall'altezza */
   cardHeight = 88
 ): Record<string, unknown> {
-  // una carta orizzontale va messa di traverso; la scala viene sempre dall'altezza
-  const sideways = cardWidth > cardHeight
+  // SidewaysCard resta false: serve alle carte con il fronte girato rispetto al retro (lo zoom con
+  // Alt e la mano le mostrano girate di 90°); le carte di Stella hanno fronte e retro nello stesso
+  // verso, e TTS dà già alla carta la forma dell'immagine, anche orizzontale
   const scale = ttsCardScale(cardHeight)
   const customDeck = (i: number): Record<string, unknown> => ({
     [String(i + 1)]: {
@@ -1177,7 +1178,7 @@ export function ttsSavedObject(
     Grid: true,
     Snap: true,
     Hands: true,
-    SidewaysCard: sideways,
+    SidewaysCard: false,
     ...extrasFields(
       c.extras,
       { w: cardWidth, h: cardHeight },
@@ -1202,7 +1203,7 @@ export function ttsSavedObject(
           Grid: true,
           Snap: true,
           Hands: false,
-          SidewaysCard: sideways,
+          SidewaysCard: false,
           ...unionTags(cards.map((c) => c.extras))
         }
   return savedFile(object)
