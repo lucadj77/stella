@@ -31,8 +31,8 @@ const surelyImage = (v: string): boolean => {
 }
 
 /**
- * Le colonne del foglio che diventano livelli, con il tipo indovinato. Restano fuori `amount`
- * (le copie), `template` (la variante della carta), le proprietà (`titolo.color`) e le
+ * Le colonne del foglio che diventano livelli, con il tipo indovinato. Restano fuori `amount` e
+ * la colonna delle copie scelta, `template` (la variante della carta), le proprietà (`titolo.color`) e le
  * traduzioni (`titolo@en`), che valgono per il livello della loro colonna.
  *
  * @param assets immagini del progetto (percorsi sotto assets/): in una colonna con un nome da
@@ -41,7 +41,9 @@ const surelyImage = (v: string): boolean => {
  */
 export function sheetColumns(
   sheet: Pick<Sheet, 'headers' | 'rows'>,
-  assets: string[] = []
+  assets: string[] = [],
+  /** La colonna delle copie scelta per il set: non diventa un livello */
+  copies: string = 'amount'
 ): SheetColumn[] {
   const names = new Set<string>()
   for (const a of assets) {
@@ -54,7 +56,7 @@ export function sheetColumns(
   const out: SheetColumn[] = []
   sheet.headers.forEach((header, i) => {
     const h = header.trim()
-    if (!h || h === 'amount' || h === TEMPLATE_COLUMN) return
+    if (!h || h === 'amount' || h === copies || h === TEMPLATE_COLUMN) return
     if (h.includes('.') || splitLanguage(h).language !== null) return
     if (out.some((c) => c.column === h)) return
     const values = sheet.rows.map((r) => (r[i] ?? '').trim()).filter((v) => v !== '')

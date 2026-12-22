@@ -1,3 +1,5 @@
+import { CopiesColumnContext } from './copiesContext'
+import { copiesColumn } from '../../../shared/model/copies'
 import { splitLanguage } from '../../../shared/model/language'
 import Menu, { type MenuItem } from '../components/Menu'
 import { useScreenVideos } from '../videoScreen'
@@ -243,6 +245,7 @@ export default function SetView({
   onEndCompare(): void
 }): React.JSX.Element {
   const { t, lang } = useI18n()
+  const copiesCol = copiesColumn(set)
   const comma = lang !== 'en'
   const [selection, setSelection] = useState<number[]>(() =>
     initialRow !== undefined && initialRow < (set.data?.rows.length ?? 0) ? [initialRow] : [0]
@@ -451,8 +454,8 @@ export default function SetView({
   // colonne mostrate: tutte quelle modificabili, tranne le nascoste; i livelli fissi e con
   // formula solo a richiesta
   const allColumns = useMemo(
-    () => (set.data ? setColumns(set.data, template, [...new Set(rowTemplates)]) : []),
-    [set.data, template, rowTemplates]
+    () => (set.data ? setColumns(set.data, template, [...new Set(rowTemplates)], copiesCol) : []),
+    [set.data, template, rowTemplates, copiesCol]
   )
   const hidden = new Set(set.hiddenColumns ?? [])
   const pinned = new Set(set.pinnedProperties ?? [])
@@ -460,8 +463,9 @@ export default function SetView({
     (c) => !hidden.has(c.header) && (!c.computed || set.showComputed)
   )
   const booleans = useMemo(
-    () => (set.data ? booleanColumns(set.data, template) : new Map<string, boolean | null>()),
-    [set.data, template]
+    () =>
+      set.data ? booleanColumns(set.data, template, copiesCol) : new Map<string, boolean | null>(),
+    [set.data, template, copiesCol]
   )
   // colonne con l'elenco del livello: in tabella si scelgono da una tendina
   // le varianti del template del set: si scelgono nella colonna template
@@ -727,7 +731,7 @@ export default function SetView({
         label: t('cardMenu.copies'),
         title: t('cardForm.amountHint'),
         disabled: !!readOnly || many,
-        onClick: field('amount')
+        onClick: field(copiesCol)
       },
       {
         label: t('cardMenu.otherTemplate'),
@@ -844,7 +848,7 @@ export default function SetView({
               edit={inline}
               scale={scale}
               value={sheet.rows[current]?.[sheet.headers.indexOf(inline.column)] ?? ''}
-              fields={sheet.headers.filter((h) => h !== 'amount' && !h.includes('.'))}
+              fields={sheet.headers.filter((h) => h !== copiesCol && !h.includes('.'))}
               onChange={(v) =>
                 onChange(
                   writeCells(sheet, [inline.row], inline.column, v),
@@ -914,7 +918,7 @@ export default function SetView({
   const writingIndex = writing ? sheet.headers.indexOf(writing) : -1
   const writingFields = [
     ...new Set([
-      ...sheet.headers.filter((h) => h !== 'amount' && !h.includes('.')),
+      ...sheet.headers.filter((h) => h !== copiesCol && !h.includes('.')),
       ...(template
         ? walkLayers([...template.front, ...template.back])
             .filter((l) => l.type !== 'group')
@@ -1014,7 +1018,7 @@ export default function SetView({
   )
 
   return (
-    <>
+    <CopiesColumnContext.Provider value={copiesCol}>
       {previewSide === 'left' && !narrow && (
         <>
           {preview}
@@ -1085,7 +1089,7 @@ export default function SetView({
                     .filter((h) => h && !h.includes('.'))
                     .map((h) => (
                       <option key={h} value={h}>
-                        {h === 'amount' ? t('cardForm.amount') : h}
+                        {h === copiesCol ? t('cardForm.amount') : h}
                       </option>
                     ))}
                 </select>
@@ -1115,7 +1119,9 @@ export default function SetView({
                         .filter((h) => h && !h.includes('.'))
                         .map((h) => (
                           <option key={h} value={h}>
-                            {t('set.sortBy', { column: h === 'amount' ? t('cardForm.amount') : h })}
+                            {t('set.sortBy', {
+                              column: h === copiesCol ? t('cardForm.amount') : h
+                            })}
                           </option>
                         ))}
                     </select>
@@ -1215,9 +1221,12 @@ export default function SetView({
                 onChange={onChangeColumns}
                 onReset={() => {
                   onChangeColumns({
-                    hiddenColumns: defaultHiddenColumns(allColumns, template, [
-                      ...new Set(rowTemplates)
-                    ]),
+                    hiddenColumns: defaultHiddenColumns(
+                      allColumns,
+                      template,
+                      [...new Set(rowTemplates)],
+                      copiesCol
+                    ),
                     showComputed: false
                   })
                   setDetails(new Set())
@@ -1622,7 +1631,7 @@ export default function SetView({
           onClose={() => setAddingColumn(false)}
         />
       )}
-    </>
+    </CopiesColumnContext.Provider>
   )
 }
 

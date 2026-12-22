@@ -1,3 +1,4 @@
+import { AMOUNT, copiesColumn } from '../../shared/model/copies'
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
 import AiToolsDialog from './components/AiToolsDialog'
 import Menu, { type MenuEntry, type MenuItem } from './components/Menu'
@@ -154,7 +155,12 @@ import { askChoice, askConfirm, confirmKey, showNotice } from './components/conf
 import ErrorBoundary from './components/ErrorBoundary'
 import FirstSteps from './components/FirstSteps'
 import { columnLayers } from '../../shared/model/columnTemplate'
-import { ChangeSheetDialog, DuplicateDialog, NewComponentDialog } from './components/setDialogs'
+import {
+  ChangeSheetDialog,
+  CopiesDialog,
+  DuplicateDialog,
+  NewComponentDialog
+} from './components/setDialogs'
 import { changeSheet, sheetChoices } from '../../shared/model/changeSheet'
 import DataCheckDialog from './components/DataCheckDialog'
 import ImportSheetDialog from './components/ImportSheetDialog'
@@ -734,6 +740,8 @@ function App(): React.JSX.Element {
   /** Set di cui si sta cambiando il nome */
   const [renamingSet, setRenamingSet] = useState<number | null>(null)
   const [changingSheet, setChangingSheet] = useState<number | null>(null)
+  /** Il set di cui si sceglie la colonna delle copie */
+  const [choosingCopies, setChoosingCopies] = useState<number | null>(null)
   /** Template di cui si sta cambiando il nome */
   const [renamingTemplate, setRenamingTemplate] = useState<string | null>(null)
   // nome nuovo per un tavolo di gioco o un playtest (dal menu della barra laterale)
@@ -1393,7 +1401,7 @@ function App(): React.JSX.Element {
     index: number,
     view: Pick<
       SetDefinition,
-      'hiddenColumns' | 'showComputed' | 'pinnedProperties' | 'colors' | 'generations'
+      'hiddenColumns' | 'showComputed' | 'pinnedProperties' | 'colors' | 'generations' | 'copies'
     >
   ): void => {
     if (!project) return
@@ -1404,6 +1412,7 @@ function App(): React.JSX.Element {
       if (!next.pinnedProperties?.length) delete next.pinnedProperties
       if (!next.colors) delete next.colors
       if (!next.generations?.length) delete next.generations
+      if (!next.copies || next.copies === AMOUNT) delete next.copies
       return next
     }
     setProject({
@@ -1439,7 +1448,7 @@ function App(): React.JSX.Element {
     const data = generated
       ? generated.sheet
       : regen
-        ? regenerateSheet(set.data!, generator!, seed ?? 0)
+        ? regenerateSheet(set.data!, generator!, seed ?? 0, copiesColumn(set))
         : set.data
     const nextGen =
       generator && seed !== undefined && isRandomSpec(generator.spec)
@@ -2899,7 +2908,8 @@ function App(): React.JSX.Element {
     name: string,
     template: string,
     sheetName: string | null,
-    fresh?: Template
+    fresh?: Template,
+    copies?: string
   ): void => {
     if (!project || (!sheetName && dataLocked())) return
     // un CSV ha un foglio solo: si può collegare quello, non crearne un altro
@@ -2916,7 +2926,12 @@ function App(): React.JSX.Element {
         project.unusedData?.find((x) => x.name === sheetName) ??
         newSheet(sheetName, tpl))
       : dieSheet(newSheet(name, tpl), tpl)
-    const def = { name, template, ...(data.name !== name ? { sheet: data.name } : {}) }
+    const def = {
+      name,
+      template,
+      ...(data.name !== name ? { sheet: data.name } : {}),
+      ...(copies ? { copies } : {})
+    }
     setHistory((h) => ({
       past: [...h.past, { sets: project.sets, file: project.file }],
       future: [],
@@ -2974,7 +2989,7 @@ function App(): React.JSX.Element {
     const data: Sheet = src.data
       ? { ...src.data, name, rows: src.data.rows.map((r) => [...r]) }
       : { name, headers: ['amount'], rows: [] }
-    const def = { name, template: src.template }
+    const def = { name, template: src.template, ...(src.copies ? { copies: src.copies } : {}) }
     setHistory((h) => ({
       past: [...h.past, { sets: project.sets, file: project.file }],
       future: [],
@@ -3869,6 +3884,11 @@ function App(): React.JSX.Element {
           setError({ key: 'save.csvOneSheet' })
         else setChangingSheet(index)
       }
+    },
+    {
+      label: t('copies.menu'),
+      title: t('copies.hint'),
+      onClick: () => setChoosingCopies(index)
     },
     {
       label: t('sidebar.duplicate'),
@@ -5520,6 +5540,18 @@ function App(): React.JSX.Element {
                                 onClose={() => setChangingSheet(null)}
                               />
                             )}
+                            {choosingCopies !== null && project?.sets[choosingCopies] && (
+                              <CopiesDialog
+                                set={project.sets[choosingCopies].name}
+                                headers={project.sets[choosingCopies].data?.headers ?? []}
+                                current={copiesColumn(project.sets[choosingCopies])}
+                                onChange={(copies) => {
+                                  setColumnsView(choosingCopies, { copies })
+                                  setChoosingCopies(null)
+                                }}
+                                onClose={() => setChoosingCopies(null)}
+                              />
+                            )}
                             {duplicating && project && (
                               <DuplicateDialog
                                 title={
@@ -5656,15 +5688,16 @@ function App(): React.JSX.Element {
                                   setCreatingSet(false)
                                   void addReadyTemplate(id)
                                 }}
-                                onCreate={(name, choice, sheet) =>
+                                onCreate={(name, choice, sheet, copies) =>
                                   'fresh' in choice
                                     ? createSet(
                                         name,
                                         choice.fresh.name,
                                         sheet,
-                                        buildTemplate(choice.fresh)
+                                        buildTemplate(choice.fresh),
+                                        copies
                                       )
-                                    : createSet(name, choice.existing, sheet)
+                                    : createSet(name, choice.existing, sheet, undefined, copies)
                                 }
                                 onClose={() => setCreatingSet(false)}
                               />

@@ -33,7 +33,7 @@ export function buildSets(
       const { headers, rows } = s.data
       const info = systemOfSet(project.file, s)
       const cards = rows.map((row, i) => {
-        const card = rowToCard(headers, row)
+        const card = rowToCard(headers, row, info.copies)
         const system = { ...info, number: i + 1 }
         const own = cardTemplate(headers, row, tpl, project.templates, {
           variables: project.file.variables,

@@ -217,6 +217,13 @@ export const de: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Neue Vorlage',
   'newComponent.existingTemplate': 'Vorhandene Vorlage',
   'newComponent.noTemplates': 'Das Projekt hat noch keine Vorlagen',
+  'copies.menu': 'Spalte für Kopien…',
+  'copies.title': 'Spalte für Kopien von {set}',
+  'copies.label': 'Spalte für Kopien',
+  'copies.amountMissing': 'amount (je 1 Kopie, nicht im Blatt)',
+  'copies.missing': '{column} (nicht im Blatt)',
+  'copies.hint':
+    'Die Spalte des Blatts, die sagt, wie viele Kopien jeder Komponente entstehen. Eine leere Zelle oder eine ohne Zahl gilt als 1 Kopie.',
   'newComponent.fromSheet':
     'Die Vorlage beginnt mit einer Ebene pro Spalte, schon verknüpft: {columns}. Danach verschiebst und skalierst du sie auf der Arbeitsfläche.',
   'newComponent.fromSheetEmpty':

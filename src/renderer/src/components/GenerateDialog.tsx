@@ -1,3 +1,4 @@
+import { useCopiesColumn } from '../set/copiesContext'
 import { Fragment, useContext, useMemo, useState } from 'react'
 import NumInput from './NumInput'
 import { confirmKey } from './confirm'
@@ -124,6 +125,7 @@ function GenerateForm({
 }): React.JSX.Element {
   const { t } = useI18n()
   const assets = useContext(AssetsContext)
+  const copiesCol = useCopiesColumn()
   const columns = useMemo(
     () =>
       [
@@ -132,8 +134,8 @@ function GenerateForm({
           ...choices.keys(),
           ...sheet.headers.filter((h) => h && !h.includes('.'))
         ])
-      ].filter((c) => c !== 'amount'),
-    [template, choices, sheet.headers]
+      ].filter((c) => c !== 'amount' && c !== copiesCol),
+    [template, choices, sheet.headers, copiesCol]
   )
   /** Le voci come si scrivono tra i valori: «Vuoto» (uno spazio) diventa "" */
   const tokens = useMemo(
@@ -934,7 +936,7 @@ function GenerateForm({
                 ))
               )
                 return
-              const out = addGenerated(sheet, result, mode)
+              const out = addGenerated(sheet, result, mode, copiesCol)
               const spec = {
                 columns: list,
                 filter: isSequence ? '' : filter,

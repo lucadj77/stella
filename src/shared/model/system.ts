@@ -1,3 +1,4 @@
+import { AMOUNT, copiesColumn, parseCopies } from './copies'
 import type { LoadedSet } from '../project'
 import type { Side, Template } from './template'
 
@@ -43,6 +44,8 @@ export interface SystemInfo {
   seed?: number
   /** Il foglio del set: i vertici del d4 leggono i valori delle altre righe del dado */
   sheet?: { headers: string[]; rows: string[][] }
+  /** Colonna delle copie del set, se non è `amount` */
+  copies?: string
 }
 
 /** Oggi, AAAA-MM-GG nell'ora locale */
@@ -76,18 +79,17 @@ export function projectSystem(project: string | ProjectMeta): SystemInfo {
 /** Le informazioni di un set per le sue carte; number e copy si aggiungono carta per carta */
 export function systemOfSet(
   project: string | ProjectMeta,
-  set: Pick<LoadedSet, 'name' | 'data' | 'seed'>
+  set: Pick<LoadedSet, 'name' | 'data' | 'seed' | 'copies'>
 ): SystemInfo {
-  const amount = set.data?.headers.indexOf('amount') ?? -1
+  const copies = copiesColumn(set)
+  const amount = set.data?.headers.indexOf(copies) ?? -1
   const rows = set.data?.rows ?? []
-  const cards = rows.reduce((sum, r) => {
-    const n = amount >= 0 ? parseInt(r[amount] ?? '', 10) : NaN
-    return sum + (Number.isFinite(n) && n >= 0 ? n : 1)
-  }, 0)
+  const cards = rows.reduce((sum, r) => sum + parseCopies(amount >= 0 ? r[amount] : ''), 0)
   return {
     ...projectSystem(project),
     set: set.name,
     ...(set.seed !== undefined ? { seed: set.seed } : {}),
+    ...(copies !== AMOUNT ? { copies } : {}),
     rows: rows.length,
     cards,
     ...(set.data ? { sheet: set.data } : {})

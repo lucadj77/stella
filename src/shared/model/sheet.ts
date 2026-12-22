@@ -1,3 +1,4 @@
+import { AMOUNT } from './copies'
 import type { Sheet } from '../project'
 import { splitLanguage } from './language'
 import { plainText } from './markup'
@@ -184,8 +185,8 @@ export function renameColumn(s: Sheet, col: number, header: string): Sheet {
  * valore da una colonna (con il nome del livello o quello indicato). Per un set nuovo sono le
  * intestazioni.
  */
-export function templateColumns(t: Template): string[] {
-  const cols = ['amount']
+export function templateColumns(t: Template, copies: string = AMOUNT): string[] {
+  const cols = [copies]
   for (const l of walkLayers([...t.front, ...t.back])) {
     if (l.source.kind !== 'column') continue
     // forme e gruppi (riempimento, visibilità) di solito sono decorazione: si aggiungono a mano,
@@ -311,7 +312,12 @@ export interface ColumnInfo {
  * (si creano scrivendoci), poi i livelli fissi e con formula. Una colonna del foglio con il nome di
  * un livello fisso o con formula è calcolata: il suo contenuto non arriva alla carta.
  */
-export function setColumns(s: Sheet, t: Template | null, others: Template[] = []): ColumnInfo[] {
+export function setColumns(
+  s: Sheet,
+  t: Template | null,
+  others: Template[] = [],
+  copies: string = AMOUNT
+): ColumnInfo[] {
   // con un template diverso per alcune carte contano anche le colonne di quello
   const all = t ? [t, ...others.filter((o) => o !== t)] : []
   const layers = all.flatMap((x) => walkLayers([...x.front, ...x.back]))
@@ -331,7 +337,7 @@ export function setColumns(s: Sheet, t: Template | null, others: Template[] = []
     computed: computedNames.has(header)
   }))
   const seen = new Set(s.headers)
-  for (const header of all.flatMap(templateColumns))
+  for (const header of all.flatMap((x) => templateColumns(x, copies)))
     if (!seen.has(header)) {
       seen.add(header)
       out.push({ header, index: -1, computed: false })
@@ -353,10 +359,11 @@ export function setColumns(s: Sheet, t: Template | null, others: Template[] = []
 export function defaultHiddenColumns(
   columns: ColumnInfo[],
   t: Template | null,
-  others: Template[] = []
+  others: Template[] = [],
+  copies: string = AMOUNT
 ): string[] {
   const all = t ? [t, ...others.filter((o) => o !== t)] : []
-  const read = new Set(['amount'])
+  const read = new Set([copies])
   for (const l of all.flatMap((x) => walkLayers([...x.front, ...x.back])))
     if (l.source.kind === 'column') read.add(l.source.column ?? l.name)
   const linked = (h: string): boolean =>
@@ -389,7 +396,11 @@ export function parseBool(v: string): boolean | null {
  * (`stemma.visible`, `nome.italic`) e le colonne in cui ogni cella piena vale true o false; per
  * una colonna letta da un livello conta anche il valore del template.
  */
-export function booleanColumns(s: Sheet, t: Template | null): Map<string, boolean | null> {
+export function booleanColumns(
+  s: Sheet,
+  t: Template | null,
+  copies: string = AMOUNT
+): Map<string, boolean | null> {
   const out = new Map<string, boolean | null>()
   const layers = t ? walkLayers([...t.front, ...t.back]) : []
   const byColumn = new Map<string, Record<string, unknown>>()
@@ -397,9 +408,9 @@ export function booleanColumns(s: Sheet, t: Template | null): Map<string, boolea
     const column = l.source.kind === 'column' && l.source.column ? l.source.column : l.name
     byColumn.set(column, l as unknown as Record<string, unknown>)
   }
-  const headers = [...new Set([...s.headers, ...(t ? templateColumns(t) : [])])]
+  const headers = [...new Set([...s.headers, ...(t ? templateColumns(t, copies) : [])])]
   for (const h of headers) {
-    if (h === 'amount') continue
+    if (h === copies) continue
     const dot = h.indexOf('.')
     const layer = byColumn.get(dot < 0 ? h : h.slice(0, dot))
     if (dot > 0) {

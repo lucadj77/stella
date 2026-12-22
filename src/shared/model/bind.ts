@@ -1,3 +1,4 @@
+import { AMOUNT, parseCopies } from './copies'
 import { msg, type Message } from '../messages'
 import { parseSlice } from './slice'
 import { parseRepeat } from './arrange'
@@ -65,11 +66,11 @@ export interface BoundCard {
   label: string
 }
 
-export function rowToCard(headers: string[], row: string[]): CardData {
+/** I campi di una riga e le sue copie, dalla colonna `copies` (di base `amount`) */
+export function rowToCard(headers: string[], row: string[], copies: string = AMOUNT): CardData {
   const fields: Record<string, string> = {}
   headers.forEach((h, i) => (fields[h] = row[i] ?? ''))
-  const amount = parseInt(fields.amount ?? '', 10)
-  return { fields, amount: Number.isFinite(amount) && amount >= 0 ? amount : 1 }
+  return { fields, amount: parseCopies(fields[copies]) }
 }
 
 /**
@@ -87,7 +88,7 @@ export function bindRow(
     variables: ctx.variables,
     system: ctx.system
   })
-  const bound = bindCard(template, rowToCard(headers, row), ctx)
+  const bound = bindCard(template, rowToCard(headers, row, ctx.system?.copies), ctx)
   return problem ? { ...bound, problems: [problem, ...bound.problems] } : bound
 }
 
@@ -243,7 +244,7 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
   if (language) cells.push(...Object.entries(translatedCells(card.fields, language)))
   const overrides = new Map<string, Map<string, string>>()
   for (const [header, value] of cells) {
-    if (value === '' || header === 'amount') continue
+    if (value === '' || header === (ctx.system?.copies ?? AMOUNT)) continue
     const dot = header.indexOf('.')
     const layer = dot < 0 ? header : header.slice(0, dot)
     const prop = dot < 0 ? null : header.slice(dot + 1)
@@ -563,7 +564,7 @@ function d4Wedges(template: Template, ctx: BindContext): Pick<Template, 'wedges'
   const rows = d4WedgeRows(number, sheet.rows.length)
   if (!rows) return {}
   const wedge = (r: number): Layer[] =>
-    bindCard(template, rowToCard(sheet.headers, sheet.rows[r]), {
+    bindCard(template, rowToCard(sheet.headers, sheet.rows[r], ctx.system?.copies), {
       ...ctx,
       wedge: true,
       system: { ...ctx.system, number: r + 1 }

@@ -213,6 +213,13 @@ export const es: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Plantilla nueva',
   'newComponent.existingTemplate': 'Plantilla existente',
   'newComponent.noTemplates': 'El proyecto aún no tiene plantillas',
+  'copies.menu': 'Columna de copias…',
+  'copies.title': 'Columna de copias de {set}',
+  'copies.label': 'Columna de copias',
+  'copies.amountMissing': 'amount (1 copia de cada uno, no está en la hoja)',
+  'copies.missing': '{column} (no está en la hoja)',
+  'copies.hint':
+    'La columna de la hoja que dice cuántas copias hacer de cada componente. Una celda vacía o que no es un número vale 1 copia.',
   'newComponent.fromSheet':
     'La plantilla empieza con una capa por columna, ya vinculada: {columns}. Luego las mueves y cambias de tamaño en el lienzo.',
   'newComponent.fromSheetEmpty':

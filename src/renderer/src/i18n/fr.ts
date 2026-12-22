@@ -218,6 +218,13 @@ export const fr: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Nouveau modèle',
   'newComponent.existingTemplate': 'Modèle existant',
   'newComponent.noTemplates': 'Le projet n’a pas encore de modèle',
+  'copies.menu': 'Colonne des copies…',
+  'copies.title': 'Colonne des copies de {set}',
+  'copies.label': 'Colonne des copies',
+  'copies.amountMissing': 'amount (1 copie chacun, absente de la feuille)',
+  'copies.missing': '{column} (absente de la feuille)',
+  'copies.hint':
+    'La colonne de la feuille qui indique combien de copies faire de chaque composant. Une cellule vide ou qui n’est pas un nombre vaut 1 copie.',
   'newComponent.fromSheet':
     'Le modèle commence avec un calque par colonne, déjà relié : {columns}. Ensuite, déplacez-les et redimensionnez-les sur le canevas.',
   'newComponent.fromSheetEmpty':

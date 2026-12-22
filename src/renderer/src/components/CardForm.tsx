@@ -1,3 +1,4 @@
+import { useCopiesColumn } from '../set/copiesContext'
 import { kindWords } from '../i18n/kinds'
 import { dragHasFiles, importDropped } from './dropImages'
 import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react'
@@ -100,6 +101,7 @@ function CardForm({
   writing
 }: Props): React.JSX.Element {
   const { t } = useI18n()
+  const copiesCol = useCopiesColumn()
   const words = kindWords(t, template)
   const boxRef = useRef<HTMLDivElement>(null)
   const columnsOf = (type: 'text' | 'image'): Set<string> => {
@@ -145,7 +147,7 @@ function CardForm({
 
   const fields = [
     ...new Set([
-      ...sheet.headers.filter((h) => h !== 'amount' && !h.includes('.')),
+      ...sheet.headers.filter((h) => h !== copiesCol && !h.includes('.')),
       ...(template
         ? walkLayers([...template.front, ...template.back])
             .filter((l) => l.type !== 'group')
@@ -269,8 +271,8 @@ function CardForm({
     const propKey = h.slice(dot + 1)
     const labelKey = opts.prop && layer ? propLabel(layer, propKey) : null
     const label =
-      h === 'amount' ? t('cardForm.amount') : opts.prop ? (labelKey ? t(labelKey) : propKey) : h
-    const labelTitle = h === 'amount' ? t('cardForm.amountHint') : undefined
+      h === copiesCol ? t('cardForm.amount') : opts.prop ? (labelKey ? t(labelKey) : propKey) : h
+    const labelTitle = h === copiesCol ? t('cardForm.amountHint') : undefined
     // visibilità del livello su questa carta: la colonna livello.visible
     const visibleColumn = `${h}.visible`
     const ownVisible = layerOf.has(h) ? parseBool(valueOf(visibleColumn) ?? '') : null

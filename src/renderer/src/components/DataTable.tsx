@@ -1,3 +1,4 @@
+import { useCopiesColumn } from '../set/copiesContext'
 import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { dragHasFiles, hasDroppedImages, importDropped } from './dropImages'
 import { confirmKey } from './confirm'
@@ -81,6 +82,7 @@ function DataTable({
   rowColor
 }: Props): React.JSX.Element {
   const { t } = useI18n()
+  const copiesCol = useCopiesColumn()
   const [active, setActive] = useState<Cell | null>(null)
   const [editing, setEditing] = useState<{ cell: Cell; original: string } | null>(null)
   const [dragRow, setDragRow] = useState<number | null>(null)
@@ -209,9 +211,9 @@ function DataTable({
                   >
                     {calc && <span className="calc-mark">ƒ </span>}
                     {/* la colonna delle copie ha il nome del modulo della carta, con quello del foglio */}
-                    {h === 'amount' ? (
+                    {h === copiesCol ? (
                       <>
-                        {t('cardForm.amount')} <span className="th-key">amount</span>
+                        {t('cardForm.amount')} <span className="th-key">{copiesCol}</span>
                       </>
                     ) : (
                       h
@@ -362,7 +364,7 @@ function DataTable({
                       ) : isEditing ? (
                         <CellEditor
                           value={raw}
-                          fields={sheet.headers.filter((h) => h !== 'amount' && !h.includes('.'))}
+                          fields={sheet.headers.filter((h) => h !== copiesCol && !h.includes('.'))}
                           onChange={(v) => write(c, v)}
                           onDone={(how) => {
                             if (how === 'cancel') write(c, editing.original)

@@ -1,3 +1,4 @@
+import { copiesColumn } from './copies'
 import type { SheetInspection } from '../dataCheck'
 import { msg, type Message } from '../messages'
 import type { LoadedProject } from '../project'
@@ -32,7 +33,9 @@ export function checkDataFile(project: LoadedProject, inspections: SheetInspecti
       .map((s) => {
         const tpl = project.templates.find((t) => t.name === s.template)
         const missing = tpl
-          ? templateColumns(tpl).filter((c) => c !== 'amount' && !headers.has(c))
+          ? templateColumns(tpl, copiesColumn(s)).filter(
+              (c) => c !== copiesColumn(s) && !headers.has(c)
+            )
           : []
         return { name: s.name, template: s.template, missing }
       })

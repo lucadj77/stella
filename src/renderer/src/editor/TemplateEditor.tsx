@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
 import type { TextLayer } from '../../../shared/model/template'
@@ -280,7 +281,10 @@ export default function TemplateEditor({
     const data = previewSet?.data
     const row = data?.rows[preview?.row ?? -1]
     // senza riga si applicano i soli valori del template: le formule mostrano il risultato
-    const card = data && row ? rowToCard(data.headers, row) : { fields: {}, amount: 1 }
+    const card =
+      data && row
+        ? rowToCard(data.headers, row, copiesColumn(previewSet))
+        : { fields: {}, amount: 1 }
     const system = previewSet
       ? {
           ...systemOfSet(projectName, previewSet),

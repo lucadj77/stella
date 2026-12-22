@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import { DIE_ROWS, dieOf } from '../../../shared/model/dice'
 import { useEffect, useMemo, useState } from 'react'
 import type { LoadedSet, Sheet } from '../../../shared/project'
@@ -46,6 +47,8 @@ export interface StatsContext {
   /** Copie di ogni riga (1 se non si contano) */
   amounts: number[]
   copies: boolean
+  /** La colonna delle copie del set */
+  copiesCol: string
   fields: StatsField[]
   values(name: string): FieldValues
   template: Template | null
@@ -752,7 +755,7 @@ export function DrawTab({
         for (let i = 0; i < n; i++) list.push({ set: s, row: r })
       })
     }
-    addSet(set, ctx.rows, ctx.values(name).values, rowAmounts(ctx.sheet, ctx.rows))
+    addSet(set, ctx.rows, ctx.values(name).values, rowAmounts(ctx.sheet, ctx.rows, ctx.copiesCol))
     for (const s of sets) {
       if (s === set || !s.data || !mixed.includes(s.name)) continue
       const sheet = s.data
@@ -767,7 +770,7 @@ export function DrawTab({
         ctx.variables,
         ctx.numbers
       ).values
-      addSet(s, rows, values, rowAmounts(sheet, rows))
+      addSet(s, rows, values, rowAmounts(sheet, rows, copiesColumn(s)))
     }
     return { groups, list }
   }, [ctx, name, set, sets, mixed])
@@ -939,7 +942,7 @@ export function DiceTab({ ctx, onTable }: TabProps): React.JSX.Element {
   const per = DIE_ROWS[dieOf(ctx.template) ?? 'd6']
   const dice = useMemo(() => {
     const out: { label: string; rows: number[]; ks: number[]; amount: number }[] = []
-    const amounts = rowAmounts(ctx.sheet, ctx.rows)
+    const amounts = rowAmounts(ctx.sheet, ctx.rows, ctx.copiesCol)
     for (let i = 0; i < ctx.rows.length; i += per) {
       const ks = ctx.rows.slice(i, i + per).map((_, j) => i + j)
       out.push({

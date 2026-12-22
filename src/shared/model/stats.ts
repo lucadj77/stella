@@ -140,9 +140,9 @@ export function textFields(templates: Template[]): string[] {
   return out
 }
 
-/** Copie di ogni riga indicata: la colonna amount, o 1 */
-export function rowAmounts(sheet: Sheet, rows: number[]): number[] {
-  return rows.map((r) => rowToCard(sheet.headers, sheet.rows[r] ?? []).amount)
+/** Copie di ogni riga indicata: la colonna delle copie (di base amount), o 1 */
+export function rowAmounts(sheet: Sheet, rows: number[], copies?: string): number[] {
+  return rows.map((r) => rowToCard(sheet.headers, sheet.rows[r] ?? [], copies).amount)
 }
 
 /** Vero se tutti i valori non vuoti sono numeri, e almeno uno c'è */

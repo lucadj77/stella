@@ -6,8 +6,84 @@ import type { Template } from '../../../shared/model/template'
 import { Dialog, type NewTemplate } from '../editor/dialogs'
 import { useTemplateFields } from '../editor/templateFields'
 import { sheetColumns } from '../../../shared/model/columnTemplate'
+import { AMOUNT, copiesCandidates, guessCopiesColumn } from '../../../shared/model/copies'
 import ReadyTemplates, { ReadyModeTabs } from '../editor/ReadyTemplates'
 import { useI18n } from '../i18n/context'
+
+/**
+ * Menu della colonna delle copie di un set: `amount` (di base, anche se il foglio non l'ha) o una
+ * colonna del foglio. `value` è il nome della colonna
+ */
+export function CopiesSelect({
+  headers,
+  value,
+  onChange
+}: {
+  headers: string[]
+  value: string
+  onChange(column: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const others = copiesCandidates(headers).filter((h) => h !== AMOUNT)
+  return (
+    <label>
+      {t('copies.label')}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value={AMOUNT}>
+          {headers.includes(AMOUNT) ? AMOUNT : t('copies.amountMissing')}
+        </option>
+        {others.map((h) => (
+          <option key={h} value={h}>
+            {h}
+          </option>
+        ))}
+        {value !== AMOUNT && !others.includes(value) && (
+          <option value={value}>{t('copies.missing', { column: value })}</option>
+        )}
+      </select>
+    </label>
+  )
+}
+
+/** «Colonna delle copie…» di un set: quale colonna del foglio dice quante copie fare */
+export function CopiesDialog({
+  set,
+  headers,
+  current,
+  onChange,
+  onClose
+}: {
+  set: string
+  headers: string[]
+  current: string
+  onChange(column: string): void
+  onClose(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const [value, setValue] = useState(current)
+  return (
+    <Dialog title={t('copies.title', { set })} onClose={onClose} guide="set">
+      <form
+        className="dialog-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onChange(value)
+        }}
+      >
+        <CopiesSelect headers={headers} value={value} onChange={setValue} />
+        <p className="muted small">{t('copies.hint')}</p>
+        <div className="dialog-buttons">
+          <button type="button" onClick={onClose}>
+            {t('dialog.cancel')}
+          </button>
+          <button type="submit" className="primary">
+            {t('dialog.ok')}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
 
 /** Template scelto per un componente nuovo: uno nuovo da creare o il nome di uno esistente */
 export type ComponentTemplate = { fresh: NewTemplate } | { existing: string }
@@ -46,7 +122,8 @@ export function NewComponentDialog({
   sheets?: Pick<Sheet, 'name' | 'headers' | 'rows'>[]
   /** Immagini del progetto, per riconoscere le colonne di immagini */
   assets?: string[]
-  onCreate(name: string, template: ComponentTemplate, sheet: string | null): void
+  /** `copies`: la colonna delle copie scelta, se il foglio c'è già e non è `amount` */
+  onCreate(name: string, template: ComponentTemplate, sheet: string | null, copies?: string): void
   /** Aggiunge un template pronto con il suo set d'esempio (shared/readyTemplates.ts) */
   onReady?(id: string): void
   onClose(): void
@@ -64,7 +141,9 @@ export function NewComponentDialog({
   const sheetChoice = fresh && fields.kind === 'die' ? '' : sheet
   const shared = usedSheets.some((x) => x.sheet === sheetChoice)
   const sheetData = sheets.find((x) => x.name === sheetChoice)
-  const columns = fresh && sheetData ? sheetColumns(sheetData, assets) : null
+  // la colonna delle copie del foglio scelto: proposta quando lo si sceglie, poi a mano
+  const [copies, setCopies] = useState(AMOUNT)
+  const columns = fresh && sheetData ? sheetColumns(sheetData, assets, copies) : null
   const error = !name
     ? null
     : !isValidSheetName(name) || (fresh && !isValidTemplateName(name))
@@ -88,6 +167,8 @@ export function NewComponentDialog({
             value={sheet}
             onChange={(e) => {
               setSheet(e.target.value)
+              const data = sheets.find((x) => x.name === e.target.value)
+              setCopies((data && guessCopiesColumn(data.headers)) ?? AMOUNT)
               const used = usedSheets.some((x) => x.sheet === e.target.value)
               if (e.target.value && !name && !used) setName(e.target.value)
             }}
@@ -109,6 +190,9 @@ export function NewComponentDialog({
             )}
           </select>
         </label>
+      )}
+      {sheetData && (
+        <CopiesSelect headers={sheetData.headers} value={copies} onChange={setCopies} />
       )}
       {shared && <p className="muted small">{t('newSet.sharedNote')}</p>}
     </>
@@ -136,7 +220,8 @@ export function NewComponentDialog({
             fresh
               ? { fresh: { ...fields.value(templateName), ...(columns ? { columns } : {}) } }
               : { existing: template },
-            sheetChoice || null
+            sheetChoice || null,
+            sheetData && copies !== AMOUNT ? copies : undefined
           )
         }}
       >

@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import { useCallback, useMemo, useState } from 'react'
 import type { LoadedSet, Sheet } from '../../../shared/project'
 import type { ColumnInfo } from '../../../shared/model/sheet'
@@ -86,7 +87,8 @@ export default function StatsPanel(props: Props): React.JSX.Element {
       // preferenza non essenziale
     }
   }
-  const hasAmount = sheet.headers.includes('amount')
+  const copiesCol = copiesColumn(props.set)
+  const hasAmount = sheet.headers.includes(copiesCol)
   const [copies, setCopies] = useState(true)
   /** La tabella della scheda aperta, per Copia */
   const [table, setTable] = useState<string[][]>([])
@@ -98,11 +100,11 @@ export default function StatsPanel(props: Props): React.JSX.Element {
     const out: StatsField[] = []
     for (const c of columns) {
       const h = c.header
-      if (!h || h === 'amount' || h.includes('.') || out.some((f) => f.name === h)) continue
+      if (!h || h === copiesCol || h.includes('.') || out.some((f) => f.name === h)) continue
       out.push({ name: h, computed: c.computed, numeric: false })
     }
     return out
-  }, [columns])
+  }, [columns, copiesCol])
 
   const ctx = useMemo<StatsContext>(() => {
     const cache = new Map<string, ReturnType<typeof fieldValues>>()
@@ -114,7 +116,7 @@ export default function StatsPanel(props: Props): React.JSX.Element {
       }
       return v
     }
-    const amounts = hasAmount && copies ? rowAmounts(sheet, rows) : rows.map(() => 1)
+    const amounts = hasAmount && copies ? rowAmounts(sheet, rows, copiesCol) : rows.map(() => 1)
     const withNumeric = fields.map((f) => ({ ...f, numeric: isNumeric(values(f.name).values) }))
     const comma = lang !== 'en'
     const num = (n: number): string => {
@@ -141,6 +143,7 @@ export default function StatsPanel(props: Props): React.JSX.Element {
       rows,
       amounts,
       copies: hasAmount && copies,
+      copiesCol,
       fields: withNumeric,
       values,
       template,
@@ -151,7 +154,19 @@ export default function StatsPanel(props: Props): React.JSX.Element {
       pct,
       comma
     }
-  }, [sheet, rows, template, templates, variables, numbers, hasAmount, copies, fields, lang])
+  }, [
+    sheet,
+    rows,
+    template,
+    templates,
+    variables,
+    numbers,
+    hasAmount,
+    copies,
+    copiesCol,
+    fields,
+    lang
+  ])
 
   // la tabella cambia scheda per scheda: Copia prende quella che si vede
   const onTable = useCallback((rows: string[][]): void => {

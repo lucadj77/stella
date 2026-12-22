@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import type { ProjectMeta } from '../../../shared/model/system'
 import { Fragment, useMemo, useRef, useState } from 'react'
 import NumInput from './NumInput'
@@ -162,7 +163,9 @@ export default function InsertCardDialog({
         : []
     return { usable, set, template, cards }
   }, [sets, setName, templates, bindCtx, project])
-  const headers = (set?.data?.headers ?? []).filter((h) => h && h !== 'amount' && !h.includes('.'))
+  const headers = (set?.data?.headers ?? []).filter(
+    (h) => h && h !== 'amount' && h !== copiesColumn(set) && !h.includes('.')
+  )
 
   const [query, setQuery] = useState('')
   /** Con multiple: le righe scelte, nell'ordine del set */

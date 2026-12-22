@@ -1,3 +1,4 @@
+import { AMOUNT } from './copies'
 import type { Sheet } from '../project'
 import { evaluateFormula, truthy } from './formula'
 
@@ -564,7 +565,15 @@ export type GenerateMode = 'append' | 'replace' | 'update'
  * del foglio, senza toccare le altre colonne né amount. Le carte generate in più si aggiungono
  * in fondo.
  */
-export function addGenerated(s: Sheet, gen: GeneratedCards, mode: GenerateMode): Sheet {
+export function addGenerated(
+  s: Sheet,
+  gen: GeneratedCards,
+  mode: GenerateMode,
+  copies: string = AMOUNT
+): Sheet {
+  // le copie generate vanno nella colonna delle copie del set
+  if (copies !== AMOUNT)
+    gen = { ...gen, headers: gen.headers.map((h) => (h === AMOUNT ? copies : h)) }
   const headers = [...s.headers]
   for (const h of gen.headers) if (!headers.includes(h)) headers.push(h)
   const widen = (r: string[]): string[] =>
@@ -580,7 +589,7 @@ export function addGenerated(s: Sheet, gen: GeneratedCards, mode: GenerateMode):
       const g = gen.rows[i]
       if (!g) return widen(r)
       const out = [...widen(r)]
-      g.forEach((v, j) => gen.headers[j] !== 'amount' && (out[index[j]] = v))
+      g.forEach((v, j) => gen.headers[j] !== copies && (out[index[j]] = v))
       return out
     })
     return { ...s, headers, rows: [...updated, ...rows.slice(s.rows.length)] }
@@ -644,11 +653,16 @@ export function withSeed(spec: GeneratorSpec, seed: number): GeneratorSpec {
  * Rigenera le carte con il seme dato: le colonne generate si riscrivono nelle stesse righe di
  * prima (da `from`), le altre colonne e amount restano come sono
  */
-export function regenerateSheet(s: Sheet, g: SetGenerator, seed: number): Sheet {
+export function regenerateSheet(
+  s: Sheet,
+  g: SetGenerator,
+  seed: number,
+  copies: string = AMOUNT
+): Sheet {
   const gen = generateCards(withSeed(g.spec, seed))
   const from = Math.max(0, Math.min(g.from, s.rows.length))
   const head = { ...s, rows: s.rows.slice(from) }
-  const done = addGenerated(head, gen, 'update')
+  const done = addGenerated(head, gen, 'update', copies)
   return {
     ...s,
     headers: done.headers,

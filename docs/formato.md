@@ -62,7 +62,7 @@ I progetti creati quando l'app si chiamava Naibi hanno `naibi.json`, quelli anco
 
 `author` e `version` (facoltativi) sono autore e versione del gioco, per `{project.author}` e `{project.version}`. `cover` (facoltativo) è la copertina del progetto nella schermata di ingresso: `{ "image": "scatola" }` (un'immagine sotto `assets/`, con il nome come nei livelli immagine) oppure `{ "card": "Personaggi/nome=Strega?side=back" }` (il componente scritto come nei documenti, senza `card:`). Senza `cover`, o se ciò che indica non c'è più, la copertina è la prima carta del primo set. Si impostano in **Informazioni progetto…**.
 
-`sheet` è facoltativo: se manca si usa il foglio con lo stesso nome del set. `hiddenColumns` (facoltativo) elenca le colonne nascoste nella tabella e nei campi della carta; `showComputed: true` mostra anche i livelli fissi e con formula, in sola lettura. `pinnedProperties` (facoltativo) elenca le proprietà fissate nei campi della carta, come colonne `livello.proprietà`. Sono solo preferenze di vista: non cambiano le carte.
+`sheet` è facoltativo: se manca si usa il foglio con lo stesso nome del set. `copies` (facoltativo) è la colonna del foglio con il numero di copie di ogni carta, per un foglio che non usa `amount` (per esempio `"copies": "Quantità"`); se manca vale `amount`. `hiddenColumns` (facoltativo) elenca le colonne nascoste nella tabella e nei campi della carta; `showComputed: true` mostra anche i livelli fissi e con formula, in sola lettura. `pinnedProperties` (facoltativo) elenca le proprietà fissate nei campi della carta, come colonne `livello.proprietà`. Sono solo preferenze di vista: non cambiano le carte.
 
 `seed` (facoltativo, un numero intero) è il seed dei numeri a caso del set: `RAND()`, `RANDBETWEEN()`, `{cell.random}` e `DEAL` nelle formule. Se manca i numeri sono quelli di base, sempre uguali; lo stesso seed dà sempre le stesse carte. `generator` (facoltativo) conserva le impostazioni dell'ultima generazione a caso (Strumenti > Genera) e la prima riga che ha scritto (`from`), perché Rigenera possa riscrivere le carte con un altro seed. `generations` (facoltativo) è l'elenco delle generazioni salvate con un nome in Genera: ognuna ha `name`, `spec` (le impostazioni del generatore), `mode` (`append`, `update` o `replace`) e, se servono, `wholeSet`, `rounds` e `allSet`; richiamarne una in Genera ne compila la finestra.
 
@@ -126,7 +126,7 @@ Un campo della carta con lo stesso nome di una variabile vince sulla variabile.
 ## Fogli dati
 
 - La prima riga contiene le intestazioni; ogni riga successiva è una carta.
-- `amount` indica il numero di copie (1 se vuoto o assente).
+- `amount` indica il numero di copie (1 se vuoto o assente). Un set con `copies` in stella.json legge le copie da quella colonna invece che da `amount`.
 - Un'intestazione con il nome di un pannello del template ne sostituisce il valore; `pannello.proprietà` sostituisce un'altra proprietà (per esempio `nome.color`). La colonna vince su una proprietà scritta con un campo nel template (vedi sotto).
 - Le celle vuote lasciano il valore del template.
 - `campo@lingua` (per esempio `nome@en`, `nome.size@en`) è la traduzione di `campo` in una delle lingue del progetto: vale solo quando le carte si mostrano in quella lingua, e una cella vuota lascia il valore della lingua principale.

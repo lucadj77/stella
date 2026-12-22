@@ -28,6 +28,11 @@ export interface SetDefinition {
   template: string
   /** Foglio del file dati che contiene le carte; se assente, uguale a name */
   sheet?: string
+  /**
+   * Colonna del foglio con il numero di copie di ogni componente; assente: `amount`. Serve a chi
+   * parte da un foglio suo, con le copie in una colonna dal nome diverso
+   */
+  copies?: string
   /** Colonne nascoste nella tabella e nei campi della carta */
   hiddenColumns?: string[]
   /** Mostra anche i livelli fissi e con formula, in sola lettura */

@@ -210,6 +210,13 @@ export const it: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Template nuovo',
   'newComponent.existingTemplate': 'Template esistente',
   'newComponent.noTemplates': 'Il progetto non ha ancora template',
+  'copies.menu': 'Colonna delle copie…',
+  'copies.title': 'Colonna delle copie di {set}',
+  'copies.label': 'Colonna delle copie',
+  'copies.amountMissing': 'amount (1 copia ciascuno, non c’è nel foglio)',
+  'copies.missing': '{column} (non c’è nel foglio)',
+  'copies.hint':
+    'La colonna del foglio che dice quante copie fare di ogni componente. Una cella vuota o che non è un numero vale 1 copia.',
   'newComponent.fromSheet':
     'Il template parte con un livello per ogni colonna, già collegato: {columns}. Poi li sposti e ridimensioni sulla tela.',
   'newComponent.fromSheetEmpty':

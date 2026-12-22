@@ -204,6 +204,13 @@ export const en = {
   'newComponent.freshTemplate': 'New template',
   'newComponent.existingTemplate': 'Existing template',
   'newComponent.noTemplates': 'The project has no templates yet',
+  'copies.menu': 'Copies column…',
+  'copies.title': 'Copies column of {set}',
+  'copies.label': 'Copies column',
+  'copies.amountMissing': 'amount (1 copy each, not in the sheet)',
+  'copies.missing': '{column} (not in the sheet)',
+  'copies.hint':
+    'The sheet column that says how many copies of each component to make. An empty cell or one that is not a number is 1 copy.',
   'newComponent.fromSheet':
     'The template starts with one layer per column, already linked to it: {columns}. Then move and resize them on the canvas.',
   'newComponent.fromSheetEmpty':

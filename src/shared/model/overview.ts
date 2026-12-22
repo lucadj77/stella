@@ -1,3 +1,4 @@
+import { AMOUNT, parseCopies } from './copies'
 import type { LoadedSet, ProjectNote } from '../project'
 import type { ImageUsage } from './imageUsage'
 import type { Template } from './template'
@@ -145,12 +146,12 @@ export function firstLine(text: string, max = 120): string {
   return plain.length > max ? plain.slice(0, max - 1).trimEnd() + '…' : plain
 }
 
-/** Numero di carte del set, sommando la colonna amount quando presente */
-export function countCards(sheet: { headers: string[]; rows: string[][] }): number {
-  const col = sheet.headers.indexOf('amount')
+/** Numero di carte del set, sommando la colonna delle copie (di base amount) quando presente */
+export function countCards(
+  sheet: { headers: string[]; rows: string[][] },
+  copies: string = AMOUNT
+): number {
+  const col = sheet.headers.indexOf(copies)
   if (col < 0) return sheet.rows.length
-  return sheet.rows.reduce((sum, r) => {
-    const n = parseInt(r[col], 10)
-    return sum + (Number.isFinite(n) && n >= 0 ? n : 1)
-  }, 0)
+  return sheet.rows.reduce((sum, r) => sum + parseCopies(r[col]), 0)
 }

@@ -1,3 +1,4 @@
+import { copiesColumn } from './model/copies'
 import { safeName, uniqueNames } from './export'
 import type { LoadedProject } from './project'
 import { bindRow, rowToCard } from './model/bind'
@@ -34,7 +35,7 @@ export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
         stem: stems[i],
         ...(die ? { die } : {}),
         rows: rows.map((row, k) => {
-          const card = rowToCard(headers, row)
+          const card = rowToCard(headers, row, copiesColumn(s))
           const own = cardTemplate(headers, row, tpl, project.templates, {
             variables: project.file.variables,
             system: { set: s.name }
