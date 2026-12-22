@@ -13,6 +13,7 @@ import {
   changePerson,
   joinPerson,
   parseRequest,
+  type NetAsk,
   type NetEvent,
   type NetGame,
   type NetHostEvent,
@@ -52,6 +53,8 @@ export interface TableHost {
   point(pointer: NetPointer): void
   /** Un avviso a tutti (id null) o a una persona */
   notice(id: string | null, text: string): void
+  /** Una domanda a una persona (conferma o scelta di un pezzo); ask null = non vale più */
+  ask(id: string, ask: NetAsk | null, askId?: string): void
   /** L'host cambia ruolo o nome a qualcuno */
   change(id: string, change: { name?: string; color?: string; role?: NetPerson['role'] }): void
   people(): NetPerson[]
@@ -517,6 +520,10 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
     notice(id, text) {
       if (id === null) broadcast({ type: 'notice', text })
       else sendTo(id, { type: 'notice', text })
+    },
+    ask(id, ask, askId) {
+      if (ask) sendTo(id, { type: 'ask', ask })
+      else if (askId) sendTo(id, { type: 'askDone', id: askId })
     },
     change(id, change) {
       // l'host decide lui: i posti che tiene per sé o per i bot non lo fermano

@@ -34,6 +34,18 @@ import {
   type BotWorld
 } from '../../../shared/tableBot'
 import HexSwatch from './HexSwatch'
+import TablePrefs, { SetupColor } from './TablePrefs'
+import {
+  LABEL_MINS,
+  labelFont,
+  MSG_LOOK,
+  MSG_POS,
+  MSG_SIZES,
+  type HandPlace,
+  type HandView,
+  type MsgLook,
+  type MsgPos
+} from './prefs'
 import CodeText from './CodeText'
 import { TableIcon } from './icons'
 import TurnBar from './TurnBar'
@@ -64,6 +76,7 @@ import { guestLink, joinAddress, type GuestLink } from './net'
 import {
   seatsFrom,
   signature,
+  type NetAsk,
   type NetGame,
   type NetHostEvent,
   type NetPerson,
@@ -275,21 +288,12 @@ const PAN_STEP = 60
 /** Altezza delle carte nella mano, in pixel */
 const HAND_DEFAULT = 120
 const HAND_MIN = 60
-/** La vista della mano: `row` una fila che scorre, `wrap` a capo (ogni `perRow` carte, 0 = al bordo) */
-interface HandView {
-  layout: 'row' | 'wrap'
-  perRow: number
-  /** Quanto una carta copre la precedente, in % della sua larghezza */
-  overlap: number
-}
 const HAND_VIEW: HandView = { layout: 'row', perRow: 0, overlap: 0 }
 const HAND_MAX = 360
 /** Larghezza della mano messa a lato del tavolo, in pixel: di base, minima e massima */
 const HAND_W_DEFAULT = 360
 const HAND_W_MIN = 160
 const HAND_W_MAX = 1200
-/** Dove sta la mano: sotto il tavolo o a lato (comodo con gli schermi larghi) */
-type HandPlace = 'bottom' | 'left' | 'right'
 /** Le carte delle mani degli altri, rimpicciolite */
 const OTHER_HAND_SCALE = 0.4
 
@@ -790,12 +794,13 @@ const Piece = memo(function Piece({
         <g transform={`rotate(${-piece.rotate})`}>
           <text
             x={0}
-            y={h / 2 + 6}
+            y={h / 2 + 3}
             textAnchor="middle"
+            dominantBaseline="hanging"
             fontSize={4}
             fontWeight={600}
             className="table-piece-name"
-            style={{ pointerEvents: 'none' }}
+            style={{ pointerEvents: 'none', fontSize: labelFont(4) }}
           >
             {[
               piece.label,
@@ -1448,8 +1453,50 @@ export default function TableView({
     return () => window.removeEventListener('keydown', key, true)
   }, [picking])
   /**
+   * Tavolo in rete: le domande (`ask`, `pick`) delle automazioni fatte partire da un ospite, che
+   * risponde lui sul suo tavolo. Si annullano se si scollega, dopo qualche minuto o dall'host.
+   */
+  const guestAsks = useRef(
+    new Map<
+      string,
+      { person: string; ids?: string[]; done: (a: { piece?: string } | null) => void }
+    >()
+  )
+  /** La domanda che l'host aspetta da un ospite, per mostrarla con «Annulla» */
+  const [guestWait, setGuestWait] = useState<{ id: string; name: string; auto: string } | null>(
+    null
+  )
+  const GUEST_ASK_MS = 5 * 60 * 1000
+  const askGuest = (
+    from: { by: string; id: string },
+    ask: Omit<NetAsk, 'id'>
+  ): Promise<{ piece?: string } | null> =>
+    new Promise((resolve) => {
+      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+      let timer: ReturnType<typeof setTimeout> | undefined = undefined
+      const done = (a: { piece?: string } | null): void => {
+        if (!guestAsks.current.delete(id)) return
+        clearTimeout(timer)
+        setGuestWait((w) => (w?.id === id ? null : w))
+        // la domanda non vale più: l'ospite chiude la sua scelta, se è ancora aperta
+        window.api.tableNetAsk(from.id, null, id)
+        resolve(a)
+      }
+      timer = setTimeout(() => done(null), GUEST_ASK_MS)
+      guestAsks.current.set(id, { person: from.id, ids: ask.pick?.ids, done })
+      setGuestWait({ id, name: from.by, auto: ask.auto })
+      window.api.tableNetAsk(from.id, { ...ask, id })
+    })
+  // chiudendo il tavolo le domande in attesa si annullano
+  useEffect(() => {
+    const asks = guestAsks.current
+    return () => {
+      for (const a of [...asks.values()]) a.done(null)
+    }
+  }, [])
+  /**
    * Il pezzo scelto per il `pick` di un'automazione: uno solo possibile, preso subito; null se non
-   * ce n'è nessuno o si annulla
+   * ce n'è nessuno o si annulla. Con `from` (la mossa di un ospite) sceglie l'ospite.
    */
   const pickFor = async (
     auto: Automation,
@@ -1457,10 +1504,18 @@ export default function TableView({
     world: AutoWorld,
     seat: number | null,
     card?: TableCard,
-    piece?: string
+    piece?: string,
+    from?: { by: string; id: string }
   ): Promise<string | null> => {
     const ids = pickCandidates(auto, st, world, seat, { card, piece }).map((p) => p.id)
     if (ids.length <= 1) return ids[0] ?? null
+    if (from) {
+      const a = await askGuest(from, {
+        auto: auto.name,
+        pick: { ids, ...(auto.pick?.prompt ? { prompt: auto.pick.prompt } : {}) }
+      })
+      return a?.piece ?? null
+    }
     return choosePiece(ids, auto.pick?.prompt || t('table.pick.prompt', { name: auto.name }))
   }
   const runTurn = (body: TableActionBody): Promise<void> => runChain(body, null)
@@ -1571,13 +1626,16 @@ export default function TableView({
       picked?: string
     ): Promise<boolean> => {
       if (!world || !autoReady(auto, st, world, seat, card, piece)) return false
+      // la conferma la dà chi ha fatto la mossa: un ospite sul suo tavolo
       if (
         auto.ask &&
-        !(await askConfirm({
-          title: t('table.auto.askTitle', { name: auto.name }),
-          message: t('table.auto.askMessage'),
-          ok: t('table.auto.askOk')
-        }))
+        !(from
+          ? await askGuest(from, { auto: auto.name })
+          : await askConfirm({
+              title: t('table.auto.askTitle', { name: auto.name }),
+              message: t('table.auto.askMessage'),
+              ok: t('table.auto.askOk')
+            }))
       )
         return false
       // pick: chi la fa partire sceglie un pezzo, che diventa @this
@@ -1586,7 +1644,7 @@ export default function TableView({
         if (!ok.length) return false
         const id = picked
           ? ok.find((p) => p.id === picked)?.id
-          : await pickFor(auto, st, world, seat, card, piece)
+          : await pickFor(auto, st, world, seat, card, piece, from)
         if (!id) {
           cancelled = true
           return false
@@ -2087,6 +2145,36 @@ export default function TableView({
   /** Le pause della partita: da quando è stata lasciata a quando è stata ripresa */
   const [breaks, setBreaks] = useState<{ from: string; to: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
+  /**
+   * Come compaiono i messaggi del tavolo, per chi guarda (si ricorda su questo computer): una delle
+   * 9 posizioni, quanto è trasparente lo sfondo (%) e la grandezza del testo (px)
+   */
+  const [msgLook, setMsgLook] = useState<MsgLook>(() => {
+    try {
+      const v = JSON.parse(
+        localStorage.getItem('stella.tableMessages') ?? 'null'
+      ) as Partial<MsgLook>
+      return {
+        pos: MSG_POS.includes(v?.pos as MsgPos) ? (v!.pos as MsgPos) : MSG_LOOK.pos,
+        clear: typeof v?.clear === 'number' ? Math.min(90, Math.max(0, v.clear)) : MSG_LOOK.clear,
+        size: MSG_SIZES.includes(v?.size as number) ? (v!.size as number) : MSG_LOOK.size
+      }
+    } catch {
+      return MSG_LOOK
+    }
+  })
+  useEffect(() => localStorage.setItem('stella.tableMessages', JSON.stringify(msgLook)), [msgLook])
+  /**
+   * Dimensione minima delle etichette sullo schermo (aree, mazzi, riserve…), in px; 0 = nessuna:
+   * seguono lo zoom come il resto del tavolo
+   */
+  const [labelMin, setLabelMin] = useState(() => {
+    const v = Number(localStorage.getItem('stella.tableLabelMin'))
+    return LABEL_MINS.includes(v) ? v : 0
+  })
+  useEffect(() => localStorage.setItem('stella.tableLabelMin', String(labelMin)), [labelMin])
+  /** Le preferenze di chi guarda (mano, messaggi, nome e colore): un messaggio d'esempio intanto */
+  const [prefsOpen, setPrefsOpen] = useState(false)
   /** Chi entra o esce dalla partita in rete: un avviso, così l'host (e gli altri) se ne accorgono */
   const seenPeople = useRef<Map<string, boolean> | null>(null)
   useEffect(() => {
@@ -2119,6 +2207,38 @@ export default function TableView({
     if (guestNotice) guest?.clearNotice()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guestNotice])
+  // tavolo in rete, ospite: l'host chiede di confermare (`ask`) o di scegliere un pezzo (`pick`)
+  // per un'automazione partita dalla propria mossa, anche a catena
+  const guestAsk = guest?.ask ?? null
+  useEffect(() => {
+    if (!guestAsk || !guest) return
+    let open = true
+    const answer = (ok: boolean, piece?: string): void => {
+      if (!open) return
+      open = false
+      guest.answer(guestAsk.id, ok, piece)
+    }
+    if (guestAsk.pick)
+      void choosePiece(
+        guestAsk.pick.ids,
+        guestAsk.pick.prompt || t('table.pick.prompt', { name: guestAsk.auto })
+      ).then((id) => answer(!!id, id ?? undefined))
+    else
+      void askConfirm({
+        title: t('table.auto.askTitle', { name: guestAsk.auto }),
+        message: t('table.auto.askMessage'),
+        ok: t('table.auto.askOk')
+      }).then((ok) => answer(ok))
+    return () => {
+      // l'host non aspetta più (tempo scaduto, annullata): si chiude la scelta ancora aperta
+      if (open && guestAsk.pick) {
+        open = false
+        pickingRef.current?.resolve(null)
+      }
+      open = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guestAsk?.id])
   const refreshGames = (): void => {
     void window.api
       .listTableGames()
@@ -4667,7 +4787,7 @@ export default function TableView({
             y={y + 3}
             fontSize={4}
             className="table-piece-name"
-            style={{ pointerEvents: 'none' }}
+            style={{ pointerEvents: 'none', fontSize: labelFont(4) }}
           >
             {h.name} · {cards.length}
           </text>
@@ -6917,6 +7037,9 @@ export default function TableView({
     if (e.type === 'people') {
       setNetPeople(e.people)
       setSeats((prev) => seatsFrom(e.people, prev, players))
+      // chi si scollega non risponde più: la sua domanda si annulla, come con Esc
+      for (const a of [...guestAsks.current.values()])
+        if (!e.people.some((p) => p.id === a.person && p.online)) a.done(null)
       return
     }
     if (e.type === 'faceWanted') {
@@ -6956,6 +7079,14 @@ export default function TableView({
       if (auto)
         void runChain(null, { auto, seat: r.seat, ...(r.piece ? { piece: r.piece } : {}) }, from)
     } else if (r.kind === 'undo') undo(from.by)
+    else if (r.kind === 'answer') {
+      // solo chi ha ricevuto la domanda risponde, e con uno dei pezzi proposti
+      const a = guestAsks.current.get(r.ask)
+      if (!a || a.person !== e.from.id) return
+      if (!r.ok) a.done(null)
+      else if (!a.ids) a.done({})
+      else a.done(r.piece && a.ids.includes(r.piece) ? { piece: r.piece } : null)
+    }
   })
   useEffect(() => (hosting ? window.api.onTableNet((e) => onNet(e)) : undefined), [hosting])
   /** Fine partita: sempre in vista (con i turni accanto al turno, se no nella barra in alto) */
@@ -7638,6 +7769,18 @@ export default function TableView({
                 <span className="table-btn-label">{t('table.mobileSide')}</span>
               </button>
             )}
+            {!editing && (
+              <button
+                className={`table-iconable table-prefs-btn${prefsOpen ? ' active' : ''}`}
+                aria-pressed={prefsOpen}
+                aria-label={t('table.prefs.title')}
+                title={t('table.prefs.hint')}
+                onClick={() => setPrefsOpen((v) => !v)}
+              >
+                <TableIcon n="prefs" />
+                <span className="table-btn-label">{t('table.prefs.title')}</span>
+              </button>
+            )}
             {!guest && <ScreenVideos />}
             {onHelp && (
               <button onClick={onHelp} title={t('tip.help')} data-phone="hide">
@@ -8030,6 +8173,54 @@ export default function TableView({
               {netError && <p className="table-score-error">{netError}</p>}
             </section>
           )}
+          {prefsOpen && !editing && (
+            <TablePrefs
+              me={
+                typeof role === 'number'
+                  ? { name: seatName(role), color: seatColor(role) }
+                  : guest
+                    ? { name: guest.you.name, color: guest.you.color, noColor: true }
+                    : null
+              }
+              palette={guest?.game?.palette ?? palette}
+              used={
+                guest
+                  ? guest.people.filter((p) => p.id !== guest.you.id).map((p) => p.color)
+                  : Array.from({ length: players }, (_, k) => k)
+                      .filter((k) => k !== role)
+                      .map(seatColor)
+              }
+              onMe={(change) => {
+                if (guest) guest.request({ kind: 'person', ...change })
+                else if (typeof role === 'number') {
+                  if (change.name !== undefined) setSeatField(role, 'name', change.name)
+                  if (change.color) setSeatField(role, 'color', change.color)
+                }
+              }}
+              msg={msgLook}
+              onMsg={setMsgLook}
+              hand={
+                seatHands.length > 0 && !observer
+                  ? {
+                      size: handH,
+                      view: handView,
+                      place: handPlace,
+                      multi: handMulti,
+                      aside: handAside
+                    }
+                  : null
+              }
+              onHandSize={(d) => setHandH((h) => Math.min(HAND_MAX, Math.max(HAND_MIN, h + d)))}
+              onHandView={(v) => setHandView((x) => ({ ...x, ...v }))}
+              onHandPlace={setHandPlace}
+              onHandMulti={setHandMulti}
+              labelMin={labelMin}
+              onLabelMin={setLabelMin}
+              split={source ? split : null}
+              onSplit={setSplit}
+              onClose={() => setPrefsOpen(false)}
+            />
+          )}
           {scoresOpen && sheet && (
             <section className="table-scores" aria-label={t('table.score.title')}>
               <header>
@@ -8150,15 +8341,6 @@ export default function TableView({
             >
               <strong>{t('table.noteFlash', { name: noteFlash.by })}</strong>
               <span>{noteFlash.text}</span>
-            </div>
-          )}
-          {gameNotice && (
-            <div
-              className={`table-toast${gameNotice.startsWith('⛔') ? ' stop' : ''}`}
-              role="status"
-              onClick={() => setGameNotice(null)}
-            >
-              {gameNotice}
             </div>
           )}
           {replayAt !== null && (
@@ -8483,6 +8665,13 @@ export default function TableView({
                           width={rooms[i].w}
                           height={rooms[i].h}
                           viewBox={viewBoxOf(i)}
+                          style={
+                            labelMin
+                              ? ({
+                                  '--table-label-min': `${labelMin / viewOf(i).k}px`
+                                } as React.CSSProperties)
+                              : undefined
+                          }
                           onPointerDown={(e) => {
                             setPane(i)
                             onPointerDown(e)
@@ -8548,7 +8737,12 @@ export default function TableView({
                                 </>
                               )}
                               {(f.label || f.seat !== null) && (
-                                <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
+                                <text
+                                  x={f.x + 3}
+                                  y={f.y - 2.5}
+                                  fontSize={5}
+                                  style={{ fontSize: labelFont(5) }}
+                                >
                                   {[
                                     f.label,
                                     f.seat !== null && !f.hidden && handCount(f.seat)
@@ -8850,6 +9044,21 @@ export default function TableView({
                     </div>
                   </div>
                 )}
+                {guestWait && (
+                  <div className="table-bot-ask table-pick-ask" role="status">
+                    <div className="table-bot-ask-title">
+                      {t('table.pick.wait', { name: guestWait.name, auto: guestWait.auto })}
+                    </div>
+                    <div className="table-bot-ask-buttons">
+                      <button
+                        type="button"
+                        onClick={() => guestAsks.current.get(guestWait.id)?.done(null)}
+                      >
+                        {t('dialog.cancel')}
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {botAsk && (
                   <div className="table-bot-ask" role="dialog">
                     <div className="table-bot-ask-title">
@@ -8905,6 +9114,20 @@ export default function TableView({
                         {t('table.bot.pause')}
                       </button>
                     </div>
+                  </div>
+                )}
+                {/* i messaggi del tavolo, dove e come li vuole chi guarda */}
+                {(gameNotice || prefsOpen) && (
+                  <div
+                    className={`table-toast pos-${msgLook.pos}${gameNotice?.startsWith('⛔') ? ' stop' : ''}`}
+                    style={{
+                      background: `color-mix(in srgb, var(--panel) ${100 - msgLook.clear}%, transparent)`,
+                      fontSize: msgLook.size
+                    }}
+                    role="status"
+                    onClick={() => setGameNotice(null)}
+                  >
+                    {gameNotice ?? t('table.msg.sample')}
                   </div>
                 )}
                 {/* la vista: inquadrature delle aree, zoom, divisione, ruolo e testi del regolamento */}
@@ -9172,62 +9395,7 @@ export default function TableView({
                       >
                         +
                       </button>
-                      <select
-                        value={handWrap ? `wrap${handView.perRow}` : 'row'}
-                        title={t('table.hand.layout')}
-                        onChange={(e) => {
-                          const v = e.target.value
-                          setHandView((x) =>
-                            v === 'row'
-                              ? { ...x, layout: 'row' }
-                              : { ...x, layout: 'wrap', perRow: Number(v.slice(4)) }
-                          )
-                        }}
-                      >
-                        {!handAside && <option value="row">{t('table.hand.row')}</option>}
-                        <option value="wrap0">{t('table.hand.wrap')}</option>
-                        {[3, 4, 5, 6, 8, 10].map((n) => (
-                          <option key={n} value={`wrap${n}`}>
-                            {t('table.hand.perRow', { n })}
-                          </option>
-                        ))}
-                      </select>
-                      <select
-                        value={handView.overlap}
-                        title={t('table.hand.overlap')}
-                        onChange={(e) =>
-                          setHandView((x) => ({ ...x, overlap: Number(e.target.value) }))
-                        }
-                      >
-                        {[0, 25, 50, 70, 85].map((n) => (
-                          <option key={n} value={n}>
-                            {n ? t('table.hand.overlapN', { n }) : t('table.hand.noOverlap')}
-                          </option>
-                        ))}
-                      </select>
-                      <select
-                        value={handPlace}
-                        title={t('table.hand.place')}
-                        aria-label={t('table.hand.place')}
-                        onChange={(e) => setHandPlace(e.target.value as HandPlace)}
-                      >
-                        <option value="bottom">{t('table.hand.placeBottom')}</option>
-                        <option value="left">{t('table.hand.placeLeft')}</option>
-                        <option value="right">{t('table.hand.placeRight')}</option>
-                      </select>
                     </span>
-                    {!observer && (
-                      <span className="table-hand-flags">
-                        <label title={t('table.hand.multiHint')}>
-                          <input
-                            type="checkbox"
-                            checked={handMulti}
-                            onChange={(e) => setHandMulti(e.target.checked)}
-                          />
-                          {t('table.hand.multi')}
-                        </label>
-                      </span>
-                    )}
                     {armedCard && (
                       <span className="table-hand-hint">
                         {t(touching ? 'table.hand.tapToPlay' : 'table.hand.clickToPlay')}
@@ -9706,34 +9874,6 @@ export default function TableView({
         )}
       </FaceImageContext.Provider>
     </OverflowCheckContext.Provider>
-  )
-}
-
-/** I colori per un posto della partita nuova: quelli della tavolozza, più uno a scelta */
-function SetupColor(props: {
-  value: string
-  palette: string[]
-  used: string[]
-  onChange: (c: string) => void
-}): React.JSX.Element {
-  const { t } = useI18n()
-  return (
-    <span className="table-swatches">
-      {props.palette.map((c) => (
-        <button
-          key={c}
-          className="table-swatch"
-          style={{ background: c }}
-          aria-pressed={props.value === c}
-          title={props.used.includes(c) ? t('table.colorTaken') : c}
-          disabled={props.used.includes(c)}
-          onClick={() => props.onChange(c)}
-        />
-      ))}
-      <span className={`table-custom${props.palette.includes(props.value) ? '' : ' on'}`}>
-        <HexSwatch value={props.value} title={t('table.colorCustom')} onChange={props.onChange} />
-      </span>
-    </span>
   )
 }
 

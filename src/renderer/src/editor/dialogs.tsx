@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReturnFocus } from '../components/useReturnFocus'
 import type { GuideSection } from '../../../shared/donate'
 import { guideSectionLink } from '../guideLinks'
@@ -39,6 +39,32 @@ export function Dialog({
   useScreenVideos(videos, 2)
   const ref = useRef<HTMLDivElement>(null)
   useReturnFocus()
+  /** Spostata trascinando il titolo: quanto, in px, dal suo posto */
+  const [at, setAt] = useState({ x: 0, y: 0 })
+  /** Arrotolata: resta solo il titolo, e quello che c'è sotto si vede e si usa */
+  const [rolled, setRolled] = useState(false)
+  const drag = useRef<{ id: number; x: number; y: number; from: { x: number; y: number } } | null>(
+    null
+  )
+  const moved = at.x !== 0 || at.y !== 0
+  /** Il bordo alto prima di arrotolare o srotolare: dopo resta lì, così il titolo non scappa */
+  const topBefore = useRef<number | null>(null)
+  const roll = (): void => {
+    topBefore.current = ref.current?.getBoundingClientRect().top ?? null
+    setRolled((r) => !r)
+  }
+  useLayoutEffect(() => {
+    const box = ref.current?.getBoundingClientRect()
+    const before = topBefore.current
+    topBefore.current = null
+    if (!box || before === null) return
+    // il titolo resta dov'era; se srotolata esce in basso sale, ma mai sopra il bordo della finestra
+    let top = before
+    if (top + box.height > window.innerHeight - 8) top = window.innerHeight - 8 - box.height
+    top = Math.max(8, top)
+    const dy = top - box.top
+    if (dy) setAt((a) => ({ x: a.x, y: a.y + dy }))
+  }, [rolled])
   // Esc chiude anche quando nessun campo ha il fuoco: la finestra lo prende se nessuno lo ha
   useEffect(() => {
     const el = ref.current
@@ -48,7 +74,12 @@ export function Dialog({
     // niente chiusura con un clic fuori: un clic sbagliato farebbe perdere quello che si sta
     // scrivendo; si chiude con la X, con Esc o con i tasti
     <div
-      className={'dialog-backdrop' + (docked ? ' docked' : '') + (className ? ' ' + className : '')}
+      className={
+        'dialog-backdrop' +
+        (docked ? ' docked' : '') +
+        (rolled ? ' rolled' : '') +
+        (className ? ' ' + className : '')
+      }
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
         // una finestra aperta sopra un'altra si chiude da sola
@@ -56,8 +87,45 @@ export function Dialog({
         onClose()
       }}
     >
-      <div className="dialog" role="dialog" aria-label={title} tabIndex={-1} ref={ref}>
-        <h2>
+      <div
+        className={'dialog' + (rolled ? ' rolled' : '')}
+        role="dialog"
+        aria-label={title}
+        tabIndex={-1}
+        ref={ref}
+        style={moved ? { transform: `translate(${at.x}px, ${at.y}px)` } : undefined}
+      >
+        <h2
+          className={docked ? undefined : 'dialog-grip'}
+          title={docked ? undefined : t('dialog.move')}
+          onPointerDown={(e) => {
+            if (docked || e.button !== 0 || (e.target as Element).closest('button, a, input'))
+              return
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: at }
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current
+            if (!d || d.id !== e.pointerId) return
+            // il titolo non esce dalla finestra dell'app: la si riprende sempre
+            const box = ref.current?.getBoundingClientRect()
+            let dx = e.clientX - d.x
+            let dy = e.clientY - d.y
+            if (box) {
+              const left = box.left - (at.x - d.from.x)
+              const top = box.top - (at.y - d.from.y)
+              dx = Math.min(Math.max(dx, 40 - left - box.width), window.innerWidth - 40 - left)
+              dy = Math.min(Math.max(dy, -top), window.innerHeight - 40 - top)
+            }
+            setAt({ x: d.from.x + dx, y: d.from.y + dy })
+          }}
+          onPointerUp={() => (drag.current = null)}
+          onPointerCancel={() => (drag.current = null)}
+          onDoubleClick={(e) => {
+            if (docked || (e.target as Element).closest('button, a, input')) return
+            roll()
+          }}
+        >
           <span className="dialog-title">{title}</span>
           {videos && <VideoButton spots={videos} />}
           {guide && (
@@ -72,6 +140,18 @@ export function Dialog({
               ?
             </a>
           )}
+          {!docked && (
+            <button
+              type="button"
+              className="dialog-roll"
+              onClick={roll}
+              title={t(rolled ? 'dialog.unroll' : 'dialog.roll')}
+              aria-label={t(rolled ? 'dialog.unroll' : 'dialog.roll')}
+              aria-expanded={!rolled}
+            >
+              {rolled ? '▾' : '▴'}
+            </button>
+          )}
           <button
             type="button"
             className="dialog-close"
@@ -82,7 +162,10 @@ export function Dialog({
             ✕
           </button>
         </h2>
-        {children}
+        {/* arrotolata, il contenuto resta montato: quello che si stava scrivendo non si perde */}
+        <div className="dialog-body" hidden={rolled}>
+          {children}
+        </div>
       </div>
     </div>
   )

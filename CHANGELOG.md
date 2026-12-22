@@ -4,6 +4,66 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.19.1
+
+### English
+
+This version gathers the 1.19.1 betas and adds player preferences on the game table, windows that can be moved and rolled up, and choices made by online guests: calculations on the table, `stella sync` for StellaSync, a fold that moves where more cards fit, a hand on the side of the table.
+
+#### New
+
+- **Player preferences on the table.** A blue **Preferences** button in the table bar, also for online guests and on tables without a hand, gathers with large buttons what each player sets for their own screen: their name and color, also mid-game and online; where table messages appear (nine positions, top center by default), the transparency of their background and the size of their text; the **minimum label size** of areas, decks and supplies, so they stay readable when zooming out; the split view; and the hand (below or on one side, card size, one row or several, overlap, choosing several cards with a click). Stella remembers them on each device.
+- **Online guests choose.** In an online game, every `pick` and every `ask` in the chain of automations started by a guest's move is answered by that guest, on their own table, also when the automation starts from another one (`on counter`). The host sees who is choosing and can cancel; the chain is cancelled if the guest leaves.
+- **Windows that move and roll up.** Every window can be dragged by its title, and rolled up with ▴ or a double-click on the title: only the title stays and what is underneath can be seen and used. Unrolled, it comes back as it was, with what you were writing.
+- **A saved color takes the place of the hand-written code.** After **Save as project color…** in the color picker, if the same code is written by hand elsewhere in the project's layers, **Find and replace** opens ready to replace it with the color's name. **Find and replace** now also searches layer colors (color, fill and gradients, outline, tint, background, shadow).
+- **Calculations on the table.** `calc <name> = <formula>` works out a value for each player without a score sheet; automations read it with `{calc.<name>}` and `if calc <name>`. In score and calculation terms, `p[@pos + 1..@goal]` stands for a range of numbered places.
+- **`stella sync`** syncs a project already linked to StellaSync from the terminal, as **Sync now** does; the app and the command no longer sync the same project together.
+- **The fold moves where more cards fit.** With **Rotate the components**, sheets to fold also try the back above the front with the fold at the top, and pairs turned by 90°, keeping the arrangement with the most pairs per page (poker cards on A4 with bleed: from 2 to 4). The cutting plotter export makes the same choice.
+- **Hand on the side and a panel that closes.** The hand can sit below, on the left or on the right of the table; the right panel opens and closes with **Panel**; with the split view, zoom and **Fit** act on the view clicked last.
+- **A free note at the end of the test** on tables without `question` lines, which goes into the playtest summary.
+- **Change data sheet…** in the set's ⋯ menu links a set to another sheet of the data file.
+- **− and + on table counters**, inside the counter's top corners.
+- **+ Image**, **_ _** (keep together) and **Paragraph ▾** in the writing panel; a size slider for the tiles in the area homes; **Outer marks: To the edge of the sheet** in the PDF; `{set.name}` in the `template` formula.
+- **DPI in the Tabletop Simulator export.** The **Maximum size** choices show the DPI each one gives to the sets being exported.
+
+#### Fixes
+
+- Table messages appear at the top center by default, on a slightly transparent background, instead of covering the middle of the table.
+- Tabletop Simulator: landscape cards were shown upright in the Alt zoom and in the hand (`SidewaysCard` is now always false).
+- Online games in projects without styles: a guest redrew all the cards at every move.
+- Changing only the color of a seat now redraws the components and areas tied to it.
+- Icons chosen by parameters show in the text variable window while you write it.
+- The legibility check points to **More ▾ › Checks** for the color blindness preview.
+
+### Italiano
+
+Questa versione raccoglie le beta della 1.19.1 e aggiunge le preferenze del giocatore al tavolo di gioco, finestre che si spostano e si arrotolano e le scelte fatte dagli ospiti in rete: calcoli sul tavolo, `stella sync` per StellaSync, una piega che si sposta dove entrano più carte, la mano a lato del tavolo.
+
+#### Novità
+
+- **Preferenze del giocatore al tavolo.** Un pulsante blu **Preferenze** nella barra del tavolo, anche per gli ospiti in rete e sui tavoli senza mano, raccoglie con tasti grandi quello che ogni giocatore sceglie per il suo schermo: il suo nome e colore, anche a partita avviata e in rete; dove compaiono i messaggi del tavolo (nove posizioni, di base in alto al centro), la trasparenza del loro sfondo e la grandezza del testo; la **dimensione minima delle etichette** di aree, mazzi e riserve, perché restino leggibili quando allontani la vista; la vista divisa; e la mano (sotto o a lato, grandezza delle carte, una fila o più file, sovrapposizione, scelta di più carte con un clic). Stella le ricorda su ogni dispositivo.
+- **Gli ospiti in rete scelgono.** In una partita in rete ogni `pick` e ogni `ask` della catena di automazioni partita dalla mossa di un ospite li risolve quell'ospite, sul suo tavolo, anche quando l'automazione parte da un'altra (`on counter`). L'host vede chi sta scegliendo e può annullare; la catena si annulla se l'ospite esce.
+- **Finestre che si spostano e si arrotolano.** Ogni finestra si trascina dal titolo e si arrotola con ▴ o con un doppio clic sul titolo: resta solo il titolo e quello che c'è sotto si vede e si usa. Srotolata torna com'era, con quello che stavi scrivendo.
+- **Un colore salvato prende il posto del codice scritto a mano.** Dopo **Salva come colore del progetto…** nel selettore dei colori, se lo stesso codice è scritto a mano in altri livelli del progetto, **Cerca e sostituisci** si apre già pronto a sostituirlo con il nome del colore. **Cerca e sostituisci** ora cerca anche nei colori dei livelli (colore, riempimento e sfumature, contorno, tinta, sfondo, ombra).
+- **Calcoli sul tavolo.** `calc <nome> = <formula>` calcola un valore per ogni giocatore senza foglio dei punteggi; le automazioni lo leggono con `{calc.<nome>}` e `if calc <nome>`. Nei termini dei punteggi e dei calcoli `p[@pos + 1..@meta]` vale un intervallo di posti numerati.
+- **`stella sync`** sincronizza dal terminale un progetto già collegato a StellaSync, come **Sincronizza ora**; l'app e il comando non sincronizzano più lo stesso progetto insieme.
+- **La piega si sposta dove entrano più carte.** Con **Ruota i componenti**, i fogli da piegare provano anche il retro sopra il fronte con la piega in alto, e le coppie girate di 90°, e tengono la disposizione con più coppie per pagina (carte poker su A4 con l'abbondanza: da 2 a 4). L'esportazione per plotter da taglio fa la stessa scelta.
+- **Mano a lato e pannello che si chiude.** La mano può stare sotto, a sinistra o a destra del tavolo; il pannello di destra si apre e si chiude con **Pannello**; con la vista divisa, zoom e **Adatta** valgono per l'ultima vista cliccata.
+- **Una nota libera a fine test** sui tavoli senza righe `question`, che finisce nel riassunto del playtest.
+- **Cambia foglio dati…** nel menu ⋯ del set collega un set a un altro foglio del file dati.
+- **− e + sui contatori del tavolo**, dentro gli angoli in alto del contatore.
+- **+ Immagine**, **_ _** (non spezzare) e **Paragrafo ▾** nel pannello di scrittura; un cursore per la grandezza delle schede nelle case delle aree; **Segni esterni: Fino al bordo del foglio** nel PDF; `{set.name}` nella formula `template`.
+- **DPI nell'esportazione per Tabletop Simulator.** Le scelte di **Dimensione massima** mostrano i DPI che danno ai set esportati.
+
+#### Correzioni
+
+- I messaggi del tavolo compaiono di base in alto al centro, su uno sfondo leggermente trasparente, invece di coprire il centro del tavolo.
+- Tabletop Simulator: le carte orizzontali si vedevano in verticale nello zoom con Alt e in mano (ora `SidewaysCard` è sempre false).
+- Partite in rete nei progetti senza stili: un ospite ridisegnava tutte le carte a ogni mossa.
+- Cambiare solo il colore di un posto ora ridisegna componenti e aree legati a quel colore.
+- Le icone scelte dai parametri si vedono nella finestra delle variabili di testo mentre la scrivi.
+- Il controllo leggibilità rimanda ad **Altro ▾ › Controlli** per l'anteprima del daltonismo.
+
 ## 1.19.1-beta.8
 
 ### English

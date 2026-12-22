@@ -102,4 +102,48 @@ describe('cerca in tutto il progetto', () => {
     expect(r.templates).toBe(scope.templates)
     expect(r.variables).toBe(scope.variables)
   })
+  it('trova e sostituisce i colori dei livelli: riempimento, sfumatura, contorno, testo', () => {
+    const t = normalizeTemplate({
+      name: 'carta',
+      front: [
+        {
+          type: 'shape',
+          name: 'fondo',
+          x: 0,
+          y: 0,
+          w: 10,
+          h: 10,
+          fill: '#AA6C39',
+          stroke: { color: '#aa6c39', width: 1 }
+        },
+        {
+          type: 'shape',
+          name: 'banda',
+          x: 0,
+          y: 0,
+          w: 10,
+          h: 10,
+          fill: 'linear-gradient(90deg, #aa6c39, white)'
+        },
+        { type: 'text', name: 'nome', text: 'x', color: '#aa6c39cc', x: 0, y: 0, w: 5, h: 5 }
+      ],
+      back: []
+    })
+    const sc: FindScope = { documents: [], notes: [], sets: [], templates: [t], variables: {} }
+    const hits = findInProject(sc, '#aa6c39', { wholeWord: true })
+    // #aa6c39cc è un altro colore: con «parole intere» non si prende
+    expect(
+      hits.map((h) => (h.place.kind === 'layer' ? `${h.place.layer}.${h.place.prop}` : ''))
+    ).toEqual(['fondo.fill', 'fondo.stroke', 'banda.fill'])
+    const r = replaceInProject(sc, hits, 'bronzo')
+    const [fondo, banda, nome] = walkLayers(r.templates[0].front) as unknown as Record<
+      string,
+      unknown
+    >[]
+    expect(fondo.fill).toBe('bronzo')
+    expect((fondo.stroke as { color: string }).color).toBe('bronzo')
+    expect(banda.fill).toBe('linear-gradient(90deg, bronzo, white)')
+    expect(nome.color).toBe('#aa6c39cc')
+    expect(r.count).toBe(3)
+  })
 })

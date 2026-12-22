@@ -72,6 +72,13 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M4.5 3.5 H2.5 A2 2 0 0 0 4.7 7 M11.5 3.5 H13.5 A2 2 0 0 1 11.3 7 M8 9.5 V12 M5 14 H11" />
     </>
   ),
+  prefs: (
+    <>
+      <circle cx="8" cy="8" r="2.2" />
+      <path d="M8 1.5 V3.5 M8 12.5 V14.5 M1.5 8 H3.5 M12.5 8 H14.5 M3.4 3.4 L4.8 4.8 M11.2 11.2 L12.6 12.6 M3.4 12.6 L4.8 11.2 M11.2 4.8 L12.6 3.4" />
+      <circle cx="8" cy="8" r="4.6" />
+    </>
+  ),
   notes: (
     <>
       <path d="M3 2 H10 L13 5 V14 H3 Z" />

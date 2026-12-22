@@ -6,7 +6,8 @@ import type { Layer, Side, Template } from './template'
 import type { Variables } from './variables'
 
 // Cerca e sostituisci in tutto il progetto: documenti, note, celle dei fogli, testi e formule dei
-// livelli, variabili di testo e valore. I nomi (set, template, livelli, colonne, variabili) non si
+// livelli, i colori dei livelli (colore, riempimento e sfumature, contorno, tinta, sfondo, ombra),
+// variabili di testo e valore. I nomi (set, template, livelli, colonne, variabili) non si
 // toccano: per quelli c'è la rinomina, che aggiorna anche i riferimenti.
 
 export type FindPlace =
@@ -18,7 +19,9 @@ export type FindPlace =
       side: Side
       id: string
       layer: string
-      prop: 'text' | 'value' | 'formula'
+      prop: LayerProp
+      /** Per i colori: dove sta il valore nel livello, come `['stroke', 'color']` */
+      path?: (string | number)[]
     }
   | { kind: 'variable'; name: string }
 
@@ -37,6 +40,61 @@ export interface FindScope {
   sets: LoadedSet[]
   templates: Template[]
   variables: Variables
+}
+
+/** Cosa si è trovato in un livello: un testo o uno dei suoi colori */
+export type LayerProp = 'text' | 'value' | 'formula' | ColorProp
+/** I colori di un livello, per come si chiamano nel pannello */
+export type ColorProp = 'color' | 'fill' | 'stroke' | 'tint' | 'background' | 'shadow'
+
+/** Le proprietà che tengono un colore (anche dentro contorno, ombra, regole delle caselle…) */
+const COLOR_KEYS = new Set(['color', 'fill', 'tint', 'background'])
+
+/**
+ * I colori scritti in un livello: un colore, il nome di una variabile o una sfumatura. Non si entra
+ * nei livelli che contiene (un gruppo, i gruppi di una griglia), che si guardano a parte
+ */
+export function layerColors(
+  l: Layer
+): { path: (string | number)[]; prop: ColorProp; text: string }[] {
+  const out: { path: (string | number)[]; prop: ColorProp; text: string }[] = []
+  const walk = (v: unknown, path: (string | number)[]): void => {
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, [...path, i]))
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v)) {
+        if (!path.length && (k === 'children' || k === 'groups' || k === 'source')) continue
+        const at = [...path, k]
+        if (typeof x === 'string') {
+          if (x && COLOR_KEYS.has(k)) out.push({ path: at, prop: colorProp(at), text: x })
+        } else walk(x, at)
+      }
+  }
+  walk(l, [])
+  return out
+}
+
+function colorProp(path: (string | number)[]): ColorProp {
+  if (path.includes('stroke')) return 'stroke'
+  if (path.includes('shadow') || path.includes('shadows')) return 'shadow'
+  const last = path[path.length - 1]
+  return last === 'fill' || last === 'tint' || last === 'background' ? last : 'color'
+}
+
+/** Il valore in fondo al percorso */
+function getIn(v: unknown, path: (string | number)[]): unknown {
+  return path.reduce<unknown>(
+    (x, k) => (x && typeof x === 'object' ? (x as Record<string, unknown>)[k] : undefined),
+    v
+  )
+}
+
+/** Una copia con il valore in fondo al percorso cambiato */
+function setIn(v: unknown, path: (string | number)[], value: unknown): unknown {
+  if (!path.length) return value
+  const [k, ...rest] = path
+  if (Array.isArray(v)) return v.map((x, i) => (i === k ? setIn(x, rest, value) : x))
+  const o = (v ?? {}) as Record<string, unknown>
+  return { ...o, [k]: setIn(o[k], rest, value) }
 }
 
 /** Le colonne che non sono testo da cercare: il nome del template e le copie */
@@ -112,6 +170,30 @@ export function findInProject(scope: FindScope, query: string, o: FindOptions = 
               matches
             })
         }
+    // i colori dei livelli, con le stesse regole dei testi per i template derivati
+    for (const side of ['front', 'back'] as const)
+      for (const l of walkLayers(tpl[side])) {
+        const b = inherited?.get(l.id)
+        for (const { path, prop, text } of layerColors(l)) {
+          if (b && getIn(b, path) === text) continue
+          const matches = findMatches(text, query, o)
+          if (matches.length)
+            out.push({
+              key: `layer:${tpl.name}:${l.id}:${path.join('.')}`,
+              place: {
+                kind: 'layer',
+                template: tpl.name,
+                side,
+                id: l.id,
+                layer: l.name,
+                prop,
+                path
+              },
+              text,
+              matches
+            })
+        }
+      }
   }
   for (const [name, v] of Object.entries(scope.variables)) {
     const text = v.type === 'text' ? v.text : v.type === 'value' ? v.value : null
@@ -175,6 +257,15 @@ export function replaceInProject(
     const p = h.place
     const i = templates.findIndex((t) => t.name === p.template)
     const l = i < 0 ? undefined : walkLayers(templates[i][p.side]).find((x) => x.id === p.id)
+    if (l && p.path?.length) {
+      // un colore: si cambia solo se è ancora quello trovato
+      if (getIn(l, p.path) !== h.text) continue
+      const [k, ...rest] = p.path
+      const value = setIn((l as unknown as Record<string, unknown>)[k], rest, swap(h))
+      const next = patchLayer(templates[i], p.side, p.id, { [k]: value } as Partial<Layer>)
+      templates = templates.map((t, n) => (n === i ? next : t))
+      continue
+    }
     if (!l || !layerTexts(l).some((x) => x.prop === p.prop && x.text === h.text)) continue
     const value = swap(h)
     const patch: Partial<Layer> =
@@ -198,3 +289,6 @@ export function replaceInProject(
   }
   return { documents, notes, sets, templates, variables, count }
 }
+
+/** Un risultato in un colore di un livello (colore, riempimento, contorno, tinta, sfondo, ombra) */
+export const isColorHit = (h: FindHit): boolean => h.place.kind === 'layer' && !!h.place.path

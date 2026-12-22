@@ -1292,6 +1292,19 @@ export function planTts(o: TtsOptions, sets: ExportSet[]): TtsSetPlan[] {
   })
 }
 
+/**
+ * I DPI più bassi dell'export per Tabletop Simulator con quella dimensione massima: fra tutti i
+ * fogli di carte, i dadi, i segnalini e le tessere dei set (300 al massimo); null senza set
+ */
+export function ttsLowestDpi(o: TtsOptions, sets: ExportSet[], maxSize: number): number | null {
+  const scales = planTts({ ...o, maxSize: maxSize === 8192 ? 8192 : 4096 }, sets).flatMap((p) => [
+    ...p.chunks.map((c) => c.scale),
+    ...p.pieces.map((x) => x.scale),
+    ...p.dice.map((d) => d.scale)
+  ])
+  return scales.length ? Math.round(Math.min(...scales) * 25.4) : null
+}
+
 /** Foglio di carte a griglia; l'ultima posizione mostra il retro, come carta nascosta */
 export function sheetPage(chunk: TtsChunk, side: Side): ScenePage {
   const { cards, cols, rows } = chunk

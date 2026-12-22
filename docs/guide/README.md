@@ -1110,7 +1110,7 @@ The table of sets chooses, for each set, what to create in Tabletop Simulator, i
 
   The d3 is a cube with faces 1-2-3-3-2-1; on the d4 the value is that of the top corner; the d2 is a coin, which you flip and shows heads or tails. If the rows are not enough for the last die, it repeats its first faces and the export warns about it. The die's copies are those (`amount`) of its first row. The value Tabletop Simulator shows when you roll it is the field chosen in **Name**, or the face number. The die is as large as the template (the width of the face), and the coin is 2 mm thick. Stella also writes the die model (`models/<set>_<die>.obj`) next to the image of the faces.
 
-Tokens, standees and tiles have a **Thickness**. The pieces of a set go into a bag, copies included; a set with a single piece becomes that piece. Cards, tokens, standees and tiles reach Tabletop Simulator in their true proportions: a 63 mm card has Tabletop Simulator's default size, and everything else is larger or smaller in proportion. Landscape components, such as a board as wide as two cards, are placed sideways.
+Tokens, standees and tiles have a **Thickness**. The pieces of a set go into a bag, copies included; a set with a single piece becomes that piece. Cards, tokens, standees and tiles reach Tabletop Simulator in their true proportions: a 63 mm card has Tabletop Simulator's default size, and everything else is larger or smaller in proportion. Landscape components, such as a board as wide as two cards, stay landscape, also in the Alt zoom and in the hand.
 
 **Tags and snap points.** In the template properties, under **Component**, **TTS tags** gives every component its Tabletop Simulator tags, separated by commas. `{fields}` are allowed, for example `{type}, card`, and a deck takes the tags of all its cards. Two sets with the same template can have different tags: in the table of sets, next to each set, the **TTS tags** field starts with the template's tags and, if you change it, gives the set the tags written there instead of the template's.
 
@@ -1401,9 +1401,11 @@ Below the code, or above the page when the code is hidden, the problems are list
 
 ⌘F / Ctrl+F, in a document, opens the code if it is hidden and the find bar above the text. Enter goes to the next match, ⇧Enter / Shift+Enter to the previous one, and next to it you can read which one you are looking at (for example "3 of 12"). **Match case** tells upper and lower case apart; **Whole word** finds whole words only, so "use" does not find "user". ⌥⌘F / Ctrl+H, or the arrow on the left of the bar, also shows the replace field: **Replace** changes the selected match and moves to the next, **Replace all** changes them all. ⌘Z / Ctrl+Z undoes the replacement in one step; Esc closes the bar.
 
-**Find and replace…**, in the project menu (⇧⌘F / Ctrl+Shift+F), searches the whole project: documents, notes, sheet cells, template texts, values and formulas, and text and value variables. Results are grouped by kind, with the place where they are (for example "Buildings, component 3, name" or "building › title (text)") and the text around them; a click on the place opens it.
+**Find and replace…**, in the project menu (⇧⌘F / Ctrl+Shift+F), searches the whole project: documents, notes, sheet cells, template texts, values and formulas, layer colors (color, fill and gradients, outline, tint, background, shadow), and text and value variables. Results are grouped by kind, with the place where they are (for example "Buildings, component 3, name" or "building › title (text)") and the text around them; a click on the place opens it.
 
 Each result has a checkbox: **Replace in N places** changes only the checked ones, and **All** and **None** check or uncheck them all. Before replacing Stella makes a backup named "Before replacing …", which you find in **Project › Backup**. Documents and notes are saved at once; changes to data, templates and variables are saved with ⌘S / Ctrl+S and ⌘Z / Ctrl+Z undoes them. The names of sets, templates, layers, columns and variables do not change: use **Rename** for those, which also updates the references.
+
+When you use **Save as project color…** in the color picker, Stella looks for the same code (for example `#aa6c39`, in upper or lower case) elsewhere in the project. If it finds it, it opens this window ready to replace it with the color's name, so every copy written by hand becomes the variable: untick the places where you want to keep the code.
 
 ## 13. The game table
 
@@ -1436,7 +1438,7 @@ A right click on a piece, or the **⋯** button that appears next to the chosen 
 
 The view moves with Space+drag (or the right button), the wheel zooms, W A S D or the arrows scroll. The box at the bottom right has the camera, which lists the areas to **Frame** (also Shift+1-9, Shift+0 for the whole table), the zoom, **Split** (two views of the table side by side or one above the other, for example the common area and your own; zoom, **Fit** and the keys act on the view you clicked last, the wheel on the one under the pointer) and **View as**, which shows the table as a player sees it. **Panel**, in the top bar, opens and closes the right panel with the preview, the moves and the notes (the ✕ next to its tabs closes it too): it starts open with a wide window and closed with a narrower one.
 
-The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards, the menus lay them in one row or in several and make them overlap. The last menu moves it **Below**, **On the left** or **On the right** of the table, handy on wide screens: at the side the cards wrap and you drag the edge facing the table to widen it. A player can have more than one hidden area (hand, objectives…): each has its tab.
+The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards. The rest is in **Preferences**, at the top: the cards in one row or in several, how much they overlap, and the hand **Below**, **On the left** or **On the right** of the table, handy on wide screens (at the side the cards wrap and you drag the edge facing the table to widen it). In **Preferences** each player also chooses their own name and color, even once the game has started and online, and where and how the table messages appear: one of nine positions (top center by default), the transparency of the background and the size of the text; while it is open a sample message shows. **Minimum label size** (None, Small, Medium, Large) keeps the labels of areas, decks and supplies readable: when you zoom out they do not get smaller than that on your screen. The **split view** (single, one above the other, side by side) is there too, as well as in the panel. They apply to your screen and are kept for next time. A player can have more than one hidden area (hand, objectives…): each has its tab.
 
 ### 13.3 Preparing the table
 
@@ -1521,7 +1523,7 @@ With a finger, drag moves the pieces, one finger on the empty table moves the vi
 
 To move without dragging, choose a card of the hand or one or more pieces of the table, then double-click (with a finger, double-tap) an empty spot of the table: they go there. A deck gives only its top card. A double click on the hand brings the chosen table cards into it. While something is chosen, the hand bar reminds you with a hint.
 
-In the hand bar, **Choose several with a click** makes a click add a card to the chosen ones or take it away, without holding ⌘ or Ctrl. The box is remembered.
+In **Preferences**, **Choose several with a click** makes a click add a card to the chosen ones or take it away, without holding ⌘ or Ctrl. The box is remembered.
 
 ### 13.10 Bots
 

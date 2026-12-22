@@ -26,20 +26,41 @@ export default function ProjectFindDialog({
   scope,
   onReplace,
   onOpen,
-  onClose
+  onClose,
+  start
 }: {
   scope: FindScope
+  /**
+   * Aperta già con una ricerca: dopo «Salva come colore del progetto» il codice del colore, da
+   * sostituire con il nome, e una frase che lo spiega
+   */
+  start?: {
+    query: string
+    replacement: string
+    options: FindOptions
+    intro: string
+    /** Solo questi risultati partono con la spunta (per un colore: i colori dei livelli) */
+    only?(hit: FindHit): boolean
+  }
   /** Sostituisce nei risultati scelti, dopo il backup; restituisce le occorrenze sostituite */
   onReplace(hits: FindHit[], query: string, replacement: string): Promise<number>
   onOpen(place: FindPlace): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
-  const [query, setQuery] = useState('')
-  const [replacement, setReplacement] = useState('')
-  const [opts, setOpts] = useState<FindOptions>({})
+  const [query, setQuery] = useState(start?.query ?? '')
+  const [replacement, setReplacement] = useState(start?.replacement ?? '')
+  const [opts, setOpts] = useState<FindOptions>(start?.options ?? {})
   /** Risultati tolti dalla sostituzione: tutti gli altri sono scelti */
-  const [skipped, setSkipped] = useState<Set<string>>(new Set())
+  const [skipped, setSkipped] = useState<Set<string>>(() => {
+    const only = start?.only
+    if (!start || !only) return new Set()
+    return new Set(
+      findInProject(scope, start.query, start.options)
+        .filter((h) => !only(h))
+        .map((h) => h.key)
+    )
+  })
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<Message | null>(null)
   const [error, setError] = useState<Message | null>(null)
@@ -130,6 +151,7 @@ export default function ProjectFindDialog({
             onChange={(e) => setReplacement(e.target.value)}
           />
         </div>
+        {start && !done && <div className="banner info">{start.intro}</div>}
         <p className="muted small">{t('findAll.hint')}</p>
         {error && <div className="banner error">{t(error)}</div>}
         {done && <div className="banner info">{t(done)}</div>}

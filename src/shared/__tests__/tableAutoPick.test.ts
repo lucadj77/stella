@@ -146,4 +146,19 @@ describe('pick', () => {
       piece: 'c2'
     })
   })
+  it('in rete la risposta dell’ospite a un pick a catena si legge', () => {
+    expect(parseRequest({ kind: 'answer', ask: 'a1', ok: true, piece: 'c3' })).toEqual({
+      kind: 'answer',
+      ask: 'a1',
+      ok: true,
+      piece: 'c3'
+    })
+    // annullata (Esc), o con ok non booleano: vale come annullata
+    expect(parseRequest({ kind: 'answer', ask: 'a1', ok: 'yes' })).toEqual({
+      kind: 'answer',
+      ask: 'a1',
+      ok: false
+    })
+    expect(parseRequest({ kind: 'answer', ok: true })).toBeNull()
+  })
 })

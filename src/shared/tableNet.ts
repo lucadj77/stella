@@ -82,6 +82,20 @@ export type NetRequest =
   | { kind: 'person'; name?: string; color?: string; role?: NetRole }
   /** Indica un punto del tavolo (Tab): una freccia per tutti, per qualche secondo */
   | { kind: 'point'; x: number; y: number }
+  /** La risposta a una domanda dell'host (NetAsk): ok false = annullata */
+  | { kind: 'answer'; ask: string; ok: boolean; piece?: string }
+
+/**
+ * Una domanda dell'host a chi ha fatto la mossa, per un'automazione della sua catena: confermare
+ * (`ask`) o scegliere un pezzo (`pick`). I testi li traduce chi riceve, nella sua lingua.
+ */
+export interface NetAsk {
+  id: string
+  /** Il nome dell'automazione */
+  auto: string
+  /** `pick`: i pezzi fra cui scegliere e il testo scritto nel tavolo, se c'è */
+  pick?: { ids: string[]; prompt?: string }
+}
 
 /** Una freccia che indica un punto del tavolo: non è una mossa, non va nel registro */
 export interface NetPointer {
@@ -103,6 +117,10 @@ export type NetEvent =
   | { type: 'face'; id: string; card: TableCard }
   /** Qualcuno indica un punto del tavolo */
   | { type: 'point'; pointer: NetPointer }
+  /** Una domanda a chi riceve, per un'automazione che ha fatto partire */
+  | { type: 'ask'; ask: NetAsk }
+  /** La domanda non vale più (risposta arrivata, tempo scaduto, annullata dall'host) */
+  | { type: 'askDone'; id: string }
   /** L'host ha chiuso il tavolo */
   | { type: 'bye' }
 
@@ -255,6 +273,11 @@ export function parseRequest(v: unknown): NetRequest | null {
     return { kind: 'press', auto: r.auto, seat, ...(piece ? { piece } : {}) }
   }
   if (r.kind === 'undo') return { kind: 'undo' }
+  if (r.kind === 'answer') {
+    if (typeof r.ask !== 'string' || r.ask.length > 100) return null
+    const piece = typeof r.piece === 'string' && r.piece.length < 100 ? r.piece : undefined
+    return { kind: 'answer', ask: r.ask, ok: r.ok === true, ...(piece ? { piece } : {}) }
+  }
   if (r.kind === 'point') {
     const ok = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
     if (!ok(r.x) || !ok(r.y) || Math.abs(r.x) > 1e5 || Math.abs(r.y) > 1e5) return null

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import TableUpdateSummary from './TableUpdateSummary'
 import NumInput from '../components/NumInput'
 import type { LoadedProject } from '../../../shared/project'
-import { NET_TAB_MAX, netGrid, netTabDepth } from '../../../shared/exportPlan'
+import { NET_TAB_MAX, netGrid, netTabDepth, ttsLowestDpi } from '../../../shared/exportPlan'
 import { kindOf } from '../../../shared/model/template'
 import { walkLayers } from '../../../shared/model/normalize'
 import {
@@ -292,6 +292,21 @@ function ExportDialogFull({
   )
   const plan = useMemo(() => previewItems(job), [job])
   const summary = useMemo(() => exportSummary(job, plan), [job, plan])
+  /** Tabletop Simulator: i DPI che dà ogni dimensione massima (i più bassi fra fogli e pezzi) */
+  const ttsDpi = useMemo(
+    () =>
+      job.kind === 'tts'
+        ? {
+            4096: ttsLowestDpi(job.options, job.sets, 4096),
+            8192: ttsLowestDpi(job.options, job.sets, 8192)
+          }
+        : null,
+    [job]
+  )
+  const sizeLabel = (size: 4096 | 8192): string => {
+    const dpi = ttsDpi?.[size]
+    return dpi ? `${size} px · ${dpi} DPI` : `${size} px`
+  }
   const [previewIndex, setPreviewIndex] = useState(0)
 
   /** Profilo scelto: tipo e opzioni nella finestra. Un preset non cambia set e cartella */
@@ -1397,7 +1412,7 @@ function ExportDialogFull({
                     : 'export.backSheetShort'
               )
             : '',
-          `${tts.maxSize} px`
+          sizeLabel(tts.maxSize)
         ]
           .filter(Boolean)
           .join(' · ')}
@@ -1473,8 +1488,8 @@ function ExportDialogFull({
           {select<number>(
             tts.maxSize,
             [
-              [4096, '4096 px'],
-              [8192, '8192 px']
+              [4096, sizeLabel(4096)],
+              [8192, sizeLabel(8192)]
             ],
             (v) => patch({ maxSize: v === 8192 ? 8192 : 4096 })
           )}
