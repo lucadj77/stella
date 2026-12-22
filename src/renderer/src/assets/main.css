@@ -10185,6 +10185,56 @@ button.wide {
   margin: 0;
 }
 
+/* Cartelle condivise (3.4), sotto gli strumenti delle cartelle nella scheda Immagini */
+.shared-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.shared-folders h4,
+.shared-folders p {
+  margin: 0;
+}
+
+.shared-folders ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shared-folders li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shared-folders li.missing strong {
+  color: var(--danger, #b3261e);
+}
+
+.shared-folders .shared-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shared-folders .shared-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.banner.shared-missing button {
+  margin-left: 8px;
+}
+
 /* Gestisci il progetto */
 .dialog:has(> .manage-dialog) {
   max-width: min(1180px, 96vw);

@@ -4659,6 +4659,33 @@ export const de: Record<MessageKey, string> = {
   'images.exists':
     'Es gibt bereits eine Datei {file}: Benenne eine der beiden um, bevor du verschiebst',
   'images.notFound': '{file} ist kein Bild des Projekts',
+  'shared.badName': '„{name}“ ist kein gültiger Name für einen geteilten Ordner',
+  'shared.title': 'Geteilte Ordner',
+  'shared.hint':
+    'Bildordner, die mehrere Projekte nutzen: Die Bilder werden nicht ins Projekt kopiert und an einer Stelle bearbeitet. Jeder Computer merkt sich, wo jeder Ordner liegt.',
+  'shared.add': 'Geteilten Ordner hinzufügen…',
+  'shared.locate': 'Ort wählen…',
+  'shared.change': 'Ändern…',
+  'shared.remove': 'Aus dem Projekt entfernen',
+  'shared.removeTitle': 'Den geteilten Ordner {name} aus diesem Projekt entfernen?',
+  'shared.removeMessage':
+    'Die Bilder bleiben im Ordner und in den anderen Projekten. In diesem Projekt zeigen die Karten, die sie nutzen, sie als fehlend an.',
+  'shared.notFound': 'Auf diesem Computer nicht gefunden',
+  'shared.embedded': 'Die Kopie im Projekt wird verwendet',
+  'shared.none': 'Dieses Projekt nutzt keinen geteilten Ordner.',
+  'shared.webHint':
+    'Im Browser werden geteilte Ordner aus ihrer Kopie im Projekt gelesen (Ordner shared/), die das Projekt-ZIP und das Online-Spiel enthalten.',
+  'shared.missingBanner':
+    'Der geteilte Ordner {name} ist auf diesem Computer nicht zu finden: Seine Bilder fehlen.',
+  'shared.group': 'Geteilter Ordner {name}',
+  'shared.copyToProject': 'Ins Projekt kopieren',
+  'shared.copyHint':
+    'Eine Kopie in assets/, die nur dieses Projekt nutzt: Bei gleichem Namen gewinnt das Projektbild über das geteilte.',
+  'shared.reveal': 'Im Ordner zeigen',
+  'shared.readOnly':
+    'Bilder geteilter Ordner werden hier nicht verschoben oder gelöscht, weil auch andere Projekte sie nutzen: Mach das im Finder oder Explorer.',
+  'shared.covered':
+    'Nicht verwendet: {path}, ein Projektbild mit gleichem Namen, gewinnt. Schreib @{name}/{stem}, um dieses zu nutzen.',
   'images.selected': '{n} Bilder ausgewählt',
   'images.selectHint': 'Wähle ein Bild, um zu sehen, wo es verwendet wird.',
   'images.noneHere': 'Kein Bild passt.',

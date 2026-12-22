@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Shared image folders.** Images you use in several games no longer need a copy in each project. In **Manage the project › Images**, **Add shared folder…** picks a folder on the computer (also in Google Drive): the project remembers it by name, each computer remembers where it is, so the same project works on Mac and Windows. Shared images are called by name like the others; a project image with the same name wins, and `@Base/sword` picks the shared one. Change an image in the folder and every project that uses it follows. Shared images are not moved or deleted from Stella, **Copy into the project** makes a version for one game, and images dragged from the shared folder are not copied. The project ZIP, online games, backups and template and set packages take the shared images in use along, in the project's `shared` folder. On another computer a notice asks where the folder is. The `stella` command reads the same settings and takes `--shared Name=<folder>`.
+
+### Italiano
+
+#### Novità
+
+- **Cartelle di immagini condivise.** Le immagini che usi in più giochi non devono più avere una copia in ogni progetto. In **Gestisci il progetto › Immagini**, **Aggiungi cartella condivisa…** sceglie una cartella del computer (anche in Google Drive): il progetto la ricorda per nome, ogni computer ricorda dove sta, così lo stesso progetto funziona sul Mac e su Windows. Le immagini condivise si richiamano per nome come le altre; un'immagine del progetto con lo stesso nome vince, e `@Base/spada` sceglie quella condivisa. Modifichi un'immagine nella cartella e tutti i progetti che la usano si aggiornano. Da Stella le immagini condivise non si spostano né si eliminano, **Copia nel progetto** fa una versione per un solo gioco, e le immagini trascinate dalla cartella condivisa non si copiano. Lo ZIP del progetto, le partite in rete, i backup e i pacchetti di template e set portano con sé le immagini condivise usate, nella cartella `shared` del progetto. Su un altro computer un avviso chiede dov'è la cartella. Il comando `stella` legge le stesse impostazioni e accetta `--shared Nome=<cartella>`.
+
 ## 1.19.2-beta.1
 
 ### English
@@ -39,7 +53,7 @@ This version gathers the 1.19.1 betas and adds player preferences on the game ta
 - **A free note at the end of the test** on tables without `question` lines, which goes into the playtest summary.
 - **Change data sheet…** in the set's ⋯ menu links a set to another sheet of the data file.
 - **− and + on table counters**, inside the counter's top corners.
-- **+ Image**, **_ _** (keep together) and **Paragraph ▾** in the writing panel; a size slider for the tiles in the area homes; **Outer marks: To the edge of the sheet** in the PDF; `{set.name}` in the `template` formula.
+- **+ Image**, **\_ _** (keep together) and **Paragraph ▾** in the writing panel; a size slider for the tiles in the area homes; **Outer marks: To the edge of the sheet** in the PDF; `{set.name}` in the `template` formula.
 - **DPI in the Tabletop Simulator export.** The **Maximum size** choices show the DPI each one gives to the sets being exported.
 
 #### Fixes
@@ -68,7 +82,7 @@ Questa versione raccoglie le beta della 1.19.1 e aggiunge le preferenze del gioc
 - **Una nota libera a fine test** sui tavoli senza righe `question`, che finisce nel riassunto del playtest.
 - **Cambia foglio dati…** nel menu ⋯ del set collega un set a un altro foglio del file dati.
 - **− e + sui contatori del tavolo**, dentro gli angoli in alto del contatore.
-- **+ Immagine**, **_ _** (non spezzare) e **Paragrafo ▾** nel pannello di scrittura; un cursore per la grandezza delle schede nelle case delle aree; **Segni esterni: Fino al bordo del foglio** nel PDF; `{set.name}` nella formula `template`.
+- **+ Immagine**, **\_ _** (non spezzare) e **Paragrafo ▾** nel pannello di scrittura; un cursore per la grandezza delle schede nelle case delle aree; **Segni esterni: Fino al bordo del foglio** nel PDF; `{set.name}` nella formula `template`.
 - **DPI nell'esportazione per Tabletop Simulator.** Le scelte di **Dimensione massima** mostrano i DPI che danno ai set esportati.
 
 #### Correzioni
@@ -156,7 +170,7 @@ Questa versione raccoglie le beta della 1.19.1 e aggiunge le preferenze del gioc
 
 - **Image button in the writing panel.** Next to **+ Icon** there is **+ Image**: it opens the project images and puts the chosen one into the text at the cursor, in line like an icon.
 - **Size of the tiles in the area homes.** A slider on the right of each section heading (Components, Templates, Documents…) makes the tiles smaller or larger; the thumbnails shrink with them and Stella remembers the size. On tiles that can be dragged to change the order, the pointer becomes a hand.
-- **Keep together and paragraph in the writing panel.** **_ _** keeps the selected text on one line (`_4{coin}_`) and **Paragraph ▾** sets the alignment and balanced lines (`{center}`, `{balance}`) without switching to code.
+- **Keep together and paragraph in the writing panel.** **\_ _** keeps the selected text on one line (`_4{coin}_`) and **Paragraph ▾** sets the alignment and balanced lines (`{center}`, `{balance}`) without switching to code.
 - **Outer crop marks to the edge of the sheet.** In the PDF, **Outer marks: To the edge of the sheet** extends the cut lines around the block of components to the edge of the sheet, to line it up on the paper cutter, whatever the marks between components.
 - **`{set.name}` in the variant formula.** The formula of a Value layer named `template` now reads the system variables and the project variables, so one template with variants can give each deck its own look (one deck per player with the same cards).
 
@@ -171,7 +185,7 @@ Questa versione raccoglie le beta della 1.19.1 e aggiunge le preferenze del gioc
 
 - **Tasto Immagine nel pannello di scrittura.** Accanto a **+ Icona** c'è **+ Immagine**: apre le immagini del progetto e mette quella scelta nel testo, al cursore, in linea come un'icona.
 - **Dimensione delle schede nelle case delle aree.** Un cursore a destra dell'intestazione di ogni sezione (Componenti, Template, Documenti…) rimpicciolisce o ingrandisce le schede; le miniature si adattano e Stella ricorda la misura. Sulle schede che si trascinano per cambiare l'ordine il puntatore diventa una mano.
-- **Non spezzare e paragrafo nel pannello di scrittura.** **_ _** tiene il testo scelto su una riga (`_4{moneta}_`) e **Paragrafo ▾** imposta l'allineamento e le righe bilanciate (`{center}`, `{balance}`) senza passare al codice.
+- **Non spezzare e paragrafo nel pannello di scrittura.** **\_ _** tiene il testo scelto su una riga (`_4{moneta}_`) e **Paragrafo ▾** imposta l'allineamento e le righe bilanciate (`{center}`, `{balance}`) senza passare al codice.
 - **Segni di taglio esterni fino al bordo del foglio.** Nel PDF, **Segni esterni: Fino al bordo del foglio** prolunga le linee di taglio attorno al blocco di componenti fino al bordo del foglio, per allinearlo alla taglierina, qualunque siano i segni tra un componente e l'altro.
 - **`{set.name}` nella formula della variante.** La formula di un livello Valore chiamato `template` legge ora le variabili di sistema e quelle del progetto, così un solo template con varianti dà a ogni mazzo il suo aspetto (un mazzo per giocatore con le stesse carte).
 

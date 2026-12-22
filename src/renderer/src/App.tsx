@@ -1,4 +1,6 @@
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
+import { onSharedFoldersChange, setSharedFoldersState } from './components/sharedFolders'
+import SharedMissingBanner from './components/SharedMissingBanner'
 import AiToolsDialog from './components/AiToolsDialog'
 import Menu, { type MenuEntry, type MenuItem } from './components/Menu'
 import { useContextMenu } from './components/useContextMenu'
@@ -2364,6 +2366,26 @@ function App(): React.JSX.Element {
       setFileDirty(true)
     })
     return () => onImagesFolderChange(null)
+  }, [setProject])
+
+  // le cartelle di immagini condivise (3.4): si leggono dal progetto e si scrivono nel progetto
+  const sharedNames = project?.file.sharedFolders
+  const sharedMissing = project?.sharedMissing
+  useEffect(
+    () => setSharedFoldersState(sharedNames ?? [], sharedMissing ?? []),
+    [sharedNames, sharedMissing]
+  )
+  useEffect(() => {
+    onSharedFoldersChange((names) => {
+      setProject((p) => {
+        if (!p) return p
+        const file: ProjectFile = { ...p.file, sharedFolders: names }
+        if (!names.length) delete file.sharedFolders
+        return { ...p, file }
+      })
+      setFileDirty(true)
+    })
+    return () => onSharedFoldersChange(null)
   }, [setProject])
 
   // un pacchetto .zip lasciato cadere in un punto qualsiasi della finestra si apre come con
@@ -4999,6 +5021,7 @@ function App(): React.JSX.Element {
                                 </button>
                               </div>
                             )}
+                            {project && <SharedMissingBanner />}
                             {project?.warnings.map((w, i) =>
                               (closedWarnings.of === project.warnings &&
                                 closedWarnings.idx.includes(i)) ||

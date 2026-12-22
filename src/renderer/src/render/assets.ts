@@ -27,11 +27,22 @@ export async function refreshRemoteImages(urls: string[]): Promise<void> {
   publishAssetsUpdate({})
 }
 
+let sharedVersion = 0
+
+/**
+ * Le immagini delle cartelle condivise si possono cambiare in un altro programma mentre il
+ * progetto è aperto: quando si rileggono cambia il loro indirizzo interno, e si ridisegnano
+ */
+export function bumpSharedVersion(): void {
+  sharedVersion++
+}
+
 export function assetUrl(path: string): string {
   if (isQrImage(path)) return qrDataUrl(qrText(path))
   if (window.api.assetUrl) return window.api.assetUrl(path)
   if (isRemoteImage(path)) return `gc-asset://remote${encodeRemotePath(path, remoteVersion)}`
-  return `gc-asset://project/${path.split('/').map(encodeURIComponent).join('/')}`
+  const url = `gc-asset://project/${path.split('/').map(encodeURIComponent).join('/')}`
+  return path.startsWith('@') && sharedVersion ? `${url}?v=${sharedVersion}` : url
 }
 
 /**
