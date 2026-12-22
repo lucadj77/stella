@@ -204,6 +204,10 @@ export const en = {
   'newComponent.freshTemplate': 'New template',
   'newComponent.existingTemplate': 'Existing template',
   'newComponent.noTemplates': 'The project has no templates yet',
+  'copies.restoredGuess':
+    '{set} counts its copies from the {column} column. If they were in another column, choose it with Copies column… in the set’s ⋯ menu.',
+  'copies.restoredNone':
+    '{set} has no amount column: every card counts as 1 copy. If the copies are in another column, choose it with Copies column… in the set’s ⋯ menu.',
   'copies.menu': 'Copies column…',
   'copies.title': 'Copies column of {set}',
   'copies.label': 'Copies column',

@@ -218,6 +218,10 @@ export const fr: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Nouveau modèle',
   'newComponent.existingTemplate': 'Modèle existant',
   'newComponent.noTemplates': 'Le projet n’a pas encore de modèle',
+  'copies.restoredGuess':
+    '{set} compte ses copies dans la colonne {column}. Si elles étaient dans une autre colonne, choisissez-la avec Colonne des copies… dans le menu ⋯ du set.',
+  'copies.restoredNone':
+    '{set} n’a pas de colonne amount : chaque carte vaut 1 copie. Si les copies sont dans une autre colonne, choisissez-la avec Colonne des copies… dans le menu ⋯ du set.',
   'copies.menu': 'Colonne des copies…',
   'copies.title': 'Colonne des copies de {set}',
   'copies.label': 'Colonne des copies',

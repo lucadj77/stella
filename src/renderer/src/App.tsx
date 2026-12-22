@@ -1,4 +1,4 @@
-import { AMOUNT, copiesColumn } from '../../shared/model/copies'
+import { AMOUNT, copiesColumn, guessCopiesColumn } from '../../shared/model/copies'
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
 import AiToolsDialog from './components/AiToolsDialog'
 import Menu, { type MenuEntry, type MenuItem } from './components/Menu'
@@ -3383,7 +3383,10 @@ function App(): React.JSX.Element {
         }
         const name = free(c.sheet.name, setNames())
         const data: Sheet = { ...c.sheet, name }
-        const def = { name, template }
+        // il cestino non ricorda la colonna delle copie del set: senza amount la si ripropone
+        // come in Nuovo componente, e lo si dice; senza una colonna adatta si avvisa
+        const guessed = data.headers.includes(AMOUNT) ? null : guessCopiesColumn(data.headers)
+        const def = { name, template, ...(guessed ? { copies: guessed } : {}) }
         setHistory((h) => ({
           past: [...h.past, { sets: project.sets, file: project.file }],
           future: [],
@@ -3398,6 +3401,13 @@ function App(): React.JSX.Element {
         setFileDirty(true)
         setRestored((r) => [...r, { file: item.file, kind: 'set', name }])
         setSelected({ kind: 'set', index: project.sets.length })
+        if (!data.headers.includes(AMOUNT) && data.rows.length)
+          void showNotice(
+            t,
+            guessed
+              ? t('copies.restoredGuess', { set: name, column: guessed })
+              : t('copies.restoredNone', { set: name })
+          )
       }
       setTrashOpen(false)
     } catch (e) {
