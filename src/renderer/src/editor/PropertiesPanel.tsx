@@ -116,6 +116,7 @@ import { formatLength, toUnit } from '../../../shared/model/units'
 import { evaluateFormula } from '../../../shared/model/formula'
 import {
   cardFields,
+  defaultValue,
   cellFields,
   rowToCard,
   sourceChoice,
@@ -1463,6 +1464,20 @@ const FormulaScopeContext = createContext<{ template: Template; sheets: Props['s
 )
 
 /**
+ * I livelli che leggono una colonna e hanno un valore di base: con la cella vuota il campo con il
+ * loro nome vale quello, anche in una condizione
+ */
+function baseValues(template: Template): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const l of walkLayers([...template.front, ...template.back])) {
+    if (l.source.kind !== 'column') continue
+    const v = defaultValue(l)
+    if (v?.trim()) out[l.name] = v
+  }
+  return out
+}
+
+/**
  * Visibile: una spunta oppure una condizione (=formula) che decide carta per carta se il livello
  * si vede. La condizione sta in bound.visible; la colonna livello.visible del foglio vince
  */
@@ -1521,6 +1536,7 @@ function VisibleField({
             .map((x) => x.name)}
           sample={fields}
           sampleLabel={sample ? t('fx.firstCardOf', { set: sample.set }) : undefined}
+          baseValues={baseValues(template)}
           onApply={(expr) => setCondition(expr)}
           onClose={() => setOpen(false)}
         />

@@ -12,11 +12,23 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Shared image folders.** Images you use in several games no longer need a copy in each project. In **Manage the project › Images**, **Add shared folder…** picks a folder on the computer (also in Google Drive): the project remembers it by name, each computer remembers where it is, so the same project works on Mac and Windows. Shared images are called by name like the others; a project image with the same name wins, and `@Base/sword` picks the shared one. Change an image in the folder and every project that uses it follows. Shared images are not moved or deleted from Stella, **Copy into the project** makes a version for one game, and images dragged from the shared folder are not copied. The project ZIP, online games, backups and template and set packages take the shared images in use along, in the project's `shared` folder. On another computer a notice asks where the folder is. The `stella` command reads the same settings and takes `--shared Name=<folder>`.
 
+#### Fixes
+
+- **The eye now hides layers with a "Visible if" condition.** Closing the eye in the Layers panel hides the layer in the editor and on the cards even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card.
+- **Add images starts from the last folder you used.** The window that copies images into the project now opens in the folder of the last images you added, even after restarting Stella, instead of Downloads.
+- **"Visible if" warns when an empty cell is not empty.** If the condition tests a field whose layer has a base value (an image, a text), the window explains that an empty cell takes that value, so the condition sees it as filled, and that clearing the layer's base value leaves it empty.
+
 ### Italiano
 
 #### Novità
 
 - **Cartelle di immagini condivise.** Le immagini che usi in più giochi non devono più avere una copia in ogni progetto. In **Gestisci il progetto › Immagini**, **Aggiungi cartella condivisa…** sceglie una cartella del computer (anche in Google Drive): il progetto la ricorda per nome, ogni computer ricorda dove sta, così lo stesso progetto funziona sul Mac e su Windows. Le immagini condivise si richiamano per nome come le altre; un'immagine del progetto con lo stesso nome vince, e `@Base/spada` sceglie quella condivisa. Modifichi un'immagine nella cartella e tutti i progetti che la usano si aggiornano. Da Stella le immagini condivise non si spostano né si eliminano, **Copia nel progetto** fa una versione per un solo gioco, e le immagini trascinate dalla cartella condivisa non si copiano. Lo ZIP del progetto, le partite in rete, i backup e i pacchetti di template e set portano con sé le immagini condivise usate, nella cartella `shared` del progetto. Su un altro computer un avviso chiede dov'è la cartella. Il comando `stella` legge le stesse impostazioni e accetta `--shared Nome=<cartella>`.
+
+#### Correzioni
+
+- **L'occhio ora nasconde i livelli con la condizione "Visibile se".** Chiudendo l'occhio nel pannello Livelli il livello sparisce nell'editor e sulle carte anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta.
+- **Aggiungi immagini riparte dall'ultima cartella usata.** La finestra che copia le immagini nel progetto si apre nella cartella delle ultime immagini aggiunte, anche dopo aver riavviato Stella, invece che su Download.
+- **«Visibile se» avvisa quando una cella vuota non è vuota.** Se la condizione prova un campo il cui livello ha un valore di base (un'immagine, un testo), la finestra spiega che la cella vuota prende quel valore, quindi per la condizione è piena, e che cancellando il valore di base del livello resta vuota.
 
 ## 1.19.2
 

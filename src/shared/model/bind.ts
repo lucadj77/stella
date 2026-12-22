@@ -382,6 +382,15 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
             }
             out = { ...layer, ...patch } as Layer
           }
+          // l'occhio chiuso nel template nasconde il livello anche se una condizione (Visibile se…,
+          // o la formula di un gruppo) lo mostrerebbe; solo la colonna livello.visible lo riapre
+          if (!layer.visible && out.visible) {
+            const cells = overrides.get(column)
+            const byColumn =
+              !!cells?.has('visible') ||
+              (layer.type === 'group' && src.kind === 'column' && !!cells?.has(''))
+            if (!byColumn) out = { ...out, visible: false } as Layer
+          }
           if (out.type === 'text') {
             // il font può essere una variabile o un campo: {titoli}
             out = {

@@ -93,6 +93,42 @@ describe('condizione di visibilità', () => {
   it('la colonna scudo.visible del foglio vince sulla condizione', () => {
     expect(visible(['punti', 'scudo.visible'], ['0', 'true'])).toBe(true)
   })
+
+  it("l'occhio chiuso nasconde il livello anche dove la condizione è vera", () => {
+    const hidden = normalizeTemplate({
+      name: 't',
+      front: [
+        {
+          type: 'text',
+          name: 'scudo',
+          text: 'x',
+          visible: false,
+          bound: { visible: '={punti} > 0' }
+        }
+      ]
+    })
+    const v = (headers: string[], row: string[]): boolean =>
+      bindCard(hidden, rowToCard(headers, row)).template.front[0].visible
+    expect(v(['punti'], ['3'])).toBe(false)
+    // la colonna del foglio resta la scelta carta per carta
+    expect(v(['punti', 'scudo.visible'], ['3', 'true'])).toBe(true)
+  })
+
+  it("l'occhio chiuso nasconde anche un gruppo con la fonte Formula", () => {
+    const g = normalizeTemplate({
+      name: 't',
+      front: [
+        {
+          type: 'group',
+          name: 'scudi',
+          visible: false,
+          source: { kind: 'formula', expr: '={punti} > 0' },
+          children: [{ type: 'text', name: 'a', text: 'x' }]
+        }
+      ]
+    } as never)
+    expect(bindCard(g, rowToCard(['punti'], ['3'])).template.front[0].visible).toBe(false)
+  })
 })
 
 describe('parseValue', () => {
