@@ -1436,7 +1436,7 @@ Un clic destro su un pezzo, o il pulsante **⋯** che compare accanto al pezzo s
 
 La vista si sposta con Spazio+trascina (o col tasto destro), la rotella ingrandisce, W A S D o le frecce scorrono. Il riquadro in basso a destra ha la telecamera, che elenca le aree da **Inquadra**re (anche Maiusc+1-9, Maiusc+0 per tutto il tavolo), lo zoom, **Dividi** (due viste del tavolo affiancate o una sopra l'altra, per esempio l'area comune e la tua; zoom, **Adatta** e i tasti valgono per l'ultima vista su cui hai cliccato, la rotella per quella sotto il puntatore) e **Guarda come**, che mostra il tavolo come lo vede un giocatore. **Pannello**, nella barra in alto, apre e chiude il pannello a destra con l'anteprima, le mosse e le note (anche la ✕ accanto alle sue schede lo chiude): con la finestra ampia è aperto all'inizio, con quella più stretta è chiuso.
 
-La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte dal tavolo e viceversa, le riordini, le giri. − e + cambiano la grandezza delle carte, i menu le dispongono su una fila o su più file e le fanno sovrapporre. L'ultimo menu la sposta **Sotto**, **A sinistra** o **A destra** del tavolo, comodo con gli schermi larghi: a lato le carte vanno a capo e il bordo verso il tavolo si trascina per allargarla. Un giocatore può avere più aree nascoste (mano, obiettivi…): ognuna ha la sua linguetta.
+La **mano** è la striscia sotto il tavolo, nel tuo colore: ci trascini le carte dal tavolo e viceversa, le riordini, le giri. − e + cambiano la grandezza delle carte. Il resto si sceglie con **Preferenze**, in alto: le carte su una fila o su più file, quanto si sovrappongono, e la mano **Sotto**, **A sinistra** o **A destra** del tavolo, comodo con gli schermi larghi (a lato le carte vanno a capo e il bordo verso il tavolo si trascina per allargarla). Nelle **Preferenze** ognuno sceglie anche il proprio nome e colore, pure a partita avviata e in rete, e dove e come compaiono i messaggi del tavolo: una delle nove posizioni (in alto al centro di base), la trasparenza dello sfondo e la grandezza del testo; mentre sono aperte si vede un messaggio d'esempio. Valgono per il tuo schermo e restano per la volta dopo. Un giocatore può avere più aree nascoste (mano, obiettivi…): ognuna ha la sua linguetta.
 
 ### 13.3 Preparare il tavolo
 
@@ -1521,7 +1521,7 @@ Col dito, trascinare sposta i pezzi, un dito sul tavolo vuoto sposta la vista e 
 
 Per spostare senza trascinare, scegli una carta della mano o uno o più pezzi del tavolo, poi fai doppio clic (col dito, doppio tocco) su un punto vuoto del tavolo: vanno lì. Da un mazzo arriva solo la carta in cima. Un doppio clic sulla mano, invece, ci porta le carte scelte sul tavolo. Quando hai qualcosa di scelto, la barra della mano lo ricorda con un suggerimento.
 
-Nella barra della mano, **Scegli più carte con un clic** fa aggiungere o togliere una carta alla scelta con un clic, senza tenere premuto ⌘ o Ctrl. La casella si ricorda.
+Nelle **Preferenze**, **Scegli più carte con un clic** fa aggiungere o togliere una carta alla scelta con un clic, senza tenere premuto ⌘ o Ctrl. La casella si ricorda.
 
 ### 13.10 I bot
 

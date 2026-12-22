@@ -1436,7 +1436,7 @@ A right click on a piece, or the **⋯** button that appears next to the chosen 
 
 The view moves with Space+drag (or the right button), the wheel zooms, W A S D or the arrows scroll. The box at the bottom right has the camera, which lists the areas to **Frame** (also Shift+1-9, Shift+0 for the whole table), the zoom, **Split** (two views of the table side by side or one above the other, for example the common area and your own; zoom, **Fit** and the keys act on the view you clicked last, the wheel on the one under the pointer) and **View as**, which shows the table as a player sees it. **Panel**, in the top bar, opens and closes the right panel with the preview, the moves and the notes (the ✕ next to its tabs closes it too): it starts open with a wide window and closed with a narrower one.
 
-The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards, the menus lay them in one row or in several and make them overlap. The last menu moves it **Below**, **On the left** or **On the right** of the table, handy on wide screens: at the side the cards wrap and you drag the edge facing the table to widen it. A player can have more than one hidden area (hand, objectives…): each has its tab.
+The **hand** is the strip below the table, in your color: drag cards from the table into it and back, reorder them, flip them. − and + change the size of the cards. The rest is in **Preferences**, at the top: the cards in one row or in several, how much they overlap, and the hand **Below**, **On the left** or **On the right** of the table, handy on wide screens (at the side the cards wrap and you drag the edge facing the table to widen it). In **Preferences** each player also chooses their own name and colour, even once the game has started and online, and where and how the table messages appear: one of nine positions (top centre by default), the transparency of the background and the size of the text; while it is open a sample message shows. They apply to your screen and are kept for next time. A player can have more than one hidden area (hand, objectives…): each has its tab.
 
 ### 13.3 Preparing the table
 
@@ -1521,7 +1521,7 @@ With a finger, drag moves the pieces, one finger on the empty table moves the vi
 
 To move without dragging, choose a card of the hand or one or more pieces of the table, then double-click (with a finger, double-tap) an empty spot of the table: they go there. A deck gives only its top card. A double click on the hand brings the chosen table cards into it. While something is chosen, the hand bar reminds you with a hint.
 
-In the hand bar, **Choose several with a click** makes a click add a card to the chosen ones or take it away, without holding ⌘ or Ctrl. The box is remembered.
+In **Preferences**, **Choose several with a click** makes a click add a card to the chosen ones or take it away, without holding ⌘ or Ctrl. The box is remembered.
 
 ### 13.10 Bots
 

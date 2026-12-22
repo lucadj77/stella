@@ -34,6 +34,16 @@ import {
   type BotWorld
 } from '../../../shared/tableBot'
 import HexSwatch from './HexSwatch'
+import TablePrefs, { SetupColor } from './TablePrefs'
+import {
+  MSG_LOOK,
+  MSG_POS,
+  MSG_SIZES,
+  type HandPlace,
+  type HandView,
+  type MsgLook,
+  type MsgPos
+} from './prefs'
 import CodeText from './CodeText'
 import { TableIcon } from './icons'
 import TurnBar from './TurnBar'
@@ -276,21 +286,12 @@ const PAN_STEP = 60
 /** Altezza delle carte nella mano, in pixel */
 const HAND_DEFAULT = 120
 const HAND_MIN = 60
-/** La vista della mano: `row` una fila che scorre, `wrap` a capo (ogni `perRow` carte, 0 = al bordo) */
-interface HandView {
-  layout: 'row' | 'wrap'
-  perRow: number
-  /** Quanto una carta copre la precedente, in % della sua larghezza */
-  overlap: number
-}
 const HAND_VIEW: HandView = { layout: 'row', perRow: 0, overlap: 0 }
 const HAND_MAX = 360
 /** Larghezza della mano messa a lato del tavolo, in pixel: di base, minima e massima */
 const HAND_W_DEFAULT = 360
 const HAND_W_MIN = 160
 const HAND_W_MAX = 1200
-/** Dove sta la mano: sotto il tavolo o a lato (comodo con gli schermi larghi) */
-type HandPlace = 'bottom' | 'left' | 'right'
 /** Le carte delle mani degli altri, rimpicciolite */
 const OTHER_HAND_SCALE = 0.4
 
@@ -2141,6 +2142,27 @@ export default function TableView({
   /** Le pause della partita: da quando è stata lasciata a quando è stata ripresa */
   const [breaks, setBreaks] = useState<{ from: string; to: string }[]>([])
   const [gameNotice, setGameNotice] = useState<string | null>(null)
+  /**
+   * Come compaiono i messaggi del tavolo, per chi guarda (si ricorda su questo computer): una delle
+   * 9 posizioni, quanto è trasparente lo sfondo (%) e la grandezza del testo (px)
+   */
+  const [msgLook, setMsgLook] = useState<MsgLook>(() => {
+    try {
+      const v = JSON.parse(
+        localStorage.getItem('stella.tableMessages') ?? 'null'
+      ) as Partial<MsgLook>
+      return {
+        pos: MSG_POS.includes(v?.pos as MsgPos) ? (v!.pos as MsgPos) : MSG_LOOK.pos,
+        clear: typeof v?.clear === 'number' ? Math.min(90, Math.max(0, v.clear)) : MSG_LOOK.clear,
+        size: MSG_SIZES.includes(v?.size as number) ? (v!.size as number) : MSG_LOOK.size
+      }
+    } catch {
+      return MSG_LOOK
+    }
+  })
+  useEffect(() => localStorage.setItem('stella.tableMessages', JSON.stringify(msgLook)), [msgLook])
+  /** Le preferenze di chi guarda (mano, messaggi, nome e colore): un messaggio d'esempio intanto */
+  const [prefsOpen, setPrefsOpen] = useState(false)
   /** Chi entra o esce dalla partita in rete: un avviso, così l'host (e gli altri) se ne accorgono */
   const seenPeople = useRef<Map<string, boolean> | null>(null)
   useEffect(() => {
@@ -7735,6 +7757,18 @@ export default function TableView({
                 <span className="table-btn-label">{t('table.mobileSide')}</span>
               </button>
             )}
+            {!editing && (
+              <button
+                className={`table-iconable${prefsOpen ? ' active' : ''}`}
+                aria-pressed={prefsOpen}
+                aria-label={t('table.prefs.title')}
+                title={t('table.prefs.hint')}
+                onClick={() => setPrefsOpen((v) => !v)}
+              >
+                <TableIcon n="prefs" />
+                <span className="table-btn-label">{t('table.prefs.title')}</span>
+              </button>
+            )}
             {!guest && <ScreenVideos />}
             {onHelp && (
               <button onClick={onHelp} title={t('tip.help')} data-phone="hide">
@@ -8127,6 +8161,50 @@ export default function TableView({
               {netError && <p className="table-score-error">{netError}</p>}
             </section>
           )}
+          {prefsOpen && !editing && (
+            <TablePrefs
+              me={
+                typeof role === 'number'
+                  ? { name: seatName(role), color: seatColor(role) }
+                  : guest
+                    ? { name: guest.you.name, color: guest.you.color, noColor: true }
+                    : null
+              }
+              palette={guest?.game?.palette ?? palette}
+              used={
+                guest
+                  ? guest.people.filter((p) => p.id !== guest.you.id).map((p) => p.color)
+                  : Array.from({ length: players }, (_, k) => k)
+                      .filter((k) => k !== role)
+                      .map(seatColor)
+              }
+              onMe={(change) => {
+                if (guest) guest.request({ kind: 'person', ...change })
+                else if (typeof role === 'number') {
+                  if (change.name !== undefined) setSeatField(role, 'name', change.name)
+                  if (change.color) setSeatField(role, 'color', change.color)
+                }
+              }}
+              msg={msgLook}
+              onMsg={setMsgLook}
+              hand={
+                seatHands.length > 0 && !observer
+                  ? {
+                      size: handH,
+                      view: handView,
+                      place: handPlace,
+                      multi: handMulti,
+                      aside: handAside
+                    }
+                  : null
+              }
+              onHandSize={(d) => setHandH((h) => Math.min(HAND_MAX, Math.max(HAND_MIN, h + d)))}
+              onHandView={(v) => setHandView((x) => ({ ...x, ...v }))}
+              onHandPlace={setHandPlace}
+              onHandMulti={setHandMulti}
+              onClose={() => setPrefsOpen(false)}
+            />
+          )}
           {scoresOpen && sheet && (
             <section className="table-scores" aria-label={t('table.score.title')}>
               <header>
@@ -8247,15 +8325,6 @@ export default function TableView({
             >
               <strong>{t('table.noteFlash', { name: noteFlash.by })}</strong>
               <span>{noteFlash.text}</span>
-            </div>
-          )}
-          {gameNotice && (
-            <div
-              className={`table-toast${gameNotice.startsWith('⛔') ? ' stop' : ''}`}
-              role="status"
-              onClick={() => setGameNotice(null)}
-            >
-              {gameNotice}
             </div>
           )}
           {replayAt !== null && (
@@ -9019,6 +9088,20 @@ export default function TableView({
                     </div>
                   </div>
                 )}
+                {/* i messaggi del tavolo, dove e come li vuole chi guarda */}
+                {(gameNotice || prefsOpen) && (
+                  <div
+                    className={`table-toast pos-${msgLook.pos}${gameNotice?.startsWith('⛔') ? ' stop' : ''}`}
+                    style={{
+                      background: `color-mix(in srgb, var(--panel) ${100 - msgLook.clear}%, transparent)`,
+                      fontSize: msgLook.size
+                    }}
+                    role="status"
+                    onClick={() => setGameNotice(null)}
+                  >
+                    {gameNotice ?? t('table.msg.sample')}
+                  </div>
+                )}
                 {/* la vista: inquadrature delle aree, zoom, divisione, ruolo e testi del regolamento */}
                 <div className="table-view-box">
                   {frames.length > 1 && framing && (
@@ -9284,62 +9367,7 @@ export default function TableView({
                       >
                         +
                       </button>
-                      <select
-                        value={handWrap ? `wrap${handView.perRow}` : 'row'}
-                        title={t('table.hand.layout')}
-                        onChange={(e) => {
-                          const v = e.target.value
-                          setHandView((x) =>
-                            v === 'row'
-                              ? { ...x, layout: 'row' }
-                              : { ...x, layout: 'wrap', perRow: Number(v.slice(4)) }
-                          )
-                        }}
-                      >
-                        {!handAside && <option value="row">{t('table.hand.row')}</option>}
-                        <option value="wrap0">{t('table.hand.wrap')}</option>
-                        {[3, 4, 5, 6, 8, 10].map((n) => (
-                          <option key={n} value={`wrap${n}`}>
-                            {t('table.hand.perRow', { n })}
-                          </option>
-                        ))}
-                      </select>
-                      <select
-                        value={handView.overlap}
-                        title={t('table.hand.overlap')}
-                        onChange={(e) =>
-                          setHandView((x) => ({ ...x, overlap: Number(e.target.value) }))
-                        }
-                      >
-                        {[0, 25, 50, 70, 85].map((n) => (
-                          <option key={n} value={n}>
-                            {n ? t('table.hand.overlapN', { n }) : t('table.hand.noOverlap')}
-                          </option>
-                        ))}
-                      </select>
-                      <select
-                        value={handPlace}
-                        title={t('table.hand.place')}
-                        aria-label={t('table.hand.place')}
-                        onChange={(e) => setHandPlace(e.target.value as HandPlace)}
-                      >
-                        <option value="bottom">{t('table.hand.placeBottom')}</option>
-                        <option value="left">{t('table.hand.placeLeft')}</option>
-                        <option value="right">{t('table.hand.placeRight')}</option>
-                      </select>
                     </span>
-                    {!observer && (
-                      <span className="table-hand-flags">
-                        <label title={t('table.hand.multiHint')}>
-                          <input
-                            type="checkbox"
-                            checked={handMulti}
-                            onChange={(e) => setHandMulti(e.target.checked)}
-                          />
-                          {t('table.hand.multi')}
-                        </label>
-                      </span>
-                    )}
                     {armedCard && (
                       <span className="table-hand-hint">
                         {t(touching ? 'table.hand.tapToPlay' : 'table.hand.clickToPlay')}
@@ -9818,34 +9846,6 @@ export default function TableView({
         )}
       </FaceImageContext.Provider>
     </OverflowCheckContext.Provider>
-  )
-}
-
-/** I colori per un posto della partita nuova: quelli della tavolozza, più uno a scelta */
-function SetupColor(props: {
-  value: string
-  palette: string[]
-  used: string[]
-  onChange: (c: string) => void
-}): React.JSX.Element {
-  const { t } = useI18n()
-  return (
-    <span className="table-swatches">
-      {props.palette.map((c) => (
-        <button
-          key={c}
-          className="table-swatch"
-          style={{ background: c }}
-          aria-pressed={props.value === c}
-          title={props.used.includes(c) ? t('table.colorTaken') : c}
-          disabled={props.used.includes(c)}
-          onClick={() => props.onChange(c)}
-        />
-      ))}
-      <span className={`table-custom${props.palette.includes(props.value) ? '' : ' on'}`}>
-        <HexSwatch value={props.value} title={t('table.colorCustom')} onChange={props.onChange} />
-      </span>
-    </span>
   )
 }
 

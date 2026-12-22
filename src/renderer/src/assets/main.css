@@ -12422,19 +12422,15 @@ button.wide {
 }
 
 /* avviso del tavolo (automazioni, blocchi, pulsanti): grande, al centro dello schermo */
-/* in alto al centro, sotto le barre: al centro copriva troppo tavolo */
+/* i messaggi del tavolo, sopra il tavolo nella posizione scelta da chi guarda (in alto al centro di
+   base); sfondo e testo li regola lo stile in linea */
 .table-toast {
-  position: fixed;
-  left: 50%;
-  top: 64px;
-  transform: translateX(-50%);
-  z-index: 2000;
-  max-width: min(640px, 80vw);
-  padding: 18px 26px;
+  position: absolute;
+  z-index: 20;
+  max-width: min(640px, 80%);
+  padding: 0.9em 1.3em;
   border-radius: 12px;
   border: 2px solid var(--accent);
-  /* un po' trasparente: si intravede il tavolo, il testo resta leggibile */
-  background: color-mix(in srgb, var(--panel) 85%, transparent);
   backdrop-filter: blur(2px);
   color: var(--text);
   font-size: 18px;
@@ -12445,14 +12441,252 @@ button.wide {
   cursor: pointer;
   animation: table-toast-in 0.18s ease-out;
 }
+.table-toast.pos-tl,
+.table-toast.pos-tc,
+.table-toast.pos-tr {
+  top: 12px;
+}
+.table-toast.pos-ml,
+.table-toast.pos-mc,
+.table-toast.pos-mr {
+  top: 50%;
+  translate: 0 -50%;
+}
+.table-toast.pos-bl,
+.table-toast.pos-bc {
+  bottom: 12px;
+}
+/* in basso a destra, sopra la barra della vista */
+.table-toast.pos-br {
+  bottom: 64px;
+}
+.table-toast.pos-tl,
+.table-toast.pos-ml,
+.table-toast.pos-bl {
+  left: 12px;
+}
+.table-toast.pos-tr,
+.table-toast.pos-mr,
+.table-toast.pos-br {
+  right: 12px;
+}
+.table-toast.pos-tc,
+.table-toast.pos-mc,
+.table-toast.pos-bc {
+  left: 50%;
+  transform: translateX(-50%);
+}
 .table-toast.stop {
   border-color: var(--danger, #c62828);
 }
 @keyframes table-toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -8px);
   }
+}
+/* le preferenze di chi guarda: tasti grandi e disegnati, comodi anche col dito */
+.table-prefs {
+  width: min(460px, 92vw);
+}
+.table-prefs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.table-prefs-group h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.table-prefs-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.table-prefs-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.table-prefs-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.table-prefs-name {
+  font-size: 16px;
+  padding: 8px 10px;
+}
+.table-prefs .table-prefs-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+.table-prefs .table-prefs-tile.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+.table-prefs-wide {
+  min-width: 84px;
+}
+.table-prefs-value {
+  min-width: 64px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.table-prefs-reset,
+.table-prefs .table-prefs-toggle {
+  align-self: flex-start;
+  flex-direction: row;
+}
+/* le 9 posizioni: uno schermo in piccolo con il messaggio dove comparirà */
+.table-msg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  gap: 4px;
+}
+.table-prefs .table-msg-grid .table-prefs-tile {
+  position: relative;
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+}
+.table-msg-dot {
+  position: absolute;
+  width: 22px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--muted);
+}
+.on > .table-msg-dot {
+  background: var(--accent);
+}
+.table-msg-dot.pos-tl,
+.table-msg-dot.pos-tc,
+.table-msg-dot.pos-tr {
+  top: 5px;
+}
+.table-msg-dot.pos-ml,
+.table-msg-dot.pos-mc,
+.table-msg-dot.pos-mr {
+  top: calc(50% - 4px);
+}
+.table-msg-dot.pos-bl,
+.table-msg-dot.pos-bc,
+.table-msg-dot.pos-br {
+  bottom: 5px;
+}
+.table-msg-dot.pos-tl,
+.table-msg-dot.pos-ml,
+.table-msg-dot.pos-bl {
+  left: 5px;
+}
+.table-msg-dot.pos-tr,
+.table-msg-dot.pos-mr,
+.table-msg-dot.pos-br {
+  right: 5px;
+}
+.table-msg-dot.pos-tc,
+.table-msg-dot.pos-mc,
+.table-msg-dot.pos-bc {
+  left: calc(50% - 11px);
+}
+/* la trasparenza: righe sotto lo sfondo del messaggio */
+.table-prefs-stripes {
+  display: block;
+  width: 32px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: repeating-linear-gradient(45deg, var(--text) 0 3px, transparent 3px 6px);
+  overflow: hidden;
+}
+.table-prefs-swatch {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.table-prefs .table-swatch {
+  width: 36px;
+  height: 36px;
+}
+.table-prefs.table-scores {
+  max-height: 82vh;
+}
+/* la mano in piccolo: il tavolo e la striscia della mano sotto o a lato */
+.table-hand-mini {
+  position: relative;
+  width: 34px;
+  height: 22px;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+}
+.table-hand-mini::after {
+  content: '';
+  position: absolute;
+  background: var(--muted);
+}
+.on > .table-hand-mini::after {
+  background: var(--accent);
+}
+.table-hand-mini.at-bottom::after {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+}
+.table-hand-mini.at-left::after,
+.table-hand-mini.at-right::after {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+}
+.table-hand-mini.at-left::after {
+  left: 0;
+}
+.table-hand-mini.at-right::after {
+  right: 0;
+}
+/* le carte in fila o a capo */
+.table-cards-mini {
+  width: 34px;
+  height: 18px;
+  background-repeat: repeat-x;
+  background-image: linear-gradient(90deg, var(--muted) 0 6px, transparent 6px 8px);
+  background-size: 8px 8px;
+}
+.table-cards-mini.row {
+  background-position: 0 5px;
+  background-repeat: repeat-x;
+}
+.table-cards-mini.wrap {
+  background-repeat: repeat;
+  background-size: 8px 9px;
+}
+.on > .table-cards-mini {
+  background-image: linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 8px);
+}
+/* due carte che si coprono di più o di meno */
+.table-overlap-mini {
+  display: flex;
+}
+.table-overlap-mini i {
+  width: 12px;
+  height: 16px;
+  border: 1px solid var(--text);
+  border-radius: 2px;
+  background: var(--panel);
 }
 
 /* editor guidato dei turni e delle automazioni */
