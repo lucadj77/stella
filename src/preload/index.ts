@@ -150,8 +150,14 @@ const api: Api = {
   openWordFile: () => ipcRenderer.invoke('document:open-word'),
   moveImages: (paths: string[], folder: string) => ipcRenderer.invoke('images:move', paths, folder),
   restoreImages: (files: string[]) => ipcRenderer.invoke('images:restore', files),
-  dropImages: (files: { name: string; data: Uint8Array }[], to?: string) =>
-    ipcRenderer.invoke('library:drop-images', files, to),
+  dropImages: (files: { name: string; data: Uint8Array }[], to?: string, from?) =>
+    ipcRenderer.invoke('library:drop-images', files, to, from),
+  sharedFolders: () => ipcRenderer.invoke('shared:folders'),
+  chooseSharedFolder: () => ipcRenderer.invoke('shared:choose'),
+  setSharedFolder: (name, path) => ipcRenderer.invoke('shared:set', name, path),
+  setProjectSharedFolders: (names) => ipcRenderer.invoke('shared:project', names),
+  copySharedToProject: (paths, to) => ipcRenderer.invoke('shared:copy-to-project', paths, to),
+  revealAsset: (path) => ipcRenderer.invoke('shared:reveal', path),
   downloadImage: (url, name, to) => ipcRenderer.invoke('library:download-image', url, name, to),
   redownloadImage: (path) => ipcRenderer.invoke('library:redownload-image', path),
   forgetRemoteImages: (urls) => ipcRenderer.invoke('library:forget-remote-images', urls),

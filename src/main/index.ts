@@ -137,7 +137,10 @@ import {
 } from './library/iconify'
 import { importIcons } from './library/icons'
 import { downloadImage, forgetRemoteImages, redownloadImage } from './library/urlImages'
-import { copyImages, writeImages } from './library/images'
+import { copyImages, copySharedToProject, writeImages } from './library/images'
+import { assetFilePath, setProjectShared } from './project/sharedFolders'
+import { loadSharedSettings, saveSharedFolder } from './project/sharedSettings'
+import { isValidSharedName, sharedNameFor } from '../shared/model/sharedFolders'
 import { assetsUpdate } from './library/sources'
 import { IMAGE_EXTENSIONS } from '../shared/model/assets'
 import { downloadGoogleFont } from './library/googleFonts'
@@ -382,6 +385,7 @@ function registerIpc(): void {
     await refuseStellaSyncCopy(folder)
     const project = await loadProject(folder)
     setProjectFolder(folder)
+    setProjectShared(folder, project.file.sharedFolders)
     projectName = project.file.name || folder
     // il file .stella che apre il progetto con un doppio clic; se non si può scrivere, pazienza
     ensureLauncher(folder, project.file.name).catch((e) => console.error(e))
@@ -1035,14 +1039,62 @@ function registerIpc(): void {
 
   ipcMain.handle(
     'library:drop-images',
-    async (_, files: { name: string; data: Uint8Array }[], to?: string) => {
+    async (
+      _,
+      files: { name: string; data: Uint8Array }[],
+      to?: string,
+      from?: (string | null)[]
+    ) => {
       const folder = getProjectFolder()
       if (!folder) throw new MessageError(msg('template.noProject'))
-      const ok = files.filter((f) => IMAGE_EXTENSIONS.includes(extname(f.name).toLowerCase()))
-      const paths = await writeImages(folder, ok, to)
+      const keep = files
+        .map((f, i) => ({ f, from: from?.[i] ?? null }))
+        .filter(({ f }) => IMAGE_EXTENSIONS.includes(extname(f.name).toLowerCase()))
+      const paths = await writeImages(
+        folder,
+        keep.map((k) => k.f),
+        to,
+        keep.map((k) => k.from)
+      )
       return { update: await assetsUpdate(folder), paths }
     }
   )
+
+  // cartelle condivise (docs/specifica.md, 3.4)
+  ipcMain.handle('shared:folders', () => loadSharedSettings())
+  ipcMain.handle('shared:choose', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options = { properties: ['openDirectory' as const, 'createDirectory' as const] }
+    const result = win
+      ? await dialog.showOpenDialog(win, options)
+      : await dialog.showOpenDialog(options)
+    if (result.canceled || !result.filePaths.length) return null
+    const path = result.filePaths[0]
+    const known = await loadSharedSettings()
+    const same = Object.entries(known).find(([, p]) => resolve(p) === resolve(path))
+    return { path, name: same ? same[0] : sharedNameFor(basename(path), Object.keys(known)) }
+  })
+  ipcMain.handle('shared:set', (_, name: string, path: string | null) => {
+    if (!isValidSharedName(name)) throw new MessageError(msg('shared.badName', { name }))
+    return saveSharedFolder(name, path)
+  })
+  ipcMain.handle('shared:project', (_, names: string[]) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    setProjectShared(folder, names)
+    return assetsUpdate(folder)
+  })
+  ipcMain.handle('shared:copy-to-project', async (_, paths: string[], to?: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    const out = await copySharedToProject(folder, paths, to)
+    return { update: await assetsUpdate(folder), paths: out }
+  })
+  ipcMain.handle('shared:reveal', async (_, path: string) => {
+    const folder = getProjectFolder()
+    const file = folder ? await assetFilePath(folder, path) : null
+    if (file) shell.showItemInFolder(file)
+  })
 
   ipcMain.handle('library:save-credits', async (_, text: string) => {
     const folder = getProjectFolder()
@@ -1251,6 +1303,7 @@ if (!cliArgs)
     })
 
     handleAssetProtocol()
+    loadSharedSettings().catch((e) => console.error(e))
     registerIpc()
     registerCloseGuard()
     createWindow()

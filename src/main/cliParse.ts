@@ -31,6 +31,14 @@ export function parseArgs(args: string[]): Parsed {
       continue
     }
     const [name, value] = a.slice(2).split(/=(.*)/s)
+    // --shared si ripete, una cartella condivisa per volta
+    if (name === 'shared') {
+      const v =
+        value ?? (args[i + 1] !== undefined && !args[i + 1].startsWith('--') ? args[++i] : '')
+      const old = flags.shared
+      flags.shared = typeof old === 'string' && old ? `${old}\n${v}` : v
+      continue
+    }
     if (value !== undefined) flags[name] = value
     else if (args[i + 1] !== undefined && !args[i + 1].startsWith('--')) {
       // i flag senza valore

@@ -1,5 +1,6 @@
 // Risoluzione dei nomi di file: vedi docs/specifica.md, sezione 3.1.
 import { isQrImage, qrText } from './qr'
+import { isSharedPath, splitSharedPath } from './sharedFolders'
 
 export const IMAGE_EXTENSIONS = ['.svg', '.png', '.webp', '.jpg', '.jpeg']
 
@@ -40,6 +41,18 @@ export function resolveAsset(name: string, assets: string[]): AssetResolution {
   if (!wanted) return { ok: false, reason: 'empty', candidates: [] }
   // un indirizzo vale così com'è: se non si raggiunge, lo dice il disegno (e l'esportazione)
   if (isRemoteImage(wanted)) return { ok: true, path: wanted }
+  // "@Base/spada": solo nella cartella condivisa Base (3.4)
+  const at = splitSharedPath(wanted)
+  if (at) {
+    const prefix = `@${at.name}/`.toLowerCase()
+    const inFolder = assets.filter((a) => a.toLowerCase().startsWith(prefix))
+    const r = resolveAsset(
+      at.rest,
+      inFolder.map((a) => a.slice(prefix.length))
+    )
+    const back = (p: string): string => inFolder.find((a) => a.slice(prefix.length) === p) ?? p
+    return r.ok ? { ok: true, path: back(r.path) } : { ...r, candidates: r.candidates.map(back) }
+  }
   const lower = wanted.toLowerCase()
   const hasExt = IMAGE_EXTENSIONS.some((e) => lower.endsWith(e))
   const hasDir = wanted.includes('/')
@@ -55,6 +68,10 @@ export function resolveAsset(name: string, assets: string[]): AssetResolution {
   })
 
   if (matches.length === 1) return { ok: true, path: matches[0] }
+  // un file del progetto vince su quelli delle cartelle condivise con lo stesso nome
+  const own = matches.filter((m) => !isSharedPath(m))
+  if (own.length === 1 && matches.length > 1) return { ok: true, path: own[0] }
+  if (own.length > 1) return { ok: false, reason: 'ambiguous', candidates: own }
   return { ok: false, reason: matches.length ? 'ambiguous' : 'missing', candidates: matches }
 }
 
@@ -69,5 +86,15 @@ export function isImageAsset(path: string): boolean {
  */
 export function assetRefName(path: string, assets: string[]): string {
   const stem = path.slice(path.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '')
-  return resolveAsset(stem, assets).ok ? stem : path.replace(/\.[^.]+$/, '')
+  const short = resolveAsset(stem, assets)
+  if (short.ok && short.path === path) return stem
+  const full = path.replace(/\.[^.]+$/, '')
+  // un file condiviso coperto da uno del progetto, o ambiguo: "@Base/spada" basta, se è unico
+  const shared = splitSharedPath(full)
+  if (shared) {
+    const named = `@${shared.name}/${stem}`
+    const r = resolveAsset(named, assets)
+    if (r.ok && r.path === path) return named
+  }
+  return full
 }
