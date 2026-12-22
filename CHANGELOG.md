@@ -4,19 +4,41 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.19.2
 
 ### English
 
+This version brings the whole user guide inside Stella and fixes the Help button on the game table. It also includes the 1.19.2 beta: picks that follow the game.
+
 #### New
 
-- **A manual for writing tables by hand.** [Programming the game table](docs/guide/table-commands.md) teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic.
+- **The complete guide inside Stella.** **Read the complete user guide**, in the Help window (F1), opens the guide in the app instead of the browser: the chapters on the left, one section at a time on the right, with **‹ Previous** and **Next ›**. Links between sections stay in the window; code blocks and tables read as such. Search results and **Search a function** open the section there. The pictures still come from the internet: without a connection a notice says so and the text can be read anyway.
+- **The guide in its own window.** **Open in a separate window** moves the guide to a window of its own, to maximize, move and keep next to Stella while you work.
+- **A manual for writing tables by hand.** *Programming the game table* teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic. It comes after the guide in the Help window, and in the search.
+- **Picks that follow the game.** `pick` takes the filters `if=<formula>` (only the pieces for which the formula is true, reading their card, their grid cell, counters and calculations) and `near=@<piece> dist=<n> diag=yes` (only the pieces within n steps in the same grid). After the choice `{cell.num}` gives the chosen piece's cell.
+- Calculations that compare (`AND`, `>`…) are worth 1 when true and 0 when false.
+
+#### Fixes
+
+- On the game table the **Help** button and F1 seemed to do nothing: the window opened behind the table.
+- The Help window is wide again, as it was meant to be.
 
 ### Italiano
 
+Questa versione porta tutta la guida dentro Stella e corregge il tasto Aiuto sul tavolo di gioco. Comprende anche la beta della 1.19.2: scelte che seguono la partita.
+
 #### Novità
 
-- **Un manuale per scrivere i tavoli a mano.** [Programmare il tavolo di gioco](docs/guida/tavolo-comandi.md) insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento.
+- **La guida completa dentro Stella.** **Leggi la guida completa**, nella finestra Aiuto (F1), apre la guida nell'app invece che nel browser: i capitoli a sinistra, una sezione alla volta a destra, con **‹ Precedente** e **Successiva ›**. I link fra le sezioni restano nella finestra; blocchi di codice e tabelle si leggono come tali. I risultati della ricerca e **Cerca una funzione** aprono lì la sezione. Le immagini arrivano ancora da internet: senza connessione un avviso lo dice e il testo si legge lo stesso.
+- **La guida in una finestra sua.** **Apri in una finestra a parte** porta la guida in una finestra a parte, da ingrandire, spostare e tenere accanto a Stella mentre si lavora.
+- **Un manuale per scrivere i tavoli a mano.** *Programmare il tavolo di gioco* insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento. Si legge dopo la guida nella finestra Aiuto, e si trova con la ricerca.
+- **Scelte che seguono la partita.** `pick` ha i filtri `if=<formula>` (solo i pezzi per cui la formula è vera, leggendo la loro carta, la loro casella, i contatori e i calcoli) e `near=@<pezzo> dist=<n> diag=yes` (solo i pezzi a non più di n passi nella stessa griglia). Dopo la scelta `{cell.num}` dà la casella del pezzo scelto.
+- I calcoli che confrontano (`AND`, `>`…) valgono 1 se veri e 0 se falsi.
+
+#### Correzioni
+
+- Sul tavolo di gioco il tasto **Aiuto** e F1 sembravano non fare nulla: la finestra si apriva dietro il tavolo.
+- La finestra Aiuto è di nuovo larga come doveva essere.
 
 ## 1.19.2-beta.1
 
