@@ -4224,6 +4224,8 @@ export const fr: Record<MessageKey, string> = {
   'fx.resultError': 'Erreur : {error}',
   'fx.result': 'Résultat sur {card} : {value}',
   'fx.resultDefaults': 'Résultat avec les valeurs du modèle : {value}',
+  'fx.baseValueNote':
+    "Avec une cellule vide, {field} vaut quand même « {value} », la valeur de base du calque {field} : pour cette condition il n'est pas vide. Pour le laisser vide, effacez la valeur de base du calque.",
   'fx.cells': 'Premières cellules',
   'fx.apply': 'Utiliser la formule',
   'fx.choose': 'Choisir…',
