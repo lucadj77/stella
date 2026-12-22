@@ -1277,6 +1277,12 @@ html.keyboard-open body {
   padding-bottom: var(--kb, 0px);
 }
 
+/* l'Aiuto (F1) e gli strumenti per le IA si aprono da ogni schermata, anche dal tavolo di gioco
+   (z-index 1000): devono stare sopra */
+.dialog-backdrop.help-backdrop {
+  z-index: 1500;
+}
+
 .dialog-backdrop.confirm-backdrop {
   /* sopra le altre finestre, anche il blocco dell'agente IA */
   z-index: 2000;

@@ -312,7 +312,7 @@ export default function HelpDialog({
   const icon = t('help.sampleIcon')
 
   return (
-    <Dialog title={t('help.title')} onClose={onClose}>
+    <Dialog title={t('help.title')} onClose={onClose} className="help-backdrop">
       <div className="help-dialog">
         <p className="help-guide">
           <a href={guideLink(lang)} target="_blank" rel="noreferrer">
