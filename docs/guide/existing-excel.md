@@ -53,16 +53,16 @@ In all three cases, calculations that concern a single card can move into the te
 
 **In Stella**
 
-6. **New project**: under **Data file** choose **A file you already have** and pick your file. Stella puts a copy in the project's `data` folder; from then on you work on that copy.
+6. **New project**: open **Data file options**, under **Data file** choose **A file you already have** and pick your file with **Choose…**. Stella puts a copy in the project's `data` folder; from then on you work on that copy.
 7. For a project that already exists: close Stella, copy the file into the project's `data` folder and change `dataFile` in `stella.json`, for example `"data/game.xlsx"`.
-8. In the project, the sidebar shows "Sheets not linked to a set" with all the sheets of the file. **Check data file…**, at the bottom of the sidebar, says for each sheet what might be wrong: titles above the headings, merged cells, errors, formulas without a result, empty rows.
-9. Create a template. For each layer that shows data, in **Value on cards** choose **Column** and give the sheet heading.
-10. **New set**: choose the template and, under **Sheet**, the "Troops" sheet. The set shows the rows of the sheet right away.
-    For two decks with the same data and a different look (red and yellow troops), create a second set, with another template, on the same sheet: under **Sheet** it is in the group of sheets already in use ([5.1](README.md#51-creating-a-set)).
+8. To see the sheets of the file, open the menu with the project name (the name with ▾ in the top bar) and under **Data** choose **Check data file…**. The window lists every sheet, marks those "not linked to a set" and says for each one what might be wrong: titles above the headings, merged cells, errors, formulas without a result, empty rows.
+9. Create a template: in the **Components** area, below **New component**, choose **New template** (if the template section is closed, open it with the ▸ button below New component; or press ⌘K / Ctrl+K and type "new template"). For each layer that shows data keep **Field** under **Takes the value from**: the layer reads the column with its own name, so name it like the heading (`name`, `attack`), or write the heading in the **Field** box below.
+10. **New component**: choose **Existing template**, then the template and, under **Sheet**, the "Troops" sheet. The **Sheet** menu only appears with **Existing template**. The component shows the rows of the sheet right away.
+    For two decks with the same data and a different look (red and yellow troops), create a second component, with another template, on the same sheet: under **Sheet** it is in the group of sheets already in use ([5.1](README.md#51-creating-a-set)).
 
 **To update**
 
-11. At the bottom of the sidebar tick **read-only** next to the file name and save. From then on Stella does not write to the data file: it refuses changes to the data, renaming a set does not rename the sheet and deleting a set leaves the sheet in the file.
+11. In the menu with the project name, under **Data**, tick **read-only** next to the file name (if you do not see it, press **Other items** at the bottom of the menu) and save. From then on Stella does not write to the data file: it refuses changes to the data, renaming a set does not rename the sheet and deleting a set leaves the sheet in the file.
 12. Change the numbers in Excel and save: Stella reads the file again by itself. Editing templates, previews and exporting work as usual.
 
 ## Moving calculations into templates

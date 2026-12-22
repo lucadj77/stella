@@ -3965,7 +3965,7 @@ export const de: Record<MessageKey, string> = {
   'newProject.existing': 'Eine bereits vorhandene Datei (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'Datei',
   'newProject.existingNote':
-    'Stella arbeitet mit einer Kopie der Datei im Datenordner des Projekts: Das Original ändert sich nicht. Tabellenblätter werden mit Neues Set mit Sets verknüpft. Lies zuerst „Eine bereits vorhandene Excel-Datei verwenden“ im Handbuch.',
+    'Stella arbeitet mit einer Kopie der Datei im Datenordner des Projekts: Das Original ändert sich nicht. Tabellenblätter werden mit Neue Komponente › Vorhandene Vorlage verknüpft. Lies zuerst „Eine bereits vorhandene Excel-Datei verwenden“ im Handbuch.',
   'newProject.notEmpty': 'Der Ordner {folder} existiert bereits und ist nicht leer.',
   'update.available': 'Stella {version} ist verfügbar.',
   'update.whatsNew': 'Was ist neu',
