@@ -1422,7 +1422,7 @@ Quando nel selettore dei colori usi **Salva come colore del progetto…**, Stell
 
 Il tavolo di gioco serve a giocare il prototipo senza uscire da Stella: da soli per provare una regola, con amici seduti allo stesso computer o con giocatori collegati dal loro browser. I componenti sono quelli del progetto, disegnati come nell'export, e ogni modifica al foglio o a un template si vede la volta dopo che si apre il tavolo. Il tavolo tiene il log di ogni mossa, le note e i punteggi, e alla fine del test scrive lo stesso riassunto di una registrazione su Tabletop Simulator.
 
-Un tavolo è un file `tables/<nome>.table` del progetto, con una riga per elemento: cosa sta sul tavolo e dove, i mazzi, le mani, i turni, le regole automatiche e il foglio dei punteggi. Non serve scriverlo a mano: **Prepara il tavolo** lo costruisce con i menu, e un agente IA può scriverlo dal regolamento ([capitolo 16](#16-lavorare-con-un-agente-ia)). Il formato è descritto in [docs/formato.md](../formato.md).
+Un tavolo è un file `tables/<nome>.table` del progetto, con una riga per elemento: cosa sta sul tavolo e dove, i mazzi, le mani, i turni, le regole automatiche e il foglio dei punteggi. Non serve scriverlo a mano: **Prepara il tavolo** lo costruisce con i menu, e un agente IA può scriverlo dal regolamento ([capitolo 16](#16-lavorare-con-un-agente-ia)). Il formato è descritto in [docs/formato.md](../formato.md); per imparare a scriverlo a mano, riga per riga, c'è il manuale [Programmare il tavolo di gioco](tavolo-comandi.md).
 
 ### 13.1 Aprire un tavolo
 

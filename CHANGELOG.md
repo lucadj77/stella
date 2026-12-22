@@ -11,12 +11,14 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Shared image folders.** Images you use in several games no longer need a copy in each project. In **Manage the project › Images**, **Add shared folder…** picks a folder on the computer (also in Google Drive): the project remembers it by name, each computer remembers where it is, so the same project works on Mac and Windows. Shared images are called by name like the others; a project image with the same name wins, and `@Base/sword` picks the shared one. Change an image in the folder and every project that uses it follows. Shared images are not moved or deleted from Stella, **Copy into the project** makes a version for one game, and images dragged from the shared folder are not copied. The project ZIP, online games, backups and template and set packages take the shared images in use along, in the project's `shared` folder. On another computer a notice asks where the folder is. The `stella` command reads the same settings and takes `--shared Name=<folder>`.
+- **A manual for writing tables by hand.** [Programming the game table](docs/guide/table-commands.md) teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic.
 
 ### Italiano
 
 #### Novità
 
 - **Cartelle di immagini condivise.** Le immagini che usi in più giochi non devono più avere una copia in ogni progetto. In **Gestisci il progetto › Immagini**, **Aggiungi cartella condivisa…** sceglie una cartella del computer (anche in Google Drive): il progetto la ricorda per nome, ogni computer ricorda dove sta, così lo stesso progetto funziona sul Mac e su Windows. Le immagini condivise si richiamano per nome come le altre; un'immagine del progetto con lo stesso nome vince, e `@Base/spada` sceglie quella condivisa. Modifichi un'immagine nella cartella e tutti i progetti che la usano si aggiornano. Da Stella le immagini condivise non si spostano né si eliminano, **Copia nel progetto** fa una versione per un solo gioco, e le immagini trascinate dalla cartella condivisa non si copiano. Lo ZIP del progetto, le partite in rete, i backup e i pacchetti di template e set portano con sé le immagini condivise usate, nella cartella `shared` del progetto. Su un altro computer un avviso chiede dov'è la cartella. Il comando `stella` legge le stesse impostazioni e accetta `--shared Nome=<cartella>`.
+- **Un manuale per scrivere i tavoli a mano.** [Programmare il tavolo di gioco](docs/guida/tavolo-comandi.md) insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento.
 
 ## 1.19.2-beta.1
 
