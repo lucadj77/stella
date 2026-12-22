@@ -5495,6 +5495,7 @@ export const fr: Record<MessageKey, string> = {
     "L'automatisation va effectuer ses coups sur la table. Vous pouvez les annuler avec ⌘Z / Ctrl+Z.",
   'table.auto.askOk': 'Lancer',
   'table.button.nothing': "« {name} » : rien à faire pour l'instant.",
+  'table.pick.none': "« {name} » : aucune pièce à choisir pour l'instant.",
   'table.pick.prompt': '« {name} » : choisissez une pièce',
   'table.pick.hint': "Touchez l'une des pièces en surbrillance. Échap annule.",
   'table.pick.wait': 'En attente de {name} (« {auto} »)…',

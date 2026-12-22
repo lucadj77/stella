@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Picks that follow the game.** `pick` takes two new filters. `if=<formula>` keeps only the pieces for which the formula, worked out for each of them, is true: it can read the piece's card (`{card.<field>}`), its grid cell (`{cell.grid}`, `{cell.num}`, the number at the end of the grid name, `{cell.row}`, `{cell.col}`), counters and calculations worked out for that piece. `near=@<piece> dist=<n> diag=yes` keeps the pieces in the same grid within n steps of that piece, with or without diagonals. If no piece passes, the table says so and the automation does not start. After the choice, `{cell.num}` gives the chosen piece's cell, such as `counter @goal ={cell.num}`.
+- Calculations that compare (`AND`, `>`…) are worth 1 when true and 0 when false.
+
+### Italiano
+
+#### Novità
+
+- **Scelte che seguono la partita.** `pick` ha due filtri nuovi. `if=<formula>` tiene solo i pezzi per cui la formula, fatta per ognuno, è vera: legge la carta del pezzo (`{card.<campo>}`), la sua casella (`{cell.grid}`, `{cell.num}`, il numero in fondo al nome della griglia, `{cell.row}`, `{cell.col}`), i contatori e i calcoli fatti per quel pezzo. `near=@<pezzo> dist=<n> diag=yes` tiene i pezzi della stessa griglia a non più di n passi da quel pezzo, con o senza diagonali. Se nessun pezzo passa, il tavolo lo dice e l'automazione non parte. Dopo la scelta `{cell.num}` dà la casella del pezzo scelto, come `counter @meta ={cell.num}`.
+- I calcoli che confrontano (`AND`, `>`…) valgono 1 se veri e 0 se falsi.
+
 ## 1.19.1
 
 ### English

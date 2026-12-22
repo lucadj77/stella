@@ -5407,6 +5407,7 @@ export const it: Record<MessageKey, string> = {
     "L'automazione sta per fare le sue mosse sul tavolo. Puoi annullarle con ⌘Z / Ctrl+Z.",
   'table.auto.askOk': 'Esegui',
   'table.button.nothing': '“{name}”: niente da fare adesso.',
+  'table.pick.none': '“{name}”: nessun pezzo da scegliere adesso.',
   'table.pick.prompt': '“{name}”: scegli un pezzo',
   'table.pick.hint': 'Tocca uno dei pezzi evidenziati. Esc annulla.',
   'table.pick.wait': 'In attesa di {name} («{auto}»)…',

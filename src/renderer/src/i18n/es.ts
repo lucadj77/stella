@@ -5435,6 +5435,7 @@ export const es: Record<MessageKey, string> = {
     'La automatización está a punto de hacer sus movimientos en la mesa. Puedes deshacerlos con ⌘Z / Ctrl+Z.',
   'table.auto.askOk': 'Ejecutar',
   'table.button.nothing': '«{name}»: nada que hacer ahora.',
+  'table.pick.none': '«{name}»: ninguna pieza para elegir ahora.',
   'table.pick.prompt': '«{name}»: elige una pieza',
   'table.pick.hint': 'Toca una de las piezas resaltadas. Esc cancela.',
   'table.pick.wait': 'Esperando a {name} («{auto}»)…',

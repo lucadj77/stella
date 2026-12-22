@@ -1407,6 +1407,29 @@ export default function TableView({
         return null
       },
       hands: (seat) => layout.hands.filter((h) => h.seat === seat),
+      // la casella di griglia dove sta il centro del pezzo, per {cell.…} e near= di pick
+      cellOf(p) {
+        if (p.zone) return undefined
+        const tg = layout.targets.find(
+          (g) =>
+            g.cell &&
+            g.grid &&
+            g.r &&
+            g.c &&
+            p.x >= g.x &&
+            p.x <= g.x + g.w &&
+            p.y >= g.y &&
+            p.y <= g.y + g.h
+        )
+        return tg?.grid && tg.r && tg.c
+          ? {
+              grid: tg.grid,
+              r: tg.r,
+              c: tg.c,
+              key: `${tg.grid}:${tg.seat ?? ''}:${tg.frame ?? ''}`
+            }
+          : undefined
+      },
       random: (n) => Math.floor(Math.random() * n),
       seatName: (seat) => seatName(seat),
       variable: (name) => projectVars[name],
@@ -1542,6 +1565,10 @@ export default function TableView({
         let piece = pressed.piece
         if (pressed.auto.pick && !piece && state && placesWorld) {
           const w: AutoWorld = { ...placesWorld, ...(scoreWorld ? { pieces: scoreWorld } : {}) }
+          if (!pickCandidates(pressed.auto, state, w, pressed.seat).length) {
+            setGameNotice(t('table.pick.none', { name: pressed.auto.name }))
+            return
+          }
           piece = (await pickFor(pressed.auto, state, w, pressed.seat)) ?? undefined
           if (!piece) return
         }
@@ -1641,7 +1668,12 @@ export default function TableView({
       // pick: chi la fa partire sceglie un pezzo, che diventa @this
       if (auto.pick) {
         const ok = pickCandidates(auto, st, world, seat, { card, piece })
-        if (!ok.length) return false
+        if (!ok.length) {
+          // nessun pezzo passa i filtri: lo si dice, e l'automazione non parte
+          tell(t('table.pick.none', { name: auto.name }))
+          cancelled = true
+          return false
+        }
         const id = picked
           ? ok.find((p) => p.id === picked)?.id
           : await pickFor(auto, st, world, seat, card, piece, from)
