@@ -112,12 +112,7 @@ export default function TablePrefs(props: {
                 onClick={() => props.onMsg({ ...msg, clear: n })}
               >
                 <span className="table-prefs-stripes">
-                  <span
-                    className="table-prefs-swatch"
-                    style={{
-                      background: `color-mix(in srgb, var(--panel) ${100 - n}%, transparent)`
-                    }}
-                  />
+                  <span className="table-prefs-swatch" style={{ opacity: (100 - n) / 100 }} />
                 </span>
                 {n}%
               </button>
