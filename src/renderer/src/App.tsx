@@ -3837,10 +3837,10 @@ function App(): React.JSX.Element {
   }
   // sezioni della barra laterale, per la versione ridotta a icone
   const sidebarSections: [string, React.ReactNode, string][] = [
-    ['sets', <SetsIcon key="sets" />, t('sidebar.components')],
-    ['templates', <TemplateIcon key="templates" />, t('sidebar.otherTemplates')],
+    ['sets', <SetsIcon key="sets" />, t('sidebar.sets')],
+    ['templates', <TemplateIcon key="templates" />, t('sidebar.templates')],
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
-    ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
+    ['variables', <VariablesIcon key="variables" />, t('manage.tab.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
     ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
     ['tables', <TablesIcon key="tables" />, t('sidebar.tables')],
