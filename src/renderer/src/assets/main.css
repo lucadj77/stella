@@ -5522,6 +5522,43 @@ select.from-template {
   gap: 12px;
 }
 
+.guide-reader-links {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.guide-reader-offline {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #e0a100 18%, transparent);
+  font-size: 13px;
+}
+
+/* la guida in una finestra a parte: tutta la pagina */
+.guide-page {
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-page .guide-reader {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-page .guide-reader-body {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
 .guide-reader-body {
   display: grid;
   grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);

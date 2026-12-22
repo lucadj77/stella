@@ -336,6 +336,14 @@ export default function HelpDialog({
             key={reading}
             anchor={reading || undefined}
             onBack={() => setReading(null)}
+            onDetach={
+              window.api.openGuideWindow
+                ? (a) => {
+                    window.api.openGuideWindow?.(a)
+                    onClose()
+                  }
+                : undefined
+            }
           />
         ) : searching ? (
           <div className="help-body">

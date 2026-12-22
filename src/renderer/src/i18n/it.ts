@@ -6751,6 +6751,14 @@ export const it: Record<MessageKey, string> = {
   'help.read.next': 'Successiva ›',
   'help.read.online': 'Apri online',
   'help.read.loading': 'Carico la guida…',
+  'help.read.window': 'Apri in una finestra a parte',
+  'help.read.windowTip':
+    'La guida in una finestra sua: si può ingrandire, spostare e tenere accanto a Stella',
+  'help.read.offline':
+    'Nessuna connessione a internet: le immagini della guida non si possono scaricare. Il testo si legge lo stesso.',
+  'help.read.imagesFailed':
+    'Alcune immagini della guida non si sono scaricate: controlla la connessione a internet. Il testo si legge lo stesso.',
+  'guide.window.title': 'Guida di Stella',
   'drawer.open': 'Elenco di quest’area',
   'topbar.more': 'Altro',
   'search.why.noExport': 'Disponibile dopo una prima esportazione',

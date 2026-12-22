@@ -10,7 +10,16 @@ import { useI18n } from '../i18n/context'
 
 /** Un'immagine della guida, presa da GitHub solo quando si mostra; se non arriva (senza rete, o
  * in una versione di prova che non ha ancora il suo tag) resta la descrizione */
-export function GuideImage({ src, alt }: { src: string; alt: string }): React.JSX.Element {
+export function GuideImage({
+  src,
+  alt,
+  onFail
+}: {
+  src: string
+  alt: string
+  /** L'immagine non è arrivata */
+  onFail?(): void
+}): React.JSX.Element {
   const { t, lang } = useI18n()
   const [failed, setFailed] = useState(false)
   const url = guideImageLink(lang, src)
@@ -20,7 +29,15 @@ export function GuideImage({ src, alt }: { src: string; alt: string }): React.JS
         <p className="muted">{t('help.search.imageMissing', { alt })}</p>
       ) : (
         <a href={url} target="_blank" rel="noreferrer" title={t('help.search.imageOpen')}>
-          <img src={url} alt={alt} loading="lazy" onError={() => setFailed(true)} />
+          <img
+            src={url}
+            alt={alt}
+            loading="lazy"
+            onError={() => {
+              setFailed(true)
+              onFail?.()
+            }}
+          />
         </a>
       )}
       {!failed && alt && <figcaption className="muted">{alt}</figcaption>}
@@ -98,16 +115,18 @@ export function Inline({
 /** I paragrafi di una sezione, con immagini, elenchi, tabelle e blocchi di codice */
 export function GuideParagraphs({
   paragraphs,
-  onAnchor
+  onAnchor,
+  onImageFail
 }: {
   paragraphs: GuideParagraph[]
   onAnchor(anchor: string): void
+  onImageFail?(): void
 }): React.JSX.Element {
   return (
     <>
       {paragraphs.map((p, i) =>
         p.image ? (
-          <GuideImage key={i} src={p.image.src} alt={p.image.alt} />
+          <GuideImage key={i} src={p.image.src} alt={p.image.alt} onFail={onImageFail} />
         ) : p.code ? (
           <pre key={i} className="guide-code">
             {p.text}
@@ -153,13 +172,33 @@ function onlineUrl(lang: string, anchor: string): string {
 }
 
 /** La guida completa: indice a sinistra, la sezione scelta a destra */
+/** Connessione a internet, seguita mentre la pagina è aperta */
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => navigator.onLine)
+  useEffect(() => {
+    const on = (): void => setOnline(true)
+    const off = (): void => setOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
+    }
+  }, [])
+  return online
+}
+
 export default function GuideReader({
   anchor,
-  onBack
+  onBack,
+  onDetach
 }: {
   /** Sezione da mostrare per prima; senza, il primo capitolo */
   anchor?: string
-  onBack(): void
+  /** Torna al resto dell'Aiuto; manca nella finestra della guida */
+  onBack?(): void
+  /** Apre la guida, alla sezione data, in una finestra a parte */
+  onDetach?(anchor: string): void
 }): React.JSX.Element {
   const { t, lang } = useI18n()
   const [parts, setParts] = useState<GuidePart[] | null>(null)
@@ -167,6 +206,9 @@ export default function GuideReader({
   const [at, setAt] = useState<string | undefined>(undefined)
   const article = useRef<HTMLDivElement>(null)
   const nav = useRef<HTMLElement>(null)
+  const online = useOnline()
+  // la sezione in cui un'immagine non è arrivata (senza rete, o GitHub non risponde)
+  const [missing, setMissing] = useState<string | null>(null)
   useEffect(() => {
     let live = true
     loadGuide(lang).then(
@@ -218,16 +260,31 @@ export default function GuideReader({
   if (!parts || !part) return <p className="muted">{t('help.read.loading')}</p>
   const prev = parts[index - 1]
   const next = parts[index + 1]
+  const pictures = part.paragraphs.some((p) => p.image)
   return (
     <div className="guide-reader">
       <div className="guide-reader-bar">
-        <button className="help-part-back" onClick={onBack}>
-          {t('help.part.back')}
-        </button>
-        <a href={onlineUrl(lang, part.anchor)} target="_blank" rel="noreferrer">
-          {t('help.read.online')}
-        </a>
+        {onBack && (
+          <button className="help-part-back" onClick={onBack}>
+            {t('help.part.back')}
+          </button>
+        )}
+        <span className="guide-reader-links">
+          {onDetach && (
+            <button onClick={() => onDetach(part.anchor)} title={t('help.read.windowTip')}>
+              {t('help.read.window')}
+            </button>
+          )}
+          <a href={onlineUrl(lang, part.anchor)} target="_blank" rel="noreferrer">
+            {t('help.read.online')}
+          </a>
+        </span>
       </div>
+      {pictures && (!online || missing === part.anchor) && (
+        <p className="guide-reader-offline" role="status">
+          {t(online ? 'help.read.imagesFailed' : 'help.read.offline')}
+        </p>
+      )}
       <div className="guide-reader-body">
         <nav className="guide-reader-nav" ref={nav} aria-label={t('help.read.contents')}>
           {parts.map((p, i) => {
@@ -252,7 +309,11 @@ export default function GuideReader({
         <div className="guide-reader-text guide-hit-text" ref={article}>
           {part.chapter && <div className="muted guide-hit-chapter">{part.chapter}</div>}
           {part.level === 2 ? <h2>{part.title}</h2> : <h3>{part.title}</h3>}
-          <GuideParagraphs paragraphs={part.paragraphs} onAnchor={go} />
+          <GuideParagraphs
+            paragraphs={part.paragraphs}
+            onAnchor={go}
+            onImageFail={() => setMissing(part.anchor)}
+          />
           {sections.length > 0 && (
             // un capitolo elenca le sue sezioni: alcuni hanno solo quelle
             <ul className="guide-reader-sections">

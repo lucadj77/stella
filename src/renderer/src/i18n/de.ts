@@ -6846,6 +6846,14 @@ export const de: Record<MessageKey, string> = {
   'help.read.next': 'Weiter ›',
   'help.read.online': 'Online öffnen',
   'help.read.loading': 'Handbuch wird geladen…',
+  'help.read.window': 'In einem eigenen Fenster öffnen',
+  'help.read.windowTip':
+    'Das Handbuch in einem eigenen Fenster: man kann es maximieren, verschieben und neben Stella halten',
+  'help.read.offline':
+    'Keine Internetverbindung: Die Bilder des Handbuchs können nicht geladen werden. Der Text lässt sich trotzdem lesen.',
+  'help.read.imagesFailed':
+    'Einige Bilder des Handbuchs wurden nicht geladen: Internetverbindung prüfen. Der Text lässt sich trotzdem lesen.',
+  'guide.window.title': 'Stella-Handbuch',
   'drawer.open': 'Liste dieses Bereichs',
   'topbar.more': 'Mehr',
   'search.why.noExport': 'Verfügbar nach einem ersten Export',

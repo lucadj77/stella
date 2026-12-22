@@ -6850,6 +6850,14 @@ export const fr: Record<MessageKey, string> = {
   'help.read.next': 'Suivante ›',
   'help.read.online': 'Ouvrir en ligne',
   'help.read.loading': 'Chargement du guide…',
+  'help.read.window': 'Ouvrir dans une fenêtre séparée',
+  'help.read.windowTip':
+    'Le guide dans sa propre fenêtre : on peut l’agrandir, la déplacer et la garder à côté de Stella',
+  'help.read.offline':
+    'Pas de connexion internet : les images du guide ne peuvent pas être téléchargées. Le texte se lit quand même.',
+  'help.read.imagesFailed':
+    'Certaines images du guide n’ont pas pu être téléchargées : vérifiez la connexion internet. Le texte se lit quand même.',
+  'guide.window.title': 'Guide de Stella',
   'drawer.open': 'Liste de cette zone',
   'topbar.more': 'Plus',
   'search.why.noExport': 'Disponible après une première exportation',

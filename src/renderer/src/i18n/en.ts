@@ -6677,6 +6677,14 @@ export const en = {
   'help.read.next': 'Next ›',
   'help.read.online': 'Open online',
   'help.read.loading': 'Loading the guide…',
+  'help.read.window': 'Open in a separate window',
+  'help.read.windowTip':
+    'The guide in its own window: you can maximize it, move it and keep it next to Stella',
+  'help.read.offline':
+    'No internet connection: the pictures of the guide cannot be downloaded. The text can be read anyway.',
+  'help.read.imagesFailed':
+    'Some pictures of the guide could not be downloaded: check the internet connection. The text can be read anyway.',
+  'guide.window.title': 'Stella guide',
   'drawer.open': 'List of this area',
   'topbar.more': 'More',
   'search.why.noExport': 'Available after a first export',

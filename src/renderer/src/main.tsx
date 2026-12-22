@@ -9,6 +9,7 @@ import { loadTheme, setTheme } from './theme/theme'
 import ExportPage from './export/ExportPage'
 import DocumentExportPage from './export/DocumentExportPage'
 import GuestApp from './table/GuestApp'
+import GuideWindow from './components/GuideWindow'
 import { joinAddress } from './table/net'
 
 const root = createRoot(document.getElementById('root')!)
@@ -32,6 +33,16 @@ if (location.hash === '#export') {
     <I18nProvider>
       <DocumentExportPage />
     </I18nProvider>
+  )
+} else if (location.hash.startsWith('#guide')) {
+  // la guida in una finestra a parte, da affiancare all'app
+  setTheme(loadTheme())
+  root.render(
+    <StrictMode>
+      <I18nProvider>
+        <GuideWindow />
+      </I18nProvider>
+    </StrictMode>
   )
 } else if (joinAddress()) {
   // ospite di un tavolo in rete (versione web con ?join=…): solo il tavolo
