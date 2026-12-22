@@ -5495,6 +5495,13 @@ export const fr: Record<MessageKey, string> = {
   'table.pick.prompt': '« {name} » : choisissez une pièce',
   'table.pick.hint': "Touchez l'une des pièces en surbrillance. Échap annule.",
   'table.pick.wait': 'En attente de {name} (« {auto} »)…',
+  'table.prefs.labels': 'Taille minimale des étiquettes',
+  'table.prefs.labels0': 'Aucune',
+  'table.prefs.labels1': 'Petite',
+  'table.prefs.labels2': 'Moyenne',
+  'table.prefs.labels3': 'Grande',
+  'table.prefs.labelsHint':
+    'Les étiquettes des zones, pioches et réserves : en dézoomant, elles ne deviennent pas plus petites que cela sur votre écran.',
   'table.prefs.title': 'Préférences',
   'table.prefs.hint':
     'Votre nom et votre couleur, les messages de la table et la main : comme vous les voulez sur votre écran',

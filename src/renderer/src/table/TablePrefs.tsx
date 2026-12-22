@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useI18n } from '../i18n/context'
 import HexSwatch from './HexSwatch'
 import {
+  LABEL_MINS,
   MSG_CLEAR,
   MSG_LOOK,
   MSG_POS,
@@ -33,6 +34,9 @@ export default function TablePrefs(props: {
   onHandView(v: Partial<HandView>): void
   onHandPlace(p: HandPlace): void
   onHandMulti(on: boolean): void
+  /** Dimensione minima delle etichette sullo schermo, px (0 = nessuna) */
+  labelMin: number
+  onLabelMin(px: number): void
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -139,6 +143,23 @@ export default function TablePrefs(props: {
         <button className="table-prefs-reset" onClick={() => props.onMsg(MSG_LOOK)}>
           {t('table.msg.reset')}
         </button>
+      </div>
+      <div className="table-prefs-group">
+        <h4>{t('table.prefs.labels')}</h4>
+        <div className="table-prefs-choices" role="group" aria-label={t('table.prefs.labels')}>
+          {LABEL_MINS.map((n, k) => (
+            <button
+              key={n}
+              className={`table-prefs-tile table-prefs-wide${props.labelMin === n ? ' on' : ''}`}
+              aria-pressed={props.labelMin === n}
+              onClick={() => props.onLabelMin(n)}
+            >
+              <span style={{ fontSize: n ? n : 11, fontWeight: 600 }}>{n ? 'Aa' : '–'}</span>
+              {t(`table.prefs.labels${k as 0 | 1 | 2 | 3}`)}
+            </button>
+          ))}
+        </div>
+        <span className="table-prefs-label">{t('table.prefs.labelsHint')}</span>
       </div>
       {hand && (
         <div className="table-prefs-group">

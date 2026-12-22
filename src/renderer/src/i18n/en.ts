@@ -5341,6 +5341,13 @@ export const en = {
   'table.pick.prompt': '“{name}”: pick a piece',
   'table.pick.hint': 'Tap one of the highlighted pieces. Esc cancels.',
   'table.pick.wait': 'Waiting for {name} (“{auto}”)…',
+  'table.prefs.labels': 'Minimum label size',
+  'table.prefs.labels0': 'None',
+  'table.prefs.labels1': 'Small',
+  'table.prefs.labels2': 'Medium',
+  'table.prefs.labels3': 'Large',
+  'table.prefs.labelsHint':
+    'Labels of areas, decks and supplies: when you zoom out they do not get smaller than this on your screen.',
   'table.prefs.title': 'Preferences',
   'table.prefs.hint':
     'Your name and color, the table messages and the hand: how you want them on your screen',

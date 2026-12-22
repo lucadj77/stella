@@ -5407,6 +5407,13 @@ export const it: Record<MessageKey, string> = {
   'table.pick.prompt': '“{name}”: scegli un pezzo',
   'table.pick.hint': 'Tocca uno dei pezzi evidenziati. Esc annulla.',
   'table.pick.wait': 'In attesa di {name} («{auto}»)…',
+  'table.prefs.labels': 'Dimensione minima delle etichette',
+  'table.prefs.labels0': 'Nessuna',
+  'table.prefs.labels1': 'Piccola',
+  'table.prefs.labels2': 'Media',
+  'table.prefs.labels3': 'Grande',
+  'table.prefs.labelsHint':
+    'Le etichette di aree, mazzi e riserve: quando allontani la vista non diventano più piccole di così sul tuo schermo.',
   'table.prefs.title': 'Preferenze',
   'table.prefs.hint':
     'Il tuo nome e colore, i messaggi del tavolo e la mano: come li vuoi sul tuo schermo',

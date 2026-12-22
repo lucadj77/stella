@@ -5489,6 +5489,13 @@ export const de: Record<MessageKey, string> = {
   'table.pick.prompt': '„{name}“: Wähle ein Teil',
   'table.pick.hint': 'Tippe auf eines der hervorgehobenen Teile. Esc bricht ab.',
   'table.pick.wait': 'Warten auf {name} („{auto}“) …',
+  'table.prefs.labels': 'Mindestgröße der Beschriftungen',
+  'table.prefs.labels0': 'Keine',
+  'table.prefs.labels1': 'Klein',
+  'table.prefs.labels2': 'Mittel',
+  'table.prefs.labels3': 'Groß',
+  'table.prefs.labelsHint':
+    'Die Beschriftungen von Bereichen, Stapeln und Vorräten: beim Herauszoomen werden sie auf deinem Bildschirm nicht kleiner als das.',
   'table.prefs.title': 'Einstellungen',
   'table.prefs.hint':
     'Dein Name und deine Farbe, die Meldungen des Tisches und die Hand: wie du sie auf deinem Bildschirm willst',

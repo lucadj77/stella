@@ -5435,6 +5435,13 @@ export const es: Record<MessageKey, string> = {
   'table.pick.prompt': '«{name}»: elige una pieza',
   'table.pick.hint': 'Toca una de las piezas resaltadas. Esc cancela.',
   'table.pick.wait': 'Esperando a {name} («{auto}»)…',
+  'table.prefs.labels': 'Tamaño mínimo de las etiquetas',
+  'table.prefs.labels0': 'Ninguno',
+  'table.prefs.labels1': 'Pequeño',
+  'table.prefs.labels2': 'Mediano',
+  'table.prefs.labels3': 'Grande',
+  'table.prefs.labelsHint':
+    'Las etiquetas de áreas, mazos y reservas: al alejar la vista no se hacen más pequeñas que esto en tu pantalla.',
   'table.prefs.title': 'Preferencias',
   'table.prefs.hint':
     'Tu nombre y color, los mensajes de la mesa y la mano: cómo los quieres en tu pantalla',

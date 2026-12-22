@@ -23,3 +23,13 @@ export interface MsgLook {
   size: number
 }
 export const MSG_LOOK: MsgLook = { pos: 'tc', clear: 15, size: 18 }
+
+/** Le dimensioni minime delle etichette sullo schermo, in px: nessuna, piccola, media, grande */
+export const LABEL_MINS = [0, 11, 14, 18]
+
+/**
+ * La grandezza di un'etichetta del tavolo (in mm, come il tavolo) che sullo schermo non scende
+ * sotto la dimensione minima scelta: la dà la variabile CSS del tavolo, così lo zoom non ridisegna
+ * i pezzi
+ */
+export const labelFont = (mm: number): string => `max(${mm}px, var(--table-label-min, 0px))`

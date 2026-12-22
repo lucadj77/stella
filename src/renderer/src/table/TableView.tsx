@@ -36,6 +36,8 @@ import {
 import HexSwatch from './HexSwatch'
 import TablePrefs, { SetupColor } from './TablePrefs'
 import {
+  LABEL_MINS,
+  labelFont,
   MSG_LOOK,
   MSG_POS,
   MSG_SIZES,
@@ -792,12 +794,13 @@ const Piece = memo(function Piece({
         <g transform={`rotate(${-piece.rotate})`}>
           <text
             x={0}
-            y={h / 2 + 6}
+            y={h / 2 + 3}
             textAnchor="middle"
+            dominantBaseline="hanging"
             fontSize={4}
             fontWeight={600}
             className="table-piece-name"
-            style={{ pointerEvents: 'none' }}
+            style={{ pointerEvents: 'none', fontSize: labelFont(4) }}
           >
             {[
               piece.label,
@@ -2161,6 +2164,15 @@ export default function TableView({
     }
   })
   useEffect(() => localStorage.setItem('stella.tableMessages', JSON.stringify(msgLook)), [msgLook])
+  /**
+   * Dimensione minima delle etichette sullo schermo (aree, mazzi, riserve…), in px; 0 = nessuna:
+   * seguono lo zoom come il resto del tavolo
+   */
+  const [labelMin, setLabelMin] = useState(() => {
+    const v = Number(localStorage.getItem('stella.tableLabelMin'))
+    return LABEL_MINS.includes(v) ? v : 0
+  })
+  useEffect(() => localStorage.setItem('stella.tableLabelMin', String(labelMin)), [labelMin])
   /** Le preferenze di chi guarda (mano, messaggi, nome e colore): un messaggio d'esempio intanto */
   const [prefsOpen, setPrefsOpen] = useState(false)
   /** Chi entra o esce dalla partita in rete: un avviso, così l'host (e gli altri) se ne accorgono */
@@ -4775,7 +4787,7 @@ export default function TableView({
             y={y + 3}
             fontSize={4}
             className="table-piece-name"
-            style={{ pointerEvents: 'none' }}
+            style={{ pointerEvents: 'none', fontSize: labelFont(4) }}
           >
             {h.name} · {cards.length}
           </text>
@@ -8202,6 +8214,8 @@ export default function TableView({
               onHandView={(v) => setHandView((x) => ({ ...x, ...v }))}
               onHandPlace={setHandPlace}
               onHandMulti={setHandMulti}
+              labelMin={labelMin}
+              onLabelMin={setLabelMin}
               onClose={() => setPrefsOpen(false)}
             />
           )}
@@ -8649,6 +8663,13 @@ export default function TableView({
                           width={rooms[i].w}
                           height={rooms[i].h}
                           viewBox={viewBoxOf(i)}
+                          style={
+                            labelMin
+                              ? ({
+                                  '--table-label-min': `${labelMin / viewOf(i).k}px`
+                                } as React.CSSProperties)
+                              : undefined
+                          }
                           onPointerDown={(e) => {
                             setPane(i)
                             onPointerDown(e)
@@ -8714,7 +8735,12 @@ export default function TableView({
                                 </>
                               )}
                               {(f.label || f.seat !== null) && (
-                                <text x={f.x + 3} y={f.y - 2.5} fontSize={5}>
+                                <text
+                                  x={f.x + 3}
+                                  y={f.y - 2.5}
+                                  fontSize={5}
+                                  style={{ fontSize: labelFont(5) }}
+                                >
                                   {[
                                     f.label,
                                     f.seat !== null && !f.hidden && handCount(f.seat)
