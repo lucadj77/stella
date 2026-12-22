@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- `stella check` reports `pick` filters written wrong: a `near=` piece that does not exist, a `dist=` or `diag=` that cannot be read (or without `near=`), an `if=` formula that does not parse.
+
+### Italiano
+
+#### Migliorato
+
+- `stella check` segnala i filtri di `pick` scritti male: un pezzo di `near=` che non c'è, un `dist=` o un `diag=` che non si leggono (o senza `near=`), una formula di `if=` che non si legge.
+
 ## 1.19.2-beta.1
 
 ### English

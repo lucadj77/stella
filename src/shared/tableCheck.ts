@@ -2,6 +2,7 @@
 // il progetto non ha. Lo usano l'app (avviso nella barra del tavolo) e `stella check`.
 import { evaluateFormula } from './model/formula'
 import { parseTableSchema, seatChoices, type TableSchema } from './tableSchema'
+import { pickDist } from './tableAuto'
 import {
   defaultPicks,
   effectiveTable,
@@ -118,6 +119,7 @@ export function tableProblems(text: string, sets: string[]): TableProblem[] {
     for (const n of names) if (n && !known.has(n)) missing.add(n)
   }
   out.push(...calcProblems(s, lines))
+  out.push(...pickProblems(s, lines))
   for (const n of missing) {
     const enc = n.replace(/%/g, '%25').replace(/ /g, '%20')
     const at = lines.findIndex((l) => !/^\s*\/\//.test(l) && (l.includes(n) || l.includes(enc)))
@@ -201,5 +203,48 @@ function calcProblems(s: TableSchema, lines: string[]): TableProblem[] {
     if (cond && !names.has(cond[1].toLowerCase()))
       out.push({ line: k + 1, problem: `calc "${cond[1]}" not found` })
   })
+  return out
+}
+
+/**
+ * I problemi dei filtri di `pick` che il tavolo non dice: il pezzo di `near=` che non c'è, `dist=` e
+ * `diag=` scritti male (o senza `near=`), una formula di `if=` che non si legge
+ */
+function pickProblems(s: TableSchema, lines: string[]): TableProblem[] {
+  const out: TableProblem[] = []
+  const places = placeNames(s)
+  for (const a of s.automations ?? []) {
+    const f = a.pick?.filters
+    if (!f) continue
+    // la riga del pick: la prima riga `pick` dopo l'intestazione dell'automazione
+    const head = lines.findIndex((l) =>
+      new RegExp(`^\\s*automation\\s+"${a.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(l)
+    )
+    const at = lines.findIndex((l, k) => k > head && /^\s+pick\s/i.test(l))
+    const line = at + 1
+    const say = (problem: string): void => {
+      out.push({ line, problem: `pick in "${a.name}": ${problem}` })
+    }
+    if (f.near !== undefined) {
+      const name = f.near.replace(/^@/, '').toLowerCase()
+      if (!f.near.startsWith('@')) say(`near=${f.near}: write the piece as @name`)
+      else if (name !== 'this' && !name.includes('{') && !places.has(name))
+        say(`near=${f.near}: place not found`)
+    } else if (f.dist !== undefined || f.diag !== undefined) say('dist= and diag= need near=@piece')
+    if (f.dist !== undefined && !pickDist(f.dist))
+      say(`dist=${f.dist}: write a number of steps (2) or a range (1..3)`)
+    if (f.diag !== undefined && !/^(yes|no|si|sì|true|false|1|0)$/i.test(f.diag))
+      say(`diag=${f.diag}: write yes or no`)
+    if (f.if !== undefined) {
+      // la forma della formula: campi e calcoli diventano 1
+      const shape = f.if
+        .trim()
+        .replace(/^=/, '')
+        .replace(/\{[^{}]*\}/g, '1')
+      const r = evaluateFormula(`=${shape}`, {})
+      if (!shape.trim()) say('if= is empty')
+      else if (r.error) say(`if=${f.if}: ${r.error}`)
+    }
+  }
   return out
 }

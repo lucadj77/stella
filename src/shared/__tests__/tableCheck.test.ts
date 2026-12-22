@@ -49,3 +49,35 @@ when "Eventi"
     expect(refSetName('@d6:red')).toBeNull()
   })
 })
+
+describe('tableProblems, filtri di pick', () => {
+  const table = (pick: string): string => `players 2-4
+area common "Mappa"
+grid mappa 0,0 5x5 cell=10x10
+deck Artigiani 80,0 name=pedina
+automation "Muovi"
+  ${pick}
+  move @pedina to=@this`
+  it('accepts good filters', () => {
+    expect(
+      tableProblems(table('pick @mappa near=@pedina dist=1..2 diag=yes if="{cell.row} > 1"'), SETS)
+    ).toEqual([])
+    expect(tableProblems(table('pick @mappa near=@this'), SETS)).toEqual([])
+  })
+  it('reports near, dist, diag and if written wrong', () => {
+    const problems = tableProblems(
+      table('pick @mappa near=@pedona dist=tanti diag=forse if="{cell.row} >"'),
+      SETS
+    ).map((p) => p.line + ' ' + p.problem)
+    expect(problems).toHaveLength(4)
+    expect(problems[0]).toBe('6 pick in "Muovi": near=@pedona: place not found')
+    expect(problems.join('\n')).toMatch(/dist=tanti/)
+    expect(problems.join('\n')).toMatch(/diag=forse/)
+    expect(problems.join('\n')).toMatch(/if=\{cell.row\} >/)
+  })
+  it('dist without near', () => {
+    expect(tableProblems(table('pick @mappa dist=2'), SETS)).toEqual([
+      { line: 6, problem: 'pick in "Muovi": dist= and diag= need near=@piece' }
+    ])
+  })
+})
