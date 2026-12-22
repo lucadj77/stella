@@ -3847,7 +3847,7 @@ export const en = {
   'newProject.existing': 'A file you already have (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'File',
   'newProject.existingNote':
-    'Stella works on a copy of the file, in the project\'s data folder: the original does not change. Sheets are linked to sets with New set. Read "Using an Excel file you already have" in the guide first.',
+    'Stella works on a copy of the file, in the project\'s data folder: the original does not change. Sheets are linked with New component › Existing template. Read "Using an Excel file you already have" in the guide first.',
   'newProject.notEmpty': 'The folder {folder} already exists and is not empty.',
   'update.available': 'Stella {version} is available.',
   'update.whatsNew': "What's new",

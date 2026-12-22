@@ -53,10 +53,10 @@ In tutti e tre i casi, i calcoli che servono a una sola carta possono passare ne
 
 **In Stella**
 
-6. **Nuovo progetto**: in **File dei dati** scegli **Un file che hai già** e indica il tuo file. Stella ne mette una copia nella cartella `data` del progetto; da qui in poi lavori su quella copia.
+6. **Nuovo progetto**: apri **Opzioni del file dei dati**, in **File dei dati** scegli **Un file che hai già** e indica il tuo file con **Scegli…**. Stella ne mette una copia nella cartella `data` del progetto; da qui in poi lavori su quella copia.
 7. Per un progetto che esiste già: chiudi Stella, copia il file nella cartella `data` del progetto e cambia `dataFile` in `stella.json`, per esempio `"data/gioco.xlsx"`.
 8. Per vedere i fogli del file apri il menu con il nome del progetto (il nome con ▾ nella barra in alto) e in **Dati** scegli **Controlla file dati…**. La finestra elenca tutti i fogli, segna quelli "non collegati a un set" e dice per ognuno cosa potrebbe non andare: titoli sopra le intestazioni, celle unite, errori, formule senza risultato, righe vuote.
-9. Crea un template: nell'area **Componenti** apri **Template non usati** sotto i componenti e scegli **Nuovo template** (oppure premi ⌘K / Ctrl+K e scrivi "nuovo template"). Per ogni livello che mostra un dato, in **Prende il valore da** scegli **Colonna del foglio**: il livello legge la colonna che ha il suo stesso nome, oppure quella che scrivi in **Campo**.
+9. Crea un template: nell'area **Componenti**, sotto **Nuovo componente**, scegli **Nuovo template** (se la sezione dei template è chiusa, aprila con il pulsante ▸ sotto Nuovo componente; oppure premi ⌘K / Ctrl+K e scrivi "nuovo template"). Per ogni livello che mostra un dato lascia **Campo** in **Prende il valore da**: il livello legge la colonna che ha il suo stesso nome, quindi chiamalo come l'intestazione (`nome`, `attacco`), oppure scrivi l'intestazione nel riquadro **Campo** sotto.
 10. **Nuovo componente**: scegli **Template esistente**, poi il template e, in **Foglio**, il foglio "Truppe". Il menu **Foglio** compare solo con **Template esistente**. Il componente mostra subito le righe del foglio.
     Per avere due mazzi con gli stessi dati e grafica diversa (truppe rosse e gialle), crea un secondo componente, con un altro template, sullo stesso foglio: in **Foglio** è nel gruppo dei fogli già usati ([5.1](README.md#51-creare-un-set)).
 

@@ -53,10 +53,10 @@ In all three cases, calculations that concern a single card can move into the te
 
 **In Stella**
 
-6. **New project**: under **Data file** choose **A file you already have** and pick your file. Stella puts a copy in the project's `data` folder; from then on you work on that copy.
+6. **New project**: open **Data file options**, under **Data file** choose **A file you already have** and pick your file with **Choose…**. Stella puts a copy in the project's `data` folder; from then on you work on that copy.
 7. For a project that already exists: close Stella, copy the file into the project's `data` folder and change `dataFile` in `stella.json`, for example `"data/game.xlsx"`.
 8. To see the sheets of the file, open the menu with the project name (the name with ▾ in the top bar) and under **Data** choose **Check data file…**. The window lists every sheet, marks those "not linked to a set" and says for each one what might be wrong: titles above the headings, merged cells, errors, formulas without a result, empty rows.
-9. Create a template: in the **Components** area open **Unused templates** below the components and choose **New template** (or press ⌘K / Ctrl+K and type "new template"). For each layer that shows data, under **Takes the value from** choose **Sheet column**: the layer reads the column with its own name, or the one you write in **Field**.
+9. Create a template: in the **Components** area, below **New component**, choose **New template** (if the template section is closed, open it with the ▸ button below New component; or press ⌘K / Ctrl+K and type "new template"). For each layer that shows data keep **Field** under **Takes the value from**: the layer reads the column with its own name, so name it like the heading (`name`, `attack`), or write the heading in the **Field** box below.
 10. **New component**: choose **Existing template**, then the template and, under **Sheet**, the "Troops" sheet. The **Sheet** menu only appears with **Existing template**. The component shows the rows of the sheet right away.
     For two decks with the same data and a different look (red and yellow troops), create a second component, with another template, on the same sheet: under **Sheet** it is in the group of sheets already in use ([5.1](README.md#51-creating-a-set)).
 
