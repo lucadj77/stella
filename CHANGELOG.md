@@ -8,7 +8,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
-This version brings the whole user guide inside Stella and fixes the Help button on the game table. It also includes the 1.19.2 beta: picks that follow the game.
+This version brings the whole user guide inside Stella, fixes the Help button on the game table and gives the large windows their width back. It also includes the 1.19.2 beta: picks that follow the game.
 
 #### New
 
@@ -21,16 +21,13 @@ This version brings the whole user guide inside Stella and fixes the Help button
 #### Fixes
 
 - On the game table the **Help** button and F1 seemed to do nothing: the window opened behind the table.
-- The Help window is wide again, as it was meant to be.
 - Guide and New project window: linking an existing Excel sheet no longer refers to the removed sidebar and to New set.
-
-#### Fixes
 
 - **Wide windows are wide again.** Since 1.19.1 Manage the project, Help, the image and font pickers, the formula assistant and other large windows opened only 480 px wide, with tabs on several rows. They have their own width again.
 
 ### Italiano
 
-Questa versione porta tutta la guida dentro Stella e corregge il tasto Aiuto sul tavolo di gioco. Comprende anche la beta della 1.19.2: scelte che seguono la partita.
+Questa versione porta tutta la guida dentro Stella, corregge il tasto Aiuto sul tavolo di gioco e ridà alle finestre grandi la loro larghezza. Comprende anche la beta della 1.19.2: scelte che seguono la partita.
 
 #### Novità
 
@@ -43,10 +40,7 @@ Questa versione porta tutta la guida dentro Stella e corregge il tasto Aiuto sul
 #### Correzioni
 
 - Sul tavolo di gioco il tasto **Aiuto** e F1 sembravano non fare nulla: la finestra si apriva dietro il tavolo.
-- La finestra Aiuto è di nuovo larga come doveva essere.
 - Guida e finestra Nuovo progetto: collegare un foglio Excel esistente non cita più la barra laterale tolta né Nuovo set.
-
-#### Correzioni
 
 - **Le finestre larghe tornano larghe.** Dalla 1.19.1 Gestisci il progetto, Aiuto, la scelta di immagini e font, l'assistente delle formule e altre finestre grandi si aprivano larghe solo 480 px, con le schede su più righe. Hanno di nuovo la loro larghezza.
 
