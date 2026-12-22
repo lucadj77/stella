@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReturnFocus } from '../components/useReturnFocus'
 import type { GuideSection } from '../../../shared/donate'
 import { guideSectionLink } from '../guideLinks'
@@ -47,6 +47,24 @@ export function Dialog({
     null
   )
   const moved = at.x !== 0 || at.y !== 0
+  /** Il bordo alto prima di arrotolare o srotolare: dopo resta lì, così il titolo non scappa */
+  const topBefore = useRef<number | null>(null)
+  const roll = (): void => {
+    topBefore.current = ref.current?.getBoundingClientRect().top ?? null
+    setRolled((r) => !r)
+  }
+  useLayoutEffect(() => {
+    const box = ref.current?.getBoundingClientRect()
+    const before = topBefore.current
+    topBefore.current = null
+    if (!box || before === null) return
+    // il titolo resta dov'era; se srotolata esce in basso sale, ma mai sopra il bordo della finestra
+    let top = before
+    if (top + box.height > window.innerHeight - 8) top = window.innerHeight - 8 - box.height
+    top = Math.max(8, top)
+    const dy = top - box.top
+    if (dy) setAt((a) => ({ x: a.x, y: a.y + dy }))
+  }, [rolled])
   // Esc chiude anche quando nessun campo ha il fuoco: la finestra lo prende se nessuno lo ha
   useEffect(() => {
     const el = ref.current
@@ -105,7 +123,7 @@ export function Dialog({
           onPointerCancel={() => (drag.current = null)}
           onDoubleClick={(e) => {
             if (docked || (e.target as Element).closest('button, a, input')) return
-            setRolled((r) => !r)
+            roll()
           }}
         >
           <span className="dialog-title">{title}</span>
@@ -126,7 +144,7 @@ export function Dialog({
             <button
               type="button"
               className="dialog-roll"
-              onClick={() => setRolled((r) => !r)}
+              onClick={roll}
               title={t(rolled ? 'dialog.unroll' : 'dialog.roll')}
               aria-label={t(rolled ? 'dialog.unroll' : 'dialog.roll')}
               aria-expanded={!rolled}
