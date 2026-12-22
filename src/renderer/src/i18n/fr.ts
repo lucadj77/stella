@@ -2392,6 +2392,8 @@ export const fr: Record<MessageKey, string> = {
   'findAll.prop.text': 'texte',
   'findAll.prop.value': 'valeur',
   'findAll.prop.formula': 'formule',
+  'findAll.colorOffer':
+    '{color} est aussi écrit à la main à {n} {n:autre endroit|autres endroits}. Utiliser {name} là aussi ? Décochez les endroits à laisser tels quels.',
   'findAll.prop.color': 'couleur',
   'findAll.prop.fill': 'remplissage',
   'findAll.prop.stroke': 'contour',

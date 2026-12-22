@@ -174,6 +174,7 @@ import {
   type RefSnapshot
 } from '../../shared/model/docRefs'
 import {
+  findInProject,
   replaceInProject,
   type FindHit,
   type FindPlace,
@@ -578,6 +579,11 @@ function App(): React.JSX.Element {
   const [aiTools, setAiTools] = useState(false)
   /** Cerca e sostituisci in tutto il progetto */
   const [findingAll, setFindingAll] = useState(false)
+  /**
+   * Dopo «Salva come colore del progetto» nel selettore: il codice del colore e il nome, per
+   * proporre di usare il nome anche dove lo stesso codice è scritto a mano
+   */
+  const [colorOffer, setColorOffer] = useState<{ name: string; color: string } | null>(null)
   const [help, setHelp] = useState(false)
   // larghezza della finestra; in media e stretta la barra laterale è un cassetto che si apre da ☰
   const widthNow = useWidthClass()
@@ -2646,6 +2652,20 @@ function App(): React.JSX.Element {
     })
     setFileDirty(true)
   }
+
+  /** Un colore o un testo salvato dal selettore: per un colore si cercano le altre copie del codice */
+  const saveFromPicker = (name: string, v: Variable): void => {
+    saveVariable(name, v)
+    if (v.type === 'color' && /^#[0-9a-f]{3,8}$/i.test(v.color.trim()))
+      setColorOffer({ name, color: v.color.trim() })
+  }
+  /** Dove lo stesso codice è scritto ancora a mano (i nomi delle variabili non si toccano) */
+  const colorUses =
+    colorOffer && project
+      ? findInProject(findScope(project), colorOffer.color, { wholeWord: true })
+      : []
+  // nessun'altra copia: non si propone niente (e la proposta non resta in sospeso)
+  if (colorOffer && !colorUses.length) setColorOffer(null)
 
   // app per tablet e telefono: quando va in secondo piano il sistema può chiuderla senza avviso,
   // quindi si salva subito e, se richiesto, si sincronizza con StellaSync
@@ -4782,7 +4802,7 @@ function App(): React.JSX.Element {
                   <ProjectLanguagesContext.Provider value={languages}>
                     <SaveStyleContext.Provider value={project ? saveStyle : null}>
                       <EditVariableContext.Provider value={project ? openVariable : null}>
-                        <SaveVariableContext.Provider value={project ? saveVariable : null}>
+                        <SaveVariableContext.Provider value={project ? saveFromPicker : null}>
                           <div
                             className="app"
                             data-width={widthNow}
@@ -5678,6 +5698,24 @@ function App(): React.JSX.Element {
                             />
                           )}
                           {aiTools && <AiToolsDialog onClose={() => setAiTools(false)} />}
+                          {colorOffer && project && colorUses.length > 0 && !findingAll && (
+                            <ProjectFindDialog
+                              scope={findScope(project)}
+                              start={{
+                                query: colorOffer.color,
+                                replacement: colorOffer.name,
+                                options: { wholeWord: true },
+                                intro: t('findAll.colorOffer', {
+                                  color: colorOffer.color,
+                                  name: colorOffer.name,
+                                  n: colorUses.length
+                                })
+                              }}
+                              onReplace={replaceAcrossProject}
+                              onOpen={openFound}
+                              onClose={() => setColorOffer(null)}
+                            />
+                          )}
                           {findingAll && project && (
                             <ProjectFindDialog
                               scope={findScope(project)}

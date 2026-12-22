@@ -1401,9 +1401,11 @@ Sotto il codice, o sopra la pagina quando il codice è nascosto, compaiono i pro
 
 ⌘F / Ctrl+F, in un documento, apre il codice se è nascosto e sopra il testo la barra di ricerca. Invio va all'occorrenza successiva, ⇧Invio / Maiusc+Invio alla precedente, e accanto si legge quale si sta guardando (per esempio «3 di 12»). **Maiuscole** distingue maiuscole e minuscole; **Parola intera** trova solo parole intere, così «re» non trova «regola». ⌥⌘F / Ctrl+H, o la freccia a sinistra della barra, mostra anche il campo per sostituire: **Sostituisci** cambia l'occorrenza selezionata e passa alla successiva, **Sostituisci tutto** le cambia tutte. ⌘Z / Ctrl+Z annulla la sostituzione in un passo; Esc chiude la barra.
 
-**Cerca e sostituisci…**, nel menu del progetto (⇧⌘F / Ctrl+Maiusc+F), cerca in tutto il progetto: documenti, note, celle dei fogli, testi, valori e formule dei template e variabili di testo e valore. I risultati sono divisi per tipo, con il punto in cui si trovano (per esempio «Edifici, componente 3, nome» o «edificio › titolo (testo)») e il testo attorno; un clic sul punto lo apre.
+**Cerca e sostituisci…**, nel menu del progetto (⇧⌘F / Ctrl+Maiusc+F), cerca in tutto il progetto: documenti, note, celle dei fogli, testi, valori e formule dei template, i colori dei livelli (colore, riempimento e sfumature, contorno, tinta, sfondo, ombra) e variabili di testo e valore. I risultati sono divisi per tipo, con il punto in cui si trovano (per esempio «Edifici, componente 3, nome» o «edificio › titolo (testo)») e il testo attorno; un clic sul punto lo apre.
 
 Ogni risultato ha una casella: **Sostituisci in N punti** cambia solo quelli spuntati, e **Tutti** e **Nessuno** li spuntano o li tolgono tutti. Prima di sostituire Stella fa un backup con il nome «Prima di sostituire …», che si trova in **Progetto › Backup**. Documenti e note si salvano subito; le modifiche a dati, template e variabili si salvano con ⌘S / Ctrl+S e ⌘Z / Ctrl+Z le annulla. I nomi di set, template, livelli, colonne e variabili non cambiano: per quelli c'è **Rinomina**, che aggiorna anche i riferimenti.
+
+Quando nel selettore dei colori usi **Salva come colore del progetto…**, Stella cerca lo stesso codice (per esempio `#aa6c39`, maiuscole o minuscole) anche negli altri punti del progetto. Se lo trova, apre questa finestra già pronta per sostituirlo con il nome del colore, così tutte le copie scritte a mano diventano la variabile: togli la spunta dove vuoi lasciare il codice com'è.
 
 ## 13. Il tavolo di gioco
 

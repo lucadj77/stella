@@ -2397,6 +2397,8 @@ export const de: Record<MessageKey, string> = {
   'findAll.prop.text': 'Text',
   'findAll.prop.value': 'Wert',
   'findAll.prop.formula': 'Formel',
+  'findAll.colorOffer':
+    '{color} steht auch an {n} {n:anderer Stelle|anderen Stellen} von Hand. {name} auch dort verwenden? Entferne das Häkchen, wo es bleiben soll.',
   'findAll.prop.color': 'Farbe',
   'findAll.prop.fill': 'Füllung',
   'findAll.prop.stroke': 'Kontur',

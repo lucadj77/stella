@@ -2363,6 +2363,8 @@ export const es: Record<MessageKey, string> = {
   'findAll.prop.text': 'texto',
   'findAll.prop.value': 'valor',
   'findAll.prop.formula': 'fórmula',
+  'findAll.colorOffer':
+    '{color} también está escrito a mano en {n} {n:otro lugar|otros lugares}. ¿Usar {name} también allí? Quita la marca donde quieras dejarlo como está.',
   'findAll.prop.color': 'color',
   'findAll.prop.fill': 'relleno',
   'findAll.prop.stroke': 'contorno',

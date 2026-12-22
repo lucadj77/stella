@@ -2354,6 +2354,8 @@ export const it: Record<MessageKey, string> = {
   'findAll.prop.text': 'testo',
   'findAll.prop.value': 'valore',
   'findAll.prop.formula': 'formula',
+  'findAll.colorOffer':
+    "{color} è scritto a mano anche in {n} {n:altro punto|altri punti}. Usare {name} anche lì? Togli la spunta dove vuoi lasciarlo com'è.",
   'findAll.prop.color': 'colore',
   'findAll.prop.fill': 'riempimento',
   'findAll.prop.stroke': 'contorno',
