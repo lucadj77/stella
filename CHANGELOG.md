@@ -22,6 +22,7 @@ This version brings the whole user guide inside Stella and fixes the Help button
 
 - On the game table the **Help** button and F1 seemed to do nothing: the window opened behind the table.
 - The Help window is wide again, as it was meant to be.
+- Guide: the existing Excel chapter no longer refers to the removed sidebar.
 
 ### Italiano
 
@@ -39,6 +40,7 @@ Questa versione porta tutta la guida dentro Stella e corregge il tasto Aiuto sul
 
 - Sul tavolo di gioco il tasto **Aiuto** e F1 sembravano non fare nulla: la finestra si apriva dietro il tavolo.
 - La finestra Aiuto è di nuovo larga come doveva essere.
+- Guida: il capitolo sull'Excel esistente non parla più della barra laterale tolta.
 
 ## 1.19.2-beta.1
 
