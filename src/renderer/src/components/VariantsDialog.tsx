@@ -7,7 +7,10 @@ import {
   type Side,
   type Template
 } from '../../../shared/model/template'
+import { bindCard, rowToCard } from '../../../shared/model/bind'
+import type { SystemInfo } from '../../../shared/model/system'
 import CardSvg from '../render/CardSvg'
+import { useBindContext } from '../render/assets'
 import { Dialog } from '../editor/dialogs'
 import { OptionThumb } from '../editor/ListOptions'
 import AssetPicker from './AssetPicker'
@@ -50,7 +53,8 @@ export default function VariantsDialog({
   onDetach,
   onReorder,
   onRename,
-  onClose
+  onClose,
+  sample
 }: {
   base: Template
   variants: Template[]
@@ -68,8 +72,14 @@ export default function VariantsDialog({
   /** Nuovo nome di una variante, anche nei set e nelle carte che la usano */
   onRename(from: string, to: string): void
   onClose(): void
+  /**
+   * La carta con cui disegnare le miniature: la prima riga di un set che usa il template, con
+   * le sue variabili di sistema. Senza, le miniature usano i valori del template.
+   */
+  sample?: { headers: string[]; row: string[]; system?: SystemInfo }
 }): React.JSX.Element {
   const { t } = useI18n()
+  const bindCtx = useBindContext()
   const [name, setName] = useState('')
   const [extra, setExtra] = useState<string[]>([])
   const [picking, setPicking] = useState<{ variant: string; column: Column } | null>(null)
@@ -231,11 +241,18 @@ export default function VariantsDialog({
     )
   }
 
-  const thumb = (tpl: Template): React.JSX.Element => (
-    <span className="variant-thumb">
-      <CardSvg template={tpl} scale={THUMB / Math.max(tpl.height, 1)} guides={false} />
-    </span>
-  )
+  // la miniatura come sulle carte: colori della tavolozza ({paper}), campi e formule risolti
+  const thumb = (tpl: Template): React.JSX.Element => {
+    const card = sample
+      ? rowToCard(sample.headers, sample.row, sample.system?.copies)
+      : { fields: {}, amount: 1 }
+    const bound = bindCard(tpl, card, { ...bindCtx, system: sample?.system }).template
+    return (
+      <span className="variant-thumb">
+        <CardSvg template={bound} scale={THUMB / Math.max(bound.height, 1)} guides={false} />
+      </span>
+    )
+  }
 
   return (
     <Dialog

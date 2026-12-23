@@ -3990,7 +3990,7 @@ export const fr: Record<MessageKey, string> = {
   'newProject.existing': 'Un fichier que vous avez déjà (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'Fichier',
   'newProject.existingNote':
-    "Stella travaille sur une copie du fichier, dans le dossier de données du projet : l'original ne change pas. Les feuilles se lient avec Nouveau composant › Modèle existant. Lisez d'abord « Utiliser un fichier Excel que vous avez déjà » dans le guide.",
+    "Stella travaille sur une copie du fichier, dans le dossier de données du projet : l'original ne change pas. Les feuilles se lient dans Nouveau composant : avec Nouveau modèle, choisissez la feuille dans Feuille et le modèle commence avec un calque par colonne ; avec Modèle existant, la feuille utilise un modèle que vous avez déjà. Lisez d'abord « Utiliser un fichier Excel que vous avez déjà » dans le guide.",
   'newProject.notEmpty': "Le dossier {folder} existe déjà et n'est pas vide.",
   'update.available': 'Stella {version} est disponible.',
   'update.whatsNew': 'Nouveautés',
