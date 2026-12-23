@@ -1192,6 +1192,13 @@ export const de: Record<MessageKey, string> = {
   'prop.blocks': 'Erweiterte Textfunktionen',
   'prop.blocksHint':
     'Absätze, Überschriften und Listen, dazu Kästen, Tabellen, Bilder, Komponenten, Kartenanatomien und Tischaufbauten, untereinander wie in einem einfachen Dokument. Was nicht in den Rahmen passt, wird abgeschnitten.',
+  'prop.textAround': 'Text umfließt',
+  'prop.textAroundNone': 'Nein',
+  'prop.textAroundBox': 'Den Rahmen',
+  'prop.textAroundShape': 'Die Form',
+  'prop.textAroundMargin': 'Abstand zum Text',
+  'prop.textAroundHint':
+    'Nur für Textebenen darunter mit den erweiterten Textfunktionen: ihr Text lässt dieser Ebene Platz, auf der Seite mit mehr Raum. Die Form folgt dem nicht transparenten Teil eines Bildes oder einer Ellipse; andere Ebenen nutzen ihren Rahmen.',
   'prop.flow': 'Auf den nächsten Seiten fortsetzen',
   'prop.flowHint':
     'Was nicht in den Rahmen passt, geht in derselben Ebene der folgenden Seiten weiter, solange ihre Zelle leer ist. Der ganze Text steht auf der ersten Seite.',

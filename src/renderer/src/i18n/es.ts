@@ -1170,6 +1170,13 @@ export const es: Record<MessageKey, string> = {
   'prop.blocks': 'Funciones avanzadas del texto',
   'prop.blocksHint':
     'Párrafos, títulos y listas, y también recuadros, tablas, imágenes, componentes, anatomías y esquemas de la mesa, uno debajo de otro, como en un documento simple. Lo que no cabe en el recuadro se corta.',
+  'prop.textAround': 'El texto rodea',
+  'prop.textAroundNone': 'No',
+  'prop.textAroundBox': 'Su recuadro',
+  'prop.textAroundShape': 'Su forma',
+  'prop.textAroundMargin': 'Espacio con el texto',
+  'prop.textAroundHint':
+    'Solo para las capas de texto de debajo con las funciones avanzadas del texto: su texto deja sitio a esta capa, por el lado con más espacio. La forma sigue la parte no transparente de una imagen o una elipse; las demás capas usan su recuadro.',
   'prop.flow': 'Continuar en las páginas siguientes',
   'prop.flowHint':
     'Lo que no cabe en el recuadro sigue en la misma capa de las páginas siguientes, mientras su celda esté vacía. El texto completo se escribe en la primera página.',

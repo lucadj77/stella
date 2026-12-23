@@ -1,5 +1,13 @@
 import { createPortal } from 'react-dom'
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { projectMeta } from '../../../shared/model/system'
 import type { TextLayer } from '../../../shared/model/template'
 import { docLayerBox, parseDocument, type DocumentContext } from '../../../shared/model/document'
@@ -18,6 +26,8 @@ import { useI18n } from '../i18n/context'
 import { setFlowHeadings, setFlowSplits, useFlowVersion, withFlowPages } from './flowStore'
 import { blockSplits } from '../../../shared/model/textFlow'
 import { plainText } from '../../../shared/model/markup'
+import type { WrapObstacle } from '../../../shared/model/textWrap'
+import { floatItems, useWrapFloats, type WrapFloats } from './wrapShape'
 
 // Livello di testo con i blocchi del documento (TextLayer.blocks): paragrafi, titoli, elenchi,
 // riquadri, tabelle, immagini, carte, anatomie e schemi del tavolo, uno sotto l'altro, come nel
@@ -29,7 +39,14 @@ const MAX_DOC_LAYER_DEPTH = 2
 /** Spazio fra le colonne del testo che continua: non si vede, serve a non mescolarle */
 const FLOW_GAP = 10
 
-export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.JSX.Element {
+export default function DocTextLayer({
+  layer: l,
+  wrap
+}: {
+  layer: TextLayer
+  /** I livelli sopra il testo che il testo evita (LayerBase.textAround) */
+  wrap?: WrapObstacle[]
+}): React.JSX.Element {
   const { t } = useI18n()
   const depth = useContext(DocLayerDepthContext)
   const showEmpty = useContext(ShowEmptyContext)
@@ -55,13 +72,80 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
   }, [cards, assets, styles, variables, localization])
   const blocks = useMemo(() => parseDocument(l.text), [l.text])
   const pads = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
-  const { width, settings } = useMemo(() => docLayerBox(l), [l])
+  const { width, height, settings } = useMemo(() => docLayerBox(l), [l])
   const empty = !l.text.trim()
   const piece = l.flowPiece
   /** Pagine del filo con spazi diversi: il testo si divide a blocchi interi, non in colonne */
   const boxes = piece?.boxes
-  const widths = useMemo(() => (boxes ? [...new Set(boxes.map((b) => b.w))] : []), [boxes])
-  const [split, setSplit] = useState<{ starts: number[]; more: number } | null>(null)
+  /** Pagine del filo con livelli che il testo evita: si impaginano una dopo l'altra */
+  const wrapped = !!boxes?.some((b) => b.wrap?.length)
+  const widths = useMemo(
+    () => (boxes && !wrapped ? [...new Set(boxes.map((b) => b.w))] : []),
+    [boxes, wrapped]
+  )
+  const [measured, setSplit] = useState<{ starts: number[]; more: number } | null>(null)
+  // i float dei livelli che il testo evita: in questa pagina, e in ogni pagina del filo
+  // i livelli arrivano nuovi a ogni disegno della carta: conta solo se cambiano davvero
+  const wrapKey = JSON.stringify(wrap ?? [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- wrapKey dice quando cambia wrap
+  const ownGroups = useMemo(() => [wrap], [wrapKey])
+  const ownWidth = useMemo(() => [width], [width])
+  const ownHeight = useMemo(() => [height], [height])
+  const [ownFloats] = useWrapFloats(ownGroups, ownWidth, ownHeight)
+  const slotGroups = useMemo(() => (wrapped ? boxes!.map((b) => b.wrap) : []), [boxes, wrapped])
+  const slotWidths = useMemo(() => (wrapped ? boxes!.map((b) => b.w) : []), [boxes, wrapped])
+  const slotHeights = useMemo(() => (wrapped ? boxes!.map((b) => b.h) : []), [boxes, wrapped])
+  const slotFloats = useWrapFloats(slotGroups, slotWidths, slotHeights)
+  // impaginazione una pagina alla volta: il primo blocco di ogni pagina, man mano che si misura
+  const seqKey = useMemo(
+    () => (wrapped ? JSON.stringify([l.text, boxes, slotFloats]) : ''),
+    [wrapped, l.text, boxes, slotFloats]
+  )
+  const [seq, setSeq] = useState<{ key: string; starts: number[] }>({ key: '', starts: [0] })
+  const cur = seq.key === seqKey ? seq.starts : [0]
+  const seqDone =
+    !wrapped || cur[cur.length - 1] >= blocks.length || cur.length > (boxes?.length ?? 0) + 60
+  const seqPage = cur.length - 1
+  const seqBox = boxes?.[Math.min(seqPage, boxes.length - 1)]
+  const seqFloats = slotFloats[Math.min(seqPage, slotFloats.length - 1)]
+  const split = useMemo(() => {
+    if (!wrapped) return measured
+    if (!seqDone || !boxes) return null
+    const pages = cur.length - 1
+    return {
+      starts: boxes.map((_, i) => Math.min(cur[i] ?? blocks.length, blocks.length)),
+      more: Math.max(0, pages - boxes.length)
+    }
+  }, [wrapped, measured, seqDone, boxes, cur, blocks.length])
+  const seqRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    // una pagina del filo con i suoi livelli: quanti blocchi ci stanno da dove comincia
+    const copy = seqRef.current
+    if (!wrapped || seqDone || !copy || !seqBox) return
+    const from = cur[seqPage]
+    const own = [...copy.querySelectorAll<HTMLElement>('[data-from]')].filter(
+      (b) => b.parentElement?.closest('.doc-flow-measure, .doc-layer') === copy
+    )
+    const limit = seqBox.h * DOC_UNIT + 1
+    let n = 0
+    while (n < own.length) {
+      const cs = getComputedStyle(own[n])
+      const bottom =
+        offsetIn(own[n], copy) + own[n].offsetHeight + parseFloat(cs.marginBottom || '0')
+      if (bottom > limit) break
+      n++
+    }
+    if (from + n < blocks.length) while (n > 1 && blocks[from + n - 1]?.kind === 'heading') n--
+    const next = from + Math.max(1, n)
+    setSeq({ key: seqKey, starts: [...cur, next] })
+  }, [wrapped, seqDone, seqBox, cur, seqPage, blocks, seqKey])
+  useEffect(() => {
+    // i font arrivati dopo cambiano le misure: si impagina di nuovo
+    if (!wrapped) return undefined
+    const again = (): void => setSeq({ key: '', starts: [0] })
+    document.fonts.addEventListener('loadingdone', again)
+    return () => document.fonts.removeEventListener('loadingdone', again)
+  }, [wrapped])
   const shown = useMemo(() => {
     if (!piece || !boxes) return blocks
     if (!split) return piece.column === 0 ? blocks : []
@@ -87,6 +171,25 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
     if (!el || !inner) return undefined
     const measure = (): void => {
       const cs = getComputedStyle(el)
+      if (piece && boxes && wrapped) {
+        // pagine con livelli da evitare: le misura l'impaginazione una pagina alla volta
+        if (!split) return
+        const missing = !empty && piece.last ? split.more : 0
+        setOver(missing > 0)
+        setMore(missing)
+        const at = new Map<string, number>()
+        let slot = 0
+        blocks.forEach((blk, i) => {
+          while (slot + 1 < split.starts.length && split.starts[slot + 1] <= i) slot++
+          if (blk.kind !== 'heading') return
+          const text = plainText(blk.text).trim()
+          const shift = piece.rows?.[slot] ?? slot
+          if (text && !at.has(text)) at.set(text, shift)
+        })
+        setFlowHeadings(`${piece.field}:${piece.start}`, at)
+        setFlowSplits(`${piece.field}:${piece.start}`, split.starts)
+        return
+      }
       if (piece && boxes) {
         // spazi diversi da una pagina all'altra: le copie nascoste, una per larghezza, dicono
         // dove comincia e finisce ogni blocco; i blocchi passano interi alla pagina dopo
@@ -168,7 +271,7 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
     ro.observe(el)
     el.querySelectorAll(':scope > .doc-flow-measure').forEach((c) => ro.observe(c))
     return () => ro.disconnect()
-  }, [empty, l.h, l.w, piece, boxes, widths, blocks])
+  }, [empty, l.h, l.w, piece, boxes, widths, blocks, wrapped, split])
 
   const s = DOC_UNIT
   const deep = depth >= MAX_DOC_LAYER_DEPTH
@@ -221,7 +324,8 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
                       ? `translateX(calc(${-piece.column} * (100% + ${FLOW_GAP}mm)))`
                       : undefined
                   }
-                : undefined
+                : // il margine del primo blocco resta dentro: i livelli da evitare partono dall'alto
+                  { display: 'flow-root' }
             }
           >
             {empty || deep ? (
@@ -230,6 +334,7 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
               ) : null
             ) : (
               <DocLayerDepthContext.Provider value={depth + 1}>
+                <FloatsView floats={ownFloats} />
                 <PageIndexContext.Provider value={pageIndex}>
                   <DocumentBlocks
                     blocks={shown}
@@ -242,7 +347,29 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
               </DocLayerDepthContext.Provider>
             )}
           </div>
-          {boxes && !empty && !deep
+          {wrapped && !seqDone && seqBox && !empty && !deep ? (
+            // la pagina del filo che si sta misurando, con i suoi livelli da evitare
+            <div
+              ref={seqRef}
+              className="doc-flow-measure"
+              aria-hidden="true"
+              style={{ width: `${seqBox.w}mm` }}
+            >
+              <DocLayerDepthContext.Provider value={depth + 1}>
+                <FloatsView floats={seqFloats} />
+                <PageIndexContext.Provider value={pageIndex}>
+                  <DocumentBlocks
+                    blocks={blocks.slice(cur[seqPage])}
+                    ctx={ctx}
+                    templates={cards?.templates ?? []}
+                    settings={settings}
+                    width={seqBox.w}
+                  />
+                </PageIndexContext.Provider>
+              </DocLayerDepthContext.Provider>
+            </div>
+          ) : null}
+          {boxes && !wrapped && !empty && !deep
             ? widths.map((w) => (
                 // copie nascoste del testo intero, una per larghezza delle pagine del filo
                 <div
@@ -269,6 +396,33 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
       </foreignObject>
       {!deep && l.pageIndex?.flows?.map((f) => <FlowMeasure key={f.chain} layer={f.layer} />)}
     </g>
+  )
+}
+
+/** I float che tengono libero lo spazio dei livelli sopra il testo */
+function FloatsView({ floats }: { floats?: WrapFloats }): React.JSX.Element | null {
+  if (!floats || (!floats.left.length && !floats.right.length)) return null
+  return (
+    <>
+      {floatItems(floats).map((f, i) => (
+        <div
+          key={i}
+          className="doc-wrap-float"
+          aria-hidden="true"
+          style={{
+            float: f.side,
+            clear: f.side,
+            width: `${f.width}mm`,
+            height: `${f.height}mm`,
+            ...(f.polygon
+              ? {
+                  shapeOutside: `polygon(${f.polygon.map(([x, y]) => `${x}mm ${y}mm`).join(', ')})`
+                }
+              : {})
+          }}
+        />
+      ))}
+    </>
   )
 }
 

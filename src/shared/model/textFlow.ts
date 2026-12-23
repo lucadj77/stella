@@ -1,5 +1,6 @@
 import { walkLayers } from './normalize'
-import type { Template, TextLayer } from './template'
+import type { Layer, Template, TextLayer } from './template'
+import { wrapObstacles, type WrapObstacle } from './textWrap'
 
 // Testo che continua da una pagina all'altra nei documenti avanzati.
 //
@@ -123,6 +124,8 @@ export function flowsOf(
 export interface FlowBox {
   w: number
   h: number
+  /** I livelli sopra il testo che il testo evita in quella pagina */
+  wrap?: WrapObstacle[]
 }
 
 /** Il livello che continua il testo della colonna `field` in un template, se c'è */
@@ -154,16 +157,40 @@ export function flowSlots(
   const boxes: FlowBox[] = []
   const n = flowFollowers(sheet, field, start)
   for (let r = start; r <= start + n; r++) {
-    const l = flowLayer(templateOf(r), field)
+    const t = templateOf(r)
+    const l = flowLayer(t, field)
     if (!l) continue
     rows.push(r - start)
-    boxes.push(boxOf(l))
+    const wrap = pageObstacles(t, l, sheet, r)
+    boxes.push({ ...boxOf(l), ...(wrap.length ? { wrap } : {}) })
   }
   return { rows, boxes }
 }
 
+/**
+ * I livelli che il testo evita in una pagina del filo, dal template della pagina: le immagini
+ * prendono il nome dalla cella della riga, e senza immagine non tolgono spazio
+ */
+function pageObstacles(
+  t: Pick<Template, 'front'>,
+  text: TextLayer,
+  sheet: { headers: string[]; rows: string[][] },
+  row: number
+): WrapObstacle[] {
+  const top = t.front
+  if (!top.some((l) => l.textAround)) return []
+  const layers = top.map((l): Layer => {
+    if (l.type !== 'image' || !l.textAround) return l
+    const c = sheet.headers.indexOf(l.name)
+    const src = c >= 0 ? (sheet.rows[row]?.[c] ?? '').trim() || l.src : l.src
+    return { ...l, src, visible: l.visible && !!src.trim() }
+  })
+  return wrapObstacles(layers, layers[top.indexOf(text)] as TextLayer)
+}
+
 /** Gli spazi del testo sono tutti uguali: il testo si divide in colonne, anche a metà paragrafo */
 export function sameBoxes(boxes: FlowBox[]): boolean {
+  if (boxes.some((b) => b.wrap?.length)) return false
   return boxes.every((b) => Math.abs(b.w - boxes[0].w) < 0.01 && Math.abs(b.h - boxes[0].h) < 0.01)
 }
 

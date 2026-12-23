@@ -17,6 +17,7 @@ import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model
 import { smoothStops } from './smoothGradient'
 import { isRemoteImage, resolveAsset } from '../../../shared/model/assets'
 import DocTextLayer from './DocTextLayer'
+import { wrapObstacles, type WrapObstacle } from '../../../shared/model/textWrap'
 import {
   anchorPoint,
   hexagonPoints,
@@ -361,13 +362,27 @@ export function LayerList({ layers, uid }: { layers: Layer[]; uid: string }): Re
   return (
     <>
       {[...layers].reverse().map((l) => (
-        <LayerView key={l.id} layer={l} uid={uid} />
+        <LayerView
+          key={l.id}
+          layer={l}
+          uid={uid}
+          wrap={l.type === 'text' && l.blocks ? wrapObstacles(layers, l) : undefined}
+        />
       ))}
     </>
   )
 }
 
-function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.Element | null {
+function LayerView({
+  layer: l,
+  uid,
+  wrap
+}: {
+  layer: Layer
+  uid: string
+  /** I livelli sopra che il testo con le funzioni avanzate evita */
+  wrap?: WrapObstacle[]
+}): React.JSX.Element | null {
   if (!l.visible || l.type === 'value' || l.type === 'snap') return null
   const id = `${uid}-${l.id}`
   const { x: ax, y: ay } = anchorPoint(l)
@@ -391,7 +406,7 @@ function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.
         {l.type === 'image' && <ImageView layer={l} id={id} />}
         {l.type === 'text' &&
           (l.blocks ? (
-            <DocTextLayer layer={l} />
+            <DocTextLayer layer={l} wrap={wrap} />
           ) : l.curve ? (
             richCurve(l.text) ? (
               <CurvedMarkupView layer={l} id={id} />

@@ -1,6 +1,7 @@
 // Modello dei template: vedi docs/specifica.md, sezioni 1-5 e 8.1.
 // Unità: millimetri per posizioni e dimensioni, punti per il testo, gradi per la rotazione.
 
+import type { WrapObstacle } from './textWrap'
 import type { DieType } from './dice'
 import type { LoadedSet } from '../project'
 import type { ProjectMeta } from './system'
@@ -175,6 +176,13 @@ export interface LayerBase {
    * assente o null: nessuno
    */
   snap?: LayerSnap | null
+  /**
+   * Il testo con le funzioni avanzate che sta sotto gira intorno al livello: al suo riquadro o
+   * alla sua forma (la parte piena di un'immagine, un'ellisse). Assente: il testo ci passa sotto
+   */
+  textAround?: 'box' | 'shape'
+  /** Spazio fra il testo e il livello, in mm (di base 2) */
+  textAroundMargin?: number
 }
 
 /** Snap point di un livello, esportato in Tabletop Simulator */
@@ -260,7 +268,7 @@ export interface TextLayer extends LayerBase {
     /** Riga (dopo `start`) di ogni pagina che prende un pezzo del filo */
     rows?: number[]
     /** Spazio del testo di ogni pagina del filo, in mm, se cambia da una pagina all'altra */
-    boxes?: { w: number; h: number }[]
+    boxes?: { w: number; h: number; wrap?: WrapObstacle[] }[]
   }
   /**
    * Set e template per le carte del testo del documento: c'è solo nelle carte legate ai dati, che

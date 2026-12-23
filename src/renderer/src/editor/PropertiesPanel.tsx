@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { WRAP_MARGIN } from '../../../shared/model/textWrap'
 import { WriteLayerContext } from '../components/writing'
 import { WriteField } from '../components/WritingPanel'
 import CombineButtons from './CombineButtons'
@@ -1421,6 +1422,32 @@ function AppearanceProperties({
           onChange={(blend) => set({ blend })}
         />
       </P>
+      {/* il testo con le funzioni avanzate che sta sotto gira intorno al livello (model/textWrap.ts) */}
+      {!(l.type === 'text' && l.blocks) && (
+        <P id="textAround">
+          <SelectField<'' | 'box' | 'shape'>
+            label={t('prop.textAround')}
+            help={t('prop.textAroundHint')}
+            value={l.textAround ?? ''}
+            options={[
+              ['', t('prop.textAroundNone')],
+              ['box', t('prop.textAroundBox')],
+              ['shape', t('prop.textAroundShape')]
+            ]}
+            onChange={(v) => set({ textAround: v || undefined } as Partial<Layer>)}
+          />
+          {l.textAround && (
+            <NumberField
+              label={t('prop.textAroundMargin')}
+              value={l.textAroundMargin ?? WRAP_MARGIN}
+              step={0.5}
+              min={0}
+              unit="mm"
+              onChange={(textAroundMargin) => set({ textAroundMargin } as Partial<Layer>)}
+            />
+          )}
+        </P>
+      )}
       <P id="fade" adv>
         <FadeFields value={l.fade} hint={t('editor.fadeHint')} onChange={(fade) => set({ fade })} />
       </P>

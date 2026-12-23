@@ -1,0 +1,177 @@
+import type { Layer, TextLayer } from './template'
+
+// Testo che gira intorno a un livello sovrapposto (LayerBase.textAround), solo nei testi con le
+// funzioni avanzate (TextLayer.blocks): lì il testo è HTML, e il livello sopra diventa uno spazio
+// che le righe evitano, con un float CSS e il suo shape-outside.
+
+/** Come il testo evita il livello: il suo riquadro, o la sua forma (immagine trasparente, ellisse) */
+export type WrapMode = 'box' | 'shape'
+
+/** Margine di base fra il testo e il livello, in mm */
+export const WRAP_MARGIN = 2
+
+/** Passo con cui si descrive il contorno, in mm */
+export const WRAP_STEP = 0.5
+
+/** Un livello che il testo evita, nello spazio del testo (mm dall'angolo in alto a sinistra) */
+export interface WrapObstacle {
+  x: number
+  y: number
+  w: number
+  h: number
+  margin: number
+  /** Lato del testo da cui il livello toglie spazio: il testo passa dall'altro */
+  side: 'left' | 'right'
+  /** La forma da seguire, se non è il riquadro */
+  shape?: 'ellipse' | { image: Layer }
+}
+
+/** Spazio del testo di un livello: il riquadro senza i margini interni, in mm */
+export function textArea(t: TextLayer): { x: number; y: number; w: number; h: number } {
+  const [top, right, bottom, left] = t.paddingSides ?? [t.padding, t.padding, t.padding, t.padding]
+  return {
+    x: t.x + left,
+    y: t.y + top,
+    w: Math.max(1, t.w - left - right),
+    h: Math.max(1, t.h - top - bottom)
+  }
+}
+
+/**
+ * I livelli che il testo `text` deve evitare: quelli dello stesso elenco sopra di lui (prima
+ * nell'elenco), visibili, con «Il testo gira intorno» e che toccano lo spazio del testo.
+ */
+export function wrapObstacles(layers: Layer[], text: TextLayer): WrapObstacle[] {
+  const at = layers.indexOf(text)
+  if (at <= 0 || !text.blocks) return []
+  const area = textArea(text)
+  const out: WrapObstacle[] = []
+  for (const l of layers.slice(0, at)) {
+    if (!l.textAround || !l.visible || l.type === 'value' || l.type === 'snap') continue
+    // un'immagine vuota non si vede e non toglie spazio
+    if (l.type === 'image' && !l.component && !l.src.trim()) continue
+    const margin = l.textAroundMargin ?? WRAP_MARGIN
+    const x = l.x - area.x
+    const y = l.y - area.y
+    if (x - margin >= area.w || y - margin >= area.h) continue
+    if (x + l.w + margin <= 0 || y + l.h + margin <= 0) continue
+    const shape =
+      l.textAround === 'shape'
+        ? l.type === 'image'
+          ? { image: l }
+          : l.type === 'shape' && l.shape === 'ellipse'
+            ? ('ellipse' as const)
+            : undefined
+        : undefined
+    out.push({
+      x,
+      y,
+      w: l.w,
+      h: l.h,
+      margin,
+      side: x + l.w / 2 >= area.w / 2 ? 'right' : 'left',
+      ...(shape ? { shape } : {})
+    })
+  }
+  return out
+}
+
+/**
+ * Per una riga del contorno (da y0 a y1), quanto spazio toglie il livello dal suo lato: dal bordo
+ * destro dello spazio del testo per `right`, dal bordo sinistro per `left`. `extent` dà, per ogni
+ * riga della forma, dove comincia e finisce la parte piena (mm dal bordo sinistro del livello), o
+ * null se la riga è vuota; senza, il riquadro intero.
+ */
+export function obstacleDepths(
+  o: WrapObstacle,
+  width: number,
+  extent?: (y0: number, y1: number) => [number, number] | null
+): { y0: number; y1: number; depth: number }[] {
+  const out: { y0: number; y1: number; depth: number }[] = []
+  const shape =
+    extent ??
+    (o.shape === 'ellipse'
+      ? (y0: number, y1: number): [number, number] | null => {
+          // la riga più larga dell'ellisse fra y0 e y1
+          const ry = o.h / 2
+          const rx = o.w / 2
+          const mid = Math.min(Math.max(ry, y0), y1)
+          const t = (mid - ry) / ry
+          if (Math.abs(t) > 1) return null
+          const half = rx * Math.sqrt(1 - t * t)
+          return [rx - half, rx + half]
+        }
+      : undefined)
+  for (let y = -o.margin; y < o.h + o.margin; y += WRAP_STEP) {
+    const y0 = y
+    const y1 = Math.min(y + WRAP_STEP, o.h + o.margin)
+    // il margine vale anche sopra e sotto: la riga guarda la forma un margine più in là
+    const ext = shape
+      ? shape(Math.max(0, y0 - o.margin), Math.min(o.h, y1 + o.margin))
+      : ([0, o.w] as [number, number])
+    if (!ext) continue
+    const depth = o.side === 'right' ? width - (o.x + ext[0] - o.margin) : o.x + ext[1] + o.margin
+    if (depth <= 0) continue
+    out.push({ y0: o.y + y0, y1: o.y + y1, depth: Math.min(width, depth) })
+  }
+  return out
+}
+
+/** Un pezzo di spazio libero da un lato: comincia `spacer` mm sotto la fine del pezzo prima */
+export interface WrapPiece {
+  spacer: number
+  width: number
+  height: number
+  /** Contorno per shape-outside, in mm dentro il pezzo */
+  polygon: [number, number][]
+}
+
+/**
+ * I float che tengono libero lo spazio di un lato, dall'alto in basso: un float vuoto alto
+ * `spacer` e sotto quello del livello, largo quanto il punto più profondo, con il contorno della
+ * forma. Così riquadri e tabelle si stringono solo accanto al livello, non sopra.
+ */
+export function wrapPieces(
+  rows: { y0: number; y1: number; depth: number }[],
+  side: 'left' | 'right'
+): WrapPiece[] {
+  const valid = rows.filter((r) => r.y1 > 0 && r.depth > 0)
+  if (!valid.length) return []
+  const height = Math.max(...valid.map((r) => r.y1))
+  const steps = Math.ceil(height / WRAP_STEP)
+  const depth = new Array<number>(steps).fill(0)
+  for (const r of valid) {
+    const a = Math.max(0, Math.floor(Math.max(0, r.y0) / WRAP_STEP))
+    const b = Math.min(steps, Math.ceil(r.y1 / WRAP_STEP))
+    for (let i = a; i < b; i++) depth[i] = Math.max(depth[i], r.depth)
+  }
+  const pieces: WrapPiece[] = []
+  let end = 0
+  let i = 0
+  while (i < steps) {
+    if (!depth[i]) {
+      i++
+      continue
+    }
+    let j = i
+    while (j + 1 < steps && depth[j + 1] > 0) j++
+    const top = i * WRAP_STEP
+    const bottom = (j + 1) * WRAP_STEP
+    const width = Math.max(...depth.slice(i, j + 1))
+    const edge = (d: number): number => (side === 'right' ? width - d : d)
+    const base = side === 'right' ? width : 0
+    const polygon: [number, number][] = [[base, 0]]
+    let k = i
+    while (k <= j) {
+      let m = k
+      while (m + 1 <= j && depth[m + 1] === depth[k]) m++
+      polygon.push([edge(depth[k]), (k - i) * WRAP_STEP], [edge(depth[k]), (m + 1 - i) * WRAP_STEP])
+      k = m + 1
+    }
+    polygon.push([base, bottom - top])
+    pieces.push({ spacer: top - end, width, height: bottom - top, polygon })
+    end = bottom
+    i = j + 1
+  }
+  return pieces
+}

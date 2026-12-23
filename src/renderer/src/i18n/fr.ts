@@ -1190,6 +1190,13 @@ export const fr: Record<MessageKey, string> = {
   'prop.blocks': 'Fonctions avancées du texte',
   'prop.blocksHint':
     'Paragraphes, titres et listes, mais aussi encadrés, tableaux, images, composants, anatomies et mises en place, les uns sous les autres, comme dans un document simple. Ce qui ne tient pas dans le cadre est coupé.',
+  'prop.textAround': 'Le texte contourne',
+  'prop.textAroundNone': 'Non',
+  'prop.textAroundBox': 'Son cadre',
+  'prop.textAroundShape': 'Sa forme',
+  'prop.textAroundMargin': 'Espace autour du texte',
+  'prop.textAroundHint':
+    "Seulement pour les calques de texte en dessous avec les fonctions avancées du texte : leur texte laisse la place à ce calque, du côté le plus large. La forme suit la partie non transparente d'une image ou une ellipse ; les autres calques utilisent leur cadre.",
   'prop.flow': 'Continuer sur les pages suivantes',
   'prop.flowHint':
     'Ce qui ne tient pas dans le cadre se poursuit dans le même calque des pages suivantes, tant que leur cellule est vide. Le texte entier s’écrit sur la première page.',
