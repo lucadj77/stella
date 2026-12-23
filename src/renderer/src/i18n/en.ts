@@ -316,6 +316,11 @@ export const en = {
     'On: the tour is offered again on the start screen and starts the first time you open a project. Off: it is never offered. Help › Take the tour again starts it at any time.',
   'app.tour.on': 'On',
   'app.tour.off': 'Off',
+  'app.classicSidebar': 'Side panel',
+  'app.classicSidebarHint':
+    'The panel on the left with every item of the project (components, templates, styles, variables, documents, notes, tables), as it was before the new layout. Only on wide windows',
+  'app.classicSidebar.off': 'Hidden',
+  'app.classicSidebar.on': 'Shown',
   'usage.title': 'Stella counts how many people use it',
   'usage.message':
     'Once a day, when it starts, Stella sends an anonymous count with its version, your system (Mac, Windows or Linux) and the interface language. Nothing else: no names, no projects, nothing that identifies you. The count goes to GoatCounter, a statistics service without cookies that does not keep your network address. It tells the author how many people use Stella and which languages to translate it into. You can turn it off now, or later in ⚙.',

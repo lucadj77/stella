@@ -320,6 +320,11 @@ export const it: Record<MessageKey, string> = {
     'Attivo: il giro si ripropone nella schermata d’ingresso e parte la prima volta che apri un progetto. Spento: non si propone più. Aiuto › Rifai il giro guidato lo avvia quando vuoi.',
   'app.tour.on': 'Attivo',
   'app.tour.off': 'Spento',
+  'app.classicSidebar': 'Pannello laterale',
+  'app.classicSidebarHint':
+    "Il pannello a sinistra con tutte le voci del progetto (componenti, template, stili, variabili, documenti, note, tavoli), com'era prima della nuova disposizione. Solo con la finestra ampia",
+  'app.classicSidebar.off': 'Nascosto',
+  'app.classicSidebar.on': 'Visibile',
   'usage.title': 'Stella conta quante persone la usano',
   'usage.message':
     "Una volta al giorno, all'avvio, Stella invia un conteggio anonimo con la versione, il sistema (Mac, Windows o Linux) e la lingua dell'interfaccia. Nient'altro: niente nomi, niente progetti, nulla che ti identifichi. Il conteggio va a GoatCounter, un servizio di statistiche senza cookie che non conserva il tuo indirizzo di rete. Serve all'autore per sapere quante persone usano Stella e in quali lingue tradurla. Puoi spegnerlo ora o in seguito da ⚙.",

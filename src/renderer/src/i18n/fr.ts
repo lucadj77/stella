@@ -331,6 +331,11 @@ export const fr: Record<MessageKey, string> = {
     'Activée : la visite est proposée à nouveau sur l’écran d’accueil et démarre à la première ouverture d’un projet. Désactivée : elle n’est plus proposée. Aide › Refaire la visite guidée la lance à tout moment.',
   'app.tour.on': 'Activée',
   'app.tour.off': 'Désactivée',
+  'app.classicSidebar': 'Panneau latéral',
+  'app.classicSidebarHint':
+    'Le panneau de gauche avec tous les éléments du projet (composants, modèles, styles, variables, documents, notes, tables), comme avant la nouvelle disposition. Seulement avec une fenêtre large',
+  'app.classicSidebar.off': 'Masqué',
+  'app.classicSidebar.on': 'Visible',
   'usage.title': "Stella compte combien de personnes l'utilisent",
   'usage.message':
     "Une fois par jour, au démarrage, Stella envoie un comptage anonyme avec sa version, votre système (Mac, Windows ou Linux) et la langue de l'interface. Rien d'autre : pas de noms, pas de projets, rien qui vous identifie. Le comptage va à GoatCounter, un service de statistiques sans cookies qui ne conserve pas votre adresse réseau. Il indique à l'auteur combien de personnes utilisent Stella et dans quelles langues la traduire. Vous pouvez le désactiver maintenant, ou plus tard dans ⚙.",

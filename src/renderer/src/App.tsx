@@ -259,12 +259,13 @@ import { setLengthUnit, useLengthUnit } from './units'
 import type { HistoryEntry, Place } from './history'
 import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
-import Sidebar from './shell/Sidebar'
+import Sidebar, { type SidebarProps } from './shell/Sidebar'
 import TopBar from './shell/TopBar'
 import { ComponentHeader } from './shell/ComponentHeader'
 import { installLongPress } from './shell/longPress'
 import { useWidthClass } from './shell/useWidthClass'
 import { VisibleSections } from './shell/areas'
+import Resizer from './components/Resizer'
 import {
   ComponentsHome,
   DocumentsHome,
@@ -825,8 +826,20 @@ function App(): React.JSX.Element {
     setError(msg('data.readOnly'))
     return true
   }
-  const [sidebarWidth] = usePanelWidth('sidebar.v2', 260)
+  const [sidebarWidth, setSidebarWidth] = usePanelWidth('sidebar.v2', 260)
   const [sidebarSide, toggleSidebarSide] = usePanelSide('sidebar', 'left')
+  /**
+   * Pannello laterale classico (Impostazioni): la barra con tutte le voci del progetto com'era
+   * prima del riordino, accanto all'interfaccia di adesso. Spento di serie; solo in larghezza ampia
+   */
+  const [classicSidebar, setClassicSidebar] = usePanelCompact('classicSidebar')
+  const showClassic = !!project && classicSidebar && widthNow === 'wide'
+  // ridotto a icone si ricorda a parte per l'editor del template, dove serve spazio per la tela
+  const [mainCompact, setMainCompact] = usePanelCompact('sidebar')
+  const [editorCompact, setEditorCompact] = usePanelCompact('sidebar.editor', true)
+  const inEditor = selected.kind === 'template'
+  const sidebarCompact = inEditor ? editorCompact : mainCompact
+  const setSidebarCompact = inEditor ? setEditorCompact : setMainCompact
   const [closedSections, setSectionClosed] = useClosedSections('sidebar')
   /** "Un gruppo alla volta": aprendo una sezione della barra laterale le altre si chiudono */
   const [oneSection, setOneSection] = usePanelCompact('sidebarOneSection')
@@ -3863,10 +3876,10 @@ function App(): React.JSX.Element {
   }
   // sezioni della barra laterale, per la versione ridotta a icone
   const sidebarSections: [string, React.ReactNode, string][] = [
-    ['sets', <SetsIcon key="sets" />, t('sidebar.components')],
-    ['templates', <TemplateIcon key="templates" />, t('sidebar.otherTemplates')],
+    ['sets', <SetsIcon key="sets" />, t('sidebar.sets')],
+    ['templates', <TemplateIcon key="templates" />, t('sidebar.templates')],
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
-    ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
+    ['variables', <VariablesIcon key="variables" />, t('manage.tab.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
     ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
     ['tables', <TablesIcon key="tables" />, t('sidebar.tables')],
@@ -4210,6 +4223,77 @@ function App(): React.JSX.Element {
     moveSet,
     setOrder: setListOrder
   }
+  // della vecchia barra laterale: le stesse letture e azioni per il pannello a scomparsa e per
+  // il pannello laterale classico
+  const renderSidebar = (
+    project: LoadedProject,
+    view: Pick<
+      SidebarProps,
+      'sidebarCompact' | 'setSidebarCompact' | 'sectionOpen' | 'sidebarSections'
+    >
+  ): React.JSX.Element => (
+    <Sidebar
+      lengthUnit={lengthUnit}
+      selected={selected}
+      activeComponent={componentSet ? project.sets.indexOf(componentSet) : null}
+      setSelected={setSelected}
+      viewingPlaytest={viewingPlaytest}
+      setViewingPlaytest={setViewingPlaytest}
+      openNote={openNote}
+      setOpenNote={setOpenNote}
+      openTable={openTable}
+      dirty={dirty}
+      setCreating={setCreating}
+      setEditingStyle={setEditingStyle}
+      setEditingVariable={setEditingVariable}
+      variableTab={variableTab}
+      setVariableTab={setVariableTab}
+      setCreatingSet={setCreatingSet}
+      contextMenu={contextMenu}
+      setVariantsFor={setVariantsFor}
+      dirtySheets={dirtySheets}
+      sidebarWidth={sidebarWidth}
+      sidebarSide={sidebarSide}
+      toggleSidebarSide={toggleSidebarSide}
+      oneSection={oneSection}
+      setOneSection={setOneSection}
+      sidebarPreview={sidebarPreview}
+      sortSetsAlpha={sortSetsAlpha}
+      setListOrder={setListOrder}
+      flushNote={flushNote}
+      newNote={newNote}
+      newTable={newTable}
+      tableMenu={tableMenu}
+      playtestMenu={playtestMenu}
+      openDocument={openDocument}
+      newDocument={newDocument}
+      documentMenu={documentMenu}
+      styleList={styleList}
+      builtinStyles={builtinStyles}
+      builtinStylesOpen={builtinStylesOpen}
+      setBuiltinStylesOpen={setBuiltinStylesOpen}
+      variables={variables}
+      allVariables={allVariables}
+      variableList={variableList}
+      templateList={templateList}
+      dragSets={dragSets}
+      dragTemplates={dragTemplates}
+      dragStyles={dragStyles}
+      dragVariables={dragVariables}
+      groupedItems={groupedItems}
+      sortButton={sortButton}
+      setSection={setSection}
+      toggleSection={toggleSection}
+      setMenu={setMenu}
+      templateMenu={templateMenu}
+      project={project}
+      sidebarCompact={view.sidebarCompact}
+      setSidebarCompact={view.setSidebarCompact}
+      sectionOpen={view.sectionOpen}
+      sidebarSections={view.sidebarSections}
+    />
+  )
+
   // della vecchia barra laterale restano stili e variabili, nel pannello a scomparsa
   const sidebar = project && stylesOpen && (
     <div className="styles-drawer" role="dialog" aria-label={t('styles.drawer')}>
@@ -4238,68 +4322,28 @@ function App(): React.JSX.Element {
         ))}
       </div>
       <VisibleSections.Provider value={[stylesTab]}>
-        <Sidebar
-          lengthUnit={lengthUnit}
-          project={project}
-          selected={selected}
-          activeComponent={componentSet ? project.sets.indexOf(componentSet) : null}
-          setSelected={setSelected}
-          viewingPlaytest={viewingPlaytest}
-          setViewingPlaytest={setViewingPlaytest}
-          openNote={openNote}
-          setOpenNote={setOpenNote}
-          openTable={openTable}
-          dirty={dirty}
-          setCreating={setCreating}
-          setEditingStyle={setEditingStyle}
-          setEditingVariable={setEditingVariable}
-          variableTab={variableTab}
-          setVariableTab={setVariableTab}
-          setCreatingSet={setCreatingSet}
-          contextMenu={contextMenu}
-          setVariantsFor={setVariantsFor}
-          dirtySheets={dirtySheets}
-          sidebarWidth={sidebarWidth}
-          sidebarSide={sidebarSide}
-          toggleSidebarSide={toggleSidebarSide}
-          sidebarCompact={false}
-          setSidebarCompact={() => {}}
-          oneSection={oneSection}
-          setOneSection={setOneSection}
-          sidebarPreview={sidebarPreview}
-          sortSetsAlpha={sortSetsAlpha}
-          setListOrder={setListOrder}
-          flushNote={flushNote}
-          newNote={newNote}
-          newTable={newTable}
-          tableMenu={tableMenu}
-          playtestMenu={playtestMenu}
-          openDocument={openDocument}
-          newDocument={newDocument}
-          documentMenu={documentMenu}
-          styleList={styleList}
-          builtinStyles={builtinStyles}
-          builtinStylesOpen={builtinStylesOpen}
-          setBuiltinStylesOpen={setBuiltinStylesOpen}
-          variables={variables}
-          allVariables={allVariables}
-          variableList={variableList}
-          templateList={templateList}
-          dragSets={dragSets}
-          dragTemplates={dragTemplates}
-          dragStyles={dragStyles}
-          dragVariables={dragVariables}
-          groupedItems={groupedItems}
-          sortButton={sortButton}
-          sectionOpen={(id) => id === stylesTab || sectionOpen(id)}
-          setSection={setSection}
-          toggleSection={toggleSection}
-          sidebarSections={sidebarSections.filter(([id]) => id === stylesTab)}
-          setMenu={setMenu}
-          templateMenu={templateMenu}
-        />
+        {renderSidebar(project, {
+          sidebarCompact: false,
+          setSidebarCompact: () => {},
+          sectionOpen: (id) => id === stylesTab || sectionOpen(id),
+          sidebarSections: sidebarSections.filter(([id]) => id === stylesTab)
+        })}
       </VisibleSections.Provider>
     </div>
+  )
+  // il pannello laterale classico: tutte le sezioni, ridotto a icone, largo a piacere, a destra
+  // o a sinistra, come prima del riordino
+  const classicPanel =
+    project &&
+    showClassic &&
+    renderSidebar(project, { sidebarCompact, setSidebarCompact, sectionOpen, sidebarSections })
+  const classicResizer = showClassic && !sidebarCompact && (
+    <Resizer
+      width={sidebarWidth}
+      onChange={setSidebarWidth}
+      edge={sidebarSide === 'left' ? 'left' : 'right'}
+      max={400}
+    />
   )
   const projectMenu: MenuEntry[] = [
     { heading: t('projectMenu.project') },
@@ -4807,6 +4851,18 @@ function App(): React.JSX.Element {
               <option value="on">{t('app.tour.on')}</option>
               <option value="off">{t('app.tour.off')}</option>
             </select>
+            <label className="muted" htmlFor="ui-classic" title={t('app.classicSidebarHint')}>
+              {t('app.classicSidebar')}
+            </label>
+            <select
+              id="ui-classic"
+              value={classicSidebar ? 'on' : 'off'}
+              title={t('app.classicSidebarHint')}
+              onChange={(e) => setClassicSidebar(e.target.value === 'on')}
+            >
+              <option value="off">{t('app.classicSidebar.off')}</option>
+              <option value="on">{t('app.classicSidebar.on')}</option>
+            </select>
             <label className="muted" htmlFor="ui-language">
               {t('app.language')}
             </label>
@@ -4980,7 +5036,7 @@ function App(): React.JSX.Element {
                                 }
                               />
                             )}
-                            {project && stylesOpen && (
+                            {project && (stylesOpen || (showClassic && !sidebarCompact)) && (
                               <SidebarPreview
                                 hover={sidebarPreview.hover}
                                 project={project}
@@ -5084,6 +5140,8 @@ function App(): React.JSX.Element {
 
                             {project ? (
                               <main className="workspace">
+                                {sidebarSide === 'left' && classicPanel}
+                                {sidebarSide === 'left' && classicResizer}
                                 {sidebar}
                                 <ErrorBoundary key={`${area}:${screenKey(selected, openDocument)}`}>
                                   {area === 'project' ? (
@@ -5395,6 +5453,8 @@ function App(): React.JSX.Element {
                                     onClose={closeNote}
                                   />
                                 )}
+                                {sidebarSide === 'right' && classicResizer}
+                                {sidebarSide === 'right' && classicPanel}
                               </main>
                             ) : (
                               <StartScreen
