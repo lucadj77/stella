@@ -5924,10 +5924,6 @@ export const en = {
   'table.net.waitCloudflareSlow':
     "Cloudflare hasn't activated any of the links yet: it's on their side, sometimes it takes a quarter of an hour. Still waiting for up to 30 minutes: the link shows up here as soon as it works.",
   'table.net.stopWaiting': 'Stop waiting',
-  'table.net.fallbackNote':
-    "Cloudflare didn't activate the link in time: this one comes from localhost.run, a similar free service. Its address changes after a few hours: Stella then shows the new one, to send again to the other players.",
-  'table.net.urlChanged':
-    "localhost.run changed the public link's address: send the new one below to the other players.",
   'table.net.unpublished':
     "After 30 minutes Cloudflare still hasn't activated the links: whoever opens them wouldn't find the game. It's a Cloudflare problem, not the game's. Try again later, or choose “On my Wi-Fi network” if you play on the same network.",
   'table.net.tunnelClosed':

@@ -64,7 +64,7 @@ import { countUsage, setUsage, usageStatus } from './usage'
 import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
-import { hasCloudflared, openPublicTunnel, openSshTunnel, type Tunnel } from './table/tunnel'
+import { hasCloudflared, openPublicTunnel, type Tunnel } from './table/tunnel'
 import { networkInterfaces } from 'os'
 import type {
   NetAsk,
@@ -854,18 +854,11 @@ function registerIpc(): void {
         tunnel = null
         sendNet({ type: 'tunnel', closed: true })
       }
-      const onUrl = (url: string): void => sendNet({ type: 'tunnel', url })
-      // per provare la riserva anche quando Cloudflare funziona: STELLA_TUNNEL=localhost.run
-      opened =
-        process.env.STELLA_TUNNEL === 'localhost.run'
-          ? await openSshTunnel(port, own, onExit, onUrl)
-          : await openPublicTunnel(port, own, {
-              cancelled: () => run !== tunnelRun,
-              onStatus: (attempt, slow) => sendNet({ type: 'tunnel', attempt, slow }),
-              fallback: (exit, url) => openSshTunnel(port, own, exit, url),
-              onUrl,
-              onExit
-            })
+      opened = await openPublicTunnel(port, own, {
+        cancelled: () => run !== tunnelRun,
+        onStatus: (attempt, slow) => sendNet({ type: 'tunnel', attempt, slow }),
+        onExit
+      })
       if (run !== tunnelRun) {
         opened.close()
         throw new Error('not hosting')

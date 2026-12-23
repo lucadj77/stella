@@ -7100,10 +7100,6 @@ export default function TableView({
       if (e.closed) {
         setHosting((h) => h && { ...h, tunnel: null })
         setNetError(t('table.net.tunnelClosed'))
-      } else if (e.url) {
-        const url = e.url
-        setHosting((h) => h && { ...h, tunnel: url })
-        setNetError(t('table.net.urlChanged'))
       } else if (e.attempt) {
         setTunnelAttempt(e.attempt)
         if (e.slow) setTunnelSlow(true)
@@ -8142,9 +8138,6 @@ export default function TableView({
                         {t('table.net.stopWaiting')}
                       </button>
                     </p>
-                  )}
-                  {netWhere === 'internet' && hosting.tunnel?.endsWith('.lhr.life') && (
-                    <p className="muted">{t('table.net.fallbackNote')}</p>
                   )}
                   {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}
                   <h4>{t('table.net.seats')}</h4>

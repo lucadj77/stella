@@ -5997,10 +5997,6 @@ export const it: Record<MessageKey, string> = {
   'table.net.waitCloudflareSlow':
     "Cloudflare non ha ancora attivato nessuno dei link: è un problema loro, a volte ci vuole un quarto d'ora. Continuo ad aspettare fino a 30 minuti: il link compare qui appena si attiva.",
   'table.net.stopWaiting': 'Smetti di aspettare',
-  'table.net.fallbackNote':
-    'Cloudflare non ha attivato il link in tempo: questo viene da localhost.run, un servizio gratuito simile. Il suo indirizzo cambia dopo qualche ora: in quel caso Stella mostra quello nuovo, da rimandare agli altri giocatori.',
-  'table.net.urlChanged':
-    "localhost.run ha cambiato l'indirizzo del link pubblico: manda agli altri giocatori quello nuovo qui sotto.",
   'table.net.unpublished':
     'Dopo 30 minuti Cloudflare non ha ancora attivato i link: chi li apre non troverebbe la partita. È un problema di Cloudflare, non della partita. Riprova più tardi, oppure scegli «Sulla mia rete Wi-Fi» se giocate nella stessa rete.',
   'table.net.tunnelClosed':

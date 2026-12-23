@@ -239,15 +239,6 @@ export interface PublicTunnelOptions {
   onExit?: () => void
   /** true = non serve più (partita chiusa): si chiude tutto */
   cancelled?: () => boolean
-  /**
-   * Il tunnel di riserva (localhost.run) da aprire se Cloudflare tarda; onUrl = il servizio ha
-   * cambiato indirizzo
-   */
-  fallback?: (onExit: () => void, onUrl: (url: string) => void) => Promise<Tunnel>
-  /** Dopo quanto tempo senza link di Cloudflare si prova la riserva */
-  fallbackAfterMs?: number
-  /** Il link già dato ha cambiato indirizzo (riserva) */
-  onUrl?: (url: string) => void
   check?: (url: string) => Promise<Published>
   open?: (onExit: () => void) => Promise<Tunnel>
   sleep?: (ms: number) => Promise<void>
@@ -270,8 +261,6 @@ export async function openPublicTunnel(
   const waitMs = opts.waitMs ?? 90000
   const everyMs = opts.everyMs ?? 5000
   const maxMs = opts.maxMs ?? 30 * 60000
-  const fallbackAfterMs = opts.fallbackAfterMs ?? 120000
-  let fallbackTried = !opts.fallback
   const check = opts.check ?? ((url: string) => dnsPublished(url))
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
   const open = opts.open ?? ((onExit: () => void) => openTunnel(port, ownDir, 45000, onExit))
@@ -318,32 +307,6 @@ export async function openPublicTunnel(
         if (winner.dead) throw new Error('cloudflared-exit')
         return winner.tunnel
       }
-      if (!fallbackTried && total >= fallbackAfterMs) {
-        fallbackTried = true
-        const entry = { tunnel: null as unknown as Tunnel, dead: false, unknown: 0 }
-        try {
-          entry.tunnel = await opts.fallback!(
-            () => {
-              entry.dead = true
-              if (entry === winner) opts.onExit?.()
-            },
-            (url) => {
-              if (entry === winner) opts.onUrl?.(url)
-            }
-          )
-          if (opts.cancelled?.()) {
-            entry.tunnel.close()
-            throw new Error('cloudflared-cancelled')
-          }
-          live.push(entry)
-          winner = entry
-          closeOthers()
-          return entry.tunnel
-        } catch (e) {
-          if ((e as Error)?.message === 'cloudflared-cancelled') throw e
-          // la riserva non va (ssh mancante o bloccato): si continua ad aspettare Cloudflare
-        }
-      }
       if (total >= maxMs || (tries >= attempts && live.every((l) => l.dead)))
         throw new Error('cloudflared-unpublished')
       if (waited >= waitMs || live.every((l) => l.dead)) {
@@ -363,113 +326,4 @@ export async function openPublicTunnel(
     closeOthers()
     throw e
   }
-}
-
-/** L'indirizzo che dà localhost.run ai tunnel gratuiti (es. a7d56e622f432e.app.lhr.life) */
-export const SSH_TUNNEL_URL = /\b((?:[a-z0-9-]+\.)+lhr\.life)\b/i
-
-/** Dove sta ssh (c'è già su macOS, Windows 10 e successivi, Linux) */
-async function findSsh(): Promise<string | null> {
-  const names = process.platform === 'win32' ? ['ssh.exe'] : ['ssh']
-  const dirs = [
-    ...(process.env.PATH ?? '').split(delimiter).filter(Boolean),
-    ...(process.platform === 'win32'
-      ? [join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'OpenSSH')]
-      : ['/usr/bin', '/usr/local/bin'])
-  ]
-  for (const d of dirs)
-    for (const n of names) {
-      const file = join(d, n)
-      try {
-        await access(file)
-        return file
-      } catch {
-        // non qui
-      }
-    }
-  return null
-}
-
-/**
- * Il tunnel di riserva: localhost.run, via ssh, senza account e senza installare niente.
- * L'indirizzo gratuito cambia dopo qualche ora: onUrl dà quello nuovo. La chiave del server si
- * ricorda in un file di Stella, non in quello di ssh di chi usa il computer.
- */
-export async function openSshTunnel(
-  port: number,
-  ownDir: string,
-  onExit?: () => void,
-  onUrl?: (url: string) => void,
-  timeoutMs = 30000
-): Promise<Tunnel> {
-  const bin = await findSsh()
-  if (!bin) throw new Error('ssh-missing')
-  await mkdir(ownDir, { recursive: true })
-  const child: ChildProcess = spawn(
-    bin,
-    [
-      '-T',
-      '-o',
-      'StrictHostKeyChecking=accept-new',
-      '-o',
-      `UserKnownHostsFile=${join(ownDir, 'known_hosts')}`,
-      '-o',
-      'ServerAliveInterval=30',
-      '-o',
-      'ExitOnForwardFailure=yes',
-      '-o',
-      'BatchMode=yes',
-      '-R',
-      `80:localhost:${port}`,
-      'nokey@localhost.run'
-    ],
-    // detached: senza terminale ssh non può fermarsi a chiedere una password
-    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, detached: process.platform !== 'win32' }
-  )
-  /** Le ultime righe di ssh, per dire cosa non va se non arriva l'indirizzo */
-  let said = ''
-  return new Promise((ok, fail) => {
-    let done = false
-    let closing = false
-    let opened = false
-    let url = ''
-    const finish = (err: Error | null): void => {
-      if (done) return
-      done = true
-      clearTimeout(timer)
-      if (err) {
-        child.kill()
-        fail(err)
-      } else {
-        opened = true
-        ok({
-          get url() {
-            return url
-          },
-          close: () => {
-            closing = true
-            child.kill()
-          }
-        })
-      }
-    }
-    const tail = (): string => said.trim().split('\n').slice(-4).join(' | ')
-    const timer = setTimeout(() => finish(new Error(`ssh-timeout ${tail()}`)), timeoutMs)
-    const read = (chunk: Buffer): void => {
-      const text = chunk.toString('utf8')
-      said = (said + text).slice(-2000)
-      const m = SSH_TUNNEL_URL.exec(text)
-      if (!m || `https://${m[1].toLowerCase()}` === url) return
-      url = `https://${m[1].toLowerCase()}`
-      if (done) onUrl?.(url)
-      else finish(null)
-    }
-    child.stdout?.on('data', read)
-    child.stderr?.on('data', read)
-    child.on('error', (e) => finish(e))
-    child.on('exit', (code) => {
-      if (opened && !closing) onExit?.()
-      finish(new Error(`ssh-exit ${code} ${tail()}`))
-    })
-  })
 }

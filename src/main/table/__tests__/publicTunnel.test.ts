@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  SSH_TUNNEL_URL,
-  dnsPublished,
-  openPublicTunnel,
-  type Published,
-  type Tunnel
-} from '../tunnel'
+import { dnsPublished, openPublicTunnel, type Published, type Tunnel } from '../tunnel'
 
 /** Un finto cloudflared: ogni link apre un tunnel; answers dice cosa risponde il DNS */
 interface Fake {
@@ -131,60 +125,5 @@ describe('link pubblico', () => {
       throw new Error('offline')
     }) as unknown as typeof fetch
     expect(await dnsPublished(url, broken)).toBe('unknown')
-  })
-})
-
-describe('riserva localhost.run', () => {
-  it('se Cloudflare tarda usa la riserva e chiude i link di Cloudflare', async () => {
-    const f = fake({})
-    const t = await openPublicTunnel(1, '', {
-      ...f,
-      everyMs: 1,
-      waitMs: 100,
-      fallbackAfterMs: 3,
-      fallback: async () => ({ url: 'https://abc.lhr.life', close: () => undefined })
-    })
-    expect(t.url).toBe('https://abc.lhr.life')
-    expect(f.closed).toEqual(f.opened)
-  })
-
-  it('se la riserva non va continua ad aspettare Cloudflare', async () => {
-    const f = fake({ 'https://t1.trycloudflare.com': [...Array(6).fill('no'), 'yes'] })
-    const t = await openPublicTunnel(1, '', {
-      ...f,
-      everyMs: 1,
-      waitMs: 100,
-      fallbackAfterMs: 2,
-      fallback: async () => {
-        throw new Error('ssh-missing')
-      }
-    })
-    expect(t.url).toBe('https://t1.trycloudflare.com')
-  })
-
-  it('passa il nuovo indirizzo della riserva', async () => {
-    const f = fake({})
-    let change: (url: string) => void = () => undefined
-    const seen: string[] = []
-    await openPublicTunnel(1, '', {
-      ...f,
-      everyMs: 1,
-      fallbackAfterMs: 1,
-      onUrl: (u) => seen.push(u),
-      fallback: async (_exit, onUrl) => {
-        change = onUrl
-        return { url: 'https://a.lhr.life', close: () => undefined }
-      }
-    })
-    change('https://b.lhr.life')
-    expect(seen).toEqual(['https://b.lhr.life'])
-  })
-
-  it('riconosce l’indirizzo di localhost.run', () => {
-    const line =
-      'a7d56e622f432e.app.lhr.life tunneled with tls termination, https://a7d56e622f432e.app.lhr.life'
-    expect(SSH_TUNNEL_URL.exec(line)?.[1]).toBe('a7d56e622f432e.app.lhr.life')
-    expect(SSH_TUNNEL_URL.exec('abc123.lhr.life is being slowed')?.[1]).toBe('abc123.lhr.life')
-    expect(SSH_TUNNEL_URL.exec('see https://admin.localhost.run/')).toBeNull()
   })
 })
