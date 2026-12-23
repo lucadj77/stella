@@ -156,3 +156,43 @@ describe('documento avanzato', () => {
     expect(box.settings.align).toBe('left')
   })
 })
+
+describe('varianti pronte del documento avanzato', () => {
+  const full = pageDocument(
+    {
+      page: 'Pagina',
+      cover: 'Copertina',
+      side: 'Laterale',
+      picture: 'Figura',
+      back: 'Retro',
+      sheet: 'Regole'
+    },
+    210,
+    297,
+    texts
+  )
+  const resolved = resolveTemplates(full.templates).templates
+  const layer = (tpl: string, name: string): TextLayer =>
+    resolved.find((t) => t.name === tpl)!.front.find((l) => l.name === name) as TextLayer
+  it('crea pagina, copertina e le tre varianti', () => {
+    expect(full.templates.map((t) => t.name)).toEqual([
+      'Pagina',
+      'Copertina',
+      'Laterale',
+      'Figura',
+      'Retro'
+    ])
+  })
+  it('il testo della pagina continua nelle pagine dopo', () => {
+    expect(layer('Pagina', 'text').flow).toBe(true)
+    expect(layer('Laterale', 'text').flow).toBe(true)
+    expect(layer('Retro', 'text').flow).toBe(false)
+  })
+  it('nella variante laterale testo e immagine stanno affiancati', () => {
+    const text = layer('Laterale', 'text')
+    const image = resolved
+      .find((t) => t.name === 'Laterale')!
+      .front.find((l) => l.name === 'image')!
+    expect(text.x + text.w).toBeLessThan(image.x)
+  })
+})

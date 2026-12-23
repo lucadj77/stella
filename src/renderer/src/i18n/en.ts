@@ -2372,6 +2372,9 @@ export const en = {
   'documents.advancedName': 'Document name',
   'documents.pageTemplate': '{name} page',
   'documents.coverTemplate': '{name} cover',
+  'documents.sideTemplate': '{name} text and picture',
+  'documents.pictureTemplate': '{name} picture',
+  'documents.backTemplate': '{name} back',
   'documents.sample.subtitle': 'Rules of the game',
   'documents.sample.heading': 'Overview',
   'documents.sample.text':

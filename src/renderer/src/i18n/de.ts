@@ -2450,6 +2450,9 @@ export const de: Record<MessageKey, string> = {
   'documents.advancedName': 'Name des Dokuments',
   'documents.pageTemplate': '{name} Seite',
   'documents.coverTemplate': '{name} Titelseite',
+  'documents.sideTemplate': '{name} Text und Bild',
+  'documents.pictureTemplate': '{name} Illustration',
+  'documents.backTemplate': '{name} Rückseite',
   'documents.sample.subtitle': 'Spielregeln',
   'documents.sample.heading': 'Überblick',
   'documents.sample.text':
