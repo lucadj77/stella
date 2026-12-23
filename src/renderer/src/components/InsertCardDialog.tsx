@@ -569,8 +569,8 @@ export default function InsertCardDialog({
   )
   const options = (
     <>
-      <div className="dialog-row">
-        <label>
+      <div className="dialog-row card-side-row">
+        <label className="card-side-field">
           {t('documents.side')}
           {anatomy ? (
             <Segmented<Side | 'both'>
@@ -701,6 +701,21 @@ export default function InsertCardDialog({
                     labelField.current = el
                   }}
                   onChange={(v) => setLabels(new Map(labels).set(key, v))}
+                />
+                {/* il lato dell'etichetta: di base quello più vicino alla sua parte */}
+                <Segmented<'auto' | 'left' | 'right'>
+                  value={sides.get(key) ?? 'auto'}
+                  options={[
+                    ['left', '←', t('documents.anatomySideLeft')],
+                    ['auto', t('documents.anatomySideAuto'), t('documents.anatomySideAutoHint')],
+                    ['right', '→', t('documents.anatomySideRight')]
+                  ]}
+                  onChange={(v) => {
+                    const next = new Map(sides)
+                    if (v === 'auto') next.delete(key)
+                    else next.set(key, v)
+                    setSides(next)
+                  }}
                 />
               </span>
             )

@@ -764,6 +764,7 @@ export const de: Record<MessageKey, string> = {
   'editor.zoomOut': 'Verkleinern',
   'editor.showBleed': 'Anschnitt',
   'editor.showSafe': 'Sicherheitsbereich',
+  'editor.showOutlines': 'Umrisse',
   'editor.zoomHint': 'Zoomen mit ⌘/Ctrl + Mausrad oder durch Pinch-Geste auf dem Trackpad',
   'editor.zoomFit': 'Einpassen',
   'tip.openProject': 'Einen Ordner mit einem Stella-Projekt öffnen',
@@ -792,6 +793,8 @@ export const de: Record<MessageKey, string> = {
     'Die Snap-Punkte von Tabletop Simulator anzeigen; hier ausgeblendet werden sie trotzdem exportiert. Das Auge im Ebenenpanel schaltet einen Snap-Punkt aus',
   'editor.showSnaps': 'Snap',
   'tip.showSafe': 'Den Sicherheitsbereich anzeigen: Text und wichtige Elemente gehören hinein',
+  'tip.showOutlines':
+    'Zeigt den Rahmen jeder Ebene gestrichelt: der Platz eines Textes ist auch leer sichtbar. Nur im Editor, nie auf der Komponente',
   'tip.showGrid': 'Das Raster anzeigen; sein Abstand wird im Feld daneben festgelegt',
   'tip.zoomFit': 'Die Komponente ans Fenster anpassen',
   'tip.group': 'Die ausgewählten Ebenen gruppieren (⌘G)',
@@ -1177,7 +1180,7 @@ export const de: Record<MessageKey, string> = {
   'prop.curveHint':
     'Text auf einem Bogen, so breit wie das Feld: 100 = Halbkreis nach oben gebogen, −100 nach unten gebogen, 0 = gerade. Bei Krümmung bleibt der Text in einer Zeile, und Icons und Stile im Text werden ignoriert.',
   'prop.balance': 'Zeilen ausgleichen',
-  'prop.blocks': 'Dokumenttext',
+  'prop.blocks': 'Erweiterte Textfunktionen',
   'prop.blocksHint':
     'Absätze, Überschriften und Listen, dazu Kästen, Tabellen, Bilder, Komponenten, Kartenanatomien und Tischaufbauten, untereinander wie in einem einfachen Dokument. Was nicht in den Rahmen passt, wird abgeschnitten.',
   'imageFit.tile': 'Kacheln',
@@ -2641,6 +2644,10 @@ export const de: Record<MessageKey, string> = {
   'documents.anatomy.bigHint':
     'Ziehe einen Punkt, um zu verschieben, wo seine Linie endet (Doppelklick setzt ihn zurück). Ziehe eine Beschriftung nach oben oder unten, um ihre Höhe zu wählen. Doppelklicke auf eine Beschriftung, um ihren Text zu ändern: Enter bestätigt, Esc bricht ab.',
   'documents.anatomyLabel': 'Beschriftung',
+  'documents.anatomySideLeft': 'Beschriftung links von der Komponente',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Beschriftung auf der Seite, die ihrem Teil am nächsten ist',
+  'documents.anatomySideRight': 'Beschriftung rechts von der Komponente',
   'documents.saveAnatomy': 'Speichern',
   'documents.setup': 'Tischaufbau',
   'documents.setupButtonHint':

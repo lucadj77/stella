@@ -766,6 +766,7 @@ export const fr: Record<MessageKey, string> = {
   'editor.zoomOut': 'Zoom arrière',
   'editor.showBleed': 'Fond perdu',
   'editor.showSafe': 'Zone de sécurité',
+  'editor.showOutlines': 'Contours',
   'editor.zoomHint': 'Zoomez avec ⌘/Ctrl + molette ou en pinçant le trackpad',
   'editor.zoomFit': 'Ajuster',
   'tip.openProject': 'Ouvrir un dossier qui contient un projet Stella',
@@ -793,6 +794,8 @@ export const fr: Record<MessageKey, string> = {
   'editor.showSnaps': 'Accroche',
   'tip.showSafe':
     "Afficher la zone de sécurité : gardez le texte et les éléments importants à l'intérieur",
+  'tip.showOutlines':
+    "Affiche le cadre de chaque calque, en pointillés : on voit la place d'un texte même vide. Seulement dans l'éditeur, jamais sur le composant",
   'tip.showGrid': 'Afficher la grille ; son espacement se règle dans le champ à côté',
   'tip.zoomFit': 'Ajuster le composant à la fenêtre',
   'tip.group': 'Grouper les calques sélectionnés (⌘G)',
@@ -1175,7 +1178,7 @@ export const fr: Record<MessageKey, string> = {
   'prop.curveHint':
     "Texte sur un arc aussi large que la boîte : 100 = demi-cercle vers le haut, −100 vers le bas, 0 = droit. Quand il est courbé, le texte reste sur une seule ligne et les icônes et styles à l'intérieur du texte sont ignorés.",
   'prop.balance': 'Équilibrer les lignes',
-  'prop.blocks': 'Texte de document',
+  'prop.blocks': 'Fonctions avancées du texte',
   'prop.blocksHint':
     'Paragraphes, titres et listes, mais aussi encadrés, tableaux, images, composants, anatomies et mises en place, les uns sous les autres, comme dans un document simple. Ce qui ne tient pas dans le cadre est coupé.',
   'imageFit.tile': 'Mosaïque',
@@ -2631,6 +2634,10 @@ export const fr: Record<MessageKey, string> = {
   'documents.anatomy.bigHint':
     'Faites glisser un point pour déplacer l’extrémité de son trait (un double-clic le remet en place). Faites glisser une étiquette vers le haut ou le bas pour choisir sa hauteur. Double-cliquez sur une étiquette pour changer son texte : Enter confirme, Esc annule.',
   'documents.anatomyLabel': 'Étiquette',
+  'documents.anatomySideLeft': 'Étiquette à gauche du composant',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Étiquette du côté le plus proche de sa partie',
+  'documents.anatomySideRight': 'Étiquette à droite du composant',
   'documents.saveAnatomy': 'Enregistrer',
   'documents.setup': 'Installation de la table',
   'documents.setupButtonHint':

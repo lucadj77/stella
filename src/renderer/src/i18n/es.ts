@@ -749,6 +749,7 @@ export const es: Record<MessageKey, string> = {
   'editor.zoomOut': 'Alejar',
   'editor.showBleed': 'Sangrado',
   'editor.showSafe': 'Zona segura',
+  'editor.showOutlines': 'Contornos',
   'editor.zoomHint': 'Zoom con ⌘/Ctrl + rueda del ratón o pellizcando el trackpad',
   'editor.zoomFit': 'Ajustar',
   'tip.openProject': 'Abre una carpeta que contenga un proyecto de Stella',
@@ -776,6 +777,8 @@ export const es: Record<MessageKey, string> = {
   'editor.showSnaps': 'Anclaje',
   'tip.showSafe':
     'Muestra la zona segura: mantén el texto y los elementos importantes dentro de ella',
+  'tip.showOutlines':
+    'Muestra el recuadro de cada capa, discontinuo: se ve el espacio de un texto aunque esté vacío. Solo en el editor, nunca en el componente',
   'tip.showGrid': 'Muestra la cuadrícula; su separación se fija en el campo de al lado',
   'tip.zoomFit': 'Ajusta el componente a la ventana',
   'tip.group': 'Agrupa las capas seleccionadas (⌘G)',
@@ -1155,7 +1158,7 @@ export const es: Record<MessageKey, string> = {
   'prop.curveHint':
     'Texto sobre un arco tan ancho como el recuadro: 100 = semicírculo hacia arriba, −100 hacia abajo, 0 = recto. Con curva, el texto se queda en una sola línea y se ignoran los iconos y estilos dentro del texto.',
   'prop.balance': 'Equilibrar líneas',
-  'prop.blocks': 'Texto de documento',
+  'prop.blocks': 'Funciones avanzadas del texto',
   'prop.blocksHint':
     'Párrafos, títulos y listas, y también recuadros, tablas, imágenes, componentes, anatomías y esquemas de la mesa, uno debajo de otro, como en un documento simple. Lo que no cabe en el recuadro se corta.',
   'imageFit.tile': 'Mosaico',
@@ -2603,6 +2606,10 @@ export const es: Record<MessageKey, string> = {
   'documents.anatomy.bigHint':
     'Arrastra un punto para mover dónde termina su línea (doble clic lo devuelve a su sitio). Arrastra una etiqueta hacia arriba o abajo para elegir su altura. Haz doble clic en una etiqueta para cambiar su texto: Enter confirma, Esc cancela.',
   'documents.anatomyLabel': 'Etiqueta',
+  'documents.anatomySideLeft': 'Etiqueta a la izquierda del componente',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Etiqueta del lado más cercano a su parte',
+  'documents.anatomySideRight': 'Etiqueta a la derecha del componente',
   'documents.saveAnatomy': 'Guardar',
   'documents.setup': 'Preparación de la mesa',
   'documents.setupButtonHint':

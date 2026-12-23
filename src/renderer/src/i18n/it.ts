@@ -751,6 +751,7 @@ export const it: Record<MessageKey, string> = {
   'editor.zoomOut': 'Riduci',
   'editor.showBleed': 'Abbondanza',
   'editor.showSafe': 'Area sicura',
+  'editor.showOutlines': 'Contorni',
   'editor.zoomHint': 'Zoom con ⌘/Ctrl + rotella del mouse o pizzicando il trackpad',
   'editor.zoomFit': 'Adatta',
   'tip.openProject': 'Apri una cartella che contiene un progetto Stella',
@@ -776,6 +777,8 @@ export const it: Record<MessageKey, string> = {
     "Mostra gli snap point di Tabletop Simulator; nascosti qui si esportano comunque. L'occhio nel pannello livelli invece spegne lo snap point",
   'editor.showSnaps': 'Snap',
   'tip.showSafe': "Mostra l'area sicura: tieni dentro testi ed elementi importanti",
+  'tip.showOutlines':
+    "Mostra il riquadro di ogni livello, tratteggiato: si vede lo spazio di un testo anche quando è vuoto. Solo nell'editor, mai sul componente",
   'tip.showGrid': 'Mostra la griglia; il passo si imposta nel campo accanto',
   'tip.zoomFit': 'Adatta il componente alla finestra',
   'tip.group': 'Raggruppa i livelli selezionati (⌘G)',
@@ -1153,7 +1156,7 @@ export const it: Record<MessageKey, string> = {
   'prop.curveHint':
     'Testo su un arco largo come il riquadro: 100 = mezzo cerchio a ponte, −100 a coppa, 0 = dritto. Curvo, il testo sta su una riga e le icone e gli stili dentro il testo non valgono.',
   'prop.balance': 'Righe bilanciate',
-  'prop.blocks': 'Testo del documento',
+  'prop.blocks': 'Funzioni avanzate del testo',
   'prop.blocksHint':
     "Paragrafi, titoli ed elenchi, e anche riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo, uno sotto l'altro, come in un documento semplice. Quello che non entra nel riquadro viene tagliato.",
   'imageFit.tile': 'Ripeti',
@@ -2593,6 +2596,10 @@ export const it: Record<MessageKey, string> = {
   'documents.anatomy.bigHint':
     "Trascina un punto per spostare dove arriva la sua linea (un doppio clic lo rimette a posto). Trascina un'etichetta in su o in giù per sceglierne l'altezza. Fai doppio clic su un'etichetta per cambiarne il testo: Invio conferma, Esc annulla.",
   'documents.anatomyLabel': 'Etichetta',
+  'documents.anatomySideLeft': 'Etichetta a sinistra del componente',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Etichetta dal lato più vicino alla sua parte',
+  'documents.anatomySideRight': 'Etichetta a destra del componente',
   'documents.saveAnatomy': 'Salva',
   'documents.setup': 'Schema tavolo',
   'documents.setupButtonHint':

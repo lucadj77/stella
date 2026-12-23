@@ -912,6 +912,13 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                 )
               })
             )}
+            {/* Contorni: il riquadro di ogni livello visibile, anche dentro i gruppi; solo qui */}
+            {guides.outlines &&
+              layerFrames(layers).map(({ chain, layer: l }) => (
+                <Framed key={`box${l.id}`} chain={chain} layer={l}>
+                  <Outline b={l} className="layer-box-outline" />
+                </Framed>
+              ))}
             {/* i livelli che escono dalla carta hanno un contorno: si ritrovano anche se chiari */}
             {layers
               .filter((l) => isDrawn(l) && l.visible && !inside(worldBounds(l, []), bleedBox))
@@ -1107,6 +1114,14 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
             >
               {t('editor.showSafe')}
             </button>
+            <button
+              className={guides.outlines ? 'active' : ''}
+              aria-pressed={guides.outlines}
+              onClick={() => setGuide('outlines', !guides.outlines)}
+              title={t('tip.showOutlines')}
+            >
+              {t('editor.showOutlines')}
+            </button>
             {walkLayers(layers).some((l) => l.snap) && (
               <button
                 className={guides.ttsSnaps ? 'active' : ''}
@@ -1229,6 +1244,8 @@ interface Guides {
   snapObjects: boolean
   /** Mirini degli snap point di Tabletop Simulator: nasconderli non li toglie dall'esportazione */
   ttsSnaps: boolean
+  /** Il riquadro di ogni livello, tratteggiato: si vede lo spazio anche di un testo vuoto */
+  outlines: boolean
 }
 
 const GUIDES_KEY = 'editorGuides'
@@ -1245,7 +1262,19 @@ const DEFAULT_GUIDES: Guides = {
   gridRows: 4,
   snapGrid: false,
   snapObjects: true,
-  ttsSnaps: true
+  ttsSnaps: true,
+  outlines: false
+}
+
+/** I livelli disegnati e visibili, anche dentro i gruppi, con i gruppi che li contengono */
+function layerFrames(layers: Layer[], chain: Layer[] = []): { chain: Layer[]; layer: Layer }[] {
+  return layers.flatMap((l) =>
+    !l.visible || !isDrawn(l)
+      ? []
+      : l.type === 'group'
+        ? layerFrames(l.children, [...chain, l])
+        : [{ chain, layer: l }]
+  )
 }
 
 function loadGuides(): Guides {

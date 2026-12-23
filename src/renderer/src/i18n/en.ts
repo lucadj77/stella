@@ -741,6 +741,7 @@ export const en = {
   'editor.zoomOut': 'Zoom out',
   'editor.showBleed': 'Bleed',
   'editor.showSafe': 'Safe area',
+  'editor.showOutlines': 'Outlines',
   'editor.zoomHint': 'Zoom with ⌘/Ctrl + mouse wheel or by pinching the trackpad',
   'editor.zoomFit': 'Fit',
   'tip.openProject': 'Open a folder that contains a Stella project',
@@ -765,6 +766,8 @@ export const en = {
     'Show the Tabletop Simulator snap points; hidden here they are still exported. The eye in the layers panel turns a snap point off',
   'editor.showSnaps': 'Snap',
   'tip.showSafe': 'Show the safe area: keep text and important elements inside it',
+  'tip.showOutlines':
+    'Show the box of every layer, dashed: you see the space of a text even when it is empty. Only in the editor, never on the component',
   'tip.showGrid': 'Show the grid; its spacing is set in the field next to it',
   'tip.zoomFit': 'Fit the component to the window',
   'tip.group': 'Group the selected layers (⌘G)',
@@ -1138,7 +1141,7 @@ export const en = {
   'prop.curveHint':
     'Text on an arc as wide as the box: 100 = half circle bending up, −100 bending down, 0 = straight. When curved, the text stays on one line and icons and styles inside the text are ignored.',
   'prop.balance': 'Balance lines',
-  'prop.blocks': 'Document text',
+  'prop.blocks': 'Advanced text features',
   'prop.blocksHint':
     'Paragraphs, headings and lists, and also boxes, tables, images, components, card anatomies and table setups, one below the other, as in a simple document. What does not fit in the box is cut.',
   'imageFit.tile': 'Tile',
@@ -2551,6 +2554,10 @@ export const en = {
   'documents.anatomy.bigHint':
     'Drag a point to move where its line ends (double-click puts it back). Drag a label up or down to choose its height. Double-click a label to change its text: Enter confirms, Esc cancels.',
   'documents.anatomyLabel': 'Label',
+  'documents.anatomySideLeft': 'Label on the left of the component',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Label on the side nearest to its part',
+  'documents.anatomySideRight': 'Label on the right of the component',
   'documents.saveAnatomy': 'Save',
   'documents.setup': 'Table setup',
   'documents.setupButtonHint':

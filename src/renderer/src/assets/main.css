@@ -723,6 +723,16 @@ textarea.invalid {
   overflow: visible;
 }
 
+/* Contorni: il riquadro di ogni livello, grigio e tratteggiato, sotto la selezione */
+.layer-box-outline {
+  fill: none;
+  stroke: #9a9a9a;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
 .outside-outline {
   fill: none;
   stroke: #8a8a8a;
@@ -18320,8 +18330,39 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   stroke-width: 0.5;
   stroke-dasharray: 1.5 1;
 }
+/* l'etichetta e, accanto, il suo lato (sinistra, automatico, destra) */
 .anatomy-label-field {
-  display: contents;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.anatomy-label-field > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.anatomy-label-field > .segmented {
+  flex-shrink: 0;
+}
+
+.anatomy-label-field > .segmented button {
+  padding-inline: 7px;
+}
+
+/* Lato, Larghezza e Trova: i pulsanti del lato restano su una riga e i campi vanno a capo */
+.dialog-row.card-side-row {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.dialog-row.card-side-row > .card-side-field {
+  flex: 0 0 auto;
+}
+
+.card-side-row .segmented button {
+  white-space: nowrap;
 }
 
 /* ----- pannello di destra chiuso e mano a lato ----- */
