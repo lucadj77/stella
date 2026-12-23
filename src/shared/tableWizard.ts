@@ -72,6 +72,16 @@ export type WizardRecipe =
   | { kind: 'refill'; deck: string }
   /** Alla fine: non si va avanti finché non si è messa una carta nella propria area */
   | { kind: 'mustPlay' }
+  /** All'inizio della fase: N carte a ogni giocatore */
+  | { kind: 'dealAll'; count: number; deck: string }
+  /** All'inizio: si tirano i dadi di quel set */
+  | { kind: 'roll'; die: string }
+  /** All'inizio: le carte della griglia del set si scoprono */
+  | { kind: 'reveal'; deck: string }
+  /** Messo un pezzo nell'area comune o nella propria, si va avanti (passo dopo o fine turno) */
+  | { kind: 'advance'; where: 'common' | 'area' }
+  /** Appena il contatore arriva al valore, la partita finisce (una volta sola, nella prima sezione) */
+  | { kind: 'endAt'; counter: string; value: number }
 
 export interface WizardStep {
   name: string
@@ -85,6 +95,10 @@ export interface WizardPhase {
   steps: WizardStep[]
   /** Le ricette quando la fase non ha passi */
   recipes: WizardRecipe[]
+  /** Quante volte la fase fa il giro dei giocatori (di base 1) */
+  laps?: number
+  /** Un ordine proprio della fase */
+  order?: 'reverse' | 'clockwise' | 'counterclockwise'
 }
 
 /** Turni, fasi, passi e fine della partita */
@@ -109,10 +123,19 @@ export interface WizardScore {
   set?: string
 }
 
+/** Un contatore: punti, soldi, risorse */
+export interface WizardCounter {
+  name: string
+  value: number
+  /** Uno solo nell'area comune, o uno per giocatore */
+  area: 'common' | 'player'
+}
+
 export interface WizardAnswers {
   players: { min: number; max: number }
   comps: WizardComp[]
   pieces: WizardPieces[]
+  counters?: WizardCounter[]
   /** Senza: il tavolo non ha turni */
   flow?: WizardFlow
   scores?: WizardScore[]
@@ -135,6 +158,13 @@ export interface WizardTexts {
   refill?(set: string): string
   mustPlay?: string
   mustPlayMessage?: string
+  dealAll?(count: number, set: string): string
+  roll?(set: string): string
+  reveal?(set: string): string
+  advance?(moment: string): string
+  endAt?(counter: string, value: number): string
+  /** Il nome di una fase senza nome */
+  phase?(n: number): string
 }
 
 /** Il turno di base: una fase senza nome, a turno, senza passi */
@@ -162,6 +192,17 @@ export function wizardDecks(a: WizardAnswers, sets: WizardSet[]): string[] {
     })
     .map((c) => c.set)
 }
+
+/** I set di dadi in gioco */
+export function wizardDice(a: WizardAnswers, sets: WizardSet[]): string[] {
+  return a.comps
+    .filter((c) => c.use && sets.find((x) => x.name === c.set)?.kind === 'die')
+    .map((c) => c.set)
+}
+
+/** I contatori con un nome */
+export const wizardCounters = (a: WizardAnswers): string[] =>
+  (a.counters ?? []).map((c) => c.name.trim()).filter(Boolean)
 
 /** I mazzi con una griglia da riempire */
 export function wizardGrids(a: WizardAnswers, sets: WizardSet[]): string[] {
@@ -267,6 +308,8 @@ export function wizardTable(
   const hands: string[] = []
   const deckNames = new Map<string, string>()
   const gridNames = new Map<string, string>()
+  const diceNames = new Map<string, string[]>()
+  const counterNames = new Map<string, string>()
   const comps = a.comps.filter((c) => c.use)
   const setOf = (name: string): WizardSet | undefined => sets.find((s) => s.name === name)
   // i tabelloni per primi, con il nome che le griglie usano per posarcisi sopra
@@ -301,12 +344,17 @@ export function wizardTable(
     const ref = refSet(s.name)
     const id = wizardId(s.name)
     if (s.kind === 'die') {
-      for (let k = 1; k <= Math.max(1, s.dice); k++)
+      const names: string[] = []
+      for (let k = 1; k <= Math.max(1, s.dice); k++) {
+        const name = unique(k > 1 ? `${id}-${k}` : id)
+        names.push(name)
         area[c.area].push({
           w: PIECE,
           h: PIECE,
-          lines: (x, y) => [`die ${ref}/${k} ${mm(x)},${mm(y)}`]
+          lines: (x, y) => [`die ${ref}/${k} ${mm(x)},${mm(y)} name=${name}`]
         })
+      }
+      diceNames.set(s.name, names)
       continue
     }
     const form = s.kind === 'card' ? 'deck' : (c.form ?? 'supply')
@@ -416,6 +464,19 @@ export function wizardTable(
       ]
     })
   }
+  for (const c of a.counters ?? []) {
+    const label = c.name.trim()
+    if (!label) continue
+    const name = unique(wizardId(label))
+    counterNames.set(label, name)
+    area[c.area].push({
+      w: 40,
+      h: 24,
+      lines: (x, y) => [
+        `counter ${mm(x)},${mm(y)} value=${Math.round(c.value) || 0} name=${name}${quoted(label)}`
+      ]
+    })
+  }
   const body = (k: 'common' | 'player', width: number): string[] => {
     // i tabelloni sopra, il resto sotto di loro
     const top = pack(before[k], width)
@@ -429,7 +490,9 @@ export function wizardTable(
   const player = body('player', 400)
   // chi pesca durante la partita ha bisogno di una mano
   const draws = a.flow?.phases.some((p) =>
-    [...p.recipes, ...p.steps.flatMap((st) => st.recipes)].some((r) => r.kind === 'draw')
+    [...p.recipes, ...p.steps.flatMap((st) => st.recipes)].some(
+      (r) => r.kind === 'draw' || r.kind === 'dealAll'
+    )
   )
   if (hands.length || draws)
     player.push(`hand${quoted(texts.hand)} others=back ${hands.join(' ')}`.trimEnd())
@@ -437,7 +500,15 @@ export function wizardTable(
   if (player.length) out.push('', `area player${quoted(texts.player)} size=160x90`, ...player)
   if (a.flow) out.splice(1, 0, ...flowLines(a.flow, texts))
   out.push(...automations)
-  if (a.flow) out.push(...recipeLines(a.flow, texts, deckNames, gridNames))
+  if (a.flow)
+    out.push(
+      ...recipeLines(a.flow, texts, {
+        decks: deckNames,
+        grids: gridNames,
+        dice: diceNames,
+        counters: counterNames
+      })
+    )
   const scores = (a.scores ?? []).filter((r) => r.label.trim())
   if (scores.length) out.push('', ...scores.map(scoreLine))
   return out.join('\n') + '\n'
@@ -456,27 +527,45 @@ function flowLines(f: WizardFlow, texts: WizardTexts): string[] {
     turns,
     `round${quoted(texts.round ?? 'Round')}${f.rounds > 0 ? ` max=${f.rounds}` : ''}`
   ]
-  const named = f.phases.length > 1 || !!f.phases[0]?.name.trim()
-  for (const p of f.phases) {
+  const named = phasesNamed(f)
+  f.phases.forEach((p, i) => {
     if (named)
-      out.push(`phase${quoted(p.name.trim() || '?')}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}`)
+      out.push(
+        `phase${quoted(phaseName(p, i, texts))}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}${
+          p.mode !== 'auto' && (p.laps ?? 1) > 1 ? ` laps=${p.laps}` : ''
+        }${p.mode === 'turn' && p.order ? ` order=${p.order}` : ''}`
+      )
     if (p.mode !== 'auto')
       for (const st of p.steps) if (st.name.trim()) out.push(`step${quoted(st.name.trim())}`)
-  }
+  })
   return ['', ...out]
 }
+
+/** Le fasi si scrivono con il loro nome: più di una, con un nome, con giri o un ordine propri */
+export const phasesNamed = (f: WizardFlow): boolean =>
+  f.phases.length > 1 ||
+  !!f.phases[0]?.name.trim() ||
+  (f.phases[0]?.laps ?? 1) > 1 ||
+  !!f.phases[0]?.order
+
+const phaseName = (p: WizardPhase, i: number, texts: WizardTexts): string =>
+  p.name.trim() || texts.phase?.(i + 1) || `Phase ${i + 1}`
 
 /** Le automazioni delle ricette, una per ricetta */
 function recipeLines(
   f: WizardFlow,
   texts: WizardTexts,
-  decks: Map<string, string>,
-  grids: Map<string, string>
+  names: {
+    decks: Map<string, string>
+    grids: Map<string, string>
+    dice: Map<string, string[]>
+    counters: Map<string, string>
+  }
 ): string[] {
   const out: string[] = []
-  const named = f.phases.length > 1 || !!f.phases[0]?.name.trim()
-  for (const p of f.phases) {
-    const phase = p.name.trim()
+  const named = phasesNamed(f)
+  f.phases.forEach((p, pi) => {
+    const phase = named ? phaseName(p, pi, texts) : ''
     const steps = p.mode === 'auto' ? [] : p.steps.filter((st) => st.name.trim())
     // dove si agganciano: al passo, al turno della fase, o alla fase intera
     const moments = steps.length
@@ -484,51 +573,92 @@ function recipeLines(
           start: 'step.start',
           end: 'step.end',
           name: st.name.trim(),
+          step: st.name.trim(),
           list: st.recipes
         }))
       : [
           {
             start: p.mode === 'turn' ? 'turn.start' : 'phase.start',
             end: p.mode === 'turn' ? 'turn.end' : 'phase.end',
-            name: named ? phase : '',
+            name: phase,
+            step: '',
             list: p.recipes
           }
         ]
     for (const m of moments) {
       const when = (moment: string): string => `  on ${moment}${m.name ? quoted(m.name) : ''}`
+      const add = (title: string, ...lines: string[]): void => {
+        out.push('', `automation${quoted(title)}`, ...lines)
+      }
       for (const r of m.list) {
         if (r.kind === 'draw') {
-          const deck = decks.get(r.deck)
+          const deck = names.decks.get(r.deck)
           if (!deck || r.count < 1) continue
-          out.push(
-            '',
-            `automation${quoted(texts.draw?.(r.count, r.deck) ?? `Draw ${r.count}`)}`,
+          add(
+            texts.draw?.(r.count, r.deck) ?? `Draw ${r.count}`,
             when(m.start),
             `  deal ${r.count} from=@${deck}${quoted(texts.hand)}${p.mode === 'simultaneous' ? ' each' : ''}`
           )
+        } else if (r.kind === 'dealAll') {
+          const deck = names.decks.get(r.deck)
+          if (!deck || r.count < 1) continue
+          // una volta all'inizio della fase (del round, se il turno non ha fasi)
+          add(
+            texts.dealAll?.(r.count, r.deck) ?? `Deal ${r.count}`,
+            phase ? `  on phase.start${quoted(phase)}` : '  on round.start',
+            `  deal ${r.count} from=@${deck}${quoted(texts.hand)} each`
+          )
         } else if (r.kind === 'refill') {
-          const deck = decks.get(r.deck)
+          const deck = names.decks.get(r.deck)
           // il nome della griglia e la faccia con cui la riempie fill
-          const [grid, face] = grids.get(r.deck)?.split(' ') ?? []
+          const [grid, face] = names.grids.get(r.deck)?.split(' ') ?? []
           if (!deck || !grid) continue
-          out.push(
-            '',
-            `automation${quoted(texts.refill?.(r.deck) ?? `Refill ${grid}`)}`,
+          add(
+            texts.refill?.(r.deck) ?? `Refill ${grid}`,
             when(m.end),
             `  refill @${grid} from=@${deck}${face ? ` ${face}` : ''}`
           )
+        } else if (r.kind === 'reveal') {
+          const [grid] = names.grids.get(r.deck)?.split(' ') ?? []
+          if (!grid) continue
+          add(texts.reveal?.(r.deck) ?? `Reveal ${grid}`, when(m.start), `  flip @${grid} face=up`)
+        } else if (r.kind === 'roll') {
+          const dice = names.dice.get(r.die) ?? []
+          if (!dice.length) continue
+          add(
+            texts.roll?.(r.die) ?? `Roll ${r.die}`,
+            when(m.start),
+            ...dice.map((d) => `  roll @${d}`)
+          )
         } else if (r.kind === 'mustPlay' && p.mode === 'turn') {
-          out.push(
-            '',
-            `automation${quoted(texts.mustPlay ?? 'Play a card')}`,
+          add(
+            texts.mustPlay ?? 'Play a card',
             when(m.end),
             `  if placed @area${steps.length ? '' : ' since=turn'} < 1`,
             `  block${quoted(texts.mustPlayMessage ?? 'Play a card first')}`
           )
+        } else if (r.kind === 'advance' && p.mode === 'turn') {
+          // solo in quel passo, o in quella fase; con dei passi si va al passo dopo
+          const scope = m.step ? ` step${quoted(m.step)}` : phase ? ` phase${quoted(phase)}` : ''
+          add(
+            texts.advance?.(m.step || phase) ?? `Next ${m.step || phase}`.trim(),
+            `  on enter @${r.where}${scope}`,
+            m.step ? '  next step' : '  end turn'
+          )
+        } else if (r.kind === 'endAt') {
+          const counter = names.counters.get(r.counter)
+          if (!counter) continue
+          // appena il contatore (di un giocatore, o quello comune) arriva al valore
+          add(
+            texts.endAt?.(r.counter, r.value) ?? `${r.counter} ${r.value}`,
+            `  on counter @${counter}`,
+            `  if counter @${counter} >= ${r.value}`,
+            '  end game'
+          )
         }
       }
     }
-  }
+  })
   return out
 }
 

@@ -55,6 +55,8 @@ export interface LineForm {
    * message/log/block: il testo; if score: la riga
    */
   name?: string
+  /** on enter/leave/flip: `name` è una fase, non un passo */
+  within?: 'phase'
   /** if: `else if`, un ramo nuovo con questa condizione */
   orElse?: boolean
   /** if */
@@ -108,7 +110,8 @@ export function lineForm(line: string): LineForm | null {
     return {
       kind: 'on',
       trigger: a.on[0].kind,
-      name: a.on[0].name ?? a.on[0].step,
+      name: a.on[0].name ?? a.on[0].step ?? a.on[0].phase,
+      ...(a.on[0].phase ? { within: 'phase' as const } : {}),
       ...(a.on[0].ref ? { ref: a.on[0].ref } : {}),
       ...(a.on[0].filters ? { filters: filterText(a.on[0].filters) } : {})
     }
@@ -190,7 +193,7 @@ export function formLine(f: LineForm): string {
         // enter, leave, flip: i filtri dei pezzi e il passo in cui vale
         if (PIECE_TRIGGERS.includes(f.trigger)) {
           if (f.filters) parts.push(f.filters)
-          if (f.name) parts.push('step', q(f.name))
+          if (f.name) parts.push(f.within === 'phase' ? 'phase' : 'step', q(f.name))
         }
       } else if (f.name) parts.push(q(f.name))
       break

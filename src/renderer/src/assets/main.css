@@ -18704,3 +18704,26 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   align-items: center;
   gap: 8px;
 }
+.table-wiz-recipe > label:not(.table-wiz-check) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-flow-laps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+.table-flow-laps > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.table-flow-laps > label > :last-child {
+  min-width: 0;
+  max-width: 100%;
+}

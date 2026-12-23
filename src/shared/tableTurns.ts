@@ -9,6 +9,13 @@ export interface FlowPhase {
   mode: 'turn' | 'simultaneous' | 'auto'
   /** I passi del turno di un giocatore (solo per `turn`), nell'ordine */
   steps: string[]
+  /** Quante volte la fase fa il giro di tutti i giocatori (di base 1) */
+  laps?: number
+  /**
+   * L'ordine dei giocatori in questa fase, al posto di quello dei turni: reverse = dall'ultimo al
+   * primo, clockwise/counterclockwise = in quel senso a partire dal primo giocatore
+   */
+  order?: 'reverse' | 'clockwise' | 'counterclockwise'
 }
 
 /** La struttura dei turni, dallo schema */
@@ -45,6 +52,8 @@ export interface TurnState {
   phase: number
   /** Indice del passo, nel turno del giocatore attivo */
   step: number
+  /** Il giro della fase (da 0), con `laps=`; assente nelle partite salvate prima */
+  lap?: number
   /** Il posto che gioca (fase a turni); null nelle fasi simultanee */
   active: number | null
   /** Il posto che ha iniziato la partita */
@@ -91,6 +100,23 @@ export function seatOrder(f: TableFlow, players: number, first: number): number[
   )
 }
 
+/** I posti nell'ordine della fase: quello dei turni, o quello proprio della fase */
+export function phaseOrder(
+  f: TableFlow,
+  players: number,
+  first: number,
+  phase: FlowPhase | undefined
+): number[] {
+  const o = phase?.order
+  if (o === 'clockwise' || o === 'counterclockwise')
+    return seatOrder({ ...f, order: o }, players, first)
+  const base = seatOrder(f, players, first)
+  return o === 'reverse' ? base.reverse() : base
+}
+
+/** Quante volte gira la fase */
+export const phaseLaps = (p: FlowPhase | undefined): number => Math.max(1, p?.laps ?? 1)
+
 /** Il giocatore scelto, se è tra quelli che possono giocare; se no il primo in ordine */
 const pick = (order: number[], next: number | undefined): number | undefined =>
   next !== undefined && order.includes(next) ? next : order[0]
@@ -106,7 +132,7 @@ function enterPhase(
   const phases = flowPhases(f)
   if (phase >= phases.length) return enterRound(f, players, t, t.round + 1, chosen)
   const p = phases[phase]
-  const base = { ...t, phase, step: 0, played: [], done: [] }
+  const base = { ...t, phase, step: 0, lap: 0, played: [], done: [] }
   // una fase automatica non aspetta nessuno: le sue automazioni, poi la successiva
   if (p.mode === 'auto') return enterPhase(f, players, base, phase + 1, chosen)
   if (p.mode === 'simultaneous') {
@@ -115,7 +141,7 @@ function enterPhase(
     return { ...base, active: null }
   }
   const next = pick(
-    seatOrder(f, players, t.first).filter((s) => !t.passed.includes(s)),
+    phaseOrder(f, players, t.first, p).filter((s) => !t.passed.includes(s)),
     chosen
   )
   return next === undefined
@@ -138,7 +164,17 @@ function enterRound(
   }
   // solo fasi automatiche: si resta al primo round, senza girare per sempre
   if (flowPhases(f).every((p) => p.mode === 'auto'))
-    return { ...t, round, phase: 0, step: 0, active: null, passed: [], played: [], done: [] }
+    return {
+      ...t,
+      round,
+      phase: 0,
+      step: 0,
+      lap: 0,
+      active: null,
+      passed: [],
+      played: [],
+      done: []
+    }
   return enterPhase(f, players, { ...t, round, passed: [] }, 0, chosen)
 }
 
@@ -151,13 +187,23 @@ function nextTurn(f: TableFlow, players: number, t: TurnState, chosen?: number):
     if (chosen < players && !t.passed.includes(chosen))
       return { ...t, played, active: chosen, step: 0 }
   }
+  const phase = flowPhases(f)[t.phase]
+  const order = phaseOrder(f, players, t.first, phase)
   const next = pick(
-    seatOrder(f, players, t.first).filter((s) => !played.includes(s) && !t.passed.includes(s)),
+    order.filter((s) => !played.includes(s) && !t.passed.includes(s)),
     chosen
   )
-  return next === undefined
-    ? enterPhase(f, players, { ...t, played }, t.phase + 1, chosen)
-    : { ...t, played, active: next, step: 0 }
+  if (next !== undefined) return { ...t, played, active: next, step: 0 }
+  // un altro giro della stessa fase, se ne mancano e qualcuno può ancora giocare
+  const lap = t.lap ?? 0
+  if (lap + 1 < phaseLaps(phase)) {
+    const again = pick(
+      order.filter((s) => !t.passed.includes(s)),
+      chosen
+    )
+    if (again !== undefined) return { ...t, played: [], lap: lap + 1, active: again, step: 0 }
+  }
+  return enterPhase(f, players, { ...t, played }, t.phase + 1, chosen)
 }
 
 /**
@@ -183,7 +229,7 @@ export function nextChoices(
     if (a.op === 'step' && t.step + 1 < phase.steps.length) return []
     if (a.op === 'pass' && !f.pass) return []
     const passed = a.op === 'pass' ? [...t.passed, t.active] : t.passed
-    return seatOrder(f, players, t.first).filter((s) => !passed.includes(s))
+    return phaseOrder(f, players, t.first, phase).filter((s) => !passed.includes(s))
   }
   const r = applyTurn(f, players, t, a)
   if (!r || r === t || r.ended || r.active === null) return []
@@ -192,8 +238,8 @@ export function nextChoices(
   if (f.rotateFirst && r.round !== t.round) return []
   // un passo dentro lo stesso turno: nessuna scelta
   if (samePhase && r.active === t.active && a.op === 'step' && r.step > 0) return []
-  const can = seatOrder(f, players, r.first).filter(
-    (s) => !r.passed.includes(s) && (!samePhase || !r.played.includes(s))
+  const can = phaseOrder(f, players, r.first, flowPhases(f)[r.phase]).filter(
+    (s) => !r.passed.includes(s) && (!samePhase || r.lap !== t.lap || !r.played.includes(s))
   )
   return can.length > 1 ? can : []
 }
@@ -211,6 +257,7 @@ export function applyTurn(
       round: 1,
       phase: 0,
       step: 0,
+      lap: 0,
       active: null,
       first,
       played: [],
@@ -240,7 +287,11 @@ export function applyTurn(
       const waiting = seatOrder(f, players, t.first).filter(
         (s) => !done.includes(s) && !t.passed.includes(s)
       )
-      return waiting.length ? { ...t, done } : enterPhase(f, players, { ...t, done }, t.phase + 1)
+      if (waiting.length) return { ...t, done }
+      // un altro giro della fase simultanea: tutti di nuovo
+      const lap = t.lap ?? 0
+      if (lap + 1 < phaseLaps(phase)) return { ...t, done: [], lap: lap + 1 }
+      return enterPhase(f, players, { ...t, done }, t.phase + 1)
     }
     case 'set': {
       const phases = flowPhases(f)
@@ -258,11 +309,11 @@ export function applyTurn(
         // chi viene prima del giocatore scelto ha già giocato in questa fase
         played:
           mode === 'turn'
-            ? seatOrder(f, players, t.first).slice(
-                0,
-                Math.max(0, seatOrder(f, players, t.first).indexOf(a.active ?? t.first))
+            ? ((o) => o.slice(0, Math.max(0, o.indexOf(a.active ?? t.first))))(
+                phaseOrder(f, players, t.first, phases[p])
               )
             : [],
+        lap: p === t.phase ? t.lap : 0,
         done: [],
         ended: false
       }

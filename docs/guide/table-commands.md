@@ -212,6 +212,16 @@ step "Play"
 phase "Market" mode=simultaneous
 ```
 
+A phase can also go around the players more than once, with `laps=<n>`, and have its own order, with `order=reverse` (from the last player to the first), `clockwise` or `counterclockwise`. For example, a game where everyone places a pawn for three laps, takes one back for three laps the other way round, then plays cards all together:
+
+```table
+phase "Place" laps=3
+phase "Take back" laps=3 order=reverse
+phase "Market" mode=simultaneous
+```
+
+The turn bar shows the lap («Lap 2/3»), and each lap is a new turn for `on turn.start` and `on turn.end`.
+
 ### 6. The first automation
 
 An **automation** is a rule the table applies by itself. It has three parts:
@@ -552,7 +562,7 @@ Deck options:
 | --- | --- |
 | `turns [order=…] [first=…] [pass=yes] [rotatefirst=yes] [marker=@<name>]` | players take turns |
 | `round ["<name>"] [max=<n>]` | the name of the rounds; after `max` rounds the game ends |
-| `phase "<name>" [mode=turn\|simultaneous\|auto]` | a phase of the round |
+| `phase "<name>" [mode=turn\|simultaneous\|auto] [laps=<n>] [order=reverse\|clockwise\|counterclockwise]` | a phase of the round; `laps` = how many times it goes around the players, `order` = its own order (turn-based phases only) |
 | `step "<name>"` | a step of the turn (of the last turn-based phase, or of the whole turn) |
 
 `turns` options:
@@ -587,15 +597,15 @@ An automation with no `on` lines is started only by a button. The moves of an au
 | `on game.start` / `on game.end` | the game starts / ends |
 | `on round.start` / `on round.end` | a round starts / ends |
 | `on phase.start ["<phase>"]` / `on phase.end ["<phase>"]` | a phase (or that phase) starts / ends |
-| `on turn.start` / `on turn.end` | a player's turn starts / ends |
+| `on turn.start ["<phase>"]` / `on turn.end ["<phase>"]` | a player's turn (or one in that phase) starts / ends |
 | `on step.start ["<step>"]` / `on step.end ["<step>"]` | a step (or that step) starts / ends |
-| `on enter @<place>` | a piece enters a grid, a zone or a named piece |
+| `on enter @<place>` | a piece enters a grid, a zone or a named piece; `@common` and `@area` are the common areas and the player's ones |
 | `on leave @<place>` | a piece leaves it |
 | `on flip @<place>` | a card already there is turned over (once per card) |
 | `on counter @<name>` | that counter changes |
 | `on deck.empty @<deck>` | the last card of that deck is taken |
 
-`on enter`, `on leave` and `on flip` accept the piece filters (`set=`, `face=`, `<column>=<value>`) and `step "<step>"` to apply only in that step: `on flip @grid set=productions face=down step "Stage"`. In these automations `@this` is the card that entered, left or was flipped, and `{card.<field>}` one of its fields, also in place names: `@supply-{card.type}`.
+`on enter`, `on leave` and `on flip` accept the piece filters (`set=`, `face=`, `<column>=<value>`) and `step "<step>"` or `phase "<phase>"` to apply only in that step or phase: `on flip @grid set=productions face=down step "Stage"`, `on enter @common phase "Place"`. In these automations `@this` is the card that entered, left or was flipped, and `{card.<field>}` one of its fields, also in place names: `@supply-{card.type}`.
 
 ### Automations: conditions
 

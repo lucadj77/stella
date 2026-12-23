@@ -14,6 +14,9 @@ import {
   wizardDefaults,
   wizardFlowDefaults,
   wizardGrids,
+  wizardDice,
+  wizardCounters,
+  type WizardCounter,
   wizardTable,
   type WizardFlow,
   type WizardScore,
@@ -369,6 +372,7 @@ export default function TableWizard({
   const [players, setPlayers] = useState({ min: 2, max: 4 })
   const [comps, setComps] = useState<WizardComp[]>(() => all.map(wizardDefaults))
   const [pieces, setPieces] = useState<WizardPieces[]>([])
+  const [counters, setCounters] = useState<WizardCounter[]>([])
   const [flow, setFlow] = useState<WizardFlow | null>(() => wizardFlowDefaults())
   const [scores, setScores] = useState<WizardScore[]>([])
   /** -1 l'inizio, 0 la scelta dei componenti, poi uno per componente, i pezzi generici, la fine */
@@ -402,7 +406,7 @@ export default function TableWizard({
   const text = useMemo(
     () =>
       wizardTable(
-        { players, comps, pieces, ...(flow ? { flow } : {}), scores },
+        { players, comps, pieces, counters, ...(flow ? { flow } : {}), scores },
         all,
         {
           common: t('table.wiz.areaCommon'),
@@ -417,11 +421,18 @@ export default function TableWizard({
           draw: (n, s) => t('table.wiz.autoDraw', { n, name: s }),
           refill: (s) => t('table.wiz.autoRefill', { name: s }),
           mustPlay: t('table.wiz.autoMustPlay'),
-          mustPlayMessage: t('table.wiz.autoMustPlayMessage')
+          mustPlayMessage: t('table.wiz.autoMustPlayMessage'),
+          dealAll: (n, s) => t('table.wiz.autoDealAll', { n, name: s }),
+          roll: (s) => t('table.wiz.autoRoll', { name: s }),
+          reveal: (s) => t('table.wiz.autoReveal', { name: s }),
+          advance: (m) =>
+            m ? t('table.wiz.autoAdvanceIn', { name: m }) : t('table.wiz.autoAdvance'),
+          endAt: (c, v) => t('table.wiz.autoEndAt', { name: c, n: v }),
+          phase: (n) => t('table.wiz.phaseN', { n })
         },
         boardSpec
       ),
-    [players, comps, pieces, flow, scores, all, boardSpec, t]
+    [players, comps, pieces, counters, flow, scores, all, boardSpec, t]
   )
   const change = (c: WizardComp): void =>
     setComps((list) => list.map((x) => (x.set === c.set ? c : x)))
@@ -593,17 +604,69 @@ export default function TableWizard({
             </div>
           )
         })}
+        <p className="muted">{t('table.wiz.countersHelp')}</p>
+        {counters.map((c, i) => {
+          const put = (q: Partial<WizardCounter>): void =>
+            setCounters((list) => list.map((x, k) => (k === i ? { ...x, ...q } : x)))
+          return (
+            <div key={i} className="table-wiz-piece">
+              <input
+                type="text"
+                value={c.name}
+                placeholder={t('table.wiz.counterName')}
+                aria-label={t('table.wiz.counterName')}
+                onChange={(e) => put({ name: e.target.value })}
+              />
+              <input
+                type="number"
+                className="table-wiz-num"
+                value={c.value}
+                title={t('table.wiz.counterValue')}
+                aria-label={t('table.wiz.counterValue')}
+                onChange={(e) => put({ value: Math.round(Number(e.target.value)) || 0 })}
+              />
+              <select
+                value={c.area}
+                onChange={(e) => put({ area: e.target.value as WizardCounter['area'] })}
+              >
+                <option value="player">{t('table.wiz.counterPlayer')}</option>
+                <option value="common">{t('table.wiz.whereCommon')}</option>
+              </select>
+              <button
+                type="button"
+                title={t('table.wiz.remove')}
+                onClick={() => setCounters((list) => list.filter((_, k) => k !== i))}
+              >
+                ✕
+              </button>
+            </div>
+          )
+        })}
+        <button
+          type="button"
+          className="table-wiz-add"
+          onClick={() =>
+            setCounters((list) => [
+              ...list,
+              { name: list.length ? '' : t('table.wiz.counterDefault'), value: 0, area: 'player' }
+            ])
+          }
+        >
+          + {t('table.wiz.addCounter')}
+        </button>
       </>
     )
   else if (step === turnsStep) body = <TurnsForm flow={flow} onChange={setFlow} />
   else if (step === phasesStep && flow) body = <PhasesForm flow={flow} onChange={setFlow} />
   else if (step === recipesStep && flow) {
-    const a = { players, comps, pieces }
+    const a = { players, comps, pieces, counters }
     body = (
       <RecipesForm
         flow={flow}
         decks={wizardDecks(a, all)}
         grids={wizardGrids(a, all)}
+        dice={wizardDice(a, all)}
+        counters={wizardCounters(a)}
         onChange={setFlow}
       />
     )

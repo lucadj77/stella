@@ -71,11 +71,13 @@ export interface Trigger {
   filters?: Record<string, string>
   /** enter, leave, flip: solo durante quel passo (`step "Nome"`) */
   step?: string
+  /** enter, leave, flip: solo durante quella fase (`phase "Nome"`) */
+  phase?: string
 }
 
 /** Un trigger come chiave: due trigger uguali scattano insieme, due diversi no */
 export const triggerKey = (o: Trigger): string =>
-  [o.kind, o.ref ?? '', JSON.stringify(o.filters ?? {}), o.step ?? ''].join('\u0001')
+  [o.kind, o.ref ?? '', JSON.stringify(o.filters ?? {}), o.step ?? '', o.phase ?? ''].join('\u0001')
 
 type Cmp = '=' | '!=' | '>' | '<' | '>=' | '<='
 
@@ -225,15 +227,17 @@ export function parseAutoLine(a: Automation, line: string): boolean {
       // on flip @griglia set=produzioni face=down step "Manda in scena"
       const piece = PIECE_TRIGGERS.includes(kind)
       const extra = free.slice(2)
-      const step = piece && extra.length === 1 && extra[0].toLowerCase() === 'step'
-      if (!REF.test(free[1] ?? '') || /\{/.test(free[1]) || (extra.length && !step)) return false
-      if (step !== (text !== undefined) || (step && !text?.trim())) return false
+      // step "…" o phase "…": vale solo durante quel passo o quella fase
+      const within = extra.length === 1 ? extra[0].toLowerCase() : ''
+      const scoped = piece && (within === 'step' || within === 'phase')
+      if (!REF.test(free[1] ?? '') || /\{/.test(free[1]) || (extra.length && !scoped)) return false
+      if (scoped !== (text !== undefined) || (scoped && !text?.trim())) return false
       if (Object.keys(opts).length && !piece) return false
       a.on.push({
         kind,
         ref: free[1],
         ...(Object.keys(opts).length ? { filters: opts } : {}),
-        ...(step ? { step: text } : {})
+        ...(scoped ? { [within]: text } : {})
       })
       return true
     }
@@ -454,7 +458,7 @@ export function turnEvents(
     if (ph[now.phase]?.name)
       out.push({ kind: 'phase.start', name: ph[now.phase].name, seat: now.active })
     if (now.active !== null) {
-      out.push({ kind: 'turn.start', seat: now.active })
+      out.push({ kind: 'turn.start', name: ph[now.phase]?.name || undefined, seat: now.active })
       const st = stepName(now)
       if (st) out.push({ kind: 'step.start', name: st, seat: now.active })
     }
@@ -462,13 +466,14 @@ export function turnEvents(
   }
   const roundChanged = was.round !== now.round || now.ended
   const phaseChanged = roundChanged || was.phase !== now.phase
-  const turnChanged = phaseChanged || was.active !== now.active
+  const turnChanged = phaseChanged || was.active !== now.active || (was.lap ?? 0) !== (now.lap ?? 0)
   const stepChanged = turnChanged || was.step !== now.step
   if (was.active !== null && stepChanged) {
     const st = stepName(was)
     if (st) out.push({ kind: 'step.end', name: st, seat: was.active })
   }
-  if (was.active !== null && turnChanged) out.push({ kind: 'turn.end', seat: was.active })
+  if (was.active !== null && turnChanged)
+    out.push({ kind: 'turn.end', name: ph[was.phase]?.name || undefined, seat: was.active })
   if (phaseChanged && ph[was.phase]?.name)
     out.push({ kind: 'phase.end', name: ph[was.phase].name, seat: was.active })
   if (phaseChanged) autoPhases(was.phase + 1, roundChanged ? ph.length : now.phase, was.active)
@@ -481,7 +486,8 @@ export function turnEvents(
   if (roundChanged) autoPhases(0, now.phase, now.active ?? now.first)
   if (phaseChanged && ph[now.phase]?.name)
     out.push({ kind: 'phase.start', name: ph[now.phase].name, seat: now.active })
-  if (now.active !== null && turnChanged) out.push({ kind: 'turn.start', seat: now.active })
+  if (now.active !== null && turnChanged)
+    out.push({ kind: 'turn.start', name: ph[now.phase]?.name || undefined, seat: now.active })
   if (now.active !== null && stepChanged) {
     const st = stepName(now)
     if (st) out.push({ kind: 'step.start', name: st, seat: now.active })
@@ -996,8 +1002,10 @@ function contents(
     ? []
     : place.kind === 'piece'
       ? s.pieces.filter((p) => p.name === place.name && !p.zone)
-      : s.pieces.filter((p) =>
-          place.kind === 'cells' ? place.cells.some((c) => inBox(p, c)) : inBox(p, place.box)
+      : s.pieces.filter(
+          (p) =>
+            !p.zone &&
+            (place.kind === 'cells' ? place.cells.some((c) => inBox(p, c)) : inBox(p, place.box))
         )
   const size = (p: TablePiece): number => (p.kind === 'supply' ? (p.count ?? 0) : p.cards.length)
   return {
@@ -1031,6 +1039,7 @@ export function placeEvents(
     const p = flowPhases(now.flow)[t.phase]
     return p?.mode === 'turn' ? p.steps[t.step] : undefined
   })()
+  const phaseNow = now.turn && now.flow ? flowPhases(now.flow)[now.turn.phase]?.name : undefined
   for (const a of autos)
     for (const o of a.on) {
       if (!o.ref || !PLACE_TRIGGERS.includes(o.kind)) continue
@@ -1038,13 +1047,20 @@ export function placeEvents(
       if (seen.has(key)) continue
       seen.add(key)
       if (o.step !== undefined && o.step !== stepNow) continue
+      if (o.phase !== undefined && o.phase !== phaseNow) continue
       const match = matcher(o.filters, world)
       // con dei filtri ma senza i dati delle carte non si può dire: non scatta
       if (o.filters && Object.keys(o.filters).length && !match) continue
       // ogni posto diverso una volta: quello di ogni giocatore, o quello comune
       const places = new Map<string, { place: AutoPlace; seat: number | null }>()
       for (let seat = 0; seat < Math.max(1, players); seat++) {
-        const place = world.place(o.ref, seat)
+        // @common e @area: le aree comuni, o quelle del giocatore
+        const lower = o.ref.slice(1).toLowerCase()
+        const place: AutoPlace | null =
+          world.place(o.ref, seat) ??
+          (world.pieces && (lower === 'common' || lower === 'area')
+            ? { kind: 'cells', cells: world.pieces.areas(lower === 'area' ? seat : null) }
+            : null)
         if (!place) continue
         const id = JSON.stringify(place)
         const shared = places.get(id)

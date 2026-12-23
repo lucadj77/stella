@@ -7,7 +7,7 @@
 
 import type { TableVariant } from './tableVariants'
 import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
-import type { TableFlow } from './tableTurns'
+import type { FlowPhase, TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
 import { hexHeight, newSnapGrid, type SnapGrid } from './tableGrid'
 import {
@@ -638,7 +638,7 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const allowed: Record<string, string[]> = {
         turns: ['order', 'first', 'pass', 'rotatefirst', 'marker'],
         round: ['max'],
-        phase: ['mode'],
+        phase: ['mode', 'laps', 'order'],
         step: []
       }
       if ([...opts.keys()].some((k) => !allowed[head].includes(k))) return bad()
@@ -687,7 +687,20 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       if (head === 'phase') {
         const mode = opts.get('mode') ?? 'turn'
         if (mode !== 'turn' && mode !== 'simultaneous' && mode !== 'auto') return bad()
-        f.phases.push({ name: label, mode, steps: [] })
+        const ph: FlowPhase = { name: label, mode, steps: [] }
+        const laps = opts.get('laps')
+        if (laps) {
+          if (!/^\d+$/.test(laps) || Number(laps) < 1 || Number(laps) > 20 || mode === 'auto')
+            return bad()
+          if (Number(laps) > 1) ph.laps = Number(laps)
+        }
+        const order = opts.get('order')
+        if (order) {
+          if (!['reverse', 'clockwise', 'counterclockwise'].includes(order) || mode !== 'turn')
+            return bad()
+          ph.order = order as FlowPhase['order']
+        }
+        f.phases.push(ph)
         return
       }
       // un passo va nell'ultima fase a turni; senza fasi, in quella implicita
@@ -1485,9 +1498,19 @@ export function flowLines(f: TableFlow): string[] {
   const lines = [['turns', ...opts].join(' ')]
   lines.push(`round${quoted(f.roundLabel)}${f.maxRounds !== null ? ` max=${f.maxRounds}` : ''}`)
   // la fase implicita (senza nome, a turni) non si scrive: solo i suoi passi
-  const implicit = f.phases.length === 1 && !f.phases[0].name && f.phases[0].mode === 'turn'
+  const implicit =
+    f.phases.length === 1 &&
+    !f.phases[0].name &&
+    f.phases[0].mode === 'turn' &&
+    (f.phases[0].laps ?? 1) <= 1 &&
+    !f.phases[0].order
   for (const p of f.phases) {
-    if (!implicit) lines.push(`phase${quoted(p.name)}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}`)
+    if (!implicit)
+      lines.push(
+        `phase${quoted(p.name)}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}${
+          (p.laps ?? 1) > 1 ? ` laps=${p.laps}` : ''
+        }${p.order ? ` order=${p.order}` : ''}`
+      )
     for (const st of p.steps) lines.push(`step${quoted(st)}`)
   }
   return lines

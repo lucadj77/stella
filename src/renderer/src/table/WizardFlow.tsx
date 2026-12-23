@@ -173,6 +173,39 @@ export function PhasesForm({
             </div>
           )}
           {p.mode !== 'auto' && (
+            <div className="table-wiz-recipe">
+              <label title={t('table.flow.lapsHint')}>
+                {t('table.flow.laps')}
+                <input
+                  type="number"
+                  className="table-wiz-num"
+                  min={1}
+                  max={20}
+                  value={p.laps ?? 1}
+                  onChange={(e) => setPhase(i, { laps: clamp(e.target.value, 1, 20) })}
+                />
+              </label>
+              {p.mode === 'turn' && (
+                <label>
+                  {t('table.flow.order')}
+                  <select
+                    value={p.order ?? ''}
+                    onChange={(e) =>
+                      setPhase(i, {
+                        order: (e.target.value || undefined) as WizardPhase['order']
+                      })
+                    }
+                  >
+                    <option value="">{t('table.flow.phaseOrderTurns')}</option>
+                    <option value="reverse">{t('table.flow.phaseOrderReverse')}</option>
+                    <option value="clockwise">{t('table.flow.clockwise')}</option>
+                    <option value="counterclockwise">{t('table.flow.counterclockwise')}</option>
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
+          {p.mode !== 'auto' && (
             <>
               <span className="muted">{t('table.wiz.steps')}</span>
               {p.steps.map((st, j) => (
@@ -229,12 +262,17 @@ export function RecipesForm({
   flow,
   decks,
   grids,
+  dice,
+  counters,
   onChange
 }: {
   flow: WizardFlow
   /** I mazzi da cui si pesca e quelli con una griglia da riempire (nomi dei set) */
   decks: string[]
   grids: string[]
+  /** I set di dadi e i nomi dei contatori */
+  dice: string[]
+  counters: string[]
   onChange(f: WizardFlow): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -243,6 +281,10 @@ export function RecipesForm({
     key: string
     title: string
     mode: WizardPhase['mode']
+    /** La prima sezione della fase: lì va quello che succede all'inizio della fase */
+    first: boolean
+    /** Un passo, non il turno intero */
+    step: boolean
     list: WizardRecipe[]
     set(list: WizardRecipe[]): void
   }[] = []
@@ -258,6 +300,8 @@ export function RecipesForm({
           key: `${i}-${j}`,
           title: phaseName ? `${phaseName} › ${st.name.trim()}` : st.name.trim(),
           mode: p.mode,
+          first: p.steps.findIndex((x) => x.name.trim()) === j,
+          step: true,
           list: st.recipes,
           set: (list) =>
             setPhase({ steps: p.steps.map((x, k) => (k === j ? { ...x, recipes: list } : x)) })
@@ -268,6 +312,8 @@ export function RecipesForm({
         key: `${i}`,
         title: phaseName || t('table.wiz.turn'),
         mode: p.mode,
+        first: true,
+        step: false,
         list: p.recipes,
         set: (list) => setPhase({ recipes: list })
       })
@@ -284,6 +330,26 @@ export function RecipesForm({
           sec.set([...sec.list.filter((x) => x.kind !== k), ...(r ? [r] : [])])
         const draw = has('draw')
         const refill = has('refill')
+        const dealAll = has('dealAll')
+        const roll = has('roll')
+        const reveal = has('reveal')
+        const advance = has('advance')
+        const endAt = has('endAt')
+        const pick = (
+          value: string,
+          list: string[],
+          set: (v: string) => void,
+          label = t('table.wiz.recipe.deck')
+        ): React.JSX.Element | null =>
+          list.length > 1 ? (
+            <select value={value} aria-label={label} onChange={(e) => set(e.target.value)}>
+              {list.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          ) : null
         return (
           <fieldset key={sec.key}>
             <legend>{sec.title}</legend>
@@ -354,6 +420,138 @@ export function RecipesForm({
                       </option>
                     ))}
                   </select>
+                )}
+              </div>
+            )}
+            {sec.first && sec.mode === 'turn' && decks.length > 0 && (
+              <div className="table-wiz-recipe">
+                <label className="table-wiz-check">
+                  <input
+                    type="checkbox"
+                    checked={!!dealAll}
+                    onChange={(e) =>
+                      toggle(
+                        e.target.checked ? { kind: 'dealAll', count: 1, deck: decks[0] } : null,
+                        'dealAll'
+                      )
+                    }
+                  />
+                  {t('table.wiz.recipe.dealAll')}
+                </label>
+                {dealAll && (
+                  <>
+                    <input
+                      type="number"
+                      className="table-wiz-num"
+                      min={1}
+                      max={20}
+                      value={dealAll.count}
+                      aria-label={t('table.wiz.recipe.count')}
+                      onChange={(e) =>
+                        toggle({ ...dealAll, count: clamp(e.target.value, 1, 20) }, 'dealAll')
+                      }
+                    />
+                    {pick(dealAll.deck, decks, (deck) => toggle({ ...dealAll, deck }, 'dealAll'))}
+                  </>
+                )}
+              </div>
+            )}
+            {dice.length > 0 && (
+              <div className="table-wiz-recipe">
+                <label className="table-wiz-check">
+                  <input
+                    type="checkbox"
+                    checked={!!roll}
+                    onChange={(e) =>
+                      toggle(e.target.checked ? { kind: 'roll', die: dice[0] } : null, 'roll')
+                    }
+                  />
+                  {t('table.wiz.recipe.roll')}
+                </label>
+                {roll && pick(roll.die, dice, (die) => toggle({ ...roll, die }, 'roll'))}
+              </div>
+            )}
+            {grids.length > 0 && (
+              <div className="table-wiz-recipe">
+                <label className="table-wiz-check">
+                  <input
+                    type="checkbox"
+                    checked={!!reveal}
+                    onChange={(e) =>
+                      toggle(e.target.checked ? { kind: 'reveal', deck: grids[0] } : null, 'reveal')
+                    }
+                  />
+                  {t('table.wiz.recipe.reveal')}
+                </label>
+                {reveal &&
+                  pick(reveal.deck, grids, (deck) => toggle({ ...reveal, deck }, 'reveal'))}
+              </div>
+            )}
+            {sec.mode === 'turn' && (
+              <div className="table-wiz-recipe">
+                <label className="table-wiz-check">
+                  <input
+                    type="checkbox"
+                    checked={!!advance}
+                    onChange={(e) =>
+                      toggle(
+                        e.target.checked ? { kind: 'advance', where: 'common' } : null,
+                        'advance'
+                      )
+                    }
+                  />
+                  {t(sec.step ? 'table.wiz.recipe.advanceStep' : 'table.wiz.recipe.advanceTurn')}
+                </label>
+                {advance && (
+                  <select
+                    value={advance.where}
+                    aria-label={t('table.wiz.recipe.where')}
+                    onChange={(e) =>
+                      toggle({ ...advance, where: e.target.value as 'common' | 'area' }, 'advance')
+                    }
+                  >
+                    <option value="common">{t('table.wiz.whereCommon')}</option>
+                    <option value="area">{t('table.wiz.recipe.ownArea')}</option>
+                  </select>
+                )}
+              </div>
+            )}
+            {sec.key === sections[0]?.key && counters.length > 0 && (
+              <div className="table-wiz-recipe">
+                <label className="table-wiz-check">
+                  <input
+                    type="checkbox"
+                    checked={!!endAt}
+                    onChange={(e) =>
+                      toggle(
+                        e.target.checked
+                          ? { kind: 'endAt', counter: counters[0], value: 10 }
+                          : null,
+                        'endAt'
+                      )
+                    }
+                  />
+                  {t('table.wiz.recipe.endAt')}
+                </label>
+                {endAt && (
+                  <>
+                    {pick(
+                      endAt.counter,
+                      counters,
+                      (counter) => toggle({ ...endAt, counter }, 'endAt'),
+                      t('table.wiz.counterName')
+                    ) ?? <strong>{endAt.counter}</strong>}
+                    <span>{t('table.wiz.recipe.reaches')}</span>
+                    <input
+                      type="number"
+                      className="table-wiz-num"
+                      value={endAt.value}
+                      aria-label={t('table.wiz.recipe.value')}
+                      onChange={(e) =>
+                        toggle({ ...endAt, value: clamp(e.target.value, -999, 9999) }, 'endAt')
+                      }
+                    />
+                  </>
                 )}
               </div>
             )}
