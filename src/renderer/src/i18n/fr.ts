@@ -1196,7 +1196,7 @@ export const fr: Record<MessageKey, string> = {
   'prop.textAroundShape': 'Sa forme',
   'prop.textAroundMargin': 'Espace autour du texte',
   'prop.textAroundHint':
-    "Seulement pour les calques de texte en dessous avec les fonctions avancées du texte : leur texte laisse la place à ce calque, du côté le plus large. La forme suit la partie non transparente d'une image ou une ellipse ; les autres calques utilisent leur cadre.",
+    "Seulement pour les calques de texte en dessous avec les fonctions avancées du texte : leur texte laisse la place à ce calque, du côté le plus large. La forme suit la partie non transparente d'une image, une ellipse, un polygone ou une étoile ; les autres calques utilisent leur cadre. Les calques pivotés sont suivis tels qu'ils sont dessinés.",
   'prop.flow': 'Continuer sur les pages suivantes',
   'prop.flowHint':
     'Ce qui ne tient pas dans le cadre se poursuit dans le même calque des pages suivantes, tant que leur cellule est vide. Le texte entier s’écrit sur la première page.',

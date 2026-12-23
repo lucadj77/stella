@@ -54,3 +54,40 @@ describe('wrapPieces', () => {
     expect(rows[0].depth).toBeLessThan(rows[40].depth)
   })
 })
+
+describe('shapes and rotation', () => {
+  it('a square turned 45° becomes a diamond: narrow at the top, wide in the middle', () => {
+    const sq = layer({
+      x: 20,
+      y: 30,
+      w: 20,
+      h: 20,
+      rotation: 45,
+      anchor: 'middle',
+      textAround: 'box'
+    })
+    const [o] = wrapObstacles([sq, text], text)
+    expect(o.w).toBeCloseTo(20 * Math.SQRT2)
+    expect(o.y).toBeCloseTo(20 + 10 - 10 * Math.SQRT2)
+    const rows = obstacleDepths({ ...o, margin: 0 }, 100)
+    const mid = rows[Math.floor(rows.length / 2)]
+    expect(rows[0].depth).toBeLessThan(mid.depth - 10)
+  })
+  it('a triangle follows its sides', () => {
+    const tri = layer({
+      shape: 'polygon',
+      sides: 3,
+      x: 80,
+      y: 10,
+      w: 30,
+      h: 30,
+      anchor: 'middle',
+      rotation: 0,
+      textAround: 'shape'
+    })
+    const [o] = wrapObstacles([tri, text], text)
+    expect(o.side).toBe('right')
+    const rows = obstacleDepths({ ...o, margin: 0 }, 100)
+    expect(rows[0].depth).toBeLessThan(rows[rows.length - 1].depth - 10)
+  })
+})

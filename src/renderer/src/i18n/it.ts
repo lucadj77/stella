@@ -1174,7 +1174,7 @@ export const it: Record<MessageKey, string> = {
   'prop.textAroundShape': 'Alla forma',
   'prop.textAroundMargin': 'Spazio dal testo',
   'prop.textAroundHint':
-    "Solo per i livelli testo sotto questo con le funzioni avanzate del testo: il loro testo lascia spazio a questo livello, dal lato con più spazio. «Alla forma» segue la parte non trasparente di un'immagine o un'ellisse; gli altri livelli usano il riquadro.",
+    "Solo per i livelli testo sotto questo con le funzioni avanzate del testo: il loro testo lascia spazio a questo livello, dal lato con più spazio. «Alla forma» segue la parte non trasparente di un'immagine, un'ellisse, un poligono o una stella; gli altri livelli usano il riquadro. I livelli ruotati si seguono come sono disegnati.",
   'prop.flow': 'Continua nelle pagine dopo',
   'prop.flowHint':
     'Quello che non entra nel riquadro prosegue nello stesso livello delle pagine che seguono, finché la loro cella è vuota. Il testo intero si scrive nella prima pagina.',

@@ -1198,7 +1198,7 @@ export const de: Record<MessageKey, string> = {
   'prop.textAroundShape': 'Die Form',
   'prop.textAroundMargin': 'Abstand zum Text',
   'prop.textAroundHint':
-    'Nur für Textebenen darunter mit den erweiterten Textfunktionen: ihr Text lässt dieser Ebene Platz, auf der Seite mit mehr Raum. Die Form folgt dem nicht transparenten Teil eines Bildes oder einer Ellipse; andere Ebenen nutzen ihren Rahmen.',
+    'Nur für Textebenen darunter mit den erweiterten Textfunktionen: ihr Text lässt dieser Ebene Platz, auf der Seite mit mehr Raum. Die Form folgt dem nicht transparenten Teil eines Bildes, einer Ellipse, eines Polygons oder eines Sterns; andere Ebenen nutzen ihren Rahmen. Gedrehte Ebenen werden so verfolgt, wie sie gezeichnet sind.',
   'prop.flow': 'Auf den nächsten Seiten fortsetzen',
   'prop.flowHint':
     'Was nicht in den Rahmen passt, geht in derselben Ebene der folgenden Seiten weiter, solange ihre Zelle leer ist. Der ganze Text steht auf der ersten Seite.',

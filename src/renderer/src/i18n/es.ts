@@ -1176,7 +1176,7 @@ export const es: Record<MessageKey, string> = {
   'prop.textAroundShape': 'Su forma',
   'prop.textAroundMargin': 'Espacio con el texto',
   'prop.textAroundHint':
-    'Solo para las capas de texto de debajo con las funciones avanzadas del texto: su texto deja sitio a esta capa, por el lado con más espacio. La forma sigue la parte no transparente de una imagen o una elipse; las demás capas usan su recuadro.',
+    'Solo para las capas de texto de debajo con las funciones avanzadas del texto: su texto deja sitio a esta capa, por el lado con más espacio. La forma sigue la parte no transparente de una imagen, una elipse, un polígono o una estrella; las demás capas usan su recuadro. Las capas giradas se siguen tal como se dibujan.',
   'prop.flow': 'Continuar en las páginas siguientes',
   'prop.flowHint':
     'Lo que no cabe en el recuadro sigue en la misma capa de las páginas siguientes, mientras su celda esté vacía. El texto completo se escribe en la primera página.',

@@ -5,6 +5,7 @@ import {
   obstacleDepths,
   WRAP_STEP,
   wrapPieces,
+  type ImageFrame,
   type WrapObstacle,
   type WrapPiece
 } from '../../../shared/model/textWrap'
@@ -21,12 +22,33 @@ const cache = new Map<string, Promise<Profile | null>>()
 
 const PX_PER_MM = 4
 
-function profileKey(l: ImageLayer, url: string): string {
-  return [url, l.w, l.h, l.fit, l.align ?? '', JSON.stringify(l.crop ?? null)].join('|')
+/** L'immagine da leggere: il livello, e se è ruotato il riquadro che lo contiene */
+interface Wanted {
+  layer: ImageLayer
+  frame?: ImageFrame
+  /** Misure del riquadro letto: quello del livello, o quello che lo contiene ruotato */
+  w: number
+  h: number
 }
 
-function readProfile(l: ImageLayer, url: string): Promise<Profile | null> {
-  const key = profileKey(l, url)
+function profileKey(t: Wanted, url: string): string {
+  const l = t.layer
+  return [
+    url,
+    l.w,
+    l.h,
+    l.fit,
+    l.align ?? '',
+    JSON.stringify(l.crop ?? null),
+    JSON.stringify(t.frame ?? null),
+    t.w,
+    t.h
+  ].join('|')
+}
+
+function readProfile(t: Wanted, url: string): Promise<Profile | null> {
+  const l = t.layer
+  const key = profileKey(t, url)
   let p = cache.get(key)
   if (!p) {
     p = new Promise<Profile | null>((resolve) => {
@@ -34,8 +56,8 @@ function readProfile(l: ImageLayer, url: string): Promise<Profile | null> {
       img.crossOrigin = 'anonymous'
       img.onload = () => {
         try {
-          const W = Math.max(1, Math.round(l.w * PX_PER_MM))
-          const H = Math.max(1, Math.round(l.h * PX_PER_MM))
+          const W = Math.max(1, Math.round(t.w * PX_PER_MM))
+          const H = Math.max(1, Math.round(t.h * PX_PER_MM))
           const canvas = document.createElement('canvas')
           canvas.width = W
           canvas.height = H
@@ -47,9 +69,18 @@ function readProfile(l: ImageLayer, url: string): Promise<Profile | null> {
             l.fit === 'tile' ? 'cover' : l.fit,
             l.align
           )
-          g.drawImage(img, r.x * PX_PER_MM, r.y * PX_PER_MM, r.w * PX_PER_MM, r.h * PX_PER_MM)
+          const f = t.frame
+          if (f) {
+            // l'immagine ruotata come sulla carta, dentro il riquadro che la contiene
+            g.scale(PX_PER_MM, PX_PER_MM)
+            g.translate(f.ax, f.ay)
+            g.rotate((f.rotation * Math.PI) / 180)
+            g.translate(-f.ax + f.x, -f.ay + f.y)
+            g.drawImage(img, r.x, r.y, r.w, r.h)
+          } else
+            g.drawImage(img, r.x * PX_PER_MM, r.y * PX_PER_MM, r.w * PX_PER_MM, r.h * PX_PER_MM)
           const data = g.getImageData(0, 0, W, H).data
-          const rows = Math.ceil(l.h / WRAP_STEP)
+          const rows = Math.ceil(t.h / WRAP_STEP)
           const out: Profile = []
           for (let i = 0; i < rows; i++) {
             const y0 = Math.floor(i * WRAP_STEP * PX_PER_MM)
@@ -98,6 +129,12 @@ function extentOf(profile: Profile): (y0: number, y1: number) => [number, number
   }
 }
 
+/** L'immagine da leggere per un livello che il testo evita, se ne segue la forma */
+function wantedOf(o: WrapObstacle): Wanted | null {
+  if (!o.shape || typeof o.shape !== 'object' || !('image' in o.shape)) return null
+  return { layer: o.shape.image as ImageLayer, frame: o.shape.frame, w: o.w, h: o.h }
+}
+
 export interface WrapFloats {
   left: WrapPiece[]
   right: WrapPiece[]
@@ -117,16 +154,15 @@ export function useWrapFloats(
   const assets = useContext(AssetsContext)
   const [profiles, setProfiles] = useState<Map<string, Profile | null>>(new Map())
   const images = useMemo(() => {
-    const out = new Map<string, { layer: ImageLayer; url: string }>()
+    const out = new Map<string, { want: Wanted; url: string }>()
     for (const g of groups)
       for (const o of g ?? []) {
-        if (!o.shape || o.shape === 'ellipse') continue
-        const l = o.shape.image as ImageLayer
-        if (l.component) continue
-        const res = resolveAsset(l.src, assets)
+        const want = wantedOf(o)
+        if (!want || want.layer.component) continue
+        const res = resolveAsset(want.layer.src, assets)
         if (!res.ok) continue
         const url = assetUrl(res.path)
-        out.set(profileKey(l, url), { layer: l, url })
+        out.set(profileKey(want, url), { want, url })
       }
     return out
   }, [groups, assets])
@@ -140,9 +176,9 @@ export function useWrapFloats(
   // i livelli arrivano nuovi a ogni disegno: si legge solo quello che manca, e la risposta vale
   // finché il testo è sulla carta
   useEffect(() => {
-    for (const [key, { layer, url }] of images) {
+    for (const [key, { want, url }] of images) {
       if (profiles.has(key)) continue
-      void readProfile(layer, url).then((p) => {
+      void readProfile(want, url).then((p) => {
         if (mounted.current) setProfiles((old) => (old.has(key) ? old : new Map(old).set(key, p)))
       })
     }
@@ -156,10 +192,10 @@ export function useWrapFloats(
         }
         for (const o of g ?? []) {
           let extent: ((y0: number, y1: number) => [number, number] | null) | undefined
-          if (o.shape && o.shape !== 'ellipse') {
-            const l = o.shape.image as ImageLayer
-            const res = resolveAsset(l.src, assets)
-            const p = res.ok ? profiles.get(profileKey(l, assetUrl(res.path))) : null
+          const want = wantedOf(o)
+          if (want) {
+            const res = resolveAsset(want.layer.src, assets)
+            const p = res.ok ? profiles.get(profileKey(want, assetUrl(res.path))) : null
             if (p) extent = extentOf(p)
           }
           const h = height[i] ?? height[0] ?? Infinity

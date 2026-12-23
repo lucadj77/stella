@@ -1,4 +1,5 @@
 import type { Layer, TextLayer } from './template'
+import { anchorPoint, polygonVertices, rotateAround, type Point } from './geometry'
 
 // Testo che gira intorno a un livello sovrapposto (LayerBase.textAround), solo nei testi con le
 // funzioni avanzate (TextLayer.blocks): lì il testo è HTML, e il livello sopra diventa uno spazio
@@ -22,8 +23,67 @@ export interface WrapObstacle {
   margin: number
   /** Lato del testo da cui il livello toglie spazio: il testo passa dall'altro */
   side: 'left' | 'right'
-  /** La forma da seguire, se non è il riquadro */
-  shape?: 'ellipse' | { image: Layer }
+  /**
+   * La forma da seguire, se non è il riquadro dritto: un contorno (mm dall'angolo del riquadro,
+   * già ruotato), o un'immagine da leggere, con la posizione e la rotazione del livello dentro il
+   * riquadro che lo contiene ruotato
+   */
+  shape?: 'ellipse' | { outline: [number, number][] } | { image: Layer; frame?: ImageFrame }
+}
+
+/** Un'immagine ruotata dentro il riquadro che la contiene: dove sta da dritta e dove gira (mm) */
+export interface ImageFrame {
+  x: number
+  y: number
+  ax: number
+  ay: number
+  rotation: number
+}
+
+/** Il contorno del livello come lo si vede, ruotato, in mm sulla carta */
+function layerOutline(l: Layer, follow: boolean): Point[] {
+  let pts: Point[]
+  if (follow && l.type === 'shape' && (l.shape === 'polygon' || l.shape === 'star'))
+    pts = polygonVertices(l)
+  else if (follow && l.type === 'shape' && l.shape === 'ellipse') {
+    pts = []
+    for (let i = 0; i < 64; i++) {
+      const a = (i * 2 * Math.PI) / 64
+      pts.push({ x: l.x + (l.w / 2) * (1 + Math.cos(a)), y: l.y + (l.h / 2) * (1 + Math.sin(a)) })
+    }
+  } else
+    pts = [
+      { x: l.x, y: l.y },
+      { x: l.x + l.w, y: l.y },
+      { x: l.x + l.w, y: l.y + l.h },
+      { x: l.x, y: l.y + l.h }
+    ]
+  if (!l.rotation) return pts
+  const c = anchorPoint(l)
+  return pts.map((p) => rotateAround(p, c, l.rotation))
+}
+
+/** Dove il contorno è pieno fra y0 e y1: la x più a sinistra e più a destra, o null */
+export function outlineExtent(
+  poly: [number, number][],
+  y0: number,
+  y1: number
+): [number, number] | null {
+  let min = Infinity
+  let max = -Infinity
+  const take = (x: number): void => {
+    if (x < min) min = x
+    if (x > max) max = x
+  }
+  const n = poly.length
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = poly[i]
+    const [bx, by] = poly[(i + 1) % n]
+    if (ay >= y0 && ay <= y1) take(ax)
+    for (const y of [y0, y1])
+      if ((ay - y) * (by - y) < 0) take(ax + ((y - ay) / (by - ay)) * (bx - ax))
+  }
+  return min <= max ? [min, max] : null
 }
 
 /** Spazio del testo di un livello: il riquadro senza i margini interni, in mm */
@@ -51,25 +111,38 @@ export function wrapObstacles(layers: Layer[], text: TextLayer): WrapObstacle[] 
     // un'immagine vuota non si vede e non toglie spazio
     if (l.type === 'image' && !l.component && !l.src.trim()) continue
     const margin = l.textAroundMargin ?? WRAP_MARGIN
-    const x = l.x - area.x
-    const y = l.y - area.y
+    const follow = l.textAround === 'shape'
+    const pts = layerOutline(l, follow)
+    const bx = Math.min(...pts.map((p) => p.x))
+    const by = Math.min(...pts.map((p) => p.y))
+    const w = Math.max(...pts.map((p) => p.x)) - bx
+    const h = Math.max(...pts.map((p) => p.y)) - by
+    const x = bx - area.x
+    const y = by - area.y
     if (x - margin >= area.w || y - margin >= area.h) continue
-    if (x + l.w + margin <= 0 || y + l.h + margin <= 0) continue
-    const shape =
-      l.textAround === 'shape'
-        ? l.type === 'image'
-          ? { image: l }
-          : l.type === 'shape' && l.shape === 'ellipse'
-            ? ('ellipse' as const)
-            : undefined
-        : undefined
+    if (x + w + margin <= 0 || y + h + margin <= 0) continue
+    const outline = pts.map((p): [number, number] => [p.x - bx, p.y - by])
+    let shape: WrapObstacle['shape']
+    if (follow && l.type === 'image') {
+      const a = anchorPoint(l)
+      shape = l.rotation
+        ? {
+            image: l,
+            frame: { x: l.x - bx, y: l.y - by, ax: a.x - bx, ay: a.y - by, rotation: l.rotation }
+          }
+        : { image: l }
+    } else if (
+      (follow && l.type === 'shape' && ['ellipse', 'polygon', 'star'].includes(l.shape)) ||
+      l.rotation
+    )
+      shape = { outline }
     out.push({
       x,
       y,
-      w: l.w,
-      h: l.h,
+      w,
+      h,
       margin,
-      side: x + l.w / 2 >= area.w / 2 ? 'right' : 'left',
+      side: x + w / 2 >= area.w / 2 ? 'right' : 'left',
       ...(shape ? { shape } : {})
     })
   }
@@ -88,20 +161,24 @@ export function obstacleDepths(
   extent?: (y0: number, y1: number) => [number, number] | null
 ): { y0: number; y1: number; depth: number }[] {
   const out: { y0: number; y1: number; depth: number }[] = []
+  const outline =
+    o.shape && typeof o.shape === 'object' && 'outline' in o.shape ? o.shape.outline : null
   const shape =
     extent ??
-    (o.shape === 'ellipse'
-      ? (y0: number, y1: number): [number, number] | null => {
-          // la riga più larga dell'ellisse fra y0 e y1
-          const ry = o.h / 2
-          const rx = o.w / 2
-          const mid = Math.min(Math.max(ry, y0), y1)
-          const t = (mid - ry) / ry
-          if (Math.abs(t) > 1) return null
-          const half = rx * Math.sqrt(1 - t * t)
-          return [rx - half, rx + half]
-        }
-      : undefined)
+    (outline
+      ? (y0: number, y1: number): [number, number] | null => outlineExtent(outline, y0, y1)
+      : o.shape === 'ellipse'
+        ? (y0: number, y1: number): [number, number] | null => {
+            // la riga più larga dell'ellisse fra y0 e y1
+            const ry = o.h / 2
+            const rx = o.w / 2
+            const mid = Math.min(Math.max(ry, y0), y1)
+            const t = (mid - ry) / ry
+            if (Math.abs(t) > 1) return null
+            const half = rx * Math.sqrt(1 - t * t)
+            return [rx - half, rx + half]
+          }
+        : undefined)
   for (let y = -o.margin; y < o.h + o.margin; y += WRAP_STEP) {
     const y0 = y
     const y1 = Math.min(y + WRAP_STEP, o.h + o.margin)

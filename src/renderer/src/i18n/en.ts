@@ -1159,7 +1159,7 @@ export const en = {
   'prop.textAroundShape': 'Its shape',
   'prop.textAroundMargin': 'Space around the text',
   'prop.textAroundHint':
-    'Only for the text layers below with the advanced text features: their text leaves room for this layer, on the side with more space. Shape follows the non-transparent part of an image or an ellipse; other layers use their box.',
+    'Only for the text layers below with the advanced text features: their text leaves room for this layer, on the side with more space. Shape follows the non-transparent part of an image, an ellipse, a polygon or a star; other layers use their box. Rotated layers are followed as drawn.',
   'prop.flow': 'Continue on the next pages',
   'prop.flowHint':
     'What does not fit in the box goes on in the same layer of the pages that follow, as long as their cell is empty. Write the whole text on the first page.',
