@@ -2545,6 +2545,7 @@ export const fr: Record<MessageKey, string> = {
   'docLayer.hint':
     'Le texte du calque, écrit comme un document simple. La page est le cadre du calque : ce qui dépasse la ligne rouge est coupé.',
   'docLayer.boxEnd': 'Fin du cadre : la suite est coupée',
+  'docLayer.flowPage': 'Page {n} du texte',
   'documents.hint':
     'Enregistré au fil de la saisie dans {file}. Cliquez sur l’aperçu pour aller à cet endroit du texte.',
   'documents.outline': 'Sommaire',

@@ -2508,6 +2508,7 @@ export const it: Record<MessageKey, string> = {
   'docLayer.hint':
     'Il testo del livello, scritto come un documento semplice. La pagina è il riquadro del livello: quello che va oltre la riga rossa viene tagliato.',
   'docLayer.boxEnd': 'Fine del riquadro: quello che segue viene tagliato',
+  'docLayer.flowPage': 'Pagina {n} del testo',
   'documents.hint':
     "Si salva mentre scrivi in {file}. Un clic sull'anteprima porta a quel punto del testo.",
   'documents.outline': 'Indice',

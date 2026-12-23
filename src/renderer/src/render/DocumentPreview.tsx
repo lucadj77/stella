@@ -193,7 +193,18 @@ export default function DocumentPreview({
   const page = useRef<HTMLDivElement>(null)
   const scaled = scalable || zoom !== 1 || pages || !!box
   const height = usePageHeight(page, scaled)
-  const breaks = usePageBreaks(page, pages && !box, settings, text, scaled)
+  const flowSize = useMemo<[number, number] | undefined>(
+    () => (box?.flow ? [box.width, box.height] : undefined),
+    [box?.flow, box?.width, box?.height]
+  )
+  const breaks = usePageBreaks(
+    page,
+    (pages && !box) || !!flowSize,
+    settings,
+    text,
+    scaled,
+    flowSize
+  )
   // con lo zoom la pagina si impagina a grandezza vera e poi si rimpicciolisce (transform): con
   // `zoom` il testo si impaginerebbe con i caratteri più piccoli, e su alcuni sistemi le righe
   // andrebbero a capo in punti diversi dal PDF
@@ -235,7 +246,7 @@ export default function DocumentPreview({
           }}
         >
           {sheet}
-          {box && height > 0 && (
+          {box && !box.flow && height > 0 && (
             <div
               className="page-break-mark box-end-mark"
               style={{ top: `${((box.height * DOC_UNIT) / height) * 100}%` }}
@@ -243,7 +254,18 @@ export default function DocumentPreview({
               <span>{t('docLayer.boxEnd')}</span>
             </div>
           )}
+          {box?.flow &&
+            breaks.map((y, i) => (
+              <div key={i} className="page-break-mark box-end-mark" style={{ top: `${y * 100}%` }}>
+                <span>
+                  {box.firstPage
+                    ? t('documents.pageNumber', { n: box.firstPage + i + 1 })
+                    : t('docLayer.flowPage', { n: i + 2 })}
+                </span>
+              </div>
+            ))}
           {pages &&
+            !box &&
             breaks.map((y, i) => (
               <div key={i} className="page-break-mark" style={{ top: `${y * 100}%` }}>
                 <span>{t('documents.pageNumber', { n: i + 2 })}</span>
@@ -342,7 +364,8 @@ function usePageBreaks(
   on: boolean,
   settings: DocSettings,
   text: string,
-  scaled: boolean
+  scaled: boolean,
+  size?: [number, number]
 ): number[] {
   const [breaks, setBreaks] = useState<number[]>([])
   useEffect(() => {
@@ -354,7 +377,7 @@ function usePageBreaks(
       window.clearTimeout(timer)
       timer = window.setTimeout(() => {
         if (!el.isConnected) return
-        const next = pageBreaks(el, settings)
+        const next = pageBreaks(el, settings, size)
         setBreaks((old) =>
           old.length === next.length && old.every((y, i) => Math.abs(y - next[i]) < 1e-4)
             ? old
@@ -369,7 +392,7 @@ function usePageBreaks(
       window.clearTimeout(timer)
       observer.disconnect()
     }
-  }, [page, on, settings, text, scaled])
+  }, [page, on, settings, text, scaled, size])
   return breaks
 }
 

@@ -2551,6 +2551,7 @@ export const de: Record<MessageKey, string> = {
   'docLayer.hint':
     'Der Text der Ebene, geschrieben wie ein einfaches Dokument. Die Seite ist der Rahmen der Ebene: was über die rote Linie geht, wird abgeschnitten.',
   'docLayer.boxEnd': 'Ende des Rahmens: der Rest wird abgeschnitten',
+  'docLayer.flowPage': 'Seite {n} des Textes',
   'documents.hint':
     'Wird beim Tippen in {file} gespeichert. Klicke in die Vorschau, um zu dieser Stelle im Text zu springen.',
   'documents.outline': 'Inhaltsverzeichnis',

@@ -2518,6 +2518,7 @@ export const es: Record<MessageKey, string> = {
   'docLayer.hint':
     'El texto de la capa, escrito como un documento simple. La página es el recuadro de la capa: lo que pasa la línea roja se corta.',
   'docLayer.boxEnd': 'Fin del recuadro: lo que sigue se corta',
+  'docLayer.flowPage': 'Página {n} del texto',
   'documents.hint':
     'Se guarda mientras escribes en {file}. Haz clic en la vista previa para ir a ese punto del texto.',
   'documents.outline': 'Índice',

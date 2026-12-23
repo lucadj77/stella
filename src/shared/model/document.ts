@@ -748,6 +748,10 @@ export interface DocLayerBox {
   width: number
   height: number
   settings: DocSettings
+  /** Il testo continua nelle pagine dopo (TextLayer.flow): l'editor segna dove finisce ognuna */
+  flow?: boolean
+  /** Pagina del documento (da 1) dove comincia il testo che continua, se si sa */
+  firstPage?: number
 }
 
 /** Lo spazio del testo di un livello con i blocchi del documento, e come si scrive */
@@ -756,6 +760,8 @@ export function docLayerBox(l: TextLayer): DocLayerBox {
   return {
     width: Math.max(1, l.w - left - right),
     height: Math.max(1, l.h - top - bottom),
+    ...(l.flow ? { flow: true } : {}),
+    ...(l.flow && l.flowPiece ? { firstPage: l.flowPiece.start + 1 } : {}),
     settings: {
       ...DEFAULT_DOC_SETTINGS,
       font: l.font,

@@ -2472,6 +2472,7 @@ export const en = {
   'docLayer.hint':
     'The text of the layer, written as a simple document. The page is the box of the layer: what goes past the red line is cut.',
   'docLayer.boxEnd': 'End of the box: what follows is cut',
+  'docLayer.flowPage': 'Page {n} of the text',
   'documents.hint':
     'Saved as you type in {file}. Click the preview to go to that point of the text.',
   'documents.outline': 'Index',
