@@ -1815,7 +1815,7 @@ Ogni scorciatoia è scritta prima con il tasto ⌘ del Mac e poi, dopo la barra,
 
 ## 20. Domande frequenti
 
-Le domande che arrivano più spesso, con una risposta breve e il capitolo in cui approfondire. Le risposte valgono per la versione 1.20.0-beta.1 e successive; dove la 1.19 si comporta in un altro modo, è detto. Per tutto il resto c'è il [server Discord](https://discord.gg/bkP3a3CwkP).
+Le domande che arrivano più spesso, con una risposta breve e il capitolo in cui approfondire. Le risposte valgono per la versione 1.20.0 e successive; dove la 1.19 si comporta in un altro modo, è detto. Per tutto il resto c'è il [server Discord](https://discord.gg/bkP3a3CwkP).
 
 ### Ho già un file Excel con le carte: come lo uso?
 
@@ -1841,11 +1841,11 @@ Se l'avviso resta, nel foglio non c'è una colonna con quel nome: rinomina il li
 
 Una cella vuota prende il valore di base del livello con lo stesso nome: l'**Immagine di base** di un livello immagine, il **Testo di base** di un livello testo. Per la condizione quindi la cella non è vuota. Se vuoi che resti vuota, cancella il valore di base di quel livello.
 
-Dalla 1.20.0-beta.1 la finestra **Visibile se…** lo dice da sola, sotto il risultato della condizione: «Con la cella vuota … vale comunque «…», il valore di base del livello …».
+Dalla 1.20.0 la finestra **Visibile se…** lo dice da sola, sotto il risultato della condizione: «Con la cella vuota … vale comunque «…», il valore di base del livello …».
 
 ### L'occhio non nasconde un livello che ha una condizione
 
-Dalla 1.20.0-beta.1 sì: chiudendo l'occhio nel pannello **Livelli** il livello sparisce nell'editor e sulle carte, anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta. Nella 1.19 l'occhio non nasconde i livelli con **Visibile se**.
+Dalla 1.20.0 sì: chiudendo l'occhio nel pannello **Livelli** il livello sparisce nell'editor e sulle carte, anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta. Nella 1.19 l'occhio non nasconde i livelli con **Visibile se**.
 
 ### Sulle carte compare «manca: fante.png»
 
@@ -1864,7 +1864,7 @@ Il primo comando chiede la password del Mac e cancella solo la memoria delle ico
 
 ### Non trovo più il pannello a sinistra con tutto il progetto
 
-Dalla 1.20.0-beta.1 si rimette in ⚙ › **Pannello laterale** › **Visibile**; compare solo con la finestra abbastanza ampia ([3](#3-la-finestra-del-progetto)). Nella 1.19 le stesse voci stanno nelle aree in alto (**Componenti**, **Documenti**, **Playtest**) e in **Gestisci il progetto**.
+Dalla 1.20.0 si rimette in ⚙ › **Pannello laterale** › **Visibile**; compare solo con la finestra abbastanza ampia ([3](#3-la-finestra-del-progetto)). Nella 1.19 le stesse voci stanno nelle aree in alto (**Componenti**, **Documenti**, **Playtest**) e in **Gestisci il progetto**.
 
 ### macOS o Windows non vogliono aprire Stella
 

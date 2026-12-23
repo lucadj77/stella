@@ -151,7 +151,7 @@ export const texts = {
       devices:
         'Sul tablet c’è quasi tutto: carte, dati, template e documenti, con le dita. Sul telefono guardi le carte, correggi i dati e giochi sul tavolo; template, anatomia e schema del tavolo si lavorano su tablet e computer.',
       limits:
-        'Rispetto all’app per computer ha dei limiti: il PDF passa dalla finestra di stampa del browser e non c’è la conversione in CMYK, l’esportazione per Tabletop Simulator chiede qualche passaggio in più, i font di Google hanno solo l’alfabeto latino, mancano il comando stella e gli aggiornamenti dei cataloghi di icone e font. Per usare al meglio tutte le funzioni ti consiglio la versione desktop.',
+        'Rispetto all’app per computer ha dei limiti: il PDF passa dalla finestra di stampa del browser e non c’è la conversione in CMYK, l’esportazione per Tabletop Simulator chiede qualche passaggio in più, i font di Google hanno solo l’alfabeto latino, non si collegano cartelle di immagini condivise fra più progetti (il browser non può aprire cartelle del computer o chiede ogni volta il permesso), mancano il comando stella e gli aggiornamenti dei cataloghi di icone e font. Per usare al meglio tutte le funzioni ti consiglio la versione desktop.',
       download: 'Scarica la versione desktop',
       open: 'Apri la versione web',
       beta: 'versione beta',
@@ -555,7 +555,7 @@ export const texts = {
       devices:
         'A tablet has almost everything: cards, data, templates and documents, by touch. On a phone you browse cards, edit data and play on the table; templates, anatomy and table layout are done on a tablet or computer.',
       limits:
-        'Compared with the desktop app it has limits: PDFs go through the browser print dialog with no CMYK conversion, the Tabletop Simulator export needs a few extra steps, Google fonts come with the Latin alphabet only, and there is no stella command and no catalog updates for icons and fonts. To get the most out of every feature, I recommend the desktop version.',
+        'Compared with the desktop app it has limits: PDFs go through the browser print dialog with no CMYK conversion, the Tabletop Simulator export needs a few extra steps, Google fonts come with the Latin alphabet only, shared image folders used by several projects cannot be connected (the browser cannot open folders on the computer, or asks for permission every time), and there is no stella command and no catalog updates for icons and fonts. To get the most out of every feature, I recommend the desktop version.',
       download: 'Download the desktop version',
       open: 'Open the web version',
       beta: 'beta version',

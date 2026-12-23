@@ -4,7 +4,7 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.21.0-beta.1
 
 ### English
 
@@ -23,14 +23,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - In the anatomy window, **←**, **Auto** and **→** next to each label put it on the left, on the nearest side or on the right of the component. The Side buttons no longer overlap the Width field.
 - **A component inside another component.** An image layer can show a component of the project (a card, a token, a board) instead of a picture: choose it with the new **Component** tool in the editor bar, or with the cards button next to the image name. It is the real component, with the data of its row, so when the card changes, every place that shows it changes too, with no images to export. The reference can come from a column, so each card or board can show a different one, and the component form has the same button. Useful for reference cards, player boards that show cards, and rules pages drawn with a template.
 
-#### Improved
-
-- **"Keep together" button in the writing panel.** The button that keeps the selected text on one line now says **Keep together** instead of showing `_ _`.
-
 #### Fixes
 
-- **Variant thumbnails show the right colors.** In the **Variants of …** window, the thumbnails of the base template and of the variants drew project colors (such as `paper`) and colors from fields (such as `{color}`) as black; now they look like the cards, with the data of the first card of a set that uses the template.
-- **The note under "A file you already have"** in **New project** also mentions **New template**, which since 1.20.0-beta.1 can start from a sheet in the file.
+- In the grid of the pages of an advanced document, one click on the text of a page selects it (before only a click on an empty spot did).
 
 ### Italiano
 
@@ -49,13 +44,67 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - Nella finestra dell'anatomia, **←**, **Auto** e **→** accanto a ogni etichetta la mettono a sinistra, dal lato più vicino o a destra del componente. I pulsanti del Lato non si sovrappongono più al campo Larghezza.
 - **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine: si sceglie con il nuovo strumento **Componente** nella barra dell'editor, o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero, con i dati della sua riga: se la carta cambia, cambia anche ovunque è mostrata, senza esportare immagini. Il riferimento può venire da una colonna, così ogni carta o plancia ne mostra uno diverso, e il modulo del componente ha lo stesso pulsante. Serve per carte riassuntive, plance che mostrano carte e pagine di regolamento disegnate con un template.
 
+#### Correzioni
+
+- Nella griglia delle pagine di un documento avanzato basta un clic sul testo di una pagina per selezionarla (prima solo un clic su uno spazio vuoto).
+
+## 1.20.0
+
+### English
+
+This version brings shared image folders for the images you use in several games, templates made from a sheet you already have, the number of copies from any column, the classic side panel as an option and a chapter of frequently asked questions in the guide. It also fixes the eye on layers with a "Visible if" condition, the order of Value layers and the colors of the variant thumbnails. It includes the 1.20.0 betas.
+
+#### New
+
+- **Shared image folders.** Images you use in several games no longer need a copy in each project. In **Manage the project › Images**, **Add shared folder…** picks a folder on the computer (also in Google Drive): the project remembers it by name, each computer remembers where it is, so the same project works on Mac and Windows. Shared images are called by name like the others; a project image with the same name wins, and `@Base/sword` picks the shared one. Change an image in the folder and every project that uses it follows. Shared images are not moved or deleted from Stella, **Copy into the project** makes a version for one game, and images dragged from the shared folder are not copied. The project ZIP, online games, backups and template and set packages take the shared images in use along, in the project's `shared` folder. On another computer a notice asks where the folder is. The `stella` command reads the same settings and takes `--shared Name=<folder>`. Desktop app only: the web version can't add shared folders, and uses the copies that the project ZIP carries.
+- **A template from a sheet you already have.** In **New component**, with **New template**, the **Sheet** menu now also lists the sheets already in the data file. Choose one and the template starts with one layer per column, named after it and already linked: images where the cells are file names or addresses, colored shapes for color codes, texts for the rest. The set uses the sheet's rows, so the cards are there right away; then you arrange the layers on the canvas.
+- **Copies from any column.** The number of copies no longer has to be in a column called `amount`: **Copies column…** in the set's ⋯ menu picks another one, such as `Quantity`, and **New component** suggests it when you link a sheet. Table, exports, statistics, the game table and `{card.copies}` all count with it. Projects that use `amount` stay as they are.
+- **The classic side panel, if you want it.** **Side panel** in ⚙ (Hidden / Visible, hidden by default) shows again the panel on the left with everything in the project: components, templates, images, styles, variables, documents, notes, tables, recorded games. The rest of the interface stays as it is. It can shrink to icons, be dragged wider or moved to the right, and shows only in a wide window.
+- **Text size in the guide.** **A−** and **A+** at the top of the guide make its text smaller or larger, in the Help window and in the separate window; Stella remembers the size. The text now starts a little larger than before.
+
+#### Improved
+
+- `stella check` reports `pick` filters written wrong: a `near=` piece that does not exist, a `dist=` or `diag=` that cannot be read (or without `near=`), an `if=` formula that does not parse.
+- **Frequently asked questions in the guide.** A new chapter 20 answers the questions that come up most often: using an Excel file you already have, copies in a column other than `amount`, the "No component has a field" notice, "Visible if" with empty cells, the eye on layers with a condition, "missing:" images, the old Stella icon on the Mac after an update (with the command that refreshes it), the side panel, opening Stella the first time, where to ask for help. It can be read in the Help window too.
+- The guide chapter on using an Excel file you already have now starts from **New component › New template** with the sheet chosen.
+- **"Keep together" button in the writing panel.** The button that keeps the selected text on one line now says **Keep together** instead of showing `_ _`.
+
+#### Fixes
+
+- **The eye now hides layers with a "Visible if" condition.** Closing the eye in the Layers panel hides the layer in the editor and on the cards even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card.
+- **"Visible if" warns when an empty cell is not empty.** If the condition tests a field whose layer has a base value (an image, a text), the window explains that an empty cell takes that value, so the condition sees it as filled, and that clearing the layer's base value leaves it empty.
+- **Add images starts from the last folder you used**, even after restarting Stella, instead of Downloads.
+- **Stella's icon is readable at small sizes** on the Mac: `.stella` files in the Finder list view and the app no longer show random pixels.
+- **Value layers are calculated in the right order.** A Value layer whose formula uses another Value layer, such as `=SWITCH({set.name}; "red deck"; "red"; {color})`, now gets that layer's result wherever it sits in the Layers list. Before, a formula placed above the layer it read (where new layers go) saw it empty, so a fill set to `{player}` stayed empty until the layer was moved below.
+- **Variant thumbnails show the right colors.** In the **Variants of …** window, the thumbnails of the base template and of the variants drew project colors (such as `paper`) and colors from fields (such as `{color}`) as black; now they look like the cards, with the data of the first card of a set that uses the template.
+- **The note under "A file you already have"** in **New project** also mentions **New template**, which since 1.20.0-beta.1 can start from a sheet in the file.
+
+### Italiano
+
+Questa versione porta le cartelle di immagini condivise per le immagini che usi in più giochi, i template creati da un foglio che hai già, il numero di copie da qualsiasi colonna, il pannello laterale classico come opzione e un capitolo di domande frequenti nella guida. Corregge anche l'occhio sui livelli con la condizione «Visibile se», l'ordine dei livelli Valore e i colori delle miniature delle varianti. Comprende le beta della 1.20.0.
+
+#### Novità
+
+- **Cartelle di immagini condivise.** Le immagini che usi in più giochi non devono più avere una copia in ogni progetto. In **Gestisci il progetto › Immagini**, **Aggiungi cartella condivisa…** sceglie una cartella del computer (anche in Google Drive): il progetto la ricorda per nome, ogni computer ricorda dove sta, così lo stesso progetto funziona sul Mac e su Windows. Le immagini condivise si richiamano per nome come le altre; un'immagine del progetto con lo stesso nome vince, e `@Base/spada` sceglie quella condivisa. Modifichi un'immagine nella cartella e tutti i progetti che la usano si aggiornano. Da Stella le immagini condivise non si spostano né si eliminano, **Copia nel progetto** fa una versione per un solo gioco, e le immagini trascinate dalla cartella condivisa non si copiano. Lo ZIP del progetto, le partite in rete, i backup e i pacchetti di template e set portano con sé le immagini condivise usate, nella cartella `shared` del progetto. Su un altro computer un avviso chiede dov'è la cartella. Il comando `stella` legge le stesse impostazioni e accetta `--shared Nome=<cartella>`. Solo nell'app per computer: la versione web non aggiunge cartelle condivise e usa le copie che porta lo ZIP del progetto.
+- **Un template da un foglio che hai già.** In **Nuovo componente**, con **Template nuovo**, il menu **Foglio** elenca ora anche i fogli già presenti nel file dei dati. Scegline uno e il template nasce con un livello per ogni colonna, con il suo nome e già collegato: immagini dove le celle sono nomi di file o indirizzi, forme colorate per i codici colore, testi per il resto. Il set usa le righe del foglio, quindi le carte ci sono subito; poi sistemi i livelli sulla tela.
+- **Copie da qualsiasi colonna.** Il numero di copie non deve più stare in una colonna che si chiama `amount`: **Colonna delle copie…** nel menu ⋯ del set ne sceglie un'altra, per esempio `Quantità`, e **Nuovo componente** la propone quando colleghi un foglio. Tabella, esportazione, statistiche, tavolo di gioco e `{card.copies}` contano con quella. I progetti che usano `amount` restano come sono.
+- **Il pannello laterale classico, se lo vuoi.** **Pannello laterale** in ⚙ (Nascosto / Visibile, nascosto di base) mostra di nuovo il pannello a sinistra con tutto il progetto: componenti, template, immagini, stili, variabili, documenti, note, tavoli, partite registrate. Il resto dell'interfaccia non cambia. Si riduce a icone, si allarga trascinando il bordo o si sposta a destra, e compare solo con la finestra ampia.
+- **Grandezza del testo nella guida.** **A−** e **A+** in cima alla guida rimpiccioliscono o ingrandiscono il testo, nella finestra Aiuto e in quella a parte; Stella ricorda la grandezza. Il testo parte un po' più grande di prima.
 
 #### Migliorato
 
+- `stella check` segnala i filtri di `pick` scritti male: un pezzo di `near=` che non c'è, un `dist=` o un `diag=` che non si leggono (o senza `near=`), una formula di `if=` che non si legge.
+- **Domande frequenti nella guida.** Un nuovo capitolo 20 risponde alle domande che arrivano più spesso: usare un file Excel che hai già, copie in una colonna diversa da `amount`, l'avviso «Nessun componente ha ancora un campo», «Visibile se» con le celle vuote, l'occhio sui livelli con una condizione, le immagini «manca:», l'icona vecchia di Stella sul Mac dopo un aggiornamento (con il comando che la rinfresca), il pannello laterale, aprire Stella la prima volta, dove chiedere aiuto. Si legge anche nella finestra Aiuto.
+- Il capitolo della guida sul file Excel che hai già ora parte da **Nuovo componente › Template nuovo** con il foglio scelto.
 - **Pulsante «Non spezzare» nel pannello di scrittura.** Il pulsante che tiene il testo scelto su una riga ora dice **Non spezzare** invece di mostrare `_ _`.
 
 #### Correzioni
 
+- **L'occhio ora nasconde i livelli con la condizione "Visibile se".** Chiudendo l'occhio nel pannello Livelli il livello sparisce nell'editor e sulle carte anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta.
+- **«Visibile se» avvisa quando una cella vuota non è vuota.** Se la condizione prova un campo il cui livello ha un valore di base (un'immagine, un testo), la finestra spiega che la cella vuota prende quel valore, quindi per la condizione è piena, e che cancellando il valore di base del livello resta vuota.
+- **Aggiungi immagini riparte dall'ultima cartella usata**, anche dopo aver riavviato Stella, invece che da Download.
+- **L'icona di Stella si legge anche piccola** sul Mac: i file `.stella` nella vista elenco del Finder e l'app non mostrano più pixel a caso.
+- **I livelli Valore si calcolano nell'ordine giusto.** Un livello Valore con una formula che usa un altro livello Valore, come `=SWITCH({set.name}; "mazzo rosso"; "red"; {colore})`, ora ne riceve il risultato in qualunque punto dell'elenco dei livelli si trovi. Prima una formula messa sopra il livello che leggeva (dove arrivano i livelli nuovi) lo vedeva vuoto, e un riempimento impostato a `{giocatore}` restava vuoto finché non si spostava il livello sotto.
 - **Le miniature delle varianti hanno i colori giusti.** Nella finestra **Varianti di …** le miniature del template di base e delle varianti disegnavano neri i colori del progetto (come `paper`) e quelli dai campi (come `{colore}`); ora sono come le carte, con i dati della prima carta di un set che usa il template.
 - **La nota sotto «Un file che hai già»** in **Nuovo progetto** cita anche **Template nuovo**, che dalla 1.20.0-beta.1 può partire da un foglio del file.
 
@@ -137,7 +186,7 @@ This version brings the whole user guide inside Stella, fixes the Help button on
 
 - **The complete guide inside Stella.** **Read the complete user guide**, in the Help window (F1), opens the guide in the app instead of the browser: the chapters on the left, one section at a time on the right, with **‹ Previous** and **Next ›**. Links between sections stay in the window; code blocks and tables read as such. Search results and **Search a function** open the section there. The pictures still come from the internet: without a connection a notice says so and the text can be read anyway.
 - **The guide in its own window.** **Open in a separate window** moves the guide to a window of its own, to maximize, move and keep next to Stella while you work.
-- **A manual for writing tables by hand.** *Programming the game table* teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic. It comes after the guide in the Help window, and in the search.
+- **A manual for writing tables by hand.** _Programming the game table_ teaches, step by step on the Marvels table, how to write `.table` and `.bot` files without Prepare the table or an AI agent, and lists every command by topic. It comes after the guide in the Help window, and in the search.
 - **Picks that follow the game.** `pick` takes the filters `if=<formula>` (only the pieces for which the formula is true, reading their card, their grid cell, counters and calculations) and `near=@<piece> dist=<n> diag=yes` (only the pieces within n steps in the same grid). After the choice `{cell.num}` gives the chosen piece's cell.
 - Calculations that compare (`AND`, `>`…) are worth 1 when true and 0 when false.
 
@@ -156,7 +205,7 @@ Questa versione porta tutta la guida dentro Stella, corregge il tasto Aiuto sul 
 
 - **La guida completa dentro Stella.** **Leggi la guida completa**, nella finestra Aiuto (F1), apre la guida nell'app invece che nel browser: i capitoli a sinistra, una sezione alla volta a destra, con **‹ Precedente** e **Successiva ›**. I link fra le sezioni restano nella finestra; blocchi di codice e tabelle si leggono come tali. I risultati della ricerca e **Cerca una funzione** aprono lì la sezione. Le immagini arrivano ancora da internet: senza connessione un avviso lo dice e il testo si legge lo stesso.
 - **La guida in una finestra sua.** **Apri in una finestra a parte** porta la guida in una finestra a parte, da ingrandire, spostare e tenere accanto a Stella mentre si lavora.
-- **Un manuale per scrivere i tavoli a mano.** *Programmare il tavolo di gioco* insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento. Si legge dopo la guida nella finestra Aiuto, e si trova con la ricerca.
+- **Un manuale per scrivere i tavoli a mano.** _Programmare il tavolo di gioco_ insegna, passo per passo sul tavolo di Meraviglie, a scrivere i file `.table` e `.bot` senza Prepara il tavolo né un agente IA, ed elenca tutti i comandi per argomento. Si legge dopo la guida nella finestra Aiuto, e si trova con la ricerca.
 - **Scelte che seguono la partita.** `pick` ha i filtri `if=<formula>` (solo i pezzi per cui la formula è vera, leggendo la loro carta, la loro casella, i contatori e i calcoli) e `near=@<pezzo> dist=<n> diag=yes` (solo i pezzi a non più di n passi nella stessa griglia). Dopo la scelta `{cell.num}` dà la casella del pezzo scelto.
 - I calcoli che confrontano (`AND`, `>`…) valgono 1 se veri e 0 se falsi.
 
@@ -202,7 +251,7 @@ This version gathers the 1.19.1 betas and adds player preferences on the game ta
 - **A free note at the end of the test** on tables without `question` lines, which goes into the playtest summary.
 - **Change data sheet…** in the set's ⋯ menu links a set to another sheet of the data file.
 - **− and + on table counters**, inside the counter's top corners.
-- **+ Image**, **_ _** (keep together) and **Paragraph ▾** in the writing panel; a size slider for the tiles in the area homes; **Outer marks: To the edge of the sheet** in the PDF; `{set.name}` in the `template` formula.
+- **+ Image**, **\_ \_** (keep together) and **Paragraph ▾** in the writing panel; a size slider for the tiles in the area homes; **Outer marks: To the edge of the sheet** in the PDF; `{set.name}` in the `template` formula.
 - **DPI in the Tabletop Simulator export.** The **Maximum size** choices show the DPI each one gives to the sets being exported.
 
 #### Fixes
@@ -231,7 +280,7 @@ Questa versione raccoglie le beta della 1.19.1 e aggiunge le preferenze del gioc
 - **Una nota libera a fine test** sui tavoli senza righe `question`, che finisce nel riassunto del playtest.
 - **Cambia foglio dati…** nel menu ⋯ del set collega un set a un altro foglio del file dati.
 - **− e + sui contatori del tavolo**, dentro gli angoli in alto del contatore.
-- **+ Immagine**, **_ _** (non spezzare) e **Paragrafo ▾** nel pannello di scrittura; un cursore per la grandezza delle schede nelle case delle aree; **Segni esterni: Fino al bordo del foglio** nel PDF; `{set.name}` nella formula `template`.
+- **+ Immagine**, **\_ \_** (non spezzare) e **Paragrafo ▾** nel pannello di scrittura; un cursore per la grandezza delle schede nelle case delle aree; **Segni esterni: Fino al bordo del foglio** nel PDF; `{set.name}` nella formula `template`.
 - **DPI nell'esportazione per Tabletop Simulator.** Le scelte di **Dimensione massima** mostrano i DPI che danno ai set esportati.
 
 #### Correzioni
@@ -319,7 +368,7 @@ Questa versione raccoglie le beta della 1.19.1 e aggiunge le preferenze del gioc
 
 - **Image button in the writing panel.** Next to **+ Icon** there is **+ Image**: it opens the project images and puts the chosen one into the text at the cursor, in line like an icon.
 - **Size of the tiles in the area homes.** A slider on the right of each section heading (Components, Templates, Documents…) makes the tiles smaller or larger; the thumbnails shrink with them and Stella remembers the size. On tiles that can be dragged to change the order, the pointer becomes a hand.
-- **Keep together and paragraph in the writing panel.** **_ _** keeps the selected text on one line (`_4{coin}_`) and **Paragraph ▾** sets the alignment and balanced lines (`{center}`, `{balance}`) without switching to code.
+- **Keep together and paragraph in the writing panel.** **\_ \_** keeps the selected text on one line (`_4{coin}_`) and **Paragraph ▾** sets the alignment and balanced lines (`{center}`, `{balance}`) without switching to code.
 - **Outer crop marks to the edge of the sheet.** In the PDF, **Outer marks: To the edge of the sheet** extends the cut lines around the block of components to the edge of the sheet, to line it up on the paper cutter, whatever the marks between components.
 - **`{set.name}` in the variant formula.** The formula of a Value layer named `template` now reads the system variables and the project variables, so one template with variants can give each deck its own look (one deck per player with the same cards).
 
@@ -334,7 +383,7 @@ Questa versione raccoglie le beta della 1.19.1 e aggiunge le preferenze del gioc
 
 - **Tasto Immagine nel pannello di scrittura.** Accanto a **+ Icona** c'è **+ Immagine**: apre le immagini del progetto e mette quella scelta nel testo, al cursore, in linea come un'icona.
 - **Dimensione delle schede nelle case delle aree.** Un cursore a destra dell'intestazione di ogni sezione (Componenti, Template, Documenti…) rimpicciolisce o ingrandisce le schede; le miniature si adattano e Stella ricorda la misura. Sulle schede che si trascinano per cambiare l'ordine il puntatore diventa una mano.
-- **Non spezzare e paragrafo nel pannello di scrittura.** **_ _** tiene il testo scelto su una riga (`_4{moneta}_`) e **Paragrafo ▾** imposta l'allineamento e le righe bilanciate (`{center}`, `{balance}`) senza passare al codice.
+- **Non spezzare e paragrafo nel pannello di scrittura.** **\_ \_** tiene il testo scelto su una riga (`_4{moneta}_`) e **Paragrafo ▾** imposta l'allineamento e le righe bilanciate (`{center}`, `{balance}`) senza passare al codice.
 - **Segni di taglio esterni fino al bordo del foglio.** Nel PDF, **Segni esterni: Fino al bordo del foglio** prolunga le linee di taglio attorno al blocco di componenti fino al bordo del foglio, per allinearlo alla taglierina, qualunque siano i segni tra un componente e l'altro.
 - **`{set.name}` nella formula della variante.** La formula di un livello Valore chiamato `template` legge ora le variabili di sistema e quelle del progetto, così un solo template con varianti dà a ogni mazzo il suo aspetto (un mazzo per giocatore con le stesse carte).
 
