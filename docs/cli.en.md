@@ -32,6 +32,8 @@ The `stella` command lets an AI agent (Claude Code, Codex, Cursor…) or a scrip
 
 `info`, `check`, `template`, `stats`, `notes`, `playtests`, `docs` and `sync` accept `--json`. `stella --help` lists the commands.
 
+The project's shared image folders (`sharedFolders` in `stella.json`) are found where the app settings on that computer say; `--shared Name=<folder>`, repeatable, overrides them for one command (for example on a computer without the app). `info` lists them, `check` says when an image is missing because its folder is not there.
+
 ## How to run it
 
 - Installed app: `"<path of the program>" --cli <command>`. On Mac the program is inside the bundle, for example `"/Applications/Stella.app/Contents/MacOS/Stella" --cli info ~/Documents/Stella/Test`.

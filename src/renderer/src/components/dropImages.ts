@@ -26,7 +26,11 @@ export async function importDropped(e: React.DragEvent, to?: string): Promise<st
   const data = await Promise.all(
     files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }))
   )
-  const { update, paths } = await window.api.dropImages(data, to ?? getImagesFolder())
+  // dove sono sul computer: un file che sta già in una cartella condivisa non si copia (3.4)
+  const from = await Promise.all(
+    files.map((file) => window.api.droppedPath({ file, handle: null }).catch(() => null))
+  )
+  const { update, paths } = await window.api.dropImages(data, to ?? getImagesFolder(), from)
   publishAssetsUpdate(update)
   return paths.map((p) => assetRefName(p, update.assets))
 }

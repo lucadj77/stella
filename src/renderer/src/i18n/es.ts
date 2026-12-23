@@ -4635,6 +4635,33 @@ export const es: Record<MessageKey, string> = {
   'images.badFolder': '«{folder}» no es un nombre de carpeta válido',
   'images.exists': 'Ya existe un archivo {file}: cambia el nombre de uno de los dos antes de mover',
   'images.notFound': '{file} no es una imagen del proyecto',
+  'shared.badName': '«{name}» no es un nombre válido para una carpeta compartida',
+  'shared.title': 'Carpetas compartidas',
+  'shared.hint':
+    'Carpetas de imágenes usadas por varios proyectos: las imágenes no se copian en el proyecto y se modifican en un solo sitio. Cada ordenador recuerda dónde está cada carpeta.',
+  'shared.add': 'Añadir carpeta compartida…',
+  'shared.locate': 'Elegir dónde está…',
+  'shared.change': 'Cambiar…',
+  'shared.remove': 'Quitar del proyecto',
+  'shared.removeTitle': '¿Quitar la carpeta compartida {name} de este proyecto?',
+  'shared.removeMessage':
+    'Las imágenes se quedan en la carpeta y en los otros proyectos. En este proyecto, las cartas que las usan las mostrarán como ausentes.',
+  'shared.notFound': 'No se encuentra en este ordenador',
+  'shared.embedded': 'Se usa la copia dentro del proyecto',
+  'shared.none': 'Este proyecto no usa carpetas compartidas.',
+  'shared.webHint':
+    'En el navegador las carpetas compartidas se leen de su copia dentro del proyecto (carpeta shared/), que el ZIP del proyecto y el juego en red incluyen.',
+  'shared.missingBanner':
+    'La carpeta compartida {name} no se encuentra en este ordenador: faltan sus imágenes.',
+  'shared.group': 'Carpeta compartida {name}',
+  'shared.copyToProject': 'Copiar en el proyecto',
+  'shared.copyHint':
+    'Una copia en assets/ que solo usa este proyecto: con el mismo nombre, la imagen del proyecto gana a la compartida.',
+  'shared.reveal': 'Mostrar en la carpeta',
+  'shared.readOnly':
+    'Las imágenes de las carpetas compartidas no se mueven ni se eliminan desde aquí, porque otros proyectos también las usan: hazlo en el Finder o el Explorador.',
+  'shared.covered':
+    'No usada: gana {path}, una imagen del proyecto con el mismo nombre. Escribe @{name}/{stem} para usar esta.',
   'images.selected': '{n} imágenes seleccionadas',
   'images.selectHint': 'Selecciona una imagen para ver dónde se usa.',
   'images.noneHere': 'Ninguna imagen coincide.',

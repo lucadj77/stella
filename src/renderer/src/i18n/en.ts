@@ -4552,6 +4552,33 @@ export const en = {
   'images.badFolder': '"{folder}" is not a valid folder name',
   'images.exists': 'There is already a file {file}: rename one of the two before moving',
   'images.notFound': '{file} is not an image of the project',
+  'shared.badName': '"{name}" is not a valid name for a shared folder',
+  'shared.title': 'Shared folders',
+  'shared.hint':
+    'Image folders used by several projects: their images are not copied into the project, and you edit them in one place. Each computer remembers where each folder is.',
+  'shared.add': 'Add shared folder…',
+  'shared.locate': 'Choose where it is…',
+  'shared.change': 'Change…',
+  'shared.remove': 'Remove from project',
+  'shared.removeTitle': 'Remove the shared folder {name} from this project?',
+  'shared.removeMessage':
+    'The images stay in the folder and in the other projects. In this project, cards that use them will show them as missing.',
+  'shared.notFound': 'Not found on this computer',
+  'shared.embedded': 'Using the copy inside the project',
+  'shared.none': 'This project uses no shared folder.',
+  'shared.webHint':
+    'In the browser, shared folders are read from their copy inside the project (shared/ folder), which the project ZIP and online play include.',
+  'shared.missingBanner':
+    'The shared folder {name} is not found on this computer: its images are missing.',
+  'shared.group': 'Shared folder {name}',
+  'shared.copyToProject': 'Copy into the project',
+  'shared.copyHint':
+    'A copy in assets/ that only this project uses: with the same name, the project image wins over the shared one.',
+  'shared.reveal': 'Show in folder',
+  'shared.readOnly':
+    'Images of shared folders are not moved or deleted here, because other projects use them too: do it in Finder or Explorer.',
+  'shared.covered':
+    'Not used: {path}, a project image with the same name, wins. Write @{name}/{stem} to use this one.',
   'images.selected': '{n} images selected',
   'images.selectHint': 'Select an image to see where it is used.',
   'images.noneHere': 'No image matches.',

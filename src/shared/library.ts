@@ -118,6 +118,8 @@ export interface CatalogUpdate {
 /** Stato degli asset dopo un'importazione, per aggiornare il progetto aperto */
 export interface AssetsUpdate {
   assets: string[]
+  /** Cartelle condivise che non si trovano (3.4) */
+  sharedMissing?: string[]
   fonts: ProjectFont[]
   sources: Sources
 }

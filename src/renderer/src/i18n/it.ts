@@ -4614,6 +4614,33 @@ export const it: Record<MessageKey, string> = {
   'images.badFolder': '«{folder}» non è un nome di cartella valido',
   'images.exists': "C'è già un file {file}: rinomina uno dei due prima di spostare",
   'images.notFound': "{file} non è un'immagine del progetto",
+  'shared.badName': '«{name}» non è un nome valido per una cartella condivisa',
+  'shared.title': 'Cartelle condivise',
+  'shared.hint':
+    'Cartelle di immagini usate da più progetti: le immagini non si copiano nel progetto e si modificano in un posto solo. Ogni computer ricorda dove sta ogni cartella.',
+  'shared.add': 'Aggiungi cartella condivisa…',
+  'shared.locate': "Scegli dov'è…",
+  'shared.change': 'Cambia…',
+  'shared.remove': 'Togli dal progetto',
+  'shared.removeTitle': 'Togliere la cartella condivisa {name} da questo progetto?',
+  'shared.removeMessage':
+    'Le immagini restano nella cartella e negli altri progetti. In questo progetto le carte che le usano le mostreranno come mancanti.',
+  'shared.notFound': 'Non si trova su questo computer',
+  'shared.embedded': 'Si usa la copia dentro il progetto',
+  'shared.none': 'Questo progetto non usa cartelle condivise.',
+  'shared.webHint':
+    'Nel browser le cartelle condivise si leggono dalla loro copia dentro il progetto (cartella shared/), che lo ZIP del progetto e il gioco in rete includono.',
+  'shared.missingBanner':
+    'La cartella condivisa {name} non si trova su questo computer: le sue immagini mancano.',
+  'shared.group': 'Cartella condivisa {name}',
+  'shared.copyToProject': 'Copia nel progetto',
+  'shared.copyHint':
+    "Una copia in assets/ che usa solo questo progetto: con lo stesso nome, l'immagine del progetto vince su quella condivisa.",
+  'shared.reveal': 'Mostra nella cartella',
+  'shared.readOnly':
+    'Le immagini delle cartelle condivise non si spostano né si eliminano da qui, perché le usano anche altri progetti: fallo dal Finder o da Esplora file.',
+  'shared.covered':
+    "Non usata: vince {path}, un'immagine del progetto con lo stesso nome. Scrivi @{name}/{stem} per usare questa.",
   'images.selected': '{n} immagini selezionate',
   'images.selectHint': "Seleziona un'immagine per vedere dove è usata.",
   'images.noneHere': 'Nessuna immagine corrisponde.',

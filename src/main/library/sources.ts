@@ -3,6 +3,7 @@ import { join } from 'path'
 import { writeFileSafe } from '../fs'
 import { SOURCES_FILE, type AssetsUpdate, type Sources } from '../../shared/library'
 import { listAssets } from '../project/assets'
+import { listSharedAssets, projectSharedNames, readSharedSources } from '../project/sharedFolders'
 import { readProjectFonts } from '../project/fonts'
 
 // assets/sources.json: provenienza e licenza dei file importati, una voce per percorso
@@ -32,10 +33,16 @@ export async function updateSources(folder: string, entries: Sources): Promise<S
 }
 
 export async function assetsUpdate(folder: string, sources?: Sources): Promise<AssetsUpdate> {
-  const assets = await listAssets(folder)
+  const own = await listAssets(folder)
+  const shared = await listSharedAssets(folder, projectSharedNames(folder))
+  const assets = [...own, ...shared.assets]
   return {
     assets,
+    sharedMissing: shared.missing,
     fonts: await readProjectFonts(folder, assets),
-    sources: sources ?? (await readSources(folder))
+    sources: {
+      ...(await readSharedSources(folder, projectSharedNames(folder))),
+      ...(sources ?? (await readSources(folder)))
+    }
   }
 }

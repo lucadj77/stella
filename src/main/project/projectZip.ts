@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from 'fs/promises'
 import { join, relative, resolve, sep } from 'path'
 import { exists } from '../fs'
 import { isManifest } from './backup'
+import { sharedSourcesFor, usedSharedFiles } from './sharedCopies'
 import { MessageError, msg } from '../../shared/messages'
 import { LEGACY_PROJECT_FILES, PROJECT_FILE } from '../../shared/project'
 import { projectFolderName } from '../../shared/model/projectName'
@@ -60,16 +61,29 @@ export function forGuest(file: string, table: string | null): boolean {
 export async function buildProjectZip(
   folder: string,
   /** Per gli ospiti di una partita in rete: solo i file del gioco e il tavolo in uso */
-  guest?: { table: string | null }
+  guest?: { table: string | null },
+  /**
+   * shared: le immagini delle cartelle condivise usate dal progetto vanno nello ZIP, in
+   * shared/<nome>/ (3.4). Per gli ospiti sempre: senza, vedrebbero carte vuote
+   */
+  opts: { shared?: boolean } = {}
 ): Promise<Uint8Array> {
   const root = resolve(folder)
   const zip = new JSZip()
-  for (const f of await projectFiles(root)) {
-    if (guest && !forGuest(f, guest.table)) continue
+  const add = (f: string, data: Uint8Array | string): void => {
     const lower = f.toLowerCase()
-    zip.file(f, await readFile(join(root, f)), {
+    zip.file(f, data, {
       compression: STORED.some((e) => lower.endsWith(e)) ? 'STORE' : 'DEFLATE'
     })
+  }
+  for (const f of await projectFiles(root)) {
+    if (guest && !forGuest(f, guest.table)) continue
+    add(f, await readFile(join(root, f)))
+  }
+  if (guest || opts.shared !== false) {
+    const copies = await usedSharedFiles(root)
+    for (const c of copies) add(c.inProject, await readFile(c.file))
+    for (const [f, text] of Object.entries(await sharedSourcesFor(root, copies))) add(f, text)
   }
   return zip.generateAsync({ type: 'uint8array' })
 }

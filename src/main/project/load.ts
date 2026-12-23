@@ -12,6 +12,7 @@ import { projectFilePath } from './projectFile'
 import { PROJECT_FOLDERS } from './create'
 import { readSpreadsheet, xlsxLosses } from './spreadsheet'
 import { listAssets } from './assets'
+import { listSharedAssets, readSharedSources } from './sharedFolders'
 import { readProjectFonts } from './fonts'
 import { readBots, readDocuments, readNotes, readTables } from './notes'
 import { completeInterrupted, readPlaytests } from '../playtest/files'
@@ -72,7 +73,8 @@ export async function loadProject(folder: string): Promise<LoadedProject> {
     }
   }
 
-  const assets = await listAssets(folder)
+  const shared = await listSharedAssets(folder, file.sharedFolders ?? [])
+  const assets = [...(await listAssets(folder)), ...shared.assets]
   // un file che non si riesce a riscrivere lo dirà il salvataggio
   const dataFileLosses =
     extname(dataPath).toLowerCase() === '.xlsx' && (await exists(dataPath))
@@ -87,8 +89,12 @@ export async function loadProject(folder: string): Promise<LoadedProject> {
     diskSheets: sheets.map((s) => s.name),
     templates,
     assets,
+    ...(shared.missing.length ? { sharedMissing: shared.missing } : {}),
     fonts: await readProjectFonts(folder, assets),
-    sources: await readSources(folder),
+    sources: {
+      ...(await readSharedSources(folder, file.sharedFolders ?? [])),
+      ...(await readSources(folder))
+    },
     notes: await readNotes(folder),
     documents: await readDocuments(folder),
     tables: await readTables(folder),

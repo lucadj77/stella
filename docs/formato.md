@@ -111,7 +111,9 @@ Un campo della carta con lo stesso nome di una variabile vince sulla variabile.
 "numberFormats": { "de": "fr" }
 ```
 
-`imagesFolder` (facoltativo) è la cartella sotto `assets/` dove l'app mette le immagini nuove: aggiunte, trascinate dal computer o scaricate. Può essere annidata (`images/eroi`); senza il campo è `images`. Le icone importate non la seguono.
+`imagesFolder` (facoltativo) è la cartella sotto `assets/` dove l'app mette le immagini nuove: aggiunte, trascinate dal computer o scaricate. Può essere annidata (`images/eroi`); senza il campo è `images`. Le icone importate non la seguono. Può anche essere una cartella condivisa (`@Base` o `@Base/eroi`).
+
+`sharedFolders` (facoltativo) elenca per nome le cartelle di immagini condivise con altri progetti (`["Base"]`). Dove stanno lo dicono le impostazioni dell'app di ogni computer; se il computer non la conosce vale la copia dentro il progetto, `shared/<nome>/`, che mettono lo ZIP del progetto, il tavolo in rete e i backup. I loro file si richiamano per nome come quelli di `assets/` (un file del progetto con lo stesso nome vince), o con `@Base/nome` per sceglierne la cartella.
 
 ```json
 "imagesFolder": "images/eroi"
@@ -228,4 +230,3 @@ Un template derivato ha `extends` con il nome del template base e in `changes` s
 ### Template per carta
 
 Una colonna facoltativa `template` nel foglio sceglie il template di una singola carta; vuota vale il template del set. Il template scelto deve avere le misure di quello del set, perché le carte di un set si stampano insieme; altrimenti la carta usa il template del set e Stella lo segnala. Se la cella è vuota e il template del set ha un livello Valore `template` con una formula, la formula sceglie il template della carta; legge i campi della carta, le variabili del progetto e quelle di sistema, come `{set.name}`.
-

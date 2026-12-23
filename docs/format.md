@@ -98,7 +98,9 @@ A card field with the same name as a variable wins over the variable.
 "sets": [{ "name": "Heroes", "template": "hero", "names": { "it": "Eroi" } }]
 ```
 
-`imagesFolder` (optional) is the folder under `assets/` where the app puts new images: added, dragged from the computer or downloaded. It can be nested (`images/heroes`); without the field it is `images`. Imported icons do not follow it.
+`imagesFolder` (optional) is the folder under `assets/` where the app puts new images: added, dragged from the computer or downloaded. It can be nested (`images/heroes`); without the field it is `images`. Imported icons do not follow it. It can also be a shared folder (`@Base` or `@Base/heroes`).
+
+`sharedFolders` (optional) lists by name the image folders shared with other projects (`["Base"]`). Where they are is in the app settings of each computer; if the computer does not know a folder, the copy inside the project, `shared/<name>/`, is used: the project ZIP, the online table and backups put it there. Their files are called by name like those of `assets/` (a project file with the same name wins), or as `@Base/name` to pick the folder.
 
 ```json
 "imagesFolder": "images/heroes"
@@ -215,4 +217,3 @@ A derived template has `extends` with the name of the base template and in `chan
 ### Template per card
 
 An optional `template` column in the sheet chooses the template of a single card; empty means the template of the set. The chosen template must have the size of the set's one, because the cards of a set are printed together; otherwise the card uses the set's template and Stella reports it. If the cell is empty and the set's template has a Value layer `template` with a formula, the formula picks the card's template; it reads the card's fields, the project variables and the system variables, such as `{set.name}`.
-

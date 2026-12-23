@@ -1,4 +1,7 @@
+import { assetsUpdate } from '../main/library/sources'
 import { downloadSkill } from '../shared/skill'
+import { setProjectShared } from '../main/project/sharedFolders'
+import { copySharedToProject } from '../main/library/images'
 import { mkdir, onFileChange, readFile, writeFile } from './shims/fs'
 import { basename, dirname, join } from './shims/path'
 import { projectFolderName, PROJECT_ZIP_EXT } from '../shared/model/projectName'
@@ -243,6 +246,7 @@ export const webApi: Api = {
         console.error(e)
       )
     const project = await loadProject(f)
+    setProjectShared(f, project.file.sharedFolders)
     await openAssets(f)
     folder = f
     projectName = project.file.name || f
@@ -386,6 +390,16 @@ export const webApi: Api = {
   // le immagini collegate le tiene la cache del browser
   forgetRemoteImages: async () => {},
   dropImages: (files, to) => dropImages(projectFolder(), files, to),
+  // cartelle condivise: nel browser solo le copie dentro il progetto (shared/<nome>)
+  setProjectSharedFolders: async (names) => {
+    setProjectShared(projectFolder(), names)
+    await openAssets(projectFolder())
+    return assetsUpdate(projectFolder())
+  },
+  copySharedToProject: async (paths, to) => {
+    const out = await copySharedToProject(projectFolder(), paths, to)
+    return { update: await assetsUpdate(projectFolder()), paths: out }
+  },
   saveCredits: async (text) => {
     const dir = join(projectFolder(), 'export')
     await mkdir(dir, { recursive: true })

@@ -4690,6 +4690,33 @@ export const fr: Record<MessageKey, string> = {
   'images.badFolder': " « {folder} »  n'est pas un nom de dossier valide",
   'images.exists': "Il existe déjà un fichier {file} : renommez l'un des deux avant de déplacer",
   'images.notFound': "{file} n'est pas une image du projet",
+  'shared.badName': "« {name} » n'est pas un nom valide pour un dossier partagé",
+  'shared.title': 'Dossiers partagés',
+  'shared.hint':
+    "Dossiers d'images utilisés par plusieurs projets : les images ne sont pas copiées dans le projet et se modifient à un seul endroit. Chaque ordinateur retient où se trouve chaque dossier.",
+  'shared.add': 'Ajouter un dossier partagé…',
+  'shared.locate': 'Choisir où il se trouve…',
+  'shared.change': 'Changer…',
+  'shared.remove': 'Retirer du projet',
+  'shared.removeTitle': 'Retirer le dossier partagé {name} de ce projet ?',
+  'shared.removeMessage':
+    'Les images restent dans le dossier et dans les autres projets. Dans ce projet, les cartes qui les utilisent les montreront comme manquantes.',
+  'shared.notFound': 'Introuvable sur cet ordinateur',
+  'shared.embedded': 'La copie dans le projet est utilisée',
+  'shared.none': "Ce projet n'utilise aucun dossier partagé.",
+  'shared.webHint':
+    'Dans le navigateur, les dossiers partagés sont lus depuis leur copie dans le projet (dossier shared/), que le ZIP du projet et le jeu en réseau incluent.',
+  'shared.missingBanner':
+    'Le dossier partagé {name} est introuvable sur cet ordinateur : ses images manquent.',
+  'shared.group': 'Dossier partagé {name}',
+  'shared.copyToProject': 'Copier dans le projet',
+  'shared.copyHint':
+    "Une copie dans assets/ que seul ce projet utilise : à nom égal, l'image du projet l'emporte sur celle partagée.",
+  'shared.reveal': 'Afficher dans le dossier',
+  'shared.readOnly':
+    "Les images des dossiers partagés ne se déplacent ni ne se suppriment ici, car d'autres projets les utilisent aussi : faites-le dans le Finder ou l'Explorateur.",
+  'shared.covered':
+    'Non utilisée : {path}, une image du projet du même nom, l’emporte. Écrivez @{name}/{stem} pour utiliser celle-ci.',
   'images.selected': '{n} images sélectionnées',
   'images.selectHint': 'Sélectionnez une image pour voir où elle est utilisée.',
   'images.noneHere': 'Aucune image ne correspond.',
