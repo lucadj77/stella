@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { tableProblems } from '../tableCheck'
 import {
   tableIsEmpty,
+  wizardDecks,
   wizardDefaults,
+  wizardFlowDefaults,
+  wizardGrids,
   wizardId,
   wizardTable,
   type WizardSet,
@@ -113,5 +116,90 @@ describe('empty tables', () => {
     expect(tableIsEmpty('players 1-4\narea common\n')).toBe(true)
     expect(tableIsEmpty('// mine\nplayers 2\ncolor #333 // green\narea player "Me"\n')).toBe(true)
     expect(tableIsEmpty('players 2\narea common\ndeck Cards 0,0\n')).toBe(false)
+  })
+  it('writes turns, phases, steps, recipes and scores', () => {
+    const comps = [
+      { ...wizardDefaults(sets[0]), grid: { rows: 1, cols: 4, face: 'up' as const } },
+      { ...wizardDefaults(sets[5]), leftover: 'box' as const, hand: 2 }
+    ]
+    const a = { players: { min: 2, max: 4 }, comps, pieces: [] }
+    expect(wizardDecks(a, sets)).toEqual(['Market cards'])
+    expect(wizardGrids(a, sets)).toEqual(['Market cards'])
+    const flow = {
+      ...wizardFlowDefaults(),
+      rounds: 8,
+      first: 'random' as const,
+      phases: [
+        {
+          name: 'Income',
+          mode: 'auto' as const,
+          steps: [],
+          recipes: [{ kind: 'draw' as const, count: 1, deck: 'Market cards' }]
+        },
+        {
+          name: 'Actions',
+          mode: 'turn' as const,
+          recipes: [],
+          steps: [
+            {
+              name: 'Draw',
+              recipes: [{ kind: 'draw' as const, count: 1, deck: 'Market cards' }]
+            },
+            {
+              name: 'Buy',
+              recipes: [
+                { kind: 'mustPlay' as const },
+                { kind: 'refill' as const, deck: 'Market cards' }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+    const text = wizardTable(
+      {
+        ...a,
+        flow,
+        scores: [
+          { label: 'Cards', kind: 'count' },
+          { label: 'Points', kind: 'sum', column: 'Name', set: 'Market cards' },
+          { label: 'Bonus', kind: 'manual' }
+        ]
+      },
+      sets,
+      texts
+    )
+    expect(text).toContain('turns first=random')
+    expect(text).toContain('round "Round" max=8')
+    expect(text).toContain('phase "Income" mode=auto')
+    expect(text).toContain('step "Buy"')
+    expect(text).toContain('  on phase.start "Income"')
+    expect(text).toContain('  deal 1 from=@market-cards "Hand"')
+    expect(text).toContain('  refill @market-cards-table from=@market-cards face=up')
+    expect(text).toContain('  if placed @area < 1')
+    expect(text).toContain('score "Points" =SUM(area.Name, set="Market cards")')
+    expect(tableProblems(text, names)).toEqual([])
+    // un turno semplice: le ricette vanno al turno
+    const simple = wizardTable(
+      {
+        ...a,
+        flow: {
+          ...wizardFlowDefaults(),
+          phases: [
+            {
+              name: '',
+              mode: 'turn',
+              steps: [],
+              recipes: [{ kind: 'mustPlay' }]
+            }
+          ]
+        }
+      },
+      sets,
+      texts
+    )
+    expect(simple).not.toContain('phase ')
+    expect(simple).toContain('  on turn.end\n  if placed @area since=turn < 1')
+    expect(tableProblems(simple, names)).toEqual([])
   })
 })

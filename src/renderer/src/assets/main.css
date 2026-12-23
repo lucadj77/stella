@@ -18687,3 +18687,20 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .table-side.editing.collapsed {
   display: none !important;
 }
+.table-wiz-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.table-wiz-add {
+  align-self: flex-start;
+}
+.table-wiz-score {
+  flex-wrap: wrap;
+}
+.table-wiz-recipe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

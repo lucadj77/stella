@@ -10,8 +10,13 @@ import type { ProjectMeta } from '../../../shared/model/system'
 import type { SetupItem } from '../../../shared/model/setup'
 import { GENERIC_SHAPES, PIECE_COLORS, type GenericShape } from '../../../shared/table'
 import {
+  wizardDecks,
   wizardDefaults,
+  wizardFlowDefaults,
+  wizardGrids,
   wizardTable,
+  type WizardFlow,
+  type WizardScore,
   type WizardComp,
   type WizardBoardGrid,
   type WizardPieces,
@@ -20,9 +25,20 @@ import {
 import { boardGridSpec, cardSize } from '../render/setupGeometry'
 import { projectDieFaces, setCopies } from './start'
 import { TableFace } from './GenericFace'
+import { PhasesForm, RecipesForm, ScoresForm, TurnsForm } from './WizardFlow'
 
 // i tabelloni prima: le griglie delle carte si possono posare sopra
 const KIND_ORDER: ComponentKind[] = ['board', 'card', 'tile', 'token', 'standee', 'die']
+
+/** Le colonne con soli numeri (almeno uno), da sommare nei punteggi */
+function numberColumns(s: LoadedSet): string[] {
+  const d = s.data
+  if (!d) return []
+  return d.headers.filter((_, i) => {
+    const cells = d.rows.map((r) => (r[i] ?? '').trim()).filter(Boolean)
+    return cells.length > 0 && cells.every((c) => /^-?\d+([.,]\d+)?$/.test(c))
+  })
+}
 
 /** I set del progetto come li vede il percorso */
 function wizardSets(sets: LoadedSet[], templates: Template[]): WizardSet[] {
@@ -48,7 +64,8 @@ function wizardSets(sets: LoadedSet[], templates: Template[]): WizardSet[] {
       h: size.h,
       rows,
       dice,
-      headers: s.data?.headers ?? []
+      headers: s.data?.headers ?? [],
+      numbers: numberColumns(s)
     })
   }
   return out.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
@@ -352,6 +369,8 @@ export default function TableWizard({
   const [players, setPlayers] = useState({ min: 2, max: 4 })
   const [comps, setComps] = useState<WizardComp[]>(() => all.map(wizardDefaults))
   const [pieces, setPieces] = useState<WizardPieces[]>([])
+  const [flow, setFlow] = useState<WizardFlow | null>(() => wizardFlowDefaults())
+  const [scores, setScores] = useState<WizardScore[]>([])
   /** -1 l'inizio, 0 la scelta dei componenti, poi uno per componente, i pezzi generici, la fine */
   const [step, setStep] = useState(-1)
   const chosen = comps.filter((c) => c.use)
@@ -359,7 +378,12 @@ export default function TableWizard({
   const onBoards = chosen.filter((c) => c.grid?.on && chosen.some((b) => b.set === c.grid!.on))
   const pages = chosen.length
   const piecesStep = pages + 1
-  const endStep = pages + 2
+  // la parte 2: turni, poi (se ci sono) fasi e ricette, poi i punteggi
+  const turnsStep = pages + 2
+  const phasesStep = flow ? pages + 3 : -10
+  const recipesStep = flow ? pages + 4 : -10
+  const scoresStep = flow ? pages + 5 : pages + 3
+  const endStep = scoresStep + 1
   const kindLabel = (k: ComponentKind): string => t(`kind.${k}`)
   const kindsLabel = (k: ComponentKind): string => {
     if (k === 'die') return t('table.wiz.dice')
@@ -378,7 +402,7 @@ export default function TableWizard({
   const text = useMemo(
     () =>
       wizardTable(
-        { players, comps, pieces },
+        { players, comps, pieces, ...(flow ? { flow } : {}), scores },
         all,
         {
           common: t('table.wiz.areaCommon'),
@@ -388,11 +412,16 @@ export default function TableWizard({
           tableId: t('table.wiz.tableId'),
           discards: (s) => t('table.wiz.discardsLabel', { name: s }),
           reshuffle: (s) => t('table.wiz.autoReshuffle', { name: s }),
-          endGame: (s) => t('table.wiz.autoEnd', { name: s })
+          endGame: (s) => t('table.wiz.autoEnd', { name: s }),
+          round: t('table.wiz.roundName'),
+          draw: (n, s) => t('table.wiz.autoDraw', { n, name: s }),
+          refill: (s) => t('table.wiz.autoRefill', { name: s }),
+          mustPlay: t('table.wiz.autoMustPlay'),
+          mustPlayMessage: t('table.wiz.autoMustPlayMessage')
         },
         boardSpec
       ),
-    [players, comps, pieces, all, boardSpec, t]
+    [players, comps, pieces, flow, scores, all, boardSpec, t]
   )
   const change = (c: WizardComp): void =>
     setComps((list) => list.map((x) => (x.set === c.set ? c : x)))
@@ -566,7 +595,34 @@ export default function TableWizard({
         })}
       </>
     )
-  else
+  else if (step === turnsStep) body = <TurnsForm flow={flow} onChange={setFlow} />
+  else if (step === phasesStep && flow) body = <PhasesForm flow={flow} onChange={setFlow} />
+  else if (step === recipesStep && flow) {
+    const a = { players, comps, pieces }
+    body = (
+      <RecipesForm
+        flow={flow}
+        decks={wizardDecks(a, all)}
+        grids={wizardGrids(a, all)}
+        onChange={setFlow}
+      />
+    )
+  } else if (step === scoresStep) {
+    const cards = chosen
+      .map((c) => all.find((x) => x.name === c.set))
+      .filter((x): x is WizardSet => !!x && x.kind !== 'board' && x.kind !== 'die')
+    const columns = [...new Set(cards.flatMap((x) => x.numbers ?? []))].filter((h) =>
+      /^[\p{L}\p{N}_-]+$/u.test(h)
+    )
+    body = (
+      <ScoresForm
+        scores={scores}
+        columns={columns}
+        sets={cards.map((x) => x.name)}
+        onChange={setScores}
+      />
+    )
+  } else
     body = (
       <>
         <p>{t('table.wiz.endHelp')}</p>
@@ -599,7 +655,15 @@ export default function TableWizard({
           ? t('table.wiz.compTitle', { n: step, of: pages })
           : step === piecesStep
             ? t('table.wiz.piecesTitle')
-            : t('table.wiz.endTitle')
+            : step === turnsStep
+              ? t('table.wiz.turnsTitle')
+              : step === phasesStep
+                ? t('table.wiz.phasesTitle')
+                : step === recipesStep
+                  ? t('table.wiz.recipesTitle')
+                  : step === scoresStep
+                    ? t('table.wiz.scoresTitle')
+                    : t('table.wiz.endTitle')
   return (
     <Dialog title={title} onClose={onClose} className="table-sim-backdrop table-wiz-backdrop">
       <div className="table-wiz">

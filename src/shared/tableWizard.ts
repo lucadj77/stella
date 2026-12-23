@@ -18,6 +18,8 @@ export interface WizardSet {
   dice: number
   /** Le colonne del foglio */
   headers: string[]
+  /** Le colonne con soli numeri, da sommare nei punteggi */
+  numbers?: string[]
 }
 
 /** Come si dividono fra i giocatori le carte di un mazzo nell'area del giocatore */
@@ -62,10 +64,58 @@ export interface WizardPieces {
   color?: string
 }
 
+/** Una cosa che il tavolo fa da solo in un momento del turno (parte 2 del percorso) */
+export type WizardRecipe =
+  /** All'inizio: chi gioca pesca N carte dal mazzo di quel set (tutti, in una fase simultanea) */
+  | { kind: 'draw'; count: number; deck: string }
+  /** Alla fine: la griglia del set si riempie dal suo mazzo */
+  | { kind: 'refill'; deck: string }
+  /** Alla fine: non si va avanti finché non si è messa una carta nella propria area */
+  | { kind: 'mustPlay' }
+
+export interface WizardStep {
+  name: string
+  recipes: WizardRecipe[]
+}
+
+export interface WizardPhase {
+  name: string
+  /** A turno, tutti insieme, da sola (solo automazioni) */
+  mode: 'turn' | 'simultaneous' | 'auto'
+  steps: WizardStep[]
+  /** Le ricette quando la fase non ha passi */
+  recipes: WizardRecipe[]
+}
+
+/** Turni, fasi, passi e fine della partita */
+export interface WizardFlow {
+  order: 'clockwise' | 'counterclockwise' | 'choose' | 'free'
+  first: 'first' | 'random' | 'choose'
+  rotateFirst: boolean
+  pass: boolean
+  /** Quanti round dura la partita (0 = senza limite) */
+  rounds: number
+  /** Una sola fase senza nome = un turno semplice, senza righe `phase` */
+  phases: WizardPhase[]
+}
+
+/** Una riga del foglio dei punteggi */
+export interface WizardScore {
+  label: string
+  kind: 'count' | 'sum' | 'manual'
+  /** kind=sum: la colonna da sommare */
+  column?: string
+  /** Solo le carte di un set */
+  set?: string
+}
+
 export interface WizardAnswers {
   players: { min: number; max: number }
   comps: WizardComp[]
   pieces: WizardPieces[]
+  /** Senza: il tavolo non ha turni */
+  flow?: WizardFlow
+  scores?: WizardScore[]
 }
 
 /** I testi che finiscono nel file, nella lingua dell'interfaccia */
@@ -79,6 +129,46 @@ export interface WizardTexts {
   discards(set: string): string
   reshuffle(set: string): string
   endGame(set: string): string
+  /** Il nome del round e delle automazioni delle ricette */
+  round?: string
+  draw?(count: number, set: string): string
+  refill?(set: string): string
+  mustPlay?: string
+  mustPlayMessage?: string
+}
+
+/** Il turno di base: una fase senza nome, a turno, senza passi */
+export function wizardFlowDefaults(): WizardFlow {
+  return {
+    order: 'clockwise',
+    first: 'first',
+    rotateFirst: false,
+    pass: false,
+    rounds: 0,
+    phases: [{ name: '', mode: 'turn', steps: [], recipes: [] }]
+  }
+}
+
+/** I mazzi da cui si pesca durante la partita: quelli che restano sul tavolo */
+export function wizardDecks(a: WizardAnswers, sets: WizardSet[]): string[] {
+  return a.comps
+    .filter((c) => {
+      const s = sets.find((x) => x.name === c.set)
+      if (!c.use || !s || s.kind === 'board' || s.kind === 'die') return false
+      const form = s.kind === 'card' ? 'deck' : (c.form ?? 'supply')
+      if (form !== 'deck') return false
+      if (c.area === 'player' && c.share === 'divide') return false
+      return c.leftover !== 'box'
+    })
+    .map((c) => c.set)
+}
+
+/** I mazzi con una griglia da riempire */
+export function wizardGrids(a: WizardAnswers, sets: WizardSet[]): string[] {
+  return wizardDecks(a, sets).filter((set) => {
+    const g = a.comps.find((c) => c.set === set)?.grid
+    return !!g && g.rows > 0 && g.cols > 0
+  })
 }
 
 /** La griglia disegnata sul template di un tabellone, in mm dal suo angolo */
@@ -175,6 +265,8 @@ export function wizardTable(
   const before = { common: [] as Box[], player: [] as Box[] }
   const extra = { common: [] as string[], player: [] as string[] }
   const hands: string[] = []
+  const deckNames = new Map<string, string>()
+  const gridNames = new Map<string, string>()
   const comps = a.comps.filter((c) => c.use)
   const setOf = (name: string): WizardSet | undefined => sets.find((s) => s.name === name)
   // i tabelloni per primi, con il nome che le griglie usano per posarcisi sopra
@@ -245,6 +337,7 @@ export function wizardTable(
     const divide = c.area === 'player' && c.share === 'divide'
     const where = divide ? 'common' : c.area
     const name = unique(id)
+    deckNames.set(s.name, name)
     const opts: string[] = [`name=${name}`]
     if (c.area === 'player' && c.share === 'copy') opts.push('each')
     if (c.area === 'player' && c.share === 'column' && c.column)
@@ -272,6 +365,7 @@ export function wizardTable(
     if (c.grid && c.grid.rows > 0 && c.grid.cols > 0) {
       const g = c.grid
       const grid = unique(`${id}-${texts.tableId}`)
+      gridNames.set(s.name, `${grid} face=${g.face}`)
       const board = g.on ? boards.get(g.on) : undefined
       const fill = `fill ${grid} all from=@${name} face=${g.face}`
       if (board && board.area === where) {
@@ -333,11 +427,118 @@ export function wizardTable(
   const common = body('common', 600)
   if (common.length) out.push('', `area common${quoted(texts.common)}`, ...common)
   const player = body('player', 400)
-  if (hands.length) player.push(`hand${quoted(texts.hand)} others=back ${hands.join(' ')}`)
+  // chi pesca durante la partita ha bisogno di una mano
+  const draws = a.flow?.phases.some((p) =>
+    [...p.recipes, ...p.steps.flatMap((st) => st.recipes)].some((r) => r.kind === 'draw')
+  )
+  if (hands.length || draws)
+    player.push(`hand${quoted(texts.hand)} others=back ${hands.join(' ')}`.trimEnd())
   // un'area del giocatore minima, perché le etichette dei posti non si sovrappongano
   if (player.length) out.push('', `area player${quoted(texts.player)} size=160x90`, ...player)
+  if (a.flow) out.splice(1, 0, ...flowLines(a.flow, texts))
   out.push(...automations)
+  if (a.flow) out.push(...recipeLines(a.flow, texts, deckNames, gridNames))
+  const scores = (a.scores ?? []).filter((r) => r.label.trim())
+  if (scores.length) out.push('', ...scores.map(scoreLine))
   return out.join('\n') + '\n'
+}
+
+/** Le righe dei turni: ordine, round, fasi e passi */
+function flowLines(f: WizardFlow, texts: WizardTexts): string[] {
+  const turns = [
+    'turns',
+    ...(f.order !== 'clockwise' ? [`order=${f.order}`] : []),
+    `first=${f.first === 'first' ? 1 : f.first}`,
+    ...(f.pass ? ['pass=yes'] : []),
+    ...(f.rotateFirst ? ['rotatefirst=yes'] : [])
+  ].join(' ')
+  const out = [
+    turns,
+    `round${quoted(texts.round ?? 'Round')}${f.rounds > 0 ? ` max=${f.rounds}` : ''}`
+  ]
+  const named = f.phases.length > 1 || !!f.phases[0]?.name.trim()
+  for (const p of f.phases) {
+    if (named)
+      out.push(`phase${quoted(p.name.trim() || '?')}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}`)
+    if (p.mode !== 'auto')
+      for (const st of p.steps) if (st.name.trim()) out.push(`step${quoted(st.name.trim())}`)
+  }
+  return ['', ...out]
+}
+
+/** Le automazioni delle ricette, una per ricetta */
+function recipeLines(
+  f: WizardFlow,
+  texts: WizardTexts,
+  decks: Map<string, string>,
+  grids: Map<string, string>
+): string[] {
+  const out: string[] = []
+  const named = f.phases.length > 1 || !!f.phases[0]?.name.trim()
+  for (const p of f.phases) {
+    const phase = p.name.trim()
+    const steps = p.mode === 'auto' ? [] : p.steps.filter((st) => st.name.trim())
+    // dove si agganciano: al passo, al turno della fase, o alla fase intera
+    const moments = steps.length
+      ? steps.map((st) => ({
+          start: 'step.start',
+          end: 'step.end',
+          name: st.name.trim(),
+          list: st.recipes
+        }))
+      : [
+          {
+            start: p.mode === 'turn' ? 'turn.start' : 'phase.start',
+            end: p.mode === 'turn' ? 'turn.end' : 'phase.end',
+            name: named ? phase : '',
+            list: p.recipes
+          }
+        ]
+    for (const m of moments) {
+      const when = (moment: string): string => `  on ${moment}${m.name ? quoted(m.name) : ''}`
+      for (const r of m.list) {
+        if (r.kind === 'draw') {
+          const deck = decks.get(r.deck)
+          if (!deck || r.count < 1) continue
+          out.push(
+            '',
+            `automation${quoted(texts.draw?.(r.count, r.deck) ?? `Draw ${r.count}`)}`,
+            when(m.start),
+            `  deal ${r.count} from=@${deck}${quoted(texts.hand)}${p.mode === 'simultaneous' ? ' each' : ''}`
+          )
+        } else if (r.kind === 'refill') {
+          const deck = decks.get(r.deck)
+          // il nome della griglia e la faccia con cui la riempie fill
+          const [grid, face] = grids.get(r.deck)?.split(' ') ?? []
+          if (!deck || !grid) continue
+          out.push(
+            '',
+            `automation${quoted(texts.refill?.(r.deck) ?? `Refill ${grid}`)}`,
+            when(m.end),
+            `  refill @${grid} from=@${deck}${face ? ` ${face}` : ''}`
+          )
+        } else if (r.kind === 'mustPlay' && p.mode === 'turn') {
+          out.push(
+            '',
+            `automation${quoted(texts.mustPlay ?? 'Play a card')}`,
+            when(m.end),
+            `  if placed @area${steps.length ? '' : ' since=turn'} < 1`,
+            `  block${quoted(texts.mustPlayMessage ?? 'Play a card first')}`
+          )
+        }
+      }
+    }
+  }
+  return out
+}
+
+/** Una riga del foglio dei punteggi, con i termini di «Componi un termine» */
+function scoreLine(r: WizardScore): string {
+  const label = quoted(r.label.trim())
+  const filter = r.set ? `, set=${r.set.includes(' ') ? `"${r.set}"` : r.set}` : ''
+  if (r.kind === 'manual') return `score${label} manual`
+  if (r.kind === 'sum' && r.column) return `score${label} =SUM(area.${r.column}${filter})`
+  return `score${label} =COUNT(area${filter})`
 }
 
 /** Quanto spazio in altezza prendono i pezzi disposti da pack */
