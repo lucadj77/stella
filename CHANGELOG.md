@@ -10,12 +10,14 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### New
 
+- **Advanced documents.** In **Documents**, **New advanced document** makes a document whose pages are drawn with the template editor: one row of the sheet per page, a page template in A4, A5, Letter, A4 landscape or any size, and a cover variant, ready to change. Pages can show the real components of the project, with **Component** or **Component…** in the image picker. **Export document…** makes a PDF with one page per row, PNG images or an HTML page; `stella export-doc` does the same. Advanced documents stay out of the component export, Tabletop Simulator and the game table. The current documents are now called simple documents.
 - **A component inside another component.** An image layer can show a component of the project (a card, a token, a board) instead of a picture: choose it with the new **Component** tool in the editor bar, or with the cards button next to the image name. It is the real component, with the data of its row, so when the card changes, every place that shows it changes too, with no images to export. The reference can come from a column, so each card or board can show a different one, and the component form has the same button. Useful for reference cards, player boards that show cards, and rules pages drawn with a template.
 
 ### Italiano
 
 #### Novità
 
+- **Documenti avanzati.** In **Documenti**, **Nuovo documento avanzato** crea un documento con le pagine disegnate nell'editor dei template: una riga del foglio per pagina, un template di pagina in A4, A5, Letter, A4 orizzontale o a misura, e una variante copertina, pronti da cambiare. Le pagine possono mostrare i componenti veri del progetto, con **Componente** o con **Componente…** nella scelta delle immagini. **Esporta documento…** fa un PDF con una pagina per riga, immagini PNG o una pagina HTML; `stella export-doc` fa lo stesso. I documenti avanzati restano fuori dall'esportazione dei componenti, da Tabletop Simulator e dal tavolo di gioco. I documenti di prima ora si chiamano documenti semplici.
 - **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine: si sceglie con il nuovo strumento **Componente** nella barra dell'editor, o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero, con i dati della sua riga: se la carta cambia, cambia anche ovunque è mostrata, senza esportare immagini. Il riferimento può venire da una colonna, così ogni carta o plancia ne mostra uno diverso, e il modulo del componente ha lo stesso pulsante. Serve per carte riassuntive, plance che mostrano carte e pagine di regolamento disegnate con un template.
 
 ## 1.20.0-beta.2

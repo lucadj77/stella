@@ -481,6 +481,12 @@ Nell'app per computer si sceglie dove salvarlo (si propone `export/<nome>.stella
 
 Prima di importare Stella fa un backup. I file si scrivono subito in `assets/`; template, set, variabili e stili sono modifiche da salvare, che ⌘Z annulla. I set non si importano in un progetto con i dati in un file .csv (un solo foglio) o in sola lettura. Alla fine Stella dice quali elementi hanno preso un nome nuovo.
 
+### 8.5 Documenti avanzati
+
+Un template di tipo `page` (`"kind": "page"`) fa del suo set un documento avanzato: una riga per pagina, la colonna `template` sceglie la variante (di solito una copertina). Formati proposti: A4 210×297, A5 148×210, Letter 215,9×279,4, A4 orizzontale 297×210, o una misura scelta. La pagina ha solo il fronte (come le facce dei dadi) e niente abbondanza di base. **Nuovo documento avanzato** crea il template «<nome> pagina» (livelli `title`, `text`, `image` nascosta se vuota, `background`), la variante «<nome> copertina» e il foglio con due righe.
+
+I set di pagine stanno nell'area Documenti e non tra i componenti; restano fuori dall'esportazione dei componenti (quando non si nominano i set: `buildSets` li salta se non sono chiesti per nome), da Tabletop Simulator e dal tavolo di gioco (`playtestCatalog`). **Esporta documento…** e `stella export-doc <progetto> <nome> --format pdf|html|png` li esportano in `export/docs/`: PDF e HTML con un foglio per pagina della misura del template (`@page` senza margini), PNG a 300 dpi in `export/docs/<nome>/<nome>-01.png`. Word e Markdown non ci sono: per quelli c'è il documento semplice.
+
 ## 9. Esportazione
 
 Le esportazioni si salvano come profili nel progetto, così si possono rilanciare. Ogni profilo indica i set da includere e se rispettare le copie.

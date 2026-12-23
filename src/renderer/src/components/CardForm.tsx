@@ -16,6 +16,7 @@ import {
 import { walkLayers } from '../../../shared/model/normalize'
 import { splitLanguage } from '../../../shared/model/language'
 import {
+  kindOf,
   PRIMARY_PROPERTY,
   type Crop,
   type ImageLayer,
@@ -676,7 +677,9 @@ function CardForm({
         .filter(
           (c) =>
             !inDetails(c.header) &&
-            !(c.header === TEMPLATE_COLUMN && templateChoices.some((n) => n !== setTemplate))
+            !(c.header === TEMPLATE_COLUMN && templateChoices.some((n) => n !== setTemplate)) &&
+            // una pagina non ha copie: si esporta una volta, nell'ordine delle righe
+            !(c.header === copiesCol && kindOf(template) === 'page')
         )
         .map(({ header: h, index, computed: calc }) => (
           <Fragment key={h}>

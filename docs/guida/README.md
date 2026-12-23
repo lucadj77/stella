@@ -1213,7 +1213,7 @@ Per ristampare solo alcuni componenti, sotto i set c'è **Scegli i componenti…
 
 ## 12. Documenti
 
-Nell'area **Documenti** si scrivono i testi che accompagnano il gioco: il regolamento, una sell sheet, un'appendice, le domande frequenti. La scheda **Nuovo documento** ne crea uno, **Apri** lo apre.
+Nell'area **Documenti** si scrivono i testi che accompagnano il gioco: il regolamento, una sell sheet, un'appendice, le domande frequenti. I documenti sono di due tipi. Un **documento semplice** è un testo che scorre da una pagina all'altra, con titoli, componenti, tabelle e riquadri: è quello di questo capitolo, e la scheda **Nuovo documento semplice** ne crea uno. Un **documento avanzato** è fatto di pagine disegnate con l'editor dei template, una per riga del foglio: la scheda **Nuovo documento avanzato** ne crea uno ([12.9](#129-documenti-avanzati)). **Apri** apre un documento di tutti e due i tipi.
 
 **Importa da Word…**, accanto a **Nuovo documento** (e nel menu ▾ accanto al nome di un documento aperto, o cercando la funzione), trasforma un file di Word (.docx) in un documento del progetto con lo stesso nome: titoli, paragrafi allineati al centro o a destra, grassetto, corsivo, sottolineato, barrato, elenchi puntati e numerati, citazioni, tabelle e immagini, con la larghezza che avevano in Word. Le immagini vanno negli asset, in `documents/<nome del documento>/`. Ciò che il documento non ha si perde o si semplifica, e alla fine una finestra dice cosa: caselle di testo (il loro testo diventa paragrafi normali), colonne, note a piè di pagina, intestazioni e piè di pagina, grafici, equazioni, collegamenti (resta il testo), commenti e immagini in formati che Stella non legge. Un documento di **Google Documenti** si importa scaricandolo con **File › Scarica › Microsoft Word (.docx)**.
 
@@ -1424,6 +1424,28 @@ Sotto il codice, o sopra la pagina quando il codice è nascosto, compaiono i pro
 Ogni risultato ha una casella: **Sostituisci in N punti** cambia solo quelli spuntati, e **Tutti** e **Nessuno** li spuntano o li tolgono tutti. Prima di sostituire Stella fa un backup con il nome «Prima di sostituire …», che si trova in **Progetto › Backup**. Documenti e note si salvano subito; le modifiche a dati, template e variabili si salvano con ⌘S / Ctrl+S e ⌘Z / Ctrl+Z le annulla. I nomi di set, template, livelli, colonne e variabili non cambiano: per quelli c'è **Rinomina**, che aggiorna anche i riferimenti.
 
 Quando nel selettore dei colori usi **Salva come colore del progetto…**, Stella cerca lo stesso codice (per esempio `#aa6c39`, maiuscole o minuscole) anche negli altri punti del progetto. Se lo trova, apre questa finestra già pronta per sostituirlo con il nome del colore, così tutte le copie scritte a mano diventano la variabile: togli la spunta dove vuoi lasciare il codice com'è.
+
+### 12.9 Documenti avanzati
+
+Un documento avanzato è un set di pagine: ogni riga del foglio è una pagina, disegnata con un template di tipo **Pagina** e con tutto quello che l'editor sa fare (testi con stili e variabili, forme, immagini, griglie, formule). Serve quando la grafica conta più del testo: una sell sheet, una scheda di aiuto al giocatore, un regolamento breve e illustrato. Per un regolamento lungo, che cambia spesso, resta più comodo il documento semplice, perché lì il testo passa da solo alla pagina dopo; in un documento avanzato ogni pagina ha i suoi riquadri, e il testo che non ci sta va spostato a mano nella pagina dopo.
+
+**Nuovo documento avanzato** chiede il nome e il formato della pagina: A4, A5, Letter, A4 orizzontale o una misura scelta. Il documento nasce con:
+
+- un template di pagina («<nome> pagina») con un titolo, il testo e un'immagine in basso, che resta nascosta finché non le dai un valore;
+- la sua variante copertina («<nome> copertina»), con il titolo grande al centro, il sottotitolo sotto e l'immagine sopra;
+- il foglio con due pagine: la copertina e una pagina interna. La colonna `template` sceglie la variante di ogni pagina, le colonne `title`, `text` e `image` riempiono i livelli.
+
+Il documento si apre come un componente, con le schede **Pagine** e **Template**, ma nell'area Documenti: nella casa dei Documenti ha la sua scheda accanto ai documenti semplici, e tra i componenti non compare. Una pagina nuova è una riga nuova; una disposizione diversa (una pagina con due colonne, una con una grande illustrazione) è una variante nuova del template di pagina ([4.7](#47-template-derivati)).
+
+Nelle pagine si mettono i componenti veri, non immagini esportate: con lo strumento **Componente** dell'editor, o con **Componente…** nella finestra di scelta delle immagini ([4.4](#44-le-proprietà-dei-livelli)), un livello mostra una carta, un segnalino o una plancia del progetto, con i dati della sua riga, e si aggiorna quando il componente cambia. Anche una colonna del foglio può contenere `card:Set/3`, così ogni pagina mostra il suo componente.
+
+Le pagine restano fuori dall'esportazione dei componenti, da Tabletop Simulator e dal tavolo di gioco. **Esporta documento…**, accanto al nome, le esporta per conto loro in `export/docs/`:
+
+- **PDF**: una pagina per riga, della misura del template di pagina e senza margini aggiunti;
+- **Immagini PNG**: una per pagina, a 300 dpi, nella cartella `export/docs/<nome>/`;
+- **HTML**: una pagina web con le pagine una sotto l'altra, con immagini e font dentro il file.
+
+Un indice per ora non c'è. Per i numeri di pagina basta un livello di testo nel template di pagina con `{card.number}`, il numero della riga, o `{card.number}/{set.rows}`: se la copertina non deve mostrarlo, nella variante copertina lo si nasconde.
 
 ## 13. Il tavolo di gioco
 

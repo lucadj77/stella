@@ -1213,7 +1213,7 @@ To reprint only some components, below the sets there is **Choose components…*
 
 ## 12. Documents
 
-The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. The **New document** card creates one, **Open** opens it.
+The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. There are two kinds of documents. A **simple document** is text that flows from page to page, with headings, components, tables and boxes: it is the one this chapter describes, and the **New simple document** card creates one. An **advanced document** is made of pages drawn with the template editor, one per row of the sheet: the **New advanced document** card creates one ([12.9](#129-advanced-documents)). **Open** opens a document of either kind.
 
 **Import from Word…**, beside **New document** (and in the ▾ menu beside the name of an open document, or by searching for the function), turns a Word file (.docx) into a project document with the same name: headings, paragraphs aligned center or right, bold, italic, underline, strikethrough, bulleted and numbered lists, quotes, tables and images, at the width they had in Word. The images go to the assets, in `documents/<document name>/`. What a document cannot hold is lost or simplified, and a window says what at the end: text boxes (their text becomes normal paragraphs), columns, footnotes, headers and footers, charts, equations, links (the text stays), comments and images in formats Stella does not read. A **Google Docs** document is imported by downloading it with **File › Download › Microsoft Word (.docx)**.
 
@@ -1424,6 +1424,28 @@ Below the code, or above the page when the code is hidden, the problems are list
 Each result has a checkbox: **Replace in N places** changes only the checked ones, and **All** and **None** check or uncheck them all. Before replacing Stella makes a backup named "Before replacing …", which you find in **Project › Backup**. Documents and notes are saved at once; changes to data, templates and variables are saved with ⌘S / Ctrl+S and ⌘Z / Ctrl+Z undoes them. The names of sets, templates, layers, columns and variables do not change: use **Rename** for those, which also updates the references.
 
 When you use **Save as project color…** in the color picker, Stella looks for the same code (for example `#aa6c39`, in upper or lower case) elsewhere in the project. If it finds it, it opens this window ready to replace it with the color's name, so every copy written by hand becomes the variable: untick the places where you want to keep the code.
+
+### 12.9 Advanced documents
+
+An advanced document is a set of pages: each row of the sheet is a page, drawn with a template of kind **Page** and with everything the editor can do (texts with styles and variables, shapes, images, grids, formulas). Use it when the layout matters more than the text: a sell sheet, a player aid, a short illustrated rulebook. For a long rulebook that changes often, the simple document is still more convenient, because there the text moves to the next page by itself; in an advanced document each page has its own frames, and text that does not fit has to be moved to the next page by hand.
+
+**New advanced document** asks for the name and the page format: A4, A5, Letter, A4 landscape or a size of your choice. The document starts with:
+
+- a page template ("<name> page") with a title, the text and an image at the bottom, which stays hidden until you give it a value;
+- its cover variant ("<name> cover"), with a large title in the middle, the subtitle below and the image above;
+- the sheet with two pages: the cover and an inner page. The `template` column picks the variant of each page, the `title`, `text` and `image` columns fill the layers.
+
+The document opens like a component, with the **Pages** and **Template** tabs, but in the Documents area: the Documents home shows it next to the simple documents, and it does not appear among the components. A new page is a new row; a different layout (a page with two columns, one with a large illustration) is a new variant of the page template ([4.7](#47-derived-templates)).
+
+Pages hold the real components, not exported images: with the **Component** tool of the editor, or with **Component…** in the image picker ([4.4](#44-layer-properties)), a layer shows a card, a token or a board of the project, with the data of its row, and it updates when the component changes. A column of the sheet can also hold `card:Set/3`, so that each page shows its own component.
+
+Pages stay out of the component export, Tabletop Simulator and the game table. **Export document…**, next to the name, exports them on their own in `export/docs/`:
+
+- **PDF**: one page per row, at the size of the page template and with no added margins;
+- **PNG images**: one per page, at 300 dpi, in the `export/docs/<name>/` folder;
+- **HTML**: a web page with the pages one below the other, with images and fonts inside the file.
+
+There is no table of contents yet. For page numbers, a text layer in the page template with `{card.number}`, the row number, or `{card.number}/{set.rows}` is enough: if the cover should not show it, hide it in the cover variant.
 
 ## 13. The game table
 
