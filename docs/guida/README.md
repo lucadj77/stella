@@ -938,7 +938,7 @@ Nell'esempio il livello `rango` mostra "Eroe" o "Gregario" secondo la forza. Sot
 
 ![Una formula su un livello di testo](img/formula.png)
 
-Il livello **Valore** (strumento #) non si disegna: contiene un valore del componente da usare nelle formule e nei testi degli altri livelli come `{nome}`. Nell'esempio, il livello `punti` delle carte mercato conta le risorse con `COUNTIN` e il livello `punti_testo` lo mostra.
+Il livello **Valore** (strumento #) non si disegna: contiene un valore del componente da usare nelle formule e nei testi degli altri livelli come `{nome}`. Nell'esempio, il livello `punti` delle carte mercato conta le risorse con `COUNTIN` e il livello `punti_testo` lo mostra. Un livello Valore può usare nella formula altri livelli Valore, in qualunque punto dell'elenco dei livelli si trovino: Stella calcola prima quelli che la formula richiama.
 
 ![Un livello valore con una formula](img/livello-valore.png)
 

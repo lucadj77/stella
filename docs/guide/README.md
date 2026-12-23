@@ -938,7 +938,7 @@ In the example the `rank` layer shows "Hero" or "Follower" depending on strength
 
 ![A formula on a text layer](img/formula.png)
 
-The **Value** layer (# tool) is not drawn: it holds a component value to use in formulas and in the texts of other layers as `{name}`. In the example, the `points` layer of the market cards counts the resources with `COUNTIN` and the `points_text` layer shows it.
+The **Value** layer (# tool) is not drawn: it holds a component value to use in formulas and in the texts of other layers as `{name}`. In the example, the `points` layer of the market cards counts the resources with `COUNTIN` and the `points_text` layer shows it. A Value layer's formula can use other Value layers wherever they sit in the layer list: Stella calculates the ones it refers to first.
 
 ![A value layer with a formula](img/livello-valore.png)
 
