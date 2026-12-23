@@ -3754,10 +3754,23 @@ function App(): React.JSX.Element {
   const shownArea = pagesOpen ? 'documents' : area
   // il componente aperto: un set, oppure il set da cui si è passati alla scheda Template. Un
   // template aperto da solo (Gestisci, ricerca, barra laterale) non ha componente
+  /** Il set usa il template aperto: è il suo, o il template ne deriva (una variante) */
+  const usesEditing = (set: LoadedSet | undefined): boolean => {
+    if (!set || !editing || !project) return false
+    for (let t: Template | undefined = editing, n = 0; t && n < 20; n++) {
+      if (t.name === set.template) return true
+      t = t.extends ? project.templates.find((x) => x.name === t!.extends) : undefined
+    }
+    return false
+  }
+  // il set da cui si è passati al template; se non lo usa (aperto dalla casa, o passando a una
+  // variante), il primo set che lo usa
   const componentSet =
     current ??
-    (editing && owner !== null && project?.sets[owner]?.template === editing.name
-      ? project.sets[owner]
+    (editing && project
+      ? owner !== null && usesEditing(project.sets[owner])
+        ? project.sets[owner]
+        : (project.sets.find((s) => usesEditing(s)) ?? null)
       : null)
   const componentTemplate = current
     ? project?.templates.find((x) => x.name === current.template)
