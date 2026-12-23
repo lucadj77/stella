@@ -3752,6 +3752,31 @@ function App(): React.JSX.Element {
       ? isPageSet(current, project?.templates ?? [])
       : !!editing && kindOf(editing) === 'page')
   const shownArea = pagesOpen ? 'documents' : area
+  /** Le voci del menu sul nome di un documento: i documenti semplici e quelli avanzati */
+  const documentSwitch = (open: string | undefined): MenuItem[] =>
+    project
+      ? [
+          ...orderNames(
+            (project.documents ?? []).map((d) => d.name),
+            project.file.order?.documents ?? (project.documents ?? []).map((d) => d.name)
+          ).map((n) => ({
+            label: n,
+            checked: n === open && !pagesOpen,
+            onClick: () => go({ kind: 'document', name: n })
+          })),
+          ...project.sets.flatMap((s, i) =>
+            isPageSet(s, project.templates)
+              ? [
+                  {
+                    label: s.name,
+                    checked: pagesOpen && s.name === open,
+                    onClick: () => go({ kind: 'set', index: i })
+                  }
+                ]
+              : []
+          )
+        ]
+      : []
   // il componente aperto: un set, oppure il set da cui si è passati alla scheda Template. Un
   // template aperto da solo (Gestisci, ricerca, barra laterale) non ha componente
   /** Il set usa il template aperto: è il suo, o il template ne deriva (una variante) */
@@ -5309,15 +5334,7 @@ function App(): React.JSX.Element {
                                         .filter((n) => n !== openDocument)}
                                       onStyles={() => setStylesOpen(true)}
                                       switcher={[
-                                        ...orderNames(
-                                          project.documents.map((d) => d.name),
-                                          project.file.order?.documents ??
-                                            project.documents.map((d) => d.name)
-                                        ).map((n) => ({
-                                          label: n,
-                                          checked: n === openDocument,
-                                          onClick: () => go({ kind: 'document', name: n })
-                                        })),
+                                        ...documentSwitch(openDocument),
                                         ...(project.notes?.length
                                           ? [
                                               { heading: t('sidebar.notes') },
@@ -5366,22 +5383,44 @@ function App(): React.JSX.Element {
                                         onExportDocument={() =>
                                           componentSet && setExportingPages(componentSet.name)
                                         }
-                                        switcher={[
-                                          ...project.sets.map((s, i) => ({
-                                            label: s.name,
-                                            checked: s === componentSet,
-                                            onClick: () => setSelected({ kind: 'set', index: i })
-                                          })),
-                                          'sep' as const,
-                                          {
-                                            label: t('component.all'),
-                                            onClick: () => setArea('components')
-                                          },
-                                          {
-                                            label: `+ ${t('home.newComponent')}`,
-                                            onClick: () => setCreatingSet(true)
-                                          }
-                                        ]}
+                                        switcher={
+                                          pagesOpen
+                                            ? [
+                                                ...documentSwitch(componentSet?.name),
+                                                'sep' as const,
+                                                {
+                                                  label: t('documents.all'),
+                                                  onClick: () => setArea('documents')
+                                                },
+                                                {
+                                                  label: `+ ${t('documents.newAdvanced')}`,
+                                                  onClick: () => setCreatingPages(true)
+                                                }
+                                              ]
+                                            : [
+                                                ...project.sets.flatMap((s, i) =>
+                                                  isPageSet(s, project.templates)
+                                                    ? []
+                                                    : [
+                                                        {
+                                                          label: s.name,
+                                                          checked: s === componentSet,
+                                                          onClick: () =>
+                                                            setSelected({ kind: 'set', index: i })
+                                                        }
+                                                      ]
+                                                ),
+                                                'sep' as const,
+                                                {
+                                                  label: t('component.all'),
+                                                  onClick: () => setArea('components')
+                                                },
+                                                {
+                                                  label: `+ ${t('home.newComponent')}`,
+                                                  onClick: () => setCreatingSet(true)
+                                                }
+                                              ]
+                                        }
                                         set={componentSet}
                                         template={componentTemplate}
                                         sets={project.sets}
