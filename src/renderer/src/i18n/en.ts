@@ -724,6 +724,7 @@ export const en = {
     'Open the writing panel: the text formatted as on the card, with buttons for icons, variables and fields (⌘↩ / Ctrl+Enter)',
   'cardForm.pickImageTip': 'Choose from the images in assets/ (⌘↩ / Ctrl+Enter)',
   'editor.srcMissing': 'No image with this name in assets/',
+  'editor.pickComponent': 'Show a component of the project (card, token, tile…)',
   'editor.srcAmbiguous': 'Several images match: {files}. Add the folder or the extension.',
   'editor.previewData': 'Data',
   'editor.previewNone': 'none',
@@ -1000,6 +1001,8 @@ export const en = {
   'tool.image': 'Image (I)',
   'tool.short.text': 'Text',
   'tool.short.image': 'Image',
+  'tool.short.component': 'Component',
+  'tool.component': 'Component of the project (card, token, tile…)',
   'tool.short.shapes': 'Shapes',
   'tool.short.grid': 'Grid',
   'tool.short.value': 'Value',
@@ -1666,6 +1669,10 @@ export const en = {
   'bind.markup': 'Layer {layer}: {problem}',
   'bind.missingParameter': 'Layer {layer}: {{name}} needs parameter {n}, written as {{name}:…}',
   'bind.unknownRef': 'Layer {layer}: {{name}} is not a field or an image in assets',
+  'bind.component': 'Layer {layer}: {problem}',
+  'bind.component.badRef': 'the component "{ref}" is not written correctly (card:Set/3 or card:Set/name=Value)',
+  'bind.component.missing': 'the component "{ref}" cannot be drawn',
+  'bind.component.loop': 'the component "{ref}" contains itself, or too many components are nested',
   'bind.missingVariableImage':
     'Layer {layer}: the image of variable {name} ({src}) is not in assets',
   'bind.ambiguousRef':

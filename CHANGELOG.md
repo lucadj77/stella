@@ -8,11 +8,19 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### New
+
+- **A component inside another component.** An image layer can show a component of the project (a card, a token, a board) instead of a picture: choose it with the new **Component** tool in the editor bar, or with the cards button next to the image name. It is the real component, with the data of its row, so when the card changes, every place that shows it changes too, with no images to export. The reference can come from a column, so each card or board can show a different one, and the component form has the same button. Useful for reference cards, player boards that show cards, and rules pages drawn with a template.
+
 #### Fixes
 
 - **Value layers are calculated in the right order.** A Value layer whose formula uses another Value layer, such as `=SWITCH({set.name}; "red deck"; "red"; {color})`, now gets that layer's result wherever it sits in the Layers list. Before, a formula placed above the layer it read (where new layers go) saw it empty, so a fill set to `{player}` stayed empty until the layer was moved below.
 
 ### Italiano
+
+#### Novità
+
+- **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine: si sceglie con il nuovo strumento **Componente** nella barra dell'editor, o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero, con i dati della sua riga: se la carta cambia, cambia anche ovunque è mostrata, senza esportare immagini. Il riferimento può venire da una colonna, così ogni carta o plancia ne mostra uno diverso, e il modulo del componente ha lo stesso pulsante. Serve per carte riassuntive, plance che mostrano carte e pagine di regolamento disegnate con un template.
 
 #### Correzioni
 

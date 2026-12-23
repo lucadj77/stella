@@ -32,6 +32,7 @@ import {
 } from '../../../shared/export'
 import { cutInstructions, planCut, type CutTexts } from '../../../shared/cutPlan'
 import type { FontCheck } from '../render/fonts'
+import { isCardSource } from '../../../shared/model/document'
 
 // Esportazione delle carte, uguale dalla finestra Esporta e dal menu «Ripeti l'ultima
 // esportazione»: il lavoro per ogni lingua, gli avvisi su immagini e font mancanti e le impronte
@@ -242,6 +243,7 @@ async function missingImages(
               l.visible &&
               l.missing !== 'hide' &&
               l.src.trim() !== '' &&
+              !isCardSource(l.src) &&
               !layered(l.src) &&
               !resolveAsset(l.src, project.assets).ok
           )

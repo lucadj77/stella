@@ -732,6 +732,7 @@ export const es: Record<MessageKey, string> = {
     'Abre el panel de escritura: el texto con formato como en la carta, con botones para iconos, variables y campos (⌘↩ / Ctrl+Intro)',
   'cardForm.pickImageTip': 'Elegir entre las imágenes de assets/ (⌘↩ / Ctrl+Intro)',
   'editor.srcMissing': 'No hay ninguna imagen con este nombre en assets/',
+  'editor.pickComponent': 'Mostrar un componente del proyecto (carta, ficha, loseta…)',
   'editor.srcAmbiguous': 'Varias imágenes coinciden: {files}. Añade la carpeta o la extensión.',
   'editor.previewData': 'Datos',
   'editor.previewNone': 'ninguno',
@@ -1012,6 +1013,8 @@ export const es: Record<MessageKey, string> = {
   'tool.image': 'Imagen (I)',
   'tool.short.text': 'Texto',
   'tool.short.image': 'Imagen',
+  'tool.short.component': 'Componente',
+  'tool.component': 'Componente del proyecto (carta, ficha, loseta…)',
   'tool.short.shapes': 'Formas',
   'tool.short.grid': 'Cuadrícula',
   'tool.short.value': 'Valor',
@@ -1694,6 +1697,10 @@ export const es: Record<MessageKey, string> = {
   'bind.missingParameter':
     'Capa {layer}: {{name}} necesita el parámetro {n}, que se escribe como {{name}:…}',
   'bind.unknownRef': 'Capa {layer}: {{name}} no es un campo ni una imagen de assets',
+  'bind.component': 'Capa {layer}: {problem}',
+  'bind.component.badRef': 'el componente "{ref}" no está bien escrito (card:Set/3 o card:Set/nombre=Valor)',
+  'bind.component.missing': 'el componente "{ref}" no se puede dibujar',
+  'bind.component.loop': 'el componente "{ref}" se contiene a sí mismo, o hay demasiados componentes anidados',
   'bind.missingVariableImage':
     'Capa {layer}: la imagen de la variable {name} ({src}) no está en assets',
   'bind.ambiguousRef':

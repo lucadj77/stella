@@ -19,7 +19,9 @@ import { imageBackdrop } from './shapes'
 import { splitLanguage, translatedCells, translation, type Localization } from './language'
 import { cardTemplate } from './inherit'
 import { d4WedgeRows, dieOf } from './dice'
-import { systemFields, usesSide, type SystemInfo } from './system'
+import { systemFields, systemOfSet, usesSide, type ProjectMeta, type SystemInfo } from './system'
+import { findCard, isCardSource, isMessage, parseCardRef } from './document'
+import type { LoadedSet } from '../project'
 import {
   combineFlip,
   imageVariable,
@@ -108,7 +110,47 @@ export interface BindContext {
   numbers?: NumberFormatting
   /** Si sta legando uno spicchio di un d4: niente spicchi dentro gli spicchi */
   wedge?: boolean
+  /**
+   * Le carte del progetto, per i livelli immagine che mostrano un componente (sorgente card:…);
+   * senza, quei livelli restano vuoti
+   */
+  cards?: ProjectCards
+  /** I componenti che si stanno già disegnando, uno dentro l'altro: per fermare i giri */
+  nesting?: string[]
 }
+
+/** Set e template del progetto, per disegnare un componente dentro un altro */
+export interface ProjectCards {
+  sets: LoadedSet[]
+  templates: Template[]
+  project?: string | ProjectMeta
+}
+
+/**
+ * Il progetto ha livelli immagine che mostrano un componente (card:… nel template o in una cella):
+ * solo allora le carte legate dipendono da tutte le altre, e si ridisegnano quando cambiano
+ */
+export function usesComponents(sets: LoadedSet[], templates: Template[]): boolean {
+  const isCard = (v: string): boolean => /^\s*\{?\s*card:/i.test(v)
+  for (const t of templates)
+    for (const l of walkLayers([...t.front, ...t.back]))
+      if (l.type === 'image' && isCard(l.src)) return true
+  return sets.some((s) => s.data?.rows.some((r) => r.some(isCard)))
+}
+
+/** Set e template di un progetto caricato, per i livelli che mostrano un componente */
+export function projectCards(project: {
+  sets: LoadedSet[]
+  templates: Template[]
+  file: ProjectMeta
+}): ProjectCards | undefined {
+  if (!usesComponents(project.sets, project.templates)) return undefined
+  const { name, author, version } = project.file
+  return { sets: project.sets, templates: project.templates, project: { name, author, version } }
+}
+
+/** Quanti componenti uno dentro l'altro si disegnano al massimo */
+export const MAX_COMPONENT_NESTING = 3
 
 /** Le opzioni dei numeri per leggere le formule, e per scrivere il risultato se `shown` */
 function formulaNumbers(
@@ -413,7 +455,14 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
                     say(msg('bind.missingFont', { layer: out.name, font }))
             }
           }
-          if (out.type === 'image') {
+          if (out.type === 'image' && isCardSource(substituteFields(out.src, fields))) {
+            // un componente del progetto: si lega alla sua riga e si disegna dentro il riquadro
+            out = { ...out, src: substituteFields(out.src, fields).trim() }
+            const found = boundComponent(out.src, ctx)
+            if ('template' in found) out = { ...out, component: found }
+            else if (out.visible && ctx.cards)
+              say(msg('bind.component', { layer: out.name, problem: found }))
+          } else if (out.type === 'image') {
             out = { ...out, src: substituteFields(out.src, fields) }
             // una variabile immagine prevale su un file con lo stesso nome
             // {spada} come sorgente vale quanto spada
@@ -561,6 +610,35 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
     problems,
     label: cardLabel(template, front.shown)
   }
+}
+
+/**
+ * Il componente richiamato da una sorgente card:Set/3 (o card:Set/campo=valore, ?side=back),
+ * legato ai dati della sua riga; o il messaggio che dice perché non si può disegnare
+ */
+export function boundComponent(
+  src: string,
+  ctx: BindContext
+): { template: Template; side: Side } | Message {
+  const ref = parseCardRef(src)
+  if (isMessage(ref)) return msg('bind.component.badRef', { ref: src })
+  if (!ctx.cards) return msg('bind.component.missing', { ref: src })
+  const key = src.trim().toLowerCase()
+  const nesting = ctx.nesting ?? []
+  if (nesting.includes(key) || nesting.length >= MAX_COMPONENT_NESTING)
+    return msg('bind.component.loop', { ref: src })
+  const found = findCard(ref, ctx.cards.sets)
+  if (isMessage(found)) return found
+  const { set, row } = found
+  const tpl = ctx.cards.templates.find((x) => x.name === set.template)
+  if (!tpl || !set.data) return msg('bind.component.missing', { ref: src })
+  const bound = bindRow(set.data.headers, set.data.rows[row], tpl, ctx.cards.templates, {
+    ...ctx,
+    system: { ...systemOfSet(ctx.cards.project ?? '', set), number: row + 1 },
+    nesting: [...nesting, key],
+    wedge: false
+  })
+  return { template: bound.template, side: ref.side }
 }
 
 /**

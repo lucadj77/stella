@@ -1,11 +1,13 @@
 import { copiesColumn } from '../../../shared/model/copies'
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
-import type { TextLayer } from '../../../shared/model/template'
+import type { Layer, TextLayer } from '../../../shared/model/template'
 import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { IconEditorContext } from './iconEditor'
-import { useBindContext } from '../render/assets'
-import { bindCard, rowToCard } from '../../../shared/model/bind'
+import { AllCardsContext, useBindContext } from '../render/assets'
+import { bindCard, rowToCard, usesComponents, type ProjectCards } from '../../../shared/model/bind'
+import InsertCardDialog from '../components/InsertCardDialog'
+import { findCard, isMessage, parseCardRef } from '../../../shared/model/document'
 import { projectSystem, systemOfSet, type ProjectMeta } from '../../../shared/model/system'
 import { findLayer, findParent, patchLayer, resizeTemplate } from '../../../shared/model/edit'
 import { useLayerNames } from './layerNames'
@@ -111,6 +113,8 @@ export default function TemplateEditor({
   const [resizing, setResizing] = useState<[number, number, Partial<Template>?] | null>(null)
   // un livello immagine nuovo nasce dalla scelta dell'immagine
   const [pickingImage, setPickingImage] = useState(false)
+  const [pickingCard, setPickingCard] = useState(false)
+  const cards = useContext(AllCardsContext)
   const [dropping, setDropping] = useState(false)
   /** Il livello di testo aperto nel pannello di scrittura, sotto la tela */
   const [writing, setWriting] = useState<{ id: string; fields: string[] } | null>(null)
@@ -353,6 +357,11 @@ export default function TemplateEditor({
         tool(<GridIcon />, t('tool.short.grid'), t('tool.grid'), () => cmd.add('grid'))}
       {(moreTools || usedKinds.has('value')) &&
         tool('#', t('tool.short.value'), t('tool.value'), () => cmd.add('value'))}
+      {cards &&
+        (moreTools || usesComponents([], [state.template])) &&
+        tool(<SetsIcon />, t('tool.short.component'), t('tool.component'), () =>
+          setPickingCard(true)
+        )}
       {(moreTools || usedKinds.has('snap')) &&
         tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
       <button
@@ -624,6 +633,25 @@ export default function TemplateEditor({
         </div>
         {right}
       </div>
+      {pickingCard && cards && (
+        <InsertCardDialog
+          pick=""
+          bare
+          sets={cards.sets}
+          templates={cards.templates}
+          project={cards.project ?? ''}
+          onInsert={(ref) => {
+            setPickingCard(false)
+            const src = `card:${ref.replace(/([?&])width=[^&]*&?/i, '$1').replace(/[?&]$/, '')}`
+            cmd.add('image', undefined, {
+              src,
+              fit: 'contain',
+              ...componentFrame(state.template, src, cards)
+            } as Partial<Layer>)
+          }}
+          onClose={() => setPickingCard(false)}
+        />
+      )}
       {pickingImage && (
         <AssetPicker
           value=""
@@ -687,4 +715,25 @@ function layerVideos(template: Template, side: Side, selection: string[]): Video
   }
   if (side === 'back') out.push('back')
   return out
+}
+
+/**
+ * Riquadro di un livello nuovo che mostra un componente: con le proporzioni della carta, largo
+ * metà del template (o alto metà, se la carta è più alta che larga), al centro
+ */
+function componentFrame(
+  t: Template,
+  src: string,
+  cards: ProjectCards
+): { x: number; y: number; w: number; h: number } | undefined {
+  const ref = parseCardRef(src)
+  if (isMessage(ref)) return undefined
+  const found = findCard(ref, cards.sets)
+  if (isMessage(found)) return undefined
+  const tpl = cards.templates.find((x) => x.name === found.set.template)
+  if (!tpl || tpl.width <= 0 || tpl.height <= 0) return undefined
+  const k = Math.min((t.width * 0.5) / tpl.width, (t.height * 0.5) / tpl.height)
+  const w = tpl.width * k
+  const h = tpl.height * k
+  return { x: (t.width - w) / 2, y: (t.height - h) / 2, w, h }
 }

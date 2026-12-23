@@ -30,7 +30,9 @@ import ExplodeImage from './ExplodeImage'
 import AssetPicker from '../components/AssetPicker'
 import HelpTip from '../components/HelpTip'
 import Segmented from '../components/Segmented'
-import { ImageIcon } from '../components/icons'
+import { ImageIcon, SetsIcon } from '../components/icons'
+import InsertCardDialog from '../components/InsertCardDialog'
+import { isCardSource } from '../../../shared/model/document'
 import { Essentials, P, Section } from './advanced'
 import {
   attachGridGroup,
@@ -127,6 +129,7 @@ import {
 import type { MessageKey } from '../i18n/en'
 import {
   AssetsContext,
+  AllCardsContext,
   ProjectLanguagesContext,
   NumberSettingsContext,
   VariablesContext,
@@ -2026,6 +2029,8 @@ function ImageProperties({
   const layered = !!imageVariable(l.src.replace(/^\{/, '').split(':')[0], variables)?.layers
   const listId = `assets-${l.id}`
   const [picking, setPicking] = useState(false)
+  const [pickingCard, setPickingCard] = useState(false)
+  const cards = useContext(AllCardsContext)
   const [cropping, setCropping] = useState(false)
   const display = useContext(DisplayContext)
   // l'immagine da ritagliare: quella del livello, o quella della carta mostrata se il livello la
@@ -2062,16 +2067,43 @@ function ImageProperties({
               placeholder={t('editor.srcPlaceholder')}
               onChange={(src) => set({ src })}
               action={
-                <button
-                  className="pick-btn"
-                  title={t('assetPicker.open')}
-                  onClick={() => setPicking(true)}
-                >
-                  <ImageIcon />
-                </button>
+                <>
+                  <button
+                    className="pick-btn"
+                    title={t('assetPicker.open')}
+                    onClick={() => setPicking(true)}
+                  >
+                    <ImageIcon />
+                  </button>
+                  {cards && (
+                    <button
+                      className="pick-btn"
+                      title={t('editor.pickComponent')}
+                      onClick={() => setPickingCard(true)}
+                    >
+                      <SetsIcon />
+                    </button>
+                  )}
+                </>
               }
             />
           </Inherit>
+        )}
+        {pickingCard && cards && (
+          <InsertCardDialog
+            pick={isCardSource(l.src) ? l.src.trim().replace(/^card:/i, '') : ''}
+            bare
+            sets={cards.sets}
+            templates={cards.templates}
+            project={cards.project ?? ''}
+            onInsert={(ref) => {
+              setPickingCard(false)
+              // la misura la dà il riquadro del livello
+              const src = ref.replace(/([?&])width=[^&]*&?/i, '$1').replace(/[?&]$/, '')
+              set({ src: `card:${src}`, fit: l.fit === 'cover' ? 'contain' : l.fit })
+            }}
+            onClose={() => setPickingCard(false)}
+          />
         )}
         {picking && (
           <AssetPicker
@@ -2093,13 +2125,18 @@ function ImageProperties({
             <option key={n} value={n} />
           ))}
         </datalist>
-        {!computed && !layered && !res.ok && res.reason !== 'empty' && !l.src.includes('{') && (
-          <p className="field-note">
-            {res.reason === 'ambiguous'
-              ? t('editor.srcAmbiguous', { files: res.candidates.join(', ') })
-              : t('editor.srcMissing')}
-          </p>
-        )}
+        {!computed &&
+          !layered &&
+          !isCardSource(l.src) &&
+          !res.ok &&
+          res.reason !== 'empty' &&
+          !l.src.includes('{') && (
+            <p className="field-note">
+              {res.reason === 'ambiguous'
+                ? t('editor.srcAmbiguous', { files: res.candidates.join(', ') })
+                : t('editor.srcMissing')}
+            </p>
+          )}
       </>
     )
   return (

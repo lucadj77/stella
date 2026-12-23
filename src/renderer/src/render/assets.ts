@@ -1,6 +1,6 @@
 import type { AssetsUpdate, Sources } from '../../../shared/library'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import type { BindContext } from '../../../shared/model/bind'
+import type { BindContext, ProjectCards } from '../../../shared/model/bind'
 import type { Variables } from '../../../shared/model/variables'
 import type { Localization } from '../../../shared/model/language'
 import { numberFormatting, type NumberSettings } from '../../../shared/model/numberFormat'
@@ -97,6 +97,18 @@ export function useDecimalComma(): boolean {
   return useMemo(() => numberFormatting(settings)?.decimalComma ?? false, [settings])
 }
 
+/**
+ * Set e template del progetto: i livelli immagine con sorgente card:… vi trovano il componente
+ * da disegnare. Assente, quei livelli restano vuoti.
+ */
+export const ProjectCardsContext = createContext<ProjectCards | undefined>(undefined)
+
+/**
+ * Set e template del progetto aperto, sempre: per scegliere il componente da mostrare in un
+ * livello immagine anche quando nessuno ancora lo fa
+ */
+export const AllCardsContext = createContext<ProjectCards | undefined>(undefined)
+
 /** Ciò che serve per applicare una riga a un template: immagini, stili, variabili e lingua */
 export function useBindContext(): BindContext {
   const assets = useContext(AssetsContext)
@@ -104,6 +116,7 @@ export function useBindContext(): BindContext {
   const variables = useContext(VariablesContext)
   const localization = useContext(LocalizationContext)
   const settings = useContext(NumberSettingsContext)
+  const cards = useContext(ProjectCardsContext)
   const { has: hasFont } = useProjectFonts()
   return useMemo(
     () => ({
@@ -112,9 +125,10 @@ export function useBindContext(): BindContext {
       variables,
       hasFont,
       localization,
-      numbers: numberFormatting(settings, localization?.language)
+      numbers: numberFormatting(settings, localization?.language),
+      ...(cards ? { cards } : {})
     }),
-    [assets, styles, variables, hasFont, localization, settings]
+    [assets, styles, variables, hasFont, localization, settings, cards]
   )
 }
 

@@ -15,10 +15,10 @@ import {
   parseRowsFile,
   type Parsed
 } from './cliParse'
-import { bindRow, rowToCard } from '../shared/model/bind'
+import { bindRow, projectCards, rowToCard } from '../shared/model/bind'
 import { systemOfSet } from '../shared/model/system'
 import { imageVariable } from '../shared/model/variables'
-import { documentLocalization, documentProblems } from '../shared/model/document'
+import { documentLocalization, documentProblems, isCardSource } from '../shared/model/document'
 import { isGenericFont } from '../shared/model/fonts'
 import { HEAVY_PNG_BYTES, megabytes, resolveAsset } from '../shared/model/assets'
 import { innerLayers, type Layer, type Template } from '../shared/model/template'
@@ -401,7 +401,8 @@ async function check(p: Parsed): Promise<number> {
     assets: project.assets,
     styles: project.file.styles,
     variables: project.file.variables,
-    hasFont: await fontCheck(project)
+    hasFont: await fontCheck(project),
+    cards: projectCards(project)
   }
   // --lang L: le carte si controllano in quella lingua; le traduzioni mancanti si cercano in L,
   // o senza --lang in tutte le lingue oltre la principale
@@ -431,6 +432,8 @@ async function check(p: Parsed): Promise<number> {
             l.visible &&
             l.missing !== 'hide' &&
             l.src.trim() &&
+            // un componente del progetto (card:Set/3) non è un file: i suoi problemi sono già sopra
+            !isCardSource(l.src) &&
             // un'icona composta richiamata con i parametri (medaglione:valore=3) non è un file
             !imageVariable(
               l.src.trim().replace(/^\{/, '').split(':')[0],

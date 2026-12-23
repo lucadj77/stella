@@ -3,7 +3,7 @@ import type { Side, Template } from './template'
 import { resolveAsset } from './assets'
 import { backIsFront } from './template'
 import { CARD_PREFIX, findCard, isMessage, parseCardRef } from './document'
-import { bindCard, bindRow, rowToCard } from './bind'
+import { bindCard, bindRow, projectCards, rowToCard } from './bind'
 import { normalizeLayer, normalizeTemplate } from './normalize'
 import { projectSystem, systemOfSet } from './system'
 
@@ -21,7 +21,8 @@ export function thumbnailTemplate(project: LoadedProject, imageRatio?: number): 
   const ctx = {
     assets: project.assets,
     styles: project.file.styles,
-    variables: project.file.variables
+    variables: project.file.variables,
+    cards: projectCards(project)
   }
   const cover = project.file.cover
   const image = cover && 'image' in cover ? resolveAsset(cover.image, project.assets) : null

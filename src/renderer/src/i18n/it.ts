@@ -733,6 +733,7 @@ export const it: Record<MessageKey, string> = {
     'Apre il pannello di scrittura: il testo formattato come sulla carta, con i pulsanti per icone, variabili e campi (⌘↩ / Ctrl+Invio)',
   'cardForm.pickImageTip': 'Scegli tra le immagini di assets/ (⌘↩ / Ctrl+Invio)',
   'editor.srcMissing': 'Nessuna immagine con questo nome in assets/',
+  'editor.pickComponent': 'Mostra un componente del progetto (carta, segnalino, tessera…)',
   'editor.srcAmbiguous':
     "Più immagini corrispondono: {files}. Aggiungi la cartella o l'estensione.",
   'editor.previewData': 'Dati',
@@ -1011,6 +1012,8 @@ export const it: Record<MessageKey, string> = {
   'tool.image': 'Immagine (I)',
   'tool.short.text': 'Testo',
   'tool.short.image': 'Immagine',
+  'tool.short.component': 'Componente',
+  'tool.component': 'Componente del progetto (carta, segnalino, tessera…)',
   'tool.short.shapes': 'Forme',
   'tool.short.grid': 'Griglia',
   'tool.short.value': 'Valore',
@@ -1690,6 +1693,10 @@ export const it: Record<MessageKey, string> = {
   'bind.missingParameter':
     'Livello {layer}: a {{name}} manca il parametro {n}, da scrivere come {{name}:…}',
   'bind.unknownRef': "Livello {layer}: {{name}} non è un campo né un'immagine degli asset",
+  'bind.component': 'Livello {layer}: {problem}',
+  'bind.component.badRef': 'il componente "{ref}" non è scritto bene (card:Set/3 o card:Set/nome=Valore)',
+  'bind.component.missing': 'il componente "{ref}" non si può disegnare',
+  'bind.component.loop': 'il componente "{ref}" contiene se stesso, o ci sono troppi componenti uno dentro l\'altro',
   'bind.missingVariableImage':
     "Livello {layer}: l'immagine della variabile {name} ({src}) non è negli asset",
   'bind.ambiguousRef':

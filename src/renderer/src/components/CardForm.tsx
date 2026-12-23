@@ -29,13 +29,15 @@ import { WriteField } from './WritingPanel'
 import AssetPicker from './AssetPicker'
 import ListChoice from './ListChoice'
 import { ColorSwatch } from './ColorPicker'
-import { EyeIcon, EyeOffIcon, ImageIcon, PinIcon, SlidersIcon } from './icons'
+import { EyeIcon, EyeOffIcon, ImageIcon, PinIcon, SetsIcon, SlidersIcon } from './icons'
+import InsertCardDialog from './InsertCardDialog'
+import { isCardSource } from '../../../shared/model/document'
 import { colorPartOf, propControl, propLabel } from './cardProps'
 import CropDialog from './CropDialog'
 import VariantChoice from './VariantChoice'
 import { cropText, parseCrop } from '../../../shared/model/crop'
 import { resolveAsset } from '../../../shared/model/assets'
-import { AssetsContext, assetUrl } from '../render/assets'
+import { AllCardsContext, AssetsContext, assetUrl } from '../render/assets'
 
 interface Props {
   sheet: Sheet
@@ -120,6 +122,8 @@ function CardForm({
   const imageColumns = columnsOf('image')
   /** Colonna di cui si sta scegliendo l'immagine */
   const [picking, setPicking] = useState<string | null>(null)
+  const [pickingCard, setPickingCard] = useState<string | null>(null)
+  const cards = useContext(AllCardsContext)
   /**
    * Il campo in cui si sta scrivendo: resta un campo da scrivere anche quando il testo prende
    * una «{» o un «*» (altrimenti diventerebbe il riquadro formattato e si perderebbero il fuoco
@@ -629,6 +633,24 @@ function CardForm({
               >
                 <ImageIcon />
               </button>
+              {/* un livello che nel template mostra un componente: si sceglie anche la carta */}
+              {cards &&
+                (() => {
+                  const l = layerOf.get(h)
+                  return l?.type === 'image' && isCardSource(l.src)
+                })() && (
+                  <button
+                    className="pick-btn"
+                    tabIndex={-1}
+                    title={t('editor.pickComponent')}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setPickingCard(h)
+                    }}
+                  >
+                    <SetsIcon />
+                  </button>
+                )}
             </>
           ) : (
             <input {...common} />
@@ -695,6 +717,22 @@ function CardForm({
             />
           )
         })()}
+      {pickingCard !== null && cards && (
+        <InsertCardDialog
+          pick={(valueOf(pickingCard) ?? '').trim().replace(/^card:/i, '')}
+          bare
+          sets={cards.sets}
+          templates={cards.templates}
+          project={cards.project ?? ''}
+          onInsert={(ref) => {
+            const h = pickingCard
+            setPickingCard(null)
+            // la misura la dà il riquadro del livello
+            write(h, `card:${ref.replace(/([?&])width=[^&]*&?/i, '$1').replace(/[?&]$/, '')}`)
+          }}
+          onClose={() => setPickingCard(null)}
+        />
+      )}
       {picking !== null && (
         <AssetPicker
           value={valueOf(picking) ?? ''}

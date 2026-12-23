@@ -748,6 +748,7 @@ export const fr: Record<MessageKey, string> = {
     "Ouvre le panneau d'écriture : le texte mis en forme comme sur la carte, avec des boutons pour les icônes, les variables et les champs (⌘↩ / Ctrl+Entrée)",
   'cardForm.pickImageTip': 'Choisir parmi les images de assets/ (⌘↩ / Ctrl+Entrée)',
   'editor.srcMissing': 'Aucune image de ce nom dans assets/',
+  'editor.pickComponent': 'Afficher un composant du projet (carte, jeton, tuile…)',
   'editor.srcAmbiguous':
     "Plusieurs images correspondent : {files}. Ajoutez le dossier ou l'extension.",
   'editor.previewData': 'Données',
@@ -1032,6 +1033,8 @@ export const fr: Record<MessageKey, string> = {
   'tool.image': 'Image (I)',
   'tool.short.text': 'Texte',
   'tool.short.image': 'Image',
+  'tool.short.component': 'Composant',
+  'tool.component': 'Composant du projet (carte, jeton, tuile…)',
   'tool.short.shapes': 'Formes',
   'tool.short.grid': 'Grille',
   'tool.short.value': 'Valeur',
@@ -1719,6 +1722,10 @@ export const fr: Record<MessageKey, string> = {
   'bind.markup': 'Calque {layer} : {problem}',
   'bind.missingParameter': 'Calque {layer} : {{name}} a besoin du paramètre {n}, écrit {{name}:…}',
   'bind.unknownRef': "Calque {layer} : {{name}} n'est ni un champ ni une image dans assets",
+  'bind.component': 'Calque {layer} : {problem}',
+  'bind.component.badRef': "le composant « {ref} » est mal écrit (card:Set/3 ou card:Set/nom=Valeur)",
+  'bind.component.missing': 'le composant « {ref} » ne peut pas être dessiné',
+  'bind.component.loop': "le composant « {ref} » se contient lui-même, ou trop de composants sont imbriqués",
   'bind.missingVariableImage':
     "Calque {layer} : l'image de la variable {name} ({src}) n'est pas dans assets",
   'bind.ambiguousRef':

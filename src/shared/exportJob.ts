@@ -1,6 +1,6 @@
 import type { ExportSet } from './export'
 import type { LoadedProject } from './project'
-import { bindCard, fieldSets, rowToCard } from './model/bind'
+import { bindCard, fieldSets, projectCards, rowToCard } from './model/bind'
 import { localizationOf } from './model/language'
 import { numberFormatting } from './model/numberFormat'
 import { cardTemplate } from './model/inherit'
@@ -23,7 +23,8 @@ export function buildSets(
     styles: project.file.styles,
     variables: project.file.variables,
     localization,
-    numbers: numberFormatting(project.file, language)
+    numbers: numberFormatting(project.file, language),
+    cards: projectCards(project)
   }
   return project.sets
     .filter((s) => !names.length || names.includes(s.name))

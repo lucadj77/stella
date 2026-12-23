@@ -746,6 +746,7 @@ export const de: Record<MessageKey, string> = {
     'Öffnet das Schreibfeld: der Text formatiert wie auf der Karte, mit Knöpfen für Symbole, Variablen und Felder (⌘↩ / Ctrl+Eingabe)',
   'cardForm.pickImageTip': 'Aus den Bildern in assets/ wählen (⌘↩ / Ctrl+Eingabe)',
   'editor.srcMissing': 'Kein Bild mit diesem Namen in assets/',
+  'editor.pickComponent': 'Eine Komponente des Projekts zeigen (Karte, Marker, Plättchen…)',
   'editor.srcAmbiguous': 'Mehrere Bilder passen: {files}. Gib den Ordner oder die Endung an.',
   'editor.previewData': 'Daten',
   'editor.previewNone': 'keine',
@@ -1032,6 +1033,8 @@ export const de: Record<MessageKey, string> = {
   'tool.image': 'Bild (I)',
   'tool.short.text': 'Text',
   'tool.short.image': 'Bild',
+  'tool.short.component': 'Komponente',
+  'tool.component': 'Komponente des Projekts (Karte, Marker, Plättchen…)',
   'tool.short.shapes': 'Formen',
   'tool.short.grid': 'Raster',
   'tool.short.value': 'Wert',
@@ -1724,6 +1727,10 @@ export const de: Record<MessageKey, string> = {
   'bind.missingParameter':
     'Ebene {layer}: {{name}} braucht Parameter {n}, geschrieben als {{name}:…}',
   'bind.unknownRef': 'Ebene {layer}: {{name}} ist weder ein Feld noch ein Bild in assets',
+  'bind.component': 'Ebene {layer}: {problem}',
+  'bind.component.badRef': 'die Komponente „{ref}“ ist falsch geschrieben (card:Set/3 oder card:Set/Name=Wert)',
+  'bind.component.missing': 'die Komponente „{ref}“ kann nicht gezeichnet werden',
+  'bind.component.loop': 'die Komponente „{ref}“ enthält sich selbst, oder zu viele Komponenten sind verschachtelt',
   'bind.missingVariableImage':
     'Ebene {layer}: Das Bild der Variable {name} ({src}) ist nicht in assets',
   'bind.ambiguousRef':

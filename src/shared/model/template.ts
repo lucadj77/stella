@@ -286,6 +286,11 @@ export interface ImageLayer extends LayerBase {
    * legate ai dati, non si salva nel template
    */
   backdrop?: { shape?: string; src?: string; color: string | null; pad: number }
+  /**
+   * Il componente del progetto richiamato con una sorgente card:Set/3, legato ai dati della sua
+   * riga: c'è solo nelle carte legate ai dati, non si salva nel template
+   */
+  component?: { template: Template; side: Side }
 }
 
 export type ShapeKind = 'rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'path'

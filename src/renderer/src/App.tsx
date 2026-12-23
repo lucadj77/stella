@@ -195,6 +195,8 @@ import {
   AssetsContext,
   LocalizationContext,
   NumberSettingsContext,
+  ProjectCardsContext,
+  AllCardsContext,
   ProjectLanguagesContext,
   ProjectColorsContext,
   SaveStyleContext,
@@ -205,6 +207,7 @@ import {
   publishAssetsUpdate,
   SourcesContext
 } from './render/assets'
+import { usesComponents } from '../../shared/model/bind'
 import { imageSize } from './render/imageSize'
 import { resolveAsset } from '../../shared/model/assets'
 import { useProjectFonts, useRegisterFonts } from './render/fonts'
@@ -1041,6 +1044,29 @@ function App(): React.JSX.Element {
   const localization = useMemo(
     () => (project ? localizationOf(project.file, project.sets, cardLanguage) : undefined),
     [localizationKey, cardLanguage] // eslint-disable-line react-hooks/exhaustive-deps
+  )
+  // le carte del progetto servono solo a chi mostra un componente in un livello immagine: senza,
+  // a ogni modifica di un set tutte le carte legate si rifarebbero
+  const projectSets = project?.sets
+  const projectTemplates = project?.templates
+  const allCards = useMemo(
+    () =>
+      projectSets && projectTemplates && projectFile
+        ? {
+            sets: projectSets,
+            templates: projectTemplates,
+            project: {
+              name: projectFile.name,
+              author: projectFile.author,
+              version: projectFile.version
+            }
+          }
+        : undefined,
+    [projectSets, projectTemplates, projectFile?.name, projectFile?.author, projectFile?.version] // eslint-disable-line react-hooks/exhaustive-deps
+  )
+  const projectCards = useMemo(
+    () => (allCards && usesComponents(allCards.sets, allCards.templates) ? allCards : undefined),
+    [allCards]
   )
   const numberSettings = useMemo(
     () => ({
@@ -4914,7 +4940,7 @@ function App(): React.JSX.Element {
     </Menu>
   )
 
-  return (
+  const app = (
     <AssetsContext.Provider value={project?.assets ?? NO_ASSETS}>
       <SourcesContext.Provider value={project?.sources ?? NO_SOURCES}>
         <StylesContext.Provider value={project?.file.styles ?? NO_STYLES}>
@@ -6070,6 +6096,12 @@ function App(): React.JSX.Element {
         </StylesContext.Provider>
       </SourcesContext.Provider>
     </AssetsContext.Provider>
+  )
+  // le carte del progetto, per i livelli immagine che mostrano un componente
+  return (
+    <ProjectCardsContext.Provider value={projectCards}>
+      <AllCardsContext.Provider value={allCards}>{app}</AllCardsContext.Provider>
+    </ProjectCardsContext.Provider>
   )
 }
 
