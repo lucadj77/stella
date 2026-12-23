@@ -64,7 +64,7 @@ import { countUsage, setUsage, usageStatus } from './usage'
 import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
-import { hasCloudflared, openPublicTunnel, type Tunnel } from './table/tunnel'
+import { hasCloudflared, openPublicTunnel, openSshTunnel, type Tunnel } from './table/tunnel'
 import { networkInterfaces } from 'os'
 import type {
   NetAsk,
@@ -846,9 +846,13 @@ function registerIpc(): void {
     if (!tableHost) throw new Error('not hosting')
     if (!tunnel) {
       const run = tunnelRun
-      const opened = await openPublicTunnel(tableHost.port, join(app.getPath('userData'), 'bin'), {
+      const port = tableHost.port
+      const opened = await openPublicTunnel(port, join(app.getPath('userData'), 'bin'), {
         cancelled: () => run !== tunnelRun,
         onStatus: (attempt, slow) => sendNet({ type: 'tunnel', attempt, slow }),
+        fallback: (onExit, onUrl) =>
+          openSshTunnel(port, join(app.getPath('userData'), 'bin'), onExit, onUrl),
+        onUrl: (url) => sendNet({ type: 'tunnel', url }),
         onExit: () => {
           if (tunnel !== opened) return
           tunnel = null

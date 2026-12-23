@@ -134,9 +134,10 @@ export type NetHostEvent =
   | { type: 'point'; pointer: NetPointer }
   /**
    * Il link pubblico: attempt = si aspetta che Cloudflare pubblichi il link n° attempt;
-   * slow = finiti i tentativi, si continua ad aspettare; closed = il link già dato si è chiuso
+   * slow = finiti i tentativi, si continua ad aspettare; closed = il link già dato si è chiuso;
+   * url = il link già dato ha cambiato indirizzo (riserva localhost.run)
    */
-  | { type: 'tunnel'; attempt?: number; slow?: boolean; closed?: boolean }
+  | { type: 'tunnel'; attempt?: number; slow?: boolean; closed?: boolean; url?: string }
 
 /** Il primo posto libero, se c'è; se no si guarda soltanto */
 export function freeRole(
