@@ -3032,6 +3032,8 @@ export const fr: Record<MessageKey, string> = {
     'Mise à jour des catalogues game-icons.net et Google Fonts depuis l’application',
   'web.desktop.data':
     'Partir d’un fichier de données que vous avez déjà, importer une feuille depuis un autre fichier et relire seul le fichier de données quand il change',
+  'web.desktop.shared':
+    "Dossiers d'images partagés, utilisés par plusieurs projets sans copier les images dans chacun",
   'web.desktop.ai': 'La commande stella et le skill pour les agents IA (Claude, Codex…)',
   'web.desktop.browser':
     'Indépendante du navigateur : la version web ne fonctionne que dans Chrome, Edge et Opera (dans Brave après avoir activé brave://flags/#file-system-access-api), et redemande l’autorisation sur le dossier à chaque ouverture du site',
@@ -4705,7 +4707,7 @@ export const fr: Record<MessageKey, string> = {
   'shared.embedded': 'La copie dans le projet est utilisée',
   'shared.none': "Ce projet n'utilise aucun dossier partagé.",
   'shared.webHint':
-    'Dans le navigateur, les dossiers partagés sont lus depuis leur copie dans le projet (dossier shared/), que le ZIP du projet et le jeu en réseau incluent.',
+    "On ne peut pas ajouter de dossiers partagés dans le navigateur. Safari et Firefox n'ouvrent pas les dossiers de l'ordinateur, et Chrome et Edge redemandent l'autorisation pour chaque dossier à chaque session : un dossier utilisé par beaucoup de projets demanderait l'autorisation à chaque fois. Reliez les dossiers partagés dans l'application pour ordinateur ; ici le projet utilise les copies que le ZIP du projet met dans son dossier shared.",
   'shared.missingBanner':
     'Le dossier partagé {name} est introuvable sur cet ordinateur : ses images manquent.',
   'shared.group': 'Dossier partagé {name}',

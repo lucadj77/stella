@@ -2995,6 +2995,8 @@ export const es: Record<MessageKey, string> = {
     'Actualización de los catálogos de game-icons.net y Google Fonts desde la app',
   'web.desktop.data':
     'Partir de un archivo de datos que ya tienes, importar una hoja de otro archivo y volver a leer el archivo de datos por sí sola cuando cambia',
+  'web.desktop.shared':
+    'Carpetas de imágenes compartidas, usadas por varios proyectos sin copiar las imágenes en cada uno',
   'web.desktop.ai': 'El comando stella y la skill para agentes de IA (Claude, Codex…)',
   'web.desktop.browser':
     'Independiente del navegador: la versión web solo funciona en Chrome, Edge y Opera (en Brave tras activar brave://flags/#file-system-access-api), y pide de nuevo permiso sobre la carpeta cada vez que abres el sitio',
@@ -4650,7 +4652,7 @@ export const es: Record<MessageKey, string> = {
   'shared.embedded': 'Se usa la copia dentro del proyecto',
   'shared.none': 'Este proyecto no usa carpetas compartidas.',
   'shared.webHint':
-    'En el navegador las carpetas compartidas se leen de su copia dentro del proyecto (carpeta shared/), que el ZIP del proyecto y el juego en red incluyen.',
+    'En el navegador no se pueden añadir carpetas compartidas. Safari y Firefox no abren carpetas del ordenador, y Chrome y Edge vuelven a pedir permiso para cada carpeta en cada sesión: una carpeta usada por muchos proyectos necesitaría permiso cada vez. Conecta las carpetas compartidas en la app de escritorio; aquí el proyecto usa las copias que el ZIP del proyecto pone en su carpeta shared.',
   'shared.missingBanner':
     'La carpeta compartida {name} no se encuentra en este ordenador: faltan sus imágenes.',
   'shared.group': 'Carpeta compartida {name}',
