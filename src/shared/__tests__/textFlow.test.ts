@@ -70,7 +70,7 @@ describe('addFlowPages', () => {
 })
 
 describe('flowSlots', () => {
-  const layer = (w: number, h: number) => ({
+  const layer = (w: number, h: number): Record<string, unknown> => ({
     type: 'text' as const,
     name: 'text',
     blocks: true,
@@ -79,12 +79,12 @@ describe('flowSlots', () => {
     h,
     padding: 0
   })
-  const tpl = (front: unknown[]) => ({ front }) as never
+  const tpl = (front: unknown[]): never => ({ front }) as never
   it('pages without the flowing layer take no piece, sizes come from each variant', () => {
     const big = tpl([layer(100, 200)])
     const side = tpl([layer(60, 200)])
     const picture = tpl([])
-    const of = (r: number) => [big, big, picture, side][r] ?? big
+    const of = (r: number): never => [big, big, picture, side][r] ?? big
     const s = flowSlots(sheet, 'text', 1, of)
     expect(s.rows).toEqual([0, 2])
     expect(s.boxes).toEqual([

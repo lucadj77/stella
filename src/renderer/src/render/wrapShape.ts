@@ -194,10 +194,7 @@ export function floatItems(f: WrapFloats): {
   let lastTop = 0
   for (const { side, top, piece } of all) {
     const from = Math.max(bottom[side], lastTop)
-    if (top - from > 0.01) {
-      out.push({ side, width: 0, height: top - from })
-      lastTop = from
-    }
+    if (top - from > 0.01) out.push({ side, width: 0, height: top - from })
     out.push({ side, width: piece.width, height: piece.height, polygon: piece.polygon })
     lastTop = top
     bottom[side] = top + piece.height

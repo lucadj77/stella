@@ -102,7 +102,7 @@ export default function DocTextLayer({
     [wrapped, l.text, boxes, slotFloats]
   )
   const [seq, setSeq] = useState<{ key: string; starts: number[] }>({ key: '', starts: [0] })
-  const cur = seq.key === seqKey ? seq.starts : [0]
+  const cur = useMemo(() => (seq.key === seqKey ? seq.starts : [0]), [seq, seqKey])
   const seqDone =
     !wrapped || cur[cur.length - 1] >= blocks.length || cur.length > (boxes?.length ?? 0) + 60
   const seqPage = cur.length - 1
