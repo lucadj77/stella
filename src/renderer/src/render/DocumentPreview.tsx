@@ -286,9 +286,11 @@ export function DocumentBlocks({
         data-from={b.from}
         onClick={(e) => {
           // un clic su un collegamento o una selezione di testo non sposta il cursore
-          if (!window.getSelection()?.isCollapsed) return
+          // dentro una carta (testo con le funzioni avanzate) il clic resta alla carta, che si
+          // seleziona
+          if (!onPick || !window.getSelection()?.isCollapsed) return
           e.stopPropagation()
-          onPick?.(b.from)
+          onPick(b.from)
         }}
       >
         <Block
