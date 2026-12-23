@@ -6640,6 +6640,7 @@ export const it: Record<MessageKey, string> = {
   'write.color': 'Colore ▾',
   'write.para': 'Paragrafo ▾',
   'write.paraHint': 'Allineamento del paragrafo e righe di lunghezza simile',
+  'write.nowrapLabel': 'Non spezzare',
   'write.nowrap': 'Non spezzare: il testo scelto non va a capo',
   'write.colorHint': 'Colora il testo scelto con un colore del progetto o un altro colore',
   'write.otherColor': 'Altro colore…',

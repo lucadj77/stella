@@ -8,12 +8,20 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### Improved
+
+- **"Keep together" button in the writing panel.** The button that keeps the selected text on one line now says **Keep together** instead of showing `_ _`.
+
 #### Fixes
 
 - **Variant thumbnails show the right colors.** In the **Variants of …** window, the thumbnails of the base template and of the variants drew project colors (such as `paper`) and colors from fields (such as `{color}`) as black; now they look like the cards, with the data of the first card of a set that uses the template.
 - **The note under "A file you already have"** in **New project** also mentions **New template**, which since 1.20.0-beta.1 can start from a sheet in the file.
 
 ### Italiano
+
+#### Migliorato
+
+- **Pulsante «Non spezzare» nel pannello di scrittura.** Il pulsante che tiene il testo scelto su una riga ora dice **Non spezzare** invece di mostrare `_ _`.
 
 #### Correzioni
 

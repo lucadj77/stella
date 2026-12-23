@@ -6567,6 +6567,7 @@ export const en = {
   'write.color': 'Color ▾',
   'write.para': 'Paragraph ▾',
   'write.paraHint': 'Alignment of the paragraph and lines of similar length',
+  'write.nowrapLabel': 'Keep together',
   'write.nowrap': 'Keep together: the selected text does not break across lines',
   'write.colorHint': 'Color the selected text with a color of the project or another color',
   'write.otherColor': 'Other color…',

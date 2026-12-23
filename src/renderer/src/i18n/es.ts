@@ -6675,6 +6675,7 @@ export const es: Record<MessageKey, string> = {
   'write.color': 'Color ▾',
   'write.para': 'Párrafo ▾',
   'write.paraHint': 'Alineación del párrafo y líneas de longitud parecida',
+  'write.nowrapLabel': 'No partir',
   'write.nowrap': 'No partir: el texto elegido no se divide entre líneas',
   'write.colorHint': 'Colorea el texto seleccionado con un color del proyecto u otro color',
   'write.otherColor': 'Otro color…',

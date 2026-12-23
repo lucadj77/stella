@@ -6734,6 +6734,7 @@ export const de: Record<MessageKey, string> = {
   'write.color': 'Farbe ▾',
   'write.para': 'Absatz ▾',
   'write.paraHint': 'Ausrichtung des Absatzes und Zeilen ähnlicher Länge',
+  'write.nowrapLabel': 'Nicht trennen',
   'write.nowrap': 'Nicht trennen: der gewählte Text bricht nicht um',
   'write.colorHint':
     'Färbt den markierten Text mit einer Farbe des Projekts oder einer anderen Farbe',
