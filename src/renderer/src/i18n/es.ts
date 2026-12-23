@@ -5665,8 +5665,9 @@ export const es: Record<MessageKey, string> = {
   'table.move.stow': '{who} pone {what} en {hand}',
   'table.move.play': '{who} juega {what} desde {hand}',
   'table.sourceFree': 'Mesa vacía',
-  'table.tray': 'Componentes (C)',
-  'table.trayHint': 'Muestra los sets del proyecto, para arrastrar mazos y cartas a la mesa',
+  'table.tray': 'Componentes',
+  'table.trayEditHint':
+    'Muestra los componentes del proyecto: arrastra uno sobre un área y se añade a esa área',
   'table.trayHelp':
     'Arrastra un mazo (todas las copias, barajadas, boca abajo) o abre un set y arrastra una sola carta.',
   'table.trayCount': '{n} cartas',
@@ -6366,7 +6367,6 @@ export const es: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Envía este enlace a los demás jugadores: funciona desde cualquier sitio, hasta que detengas la partida.',
   'table.phone.table': 'Mesa',
-  'table.phone.pieces': 'Piezas',
   'table.hand.tapToPlay': 'Toca dos veces la mesa donde poner la carta elegida',
   'table.hand.clickToPlay': 'Doble clic en la mesa donde poner las cartas elegidas',
   'table.hand.multi': 'Elegir varias con un clic',
@@ -6509,6 +6509,8 @@ export const es: Record<MessageKey, string> = {
   'table.edit.card': 'Carta',
   'table.edit.faceDownItem': 'Boca abajo',
   'table.edit.size': 'Ancho, alto (mm)',
+  'table.edit.scale': 'Tamaño (%)',
+  'table.edit.scaleHint': '100 es el tamaño de partida; 150 lo hace una vez y media más grande',
   'table.edit.leftover': 'Quitar de la mesa después de los rellenos',
   'table.edit.ordered': 'Sin barajar (orden escrito, la primera arriba)',
   'table.edit.snap': 'Celda: centra las piezas soltadas en ella',

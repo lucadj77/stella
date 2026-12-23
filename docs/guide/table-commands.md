@@ -535,10 +535,10 @@ Deck options:
 
 | Line | What it does |
 | --- | --- |
-| `piece pawn\|meeple\|cube\|disc[:<colour>] <x>,<y>` | a generic piece |
-| `die d4\|d6\|d8\|d10\|d12\|d20[:<colour>] <x>,<y> ["<label>"]` | a die with numbers |
+| `piece pawn\|meeple\|cube\|disc[:<colour>] <x>,<y> [scale=<n>%]` | a generic piece; `scale=150%` makes it half as big again (also for `die` and `counter`) |
+| `die d4\|d6\|d8\|d10\|d12\|d20[:<colour>] <x>,<y> [scale=<n>%] ["<label>"]` | a die with numbers |
 | `die <set>[/<n>] <x>,<y>` | a die with the faces of a set |
-| `counter <x>,<y> [value=<n>] [color=<colour>] [score] [hidden] ["<label>"]` | a counter; `score` shows the points total; `hidden` hides it (only automations use it) |
+| `counter <x>,<y> [scale=<n>%] [value=<n>] [color=<colour>] [score] [hidden] ["<label>"]` | a counter; `score` shows the points total; `hidden` hides it (only automations use it) |
 | `supply <card or piece> <x>,<y> [count=<n>] [name=<name>] ["<label>"]` | a supply of identical pieces (endless without `count`) |
 | `supply <card> on=@<grid> each [count=<n>]` | a supply in every cell of the grid |
 | `bag <x>,<y> <piece>[*<n>] … [color=<colour>] [shuffle=no] ["<label>"]` | a bag you draw from at random |

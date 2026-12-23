@@ -5638,8 +5638,9 @@ export const it: Record<MessageKey, string> = {
   'table.move.stow': '{who} mette {what} in {hand}',
   'table.move.play': '{who} gioca {what} da {hand}',
   'table.sourceFree': 'Tavolo vuoto',
-  'table.tray': 'Componenti (C)',
-  'table.trayHint': 'Mostra i set del progetto, per trascinare mazzi e carte sul tavolo',
+  'table.tray': 'Componenti',
+  'table.trayEditHint':
+    "Mostra i componenti del progetto: trascinane uno su un'area e viene aggiunto a quell'area",
   'table.trayHelp':
     'Trascina un mazzo (tutte le copie, mescolate e coperte) oppure apri un set e trascina una carta sola.',
   'table.trayCount': '{n} carte',
@@ -6335,7 +6336,6 @@ export const it: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Manda questo link agli altri giocatori: funziona da ovunque, finché non chiudi la partita.',
   'table.phone.table': 'Tavolo',
-  'table.phone.pieces': 'Pezzi',
   'table.hand.tapToPlay': 'Tocca due volte il tavolo dove posare la carta scelta',
   'table.hand.clickToPlay': 'Doppio clic sul tavolo dove posare le carte scelte',
   'table.hand.multi': 'Scegli più carte con un clic',
@@ -6477,6 +6477,8 @@ export const it: Record<MessageKey, string> = {
   'table.edit.card': 'Carta',
   'table.edit.faceDownItem': 'Coperto',
   'table.edit.size': 'Larghezza, altezza (mm)',
+  'table.edit.scale': 'Misura (%)',
+  'table.edit.scaleHint': '100 è la misura di partenza; 150 lo fa grande una volta e mezza',
   'table.edit.leftover': 'Togli dal tavolo dopo i fill',
   'table.edit.ordered': 'Non mescolato (ordine scritto, il primo in cima)',
   'table.edit.snap': 'Casella: centra i pezzi lasciati sopra',

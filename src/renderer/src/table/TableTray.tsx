@@ -22,6 +22,8 @@ export interface TrayPick {
   card: TableCard
   /** Le facce di un dado */
   faces?: TableCard[]
+  /** Un dado del progetto: quale dado del set, da 1 */
+  die?: number
 }
 
 function Thumb({
@@ -180,7 +182,9 @@ export default function TableTray({
                     templates={templates}
                     project={project}
                     title={t('table.trayDie', { n: k + 1 })}
-                    onPointerDown={(e) => onPick(e, { kind: 'die', card: faces[0], faces })}
+                    onPointerDown={(e) =>
+                      onPick(e, { kind: 'die', card: faces[0], faces, die: k + 1 })
+                    }
                   />
                   <span>{t('table.trayDie', { n: k + 1 })}</span>
                 </div>

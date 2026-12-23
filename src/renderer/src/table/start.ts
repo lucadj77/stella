@@ -290,15 +290,17 @@ export function tokenInit(
   sets: LoadedSet[],
   templates: Template[]
 ): PieceInit | null {
+  const scaled = t.scale !== undefined && t.scale !== 1 ? { scale: t.scale } : {}
   if (t.kind === 'counter') {
     const card = { set: t.ref, row: 0 }
-    const size = pieceSize(card, sets, templates)
+    const size = pieceSize(card, sets, templates, t.scale)
     return {
       kind: 'counter',
       card,
       x: t.x + size.w / 2,
       y: t.y + size.h / 2,
       ...size,
+      ...scaled,
       rotate: 0,
       faceUp: true,
       value: t.value,
@@ -329,8 +331,9 @@ export function tokenInit(
     faces = genericDieFaces(Number(g.shape.slice(1)), g.color || 'white')
   } else faces = projectDieFaces(t.ref, t.die, sets, templates)
   if (!faces.length) return null
-  const size = pieceSize(faces[0], sets, templates)
+  const size = pieceSize(faces[0], sets, templates, t.scale)
   return {
+    ...scaled,
     kind: t.kind === 'piece' ? 'card' : 'die',
     card: faces[0],
     ...(t.kind === 'die' ? { faces } : {}),

@@ -122,6 +122,8 @@ export interface TableToken {
   score?: boolean
   /** counter: non si vede sul tavolo e non allarga l'area (`hidden`); le automazioni lo usano */
   hidden?: boolean
+  /** piece, die, counter: la misura rispetto a quella di partenza (`scale=150%` → 1.5) */
+  scale?: number
 }
 
 /**
@@ -884,6 +886,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (sz) {
           t.w = num(sz[1])
           t.h = num(sz[2])
+        } else if (key === 'scale' && head !== 'note' && /^\d+(?:[.,]\d+)?%$/.test(kv![2])) {
+          const k = num(kv![2].slice(0, -1)) / 100
+          if (!(k > 0)) return bad()
+          if (k !== 1) t.scale = k
         } else if (key === 'value' && /^-?\d+$/.test(kv![2])) t.value = Number(kv![2])
         else if (key === 'color' && loose) t.ref = `@${head}:${kv![2]}`
         else if (key === 'name' && /^[\w-]+$/.test(kv![2])) t.name = kv![2]
@@ -1178,6 +1184,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
 const mm = (n: number): string => String(Math.round(n * 10) / 10)
 const refSet = (set: string): string => set.replace(/%/g, '%25').replace(/ /g, '%20')
 
+/** L'opzione ` scale=N%` di un pezzo, vuota alla misura di partenza */
+const scaleOpt = (k?: number): string =>
+  k && k !== 1 ? ` scale=${Math.round(k * 1000) / 10}%` : ''
+
 /** Quello che serve per scrivere un pezzo del tavolo nello schema */
 export interface SchemaPiece {
   kind: 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag' | 'note'
@@ -1254,13 +1264,13 @@ export function writeTableSchema(
       } else if (p.kind === 'counter') {
         const color = p.set.split(':')[1]
         lines.push(
-          `counter ${at}${p.value ? ` value=${p.value}` : ''}${color ? ` color=${color}` : ''}${caption}`
+          `counter ${at}${scale}${p.value ? ` value=${p.value}` : ''}${color ? ` color=${color}` : ''}${caption}`
         )
       } else if (p.kind === 'die')
         lines.push(
-          `die ${generic ?? `${refSet(p.set)}${p.die && p.die > 1 ? `/${p.die}` : ''}`} ${at}${caption}`
+          `die ${generic ?? `${refSet(p.set)}${p.die && p.die > 1 ? `/${p.die}` : ''}`} ${at}${scale}${caption}`
         )
-      else if (generic && p.kind === 'card') lines.push(`piece ${generic} ${at}`)
+      else if (generic && p.kind === 'card') lines.push(`piece ${generic} ${at}${scale}`)
       else if (p.kind === 'supply')
         lines.push(`supply ${ref} ${at}${p.count != null ? ` count=${p.count}` : ''}`)
       else if (p.kind === 'deck')
@@ -1420,7 +1430,7 @@ function areaLines(
     )
   )
   a.tokens.forEach((t, ti) => {
-    const at = `${mm(t.x)},${mm(t.y)}${t.name ? ` name=${t.name}` : ''}`
+    const at = `${mm(t.x)},${mm(t.y)}${t.name ? ` name=${t.name}` : ''}${scaleOpt(t.scale)}`
     if (t.kind === 'note') {
       const color = t.ref.split(':')[1]
       put(

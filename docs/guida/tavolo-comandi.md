@@ -535,10 +535,10 @@ Opzioni di `cell`: `accepts=any|none|<set>,<set>` (che cosa accetta), `face=up|d
 
 | Riga | Che cosa fa |
 | --- | --- |
-| `piece pawn\|meeple\|cube\|disc[:<colore>] <x>,<y>` | un pezzo generico |
-| `die d4\|d6\|d8\|d10\|d12\|d20[:<colore>] <x>,<y> ["<etichetta>"]` | un dado con i numeri |
+| `piece pawn\|meeple\|cube\|disc[:<colore>] <x>,<y> [scale=<n>%]` | un pezzo generico; `scale=150%` lo fa grande una volta e mezza (vale anche per `die` e `counter`) |
+| `die d4\|d6\|d8\|d10\|d12\|d20[:<colore>] <x>,<y> [scale=<n>%] ["<etichetta>"]` | un dado con i numeri |
 | `die <set>[/<n>] <x>,<y>` | un dado con le facce di un set |
-| `counter <x>,<y> [value=<n>] [color=<colore>] [score] [hidden] ["<etichetta>"]` | un contatore; `score` mostra il totale dei punti; `hidden` lo nasconde (lo usano solo le automazioni) |
+| `counter <x>,<y> [scale=<n>%] [value=<n>] [color=<colore>] [score] [hidden] ["<etichetta>"]` | un contatore; `score` mostra il totale dei punti; `hidden` lo nasconde (lo usano solo le automazioni) |
 | `supply <carta o pezzo> <x>,<y> [count=<n>] [name=<nome>] ["<etichetta>"]` | una riserva di pezzi uguali (senza fine senza `count`) |
 | `supply <carta> on=@<griglia> each [count=<n>]` | una riserva in ogni casella della griglia |
 | `bag <x>,<y> <pezzo>[*<n>] … [color=<colore>] [shuffle=no] ["<etichetta>"]` | un sacchetto da cui si pesca a caso |

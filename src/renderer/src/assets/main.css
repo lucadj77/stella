@@ -18683,3 +18683,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   cursor: pointer;
   color: var(--accent);
 }
+/* Prepara il tavolo con il pannello chiuso: tutto lo spazio al tavolo */
+.table-side.editing.collapsed {
+  display: none !important;
+}

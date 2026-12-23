@@ -5719,8 +5719,9 @@ export const de: Record<MessageKey, string> = {
   'table.move.stow': '{who} legt {what} in {hand}',
   'table.move.play': '{who} spielt {what} aus {hand}',
   'table.sourceFree': 'Leerer Tisch',
-  'table.tray': 'Komponenten (C)',
-  'table.trayHint': 'Die Sets des Projekts zeigen, um Stapel und Karten auf den Tisch zu ziehen',
+  'table.tray': 'Komponenten',
+  'table.trayEditHint':
+    'Zeigt die Komponenten des Projekts: zieh eine auf einen Bereich, und sie wird diesem Bereich hinzugefügt',
   'table.trayHelp':
     'Ziehe einen Stapel (alle Kopien, gemischt, verdeckt) oder öffne ein Set und ziehe eine einzelne Karte.',
   'table.trayCount': '{n} Karten',
@@ -6420,7 +6421,6 @@ export const de: Record<MessageKey, string> = {
   'table.net.linksInternet':
     'Sende diesen Link an die anderen Spieler: Er funktioniert von überall, bis du die Partie beendest.',
   'table.phone.table': 'Tisch',
-  'table.phone.pieces': 'Teile',
   'table.hand.tapToPlay': 'Tippe zweimal auf den Tisch, wo die gewählte Karte hin soll',
   'table.hand.clickToPlay': 'Doppelklicke auf den Tisch, wo die gewählten Karten hin sollen',
   'table.hand.multi': 'Mehrere per Klick wählen',
@@ -6562,6 +6562,8 @@ export const de: Record<MessageKey, string> = {
   'table.edit.card': 'Karte',
   'table.edit.faceDownItem': 'Verdeckt',
   'table.edit.size': 'Breite, Höhe (mm)',
+  'table.edit.scale': 'Größe (%)',
+  'table.edit.scaleHint': '100 ist die Ausgangsgröße; 150 macht es anderthalbmal so groß',
   'table.edit.leftover': 'Nach dem Füllen vom Tisch entfernen',
   'table.edit.ordered': 'Nicht gemischt (geschriebene Reihenfolge, erste oben)',
   'table.edit.snap': 'Zelle: zentriert die darauf abgelegten Teile',

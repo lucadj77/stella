@@ -5567,8 +5567,9 @@ export const en = {
   'table.move.stow': '{who} puts {what} in {hand}',
   'table.move.play': '{who} plays {what} from {hand}',
   'table.sourceFree': 'Empty table',
-  'table.tray': 'Components (C)',
-  'table.trayHint': 'Show the sets of the project, to drag decks and cards onto the table',
+  'table.tray': 'Components',
+  'table.trayEditHint':
+    'Show the components of the project: drag one onto an area and it is added to that area',
   'table.trayHelp':
     'Drag a deck (all copies, shuffled, face down) or open a set and drag a single card.',
   'table.trayCount': '{n} cards',
@@ -6262,7 +6263,6 @@ export const en = {
   'table.net.linksInternet':
     'Send this link to the other players: it works from anywhere, until you stop the game.',
   'table.phone.table': 'Table',
-  'table.phone.pieces': 'Pieces',
   'table.hand.tapToPlay': 'Double-tap the table where to put the chosen card',
   'table.hand.clickToPlay': 'Double-click the table where to put the chosen cards',
   'table.hand.multi': 'Choose several with a click',
@@ -6403,6 +6403,8 @@ export const en = {
   'table.edit.card': 'Card',
   'table.edit.faceDownItem': 'Face down',
   'table.edit.size': 'Width, height (mm)',
+  'table.edit.scale': 'Size (%)',
+  'table.edit.scaleHint': '100 is the starting size; 150 makes it half as big again',
   'table.edit.leftover': 'Remove from the table after the fills',
   'table.edit.ordered': 'Not shuffled (written order, first on top)',
   'table.edit.snap': 'Cell: centres the pieces dropped on it',

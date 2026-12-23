@@ -2465,6 +2465,25 @@ export default function SchemaPanel({
                 />
               </label>
             ))}
+          {tk.kind !== 'note' && (
+            <label title={t('table.edit.scaleHint')}>
+              {t('table.edit.scale')}
+              <Field
+                type="number"
+                width={64}
+                value={String(Math.round((tk.scale ?? 1) * 1000) / 10)}
+                onCommit={(v) => {
+                  const k = Number(v) / 100
+                  if (!(k > 0) || k > 10) return
+                  edit((d) => {
+                    const x = d.areas[ai].tokens[i]
+                    if (k === 1) delete x.scale
+                    else x.scale = Math.round(k * 1000) / 1000
+                  })
+                }}
+              />
+            </label>
+          )}
           {(tk.kind === 'counter' || tk.kind === 'die') && (
             <label title={t('table.edit.tokenNameHint')}>
               {t('table.edit.tokenName')}

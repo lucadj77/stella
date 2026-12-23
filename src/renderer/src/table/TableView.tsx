@@ -131,6 +131,8 @@ import {
   applyAction,
   bagContents,
   BAG_SIZE,
+  PIECE_MIN,
+  resizable,
   centerOn,
   arrangePlaces,
   pieceById,
@@ -196,6 +198,7 @@ import SchemaPanel from './SchemaPanel'
 import Menu from '../components/Menu'
 import {
   addElement,
+  addTrayElement,
   copyElement,
   pasteElement,
   type ElementClip,
@@ -354,7 +357,16 @@ type Gesture =
     }
   | { kind: 'pan'; sx: number; sy: number; cx: number; cy: number; k: number }
   /** Un segnalino di testo che si allarga dall'angolo in basso a destra; x, y = angolo in alto a sinistra */
-  | { kind: 'resize'; id: string; x: number; y: number; w: number; h: number }
+  | {
+      kind: 'resize'
+      id: string
+      x: number
+      y: number
+      w: number
+      h: number
+      /** I pezzi che non sono segnalini di testo crescono in proporzione */
+      ratio?: number
+    }
   /** Nell'editor dello schema: un elemento trascinato (indice nelle maniglie), in mm del tavolo */
   | {
       kind: 'edit'
@@ -732,7 +744,7 @@ const Piece = memo(function Piece({
           {steps && piece.kind === 'counter' && !piece.score && (
             <CounterSteps id={piece.id} w={w} h={h} />
           )}
-          {piece.kind === 'note' && selected && !piece.locked && !piece.zone && (
+          {selected && resizable(piece) && (
             <rect
               className="table-resize"
               data-resize={piece.id}
@@ -4682,7 +4694,12 @@ export default function TableView({
   /** Dal vassoio: il mazzo intero del set (mescolato, coperto) o una carta sola, scoperta */
   const trayAlt = useRef(false)
   const pickFromTray = (e: React.PointerEvent, pick: TrayPick): void => {
+    // in Prepara il tavolo il componente diventa una riga dell'area dove lo si lascia
     trayAlt.current = e.altKey
+    if (editing) {
+      dragOut(e, { card: pick.card, faceUp: pick.kind !== 'deck' }, (at) => trayToSchema(pick, at))
+      return
+    }
     dragOut(e, { card: pick.card, faceUp: pick.kind === 'card' }, (at) => {
       if (!state) return
       const id = takenId(state)
@@ -4872,9 +4889,8 @@ export default function TableView({
     state ? state.pieces.filter((p) => p.zone?.startsWith(`hand:${s}:`)).length : 0
   // ——— vassoio dei componenti e salvataggio dello schema ———
   // sul telefono i componenti coprirebbero il tavolo: si aprono dalla scheda in fondo
-  const [tray, setTray] = useState(
-    () => sources[0]?.kind === 'free' && sizeNow() !== 'narrow' && sizeNow() !== 'short'
-  )
+  // solo in Prepara il tavolo: lì ogni componente finisce in un'area dello schema
+  const [tray, setTray] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
   const saveSchema = async (): Promise<void> => {
     if (!state) return
@@ -5053,7 +5069,8 @@ export default function TableView({
         x: rp.x - rp.w / 2,
         y: rp.y - rp.h / 2,
         w: rp.w,
-        h: rp.h
+        h: rp.h,
+        ...(rp.kind !== 'note' ? { ratio: rp.w / rp.h } : {})
       })
       return
     }
@@ -5145,11 +5162,16 @@ export default function TableView({
     }
     const at = toTable(e.clientX, e.clientY)
     if (gesture.kind === 'resize') {
-      setGesture({
-        ...gesture,
-        w: Math.max(NOTE_MIN, at.x - gesture.x),
-        h: Math.max(NOTE_MIN, at.y - gesture.y)
-      })
+      if (gesture.ratio) {
+        const r = gesture.ratio
+        const w = Math.max(PIECE_MIN, at.x - gesture.x, (at.y - gesture.y) * r)
+        setGesture({ ...gesture, w, h: w / r })
+      } else
+        setGesture({
+          ...gesture,
+          w: Math.max(NOTE_MIN, at.x - gesture.x),
+          h: Math.max(NOTE_MIN, at.y - gesture.y)
+        })
       return
     }
     if (gesture.kind === 'edit') {
@@ -5422,7 +5444,8 @@ export default function TableView({
     setEditSel(null)
     setEditCells([])
     setSelected([])
-    setTray(false)
+    // su un tavolo ancora vuoto i componenti del progetto sono la prima cosa che serve
+    if (!schema.areas.some((a) => areaElementLines(a).length > 0)) setTray(true)
   }
   // aperto da Gestisci il progetto › Bot: si entra subito in Prepara il tavolo, scheda Bot
   const botOpened = useRef(false)
@@ -5688,6 +5711,36 @@ export default function TableView({
     if (r.schema === editing) return
     changeSchema(r.schema)
     if (r.area !== undefined) setEditArea(r.area)
+    setEditSel(r.ref)
+    setEditCells([])
+  }
+  /** Un componente lasciato dal vassoio: va nell'area sotto il puntatore (o in quella scelta) */
+  const trayToSchema = (pick: TrayPick, at: { x: number; y: number }): void => {
+    if (!editing) return
+    const fr = layout?.frames.find(
+      (f) =>
+        f.row !== undefined && at.x >= f.x && at.x <= f.x + f.w && at.y >= f.y && at.y <= f.y + f.h
+    )
+    const area = fr?.row ?? Math.min(editArea, editing.areas.length - 1)
+    const pl = placedOf(area)
+    const o = fr?.origin ?? (pl ? { x: pl.dx, y: pl.dy } : { x: 0, y: 0 })
+    const size =
+      pick.kind === 'bag' ? { w: BAG_SIZE, h: BAG_SIZE } : pieceSize(pick.card, sets, templates)
+    const r = addTrayElement(
+      editing,
+      area,
+      {
+        kind: pick.kind,
+        card: pick.card,
+        ...(pick.die ? { die: pick.die } : {}),
+        ...(trayAlt.current ? { supply: true } : {})
+      },
+      { x: at.x - o.x, y: at.y - o.y },
+      size
+    )
+    if (!r.ref) return
+    changeSchema(r.schema)
+    setEditArea(area)
     setEditSel(r.ref)
     setEditCells([])
   }
@@ -6388,6 +6441,8 @@ export default function TableView({
    * base aperto con la finestra ampia, chiuso con quella media, stretta o bassa (lì sopra il tavolo)
    */
   const [sideOpen, setSideOpen] = useState(() => sizeNow() === 'wide')
+  /** Il pannello di Prepara il tavolo: si chiude per avere più tavolo */
+  const [editPanel, setEditPanel] = useState(true)
   const size = useTableSize()
   // cambiando spazio della finestra il pannello torna come è di base per quello spazio
   const sizeWas = useRef(size)
@@ -6720,7 +6775,6 @@ export default function TableView({
       if (gesture?.kind === 'drag' || outDrag) return
       toBottom(targets())
     } else if (k === 'h' && anyNotes) setNotes((v) => !v)
-    else if (k === 'c') setTray((v) => !v)
     else if (k === 'l') lock(targets())
     else if (k === 'g') {
       // durante un trascinamento G tenuto fa solo impilare la carta dove la si lascia
@@ -7656,17 +7710,6 @@ export default function TableView({
                       {t('table.saveSchema')}
                     </button>
                   )}
-                  {!observer && role === 'admin' && (
-                    <button
-                      aria-pressed={tray}
-                      className={tray ? 'active' : undefined}
-                      onClick={() => setTray((v) => !v)}
-                      title={t('table.trayHint')}
-                    >
-                      <TableIcon n="tray" />
-                      {t('table.tray')}
-                    </button>
-                  )}
                   {/* i nomi e i colori dei giocatori: un pannello che resta aperto mentre si scrive */}
                   {players > 1 && source && !guest && (
                     <details className="table-seats">
@@ -7793,30 +7836,27 @@ export default function TableView({
             )}
             {/* il pannello di destra (anteprima, mosse, note) si apre e si chiude; sul telefono
                 stretto ci sono le schede in fondo */}
-            {!editing && (
-              <button
-                className={`table-panel-btn${sideOpen ? ' active' : ''}`}
-                aria-pressed={sideOpen}
-                aria-label={t('table.mobileSide')}
-                title={t('table.mobileSide')}
-                onClick={() => setSideOpen((v) => !v)}
-              >
-                <TableIcon n="panel" />
-                <span className="table-btn-label">{t('table.mobileSide')}</span>
-              </button>
-            )}
-            {!editing && (
-              <button
-                className={`table-iconable table-prefs-btn${prefsOpen ? ' active' : ''}`}
-                aria-pressed={prefsOpen}
-                aria-label={t('table.prefs.title')}
-                title={t('table.prefs.hint')}
-                onClick={() => setPrefsOpen((v) => !v)}
-              >
-                <TableIcon n="prefs" />
-                <span className="table-btn-label">{t('table.prefs.title')}</span>
-              </button>
-            )}
+            {/* in Prepara il tavolo apre e chiude il pannello dell'editor */}
+            <button
+              className={`table-panel-btn${(editing ? editPanel : sideOpen) ? ' active' : ''}`}
+              aria-pressed={editing ? editPanel : sideOpen}
+              aria-label={t('table.mobileSide')}
+              title={t('table.mobileSide')}
+              onClick={() => (editing ? setEditPanel((v) => !v) : setSideOpen((v) => !v))}
+            >
+              <TableIcon n="panel" />
+              <span className="table-btn-label">{t('table.mobileSide')}</span>
+            </button>
+            <button
+              className={`table-iconable table-prefs-btn${prefsOpen ? ' active' : ''}`}
+              aria-pressed={prefsOpen}
+              aria-label={t('table.prefs.title')}
+              title={t('table.prefs.hint')}
+              onClick={() => setPrefsOpen((v) => !v)}
+            >
+              <TableIcon n="prefs" />
+              <span className="table-btn-label">{t('table.prefs.title')}</span>
+            </button>
             {!guest && <ScreenVideos />}
             {onHelp && (
               <button onClick={onHelp} title={t('tip.help')} data-phone="hide">
@@ -8209,7 +8249,7 @@ export default function TableView({
               {netError && <p className="table-score-error">{netError}</p>}
             </section>
           )}
-          {prefsOpen && !editing && (
+          {prefsOpen && (
             <TablePrefs
               me={
                 typeof role === 'number'
@@ -8476,6 +8516,15 @@ export default function TableView({
                   onClick: () => addToSchema(k)
                 }))}
               />
+              <button
+                aria-pressed={tray}
+                className={tray ? 'active' : undefined}
+                onClick={() => setTray((v) => !v)}
+                title={t('table.trayEditHint')}
+              >
+                <TableIcon n="tray" />
+                {t('table.tray')}
+              </button>
               {source?.kind === 'table' &&
                 range &&
                 (range.max > range.min || variants.length > 0) && (
@@ -8584,7 +8633,7 @@ export default function TableView({
             </nav>
           )}
           <div className="table-body">
-            {!editing && tray && !observer && (
+            {editing && tray && (
               <aside className="table-tray-side">
                 <TableTray
                   sets={sets}
@@ -9584,7 +9633,7 @@ export default function TableView({
               )}
             </div>
             <div
-              className={`table-split${sideOpen || editing ? '' : ' closed'}`}
+              className={`table-split${(editing ? editPanel : sideOpen) ? '' : ' closed'}`}
               role="separator"
               aria-orientation="vertical"
               title={t('table.resizeSide')}
@@ -9604,7 +9653,7 @@ export default function TableView({
               onDoubleClick={() => setSide(SIDE_DEFAULT)}
             />
             <aside
-              className={`table-side${editing ? ' editing' : ''}${sideOpen ? ' open' : ''}`}
+              className={`table-side${editing ? ' editing' : ''}${sideOpen ? ' open' : ''}${editing && !editPanel ? ' collapsed' : ''}`}
               style={{ width: side }}
             >
               {editing && (
@@ -9871,19 +9920,6 @@ export default function TableView({
               >
                 {t('table.phone.table')}
               </button>
-              {!observer && role === 'admin' && (
-                <button
-                  aria-pressed={tray}
-                  onClick={() => {
-                    setTray((v) => !v)
-                    setSideOpen(false)
-                    setScoresOpen(false)
-                    setFraming(false)
-                  }}
-                >
-                  {t('table.phone.pieces')}
-                </button>
-              )}
               {(['moves', 'notes'] as const).map((tab) => (
                 <button
                   key={tab}

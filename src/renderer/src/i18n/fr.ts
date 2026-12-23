@@ -5722,9 +5722,9 @@ export const fr: Record<MessageKey, string> = {
   'table.move.stow': '{who} met {what} dans {hand}',
   'table.move.play': '{who} joue {what} depuis {hand}',
   'table.sourceFree': 'Table vide',
-  'table.tray': 'Composants (C)',
-  'table.trayHint':
-    'Afficher les sets du projet, pour faire glisser pioches et cartes sur la table',
+  'table.tray': 'Composants',
+  'table.trayEditHint':
+    'Affiche les composants du projet : faites-en glisser un sur une zone et il est ajouté à cette zone',
   'table.trayHelp':
     'Faites glisser une pioche (tous les exemplaires, mélangés, face cachée) ou ouvrez un set et faites glisser une seule carte.',
   'table.trayCount': '{n} cartes',
@@ -6426,7 +6426,6 @@ export const fr: Record<MessageKey, string> = {
   'table.net.linksInternet':
     "Envoyez ce lien aux autres joueurs : il fonctionne de partout, jusqu'à ce que vous arrêtiez la partie.",
   'table.phone.table': 'Table',
-  'table.phone.pieces': 'Pièces',
   'table.hand.tapToPlay': 'Touchez deux fois la table là où poser la carte choisie',
   'table.hand.clickToPlay': 'Double-cliquez sur la table là où poser les cartes choisies',
   'table.hand.multi': 'Choisir plusieurs en un clic',
@@ -6568,6 +6567,8 @@ export const fr: Record<MessageKey, string> = {
   'table.edit.card': 'Carte',
   'table.edit.faceDownItem': 'Face cachée',
   'table.edit.size': 'Largeur, hauteur (mm)',
+  'table.edit.scale': 'Taille (%)',
+  'table.edit.scaleHint': "100 est la taille de départ ; 150 l'agrandit d'une fois et demie",
   'table.edit.leftover': 'Retirer de la table après les remplissages',
   'table.edit.ordered': 'Non mélangée (ordre écrit, la première au-dessus)',
   'table.edit.snap': 'Cellule : centre les pièces déposées dessus',

@@ -76,6 +76,22 @@ export const genericDieFaces = (sides: number, color: string): TableCard[] =>
  */
 /** La misura più piccola di un segnalino di testo (mm) */
 export const NOTE_MIN = 8
+/** La misura più piccola di un pezzo generico ridimensionato (mm) */
+export const PIECE_MIN = 4
+
+/**
+ * Si può ridimensionare sul tavolo: i segnalini di testo (liberamente) e, in proporzione, i pezzi
+ * che non vengono dal progetto (pedine, cubetti, segnalini numerici, dadi e le loro riserve)
+ */
+export const resizable = (p: TablePiece): boolean =>
+  !p.zone &&
+  !p.locked &&
+  (p.kind === 'note' ||
+    p.kind === 'counter' ||
+    p.kind === 'die' ||
+    ((p.kind === 'card' || p.kind === 'supply') &&
+      p.cards.length > 0 &&
+      p.cards.every((c) => c.set.startsWith('@'))))
 
 export type PieceKind = 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag' | 'note'
 
@@ -924,14 +940,24 @@ function applyPieceAction(s: TableState, a: TableAction): TableState {
     case 'remove':
       return p.locked ? s : { ...s, pieces: rest }
     case 'resize': {
-      if (p.kind !== 'note' || p.locked) return s
-      const w = Math.round(Math.min(400, Math.max(NOTE_MIN, a.w)) * 10) / 10
-      const h = Math.round(Math.min(400, Math.max(NOTE_MIN, a.h)) * 10) / 10
+      if (!resizable(p)) return s
+      const min = p.kind === 'note' ? NOTE_MIN : PIECE_MIN
+      let w = Math.round(Math.min(400, Math.max(min, a.w)) * 10) / 10
+      let h = Math.round(Math.min(400, Math.max(min, a.h)) * 10) / 10
       if (![w, h, a.x, a.y].every(Number.isFinite)) return s
-      return {
-        ...s,
-        pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, w, h, x: a.x, y: a.y } : q))
-      }
+      if (p.kind === 'note')
+        return {
+          ...s,
+          pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, w, h, x: a.x, y: a.y } : q))
+        }
+      // gli altri pezzi tengono la forma: conta il lato che cresce di più
+      const k = Math.max(w / p.w, h / p.h)
+      w = Math.round(p.w * k * 10) / 10
+      h = Math.round(p.h * k * 10) / 10
+      const scale = Math.round((p.scale ?? 1) * k * 100) / 100
+      const next: TablePiece = { ...p, w, h, x: a.x, y: a.y, scale }
+      if (scale === 1) delete next.scale
+      return { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? next : q)) }
     }
     case 'count':
       if (p.kind !== 'counter' || !Number.isFinite(a.value)) return s
