@@ -30,6 +30,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Fixes
 
 - In the grid of the pages of an advanced document, one click on the text of a page selects it (before only a click on an empty spot did).
+- Saving no longer fails with "Invalid time value" when a set is added to an .xlsx data file whose creation or modification date, written by another program, could not be read.
 
 ### Italiano
 
@@ -55,6 +56,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Correzioni
 
 - Nella griglia delle pagine di un documento avanzato basta un clic sul testo di una pagina per selezionarla (prima solo un clic su uno spazio vuoto).
+- Il salvataggio non si ferma più con «Invalid time value» quando si aggiunge un set a un file dati .xlsx con una data di creazione o modifica, scritta da un altro programma, che non si riusciva a leggere.
 
 ## 1.20.0
 

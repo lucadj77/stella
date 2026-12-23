@@ -303,7 +303,21 @@ async function readWorkbook(source: string | Buffer): Promise<ExcelJS.Workbook> 
 }
 
 async function workbookBuffer(workbook: ExcelJS.Workbook): Promise<Buffer> {
+  fixDates(workbook)
   return Buffer.from(await workbook.xlsx.writeBuffer())
+}
+
+/**
+ * Date del file (creato, modificato, stampato) che exceljs non sa leggere: un file salvato da
+ * un altro programma può averle vuote o in un formato strano, e exceljs le legge come una data
+ * non valida, poi non riesce più a scriverle (RangeError: Invalid time value). Si correggono.
+ */
+export function fixDates(workbook: ExcelJS.Workbook): void {
+  const bad = (d: unknown): boolean => d instanceof Date && Number.isNaN(d.getTime())
+  const w = workbook as unknown as Record<'created' | 'modified' | 'lastPrinted', Date | undefined>
+  if (bad(w.created)) w.created = new Date()
+  if (bad(w.modified)) w.modified = new Date()
+  if (bad(w.lastPrinted)) w.lastPrinted = undefined
 }
 
 function writeWorksheet(ws: ExcelJS.Worksheet, s: Sheet): void {
