@@ -1762,7 +1762,7 @@ Every shortcut is written first with the Mac ⌘ key and then, after the slash, 
 
 ## 20. Frequently asked questions
 
-The questions that come up most often, with a short answer and the chapter to read more. The answers are for version 1.20.0-beta.1 and later; where 1.19 behaves differently, it says so. For everything else there is the [Discord server](https://discord.gg/bkP3a3CwkP).
+The questions that come up most often, with a short answer and the chapter to read more. The answers are for version 1.20.0 and later; where 1.19 behaves differently, it says so. For everything else there is the [Discord server](https://discord.gg/bkP3a3CwkP).
 
 ### I already have an Excel file with my cards: how do I use it?
 
@@ -1788,11 +1788,11 @@ If the notice stays, the sheet has no column with that name: rename the layer li
 
 An empty cell takes the base value of the layer with the same name: the **Default image** of an image layer, the **Default text** of a text layer. So for the condition the cell is not empty. If you want it to stay empty, clear that layer's default value.
 
-From 1.20.0-beta.1 the **Visible if…** window says so by itself, below the result of the condition: "With an empty cell, … is still «…», the base value of the … layer".
+From 1.20.0 the **Visible if…** window says so by itself, below the result of the condition: "With an empty cell, … is still «…», the base value of the … layer".
 
 ### The eye does not hide a layer that has a condition
 
-From 1.20.0-beta.1 it does: closing the eye in the **Layers** panel hides the layer in the editor and on the cards, even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card. In 1.19 the eye does not hide layers with **Visible if**.
+From 1.20.0 it does: closing the eye in the **Layers** panel hides the layer in the editor and on the cards, even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card. In 1.19 the eye does not hide layers with **Visible if**.
 
 ### The cards show "missing: knight.png"
 
@@ -1811,7 +1811,7 @@ The first command asks for the Mac's password and deletes only the icon store, w
 
 ### I can't find the panel on the left with the whole project any more
 
-From 1.20.0-beta.1 it comes back with ⚙ › **Side panel** › **Shown**; it shows only when the window is wide enough ([3](#3-the-project-window)). In 1.19 the same items are in the areas at the top (**Components**, **Documents**, **Playtest**) and in **Manage the project**.
+From 1.20.0 it comes back with ⚙ › **Side panel** › **Shown**; it shows only when the window is wide enough ([3](#3-the-project-window)). In 1.19 the same items are in the areas at the top (**Components**, **Documents**, **Playtest**) and in **Manage the project**.
 
 ### macOS or Windows won't open Stella
 
