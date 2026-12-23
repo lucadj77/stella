@@ -4027,7 +4027,7 @@ export const it: Record<MessageKey, string> = {
   'newProject.existing': 'Un file che hai già (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'File',
   'newProject.existingNote':
-    'Stella lavora su una copia del file, nella cartella data del progetto: l\'originale non cambia. I fogli si collegano con Nuovo componente › Template esistente. Prima leggi "Usare un file Excel che hai già" nella guida.',
+    'Stella lavora su una copia del file, nella cartella data del progetto: l\'originale non cambia. I fogli si collegano in Nuovo componente: con Template nuovo scegli il foglio in Foglio e il template parte con un livello per colonna; con Template esistente il foglio usa un template che hai già. Prima leggi "Usare un file Excel che hai già" nella guida.',
   'newProject.notEmpty': 'La cartella {folder} esiste già e non è vuota.',
   'update.available': 'È disponibile Stella {version}.',
   'update.whatsNew': 'Novità',
@@ -6740,6 +6740,7 @@ export const it: Record<MessageKey, string> = {
   'write.color': 'Colore ▾',
   'write.para': 'Paragrafo ▾',
   'write.paraHint': 'Allineamento del paragrafo e righe di lunghezza simile',
+  'write.nowrapLabel': 'Non spezzare',
   'write.nowrap': 'Non spezzare: il testo scelto non va a capo',
   'write.colorHint': 'Colora il testo scelto con un colore del progetto o un altro colore',
   'write.otherColor': 'Altro colore…',

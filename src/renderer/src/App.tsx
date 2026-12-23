@@ -98,6 +98,8 @@ import {
   variantsOf
 } from '../../shared/model/inherit'
 import VariantsDialog from './components/VariantsDialog'
+import { setFor } from './manage/cards'
+import { systemOfSet } from '../../shared/model/system'
 import type { Side, Template } from '../../shared/model/template'
 import { isPageSet, kindOf } from '../../shared/model/template'
 import { copyName as freeCopyName } from '../../shared/model/overview'
@@ -5859,9 +5861,22 @@ function App(): React.JSX.Element {
                               (() => {
                                 const base = project.templates.find((x) => x.name === variantsFor)
                                 if (!base) return null
+                                const sampleSet = setFor(project, base.name)
                                 return (
                                   <VariantsDialog
                                     base={base}
+                                    sample={
+                                      sampleSet?.data
+                                        ? {
+                                            headers: sampleSet.data.headers,
+                                            row: sampleSet.data.rows[0],
+                                            system: {
+                                              ...systemOfSet(project.file, sampleSet),
+                                              number: 1
+                                            }
+                                          }
+                                        : undefined
+                                    }
                                     variants={variantsOf(project.templates, base.name)}
                                     names={templateNames()}
                                     onAdd={(name) => addVariant(base.name, name)}

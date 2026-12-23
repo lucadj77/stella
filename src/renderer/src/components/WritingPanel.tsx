@@ -240,7 +240,7 @@ export default function WritingPanel({
             }}
           />
           <Tool
-            label="_ _"
+            label={t('write.nowrapLabel')}
             title={t('write.nowrap')}
             onClick={() =>
               editor.current?.span((a) => withFlag(a, 'nowrap', !hasFlag(a, 'nowrap')))

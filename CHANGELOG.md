@@ -23,6 +23,15 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - In the anatomy window, **←**, **Auto** and **→** next to each label put it on the left, on the nearest side or on the right of the component. The Side buttons no longer overlap the Width field.
 - **A component inside another component.** An image layer can show a component of the project (a card, a token, a board) instead of a picture: choose it with the new **Component** tool in the editor bar, or with the cards button next to the image name. It is the real component, with the data of its row, so when the card changes, every place that shows it changes too, with no images to export. The reference can come from a column, so each card or board can show a different one, and the component form has the same button. Useful for reference cards, player boards that show cards, and rules pages drawn with a template.
 
+#### Improved
+
+- **"Keep together" button in the writing panel.** The button that keeps the selected text on one line now says **Keep together** instead of showing `_ _`.
+
+#### Fixes
+
+- **Variant thumbnails show the right colors.** In the **Variants of …** window, the thumbnails of the base template and of the variants drew project colors (such as `paper`) and colors from fields (such as `{color}`) as black; now they look like the cards, with the data of the first card of a set that uses the template.
+- **The note under "A file you already have"** in **New project** also mentions **New template**, which since 1.20.0-beta.1 can start from a sheet in the file.
+
 ### Italiano
 
 #### Novità
@@ -39,6 +48,16 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Contorni**, nella barra della tela dell'editor dei template, mostra il riquadro di ogni livello tratteggiato, così si vede lo spazio di un testo vuoto; non finisce mai sul componente.
 - Nella finestra dell'anatomia, **←**, **Auto** e **→** accanto a ogni etichetta la mettono a sinistra, dal lato più vicino o a destra del componente. I pulsanti del Lato non si sovrappongono più al campo Larghezza.
 - **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine: si sceglie con il nuovo strumento **Componente** nella barra dell'editor, o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero, con i dati della sua riga: se la carta cambia, cambia anche ovunque è mostrata, senza esportare immagini. Il riferimento può venire da una colonna, così ogni carta o plancia ne mostra uno diverso, e il modulo del componente ha lo stesso pulsante. Serve per carte riassuntive, plance che mostrano carte e pagine di regolamento disegnate con un template.
+
+
+#### Migliorato
+
+- **Pulsante «Non spezzare» nel pannello di scrittura.** Il pulsante che tiene il testo scelto su una riga ora dice **Non spezzare** invece di mostrare `_ _`.
+
+#### Correzioni
+
+- **Le miniature delle varianti hanno i colori giusti.** Nella finestra **Varianti di …** le miniature del template di base e delle varianti disegnavano neri i colori del progetto (come `paper`) e quelli dai campi (come `{colore}`); ora sono come le carte, con i dati della prima carta di un set che usa il template.
+- **La nota sotto «Un file che hai già»** in **Nuovo progetto** cita anche **Template nuovo**, che dalla 1.20.0-beta.1 può partire da un foglio del file.
 
 ## 1.20.0-beta.2
 

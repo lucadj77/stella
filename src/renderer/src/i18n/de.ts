@@ -4091,7 +4091,7 @@ export const de: Record<MessageKey, string> = {
   'newProject.existing': 'Eine bereits vorhandene Datei (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'Datei',
   'newProject.existingNote':
-    'Stella arbeitet mit einer Kopie der Datei im Datenordner des Projekts: Das Original ändert sich nicht. Tabellenblätter werden mit Neue Komponente › Vorhandene Vorlage verknüpft. Lies zuerst „Eine bereits vorhandene Excel-Datei verwenden“ im Handbuch.',
+    'Stella arbeitet mit einer Kopie der Datei im Datenordner des Projekts: Das Original ändert sich nicht. Tabellenblätter werden in Neue Komponente verknüpft: Bei Neue Vorlage wählst du das Blatt unter Tabellenblatt, und die Vorlage beginnt mit einer Ebene pro Spalte; bei Vorhandene Vorlage nutzt das Blatt eine Vorlage, die du schon hast. Lies zuerst „Eine bereits vorhandene Excel-Datei verwenden“ im Handbuch.',
   'newProject.notEmpty': 'Der Ordner {folder} existiert bereits und ist nicht leer.',
   'update.available': 'Stella {version} ist verfügbar.',
   'update.whatsNew': 'Was ist neu',
@@ -6833,6 +6833,7 @@ export const de: Record<MessageKey, string> = {
   'write.color': 'Farbe ▾',
   'write.para': 'Absatz ▾',
   'write.paraHint': 'Ausrichtung des Absatzes und Zeilen ähnlicher Länge',
+  'write.nowrapLabel': 'Nicht trennen',
   'write.nowrap': 'Nicht trennen: der gewählte Text bricht nicht um',
   'write.colorHint':
     'Färbt den markierten Text mit einer Farbe des Projekts oder einer anderen Farbe',
