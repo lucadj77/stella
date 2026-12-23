@@ -4,15 +4,25 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.20.0-beta.2
 
 ### English
+
+#### Improved
+
+- **Frequently asked questions in the guide.** A new chapter 20 answers the questions that come up most often: using an Excel file you already have, copies in a column other than `amount`, the "No component has a field" notice, "Visible if" with empty cells, the eye on layers with a condition, "missing:" images, the old Stella icon on the Mac after an update (with the command that refreshes it), the side panel, opening Stella the first time, where to ask for help. It can be read in the Help window too.
+- The guide chapter on using an Excel file you already have now starts from **New component › New template** with the sheet chosen.
 
 #### Fixes
 
 - **Value layers are calculated in the right order.** A Value layer whose formula uses another Value layer, such as `=SWITCH({set.name}; "red deck"; "red"; {color})`, now gets that layer's result wherever it sits in the Layers list. Before, a formula placed above the layer it read (where new layers go) saw it empty, so a fill set to `{player}` stayed empty until the layer was moved below.
 
 ### Italiano
+
+#### Migliorato
+
+- **Domande frequenti nella guida.** Un nuovo capitolo 20 risponde alle domande che arrivano più spesso: usare un file Excel che hai già, copie in una colonna diversa da `amount`, l'avviso «Nessun componente ha ancora un campo», «Visibile se» con le celle vuote, l'occhio sui livelli con una condizione, le immagini «manca:», l'icona vecchia di Stella sul Mac dopo un aggiornamento (con il comando che la rinfresca), il pannello laterale, aprire Stella la prima volta, dove chiedere aiuto. Si legge anche nella finestra Aiuto.
+- Il capitolo della guida sul file Excel che hai già ora parte da **Nuovo componente › Template nuovo** con il foglio scelto.
 
 #### Correzioni
 
