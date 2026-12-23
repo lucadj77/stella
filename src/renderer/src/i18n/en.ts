@@ -6457,6 +6457,20 @@ export const en = {
   'table.wiz.faceDown': 'Face down',
   'table.wiz.on': 'Placed on',
   'table.wiz.onTable': 'The table',
+  'table.wiz.onFromBoard':
+    'The template of {board} has a grid drawn on it: the cards take its {rows} × {cols} cells, with the same position and spacing.',
+  'table.wiz.onNoGrid':
+    'The template of {board} has no grid drawn on it: the grid starts 5 mm from its top-left corner, with 4 mm between the cells. You will place it on the right spots afterwards.',
+  'table.wiz.checkTitle': 'To check after creating the table',
+  'table.wiz.checkGrid':
+    'Check that the {name} grid lies on the right spots of {board} and that the spacing between the cells is right.',
+  'table.wiz.howTitle': 'How do I adjust it?',
+  'table.wiz.how1': 'In Prepare the table, click the grid: it is the dashed frame over the board.',
+  'table.wiz.how2':
+    'Drag it onto the right spots, or type X, Y (mm) in the Element tab: they are measured from the top-left corner of the board.',
+  'table.wiz.how3': 'Rows and columns change the number of cells, Gap (mm) the space between them.',
+  'table.wiz.how4':
+    "If you later draw a grid on the board's template, Use the grid drawn on it takes position, cells and spacing from there.",
   'table.wiz.leftover': 'The cards left over?',
   'table.wiz.leftoverDeck': 'A draw deck on the table',
   'table.wiz.leftoverBox': 'Back in the box',

@@ -6564,6 +6564,22 @@ export const es: Record<MessageKey, string> = {
   'table.wiz.faceDown': 'Boca abajo',
   'table.wiz.on': 'Colocadas en',
   'table.wiz.onTable': 'La mesa',
+  'table.wiz.onFromBoard':
+    'La plantilla de {board} tiene una cuadrícula dibujada: las cartas toman sus {rows} × {cols} casillas, con la misma posición y el mismo espaciado.',
+  'table.wiz.onNoGrid':
+    'La plantilla de {board} no tiene una cuadrícula dibujada: la cuadrícula empieza a 5 mm de su esquina superior izquierda, con 4 mm entre las casillas. Después la llevarás a su sitio.',
+  'table.wiz.checkTitle': 'Para comprobar después de crear la mesa',
+  'table.wiz.checkGrid':
+    'Comprueba que la cuadrícula de {name} caiga en las casillas correctas de {board} y que el espaciado entre casillas sea el correcto.',
+  'table.wiz.howTitle': '¿Cómo se ajusta?',
+  'table.wiz.how1':
+    'En Preparar la mesa, haz clic en la cuadrícula: es el recuadro discontinuo sobre el tablero.',
+  'table.wiz.how2':
+    'Arrástrala a su sitio, o escribe X, Y (mm) en la pestaña Elemento: se miden desde la esquina superior izquierda del tablero.',
+  'table.wiz.how3':
+    'Filas y columnas cambian el número de casillas, Separación (mm) la distancia entre ellas.',
+  'table.wiz.how4':
+    'Si luego dibujas una cuadrícula en la plantilla del tablero, Usar la cuadrícula dibujada encima toma de ahí posición, casillas y espaciado.',
   'table.wiz.leftover': '¿Las cartas que sobran?',
   'table.wiz.leftoverDeck': 'Un mazo de robo en la mesa',
   'table.wiz.leftoverBox': 'En la caja',

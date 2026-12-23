@@ -18661,3 +18661,23 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   font-size: 12px;
   white-space: pre;
 }
+.table-wiz-note {
+  margin: 0;
+}
+.table-wiz-check-box {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+}
+.table-wiz-check-box p {
+  margin: 6px 0;
+}
+.table-wiz-check-box ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.table-wiz-check-box summary {
+  cursor: pointer;
+  color: var(--accent);
+}

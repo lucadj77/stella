@@ -6617,6 +6617,22 @@ export const de: Record<MessageKey, string> = {
   'table.wiz.faceDown': 'Verdeckt',
   'table.wiz.on': 'Platziert auf',
   'table.wiz.onTable': 'Tisch',
+  'table.wiz.onFromBoard':
+    'Die Vorlage von {board} hat ein gezeichnetes Raster: die Karten übernehmen seine {rows} × {cols} Felder, mit derselben Position und demselben Abstand.',
+  'table.wiz.onNoGrid':
+    'Die Vorlage von {board} hat kein gezeichnetes Raster: das Raster beginnt 5 mm von ihrer oberen linken Ecke, mit 4 mm zwischen den Feldern. Danach schiebst du es an die richtige Stelle.',
+  'table.wiz.checkTitle': 'Nach dem Erstellen prüfen',
+  'table.wiz.checkGrid':
+    'Prüfe, ob das Raster von {name} auf den richtigen Feldern von {board} liegt und der Abstand zwischen den Feldern stimmt.',
+  'table.wiz.howTitle': 'Wie passe ich es an?',
+  'table.wiz.how1':
+    'Klicke unter Tisch vorbereiten auf das Raster: es ist der gestrichelte Rahmen über dem Spielplan.',
+  'table.wiz.how2':
+    'Ziehe es an die richtige Stelle oder gib X, Y (mm) im Reiter Element ein: sie werden von der oberen linken Ecke des Spielplans gemessen.',
+  'table.wiz.how3':
+    'Zeilen und Spalten ändern die Anzahl der Felder, Abstand (mm) den Raum dazwischen.',
+  'table.wiz.how4':
+    'Wenn du später ein Raster auf die Vorlage des Spielplans zeichnest, übernimmt Das darauf gezeichnete Raster verwenden Position, Felder und Abstand von dort.',
   'table.wiz.leftover': 'Die übrigen Karten?',
   'table.wiz.leftoverDeck': 'Ein Nachziehstapel auf dem Tisch',
   'table.wiz.leftoverBox': 'Zurück in die Schachtel',

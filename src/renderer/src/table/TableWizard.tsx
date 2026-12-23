@@ -1,7 +1,7 @@
 // Il percorso a domande per un tavolo vuoto: quali componenti entrano in gioco, poi per ognuno dove
 // va, come si divide fra i giocatori e che cosa si distribuisce all'inizio. Alla fine scrive il file
 // del tavolo, che si ritocca a mano in Prepara il tavolo.
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import type { LoadedSet } from '../../../shared/project'
@@ -13,6 +13,7 @@ import {
   wizardDefaults,
   wizardTable,
   type WizardComp,
+  type WizardBoardGrid,
   type WizardPieces,
   type WizardSet
 } from '../../../shared/tableWizard'
@@ -56,12 +57,15 @@ function CompForm({
   set,
   comp,
   boards,
+  boardSpec,
   onChange
 }: {
   set: WizardSet
   comp: WizardComp
   /** I tabelloni in gioco nella stessa area, per posarci sopra una griglia */
   boards: string[]
+  /** La griglia disegnata sul template di un tabellone, se c'è */
+  boardSpec(set: string): WizardBoardGrid | null
   onChange(c: WizardComp): void
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -135,6 +139,7 @@ function CompForm({
   const total = set.rows.reduce((n, k) => n + k, 0)
   const divide = comp.area === 'player' && comp.share === 'divide'
   const grid = comp.grid
+  const spec = grid?.on ? boardSpec(grid.on) : null
   const countMode = comp.count === undefined ? 'sheet' : comp.count === 0 ? 'endless' : 'n'
   return (
     <>
@@ -221,23 +226,6 @@ function CompForm({
             </label>
             {grid && (
               <div className="table-wiz-grid">
-                <label className="table-wiz-inline">
-                  {t('table.wiz.rows')}{' '}
-                  {num(grid.rows, (n) => put({ grid: { ...grid, rows: n } }), 1, 20)}
-                </label>
-                <label className="table-wiz-inline">
-                  {t('table.wiz.cols')}{' '}
-                  {num(grid.cols, (n) => put({ grid: { ...grid, cols: n } }), 1, 20)}
-                </label>
-                {radio(
-                  'face',
-                  grid.face,
-                  [
-                    { v: 'up', label: t('table.wiz.faceUp') },
-                    { v: 'down', label: t('table.wiz.faceDown') }
-                  ],
-                  (v) => put({ grid: { ...grid, face: v } })
-                )}
                 {boards.length > 0 && (
                   <label className="table-wiz-inline">
                     {t('table.wiz.on')}
@@ -253,6 +241,38 @@ function CompForm({
                       ))}
                     </select>
                   </label>
+                )}
+                {grid.on && (
+                  <p className="muted table-wiz-note">
+                    {spec
+                      ? t('table.wiz.onFromBoard', {
+                          board: grid.on,
+                          rows: spec.rows,
+                          cols: spec.cols
+                        })
+                      : t('table.wiz.onNoGrid', { board: grid.on })}
+                  </p>
+                )}
+                {!spec && (
+                  <>
+                    <label className="table-wiz-inline">
+                      {t('table.wiz.rows')}{' '}
+                      {num(grid.rows, (n) => put({ grid: { ...grid, rows: n } }), 1, 20)}
+                    </label>
+                    <label className="table-wiz-inline">
+                      {t('table.wiz.cols')}{' '}
+                      {num(grid.cols, (n) => put({ grid: { ...grid, cols: n } }), 1, 20)}
+                    </label>
+                  </>
+                )}
+                {radio(
+                  'face',
+                  grid.face,
+                  [
+                    { v: 'up', label: t('table.wiz.faceUp') },
+                    { v: 'down', label: t('table.wiz.faceDown') }
+                  ],
+                  (v) => put({ grid: { ...grid, face: v } })
                 )}
               </div>
             )}
@@ -333,6 +353,8 @@ export default function TableWizard({
   /** -1 l'inizio, 0 la scelta dei componenti, poi uno per componente, i pezzi generici, la fine */
   const [step, setStep] = useState(-1)
   const chosen = comps.filter((c) => c.use)
+  /** Le griglie posate su un tabellone, da controllare dopo */
+  const onBoards = chosen.filter((c) => c.grid?.on && chosen.some((b) => b.set === c.grid!.on))
   const pages = chosen.length
   const piecesStep = pages + 1
   const endStep = pages + 2
@@ -342,6 +364,15 @@ export default function TableWizard({
     const many = t(`kind.${k}.many`)
     return many.charAt(0).toUpperCase() + many.slice(1)
   }
+  /** La griglia disegnata sul template di un tabellone (la prima riga del set), se c'è */
+  const boardSpec = useCallback(
+    (s: string): WizardBoardGrid | null => {
+      const board = { kind: 'card', card: `${s}/1`, x: 0, y: 0, rotate: 0, label: '' } as SetupItem
+      const g = boardGridSpec(board, sets, templates)
+      return g && { x: g.x, y: g.y, rows: g.rows, cols: g.cols, gap: g.gap }
+    },
+    [sets, templates]
+  )
   const text = useMemo(
     () =>
       wizardTable(
@@ -357,20 +388,9 @@ export default function TableWizard({
           reshuffle: (s) => t('table.wiz.autoReshuffle', { name: s }),
           endGame: (s) => t('table.wiz.autoEnd', { name: s })
         },
-        (s) => {
-          const board = {
-            kind: 'card',
-            card: `${s}/1`,
-            x: 0,
-            y: 0,
-            rotate: 0,
-            label: ''
-          } as SetupItem
-          const g = boardGridSpec(board, sets, templates)
-          return g && { x: g.x, y: g.y, rows: g.rows, cols: g.cols, gap: g.gap }
-        }
+        boardSpec
       ),
-    [players, comps, pieces, all, sets, templates, t]
+    [players, comps, pieces, all, boardSpec, t]
   )
   const change = (c: WizardComp): void =>
     setComps((list) => list.map((x) => (x.set === c.set ? c : x)))
@@ -481,7 +501,7 @@ export default function TableWizard({
             </span>
           </div>
         </div>
-        <CompForm set={s} comp={c} boards={boards} onChange={change} />
+        <CompForm set={s} comp={c} boards={boards} boardSpec={boardSpec} onChange={change} />
       </>
     )
   } else if (step === piecesStep)
@@ -548,6 +568,23 @@ export default function TableWizard({
     body = (
       <>
         <p>{t('table.wiz.endHelp')}</p>
+        {onBoards.length > 0 && (
+          <div className="table-wiz-check-box">
+            <strong>{t('table.wiz.checkTitle')}</strong>
+            {onBoards.map((c) => (
+              <p key={c.set}>{t('table.wiz.checkGrid', { name: c.set, board: c.grid!.on! })}</p>
+            ))}
+            <details>
+              <summary>{t('table.wiz.howTitle')}</summary>
+              <ol>
+                <li>{t('table.wiz.how1')}</li>
+                <li>{t('table.wiz.how2')}</li>
+                <li>{t('table.wiz.how3')}</li>
+                <li>{t('table.wiz.how4')}</li>
+              </ol>
+            </details>
+          </div>
+        )}
         <pre className="table-wiz-code">{text}</pre>
       </>
     )

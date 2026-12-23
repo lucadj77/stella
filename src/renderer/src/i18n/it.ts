@@ -6532,6 +6532,22 @@ export const it: Record<MessageKey, string> = {
   'table.wiz.faceDown': 'Coperte',
   'table.wiz.on': 'Posate su',
   'table.wiz.onTable': 'Tavolo',
+  'table.wiz.onFromBoard':
+    'Il template di {board} ha una griglia disegnata: le carte prendono le sue {rows} × {cols} caselle, con la stessa posizione e la stessa spaziatura.',
+  'table.wiz.onNoGrid':
+    'Il template di {board} non ha una griglia disegnata: la griglia parte a 5 mm dal suo angolo in alto a sinistra, con 4 mm fra le caselle. Dopo la porterai sulle caselle giuste.',
+  'table.wiz.checkTitle': 'Da controllare dopo aver creato il tavolo',
+  'table.wiz.checkGrid':
+    'Controlla che la griglia di {name} cada sulle caselle giuste di {board} e che la spaziatura fra le caselle sia corretta.',
+  'table.wiz.howTitle': 'Come si sistema?',
+  'table.wiz.how1':
+    'In Prepara il tavolo fai clic sulla griglia: è il riquadro tratteggiato sopra il tabellone.',
+  'table.wiz.how2':
+    "Trascinala sulle caselle giuste, oppure scrivi X, Y (mm) nella scheda Elemento: si misurano dall'angolo in alto a sinistra del tabellone.",
+  'table.wiz.how3':
+    "Righe e colonne cambiano il numero di caselle, Spazio (mm) la distanza fra una casella e l'altra.",
+  'table.wiz.how4':
+    'Se poi disegni una griglia sul template del tabellone, Usa la griglia disegnata sopra prende da lì posizione, caselle e spaziatura.',
   'table.wiz.leftover': 'Le carte che avanzano?',
   'table.wiz.leftoverDeck': 'Un mazzo di pesca sul tavolo',
   'table.wiz.leftoverBox': 'Nella scatola',

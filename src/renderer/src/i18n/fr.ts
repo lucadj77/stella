@@ -6624,6 +6624,22 @@ export const fr: Record<MessageKey, string> = {
   'table.wiz.faceDown': 'Face cachée',
   'table.wiz.on': 'Posées sur',
   'table.wiz.onTable': 'La table',
+  'table.wiz.onFromBoard':
+    'Le modèle de {board} a une grille dessinée : les cartes prennent ses {rows} × {cols} cases, avec la même position et le même espacement.',
+  'table.wiz.onNoGrid':
+    "Le modèle de {board} n'a pas de grille dessinée : la grille commence à 5 mm de son coin supérieur gauche, avec 4 mm entre les cases. Tu la placeras ensuite au bon endroit.",
+  'table.wiz.checkTitle': 'À vérifier après avoir créé la table',
+  'table.wiz.checkGrid':
+    "Vérifie que la grille de {name} tombe sur les bonnes cases de {board} et que l'espacement entre les cases est correct.",
+  'table.wiz.howTitle': "Comment l'ajuster ?",
+  'table.wiz.how1':
+    "Dans Préparer la table, clique sur la grille : c'est le cadre en pointillés sur le plateau.",
+  'table.wiz.how2':
+    "Fais-la glisser au bon endroit, ou saisis X, Y (mm) dans l'onglet Élément : ils se mesurent depuis le coin supérieur gauche du plateau.",
+  'table.wiz.how3':
+    'Lignes et colonnes changent le nombre de cases, Espacement (mm) la distance entre elles.',
+  'table.wiz.how4':
+    'Si tu dessines ensuite une grille sur le modèle du plateau, Utiliser la grille dessinée dessus en reprend position, cases et espacement.',
   'table.wiz.leftover': 'Les cartes restantes ?',
   'table.wiz.leftoverDeck': 'Une pioche sur la table',
   'table.wiz.leftoverBox': 'Dans la boîte',
