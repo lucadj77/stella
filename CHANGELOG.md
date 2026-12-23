@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Guided setup for a new table.** An empty game table now offers **Guided setup**: you pick which components are in the game from their thumbnails, then answer a few questions on each one (common area or each player's area, a whole copy for each player, the cards with the player's number in a data field or the deck dealt out evenly, cards in hand at the start, cards laid out in a grid on the table or on a board, what happens to the cards left over, a discard pile, what happens when the deck runs out), add generic pieces such as pawns and cubes, and Stella writes the table with everything laid out. When a grid goes on a board, it explains how the grid is placed and how to adjust it. The table then opens in **Prepare the table** to adjust it and add turns and rules.
+- **Grids on a board.** A grid can sit on a card or deck with a name, such as a board or a player mat (`grid … on=@board`): it moves with it, and the component stays locked. In **Prepare the table**, a grid has **On a component** and **Use the grid drawn on it**, which takes rows, columns and sizes from the grid in the board's template.
+- **Shuffle can rebuild an empty deck.** The **Shuffle** action of an automation has **when empty reshuffle**, like **Refill** and **Deal**: when the deck has run out it makes a new one with the cards of that zone (`on deck.empty @deck` + `shuffle @deck reshuffle=@discards`).
+
+### Italiano
+
+#### Novità
+
+- **Percorso guidato per un tavolo nuovo.** Un tavolo di gioco vuoto ora propone **Percorso guidato**: scegli dalle miniature quali componenti sono in gioco, poi rispondi a qualche domanda su ognuno (area comune o di ogni giocatore, una copia intera a testa, le carte con il numero del giocatore indicato in un campo dei dati o il mazzo diviso in parti uguali, carte in mano all'inizio, carte in una griglia sul tavolo o su un tabellone, che cosa succede alle carte che avanzano, una pila degli scarti, che cosa succede quando il mazzo finisce), aggiungi pezzi generici come pedine e cubetti, e Stella scrive il tavolo con tutto già disposto. Quando una griglia va su un tabellone, spiega come viene posata e come sistemarla. Poi il tavolo si apre in **Prepara il tavolo** per ritoccarlo e aggiungere turni e regole.
+- **Griglie su un tabellone.** Una griglia può stare sopra una carta o un mazzo con un nome, come un tabellone o una plancia (`grid … on=@tabellone`): si sposta con lui, e il componente resta bloccato. In **Prepara il tavolo** una griglia ha **Sopra un componente** e **Usa la griglia disegnata sopra**, che prende righe, colonne e misure dalla griglia del template del tabellone.
+- **Mescola può rifare un mazzo finito.** L'azione **Mescola** di un'automazione ha **se finisce rimescola**, come **Riempi** e **Dai carte**: quando il mazzo è finito ne fa uno nuovo con le carte di quella zona (`on deck.empty @mazzo` + `shuffle @mazzo reshuffle=@scarti`).
+
 ## 1.21.0-beta.1
 
 ### English
