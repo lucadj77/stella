@@ -447,6 +447,7 @@ export default function TemplateEditor({
       <Suspense fallback={null}>
         <LayerDocumentDialog
           layer={writingLayer}
+          pageIndex={state.template.kind === 'page'}
           title={t('write.layerTitle', { layer: writingLayer.name })}
           text={writingLayer.text}
           onChange={(text) =>

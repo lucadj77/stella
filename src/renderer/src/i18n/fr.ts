@@ -1741,6 +1741,7 @@ export const fr: Record<MessageKey, string> = {
   'bind.cellRuleError': 'Grille {layer}, règle de cellule {rule} : erreur de formule : {error}',
   'bind.markup': 'Calque {layer} : {problem}',
   'bind.missingParameter': 'Calque {layer} : {{name}} a besoin du paramètre {n}, écrit {{name}:…}',
+  'bind.pageRefMissing': 'Calque {layer} : aucune page n’a le titre « {title} »',
   'bind.unknownRef': "Calque {layer} : {{name}} n'est ni un champ ni une image dans assets",
   'bind.component': 'Calque {layer} : {problem}',
   'bind.component.badRef':
@@ -2498,6 +2499,10 @@ export const fr: Record<MessageKey, string> = {
     'Écrivez en Markdown : # titre, - liste, **gras**, | tableau |. {icon} dessine une icône, [texte]{.style} un style. Insérer un composant ajoute un composant du jeu.',
   'documents.empty': 'Le document est vide.',
   'docLayer.tooDeep': 'Trop de documents imbriqués',
+  'docIndex.placeholder': 'Index des pages : les titres des pages suivantes, avec leur numéro',
+  'docIndex.insert': 'Index des pages',
+  'docIndex.insertHint':
+    'Les titres des pages suivantes, avec leur numéro : il se met à jour tout seul',
   'docLayer.done': 'Terminé',
   'docLayer.hint':
     'Le texte du calque, écrit comme un document simple. La page est le cadre du calque : ce qui dépasse la ligne rouge est coupé.',

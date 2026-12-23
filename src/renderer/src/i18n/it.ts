@@ -1712,6 +1712,7 @@ export const it: Record<MessageKey, string> = {
   'bind.markup': 'Livello {layer}: {problem}',
   'bind.missingParameter':
     'Livello {layer}: a {{name}} manca il parametro {n}, da scrivere come {{name}:…}',
+  'bind.pageRefMissing': 'Livello {layer}: nessuna pagina ha il titolo «{title}»',
   'bind.unknownRef': "Livello {layer}: {{name}} non è un campo né un'immagine degli asset",
   'bind.component': 'Livello {layer}: {problem}',
   'bind.component.badRef':
@@ -2459,6 +2460,11 @@ export const it: Record<MessageKey, string> = {
     "Scrivi in Markdown: # titolo, - elenco, **grassetto**, | tabella |. {icona} disegna un'icona, [testo]{.stile} uno stile. Inserisci componente aggiunge un componente del gioco.",
   'documents.empty': 'Il documento è vuoto.',
   'docLayer.tooDeep': "Troppi documenti uno dentro l'altro",
+  'docIndex.placeholder':
+    'Indice delle pagine: i titoli delle pagine che seguono, con il loro numero',
+  'docIndex.insert': 'Indice delle pagine',
+  'docIndex.insertHint':
+    'I titoli delle pagine che seguono, con il numero di pagina: si aggiorna da solo',
   'docLayer.done': 'Fine',
   'docLayer.hint':
     'Il testo del livello, scritto come un documento semplice. La pagina è il riquadro del livello: quello che va oltre la riga rossa viene tagliato.',

@@ -7,6 +7,7 @@ import {
   AllCardsContext,
   AssetsContext,
   LocalizationContext,
+  PageIndexContext,
   ProjectCardsContext,
   ShowEmptyContext,
   StylesContext,
@@ -99,7 +100,7 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
             textAlign: l.align,
             ['--doc-heading-font' as string]: 'inherit',
             ['--doc-heading-color' as string]: 'inherit',
-            ['--doc-spacing' as string]: `${l.paragraphSpacing}pt`
+            ['--doc-spacing' as string]: `${l.paragraphSpacing ?? 0}pt`
           }}
         >
           <div>
@@ -109,13 +110,15 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
               ) : null
             ) : (
               <DocLayerDepthContext.Provider value={depth + 1}>
-                <DocumentBlocks
-                  blocks={blocks}
-                  ctx={ctx}
-                  templates={cards?.templates ?? []}
-                  settings={settings}
-                  width={width}
-                />
+                <PageIndexContext.Provider value={l.pageIndex ?? null}>
+                  <DocumentBlocks
+                    blocks={blocks}
+                    ctx={ctx}
+                    templates={cards?.templates ?? []}
+                    settings={settings}
+                    width={width}
+                  />
+                </PageIndexContext.Provider>
               </DocLayerDepthContext.Provider>
             )}
           </div>

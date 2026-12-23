@@ -248,6 +248,11 @@ export interface TextLayer extends LayerBase {
    * li portano con sé fino alla finestra di esportazione; non si salva nel template
    */
   docCards?: { sets: LoadedSet[]; templates: Template[]; project?: string | ProjectMeta }
+  /**
+   * Le voci dell'indice del documento avanzato e il numero della pagina, per i blocchi ```index:
+   * c'è solo nelle carte legate ai dati, non si salva nel template
+   */
+  pageIndex?: { entries: { level: number; text: string; page: number }[]; page: number }
 }
 
 /** Parte dell'immagine da usare, in frazioni (0-1) del file: vedi crop.ts */

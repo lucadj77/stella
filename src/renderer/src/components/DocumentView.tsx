@@ -875,13 +875,14 @@ export default function DocumentView({
       list: `- ${t('page.newItem')}`,
       numbered: `1. ${t('page.newItem')}`,
       quote: `> ${t('page.newNote')}`,
-      rule: '---'
+      rule: '---',
+      index: '```index\n```'
     }
     const md = text0[kind]
     if (md !== undefined) {
       const e = insertAt(src, at, md)
       commit(e.text, e.from)
-      if (kind === 'rule') setSelected({ from: e.from, box: false })
+      if (kind === 'rule' || kind === 'index') setSelected({ from: e.from, box: false })
       else {
         setSelected(null)
         setEditing({ from: e.from, part: 0, caret: 'all', fresh: true })

@@ -61,11 +61,13 @@ import {
   AssetsContext,
   InlineFigureContext,
   LocalizationContext,
+  PageIndexContext,
   StylesContext,
   VariablesContext,
   assetUrl
 } from './assets'
 import type { Localization } from '../../../shared/model/language'
+import { indexEntries } from '../../../shared/model/pageIndex'
 
 // Anteprima di un documento del progetto (model/document.ts): il Markdown come una pagina, con il
 // markup di Stella nel testo e le carte disegnate dal progetto, come nell'esportazione.
@@ -446,6 +448,7 @@ function Block({
   edit?: PageEdit
 }): React.JSX.Element {
   const { t } = useI18n()
+  const pageIndex = useContext(PageIndexContext)
   /** Il testo con il markup; le immagini scritte in mezzo al testo stanno nella riga */
   const inline = (s: string, item = 0): React.JSX.Element => {
     const { text, images } = inlineImages(s)
@@ -568,6 +571,23 @@ function Block({
             {!b.captionTop && caption}
           </figure>
         </div>
+      )
+    }
+    case 'index': {
+      // le voci arrivano dalle pagine del documento (PageIndexContext); fuori dalle pagine
+      // (nell'editor del testo) c'è solo il segnaposto
+      if (!pageIndex) return <p className="doc-index-empty muted">{t('docIndex.placeholder')}</p>
+      const shown = indexEntries(pageIndex.entries, b.options, pageIndex.page)
+      return (
+        <nav className="doc-index">
+          {shown.map((e, i) => (
+            <p key={i} className={`doc-index-entry level-${e.level}`}>
+              <span className="doc-index-text">{e.text}</span>
+              <span className="doc-index-dots" />
+              <span className="doc-index-page">{e.page}</span>
+            </p>
+          ))}
+        </nav>
       )
     }
     case 'figure':

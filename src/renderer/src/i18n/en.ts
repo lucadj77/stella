@@ -1688,6 +1688,7 @@ export const en = {
   'bind.cellRuleError': 'Grid {layer}, cell rule {rule}: formula error: {error}',
   'bind.markup': 'Layer {layer}: {problem}',
   'bind.missingParameter': 'Layer {layer}: {{name}} needs parameter {n}, written as {{name}:…}',
+  'bind.pageRefMissing': 'Layer {layer}: no page has the title «{title}»',
   'bind.unknownRef': 'Layer {layer}: {{name}} is not a field or an image in assets',
   'bind.component': 'Layer {layer}: {problem}',
   'bind.component.badRef':
@@ -2423,6 +2424,11 @@ export const en = {
     'Write in Markdown: # heading, - list, **bold**, | table |. {icon} draws an icon, [text]{.style} a style. Insert component adds a component of the game.',
   'documents.empty': 'The document is empty.',
   'docLayer.tooDeep': 'Too many documents one inside the other',
+  'docIndex.placeholder':
+    'Index of the pages: the titles of the pages that follow, with their page number',
+  'docIndex.insert': 'Index of the pages',
+  'docIndex.insertHint':
+    'The titles of the pages that follow, with their page number: it updates by itself',
   'docLayer.done': 'Done',
   'docLayer.hint':
     'The text of the layer, written as a simple document. The page is the box of the layer: what goes past the red line is cut.',

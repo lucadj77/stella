@@ -33,6 +33,7 @@ import {
   type TableStyle
 } from './docTable'
 import { isBoxEnd, isBoxStart, parseBoxStyle, type DocBox } from './docBox'
+import { INDEX_FENCE, parseIndexOptions, type IndexOptions } from './pageIndex'
 import { isLanguageCode, localizationOf, type Localization } from './language'
 
 // Documenti del progetto (docs/<nome>.md): regolamento, sell sheet, appendici. Sono Markdown con
@@ -107,6 +108,8 @@ export type DocBlock = {
   | ({ kind: 'anatomy'; to: number } & Anatomy)
   /** Schema della preparazione del tavolo (model/setup.ts) */
   | ({ kind: 'setup'; to: number } & Setup)
+  /** Indice delle pagine di un documento avanzato (model/pageIndex.ts) */
+  | { kind: 'index'; options: IndexOptions; bad: string[]; to: number }
 )
 
 /** Un'etichetta dell'anatomia: il livello che indica e il testo */
@@ -416,6 +419,8 @@ export function parseDocument(source: string): DocBlock[] {
           from,
           to
         })
+      else if (fence[2].toLowerCase() === INDEX_FENCE)
+        blocks.push({ kind: 'index', ...parseIndexOptions(body), from, to })
       else if (fence[2].toLowerCase() === ANATOMY_FENCE)
         blocks.push({
           kind: 'anatomy',

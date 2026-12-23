@@ -1451,7 +1451,19 @@ Pages stay out of the component export, Tabletop Simulator and the game table. *
 - **PNG images**: one per page, at 300 dpi, in the `export/docs/<name>/` folder;
 - **HTML**: a web page with the pages one below the other, with images and fonts inside the file.
 
-There is no table of contents yet. For page numbers, a text layer in the page template with `{card.number}`, the row number, or `{card.number}/{set.rows}` is enough: if the cover should not show it, hide it in the cover variant.
+**Index and references.** In the text of a page, **+ Add › Index of the pages** puts the index: it lists the title of every page that follows (the `title` field) and, indented, the headings written in its text with **Heading** (levels 1 and 2), each with its page number and a dotted leader. The index shows on the pages and in the export; in the text editor a box marks its place. It updates by itself when you add, remove or move pages and headings. In the code it is a block you can also write by hand, with three optional settings:
+
+````
+```index
+from: 3
+to: 12
+levels: 1
+```
+````
+
+`from` and `to` are the first and last pages listed (by default, from the page after the index to the end), `levels` how many levels to show: 1 only the titles of the pages, 2 also the first-level headings (the default), 3 also the second-level ones. For a reference write `{page:Title}` in any text of the document, for example `see page {page:The turn}`: it becomes the number of the page with that title, or with that heading in its text, and changes if the page moves. Case and extra spaces do not matter; a title that does not exist becomes `?` and is listed among the problems.
+
+For page numbers, a text layer in the page template with `{card.number}`, the row number, or `{card.number}/{set.rows}` is enough: if the cover should not show it, hide it in the cover variant.
 
 ## 13. The game table
 

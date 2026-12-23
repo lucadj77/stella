@@ -943,6 +943,7 @@ export default function SetView({
       <Suspense fallback={null}>
         <LayerDocumentDialog
           layer={writingDoc}
+          pageIndex={card?.template.kind === 'page'}
           title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}
           text={writingValues[0] ?? ''}
           onChange={(v) =>

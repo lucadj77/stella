@@ -7373,6 +7373,47 @@ body[data-vision] .preview-card-inner > svg {
   cursor: inherit;
 }
 
+/* indice di un documento avanzato: titolo, puntini e numero della pagina */
+.doc-index {
+  margin: var(--doc-spacing, 6pt) 0;
+}
+
+.doc-index-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  margin: 0 0 0.25em;
+  text-align: left;
+}
+
+.doc-index-entry.level-1 {
+  font-weight: 700;
+}
+
+.doc-index-entry.level-2 {
+  padding-left: 1.2em;
+}
+
+.doc-index-entry.level-3 {
+  padding-left: 2.4em;
+  font-size: 0.92em;
+}
+
+.doc-index-dots {
+  flex: 1;
+  min-width: 1em;
+  border-bottom: 1px dotted currentColor;
+  opacity: 0.5;
+}
+
+.doc-index-empty {
+  margin: 0 0 var(--doc-spacing, 6pt);
+  padding: 0.6em;
+  border: 1px dashed currentColor;
+  opacity: 0.6;
+  font-style: italic;
+}
+
 .doc-layer-empty {
   margin: 0;
   opacity: 0.35;

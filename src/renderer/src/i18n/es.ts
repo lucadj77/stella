@@ -1716,6 +1716,7 @@ export const es: Record<MessageKey, string> = {
   'bind.markup': 'Capa {layer}: {problem}',
   'bind.missingParameter':
     'Capa {layer}: {{name}} necesita el parámetro {n}, que se escribe como {{name}:…}',
+  'bind.pageRefMissing': 'Capa {layer}: ninguna página tiene el título «{title}»',
   'bind.unknownRef': 'Capa {layer}: {{name}} no es un campo ni una imagen de assets',
   'bind.component': 'Capa {layer}: {problem}',
   'bind.component.badRef':
@@ -2469,6 +2470,10 @@ export const es: Record<MessageKey, string> = {
     'Escribe en Markdown: # título, - lista, **negrita**, | tabla |. {icon} dibuja un icono, [text]{.style} un estilo. Insertar componente añade un componente del juego.',
   'documents.empty': 'El documento está vacío.',
   'docLayer.tooDeep': 'Demasiados documentos uno dentro de otro',
+  'docIndex.placeholder':
+    'Índice de las páginas: los títulos de las páginas que siguen, con su número',
+  'docIndex.insert': 'Índice de las páginas',
+  'docIndex.insertHint': 'Los títulos de las páginas que siguen, con su número: se actualiza solo',
   'docLayer.done': 'Listo',
   'docLayer.hint':
     'El texto de la capa, escrito como un documento simple. La página es el recuadro de la capa: lo que pasa la línea roja se corta.',

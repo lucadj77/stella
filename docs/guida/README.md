@@ -1451,7 +1451,19 @@ Le pagine restano fuori dall'esportazione dei componenti, da Tabletop Simulator 
 - **Immagini PNG**: una per pagina, a 300 dpi, nella cartella `export/docs/<nome>/`;
 - **HTML**: una pagina web con le pagine una sotto l'altra, con immagini e font dentro il file.
 
-Un indice per ora non c'è. Per i numeri di pagina basta un livello di testo nel template di pagina con `{card.number}`, il numero della riga, o `{card.number}/{set.rows}`: se la copertina non deve mostrarlo, nella variante copertina lo si nasconde.
+**Indice e rimandi.** Nel testo di una pagina, **+ Aggiungi › Indice delle pagine** mette l'indice: elenca il titolo di ogni pagina che segue (il campo `title`) e, rientrati, i titoli scritti nel suo testo con **Titolo** (livelli 1 e 2), ciascuno con il suo numero di pagina e la linea di puntini. L'indice si vede nelle pagine e nell'esportazione; nell'editor del testo c'è un riquadro che lo segnala. Si aggiorna da solo quando aggiungi, togli o sposti pagine e titoli. Nel codice è un blocco che si può scrivere anche a mano, con tre opzioni facoltative:
+
+````
+```index
+from: 3
+to: 12
+levels: 1
+```
+````
+
+`from` e `to` sono la prima e l'ultima pagina elencate (di base, dalla pagina dopo quella dell'indice fino alla fine), `levels` quanti livelli mostrare: 1 solo i titoli delle pagine, 2 anche i titoli di primo livello (di base), 3 anche quelli di secondo. Per un rimando scrivi `{page:Titolo}` in un testo qualsiasi del documento, per esempio `vedi pagina {page:Il turno}`: diventa il numero della pagina che ha quel titolo, o quel titolo nel suo testo, e cambia se la pagina si sposta. Maiuscole e spazi in più non contano; un titolo che non c'è diventa `?` ed è segnalato fra i problemi.
+
+Per i numeri di pagina basta un livello di testo nel template di pagina con `{card.number}`, il numero della riga, o `{card.number}/{set.rows}`: se la copertina non deve mostrarlo, nella variante copertina lo si nasconde.
 
 ## 13. Il tavolo di gioco
 

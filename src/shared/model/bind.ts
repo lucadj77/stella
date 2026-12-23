@@ -52,6 +52,7 @@ import {
   type ValueLayer,
   type ValueSource
 } from './template'
+import { pageEntries, resolvePageRefs, usesPageIndex } from './pageIndex'
 
 // Applica una riga del foglio a un template: vedi docs/formato.md, "Fogli dati".
 
@@ -445,6 +446,19 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
               !!cells?.has('visible') ||
               (layer.type === 'group' && src.kind === 'column' && !!cells?.has(''))
             if (!byColumn) out = { ...out, visible: false } as Layer
+          }
+          if (out.type === 'text' && system?.sheet && usesPageIndex(out.text)) {
+            // documento avanzato: {page:Titolo} diventa il numero della pagina, e i blocchi
+            // ```index ricevono le voci di tutte le pagine
+            const entries = pageEntries(system.sheet, template)
+            const name = layer.name
+            out = {
+              ...out,
+              text: resolvePageRefs(out.text, entries, (title) =>
+                say(msg('bind.pageRefMissing', { layer: name, title }))
+              ),
+              ...(out.blocks ? { pageIndex: { entries, page: system.number ?? 1 } } : {})
+            }
           }
           if (out.type === 'text') {
             // il font può essere una variabile o un campo: {titoli}

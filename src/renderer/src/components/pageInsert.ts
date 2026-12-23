@@ -1,3 +1,4 @@
+import { createContext } from 'react'
 import type { MenuEntry } from './Menu'
 import type { useI18n } from '../i18n/context'
 import { MEDIUM_FROM } from '../shell/useWidthClass'
@@ -17,6 +18,10 @@ export type InsertKind =
   | 'component'
   | 'anatomy'
   | 'setup'
+  | 'index'
+
+/** Si scrive il testo di una pagina di un documento avanzato: c'è anche l'indice delle pagine */
+export const PageIndexInsertContext = createContext(false)
 
 /** Il tipo di un blocco di testo */
 export type TextKind = 'paragraph' | 'h1' | 'h2' | 'h3' | 'bullet' | 'number' | 'quote'
@@ -24,7 +29,9 @@ export type TextKind = 'paragraph' | 'h1' | 'h2' | 'h3' | 'bullet' | 'number' | 
 /** Le voci del menu Aggiungi */
 export function insertEntries(
   t: ReturnType<typeof useI18n>['t'],
-  onInsert: (k: InsertKind) => void
+  onInsert: (k: InsertKind) => void,
+  /** Con l'indice delle pagine (il testo di un documento avanzato) */
+  pageIndex = false
 ): MenuEntry[] {
   const item = (k: InsertKind, label: string, title: string): MenuEntry => ({
     label,
@@ -44,6 +51,7 @@ export function insertEntries(
     item('image', t('docTools.image'), t('docTools.imageHint')),
     item('table', t('documents.table'), t('documents.tableButtonHint')),
     item('box', t('documents.box'), t('documents.boxButtonHint')),
+    ...(pageIndex ? [item('index', t('docIndex.insert'), t('docIndex.insertHint'))] : []),
     // anatomia e schema del tavolo si preparano su tablet o computer, non sul telefono
     ...(window.innerWidth < MEDIUM_FROM
       ? []

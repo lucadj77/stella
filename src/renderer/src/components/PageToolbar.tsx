@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/context'
 import { StylesContext, VariablesContext } from '../render/assets'
 import { MenuPanel, type MenuEntry } from './Menu'
 import type { EditorApi } from './PageTextEditor'
-import { insertEntries, type InsertKind, type TextKind } from './pageInsert'
+import { insertEntries, PageIndexInsertContext, type InsertKind, type TextKind } from './pageInsert'
 import { ImageIcon } from './icons'
 
 // La barra sopra la pagina del documento: aggiunge blocchi, formatta il testo che si sta
@@ -56,6 +56,7 @@ export default function PageToolbar({
   atomHtml
 }: Props): React.JSX.Element {
   const { t } = useI18n()
+  const pageIndex = useContext(PageIndexInsertContext)
   const styles = useContext(StylesContext)
   const variables = useContext(VariablesContext)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
@@ -124,7 +125,7 @@ export default function PageToolbar({
         onClick={(e) =>
           open(
             e,
-            insertEntries(t, (k) => onInsert(k))
+            insertEntries(t, (k) => onInsert(k), pageIndex)
           )
         }
       >
@@ -253,5 +254,6 @@ export function InsertMenu({
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
-  return <MenuPanel x={x} y={y} items={insertEntries(t, onInsert)} onClose={onClose} />
+  const pageIndex = useContext(PageIndexInsertContext)
+  return <MenuPanel x={x} y={y} items={insertEntries(t, onInsert, pageIndex)} onClose={onClose} />
 }

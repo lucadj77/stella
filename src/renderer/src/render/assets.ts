@@ -2,6 +2,7 @@ import type { AssetsUpdate, Sources } from '../../../shared/library'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import type { BindContext, ProjectCards } from '../../../shared/model/bind'
 import type { Variables } from '../../../shared/model/variables'
+import type { PageEntry } from '../../../shared/model/pageIndex'
 import type { Localization } from '../../../shared/model/language'
 import { numberFormatting, type NumberSettings } from '../../../shared/model/numberFormat'
 import { useProjectFonts } from './fonts'
@@ -145,3 +146,9 @@ export const InlineImageReadyContext = createContext<() => void>(() => undefined
 export const InlineFigureContext = createContext<((name: string) => ReactNode | undefined) | null>(
   null
 )
+
+/**
+ * Le voci dell'indice del documento avanzato e la pagina che si disegna: i blocchi ```index
+ * dei testi con le funzioni avanzate le elencano. Assente fuori dalle pagine
+ */
+export const PageIndexContext = createContext<{ entries: PageEntry[]; page: number } | null>(null)

@@ -1746,6 +1746,7 @@ export const de: Record<MessageKey, string> = {
   'bind.markup': 'Ebene {layer}: {problem}',
   'bind.missingParameter':
     'Ebene {layer}: {{name}} braucht Parameter {n}, geschrieben als {{name}:…}',
+  'bind.pageRefMissing': 'Ebene {layer}: keine Seite hat den Titel „{title}“',
   'bind.unknownRef': 'Ebene {layer}: {{name}} ist weder ein Feld noch ein Bild in assets',
   'bind.component': 'Ebene {layer}: {problem}',
   'bind.component.badRef':
@@ -2503,6 +2504,10 @@ export const de: Record<MessageKey, string> = {
     'Schreib in Markdown: # Überschrift, - Liste, **fett**, | Tabelle |. {icon} zeichnet ein Symbol, [text]{.style} einen Stil. Komponente einfügen fügt eine Komponente des Spiels hinzu.',
   'documents.empty': 'Das Dokument ist leer.',
   'docLayer.tooDeep': 'Zu viele Dokumente ineinander',
+  'docIndex.placeholder': 'Seitenverzeichnis: die Titel der folgenden Seiten mit ihrer Seitenzahl',
+  'docIndex.insert': 'Seitenverzeichnis',
+  'docIndex.insertHint':
+    'Die Titel der folgenden Seiten mit Seitenzahl: es aktualisiert sich selbst',
   'docLayer.done': 'Fertig',
   'docLayer.hint':
     'Der Text der Ebene, geschrieben wie ein einfaches Dokument. Die Seite ist der Rahmen der Ebene: was über die rote Linie geht, wird abgeschnitten.',
