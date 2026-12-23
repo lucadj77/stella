@@ -37,6 +37,8 @@ function wizardSets(sets: LoadedSet[], templates: Template[]): WizardSet[] {
     for (const c of copies(s.name)) if (c.row >= 1 && c.row <= n) rows[c.row - 1]++
     let dice = 0
     const kind = kindOf(templates.find((t) => t.name === s.template))
+    // le pagine dei documenti avanzati non vanno sul tavolo
+    if (!KIND_ORDER.includes(kind)) continue
     if (kind === 'die')
       while (dice < 50 && projectDieFaces(s.name, dice + 1, sets, templates).length) dice++
     out.push({

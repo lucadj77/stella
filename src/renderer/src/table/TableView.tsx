@@ -122,7 +122,7 @@ import {
 import type { LoadedProject, LoadedSet, ProjectFont } from '../../../shared/project'
 import type { Variables } from '../../../shared/model/variables'
 import { applyChange, type BalanceChange } from '../../../shared/balance'
-import type { Template } from '../../../shared/model/template'
+import { isPageSet, type Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
 import type { Setup } from '../../../shared/model/setup'
 import { randomSeed } from '../../../shared/model/random'
@@ -5699,12 +5699,17 @@ export default function TableView({
     return () => clearTimeout(id)
   }, [editing, editSaved, editCtx])
   const [newSet, setNewSet] = useState('')
+  /** I set da cui si aggiungono componenti: con righe, senza le pagine dei documenti avanzati */
+  const tableSets = useMemo(
+    () => sets.filter((x) => (x.data?.rows.length ?? 0) > 0 && !isPageSet(x, templates)),
+    [sets, templates]
+  )
   const editClip = useRef<ElementClip | null>(null)
   const addToSchema = (kind: NewKind): void => {
     if (!editing) return
     const area = Math.min(editArea, editing.areas.length - 1)
     const pl = placedOf(area) ?? { dx: 0, dy: 0 }
-    const set = newSet || sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name || null
+    const set = newSet || tableSets[0]?.name || null
     // al centro della vista, nelle coordinate dell'area
     const at = { x: view.cx - pl.dx - 15, y: view.cy - pl.dy - 15 }
     const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0], t('table.edit.newHand'))
@@ -8471,21 +8476,16 @@ export default function TableView({
           )}
           {editing && (
             <nav className="table-areas table-edit-bar" aria-label={t('table.edit.button')}>
-              {sets.filter((x) => (x.data?.rows.length ?? 0) > 0).length > 1 && (
+              {tableSets.length > 1 && (
                 <label className="table-edit-from" title={t('table.edit.fromHint')}>
                   {t('table.edit.from')}
                   <select value={newSet} onChange={(e) => setNewSet(e.target.value)}>
-                    <option value="">
-                      {sets.find((x) => (x.data?.rows.length ?? 0) > 0)?.name ?? ''}
-                    </option>
-                    {sets
-                      .filter((x) => (x.data?.rows.length ?? 0) > 0)
-                      .slice(1)
-                      .map((x) => (
-                        <option key={x.name} value={x.name}>
-                          {x.name}
-                        </option>
-                      ))}
+                    <option value="">{tableSets[0]?.name ?? ''}</option>
+                    {tableSets.slice(1).map((x) => (
+                      <option key={x.name} value={x.name}>
+                        {x.name}
+                      </option>
+                    ))}
                   </select>
                 </label>
               )}
