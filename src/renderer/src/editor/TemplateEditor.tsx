@@ -51,6 +51,7 @@ import { useEditor } from './useEditor'
 import { DisplayContext } from './displayContext'
 import { useScreenVideos } from '../videoScreen'
 import type { VideoSpot } from '../../../shared/videoSpots'
+import { pageEntries } from '../../../shared/model/pageIndex'
 
 // il testo del documento di un livello si scrive con l'editor dei documenti, caricato quando serve
 const LayerDocumentDialog = lazy(() => import('../components/LayerDocumentDialog'))
@@ -447,7 +448,16 @@ export default function TemplateEditor({
       <Suspense fallback={null}>
         <LayerDocumentDialog
           layer={writingLayer}
-          pageIndex={state.template.kind === 'page'}
+          pages={
+            state.template.kind === 'page'
+              ? {
+                  entries: (previewSet ?? sets[0])?.data
+                    ? pageEntries((previewSet ?? sets[0])!.data!, state.template)
+                    : [],
+                  page: (preview?.row ?? 0) + 1
+                }
+              : undefined
+          }
           title={t('write.layerTitle', { layer: writingLayer.name })}
           text={writingLayer.text}
           onChange={(text) =>

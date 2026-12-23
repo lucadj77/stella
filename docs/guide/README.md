@@ -1451,17 +1451,19 @@ Pages stay out of the component export, Tabletop Simulator and the game table. *
 - **PNG images**: one per page, at 300 dpi, in the `export/docs/<name>/` folder;
 - **HTML**: a web page with the pages one below the other, with images and fonts inside the file.
 
-**Index and references.** In the text of a page, **+ Add › Index of the pages** puts the index: it lists the title of every page that follows (the `title` field) and, indented, the headings written in its text with **Heading** (levels 1 and 2), each with its page number and a dotted leader. The index shows on the pages and in the export; in the text editor a box marks its place. It updates by itself when you add, remove or move pages and headings. In the code it is a block you can also write by hand, with three optional settings:
+**Index and references.** In the text of a page, **+ Add › Index of the pages** puts the index: it lists the title of every page that follows (the `title` field) and, indented, the headings written in its text, each with its page number and a dotted leader. The largest heading used in the document makes the second level of the index, the next one the third. The index shows in the text editor too and updates by itself when you add, remove or move pages and headings. To change it, pick it and press **Edit…**: **Levels** says how deep it goes (**Pages**, **Pages and headings**, **Also subheadings**, the last one by default), and clearing **From the page after the index** or **Up to the last page** lets you pick the first and last pages listed. In the code it is a block with the same settings:
 
 ````
 ```index
 from: 3
 to: 12
-levels: 1
+levels: 2
 ```
 ````
 
-`from` and `to` are the first and last pages listed (by default, from the page after the index to the end), `levels` how many levels to show: 1 only the titles of the pages, 2 also the first-level headings (the default), 3 also the second-level ones. For a reference write `{page:Title}` in any text of the document, for example `see page {page:The turn}`: it becomes the number of the page with that title, or with that heading in its text, and changes if the page moves. Case and extra spaces do not matter; a title that does not exist becomes `?` and is listed among the problems.
+For a reference, while writing press **Page reference ▾** in the bar and pick the title from the list: the text shows the number of its page, which changes if the page moves. It works for page titles and for headings of any level in the text. In the code it is `{page:Title}`, for example `see page {page:The turn}`; case and extra spaces do not matter, and a title that does not exist becomes `?` and is listed among the problems.
+
+**Markdown while writing.** If you know Markdown, turn it on in ⚙ › **Markdown while writing** › **On** (it is off by default) and use it while writing on the page, without opening the code: `# `, `## ` and `### ` at the start of a paragraph make it a heading, `- ` a bulleted list, `1. ` a numbered list and `> ` a note; `**text**` becomes bold, `*text*` italic, `~~text~~` struck through, `++text++` underlined and `_text_` a part that never wraps. The formatting applies when, after the closing sign, you type a space or a punctuation mark, or start a new line. It works in every document, simple and advanced.
 
 For page numbers, a text layer in the page template with `{card.number}`, the row number, or `{card.number}/{set.rows}` is enough: if the cover should not show it, hide it in the cover variant.
 

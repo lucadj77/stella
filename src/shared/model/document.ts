@@ -1428,7 +1428,8 @@ export function documentProblems(src: string, ctx: DocumentContext): DocumentPro
       out.push({ message: p.message, ...at })
     if (ctx.assets)
       for (const name of new Set(markupRefs(prepared))) {
-        if (!name) continue
+        // un rimando a una pagina ({page:Titolo}): lo risolve la pagina del documento avanzato
+        if (!name || name.startsWith('page:')) continue
         // un'icona composta, anche con gli argomenti ({costo:3}), non ha un file
         if (imageVariable(name.split(':')[0], ctx.variables)?.layers) continue
         const v = imageVariable(name, ctx.variables)

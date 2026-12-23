@@ -334,6 +334,11 @@ export const de: Record<MessageKey, string> = {
     'Die Leiste links mit allen Einträgen des Projekts (Komponenten, Vorlagen, Stile, Variablen, Dokumente, Notizen, Spieltische), wie vor dem neuen Layout. Nur bei breitem Fenster',
   'app.classicSidebar.off': 'Ausgeblendet',
   'app.classicSidebar.on': 'Sichtbar',
+  'app.markdownTyping': 'Markdown beim Schreiben',
+  'app.markdownTypingHint':
+    'Im Dokumenteditor macht # am Anfang eine Überschrift, - eine Liste, > eine Notiz; **Text** wird fett, *Text* kursiv, _Text_ ein Teil ohne Umbruch',
+  'app.markdownTyping.off': 'Aus',
+  'app.markdownTyping.on': 'An',
   'usage.title': 'Stella zählt, wie viele Leute es nutzen',
   'usage.message':
     'Einmal am Tag, beim Start, sendet Stella eine anonyme Zählung mit seiner Version, deinem System (Mac, Windows oder Linux) und der Sprache der Oberfläche. Sonst nichts: keine Namen, keine Projekte, nichts, das dich identifiziert. Die Zählung geht an GoatCounter, einen Statistikdienst ohne Cookies, der deine Netzwerkadresse nicht speichert. Sie sagt dem Autor, wie viele Leute Stella nutzen und in welche Sprachen er es übersetzen sollte. Du kannst sie jetzt ausschalten oder später unter ⚙.',
@@ -2508,6 +2513,22 @@ export const de: Record<MessageKey, string> = {
   'docIndex.insert': 'Seitenverzeichnis',
   'docIndex.insertHint':
     'Die Titel der folgenden Seiten mit Seitenzahl: es aktualisiert sich selbst',
+  'docIndex.ref': 'Verweis',
+  'docIndex.refHint':
+    'Fügt die Seitenzahl eines Titels ein: sie ändert sich, wenn die Seite verschoben wird',
+  'docIndex.noRefs': 'Noch keine Titel in den Seiten',
+  'docIndex.title': 'Seitenverzeichnis',
+  'docIndex.levels': 'Ebenen',
+  'docIndex.levelsHint': 'Wie detailliert das Verzeichnis ist',
+  'docIndex.levels1': 'Seiten',
+  'docIndex.levels2': 'Seiten und Überschriften',
+  'docIndex.levels3': 'Auch Unterüberschriften',
+  'docIndex.fromNext': 'Ab der Seite nach dem Verzeichnis',
+  'docIndex.from': 'Ab Seite',
+  'docIndex.toEnd': 'Bis zur letzten Seite',
+  'docIndex.to': 'Bis Seite',
+  'docIndex.dialogHint':
+    'Die Überschriften sind die im erweiterten Text jeder Seite: die größten werden zur zweiten Ebene, die nächsten zur dritten.',
   'docLayer.done': 'Fertig',
   'docLayer.hint':
     'Der Text der Ebene, geschrieben wie ein einfaches Dokument. Die Seite ist der Rahmen der Ebene: was über die rote Linie geht, wird abgeschnitten.',

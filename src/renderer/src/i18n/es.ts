@@ -328,6 +328,11 @@ export const es: Record<MessageKey, string> = {
     'El panel de la izquierda con todos los elementos del proyecto (componentes, plantillas, estilos, variables, documentos, notas, mesas), como antes de la nueva disposición. Solo con la ventana ancha',
   'app.classicSidebar.off': 'Oculto',
   'app.classicSidebar.on': 'Visible',
+  'app.markdownTyping': 'Markdown al escribir',
+  'app.markdownTypingHint':
+    'En el editor de documentos, # al principio crea un título, - una lista, > una nota; **texto** pasa a negrita, *texto* a cursiva, _texto_ a una parte que no se corta',
+  'app.markdownTyping.off': 'Desactivado',
+  'app.markdownTyping.on': 'Activado',
   'usage.title': 'Stella cuenta cuántas personas la usan',
   'usage.message':
     'Una vez al día, al iniciarse, Stella envía un recuento anónimo con su versión, tu sistema (Mac, Windows o Linux) y el idioma de la interfaz. Nada más: ni nombres, ni proyectos, nada que te identifique. El recuento va a GoatCounter, un servicio de estadísticas sin cookies que no guarda tu dirección de red. Le sirve al autor para saber cuántas personas usan Stella y a qué idiomas traducirla. Puedes desactivarlo ahora, o más tarde en ⚙.',
@@ -2474,6 +2479,22 @@ export const es: Record<MessageKey, string> = {
     'Índice de las páginas: los títulos de las páginas que siguen, con su número',
   'docIndex.insert': 'Índice de las páginas',
   'docIndex.insertHint': 'Los títulos de las páginas que siguen, con su número: se actualiza solo',
+  'docIndex.ref': 'Referencia',
+  'docIndex.refHint':
+    'Inserta el número de la página de un título: se actualiza cuando la página se mueve',
+  'docIndex.noRefs': 'Aún no hay títulos en las páginas',
+  'docIndex.title': 'Índice de las páginas',
+  'docIndex.levels': 'Niveles',
+  'docIndex.levelsHint': 'Cuánto detalle tiene el índice',
+  'docIndex.levels1': 'Páginas',
+  'docIndex.levels2': 'Páginas y títulos',
+  'docIndex.levels3': 'También subtítulos',
+  'docIndex.fromNext': 'Desde la página después del índice',
+  'docIndex.from': 'Desde la página',
+  'docIndex.toEnd': 'Hasta la última página',
+  'docIndex.to': 'Hasta la página',
+  'docIndex.dialogHint':
+    'Los títulos son los escritos en el texto avanzado de cada página: los más grandes pasan al segundo nivel, los siguientes al tercero.',
   'docLayer.done': 'Listo',
   'docLayer.hint':
     'El texto de la capa, escrito como un documento simple. La página es el recuadro de la capa: lo que pasa la línea roja se corta.',

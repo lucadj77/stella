@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import type { TextLayer } from '../../../shared/model/template'
 import { docLayerBox } from '../../../shared/model/document'
 import { projectMeta } from '../../../shared/model/system'
-import { AllCardsContext, ProjectLanguagesContext } from '../render/assets'
+import { AllCardsContext, PageIndexContext, ProjectLanguagesContext } from '../render/assets'
+import type { PageEntry } from '../../../shared/model/pageIndex'
 import DocumentView from './DocumentView'
 import { PageIndexInsertContext } from './pageInsert'
 
@@ -12,8 +13,11 @@ import { PageIndexInsertContext } from './pageInsert'
 // è larga come il riquadro del livello e una riga rossa segna dove il riquadro finisce.
 
 interface Props {
-  /** Il testo è quello di una pagina di un documento avanzato: si può aggiungere l'indice */
-  pageIndex?: boolean
+  /**
+   * Il testo è quello di una pagina di un documento avanzato: le voci dell'indice delle pagine e
+   * il numero della pagina. Si possono aggiungere l'indice e i rimandi, e si vedono come sulla pagina
+   */
+  pages?: { entries: PageEntry[]; page: number }
   /** Il livello, con il testo da scrivere: quello del template o della carta */
   layer: TextLayer
   title: string
@@ -31,7 +35,7 @@ export default function LayerDocumentDialog({
   text,
   onChange,
   onClose,
-  pageIndex = false
+  pages
 }: Props): React.JSX.Element {
   const cards = useContext(AllCardsContext)
   const languages = useContext(ProjectLanguagesContext)
@@ -55,22 +59,24 @@ export default function LayerDocumentDialog({
         if (e.key === 'Escape' && !e.defaultPrevented && e.target === e.currentTarget) onClose()
       }}
     >
-      <PageIndexInsertContext.Provider value={pageIndex}>
-        <DocumentView
-          name={layer.name}
-          text={text}
-          others={NO_NAMES}
-          project={meta.name}
-          file={file}
-          sets={cards?.sets ?? []}
-          templates={cards?.templates ?? []}
-          fonts={[]}
-          onChange={onChange}
-          onRename={nothing}
-          onDelete={nothing}
-          onDuplicate={nothing}
-          layer={doc}
-        />
+      <PageIndexInsertContext.Provider value={!!pages}>
+        <PageIndexContext.Provider value={pages ?? null}>
+          <DocumentView
+            name={layer.name}
+            text={text}
+            others={NO_NAMES}
+            project={meta.name}
+            file={file}
+            sets={cards?.sets ?? []}
+            templates={cards?.templates ?? []}
+            fonts={[]}
+            onChange={onChange}
+            onRename={nothing}
+            onDelete={nothing}
+            onDuplicate={nothing}
+            layer={doc}
+          />
+        </PageIndexContext.Provider>
       </PageIndexInsertContext.Provider>
     </div>,
     document.body

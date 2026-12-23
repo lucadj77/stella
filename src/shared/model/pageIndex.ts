@@ -25,11 +25,11 @@ export interface IndexOptions {
   from?: number
   /** Ultima pagina elencata */
   to?: number
-  /** Livelli elencati: 1 solo i titoli delle pagine, 2 anche i #, 3 anche i ## */
+  /** Livelli elencati: 1 solo i titoli delle pagine, 2 anche i titoli più alti nel testo, 3 anche i secondi */
   levels: number
 }
 
-export const DEFAULT_INDEX_LEVELS = 2
+export const DEFAULT_INDEX_LEVELS = 3
 
 /** Le opzioni scritte nel blocco ```index (from: 3, to: 12, levels: 1); quelle non capite in bad */
 export function parseIndexOptions(body: string[]): { options: IndexOptions; bad: string[] } {
@@ -68,17 +68,26 @@ export function pageEntries(
     .filter((l) => l.type === 'text' && l.blocks)
     .map((l) => sheet.headers.indexOf(l.name))
     .filter((i) => i >= 0)
+  // i titoli nel testo: il livello più alto usato nel documento diventa il secondo dell'indice,
+  // quello dopo il terzo, e così via (con la barra il titolo è un ##, scritto a mano spesso un #)
+  const headings = sheet.rows.map((row) =>
+    docColumns.flatMap((c) =>
+      parseDocument(row[c] ?? '').flatMap((b) =>
+        b.kind === 'heading' ? [{ level: b.level, text: plainText(b.text).trim() }] : []
+      )
+    )
+  )
+  const ranks = [...new Set(headings.flat().map((h) => h.level))].sort((a, b) => a - b)
   const out: PageEntry[] = []
   sheet.rows.forEach((row, i) => {
     const page = i + 1
     const title = titleAt >= 0 ? plainText(row[titleAt] ?? '').trim() : ''
     if (title) out.push({ level: 1, text: title, page })
-    for (const c of docColumns)
-      for (const b of parseDocument(row[c] ?? ''))
-        if (b.kind === 'heading' && b.level <= 2) {
-          const text = plainText(b.text).trim()
-          if (text) out.push({ level: b.level + 1, text, page })
-        }
+    for (const h of headings[i]) {
+      const rank = ranks.indexOf(h.level)
+      // tutti i titoli servono ai rimandi; l'indice mostra al massimo i primi due livelli
+      if (h.text) out.push({ level: rank + 2, text: h.text, page })
+    }
   })
   byTemplate.set(template.name, out)
   return out
@@ -112,4 +121,14 @@ export function resolvePageRefs(
     missing?.(title.trim())
     return '?'
   })
+}
+
+/** Il blocco ```index con le opzioni date; quelle di base non si scrivono */
+export function indexBlock(options: IndexOptions): string {
+  const lines = ['```' + INDEX_FENCE]
+  if (options.from) lines.push(`from: ${options.from}`)
+  if (options.to) lines.push(`to: ${options.to}`)
+  if (options.levels !== DEFAULT_INDEX_LEVELS) lines.push(`levels: ${options.levels}`)
+  lines.push('```')
+  return lines.join('\n')
 }

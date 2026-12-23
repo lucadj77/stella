@@ -336,6 +336,11 @@ export const fr: Record<MessageKey, string> = {
     'Le panneau de gauche avec tous les éléments du projet (composants, modèles, styles, variables, documents, notes, tables), comme avant la nouvelle disposition. Seulement avec une fenêtre large',
   'app.classicSidebar.off': 'Masqué',
   'app.classicSidebar.on': 'Visible',
+  'app.markdownTyping': 'Markdown pendant la saisie',
+  'app.markdownTypingHint':
+    "Dans l'éditeur des documents, # au début fait un titre, - une liste, > une note ; **texte** devient gras, *texte* italique, _texte_ une partie insécable",
+  'app.markdownTyping.off': 'Désactivé',
+  'app.markdownTyping.on': 'Activé',
   'usage.title': "Stella compte combien de personnes l'utilisent",
   'usage.message':
     "Une fois par jour, au démarrage, Stella envoie un comptage anonyme avec sa version, votre système (Mac, Windows ou Linux) et la langue de l'interface. Rien d'autre : pas de noms, pas de projets, rien qui vous identifie. Le comptage va à GoatCounter, un service de statistiques sans cookies qui ne conserve pas votre adresse réseau. Il indique à l'auteur combien de personnes utilisent Stella et dans quelles langues la traduire. Vous pouvez le désactiver maintenant, ou plus tard dans ⚙.",
@@ -2503,6 +2508,22 @@ export const fr: Record<MessageKey, string> = {
   'docIndex.insert': 'Index des pages',
   'docIndex.insertHint':
     'Les titres des pages suivantes, avec leur numéro : il se met à jour tout seul',
+  'docIndex.ref': 'Renvoi',
+  'docIndex.refHint':
+    "Insère le numéro de la page d'un titre : il se met à jour quand la page bouge",
+  'docIndex.noRefs': 'Pas encore de titres dans les pages',
+  'docIndex.title': 'Sommaire des pages',
+  'docIndex.levels': 'Niveaux',
+  'docIndex.levelsHint': 'Le détail du sommaire',
+  'docIndex.levels1': 'Pages',
+  'docIndex.levels2': 'Pages et titres',
+  'docIndex.levels3': 'Aussi les sous-titres',
+  'docIndex.fromNext': 'À partir de la page après le sommaire',
+  'docIndex.from': 'De la page',
+  'docIndex.toEnd': "Jusqu'à la dernière page",
+  'docIndex.to': 'À la page',
+  'docIndex.dialogHint':
+    'Les titres sont ceux écrits dans le texte avancé de chaque page : les plus grands deviennent le deuxième niveau, les suivants le troisième.',
   'docLayer.done': 'Terminé',
   'docLayer.hint':
     'Le texte du calque, écrit comme un document simple. La page est le cadre du calque : ce qui dépasse la ligne rouge est coupé.',

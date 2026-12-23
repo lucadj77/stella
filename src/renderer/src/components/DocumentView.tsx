@@ -41,6 +41,7 @@ import { useI18n } from '../i18n/context'
 import {
   AssetsContext,
   LocalizationContext,
+  PageIndexContext,
   SaveStyleContext,
   StylesContext,
   VariablesContext
@@ -95,10 +96,12 @@ import FormatDialog from './FormatDialog'
 import { MarkupInline } from '../render/MarkupText'
 import type { PageEdit } from '../render/DocumentPreview'
 import Menu, { type MenuEntry } from './Menu'
+import IndexDialog from './IndexDialog'
+import { indexBlock, resolvePageRefs, type IndexOptions } from '../../../shared/model/pageIndex'
 import { runEdit } from './editRun'
 import FindBar from './FindBar'
 import Resizer from './Resizer'
-import { usePanelWidth } from './usePanelWidth'
+import { usePanelCompact, usePanelWidth } from './usePanelWidth'
 import { parseAttrs, plainText, serializeAttrs, type Attrs } from '../../../shared/model/markup'
 import { messageFromError, type Message } from '../../../shared/messages'
 import { textTop } from './textareaScroll'
@@ -258,6 +261,11 @@ export default function DocumentView({
     setExporting(true)
   }
   /** La tabella aperta nello strumento: nuova, o quella del testo tra from e to */
+  const [indexEdit, setIndexEdit] = useState<{
+    options: IndexOptions
+    from: number
+    to: number
+  } | null>(null)
   const [boxEdit, setBoxEdit] = useState<{
     box?: DocBox
     /** Selezione quando si è aperto: le righe da mettere nel riquadro */
@@ -378,7 +386,11 @@ export default function DocumentView({
   const settingsWidth = (pageOpen ? 266 : 0) + (outlineOpen ? 206 : 0)
   const halfWidth = Math.max(260, (bodyWidth - settingsWidth - 17) / 2)
   /** Il pannello del codice: 1 aperto, 2 chiuso (di base chiuso: si lavora sulla pagina) */
-  const [codePref, setCodePref] = usePanelWidth('document.code', 2)
+  const [savedCode, setSavedCode] = usePanelWidth('document.code', 2)
+  // il testo avanzato di un livello si apre sempre con il codice chiuso: chi vuole lo apre
+  const [layerCode, setLayerCode] = useState(2)
+  const codePref = layer ? layerCode : savedCode
+  const setCodePref = layer ? setLayerCode : setSavedCode
   const codeOpen = codePref === 1
   const columns = [
     ...(outlineOpen ? ['200px'] : []),
@@ -651,6 +663,9 @@ export default function DocumentView({
   if (selected && !selItem) setSelected(null)
   if (editing && !editItem) setEditing(null)
   const saveStyle = useContext(SaveStyleContext)
+  const pageRefs = useContext(PageIndexContext)
+  // ⚙ › Markdown mentre scrivi: # diventa un titolo, **testo** grassetto e così via
+  const [markdownTyping] = usePanelCompact('markdownTyping')
 
   /** Il disegno di un gettone del campo sulla pagina: icone e variabili come nel documento */
   const atomHtml = useCallback(
@@ -664,6 +679,9 @@ export default function DocumentView({
         const label = (image[1] || name).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
         return `<span class="page-edit-chip">▣ ${label}</span>`
       }
+      // un rimando a una pagina: il numero, come sulla pagina
+      if (pageRefs && /^\{page:[^{}]+\}$/.test(raw))
+        return `<span class="page-edit-chip page-ref-chip">${resolvePageRefs(raw, pageRefs.entries)}</span>`
       const ctx = {
         project: shownProject,
         ...docInfo,
@@ -689,7 +707,7 @@ export default function DocumentView({
         return raw.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
       }
     },
-    [shownProject, docInfo, localization, sets, assets, styles, variables]
+    [shownProject, docInfo, localization, sets, assets, styles, variables, pageRefs]
   )
 
   /** Scrive il testo nuovo e rimette il fuoco dove serve (la pagina, se non si dice altro) */
@@ -824,7 +842,10 @@ export default function DocumentView({
     const it = target ?? pageTarget(src)
     if (src !== text) commit(src, it?.from ?? 0)
     if (!it) return
-    if (it.kind === 'box' && it.box) setBoxEdit({ box: it.box, from: it.box.from, to: it.box.from })
+    if (it.block?.kind === 'index')
+      setIndexEdit({ options: it.block.options, from: it.from, to: it.to })
+    else if (it.kind === 'box' && it.box)
+      setBoxEdit({ box: it.box, from: it.box.from, to: it.box.from })
     else if (it.block?.kind === 'table')
       setTableEdit({
         value: {
@@ -959,6 +980,13 @@ export default function DocumentView({
                 atomHtml={atomHtml}
                 placeholder={t('page.placeholder')}
                 onEnd={onEditEnd}
+                markdown={markdownTyping}
+                onKind={(kind, empty) => {
+                  const from = editing.from
+                  pageTextKind(kind)
+                  // si continua a scrivere nel blocco che ha cambiato tipo (vuoto: sul segnaposto)
+                  setEditing({ from, part: 0, caret: empty ? 'all' : 'end' })
+                }}
               />
             )
           }
@@ -1451,6 +1479,17 @@ export default function DocumentView({
               setImageEdit(null)
               if (imageEdit.from === undefined && inline) insertInline(md)
               else putBlock(md, imageEdit.from, imageEdit.to)
+            }}
+          />
+        )}
+        {indexEdit && (
+          <IndexDialog
+            initial={indexEdit.options}
+            onClose={() => setIndexEdit(null)}
+            onSave={(options) => {
+              const { from, to } = indexEdit
+              setIndexEdit(null)
+              rewrite(text.slice(0, from) + indexBlock(options) + text.slice(to), from)
             }}
           />
         )}

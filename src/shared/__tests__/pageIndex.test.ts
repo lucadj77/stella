@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  indexBlock,
   indexEntries,
   pageEntries,
   parseIndexOptions,
@@ -35,13 +36,14 @@ const sheet = {
 }
 
 describe('indice delle pagine', () => {
-  it('raccoglie i titoli delle pagine e i titoli # e ## del testo avanzato', () => {
+  it('raccoglie i titoli delle pagine e tutti i titoli del testo avanzato', () => {
     expect(pageEntries(sheet, page)).toEqual([
       { level: 1, text: 'Regolamento', page: 1 },
       { level: 1, text: 'Indice', page: 2 },
       { level: 1, text: 'Panoramica', page: 3 },
       { level: 2, text: 'Il turno', page: 3 },
       { level: 3, text: 'Le fasi', page: 3 },
+      { level: 4, text: 'Troppo piccolo', page: 3 },
       { level: 1, text: 'Fine partita', page: 4 }
     ])
   })
@@ -64,7 +66,7 @@ describe('indice delle pagine', () => {
     if (b.kind !== 'index') return
     expect(b.options).toEqual({ from: 3, levels: 3 })
     expect(b.bad).toEqual(['color: red'])
-    expect(parseIndexOptions([]).options.levels).toBe(2)
+    expect(parseIndexOptions([]).options.levels).toBe(3)
   })
 
   it('{page:Titolo} diventa il numero della pagina, senza badare a maiuscole e spazi', () => {
@@ -76,5 +78,26 @@ describe('indice delle pagine', () => {
     expect(usesPageIndex('testo {page:X}')).toBe(true)
     expect(usesPageIndex('  ```index')).toBe(true)
     expect(usesPageIndex('{pagina}')).toBe(false)
+  })
+
+  it('usa i livelli di titolo presenti: con la barra i titoli sono ## e ###', () => {
+    const bar = {
+      headers: sheet.headers,
+      rows: [['', 'Turno', '## Fasi\n\n### Pesca\n\n#### Troppo piccolo']]
+    }
+    expect(pageEntries(bar, page).map((e) => [e.level, e.text])).toEqual([
+      [1, 'Turno'],
+      [2, 'Fasi'],
+      [3, 'Pesca'],
+      [4, 'Troppo piccolo']
+    ])
+    expect(resolvePageRefs('{page:troppo piccolo}', pageEntries(bar, page))).toBe('1')
+  })
+
+  it('scrive il blocco con le sole opzioni diverse da quelle di base', () => {
+    expect(indexBlock({ levels: 3 })).toBe('```index\n```')
+    expect(indexBlock({ levels: 1, from: 3, to: 9 })).toBe(
+      '```index\nfrom: 3\nto: 9\nlevels: 1\n```'
+    )
   })
 })

@@ -1451,17 +1451,19 @@ Le pagine restano fuori dall'esportazione dei componenti, da Tabletop Simulator 
 - **Immagini PNG**: una per pagina, a 300 dpi, nella cartella `export/docs/<nome>/`;
 - **HTML**: una pagina web con le pagine una sotto l'altra, con immagini e font dentro il file.
 
-**Indice e rimandi.** Nel testo di una pagina, **+ Aggiungi › Indice delle pagine** mette l'indice: elenca il titolo di ogni pagina che segue (il campo `title`) e, rientrati, i titoli scritti nel suo testo con **Titolo** (livelli 1 e 2), ciascuno con il suo numero di pagina e la linea di puntini. L'indice si vede nelle pagine e nell'esportazione; nell'editor del testo c'è un riquadro che lo segnala. Si aggiorna da solo quando aggiungi, togli o sposti pagine e titoli. Nel codice è un blocco che si può scrivere anche a mano, con tre opzioni facoltative:
+**Indice e rimandi.** Nel testo di una pagina, **+ Aggiungi › Indice delle pagine** mette l'indice: elenca il titolo di ogni pagina che segue (il campo `title`) e, rientrati, i titoli scritti nel suo testo, ciascuno con il suo numero di pagina e la linea di puntini. Il titolo più grande usato nel documento fa il secondo livello dell'indice, quello dopo il terzo. L'indice si vede anche nell'editor del testo e si aggiorna da solo quando aggiungi, togli o sposti pagine e titoli. Per cambiarlo sceglilo e premi **Modifica…**: **Livelli** dice fin dove arriva (**Pagine**, **Pagine e titoli**, **Anche i sottotitoli**, di base l'ultimo), e togliendo **Dalla pagina dopo l'indice** o **Fino all'ultima pagina** scegli la prima e l'ultima pagina elencate. Nel codice è un blocco con le stesse opzioni:
 
 ````
 ```index
 from: 3
 to: 12
-levels: 1
+levels: 2
 ```
 ````
 
-`from` e `to` sono la prima e l'ultima pagina elencate (di base, dalla pagina dopo quella dell'indice fino alla fine), `levels` quanti livelli mostrare: 1 solo i titoli delle pagine, 2 anche i titoli di primo livello (di base), 3 anche quelli di secondo. Per un rimando scrivi `{page:Titolo}` in un testo qualsiasi del documento, per esempio `vedi pagina {page:Il turno}`: diventa il numero della pagina che ha quel titolo, o quel titolo nel suo testo, e cambia se la pagina si sposta. Maiuscole e spazi in più non contano; un titolo che non c'è diventa `?` ed è segnalato fra i problemi.
+Per un rimando, mentre scrivi premi **Rimando ▾** nella barra e scegli il titolo dall'elenco: nel testo compare il numero della sua pagina, che cambia se la pagina si sposta. Vale per i titoli delle pagine e per i titoli di ogni livello nel testo. Nel codice è `{page:Titolo}`, per esempio `vedi pagina {page:Il turno}`; maiuscole e spazi in più non contano, e un titolo che non c'è diventa `?` ed è segnalato fra i problemi.
+
+**Markdown mentre scrivi.** Chi conosce il Markdown può accenderlo in ⚙ › **Markdown mentre scrivi** › **Acceso** (di base è spento) e usarlo scrivendo sulla pagina, senza aprire il codice: `# `, `## ` e `### ` all'inizio di un paragrafo lo fanno diventare un titolo, `- ` un elenco puntato, `1. ` un elenco numerato e `> ` una nota; `**testo**` diventa grassetto, `*testo*` corsivo, `~~testo~~` barrato, `++testo++` sottolineato e `_testo_` una porzione che non va a capo. La formattazione si applica quando, dopo il segno di chiusura, scrivi uno spazio o un segno di punteggiatura, o vai a capo. Vale in tutti i documenti, semplici e avanzati.
 
 Per i numeri di pagina basta un livello di testo nel template di pagina con `{card.number}`, il numero della riga, o `{card.number}/{set.rows}`: se la copertina non deve mostrarlo, nella variante copertina lo si nasconde.
 

@@ -847,6 +847,7 @@ function App(): React.JSX.Element {
    * prima del riordino, accanto all'interfaccia di adesso. Spento di serie; solo in larghezza ampia
    */
   const [classicSidebar, setClassicSidebar] = usePanelCompact('classicSidebar')
+  const [markdownTyping, setMarkdownTyping] = usePanelCompact('markdownTyping')
   const showClassic = !!project && classicSidebar && widthNow === 'wide'
   // ridotto a icone si ricorda a parte per l'editor del template, dove serve spazio per la tela
   const [mainCompact, setMainCompact] = usePanelCompact('sidebar')
@@ -5004,6 +5005,18 @@ function App(): React.JSX.Element {
             >
               <option value="off">{t('app.classicSidebar.off')}</option>
               <option value="on">{t('app.classicSidebar.on')}</option>
+            </select>
+            <label className="muted" htmlFor="ui-markdown" title={t('app.markdownTypingHint')}>
+              {t('app.markdownTyping')}
+            </label>
+            <select
+              id="ui-markdown"
+              value={markdownTyping ? 'on' : 'off'}
+              title={t('app.markdownTypingHint')}
+              onChange={(e) => setMarkdownTyping(e.target.value === 'on')}
+            >
+              <option value="off">{t('app.markdownTyping.off')}</option>
+              <option value="on">{t('app.markdownTyping.on')}</option>
             </select>
             <label className="muted" htmlFor="ui-language">
               {t('app.language')}

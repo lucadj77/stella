@@ -321,6 +321,11 @@ export const en = {
     'The panel on the left with every item of the project (components, templates, styles, variables, documents, notes, tables), as it was before the new layout. Only on wide windows',
   'app.classicSidebar.off': 'Hidden',
   'app.classicSidebar.on': 'Shown',
+  'app.markdownTyping': 'Markdown while writing',
+  'app.markdownTypingHint':
+    'In the document editor, # at the start makes a heading, - a list, > a note; **text** becomes bold, *text* italic, _text_ a part that never wraps',
+  'app.markdownTyping.off': 'Off',
+  'app.markdownTyping.on': 'On',
   'usage.title': 'Stella counts how many people use it',
   'usage.message':
     'Once a day, when it starts, Stella sends an anonymous count with its version, your system (Mac, Windows or Linux) and the interface language. Nothing else: no names, no projects, nothing that identifies you. The count goes to GoatCounter, a statistics service without cookies that does not keep your network address. It tells the author how many people use Stella and which languages to translate it into. You can turn it off now, or later in ⚙.',
@@ -2429,6 +2434,22 @@ export const en = {
   'docIndex.insert': 'Index of the pages',
   'docIndex.insertHint':
     'The titles of the pages that follow, with their page number: it updates by itself',
+  'docIndex.ref': 'Page reference',
+  'docIndex.refHint':
+    'Insert the page number of a page title or heading: it updates when the page moves',
+  'docIndex.noRefs': 'No titles in the pages yet',
+  'docIndex.title': 'Index of the pages',
+  'docIndex.levels': 'Levels',
+  'docIndex.levelsHint': 'How deep the index goes',
+  'docIndex.levels1': 'Pages',
+  'docIndex.levels2': 'Pages and headings',
+  'docIndex.levels3': 'Also subheadings',
+  'docIndex.fromNext': 'From the page after the index',
+  'docIndex.from': 'From page',
+  'docIndex.toEnd': 'Up to the last page',
+  'docIndex.to': 'To page',
+  'docIndex.dialogHint':
+    'Headings are the ones written in the advanced text of each page: the highest ones become the second level, the next ones the third.',
   'docLayer.done': 'Done',
   'docLayer.hint':
     'The text of the layer, written as a simple document. The page is the box of the layer: what goes past the red line is cut.',

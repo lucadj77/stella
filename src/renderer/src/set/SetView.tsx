@@ -84,6 +84,7 @@ import { useBindContext } from '../render/assets'
 import { useI18n } from '../i18n/context'
 import VisionFilters from '../components/VisionFilters'
 import { VISIONS, type Vision } from '../../../shared/vision'
+import { pageEntries } from '../../../shared/model/pageIndex'
 
 const LayerDocumentDialog = lazy(() => import('../components/LayerDocumentDialog'))
 
@@ -943,7 +944,11 @@ export default function SetView({
       <Suspense fallback={null}>
         <LayerDocumentDialog
           layer={writingDoc}
-          pageIndex={card?.template.kind === 'page'}
+          pages={
+            card?.template.kind === 'page' && set.data
+              ? { entries: pageEntries(set.data, card.template), page: current + 1 }
+              : undefined
+          }
           title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}
           text={writingValues[0] ?? ''}
           onChange={(v) =>

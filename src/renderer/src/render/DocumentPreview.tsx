@@ -67,7 +67,7 @@ import {
   assetUrl
 } from './assets'
 import type { Localization } from '../../../shared/model/language'
-import { indexEntries } from '../../../shared/model/pageIndex'
+import { indexEntries, resolvePageRefs } from '../../../shared/model/pageIndex'
 
 // Anteprima di un documento del progetto (model/document.ts): il Markdown come una pagina, con il
 // markup di Stella nel testo e le carte disegnate dal progetto, come nell'esportazione.
@@ -451,7 +451,8 @@ function Block({
   const pageIndex = useContext(PageIndexContext)
   /** Il testo con il markup; le immagini scritte in mezzo al testo stanno nella riga */
   const inline = (s: string, item = 0): React.JSX.Element => {
-    const { text, images } = inlineImages(s)
+    // i rimandi {page:…} diventano numeri; sulle carte lo fa già il legame del livello
+    const { text, images } = inlineImages(pageIndex ? resolvePageRefs(s, pageIndex.entries) : s)
     const body = <MarkupInline text={documentText(text, ctx)} unit={DOC_UNIT} />
     if (!images.length) return body
     const figure = (name: string): React.ReactNode | undefined => {
