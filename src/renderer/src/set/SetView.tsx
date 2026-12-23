@@ -1,3 +1,4 @@
+import { addFlowPages } from '../../../shared/model/textFlow'
 import { CopiesColumnContext } from './copiesContext'
 import { copiesColumn } from '../../../shared/model/copies'
 import { splitLanguage } from '../../../shared/model/language'
@@ -915,6 +916,12 @@ export default function SetView({
       onChange={onChange}
       onWrite={big ? undefined : setWriting}
       writing={writing}
+      onShowRow={(r) => select([r])}
+      onAddFlowPages={(field, start, n) => {
+        const added = addFlowPages(sheet, field, start, n)
+        onChange(added.sheet)
+        setSelection([added.at])
+      }}
     />
   )
 

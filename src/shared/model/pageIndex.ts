@@ -17,6 +17,11 @@ export interface PageEntry {
   text: string
   /** Numero della pagina, da 1 */
   page: number
+  /**
+   * Titolo di un testo che continua nelle pagine dopo (TextLayer.flow): `colonna:riga` della pagina
+   * che apre il filo. La pagina vera la sa solo il disegno, che sposta `page` (render/flowStore.ts)
+   */
+  chain?: string
 }
 
 /** Opzioni del blocco ```index */
@@ -88,21 +93,27 @@ export function pageEntries(
   const known = byTemplate.get(template.name)
   if (known) return known
   const titleAt = sheet.headers.indexOf(template.labelField ?? 'title')
-  const docColumns = walkLayers(template.front)
-    .filter((l) => l.type === 'text' && l.blocks)
-    .map((l) => sheet.headers.indexOf(l.name))
-    .filter((i) => i >= 0)
+  const docLayers = walkLayers(template.front).filter((l) => l.type === 'text' && l.blocks)
+  const docColumns = docLayers.map((l) => sheet.headers.indexOf(l.name)).filter((i) => i >= 0)
+  const flowColumns = new Set(
+    docLayers
+      .filter((l) => l.type === 'text' && l.flow)
+      .map((l) => sheet.headers.indexOf(l.name))
+      .filter((i) => i >= 0)
+  )
   const out: PageEntry[] = []
   sheet.rows.forEach((row, i) => {
     const page = i + 1
     const title = titleAt >= 0 ? plainText(row[titleAt] ?? '').trim() : ''
     if (title) out.push({ level: 0, text: title, page })
-    for (const c of docColumns)
+    for (const c of docColumns) {
+      const chain = flowColumns.has(c) ? `${sheet.headers[c]}:${i}` : undefined
       for (const b of parseDocument(row[c] ?? ''))
         if (b.kind === 'heading') {
           const text = plainText(b.text).trim()
-          if (text) out.push({ level: b.level, text, page })
+          if (text) out.push({ level: b.level, text, page, ...(chain ? { chain } : {}) })
         }
+    }
   })
   byTemplate.set(template.name, out)
   return out

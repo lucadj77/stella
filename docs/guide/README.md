@@ -1433,6 +1433,7 @@ An advanced document is a set of pages: each row of the sheet is a page, drawn w
 
 - a page template ("<name> page") with a title, the text and an image at the bottom, which stays hidden until you give it a value;
 - its cover variant ("<name> cover"), with a large title in the middle, the subtitle below and the image above;
+- three more ready variants: "<name> text and picture", with the text on the left and a tall picture on the right; "<name> picture", with a large picture under the title and a short text below; "<name> back", with title and text in the middle, for the last page;
 - the sheet with two pages: the cover and an inner page. The `template` column picks the variant of each page, the `title`, `text` and `image` columns fill the layers.
 
 The document opens like a component, with the **Pages** and **Template** tabs, but in the Documents area: the Documents home shows it next to the simple documents, and it does not appear among the components. A new page is a new row; a different layout (a page with two columns, one with a large illustration) is a new variant of the page template ([4.7](#47-derived-templates)).
@@ -1441,7 +1442,9 @@ Pages hold the real components, not exported images: with the **Component** tool
 
 The text of the page uses the **advanced text features**: the properties of a text layer have the **Advanced text features** switch, already on in the `text` layer of the page template. With the switch on, the box takes everything you write in a simple document, one below the other: paragraphs, headings, lists, notes, boxes, tables, images, components, card anatomies and table setups ([12.2](#122-components-and-images)-[12.5](#125-table-setup)). So, in the middle of the text of a column, you can put a box or an anatomy and then go on writing, without making a template for it. Font, size, color, alignment, line height, paragraph spacing and inner margins are the layer's own.
 
-The ✎ button of the field, in the **Pages** tab or in the template properties, opens the document editor over the whole window: the page is as wide as the box of the layer, with **+ Add**, the text bar, **Show code** and **Index**, as in a simple document. A red line marks where the box ends: what goes past it does not show on the page, and the page in the grid has the orange dot of text that does not fit. **Done** goes back to the page. The text does not move on to the next page by itself: what does not fit has to be moved by hand to the next row.
+The ✎ button of the field, in the **Pages** tab or in the template properties, opens the document editor over the whole window: the page is as wide as the box of the layer, with **+ Add**, the text bar, **Show code** and **Index**, as in a simple document. A red line marks where the box ends: what goes past it does not show on the page, and the page in the grid has the orange dot of text that does not fit. **Done** goes back to the page.
+
+**Text that continues.** With the **Continue on the next pages** switch, under **Advanced text features** and already on in the `text` layer of the page template, what does not fit in the box goes on in the same layer of the pages that follow, as long as their cell is empty. The whole text is written on the first page; the pages after have an empty `text` cell and can have their own title and image. A page with its own text in the cell starts a new text. In the form, a page that continues says so ("This page continues the text of page 3") with **Go to page 3**; if the text does not fit in the pages there are, the note "The text does not fit" has **Add the pages**, which puts the missing pages after the last one, with the same variant. In the text editor a line marks where each page starts. The box must have the same size on every page of the text: a variant with a narrower box, such as "text and picture", is fine for a page that starts a new text.
 
 A normal text layer stays as it is: the switch is only for the places where you want blocks. Titles, captions and page numbers stay normal text layers.
 
@@ -1717,19 +1720,20 @@ The project can stay open in Stella while the agent works. Before changing it, t
 
 The `stella` command can also be used directly, for example in a script. The main commands:
 
-| command                                                        | what it does                                                                                                                |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `info <project>`                                               | sets, templates and layers, variables, styles, assets, export profiles                                                      |
-| `check <project> [--set S] [--lang L]`                         | the problems of components and documents (missing images or fonts, unknown variables, formula errors, missing translations) |
-| `check-data <project>`                                         | how the data file is read, like **Check data file…**                                                                        |
-| `rows <project> <set>`, `set-rows <project> <set> <file>`      | read and write the rows of a set (with a backup first)                                                                      |
-| `stats <project> <set>`                                        | how many components have each value, like **Statistics**; `--pivot` crosses two fields, `--draw` gives draw odds            |
-| `render <project> [--set S] [--card 1,3,5-7] [--lang L]`       | draws the components as PNG                                                                                                 |
-| `export <project> --profile NAME [--lang L\|all]`              | runs a saved export profile                                                                                                 |
-| `export-doc <project> [<name>] [--format pdf\|html\|docx\|md]` | exports the documents                                                                                                       |
-| `notes`, `docs`                                                | read the project's notes and documents                                                                                      |
-| `rename-set`, `rename-template`, `pull-sheets`, `new`          | rename, download from Google Sheets, create a project                                                                       |
-| `begin`, `end`                                                 | open and close an agent's work on the project                                                                               |
+| command                                                                            | what it does                                                                                                                |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `info <project>`                                                                   | sets, templates and layers, variables, styles, assets, export profiles                                                      |
+| `check <project> [--set S] [--lang L]`                                             | the problems of components and documents (missing images or fonts, unknown variables, formula errors, missing translations) |
+| `check-data <project>`                                                             | how the data file is read, like **Check data file…**                                                                        |
+| `rows <project> <set>`, `set-rows <project> <set> <file>`                          | read and write the rows of a set (with a backup first)                                                                      |
+| `stats <project> <set>`                                                            | how many components have each value, like **Statistics**; `--pivot` crosses two fields, `--draw` gives draw odds            |
+| `render <project> [--set S] [--card 1,3,5-7] [--lang L]`                           | draws the components as PNG                                                                                                 |
+| `export <project> --profile NAME [--lang L\|all]`                                  | runs a saved export profile                                                                                                 |
+| `export-doc <project> [<name>] [--format pdf\|html\|docx\|md]`                     | exports the documents                                                                                                       |
+| `new-doc <project> <name> [--advanced] [--size A4\|A5\|Letter\|A4-landscape\|WxH]` | creates a simple document with the sections of a rulebook, or with `--advanced` an advanced document with its variants      |
+| `notes`, `docs`                                                                    | read the project's notes and documents                                                                                      |
+| `rename-set`, `rename-template`, `pull-sheets`, `new`                              | rename, download from Google Sheets, create a project                                                                       |
+| `begin`, `end`                                                                     | open and close an agent's work on the project                                                                               |
 
 All the details, the options and how to launch the command on each system are in [docs/cli.md](../cli.md) (in Italian).
 

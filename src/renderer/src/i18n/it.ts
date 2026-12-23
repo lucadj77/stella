@@ -736,6 +736,10 @@ export const it: Record<MessageKey, string> = {
   'assetPicker.open': 'Scegli tra le immagini di assets/',
   'cardForm.writeTip':
     'Apre il pannello di scrittura: il testo formattato come sulla carta, con i pulsanti per icone, variabili e campi (⌘↩ / Ctrl+Invio)',
+  'cardForm.flowFrom': 'Questa pagina continua il testo della pagina {n}: si scrive lì.',
+  'cardForm.flowGo': 'Vai alla pagina {n}',
+  'cardForm.flowMissing': 'Il testo non entra: servono altre pagine ({n}).',
+  'cardForm.flowAdd': 'Aggiungi le pagine',
   'cardForm.pickImageTip': 'Scegli tra le immagini di assets/ (⌘↩ / Ctrl+Invio)',
   'editor.srcMissing': 'Nessuna immagine con questo nome in assets/',
   'editor.pickComponent': 'Mostra un componente del progetto (carta, segnalino, tessera…)',
@@ -1164,6 +1168,9 @@ export const it: Record<MessageKey, string> = {
   'prop.blocks': 'Funzioni avanzate del testo',
   'prop.blocksHint':
     "Paragrafi, titoli ed elenchi, e anche riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo, uno sotto l'altro, come in un documento semplice. Quello che non entra nel riquadro viene tagliato.",
+  'prop.flow': 'Continua nelle pagine dopo',
+  'prop.flowHint':
+    'Quello che non entra nel riquadro prosegue nello stesso livello delle pagine che seguono, finché la loro cella è vuota. Il testo intero si scrive nella prima pagina.',
   'imageFit.tile': 'Ripeti',
   'prop.imageAlign': 'Allineamento',
   'prop.grayscale': 'Scala di grigi',
@@ -2401,6 +2408,9 @@ export const it: Record<MessageKey, string> = {
   'documents.advancedName': 'Nome del documento',
   'documents.pageTemplate': '{name} pagina',
   'documents.coverTemplate': '{name} copertina',
+  'documents.sideTemplate': '{name} testo e immagine',
+  'documents.pictureTemplate': '{name} illustrazione',
+  'documents.backTemplate': '{name} retro',
   'documents.sample.subtitle': 'Regole del gioco',
   'documents.sample.heading': 'Panoramica',
   'documents.sample.text':
@@ -2501,6 +2511,7 @@ export const it: Record<MessageKey, string> = {
   'docLayer.hint':
     'Il testo del livello, scritto come un documento semplice. La pagina è il riquadro del livello: quello che va oltre la riga rossa viene tagliato.',
   'docLayer.boxEnd': 'Fine del riquadro: quello che segue viene tagliato',
+  'docLayer.flowPage': 'Pagina {n} del testo',
   'documents.hint':
     "Si salva mentre scrivi in {file}. Un clic sull'anteprima porta a quel punto del testo.",
   'documents.outline': 'Indice',

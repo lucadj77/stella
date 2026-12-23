@@ -3040,7 +3040,21 @@ function App(): React.JSX.Element {
     const taken = templateNames()
     const page = freeTemplateName(t('documents.pageTemplate', { name }), taken)
     const cover = freeTemplateName(t('documents.coverTemplate', { name }), [...taken, page])
-    const doc = pageDocument({ page, cover, sheet: name }, width, height, {
+    const side = freeTemplateName(t('documents.sideTemplate', { name }), [...taken, page, cover])
+    const picture = freeTemplateName(t('documents.pictureTemplate', { name }), [
+      ...taken,
+      page,
+      cover,
+      side
+    ])
+    const back = freeTemplateName(t('documents.backTemplate', { name }), [
+      ...taken,
+      page,
+      cover,
+      side,
+      picture
+    ])
+    const doc = pageDocument({ page, cover, side, picture, back, sheet: name }, width, height, {
       title: name,
       subtitle: t('documents.sample.subtitle'),
       heading: t('documents.sample.heading'),
@@ -3059,7 +3073,7 @@ function App(): React.JSX.Element {
       templates: [...project.templates, ...doc.templates]
     })
     setDirtySheets((d) => new Set(d).add(name))
-    setDirty((d) => new Set([...d, page, cover]))
+    setDirty((d) => new Set([...d, ...doc.templates.map((x) => x.name)]))
     setFileDirty(true)
     setSelected({ kind: 'set', index: project.sets.length })
   }

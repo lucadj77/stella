@@ -53,6 +53,7 @@ import {
   type ValueSource
 } from './template'
 import { pageEntries, resolvePageRefs, usesPageIndex } from './pageIndex'
+import { flowPiece, flowSlots, flowsOf, sameBoxes } from './textFlow'
 
 // Applica una riga del foglio a un template: vedi docs/formato.md, "Fogli dati".
 
@@ -92,7 +93,20 @@ export function bindRow(
     variables: ctx.variables,
     system: ctx.system
   })
-  const bound = bindCard(template, rowToCard(headers, row, ctx.system?.copies), ctx)
+  const sheet = ctx.system?.sheet
+  const rowTemplate = sheet
+    ? (r: number): Template =>
+        sheet.rows[r]
+          ? cardTemplate(sheet.headers, sheet.rows[r], setTemplate, templates, {
+              variables: ctx.variables,
+              system: ctx.system
+            }).template
+          : setTemplate
+    : undefined
+  const bound = bindCard(template, rowToCard(headers, row, ctx.system?.copies), {
+    ...ctx,
+    ...(rowTemplate ? { rowTemplate } : {})
+  })
   return problem ? { ...bound, problems: [problem, ...bound.problems] } : bound
 }
 
@@ -118,6 +132,30 @@ export interface BindContext {
   cards?: ProjectCards
   /** I componenti che si stanno già disegnando, uno dentro l'altro: per fermare i giri */
   nesting?: string[]
+  /** Il template di un'altra riga del set (da 0): le pagine di un testo che continua */
+  rowTemplate?: (row: number) => Template
+}
+
+/**
+ * Il template di un'altra riga del set della carta, dalle carte del progetto: quando la carta non
+ * si lega con bindRow (esportazione, editor). Senza carte del progetto o set, nessuno.
+ */
+function rowTemplateOf(
+  ctx: BindContext,
+  system: SystemInfo | undefined
+): ((row: number) => Template) | undefined {
+  const sheet = system?.sheet
+  const set = ctx.cards?.sets.find((s) => s.name === system?.set)
+  const setTemplate = set && ctx.cards?.templates.find((t) => t.name === set.template)
+  if (!sheet || !setTemplate || !ctx.cards) return undefined
+  const templates = ctx.cards.templates
+  return (r) =>
+    sheet.rows[r]
+      ? cardTemplate(sheet.headers, sheet.rows[r], setTemplate, templates, {
+          variables: ctx.variables,
+          system
+        }).template
+      : setTemplate
 }
 
 /** Set e template del progetto, per disegnare un componente dentro un altro */
@@ -447,17 +485,60 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
               (layer.type === 'group' && src.kind === 'column' && !!cells?.has(''))
             if (!byColumn) out = { ...out, visible: false } as Layer
           }
+          if (out.type === 'text' && out.blocks && out.flow && system?.sheet && system.number) {
+            // testo che continua: le pagine dopo con la cella vuota ricevono il testo della
+            // pagina che apre il filo, e mostrano il loro pezzo
+            const piece = flowPiece(system.sheet, column, system.number - 1)
+            if (piece) {
+              // le pagine del filo con un'altra variante, senza questo livello, non prendono un
+              // pezzo; quelle con uno spazio diverso lo prendono a blocchi interi
+              const own = template
+              const other = ctx.rowTemplate ?? rowTemplateOf(ctx, system)
+              const slots = flowSlots(system.sheet, column, piece.start, (r) =>
+                r === system.number! - 1 ? own : (other?.(r) ?? own)
+              )
+              const at = slots.rows.indexOf(piece.column)
+              out = {
+                ...out,
+                text: piece.text,
+                flowPiece: {
+                  column: at >= 0 ? at : piece.column,
+                  last: at >= 0 ? at === slots.rows.length - 1 : piece.last,
+                  start: piece.start,
+                  field: column,
+                  rows: slots.rows,
+                  ...(sameBoxes(slots.boxes) ? {} : { boxes: slots.boxes })
+                }
+              }
+            }
+          }
           if (out.type === 'text' && system?.sheet && usesPageIndex(out.text)) {
             // documento avanzato: {page:Titolo} diventa il numero della pagina, e i blocchi
             // ```index ricevono le voci di tutte le pagine
             const entries = pageEntries(system.sheet, template)
             const name = layer.name
+            const resolved = resolvePageRefs(out.text, entries, (title) =>
+              say(msg('bind.pageRefMissing', { layer: name, title }))
+            )
             out = {
               ...out,
-              text: resolvePageRefs(out.text, entries, (title) =>
-                say(msg('bind.pageRefMissing', { layer: name, title }))
-              ),
-              ...(out.blocks ? { pageIndex: { entries, page: system.number ?? 1 } } : {})
+              // con le funzioni avanzate i rimandi li risolve il disegno, che sa su quale pagina
+              // cade un titolo di un testo che continua (render/flowStore.ts)
+              text: out.blocks ? out.text : resolved,
+              ...(out.blocks
+                ? {
+                    pageIndex: {
+                      entries,
+                      page: system.number ?? 1,
+                      ...flowsOf(
+                        entries,
+                        template,
+                        system.sheet,
+                        ctx.rowTemplate ?? rowTemplateOf(ctx, system) ?? (() => template)
+                      )
+                    }
+                  }
+                : {})
             }
           }
           if (out.type === 'text') {
@@ -695,6 +776,8 @@ function textProblems(layer: string, text: string, ctx: BindContext): Message[] 
   if (ctx.assets)
     for (const name of new Set(markupRefs(text))) {
       if (!name) continue
+      // {page:Titolo} nei testi con le funzioni avanzate lo risolve il disegno (pageIndex.ts)
+      if (name.startsWith('page:')) continue
       // un'icona composta, anche con gli argomenti ({costo:3}), non ha un file
       if (imageVariable(name.split(':')[0], ctx.variables)?.layers) continue
       // di una variabile immagine si controlla il file

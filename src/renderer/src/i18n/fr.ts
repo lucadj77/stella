@@ -751,6 +751,10 @@ export const fr: Record<MessageKey, string> = {
   'assetPicker.open': 'Choisir parmi les images de assets/',
   'cardForm.writeTip':
     "Ouvre le panneau d'écriture : le texte mis en forme comme sur la carte, avec des boutons pour les icônes, les variables et les champs (⌘↩ / Ctrl+Entrée)",
+  'cardForm.flowFrom': 'Cette page continue le texte de la page {n} : il s’écrit là-bas.',
+  'cardForm.flowGo': 'Aller à la page {n}',
+  'cardForm.flowMissing': 'Le texte ne tient pas : il faut d’autres pages ({n}).',
+  'cardForm.flowAdd': 'Ajouter les pages',
   'cardForm.pickImageTip': 'Choisir parmi les images de assets/ (⌘↩ / Ctrl+Entrée)',
   'editor.srcMissing': 'Aucune image de ce nom dans assets/',
   'editor.pickComponent': 'Afficher un composant du projet (carte, jeton, tuile…)',
@@ -1186,6 +1190,9 @@ export const fr: Record<MessageKey, string> = {
   'prop.blocks': 'Fonctions avancées du texte',
   'prop.blocksHint':
     'Paragraphes, titres et listes, mais aussi encadrés, tableaux, images, composants, anatomies et mises en place, les uns sous les autres, comme dans un document simple. Ce qui ne tient pas dans le cadre est coupé.',
+  'prop.flow': 'Continuer sur les pages suivantes',
+  'prop.flowHint':
+    'Ce qui ne tient pas dans le cadre se poursuit dans le même calque des pages suivantes, tant que leur cellule est vide. Le texte entier s’écrit sur la première page.',
   'imageFit.tile': 'Mosaïque',
   'prop.imageAlign': 'Alignement',
   'prop.grayscale': 'Niveaux de gris',
@@ -2439,6 +2446,9 @@ export const fr: Record<MessageKey, string> = {
   'documents.advancedName': 'Nom du document',
   'documents.pageTemplate': '{name} page',
   'documents.coverTemplate': '{name} couverture',
+  'documents.sideTemplate': '{name} texte et image',
+  'documents.pictureTemplate': '{name} illustration',
+  'documents.backTemplate': '{name} dos',
   'documents.sample.subtitle': 'Règles du jeu',
   'documents.sample.heading': 'Aperçu',
   'documents.sample.text':
@@ -2538,6 +2548,7 @@ export const fr: Record<MessageKey, string> = {
   'docLayer.hint':
     'Le texte du calque, écrit comme un document simple. La page est le cadre du calque : ce qui dépasse la ligne rouge est coupé.',
   'docLayer.boxEnd': 'Fin du cadre : la suite est coupée',
+  'docLayer.flowPage': 'Page {n} du texte',
   'documents.hint':
     'Enregistré au fil de la saisie dans {file}. Cliquez sur l’aperçu pour aller à cet endroit du texte.',
   'documents.outline': 'Sommaire',

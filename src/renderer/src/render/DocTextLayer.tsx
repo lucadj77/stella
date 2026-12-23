@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { projectMeta } from '../../../shared/model/system'
 import type { TextLayer } from '../../../shared/model/template'
@@ -14,6 +15,9 @@ import {
   VariablesContext
 } from './assets'
 import { useI18n } from '../i18n/context'
+import { setFlowHeadings, setFlowSplits, useFlowVersion, withFlowPages } from './flowStore'
+import { blockSplits } from '../../../shared/model/textFlow'
+import { plainText } from '../../../shared/model/markup'
 
 // Livello di testo con i blocchi del documento (TextLayer.blocks): paragrafi, titoli, elenchi,
 // riquadri, tabelle, immagini, carte, anatomie e schemi del tavolo, uno sotto l'altro, come nel
@@ -22,6 +26,8 @@ import { useI18n } from '../i18n/context'
 /** Quanti livelli di documento uno dentro l'altro (una pagina che mostra un'altra pagina) */
 const DocLayerDepthContext = createContext(0)
 const MAX_DOC_LAYER_DEPTH = 2
+/** Spazio fra le colonne del testo che continua: non si vede, serve a non mescolarle */
+const FLOW_GAP = 10
 
 export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.JSX.Element {
   const { t } = useI18n()
@@ -51,16 +57,108 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
   const pads = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
   const { width, settings } = useMemo(() => docLayerBox(l), [l])
   const empty = !l.text.trim()
+  const piece = l.flowPiece
+  /** Pagine del filo con spazi diversi: il testo si divide a blocchi interi, non in colonne */
+  const boxes = piece?.boxes
+  const widths = useMemo(() => (boxes ? [...new Set(boxes.map((b) => b.w))] : []), [boxes])
+  const [split, setSplit] = useState<{ starts: number[]; more: number } | null>(null)
+  const shown = useMemo(() => {
+    if (!piece || !boxes) return blocks
+    if (!split) return piece.column === 0 ? blocks : []
+    const from = split.starts[piece.column] ?? blocks.length
+    const to = piece.last ? blocks.length : (split.starts[piece.column + 1] ?? blocks.length)
+    return blocks.slice(from, to)
+  }, [blocks, boxes, piece, split])
+  const flowVersion = useFlowVersion()
+  const pageIndex = useMemo(
+    () => (l.pageIndex ? { ...l.pageIndex, entries: withFlowPages(l.pageIndex.entries) } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- le misure cambiano con flowVersion
+    [l.pageIndex, flowVersion]
+  )
 
   // quello che non sta nel riquadro: lo segnala data-overflow, come per gli altri testi
   const boxRef = useRef<HTMLDivElement>(null)
   const [over, setOver] = useState(false)
+  /** Testo che continua: pagine che mancano dopo l'ultima del filo per farlo entrare tutto */
+  const [more, setMore] = useState(0)
   useLayoutEffect(() => {
     const el = boxRef.current
     const inner = el?.firstElementChild as HTMLElement | null
     if (!el || !inner) return undefined
     const measure = (): void => {
       const cs = getComputedStyle(el)
+      if (piece && boxes) {
+        // spazi diversi da una pagina all'altra: le copie nascoste, una per larghezza, dicono
+        // dove comincia e finisce ogni blocco; i blocchi passano interi alla pagina dopo
+        const copies = [...el.querySelectorAll<HTMLElement>(':scope > .doc-flow-measure')]
+        if (copies.length !== widths.length) return
+        const tops: number[][] = []
+        const bottoms: number[][] = []
+        for (const copy of copies) {
+          const own = [...copy.querySelectorAll<HTMLElement>('[data-from]')].filter(
+            (b) => b.parentElement?.closest('.doc-flow-measure, .doc-layer') === copy
+          )
+          const t: number[] = []
+          const b: number[] = []
+          for (const node of own) {
+            // misure di impaginazione, senza lo zoom della carta: uguali in ogni pagina del filo
+            const top = offsetIn(node, copy)
+            const cs = getComputedStyle(node)
+            t.push(top - parseFloat(cs.marginTop || '0'))
+            b.push(top + node.offsetHeight + parseFloat(cs.marginBottom || '0'))
+          }
+          tops.push(t)
+          bottoms.push(b)
+        }
+        if (tops.some((t) => t.length !== blocks.length)) return
+        const res = blockSplits(
+          boxes.map((x) => x.h * DOC_UNIT),
+          boxes.map((x) => widths.indexOf(x.w)),
+          tops,
+          bottoms,
+          blocks.map((x) => x.kind === 'heading')
+        )
+        setSplit((old) =>
+          old && old.more === res.more && old.starts.join() === res.starts.join() ? old : res
+        )
+        const missing = !empty && piece.last ? res.more : 0
+        setOver(missing > 0)
+        setMore(missing)
+        const at = new Map<string, number>()
+        let slot = 0
+        blocks.forEach((blk, i) => {
+          while (slot + 1 < res.starts.length && res.starts[slot + 1] <= i) slot++
+          if (blk.kind !== 'heading') return
+          const text = plainText(blk.text).trim()
+          const shift = piece.rows?.[slot] ?? slot
+          if (text && !at.has(text)) at.set(text, shift)
+        })
+        setFlowHeadings(`${piece.field}:${piece.start}`, at)
+        setFlowSplits(`${piece.field}:${piece.start}`, res.starts)
+        return
+      }
+      if (piece) {
+        // testo che continua: in colonne alte quanto il riquadro, una per pagina; si segnala solo
+        // sull'ultima pagina del filo, se restano colonne dopo la sua
+        const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+        const gap = parseFloat(getComputedStyle(inner).columnGap) || 0
+        const columns = Math.round((inner.scrollWidth + gap) / (w + gap))
+        const missing = !empty && piece.last ? Math.max(0, columns - piece.column - 1) : 0
+        setOver(missing > 0)
+        setMore(missing)
+        // su quale pagina del filo cade ogni titolo: per l'indice e i rimandi
+        const box = inner.getBoundingClientRect()
+        const pitch = box.width * (1 + gap / (inner.offsetWidth || 1))
+        const at = new Map<string, number>()
+        inner.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((h) => {
+          const text = (h.textContent ?? '').trim()
+          const column = Math.round((h.getBoundingClientRect().left - box.left) / (pitch || 1))
+          const shift = piece.rows?.[column] ?? column
+          if (text && !at.has(text)) at.set(text, shift)
+        })
+        setFlowHeadings(`${piece.field}:${piece.start}`, at)
+        return
+      }
       const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
       setOver(!empty && inner.scrollHeight > h + 1.5)
     }
@@ -68,8 +166,9 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
     const ro = new ResizeObserver(measure)
     ro.observe(inner)
     ro.observe(el)
+    el.querySelectorAll(':scope > .doc-flow-measure').forEach((c) => ro.observe(c))
     return () => ro.disconnect()
-  }, [empty, l.h])
+  }, [empty, l.h, l.w, piece, boxes, widths, blocks])
 
   const s = DOC_UNIT
   const deep = depth >= MAX_DOC_LAYER_DEPTH
@@ -80,6 +179,9 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
       data-pt={l.size}
       data-overflow={over ? l.name : undefined}
       data-overflow-fixed={over ? '' : undefined}
+      data-flow-field={piece?.field}
+      data-flow-start={piece?.start}
+      data-flow-more={piece ? more : undefined}
     >
       <foreignObject width={l.w * s} height={l.h * s} overflow="hidden">
         <div
@@ -88,6 +190,7 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
           style={{
             width: '100%',
             height: '100%',
+            position: 'relative',
             boxSizing: 'border-box',
             overflow: 'hidden',
             padding: pads.map((p) => `${p}mm`).join(' '),
@@ -103,16 +206,33 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
             ['--doc-spacing' as string]: `${l.paragraphSpacing ?? 0}pt`
           }}
         >
-          <div>
+          <div
+            style={
+              piece && !boxes
+                ? {
+                    // una colonna per pagina: la pagina mostra la sua, spostando il testo a
+                    // sinistra di tante colonne quante sono le pagine prima nel filo
+                    height: '100%',
+                    width: '100%',
+                    columnCount: 1,
+                    columnGap: `${FLOW_GAP}mm`,
+                    columnFill: 'auto',
+                    transform: piece.column
+                      ? `translateX(calc(${-piece.column} * (100% + ${FLOW_GAP}mm)))`
+                      : undefined
+                  }
+                : undefined
+            }
+          >
             {empty || deep ? (
               showEmpty || deep ? (
                 <p className="doc-layer-empty">{deep ? t('docLayer.tooDeep') : l.name}</p>
               ) : null
             ) : (
               <DocLayerDepthContext.Provider value={depth + 1}>
-                <PageIndexContext.Provider value={l.pageIndex ?? null}>
+                <PageIndexContext.Provider value={pageIndex}>
                   <DocumentBlocks
-                    blocks={blocks}
+                    blocks={shown}
                     ctx={ctx}
                     templates={cards?.templates ?? []}
                     settings={settings}
@@ -122,8 +242,61 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
               </DocLayerDepthContext.Provider>
             )}
           </div>
+          {boxes && !empty && !deep
+            ? widths.map((w) => (
+                // copie nascoste del testo intero, una per larghezza delle pagine del filo
+                <div
+                  key={w}
+                  className="doc-flow-measure"
+                  aria-hidden="true"
+                  style={{ width: `${w}mm` }}
+                >
+                  <DocLayerDepthContext.Provider value={depth + 1}>
+                    <PageIndexContext.Provider value={pageIndex}>
+                      <DocumentBlocks
+                        blocks={blocks}
+                        ctx={ctx}
+                        templates={cards?.templates ?? []}
+                        settings={settings}
+                        width={w}
+                      />
+                    </PageIndexContext.Provider>
+                  </DocLayerDepthContext.Provider>
+                </div>
+              ))
+            : null}
         </div>
       </foreignObject>
+      {!deep && l.pageIndex?.flows?.map((f) => <FlowMeasure key={f.chain} layer={f.layer} />)}
     </g>
+  )
+}
+
+/** Distanza dall'alto di `root`, in px di impaginazione (senza trasformazioni) */
+function offsetIn(node: HTMLElement, root: HTMLElement): number {
+  let y = 0
+  let el: HTMLElement | null = node
+  while (el && el !== root) {
+    y += el.offsetTop
+    const parent = el.offsetParent as HTMLElement | null
+    if (parent && !root.contains(parent) && parent !== root) break
+    el = parent
+  }
+  return y
+}
+
+/**
+ * Impagina di nascosto, fuori dalla carta, un testo che continua: la sua misura dice all'indice
+ * su quale pagina cade ogni titolo anche quando le pagine del filo non sono disegnate (export)
+ */
+function FlowMeasure({ layer: l }: { layer: TextLayer }): React.JSX.Element {
+  const s = DOC_UNIT
+  return createPortal(
+    <div className="pages-measure" aria-hidden="true">
+      <svg width={l.w * s} height={l.h * s} viewBox={`0 0 ${l.w} ${l.h}`}>
+        <DocTextLayer layer={l} />
+      </svg>
+    </div>,
+    document.body
   )
 }
