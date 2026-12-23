@@ -161,6 +161,7 @@ export async function openTunnel(
   return new Promise((ok, fail) => {
     let done = false
     let closing = false
+    let opened = false
     const finish = (err: Error | null, url?: string): void => {
       if (done) return
       done = true
@@ -168,7 +169,8 @@ export async function openTunnel(
       if (err) {
         child.kill()
         fail(err)
-      } else
+      } else {
+        opened = true
         ok({
           url: url!,
           close: () => {
@@ -176,6 +178,7 @@ export async function openTunnel(
             child.kill()
           }
         })
+      }
     }
     const timer = setTimeout(() => finish(new Error('cloudflared-timeout')), timeoutMs)
     const read = (chunk: Buffer): void => {
@@ -186,7 +189,7 @@ export async function openTunnel(
     child.stderr?.on('data', read)
     child.on('error', (e) => finish(e))
     child.on('exit', (code) => {
-      if (done && !closing) onExit?.()
+      if (opened && !closing) onExit?.()
       finish(new Error(`cloudflared-exit ${code}`))
     })
   })
@@ -414,15 +417,21 @@ export async function openSshTunnel(
       'ServerAliveInterval=30',
       '-o',
       'ExitOnForwardFailure=yes',
+      '-o',
+      'BatchMode=yes',
       '-R',
       `80:localhost:${port}`,
       'nokey@localhost.run'
     ],
-    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }
+    // detached: senza terminale ssh non può fermarsi a chiedere una password
+    { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, detached: process.platform !== 'win32' }
   )
+  /** Le ultime righe di ssh, per dire cosa non va se non arriva l'indirizzo */
+  let said = ''
   return new Promise((ok, fail) => {
     let done = false
     let closing = false
+    let opened = false
     let url = ''
     const finish = (err: Error | null): void => {
       if (done) return
@@ -431,7 +440,8 @@ export async function openSshTunnel(
       if (err) {
         child.kill()
         fail(err)
-      } else
+      } else {
+        opened = true
         ok({
           get url() {
             return url
@@ -441,10 +451,14 @@ export async function openSshTunnel(
             child.kill()
           }
         })
+      }
     }
-    const timer = setTimeout(() => finish(new Error('ssh-timeout')), timeoutMs)
+    const tail = (): string => said.trim().split('\n').slice(-4).join(' | ')
+    const timer = setTimeout(() => finish(new Error(`ssh-timeout ${tail()}`)), timeoutMs)
     const read = (chunk: Buffer): void => {
-      const m = SSH_TUNNEL_URL.exec(chunk.toString('utf8'))
+      const text = chunk.toString('utf8')
+      said = (said + text).slice(-2000)
+      const m = SSH_TUNNEL_URL.exec(text)
       if (!m || m[0] === url) return
       url = m[0]
       if (done) onUrl?.(url)
@@ -454,8 +468,8 @@ export async function openSshTunnel(
     child.stderr?.on('data', read)
     child.on('error', (e) => finish(e))
     child.on('exit', (code) => {
-      if (done && !closing) onExit?.()
-      finish(new Error(`ssh-exit ${code}`))
+      if (opened && !closing) onExit?.()
+      finish(new Error(`ssh-exit ${code} ${tail()}`))
     })
   })
 }

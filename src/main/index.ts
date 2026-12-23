@@ -848,14 +848,15 @@ function registerIpc(): void {
       const run = tunnelRun
       const port = tableHost.port
       const own = join(app.getPath('userData'), 'bin')
+      let opened: Tunnel | null = null
       const onExit = (): void => {
-        if (tunnel !== opened) return
+        if (!opened || tunnel !== opened) return
         tunnel = null
         sendNet({ type: 'tunnel', closed: true })
       }
       const onUrl = (url: string): void => sendNet({ type: 'tunnel', url })
       // per provare la riserva anche quando Cloudflare funziona: STELLA_TUNNEL=localhost.run
-      const opened: Tunnel =
+      opened =
         process.env.STELLA_TUNNEL === 'localhost.run'
           ? await openSshTunnel(port, own, onExit, onUrl)
           : await openPublicTunnel(port, own, {
