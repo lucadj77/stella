@@ -848,7 +848,7 @@ function registerIpc(): void {
       const run = tunnelRun
       const opened = await openPublicTunnel(tableHost.port, join(app.getPath('userData'), 'bin'), {
         cancelled: () => run !== tunnelRun,
-        onStatus: (attempt) => sendNet({ type: 'tunnel', attempt }),
+        onStatus: (attempt, slow) => sendNet({ type: 'tunnel', attempt, slow }),
         onExit: () => {
           if (tunnel !== opened) return
           tunnel = null
@@ -862,6 +862,9 @@ function registerIpc(): void {
       tunnel = opened
     }
     return tunnel.url
+  })
+  ipcMain.handle('tableNet:tunnelCancel', () => {
+    if (!tunnel) tunnelRun++
   })
   ipcMain.handle('tableNet:hasTunnel', () => hasCloudflared(join(app.getPath('userData'), 'bin')))
   ipcMain.handle('tableNet:stop', () => stopTableHost())

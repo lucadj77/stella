@@ -1973,6 +1973,8 @@ export default function TableView({
   const [tunnelBusy, setTunnelBusy] = useState(false)
   /** Quale link pubblico si sta aspettando da Cloudflare (1, 2…); null = nessuno */
   const [tunnelAttempt, setTunnelAttempt] = useState<number | null>(null)
+  /** Finiti i tentativi: si aspettano ancora i link già chiesti */
+  const [tunnelSlow, setTunnelSlow] = useState(false)
   /** Il codice per entrare della partita aperta, da dire a chi gioca */
   const [netPin, setNetPin] = useState('')
   const startHosting = async (pin = ''): Promise<boolean> => {
@@ -2114,6 +2116,7 @@ export default function TableView({
     if (!ok) return false
     setTunnelBusy(true)
     setTunnelAttempt(null)
+    setTunnelSlow(false)
     try {
       const url = await window.api.tableNetTunnel()
       setHosting((h) => h && { ...h, tunnel: url })
@@ -2135,6 +2138,7 @@ export default function TableView({
     } finally {
       setTunnelBusy(false)
       setTunnelAttempt(null)
+      setTunnelSlow(false)
     }
   }
   // chiudendo il tavolo si chiude anche la rete
@@ -7096,7 +7100,10 @@ export default function TableView({
       if (e.closed) {
         setHosting((h) => h && { ...h, tunnel: null })
         setNetError(t('table.net.tunnelClosed'))
-      } else if (e.attempt) setTunnelAttempt(e.attempt)
+      } else if (e.attempt) {
+        setTunnelAttempt(e.attempt)
+        if (e.slow) setTunnelSlow(true)
+      }
       return
     }
     const from = { by: signature(e.from, seatName), id: e.from.id }
@@ -8123,6 +8130,14 @@ export default function TableView({
                             )
                           : t('table.net.opening')}
                     </button>
+                  )}
+                  {netWhere === 'internet' && !hosting.tunnel && tunnelBusy && tunnelAttempt && (
+                    <p className="muted">
+                      {tunnelSlow && <>{t('table.net.waitCloudflareSlow')} </>}
+                      <button onClick={() => void window.api.tableNetTunnelCancel()}>
+                        {t('table.net.stopWaiting')}
+                      </button>
+                    </p>
                   )}
                   {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}
                   <h4>{t('table.net.seats')}</h4>

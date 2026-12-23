@@ -6022,8 +6022,11 @@ export const es: Record<MessageKey, string> = {
     'Espero a que Cloudflare active el enlace… (normalmente unos segundos, a veces unos minutos)',
   'table.net.waitCloudflareAgain':
     'Cloudflare tarda en activar el enlace: he pedido otro (intento {n}), espero el primero que funcione…',
+  'table.net.waitCloudflareSlow':
+    'Cloudflare aún no ha activado ninguno de los enlaces: el problema es suyo, a veces tarda un cuarto de hora. Sigo esperando hasta 30 minutos: el enlace aparece aquí en cuanto funcione.',
+  'table.net.stopWaiting': 'Dejar de esperar',
   'table.net.unpublished':
-    'Cloudflare dio los enlaces pero no los activó: quien los abra no encontraría la partida. Es un problema de Cloudflare, no de la partida. Vuelve a intentarlo en unos minutos o elige «En mi red Wi-Fi» si jugáis en la misma red.',
+    'Tras 30 minutos Cloudflare aún no ha activado los enlaces: quien los abra no encontraría la partida. Es un problema de Cloudflare, no de la partida. Vuelve a intentarlo más tarde o elige «En mi red Wi-Fi» si jugáis en la misma red.',
   'table.net.tunnelClosed':
     'El enlace público se ha cerrado (cloudflared se detuvo): los invitados ya no pueden entrar por ahí. Pulsa de nuevo «Enlace público» para obtener uno nuevo.',
   'table.net.noCloudflared':

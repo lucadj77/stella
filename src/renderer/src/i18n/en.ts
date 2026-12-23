@@ -5921,8 +5921,11 @@ export const en = {
     'Waiting for Cloudflare to activate the link… (usually a few seconds, sometimes a few minutes)',
   'table.net.waitCloudflareAgain':
     'Cloudflare is slow to activate the link: asked for another one (attempt {n}), waiting for the first that works…',
+  'table.net.waitCloudflareSlow':
+    "Cloudflare hasn't activated any of the links yet: it's on their side, sometimes it takes a quarter of an hour. Still waiting for up to 30 minutes: the link shows up here as soon as it works.",
+  'table.net.stopWaiting': 'Stop waiting',
   'table.net.unpublished':
-    "Cloudflare gave the links but didn't activate them: whoever opens them wouldn't find the game. It's a Cloudflare problem, not the game's. Try again in a few minutes, or choose “On my Wi-Fi network” if you play on the same network.",
+    "After 30 minutes Cloudflare still hasn't activated the links: whoever opens them wouldn't find the game. It's a Cloudflare problem, not the game's. Try again later, or choose “On my Wi-Fi network” if you play on the same network.",
   'table.net.tunnelClosed':
     'The public link closed (cloudflared stopped): guests can no longer join from it. Press “Public link” again to get a new one.',
   'table.net.noCloudflared':

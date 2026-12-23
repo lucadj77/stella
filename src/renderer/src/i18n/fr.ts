@@ -6081,8 +6081,11 @@ export const fr: Record<MessageKey, string> = {
     "J'attends que Cloudflare active le lien… (en général quelques secondes, parfois quelques minutes)",
   'table.net.waitCloudflareAgain':
     "Cloudflare tarde à activer le lien : j'en ai demandé un autre ({n}e essai), j'attends le premier qui fonctionne…",
+  'table.net.waitCloudflareSlow':
+    "Cloudflare n'a encore activé aucun des liens : le problème vient de chez eux, cela prend parfois un quart d'heure. J'attends encore jusqu'à 30 minutes : le lien apparaît ici dès qu'il fonctionne.",
+  'table.net.stopWaiting': "Arrêter d'attendre",
   'table.net.unpublished':
-    "Cloudflare a donné les liens mais ne les a pas activés : qui les ouvre ne trouverait pas la partie. C'est un problème de Cloudflare, pas de la partie. Réessayez dans quelques minutes, ou choisissez « Sur mon réseau Wi-Fi » si vous jouez sur le même réseau.",
+    "Après 30 minutes, Cloudflare n'a toujours pas activé les liens : qui les ouvre ne trouverait pas la partie. C'est un problème de Cloudflare, pas de la partie. Réessayez plus tard, ou choisissez « Sur mon réseau Wi-Fi » si vous jouez sur le même réseau.",
   'table.net.tunnelClosed':
     "Le lien public s'est fermé (cloudflared s'est arrêté) : les invités ne peuvent plus entrer par là. Appuyez de nouveau sur « Lien public » pour en avoir un nouveau.",
   'table.net.noCloudflared':

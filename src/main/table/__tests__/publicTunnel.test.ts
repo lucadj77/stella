@@ -57,11 +57,27 @@ describe('link pubblico', () => {
     expect(f.closed).toEqual(['https://t2.trycloudflare.com'])
   })
 
-  it('dopo tutti i tentativi dice che Cloudflare non ha pubblicato e chiude tutto', async () => {
+  it('finiti i tentativi continua ad aspettare i link già chiesti', async () => {
+    const f = fake({ 'https://t1.trycloudflare.com': [...Array(20).fill('no'), 'yes'] })
+    const steps: string[] = []
+    const t = await openPublicTunnel(1, '', {
+      ...f,
+      attempts: 2,
+      everyMs: 1,
+      waitMs: 2,
+      onStatus: (n, slow) => steps.push(`${n}${slow ? ' slow' : ''}`)
+    })
+    expect(t.url).toBe('https://t1.trycloudflare.com')
+    expect(f.opened).toHaveLength(2)
+    expect(steps).toEqual(['1', '2', '2 slow'])
+  })
+
+  it('dopo il tempo massimo dice che Cloudflare non ha pubblicato e chiude tutto', async () => {
     const f = fake({})
     await expect(
-      openPublicTunnel(1, '', { ...f, attempts: 2, everyMs: 1, waitMs: 2 })
+      openPublicTunnel(1, '', { ...f, attempts: 2, everyMs: 1, waitMs: 2, maxMs: 10 })
     ).rejects.toThrow('cloudflared-unpublished')
+    expect(f.opened).toHaveLength(2)
     expect(f.closed.sort()).toEqual(f.opened.sort())
   })
 
