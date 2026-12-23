@@ -132,6 +132,11 @@ export type NetHostEvent =
   | { type: 'faceWanted'; id: number; key: string }
   /** Un ospite indica un punto del tavolo */
   | { type: 'point'; pointer: NetPointer }
+  /**
+   * Il link pubblico: attempt = si aspetta che Cloudflare pubblichi il link n° attempt;
+   * closed = il link già dato si è chiuso (cloudflared terminato)
+   */
+  | { type: 'tunnel'; attempt?: number; closed?: boolean }
 
 /** Il primo posto libero, se c'è; se no si guarda soltanto */
 export function freeRole(

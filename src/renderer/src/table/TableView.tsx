@@ -1971,6 +1971,8 @@ export default function TableView({
   const [netOpen, setNetOpen] = useState(false)
   const [netError, setNetError] = useState<string | null>(null)
   const [tunnelBusy, setTunnelBusy] = useState(false)
+  /** Quale link pubblico si sta aspettando da Cloudflare (1, 2…); null = nessuno */
+  const [tunnelAttempt, setTunnelAttempt] = useState<number | null>(null)
   /** Il codice per entrare della partita aperta, da dire a chi gioca */
   const [netPin, setNetPin] = useState('')
   const startHosting = async (pin = ''): Promise<boolean> => {
@@ -2111,6 +2113,7 @@ export default function TableView({
     })
     if (!ok) return false
     setTunnelBusy(true)
+    setTunnelAttempt(null)
     try {
       const url = await window.api.tableNetTunnel()
       setHosting((h) => h && { ...h, tunnel: url })
@@ -2120,13 +2123,18 @@ export default function TableView({
       setNetError(
         m.includes('cloudflared-checksum')
           ? t('table.net.badCloudflared')
-          : /cloudflared-(missing|download)/.test(m)
-            ? t('table.net.noCloudflared')
-            : m
+          : m.includes('cloudflared-unpublished')
+            ? t('table.net.unpublished')
+            : m.includes('not hosting') || m.includes('cloudflared-cancelled')
+              ? null
+              : /cloudflared-(missing|download)/.test(m)
+                ? t('table.net.noCloudflared')
+                : m
       )
       return false
     } finally {
       setTunnelBusy(false)
+      setTunnelAttempt(null)
     }
   }
   // chiudendo il tavolo si chiude anche la rete
@@ -7084,6 +7092,13 @@ export default function TableView({
       showPointer(e.pointer)
       return
     }
+    if (e.type === 'tunnel') {
+      if (e.closed) {
+        setHosting((h) => h && { ...h, tunnel: null })
+        setNetError(t('table.net.tunnelClosed'))
+      } else if (e.attempt) setTunnelAttempt(e.attempt)
+      return
+    }
     const from = { by: signature(e.from, seatName), id: e.from.id }
     const r = e.request
     if (r.kind === 'action') {
@@ -8097,7 +8112,16 @@ export default function TableView({
                   </ul>
                   {netWhere === 'internet' && !hosting.tunnel && (
                     <button disabled={tunnelBusy} onClick={() => void openPublic()}>
-                      {tunnelBusy ? t('table.net.opening') : t('table.net.public')}
+                      {!tunnelBusy
+                        ? t('table.net.public')
+                        : tunnelAttempt
+                          ? t(
+                              tunnelAttempt > 1
+                                ? 'table.net.waitCloudflareAgain'
+                                : 'table.net.waitCloudflare',
+                              { n: tunnelAttempt }
+                            )
+                          : t('table.net.opening')}
                     </button>
                   )}
                   {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}

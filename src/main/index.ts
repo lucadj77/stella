@@ -64,9 +64,16 @@ import { countUsage, setUsage, usageStatus } from './usage'
 import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
-import { hasCloudflared, openTunnel, type Tunnel } from './table/tunnel'
+import { hasCloudflared, openPublicTunnel, type Tunnel } from './table/tunnel'
 import { networkInterfaces } from 'os'
-import type { NetAsk, NetGame, NetPerson, NetPointer, NetView } from '../shared/tableNet'
+import type {
+  NetAsk,
+  NetGame,
+  NetHostEvent,
+  NetPerson,
+  NetPointer,
+  NetView
+} from '../shared/tableNet'
 import type { TableCard } from '../shared/table'
 import {
   ensureLauncher,
@@ -788,6 +795,11 @@ function registerIpc(): void {
   // ——— il tavolo di gioco in rete: questo computer fa da host ———
   let tableHost: TableHost | null = null
   let tunnel: Tunnel | null = null
+  /** Cresce a ogni chiusura del tavolo: un link che si sta ancora aprendo non serve più */
+  let tunnelRun = 0
+  const sendNet = (e: NetHostEvent): void => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('tableNet:event', e)
+  }
   /** La versione web da servire agli ospiti: in sviluppo out/web (npm run build:web) */
   const tableWebDir = (): string | null => {
     for (const d of [
@@ -798,6 +810,7 @@ function registerIpc(): void {
     return null
   }
   const stopTableHost = async (): Promise<void> => {
+    tunnelRun++
     tunnel?.close()
     tunnel = null
     await tableHost?.close()
@@ -813,9 +826,7 @@ function registerIpc(): void {
         webDir,
         pin: typeof pin === 'string' ? pin.trim() : '',
         zip: (table) => buildProjectZip(folder, { table }),
-        onEvent: (e) => {
-          for (const w of BrowserWindow.getAllWindows()) w.webContents.send('tableNet:event', e)
-        }
+        onEvent: sendNet
       })
     }
     const lan = Object.values(networkInterfaces())
@@ -833,7 +844,23 @@ function registerIpc(): void {
   })
   ipcMain.handle('tableNet:tunnel', async () => {
     if (!tableHost) throw new Error('not hosting')
-    if (!tunnel) tunnel = await openTunnel(tableHost.port, join(app.getPath('userData'), 'bin'))
+    if (!tunnel) {
+      const run = tunnelRun
+      const opened = await openPublicTunnel(tableHost.port, join(app.getPath('userData'), 'bin'), {
+        cancelled: () => run !== tunnelRun,
+        onStatus: (attempt) => sendNet({ type: 'tunnel', attempt }),
+        onExit: () => {
+          if (tunnel !== opened) return
+          tunnel = null
+          sendNet({ type: 'tunnel', closed: true })
+        }
+      })
+      if (run !== tunnelRun) {
+        opened.close()
+        throw new Error('not hosting')
+      }
+      tunnel = opened
+    }
     return tunnel.url
   })
   ipcMain.handle('tableNet:hasTunnel', () => hasCloudflared(join(app.getPath('userData'), 'bin')))

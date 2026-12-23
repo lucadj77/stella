@@ -6018,6 +6018,14 @@ export const es: Record<MessageKey, string> = {
   'table.net.public': 'Enlace público (Internet)',
   'table.net.opening':
     'Abriendo el enlace público… (la primera vez Stella descarga cloudflared de Cloudflare, 20-55 MB)',
+  'table.net.waitCloudflare':
+    'Espero a que Cloudflare active el enlace… (normalmente unos segundos, a veces unos minutos)',
+  'table.net.waitCloudflareAgain':
+    'Cloudflare tarda en activar el enlace: he pedido otro (intento {n}), espero el primero que funcione…',
+  'table.net.unpublished':
+    'Cloudflare dio los enlaces pero no los activó: quien los abra no encontraría la partida. Es un problema de Cloudflare, no de la partida. Vuelve a intentarlo en unos minutos o elige «En mi red Wi-Fi» si jugáis en la misma red.',
+  'table.net.tunnelClosed':
+    'El enlace público se ha cerrado (cloudflared se detuvo): los invitados ya no pueden entrar por ahí. Pulsa de nuevo «Enlace público» para obtener uno nuevo.',
   'table.net.noCloudflared':
     'Stella no pudo descargar cloudflared, el programa gratuito de Cloudflare que hay detrás del enlace público (comprueba la conexión). También puedes instalarlo tú — macOS: brew install cloudflared; Windows: winget install Cloudflare.cloudflared — y pulsar de nuevo el botón.',
   'table.net.noPage':

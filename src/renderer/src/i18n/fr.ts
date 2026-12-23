@@ -6077,6 +6077,14 @@ export const fr: Record<MessageKey, string> = {
   'table.net.public': 'Lien public (Internet)',
   'table.net.opening':
     'Ouverture du lien public… (la première fois, Stella télécharge cloudflared depuis Cloudflare, 20-55 Mo)',
+  'table.net.waitCloudflare':
+    "J'attends que Cloudflare active le lien… (en général quelques secondes, parfois quelques minutes)",
+  'table.net.waitCloudflareAgain':
+    "Cloudflare tarde à activer le lien : j'en ai demandé un autre ({n}e essai), j'attends le premier qui fonctionne…",
+  'table.net.unpublished':
+    "Cloudflare a donné les liens mais ne les a pas activés : qui les ouvre ne trouverait pas la partie. C'est un problème de Cloudflare, pas de la partie. Réessayez dans quelques minutes, ou choisissez « Sur mon réseau Wi-Fi » si vous jouez sur le même réseau.",
+  'table.net.tunnelClosed':
+    "Le lien public s'est fermé (cloudflared s'est arrêté) : les invités ne peuvent plus entrer par là. Appuyez de nouveau sur « Lien public » pour en avoir un nouveau.",
   'table.net.noCloudflared':
     "Stella n'a pas pu télécharger cloudflared, le programme gratuit de Cloudflare derrière le lien public (vérifiez la connexion). Vous pouvez aussi l'installer vous-même — macOS : brew install cloudflared ; Windows : winget install Cloudflare.cloudflared — puis appuyez à nouveau sur le bouton.",
   'table.net.noPage':
