@@ -18510,3 +18510,21 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   outline: 1px dashed var(--border);
   outline-offset: -1px;
 }
+
+/* testo che continua: nota sopra il campo nella pagina che continua o a cui mancano pagine */
+.field-note.flow-note {
+  display: block;
+  margin: 0 0 4px;
+}
+.field-note.flow-note.warn {
+  color: #b35c00;
+}
+.field-note.flow-note button.link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

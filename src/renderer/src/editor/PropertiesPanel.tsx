@@ -1737,6 +1737,17 @@ function TextProperties({
             />
           </Inherit>
         )}
+        {/* testo che continua nelle pagine dopo con la cella vuota (model/textFlow.ts) */}
+        {!l.curve && l.blocks && (
+          <Inherit keys={['flow']}>
+            <CheckField
+              label={t('prop.flow')}
+              hint={t('prop.flowHint')}
+              value={!!l.flow}
+              onChange={(flow) => set({ flow: flow || undefined })}
+            />
+          </Inherit>
+        )}
         {/* le traduzioni valgono solo per un testo fisso: una colonna si traduce con nome@lingua */}
         {l.source.kind === 'fixed' && translatable && (
           <Inherit keys={['texts']}>

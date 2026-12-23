@@ -749,6 +749,10 @@ export const de: Record<MessageKey, string> = {
   'assetPicker.open': 'Aus den Bildern in assets/ wählen',
   'cardForm.writeTip':
     'Öffnet das Schreibfeld: der Text formatiert wie auf der Karte, mit Knöpfen für Symbole, Variablen und Felder (⌘↩ / Ctrl+Eingabe)',
+  'cardForm.flowFrom': 'Diese Seite setzt den Text von Seite {n} fort: dort wird er geschrieben.',
+  'cardForm.flowGo': 'Zu Seite {n}',
+  'cardForm.flowMissing': 'Der Text passt nicht: es braucht weitere Seiten ({n}).',
+  'cardForm.flowAdd': 'Seiten hinzufügen',
   'cardForm.pickImageTip': 'Aus den Bildern in assets/ wählen (⌘↩ / Ctrl+Eingabe)',
   'editor.srcMissing': 'Kein Bild mit diesem Namen in assets/',
   'editor.pickComponent': 'Eine Komponente des Projekts zeigen (Karte, Marker, Plättchen…)',
@@ -1188,6 +1192,9 @@ export const de: Record<MessageKey, string> = {
   'prop.blocks': 'Erweiterte Textfunktionen',
   'prop.blocksHint':
     'Absätze, Überschriften und Listen, dazu Kästen, Tabellen, Bilder, Komponenten, Kartenanatomien und Tischaufbauten, untereinander wie in einem einfachen Dokument. Was nicht in den Rahmen passt, wird abgeschnitten.',
+  'prop.flow': 'Auf den nächsten Seiten fortsetzen',
+  'prop.flowHint':
+    'Was nicht in den Rahmen passt, geht in derselben Ebene der folgenden Seiten weiter, solange ihre Zelle leer ist. Der ganze Text steht auf der ersten Seite.',
   'imageFit.tile': 'Kacheln',
   'prop.imageAlign': 'Ausrichtung',
   'prop.grayscale': 'Graustufen',

@@ -735,6 +735,10 @@ export const es: Record<MessageKey, string> = {
   'assetPicker.open': 'Elegir entre las imágenes de assets/',
   'cardForm.writeTip':
     'Abre el panel de escritura: el texto con formato como en la carta, con botones para iconos, variables y campos (⌘↩ / Ctrl+Intro)',
+  'cardForm.flowFrom': 'Esta página continúa el texto de la página {n}: se escribe allí.',
+  'cardForm.flowGo': 'Ir a la página {n}',
+  'cardForm.flowMissing': 'El texto no cabe: hacen falta más páginas ({n}).',
+  'cardForm.flowAdd': 'Añadir las páginas',
   'cardForm.pickImageTip': 'Elegir entre las imágenes de assets/ (⌘↩ / Ctrl+Intro)',
   'editor.srcMissing': 'No hay ninguna imagen con este nombre en assets/',
   'editor.pickComponent': 'Mostrar un componente del proyecto (carta, ficha, loseta…)',
@@ -1166,6 +1170,9 @@ export const es: Record<MessageKey, string> = {
   'prop.blocks': 'Funciones avanzadas del texto',
   'prop.blocksHint':
     'Párrafos, títulos y listas, y también recuadros, tablas, imágenes, componentes, anatomías y esquemas de la mesa, uno debajo de otro, como en un documento simple. Lo que no cabe en el recuadro se corta.',
+  'prop.flow': 'Continuar en las páginas siguientes',
+  'prop.flowHint':
+    'Lo que no cabe en el recuadro sigue en la misma capa de las páginas siguientes, mientras su celda esté vacía. El texto completo se escribe en la primera página.',
   'imageFit.tile': 'Mosaico',
   'prop.imageAlign': 'Alineación',
   'prop.grayscale': 'Escala de grises',

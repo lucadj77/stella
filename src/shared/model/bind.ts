@@ -53,6 +53,7 @@ import {
   type ValueSource
 } from './template'
 import { pageEntries, resolvePageRefs, usesPageIndex } from './pageIndex'
+import { flowPiece, flowsOf } from './textFlow'
 
 // Applica una riga del foglio a un template: vedi docs/formato.md, "Fogli dati".
 
@@ -447,17 +448,44 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
               (layer.type === 'group' && src.kind === 'column' && !!cells?.has(''))
             if (!byColumn) out = { ...out, visible: false } as Layer
           }
+          if (out.type === 'text' && out.blocks && out.flow && system?.sheet && system.number) {
+            // testo che continua: le pagine dopo con la cella vuota ricevono il testo della
+            // pagina che apre il filo, e mostrano il loro pezzo
+            const piece = flowPiece(system.sheet, column, system.number - 1)
+            if (piece)
+              out = {
+                ...out,
+                text: piece.text,
+                flowPiece: {
+                  column: piece.column,
+                  last: piece.last,
+                  start: piece.start,
+                  field: column
+                }
+              }
+          }
           if (out.type === 'text' && system?.sheet && usesPageIndex(out.text)) {
             // documento avanzato: {page:Titolo} diventa il numero della pagina, e i blocchi
             // ```index ricevono le voci di tutte le pagine
             const entries = pageEntries(system.sheet, template)
             const name = layer.name
+            const resolved = resolvePageRefs(out.text, entries, (title) =>
+              say(msg('bind.pageRefMissing', { layer: name, title }))
+            )
             out = {
               ...out,
-              text: resolvePageRefs(out.text, entries, (title) =>
-                say(msg('bind.pageRefMissing', { layer: name, title }))
-              ),
-              ...(out.blocks ? { pageIndex: { entries, page: system.number ?? 1 } } : {})
+              // con le funzioni avanzate i rimandi li risolve il disegno, che sa su quale pagina
+              // cade un titolo di un testo che continua (render/flowStore.ts)
+              text: out.blocks ? out.text : resolved,
+              ...(out.blocks
+                ? {
+                    pageIndex: {
+                      entries,
+                      page: system.number ?? 1,
+                      ...flowsOf(entries, template, system.sheet)
+                    }
+                  }
+                : {})
             }
           }
           if (out.type === 'text') {

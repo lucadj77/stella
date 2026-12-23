@@ -727,6 +727,10 @@ export const en = {
   'assetPicker.open': 'Choose from the images in assets/',
   'cardForm.writeTip':
     'Open the writing panel: the text formatted as on the card, with buttons for icons, variables and fields (⌘↩ / Ctrl+Enter)',
+  'cardForm.flowFrom': 'This page continues the text of page {n}: write it there.',
+  'cardForm.flowGo': 'Go to page {n}',
+  'cardForm.flowMissing': 'The text does not fit: it needs more pages ({n}).',
+  'cardForm.flowAdd': 'Add the pages',
   'cardForm.pickImageTip': 'Choose from the images in assets/ (⌘↩ / Ctrl+Enter)',
   'editor.srcMissing': 'No image with this name in assets/',
   'editor.pickComponent': 'Show a component of the project (card, token, tile…)',
@@ -1149,6 +1153,9 @@ export const en = {
   'prop.blocks': 'Advanced text features',
   'prop.blocksHint':
     'Paragraphs, headings and lists, and also boxes, tables, images, components, card anatomies and table setups, one below the other, as in a simple document. What does not fit in the box is cut.',
+  'prop.flow': 'Continue on the next pages',
+  'prop.flowHint':
+    'What does not fit in the box goes on in the same layer of the pages that follow, as long as their cell is empty. Write the whole text on the first page.',
   'imageFit.tile': 'Tile',
   'prop.imageAlign': 'Alignment',
   'prop.grayscale': 'Grayscale',

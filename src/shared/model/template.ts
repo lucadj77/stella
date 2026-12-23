@@ -244,6 +244,16 @@ export interface TextLayer extends LayerBase {
    */
   blocks?: boolean
   /**
+   * Con le funzioni avanzate, in un documento avanzato: quello che non entra nel riquadro continua
+   * nello stesso livello delle pagine dopo, finché la loro cella è vuota (model/textFlow.ts)
+   */
+  flow?: boolean
+  /**
+   * Il pezzo del testo che tocca a questa pagina (0 = la pagina con il testo), se è l'ultima del
+   * filo, la riga (da 0) che lo apre e la sua colonna: c'è solo nelle carte legate ai dati, non si salva nel template
+   */
+  flowPiece?: { column: number; last: boolean; start: number; field: string }
+  /**
    * Set e template per le carte del testo del documento: c'è solo nelle carte legate ai dati, che
    * li portano con sé fino alla finestra di esportazione; non si salva nel template
    */
@@ -252,7 +262,15 @@ export interface TextLayer extends LayerBase {
    * Le voci dell'indice del documento avanzato e il numero della pagina, per i blocchi ```index:
    * c'è solo nelle carte legate ai dati, non si salva nel template
    */
-  pageIndex?: { entries: { level: number; text: string; page: number }[]; page: number }
+  pageIndex?: {
+    entries: { level: number; text: string; page: number; chain?: string }[]
+    page: number
+    /**
+     * I testi che continuano con dei titoli nell'indice: il disegno dell'indice li impagina di
+     * nascosto per sapere su quale pagina cade ogni titolo (render/flowStore.ts)
+     */
+    flows?: { chain: string; layer: TextLayer }[]
+  }
 }
 
 /** Parte dell'immagine da usare, in frazioni (0-1) del file: vedi crop.ts */
