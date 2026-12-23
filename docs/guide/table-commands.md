@@ -521,7 +521,7 @@ Deck options:
 
 | Line | What it does |
 | --- | --- |
-| `grid <name> <x>,<y> <R>x<C> cell=<set>\|<W>x<H> [gap=<mm>] [snap]` | a grid of R rows and C columns; cells as big as the set's cards (which by default accept only that set) or in mm |
+| `grid <name> <x>,<y> <R>x<C> cell=<set>\|<W>x<H> [gap=<mm>] [snap] [on=@<name>]` | a grid of R rows and C columns; cells as big as the set's cards (which by default accept only that set) or in mm; with `on=@<name>` it sits on that component (`x,y` from its corner), which stays locked |
 | `cell <grid> all\|<r>,<c>\|<r>,<c>-<r>,<c> [options]` | changes the rules of some cells (counted from 1) |
 | `fill <grid> <cells> from=@<deck> [face=up\|down\|any]` | at the start, one card per cell from that deck |
 | `snap <x>,<y> [rotate=<degrees>] [accepts=…] [face=…]` | a point where pieces snap |
@@ -628,7 +628,7 @@ The place can also be `@table` (the whole table), `@common` (the common areas), 
 | `rotate @<place> [90\|-90\|180] [each]` | rotates (degrees clockwise, 90 if missing) |
 | `lock @<place> [each]` / `unlock @<place> [each]` | locks / unlocks the pieces |
 | `raise @<place> [each]` / `lower @<place> [each]` | brings above / below the other pieces |
-| `shuffle @<deck>` | shuffles |
+| `shuffle @<deck> [reshuffle=@<zone>]` | shuffles; with `reshuffle`, when the deck has run out it rebuilds it from the zone's cards |
 | `counter @<name> +<n>\|-<n>\|=<n>` | changes the counter; the number can be a field: `-{card.cost}`, `={calc.total}` |
 | `roll @<die>` | rolls the die |
 | `log "<text>"` | a line in the log |

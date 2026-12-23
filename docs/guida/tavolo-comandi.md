@@ -521,7 +521,7 @@ Opzioni dei mazzi:
 
 | Riga | Che cosa fa |
 | --- | --- |
-| `grid <nome> <x>,<y> <R>x<C> cell=<set>\|<L>x<A> [gap=<mm>] [snap]` | una griglia di R righe e C colonne; caselle grandi come le carte del set (che di base accettano solo quel set) o in mm |
+| `grid <nome> <x>,<y> <R>x<C> cell=<set>\|<L>x<A> [gap=<mm>] [snap] [on=@<nome>]` | una griglia di R righe e C colonne; caselle grandi come le carte del set (che di base accettano solo quel set) o in mm; con `on=@<nome>` sta sopra quel componente (`x,y` dal suo angolo), che resta bloccato |
 | `cell <griglia> all\|<r>,<c>\|<r>,<c>-<r>,<c> [opzioni]` | cambia le regole di alcune caselle (contate da 1) |
 | `fill <griglia> <caselle> from=@<mazzo> [face=up\|down\|any]` | all'inizio, una carta per casella da quel mazzo |
 | `snap <x>,<y> [rotate=<gradi>] [accepts=…] [face=…]` | un punto dove i pezzi si agganciano |
@@ -628,7 +628,7 @@ Il posto può essere anche `@table` (tutto il tavolo), `@common` (le aree comuni
 | `rotate @<posto> [90\|-90\|180] [each]` | ruota (gradi in senso orario, 90 se mancano) |
 | `lock @<posto> [each]` / `unlock @<posto> [each]` | blocca / sblocca i pezzi |
 | `raise @<posto> [each]` / `lower @<posto> [each]` | porta sopra / sotto gli altri pezzi |
-| `shuffle @<mazzo>` | mescola |
+| `shuffle @<mazzo> [reshuffle=@<zona>]` | mescola; con `reshuffle`, se il mazzo è finito lo rifà con le carte della zona |
 | `counter @<nome> +<n>\|-<n>\|=<n>` | cambia il contatore; il numero può essere un campo: `-{card.costo}`, `={calc.totale}` |
 | `roll @<dado>` | tira il dado |
 | `log "<testo>"` | una riga nel registro |

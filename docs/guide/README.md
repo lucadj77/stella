@@ -1493,6 +1493,8 @@ The home of the **Playtest** area lists the tables of the project as cards: **Ne
 
 At the top of the table, the menu next to the title chooses what to play: a table of the project, the setup of a document ([chapter 12.5](#125-table-setup)) or the **free table**, empty, where you put the components yourself. On a free table or on a setup, **Save as new table** in the **Game** menu writes what lies on the table as a new table to complete. The name field renames the table.
 
+**Guided setup.** A new table is empty, and in the middle it offers **Guided setup**, next to **Prepare the table**. The guided setup asks how many can play, then shows the thumbnails of every set of the project, grouped by kind: a click leaves a set out of the game. Then it asks a few questions about each component in the game: whether it goes in the common area or in each player's area; for a deck in the player's area, whether everyone gets a whole copy, only the cards with their number in a column, or a share of the deck dealt into the hands; how many cards each player gets in hand; whether some cards are laid out on the table in a grid (rows, columns, face up or down, on the table or on a board); whether the cards left over form a draw deck, go back in the box or are split into piles; whether there is a discard pile and what happens when the deck runs out (nothing, the discards are shuffled into a new deck, the game ends). Tokens and tiles go into a supply (with the copies of the sheet, endless or a number), a bag or a face-down deck; a player mat can be different for each player. A last step adds generic pieces, such as a pawn in each player's color. **Create the table** writes the table with everything laid out and opens it in **Prepare the table**, where you move things around and add turns, automations and scores. The guided setup builds a simple table: for advanced rules, edit the table by hand or work with an AI agent ([chapter 16](#16-working-with-an-ai-agent)).
+
 ![The game table with the turn bar, the hand and the view buttons](img/tavolo.png)
 
 ### 13.2 Moving the pieces
@@ -1524,7 +1526,7 @@ The **hand** is the strip below the table, in your color: drag cards from the ta
 - **Players and variants**: how many can play, the variants ([13.5](#135-variants)) and the color of the table top;
 - **Overview**: the whole game on one page, from the setup (decks, starting hands) to the round, phase, turn and step, with the automations of each moment, those tied to places and the buttons; you can change an automation from here too.
 
-A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. The snap points of the templates made for Tabletop Simulator work on the table too.
+A **grid** of cells as large as the cards of a set holds a card per cell: you choose which cards each cell accepts, which face is up, and with **Fill** which deck fills it at the start. A grid can sit on a board or player mat with a name: choose which in **On a component**, and **Use the grid drawn on it** takes rows, columns and sizes from the grid in its template; the grid moves with the board, which stays locked. The snap points of the templates made for Tabletop Simulator work on the table too.
 
 **Cards for each player.** A deck placed in the player area is repeated for every seat. Choose it and, in the **Element** tab, **Cards for each player** says what each player gets:
 
