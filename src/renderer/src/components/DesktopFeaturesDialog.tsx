@@ -11,6 +11,7 @@ const ITEMS = [
   'web.desktop.tts',
   'web.desktop.fonts',
   'web.desktop.catalogs',
+  'web.desktop.shared',
   'web.desktop.ai',
   'web.desktop.data',
   'web.desktop.browser'

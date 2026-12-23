@@ -204,6 +204,26 @@ export const en = {
   'newComponent.freshTemplate': 'New template',
   'newComponent.existingTemplate': 'Existing template',
   'newComponent.noTemplates': 'The project has no templates yet',
+  'copies.restoredGuess':
+    '{set} counts its copies from the {column} column. If they were in another column, choose it with Copies column… in the set’s ⋯ menu.',
+  'copies.restoredNone':
+    '{set} has no amount column: every card counts as 1 copy. If the copies are in another column, choose it with Copies column… in the set’s ⋯ menu.',
+  'copies.menu': 'Copies column…',
+  'copies.title': 'Copies column of {set}',
+  'copies.label': 'Copies column',
+  'copies.amountMissing': 'amount (1 copy each, not in the sheet)',
+  'copies.missing': '{column} (not in the sheet)',
+  'copies.hint':
+    'The sheet column that says how many copies of each component to make. An empty cell or one that is not a number is 1 copy.',
+  'newComponent.fromSheet':
+    'The template starts with one layer per column, already linked to it: {columns}. Then move and resize them on the canvas.',
+  'newComponent.fromSheetEmpty':
+    'The sheet has no columns to turn into layers: the template starts empty.',
+  'newComponent.kind.text': 'text',
+  'newComponent.kind.longText': 'long text',
+  'newComponent.kind.number': 'number',
+  'newComponent.kind.image': 'image',
+  'newComponent.kind.color': 'color',
   'newComponent.templateName':
     'The template will be called «{name}»: a template with this name already exists',
   'newSet.title': 'New set',
@@ -296,6 +316,11 @@ export const en = {
     'On: the tour is offered again on the start screen and starts the first time you open a project. Off: it is never offered. Help › Take the tour again starts it at any time.',
   'app.tour.on': 'On',
   'app.tour.off': 'Off',
+  'app.classicSidebar': 'Side panel',
+  'app.classicSidebarHint':
+    'The panel on the left with every item of the project (components, templates, styles, variables, documents, notes, tables), as it was before the new layout. Only on wide windows',
+  'app.classicSidebar.off': 'Hidden',
+  'app.classicSidebar.on': 'Shown',
   'usage.title': 'Stella counts how many people use it',
   'usage.message':
     'Once a day, when it starts, Stella sends an anonymous count with its version, your system (Mac, Windows or Linux) and the interface language. Nothing else: no names, no projects, nothing that identifies you. The count goes to GoatCounter, a statistics service without cookies that does not keep your network address. It tells the author how many people use Stella and which languages to translate it into. You can turn it off now, or later in ⚙.',
@@ -2913,6 +2938,8 @@ export const en = {
   'web.desktop.catalogs': 'Updating the game-icons.net and Google Fonts catalogs from the app',
   'web.desktop.data':
     'Starting from a data file you already have, importing a sheet from another file and reading the data file again by itself when it changes',
+  'web.desktop.shared':
+    'Shared image folders, used by several projects without copying the images into each one',
   'web.desktop.ai': 'The stella command and the skill for AI agents (Claude, Codex…)',
   'web.desktop.browser':
     'Independent of the browser: the web version works only in Chrome, Edge and Opera (in Brave after turning on brave://flags/#file-system-access-api), and asks again for permission on the folder each time you open the site',
@@ -4527,6 +4554,33 @@ export const en = {
   'images.badFolder': '"{folder}" is not a valid folder name',
   'images.exists': 'There is already a file {file}: rename one of the two before moving',
   'images.notFound': '{file} is not an image of the project',
+  'shared.badName': '"{name}" is not a valid name for a shared folder',
+  'shared.title': 'Shared folders',
+  'shared.hint':
+    'Image folders used by several projects: their images are not copied into the project, and you edit them in one place. Each computer remembers where each folder is.',
+  'shared.add': 'Add shared folder…',
+  'shared.locate': 'Choose where it is…',
+  'shared.change': 'Change…',
+  'shared.remove': 'Remove from project',
+  'shared.removeTitle': 'Remove the shared folder {name} from this project?',
+  'shared.removeMessage':
+    'The images stay in the folder and in the other projects. In this project, cards that use them will show them as missing.',
+  'shared.notFound': 'Not found on this computer',
+  'shared.embedded': 'Using the copy inside the project',
+  'shared.none': 'This project uses no shared folder.',
+  'shared.webHint':
+    'Shared folders cannot be added in the browser. Safari and Firefox cannot open folders on the computer at all, and Chrome and Edge ask for permission again for each folder at every session, so a folder used by many projects would need permission every time. Connect shared folders in the desktop app; here the project uses the copies that the project ZIP puts in its shared folder.',
+  'shared.missingBanner':
+    'The shared folder {name} is not found on this computer: its images are missing.',
+  'shared.group': 'Shared folder {name}',
+  'shared.copyToProject': 'Copy into the project',
+  'shared.copyHint':
+    'A copy in assets/ that only this project uses: with the same name, the project image wins over the shared one.',
+  'shared.reveal': 'Show in folder',
+  'shared.readOnly':
+    'Images of shared folders are not moved or deleted here, because other projects use them too: do it in Finder or Explorer.',
+  'shared.covered':
+    'Not used: {path}, a project image with the same name, wins. Write @{name}/{stem} to use this one.',
   'images.selected': '{n} images selected',
   'images.selectHint': 'Select an image to see where it is used.',
   'images.noneHere': 'No image matches.',
@@ -6679,6 +6733,8 @@ export const en = {
   'help.read.next': 'Next ›',
   'help.read.online': 'Open online',
   'help.read.loading': 'Loading the guide…',
+  'help.read.smaller': 'Smaller text',
+  'help.read.bigger': 'Larger text',
   'help.read.window': 'Open in a separate window',
   'help.read.windowTip':
     'The guide in its own window: you can maximize it, move it and keep it next to Stella',

@@ -218,6 +218,26 @@ export const fr: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Nouveau modèle',
   'newComponent.existingTemplate': 'Modèle existant',
   'newComponent.noTemplates': 'Le projet n’a pas encore de modèle',
+  'copies.restoredGuess':
+    '{set} compte ses copies dans la colonne {column}. Si elles étaient dans une autre colonne, choisissez-la avec Colonne des copies… dans le menu ⋯ du set.',
+  'copies.restoredNone':
+    '{set} n’a pas de colonne amount : chaque carte vaut 1 copie. Si les copies sont dans une autre colonne, choisissez-la avec Colonne des copies… dans le menu ⋯ du set.',
+  'copies.menu': 'Colonne des copies…',
+  'copies.title': 'Colonne des copies de {set}',
+  'copies.label': 'Colonne des copies',
+  'copies.amountMissing': 'amount (1 copie chacun, absente de la feuille)',
+  'copies.missing': '{column} (absente de la feuille)',
+  'copies.hint':
+    'La colonne de la feuille qui indique combien de copies faire de chaque composant. Une cellule vide ou qui n’est pas un nombre vaut 1 copie.',
+  'newComponent.fromSheet':
+    'Le modèle commence avec un calque par colonne, déjà relié : {columns}. Ensuite, déplacez-les et redimensionnez-les sur le canevas.',
+  'newComponent.fromSheetEmpty':
+    'La feuille n’a pas de colonnes à transformer en calques : le modèle commence vide.',
+  'newComponent.kind.text': 'texte',
+  'newComponent.kind.longText': 'texte long',
+  'newComponent.kind.number': 'nombre',
+  'newComponent.kind.image': 'image',
+  'newComponent.kind.color': 'couleur',
   'newComponent.templateName': 'Le modèle s’appellera «{name}» : il en existe déjà un avec ce nom',
   'newSet.title': 'Nouveau set',
   'newSet.template': 'Modèle',
@@ -311,6 +331,11 @@ export const fr: Record<MessageKey, string> = {
     'Activée : la visite est proposée à nouveau sur l’écran d’accueil et démarre à la première ouverture d’un projet. Désactivée : elle n’est plus proposée. Aide › Refaire la visite guidée la lance à tout moment.',
   'app.tour.on': 'Activée',
   'app.tour.off': 'Désactivée',
+  'app.classicSidebar': 'Panneau latéral',
+  'app.classicSidebarHint':
+    'Le panneau de gauche avec tous les éléments du projet (composants, modèles, styles, variables, documents, notes, tables), comme avant la nouvelle disposition. Seulement avec une fenêtre large',
+  'app.classicSidebar.off': 'Masqué',
+  'app.classicSidebar.on': 'Visible',
   'usage.title': "Stella compte combien de personnes l'utilisent",
   'usage.message':
     "Une fois par jour, au démarrage, Stella envoie un comptage anonyme avec sa version, votre système (Mac, Windows ou Linux) et la langue de l'interface. Rien d'autre : pas de noms, pas de projets, rien qui vous identifie. Le comptage va à GoatCounter, un service de statistiques sans cookies qui ne conserve pas votre adresse réseau. Il indique à l'auteur combien de personnes utilisent Stella et dans quelles langues la traduire. Vous pouvez le désactiver maintenant, ou plus tard dans ⚙.",
@@ -3007,6 +3032,8 @@ export const fr: Record<MessageKey, string> = {
     'Mise à jour des catalogues game-icons.net et Google Fonts depuis l’application',
   'web.desktop.data':
     'Partir d’un fichier de données que vous avez déjà, importer une feuille depuis un autre fichier et relire seul le fichier de données quand il change',
+  'web.desktop.shared':
+    "Dossiers d'images partagés, utilisés par plusieurs projets sans copier les images dans chacun",
   'web.desktop.ai': 'La commande stella et le skill pour les agents IA (Claude, Codex…)',
   'web.desktop.browser':
     'Indépendante du navigateur : la version web ne fonctionne que dans Chrome, Edge et Opera (dans Brave après avoir activé brave://flags/#file-system-access-api), et redemande l’autorisation sur le dossier à chaque ouverture du site',
@@ -4665,6 +4692,33 @@ export const fr: Record<MessageKey, string> = {
   'images.badFolder': " « {folder} »  n'est pas un nom de dossier valide",
   'images.exists': "Il existe déjà un fichier {file} : renommez l'un des deux avant de déplacer",
   'images.notFound': "{file} n'est pas une image du projet",
+  'shared.badName': "« {name} » n'est pas un nom valide pour un dossier partagé",
+  'shared.title': 'Dossiers partagés',
+  'shared.hint':
+    "Dossiers d'images utilisés par plusieurs projets : les images ne sont pas copiées dans le projet et se modifient à un seul endroit. Chaque ordinateur retient où se trouve chaque dossier.",
+  'shared.add': 'Ajouter un dossier partagé…',
+  'shared.locate': 'Choisir où il se trouve…',
+  'shared.change': 'Changer…',
+  'shared.remove': 'Retirer du projet',
+  'shared.removeTitle': 'Retirer le dossier partagé {name} de ce projet ?',
+  'shared.removeMessage':
+    'Les images restent dans le dossier et dans les autres projets. Dans ce projet, les cartes qui les utilisent les montreront comme manquantes.',
+  'shared.notFound': 'Introuvable sur cet ordinateur',
+  'shared.embedded': 'La copie dans le projet est utilisée',
+  'shared.none': "Ce projet n'utilise aucun dossier partagé.",
+  'shared.webHint':
+    "On ne peut pas ajouter de dossiers partagés dans le navigateur. Safari et Firefox n'ouvrent pas les dossiers de l'ordinateur, et Chrome et Edge redemandent l'autorisation pour chaque dossier à chaque session : un dossier utilisé par beaucoup de projets demanderait l'autorisation à chaque fois. Reliez les dossiers partagés dans l'application pour ordinateur ; ici le projet utilise les copies que le ZIP du projet met dans son dossier shared.",
+  'shared.missingBanner':
+    'Le dossier partagé {name} est introuvable sur cet ordinateur : ses images manquent.',
+  'shared.group': 'Dossier partagé {name}',
+  'shared.copyToProject': 'Copier dans le projet',
+  'shared.copyHint':
+    "Une copie dans assets/ que seul ce projet utilise : à nom égal, l'image du projet l'emporte sur celle partagée.",
+  'shared.reveal': 'Afficher dans le dossier',
+  'shared.readOnly':
+    "Les images des dossiers partagés ne se déplacent ni ne se suppriment ici, car d'autres projets les utilisent aussi : faites-le dans le Finder ou l'Explorateur.",
+  'shared.covered':
+    'Non utilisée : {path}, une image du projet du même nom, l’emporte. Écrivez @{name}/{stem} pour utiliser celle-ci.',
   'images.selected': '{n} images sélectionnées',
   'images.selectHint': 'Sélectionnez une image pour voir où elle est utilisée.',
   'images.noneHere': 'Aucune image ne correspond.',
@@ -6852,6 +6906,8 @@ export const fr: Record<MessageKey, string> = {
   'help.read.next': 'Suivante ›',
   'help.read.online': 'Ouvrir en ligne',
   'help.read.loading': 'Chargement du guide…',
+  'help.read.smaller': 'Texte plus petit',
+  'help.read.bigger': 'Texte plus grand',
   'help.read.window': 'Ouvrir dans une fenêtre séparée',
   'help.read.windowTip':
     'Le guide dans sa propre fenêtre : on peut l’agrandir, la déplacer et la garder à côté de Stella',

@@ -6,6 +6,7 @@ import { walkLayers } from './normalize'
 import { listOptions, type Layer, type Template } from './template'
 import { imageVariable, type Variables } from './variables'
 import { IMAGES_FOLDER } from '../library'
+import { isSharedPath } from './sharedFolders'
 import { MessageError, msg } from '../messages'
 
 // Dove è usata ogni immagine di assets/: nei template (valore fisso dei livelli), nelle carte dei
@@ -197,6 +198,8 @@ export function groupByTemplate(
   const out: { path: string; folder: string }[] = []
   for (const [path, u] of usages) {
     if (u.documents.length || u.variables.length || u.styles.length || u.cover) continue
+    // le immagini delle cartelle condivise non si spostano: le usano anche altri progetti
+    if (isSharedPath(path)) continue
     const owners = new Set(u.templates)
     for (const s of u.sets) {
       const set = sets.find((x) => x.name === s)

@@ -34,6 +34,8 @@ Il comando `stella` permette a un agente IA (Claude Code, Codex, Cursor…) o a 
 
 `info`, `check`, `template`, `stats`, `notes`, `playtests`, `docs` e `sync` accettano `--json`. `stella --help` elenca i comandi.
 
+Le cartelle di immagini condivise del progetto (`sharedFolders` di `stella.json`) si trovano dove dicono le impostazioni dell'app su quel computer; `--shared Nome=<cartella>`, ripetibile, le sostituisce per un comando (per esempio su un computer senza l'app). `info` le elenca, `check` dice quando un'immagine manca perché la sua cartella non c'è.
+
 ## Come si lancia
 
 - App installata: `"<percorso del programma>" --cli <comando>`. Su Mac il programma è dentro il pacchetto, per esempio `"/Applications/Stella.app/Contents/MacOS/Stella" --cli info ~/Documents/Stella/Prova`.

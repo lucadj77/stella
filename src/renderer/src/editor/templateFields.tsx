@@ -27,13 +27,19 @@ export interface TemplateFields {
   valid: boolean
   /** Il template da creare con quel nome */
   value(name: string): NewTemplate
+  /** Tipo di componente scelto */
+  kind: ComponentKind
 }
 
 /**
  * Stato e campi di un template nuovo, usati dalla finestra «Nuovo template» e da «Nuovo
  * componente». `classic`: si parte dalla prima disposizione del tipo invece che da vuoto
  */
-export function useTemplateFields(classic = false): TemplateFields {
+export function useTemplateFields(
+  classic = false,
+  /** Niente scelta della disposizione: i livelli vengono da altro (le colonne di un foglio) */
+  noStarter = false
+): TemplateFields {
   const { t, lang } = useI18n()
   const unit = useLengthUnit()
   const [kind, setKind] = useState<ComponentKind>('card')
@@ -83,7 +89,7 @@ export function useTemplateFields(classic = false): TemplateFields {
           height: h,
           kind,
           ...(shape ? { shape } : {}),
-          ...(starter ? { starter } : {})
+          ...(starter && !noStarter ? { starter } : {})
         }
   const node = (
     <>
@@ -190,7 +196,7 @@ export function useTemplateFields(classic = false): TemplateFields {
           {UNIT_LABEL[unit]}
         </label>
       </div>
-      {starters.length > 0 && (
+      {starters.length > 0 && !noStarter && (
         <div
           className="kind-choice starter-choice"
           role="radiogroup"
@@ -216,5 +222,5 @@ export function useTemplateFields(classic = false): TemplateFields {
       )}
     </>
   )
-  return { node, valid: w >= 5 && h >= 5, value }
+  return { node, valid: w >= 5 && h >= 5, value, kind }
 }

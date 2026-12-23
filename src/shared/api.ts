@@ -549,11 +549,34 @@ export interface Api {
    * l'utente annulla
    */
   addImages(to?: string): Promise<AssetsUpdate | null>
-  /** Copia in assets/<to> immagini trascinate nella finestra; `paths` sono i loro percorsi in assets/ */
+  /**
+   * Copia in assets/<to> immagini trascinate nella finestra; `paths` sono i loro percorsi in assets/.
+   * `from`: dove sono sul computer, se si sa; un file che sta già in una cartella condivisa del
+   * progetto non si copia (3.4)
+   */
   dropImages(
     files: { name: string; data: Uint8Array }[],
+    to?: string,
+    from?: (string | null)[]
+  ): Promise<{ update: AssetsUpdate; paths: string[] }>
+  /** Cartelle condivise su questo computer: nome → percorso (3.4); solo nell'app per computer */
+  sharedFolders?(): Promise<Record<string, string>>
+  /**
+   * Sceglie una cartella del computer da usare come cartella condivisa; `name` è il nome proposto
+   * (quello già dato a quella cartella, o il suo nome sul disco). null se l'utente annulla
+   */
+  chooseSharedFolder?(): Promise<{ path: string; name: string } | null>
+  /** Collega (path) o scollega (null) una cartella condivisa su questo computer */
+  setSharedFolder?(name: string, path: string | null): Promise<Record<string, string>>
+  /** Le cartelle condivise del progetto aperto, anche se non ancora salvate: rifà l'elenco degli asset */
+  setProjectSharedFolders(names: string[]): Promise<AssetsUpdate>
+  /** Copia nel progetto (assets/<to>) file delle cartelle condivise; restituisce i percorsi nuovi */
+  copySharedToProject(
+    paths: string[],
     to?: string
   ): Promise<{ update: AssetsUpdate; paths: string[] }>
+  /** Mostra un'immagine del progetto o di una cartella condivisa nel Finder / in Esplora file */
+  revealAsset?(path: string): Promise<void>
   /** I byte di file sotto assets/, per i pacchetti di template e set */
   readAssetFiles(paths: string[]): Promise<{ path: string; data: Uint8Array }[]>
   /**

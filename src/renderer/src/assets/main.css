@@ -5621,15 +5621,48 @@ select.from-template {
 .guide-reader-text {
   overflow-y: auto;
   padding-right: 8px;
+  /* la grandezza scelta con A− e A+ (--guide-size); tutto il resto la segue in em */
+  font-size: var(--guide-size, 15px);
 }
 
-.guide-reader-text h2,
-.guide-reader-text h3 {
+.guide-reader-text h2 {
+  font-size: 1.5em;
   margin: 2px 0 10px;
 }
 
-.guide-reader-text p {
-  font-size: 14px;
+.guide-reader-text h3 {
+  font-size: 1.25em;
+  margin: 2px 0 10px;
+}
+
+/* .guide-reader davanti: vince sulle misure fisse dei risultati della ricerca (.guide-hit-…) */
+.guide-reader .guide-reader-text p,
+.guide-reader .guide-reader-text .guide-reader-sections,
+.guide-reader .guide-reader-text .guide-reader-steps button {
+  font-size: 1em;
+}
+
+.guide-reader .guide-reader-text .guide-hit-chapter,
+.guide-reader .guide-reader-text .guide-hit-figure figcaption {
+  font-size: 0.85em;
+}
+
+.guide-reader-text .guide-code {
+  font-size: 0.87em;
+}
+
+.guide-reader-text .guide-table {
+  font-size: 0.93em;
+}
+
+.guide-reader-zoom {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.guide-reader-zoom button {
+  min-width: 40px;
+  font-weight: 700;
 }
 
 .guide-reader-text .guide-hit-figure img {
@@ -10378,6 +10411,56 @@ button.wide {
 
 .images-folders-tool p {
   margin: 0;
+}
+
+/* Cartelle condivise (3.4), sotto gli strumenti delle cartelle nella scheda Immagini */
+.shared-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.shared-folders h4,
+.shared-folders p {
+  margin: 0;
+}
+
+.shared-folders ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shared-folders li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shared-folders li.missing strong {
+  color: var(--danger, #b3261e);
+}
+
+.shared-folders .shared-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shared-folders .shared-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.banner.shared-missing button {
+  margin-left: 8px;
 }
 
 /* Gestisci il progetto */

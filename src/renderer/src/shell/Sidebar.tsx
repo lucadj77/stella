@@ -1,5 +1,5 @@
-import { useContext, type Dispatch, type ReactNode, type SetStateAction } from 'react'
-import { isImageAsset } from '../../../shared/model/assets'
+import { copiesColumn } from '../../../shared/model/copies'
+import { type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import type { LoadedProject } from '../../../shared/project'
 import { variantsOf } from '../../../shared/model/inherit'
 import type { GroupKind, OrderKind } from '../../../shared/model/order'
@@ -12,7 +12,6 @@ import {
   CollapseAllIcon,
   DocumentsIcon,
   ExpandIcon,
-  ImageIcon,
   NotesIcon,
   PanelIcon,
   PlaytestIcon,
@@ -33,10 +32,7 @@ import { VariableSwatch } from '../components/VariableDialog'
 import { KindIcon } from '../export/exportIcons'
 import type { Place } from '../history'
 import { useI18n } from '../i18n/context'
-import { usedTemplateNames } from './usedTemplates'
-import { useOpenArea } from './openAreas'
 import { openManage } from '../manage/manageTypes'
-import { VisibleSections } from './areas'
 
 type DragReorder = ReturnType<typeof useDragReorder>
 type VariableTab = 'image' | 'text' | 'color' | 'value' | 'all'
@@ -171,14 +167,6 @@ export default function Sidebar({
   templateMenu
 }: SidebarProps): React.JSX.Element {
   const { t } = useI18n()
-  const visible = useContext(VisibleSections)
-  /** I template che non usa nessuno: né un componente, né una singola carta, né un derivato */
-  const usedTemplates = usedTemplateNames(project)
-  // l'elenco di tutti i template, come prima dei componenti, si apre e si chiude a richiesta
-  const [full, setAllTemplates] = useOpenArea('sidebarTemplates')
-  const otherTemplates = full
-    ? templateList
-    : templateList.filter((tpl) => !usedTemplates.has(tpl.name))
   return sidebarCompact ? (
     <nav className="sidebar compact" data-side={sidebarSide}>
       <button
@@ -257,7 +245,7 @@ export default function Sidebar({
         id="sets"
         onManage={() => openManage('sets')}
         icon={<SetsIcon />}
-        title={t('sidebar.components')}
+        title={t('sidebar.sets')}
         open={sectionOpen('sets')}
         onToggle={(open) => toggleSection('sets', open)}
         actions={
@@ -296,7 +284,7 @@ export default function Sidebar({
                     <span className="dirty-dot" title={t('app.unsaved')} />
                   )}
                 </span>
-                <span className="muted">{s.data ? countCards(s.data) : '–'}</span>
+                <span className="muted">{s.data ? countCards(s.data, copiesColumn(s)) : '–'}</span>
               </button>
               <button
                 className="icon-btn item-dup"
@@ -308,22 +296,13 @@ export default function Sidebar({
             </li>
           ))}
         </ul>
-        <button
-          className="link-button sidebar-all"
-          aria-expanded={full}
-          title={t('sidebar.allTemplatesHint')}
-          onClick={() => setAllTemplates(!full)}
-        >
-          {full ? t('sidebar.unusedOnly') : t('sidebar.allTemplates', { n: templateList.length })}
-        </button>
       </SidebarSection>
       <SidebarSection
         id="templates"
         onManage={() => openManage('templates')}
         icon={<TemplateIcon />}
-        title={t(full ? 'sidebar.templates' : 'sidebar.otherTemplates')}
-        hint={full ? undefined : t('sidebar.otherTemplatesHint')}
-        hidden={!otherTemplates.length}
+        title={t('sidebar.templates')}
+        hidden={!templateList.length}
         open={sectionOpen('templates')}
         onToggle={(open) => toggleSection('templates', open)}
         actions={
@@ -344,8 +323,6 @@ export default function Sidebar({
       >
         <ul>
           {templateList.map((tpl, i) => {
-            // chiuso l'elenco completo, i template usati da un set si aprono dal loro componente
-            if (!otherTemplates.includes(tpl)) return null
             const variants = variantsOf(project.templates, tpl.name)
             const onVariant =
               selected.kind === 'template' && variants.some((v) => v.name === selected.name)
@@ -402,24 +379,6 @@ export default function Sidebar({
           })}
         </ul>
       </SidebarSection>
-      {visible?.includes('styles') && (
-        <>
-          <h3 className="sidebar-shared" title={t('sidebar.sharedHint')}>
-            {t('sidebar.shared')}
-          </h3>
-          <button
-            className="sidebar-images"
-            title={t('sidebar.imagesHint')}
-            onClick={() => openManage('images')}
-          >
-            <span className="section-icon">
-              <ImageIcon />
-            </span>
-            <span>{t('sidebar.images')}</span>
-            <span className="muted">{project.assets.filter(isImageAsset).length}</span>
-          </button>
-        </>
-      )}
       <SidebarSection
         id="styles"
         onManage={() => openManage('styles')}
@@ -475,7 +434,7 @@ export default function Sidebar({
         id="variables"
         onManage={() => openManage('variables')}
         icon={<VariablesIcon />}
-        title={t('sidebar.variables')}
+        title={t('manage.tab.variables')}
         count={allVariables.length}
         open={sectionOpen('variables')}
         onToggle={(open) => toggleSection('variables', open)}

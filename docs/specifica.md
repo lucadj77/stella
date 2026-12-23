@@ -87,22 +87,22 @@ Le parentesi quadre delimitano il testo, le graffe subito dopo dicono come forma
 
 **Carattere**
 
-| Attributo                               | Esempio                                       | Effetto                                                                         |
-| --------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| `.name`                                 | `[pino]{.keyword}`                            | applica uno stile                                                               |
-| `color=`                                | `[Attenzione]{color=red}` · `{color=#A33A2A}` | colore del testo, da palette o esadecimale                                      |
-| `highlight=`                            | `[raro]{highlight=yellow}`                    | colore di evidenziazione dietro il testo                                        |
-| `size=`                                 | `{size=14}` · `{size=+2}` · `{size=80%}`      | dimensione in pt, relativa o in percentuale                                     |
-| `font=`                                 | `{font=Cinzel}` · `{font=Open_Sans}`          | famiglia; `_` al posto degli spazi                                              |
-| `weight=`                               | `{weight=800}`                                | peso del carattere                                                              |
-| `stroke=`                               | `{stroke=white/0.3}` · `{stroke=white/8%}`    | contorno delle lettere: colore/spessore in mm o in % della dimensione del testo |
-| `spacing=`                              | `{spacing=50}`                                | spaziatura caratteri in ‰, vale anche per le immagini nel testo                 |
-| `features=` | `[1904]{features=lnum}` | caratteristiche OpenType separate da virgole; sostituiscono quelle del livello per quella parte |
-| `raise=`                                | `{raise=1}`                                   | spostamento dalla linea di base in pt                                           |
-| `upper`, `lower`, `smallcaps`           | `[Fase]{smallcaps}`                           | trasformazione                                                                  |
-| `nowrap`                                | `[4 monete]{nowrap}`                          | la porzione non va a capo                                                       |
-| `bold`, `italic`, `underline`, `strike` | `{.flavor italic}`                            | come i segni Markdown, utili negli stili                                        |
-| `left`, `center`, `right`, `justify`    | `{.flavor center}`                            | allineamento, solo per un paragrafo o in uno stile                              |
+| Attributo                               | Esempio                                       | Effetto                                                                                         |
+| --------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `.name`                                 | `[pino]{.keyword}`                            | applica uno stile                                                                               |
+| `color=`                                | `[Attenzione]{color=red}` · `{color=#A33A2A}` | colore del testo, da palette o esadecimale                                                      |
+| `highlight=`                            | `[raro]{highlight=yellow}`                    | colore di evidenziazione dietro il testo                                                        |
+| `size=`                                 | `{size=14}` · `{size=+2}` · `{size=80%}`      | dimensione in pt, relativa o in percentuale                                                     |
+| `font=`                                 | `{font=Cinzel}` · `{font=Open_Sans}`          | famiglia; `_` al posto degli spazi                                                              |
+| `weight=`                               | `{weight=800}`                                | peso del carattere                                                                              |
+| `stroke=`                               | `{stroke=white/0.3}` · `{stroke=white/8%}`    | contorno delle lettere: colore/spessore in mm o in % della dimensione del testo                 |
+| `spacing=`                              | `{spacing=50}`                                | spaziatura caratteri in ‰, vale anche per le immagini nel testo                                 |
+| `features=`                             | `[1904]{features=lnum}`                       | caratteristiche OpenType separate da virgole; sostituiscono quelle del livello per quella parte |
+| `raise=`                                | `{raise=1}`                                   | spostamento dalla linea di base in pt                                                           |
+| `upper`, `lower`, `smallcaps`           | `[Fase]{smallcaps}`                           | trasformazione                                                                                  |
+| `nowrap`                                | `[4 monete]{nowrap}`                          | la porzione non va a capo                                                                       |
+| `bold`, `italic`, `underline`, `strike` | `{.flavor italic}`                            | come i segni Markdown, utili negli stili                                                        |
+| `left`, `center`, `right`, `justify`    | `{.flavor center}`                            | allineamento, solo per un paragrafo o in uno stile                                              |
 
 **Riquadro attorno al testo**
 
@@ -130,14 +130,14 @@ Le forme `circle`, `square`, `rounded`, `hexagon` e `diamond` sono sempre dispon
 
 #### Variabili e campi
 
-| Scrivi                        | Ottieni                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `{spada}`                     | variabile del progetto (icona, testo formattato, colore, valore)                 |
-| `{forza}`                     | valore di un campo della carta, anche calcolato                                  |
-| `{spada*3}` · `{spada*forza}` | icona ripetuta tre volte o tante volte quanto vale il campo                      |
-| `{img}` · `{img*3}`           | l'immagine che il livello immagine `img` mostra su quella carta, una o tre volte |
+| Scrivi                                   | Ottieni                                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `{spada}`                                | variabile del progetto (icona, testo formattato, colore, valore)                                                  |
+| `{forza}`                                | valore di un campo della carta, anche calcolato                                                                   |
+| `{spada*3}` · `{spada*forza}`            | icona ripetuta tre volte o tante volte quanto vale il campo                                                       |
+| `{img}` · `{img*3}`                      | l'immagine che il livello immagine `img` mostra su quella carta, una o tre volte                                  |
 | `{pesca:2}` · `{scambia:dai=3:ricevi=1}` | variabile di testo con parametri: `{quante}`, `{dai}`, `{ricevi}` (o `{1}`, `{2}`) nel suo testo prendono 2, 3, 1 |
-| `\{`, `\*`, `\[`              | carattere letterale                                                              |
+| `\{`, `\*`, `\[`                         | carattere letterale                                                                                               |
 
 Se una variabile e un campo hanno lo stesso nome vince il campo, e l'app lo segnala. Il nome di un livello immagine (o della colonna da cui prende il valore) richiama l'immagine che quel livello mostra sulla carta, non il nome del file: con `img` = `spada`, `Ottieni {img}` disegna la spada. Nelle ripetizioni anche un campo di testo dà il nome dell'immagine: con `risorsa` = `legno` o `{legno}`, `{risorsa*2}` vale `{legno*2}`.
 
@@ -249,6 +249,20 @@ Il pulsante **Gestisci il progetto** in cima alla barra laterale (anche nella ba
 
 - Usi calcolati (`model/computedUsage.ts`), aggiunti a quelli di `findUsages`: per ogni riga di ogni set si lega la carta (`bindRow`) e si cercano nei valori dei livelli visibili `{nome}`, il nome da solo e, nelle formule, `"nome"`; un nome uguale a un campo del template o a una colonna non conta. `heading1`, `heading2` e `note` sono usati dai paragrafi `#`, `##` e `>` nei testi dei livelli, nelle celle delle colonne di testo, nelle variabili di testo e nelle note; `heading1`…`heading6` definiti nel progetto anche dai titoli dei documenti.
 - Ogni nome di un altro elemento è un collegamento alla sua scheda, con quell'elemento selezionato.
+
+### 3.4 Cartelle condivise
+
+Una cartella condivisa è una cartella del computer con immagini usate da più progetti, che non si copiano nei progetti (`main/project/sharedFolders.ts`, `shared/model/sharedFolders.ts`).
+
+- Il progetto le conosce per nome: `sharedFolders` di `stella.json` (`["Base"]`). Dove stanno lo dicono le impostazioni dell'app di ogni computer, `shared-folders.json` nei dati dell'app (`{ "folders": { "Base": "/percorso" } }`): lo stesso progetto funziona sul Mac e su Windows con percorsi diversi.
+- Se il computer non conosce la cartella, o il percorso non c'è più, vale la copia dentro il progetto, `shared/<nome>/`, se esiste. Altrimenti la cartella manca: un avviso in cima al progetto per ogni cartella mancante, con **Scegli dov'è…** (solo nell'app per computer) e **Togli dal progetto**.
+- I file di una cartella condivisa entrano nell'elenco degli asset come `@<nome>/<percorso>` (`@Base/armi/spada.png`); `sources.json` alla radice della cartella dà le licenze, con gli stessi percorsi. Nella ricerca dei nomi (3.1) un file del progetto vince su uno condiviso con lo stesso nome; `@Base/spada` cerca solo in Base (anche nelle sottocartelle); lo stesso nome in due cartelle condivise è ambiguo.
+- La scheda **Immagini** (3.2) mostra le immagini condivise in gruppi **Cartella condivisa Base**. Non si eliminano, non si spostano e **Crea cartelle per template…** le salta, perché le usano anche altri progetti: **Copia nel progetto** ne fa una copia in `assets/<cartella delle immagini nuove>` (che poi vince per nome) e **Mostra nella cartella** apre il Finder o Esplora file. Il dettaglio di un'immagine condivisa coperta da una del progetto lo dice e propone `@Base/nome`. In fondo, **Cartelle condivise** elenca quelle del progetto con il percorso su questo computer, **Cambia…** / **Scegli dov'è…**, **Togli dal progetto** (modifica da salvare) e **Aggiungi cartella condivisa…**, che sceglie una cartella del computer: se il computer la conosce già si usa il suo nome, altrimenti il nome della cartella (reso valido, con un numero se è già preso).
+- **Cartella delle immagini nuove** (3.2) può essere `@Base` o `@Base/eroi`: le immagini aggiunte vanno nella cartella condivisa. Un'immagine trascinata dal computer che sta già in una cartella condivisa del progetto non si copia: si usa da lì (`droppedPath`, solo nell'app per computer); lo stesso per **Aggiungi immagini…**.
+- Tornando alla finestra di Stella le cartelle condivise si rileggono: un file cambiato, aggiunto o tolto in un altro programma si vede subito (le immagini condivise hanno nell'indirizzo interno un numero di versione che cambia).
+- Quando il progetto esce dal computer porta con sé le immagini condivise che usa (template, carte, documenti, variabili, stili, copertina; `model/imageUsage.ts` sul progetto salvato), in `shared/<nome>/`, con le loro voci di `sources.json`: lo **ZIP del progetto**, il progetto mandato agli ospiti del **tavolo in rete** e i **backup** (nella cartella comune dei file, come `assets/`; il ripristino le rimette in `shared/<nome>/`, che vale solo dove la cartella condivisa non c'è). I **pacchetti** di template e set (8.4) contengono le immagini condivise usate con il loro percorso `@Base/...`; importandoli, un file di una cartella che il computer ha non si scrive mai (resta quello della cartella), altrimenti va in `shared/<nome>/` del progetto.
+- **App web**: per ora solo le copie dentro il progetto (`shared/<nome>/`); la scheda Immagini lo dice e non offre di aggiungere cartelle.
+- **Comando stella**: legge le stesse impostazioni dell'app; `--shared Nome=<cartella>`, ripetibile, le sostituisce per quel comando. `info` elenca le cartelle condivise, `check` dice quando un'immagine manca perché la sua cartella non c'è.
 
 ## 4. Forma
 

@@ -1,4 +1,6 @@
 import JSZip from 'jszip'
+import { SHARED_DIR } from '../../shared/model/sharedFolders'
+import { usedSharedFiles } from './sharedCopies'
 import { createHash } from 'crypto'
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'fs/promises'
 import { basename, dirname, extname, join, relative, resolve, sep } from 'path'
@@ -206,22 +208,36 @@ export async function createBackup(
   await mkdir(join(dir, STORE), { recursive: true })
   if (!(await exists(join(dir, OWNER))))
     await writeFile(join(dir, OWNER), JSON.stringify({ folder: root }) + '\n')
+  /** Un file nella cartella comune, una volta sola per contenuto */
+  const store = async (f: string, source: string, data: Buffer): Promise<void> => {
+    const blob = createHash('sha256').update(data).digest('hex') + extname(f).toLowerCase()
+    const target = join(dir, STORE, blob)
+    if (!(await exists(target))) {
+      await copyFile(source, target + '.tmp')
+      await rename(target + '.tmp', target)
+    }
+    manifest.assets[f] = blob
+  }
   for (const f of files) {
     const data = await readFile(join(root, f))
-    if (f.startsWith('assets/')) {
-      const blob = createHash('sha256').update(data).digest('hex') + extname(f).toLowerCase()
-      const target = join(dir, STORE, blob)
-      if (!(await exists(target))) {
-        await copyFile(join(root, f), target + '.tmp')
-        await rename(target + '.tmp', target)
-      }
-      manifest.assets[f] = blob
+    // anche le copie delle cartelle condivise (shared/) sono immagini: nella cartella comune
+    if (f.startsWith('assets/') || f.startsWith(`${SHARED_DIR}/`)) {
+      await store(f, join(root, f), data)
       continue
     }
     const lower = f.toLowerCase()
     zip.file(f, data, {
       compression: STORED.some((e) => lower.endsWith(e)) ? 'STORE' : 'DEFLATE'
     })
+  }
+  // le immagini delle cartelle condivise usate: tornano, con il ripristino, come copie dentro il
+  // progetto (shared/<nome>/), che valgono solo dove la cartella condivisa non c'è (3.4)
+  try {
+    for (const c of await usedSharedFiles(root))
+      if (!manifest.assets[c.inProject]) await store(c.inProject, c.file, await readFile(c.file))
+  } catch (e) {
+    // un progetto che non si legge si salva lo stesso, senza le immagini condivise
+    console.error(e)
   }
   zip.file(MANIFEST, JSON.stringify(manifest, null, 1))
   const clean = cleanBackupLabel(label)

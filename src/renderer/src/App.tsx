@@ -1,4 +1,7 @@
+import { AMOUNT, copiesColumn, guessCopiesColumn } from '../../shared/model/copies'
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
+import { onSharedFoldersChange, setSharedFoldersState } from './components/sharedFolders'
+import SharedMissingBanner from './components/SharedMissingBanner'
 import AiToolsDialog from './components/AiToolsDialog'
 import Menu, { type MenuEntry, type MenuItem } from './components/Menu'
 import { useContextMenu } from './components/useContextMenu'
@@ -153,7 +156,13 @@ import { EditVariableContext, SaveVariableContext } from './components/writing'
 import { askChoice, askConfirm, confirmKey, showNotice } from './components/confirm'
 import ErrorBoundary from './components/ErrorBoundary'
 import FirstSteps from './components/FirstSteps'
-import { ChangeSheetDialog, DuplicateDialog, NewComponentDialog } from './components/setDialogs'
+import { columnLayers } from '../../shared/model/columnTemplate'
+import {
+  ChangeSheetDialog,
+  CopiesDialog,
+  DuplicateDialog,
+  NewComponentDialog
+} from './components/setDialogs'
 import { changeSheet, sheetChoices } from '../../shared/model/changeSheet'
 import DataCheckDialog from './components/DataCheckDialog'
 import ImportSheetDialog from './components/ImportSheetDialog'
@@ -252,12 +261,13 @@ import { setLengthUnit, useLengthUnit } from './units'
 import type { HistoryEntry, Place } from './history'
 import { samePlace } from './navigation/navigation'
 import { useNavigation } from './navigation/useNavigation'
-import Sidebar from './shell/Sidebar'
+import Sidebar, { type SidebarProps } from './shell/Sidebar'
 import TopBar from './shell/TopBar'
 import { ComponentHeader } from './shell/ComponentHeader'
 import { installLongPress } from './shell/longPress'
 import { useWidthClass } from './shell/useWidthClass'
 import { VisibleSections } from './shell/areas'
+import Resizer from './components/Resizer'
 import {
   ComponentsHome,
   DocumentsHome,
@@ -733,6 +743,8 @@ function App(): React.JSX.Element {
   /** Set di cui si sta cambiando il nome */
   const [renamingSet, setRenamingSet] = useState<number | null>(null)
   const [changingSheet, setChangingSheet] = useState<number | null>(null)
+  /** Il set di cui si sceglie la colonna delle copie */
+  const [choosingCopies, setChoosingCopies] = useState<number | null>(null)
   /** Template di cui si sta cambiando il nome */
   const [renamingTemplate, setRenamingTemplate] = useState<string | null>(null)
   // nome nuovo per un tavolo di gioco o un playtest (dal menu della barra laterale)
@@ -816,8 +828,20 @@ function App(): React.JSX.Element {
     setError(msg('data.readOnly'))
     return true
   }
-  const [sidebarWidth] = usePanelWidth('sidebar.v2', 260)
+  const [sidebarWidth, setSidebarWidth] = usePanelWidth('sidebar.v2', 260)
   const [sidebarSide, toggleSidebarSide] = usePanelSide('sidebar', 'left')
+  /**
+   * Pannello laterale classico (Impostazioni): la barra con tutte le voci del progetto com'era
+   * prima del riordino, accanto all'interfaccia di adesso. Spento di serie; solo in larghezza ampia
+   */
+  const [classicSidebar, setClassicSidebar] = usePanelCompact('classicSidebar')
+  const showClassic = !!project && classicSidebar && widthNow === 'wide'
+  // ridotto a icone si ricorda a parte per l'editor del template, dove serve spazio per la tela
+  const [mainCompact, setMainCompact] = usePanelCompact('sidebar')
+  const [editorCompact, setEditorCompact] = usePanelCompact('sidebar.editor', true)
+  const inEditor = selected.kind === 'template'
+  const sidebarCompact = inEditor ? editorCompact : mainCompact
+  const setSidebarCompact = inEditor ? setEditorCompact : setMainCompact
   const [closedSections, setSectionClosed] = useClosedSections('sidebar')
   /** "Un gruppo alla volta": aprendo una sezione della barra laterale le altre si chiudono */
   const [oneSection, setOneSection] = usePanelCompact('sidebarOneSection')
@@ -1392,7 +1416,7 @@ function App(): React.JSX.Element {
     index: number,
     view: Pick<
       SetDefinition,
-      'hiddenColumns' | 'showComputed' | 'pinnedProperties' | 'colors' | 'generations'
+      'hiddenColumns' | 'showComputed' | 'pinnedProperties' | 'colors' | 'generations' | 'copies'
     >
   ): void => {
     if (!project) return
@@ -1403,6 +1427,7 @@ function App(): React.JSX.Element {
       if (!next.pinnedProperties?.length) delete next.pinnedProperties
       if (!next.colors) delete next.colors
       if (!next.generations?.length) delete next.generations
+      if (!next.copies || next.copies === AMOUNT) delete next.copies
       return next
     }
     setProject({
@@ -1438,7 +1463,7 @@ function App(): React.JSX.Element {
     const data = generated
       ? generated.sheet
       : regen
-        ? regenerateSheet(set.data!, generator!, seed ?? 0)
+        ? regenerateSheet(set.data!, generator!, seed ?? 0, copiesColumn(set))
         : set.data
     const nextGen =
       generator && seed !== undefined && isRandomSpec(generator.spec)
@@ -2366,6 +2391,26 @@ function App(): React.JSX.Element {
     return () => onImagesFolderChange(null)
   }, [setProject])
 
+  // le cartelle di immagini condivise (3.4): si leggono dal progetto e si scrivono nel progetto
+  const sharedNames = project?.file.sharedFolders
+  const sharedMissing = project?.sharedMissing
+  useEffect(
+    () => setSharedFoldersState(sharedNames ?? [], sharedMissing ?? []),
+    [sharedNames, sharedMissing]
+  )
+  useEffect(() => {
+    onSharedFoldersChange((names) => {
+      setProject((p) => {
+        if (!p) return p
+        const file: ProjectFile = { ...p.file, sharedFolders: names }
+        if (!names.length) delete file.sharedFolders
+        return { ...p, file }
+      })
+      setFileDirty(true)
+    })
+    return () => onSharedFoldersChange(null)
+  }, [setProject])
+
   // un pacchetto .zip lasciato cadere in un punto qualsiasi della finestra si apre come con
   // Importa pacchetto…: le zone che accettano immagini lasciano passare gli .zip
   useEffect(() => {
@@ -2898,10 +2943,12 @@ function App(): React.JSX.Element {
     name: string,
     template: string,
     sheetName: string | null,
-    fresh?: Template
+    fresh?: Template,
+    copies?: string
   ): void => {
     if (!project || (!sheetName && dataLocked())) return
-    if (project.file.dataFile.toLowerCase().endsWith('.csv')) {
+    // un CSV ha un foglio solo: si può collegare quello, non crearne un altro
+    if (!sheetName && project.file.dataFile.toLowerCase().endsWith('.csv')) {
       setError({ key: 'save.csvOneSheet' })
       setCreatingSet(false)
       return
@@ -2914,7 +2961,12 @@ function App(): React.JSX.Element {
         project.unusedData?.find((x) => x.name === sheetName) ??
         newSheet(sheetName, tpl))
       : dieSheet(newSheet(name, tpl), tpl)
-    const def = { name, template, ...(data.name !== name ? { sheet: data.name } : {}) }
+    const def = {
+      name,
+      template,
+      ...(data.name !== name ? { sheet: data.name } : {}),
+      ...(copies ? { copies } : {})
+    }
     setHistory((h) => ({
       past: [...h.past, { sets: project.sets, file: project.file }],
       future: [],
@@ -2972,7 +3024,7 @@ function App(): React.JSX.Element {
     const data: Sheet = src.data
       ? { ...src.data, name, rows: src.data.rows.map((r) => [...r]) }
       : { name, headers: ['amount'], rows: [] }
-    const def = { name, template: src.template }
+    const def = { name, template: src.template, ...(src.copies ? { copies: src.copies } : {}) }
     setHistory((h) => ({
       past: [...h.past, { sets: project.sets, file: project.file }],
       future: [],
@@ -3366,7 +3418,10 @@ function App(): React.JSX.Element {
         }
         const name = free(c.sheet.name, setNames())
         const data: Sheet = { ...c.sheet, name }
-        const def = { name, template }
+        // il cestino non ricorda la colonna delle copie del set: senza amount la si ripropone
+        // come in Nuovo componente, e lo si dice; senza una colonna adatta si avvisa
+        const guessed = data.headers.includes(AMOUNT) ? null : guessCopiesColumn(data.headers)
+        const def = { name, template, ...(guessed ? { copies: guessed } : {}) }
         setHistory((h) => ({
           past: [...h.past, { sets: project.sets, file: project.file }],
           future: [],
@@ -3381,6 +3436,13 @@ function App(): React.JSX.Element {
         setFileDirty(true)
         setRestored((r) => [...r, { file: item.file, kind: 'set', name }])
         setSelected({ kind: 'set', index: project.sets.length })
+        if (!data.headers.includes(AMOUNT) && data.rows.length)
+          void showNotice(
+            t,
+            guessed
+              ? t('copies.restoredGuess', { set: name, column: guessed })
+              : t('copies.restoredNone', { set: name })
+          )
       }
       setTrashOpen(false)
     } catch (e) {
@@ -3487,7 +3549,8 @@ function App(): React.JSX.Element {
     kind,
     shape,
     die,
-    starter
+    starter,
+    columns
   }: NewTemplate): Template => {
     // la pedina è una figura su fondo trasparente, con il retro specchiato dal fronte: niente
     // sfondi e niente abbondanza, il bordo è la figura stessa
@@ -3544,27 +3607,38 @@ function App(): React.JSX.Element {
               ...plain.front
             ]
           }
-        : starter
+        : columns
           ? {
               ...plain,
-              // la disposizione scelta nella finestra, sopra lo sfondo
+              // un livello per ogni colonna del foglio scelto, sopra lo sfondo
               front: [
-                ...starterLayers(
-                  starter,
-                  width,
-                  height,
-                  plain.safeMargin,
-                  plain.bleed,
-                  {
-                    title: t('starter.sample.title'),
-                    text: t('starter.sample.text')
-                  },
-                  shape
-                ).map((l, i) => normalizeLayer(l, i)),
+                ...columnLayers(columns, width, height, plain.safeMargin, shape).map((l, i) =>
+                  normalizeLayer(l, i)
+                ),
                 ...plain.front
               ]
             }
-          : plain
+          : starter
+            ? {
+                ...plain,
+                // la disposizione scelta nella finestra, sopra lo sfondo
+                front: [
+                  ...starterLayers(
+                    starter,
+                    width,
+                    height,
+                    plain.safeMargin,
+                    plain.bleed,
+                    {
+                      title: t('starter.sample.title'),
+                      text: t('starter.sample.text')
+                    },
+                    shape
+                  ).map((l, i) => normalizeLayer(l, i)),
+                  ...plain.front
+                ]
+              }
+            : plain
     return tpl
   }
   /**
@@ -3824,10 +3898,10 @@ function App(): React.JSX.Element {
   }
   // sezioni della barra laterale, per la versione ridotta a icone
   const sidebarSections: [string, React.ReactNode, string][] = [
-    ['sets', <SetsIcon key="sets" />, t('sidebar.components')],
-    ['templates', <TemplateIcon key="templates" />, t('sidebar.otherTemplates')],
+    ['sets', <SetsIcon key="sets" />, t('sidebar.sets')],
+    ['templates', <TemplateIcon key="templates" />, t('sidebar.templates')],
     ['styles', <StylesIcon key="styles" />, t('sidebar.styles')],
-    ['variables', <VariablesIcon key="variables" />, t('sidebar.variables')],
+    ['variables', <VariablesIcon key="variables" />, t('manage.tab.variables')],
     ['documents', <DocumentsIcon key="documents" />, t('sidebar.documents')],
     ['notes', <NotesIcon key="notes" />, t('sidebar.notes')],
     ['tables', <TablesIcon key="tables" />, t('sidebar.tables')],
@@ -3855,6 +3929,11 @@ function App(): React.JSX.Element {
           setError({ key: 'save.csvOneSheet' })
         else setChangingSheet(index)
       }
+    },
+    {
+      label: t('copies.menu'),
+      title: t('copies.hint'),
+      onClick: () => setChoosingCopies(index)
     },
     {
       label: t('sidebar.duplicate'),
@@ -4166,6 +4245,77 @@ function App(): React.JSX.Element {
     moveSet,
     setOrder: setListOrder
   }
+  // della vecchia barra laterale: le stesse letture e azioni per il pannello a scomparsa e per
+  // il pannello laterale classico
+  const renderSidebar = (
+    project: LoadedProject,
+    view: Pick<
+      SidebarProps,
+      'sidebarCompact' | 'setSidebarCompact' | 'sectionOpen' | 'sidebarSections'
+    >
+  ): React.JSX.Element => (
+    <Sidebar
+      lengthUnit={lengthUnit}
+      selected={selected}
+      activeComponent={componentSet ? project.sets.indexOf(componentSet) : null}
+      setSelected={setSelected}
+      viewingPlaytest={viewingPlaytest}
+      setViewingPlaytest={setViewingPlaytest}
+      openNote={openNote}
+      setOpenNote={setOpenNote}
+      openTable={openTable}
+      dirty={dirty}
+      setCreating={setCreating}
+      setEditingStyle={setEditingStyle}
+      setEditingVariable={setEditingVariable}
+      variableTab={variableTab}
+      setVariableTab={setVariableTab}
+      setCreatingSet={setCreatingSet}
+      contextMenu={contextMenu}
+      setVariantsFor={setVariantsFor}
+      dirtySheets={dirtySheets}
+      sidebarWidth={sidebarWidth}
+      sidebarSide={sidebarSide}
+      toggleSidebarSide={toggleSidebarSide}
+      oneSection={oneSection}
+      setOneSection={setOneSection}
+      sidebarPreview={sidebarPreview}
+      sortSetsAlpha={sortSetsAlpha}
+      setListOrder={setListOrder}
+      flushNote={flushNote}
+      newNote={newNote}
+      newTable={newTable}
+      tableMenu={tableMenu}
+      playtestMenu={playtestMenu}
+      openDocument={openDocument}
+      newDocument={newDocument}
+      documentMenu={documentMenu}
+      styleList={styleList}
+      builtinStyles={builtinStyles}
+      builtinStylesOpen={builtinStylesOpen}
+      setBuiltinStylesOpen={setBuiltinStylesOpen}
+      variables={variables}
+      allVariables={allVariables}
+      variableList={variableList}
+      templateList={templateList}
+      dragSets={dragSets}
+      dragTemplates={dragTemplates}
+      dragStyles={dragStyles}
+      dragVariables={dragVariables}
+      groupedItems={groupedItems}
+      sortButton={sortButton}
+      setSection={setSection}
+      toggleSection={toggleSection}
+      setMenu={setMenu}
+      templateMenu={templateMenu}
+      project={project}
+      sidebarCompact={view.sidebarCompact}
+      setSidebarCompact={view.setSidebarCompact}
+      sectionOpen={view.sectionOpen}
+      sidebarSections={view.sidebarSections}
+    />
+  )
+
   // della vecchia barra laterale restano stili e variabili, nel pannello a scomparsa
   const sidebar = project && stylesOpen && (
     <div className="styles-drawer" role="dialog" aria-label={t('styles.drawer')}>
@@ -4194,68 +4344,28 @@ function App(): React.JSX.Element {
         ))}
       </div>
       <VisibleSections.Provider value={[stylesTab]}>
-        <Sidebar
-          lengthUnit={lengthUnit}
-          project={project}
-          selected={selected}
-          activeComponent={componentSet ? project.sets.indexOf(componentSet) : null}
-          setSelected={setSelected}
-          viewingPlaytest={viewingPlaytest}
-          setViewingPlaytest={setViewingPlaytest}
-          openNote={openNote}
-          setOpenNote={setOpenNote}
-          openTable={openTable}
-          dirty={dirty}
-          setCreating={setCreating}
-          setEditingStyle={setEditingStyle}
-          setEditingVariable={setEditingVariable}
-          variableTab={variableTab}
-          setVariableTab={setVariableTab}
-          setCreatingSet={setCreatingSet}
-          contextMenu={contextMenu}
-          setVariantsFor={setVariantsFor}
-          dirtySheets={dirtySheets}
-          sidebarWidth={sidebarWidth}
-          sidebarSide={sidebarSide}
-          toggleSidebarSide={toggleSidebarSide}
-          sidebarCompact={false}
-          setSidebarCompact={() => {}}
-          oneSection={oneSection}
-          setOneSection={setOneSection}
-          sidebarPreview={sidebarPreview}
-          sortSetsAlpha={sortSetsAlpha}
-          setListOrder={setListOrder}
-          flushNote={flushNote}
-          newNote={newNote}
-          newTable={newTable}
-          tableMenu={tableMenu}
-          playtestMenu={playtestMenu}
-          openDocument={openDocument}
-          newDocument={newDocument}
-          documentMenu={documentMenu}
-          styleList={styleList}
-          builtinStyles={builtinStyles}
-          builtinStylesOpen={builtinStylesOpen}
-          setBuiltinStylesOpen={setBuiltinStylesOpen}
-          variables={variables}
-          allVariables={allVariables}
-          variableList={variableList}
-          templateList={templateList}
-          dragSets={dragSets}
-          dragTemplates={dragTemplates}
-          dragStyles={dragStyles}
-          dragVariables={dragVariables}
-          groupedItems={groupedItems}
-          sortButton={sortButton}
-          sectionOpen={(id) => id === stylesTab || sectionOpen(id)}
-          setSection={setSection}
-          toggleSection={toggleSection}
-          sidebarSections={sidebarSections.filter(([id]) => id === stylesTab)}
-          setMenu={setMenu}
-          templateMenu={templateMenu}
-        />
+        {renderSidebar(project, {
+          sidebarCompact: false,
+          setSidebarCompact: () => {},
+          sectionOpen: (id) => id === stylesTab || sectionOpen(id),
+          sidebarSections: sidebarSections.filter(([id]) => id === stylesTab)
+        })}
       </VisibleSections.Provider>
     </div>
+  )
+  // il pannello laterale classico: tutte le sezioni, ridotto a icone, largo a piacere, a destra
+  // o a sinistra, come prima del riordino
+  const classicPanel =
+    project &&
+    showClassic &&
+    renderSidebar(project, { sidebarCompact, setSidebarCompact, sectionOpen, sidebarSections })
+  const classicResizer = showClassic && !sidebarCompact && (
+    <Resizer
+      width={sidebarWidth}
+      onChange={setSidebarWidth}
+      edge={sidebarSide === 'left' ? 'left' : 'right'}
+      max={400}
+    />
   )
   const projectMenu: MenuEntry[] = [
     { heading: t('projectMenu.project') },
@@ -4763,6 +4873,18 @@ function App(): React.JSX.Element {
               <option value="on">{t('app.tour.on')}</option>
               <option value="off">{t('app.tour.off')}</option>
             </select>
+            <label className="muted" htmlFor="ui-classic" title={t('app.classicSidebarHint')}>
+              {t('app.classicSidebar')}
+            </label>
+            <select
+              id="ui-classic"
+              value={classicSidebar ? 'on' : 'off'}
+              title={t('app.classicSidebarHint')}
+              onChange={(e) => setClassicSidebar(e.target.value === 'on')}
+            >
+              <option value="off">{t('app.classicSidebar.off')}</option>
+              <option value="on">{t('app.classicSidebar.on')}</option>
+            </select>
             <label className="muted" htmlFor="ui-language">
               {t('app.language')}
             </label>
@@ -4936,7 +5058,7 @@ function App(): React.JSX.Element {
                                 }
                               />
                             )}
-                            {project && stylesOpen && (
+                            {project && (stylesOpen || (showClassic && !sidebarCompact)) && (
                               <SidebarPreview
                                 hover={sidebarPreview.hover}
                                 project={project}
@@ -5004,6 +5126,7 @@ function App(): React.JSX.Element {
                                 </button>
                               </div>
                             )}
+                            {project && <SharedMissingBanner />}
                             {project?.warnings.map((w, i) =>
                               (closedWarnings.of === project.warnings &&
                                 closedWarnings.idx.includes(i)) ||
@@ -5040,6 +5163,8 @@ function App(): React.JSX.Element {
 
                             {project ? (
                               <main className="workspace">
+                                {sidebarSide === 'left' && classicPanel}
+                                {sidebarSide === 'left' && classicResizer}
                                 {sidebar}
                                 <ErrorBoundary key={`${area}:${screenKey(selected, openDocument)}`}>
                                   {area === 'project' ? (
@@ -5270,7 +5395,6 @@ function App(): React.JSX.Element {
                                               )
                                               setSelected(sel)
                                             }}
-
                                             onChangeTemplate={(name) =>
                                               setTemplate(
                                                 selected.kind === 'set' ? selected.index : 0,
@@ -5352,6 +5476,8 @@ function App(): React.JSX.Element {
                                     onClose={closeNote}
                                   />
                                 )}
+                                {sidebarSide === 'right' && classicResizer}
+                                {sidebarSide === 'right' && classicPanel}
                               </main>
                             ) : (
                               <StartScreen
@@ -5512,6 +5638,18 @@ function App(): React.JSX.Element {
                                 onClose={() => setChangingSheet(null)}
                               />
                             )}
+                            {choosingCopies !== null && project?.sets[choosingCopies] && (
+                              <CopiesDialog
+                                set={project.sets[choosingCopies].name}
+                                headers={project.sets[choosingCopies].data?.headers ?? []}
+                                current={copiesColumn(project.sets[choosingCopies])}
+                                onChange={(copies) => {
+                                  setColumnsView(choosingCopies, { copies })
+                                  setChoosingCopies(null)
+                                }}
+                                onClose={() => setChoosingCopies(null)}
+                              />
+                            )}
                             {duplicating && project && (
                               <DuplicateDialog
                                 title={
@@ -5625,6 +5763,11 @@ function App(): React.JSX.Element {
                                   ...project.unusedSheets
                                 ]}
                                 unusedSheets={project.unusedSheets}
+                                sheets={[
+                                  ...project.sets.flatMap((x) => (x.data ? [x.data] : [])),
+                                  ...(project.unusedData ?? [])
+                                ]}
+                                assets={project.assets}
                                 usedSheets={[
                                   ...new Map(
                                     project.sets.flatMap((x) =>
@@ -5643,15 +5786,16 @@ function App(): React.JSX.Element {
                                   setCreatingSet(false)
                                   void addReadyTemplate(id)
                                 }}
-                                onCreate={(name, choice, sheet) =>
+                                onCreate={(name, choice, sheet, copies) =>
                                   'fresh' in choice
                                     ? createSet(
                                         name,
                                         choice.fresh.name,
-                                        null,
-                                        buildTemplate(choice.fresh)
+                                        sheet,
+                                        buildTemplate(choice.fresh),
+                                        copies
                                       )
-                                    : createSet(name, choice.existing, sheet)
+                                    : createSet(name, choice.existing, sheet, undefined, copies)
                                 }
                                 onClose={() => setCreatingSet(false)}
                               />

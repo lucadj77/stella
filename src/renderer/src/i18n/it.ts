@@ -210,6 +210,26 @@ export const it: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Template nuovo',
   'newComponent.existingTemplate': 'Template esistente',
   'newComponent.noTemplates': 'Il progetto non ha ancora template',
+  'copies.restoredGuess':
+    '{set} conta le copie dalla colonna {column}. Se stavano in un’altra colonna, sceglila con Colonna delle copie… nel menu ⋯ del set.',
+  'copies.restoredNone':
+    '{set} non ha la colonna amount: ogni carta vale 1 copia. Se le copie stanno in un’altra colonna, sceglila con Colonna delle copie… nel menu ⋯ del set.',
+  'copies.menu': 'Colonna delle copie…',
+  'copies.title': 'Colonna delle copie di {set}',
+  'copies.label': 'Colonna delle copie',
+  'copies.amountMissing': 'amount (1 copia ciascuno, non c’è nel foglio)',
+  'copies.missing': '{column} (non c’è nel foglio)',
+  'copies.hint':
+    'La colonna del foglio che dice quante copie fare di ogni componente. Una cella vuota o che non è un numero vale 1 copia.',
+  'newComponent.fromSheet':
+    'Il template parte con un livello per ogni colonna, già collegato: {columns}. Poi li sposti e ridimensioni sulla tela.',
+  'newComponent.fromSheetEmpty':
+    'Il foglio non ha colonne da trasformare in livelli: il template parte vuoto.',
+  'newComponent.kind.text': 'testo',
+  'newComponent.kind.longText': 'testo lungo',
+  'newComponent.kind.number': 'numero',
+  'newComponent.kind.image': 'immagine',
+  'newComponent.kind.color': 'colore',
   'newComponent.templateName': 'Il template si chiamerà «{name}»: ce n’è già uno con questo nome',
   'newSet.title': 'Nuovo set',
   'newSet.template': 'Template',
@@ -300,6 +320,11 @@ export const it: Record<MessageKey, string> = {
     'Attivo: il giro si ripropone nella schermata d’ingresso e parte la prima volta che apri un progetto. Spento: non si propone più. Aiuto › Rifai il giro guidato lo avvia quando vuoi.',
   'app.tour.on': 'Attivo',
   'app.tour.off': 'Spento',
+  'app.classicSidebar': 'Pannello laterale',
+  'app.classicSidebarHint':
+    "Il pannello a sinistra con tutte le voci del progetto (componenti, template, stili, variabili, documenti, note, tavoli), com'era prima della nuova disposizione. Solo con la finestra ampia",
+  'app.classicSidebar.off': 'Nascosto',
+  'app.classicSidebar.on': 'Visibile',
   'usage.title': 'Stella conta quante persone la usano',
   'usage.message':
     "Una volta al giorno, all'avvio, Stella invia un conteggio anonimo con la versione, il sistema (Mac, Windows o Linux) e la lingua dell'interfaccia. Nient'altro: niente nomi, niente progetti, nulla che ti identifichi. Il conteggio va a GoatCounter, un servizio di statistiche senza cookie che non conserva il tuo indirizzo di rete. Serve all'autore per sapere quante persone usano Stella e in quali lingue tradurla. Puoi spegnerlo ora o in seguito da ⚙.",
@@ -2957,6 +2982,8 @@ export const it: Record<MessageKey, string> = {
     "Aggiornamento dall'app dei cataloghi di game-icons.net e dei font Google",
   'web.desktop.data':
     'Partire da un file di dati che hai già, importare un foglio da un altro file e rileggere da solo il file dei dati quando cambia',
+  'web.desktop.shared':
+    'Cartelle di immagini condivise, usate da più progetti senza copiare le immagini in ognuno',
   'web.desktop.ai': 'Il comando stella e la skill per gli agenti IA (Claude, Codex…)',
   'web.desktop.browser':
     'Indipendente dal browser: la versione web funziona solo con Chrome, Edge e Opera (in Brave dopo aver attivato brave://flags/#file-system-access-api), e chiede di nuovo il permesso sulla cartella ogni volta che riapri il sito',
@@ -4589,6 +4616,33 @@ export const it: Record<MessageKey, string> = {
   'images.badFolder': '«{folder}» non è un nome di cartella valido',
   'images.exists': "C'è già un file {file}: rinomina uno dei due prima di spostare",
   'images.notFound': "{file} non è un'immagine del progetto",
+  'shared.badName': '«{name}» non è un nome valido per una cartella condivisa',
+  'shared.title': 'Cartelle condivise',
+  'shared.hint':
+    'Cartelle di immagini usate da più progetti: le immagini non si copiano nel progetto e si modificano in un posto solo. Ogni computer ricorda dove sta ogni cartella.',
+  'shared.add': 'Aggiungi cartella condivisa…',
+  'shared.locate': "Scegli dov'è…",
+  'shared.change': 'Cambia…',
+  'shared.remove': 'Togli dal progetto',
+  'shared.removeTitle': 'Togliere la cartella condivisa {name} da questo progetto?',
+  'shared.removeMessage':
+    'Le immagini restano nella cartella e negli altri progetti. In questo progetto le carte che le usano le mostreranno come mancanti.',
+  'shared.notFound': 'Non si trova su questo computer',
+  'shared.embedded': 'Si usa la copia dentro il progetto',
+  'shared.none': 'Questo progetto non usa cartelle condivise.',
+  'shared.webHint':
+    "Nel browser non si possono aggiungere cartelle condivise. Safari e Firefox non aprono cartelle del computer, e Chrome ed Edge chiedono di nuovo il permesso per ogni cartella a ogni sessione: una cartella usata da molti progetti andrebbe concessa ogni volta. Collega le cartelle condivise nell'app per computer; qui il progetto usa le copie che lo ZIP del progetto mette nella sua cartella shared.",
+  'shared.missingBanner':
+    'La cartella condivisa {name} non si trova su questo computer: le sue immagini mancano.',
+  'shared.group': 'Cartella condivisa {name}',
+  'shared.copyToProject': 'Copia nel progetto',
+  'shared.copyHint':
+    "Una copia in assets/ che usa solo questo progetto: con lo stesso nome, l'immagine del progetto vince su quella condivisa.",
+  'shared.reveal': 'Mostra nella cartella',
+  'shared.readOnly':
+    'Le immagini delle cartelle condivise non si spostano né si eliminano da qui, perché le usano anche altri progetti: fallo dal Finder o da Esplora file.',
+  'shared.covered':
+    "Non usata: vince {path}, un'immagine del progetto con lo stesso nome. Scrivi @{name}/{stem} per usare questa.",
   'images.selected': '{n} immagini selezionate',
   'images.selectHint': "Seleziona un'immagine per vedere dove è usata.",
   'images.noneHere': 'Nessuna immagine corrisponde.',
@@ -6753,6 +6807,8 @@ export const it: Record<MessageKey, string> = {
   'help.read.next': 'Successiva ›',
   'help.read.online': 'Apri online',
   'help.read.loading': 'Carico la guida…',
+  'help.read.smaller': 'Testo più piccolo',
+  'help.read.bigger': 'Testo più grande',
   'help.read.window': 'Apri in una finestra a parte',
   'help.read.windowTip':
     'La guida in una finestra sua: si può ingrandire, spostare e tenere accanto a Stella',

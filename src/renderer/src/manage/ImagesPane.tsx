@@ -1,6 +1,6 @@
 import { getImagesFolder } from '../components/imagesFolder'
 import ImagesFolderField from '../components/ImagesFolderField'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { LoadedProject } from '../../../shared/project'
 import { isImageAsset } from '../../../shared/model/assets'
 import { fuzzyFilter } from '../../../shared/model/fuzzy'
@@ -26,6 +26,9 @@ import ThumbBackgroundSwitch from '../components/ThumbBackgroundSwitch'
 import { thumbClass, useThumbBackground } from '../components/thumbBackground'
 import IconBrowser from '../components/IconBrowser'
 import { dragHasFiles, hasDroppedImages, importDropped } from '../components/dropImages'
+import SharedFoldersPanel from '../components/SharedFoldersPanel'
+import { isSharedPath, splitSharedPath } from '../../../shared/model/sharedFolders'
+import { resolveAsset } from '../../../shared/model/assets'
 
 // Scheda Immagini di «Gestisci il progetto» (issue #198): dove è usata ogni immagine di assets/, con filtri e
 // raggruppamenti; si eliminano (nel cestino del progetto) e si spostano in cartelle. Vedi
@@ -166,6 +169,16 @@ export default function ImagesPane({
     [images, usages, filter, query]
   )
 
+  /** Titolo del gruppo di una cartella: sotto assets/ o in una cartella condivisa */
+  const folderTitle = useCallback(
+    (k: string): string => {
+      const m = /^@([^/]+)(?:\/(.*))?$/.exec(k)
+      if (!m) return k ? `assets/${k}` : 'assets'
+      return t('shared.group', { name: m[1] }) + (m[2] ? ` / ${m[2]}` : '')
+    },
+    [t]
+  )
+
   const sections = useMemo((): { title: string; paths: string[]; folder?: string }[] => {
     if (grouping === 'none') return [{ title: '', paths: shown }]
     const map = new Map<string, string[]>()
@@ -177,7 +190,7 @@ export default function ImagesPane({
       for (const p of shown) add(dirOf(p), p)
       return [...map]
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([k, paths]) => ({ title: k ? `assets/${k}` : 'assets', paths, folder: k }))
+        .map(([k, paths]) => ({ title: folderTitle(k), paths, folder: k }))
     }
     // per template: quelli che la usano direttamente o con i loro set
     const other: string[] = []
@@ -200,7 +213,7 @@ export default function ImagesPane({
     if (other.length) out.push({ title: t('images.group.other'), paths: other })
     if (unused.length) out.push({ title: t('images.group.unused'), paths: unused })
     return out
-  }, [grouping, shown, usages, project, t])
+  }, [grouping, shown, usages, project, t, folderTitle])
 
   /** Ordine in cui si vedono le miniature, per la selezione con ⇧ */
   const order = useMemo(() => sections.flatMap((s) => s.paths), [sections])
@@ -270,7 +283,9 @@ export default function ImagesPane({
     return parts.join(' · ') || t('images.badge.unused')
   }
 
-  const remove = async (paths: string[]): Promise<void> => {
+  const remove = async (all: string[]): Promise<void> => {
+    // le immagini delle cartelle condivise non si eliminano da qui: le usano anche altri progetti
+    const paths = all.filter((p) => !isSharedPath(p))
     if (!paths.length || busy) return
     const used = paths.filter((p) => !isUnusedImage(usages.get(p)!))
     const ok = await askConfirm({
@@ -299,6 +314,13 @@ export default function ImagesPane({
       setBusy(false)
     }
   }
+
+  /** Copia nel progetto immagini delle cartelle condivise, che restano selezionate */
+  const copyToProject = (paths: string[]): Promise<void> =>
+    adding(async () => {
+      const r = await window.api.copySharedToProject(paths, getImagesFolder())
+      publishAssetsUpdate(r.update)
+    })
 
   const move = async (moves: { paths: string[]; folder: string }[]): Promise<boolean> => {
     setBusy(true)
@@ -363,6 +385,15 @@ export default function ImagesPane({
     if (!selected.has(p)) {
       setSelected(new Set([p]))
       setAnchor(p)
+    }
+    if (paths.some(isSharedPath)) {
+      menu.open(e, [
+        { label: t('shared.copyToProject'), onClick: () => void copyToProject(paths) },
+        ...(window.api.revealAsset && paths.length === 1
+          ? [{ label: t('shared.reveal'), onClick: () => void window.api.revealAsset?.(paths[0]) }]
+          : [])
+      ])
+      return
     }
     menu.open(e, [
       { label: t('images.move', { n: paths.length }), onClick: () => setMoving(paths) },
@@ -527,7 +558,7 @@ export default function ImagesPane({
                           }
                           title={`${p}\n${describe(u)}`}
                           onClick={(e) => click(e, p)}
-                          onDoubleClick={() => setMoving([p])}
+                          onDoubleClick={() => !isSharedPath(p) && setMoving([p])}
                           onContextMenu={(e) => tileMenu(e, p)}
                         >
                           <span className="asset-thumb" style={{ height: size }}>
@@ -560,20 +591,38 @@ export default function ImagesPane({
             ) : (
               <>
                 {single ? (
-                  <Details path={single} usage={usages.get(single)!} />
+                  <Details path={single} usage={usages.get(single)!} assets={project.assets} />
                 ) : (
                   <p>
                     <strong>{t('images.selected', { n: chosen.length })}</strong>
                   </p>
                 )}
-                <div className="images-actions">
-                  <button disabled={busy} onClick={() => setMoving(chosen)}>
-                    {t('images.move', { n: chosen.length })}
-                  </button>
-                  <button className="danger" disabled={busy} onClick={() => void remove(chosen)}>
-                    {t('images.delete', { n: chosen.length })}
-                  </button>
-                </div>
+                {chosen.some(isSharedPath) ? (
+                  <div className="images-actions">
+                    <button
+                      disabled={busy}
+                      title={t('shared.copyHint')}
+                      onClick={() => void copyToProject(chosen.filter(isSharedPath))}
+                    >
+                      {t('shared.copyToProject')}
+                    </button>
+                    {single && window.api.revealAsset && (
+                      <button onClick={() => void window.api.revealAsset?.(single)}>
+                        {t('shared.reveal')}
+                      </button>
+                    )}
+                    <p className="muted small">{t('shared.readOnly')}</p>
+                  </div>
+                ) : (
+                  <div className="images-actions">
+                    <button disabled={busy} onClick={() => setMoving(chosen)}>
+                      {t('images.move', { n: chosen.length })}
+                    </button>
+                    <button className="danger" disabled={busy} onClick={() => void remove(chosen)}>
+                      {t('images.delete', { n: chosen.length })}
+                    </button>
+                  </div>
+                )}
               </>
             )}
             <div className="images-folders-tool">
@@ -582,6 +631,7 @@ export default function ImagesPane({
                 {t('images.groupByTemplate')}
               </button>
             </div>
+            <SharedFoldersPanel />
           </aside>
         </div>
         <p className="muted small manage-count">
@@ -601,7 +651,7 @@ export default function ImagesPane({
       {moving && (
         <MoveDialog
           paths={moving}
-          folders={[...new Set(images.map(dirOf))].sort()}
+          folders={[...new Set(images.filter((p) => !isSharedPath(p)).map(dirOf))].sort()}
           onMove={async (folder) => {
             if (await move([{ paths: moving, folder }])) setMoving(null)
           }}
@@ -622,8 +672,22 @@ function ownerTemplates(u: ImageUsage, project: LoadedProject): string[] {
   return [...owners].sort()
 }
 
-function Details({ path, usage }: { path: string; usage: ImageUsage }): React.JSX.Element {
+function Details({
+  path,
+  usage,
+  assets
+}: {
+  path: string
+  usage: ImageUsage
+  assets: string[]
+}): React.JSX.Element {
   const { t } = useI18n()
+  const shared = splitSharedPath(path)
+  // un'immagine condivisa con lo stesso nome di una del progetto: vince quella del progetto
+  const stem = baseOf(path).replace(/\.[^.]+$/, '')
+  const winner = shared ? resolveAsset(stem, assets) : null
+  const covered =
+    winner?.ok && winner.path !== path && !isSharedPath(winner.path) ? winner.path : null
   const { go } = useManageNav()
   const rows: [string, string[], ManageTab, (n: string) => string][] = [
     [t('images.where.templates'), usage.templates, 'templates', (n) => n],
@@ -635,7 +699,12 @@ function Details({ path, usage }: { path: string; usage: ImageUsage }): React.JS
   return (
     <div className="images-details">
       <img src={assetUrl(path)} alt="" draggable={false} />
-      <code>assets/{path}</code>
+      <code>{shared ? path : `assets/${path}`}</code>
+      {covered && shared && (
+        <p className="muted small">
+          {t('shared.covered', { path: `assets/${covered}`, name: shared.name, stem })}
+        </p>
+      )}
       {isUnusedImage(usage) ? (
         <p className="muted small">{t('images.where.none')}</p>
       ) : (

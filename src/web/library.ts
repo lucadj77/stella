@@ -1,4 +1,5 @@
 import { imagesTarget } from '../shared/model/imageUsage'
+import { imagesDir } from '../main/project/sharedFolders'
 import { packageExt } from '../shared/model/projectName'
 import { mkdir, writeFile } from './shims/fs'
 import { join } from './shims/path'
@@ -188,14 +189,13 @@ export async function dropImages(
   files: { name: string; data: Uint8Array }[],
   to?: string
 ): Promise<{ update: AssetsUpdate; paths: string[] }> {
-  const sub = imagesTarget(to)
-  const dir = join(folder, 'assets', sub)
+  const { dir, prefix } = await imagesDir(folder, imagesTarget(to))
   await mkdir(dir, { recursive: true })
   const paths: string[] = []
   for (const f of files) {
     const target = await freeName(dir, f.name)
     await writeFile(target, f.data)
-    paths.push(`${sub}/${target.slice(target.lastIndexOf('/') + 1)}`)
+    paths.push(prefix + target.slice(target.lastIndexOf('/') + 1))
   }
   return { update: await assetsUpdate(folder), paths }
 }
@@ -213,7 +213,7 @@ export async function addImages(folder: string, to?: string): Promise<AssetsUpda
     if ((e as DOMException).name === 'AbortError') return null
     throw e
   }
-  const dir = join(folder, 'assets', imagesTarget(to))
+  const { dir } = await imagesDir(folder, imagesTarget(to))
   await mkdir(dir, { recursive: true })
   for (const h of handles) {
     const file = await h.getFile()

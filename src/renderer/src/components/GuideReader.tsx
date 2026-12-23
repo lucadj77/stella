@@ -172,6 +172,42 @@ function onlineUrl(lang: string, anchor: string): string {
 }
 
 /** La guida completa: indice a sinistra, la sezione scelta a destra */
+/** Grandezza del testo della guida, in pixel: A− e A+ la cambiano, Stella la ricorda */
+const SIZE_KEY = 'guide.textSize'
+const SIZES = [12, 13, 14, 15, 16, 18, 20, 22, 24]
+const BASE_SIZE = 15
+
+function savedSize(): number {
+  try {
+    const n = Number(localStorage.getItem(SIZE_KEY))
+    return SIZES.includes(n) ? n : BASE_SIZE
+  } catch {
+    return BASE_SIZE
+  }
+}
+
+/** La grandezza del testo, uguale nella finestra Aiuto e in quella a parte */
+function useGuideSize(): [number, (n: number) => void] {
+  const [size, setSize] = useState(savedSize)
+  useEffect(() => {
+    // l'altra finestra della guida l'ha cambiata
+    const f = (e: StorageEvent): void => {
+      if (e.key === SIZE_KEY) setSize(savedSize())
+    }
+    window.addEventListener('storage', f)
+    return () => window.removeEventListener('storage', f)
+  }, [])
+  const set = (n: number): void => {
+    setSize(n)
+    try {
+      localStorage.setItem(SIZE_KEY, String(n))
+    } catch {
+      // resta per questa volta
+    }
+  }
+  return [size, set]
+}
+
 /** Connessione a internet, seguita mentre la pagina è aperta */
 function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine)
@@ -207,6 +243,8 @@ export default function GuideReader({
   const article = useRef<HTMLDivElement>(null)
   const nav = useRef<HTMLElement>(null)
   const online = useOnline()
+  const [size, setSize] = useGuideSize()
+  const step = SIZES.indexOf(size)
   // la sezione in cui un'immagine non è arrivata (senza rete, o GitHub non risponde)
   const [missing, setMissing] = useState<string | null>(null)
   useEffect(() => {
@@ -270,6 +308,24 @@ export default function GuideReader({
           </button>
         )}
         <span className="guide-reader-links">
+          <span className="guide-reader-zoom">
+            <button
+              onClick={() => setSize(SIZES[step - 1])}
+              disabled={step <= 0}
+              title={t('help.read.smaller')}
+              aria-label={t('help.read.smaller')}
+            >
+              A−
+            </button>
+            <button
+              onClick={() => setSize(SIZES[step + 1])}
+              disabled={step >= SIZES.length - 1}
+              title={t('help.read.bigger')}
+              aria-label={t('help.read.bigger')}
+            >
+              A+
+            </button>
+          </span>
           {onDetach && (
             <button onClick={() => onDetach(part.anchor)} title={t('help.read.windowTip')}>
               {t('help.read.window')}
@@ -306,7 +362,11 @@ export default function GuideReader({
             )
           })}
         </nav>
-        <div className="guide-reader-text guide-hit-text" ref={article}>
+        <div
+          className="guide-reader-text guide-hit-text"
+          ref={article}
+          style={{ '--guide-size': `${size}px` } as React.CSSProperties}
+        >
           {part.chapter && <div className="muted guide-hit-chapter">{part.chapter}</div>}
           {part.level === 2 ? <h2>{part.title}</h2> : <h3>{part.title}</h3>}
           <GuideParagraphs

@@ -4,23 +4,49 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.20.0-beta.1
 
 ### English
+
+#### New
+
+- **Shared image folders.** Images you use in several games no longer need a copy in each project. In **Manage the project › Images**, **Add shared folder…** picks a folder on the computer (also in Google Drive): the project remembers it by name, each computer remembers where it is, so the same project works on Mac and Windows. Shared images are called by name like the others; a project image with the same name wins, and `@Base/sword` picks the shared one. Change an image in the folder and every project that uses it follows. Shared images are not moved or deleted from Stella, **Copy into the project** makes a version for one game, and images dragged from the shared folder are not copied. The project ZIP, online games, backups and template and set packages take the shared images in use along, in the project's `shared` folder. On another computer a notice asks where the folder is. The `stella` command reads the same settings and takes `--shared Name=<folder>`. Desktop app only: the web version can't add shared folders, and uses the copies that the project ZIP carries.
+- **A template from a sheet you already have.** In **New component**, with **New template**, the **Sheet** menu now also lists the sheets already in the data file. Choose one and the template starts with one layer per column, named after it and already linked: images where the cells are file names or addresses, colored shapes for color codes, texts for the rest. The set uses the sheet's rows, so the cards are there right away; then you arrange the layers on the canvas.
+- **Copies from any column.** The number of copies no longer has to be in a column called `amount`: **Copies column…** in the set's ⋯ menu picks another one, such as `Quantity`, and **New component** suggests it when you link a sheet. Table, exports, statistics, the game table and `{card.copies}` all count with it. Projects that use `amount` stay as they are.
+- **The classic side panel, if you want it.** **Side panel** in ⚙ (Hidden / Visible, hidden by default) shows again the panel on the left with everything in the project: components, templates, images, styles, variables, documents, notes, tables, recorded games. The rest of the interface stays as it is. It can shrink to icons, be dragged wider or moved to the right, and shows only in a wide window.
+- **Text size in the guide.** **A−** and **A+** at the top of the guide make its text smaller or larger, in the Help window and in the separate window; Stella remembers the size. The text now starts a little larger than before.
+
+#### Improved
+
+- `stella check` reports `pick` filters written wrong: a `near=` piece that does not exist, a `dist=` or `diag=` that cannot be read (or without `near=`), an `if=` formula that does not parse.
 
 #### Fixes
 
 - **The eye now hides layers with a "Visible if" condition.** Closing the eye in the Layers panel hides the layer in the editor and on the cards even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card.
-- **Add images starts from the last folder you used.** The window that copies images into the project now opens in the folder of the last images you added, even after restarting Stella, instead of Downloads.
 - **"Visible if" warns when an empty cell is not empty.** If the condition tests a field whose layer has a base value (an image, a text), the window explains that an empty cell takes that value, so the condition sees it as filled, and that clearing the layer's base value leaves it empty.
+- **Add images starts from the last folder you used**, even after restarting Stella, instead of Downloads.
+- **Stella's icon is readable at small sizes** on the Mac: `.stella` files in the Finder list view and the app no longer show random pixels.
 
 ### Italiano
+
+#### Novità
+
+- **Cartelle di immagini condivise.** Le immagini che usi in più giochi non devono più avere una copia in ogni progetto. In **Gestisci il progetto › Immagini**, **Aggiungi cartella condivisa…** sceglie una cartella del computer (anche in Google Drive): il progetto la ricorda per nome, ogni computer ricorda dove sta, così lo stesso progetto funziona sul Mac e su Windows. Le immagini condivise si richiamano per nome come le altre; un'immagine del progetto con lo stesso nome vince, e `@Base/spada` sceglie quella condivisa. Modifichi un'immagine nella cartella e tutti i progetti che la usano si aggiornano. Da Stella le immagini condivise non si spostano né si eliminano, **Copia nel progetto** fa una versione per un solo gioco, e le immagini trascinate dalla cartella condivisa non si copiano. Lo ZIP del progetto, le partite in rete, i backup e i pacchetti di template e set portano con sé le immagini condivise usate, nella cartella `shared` del progetto. Su un altro computer un avviso chiede dov'è la cartella. Il comando `stella` legge le stesse impostazioni e accetta `--shared Nome=<cartella>`. Solo nell'app per computer: la versione web non aggiunge cartelle condivise e usa le copie che porta lo ZIP del progetto.
+- **Un template da un foglio che hai già.** In **Nuovo componente**, con **Template nuovo**, il menu **Foglio** elenca ora anche i fogli già presenti nel file dei dati. Scegline uno e il template nasce con un livello per ogni colonna, con il suo nome e già collegato: immagini dove le celle sono nomi di file o indirizzi, forme colorate per i codici colore, testi per il resto. Il set usa le righe del foglio, quindi le carte ci sono subito; poi sistemi i livelli sulla tela.
+- **Copie da qualsiasi colonna.** Il numero di copie non deve più stare in una colonna che si chiama `amount`: **Colonna delle copie…** nel menu ⋯ del set ne sceglie un'altra, per esempio `Quantità`, e **Nuovo componente** la propone quando colleghi un foglio. Tabella, esportazione, statistiche, tavolo di gioco e `{card.copies}` contano con quella. I progetti che usano `amount` restano come sono.
+- **Il pannello laterale classico, se lo vuoi.** **Pannello laterale** in ⚙ (Nascosto / Visibile, nascosto di base) mostra di nuovo il pannello a sinistra con tutto il progetto: componenti, template, immagini, stili, variabili, documenti, note, tavoli, partite registrate. Il resto dell'interfaccia non cambia. Si riduce a icone, si allarga trascinando il bordo o si sposta a destra, e compare solo con la finestra ampia.
+- **Grandezza del testo nella guida.** **A−** e **A+** in cima alla guida rimpiccioliscono o ingrandiscono il testo, nella finestra Aiuto e in quella a parte; Stella ricorda la grandezza. Il testo parte un po' più grande di prima.
+
+#### Migliorato
+
+- `stella check` segnala i filtri di `pick` scritti male: un pezzo di `near=` che non c'è, un `dist=` o un `diag=` che non si leggono (o senza `near=`), una formula di `if=` che non si legge.
 
 #### Correzioni
 
 - **L'occhio ora nasconde i livelli con la condizione "Visibile se".** Chiudendo l'occhio nel pannello Livelli il livello sparisce nell'editor e sulle carte anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta.
-- **Aggiungi immagini riparte dall'ultima cartella usata.** La finestra che copia le immagini nel progetto si apre nella cartella delle ultime immagini aggiunte, anche dopo aver riavviato Stella, invece che su Download.
 - **«Visibile se» avvisa quando una cella vuota non è vuota.** Se la condizione prova un campo il cui livello ha un valore di base (un'immagine, un testo), la finestra spiega che la cella vuota prende quel valore, quindi per la condizione è piena, e che cancellando il valore di base del livello resta vuota.
+- **Aggiungi immagini riparte dall'ultima cartella usata**, anche dopo aver riavviato Stella, invece che da Download.
+- **L'icona di Stella si legge anche piccola** sul Mac: i file `.stella` nella vista elenco del Finder e l'app non mostrano più pixel a caso.
 
 ## 1.19.2
 

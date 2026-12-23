@@ -217,6 +217,26 @@ export const de: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Neue Vorlage',
   'newComponent.existingTemplate': 'Vorhandene Vorlage',
   'newComponent.noTemplates': 'Das Projekt hat noch keine Vorlagen',
+  'copies.restoredGuess':
+    '{set} zählt die Kopien aus der Spalte {column}. Standen sie in einer anderen Spalte, wähle sie mit Spalte für Kopien… im ⋯-Menü des Sets.',
+  'copies.restoredNone':
+    '{set} hat keine Spalte amount: Jede Karte zählt als 1 Kopie. Stehen die Kopien in einer anderen Spalte, wähle sie mit Spalte für Kopien… im ⋯-Menü des Sets.',
+  'copies.menu': 'Spalte für Kopien…',
+  'copies.title': 'Spalte für Kopien von {set}',
+  'copies.label': 'Spalte für Kopien',
+  'copies.amountMissing': 'amount (je 1 Kopie, nicht im Blatt)',
+  'copies.missing': '{column} (nicht im Blatt)',
+  'copies.hint':
+    'Die Spalte des Blatts, die sagt, wie viele Kopien jeder Komponente entstehen. Eine leere Zelle oder eine ohne Zahl gilt als 1 Kopie.',
+  'newComponent.fromSheet':
+    'Die Vorlage beginnt mit einer Ebene pro Spalte, schon verknüpft: {columns}. Danach verschiebst und skalierst du sie auf der Arbeitsfläche.',
+  'newComponent.fromSheetEmpty':
+    'Das Blatt hat keine Spalten, aus denen Ebenen werden können: Die Vorlage beginnt leer.',
+  'newComponent.kind.text': 'Text',
+  'newComponent.kind.longText': 'langer Text',
+  'newComponent.kind.number': 'Zahl',
+  'newComponent.kind.image': 'Bild',
+  'newComponent.kind.color': 'Farbe',
   'newComponent.templateName': 'Die Vorlage heißt «{name}»: es gibt schon eine mit diesem Namen',
   'newSet.title': 'Neues Set',
   'newSet.template': 'Vorlage',
@@ -309,6 +329,11 @@ export const de: Record<MessageKey, string> = {
     'An: Die Tour wird auf dem Startbildschirm wieder angeboten und startet beim ersten Öffnen eines Projekts. Aus: Sie wird nicht mehr angeboten. Hilfe › Tour erneut starten startet sie jederzeit.',
   'app.tour.on': 'An',
   'app.tour.off': 'Aus',
+  'app.classicSidebar': 'Seitenleiste',
+  'app.classicSidebarHint':
+    'Die Leiste links mit allen Einträgen des Projekts (Komponenten, Vorlagen, Stile, Variablen, Dokumente, Notizen, Spieltische), wie vor dem neuen Layout. Nur bei breitem Fenster',
+  'app.classicSidebar.off': 'Ausgeblendet',
+  'app.classicSidebar.on': 'Sichtbar',
   'usage.title': 'Stella zählt, wie viele Leute es nutzen',
   'usage.message':
     'Einmal am Tag, beim Start, sendet Stella eine anonyme Zählung mit seiner Version, deinem System (Mac, Windows oder Linux) und der Sprache der Oberfläche. Sonst nichts: keine Namen, keine Projekte, nichts, das dich identifiziert. Die Zählung geht an GoatCounter, einen Statistikdienst ohne Cookies, der deine Netzwerkadresse nicht speichert. Sie sagt dem Autor, wie viele Leute Stella nutzen und in welche Sprachen er es übersetzen sollte. Du kannst sie jetzt ausschalten oder später unter ⚙.',
@@ -3013,6 +3038,8 @@ export const de: Record<MessageKey, string> = {
     'Aktualisierung der Kataloge von game-icons.net und Google Fonts aus der App',
   'web.desktop.data':
     'Mit einer bereits vorhandenen Datendatei beginnen, ein Tabellenblatt aus einer anderen Datei importieren und die Datendatei bei Änderungen automatisch neu einlesen',
+  'web.desktop.shared':
+    'Geteilte Bildordner, die mehrere Projekte nutzen, ohne die Bilder in jedes zu kopieren',
   'web.desktop.ai': 'Der Befehl stella und der Skill für KI-Agenten (Claude, Codex…)',
   'web.desktop.browser':
     'Unabhängig vom Browser: Die Webversion funktioniert nur in Chrome, Edge und Opera (in Brave nach Aktivieren von brave://flags/#file-system-access-api) und fragt bei jedem Öffnen der Seite erneut nach der Berechtigung für den Ordner',
@@ -4661,6 +4688,33 @@ export const de: Record<MessageKey, string> = {
   'images.exists':
     'Es gibt bereits eine Datei {file}: Benenne eine der beiden um, bevor du verschiebst',
   'images.notFound': '{file} ist kein Bild des Projekts',
+  'shared.badName': '„{name}“ ist kein gültiger Name für einen geteilten Ordner',
+  'shared.title': 'Geteilte Ordner',
+  'shared.hint':
+    'Bildordner, die mehrere Projekte nutzen: Die Bilder werden nicht ins Projekt kopiert und an einer Stelle bearbeitet. Jeder Computer merkt sich, wo jeder Ordner liegt.',
+  'shared.add': 'Geteilten Ordner hinzufügen…',
+  'shared.locate': 'Ort wählen…',
+  'shared.change': 'Ändern…',
+  'shared.remove': 'Aus dem Projekt entfernen',
+  'shared.removeTitle': 'Den geteilten Ordner {name} aus diesem Projekt entfernen?',
+  'shared.removeMessage':
+    'Die Bilder bleiben im Ordner und in den anderen Projekten. In diesem Projekt zeigen die Karten, die sie nutzen, sie als fehlend an.',
+  'shared.notFound': 'Auf diesem Computer nicht gefunden',
+  'shared.embedded': 'Die Kopie im Projekt wird verwendet',
+  'shared.none': 'Dieses Projekt nutzt keinen geteilten Ordner.',
+  'shared.webHint':
+    'Im Browser lassen sich keine geteilten Ordner hinzufügen. Safari und Firefox öffnen keine Ordner des Computers, und Chrome und Edge fragen in jeder Sitzung für jeden Ordner erneut um Erlaubnis: Ein Ordner, den viele Projekte nutzen, bräuchte jedes Mal die Erlaubnis. Verbinde geteilte Ordner in der Desktop-App; hier nutzt das Projekt die Kopien, die das Projekt-ZIP in seinen Ordner shared legt.',
+  'shared.missingBanner':
+    'Der geteilte Ordner {name} ist auf diesem Computer nicht zu finden: Seine Bilder fehlen.',
+  'shared.group': 'Geteilter Ordner {name}',
+  'shared.copyToProject': 'Ins Projekt kopieren',
+  'shared.copyHint':
+    'Eine Kopie in assets/, die nur dieses Projekt nutzt: Bei gleichem Namen gewinnt das Projektbild über das geteilte.',
+  'shared.reveal': 'Im Ordner zeigen',
+  'shared.readOnly':
+    'Bilder geteilter Ordner werden hier nicht verschoben oder gelöscht, weil auch andere Projekte sie nutzen: Mach das im Finder oder Explorer.',
+  'shared.covered':
+    'Nicht verwendet: {path}, ein Projektbild mit gleichem Namen, gewinnt. Schreib @{name}/{stem}, um dieses zu nutzen.',
   'images.selected': '{n} Bilder ausgewählt',
   'images.selectHint': 'Wähle ein Bild, um zu sehen, wo es verwendet wird.',
   'images.noneHere': 'Kein Bild passt.',
@@ -6848,6 +6902,8 @@ export const de: Record<MessageKey, string> = {
   'help.read.next': 'Weiter ›',
   'help.read.online': 'Online öffnen',
   'help.read.loading': 'Handbuch wird geladen…',
+  'help.read.smaller': 'Kleinerer Text',
+  'help.read.bigger': 'Größerer Text',
   'help.read.window': 'In einem eigenen Fenster öffnen',
   'help.read.windowTip':
     'Das Handbuch in einem eigenen Fenster: man kann es maximieren, verschieben und neben Stella halten',

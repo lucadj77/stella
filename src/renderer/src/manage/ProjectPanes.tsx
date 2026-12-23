@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import { useMemo, useState } from 'react'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
 import { fuzzyFilter } from '../../../shared/model/fuzzy'
@@ -349,7 +350,7 @@ export function SetsPane({
                 {s.template}
               </Link>,
               s.data?.rows.length ?? '–',
-              s.data ? countCards(s.data) : '–'
+              s.data ? countCards(s.data, copiesColumn(s)) : '–'
             ]
           }
         })}
@@ -407,7 +408,9 @@ export function SetsPane({
                     t('manage.col.cards'),
                     t('manage.sets.count', {
                       rows: set(single).data?.rows.length ?? 0,
-                      cards: set(single).data ? countCards(set(single).data!) : 0
+                      cards: set(single).data
+                        ? countCards(set(single).data!, copiesColumn(set(single)))
+                        : 0
                     }),
                     true
                   ]

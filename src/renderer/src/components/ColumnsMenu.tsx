@@ -1,3 +1,4 @@
+import { useCopiesColumn } from '../set/copiesContext'
 import { useEffect, useRef, useState } from 'react'
 import type { ColumnInfo } from '../../../shared/model/sheet'
 import type { SetDefinition } from '../../../shared/project'
@@ -25,6 +26,7 @@ function ColumnsMenu({
   onReset
 }: Props): React.JSX.Element {
   const { t } = useI18n()
+  const copiesCol = useCopiesColumn()
   const [open, setOpen] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
 
@@ -60,7 +62,7 @@ function ColumnsMenu({
     <label key={c.header} className="columns-menu-item">
       <input type="checkbox" checked={!hidden.has(c.header)} onChange={() => toggle(c.header)} />
       <span className={c.index < 0 ? 'muted' : undefined}>
-        {c.header === 'amount' ? t('cardForm.amount') : c.header}
+        {c.header === copiesCol ? t('cardForm.amount') : c.header}
       </span>
     </label>
   )

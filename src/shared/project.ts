@@ -28,6 +28,11 @@ export interface SetDefinition {
   template: string
   /** Foglio del file dati che contiene le carte; se assente, uguale a name */
   sheet?: string
+  /**
+   * Colonna del foglio con il numero di copie di ogni componente; assente: `amount`. Serve a chi
+   * parte da un foglio suo, con le copie in una colonna dal nome diverso
+   */
+  copies?: string
   /** Colonne nascoste nella tabella e nei campi della carta */
   hiddenColumns?: string[]
   /** Mostra anche i livelli fissi e con formula, in sola lettura */
@@ -105,6 +110,11 @@ export interface ProjectFile {
    * images
    */
   imagesFolder?: string
+  /**
+   * Cartelle di immagini condivise con altri progetti, per nome (docs/specifica.md, 3.4): dove
+   * stanno lo dicono le impostazioni di ogni computer
+   */
+  sharedFolders?: string[]
 }
 
 export interface Sheet {
@@ -133,8 +143,10 @@ export interface LoadedProject {
   diskSheets?: string[]
   /** Template letti da templates/ */
   templates: Template[]
-  /** File sotto assets/, percorsi relativi */
+  /** File sotto assets/, percorsi relativi, e delle cartelle condivise ("@Base/spada.png") */
   assets: string[]
+  /** Cartelle condivise del progetto che su questo computer non si trovano */
+  sharedMissing?: string[]
   /** Font sotto assets/fonts/, da registrare prima di disegnare */
   fonts: ProjectFont[]
   /** Provenienza e licenza dei file importati dall'app (assets/sources.json) */

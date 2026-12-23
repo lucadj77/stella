@@ -1,7 +1,7 @@
 import { net, protocol } from 'electron'
-import { resolve, sep } from 'path'
 import { pathToFileURL } from 'url'
 import { remoteImage } from './library/urlImages'
+import { assetFilePath } from './project/sharedFolders'
 import { decodeRemotePath } from '../shared/model/remoteUrl'
 
 // Le immagini del progetto si caricano come gc-asset://project/<percorso sotto assets/>
@@ -40,11 +40,10 @@ export function handleAssetProtocol(): void {
       })
     }
     if (!projectFolder) return new Response('No project', { status: 404 })
-    const root = resolve(projectFolder, 'assets')
     const rel = decodeURIComponent(new URL(request.url).pathname).replace(/^\/+/, '')
-    const file = resolve(root, rel)
-    // niente uscite dalla cartella assets con ../
-    if (!file.startsWith(root + sep)) return new Response('Forbidden', { status: 403 })
+    // sotto assets/ o in una cartella condivisa ("@Base/..."); niente uscite con ../
+    const file = await assetFilePath(projectFolder, rel)
+    if (!file) return new Response('Forbidden', { status: 403 })
     const res = await net.fetch(pathToFileURL(file).toString())
     // il renderer legge gli SVG con fetch per conoscerne le dimensioni: serve il permesso CORS
     const headers = new Headers(res.headers)

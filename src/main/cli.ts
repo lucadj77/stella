@@ -1,3 +1,4 @@
+import { copiesColumn } from '../shared/model/copies'
 import { fetchGoogleSheet } from './project/googleSheets'
 import { matchTabs } from '../shared/model/googleSheets'
 import { app } from 'electron'
@@ -43,6 +44,13 @@ import { writeDocumentExport } from './project/docExport'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
 import { loadProject } from './project/load'
+import {
+  assetFilePath,
+  computerFolderPaths,
+  setComputerFolders,
+  setProjectShared
+} from './project/sharedFolders'
+import { loadSharedSettings, parseSharedFlag } from './project/sharedSettings'
 import { createProject } from './project/create'
 import { saveData } from './project/save'
 import { inspectDataFile } from './project/inspect'
@@ -190,6 +198,8 @@ Commands:
   help                                 This text
 
 <project> is the project folder (the one with stella.json).
+Shared image folders (stella.json "sharedFolders") are found where the Stella app on this
+computer says; --shared Name=<folder> (repeatable) overrides that for one command.
 Add --json to info, check, check-data, template, stats, notes, playtests, docs and sync for machine-readable output.`
 
 const print = (s = ''): void => {
@@ -200,6 +210,7 @@ async function open(folder: string | undefined): Promise<LoadedProject> {
   if (!folder) throw new CliError('missing project folder')
   const project = await loadProject(resolve(folder))
   setProjectFolder(project.folder)
+  setProjectShared(project.folder, project.file.sharedFolders)
   return project
 }
 
@@ -213,8 +224,8 @@ function findSet(project: LoadedProject, name: string | undefined): LoadedProjec
   return set
 }
 
-function cardCount(rows: string[][], headers: string[]): number {
-  return rows.reduce((sum, r) => sum + rowToCard(headers, r).amount, 0)
+function cardCount(rows: string[][], headers: string[], copies?: string): number {
+  return rows.reduce((sum, r) => sum + rowToCard(headers, r, copies).amount, 0)
 }
 
 function layerSummary(l: Layer): string {
@@ -290,7 +301,7 @@ async function info(p: Parsed): Promise<number> {
       template: s.template,
       sheet: s.sheet ?? s.name,
       rows: s.data?.rows.length ?? 0,
-      cards: s.data ? cardCount(s.data.rows, s.data.headers) : 0,
+      cards: s.data ? cardCount(s.data.rows, s.data.headers, copiesColumn(s)) : 0,
       columns: s.data?.headers ?? []
     })),
     templates: project.templates.map((t) => ({
@@ -306,6 +317,10 @@ async function info(p: Parsed): Promise<number> {
     styles: f.styles ?? {},
     exportProfiles: (f.export?.named ?? []).map((n) => `${n.name} (${n.kind})`),
     assets: project.assets,
+    sharedFolders: (f.sharedFolders ?? []).map((name) => ({
+      name,
+      found: !project.sharedMissing?.includes(name)
+    })),
     fonts: [...new Set(project.fonts.map((x) => x.family))],
     notes: (project.notes ?? []).map((n) => n.name),
     documents: (project.documents ?? []).map((n) => n.name),
@@ -341,6 +356,10 @@ async function info(p: Parsed): Promise<number> {
   print(
     `Assets: ${data.assets.length} files (${project.assets.filter((a) => /\.(svg|png|jpe?g|webp)$/i.test(a)).length} images); fonts: ${data.fonts.join(', ') || 'none'}`
   )
+  if (data.sharedFolders.length)
+    print(
+      `Shared folders (files as @Name/...): ${data.sharedFolders.map((s) => (s.found ? s.name : `${s.name} (not found on this computer)`)).join(', ')}`
+    )
   if (data.notes.length) print(`Notes (notes/*.md): ${data.notes.join(', ')}`)
   if (data.documents.length) print(`Documents (docs/*.md): ${data.documents.join(', ')}`)
   if (data.unusedSheets.length) print(`Sheets not linked to a set: ${data.unusedSheets.join(', ')}`)
@@ -367,10 +386,12 @@ async function check(p: Parsed): Promise<number> {
     if (!pngSizes.has(path))
       pngSizes.set(
         path,
-        stat(join(project.folder, 'assets', path)).then(
-          (st) => st.size,
-          () => 0
-        )
+        assetFilePath(project.folder, path)
+          .then((file) => (file ? stat(file) : { size: 0 }))
+          .then(
+            (st) => st.size,
+            () => 0
+          )
       )
     return pngSizes.get(path)!
   }
@@ -426,7 +447,7 @@ async function check(p: Parsed): Promise<number> {
             }
             if (!r.ok)
               problems.push(
-                `Layer ${l.name} (${side}): image "${l.src.trim()}" ${r.reason === 'ambiguous' ? `is ambiguous (${r.candidates.join(', ')})` : 'not found in assets'}`
+                `Layer ${l.name} (${side}): image "${l.src.trim()}" ${r.reason === 'ambiguous' ? `is ambiguous (${r.candidates.join(', ')})` : project.sharedMissing?.length ? `not found in assets (shared folders not found on this computer: ${project.sharedMissing.join(', ')})` : 'not found in assets'}`
               )
           }
       if (problems.length)
@@ -998,14 +1019,16 @@ async function stats(p: Parsed): Promise<number> {
   const tpl = project.templates.find((t) => t.name === set.template) ?? null
   const all = setColumns(sheet, tpl)
     .map((c) => c.header)
-    .filter((h, i, list) => h && h !== 'amount' && !h.includes('.') && list.indexOf(h) === i)
+    .filter(
+      (h, i, list) => h && h !== copiesColumn(set) && !h.includes('.') && list.indexOf(h) === i
+    )
   const field = (name: string): string => {
     if (!all.includes(name))
       throw new CliError(`no field "${name}" (fields: ${all.join(', ') || 'none'})`)
     return name
   }
   const rows = sheet.rows.map((_, i) => i)
-  const amounts = rowAmounts(sheet, rows)
+  const amounts = rowAmounts(sheet, rows, copiesColumn(set))
   const values = (name: string): ReturnType<typeof fieldValues> =>
     fieldValues(sheet, name, rows, tpl, project.templates, project.file.variables)
   const int = (flag: string, def: number): number => {
@@ -1085,7 +1108,7 @@ async function stats(p: Parsed): Promise<number> {
       const rs = other.data.rows.map((_, i) => i)
       add(
         fieldValues(other.data, f, rs, t, project.templates, project.file.variables).values,
-        rowAmounts(other.data, rs)
+        rowAmounts(other.data, rs, copiesColumn(other))
       )
     }
     const N = [...deck.values()].reduce((a, b) => a + b, 0)
@@ -1540,7 +1563,12 @@ export async function runCli(args: string[]): Promise<number> {
     return 2
   }
   try {
-    return await fn(parseArgs(rest))
+    const parsed = parseArgs(rest)
+    // cartelle condivise: quelle dell'app su questo computer, poi quelle date con --shared
+    await loadSharedSettings()
+    if (typeof parsed.flags.shared === 'string')
+      setComputerFolders({ ...computerFolderPaths(), ...parseSharedFlag(parsed.flags.shared) })
+    return await fn(parsed)
   } catch (e) {
     const m = messageFromError(e)
     const text = m.key === 'error.generic' ? String(m.params?.text ?? '') : messageText(m)
