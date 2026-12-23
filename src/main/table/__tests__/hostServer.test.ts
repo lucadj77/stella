@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
@@ -193,6 +193,37 @@ describe('server del tavolo in rete', () => {
       expect((await fetch(`${base}/api/face?v=a&key=Y`)).status).toBe(404)
       expect(asked).toBe(3)
       expect((await fetch(`${base}/api/face?v=a`)).status).toBe(400)
+    } finally {
+      await host.close()
+    }
+  })
+
+  it('manda i file dell’app compressi e tiene in cache quelli con l’impronta', async () => {
+    const web = await mkdtemp(join(tmpdir(), 'stella-web-'))
+    await writeFile(join(web, 'index.html'), '<!doctype html>tavolo')
+    await mkdir(join(web, 'assets'))
+    const code = 'console.log("tavolo");\n'.repeat(2000)
+    await writeFile(join(web, 'assets', 'index-abc.js'), code)
+    const host = await startTableHost({
+      projectName: 'Gioco',
+      webDir: web,
+      zip: async () => new Uint8Array(),
+      onEvent: () => undefined
+    })
+    try {
+      const base = `http://127.0.0.1:${host.port}`
+      for (const enc of ['br', 'gzip']) {
+        const r = await fetch(`${base}/assets/index-abc.js`, {
+          headers: { 'accept-encoding': enc }
+        })
+        expect(r.headers.get('content-encoding')).toBe(enc)
+        expect(Number(r.headers.get('content-length'))).toBeLessThan(code.length / 10)
+        expect(r.headers.get('cache-control')).toContain('immutable')
+        expect(await r.text()).toBe(code)
+      }
+      const plain = await fetch(`${base}/`, { headers: { 'accept-encoding': 'identity' } })
+      expect(plain.headers.get('content-encoding')).toBeNull()
+      expect(plain.headers.get('cache-control')).toBe('no-cache')
     } finally {
       await host.close()
     }

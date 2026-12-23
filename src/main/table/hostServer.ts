@@ -8,6 +8,8 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'http'
 import { randomUUID } from 'crypto'
 import { readFile, stat } from 'fs/promises'
+import { promisify } from 'util'
+import { brotliCompress, constants as zlib, gzip } from 'zlib'
 import { extname, join, normalize, resolve, sep } from 'path'
 import {
   changePerson,
@@ -59,6 +61,35 @@ export interface TableHost {
   change(id: string, change: { name?: string; color?: string; role?: NetPerson['role'] }): void
   people(): NetPerson[]
   close(): Promise<void>
+}
+
+const brotli = promisify(brotliCompress)
+const gzipAsync = promisify(gzip)
+/** I tipi di file che si comprimono (testo): le immagini lo sono già */
+const PACK = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.webmanifest'])
+
+/**
+ * Comprime un file per gli ospiti (brotli o gzip, come accetta il browser), una volta sola per
+ * versione del file: i tunnel gratuiti possono essere lenti e i file dell'app pesano qualche MB
+ */
+const packed = new Map<string, Promise<Buffer>>()
+function pack(file: string, mtime: number, data: Buffer, how: 'br' | 'gzip'): Promise<Buffer> {
+  const key = `${how}|${file}|${mtime}`
+  let p = packed.get(key)
+  if (!p) {
+    p =
+      how === 'br'
+        ? brotli(data, {
+            params: {
+              [zlib.BROTLI_PARAM_QUALITY]: 9,
+              [zlib.BROTLI_PARAM_SIZE_HINT]: data.length
+            }
+          })
+        : gzipAsync(data, { level: 9 })
+    packed.set(key, p)
+    p.catch(() => packed.delete(key))
+  }
+  return p
 }
 
 const TYPES: Record<string, string> = {
@@ -230,12 +261,29 @@ export async function startTableHost(opts: HostOptions): Promise<TableHost> {
       return
     }
     try {
-      if ((await stat(file)).isDirectory()) file = join(file, 'index.html')
-      const data = await readFile(file)
-      res.writeHead(200, {
-        'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'Cache-Control': 'no-cache'
-      })
+      let info = await stat(file)
+      if (info.isDirectory()) {
+        file = join(file, 'index.html')
+        info = await stat(file)
+      }
+      const ext = extname(file).toLowerCase()
+      let data: Buffer = await readFile(file)
+      const headers: Record<string, string> = {
+        'Content-Type': TYPES[ext] ?? 'application/octet-stream',
+        // i file in assets/ hanno l'impronta nel nome: non cambiano, il browser li tiene
+        'Cache-Control': /^assets[/\\]/.test(rel)
+          ? 'public, max-age=31536000, immutable'
+          : 'no-cache'
+      }
+      const accepts = String(req.headers['accept-encoding'] ?? '')
+      const how = /\bbr\b/.test(accepts) ? 'br' : /\bgzip\b/.test(accepts) ? 'gzip' : null
+      if (how && PACK.has(ext) && data.length > 1024) {
+        data = await pack(file, info.mtimeMs, data, how)
+        headers['Content-Encoding'] = how
+        headers['Vary'] = 'Accept-Encoding'
+      }
+      headers['Content-Length'] = String(data.length)
+      res.writeHead(200, headers)
       res.end(req.method === 'HEAD' ? undefined : data)
     } catch {
       res.writeHead(404)
