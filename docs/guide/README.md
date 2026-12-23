@@ -74,6 +74,7 @@ Questions, help and ideas, in English and Italian: the [Stella Game Center Disco
 17. [The web version](#17-the-web-version)
 18. [Project files](#18-project-files)
 19. [Keyboard shortcuts](#19-keyboard-shortcuts)
+20. [Frequently asked questions](#20-frequently-asked-questions)
 
 ## Installing Stella
 
@@ -187,7 +188,7 @@ In the ⚙ menu, **Updates** chooses the channel. **Stable** offers only officia
 
 On the start screen, at the bottom right, **What's new** shows what changed in the installed version, even offline, and **Check for updates** asks GitHub right away whether a newer version exists, and says so when you already have the latest.
 
-To create a project you write its name and location. The folder takes the project name, with `_` instead of spaces (`My game` becomes `My_game`): the project name stays as you wrote it, and you can change it at any time in **Project info…**. By default the location is `Documents/Stella` and the data file is Excel (`.xlsx`). **Data file options** shows the choice of format: Excel, OpenDocument (`.ods`) or **A file you already have (.xlsx, .ods, .csv)…**. With the last one the project starts from a file you already have: Stella makes a copy in the project's `data` folder and its sheets become sets with **New set** (see [Using an Excel file you already have](existing-excel.md)).
+To create a project you write its name and location. The folder takes the project name, with `_` instead of spaces (`My game` becomes `My_game`): the project name stays as you wrote it, and you can change it at any time in **Project info…**. By default the location is `Documents/Stella` and the data file is Excel (`.xlsx`). **Data file options** shows the choice of format: Excel, OpenDocument (`.ods`) or **A file you already have (.xlsx, .ods, .csv)…**. With the last one the project starts from a file you already have: Stella makes a copy in the project's `data` folder and its sheets are linked with **New component**, in the **Sheet** menu (see [Using an Excel file you already have](existing-excel.md)).
 
 ![The window to create a new project](img/nuovo-progetto.png)
 
@@ -1760,3 +1761,64 @@ Every shortcut is written first with the Mac ⌘ key and then, after the slash, 
 | preview         | double click, Ctrl+Enter, Esc                    | edit a layer on the component, close the edit, cancel it                                      |
 | preview, editor | Alt+click                                        | selects the layer underneath                                                                  |
 | game table      | see the Keys tab                                 | every key of the table, listed in the Keys tab of the side panel                              |
+
+## 20. Frequently asked questions
+
+The questions that come up most often, with a short answer and the chapter to read more. The answers are for version 1.20.0-beta.1 and later; where 1.19 behaves differently, it says so. For everything else there is the [Discord server](https://discord.gg/bkP3a3CwkP).
+
+### I already have an Excel file with my cards: how do I use it?
+
+In **New project** open **Data file options**, under **Data file** choose **A file you already have (.xlsx, .ods, .csv)…** and pick the file with **Choose…**: Stella makes a copy in the project's `data` folder. Then press **+ New component**, keep **New template** and choose your sheet in the **Sheet** menu. The template starts with one layer per column, already linked, and the cards are there right away: what is left is arranging the layers on the canvas.
+
+For a template you already have, choose **Existing template** instead, then the template and the sheet. Formulas, charts and working read-only are explained in [Using an Excel file you already have](existing-excel.md).
+
+In 1.19 the **Sheet** menu lists the sheets of the file only with **Existing template**: first create the template (below **New component**, **New template**), then the component with **Existing template**.
+
+### The copies of each card are in a column that is not called amount
+
+When you link a sheet in **New component**, the **Copies column** menu already suggests the right column: `amount` if there is one, otherwise a column called copies, quantity, qty or similar. For a set that already exists, choose it with **Copies column…** in the set's **⋯** menu. Table, export, statistics and the game table count with it ([5.2](#52-table-and-grid)).
+
+In 1.19 copies are read only from the `amount` column: rename the column heading in the sheet.
+
+### What does "No component has a field “…” yet" mean?
+
+The layer, with **Field** under **Takes the value from**, reads the column with its own name, but no component that uses this template has that column. Usually the template is not used by any component yet: create the component with **New component** › **Existing template**, choosing the template and the sheet. Afterwards the layer panel shows "From the field “name” (Troops)", with the names of the column and the set.
+
+If the notice stays, the sheet has no column with that name: rename the layer like the column heading, or write the heading in the **Field** box ([4.4](#44-layer-properties)).
+
+### "Visible if" shows the layer even where the cell is empty
+
+An empty cell takes the base value of the layer with the same name: the **Default image** of an image layer, the **Default text** of a text layer. So for the condition the cell is not empty. If you want it to stay empty, clear that layer's default value.
+
+From 1.20.0-beta.1 the **Visible if…** window says so by itself, below the result of the condition: "With an empty cell, … is still «…», the base value of the … layer".
+
+### The eye does not hide a layer that has a condition
+
+From 1.20.0-beta.1 it does: closing the eye in the **Layers** panel hides the layer in the editor and on the cards, even where the condition is true; opening it again brings the condition back as it was. A `layer.visible` column in the sheet still decides card by card. In 1.19 the eye does not hide layers with **Visible if**.
+
+### The cards show "missing: knight.png"
+
+The column holds the name of an image that is not among the project images. Add it with **Add images…** in the image chooser (the button with the picture next to the field): the file name must be the same as the one in the cell ([8.1](#81-project-images)).
+
+### After an update, on the Mac Stella's icon is the old one or shows random pixels
+
+macOS keeps the app icons aside and sometimes does not refresh them. To clear that store, in Terminal (Applications → Utilities → Terminal):
+
+```bash
+sudo rm -rf /Library/Caches/com.apple.iconservices.store
+killall Dock Finder
+```
+
+The first command asks for the Mac's password and deletes only the icon store, which macOS rebuilds by itself; the second closes Dock and Finder, which open again right away. If the icon does not change, restart the Mac.
+
+### I can't find the panel on the left with the whole project any more
+
+From 1.20.0-beta.1 it comes back with ⚙ › **Side panel** › **Shown**; it shows only when the window is wide enough ([3](#3-the-project-window)). In 1.19 the same items are in the areas at the top (**Components**, **Documents**, **Playtest**) and in **Manage the project**.
+
+### macOS or Windows won't open Stella
+
+Stella is not signed with an Apple or Microsoft certificate, so the first time the system asks for confirmation: on the Mac with **Open Anyway** in **System Settings → Privacy & Security**, on Windows with **More info** and **Run anyway**. If macOS says Stella "is damaged", there is a command to type in Terminal. All the steps are in [Installing Stella](#installing-stella).
+
+### Where do I ask for help or report a bug?
+
+On the [Stella Game Center Discord server](https://discord.gg/bkP3a3CwkP), in English or Italian, or with a report in the [GitHub issues](https://github.com/lucadj77/stella/issues). It helps a lot to give the version of Stella (it is below the name on the start screen), the system and the steps that lead to the problem, with a screenshot.

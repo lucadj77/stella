@@ -12,15 +12,31 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **A component inside another component.** An image layer can show a component of the project (a card, a token, a board) instead of a picture: choose it with the new **Component** tool in the editor bar, or with the cards button next to the image name. It is the real component, with the data of its row, so when the card changes, every place that shows it changes too, with no images to export. The reference can come from a column, so each card or board can show a different one, and the component form has the same button. Useful for reference cards, player boards that show cards, and rules pages drawn with a template.
 
+### Italiano
+
+#### Novità
+
+- **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine: si sceglie con il nuovo strumento **Componente** nella barra dell'editor, o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero, con i dati della sua riga: se la carta cambia, cambia anche ovunque è mostrata, senza esportare immagini. Il riferimento può venire da una colonna, così ogni carta o plancia ne mostra uno diverso, e il modulo del componente ha lo stesso pulsante. Serve per carte riassuntive, plance che mostrano carte e pagine di regolamento disegnate con un template.
+
+## 1.20.0-beta.2
+
+### English
+
+#### Improved
+
+- **Frequently asked questions in the guide.** A new chapter 20 answers the questions that come up most often: using an Excel file you already have, copies in a column other than `amount`, the "No component has a field" notice, "Visible if" with empty cells, the eye on layers with a condition, "missing:" images, the old Stella icon on the Mac after an update (with the command that refreshes it), the side panel, opening Stella the first time, where to ask for help. It can be read in the Help window too.
+- The guide chapter on using an Excel file you already have now starts from **New component › New template** with the sheet chosen.
+
 #### Fixes
 
 - **Value layers are calculated in the right order.** A Value layer whose formula uses another Value layer, such as `=SWITCH({set.name}; "red deck"; "red"; {color})`, now gets that layer's result wherever it sits in the Layers list. Before, a formula placed above the layer it read (where new layers go) saw it empty, so a fill set to `{player}` stayed empty until the layer was moved below.
 
 ### Italiano
 
-#### Novità
+#### Migliorato
 
-- **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine: si sceglie con il nuovo strumento **Componente** nella barra dell'editor, o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero, con i dati della sua riga: se la carta cambia, cambia anche ovunque è mostrata, senza esportare immagini. Il riferimento può venire da una colonna, così ogni carta o plancia ne mostra uno diverso, e il modulo del componente ha lo stesso pulsante. Serve per carte riassuntive, plance che mostrano carte e pagine di regolamento disegnate con un template.
+- **Domande frequenti nella guida.** Un nuovo capitolo 20 risponde alle domande che arrivano più spesso: usare un file Excel che hai già, copie in una colonna diversa da `amount`, l'avviso «Nessun componente ha ancora un campo», «Visibile se» con le celle vuote, l'occhio sui livelli con una condizione, le immagini «manca:», l'icona vecchia di Stella sul Mac dopo un aggiornamento (con il comando che la rinfresca), il pannello laterale, aprire Stella la prima volta, dove chiedere aiuto. Si legge anche nella finestra Aiuto.
+- Il capitolo della guida sul file Excel che hai già ora parte da **Nuovo componente › Template nuovo** con il foglio scelto.
 
 #### Correzioni
 

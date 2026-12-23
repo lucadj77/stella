@@ -74,6 +74,7 @@ Domande, aiuto e idee, in italiano e in inglese: il [server Discord di Stella Ga
 17. [La versione web](#17-la-versione-web)
 18. [I file del progetto](#18-i-file-del-progetto)
 19. [Scorciatoie da tastiera](#19-scorciatoie-da-tastiera)
+20. [Domande frequenti](#20-domande-frequenti)
 
 ## Installare Stella
 
@@ -187,7 +188,7 @@ Nel menu ⚙, **Aggiornamenti** sceglie il canale. **Stabile** propone solo le v
 
 Nella schermata di ingresso, in basso a destra, **Novità** mostra le novità della versione in uso, anche senza rete, e **Controlla aggiornamenti** chiede subito a GitHub se c'è una versione più recente, e lo dice anche quando hai già l'ultima.
 
-Per creare un progetto si scrivono il nome e la posizione. La cartella prende il nome del progetto, con `_` al posto degli spazi (`Il mio gioco` diventa `Il_mio_gioco`): il nome del progetto resta quello scritto, e si cambia quando vuoi in **Informazioni progetto…**. Di base la posizione è `Documenti/Stella` e il file dei dati è Excel (`.xlsx`). **Opzioni del file dei dati** mostra la scelta del formato: Excel, OpenDocument (`.ods`) o **Un file che hai già (.xlsx, .ods, .csv)…**. Con quest'ultimo il progetto parte da un file che hai già: Stella ne fa una copia nella cartella `data` del progetto e i suoi fogli diventano set con **Nuovo set** (vedi [Usare un file Excel che hai già](excel-esistente.md)).
+Per creare un progetto si scrivono il nome e la posizione. La cartella prende il nome del progetto, con `_` al posto degli spazi (`Il mio gioco` diventa `Il_mio_gioco`): il nome del progetto resta quello scritto, e si cambia quando vuoi in **Informazioni progetto…**. Di base la posizione è `Documenti/Stella` e il file dei dati è Excel (`.xlsx`). **Opzioni del file dei dati** mostra la scelta del formato: Excel, OpenDocument (`.ods`) o **Un file che hai già (.xlsx, .ods, .csv)…**. Con quest'ultimo il progetto parte da un file che hai già: Stella ne fa una copia nella cartella `data` del progetto e i suoi fogli si collegano con **Nuovo componente**, nel menu **Foglio** (vedi [Usare un file Excel che hai già](excel-esistente.md)).
 
 ![La finestra per creare un nuovo progetto](img/nuovo-progetto.png)
 
@@ -1760,3 +1761,64 @@ Ogni scorciatoia è scritta prima con il tasto ⌘ del Mac e poi, dopo la barra,
 | anteprima         | doppio clic, Ctrl+Invio, Esc                     | modifica un livello sul componente, chiude la modifica, la annulla                                           |
 | anteprima, editor | Alt+clic                                         | seleziona il livello che sta sotto                                                                           |
 | tavolo di gioco   | scheda Tasti                                     | tutti i tasti del tavolo, elencati nella scheda Tasti del pannello laterale                                  |
+
+## 20. Domande frequenti
+
+Le domande che arrivano più spesso, con una risposta breve e il capitolo in cui approfondire. Le risposte valgono per la versione 1.20.0-beta.1 e successive; dove la 1.19 si comporta in un altro modo, è detto. Per tutto il resto c'è il [server Discord](https://discord.gg/bkP3a3CwkP).
+
+### Ho già un file Excel con le carte: come lo uso?
+
+In **Nuovo progetto** apri **Opzioni del file dei dati**, in **File dei dati** scegli **Un file che hai già (.xlsx, .ods, .csv)…** e indica il file con **Scegli…**: Stella ne fa una copia nella cartella `data` del progetto. Poi premi **+ Nuovo componente**, lascia **Template nuovo** e nel menu **Foglio** scegli il tuo foglio. Il template nasce con un livello per ogni colonna, già collegato, e le carte ci sono subito: resta da sistemare i livelli sulla tela.
+
+Per un template che hai già, scegli invece **Template esistente**, poi il template e il foglio. Formule, grafici e lavoro in sola lettura sono spiegati in [Usare un file Excel che hai già](excel-esistente.md).
+
+Nella 1.19 il menu **Foglio** elenca i fogli del file solo con **Template esistente**: prima crei il template (sotto **Nuovo componente**, **Nuovo template**), poi il componente con **Template esistente**.
+
+### Le copie di ogni carta sono in una colonna che non si chiama amount
+
+Quando colleghi un foglio in **Nuovo componente**, il menu **Colonna delle copie** propone già la colonna giusta: `amount` se c'è, se no una colonna che si chiama copie, quantità, qty o simili. Per un set che esiste già, la scegli con **Colonna delle copie…** nel menu **⋯** del set. Tabella, esportazione, statistiche e tavolo di gioco contano con quella ([5.2](#52-tabella-e-griglia)).
+
+Nella 1.19 le copie si leggono solo dalla colonna `amount`: rinomina l'intestazione della colonna nel foglio.
+
+### Che cosa vuol dire «Nessun componente ha ancora un campo «…»»?
+
+Il livello, con **Campo** in **Prende il valore da**, legge la colonna che ha il suo stesso nome, ma nessun componente che usa questo template ha quella colonna. Di solito il template non è ancora usato da nessun componente: crea il componente con **Nuovo componente** › **Template esistente**, scegliendo il template e il foglio. Dopo, nel pannello del livello compare «Dal campo «nome» (Truppe)», con il nome della colonna e del set.
+
+Se l'avviso resta, nel foglio non c'è una colonna con quel nome: rinomina il livello come l'intestazione della colonna, oppure scrivi l'intestazione nel riquadro **Campo** ([4.4](#44-le-proprietà-dei-livelli)).
+
+### «Visibile se» mostra il livello anche dove la cella è vuota
+
+Una cella vuota prende il valore di base del livello con lo stesso nome: l'**Immagine di base** di un livello immagine, il **Testo di base** di un livello testo. Per la condizione quindi la cella non è vuota. Se vuoi che resti vuota, cancella il valore di base di quel livello.
+
+Dalla 1.20.0-beta.1 la finestra **Visibile se…** lo dice da sola, sotto il risultato della condizione: «Con la cella vuota … vale comunque «…», il valore di base del livello …».
+
+### L'occhio non nasconde un livello che ha una condizione
+
+Dalla 1.20.0-beta.1 sì: chiudendo l'occhio nel pannello **Livelli** il livello sparisce nell'editor e sulle carte, anche dove la condizione è vera; riaprendolo la condizione torna a valere com'era. Una colonna `livello.visible` nel foglio decide ancora carta per carta. Nella 1.19 l'occhio non nasconde i livelli con **Visibile se**.
+
+### Sulle carte compare «manca: fante.png»
+
+Nella colonna c'è il nome di un'immagine che non è tra le immagini del progetto. Aggiungila con **Aggiungi immagini…** nella scelta delle immagini (il pulsante con l'immagine accanto al campo): il nome del file deve essere lo stesso scritto nella cella ([8.1](#81-immagini-del-progetto)).
+
+### Dopo un aggiornamento, sul Mac l'icona di Stella è quella vecchia o ha dei pixel a caso
+
+macOS tiene da parte le icone delle app e a volte non le aggiorna. Per svuotare quella memoria, nel Terminale (Applicazioni → Utility → Terminale):
+
+```bash
+sudo rm -rf /Library/Caches/com.apple.iconservices.store
+killall Dock Finder
+```
+
+Il primo comando chiede la password del Mac e cancella solo la memoria delle icone, che macOS ricrea da solo; il secondo chiude Dock e Finder, che si riaprono subito. Se l'icona non cambia, riavvia il Mac.
+
+### Non trovo più il pannello a sinistra con tutto il progetto
+
+Dalla 1.20.0-beta.1 si rimette in ⚙ › **Pannello laterale** › **Visibile**; compare solo con la finestra abbastanza ampia ([3](#3-la-finestra-del-progetto)). Nella 1.19 le stesse voci stanno nelle aree in alto (**Componenti**, **Documenti**, **Playtest**) e in **Gestisci il progetto**.
+
+### macOS o Windows non vogliono aprire Stella
+
+Stella non è firmata con un certificato di Apple o di Microsoft, quindi la prima volta il sistema chiede conferma: sul Mac con **Apri comunque** in **Impostazioni di Sistema → Privacy e sicurezza**, su Windows con **Ulteriori informazioni** e **Esegui comunque**. Se macOS dice che Stella «è danneggiata», c'è un comando da dare nel Terminale. Tutti i passi sono in [Installare Stella](#installare-stella).
+
+### Dove chiedo aiuto o segnalo un errore?
+
+Sul [server Discord di Stella Game Center](https://discord.gg/bkP3a3CwkP), in italiano o in inglese, oppure con una segnalazione nelle [issue su GitHub](https://github.com/lucadj77/stella/issues). Aiuta molto scrivere la versione di Stella (è sotto il nome nella schermata di ingresso), il sistema e i passi che portano al problema, con uno screenshot.
