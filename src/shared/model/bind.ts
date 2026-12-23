@@ -723,6 +723,8 @@ function textProblems(layer: string, text: string, ctx: BindContext): Message[] 
   if (ctx.assets)
     for (const name of new Set(markupRefs(text))) {
       if (!name) continue
+      // {page:Titolo} nei testi con le funzioni avanzate lo risolve il disegno (pageIndex.ts)
+      if (name.startsWith('page:')) continue
       // un'icona composta, anche con gli argomenti ({costo:3}), non ha un file
       if (imageVariable(name.split(':')[0], ctx.variables)?.layers) continue
       // di una variabile immagine si controlla il file

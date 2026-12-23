@@ -42,3 +42,21 @@ export function pagePngNames(name: string, n: number): string[] {
     (_, i) => `${name}/${name}-${String(i + 1).padStart(digits, '0')}.png`
   )
 }
+
+/**
+ * Le pagine di un documento avanzato con un testo che non entra nel suo riquadro, lette dagli SVG
+ * delle pagine (attributi data-overflow e data-flow-more del disegno): numero della pagina, da 1,
+ * livelli e, per un testo che continua, quante pagine mancano
+ */
+export function pageOverflows(
+  svgs: string[]
+): { page: number; layers: string[]; missing: number }[] {
+  const out: { page: number; layers: string[]; missing: number }[] = []
+  svgs.forEach((svg, i) => {
+    const layers = [...new Set([...svg.matchAll(/data-overflow="([^"]*)"/g)].map((m) => m[1]))]
+    if (!layers.length) return
+    const missing = Math.max(0, ...[...svg.matchAll(/data-flow-more="(\d+)"/g)].map((m) => +m[1]))
+    out.push({ page: i + 1, layers, missing })
+  })
+  return out
+}

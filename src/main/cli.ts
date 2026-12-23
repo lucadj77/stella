@@ -44,7 +44,7 @@ import { ttsCloudEnv } from './tts/env'
 import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf } from './export/docPdf'
-import { pagePngNames, pagesHtml } from '../shared/pagesExport'
+import { pageOverflows, pagePngNames, pagesHtml } from '../shared/pagesExport'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
 import { loadProject } from './project/load'
@@ -57,6 +57,8 @@ import {
 import { loadSharedSettings, parseSharedFlag } from './project/sharedSettings'
 import { createProject } from './project/create'
 import { saveData } from './project/save'
+import { pageDocument } from '../shared/model/pageDocument'
+import { freeTemplateName } from '../shared/model/names'
 import { inspectDataFile } from './project/inspect'
 import { checkDataFile } from '../shared/model/dataCheck'
 import { saveTemplate } from './project/templates'
@@ -181,6 +183,12 @@ Commands:
   docs <project> [<name>]              The project documents (docs/*.md: rules, sell sheet,
                                        appendix), all or one, with their problems (cards or
                                        images not found); write them as Markdown files there
+  new-doc <project> <name> [--advanced [--size A4|A5|Letter|A4-landscape|WxH]] [--lang en|it]
+                                       Create a document: docs/<name>.md with the sections of a
+                                       rulebook, or with --advanced an advanced document (a set
+                                       of pages, one row per page) with its page template and
+                                       the variants cover, text and picture, picture and back,
+                                       as New advanced document in the app (backup first)
   export-doc <project> [<name>] [--format pdf|html|docx|md|png] [--out folder] [--lang L]
                                        Export the documents, all or one, as in the app: PDF
                                        (default), standalone HTML, Word (docx), or Markdown with
@@ -905,6 +913,72 @@ async function create(p: Parsed): Promise<number> {
   return 0
 }
 
+/** Misure delle pagine di un documento nuovo, in mm */
+const DOC_SIZES: Record<string, [number, number]> = {
+  a4: [210, 297],
+  a5: [148, 210],
+  letter: [215.9, 279.4],
+  'a4-landscape': [297, 210]
+}
+
+/**
+ * Un documento nuovo: Markdown in docs/<nome>.md, o con --advanced un documento avanzato (set di
+ * pagine) con il template di pagina e le sue varianti, come «Nuovo documento avanzato» nell'app
+ */
+async function newDoc(p: Parsed): Promise<number> {
+  const project = await open(p.positional[0])
+  const name = p.positional[1]?.trim()
+  if (!name) throw new CliError('missing document name')
+  await checkWritable(project.folder)
+  const it = (typeof p.flags.lang === 'string' ? p.flags.lang : 'en').toLowerCase() === 'it'
+  const taken = [
+    ...project.sets.map((x) => x.name),
+    ...(project.documents ?? []).map((d) => d.name)
+  ]
+  if (taken.some((x) => x.toLowerCase() === name.toLowerCase()))
+    throw new CliError(`a document or set named "${name}" already exists`)
+  if (!p.flags.advanced) {
+    const text = it
+      ? `# ${name}\n\n## Scopo del gioco\n\n## Componenti\n\n## Preparazione\n\n## Il turno\n\n## Fine della partita\n`
+      : `# ${name}\n\n## Goal of the game\n\n## Components\n\n## Setup\n\n## The turn\n\n## End of the game\n`
+    await saveDocument(project.folder, name, text)
+    print(`Document: docs/${name}.md`)
+    return 0
+  }
+  checkDataWritable(project)
+  if (project.file.dataFile.toLowerCase().endsWith('.csv'))
+    throw new CliError('an advanced document needs its own sheet: the data file is a CSV')
+  const sizeFlag = typeof p.flags.size === 'string' ? p.flags.size.toLowerCase() : 'a4'
+  const custom = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(sizeFlag)
+  const size = DOC_SIZES[sizeFlag] ?? (custom ? [+custom[1], +custom[2]] : undefined)
+  if (!size || size[0] < 20 || size[1] < 20)
+    throw new CliError('--size: A4, A5, Letter, A4-landscape or WxH in mm (e.g. 200x200)')
+  const names = it
+    ? ['pagina', 'copertina', 'testo e immagine', 'illustrazione', 'retro']
+    : ['page', 'cover', 'text and picture', 'picture', 'back']
+  const templateNames = project.templates.map((t) => t.name)
+  const free: string[] = []
+  for (const n of names) free.push(freeTemplateName(`${name} ${n}`, [...templateNames, ...free]))
+  const [page, cover, side, picture, back] = free
+  const doc = pageDocument({ page, cover, side, picture, back, sheet: name }, size[0], size[1], {
+    title: name,
+    subtitle: it ? 'Regole del gioco' : 'Rules of the game',
+    heading: it ? 'Panoramica' : 'Overview',
+    text: it
+      ? 'Scrivi qui il testo della pagina. Ogni riga del foglio è una pagina: la colonna template sceglie la variante.'
+      : 'Write the text of the page here. Each row of the sheet is a page: the template column chooses its layout.'
+  })
+  const done = await backup(project)
+  for (const t of doc.templates) await saveTemplate(project.folder, t)
+  await saveData(project.folder, {
+    file: { ...project.file, sets: [...project.file.sets, { name, template: page }] },
+    sheets: [doc.sheet]
+  })
+  print(`Advanced document: set "${name}" (one row per page), templates ${free.join(', ')}`)
+  done()
+  return 0
+}
+
 /** I template pronti, o un template pronto o un pacchetto aggiunto al progetto */
 async function addTemplate(p: Parsed): Promise<number> {
   const lang = readyLanguage(typeof p.flags.lang === 'string' ? p.flags.lang : 'en')
@@ -1335,6 +1409,13 @@ async function exportPageDoc(
       )
     } else {
       const svgs = await Promise.all(files.map((f) => readFile(join(dir, f), 'utf8')))
+      for (const o of pageOverflows(svgs))
+        print(
+          `Warning, page ${o.page}: the text of layer ${o.layers.map((l) => `"${l}"`).join(', ')} does not fit` +
+            (o.missing
+              ? ` (it continues: add ${o.missing} page${o.missing > 1 ? 's' : ''} with an empty cell after the last one)`
+              : '')
+        )
       const html = pagesHtml(svgs, tpl.width, tpl.height, name)
       written = [{ path: `${name}.${kind}`, data: kind === 'pdf' ? await htmlToPdf(html) : html }]
     }
@@ -1616,6 +1697,7 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   playtests,
   docs,
   'export-doc': exportDoc,
+  'new-doc': newDoc,
   stats,
   'check-data': checkData,
   begin,

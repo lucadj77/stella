@@ -1433,6 +1433,7 @@ Un documento avanzato è un set di pagine: ogni riga del foglio è una pagina, d
 
 - un template di pagina («<nome> pagina») con un titolo, il testo e un'immagine in basso, che resta nascosta finché non le dai un valore;
 - la sua variante copertina («<nome> copertina»), con il titolo grande al centro, il sottotitolo sotto e l'immagine sopra;
+- altre tre varianti pronte: «<nome> testo e immagine», con il testo a sinistra e un'illustrazione alta a destra; «<nome> illustrazione», con un'illustrazione grande sotto il titolo e un testo breve sotto; «<nome> retro», con titolo e testo al centro, per l'ultima pagina;
 - il foglio con due pagine: la copertina e una pagina interna. La colonna `template` sceglie la variante di ogni pagina, le colonne `title`, `text` e `image` riempiono i livelli.
 
 Il documento si apre come un componente, con le schede **Pagine** e **Template**, ma nell'area Documenti: nella casa dei Documenti ha la sua scheda accanto ai documenti semplici, e tra i componenti non compare. Una pagina nuova è una riga nuova; una disposizione diversa (una pagina con due colonne, una con una grande illustrazione) è una variante nuova del template di pagina ([4.7](#47-template-derivati)).
@@ -1441,7 +1442,9 @@ Nelle pagine si mettono i componenti veri, non immagini esportate: con lo strume
 
 Il testo della pagina usa le **funzioni avanzate del testo**: nelle proprietà del livello testo c'è l'interruttore **Funzioni avanzate del testo**, già acceso nel livello `text` del template di pagina. Con l'interruttore acceso, il riquadro accetta tutto quello che si scrive in un documento semplice, uno sotto l'altro: paragrafi, titoli, elenchi, note, riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo ([12.2](#122-componenti-e-immagini)-[12.5](#125-schema-del-tavolo)). Così, in mezzo al testo di una colonna, si mette un riquadro o un'anatomia e poi si riprende a scrivere, senza creare un template apposta. Font, corpo, colore, allineamento, interlinea, spazio fra i paragrafi e margini interni sono quelli del livello.
 
-Il pulsante ✎ del campo, nella scheda **Pagine** o nelle proprietà del template, apre l'editor dei documenti sopra tutta la finestra: la pagina è larga come il riquadro del livello, con **+ Aggiungi**, la barra del testo, **Mostra il codice** e **Indice**, come nel documento semplice. Una riga rossa segna dove finisce il riquadro: quello che va oltre non si vede nella pagina, e la pagina nella griglia ha il pallino arancione del testo che non sta. **Fine** torna alla pagina. Il testo non passa da solo alla pagina dopo: quello che non ci sta va spostato a mano nella riga seguente.
+Il pulsante ✎ del campo, nella scheda **Pagine** o nelle proprietà del template, apre l'editor dei documenti sopra tutta la finestra: la pagina è larga come il riquadro del livello, con **+ Aggiungi**, la barra del testo, **Mostra il codice** e **Indice**, come nel documento semplice. Una riga rossa segna dove finisce il riquadro: quello che va oltre non si vede nella pagina, e la pagina nella griglia ha il pallino arancione del testo che non sta. **Fine** torna alla pagina.
+
+**Testo che continua.** Con l'interruttore **Continua nelle pagine dopo**, sotto **Funzioni avanzate del testo** e già acceso nel livello `text` del template di pagina, quello che non entra nel riquadro prosegue nello stesso livello delle pagine che seguono, finché la loro cella è vuota. Il testo intero si scrive nella prima pagina; le pagine dopo hanno la cella `text` vuota e possono avere il loro titolo e la loro immagine. Una pagina con un testo suo nella cella comincia un testo nuovo. Nel modulo, una pagina che continua lo dice («Questa pagina continua il testo della pagina 3») con **Vai alla pagina 3**; se il testo non entra nelle pagine che ci sono, la nota «Il testo non entra» ha **Aggiungi le pagine**, che mette dopo l'ultima le pagine che mancano, con la stessa variante. Nell'editor del testo una riga segna dove comincia ogni pagina. Il riquadro deve avere la stessa misura in tutte le pagine del testo: una variante con il riquadro più stretto, come «testo e immagine», va bene per una pagina che comincia un testo nuovo.
 
 Un normale livello testo resta com'è: l'interruttore serve solo dove si vogliono i blocchi. Titoli, didascalie e numeri di pagina restano livelli testo normali.
 
@@ -1717,19 +1720,20 @@ Il progetto può restare aperto in Stella mentre l'agente lavora. Prima di modif
 
 Il comando `stella` si può usare anche direttamente, per esempio in uno script. I comandi principali:
 
-| comando                                                         | cosa fa                                                                                                                             |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `info <progetto>`                                               | set, template e livelli, variabili, stili, asset, profili di esportazione                                                           |
-| `check <progetto> [--set S] [--lang L]`                         | i problemi dei componenti e dei documenti (immagini o font mancanti, variabili sconosciute, errori di formule, traduzioni mancanti) |
-| `check-data <progetto>`                                         | come viene letto il file dei dati, come **Controlla file dati…**                                                                    |
-| `rows <progetto> <set>`, `set-rows <progetto> <set> <file>`     | leggono e scrivono le righe di un set (con un backup prima)                                                                         |
-| `stats <progetto> <set>`                                        | quanti componenti hanno ogni valore, come **Statistiche**; `--pivot` incrocia due campi, `--draw` dà le probabilità di pesca        |
-| `render <progetto> [--set S] [--card 1,3,5-7] [--lang L]`       | disegna i componenti in PNG                                                                                                         |
-| `export <progetto> --profile NOME [--lang L\|all]`              | esegue un profilo di esportazione salvato                                                                                           |
-| `export-doc <progetto> [<nome>] [--format pdf\|html\|docx\|md]` | esporta i documenti                                                                                                                 |
-| `notes`, `docs`                                                 | leggono le note e i documenti del progetto                                                                                          |
-| `rename-set`, `rename-template`, `pull-sheets`, `new`           | rinominano, scaricano da Google Sheets, creano un progetto                                                                          |
-| `begin`, `end`                                                  | aprono e chiudono il lavoro di un agente sul progetto                                                                               |
+| comando                                                                             | cosa fa                                                                                                                             |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `info <progetto>`                                                                   | set, template e livelli, variabili, stili, asset, profili di esportazione                                                           |
+| `check <progetto> [--set S] [--lang L]`                                             | i problemi dei componenti e dei documenti (immagini o font mancanti, variabili sconosciute, errori di formule, traduzioni mancanti) |
+| `check-data <progetto>`                                                             | come viene letto il file dei dati, come **Controlla file dati…**                                                                    |
+| `rows <progetto> <set>`, `set-rows <progetto> <set> <file>`                         | leggono e scrivono le righe di un set (con un backup prima)                                                                         |
+| `stats <progetto> <set>`                                                            | quanti componenti hanno ogni valore, come **Statistiche**; `--pivot` incrocia due campi, `--draw` dà le probabilità di pesca        |
+| `render <progetto> [--set S] [--card 1,3,5-7] [--lang L]`                           | disegna i componenti in PNG                                                                                                         |
+| `export <progetto> --profile NOME [--lang L\|all]`                                  | esegue un profilo di esportazione salvato                                                                                           |
+| `export-doc <progetto> [<nome>] [--format pdf\|html\|docx\|md]`                     | esporta i documenti                                                                                                                 |
+| `new-doc <progetto> <nome> [--advanced] [--size A4\|A5\|Letter\|A4-landscape\|LxA]` | crea un documento semplice con le sezioni di un regolamento, o con `--advanced` un documento avanzato con le sue varianti           |
+| `notes`, `docs`                                                                     | leggono le note e i documenti del progetto                                                                                          |
+| `rename-set`, `rename-template`, `pull-sheets`, `new`                               | rinominano, scaricano da Google Sheets, creano un progetto                                                                          |
+| `begin`, `end`                                                                      | aprono e chiudono il lavoro di un agente sul progetto                                                                               |
 
 Tutti i dettagli, le opzioni e come lanciare il comando su ogni sistema sono in [docs/cli.md](../cli.md).
 
