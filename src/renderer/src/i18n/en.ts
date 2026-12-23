@@ -2913,6 +2913,8 @@ export const en = {
   'web.desktop.catalogs': 'Updating the game-icons.net and Google Fonts catalogs from the app',
   'web.desktop.data':
     'Starting from a data file you already have, importing a sheet from another file and reading the data file again by itself when it changes',
+  'web.desktop.shared':
+    'Shared image folders, used by several projects without copying the images into each one',
   'web.desktop.ai': 'The stella command and the skill for AI agents (Claude, Codex…)',
   'web.desktop.browser':
     'Independent of the browser: the web version works only in Chrome, Edge and Opera (in Brave after turning on brave://flags/#file-system-access-api), and asks again for permission on the folder each time you open the site',
@@ -4542,7 +4544,7 @@ export const en = {
   'shared.embedded': 'Using the copy inside the project',
   'shared.none': 'This project uses no shared folder.',
   'shared.webHint':
-    'In the browser, shared folders are read from their copy inside the project (shared/ folder), which the project ZIP and online play include.',
+    'Shared folders cannot be added in the browser. Safari and Firefox cannot open folders on the computer at all, and Chrome and Edge ask for permission again for each folder at every session, so a folder used by many projects would need permission every time. Connect shared folders in the desktop app; here the project uses the copies that the project ZIP puts in its shared folder.',
   'shared.missingBanner':
     'The shared folder {name} is not found on this computer: its images are missing.',
   'shared.group': 'Shared folder {name}',

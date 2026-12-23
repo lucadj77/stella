@@ -3013,6 +3013,8 @@ export const de: Record<MessageKey, string> = {
     'Aktualisierung der Kataloge von game-icons.net und Google Fonts aus der App',
   'web.desktop.data':
     'Mit einer bereits vorhandenen Datendatei beginnen, ein Tabellenblatt aus einer anderen Datei importieren und die Datendatei bei Änderungen automatisch neu einlesen',
+  'web.desktop.shared':
+    'Geteilte Bildordner, die mehrere Projekte nutzen, ohne die Bilder in jedes zu kopieren',
   'web.desktop.ai': 'Der Befehl stella und der Skill für KI-Agenten (Claude, Codex…)',
   'web.desktop.browser':
     'Unabhängig vom Browser: Die Webversion funktioniert nur in Chrome, Edge und Opera (in Brave nach Aktivieren von brave://flags/#file-system-access-api) und fragt bei jedem Öffnen der Seite erneut nach der Berechtigung für den Ordner',
@@ -4676,7 +4678,7 @@ export const de: Record<MessageKey, string> = {
   'shared.embedded': 'Die Kopie im Projekt wird verwendet',
   'shared.none': 'Dieses Projekt nutzt keinen geteilten Ordner.',
   'shared.webHint':
-    'Im Browser werden geteilte Ordner aus ihrer Kopie im Projekt gelesen (Ordner shared/), die das Projekt-ZIP und das Online-Spiel enthalten.',
+    'Im Browser lassen sich keine geteilten Ordner hinzufügen. Safari und Firefox öffnen keine Ordner des Computers, und Chrome und Edge fragen in jeder Sitzung für jeden Ordner erneut um Erlaubnis: Ein Ordner, den viele Projekte nutzen, bräuchte jedes Mal die Erlaubnis. Verbinde geteilte Ordner in der Desktop-App; hier nutzt das Projekt die Kopien, die das Projekt-ZIP in seinen Ordner shared legt.',
   'shared.missingBanner':
     'Der geteilte Ordner {name} ist auf diesem Computer nicht zu finden: Seine Bilder fehlen.',
   'shared.group': 'Geteilter Ordner {name}',
