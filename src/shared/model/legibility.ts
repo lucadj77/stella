@@ -36,7 +36,9 @@ const KIND_DEFAULTS: Record<ComponentKind, { cm: number; upsideDown: boolean }> 
   tile: { cm: 100, upsideDown: true },
   board: { cm: 100, upsideDown: true },
   die: { cm: 70, upsideDown: true },
-  standee: { cm: 100, upsideDown: false }
+  standee: { cm: 100, upsideDown: false },
+  // una pagina si legge in mano, come un libro
+  page: { cm: 40, upsideDown: false }
 }
 
 /** Distanza da cui si legge di solito un tipo di componente, e se si legge anche capovolto */

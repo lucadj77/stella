@@ -1009,8 +1009,9 @@ export const en = {
   'tool.snap': 'TTS snap point: where objects snap in Tabletop Simulator, not printed (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rectangle, ellipse, polygon, star or line',
-  'assetPicker.component': "Component…",
-  'assetPicker.componentHint': "Show a component of the project (a card, a token, a board) instead of an image",
+  'assetPicker.component': 'Component…',
+  'assetPicker.componentHint':
+    'Show a component of the project (a card, a token, a board) instead of an image',
   'assetPicker.skip': 'No image for now',
   'assetPicker.selectShown': 'Select all shown',
   'assetPicker.selectShownHint': 'Select every image shown, in the current folder and search',
@@ -1439,6 +1440,13 @@ export const en = {
   'kind.board.thisOnly': 'this board only',
   'kind.board.many': 'boards',
   'kind.board.add': '+ Board',
+  'kind.page': 'Page',
+  'kind.page.hint':
+    'A page of an advanced document, such as a rulebook or a player aid: it stays out of the game components.',
+  'kind.page.one': 'page',
+  'kind.page.thisOnly': 'this page only',
+  'kind.page.many': 'pages',
+  'kind.page.add': '+ Page',
   'kind.die': 'Die face',
   'kind.die.hint': 'Each row of the set is a face: the faces in a row make a die (six for a d6).',
   'kind.die.one': 'face',
@@ -1506,6 +1514,10 @@ export const en = {
   'format.board500': 'Square 50 cm',
   'format.a3': 'A3 landscape',
   'format.a4': 'A4 landscape',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 landscape',
   'format.face16': 'Face 16 mm',
   'format.face19': 'Face 19 mm',
   'format.face25': 'Face 25 mm',
@@ -1672,7 +1684,8 @@ export const en = {
   'bind.missingParameter': 'Layer {layer}: {{name}} needs parameter {n}, written as {{name}:…}',
   'bind.unknownRef': 'Layer {layer}: {{name}} is not a field or an image in assets',
   'bind.component': 'Layer {layer}: {problem}',
-  'bind.component.badRef': 'the component "{ref}" is not written correctly (card:Set/3 or card:Set/name=Value)',
+  'bind.component.badRef':
+    'the component "{ref}" is not written correctly (card:Set/3 or card:Set/name=Value)',
   'bind.component.missing': 'the component "{ref}" cannot be drawn',
   'bind.component.loop': 'the component "{ref}" contains itself, or too many components are nested',
   'bind.missingVariableImage':
@@ -2328,6 +2341,22 @@ export const en = {
   'documents.word.lost.images': 'images in formats Stella does not read',
   'documents.word.lost.comments': 'comments',
   'sidebar.newDocument': 'New document',
+  'documents.advanced': 'Advanced document',
+  'documents.newSimple': 'New simple document',
+  'documents.newSimpleHint':
+    'Text that flows from page to page, with titles, cards and tables: rules, FAQ',
+  'documents.newAdvanced': 'New advanced document',
+  'documents.newAdvancedHint':
+    'Pages designed in the template editor, one row per page: sell sheet, player aid, illustrated rules',
+  'documents.advancedIntro':
+    'Each page is drawn with the template editor: a page template, a cover variant and one row of the sheet per page. You can add components, shapes and images as in any template.',
+  'documents.advancedName': 'Document name',
+  'documents.pageTemplate': '{name} page',
+  'documents.coverTemplate': '{name} cover',
+  'documents.sample.subtitle': 'Rules of the game',
+  'documents.sample.heading': 'Overview',
+  'documents.sample.text':
+    'Write the text of the page here, or in the sheet. Each row of the sheet is a page: the template column chooses its layout.',
   'sidebar.noDocuments':
     'Rules, sell sheet, appendix: text with the components of the game, to export.',
   'documents.newName': 'Rules',
@@ -2426,6 +2455,12 @@ export const en = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Plain text for other programs, with the components as PNG and the images in a folder beside it',
+  'documents.export.png': 'PNG images',
+  'documents.export.pngHint': 'One image per page at 300 dpi, in a folder named after the document',
+  'documents.export.pdfPagesHint':
+    'To print or send: one page per row of the sheet, at the size of the page template',
+  'documents.exportAdvanced': 'Export document…',
+  'documents.exportAdvancedHint': 'PDF, PNG images or HTML of this document, one page per row',
   'documents.exporting': 'Exporting…',
   'documents.exported': 'Saved in {file}.',
   'documents.openFolder': 'Open folder',

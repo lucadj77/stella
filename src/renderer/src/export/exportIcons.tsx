@@ -284,6 +284,13 @@ function kindPicture(kind: ComponentKind): React.JSX.Element {
       )
     case 'standee':
       return <path d={MEEPLE} {...line} fill="var(--accent-soft)" strokeWidth={1.3} />
+    case 'page':
+      return (
+        <>
+          <path d="M6 2.5h9l4 4v15H6z" {...line} />
+          <path d="M9 10h7M9 13h7M9 16h5" {...line} strokeWidth={1} />
+        </>
+      )
   }
 }
 

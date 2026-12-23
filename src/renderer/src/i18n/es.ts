@@ -1022,8 +1022,9 @@ export const es: Record<MessageKey, string> = {
     'Punto de anclaje de TTS: donde se imantan los objetos en Tabletop Simulator, no se imprime (P)',
   'tool.short.snap': 'Anclaje',
   'tool.shapes': 'Rectángulo, elipse, polígono, estrella o línea',
-  'assetPicker.component': "Componente…",
-  'assetPicker.componentHint': "Mostrar un componente del proyecto (una carta, una ficha, un tablero) en lugar de una imagen",
+  'assetPicker.component': 'Componente…',
+  'assetPicker.componentHint':
+    'Mostrar un componente del proyecto (una carta, una ficha, un tablero) en lugar de una imagen',
   'assetPicker.skip': 'Ninguna imagen por ahora',
   'assetPicker.selectShown': 'Seleccionar todas las mostradas',
   'assetPicker.selectShownHint':
@@ -1458,6 +1459,13 @@ export const es: Record<MessageKey, string> = {
   'kind.board.thisOnly': 'solo este tablero',
   'kind.board.many': 'tableros',
   'kind.board.add': '+ Tablero',
+  'kind.page': 'Página',
+  'kind.page.hint':
+    'Una página de un documento avanzado, como un reglamento o una ayuda de juego: queda fuera de los componentes del juego.',
+  'kind.page.one': 'página',
+  'kind.page.thisOnly': 'solo esta página',
+  'kind.page.many': 'páginas',
+  'kind.page.add': '+ Página',
   'kind.die': 'Cara de dado',
   'kind.die.hint':
     'Cada fila del set es una cara: las caras de una fila forman un dado (seis para un d6).',
@@ -1526,6 +1534,10 @@ export const es: Record<MessageKey, string> = {
   'format.board500': 'Cuadrado 50 cm',
   'format.a3': 'A3 horizontal',
   'format.a4': 'A4 horizontal',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Carta (Letter)',
+  'format.pageA4Landscape': 'A4 horizontal',
   'format.face16': 'Cara 16 mm',
   'format.face19': 'Cara 19 mm',
   'format.face25': 'Cara 25 mm',
@@ -1700,9 +1712,11 @@ export const es: Record<MessageKey, string> = {
     'Capa {layer}: {{name}} necesita el parámetro {n}, que se escribe como {{name}:…}',
   'bind.unknownRef': 'Capa {layer}: {{name}} no es un campo ni una imagen de assets',
   'bind.component': 'Capa {layer}: {problem}',
-  'bind.component.badRef': 'el componente "{ref}" no está bien escrito (card:Set/3 o card:Set/nombre=Valor)',
+  'bind.component.badRef':
+    'el componente "{ref}" no está bien escrito (card:Set/3 o card:Set/nombre=Valor)',
   'bind.component.missing': 'el componente "{ref}" no se puede dibujar',
-  'bind.component.loop': 'el componente "{ref}" se contiene a sí mismo, o hay demasiados componentes anidados',
+  'bind.component.loop':
+    'el componente "{ref}" se contiene a sí mismo, o hay demasiados componentes anidados',
   'bind.missingVariableImage':
     'Capa {layer}: la imagen de la variable {name} ({src}) no está en assets',
   'bind.ambiguousRef':
@@ -2372,6 +2386,22 @@ export const es: Record<MessageKey, string> = {
   'documents.word.lost.images': 'imágenes en formatos que Stella no lee',
   'documents.word.lost.comments': 'comentarios',
   'sidebar.newDocument': 'Nuevo documento',
+  'documents.advanced': 'Documento avanzado',
+  'documents.newSimple': 'Nuevo documento simple',
+  'documents.newSimpleHint':
+    'Texto que pasa de una página a otra, con títulos, cartas y tablas: reglamento, preguntas frecuentes',
+  'documents.newAdvanced': 'Nuevo documento avanzado',
+  'documents.newAdvancedHint':
+    'Páginas diseñadas en el editor de plantillas, una fila por página: hoja de venta, ayuda de juego, reglamento ilustrado',
+  'documents.advancedIntro':
+    'Cada página se dibuja con el editor de plantillas: una plantilla de página, una variante portada y una fila de la hoja por página. Puedes añadir componentes, formas e imágenes como en cualquier plantilla.',
+  'documents.advancedName': 'Nombre del documento',
+  'documents.pageTemplate': '{name} página',
+  'documents.coverTemplate': '{name} portada',
+  'documents.sample.subtitle': 'Reglas del juego',
+  'documents.sample.heading': 'Resumen',
+  'documents.sample.text':
+    'Escribe aquí el texto de la página, o en la hoja. Cada fila de la hoja es una página: la columna template elige su diseño.',
   'sidebar.noDocuments':
     'Reglas, ficha de venta, apéndice: texto con los componentes del juego, para exportar.',
   'documents.newName': 'Reglas',
@@ -2476,6 +2506,13 @@ export const es: Record<MessageKey, string> = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Texto sin formato para otros programas, con los componentes como PNG y las imágenes en una carpeta al lado',
+  'documents.export.png': 'Imágenes PNG',
+  'documents.export.pngHint':
+    'Una imagen por página a 300 ppp, en una carpeta con el nombre del documento',
+  'documents.export.pdfPagesHint':
+    'Para imprimir o enviar: una página por fila de la hoja, al tamaño de la plantilla de página',
+  'documents.exportAdvanced': 'Exportar documento…',
+  'documents.exportAdvancedHint': 'PDF, imágenes PNG o HTML de este documento, una página por fila',
   'documents.exporting': 'Exportando…',
   'documents.exported': 'Guardado en {file}.',
   'documents.openFolder': 'Abrir carpeta',

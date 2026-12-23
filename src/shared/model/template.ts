@@ -512,8 +512,18 @@ export const isShapeRotation = (v: unknown): v is ShapeRotation =>
  * Tipo di componente disegnato dal template: cambia le parole dell'interfaccia (una faccia di dado,
  * un segnalino) e l'oggetto proposto in Tabletop Simulator. Assente vale carta.
  */
-export type ComponentKind = 'card' | 'token' | 'tile' | 'board' | 'die' | 'standee'
-export const COMPONENT_KINDS: ComponentKind[] = ['card', 'token', 'tile', 'board', 'die', 'standee']
+export type ComponentKind = 'card' | 'token' | 'tile' | 'board' | 'die' | 'standee' | 'page'
+export const COMPONENT_KINDS: ComponentKind[] = [
+  'card',
+  'token',
+  'tile',
+  'board',
+  'die',
+  'standee',
+  'page'
+]
+/** I tipi dei componenti del gioco: tutti tranne la pagina, che fa parte dei documenti */
+export const GAME_KINDS: ComponentKind[] = COMPONENT_KINDS.filter((k) => k !== 'page')
 export const isComponentKind = (v: unknown): v is ComponentKind =>
   typeof v === 'string' && (COMPONENT_KINDS as string[]).includes(v)
 /** Il tipo di un template, carta se non è indicato */
@@ -525,9 +535,20 @@ export const kindOf = (t: Pick<Template, 'kind'> | null | undefined): ComponentK
  */
 export const isStandee = (t: Pick<Template, 'kind'> | null | undefined): boolean =>
   kindOf(t) === 'standee'
-/** Faccia di dado: ha solo il fronte, il retro non si disegna e non si stampa */
+/** Faccia di dado o pagina: ha solo il fronte, il retro non si disegna e non si stampa */
 export const hasNoBack = (t: Pick<Template, 'kind'> | null | undefined): boolean =>
-  kindOf(t) === 'die'
+  kindOf(t) === 'die' || kindOf(t) === 'page'
+/**
+ * Pagina di un documento avanzato: un set di pagine è un documento, non un componente del gioco,
+ * e resta fuori da esportazione dei componenti, Tabletop Simulator, tavolo e statistiche
+ */
+export const isPage = (t: Pick<Template, 'kind'> | null | undefined): boolean =>
+  kindOf(t) === 'page'
+/** Il set è un documento avanzato: il suo template è una pagina */
+export const isPageSet = (
+  set: { template: string },
+  templates: readonly Pick<Template, 'kind' | 'name'>[]
+): boolean => isPage(templates.find((t) => t.name === set.template))
 /** Il retro si disegna con i livelli del fronte: retro uguale al fronte, non per pedine e dadi */
 export const backIsFront = (
   t: Pick<Template, 'kind' | 'backFromFront'> | null | undefined

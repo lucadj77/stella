@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { GAME_KINDS } from '../../../shared/model/template'
 import type { Sheet } from '../../../shared/project'
 import { isValidSheetName, propertyColumns, templateColumns } from '../../../shared/model/sheet'
 import { isValidTemplateName, walkLayers } from '../../../shared/model/normalize'
@@ -9,6 +10,7 @@ import { sheetColumns } from '../../../shared/model/columnTemplate'
 import { AMOUNT, copiesCandidates, guessCopiesColumn } from '../../../shared/model/copies'
 import ReadyTemplates, { ReadyModeTabs } from '../editor/ReadyTemplates'
 import { useI18n } from '../i18n/context'
+import { freeTemplateName } from '../../../shared/model/names'
 
 /**
  * Menu della colonna delle copie di un set: `amount` (di base, anche se il foglio non l'ha) o una
@@ -88,13 +90,6 @@ export function CopiesDialog({
 /** Template scelto per un componente nuovo: uno nuovo da creare o il nome di uno esistente */
 export type ComponentTemplate = { fresh: NewTemplate } | { existing: string }
 
-/** Nome libero per il template di un componente nuovo: il nome del componente, poi «nome 2»… */
-function freeTemplateName(name: string, taken: string[]): string {
-  let out = name
-  for (let n = 2; taken.includes(out); n++) out = `${name} ${n}`
-  return out
-}
-
 /**
  * «Nuovo componente»: un set con il suo template, in una finestra sola. Il template è nuovo (tipo,
  * misure, disposizione di partenza, già sulla classica) o uno che c'è già. Si può ripartire da
@@ -137,7 +132,7 @@ export function NewComponentDialog({
   // foglio esistente non collegato, oppure '' per crearne uno nuovo
   const [sheet, setSheet] = useState('')
   // un template nuovo da un foglio che c'è già: un livello per colonna, niente disposizione
-  const fields = useTemplateFields(true, fresh && !!sheet)
+  const fields = useTemplateFields(true, fresh && !!sheet, GAME_KINDS)
   const sheetChoice = fresh && fields.kind === 'die' ? '' : sheet
   const shared = usedSheets.some((x) => x.sheet === sheetChoice)
   const sheetData = sheets.find((x) => x.name === sheetChoice)

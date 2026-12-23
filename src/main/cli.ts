@@ -2,7 +2,8 @@ import { copiesColumn } from '../shared/model/copies'
 import { fetchGoogleSheet } from './project/googleSheets'
 import { matchTabs } from '../shared/model/googleSheets'
 import { app } from 'electron'
-import { mkdir, readFile, stat, writeFile } from 'fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'fs/promises'
+import { tmpdir } from 'os'
 import { dirname, join, resolve } from 'path'
 import Papa from 'papaparse'
 import { messageFromError, type Message } from '../shared/messages'
@@ -21,7 +22,8 @@ import { imageVariable } from '../shared/model/variables'
 import { documentLocalization, documentProblems, isCardSource } from '../shared/model/document'
 import { isGenericFont } from '../shared/model/fonts'
 import { HEAVY_PNG_BYTES, megabytes, resolveAsset } from '../shared/model/assets'
-import { innerLayers, type Layer, type Template } from '../shared/model/template'
+import { innerLayers, isPageSet, type Layer, type Template } from '../shared/model/template'
+import type { DocExportFile } from '../shared/api'
 import {
   DEFAULT_IMAGE,
   DEFAULT_PDF,
@@ -41,6 +43,8 @@ import { runExport } from './export/run'
 import { ttsCloudEnv } from './tts/env'
 import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
+import { htmlToPdf } from './export/docPdf'
+import { pagePngNames, pagesHtml } from '../shared/pagesExport'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
 import { loadProject } from './project/load'
@@ -177,12 +181,14 @@ Commands:
   docs <project> [<name>]              The project documents (docs/*.md: rules, sell sheet,
                                        appendix), all or one, with their problems (cards or
                                        images not found); write them as Markdown files there
-  export-doc <project> [<name>] [--format pdf|html|docx|md] [--out folder] [--lang L]
+  export-doc <project> [<name>] [--format pdf|html|docx|md|png] [--out folder] [--lang L]
                                        Export the documents, all or one, as in the app: PDF
                                        (default), standalone HTML, Word (docx), or Markdown with
                                        the cards as PNG files (default folder: export/docs);
                                        --lang draws the cards in that language instead of the
-                                       document's 'language' setting
+                                       document's 'language' setting. An advanced document (a
+                                       set whose template has kind "page", one row per page)
+                                       exports as pdf, html or png (one image per page)
   begin <project> [--note TEXT]        Start working: fails (exit code 3) if the Stella app has
                                        unsaved changes in the project, otherwise the app locks
                                        itself until 'end'
@@ -750,7 +756,12 @@ function selectCards(sets: ExportSet[], spec: string | true | undefined): Export
   return sets.map((s) => ({ ...s, cards: s.cards.filter((c) => wanted.has(c.n)) }))
 }
 
-async function exportJob(project: LoadedProject, job: ExportJob): Promise<number> {
+async function exportJob(
+  project: LoadedProject,
+  job: ExportJob,
+  /** Senza il riepilogo: chi chiama scrive il suo */
+  quiet = false
+): Promise<number> {
   const r = await runExport(job, {
     openWindow: (context) => ExportWindow.open(context),
     toCmyk,
@@ -768,7 +779,7 @@ async function exportJob(project: LoadedProject, job: ExportJob): Promise<number
     isCancelled: () => false,
     ttsCloud: ttsCloudEnv(app.getPath('home'), project.folder)
   })
-  print(`${r.files} files in ${r.folders.join(', ') || '(nothing exported)'}`)
+  if (!quiet) print(`${r.files} files in ${r.folders.join(', ') || '(nothing exported)'}`)
   if (r.cloud)
     print(
       `Steam Cloud: ${r.cloud.uploaded} uploaded, ${r.cloud.reused} already online, ${r.cloud.deleted} old versions deleted`
@@ -1230,12 +1241,26 @@ async function exportDoc(p: Parsed): Promise<number> {
   const project = await open(p.positional[0])
   const name = p.positional[1]
   const list = (project.documents ?? []).filter((d) => !name || d.name === name)
-  if (name && !list.length) throw new CliError(`no document named "${name}"`)
-  if (!list.length) throw new CliError('no documents in docs/')
+  // i documenti avanzati: i set di pagine
+  const pageSets = project.sets.filter(
+    (s) => isPageSet(s, project.templates) && (!name || s.name === name)
+  )
+  if (name && !list.length && !pageSets.length) throw new CliError(`no document named "${name}"`)
+  if (!list.length && !pageSets.length) throw new CliError('no documents in docs/')
   const kind = typeof p.flags.format === 'string' ? p.flags.format : 'pdf'
-  if (kind !== 'pdf' && kind !== 'html' && kind !== 'md' && kind !== 'docx')
-    throw new CliError('--format: pdf, html, docx or md')
+  if (kind !== 'pdf' && kind !== 'html' && kind !== 'md' && kind !== 'docx' && kind !== 'png')
+    throw new CliError('--format: pdf, html, docx, md or png')
+  if (kind === 'png' && list.length && !pageSets.length)
+    throw new CliError('--format png: only for advanced documents (sets of pages)')
   const out = typeof p.flags.out === 'string' ? resolve(p.flags.out) : undefined
+  for (const s of pageSets) {
+    if (kind === 'md' || kind === 'docx') {
+      print(`${s.name}: an advanced document exports as pdf, html or png only`)
+      continue
+    }
+    await exportPageDoc(project, s.name, kind, out, p)
+  }
+  if (kind === 'png') return 0
   // --lang vale al posto della lingua scritta nel documento (anche la principale)
   cliLanguages(project, p)
   const lang = typeof p.flags.lang === 'string' ? p.flags.lang : undefined
@@ -1268,6 +1293,56 @@ async function exportDoc(p: Parsed): Promise<number> {
       print(`Warning, line ${x.line}: ${x.problem}`)
   }
   return 0
+}
+
+/**
+ * Un documento avanzato (un set di pagine): le pagine disegnate come SVG autonomi dalla finestra
+ * di esportazione, poi messe in un PDF o in una pagina HTML; o un PNG per pagina
+ */
+async function exportPageDoc(
+  project: LoadedProject,
+  name: string,
+  kind: 'pdf' | 'html' | 'png',
+  out: string | undefined,
+  p: Parsed
+): Promise<void> {
+  const [language] = cliLanguages(project, p)
+  const sets = buildSets(project, [name], language)
+  const tpl = sets[0]?.cards[0]?.template
+  if (!tpl) {
+    print(`${name}: no pages`)
+    return
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'stella-pages-'))
+  try {
+    const job = (format: 'svg' | 'png', folder: string): ExportJob => ({
+      kind: 'images',
+      project: project.file.name,
+      sets,
+      ...(language ? { language } : {}),
+      options: { ...DEFAULT_IMAGE, folder, format, dpi: 300, sides: 'front', pattern: '%n' }
+    })
+    await exportJob(project, job(kind === 'png' ? 'png' : 'svg', dir), true)
+    const order = (f: string): number => Number(/\d+/.exec(f)?.[0] ?? 0)
+    const files = (await readdir(dir))
+      .filter((f) => f.endsWith(kind === 'png' ? '.png' : '.svg'))
+      .sort((a, b) => order(a) - order(b))
+    let written: DocExportFile[]
+    if (kind === 'png') {
+      const names = pagePngNames(name, files.length)
+      written = await Promise.all(
+        files.map(async (f, i) => ({ path: names[i], data: await readFile(join(dir, f)) }))
+      )
+    } else {
+      const svgs = await Promise.all(files.map((f) => readFile(join(dir, f), 'utf8')))
+      const html = pagesHtml(svgs, tpl.width, tpl.height, name)
+      written = [{ path: `${name}.${kind}`, data: kind === 'pdf' ? await htmlToPdf(html) : html }]
+    }
+    const at = await writeDocumentExport(project.folder, written, out)
+    print(`${name}: ${written.length} files in ${at}`)
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined)
+  }
 }
 
 /** Note del progetto (notes/*.md), tutte o una sola */

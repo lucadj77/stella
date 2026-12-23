@@ -1042,8 +1042,9 @@ export const de: Record<MessageKey, string> = {
     'TTS-Snap-Punkt: wo Objekte in Tabletop Simulator einrasten, wird nicht gedruckt (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rechteck, Ellipse, Polygon, Stern oder Linie',
-  'assetPicker.component': "Komponente…",
-  'assetPicker.componentHint': "Statt eines Bildes eine Komponente des Projekts zeigen (eine Karte, einen Marker, einen Spielplan)",
+  'assetPicker.component': 'Komponente…',
+  'assetPicker.componentHint':
+    'Statt eines Bildes eine Komponente des Projekts zeigen (eine Karte, einen Marker, einen Spielplan)',
   'assetPicker.skip': 'Vorerst kein Bild',
   'assetPicker.selectShown': 'Alle angezeigten auswählen',
   'assetPicker.selectShownHint':
@@ -1483,6 +1484,13 @@ export const de: Record<MessageKey, string> = {
   'kind.board.thisOnly': 'nur diesen Spielplan',
   'kind.board.many': 'Spielpläne',
   'kind.board.add': '+ Spielplan',
+  'kind.page': 'Seite',
+  'kind.page.hint':
+    'Eine Seite eines erweiterten Dokuments, etwa einer Spielregel oder einer Spielhilfe: Sie gehört nicht zu den Spielkomponenten.',
+  'kind.page.one': 'Seite',
+  'kind.page.thisOnly': 'nur diese Seite',
+  'kind.page.many': 'Seiten',
+  'kind.page.add': '+ Seite',
   'kind.die': 'Würfelseite',
   'kind.die.hint':
     'Jede Zeile des Sets ist eine Seite: Die Seiten einer Zeile bilden einen Würfel (sechs bei einem W6).',
@@ -1555,6 +1563,10 @@ export const de: Record<MessageKey, string> = {
   'format.board500': 'Quadrat 50 cm',
   'format.a3': 'A3 quer',
   'format.a4': 'A4 quer',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 quer',
   'format.face16': 'Seite 16 mm',
   'format.face19': 'Seite 19 mm',
   'format.face25': 'Seite 25 mm',
@@ -1730,9 +1742,11 @@ export const de: Record<MessageKey, string> = {
     'Ebene {layer}: {{name}} braucht Parameter {n}, geschrieben als {{name}:…}',
   'bind.unknownRef': 'Ebene {layer}: {{name}} ist weder ein Feld noch ein Bild in assets',
   'bind.component': 'Ebene {layer}: {problem}',
-  'bind.component.badRef': 'die Komponente „{ref}“ ist falsch geschrieben (card:Set/3 oder card:Set/Name=Wert)',
+  'bind.component.badRef':
+    'die Komponente „{ref}“ ist falsch geschrieben (card:Set/3 oder card:Set/Name=Wert)',
   'bind.component.missing': 'die Komponente „{ref}“ kann nicht gezeichnet werden',
-  'bind.component.loop': 'die Komponente „{ref}“ enthält sich selbst, oder zu viele Komponenten sind verschachtelt',
+  'bind.component.loop':
+    'die Komponente „{ref}“ enthält sich selbst, oder zu viele Komponenten sind verschachtelt',
   'bind.missingVariableImage':
     'Ebene {layer}: Das Bild der Variable {name} ({src}) ist nicht in assets',
   'bind.ambiguousRef':
@@ -2405,6 +2419,22 @@ export const de: Record<MessageKey, string> = {
   'documents.word.lost.images': 'Bilder in Formaten, die Stella nicht liest',
   'documents.word.lost.comments': 'Kommentare',
   'sidebar.newDocument': 'Neues Dokument',
+  'documents.advanced': 'Erweitertes Dokument',
+  'documents.newSimple': 'Neues einfaches Dokument',
+  'documents.newSimpleHint':
+    'Text, der von Seite zu Seite läuft, mit Überschriften, Karten und Tabellen: Regeln, FAQ',
+  'documents.newAdvanced': 'Neues erweitertes Dokument',
+  'documents.newAdvancedHint':
+    'Seiten, die im Vorlageneditor gestaltet werden, eine Zeile pro Seite: Verkaufsblatt, Spielhilfe, illustrierte Regeln',
+  'documents.advancedIntro':
+    'Jede Seite wird mit dem Vorlageneditor gestaltet: eine Seitenvorlage, eine Titelseiten-Variante und eine Zeile des Blatts pro Seite. Du kannst Komponenten, Formen und Bilder wie in jeder Vorlage hinzufügen.',
+  'documents.advancedName': 'Name des Dokuments',
+  'documents.pageTemplate': '{name} Seite',
+  'documents.coverTemplate': '{name} Titelseite',
+  'documents.sample.subtitle': 'Spielregeln',
+  'documents.sample.heading': 'Überblick',
+  'documents.sample.text':
+    'Schreibe den Text der Seite hier oder im Blatt. Jede Zeile des Blatts ist eine Seite: Die Spalte template wählt ihr Layout.',
   'sidebar.noDocuments':
     'Regeln, Verkaufsblatt, Anhang: Text mit den Komponenten des Spiels, zum Exportieren.',
   'documents.newName': 'Regeln',
@@ -2509,6 +2539,14 @@ export const de: Record<MessageKey, string> = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Reiner Text für andere Programme, mit den Komponenten als PNG und den Bildern in einem Ordner daneben',
+  'documents.export.png': 'PNG-Bilder',
+  'documents.export.pngHint':
+    'Ein Bild pro Seite mit 300 dpi, in einem Ordner mit dem Namen des Dokuments',
+  'documents.export.pdfPagesHint':
+    'Zum Drucken oder Versenden: eine Seite pro Zeile des Blatts, in der Größe der Seitenvorlage',
+  'documents.exportAdvanced': 'Dokument exportieren…',
+  'documents.exportAdvancedHint':
+    'PDF, PNG-Bilder oder HTML dieses Dokuments, eine Seite pro Zeile',
   'documents.exporting': 'Wird exportiert…',
   'documents.exported': 'Gespeichert in {file}.',
   'documents.openFolder': 'Ordner öffnen',

@@ -1021,8 +1021,9 @@ export const it: Record<MessageKey, string> = {
     'Snap point TTS: dove gli oggetti si agganciano in Tabletop Simulator, non si stampa (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rettangolo, ellisse, poligono, stella o linea',
-  'assetPicker.component': "Componente…",
-  'assetPicker.componentHint': "Mostra un componente del progetto (una carta, un segnalino, una plancia) al posto di un'immagine",
+  'assetPicker.component': 'Componente…',
+  'assetPicker.componentHint':
+    "Mostra un componente del progetto (una carta, un segnalino, una plancia) al posto di un'immagine",
   'assetPicker.skip': 'Per ora nessuna immagine',
   'assetPicker.selectShown': 'Seleziona tutte quelle mostrate',
   'assetPicker.selectShownHint':
@@ -1456,6 +1457,13 @@ export const it: Record<MessageKey, string> = {
   'kind.board.thisOnly': 'solo questa plancia',
   'kind.board.many': 'plance',
   'kind.board.add': '+ Plancia',
+  'kind.page': 'Pagina',
+  'kind.page.hint':
+    'Una pagina di un documento avanzato, come un regolamento o una scheda di aiuto: resta fuori dai componenti del gioco.',
+  'kind.page.one': 'pagina',
+  'kind.page.thisOnly': 'solo questa pagina',
+  'kind.page.many': 'pagine',
+  'kind.page.add': '+ Pagina',
   'kind.die': 'Faccia di dado',
   'kind.die.hint':
     'Ogni riga del set è una faccia: le facce di seguito fanno un dado (sei per un d6).',
@@ -1525,6 +1533,10 @@ export const it: Record<MessageKey, string> = {
   'format.board500': 'Quadrato 50 cm',
   'format.a3': 'A3 orizzontale',
   'format.a4': 'A4 orizzontale',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 orizzontale',
   'format.face16': 'Faccia 16 mm',
   'format.face19': 'Faccia 19 mm',
   'format.face25': 'Faccia 25 mm',
@@ -1696,9 +1708,11 @@ export const it: Record<MessageKey, string> = {
     'Livello {layer}: a {{name}} manca il parametro {n}, da scrivere come {{name}:…}',
   'bind.unknownRef': "Livello {layer}: {{name}} non è un campo né un'immagine degli asset",
   'bind.component': 'Livello {layer}: {problem}',
-  'bind.component.badRef': 'il componente "{ref}" non è scritto bene (card:Set/3 o card:Set/nome=Valore)',
+  'bind.component.badRef':
+    'il componente "{ref}" non è scritto bene (card:Set/3 o card:Set/nome=Valore)',
   'bind.component.missing': 'il componente "{ref}" non si può disegnare',
-  'bind.component.loop': 'il componente "{ref}" contiene se stesso, o ci sono troppi componenti uno dentro l\'altro',
+  'bind.component.loop':
+    'il componente "{ref}" contiene se stesso, o ci sono troppi componenti uno dentro l\'altro',
   'bind.missingVariableImage':
     "Livello {layer}: l'immagine della variabile {name} ({src}) non è negli asset",
   'bind.ambiguousRef':
@@ -2363,6 +2377,22 @@ export const it: Record<MessageKey, string> = {
   'documents.word.lost.images': 'immagini in formati che Stella non legge',
   'documents.word.lost.comments': 'commenti',
   'sidebar.newDocument': 'Nuovo documento',
+  'documents.advanced': 'Documento avanzato',
+  'documents.newSimple': 'Nuovo documento semplice',
+  'documents.newSimpleHint':
+    "Testo che scorre da una pagina all'altra, con titoli, carte e tabelle: regolamento, domande frequenti",
+  'documents.newAdvanced': 'Nuovo documento avanzato',
+  'documents.newAdvancedHint':
+    "Pagine disegnate nell'editor dei template, una riga per pagina: scheda di vendita, aiuto al giocatore, regolamento illustrato",
+  'documents.advancedIntro':
+    "Ogni pagina si disegna con l'editor dei template: un template di pagina, una variante copertina e una riga del foglio per pagina. Puoi aggiungere componenti, forme e immagini come in qualsiasi template.",
+  'documents.advancedName': 'Nome del documento',
+  'documents.pageTemplate': '{name} pagina',
+  'documents.coverTemplate': '{name} copertina',
+  'documents.sample.subtitle': 'Regole del gioco',
+  'documents.sample.heading': 'Panoramica',
+  'documents.sample.text':
+    'Scrivi qui il testo della pagina, oppure nel foglio. Ogni riga del foglio è una pagina: la colonna template ne sceglie la disposizione.',
   'sidebar.noDocuments':
     'Regolamento, sell sheet, appendice: testi con i componenti del gioco, da esportare.',
   'documents.newName': 'Regolamento',
@@ -2464,6 +2494,14 @@ export const it: Record<MessageKey, string> = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Testo semplice per altri programmi, con i componenti in PNG e le immagini in una cartella accanto',
+  'documents.export.png': 'Immagini PNG',
+  'documents.export.pngHint':
+    "Un'immagine per pagina a 300 dpi, in una cartella con il nome del documento",
+  'documents.export.pdfPagesHint':
+    'Da stampare o inviare: una pagina per riga del foglio, alla misura del template di pagina',
+  'documents.exportAdvanced': 'Esporta documento…',
+  'documents.exportAdvancedHint':
+    'PDF, immagini PNG o HTML di questo documento, una pagina per riga',
   'documents.exporting': 'Esportazione in corso…',
   'documents.exported': 'Salvato in {file}.',
   'documents.openFolder': 'Apri la cartella',

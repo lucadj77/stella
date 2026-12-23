@@ -1,4 +1,5 @@
 import type { LoadedProject } from '../../../shared/project'
+import { isPageSet } from '../../../shared/model/template'
 import type { Side } from '../../../shared/model/template'
 import { walkLayers } from '../../../shared/model/normalize'
 import {
@@ -54,7 +55,8 @@ export function savedOptions(kind: ExportKind, saved: ExportProfiles = {}): Kind
 
 /** I set scelti nelle opzioni: nessuno vuol dire tutti; un set rinominato o eliminato si ignora */
 export function selectedSets(project: LoadedProject, sets: string[]): string[] {
-  const names = project.sets.map((s) => s.name)
+  // i documenti avanzati si esportano dalla loro schermata, non con i componenti
+  const names = project.sets.filter((s) => !isPageSet(s, project.templates)).map((s) => s.name)
   const chosen = sets.filter((s) => names.includes(s))
   return chosen.length ? chosen : names
 }

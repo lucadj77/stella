@@ -1,4 +1,5 @@
 import { copiesColumn } from './model/copies'
+import { isPageSet } from './model/template'
 import { safeName, uniqueNames } from './export'
 import type { LoadedProject } from './project'
 import { bindRow, rowToCard } from './model/bind'
@@ -18,8 +19,12 @@ const ID_COLUMNS = /^(id|codice|code)$/i
  * etichetta del template, se c'è; altrimenti una colonna titolo/nome (o face/faccia, per i dadi)
  */
 export function playtestCatalog(project: LoadedProject): PlaytestCatalog {
+  // i documenti avanzati non vanno sul tavolo
   const usable = project.sets.filter(
-    (s) => s.data && project.templates.some((t) => t.name === s.template)
+    (s) =>
+      s.data &&
+      project.templates.some((t) => t.name === s.template) &&
+      !isPageSet(s, project.templates)
   )
   const stems = uniqueNames(usable.map((s) => safeName(s.name)))
   return {

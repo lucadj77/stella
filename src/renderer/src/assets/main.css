@@ -16537,6 +16537,12 @@ button.home-new:hover {
   line-height: 1;
 }
 
+.home-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .home-empty {
   background: var(--panel);
   border: 1px solid var(--border);

@@ -1,0 +1,90 @@
+import { useMemo, useRef } from 'react'
+import { buildSets } from '../../../shared/exportJob'
+import type { DocExportFile } from '../../../shared/api'
+import type { LoadedProject } from '../../../shared/project'
+import DocumentExportDialog, { type DocExportKind } from '../components/DocumentExportDialog'
+import CardSvg from '../render/CardSvg'
+import { printHtml } from './printHtml'
+import { settle } from './settle'
+import { svgOfCard } from './toSvg'
+import { pagePngNames, pagesHtml } from '../../../shared/pagesExport'
+import { cardPng } from './documentExport'
+import { useI18n } from '../i18n/context'
+
+/** Pixel per mm a 96 punti per pollice: le misure delle pagine in pixel CSS */
+const PX = 96 / 25.4
+
+/**
+ * Esportazione di un documento avanzato: la finestra dei formati e, nascoste, le pagine
+ * disegnate alla loro misura, da cui si fanno PDF, HTML e PNG
+ */
+export default function PageDocumentExport({
+  project,
+  set,
+  language,
+  onClose
+}: {
+  project: LoadedProject
+  /** Nome del set di pagine */
+  set: string
+  language?: string | null
+  onClose(): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const box = useRef<HTMLDivElement>(null)
+  const pages = useMemo(
+    () => buildSets(project, [set], language)[0]?.cards ?? [],
+    [project, set, language]
+  )
+  const first = pages[0]?.template
+  const svgs = async (): Promise<SVGSVGElement[]> => {
+    const root = box.current
+    if (!root) return []
+    await settle(root)
+    return [...root.querySelectorAll<SVGSVGElement>(':scope > div > svg')]
+  }
+  const run = async (kind: DocExportKind): Promise<string> => {
+    if (!first) return ''
+    const live = await svgs()
+    if (kind === 'png') {
+      const names = pagePngNames(set, live.length)
+      const files: DocExportFile[] = []
+      for (let i = 0; i < live.length; i++)
+        files.push({ path: names[i], data: await cardPng(live[i], project.fonts) })
+      return await window.api.exportDocumentFiles(files)
+    }
+    const texts: string[] = []
+    for (const s of live) texts.push(await svgOfCard(s, project.fonts, null))
+    const html = pagesHtml(texts, first.width, first.height, set)
+    if (kind === 'pdf' && window.api.isWeb) {
+      await printHtml(html, set)
+      return ''
+    }
+    const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
+    return await window.api.exportDocumentFiles([{ path: `${set}.${kind}`, data }])
+  }
+  return (
+    <>
+      <DocumentExportDialog
+        name={set}
+        problems={0}
+        kinds={['pdf', 'png', 'html']}
+        hints={{ pdf: t('documents.export.pdfPagesHint') }}
+        onExport={run}
+        onClose={onClose}
+      />
+      {/* le pagine alla loro misura, fuori dallo schermo: si misurano come le disegna il browser */}
+      <div
+        ref={box}
+        aria-hidden="true"
+        style={{ position: 'fixed', left: -100000, top: 0, pointerEvents: 'none' }}
+      >
+        {pages.map((p) => (
+          <div key={p.n}>
+            <CardSvg template={p.template} scale={PX} guides={false} />
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}

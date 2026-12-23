@@ -1042,8 +1042,9 @@ export const fr: Record<MessageKey, string> = {
     "Point d'aimantation TTS : où les objets s'aimantent dans Tabletop Simulator, non imprimé (P)",
   'tool.short.snap': 'Aimant',
   'tool.shapes': 'Rectangle, ellipse, polygone, étoile ou ligne',
-  'assetPicker.component': "Composant…",
-  'assetPicker.componentHint': "Afficher un composant du projet (une carte, un jeton, un plateau) à la place d'une image",
+  'assetPicker.component': 'Composant…',
+  'assetPicker.componentHint':
+    "Afficher un composant du projet (une carte, un jeton, un plateau) à la place d'une image",
   'assetPicker.skip': "Pas d'image pour l'instant",
   'assetPicker.selectShown': 'Sélectionner tout ce qui est affiché',
   'assetPicker.selectShownHint':
@@ -1481,6 +1482,13 @@ export const fr: Record<MessageKey, string> = {
   'kind.board.thisOnly': 'seulement ce plateau',
   'kind.board.many': 'plateaux',
   'kind.board.add': '+ Plateau',
+  'kind.page': 'Page',
+  'kind.page.hint':
+    "Une page d'un document avancé, comme une règle ou une aide de jeu : elle reste hors des composants du jeu.",
+  'kind.page.one': 'page',
+  'kind.page.thisOnly': 'seulement cette page',
+  'kind.page.many': 'pages',
+  'kind.page.add': '+ Page',
   'kind.die': 'Face de dé',
   'kind.die.hint':
     "Chaque ligne du set est une face : les faces d'une ligne forment un dé (six pour un d6).",
@@ -1549,6 +1557,10 @@ export const fr: Record<MessageKey, string> = {
   'format.board500': 'Carré 50 cm',
   'format.a3': 'A3 paysage',
   'format.a4': 'A4 paysage',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 paysage',
   'format.face16': 'Face 16 mm',
   'format.face19': 'Face 19 mm',
   'format.face25': 'Face 25 mm',
@@ -1725,9 +1737,11 @@ export const fr: Record<MessageKey, string> = {
   'bind.missingParameter': 'Calque {layer} : {{name}} a besoin du paramètre {n}, écrit {{name}:…}',
   'bind.unknownRef': "Calque {layer} : {{name}} n'est ni un champ ni une image dans assets",
   'bind.component': 'Calque {layer} : {problem}',
-  'bind.component.badRef': "le composant « {ref} » est mal écrit (card:Set/3 ou card:Set/nom=Valeur)",
+  'bind.component.badRef':
+    'le composant « {ref} » est mal écrit (card:Set/3 ou card:Set/nom=Valeur)',
   'bind.component.missing': 'le composant « {ref} » ne peut pas être dessiné',
-  'bind.component.loop': "le composant « {ref} » se contient lui-même, ou trop de composants sont imbriqués",
+  'bind.component.loop':
+    'le composant « {ref} » se contient lui-même, ou trop de composants sont imbriqués',
   'bind.missingVariableImage':
     "Calque {layer} : l'image de la variable {name} ({src}) n'est pas dans assets",
   'bind.ambiguousRef':
@@ -2401,6 +2415,22 @@ export const fr: Record<MessageKey, string> = {
   'documents.word.lost.images': 'images dans des formats que Stella ne lit pas',
   'documents.word.lost.comments': 'commentaires',
   'sidebar.newDocument': 'Nouveau document',
+  'documents.advanced': 'Document avancé',
+  'documents.newSimple': 'Nouveau document simple',
+  'documents.newSimpleHint':
+    "Un texte qui passe d'une page à l'autre, avec titres, cartes et tableaux : règles, FAQ",
+  'documents.newAdvanced': 'Nouveau document avancé',
+  'documents.newAdvancedHint':
+    "Des pages dessinées dans l'éditeur de modèles, une ligne par page : fiche de présentation, aide de jeu, règles illustrées",
+  'documents.advancedIntro':
+    "Chaque page se dessine avec l'éditeur de modèles : un modèle de page, une variante couverture et une ligne de la feuille par page. Vous pouvez ajouter composants, formes et images comme dans tout modèle.",
+  'documents.advancedName': 'Nom du document',
+  'documents.pageTemplate': '{name} page',
+  'documents.coverTemplate': '{name} couverture',
+  'documents.sample.subtitle': 'Règles du jeu',
+  'documents.sample.heading': 'Aperçu',
+  'documents.sample.text':
+    'Écrivez ici le texte de la page, ou dans la feuille. Chaque ligne de la feuille est une page : la colonne template choisit sa mise en page.',
   'sidebar.noDocuments':
     'Règles, fiche de vente, annexe : du texte avec les composants du jeu, à exporter.',
   'documents.newName': 'Règles',
@@ -2504,6 +2534,12 @@ export const fr: Record<MessageKey, string> = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Du texte brut pour d’autres programmes, avec les composants en PNG et les images dans un dossier à côté',
+  'documents.export.png': 'Images PNG',
+  'documents.export.pngHint': 'Une image par page à 300 dpi, dans un dossier au nom du document',
+  'documents.export.pdfPagesHint':
+    'À imprimer ou envoyer : une page par ligne de la feuille, au format du modèle de page',
+  'documents.exportAdvanced': 'Exporter le document…',
+  'documents.exportAdvancedHint': 'PDF, images PNG ou HTML de ce document, une page par ligne',
   'documents.exporting': 'Exportation…',
   'documents.exported': 'Enregistré dans {file}.',
   'documents.openFolder': 'Ouvrir le dossier',

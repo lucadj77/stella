@@ -1,4 +1,7 @@
 import { AMOUNT, copiesColumn, guessCopiesColumn } from '../../shared/model/copies'
+import AdvancedDocumentDialog from './components/AdvancedDocumentDialog'
+import { freeTemplateName } from '../../shared/model/names'
+import { pageDocument } from '../../shared/model/pageDocument'
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
 import { onSharedFoldersChange, setSharedFoldersState } from './components/sharedFolders'
 import SharedMissingBanner from './components/SharedMissingBanner'
@@ -96,6 +99,7 @@ import {
 } from '../../shared/model/inherit'
 import VariantsDialog from './components/VariantsDialog'
 import type { Side, Template } from '../../shared/model/template'
+import { isPageSet, kindOf } from '../../shared/model/template'
 import { copyName as freeCopyName } from '../../shared/model/overview'
 import { addColumn, isValidSheetName, newSheet } from '../../shared/model/sheet'
 import {
@@ -287,6 +291,7 @@ import SetView from './set/SetView'
 
 // finestre usate di rado: si caricano la prima volta che si aprono (la versione web parte prima)
 const ExportDialog = lazy(() => import('./export/ExportDialog'))
+const PageDocumentExport = lazy(() => import('./export/PageDocumentExport'))
 
 /** Errori di apertura per cui si propone di ripristinare il file di progetto o un backup */
 const RESCUE_ERRORS = ['load.emptyProjectFile', 'load.unreadableProjectFile']
@@ -555,6 +560,10 @@ function App(): React.JSX.Element {
   const [variableDraft, setVariableDraft] = useState<Variable | null>(null)
   const [variableTab, setVariableTab] = useState<VariableType | 'all'>('all')
   const [creatingSet, setCreatingSet] = useState(false)
+  /** Finestra «Nuovo documento avanzato» aperta */
+  const [creatingPages, setCreatingPages] = useState(false)
+  /** Documento avanzato (nome del set di pagine) nella finestra di esportazione */
+  const [exportingPages, setExportingPages] = useState<string | null>(null)
   /** La finestra Esporta aperta, con il profilo da caricare ('' per le ultime opzioni) */
   const [exporting, setExportingState] = useState<string | null>(null)
   const setExporting = (open: boolean, profile = ''): void =>
@@ -3014,6 +3023,44 @@ function App(): React.JSX.Element {
     setCreatingSet(false)
   }
 
+  /**
+   * Crea un documento avanzato: il template di pagina, la sua variante copertina e il set con
+   * due pagine di esempio. Si apre il set, nell'area Documenti
+   */
+  const createPageDocument = (name: string, width: number, height: number): void => {
+    if (!project || dataLocked()) return
+    setCreatingPages(false)
+    if (project.file.dataFile.toLowerCase().endsWith('.csv')) {
+      setError({ key: 'save.csvOneSheet' })
+      return
+    }
+    const taken = templateNames()
+    const page = freeTemplateName(t('documents.pageTemplate', { name }), taken)
+    const cover = freeTemplateName(t('documents.coverTemplate', { name }), [...taken, page])
+    const doc = pageDocument({ page, cover, sheet: name }, width, height, {
+      title: name,
+      subtitle: t('documents.sample.subtitle'),
+      heading: t('documents.sample.heading'),
+      text: t('documents.sample.text')
+    })
+    const def = { name, template: page }
+    setHistory((h) => ({
+      past: [...h.past, { sets: project.sets, file: project.file }],
+      future: [],
+      at: 0
+    }))
+    setProject({
+      ...project,
+      file: { ...project.file, sets: [...project.file.sets, def] },
+      sets: [...project.sets, { ...def, data: doc.sheet }],
+      templates: [...project.templates, ...doc.templates]
+    })
+    setDirtySheets((d) => new Set(d).add(name))
+    setDirty((d) => new Set([...d, page, cover]))
+    setFileDirty(true)
+    setSelected({ kind: 'set', index: project.sets.length })
+  }
+
   /** Nome libero per una copia: "Nome copia", "Nome copia 2", ... */
   const copyName = (base: string, taken: string[]): string => {
     const stem = `${base} ${t('duplicate.suffix')}`
@@ -3697,6 +3744,14 @@ function App(): React.JSX.Element {
     selected.kind === 'template'
       ? project?.templates.find((x) => x.name === selected.name)
       : undefined
+  // un documento avanzato (un set di pagine o il suo template) si vede nell'area Documenti
+  const pagesOpen =
+    !areaHome &&
+    area === 'components' &&
+    (current
+      ? isPageSet(current, project?.templates ?? [])
+      : !!editing && kindOf(editing) === 'page')
+  const shownArea = pagesOpen ? 'documents' : area
   // il componente aperto: un set, oppure il set da cui si è passati alla scheda Template. Un
   // template aperto da solo (Gestisci, ricerca, barra laterale) non ha componente
   const componentSet =
@@ -4250,6 +4305,7 @@ function App(): React.JSX.Element {
     newSet: () => setCreatingSet(true),
     newTemplate: () => setCreating(true),
     newDocument: () => void newDocument(),
+    newAdvancedDocument: () => setCreatingPages(true),
     importWord: () => void importWordDocument(),
     newNote: () => void newNote(),
     newTable: () => void newTable(),
@@ -5095,7 +5151,7 @@ function App(): React.JSX.Element {
                             {project && (
                               <TopBar
                                 project={project}
-                                area={area}
+                                area={shownArea}
                                 onArea={setArea}
                                 width={widthNow}
                                 history={history}
@@ -5294,6 +5350,9 @@ function App(): React.JSX.Element {
                                     <div className="component-view">
                                       <ComponentHeader
                                         onStyles={() => setStylesOpen(true)}
+                                        onExportDocument={() =>
+                                          componentSet && setExportingPages(componentSet.name)
+                                        }
                                         switcher={[
                                           ...project.sets.map((s, i) => ({
                                             label: s.name,
@@ -5778,6 +5837,23 @@ function App(): React.JSX.Element {
                                 }
                                 onImport={(set, sheet) => void importSheetFromFile(set, sheet)}
                                 onClose={() => setImportingSheet(false)}
+                              />
+                            )}
+                            {exportingPages && project && (
+                              <Suspense fallback={null}>
+                                <PageDocumentExport
+                                  project={project}
+                                  set={exportingPages}
+                                  language={localization?.language}
+                                  onClose={() => setExportingPages(null)}
+                                />
+                              </Suspense>
+                            )}
+                            {creatingPages && project && (
+                              <AdvancedDocumentDialog
+                                taken={setNames()}
+                                onCreate={createPageDocument}
+                                onClose={() => setCreatingPages(false)}
                               />
                             )}
                             {creatingSet && project && (

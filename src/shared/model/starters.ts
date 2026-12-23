@@ -14,7 +14,9 @@ export const STARTERS: Record<ComponentKind, StarterKey[]> = {
   tile: ['titleArt', 'centerIcon'],
   board: ['titleArt'],
   die: [],
-  standee: ['figure']
+  standee: ['figure'],
+  // le pagine nascono dalla sezione Documenti, con la loro disposizione
+  page: []
 }
 
 /** I testi di esempio, nella lingua dell'interfaccia */

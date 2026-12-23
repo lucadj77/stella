@@ -7,7 +7,7 @@ import { useI18n } from '../i18n/context'
 // Esportazione di un documento: PDF da stampare, HTML in un solo file, Word da modificare,
 // Markdown con le immagini in una cartella accanto. I file vanno in export/docs/ del progetto.
 
-export type DocExportKind = 'pdf' | 'html' | 'md' | 'docx'
+export type DocExportKind = 'pdf' | 'html' | 'md' | 'docx' | 'png'
 
 /** Percorso di un file nella cartella, con il separatore che la cartella usa già */
 function inFolder(folder: string, file: string): string {
@@ -18,9 +18,15 @@ function inFolder(folder: string, file: string): string {
 export default function DocumentExportDialog({
   name,
   problems,
+  kinds = ['pdf', 'html', 'docx', 'md'],
+  hints = {},
   onExport,
   onClose
 }: {
+  /** I formati proposti, nell'ordine; il documento avanzato non ha Word e Markdown */
+  kinds?: DocExportKind[]
+  /** Spiegazioni al posto di quelle di base, per formato */
+  hints?: Partial<Record<DocExportKind, string>>
   name: string
   /** Problemi del documento: le carte e le immagini che non si trovano restano fuori */
   problems: number
@@ -41,10 +47,10 @@ export default function DocumentExportDialog({
       .catch((e) => setError(messageFromError(e)))
       .finally(() => setBusy(null))
   }
-  const kinds: DocExportKind[] = ['pdf', 'html', 'docx', 'md']
   /** Nel browser il PDF non è un file salvato: si apre la finestra di stampa */
   const printed = (kind: DocExportKind): boolean => window.api.isWeb && kind === 'pdf'
-  const file = (kind: DocExportKind): string => (kind === 'md' ? `${name}.md` : `${name}.${kind}`)
+  // i PNG, uno per pagina, stanno in una cartella con il nome del documento
+  const file = (kind: DocExportKind): string => (kind === 'png' ? name : `${name}.${kind}`)
   return (
     <Dialog title={t('documents.export')} onClose={onClose} videos="docExport">
       <div className="dialog-form document-export">
@@ -54,7 +60,9 @@ export default function DocumentExportDialog({
             <button key={k} disabled={busy !== null} onClick={() => run(k)}>
               <strong>{t(`documents.export.${k}`)}</strong>
               <span className="muted small">
-                {t(printed(k) ? 'documents.export.pdfWebHint' : `documents.export.${k}Hint`)}
+                {printed(k)
+                  ? t('documents.export.pdfWebHint')
+                  : (hints[k] ?? t(`documents.export.${k}Hint`))}
               </span>
             </button>
           ))}
