@@ -18537,6 +18537,8 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   top: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
 /* il percorso a domande per un tavolo vuoto */
 .table-wiz-offer {
   position: absolute;
