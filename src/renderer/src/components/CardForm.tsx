@@ -738,6 +738,14 @@ function CardForm({
           value={valueOf(picking) ?? ''}
           extras="variables"
           onPick={(name) => write(picking, name)}
+          onComponent={
+            cards
+              ? () => {
+                  setPicking(null)
+                  setPickingCard(picking)
+                }
+              : undefined
+          }
           onClose={() => setPicking(null)}
         />
       )}

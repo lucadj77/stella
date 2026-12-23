@@ -657,6 +657,14 @@ export default function TemplateEditor({
           value=""
           extras="variables"
           onPick={(src) => cmd.add('image', undefined, { src })}
+          onComponent={
+            cards
+              ? () => {
+                  setPickingImage(false)
+                  setPickingCard(true)
+                }
+              : undefined
+          }
           onSkip={() => {
             setPickingImage(false)
             cmd.add('image')

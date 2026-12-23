@@ -51,6 +51,7 @@ export default function AssetPicker({
   onPick,
   onClose,
   onSkip,
+  onComponent,
   onPickMany,
   bracedVariables = false,
   extras = false
@@ -61,6 +62,8 @@ export default function AssetPicker({
   onClose(): void
   /** Per un livello nuovo: «Senza immagine» lo crea vuoto, da collegare poi a una colonna */
   onSkip?(): void
+  /** «Componente…»: al posto di un'immagine, un componente del progetto (sorgente card:) */
+  onComponent?(): void
   extras?: boolean | 'variables'
   /**
    * Scelta di più immagini insieme (per esempio le voci di un elenco): un clic seleziona o
@@ -359,6 +362,11 @@ export default function AssetPicker({
               title={t('assetPicker.redownloadHint', { url: downloaded.url ?? '' })}
             >
               {t('assetPicker.redownload', { name: current.slice(current.lastIndexOf('/') + 1) })}
+            </button>
+          )}
+          {onComponent && (
+            <button onClick={onComponent} title={t('assetPicker.componentHint')}>
+              {t('assetPicker.component')}
             </button>
           )}
           {onSkip && (

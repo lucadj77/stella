@@ -1042,6 +1042,8 @@ export const de: Record<MessageKey, string> = {
     'TTS-Snap-Punkt: wo Objekte in Tabletop Simulator einrasten, wird nicht gedruckt (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rechteck, Ellipse, Polygon, Stern oder Linie',
+  'assetPicker.component': "Komponente…",
+  'assetPicker.componentHint': "Statt eines Bildes eine Komponente des Projekts zeigen (eine Karte, einen Marker, einen Spielplan)",
   'assetPicker.skip': 'Vorerst kein Bild',
   'assetPicker.selectShown': 'Alle angezeigten auswählen',
   'assetPicker.selectShownHint':

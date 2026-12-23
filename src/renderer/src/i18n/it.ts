@@ -1021,6 +1021,8 @@ export const it: Record<MessageKey, string> = {
     'Snap point TTS: dove gli oggetti si agganciano in Tabletop Simulator, non si stampa (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rettangolo, ellisse, poligono, stella o linea',
+  'assetPicker.component': "Componente…",
+  'assetPicker.componentHint': "Mostra un componente del progetto (una carta, un segnalino, una plancia) al posto di un'immagine",
   'assetPicker.skip': 'Per ora nessuna immagine',
   'assetPicker.selectShown': 'Seleziona tutte quelle mostrate',
   'assetPicker.selectShownHint':

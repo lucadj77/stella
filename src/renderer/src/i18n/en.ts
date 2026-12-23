@@ -1009,6 +1009,8 @@ export const en = {
   'tool.snap': 'TTS snap point: where objects snap in Tabletop Simulator, not printed (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rectangle, ellipse, polygon, star or line',
+  'assetPicker.component': "Component…",
+  'assetPicker.componentHint': "Show a component of the project (a card, a token, a board) instead of an image",
   'assetPicker.skip': 'No image for now',
   'assetPicker.selectShown': 'Select all shown',
   'assetPicker.selectShownHint': 'Select every image shown, in the current folder and search',

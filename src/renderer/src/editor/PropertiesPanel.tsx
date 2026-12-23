@@ -2110,6 +2110,14 @@ function ImageProperties({
             value={l.src}
             extras="variables"
             onPick={(src) => set({ src })}
+            onComponent={
+              cards
+                ? () => {
+                    setPicking(false)
+                    setPickingCard(true)
+                  }
+                : undefined
+            }
             onClose={() => setPicking(false)}
           />
         )}

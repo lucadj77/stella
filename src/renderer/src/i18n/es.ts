@@ -1022,6 +1022,8 @@ export const es: Record<MessageKey, string> = {
     'Punto de anclaje de TTS: donde se imantan los objetos en Tabletop Simulator, no se imprime (P)',
   'tool.short.snap': 'Anclaje',
   'tool.shapes': 'Rectángulo, elipse, polígono, estrella o línea',
+  'assetPicker.component': "Componente…",
+  'assetPicker.componentHint': "Mostrar un componente del proyecto (una carta, una ficha, un tablero) en lugar de una imagen",
   'assetPicker.skip': 'Ninguna imagen por ahora',
   'assetPicker.selectShown': 'Seleccionar todas las mostradas',
   'assetPicker.selectShownHint':

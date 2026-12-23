@@ -1042,6 +1042,8 @@ export const fr: Record<MessageKey, string> = {
     "Point d'aimantation TTS : où les objets s'aimantent dans Tabletop Simulator, non imprimé (P)",
   'tool.short.snap': 'Aimant',
   'tool.shapes': 'Rectangle, ellipse, polygone, étoile ou ligne',
+  'assetPicker.component': "Composant…",
+  'assetPicker.componentHint': "Afficher un composant du projet (une carte, un jeton, un plateau) à la place d'une image",
   'assetPicker.skip': "Pas d'image pour l'instant",
   'assetPicker.selectShown': 'Sélectionner tout ce qui est affiché',
   'assetPicker.selectShownHint':
