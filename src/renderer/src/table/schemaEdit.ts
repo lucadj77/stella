@@ -90,7 +90,7 @@ export function areaElements(
     })
   }
   a.grids.forEach((g, index) => {
-    const cells = gridCells(g, sets, templates)
+    const cells = gridCells(g, sets, templates, a)
     if (!cells.length) return
     const x = Math.min(...cells.map((c) => c.box.x))
     const y = Math.min(...cells.map((c) => c.box.y))

@@ -49,6 +49,11 @@ export interface TableGrid {
   label: string
   /** Una regola per casella, [riga][colonna] da 0 */
   rules: CellRule[][]
+  /**
+   * `on=@nome`: la griglia sta sopra quel componente (un tabellone, una plancia): x e y si contano
+   * dal suo angolo in alto a sinistra, e il componente resta bloccato sul tavolo
+   */
+  on?: string
 }
 
 /** All'inizio della partita: carte pescate da un mazzo con nome, una per casella */
@@ -771,9 +776,11 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       let cell: TableGrid['cell'] | null = null
       let gap = 0
       let snap = false
+      let on: string | undefined
       for (const o of opts) {
         const kv = /^([a-z]+)=(.+)$/i.exec(o)
         if (o.toLowerCase() === 'snap') snap = true
+        else if (kv && kv[1].toLowerCase() === 'on' && /^@[^\s@]+$/.test(kv[2])) on = kv[2].slice(1)
         else if (kv && kv[1].toLowerCase() === 'cell') {
           const mm = MM_SIZE.exec(kv[2])
           cell = mm
@@ -798,7 +805,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         gap,
         snap,
         label,
-        rules: Array.from({ length: rows }, () => Array.from({ length: cols }, base))
+        rules: Array.from({ length: rows }, () => Array.from({ length: cols }, base)),
+        ...(on ? { on } : {})
       })
       return
     }
@@ -1352,7 +1360,7 @@ function areaLines(
     put(
       'grid',
       gi,
-      `grid ${g.name} ${mm(g.x)},${mm(g.y)} ${g.rows}x${g.cols} cell=${cell}${g.gap ? ` gap=${mm(g.gap)}` : ''}${g.snap ? ' snap' : ''}${quoted(g.label)}`
+      `grid ${g.name} ${mm(g.x)},${mm(g.y)} ${g.rows}x${g.cols} cell=${cell}${g.gap ? ` gap=${mm(g.gap)}` : ''}${g.snap ? ' snap' : ''}${g.on ? ` on=@${g.on}` : ''}${quoted(g.label)}`
     )
   })
   // le regole delle caselle diverse da quella di base, raccolte per regola uguale

@@ -6411,6 +6411,11 @@ export const en = {
   'table.edit.cellSize': 'Cell as large as',
   'table.edit.cellMm': 'a size in mm',
   'table.edit.gap': 'Gap (mm)',
+  'table.edit.gridOn': 'On a component',
+  'table.edit.gridOnNone': 'No: on the table',
+  'table.edit.gridOnHint':
+    "The position counts from the component's top-left corner; the component stays locked on the table.",
+  'table.edit.gridFromBoard': 'Use the grid drawn on it',
   'table.edit.cells': 'Chosen cells: {n}',
   'table.edit.cellsHint':
     'Click the cells on the table to choose them, ⌘/Ctrl+click adds or removes one, dragging moves the grid. Rules and fill apply to the chosen cells.',

@@ -554,20 +554,47 @@ function cellSize(
   return r ? pieceSize(r.card, sets, templates) : { w: 63, h: 88 }
 }
 
-/** Le caselle di una griglia, nelle coordinate dell'area */
+/** I riquadri degli elementi di un'area, una volta per schema (le griglie `on=` li leggono) */
+const itemBoxes = new WeakMap<object, (Box | undefined)[]>()
+
+/**
+ * Dove comincia una griglia nell'area: x e y scritti, o contati dall'angolo del componente su cui
+ * sta (`on=@nome`); senza il componente, come se fosse in 0,0
+ */
+export function gridOrigin(
+  g: TableArea['grids'][number],
+  area: TableArea | undefined,
+  sets: LoadedSet[],
+  templates: Template[]
+): { x: number; y: number } {
+  if (!g.on || !area) return { x: g.x, y: g.y }
+  const k = area.setup.items.findIndex((it) => it.name === g.on)
+  if (k < 0) return { x: g.x, y: g.y }
+  let boxes = itemBoxes.get(area.setup)
+  if (!boxes) {
+    boxes = setupView(area.setup, sets, templates, 100000, TABLE_FONT).boxes
+    itemBoxes.set(area.setup, boxes)
+  }
+  const b = boxes[k]
+  return b ? { x: b.x + g.x, y: b.y + g.y } : { x: g.x, y: g.y }
+}
+
+/** Le caselle di una griglia, nelle coordinate dell'area (con `area`, anche quelle sopra un componente) */
 export function gridCells(
   g: TableArea['grids'][number],
   sets: LoadedSet[],
-  templates: Template[]
+  templates: Template[],
+  area?: TableArea
 ): { row: number; col: number; box: Box }[] {
   const { w, h } = cellSize(g.cell, sets, templates)
+  const o = gridOrigin(g, area, sets, templates)
   const out: { row: number; col: number; box: Box }[] = []
   for (let r = 0; r < g.rows; r++)
     for (let c = 0; c < g.cols; c++)
       out.push({
         row: r,
         col: c,
-        box: { x: g.x + c * (w + g.gap), y: g.y + r * (h + g.gap), w, h }
+        box: { x: o.x + c * (w + g.gap), y: o.y + r * (h + g.gap), w, h }
       })
   return out
 }
@@ -615,7 +642,7 @@ export function layoutTable(
     if (shown.length)
       boxes.push(setupView({ ...a.setup, items: shown }, sets, templates, 100000, TABLE_FONT).area)
     for (const g of a.grids) {
-      const u = union(gridCells(g, sets, templates).map((c) => c.box))
+      const u = union(gridCells(g, sets, templates, a).map((c) => c.box))
       if (u) boxes.push(u)
     }
     for (const s of a.supplies) {
@@ -745,7 +772,9 @@ export function layoutTable(
           : {}),
         x: p.x + dx,
         y: p.y + dy,
-        ...(p.name ? { name: nameOf(p.name) } : {})
+        ...(p.name ? { name: nameOf(p.name) } : {}),
+        // il componente sotto una griglia (`grid … on=@nome`) non si sposta: le caselle restano lì
+        ...(p.name && area.grids.some((g) => g.on === p.name) ? { locked: true } : {})
       })
     }
     items.forEach((it, k) => {
@@ -777,7 +806,7 @@ export function layoutTable(
     // le caselle delle griglie
     const cellsOf = new Map<string, ReturnType<typeof gridCells>>()
     for (const g of area.grids) {
-      const cells = gridCells(g, sets, templates)
+      const cells = gridCells(g, sets, templates, area)
       cellsOf.set(g.name, cells)
       for (const c of cells) {
         const rule = g.rules[c.row][c.col]

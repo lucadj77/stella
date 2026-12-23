@@ -6576,6 +6576,11 @@ export const fr: Record<MessageKey, string> = {
   'table.edit.cellSize': 'Cellule aussi grande que',
   'table.edit.cellMm': 'une taille en mm',
   'table.edit.gap': 'Espacement (mm)',
+  'table.edit.gridOn': 'Sur un composant',
+  'table.edit.gridOnNone': 'Non : sur la table',
+  'table.edit.gridOnHint':
+    'La position part du coin supérieur gauche du composant, qui reste verrouillé sur la table.',
+  'table.edit.gridFromBoard': 'Utiliser la grille dessinée dessus',
   'table.edit.cells': 'Cellules choisies : {n}',
   'table.edit.cellsHint':
     "Cliquez sur les cellules de la table pour les choisir, ⌘/Ctrl+clic en ajoute ou en retire une, glisser déplace la grille. Les règles et le remplissage s'appliquent aux cellules choisies.",

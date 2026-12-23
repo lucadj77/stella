@@ -169,7 +169,7 @@ import FaceBitmapBaker from './FaceBitmapBaker'
 import { faceBitmapsFor, setActiveFaces, sharpNeed, type FaceSharp } from './faceBitmaps'
 import { svgOfCard } from '../export/toSvg'
 import { CardFace } from '../render/SetupDiagram'
-import { setupView } from '../render/setupGeometry'
+import { boardGridSpec, setupView } from '../render/setupGeometry'
 import { TableKeys } from './TableKeys'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/en'
@@ -5373,7 +5373,7 @@ export default function TableView({
     const g = editing.areas[editSel.area]?.grids[editSel.index]
     const pl = layout?.placed?.find((p) => p.area === editSel.area)
     if (!g || !pl) return []
-    return gridCells(g, sets, templates).map((c) => ({
+    return gridCells(g, sets, templates, editing.areas[editSel.area]).map((c) => ({
       row: c.row,
       col: c.col,
       x: c.box.x + pl.dx,
@@ -9585,6 +9585,10 @@ export default function TableView({
                     setEditCells([])
                   }}
                   onCells={setEditCells}
+                  boardGrid={(ai, name) => {
+                    const it = editing.areas[ai]?.setup.items.find((x) => x.name === name)
+                    return it ? boardGridSpec(it, sets, templates) : null
+                  }}
                   bots={
                     source?.kind === 'table'
                       ? {

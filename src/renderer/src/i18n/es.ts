@@ -6517,6 +6517,11 @@ export const es: Record<MessageKey, string> = {
   'table.edit.cellSize': 'Celda tan grande como',
   'table.edit.cellMm': 'un tamaño en mm',
   'table.edit.gap': 'Separación (mm)',
+  'table.edit.gridOn': 'Sobre un componente',
+  'table.edit.gridOnNone': 'No: sobre la mesa',
+  'table.edit.gridOnHint':
+    'La posición se cuenta desde la esquina superior izquierda del componente, que queda bloqueado en la mesa.',
+  'table.edit.gridFromBoard': 'Usar la cuadrícula dibujada encima',
   'table.edit.cells': 'Celdas elegidas: {n}',
   'table.edit.cellsHint':
     'Haz clic en las celdas de la mesa para elegirlas, ⌘/Ctrl+clic añade o quita una, arrastrar mueve la cuadrícula. Las reglas y el relleno se aplican a las celdas elegidas.',

@@ -649,7 +649,8 @@ export default function SchemaPanel({
   onArea,
   onSelect,
   onCells,
-  bots
+  bots,
+  boardGrid
 }: {
   schema: TableSchema
   /** L'area dove vanno gli elementi nuovi */
@@ -670,6 +671,14 @@ export default function SchemaPanel({
   onArea(i: number): void
   onSelect(r: ElementRef | null): void
   onCells(c: { row: number; col: number }[]): void
+  /**
+   * La griglia disegnata sul componente con quel nome nell'area, come griglia del tavolo (per
+   * `grid … on=@nome`), o null se non ne ha una regolare
+   */
+  boardGrid?(
+    area: number,
+    item: string
+  ): { x: number; y: number; rows: number; cols: number; w: number; h: number; gap: number } | null
   /** I profili dei bot del progetto, per la scheda Bot */
   bots?: {
     table: string
@@ -1895,6 +1904,70 @@ export default function SchemaPanel({
               d.areas[ai].grids[i].y = y
             })
           )}
+          {(() => {
+            // i componenti con nome dell'area su cui la griglia può stare (tabelloni, plance)
+            const boards = el.setup.items.flatMap((it) =>
+              (it.kind === 'card' || it.kind === 'deck') && it.name ? [it.name] : []
+            )
+            if (!boards.length && !g.on) return null
+            const spec = g.on ? boardGrid?.(ai, g.on) : null
+            return (
+              <>
+                <label>
+                  {t('table.edit.gridOn')}
+                  <select
+                    value={g.on ?? ''}
+                    onChange={(e) =>
+                      edit((d) => {
+                        const x = d.areas[ai].grids[i]
+                        if (e.target.value) {
+                          x.on = e.target.value
+                          // dall'angolo del componente: poi la si allinea trascinandola
+                          x.x = 0
+                          x.y = 0
+                        } else delete x.on
+                      })
+                    }
+                  >
+                    <option value="">{t('table.edit.gridOnNone')}</option>
+                    {boards.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {g.on && <p className="hint">{t('table.edit.gridOnHint')}</p>}
+                {spec && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      edit((d) => {
+                        const x = d.areas[ai].grids[i]
+                        const base = (): CellRule => anyRule()
+                        x.x = spec.x
+                        x.y = spec.y
+                        x.cell = { w: spec.w, h: spec.h }
+                        x.gap = spec.gap
+                        x.rules = Array.from({ length: spec.rows }, (_, r) =>
+                          Array.from({ length: spec.cols }, (_, c) => x.rules[r]?.[c] ?? base())
+                        )
+                        x.rows = spec.rows
+                        x.cols = spec.cols
+                        for (const f of d.areas[ai].fills)
+                          if (f.grid === x.name)
+                            f.cells = f.cells.filter((c) => c.row < spec.rows && c.col < spec.cols)
+                        d.areas[ai].fills = d.areas[ai].fills.filter((f) => f.cells.length)
+                        onCells([])
+                      })
+                    }
+                  >
+                    {t('table.edit.gridFromBoard')}
+                  </button>
+                )}
+              </>
+            )
+          })()}
           <label>
             {t('table.edit.rows')}
             <Field

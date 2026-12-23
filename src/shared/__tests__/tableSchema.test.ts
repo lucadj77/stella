@@ -79,6 +79,17 @@ describe('parseTableSchema', () => {
     expect(p.fills[0]).toMatchObject({ grid: 'griglia', from: 'sponsor', face: 'up' })
     expect(p.hands.map((h) => h.name)).toEqual(['Mano', 'Obiettivi'])
   })
+  it('reads a grid that sits on a named component and writes it back', () => {
+    const text = `area player "Plancia"
+card Plance/{seat} 0,0 name=plancia
+grid magazzino 12.5,20 2x3 cell=18x18 gap=2 snap on=@plancia`
+    const s = parse(text)
+    const g = s.areas[0].grids[0]
+    expect(g).toMatchObject({ name: 'magazzino', x: 12.5, y: 20, rows: 2, cols: 3, on: 'plancia' })
+    expect(schemaSource(s)).toContain(
+      'grid magazzino 12.5,20 2x3 cell=18x18 gap=2 snap on=@plancia'
+    )
+  })
   it('reads private areas, writable cells and text markers, and writes them back', () => {
     const src =
       'area private "Scheda"\ngrid indizi 0,0 3x3 cell=20x10\ncell indizi all write\nnote 0,40 color=#fff "Sospetti"'

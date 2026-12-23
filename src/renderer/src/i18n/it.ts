@@ -6485,6 +6485,11 @@ export const it: Record<MessageKey, string> = {
   'table.edit.cellSize': 'Casella grande come',
   'table.edit.cellMm': 'una misura in mm',
   'table.edit.gap': 'Spazio (mm)',
+  'table.edit.gridOn': 'Sopra un componente',
+  'table.edit.gridOnNone': 'No: sul tavolo',
+  'table.edit.gridOnHint':
+    "La posizione si conta dall'angolo in alto a sinistra del componente, che resta bloccato sul tavolo.",
+  'table.edit.gridFromBoard': 'Usa la griglia disegnata sopra',
   'table.edit.cells': 'Caselle scelte: {n}',
   'table.edit.cellsHint':
     'Clicca le caselle sul tavolo per sceglierle, ⌘/Ctrl+clic ne aggiunge o toglie una, trascinando si sposta la griglia. Regole e fill valgono per le caselle scelte.',

@@ -354,6 +354,8 @@ export interface PieceInit {
   ordered?: boolean
   /** Ciò che ci si lascia sopra entra nella pila (stack=yes) */
   stack?: boolean
+  /** Bloccato fin dall'inizio: non si sposta a mano (un tabellone con una griglia sopra) */
+  locked?: boolean
   /** Segnalino che mostra il punteggio totale (`counter … score`) */
   score?: boolean
   /** Segnalino nascosto (`counter … hidden`) */
@@ -443,6 +445,7 @@ export function newTable(
       ...(p.label ? { label: p.label } : {}),
       ...(p.name ? { name: p.name } : {}),
       ...(p.stack ? { stack: true } : {}),
+      ...(p.locked ? { locked: true } : {}),
       ...(p.score ? { score: true } : {}),
       ...(p.hidden ? { hidden: true } : {})
     }

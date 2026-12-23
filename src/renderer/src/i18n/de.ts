@@ -6570,6 +6570,11 @@ export const de: Record<MessageKey, string> = {
   'table.edit.cellSize': 'Zelle so groß wie',
   'table.edit.cellMm': 'eine Größe in mm',
   'table.edit.gap': 'Abstand (mm)',
+  'table.edit.gridOn': 'Auf einer Komponente',
+  'table.edit.gridOnNone': 'Nein: auf dem Tisch',
+  'table.edit.gridOnHint':
+    'Die Position zählt ab der oberen linken Ecke der Komponente, die auf dem Tisch gesperrt bleibt.',
+  'table.edit.gridFromBoard': 'Das darauf gezeichnete Raster verwenden',
   'table.edit.cells': 'Gewählte Zellen: {n}',
   'table.edit.cellsHint':
     'Klicke auf die Zellen auf dem Tisch, um sie zu wählen; ⌘/Ctrl+Klick fügt eine hinzu oder entfernt sie, Ziehen bewegt das Raster. Regeln und Füllung gelten für die gewählten Zellen.',
