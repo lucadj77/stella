@@ -18537,4 +18537,127 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   top: 0;
   visibility: hidden;
   pointer-events: none;
+/* il percorso a domande per un tavolo vuoto */
+.table-wiz-offer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  max-width: 420px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 20%);
+}
+.table-wiz-offer p {
+  margin: 8px 0 14px;
+}
+.table-wiz-offer-buttons {
+  display: flex;
+  gap: 8px;
+}
+.table-wiz-backdrop .dialog {
+  max-width: min(720px, 100%);
+}
+.table-wiz {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(660px, 80vw);
+}
+.table-wiz-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 62vh;
+  overflow: auto;
+}
+.table-wiz fieldset {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.table-wiz legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.table-wiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.table-wiz-options label,
+.table-wiz-check,
+.table-wiz-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-wiz-num {
+  width: 5em;
+}
+.table-wiz-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 0 22px;
+}
+.table-wiz-kind h3 {
+  margin: 4px 0 6px;
+  font-size: 1em;
+}
+.table-wiz-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.table-wiz-set {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 120px;
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  opacity: 0.5;
+}
+.table-wiz-set.on {
+  border-color: var(--accent);
+  opacity: 1;
+}
+.table-wiz-thumb {
+  height: 72px;
+  max-width: 100px;
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+}
+.table-wiz-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.table-wiz-head h3 {
+  margin: 0;
+}
+.table-wiz-piece {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.table-wiz-piece .table-wiz-check {
+  width: 9em;
+}
+.table-wiz-code {
+  max-height: 300px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bg-soft, rgb(0 0 0 / 5%));
+  font-size: 12px;
+  white-space: pre;
 }

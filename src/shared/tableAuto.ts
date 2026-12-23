@@ -1523,6 +1523,8 @@ export function runAutomation(
         for (const p of everyone()) push({ type: st.verb, id: p.id })
         break
       case 'shuffle': {
+        // `reshuffle=@zona`: un mazzo finito si rifà con le carte di quella zona (gli scarti)
+        if (st.opts.reshuffle && place && !deckOf(s, place)) reshuffle(place, st.opts.reshuffle)
         const d = deckOf(s, place)
         if (d && d.cards.length > 1)
           push({ type: 'shuffle', id: d.id, order: shuffled(d.cards.length, world.random) })

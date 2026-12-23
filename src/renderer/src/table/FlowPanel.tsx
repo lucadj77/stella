@@ -768,6 +768,15 @@ export default function FlowPanel({
           )
           break
         case 'shuffle':
+          fields = (
+            <>
+              {place('ref')}
+              <span className="table-flow-opt">
+                {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              </span>
+            </>
+          )
+          break
         case 'roll':
           fields = place('ref')
           break

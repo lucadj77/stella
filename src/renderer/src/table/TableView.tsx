@@ -69,6 +69,8 @@ import {
 } from '../../../shared/tableCardScore'
 import type { PreviewPoint } from './CardScoreAssistant'
 import SimDialog from './SimDialog'
+import TableWizard from './TableWizard'
+import { tableIsEmpty } from '../../../shared/tableWizard'
 import FeedbackDialog from './FeedbackDialog'
 import SearchDialog from './SearchDialog'
 import { simulateGame, type SimGame } from '../../../shared/tableSim'
@@ -3022,6 +3024,8 @@ export default function TableView({
   }
   /** Le partite fra soli bot: la finestra e una partita giocata in memoria */
   const [simOpen, setSimOpen] = useState(false)
+  /** Il percorso a domande, per un tavolo ancora vuoto */
+  const [wizOpen, setWizOpen] = useState(false)
   const simPlay = (bots: BotProfile[], first: number, change: BalanceChange | null): SimGame => {
     if (!baseLayout || !placesWorld || !scoreWorld) throw new Error('no table')
     // un esperimento: le stesse partite con un valore del foglio cambiato, solo in memoria
@@ -9048,6 +9052,42 @@ export default function TableView({
                   </Fragment>
                 ))}
                 {feedbackDialog}
+                {!guest &&
+                  !observer &&
+                  !editing &&
+                  !code &&
+                  source?.kind === 'table' &&
+                  tableIsEmpty(source.text) && (
+                    <div className="table-wiz-offer" role="note">
+                      <strong>{t('table.wiz.emptyTitle')}</strong>
+                      <p>{t('table.wiz.emptyHelp')}</p>
+                      <div className="table-wiz-offer-buttons">
+                        <button type="button" className="primary" onClick={() => setWizOpen(true)}>
+                          {t('table.wiz.button')}
+                        </button>
+                        <button type="button" onClick={openEditor}>
+                          {t('table.edit.button')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                {wizOpen && source?.kind === 'table' && (
+                  <TableWizard
+                    sets={sets}
+                    templates={templates}
+                    project={meta}
+                    onClose={() => setWizOpen(false)}
+                    onDone={(text) => {
+                      const doc = source.doc
+                      onSaveTable(doc, text)
+                      setWizOpen(false)
+                      // si riparte con il tavolo nuovo e si apre Prepara il tavolo per ritoccarlo
+                      const i = sources.findIndex((x) => x.kind === 'table' && x.doc === doc)
+                      reopenAfterCode.current = true
+                      newGame(Math.max(0, i))
+                    }}
+                  />
+                )}
                 {simOpen && (
                   <SimDialog
                     players={players}

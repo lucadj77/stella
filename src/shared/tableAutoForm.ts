@@ -249,6 +249,9 @@ export function formLine(f: LineForm): string {
       opt('face', f.face)
       break
     case 'shuffle':
+      parts.push(f.kind, at(f.ref) || '@')
+      opt('reshuffle', at(f.reshuffle))
+      break
     case 'roll':
       parts.push(f.kind, at(f.ref) || '@')
       break
