@@ -638,7 +638,9 @@ function registerIpc(): void {
     return writeDocumentExport(folder, files)
   })
 
-  ipcMain.handle('document:pdf', (_, html: string) => htmlToPdf(html))
+  ipcMain.handle('document:pdf', (_, html: string, options?: { booklet?: boolean }) =>
+    htmlToPdf(html, options)
+  )
   ipcMain.handle('document:pdf-preview', (e, html: string, title: string) =>
     previewPdf(html, title, BrowserWindow.fromWebContents(e.sender))
   )

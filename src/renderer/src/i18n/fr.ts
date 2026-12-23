@@ -2585,6 +2585,9 @@ export const fr: Record<MessageKey, string> = {
   'documents.export': 'Exporter',
   'documents.exportHint': 'Enregistre le document en PDF, HTML, Word ou Markdown dans export/docs',
   'documents.export.pdf': 'PDF',
+  'documents.export.booklet': 'PDF en livret à plier',
+  'documents.export.bookletHint':
+    "Deux pages par feuille (A5 sur A4, A4 sur A3), dans l'ordre pour l'impression recto verso (reliure bord court), à plier et emboîter ; les pages blanches nécessaires vont à la fin",
   'documents.export.pdfHint':
     'À imprimer ou à envoyer, avec le format de page et les marges du document',
   'documents.export.pdfWebHint':

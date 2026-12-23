@@ -2,7 +2,11 @@ import { useMemo, useRef } from 'react'
 import { buildSets } from '../../../shared/exportJob'
 import type { DocExportFile } from '../../../shared/api'
 import type { LoadedProject } from '../../../shared/project'
-import DocumentExportDialog, { type DocExportKind } from '../components/DocumentExportDialog'
+import DocumentExportDialog, {
+  type DocExportKind,
+  type DocExportOptions
+} from '../components/DocumentExportDialog'
+import { docFileName } from '../../../shared/booklet'
 import CardSvg from '../render/CardSvg'
 import { printHtml } from './printHtml'
 import { settle } from './settle'
@@ -43,7 +47,7 @@ export default function PageDocumentExport({
     await settle(root)
     return [...root.querySelectorAll<SVGSVGElement>(':scope > div > svg')]
   }
-  const run = async (kind: DocExportKind): Promise<string> => {
+  const run = async (kind: DocExportKind, options: DocExportOptions): Promise<string> => {
     if (!first) return ''
     const live = await svgs()
     if (kind === 'png') {
@@ -60,8 +64,10 @@ export default function PageDocumentExport({
       await printHtml(html, set)
       return ''
     }
-    const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
-    return await window.api.exportDocumentFiles([{ path: `${set}.${kind}`, data }])
+    const data = kind === 'pdf' ? await window.api.documentPdf(html, options) : html
+    return await window.api.exportDocumentFiles([
+      { path: docFileName(set, kind, options.booklet), data }
+    ])
   }
   return (
     <>

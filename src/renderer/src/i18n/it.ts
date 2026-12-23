@@ -2548,6 +2548,9 @@ export const it: Record<MessageKey, string> = {
   'documents.export': 'Esporta',
   'documents.exportHint': 'Salva il documento in PDF, HTML, Word o Markdown in export/docs',
   'documents.export.pdf': 'PDF',
+  'documents.export.booklet': 'PDF a libretto da piegare',
+  'documents.export.bookletHint':
+    'Due pagine per foglio (A5 su A4, A4 su A3), in ordine per la stampa fronte-retro (rilegatura sul lato corto), da piegare e infilare; le pagine bianche che servono vanno in fondo',
   'documents.export.pdfHint': 'Da stampare o inviare, con il formato e i margini del documento',
   'documents.export.pdfWebHint':
     'Apre la finestra di stampa del browser, con il formato e i margini del documento',

@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **PDF as a booklet to fold.** In **Export document…** (simple and advanced documents) and with `export-doc --booklet`: two pages per sheet twice as wide as the page (A5 on landscape A4, A4 on A3), in booklet order, to print double-sided flipping on the short edge, fold in half and nest. The blank pages needed to reach a multiple of four go at the end.
+
+### Italiano
+
+#### Novità
+
+- **PDF a libretto da piegare.** In **Esporta documento…** (documenti semplici e avanzati) e con `export-doc --booklet`: due pagine per foglio largo il doppio della pagina (A5 su A4 orizzontale, A4 su A3), nell'ordine del libretto, da stampare fronte-retro con rilegatura sul lato corto, piegare a metà e infilare. Le pagine bianche che servono per arrivare a un multiplo di quattro vanno in fondo.
+
 ## 1.21.0-beta.1
 
 ### English

@@ -7785,6 +7785,26 @@ body[data-vision] .preview-card-inner > svg {
   font-size: 15px;
 }
 
+/* PDF a libretto: casella e spiegazione sotto i formati */
+.dialog-form label.document-export-booklet {
+  flex-direction: row;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.document-export-booklet input {
+  margin-top: 3px;
+}
+
+.document-export-booklet > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .table-dialog-scroll {
   max-height: 55vh;
   overflow: auto;
