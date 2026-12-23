@@ -1,3 +1,4 @@
+import { copiesColumn } from '../shared/model/copies'
 import { fetchGoogleSheet } from './project/googleSheets'
 import { matchTabs } from '../shared/model/googleSheets'
 import { app } from 'electron'
@@ -213,8 +214,8 @@ function findSet(project: LoadedProject, name: string | undefined): LoadedProjec
   return set
 }
 
-function cardCount(rows: string[][], headers: string[]): number {
-  return rows.reduce((sum, r) => sum + rowToCard(headers, r).amount, 0)
+function cardCount(rows: string[][], headers: string[], copies?: string): number {
+  return rows.reduce((sum, r) => sum + rowToCard(headers, r, copies).amount, 0)
 }
 
 function layerSummary(l: Layer): string {
@@ -290,7 +291,7 @@ async function info(p: Parsed): Promise<number> {
       template: s.template,
       sheet: s.sheet ?? s.name,
       rows: s.data?.rows.length ?? 0,
-      cards: s.data ? cardCount(s.data.rows, s.data.headers) : 0,
+      cards: s.data ? cardCount(s.data.rows, s.data.headers, copiesColumn(s)) : 0,
       columns: s.data?.headers ?? []
     })),
     templates: project.templates.map((t) => ({
@@ -998,14 +999,16 @@ async function stats(p: Parsed): Promise<number> {
   const tpl = project.templates.find((t) => t.name === set.template) ?? null
   const all = setColumns(sheet, tpl)
     .map((c) => c.header)
-    .filter((h, i, list) => h && h !== 'amount' && !h.includes('.') && list.indexOf(h) === i)
+    .filter(
+      (h, i, list) => h && h !== copiesColumn(set) && !h.includes('.') && list.indexOf(h) === i
+    )
   const field = (name: string): string => {
     if (!all.includes(name))
       throw new CliError(`no field "${name}" (fields: ${all.join(', ') || 'none'})`)
     return name
   }
   const rows = sheet.rows.map((_, i) => i)
-  const amounts = rowAmounts(sheet, rows)
+  const amounts = rowAmounts(sheet, rows, copiesColumn(set))
   const values = (name: string): ReturnType<typeof fieldValues> =>
     fieldValues(sheet, name, rows, tpl, project.templates, project.file.variables)
   const int = (flag: string, def: number): number => {
@@ -1085,7 +1088,7 @@ async function stats(p: Parsed): Promise<number> {
       const rs = other.data.rows.map((_, i) => i)
       add(
         fieldValues(other.data, f, rs, t, project.templates, project.file.variables).values,
-        rowAmounts(other.data, rs)
+        rowAmounts(other.data, rs, copiesColumn(other))
       )
     }
     const N = [...deck.values()].reduce((a, b) => a + b, 0)

@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import { MEDIUM_FROM } from '../shell/useWidthClass'
 import { useState } from 'react'
 import { isImageAsset } from '../../../shared/model/assets'
@@ -246,7 +247,7 @@ function setItems(
   return project.sets.map((set, i) => {
     const tpl: Template | undefined = project.templates.find((x) => x.name === set.template)
     const words = kindWords(t, tpl)
-    const n = set.data ? countCards(set.data) : 0
+    const n = set.data ? countCards(set.data, copiesColumn(set)) : 0
     const size = tpl ? `${toUnit(tpl.width, unit)} × ${toUnit(tpl.height, unit)} ${unit} · ` : ''
     return {
       key: set.name,
@@ -564,7 +565,7 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
             key: s.name,
             title: s.name,
             thumb: <SetThumbs project={project} set={s} n={1} height={96} />,
-            detail: kindWords(t, tpl).count(s.data ? countCards(s.data) : 0),
+            detail: kindWords(t, tpl).count(s.data ? countCards(s.data, copiesColumn(s)) : 0),
             kind: homeKind(t, tpl),
             open: () => actions.openSet(i)
           }

@@ -204,6 +204,26 @@ export const en = {
   'newComponent.freshTemplate': 'New template',
   'newComponent.existingTemplate': 'Existing template',
   'newComponent.noTemplates': 'The project has no templates yet',
+  'copies.restoredGuess':
+    '{set} counts its copies from the {column} column. If they were in another column, choose it with Copies column… in the set’s ⋯ menu.',
+  'copies.restoredNone':
+    '{set} has no amount column: every card counts as 1 copy. If the copies are in another column, choose it with Copies column… in the set’s ⋯ menu.',
+  'copies.menu': 'Copies column…',
+  'copies.title': 'Copies column of {set}',
+  'copies.label': 'Copies column',
+  'copies.amountMissing': 'amount (1 copy each, not in the sheet)',
+  'copies.missing': '{column} (not in the sheet)',
+  'copies.hint':
+    'The sheet column that says how many copies of each component to make. An empty cell or one that is not a number is 1 copy.',
+  'newComponent.fromSheet':
+    'The template starts with one layer per column, already linked to it: {columns}. Then move and resize them on the canvas.',
+  'newComponent.fromSheetEmpty':
+    'The sheet has no columns to turn into layers: the template starts empty.',
+  'newComponent.kind.text': 'text',
+  'newComponent.kind.longText': 'long text',
+  'newComponent.kind.number': 'number',
+  'newComponent.kind.image': 'image',
+  'newComponent.kind.color': 'color',
   'newComponent.templateName':
     'The template will be called «{name}»: a template with this name already exists',
   'newSet.title': 'New set',

@@ -1,3 +1,4 @@
+import type { SheetColumn } from '../../../shared/model/columnTemplate'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useReturnFocus } from '../components/useReturnFocus'
 import type { GuideSection } from '../../../shared/donate'
@@ -181,6 +182,8 @@ export interface NewTemplate {
   die?: DieType
   /** Disposizione di partenza scelta dall'utente; senza, il template nasce vuoto */
   starter?: StarterKey
+  /** Un livello per ogni colonna di un foglio che c'è già, al posto della disposizione */
+  columns?: SheetColumn[]
 }
 
 export function NewTemplateDialog({

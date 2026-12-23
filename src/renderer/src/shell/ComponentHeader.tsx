@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import { countCards } from '../../../shared/model/overview'
 import { kindOf, type Template } from '../../../shared/model/template'
 import { toUnit, type LengthUnit } from '../../../shared/model/units'
@@ -111,7 +112,7 @@ export function ComponentHeader({
       </header>
     )
 
-  const n = set.data ? countCards(set.data) : 0
+  const n = set.data ? countCards(set.data, copiesColumn(set)) : 0
   return (
     <header className="component-header">
       <div className="component-title">

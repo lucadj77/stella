@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import { useState } from 'react'
 import { useScreenVideos } from '../videoScreen'
 import type { VideoSpot } from '../../../shared/videoSpots'
@@ -2745,7 +2746,9 @@ export default function SchemaPanel({
             ...new Set([
               ...Object.values(fields).flat(),
               ...sets.flatMap((x) =>
-                (x.data?.headers ?? []).filter((h) => h.trim() && h !== 'amount')
+                (x.data?.headers ?? []).filter(
+                  (h) => h.trim() && h !== 'amount' && h !== copiesColumn(x)
+                )
               )
             ])
           ]}
@@ -2764,7 +2767,9 @@ export default function SchemaPanel({
             // le colonne del foglio e i campi calcolati del template (livelli Valore)
             columns: [
               ...new Set([
-                ...(x.data?.headers ?? []).filter((h) => h.trim() && h !== 'amount'),
+                ...(x.data?.headers ?? []).filter(
+                  (h) => h.trim() && h !== 'amount' && h !== copiesColumn(x)
+                ),
                 ...(fields[x.name] ?? [])
               ])
             ]

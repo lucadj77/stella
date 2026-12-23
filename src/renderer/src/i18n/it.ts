@@ -210,6 +210,26 @@ export const it: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Template nuovo',
   'newComponent.existingTemplate': 'Template esistente',
   'newComponent.noTemplates': 'Il progetto non ha ancora template',
+  'copies.restoredGuess':
+    '{set} conta le copie dalla colonna {column}. Se stavano in un’altra colonna, sceglila con Colonna delle copie… nel menu ⋯ del set.',
+  'copies.restoredNone':
+    '{set} non ha la colonna amount: ogni carta vale 1 copia. Se le copie stanno in un’altra colonna, sceglila con Colonna delle copie… nel menu ⋯ del set.',
+  'copies.menu': 'Colonna delle copie…',
+  'copies.title': 'Colonna delle copie di {set}',
+  'copies.label': 'Colonna delle copie',
+  'copies.amountMissing': 'amount (1 copia ciascuno, non c’è nel foglio)',
+  'copies.missing': '{column} (non c’è nel foglio)',
+  'copies.hint':
+    'La colonna del foglio che dice quante copie fare di ogni componente. Una cella vuota o che non è un numero vale 1 copia.',
+  'newComponent.fromSheet':
+    'Il template parte con un livello per ogni colonna, già collegato: {columns}. Poi li sposti e ridimensioni sulla tela.',
+  'newComponent.fromSheetEmpty':
+    'Il foglio non ha colonne da trasformare in livelli: il template parte vuoto.',
+  'newComponent.kind.text': 'testo',
+  'newComponent.kind.longText': 'testo lungo',
+  'newComponent.kind.number': 'numero',
+  'newComponent.kind.image': 'immagine',
+  'newComponent.kind.color': 'colore',
   'newComponent.templateName': 'Il template si chiamerà «{name}»: ce n’è già uno con questo nome',
   'newSet.title': 'Nuovo set',
   'newSet.template': 'Template',

@@ -217,6 +217,26 @@ export const de: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Neue Vorlage',
   'newComponent.existingTemplate': 'Vorhandene Vorlage',
   'newComponent.noTemplates': 'Das Projekt hat noch keine Vorlagen',
+  'copies.restoredGuess':
+    '{set} zählt die Kopien aus der Spalte {column}. Standen sie in einer anderen Spalte, wähle sie mit Spalte für Kopien… im ⋯-Menü des Sets.',
+  'copies.restoredNone':
+    '{set} hat keine Spalte amount: Jede Karte zählt als 1 Kopie. Stehen die Kopien in einer anderen Spalte, wähle sie mit Spalte für Kopien… im ⋯-Menü des Sets.',
+  'copies.menu': 'Spalte für Kopien…',
+  'copies.title': 'Spalte für Kopien von {set}',
+  'copies.label': 'Spalte für Kopien',
+  'copies.amountMissing': 'amount (je 1 Kopie, nicht im Blatt)',
+  'copies.missing': '{column} (nicht im Blatt)',
+  'copies.hint':
+    'Die Spalte des Blatts, die sagt, wie viele Kopien jeder Komponente entstehen. Eine leere Zelle oder eine ohne Zahl gilt als 1 Kopie.',
+  'newComponent.fromSheet':
+    'Die Vorlage beginnt mit einer Ebene pro Spalte, schon verknüpft: {columns}. Danach verschiebst und skalierst du sie auf der Arbeitsfläche.',
+  'newComponent.fromSheetEmpty':
+    'Das Blatt hat keine Spalten, aus denen Ebenen werden können: Die Vorlage beginnt leer.',
+  'newComponent.kind.text': 'Text',
+  'newComponent.kind.longText': 'langer Text',
+  'newComponent.kind.number': 'Zahl',
+  'newComponent.kind.image': 'Bild',
+  'newComponent.kind.color': 'Farbe',
   'newComponent.templateName': 'Die Vorlage heißt «{name}»: es gibt schon eine mit diesem Namen',
   'newSet.title': 'Neues Set',
   'newSet.template': 'Vorlage',

@@ -213,6 +213,26 @@ export const es: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Plantilla nueva',
   'newComponent.existingTemplate': 'Plantilla existente',
   'newComponent.noTemplates': 'El proyecto aún no tiene plantillas',
+  'copies.restoredGuess':
+    '{set} cuenta las copias con la columna {column}. Si estaban en otra columna, elígela con Columna de copias… en el menú ⋯ del set.',
+  'copies.restoredNone':
+    '{set} no tiene la columna amount: cada carta vale 1 copia. Si las copias están en otra columna, elígela con Columna de copias… en el menú ⋯ del set.',
+  'copies.menu': 'Columna de copias…',
+  'copies.title': 'Columna de copias de {set}',
+  'copies.label': 'Columna de copias',
+  'copies.amountMissing': 'amount (1 copia de cada uno, no está en la hoja)',
+  'copies.missing': '{column} (no está en la hoja)',
+  'copies.hint':
+    'La columna de la hoja que dice cuántas copias hacer de cada componente. Una celda vacía o que no es un número vale 1 copia.',
+  'newComponent.fromSheet':
+    'La plantilla empieza con una capa por columna, ya vinculada: {columns}. Luego las mueves y cambias de tamaño en el lienzo.',
+  'newComponent.fromSheetEmpty':
+    'La hoja no tiene columnas que convertir en capas: la plantilla empieza vacía.',
+  'newComponent.kind.text': 'texto',
+  'newComponent.kind.longText': 'texto largo',
+  'newComponent.kind.number': 'número',
+  'newComponent.kind.image': 'imagen',
+  'newComponent.kind.color': 'color',
   'newComponent.templateName': 'La plantilla se llamará «{name}»: ya existe una con este nombre',
   'newSet.title': 'Nuevo set',
   'newSet.template': 'Plantilla',

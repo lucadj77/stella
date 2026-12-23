@@ -57,7 +57,7 @@ Projects created when the app was called Naibi have `naibi.json`, older ones (Ga
 }
 ```
 
-`sheet` is optional: when missing, the sheet with the same name as the set is used. `hiddenColumns` (optional) lists the columns hidden in the table and in the card fields; `showComputed: true` also shows the fixed and formula layers, read-only. `pinnedProperties` (optional) lists the properties pinned in the card fields, as `layer.property` columns. They are view preferences only: they do not change the cards.
+`sheet` is optional: when missing, the sheet with the same name as the set is used. `copies` (optional) is the sheet column with the number of copies of each card, for a sheet that does not use `amount` (for example `"copies": "Quantity"`); when missing it is `amount`. `hiddenColumns` (optional) lists the columns hidden in the table and in the card fields; `showComputed: true` also shows the fixed and formula layers, read-only. `pinnedProperties` (optional) lists the properties pinned in the card fields, as `layer.property` columns. They are view preferences only: they do not change the cards.
 
 `seed` (optional, a whole number) is the seed of the set's random numbers: `RAND()`, `RANDBETWEEN()`, `{cell.random}` and `DEAL` in formulas. When missing the numbers are the default ones, always the same; the same seed always gives the same cards. `generator` (optional) keeps the settings of the last random generation (Tools > Generate) and the first row it wrote (`from`), so that Regenerate can write the cards again with another seed. `generations` (optional) is the list of generations saved with a name in Generate: each one has `name`, `spec` (the generator settings), `mode` (`append`, `update` or `replace`) and, if needed, `wholeSet`, `rounds` and `allSet`; calling one back in Generate fills the window with it.
 
@@ -113,7 +113,7 @@ A card field with the same name as a variable wins over the variable.
 ## Data sheets
 
 - The first row holds the headers; every following row is a card.
-- `amount` is the number of copies (1 when empty or missing).
+- `amount` is the number of copies (1 when empty or missing). A set with `copies` in stella.json reads the copies from that column instead of `amount`.
 - A header with the name of a template layer replaces its value; `layer.property` replaces another property (for example `name.color`). The column wins over a property written with a field in the template (see below).
 - Empty cells keep the template value.
 - `field@language` (for example `name@it`, `name.size@it`) is the translation of `field` into one of the project languages: it applies only when the cards are shown in that language, and an empty cell keeps the value of the main language.

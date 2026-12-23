@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import { useContext, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { isImageAsset } from '../../../shared/model/assets'
 import type { LoadedProject } from '../../../shared/project'
@@ -296,7 +297,7 @@ export default function Sidebar({
                     <span className="dirty-dot" title={t('app.unsaved')} />
                   )}
                 </span>
-                <span className="muted">{s.data ? countCards(s.data) : '–'}</span>
+                <span className="muted">{s.data ? countCards(s.data, copiesColumn(s)) : '–'}</span>
               </button>
               <button
                 className="icon-btn item-dup"

@@ -218,6 +218,26 @@ export const fr: Record<MessageKey, string> = {
   'newComponent.freshTemplate': 'Nouveau modèle',
   'newComponent.existingTemplate': 'Modèle existant',
   'newComponent.noTemplates': 'Le projet n’a pas encore de modèle',
+  'copies.restoredGuess':
+    '{set} compte ses copies dans la colonne {column}. Si elles étaient dans une autre colonne, choisissez-la avec Colonne des copies… dans le menu ⋯ du set.',
+  'copies.restoredNone':
+    '{set} n’a pas de colonne amount : chaque carte vaut 1 copie. Si les copies sont dans une autre colonne, choisissez-la avec Colonne des copies… dans le menu ⋯ du set.',
+  'copies.menu': 'Colonne des copies…',
+  'copies.title': 'Colonne des copies de {set}',
+  'copies.label': 'Colonne des copies',
+  'copies.amountMissing': 'amount (1 copie chacun, absente de la feuille)',
+  'copies.missing': '{column} (absente de la feuille)',
+  'copies.hint':
+    'La colonne de la feuille qui indique combien de copies faire de chaque composant. Une cellule vide ou qui n’est pas un nombre vaut 1 copie.',
+  'newComponent.fromSheet':
+    'Le modèle commence avec un calque par colonne, déjà relié : {columns}. Ensuite, déplacez-les et redimensionnez-les sur le canevas.',
+  'newComponent.fromSheetEmpty':
+    'La feuille n’a pas de colonnes à transformer en calques : le modèle commence vide.',
+  'newComponent.kind.text': 'texte',
+  'newComponent.kind.longText': 'texte long',
+  'newComponent.kind.number': 'nombre',
+  'newComponent.kind.image': 'image',
+  'newComponent.kind.color': 'couleur',
   'newComponent.templateName': 'Le modèle s’appellera «{name}» : il en existe déjà un avec ce nom',
   'newSet.title': 'Nouveau set',
   'newSet.template': 'Modèle',

@@ -1,3 +1,4 @@
+import { copiesColumn } from '../../../shared/model/copies'
 import type { TableScore } from '../../../shared/tableScore'
 import type { TableCardScore } from '../../../shared/tableCardScore'
 import type { TableCalc } from '../../../shared/tableScore'
@@ -216,14 +217,17 @@ export const tableLayer = (setup: Setup, layer: 'background' | 'notes'): Setup =
   )
 })
 
-/** Le carte di un set con le copie (colonna amount), una voce per copia */
+/** Le carte di un set con le copie (colonna delle copie, di base amount), una voce per copia */
 export function setCopies(sets: LoadedSet[]): (set: string) => TableCard[] {
   return (name) => {
     const set = sets.find((s) => s.name === name)
     if (!set?.data) return []
     const { headers, rows } = set.data
     return rows.flatMap((row, i) =>
-      Array.from({ length: rowToCard(headers, row).amount }, () => ({ set: name, row: i + 1 }))
+      Array.from({ length: rowToCard(headers, row, copiesColumn(set)).amount }, () => ({
+        set: name,
+        row: i + 1
+      }))
     )
   }
 }

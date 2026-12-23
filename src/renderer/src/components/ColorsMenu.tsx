@@ -1,3 +1,4 @@
+import { useCopiesColumn } from '../set/copiesContext'
 import { useEffect, useRef, useState } from 'react'
 import type { ColumnInfo } from '../../../shared/model/sheet'
 import {
@@ -37,6 +38,7 @@ export default function ColorsMenu({
   focus
 }: Props): React.JSX.Element {
   const { t } = useI18n()
+  const copiesCol = useCopiesColumn()
   const boxRef = useRef<HTMLDivElement>(null)
   // il pannello non va oltre il fondo della finestra (sul tablet la tastiera e lo schermo
   // basso lo tagliavano): l'altezza è quella che resta sotto il pulsante
@@ -137,7 +139,7 @@ export default function ColorsMenu({
                       <input type="checkbox" checked={!!chosen} onChange={() => toggle(c.header)} />
                       <span>
                         {c.computed && <span className="calc-mark">ƒ </span>}
-                        {c.header === 'amount' ? t('cardForm.amount') : c.header}
+                        {c.header === copiesCol ? t('cardForm.amount') : c.header}
                       </span>
                     </label>
                     {chosen && (
