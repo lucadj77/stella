@@ -6521,7 +6521,7 @@ export const it: Record<MessageKey, string> = {
   'table.wiz.countN': 'Un numero',
   'table.wiz.share': 'Come si dividono fra i giocatori?',
   'table.wiz.shareCopy': 'Una copia intera a testa',
-  'table.wiz.shareColumn': 'Le carte con il numero del giocatore in una colonna',
+  'table.wiz.shareColumn': 'Le carte con il numero del giocatore indicato in un campo dei dati',
   'table.wiz.shareDivide': 'Le {n} carte divise in parti uguali nelle mani',
   'table.wiz.deal': "Che cosa si distribuisce all'inizio?",
   'table.wiz.hand': 'Carte in mano a ogni giocatore',

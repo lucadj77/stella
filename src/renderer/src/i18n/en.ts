@@ -6446,7 +6446,7 @@ export const en = {
   'table.wiz.countN': 'A number',
   'table.wiz.share': 'How are they shared among the players?',
   'table.wiz.shareCopy': 'A whole copy for each player',
-  'table.wiz.shareColumn': "The cards with the player's number in a column",
+  'table.wiz.shareColumn': "The cards with the player's number in a data field",
   'table.wiz.shareDivide': 'The {n} cards dealt out evenly into the hands',
   'table.wiz.deal': 'What is dealt at the start?',
   'table.wiz.hand': "Cards in each player's hand",
