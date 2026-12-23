@@ -252,7 +252,16 @@ export interface TextLayer extends LayerBase {
    * Il pezzo del testo che tocca a questa pagina (0 = la pagina con il testo), se è l'ultima del
    * filo, la riga (da 0) che lo apre e la sua colonna: c'è solo nelle carte legate ai dati, non si salva nel template
    */
-  flowPiece?: { column: number; last: boolean; start: number; field: string }
+  flowPiece?: {
+    column: number
+    last: boolean
+    start: number
+    field: string
+    /** Riga (dopo `start`) di ogni pagina che prende un pezzo del filo */
+    rows?: number[]
+    /** Spazio del testo di ogni pagina del filo, in mm, se cambia da una pagina all'altra */
+    boxes?: { w: number; h: number }[]
+  }
   /**
    * Set e template per le carte del testo del documento: c'è solo nelle carte legate ai dati, che
    * li portano con sé fino alla finestra di esportazione; non si salva nel template

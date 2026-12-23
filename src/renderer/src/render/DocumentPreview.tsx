@@ -27,6 +27,7 @@ import SetupDiagram from './SetupDiagram'
 import { setupView, setupWithText } from './setupGeometry'
 import { useBoundCard } from './useBoundCard'
 import { pageBreaks } from './pageBreaks'
+import { flowSplits, useFlowVersion } from './flowStore'
 import { docFontFamily } from './docFont'
 import {
   anatomyCardSource,
@@ -193,10 +194,14 @@ export default function DocumentPreview({
   const page = useRef<HTMLDivElement>(null)
   const scaled = scalable || zoom !== 1 || pages || !!box
   const height = usePageHeight(page, scaled)
+  const sizedFlow = !!box?.flow && !box.blockChain
+  const flowW = box?.width
+  const flowH = box?.height
   const flowSize = useMemo<[number, number] | undefined>(
-    () => (box?.flow ? [box.width, box.height] : undefined),
-    [box?.flow, box?.width, box?.height]
+    () => (sizedFlow && flowW && flowH ? [flowW, flowH] : undefined),
+    [sizedFlow, flowW, flowH]
   )
+  const blockBreaks = useBlockBreaks(page, box?.blockChain, text)
   const breaks = usePageBreaks(
     page,
     (pages && !box) || !!flowSize,
@@ -255,12 +260,14 @@ export default function DocumentPreview({
             </div>
           )}
           {box?.flow &&
-            breaks.map((y, i) => (
+            (box.blockChain ? blockBreaks : breaks).map((y, i) => (
               <div key={i} className="page-break-mark box-end-mark" style={{ top: `${y * 100}%` }}>
                 <span>
-                  {box.firstPage
-                    ? t('documents.pageNumber', { n: box.firstPage + i + 1 })
-                    : t('docLayer.flowPage', { n: i + 2 })}
+                  {box.pages?.[i + 1]
+                    ? t('documents.pageNumber', { n: box.pages[i + 1] })
+                    : box.firstPage
+                      ? t('documents.pageNumber', { n: box.firstPage + i + 1 })
+                      : t('docLayer.flowPage', { n: i + 2 })}
                 </span>
               </div>
             ))}
@@ -308,9 +315,11 @@ export function DocumentBlocks({
         data-from={b.from}
         onClick={(e) => {
           // un clic su un collegamento o una selezione di testo non sposta il cursore
-          if (!window.getSelection()?.isCollapsed) return
+          // dentro una carta (testo con le funzioni avanzate) il clic resta alla carta, che si
+          // seleziona
+          if (!onPick || !window.getSelection()?.isCollapsed) return
           e.stopPropagation()
-          onPick?.(b.from)
+          onPick(b.from)
         }}
       >
         <Block
@@ -339,6 +348,43 @@ export function DocumentBlocks({
 }
 
 /** L'altezza della pagina senza zoom, che cresce col testo */
+/**
+ * Testo che continua su pagine di misura diversa: dove comincia ogni pagina dopo la prima, come
+ * frazione dell'altezza della pagina dell'editor. Il primo blocco di ogni pagina lo dice il disegno
+ * del documento (flowStore); qui si cerca lo stesso blocco sulla pagina che si scrive.
+ */
+function useBlockBreaks(
+  page: React.RefObject<HTMLDivElement | null>,
+  chain: string | undefined,
+  text: string
+): number[] {
+  const version = useFlowVersion()
+  const [ys, setYs] = useState<number[]>([])
+  useEffect(() => {
+    const el = page.current
+    if (!el || !chain) return undefined
+    const measure = (): void => {
+      const starts = flowSplits(chain) ?? []
+      const box = el.getBoundingClientRect()
+      if (!box.height) return
+      const own = [...el.querySelectorAll<HTMLElement>('[data-from]')].filter(
+        (b) => b.parentElement?.closest('.doc-page, .doc-layer') === el
+      )
+      const next = starts
+        .slice(1)
+        .map((i) => own[i])
+        .filter((b): b is HTMLElement => !!b)
+        .map((b) => (b.getBoundingClientRect().top - box.top) / box.height)
+      setYs((old) => (old.join() === next.join() ? old : next))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [page, chain, text, version])
+  return ys
+}
+
 function usePageHeight(page: React.RefObject<HTMLDivElement | null>, scaled: boolean): number {
   const [height, setHeight] = useState(0)
   useEffect(() => {

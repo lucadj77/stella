@@ -19,6 +19,22 @@ export function setFlowHeadings(chain: string, at: Map<string, number>): void {
   listeners.forEach((l) => l())
 }
 
+/** Filo → primo blocco di ogni pagina, quando le pagine hanno spazi diversi */
+const splits = new Map<string, number[]>()
+
+/** Salva dove comincia il pezzo di ogni pagina di un filo diviso a blocchi interi */
+export function setFlowSplits(chain: string, starts: number[]): void {
+  if (splits.get(chain)?.join() === starts.join()) return
+  splits.set(chain, starts)
+  version++
+  listeners.forEach((l) => l())
+}
+
+/** Il primo blocco di ogni pagina di un filo diviso a blocchi interi, se si sa */
+export function flowSplits(chain: string): number[] | undefined {
+  return splits.get(chain)
+}
+
 /** Numero che cambia quando cambia una misura: per ricalcolare indice e rimandi */
 export function useFlowVersion(): number {
   return useSyncExternalStore(

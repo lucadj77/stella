@@ -18528,3 +18528,13 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* testo che continua su pagine di misura diversa: le copie nascoste che dicono dove cade ogni
+   blocco, una per larghezza */
+.doc-flow-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

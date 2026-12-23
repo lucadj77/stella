@@ -752,6 +752,13 @@ export interface DocLayerBox {
   flow?: boolean
   /** Pagina del documento (da 1) dove comincia il testo che continua, se si sa */
   firstPage?: number
+  /** Pagina del documento (da 1) di ogni pezzo del testo che continua, se si sa */
+  pages?: number[]
+  /**
+   * Il filo (`colonna:riga`), quando le sue pagine hanno spazi diversi e il testo passa a blocchi
+   * interi: l'editor legge dal disegno dove comincia ogni pagina
+   */
+  blockChain?: string
 }
 
 /** Lo spazio del testo di un livello con i blocchi del documento, e come si scrive */
@@ -762,6 +769,12 @@ export function docLayerBox(l: TextLayer): DocLayerBox {
     height: Math.max(1, l.h - top - bottom),
     ...(l.flow ? { flow: true } : {}),
     ...(l.flow && l.flowPiece ? { firstPage: l.flowPiece.start + 1 } : {}),
+    ...(l.flow && l.flowPiece?.rows
+      ? { pages: l.flowPiece.rows.map((r) => l.flowPiece!.start + r + 1) }
+      : {}),
+    ...(l.flow && l.flowPiece?.boxes
+      ? { blockChain: `${l.flowPiece.field}:${l.flowPiece.start}` }
+      : {}),
     settings: {
       ...DEFAULT_DOC_SETTINGS,
       font: l.font,

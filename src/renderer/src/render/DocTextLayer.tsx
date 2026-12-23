@@ -15,7 +15,9 @@ import {
   VariablesContext
 } from './assets'
 import { useI18n } from '../i18n/context'
-import { setFlowHeadings, useFlowVersion, withFlowPages } from './flowStore'
+import { setFlowHeadings, setFlowSplits, useFlowVersion, withFlowPages } from './flowStore'
+import { blockSplits } from '../../../shared/model/textFlow'
+import { plainText } from '../../../shared/model/markup'
 
 // Livello di testo con i blocchi del documento (TextLayer.blocks): paragrafi, titoli, elenchi,
 // riquadri, tabelle, immagini, carte, anatomie e schemi del tavolo, uno sotto l'altro, come nel
@@ -56,6 +58,17 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
   const { width, settings } = useMemo(() => docLayerBox(l), [l])
   const empty = !l.text.trim()
   const piece = l.flowPiece
+  /** Pagine del filo con spazi diversi: il testo si divide a blocchi interi, non in colonne */
+  const boxes = piece?.boxes
+  const widths = useMemo(() => (boxes ? [...new Set(boxes.map((b) => b.w))] : []), [boxes])
+  const [split, setSplit] = useState<{ starts: number[]; more: number } | null>(null)
+  const shown = useMemo(() => {
+    if (!piece || !boxes) return blocks
+    if (!split) return piece.column === 0 ? blocks : []
+    const from = split.starts[piece.column] ?? blocks.length
+    const to = piece.last ? blocks.length : (split.starts[piece.column + 1] ?? blocks.length)
+    return blocks.slice(from, to)
+  }, [blocks, boxes, piece, split])
   const flowVersion = useFlowVersion()
   const pageIndex = useMemo(
     () => (l.pageIndex ? { ...l.pageIndex, entries: withFlowPages(l.pageIndex.entries) } : null),
@@ -74,6 +87,56 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
     if (!el || !inner) return undefined
     const measure = (): void => {
       const cs = getComputedStyle(el)
+      if (piece && boxes) {
+        // spazi diversi da una pagina all'altra: le copie nascoste, una per larghezza, dicono
+        // dove comincia e finisce ogni blocco; i blocchi passano interi alla pagina dopo
+        const copies = [...el.querySelectorAll<HTMLElement>(':scope > .doc-flow-measure')]
+        if (copies.length !== widths.length) return
+        const tops: number[][] = []
+        const bottoms: number[][] = []
+        for (const copy of copies) {
+          const own = [...copy.querySelectorAll<HTMLElement>('[data-from]')].filter(
+            (b) => b.parentElement?.closest('.doc-flow-measure, .doc-layer') === copy
+          )
+          const t: number[] = []
+          const b: number[] = []
+          for (const node of own) {
+            // misure di impaginazione, senza lo zoom della carta: uguali in ogni pagina del filo
+            const top = offsetIn(node, copy)
+            const cs = getComputedStyle(node)
+            t.push(top - parseFloat(cs.marginTop || '0'))
+            b.push(top + node.offsetHeight + parseFloat(cs.marginBottom || '0'))
+          }
+          tops.push(t)
+          bottoms.push(b)
+        }
+        if (tops.some((t) => t.length !== blocks.length)) return
+        const res = blockSplits(
+          boxes.map((x) => x.h * DOC_UNIT),
+          boxes.map((x) => widths.indexOf(x.w)),
+          tops,
+          bottoms,
+          blocks.map((x) => x.kind === 'heading')
+        )
+        setSplit((old) =>
+          old && old.more === res.more && old.starts.join() === res.starts.join() ? old : res
+        )
+        const missing = !empty && piece.last ? res.more : 0
+        setOver(missing > 0)
+        setMore(missing)
+        const at = new Map<string, number>()
+        let slot = 0
+        blocks.forEach((blk, i) => {
+          while (slot + 1 < res.starts.length && res.starts[slot + 1] <= i) slot++
+          if (blk.kind !== 'heading') return
+          const text = plainText(blk.text).trim()
+          const shift = piece.rows?.[slot] ?? slot
+          if (text && !at.has(text)) at.set(text, shift)
+        })
+        setFlowHeadings(`${piece.field}:${piece.start}`, at)
+        setFlowSplits(`${piece.field}:${piece.start}`, res.starts)
+        return
+      }
       if (piece) {
         // testo che continua: in colonne alte quanto il riquadro, una per pagina; si segnala solo
         // sull'ultima pagina del filo, se restano colonne dopo la sua
@@ -90,7 +153,8 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
         inner.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((h) => {
           const text = (h.textContent ?? '').trim()
           const column = Math.round((h.getBoundingClientRect().left - box.left) / (pitch || 1))
-          if (text && !at.has(text)) at.set(text, column)
+          const shift = piece.rows?.[column] ?? column
+          if (text && !at.has(text)) at.set(text, shift)
         })
         setFlowHeadings(`${piece.field}:${piece.start}`, at)
         return
@@ -102,8 +166,9 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
     const ro = new ResizeObserver(measure)
     ro.observe(inner)
     ro.observe(el)
+    el.querySelectorAll(':scope > .doc-flow-measure').forEach((c) => ro.observe(c))
     return () => ro.disconnect()
-  }, [empty, l.h, l.w, piece])
+  }, [empty, l.h, l.w, piece, boxes, widths, blocks])
 
   const s = DOC_UNIT
   const deep = depth >= MAX_DOC_LAYER_DEPTH
@@ -125,6 +190,7 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
           style={{
             width: '100%',
             height: '100%',
+            position: 'relative',
             boxSizing: 'border-box',
             overflow: 'hidden',
             padding: pads.map((p) => `${p}mm`).join(' '),
@@ -142,7 +208,7 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
         >
           <div
             style={
-              piece
+              piece && !boxes
                 ? {
                     // una colonna per pagina: la pagina mostra la sua, spostando il testo a
                     // sinistra di tante colonne quante sono le pagine prima nel filo
@@ -166,7 +232,7 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
               <DocLayerDepthContext.Provider value={depth + 1}>
                 <PageIndexContext.Provider value={pageIndex}>
                   <DocumentBlocks
-                    blocks={blocks}
+                    blocks={shown}
                     ctx={ctx}
                     templates={cards?.templates ?? []}
                     settings={settings}
@@ -176,11 +242,47 @@ export default function DocTextLayer({ layer: l }: { layer: TextLayer }): React.
               </DocLayerDepthContext.Provider>
             )}
           </div>
+          {boxes && !empty && !deep
+            ? widths.map((w) => (
+                // copie nascoste del testo intero, una per larghezza delle pagine del filo
+                <div
+                  key={w}
+                  className="doc-flow-measure"
+                  aria-hidden="true"
+                  style={{ width: `${w}mm` }}
+                >
+                  <DocLayerDepthContext.Provider value={depth + 1}>
+                    <PageIndexContext.Provider value={pageIndex}>
+                      <DocumentBlocks
+                        blocks={blocks}
+                        ctx={ctx}
+                        templates={cards?.templates ?? []}
+                        settings={settings}
+                        width={w}
+                      />
+                    </PageIndexContext.Provider>
+                  </DocLayerDepthContext.Provider>
+                </div>
+              ))
+            : null}
         </div>
       </foreignObject>
       {!deep && l.pageIndex?.flows?.map((f) => <FlowMeasure key={f.chain} layer={f.layer} />)}
     </g>
   )
+}
+
+/** Distanza dall'alto di `root`, in px di impaginazione (senza trasformazioni) */
+function offsetIn(node: HTMLElement, root: HTMLElement): number {
+  let y = 0
+  let el: HTMLElement | null = node
+  while (el && el !== root) {
+    y += el.offsetTop
+    const parent = el.offsetParent as HTMLElement | null
+    if (parent && !root.contains(parent) && parent !== root) break
+    el = parent
+  }
+  return y
 }
 
 /**

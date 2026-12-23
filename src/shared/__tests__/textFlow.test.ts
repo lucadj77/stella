@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { addFlowPages, flowFollowers, flowPiece } from '../model/textFlow'
+import {
+  addFlowPages,
+  blockSplits,
+  flowFollowers,
+  flowPiece,
+  flowSlots,
+  sameBoxes
+} from '../model/textFlow'
 
 const sheet = {
   headers: ['title', 'text'],
@@ -59,5 +66,67 @@ describe('addFlowPages', () => {
       ['Pagina larga', '', ''],
       ['Pagina', 'Fine', 'Altro']
     ])
+  })
+})
+
+describe('flowSlots', () => {
+  const layer = (w: number, h: number) => ({
+    type: 'text' as const,
+    name: 'text',
+    blocks: true,
+    flow: true,
+    w,
+    h,
+    padding: 0
+  })
+  const tpl = (front: unknown[]) => ({ front }) as never
+  it('pages without the flowing layer take no piece, sizes come from each variant', () => {
+    const big = tpl([layer(100, 200)])
+    const side = tpl([layer(60, 200)])
+    const picture = tpl([])
+    const of = (r: number) => [big, big, picture, side][r] ?? big
+    const s = flowSlots(sheet, 'text', 1, of)
+    expect(s.rows).toEqual([0, 2])
+    expect(s.boxes).toEqual([
+      { w: 100, h: 200 },
+      { w: 60, h: 200 }
+    ])
+    expect(sameBoxes(s.boxes)).toBe(false)
+    expect(sameBoxes([s.boxes[0], { w: 100, h: 200 }])).toBe(true)
+  })
+})
+
+describe('blockSplits', () => {
+  // tre blocchi alti 40 a larghezza 0, 60 a larghezza 1 (più stretta)
+  const tops = [
+    [0, 40, 80],
+    [0, 60, 120]
+  ]
+  const bottoms = [
+    [40, 80, 120],
+    [60, 120, 180]
+  ]
+  it('whole blocks move to the next page, each page with its own width and height', () => {
+    expect(blockSplits([100, 100], [0, 1], tops, bottoms)).toEqual({ starts: [0, 2], more: 0 })
+  })
+  it('counts the pages still missing, with the size of the last page', () => {
+    expect(blockSplits([50], [1], tops, bottoms)).toEqual({ starts: [0], more: 2 })
+  })
+  it('a block taller than the page still takes a page of its own', () => {
+    expect(blockSplits([10, 10, 10], [0, 0, 0], tops, bottoms)).toEqual({
+      starts: [0, 1, 2],
+      more: 0
+    })
+  })
+})
+
+describe('blockSplits with headings', () => {
+  it('a heading never stays alone at the bottom of a page', () => {
+    const tops = [[0, 40, 80]]
+    const bottoms = [[40, 80, 120]]
+    expect(blockSplits([80, 80], [0, 0], tops, bottoms, [false, true, false])).toEqual({
+      starts: [0, 1],
+      more: 0
+    })
   })
 })

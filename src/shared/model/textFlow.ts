@@ -90,7 +90,8 @@ export function addFlowPages<S extends { headers: string[]; rows: string[][] }>(
 export function flowsOf(
   entries: { chain?: string }[],
   template: Pick<Template, 'front'>,
-  sheet: { headers: string[]; rows: string[][] }
+  sheet: { headers: string[]; rows: string[][] },
+  templateOf: (row: number) => Pick<Template, 'front'> = () => template
 ): { flows?: { chain: string; layer: TextLayer }[] } {
   const chains = [...new Set(entries.map((e) => e.chain).filter((c): c is string => !!c))]
   if (!chains.length) return {}
@@ -104,10 +105,103 @@ export function flowsOf(
     )
     const text = sheet.rows[start]?.[sheet.headers.indexOf(field)]
     if (!layer || !text) continue
-    flows.push({
-      chain,
-      layer: { ...layer, x: 0, y: 0, text, flowPiece: { column: 0, last: false, start, field } }
-    })
+    const slots = flowSlots(sheet, field, start, templateOf)
+    const piece = {
+      column: 0,
+      last: slots.rows.length <= 1,
+      start,
+      field,
+      rows: slots.rows,
+      ...(sameBoxes(slots.boxes) ? {} : { boxes: slots.boxes })
+    }
+    flows.push({ chain, layer: { ...layer, x: 0, y: 0, text, flowPiece: piece } })
   }
   return flows.length ? { flows } : {}
+}
+
+/** Spazio del testo (senza i margini interni) di una pagina del filo, in mm */
+export interface FlowBox {
+  w: number
+  h: number
+}
+
+/** Il livello che continua il testo della colonna `field` in un template, se c'è */
+function flowLayer(t: Pick<Template, 'front'>, field: string): TextLayer | undefined {
+  return walkLayers(t.front).find(
+    (l): l is TextLayer => l.type === 'text' && !!l.blocks && !!l.flow && l.name === field
+  )
+}
+
+function boxOf(l: TextLayer): FlowBox {
+  const [top, right, bottom, left] = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
+  return { w: Math.max(1, l.w - left - right), h: Math.max(1, l.h - top - bottom) }
+}
+
+/**
+ * Le pagine che prendono davvero un pezzo del filo che parte da `start`: quelle dopo con la cella
+ * vuota il cui template (la variante della riga) ha il livello che continua. Una pagina con
+ * un'altra variante, per esempio un'illustrazione a tutta pagina, non ne prende e il testo salta
+ * alla pagina dopo. Per ogni pezzo: la riga (dopo `start`) e lo spazio del testo, che può
+ * cambiare da una variante all'altra.
+ */
+export function flowSlots(
+  sheet: { headers: string[]; rows: string[][] },
+  field: string,
+  start: number,
+  templateOf: (row: number) => Pick<Template, 'front'>
+): { rows: number[]; boxes: FlowBox[] } {
+  const rows: number[] = []
+  const boxes: FlowBox[] = []
+  const n = flowFollowers(sheet, field, start)
+  for (let r = start; r <= start + n; r++) {
+    const l = flowLayer(templateOf(r), field)
+    if (!l) continue
+    rows.push(r - start)
+    boxes.push(boxOf(l))
+  }
+  return { rows, boxes }
+}
+
+/** Gli spazi del testo sono tutti uguali: il testo si divide in colonne, anche a metà paragrafo */
+export function sameBoxes(boxes: FlowBox[]): boolean {
+  return boxes.every((b) => Math.abs(b.w - boxes[0].w) < 0.01 && Math.abs(b.h - boxes[0].h) < 0.01)
+}
+
+/**
+ * Dove comincia il pezzo di ogni pagina quando gli spazi cambiano da una pagina all'altra: i
+ * blocchi (paragrafi, titoli, riquadri…) passano interi alla pagina dopo. `tops` e `bottoms` danno,
+ * per ogni larghezza diversa, dove comincia e finisce ogni blocco impaginato a quella larghezza;
+ * `width` dice quale larghezza usa ogni pagina. Torna il primo blocco di ogni pagina e quante
+ * pagine (dello spazio dell'ultima) mancano per farci stare tutto.
+ */
+export function blockSplits(
+  heights: number[],
+  width: number[],
+  tops: number[][],
+  bottoms: number[][],
+  /** Blocchi che non restano soli in fondo a una pagina (i titoli): passano con quello dopo */
+  keep: boolean[] = []
+): { starts: number[]; more: number } {
+  const count = tops[0]?.length ?? 0
+  const starts: number[] = []
+  let b = 0
+  const take = (w: number, h: number, from: number): number => {
+    const top = tops[w][from]
+    let j = from + 1 // almeno un blocco per pagina, anche se non ci sta
+    while (j < count && bottoms[w][j] - top <= h + 1) j++
+    while (j < count && j - 1 > from && keep[j - 1]) j--
+    return j
+  }
+  for (let k = 0; k < heights.length; k++) {
+    starts.push(Math.min(b, count))
+    if (b < count) b = take(width[k], heights[k], b)
+  }
+  let more = 0
+  const lastW = width[width.length - 1] ?? 0
+  const lastH = heights[heights.length - 1] ?? 0
+  while (b < count && more < 999) {
+    b = take(lastW, lastH, b)
+    more++
+  }
+  return { starts, more }
 }
