@@ -4,6 +4,30 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **"Keep together" button in the writing panel.** The button that keeps the selected text on one line now says **Keep together** instead of showing `_ _`.
+
+#### Fixes
+
+- **Variant thumbnails show the right colors.** In the **Variants of …** window, the thumbnails of the base template and of the variants drew project colors (such as `paper`) and colors from fields (such as `{color}`) as black; now they look like the cards, with the data of the first card of a set that uses the template.
+- **The note under "A file you already have"** in **New project** also mentions **New template**, which since 1.20.0-beta.1 can start from a sheet in the file.
+
+### Italiano
+
+#### Migliorato
+
+- **Pulsante «Non spezzare» nel pannello di scrittura.** Il pulsante che tiene il testo scelto su una riga ora dice **Non spezzare** invece di mostrare `_ _`.
+
+#### Correzioni
+
+- **Le miniature delle varianti hanno i colori giusti.** Nella finestra **Varianti di …** le miniature del template di base e delle varianti disegnavano neri i colori del progetto (come `paper`) e quelli dai campi (come `{colore}`); ora sono come le carte, con i dati della prima carta di un set che usa il template.
+- **La nota sotto «Un file che hai già»** in **Nuovo progetto** cita anche **Template nuovo**, che dalla 1.20.0-beta.1 può partire da un foglio del file.
+
 ## 1.20.0-beta.2
 
 ### English

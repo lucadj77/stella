@@ -3946,7 +3946,7 @@ export const es: Record<MessageKey, string> = {
   'newProject.existing': 'Un archivo que ya tienes (.xlsx, .ods, .csv)…',
   'newProject.existingFile': 'Archivo',
   'newProject.existingNote':
-    'Stella trabaja con una copia del archivo, en la carpeta de datos del proyecto: el original no cambia. Las hojas se vinculan con Nuevo componente › Plantilla existente. Lee antes «Usar un archivo de Excel que ya tienes» en la guía.',
+    'Stella trabaja con una copia del archivo, en la carpeta de datos del proyecto: el original no cambia. Las hojas se vinculan en Nuevo componente: con Plantilla nueva eliges la hoja en Hoja y la plantilla empieza con una capa por columna; con Plantilla existente la hoja usa una plantilla que ya tienes. Lee antes «Usar un archivo de Excel que ya tienes» en la guía.',
   'newProject.notEmpty': 'La carpeta {folder} ya existe y no está vacía.',
   'update.available': 'Stella {version} está disponible.',
   'update.whatsNew': 'Novedades',
@@ -6675,6 +6675,7 @@ export const es: Record<MessageKey, string> = {
   'write.color': 'Color ▾',
   'write.para': 'Párrafo ▾',
   'write.paraHint': 'Alineación del párrafo y líneas de longitud parecida',
+  'write.nowrapLabel': 'No partir',
   'write.nowrap': 'No partir: el texto elegido no se divide entre líneas',
   'write.colorHint': 'Colorea el texto seleccionado con un color del proyecto u otro color',
   'write.otherColor': 'Otro color…',
