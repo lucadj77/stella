@@ -847,18 +847,24 @@ function registerIpc(): void {
     if (!tunnel) {
       const run = tunnelRun
       const port = tableHost.port
-      const opened = await openPublicTunnel(port, join(app.getPath('userData'), 'bin'), {
-        cancelled: () => run !== tunnelRun,
-        onStatus: (attempt, slow) => sendNet({ type: 'tunnel', attempt, slow }),
-        fallback: (onExit, onUrl) =>
-          openSshTunnel(port, join(app.getPath('userData'), 'bin'), onExit, onUrl),
-        onUrl: (url) => sendNet({ type: 'tunnel', url }),
-        onExit: () => {
-          if (tunnel !== opened) return
-          tunnel = null
-          sendNet({ type: 'tunnel', closed: true })
-        }
-      })
+      const own = join(app.getPath('userData'), 'bin')
+      const onExit = (): void => {
+        if (tunnel !== opened) return
+        tunnel = null
+        sendNet({ type: 'tunnel', closed: true })
+      }
+      const onUrl = (url: string): void => sendNet({ type: 'tunnel', url })
+      // per provare la riserva anche quando Cloudflare funziona: STELLA_TUNNEL=localhost.run
+      const opened: Tunnel =
+        process.env.STELLA_TUNNEL === 'localhost.run'
+          ? await openSshTunnel(port, own, onExit, onUrl)
+          : await openPublicTunnel(port, own, {
+              cancelled: () => run !== tunnelRun,
+              onStatus: (attempt, slow) => sendNet({ type: 'tunnel', attempt, slow }),
+              fallback: (exit, url) => openSshTunnel(port, own, exit, url),
+              onUrl,
+              onExit
+            })
       if (run !== tunnelRun) {
         opened.close()
         throw new Error('not hosting')
