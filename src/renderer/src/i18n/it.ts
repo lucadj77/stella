@@ -325,6 +325,11 @@ export const it: Record<MessageKey, string> = {
     "Il pannello a sinistra con tutte le voci del progetto (componenti, template, stili, variabili, documenti, note, tavoli), com'era prima della nuova disposizione. Solo con la finestra ampia",
   'app.classicSidebar.off': 'Nascosto',
   'app.classicSidebar.on': 'Visibile',
+  'app.markdownTyping': 'Markdown mentre scrivi',
+  'app.markdownTypingHint':
+    "Nell'editor dei documenti # all'inizio fa un titolo, - un elenco, > una nota; **testo** diventa grassetto, *testo* corsivo, _testo_ una parte che non va a capo",
+  'app.markdownTyping.off': 'Spento',
+  'app.markdownTyping.on': 'Acceso',
   'usage.title': 'Stella conta quante persone la usano',
   'usage.message':
     "Una volta al giorno, all'avvio, Stella invia un conteggio anonimo con la versione, il sistema (Mac, Windows o Linux) e la lingua dell'interfaccia. Nient'altro: niente nomi, niente progetti, nulla che ti identifichi. Il conteggio va a GoatCounter, un servizio di statistiche senza cookie che non conserva il tuo indirizzo di rete. Serve all'autore per sapere quante persone usano Stella e in quali lingue tradurla. Puoi spegnerlo ora o in seguito da ⚙.",
@@ -731,8 +736,13 @@ export const it: Record<MessageKey, string> = {
   'assetPicker.open': 'Scegli tra le immagini di assets/',
   'cardForm.writeTip':
     'Apre il pannello di scrittura: il testo formattato come sulla carta, con i pulsanti per icone, variabili e campi (⌘↩ / Ctrl+Invio)',
+  'cardForm.flowFrom': 'Questa pagina continua il testo della pagina {n}: si scrive lì.',
+  'cardForm.flowGo': 'Vai alla pagina {n}',
+  'cardForm.flowMissing': 'Il testo non entra: servono altre pagine ({n}).',
+  'cardForm.flowAdd': 'Aggiungi le pagine',
   'cardForm.pickImageTip': 'Scegli tra le immagini di assets/ (⌘↩ / Ctrl+Invio)',
   'editor.srcMissing': 'Nessuna immagine con questo nome in assets/',
+  'editor.pickComponent': 'Mostra un componente del progetto (carta, segnalino, tessera…)',
   'editor.srcAmbiguous':
     "Più immagini corrispondono: {files}. Aggiungi la cartella o l'estensione.",
   'editor.previewData': 'Dati',
@@ -750,6 +760,7 @@ export const it: Record<MessageKey, string> = {
   'editor.zoomOut': 'Riduci',
   'editor.showBleed': 'Abbondanza',
   'editor.showSafe': 'Area sicura',
+  'editor.showOutlines': 'Contorni',
   'editor.zoomHint': 'Zoom con ⌘/Ctrl + rotella del mouse o pizzicando il trackpad',
   'editor.zoomFit': 'Adatta',
   'tip.openProject': 'Apri una cartella che contiene un progetto Stella',
@@ -775,6 +786,8 @@ export const it: Record<MessageKey, string> = {
     "Mostra gli snap point di Tabletop Simulator; nascosti qui si esportano comunque. L'occhio nel pannello livelli invece spegne lo snap point",
   'editor.showSnaps': 'Snap',
   'tip.showSafe': "Mostra l'area sicura: tieni dentro testi ed elementi importanti",
+  'tip.showOutlines':
+    "Mostra il riquadro di ogni livello, tratteggiato: si vede lo spazio di un testo anche quando è vuoto. Solo nell'editor, mai sul componente",
   'tip.showGrid': 'Mostra la griglia; il passo si imposta nel campo accanto',
   'tip.zoomFit': 'Adatta il componente alla finestra',
   'tip.group': 'Raggruppa i livelli selezionati (⌘G)',
@@ -1011,6 +1024,8 @@ export const it: Record<MessageKey, string> = {
   'tool.image': 'Immagine (I)',
   'tool.short.text': 'Testo',
   'tool.short.image': 'Immagine',
+  'tool.short.component': 'Componente',
+  'tool.component': 'Componente del progetto (carta, segnalino, tessera…)',
   'tool.short.shapes': 'Forme',
   'tool.short.grid': 'Griglia',
   'tool.short.value': 'Valore',
@@ -1018,6 +1033,9 @@ export const it: Record<MessageKey, string> = {
     'Snap point TTS: dove gli oggetti si agganciano in Tabletop Simulator, non si stampa (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rettangolo, ellisse, poligono, stella o linea',
+  'assetPicker.component': 'Componente…',
+  'assetPicker.componentHint':
+    "Mostra un componente del progetto (una carta, un segnalino, una plancia) al posto di un'immagine",
   'assetPicker.skip': 'Per ora nessuna immagine',
   'assetPicker.selectShown': 'Seleziona tutte quelle mostrate',
   'assetPicker.selectShownHint':
@@ -1147,6 +1165,19 @@ export const it: Record<MessageKey, string> = {
   'prop.curveHint':
     'Testo su un arco largo come il riquadro: 100 = mezzo cerchio a ponte, −100 a coppa, 0 = dritto. Curvo, il testo sta su una riga e le icone e gli stili dentro il testo non valgono.',
   'prop.balance': 'Righe bilanciate',
+  'prop.blocks': 'Funzioni avanzate del testo',
+  'prop.blocksHint':
+    "Paragrafi, titoli ed elenchi, e anche riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo, uno sotto l'altro, come in un documento semplice. Quello che non entra nel riquadro viene tagliato.",
+  'prop.textAround': 'Il testo gira intorno',
+  'prop.textAroundNone': 'No',
+  'prop.textAroundBox': 'Al riquadro',
+  'prop.textAroundShape': 'Alla forma',
+  'prop.textAroundMargin': 'Spazio dal testo',
+  'prop.textAroundHint':
+    "Solo per i livelli testo sotto questo con le funzioni avanzate del testo: il loro testo lascia spazio a questo livello, dal lato con più spazio. «Alla forma» segue la parte non trasparente di un'immagine, un'ellisse, un poligono o una stella; gli altri livelli usano il riquadro. I livelli ruotati si seguono come sono disegnati.",
+  'prop.flow': 'Continua nelle pagine dopo',
+  'prop.flowHint':
+    'Quello che non entra nel riquadro prosegue nello stesso livello delle pagine che seguono, finché la loro cella è vuota. Il testo intero si scrive nella prima pagina.',
   'imageFit.tile': 'Ripeti',
   'prop.imageAlign': 'Allineamento',
   'prop.grayscale': 'Scala di grigi',
@@ -1451,6 +1482,13 @@ export const it: Record<MessageKey, string> = {
   'kind.board.thisOnly': 'solo questa plancia',
   'kind.board.many': 'plance',
   'kind.board.add': '+ Plancia',
+  'kind.page': 'Pagina',
+  'kind.page.hint':
+    'Una pagina di un documento avanzato, come un regolamento o una scheda di aiuto: resta fuori dai componenti del gioco.',
+  'kind.page.one': 'pagina',
+  'kind.page.thisOnly': 'solo questa pagina',
+  'kind.page.many': 'pagine',
+  'kind.page.add': '+ Pagina',
   'kind.die': 'Faccia di dado',
   'kind.die.hint':
     'Ogni riga del set è una faccia: le facce di seguito fanno un dado (sei per un d6).',
@@ -1520,6 +1558,10 @@ export const it: Record<MessageKey, string> = {
   'format.board500': 'Quadrato 50 cm',
   'format.a3': 'A3 orizzontale',
   'format.a4': 'A4 orizzontale',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 orizzontale',
   'format.face16': 'Faccia 16 mm',
   'format.face19': 'Faccia 19 mm',
   'format.face25': 'Faccia 25 mm',
@@ -1689,7 +1731,14 @@ export const it: Record<MessageKey, string> = {
   'bind.markup': 'Livello {layer}: {problem}',
   'bind.missingParameter':
     'Livello {layer}: a {{name}} manca il parametro {n}, da scrivere come {{name}:…}',
+  'bind.pageRefMissing': 'Livello {layer}: nessuna pagina ha il titolo «{title}»',
   'bind.unknownRef': "Livello {layer}: {{name}} non è un campo né un'immagine degli asset",
+  'bind.component': 'Livello {layer}: {problem}',
+  'bind.component.badRef':
+    'il componente "{ref}" non è scritto bene (card:Set/3 o card:Set/nome=Valore)',
+  'bind.component.missing': 'il componente "{ref}" non si può disegnare',
+  'bind.component.loop':
+    'il componente "{ref}" contiene se stesso, o ci sono troppi componenti uno dentro l\'altro',
   'bind.missingVariableImage':
     "Livello {layer}: l'immagine della variabile {name} ({src}) non è negli asset",
   'bind.ambiguousRef':
@@ -2354,6 +2403,25 @@ export const it: Record<MessageKey, string> = {
   'documents.word.lost.images': 'immagini in formati che Stella non legge',
   'documents.word.lost.comments': 'commenti',
   'sidebar.newDocument': 'Nuovo documento',
+  'documents.advanced': 'Documento avanzato',
+  'documents.newSimple': 'Nuovo documento semplice',
+  'documents.newSimpleHint':
+    "Testo che scorre da una pagina all'altra, con titoli, carte e tabelle: regolamento, domande frequenti",
+  'documents.newAdvanced': 'Nuovo documento avanzato',
+  'documents.newAdvancedHint':
+    "Pagine disegnate nell'editor dei template, una riga per pagina: scheda di vendita, aiuto al giocatore, regolamento illustrato",
+  'documents.advancedIntro':
+    "Ogni pagina si disegna con l'editor dei template: un template di pagina, una variante copertina e una riga del foglio per pagina. Puoi aggiungere componenti, forme e immagini come in qualsiasi template.",
+  'documents.advancedName': 'Nome del documento',
+  'documents.pageTemplate': '{name} pagina',
+  'documents.coverTemplate': '{name} copertina',
+  'documents.sideTemplate': '{name} testo e immagine',
+  'documents.pictureTemplate': '{name} illustrazione',
+  'documents.backTemplate': '{name} retro',
+  'documents.sample.subtitle': 'Regole del gioco',
+  'documents.sample.heading': 'Panoramica',
+  'documents.sample.text':
+    'Scrivi qui il testo della pagina, oppure nel foglio. Ogni riga del foglio è una pagina: la colonna template ne sceglie la disposizione.',
   'sidebar.noDocuments':
     'Regolamento, sell sheet, appendice: testi con i componenti del gioco, da esportare.',
   'documents.newName': 'Regolamento',
@@ -2413,6 +2481,44 @@ export const it: Record<MessageKey, string> = {
   'documents.placeholder':
     "Scrivi in Markdown: # titolo, - elenco, **grassetto**, | tabella |. {icona} disegna un'icona, [testo]{.stile} uno stile. Inserisci componente aggiunge un componente del gioco.",
   'documents.empty': 'Il documento è vuoto.',
+  'docLayer.tooDeep': "Troppi documenti uno dentro l'altro",
+  'docIndex.placeholder':
+    'Indice delle pagine: i titoli delle pagine che seguono, con il loro numero',
+  'docIndex.insert': 'Indice delle pagine',
+  'docIndex.insertHint':
+    'I titoli delle pagine che seguono, con il numero di pagina: si aggiorna da solo',
+  'docIndex.pages': 'Titoli delle pagine',
+  'docIndex.pagesHint': 'Elenca il titolo di ogni pagina (il campo title)',
+  'docIndex.headings': 'Titoli nel testo',
+  'docIndex.headingsHint': 'I titoli scritti nel testo delle pagine, fino al livello scelto',
+  'docIndex.headingsNone': 'Nessuno',
+  'docIndex.headingsUpTo': 'Fino a {marks} (livello {n})',
+  'docSpace.insert': 'Spazio',
+  'docSpace.insertHint': 'Spazio vuoto tra due blocchi, alto qualche riga o una misura',
+  'docSpace.title': 'Spazio',
+  'docSpace.unit': 'Altezza in',
+  'docSpace.unitHint': 'Righe del testo o millimetri',
+  'docSpace.lines': 'Righe',
+  'docSpace.mm': 'Millimetri',
+  'docSpace.height': 'Altezza',
+  'docSpace.hint':
+    "Lo spazio è vuoto nella pagina e nell'esportazione; qui si vede con un contorno tratteggiato.",
+  'docIndex.ref': 'Rimando',
+  'docIndex.refHint':
+    'Inserisce il numero della pagina di un titolo: si aggiorna quando la pagina si sposta',
+  'docIndex.noRefs': 'Nelle pagine non ci sono ancora titoli',
+  'docIndex.title': 'Indice delle pagine',
+  'docIndex.fromNext': "Dalla pagina dopo l'indice",
+  'docIndex.from': 'Dalla pagina',
+  'docIndex.toEnd': "Fino all'ultima pagina",
+  'docIndex.to': 'Alla pagina',
+  'docIndex.dialogHint':
+    'Il rientro segue i livelli che compaiono: con soli ## e #### i gradini sono due.',
+  'docLayer.done': 'Fine',
+  'docLayer.hint':
+    'Il testo del livello, scritto come un documento semplice. La pagina è il riquadro del livello: quello che va oltre la riga rossa viene tagliato.',
+  'docLayer.boxEnd': 'Fine del riquadro: quello che segue viene tagliato',
+  'docLayer.flowPage': 'Pagina {n} del testo',
   'documents.hint':
     "Si salva mentre scrivi in {file}. Un clic sull'anteprima porta a quel punto del testo.",
   'documents.outline': 'Indice',
@@ -2455,6 +2561,14 @@ export const it: Record<MessageKey, string> = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Testo semplice per altri programmi, con i componenti in PNG e le immagini in una cartella accanto',
+  'documents.export.png': 'Immagini PNG',
+  'documents.export.pngHint':
+    "Un'immagine per pagina a 300 dpi, in una cartella con il nome del documento",
+  'documents.export.pdfPagesHint':
+    'Da stampare o inviare: una pagina per riga del foglio, alla misura del template di pagina',
+  'documents.exportAdvanced': 'Esporta documento…',
+  'documents.exportAdvancedHint':
+    'PDF, immagini PNG o HTML di questo documento, una pagina per riga',
   'documents.exporting': 'Esportazione in corso…',
   'documents.exported': 'Salvato in {file}.',
   'documents.openFolder': 'Apri la cartella',
@@ -2538,6 +2652,10 @@ export const it: Record<MessageKey, string> = {
   'documents.anatomy.bigHint':
     "Trascina un punto per spostare dove arriva la sua linea (un doppio clic lo rimette a posto). Trascina un'etichetta in su o in giù per sceglierne l'altezza. Fai doppio clic su un'etichetta per cambiarne il testo: Invio conferma, Esc annulla.",
   'documents.anatomyLabel': 'Etichetta',
+  'documents.anatomySideLeft': 'Etichetta a sinistra del componente',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Etichetta dal lato più vicino alla sua parte',
+  'documents.anatomySideRight': 'Etichetta a destra del componente',
   'documents.saveAnatomy': 'Salva',
   'documents.setup': 'Schema tavolo',
   'documents.setupButtonHint':

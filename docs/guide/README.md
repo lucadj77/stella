@@ -317,7 +317,7 @@ A **standee** is a figure that stands upright, for example a character drawn on 
 2. **Layers**, top to bottom as they overlap on the component. Next to each layer are the source of its value (sheet column, or _fx_ for a formula), the lock and the eye to hide it. At the bottom of the list the ↑ and ↓ arrows move the selected layer, and **Group**, **Ungroup**, **Duplicate** and **Delete** do what they say; when the panel is narrow only the icons are left.
 3. **Canvas** with the component. The red dashed line is the trim edge, the area outside it is the bleed, the light blue dashed line is the safe area.
 4. **Properties** of the selected layer, or of the template when nothing is selected. In a narrow window the layers and properties panels shrink by themselves to leave room for the canvas, and go back to their width when the window gets wider; if you drag their edge, the width you choose wins.
-5. **Canvas bar**: shows or hides bleed, safe area and grid, chooses what to snap to (grid, objects) and sets the zoom. On a tablet you zoom by pinching with two fingers, one finger on an empty spot moves the view, and the layer handles are bigger.
+5. **Canvas bar**: shows or hides bleed, safe area, **Outlines** (the box of every layer, grey and dashed, handy to see the space of an empty text; it shows only in the editor) and grid, chooses what to snap to (grid, objects) and sets the zoom. On a tablet you zoom by pinching with two fingers, one finger on an empty spot moves the view, and the layer handles are bigger.
 6. **Data**: draws the canvas with the values of a component from a set, instead of the template values. **Open set**, next to it, opens the set that uses the template, to see the change on all its components; if more than one set uses the template, it asks which. The set chosen in **Data** opens on the component shown. Stella remembers the **Data** choice for each template: opening it again shows the same component, or no data if you chose **none**.
 
 **The canvas grid.** The grid spacing has two fields, across and down: each is a size (mm, or the unit chosen in the settings) or, choosing **parts** in the menu next to it, the number of columns or rows the component is split into. For example 5 parts × 10 parts splits a card into 5 columns and 10 rows of the same size. When the grid is very dense only some lines are drawn.
@@ -402,6 +402,8 @@ The main properties by layer type:
   **9-slice frame** uses the image as a frame: the corners stay as they are, the sides stretch in one direction and the middle in both. A frame drawn once fits boxes of any size, and its corners never get distorted. **Image edges** says how much of the image is corner and side, in percent of its size; **Edge width** how thick the edges are in the layer, in mm. Write one value for all sides, or four (top, right, bottom, left). With the frame on, fit, zoom and image rotation no longer apply; crop, tint and adjustments do. In a cell it is written `edges / width`, for example `30 / 6`.
 
   **Fit and crop** also has flips, adjustments (grayscale, brightness, contrast, saturation), radius, outline and what to do when the image is missing. The stroke follows the silhouette of what you see: around the drawing of a PNG or SVG with transparency, around the whole picture (a box) when it has no transparency, such as a JPG photo.
+
+  **A component instead of an image.** An image layer can show a component of the project (a card, a token, a board) instead of a file: the button with the cards next to the image name, **Component…** in the image picker (also when you add a layer with **Image**) or the **Component** tool in the editor bar opens the choice of set, component and side. In the layer it is written `card:Set/3` for the component in row 3 or `card:Set/column=value`, with `?side=back` for the back, as in documents. It is the real component, with the data of its row: when the card changes, so does every place that shows it, with no images to export. It fits the box like an image (**Fit inside**, **Fill (crop)**, **Stretch**) and follows the alignment; the layer's shadows, opacity and rotation apply to it too. The reference can come from a column: in the component form, a field like that has the same button next to it. A component that shows another one is drawn up to three levels deep; one that contains itself is reported as a problem, like a reference to a component that does not exist.
 
 - **Shape**: type, fill (none, color, or linear or radial gradient), stroke (solid, dashed, dotted; **Round** rounds line ends and corners, as in icons drawn with lines) and corner radius. Polygons and stars have the number of sides or points; a line goes from point A to point B, and the round handle in its middle curves it (**Curve**, in mm; back on the straight line it is straight again); the "path or image outline" shape takes the outline of a PNG with transparency or of an SVG.
 
@@ -1211,7 +1213,7 @@ To reprint only some components, below the sets there is **Choose components…*
 
 ## 12. Documents
 
-The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. The **New document** card creates one, **Open** opens it.
+The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. There are two kinds of documents. A **simple document** is text that flows from page to page, with headings, components, tables and boxes: it is the one this chapter describes, and the **New simple document** card creates one. An **advanced document** is made of pages drawn with the template editor, one per row of the sheet: the **New advanced document** card creates one ([12.9](#129-advanced-documents)). **Open** opens a document of either kind.
 
 **Import from Word…**, beside **New document** (and in the ▾ menu beside the name of an open document, or by searching for the function), turns a Word file (.docx) into a project document with the same name: headings, paragraphs aligned center or right, bold, italic, underline, strikethrough, bulleted and numbered lists, quotes, tables and images, at the width they had in Word. The images go to the assets, in `documents/<document name>/`. What a document cannot hold is lost or simplified, and a window says what at the end: text boxes (their text becomes normal paragraphs), columns, footnotes, headers and footers, charts, equations, links (the text stays), comments and images in formats Stella does not read. A **Google Docs** document is imported by downloading it with **File › Download › Microsoft Word (.docx)**.
 
@@ -1299,7 +1301,7 @@ In the text it is `wrap=left` or `wrap=right` after the `?` of an image or a com
 
 **Anatomy** draws a component with labels that explain its parts, joined by a line to the layers of the template. The window has two columns: on the left you choose the component as in **Insert component**, on the right you see the anatomy as it will look in the document, and below it you tick the layers to explain and write a label for each. You can also click the element to explain right on the drawing: the element under the mouse is outlined and the click adds its label, as ticking does. Among overlapping elements the smallest wins; inside a grid, the one in the space you clicked.
 
-Above the labels a small bar applies bold, italic, underline, strikethrough or a project style to the selected text of the label you are writing in. Each label goes on the side of the component nearest to its layer; component and labels shrink to fit the page. With the cursor inside an anatomy, the same button opens it for editing. In the text the anatomy is a block like this, which you can also write by hand:
+Above the labels a small bar applies bold, italic, underline, strikethrough or a project style to the selected text of the label you are writing in. Each label goes on the side of the component nearest to its layer; the **←**, **Auto** and **→** buttons next to the label field put it on the left, on the nearest side or on the right. component and labels shrink to fit the page. With the cursor inside an anatomy, the same button opens it for editing. In the text the anatomy is a block like this, which you can also write by hand:
 
 ![The anatomy window, with a card](img/anatomia.png)
 
@@ -1422,6 +1424,62 @@ Below the code, or above the page when the code is hidden, the problems are list
 Each result has a checkbox: **Replace in N places** changes only the checked ones, and **All** and **None** check or uncheck them all. Before replacing Stella makes a backup named "Before replacing …", which you find in **Project › Backup**. Documents and notes are saved at once; changes to data, templates and variables are saved with ⌘S / Ctrl+S and ⌘Z / Ctrl+Z undoes them. The names of sets, templates, layers, columns and variables do not change: use **Rename** for those, which also updates the references.
 
 When you use **Save as project color…** in the color picker, Stella looks for the same code (for example `#aa6c39`, in upper or lower case) elsewhere in the project. If it finds it, it opens this window ready to replace it with the color's name, so every copy written by hand becomes the variable: untick the places where you want to keep the code.
+
+### 12.9 Advanced documents
+
+An advanced document is a set of pages: each row of the sheet is a page, drawn with a template of kind **Page** and with everything the editor can do (texts with styles and variables, shapes, images, grids, formulas). Use it when the layout matters more than the text: a sell sheet, a player aid, a short illustrated rulebook. For a long rulebook that changes often, the simple document is still more convenient, because there the text moves to the next page by itself; in an advanced document each page has its own frames, and text that does not fit has to be moved to the next page by hand.
+
+**New advanced document** asks for the name and the page format: A4, A5, Letter, A4 landscape or a size of your choice. The document starts with:
+
+- a page template ("<name> page") with a title, the text and an image at the bottom, which stays hidden until you give it a value;
+- its cover variant ("<name> cover"), with a large title in the middle, the subtitle below and the image above;
+- three more ready variants: "<name> text and picture", with the text on the left and a tall picture on the right; "<name> picture", with a large picture under the title and a short text below; "<name> back", with title and text in the middle, for the last page;
+- the sheet with two pages: the cover and an inner page. The `template` column picks the variant of each page, the `title`, `text` and `image` columns fill the layers.
+
+The document opens like a component, with the **Pages** and **Template** tabs, but in the Documents area: the Documents home shows it next to the simple documents, and it does not appear among the components. A new page is a new row; a different layout (a page with two columns, one with a large illustration) is a new variant of the page template ([4.7](#47-derived-templates)).
+
+Pages hold the real components, not exported images: with the **Component** tool of the editor, or with **Component…** in the image picker ([4.4](#44-layer-properties)), a layer shows a card, a token or a board of the project, with the data of its row, and it updates when the component changes. A column of the sheet can also hold `card:Set/3`, so that each page shows its own component.
+
+The text of the page uses the **advanced text features**: the properties of a text layer have the **Advanced text features** switch, already on in the `text` layer of the page template. With the switch on, the box takes everything you write in a simple document, one below the other: paragraphs, headings, lists, notes, boxes, tables, images, components, card anatomies and table setups ([12.2](#122-components-and-images)-[12.5](#125-table-setup)). So, in the middle of the text of a column, you can put a box or an anatomy and then go on writing, without making a template for it. Font, size, color, alignment, line height, paragraph spacing and inner margins are the layer's own.
+
+The ✎ button of the field, in the **Pages** tab or in the template properties, opens the document editor over the whole window: the page is as wide as the box of the layer, with **+ Add**, the text bar, **Show code** and **Index**, as in a simple document. A red line marks where the box ends: what goes past it does not show on the page, and the page in the grid has the orange dot of text that does not fit. **Done** goes back to the page.
+
+**Text that continues.** With the **Continue on the next pages** switch, under **Advanced text features** and already on in the `text` layer of the page template, what does not fit in the box goes on in the same layer of the pages that follow, as long as their cell is empty. The whole text is written on the first page; the pages after have an empty `text` cell and can have their own title and image. A page with its own text in the cell starts a new text. In the form, a page that continues says so ("This page continues the text of page 3") with **Go to page 3**; if the text does not fit in the pages there are, the note "The text does not fit" has **Add the pages**, which puts the missing pages after the last one, with the same variant. In the text editor a line marks where each page starts. The pages of the text can use different variants: with boxes of the same size the text is cut anywhere, even in the middle of a paragraph; when the size changes (for example a "text and picture" page with a narrower box) whole paragraphs move to the next page, and a heading never stays alone at the bottom. A page whose variant has no `text` layer that continues, such as a full-page picture, is skipped and the text goes on in the page after.
+
+**Text around a layer.** A layer above a text with the advanced text features can leave room for it: in its properties, **Text goes around** chooses **Its box** or **Its shape**, and **Space around the text** the margin (2 mm by default). The text goes on the side of the layer with more space, not on both. "Its shape" follows the non-transparent part of an image (a PNG with a transparent background), an ellipse, a polygon or a star; other layers use their box. A rotated layer is followed as you see it: a square turned by 45° leaves room for a diamond. It works only for the text layers below it with the advanced text features, also on the pages of a text that continues; normal texts go under it as before. An empty image takes no room.
+
+A normal text layer stays as it is: the switch is only for the places where you want blocks. Titles, captions and page numbers stay normal text layers.
+
+Pages stay out of the component export, Tabletop Simulator and the game table. **Export document…**, next to the name, exports them on their own in `export/docs/`:
+
+- **PDF**: one page per row, at the size of the page template and with no added margins;
+- **PNG images**: one per page, at 300 dpi, in the `export/docs/<name>/` folder;
+- **HTML**: a web page with the pages one below the other, with images and fonts inside the file.
+
+**Index and references.** In the text of a page, **+ Add › Index of the pages** puts the index: it lists the title of every page that follows (the `title` field) and, indented, the headings written in its text, each with its page number and a dotted leader. The index shows in the text editor too and updates by itself when you add, remove or move pages and headings. To change it, pick it and press **Edit…**: **Page titles** adds or removes them, **Headings in the text** says how deep to go, from **Up to #** to **Up to ######** (`###` by default) or **None**, and clearing **From the page after the index** or **Up to the last page** lets you pick the first and last pages listed. The indent follows the levels that appear: with only `##` and `####` there are two steps. In the code it is a block with the same settings:
+
+````
+```index
+from: 3
+to: 12
+pages: no
+headings: 2
+```
+````
+
+For a reference, while writing press **Page reference ▾** in the bar and pick the title from the list: the text shows the number of its page, which changes if the page moves. It works for page titles and for headings of any level in the text. In the code it is `{page:Title}`, for example `see page {page:The turn}`; case and extra spaces do not matter, and a title that does not exist becomes `?` and is listed among the problems.
+
+**Space.** An empty line between two paragraphs does not stay in the text: to separate two blocks use **+ Add › Space**. In the editor the space shows with a dashed outline, on the page and in the export it is empty. Pick it and press **Edit…** for its height, in **Lines** of the text (1 by default) or in **Millimetres**. It works in every document, simple and advanced. In the code:
+
+````
+```space
+8mm
+```
+````
+
+**Markdown while writing.** If you know Markdown, turn it on in ⚙ › **Markdown while writing** › **On** (it is off by default) and use it while writing on the page, without opening the code: `# ` to `###### ` at the start of a paragraph make it a heading of that level, `- ` a bulleted list, `1. ` a numbered list and `> ` a note; `**text**` becomes bold, `*text*` italic, `~~text~~` struck through, `++text++` underlined and `_text_` a part that never wraps. The formatting applies when, after the closing sign, you type a space or a punctuation mark, or start a new line. It works in every document, simple and advanced.
+
+For page numbers, a text layer in the page template with `{card.number}`, the row number, or `{card.number}/{set.rows}` is enough: if the cover should not show it, hide it in the cover variant.
 
 ## 13. The game table
 
@@ -1664,19 +1722,20 @@ The project can stay open in Stella while the agent works. Before changing it, t
 
 The `stella` command can also be used directly, for example in a script. The main commands:
 
-| command                                                        | what it does                                                                                                                |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `info <project>`                                               | sets, templates and layers, variables, styles, assets, export profiles                                                      |
-| `check <project> [--set S] [--lang L]`                         | the problems of components and documents (missing images or fonts, unknown variables, formula errors, missing translations) |
-| `check-data <project>`                                         | how the data file is read, like **Check data file…**                                                                        |
-| `rows <project> <set>`, `set-rows <project> <set> <file>`      | read and write the rows of a set (with a backup first)                                                                      |
-| `stats <project> <set>`                                        | how many components have each value, like **Statistics**; `--pivot` crosses two fields, `--draw` gives draw odds            |
-| `render <project> [--set S] [--card 1,3,5-7] [--lang L]`       | draws the components as PNG                                                                                                 |
-| `export <project> --profile NAME [--lang L\|all]`              | runs a saved export profile                                                                                                 |
-| `export-doc <project> [<name>] [--format pdf\|html\|docx\|md]` | exports the documents                                                                                                       |
-| `notes`, `docs`                                                | read the project's notes and documents                                                                                      |
-| `rename-set`, `rename-template`, `pull-sheets`, `new`          | rename, download from Google Sheets, create a project                                                                       |
-| `begin`, `end`                                                 | open and close an agent's work on the project                                                                               |
+| command                                                                            | what it does                                                                                                                |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `info <project>`                                                                   | sets, templates and layers, variables, styles, assets, export profiles                                                      |
+| `check <project> [--set S] [--lang L]`                                             | the problems of components and documents (missing images or fonts, unknown variables, formula errors, missing translations) |
+| `check-data <project>`                                                             | how the data file is read, like **Check data file…**                                                                        |
+| `rows <project> <set>`, `set-rows <project> <set> <file>`                          | read and write the rows of a set (with a backup first)                                                                      |
+| `stats <project> <set>`                                                            | how many components have each value, like **Statistics**; `--pivot` crosses two fields, `--draw` gives draw odds            |
+| `render <project> [--set S] [--card 1,3,5-7] [--lang L]`                           | draws the components as PNG                                                                                                 |
+| `export <project> --profile NAME [--lang L\|all]`                                  | runs a saved export profile                                                                                                 |
+| `export-doc <project> [<name>] [--format pdf\|html\|docx\|md]`                     | exports the documents                                                                                                       |
+| `new-doc <project> <name> [--advanced] [--size A4\|A5\|Letter\|A4-landscape\|WxH]` | creates a simple document with the sections of a rulebook, or with `--advanced` an advanced document with its variants      |
+| `notes`, `docs`                                                                    | read the project's notes and documents                                                                                      |
+| `rename-set`, `rename-template`, `pull-sheets`, `new`                              | rename, download from Google Sheets, create a project                                                                       |
+| `begin`, `end`                                                                     | open and close an agent's work on the project                                                                               |
 
 All the details, the options and how to launch the command on each system are in [docs/cli.md](../cli.md) (in Italian).
 

@@ -317,7 +317,7 @@ Una **pedina** è una figura che sta in piedi, per esempio un personaggio disegn
 2. **Livelli**, dall'alto in basso come si sovrappongono sul componente. Accanto a ogni livello c'è la fonte del valore (colonna del foglio o _fx_ per una formula), il lucchetto e l'occhio per nasconderlo. In fondo all'elenco le frecce ↑ e ↓ spostano il livello selezionato, e **Raggruppa**, **Separa**, **Duplica** ed **Elimina** fanno quel che dicono; quando il pannello è stretto restano solo le icone.
 3. **Tela** con il componente. Il tratteggio rosso è il bordo di taglio, l'area esterna è l'abbondanza, il tratteggio azzurro l'area sicura.
 4. **Proprietà** del livello selezionato, o del template se non è selezionato nulla. In una finestra stretta i pannelli dei livelli e delle proprietà si restringono da soli per lasciare spazio alla tela, e tornano alla loro larghezza quando la finestra si allarga; se trascini il loro bordo, vale la larghezza che scegli.
-5. **Barra della tela**: mostra o nasconde abbondanza, area sicura e griglia, sceglie a cosa agganciarsi (griglia, oggetti) e regola lo zoom. Su un tablet si ingrandisce pizzicando con due dita, un dito sul vuoto sposta la vista e le maniglie dei livelli sono più grandi.
+5. **Barra della tela**: mostra o nasconde abbondanza, area sicura, **Contorni** (il riquadro di ogni livello, grigio e tratteggiato, utile per vedere lo spazio di un testo vuoto; si vede solo nell'editor) e griglia, sceglie a cosa agganciarsi (griglia, oggetti) e regola lo zoom. Su un tablet si ingrandisce pizzicando con due dita, un dito sul vuoto sposta la vista e le maniglie dei livelli sono più grandi.
 6. **Dati**: disegna la tela con i valori di un componente di un set, invece dei valori del template. **Apri set**, accanto, apre il set che usa il template per vedere la modifica su tutti i componenti; se il template è usato da più set, chiede quale. Il set scelto in **Dati** si apre sul componente mostrato. Stella ricorda la scelta di **Dati** per ogni template: riaprendolo si rivede lo stesso componente, o nessun dato se avevi scelto **nessuno**.
 
 **La griglia della tela.** Il passo della griglia ha due campi, in orizzontale e in verticale: ciascuno è una misura (mm, o l'unità scelta nelle impostazioni) oppure, scegliendo **parti** nel menu accanto, il numero di colonne o di righe in cui dividere il componente. Per esempio 5 parti × 10 parti divide una carta in 5 colonne e 10 righe uguali. Quando la griglia è molto fitta si disegna una linea ogni tanto.
@@ -402,6 +402,8 @@ Le proprietà principali per tipo di livello:
   **Cornice a 9 sezioni** usa l'immagine come una cornice: gli angoli restano com'erano, i lati si allungano in una sola direzione e il centro in tutte e due. Così una cornice disegnata una volta va bene per riquadri di ogni misura, senza che gli angoli si deformino. **Bordi immagine** dice quanta parte dell'immagine è angolo e lato, in percentuale della sua misura; **Spessore** quanto sono spessi nel livello, in mm. Si scrive un valore per tutti i lati, oppure quattro (alto, destra, basso, sinistra). Con la cornice adattamento, zoom e rotazione dell'immagine non contano; ritaglio, colorazione e regolazioni sì. In una cella si scrive `bordi / spessore`, per esempio `30 / 6`.
 
   In **Adattamento e ritaglio** ci sono anche riflessioni, regolazioni (scala di grigi, luminosità, contrasto, saturazione), raggio, contorno e cosa fare se l'immagine manca. Il contorno segue la sagoma di ciò che si vede: attorno al disegno di una PNG o SVG con trasparenza, attorno all'immagine intera (un riquadro) se non ha trasparenza, come una foto JPG.
+
+  **Un componente al posto dell'immagine.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un file: il pulsante con le carte accanto al nome dell'immagine, **Componente…** nella finestra di scelta delle immagini (anche quando aggiungi un livello con **Immagine**) o lo strumento **Componente** nella barra dell'editor apre la scelta del set, del componente e del lato. Nel livello si scrive `card:Set/3` per il componente della riga 3 o `card:Set/colonna=valore`, con `?side=back` per il retro, come nei documenti. Il componente è quello vero, con i dati della sua riga: se cambia la carta, cambia anche dove è mostrata, senza esportare immagini. Si adatta al riquadro come un'immagine (**Adatta dentro**, **Riempi (ritaglia)**, **Deforma**) e segue l'allineamento; ombre, opacità e rotazione del livello valgono anche per lui. Il riferimento può venire da una colonna: nel modulo del componente, accanto a un campo così, c'è lo stesso pulsante. Un componente che ne mostra un altro si disegna fino a tre livelli di profondità; uno che contiene se stesso è segnalato come problema, come un riferimento a un componente che non c'è.
 
 - **Forma**: tipo, riempimento (nessuno, colore o sfumatura lineare o radiale), contorno (continuo, tratteggiato, a punti; **Tondo** arrotonda estremità e angoli, come nelle icone disegnate a tratto) e raggio degli angoli. Poligoni e stelle hanno il numero di lati o punte; la linea va da un punto A a un punto B, e la maniglia tonda al suo centro la curva (**Curva**, in mm; riportata sulla retta torna dritta); la forma "tracciato o sagoma da immagine" prende la sagoma di una PNG con trasparenza o di una SVG.
 
@@ -1211,7 +1213,7 @@ Per ristampare solo alcuni componenti, sotto i set c'è **Scegli i componenti…
 
 ## 12. Documenti
 
-Nell'area **Documenti** si scrivono i testi che accompagnano il gioco: il regolamento, una sell sheet, un'appendice, le domande frequenti. La scheda **Nuovo documento** ne crea uno, **Apri** lo apre.
+Nell'area **Documenti** si scrivono i testi che accompagnano il gioco: il regolamento, una sell sheet, un'appendice, le domande frequenti. I documenti sono di due tipi. Un **documento semplice** è un testo che scorre da una pagina all'altra, con titoli, componenti, tabelle e riquadri: è quello di questo capitolo, e la scheda **Nuovo documento semplice** ne crea uno. Un **documento avanzato** è fatto di pagine disegnate con l'editor dei template, una per riga del foglio: la scheda **Nuovo documento avanzato** ne crea uno ([12.9](#129-documenti-avanzati)). **Apri** apre un documento di tutti e due i tipi.
 
 **Importa da Word…**, accanto a **Nuovo documento** (e nel menu ▾ accanto al nome di un documento aperto, o cercando la funzione), trasforma un file di Word (.docx) in un documento del progetto con lo stesso nome: titoli, paragrafi allineati al centro o a destra, grassetto, corsivo, sottolineato, barrato, elenchi puntati e numerati, citazioni, tabelle e immagini, con la larghezza che avevano in Word. Le immagini vanno negli asset, in `documents/<nome del documento>/`. Ciò che il documento non ha si perde o si semplifica, e alla fine una finestra dice cosa: caselle di testo (il loro testo diventa paragrafi normali), colonne, note a piè di pagina, intestazioni e piè di pagina, grafici, equazioni, collegamenti (resta il testo), commenti e immagini in formati che Stella non legge. Un documento di **Google Documenti** si importa scaricandolo con **File › Scarica › Microsoft Word (.docx)**.
 
@@ -1299,7 +1301,7 @@ Nel testo è `wrap=left` o `wrap=right` dopo il `?` di un'immagine o di un compo
 
 **Anatomia** disegna un componente con le etichette che ne spiegano le parti, collegate da una linea ai livelli del template. La finestra ha due colonne: a sinistra si sceglie il componente come in **Inserisci componente**, a destra si vede l'anatomia come uscirà nel documento e sotto si spuntano i livelli da spiegare e si scrive l'etichetta di ciascuno. Si può anche fare clic sull'elemento da spiegare direttamente sul disegno: l'elemento sotto il mouse si vede contornato e il clic aggiunge la sua etichetta, come la spunta. Fra elementi sovrapposti vale il più piccolo; dentro una griglia, quello della casella cliccata.
 
-Sopra le etichette una piccola barra mette grassetto, corsivo, sottolineato, barrato o uno stile del progetto sul testo selezionato dell'etichetta in cui si sta scrivendo. Ogni etichetta va dal lato del componente più vicino al suo livello; componente ed etichette si riducono per stare nella pagina. Con il cursore dentro un'anatomia, lo stesso tasto la apre per modificarla. Nel testo l'anatomia è un blocco come questo, che si può anche scrivere a mano:
+Sopra le etichette una piccola barra mette grassetto, corsivo, sottolineato, barrato o uno stile del progetto sul testo selezionato dell'etichetta in cui si sta scrivendo. Ogni etichetta va dal lato del componente più vicino al suo livello; i pulsanti **←**, **Auto** e **→** accanto al campo dell'etichetta la mettono a sinistra, dal lato più vicino o a destra. Componente ed etichette si riducono per stare nella pagina. Con il cursore dentro un'anatomia, lo stesso tasto la apre per modificarla. Nel testo l'anatomia è un blocco come questo, che si può anche scrivere a mano:
 
 ![La finestra dell'anatomia, con una carta](img/anatomia.png)
 
@@ -1422,6 +1424,62 @@ Sotto il codice, o sopra la pagina quando il codice è nascosto, compaiono i pro
 Ogni risultato ha una casella: **Sostituisci in N punti** cambia solo quelli spuntati, e **Tutti** e **Nessuno** li spuntano o li tolgono tutti. Prima di sostituire Stella fa un backup con il nome «Prima di sostituire …», che si trova in **Progetto › Backup**. Documenti e note si salvano subito; le modifiche a dati, template e variabili si salvano con ⌘S / Ctrl+S e ⌘Z / Ctrl+Z le annulla. I nomi di set, template, livelli, colonne e variabili non cambiano: per quelli c'è **Rinomina**, che aggiorna anche i riferimenti.
 
 Quando nel selettore dei colori usi **Salva come colore del progetto…**, Stella cerca lo stesso codice (per esempio `#aa6c39`, maiuscole o minuscole) anche negli altri punti del progetto. Se lo trova, apre questa finestra già pronta per sostituirlo con il nome del colore, così tutte le copie scritte a mano diventano la variabile: togli la spunta dove vuoi lasciare il codice com'è.
+
+### 12.9 Documenti avanzati
+
+Un documento avanzato è un set di pagine: ogni riga del foglio è una pagina, disegnata con un template di tipo **Pagina** e con tutto quello che l'editor sa fare (testi con stili e variabili, forme, immagini, griglie, formule). Serve quando la grafica conta più del testo: una sell sheet, una scheda di aiuto al giocatore, un regolamento breve e illustrato. Per un regolamento lungo, che cambia spesso, resta più comodo il documento semplice, perché lì il testo passa da solo alla pagina dopo; in un documento avanzato ogni pagina ha i suoi riquadri, e il testo che non ci sta va spostato a mano nella pagina dopo.
+
+**Nuovo documento avanzato** chiede il nome e il formato della pagina: A4, A5, Letter, A4 orizzontale o una misura scelta. Il documento nasce con:
+
+- un template di pagina («<nome> pagina») con un titolo, il testo e un'immagine in basso, che resta nascosta finché non le dai un valore;
+- la sua variante copertina («<nome> copertina»), con il titolo grande al centro, il sottotitolo sotto e l'immagine sopra;
+- altre tre varianti pronte: «<nome> testo e immagine», con il testo a sinistra e un'illustrazione alta a destra; «<nome> illustrazione», con un'illustrazione grande sotto il titolo e un testo breve sotto; «<nome> retro», con titolo e testo al centro, per l'ultima pagina;
+- il foglio con due pagine: la copertina e una pagina interna. La colonna `template` sceglie la variante di ogni pagina, le colonne `title`, `text` e `image` riempiono i livelli.
+
+Il documento si apre come un componente, con le schede **Pagine** e **Template**, ma nell'area Documenti: nella casa dei Documenti ha la sua scheda accanto ai documenti semplici, e tra i componenti non compare. Una pagina nuova è una riga nuova; una disposizione diversa (una pagina con due colonne, una con una grande illustrazione) è una variante nuova del template di pagina ([4.7](#47-template-derivati)).
+
+Nelle pagine si mettono i componenti veri, non immagini esportate: con lo strumento **Componente** dell'editor, o con **Componente…** nella finestra di scelta delle immagini ([4.4](#44-le-proprietà-dei-livelli)), un livello mostra una carta, un segnalino o una plancia del progetto, con i dati della sua riga, e si aggiorna quando il componente cambia. Anche una colonna del foglio può contenere `card:Set/3`, così ogni pagina mostra il suo componente.
+
+Il testo della pagina usa le **funzioni avanzate del testo**: nelle proprietà del livello testo c'è l'interruttore **Funzioni avanzate del testo**, già acceso nel livello `text` del template di pagina. Con l'interruttore acceso, il riquadro accetta tutto quello che si scrive in un documento semplice, uno sotto l'altro: paragrafi, titoli, elenchi, note, riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo ([12.2](#122-componenti-e-immagini)-[12.5](#125-schema-del-tavolo)). Così, in mezzo al testo di una colonna, si mette un riquadro o un'anatomia e poi si riprende a scrivere, senza creare un template apposta. Font, corpo, colore, allineamento, interlinea, spazio fra i paragrafi e margini interni sono quelli del livello.
+
+Il pulsante ✎ del campo, nella scheda **Pagine** o nelle proprietà del template, apre l'editor dei documenti sopra tutta la finestra: la pagina è larga come il riquadro del livello, con **+ Aggiungi**, la barra del testo, **Mostra il codice** e **Indice**, come nel documento semplice. Una riga rossa segna dove finisce il riquadro: quello che va oltre non si vede nella pagina, e la pagina nella griglia ha il pallino arancione del testo che non sta. **Fine** torna alla pagina.
+
+**Testo che continua.** Con l'interruttore **Continua nelle pagine dopo**, sotto **Funzioni avanzate del testo** e già acceso nel livello `text` del template di pagina, quello che non entra nel riquadro prosegue nello stesso livello delle pagine che seguono, finché la loro cella è vuota. Il testo intero si scrive nella prima pagina; le pagine dopo hanno la cella `text` vuota e possono avere il loro titolo e la loro immagine. Una pagina con un testo suo nella cella comincia un testo nuovo. Nel modulo, una pagina che continua lo dice («Questa pagina continua il testo della pagina 3») con **Vai alla pagina 3**; se il testo non entra nelle pagine che ci sono, la nota «Il testo non entra» ha **Aggiungi le pagine**, che mette dopo l'ultima le pagine che mancano, con la stessa variante. Nell'editor del testo una riga segna dove comincia ogni pagina. Le pagine del testo possono usare varianti diverse: con riquadri della stessa misura il testo si taglia ovunque, anche a metà paragrafo; quando la misura cambia (per esempio una pagina «testo e immagine» con il riquadro più stretto) i paragrafi passano interi alla pagina dopo, e un titolo non resta mai solo in fondo. Una pagina la cui variante non ha un livello `text` che continua, come un'illustrazione a tutta pagina, viene saltata e il testo prosegue in quella dopo.
+
+**Testo intorno a un livello.** Un livello sopra un testo con le funzioni avanzate può lasciargli spazio: nelle sue proprietà, **Il testo gira intorno** sceglie **Al riquadro** o **Alla forma**, e **Spazio dal testo** il margine (di base 2 mm). Il testo passa dal lato del livello con più spazio, non da tutti e due. «Alla forma» segue la parte non trasparente di un'immagine (una PNG scontornata), un'ellisse, un poligono o una stella; gli altri livelli usano il riquadro. Un livello ruotato si segue come lo vedi: un quadrato girato di 45° lascia spazio a un rombo. Vale solo per i livelli testo sotto quel livello con le funzioni avanzate, anche nelle pagine di un testo che continua; i testi normali ci passano sotto come prima. Un'immagine vuota non toglie spazio.
+
+Un normale livello testo resta com'è: l'interruttore serve solo dove si vogliono i blocchi. Titoli, didascalie e numeri di pagina restano livelli testo normali.
+
+Le pagine restano fuori dall'esportazione dei componenti, da Tabletop Simulator e dal tavolo di gioco. **Esporta documento…**, accanto al nome, le esporta per conto loro in `export/docs/`:
+
+- **PDF**: una pagina per riga, della misura del template di pagina e senza margini aggiunti;
+- **Immagini PNG**: una per pagina, a 300 dpi, nella cartella `export/docs/<nome>/`;
+- **HTML**: una pagina web con le pagine una sotto l'altra, con immagini e font dentro il file.
+
+**Indice e rimandi.** Nel testo di una pagina, **+ Aggiungi › Indice delle pagine** mette l'indice: elenca il titolo di ogni pagina che segue (il campo `title`) e, rientrati, i titoli scritti nel suo testo, ciascuno con il suo numero di pagina e la linea di puntini. L'indice si vede anche nell'editor del testo e si aggiorna da solo quando aggiungi, togli o sposti pagine e titoli. Per cambiarlo sceglilo e premi **Modifica…**: **Titoli delle pagine** li mette o li toglie, **Titoli nel testo** dice fino a quale livello arrivare, da **Fino a #** a **Fino a ######** (di base `###`) o **Nessuno**, e togliendo **Dalla pagina dopo l'indice** o **Fino all'ultima pagina** scegli la prima e l'ultima pagina elencate. Il rientro segue i livelli che compaiono: con soli `##` e `####` i gradini sono due. Nel codice è un blocco con le stesse opzioni:
+
+````
+```index
+from: 3
+to: 12
+pages: no
+headings: 2
+```
+````
+
+Per un rimando, mentre scrivi premi **Rimando ▾** nella barra e scegli il titolo dall'elenco: nel testo compare il numero della sua pagina, che cambia se la pagina si sposta. Vale per i titoli delle pagine e per i titoli di ogni livello nel testo. Nel codice è `{page:Titolo}`, per esempio `vedi pagina {page:Il turno}`; maiuscole e spazi in più non contano, e un titolo che non c'è diventa `?` ed è segnalato fra i problemi.
+
+**Spazio.** Una riga vuota fra due paragrafi non resta nel testo: per staccare due blocchi usa **+ Aggiungi › Spazio**. Nell'editor lo spazio si vede con un contorno tratteggiato, nella pagina e nell'esportazione è vuoto. Sceglilo e premi **Modifica…** per l'altezza, in **Righe** del testo (di base 1) o in **Millimetri**. Vale in tutti i documenti, semplici e avanzati. Nel codice:
+
+````
+```space
+8mm
+```
+````
+
+**Markdown mentre scrivi.** Chi conosce il Markdown può accenderlo in ⚙ › **Markdown mentre scrivi** › **Acceso** (di base è spento) e usarlo scrivendo sulla pagina, senza aprire il codice: da `# ` a `###### ` all'inizio di un paragrafo lo fanno diventare un titolo del livello corrispondente, `- ` un elenco puntato, `1. ` un elenco numerato e `> ` una nota; `**testo**` diventa grassetto, `*testo*` corsivo, `~~testo~~` barrato, `++testo++` sottolineato e `_testo_` una porzione che non va a capo. La formattazione si applica quando, dopo il segno di chiusura, scrivi uno spazio o un segno di punteggiatura, o vai a capo. Vale in tutti i documenti, semplici e avanzati.
+
+Per i numeri di pagina basta un livello di testo nel template di pagina con `{card.number}`, il numero della riga, o `{card.number}/{set.rows}`: se la copertina non deve mostrarlo, nella variante copertina lo si nasconde.
 
 ## 13. Il tavolo di gioco
 
@@ -1664,19 +1722,20 @@ Il progetto può restare aperto in Stella mentre l'agente lavora. Prima di modif
 
 Il comando `stella` si può usare anche direttamente, per esempio in uno script. I comandi principali:
 
-| comando                                                         | cosa fa                                                                                                                             |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `info <progetto>`                                               | set, template e livelli, variabili, stili, asset, profili di esportazione                                                           |
-| `check <progetto> [--set S] [--lang L]`                         | i problemi dei componenti e dei documenti (immagini o font mancanti, variabili sconosciute, errori di formule, traduzioni mancanti) |
-| `check-data <progetto>`                                         | come viene letto il file dei dati, come **Controlla file dati…**                                                                    |
-| `rows <progetto> <set>`, `set-rows <progetto> <set> <file>`     | leggono e scrivono le righe di un set (con un backup prima)                                                                         |
-| `stats <progetto> <set>`                                        | quanti componenti hanno ogni valore, come **Statistiche**; `--pivot` incrocia due campi, `--draw` dà le probabilità di pesca        |
-| `render <progetto> [--set S] [--card 1,3,5-7] [--lang L]`       | disegna i componenti in PNG                                                                                                         |
-| `export <progetto> --profile NOME [--lang L\|all]`              | esegue un profilo di esportazione salvato                                                                                           |
-| `export-doc <progetto> [<nome>] [--format pdf\|html\|docx\|md]` | esporta i documenti                                                                                                                 |
-| `notes`, `docs`                                                 | leggono le note e i documenti del progetto                                                                                          |
-| `rename-set`, `rename-template`, `pull-sheets`, `new`           | rinominano, scaricano da Google Sheets, creano un progetto                                                                          |
-| `begin`, `end`                                                  | aprono e chiudono il lavoro di un agente sul progetto                                                                               |
+| comando                                                                             | cosa fa                                                                                                                             |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `info <progetto>`                                                                   | set, template e livelli, variabili, stili, asset, profili di esportazione                                                           |
+| `check <progetto> [--set S] [--lang L]`                                             | i problemi dei componenti e dei documenti (immagini o font mancanti, variabili sconosciute, errori di formule, traduzioni mancanti) |
+| `check-data <progetto>`                                                             | come viene letto il file dei dati, come **Controlla file dati…**                                                                    |
+| `rows <progetto> <set>`, `set-rows <progetto> <set> <file>`                         | leggono e scrivono le righe di un set (con un backup prima)                                                                         |
+| `stats <progetto> <set>`                                                            | quanti componenti hanno ogni valore, come **Statistiche**; `--pivot` incrocia due campi, `--draw` dà le probabilità di pesca        |
+| `render <progetto> [--set S] [--card 1,3,5-7] [--lang L]`                           | disegna i componenti in PNG                                                                                                         |
+| `export <progetto> --profile NOME [--lang L\|all]`                                  | esegue un profilo di esportazione salvato                                                                                           |
+| `export-doc <progetto> [<nome>] [--format pdf\|html\|docx\|md]`                     | esporta i documenti                                                                                                                 |
+| `new-doc <progetto> <nome> [--advanced] [--size A4\|A5\|Letter\|A4-landscape\|LxA]` | crea un documento semplice con le sezioni di un regolamento, o con `--advanced` un documento avanzato con le sue varianti           |
+| `notes`, `docs`                                                                     | leggono le note e i documenti del progetto                                                                                          |
+| `rename-set`, `rename-template`, `pull-sheets`, `new`                               | rinominano, scaricano da Google Sheets, creano un progetto                                                                          |
+| `begin`, `end`                                                                      | aprono e chiudono il lavoro di un agente sul progetto                                                                               |
 
 Tutti i dettagli, le opzioni e come lanciare il comando su ogni sistema sono in [docs/cli.md](../cli.md).
 

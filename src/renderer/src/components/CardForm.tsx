@@ -14,8 +14,10 @@ import {
   type ColumnInfo
 } from '../../../shared/model/sheet'
 import { walkLayers } from '../../../shared/model/normalize'
+import { flowPiece } from '../../../shared/model/textFlow'
 import { splitLanguage } from '../../../shared/model/language'
 import {
+  kindOf,
   PRIMARY_PROPERTY,
   type Crop,
   type ImageLayer,
@@ -29,13 +31,15 @@ import { WriteField } from './WritingPanel'
 import AssetPicker from './AssetPicker'
 import ListChoice from './ListChoice'
 import { ColorSwatch } from './ColorPicker'
-import { EyeIcon, EyeOffIcon, ImageIcon, PinIcon, SlidersIcon } from './icons'
+import { EyeIcon, EyeOffIcon, ImageIcon, PinIcon, SetsIcon, SlidersIcon } from './icons'
+import InsertCardDialog from './InsertCardDialog'
+import { isCardSource } from '../../../shared/model/document'
 import { colorPartOf, propControl, propLabel } from './cardProps'
 import CropDialog from './CropDialog'
 import VariantChoice from './VariantChoice'
 import { cropText, parseCrop } from '../../../shared/model/crop'
 import { resolveAsset } from '../../../shared/model/assets'
-import { AssetsContext, assetUrl } from '../render/assets'
+import { AllCardsContext, AssetsContext, assetUrl } from '../render/assets'
 
 interface Props {
   sheet: Sheet
@@ -74,6 +78,10 @@ interface Props {
   onWrite?(column: string): void
   /** Il campo aperto nel pannello di scrittura */
   writing?: string | null
+  /** Seleziona un'altra carta (riga, da 0): la pagina da cui continua un testo */
+  onShowRow?(row: number): void
+  /** Aggiunge `n` pagine in fondo al testo che continua dalla riga `start` (colonna `field`) */
+  onAddFlowPages?(field: string, start: number, n: number): void
 }
 
 /**
@@ -98,6 +106,8 @@ function CardForm({
   onTogglePin,
   onChange,
   onWrite,
+  onShowRow,
+  onAddFlowPages,
   writing
 }: Props): React.JSX.Element {
   const { t } = useI18n()
@@ -120,6 +130,8 @@ function CardForm({
   const imageColumns = columnsOf('image')
   /** Colonna di cui si sta scegliendo l'immagine */
   const [picking, setPicking] = useState<string | null>(null)
+  const [pickingCard, setPickingCard] = useState<string | null>(null)
+  const cards = useContext(AllCardsContext)
   /**
    * Il campo in cui si sta scrivendo: resta un campo da scrivere anche quando il testo prende
    * una «{» o un «*» (altrimenti diventerebbe il riquadro formattato e si perderebbero il fuoco
@@ -190,6 +202,37 @@ function CardForm({
     const column = l.source.kind === 'column' && l.source.column ? l.source.column : l.name
     if (!layerOf.has(column)) layerOf.set(column, l)
   }
+  /**
+   * Testo che continua (TextLayer.flow): una pagina con la cella vuota mostra il seguito del testo
+   * di una pagina prima. Il numero di quella pagina (da 1), o null.
+   */
+  const flowOf = (column: string): ReturnType<typeof flowPiece> => {
+    const l = layerOf.get(column)
+    if (l?.type !== 'text' || !l.blocks || !l.flow || (rows?.length ?? 0) > 1) return null
+    return flowPiece(sheet, column, row)
+  }
+  // le pagine che mancano le misura il disegno dell'ultima pagina del filo (DocTextLayer), che sta
+  // nella griglia o nell'anteprima: si leggono i suoi attributi quando cambiano
+  const [flowMissing, setFlowMissing] = useState<Record<string, number>>({})
+  useEffect(() => {
+    const read = (): void => {
+      const next: Record<string, number> = {}
+      document.querySelectorAll<SVGElement>('[data-flow-more]').forEach((el) => {
+        const key = `${el.dataset.flowField}:${el.dataset.flowStart}`
+        next[key] = Math.max(next[key] ?? 0, Number(el.dataset.flowMore) || 0)
+      })
+      setFlowMissing((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next))
+    }
+    read()
+    const mo = new MutationObserver(read)
+    mo.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-flow-more']
+    })
+    return () => mo.disconnect()
+  }, [])
   /**
    * Un testo lungo, su più righe (la descrizione, gli effetti): nel modulo si vede formattato e
    * si scrive nel pannello. I testi corti (nome, numeri) restano un campo da scrivere al volo, o
@@ -529,12 +572,49 @@ function CardForm({
     // contorno, bordo e ombra scritti come testo anche fuori dai dettagli: il colore è la prima parte
     const strokePart =
       dot > 0 && !colors.has(h) ? colorPartOf(propKey, common.value, fallback) : null
+    const flow = !opts.prop ? flowOf(h) : null
+    const flowFrom = flow && flow.column > 0 ? flow.start + 1 : null
+    const flowMore = flow ? (flowMissing[`${h}:${flow.start}`] ?? 0) : 0
     return (
       <label key={h} className={index < 0 && !opts.prop ? className + ' new-field' : className}>
         <span className="field-label" title={labelTitle}>
           {label}
         </span>
         <span className="field-control">
+          {flowFrom !== null && (
+            <span className="field-note flow-note">
+              {t('cardForm.flowFrom', { n: flowFrom })}{' '}
+              {onShowRow && (
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    onShowRow(flowFrom - 1)
+                  }}
+                >
+                  {t('cardForm.flowGo', { n: flowFrom })}
+                </button>
+              )}
+            </span>
+          )}
+          {flow && flowMore > 0 && (
+            <span className="field-note flow-note warn">
+              {t('cardForm.flowMissing', { n: flowMore })}{' '}
+              {onAddFlowPages && (
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    onAddFlowPages(h, flow.start, flowMore)
+                  }}
+                >
+                  {t('cardForm.flowAdd')}
+                </button>
+              )}
+            </span>
+          )}
           {textColumns.has(h) && onWrite && !opts.prop && longText(h) ? (
             <WriteField
               column={h}
@@ -629,6 +709,24 @@ function CardForm({
               >
                 <ImageIcon />
               </button>
+              {/* un livello che nel template mostra un componente: si sceglie anche la carta */}
+              {cards &&
+                (() => {
+                  const l = layerOf.get(h)
+                  return l?.type === 'image' && isCardSource(l.src)
+                })() && (
+                  <button
+                    className="pick-btn"
+                    tabIndex={-1}
+                    title={t('editor.pickComponent')}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setPickingCard(h)
+                    }}
+                  >
+                    <SetsIcon />
+                  </button>
+                )}
             </>
           ) : (
             <input {...common} />
@@ -654,7 +752,9 @@ function CardForm({
         .filter(
           (c) =>
             !inDetails(c.header) &&
-            !(c.header === TEMPLATE_COLUMN && templateChoices.some((n) => n !== setTemplate))
+            !(c.header === TEMPLATE_COLUMN && templateChoices.some((n) => n !== setTemplate)) &&
+            // una pagina non ha copie: si esporta una volta, nell'ordine delle righe
+            !(c.header === copiesCol && kindOf(template) === 'page')
         )
         .map(({ header: h, index, computed: calc }) => (
           <Fragment key={h}>
@@ -695,11 +795,35 @@ function CardForm({
             />
           )
         })()}
+      {pickingCard !== null && cards && (
+        <InsertCardDialog
+          pick={(valueOf(pickingCard) ?? '').trim().replace(/^card:/i, '')}
+          bare
+          sets={cards.sets}
+          templates={cards.templates}
+          project={cards.project ?? ''}
+          onInsert={(ref) => {
+            const h = pickingCard
+            setPickingCard(null)
+            // la misura la dà il riquadro del livello
+            write(h, `card:${ref.replace(/([?&])width=[^&]*&?/i, '$1').replace(/[?&]$/, '')}`)
+          }}
+          onClose={() => setPickingCard(null)}
+        />
+      )}
       {picking !== null && (
         <AssetPicker
           value={valueOf(picking) ?? ''}
           extras="variables"
           onPick={(name) => write(picking, name)}
+          onComponent={
+            cards
+              ? () => {
+                  setPicking(null)
+                  setPickingCard(picking)
+                }
+              : undefined
+          }
           onClose={() => setPicking(null)}
         />
       )}

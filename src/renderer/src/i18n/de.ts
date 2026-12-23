@@ -334,6 +334,11 @@ export const de: Record<MessageKey, string> = {
     'Die Leiste links mit allen Einträgen des Projekts (Komponenten, Vorlagen, Stile, Variablen, Dokumente, Notizen, Spieltische), wie vor dem neuen Layout. Nur bei breitem Fenster',
   'app.classicSidebar.off': 'Ausgeblendet',
   'app.classicSidebar.on': 'Sichtbar',
+  'app.markdownTyping': 'Markdown beim Schreiben',
+  'app.markdownTypingHint':
+    'Im Dokumenteditor macht # am Anfang eine Überschrift, - eine Liste, > eine Notiz; **Text** wird fett, *Text* kursiv, _Text_ ein Teil ohne Umbruch',
+  'app.markdownTyping.off': 'Aus',
+  'app.markdownTyping.on': 'An',
   'usage.title': 'Stella zählt, wie viele Leute es nutzen',
   'usage.message':
     'Einmal am Tag, beim Start, sendet Stella eine anonyme Zählung mit seiner Version, deinem System (Mac, Windows oder Linux) und der Sprache der Oberfläche. Sonst nichts: keine Namen, keine Projekte, nichts, das dich identifiziert. Die Zählung geht an GoatCounter, einen Statistikdienst ohne Cookies, der deine Netzwerkadresse nicht speichert. Sie sagt dem Autor, wie viele Leute Stella nutzen und in welche Sprachen er es übersetzen sollte. Du kannst sie jetzt ausschalten oder später unter ⚙.',
@@ -744,8 +749,13 @@ export const de: Record<MessageKey, string> = {
   'assetPicker.open': 'Aus den Bildern in assets/ wählen',
   'cardForm.writeTip':
     'Öffnet das Schreibfeld: der Text formatiert wie auf der Karte, mit Knöpfen für Symbole, Variablen und Felder (⌘↩ / Ctrl+Eingabe)',
+  'cardForm.flowFrom': 'Diese Seite setzt den Text von Seite {n} fort: dort wird er geschrieben.',
+  'cardForm.flowGo': 'Zu Seite {n}',
+  'cardForm.flowMissing': 'Der Text passt nicht: es braucht weitere Seiten ({n}).',
+  'cardForm.flowAdd': 'Seiten hinzufügen',
   'cardForm.pickImageTip': 'Aus den Bildern in assets/ wählen (⌘↩ / Ctrl+Eingabe)',
   'editor.srcMissing': 'Kein Bild mit diesem Namen in assets/',
+  'editor.pickComponent': 'Eine Komponente des Projekts zeigen (Karte, Marker, Plättchen…)',
   'editor.srcAmbiguous': 'Mehrere Bilder passen: {files}. Gib den Ordner oder die Endung an.',
   'editor.previewData': 'Daten',
   'editor.previewNone': 'keine',
@@ -763,6 +773,7 @@ export const de: Record<MessageKey, string> = {
   'editor.zoomOut': 'Verkleinern',
   'editor.showBleed': 'Anschnitt',
   'editor.showSafe': 'Sicherheitsbereich',
+  'editor.showOutlines': 'Umrisse',
   'editor.zoomHint': 'Zoomen mit ⌘/Ctrl + Mausrad oder durch Pinch-Geste auf dem Trackpad',
   'editor.zoomFit': 'Einpassen',
   'tip.openProject': 'Einen Ordner mit einem Stella-Projekt öffnen',
@@ -791,6 +802,8 @@ export const de: Record<MessageKey, string> = {
     'Die Snap-Punkte von Tabletop Simulator anzeigen; hier ausgeblendet werden sie trotzdem exportiert. Das Auge im Ebenenpanel schaltet einen Snap-Punkt aus',
   'editor.showSnaps': 'Snap',
   'tip.showSafe': 'Den Sicherheitsbereich anzeigen: Text und wichtige Elemente gehören hinein',
+  'tip.showOutlines':
+    'Zeigt den Rahmen jeder Ebene gestrichelt: der Platz eines Textes ist auch leer sichtbar. Nur im Editor, nie auf der Komponente',
   'tip.showGrid': 'Das Raster anzeigen; sein Abstand wird im Feld daneben festgelegt',
   'tip.zoomFit': 'Die Komponente ans Fenster anpassen',
   'tip.group': 'Die ausgewählten Ebenen gruppieren (⌘G)',
@@ -1032,6 +1045,8 @@ export const de: Record<MessageKey, string> = {
   'tool.image': 'Bild (I)',
   'tool.short.text': 'Text',
   'tool.short.image': 'Bild',
+  'tool.short.component': 'Komponente',
+  'tool.component': 'Komponente des Projekts (Karte, Marker, Plättchen…)',
   'tool.short.shapes': 'Formen',
   'tool.short.grid': 'Raster',
   'tool.short.value': 'Wert',
@@ -1039,6 +1054,9 @@ export const de: Record<MessageKey, string> = {
     'TTS-Snap-Punkt: wo Objekte in Tabletop Simulator einrasten, wird nicht gedruckt (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rechteck, Ellipse, Polygon, Stern oder Linie',
+  'assetPicker.component': 'Komponente…',
+  'assetPicker.componentHint':
+    'Statt eines Bildes eine Komponente des Projekts zeigen (eine Karte, einen Marker, einen Spielplan)',
   'assetPicker.skip': 'Vorerst kein Bild',
   'assetPicker.selectShown': 'Alle angezeigten auswählen',
   'assetPicker.selectShownHint':
@@ -1171,6 +1189,19 @@ export const de: Record<MessageKey, string> = {
   'prop.curveHint':
     'Text auf einem Bogen, so breit wie das Feld: 100 = Halbkreis nach oben gebogen, −100 nach unten gebogen, 0 = gerade. Bei Krümmung bleibt der Text in einer Zeile, und Icons und Stile im Text werden ignoriert.',
   'prop.balance': 'Zeilen ausgleichen',
+  'prop.blocks': 'Erweiterte Textfunktionen',
+  'prop.blocksHint':
+    'Absätze, Überschriften und Listen, dazu Kästen, Tabellen, Bilder, Komponenten, Kartenanatomien und Tischaufbauten, untereinander wie in einem einfachen Dokument. Was nicht in den Rahmen passt, wird abgeschnitten.',
+  'prop.textAround': 'Text umfließt',
+  'prop.textAroundNone': 'Nein',
+  'prop.textAroundBox': 'Den Rahmen',
+  'prop.textAroundShape': 'Die Form',
+  'prop.textAroundMargin': 'Abstand zum Text',
+  'prop.textAroundHint':
+    'Nur für Textebenen darunter mit den erweiterten Textfunktionen: ihr Text lässt dieser Ebene Platz, auf der Seite mit mehr Raum. Die Form folgt dem nicht transparenten Teil eines Bildes, einer Ellipse, eines Polygons oder eines Sterns; andere Ebenen nutzen ihren Rahmen. Gedrehte Ebenen werden so verfolgt, wie sie gezeichnet sind.',
+  'prop.flow': 'Auf den nächsten Seiten fortsetzen',
+  'prop.flowHint':
+    'Was nicht in den Rahmen passt, geht in derselben Ebene der folgenden Seiten weiter, solange ihre Zelle leer ist. Der ganze Text steht auf der ersten Seite.',
   'imageFit.tile': 'Kacheln',
   'prop.imageAlign': 'Ausrichtung',
   'prop.grayscale': 'Graustufen',
@@ -1478,6 +1509,13 @@ export const de: Record<MessageKey, string> = {
   'kind.board.thisOnly': 'nur diesen Spielplan',
   'kind.board.many': 'Spielpläne',
   'kind.board.add': '+ Spielplan',
+  'kind.page': 'Seite',
+  'kind.page.hint':
+    'Eine Seite eines erweiterten Dokuments, etwa einer Spielregel oder einer Spielhilfe: Sie gehört nicht zu den Spielkomponenten.',
+  'kind.page.one': 'Seite',
+  'kind.page.thisOnly': 'nur diese Seite',
+  'kind.page.many': 'Seiten',
+  'kind.page.add': '+ Seite',
   'kind.die': 'Würfelseite',
   'kind.die.hint':
     'Jede Zeile des Sets ist eine Seite: Die Seiten einer Zeile bilden einen Würfel (sechs bei einem W6).',
@@ -1550,6 +1588,10 @@ export const de: Record<MessageKey, string> = {
   'format.board500': 'Quadrat 50 cm',
   'format.a3': 'A3 quer',
   'format.a4': 'A4 quer',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 quer',
   'format.face16': 'Seite 16 mm',
   'format.face19': 'Seite 19 mm',
   'format.face25': 'Seite 25 mm',
@@ -1723,7 +1765,14 @@ export const de: Record<MessageKey, string> = {
   'bind.markup': 'Ebene {layer}: {problem}',
   'bind.missingParameter':
     'Ebene {layer}: {{name}} braucht Parameter {n}, geschrieben als {{name}:…}',
+  'bind.pageRefMissing': 'Ebene {layer}: keine Seite hat den Titel „{title}“',
   'bind.unknownRef': 'Ebene {layer}: {{name}} ist weder ein Feld noch ein Bild in assets',
+  'bind.component': 'Ebene {layer}: {problem}',
+  'bind.component.badRef':
+    'die Komponente „{ref}“ ist falsch geschrieben (card:Set/3 oder card:Set/Name=Wert)',
+  'bind.component.missing': 'die Komponente „{ref}“ kann nicht gezeichnet werden',
+  'bind.component.loop':
+    'die Komponente „{ref}“ enthält sich selbst, oder zu viele Komponenten sind verschachtelt',
   'bind.missingVariableImage':
     'Ebene {layer}: Das Bild der Variable {name} ({src}) ist nicht in assets',
   'bind.ambiguousRef':
@@ -2396,6 +2445,25 @@ export const de: Record<MessageKey, string> = {
   'documents.word.lost.images': 'Bilder in Formaten, die Stella nicht liest',
   'documents.word.lost.comments': 'Kommentare',
   'sidebar.newDocument': 'Neues Dokument',
+  'documents.advanced': 'Erweitertes Dokument',
+  'documents.newSimple': 'Neues einfaches Dokument',
+  'documents.newSimpleHint':
+    'Text, der von Seite zu Seite läuft, mit Überschriften, Karten und Tabellen: Regeln, FAQ',
+  'documents.newAdvanced': 'Neues erweitertes Dokument',
+  'documents.newAdvancedHint':
+    'Seiten, die im Vorlageneditor gestaltet werden, eine Zeile pro Seite: Verkaufsblatt, Spielhilfe, illustrierte Regeln',
+  'documents.advancedIntro':
+    'Jede Seite wird mit dem Vorlageneditor gestaltet: eine Seitenvorlage, eine Titelseiten-Variante und eine Zeile des Blatts pro Seite. Du kannst Komponenten, Formen und Bilder wie in jeder Vorlage hinzufügen.',
+  'documents.advancedName': 'Name des Dokuments',
+  'documents.pageTemplate': '{name} Seite',
+  'documents.coverTemplate': '{name} Titelseite',
+  'documents.sideTemplate': '{name} Text und Bild',
+  'documents.pictureTemplate': '{name} Illustration',
+  'documents.backTemplate': '{name} Rückseite',
+  'documents.sample.subtitle': 'Spielregeln',
+  'documents.sample.heading': 'Überblick',
+  'documents.sample.text':
+    'Schreibe den Text der Seite hier oder im Blatt. Jede Zeile des Blatts ist eine Seite: Die Spalte template wählt ihr Layout.',
   'sidebar.noDocuments':
     'Regeln, Verkaufsblatt, Anhang: Text mit den Komponenten des Spiels, zum Exportieren.',
   'documents.newName': 'Regeln',
@@ -2457,6 +2525,43 @@ export const de: Record<MessageKey, string> = {
   'documents.placeholder':
     'Schreib in Markdown: # Überschrift, - Liste, **fett**, | Tabelle |. {icon} zeichnet ein Symbol, [text]{.style} einen Stil. Komponente einfügen fügt eine Komponente des Spiels hinzu.',
   'documents.empty': 'Das Dokument ist leer.',
+  'docLayer.tooDeep': 'Zu viele Dokumente ineinander',
+  'docIndex.placeholder': 'Seitenverzeichnis: die Titel der folgenden Seiten mit ihrer Seitenzahl',
+  'docIndex.insert': 'Seitenverzeichnis',
+  'docIndex.insertHint':
+    'Die Titel der folgenden Seiten mit Seitenzahl: es aktualisiert sich selbst',
+  'docIndex.pages': 'Seitentitel',
+  'docIndex.pagesHint': 'Listet den Titel jeder Seite (das Feld title)',
+  'docIndex.headings': 'Überschriften im Text',
+  'docIndex.headingsHint': 'Die Überschriften im Text der Seiten, bis zur gewählten Ebene',
+  'docIndex.headingsNone': 'Keine',
+  'docIndex.headingsUpTo': 'Bis {marks} (Ebene {n})',
+  'docSpace.insert': 'Abstand',
+  'docSpace.insertHint': 'Leerer Abstand zwischen zwei Blöcken, einige Zeilen oder ein Maß hoch',
+  'docSpace.title': 'Abstand',
+  'docSpace.unit': 'Höhe in',
+  'docSpace.unitHint': 'Textzeilen oder Millimeter',
+  'docSpace.lines': 'Zeilen',
+  'docSpace.mm': 'Millimeter',
+  'docSpace.height': 'Höhe',
+  'docSpace.hint':
+    'Der Abstand ist auf der Seite und beim Export leer; hier wird er gestrichelt angezeigt.',
+  'docIndex.ref': 'Verweis',
+  'docIndex.refHint':
+    'Fügt die Seitenzahl eines Titels ein: sie ändert sich, wenn die Seite verschoben wird',
+  'docIndex.noRefs': 'Noch keine Titel in den Seiten',
+  'docIndex.title': 'Seitenverzeichnis',
+  'docIndex.fromNext': 'Ab der Seite nach dem Verzeichnis',
+  'docIndex.from': 'Ab Seite',
+  'docIndex.toEnd': 'Bis zur letzten Seite',
+  'docIndex.to': 'Bis Seite',
+  'docIndex.dialogHint':
+    'Der Einzug folgt den vorhandenen Ebenen: mit nur ## und #### gibt es zwei Stufen.',
+  'docLayer.done': 'Fertig',
+  'docLayer.hint':
+    'Der Text der Ebene, geschrieben wie ein einfaches Dokument. Die Seite ist der Rahmen der Ebene: was über die rote Linie geht, wird abgeschnitten.',
+  'docLayer.boxEnd': 'Ende des Rahmens: der Rest wird abgeschnitten',
+  'docLayer.flowPage': 'Seite {n} des Textes',
   'documents.hint':
     'Wird beim Tippen in {file} gespeichert. Klicke in die Vorschau, um zu dieser Stelle im Text zu springen.',
   'documents.outline': 'Inhaltsverzeichnis',
@@ -2500,6 +2605,14 @@ export const de: Record<MessageKey, string> = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Reiner Text für andere Programme, mit den Komponenten als PNG und den Bildern in einem Ordner daneben',
+  'documents.export.png': 'PNG-Bilder',
+  'documents.export.pngHint':
+    'Ein Bild pro Seite mit 300 dpi, in einem Ordner mit dem Namen des Dokuments',
+  'documents.export.pdfPagesHint':
+    'Zum Drucken oder Versenden: eine Seite pro Zeile des Blatts, in der Größe der Seitenvorlage',
+  'documents.exportAdvanced': 'Dokument exportieren…',
+  'documents.exportAdvancedHint':
+    'PDF, PNG-Bilder oder HTML dieses Dokuments, eine Seite pro Zeile',
   'documents.exporting': 'Wird exportiert…',
   'documents.exported': 'Gespeichert in {file}.',
   'documents.openFolder': 'Ordner öffnen',
@@ -2586,6 +2699,10 @@ export const de: Record<MessageKey, string> = {
   'documents.anatomy.bigHint':
     'Ziehe einen Punkt, um zu verschieben, wo seine Linie endet (Doppelklick setzt ihn zurück). Ziehe eine Beschriftung nach oben oder unten, um ihre Höhe zu wählen. Doppelklicke auf eine Beschriftung, um ihren Text zu ändern: Enter bestätigt, Esc bricht ab.',
   'documents.anatomyLabel': 'Beschriftung',
+  'documents.anatomySideLeft': 'Beschriftung links von der Komponente',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Beschriftung auf der Seite, die ihrem Teil am nächsten ist',
+  'documents.anatomySideRight': 'Beschriftung rechts von der Komponente',
   'documents.saveAnatomy': 'Speichern',
   'documents.setup': 'Tischaufbau',
   'documents.setupButtonHint':

@@ -38,20 +38,22 @@ export interface TemplateFields {
 export function useTemplateFields(
   classic = false,
   /** Niente scelta della disposizione: i livelli vengono da altro (le colonne di un foglio) */
-  noStarter = false
+  noStarter = false,
+  /** I tipi tra cui scegliere; con uno solo la scelta del tipo non si mostra */
+  kinds: readonly ComponentKind[] = COMPONENT_KINDS
 ): TemplateFields {
   const { t, lang } = useI18n()
   const unit = useLengthUnit()
-  const [kind, setKind] = useState<ComponentKind>('card')
+  const [kind, setKind] = useState<ComponentKind>(kinds[0])
   // i campi sono nell'unità scelta, le misure del template in mm
-  const [width, setWidth] = useState(() => String(toUnit(63, unit)))
-  const [height, setHeight] = useState(() => String(toUnit(88, unit)))
+  const [width, setWidth] = useState(() => String(toUnit(KIND_PRESETS[kinds[0]][0].width, unit)))
+  const [height, setHeight] = useState(() => String(toUnit(KIND_PRESETS[kinds[0]][0].height, unit)))
   const [shape, setShape] = useState<CardShape | undefined>(undefined)
   const [die, setDie] = useState<DieType>('d6')
   // «Nuovo template» parte da vuoto; «Nuovo componente» dalla disposizione classica del tipo
   const firstStarter = (k: ComponentKind): StarterKey | null =>
     classic ? (STARTERS[k][0] ?? null) : null
-  const [starter, setStarter] = useState<StarterKey | null>(() => firstStarter('card'))
+  const [starter, setStarter] = useState<StarterKey | null>(() => firstStarter(kinds[0]))
   const starters = STARTERS[kind]
   const wu = Number(width.replace(',', '.'))
   const hu = Number(height.replace(',', '.'))
@@ -93,30 +95,32 @@ export function useTemplateFields(
         }
   const node = (
     <>
-      <div className="kind-choice" role="radiogroup" aria-label={t('newTemplate.kind')}>
-        <span className="kind-choice-label">{t('newTemplate.kind')}</span>
-        <div className="kind-choice-buttons">
-          {COMPONENT_KINDS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={kind === k}
-              className={kind === k ? 'active' : ''}
-              title={t(`kind.${k}.hint`)}
-              onClick={() => {
-                setKind(k)
-                setStarter(firstStarter(k))
-                applyPreset(k === 'die' ? diePresets(die)[0] : KIND_PRESETS[k][0])
-              }}
-            >
-              <KindIcon kind={k} size={22} />
-              {t(`kind.${k}`)}
-            </button>
-          ))}
+      {kinds.length > 1 && (
+        <div className="kind-choice" role="radiogroup" aria-label={t('newTemplate.kind')}>
+          <span className="kind-choice-label">{t('newTemplate.kind')}</span>
+          <div className="kind-choice-buttons">
+            {kinds.map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={kind === k}
+                className={kind === k ? 'active' : ''}
+                title={t(`kind.${k}.hint`)}
+                onClick={() => {
+                  setKind(k)
+                  setStarter(firstStarter(k))
+                  applyPreset(k === 'die' ? diePresets(die)[0] : KIND_PRESETS[k][0])
+                }}
+              >
+                <KindIcon kind={k} size={22} />
+                {t(`kind.${k}`)}
+              </button>
+            ))}
+          </div>
+          <p className="muted kind-choice-hint">{t(`kind.${kind}.hint`)}</p>
         </div>
-        <p className="muted kind-choice-hint">{t(`kind.${kind}.hint`)}</p>
-      </div>
+      )}
       {kind === 'die' && (
         <div className="kind-choice die-choice" role="radiogroup" aria-label={t('prop.die')}>
           <span className="kind-choice-label">{t('prop.die')}</span>

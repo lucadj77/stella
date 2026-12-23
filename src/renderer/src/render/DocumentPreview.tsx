@@ -27,6 +27,7 @@ import SetupDiagram from './SetupDiagram'
 import { setupView, setupWithText } from './setupGeometry'
 import { useBoundCard } from './useBoundCard'
 import { pageBreaks } from './pageBreaks'
+import { flowSplits, useFlowVersion } from './flowStore'
 import { docFontFamily } from './docFont'
 import {
   anatomyCardSource,
@@ -42,6 +43,7 @@ import {
   parseDocument,
   splitImageSource,
   type DocBlock,
+  type DocLayerBox,
   type DocSettings,
   type DocumentContext
 } from '../../../shared/model/document'
@@ -60,11 +62,13 @@ import {
   AssetsContext,
   InlineFigureContext,
   LocalizationContext,
+  PageIndexContext,
   StylesContext,
   VariablesContext,
   assetUrl
 } from './assets'
 import type { Localization } from '../../../shared/model/language'
+import { indexEntries, resolvePageRefs } from '../../../shared/model/pageIndex'
 
 // Anteprima di un documento del progetto (model/document.ts): il Markdown come una pagina, con il
 // markup di Stella nel testo e le carte disegnate dal progetto, come nell'esportazione.
@@ -99,6 +103,11 @@ interface Props {
   edit?: PageEdit
   /** Lingua delle carte del documento (documentLocalization); nessuna per la principale */
   localization?: Localization
+  /**
+   * Il testo di un livello (TextLayer.blocks): la pagina è larga come il riquadro, senza margini,
+   * con le sue impostazioni; una riga segna dove il riquadro finisce
+   */
+  box?: DocLayerBox
 }
 
 /** Il blocco che si scrive sulla pagina e il campo da mettere al posto del suo testo */
@@ -159,7 +168,8 @@ export default function DocumentPreview({
   onPick,
   edit,
   localization,
-  emptyHint
+  emptyHint,
+  box
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const assets = useContext(AssetsContext)
@@ -178,11 +188,28 @@ export default function DocumentPreview({
     [project, sets, assets, styles, variables, localization]
   )
   const blocks = useMemo(() => parseDocument(text), [text])
-  const settings = useMemo(() => documentSettings(text).settings, [text])
+  const ownSettings = useMemo(() => documentSettings(text).settings, [text])
+  const settings = box?.settings ?? ownSettings
+  const pageWidth = box ? box.width : DOC_PAGES[settings.page][0]
   const page = useRef<HTMLDivElement>(null)
-  const scaled = scalable || zoom !== 1 || pages
+  const scaled = scalable || zoom !== 1 || pages || !!box
   const height = usePageHeight(page, scaled)
-  const breaks = usePageBreaks(page, pages, settings, text, scaled)
+  const sizedFlow = !!box?.flow && !box.blockChain
+  const flowW = box?.width
+  const flowH = box?.height
+  const flowSize = useMemo<[number, number] | undefined>(
+    () => (sizedFlow && flowW && flowH ? [flowW, flowH] : undefined),
+    [sizedFlow, flowW, flowH]
+  )
+  const blockBreaks = useBlockBreaks(page, box?.blockChain, text)
+  const breaks = usePageBreaks(
+    page,
+    (pages && !box) || !!flowSize,
+    settings,
+    text,
+    scaled,
+    flowSize
+  )
   // con lo zoom la pagina si impagina a grandezza vera e poi si rimpicciolisce (transform): con
   // `zoom` il testo si impaginerebbe con i caratteri più piccoli, e su alcuni sistemi le righe
   // andrebbero a capo in punti diversi dal PDF
@@ -192,6 +219,7 @@ export default function DocumentPreview({
       ref={page}
       style={{
         ...pageStyle(settings, variables),
+        ...(box ? { width: `${box.width}mm`, padding: 0, minHeight: `${box.height}mm` } : {}),
         ...(scaled ? { transform: `scale(${zoom})` } : {})
       }}
     >
@@ -200,42 +228,15 @@ export default function DocumentPreview({
           {emptyHint ?? t('documents.empty')}
         </p>
       )}
-      {groups(blocks).map(({ box, items }) => {
-        /* chiave per posizione: scrivendo prima di una carta la carta non si ridisegna */
-        const list = items.map(({ block: b, k }) => (
-          <div
-            key={`${k}:${b.kind}`}
-            className={blockClass(b, k === items[0].k)}
-            data-from={b.from}
-            onClick={(e) => {
-              // un clic su un collegamento o una selezione di testo non sposta il cursore
-              if (!window.getSelection()?.isCollapsed) return
-              e.stopPropagation()
-              onPick?.(b.from)
-            }}
-          >
-            <Block
-              block={b}
-              ctx={ctx}
-              templates={templates}
-              settings={settings}
-              edit={edit?.from === b.from ? edit : undefined}
-            />
-          </div>
-        ))
-        return box ? (
-          <div
-            key={`box:${items[0].k}`}
-            className={boxClass(box, items[0].block)}
-            style={boxStyle(box.style, variables)}
-            data-box-from={box.from}
-          >
-            {list}
-          </div>
-        ) : (
-          list
-        )
-      })}
+      <DocumentBlocks
+        blocks={blocks}
+        ctx={ctx}
+        templates={templates}
+        settings={settings}
+        width={box ? box.width : DOC_PAGES[settings.page][0] - 2 * settings.margin}
+        onPick={onPick}
+        edit={edit}
+      />
     </div>
   )
   return (
@@ -245,12 +246,33 @@ export default function DocumentPreview({
         <div
           className="page-sheet"
           style={{
-            width: DOC_PAGES[settings.page][0] * DOC_UNIT * zoom,
+            width: pageWidth * DOC_UNIT * zoom,
             height: height * zoom
           }}
         >
           {sheet}
+          {box && !box.flow && height > 0 && (
+            <div
+              className="page-break-mark box-end-mark"
+              style={{ top: `${((box.height * DOC_UNIT) / height) * 100}%` }}
+            >
+              <span>{t('docLayer.boxEnd')}</span>
+            </div>
+          )}
+          {box?.flow &&
+            (box.blockChain ? blockBreaks : breaks).map((y, i) => (
+              <div key={i} className="page-break-mark box-end-mark" style={{ top: `${y * 100}%` }}>
+                <span>
+                  {box.pages?.[i + 1]
+                    ? t('documents.pageNumber', { n: box.pages[i + 1] })
+                    : box.firstPage
+                      ? t('documents.pageNumber', { n: box.firstPage + i + 1 })
+                      : t('docLayer.flowPage', { n: i + 2 })}
+                </span>
+              </div>
+            ))}
           {pages &&
+            !box &&
             breaks.map((y, i) => (
               <div key={i} className="page-break-mark" style={{ top: `${y * 100}%` }}>
                 <span>{t('documents.pageNumber', { n: i + 2 })}</span>
@@ -264,7 +286,105 @@ export default function DocumentPreview({
   )
 }
 
+/** I blocchi del documento, uno sotto l'altro: la pagina del documento o un livello di testo */
+export function DocumentBlocks({
+  blocks,
+  ctx,
+  templates,
+  settings,
+  width,
+  onPick,
+  edit
+}: {
+  blocks: DocBlock[]
+  ctx: DocumentContext
+  templates: Template[]
+  settings: DocSettings
+  /** Larghezza della riga di testo, in mm */
+  width: number
+  onPick?(from: number): void
+  edit?: PageEdit
+}): React.ReactNode {
+  const variables = useContext(VariablesContext)
+  return groups(blocks).map(({ box, items }) => {
+    /* chiave per posizione: scrivendo prima di una carta la carta non si ridisegna */
+    const list = items.map(({ block: b, k }) => (
+      <div
+        key={`${k}:${b.kind}`}
+        className={blockClass(b, k === items[0].k)}
+        data-from={b.from}
+        onClick={(e) => {
+          // un clic su un collegamento o una selezione di testo non sposta il cursore
+          // dentro una carta (testo con le funzioni avanzate) il clic resta alla carta, che si
+          // seleziona
+          if (!onPick || !window.getSelection()?.isCollapsed) return
+          e.stopPropagation()
+          onPick(b.from)
+        }}
+      >
+        <Block
+          block={b}
+          ctx={ctx}
+          templates={templates}
+          settings={settings}
+          width={width}
+          edit={edit?.from === b.from ? edit : undefined}
+        />
+      </div>
+    ))
+    return box ? (
+      <div
+        key={`box:${items[0].k}`}
+        className={boxClass(box, items[0].block)}
+        style={boxStyle(box.style, variables)}
+        data-box-from={box.from}
+      >
+        {list}
+      </div>
+    ) : (
+      list
+    )
+  })
+}
+
 /** L'altezza della pagina senza zoom, che cresce col testo */
+/**
+ * Testo che continua su pagine di misura diversa: dove comincia ogni pagina dopo la prima, come
+ * frazione dell'altezza della pagina dell'editor. Il primo blocco di ogni pagina lo dice il disegno
+ * del documento (flowStore); qui si cerca lo stesso blocco sulla pagina che si scrive.
+ */
+function useBlockBreaks(
+  page: React.RefObject<HTMLDivElement | null>,
+  chain: string | undefined,
+  text: string
+): number[] {
+  const version = useFlowVersion()
+  const [ys, setYs] = useState<number[]>([])
+  useEffect(() => {
+    const el = page.current
+    if (!el || !chain) return undefined
+    const measure = (): void => {
+      const starts = flowSplits(chain) ?? []
+      const box = el.getBoundingClientRect()
+      if (!box.height) return
+      const own = [...el.querySelectorAll<HTMLElement>('[data-from]')].filter(
+        (b) => b.parentElement?.closest('.doc-page, .doc-layer') === el
+      )
+      const next = starts
+        .slice(1)
+        .map((i) => own[i])
+        .filter((b): b is HTMLElement => !!b)
+        .map((b) => (b.getBoundingClientRect().top - box.top) / box.height)
+      setYs((old) => (old.join() === next.join() ? old : next))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [page, chain, text, version])
+  return ys
+}
+
 function usePageHeight(page: React.RefObject<HTMLDivElement | null>, scaled: boolean): number {
   const [height, setHeight] = useState(0)
   useEffect(() => {
@@ -290,7 +410,8 @@ function usePageBreaks(
   on: boolean,
   settings: DocSettings,
   text: string,
-  scaled: boolean
+  scaled: boolean,
+  size?: [number, number]
 ): number[] {
   const [breaks, setBreaks] = useState<number[]>([])
   useEffect(() => {
@@ -302,7 +423,7 @@ function usePageBreaks(
       window.clearTimeout(timer)
       timer = window.setTimeout(() => {
         if (!el.isConnected) return
-        const next = pageBreaks(el, settings)
+        const next = pageBreaks(el, settings, size)
         setBreaks((old) =>
           old.length === next.length && old.every((y, i) => Math.abs(y - next[i]) < 1e-4)
             ? old
@@ -317,7 +438,7 @@ function usePageBreaks(
       window.clearTimeout(timer)
       observer.disconnect()
     }
-  }, [page, on, settings, text, scaled])
+  }, [page, on, settings, text, scaled, size])
   return breaks
 }
 
@@ -384,18 +505,23 @@ function Block({
   ctx,
   templates,
   settings,
+  width,
   edit
 }: {
   block: DocBlock
   settings: DocSettings
+  /** Larghezza della riga di testo, in mm */
+  width: number
   ctx: DocumentContext
   templates: Template[]
   edit?: PageEdit
 }): React.JSX.Element {
   const { t } = useI18n()
+  const pageIndex = useContext(PageIndexContext)
   /** Il testo con il markup; le immagini scritte in mezzo al testo stanno nella riga */
   const inline = (s: string, item = 0): React.JSX.Element => {
-    const { text, images } = inlineImages(s)
+    // i rimandi {page:…} diventano numeri; sulle carte lo fa già il legame del livello
+    const { text, images } = inlineImages(pageIndex ? resolvePageRefs(s, pageIndex.entries) : s)
     const body = <MarkupInline text={documentText(text, ctx)} unit={DOC_UNIT} />
     if (!images.length) return body
     const figure = (name: string): React.ReactNode | undefined => {
@@ -477,7 +603,7 @@ function Block({
                 templates={templates}
                 project={cardProject(ctx)}
                 unit={DOC_UNIT}
-                maxWidth={(DOC_PAGES[settings.page][0] - 2 * settings.margin) * blockWidth(b)}
+                maxWidth={width * blockWidth(b)}
                 font={settings.size * 0.88 * PT * (b.font ?? 1)}
               />
             )}
@@ -489,7 +615,7 @@ function Block({
     case 'setup': {
       const setup = setupWithText(b, (s) => documentText(s, ctx))
       // width: e font: restringono lo schema e cambiano il corpo delle didascalie
-      const maxWidth = (DOC_PAGES[settings.page][0] - 2 * settings.margin) * blockWidth(b)
+      const maxWidth = width * blockWidth(b)
       const sets = ctx.sets ?? []
       const caption = b.caption && <figcaption>{inline(b.caption)}</figcaption>
       return (
@@ -515,6 +641,37 @@ function Block({
             {!b.captionTop && caption}
           </figure>
         </div>
+      )
+    }
+    case 'space':
+      // alto come un numero di righe del testo (lh) o una misura; nell'editor si vede tratteggiato
+      return (
+        <div
+          className="doc-space"
+          style={{
+            height: 'mm' in b.height ? b.height.mm * DOC_UNIT : `calc(${b.height.lines} * 1lh)`
+          }}
+        />
+      )
+    case 'index': {
+      // le voci arrivano dalle pagine del documento (PageIndexContext); fuori dalle pagine
+      // (nell'editor del testo) c'è solo il segnaposto
+      if (!pageIndex) return <p className="doc-index-empty muted">{t('docIndex.placeholder')}</p>
+      const shown = indexEntries(pageIndex.entries, b.options, pageIndex.page)
+      return (
+        <nav className="doc-index">
+          {shown.map((e, i) => (
+            <p
+              key={i}
+              className={e.level === 0 ? 'doc-index-entry page-title' : 'doc-index-entry'}
+              style={{ paddingLeft: `${(e.depth - 1) * 1.2}em` }}
+            >
+              <span className="doc-index-text">{e.text}</span>
+              <span className="doc-index-dots" />
+              <span className="doc-index-page">{e.page}</span>
+            </p>
+          ))}
+        </nav>
       )
     }
     case 'figure':

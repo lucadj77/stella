@@ -2,10 +2,10 @@ import { useContext, useRef, useState } from 'react'
 import type { DocItem } from '../../../shared/model/docBlocks'
 import { BUILTIN_STYLES } from '../../../shared/model/markup'
 import { useI18n } from '../i18n/context'
-import { StylesContext, VariablesContext } from '../render/assets'
+import { PageIndexContext, StylesContext, VariablesContext } from '../render/assets'
 import { MenuPanel, type MenuEntry } from './Menu'
 import type { EditorApi } from './PageTextEditor'
-import { insertEntries, type InsertKind, type TextKind } from './pageInsert'
+import { insertEntries, PageIndexInsertContext, type InsertKind, type TextKind } from './pageInsert'
 import { ImageIcon } from './icons'
 
 // La barra sopra la pagina del documento: aggiunge blocchi, formatta il testo che si sta
@@ -56,6 +56,8 @@ export default function PageToolbar({
   atomHtml
 }: Props): React.JSX.Element {
   const { t } = useI18n()
+  const pageIndex = useContext(PageIndexInsertContext)
+  const pageRefs = useContext(PageIndexContext)
   const styles = useContext(StylesContext)
   const variables = useContext(VariablesContext)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
@@ -104,6 +106,9 @@ export default function PageToolbar({
     { k: 'h1', label: t('docTools.heading', { n: 1 }) },
     { k: 'h2', label: t('docTools.heading', { n: 2 }) },
     { k: 'h3', label: t('docTools.heading', { n: 3 }) },
+    { k: 'h4', label: t('docTools.heading', { n: 4 }) },
+    { k: 'h5', label: t('docTools.heading', { n: 5 }) },
+    { k: 'h6', label: t('docTools.heading', { n: 6 }) },
     { k: 'bullet', label: t('page.list') },
     { k: 'number', label: t('page.numbered') },
     { k: 'quote', label: t('page.quote') }
@@ -124,7 +129,7 @@ export default function PageToolbar({
         onClick={(e) =>
           open(
             e,
-            insertEntries(t, (k) => onInsert(k))
+            insertEntries(t, (k) => onInsert(k), pageIndex)
           )
         }
       >
@@ -169,6 +174,18 @@ export default function PageToolbar({
                 : [{ label: t('page.noIcons'), disabled: true, onClick: () => undefined }]
             )
           )}
+          {pageRefs &&
+            tool(`${t('docIndex.ref')} ▾`, t('docIndex.refHint'), (e) =>
+              open(
+                e,
+                pageRefs.entries.length
+                  ? pageRefs.entries.map((x) => ({
+                      label: `${'\u2003'.repeat(Math.min(3, x.level - 1))}${x.text} · ${x.page}`,
+                      onClick: () => editor.current?.atom(`{page:${x.text}}`)
+                    }))
+                  : [{ label: t('docIndex.noRefs'), disabled: true, onClick: () => undefined }]
+              )
+            )}
         </>
       )}
       {item && (
@@ -253,5 +270,6 @@ export function InsertMenu({
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
-  return <MenuPanel x={x} y={y} items={insertEntries(t, onInsert)} onClose={onClose} />
+  const pageIndex = useContext(PageIndexInsertContext)
+  return <MenuPanel x={x} y={y} items={insertEntries(t, onInsert, pageIndex)} onClose={onClose} />
 }

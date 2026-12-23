@@ -1,4 +1,5 @@
 import type { LoadedProject } from '../../../shared/project'
+import { isPageSet } from '../../../shared/model/template'
 import type { Side } from '../../../shared/model/template'
 import { walkLayers } from '../../../shared/model/normalize'
 import {
@@ -32,6 +33,7 @@ import {
 } from '../../../shared/export'
 import { cutInstructions, planCut, type CutTexts } from '../../../shared/cutPlan'
 import type { FontCheck } from '../render/fonts'
+import { isCardSource } from '../../../shared/model/document'
 
 // Esportazione delle carte, uguale dalla finestra Esporta e dal menu «Ripeti l'ultima
 // esportazione»: il lavoro per ogni lingua, gli avvisi su immagini e font mancanti e le impronte
@@ -53,7 +55,8 @@ export function savedOptions(kind: ExportKind, saved: ExportProfiles = {}): Kind
 
 /** I set scelti nelle opzioni: nessuno vuol dire tutti; un set rinominato o eliminato si ignora */
 export function selectedSets(project: LoadedProject, sets: string[]): string[] {
-  const names = project.sets.map((s) => s.name)
+  // i documenti avanzati si esportano dalla loro schermata, non con i componenti
+  const names = project.sets.filter((s) => !isPageSet(s, project.templates)).map((s) => s.name)
   const chosen = sets.filter((s) => names.includes(s))
   return chosen.length ? chosen : names
 }
@@ -242,6 +245,7 @@ async function missingImages(
               l.visible &&
               l.missing !== 'hide' &&
               l.src.trim() !== '' &&
+              !isCardSource(l.src) &&
               !layered(l.src) &&
               !resolveAsset(l.src, project.assets).ok
           )

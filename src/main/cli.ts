@@ -2,7 +2,8 @@ import { copiesColumn } from '../shared/model/copies'
 import { fetchGoogleSheet } from './project/googleSheets'
 import { matchTabs } from '../shared/model/googleSheets'
 import { app } from 'electron'
-import { mkdir, readFile, stat, writeFile } from 'fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'fs/promises'
+import { tmpdir } from 'os'
 import { dirname, join, resolve } from 'path'
 import Papa from 'papaparse'
 import { messageFromError, type Message } from '../shared/messages'
@@ -15,13 +16,14 @@ import {
   parseRowsFile,
   type Parsed
 } from './cliParse'
-import { bindRow, rowToCard } from '../shared/model/bind'
+import { bindRow, projectCards, rowToCard } from '../shared/model/bind'
 import { systemOfSet } from '../shared/model/system'
 import { imageVariable } from '../shared/model/variables'
-import { documentLocalization, documentProblems } from '../shared/model/document'
+import { documentLocalization, documentProblems, isCardSource } from '../shared/model/document'
 import { isGenericFont } from '../shared/model/fonts'
 import { HEAVY_PNG_BYTES, megabytes, resolveAsset } from '../shared/model/assets'
-import { innerLayers, type Layer, type Template } from '../shared/model/template'
+import { innerLayers, isPageSet, type Layer, type Template } from '../shared/model/template'
+import type { DocExportFile } from '../shared/api'
 import {
   DEFAULT_IMAGE,
   DEFAULT_PDF,
@@ -41,6 +43,8 @@ import { runExport } from './export/run'
 import { ttsCloudEnv } from './tts/env'
 import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
+import { htmlToPdf } from './export/docPdf'
+import { pageOverflows, pagePngNames, pagesHtml } from '../shared/pagesExport'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
 import { loadProject } from './project/load'
@@ -53,6 +57,8 @@ import {
 import { loadSharedSettings, parseSharedFlag } from './project/sharedSettings'
 import { createProject } from './project/create'
 import { saveData } from './project/save'
+import { pageDocument } from '../shared/model/pageDocument'
+import { freeTemplateName } from '../shared/model/names'
 import { inspectDataFile } from './project/inspect'
 import { checkDataFile } from '../shared/model/dataCheck'
 import { saveTemplate } from './project/templates'
@@ -177,12 +183,20 @@ Commands:
   docs <project> [<name>]              The project documents (docs/*.md: rules, sell sheet,
                                        appendix), all or one, with their problems (cards or
                                        images not found); write them as Markdown files there
-  export-doc <project> [<name>] [--format pdf|html|docx|md] [--out folder] [--lang L]
+  new-doc <project> <name> [--advanced [--size A4|A5|Letter|A4-landscape|WxH]] [--lang en|it]
+                                       Create a document: docs/<name>.md with the sections of a
+                                       rulebook, or with --advanced an advanced document (a set
+                                       of pages, one row per page) with its page template and
+                                       the variants cover, text and picture, picture and back,
+                                       as New advanced document in the app (backup first)
+  export-doc <project> [<name>] [--format pdf|html|docx|md|png] [--out folder] [--lang L]
                                        Export the documents, all or one, as in the app: PDF
                                        (default), standalone HTML, Word (docx), or Markdown with
                                        the cards as PNG files (default folder: export/docs);
                                        --lang draws the cards in that language instead of the
-                                       document's 'language' setting
+                                       document's 'language' setting. An advanced document (a
+                                       set whose template has kind "page", one row per page)
+                                       exports as pdf, html or png (one image per page)
   begin <project> [--note TEXT]        Start working: fails (exit code 3) if the Stella app has
                                        unsaved changes in the project, otherwise the app locks
                                        itself until 'end'
@@ -401,7 +415,8 @@ async function check(p: Parsed): Promise<number> {
     assets: project.assets,
     styles: project.file.styles,
     variables: project.file.variables,
-    hasFont: await fontCheck(project)
+    hasFont: await fontCheck(project),
+    cards: projectCards(project)
   }
   // --lang L: le carte si controllano in quella lingua; le traduzioni mancanti si cercano in L,
   // o senza --lang in tutte le lingue oltre la principale
@@ -431,6 +446,8 @@ async function check(p: Parsed): Promise<number> {
             l.visible &&
             l.missing !== 'hide' &&
             l.src.trim() &&
+            // un componente del progetto (card:Set/3) non è un file: i suoi problemi sono già sopra
+            !isCardSource(l.src) &&
             // un'icona composta richiamata con i parametri (medaglione:valore=3) non è un file
             !imageVariable(
               l.src.trim().replace(/^\{/, '').split(':')[0],
@@ -747,7 +764,12 @@ function selectCards(sets: ExportSet[], spec: string | true | undefined): Export
   return sets.map((s) => ({ ...s, cards: s.cards.filter((c) => wanted.has(c.n)) }))
 }
 
-async function exportJob(project: LoadedProject, job: ExportJob): Promise<number> {
+async function exportJob(
+  project: LoadedProject,
+  job: ExportJob,
+  /** Senza il riepilogo: chi chiama scrive il suo */
+  quiet = false
+): Promise<number> {
   const r = await runExport(job, {
     openWindow: (context) => ExportWindow.open(context),
     toCmyk,
@@ -765,7 +787,7 @@ async function exportJob(project: LoadedProject, job: ExportJob): Promise<number
     isCancelled: () => false,
     ttsCloud: ttsCloudEnv(app.getPath('home'), project.folder)
   })
-  print(`${r.files} files in ${r.folders.join(', ') || '(nothing exported)'}`)
+  if (!quiet) print(`${r.files} files in ${r.folders.join(', ') || '(nothing exported)'}`)
   if (r.cloud)
     print(
       `Steam Cloud: ${r.cloud.uploaded} uploaded, ${r.cloud.reused} already online, ${r.cloud.deleted} old versions deleted`
@@ -888,6 +910,72 @@ async function create(p: Parsed): Promise<number> {
   if (!name || !parent) throw new CliError('usage: stella new <name> <parent folder>')
   const folder = await createProject(name, resolve(parent))
   print(`Created ${folder}`)
+  return 0
+}
+
+/** Misure delle pagine di un documento nuovo, in mm */
+const DOC_SIZES: Record<string, [number, number]> = {
+  a4: [210, 297],
+  a5: [148, 210],
+  letter: [215.9, 279.4],
+  'a4-landscape': [297, 210]
+}
+
+/**
+ * Un documento nuovo: Markdown in docs/<nome>.md, o con --advanced un documento avanzato (set di
+ * pagine) con il template di pagina e le sue varianti, come «Nuovo documento avanzato» nell'app
+ */
+async function newDoc(p: Parsed): Promise<number> {
+  const project = await open(p.positional[0])
+  const name = p.positional[1]?.trim()
+  if (!name) throw new CliError('missing document name')
+  await checkWritable(project.folder)
+  const it = (typeof p.flags.lang === 'string' ? p.flags.lang : 'en').toLowerCase() === 'it'
+  const taken = [
+    ...project.sets.map((x) => x.name),
+    ...(project.documents ?? []).map((d) => d.name)
+  ]
+  if (taken.some((x) => x.toLowerCase() === name.toLowerCase()))
+    throw new CliError(`a document or set named "${name}" already exists`)
+  if (!p.flags.advanced) {
+    const text = it
+      ? `# ${name}\n\n## Scopo del gioco\n\n## Componenti\n\n## Preparazione\n\n## Il turno\n\n## Fine della partita\n`
+      : `# ${name}\n\n## Goal of the game\n\n## Components\n\n## Setup\n\n## The turn\n\n## End of the game\n`
+    await saveDocument(project.folder, name, text)
+    print(`Document: docs/${name}.md`)
+    return 0
+  }
+  checkDataWritable(project)
+  if (project.file.dataFile.toLowerCase().endsWith('.csv'))
+    throw new CliError('an advanced document needs its own sheet: the data file is a CSV')
+  const sizeFlag = typeof p.flags.size === 'string' ? p.flags.size.toLowerCase() : 'a4'
+  const custom = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(sizeFlag)
+  const size = DOC_SIZES[sizeFlag] ?? (custom ? [+custom[1], +custom[2]] : undefined)
+  if (!size || size[0] < 20 || size[1] < 20)
+    throw new CliError('--size: A4, A5, Letter, A4-landscape or WxH in mm (e.g. 200x200)')
+  const names = it
+    ? ['pagina', 'copertina', 'testo e immagine', 'illustrazione', 'retro']
+    : ['page', 'cover', 'text and picture', 'picture', 'back']
+  const templateNames = project.templates.map((t) => t.name)
+  const free: string[] = []
+  for (const n of names) free.push(freeTemplateName(`${name} ${n}`, [...templateNames, ...free]))
+  const [page, cover, side, picture, back] = free
+  const doc = pageDocument({ page, cover, side, picture, back, sheet: name }, size[0], size[1], {
+    title: name,
+    subtitle: it ? 'Regole del gioco' : 'Rules of the game',
+    heading: it ? 'Panoramica' : 'Overview',
+    text: it
+      ? 'Scrivi qui il testo della pagina. Ogni riga del foglio è una pagina: la colonna template sceglie la variante.'
+      : 'Write the text of the page here. Each row of the sheet is a page: the template column chooses its layout.'
+  })
+  const done = await backup(project)
+  for (const t of doc.templates) await saveTemplate(project.folder, t)
+  await saveData(project.folder, {
+    file: { ...project.file, sets: [...project.file.sets, { name, template: page }] },
+    sheets: [doc.sheet]
+  })
+  print(`Advanced document: set "${name}" (one row per page), templates ${free.join(', ')}`)
+  done()
   return 0
 }
 
@@ -1227,12 +1315,26 @@ async function exportDoc(p: Parsed): Promise<number> {
   const project = await open(p.positional[0])
   const name = p.positional[1]
   const list = (project.documents ?? []).filter((d) => !name || d.name === name)
-  if (name && !list.length) throw new CliError(`no document named "${name}"`)
-  if (!list.length) throw new CliError('no documents in docs/')
+  // i documenti avanzati: i set di pagine
+  const pageSets = project.sets.filter(
+    (s) => isPageSet(s, project.templates) && (!name || s.name === name)
+  )
+  if (name && !list.length && !pageSets.length) throw new CliError(`no document named "${name}"`)
+  if (!list.length && !pageSets.length) throw new CliError('no documents in docs/')
   const kind = typeof p.flags.format === 'string' ? p.flags.format : 'pdf'
-  if (kind !== 'pdf' && kind !== 'html' && kind !== 'md' && kind !== 'docx')
-    throw new CliError('--format: pdf, html, docx or md')
+  if (kind !== 'pdf' && kind !== 'html' && kind !== 'md' && kind !== 'docx' && kind !== 'png')
+    throw new CliError('--format: pdf, html, docx, md or png')
+  if (kind === 'png' && list.length && !pageSets.length)
+    throw new CliError('--format png: only for advanced documents (sets of pages)')
   const out = typeof p.flags.out === 'string' ? resolve(p.flags.out) : undefined
+  for (const s of pageSets) {
+    if (kind === 'md' || kind === 'docx') {
+      print(`${s.name}: an advanced document exports as pdf, html or png only`)
+      continue
+    }
+    await exportPageDoc(project, s.name, kind, out, p)
+  }
+  if (kind === 'png') return 0
   // --lang vale al posto della lingua scritta nel documento (anche la principale)
   cliLanguages(project, p)
   const lang = typeof p.flags.lang === 'string' ? p.flags.lang : undefined
@@ -1265,6 +1367,63 @@ async function exportDoc(p: Parsed): Promise<number> {
       print(`Warning, line ${x.line}: ${x.problem}`)
   }
   return 0
+}
+
+/**
+ * Un documento avanzato (un set di pagine): le pagine disegnate come SVG autonomi dalla finestra
+ * di esportazione, poi messe in un PDF o in una pagina HTML; o un PNG per pagina
+ */
+async function exportPageDoc(
+  project: LoadedProject,
+  name: string,
+  kind: 'pdf' | 'html' | 'png',
+  out: string | undefined,
+  p: Parsed
+): Promise<void> {
+  const [language] = cliLanguages(project, p)
+  const sets = buildSets(project, [name], language)
+  const tpl = sets[0]?.cards[0]?.template
+  if (!tpl) {
+    print(`${name}: no pages`)
+    return
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'stella-pages-'))
+  try {
+    const job = (format: 'svg' | 'png', folder: string): ExportJob => ({
+      kind: 'images',
+      project: project.file.name,
+      sets,
+      ...(language ? { language } : {}),
+      options: { ...DEFAULT_IMAGE, folder, format, dpi: 300, sides: 'front', pattern: '%n' }
+    })
+    await exportJob(project, job(kind === 'png' ? 'png' : 'svg', dir), true)
+    const order = (f: string): number => Number(/\d+/.exec(f)?.[0] ?? 0)
+    const files = (await readdir(dir))
+      .filter((f) => f.endsWith(kind === 'png' ? '.png' : '.svg'))
+      .sort((a, b) => order(a) - order(b))
+    let written: DocExportFile[]
+    if (kind === 'png') {
+      const names = pagePngNames(name, files.length)
+      written = await Promise.all(
+        files.map(async (f, i) => ({ path: names[i], data: await readFile(join(dir, f)) }))
+      )
+    } else {
+      const svgs = await Promise.all(files.map((f) => readFile(join(dir, f), 'utf8')))
+      for (const o of pageOverflows(svgs))
+        print(
+          `Warning, page ${o.page}: the text of layer ${o.layers.map((l) => `"${l}"`).join(', ')} does not fit` +
+            (o.missing
+              ? ` (it continues: add ${o.missing} page${o.missing > 1 ? 's' : ''} with an empty cell after the last one)`
+              : '')
+        )
+      const html = pagesHtml(svgs, tpl.width, tpl.height, name)
+      written = [{ path: `${name}.${kind}`, data: kind === 'pdf' ? await htmlToPdf(html) : html }]
+    }
+    const at = await writeDocumentExport(project.folder, written, out)
+    print(`${name}: ${written.length} files in ${at}`)
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined)
+  }
 }
 
 /** Note del progetto (notes/*.md), tutte o una sola */
@@ -1538,6 +1697,7 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   playtests,
   docs,
   'export-doc': exportDoc,
+  'new-doc': newDoc,
   stats,
   'check-data': checkData,
   begin,

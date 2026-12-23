@@ -148,14 +148,14 @@ export function Section({
 }
 
 /** Il tipo di oggetto di Tabletop Simulator, con l'icona del tipo nel pulsante e nel menu */
-export function KindPicker({
+export function KindPicker<K extends ComponentKind>({
   value,
   options,
   onChange
 }: {
-  value: ComponentKind
-  options: [ComponentKind, string][]
-  onChange(k: ComponentKind): void
+  value: K
+  options: [K, string][]
+  onChange(k: K): void
 }): React.JSX.Element {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null)
   const button = useRef<HTMLButtonElement>(null)

@@ -321,6 +321,11 @@ export const en = {
     'The panel on the left with every item of the project (components, templates, styles, variables, documents, notes, tables), as it was before the new layout. Only on wide windows',
   'app.classicSidebar.off': 'Hidden',
   'app.classicSidebar.on': 'Shown',
+  'app.markdownTyping': 'Markdown while writing',
+  'app.markdownTypingHint':
+    'In the document editor, # at the start makes a heading, - a list, > a note; **text** becomes bold, *text* italic, _text_ a part that never wraps',
+  'app.markdownTyping.off': 'Off',
+  'app.markdownTyping.on': 'On',
   'usage.title': 'Stella counts how many people use it',
   'usage.message':
     'Once a day, when it starts, Stella sends an anonymous count with its version, your system (Mac, Windows or Linux) and the interface language. Nothing else: no names, no projects, nothing that identifies you. The count goes to GoatCounter, a statistics service without cookies that does not keep your network address. It tells the author how many people use Stella and which languages to translate it into. You can turn it off now, or later in ⚙.',
@@ -722,8 +727,13 @@ export const en = {
   'assetPicker.open': 'Choose from the images in assets/',
   'cardForm.writeTip':
     'Open the writing panel: the text formatted as on the card, with buttons for icons, variables and fields (⌘↩ / Ctrl+Enter)',
+  'cardForm.flowFrom': 'This page continues the text of page {n}: write it there.',
+  'cardForm.flowGo': 'Go to page {n}',
+  'cardForm.flowMissing': 'The text does not fit: it needs more pages ({n}).',
+  'cardForm.flowAdd': 'Add the pages',
   'cardForm.pickImageTip': 'Choose from the images in assets/ (⌘↩ / Ctrl+Enter)',
   'editor.srcMissing': 'No image with this name in assets/',
+  'editor.pickComponent': 'Show a component of the project (card, token, tile…)',
   'editor.srcAmbiguous': 'Several images match: {files}. Add the folder or the extension.',
   'editor.previewData': 'Data',
   'editor.previewNone': 'none',
@@ -740,6 +750,7 @@ export const en = {
   'editor.zoomOut': 'Zoom out',
   'editor.showBleed': 'Bleed',
   'editor.showSafe': 'Safe area',
+  'editor.showOutlines': 'Outlines',
   'editor.zoomHint': 'Zoom with ⌘/Ctrl + mouse wheel or by pinching the trackpad',
   'editor.zoomFit': 'Fit',
   'tip.openProject': 'Open a folder that contains a Stella project',
@@ -764,6 +775,8 @@ export const en = {
     'Show the Tabletop Simulator snap points; hidden here they are still exported. The eye in the layers panel turns a snap point off',
   'editor.showSnaps': 'Snap',
   'tip.showSafe': 'Show the safe area: keep text and important elements inside it',
+  'tip.showOutlines':
+    'Show the box of every layer, dashed: you see the space of a text even when it is empty. Only in the editor, never on the component',
   'tip.showGrid': 'Show the grid; its spacing is set in the field next to it',
   'tip.zoomFit': 'Fit the component to the window',
   'tip.group': 'Group the selected layers (⌘G)',
@@ -1000,12 +1013,17 @@ export const en = {
   'tool.image': 'Image (I)',
   'tool.short.text': 'Text',
   'tool.short.image': 'Image',
+  'tool.short.component': 'Component',
+  'tool.component': 'Component of the project (card, token, tile…)',
   'tool.short.shapes': 'Shapes',
   'tool.short.grid': 'Grid',
   'tool.short.value': 'Value',
   'tool.snap': 'TTS snap point: where objects snap in Tabletop Simulator, not printed (P)',
   'tool.short.snap': 'Snap',
   'tool.shapes': 'Rectangle, ellipse, polygon, star or line',
+  'assetPicker.component': 'Component…',
+  'assetPicker.componentHint':
+    'Show a component of the project (a card, a token, a board) instead of an image',
   'assetPicker.skip': 'No image for now',
   'assetPicker.selectShown': 'Select all shown',
   'assetPicker.selectShownHint': 'Select every image shown, in the current folder and search',
@@ -1132,6 +1150,19 @@ export const en = {
   'prop.curveHint':
     'Text on an arc as wide as the box: 100 = half circle bending up, −100 bending down, 0 = straight. When curved, the text stays on one line and icons and styles inside the text are ignored.',
   'prop.balance': 'Balance lines',
+  'prop.blocks': 'Advanced text features',
+  'prop.blocksHint':
+    'Paragraphs, headings and lists, and also boxes, tables, images, components, card anatomies and table setups, one below the other, as in a simple document. What does not fit in the box is cut.',
+  'prop.textAround': 'Text goes around',
+  'prop.textAroundNone': 'No',
+  'prop.textAroundBox': 'Its box',
+  'prop.textAroundShape': 'Its shape',
+  'prop.textAroundMargin': 'Space around the text',
+  'prop.textAroundHint':
+    'Only for the text layers below with the advanced text features: their text leaves room for this layer, on the side with more space. Shape follows the non-transparent part of an image, an ellipse, a polygon or a star; other layers use their box. Rotated layers are followed as drawn.',
+  'prop.flow': 'Continue on the next pages',
+  'prop.flowHint':
+    'What does not fit in the box goes on in the same layer of the pages that follow, as long as their cell is empty. Write the whole text on the first page.',
   'imageFit.tile': 'Tile',
   'prop.imageAlign': 'Alignment',
   'prop.grayscale': 'Grayscale',
@@ -1434,6 +1465,13 @@ export const en = {
   'kind.board.thisOnly': 'this board only',
   'kind.board.many': 'boards',
   'kind.board.add': '+ Board',
+  'kind.page': 'Page',
+  'kind.page.hint':
+    'A page of an advanced document, such as a rulebook or a player aid: it stays out of the game components.',
+  'kind.page.one': 'page',
+  'kind.page.thisOnly': 'this page only',
+  'kind.page.many': 'pages',
+  'kind.page.add': '+ Page',
   'kind.die': 'Die face',
   'kind.die.hint': 'Each row of the set is a face: the faces in a row make a die (six for a d6).',
   'kind.die.one': 'face',
@@ -1501,6 +1539,10 @@ export const en = {
   'format.board500': 'Square 50 cm',
   'format.a3': 'A3 landscape',
   'format.a4': 'A4 landscape',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 landscape',
   'format.face16': 'Face 16 mm',
   'format.face19': 'Face 19 mm',
   'format.face25': 'Face 25 mm',
@@ -1665,7 +1707,13 @@ export const en = {
   'bind.cellRuleError': 'Grid {layer}, cell rule {rule}: formula error: {error}',
   'bind.markup': 'Layer {layer}: {problem}',
   'bind.missingParameter': 'Layer {layer}: {{name}} needs parameter {n}, written as {{name}:…}',
+  'bind.pageRefMissing': 'Layer {layer}: no page has the title «{title}»',
   'bind.unknownRef': 'Layer {layer}: {{name}} is not a field or an image in assets',
+  'bind.component': 'Layer {layer}: {problem}',
+  'bind.component.badRef':
+    'the component "{ref}" is not written correctly (card:Set/3 or card:Set/name=Value)',
+  'bind.component.missing': 'the component "{ref}" cannot be drawn',
+  'bind.component.loop': 'the component "{ref}" contains itself, or too many components are nested',
   'bind.missingVariableImage':
     'Layer {layer}: the image of variable {name} ({src}) is not in assets',
   'bind.ambiguousRef':
@@ -2319,6 +2367,25 @@ export const en = {
   'documents.word.lost.images': 'images in formats Stella does not read',
   'documents.word.lost.comments': 'comments',
   'sidebar.newDocument': 'New document',
+  'documents.advanced': 'Advanced document',
+  'documents.newSimple': 'New simple document',
+  'documents.newSimpleHint':
+    'Text that flows from page to page, with titles, cards and tables: rules, FAQ',
+  'documents.newAdvanced': 'New advanced document',
+  'documents.newAdvancedHint':
+    'Pages designed in the template editor, one row per page: sell sheet, player aid, illustrated rules',
+  'documents.advancedIntro':
+    'Each page is drawn with the template editor: a page template, a cover variant and one row of the sheet per page. You can add components, shapes and images as in any template.',
+  'documents.advancedName': 'Document name',
+  'documents.pageTemplate': '{name} page',
+  'documents.coverTemplate': '{name} cover',
+  'documents.sideTemplate': '{name} text and picture',
+  'documents.pictureTemplate': '{name} picture',
+  'documents.backTemplate': '{name} back',
+  'documents.sample.subtitle': 'Rules of the game',
+  'documents.sample.heading': 'Overview',
+  'documents.sample.text':
+    'Write the text of the page here, or in the sheet. Each row of the sheet is a page: the template column chooses its layout.',
   'sidebar.noDocuments':
     'Rules, sell sheet, appendix: text with the components of the game, to export.',
   'documents.newName': 'Rules',
@@ -2378,6 +2445,44 @@ export const en = {
   'documents.placeholder':
     'Write in Markdown: # heading, - list, **bold**, | table |. {icon} draws an icon, [text]{.style} a style. Insert component adds a component of the game.',
   'documents.empty': 'The document is empty.',
+  'docLayer.tooDeep': 'Too many documents one inside the other',
+  'docIndex.placeholder':
+    'Index of the pages: the titles of the pages that follow, with their page number',
+  'docIndex.insert': 'Index of the pages',
+  'docIndex.insertHint':
+    'The titles of the pages that follow, with their page number: it updates by itself',
+  'docIndex.pages': 'Page titles',
+  'docIndex.pagesHint': 'List the title of each page (the title field)',
+  'docIndex.headings': 'Headings in the text',
+  'docIndex.headingsHint': 'Headings written in the text of the pages, up to the level chosen',
+  'docIndex.headingsNone': 'None',
+  'docIndex.headingsUpTo': 'Up to {marks} (level {n})',
+  'docSpace.insert': 'Space',
+  'docSpace.insertHint': 'Empty space between two blocks, as high as some lines or a measure',
+  'docSpace.title': 'Space',
+  'docSpace.unit': 'Height in',
+  'docSpace.unitHint': 'Lines of the text or millimetres',
+  'docSpace.lines': 'Lines',
+  'docSpace.mm': 'Millimetres',
+  'docSpace.height': 'Height',
+  'docSpace.hint':
+    'The space is empty on the page and in the export; here it shows with a dashed outline.',
+  'docIndex.ref': 'Page reference',
+  'docIndex.refHint':
+    'Insert the page number of a page title or heading: it updates when the page moves',
+  'docIndex.noRefs': 'No titles in the pages yet',
+  'docIndex.title': 'Index of the pages',
+  'docIndex.fromNext': 'From the page after the index',
+  'docIndex.from': 'From page',
+  'docIndex.toEnd': 'Up to the last page',
+  'docIndex.to': 'To page',
+  'docIndex.dialogHint':
+    'The indent follows the levels that appear: with only ## and #### there are two steps.',
+  'docLayer.done': 'Done',
+  'docLayer.hint':
+    'The text of the layer, written as a simple document. The page is the box of the layer: what goes past the red line is cut.',
+  'docLayer.boxEnd': 'End of the box: what follows is cut',
+  'docLayer.flowPage': 'Page {n} of the text',
   'documents.hint':
     'Saved as you type in {file}. Click the preview to go to that point of the text.',
   'documents.outline': 'Index',
@@ -2417,6 +2522,12 @@ export const en = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Plain text for other programs, with the components as PNG and the images in a folder beside it',
+  'documents.export.png': 'PNG images',
+  'documents.export.pngHint': 'One image per page at 300 dpi, in a folder named after the document',
+  'documents.export.pdfPagesHint':
+    'To print or send: one page per row of the sheet, at the size of the page template',
+  'documents.exportAdvanced': 'Export document…',
+  'documents.exportAdvancedHint': 'PDF, PNG images or HTML of this document, one page per row',
   'documents.exporting': 'Exporting…',
   'documents.exported': 'Saved in {file}.',
   'documents.openFolder': 'Open folder',
@@ -2499,6 +2610,10 @@ export const en = {
   'documents.anatomy.bigHint':
     'Drag a point to move where its line ends (double-click puts it back). Drag a label up or down to choose its height. Double-click a label to change its text: Enter confirms, Esc cancels.',
   'documents.anatomyLabel': 'Label',
+  'documents.anatomySideLeft': 'Label on the left of the component',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Label on the side nearest to its part',
+  'documents.anatomySideRight': 'Label on the right of the component',
   'documents.saveAnatomy': 'Save',
   'documents.setup': 'Table setup',
   'documents.setupButtonHint':

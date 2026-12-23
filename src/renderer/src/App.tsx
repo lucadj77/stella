@@ -1,4 +1,7 @@
 import { AMOUNT, copiesColumn, guessCopiesColumn } from '../../shared/model/copies'
+import AdvancedDocumentDialog from './components/AdvancedDocumentDialog'
+import { freeTemplateName } from '../../shared/model/names'
+import { pageDocument } from '../../shared/model/pageDocument'
 import { onImagesFolderChange, setImagesFolderState } from './components/imagesFolder'
 import { onSharedFoldersChange, setSharedFoldersState } from './components/sharedFolders'
 import SharedMissingBanner from './components/SharedMissingBanner'
@@ -98,6 +101,7 @@ import VariantsDialog from './components/VariantsDialog'
 import { setFor } from './manage/cards'
 import { systemOfSet } from '../../shared/model/system'
 import type { Side, Template } from '../../shared/model/template'
+import { isPageSet, kindOf } from '../../shared/model/template'
 import { copyName as freeCopyName } from '../../shared/model/overview'
 import { addColumn, isValidSheetName, newSheet } from '../../shared/model/sheet'
 import {
@@ -197,6 +201,8 @@ import {
   AssetsContext,
   LocalizationContext,
   NumberSettingsContext,
+  ProjectCardsContext,
+  AllCardsContext,
   ProjectLanguagesContext,
   ProjectColorsContext,
   SaveStyleContext,
@@ -207,6 +213,7 @@ import {
   publishAssetsUpdate,
   SourcesContext
 } from './render/assets'
+import { usesComponents } from '../../shared/model/bind'
 import { imageSize } from './render/imageSize'
 import { resolveAsset } from '../../shared/model/assets'
 import { useProjectFonts, useRegisterFonts } from './render/fonts'
@@ -286,6 +293,7 @@ import SetView from './set/SetView'
 
 // finestre usate di rado: si caricano la prima volta che si aprono (la versione web parte prima)
 const ExportDialog = lazy(() => import('./export/ExportDialog'))
+const PageDocumentExport = lazy(() => import('./export/PageDocumentExport'))
 
 /** Errori di apertura per cui si propone di ripristinare il file di progetto o un backup */
 const RESCUE_ERRORS = ['load.emptyProjectFile', 'load.unreadableProjectFile']
@@ -554,6 +562,10 @@ function App(): React.JSX.Element {
   const [variableDraft, setVariableDraft] = useState<Variable | null>(null)
   const [variableTab, setVariableTab] = useState<VariableType | 'all'>('all')
   const [creatingSet, setCreatingSet] = useState(false)
+  /** Finestra «Nuovo documento avanzato» aperta */
+  const [creatingPages, setCreatingPages] = useState(false)
+  /** Documento avanzato (nome del set di pagine) nella finestra di esportazione */
+  const [exportingPages, setExportingPages] = useState<string | null>(null)
   /** La finestra Esporta aperta, con il profilo da caricare ('' per le ultime opzioni) */
   const [exporting, setExportingState] = useState<string | null>(null)
   const setExporting = (open: boolean, profile = ''): void =>
@@ -837,6 +849,7 @@ function App(): React.JSX.Element {
    * prima del riordino, accanto all'interfaccia di adesso. Spento di serie; solo in larghezza ampia
    */
   const [classicSidebar, setClassicSidebar] = usePanelCompact('classicSidebar')
+  const [markdownTyping, setMarkdownTyping] = usePanelCompact('markdownTyping')
   const showClassic = !!project && classicSidebar && widthNow === 'wide'
   // ridotto a icone si ricorda a parte per l'editor del template, dove serve spazio per la tela
   const [mainCompact, setMainCompact] = usePanelCompact('sidebar')
@@ -1043,6 +1056,29 @@ function App(): React.JSX.Element {
   const localization = useMemo(
     () => (project ? localizationOf(project.file, project.sets, cardLanguage) : undefined),
     [localizationKey, cardLanguage] // eslint-disable-line react-hooks/exhaustive-deps
+  )
+  // le carte del progetto servono solo a chi mostra un componente in un livello immagine: senza,
+  // a ogni modifica di un set tutte le carte legate si rifarebbero
+  const projectSets = project?.sets
+  const projectTemplates = project?.templates
+  const allCards = useMemo(
+    () =>
+      projectSets && projectTemplates && projectFile
+        ? {
+            sets: projectSets,
+            templates: projectTemplates,
+            project: {
+              name: projectFile.name,
+              author: projectFile.author,
+              version: projectFile.version
+            }
+          }
+        : undefined,
+    [projectSets, projectTemplates, projectFile?.name, projectFile?.author, projectFile?.version] // eslint-disable-line react-hooks/exhaustive-deps
+  )
+  const projectCards = useMemo(
+    () => (allCards && usesComponents(allCards.sets, allCards.templates) ? allCards : undefined),
+    [allCards]
   )
   const numberSettings = useMemo(
     () => ({
@@ -2990,6 +3026,58 @@ function App(): React.JSX.Element {
     setCreatingSet(false)
   }
 
+  /**
+   * Crea un documento avanzato: il template di pagina, la sua variante copertina e il set con
+   * due pagine di esempio. Si apre il set, nell'area Documenti
+   */
+  const createPageDocument = (name: string, width: number, height: number): void => {
+    if (!project || dataLocked()) return
+    setCreatingPages(false)
+    if (project.file.dataFile.toLowerCase().endsWith('.csv')) {
+      setError({ key: 'save.csvOneSheet' })
+      return
+    }
+    const taken = templateNames()
+    const page = freeTemplateName(t('documents.pageTemplate', { name }), taken)
+    const cover = freeTemplateName(t('documents.coverTemplate', { name }), [...taken, page])
+    const side = freeTemplateName(t('documents.sideTemplate', { name }), [...taken, page, cover])
+    const picture = freeTemplateName(t('documents.pictureTemplate', { name }), [
+      ...taken,
+      page,
+      cover,
+      side
+    ])
+    const back = freeTemplateName(t('documents.backTemplate', { name }), [
+      ...taken,
+      page,
+      cover,
+      side,
+      picture
+    ])
+    const doc = pageDocument({ page, cover, side, picture, back, sheet: name }, width, height, {
+      title: name,
+      subtitle: t('documents.sample.subtitle'),
+      heading: t('documents.sample.heading'),
+      text: t('documents.sample.text')
+    })
+    const def = { name, template: page }
+    setHistory((h) => ({
+      past: [...h.past, { sets: project.sets, file: project.file }],
+      future: [],
+      at: 0
+    }))
+    setProject({
+      ...project,
+      file: { ...project.file, sets: [...project.file.sets, def] },
+      sets: [...project.sets, { ...def, data: doc.sheet }],
+      templates: [...project.templates, ...doc.templates]
+    })
+    setDirtySheets((d) => new Set(d).add(name))
+    setDirty((d) => new Set([...d, ...doc.templates.map((x) => x.name)]))
+    setFileDirty(true)
+    setSelected({ kind: 'set', index: project.sets.length })
+  }
+
   /** Nome libero per una copia: "Nome copia", "Nome copia 2", ... */
   const copyName = (base: string, taken: string[]): string => {
     const stem = `${base} ${t('duplicate.suffix')}`
@@ -3673,12 +3761,58 @@ function App(): React.JSX.Element {
     selected.kind === 'template'
       ? project?.templates.find((x) => x.name === selected.name)
       : undefined
+  // un documento avanzato (un set di pagine o il suo template) si vede nell'area Documenti
+  const pagesOpen =
+    !areaHome &&
+    area === 'components' &&
+    (current
+      ? isPageSet(current, project?.templates ?? [])
+      : !!editing && kindOf(editing) === 'page')
+  const shownArea = pagesOpen ? 'documents' : area
+  /** Le voci del menu sul nome di un documento: i documenti semplici e quelli avanzati */
+  const documentSwitch = (open: string | undefined): MenuItem[] =>
+    project
+      ? [
+          ...orderNames(
+            (project.documents ?? []).map((d) => d.name),
+            project.file.order?.documents ?? (project.documents ?? []).map((d) => d.name)
+          ).map((n) => ({
+            label: n,
+            checked: n === open && !pagesOpen,
+            onClick: () => go({ kind: 'document', name: n })
+          })),
+          ...project.sets.flatMap((s, i) =>
+            isPageSet(s, project.templates)
+              ? [
+                  {
+                    label: s.name,
+                    checked: pagesOpen && s.name === open,
+                    onClick: () => go({ kind: 'set', index: i })
+                  }
+                ]
+              : []
+          )
+        ]
+      : []
   // il componente aperto: un set, oppure il set da cui si è passati alla scheda Template. Un
   // template aperto da solo (Gestisci, ricerca, barra laterale) non ha componente
+  /** Il set usa il template aperto: è il suo, o il template ne deriva (una variante) */
+  const usesEditing = (set: LoadedSet | undefined): boolean => {
+    if (!set || !editing || !project) return false
+    for (let t: Template | undefined = editing, n = 0; t && n < 20; n++) {
+      if (t.name === set.template) return true
+      t = t.extends ? project.templates.find((x) => x.name === t!.extends) : undefined
+    }
+    return false
+  }
+  // il set da cui si è passati al template; se non lo usa (aperto dalla casa, o passando a una
+  // variante), il primo set che lo usa
   const componentSet =
     current ??
-    (editing && owner !== null && project?.sets[owner]?.template === editing.name
-      ? project.sets[owner]
+    (editing && project
+      ? owner !== null && usesEditing(project.sets[owner])
+        ? project.sets[owner]
+        : (project.sets.find((s) => usesEditing(s)) ?? null)
       : null)
   const componentTemplate = current
     ? project?.templates.find((x) => x.name === current.template)
@@ -4226,6 +4360,7 @@ function App(): React.JSX.Element {
     newSet: () => setCreatingSet(true),
     newTemplate: () => setCreating(true),
     newDocument: () => void newDocument(),
+    newAdvancedDocument: () => setCreatingPages(true),
     importWord: () => void importWordDocument(),
     newNote: () => void newNote(),
     newTable: () => void newTable(),
@@ -4887,6 +5022,18 @@ function App(): React.JSX.Element {
               <option value="off">{t('app.classicSidebar.off')}</option>
               <option value="on">{t('app.classicSidebar.on')}</option>
             </select>
+            <label className="muted" htmlFor="ui-markdown" title={t('app.markdownTypingHint')}>
+              {t('app.markdownTyping')}
+            </label>
+            <select
+              id="ui-markdown"
+              value={markdownTyping ? 'on' : 'off'}
+              title={t('app.markdownTypingHint')}
+              onChange={(e) => setMarkdownTyping(e.target.value === 'on')}
+            >
+              <option value="off">{t('app.markdownTyping.off')}</option>
+              <option value="on">{t('app.markdownTyping.on')}</option>
+            </select>
             <label className="muted" htmlFor="ui-language">
               {t('app.language')}
             </label>
@@ -4916,7 +5063,7 @@ function App(): React.JSX.Element {
     </Menu>
   )
 
-  return (
+  const app = (
     <AssetsContext.Provider value={project?.assets ?? NO_ASSETS}>
       <SourcesContext.Provider value={project?.sources ?? NO_SOURCES}>
         <StylesContext.Provider value={project?.file.styles ?? NO_STYLES}>
@@ -5071,7 +5218,7 @@ function App(): React.JSX.Element {
                             {project && (
                               <TopBar
                                 project={project}
-                                area={area}
+                                area={shownArea}
                                 onArea={setArea}
                                 width={widthNow}
                                 history={history}
@@ -5216,15 +5363,7 @@ function App(): React.JSX.Element {
                                         .filter((n) => n !== openDocument)}
                                       onStyles={() => setStylesOpen(true)}
                                       switcher={[
-                                        ...orderNames(
-                                          project.documents.map((d) => d.name),
-                                          project.file.order?.documents ??
-                                            project.documents.map((d) => d.name)
-                                        ).map((n) => ({
-                                          label: n,
-                                          checked: n === openDocument,
-                                          onClick: () => go({ kind: 'document', name: n })
-                                        })),
+                                        ...documentSwitch(openDocument),
                                         ...(project.notes?.length
                                           ? [
                                               { heading: t('sidebar.notes') },
@@ -5270,22 +5409,47 @@ function App(): React.JSX.Element {
                                     <div className="component-view">
                                       <ComponentHeader
                                         onStyles={() => setStylesOpen(true)}
-                                        switcher={[
-                                          ...project.sets.map((s, i) => ({
-                                            label: s.name,
-                                            checked: s === componentSet,
-                                            onClick: () => setSelected({ kind: 'set', index: i })
-                                          })),
-                                          'sep' as const,
-                                          {
-                                            label: t('component.all'),
-                                            onClick: () => setArea('components')
-                                          },
-                                          {
-                                            label: `+ ${t('home.newComponent')}`,
-                                            onClick: () => setCreatingSet(true)
-                                          }
-                                        ]}
+                                        onExportDocument={() =>
+                                          componentSet && setExportingPages(componentSet.name)
+                                        }
+                                        switcher={
+                                          pagesOpen
+                                            ? [
+                                                ...documentSwitch(componentSet?.name),
+                                                'sep' as const,
+                                                {
+                                                  label: t('documents.all'),
+                                                  onClick: () => setArea('documents')
+                                                },
+                                                {
+                                                  label: `+ ${t('documents.newAdvanced')}`,
+                                                  onClick: () => setCreatingPages(true)
+                                                }
+                                              ]
+                                            : [
+                                                ...project.sets.flatMap((s, i) =>
+                                                  isPageSet(s, project.templates)
+                                                    ? []
+                                                    : [
+                                                        {
+                                                          label: s.name,
+                                                          checked: s === componentSet,
+                                                          onClick: () =>
+                                                            setSelected({ kind: 'set', index: i })
+                                                        }
+                                                      ]
+                                                ),
+                                                'sep' as const,
+                                                {
+                                                  label: t('component.all'),
+                                                  onClick: () => setArea('components')
+                                                },
+                                                {
+                                                  label: `+ ${t('home.newComponent')}`,
+                                                  onClick: () => setCreatingSet(true)
+                                                }
+                                              ]
+                                        }
                                         set={componentSet}
                                         template={componentTemplate}
                                         sets={project.sets}
@@ -5769,6 +5933,23 @@ function App(): React.JSX.Element {
                                 onClose={() => setImportingSheet(false)}
                               />
                             )}
+                            {exportingPages && project && (
+                              <Suspense fallback={null}>
+                                <PageDocumentExport
+                                  project={project}
+                                  set={exportingPages}
+                                  language={localization?.language}
+                                  onClose={() => setExportingPages(null)}
+                                />
+                              </Suspense>
+                            )}
+                            {creatingPages && project && (
+                              <AdvancedDocumentDialog
+                                taken={setNames()}
+                                onCreate={createPageDocument}
+                                onClose={() => setCreatingPages(false)}
+                              />
+                            )}
                             {creatingSet && project && (
                               <NewComponentDialog
                                 templates={project.templates}
@@ -6085,6 +6266,12 @@ function App(): React.JSX.Element {
         </StylesContext.Provider>
       </SourcesContext.Provider>
     </AssetsContext.Provider>
+  )
+  // le carte del progetto, per i livelli immagine che mostrano un componente
+  return (
+    <ProjectCardsContext.Provider value={projectCards}>
+      <AllCardsContext.Provider value={allCards}>{app}</AllCardsContext.Provider>
+    </ProjectCardsContext.Provider>
   )
 }
 

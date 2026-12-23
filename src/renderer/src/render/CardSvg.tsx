@@ -16,6 +16,8 @@ import { arrangeGroup } from '../../../shared/model/arrange'
 import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model/combine'
 import { smoothStops } from './smoothGradient'
 import { isRemoteImage, resolveAsset } from '../../../shared/model/assets'
+import DocTextLayer from './DocTextLayer'
+import { wrapObstacles, type WrapObstacle } from '../../../shared/model/textWrap'
 import {
   anchorPoint,
   hexagonPoints,
@@ -70,6 +72,7 @@ import type {
   TextLayer
 } from '../../../shared/model/template'
 import { backIsFront, isStandee } from '../../../shared/model/template'
+import { isCardSource } from '../../../shared/model/document'
 
 // Disegna una carta in SVG, in millimetri. È lo stesso disegno che userà l'esportazione PDF.
 
@@ -359,13 +362,27 @@ export function LayerList({ layers, uid }: { layers: Layer[]; uid: string }): Re
   return (
     <>
       {[...layers].reverse().map((l) => (
-        <LayerView key={l.id} layer={l} uid={uid} />
+        <LayerView
+          key={l.id}
+          layer={l}
+          uid={uid}
+          wrap={l.type === 'text' && l.blocks ? wrapObstacles(layers, l) : undefined}
+        />
       ))}
     </>
   )
 }
 
-function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.Element | null {
+function LayerView({
+  layer: l,
+  uid,
+  wrap
+}: {
+  layer: Layer
+  uid: string
+  /** I livelli sopra che il testo con le funzioni avanzate evita */
+  wrap?: WrapObstacle[]
+}): React.JSX.Element | null {
   if (!l.visible || l.type === 'value' || l.type === 'snap') return null
   const id = `${uid}-${l.id}`
   const { x: ax, y: ay } = anchorPoint(l)
@@ -388,7 +405,9 @@ function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.
         {l.type === 'grid' && <GridView layer={l} id={id} uid={uid} />}
         {l.type === 'image' && <ImageView layer={l} id={id} />}
         {l.type === 'text' &&
-          (l.curve ? (
+          (l.blocks ? (
+            <DocTextLayer layer={l} wrap={wrap} />
+          ) : l.curve ? (
             richCurve(l.text) ? (
               <CurvedMarkupView layer={l} id={id} />
             ) : (
@@ -835,6 +854,9 @@ function zoomRect<B extends { x: number; y: number; w: number; h: number }>(
 
 function ImageView({ layer, id }: { layer: ImageLayer; id: string }): React.JSX.Element | null {
   const variables = useContext(VariablesContext)
+  // un componente del progetto (card:Set/3), già legato ai dati della sua riga
+  if (layer.component) return <ComponentView layer={layer} id={id} />
+  if (isCardSource(layer.src)) return <Placeholder layer={layer} label={layer.src.trim()} />
   // un'icona composta: i suoi livelli nel riquadro del livello
   if (imageVariable(layer.src.split(':')[0], variables)?.layers)
     return (
@@ -858,6 +880,49 @@ function ImageView({ layer, id }: { layer: ImageLayer; id: string }): React.JSX.
       <SvgBackdrop box={layer} backdrop={layer.backdrop} />
       {view}
     </g>
+  )
+}
+
+/** Come si adatta la carta al riquadro: preserveAspectRatio dell'SVG che la contiene */
+function componentAspect(l: ImageLayer): string {
+  if (l.fit === 'stretch') return 'none'
+  const a = l.align
+  const x = a.endsWith('left') ? 'xMin' : a.endsWith('right') ? 'xMax' : 'xMid'
+  const y = a.startsWith('top') ? 'YMin' : a.startsWith('bottom') ? 'YMax' : 'YMid'
+  return `${x}${y} ${l.fit === 'cover' || l.fit === 'overflow' ? 'slice' : 'meet'}`
+}
+
+/**
+ * Un componente del progetto dentro il riquadro del livello: la carta rifilata, con la sua forma,
+ * adattata come un'immagine (di base intera, centrata)
+ */
+function ComponentView({ layer: l, id }: { layer: ImageLayer; id: string }): React.JSX.Element {
+  const { template: t, side } = l.component!
+  const standee = isStandee(t)
+  const mirror = standee && side === 'back'
+  const layers = side === 'front' || standee || backIsFront(t) ? t.front : t.back
+  const outline = mirror ? { ...t, shapeFlipH: !t.shapeFlipH } : t
+  return (
+    <svg
+      x={l.x}
+      y={l.y}
+      width={l.w}
+      height={l.h}
+      viewBox={`0 0 ${t.width} ${t.height}`}
+      preserveAspectRatio={componentAspect(l)}
+      overflow={l.fit === 'overflow' ? 'visible' : 'hidden'}
+    >
+      <defs>
+        <clipPath id={`${id}-card`}>
+          <CardOutline template={outline} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id}-card)`}>
+        <g transform={mirror ? `translate(${t.width} 0) scale(-1 1)` : undefined}>
+          <LayerList layers={layers} uid={`${id}c`} />
+        </g>
+      </g>
+    </svg>
   )
 }
 

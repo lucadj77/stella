@@ -1,6 +1,6 @@
 import type { ExportSet } from './export'
 import type { LoadedProject } from './project'
-import { bindCard, fieldSets, rowToCard } from './model/bind'
+import { bindCard, fieldSets, projectCards, rowToCard } from './model/bind'
 import { localizationOf } from './model/language'
 import { numberFormatting } from './model/numberFormat'
 import { cardTemplate } from './model/inherit'
@@ -23,13 +23,16 @@ export function buildSets(
     styles: project.file.styles,
     variables: project.file.variables,
     localization,
-    numbers: numberFormatting(project.file, language)
+    numbers: numberFormatting(project.file, language),
+    cards: projectCards(project)
   }
   return project.sets
     .filter((s) => !names.length || names.includes(s.name))
     .flatMap((s) => {
       const tpl = project.templates.find((x) => x.name === s.template)
       if (!tpl || !s.data) return []
+      // i documenti avanzati si esportano solo se chiesti per nome: non sono componenti del gioco
+      if (tpl.kind === 'page' && !names.includes(s.name)) return []
       const { headers, rows } = s.data
       const info = systemOfSet(project.file, s)
       const cards = rows.map((row, i) => {
@@ -66,6 +69,7 @@ export function buildSets(
           ...(perCopy ? { perCopy } : {})
         }
       })
-      return [{ name: s.name, ...(tpl.kind ? { kind: tpl.kind } : {}), cards }]
+      const kind = tpl.kind && tpl.kind !== 'page' ? tpl.kind : undefined
+      return [{ name: s.name, ...(kind ? { kind } : {}), cards }]
     })
 }

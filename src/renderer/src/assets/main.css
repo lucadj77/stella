@@ -723,6 +723,16 @@ textarea.invalid {
   overflow: visible;
 }
 
+/* Contorni: il riquadro di ogni livello, grigio e tratteggiato, sotto la selezione */
+.layer-box-outline {
+  fill: none;
+  stroke: #9a9a9a;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
 .outside-outline {
   fill: none;
   stroke: #8a8a8a;
@@ -7145,6 +7155,30 @@ body[data-vision] .preview-card-inner > svg {
   min-width: 0;
 }
 
+/* il testo del documento di un livello si scrive sopra tutta la finestra */
+.layer-document {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  background: var(--bg, #ffffff);
+}
+
+.layer-document > .document-view {
+  flex: 1;
+  min-height: 0;
+}
+
+.document-layer-title {
+  margin: 0;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .document-head {
   display: flex;
   align-items: center;
@@ -7327,6 +7361,56 @@ body[data-vision] .preview-card-inner > svg {
   cursor: text;
 }
 
+/* testo del documento dentro un livello: la pagina è il template, senza carta né ombra */
+.doc-page.doc-layer {
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  flex-shrink: 1;
+}
+
+.doc-layer .doc-block {
+  cursor: inherit;
+}
+
+/* indice di un documento avanzato: titolo, puntini e numero della pagina */
+.doc-index {
+  margin: var(--doc-spacing, 6pt) 0;
+}
+
+.doc-index-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  margin: 0 0 0.25em;
+  text-align: left;
+}
+
+.doc-index-entry.page-title {
+  font-weight: 700;
+}
+
+.doc-index-dots {
+  flex: 1;
+  min-width: 1em;
+  border-bottom: 1px dotted currentColor;
+  opacity: 0.5;
+}
+
+.doc-index-empty {
+  margin: 0 0 var(--doc-spacing, 6pt);
+  padding: 0.6em;
+  border: 1px dashed currentColor;
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.doc-layer-empty {
+  margin: 0;
+  opacity: 0.35;
+  font-style: italic;
+}
+
 /* le regole della stampa, che valgono anche per le interruzioni segnate sull'anteprima */
 .doc-figure figure,
 .doc-page tr,
@@ -7392,6 +7476,17 @@ body[data-vision] .preview-card-inner > svg {
   font:
     600 11px/1.4 system-ui,
     sans-serif;
+}
+
+/* la fine del riquadro di un testo del documento in un livello: sotto, il testo si taglia */
+.page-break-mark.box-end-mark {
+  border-top-color: var(--danger, #c0392b);
+}
+
+.page-break-mark.box-end-mark span {
+  top: 2px;
+  bottom: auto;
+  background: var(--danger, #c0392b);
 }
 
 .doc-page h1,
@@ -16537,6 +16632,12 @@ button.home-new:hover {
   line-height: 1;
 }
 
+.home-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .home-empty {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -18261,8 +18362,39 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   stroke-width: 0.5;
   stroke-dasharray: 1.5 1;
 }
+/* l'etichetta e, accanto, il suo lato (sinistra, automatico, destra) */
 .anatomy-label-field {
-  display: contents;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.anatomy-label-field > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.anatomy-label-field > .segmented {
+  flex-shrink: 0;
+}
+
+.anatomy-label-field > .segmented button {
+  padding-inline: 7px;
+}
+
+/* Lato, Larghezza e Trova: i pulsanti del lato restano su una riga e i campi vanno a capo */
+.dialog-row.card-side-row {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.dialog-row.card-side-row > .card-side-field {
+  flex: 0 0 auto;
+}
+
+.card-side-row .segmented button {
+  white-space: nowrap;
 }
 
 /* ----- pannello di destra chiuso e mano a lato ----- */
@@ -18338,4 +18470,71 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   background: var(--warning-bg);
   border-radius: 6px;
   padding: 6px 8px;
+}
+
+/* barre degli strumenti di una pagina che scorre: restano in alto (richiesta di Luca, 23/12/2026).
+   Il margine negativo copre il padding del contenitore, così sopra la barra non passa nulla */
+.content > .set-header {
+  position: sticky;
+  top: -12px;
+  z-index: 5;
+  margin: -12px -16px 12px;
+  padding: 12px 16px 8px;
+  background: var(--bg);
+}
+
+.home > .home-actions {
+  position: sticky;
+  top: -22px;
+  z-index: 5;
+  margin-top: -22px;
+  padding-top: 22px;
+  padding-bottom: 8px;
+  background: var(--bg);
+}
+
+.home-list > .home-list-head {
+  position: sticky;
+  top: -22px;
+  z-index: 4;
+  padding: 4px 0;
+  background: var(--bg);
+}
+
+/* il blocco spazio di un documento: vuoto; dove si scrive (l'anteprima dell'editor) è tratteggiato */
+.doc-space {
+  margin: 0;
+}
+
+.document-preview .doc-space {
+  outline: 1px dashed var(--border);
+  outline-offset: -1px;
+}
+
+/* testo che continua: nota sopra il campo nella pagina che continua o a cui mancano pagine */
+.field-note.flow-note {
+  display: block;
+  margin: 0 0 4px;
+}
+.field-note.flow-note.warn {
+  color: #b35c00;
+}
+.field-note.flow-note button.link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* testo che continua su pagine di misura diversa: le copie nascoste che dicono dove cade ogni
+   blocco, una per larghezza */
+.doc-flow-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
 }

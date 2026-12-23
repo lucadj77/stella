@@ -1,6 +1,43 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import { markupTree, treeMarkup, type Mark } from '../../../shared/model/docInlineEdit'
 import { atomNode, domTree, fill } from './editDom'
+import type { TextKind } from './pageInsert'
+
+/** I segni di inizio blocco del Markdown, seguiti da uno spazio */
+const BLOCK_MARKS: [RegExp, TextKind][] = [
+  [/^# $/, 'h1'],
+  [/^## $/, 'h2'],
+  [/^### $/, 'h3'],
+  [/^#### $/, 'h4'],
+  [/^##### $/, 'h5'],
+  [/^###### $/, 'h6'],
+  [/^[-*+] $/, 'bullet'],
+  [/^1[.)] $/, 'number'],
+  [/^> $/, 'quote']
+]
+
+/**
+ * Le formattazioni in linea del Markdown: si applicano quando dopo il segno di chiusura si scrive uno
+ * spazio o un segno di punteggiatura, così si continua a scrivere fuori. _testo_ è la porzione che
+ * non va a capo
+ */
+const AFTER = '([\\s.,;:!?)])$'
+const MARK_SOURCES = [
+  ['\\*\\*([^*\\s](?:[^*]*[^*\\s])?)\\*\\*', '**'],
+  ['(?<![*\\w])\\*([^*\\s](?:[^*]*[^*\\s])?)\\*', '*'],
+  ['~~([^~\\s](?:[^~]*[^~\\s])?)~~', '~~'],
+  ['\\+\\+([^+\\s](?:[^+]*[^+\\s])?)\\+\\+', '++'],
+  ['(?<![\\w_])_([^_\\s](?:[^_]*[^_\\s])?)_', 'nowrap']
+] as const
+const INLINE_MARKS: [RegExp, Mark | 'nowrap'][] = MARK_SOURCES.map(([re, mark]) => [
+  new RegExp(re + AFTER),
+  mark
+])
+/** Le stesse alla fine del blocco (Invio), senza niente dopo */
+const FINAL_MARKS: [RegExp, Mark | 'nowrap'][] = MARK_SOURCES.map(([re, mark]) => [
+  new RegExp(re + '()$'),
+  mark
+])
 
 // Il campo con cui si scrive un titolo, un paragrafo, una nota o una voce di elenco direttamente
 // sulla pagina del documento: ha l'aspetto del blocco (lo mette l'anteprima, DocumentPreview) e
@@ -55,6 +92,10 @@ interface Props {
   placeholder: string
   onEnd(end: EditEnd): void
   ref?: React.Ref<EditorApi>
+  /** Riconosce il Markdown mentre si scrive (impostazione dell'app, spenta di base) */
+  markdown?: boolean
+  /** Il campo diventa un titolo, un elenco o una nota: chi lo usa cambia il blocco */
+  onKind?(kind: TextKind, empty: boolean): void
 }
 
 /** Il markup del contenuto di un tratto del campo */
@@ -72,7 +113,9 @@ export default function PageTextEditor({
   atomHtml,
   placeholder,
   onEnd,
-  ref
+  ref,
+  markdown = false,
+  onKind
 }: Props): React.JSX.Element {
   const root = useRef<HTMLElement>(null)
   const dirty = useRef(false)
@@ -135,7 +178,7 @@ export default function PageTextEditor({
     return el.contains(r.commonAncestorContainer) ? r : null
   }
 
-  useImperativeHandle(ref, () => ({
+  const makeApi = (): EditorApi => ({
     mark(m) {
       root.current?.focus()
       document.execCommand('styleWithCSS', false, 'false')
@@ -222,7 +265,63 @@ export default function PageTextEditor({
         sel?.addRange(held.current)
       }
     }
-  }))
+  })
+  useImperativeHandle(ref, makeApi)
+
+  /**
+   * Con il riconoscimento del Markdown acceso: # all'inizio diventa un titolo, - un elenco, > una
+   * nota; **testo**, *testo*, ~~testo~~, ++testo++ e _testo_ appena chiusi diventano formattati
+   */
+  const markdownInput = (final = false): void => {
+    const sel = window.getSelection()
+    const el = root.current
+    if (!sel?.isCollapsed || !sel.rangeCount || !el) return
+    const node = sel.anchorNode
+    const at = sel.anchorOffset
+    if (!node || node.nodeType !== Node.TEXT_NODE || !el.contains(node)) return
+    const text = node as Text
+    const before = text.data.slice(0, at).replace(/\u00a0/g, ' ')
+    // il segno di un tipo di blocco, scritto all'inizio del campo e seguito da uno spazio
+    if (!final && onKind && el.textContent?.replace(/\u00a0/g, ' ').startsWith(before)) {
+      const kind = BLOCK_MARKS.find(([re]) => re.test(before))?.[1]
+      if (kind) {
+        text.deleteData(0, at)
+        // un blocco vuoto non c'è nel testo: resta il segnaposto, scelto, da scrivere sopra
+        const empty = !el.textContent
+        if (empty) text.data = placeholder
+        dirty.current = true
+        onKind(kind, empty)
+        return
+      }
+    }
+    for (const [re, mark] of final ? FINAL_MARKS : INLINE_MARKS) {
+      const m = re.exec(before)
+      if (!m) continue
+      const inner = m[1]
+      const trail = m[2] ?? ''
+      // il testo si divide: prima | la parte da formattare | quello che segue (con lo spazio)
+      const mid = text.splitText(at - m[0].length)
+      const rest = mid.splitText(m[0].length)
+      mid.data = inner
+      rest.insertData(0, trail === ' ' ? '\u00a0' : trail)
+      if (mark === 'nowrap') {
+        const r = document.createRange()
+        r.selectNodeContents(mid)
+        sel.removeAllRanges()
+        sel.addRange(r)
+        makeApi().span('nowrap')
+      } else {
+        const tag = { '**': 'b', '*': 'i', '++': 'u', '~~': 's' }[mark]
+        const wrap = document.createElement(tag)
+        mid.replaceWith(wrap)
+        wrap.appendChild(mid)
+      }
+      // si continua a scrivere dopo la parte formattata, fuori dalla formattazione
+      sel.collapse(rest, trail.length)
+      dirty.current = true
+      return
+    }
+  }
 
   const onKeyDown = (e: React.KeyboardEvent): void => {
     const el = root.current
@@ -248,6 +347,7 @@ export default function PageTextEditor({
     }
     if (e.key === 'Enter' && !mod) {
       e.preventDefault()
+      if (markdown) markdownInput(true)
       const r = range()
       if (!r) return
       const before = document.createRange()
@@ -290,7 +390,10 @@ export default function PageTextEditor({
       suppressContentEditableWarning
       spellCheck
       data-placeholder={placeholder}
-      onInput={() => (dirty.current = true)}
+      onInput={() => {
+        dirty.current = true
+        if (markdown) markdownInput()
+      }}
       onKeyDown={onKeyDown}
       onPaste={(e) => {
         // si incolla solo il testo: niente formattazione di altri programmi

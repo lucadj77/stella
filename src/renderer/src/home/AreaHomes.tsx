@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { isImageAsset } from '../../../shared/model/assets'
 import { isVariant } from '../../../shared/model/inherit'
 import { countCards } from '../../../shared/model/overview'
-import type { Template } from '../../../shared/model/template'
+import { isPage, isPageSet, type Template } from '../../../shared/model/template'
 import { orderNames, type OrderKind } from '../../../shared/model/order'
 import { toUnit, type LengthUnit } from '../../../shared/model/units'
 import type { LoadedProject, LoadedSet } from '../../../shared/project'
@@ -56,13 +56,16 @@ function Empty({
   hint,
   action,
   path,
-  onClick
+  onClick,
+  more
 }: {
   title: string
   hint: string
   action: string
   path?: string
   onClick(): void
+  /** Altre scelte accanto alla prima: etichetta, percorso guidato, azione */
+  more?: [label: string, path: string, run: () => void][]
 }): React.JSX.Element {
   return (
     <div className="home-empty">
@@ -70,9 +73,16 @@ function Empty({
         <div className="home-tile-title">{title}</div>
         <div className="home-tile-detail">{hint}</div>
       </div>
-      <button data-path={path} onClick={onClick}>
-        {action}
-      </button>
+      <span className="home-empty-actions">
+        <button data-path={path} onClick={onClick}>
+          {action}
+        </button>
+        {more?.map(([label, p, run]) => (
+          <button key={p} data-path={p} onClick={run}>
+            {label}
+          </button>
+        ))}
+      </span>
     </div>
   )
 }
@@ -157,6 +167,8 @@ export interface HomeActions {
   newSet(): void
   newTemplate(): void
   newDocument(): void
+  /** Nuovo documento avanzato: un set di pagine con il suo template */
+  newAdvancedDocument(): void
   /** Importa un documento di Word (.docx) */
   importWord(): void
   newNote(): void
@@ -244,8 +256,10 @@ function setItems(
   actions: HomeActions,
   t: T
 ): HomeItem[] {
-  return project.sets.map((set, i) => {
+  return project.sets.flatMap((set, i) => {
     const tpl: Template | undefined = project.templates.find((x) => x.name === set.template)
+    // i documenti avanzati stanno in Documenti
+    if (isPage(tpl)) return []
     const words = kindWords(t, tpl)
     const n = set.data ? countCards(set.data, copiesColumn(set)) : 0
     const size = tpl ? `${toUnit(tpl.width, unit)} × ${toUnit(tpl.height, unit)} ${unit} · ` : ''
@@ -263,6 +277,29 @@ function setItems(
       menu: () => actions.setMenu(i),
       kind: homeKind(t, tpl)
     }
+  })
+}
+
+/** I documenti avanzati: i set di pagine, nell'ordine dei set */
+function pageDocItems(project: LoadedProject, actions: HomeActions, t: T): HomeItem[] {
+  return project.sets.flatMap((set, i) => {
+    const tpl = project.templates.find((x) => x.name === set.template)
+    if (!isPage(tpl)) return []
+    const n = set.data?.rows.length ?? 0
+    return [
+      {
+        key: `p:${set.name}`,
+        title: set.name,
+        detail: `${t('documents.advanced')} · ${kindWords(t, tpl).count(n)}`,
+        thumbs: <SetThumbs project={project} set={set} n={2} height={168} />,
+        primary: [t('home.open'), () => actions.openSet(i)] as [string, () => void],
+        secondary:
+          tpl && window.innerWidth >= MEDIUM_FROM
+            ? ([t('home.template'), () => actions.openTemplate(tpl.name)] as [string, () => void])
+            : undefined,
+        menu: () => actions.setMenu(i)
+      }
+    ]
   })
 }
 
@@ -289,7 +326,12 @@ export function ComponentsHome({ project, unit, actions }: Props): React.JSX.Ele
         scope={project.file.name}
         title={t('area.components')}
         items={setItems(project, unit, actions, t)}
-        onMove={actions.moveSet}
+        onMove={(from, to) => {
+          // le posizioni sono quelle dei soli componenti: i documenti avanzati non si vedono qui
+          const shown = project.sets.flatMap((s, i) => (isPageSet(s, project.templates) ? [] : [i]))
+          if (shown[from] !== undefined && shown[to] !== undefined)
+            actions.moveSet(shown[from], shown[to])
+        }}
         onMenu={actions.menu}
         extra={
           <button className="home-mini" title={t('styles.drawerHint')} onClick={actions.styles}>
@@ -379,21 +421,32 @@ function DocumentList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Elem
       id="documents"
       title={t('sidebar.documents')}
       hint={t('home.documentsHint')}
-      items={docs.map((d) => ({
-        key: d.name,
-        title: d.name,
-        thumbs: <DocThumb project={project} text={d.text} height={168} />,
-        primary: [t('home.open'), () => actions.openDocument(d.name)],
-        menu: () => actions.documentMenu(d.name)
-      }))}
-      onMove={move}
+      items={[
+        ...docs.map((d) => ({
+          key: d.name,
+          title: d.name,
+          thumbs: <DocThumb project={project} text={d.text} height={168} />,
+          primary: [t('home.open'), () => actions.openDocument(d.name)] as [string, () => void],
+          menu: () => actions.documentMenu(d.name)
+        })),
+        ...pageDocItems(project, actions, t)
+      ]}
+      // i documenti avanzati seguono l'ordine dei set: si spostano solo i documenti semplici
+      onMove={(from, to) => from < docs.length && to < docs.length && move(from, to)}
       onMenu={actions.menu}
       newTile={
         <>
           <NewTile
-            title={t('sidebar.newDocument')}
+            title={t('documents.newSimple')}
+            hint={t('documents.newSimpleHint')}
             path="new-document"
             onClick={actions.newDocument}
+          />
+          <NewTile
+            title={t('documents.newAdvanced')}
+            hint={t('documents.newAdvancedHint')}
+            path="new-advanced-document"
+            onClick={actions.newAdvancedDocument}
           />
           <NewTile
             title={t('documents.word.import')}
@@ -407,9 +460,16 @@ function DocumentList({ project, actions }: Omit<Props, 'unit'>): React.JSX.Elem
         <Empty
           title={t('home.noDocuments')}
           hint={t('home.noDocumentsHint')}
-          action={`+ ${t('sidebar.newDocument')}`}
+          action={`+ ${t('documents.newSimple')}`}
           path="new-document"
           onClick={actions.newDocument}
+          more={[
+            [
+              `+ ${t('documents.newAdvanced')}`,
+              'new-advanced-document',
+              actions.newAdvancedDocument
+            ]
+          ]}
         />
       }
     />
@@ -524,6 +584,8 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
   const [docs] = ordered(project.documents ?? [], order?.documents, 'documents', actions)
   const [notes] = ordered(project.notes ?? [], order?.notes, 'notes', actions)
   const [tables] = ordered(project.tables ?? [], order?.tables, 'tables', actions)
+  // i documenti avanzati sono set, ma si contano tra i documenti
+  const pageSets = project.sets.filter((s) => isPageSet(s, project.templates)).length
   return (
     <div className="home">
       <div className="home-head">
@@ -531,8 +593,8 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
           <h1>{project.file.name}</h1>
           <div className="home-tile-detail">
             {[
-              count(t('area.components'), project.sets.length),
-              count(t('sidebar.documents'), project.documents?.length ?? 0),
+              count(t('area.components'), project.sets.length - pageSets),
+              count(t('sidebar.documents'), (project.documents?.length ?? 0) + pageSets),
               count(t('sidebar.notes'), project.notes?.length ?? 0),
               count(t('sidebar.tables'), project.tables?.length ?? 0)
             ].join(' · ')}
@@ -559,8 +621,9 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
       />
       <SummaryRow
         title={t('area.components')}
-        items={project.sets.map((s, i) => {
+        items={project.sets.flatMap((s, i) => {
           const tpl = project.templates.find((x) => x.name === s.template)
+          if (isPage(tpl)) return []
           return {
             key: s.name,
             title: s.name,
@@ -583,6 +646,19 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
             thumb: <DocThumb project={project} text={d.text} height={96} />,
             open: () => actions.openDocument(d.name)
           })),
+          ...project.sets.flatMap((s, i) =>
+            isPageSet(s, project.templates)
+              ? [
+                  {
+                    key: `p:${s.name}`,
+                    title: s.name,
+                    detail: t('documents.advanced'),
+                    thumb: <SetThumbs project={project} set={s} n={1} height={96} />,
+                    open: () => actions.openSet(i)
+                  }
+                ]
+              : []
+          ),
           ...notes.map((n) => ({
             key: `n:${n.name}`,
             title: n.name,

@@ -10,8 +10,13 @@ import { DOC_PAGES, type DocSettings } from '../../../shared/model/document'
  * a cui segnarla. Le altezze sono frazioni dell'altezza della pagina dell'anteprima (0 in alto,
  * 1 in fondo), che valgono con qualsiasi zoom.
  */
-export function pageBreaks(page: HTMLElement, settings: DocSettings): number[] {
-  return measure(page, settings).ys
+export function pageBreaks(
+  page: HTMLElement,
+  settings: DocSettings,
+  /** Spazio del testo di una pagina in mm, al posto di foglio e margini: il testo che continua */
+  size?: [number, number]
+): number[] {
+  return measure(page, settings, size).ys
 }
 
 /**
@@ -31,10 +36,15 @@ export function forcePageBreaks(
   }
 }
 
-function measure(page: HTMLElement, settings: DocSettings): { ys: number[]; force: number[] } {
+function measure(
+  page: HTMLElement,
+  settings: DocSettings,
+  size?: [number, number]
+): { ys: number[]; force: number[] } {
   const none = { ys: [], force: [] }
-  const [w, h] = DOC_PAGES[settings.page]
-  const inner = (n: number): string => `${Math.max(10, n - 2 * settings.margin)}mm`
+  const [w, h] = size ?? DOC_PAGES[settings.page]
+  const margin = size ? 0 : settings.margin
+  const inner = (n: number): string => `${Math.max(size ? 1 : 10, n - 2 * margin)}mm`
   const GAP = 200
   const clone = page.cloneNode(true) as HTMLElement
   clone.style.removeProperty('zoom')

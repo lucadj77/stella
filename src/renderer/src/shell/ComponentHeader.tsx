@@ -30,6 +30,8 @@ interface Props {
   switcher?: MenuItem[]
   /** Apre il pannello «Stili e variabili» */
   onStyles?(): void
+  /** Esporta il documento avanzato (un set di pagine): PDF, PNG, HTML */
+  onExportDocument?(): void
 }
 
 /**
@@ -48,7 +50,8 @@ export function ComponentHeader({
   onOpenSet,
   menu,
   switcher,
-  onStyles
+  onStyles,
+  onExportDocument
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const words = kindWords(t, template)
@@ -135,6 +138,11 @@ export function ComponentHeader({
         {onStyles && (
           <button className="styles-open" title={t('styles.drawerHint')} onClick={onStyles}>
             {t('styles.drawer')}
+          </button>
+        )}
+        {onExportDocument && kindOf(template) === 'page' && (
+          <button title={t('documents.exportAdvancedHint')} onClick={onExportDocument}>
+            {t('documents.exportAdvanced')}
           </button>
         )}
         <span className="muted component-detail">

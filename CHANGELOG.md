@@ -4,6 +4,60 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.21.0-beta.1
+
+### English
+
+#### New
+
+- **Text that continues on the next pages** in advanced documents. **Continue on the next pages**, under **Advanced text features** and on in the `text` layer of new page templates, carries what does not fit in the box on to the pages that follow with an empty cell: write the whole text on the first page. The form says which page a text continues from, and when the text does not fit, **Add the pages** adds the missing ones; the text editor marks where each page starts, and the index and `{page:…}` references use the page where each heading really falls. Pages can use variants with a different box: then whole paragraphs move to the next page; a page whose variant has no continuing text, such as a full-page picture, is skipped.
+- **Text around a layer.** **Text goes around** in the properties of an image, shape or other layer makes the text with the advanced text features below it leave room for it, around its box or its shape (the non-transparent part of an image, an ellipse, a polygon or a star, also rotated), with a margin; also on the pages of a text that continues.
+- New advanced documents start with three more ready variants: text and picture, picture, back.
+- `stella new-doc` creates a simple document with the sections of a rulebook, or with `--advanced` an advanced document; `stella export-doc` lists the pages of an advanced document whose text does not fit. The skill explains how to write a good rulebook.
+- **Advanced documents.** In **Documents**, **New advanced document** makes a document whose pages are drawn with the template editor: one row of the sheet per page, a page template in A4, A5, Letter, A4 landscape or any size, and a cover variant, ready to change. Pages can show the real components of the project, with **Component** or **Component…** in the image picker. **Export document…** makes a PDF with one page per row, PNG images or an HTML page; `stella export-doc` does the same. Advanced documents stay out of the component export, Tabletop Simulator and the game table. The current documents are now called simple documents.
+- **Advanced text features.** A text layer can take the blocks of a simple document with the new **Advanced text features** switch: paragraphs, headings and lists, and also boxes, tables, images, components, card anatomies and table setups, one below the other inside its box. The ✎ button opens the document editor for that text, with a red line where the box ends. The text of a new advanced document page uses it, so text and graphics can alternate in the same column.
+- **Index and page references** in advanced documents: **+ Add › Index of the pages** lists the titles of the pages and the headings of their text with the page numbers, and `{page:Title}` in a text becomes the page number of that title. Both update by themselves when pages move.
+- In the document editor headings go up to level 6 (**Text ▾** › Heading 4-6, `####` with Markdown while writing), with the `heading4`… styles. **Done** in the text editor of a layer keeps the block you are writing.
+- **Space** block in documents (**+ Add › Space**): an empty space between two blocks, as high as some lines of the text or a measure in millimetres, set with **Edit…**.
+- The index of the pages takes the levels from the headings actually used (headings made with the bar are `##`) and **Edit…** on the index chooses whether to list the page titles, how deep to go among the headings (from `#` to `######`) and the first and last page. **Page reference ▾** in the text bar inserts a reference from a list of titles, the number shows in the editor too, and references work for headings of any level.
+- ⚙ › **Markdown while writing** (off by default): in the document editor `#`, `-`, `1.` and `>` at the start of a paragraph and `**bold**`, `*italic*`, `_no wrap_` become formatting while you write.
+- The text editor of an advanced text layer always opens with the code hidden.
+- The toolbar above the cards and pages (+ Card, search, Altro, Grid/Table) and the headings of the lists in the area homes stay at the top while you scroll.
+- **Outlines** in the canvas bar of the template editor shows the box of every layer, dashed, so you see the space of an empty text; it never goes on the component.
+- In the anatomy window, **←**, **Auto** and **→** next to each label put it on the left, on the nearest side or on the right of the component. The Side buttons no longer overlap the Width field.
+- **A component inside another component.** An image layer can show a component of the project (a card, a token, a board) instead of a picture: choose it with the new **Component** tool in the editor bar, or with the cards button next to the image name. It is the real component, with the data of its row, so when the card changes, every place that shows it changes too, with no images to export. The reference can come from a column, so each card or board can show a different one, and the component form has the same button. Useful for reference cards, player boards that show cards, and rules pages drawn with a template.
+
+#### Fixes
+
+- In the grid of the pages of an advanced document, one click on the text of a page selects it (before only a click on an empty spot did).
+- Saving no longer fails with "Invalid time value" when a set is added to an .xlsx data file whose creation or modification date, written by another program, could not be read.
+
+### Italiano
+
+#### Novità
+
+- **Testo che continua nelle pagine dopo** nei documenti avanzati. **Continua nelle pagine dopo**, sotto **Funzioni avanzate del testo** e acceso nel livello `text` dei nuovi template di pagina, porta quello che non entra nel riquadro alle pagine che seguono con la cella vuota: il testo intero si scrive nella prima pagina. Il modulo dice da quale pagina continua un testo e, quando il testo non entra, **Aggiungi le pagine** aggiunge quelle che mancano; l'editor del testo segna dove comincia ogni pagina, e l'indice e i rimandi `{page:…}` usano la pagina dove cade davvero ogni titolo. Le pagine possono usare varianti con un riquadro diverso: allora i paragrafi passano interi alla pagina dopo; una pagina la cui variante non ha il testo che continua, come un'illustrazione a tutta pagina, viene saltata.
+- **Testo intorno a un livello.** **Il testo gira intorno**, nelle proprietà di un'immagine, una forma o un altro livello, fa sì che il testo con le funzioni avanzate che sta sotto gli lasci spazio, intorno al riquadro o alla forma (la parte non trasparente di un'immagine, un'ellisse, un poligono o una stella, anche ruotati), con un margine; anche nelle pagine di un testo che continua.
+- I nuovi documenti avanzati nascono con altre tre varianti pronte: testo e immagine, illustrazione, retro.
+- `stella new-doc` crea un documento semplice con le sezioni di un regolamento, o con `--advanced` un documento avanzato; `stella export-doc` segnala le pagine di un documento avanzato il cui testo non entra. La skill spiega come scrivere un buon regolamento.
+- **Documenti avanzati.** In **Documenti**, **Nuovo documento avanzato** crea un documento con le pagine disegnate nell'editor dei template: una riga del foglio per pagina, un template di pagina in A4, A5, Letter, A4 orizzontale o a misura, e una variante copertina, pronti da cambiare. Le pagine possono mostrare i componenti veri del progetto, con **Componente** o con **Componente…** nella scelta delle immagini. **Esporta documento…** fa un PDF con una pagina per riga, immagini PNG o una pagina HTML; `stella export-doc` fa lo stesso. I documenti avanzati restano fuori dall'esportazione dei componenti, da Tabletop Simulator e dal tavolo di gioco. I documenti di prima ora si chiamano documenti semplici.
+- **Funzioni avanzate del testo.** Un livello testo può accogliere i blocchi del documento semplice con il nuovo interruttore **Funzioni avanzate del testo**: paragrafi, titoli ed elenchi, e anche riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo, uno sotto l'altro nel suo riquadro. Il pulsante ✎ apre l'editor dei documenti per quel testo, con una riga rossa dove finisce il riquadro. Il testo delle pagine di un nuovo documento avanzato lo usa, così testo e grafica si alternano nella stessa colonna.
+- **Indice e rimandi** nei documenti avanzati: **+ Aggiungi › Indice delle pagine** elenca i titoli delle pagine e i titoli del loro testo con il numero di pagina, e `{page:Titolo}` in un testo diventa il numero della pagina di quel titolo. Si aggiornano da soli quando le pagine si spostano.
+- Nell'editor dei documenti i titoli arrivano al livello 6 (**Testo ▾** › Titolo 4-6, `####` con il Markdown mentre scrivi), con gli stili `heading4`… **Fine** nell'editor del testo di un livello salva anche il blocco che si sta scrivendo.
+- Blocco **Spazio** nei documenti (**+ Aggiungi › Spazio**): uno spazio vuoto tra due blocchi, alto qualche riga del testo o una misura in millimetri, da **Modifica…**.
+- L'indice delle pagine prende i livelli dai titoli usati davvero (quelli fatti con la barra sono `##`) e **Modifica…** sull'indice sceglie se elencare i titoli delle pagine, fino a quale titolo arrivare (da `#` a `######`) e la prima e l'ultima pagina. **Rimando ▾** nella barra del testo inserisce un rimando scegliendo il titolo da un elenco, il numero si vede anche nell'editor e i rimandi valgono per titoli di ogni livello.
+- ⚙ › **Markdown mentre scrivi** (spento di base): nell'editor dei documenti `#`, `-`, `1.` e `>` all'inizio di un paragrafo e `**grassetto**`, `*corsivo*`, `_non divisibile_` diventano formattazione mentre scrivi.
+- L'editor del testo di un livello con le funzioni avanzate si apre sempre con il codice nascosto.
+- La barra sopra carte e pagine (+ Carta, ricerca, Altro, Griglia/Tabella) e le intestazioni degli elenchi nelle case delle aree restano in alto mentre scorri.
+- **Contorni**, nella barra della tela dell'editor dei template, mostra il riquadro di ogni livello tratteggiato, così si vede lo spazio di un testo vuoto; non finisce mai sul componente.
+- Nella finestra dell'anatomia, **←**, **Auto** e **→** accanto a ogni etichetta la mettono a sinistra, dal lato più vicino o a destra del componente. I pulsanti del Lato non si sovrappongono più al campo Larghezza.
+- **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine: si sceglie con il nuovo strumento **Componente** nella barra dell'editor, o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero, con i dati della sua riga: se la carta cambia, cambia anche ovunque è mostrata, senza esportare immagini. Il riferimento può venire da una colonna, così ogni carta o plancia ne mostra uno diverso, e il modulo del componente ha lo stesso pulsante. Serve per carte riassuntive, plance che mostrano carte e pagine di regolamento disegnate con un template.
+
+#### Correzioni
+
+- Nella griglia delle pagine di un documento avanzato basta un clic sul testo di una pagina per selezionarla (prima solo un clic su uno spazio vuoto).
+- Il salvataggio non si ferma più con «Invalid time value» quando si aggiunge un set a un file dati .xlsx con una data di creazione o modifica, scritta da un altro programma, che non si riusciva a leggere.
+
 ## 1.20.0
 
 ### English

@@ -267,6 +267,9 @@ export async function documentMarkdown(
       case 'rule':
         out.push('---')
         break
+      case 'space':
+        out.push('```space\n' + ('mm' in b.height ? `${b.height.mm}mm` : b.height.lines) + '\n```')
+        break
       case 'code':
         out.push('```\n' + b.text + '\n```')
         break

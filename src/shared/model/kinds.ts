@@ -43,6 +43,12 @@ export const KIND_PRESETS: Record<ComponentKind, KindPreset[]> = {
     { key: 'standee30', width: 30, height: 60 },
     { key: 'standee40', width: 40, height: 80 }
   ],
+  page: [
+    { key: 'pageA4', width: 210, height: 297 },
+    { key: 'pageA5', width: 148, height: 210 },
+    { key: 'pageLetter', width: 215.9, height: 279.4 },
+    { key: 'pageA4Landscape', width: 297, height: 210 }
+  ],
   die: [
     { key: 'face16', width: 16, height: 16 },
     { key: 'face19', width: 19, height: 19 },
@@ -57,5 +63,6 @@ export const KIND_CORNER: Record<ComponentKind, number> = {
   tile: 0,
   board: 0,
   die: 1,
-  standee: 0
+  standee: 0,
+  page: 0
 }

@@ -6,7 +6,7 @@ import { imageVariable, variableFields, type Variables } from './variables'
 import { inlineHeightText, inlineImages, parseInlineHeight, type InlineHeight } from './docInline'
 import { resolveAsset } from './assets'
 import { today } from './system'
-import type { GridLayer, GroupLayer, HAlign, Layer, Side, Template } from './template'
+import type { GridLayer, GroupLayer, HAlign, Layer, Side, Template, TextLayer } from './template'
 import { worldBounds } from './geometry'
 import { gridGeometry } from './grid'
 import { translateLayer } from './edit'
@@ -33,6 +33,7 @@ import {
   type TableStyle
 } from './docTable'
 import { isBoxEnd, isBoxStart, parseBoxStyle, type DocBox } from './docBox'
+import { INDEX_FENCE, parseIndexOptions, type IndexOptions } from './pageIndex'
 import { isLanguageCode, localizationOf, type Localization } from './language'
 
 // Documenti del progetto (docs/<nome>.md): regolamento, sell sheet, appendici. Sono Markdown con
@@ -100,6 +101,8 @@ export type DocBlock = {
       to: number
     }
   | { kind: 'rule' }
+  /** Uno spazio vuoto alto un numero di righe o di millimetri (```space) */
+  | { kind: 'space'; height: SpaceHeight; bad: string[]; to: number }
   | { kind: 'code'; text: string }
   /** Una riga con sole immagini: una o più carte (o immagini) affiancate */
   | { kind: 'figure'; images: DocImage[] }
@@ -107,6 +110,8 @@ export type DocBlock = {
   | ({ kind: 'anatomy'; to: number } & Anatomy)
   /** Schema della preparazione del tavolo (model/setup.ts) */
   | ({ kind: 'setup'; to: number } & Setup)
+  /** Indice delle pagine di un documento avanzato (model/pageIndex.ts) */
+  | { kind: 'index'; options: IndexOptions; bad: string[]; to: number }
 )
 
 /** Un'etichetta dell'anatomia: il livello che indica e il testo */
@@ -416,6 +421,10 @@ export function parseDocument(source: string): DocBlock[] {
           from,
           to
         })
+      else if (fence[2].toLowerCase() === SPACE_FENCE)
+        blocks.push({ kind: 'space', ...parseSpace(body), from, to })
+      else if (fence[2].toLowerCase() === INDEX_FENCE)
+        blocks.push({ kind: 'index', ...parseIndexOptions(body), from, to })
       else if (fence[2].toLowerCase() === ANATOMY_FENCE)
         blocks.push({
           kind: 'anatomy',
@@ -731,6 +740,51 @@ export interface DocSettings {
   showProperties: boolean
   /** Lingua delle carte, degli schemi e del nome del progetto; vuota per la principale */
   language: string
+}
+
+/** Lo spazio e le impostazioni del testo del documento dentro un livello (TextLayer.blocks) */
+export interface DocLayerBox {
+  /** Spazio del testo, senza i margini interni, in mm */
+  width: number
+  height: number
+  settings: DocSettings
+  /** Il testo continua nelle pagine dopo (TextLayer.flow): l'editor segna dove finisce ognuna */
+  flow?: boolean
+  /** Pagina del documento (da 1) dove comincia il testo che continua, se si sa */
+  firstPage?: number
+  /** Pagina del documento (da 1) di ogni pezzo del testo che continua, se si sa */
+  pages?: number[]
+  /**
+   * Il filo (`colonna:riga`), quando le sue pagine hanno spazi diversi e il testo passa a blocchi
+   * interi: l'editor legge dal disegno dove comincia ogni pagina
+   */
+  blockChain?: string
+}
+
+/** Lo spazio del testo di un livello con i blocchi del documento, e come si scrive */
+export function docLayerBox(l: TextLayer): DocLayerBox {
+  const [top, right, bottom, left] = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
+  return {
+    width: Math.max(1, l.w - left - right),
+    height: Math.max(1, l.h - top - bottom),
+    ...(l.flow ? { flow: true } : {}),
+    ...(l.flow && l.flowPiece ? { firstPage: l.flowPiece.start + 1 } : {}),
+    ...(l.flow && l.flowPiece?.rows
+      ? { pages: l.flowPiece.rows.map((r) => l.flowPiece!.start + r + 1) }
+      : {}),
+    ...(l.flow && l.flowPiece?.boxes
+      ? { blockChain: `${l.flowPiece.field}:${l.flowPiece.start}` }
+      : {}),
+    settings: {
+      ...DEFAULT_DOC_SETTINGS,
+      font: l.font,
+      size: l.size,
+      lineHeight: l.lineHeight,
+      paragraphSpacing: l.paragraphSpacing,
+      align: l.align === 'justify' ? 'justify' : 'left',
+      color: l.color
+    }
+  }
 }
 
 export type DocPage = 'A4' | 'A5' | 'Letter'
@@ -1397,7 +1451,8 @@ export function documentProblems(src: string, ctx: DocumentContext): DocumentPro
       out.push({ message: p.message, ...at })
     if (ctx.assets)
       for (const name of new Set(markupRefs(prepared))) {
-        if (!name) continue
+        // un rimando a una pagina ({page:Titolo}): lo risolve la pagina del documento avanzato
+        if (!name || name.startsWith('page:')) continue
         // un'icona composta, anche con gli argomenti ({costo:3}), non ha un file
         if (imageVariable(name.split(':')[0], ctx.variables)?.layers) continue
         const v = imageVariable(name, ctx.variables)
@@ -1476,3 +1531,30 @@ export function imageProblem(src: string, ctx: DocumentContext): Message | null 
   if (r.ok) return null
   return msg(r.reason === 'ambiguous' ? 'doc.ambiguousRef' : 'doc.missingImage', { name: src })
 }
+
+/** Il blocco spazio: ```space con l'altezza in righe (2) o in millimetri (8mm) */
+export const SPACE_FENCE = 'space'
+
+/** L'altezza di uno spazio: righe del testo del documento o millimetri */
+export type SpaceHeight = { lines: number } | { mm: number }
+
+export const DEFAULT_SPACE: SpaceHeight = { lines: 1 }
+
+/** L'altezza scritta nel blocco ```space; le righe non capite vanno in bad */
+export function parseSpace(body: string[]): { height: SpaceHeight; bad: string[] } {
+  let height: SpaceHeight = DEFAULT_SPACE
+  const bad: string[] = []
+  for (const raw of body) {
+    const line = raw.trim().replace(/^height\s*:\s*/i, '')
+    if (!line) continue
+    const m = /^(\d+(?:[.,]\d+)?)\s*(mm|lines?|righe|riga)?$/i.exec(line)
+    const n = m ? Number(m[1].replace(',', '.')) : NaN
+    if (!m || !(n > 0)) bad.push(raw.trim())
+    else height = m[2]?.toLowerCase() === 'mm' ? { mm: n } : { lines: n }
+  }
+  return { height, bad }
+}
+
+/** Il blocco ```space con l'altezza data */
+export const spaceBlock = (h: SpaceHeight): string =>
+  '```' + SPACE_FENCE + '\n' + ('mm' in h ? `${h.mm}mm` : `${h.lines}`) + '\n```'

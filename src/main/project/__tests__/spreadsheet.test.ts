@@ -312,3 +312,25 @@ describe('celle che non cambiano', () => {
     expect((await readSpreadsheet(path))[0].rows[0].slice(1, 3)).toEqual(['60%', '2 000.50 €'])
   })
 })
+
+describe('dates of the file', () => {
+  it('a file with dates exceljs cannot read is saved anyway, adding a sheet', async () => {
+    const { default: JSZip } = await import('jszip')
+    const dir = await mkdtemp(join(tmpdir(), 'gc-'))
+    const path = join(dir, 'dati.xlsx')
+    await workbook(path)
+    const zip = await JSZip.loadAsync(await readFile(path))
+    const core = await zip.file('docProps/core.xml')!.async('string')
+    zip.file(
+      'docProps/core.xml',
+      core
+        .replace(/(<dcterms:modified[^>]*>)[^<]*/, '$1')
+        .replace(/(<dcterms:created[^>]*>)[^<]*/, '$1x')
+    )
+    await writeFile(path, await zip.generateAsync({ type: 'nodebuffer' }))
+    const sheet = { name: 'Nuovo', headers: ['amount', 'title'], rows: [['1', 'a']] }
+    await writeSpreadsheet(path, [sheet])
+    const back = await readSpreadsheet(path)
+    expect(back.map((s) => s.name)).toContain('Nuovo')
+  })
+})

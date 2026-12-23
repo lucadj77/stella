@@ -336,6 +336,11 @@ export const fr: Record<MessageKey, string> = {
     'Le panneau de gauche avec tous les éléments du projet (composants, modèles, styles, variables, documents, notes, tables), comme avant la nouvelle disposition. Seulement avec une fenêtre large',
   'app.classicSidebar.off': 'Masqué',
   'app.classicSidebar.on': 'Visible',
+  'app.markdownTyping': 'Markdown pendant la saisie',
+  'app.markdownTypingHint':
+    "Dans l'éditeur des documents, # au début fait un titre, - une liste, > une note ; **texte** devient gras, *texte* italique, _texte_ une partie insécable",
+  'app.markdownTyping.off': 'Désactivé',
+  'app.markdownTyping.on': 'Activé',
   'usage.title': "Stella compte combien de personnes l'utilisent",
   'usage.message':
     "Une fois par jour, au démarrage, Stella envoie un comptage anonyme avec sa version, votre système (Mac, Windows ou Linux) et la langue de l'interface. Rien d'autre : pas de noms, pas de projets, rien qui vous identifie. Le comptage va à GoatCounter, un service de statistiques sans cookies qui ne conserve pas votre adresse réseau. Il indique à l'auteur combien de personnes utilisent Stella et dans quelles langues la traduire. Vous pouvez le désactiver maintenant, ou plus tard dans ⚙.",
@@ -746,8 +751,13 @@ export const fr: Record<MessageKey, string> = {
   'assetPicker.open': 'Choisir parmi les images de assets/',
   'cardForm.writeTip':
     "Ouvre le panneau d'écriture : le texte mis en forme comme sur la carte, avec des boutons pour les icônes, les variables et les champs (⌘↩ / Ctrl+Entrée)",
+  'cardForm.flowFrom': 'Cette page continue le texte de la page {n} : il s’écrit là-bas.',
+  'cardForm.flowGo': 'Aller à la page {n}',
+  'cardForm.flowMissing': 'Le texte ne tient pas : il faut d’autres pages ({n}).',
+  'cardForm.flowAdd': 'Ajouter les pages',
   'cardForm.pickImageTip': 'Choisir parmi les images de assets/ (⌘↩ / Ctrl+Entrée)',
   'editor.srcMissing': 'Aucune image de ce nom dans assets/',
+  'editor.pickComponent': 'Afficher un composant du projet (carte, jeton, tuile…)',
   'editor.srcAmbiguous':
     "Plusieurs images correspondent : {files}. Ajoutez le dossier ou l'extension.",
   'editor.previewData': 'Données',
@@ -765,6 +775,7 @@ export const fr: Record<MessageKey, string> = {
   'editor.zoomOut': 'Zoom arrière',
   'editor.showBleed': 'Fond perdu',
   'editor.showSafe': 'Zone de sécurité',
+  'editor.showOutlines': 'Contours',
   'editor.zoomHint': 'Zoomez avec ⌘/Ctrl + molette ou en pinçant le trackpad',
   'editor.zoomFit': 'Ajuster',
   'tip.openProject': 'Ouvrir un dossier qui contient un projet Stella',
@@ -792,6 +803,8 @@ export const fr: Record<MessageKey, string> = {
   'editor.showSnaps': 'Accroche',
   'tip.showSafe':
     "Afficher la zone de sécurité : gardez le texte et les éléments importants à l'intérieur",
+  'tip.showOutlines':
+    "Affiche le cadre de chaque calque, en pointillés : on voit la place d'un texte même vide. Seulement dans l'éditeur, jamais sur le composant",
   'tip.showGrid': 'Afficher la grille ; son espacement se règle dans le champ à côté',
   'tip.zoomFit': 'Ajuster le composant à la fenêtre',
   'tip.group': 'Grouper les calques sélectionnés (⌘G)',
@@ -1032,6 +1045,8 @@ export const fr: Record<MessageKey, string> = {
   'tool.image': 'Image (I)',
   'tool.short.text': 'Texte',
   'tool.short.image': 'Image',
+  'tool.short.component': 'Composant',
+  'tool.component': 'Composant du projet (carte, jeton, tuile…)',
   'tool.short.shapes': 'Formes',
   'tool.short.grid': 'Grille',
   'tool.short.value': 'Valeur',
@@ -1039,6 +1054,9 @@ export const fr: Record<MessageKey, string> = {
     "Point d'aimantation TTS : où les objets s'aimantent dans Tabletop Simulator, non imprimé (P)",
   'tool.short.snap': 'Aimant',
   'tool.shapes': 'Rectangle, ellipse, polygone, étoile ou ligne',
+  'assetPicker.component': 'Composant…',
+  'assetPicker.componentHint':
+    "Afficher un composant du projet (une carte, un jeton, un plateau) à la place d'une image",
   'assetPicker.skip': "Pas d'image pour l'instant",
   'assetPicker.selectShown': 'Sélectionner tout ce qui est affiché',
   'assetPicker.selectShownHint':
@@ -1169,6 +1187,19 @@ export const fr: Record<MessageKey, string> = {
   'prop.curveHint':
     "Texte sur un arc aussi large que la boîte : 100 = demi-cercle vers le haut, −100 vers le bas, 0 = droit. Quand il est courbé, le texte reste sur une seule ligne et les icônes et styles à l'intérieur du texte sont ignorés.",
   'prop.balance': 'Équilibrer les lignes',
+  'prop.blocks': 'Fonctions avancées du texte',
+  'prop.blocksHint':
+    'Paragraphes, titres et listes, mais aussi encadrés, tableaux, images, composants, anatomies et mises en place, les uns sous les autres, comme dans un document simple. Ce qui ne tient pas dans le cadre est coupé.',
+  'prop.textAround': 'Le texte contourne',
+  'prop.textAroundNone': 'Non',
+  'prop.textAroundBox': 'Son cadre',
+  'prop.textAroundShape': 'Sa forme',
+  'prop.textAroundMargin': 'Espace autour du texte',
+  'prop.textAroundHint':
+    "Seulement pour les calques de texte en dessous avec les fonctions avancées du texte : leur texte laisse la place à ce calque, du côté le plus large. La forme suit la partie non transparente d'une image, une ellipse, un polygone ou une étoile ; les autres calques utilisent leur cadre. Les calques pivotés sont suivis tels qu'ils sont dessinés.",
+  'prop.flow': 'Continuer sur les pages suivantes',
+  'prop.flowHint':
+    'Ce qui ne tient pas dans le cadre se poursuit dans le même calque des pages suivantes, tant que leur cellule est vide. Le texte entier s’écrit sur la première page.',
   'imageFit.tile': 'Mosaïque',
   'prop.imageAlign': 'Alignement',
   'prop.grayscale': 'Niveaux de gris',
@@ -1476,6 +1507,13 @@ export const fr: Record<MessageKey, string> = {
   'kind.board.thisOnly': 'seulement ce plateau',
   'kind.board.many': 'plateaux',
   'kind.board.add': '+ Plateau',
+  'kind.page': 'Page',
+  'kind.page.hint':
+    "Une page d'un document avancé, comme une règle ou une aide de jeu : elle reste hors des composants du jeu.",
+  'kind.page.one': 'page',
+  'kind.page.thisOnly': 'seulement cette page',
+  'kind.page.many': 'pages',
+  'kind.page.add': '+ Page',
   'kind.die': 'Face de dé',
   'kind.die.hint':
     "Chaque ligne du set est une face : les faces d'une ligne forment un dé (six pour un d6).",
@@ -1544,6 +1582,10 @@ export const fr: Record<MessageKey, string> = {
   'format.board500': 'Carré 50 cm',
   'format.a3': 'A3 paysage',
   'format.a4': 'A4 paysage',
+  'format.pageA4': 'A4',
+  'format.pageA5': 'A5',
+  'format.pageLetter': 'Letter',
+  'format.pageA4Landscape': 'A4 paysage',
   'format.face16': 'Face 16 mm',
   'format.face19': 'Face 19 mm',
   'format.face25': 'Face 25 mm',
@@ -1718,7 +1760,14 @@ export const fr: Record<MessageKey, string> = {
   'bind.cellRuleError': 'Grille {layer}, règle de cellule {rule} : erreur de formule : {error}',
   'bind.markup': 'Calque {layer} : {problem}',
   'bind.missingParameter': 'Calque {layer} : {{name}} a besoin du paramètre {n}, écrit {{name}:…}',
+  'bind.pageRefMissing': 'Calque {layer} : aucune page n’a le titre « {title} »',
   'bind.unknownRef': "Calque {layer} : {{name}} n'est ni un champ ni une image dans assets",
+  'bind.component': 'Calque {layer} : {problem}',
+  'bind.component.badRef':
+    'le composant « {ref} » est mal écrit (card:Set/3 ou card:Set/nom=Valeur)',
+  'bind.component.missing': 'le composant « {ref} » ne peut pas être dessiné',
+  'bind.component.loop':
+    'le composant « {ref} » se contient lui-même, ou trop de composants sont imbriqués',
   'bind.missingVariableImage':
     "Calque {layer} : l'image de la variable {name} ({src}) n'est pas dans assets",
   'bind.ambiguousRef':
@@ -2392,6 +2441,25 @@ export const fr: Record<MessageKey, string> = {
   'documents.word.lost.images': 'images dans des formats que Stella ne lit pas',
   'documents.word.lost.comments': 'commentaires',
   'sidebar.newDocument': 'Nouveau document',
+  'documents.advanced': 'Document avancé',
+  'documents.newSimple': 'Nouveau document simple',
+  'documents.newSimpleHint':
+    "Un texte qui passe d'une page à l'autre, avec titres, cartes et tableaux : règles, FAQ",
+  'documents.newAdvanced': 'Nouveau document avancé',
+  'documents.newAdvancedHint':
+    "Des pages dessinées dans l'éditeur de modèles, une ligne par page : fiche de présentation, aide de jeu, règles illustrées",
+  'documents.advancedIntro':
+    "Chaque page se dessine avec l'éditeur de modèles : un modèle de page, une variante couverture et une ligne de la feuille par page. Vous pouvez ajouter composants, formes et images comme dans tout modèle.",
+  'documents.advancedName': 'Nom du document',
+  'documents.pageTemplate': '{name} page',
+  'documents.coverTemplate': '{name} couverture',
+  'documents.sideTemplate': '{name} texte et image',
+  'documents.pictureTemplate': '{name} illustration',
+  'documents.backTemplate': '{name} dos',
+  'documents.sample.subtitle': 'Règles du jeu',
+  'documents.sample.heading': 'Aperçu',
+  'documents.sample.text':
+    'Écrivez ici le texte de la page, ou dans la feuille. Chaque ligne de la feuille est une page : la colonne template choisit sa mise en page.',
   'sidebar.noDocuments':
     'Règles, fiche de vente, annexe : du texte avec les composants du jeu, à exporter.',
   'documents.newName': 'Règles',
@@ -2452,6 +2520,42 @@ export const fr: Record<MessageKey, string> = {
   'documents.placeholder':
     'Écrivez en Markdown : # titre, - liste, **gras**, | tableau |. {icon} dessine une icône, [texte]{.style} un style. Insérer un composant ajoute un composant du jeu.',
   'documents.empty': 'Le document est vide.',
+  'docLayer.tooDeep': 'Trop de documents imbriqués',
+  'docIndex.placeholder': 'Index des pages : les titres des pages suivantes, avec leur numéro',
+  'docIndex.insert': 'Index des pages',
+  'docIndex.insertHint':
+    'Les titres des pages suivantes, avec leur numéro : il se met à jour tout seul',
+  'docIndex.pages': 'Titres des pages',
+  'docIndex.pagesHint': 'Liste le titre de chaque page (le champ title)',
+  'docIndex.headings': 'Titres dans le texte',
+  'docIndex.headingsHint': "Les titres écrits dans le texte des pages, jusqu'au niveau choisi",
+  'docIndex.headingsNone': 'Aucun',
+  'docIndex.headingsUpTo': "Jusqu'à {marks} (niveau {n})",
+  'docSpace.insert': 'Espace',
+  'docSpace.insertHint': "Espace vide entre deux blocs, haut de quelques lignes ou d'une mesure",
+  'docSpace.title': 'Espace',
+  'docSpace.unit': 'Hauteur en',
+  'docSpace.unitHint': 'Lignes du texte ou millimètres',
+  'docSpace.lines': 'Lignes',
+  'docSpace.mm': 'Millimètres',
+  'docSpace.height': 'Hauteur',
+  'docSpace.hint': "L'espace est vide sur la page et à l'export ; ici il apparaît en pointillés.",
+  'docIndex.ref': 'Renvoi',
+  'docIndex.refHint':
+    "Insère le numéro de la page d'un titre : il se met à jour quand la page bouge",
+  'docIndex.noRefs': 'Pas encore de titres dans les pages',
+  'docIndex.title': 'Sommaire des pages',
+  'docIndex.fromNext': 'À partir de la page après le sommaire',
+  'docIndex.from': 'De la page',
+  'docIndex.toEnd': "Jusqu'à la dernière page",
+  'docIndex.to': 'À la page',
+  'docIndex.dialogHint':
+    'Le retrait suit les niveaux présents : avec seulement ## et #### il y a deux paliers.',
+  'docLayer.done': 'Terminé',
+  'docLayer.hint':
+    'Le texte du calque, écrit comme un document simple. La page est le cadre du calque : ce qui dépasse la ligne rouge est coupé.',
+  'docLayer.boxEnd': 'Fin du cadre : la suite est coupée',
+  'docLayer.flowPage': 'Page {n} du texte',
   'documents.hint':
     'Enregistré au fil de la saisie dans {file}. Cliquez sur l’aperçu pour aller à cet endroit du texte.',
   'documents.outline': 'Sommaire',
@@ -2495,6 +2599,12 @@ export const fr: Record<MessageKey, string> = {
   'documents.export.md': 'Markdown',
   'documents.export.mdHint':
     'Du texte brut pour d’autres programmes, avec les composants en PNG et les images dans un dossier à côté',
+  'documents.export.png': 'Images PNG',
+  'documents.export.pngHint': 'Une image par page à 300 dpi, dans un dossier au nom du document',
+  'documents.export.pdfPagesHint':
+    'À imprimer ou envoyer : une page par ligne de la feuille, au format du modèle de page',
+  'documents.exportAdvanced': 'Exporter le document…',
+  'documents.exportAdvancedHint': 'PDF, images PNG ou HTML de ce document, une page par ligne',
   'documents.exporting': 'Exportation…',
   'documents.exported': 'Enregistré dans {file}.',
   'documents.openFolder': 'Ouvrir le dossier',
@@ -2578,6 +2688,10 @@ export const fr: Record<MessageKey, string> = {
   'documents.anatomy.bigHint':
     'Faites glisser un point pour déplacer l’extrémité de son trait (un double-clic le remet en place). Faites glisser une étiquette vers le haut ou le bas pour choisir sa hauteur. Double-cliquez sur une étiquette pour changer son texte : Enter confirme, Esc annule.',
   'documents.anatomyLabel': 'Étiquette',
+  'documents.anatomySideLeft': 'Étiquette à gauche du composant',
+  'documents.anatomySideAuto': 'Auto',
+  'documents.anatomySideAutoHint': 'Étiquette du côté le plus proche de sa partie',
+  'documents.anatomySideRight': 'Étiquette à droite du composant',
   'documents.saveAnatomy': 'Enregistrer',
   'documents.setup': 'Installation de la table',
   'documents.setupButtonHint':

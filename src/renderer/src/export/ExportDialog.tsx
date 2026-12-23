@@ -3,7 +3,7 @@ import TableUpdateSummary from './TableUpdateSummary'
 import NumInput from '../components/NumInput'
 import type { LoadedProject } from '../../../shared/project'
 import { NET_TAB_MAX, netGrid, netTabDepth, ttsLowestDpi } from '../../../shared/exportPlan'
-import { kindOf } from '../../../shared/model/template'
+import { isPageSet, kindOf } from '../../../shared/model/template'
 import { walkLayers } from '../../../shared/model/normalize'
 import {
   DEFAULT_IMAGE,
@@ -192,7 +192,7 @@ function ExportDialogFull({
         : kind === 'cut'
           ? { kind, options: cut }
           : { kind, options: tts }
-  const setNames = project.sets.map((s) => s.name)
+  const setNames = project.sets.filter((s) => !isPageSet(s, project.templates)).map((s) => s.name)
   const selected = selectedSets(project, options.sets)
   const patch = (p: Partial<ImageOptions & PdfOptions & TtsOptions & CutOptions>): void => {
     if (kind === 'images') setImg((o) => ({ ...o, ...p }))
@@ -227,7 +227,9 @@ function ExportDialogFull({
   /** Il tipo di componente del template del set, proposto come oggetto di Tabletop Simulator */
   const componentKind = (name: string): TtsObjectType => {
     const set = project.sets.find((s) => s.name === name)
-    return kindOf(project.templates.find((x) => x.name === set?.template))
+    const kind = kindOf(project.templates.find((x) => x.name === set?.template))
+    // una pagina non va su Tabletop Simulator: se ci arriva, come una plancia
+    return kind === 'page' ? 'board' : kind
   }
   /** Almeno un set scelto esce come mazzo di carte: servono le opzioni dei fogli */
   const hasCards = selected.some(

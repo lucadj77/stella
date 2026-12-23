@@ -1,7 +1,10 @@
 // Modello dei template: vedi docs/specifica.md, sezioni 1-5 e 8.1.
 // Unità: millimetri per posizioni e dimensioni, punti per il testo, gradi per la rotazione.
 
+import type { WrapObstacle } from './textWrap'
 import type { DieType } from './dice'
+import type { LoadedSet } from '../project'
+import type { ProjectMeta } from './system'
 
 export type Side = 'front' | 'back'
 
@@ -173,6 +176,13 @@ export interface LayerBase {
    * assente o null: nessuno
    */
   snap?: LayerSnap | null
+  /**
+   * Il testo con le funzioni avanzate che sta sotto gira intorno al livello: al suo riquadro o
+   * alla sua forma (la parte piena di un'immagine, un'ellisse). Assente: il testo ci passa sotto
+   */
+  textAround?: 'box' | 'shape'
+  /** Spazio fra il testo e il livello, in mm (di base 2) */
+  textAroundMargin?: number
 }
 
 /** Snap point di un livello, esportato in Tabletop Simulator */
@@ -234,6 +244,50 @@ export interface TextLayer extends LayerBase {
    * lingua che manca o un testo vuoto usano `text`. Vedi model/language.ts
    */
   texts?: Record<string, string>
+  /**
+   * Testo del documento: il riquadro accetta i blocchi del documento semplice (titoli, elenchi,
+   * riquadri, tabelle, immagini, carte, anatomie, schemi), uno sotto l'altro. Corpo, font, colore,
+   * allineamento, interlinea, spazio fra i paragrafi e margini valgono come per gli altri testi;
+   * curva, adattamento, contorno e trasformazioni no. Quello che non sta nel riquadro si taglia.
+   */
+  blocks?: boolean
+  /**
+   * Con le funzioni avanzate, in un documento avanzato: quello che non entra nel riquadro continua
+   * nello stesso livello delle pagine dopo, finché la loro cella è vuota (model/textFlow.ts)
+   */
+  flow?: boolean
+  /**
+   * Il pezzo del testo che tocca a questa pagina (0 = la pagina con il testo), se è l'ultima del
+   * filo, la riga (da 0) che lo apre e la sua colonna: c'è solo nelle carte legate ai dati, non si salva nel template
+   */
+  flowPiece?: {
+    column: number
+    last: boolean
+    start: number
+    field: string
+    /** Riga (dopo `start`) di ogni pagina che prende un pezzo del filo */
+    rows?: number[]
+    /** Spazio del testo di ogni pagina del filo, in mm, se cambia da una pagina all'altra */
+    boxes?: { w: number; h: number; wrap?: WrapObstacle[] }[]
+  }
+  /**
+   * Set e template per le carte del testo del documento: c'è solo nelle carte legate ai dati, che
+   * li portano con sé fino alla finestra di esportazione; non si salva nel template
+   */
+  docCards?: { sets: LoadedSet[]; templates: Template[]; project?: string | ProjectMeta }
+  /**
+   * Le voci dell'indice del documento avanzato e il numero della pagina, per i blocchi ```index:
+   * c'è solo nelle carte legate ai dati, non si salva nel template
+   */
+  pageIndex?: {
+    entries: { level: number; text: string; page: number; chain?: string }[]
+    page: number
+    /**
+     * I testi che continuano con dei titoli nell'indice: il disegno dell'indice li impagina di
+     * nascosto per sapere su quale pagina cade ogni titolo (render/flowStore.ts)
+     */
+    flows?: { chain: string; layer: TextLayer }[]
+  }
 }
 
 /** Parte dell'immagine da usare, in frazioni (0-1) del file: vedi crop.ts */
@@ -286,6 +340,11 @@ export interface ImageLayer extends LayerBase {
    * legate ai dati, non si salva nel template
    */
   backdrop?: { shape?: string; src?: string; color: string | null; pad: number }
+  /**
+   * Il componente del progetto richiamato con una sorgente card:Set/3, legato ai dati della sua
+   * riga: c'è solo nelle carte legate ai dati, non si salva nel template
+   */
+  component?: { template: Template; side: Side }
 }
 
 export type ShapeKind = 'rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'path'
@@ -507,8 +566,18 @@ export const isShapeRotation = (v: unknown): v is ShapeRotation =>
  * Tipo di componente disegnato dal template: cambia le parole dell'interfaccia (una faccia di dado,
  * un segnalino) e l'oggetto proposto in Tabletop Simulator. Assente vale carta.
  */
-export type ComponentKind = 'card' | 'token' | 'tile' | 'board' | 'die' | 'standee'
-export const COMPONENT_KINDS: ComponentKind[] = ['card', 'token', 'tile', 'board', 'die', 'standee']
+export type ComponentKind = 'card' | 'token' | 'tile' | 'board' | 'die' | 'standee' | 'page'
+export const COMPONENT_KINDS: ComponentKind[] = [
+  'card',
+  'token',
+  'tile',
+  'board',
+  'die',
+  'standee',
+  'page'
+]
+/** I tipi dei componenti del gioco: tutti tranne la pagina, che fa parte dei documenti */
+export const GAME_KINDS: ComponentKind[] = COMPONENT_KINDS.filter((k) => k !== 'page')
 export const isComponentKind = (v: unknown): v is ComponentKind =>
   typeof v === 'string' && (COMPONENT_KINDS as string[]).includes(v)
 /** Il tipo di un template, carta se non è indicato */
@@ -520,9 +589,20 @@ export const kindOf = (t: Pick<Template, 'kind'> | null | undefined): ComponentK
  */
 export const isStandee = (t: Pick<Template, 'kind'> | null | undefined): boolean =>
   kindOf(t) === 'standee'
-/** Faccia di dado: ha solo il fronte, il retro non si disegna e non si stampa */
+/** Faccia di dado o pagina: ha solo il fronte, il retro non si disegna e non si stampa */
 export const hasNoBack = (t: Pick<Template, 'kind'> | null | undefined): boolean =>
-  kindOf(t) === 'die'
+  kindOf(t) === 'die' || kindOf(t) === 'page'
+/**
+ * Pagina di un documento avanzato: un set di pagine è un documento, non un componente del gioco,
+ * e resta fuori da esportazione dei componenti, Tabletop Simulator, tavolo e statistiche
+ */
+export const isPage = (t: Pick<Template, 'kind'> | null | undefined): boolean =>
+  kindOf(t) === 'page'
+/** Il set è un documento avanzato: il suo template è una pagina */
+export const isPageSet = (
+  set: { template: string },
+  templates: readonly Pick<Template, 'kind' | 'name'>[]
+): boolean => isPage(templates.find((t) => t.name === set.template))
 /** Il retro si disegna con i livelli del fronte: retro uguale al fronte, non per pedine e dadi */
 export const backIsFront = (
   t: Pick<Template, 'kind' | 'backFromFront'> | null | undefined
