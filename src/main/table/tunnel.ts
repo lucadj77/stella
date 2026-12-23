@@ -365,8 +365,8 @@ export async function openPublicTunnel(
   }
 }
 
-/** L'indirizzo che dà localhost.run ai tunnel gratuiti */
-export const SSH_TUNNEL_URL = /https:\/\/[a-z0-9-]+\.lhr\.life/i
+/** L'indirizzo che dà localhost.run ai tunnel gratuiti (es. a7d56e622f432e.app.lhr.life) */
+export const SSH_TUNNEL_URL = /\b((?:[a-z0-9-]+\.)+lhr\.life)\b/i
 
 /** Dove sta ssh (c'è già su macOS, Windows 10 e successivi, Linux) */
 async function findSsh(): Promise<string | null> {
@@ -459,8 +459,8 @@ export async function openSshTunnel(
       const text = chunk.toString('utf8')
       said = (said + text).slice(-2000)
       const m = SSH_TUNNEL_URL.exec(text)
-      if (!m || m[0] === url) return
-      url = m[0]
+      if (!m || `https://${m[1].toLowerCase()}` === url) return
+      url = `https://${m[1].toLowerCase()}`
       if (done) onUrl?.(url)
       else finish(null)
     }

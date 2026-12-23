@@ -181,11 +181,10 @@ describe('riserva localhost.run', () => {
   })
 
   it('riconosce l’indirizzo di localhost.run', () => {
-    expect(
-      SSH_TUNNEL_URL.exec(
-        'abc123.lhr.life tunneled with tls termination, https://abc123.lhr.life'
-      )?.[0]
-    ).toBe('https://abc123.lhr.life')
-    expect(SSH_TUNNEL_URL.exec('see https://localhost.run/docs/')).toBeNull()
+    const line =
+      'a7d56e622f432e.app.lhr.life tunneled with tls termination, https://a7d56e622f432e.app.lhr.life'
+    expect(SSH_TUNNEL_URL.exec(line)?.[1]).toBe('a7d56e622f432e.app.lhr.life')
+    expect(SSH_TUNNEL_URL.exec('abc123.lhr.life is being slowed')?.[1]).toBe('abc123.lhr.life')
+    expect(SSH_TUNNEL_URL.exec('see https://admin.localhost.run/')).toBeNull()
   })
 })
