@@ -7567,6 +7567,12 @@ body[data-vision] .preview-card-inner > svg {
   clear: both;
 }
 
+/* prima di un blocco a lato dopo <!-- clear -->: anche il testo che segue riparte sotto */
+.doc-page .doc-clear {
+  clear: both;
+  height: 0;
+}
+
 /* riquadro colorato attorno a più blocchi (docBox.ts); sfondo, bordo e spazio dal documento */
 .doc-page .doc-box {
   margin: 0 0 var(--doc-spacing);
