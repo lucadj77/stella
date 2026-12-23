@@ -5635,14 +5635,15 @@ select.from-template {
   margin: 2px 0 10px;
 }
 
-.guide-reader-text p,
-.guide-reader-text .guide-reader-sections,
-.guide-reader-text .guide-reader-steps button {
+/* .guide-reader davanti: vince sulle misure fisse dei risultati della ricerca (.guide-hit-…) */
+.guide-reader .guide-reader-text p,
+.guide-reader .guide-reader-text .guide-reader-sections,
+.guide-reader .guide-reader-text .guide-reader-steps button {
   font-size: 1em;
 }
 
-.guide-reader-text .guide-hit-chapter,
-.guide-reader-text .guide-hit-figure figcaption {
+.guide-reader .guide-reader-text .guide-hit-chapter,
+.guide-reader .guide-reader-text .guide-hit-figure figcaption {
   font-size: 0.85em;
 }
 
