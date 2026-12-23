@@ -19,12 +19,14 @@ export type InsertKind =
   | 'anatomy'
   | 'setup'
   | 'index'
+  | 'space'
 
 /** Si scrive il testo di una pagina di un documento avanzato: c'è anche l'indice delle pagine */
 export const PageIndexInsertContext = createContext(false)
 
 /** Il tipo di un blocco di testo */
-export type TextKind = 'paragraph' | 'h1' | 'h2' | 'h3' | 'bullet' | 'number' | 'quote'
+export type TextKind =
+  'paragraph' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'bullet' | 'number' | 'quote'
 
 /** Le voci del menu Aggiungi */
 export function insertEntries(
@@ -46,6 +48,7 @@ export function insertEntries(
     item('numbered', t('page.numbered'), t('page.numberedHint')),
     item('quote', t('page.quote'), t('page.quoteHint')),
     item('rule', t('page.rule'), t('page.ruleHint')),
+    item('space', t('docSpace.insert'), t('docSpace.insertHint')),
     { heading: t('page.groupGame') },
     item('component', t('documents.insertCard'), t('documents.insertCardHint')),
     item('image', t('docTools.image'), t('docTools.imageHint')),

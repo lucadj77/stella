@@ -574,6 +574,16 @@ function Block({
         </div>
       )
     }
+    case 'space':
+      // alto come un numero di righe del testo (lh) o una misura; nell'editor si vede tratteggiato
+      return (
+        <div
+          className="doc-space"
+          style={{
+            height: 'mm' in b.height ? b.height.mm * DOC_UNIT : `calc(${b.height.lines} * 1lh)`
+          }}
+        />
+      )
     case 'index': {
       // le voci arrivano dalle pagine del documento (PageIndexContext); fuori dalle pagine
       // (nell'editor del testo) c'è solo il segnaposto
@@ -582,7 +592,11 @@ function Block({
       return (
         <nav className="doc-index">
           {shown.map((e, i) => (
-            <p key={i} className={`doc-index-entry level-${e.level}`}>
+            <p
+              key={i}
+              className={e.level === 0 ? 'doc-index-entry page-title' : 'doc-index-entry'}
+              style={{ paddingLeft: `${(e.depth - 1) * 1.2}em` }}
+            >
               <span className="doc-index-text">{e.text}</span>
               <span className="doc-index-dots" />
               <span className="doc-index-page">{e.page}</span>

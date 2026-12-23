@@ -106,6 +106,9 @@ export default function PageToolbar({
     { k: 'h1', label: t('docTools.heading', { n: 1 }) },
     { k: 'h2', label: t('docTools.heading', { n: 2 }) },
     { k: 'h3', label: t('docTools.heading', { n: 3 }) },
+    { k: 'h4', label: t('docTools.heading', { n: 4 }) },
+    { k: 'h5', label: t('docTools.heading', { n: 5 }) },
+    { k: 'h6', label: t('docTools.heading', { n: 6 }) },
     { k: 'bullet', label: t('page.list') },
     { k: 'number', label: t('page.numbered') },
     { k: 'quote', label: t('page.quote') }

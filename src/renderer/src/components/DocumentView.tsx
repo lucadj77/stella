@@ -21,6 +21,8 @@ import {
 import { projectLanguages } from '../../../shared/model/language'
 import type { Template } from '../../../shared/model/template'
 import {
+  spaceBlock,
+  type SpaceHeight,
   DOC_PAGES,
   DOCUMENTS_DIR,
   documentBoxes,
@@ -97,6 +99,7 @@ import { MarkupInline } from '../render/MarkupText'
 import type { PageEdit } from '../render/DocumentPreview'
 import Menu, { type MenuEntry } from './Menu'
 import IndexDialog from './IndexDialog'
+import SpaceDialog from './SpaceDialog'
 import { indexBlock, resolvePageRefs, type IndexOptions } from '../../../shared/model/pageIndex'
 import { runEdit } from './editRun'
 import FindBar from './FindBar'
@@ -261,6 +264,11 @@ export default function DocumentView({
     setExporting(true)
   }
   /** La tabella aperta nello strumento: nuova, o quella del testo tra from e to */
+  const [spaceEdit, setSpaceEdit] = useState<{
+    height: SpaceHeight
+    from: number
+    to: number
+  } | null>(null)
   const [indexEdit, setIndexEdit] = useState<{
     options: IndexOptions
     from: number
@@ -807,7 +815,7 @@ export default function DocumentView({
   const textKind = (it: DocItem | null | undefined): TextKind | null => {
     const b = it?.block
     if (!b) return null
-    if (b.kind === 'heading') return b.level === 1 ? 'h1' : b.level === 2 ? 'h2' : 'h3'
+    if (b.kind === 'heading') return `h${b.level}` as TextKind
     if (b.kind === 'paragraph') return 'paragraph'
     if (b.kind === 'quote') return 'quote'
     if (b.kind === 'list') return b.items[0]?.ordered ? 'number' : 'bullet'
@@ -842,7 +850,9 @@ export default function DocumentView({
     const it = target ?? pageTarget(src)
     if (src !== text) commit(src, it?.from ?? 0)
     if (!it) return
-    if (it.block?.kind === 'index')
+    if (it.block?.kind === 'space')
+      setSpaceEdit({ height: it.block.height, from: it.from, to: it.to })
+    else if (it.block?.kind === 'index')
       setIndexEdit({ options: it.block.options, from: it.from, to: it.to })
     else if (it.kind === 'box' && it.box)
       setBoxEdit({ box: it.box, from: it.box.from, to: it.box.from })
@@ -897,13 +907,15 @@ export default function DocumentView({
       numbered: `1. ${t('page.newItem')}`,
       quote: `> ${t('page.newNote')}`,
       rule: '---',
-      index: '```index\n```'
+      index: '```index\n```',
+      space: '```space\n1\n```'
     }
     const md = text0[kind]
     if (md !== undefined) {
       const e = insertAt(src, at, md)
       commit(e.text, e.from)
-      if (kind === 'rule' || kind === 'index') setSelected({ from: e.from, box: false })
+      if (kind === 'rule' || kind === 'index' || kind === 'space')
+        setSelected({ from: e.from, box: false })
       else {
         setSelected(null)
         setEditing({ from: e.from, part: 0, caret: 'all', fresh: true })
@@ -971,7 +983,7 @@ export default function DocumentView({
             if (!part) return null
             return (
               <PageTextEditor
-                key={`${editing.from}:${editing.part}`}
+                key={`${editing.from}:${editing.part}:${tag}`}
                 ref={pageEditor}
                 tag={tag}
                 style={style}
@@ -1223,7 +1235,17 @@ export default function DocumentView({
             </button>
           )}
           {layer ? (
-            <button className="primary" onClick={layer.onClose}>
+            <button
+              className="primary"
+              // il campo aperto non perde il fuoco: il clic lo chiude e lo salva qui sotto
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                // il blocco che si sta scrivendo si salva prima di chiudere
+                const src = settle()
+                if (src !== text) onChange(src)
+                layer.onClose()
+              }}
+            >
               {t('docLayer.done')}
             </button>
           ) : (
@@ -1479,6 +1501,17 @@ export default function DocumentView({
               setImageEdit(null)
               if (imageEdit.from === undefined && inline) insertInline(md)
               else putBlock(md, imageEdit.from, imageEdit.to)
+            }}
+          />
+        )}
+        {spaceEdit && (
+          <SpaceDialog
+            initial={spaceEdit.height}
+            onClose={() => setSpaceEdit(null)}
+            onSave={(height) => {
+              const { from, to } = spaceEdit
+              setSpaceEdit(null)
+              rewrite(text.slice(0, from) + spaceBlock(height) + text.slice(to), from)
             }}
           />
         )}

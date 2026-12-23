@@ -101,6 +101,8 @@ export type DocBlock = {
       to: number
     }
   | { kind: 'rule' }
+  /** Uno spazio vuoto alto un numero di righe o di millimetri (```space) */
+  | { kind: 'space'; height: SpaceHeight; bad: string[]; to: number }
   | { kind: 'code'; text: string }
   /** Una riga con sole immagini: una o più carte (o immagini) affiancate */
   | { kind: 'figure'; images: DocImage[] }
@@ -419,6 +421,8 @@ export function parseDocument(source: string): DocBlock[] {
           from,
           to
         })
+      else if (fence[2].toLowerCase() === SPACE_FENCE)
+        blocks.push({ kind: 'space', ...parseSpace(body), from, to })
       else if (fence[2].toLowerCase() === INDEX_FENCE)
         blocks.push({ kind: 'index', ...parseIndexOptions(body), from, to })
       else if (fence[2].toLowerCase() === ANATOMY_FENCE)
@@ -1508,3 +1512,30 @@ export function imageProblem(src: string, ctx: DocumentContext): Message | null 
   if (r.ok) return null
   return msg(r.reason === 'ambiguous' ? 'doc.ambiguousRef' : 'doc.missingImage', { name: src })
 }
+
+/** Il blocco spazio: ```space con l'altezza in righe (2) o in millimetri (8mm) */
+export const SPACE_FENCE = 'space'
+
+/** L'altezza di uno spazio: righe del testo del documento o millimetri */
+export type SpaceHeight = { lines: number } | { mm: number }
+
+export const DEFAULT_SPACE: SpaceHeight = { lines: 1 }
+
+/** L'altezza scritta nel blocco ```space; le righe non capite vanno in bad */
+export function parseSpace(body: string[]): { height: SpaceHeight; bad: string[] } {
+  let height: SpaceHeight = DEFAULT_SPACE
+  const bad: string[] = []
+  for (const raw of body) {
+    const line = raw.trim().replace(/^height\s*:\s*/i, '')
+    if (!line) continue
+    const m = /^(\d+(?:[.,]\d+)?)\s*(mm|lines?|righe|riga)?$/i.exec(line)
+    const n = m ? Number(m[1].replace(',', '.')) : NaN
+    if (!m || !(n > 0)) bad.push(raw.trim())
+    else height = m[2]?.toLowerCase() === 'mm' ? { mm: n } : { lines: n }
+  }
+  return { height, bad }
+}
+
+/** Il blocco ```space con l'altezza data */
+export const spaceBlock = (h: SpaceHeight): string =>
+  '```' + SPACE_FENCE + '\n' + ('mm' in h ? `${h.mm}mm` : `${h.lines}`) + '\n```'

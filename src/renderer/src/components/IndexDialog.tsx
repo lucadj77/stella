@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { DEFAULT_INDEX_LEVELS, type IndexOptions } from '../../../shared/model/pageIndex'
+import { DEFAULT_INDEX, type IndexOptions } from '../../../shared/model/pageIndex'
 import { Dialog } from '../editor/dialogs'
 import { CheckField, NumberField } from '../editor/fields'
 import { useI18n } from '../i18n/context'
-import Segmented from './Segmented'
 
 /** Le opzioni dell'indice delle pagine: quanti livelli e quali pagine */
 export default function IndexDialog({
@@ -16,22 +15,27 @@ export default function IndexDialog({
   onClose(): void
 }): React.JSX.Element {
   const { t } = useI18n()
-  const [o, setO] = useState<IndexOptions>(initial ?? { levels: DEFAULT_INDEX_LEVELS })
+  const [o, setO] = useState<IndexOptions>(initial ?? DEFAULT_INDEX)
   const change = (c: Partial<IndexOptions>): void => setO((s) => ({ ...s, ...c }))
   return (
     <Dialog title={t('docIndex.title')} onClose={onClose}>
       <div className="dialog-form">
-        <label title={t('docIndex.levelsHint')}>
-          {t('docIndex.levels')}
-          <Segmented<'1' | '2' | '3'>
-            value={String(o.levels) as '1' | '2' | '3'}
-            options={[
-              ['1', t('docIndex.levels1')],
-              ['2', t('docIndex.levels2')],
-              ['3', t('docIndex.levels3')]
-            ]}
-            onChange={(levels) => change({ levels: Number(levels) })}
-          />
+        <CheckField
+          label={t('docIndex.pages')}
+          hint={t('docIndex.pagesHint')}
+          value={o.pages}
+          onChange={(pages) => change({ pages })}
+        />
+        <label title={t('docIndex.headingsHint')}>
+          {t('docIndex.headings')}
+          <select value={o.headings} onChange={(e) => change({ headings: Number(e.target.value) })}>
+            <option value={0}>{t('docIndex.headingsNone')}</option>
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n} value={n}>
+                {t('docIndex.headingsUpTo', { marks: '#'.repeat(n), n })}
+              </option>
+            ))}
+          </select>
         </label>
         <CheckField
           label={t('docIndex.fromNext')}

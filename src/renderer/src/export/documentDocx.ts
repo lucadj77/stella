@@ -331,6 +331,16 @@ export async function documentDocx(
           para(await inline(b.text, {}, b.from), `<w:pStyle w:val="Quote"/>${paraJc(b.align)}`)
         )
         break
+      case 'space': {
+        // un paragrafo vuoto alto quanto lo spazio: una riga vale 12 pt
+        const twips = Math.round(
+          'mm' in b.height ? (b.height.mm * 1440) / 25.4 : b.height.lines * 240
+        )
+        body.push(
+          para('', `<w:spacing w:before="0" w:after="0" w:line="${twips}" w:lineRule="exact"/>`)
+        )
+        break
+      }
       case 'rule':
         body.push(
           para(

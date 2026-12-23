@@ -1451,19 +1451,28 @@ Pages stay out of the component export, Tabletop Simulator and the game table. *
 - **PNG images**: one per page, at 300 dpi, in the `export/docs/<name>/` folder;
 - **HTML**: a web page with the pages one below the other, with images and fonts inside the file.
 
-**Index and references.** In the text of a page, **+ Add › Index of the pages** puts the index: it lists the title of every page that follows (the `title` field) and, indented, the headings written in its text, each with its page number and a dotted leader. The largest heading used in the document makes the second level of the index, the next one the third. The index shows in the text editor too and updates by itself when you add, remove or move pages and headings. To change it, pick it and press **Edit…**: **Levels** says how deep it goes (**Pages**, **Pages and headings**, **Also subheadings**, the last one by default), and clearing **From the page after the index** or **Up to the last page** lets you pick the first and last pages listed. In the code it is a block with the same settings:
+**Index and references.** In the text of a page, **+ Add › Index of the pages** puts the index: it lists the title of every page that follows (the `title` field) and, indented, the headings written in its text, each with its page number and a dotted leader. The index shows in the text editor too and updates by itself when you add, remove or move pages and headings. To change it, pick it and press **Edit…**: **Page titles** adds or removes them, **Headings in the text** says how deep to go, from **Up to #** to **Up to ######** (`###` by default) or **None**, and clearing **From the page after the index** or **Up to the last page** lets you pick the first and last pages listed. The indent follows the levels that appear: with only `##` and `####` there are two steps. In the code it is a block with the same settings:
 
 ````
 ```index
 from: 3
 to: 12
-levels: 2
+pages: no
+headings: 2
 ```
 ````
 
 For a reference, while writing press **Page reference ▾** in the bar and pick the title from the list: the text shows the number of its page, which changes if the page moves. It works for page titles and for headings of any level in the text. In the code it is `{page:Title}`, for example `see page {page:The turn}`; case and extra spaces do not matter, and a title that does not exist becomes `?` and is listed among the problems.
 
-**Markdown while writing.** If you know Markdown, turn it on in ⚙ › **Markdown while writing** › **On** (it is off by default) and use it while writing on the page, without opening the code: `# `, `## ` and `### ` at the start of a paragraph make it a heading, `- ` a bulleted list, `1. ` a numbered list and `> ` a note; `**text**` becomes bold, `*text*` italic, `~~text~~` struck through, `++text++` underlined and `_text_` a part that never wraps. The formatting applies when, after the closing sign, you type a space or a punctuation mark, or start a new line. It works in every document, simple and advanced.
+**Space.** An empty line between two paragraphs does not stay in the text: to separate two blocks use **+ Add › Space**. In the editor the space shows with a dashed outline, on the page and in the export it is empty. Pick it and press **Edit…** for its height, in **Lines** of the text (1 by default) or in **Millimetres**. It works in every document, simple and advanced. In the code:
+
+````
+```space
+8mm
+```
+````
+
+**Markdown while writing.** If you know Markdown, turn it on in ⚙ › **Markdown while writing** › **On** (it is off by default) and use it while writing on the page, without opening the code: `# ` to `###### ` at the start of a paragraph make it a heading of that level, `- ` a bulleted list, `1. ` a numbered list and `> ` a note; `**text**` becomes bold, `*text*` italic, `~~text~~` struck through, `++text++` underlined and `_text_` a part that never wraps. The formatting applies when, after the closing sign, you type a space or a punctuation mark, or start a new line. It works in every document, simple and advanced.
 
 For page numbers, a text layer in the page template with `{card.number}`, the row number, or `{card.number}/{set.rows}` is enough: if the cover should not show it, hide it in the cover variant.
 

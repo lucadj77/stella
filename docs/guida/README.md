@@ -1451,19 +1451,28 @@ Le pagine restano fuori dall'esportazione dei componenti, da Tabletop Simulator 
 - **Immagini PNG**: una per pagina, a 300 dpi, nella cartella `export/docs/<nome>/`;
 - **HTML**: una pagina web con le pagine una sotto l'altra, con immagini e font dentro il file.
 
-**Indice e rimandi.** Nel testo di una pagina, **+ Aggiungi › Indice delle pagine** mette l'indice: elenca il titolo di ogni pagina che segue (il campo `title`) e, rientrati, i titoli scritti nel suo testo, ciascuno con il suo numero di pagina e la linea di puntini. Il titolo più grande usato nel documento fa il secondo livello dell'indice, quello dopo il terzo. L'indice si vede anche nell'editor del testo e si aggiorna da solo quando aggiungi, togli o sposti pagine e titoli. Per cambiarlo sceglilo e premi **Modifica…**: **Livelli** dice fin dove arriva (**Pagine**, **Pagine e titoli**, **Anche i sottotitoli**, di base l'ultimo), e togliendo **Dalla pagina dopo l'indice** o **Fino all'ultima pagina** scegli la prima e l'ultima pagina elencate. Nel codice è un blocco con le stesse opzioni:
+**Indice e rimandi.** Nel testo di una pagina, **+ Aggiungi › Indice delle pagine** mette l'indice: elenca il titolo di ogni pagina che segue (il campo `title`) e, rientrati, i titoli scritti nel suo testo, ciascuno con il suo numero di pagina e la linea di puntini. L'indice si vede anche nell'editor del testo e si aggiorna da solo quando aggiungi, togli o sposti pagine e titoli. Per cambiarlo sceglilo e premi **Modifica…**: **Titoli delle pagine** li mette o li toglie, **Titoli nel testo** dice fino a quale livello arrivare, da **Fino a #** a **Fino a ######** (di base `###`) o **Nessuno**, e togliendo **Dalla pagina dopo l'indice** o **Fino all'ultima pagina** scegli la prima e l'ultima pagina elencate. Il rientro segue i livelli che compaiono: con soli `##` e `####` i gradini sono due. Nel codice è un blocco con le stesse opzioni:
 
 ````
 ```index
 from: 3
 to: 12
-levels: 2
+pages: no
+headings: 2
 ```
 ````
 
 Per un rimando, mentre scrivi premi **Rimando ▾** nella barra e scegli il titolo dall'elenco: nel testo compare il numero della sua pagina, che cambia se la pagina si sposta. Vale per i titoli delle pagine e per i titoli di ogni livello nel testo. Nel codice è `{page:Titolo}`, per esempio `vedi pagina {page:Il turno}`; maiuscole e spazi in più non contano, e un titolo che non c'è diventa `?` ed è segnalato fra i problemi.
 
-**Markdown mentre scrivi.** Chi conosce il Markdown può accenderlo in ⚙ › **Markdown mentre scrivi** › **Acceso** (di base è spento) e usarlo scrivendo sulla pagina, senza aprire il codice: `# `, `## ` e `### ` all'inizio di un paragrafo lo fanno diventare un titolo, `- ` un elenco puntato, `1. ` un elenco numerato e `> ` una nota; `**testo**` diventa grassetto, `*testo*` corsivo, `~~testo~~` barrato, `++testo++` sottolineato e `_testo_` una porzione che non va a capo. La formattazione si applica quando, dopo il segno di chiusura, scrivi uno spazio o un segno di punteggiatura, o vai a capo. Vale in tutti i documenti, semplici e avanzati.
+**Spazio.** Una riga vuota fra due paragrafi non resta nel testo: per staccare due blocchi usa **+ Aggiungi › Spazio**. Nell'editor lo spazio si vede con un contorno tratteggiato, nella pagina e nell'esportazione è vuoto. Sceglilo e premi **Modifica…** per l'altezza, in **Righe** del testo (di base 1) o in **Millimetri**. Vale in tutti i documenti, semplici e avanzati. Nel codice:
+
+````
+```space
+8mm
+```
+````
+
+**Markdown mentre scrivi.** Chi conosce il Markdown può accenderlo in ⚙ › **Markdown mentre scrivi** › **Acceso** (di base è spento) e usarlo scrivendo sulla pagina, senza aprire il codice: da `# ` a `###### ` all'inizio di un paragrafo lo fanno diventare un titolo del livello corrispondente, `- ` un elenco puntato, `1. ` un elenco numerato e `> ` una nota; `**testo**` diventa grassetto, `*testo*` corsivo, `~~testo~~` barrato, `++testo++` sottolineato e `_testo_` una porzione che non va a capo. La formattazione si applica quando, dopo il segno di chiusura, scrivi uno spazio o un segno di punteggiatura, o vai a capo. Vale in tutti i documenti, semplici e avanzati.
 
 Per i numeri di pagina basta un livello di testo nel template di pagina con `{card.number}`, il numero della riga, o `{card.number}/{set.rows}`: se la copertina non deve mostrarlo, nella variante copertina lo si nasconde.
 
