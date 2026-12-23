@@ -2557,8 +2557,8 @@ export const es: Record<MessageKey, string> = {
   'documents.resetPage': 'Restablecer valores predeterminados',
   'documents.export': 'Exportar',
   'documents.exportHint': 'Guarda el documento como PDF, HTML, Word o Markdown en export/docs',
-  'documents.export.pdf': 'PDF',
-  'documents.export.booklet': 'PDF en folleto para doblar',
+  'documents.export.pdf': 'PDF estándar',
+  'documents.export.booklet': 'PDF en folleto',
   'documents.export.bookletHint':
     'Dos páginas por hoja (A5 en A4, A4 en A3), en orden para imprimir a doble cara (giro por el borde corto), doblar y encajar; las páginas en blanco necesarias van al final',
   'documents.export.pdfHint':

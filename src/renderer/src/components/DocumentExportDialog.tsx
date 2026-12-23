@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { messageFromError, type Message } from '../../../shared/messages'
 import { browserViewable } from '../../../shared/viewable'
 import { Dialog } from '../editor/dialogs'
@@ -48,9 +48,7 @@ export default function DocumentExportDialog({
     booklet: boolean
   } | null>(null)
   const [error, setError] = useState<Message | null>(null)
-  /** PDF a libretto: pagine a due a due su fogli da piegare (solo desktop) */
-  const [booklet, setBooklet] = useState(false)
-  const run = (kind: DocExportKind): void => {
+  const run = (kind: DocExportKind, booklet: boolean): void => {
     setBusy(kind)
     setDone(null)
     setError(null)
@@ -70,29 +68,25 @@ export default function DocumentExportDialog({
         {problems > 0 && <p className="muted">{t('documents.exportProblems', { n: problems })}</p>}
         <div className="document-export-kinds">
           {kinds.map((k) => (
-            <button key={k} disabled={busy !== null} onClick={() => run(k)}>
-              <strong>{t(`documents.export.${k}`)}</strong>
-              <span className="muted small">
-                {printed(k)
-                  ? t('documents.export.pdfWebHint')
-                  : (hints[k] ?? t(`documents.export.${k}Hint`))}
-              </span>
-            </button>
+            <Fragment key={k}>
+              <button disabled={busy !== null} onClick={() => run(k, false)}>
+                <strong>{t(`documents.export.${k}`)}</strong>
+                <span className="muted small">
+                  {printed(k)
+                    ? t('documents.export.pdfWebHint')
+                    : (hints[k] ?? t(`documents.export.${k}Hint`))}
+                </span>
+              </button>
+              {/* PDF a libretto: pagine a due a due su fogli da piegare (solo desktop) */}
+              {k === 'pdf' && !window.api.isWeb && (
+                <button disabled={busy !== null} onClick={() => run(k, true)}>
+                  <strong>{t('documents.export.booklet')}</strong>
+                  <span className="muted small">{t('documents.export.bookletHint')}</span>
+                </button>
+              )}
+            </Fragment>
           ))}
         </div>
-        {kinds.includes('pdf') && !window.api.isWeb && (
-          <label className="document-export-booklet">
-            <input
-              type="checkbox"
-              checked={booklet}
-              onChange={(e) => setBooklet(e.target.checked)}
-            />
-            <span>
-              <strong>{t('documents.export.booklet')}</strong>
-              <span className="muted small">{t('documents.export.bookletHint')}</span>
-            </span>
-          </label>
-        )}
         {busy && <p className="muted">{t('documents.exporting')}</p>}
         {window.api.isWeb && <p className="muted small">{t('documents.printHint')}</p>}
         {done && !printed(done.kind) && (

@@ -86,12 +86,22 @@ const memo = new WeakMap<object, Map<string, PageEntry[]>>()
 /** Le voci dell'indice delle pagine di un foglio fatto con `template`, nell'ordine delle righe */
 export function pageEntries(
   sheet: { headers: string[]; rows: string[][] },
-  template: Pick<Template, 'name' | 'front' | 'labelField'>
+  template: Pick<Template, 'name' | 'front' | 'labelField'>,
+  language?: string
 ): PageEntry[] {
   let byTemplate = memo.get(sheet)
   if (!byTemplate) memo.set(sheet, (byTemplate = new Map()))
-  const known = byTemplate.get(template.name)
+  const key = language ? `${template.name}@${language}` : template.name
+  const known = byTemplate.get(key)
   if (known) return known
+  // in un'altra lingua titoli e testi vengono dalle colonne tradotte (titolo@en), e una cella
+  // tradotta vuota usa quella della lingua principale, come sulle pagine
+  const local = (at: number): number =>
+    language && at >= 0 ? sheet.headers.indexOf(`${sheet.headers[at]}@${language}`) : -1
+  const cell = (row: string[], at: number): string => {
+    const tr = local(at)
+    return (tr >= 0 ? row[tr]?.trim() : '') || (row[at] ?? '')
+  }
   const titleAt = sheet.headers.indexOf(template.labelField ?? 'title')
   const docLayers = walkLayers(template.front).filter((l) => l.type === 'text' && l.blocks)
   const docColumns = docLayers.map((l) => sheet.headers.indexOf(l.name)).filter((i) => i >= 0)
@@ -104,18 +114,18 @@ export function pageEntries(
   const out: PageEntry[] = []
   sheet.rows.forEach((row, i) => {
     const page = i + 1
-    const title = titleAt >= 0 ? plainText(row[titleAt] ?? '').trim() : ''
+    const title = titleAt >= 0 ? plainText(cell(row, titleAt)).trim() : ''
     if (title) out.push({ level: 0, text: title, page })
     for (const c of docColumns) {
       const chain = flowColumns.has(c) ? `${sheet.headers[c]}:${i}` : undefined
-      for (const b of parseDocument(row[c] ?? ''))
+      for (const b of parseDocument(cell(row, c)))
         if (b.kind === 'heading') {
           const text = plainText(b.text).trim()
           if (text) out.push({ level: b.level, text, page, ...(chain ? { chain } : {}) })
         }
     }
   })
-  byTemplate.set(template.name, out)
+  byTemplate.set(key, out)
   return out
 }
 

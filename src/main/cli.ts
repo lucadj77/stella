@@ -1400,6 +1400,8 @@ async function exportPageDoc(
     print(`${name}: no pages`)
     return
   }
+  // nelle altre lingue il file ha il codice della lingua, come nell'app
+  const base = language ? `${name}-${language}` : name
   const dir = await mkdtemp(join(tmpdir(), 'stella-pages-'))
   try {
     const job = (format: 'svg' | 'png', folder: string): ExportJob => ({
@@ -1411,17 +1413,19 @@ async function exportPageDoc(
     })
     await exportJob(project, job(kind === 'png' ? 'png' : 'svg', dir), true)
     const order = (f: string): number => Number(/\d+/.exec(f)?.[0] ?? 0)
-    const files = (await readdir(dir))
+    // l'esportazione mette le altre lingue in una sottocartella con il loro codice
+    const from = language ? join(dir, language) : dir
+    const files = (await readdir(from))
       .filter((f) => f.endsWith(kind === 'png' ? '.png' : '.svg'))
       .sort((a, b) => order(a) - order(b))
     let written: DocExportFile[]
     if (kind === 'png') {
-      const names = pagePngNames(name, files.length)
+      const names = pagePngNames(base, files.length)
       written = await Promise.all(
-        files.map(async (f, i) => ({ path: names[i], data: await readFile(join(dir, f)) }))
+        files.map(async (f, i) => ({ path: names[i], data: await readFile(join(from, f)) }))
       )
     } else {
-      const svgs = await Promise.all(files.map((f) => readFile(join(dir, f), 'utf8')))
+      const svgs = await Promise.all(files.map((f) => readFile(join(from, f), 'utf8')))
       for (const o of pageOverflows(svgs))
         print(
           `Warning, page ${o.page}: the text of layer ${o.layers.map((l) => `"${l}"`).join(', ')} does not fit` +
@@ -1432,7 +1436,7 @@ async function exportPageDoc(
       const html = pagesHtml(svgs, tpl.width, tpl.height, name)
       written = [
         {
-          path: docFileName(name, kind, booklet),
+          path: docFileName(base, kind, booklet),
           data: kind === 'pdf' ? await htmlToPdf(html, { booklet }) : html
         }
       ]

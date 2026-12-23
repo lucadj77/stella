@@ -10,13 +10,21 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### New
 
-- **PDF as a booklet to fold.** In **Export document…** (simple and advanced documents) and with `export-doc --booklet`: two pages per sheet twice as wide as the page (A5 on landscape A4, A4 on A3), in booklet order, to print double-sided flipping on the short edge, fold in half and nest. The blank pages needed to reach a multiple of four go at the end.
+- **Booklet PDF.** A button next to **Standard PDF** in **Export document…** (simple and advanced documents), also with `export-doc --booklet`: two pages per sheet twice as wide as the page (A5 on landscape A4, A4 on A3), in booklet order, to print double-sided flipping on the short edge, fold in half and nest. The blank pages needed to reach a multiple of four go at the end.
+
+#### Fixes
+
+- **Advanced documents in another language.** The index and `{page:…}` references use the translated titles and headings (`title@en`, `text@en`), and the exported file has the language code in its name (`Rules-en.pdf`), so it no longer overwrites the main language one. `export-doc --lang` of an advanced document no longer writes empty files.
 
 ### Italiano
 
 #### Novità
 
-- **PDF a libretto da piegare.** In **Esporta documento…** (documenti semplici e avanzati) e con `export-doc --booklet`: due pagine per foglio largo il doppio della pagina (A5 su A4 orizzontale, A4 su A3), nell'ordine del libretto, da stampare fronte-retro con rilegatura sul lato corto, piegare a metà e infilare. Le pagine bianche che servono per arrivare a un multiplo di quattro vanno in fondo.
+- **PDF a libretto.** Un pulsante accanto a **PDF standard** in **Esporta documento…** (documenti semplici e avanzati), anche con `export-doc --booklet`: due pagine per foglio largo il doppio della pagina (A5 su A4 orizzontale, A4 su A3), nell'ordine del libretto, da stampare fronte-retro con rilegatura sul lato corto, piegare a metà e infilare. Le pagine bianche che servono per arrivare a un multiplo di quattro vanno in fondo.
+
+#### Correzioni
+
+- **Documenti avanzati in un'altra lingua.** Indice e rimandi `{page:…}` usano i titoli tradotti (`title@en`, `text@en`), e il file esportato ha il codice della lingua nel nome (`Regolamento-en.pdf`), così non sovrascrive quello della lingua principale. `export-doc --lang` di un documento avanzato non scrive più file vuoti.
 
 ## 1.21.0-beta.1
 

@@ -41,6 +41,8 @@ export default function PageDocumentExport({
     [project, set, language]
   )
   const first = pages[0]?.template
+  // nelle altre lingue il file ha il codice della lingua, per non sovrascrivere la principale
+  const base = language ? `${set}-${language}` : set
   const svgs = async (): Promise<SVGSVGElement[]> => {
     const root = box.current
     if (!root) return []
@@ -51,7 +53,7 @@ export default function PageDocumentExport({
     if (!first) return ''
     const live = await svgs()
     if (kind === 'png') {
-      const names = pagePngNames(set, live.length)
+      const names = pagePngNames(base, live.length)
       const files: DocExportFile[] = []
       for (let i = 0; i < live.length; i++)
         files.push({ path: names[i], data: await cardPng(live[i], project.fonts) })
@@ -66,13 +68,13 @@ export default function PageDocumentExport({
     }
     const data = kind === 'pdf' ? await window.api.documentPdf(html, options) : html
     return await window.api.exportDocumentFiles([
-      { path: docFileName(set, kind, options.booklet), data }
+      { path: docFileName(base, kind, options.booklet), data }
     ])
   }
   return (
     <>
       <DocumentExportDialog
-        name={set}
+        name={base}
         problems={0}
         kinds={['pdf', 'png', 'html']}
         hints={{ pdf: t('documents.export.pdfPagesHint') }}
