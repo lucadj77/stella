@@ -180,6 +180,51 @@ describe('fonte del valore', () => {
   })
 })
 
+describe('ordine dei livelli valore', () => {
+  // il livello nuovo sta in cima all'elenco, sopra il livello che la sua formula legge
+  const t = normalizeTemplate({
+    name: 'o',
+    front: [
+      {
+        type: 'value',
+        name: 'giocatore',
+        source: {
+          kind: 'formula',
+          expr: '=SWITCH({set.name}; "mazzo rosso"; "#AA0000"; {colore})'
+        }
+      },
+      { type: 'value', name: 'famiglia', value: 'Mare' },
+      {
+        type: 'value',
+        name: 'colore',
+        source: { kind: 'formula', expr: '=IF({famiglia}="Mare"; "#24506B"; "#3A3226")' }
+      },
+      { type: 'value', name: 'doppio', source: { kind: 'formula', expr: '={triplo}*2' } },
+      { type: 'value', name: 'triplo', source: { kind: 'formula', expr: '={doppio}*3' } },
+      { type: 'shape', name: 'fascia', fill: '{giocatore}' }
+    ]
+  })
+  const fill = (b: ReturnType<typeof bindCard>): string | null =>
+    (b.template.front.find((l) => l.name === 'fascia') as ShapeLayer).fill
+
+  it('una formula legge il risultato di un livello valore che sta sotto di lei', () => {
+    expect(
+      fill(bindCard(t, rowToCard(['famiglia'], ['Mare']), { system: { set: 'Reperti' } }))
+    ).toBe('#24506B')
+    expect(
+      fill(bindCard(t, rowToCard(['famiglia'], ['Flora']), { system: { set: 'Reperti' } }))
+    ).toBe('#3A3226')
+    expect(
+      fill(bindCard(t, rowToCard(['famiglia'], ['Mare']), { system: { set: 'mazzo rosso' } }))
+    ).toBe('#AA0000')
+  })
+
+  it('due formule che si leggono a vicenda non bloccano il calcolo', () => {
+    const b = bindCard(t, { fields: {}, amount: 1 })
+    expect(fill(b)).toBe('#24506B')
+  })
+})
+
 describe('valori predefiniti e livelli valore', () => {
   const t = normalizeTemplate({
     name: 'v',

@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixes
+
+- **Value layers are calculated in the right order.** A Value layer whose formula uses another Value layer, such as `=SWITCH({set.name}; "red deck"; "red"; {color})`, now gets that layer's result wherever it sits in the Layers list. Before, a formula placed above the layer it read (where new layers go) saw it empty, so a fill set to `{player}` stayed empty until the layer was moved below.
+
+### Italiano
+
+#### Correzioni
+
+- **I livelli Valore si calcolano nell'ordine giusto.** Un livello Valore con una formula che usa un altro livello Valore, come `=SWITCH({set.name}; "mazzo rosso"; "red"; {colore})`, ora ne riceve il risultato in qualunque punto dell'elenco dei livelli si trovi. Prima una formula messa sopra il livello che leggeva (dove arrivano i livelli nuovi) lo vedeva vuoto, e un riempimento impostato a `{giocatore}` restava vuoto finché non si spostava il livello sotto.
+
 ## 1.20.0-beta.1
 
 ### English

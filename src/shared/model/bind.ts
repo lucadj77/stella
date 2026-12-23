@@ -47,6 +47,7 @@ import {
   type Bevel,
   type Stroke,
   type Template,
+  type ValueLayer,
   type ValueSource
 } from './template'
 
@@ -727,8 +728,7 @@ export function fieldSets(
   const shown = separate ? { ...fields } : fields
   for (const k of varChanges) shown[k] = localVars[k]
   for (const [k, v] of Object.entries(local)) shown[k] = v.trim() === '' ? '' : v
-  for (const l of all) {
-    if (l.type !== 'value') continue
+  for (const l of inDependencyOrder(all.filter((l): l is ValueLayer => l.type === 'value'))) {
     const src = l.source
     if (src.kind === 'fixed') {
       fields[l.name] = l.value
@@ -750,6 +750,29 @@ export function fieldSets(
     }
   }
   return { main: fields, shown }
+}
+
+/**
+ * I livelli Valore nell'ordine in cui calcolarli: una formula dopo i livelli Valore che richiama
+ * ({colore} prima di =SWITCH(…; {colore})), qualunque sia il loro posto nell'elenco dei livelli.
+ * A parità resta l'ordine dell'elenco. In un giro di richiami (a legge b e b legge a) uno dei due
+ * legge il valore di base dell'altro.
+ */
+function inDependencyOrder<L extends Layer>(layers: L[]): L[] {
+  const byName = new Map<string, L[]>()
+  for (const l of layers) byName.set(l.name, [...(byName.get(l.name) ?? []), l])
+  const out: L[] = []
+  const seen = new Set<L>()
+  const visit = (l: L): void => {
+    if (seen.has(l)) return
+    seen.add(l)
+    if (l.source.kind === 'formula')
+      for (const m of l.source.expr.matchAll(/(?<!\\)\{([^{}*]+)\}/g))
+        for (const dep of byName.get(m[1].trim()) ?? []) if (dep !== l) visit(dep)
+    out.push(l)
+  }
+  layers.forEach(visit)
+  return out
 }
 
 /**
