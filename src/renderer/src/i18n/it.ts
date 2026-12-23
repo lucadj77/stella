@@ -1153,6 +1153,9 @@ export const it: Record<MessageKey, string> = {
   'prop.curveHint':
     'Testo su un arco largo come il riquadro: 100 = mezzo cerchio a ponte, −100 a coppa, 0 = dritto. Curvo, il testo sta su una riga e le icone e gli stili dentro il testo non valgono.',
   'prop.balance': 'Righe bilanciate',
+  'prop.blocks': 'Testo del documento',
+  'prop.blocksHint':
+    "Paragrafi, titoli ed elenchi, e anche riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo, uno sotto l'altro, come in un documento semplice. Quello che non entra nel riquadro viene tagliato.",
   'imageFit.tile': 'Ripeti',
   'prop.imageAlign': 'Allineamento',
   'prop.grayscale': 'Scala di grigi',
@@ -2452,6 +2455,11 @@ export const it: Record<MessageKey, string> = {
   'documents.placeholder':
     "Scrivi in Markdown: # titolo, - elenco, **grassetto**, | tabella |. {icona} disegna un'icona, [testo]{.stile} uno stile. Inserisci componente aggiunge un componente del gioco.",
   'documents.empty': 'Il documento è vuoto.',
+  'docLayer.tooDeep': "Troppi documenti uno dentro l'altro",
+  'docLayer.done': 'Fine',
+  'docLayer.hint':
+    'Il testo del livello, scritto come un documento semplice. La pagina è il riquadro del livello: quello che va oltre la riga rossa viene tagliato.',
+  'docLayer.boxEnd': 'Fine del riquadro: quello che segue viene tagliato',
   'documents.hint':
     "Si salva mentre scrivi in {file}. Un clic sull'anteprima porta a quel punto del testo.",
   'documents.outline': 'Indice',

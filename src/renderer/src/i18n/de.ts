@@ -1177,6 +1177,9 @@ export const de: Record<MessageKey, string> = {
   'prop.curveHint':
     'Text auf einem Bogen, so breit wie das Feld: 100 = Halbkreis nach oben gebogen, −100 nach unten gebogen, 0 = gerade. Bei Krümmung bleibt der Text in einer Zeile, und Icons und Stile im Text werden ignoriert.',
   'prop.balance': 'Zeilen ausgleichen',
+  'prop.blocks': 'Dokumenttext',
+  'prop.blocksHint':
+    'Absätze, Überschriften und Listen, dazu Kästen, Tabellen, Bilder, Komponenten, Kartenanatomien und Tischaufbauten, untereinander wie in einem einfachen Dokument. Was nicht in den Rahmen passt, wird abgeschnitten.',
   'imageFit.tile': 'Kacheln',
   'prop.imageAlign': 'Ausrichtung',
   'prop.grayscale': 'Graustufen',
@@ -2496,6 +2499,11 @@ export const de: Record<MessageKey, string> = {
   'documents.placeholder':
     'Schreib in Markdown: # Überschrift, - Liste, **fett**, | Tabelle |. {icon} zeichnet ein Symbol, [text]{.style} einen Stil. Komponente einfügen fügt eine Komponente des Spiels hinzu.',
   'documents.empty': 'Das Dokument ist leer.',
+  'docLayer.tooDeep': 'Zu viele Dokumente ineinander',
+  'docLayer.done': 'Fertig',
+  'docLayer.hint':
+    'Der Text der Ebene, geschrieben wie ein einfaches Dokument. Die Seite ist der Rahmen der Ebene: was über die rote Linie geht, wird abgeschnitten.',
+  'docLayer.boxEnd': 'Ende des Rahmens: der Rest wird abgeschnitten',
   'documents.hint':
     'Wird beim Tippen in {file} gespeichert. Klicke in die Vorschau, um zu dieser Stelle im Text zu springen.',
   'documents.outline': 'Inhaltsverzeichnis',

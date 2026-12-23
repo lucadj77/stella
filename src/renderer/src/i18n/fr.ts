@@ -1175,6 +1175,9 @@ export const fr: Record<MessageKey, string> = {
   'prop.curveHint':
     "Texte sur un arc aussi large que la boîte : 100 = demi-cercle vers le haut, −100 vers le bas, 0 = droit. Quand il est courbé, le texte reste sur une seule ligne et les icônes et styles à l'intérieur du texte sont ignorés.",
   'prop.balance': 'Équilibrer les lignes',
+  'prop.blocks': 'Texte de document',
+  'prop.blocksHint':
+    'Paragraphes, titres et listes, mais aussi encadrés, tableaux, images, composants, anatomies et mises en place, les uns sous les autres, comme dans un document simple. Ce qui ne tient pas dans le cadre est coupé.',
   'imageFit.tile': 'Mosaïque',
   'prop.imageAlign': 'Alignement',
   'prop.grayscale': 'Niveaux de gris',
@@ -2491,6 +2494,11 @@ export const fr: Record<MessageKey, string> = {
   'documents.placeholder':
     'Écrivez en Markdown : # titre, - liste, **gras**, | tableau |. {icon} dessine une icône, [texte]{.style} un style. Insérer un composant ajoute un composant du jeu.',
   'documents.empty': 'Le document est vide.',
+  'docLayer.tooDeep': 'Trop de documents imbriqués',
+  'docLayer.done': 'Terminé',
+  'docLayer.hint':
+    'Le texte du calque, écrit comme un document simple. La page est le cadre du calque : ce qui dépasse la ligne rouge est coupé.',
+  'docLayer.boxEnd': 'Fin du cadre : la suite est coupée',
   'documents.hint':
     'Enregistré au fil de la saisie dans {file}. Cliquez sur l’aperçu pour aller à cet endroit du texte.',
   'documents.outline': 'Sommaire',

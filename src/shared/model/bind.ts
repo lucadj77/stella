@@ -127,14 +127,14 @@ export interface ProjectCards {
 }
 
 /**
- * Il progetto ha livelli immagine che mostrano un componente (card:… nel template o in una cella):
- * solo allora le carte legate dipendono da tutte le altre, e si ridisegnano quando cambiano
+ * Il progetto ha livelli immagine che mostrano un componente (card:… nel template o in una cella)
+ * o testi del documento, che possono mostrare carte: solo allora le carte legate dipendono da tutte le altre, e si ridisegnano quando cambiano
  */
 export function usesComponents(sets: LoadedSet[], templates: Template[]): boolean {
   const isCard = (v: string): boolean => /^\s*\{?\s*card:/i.test(v)
   for (const t of templates)
     for (const l of walkLayers([...t.front, ...t.back]))
-      if (l.type === 'image' && isCard(l.src)) return true
+      if ((l.type === 'image' && isCard(l.src)) || (l.type === 'text' && l.blocks)) return true
   return sets.some((s) => s.data?.rows.some((r) => r.some(isCard)))
 }
 
@@ -147,6 +147,17 @@ export function projectCards(project: {
   if (!usesComponents(project.sets, project.templates)) return undefined
   const { name, author, version } = project.file
   return { sets: project.sets, templates: project.templates, project: { name, author, version } }
+}
+
+/**
+ * Le carte che un testo del documento può mostrare: i set il cui nome compare nel testo (in una
+ * carta, un'anatomia o uno schema), con tutti i template
+ */
+export function docCards(text: string, cards: ProjectCards): ProjectCards {
+  const sets = cards.sets.filter(
+    (s) => s.name && (text.includes(s.name) || text.includes(encodeURIComponent(s.name)))
+  )
+  return { ...cards, sets }
 }
 
 /** Quanti componenti uno dentro l'altro si disegnano al massimo */
@@ -444,6 +455,8 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
               ),
               font: substituteFields(out.font, fields).trim()
             }
+            // il testo del documento disegna le carte dei set che nomina
+            if (out.blocks && ctx.cards) out = { ...out, docCards: docCards(out.text, ctx.cards) }
             if (out.visible) {
               textProblems(out.name, out.text, ctx).forEach(say)
               if (ctx.hasFont)

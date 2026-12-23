@@ -2,6 +2,8 @@
 // Unità: millimetri per posizioni e dimensioni, punti per il testo, gradi per la rotazione.
 
 import type { DieType } from './dice'
+import type { LoadedSet } from '../project'
+import type { ProjectMeta } from './system'
 
 export type Side = 'front' | 'back'
 
@@ -234,6 +236,18 @@ export interface TextLayer extends LayerBase {
    * lingua che manca o un testo vuoto usano `text`. Vedi model/language.ts
    */
   texts?: Record<string, string>
+  /**
+   * Testo del documento: il riquadro accetta i blocchi del documento semplice (titoli, elenchi,
+   * riquadri, tabelle, immagini, carte, anatomie, schemi), uno sotto l'altro. Corpo, font, colore,
+   * allineamento, interlinea, spazio fra i paragrafi e margini valgono come per gli altri testi;
+   * curva, adattamento, contorno e trasformazioni no. Quello che non sta nel riquadro si taglia.
+   */
+  blocks?: boolean
+  /**
+   * Set e template per le carte del testo del documento: c'è solo nelle carte legate ai dati, che
+   * li portano con sé fino alla finestra di esportazione; non si salva nel template
+   */
+  docCards?: { sets: LoadedSet[]; templates: Template[]; project?: string | ProjectMeta }
 }
 
 /** Parte dell'immagine da usare, in frazioni (0-1) del file: vedi crop.ts */

@@ -16,6 +16,7 @@ import { arrangeGroup } from '../../../shared/model/arrange'
 import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model/combine'
 import { smoothStops } from './smoothGradient'
 import { isRemoteImage, resolveAsset } from '../../../shared/model/assets'
+import DocTextLayer from './DocTextLayer'
 import {
   anchorPoint,
   hexagonPoints,
@@ -389,7 +390,9 @@ function LayerView({ layer: l, uid }: { layer: Layer; uid: string }): React.JSX.
         {l.type === 'grid' && <GridView layer={l} id={id} uid={uid} />}
         {l.type === 'image' && <ImageView layer={l} id={id} />}
         {l.type === 'text' &&
-          (l.curve ? (
+          (l.blocks ? (
+            <DocTextLayer layer={l} />
+          ) : l.curve ? (
             richCurve(l.text) ? (
               <CurvedMarkupView layer={l} id={id} />
             ) : (

@@ -1155,6 +1155,9 @@ export const es: Record<MessageKey, string> = {
   'prop.curveHint':
     'Texto sobre un arco tan ancho como el recuadro: 100 = semicírculo hacia arriba, −100 hacia abajo, 0 = recto. Con curva, el texto se queda en una sola línea y se ignoran los iconos y estilos dentro del texto.',
   'prop.balance': 'Equilibrar líneas',
+  'prop.blocks': 'Texto de documento',
+  'prop.blocksHint':
+    'Párrafos, títulos y listas, y también recuadros, tablas, imágenes, componentes, anatomías y esquemas de la mesa, uno debajo de otro, como en un documento simple. Lo que no cabe en el recuadro se corta.',
   'imageFit.tile': 'Mosaico',
   'prop.imageAlign': 'Alineación',
   'prop.grayscale': 'Escala de grises',
@@ -2462,6 +2465,11 @@ export const es: Record<MessageKey, string> = {
   'documents.placeholder':
     'Escribe en Markdown: # título, - lista, **negrita**, | tabla |. {icon} dibuja un icono, [text]{.style} un estilo. Insertar componente añade un componente del juego.',
   'documents.empty': 'El documento está vacío.',
+  'docLayer.tooDeep': 'Demasiados documentos uno dentro de otro',
+  'docLayer.done': 'Listo',
+  'docLayer.hint':
+    'El texto de la capa, escrito como un documento simple. La página es el recuadro de la capa: lo que pasa la línea roja se corta.',
+  'docLayer.boxEnd': 'Fin del recuadro: lo que sigue se corta',
   'documents.hint':
     'Se guarda mientras escribes en {file}. Haz clic en la vista previa para ir a ese punto del texto.',
   'documents.outline': 'Índice',

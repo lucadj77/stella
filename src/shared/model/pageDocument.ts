@@ -72,7 +72,10 @@ export function pageDocument(
         size: 10,
         align: 'justify',
         valign: 'top',
-        fit: 'none'
+        fit: 'none',
+        paragraphSpacing: 6,
+        // il testo della pagina accetta riquadri, tabelle, immagini, carte, anatomie e schemi
+        blocks: true
       },
       {
         type: 'text',

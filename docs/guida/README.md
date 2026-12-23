@@ -1439,6 +1439,12 @@ Il documento si apre come un componente, con le schede **Pagine** e **Template**
 
 Nelle pagine si mettono i componenti veri, non immagini esportate: con lo strumento **Componente** dell'editor, o con **Componente…** nella finestra di scelta delle immagini ([4.4](#44-le-proprietà-dei-livelli)), un livello mostra una carta, un segnalino o una plancia del progetto, con i dati della sua riga, e si aggiorna quando il componente cambia. Anche una colonna del foglio può contenere `card:Set/3`, così ogni pagina mostra il suo componente.
 
+Il testo della pagina è un **testo del documento**: nelle proprietà del livello testo c'è l'interruttore **Testo del documento**, già acceso nel livello `text` del template di pagina. Con l'interruttore acceso, il riquadro accetta tutto quello che si scrive in un documento semplice, uno sotto l'altro: paragrafi, titoli, elenchi, note, riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo ([12.2](#122-componenti-e-immagini)-[12.5](#125-schema-del-tavolo)). Così, in mezzo al testo di una colonna, si mette un riquadro o un'anatomia e poi si riprende a scrivere, senza creare un template apposta. Font, corpo, colore, allineamento, interlinea, spazio fra i paragrafi e margini interni sono quelli del livello.
+
+Il pulsante ✎ del campo, nella scheda **Pagine** o nelle proprietà del template, apre l'editor dei documenti sopra tutta la finestra: la pagina è larga come il riquadro del livello, con **+ Aggiungi**, la barra del testo, **Mostra il codice** e **Indice**, come nel documento semplice. Una riga rossa segna dove finisce il riquadro: quello che va oltre non si vede nella pagina, e la pagina nella griglia ha il pallino arancione del testo che non sta. **Fine** torna alla pagina. Il testo non passa da solo alla pagina dopo: quello che non ci sta va spostato a mano nella riga seguente.
+
+Un normale livello testo resta com'è: l'interruttore serve solo dove si vogliono i blocchi. Titoli, didascalie e numeri di pagina restano livelli testo normali.
+
 Le pagine restano fuori dall'esportazione dei componenti, da Tabletop Simulator e dal tavolo di gioco. **Esporta documento…**, accanto al nome, le esporta per conto loro in `export/docs/`:
 
 - **PDF**: una pagina per riga, della misura del template di pagina e senza margini aggiunti;

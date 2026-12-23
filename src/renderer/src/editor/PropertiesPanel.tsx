@@ -1726,6 +1726,17 @@ function TextProperties({
             )}
           </Inherit>
         )}
+        {/* i blocchi del documento: riquadri, tabelle, immagini, carte, anatomie, schemi */}
+        {!l.curve && (
+          <Inherit keys={['blocks']}>
+            <CheckField
+              label={t('prop.blocks')}
+              hint={t('prop.blocksHint')}
+              value={!!l.blocks}
+              onChange={(blocks) => set({ blocks: blocks || undefined })}
+            />
+          </Inherit>
+        )}
         {/* le traduzioni valgono solo per un testo fisso: una colonna si traduce con nome@lingua */}
         {l.source.kind === 'fixed' && translatable && (
           <Inherit keys={['texts']}>

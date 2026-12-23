@@ -5,6 +5,8 @@ import { pageDocument } from '../model/pageDocument'
 import { hasNoBack, isPageSet, type TextLayer } from '../model/template'
 import { normalizeTemplate } from '../model/normalize'
 import { pagePngNames, pagesHtml } from '../pagesExport'
+import { docCards, usesComponents } from '../model/bind'
+import { docLayerBox } from '../model/document'
 import { playtestCatalog } from '../playtestCatalog'
 import type { LoadedProject } from '../project'
 
@@ -106,5 +108,51 @@ describe('documento avanzato', () => {
       'Regole/Regole-03.png'
     ])
     expect(pagePngNames('R', 120)[0]).toBe('R/R-001.png')
+  })
+
+  it('il testo della pagina è un testo del documento, con le carte dei set che nomina', () => {
+    const p = project()
+    const page = p.templates.find((x) => x.name === 'Pagina')!
+    const text = page.front.find((l) => l.name === 'text') as TextLayer
+    expect(text.blocks).toBe(true)
+    // un testo del documento basta perché le carte del progetto arrivino ai livelli
+    expect(usesComponents(p.sets, p.templates)).toBe(true)
+    const regole = { ...p.sets[1] }
+    regole.data = {
+      ...doc.sheet,
+      rows: [doc.sheet.rows[0], ['Pagina', 'Scopo', '![](card:Carte/1)', '']]
+    }
+    const pages = buildSets({ ...p, sets: [p.sets[0], regole] }, ['Regole'])
+    const bound = pages[0].cards[1].template.front.find((l) => l.name === 'text') as TextLayer
+    expect(bound.text).toBe('![](card:Carte/1)')
+    expect(bound.docCards?.sets.map((s) => s.name)).toEqual(['Carte'])
+    expect(docCards('niente', { sets: p.sets, templates: p.templates }).sets).toEqual([])
+  })
+
+  it('il riquadro del testo del documento toglie i margini interni e usa corpo e font', () => {
+    const l = normalizeTemplate({
+      name: 't',
+      width: 100,
+      height: 100,
+      front: [
+        {
+          type: 'text',
+          name: 'testo',
+          w: 80,
+          h: 60,
+          paddingSides: [1, 2, 3, 4],
+          size: 9,
+          font: 'Lora',
+          align: 'center',
+          blocks: true
+        }
+      ],
+      back: []
+    }).front[0] as TextLayer
+    const box = docLayerBox(l)
+    expect([box.width, box.height]).toEqual([74, 56])
+    expect(box.settings.size).toBe(9)
+    expect(box.settings.font).toBe('Lora')
+    expect(box.settings.align).toBe('left')
   })
 })

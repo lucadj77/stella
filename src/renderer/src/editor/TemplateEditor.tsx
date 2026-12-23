@@ -2,7 +2,17 @@ import { copiesColumn } from '../../../shared/model/copies'
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
 import type { Layer, TextLayer } from '../../../shared/model/template'
-import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { IconEditorContext } from './iconEditor'
 import { AllCardsContext, useBindContext } from '../render/assets'
 import { bindCard, rowToCard, usesComponents, type ProjectCards } from '../../../shared/model/bind'
@@ -41,6 +51,9 @@ import { useEditor } from './useEditor'
 import { DisplayContext } from './displayContext'
 import { useScreenVideos } from '../videoScreen'
 import type { VideoSpot } from '../../../shared/videoSpots'
+
+// il testo del documento di un livello si scrive con l'editor dei documenti, caricato quando serve
+const LayerDocumentDialog = lazy(() => import('../components/LayerDocumentDialog'))
 
 interface Props {
   template: Template
@@ -425,10 +438,28 @@ export default function TemplateEditor({
         ? 'back'
         : null
     : null
+  const closeWriting = useCallback(() => setWriting(null), [])
   const writingLayer =
     writing && writingSide ? findLayer(state.template[writingSide], writing.id) : null
   const writingPanel =
-    writing && writingSide && writingLayer?.type === 'text' ? (
+    writing && writingSide && writingLayer?.type === 'text' && writingLayer.blocks ? (
+      // il testo del documento si scrive come un documento semplice, sopra tutta la finestra
+      <Suspense fallback={null}>
+        <LayerDocumentDialog
+          layer={writingLayer}
+          title={t('write.layerTitle', { layer: writingLayer.name })}
+          text={writingLayer.text}
+          onChange={(text) =>
+            dispatch({
+              type: 'change',
+              template: patchLayer(state.template, writingSide, writing.id, { text }),
+              key: `${writing.id}.text`
+            })
+          }
+          onClose={closeWriting}
+        />
+      </Suspense>
+    ) : writing && writingSide && writingLayer?.type === 'text' ? (
       <WritingPanel
         title={t('write.layerTitle', { layer: writingLayer.name })}
         value={(writingLayer as TextLayer).text}
@@ -440,7 +471,7 @@ export default function TemplateEditor({
             key: `${writing.id}.text`
           })
         }
-        onClose={() => setWriting(null)}
+        onClose={closeWriting}
       />
     ) : null
   const propsPanel = (

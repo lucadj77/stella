@@ -1439,6 +1439,12 @@ The document opens like a component, with the **Pages** and **Template** tabs, b
 
 Pages hold the real components, not exported images: with the **Component** tool of the editor, or with **Component…** in the image picker ([4.4](#44-layer-properties)), a layer shows a card, a token or a board of the project, with the data of its row, and it updates when the component changes. A column of the sheet can also hold `card:Set/3`, so that each page shows its own component.
 
+The text of the page is a **document text**: the properties of a text layer have the **Document text** switch, already on in the `text` layer of the page template. With the switch on, the box takes everything you write in a simple document, one below the other: paragraphs, headings, lists, notes, boxes, tables, images, components, card anatomies and table setups ([12.2](#122-components-and-images)-[12.5](#125-table-setup)). So, in the middle of the text of a column, you can put a box or an anatomy and then go on writing, without making a template for it. Font, size, color, alignment, line height, paragraph spacing and inner margins are the layer's own.
+
+The ✎ button of the field, in the **Pages** tab or in the template properties, opens the document editor over the whole window: the page is as wide as the box of the layer, with **+ Add**, the text bar, **Show code** and **Index**, as in a simple document. A red line marks where the box ends: what goes past it does not show on the page, and the page in the grid has the orange dot of text that does not fit. **Done** goes back to the page. The text does not move on to the next page by itself: what does not fit has to be moved by hand to the next row.
+
+A normal text layer stays as it is: the switch is only for the places where you want blocks. Titles, captions and page numbers stay normal text layers.
+
 Pages stay out of the component export, Tabletop Simulator and the game table. **Export document…**, next to the name, exports them on their own in `export/docs/`:
 
 - **PDF**: one page per row, at the size of the page template and with no added margins;

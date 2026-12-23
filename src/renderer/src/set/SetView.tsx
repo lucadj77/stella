@@ -28,7 +28,7 @@ import {
   templateRule,
   variantFamily
 } from '../../../shared/model/inherit'
-import type { GroupLayer, Layer, Side, Template } from '../../../shared/model/template'
+import type { GroupLayer, Layer, Side, Template, TextLayer } from '../../../shared/model/template'
 import { hasNoBack, kindOf } from '../../../shared/model/template'
 import type { Bounds } from '../../../shared/model/edit'
 import {
@@ -84,6 +84,8 @@ import { useBindContext } from '../render/assets'
 import { useI18n } from '../i18n/context'
 import VisionFilters from '../components/VisionFilters'
 import { VISIONS, type Vision } from '../../../shared/vision'
+
+const LayerDocumentDialog = lazy(() => import('../components/LayerDocumentDialog'))
 
 /** La visione dei colori scelta, che resta passando da un set all'altro finché l'app è aperta */
 let lastVision: Vision | null = null
@@ -294,6 +296,7 @@ export default function SetView({
   const [big, setBig] = useState(false)
   /** Il campo di testo aperto nel pannello di scrittura, al posto della griglia */
   const [writing, setWriting] = useState<string | null>(null)
+  const closeWriting = useCallback(() => setWriting(null), [])
   /** Ultimo clic sull'anteprima, per passare al livello sotto con un altro clic */
   const lastPick = useRef<{ x: number; y: number; row: number; column: string } | null>(null)
   const [rowView, setRowView] = useState<RowView>(NO_VIEW)
@@ -927,8 +930,31 @@ export default function SetView({
     ])
   ]
   const writingValues = selection.map((r) => sheet.rows[r]?.[writingIndex] ?? '')
+  // il campo di un testo del documento (TextLayer.blocks) si scrive come un documento semplice
+  const writingDoc =
+    writing && card
+      ? walkLayers([...card.template.front, ...card.template.back]).find(
+          (l): l is TextLayer =>
+            l.type === 'text' && !!l.blocks && l.name === splitLanguage(writing).base
+        )
+      : undefined
   const writingPanel =
-    writing && !none && !big ? (
+    writing && !none && !big && writingDoc ? (
+      <Suspense fallback={null}>
+        <LayerDocumentDialog
+          layer={writingDoc}
+          title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}
+          text={writingValues[0] ?? ''}
+          onChange={(v) =>
+            onChange(
+              writeCells(sheet, selection, writing, v),
+              `cell:${selection.join(',')}:${writing}`
+            )
+          }
+          onClose={closeWriting}
+        />
+      </Suspense>
+    ) : writing && !none && !big ? (
       <WritingPanel
         title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}
         value={new Set(writingValues).size === 1 ? writingValues[0] : null}
@@ -940,7 +966,7 @@ export default function SetView({
             `cell:${selection.join(',')}:${writing}`
           )
         }
-        onClose={() => setWriting(null)}
+        onClose={closeWriting}
       />
     ) : null
 

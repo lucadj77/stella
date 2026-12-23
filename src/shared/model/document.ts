@@ -6,7 +6,7 @@ import { imageVariable, variableFields, type Variables } from './variables'
 import { inlineHeightText, inlineImages, parseInlineHeight, type InlineHeight } from './docInline'
 import { resolveAsset } from './assets'
 import { today } from './system'
-import type { GridLayer, GroupLayer, HAlign, Layer, Side, Template } from './template'
+import type { GridLayer, GroupLayer, HAlign, Layer, Side, Template, TextLayer } from './template'
 import { worldBounds } from './geometry'
 import { gridGeometry } from './grid'
 import { translateLayer } from './edit'
@@ -731,6 +731,32 @@ export interface DocSettings {
   showProperties: boolean
   /** Lingua delle carte, degli schemi e del nome del progetto; vuota per la principale */
   language: string
+}
+
+/** Lo spazio e le impostazioni del testo del documento dentro un livello (TextLayer.blocks) */
+export interface DocLayerBox {
+  /** Spazio del testo, senza i margini interni, in mm */
+  width: number
+  height: number
+  settings: DocSettings
+}
+
+/** Lo spazio del testo di un livello con i blocchi del documento, e come si scrive */
+export function docLayerBox(l: TextLayer): DocLayerBox {
+  const [top, right, bottom, left] = l.paddingSides ?? [l.padding, l.padding, l.padding, l.padding]
+  return {
+    width: Math.max(1, l.w - left - right),
+    height: Math.max(1, l.h - top - bottom),
+    settings: {
+      ...DEFAULT_DOC_SETTINGS,
+      font: l.font,
+      size: l.size,
+      lineHeight: l.lineHeight,
+      paragraphSpacing: l.paragraphSpacing,
+      align: l.align === 'justify' ? 'justify' : 'left',
+      color: l.color
+    }
+  }
 }
 
 export type DocPage = 'A4' | 'A5' | 'Letter'

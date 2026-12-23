@@ -1138,6 +1138,9 @@ export const en = {
   'prop.curveHint':
     'Text on an arc as wide as the box: 100 = half circle bending up, −100 bending down, 0 = straight. When curved, the text stays on one line and icons and styles inside the text are ignored.',
   'prop.balance': 'Balance lines',
+  'prop.blocks': 'Document text',
+  'prop.blocksHint':
+    'Paragraphs, headings and lists, and also boxes, tables, images, components, card anatomies and table setups, one below the other, as in a simple document. What does not fit in the box is cut.',
   'imageFit.tile': 'Tile',
   'prop.imageAlign': 'Alignment',
   'prop.grayscale': 'Grayscale',
@@ -2416,6 +2419,11 @@ export const en = {
   'documents.placeholder':
     'Write in Markdown: # heading, - list, **bold**, | table |. {icon} draws an icon, [text]{.style} a style. Insert component adds a component of the game.',
   'documents.empty': 'The document is empty.',
+  'docLayer.tooDeep': 'Too many documents one inside the other',
+  'docLayer.done': 'Done',
+  'docLayer.hint':
+    'The text of the layer, written as a simple document. The page is the box of the layer: what goes past the red line is cut.',
+  'docLayer.boxEnd': 'End of the box: what follows is cut',
   'documents.hint':
     'Saved as you type in {file}. Click the preview to go to that point of the text.',
   'documents.outline': 'Index',

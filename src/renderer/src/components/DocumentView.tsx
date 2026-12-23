@@ -34,6 +34,7 @@ import {
   parseDocument,
   withDocumentSettings,
   type Anatomy,
+  type DocLayerBox,
   type DocSettings
 } from '../../../shared/model/document'
 import { useI18n } from '../i18n/context'
@@ -148,6 +149,18 @@ interface Props {
   onStyles?(): void
   /** Cresce quando si sceglie Esporta ▾ › Questo documento…: apre la finestra di esportazione */
   exportRequest?: number
+  /**
+   * Il testo di un livello con i blocchi del documento (TextLayer.blocks), non un file: la pagina
+   * è il riquadro del livello e nella barra ci sono solo il titolo, il codice, l'indice e Fine
+   */
+  layer?: LayerDocument
+}
+
+/** Il testo del documento di un livello che si scrive con DocumentView */
+export interface LayerDocument {
+  title: string
+  box: DocLayerBox
+  onClose(): void
 }
 
 /**
@@ -189,7 +202,8 @@ export default function DocumentView({
   onStyles,
   onDelete,
   onDuplicate,
-  exportRequest = 0
+  exportRequest = 0,
+  layer
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   useScreenVideos('document')
@@ -302,7 +316,10 @@ export default function DocumentView({
   /** Il nome del progetto nella lingua del documento, per {project.name} */
   const shownProject = localization?.project ?? project
 
-  const settings = useMemo(() => documentSettings(text).settings, [text])
+  const ownSettings = useMemo(() => documentSettings(text).settings, [text])
+  const settings = layer?.box.settings ?? ownSettings
+  /** Larghezza della riga di testo, in mm: quella della pagina o del riquadro del livello */
+  const lineWidth = layer ? layer.box.width : DOC_PAGES[settings.page][0] - 2 * settings.margin
   /** I titoli del documento, per l'indice: livello, testo senza markup e posizione */
   const headings = useMemo(
     () =>
@@ -324,7 +341,7 @@ export default function DocumentView({
     observer.observe(box)
     return () => observer.disconnect()
   }, [])
-  const pageWidth = DOC_PAGES[settings.page][0] * DOC_UNIT
+  const pageWidth = (layer ? layer.box.width : DOC_PAGES[settings.page][0]) * DOC_UNIT
   const fit = room ? Math.min(1, (room - 26) / pageWidth) : 1
   // lo zoom scelto, in percento; 0 è la pagina intera, che segue la larghezza dell'anteprima
   const [zoomPct, setZoomPct] = usePanelWidth('document.zoom', 0)
@@ -1028,7 +1045,8 @@ export default function DocumentView({
     return { align: null, wrap: undefined }
   })()
 
-  const properties = (
+  // il testo di un livello non ha proprietà: non è un file
+  const properties = layer ? null : (
     <DocumentProperties
       text={text}
       shown={settings.showProperties}
@@ -1082,58 +1100,64 @@ export default function DocumentView({
         }}
       >
         <div className="document-head">
-          <input
-            ref={nameInput}
-            className={nameError ? 'document-name invalid' : 'document-name'}
-            value={draftName}
-            title={nameError ?? t('documents.nameHint')}
-            onChange={(e) => setDraftName(e.target.value)}
-            onBlur={commitName}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') e.currentTarget.blur()
-              if (e.key === 'Escape') setDraftName(name)
-            }}
-          />
-          {switcher && (
-            <Menu
-              className="document-switch"
-              label="▾"
-              title={t('documents.switchHint')}
-              items={switcher}
-            />
+          {layer ? (
+            <h2 className="document-name document-layer-title">{layer.title}</h2>
+          ) : (
+            <>
+              <input
+                ref={nameInput}
+                className={nameError ? 'document-name invalid' : 'document-name'}
+                value={draftName}
+                title={nameError ?? t('documents.nameHint')}
+                onChange={(e) => setDraftName(e.target.value)}
+                onBlur={commitName}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur()
+                  if (e.key === 'Escape') setDraftName(name)
+                }}
+              />
+              {switcher && (
+                <Menu
+                  className="document-switch"
+                  label="▾"
+                  title={t('documents.switchHint')}
+                  items={switcher}
+                />
+              )}
+              {onStyles && (
+                <button className="styles-open" title={t('styles.drawerHint')} onClick={onStyles}>
+                  {t('styles.drawer')}
+                </button>
+              )}
+              <Menu
+                className="more-button"
+                label="⋯"
+                title={t('app.more')}
+                items={[
+                  {
+                    label: t('documents.rename'),
+                    title: t('documents.nameHint'),
+                    onClick: () => {
+                      nameInput.current?.focus()
+                      nameInput.current?.select()
+                    }
+                  },
+                  {
+                    label: t('sidebar.duplicate'),
+                    title: t('documents.duplicateHint'),
+                    onClick: onDuplicate
+                  },
+                  'sep',
+                  {
+                    label: t('documents.deleteShort'),
+                    title: t('documents.delete'),
+                    danger: true,
+                    onClick: onDelete
+                  }
+                ]}
+              />
+            </>
           )}
-          {onStyles && (
-            <button className="styles-open" title={t('styles.drawerHint')} onClick={onStyles}>
-              {t('styles.drawer')}
-            </button>
-          )}
-          <Menu
-            className="more-button"
-            label="⋯"
-            title={t('app.more')}
-            items={[
-              {
-                label: t('documents.rename'),
-                title: t('documents.nameHint'),
-                onClick: () => {
-                  nameInput.current?.focus()
-                  nameInput.current?.select()
-                }
-              },
-              {
-                label: t('sidebar.duplicate'),
-                title: t('documents.duplicateHint'),
-                onClick: onDuplicate
-              },
-              'sep',
-              {
-                label: t('documents.deleteShort'),
-                title: t('documents.delete'),
-                danger: true,
-                onClick: onDelete
-              }
-            ]}
-          />
           <button
             className={codeOpen ? 'active' : ''}
             aria-pressed={codeOpen}
@@ -1149,14 +1173,16 @@ export default function DocumentView({
           >
             {t('documents.outline')}
           </button>
-          <button
-            className={pageOpen ? 'active' : ''}
-            onClick={() => setPageOpen((o) => !o)}
-            title={t('documents.pageButtonHint')}
-          >
-            {t('documents.page')}
-          </button>
-          {!window.api.mobileApp && (
+          {!layer && (
+            <button
+              className={pageOpen ? 'active' : ''}
+              onClick={() => setPageOpen((o) => !o)}
+              title={t('documents.pageButtonHint')}
+            >
+              {t('documents.page')}
+            </button>
+          )}
+          {!layer && !window.api.mobileApp && (
             <button
               onClick={() => void previewPdf()}
               disabled={pdfBusy}
@@ -1167,9 +1193,15 @@ export default function DocumentView({
               {pdfBusy ? t('documents.pdfPreviewBusy') : t('documents.pdfPreview')}
             </button>
           )}
-          <button onClick={() => setExporting(true)} title={t('documents.exportHint')}>
-            {t('documents.exportButton')}
-          </button>
+          {layer ? (
+            <button className="primary" onClick={layer.onClose}>
+              {t('docLayer.done')}
+            </button>
+          ) : (
+            <button onClick={() => setExporting(true)} title={t('documents.exportHint')}>
+              {t('documents.exportButton')}
+            </button>
+          )}
         </div>
         {pdfError && <p className="field-error">{t(pdfError)}</p>}
         <div className="document-body" ref={body} style={{ gridTemplateColumns: columns }}>
@@ -1249,7 +1281,9 @@ export default function DocumentView({
             />
             {codeOpen && problemList}
             <p className="muted small">
-              {t('documents.hint', { file: `${DOCUMENTS_DIR}/${name}.md` })}
+              {layer
+                ? t('docLayer.hint')
+                : t('documents.hint', { file: `${DOCUMENTS_DIR}/${name}.md` })}
             </p>
           </div>
           {codeOpen && (
@@ -1324,15 +1358,17 @@ export default function DocumentView({
               onKeyDown={onPageKey}
             >
               <div className="document-zoom" role="group" aria-label={t('documents.zoom')}>
-                <button
-                  type="button"
-                  className={showPages ? 'active' : ''}
-                  aria-pressed={showPages}
-                  title={t('documents.pagesHint')}
-                  onClick={() => setPagesMode(showPages ? 2 : 1)}
-                >
-                  {t('documents.pages')}
-                </button>
+                {!layer && (
+                  <button
+                    type="button"
+                    className={showPages ? 'active' : ''}
+                    aria-pressed={showPages}
+                    title={t('documents.pagesHint')}
+                    onClick={() => setPagesMode(showPages ? 2 : 1)}
+                  >
+                    {t('documents.pages')}
+                  </button>
+                )}
                 <button type="button" title={t('documents.zoomOut')} onClick={() => zoomBy(-1)}>
                   −
                 </button>
@@ -1355,6 +1391,7 @@ export default function DocumentView({
                 templates={templates}
                 zoom={zoom}
                 pages={showPages}
+                box={layer?.box}
                 scalable
                 localization={localization}
                 edit={pageEditRender}
@@ -1471,7 +1508,7 @@ export default function DocumentView({
               sets={sets}
               templates={templates}
               project={meta}
-              maxWidth={DOC_PAGES[settings.page][0] - 2 * settings.margin}
+              maxWidth={lineWidth}
               font={(settings.size * 0.88 * 25.4) / 72}
               fontFamily={docFontFamily(settings.font, variables)}
               display={(s) =>
@@ -1497,7 +1534,7 @@ export default function DocumentView({
           <InsertCardDialog
             anatomy
             initial={anatomyEdit.value}
-            pageWidth={DOC_PAGES[settings.page][0] - 2 * settings.margin}
+            pageWidth={lineWidth}
             pageFont={(settings.size * 0.88 * 25.4) / 72}
             pageFamily={docFontFamily(settings.font, variables)}
             sets={sets}
