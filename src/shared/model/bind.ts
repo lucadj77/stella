@@ -488,7 +488,7 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
           if (out.type === 'text' && out.blocks && out.flow && system?.sheet && system.number) {
             // testo che continua: le pagine dopo con la cella vuota ricevono il testo della
             // pagina che apre il filo, e mostrano il loro pezzo
-            const piece = flowPiece(system.sheet, column, system.number - 1)
+            const piece = flowPiece(system.sheet, column, system.number - 1, language)
             if (piece) {
               // le pagine del filo con un'altra variante, senza questo livello, non prendono un
               // pezzo; quelle con uno spazio diverso lo prendono a blocchi interi
@@ -534,7 +534,8 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
                         entries,
                         template,
                         system.sheet,
-                        ctx.rowTemplate ?? rowTemplateOf(ctx, system) ?? (() => template)
+                        ctx.rowTemplate ?? rowTemplateOf(ctx, system) ?? (() => template),
+                        language
                       )
                     }
                   }

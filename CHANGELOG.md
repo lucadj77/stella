@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixes
+
+- **Advanced documents in another language.** Text that continues on the next pages is also drawn from the translated column (`text@en`), with the same pages as the main language. `export-doc` of an advanced document stops with an error if no page is drawn, instead of writing an empty file.
+
+### Italiano
+
+#### Correzioni
+
+- **Documenti avanzati in un'altra lingua.** Anche il testo che continua nelle pagine dopo si disegna dalla colonna tradotta (`text@en`), con le stesse pagine della lingua principale. `export-doc` di un documento avanzato si ferma con un errore se non disegna nessuna pagina, invece di scrivere un file vuoto.
+
 ## 1.21.0-beta.2
 
 ### English

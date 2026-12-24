@@ -32,7 +32,8 @@ const filled = (cell: string | undefined): boolean => !!cell && cell.trim() !== 
 export function flowPiece(
   sheet: { headers: string[]; rows: string[][] },
   layer: string,
-  row: number
+  row: number,
+  language?: string
 ): FlowPiece | null {
   const c = sheet.headers.indexOf(layer)
   if (c < 0 || row < 0 || row >= sheet.rows.length) return null
@@ -41,11 +42,28 @@ export function flowPiece(
   if (start < 0) return null
   const next = sheet.rows[row + 1]
   return {
-    text: sheet.rows[start][c],
+    text: flowText(sheet, layer, start, language),
     start,
     column: row - start,
     last: !next || filled(next[c])
   }
+}
+
+/**
+ * Il testo che apre il filo alla riga `start`, nella lingua `language` se ha la sua colonna
+ * (testo@en) piena, altrimenti quello della lingua principale. Quali pagine continuano il filo lo
+ * decide sempre la colonna principale, così le pagine sono le stesse in ogni lingua.
+ */
+export function flowText(
+  sheet: { headers: string[]; rows: string[][] },
+  field: string,
+  start: number,
+  language?: string
+): string {
+  const row = sheet.rows[start]
+  const local = language ? sheet.headers.indexOf(`${field}@${language}`) : -1
+  if (local >= 0 && filled(row?.[local])) return row[local]
+  return row?.[sheet.headers.indexOf(field)] ?? ''
 }
 
 /** Quante pagine dopo `row` continuano il suo filo (righe successive con la cella vuota) */
@@ -92,7 +110,8 @@ export function flowsOf(
   entries: { chain?: string }[],
   template: Pick<Template, 'front'>,
   sheet: { headers: string[]; rows: string[][] },
-  templateOf: (row: number) => Pick<Template, 'front'> = () => template
+  templateOf: (row: number) => Pick<Template, 'front'> = () => template,
+  language?: string
 ): { flows?: { chain: string; layer: TextLayer }[] } {
   const chains = [...new Set(entries.map((e) => e.chain).filter((c): c is string => !!c))]
   if (!chains.length) return {}
@@ -104,7 +123,7 @@ export function flowsOf(
     const layer = walkLayers(template.front).find(
       (l): l is TextLayer => l.type === 'text' && !!l.blocks && !!l.flow && l.name === field
     )
-    const text = sheet.rows[start]?.[sheet.headers.indexOf(field)]
+    const text = flowText(sheet, field, start, language)
     if (!layer || !text) continue
     const slots = flowSlots(sheet, field, start, templateOf)
     const piece = {

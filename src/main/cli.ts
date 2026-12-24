@@ -1418,6 +1418,8 @@ async function exportPageDoc(
     const files = (await readdir(from))
       .filter((f) => f.endsWith(kind === 'png' ? '.png' : '.svg'))
       .sort((a, b) => order(a) - order(b))
+    // un documento senza pagine disegnate non deve dare un file vuoto senza dire niente
+    if (!files.length) throw new CliError(`${name}: no pages were drawn`)
     let written: DocExportFile[]
     if (kind === 'png') {
       const names = pagePngNames(base, files.length)
