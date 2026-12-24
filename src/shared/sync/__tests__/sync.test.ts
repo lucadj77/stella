@@ -219,6 +219,18 @@ describe('copie di sicurezza', () => {
     expect(drive.read(without.id, 'templates/carta.json')).toBe('T1')
   })
 
+  it('una cartella esclusa tolta da Drive non si cancella sul computer', async () => {
+    const { drive, a, folder } = await twoComputers()
+    a.put('backup-manuale/x/templates/carta.json', 'copia')
+    await syncProject(a, drive, (await a.readManifest())!, { allFolders: true })
+    expect(drive.read(folder, 'backup-manuale/x/templates/carta.json')).toBe('copia')
+    // su Drive la cartella va nel cestino; il computer sincronizza senza allFolders
+    for (const n of drive.nodes.values()) if (n.name === 'backup-manuale') n.trashed = true
+    const r = await syncProject(a, drive, (await a.readManifest())!)
+    expect(r.removedLocal).toEqual([])
+    expect(a.get('backup-manuale/x/templates/carta.json')).toBe('copia')
+  })
+
   it('una copia interrotta non conta, non toglie quelle buone e sparisce alla copia dopo', async () => {
     const { drive, a, folder } = await twoComputers()
     a.put('templates/b.json', 'b')
