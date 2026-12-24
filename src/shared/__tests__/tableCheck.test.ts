@@ -13,6 +13,17 @@ area player "Bottega"
 card Botteghe/{seat} 0,0`
     expect(tableProblems(text, SETS)).toEqual([])
   })
+  it('finds a grid on a component that is not in its area', () => {
+    const text = `players 2-4
+area common "Centro"
+card Botteghe/1 0,0 name=tabellone
+grid mercato 10,24 1x4 cell=Artigiani gap=6 on=@tabellone
+area player "Bottega"
+grid bottega 0,0 1x2 cell=Artigiani on=@plancia`
+    expect(tableProblems(text, SETS)).toEqual([
+      { line: 6, problem: 'grid "bottega": component "@plancia" not found in its area' }
+    ])
+  })
   it('checks every entry of a list per seat', () => {
     const text = `players 2-4
 area player "Bottega"

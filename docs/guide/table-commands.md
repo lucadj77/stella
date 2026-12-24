@@ -212,6 +212,16 @@ step "Play"
 phase "Market" mode=simultaneous
 ```
 
+A phase can also go around the players more than once, with `laps=<n>`, and have its own order, with `order=reverse` (from the last player to the first), `clockwise` or `counterclockwise`. For example, a game where everyone places a pawn for three laps, takes one back for three laps the other way round, then plays cards all together:
+
+```table
+phase "Place" laps=3
+phase "Take back" laps=3 order=reverse
+phase "Market" mode=simultaneous
+```
+
+The turn bar shows the lap («Lap 2/3»), and each lap is a new turn for `on turn.start` and `on turn.end`.
+
 ### 6. The first automation
 
 An **automation** is a rule the table applies by itself. It has three parts:
@@ -521,7 +531,7 @@ Deck options:
 
 | Line | What it does |
 | --- | --- |
-| `grid <name> <x>,<y> <R>x<C> cell=<set>\|<W>x<H> [gap=<mm>] [snap]` | a grid of R rows and C columns; cells as big as the set's cards (which by default accept only that set) or in mm |
+| `grid <name> <x>,<y> <R>x<C> cell=<set>\|<W>x<H> [gap=<mm>] [snap] [on=@<name>]` | a grid of R rows and C columns; cells as big as the set's cards (which by default accept only that set) or in mm; with `on=@<name>` it sits on that component (`x,y` from its corner), which stays locked |
 | `cell <grid> all\|<r>,<c>\|<r>,<c>-<r>,<c> [options]` | changes the rules of some cells (counted from 1) |
 | `fill <grid> <cells> from=@<deck> [face=up\|down\|any]` | at the start, one card per cell from that deck |
 | `snap <x>,<y> [rotate=<degrees>] [accepts=…] [face=…]` | a point where pieces snap |
@@ -535,10 +545,10 @@ Deck options:
 
 | Line | What it does |
 | --- | --- |
-| `piece pawn\|meeple\|cube\|disc[:<colour>] <x>,<y>` | a generic piece |
-| `die d4\|d6\|d8\|d10\|d12\|d20[:<colour>] <x>,<y> ["<label>"]` | a die with numbers |
+| `piece pawn\|meeple\|cube\|disc[:<colour>] <x>,<y> [scale=<n>%]` | a generic piece; `scale=150%` makes it half as big again (also for `die` and `counter`) |
+| `die d4\|d6\|d8\|d10\|d12\|d20[:<colour>] <x>,<y> [scale=<n>%] ["<label>"]` | a die with numbers |
 | `die <set>[/<n>] <x>,<y>` | a die with the faces of a set |
-| `counter <x>,<y> [value=<n>] [color=<colour>] [score] [hidden] ["<label>"]` | a counter; `score` shows the points total; `hidden` hides it (only automations use it) |
+| `counter <x>,<y> [scale=<n>%] [value=<n>] [color=<colour>] [score] [hidden] ["<label>"]` | a counter; `score` shows the points total; `hidden` hides it (only automations use it) |
 | `supply <card or piece> <x>,<y> [count=<n>] [name=<name>] ["<label>"]` | a supply of identical pieces (endless without `count`) |
 | `supply <card> on=@<grid> each [count=<n>]` | a supply in every cell of the grid |
 | `bag <x>,<y> <piece>[*<n>] … [color=<colour>] [shuffle=no] ["<label>"]` | a bag you draw from at random |
@@ -552,7 +562,7 @@ Deck options:
 | --- | --- |
 | `turns [order=…] [first=…] [pass=yes] [rotatefirst=yes] [marker=@<name>]` | players take turns |
 | `round ["<name>"] [max=<n>]` | the name of the rounds; after `max` rounds the game ends |
-| `phase "<name>" [mode=turn\|simultaneous\|auto]` | a phase of the round |
+| `phase "<name>" [mode=turn\|simultaneous\|auto] [laps=<n>] [order=reverse\|clockwise\|counterclockwise]` | a phase of the round; `laps` = how many times it goes around the players, `order` = its own order (turn-based phases only) |
 | `step "<name>"` | a step of the turn (of the last turn-based phase, or of the whole turn) |
 
 `turns` options:
@@ -587,15 +597,15 @@ An automation with no `on` lines is started only by a button. The moves of an au
 | `on game.start` / `on game.end` | the game starts / ends |
 | `on round.start` / `on round.end` | a round starts / ends |
 | `on phase.start ["<phase>"]` / `on phase.end ["<phase>"]` | a phase (or that phase) starts / ends |
-| `on turn.start` / `on turn.end` | a player's turn starts / ends |
+| `on turn.start ["<phase>"]` / `on turn.end ["<phase>"]` | a player's turn (or one in that phase) starts / ends |
 | `on step.start ["<step>"]` / `on step.end ["<step>"]` | a step (or that step) starts / ends |
-| `on enter @<place>` | a piece enters a grid, a zone or a named piece |
+| `on enter @<place>` | a piece enters a grid, a zone or a named piece; `@common` and `@area` are the common areas and the player's ones |
 | `on leave @<place>` | a piece leaves it |
 | `on flip @<place>` | a card already there is turned over (once per card) |
 | `on counter @<name>` | that counter changes |
 | `on deck.empty @<deck>` | the last card of that deck is taken |
 
-`on enter`, `on leave` and `on flip` accept the piece filters (`set=`, `face=`, `<column>=<value>`) and `step "<step>"` to apply only in that step: `on flip @grid set=productions face=down step "Stage"`. In these automations `@this` is the card that entered, left or was flipped, and `{card.<field>}` one of its fields, also in place names: `@supply-{card.type}`.
+`on enter`, `on leave` and `on flip` accept the piece filters (`set=`, `face=`, `<column>=<value>`) and `step "<step>"` or `phase "<phase>"` to apply only in that step or phase: `on flip @grid set=productions face=down step "Stage"`, `on enter @common phase "Place"`. In these automations `@this` is the card that entered, left or was flipped, and `{card.<field>}` one of its fields, also in place names: `@supply-{card.type}`.
 
 ### Automations: conditions
 
@@ -628,7 +638,7 @@ The place can also be `@table` (the whole table), `@common` (the common areas), 
 | `rotate @<place> [90\|-90\|180] [each]` | rotates (degrees clockwise, 90 if missing) |
 | `lock @<place> [each]` / `unlock @<place> [each]` | locks / unlocks the pieces |
 | `raise @<place> [each]` / `lower @<place> [each]` | brings above / below the other pieces |
-| `shuffle @<deck>` | shuffles |
+| `shuffle @<deck> [reshuffle=@<zone>]` | shuffles; with `reshuffle`, when the deck has run out it rebuilds it from the zone's cards |
 | `counter @<name> +<n>\|-<n>\|=<n>` | changes the counter; the number can be a field: `-{card.cost}`, `={calc.total}` |
 | `roll @<die>` | rolls the die |
 | `log "<text>"` | a line in the log |

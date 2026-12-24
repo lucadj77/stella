@@ -44,6 +44,8 @@ import { ttsCloudEnv } from './tts/env'
 import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf } from './export/docPdf'
+import { toBooklet } from './export/booklet'
+import { docFileName } from '../shared/booklet'
 import { pageOverflows, pagePngNames, pagesHtml } from '../shared/pagesExport'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
@@ -189,7 +191,7 @@ Commands:
                                        of pages, one row per page) with its page template and
                                        the variants cover, text and picture, picture and back,
                                        as New advanced document in the app (backup first)
-  export-doc <project> [<name>] [--format pdf|html|docx|md|png] [--out folder] [--lang L]
+  export-doc <project> [<name>] [--format pdf|html|docx|md|png] [--booklet] [--out folder] [--lang L]
                                        Export the documents, all or one, as in the app: PDF
                                        (default), standalone HTML, Word (docx), or Markdown with
                                        the cards as PNG files (default folder: export/docs);
@@ -1327,12 +1329,15 @@ async function exportDoc(p: Parsed): Promise<number> {
   if (kind === 'png' && list.length && !pageSets.length)
     throw new CliError('--format png: only for advanced documents (sets of pages)')
   const out = typeof p.flags.out === 'string' ? resolve(p.flags.out) : undefined
+  // --booklet: il PDF a libretto, due pagine per foglio da piegare
+  const booklet = !!p.flags.booklet
+  if (booklet && kind !== 'pdf') throw new CliError('--booklet: only with --format pdf')
   for (const s of pageSets) {
     if (kind === 'md' || kind === 'docx') {
       print(`${s.name}: an advanced document exports as pdf, html or png only`)
       continue
     }
-    await exportPageDoc(project, s.name, kind, out, p)
+    await exportPageDoc(project, s.name, kind, out, p, booklet)
   }
   if (kind === 'png') return 0
   // --lang vale al posto della lingua scritta nel documento (anche la principale)
@@ -1341,7 +1346,7 @@ async function exportDoc(p: Parsed): Promise<number> {
   const problems = documentReport(project, name)
   for (const d of list) {
     const localization = documentLocalization(project.file, project.sets, d.text, lang)
-    const files = await renderDocument({
+    let files = await renderDocument({
       project: localization?.project ?? project.file.name,
       author: project.file.author,
       version: project.file.version,
@@ -1361,6 +1366,13 @@ async function exportDoc(p: Parsed): Promise<number> {
         numberFormats: project.file.numberFormats
       }
     })
+    if (booklet)
+      files = await Promise.all(
+        files.map(async (f) => ({
+          path: docFileName(d.name, 'pdf', true),
+          data: await toBooklet(f.data as Uint8Array)
+        }))
+      )
     const dir = await writeDocumentExport(project.folder, files, out)
     print(`${d.name}: ${files.length} files in ${dir}`)
     for (const x of problems.filter((x) => x.document === d.name))
@@ -1378,7 +1390,8 @@ async function exportPageDoc(
   name: string,
   kind: 'pdf' | 'html' | 'png',
   out: string | undefined,
-  p: Parsed
+  p: Parsed,
+  booklet = false
 ): Promise<void> {
   const [language] = cliLanguages(project, p)
   const sets = buildSets(project, [name], language)
@@ -1387,6 +1400,8 @@ async function exportPageDoc(
     print(`${name}: no pages`)
     return
   }
+  // nelle altre lingue il file ha il codice della lingua, come nell'app
+  const base = language ? `${name}-${language}` : name
   const dir = await mkdtemp(join(tmpdir(), 'stella-pages-'))
   try {
     const job = (format: 'svg' | 'png', folder: string): ExportJob => ({
@@ -1398,17 +1413,19 @@ async function exportPageDoc(
     })
     await exportJob(project, job(kind === 'png' ? 'png' : 'svg', dir), true)
     const order = (f: string): number => Number(/\d+/.exec(f)?.[0] ?? 0)
-    const files = (await readdir(dir))
+    // l'esportazione mette le altre lingue in una sottocartella con il loro codice
+    const from = language ? join(dir, language) : dir
+    const files = (await readdir(from))
       .filter((f) => f.endsWith(kind === 'png' ? '.png' : '.svg'))
       .sort((a, b) => order(a) - order(b))
     let written: DocExportFile[]
     if (kind === 'png') {
-      const names = pagePngNames(name, files.length)
+      const names = pagePngNames(base, files.length)
       written = await Promise.all(
-        files.map(async (f, i) => ({ path: names[i], data: await readFile(join(dir, f)) }))
+        files.map(async (f, i) => ({ path: names[i], data: await readFile(join(from, f)) }))
       )
     } else {
-      const svgs = await Promise.all(files.map((f) => readFile(join(dir, f), 'utf8')))
+      const svgs = await Promise.all(files.map((f) => readFile(join(from, f), 'utf8')))
       for (const o of pageOverflows(svgs))
         print(
           `Warning, page ${o.page}: the text of layer ${o.layers.map((l) => `"${l}"`).join(', ')} does not fit` +
@@ -1417,7 +1434,12 @@ async function exportPageDoc(
               : '')
         )
       const html = pagesHtml(svgs, tpl.width, tpl.height, name)
-      written = [{ path: `${name}.${kind}`, data: kind === 'pdf' ? await htmlToPdf(html) : html }]
+      written = [
+        {
+          path: docFileName(base, kind, booklet),
+          data: kind === 'pdf' ? await htmlToPdf(html, { booklet }) : html
+        }
+      ]
     }
     const at = await writeDocumentExport(project.folder, written, out)
     print(`${name}: ${written.length} files in ${at}`)

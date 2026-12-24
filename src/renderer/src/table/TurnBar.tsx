@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useI18n } from '../i18n/context'
 import {
   flowPhases,
+  phaseLaps,
   seatOrder,
   turnRights,
   type TableFlow,
@@ -131,6 +132,11 @@ export default function TurnBar({
             {flow.maxRounds !== null ? `/${flow.maxRounds}` : ''}
           </strong>
           {phase.name && <span>{phase.name}</span>}
+          {phaseLaps(phase) > 1 && (
+            <span className="table-turn-step">
+              {t('table.turn.lapOf', { n: (turn.lap ?? 0) + 1, of: phaseLaps(phase) })}
+            </span>
+          )}
           {phase.mode === 'turn' && turn.active !== null && (
             <>
               {chip(turn.active, 'active')}

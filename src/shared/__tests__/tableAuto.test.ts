@@ -153,6 +153,16 @@ describe('running automations', () => {
     expect(after.pieces.filter((p) => p.x <= 40 && p.y === 0)).toHaveLength(3)
     expect(after.pieces.filter((p) => p.x === 100)).toHaveLength(0)
   })
+  it('makes a new deck from the discards when it shuffles an empty deck', () => {
+    const s: TableState = {
+      nextId: 10,
+      pieces: [card('x1', 100, 0, [5], { faceUp: true }), card('x2', 101, 1, [6], { faceUp: true })]
+    }
+    expect(runAutomation(auto(['shuffle @deck']), s, world, 0)?.steps ?? []).toHaveLength(0)
+    const after = play(s, runAutomation(auto(['shuffle @deck reshuffle=@discard']), s, world, 0))
+    expect(after.pieces.filter((p) => p.x === 100)).toHaveLength(0)
+    expect(after.pieces.find((p) => p.name === 'deck')?.cards).toHaveLength(2)
+  })
   it('skips when a condition is false and deals into hands', () => {
     const s: TableState = {
       nextId: 10,

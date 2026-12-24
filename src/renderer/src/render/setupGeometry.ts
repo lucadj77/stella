@@ -773,3 +773,55 @@ export function setupWithText(setup: Setup, f: (s: string) => string): Setup {
     )
   }
 }
+
+/**
+ * La griglia disegnata su un tabellone o una plancia, come griglia del tavolo: dove comincia
+ * (dall'angolo in alto a sinistra del componente), quante righe e colonne, la misura di una
+ * casella e lo spazio fra le caselle, in mm del tavolo. Solo la prima griglia del template, se le
+ * caselle stanno in righe e colonne regolari (non esagoni sfalsati) e il componente è dritto;
+ * null altrimenti.
+ */
+export function boardGridSpec(
+  board: SetupItem,
+  sets: LoadedSet[],
+  templates: Template[]
+): { x: number; y: number; rows: number; cols: number; w: number; h: number; gap: number } | null {
+  if ((board.kind !== 'card' && board.kind !== 'deck') || board.rotate % 360 !== 0) return null
+  const t = cardTemplate(board.card, sets, templates)
+  const size = cardSize(board.card, sets, templates, board.scale ?? 1)
+  if (!t || !size) return null
+  const g = boardGrids(t, size.side)[0]
+  if (!g) return null
+  const geo = gridGeometry(g)
+  const k = size.w / t.width
+  const n = geo.centers.length
+  if (!n || n !== g.rows * g.columns) return null
+  const at = (r: number, c: number): { x: number; y: number } => {
+    const p = geo.centers[r * g.columns + c]
+    return { x: (g.x + p.x) * k, y: (g.y + p.y) * k }
+  }
+  const first = at(0, 0)
+  const px = g.columns > 1 ? at(0, 1).x - first.x : geo.cell.w * k
+  const py = g.rows > 1 ? at(1, 0).y - first.y : geo.cell.h * k
+  // righe e colonne regolari: ogni centro dove lo mette il passo, con mezzo millimetro di margine
+  for (let r = 0; r < g.rows; r++)
+    for (let c = 0; c < g.columns; c++) {
+      const p = at(r, c)
+      if (Math.abs(p.x - (first.x + c * px)) > 0.5 || Math.abs(p.y - (first.y + r * py)) > 0.5)
+        return null
+    }
+  const w = geo.cell.w * k
+  const h = geo.cell.h * k
+  const round = (v: number): number => Math.round(v * 10) / 10
+  // una griglia del tavolo ha un solo spazio fra le caselle: la media dei due
+  const gap = Math.max(0, (px - w + (py - h)) / 2)
+  return {
+    x: round(first.x - w / 2),
+    y: round(first.y - h / 2),
+    rows: g.rows,
+    cols: g.columns,
+    w: round(w),
+    h: round(h),
+    gap: round(gap)
+  }
+}

@@ -212,6 +212,16 @@ step "Gioca"
 phase "Mercato" mode=simultaneous
 ```
 
+Una fase può anche fare più giri dei giocatori, con `laps=<n>`, e avere un ordine suo, con `order=reverse` (dall'ultimo giocatore al primo), `clockwise` o `counterclockwise`. Per esempio un gioco in cui ognuno piazza una pedina per tre giri, ne riprende una per tre giri al contrario, poi si giocano le carte tutti insieme:
+
+```table
+phase "Piazza" laps=3
+phase "Riprendi" laps=3 order=reverse
+phase "Mercato" mode=simultaneous
+```
+
+La barra del turno mostra il giro («Giro 2/3»), e ogni giro è un turno nuovo per `on turn.start` e `on turn.end`.
+
 ### 6. La prima automazione
 
 Un'**automazione** è una regola che il tavolo applica da solo. Ha tre parti:
@@ -521,7 +531,7 @@ Opzioni dei mazzi:
 
 | Riga | Che cosa fa |
 | --- | --- |
-| `grid <nome> <x>,<y> <R>x<C> cell=<set>\|<L>x<A> [gap=<mm>] [snap]` | una griglia di R righe e C colonne; caselle grandi come le carte del set (che di base accettano solo quel set) o in mm |
+| `grid <nome> <x>,<y> <R>x<C> cell=<set>\|<L>x<A> [gap=<mm>] [snap] [on=@<nome>]` | una griglia di R righe e C colonne; caselle grandi come le carte del set (che di base accettano solo quel set) o in mm; con `on=@<nome>` sta sopra quel componente (`x,y` dal suo angolo), che resta bloccato |
 | `cell <griglia> all\|<r>,<c>\|<r>,<c>-<r>,<c> [opzioni]` | cambia le regole di alcune caselle (contate da 1) |
 | `fill <griglia> <caselle> from=@<mazzo> [face=up\|down\|any]` | all'inizio, una carta per casella da quel mazzo |
 | `snap <x>,<y> [rotate=<gradi>] [accepts=…] [face=…]` | un punto dove i pezzi si agganciano |
@@ -535,10 +545,10 @@ Opzioni di `cell`: `accepts=any|none|<set>,<set>` (che cosa accetta), `face=up|d
 
 | Riga | Che cosa fa |
 | --- | --- |
-| `piece pawn\|meeple\|cube\|disc[:<colore>] <x>,<y>` | un pezzo generico |
-| `die d4\|d6\|d8\|d10\|d12\|d20[:<colore>] <x>,<y> ["<etichetta>"]` | un dado con i numeri |
+| `piece pawn\|meeple\|cube\|disc[:<colore>] <x>,<y> [scale=<n>%]` | un pezzo generico; `scale=150%` lo fa grande una volta e mezza (vale anche per `die` e `counter`) |
+| `die d4\|d6\|d8\|d10\|d12\|d20[:<colore>] <x>,<y> [scale=<n>%] ["<etichetta>"]` | un dado con i numeri |
 | `die <set>[/<n>] <x>,<y>` | un dado con le facce di un set |
-| `counter <x>,<y> [value=<n>] [color=<colore>] [score] [hidden] ["<etichetta>"]` | un contatore; `score` mostra il totale dei punti; `hidden` lo nasconde (lo usano solo le automazioni) |
+| `counter <x>,<y> [scale=<n>%] [value=<n>] [color=<colore>] [score] [hidden] ["<etichetta>"]` | un contatore; `score` mostra il totale dei punti; `hidden` lo nasconde (lo usano solo le automazioni) |
 | `supply <carta o pezzo> <x>,<y> [count=<n>] [name=<nome>] ["<etichetta>"]` | una riserva di pezzi uguali (senza fine senza `count`) |
 | `supply <carta> on=@<griglia> each [count=<n>]` | una riserva in ogni casella della griglia |
 | `bag <x>,<y> <pezzo>[*<n>] … [color=<colore>] [shuffle=no] ["<etichetta>"]` | un sacchetto da cui si pesca a caso |
@@ -552,7 +562,7 @@ Opzioni di `cell`: `accepts=any|none|<set>,<set>` (che cosa accetta), `face=up|d
 | --- | --- |
 | `turns [order=…] [first=…] [pass=yes] [rotatefirst=yes] [marker=@<nome>]` | si gioca a turno |
 | `round ["<nome>"] [max=<n>]` | il nome dei round; dopo `max` round la partita finisce |
-| `phase "<nome>" [mode=turn\|simultaneous\|auto]` | una fase del round |
+| `phase "<nome>" [mode=turn\|simultaneous\|auto] [laps=<n>] [order=reverse\|clockwise\|counterclockwise]` | una fase del round; `laps` = quanti giri dei giocatori fa, `order` = un ordine suo (solo nelle fasi a turno) |
 | `step "<nome>"` | un passo del turno (dell'ultima fase a turni, o del turno intero) |
 
 Opzioni di `turns`:
@@ -587,15 +597,15 @@ Un'automazione senza righe `on` parte solo da un pulsante. Le mosse di un'automa
 | `on game.start` / `on game.end` | inizia / finisce la partita |
 | `on round.start` / `on round.end` | inizia / finisce un round |
 | `on phase.start ["<fase>"]` / `on phase.end ["<fase>"]` | inizia / finisce una fase (o quella fase) |
-| `on turn.start` / `on turn.end` | inizia / finisce il turno di un giocatore |
+| `on turn.start ["<fase>"]` / `on turn.end ["<fase>"]` | inizia / finisce il turno di un giocatore (o un turno in quella fase) |
 | `on step.start ["<passo>"]` / `on step.end ["<passo>"]` | inizia / finisce un passo (o quel passo) |
-| `on enter @<posto>` | un pezzo entra in una griglia, una zona o un pezzo con nome |
+| `on enter @<posto>` | un pezzo entra in una griglia, una zona o un pezzo con nome; `@common` e `@area` sono le aree comuni e quelle del giocatore |
 | `on leave @<posto>` | un pezzo esce da lì |
 | `on flip @<posto>` | si volta una carta che sta già lì (una volta per carta) |
 | `on counter @<nome>` | quel contatore cambia |
 | `on deck.empty @<mazzo>` | si prende l'ultima carta di quel mazzo |
 
-`on enter`, `on leave` e `on flip` accettano i filtri dei pezzi (`set=`, `face=`, `<colonna>=<valore>`) e `step "<passo>"` per valere solo in quel passo: `on flip @griglia set=produzioni face=down step "Manda in scena"`. In queste automazioni `@this` è la carta entrata, uscita o voltata, e `{card.<campo>}` un suo campo, anche nei nomi dei posti: `@riserva-{card.tipo}`.
+`on enter`, `on leave` e `on flip` accettano i filtri dei pezzi (`set=`, `face=`, `<colonna>=<valore>`) e `step "<passo>"` o `phase "<fase>"` per valere solo in quel passo o in quella fase: `on flip @griglia set=produzioni face=down step "Manda in scena"`, `on enter @common phase "Piazza"`. In queste automazioni `@this` è la carta entrata, uscita o voltata, e `{card.<campo>}` un suo campo, anche nei nomi dei posti: `@riserva-{card.tipo}`.
 
 ### Automazioni: condizioni
 
@@ -628,7 +638,7 @@ Il posto può essere anche `@table` (tutto il tavolo), `@common` (le aree comuni
 | `rotate @<posto> [90\|-90\|180] [each]` | ruota (gradi in senso orario, 90 se mancano) |
 | `lock @<posto> [each]` / `unlock @<posto> [each]` | blocca / sblocca i pezzi |
 | `raise @<posto> [each]` / `lower @<posto> [each]` | porta sopra / sotto gli altri pezzi |
-| `shuffle @<mazzo>` | mescola |
+| `shuffle @<mazzo> [reshuffle=@<zona>]` | mescola; con `reshuffle`, se il mazzo è finito lo rifà con le carte della zona |
 | `counter @<nome> +<n>\|-<n>\|=<n>` | cambia il contatore; il numero può essere un campo: `-{card.costo}`, `={calc.totale}` |
 | `roll @<dado>` | tira il dado |
 | `log "<testo>"` | una riga nel registro |

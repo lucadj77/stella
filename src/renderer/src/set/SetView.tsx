@@ -953,7 +953,15 @@ export default function SetView({
           layer={writingDoc}
           pages={
             card?.template.kind === 'page' && set.data
-              ? { entries: pageEntries(set.data, card.template), page: current + 1 }
+              ? {
+                  // scrivendo una colonna tradotta (text@en) l'indice e i rimandi sono in quella lingua
+                  entries: pageEntries(
+                    set.data,
+                    card.template,
+                    splitLanguage(writing).language ?? undefined
+                  ),
+                  page: current + 1
+                }
               : undefined
           }
           title={t('write.cardTitle', { card: `${words.title} ${current + 1}`, field: writing })}

@@ -309,38 +309,43 @@ export function DocumentBlocks({
   return groups(blocks).map(({ box, items }) => {
     /* chiave per posizione: scrivendo prima di una carta la carta non si ridisegna */
     const list = items.map(({ block: b, k }) => (
-      <div
-        key={`${k}:${b.kind}`}
-        className={blockClass(b, k === items[0].k)}
-        data-from={b.from}
-        onClick={(e) => {
-          // un clic su un collegamento o una selezione di testo non sposta il cursore
-          // dentro una carta (testo con le funzioni avanzate) il clic resta alla carta, che si
-          // seleziona
-          if (!onPick || !window.getSelection()?.isCollapsed) return
-          e.stopPropagation()
-          onPick(b.from)
-        }}
-      >
-        <Block
-          block={b}
-          ctx={ctx}
-          templates={templates}
-          settings={settings}
-          width={width}
-          edit={edit?.from === b.from ? edit : undefined}
-        />
-      </div>
+      <Fragment key={`${k}:${b.kind}`}>
+        {/* un blocco a lato dopo <!-- clear -->: scende lui, e con lui il testo che segue */}
+        {!box && b.clear && blockWrap(b) && <div className="doc-clear" />}
+        <div
+          className={blockClass(b, k === items[0].k)}
+          data-from={b.from}
+          onClick={(e) => {
+            // un clic su un collegamento o una selezione di testo non sposta il cursore
+            // dentro una carta (testo con le funzioni avanzate) il clic resta alla carta, che si
+            // seleziona
+            if (!onPick || !window.getSelection()?.isCollapsed) return
+            e.stopPropagation()
+            onPick(b.from)
+          }}
+        >
+          <Block
+            block={b}
+            ctx={ctx}
+            templates={templates}
+            settings={settings}
+            width={width}
+            edit={edit?.from === b.from ? edit : undefined}
+          />
+        </div>
+      </Fragment>
     ))
     return box ? (
-      <div
-        key={`box:${items[0].k}`}
-        className={boxClass(box, items[0].block)}
-        style={boxStyle(box.style, variables)}
-        data-box-from={box.from}
-      >
-        {list}
-      </div>
+      <Fragment key={`box:${items[0].k}`}>
+        {box.style.wrap && items[0].block.clear && <div className="doc-clear" />}
+        <div
+          className={boxClass(box, items[0].block)}
+          style={boxStyle(box.style, variables)}
+          data-box-from={box.from}
+        >
+          {list}
+        </div>
+      </Fragment>
     ) : (
       list
     )

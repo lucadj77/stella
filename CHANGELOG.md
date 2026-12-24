@@ -4,6 +4,58 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.21.0-beta.2
+
+### English
+
+#### New
+
+- **Guided setup for a new table.** An empty game table now offers **Guided setup**: you pick which components are in the game from their thumbnails, then answer a few questions on each one (common area or each player's area, a whole copy for each player, the cards with the player's number in a data field or the deck dealt out evenly, cards in hand at the start, cards laid out in a grid on the table or on a board, what happens to the cards left over, a discard pile, what happens when the deck runs out), add generic pieces such as pawns and cubes, and Stella writes the table with everything laid out. When a grid goes on a board, it explains how the grid is placed and how to adjust it. Then it asks about the rules: turns, who starts, how many rounds, phases and steps, what happens by itself in each step (draw cards, refill the grid, wait until a card is played) and the rows of the score sheet. The table then opens in **Prepare the table** to adjust it.
+- **Grids on a board.** A grid can sit on a card or deck with a name, such as a board or a player mat (`grid … on=@board`): it moves with it, and the component stays locked. In **Prepare the table**, a grid has **On a component** and **Use the grid drawn on it**, which takes rows, columns and sizes from the grid in the board's template.
+- **Shuffle can rebuild an empty deck.** The **Shuffle** action of an automation has **when empty reshuffle**, like **Refill** and **Deal**: when the deck has run out it makes a new one with the cards of that zone (`on deck.empty @deck` + `shuffle @deck reshuffle=@discards`).
+- **Phases with laps and their own order.** A phase can go around the players several times (`phase "Place" laps=3`) and have its own order, such as from the last player to the first (`order=reverse`): games where everyone places pawns for three laps and then takes them back the other way round now work. The turn bar shows the lap. In **Prepare the table** the **Turns** section has **Laps** and **Order** for each phase.
+- **More in the guided setup.** Counters for each player or for the table, and new things that happen by themselves: cards dealt to every player at the start of a phase, dice rolled, the cards of a grid turned face up, the turn that ends when you put a piece in the common area or in your own, the game that ends when a counter reaches a value.
+- **Automations on areas and phases.** `on enter @common` and `on enter @area` start when a piece enters the common areas or the player's areas; `phase "<phase>"` limits `on enter`, `on leave` and `on flip` to a phase, and `on turn.start "<phase>"` to the turns of that phase.
+- **Resize pawns, dice and counters.** On the table a chosen pawn, cube, token, counter or die has a handle in its corner that makes it bigger or smaller, keeping its shape; in **Prepare the table** they have **Size (%)** (`scale=150%`). Cards and the components of the project keep their size.
+- **Booklet PDF.** A button next to **Standard PDF** in **Export document…** (simple and advanced documents), also with `export-doc --booklet`: two pages per sheet twice as wide as the page (A5 on landscape A4, A4 on A3), in booklet order, to print double-sided flipping on the short edge, fold in half and nest. The blank pages needed to reach a multiple of four go at the end.
+
+#### Improved
+
+- **Components only in Prepare the table.** The **Components** panel, with the sets of the project and the generic pieces, has moved from the **Game** menu to the bar of **Prepare the table**: a component dragged from it onto an area becomes an element of that area, and in a player's area pawns, cubes and counters take the player's color. On an empty table it opens by itself.
+- **Panel** and **Preferences** now work in **Prepare the table** too: **Panel** closes the right panel to leave more room for the table.
+- **Public link of an online table.** Stella waits until Cloudflare has really turned the link on before showing it, asks for another one if it takes too long, keeps waiting up to 30 minutes with a **Stop waiting** button, and warns you if the tunnel closes. Guests load the app files compressed and cached, which helps on slow links.
+
+#### Fixes
+
+- **Italic at the right edge.** In advanced text, the last letter of an italic line that reaches the right side of the box is no longer cut.
+- **`<!-- clear -->` before a block at the side** now moves the following text down too, not only the block.
+- **Advanced documents in another language.** The index and `{page:…}` references use the translated titles and headings (`title@en`, `text@en`), and the exported file has the language code in its name (`Rules-en.pdf`), so it no longer overwrites the main language one. `export-doc --lang` of an advanced document no longer writes empty files.
+
+### Italiano
+
+#### Novità
+
+- **Percorso guidato per un tavolo nuovo.** Un tavolo di gioco vuoto ora propone **Percorso guidato**: scegli dalle miniature quali componenti sono in gioco, poi rispondi a qualche domanda su ognuno (area comune o di ogni giocatore, una copia intera a testa, le carte con il numero del giocatore indicato in un campo dei dati o il mazzo diviso in parti uguali, carte in mano all'inizio, carte in una griglia sul tavolo o su un tabellone, che cosa succede alle carte che avanzano, una pila degli scarti, che cosa succede quando il mazzo finisce), aggiungi pezzi generici come pedine e cubetti, e Stella scrive il tavolo con tutto già disposto. Quando una griglia va su un tabellone, spiega come viene posata e come sistemarla. Poi chiede le regole: turni, chi inizia, quanti round, fasi e passi, che cosa succede da solo in ogni passo (pescare carte, riempire la griglia, aspettare che si giochi una carta) e le righe del foglio dei punteggi. Poi il tavolo si apre in **Prepara il tavolo** per ritoccarlo.
+- **Griglie su un tabellone.** Una griglia può stare sopra una carta o un mazzo con un nome, come un tabellone o una plancia (`grid … on=@tabellone`): si sposta con lui, e il componente resta bloccato. In **Prepara il tavolo** una griglia ha **Sopra un componente** e **Usa la griglia disegnata sopra**, che prende righe, colonne e misure dalla griglia del template del tabellone.
+- **Mescola può rifare un mazzo finito.** L'azione **Mescola** di un'automazione ha **se finisce rimescola**, come **Riempi** e **Dai carte**: quando il mazzo è finito ne fa uno nuovo con le carte di quella zona (`on deck.empty @mazzo` + `shuffle @mazzo reshuffle=@scarti`).
+- **Fasi con più giri e un ordine proprio.** Una fase può fare più giri dei giocatori (`phase "Piazza" laps=3`) e avere un ordine suo, come dall'ultimo giocatore al primo (`order=reverse`): ora funzionano i giochi in cui ognuno piazza pedine per tre giri e poi le riprende al contrario. La barra del turno mostra il giro. In **Prepara il tavolo** la sezione **Turni** ha **Giri** e **Ordine** per ogni fase.
+- **Più cose nel percorso guidato.** I contatori, per ogni giocatore o per il tavolo, e nuove cose che succedono da sole: carte date a ogni giocatore all'inizio di una fase, dadi tirati, le carte di una griglia che si scoprono, il turno che finisce quando metti un pezzo nell'area comune o nella tua, la partita che finisce quando un contatore arriva a un valore.
+- **Automazioni sulle aree e sulle fasi.** `on enter @common` e `on enter @area` partono quando un pezzo entra nelle aree comuni o in quelle del giocatore; `phase "<fase>"` limita `on enter`, `on leave` e `on flip` a una fase, e `on turn.start "<fase>"` ai turni di quella fase.
+- **Pedine, dadi e contatori ridimensionabili.** Sul tavolo una pedina, un cubetto, un segnalino, un contatore o un dado scelto ha nell'angolo una maniglia che lo ingrandisce o lo rimpicciolisce, tenendo la forma; in **Prepara il tavolo** hanno **Misura (%)** (`scale=150%`). Le carte e i componenti del progetto restano della loro misura.
+- **PDF a libretto.** Un pulsante accanto a **PDF standard** in **Esporta documento…** (documenti semplici e avanzati), anche con `export-doc --booklet`: due pagine per foglio largo il doppio della pagina (A5 su A4 orizzontale, A4 su A3), nell'ordine del libretto, da stampare fronte-retro con rilegatura sul lato corto, piegare a metà e infilare. Le pagine bianche che servono per arrivare a un multiplo di quattro vanno in fondo.
+
+#### Migliorato
+
+- **Componenti solo in Prepara il tavolo.** Il pannello **Componenti**, con i set del progetto e i pezzi generici, passa dal menu **Partita** alla barra di **Prepara il tavolo**: un componente trascinato su un'area diventa un elemento di quell'area, e nell'area di un giocatore pedine, cubetti e contatori prendono il suo colore. Su un tavolo vuoto si apre da solo.
+- **Pannello** e **Preferenze** ora funzionano anche in **Prepara il tavolo**: **Pannello** chiude il pannello a destra per lasciare più spazio al tavolo.
+- **Link pubblico del tavolo in rete.** Stella aspetta che Cloudflare abbia davvero attivato il link prima di mostrarlo, ne chiede un altro se tarda, continua ad aspettare fino a 30 minuti con il pulsante **Smetti di aspettare** e avvisa se il tunnel si chiude. Gli ospiti caricano i file dell'app compressi e in cache, il che aiuta con i collegamenti lenti.
+
+#### Correzioni
+
+- **Corsivo sul bordo destro.** Nel testo avanzato l'ultima lettera di una riga in corsivo che arriva al lato destro del riquadro non viene più tagliata.
+- **`<!-- clear -->` prima di un blocco a lato** ora fa scendere anche il testo che segue, non solo il blocco.
+- **Documenti avanzati in un'altra lingua.** Indice e rimandi `{page:…}` usano i titoli tradotti (`title@en`, `text@en`), e il file esportato ha il codice della lingua nel nome (`Regolamento-en.pdf`), così non sovrascrive quello della lingua principale. `export-doc --lang` di un documento avanzato non scrive più file vuoti.
+
 ## 1.21.0-beta.1
 
 ### English

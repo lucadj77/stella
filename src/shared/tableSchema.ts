@@ -7,7 +7,7 @@
 
 import type { TableVariant } from './tableVariants'
 import { parseSetup, setupLine, type Setup, type SetupItem } from './model/setup'
-import type { TableFlow } from './tableTurns'
+import type { FlowPhase, TableFlow } from './tableTurns'
 import { newAutomation, parseAutoLine, type Automation } from './tableAuto'
 import { hexHeight, newSnapGrid, type SnapGrid } from './tableGrid'
 import {
@@ -49,6 +49,11 @@ export interface TableGrid {
   label: string
   /** Una regola per casella, [riga][colonna] da 0 */
   rules: CellRule[][]
+  /**
+   * `on=@nome`: la griglia sta sopra quel componente (un tabellone, una plancia): x e y si contano
+   * dal suo angolo in alto a sinistra, e il componente resta bloccato sul tavolo
+   */
+  on?: string
 }
 
 /** All'inizio della partita: carte pescate da un mazzo con nome, una per casella */
@@ -117,6 +122,8 @@ export interface TableToken {
   score?: boolean
   /** counter: non si vede sul tavolo e non allarga l'area (`hidden`); le automazioni lo usano */
   hidden?: boolean
+  /** piece, die, counter: la misura rispetto a quella di partenza (`scale=150%` → 1.5) */
+  scale?: number
 }
 
 /**
@@ -631,7 +638,7 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       const allowed: Record<string, string[]> = {
         turns: ['order', 'first', 'pass', 'rotatefirst', 'marker'],
         round: ['max'],
-        phase: ['mode'],
+        phase: ['mode', 'laps', 'order'],
         step: []
       }
       if ([...opts.keys()].some((k) => !allowed[head].includes(k))) return bad()
@@ -680,7 +687,20 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       if (head === 'phase') {
         const mode = opts.get('mode') ?? 'turn'
         if (mode !== 'turn' && mode !== 'simultaneous' && mode !== 'auto') return bad()
-        f.phases.push({ name: label, mode, steps: [] })
+        const ph: FlowPhase = { name: label, mode, steps: [] }
+        const laps = opts.get('laps')
+        if (laps) {
+          if (!/^\d+$/.test(laps) || Number(laps) < 1 || Number(laps) > 20 || mode === 'auto')
+            return bad()
+          if (Number(laps) > 1) ph.laps = Number(laps)
+        }
+        const order = opts.get('order')
+        if (order) {
+          if (!['reverse', 'clockwise', 'counterclockwise'].includes(order) || mode !== 'turn')
+            return bad()
+          ph.order = order as FlowPhase['order']
+        }
+        f.phases.push(ph)
         return
       }
       // un passo va nell'ultima fase a turni; senza fasi, in quella implicita
@@ -771,9 +791,11 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       let cell: TableGrid['cell'] | null = null
       let gap = 0
       let snap = false
+      let on: string | undefined
       for (const o of opts) {
         const kv = /^([a-z]+)=(.+)$/i.exec(o)
         if (o.toLowerCase() === 'snap') snap = true
+        else if (kv && kv[1].toLowerCase() === 'on' && /^@[^\s@]+$/.test(kv[2])) on = kv[2].slice(1)
         else if (kv && kv[1].toLowerCase() === 'cell') {
           const mm = MM_SIZE.exec(kv[2])
           cell = mm
@@ -798,7 +820,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         gap,
         snap,
         label,
-        rules: Array.from({ length: rows }, () => Array.from({ length: cols }, base))
+        rules: Array.from({ length: rows }, () => Array.from({ length: cols }, base)),
+        ...(on ? { on } : {})
       })
       return
     }
@@ -876,6 +899,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
         if (sz) {
           t.w = num(sz[1])
           t.h = num(sz[2])
+        } else if (key === 'scale' && head !== 'note' && /^\d+(?:[.,]\d+)?%$/.test(kv![2])) {
+          const k = num(kv![2].slice(0, -1)) / 100
+          if (!(k > 0)) return bad()
+          if (k !== 1) t.scale = k
         } else if (key === 'value' && /^-?\d+$/.test(kv![2])) t.value = Number(kv![2])
         else if (key === 'color' && loose) t.ref = `@${head}:${kv![2]}`
         else if (key === 'name' && /^[\w-]+$/.test(kv![2])) t.name = kv![2]
@@ -1170,6 +1197,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
 const mm = (n: number): string => String(Math.round(n * 10) / 10)
 const refSet = (set: string): string => set.replace(/%/g, '%25').replace(/ /g, '%20')
 
+/** L'opzione ` scale=N%` di un pezzo, vuota alla misura di partenza */
+const scaleOpt = (k?: number): string =>
+  k && k !== 1 ? ` scale=${Math.round(k * 1000) / 10}%` : ''
+
 /** Quello che serve per scrivere un pezzo del tavolo nello schema */
 export interface SchemaPiece {
   kind: 'card' | 'deck' | 'supply' | 'die' | 'counter' | 'bag' | 'note'
@@ -1246,13 +1277,13 @@ export function writeTableSchema(
       } else if (p.kind === 'counter') {
         const color = p.set.split(':')[1]
         lines.push(
-          `counter ${at}${p.value ? ` value=${p.value}` : ''}${color ? ` color=${color}` : ''}${caption}`
+          `counter ${at}${scale}${p.value ? ` value=${p.value}` : ''}${color ? ` color=${color}` : ''}${caption}`
         )
       } else if (p.kind === 'die')
         lines.push(
-          `die ${generic ?? `${refSet(p.set)}${p.die && p.die > 1 ? `/${p.die}` : ''}`} ${at}${caption}`
+          `die ${generic ?? `${refSet(p.set)}${p.die && p.die > 1 ? `/${p.die}` : ''}`} ${at}${scale}${caption}`
         )
-      else if (generic && p.kind === 'card') lines.push(`piece ${generic} ${at}`)
+      else if (generic && p.kind === 'card') lines.push(`piece ${generic} ${at}${scale}`)
       else if (p.kind === 'supply')
         lines.push(`supply ${ref} ${at}${p.count != null ? ` count=${p.count}` : ''}`)
       else if (p.kind === 'deck')
@@ -1352,7 +1383,7 @@ function areaLines(
     put(
       'grid',
       gi,
-      `grid ${g.name} ${mm(g.x)},${mm(g.y)} ${g.rows}x${g.cols} cell=${cell}${g.gap ? ` gap=${mm(g.gap)}` : ''}${g.snap ? ' snap' : ''}${quoted(g.label)}`
+      `grid ${g.name} ${mm(g.x)},${mm(g.y)} ${g.rows}x${g.cols} cell=${cell}${g.gap ? ` gap=${mm(g.gap)}` : ''}${g.snap ? ' snap' : ''}${g.on ? ` on=@${g.on}` : ''}${quoted(g.label)}`
     )
   })
   // le regole delle caselle diverse da quella di base, raccolte per regola uguale
@@ -1412,7 +1443,7 @@ function areaLines(
     )
   )
   a.tokens.forEach((t, ti) => {
-    const at = `${mm(t.x)},${mm(t.y)}${t.name ? ` name=${t.name}` : ''}`
+    const at = `${mm(t.x)},${mm(t.y)}${t.name ? ` name=${t.name}` : ''}${scaleOpt(t.scale)}`
     if (t.kind === 'note') {
       const color = t.ref.split(':')[1]
       put(
@@ -1467,9 +1498,19 @@ export function flowLines(f: TableFlow): string[] {
   const lines = [['turns', ...opts].join(' ')]
   lines.push(`round${quoted(f.roundLabel)}${f.maxRounds !== null ? ` max=${f.maxRounds}` : ''}`)
   // la fase implicita (senza nome, a turni) non si scrive: solo i suoi passi
-  const implicit = f.phases.length === 1 && !f.phases[0].name && f.phases[0].mode === 'turn'
+  const implicit =
+    f.phases.length === 1 &&
+    !f.phases[0].name &&
+    f.phases[0].mode === 'turn' &&
+    (f.phases[0].laps ?? 1) <= 1 &&
+    !f.phases[0].order
   for (const p of f.phases) {
-    if (!implicit) lines.push(`phase${quoted(p.name)}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}`)
+    if (!implicit)
+      lines.push(
+        `phase${quoted(p.name)}${p.mode !== 'turn' ? ` mode=${p.mode}` : ''}${
+          (p.laps ?? 1) > 1 ? ` laps=${p.laps}` : ''
+        }${p.order ? ` order=${p.order}` : ''}`
+      )
     for (const st of p.steps) lines.push(`step${quoted(st)}`)
   }
   return lines

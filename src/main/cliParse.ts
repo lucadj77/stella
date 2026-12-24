@@ -43,9 +43,16 @@ export function parseArgs(args: string[]): Parsed {
     else if (args[i + 1] !== undefined && !args[i + 1].startsWith('--')) {
       // i flag senza valore
       if (
-        ['json', 'csv', 'tts-cloud', 'tts-cloud-keep', 'notes', 'all-variables', 'status'].includes(
-          name
-        )
+        [
+          'json',
+          'csv',
+          'tts-cloud',
+          'tts-cloud-keep',
+          'notes',
+          'all-variables',
+          'status',
+          'booklet'
+        ].includes(name)
       )
         flags[name] = true
       else flags[name] = args[++i]
