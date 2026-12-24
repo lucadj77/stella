@@ -110,6 +110,7 @@ const api: Api = {
   tableNetStart: (projectName, pin) => ipcRenderer.invoke('tableNet:start', projectName, pin),
   tableNetTunnel: () => ipcRenderer.invoke('tableNet:tunnel'),
   tableNetHasTunnel: () => ipcRenderer.invoke('tableNet:hasTunnel'),
+  tableNetTunnelCancel: () => ipcRenderer.invoke('tableNet:tunnelCancel'),
   tableNetStop: () => ipcRenderer.invoke('tableNet:stop'),
   tableNetPublish: (game, views) => ipcRenderer.send('tableNet:publish', game, views),
   tableNetFace: (id, piece, card) => ipcRenderer.send('tableNet:face', id, piece, card),

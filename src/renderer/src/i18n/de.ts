@@ -6073,6 +6073,17 @@ export const de: Record<MessageKey, string> = {
   'table.net.public': 'Öffentlicher Link (Internet)',
   'table.net.opening':
     'Der öffentliche Link wird geöffnet… (beim ersten Mal lädt Stella cloudflared von Cloudflare herunter, 20-55 MB)',
+  'table.net.waitCloudflare':
+    'Warte, bis Cloudflare den Link aktiviert… (meist wenige Sekunden, manchmal einige Minuten)',
+  'table.net.waitCloudflareAgain':
+    'Cloudflare aktiviert den Link nur langsam: ein weiterer wurde angefordert (Versuch {n}), warte auf den ersten, der funktioniert…',
+  'table.net.waitCloudflareSlow':
+    'Cloudflare hat noch keinen der Links aktiviert: Das Problem liegt bei Cloudflare, manchmal dauert es eine Viertelstunde. Ich warte weiter, bis zu 30 Minuten: Der Link erscheint hier, sobald er funktioniert.',
+  'table.net.stopWaiting': 'Nicht mehr warten',
+  'table.net.unpublished':
+    'Nach 30 Minuten hat Cloudflare die Links noch nicht aktiviert: Wer sie öffnet, fände die Partie nicht. Das ist ein Problem von Cloudflare, nicht der Partie. Versuche es später erneut oder wähle „In meinem WLAN“, wenn ihr im selben Netz spielt.',
+  'table.net.tunnelClosed':
+    'Der öffentliche Link wurde geschlossen (cloudflared hat sich beendet): Gäste können darüber nicht mehr beitreten. Drücke erneut auf „Öffentlicher Link“, um einen neuen zu erhalten.',
   'table.net.noCloudflared':
     'Stella konnte cloudflared nicht herunterladen, das kostenlose Cloudflare-Programm hinter dem öffentlichen Link (prüfe die Verbindung). Du kannst es auch selbst installieren — macOS: brew install cloudflared; Windows: winget install Cloudflare.cloudflared — und dann erneut auf die Schaltfläche klicken.',
   'table.net.noPage':

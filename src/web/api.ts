@@ -292,6 +292,7 @@ export const webApi: Api = {
   tableNetStart: desktopOnly,
   tableNetTunnel: desktopOnly,
   tableNetHasTunnel: async () => false,
+  tableNetTunnelCancel: async () => undefined,
   tableNetStop: async () => undefined,
   tableNetPublish: () => undefined,
   tableNetFace: () => undefined,

@@ -142,8 +142,16 @@ export interface Tunnel {
   close(): void
 }
 
-/** Apre il tunnel verso la porta; l'errore dice se manca il programma o se non risponde */
-export async function openTunnel(port: number, ownDir: string, timeoutMs = 45000): Promise<Tunnel> {
+/**
+ * Apre il tunnel verso la porta; l'errore dice se manca il programma o se non risponde.
+ * onExit: cloudflared si è chiuso da solo dopo aver dato l'indirizzo (il link non va più)
+ */
+export async function openTunnel(
+  port: number,
+  ownDir: string,
+  timeoutMs = 45000,
+  onExit?: () => void
+): Promise<Tunnel> {
   const bin = await ensureCloudflared(ownDir)
   const child: ChildProcess = spawn(
     bin,
@@ -152,6 +160,8 @@ export async function openTunnel(port: number, ownDir: string, timeoutMs = 45000
   )
   return new Promise((ok, fail) => {
     let done = false
+    let closing = false
+    let opened = false
     const finish = (err: Error | null, url?: string): void => {
       if (done) return
       done = true
@@ -159,7 +169,16 @@ export async function openTunnel(port: number, ownDir: string, timeoutMs = 45000
       if (err) {
         child.kill()
         fail(err)
-      } else ok({ url: url!, close: () => child.kill() })
+      } else {
+        opened = true
+        ok({
+          url: url!,
+          close: () => {
+            closing = true
+            child.kill()
+          }
+        })
+      }
     }
     const timer = setTimeout(() => finish(new Error('cloudflared-timeout')), timeoutMs)
     const read = (chunk: Buffer): void => {
@@ -169,6 +188,142 @@ export async function openTunnel(port: number, ownDir: string, timeoutMs = 45000
     child.stdout?.on('data', read)
     child.stderr?.on('data', read)
     child.on('error', (e) => finish(e))
-    child.on('exit', (code) => finish(new Error(`cloudflared-exit ${code}`)))
+    child.on('exit', (code) => {
+      if (opened && !closing) onExit?.()
+      finish(new Error(`cloudflared-exit ${code}`))
+    })
   })
+}
+
+/** yes = il nome del link esiste nel DNS pubblico; no = non ancora; unknown = non si sa */
+export type Published = 'yes' | 'no' | 'unknown'
+
+/**
+ * Chiede al DNS pubblico di Cloudflare (DNS su HTTPS, senza passare dal DNS del computer, che
+ * ricorderebbe la risposta negativa) se il nome del link esiste già. Cloudflare a volte dà il
+ * link ma pubblica il nome in ritardo o mai (cloudflared issue #1835): finché il nome non c'è,
+ * chi apre il link non trova niente.
+ */
+export async function dnsPublished(url: string, doFetch: typeof fetch = fetch): Promise<Published> {
+  try {
+    const host = new URL(url).hostname
+    const r = await doFetch(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`,
+      { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000) }
+    )
+    if (!r.ok) return 'unknown'
+    const j = (await r.json()) as { Status?: number; Answer?: unknown[] }
+    if (j.Status === 0 && Array.isArray(j.Answer) && j.Answer.length) return 'yes'
+    if (j.Status === 0 || j.Status === 3) return 'no'
+    return 'unknown'
+  } catch {
+    return 'unknown'
+  }
+}
+
+export interface PublicTunnelOptions {
+  /** Quanti link chiedere al massimo, uno dopo l'altro */
+  attempts?: number
+  /** Dopo quanto tempo senza nome pubblicato si chiede un altro link */
+  waitMs?: number
+  /** Ogni quanto si chiede al DNS */
+  everyMs?: number
+  /** Dopo quanto tempo in tutto si rinuncia (i link restano controllati fino ad allora) */
+  maxMs?: number
+  /**
+   * A che tentativo si è (1, 2…), mentre si aspetta; slow = finiti i tentativi, si continua ad
+   * aspettare quelli già chiesti
+   */
+  onStatus?: (attempt: number, slow?: boolean) => void
+  /** Il link già dato si è chiuso */
+  onExit?: () => void
+  /** true = non serve più (partita chiusa): si chiude tutto */
+  cancelled?: () => boolean
+  check?: (url: string) => Promise<Published>
+  open?: (onExit: () => void) => Promise<Tunnel>
+  sleep?: (ms: number) => Promise<void>
+}
+
+/**
+ * Apre un link pubblico che funziona davvero: aspetta che Cloudflare pubblichi il nome e, se
+ * tarda, chiede un altro link tenendo aperti anche i precedenti (a volte arrivano in ritardo):
+ * vince il primo pubblicato, gli altri si chiudono. Finiti i tentativi si continua a controllare
+ * i link già chiesti (Cloudflare ha pubblicato nomi anche dopo un quarto d'ora). Se il DNS non
+ * risponde mai (rete che lo blocca) si dà il link senza poterlo controllare, come prima. Errore
+ * 'cloudflared-unpublished' se nessun nome compare entro maxMs o se tutti i cloudflared si chiudono.
+ */
+export async function openPublicTunnel(
+  port: number,
+  ownDir: string,
+  opts: PublicTunnelOptions = {}
+): Promise<Tunnel> {
+  const attempts = opts.attempts ?? 4
+  const waitMs = opts.waitMs ?? 90000
+  const everyMs = opts.everyMs ?? 5000
+  const maxMs = opts.maxMs ?? 30 * 60000
+  const check = opts.check ?? ((url: string) => dnsPublished(url))
+  const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
+  const open = opts.open ?? ((onExit: () => void) => openTunnel(port, ownDir, 45000, onExit))
+  const live: { tunnel: Tunnel; dead: boolean; unknown: number }[] = []
+  let winner: (typeof live)[number] | null = null
+  const closeOthers = (): void => {
+    for (const l of live) if (l !== winner) l.tunnel.close()
+  }
+  let tries = 0
+  const add = async (): Promise<void> => {
+    tries++
+    const entry = { tunnel: null as unknown as Tunnel, dead: false, unknown: 0 }
+    try {
+      entry.tunnel = await open(() => {
+        entry.dead = true
+        if (entry === winner) opts.onExit?.()
+      })
+    } catch (e) {
+      // il primo errore si dice subito (programma mancante, rete); dopo si aspettano i link già dati
+      if (!live.length) throw e
+      return
+    }
+    live.push(entry)
+    opts.onStatus?.(tries)
+  }
+  try {
+    await add()
+    let waited = 0
+    let total = 0
+    let slow = false
+    for (;;) {
+      if (opts.cancelled?.()) throw new Error('cloudflared-cancelled')
+      for (const l of live) {
+        if (l.dead) continue
+        const p = await check(l.tunnel.url)
+        if (p === 'yes' || (p === 'unknown' && ++l.unknown >= 3)) {
+          winner = l
+          break
+        }
+        if (p === 'no') l.unknown = 0
+      }
+      if (winner) {
+        closeOthers()
+        if (winner.dead) throw new Error('cloudflared-exit')
+        return winner.tunnel
+      }
+      if (total >= maxMs || (tries >= attempts && live.every((l) => l.dead)))
+        throw new Error('cloudflared-unpublished')
+      if (waited >= waitMs || live.every((l) => l.dead)) {
+        if (tries < attempts) await add()
+        else if (!slow) {
+          slow = true
+          opts.onStatus?.(tries, true)
+        }
+        waited = 0
+      }
+      await sleep(everyMs)
+      waited += everyMs
+      total += everyMs
+    }
+  } catch (e) {
+    winner = null
+    closeOthers()
+    throw e
+  }
 }

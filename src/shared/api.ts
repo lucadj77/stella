@@ -491,6 +491,8 @@ export interface Api {
   tableNetTunnel(): Promise<string>
   /** cloudflared c'è già (installato o scaricato da Stella): se no il link pubblico lo scarica */
   tableNetHasTunnel(): Promise<boolean>
+  /** Smette di aspettare il link pubblico che Cloudflare non attiva */
+  tableNetTunnelCancel(): Promise<void>
   tableNetStop(): Promise<void>
   tableNetPublish(game: NetGame, views: Record<string, NetView>): void
   /** La faccia nascosta di un pezzo a chi la sta guardando */

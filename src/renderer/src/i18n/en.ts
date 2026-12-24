@@ -5917,6 +5917,17 @@ export const en = {
   'table.net.public': 'Public link (Internet)',
   'table.net.opening':
     'Opening the public link… (the first time Stella downloads cloudflared from Cloudflare, 20-55 MB)',
+  'table.net.waitCloudflare':
+    'Waiting for Cloudflare to activate the link… (usually a few seconds, sometimes a few minutes)',
+  'table.net.waitCloudflareAgain':
+    'Cloudflare is slow to activate the link: asked for another one (attempt {n}), waiting for the first that works…',
+  'table.net.waitCloudflareSlow':
+    "Cloudflare hasn't activated any of the links yet: it's on their side, sometimes it takes a quarter of an hour. Still waiting for up to 30 minutes: the link shows up here as soon as it works.",
+  'table.net.stopWaiting': 'Stop waiting',
+  'table.net.unpublished':
+    "After 30 minutes Cloudflare still hasn't activated the links: whoever opens them wouldn't find the game. It's a Cloudflare problem, not the game's. Try again later, or choose “On my Wi-Fi network” if you play on the same network.",
+  'table.net.tunnelClosed':
+    'The public link closed (cloudflared stopped): guests can no longer join from it. Press “Public link” again to get a new one.',
   'table.net.noCloudflared':
     'Stella could not download cloudflared, the free Cloudflare program behind the public link (check the connection). You can also install it yourself — macOS: brew install cloudflared; Windows: winget install Cloudflare.cloudflared — then press the button again.',
   'table.net.noPage': 'The links open the Stella web app (beta) and connect it to this computer.',
