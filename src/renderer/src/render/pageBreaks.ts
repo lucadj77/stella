@@ -148,7 +148,7 @@ function titleBefore(n: Node, k: number): HTMLElement | null {
   const block = el?.closest<HTMLElement>('.doc-block')
   if (!block) return null
   let prev = block.previousElementSibling
-  while (prev?.matches('.wrap-left, .wrap-right')) prev = prev.previousElementSibling
+  while (prev?.matches('.wrap-left, .wrap-right, .doc-clear')) prev = prev.previousElementSibling
   if (
     prev instanceof HTMLElement &&
     prev.matches('.doc-block') &&

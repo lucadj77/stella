@@ -39,6 +39,9 @@ const MAX_DOC_LAYER_DEPTH = 2
 /** Spazio fra le colonne del testo che continua: non si vede, serve a non mescolarle */
 const FLOW_GAP = 10
 
+/** Di quanto l'inchiostro può uscire ai lati del riquadro, in mm: meno dello spazio fra le colonne */
+const INK_SPILL = 2
+
 export default function DocTextLayer({
   layer: l,
   wrap
@@ -286,112 +289,131 @@ export default function DocTextLayer({
       data-flow-start={piece?.start}
       data-flow-more={piece ? more : undefined}
     >
-      <foreignObject width={l.w * s} height={l.h * s} overflow="hidden">
+      <foreignObject
+        x={-INK_SPILL * s}
+        width={(l.w + 2 * INK_SPILL) * s}
+        height={l.h * s}
+        overflow="hidden"
+      >
+        {/* il riquadro taglia in alto e in basso; ai lati lascia uscire di poco l'inchiostro, come
+            la punta di una f in corsivo su una riga giustificata che arriva al bordo */}
         <div
-          ref={boxRef}
-          className="doc-page doc-layer"
           style={{
             width: '100%',
             height: '100%',
-            position: 'relative',
+            padding: `0 ${INK_SPILL}mm`,
             boxSizing: 'border-box',
-            overflow: 'hidden',
-            padding: pads.map((p) => `${p}mm`).join(' '),
-            fontFamily: `'${l.font}', sans-serif`,
-            fontWeight: l.weight,
-            fontStyle: l.italic ? 'italic' : 'normal',
-            fontSize: `${l.size}pt`,
-            lineHeight: l.lineHeight,
-            color: l.color,
-            textAlign: l.align,
-            ['--doc-heading-font' as string]: 'inherit',
-            ['--doc-heading-color' as string]: 'inherit',
-            ['--doc-spacing' as string]: `${l.paragraphSpacing ?? 0}pt`
+            pointerEvents: 'none'
           }}
         >
           <div
-            style={
-              piece && !boxes
-                ? {
-                    // una colonna per pagina: la pagina mostra la sua, spostando il testo a
-                    // sinistra di tante colonne quante sono le pagine prima nel filo
-                    height: '100%',
-                    width: '100%',
-                    columnCount: 1,
-                    columnGap: `${FLOW_GAP}mm`,
-                    columnFill: 'auto',
-                    transform: piece.column
-                      ? `translateX(calc(${-piece.column} * (100% + ${FLOW_GAP}mm)))`
-                      : undefined
-                  }
-                : // il margine del primo blocco resta dentro: i livelli da evitare partono dall'alto
-                  { display: 'flow-root' }
-            }
+            ref={boxRef}
+            className="doc-page doc-layer"
+            style={{
+              width: '100%',
+              height: '100%',
+              position: 'relative',
+              boxSizing: 'border-box',
+              overflowX: 'visible',
+              overflowY: 'clip',
+              pointerEvents: 'auto',
+              padding: pads.map((p) => `${p}mm`).join(' '),
+              fontFamily: `'${l.font}', sans-serif`,
+              fontWeight: l.weight,
+              fontStyle: l.italic ? 'italic' : 'normal',
+              fontSize: `${l.size}pt`,
+              lineHeight: l.lineHeight,
+              color: l.color,
+              textAlign: l.align,
+              ['--doc-heading-font' as string]: 'inherit',
+              ['--doc-heading-color' as string]: 'inherit',
+              ['--doc-spacing' as string]: `${l.paragraphSpacing ?? 0}pt`
+            }}
           >
-            {empty || deep ? (
-              showEmpty || deep ? (
-                <p className="doc-layer-empty">{deep ? t('docLayer.tooDeep') : l.name}</p>
-              ) : null
-            ) : (
-              <DocLayerDepthContext.Provider value={depth + 1}>
-                <FloatsView floats={ownFloats} />
-                <PageIndexContext.Provider value={pageIndex}>
-                  <DocumentBlocks
-                    blocks={shown}
-                    ctx={ctx}
-                    templates={cards?.templates ?? []}
-                    settings={settings}
-                    width={width}
-                  />
-                </PageIndexContext.Provider>
-              </DocLayerDepthContext.Provider>
-            )}
-          </div>
-          {wrapped && !seqDone && seqBox && !empty && !deep ? (
-            // la pagina del filo che si sta misurando, con i suoi livelli da evitare
             <div
-              ref={seqRef}
-              className="doc-flow-measure"
-              aria-hidden="true"
-              style={{ width: `${seqBox.w}mm` }}
+              style={
+                piece && !boxes
+                  ? {
+                      // una colonna per pagina: la pagina mostra la sua, spostando il testo a
+                      // sinistra di tante colonne quante sono le pagine prima nel filo
+                      height: '100%',
+                      width: '100%',
+                      columnCount: 1,
+                      columnGap: `${FLOW_GAP}mm`,
+                      columnFill: 'auto',
+                      transform: piece.column
+                        ? `translateX(calc(${-piece.column} * (100% + ${FLOW_GAP}mm)))`
+                        : undefined
+                    }
+                  : // il margine del primo blocco resta dentro: i livelli da evitare partono dall'alto
+                    { display: 'flow-root' }
+              }
             >
-              <DocLayerDepthContext.Provider value={depth + 1}>
-                <FloatsView floats={seqFloats} />
-                <PageIndexContext.Provider value={pageIndex}>
-                  <DocumentBlocks
-                    blocks={blocks.slice(cur[seqPage])}
-                    ctx={ctx}
-                    templates={cards?.templates ?? []}
-                    settings={settings}
-                    width={seqBox.w}
-                  />
-                </PageIndexContext.Provider>
-              </DocLayerDepthContext.Provider>
+              {empty || deep ? (
+                showEmpty || deep ? (
+                  <p className="doc-layer-empty">{deep ? t('docLayer.tooDeep') : l.name}</p>
+                ) : null
+              ) : (
+                <DocLayerDepthContext.Provider value={depth + 1}>
+                  <FloatsView floats={ownFloats} />
+                  <PageIndexContext.Provider value={pageIndex}>
+                    <DocumentBlocks
+                      blocks={shown}
+                      ctx={ctx}
+                      templates={cards?.templates ?? []}
+                      settings={settings}
+                      width={width}
+                    />
+                  </PageIndexContext.Provider>
+                </DocLayerDepthContext.Provider>
+              )}
             </div>
-          ) : null}
-          {boxes && !wrapped && !empty && !deep
-            ? widths.map((w) => (
-                // copie nascoste del testo intero, una per larghezza delle pagine del filo
-                <div
-                  key={w}
-                  className="doc-flow-measure"
-                  aria-hidden="true"
-                  style={{ width: `${w}mm` }}
-                >
-                  <DocLayerDepthContext.Provider value={depth + 1}>
-                    <PageIndexContext.Provider value={pageIndex}>
-                      <DocumentBlocks
-                        blocks={blocks}
-                        ctx={ctx}
-                        templates={cards?.templates ?? []}
-                        settings={settings}
-                        width={w}
-                      />
-                    </PageIndexContext.Provider>
-                  </DocLayerDepthContext.Provider>
-                </div>
-              ))
-            : null}
+            {wrapped && !seqDone && seqBox && !empty && !deep ? (
+              // la pagina del filo che si sta misurando, con i suoi livelli da evitare
+              <div
+                ref={seqRef}
+                className="doc-flow-measure"
+                aria-hidden="true"
+                style={{ width: `${seqBox.w}mm` }}
+              >
+                <DocLayerDepthContext.Provider value={depth + 1}>
+                  <FloatsView floats={seqFloats} />
+                  <PageIndexContext.Provider value={pageIndex}>
+                    <DocumentBlocks
+                      blocks={blocks.slice(cur[seqPage])}
+                      ctx={ctx}
+                      templates={cards?.templates ?? []}
+                      settings={settings}
+                      width={seqBox.w}
+                    />
+                  </PageIndexContext.Provider>
+                </DocLayerDepthContext.Provider>
+              </div>
+            ) : null}
+            {boxes && !wrapped && !empty && !deep
+              ? widths.map((w) => (
+                  // copie nascoste del testo intero, una per larghezza delle pagine del filo
+                  <div
+                    key={w}
+                    className="doc-flow-measure"
+                    aria-hidden="true"
+                    style={{ width: `${w}mm` }}
+                  >
+                    <DocLayerDepthContext.Provider value={depth + 1}>
+                      <PageIndexContext.Provider value={pageIndex}>
+                        <DocumentBlocks
+                          blocks={blocks}
+                          ctx={ctx}
+                          templates={cards?.templates ?? []}
+                          settings={settings}
+                          width={w}
+                        />
+                      </PageIndexContext.Provider>
+                    </DocLayerDepthContext.Provider>
+                  </div>
+                ))
+              : null}
+          </div>
         </div>
       </foreignObject>
       {!deep && l.pageIndex?.flows?.map((f) => <FlowMeasure key={f.chain} layer={f.layer} />)}
