@@ -3,7 +3,7 @@ import { existsSync } from 'fs'
 import { hostname, tmpdir } from 'os'
 import { join } from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { lockSync } from '../lock'
+import { lockSync, releaseHeldSyncLocks } from '../lock'
 import { SYNC_LOCK_FILE } from '../../../shared/sync/types'
 import { MessageError } from '../../../shared/messages'
 
@@ -47,6 +47,21 @@ describe('blocco della sincronizzazione fra processi', () => {
     )
     const unlock = await lockSync(folder, 200)
     await unlock()
+  })
+
+  it('un blocco fermo da tanto non conta anche se il suo pid esiste (pid riusato)', async () => {
+    await writeFile(
+      join(folder, SYNC_LOCK_FILE),
+      JSON.stringify({ pid: process.pid, host: hostname(), at: Date.now() - 10 * 60 * 1000 })
+    )
+    const unlock = await lockSync(folder, 200)
+    await unlock()
+  })
+
+  it('se il processo viene fermato toglie il proprio blocco', async () => {
+    await lockSync(folder)
+    releaseHeldSyncLocks()
+    expect(existsSync(join(folder, SYNC_LOCK_FILE))).toBe(false)
   })
 
   it('non toglie il blocco di un altro', async () => {

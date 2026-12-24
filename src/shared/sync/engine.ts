@@ -69,17 +69,20 @@ export interface SyncOptions {
   /** richieste insieme (Drive regge bene 4-6) */
   parallel?: number
   now?: () => Date
+  /** anche le cartelle che Stella non usa (impostazione allFolders) */
+  allFolders?: boolean
 }
 
 /** Dispositivo: l'impronta (MD5) si ricalcola solo se dimensione o data sono cambiate */
 async function scanLocal(
   local: LocalFs,
-  base: SyncManifest['files']
+  base: SyncManifest['files'],
+  allFolders = false
 ): Promise<Map<string, LocalNow>> {
   const files = await local.list()
   const localNow = new Map<string, LocalNow>()
   for (const [path, f] of files) {
-    if (skipped(path)) continue
+    if (skipped(path, allFolders)) continue
     const b = base[path]
     const md5 = b && b.size === f.size && b.mtime === f.mtime ? b.md5 : await local.hash(path)
     localNow.set(path, { ...f, md5 })
@@ -94,10 +97,16 @@ async function scanLocal(
 export async function compareProject(
   local: LocalFs,
   remote: Remote,
-  manifest: SyncManifest
+  manifest: SyncManifest,
+  allFolders = false
 ): Promise<SyncCopyState> {
   const tree = await remote.tree(manifest.folderId)
-  const actions = planSync(await scanLocal(local, manifest.files), manifest.files, tree.files)
+  const actions = planSync(
+    await scanLocal(local, manifest.files, allFolders),
+    manifest.files,
+    tree.files,
+    allFolders
+  )
   const up = actions.some((a) => a.kind === 'upload' || a.kind === 'trashRemote')
   const down = actions.some((a) => a.kind === 'download' || a.kind === 'removeLocal')
   const conflict = actions.some((a) => a.kind === 'conflict')
@@ -122,11 +131,11 @@ export async function syncProject(
     errors: []
   }
 
-  const localNow = await scanLocal(local, base)
+  const localNow = await scanLocal(local, base, opts.allFolders)
   const tree = await remote.tree(manifest.folderId)
   const folders = { ...tree.folders, '': manifest.folderId }
   const remoteByPath = new Map<string, RemoteFile>(tree.files.map((f) => [f.path, f]))
-  const actions = planSync(localNow, base, tree.files)
+  const actions = planSync(localNow, base, tree.files, opts.allFolders)
   const work = actions.filter((a) => a.kind !== 'same')
   const files2: SyncManifest['files'] = {}
   const keep = (

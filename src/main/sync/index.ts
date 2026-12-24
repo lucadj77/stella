@@ -9,7 +9,8 @@ import { freeName } from '../../shared/sync/engine'
 import {
   DEFAULT_SYNC_SETTINGS,
   SyncService,
-  type SyncPhaseCallback
+  type SyncPhaseCallback,
+  type SyncRunOptions
 } from '../../shared/sync/service'
 import { MANIFEST_FILE, MARKER_FILE } from '../../shared/sync/types'
 import { NodeLocalFs, readManifest } from './localFs'
@@ -85,8 +86,12 @@ export async function syncOnClose(folder: string | null): Promise<void> {
  * Sincronizza senza finestra (comando stella sync): come Sincronizza ora, copia di sicurezza
  * compresa; gli errori arrivano a chi chiama
  */
-export function syncFolder(folder: string, progress?: SyncPhaseCallback): Promise<SyncReport> {
-  return service.run(folder, progress)
+export function syncFolder(
+  folder: string,
+  progress?: SyncPhaseCallback,
+  options?: SyncRunOptions
+): Promise<SyncReport> {
+  return service.run(folder, progress, options)
 }
 
 async function emptyFolder(parent: string, name: string): Promise<string> {

@@ -141,7 +141,13 @@ export class MemDrive implements Remote {
     this.calls.push(`trash ${this.nodes.get(id)!.name}`)
     this.nodes.get(id)!.trashed = true
   }
+  async setProps(id: string, props: Record<string, string>): Promise<void> {
+    const n = this.nodes.get(id)!
+    n.props = { ...n.props, ...props }
+  }
   async copy(id: string, parent: string, name: string): Promise<void> {
+    if (this.failOn === name) throw new Error('rete')
+    this.calls.push(`copy ${name}`)
     this.add({ name, parent, folder: false, data: this.nodes.get(id)!.data, props: {} })
   }
   /** modifica fatta da un altro dispositivo */

@@ -1,3 +1,4 @@
+import { readFileSync, rmSync } from 'fs'
 import { readFile, rm, stat, writeFile } from 'fs/promises'
 import { hostname } from 'os'
 import { join } from 'path'
@@ -7,7 +8,10 @@ import { SYNC_LOCK_FILE } from '../../shared/sync/types'
 // Una sola sincronizzazione per volta su un progetto, anche fra processi diversi: l'app e il
 // comando stella sync scrivono tutti e due .stella-sync.json e i file del progetto. Chi sincronizza
 // crea .stella-sync.lock (in modo esclusivo) e lo toglie alla fine; chi arriva dopo aspetta.
-// Un blocco lasciato da un processo che non c'è più non conta.
+// Un blocco lasciato da un processo che non c'è più non conta. Chi lo tiene lo riscrive a
+// intervalli: un blocco fermo da troppo tempo è abbandonato anche se il suo pid esiste, perché
+// dopo un riavvio (un container, una macchina virtuale) lo stesso numero può essere di un altro
+// processo.
 
 interface LockInfo {
   pid: number
@@ -20,6 +24,31 @@ const OTHER_HOST_MAX_AGE = 30 * 60 * 1000
 /** Un file illeggibile (scritto a metà) più vecchio di questo è abbandonato */
 const BROKEN_MAX_AGE = 60 * 1000
 const POLL = 500
+/** Ogni quanto chi tiene il blocco lo riscrive */
+const HEARTBEAT = 30 * 1000
+/** Un blocco di questo computer non riscritto da così tanto è abbandonato */
+const SAME_HOST_MAX_AGE = 3 * 60 * 1000
+
+/** Blocchi tenuti da questo processo, da togliere anche se il processo viene fermato */
+const held = new Map<string, LockInfo>()
+
+function mine(file: string, info: LockInfo): boolean {
+  try {
+    const now = JSON.parse(readFileSync(file, 'utf8')) as LockInfo
+    return now.pid === info.pid && now.host === info.host
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Toglie subito i blocchi di questo processo: si chiama quando il processo viene fermato (Ctrl+C,
+ * il tempo massimo di chi ha lanciato stella sync), così la sincronizzazione dopo non aspetta
+ */
+export function releaseHeldSyncLocks(): void {
+  for (const [file, info] of held) if (mine(file, info)) rmSync(file, { force: true })
+  held.clear()
+}
 
 function alive(pid: number): boolean {
   try {
@@ -43,6 +72,7 @@ async function stale(file: string): Promise<boolean> {
     return !s || Date.now() - s.mtimeMs > BROKEN_MAX_AGE
   }
   if (info.host && info.host !== hostname()) return Date.now() - (info.at ?? 0) > OTHER_HOST_MAX_AGE
+  if (typeof info.at === 'number' && Date.now() - info.at > SAME_HOST_MAX_AGE) return true
   return !alive(info.pid)
 }
 
@@ -57,15 +87,18 @@ export async function lockSync(folder: string, waitMs = 60_000): Promise<() => P
   for (;;) {
     try {
       await writeFile(file, JSON.stringify(info) + '\n', { flag: 'wx' })
+      held.set(file, info)
+      const beat = setInterval(() => {
+        if (!mine(file, info)) return
+        info.at = Date.now()
+        writeFile(file, JSON.stringify(info) + '\n').catch(() => undefined)
+      }, HEARTBEAT)
+      beat.unref?.()
       return async () => {
+        clearInterval(beat)
+        held.delete(file)
         // toglie solo il proprio
-        try {
-          const now = JSON.parse(await readFile(file, 'utf8')) as LockInfo
-          if (now.pid !== info.pid || now.host !== info.host) return
-        } catch {
-          return
-        }
-        await rm(file, { force: true })
+        if (mine(file, info)) await rm(file, { force: true })
       }
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e

@@ -7361,6 +7361,10 @@ export const en = {
   'sync.every': 'Also every',
   'sync.everyMinutes': '{n} minutes',
   'sync.everyNever': '(never)',
+  'sync.what': 'What to sync',
+  'sync.allFolders': 'Also the other folders in the project',
+  'sync.allFoldersNote':
+    'By default Stella syncs and backs up only the files it uses: the files at the top of the project and its folders (data, templates, assets, docs, notes, tables, games, playtest, deleted, shared, tts). Other folders, such as copies made by hand or working material, stay on this computer. Turn this on to send them too: they reach your other computers and go into every backup, but syncs and backups take longer and use more space on Drive. It applies to this computer.',
   'sync.manualOnly':
     'With all of these off, Stella syncs only when you press Sync now. Automatic syncs wait until everything is saved.',
   'sync.backups': 'Backups on Drive',

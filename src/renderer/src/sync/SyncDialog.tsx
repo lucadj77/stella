@@ -358,6 +358,20 @@ export default function SyncDialog({
         )}
         {status?.signedIn && settings && (
           <fieldset className="sync-settings">
+            <legend>{t('sync.what')}</legend>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={settings.allFolders}
+                onChange={(e) => set({ allFolders: e.target.checked })}
+              />
+              {t('sync.allFolders')}
+            </label>
+            <p className="muted small">{t('sync.allFoldersNote')}</p>
+          </fieldset>
+        )}
+        {status?.signedIn && settings && (
+          <fieldset className="sync-settings">
             <legend>{t('sync.backups')}</legend>
             <label>
               {t('sync.backupsEvery')}{' '}

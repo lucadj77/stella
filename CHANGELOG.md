@@ -4,6 +4,34 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.21.0-beta.4
+
+### English
+
+#### New
+
+- **What StellaSync syncs.** By default only the files at the top of the project and the folders Stella uses (`data`, `templates`, `assets`, `docs`, `notes`, `tables`, `games`, `playtest`, `deleted`, `shared`, `tts`) are synced and copied into the backups on Drive. Other folders, such as copies made by hand or working material, stay on the computer. **⚙ › StellaSync… › Also the other folders in the project** sends them too, for that computer, with longer syncs and backups.
+- **`stella sync` shows its progress** on stderr, and `--no-backup` leaves the daily backup on Drive to the next sync.
+
+#### Fixes
+
+- **`stella sync` no longer looks stuck.** The daily backup on Drive is faster (folders created together, several files copied at a time). A backup that was interrupted is recognised: it is not offered for restore, does not push out the good ones and is removed at the next backup.
+- **Requests to Google with no answer** are stopped after one minute (ten when sending a file) and tried again, instead of waiting forever.
+- **Sync lock and app state left behind.** `.stella-sync.lock` is removed when `stella sync` is stopped, and a lock or an app state that has not been renewed for some minutes no longer counts, even if its process number now belongs to another program (after a restart). `sync --status` no longer says the app is open when it is not.
+
+### Italiano
+
+#### Novità
+
+- **Cosa sincronizza StellaSync.** Di base si sincronizzano e si copiano nelle copie di sicurezza su Drive solo i file alla radice del progetto e le cartelle che Stella usa (`data`, `templates`, `assets`, `docs`, `notes`, `tables`, `games`, `playtest`, `deleted`, `shared`, `tts`). Le altre cartelle, come copie fatte a mano o materiale di lavoro, restano sul computer. **⚙ › StellaSync… › Anche le altre cartelle del progetto** manda anche quelle, per quel computer, con sincronizzazioni e copie più lunghe.
+- **`stella sync` mostra l'avanzamento** su stderr, e `--no-backup` lascia la copia di sicurezza del giorno alla sincronizzazione successiva.
+
+#### Correzioni
+
+- **`stella sync` non sembra più bloccato.** La copia di sicurezza del giorno su Drive è più veloce (cartelle create insieme, più file copiati alla volta). Una copia interrotta viene riconosciuta: non si propone per il ripristino, non fa togliere quelle buone e si toglie alla copia successiva.
+- **Le richieste a Google senza risposta** si interrompono dopo un minuto (dieci per l'invio di un file) e si ripetono, invece di aspettare per sempre.
+- **Blocco della sincronizzazione e stato dell'app rimasti.** `.stella-sync.lock` si toglie quando `stella sync` viene fermato, e un blocco o uno stato dell'app non rinnovati da qualche minuto non contano più, anche se il loro numero di processo ora è di un altro programma (dopo un riavvio). `sync --status` non dice più che l'app è aperta quando non lo è.
+
 ## 1.21.0-beta.3
 
 ### English

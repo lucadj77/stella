@@ -26,13 +26,14 @@ export type SyncAction =
 export function planSync(
   local: Map<string, LocalNow>,
   base: Record<string, SyncedFile>,
-  remote: RemoteFile[]
+  remote: RemoteFile[],
+  allFolders = false
 ): SyncAction[] {
   const r = new Map(remote.map((f) => [f.path, f]))
   const paths = new Set([...local.keys(), ...Object.keys(base), ...r.keys()])
   const out: SyncAction[] = []
   for (const path of [...paths].sort()) {
-    if (skipped(path)) continue
+    if (skipped(path, allFolders)) continue
     const L = local.get(path)
     const B = base[path]
     const R = r.get(path)
