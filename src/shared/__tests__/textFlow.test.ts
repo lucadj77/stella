@@ -130,3 +130,25 @@ describe('blockSplits with headings', () => {
     })
   })
 })
+
+describe('testo che continua in un’altra lingua', () => {
+  const sheet = {
+    headers: ['text', 'text@en'],
+    rows: [
+      ['Testo italiano', 'English text'],
+      ['', ''],
+      ['Solo italiano', '']
+    ]
+  }
+  it('prende il testo tradotto della pagina che apre il filo, con le stesse pagine', () => {
+    expect(flowPiece(sheet, 'text', 1, 'en')).toMatchObject({
+      text: 'English text',
+      start: 0,
+      column: 1
+    })
+    expect(flowPiece(sheet, 'text', 1)).toMatchObject({ text: 'Testo italiano' })
+  })
+  it('una cella tradotta vuota usa la lingua principale', () => {
+    expect(flowPiece(sheet, 'text', 2, 'en')?.text).toBe('Solo italiano')
+  })
+})

@@ -29,7 +29,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Italic at the right edge.** In advanced text, the last letter of an italic line that reaches the right side of the box is no longer cut.
 - **`<!-- clear -->` before a block at the side** now moves the following text down too, not only the block.
-- **Advanced documents in another language.** The index and `{page:…}` references use the translated titles and headings (`title@en`, `text@en`), and the exported file has the language code in its name (`Rules-en.pdf`), so it no longer overwrites the main language one. `export-doc --lang` of an advanced document no longer writes empty files.
+- **Advanced documents in another language.** The index and `{page:…}` references use the translated titles and headings (`title@en`, `text@en`), and the exported file has the language code in its name (`Rules-en.pdf`), so it no longer overwrites the main language one. Text that continues on the next pages is also drawn in the translated column (`text@en`), with the same pages as the main language. `export-doc --lang` of an advanced document no longer writes empty files, and stops with an error if no page is drawn.
 
 ### Italiano
 
@@ -54,7 +54,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Corsivo sul bordo destro.** Nel testo avanzato l'ultima lettera di una riga in corsivo che arriva al lato destro del riquadro non viene più tagliata.
 - **`<!-- clear -->` prima di un blocco a lato** ora fa scendere anche il testo che segue, non solo il blocco.
-- **Documenti avanzati in un'altra lingua.** Indice e rimandi `{page:…}` usano i titoli tradotti (`title@en`, `text@en`), e il file esportato ha il codice della lingua nel nome (`Regolamento-en.pdf`), così non sovrascrive quello della lingua principale. `export-doc --lang` di un documento avanzato non scrive più file vuoti.
+- **Documenti avanzati in un'altra lingua.** Indice e rimandi `{page:…}` usano i titoli tradotti (`title@en`, `text@en`), e il file esportato ha il codice della lingua nel nome (`Regolamento-en.pdf`), così non sovrascrive quello della lingua principale. Anche il testo che continua nelle pagine dopo si disegna dalla colonna tradotta (`text@en`), con le stesse pagine della lingua principale. `export-doc --lang` di un documento avanzato non scrive più file vuoti, e si ferma con un errore se non disegna nessuna pagina.
 
 ## 1.21.0-beta.1
 
