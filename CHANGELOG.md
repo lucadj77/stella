@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixes
+
+- **Fonts of figures in PDF.** In advanced documents exported as PDF or HTML, the labels of anatomy and table setup figures (captions, labels, zone titles) use the font of the text instead of Times.
+
+### Italiano
+
+#### Correzioni
+
+- **Font delle figure nel PDF.** Nei documenti avanzati esportati in PDF o HTML le scritte delle anatomie e degli schemi del tavolo (didascalie, etichette, titoli delle zone) usano il font del testo invece del Times.
+
 ## 1.21.0-beta.4
 
 ### English

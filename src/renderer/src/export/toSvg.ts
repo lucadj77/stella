@@ -183,6 +183,30 @@ function walk(
     svg.setAttribute('width', String(round(b.w)))
     svg.setAttribute('height', String(round(b.h)))
     svg.setAttribute('overflow', 'visible')
+    // le scritte delle figure (anatomia, schema del tavolo) prendono il font dal testo intorno
+    // con il CSS: fuori dall'HTML lo perderebbero, e chi apre il file userebbe il font di base
+    const liveTexts = [...el.querySelectorAll('text')]
+    svg.querySelectorAll('text').forEach((t, i) => {
+      const live = liveTexts[i]
+      if (!live) return
+      const ts = getComputedStyle(live)
+      t.setAttribute('font-family', ts.fontFamily)
+      for (const f of ts.fontFamily.split(',')) families.add(f.trim().replace(/^['"]|['"]$/g, ''))
+      if (!t.hasAttribute('font-weight')) t.setAttribute('font-weight', ts.fontWeight)
+      if (!t.hasAttribute('font-style') && ts.fontStyle !== 'normal')
+        t.setAttribute('font-style', ts.fontStyle)
+    })
+    // le loro didascalie in HTML (foreignObject dentro la figura) lo prendono nello stile
+    const liveBoxes = [...el.querySelectorAll('foreignObject > *')]
+    svg.querySelectorAll('foreignObject > *').forEach((box, i) => {
+      const live = liveBoxes[i]
+      if (!live || !(box instanceof HTMLElement)) return
+      const bs = getComputedStyle(live)
+      box.style.fontFamily = bs.fontFamily
+      for (const f of bs.fontFamily.split(',')) families.add(f.trim().replace(/^['"]|['"]$/g, ''))
+      if (!box.style.fontWeight) box.style.fontWeight = bs.fontWeight
+      if (!box.style.fontStyle && bs.fontStyle !== 'normal') box.style.fontStyle = bs.fontStyle
+    })
     target.appendChild(svg)
     return
   }
