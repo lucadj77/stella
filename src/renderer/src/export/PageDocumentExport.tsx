@@ -2,7 +2,11 @@ import { useMemo, useRef } from 'react'
 import { buildSets } from '../../../shared/exportJob'
 import type { DocExportFile } from '../../../shared/api'
 import type { LoadedProject } from '../../../shared/project'
-import DocumentExportDialog, { type DocExportKind } from '../components/DocumentExportDialog'
+import DocumentExportDialog, {
+  type DocExportKind,
+  type DocExportOptions
+} from '../components/DocumentExportDialog'
+import { docFileName } from '../../../shared/booklet'
 import CardSvg from '../render/CardSvg'
 import { printHtml } from './printHtml'
 import { settle } from './settle'
@@ -37,17 +41,19 @@ export default function PageDocumentExport({
     [project, set, language]
   )
   const first = pages[0]?.template
+  // nelle altre lingue il file ha il codice della lingua, per non sovrascrivere la principale
+  const base = language ? `${set}-${language}` : set
   const svgs = async (): Promise<SVGSVGElement[]> => {
     const root = box.current
     if (!root) return []
     await settle(root)
     return [...root.querySelectorAll<SVGSVGElement>(':scope > div > svg')]
   }
-  const run = async (kind: DocExportKind): Promise<string> => {
+  const run = async (kind: DocExportKind, options: DocExportOptions): Promise<string> => {
     if (!first) return ''
     const live = await svgs()
     if (kind === 'png') {
-      const names = pagePngNames(set, live.length)
+      const names = pagePngNames(base, live.length)
       const files: DocExportFile[] = []
       for (let i = 0; i < live.length; i++)
         files.push({ path: names[i], data: await cardPng(live[i], project.fonts) })
@@ -60,13 +66,15 @@ export default function PageDocumentExport({
       await printHtml(html, set)
       return ''
     }
-    const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
-    return await window.api.exportDocumentFiles([{ path: `${set}.${kind}`, data }])
+    const data = kind === 'pdf' ? await window.api.documentPdf(html, options) : html
+    return await window.api.exportDocumentFiles([
+      { path: docFileName(base, kind, options.booklet), data }
+    ])
   }
   return (
     <>
       <DocumentExportDialog
-        name={set}
+        name={base}
         problems={0}
         kinds={['pdf', 'png', 'html']}
         hints={{ pdf: t('documents.export.pdfPagesHint') }}

@@ -51,7 +51,8 @@ import {
 import DocumentPreview, { DOC_UNIT } from '../render/DocumentPreview'
 import { docFontFamily } from '../render/docFont'
 import DocumentSettingsPanel from './DocumentSettingsPanel'
-import type { DocExportKind } from './DocumentExportDialog'
+import type { DocExportKind, DocExportOptions } from './DocumentExportDialog'
+import { docFileName } from '../../../shared/booklet'
 import { printHtml } from '../export/printHtml'
 import DesktopOnlyDialog from '../export/DesktopOnlyDialog'
 import InsertCardDialog from './InsertCardDialog'
@@ -497,7 +498,7 @@ export default function DocumentView({
   }
 
   /** Esporta dall'anteprima, mostrata per un momento senza riduzione: le carte si misurano così */
-  const exportAs = async (kind: DocExportKind): Promise<string> => {
+  const exportAs = async (kind: DocExportKind, options: DocExportOptions): Promise<string> => {
     const page = preview.current?.querySelector<HTMLElement>('.doc-page')
     if (!page) throw new Error('no preview')
     const zoomed = page.style.transform
@@ -543,8 +544,10 @@ export default function DocumentView({
         await printHtml(html, name, textArea(settings))
         return ''
       }
-      const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
-      return await window.api.exportDocumentFiles([{ path: `${name}.${kind}`, data }])
+      const data = kind === 'pdf' ? await window.api.documentPdf(html, options) : html
+      return await window.api.exportDocumentFiles([
+        { path: docFileName(name, kind, options.booklet), data }
+      ])
     } finally {
       page.style.transform = zoomed
     }

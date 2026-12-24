@@ -2590,7 +2590,10 @@ export const de: Record<MessageKey, string> = {
   'documents.resetPage': 'Auf Standard zurücksetzen',
   'documents.export': 'Exportieren',
   'documents.exportHint': 'Speichert das Dokument als PDF, HTML, Word oder Markdown in export/docs',
-  'documents.export.pdf': 'PDF',
+  'documents.export.pdf': 'Standard-PDF',
+  'documents.export.booklet': 'PDF als Heft',
+  'documents.export.bookletHint':
+    'Zwei Seiten pro Blatt (A5 auf A4, A4 auf A3), sortiert für beidseitigen Druck (Wenden an der kurzen Kante), zum Falten und Ineinanderlegen; nötige leere Seiten kommen ans Ende',
   'documents.export.pdfHint':
     'Zum Drucken oder Versenden, mit Seitengröße und Rändern des Dokuments',
   'documents.export.pdfWebHint':

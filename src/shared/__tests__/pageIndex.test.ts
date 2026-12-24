@@ -108,3 +108,25 @@ describe('indice delle pagine', () => {
     )
   })
 })
+
+describe('indice in un’altra lingua', () => {
+  const bilingual = {
+    headers: ['template', 'title', 'text', 'title@en', 'text@en'],
+    rows: [
+      ['', 'Panoramica', '# Il turno', 'Overview', '# The turn'],
+      ['', 'Fine', '', '', '']
+    ]
+  }
+  it('usa le colonne tradotte, e la principale dove la cella tradotta è vuota', () => {
+    const en = pageEntries(bilingual, page, 'en')
+    expect(en.map((e) => e.text)).toEqual(['Overview', 'The turn', 'Fine'])
+    expect(resolvePageRefs('{page:The turn}', en)).toBe('1')
+  })
+  it('la lingua principale resta com’era', () => {
+    expect(pageEntries(bilingual, page).map((e) => e.text)).toEqual([
+      'Panoramica',
+      'Il turno',
+      'Fine'
+    ])
+  })
+})

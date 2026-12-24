@@ -17,11 +17,19 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **More in the guided setup.** Counters for each player or for the table, and new things that happen by themselves: cards dealt to every player at the start of a phase, dice rolled, the cards of a grid turned face up, the turn that ends when you put a piece in the common area or in your own, the game that ends when a counter reaches a value.
 - **Automations on areas and phases.** `on enter @common` and `on enter @area` start when a piece enters the common areas or the player's areas; `phase "<phase>"` limits `on enter`, `on leave` and `on flip` to a phase, and `on turn.start "<phase>"` to the turns of that phase.
 - **Resize pawns, dice and counters.** On the table a chosen pawn, cube, token, counter or die has a handle in its corner that makes it bigger or smaller, keeping its shape; in **Prepare the table** they have **Size (%)** (`scale=150%`). Cards and the components of the project keep their size.
+- **Booklet PDF.** A button next to **Standard PDF** in **Export document…** (simple and advanced documents), also with `export-doc --booklet`: two pages per sheet twice as wide as the page (A5 on landscape A4, A4 on A3), in booklet order, to print double-sided flipping on the short edge, fold in half and nest. The blank pages needed to reach a multiple of four go at the end.
 
 #### Improved
 
 - **Components only in Prepare the table.** The **Components** panel, with the sets of the project and the generic pieces, has moved from the **Game** menu to the bar of **Prepare the table**: a component dragged from it onto an area becomes an element of that area, and in a player's area pawns, cubes and counters take the player's color. On an empty table it opens by itself.
 - **Panel** and **Preferences** now work in **Prepare the table** too: **Panel** closes the right panel to leave more room for the table.
+- **Public link of an online table.** Stella waits until Cloudflare has really turned the link on before showing it, asks for another one if it takes too long, keeps waiting up to 30 minutes with a **Stop waiting** button, and warns you if the tunnel closes. Guests load the app files compressed and cached, which helps on slow links.
+
+#### Fixes
+
+- **Italic at the right edge.** In advanced text, the last letter of an italic line that reaches the right side of the box is no longer cut.
+- **`<!-- clear -->` before a block at the side** now moves the following text down too, not only the block.
+- **Advanced documents in another language.** The index and `{page:…}` references use the translated titles and headings (`title@en`, `text@en`), and the exported file has the language code in its name (`Rules-en.pdf`), so it no longer overwrites the main language one. `export-doc --lang` of an advanced document no longer writes empty files.
 
 ### Italiano
 
@@ -34,11 +42,19 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Più cose nel percorso guidato.** I contatori, per ogni giocatore o per il tavolo, e nuove cose che succedono da sole: carte date a ogni giocatore all'inizio di una fase, dadi tirati, le carte di una griglia che si scoprono, il turno che finisce quando metti un pezzo nell'area comune o nella tua, la partita che finisce quando un contatore arriva a un valore.
 - **Automazioni sulle aree e sulle fasi.** `on enter @common` e `on enter @area` partono quando un pezzo entra nelle aree comuni o in quelle del giocatore; `phase "<fase>"` limita `on enter`, `on leave` e `on flip` a una fase, e `on turn.start "<fase>"` ai turni di quella fase.
 - **Pedine, dadi e contatori ridimensionabili.** Sul tavolo una pedina, un cubetto, un segnalino, un contatore o un dado scelto ha nell'angolo una maniglia che lo ingrandisce o lo rimpicciolisce, tenendo la forma; in **Prepara il tavolo** hanno **Misura (%)** (`scale=150%`). Le carte e i componenti del progetto restano della loro misura.
+- **PDF a libretto.** Un pulsante accanto a **PDF standard** in **Esporta documento…** (documenti semplici e avanzati), anche con `export-doc --booklet`: due pagine per foglio largo il doppio della pagina (A5 su A4 orizzontale, A4 su A3), nell'ordine del libretto, da stampare fronte-retro con rilegatura sul lato corto, piegare a metà e infilare. Le pagine bianche che servono per arrivare a un multiplo di quattro vanno in fondo.
 
 #### Migliorato
 
 - **Componenti solo in Prepara il tavolo.** Il pannello **Componenti**, con i set del progetto e i pezzi generici, passa dal menu **Partita** alla barra di **Prepara il tavolo**: un componente trascinato su un'area diventa un elemento di quell'area, e nell'area di un giocatore pedine, cubetti e contatori prendono il suo colore. Su un tavolo vuoto si apre da solo.
 - **Pannello** e **Preferenze** ora funzionano anche in **Prepara il tavolo**: **Pannello** chiude il pannello a destra per lasciare più spazio al tavolo.
+- **Link pubblico del tavolo in rete.** Stella aspetta che Cloudflare abbia davvero attivato il link prima di mostrarlo, ne chiede un altro se tarda, continua ad aspettare fino a 30 minuti con il pulsante **Smetti di aspettare** e avvisa se il tunnel si chiude. Gli ospiti caricano i file dell'app compressi e in cache, il che aiuta con i collegamenti lenti.
+
+#### Correzioni
+
+- **Corsivo sul bordo destro.** Nel testo avanzato l'ultima lettera di una riga in corsivo che arriva al lato destro del riquadro non viene più tagliata.
+- **`<!-- clear -->` prima di un blocco a lato** ora fa scendere anche il testo che segue, non solo il blocco.
+- **Documenti avanzati in un'altra lingua.** Indice e rimandi `{page:…}` usano i titoli tradotti (`title@en`, `text@en`), e il file esportato ha il codice della lingua nel nome (`Regolamento-en.pdf`), così non sovrascrive quello della lingua principale. `export-doc --lang` di un documento avanzato non scrive più file vuoti.
 
 ## 1.21.0-beta.1
 

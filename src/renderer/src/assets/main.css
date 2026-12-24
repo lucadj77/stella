@@ -7791,6 +7791,7 @@ body[data-vision] .preview-card-inner > svg {
   font-size: 15px;
 }
 
+/* PDF a libretto: casella e spiegazione sotto i formati */
 .table-dialog-scroll {
   max-height: 55vh;
   overflow: auto;

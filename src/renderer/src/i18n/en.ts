@@ -2509,7 +2509,10 @@ export const en = {
   'documents.resetPage': 'Reset to default',
   'documents.export': 'Export',
   'documents.exportHint': 'Save the document as PDF, HTML, Word or Markdown in export/docs',
-  'documents.export.pdf': 'PDF',
+  'documents.export.pdf': 'Standard PDF',
+  'documents.export.booklet': 'Booklet PDF',
+  'documents.export.bookletHint':
+    'Two pages per sheet (A5 on A4, A4 on A3), ordered to print on both sides (flip on the short edge), fold and nest; any blank pages go at the end',
   'documents.export.pdfHint': 'To print or send, with the page size and margins of the document',
   'documents.export.pdfWebHint':
     "Opens the browser's print window, with the page size and margins of the document",

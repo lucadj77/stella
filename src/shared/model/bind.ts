@@ -515,7 +515,7 @@ export function bindCard(template: Template, card: CardData, ctx: BindContext = 
           if (out.type === 'text' && system?.sheet && usesPageIndex(out.text)) {
             // documento avanzato: {page:Titolo} diventa il numero della pagina, e i blocchi
             // ```index ricevono le voci di tutte le pagine
-            const entries = pageEntries(system.sheet, template)
+            const entries = pageEntries(system.sheet, template, language)
             const name = layer.name
             const resolved = resolvePageRefs(out.text, entries, (title) =>
               say(msg('bind.pageRefMissing', { layer: name, title }))

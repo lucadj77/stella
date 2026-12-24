@@ -2,11 +2,16 @@ import { BrowserWindow } from 'electron'
 import { mkdtemp, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
+import { toBooklet } from './booklet'
 
 // PDF di un documento: la pagina HTML autonoma dell'esportazione (con @page per formato e
 // margini) stampata da Chromium in una finestra nascosta.
 
-export async function htmlToPdf(html: string): Promise<Uint8Array> {
+/** Con `booklet` le pagine vanno a due a due su fogli larghi il doppio, da piegare (booklet.ts) */
+export async function htmlToPdf(
+  html: string,
+  options: { booklet?: boolean } = {}
+): Promise<Uint8Array> {
   // un file e non un data: URL, che con molte immagini supererebbe i limiti di lunghezza
   const dir = await mkdtemp(join(tmpdir(), 'stella-doc-'))
   const file = join(dir, 'document.html')
@@ -21,7 +26,8 @@ export async function htmlToPdf(html: string): Promise<Uint8Array> {
     await win.webContents.executeJavaScript(
       'document.fonts.ready.then(() => { window.stellaPaginate?.(); return true })'
     )
-    return await win.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true })
+    const pdf = await win.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true })
+    return options.booklet ? await toBooklet(pdf) : pdf
   } finally {
     win.destroy()
     await rm(dir, { recursive: true, force: true }).catch(() => undefined)
