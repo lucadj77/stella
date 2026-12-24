@@ -107,6 +107,7 @@ import {
 } from './protocol'
 import { guardWindow, registerCloseGuard } from './closeGuard'
 import { refuseStellaSyncCopy, registerSyncIpc, syncOnClose } from './sync'
+import { releaseHeldSyncLocks } from './sync/lock'
 import { clearRecovery, readRecovery, writeRecovery } from './project/recovery'
 import { downloadSkill, type SkillKind } from '../shared/skill'
 import { MessageError, msg } from '../shared/messages'
@@ -269,6 +270,20 @@ if (cliArgs) {
     }
     app.exit(2)
   })
+  // fermato da fuori (Ctrl+C, il tempo massimo di uno script): toglie il blocco della
+  // sincronizzazione, che altrimenti resta nel progetto
+  for (const [signal, code] of [
+    ['SIGINT', 130],
+    ['SIGTERM', 143],
+    ['SIGHUP', 129]
+  ] as const)
+    process.on(signal, () => {
+      try {
+        releaseHeldSyncLocks()
+      } finally {
+        app.exit(code)
+      }
+    })
   app.whenReady().then(async () => {
     handleAssetProtocol()
     const code = await runCli(cliArgs)

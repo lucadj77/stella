@@ -20,7 +20,8 @@ export const DEFAULT_SYNC_SETTINGS: SyncSettings = {
   everyMinutes: 0,
   onClose: true,
   backups: 'day',
-  keep: 5
+  keep: 5,
+  allFolders: false
 }
 
 export type SyncPhaseCallback = (phase: 'sync' | 'backup', done: number, total: number) => void
@@ -41,35 +42,50 @@ export interface SyncHost {
   lock?(folder: string): Promise<() => Promise<void>>
 }
 
+export interface SyncRunOptions {
+  /** niente copia di sicurezza questa volta, anche se è ora (stella sync --no-backup) */
+  skipBackup?: boolean
+}
+
 export class SyncService {
   // una sola sincronizzazione per volta su ogni progetto
   private readonly running = new Map<string, Promise<SyncReport>>()
   constructor(private readonly host: SyncHost) {}
 
-  run(folder: string, progress?: SyncPhaseCallback): Promise<SyncReport> {
+  run(folder: string, progress?: SyncPhaseCallback, options?: SyncRunOptions): Promise<SyncReport> {
     const current = this.running.get(folder)
     if (current) return current
-    const job = this.job(folder, progress)
+    const job = this.job(folder, progress, options)
     this.running.set(folder, job)
     return job.finally(() => this.running.delete(folder))
   }
 
-  private async job(folder: string, send?: SyncPhaseCallback): Promise<SyncReport> {
+  private async job(
+    folder: string,
+    send?: SyncPhaseCallback,
+    options?: SyncRunOptions
+  ): Promise<SyncReport> {
     const unlock = await this.host.lock?.(folder)
     try {
-      return await this.locked(folder, send)
+      return await this.locked(folder, send, options)
     } finally {
       await unlock?.().catch(() => undefined)
     }
   }
 
-  private async locked(folder: string, send?: SyncPhaseCallback): Promise<SyncReport> {
+  private async locked(
+    folder: string,
+    send?: SyncPhaseCallback,
+    options?: SyncRunOptions
+  ): Promise<SyncReport> {
     const { host } = this
     const local = host.local(folder)
     const manifest = await local.readManifest()
     if (!manifest) throw new MessageError(msg('sync.notSynced'))
+    const settings = await host.settings()
     const r = await syncProject(local, host.remote(), manifest, {
-      onProgress: (p) => send?.('sync', p.done, p.total)
+      onProgress: (p) => send?.('sync', p.done, p.total),
+      allFolders: settings.allFolders
     })
     const report: SyncReport = {
       uploaded: r.uploaded.length,
@@ -79,9 +95,12 @@ export class SyncService {
       errors: r.errors,
       changedLocal: r.downloaded.length + r.removedLocal.length + r.conflicts.length > 0
     }
-    const settings = await host.settings()
     const now = new Date()
-    if (!r.errors.length && backupDue(manifest.lastBackup, settings.backups, now)) {
+    if (
+      !r.errors.length &&
+      !options?.skipBackup &&
+      backupDue(manifest.lastBackup, settings.backups, now)
+    ) {
       try {
         send?.('backup', 0, 1)
         const b = await makeBackup(
@@ -89,12 +108,13 @@ export class SyncService {
           manifest.folderId,
           manifest.name,
           settings.keep,
-          now
+          now,
+          (done, total) => send?.('backup', done, total),
+          settings.allFolders
         )
         manifest.lastBackup = now.toISOString()
         await local.writeManifest(manifest)
         report.backup = b.name
-        send?.('backup', 1, 1)
       } catch (e) {
         report.errors.push(['backup', e instanceof Error ? e.message : String(e)])
       }
@@ -117,13 +137,14 @@ export class SyncService {
   /** Le cartelle che sono progetti di StellaSync, con il confronto con Drive */
   async copies(folders: string[]): Promise<SyncLocalCopy[]> {
     const out: SyncLocalCopy[] = []
+    const { allFolders } = await this.host.settings()
     for (const folder of folders) {
       const local = this.host.local(folder)
       const m = await local.readManifest().catch(() => null)
       if (!m) continue
       let state: SyncLocalCopy['state'] = null
       try {
-        state = await compareProject(local, this.host.remote(), m)
+        state = await compareProject(local, this.host.remote(), m, allFolders)
       } catch {
         // senza rete o cartella cancellata su Drive: si sa solo che il progetto c'è
       }
@@ -166,7 +187,9 @@ export class SyncService {
       this.host.remote(),
       manifestForDownload(id, name),
       {
-        onProgress: (p) => send?.('sync', p.done, p.total)
+        onProgress: (p) => send?.('sync', p.done, p.total),
+        // una copia fatta con «Anche le altre cartelle» torna intera
+        allFolders: true
       }
     )
     await this.host.dropManifest(folder)

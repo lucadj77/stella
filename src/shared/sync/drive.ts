@@ -10,6 +10,13 @@ const FOLDER = 'application/vnd.google-apps.folder'
 /** oltre questa dimensione il caricamento passa da una sessione a parte */
 const SIMPLE_LIMIT = 5 * 1024 * 1024
 const FILE_FIELDS = 'id,name,mimeType,md5Checksum,size,modifiedTime,appProperties'
+/**
+ * Tempo massimo per la risposta a una richiesta: una connessione che non risponde più non deve
+ * tenere ferma la sincronizzazione per sempre. Chi manda un file ha più tempo, perché su una
+ * connessione lenta mandarlo può durare molto
+ */
+const REQUEST_TIMEOUT = 60_000
+const SEND_TIMEOUT = 10 * 60_000
 
 export class DriveError extends Error {
   constructor(
@@ -64,7 +71,18 @@ export class DriveRemote implements Remote {
       headers.set('Authorization', `Bearer ${token}`)
       let res: Response
       try {
-        res = await this.f(url, { ...init, headers })
+        // il tempo conta fino alla risposta di Google: lo scaricamento di un file grande dopo può
+        // durare di più
+        const stop = new AbortController()
+        const timer = setTimeout(
+          () => stop.abort(new DOMException('Google did not answer in time', 'TimeoutError')),
+          init.body ? SEND_TIMEOUT : REQUEST_TIMEOUT
+        )
+        try {
+          res = await this.f(url, { ...init, headers, signal: stop.signal })
+        } finally {
+          clearTimeout(timer)
+        }
       } catch (e) {
         if (attempt >= 4) throw e
         await this.sleep(500 * 2 ** attempt)
@@ -258,6 +276,14 @@ export class DriveRemote implements Remote {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ trashed: true })
+    })
+  }
+
+  async setProps(id: string, props: Record<string, string>): Promise<void> {
+    await this.request(`${API}/files/${id}?fields=id`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appProperties: props })
     })
   }
 

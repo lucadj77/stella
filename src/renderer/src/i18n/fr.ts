@@ -7549,6 +7549,10 @@ export const fr: Record<MessageKey, string> = {
   'sync.every': 'Aussi toutes les',
   'sync.everyMinutes': '{n} minutes',
   'sync.everyNever': '(jamais)',
+  'sync.what': 'Quoi synchroniser',
+  'sync.allFolders': 'Aussi les autres dossiers du projet',
+  'sync.allFoldersNote':
+    "Par défaut, Stella synchronise et sauvegarde seulement les fichiers qu'elle utilise : ceux à la racine du projet et ses dossiers (data, templates, assets, docs, notes, tables, games, playtest, deleted, shared, tts). Les autres dossiers, comme des copies faites à la main ou du matériel de travail, restent sur cet ordinateur. Activez cette option pour les envoyer aussi : ils arrivent sur vos autres ordinateurs et entrent dans chaque sauvegarde, mais synchronisations et sauvegardes durent plus longtemps et prennent plus de place sur Drive. Elle vaut pour cet ordinateur.",
   'sync.manualOnly':
     'Si tout est désactivé, Stella ne synchronise que lorsque vous appuyez sur Synchroniser. Les synchronisations automatiques attendent que tout soit enregistré.',
   'sync.backups': 'Sauvegardes sur Drive',

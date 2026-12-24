@@ -52,6 +52,9 @@ export async function readAppState(folder: string): Promise<AppState | null> {
   // computer (progetto su un disco condiviso) conta solo se il file è recente
   if (state.host && state.host !== hostname())
     return typeof state.at === 'number' && Date.now() - state.at < APP_STATE_MAX_AGE ? state : null
+  // l'app aperta lo riscrive ogni 30 secondi: uno stato fermo da tanto è di un'app chiusa male,
+  // anche se il suo pid ora è di un altro processo (dopo un riavvio i numeri si ripetono)
+  if (typeof state.at === 'number' && Date.now() - state.at > APP_STATE_MAX_AGE) return null
   return alive(state.pid) ? state : null
 }
 

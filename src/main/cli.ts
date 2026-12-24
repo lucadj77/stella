@@ -104,6 +104,7 @@ import {
 import { spawn } from 'child_process'
 import { readManifest } from './sync/localFs'
 import { readSyncSettings, syncFolder } from './sync'
+import type { SyncPhaseCallback } from '../shared/sync/service'
 import {
   AccessRevokedError,
   accessToken,
@@ -203,9 +204,12 @@ Commands:
                                        unsaved changes in the project, otherwise the app locks
                                        itself until 'end'
   end <project>                        Finish working: the app unlocks and reloads the project
-  sync <project> [--json]              Synchronize a project already linked to StellaSync with
+  sync <project> [--json] [--no-backup]
+                                       Synchronize a project already linked to StellaSync with
                                        Google Drive, as Sync now in the app (backup on Drive
-                                       included when due): exit code 1 if there are conflicts or
+                                       included when due; it can take some minutes on a large
+                                       project: --no-backup leaves it to the next sync). Progress
+                                       goes to stderr. Exit code 1 if there are conflicts or
                                        files not synced, 2 if it could not start, 3 if the app
                                        has unsaved changes. It never links the account or the
                                        project: that is done in the app
@@ -1590,6 +1594,34 @@ function syncReportText(name: string, r: SyncReport): string[] {
   return lines
 }
 
+/**
+ * Avanzamento della sincronizzazione su stderr: chi lancia il comando (uno script, un'IA con un
+ * tempo massimo) vede che lavora. Una riga quando comincia una fase, poi al massimo ogni 5 secondi
+ */
+function syncProgress(): SyncPhaseCallback {
+  let phase = ''
+  let last = 0
+  return (now, done, total) => {
+    const t = Date.now()
+    const first = now !== phase
+    if (!first && t - last < 5000 && done < total) return
+    if (now === 'backup' && first) {
+      process.stderr.write('stella: making the daily backup on Google Drive…\n')
+      phase = now
+      last = t
+      return
+    }
+    phase = now
+    last = t
+    if (!total) return
+    process.stderr.write(
+      now === 'backup'
+        ? `stella: backup: ${done} of ${total} files copied\n`
+        : `stella: sync: ${done} of ${total} files\n`
+    )
+  }
+}
+
 async function syncCommand(p: Parsed): Promise<number> {
   const project = await open(p.positional[0])
   const folder = project.folder
@@ -1697,7 +1729,8 @@ async function syncCommand(p: Parsed): Promise<number> {
     )
   }
 
-  const report = await syncFolder(folder)
+  process.stderr.write('stella: synchronizing with Google Drive…\n')
+  const report = await syncFolder(folder, syncProgress(), { skipBackup: !!p.flags['no-backup'] })
   if (json) print(JSON.stringify(report, null, 2))
   else for (const line of syncReportText(manifest.name, report)) print(line)
   return report.conflicts.length || report.errors.length ? 1 : 0

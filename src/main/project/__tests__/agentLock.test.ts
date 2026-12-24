@@ -1,5 +1,5 @@
 import { mkdtemp, readFile, rm, writeFile } from 'fs/promises'
-import { tmpdir } from 'os'
+import { hostname, tmpdir } from 'os'
 import { join } from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -56,6 +56,17 @@ describe('blocco per gli agenti IA', () => {
     await writeFile(
       join(folder, APP_STATE_FILE),
       JSON.stringify({ ...other, at: Date.now() - 10 * 60 * 1000 })
+    )
+    expect(await readAppState(folder)).toBeNull()
+  })
+
+  it('lo stato fermo da tanto non conta anche se il suo pid esiste (pid riusato)', async () => {
+    const state = { pid: process.pid, dirty: false, host: hostname() }
+    await writeFile(join(folder, APP_STATE_FILE), JSON.stringify({ ...state, at: Date.now() }))
+    expect(await readAppState(folder)).not.toBeNull()
+    await writeFile(
+      join(folder, APP_STATE_FILE),
+      JSON.stringify({ ...state, at: Date.now() - 10 * 60 * 1000 })
     )
     expect(await readAppState(folder)).toBeNull()
   })

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DriveRemote } from '../drive'
 
 // Client Drive con un fetch finto: ripetizioni, caricamento a più parti, albero delle cartelle
@@ -38,6 +38,26 @@ describe('DriveRemote', () => {
     expect(await d.about()).toEqual({ email: 'a@b.c', name: 'A' })
     expect(calls).toHaveLength(2)
     expect(new Headers(calls[0].init.headers).get('Authorization')).toBe('Bearer TOK')
+  })
+
+  it('una richiesta senza risposta si interrompe e si ripete', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      let n = 0
+      const fetch = ((_url: string, init: RequestInit) =>
+        n++
+          ? Promise.resolve(json({ user: { emailAddress: 'a@b.c', displayName: 'A' } }))
+          : new Promise((_, reject) =>
+              init.signal!.addEventListener('abort', () => reject(init.signal!.reason))
+            )) as unknown as typeof globalThis.fetch
+      const d = new DriveRemote({ token: async () => 'T', fetch, sleep: async () => undefined })
+      const answer = d.about()
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(await answer).toEqual({ email: 'a@b.c', name: 'A' })
+      expect(n).toBe(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('con un 401 dimentica il token e riprova una volta sola', async () => {

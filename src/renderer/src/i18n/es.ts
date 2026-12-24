@@ -7486,6 +7486,10 @@ export const es: Record<MessageKey, string> = {
   'sync.every': 'También cada',
   'sync.everyMinutes': '{n} minutos',
   'sync.everyNever': '(nunca)',
+  'sync.what': 'Qué sincronizar',
+  'sync.allFolders': 'También las demás carpetas del proyecto',
+  'sync.allFoldersNote':
+    'De forma predeterminada, Stella sincroniza y copia en las copias de seguridad solo los archivos que usa: los de la raíz del proyecto y sus carpetas (data, templates, assets, docs, notes, tables, games, playtest, deleted, shared, tts). Las demás carpetas, como copias hechas a mano o material de trabajo, se quedan en este ordenador. Actívala para enviarlas también: llegan a tus otros ordenadores y entran en cada copia de seguridad, pero las sincronizaciones y las copias tardan más y ocupan más espacio en Drive. Vale para este ordenador.',
   'sync.manualOnly':
     'Con todo desactivado, Stella solo sincroniza cuando pulsas Sincronizar ahora. Las sincronizaciones automáticas esperan a que todo esté guardado.',
   'sync.backups': 'Copias de seguridad en Drive',

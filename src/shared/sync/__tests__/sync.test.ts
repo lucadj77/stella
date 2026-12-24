@@ -24,7 +24,7 @@ async function twoComputers(): Promise<{
   const a = new MemLocal()
   a.put('.stella.json', '{"v":1}')
   a.put('templates/carta.json', 'T1')
-  a.put('images/logo.png', 'PNG')
+  a.put('assets/logo.png', 'PNG')
   const m = await attachProject(a, drive, 'Harvest')
   await syncProject(a, drive, m)
   const b = new MemLocal()
@@ -38,7 +38,7 @@ describe('StellaSync', () => {
     const { drive, b, folder } = await twoComputers()
     expect(drive.read(folder, '.stellasync')).toContain('StellaSync')
     expect(b.get('templates/carta.json')).toBe('T1')
-    expect(b.get('images/logo.png')).toBe('PNG')
+    expect(b.get('assets/logo.png')).toBe('PNG')
     expect(b.files.has('.stellasync')).toBe(false)
     expect(b.manifest?.lastSync).toBeTruthy()
   })
@@ -52,12 +52,12 @@ describe('StellaSync', () => {
     r = await syncProject(b, drive, (await b.readManifest())!)
     expect(r.downloaded.sort()).toEqual(['notes/idea.md', 'templates/carta.json'])
     expect(b.get('notes/idea.md')).toBe('nuova')
-    b.files.delete('images/logo.png')
+    b.files.delete('assets/logo.png')
     r = await syncProject(b, drive, (await b.readManifest())!)
-    expect(r.trashedRemote).toEqual(['images/logo.png'])
+    expect(r.trashedRemote).toEqual(['assets/logo.png'])
     r = await syncProject(a, drive, (await a.readManifest())!)
-    expect(r.removedLocal).toEqual(['images/logo.png'])
-    expect(a.files.has('images/logo.png')).toBe(false)
+    expect(r.removedLocal).toEqual(['assets/logo.png'])
+    expect(a.files.has('assets/logo.png')).toBe(false)
   })
 
   it('confronta con Drive senza cambiare niente', async () => {
@@ -70,7 +70,7 @@ describe('StellaSync', () => {
     await syncProject(a, drive, (await a.readManifest())!)
     expect(await state(b)).toBe('remote')
     expect(b.get('templates/carta.json')).toBe('T1')
-    b.put('images/logo.png', 'PNG2')
+    b.put('assets/logo.png', 'PNG2')
     expect(await state(b)).toBe('both')
   })
 
@@ -130,10 +130,19 @@ describe('StellaSync', () => {
       'export/x.pdf',
       'a/.DS_Store',
       'x.tmp',
-      '.stella.json.bak'
+      '.stella.json.bak',
+      'backup-manuale/2026-12-22/templates/a.json',
+      'images/x.png'
     ])
       expect(skipped(p)).toBe(true)
-    for (const p of ['.stella.json', 'templates/export.json', 'deleted/x.json'])
+    for (const p of [
+      '.stella.json',
+      'Farmony.xlsx',
+      'templates/export.json',
+      'deleted/x.json',
+      'assets/fonts/a.ttf',
+      'tables/bot/b.bot'
+    ])
       expect(skipped(p)).toBe(false)
   })
 
@@ -184,9 +193,58 @@ describe('copie di sicurezza', () => {
     const restored = new MemLocal()
     await syncProject(restored, drive, manifestForDownload(list[2].id, 'Harvest (copia)'))
     expect(restored.get('templates/carta.json')).toBe('giorno 2')
-    expect(restored.get('images/logo.png')).toBe('PNG')
+    expect(restored.get('.stella.json')).toBe('{"v":1}')
+    expect(restored.get('assets/logo.png')).toBe('PNG')
     // le copie non compaiono fra i progetti
     expect((await listProjects(drive)).map((p) => p.name)).toEqual(['Harvest'])
+  })
+
+  it('le cartelle che Stella non usa restano sul computer, salvo allFolders', async () => {
+    const { drive, a, b, folder } = await twoComputers()
+    a.put('backup-manuale/vecchio/templates/carta.json', 'copia')
+    await syncProject(a, drive, (await a.readManifest())!)
+    expect(drive.read(folder, 'backup-manuale/vecchio/templates/carta.json')).toBeUndefined()
+    await syncProject(a, drive, (await a.readManifest())!, { allFolders: true })
+    expect(drive.read(folder, 'backup-manuale/vecchio/templates/carta.json')).toBe('copia')
+    // un computer con l'impostazione spenta non la scarica e non la toglie da Drive
+    await syncProject(b, drive, (await b.readManifest())!)
+    expect(b.files.has('backup-manuale/vecchio/templates/carta.json')).toBe(false)
+    expect(drive.read(folder, 'backup-manuale/vecchio/templates/carta.json')).toBe('copia')
+    // la copia di sicurezza la prende solo con allFolders
+    await makeBackup(drive, folder, 'Harvest', 5, new Date(2027, 1, 1, 9, 0))
+    await makeBackup(drive, folder, 'Harvest', 5, new Date(2027, 1, 2, 9, 0), undefined, true)
+    const [withAll, without] = await listBackups(drive, folder)
+    expect(drive.read(withAll.id, 'backup-manuale/vecchio/templates/carta.json')).toBe('copia')
+    expect(drive.read(without.id, 'backup-manuale/vecchio/templates/carta.json')).toBeUndefined()
+    expect(drive.read(without.id, 'templates/carta.json')).toBe('T1')
+  })
+
+  it('una copia interrotta non conta, non toglie quelle buone e sparisce alla copia dopo', async () => {
+    const { drive, a, folder } = await twoComputers()
+    a.put('templates/b.json', 'b')
+    await syncProject(a, drive, (await a.readManifest())!)
+    await makeBackup(drive, folder, 'Harvest', 2, new Date(2027, 0, 1, 18, 5))
+    // la seconda si ferma a metà (rete caduta, comando fermato)
+    drive.failOn = 'b.json'
+    await expect(
+      makeBackup(drive, folder, 'Harvest', 2, new Date(2027, 0, 2, 18, 5))
+    ).rejects.toThrow()
+    drive.failOn = undefined
+    expect((await listBackups(drive, folder)).map((b) => b.name)).toEqual(['2027-01-01 18.05'])
+    // la copia dopo, più di un'ora più tardi, toglie quella a metà e tiene le ultime 2 intere
+    const seen: Array<[number, number]> = []
+    await makeBackup(drive, folder, 'Harvest', 2, new Date(2027, 0, 3, 18, 5), (d, t) =>
+      seen.push([d, t])
+    )
+    expect((await listBackups(drive, folder)).map((b) => b.name)).toEqual([
+      '2027-01-03 18.05',
+      '2027-01-01 18.05'
+    ])
+    expect(drive.calls).toContain('trash 2027-01-02 18.05')
+    const total = seen[0][1]
+    expect(total).toBeGreaterThan(1)
+    expect(seen[0]).toEqual([0, total])
+    expect(seen[seen.length - 1]).toEqual([total, total])
   })
 })
 

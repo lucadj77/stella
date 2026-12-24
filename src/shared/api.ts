@@ -116,6 +116,11 @@ export interface SyncSettings {
   backups: 'day' | 'week' | 'off'
   /** quante copie tenere per progetto */
   keep: number
+  /**
+   * anche le cartelle che Stella non usa (copie fatte a mano, materiale di lavoro): di base no,
+   * perché rallentano sincronizzazione e copie di sicurezza
+   */
+  allFolders: boolean
 }
 
 export interface SyncStatus {
