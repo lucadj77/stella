@@ -35,6 +35,7 @@ describe('automation line forms', () => {
       'move @scarti to=@mazzo count=3 face=down',
       'flip @mercato face=up',
       'shuffle @mazzo',
+      'shuffle @mazzo reshuffle=@scarti',
       'counter @punti -2',
       'roll @dado',
       'message "{player} ha \\"troppe\\" carte"',

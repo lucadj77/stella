@@ -113,10 +113,12 @@ export function TableThumb({
       />
     )
   // i pezzi possono uscire dalle aree (mazzi accanto, mani): il riquadro li comprende tutti
-  const x0 = Math.min(a.x, ...layout.inits.map((p) => p.x))
-  const y0 = Math.min(a.y, ...layout.inits.map((p) => p.y))
-  const x1 = Math.max(a.x + a.w, ...layout.inits.map((p) => p.x + p.w))
-  const y1 = Math.max(a.y + a.h, ...layout.inits.map((p) => p.y + p.h))
+  // x e y dei pezzi sono il loro centro
+  const shown = layout.inits.filter((p) => !p.hidden)
+  const x0 = Math.min(a.x, ...shown.map((p) => p.x - p.w / 2))
+  const y0 = Math.min(a.y, ...shown.map((p) => p.y - p.h / 2))
+  const x1 = Math.max(a.x + a.w, ...shown.map((p) => p.x + p.w / 2))
+  const y1 = Math.max(a.y + a.h, ...shown.map((p) => p.y + p.h / 2))
   const box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
   const pad = Math.max(box.w, box.h) * 0.02
   return (
@@ -170,12 +172,12 @@ export function TableThumb({
             strokeWidth={Math.max(a.w, a.h) * 0.003}
           />
         ))}
-        {layout.inits.map((p, i) => {
+        {shown.map((p, i) => {
           const generic = p.card.set.startsWith('@')
           return (
             <g
               key={i}
-              transform={`translate(${p.x} ${p.y}) rotate(${p.rotate} ${p.w / 2} ${p.h / 2})`}
+              transform={`translate(${p.x - p.w / 2} ${p.y - p.h / 2}) rotate(${p.rotate} ${p.w / 2} ${p.h / 2})`}
             >
               {generic ? (
                 <ellipse

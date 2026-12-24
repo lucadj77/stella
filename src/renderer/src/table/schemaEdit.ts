@@ -90,7 +90,7 @@ export function areaElements(
     })
   }
   a.grids.forEach((g, index) => {
-    const cells = gridCells(g, sets, templates)
+    const cells = gridCells(g, sets, templates, a)
     if (!cells.length) return
     const x = Math.min(...cells.map((c) => c.box.x))
     const y = Math.min(...cells.map((c) => c.box.y))
@@ -229,6 +229,87 @@ export type NewKind =
   | 'snap'
   | 'button'
   | 'hand'
+
+/** Un componente portato dal vassoio: che cosa è, la carta e, per un dado del progetto, quale */
+export interface TrayDrop {
+  kind: 'deck' | 'card' | 'die' | 'counter' | 'bag' | 'note'
+  card: { set: string; row: number }
+  die?: number
+  /** Un pezzo generico come riserva senza fine (Alt+trascina) */
+  supply?: boolean
+}
+
+/**
+ * Lo schema con il componente lasciato dal vassoio nell'area, centrato in x, y (coordinate
+ * dell'area). Nell'area di un giocatore i pezzi generici prendono il suo colore.
+ */
+export function addTrayElement(
+  s: TableSchema,
+  area: number,
+  drop: TrayDrop,
+  at: { x: number; y: number },
+  size: { w: number; h: number }
+): { schema: TableSchema; ref: ElementRef | null } {
+  const a0 = s.areas[area]
+  if (!a0) return { schema: s, ref: null }
+  const corner = { x: at.x - size.w / 2, y: at.y - size.h / 2 }
+  const generic = drop.card.set.startsWith('@') ? drop.card.set.slice(1) : null
+  /** Il colore del pezzo: quello del giocatore nella sua area */
+  const tint = (g: string): string => {
+    const [shape, color] = g.split(':')
+    return a0.kind !== 'common' && color ? `${shape}:{color}` : g
+  }
+  if (drop.kind === 'deck' || (drop.kind === 'card' && !generic)) {
+    const r = addElement(s, area, drop.kind, corner, drop.card.set, '')
+    if (drop.kind === 'card' && r.ref?.kind === 'item') {
+      const it = r.schema.areas[area].setup.items[r.ref.index]
+      if (it.kind === 'card') it.card = it.card.replace(/\/1$/, `/${drop.card.row}`)
+    }
+    return r
+  }
+  if (drop.kind === 'bag') {
+    const r = addElement(s, area, 'bag', corner, null, '')
+    const b = r.ref && r.schema.areas[area].bags[r.ref.index]
+    const color = generic?.split(':')[1]
+    if (b) {
+      // un sacchetto vuoto, come quello del vassoio in partita
+      b.items = []
+      if (color) b.color = a0.kind !== 'common' ? '{color}' : color
+    }
+    return r
+  }
+  const next = draft(s)
+  const a = next.areas[area]
+  if (drop.supply && drop.kind === 'card' && generic) {
+    a.supplies.push({
+      card: `@${tint(generic)}`,
+      x: tenth(corner.x),
+      y: tenth(corner.y),
+      on: null,
+      count: null,
+      label: ''
+    })
+    return { schema: next, ref: { area, kind: 'supply', index: a.supplies.length - 1 } }
+  }
+  const ref =
+    drop.kind === 'card'
+      ? `@${tint(generic!)}`
+      : drop.kind === 'die'
+        ? generic
+          ? `@${generic}`
+          : drop.card.set
+        : `@${tint(generic ?? drop.kind)}`
+  a.tokens.push({
+    kind: drop.kind === 'card' ? 'piece' : drop.kind,
+    ref,
+    die: drop.die ?? 1,
+    x: tenth(corner.x),
+    y: tenth(corner.y),
+    value: 0,
+    label: ''
+  })
+  return { schema: next, ref: { area, kind: 'token', index: a.tokens.length - 1 } }
+}
 
 /** Una riga dello schema della preparazione letta come elemento */
 function setupItem(line: string): SetupItem | null {

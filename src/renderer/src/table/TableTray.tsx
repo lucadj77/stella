@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { LoadedSet } from '../../../shared/project'
-import type { Template } from '../../../shared/model/template'
+import { isPageSet, type Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
 import type { TableCard } from '../../../shared/table'
 import { useI18n } from '../i18n/context'
@@ -22,6 +22,8 @@ export interface TrayPick {
   card: TableCard
   /** Le facce di un dado */
   faces?: TableCard[]
+  /** Un dado del progetto: quale dado del set, da 1 */
+  die?: number
 }
 
 function Thumb({
@@ -81,7 +83,8 @@ export default function TableTray({
   // il colore dei pezzi generici, dei dadi e dei segnalini che si trascinano
   const [color, setColor] = useState(PIECE_COLORS[0])
   const copies = setCopies(sets)
-  const withCards = sets.filter((s) => (s.data?.rows.length ?? 0) > 0)
+  // le pagine dei documenti avanzati non vanno sul tavolo
+  const withCards = sets.filter((s) => (s.data?.rows.length ?? 0) > 0 && !isPageSet(s, templates))
   /** I dadi di un set di facce di dado, uno per gruppo di righe */
   const dice = (s: LoadedSet): ReturnType<typeof projectDieFaces>[] => {
     const out: ReturnType<typeof projectDieFaces>[] = []
@@ -180,7 +183,9 @@ export default function TableTray({
                     templates={templates}
                     project={project}
                     title={t('table.trayDie', { n: k + 1 })}
-                    onPointerDown={(e) => onPick(e, { kind: 'die', card: faces[0], faces })}
+                    onPointerDown={(e) =>
+                      onPick(e, { kind: 'die', card: faces[0], faces, die: k + 1 })
+                    }
                   />
                   <span>{t('table.trayDie', { n: k + 1 })}</span>
                 </div>

@@ -117,6 +117,17 @@ export function tableProblems(text: string, sets: string[]): TableProblem[] {
     for (const g of a.grids) if ('set' in g.cell) names.push(g.cell.set)
     for (const e of Object.values(a.extras)) for (const w of e.with ?? []) names.push(w)
     for (const n of names) if (n && !known.has(n)) missing.add(n)
+    // `grid … on=@nome`: il componente deve stare nella stessa area
+    for (const g of a.grids)
+      if (g.on && !a.setup.items.some((it) => it.name === g.on)) {
+        const at = lines.findIndex(
+          (l) => !/^\s*\/\//.test(l) && new RegExp(`^\\s*grid\\s+${g.name}\\b`).test(l)
+        )
+        out.push({
+          line: at + 1,
+          problem: `grid "${g.name}": component "@${g.on}" not found in its area`
+        })
+      }
   }
   out.push(...calcProblems(s, lines))
   out.push(...pickProblems(s, lines))

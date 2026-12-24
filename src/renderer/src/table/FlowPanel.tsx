@@ -11,7 +11,7 @@ import {
   type LineKind
 } from '../../../shared/tableAutoForm'
 import { newFlow, type TableSchema } from '../../../shared/tableSchema'
-import type { TableFlow } from '../../../shared/tableTurns'
+import type { FlowPhase, TableFlow } from '../../../shared/tableTurns'
 import type { TableScore } from '../../../shared/tableScore'
 import {
   cardScoreLine,
@@ -329,7 +329,11 @@ export default function FlowPanel({
                   onChange={(v) =>
                     editFlow((f) => {
                       f.phases[pi].mode = v as TableFlow['phases'][number]['mode']
-                      if (v !== 'turn') f.phases[pi].steps = []
+                      if (v !== 'turn') {
+                        f.phases[pi].steps = []
+                        delete f.phases[pi].order
+                      }
+                      if (v === 'auto') delete f.phases[pi].laps
                       if (!f.phases[pi].name)
                         f.phases[pi].name = t('table.flow.phaseN', { n: pi + 1 })
                     })
@@ -351,6 +355,45 @@ export default function FlowPanel({
                   ✕
                 </button>
               </div>
+              {p.mode !== 'auto' && (
+                <div className="table-flow-laps">
+                  <label title={t('table.flow.lapsHint')}>
+                    {t('table.flow.laps')}
+                    <Text
+                      type="number"
+                      width={56}
+                      value={String(p.laps ?? 1)}
+                      onCommit={(v) =>
+                        editFlow((f) => {
+                          const n = Math.min(20, Math.floor(Number(v)))
+                          if (n > 1) f.phases[pi].laps = n
+                          else delete f.phases[pi].laps
+                        })
+                      }
+                    />
+                  </label>
+                  {p.mode === 'turn' && (
+                    <label>
+                      {t('table.flow.order')}
+                      <Pick
+                        value={p.order ?? ''}
+                        options={[
+                          { value: '', label: t('table.flow.phaseOrderTurns') },
+                          { value: 'reverse', label: t('table.flow.phaseOrderReverse') },
+                          { value: 'clockwise', label: t('table.flow.clockwise') },
+                          { value: 'counterclockwise', label: t('table.flow.counterclockwise') }
+                        ]}
+                        onChange={(v) =>
+                          editFlow((f) => {
+                            if (v) f.phases[pi].order = v as FlowPhase['order']
+                            else delete f.phases[pi].order
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
               {p.mode === 'turn' && <span className="muted">{t('table.flow.stepsHead')}</span>}
               {p.mode === 'turn' && (
                 <ol className="table-flow-steps">
@@ -768,6 +811,15 @@ export default function FlowPanel({
           )
           break
         case 'shuffle':
+          fields = (
+            <>
+              {place('ref')}
+              <span className="table-flow-opt">
+                {t('table.flow.reshuffle')} {place('reshuffle', t('table.flow.none'))}
+              </span>
+            </>
+          )
+          break
         case 'roll':
           fields = place('ref')
           break
