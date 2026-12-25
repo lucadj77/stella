@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improvements
+
+- **French card ready template.** The sample set has a 10 of spades next to the ace of spades, so a two-digit rank shows how the corner index looks with the font you choose.
+
+### Italiano
+
+#### Miglioramenti
+
+- **Template pronto carta francese.** Il set d'esempio ha un 10 di picche accanto all'asso di picche, così un valore a due cifre mostra come sta l'indice nell'angolo con il font che scegli.
+
 ## 1.21.0-beta.5
 
 ### English
