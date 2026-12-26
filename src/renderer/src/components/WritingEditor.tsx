@@ -9,6 +9,7 @@ import {
   type CardLine
 } from '../../../shared/model/cardInlineEdit'
 import { atomNode, domTree, fill, type SpanLook } from './editDom'
+import { markdownInline, useBraceHelp } from './codeTyping'
 
 // Il campo del pannello di scrittura: il testo di una carta o di un livello si scrive già
 // formattato, una riga sotto l'altra. Icone, testi salvati e campi sono gettoni che non si rompono
@@ -55,7 +56,20 @@ interface Props {
   /** Clic su un gettone */
   onAtom(el: HTMLElement, raw: string): void
   ref?: React.Ref<WritingApi>
+  /** Campi della carta, proposti scrivendo { */
+  fields: string[]
+  /** ⚙ › Codice mentre scrivi: Markdown e {nome} diventano formattazione e gettoni */
+  codeTyping?: boolean
 }
+
+/** I segni di inizio riga del Markdown, seguiti da uno spazio, e la parte iniziale che diventano */
+const LINE_MARKS: [RegExp, string][] = [
+  [/^# $/, '# '],
+  [/^## $/, '## '],
+  [/^[-*+] $/, '- '],
+  [/^1[.)] $/, '1. '],
+  [/^> $/, '> ']
+]
 
 const BLOCK_LABEL: Record<string, string> = {
   h1: 'H1',
@@ -132,7 +146,9 @@ export default function WritingEditor({
   spanLook,
   onChange,
   onAtom,
-  ref
+  ref,
+  fields,
+  codeTyping = false
 }: Props): React.JSX.Element {
   const root = useRef<HTMLDivElement>(null)
   /** L'ultimo testo scritto o mostrato: un valore diverso arriva da fuori e ricostruisce il campo */
@@ -529,9 +545,33 @@ export default function WritingEditor({
     caretTo(next, 0)
   }
 
+  const braces = useBraceHelp({ enabled: codeTyping, root, fields, atomHtml, onChange: emit })
+
+  /** - all'inizio di una riga senza segno diventa un elenco, # un titolo, > una nota */
+  const lineMark = (): boolean => {
+    const sel = window.getSelection()
+    const node = sel?.anchorNode
+    if (!sel?.isCollapsed || !node || node.nodeType !== Node.TEXT_NODE) return false
+    const line = lineOf(node)
+    if (!line || prefixInfo(line.dataset.prefix ?? '').block) return false
+    const text = node as Text
+    const before = text.data.slice(0, sel.anchorOffset).replace(/\u00a0/g, ' ')
+    if (!line.textContent?.replace(/\u00a0/g, ' ').startsWith(before)) return false
+    const mark = LINE_MARKS.find(([re]) => re.test(before))?.[1]
+    if (!mark) return false
+    text.deleteData(0, sel.anchorOffset)
+    setPrefix(line, (line.dataset.prefix ?? '') + mark)
+    if (!line.textContent && !line.querySelector('[data-raw]')) {
+      line.replaceChildren(document.createElement('br'))
+      caretTo(line, 0)
+    } else caretTo(text, 0)
+    return true
+  }
+
   const onKeyDown = (e: React.KeyboardEvent): void => {
     const el = root.current
     if (!el) return
+    if (braces.onKeyDown(e)) return
     const mod = e.metaKey || e.ctrlKey
     if (mod && !e.altKey && !e.shiftKey && ['b', 'i', 'u'].includes(e.key.toLowerCase())) {
       e.preventDefault()
@@ -549,6 +589,7 @@ export default function WritingEditor({
     }
     if (e.key === 'Enter' && !mod) {
       e.preventDefault()
+      if (codeTyping) markdownInline(el, true)
       splitLine()
       emit()
       return
@@ -570,35 +611,40 @@ export default function WritingEditor({
   }
 
   return (
-    <div
-      ref={root}
-      className="write-edit"
-      contentEditable
-      suppressContentEditableWarning
-      spellCheck
-      role="textbox"
-      aria-multiline
-      data-placeholder={placeholder}
-      onInput={() => {
-        wrapLoose()
-        emit()
-      }}
-      onKeyDown={onKeyDown}
-      onPaste={(e) => {
-        // si incolla solo il testo: niente formattazione di altri programmi
-        e.preventDefault()
-        const lines = e.clipboardData.getData('text/plain').replace(/\r/g, '').split('\n')
-        lines.forEach((l, k) => {
-          if (k) splitLine()
-          if (l) document.execCommand('insertText', false, l)
-        })
-        emit()
-      }}
-      onDrop={(e) => e.preventDefault()}
-      onClick={(e) => {
-        const atom = (e.target as HTMLElement).closest<HTMLElement>('[data-raw]')
-        if (atom && root.current?.contains(atom)) onAtom(atom, atom.dataset.raw ?? '')
-      }}
-    />
+    <>
+      <div
+        ref={root}
+        className="write-edit"
+        contentEditable
+        suppressContentEditableWarning
+        spellCheck
+        role="textbox"
+        aria-multiline
+        data-placeholder={placeholder}
+        onInput={() => {
+          wrapLoose()
+          if (codeTyping && root.current && !braces.onInput() && !lineMark())
+            markdownInline(root.current)
+          emit()
+        }}
+        onKeyDown={onKeyDown}
+        onPaste={(e) => {
+          // si incolla solo il testo: niente formattazione di altri programmi
+          e.preventDefault()
+          const lines = e.clipboardData.getData('text/plain').replace(/\r/g, '').split('\n')
+          lines.forEach((l, k) => {
+            if (k) splitLine()
+            if (l) document.execCommand('insertText', false, l)
+          })
+          emit()
+        }}
+        onDrop={(e) => e.preventDefault()}
+        onClick={(e) => {
+          const atom = (e.target as HTMLElement).closest<HTMLElement>('[data-raw]')
+          if (atom && root.current?.contains(atom)) onAtom(atom, atom.dataset.raw ?? '')
+        }}
+      />
+      {braces.popup}
+    </>
   )
 }

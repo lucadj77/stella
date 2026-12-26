@@ -321,9 +321,9 @@ export const en = {
     'The panel on the left with every item of the project (components, templates, styles, variables, documents, notes, tables), as it was before the new layout. Only on wide windows',
   'app.classicSidebar.off': 'Hidden',
   'app.classicSidebar.on': 'Shown',
-  'app.markdownTyping': 'Markdown while writing',
+  'app.markdownTyping': 'Code while writing',
   'app.markdownTypingHint':
-    'In the document editor, # at the start makes a heading, - a list, > a note; **text** becomes bold, *text* italic, _text_ a part that never wraps',
+    'In the writing panel and the document editor, code you type becomes what it means: # at the start makes a heading, - a list, > a note; **text** becomes bold, *text* italic, _text_ a part that never wraps; { opens the list of fields and variables, and {name} with a name that exists becomes a token. Off: you only write text, and use the buttons',
   'app.markdownTyping.off': 'Off',
   'app.markdownTyping.on': 'On',
   'usage.title': 'Stella counts how many people use it',

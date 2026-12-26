@@ -325,9 +325,9 @@ export const it: Record<MessageKey, string> = {
     "Il pannello a sinistra con tutte le voci del progetto (componenti, template, stili, variabili, documenti, note, tavoli), com'era prima della nuova disposizione. Solo con la finestra ampia",
   'app.classicSidebar.off': 'Nascosto',
   'app.classicSidebar.on': 'Visibile',
-  'app.markdownTyping': 'Markdown mentre scrivi',
+  'app.markdownTyping': 'Codice mentre scrivi',
   'app.markdownTypingHint':
-    "Nell'editor dei documenti # all'inizio fa un titolo, - un elenco, > una nota; **testo** diventa grassetto, *testo* corsivo, _testo_ una parte che non va a capo",
+    "Nel pannello di scrittura e nell'editor dei documenti il codice che scrivi diventa ciò che vuol dire: # all'inizio fa un titolo, - un elenco, > una nota; **testo** diventa grassetto, *testo* corsivo, _testo_ una parte che non va a capo; { apre l'elenco di campi e variabili, e {nome} con un nome che esiste diventa un gettone. Spento: scrivi solo testo e usi i pulsanti",
   'app.markdownTyping.off': 'Spento',
   'app.markdownTyping.on': 'Acceso',
   'usage.title': 'Stella conta quante persone la usano',

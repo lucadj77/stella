@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import { markupTree, treeMarkup, type Mark } from '../../../shared/model/docInlineEdit'
+import { markdownInline, useBraceHelp } from './codeTyping'
 import { atomNode, domTree, fill } from './editDom'
 import type { TextKind } from './pageInsert'
 
@@ -15,29 +16,6 @@ const BLOCK_MARKS: [RegExp, TextKind][] = [
   [/^1[.)] $/, 'number'],
   [/^> $/, 'quote']
 ]
-
-/**
- * Le formattazioni in linea del Markdown: si applicano quando dopo il segno di chiusura si scrive uno
- * spazio o un segno di punteggiatura, così si continua a scrivere fuori. _testo_ è la porzione che
- * non va a capo
- */
-const AFTER = '([\\s.,;:!?)])$'
-const MARK_SOURCES = [
-  ['\\*\\*([^*\\s](?:[^*]*[^*\\s])?)\\*\\*', '**'],
-  ['(?<![*\\w])\\*([^*\\s](?:[^*]*[^*\\s])?)\\*', '*'],
-  ['~~([^~\\s](?:[^~]*[^~\\s])?)~~', '~~'],
-  ['\\+\\+([^+\\s](?:[^+]*[^+\\s])?)\\+\\+', '++'],
-  ['(?<![\\w_])_([^_\\s](?:[^_]*[^_\\s])?)_', 'nowrap']
-] as const
-const INLINE_MARKS: [RegExp, Mark | 'nowrap'][] = MARK_SOURCES.map(([re, mark]) => [
-  new RegExp(re + AFTER),
-  mark
-])
-/** Le stesse alla fine del blocco (Invio), senza niente dopo */
-const FINAL_MARKS: [RegExp, Mark | 'nowrap'][] = MARK_SOURCES.map(([re, mark]) => [
-  new RegExp(re + '()$'),
-  mark
-])
 
 // Il campo con cui si scrive un titolo, un paragrafo, una nota o una voce di elenco direttamente
 // sulla pagina del documento: ha l'aspetto del blocco (lo mette l'anteprima, DocumentPreview) e
@@ -92,11 +70,18 @@ interface Props {
   placeholder: string
   onEnd(end: EditEnd): void
   ref?: React.Ref<EditorApi>
-  /** Riconosce il Markdown mentre si scrive (impostazione dell'app, spenta di base) */
+  /**
+   * Riconosce il codice mentre si scrive: Markdown e {nome} (⚙ › Codice mentre scrivi, spenta di
+   * base)
+   */
   markdown?: boolean
+  /** Campi proposti scrivendo { (nei documenti di solito nessuno: le variabili ci sono sempre) */
+  fields?: string[]
   /** Il campo diventa un titolo, un elenco o una nota: chi lo usa cambia il blocco */
   onKind?(kind: TextKind, empty: boolean): void
 }
+
+const NO_FIELDS: string[] = []
 
 /** Il markup del contenuto di un tratto del campo */
 const rangeMarkup = (range: Range): string => {
@@ -115,6 +100,7 @@ export default function PageTextEditor({
   onEnd,
   ref,
   markdown = false,
+  fields = NO_FIELDS,
   onKind
 }: Props): React.JSX.Element {
   const root = useRef<HTMLElement>(null)
@@ -294,38 +280,23 @@ export default function PageTextEditor({
         return
       }
     }
-    for (const [re, mark] of final ? FINAL_MARKS : INLINE_MARKS) {
-      const m = re.exec(before)
-      if (!m) continue
-      const inner = m[1]
-      const trail = m[2] ?? ''
-      // il testo si divide: prima | la parte da formattare | quello che segue (con lo spazio)
-      const mid = text.splitText(at - m[0].length)
-      const rest = mid.splitText(m[0].length)
-      mid.data = inner
-      rest.insertData(0, trail === ' ' ? '\u00a0' : trail)
-      if (mark === 'nowrap') {
-        const r = document.createRange()
-        r.selectNodeContents(mid)
-        sel.removeAllRanges()
-        sel.addRange(r)
-        makeApi().span('nowrap')
-      } else {
-        const tag = { '**': 'b', '*': 'i', '++': 'u', '~~': 's' }[mark]
-        const wrap = document.createElement(tag)
-        mid.replaceWith(wrap)
-        wrap.appendChild(mid)
-      }
-      // si continua a scrivere dopo la parte formattata, fuori dalla formattazione
-      sel.collapse(rest, trail.length)
-      dirty.current = true
-      return
-    }
+    if (markdownInline(el, final)) dirty.current = true
   }
+
+  const braces = useBraceHelp({
+    enabled: markdown,
+    root,
+    fields,
+    atomHtml,
+    onChange: () => {
+      dirty.current = true
+    }
+  })
 
   const onKeyDown = (e: React.KeyboardEvent): void => {
     const el = root.current
     if (!el) return
+    if (braces.onKeyDown(e)) return
     const mod = e.metaKey || e.ctrlKey
     if (mod && !e.altKey && !e.shiftKey && ['b', 'i', 'u'].includes(e.key.toLowerCase())) {
       e.preventDefault()
@@ -382,32 +353,35 @@ export default function PageTextEditor({
   }
 
   return (
-    <Tag
-      ref={root as React.Ref<never>}
-      className="page-edit"
-      style={style}
-      contentEditable
-      suppressContentEditableWarning
-      spellCheck
-      data-placeholder={placeholder}
-      onInput={() => {
-        dirty.current = true
-        if (markdown) markdownInput()
-      }}
-      onKeyDown={onKeyDown}
-      onPaste={(e) => {
-        // si incolla solo il testo: niente formattazione di altri programmi
-        e.preventDefault()
-        const text = e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g, ' ')
-        document.execCommand('insertText', false, text)
-        dirty.current = true
-      }}
-      onDrop={(e) => e.preventDefault()}
-      onBlur={() => {
-        if (holding.current) return
-        finish({ kind: 'done', body: current(), select: false })
-      }}
-      onClick={(e) => e.stopPropagation()}
-    />
+    <>
+      <Tag
+        ref={root as React.Ref<never>}
+        className="page-edit"
+        style={style}
+        contentEditable
+        suppressContentEditableWarning
+        spellCheck
+        data-placeholder={placeholder}
+        onInput={() => {
+          dirty.current = true
+          if (markdown && !braces.onInput()) markdownInput()
+        }}
+        onKeyDown={onKeyDown}
+        onPaste={(e) => {
+          // si incolla solo il testo: niente formattazione di altri programmi
+          e.preventDefault()
+          const text = e.clipboardData.getData('text/plain').replace(/\s*\n\s*/g, ' ')
+          document.execCommand('insertText', false, text)
+          dirty.current = true
+        }}
+        onDrop={(e) => e.preventDefault()}
+        onBlur={() => {
+          if (holding.current) return
+          finish({ kind: 'done', body: current(), select: false })
+        }}
+        onClick={(e) => e.stopPropagation()}
+      />
+      {braces.popup}
+    </>
   )
 }

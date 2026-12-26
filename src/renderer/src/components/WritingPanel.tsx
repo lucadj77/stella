@@ -57,6 +57,7 @@ import {
 import { fill } from './editDom'
 import WritingCreate, { Dots, type CreateRequest } from './WritingCreate'
 import WritingFormat from './WritingFormat'
+import { useCodeTyping } from './codeTyping'
 
 // Il pannello di scrittura: il testo di una carta (o di un livello del template) si scrive già
 // formattato, grande, accanto all'anteprima che resta visibile. La barra mette grassetto, corsivo,
@@ -109,6 +110,8 @@ export default function WritingPanel({
   const bar = useRef<HTMLDivElement>(null)
   const colorInput = useRef<HTMLInputElement>(null)
   const [code, setCode] = useState(false)
+  // ⚙ › Codice mentre scrivi
+  const codeTyping = useCodeTyping()
   // «+ Immagine»: la scelta di un'immagine del progetto da mettere nel testo come un'icona
   const [picking, setPicking] = useState(false)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
@@ -534,6 +537,8 @@ export default function WritingPanel({
           atomHtml={atomHtml}
           spanLook={spanLook}
           onChange={onChange}
+          fields={fields}
+          codeTyping={codeTyping}
           onAtom={(el, raw) => {
             const r = el.getBoundingClientRect()
             setToken({ el, raw, x: r.left, y: r.bottom + 6 })

@@ -328,9 +328,9 @@ export const es: Record<MessageKey, string> = {
     'El panel de la izquierda con todos los elementos del proyecto (componentes, plantillas, estilos, variables, documentos, notas, mesas), como antes de la nueva disposición. Solo con la ventana ancha',
   'app.classicSidebar.off': 'Oculto',
   'app.classicSidebar.on': 'Visible',
-  'app.markdownTyping': 'Markdown al escribir',
+  'app.markdownTyping': 'Código al escribir',
   'app.markdownTypingHint':
-    'En el editor de documentos, # al principio crea un título, - una lista, > una nota; **texto** pasa a negrita, *texto* a cursiva, _texto_ a una parte que no se corta',
+    'En el panel de escritura y en el editor de documentos, el código que escribes se convierte en lo que significa: # al principio crea un título, - una lista, > una nota; **texto** pasa a negrita, *texto* a cursiva, _texto_ a una parte que no se corta; { abre la lista de campos y variables, y {nombre} con un nombre que existe se convierte en una ficha. Desactivado: solo escribes texto y usas los botones',
   'app.markdownTyping.off': 'Desactivado',
   'app.markdownTyping.on': 'Activado',
   'usage.title': 'Stella cuenta cuántas personas la usan',

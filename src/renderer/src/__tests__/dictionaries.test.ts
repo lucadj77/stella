@@ -11,6 +11,7 @@ import { platformKeys } from '../../../shared/keys'
 // hanno anche gli stessi segnaposto; l'italiano no, perché i suoi esempi sono in italiano ({nome})
 const DICTIONARIES: Record<string, Record<MessageKey, string>> = { it, fr, es, de }
 const FROM_ENGLISH = new Set(['fr', 'es', 'de'])
+const BRACE_TEXTS = new Set<string>(['markup.unclosedBrace', 'app.markdownTypingHint'])
 
 const placeholders = (s: string): string =>
   (s.match(/\{[^{}]*\}/g) ?? [])
@@ -24,9 +25,9 @@ describe('interface languages', () => {
       const wrong = (Object.keys(en) as MessageKey[]).filter(
         (k) =>
           typeof dict[k] !== 'string' ||
-          // un testo che parla di una graffa aperta non ha segnaposto da confrontare
+          // testi che parlano di graffe ({nome} tradotto) non hanno segnaposto da confrontare
           (FROM_ENGLISH.has(lang) &&
-            k !== 'markup.unclosedBrace' &&
+            !BRACE_TEXTS.has(k) &&
             placeholders(dict[k]) !== placeholders(en[k]))
       )
       expect(wrong).toEqual([])

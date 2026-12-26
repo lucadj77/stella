@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Code while writing.** The ⚙ setting that was **Markdown while writing** is now **Code while writing**, and it also works in the writing panel of cards and layers, not only in documents. When it is on, `**text**`, `*text*`, `_text_` and `- `, `1. `, `# `, `> ` at the start of a line become formatting as you write; typing `{` opens the list of fields, variables and images, and `{name}` typed in full becomes a token if the name exists (unknown names stay text). Off (the default), you only write text and use the buttons.
+
+### Italiano
+
+#### Novità
+
+- **Codice mentre scrivi.** L'impostazione di ⚙ che era **Markdown mentre scrivi** ora è **Codice mentre scrivi**, e vale anche nel pannello di scrittura delle carte e dei livelli, non solo nei documenti. Accesa, `**testo**`, `*testo*`, `_testo_` e `- `, `1. `, `# `, `> ` all'inizio di una riga diventano formattazione mentre scrivi; scrivendo `{` si apre l'elenco di campi, variabili e immagini, e `{nome}` scritto per intero diventa un gettone se il nome esiste (i nomi sconosciuti restano testo). Spenta (di base), scrivi solo testo e usi i pulsanti.
+
 ## 1.21.0-beta.5
 
 ### English

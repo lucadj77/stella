@@ -336,9 +336,9 @@ export const fr: Record<MessageKey, string> = {
     'Le panneau de gauche avec tous les éléments du projet (composants, modèles, styles, variables, documents, notes, tables), comme avant la nouvelle disposition. Seulement avec une fenêtre large',
   'app.classicSidebar.off': 'Masqué',
   'app.classicSidebar.on': 'Visible',
-  'app.markdownTyping': 'Markdown pendant la saisie',
+  'app.markdownTyping': 'Code pendant la saisie',
   'app.markdownTypingHint':
-    "Dans l'éditeur des documents, # au début fait un titre, - une liste, > une note ; **texte** devient gras, *texte* italique, _texte_ une partie insécable",
+    "Dans le panneau d'écriture et l'éditeur des documents, le code saisi devient ce qu'il signifie : # au début fait un titre, - une liste, > une note ; **texte** devient gras, *texte* italique, _texte_ une partie insécable ; { ouvre la liste des champs et des variables, et {nom} avec un nom qui existe devient un jeton. Désactivé : vous écrivez seulement du texte et utilisez les boutons",
   'app.markdownTyping.off': 'Désactivé',
   'app.markdownTyping.on': 'Activé',
   'usage.title': "Stella compte combien de personnes l'utilisent",
