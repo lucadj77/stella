@@ -524,6 +524,13 @@ describe('private areas and writing', () => {
     s = applyAction(s, { ...head, type: 'move', id: 'p1', x: 10, y: 10 })
     expect(s.writes).toEqual({ '0:1:indizi:1,2': 'X' })
     expect(pieceById(s, 'p1')!.text).toBe('Mostarda')
+    // un segnalino tiene appunti lunghi, una casella al massimo 200 caratteri
+    s = applyAction(s, { ...head, type: 'write', id: 'p1', text: 'a'.repeat(1200) })
+    expect(pieceById(s, 'p1')!.text).toHaveLength(1000)
+    s = applyAction(s, { ...head, type: 'write', id: '0:1:x', text: 'a'.repeat(300) })
+    expect(s.writes!['0:1:x']).toHaveLength(200)
+    s = applyAction(s, { ...head, type: 'write', id: '0:1:x', text: '' })
+    s = applyAction(s, { ...head, type: 'write', id: 'p1', text: 'Mostarda' })
     s = applyAction(s, { ...head, type: 'write', id: '0:1:indizi:1,2', text: '' })
     expect(s.writes).toEqual({})
   })
