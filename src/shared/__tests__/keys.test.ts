@@ -29,4 +29,9 @@ describe('platformKeys', () => {
     expect(platformKeys(l, true)).toBe('attive (⌥⇧⌘L per spegnerle)')
     expect(platformKeys(l, false)).toBe('attive (Ctrl+Alt+Shift+L per spegnerle)')
   })
+  it('writes ⌥ as Alt only before a key', () => {
+    expect(platformKeys('New (⌥N)', true)).toBe('New (⌥N)')
+    expect(platformKeys('New (⌥N)', false)).toBe('New (Alt+N)')
+    expect(platformKeys('with ⌥ / Alt + click', false)).toBe('with ⌥ / Alt + click')
+  })
 })

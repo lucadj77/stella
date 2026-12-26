@@ -20,7 +20,7 @@ import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/en'
 import Segmented from './Segmented'
-import { isMacPlatform, platformKeys } from '../../../shared/keys'
+import { addComponentKey, isMacPlatform, platformKeys } from '../../../shared/keys'
 
 // Aiuto interno: markup, campi e variabili (anche quelle di sistema), formule e scorciatoie, da
 // consultare senza aprire la guida. Le parole chiave restano in inglese; vedi docs/guida.
@@ -79,6 +79,7 @@ const KEYS: [string, MessageKey][] = [
   ['⌘E  ⇧⌘E', 'help.keys.export'],
   ['⌘Z  ⇧⌘Z', 'help.keys.undo'],
   ['⌘A  Esc', 'help.keys.selectCards'],
+  ['⌘N', 'help.keys.addComponent'],
   ['Alt+Enter', 'help.keys.cellBreak'],
   ['{  ↑ ↓  Enter', 'help.keys.suggest'],
   ['PgUp  PgDn', 'help.keys.page'],
@@ -471,7 +472,14 @@ export default function HelpDialog({
               {tab === 'keys' && (
                 <>
                   <Table
-                    rows={KEYS.map(([c, k]) => [platformKeys(c, isMacPlatform(), lang), t(k)])}
+                    rows={KEYS.map(([c, k]) => [
+                      platformKeys(
+                        k === 'help.keys.addComponent' ? addComponentKey(window.api.isWeb) : c,
+                        isMacPlatform(),
+                        lang
+                      ),
+                      t(k)
+                    ])}
                   />
                 </>
               )}

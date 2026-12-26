@@ -768,7 +768,7 @@ export const it: Record<MessageKey, string> = {
   'tip.export': 'Esporta i componenti come immagini, PDF o oggetti per Tabletop Simulator',
   'tip.openSet': 'Mostra e modifica i componenti di questo set. Trascina per riordinare',
   'tip.openTemplate': 'Modifica questo template. Trascina per riordinare',
-  'tip.addCard': 'Aggiungi un componente in fondo al set',
+  'tip.addCard': 'Aggiungi un componente dopo quello selezionato ({keys})',
   'tip.duplicateCards': 'Duplica i componenti selezionati',
   'tip.deleteCards': 'Elimina i componenti selezionati',
   'tip.addColumn':
@@ -3369,6 +3369,7 @@ export const it: Record<MessageKey, string> = {
   'help.keys.undo':
     'Annulla e ripristina, per tutto il progetto: si torna nella schermata della modifica',
   'help.keys.selectCards': 'Set: seleziona tutti i componenti, torna a uno solo',
+  'help.keys.addComponent': 'Set: aggiunge un componente dopo quello selezionato',
   'help.keys.cellBreak': 'Tabella: a capo dentro una cella',
   'help.keys.suggest': 'Testo: suggerimenti di campi, variabili e attributi',
   'help.keys.page': 'Componente precedente o successivo',

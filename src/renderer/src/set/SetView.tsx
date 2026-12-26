@@ -83,6 +83,7 @@ import { AddColumnDialog } from '../components/setDialogs'
 import CardSvg from '../render/CardSvg'
 import { useBindContext } from '../render/assets'
 import { useI18n } from '../i18n/context'
+import { addComponentKey, isMacPlatform, platformKeys } from '../../../shared/keys'
 import VisionFilters from '../components/VisionFilters'
 import { VISIONS, type Vision } from '../../../shared/vision'
 import { pageEntries } from '../../../shared/model/pageIndex'
@@ -185,6 +186,34 @@ function GridShortcuts(props: GridCommands): null {
       document.removeEventListener('cut', onClipboard)
       document.removeEventListener('paste', onClipboard)
     }
+  }, [])
+  return null
+}
+
+/** ⌘N / Ctrl+N aggiunge un componente, in tutte e due le viste; nel browser ⌥N / Alt+N */
+function AddShortcut({ add }: { add: () => void }): null {
+  const latest = useRef(add)
+  useEffect(() => {
+    latest.current = add
+  })
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.defaultPrevented || e.code !== 'KeyN' || e.shiftKey) return
+      const mod = (e.metaKey || e.ctrlKey) && !e.altKey
+      const alt = window.api.isWeb && e.altKey && !e.metaKey && !e.ctrlKey
+      if (!mod && !alt) return
+      // nei campi di testo e con una finestra aperta il tasto non è del set
+      const target = e.target instanceof HTMLElement ? e.target : null
+      if (
+        target?.closest('input, textarea, select, [contenteditable], [role="dialog"]') ||
+        document.querySelector('[role="dialog"]')
+      )
+        return
+      e.preventDefault()
+      latest.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
   return null
 }
@@ -1084,7 +1113,13 @@ export default function SetView({
         <div className="set-header">
           {/* + Carta e, nel ▾, gli altri modi di creare componenti */}
           <span className="split-button">
-            <button data-path="add-card" onClick={addCard} title={t('tip.addCard')}>
+            <button
+              data-path="add-card"
+              onClick={addCard}
+              title={t('tip.addCard', {
+                keys: platformKeys(addComponentKey(window.api.isWeb), isMacPlatform(), lang)
+              })}
+            >
               {words.add}
             </button>
             <Menu
@@ -1208,6 +1243,7 @@ export default function SetView({
               {t('data.readOnlyBadge')}
             </span>
           )}
+          {!readOnly && <AddShortcut add={addCard} />}
           {view === 'grid' && (
             <GridShortcuts
               selected={!none}

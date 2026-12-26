@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.21.0-beta.7
+
+### English
+
+#### Improvements
+
+- **⌘N / Ctrl+N adds a component.** In a set, ⌘N / Ctrl+N adds a new component right after the selected one, like **+ Card**, in both the grid and the table, when you are not typing in a field. In the web version the browser keeps ⌘N and Ctrl+N for a new window, so there the key is ⌥N / Alt+N. The **+ Card** tooltip and the Keys tab of Help show it.
+
+### Italiano
+
+#### Miglioramenti
+
+- **⌘N / Ctrl+N aggiunge un componente.** In un set ⌘N / Ctrl+N aggiunge un componente nuovo subito dopo quello selezionato, come **+ Carta**, nella griglia e nella tabella, quando non stai scrivendo in un campo. Nella versione web il browser tiene ⌘N e Ctrl+N per una finestra nuova, quindi lì il tasto è ⌥N / Alt+N. Lo dicono il suggerimento di **+ Carta** e la scheda Tasti dell'Aiuto.
+
 ## 1.21.0-beta.6
 
 ### English

@@ -549,6 +549,8 @@ La **griglia** mostra i componenti come verranno stampati. Il cursore in alto ca
 
 Per selezionare più componenti nella griglia si trascina sullo spazio vuoto intorno: il rettangolo seleziona quelli che tocca, e con Maiuscolo o ⌘ / Ctrl li aggiunge a quelli già selezionati. ⌘A / Ctrl+A seleziona tutti i componenti mostrati (con un filtro attivo, solo quelli che passano il filtro), Esc torna al solo componente in anteprima. Sopra la griglia una barra dice quanti componenti sono selezionati, con **Seleziona tutto** e **Tieni solo una**. Trascinando uno dei componenti selezionati si spostano tutti insieme.
 
+⌘N / Ctrl+N aggiunge un componente nuovo subito dopo quello selezionato (in fondo al set se non ne è selezionato nessuno), come **+ Carta**, nella griglia e nella tabella, quando non stai scrivendo in un campo. Nella versione web ⌘N e Ctrl+N aprono una finestra del browser, quindi lì il tasto è ⌥N / Alt+N.
+
 Nella griglia Canc / ⌫ elimina i componenti selezionati (con più di uno chiede conferma), ⌘D / Ctrl+D li duplica e ⌘X, ⌘C e ⌘V / Ctrl+X, Ctrl+C e Ctrl+V li tagliano, copiano e incollano subito dopo l'ultimo selezionato. Si incollano anche in un altro set: ogni valore va nella colonna con lo stesso nome, e se il set non ha qualche colonna una conferma dice quali valori restano fuori. Negli appunti i componenti sono anche testo a tabulazioni con le intestazioni, che si incolla in Excel o in Fogli Google.
 
 ![Più carte selezionate nella griglia](img/griglia-selezione.png)
@@ -1806,6 +1808,8 @@ Ogni scorciatoia è scritta prima con il tasto ⌘ del Mac e poi, dopo la barra,
 | set               | ⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Maiusc+Z                 | annulla e ripristina le modifiche del progetto, anche quelle fatte in un'altra schermata                     |
 | ovunque           | ⌘+, ⌘−, ⌘0 / Ctrl+, Ctrl−, Ctrl+0                | ingrandisce, riduce e riporta normale l'interfaccia (app per computer)                                       |
 | set               | ⌘A / Ctrl+A, Esc                                 | seleziona tutti i componenti, torna a uno solo                                                               |
+| set               | ⌘N / Ctrl+N                                      | aggiunge un componente dopo quello selezionato (nella versione web ⌥N / Alt+N)                               |
+| griglia           | ⌘D / Ctrl+D                                      | duplica i componenti selezionati                                                                             |
 | tabella           | Alt+Invio                                        | a capo dentro una cella                                                                                      |
 | documenti         | Maiusc+Invio / Alt+Invio                         | `<br>`: a capo in una cella di tabella, un'etichetta dell'anatomia o un testo dello schema del tavolo        |
 | testo             | `{`, poi ↑ ↓, Invio                              | suggerimenti di campi e variabili                                                                            |

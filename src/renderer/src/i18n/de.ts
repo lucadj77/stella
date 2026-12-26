@@ -782,7 +782,7 @@ export const de: Record<MessageKey, string> = {
   'tip.export': 'Die Komponenten als Bilder, PDF oder Tabletop-Simulator-Objekte exportieren',
   'tip.openSet': 'Die Komponenten dieses Sets anzeigen und bearbeiten. Ziehen zum Umordnen',
   'tip.openTemplate': 'Diese Vorlage bearbeiten. Ziehen zum Umordnen',
-  'tip.addCard': 'Eine neue Komponente am Ende des Sets hinzufügen',
+  'tip.addCard': 'Eine neue Komponente nach der ausgewählten hinzufügen ({keys})',
   'tip.duplicateCards': 'Die ausgewählten Komponenten duplizieren',
   'tip.deleteCards': 'Die ausgewählten Komponenten löschen',
   'tip.addColumn':
@@ -3426,6 +3426,7 @@ export const de: Record<MessageKey, string> = {
   'help.keys.undo':
     'Rückgängig und Wiederholen, für das ganze Projekt: Du gehst zum Bildschirm der Änderung zurück',
   'help.keys.selectCards': 'Set: alle Komponenten auswählen, zurück zu einer',
+  'help.keys.addComponent': 'Set: eine Komponente nach der ausgewählten hinzufügen',
   'help.keys.cellBreak': 'Tabelle: Zeilenumbruch innerhalb einer Zelle',
   'help.keys.suggest': 'Text: Vorschläge für Felder, Variablen und Attribute',
   'help.keys.page': 'Vorherige oder nächste Komponente',

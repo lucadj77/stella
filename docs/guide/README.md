@@ -549,6 +549,8 @@ The **grid** shows the components as they will be printed. The slider at the top
 
 To select several components in the grid, drag on the empty space around them: the rectangle selects the ones it touches, and with Shift or ⌘ / Ctrl adds them to the ones already selected. ⌘A / Ctrl+A selects all the components shown (with a filter, only the ones that pass it), Esc goes back to the component in the preview. Above the grid a bar shows how many components are selected, with **Select all** and **Keep only one**. Dragging one of the selected components moves all of them.
 
+⌘N / Ctrl+N adds a new component right after the selected one (at the end of the set when none is selected), like **+ Card**, in both the grid and the table, when you are not typing in a field. In the web version ⌘N and Ctrl+N open a browser window, so there the key is ⌥N / Alt+N.
+
 In the grid, Delete / ⌫ deletes the selected components (asking first when there is more than one), ⌘D / Ctrl+D duplicates them and ⌘X, ⌘C and ⌘V / Ctrl+X, Ctrl+C and Ctrl+V cut, copy and paste them right after the last selected one. They paste into another set too: each value goes into the column with the same name, and if the set lacks some columns a confirmation says which values are left out. On the clipboard the components are also tab-separated text with the headers, which pastes into Excel or Google Sheets.
 
 ![Several cards selected in the grid](img/griglia-selezione.png)
@@ -1806,6 +1808,8 @@ Every shortcut is written first with the Mac ⌘ key and then, after the slash, 
 | set             | ⌘Z / Ctrl+Z, ⇧⌘Z / Ctrl+Shift+Z                  | undo and redo the project's changes, also those made on another screen                        |
 | anywhere        | ⌘+, ⌘−, ⌘0 / Ctrl+, Ctrl−, Ctrl+0                | enlarge, shrink and reset the interface (desktop app)                                         |
 | set             | ⌘A / Ctrl+A, Esc                                 | select all components, go back to one                                                         |
+| set             | ⌘N / Ctrl+N                                      | add a component after the selected one (in the web version ⌥N / Alt+N)                        |
+| grid            | ⌘D / Ctrl+D                                      | duplicate the selected components                                                             |
 | table           | Alt+Enter                                        | new line inside a cell                                                                        |
 | documents       | Shift+Enter / Alt+Enter                          | `<br>`: line break in a table cell, an anatomy label or a table setup text                    |
 | text            | `{`, then ↑ ↓, Enter                             | field and variable suggestions                                                                |
