@@ -334,9 +334,9 @@ export const de: Record<MessageKey, string> = {
     'Die Leiste links mit allen Einträgen des Projekts (Komponenten, Vorlagen, Stile, Variablen, Dokumente, Notizen, Spieltische), wie vor dem neuen Layout. Nur bei breitem Fenster',
   'app.classicSidebar.off': 'Ausgeblendet',
   'app.classicSidebar.on': 'Sichtbar',
-  'app.markdownTyping': 'Markdown beim Schreiben',
+  'app.markdownTyping': 'Code beim Schreiben',
   'app.markdownTypingHint':
-    'Im Dokumenteditor macht # am Anfang eine Überschrift, - eine Liste, > eine Notiz; **Text** wird fett, *Text* kursiv, _Text_ ein Teil ohne Umbruch',
+    'Im Schreibbereich und im Dokumenteditor wird getippter Code sofort umgesetzt: # am Anfang macht eine Überschrift, - eine Liste, > eine Notiz; **Text** wird fett, *Text* kursiv, _Text_ ein Teil ohne Umbruch; { öffnet die Liste der Felder und Variablen, und {Name} mit einem vorhandenen Namen wird zu einem Baustein. Aus: Du schreibst nur Text und nutzt die Schaltflächen',
   'app.markdownTyping.off': 'Aus',
   'app.markdownTyping.on': 'An',
   'usage.title': 'Stella zählt, wie viele Leute es nutzen',

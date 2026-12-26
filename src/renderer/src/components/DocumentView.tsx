@@ -105,7 +105,8 @@ import { indexBlock, resolvePageRefs, type IndexOptions } from '../../../shared/
 import { runEdit } from './editRun'
 import FindBar from './FindBar'
 import Resizer from './Resizer'
-import { usePanelCompact, usePanelWidth } from './usePanelWidth'
+import { usePanelWidth } from './usePanelWidth'
+import { useCodeTyping } from './codeTyping'
 import { parseAttrs, plainText, serializeAttrs, type Attrs } from '../../../shared/model/markup'
 import { messageFromError, type Message } from '../../../shared/messages'
 import { textTop } from './textareaScroll'
@@ -675,8 +676,8 @@ export default function DocumentView({
   if (editing && !editItem) setEditing(null)
   const saveStyle = useContext(SaveStyleContext)
   const pageRefs = useContext(PageIndexContext)
-  // ⚙ › Markdown mentre scrivi: # diventa un titolo, **testo** grassetto e così via
-  const [markdownTyping] = usePanelCompact('markdownTyping')
+  // ⚙ › Codice mentre scrivi: # diventa un titolo, **testo** grassetto, {nome} un gettone
+  const markdownTyping = useCodeTyping()
 
   /** Il disegno di un gettone del campo sulla pagina: icone e variabili come nel documento */
   const atomHtml = useCallback(
