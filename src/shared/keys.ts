@@ -26,7 +26,7 @@ const DELETE: Record<string, string> = {
 }
 
 export function platformKeys(text: string, mac: boolean, lang = 'en'): string {
-  if (!/[⌘⇧⌫]/.test(text)) return text
+  if (!/[⌘⇧⌫⌥]/.test(text)) return text
   const out = text
     .replace(PAIR, (_, m: string, c: string) => (mac ? m : c))
     .replace(/⌘\/Ctrl/g, mac ? '⌘' : 'Ctrl')
@@ -35,6 +35,7 @@ export function platformKeys(text: string, mac: boolean, lang = 'en'): string {
   return (
     out
       .replace(/⇧⌘(?=\S)/g, `Ctrl+${shift}+`)
+      .replace(/⌥(?=[A-Z0-9])/g, 'Alt+')
       .replace(/⌘(?=[A-Z0-9+−=])/g, 'Ctrl+')
       .replace(/⌘/g, 'Ctrl')
       .replace(/⇧/g, shift)
@@ -46,3 +47,9 @@ export function platformKeys(text: string, mac: boolean, lang = 'en'): string {
 
 export const isMacPlatform = (): boolean =>
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
+
+/**
+ * Il tasto per un componente nuovo nel set: ⌘N / Ctrl+N; nel browser ⌘N e Ctrl+N aprono una
+ * finestra e la pagina non li riceve, quindi lì vale ⌥N / Alt+N
+ */
+export const addComponentKey = (web: boolean): string => (web ? '⌥N' : '⌘N')

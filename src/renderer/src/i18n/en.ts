@@ -758,7 +758,7 @@ export const en = {
   'tip.export': 'Export the components as images, PDF or Tabletop Simulator objects',
   'tip.openSet': 'Show and edit the components of this set. Drag to reorder',
   'tip.openTemplate': 'Edit this template. Drag to reorder',
-  'tip.addCard': 'Add a new component at the end of the set',
+  'tip.addCard': 'Add a new component after the selected one ({keys})',
   'tip.duplicateCards': 'Duplicate the selected components',
   'tip.deleteCards': 'Delete the selected components',
   'tip.addColumn':
@@ -3319,6 +3319,7 @@ export const en = {
   'help.keys.export': 'Export; with ⇧ repeat the last export',
   'help.keys.undo': 'Undo and redo, for the whole project: you go back to the screen of the change',
   'help.keys.selectCards': 'Set: select all components, back to one',
+  'help.keys.addComponent': 'Set: add a component after the selected one',
   'help.keys.cellBreak': 'Table: line break inside a cell',
   'help.keys.suggest': 'Text: suggestions of fields, variables and attributes',
   'help.keys.page': 'Previous or next component',
