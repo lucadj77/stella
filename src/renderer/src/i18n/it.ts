@@ -2552,7 +2552,31 @@ export const it: Record<MessageKey, string> = {
   'documents.export.pdf': 'PDF standard',
   'documents.export.booklet': 'PDF a libretto',
   'documents.export.bookletHint':
-    'Due pagine per foglio (A5 su A4, A4 su A3), in ordine per la stampa fronte-retro (rilegatura sul lato corto), da piegare e infilare; le pagine bianche che servono vanno in fondo',
+    'Scegli il foglio: due o quattro pagine per facciata, in ordine per la stampa fronte-retro, da piegare e infilare',
+  'export.previewFades':
+    'Alcuni componenti o pagine hanno una dissolvenza: Anteprima del Mac non disegna le dissolvenze. Apri il PDF con un browser (Chrome, Safari, Firefox) o con Adobe Acrobat, e stampa da lì.',
+  'documents.booklet.sheet': 'Foglio',
+  'documents.booklet.sheetHint':
+    'Due pagine per facciata se il foglio tiene una coppia (A5 su A4), quattro se ne tiene due (A6 su A4); le pagine più piccole stanno al centro con i segni di taglio. Le pagine bianche vanno al centro del libretto, da togliere dopo la piega.',
+  'documents.booklet.export': 'Esporta il libretto',
+  'documents.booklet.print':
+    'Stampa fronte-retro a dimensioni reali (100%), rilegatura sul {edge} (fogli: {n}).',
+  'documents.booklet.long': 'lato lungo',
+  'documents.booklet.short': 'lato corto',
+  'documents.booklet.fold1':
+    "Piega ogni foglio a metà con la prima pagina fuori e infila i fogli uno nell'altro, il primo all'esterno; metti i punti sulla piega.",
+  'documents.booklet.fold2':
+    "Piega ogni foglio: la metà di sopra all'indietro, poi a metà con la prima pagina fuori, e taglia la piega in testa. Infila i fogli uno nell'altro, il primo all'esterno, e metti i punti sulla piega.",
+  'documents.booklet.cutFirst':
+    'Con molti fogli è più comodo tagliare prima ogni foglio a metà, girare dritta la metà di sopra, metterla dentro quella di sotto e piegare una volta.',
+  'documents.booklet.trim': 'Rifila lungo i segni di taglio.',
+  'documents.booklet.blanks':
+    'Carte bianche al centro ({n}): sfila quelle piegate tutte bianche e ritaglia quella singola vicino alla piega, lasciando una linguetta per i punti.',
+  'documents.booklet.tooBig':
+    'Le pagine non stanno in un libretto su {sheet}: il foglio più piccolo che va bene è {smallest}.',
+  'documents.booklet.noSheet':
+    'Le pagine sono troppo grandi per un libretto su tutti i fogli proposti.',
+  'documents.booklet.empty': 'Il documento non ha pagine.',
   'documents.export.pdfHint': 'Da stampare o inviare, con il formato e i margini del documento',
   'documents.export.pdfWebHint':
     'Apre la finestra di stampa del browser, con il formato e i margini del documento',

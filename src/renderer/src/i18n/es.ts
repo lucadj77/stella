@@ -2562,7 +2562,31 @@ export const es: Record<MessageKey, string> = {
   'documents.export.pdf': 'PDF estándar',
   'documents.export.booklet': 'PDF en folleto',
   'documents.export.bookletHint':
-    'Dos páginas por hoja (A5 en A4, A4 en A3), en orden para imprimir a doble cara (giro por el borde corto), doblar y encajar; las páginas en blanco necesarias van al final',
+    'Elige la hoja: dos o cuatro páginas por cara, en orden para imprimir a doble cara, doblar y encajar',
+  'export.previewFades':
+    'Algunos componentes o páginas tienen un degradado de transparencia: Vista Previa del Mac no los dibuja. Abre el PDF con un navegador (Chrome, Safari, Firefox) o con Adobe Acrobat, e imprime desde ahí.',
+  'documents.booklet.sheet': 'Hoja',
+  'documents.booklet.sheetHint':
+    'Dos páginas por cara si la hoja admite un par (A5 en A4), cuatro si admite dos (A6 en A4); las páginas más pequeñas quedan centradas con marcas de corte. Las páginas en blanco van en el centro del librillo, para quitarlas después de doblar.',
+  'documents.booklet.export': 'Exportar librillo',
+  'documents.booklet.print':
+    'Imprime a doble cara a tamaño real (100 %), giro por el {edge} (hojas: {n}).',
+  'documents.booklet.long': 'borde largo',
+  'documents.booklet.short': 'borde corto',
+  'documents.booklet.fold1':
+    'Dobla cada hoja por la mitad con la primera página fuera y encaja las hojas, la primera fuera; grapa en el pliegue.',
+  'documents.booklet.fold2':
+    'Dobla cada hoja: la mitad de arriba hacia atrás, luego por la mitad con la primera página fuera, y corta el pliegue de arriba. Encaja las hojas, la primera fuera, y grapa en el pliegue.',
+  'documents.booklet.cutFirst':
+    'Con muchas hojas es más cómodo cortar antes cada hoja por la mitad, poner derecha la mitad de arriba, meterla dentro de la de abajo y doblar una vez.',
+  'documents.booklet.trim': 'Recorta por las marcas de corte.',
+  'documents.booklet.blanks':
+    'Hojas en blanco en el centro ({n}): saca las dobladas que están del todo en blanco y corta la suelta cerca del pliegue, dejando una pestaña para las grapas.',
+  'documents.booklet.tooBig':
+    'Las páginas no caben en un librillo en {sheet}: la hoja más pequeña que sirve es {smallest}.',
+  'documents.booklet.noSheet':
+    'Las páginas son demasiado grandes para un librillo en todas las hojas propuestas.',
+  'documents.booklet.empty': 'El documento no tiene páginas.',
   'documents.export.pdfHint':
     'Para imprimir o enviar, con el tamaño de página y los márgenes del documento',
   'documents.export.pdfWebHint':

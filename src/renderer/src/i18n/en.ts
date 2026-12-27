@@ -2515,7 +2515,30 @@ export const en = {
   'documents.export.pdf': 'Standard PDF',
   'documents.export.booklet': 'Booklet PDF',
   'documents.export.bookletHint':
-    'Two pages per sheet (A5 on A4, A4 on A3), ordered to print on both sides (flip on the short edge), fold and nest; any blank pages go at the end',
+    'Choose the sheet: two or four pages per side, ordered to print on both sides, fold and nest',
+  'export.previewFades':
+    'Some components or pages have a fade: macOS Preview does not draw fades. Open the PDF with a browser (Chrome, Safari, Firefox) or Adobe Acrobat, and print from there.',
+  'documents.booklet.sheet': 'Sheet',
+  'documents.booklet.sheetHint':
+    'Two pages per side if the sheet holds one pair (A5 on A4), four if it holds two pairs (A6 on A4); smaller pages sit in the middle with crop marks. Blank pages go in the middle of the booklet, to remove after folding.',
+  'documents.booklet.export': 'Export booklet',
+  'documents.booklet.print':
+    'Print on both sides at actual size (100%), flipping on the {edge} (sheets: {n}).',
+  'documents.booklet.long': 'long edge',
+  'documents.booklet.short': 'short edge',
+  'documents.booklet.fold1':
+    'Fold each sheet in half with the first page outside and nest the sheets, the first one outside; staple along the fold.',
+  'documents.booklet.fold2':
+    'Fold each sheet: the top half backwards, then in half with the first page outside, and cut the top fold. Nest the sheets, the first one outside, and staple along the fold.',
+  'documents.booklet.cutFirst':
+    'With many sheets it is easier to cut each sheet in half first, turn the top half the right way up, put it inside the bottom half and fold once.',
+  'documents.booklet.trim': 'Trim along the crop marks.',
+  'documents.booklet.blanks':
+    'Blank leaves in the middle ({n}): pull out the folded ones that are all blank and cut the single one off near the fold, leaving a strip for the staples.',
+  'documents.booklet.tooBig':
+    'The pages do not fit a booklet on {sheet}: the smallest sheet that works is {smallest}.',
+  'documents.booklet.noSheet': 'The pages are too big for a booklet on any of the sheets.',
+  'documents.booklet.empty': 'The document has no pages.',
   'documents.export.pdfHint': 'To print or send, with the page size and margins of the document',
   'documents.export.pdfWebHint':
     "Opens the browser's print window, with the page size and margins of the document",

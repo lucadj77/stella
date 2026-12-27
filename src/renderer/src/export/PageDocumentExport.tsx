@@ -4,9 +4,11 @@ import type { DocExportFile } from '../../../shared/api'
 import type { LoadedProject } from '../../../shared/project'
 import DocumentExportDialog, {
   type DocExportKind,
-  type DocExportOptions
+  type DocExportOptions,
+  type DocExportResult
 } from '../components/DocumentExportDialog'
 import { docFileName } from '../../../shared/booklet'
+import { pdfHasFades } from '../../../shared/pdfFades'
 import CardSvg from '../render/CardSvg'
 import { printHtml } from './printHtml'
 import { settle } from './settle'
@@ -49,27 +51,33 @@ export default function PageDocumentExport({
     await settle(root)
     return [...root.querySelectorAll<SVGSVGElement>(':scope > div > svg')]
   }
-  const run = async (kind: DocExportKind, options: DocExportOptions): Promise<string> => {
-    if (!first) return ''
+  const run = async (kind: DocExportKind, options: DocExportOptions): Promise<DocExportResult> => {
+    if (!first) return { folder: '' }
     const live = await svgs()
     if (kind === 'png') {
       const names = pagePngNames(base, live.length)
       const files: DocExportFile[] = []
       for (let i = 0; i < live.length; i++)
         files.push({ path: names[i], data: await cardPng(live[i], project.fonts) })
-      return await window.api.exportDocumentFiles(files)
+      return { folder: await window.api.exportDocumentFiles(files) }
     }
     const texts: string[] = []
     for (const s of live) texts.push(await svgOfCard(s, project.fonts, null))
     const html = pagesHtml(texts, first.width, first.height, set)
     if (kind === 'pdf' && window.api.isWeb) {
       await printHtml(html, set)
-      return ''
+      return { folder: '' }
     }
-    const data = kind === 'pdf' ? await window.api.documentPdf(html, options) : html
-    return await window.api.exportDocumentFiles([
-      { path: docFileName(base, kind, options.booklet), data }
-    ])
+    if (kind === 'pdf' && options.booklet) {
+      const { data, ...booklet } = await window.api.documentBooklet(html, options.booklet)
+      const folder = await window.api.exportDocumentFiles([
+        { path: docFileName(base, kind, true), data }
+      ])
+      return { folder, booklet }
+    }
+    const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
+    const folder = await window.api.exportDocumentFiles([{ path: docFileName(base, kind), data }])
+    return data instanceof Uint8Array && pdfHasFades(data) ? { folder, fades: true } : { folder }
   }
   return (
     <>

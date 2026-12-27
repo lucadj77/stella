@@ -2595,7 +2595,31 @@ export const de: Record<MessageKey, string> = {
   'documents.export.pdf': 'Standard-PDF',
   'documents.export.booklet': 'PDF als Heft',
   'documents.export.bookletHint':
-    'Zwei Seiten pro Blatt (A5 auf A4, A4 auf A3), sortiert für beidseitigen Druck (Wenden an der kurzen Kante), zum Falten und Ineinanderlegen; nötige leere Seiten kommen ans Ende',
+    'Blatt wählen: zwei oder vier Seiten pro Seite des Blatts, sortiert für beidseitigen Druck, zum Falten und Ineinanderlegen',
+  'export.previewFades':
+    'Einige Komponenten oder Seiten haben eine Überblendung: die Vorschau auf dem Mac zeichnet Überblendungen nicht. Öffne das PDF in einem Browser (Chrome, Safari, Firefox) oder in Adobe Acrobat und drucke von dort.',
+  'documents.booklet.sheet': 'Blatt',
+  'documents.booklet.sheetHint':
+    'Zwei Seiten pro Blattseite, wenn das Blatt ein Paar fasst (A5 auf A4), vier, wenn es zwei Paare fasst (A6 auf A4); kleinere Seiten stehen mittig mit Schnittmarken. Leere Seiten kommen in die Mitte des Hefts und werden nach dem Falten entfernt.',
+  'documents.booklet.export': 'Heft exportieren',
+  'documents.booklet.print':
+    'Beidseitig in Originalgröße (100 %) drucken, Wenden an der {edge} (Blätter: {n}).',
+  'documents.booklet.long': 'langen Kante',
+  'documents.booklet.short': 'kurzen Kante',
+  'documents.booklet.fold1':
+    'Jedes Blatt mit der ersten Seite außen in der Mitte falten und die Blätter ineinanderlegen, das erste außen; im Falz heften.',
+  'documents.booklet.fold2':
+    'Jedes Blatt falten: die obere Hälfte nach hinten, dann in der Mitte mit der ersten Seite außen, und den oberen Falz aufschneiden. Die Blätter ineinanderlegen, das erste außen, und im Falz heften.',
+  'documents.booklet.cutFirst':
+    'Bei vielen Blättern ist es einfacher, jedes Blatt zuerst zu halbieren, die obere Hälfte richtig herum zu drehen, in die untere zu legen und einmal zu falten.',
+  'documents.booklet.trim': 'Entlang der Schnittmarken beschneiden.',
+  'documents.booklet.blanks':
+    'Leere Blätter in der Mitte ({n}): die ganz leeren gefalteten herausziehen und das einzelne nahe am Falz abschneiden, mit einem Streifen für die Heftklammern.',
+  'documents.booklet.tooBig':
+    'Die Seiten passen nicht in ein Heft auf {sheet}: das kleinste passende Blatt ist {smallest}.',
+  'documents.booklet.noSheet':
+    'Die Seiten sind für ein Heft auf allen angebotenen Blättern zu groß.',
+  'documents.booklet.empty': 'Das Dokument hat keine Seiten.',
   'documents.export.pdfHint':
     'Zum Drucken oder Versenden, mit Seitengröße und Rändern des Dokuments',
   'documents.export.pdfWebHint':

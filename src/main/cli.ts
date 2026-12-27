@@ -45,7 +45,15 @@ import { renderDocument } from './export/docWindow'
 import { writeDocumentExport } from './project/docExport'
 import { htmlToPdf } from './export/docPdf'
 import { toBooklet } from './export/booklet'
-import { docFileName } from '../shared/booklet'
+import {
+  BOOKLET_SHEETS,
+  DEFAULT_SHEET,
+  bookletSteps,
+  docFileName,
+  isBookletSheet,
+  type BookletResult,
+  type BookletSheet
+} from '../shared/booklet'
 import { pageOverflows, pagePngNames, pagesHtml } from '../shared/pagesExport'
 import { ExportWindow } from './export/window'
 import { toCmyk } from './export/cmyk'
@@ -192,7 +200,7 @@ Commands:
                                        of pages, one row per page) with its page template and
                                        the variants cover, text and picture, picture and back,
                                        as New advanced document in the app (backup first)
-  export-doc <project> [<name>] [--format pdf|html|docx|md|png] [--booklet] [--out folder] [--lang L]
+  export-doc <project> [<name>] [--format pdf|html|docx|md|png] [--booklet [--sheet A4]] [--out folder] [--lang L]
                                        Export the documents, all or one, as in the app: PDF
                                        (default), standalone HTML, Word (docx), or Markdown with
                                        the cards as PNG files (default folder: export/docs);
@@ -1333,8 +1341,15 @@ async function exportDoc(p: Parsed): Promise<number> {
   if (kind === 'png' && list.length && !pageSets.length)
     throw new CliError('--format png: only for advanced documents (sets of pages)')
   const out = typeof p.flags.out === 'string' ? resolve(p.flags.out) : undefined
-  // --booklet: il PDF a libretto, due pagine per foglio da piegare
-  const booklet = !!p.flags.booklet
+  // --booklet: il PDF a libretto sul foglio di --sheet (A4 se manca), da piegare
+  const sheetFlag = p.flags.sheet
+  if (sheetFlag !== undefined && !isBookletSheet(sheetFlag))
+    throw new CliError(`--sheet: ${Object.keys(BOOKLET_SHEETS).join(', ')}`)
+  const booklet: BookletSheet | null = p.flags.booklet
+    ? isBookletSheet(sheetFlag)
+      ? sheetFlag
+      : DEFAULT_SHEET
+    : null
   if (booklet && kind !== 'pdf') throw new CliError('--booklet: only with --format pdf')
   for (const s of pageSets) {
     if (kind === 'md' || kind === 'docx') {
@@ -1370,15 +1385,14 @@ async function exportDoc(p: Parsed): Promise<number> {
         numberFormats: project.file.numberFormats
       }
     })
-    if (booklet)
-      files = await Promise.all(
-        files.map(async (f) => ({
-          path: docFileName(d.name, 'pdf', true),
-          data: await toBooklet(f.data as Uint8Array)
-        }))
-      )
+    let made: BookletResult | undefined
+    if (booklet) {
+      made = await toBooklet(files[0].data as Uint8Array, booklet)
+      files = [{ path: docFileName(d.name, 'pdf', true), data: made.data }]
+    }
     const dir = await writeDocumentExport(project.folder, files, out)
     print(`${d.name}: ${files.length} files in ${dir}`)
+    if (made) printBookletSteps(made)
     for (const x of problems.filter((x) => x.document === d.name))
       print(`Warning, line ${x.line}: ${x.problem}`)
   }
@@ -1395,7 +1409,7 @@ async function exportPageDoc(
   kind: 'pdf' | 'html' | 'png',
   out: string | undefined,
   p: Parsed,
-  booklet = false
+  booklet: BookletSheet | null = null
 ): Promise<void> {
   const [language] = cliLanguages(project, p)
   const sets = buildSets(project, [name], language)
@@ -1425,6 +1439,7 @@ async function exportPageDoc(
     // un documento senza pagine disegnate non deve dare un file vuoto senza dire niente
     if (!files.length) throw new CliError(`${name}: no pages were drawn`)
     let written: DocExportFile[]
+    let made: BookletResult | undefined
     if (kind === 'png') {
       const names = pagePngNames(base, files.length)
       written = await Promise.all(
@@ -1440,18 +1455,27 @@ async function exportPageDoc(
               : '')
         )
       const html = pagesHtml(svgs, tpl.width, tpl.height, name)
+      if (kind === 'pdf' && booklet) made = await toBooklet(await htmlToPdf(html), booklet)
       written = [
         {
-          path: docFileName(base, kind, booklet),
-          data: kind === 'pdf' ? await htmlToPdf(html, { booklet }) : html
+          path: docFileName(base, kind, !!made),
+          data: made ? made.data : kind === 'pdf' ? await htmlToPdf(html) : html
         }
       ]
     }
     const at = await writeDocumentExport(project.folder, written, out)
     print(`${name}: ${written.length} files in ${at}`)
+    if (made) printBookletSteps(made)
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => undefined)
   }
+}
+
+/** Come stampare e piegare il libretto appena scritto */
+function printBookletSteps(made: BookletResult): void {
+  for (const m of bookletSteps(made)) print(`  ${messageText(m)}`)
+  if (made.fades && process.platform === 'darwin')
+    print(`Note: ${messageText({ key: 'export.previewFades' })}`)
 }
 
 /** Note del progetto (notes/*.md), tutte o una sola */

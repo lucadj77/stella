@@ -1,35 +1,105 @@
-import { PDFDocument } from 'pdf-lib'
-import { bookletSides } from '../../shared/booklet'
+import { PDFDocument, degrees, rgb } from 'pdf-lib'
+import {
+  bookletBlankLeaves,
+  bookletFaces,
+  bookletPlan,
+  smallestSheet,
+  type BookletPlan,
+  type BookletResult,
+  type BookletSheet
+} from '../../shared/booklet'
+import { MessageError, msg } from '../../shared/messages'
+import { pdfHasFades } from '../../shared/pdfFades'
+
+/** I segni di taglio e di piega, fuori dalla griglia, se c'è margine: 1 mm di stacco, al più 5 */
+function drawMarks(
+  page: ReturnType<PDFDocument['addPage']>,
+  plan: BookletPlan,
+  w: number,
+  h: number
+): void {
+  const gap = 2.83
+  const line = (x1: number, y1: number, x2: number, y2: number): void =>
+    page.drawLine({
+      start: { x: x1, y: y1 },
+      end: { x: x2, y: y2 },
+      thickness: 0.25,
+      color: rgb(0, 0, 0)
+    })
+  const gw = 2 * w
+  const gh = plan.rows * h
+  const top = plan.y + gh
+  const right = plan.x + gw
+  if (plan.y > gap * 2) {
+    const len = Math.min(14.17, plan.y - gap)
+    for (const x of [plan.x, plan.x + w, right]) {
+      line(x, plan.y - gap, x, plan.y - gap - len)
+      line(x, top + gap, x, top + gap + len)
+    }
+  }
+  if (plan.x > gap * 2) {
+    const len = Math.min(14.17, plan.x - gap)
+    const ys = plan.rows === 2 ? [plan.y, plan.y + h, top] : [plan.y, top]
+    for (const y of ys) {
+      line(plan.x - gap, y, plan.x - gap - len, y)
+      line(right + gap, y, right + gap + len, y)
+    }
+  }
+}
 
 /**
- * Il PDF del documento come libretto: ogni foglio è largo due pagine e alto una (A5 su A4
- * orizzontale, A4 su A3), con le pagine nell'ordine di shared/booklet.ts. Le pagine restano
- * vettoriali: si copiano, non si ridisegnano.
+ * Il PDF del documento come libretto sul foglio scelto, con le pagine nell'ordine di
+ * shared/booklet.ts. Le pagine restano vettoriali: si copiano, non si ridisegnano. Se le pagine
+ * non ci stanno si ferma e dice il foglio più piccolo che va bene.
  */
-export async function toBooklet(pdf: Uint8Array): Promise<Uint8Array> {
+export async function toBooklet(pdf: Uint8Array, sheet: BookletSheet): Promise<BookletResult> {
   const src = await PDFDocument.load(pdf)
-  const out = await PDFDocument.create()
   const count = src.getPageCount()
-  if (!count) return pdf
+  if (!count) throw new MessageError(msg('documents.booklet.empty'))
   const { width, height } = src.getPage(0).getSize()
-  const pages = await out.embedPages(src.getPages())
-  for (const side of bookletSides(count)) {
-    const sheet = out.addPage([width * 2, height])
-    side.forEach((i, k) => {
-      if (i === null) return
-      const p = pages[i]
-      // una pagina di misura diversa dalla prima si rimpicciolisce se serve e sta al centro
-      // della sua metà
-      const f = Math.min(1, width / p.width, height / p.height)
-      sheet.drawPage(p, {
-        x: k * width + (width - p.width * f) / 2,
-        y: (height - p.height * f) / 2,
-        xScale: f,
-        yScale: f
-      })
-    })
+  const plan = bookletPlan(width, height, sheet)
+  if (!plan) {
+    const smallest = smallestSheet(width, height)
+    throw new MessageError(
+      smallest
+        ? msg('documents.booklet.tooBig', { sheet, smallest })
+        : msg('documents.booklet.noSheet', { sheet })
+    )
   }
+  const out = await PDFDocument.create()
+  const pages = await out.embedPages(src.getPages())
+  const faces = bookletFaces(count, plan.rows)
+  faces.forEach((face, n) => {
+    const sheetPage = out.addPage([plan.width, plan.height])
+    // i segni sul fronte bastano: il retro è specchiato sulla stessa griglia centrata
+    if (n % 2 === 0) drawMarks(sheetPage, plan, width, height)
+    for (const c of face) {
+      if (c.page === null) continue
+      const p = pages[c.page]
+      // una pagina di misura diversa dalla prima si rimpicciolisce se serve e sta al centro
+      // del suo posto
+      const f = Math.min(1, width / p.width, height / p.height)
+      const pw = p.width * f
+      const ph = p.height * f
+      const x = plan.x + c.col * width + (width - pw) / 2
+      const y = plan.y + (plan.rows - 1 - c.row) * height + (height - ph) / 2
+      sheetPage.drawPage(p, {
+        // capovolta: si gira intorno all'angolo in basso a sinistra, quindi parte dall'opposto
+        x: c.upsideDown ? x + pw : x,
+        y: c.upsideDown ? y + ph : y,
+        xScale: f,
+        yScale: f,
+        ...(c.upsideDown ? { rotate: degrees(180) } : {})
+      })
+    }
+  })
   const title = src.getTitle()
   if (title) out.setTitle(title)
-  return out.save()
+  return {
+    data: await out.save(),
+    plan,
+    sheets: faces.length / 2,
+    blankLeaves: bookletBlankLeaves(count, plan.rows),
+    fades: pdfHasFades(pdf)
+  }
 }
