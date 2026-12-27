@@ -1,18 +1,4 @@
-import {
-  PDFContentStream,
-  PDFDict,
-  PDFDocument,
-  PDFRawStream,
-  PDFRef,
-  PDFStream,
-  decodePDFRawStream,
-  degrees,
-  rgb,
-  type PDFEmbeddedPage,
-  type PDFName,
-  type PDFObject,
-  type PDFPage
-} from 'pdf-lib'
+import { PDFDict, PDFDocument, PDFName, degrees, rgb, type PDFRef } from 'pdf-lib'
 import {
   bookletBlankLeaves,
   bookletFaces,
@@ -60,78 +46,10 @@ function drawMarks(
   }
 }
 
-/** Una pagina del PDF di partenza, copiata nel libretto: il suo disegno e le sue risorse */
-interface SourcePage {
-  content: Uint8Array
-  resources: PDFDict | undefined
-  /** Il riquadro della pagina (MediaBox): origine e misure */
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-/** Il disegno di una pagina copiata, decompresso e in un solo pezzo */
-function pageContent(page: PDFPage): Uint8Array {
-  const contents = page.node.normalizedEntries().Contents
-  const parts: Uint8Array[] = []
-  for (let i = 0; i < (contents?.size() ?? 0); i++) {
-    const stream = contents!.lookup(i, PDFStream)
-    if (stream instanceof PDFRawStream) parts.push(decodePDFRawStream(stream).decode())
-    else if (stream instanceof PDFContentStream) parts.push(stream.getUnencodedContents())
-    parts.push(Uint8Array.of(10))
-  }
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
-  let at = 0
-  for (const p of parts) {
-    out.set(p, at)
-    at += p.length
-  }
-  return out
-}
-
-/**
- * Aggiunge le risorse di una pagina (immagini, font, trasparenze…) a quelle del foglio. Chromium
- * dà nomi unici nel documento (/G3, /X16…), quindi più pagine sullo stesso foglio non si pestano;
- * se un nome è già usato per altro dà false e non tocca niente.
- */
-function mergeResources(doc: PDFDocument, into: PDFDict, from: PDFDict | undefined): boolean {
-  if (!from) return true
-  const plan: [PDFName, PDFName, PDFObject][] = []
-  for (const [kind, value] of from.entries()) {
-    const group = doc.context.lookup(value)
-    if (!(group instanceof PDFDict)) continue
-    const have = into.lookup(kind)
-    for (const [name, obj] of group.entries()) {
-      const old = have instanceof PDFDict ? have.get(name) : undefined
-      if (
-        old &&
-        old !== obj &&
-        !(old instanceof PDFRef && obj instanceof PDFRef && old.toString() === obj.toString())
-      )
-        return false
-      plan.push([kind, name, obj])
-    }
-  }
-  for (const [kind, name, obj] of plan) {
-    let group = into.lookup(kind)
-    if (!(group instanceof PDFDict)) {
-      group = doc.context.obj({})
-      into.set(kind, group)
-    }
-    ;(group as PDFDict).set(name, obj)
-  }
-  return true
-}
-
-const num = (n: number): string => String(Math.round(n * 1000) / 1000)
-
 /**
  * Il PDF del documento come libretto sul foglio scelto, con le pagine nell'ordine di
- * shared/booklet.ts. Le pagine restano vettoriali: il loro disegno si copia direttamente nel
- * foglio, spostato e girato, senza passare da moduli (form XObject), che in Anteprima del Mac
- * perdono o spostano le dissolvenze. Se le pagine non ci stanno si ferma e dice il foglio più
- * piccolo che va bene.
+ * shared/booklet.ts. Le pagine restano vettoriali: si copiano, non si ridisegnano. Se le pagine
+ * non ci stanno si ferma e dice il foglio più piccolo che va bene.
  */
 export async function toBooklet(pdf: Uint8Array, sheet: BookletSheet): Promise<BookletResult> {
   const src = await PDFDocument.load(pdf)
@@ -148,27 +66,13 @@ export async function toBooklet(pdf: Uint8Array, sheet: BookletSheet): Promise<B
     )
   }
   const out = await PDFDocument.create()
-  const copied = await out.copyPages(src, src.getPageIndices())
-  const pages: SourcePage[] = copied.map((p) => {
-    const box = p.getMediaBox()
-    const res = p.node.Resources()
-    return {
-      content: pageContent(p),
-      resources: res,
-      x: box.x,
-      y: box.y,
-      width: box.width,
-      height: box.height
-    }
-  })
-  // una pagina che non si può copiare nel foglio (nomi delle risorse in conflitto) va come modulo
-  const embedded = new Map<number, PDFEmbeddedPage>()
+  const pages = await out.embedPages(src.getPages())
   const faces = bookletFaces(count, plan.rows)
-  for (const [n, face] of faces.entries()) {
+  faces.forEach((face, n) => {
     const sheetPage = out.addPage([plan.width, plan.height])
-    const resources = sheetPage.node.Resources()!
-    const parts: string[] = []
-    const drawn: Uint8Array[] = []
+    sheetPage.node.set(PDFName.of('Group'), transparencyGroup(out))
+    // i segni sul fronte bastano: il retro è specchiato sulla stessa griglia centrata
+    if (n % 2 === 0) drawMarks(sheetPage, plan, width, height)
     for (const c of face) {
       if (c.page === null) continue
       const p = pages[c.page]
@@ -179,53 +83,43 @@ export async function toBooklet(pdf: Uint8Array, sheet: BookletSheet): Promise<B
       const ph = p.height * f
       const x = plan.x + c.col * width + (width - pw) / 2
       const y = plan.y + (plan.rows - 1 - c.row) * height + (height - ph) / 2
-      if (!mergeResources(out, resources, p.resources)) {
-        let e = embedded.get(c.page)
-        if (!e) {
-          e = await out.embedPage(src.getPage(c.page))
-          embedded.set(c.page, e)
-        }
-        sheetPage.drawPage(e, {
-          x: c.upsideDown ? x + pw : x,
-          y: c.upsideDown ? y + ph : y,
-          xScale: f,
-          yScale: f,
-          ...(c.upsideDown ? { rotate: degrees(180) } : {})
-        })
-        continue
-      }
-      // capovolta: scala negativa, partendo dall'angolo opposto
-      const m = c.upsideDown
-        ? [-f, 0, 0, -f, x + pw + f * p.x, y + ph + f * p.y]
-        : [f, 0, 0, f, x - f * p.x, y - f * p.y]
-      parts.push(
-        `q ${m.map(num).join(' ')} cm ${num(p.x)} ${num(p.y)} ${num(p.width)} ${num(p.height)} re W n\n`
-      )
-      drawn.push(
-        new TextEncoder().encode(parts.join('')),
-        p.content,
-        new TextEncoder().encode('\nQ\n')
-      )
-      parts.length = 0
+      sheetPage.drawPage(p, {
+        // capovolta: si gira intorno all'angolo in basso a sinistra, quindi parte dall'opposto
+        x: c.upsideDown ? x + pw : x,
+        y: c.upsideDown ? y + ph : y,
+        xScale: f,
+        yScale: f,
+        ...(c.upsideDown ? { rotate: degrees(180) } : {})
+      })
     }
-    if (drawn.length) {
-      const bytes = new Uint8Array(drawn.reduce((k, d) => k + d.length, 0))
-      let at = 0
-      for (const d of drawn) {
-        bytes.set(d, at)
-        at += d.length
-      }
-      sheetPage.node.addContentStream(out.context.register(out.context.flateStream(bytes)))
-    }
-    // i segni sul fronte bastano: il retro è specchiato sulla stessa griglia centrata
-    if (n % 2 === 0) drawMarks(sheetPage, plan, width, height)
-  }
+  })
   const title = src.getTitle()
   if (title) out.setTitle(title)
+  // le pagine copiate si scrivono nel documento solo qui: poi si aggiunge il gruppo
+  await out.flush()
+  transparencyGroups(out, pages)
   return {
     data: await out.save(),
     plan,
     sheets: faces.length / 2,
     blankLeaves: bookletBlankLeaves(count, plan.rows)
+  }
+}
+
+/** Un gruppo di trasparenza: senza, Anteprima del Mac perde le dissolvenze (maschere morbide) */
+function transparencyGroup(doc: PDFDocument): PDFDict {
+  return doc.context.obj({ Type: 'Group', S: 'Transparency', CS: 'DeviceRGB' })
+}
+
+/**
+ * Le pagine copiate diventano moduli (form XObject): con il gruppo di trasparenza le maschere
+ * morbide dentro (la dissolvenza delle immagini) si disegnano anche in Anteprima e in PDFKit, come
+ * nel PDF di partenza
+ */
+function transparencyGroups(doc: PDFDocument, pages: { ref: PDFRef }[]): void {
+  for (const p of pages) {
+    const form = doc.context.lookup(p.ref)
+    const dict = form && 'dict' in form ? (form as { dict: PDFDict }).dict : undefined
+    dict?.set(PDFName.of('Group'), transparencyGroup(doc))
   }
 }
