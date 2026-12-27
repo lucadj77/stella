@@ -4,7 +4,7 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.21.1-beta.3
 
 ### English
 
@@ -13,14 +13,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Fit to text.** An image or a shape can follow the height of a text in the same group: a rules box grows when the rule is long and shrinks to one line, leaving more room for the artwork. In the new **Fit to text** panel you choose the text, which edge stays still (**Upward**, **Downward**, **Both ways**), the space around the text and a minimum and maximum height. With a 9-slice frame the minimum keeps the corners whole; past the maximum the text shrinks as before, if it is set to.
 - **Guides for the 9-slice frame.** **Guides…**, next to **Image edges**, opens the image with four red lines to drag around the corners, and two tests of the stretched frame.
 
-#### Improved
-
-- **Open project starts from Documents/Stella.** The window of **Open project…** now starts in the Documents/Stella folder, where new projects go, when it exists.
-
 #### Fixed
 
 - **9-slice frames drawn crooked in the app.** In the card grid, in the preview and on the play table the pieces of a 9-slice frame took the shadow or the size meant for the whole card, and the frame came out broken. Exports were right; now the app is too.
-- **Old picture in the recent projects.** After changing the cover in **Project info…** and saving, the start page could keep showing the old picture, even after reopening Stella: this happened when Stella was closed before it finished drawing the new one. Now Stella waits for the drawing before quitting, and when a project opens it redraws its picture if it does not match the current cover.
 
 ### Italiano
 
@@ -29,14 +24,9 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Adatta al testo.** Un'immagine o una forma può seguire l'altezza di un testo dello stesso gruppo: un riquadro delle regole si allunga quando la regola è lunga e si accorcia a una riga, lasciando più spazio all'illustrazione. Nel nuovo pannello **Adatta al testo** si sceglie il testo, quale lato resta fermo (**Verso l'alto**, **Verso il basso**, **Da entrambi i lati**), lo spazio intorno al testo e un'altezza minima e massima. Con una cornice a 9 sezioni la minima tiene interi gli angoli; oltre la massima il testo si riduce come prima, se è impostato così.
 - **Guide per la cornice a 9 sezioni.** **Guide…**, accanto a **Bordi immagine**, apre l'immagine con quattro linee rosse da trascinare intorno agli angoli, e due prove della cornice allungata.
 
-#### Migliorato
-
-- **Apri progetto parte da Documenti/Stella.** La finestra di **Apri progetto…** ora parte dalla cartella Documenti/Stella, dove vanno i progetti nuovi, se esiste.
-
 #### Corretto
 
 - **Cornici a 9 sezioni storte nell'app.** Nella griglia delle carte, nell'anteprima e al tavolo i pezzi di una cornice a 9 sezioni prendevano l'ombra o la misura pensate per la carta intera, e la cornice si vedeva rotta. Le esportazioni erano giuste; ora anche l'app.
-- **Vecchia immagine nei progetti recenti.** Dopo aver cambiato la copertina in **Informazioni progetto…** e salvato, la pagina iniziale poteva continuare a mostrare la vecchia immagine, anche riaprendo Stella: succedeva se Stella si chiudeva prima di aver finito di disegnare la nuova. Ora Stella aspetta il disegno prima di uscire e, quando apre un progetto, ridisegna l'immagine se non corrisponde alla copertina attuale.
 
 ## 1.21.1-beta.2
 
