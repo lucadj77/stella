@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isGenericFont, markupFonts } from '../fonts'
+import { leadingAttrs } from '../document'
 
 describe('markupFonts', () => {
   it('trova i font scritti nel markup e negli stili', () => {
@@ -30,5 +31,14 @@ describe('isGenericFont', () => {
   it('riconosce le famiglie generiche del CSS', () => {
     expect(isGenericFont(' Serif ')).toBe(true)
     expect(isGenericFont('Nunito')).toBe(false)
+  })
+})
+
+describe('leadingAttrs', () => {
+  it('riconosce gli attributi del paragrafo con una variabile tra graffe', () => {
+    expect(leadingAttrs('{font={font_titoli} center} Testo')).toEqual({
+      text: '[Testo]{font={font_titoli}}',
+      align: 'center'
+    })
   })
 })

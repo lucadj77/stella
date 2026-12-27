@@ -33,7 +33,7 @@ export interface EditPart {
 
 const IMAGE = /!\[[^\]]*\]\([^)]*\)/g
 const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/
-const LEAD_ATTRS = /^\{([^{}\n]*)\}[ \t]*/
+const LEAD_ATTRS = /^\{((?:[^{}\n]|\{[^{}\n]*\})*)\}[ \t]*/
 
 /** Le righe di un paragrafo come una riga sola: due spazi o \ in fondo vanno a capo */
 function joinBody(lines: string[]): string {
