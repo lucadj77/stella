@@ -41,7 +41,7 @@ await shot(win, `${lang}/proprieta-testo`, await panel(904))
 await props.getByRole('tab', { name: T['editor.layerTab'] }).click()
 await win.waitForTimeout(400)
 await shot(win, `${lang}/proprieta-livello`, await panel(600))
-await props.getByRole('tab').first().click()
+await props.getByRole('tab', { name: T['layerType.text'] }).click()
 await win.waitForTimeout(300)
 // formula: livello rango
 await layer(it ? 'rango' : 'rank').click()

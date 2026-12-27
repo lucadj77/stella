@@ -990,21 +990,21 @@ function LayerProperties({
     top: layerTop,
     children: layerPanels
   }
-  // con più livelli si parte dalla scheda Livello, che li tratta come un gruppo
+  // Livello sta sempre a sinistra; si apre la scheda del tipo, tranne con più livelli, che la
+  // scheda Livello tratta come un gruppo
   const tabs: PropTab[] = !drawn
     ? same
       ? [typeTab]
       : [layerTab]
     : !same
       ? [layerTab]
-      : multi
-        ? [layerTab, typeTab]
-        : [typeTab, layerTab]
+      : [layerTab, typeTab]
+  const initial = multi ? 'layer' : 'type'
 
   return (
     <FormulaScopeContext.Provider value={{ template: tpl, sheets }}>
       <InheritContext.Provider value={inherit}>
-        <PropTabs layerType={multi ? 'multi' : l.type} tabs={tabs} />
+        <PropTabs layerType={multi ? 'multi' : l.type} tabs={tabs} initial={initial} />
         {contentFor !== null && l.type === 'grid' && (
           <CellContentDialog
             title={
@@ -1812,23 +1812,27 @@ function VisibleField({
     )
   return (
     <>
-      <CheckField
-        label={t('prop.visible')}
-        hint={l.type === 'group' ? col() : col('visible')}
-        disabled={groupFormula}
-        value={l.visible}
-        onChange={(visible) => set({ visible })}
-      />
-      {canCondition && (
-        <button
-          type="button"
-          className="visible-condition-add link small"
-          title={t('prop.visibleCondition.addHint')}
-          onClick={() => setOpen(true)}
-        >
-          {t('prop.visibleCondition.add')}
-        </button>
-      )}
+      {/* la condizione si aggiunge dal tasto accanto alla casella */}
+      <Row label={t('prop.visible')} hint={l.type === 'group' ? col() : col('visible')}>
+        <span className="visible-check">
+          <input
+            type="checkbox"
+            checked={l.visible}
+            disabled={groupFormula}
+            onChange={(e) => set({ visible: e.target.checked })}
+          />
+          {canCondition && (
+            <button
+              type="button"
+              className="visible-condition-add"
+              title={t('prop.visibleCondition.addHint')}
+              onClick={() => setOpen(true)}
+            >
+              {t('prop.visibleCondition.add')}
+            </button>
+          )}
+        </span>
+      </Row>
       {dialog()}
     </>
   )

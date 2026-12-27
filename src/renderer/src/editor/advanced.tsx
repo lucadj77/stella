@@ -248,20 +248,24 @@ export interface PropTab {
 }
 
 /**
- * Le schede del pannello: si apre quella del tipo, poi quella usata l'ultima volta con quel tipo
- * di livello. Con una scheda sola non c'è la fila delle linguette. Durante la ricerca si vedono
+ * Le schede del pannello: Livello a sinistra; si apre `initial` (di solito quella del tipo), poi
+ * quella usata l'ultima volta con quel tipo di livello. Con una scheda sola non c'è la fila delle linguette. Durante la ricerca si vedono
  * tutte (vedi .props-body.searching nel CSS), così si trovano anche le voci dell'altra scheda
  */
 export function PropTabs({
   layerType,
-  tabs
+  tabs,
+  initial
 }: {
   layerType: string
   tabs: PropTab[]
+  /** La scheda che si apre la prima volta con questo tipo di livello */
+  initial?: PropTab['id']
 }): React.JSX.Element {
   const [tab, setTab] = useState<string>(() => {
     const saved = readTabs()[layerType]
-    return tabs.some((x) => x.id === saved) ? saved : tabs[0].id
+    if (tabs.some((x) => x.id === saved)) return saved
+    return tabs.some((x) => x.id === initial) ? initial! : tabs[0].id
   })
   const choose = (id: string): void => {
     setTab(id)
