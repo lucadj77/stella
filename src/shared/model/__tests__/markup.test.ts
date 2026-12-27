@@ -193,6 +193,13 @@ describe('markup: scrittura degli attributi', () => {
     expect(parseAttrs(serializeAttrs(a)).attrs).toEqual(a)
   })
 
+  it('nel font il nome di una variabile tiene il trattino basso', () => {
+    const a = parseAttrs('font={font_titoli} color=#822D08').attrs
+    expect(a.font).toBe('{font_titoli}')
+    expect(serializeAttrs(a)).toBe('color=#822D08 font={font_titoli}')
+    expect(parseAttrs('font=Open_Sans').attrs.font).toBe('Open Sans')
+  })
+
   it('trova la porzione con attributi intorno alla selezione', () => {
     const src = 'a [b [c]{color=red}]{.k} d'
     expect(spanAt(src, 6, 7)).toMatchObject({ start: 5, textFrom: 6, textTo: 7, end: 19 })

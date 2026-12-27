@@ -10,6 +10,17 @@ describe('markupFonts', () => {
     ])
   })
 
+  it('negli stili il trattino basso del nome di una variabile resta tale', () => {
+    const styles = { titolo: 'font={font_titoli} color=#822D08' }
+    const variables = { font_titoli: { type: 'text' as const, text: 'Open Sans' } }
+    expect(markupFonts('## [Scopo]{.titolo}', styles, variables)).toEqual(['Open Sans'])
+  })
+
+  it('font={variabile} negli attributi del paragrafo', () => {
+    const variables = { font_titoli: { type: 'text' as const, text: 'Vollkorn' } }
+    expect(markupFonts('{font={font_titoli} center} Testo', {}, variables)).toEqual(['Vollkorn'])
+  })
+
   it('senza markup non trova nulla', () => {
     expect(markupFonts('**bold** text')).toEqual([])
   })

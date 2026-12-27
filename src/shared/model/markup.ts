@@ -207,8 +207,9 @@ export function parseAttrs(src: string, offset = 0): { attrs: Attrs; problems: M
         attrs.bgColor = value
         break
       case 'font':
-        // nei nomi con spazi si usa _ al posto dello spazio: font=Open_Sans
-        attrs.font = value.replace(/_/g, ' ')
+        // nei nomi con spazi si usa _ al posto dello spazio: font=Open_Sans; il nome di una
+        // variabile tra graffe resta com'è: font={font_titoli}
+        attrs.font = value.replace(/\{[^{}]*\}|_/g, (m) => (m === '_' ? ' ' : m))
         break
       case 'bg':
         attrs.bg = value
@@ -263,6 +264,22 @@ export function parseAttrs(src: string, offset = 0): { attrs: Attrs; problems: M
     }
   }
   return { attrs, problems }
+}
+
+/**
+ * La graffa che chiude quella in `open`, saltando quelle di una variabile: {font={titoli} center}.
+ * -1 se manca.
+ */
+export function closingBrace(src: string, open: number): number {
+  let depth = 0
+  for (let j = open + 1; j < src.length; j++) {
+    if (src[j] === '{') depth++
+    else if (src[j] === '}') {
+      if (depth === 0) return j
+      depth--
+    }
+  }
+  return -1
 }
 
 /** Le graffe a inizio riga sono attributi del paragrafo se ogni parola lo sembra */
@@ -546,7 +563,7 @@ export function parseMarkup(src: string): ParsedMarkup {
     const block: Block = { kind: 'p', attrs: { styles: [] }, children: [] }
     // attributi del paragrafo: {.flavor center} a inizio riga
     if (src[i] === '{') {
-      const close = src.indexOf('}', i)
+      const close = closingBrace(src, i)
       if (close > 0 && close < end && looksLikeAttrs(src.slice(i + 1, close))) {
         const r = parseAttrs(src.slice(i + 1, close), i + 1)
         block.attrs = r.attrs
@@ -710,7 +727,10 @@ export function serializeAttrs(a: Attrs): string {
   kv('color', a.color)
   kv('highlight', a.highlight)
   kv('size', a.size)
-  kv('font', a.font?.replace(/ /g, '_'))
+  kv(
+    'font',
+    a.font?.replace(/\{[^{}]*\}| /g, (m) => (m === ' ' ? '_' : m))
+  )
   if (a.weight === 700) out.push('bold')
   else kv('weight', a.weight)
   if (a.italic) out.push('italic')

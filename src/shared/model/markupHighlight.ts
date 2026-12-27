@@ -29,6 +29,19 @@ export interface HighlightPiece {
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])
 
 /** Come in parseMarkup: le graffe a inizio riga sono attributi se ogni parola lo sembra */
+/** La graffa che chiude quella in `open`, saltando quelle di una variabile: {font={titoli}} */
+const closingBrace = (src: string, open: number): number => {
+  let depth = 0
+  for (let j = open + 1; j < src.length; j++) {
+    if (src[j] === '{') depth++
+    else if (src[j] === '}') {
+      if (depth === 0) return j
+      depth--
+    }
+  }
+  return -1
+}
+
 const looksLikeAttrs = (inner: string): boolean => {
   const tokens = inner.trim().split(/\s+/)
   return (
@@ -101,7 +114,7 @@ function highlightPlain(src: string): HighlightPiece[] {
       lineStart = false
       // attributi del paragrafo prima dei segni di riga
       if (c === '{') {
-        const close = src.indexOf('}', i)
+        const close = closingBrace(src, i)
         const nl = src.indexOf('\n', i)
         if (close > 0 && (nl < 0 || close < nl) && looksLikeAttrs(src.slice(i + 1, close))) {
           push(i, i + 1, 'punct')
@@ -137,7 +150,7 @@ function highlightPlain(src: string): HighlightPiece[] {
       continue
     }
     if (c === '{') {
-      const close = src.indexOf('}', i)
+      const close = closingBrace(src, i)
       const nl = src.indexOf('\n', i)
       if (close > 0 && (nl < 0 || close < nl)) {
         push(i, i + 1, 'punct')
