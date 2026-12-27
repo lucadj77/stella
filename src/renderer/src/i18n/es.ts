@@ -1361,6 +1361,8 @@ export const es: Record<MessageKey, string> = {
     'Mueve los puntos de la forma sobre el lienzo (o haz doble clic en la forma). La forma pasa a ser un trazado cuando mueves un punto.',
   'editor.editPointsHelp':
     'Arrastra un cuadrado para mover un punto, un círculo para cambiar una curva. Haz doble clic en el contorno para añadir un punto; haz clic en un punto y pulsa Delete para quitarlo. Esc para terminar.',
+  'prop.pointPosition': 'Posición del punto',
+  'editor.pointPositionHint': 'Dónde está el punto elegido, en mm, medido como X e Y de la capa.',
   'prop.pointRadius': 'Esquina de este punto',
   'editor.pointRadiusHint':
     'Redondea el punto seleccionado, en mm. Solo funciona en un punto entre dos lados rectos.',

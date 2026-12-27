@@ -1,5 +1,5 @@
 import { arrangeGroup } from './arrange'
-import { anchorPoint, rotateAround, type Point } from './geometry'
+import { fromContent, type Point } from './geometry'
 import { gridGeometry } from './grid'
 import type { Layer } from './template'
 
@@ -25,7 +25,7 @@ export function writeCells(layers: Layer[]): WriteCell[] {
   const visit = (list: Layer[], toCard: (p: Point) => Point, turn: number): void => {
     for (const l of list) {
       if (!l.visible) continue
-      const place = (p: Point): Point => toCard(rotateAround(p, anchorPoint(l), l.rotation))
+      const place = (p: Point): Point => toCard(fromContent(l, p))
       if (l.type === 'group') visit(arrangeGroup(l).children, place, turn + l.rotation)
       if (l.type !== 'grid') continue
       const writable = (i: number): boolean => {

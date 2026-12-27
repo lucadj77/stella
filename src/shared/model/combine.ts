@@ -10,13 +10,7 @@ import {
   type PathsD
 } from 'clipper2-ts'
 import { layerSegments, roundedCorners, segmentsToPath } from './pathEdit'
-import {
-  anchorPoint,
-  polygonVertices,
-  rotateAround,
-  roundedPolygonPath,
-  type Point
-} from './geometry'
+import { fromContent, polygonVertices, roundedPolygonPath, type Point } from './geometry'
 import { arrangeGroup } from './arrange'
 import {
   findLayer,
@@ -300,9 +294,7 @@ export function shapeOutline(l: ShapeLayer): Point[][] {
           ]
     }
   }
-  if (!l.rotation) return rings
-  const a = anchorPoint(l)
-  return rings.map((ring) => ring.map((p) => rotateAround(p, a, l.rotation)))
+  return rings.map((ring) => ring.map((p) => fromContent(l, p)))
 }
 
 /** Le forme dei figli (dall'ultimo, la base, al primo) già ognuna senza sovrapposizioni interne */
@@ -325,9 +317,7 @@ function operands(children: Layer[]): PathsD[] {
 const merge = (p: PathsD): PathsD => unionD(p, [], FillRule.NonZero, PRECISION)
 
 function groupRotated(g: GroupLayer, rings: Point[][]): Point[][] {
-  if (!g.rotation) return rings
-  const a = anchorPoint(g)
-  return rings.map((ring) => ring.map((p) => rotateAround(p, a, g.rotation)))
+  return rings.map((ring) => ring.map((p) => fromContent(g, p)))
 }
 
 /**

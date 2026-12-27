@@ -12,7 +12,13 @@ import {
   xHeightMm
 } from '../../../shared/model/legibility'
 import { xRatio } from '../legibility/xRatio'
-import { shapeAsPath } from '../../../shared/model/pathEdit'
+import {
+  layerSegments,
+  movePathPoint,
+  pathPoint,
+  shapeAsPath,
+  withSegments
+} from '../../../shared/model/pathEdit'
 import {
   createContext,
   lazy,
@@ -107,10 +113,12 @@ import {
 import { Inherit } from './inheritance'
 import { InheritContext, type InheritCtx } from './inheritContext'
 import {
+  fromContent,
   hexagonFit,
   lineEnds,
   lineFromEnds,
   normalizeAngle,
+  toContent,
   type Point
 } from '../../../shared/model/geometry'
 import { useI18n, type Translate } from '../i18n/context'
@@ -1359,6 +1367,23 @@ function DrawnProperties({
           onChange={(rotation) => set(bf.unbind({ rotation }, ['rotation']))}
         />
       </P>
+      {/* specchia tutto il livello intorno al centro del riquadro (un'immagine dentro il riquadro) */}
+      <P id="flipH">
+        <CheckField
+          label={t('prop.flipH')}
+          hint={col('flipH')}
+          value={l.flipH}
+          onChange={(flipH) => set({ flipH })}
+        />
+      </P>
+      <P id="flipV">
+        <CheckField
+          label={t('prop.flipV')}
+          hint={col('flipV')}
+          value={l.flipV}
+          onChange={(flipV) => set({ flipV })}
+        />
+      </P>
       <P id="anchor" adv>
         <SelectField<Anchor>
           label={t('prop.anchor')}
@@ -2307,22 +2332,6 @@ function ImageProperties({
             onChange={(offsetY) => set({ offsetY })}
           />
         </P>
-        <P id="flipH" adv>
-          <CheckField
-            label={t('prop.flipH')}
-            hint={col('flipH')}
-            value={l.flipH}
-            onChange={(flipH) => set({ flipH })}
-          />
-        </P>
-        <P id="flipV" adv>
-          <CheckField
-            label={t('prop.flipV')}
-            hint={col('flipV')}
-            value={l.flipV}
-            onChange={(flipV) => set({ flipV })}
-          />
-        </P>
         <P id="tint">
           <ColorField
             label={t('prop.tint')}
@@ -2490,6 +2499,59 @@ function PointCornerField({
   )
 }
 
+/**
+ * X e Y del punto scelto sulla tela, mentre si modificano i punti: misurati come X e Y del
+ * livello (sulla carta, o nel gruppo che lo contiene), con rotazione e riflessione del livello
+ */
+function PointPositionFields({
+  l,
+  set
+}: {
+  l: ShapeLayer
+  set: SetFn<ShapeLayer>
+}): React.JSX.Element | null {
+  const { t } = useI18n()
+  const points = useContext(PointsContext)
+  if (!points?.active || points.point === null) return null
+  const seg = points.point
+  // come sulla tela: una forma regolare si modifica come tracciato
+  const base: ShapeLayer =
+    l.shape === 'path' ? l : { ...l, shape: 'path', path: shapeAsPath(l), radius: 0 }
+  const segs = layerSegments(base)
+  const at = pathPoint(segs, seg)
+  if (!at) return null
+  const shown = fromContent(base, at)
+  const r = (v: number): number => Math.round(v * 100) / 100
+  const move = (to: Point): void => {
+    const next = withSegments(
+      base,
+      movePathPoint(segs, seg, segs[seg].pts.length - 1, toContent(base, to))
+    )
+    set({ x: next.x, y: next.y, w: next.w, h: next.h, shape: 'path', path: next.path, radius: 0 })
+  }
+  return (
+    <>
+      <p className="small muted">{t('prop.pointPosition')}</p>
+      <div className="field-grid">
+        <NumberField
+          label="X"
+          hint={t('editor.pointPositionHint')}
+          value={r(shown.x)}
+          unit="mm"
+          onChange={(x) => move({ x, y: shown.y })}
+        />
+        <NumberField
+          label="Y"
+          hint={t('editor.pointPositionHint')}
+          value={r(shown.y)}
+          unit="mm"
+          onChange={(y) => move({ x: shown.x, y })}
+        />
+      </div>
+    </>
+  )
+}
+
 /** Il pulsante grande che apre e chiude la modifica dei punti sulla tela */
 function EditPointsButton(): React.JSX.Element | null {
   const { t } = useI18n()
@@ -2552,6 +2614,7 @@ function ShapeProperties({
           />
         </P>
         {l.shape !== 'line' && !l.locked && <EditPointsButton />}
+        {l.shape !== 'line' && !l.locked && <PointPositionFields l={l} set={set} />}
         {l.shape !== 'line' && !l.locked && <PointCornerField l={l} set={set} />}
         <P id="stroke">
           <StrokeField

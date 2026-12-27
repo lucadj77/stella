@@ -1361,6 +1361,8 @@ export const it: Record<MessageKey, string> = {
     'Sposta i singoli punti della forma sulla tela (o fai doppio clic sulla forma). La forma diventa un tracciato quando sposti un punto.',
   'editor.editPointsHelp':
     'Trascina un quadrato per spostare un punto, un cerchio per cambiare una curva. Doppio clic sul contorno per aggiungere un punto; fai clic su un punto e premi Canc per toglierlo. Esc per finire.',
+  'prop.pointPosition': 'Posizione del punto',
+  'editor.pointPositionHint': 'Dove sta il punto scelto, in mm, misurato come X e Y del livello.',
   'prop.pointRadius': 'Angolo di questo punto',
   'editor.pointRadiusHint':
     'Arrotonda il punto scelto, in mm. Vale solo per un punto tra due lati dritti.',

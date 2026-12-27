@@ -13,6 +13,7 @@ import {
   anchorPoint,
   angleFrom,
   constrainAxis,
+  flipTransform,
   handlePosition,
   hitTest,
   lineEnds,
@@ -21,6 +22,7 @@ import {
   lineCurve,
   resizeWithHandle,
   snap,
+  toContent,
   toFrame,
   toLocal,
   worldBounds,
@@ -580,7 +582,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
     let next: Template
     if (g.kind === 'bend') {
       // a passi di mezzo mm; vicino alla retta torna dritta
-      const local = toLocal(g.layer, q)
+      const local = toContent(g.layer, q)
       // la maniglia va in ogni direzione: di lato curva, lungo la linea sposta il centro
       const raw = local.y - (g.layer.y + g.layer.h / 2)
       const along = local.x - (g.layer.x + g.layer.w / 2)
@@ -590,7 +592,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
       const bendShift = bend ? step(along) : 0
       next = replace(g.start, side, g.layer.id, { ...g.layer, bend, bendShift })
     } else if (g.kind === 'point') {
-      const local = toLocal(g.layer, q)
+      const local = toContent(g.layer, q)
       const to = { x: snap(local.x, stepX), y: snap(local.y, stepY) }
       const segs = movePathPoint(layerSegments(g.layer), g.seg, g.pt, to)
       next = replace(g.start, side, g.layer.id, withSegments(g.layer, segs))
@@ -759,7 +761,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
    * o di una regola) e si seleziona il livello sotto il puntatore, che sta nella prima casella
    */
   const enterGrid = (grid: GridLayer, p: Point): void => {
-    const q = toLocal(grid, toFrame(p, frameOf(grid.id)))
+    const q = toContent(grid, toFrame(p, frameOf(grid.id)))
     const { centers } = gridGeometry(grid)
     if (!centers.length) return
     const local = { x: q.x - grid.x, y: q.y - grid.y }
@@ -794,7 +796,7 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const onDoubleClick = (e: React.MouseEvent): void => {
     const p = cardPoint(e)
     if (editing) {
-      const local = toLocal(editing, toFrame(p, frameOf(editing.id)))
+      const local = toContent(editing, toFrame(p, frameOf(editing.id)))
       const added = insertPathPoint(layerSegments(editing), local, (HIT_PX * 2) / scale)
       if (added) {
         const corners = shiftCorners(editing.corners, added.at, 1)
@@ -990,6 +992,8 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                 {selected.length === 1 && !l.locked && l.type === 'shape' && l.shape === 'line' && (
                   <>
                     <circle
+                      // la maniglia della curva si specchia con la linea
+                      transform={flipTransform(l)}
                       cx={lineCurve(l).mid.x}
                       cy={lineCurve(l).mid.y}
                       r={(handlePx / 2) * px}
@@ -1028,24 +1032,27 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
                   </>
                 )}
                 {editing && editing.id === l.id && (
-                  <PointHandles
-                    layer={editing}
-                    px={px}
-                    active={activeSeg}
-                    onDown={(e, seg, pt, anchor) => {
-                      if (e.button !== 0) return
-                      e.stopPropagation()
-                      if (anchor) setActiveSeg(seg)
-                      begin(e, {
-                        kind: 'point',
-                        start: tpl,
-                        layer: editing,
-                        frame: frameOf(l.id),
-                        seg,
-                        pt
-                      })
-                    }}
-                  />
+                  // i punti si vedono dove li disegna la forma specchiata
+                  <g transform={flipTransform(editing)}>
+                    <PointHandles
+                      layer={editing}
+                      px={px}
+                      active={activeSeg}
+                      onDown={(e, seg, pt, anchor) => {
+                        if (e.button !== 0) return
+                        e.stopPropagation()
+                        if (anchor) setActiveSeg(seg)
+                        begin(e, {
+                          kind: 'point',
+                          start: tpl,
+                          layer: editing,
+                          frame: frameOf(l.id),
+                          seg,
+                          pt
+                        })
+                      }}
+                    />
+                  </g>
                 )}
                 {selected.length === 1 &&
                   !l.locked &&
@@ -1430,7 +1437,11 @@ function GridLines({
   )
 }
 
-/** Disegna i figli nel sistema del livello: rotazioni dei gruppi che lo contengono e la sua */
+/**
+ * Disegna i figli nel sistema del livello: rotazioni e riflessioni dei gruppi che lo contengono e
+ * la sua rotazione. La riflessione del livello non cambia il riquadro né le maniglie: quella si
+ * mette con Flipped sui punti e sulla curva
+ */
 function Framed({
   chain,
   layer,
@@ -1443,9 +1454,9 @@ function Framed({
   return [...chain, layer].reduceRight<React.JSX.Element>(
     (inner, l) => {
       const a = anchorPoint(l)
-      return (
-        <g transform={l.rotation ? `rotate(${l.rotation} ${a.x} ${a.y})` : undefined}>{inner}</g>
-      )
+      const turn = l.rotation ? `rotate(${l.rotation} ${a.x} ${a.y})` : ''
+      const flip = l === layer ? '' : (flipTransform(l) ?? '')
+      return <g transform={`${turn} ${flip}`.trim() || undefined}>{inner}</g>
     },
     <>{children}</>
   )

@@ -1386,6 +1386,8 @@ export const de: Record<MessageKey, string> = {
     'Die einzelnen Punkte der Form auf der Arbeitsfläche verschieben (oder Doppelklick auf die Form). Die Form wird zu einem Pfad, sobald du einen Punkt verschiebst.',
   'editor.editPointsHelp':
     'Ziehe ein Quadrat, um einen Punkt zu verschieben, einen Kreis, um eine Kurve zu ändern. Doppelklicke auf die Kontur, um einen Punkt hinzuzufügen; klicke einen Punkt an und drücke Delete, um ihn zu entfernen. Esc zum Beenden.',
+  'prop.pointPosition': 'Position des Punkts',
+  'editor.pointPositionHint': 'Wo der gewählte Punkt liegt, in mm, gemessen wie X und Y der Ebene.',
   'prop.pointRadius': 'Ecke dieses Punkts',
   'editor.pointRadiusHint':
     'Rundet den ausgewählten Punkt ab, in mm. Funktioniert nur bei einem Punkt zwischen zwei geraden Seiten.',

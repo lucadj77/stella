@@ -1,5 +1,5 @@
 import { arrangeGroup } from './arrange'
-import { anchorPoint, rotateAround, type Point } from './geometry'
+import { fromContent, type Point } from './geometry'
 import { gridGeometry } from './grid'
 import type { Layer } from './template'
 import { bindCard, type BindContext } from './bind'
@@ -64,7 +64,7 @@ export function snapPoints(layers: Layer[], ctx?: BindContext): SnapPoint[] {
     for (const l of list) {
       if (!l.visible) continue
       // il punto sulla carta: rotazione del livello, poi dei gruppi dal più interno
-      const place = (p: Point): Point => toCard(rotateAround(p, anchorPoint(l), l.rotation))
+      const place = (p: Point): Point => toCard(fromContent(l, p))
       if (l.type === 'group') visit(arrangeGroup(l).children, place, turn + l.rotation, depth)
       if (l.type === 'image' && ctx?.variables && depth < MAX_ICON_DEPTH) {
         const call = splitCall(l.src.trim().replace(/^\{(.*)\}$/, '$1'))

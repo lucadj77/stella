@@ -1344,6 +1344,9 @@ export const en = {
     'Move the single points of the shape on the canvas (or double-click the shape). The shape becomes a path when you move a point.',
   'editor.editPointsHelp':
     'Drag a square to move a point, a circle to change a curve. Double-click the outline to add a point; click a point and press Delete to remove it. Esc to finish.',
+  'prop.pointPosition': 'Point position',
+  'editor.pointPositionHint':
+    "Where the selected point is, in mm, measured like the layer's X and Y.",
   'prop.pointRadius': 'Corner of this point',
   'editor.pointRadiusHint':
     'Rounds the selected point, in mm. Only works on a point between two straight sides.',

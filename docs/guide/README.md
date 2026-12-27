@@ -407,7 +407,7 @@ The main properties by layer type:
 
 - **Shape**: type, fill (none, color, or linear or radial gradient), stroke (solid, dashed, dotted; **Round** rounds line ends and corners, as in icons drawn with lines) and corner radius. Polygons and stars have the number of sides or points; a line goes from point A to point B, and the round handle in its middle curves it (**Curve**, in mm; back on the straight line it is straight again); the "path or image outline" shape takes the outline of a PNG with transparency or of an SVG.
 
-  **Edit points** (or a double-click on the shape) shows the single points of the outline on the canvas: drag a square to move a point, a circle to change a curve; a double-click on the outline adds a point, a click on a point and Delete removes it, Esc finishes. A rectangle, ellipse, polygon or star becomes a path the first time you move a point. With a point chosen, **Corner of this point** rounds it (only a point between two straight sides); **Corner radius** rounds every corner of a path, curved parts included.
+  **Edit points** (or a double-click on the shape) shows the single points of the outline on the canvas: drag a square to move a point, a circle to change a curve; a double-click on the outline adds a point, a click on a point and Delete removes it, Esc finishes. A rectangle, ellipse, polygon or star becomes a path the first time you move a point. With a point chosen, **Point position** shows its **X** and **Y** in mm, measured like the layer's X and Y: type a number to put the point exactly there. Also with a point chosen, **Corner of this point** rounds it (only a point between two straight sides); **Corner radius** rounds every corner of a path, curved parts included.
 
 - **Grid**: equal cells inside the layer's frame, for boards, tracks and maps ([4.8](#48-the-grid)).
 - **Group**: holds other layers, which move, rotate and hide together. **Arrange children** puts them in a row, a column or a grid with a fixed gap, with no aligning by hand: three icons in a row keep the same distance even when one is hidden. **Repeat** draws the group a fixed number of times or as many as a field says: with `{strength}`, one sword for each point of strength. With the mask, the bottom layer of the group is the shape for the others: a portrait inside a circle is a group with an ellipse at the bottom and the image above it. When the bottom layer is an image with transparent parts (PNG or SVG) or a text, the shape is what you see of the layer, not its box: with a dog silhouette in PNG the rest of the group shows only inside the dog, and with a text inside the letters.
@@ -425,6 +425,8 @@ In the **Appearance** section, **opacity** makes the layer transparent; the **bl
 ### 4.5 Aligning and distributing
 
 The alignment buttons are the first row of **Position and size**. With two or more layers selected they align them to each other, to the component or to the safe area, and distribute them with equal spacing. **Arrange in a grid** places them in rows and columns.
+
+In **Position and size**, under **Rotation**, **Flip horizontally** and **Flip vertically** mirror any layer around the centre of its box: a shape, a text (which then reads backwards), a grid, a group with everything inside it. The box stays where it is; shadow and fade are not mirrored. On an image the picture is mirrored inside its frame. Like other properties, they can change per component with a `layer.flipH` or `layer.flipV` column (yes/no).
 
 ![Aligning two selected layers](img/allinea.png)
 
