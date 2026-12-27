@@ -84,11 +84,12 @@ import {
 } from './project/launcher'
 import {
   addRecent,
-  hasThumbnail,
   listRecent,
   recentName,
   removeRecent,
-  saveThumbnail
+  updateThumbnail,
+  thumbnailsDone,
+  thumbnailsPending
 } from './project/recent'
 import { projectRescue, restoreProjectBackup, restoreProjectFileCopy } from './project/rescue'
 import { prepareExample } from './project/example'
@@ -399,8 +400,11 @@ async function backupState(): Promise<BackupState> {
 
 function registerIpc(): void {
   ipcMain.handle('project:choose-folder', async () => {
+    // si parte dalla cartella dei progetti nuovi (Documenti/Stella), se c'è
+    const projects = join(app.getPath('documents'), 'Stella')
     const result = await dialog.showOpenDialog({
       title: 'Apri progetto',
+      defaultPath: (await exists(projects)) ? projects : undefined,
       properties: ['openDirectory']
     })
     return result.canceled ? null : result.filePaths[0]
@@ -504,13 +508,13 @@ function registerIpc(): void {
     prepareExample(lang, kind === 'full' ? 'full' : 'simple')
   )
 
-  // la miniatura è sempre quella del progetto aperto: le immagini arrivano da lì
+  // la miniatura è sempre quella del progetto aperto: le immagini arrivano da lì. Se nel frattempo
+  // se n'è aperto un altro, la carta di prima finirebbe nella miniatura sbagliata
   ipcMain.handle(
     'project:thumbnail',
-    async (_, template: Template, context: ExportContext, onlyIfMissing: boolean) => {
-      const folder = getProjectFolder()
-      if (!folder || (onlyIfMissing && (await hasThumbnail(folder)))) return
-      await saveThumbnail(folder, template, context)
+    async (_, folder: string, template: Template, context: ExportContext, onlyIfStale: boolean) => {
+      if (!folder || folder !== getProjectFolder()) return
+      await updateThumbnail(folder, template, context, onlyIfStale)
     }
   )
 
@@ -911,6 +915,17 @@ function registerIpc(): void {
       tableHost?.change(id, change)
   )
   app.on('before-quit', () => void stopTableHost())
+  // la miniatura dei progetti recenti che si sta ancora disegnando: si aspetta prima che le
+  // finestre si chiudano (anche quella nascosta che la disegna), al massimo 15 secondi
+  let thumbnailsWaited = false
+  app.on('before-quit', (e) => {
+    if (thumbnailsWaited || !thumbnailsPending()) return
+    e.preventDefault()
+    thumbnailsWaited = true
+    void Promise.race([thumbnailsDone(), new Promise((r) => setTimeout(r, 15_000))]).finally(() =>
+      app.quit()
+    )
+  })
   registerSyncIpc(getProjectFolder)
   // StellaSync all'uscita: si aspetta al massimo 20 secondi
   let quitSynced = false

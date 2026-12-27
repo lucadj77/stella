@@ -44,8 +44,8 @@ const api: Api = {
   recentProjects: () => ipcRenderer.invoke('recent:list'),
   removeRecentProject: (folder) => ipcRenderer.invoke('recent:remove', folder),
   prepareExampleProject: (lang, kind) => ipcRenderer.invoke('example:prepare', lang, kind),
-  saveThumbnail: (template, context, onlyIfMissing) =>
-    ipcRenderer.invoke('project:thumbnail', template, context, onlyIfMissing),
+  saveThumbnail: (folder, template, context, onlyIfStale) =>
+    ipcRenderer.invoke('project:thumbnail', folder, template, context, onlyIfStale),
   defaultProjectsFolder: () => ipcRenderer.invoke('project:default-parent'),
   createProject: (name, parent, data, existing) =>
     ipcRenderer.invoke('project:create', name, parent, data, existing),
