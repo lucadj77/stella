@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.21.1-beta.1
+
+### English
+
+#### Improved
+
+- **Booklet PDF on the sheet you choose.** **Booklet PDF** now first asks for the sheet you print on (A5, A4, A3, Letter, Legal, Tabloid; Stella remembers the last one). Two pages per side when the sheet holds one pair (A5 on A4), four when it holds two pairs one above the other (A6 on A4, A5 on A3), with the top ones upside down: fold the top half back, fold in half and cut the top fold, or cut each sheet in half first. Smaller pages sit in the middle with crop marks; if the pages do not fit, the export stops and names the smallest sheet that works. After the export the window lists the steps: which edge to flip on, how to fold, what to trim. `export-doc --booklet --sheet A4` does the same.
+- **Blank pages in the middle of the booklet.** The blank pages needed to fill the sheets now go in the middle instead of at the end: the last page stays the back cover, folded sheets that are all blank slide out, and a single blank leaf can be cut off near the fold. 10 pages give a booklet of 5 leaves and 10 pages.
+
+### Italiano
+
+#### Migliorato
+
+- **PDF a libretto sul foglio che scegli.** **PDF a libretto** ora chiede prima il foglio su cui stampi (A5, A4, A3, Letter, Legal, Tabloid; Stella ricorda l'ultimo). Due pagine per facciata se il foglio tiene una coppia (A5 su A4), quattro se ne tiene due una sopra l'altra (A6 su A4, A5 su A3), con quelle in alto capovolte: pieghi indietro la metà di sopra, pieghi a metà e tagli la piega in testa, oppure tagli prima ogni foglio a metà. Le pagine più piccole stanno al centro con i segni di taglio; se le pagine non ci stanno, l'esportazione si ferma e dice il foglio più piccolo che va bene. Dopo l'esportazione la finestra elenca i passi: su quale lato girare il foglio, come piegare, cosa rifilare. `export-doc --booklet --sheet A4` fa lo stesso.
+- **Pagine bianche al centro del libretto.** Le pagine bianche che servono per riempire i fogli ora vanno al centro invece che in fondo: l'ultima pagina resta la quarta di copertina, i fogli piegati tutti bianchi si sfilano e una carta bianca singola si ritaglia vicino alla piega. Con 10 pagine il libretto ha 5 carte e 10 facciate.
+
 ## 1.21.0
 
 ### English
