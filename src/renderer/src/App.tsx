@@ -387,7 +387,7 @@ interface UndoStack {
 }
 
 /** Ridisegna la miniatura per la schermata di ingresso; un errore non disturba il lavoro */
-async function updateThumbnail(project: LoadedProject, onlyIfMissing: boolean): Promise<void> {
+async function updateThumbnail(project: LoadedProject, onlyIfStale: boolean): Promise<void> {
   const cover = project.file.cover
   const image = cover && 'image' in cover ? resolveAsset(cover.image, project.assets) : null
   const size = image?.ok ? await imageSize(assetUrl(image.path)) : null
@@ -399,7 +399,7 @@ async function updateThumbnail(project: LoadedProject, onlyIfMissing: boolean): 
     styles: project.file.styles ?? {},
     variables: project.file.variables ?? {}
   }
-  window.api.saveThumbnail(tpl, context, onlyIfMissing).catch((e) => console.error(e))
+  window.api.saveThumbnail(project.folder, tpl, context, onlyIfStale).catch((e) => console.error(e))
 }
 
 function App(): React.JSX.Element {

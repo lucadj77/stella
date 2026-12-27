@@ -94,7 +94,8 @@ import {
 import {
   addRecent,
   listDeviceProjects,
-  hasThumbnail,
+  thumbnailKey,
+  thumbnailUpToDate,
   recentName,
   removeRecent,
   saveThumbnail
@@ -196,10 +197,11 @@ export const webApi: Api = {
   removeRecentProject: (f) => removeRecent(f),
   // l'esempio incluso nella build, copiato nello spazio del sito
   prepareExampleProject: (lang, kind) => prepareWebExample(lang, kind),
-  saveThumbnail: async (template, context, onlyIfMissing) => {
-    const f = folder
-    if (!f || (onlyIfMissing && (await hasThumbnail(f)))) return
-    await saveThumbnail(f, template, context)
+  saveThumbnail: async (f, template, context, onlyIfStale) => {
+    if (!f || f !== folder) return
+    const key = await thumbnailKey(template, context)
+    if (onlyIfStale && (await thumbnailUpToDate(f, key))) return
+    await saveThumbnail(f, template, context, key)
   },
   // nell'app per tablet e telefono: la cartella dell'app («Sul mio iPad › Stella»); nei browser
   // che non aprono cartelle (Safari, Firefox) lo spazio privato del sito

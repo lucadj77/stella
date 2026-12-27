@@ -358,10 +358,16 @@ export interface Api {
    */
   prepareExampleProject(lang: string, kind?: 'simple' | 'full'): Promise<string>
   /**
-   * Salva la miniatura del progetto aperto disegnando il template dato (già legato ai valori
-   * della carta); con onlyIfMissing non ridisegna una miniatura che esiste già
+   * Salva la miniatura del progetto aperto (folder) disegnando il template dato (già legato ai
+   * valori della carta); con onlyIfStale non ridisegna una miniatura fatta con lo stesso template
+   * e lo stesso contesto. Non fa nulla se nel frattempo si è aperto un altro progetto.
    */
-  saveThumbnail(template: Template, context: ExportContext, onlyIfMissing: boolean): Promise<void>
+  saveThumbnail(
+    folder: string,
+    template: Template,
+    context: ExportContext,
+    onlyIfStale: boolean
+  ): Promise<void>
   /** Cartella proposta per i progetti nuovi */
   defaultProjectsFolder(): Promise<string>
   /** Crea un progetto vuoto in <parent>/<nome> e ne restituisce la cartella */
