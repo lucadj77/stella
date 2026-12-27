@@ -16,6 +16,8 @@ interface Entry {
   name: string
   openedAt: number
   thumbnail?: string
+  /** Impronta di ciò che la miniatura disegna: se cambia, all'apertura si rifà */
+  thumbnailKey?: string
 }
 
 export async function listRecent(): Promise<RecentProject[]> {
@@ -92,14 +94,23 @@ export async function removeRecent(folder: string): Promise<void> {
   await del(RECENT, folder)
 }
 
-export async function hasThumbnail(folder: string): Promise<boolean> {
-  return !!(await get<Entry>(RECENT, folder))?.thumbnail
+export async function thumbnailKey(template: Template, context: ExportContext): Promise<string> {
+  const data = new TextEncoder().encode(JSON.stringify([THUMB_SIZE, template, context]))
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-1', data))
+  return [...hash].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** La miniatura c'è ed è stata disegnata da questo template con questo contesto */
+export async function thumbnailUpToDate(folder: string, key: string): Promise<boolean> {
+  const entry = await get<Entry>(RECENT, folder)
+  return !!entry?.thumbnail && entry.thumbnailKey === key
 }
 
 export async function saveThumbnail(
   folder: string,
   template: Template,
-  context: ExportContext
+  context: ExportContext,
+  key?: string
 ): Promise<void> {
   const scale = THUMB_SIZE / Math.max(template.width, template.height)
   const w = Math.max(1, Math.round(template.width * scale))
@@ -127,7 +138,8 @@ export async function saveThumbnail(
     if (entry)
       await put(RECENT, folder, {
         ...entry,
-        thumbnail: 'data:image/png;base64,' + png.toString('base64')
+        thumbnail: 'data:image/png;base64,' + png.toString('base64'),
+        thumbnailKey: key
       })
   } finally {
     win.close()

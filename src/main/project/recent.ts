@@ -25,8 +25,11 @@ interface Entry {
 
 const dataDir = (): string => app.getPath('userData')
 const listFile = (): string => join(dataDir(), 'recent-projects.json')
-const thumbFile = (folder: string): string =>
-  join(dataDir(), 'thumbnails', createHash('sha1').update(folder).digest('hex') + '.png')
+const thumbBase = (folder: string): string =>
+  join(dataDir(), 'thumbnails', createHash('sha1').update(folder).digest('hex'))
+const thumbFile = (folder: string): string => thumbBase(folder) + '.png'
+/** Impronta di ciò che è disegnato nella miniatura: se cambia, la miniatura è da rifare */
+const keyFile = (folder: string): string => thumbBase(folder) + '.key'
 
 async function readEntries(): Promise<Entry[]> {
   try {
@@ -71,20 +74,75 @@ export async function addRecent(folder: string, name: string): Promise<void> {
   list.unshift({ folder, name, openedAt: Date.now() })
   const removed = list.splice(MAX_RECENT)
   await writeEntries(list)
-  await Promise.all(removed.map((e) => rm(thumbFile(e.folder), { force: true })))
+  await Promise.all(removed.map((e) => removeThumbnail(e.folder)))
+}
+
+async function removeThumbnail(folder: string): Promise<void> {
+  await rm(thumbFile(folder), { force: true })
+  await rm(keyFile(folder), { force: true })
 }
 
 export async function removeRecent(folder: string): Promise<void> {
   await writeEntries((await readEntries()).filter((e) => e.folder !== folder))
-  await rm(thumbFile(folder), { force: true })
+  await removeThumbnail(folder)
 }
 
-export async function hasThumbnail(folder: string): Promise<boolean> {
-  return exists(thumbFile(folder))
+function thumbnailKey(template: Template, context: ExportContext): string {
+  return createHash('sha1')
+    .update(JSON.stringify([THUMB_SIZE, template, context]))
+    .digest('hex')
+}
+
+/** La miniatura c'è ed è stata disegnata da questo template con questo contesto */
+async function thumbnailUpToDate(folder: string, key: string): Promise<boolean> {
+  if (!(await exists(thumbFile(folder)))) return false
+  try {
+    return (await readFile(keyFile(folder), 'utf8')).trim() === key
+  } catch {
+    return false
+  }
+}
+
+/** Disegni in corso, uno dopo l'altro: l'ultimo salvataggio è quello che resta */
+let queue: Promise<void> = Promise.resolve()
+let pending = 0
+
+/** Finisce quando non resta nessuna miniatura da disegnare: all'uscita si aspetta */
+export function thumbnailsDone(): Promise<void> {
+  return queue
+}
+
+export function thumbnailsPending(): boolean {
+  return pending > 0
+}
+
+/**
+ * Ridisegna la miniatura del progetto. Con onlyIfStale (all'apertura) solo se manca o se è stata
+ * disegnata da un'altra copertina: un'uscita a metà disegno, o un errore, lasciavano la vecchia
+ * per sempre, perché all'apertura si guardava solo se il file c'era.
+ */
+export function updateThumbnail(
+  folder: string,
+  template: Template,
+  context: ExportContext,
+  onlyIfStale: boolean
+): Promise<void> {
+  pending++
+  const job = queue.then(async () => {
+    const key = thumbnailKey(template, context)
+    if (onlyIfStale && (await thumbnailUpToDate(folder, key))) return
+    // la vecchia impronta va via prima di disegnare: se il disegno non finisce, si rifà
+    await rm(keyFile(folder), { force: true })
+    await saveThumbnail(folder, template, context)
+    await writeFile(keyFile(folder), key + '\n')
+  })
+  const done = job.finally(() => pending--)
+  queue = done.catch(() => undefined)
+  return done
 }
 
 /** Disegna la carta con la finestra nascosta dell'esportazione e la salva come miniatura */
-export async function saveThumbnail(
+async function saveThumbnail(
   folder: string,
   template: Template,
   context: ExportContext

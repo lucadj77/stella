@@ -4,6 +4,28 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **Open project starts from Documents/Stella.** The window of **Open project…** now starts in the Documents/Stella folder, where new projects go, when it exists.
+
+#### Fixed
+
+- **Old picture in the recent projects.** After changing the cover in **Project info…** and saving, the start page could keep showing the old picture, even after reopening Stella: this happened when Stella was closed before it finished drawing the new one. Now Stella waits for the drawing before quitting, and when a project opens it redraws its picture if it does not match the current cover.
+
+### Italiano
+
+#### Migliorato
+
+- **Apri progetto parte da Documenti/Stella.** La finestra di **Apri progetto…** ora parte dalla cartella Documenti/Stella, dove vanno i progetti nuovi, se esiste.
+
+#### Corretto
+
+- **Vecchia immagine nei progetti recenti.** Dopo aver cambiato la copertina in **Informazioni progetto…** e salvato, la pagina iniziale poteva continuare a mostrare la vecchia immagine, anche riaprendo Stella: succedeva se Stella si chiudeva prima di aver finito di disegnare la nuova. Ora Stella aspetta il disegno prima di uscire e, quando apre un progetto, ridisegna l'immagine se non corrisponde alla copertina attuale.
+
 ## 1.21.1-beta.1
 
 ### English
