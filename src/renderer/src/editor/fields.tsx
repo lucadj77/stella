@@ -743,13 +743,16 @@ export function SliceFields({
   value,
   onChange,
   hint,
-  defaultBorder
+  defaultBorder,
+  onGuides
 }: {
   value: Slice | null
   onChange(v: Slice | null): void
   hint?: string
   /** Spessore proposto quando si accende, in mm */
   defaultBorder: number
+  /** Apre la finestra con le linee da trascinare sull'immagine; manca se l'immagine non c'è */
+  onGuides?: () => void
 }): React.JSX.Element {
   const { t } = useI18n()
   const [srcText, borderText] = sliceText(value).split(' / ')
@@ -785,6 +788,11 @@ export function SliceFields({
               const s = part(0, v)
               if (s) onChange(s)
             }}
+            action={
+              <button disabled={!onGuides} onClick={onGuides}>
+                {t('prop.sliceGuides')}
+              </button>
+            }
           />
           <TextField
             label={t('prop.sliceBorder')}

@@ -494,7 +494,9 @@ tbody tr.selected td {
   content-visibility: auto;
 }
 
-.card-cell svg {
+/* solo l'svg della carta: gli svg annidati dentro (le parti della cornice a 9 sezioni, i ritagli)
+   non devono prendere ombre o misure, che li disegnerebbero storti */
+.card-cell svg:not(svg svg) {
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
 }
 
@@ -557,7 +559,7 @@ tbody tr.selected td {
   justify-content: center;
 }
 
-.preview-card svg {
+.preview-card svg:not(svg svg) {
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
 }
 
@@ -754,6 +756,15 @@ textarea.invalid {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.5;
+  pointer-events: none;
+}
+
+/* dove è disegnata una cornice che segue il testo, se non è il riquadro salvato */
+.fit-outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
   pointer-events: none;
 }
 
@@ -1575,7 +1586,7 @@ html.keyboard-open body {
   margin: 0;
 }
 
-.die-explain svg {
+.die-explain svg:not(svg svg) {
   width: 64px;
   height: auto;
 }
@@ -5348,6 +5359,63 @@ select.from-template {
   overflow: hidden;
 }
 
+.slice-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* l'immagine della cornice a 9 sezioni con le quattro linee da trascinare */
+.slice-view {
+  position: relative;
+  align-self: center;
+  touch-action: none;
+  user-select: none;
+  background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+}
+
+.slice-view > svg {
+  display: block;
+}
+
+/* la linea si vede sottile, ma si prende in una fascia larga 12 px */
+.slice-guide {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.slice-guide.horizontal {
+  height: 12px;
+  margin-top: -6px;
+  cursor: ns-resize;
+  background: linear-gradient(transparent 5px, #e5484d 5px, #e5484d 7px, transparent 7px);
+}
+
+.slice-guide.vertical {
+  width: 12px;
+  margin-left: -6px;
+  cursor: ew-resize;
+  background: linear-gradient(90deg, transparent 5px, #e5484d 5px, #e5484d 7px, transparent 7px);
+}
+
+.slice-guide:hover,
+.slice-guide.active {
+  filter: drop-shadow(0 0 2px #fff);
+}
+
+.slice-samples {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.slice-sample {
+  display: block;
+  background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+}
+
 /* la vista dell'immagine: scorre quando l'immagine è ingrandita */
 .crop-view {
   align-self: center;
@@ -7674,7 +7742,7 @@ body[data-vision] .preview-card-inner > svg {
   max-width: 100%;
 }
 
-.doc-figure svg,
+.doc-figure svg:not(svg svg),
 .doc-figure img {
   max-width: 100%;
   height: auto;
@@ -8474,7 +8542,7 @@ button.more-button {
 .anatomy-card {
   position: relative;
 }
-.anatomy-card svg {
+.anatomy-card svg:not(svg svg) {
   max-width: 100%;
   max-height: 50vh;
   width: auto;
@@ -8499,7 +8567,7 @@ button.more-button {
     min-height: 0;
     overflow-y: visible;
   }
-  .anatomy-card svg {
+  .anatomy-card svg:not(svg svg) {
     max-height: 42vh;
   }
 }
@@ -10235,7 +10303,7 @@ button.wide {
   gap: 8px;
   min-height: 0;
 }
-.anatomy-big .anatomy-card svg {
+.anatomy-big .anatomy-card svg:not(svg svg) {
   max-height: 78vh;
 }
 
@@ -11311,7 +11379,7 @@ button.wide {
   text-align: left;
 }
 
-.variant-current svg {
+.variant-current svg:not(svg svg) {
   flex-shrink: 0;
   border-radius: 2px;
 }
@@ -11920,7 +11988,7 @@ button.wide {
   outline-offset: -2px;
 }
 
-.table-stage svg {
+.table-stage svg:not(svg svg) {
   display: block;
   width: 100%;
   height: 100%;
@@ -12350,7 +12418,7 @@ button.wide {
   filter: drop-shadow(0 6px 12px rgb(0 0 0 / 30%));
 }
 
-.table-ghost svg {
+.table-ghost svg:not(svg svg) {
   height: 100%;
 }
 
@@ -12466,7 +12534,7 @@ button.wide {
   gap: 6px;
 }
 
-.table-peek svg {
+.table-peek svg:not(svg svg) {
   max-width: 100%;
 }
 
@@ -13744,7 +13812,7 @@ textarea.table-writer.bubble {
 .table-mobile-only {
   display: none;
 }
-.table-stage svg {
+.table-stage svg:not(svg svg) {
   touch-action: none;
 }
 @media (max-width: 760px) {
@@ -15042,7 +15110,7 @@ html.table-open .app .workspace {
   border-color: #2f6fde;
   background: rgba(47, 111, 222, 0.12);
 }
-.table-search-item svg {
+.table-search-item svg:not(svg svg) {
   display: block;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
 }

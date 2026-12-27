@@ -1266,6 +1266,32 @@ export const de: Record<MessageKey, string> = {
   'prop.sliceBorder': 'Randbreite (mm)',
   'prop.sliceBorderHint':
     'Wie dick die Ränder in der Ebene sind: ein Wert für alle oder oben rechts unten links',
+  'editor.fitTextSection': 'An Text anpassen',
+  'prop.fitText': 'An Text anpassen',
+  'prop.fitTextHint':
+    'Der Rahmen wird länger oder kürzer, damit der gewählte Text mit dem angegebenen Abstand hineinpasst; der Text nimmt den Rahmen abzüglich des Abstands ein. Bei einem 9-Slice-Rahmen bleiben die Ecken ganz',
+  'prop.fitTextNone': 'Dafür braucht es eine Textebene in derselben Gruppe wie diese Ebene',
+  'prop.fitTextLayer': 'Text',
+  'prop.fitTextGrow': 'Wächst',
+  'prop.fitTextGrowHint':
+    'Nach oben hält die Unterkante des Rahmens fest, nach unten die Oberkante, in beide Richtungen die Mitte',
+  'fitTextGrow.up': 'Nach oben',
+  'fitTextGrow.down': 'Nach unten',
+  'fitTextGrow.both': 'In beide Richtungen',
+  'prop.fitTextPad': 'Abstand um den Text',
+  'prop.fitTextPadHint': 'Zwischen Rahmenrand und Text, in mm',
+  'prop.fitTextMin': 'Mindesthöhe',
+  'prop.fitTextMinHint':
+    'Niedriger wird der Rahmen nie. Standard ist die obere und untere Randbreite des 9-Slice-Rahmens, damit die Ecken nicht gestaucht werden',
+  'prop.fitTextMax': 'Höchsthöhe',
+  'prop.fitTextMaxHint':
+    '0 = keine Grenze. Darüber passt sich der Text an wie in seinem eigenen Rahmen: mit „Zum Einpassen verkleinern“ wird die Schrift kleiner',
+  'prop.sliceGuides': 'Hilfslinien…',
+  'sliceGuides.title': 'Ränder des 9-Slice-Rahmens',
+  'sliceGuides.hint':
+    'Ziehe die roten Linien, bis jede Ecke in ihrem eigenen Feld liegt: die Ecken bleiben, wie sie sind, die Seiten dehnen sich in eine Richtung und die Mitte in beide',
+  'sliceGuides.apply': 'Anwenden',
+  'sliceGuides.preview': 'Test: höher und breiter',
   'prop.shadow': 'Schatten',
   'prop.shadowBlur': 'Unschärfe',
   'prop.shadowDx': 'Versatz X',

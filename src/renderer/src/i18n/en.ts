@@ -1227,6 +1227,32 @@ export const en = {
   'prop.sliceBorder': 'Edge width (mm)',
   'prop.sliceBorderHint':
     'How thick the edges are in the layer: one value for all, or top right bottom left',
+  'editor.fitTextSection': 'Fit to text',
+  'prop.fitText': 'Fit to text',
+  'prop.fitTextHint':
+    'The box grows or shrinks so the chosen text fits inside it, with the given space around; the text takes the box minus the space. With a 9-slice frame the corners stay whole',
+  'prop.fitTextNone': 'Needs a text layer in the same group as this layer',
+  'prop.fitTextLayer': 'Text',
+  'prop.fitTextGrow': 'Grows',
+  'prop.fitTextGrowHint':
+    'Upward keeps the bottom edge of the box still, downward the top edge, both ways the centre',
+  'fitTextGrow.up': 'Upward',
+  'fitTextGrow.down': 'Downward',
+  'fitTextGrow.both': 'Both ways',
+  'prop.fitTextPad': 'Space around the text',
+  'prop.fitTextPadHint': 'Between the edge of the box and the text, in mm',
+  'prop.fitTextMin': 'Minimum height',
+  'prop.fitTextMinHint':
+    'The box never gets shorter than this. By default it is the top and bottom width of the 9-slice frame, so the corners never get squashed',
+  'prop.fitTextMax': 'Maximum height',
+  'prop.fitTextMaxHint':
+    '0 = no limit. Past this height the text fits as it does in its own box: with “Shrink to fit” the type gets smaller',
+  'prop.sliceGuides': 'Guides…',
+  'sliceGuides.title': '9-slice frame edges',
+  'sliceGuides.hint':
+    'Drag the red lines until each corner sits in its own cell: the corners stay as they are, the sides stretch in one direction and the middle in both',
+  'sliceGuides.apply': 'Apply',
+  'sliceGuides.preview': 'Test: taller and wider',
   'prop.shadow': 'Shadow',
   'prop.shadowBlur': 'Blur',
   'prop.shadowDx': 'Offset X',

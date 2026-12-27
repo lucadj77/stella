@@ -1242,6 +1242,32 @@ export const it: Record<MessageKey, string> = {
   'prop.sliceBorder': 'Spessore (mm)',
   'prop.sliceBorderHint':
     'Quanto sono spessi i bordi nel livello: un valore per tutti, oppure alto destra basso sinistra',
+  'editor.fitTextSection': 'Adatta al testo',
+  'prop.fitText': 'Adatta al testo',
+  'prop.fitTextHint':
+    'Il riquadro si allunga o si accorcia perché il testo scelto ci stia dentro, con lo spazio indicato intorno; il testo prende il riquadro meno lo spazio. Con una cornice a 9 sezioni gli angoli restano interi',
+  'prop.fitTextNone': 'Serve un livello di testo nello stesso gruppo di questo livello',
+  'prop.fitTextLayer': 'Testo',
+  'prop.fitTextGrow': 'Cresce',
+  'prop.fitTextGrowHint':
+    "Verso l'alto il lato basso del riquadro resta fermo, verso il basso quello alto, da entrambi i lati il centro",
+  'fitTextGrow.up': "Verso l'alto",
+  'fitTextGrow.down': 'Verso il basso',
+  'fitTextGrow.both': 'Da entrambi i lati',
+  'prop.fitTextPad': 'Spazio intorno al testo',
+  'prop.fitTextPadHint': 'Fra il bordo del riquadro e il testo, in mm',
+  'prop.fitTextMin': 'Altezza minima',
+  'prop.fitTextMinHint':
+    'Il riquadro non diventa più basso di così. Di base è lo spessore alto e basso della cornice a 9 sezioni, così gli angoli non si schiacciano',
+  'prop.fitTextMax': 'Altezza massima',
+  'prop.fitTextMaxHint':
+    '0 = nessun limite. Oltre questa altezza il testo si adatta come nel suo riquadro: con «Riduci per stare nel riquadro» il corpo si riduce',
+  'prop.sliceGuides': 'Guide…',
+  'sliceGuides.title': 'Bordi della cornice a 9 sezioni',
+  'sliceGuides.hint':
+    'Trascina le linee rosse fino a chiudere ogni angolo dentro la sua casella: gli angoli restano come sono, i lati si allungano in una direzione e il centro in tutte e due',
+  'sliceGuides.apply': 'Applica',
+  'sliceGuides.preview': 'Prova: più alta e più larga',
   'prop.shadow': 'Ombra',
   'prop.shadowBlur': 'Sfocatura',
   'prop.shadowDx': 'Scostamento X',

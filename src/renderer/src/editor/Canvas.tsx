@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCoarsePointer } from '../shell/useWidthClass'
 import {
   findLayer,
@@ -54,6 +54,7 @@ import {
 import { gridGeometry } from '../../../shared/model/grid'
 import { ruleAnchor } from '../../../shared/model/cells'
 import CardSvg, { CardOutline } from '../render/CardSvg'
+import { FittedBoxContext } from '../render/assets'
 import { AssetsContext, ShowEmptyContext, StylesContext, VariablesContext } from '../render/assets'
 import { GridIcon } from '../components/icons'
 import { useOpenArea } from '../shell/openAreas'
@@ -149,6 +150,21 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
   const gesture = useRef<Gesture | null>(null)
   const marqueeStart = useRef<{ p0: Point; base: string[] } | null>(null)
   const [marquee, setMarquee] = useState<Bounds | null>(null)
+  // i riquadri disegnati delle cornici che seguono un testo, diversi da quelli salvati
+  const [fitted, setFitted] = useState<Record<string, Bounds>>({})
+  const onFittedBox = useCallback((id: string, box: Bounds | null): void => {
+    setFitted((f) => {
+      const o = f[id]
+      if (!box) {
+        if (!o) return f
+        const next = { ...f }
+        delete next[id]
+        return next
+      }
+      if (o && o.x === box.x && o.y === box.y && o.w === box.w && o.h === box.h) return f
+      return { ...f, [id]: box }
+    })
+  }, [])
   const [fitScale, setFitScale] = useState(4)
   const [zoom, setZoom] = useState<number | null>(null)
   // guide, griglia e aggancio stanno chiusi in un tasto in basso: si aprono per lavorarci
@@ -854,13 +870,15 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
           style={{ width: stage.w * scale, height: stage.h * scale }}
         >
           <ShowEmptyContext.Provider value={true}>
-            <CardSvg
-              template={display}
-              side={side}
-              scale={scale}
-              mode={guides.bleed ? 'bleed' : 'trim'}
-              pasteboard={stage}
-            />
+            <FittedBoxContext.Provider value={onFittedBox}>
+              <CardSvg
+                template={display}
+                side={side}
+                scale={scale}
+                mode={guides.bleed ? 'bleed' : 'trim'}
+                pasteboard={stage}
+              />
+            </FittedBoxContext.Provider>
           </ShowEmptyContext.Provider>
           <svg
             ref={overlayRef}
@@ -989,6 +1007,8 @@ export default function Canvas({ state, display, dispatch }: Props): React.JSX.E
             {selected.map((l) => (
               <Framed key={l.id} chain={frameOf(l.id)} layer={l}>
                 <Outline b={l} className={l.locked ? 'sel-outline locked' : 'sel-outline'} />
+                {/* una cornice che segue il testo è disegnata altrove: il tratteggio dice dove */}
+                {fitted[l.id] && <Outline b={fitted[l.id]} className="fit-outline" />}
                 {selected.length === 1 && !l.locked && l.type === 'shape' && l.shape === 'line' && (
                   <>
                     <circle

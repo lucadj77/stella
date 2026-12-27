@@ -1,5 +1,6 @@
 import { D4_TURNS, d4Wedge, dieOf, insetPolygon, pathPolygon } from '../../../shared/model/dice'
 import { sliceCells } from '../../../shared/model/slice'
+import { applyFitText } from '../../../shared/model/fitText'
 import { featureStyle } from '../../../shared/model/fontFeatures'
 import {
   Fragment,
@@ -31,6 +32,7 @@ import { useI18n } from '../i18n/context'
 import { isQrImage } from '../../../shared/model/qr'
 import {
   AssetsContext,
+  FittedBoxContext,
   VariablesContext,
   InlineImageReadyContext,
   OverflowCheckContext,
@@ -359,7 +361,51 @@ export function CardOutline({
 }
 
 /** Il primo livello dell'elenco è quello in cima, come nel pannello livelli */
-export function LayerList({ layers, uid }: { layers: Layer[]; uid: string }): React.JSX.Element {
+/**
+ * Altezza del contenuto dei testi seguiti da una cornice (model/fitText.ts), in mm, per testo e
+ * larghezza: le carte mostrate di nuovo (al tavolo, nella griglia) partono già dalla misura giusta
+ */
+const contentMemory = new Map<string, number>()
+
+export function LayerList({
+  layers: saved,
+  uid
+}: {
+  layers: Layer[]
+  uid: string
+}): React.JSX.Element {
+  const [measured, setMeasured] = useState<Record<string, number>>({})
+  // le altezze dei testi: quelle misurate qui, se no quelle ricordate (alla larghezza che il
+  // testo ha nella cornice, che non dipende dall'altezza)
+  const heights = useMemo(() => {
+    const first = applyFitText(saved, {})
+    const out: Record<string, number> = {}
+    for (const l of first.layers) {
+      if (!first.measure.has(l.id) || l.type !== 'text') continue
+      const h = measured[l.id] ?? contentMemory.get(measureKey(l))
+      if (h !== undefined) out[l.id] = h
+    }
+    return out
+  }, [saved, measured])
+  const { layers, measure } = useMemo(() => applyFitText(saved, heights), [saved, heights])
+  const onBox = useContext(FittedBoxContext)
+  useEffect(() => {
+    if (!onBox) return
+    const was = new Map(saved.map((l) => [l.id, l]))
+    for (const l of layers) {
+      const o = was.get(l.id)
+      if (!o || l.type === 'value' || l.type === 'snap') continue
+      const moved = o !== l && (o.x !== l.x || o.y !== l.y || o.w !== l.w || o.h !== l.h)
+      onBox(l.id, moved ? { x: l.x, y: l.y, w: l.w, h: l.h } : null)
+    }
+  }, [onBox, saved, layers])
+  const report = useCallback((id: string, key: string, mm: number): void => {
+    if (contentMemory.size > 4000) contentMemory.clear()
+    contentMemory.set(key, mm)
+    setMeasured((m) =>
+      m[id] !== undefined && Math.abs(m[id] - mm) < 0.01 ? m : { ...m, [id]: mm }
+    )
+  }, [])
   return (
     <>
       {[...layers].reverse().map((l) => (
@@ -368,6 +414,7 @@ export function LayerList({ layers, uid }: { layers: Layer[]; uid: string }): Re
           layer={l}
           uid={uid}
           wrap={l.type === 'text' && l.blocks ? wrapObstacles(layers, l) : undefined}
+          onContent={measure.has(l.id) ? report : undefined}
         />
       ))}
     </>
@@ -377,12 +424,15 @@ export function LayerList({ layers, uid }: { layers: Layer[]; uid: string }): Re
 function LayerView({
   layer: l,
   uid,
-  wrap
+  wrap,
+  onContent
 }: {
   layer: Layer
   uid: string
   /** I livelli sopra che il testo con le funzioni avanzate evita */
   wrap?: WrapObstacle[]
+  /** Per un testo seguito da una cornice: riceve l'altezza del suo contenuto in mm */
+  onContent?: ContentReport
 }): React.JSX.Element | null {
   if (!l.visible || l.type === 'value' || l.type === 'snap') return null
   const id = `${uid}-${l.id}`
@@ -416,7 +466,7 @@ function LayerView({
                 <CurvedTextView layer={l} id={id} />
               )
             ) : (
-              <TextView layer={l} id={id} />
+              <TextView layer={l} id={id} onContent={onContent} />
             ))}
           {l.type === 'group' && <GroupView layer={l} id={id} uid={uid} />}
         </g>
@@ -1661,7 +1711,26 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
 /** Il corpo trovato per ogni testo che si adatta al riquadro, al tavolo */
 const fitMemory = new Map<string, { size: number; lo?: number; hi?: number; done?: boolean }>()
 
-function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX.Element {
+/** Riceve l'altezza del contenuto di un testo (id, chiave della misura, mm) */
+type ContentReport = (id: string, key: string, mm: number) => void
+
+/**
+ * Ciò da cui dipende l'altezza del contenuto di un testo, tranne l'altezza del riquadro: con lo
+ * stesso testo, la stessa larghezza e gli stessi caratteri il contenuto è alto uguale
+ */
+function measureKey(l: TextLayer): string {
+  return `${l.text}|${l.size}|${l.w}|${l.font}|${l.weight}|${l.italic}|${l.lineHeight}|${l.padding}|${l.paddingSides}|${l.indent}|${l.wrap}|${l.balance}|${l.letterSpacing}|${l.features}|${l.transform}|${l.align}|${l.paragraphSpacing}|${l.style}`
+}
+
+function TextView({
+  layer: l,
+  id,
+  onContent
+}: {
+  layer: TextLayer
+  id: string
+  onContent?: ContentReport
+}): React.JSX.Element {
   const showEmpty = useContext(ShowEmptyContext)
   const empty = showEmpty && !l.text.trim()
   const boxRef = useRef<HTMLDivElement>(null)
@@ -1706,7 +1775,8 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
   const fitKey = `${arrivals}|${fitBase}`
   // al tavolo le stesse carte si mostrano e si nascondono di continuo: il corpo trovato si ricorda
   const remember = !useContext(OverflowCheckContext)
-  const known = remember && l.fit !== 'none' ? fitMemory.get(fitBase) : undefined
+  // un testo seguito da una cornice si misura al suo corpo: non parte da un corpo già ridotto
+  const known = remember && l.fit !== 'none' && !onContent ? fitMemory.get(fitBase) : undefined
   const growMin = Math.max(0.5, Math.min(l.minSize, l.maxSize))
   const growMax = Math.max(l.minSize, l.maxSize)
   const current =
@@ -1776,6 +1846,29 @@ function TextView({ layer: l, id }: { layer: TextLayer; id: string }): React.JSX
     const mid = Math.min(hi - 0.25, Math.max(lo + 0.25, Math.round(lo + hi) / 2))
     setFitted({ key: fitKey, size: mid, lo, hi })
   }, [fitKey, size, l.fit, growMin, growMax, current])
+
+  // l'altezza del contenuto, per la cornice che segue il testo: al corpo del livello (non a quello
+  // ridotto, che cambierebbe di nuovo la cornice) e a font e immagini caricati
+  const reportKey = onContent ? measureKey(l) : ''
+  const measureContent = useCallback((): void => {
+    const el = boxRef.current
+    const inner = el?.firstElementChild as HTMLElement | null
+    if (!el || !inner || !onContent || size !== l.size || measurePending(el)) return
+    const cs = getComputedStyle(el)
+    const px = inner.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+    // un decimo di mm in più: arrotondamenti dell'impaginazione non fanno uscire l'ultima riga
+    onContent(l.id, reportKey, Math.ceil(px) / TEXT_SCALE + 0.1)
+  }, [onContent, size, l.size, l.id, reportKey])
+  useLayoutEffect(() => {
+    measureContent()
+  })
+  useLayoutEffect(() => {
+    const inner = boxRef.current?.firstElementChild
+    if (!inner || !onContent) return
+    const ro = new ResizeObserver(() => measureContent())
+    ro.observe(inner)
+    return () => ro.disconnect()
+  }, [onContent, measureContent])
 
   // testo che non sta nel riquadro, anche dopo averlo ridotto: lo segnala data-overflow, che
   // la griglia e il controllo dei testi leggono; si rimisura quando cambiano font e immagini

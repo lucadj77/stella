@@ -45,6 +45,7 @@ import {
   attachGridGroup,
   detachGridGroup,
   findLayer,
+  findParent,
   cellBox,
   fitGroup,
   fitToCell,
@@ -86,6 +87,7 @@ import type {
   LayoutAlign,
   BlendMode,
   Constraints,
+  FitText,
   GroupLayer,
   ImageLayer,
   Layer,
@@ -104,6 +106,7 @@ import {
   walkLayers
 } from '../../../shared/model/normalize'
 import { gridGeometry } from '../../../shared/model/grid'
+import { fitTextMin, padFromLayout } from '../../../shared/model/fitText'
 import { ruleAnchor } from '../../../shared/model/cells'
 import { baseLayer, baseTemplateValue, changedTemplateKeys } from '../../../shared/model/inherit'
 import {
@@ -147,6 +150,7 @@ import {
 import type { FormulaExpect } from '../components/FormulaDialog'
 import { contentGrid } from '../../../shared/model/formulaAssist'
 import CropDialog from '../components/CropDialog'
+import SliceDialog from '../components/SliceDialog'
 import { DisplayContext } from './displayContext'
 import { cropText } from '../../../shared/model/crop'
 import { traceImage } from '../render/traceImage'
@@ -856,6 +860,16 @@ function LayerProperties({
           )}
           {same && l.type === 'shape' && (
             <ShapeProperties l={l} set={set} col={col} computed={computed} part="rest" />
+          )}
+          {same && !multi && (l.type === 'image' || (l.type === 'shape' && l.shape !== 'line')) && (
+            <FitTextProperties
+              l={l}
+              siblings={((): Layer[] => {
+                const parent = findParent(tpl[side], l.id)
+                return parent?.type === 'group' ? parent.children : tpl[side]
+              })()}
+              set={set}
+            />
           )}
           {same && l.type === 'grid' && (
             <GridProperties
@@ -2106,6 +2120,7 @@ function ImageProperties({
   const [pickingCard, setPickingCard] = useState(false)
   const cards = useContext(AllCardsContext)
   const [cropping, setCropping] = useState(false)
+  const [slicing, setSlicing] = useState(false)
   const display = useContext(DisplayContext)
   // l'immagine da ritagliare: quella del livello, o quella della carta mostrata se il livello la
   // prende da una colonna, o la prima del foglio di un set
@@ -2235,6 +2250,18 @@ function ImageProperties({
           onClose={() => setCropping(false)}
         />
       )}
+      {slicing && cropSrc && l.slice && (
+        <SliceDialog
+          url={cropSrc}
+          crop={l.crop}
+          value={l.slice}
+          onApply={(src) => {
+            if (l.slice) set({ slice: { ...l.slice, src } })
+            setSlicing(false)
+          }}
+          onClose={() => setSlicing(false)}
+        />
+      )}
       <Section scope="image" title={t('editor.imageSection')}>
         <P id="fit">
           <SelectField
@@ -2277,6 +2304,7 @@ function ImageProperties({
             hint={`${t('prop.sliceHint')} ${col('slice')}`}
             defaultBorder={Math.round(Math.min(l.w, l.h) * 0.15 * 10) / 10}
             onChange={(slice) => set({ slice })}
+            onGuides={cropSrc ? () => setSlicing(true) : undefined}
           />
         </P>
         {l.fit !== 'stretch' && (
@@ -2719,6 +2747,128 @@ function ShapeProperties({
         )}
       </Section>
     </>
+  )
+}
+
+/**
+ * Il riquadro di un'immagine o di una forma che segue l'altezza di un testo dello stesso gruppo
+ * (model/fitText.ts): testo, da che parte cresce, spazio intorno, altezza minima e massima
+ */
+function FitTextProperties({
+  l,
+  siblings,
+  set
+}: {
+  l: ImageLayer | ShapeLayer
+  siblings: Layer[]
+  set: SetFn<Layer>
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const texts = siblings.filter(
+    (x): x is TextLayer => x.type === 'text' && !x.curve && !x.blocks && x.id !== l.id
+  )
+  const f = l.fitText ?? null
+  const change = (patch: Partial<FitText>): void => {
+    if (f) set({ fitText: { ...f, ...patch } } as Partial<Layer>)
+  }
+  /** Spazio intorno preso da dove sta ora il testo, se sta dentro il riquadro */
+  const padFor = (x: TextLayer): FitText['pad'] => {
+    const inside =
+      x.x >= l.x - 0.01 &&
+      x.y >= l.y - 0.01 &&
+      x.x + x.w <= l.x + l.w + 0.01 &&
+      x.y + x.h <= l.y + l.h + 0.01
+    return inside ? padFromLayout(l, x) : [2, 2, 2, 2]
+  }
+  const turnOn = (): void => {
+    // il testo che sta dentro il riquadro, se c'è, se no il primo
+    const inside = texts.find((x) => padFor(x).some((p) => p > 0)) ?? texts[0]
+    if (!inside) return
+    set({
+      fitText: {
+        textLayer: inside.name,
+        pad: padFor(inside),
+        grow: 'up',
+        min: null,
+        max: null
+      }
+    } as Partial<Layer>)
+  }
+  const sides = ['top', 'right', 'bottom', 'left'] as const
+  return (
+    <Section scope="fitText" title={t('editor.fitTextSection')}>
+      <P id="fitText">
+        <CheckField
+          label={t('prop.fitText')}
+          hint={t('prop.fitTextHint')}
+          value={!!f}
+          disabled={!f && !texts.length}
+          onChange={(on) => (on ? turnOn() : set({ fitText: null } as Partial<Layer>))}
+        />
+        {!f && !texts.length && <p className="field-note">{t('prop.fitTextNone')}</p>}
+        {f && (
+          <div className="field-group">
+            <SelectField
+              label={t('prop.fitTextLayer')}
+              value={f.textLayer}
+              options={[
+                ...texts.map((x): [string, string] => [x.name, x.name]),
+                // un nome che non c'è più resta visibile, per sceglierne un altro
+                ...(texts.some((x) => x.name === f.textLayer)
+                  ? []
+                  : [[f.textLayer, `${f.textLayer} ✕`] as [string, string]])
+              ]}
+              onChange={(name) => {
+                const x = texts.find((y) => y.name === name)
+                change({ textLayer: name, ...(x ? { pad: padFor(x) } : {}) })
+              }}
+            />
+            <SelectField<FitText['grow']>
+              label={t('prop.fitTextGrow')}
+              hint={t('prop.fitTextGrowHint')}
+              value={f.grow}
+              options={options(t, 'fitTextGrow', ['up', 'down', 'both'] as const)}
+              onChange={(grow) => change({ grow })}
+            />
+            <Row label={t('prop.fitTextPad')} hint={t('prop.fitTextPadHint')}>
+              <span />
+            </Row>
+            <div className="field-grid sides-grid">
+              {sides.map((side, i) => (
+                <NumberField
+                  key={side}
+                  label={t(`side.${side}` as MessageKey)}
+                  value={f.pad[i]}
+                  min={0}
+                  unit="mm"
+                  onChange={(v) => {
+                    const pad = [...f.pad] as FitText['pad']
+                    pad[i] = v
+                    change({ pad })
+                  }}
+                />
+              ))}
+            </div>
+            <NumberField
+              label={t('prop.fitTextMin')}
+              hint={t('prop.fitTextMinHint')}
+              value={f.min ?? fitTextMin(l)}
+              min={0}
+              unit="mm"
+              onChange={(min) => change({ min })}
+            />
+            <NumberField
+              label={t('prop.fitTextMax')}
+              hint={t('prop.fitTextMaxHint')}
+              value={f.max ?? 0}
+              min={0}
+              unit="mm"
+              onChange={(max) => change({ max: max > 0 ? max : null })}
+            />
+          </div>
+        )}
+      </P>
+    </Section>
   )
 }
 

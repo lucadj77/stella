@@ -27,8 +27,9 @@ export function layerRenames(before: Template, after: Template): [string, string
 function renameDeep<T>(o: T, from: string, to: string, key = ''): T {
   if (typeof o === 'string') {
     if (key === 'name' || key === 'id' || key === 'type') return o
-    // la colonna scelta a mano per il valore del livello: è il nome della colonna, senza graffe
-    if (key === 'column') return (o === from ? to : o) as T
+    // la colonna scelta a mano per il valore del livello: è il nome della colonna, senza graffe;
+    // e il testo seguito da una cornice (fitText.textLayer)
+    if (key === 'column' || key === 'textLayer') return (o === from ? to : o) as T
     return renameInText(o, 'variable', from, to) as T
   }
   if (Array.isArray(o)) {
