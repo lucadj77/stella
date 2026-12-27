@@ -409,11 +409,32 @@ export const es: Record<MessageKey, string> = {
   'editor.templateProperties': 'Plantilla',
   'editor.noSelectionHint':
     'Selecciona una capa en el componente o en el panel de capas para editarla. Alt+clic elige la capa de debajo.',
-  'editor.geometry': 'Posición y tamaño',
-  'editor.appearance': 'Apariencia',
-  'editor.imageSection': 'Ajuste y recorte',
-  'editor.shapeSection': 'Forma y contorno',
-  'editor.typography': 'Tipografía',
+  'editor.layerTab': 'Capa',
+  'editor.transform': 'Transformación y restricciones',
+  'editor.selectionRotationHint':
+    'Gira todas las capas seleccionadas alrededor del centro de la selección.',
+  'editor.flipSelection': 'Voltear',
+  'editor.flipSelectionHint':
+    'Refleja las capas seleccionadas alrededor del centro de la selección.',
+  'editor.flipH': 'Horizontal',
+  'editor.flipV': 'Vertical',
+  'editor.effects': 'Efectos',
+  'editor.effectsEachHint':
+    'Los efectos se aplican a cada capa por separado: para un efecto sobre el conjunto, agrupa las capas.',
+  'editor.textAlign': 'Alineación',
+  'editor.paragraph': 'Párrafo',
+  'editor.textFit': 'Ajuste y márgenes',
+  'editor.character': 'Carácter',
+  'editor.fitDetail': 'Ajuste: tamaño mínimo y máximo',
+  'editor.textAdvanced': 'Funciones avanzadas',
+  'editor.imageFrame': 'Encuadre',
+  'editor.imageColors': 'Colores',
+  'editor.edges': 'Bordes y esquinas',
+  'editor.shapeDetails': 'Esquinas, lados y puntos',
+  'editor.gridCells': 'Casillas',
+  'editor.gridFrame': 'Fondo y borde de la cuadrícula',
+  'editor.cellLook': 'Aspecto de las casillas',
+  'editor.cellRulesIntro': 'Cambian las casillas que cumplen una condición.',
   'editor.columnHint': 'Columna de la hoja: {column}',
   'editor.boundHint':
     'Columna de la hoja: {column}. También puedes escribir un campo entre llaves o una fórmula que empiece por =',
@@ -855,9 +876,7 @@ export const es: Record<MessageKey, string> = {
     'Arrastra una capa para reordenarla, o sobre el centro de un grupo para meterla dentro. Shift+clic o ⌘+clic para seleccionar varias y luego agruparlas. ⌘C y ⌘V copian capas a otra plantilla.',
   'editor.multiSelectionTitle': '{n} capas seleccionadas',
   'editor.multiEdit':
-    'Las propiedades de abajo muestran los valores de {name}; cada cambio se aplica a todas las capas seleccionadas. La posición y el tamaño se cambian con Alinear o sobre el componente.',
-  'editor.multiSelection':
-    'Muévelas juntas sobre el componente, o agrúpalas para tratarlas como una sola capa.',
+    'Las propiedades muestran los valores de {name}; cada cambio se aplica a todas las capas seleccionadas. Posición, tamaño, giro y volteo se aplican a toda la selección, como en un grupo.',
   'source.properties': 'Otras columnas para esta capa: {columns}',
   'source.label': 'Toma el valor de',
   'source.short.column': 'Campo',
@@ -1244,7 +1263,6 @@ export const es: Record<MessageKey, string> = {
   'prop.sliceBorder': 'Grosor del borde (mm)',
   'prop.sliceBorderHint':
     'Qué grosor tienen los bordes en la capa: un valor para todos, o arriba derecha abajo izquierda',
-  'editor.fitTextSection': 'Ajustar al texto',
   'prop.fitText': 'Ajustar al texto',
   'prop.fitTextHint':
     'El recuadro se alarga o se acorta para que el texto elegido quepa dentro, con el espacio indicado alrededor; el texto toma el recuadro menos el espacio. Con un marco de 9 partes las esquinas quedan enteras',
@@ -1285,7 +1303,6 @@ export const es: Record<MessageKey, string> = {
   'prop.size': 'Tamaño',
   'prop.color': 'Color',
   'prop.align': 'Alineación',
-  'prop.valign': 'Vertical',
   'prop.lineHeight': 'Interlineado',
   'prop.features': 'Funciones OpenType',
   'prop.featuresHint':
@@ -1301,13 +1318,10 @@ export const es: Record<MessageKey, string> = {
   'prop.maxSize': 'Tamaño máximo',
   'prop.src': 'Imagen',
   'prop.srcDefault': 'Imagen predeterminada',
-  'editor.essentials': '{what} {name} · esenciales',
-  'editor.essentialsMany': 'Capas',
   'editor.essentialsHint': '↑ en un panel trae aquí una opción, × la devuelve.',
   'editor.resetEssentials': 'Volver a las predeterminadas',
   'editor.toEssentials': 'Mostrar entre las esenciales',
   'editor.fromEssentials': 'Devolver a su panel',
-  'editor.gridSection': 'Cuadrícula y casillas',
   'editor.advanced': 'Avanzado ({n})',
   'editor.moveToAdvanced': 'Mover a Avanzado',
   'editor.showAlways': 'Mostrar siempre',

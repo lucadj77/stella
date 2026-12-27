@@ -4,6 +4,28 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Properties in two tabs.** The properties panel has a tab for the layer type (**Text**, **Image**, **Shape**, **Grid**, **Group**…) and a **Layer** tab with what every layer has: name, alignment, position and size, **Visible** and **Locked**, then the **Transform and constraints** and **Effects** panels. The type tab opens first; the app remembers the last tab used for each type. The search looks in both tabs.
+- **Panels regrouped.** Text: **Alignment**, **Paragraph**, **Fit and margins**, **Character**, **Advanced features**. Image: **Framing**, **Colours**, **Edges and corners**. Shape: **Corners, sides and points**. Grid: **Cells**, **Grid background and border**, **Cell appearance**, **Cell content**, **Cell rules**. Essentials chosen before this version go back to the default ones.
+- **Text alignment with nine buttons.** One grid sets horizontal and vertical alignment together; **Justify** is a tick next to it. The **⋯** button next to the size opens the minimum and maximum size.
+- **Several layers like a group.** With several layers selected, X, Y, width and height are those of the whole selection: changing them moves or resizes all the layers in proportion. Rotation turns them around the centre of the selection, and **Flip** mirrors them around it.
+- **Gradient strokes.** The stroke of shapes, lines and grids (cells and border) can be a linear or radial gradient, like the fill.
+
+### Italiano
+
+#### Nuovo
+
+- **Proprietà in due schede.** Il pannello delle proprietà ha una scheda per il tipo di livello (**Testo**, **Immagine**, **Forma**, **Griglia**, **Gruppo**…) e una scheda **Livello** con quello che hanno tutti i livelli: nome, allineamento, posizione e dimensioni, **Visibile** e **Bloccato**, poi i pannelli **Trasforma e vincoli** ed **Effetti**. Si apre prima la scheda del tipo; l'app ricorda l'ultima scheda usata per ogni tipo. La ricerca guarda in tutte e due le schede.
+- **Pannelli raggruppati di nuovo.** Testo: **Allineamento**, **Paragrafo**, **Adattamento e margini**, **Carattere**, **Funzioni avanzate**. Immagine: **Inquadratura**, **Colori**, **Bordi e angoli**. Forma: **Angoli, lati e punti**. Griglia: **Caselle**, **Sfondo e bordo della griglia**, **Aspetto delle caselle**, **Contenuto delle caselle**, **Regole delle caselle**. Le essenziali scelte prima di questa versione tornano a quelle di base.
+- **Allineamento del testo con nove tasti.** Una griglia sceglie insieme l'allineamento orizzontale e quello verticale; **Giustificato** è una spunta accanto. Il tasto **⋯** accanto alla dimensione apre la dimensione minima e massima.
+- **Più livelli come un gruppo.** Con più livelli selezionati X, Y, larghezza e altezza sono quelle della selezione intera: cambiandole tutti i livelli si spostano o si ridimensionano in proporzione. La rotazione li gira intorno al centro della selezione, e **Rifletti** li specchia intorno allo stesso centro.
+- **Contorni sfumati.** Il contorno di forme, linee e griglie (caselle e bordo) può essere una sfumatura lineare o radiale, come il riempimento.
+
 ## 1.21.1-beta.3
 
 ### English

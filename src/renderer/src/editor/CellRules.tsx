@@ -166,9 +166,9 @@ export default function CellRules({
 
   return (
     <Inherit keys={['cellRules']}>
-      <h3>
-        {t('editor.cellRules')} <HelpTip text={t('editor.cellRulesHelp')} />
-      </h3>
+      <p className="muted small">
+        {t('editor.cellRulesIntro')} <HelpTip text={t('editor.cellRulesHelp')} />
+      </p>
       {!rules.length && <p className="muted small">{t('editor.cellRulesNone')}</p>}
       {rules.map((rule, i) => {
         const m = matches(rule)

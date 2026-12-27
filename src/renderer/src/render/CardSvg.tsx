@@ -696,22 +696,43 @@ function ShapeView({ layer: l, id }: { layer: ShapeLayer; id: string }): React.J
     />
   )
   const fill = gradient ? `url(#${id}-fill)` : (l.fill ?? 'none')
+  // il contorno sfumato, nello stesso spazio del riempimento
+  const line = strokePaint(
+    l.stroke,
+    `${id}-stroke`,
+    l.shape === 'path' && !l.combined && !roundedD(l) ? { x: 0, y: 0, w: 1, h: 1 } : l
+  )
   return (
     <>
       {def}
-      <ShapeBody layer={l} fill={fill} />
+      {line.def}
+      <ShapeBody layer={l} fill={fill} stroke={line.stroke} />
     </>
   )
 }
 
+/** Il colore del contorno: a tinta unita resta com'è, sfumato diventa un url() con la sua sfumatura */
+function strokePaint(
+  s: Stroke | null,
+  id: string,
+  box: { x: number; y: number; w: number; h: number }
+): { stroke?: string; def: React.JSX.Element | null } {
+  if (!s || !isGradient(s.color)) return { def: null }
+  const { fill, def } = paintOf(s.color, id, box)
+  return { stroke: fill, def }
+}
+
 export function ShapeBody({
   layer: l,
-  fill
+  fill,
+  stroke
 }: {
   layer: ShapeLayer
   fill: string
+  /** Il contorno sfumato (url della sfumatura), al posto del colore del contorno */
+  stroke?: string
 }): React.JSX.Element {
-  const paint = { fill, ...strokeProps(l.stroke) }
+  const paint = { fill, ...strokeProps(l.stroke), ...(stroke && { stroke }) }
   switch (l.shape) {
     case 'ellipse':
       return <ellipse cx={l.x + l.w / 2} cy={l.y + l.h / 2} rx={l.w / 2} ry={l.h / 2} {...paint} />
@@ -725,9 +746,12 @@ export function ShapeBody({
         />
       )
     case 'line': {
-      const ink = strokeProps(
-        l.stroke ?? { color: isGradient(l.fill) ? '#000' : (l.fill ?? '#000'), width: 0.3 }
-      )
+      const ink = {
+        ...strokeProps(
+          l.stroke ?? { color: isGradient(l.fill) ? '#000' : (l.fill ?? '#000'), width: 0.3 }
+        ),
+        ...(stroke && { stroke })
+      }
       const cy = l.y + l.h / 2
       // curva: una quadratica con il centro a `bend` mm dalla retta
       const { from, control: c, to } = lineCurve(l)
@@ -751,7 +775,7 @@ export function ShapeBody({
           d={l.path}
           transform={`translate(${l.x} ${l.y}) scale(${l.w} ${l.h})`}
           fill={fill}
-          stroke={l.stroke?.color}
+          stroke={stroke ?? l.stroke?.color}
           strokeWidth={typeof sw === 'number' ? sw / k : undefined}
           {...(l.stroke ? roundEnds(l.stroke) : {})}
           {...(l.stroke && typeof sw === 'number' ? dash(l.stroke, sw / k) : {})}
@@ -821,9 +845,16 @@ function GridView({
   const r = Math.max(0, Math.min(l.backgroundRadius, b.w / 2, b.h / 2))
   const groups = cellGroups(l, cells)
   const paints = groups.map((g, k) => paintOf(g.look.fill, `${id}-fill${k || ''}`, box))
+  // i contorni sfumati: il bordo della griglia e quello delle caselle, sul riquadro del livello
+  const border = strokePaint(l.border, `${id}-border`, box)
+  const lines = groups.map((g, k) => strokePaint(g.look.stroke, `${id}-stroke${k || ''}`, box))
   return (
     <>
       {back.def}
+      {border.def}
+      {lines.map((p, k) => (
+        <Fragment key={k}>{p.def}</Fragment>
+      ))}
       {paints.map((p, k) => (
         <Fragment key={k}>{p.def}</Fragment>
       ))}
@@ -845,6 +876,7 @@ function GridView({
               rx={r || undefined}
               fill={back.fill}
               {...strokeProps(l.border)}
+              {...(border.stroke && { stroke: border.stroke })}
             />
           )}
           {groups.map(
@@ -856,6 +888,7 @@ function GridView({
                   fill={paints[k].fill}
                   strokeLinejoin="round"
                   {...strokeProps(look.stroke)}
+                  {...(lines[k].stroke && { stroke: lines[k].stroke })}
                 />
               )
           )}

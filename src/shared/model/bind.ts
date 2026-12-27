@@ -1216,7 +1216,9 @@ function paintLayer(
 ): Layer {
   if (!Object.keys(pal).length && !Object.keys(fields).length) return l
   const paint = (c: string): string => paintColor(c, pal, fields)
-  const stroke = (s: Stroke | null): Stroke | null => s && { ...s, color: paint(s.color) }
+  // il contorno può essere sfumato come il riempimento
+  const stroke = (s: Stroke | null): Stroke | null =>
+    s && { ...s, color: isGradient(s.color) ? mapGradientColors(s.color, paint) : paint(s.color) }
   const shadow = l.shadow && { ...l.shadow, color: paint(l.shadow.color) }
   // l'ombra interna segue la tavolozza come l'ombra
   if (l.innerShadow)

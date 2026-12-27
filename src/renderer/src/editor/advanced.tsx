@@ -4,14 +4,19 @@ import { useI18n } from '../i18n/context'
 import { Inherit, InheritMark } from './inheritance'
 import { propKeys } from './inheritContext'
 import { searchToggle } from './propSearch'
+import { AreaContext } from './propArea'
 
-// Pannello delle proprietà a «essenziali» e pannelli. In alto le essenziali del tipo di livello
-// (testo, immagine, forma…); sotto un pannello per gruppo di voci (posizione, aspetto, tipografia…),
-// uno aperto alla volta, tutti chiusi ogni volta che si sceglie un livello. ↑ porta una voce fra
-// le essenziali, × la rimanda nel suo pannello. Le essenziali sono preferenze dell'interfaccia,
-// ricordate per tipo di livello tra una sessione e l'altra come il lucchetto delle proporzioni. Vedi docs/specifica.md, sezione 1.
+// Pannello delle proprietà a schede, «essenziali» e pannelli. Due schede: quella del tipo di
+// livello (Testo, Immagine, Forma…) e «Livello», uguale per tutti (nome, posizione, effetti).
+// In cima a ogni scheda le voci fisse e le essenziali; sotto un pannello per gruppo di voci, uno
+// aperto alla volta, tutti chiusi ogni volta che si sceglie un livello. ↑ porta una voce in cima
+// alla sua scheda, × la rimanda nel suo pannello. Essenziali e scheda aperta sono preferenze
+// dell'interfaccia, ricordate per tipo di livello tra una sessione e l'altra come il lucchetto
+// delle proporzioni. Vedi docs/specifica.md, sezione 1.
 
-const ESSENTIALS_KEY = 'essentialFields'
+// la chiave nuova: con le schede i pannelli sono cambiati e le scelte di prima non valgono più
+const ESSENTIALS_KEY = 'essentialFields2'
+const TAB_KEY = 'propertiesTab'
 const listeners = new Set<() => void>()
 
 /** tipo:sezione.voce → true se è fra le essenziali, false se sta nel suo pannello; manca = di base */
@@ -57,28 +62,18 @@ function useStore(): { prefs: Prefs } {
 
 /** Le essenziali di base per ogni tipo di livello, come sezione.voce */
 const DEFAULT_ESSENTIALS: Record<string, string[]> = {
-  text: ['text.font', 'text.size', 'text.color', 'text.align'],
-  image: ['image.fit', 'image.crop'],
+  text: ['char.font', 'char.size', 'char.color', 'char.stroke'],
+  image: ['frame.crop', 'frame.missing'],
   shape: ['shape.shape', 'shape.stroke'],
-  grid: ['grid.rows', 'grid.columns', 'grid.cellSize']
+  grid: ['grid.rows', 'grid.columns', 'grid.cellSize', 'grid.cell']
 }
 /** Le voci che restano sempre fra le essenziali: font e dimensione di un testo */
-const FIXED: Record<string, string[]> = { text: ['text.font', 'text.size'] }
+const FIXED: Record<string, string[]> = { text: ['char.font', 'char.size'] }
 
 const isEssential = (p: Prefs, kind: string, item: string): boolean =>
   (FIXED[kind] ?? []).includes(item) ||
   (p[`${kind}:${item}`] ?? (DEFAULT_ESSENTIALS[kind] ?? []).includes(item))
 
-interface Area {
-  kind: string
-  /** Dove vanno le essenziali; null finché non è disegnato */
-  el: HTMLElement | null
-  /** Il pannello aperto; null = tutti chiusi, come quando si sceglie un livello */
-  open: string | null
-  setOpen: (scope: string | null) => void
-}
-
-const AreaContext = createContext<Area | null>(null)
 const SectionContext = createContext<string | null>(null)
 
 /**
@@ -88,10 +83,13 @@ const SectionContext = createContext<string | null>(null)
 export function Essentials({
   kind,
   title,
+  top,
   children
 }: {
   kind: string
   title: string
+  /** Le voci fisse in cima, prima delle essenziali (nome, fonte, valore…) */
+  top?: ReactNode
   children: ReactNode
 }): React.JSX.Element {
   const { t } = useI18n()
@@ -102,6 +100,7 @@ export function Essentials({
   return (
     <AreaContext.Provider value={{ kind, el, open, setOpen }}>
       <div className="prop-essentials" role="group" aria-label={title}>
+        {top}
         <div className="prop-essentials-items" ref={setEl} />
         <p className="muted small prop-essentials-hint">
           {t('editor.essentialsHint')}
@@ -212,6 +211,7 @@ export function Section({
   const count = countItems(children, (id) => !isEssential(p, kind, `${scope}.${id}`))
   return (
     <details
+      data-scope={scope}
       className="prop-panel"
       open={isOpen}
       onToggle={(e) => {
@@ -228,5 +228,77 @@ export function Section({
       </summary>
       <SectionContext.Provider value={scope}>{children}</SectionContext.Provider>
     </details>
+  )
+}
+
+function readTabs(): Record<string, string> {
+  return read<Record<string, string>>(TAB_KEY)
+}
+
+export interface PropTab {
+  /** 'type' per la scheda del tipo di livello, 'layer' per quella comune */
+  id: 'type' | 'layer'
+  title: string
+  /** Per ricordare essenziali e pannello aperto: il tipo di livello, o 'layer' */
+  kind: string
+  /** Le voci fisse in cima alla scheda */
+  top?: ReactNode
+  /** I pannelli */
+  children?: ReactNode
+}
+
+/**
+ * Le schede del pannello: si apre quella del tipo, poi quella usata l'ultima volta con quel tipo
+ * di livello. Con una scheda sola non c'è la fila delle linguette. Durante la ricerca si vedono
+ * tutte (vedi .props-body.searching nel CSS), così si trovano anche le voci dell'altra scheda
+ */
+export function PropTabs({
+  layerType,
+  tabs
+}: {
+  layerType: string
+  tabs: PropTab[]
+}): React.JSX.Element {
+  const [tab, setTab] = useState<string>(() => {
+    const saved = readTabs()[layerType]
+    return tabs.some((x) => x.id === saved) ? saved : tabs[0].id
+  })
+  const choose = (id: string): void => {
+    setTab(id)
+    store(TAB_KEY, { ...readTabs(), [layerType]: id })
+  }
+  return (
+    <>
+      {tabs.length > 1 && (
+        <div className="prop-tabs" role="tablist">
+          {tabs.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="tab"
+              aria-selected={x.id === tab}
+              className={x.id === tab ? 'active' : undefined}
+              onClick={() => choose(x.id)}
+            >
+              {x.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {tabs.map((x) => (
+        <div
+          key={x.id}
+          className="prop-tab"
+          role={tabs.length > 1 ? 'tabpanel' : undefined}
+          hidden={x.id !== tab}
+          data-tab={x.id}
+        >
+          {tabs.length > 1 && <h3 className="prop-tab-title">{x.title}</h3>}
+          <Essentials kind={x.kind} title={x.title} top={x.top}>
+            {x.children}
+          </Essentials>
+        </div>
+      ))}
+    </>
   )
 }
