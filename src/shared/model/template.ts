@@ -312,6 +312,27 @@ export interface Slice {
   border: [number, number, number, number]
 }
 
+/**
+ * Riquadro che segue l'altezza di un testo (model/fitText.ts): il livello (una cornice, una forma)
+ * si allunga o si accorcia perché il testo ci stia dentro, con lo spazio dato intorno. Il testo
+ * prende il riquadro del livello meno lo spazio; la sua posizione e misura salvate non contano.
+ */
+export interface FitText {
+  /** Nome del livello di testo: sta nella stessa lista del livello (lo stesso gruppo) */
+  textLayer: string
+  /** Spazio fra il bordo del livello e il testo, in mm: alto, destra, basso, sinistra */
+  pad: [number, number, number, number]
+  /** Da che parte cresce: up = il lato basso resta fermo, down = quello alto, both = il centro */
+  grow: 'up' | 'down' | 'both'
+  /**
+   * Altezza minima in mm; null: lo spessore alto + basso della cornice a 9 sezioni, così gli
+   * angoli non si schiacciano (0 senza cornice)
+   */
+  min: number | null
+  /** Altezza massima in mm; null: nessun limite. Oltre, il testo si adatta come nel suo riquadro */
+  max: number | null
+}
+
 export interface ImageLayer extends LayerBase {
   type: 'image'
   src: string
@@ -339,6 +360,8 @@ export interface ImageLayer extends LayerBase {
   missing: 'placeholder' | 'hide'
   /** Cornice a 9 sezioni; con questa adattamento, zoom e rotazione dell'immagine non contano */
   slice?: Slice | null
+  /** Il riquadro segue l'altezza di un testo; assente o null: no */
+  fitText?: FitText | null
   /**
    * Sfondo della variabile immagine scritta come sorgente (model/shapes.ts): c'è solo nelle carte
    * legate ai dati, non si salva nel template
@@ -384,6 +407,8 @@ export interface ShapeLayer extends LayerBase {
    * punto → raggio in mm (model/pathEdit.ts). `radius` arrotonda invece tutta la forma
    */
   corners?: Record<string, number>
+  /** Il riquadro segue l'altezza di un testo; assente o null: no */
+  fitText?: FitText | null
 }
 
 /** Forma delle caselle di una griglia */

@@ -1264,6 +1264,32 @@ export const fr: Record<MessageKey, string> = {
   'prop.sliceBorder': 'Largeur des bords (mm)',
   'prop.sliceBorderHint':
     'Épaisseur des bords dans le calque : une valeur pour tous, ou haut droite bas gauche',
+  'editor.fitTextSection': 'Ajuster au texte',
+  'prop.fitText': 'Ajuster au texte',
+  'prop.fitTextHint':
+    "Le cadre s'allonge ou se raccourcit pour que le texte choisi y tienne, avec l'espace indiqué autour ; le texte prend le cadre moins l'espace. Avec un cadre en 9 parties les coins restent entiers",
+  'prop.fitTextNone': 'Il faut un calque de texte dans le même groupe que ce calque',
+  'prop.fitTextLayer': 'Texte',
+  'prop.fitTextGrow': 'Grandit',
+  'prop.fitTextGrowHint':
+    'Vers le haut garde le bord bas du cadre immobile, vers le bas le bord haut, des deux côtés le centre',
+  'fitTextGrow.up': 'Vers le haut',
+  'fitTextGrow.down': 'Vers le bas',
+  'fitTextGrow.both': 'Des deux côtés',
+  'prop.fitTextPad': 'Espace autour du texte',
+  'prop.fitTextPadHint': 'Entre le bord du cadre et le texte, en mm',
+  'prop.fitTextMin': 'Hauteur minimale',
+  'prop.fitTextMinHint':
+    "Le cadre ne devient jamais plus bas. Par défaut, l'épaisseur haute et basse du cadre en 9 parties, pour que les coins ne soient pas écrasés",
+  'prop.fitTextMax': 'Hauteur maximale',
+  'prop.fitTextMaxHint':
+    "0 = sans limite. Au-delà, le texte s'adapte comme dans son propre cadre : avec « Réduire pour tenir » le corps diminue",
+  'prop.sliceGuides': 'Repères…',
+  'sliceGuides.title': 'Bords du cadre en 9 parties',
+  'sliceGuides.hint':
+    "Faites glisser les lignes rouges jusqu'à ce que chaque coin soit dans sa case : les coins restent tels quels, les côtés s'étirent dans un sens et le centre dans les deux",
+  'sliceGuides.apply': 'Appliquer',
+  'sliceGuides.preview': 'Essai : plus haut et plus large',
   'prop.shadow': 'Ombre',
   'prop.shadowBlur': 'Flou',
   'prop.shadowDx': 'Décalage X',

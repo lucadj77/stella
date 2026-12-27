@@ -1244,6 +1244,32 @@ export const es: Record<MessageKey, string> = {
   'prop.sliceBorder': 'Grosor del borde (mm)',
   'prop.sliceBorderHint':
     'Qué grosor tienen los bordes en la capa: un valor para todos, o arriba derecha abajo izquierda',
+  'editor.fitTextSection': 'Ajustar al texto',
+  'prop.fitText': 'Ajustar al texto',
+  'prop.fitTextHint':
+    'El recuadro se alarga o se acorta para que el texto elegido quepa dentro, con el espacio indicado alrededor; el texto toma el recuadro menos el espacio. Con un marco de 9 partes las esquinas quedan enteras',
+  'prop.fitTextNone': 'Hace falta una capa de texto en el mismo grupo que esta capa',
+  'prop.fitTextLayer': 'Texto',
+  'prop.fitTextGrow': 'Crece',
+  'prop.fitTextGrowHint':
+    'Hacia arriba deja quieto el borde inferior del recuadro, hacia abajo el superior, por ambos lados el centro',
+  'fitTextGrow.up': 'Hacia arriba',
+  'fitTextGrow.down': 'Hacia abajo',
+  'fitTextGrow.both': 'Por ambos lados',
+  'prop.fitTextPad': 'Espacio alrededor del texto',
+  'prop.fitTextPadHint': 'Entre el borde del recuadro y el texto, en mm',
+  'prop.fitTextMin': 'Altura mínima',
+  'prop.fitTextMinHint':
+    'El recuadro nunca queda más bajo. Por defecto es el grosor superior e inferior del marco de 9 partes, para que las esquinas no se aplasten',
+  'prop.fitTextMax': 'Altura máxima',
+  'prop.fitTextMaxHint':
+    '0 = sin límite. Por encima de esta altura el texto se adapta como en su propio recuadro: con «Reducir para ajustar» el cuerpo se reduce',
+  'prop.sliceGuides': 'Guías…',
+  'sliceGuides.title': 'Bordes del marco de 9 partes',
+  'sliceGuides.hint':
+    'Arrastra las líneas rojas hasta que cada esquina quede en su casilla: las esquinas quedan como están, los lados se estiran en una dirección y el centro en las dos',
+  'sliceGuides.apply': 'Aplicar',
+  'sliceGuides.preview': 'Prueba: más alto y más ancho',
   'prop.shadow': 'Sombra',
   'prop.shadowBlur': 'Desenfoque',
   'prop.shadowDx': 'Desplazamiento X',
