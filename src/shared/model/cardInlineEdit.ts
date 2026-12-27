@@ -16,7 +16,7 @@ export interface CardLine {
   suffix: string
 }
 
-const LEAD_ATTRS = /^\{([^{}\n]*)\}[ \t]*/
+const LEAD_ATTRS = /^\{((?:[^{}\n]|\{[^{}\n]*\})*)\}[ \t]*/
 const BLOCK_MARK = /^(#{1,2} +|> ?|[-*•] +|\d+[.)] +)/
 const RULE = /^-{3,}\s*$/
 

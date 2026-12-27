@@ -633,7 +633,7 @@ const PARA_ALIGNS: readonly string[] = ['left', 'center', 'right', 'justify']
  * tutto il testo, che diventa `[Testo]{.flavor}`.
  */
 export function leadingAttrs(text: string): { text: string; align?: HAlign; balance?: boolean } {
-  const m = /^\{([^{}\n]*)\}[ \t]*/.exec(text)
+  const m = /^\{((?:[^{}\n]|\{[^{}\n]*\})*)\}[ \t]*/.exec(text)
   if (!m || !looksLikeAttrs(m[1])) return { text }
   const tokens = m[1].trim().split(/\s+/)
   const align = tokens.filter((tk) => PARA_ALIGNS.includes(tk)).pop() as HAlign | undefined

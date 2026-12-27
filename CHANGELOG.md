@@ -26,6 +26,32 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Vecchia immagine nei progetti recenti.** Dopo aver cambiato la copertina in **Informazioni progetto…** e salvato, la pagina iniziale poteva continuare a mostrare la vecchia immagine, anche riaprendo Stella: succedeva se Stella si chiudeva prima di aver finito di disegnare la nuova. Ora Stella aspetta il disegno prima di uscire e, quando apre un progetto, ridisegna l'immagine se non corrisponde alla copertina attuale.
 
+## 1.21.1-beta.2
+
+### English
+
+#### Improved
+
+- **Open project… starts in Documents/Stella.** When the folder exists, **Open project…** opens there instead of the last folder the system remembers.
+
+#### Fixed
+
+- **Font variables in styles.** A style with `font={font_titoli}` looked for the font "{font titoli}": the underscore that stands for a space in `font=Open_Sans` was changed also inside the name of a variable. Now only the font names written in full change, so styles take the font of the variable, on screen, in exports and in `check`.
+- **Paragraph attributes with a variable.** A paragraph that starts with `{font={titles} center}` showed the attributes as text in documents; now they apply to the paragraph.
+- **Cover picture in recent projects.** After changing the cover in **Project info…**, the start page could keep the old picture, also after reopening Stella, when Stella was closed right after saving. Now Stella waits for the picture before quitting and redraws an outdated one when the project opens.
+
+### Italiano
+
+#### Migliorato
+
+- **Apri progetto… parte da Documenti/Stella.** Se la cartella esiste, **Apri progetto…** si apre lì invece che nell'ultima cartella ricordata dal sistema.
+
+#### Corretto
+
+- **Variabili di font negli stili.** Uno stile con `font={font_titoli}` cercava il font «{font titoli}»: il trattino basso che in `font=Open_Sans` sta per lo spazio veniva cambiato anche dentro il nome di una variabile. Ora cambiano solo i nomi di font scritti per esteso, e gli stili prendono il font della variabile a schermo, nelle esportazioni e in `check`.
+- **Attributi del paragrafo con una variabile.** Un paragrafo che inizia con `{font={titoli} center}` nei documenti mostrava gli attributi come testo; ora valgono per il paragrafo.
+- **Immagine di copertina nei progetti recenti.** Dopo aver cambiato la copertina in **Informazioni progetto…**, la schermata iniziale poteva tenere l'immagine vecchia, anche riaprendo Stella, se Stella veniva chiuso subito dopo il salvataggio. Ora Stella aspetta l'immagine prima di chiudersi e ridisegna quella non aggiornata quando il progetto si apre.
+
 ## 1.21.1-beta.1
 
 ### English

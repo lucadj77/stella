@@ -1,4 +1,4 @@
-import { looksLikeAttrs } from './markup'
+import { closingBrace, looksLikeAttrs } from './markup'
 
 // Le note del progetto si scrivono anche come testo formattato (NoteWriter): la nota, che resta
 // Markdown nel file, si divide in righe con il loro tipo (titolo, voce di elenco, citazione…) e
@@ -30,7 +30,7 @@ function textLine(line: string): NoteLine {
   let rest = line
   let attrs: string | undefined
   if (rest.startsWith('{')) {
-    const close = rest.indexOf('}')
+    const close = closingBrace(rest, 0)
     if (close > 0 && looksLikeAttrs(rest.slice(1, close))) {
       attrs = rest.slice(1, close)
       rest = rest.slice(close + 1).replace(/^ +/, '')
