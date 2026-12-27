@@ -26,6 +26,7 @@ import type { Variables } from './model/variables'
 import type { Localization } from './model/language'
 import type { NumberSettings } from './model/numberFormat'
 import type { SheetInspection } from './dataCheck'
+import type { BookletResult, BookletSheet } from './booklet'
 import type { Message } from './messages'
 import type { SkillKind } from './skill'
 import type { PlaytestCatalog, PlaytestLang } from './playtest'
@@ -439,9 +440,10 @@ export interface Api {
   saveTableGame(name: string, text: string): Promise<void>
   /** Scrive in export/docs/ i file esportati di un documento; restituisce la cartella */
   exportDocumentFiles(files: DocExportFile[]): Promise<string>
-  /** PDF di una pagina HTML autonoma (solo desktop). Con `booklet` le pagine vanno a due a due su fogli
-   *  da piegare, in ordine di libretto */
-  documentPdf(html: string, options?: { booklet?: boolean }): Promise<Uint8Array>
+  /** PDF di una pagina HTML autonoma (solo desktop) */
+  documentPdf(html: string): Promise<Uint8Array>
+  /** Lo stesso PDF a libretto sul foglio scelto, in ordine di stampa (solo desktop) */
+  documentBooklet(html: string, sheet: BookletSheet): Promise<BookletResult>
   /** Mostra il PDF della pagina HTML in una finestra dell'app, com'è stampato (solo desktop) */
   previewDocumentPdf(html: string, title: string): Promise<void>
   /** Cestino del progetto: elementi in deleted/, il contenuto di uno, e togliere i ripristinati */

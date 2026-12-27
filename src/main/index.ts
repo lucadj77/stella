@@ -46,7 +46,8 @@ import {
 } from './playtest/files'
 import type { PlaytestCatalog, PlaytestLang } from '../shared/playtest'
 import { writeDocumentExport } from './project/docExport'
-import { htmlToPdf, previewPdf } from './export/docPdf'
+import { htmlToBooklet, htmlToPdf, previewPdf } from './export/docPdf'
+import { DEFAULT_SHEET, isBookletSheet } from '../shared/booklet'
 import { dropDeleted, listDeleted, readDeleted } from './project/trash'
 import { moveImages, restoreImages, trashImages } from './project/imageFiles'
 import { readAssetFiles, writeAssetFiles } from './project/packageFiles'
@@ -660,8 +661,9 @@ function registerIpc(): void {
     return writeDocumentExport(folder, files)
   })
 
-  ipcMain.handle('document:pdf', (_, html: string, options?: { booklet?: boolean }) =>
-    htmlToPdf(html, options)
+  ipcMain.handle('document:pdf', (_, html: string) => htmlToPdf(html))
+  ipcMain.handle('document:booklet', (_, html: string, sheet: unknown) =>
+    htmlToBooklet(html, isBookletSheet(sheet) ? sheet : DEFAULT_SHEET)
   )
   ipcMain.handle('document:pdf-preview', (e, html: string, title: string) =>
     previewPdf(html, title, BrowserWindow.fromWebContents(e.sender))

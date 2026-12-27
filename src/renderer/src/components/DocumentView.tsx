@@ -51,7 +51,12 @@ import {
 import DocumentPreview, { DOC_UNIT } from '../render/DocumentPreview'
 import { docFontFamily } from '../render/docFont'
 import DocumentSettingsPanel from './DocumentSettingsPanel'
-import type { DocExportKind, DocExportOptions } from './DocumentExportDialog'
+import type {
+  BookletInfo,
+  DocExportKind,
+  DocExportOptions,
+  DocExportResult
+} from './DocumentExportDialog'
 import { docFileName } from '../../../shared/booklet'
 import { printHtml } from '../export/printHtml'
 import DesktopOnlyDialog from '../export/DesktopOnlyDialog'
@@ -499,7 +504,19 @@ export default function DocumentView({
   }
 
   /** Esporta dall'anteprima, mostrata per un momento senza riduzione: le carte si misurano così */
-  const exportAs = async (kind: DocExportKind, options: DocExportOptions): Promise<string> => {
+  const exportAs = async (
+    kind: DocExportKind,
+    options: DocExportOptions
+  ): Promise<DocExportResult> => {
+    let booklet: BookletInfo | undefined
+    const folder = await exportFiles(kind, options, (info) => (booklet = info))
+    return booklet ? { folder, booklet } : { folder }
+  }
+  const exportFiles = async (
+    kind: DocExportKind,
+    options: DocExportOptions,
+    onBooklet: (info: BookletInfo) => void
+  ): Promise<string> => {
     const page = preview.current?.querySelector<HTMLElement>('.doc-page')
     if (!page) throw new Error('no preview')
     const zoomed = page.style.transform
@@ -545,10 +562,13 @@ export default function DocumentView({
         await printHtml(html, name, textArea(settings))
         return ''
       }
-      const data = kind === 'pdf' ? await window.api.documentPdf(html, options) : html
-      return await window.api.exportDocumentFiles([
-        { path: docFileName(name, kind, options.booklet), data }
-      ])
+      if (kind === 'pdf' && options.booklet) {
+        const { data, ...info } = await window.api.documentBooklet(html, options.booklet)
+        onBooklet(info)
+        return await window.api.exportDocumentFiles([{ path: docFileName(name, kind, true), data }])
+      }
+      const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
+      return await window.api.exportDocumentFiles([{ path: docFileName(name, kind), data }])
     } finally {
       page.style.transform = zoomed
     }

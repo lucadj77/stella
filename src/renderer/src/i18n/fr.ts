@@ -2589,7 +2589,29 @@ export const fr: Record<MessageKey, string> = {
   'documents.export.pdf': 'PDF standard',
   'documents.export.booklet': 'PDF en livret',
   'documents.export.bookletHint':
-    "Deux pages par feuille (A5 sur A4, A4 sur A3), dans l'ordre pour l'impression recto verso (reliure bord court), à plier et emboîter ; les pages blanches nécessaires vont à la fin",
+    "Choisissez la feuille : deux ou quatre pages par face, dans l'ordre pour l'impression recto verso, à plier et emboîter",
+  'documents.booklet.sheet': 'Feuille',
+  'documents.booklet.sheetHint':
+    'Deux pages par face si la feuille en tient une paire (A5 sur A4), quatre si elle en tient deux (A6 sur A4) ; les pages plus petites sont centrées avec des traits de coupe. Les pages blanches vont au milieu du livret, à retirer après le pliage.',
+  'documents.booklet.export': 'Exporter le livret',
+  'documents.booklet.print':
+    'Imprimez en recto verso à taille réelle (100 %), reliure {edge} (feuilles : {n}).',
+  'documents.booklet.long': 'bord long',
+  'documents.booklet.short': 'bord court',
+  'documents.booklet.fold1':
+    "Pliez chaque feuille en deux, la première page à l'extérieur, et emboîtez les feuilles, la première à l'extérieur ; agrafez sur le pli.",
+  'documents.booklet.fold2':
+    "Pliez chaque feuille : la moitié du haut vers l'arrière, puis en deux, la première page à l'extérieur, et coupez le pli du haut. Emboîtez les feuilles, la première à l'extérieur, et agrafez sur le pli.",
+  'documents.booklet.cutFirst':
+    "Avec beaucoup de feuilles, il est plus simple de couper d'abord chaque feuille en deux, de remettre la moitié du haut à l'endroit, de la placer dans celle du bas et de plier une fois.",
+  'documents.booklet.trim': 'Coupez le long des traits de coupe.',
+  'documents.booklet.blanks':
+    'Feuillets blancs au milieu ({n}) : retirez ceux pliés entièrement blancs et coupez le feuillet seul près du pli, en laissant une languette pour les agrafes.',
+  'documents.booklet.tooBig':
+    'Les pages ne tiennent pas dans un livret sur {sheet} : la plus petite feuille qui convient est {smallest}.',
+  'documents.booklet.noSheet':
+    'Les pages sont trop grandes pour un livret sur toutes les feuilles proposées.',
+  'documents.booklet.empty': "Le document n'a pas de pages.",
   'documents.export.pdfHint':
     'À imprimer ou à envoyer, avec le format de page et les marges du document',
   'documents.export.pdfWebHint':

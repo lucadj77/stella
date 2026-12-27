@@ -283,6 +283,7 @@ export const webApi: Api = {
   saveTableGame: (name, text) => saveTableGame(projectFolder(), name, text),
   exportDocumentFiles: (files) => writeDocumentExport(projectFolder(), files),
   documentPdf: desktopOnly,
+  documentBooklet: desktopOnly,
   // Tabletop Simulator parla solo con un programma sul computer: niente registrazione nel web
   playtestCheck: desktopOnly,
   playtestStart: desktopOnly,
