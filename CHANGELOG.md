@@ -4,6 +4,30 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.21.0-beta.8
+
+### English
+
+#### Improvements
+
+- **Writing on the game table is easier to read.** A double-click on a writable cell of a card or on a text marker now opens the writing right inside it, dark text on a light background, at the size it will have once written. When the cell is too small to read at the current zoom, you write in a larger box just below it, so the cell stays visible. Text markers wrap the text at their width while you write, **Enter** starts a new line and ⌘/Ctrl+Enter, Esc or a click outside confirm; in cells **Enter** still confirms (Shift+Enter for a new line). A text marker now holds up to 1000 characters.
+
+#### Fixes
+
+- The writing field on the table no longer shows as a black box with a thick blue rounded border that hid the text.
+- Written text shrinks instead of breaking a word in two (a name like "Mostarda" in a small cell stays on one line).
+
+### Italiano
+
+#### Miglioramenti
+
+- **Scrivere sul tavolo di gioco è più leggibile.** Il doppio clic su una casella scrivibile di una carta o su una scheda testo apre la scrittura lì dentro, testo scuro su fondo chiaro, della misura che avrà una volta scritto. Quando a quell'ingrandimento la casella è troppo piccola per leggere, si scrive in un riquadro più grande subito sotto, e la casella resta visibile. Nelle schede testo il testo va a capo alla loro larghezza mentre scrivi, **Invio** va a capo e ⌘/Ctrl+Invio, Esc o un clic fuori confermano; nelle caselle **Invio** conferma ancora (Maiusc+Invio per andare a capo). Una scheda testo ora tiene fino a 1000 caratteri.
+
+#### Correzioni
+
+- Il campo in cui si scrive sul tavolo non è più un riquadro nero con un bordo blu spesso e arrotondato che copriva il testo.
+- Il testo scritto si stringe invece di spezzare una parola in due (un nome come «Mostarda» in una casella piccola resta su una riga).
+
 ## 1.21.0-beta.7
 
 ### English

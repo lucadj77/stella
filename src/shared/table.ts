@@ -831,7 +831,8 @@ function applyOne(s: TableState, a: TableAction): TableState {
   }
   if (a.type === 'write') {
     const p = pieceById(s, a.id)
-    const text = a.text.slice(0, 200)
+    // un segnalino di testo tiene appunti più lunghi di una casella
+    const text = a.text.slice(0, p?.kind === 'note' ? 1000 : 200)
     if (p)
       return p.kind === 'note'
         ? { ...s, pieces: s.pieces.map((q) => (q.id === p.id ? { ...p, text } : q)) }

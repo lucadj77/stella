@@ -95,6 +95,7 @@ import {
 } from '../../../shared/tableFilter'
 import type { TableNetInfo } from '../../../shared/api'
 import { WrapText } from './WrapText'
+import { TableWriter, type TableWriting } from './TableWriter'
 import { askChoice, askConfirm } from '../components/confirm'
 import {
   playtestJsonl,
@@ -165,6 +166,7 @@ import { useBoundCard } from '../render/useBoundCard'
 import { anatomyCardSource } from '../../../shared/model/document'
 import { writeCells } from '../../../shared/model/writeCells'
 import { TableFace } from './GenericFace'
+import { inkOn } from './ink'
 import { variableFields } from '../../../shared/model/variables'
 import { walkLayers } from '../../../shared/model/normalize'
 import { showPointer, usePointers, type ShownPointer } from './pointers'
@@ -3259,20 +3261,16 @@ export default function TableView({
     covered.find((f) => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h)
   const inCovered = (p: TablePiece): boolean => !p.zone && !!coveredAt(p.x, p.y)
   /** Il testo che si sta scrivendo: in una casella scrivibile (la sua chiave) o su un segnalino */
-  const [writing, setWriting] = useState<{
-    id: string
-    x: number
-    y: number
-    w: number
-    h: number
-    text: string
-  } | null>(null)
+  const [writing, setWriting] = useState<TableWriting | null>(null)
   /** Doppio clic: si scrive nel segnalino di testo o nella casella scrivibile sotto il puntatore */
   const startWriting = (e: React.MouseEvent): void => {
     if (!state || !layout || observer || editing) return
     // un doppio clic sui tasti − e + di un contatore li preme due volte e basta
     if ((e.target as Element).closest('[data-step]')) return
     const at = toTable(e.clientX, e.clientY)
+    // quanti pixel fa un mm qui: il campo resta leggibile a ogni ingrandimento
+    const m = svgs.current[paneAt(e.clientX, e.clientY)]?.getScreenCTM()
+    const px = m ? Math.hypot(m.a, m.b) : 4
     // il segnalino di testo più in alto sotto il puntatore
     const p = [...state.pieces]
       .reverse()
@@ -3284,13 +3282,16 @@ export default function TableView({
           Math.abs(at.y - q.y) <= q.h / 2
       )
     if (p) {
+      const fill = genericOf(topCard(p))?.color || '#fff8d6'
       setWriting({
         id: p.id,
         x: p.x - p.w / 2,
         y: p.y - p.h / 2,
         w: p.w,
         h: p.h,
-        text: p.text ?? ''
+        text: p.text ?? '',
+        note: { fill, ink: inkOn(fill) },
+        px
       })
       return
     }
@@ -3310,7 +3311,8 @@ export default function TableView({
         y: a.y,
         w: b.x - a.x,
         h: b.y - a.y,
-        text: state.writes?.[key] ?? ''
+        text: state.writes?.[key] ?? '',
+        px
       })
       return
     }
@@ -3318,7 +3320,15 @@ export default function TableView({
       (tg) => tg.key && at.x >= tg.x && at.x <= tg.x + tg.w && at.y >= tg.y && at.y <= tg.y + tg.h
     )
     if (c?.key)
-      setWriting({ id: c.key, x: c.x, y: c.y, w: c.w, h: c.h, text: state.writes?.[c.key] ?? '' })
+      setWriting({
+        id: c.key,
+        x: c.x,
+        y: c.y,
+        w: c.w,
+        h: c.h,
+        text: state.writes?.[c.key] ?? '',
+        px
+      })
   }
   const commitWriting = (text: string): void => {
     if (!writing || !state) return
@@ -7409,7 +7419,7 @@ export default function TableView({
               </button>
             </div>
           )}
-          {dotAt && !menuAt && chosen.length > 0 && !observer && !gesture && (
+          {dotAt && !menuAt && !writing && chosen.length > 0 && !observer && !gesture && (
             <button
               className="table-piece-dots"
               aria-label={t('table.pieceMenu')}
@@ -9061,27 +9071,11 @@ export default function TableView({
                             </g>
                           ))}
                           {writing && (
-                            <foreignObject
-                              x={writing.x}
-                              y={writing.y}
-                              width={writing.w}
-                              height={writing.h}
-                            >
-                              <input
-                                className="table-write-input"
-                                autoFocus
-                                defaultValue={writing.text}
-                                maxLength={200}
-                                style={{ fontSize: Math.min(writing.h * 0.4, 8) }}
-                                onPointerDown={(e) => e.stopPropagation()}
-                                onKeyDown={(e) => {
-                                  e.stopPropagation()
-                                  if (e.key === 'Enter') commitWriting(e.currentTarget.value)
-                                  else if (e.key === 'Escape') setWriting(null)
-                                }}
-                                onBlur={(e) => commitWriting(e.currentTarget.value)}
-                              />
-                            </foreignObject>
+                            <TableWriter
+                              key={writing.id}
+                              writing={writing}
+                              onDone={commitWriting}
+                            />
                           )}
                           {/* lo snap o la zona dove andrebbe il pezzo: sopra ai pezzi, che le plance non lo coprano */}
                           {hot && !allTargets[hot.index]?.cell && (
