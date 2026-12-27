@@ -58,6 +58,7 @@ import { msg, type Message } from '../../shared/messages'
 import { duplexTestPages, type DuplexTestText } from '../../shared/duplexTest'
 import type { Side, Template } from '../../shared/model/template'
 import { isLanguageCode } from '../../shared/model/language'
+import { pdfHasFades } from '../../shared/pdfFades'
 
 // Esegue un'esportazione: prepara le scene, le fa disegnare alla finestra nascosta e scrive i file.
 // La finestra arriva da chi chiama (window.ts nell'app, un iframe nella versione web), così questo
@@ -304,6 +305,8 @@ async function exportPdf(
   const page = pageSize(o)
   const { docs, overflow, notes } = planPdf(o, sets, project)
   let cmykWarned = false
+  // Anteprima del Mac non disegna le dissolvenze: lo si dice una volta sola
+  let fadesWarned = false
   let printed = false
   for (const set of overflow) ctx.result.warnings.push(msg('export.gridOverflow', { set }))
   ctx.result.warnings.push(...notes)
@@ -332,6 +335,10 @@ async function exportPdf(
         ctx.result.warnings.push(msg('export.cmykUnavailable'))
         cmykWarned = true
       }
+    }
+    if (process.platform === 'darwin' && !fadesWarned && pdfHasFades(pdf)) {
+      ctx.result.warnings.push(msg('export.previewFades'))
+      fadesWarned = true
     }
     await write(ctx, join(folder, `${doc.name}.pdf`), pdf)
     step(ctx)

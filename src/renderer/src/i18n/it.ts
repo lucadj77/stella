@@ -2553,6 +2553,8 @@ export const it: Record<MessageKey, string> = {
   'documents.export.booklet': 'PDF a libretto',
   'documents.export.bookletHint':
     'Scegli il foglio: due o quattro pagine per facciata, in ordine per la stampa fronte-retro, da piegare e infilare',
+  'export.previewFades':
+    'Alcuni componenti o pagine hanno una dissolvenza: Anteprima del Mac non disegna le dissolvenze. Apri il PDF con un browser (Chrome, Safari, Firefox) o con Adobe Acrobat, e stampa da lì.',
   'documents.booklet.sheet': 'Foglio',
   'documents.booklet.sheetHint':
     'Due pagine per facciata se il foglio tiene una coppia (A5 su A4), quattro se ne tiene due (A6 su A4); le pagine più piccole stanno al centro con i segni di taglio. Le pagine bianche vanno al centro del libretto, da togliere dopo la piega.',

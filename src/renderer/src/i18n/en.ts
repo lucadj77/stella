@@ -2516,6 +2516,8 @@ export const en = {
   'documents.export.booklet': 'Booklet PDF',
   'documents.export.bookletHint':
     'Choose the sheet: two or four pages per side, ordered to print on both sides, fold and nest',
+  'export.previewFades':
+    'Some components or pages have a fade: macOS Preview does not draw fades. Open the PDF with a browser (Chrome, Safari, Firefox) or Adobe Acrobat, and print from there.',
   'documents.booklet.sheet': 'Sheet',
   'documents.booklet.sheetHint':
     'Two pages per side if the sheet holds one pair (A5 on A4), four if it holds two pairs (A6 on A4); smaller pages sit in the middle with crop marks. Blank pages go in the middle of the booklet, to remove after folding.',

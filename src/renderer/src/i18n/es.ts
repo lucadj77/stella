@@ -2563,6 +2563,8 @@ export const es: Record<MessageKey, string> = {
   'documents.export.booklet': 'PDF en folleto',
   'documents.export.bookletHint':
     'Elige la hoja: dos o cuatro páginas por cara, en orden para imprimir a doble cara, doblar y encajar',
+  'export.previewFades':
+    'Algunos componentes o páginas tienen un degradado de transparencia: Vista Previa del Mac no los dibuja. Abre el PDF con un navegador (Chrome, Safari, Firefox) o con Adobe Acrobat, e imprime desde ahí.',
   'documents.booklet.sheet': 'Hoja',
   'documents.booklet.sheetHint':
     'Dos páginas por cara si la hoja admite un par (A5 en A4), cuatro si admite dos (A6 en A4); las páginas más pequeñas quedan centradas con marcas de corte. Las páginas en blanco van en el centro del librillo, para quitarlas después de doblar.',

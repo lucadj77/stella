@@ -2596,6 +2596,8 @@ export const de: Record<MessageKey, string> = {
   'documents.export.booklet': 'PDF als Heft',
   'documents.export.bookletHint':
     'Blatt wählen: zwei oder vier Seiten pro Seite des Blatts, sortiert für beidseitigen Druck, zum Falten und Ineinanderlegen',
+  'export.previewFades':
+    'Einige Komponenten oder Seiten haben eine Überblendung: die Vorschau auf dem Mac zeichnet Überblendungen nicht. Öffne das PDF in einem Browser (Chrome, Safari, Firefox) oder in Adobe Acrobat und drucke von dort.',
   'documents.booklet.sheet': 'Blatt',
   'documents.booklet.sheetHint':
     'Zwei Seiten pro Blattseite, wenn das Blatt ein Paar fasst (A5 auf A4), vier, wenn es zwei Paare fasst (A6 auf A4); kleinere Seiten stehen mittig mit Schnittmarken. Leere Seiten kommen in die Mitte des Hefts und werden nach dem Falten entfernt.',

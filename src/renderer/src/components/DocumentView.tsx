@@ -58,6 +58,7 @@ import type {
   DocExportResult
 } from './DocumentExportDialog'
 import { docFileName } from '../../../shared/booklet'
+import { pdfHasFades } from '../../../shared/pdfFades'
 import { printHtml } from '../export/printHtml'
 import DesktopOnlyDialog from '../export/DesktopOnlyDialog'
 import InsertCardDialog from './InsertCardDialog'
@@ -509,13 +510,20 @@ export default function DocumentView({
     options: DocExportOptions
   ): Promise<DocExportResult> => {
     let booklet: BookletInfo | undefined
-    const folder = await exportFiles(kind, options, (info) => (booklet = info))
-    return booklet ? { folder, booklet } : { folder }
+    let fades = false
+    const folder = await exportFiles(
+      kind,
+      options,
+      (info) => (booklet = info),
+      (pdf) => (fades = pdfHasFades(pdf))
+    )
+    return { folder, ...(booklet ? { booklet } : {}), ...(fades ? { fades } : {}) }
   }
   const exportFiles = async (
     kind: DocExportKind,
     options: DocExportOptions,
-    onBooklet: (info: BookletInfo) => void
+    onBooklet: (info: BookletInfo) => void,
+    onPdf: (pdf: Uint8Array) => void
   ): Promise<string> => {
     const page = preview.current?.querySelector<HTMLElement>('.doc-page')
     if (!page) throw new Error('no preview')
@@ -568,6 +576,7 @@ export default function DocumentView({
         return await window.api.exportDocumentFiles([{ path: docFileName(name, kind, true), data }])
       }
       const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
+      if (data instanceof Uint8Array) onPdf(data)
       return await window.api.exportDocumentFiles([{ path: docFileName(name, kind), data }])
     } finally {
       page.style.transform = zoomed

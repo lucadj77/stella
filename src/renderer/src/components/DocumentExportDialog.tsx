@@ -31,7 +31,12 @@ export type BookletInfo = Omit<BookletResult, 'data'>
 export interface DocExportResult {
   folder: string
   booklet?: BookletInfo
+  /** Il PDF ha dissolvenze: su Mac si avvisa che Anteprima non le disegna */
+  fades?: boolean
 }
+
+/** Sul Mac Anteprima apre i PDF di base e non disegna le dissolvenze */
+const IS_MAC = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac')
 
 /** L'ultimo foglio scelto per il libretto */
 const SHEET_KEY = 'stella.bookletSheet'
@@ -89,6 +94,7 @@ export default function DocumentExportDialog({
     folder: string
     booklet: boolean
     info?: BookletInfo
+    fades?: boolean
   } | null>(null)
   const [error, setError] = useState<Message | null>(null)
   // il libretto chiede prima il foglio: il pulsante apre la scelta, poi si esporta
@@ -105,7 +111,15 @@ export default function DocumentExportDialog({
         // senza memoria del browser si riparte dall'A4
       }
     onExport(kind, { booklet })
-      .then((r) => setDone({ kind, folder: r.folder, booklet: !!booklet, info: r.booklet }))
+      .then((r) =>
+        setDone({
+          kind,
+          folder: r.folder,
+          booklet: !!booklet,
+          info: r.booklet,
+          fades: r.fades || r.booklet?.fades
+        })
+      )
       .catch((e) => setError(messageFromError(e)))
       .finally(() => setBusy(null))
   }
@@ -196,6 +210,9 @@ export default function DocumentExportDialog({
           </p>
         )}
         {done?.info && <BookletSteps info={done.info} />}
+        {done?.fades && IS_MAC && !window.api.isWeb && (
+          <p className="muted small">{t('export.previewFades')}</p>
+        )}
         {error && <p className="field-error">{t(error)}</p>}
         <div className="dialog-buttons">
           <button onClick={onClose}>{t('dialog.close')}</button>

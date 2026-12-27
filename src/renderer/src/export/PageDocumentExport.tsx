@@ -8,6 +8,7 @@ import DocumentExportDialog, {
   type DocExportResult
 } from '../components/DocumentExportDialog'
 import { docFileName } from '../../../shared/booklet'
+import { pdfHasFades } from '../../../shared/pdfFades'
 import CardSvg from '../render/CardSvg'
 import { printHtml } from './printHtml'
 import { settle } from './settle'
@@ -75,9 +76,8 @@ export default function PageDocumentExport({
       return { folder, booklet }
     }
     const data = kind === 'pdf' ? await window.api.documentPdf(html) : html
-    return {
-      folder: await window.api.exportDocumentFiles([{ path: docFileName(base, kind), data }])
-    }
+    const folder = await window.api.exportDocumentFiles([{ path: docFileName(base, kind), data }])
+    return data instanceof Uint8Array && pdfHasFades(data) ? { folder, fades: true } : { folder }
   }
   return (
     <>

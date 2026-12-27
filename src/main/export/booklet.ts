@@ -9,6 +9,7 @@ import {
   type BookletSheet
 } from '../../shared/booklet'
 import { MessageError, msg } from '../../shared/messages'
+import { pdfHasFades } from '../../shared/pdfFades'
 
 /** I segni di taglio e di piega, fuori dalla griglia, se c'è margine: 1 mm di stacco, al più 5 */
 function drawMarks(
@@ -98,6 +99,7 @@ export async function toBooklet(pdf: Uint8Array, sheet: BookletSheet): Promise<B
     data: await out.save(),
     plan,
     sheets: faces.length / 2,
-    blankLeaves: bookletBlankLeaves(count, plan.rows)
+    blankLeaves: bookletBlankLeaves(count, plan.rows),
+    fades: pdfHasFades(pdf)
   }
 }

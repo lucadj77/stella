@@ -2590,6 +2590,8 @@ export const fr: Record<MessageKey, string> = {
   'documents.export.booklet': 'PDF en livret',
   'documents.export.bookletHint':
     "Choisissez la feuille : deux ou quatre pages par face, dans l'ordre pour l'impression recto verso, à plier et emboîter",
+  'export.previewFades':
+    'Certains composants ou pages ont un fondu : Aperçu sur Mac ne dessine pas les fondus. Ouvrez le PDF avec un navigateur (Chrome, Safari, Firefox) ou Adobe Acrobat, et imprimez depuis celui-ci.',
   'documents.booklet.sheet': 'Feuille',
   'documents.booklet.sheetHint':
     'Deux pages par face si la feuille en tient une paire (A5 sur A4), quatre si elle en tient deux (A6 sur A4) ; les pages plus petites sont centrées avec des traits de coupe. Les pages blanches vont au milieu du livret, à retirer après le pliage.',

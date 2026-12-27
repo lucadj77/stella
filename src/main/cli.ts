@@ -1474,6 +1474,8 @@ async function exportPageDoc(
 /** Come stampare e piegare il libretto appena scritto */
 function printBookletSteps(made: BookletResult): void {
   for (const m of bookletSteps(made)) print(`  ${messageText(m)}`)
+  if (made.fades && process.platform === 'darwin')
+    print(`Note: ${messageText({ key: 'export.previewFades' })}`)
 }
 
 /** Note del progetto (notes/*.md), tutte o una sola */

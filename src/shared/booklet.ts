@@ -173,10 +173,12 @@ export interface BookletResult {
   sheets: number
   /** Carte bianche da togliere o ritagliare dopo la piega */
   blankLeaves: number
+  /** Le pagine hanno dissolvenze, che Anteprima del Mac non disegna */
+  fades: boolean
 }
 
 /** Come stampare, piegare e rifilare il libretto: i passi, per la finestra e la riga di comando */
-export function bookletSteps(info: Omit<BookletResult, 'data'>): Message[] {
+export function bookletSteps(info: Omit<BookletResult, 'data' | 'fades'>): Message[] {
   const { plan } = info
   const steps = [
     msg('documents.booklet.print', {
