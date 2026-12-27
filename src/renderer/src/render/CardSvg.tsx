@@ -4,7 +4,6 @@ import { applyFitText } from '../../../shared/model/fitText'
 import { featureStyle } from '../../../shared/model/fontFeatures'
 import {
   Fragment,
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -33,6 +32,7 @@ import { useI18n } from '../i18n/context'
 import { isQrImage } from '../../../shared/model/qr'
 import {
   AssetsContext,
+  FittedBoxContext,
   VariablesContext,
   InlineImageReadyContext,
   OverflowCheckContext,
@@ -366,14 +366,6 @@ export function CardOutline({
  * larghezza: le carte mostrate di nuovo (al tavolo, nella griglia) partono già dalla misura giusta
  */
 const contentMemory = new Map<string, number>()
-
-/**
- * Nell'editor: riceve il riquadro disegnato dei livelli che seguono un testo (e dei testi
- * seguiti), che non è quello salvato; null quando torna quello salvato
- */
-export const FittedBoxContext = createContext<
-  ((id: string, box: { x: number; y: number; w: number; h: number } | null) => void) | null
->(null)
 
 export function LayerList({
   layers: saved,

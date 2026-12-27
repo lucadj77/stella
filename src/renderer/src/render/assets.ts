@@ -16,6 +16,14 @@ export const SourcesContext = createContext<Sources>({})
 /** File sotto assets/ del progetto aperto, per risolvere i nomi delle immagini */
 export const AssetsContext = createContext<string[]>([])
 
+/**
+ * Nell'editor: riceve il riquadro disegnato dei livelli che seguono un testo (e dei testi
+ * seguiti), che non è quello salvato; null quando torna quello salvato
+ */
+export const FittedBoxContext = createContext<
+  ((id: string, box: { x: number; y: number; w: number; h: number } | null) => void) | null
+>(null)
+
 let remoteVersion = 0
 
 /**
