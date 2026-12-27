@@ -4,6 +4,84 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.21.0
+
+### English
+
+This version brings advanced documents, whose pages are drawn with the template editor, with text that continues from page to page, text around pictures, an index and page references; a layer that shows another component of the project; the booklet PDF; a guided setup for new game tables, with grids on boards, phases with laps and resizable pieces; easier writing on the table; flipping for every layer; ⌘N / Ctrl+N to add a component; and a more reliable StellaSync. It includes the 1.21.0 betas.
+
+#### New
+
+- **Advanced documents.** In **Documents**, **New advanced document** makes a document whose pages are drawn with the template editor: one row of the sheet per page, a page template in A4, A5, Letter, A4 landscape or any size, with ready variants (cover, text and picture, picture, back). Pages can show the real components of the project. **Export document…** makes a PDF with one page per row, PNG images or an HTML page; `stella export-doc` does the same, `stella new-doc` creates a simple document with the sections of a rulebook or, with `--advanced`, an advanced one. Advanced documents stay out of the component export, Tabletop Simulator and the game table. The current documents are now called simple documents.
+- **Advanced text features.** A text layer can take the blocks of a simple document with the **Advanced text features** switch: paragraphs, headings and lists, and also boxes, tables, images, components, card anatomies and table setups, one below the other inside its box. The ✎ button opens the document editor for that text, with a red line where the box ends.
+- **Text that continues on the next pages.** **Continue on the next pages** carries what does not fit in the box on to the pages that follow with an empty cell: write the whole text on the first page. **Add the pages** adds the missing ones; pages with a different variant take whole paragraphs, and a page without continuing text, such as a full-page picture, is skipped. It also works with the translated columns (`text@en`).
+- **Text around a layer.** **Text goes around**, in the properties of an image, shape or other layer, makes the advanced text below it leave room around its box or its shape (the non-transparent part of an image, an ellipse, a polygon or a star, also rotated), with a margin.
+- **Index and page references.** **+ Add › Index of the pages** lists page titles and headings with their page numbers, and `{page:Title}` becomes the page number of that title; **Page reference ▾** inserts one from a list. Both update when pages move, and use translated titles in other languages; the exported file then has the language code in its name (`Rules-en.pdf`).
+- **A component inside another component.** An image layer can show a component of the project (a card, a token, a board) instead of a picture, with the **Component** tool in the editor bar or the cards button next to the image name. It is the real component with the data of its row, and the reference can come from a column. Useful for reference cards, player boards that show cards and rules pages.
+- **Booklet PDF.** A button next to **Standard PDF** in **Export document…**, also with `export-doc --booklet`: two pages per sheet twice as wide as the page (A5 on landscape A4, A4 on A3), in booklet order, to print double-sided flipping on the short edge, fold in half and nest. The blank pages needed to reach a multiple of four go at the end.
+- **Guided setup for a new table.** An empty game table offers **Guided setup**: choose the components from their thumbnails, answer a few questions on each one (common or player areas, a copy for each player, cards dealt or split by a data field, hand, grids on the table or on a board, leftovers, discards, an empty deck), add pawns, cubes and counters, then the rules (turns, who starts, rounds, phases and steps, what happens by itself, the score sheet). Stella writes the table and opens it in **Prepare the table**.
+- **Grids on a board** (`grid … on=@board`): the grid moves with the board, which stays locked; **Use the grid drawn on it** takes rows, columns and sizes from the board's template.
+- **Phases with laps and their own order** (`laps=3`, `order=reverse`), shown in the turn bar and set in **Turns**. **Shuffle** can rebuild an empty deck (`reshuffle=@discards`); `on enter @common`, `on enter @area` and `phase "<phase>"` start automations on areas and in one phase.
+- **Resize pawns, dice and counters** on the table with the handle in their corner, or with **Size (%)** in **Prepare the table** (`scale=150%`).
+- **Flip any layer.** **Flip horizontally** and **Flip vertically** are in **Position and size** for every layer: shapes, texts, grids and whole groups are mirrored around the centre of their box (`layer.flipH`, `layer.flipV`).
+- **Exact position of a point.** While editing the points of a shape, the selected point shows **X** and **Y** in mm.
+- **Code while writing** (⚙, off by default): Markdown such as `**text**`, `- ` or `# ` becomes formatting as you write, in documents and in the writing panel of cards and layers; `{` opens the list of fields, variables and images.
+- **Space** block in documents, headings down to level 6, and **Outlines** in the canvas bar to see the box of every layer.
+
+#### Improved
+
+- **Writing on the game table is easier to read.** A double-click on a writable cell or a text marker opens the writing inside it, dark on light, at its final size, or in a larger box just below when the cell is too small at the current zoom. Text markers wrap while you write and hold up to 1000 characters.
+- **⌘N / Ctrl+N adds a component** after the selected one in a set (⌥N / Alt+N in the web version).
+- **Components only in Prepare the table**: the **Components** panel moved there from the **Game** menu; **Panel** and **Preferences** work there too.
+- **Public link of an online table.** Stella waits until Cloudflare has really turned the link on, asks for another one if it takes too long and warns if the tunnel closes; guests load the app compressed and cached.
+- **StellaSync.** By default only the project files and Stella's own folders are synced and backed up (**Also the other folders in the project** sends the rest). `stella sync` shows its progress, `--no-backup` skips the daily backup, backups on Drive are faster, interrupted backups are recognised, requests to Google without an answer are retried, and old locks no longer block.
+- In the anatomy window, **←**, **Auto** and **→** put each label on a side; the toolbar above the cards and the headings of the area homes stay at the top while scrolling.
+- The French card ready template has a 10 of spades, to see a two-digit index.
+
+#### Fixes
+
+- Saving no longer fails with "Invalid time value" when a set is added to an .xlsx file whose dates, written by another program, could not be read.
+- In advanced documents exported as PDF or HTML, the labels of anatomies and table setups use the text font instead of Times; the last letter of an italic line at the right edge is no longer cut; `<!-- clear -->` also moves the following text down; one click on a page's text selects it; `export-doc` stops with an error instead of writing an empty file.
+- The writing field on the table is no longer a black box with a thick blue border, and written text shrinks instead of breaking a word in two.
+
+### Italiano
+
+Questa versione porta i documenti avanzati, con le pagine disegnate nell'editor dei template, il testo che continua di pagina in pagina, il testo intorno alle immagini, l'indice e i rimandi; un livello che mostra un altro componente del progetto; il PDF a libretto; il percorso guidato per i tavoli di gioco nuovi, con griglie sui tabelloni, fasi con più giri e pezzi ridimensionabili; una scrittura più comoda sul tavolo; il ribaltamento per tutti i livelli; ⌘N / Ctrl+N per aggiungere un componente; e uno StellaSync più affidabile. Comprende le beta della 1.21.0.
+
+#### Novità
+
+- **Documenti avanzati.** In **Documenti**, **Nuovo documento avanzato** crea un documento con le pagine disegnate nell'editor dei template: una riga del foglio per pagina, un template di pagina in A4, A5, Letter, A4 orizzontale o a misura, con varianti pronte (copertina, testo e immagine, illustrazione, retro). Le pagine possono mostrare i componenti veri del progetto. **Esporta documento…** fa un PDF con una pagina per riga, immagini PNG o una pagina HTML; `stella export-doc` fa lo stesso, `stella new-doc` crea un documento semplice con le sezioni di un regolamento o, con `--advanced`, uno avanzato. I documenti avanzati restano fuori dall'esportazione dei componenti, da Tabletop Simulator e dal tavolo di gioco. I documenti di prima ora si chiamano documenti semplici.
+- **Funzioni avanzate del testo.** Un livello testo può accogliere i blocchi del documento semplice con l'interruttore **Funzioni avanzate del testo**: paragrafi, titoli ed elenchi, e anche riquadri, tabelle, immagini, componenti, anatomie e schemi del tavolo, uno sotto l'altro nel suo riquadro. Il pulsante ✎ apre l'editor dei documenti per quel testo, con una riga rossa dove finisce il riquadro.
+- **Testo che continua nelle pagine dopo.** **Continua nelle pagine dopo** porta quello che non entra nel riquadro alle pagine che seguono con la cella vuota: il testo intero si scrive nella prima pagina. **Aggiungi le pagine** aggiunge quelle che mancano; le pagine con un'altra variante ricevono paragrafi interi, e una pagina senza testo che continua, come un'illustrazione a tutta pagina, si salta. Funziona anche con le colonne tradotte (`text@en`).
+- **Testo intorno a un livello.** **Il testo gira intorno**, nelle proprietà di un'immagine, una forma o un altro livello, fa sì che il testo avanzato sotto gli lasci spazio intorno al riquadro o alla forma (la parte non trasparente di un'immagine, un'ellisse, un poligono o una stella, anche ruotati), con un margine.
+- **Indice e rimandi.** **+ Aggiungi › Indice delle pagine** elenca i titoli delle pagine e del loro testo con il numero di pagina, e `{page:Titolo}` diventa il numero della pagina di quel titolo; **Rimando ▾** ne inserisce uno da un elenco. Si aggiornano quando le pagine si spostano e nelle altre lingue usano i titoli tradotti; il file esportato ha allora il codice della lingua nel nome (`Regolamento-en.pdf`).
+- **Un componente dentro un altro componente.** Un livello immagine può mostrare un componente del progetto (una carta, un segnalino, una plancia) invece di un'immagine, con lo strumento **Componente** nella barra dell'editor o con il pulsante con le carte accanto al nome dell'immagine. È il componente vero con i dati della sua riga, e il riferimento può venire da una colonna. Utile per carte riassuntive, plance che mostrano carte e pagine di regolamento.
+- **PDF a libretto.** Un pulsante accanto a **PDF standard** in **Esporta documento…**, anche con `export-doc --booklet`: due pagine per foglio largo il doppio della pagina (A5 su A4 orizzontale, A4 su A3), nell'ordine del libretto, da stampare fronte-retro con rilegatura sul lato corto, piegare a metà e infilare. Le pagine bianche che servono per arrivare a un multiplo di quattro vanno in fondo.
+- **Percorso guidato per un tavolo nuovo.** Un tavolo di gioco vuoto propone **Percorso guidato**: scegli i componenti dalle miniature, rispondi a qualche domanda su ognuno (aree comuni o dei giocatori, una copia a testa, carte distribuite o divise da un campo dei dati, mano, griglie sul tavolo o su un tabellone, carte avanzate, scarti, mazzo finito), aggiungi pedine, cubetti e contatori, poi le regole (turni, chi inizia, round, fasi e passi, cosa succede da solo, il foglio dei punti). Stella scrive il tavolo e lo apre in **Prepara il tavolo**.
+- **Griglie su un tabellone** (`grid … on=@tabellone`): la griglia si sposta con il tabellone, che resta bloccato; **Usa la griglia disegnata sopra** prende righe, colonne e misure dal template del tabellone.
+- **Fasi con più giri e un ordine proprio** (`laps=3`, `order=reverse`), mostrate nella barra del turno e impostate in **Turni**. **Mescola** può rifare un mazzo finito (`reshuffle=@scarti`); `on enter @common`, `on enter @area` e `phase "<fase>"` fanno partire le automazioni sulle aree e in una fase.
+- **Pedine, dadi e contatori ridimensionabili** sul tavolo con la maniglia nell'angolo, o con **Misura (%)** in **Prepara il tavolo** (`scale=150%`).
+- **Specchiare qualsiasi livello.** **Rifletti in orizzontale** e **Rifletti in verticale** stanno in **Posizione e dimensioni** per tutti i livelli: forme, testi, griglie e gruppi interi si specchiano attorno al centro del loro riquadro (`livello.flipH`, `livello.flipV`).
+- **Posizione esatta di un punto.** Mentre modifichi i punti di una forma, il punto scelto mostra **X** e **Y** in mm.
+- **Codice mentre scrivi** (⚙, spento di base): il Markdown come `**testo**`, `- ` o `# ` diventa formattazione mentre scrivi, nei documenti e nel pannello di scrittura di carte e livelli; `{` apre l'elenco di campi, variabili e immagini.
+- Blocco **Spazio** nei documenti, titoli fino al livello 6, e **Contorni** nella barra della tela per vedere il riquadro di ogni livello.
+
+#### Migliorato
+
+- **Scrivere sul tavolo di gioco è più leggibile.** Il doppio clic su una casella scrivibile o su una scheda testo apre la scrittura lì dentro, scura su chiaro, della misura finale, o in un riquadro più grande subito sotto quando la casella è troppo piccola a quell'ingrandimento. Le schede testo vanno a capo mentre scrivi e tengono fino a 1000 caratteri.
+- **⌘N / Ctrl+N aggiunge un componente** dopo quello selezionato in un set (⌥N / Alt+N nella versione web).
+- **Componenti solo in Prepara il tavolo**: il pannello **Componenti** passa lì dal menu **Partita**; anche **Pannello** e **Preferenze** funzionano lì.
+- **Link pubblico del tavolo in rete.** Stella aspetta che Cloudflare abbia davvero attivato il link, ne chiede un altro se tarda e avvisa se il tunnel si chiude; gli ospiti caricano l'app compressa e in cache.
+- **StellaSync.** Di base si sincronizzano e si salvano solo i file del progetto e le cartelle di Stella (**Anche le altre cartelle del progetto** manda il resto). `stella sync` mostra l'avanzamento, `--no-backup` salta la copia del giorno, le copie su Drive sono più veloci, quelle interrotte vengono riconosciute, le richieste a Google senza risposta si ripetono e i blocchi vecchi non fermano più.
+- Nella finestra dell'anatomia **←**, **Auto** e **→** mettono ogni etichetta da un lato; la barra sopra le carte e le intestazioni delle case delle aree restano in alto mentre scorri.
+- Il template pronto carta francese ha un 10 di picche, per vedere un indice a due cifre.
+
+#### Correzioni
+
+- Il salvataggio non si ferma più con «Invalid time value» quando si aggiunge un set a un file .xlsx con date, scritte da un altro programma, che non si riuscivano a leggere.
+- Nei documenti avanzati esportati in PDF o HTML le scritte di anatomie e schemi del tavolo usano il font del testo invece del Times; l'ultima lettera di una riga in corsivo sul bordo destro non viene più tagliata; `<!-- clear -->` fa scendere anche il testo che segue; un clic sul testo di una pagina la seleziona; `export-doc` si ferma con un errore invece di scrivere un file vuoto.
+- Il campo in cui si scrive sul tavolo non è più un riquadro nero con un bordo blu spesso, e il testo scritto si stringe invece di spezzare una parola in due.
+
 ## 1.21.0-beta.9
 
 ### English
