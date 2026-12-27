@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### New
+
+- **Flip any layer.** **Flip horizontally** and **Flip vertically** are now in **Position and size** for every layer, not only images: shapes, texts (which read backwards), grids and whole groups are mirrored around the centre of their box. The box, the shadow and the fade stay where they are. Images keep mirroring the picture inside their frame, as before; the two options moved from **Fit and crop** to **Position and size**. As a column they are `layer.flipH` and `layer.flipV`.
+- **Exact position of a point.** While editing the points of a shape, the selected point shows **X** and **Y** in mm, measured like the layer's X and Y: type a number to put it exactly there.
+
+### Italiano
+
+#### Novità
+
+- **Specchiare qualsiasi livello.** **Rifletti in orizzontale** e **Rifletti in verticale** ora stanno in **Posizione e dimensioni** per tutti i livelli, non solo per le immagini: forme, testi (che si leggono al contrario), griglie e gruppi interi si specchiano attorno al centro del loro riquadro. Riquadro, ombra e dissolvenza restano dove sono. Le immagini specchiano ancora l'immagine dentro il riquadro, come prima; le due voci sono passate da **Adattamento e ritaglio** a **Posizione e dimensioni**. Come colonna sono `livello.flipH` e `livello.flipV`.
+- **Posizione esatta di un punto.** Mentre modifichi i punti di una forma, il punto scelto mostra **X** e **Y** in mm, misurati come X e Y del livello: scrivi un numero per metterlo esattamente lì.
+
 ## 1.21.0-beta.8
 
 ### English

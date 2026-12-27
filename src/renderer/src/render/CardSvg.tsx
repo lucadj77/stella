@@ -20,6 +20,7 @@ import DocTextLayer from './DocTextLayer'
 import { wrapObstacles, type WrapObstacle } from '../../../shared/model/textWrap'
 import {
   anchorPoint,
+  flipTransform,
   hexagonPoints,
   lineCurve,
   polygonVertices,
@@ -401,22 +402,24 @@ function LayerView({
       )}
       {l.fade && <FadeMask id={`${id}-fade`} layer={l} fade={l.fade} />}
       <g mask={l.fade ? `url(#${id}-fade)` : undefined}>
-        {l.type === 'shape' && <ShapeView layer={l} id={id} />}
-        {l.type === 'grid' && <GridView layer={l} id={id} uid={uid} />}
-        {l.type === 'image' && <ImageView layer={l} id={id} />}
-        {l.type === 'text' &&
-          (l.blocks ? (
-            <DocTextLayer layer={l} wrap={wrap} />
-          ) : l.curve ? (
-            richCurve(l.text) ? (
-              <CurvedMarkupView layer={l} id={id} />
+        <g transform={l.type === 'image' ? undefined : flipTransform(l)}>
+          {l.type === 'shape' && <ShapeView layer={l} id={id} />}
+          {l.type === 'grid' && <GridView layer={l} id={id} uid={uid} />}
+          {l.type === 'image' && <ImageView layer={l} id={id} />}
+          {l.type === 'text' &&
+            (l.blocks ? (
+              <DocTextLayer layer={l} wrap={wrap} />
+            ) : l.curve ? (
+              richCurve(l.text) ? (
+                <CurvedMarkupView layer={l} id={id} />
+              ) : (
+                <CurvedTextView layer={l} id={id} />
+              )
             ) : (
-              <CurvedTextView layer={l} id={id} />
-            )
-          ) : (
-            <TextView layer={l} id={id} />
-          ))}
-        {l.type === 'group' && <GroupView layer={l} id={id} uid={uid} />}
+              <TextView layer={l} id={id} />
+            ))}
+          {l.type === 'group' && <GroupView layer={l} id={id} uid={uid} />}
+        </g>
       </g>
     </g>
   )
@@ -2056,7 +2059,14 @@ function GroupView({
         {/* dentro clipPath non sono ammessi i <g>: la rotazione va sul clipPath */}
         <clipPath
           id={`${id}-clip`}
-          transform={mask.rotation ? `rotate(${mask.rotation} ${a.x} ${a.y})` : undefined}
+          transform={
+            [
+              mask.rotation ? `rotate(${mask.rotation} ${a.x} ${a.y})` : '',
+              flipTransform(mask) ?? ''
+            ]
+              .join(' ')
+              .trim() || undefined
+          }
         >
           <ShapeBody layer={mask} fill="#000" />
         </clipPath>

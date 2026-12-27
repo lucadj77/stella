@@ -1,11 +1,5 @@
 import { flattenPath, ringsBounds } from './combine'
-import {
-  anchorPoint,
-  polygonVertices,
-  rotateAround,
-  roundedPolygonPath,
-  type Point
-} from './geometry'
+import { fromContent, polygonVertices, roundedPolygonPath, type Point } from './geometry'
 import type { ShapeLayer } from './template'
 
 // Modifica dei punti di una forma: il tracciato si legge come segmenti in coordinate assolute
@@ -212,9 +206,9 @@ export function layerSegments(l: ShapeLayer): Segment[] {
 }
 
 /**
- * La forma con i segmenti nuovi (in mm, nel sistema del livello non ruotato): il riquadro si
- * adatta al tracciato e, se il livello è ruotato, si sposta in modo che i punti restino dove sono
- * sulla carta
+ * La forma con i segmenti nuovi (in mm, nel sistema del livello non ruotato e non specchiato): il
+ * riquadro si adatta al tracciato e, se il livello è ruotato o specchiato, si sposta in modo che i
+ * punti restino dove sono sulla carta
  */
 export function withSegments(l: ShapeLayer, segs: Segment[]): ShapeLayer {
   const d = segmentsToPath(segs)
@@ -222,15 +216,12 @@ export function withSegments(l: ShapeLayer, segs: Segment[]): ShapeLayer {
   // un tracciato piatto (una linea) tiene almeno un decimo di mm
   box.w = Math.max(box.w, 0.1)
   box.h = Math.max(box.h, 0.1)
-  let dx = 0
-  let dy = 0
-  if (l.rotation) {
-    const a0 = anchorPoint(l)
-    const a1 = anchorPoint({ ...l, ...box })
-    const r = rotateAround({ x: a1.x - a0.x, y: a1.y - a0.y }, { x: 0, y: 0 }, l.rotation)
-    dx = r.x - (a1.x - a0.x)
-    dy = r.y - (a1.y - a0.y)
-  }
+  // con la rotazione o la riflessione il riquadro nuovo sposterebbe il disegno (gira intorno a un
+  // altro punto, si specchia intorno a un altro centro): si trasla tutto per compensare
+  const before = fromContent(l, { x: 0, y: 0 })
+  const after = fromContent({ ...l, ...box }, { x: 0, y: 0 })
+  const dx = before.x - after.x
+  const dy = before.y - after.y
   const shifted = { ...box, x: box.x + dx, y: box.y + dy }
   const local = mapSegs(segs, (p) => ({ x: p.x + dx, y: p.y + dy }))
   const round = (v: number): number => Math.round(v * 1000) / 1000
@@ -325,6 +316,11 @@ export function movePathPoint(segs: Segment[], seg: number, pt: number, to: Poin
     }
   }
   return out
+}
+
+/** Dove sta l'arrivo del segmento seg, in mm nel sistema del livello; null se non c'è */
+export function pathPoint(segs: Segment[], seg: number): Point | null {
+  return endOf(segs, seg)
 }
 
 /** Toglie un punto (l'arrivo di un segmento); il tracciato resta con almeno due punti */

@@ -57,7 +57,7 @@ import {
   ROWS_MIME,
   type CopiedRows
 } from '../../../shared/model/rowClipboard'
-import { hitTest, toLocal, worldBounds } from '../../../shared/model/geometry'
+import { hitTest, toContent, worldBounds } from '../../../shared/model/geometry'
 import { arrangeGroup } from '../../../shared/model/arrange'
 import { walkLayers } from '../../../shared/model/normalize'
 import DataTable from '../components/DataTable'
@@ -1749,7 +1749,7 @@ function hitsAt(
     if (!hitTest(l, p) || l.opacity <= 0) continue
     if (l.type === 'group') {
       const g = arrangeGroup(l)
-      out.push(...hitsAt(g.children, toLocal(l, p), [...chain, g]), { layer: l, chain })
+      out.push(...hitsAt(g.children, toContent(l, p), [...chain, g]), { layer: l, chain })
     } else if (!isBlank(l)) out.push({ layer: l, chain })
   }
   return out

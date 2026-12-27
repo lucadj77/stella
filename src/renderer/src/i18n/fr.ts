@@ -1383,6 +1383,8 @@ export const fr: Record<MessageKey, string> = {
     'Déplacez les points de la forme sur le canevas (ou double-cliquez sur la forme). La forme devient un tracé dès que vous déplacez un point.',
   'editor.editPointsHelp':
     'Faites glisser un carré pour déplacer un point, un cercle pour modifier une courbe. Double-cliquez sur le contour pour ajouter un point ; cliquez sur un point et appuyez sur Suppr pour le supprimer. Esc pour terminer.',
+  'prop.pointPosition': 'Position du point',
+  'editor.pointPositionHint': 'Position du point choisi, en mm, mesurée comme X et Y du calque.',
   'prop.pointRadius': 'Coin de ce point',
   'editor.pointRadiusHint':
     'Arrondit le point sélectionné, en mm. Ne fonctionne que sur un point entre deux côtés droits.',

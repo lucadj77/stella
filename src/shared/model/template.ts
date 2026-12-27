@@ -151,6 +151,12 @@ export interface LayerBase {
   w: number
   h: number
   rotation: number
+  /**
+   * Il livello specchiato intorno al centro del suo riquadro, prima della rotazione. In
+   * un'immagine si specchia l'immagine dentro il riquadro (come prima della 1.21)
+   */
+  flipH: boolean
+  flipV: boolean
   anchor: Anchor
   opacity: number
   /** Fusione con ciò che sta sotto */
@@ -322,8 +328,6 @@ export interface ImageLayer extends LayerBase {
   /** Spostamento dell'immagine nel riquadro, in mm */
   offsetX: number
   offsetY: number
-  flipH: boolean
-  flipV: boolean
   tint: string | null
   /** Regolazioni: 1 = invariato */
   grayscale: boolean

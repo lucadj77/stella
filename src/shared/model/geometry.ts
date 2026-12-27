@@ -36,6 +36,44 @@ export function toLocal(l: LayerBase, p: Point): Point {
   return rotateAround(p, anchorPoint(l), -l.rotation)
 }
 
+/**
+ * Il punto riflesso intorno al centro del riquadro, come il livello specchiato in orizzontale o in
+ * verticale. La riflessione è la sua stessa inversa: va bene nei due sensi
+ */
+export function flipPoint(
+  l: Pick<LayerBase, 'x' | 'y' | 'w' | 'h' | 'flipH' | 'flipV'>,
+  p: Point
+): Point {
+  return {
+    x: l.flipH ? 2 * l.x + l.w - p.x : p.x,
+    y: l.flipV ? 2 * l.y + l.h - p.y : p.y
+  }
+}
+
+/**
+ * La riflessione del livello intorno al centro del riquadro, dentro la rotazione: ombra e
+ * dissolvenza restano dove sono, si specchia il contenuto. Le immagini si specchiano da sé
+ */
+export function flipTransform(
+  l: Pick<LayerBase, 'x' | 'y' | 'w' | 'h' | 'flipH' | 'flipV'>
+): string | undefined {
+  if (!l.flipH && !l.flipV) return undefined
+  return `translate(${l.flipH ? 2 * l.x + l.w : 0} ${l.flipV ? 2 * l.y + l.h : 0}) scale(${l.flipH ? -1 : 1} ${l.flipV ? -1 : 1})`
+}
+
+/**
+ * Dal sistema del contenitore a quello del contenuto del livello: senza rotazione e senza
+ * riflessione. Il riquadro non cambia con la riflessione, il contenuto sì (figli, punti, curve)
+ */
+export function toContent(l: LayerBase, p: Point): Point {
+  return flipPoint(l, toLocal(l, p))
+}
+
+/** Dal sistema del contenuto del livello a quello del contenitore: riflesso, poi ruotato */
+export function fromContent(l: LayerBase, p: Point): Point {
+  return rotateAround(flipPoint(l, p), anchorPoint(l), l.rotation)
+}
+
 /** Gruppi (e griglie) che contengono il livello, dal più esterno */
 export function ancestorsOf(layers: Layer[], id: string): Layer[] {
   for (const l of layers) {
@@ -48,7 +86,7 @@ export function ancestorsOf(layers: Layer[], id: string): Layer[] {
 
 /** Porta un punto della carta nel sistema dei figli dell'ultimo gruppo della catena */
 export function toFrame(p: Point, chain: LayerBase[]): Point {
-  return chain.reduce((q, g) => toLocal(g, q), p)
+  return chain.reduce((q, g) => toContent(g, q), p)
 }
 
 /** Tolleranza in mm per i livelli molto sottili, come le linee */
@@ -90,7 +128,7 @@ export function lineCurve(l: {
 
 export function hitTest(l: Layer, p: Point, pad = HIT_PAD): boolean {
   if (!l.visible || l.type === 'value') return false
-  const q = toLocal(l, p)
+  const q = toContent(l, p)
   if (l.type === 'group') return arrangeGroup(l).children.some((c) => hitTest(c, q, pad))
   if (l.type === 'shape' && l.shape === 'line' && l.bend) {
     // una linea curva si prende vicino alla curva
@@ -116,9 +154,7 @@ export function worldBounds(l: Layer, chain: LayerBase[] = []): Bounds {
     { x: l.x + l.w, y: l.y },
     { x: l.x, y: l.y + l.h },
     { x: l.x + l.w, y: l.y + l.h }
-  ].map((p) =>
-    [l, ...[...chain].reverse()].reduce((q, c) => rotateAround(q, anchorPoint(c), c.rotation), p)
-  )
+  ].map((p) => [l, ...[...chain].reverse()].reduce((q, c) => fromContent(c, q), p))
   const xs = corners.map((p) => p.x)
   const ys = corners.map((p) => p.y)
   const x = Math.min(...xs)

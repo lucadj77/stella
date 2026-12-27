@@ -1,5 +1,5 @@
 import type { Layer, TextLayer } from './template'
-import { anchorPoint, polygonVertices, rotateAround, type Point } from './geometry'
+import { anchorPoint, flipPoint, polygonVertices, rotateAround, type Point } from './geometry'
 
 // Testo che gira intorno a un livello sovrapposto (LayerBase.textAround), solo nei testi con le
 // funzioni avanzate (TextLayer.blocks): lì il testo è HTML, e il livello sopra diventa uno spazio
@@ -58,6 +58,8 @@ function layerOutline(l: Layer, follow: boolean): Point[] {
       { x: l.x + l.w, y: l.y + l.h },
       { x: l.x, y: l.y + l.h }
     ]
+  // un poligono o una stella specchiati: i vertici si riflettono intorno al centro
+  pts = pts.map((p) => flipPoint(l, p))
   if (!l.rotation) return pts
   const c = anchorPoint(l)
   return pts.map((p) => rotateAround(p, c, l.rotation))
