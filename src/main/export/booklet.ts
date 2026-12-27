@@ -1,4 +1,4 @@
-import { PDFDict, PDFDocument, PDFName, degrees, rgb, type PDFRef } from 'pdf-lib'
+import { PDFDocument, degrees, rgb } from 'pdf-lib'
 import {
   bookletBlankLeaves,
   bookletFaces,
@@ -70,7 +70,6 @@ export async function toBooklet(pdf: Uint8Array, sheet: BookletSheet): Promise<B
   const faces = bookletFaces(count, plan.rows)
   faces.forEach((face, n) => {
     const sheetPage = out.addPage([plan.width, plan.height])
-    sheetPage.node.set(PDFName.of('Group'), transparencyGroup(out))
     // i segni sul fronte bastano: il retro è specchiato sulla stessa griglia centrata
     if (n % 2 === 0) drawMarks(sheetPage, plan, width, height)
     for (const c of face) {
@@ -95,31 +94,10 @@ export async function toBooklet(pdf: Uint8Array, sheet: BookletSheet): Promise<B
   })
   const title = src.getTitle()
   if (title) out.setTitle(title)
-  // le pagine copiate si scrivono nel documento solo qui: poi si aggiunge il gruppo
-  await out.flush()
-  transparencyGroups(out, pages)
   return {
     data: await out.save(),
     plan,
     sheets: faces.length / 2,
     blankLeaves: bookletBlankLeaves(count, plan.rows)
-  }
-}
-
-/** Un gruppo di trasparenza: senza, Anteprima del Mac perde le dissolvenze (maschere morbide) */
-function transparencyGroup(doc: PDFDocument): PDFDict {
-  return doc.context.obj({ Type: 'Group', S: 'Transparency', CS: 'DeviceRGB' })
-}
-
-/**
- * Le pagine copiate diventano moduli (form XObject): con il gruppo di trasparenza le maschere
- * morbide dentro (la dissolvenza delle immagini) si disegnano anche in Anteprima e in PDFKit, come
- * nel PDF di partenza
- */
-function transparencyGroups(doc: PDFDocument, pages: { ref: PDFRef }[]): void {
-  for (const p of pages) {
-    const form = doc.context.lookup(p.ref)
-    const dict = form && 'dict' in form ? (form as { dict: PDFDict }).dict : undefined
-    dict?.set(PDFName.of('Group'), transparencyGroup(doc))
   }
 }
