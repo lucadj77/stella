@@ -4,6 +4,22 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.0-beta.5
+
+### English
+
+#### Improved
+
+- **Edit a component in a document.** When you open a component in a document again, the window now also has the caption, its position and the text beside, already set to the current values. Before, you could only choose another card.
+- **Edge around components.** Components in a document get the same thin dark edge as card anatomies and table setups, so a light card doesn't get lost on the white page.
+
+### Italiano
+
+#### Migliorato
+
+- **Modificare un componente nel documento.** Quando riapri un componente in un documento, la finestra ha anche la didascalia, la sua posizione e il testo accanto, già impostati con i valori attuali. Prima si poteva solo scegliere un'altra carta.
+- **Filo attorno ai componenti.** I componenti nel documento hanno lo stesso filo scuro e leggero dell'anatomia della carta e dello schema del tavolo, così una carta chiara non si perde sulla pagina bianca.
+
 ## 1.22.0-beta.4
 
 ### English
