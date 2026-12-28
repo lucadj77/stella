@@ -7334,6 +7334,13 @@ body[data-vision] .preview-card-inner > svg {
   background: var(--bg, #ffffff);
 }
 
+/* le finestre e gli elenchi che si aprono da lì (Stile › Formatta…, l'elenco di { con ⚙ › Codice
+   mentre scrivi) finiscono in fondo alla pagina, dopo il testo: devono stare sopra, non sotto */
+.layer-document ~ .dialog-backdrop,
+.layer-document ~ .markup-help {
+  z-index: 1250;
+}
+
 .layer-document > .document-view {
   flex: 1;
   min-height: 0;

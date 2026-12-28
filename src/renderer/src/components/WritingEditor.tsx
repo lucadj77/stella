@@ -589,7 +589,7 @@ export default function WritingEditor({
     }
     if (e.key === 'Enter' && !mod) {
       e.preventDefault()
-      if (codeTyping) markdownInline(el, true)
+      if (codeTyping) markdownInline(el, true, look.current.spanLook)
       splitLine()
       emit()
       return
@@ -624,7 +624,7 @@ export default function WritingEditor({
         onInput={() => {
           wrapLoose()
           if (codeTyping && root.current && !braces.onInput() && !lineMark())
-            markdownInline(root.current)
+            markdownInline(root.current, false, look.current.spanLook)
           emit()
         }}
         onKeyDown={onKeyDown}
