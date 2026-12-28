@@ -50,6 +50,9 @@ jobs:
           # sulle PR electron-builder salta la firma; quella ad hoc del Mac non usa segreti e senza
           # macOS dice che l'app è danneggiata
           CSC_FOR_PULL_REQUEST: 'true'
+          # certificato autofirmato di Stella (PEM con la chiave privata), usato da build/mac-sign.cjs
+          # per firmare ogni versione per Mac con lo stesso certificato; senza, firma ad hoc
+          MAC_SIGNING_CERT: ${{ secrets.MAC_SIGNING_CERT }}
       - uses: actions/upload-artifact@v4
         with:
           name: stella-${{ runner.os }}
