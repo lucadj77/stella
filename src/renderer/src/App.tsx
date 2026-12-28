@@ -1,4 +1,4 @@
-import { AMOUNT, copiesColumn, guessCopiesColumn } from '../../shared/model/copies'
+import { AMOUNT, NEW_COPIES, copiesColumn, guessCopiesColumn } from '../../shared/model/copies'
 import AdvancedDocumentDialog from './components/AdvancedDocumentDialog'
 import { freeTemplateName } from '../../shared/model/names'
 import { pageDocument } from '../../shared/model/pageDocument'
@@ -830,12 +830,15 @@ function App(): React.JSX.Element {
   const clearEditorRestore = useCallback(() => setEditorRestore(null), [])
   const [saving, setSaving] = useState(false)
   const readOnlyData = !!project?.file.dataReadOnly
-  // in sola lettura i fogli non si salvano: una modifica rifiutata non chiede di salvare
+  // in sola lettura i fogli non si salvano: una modifica rifiutata non chiede di salvare. Senza
+  // progetto aperto (schermata di ingresso) non c'è niente da salvare, anche se un segno di
+  // modifica è rimasto indietro
   const anyDirty =
-    dirty.size > 0 ||
-    (dirtySheets.size > 0 && !readOnlyData) ||
-    fileDirty ||
-    trashedTemplates.length > 0
+    !!project &&
+    (dirty.size > 0 ||
+      (dirtySheets.size > 0 && !readOnlyData) ||
+      fileDirty ||
+      trashedTemplates.length > 0)
   /** Vero, con un avviso, se il file dati è in sola lettura e quindi l'azione non si fa */
   const dataLocked = (): boolean => {
     if (!project?.file.dataReadOnly) return false
@@ -1189,7 +1192,8 @@ function App(): React.JSX.Element {
     if (!anyDirty) return true
     if (!(await confirmKey(t, 'app.discardChanges', undefined, { danger: true }))) return false
     // le modifiche scartate non si propongono più come recupero
-    if (project) void window.api.clearRecovery(project.folder)
+    // atteso: tornando alla schermata di ingresso i recenti non lo segnano più come non salvato
+    if (project) await window.api.clearRecovery(project.folder).catch(() => undefined)
     return true
   }
 
@@ -1271,6 +1275,13 @@ function App(): React.JSX.Element {
   const closeProject = async (): Promise<void> => {
     if (!(await discardOk())) return
     setProject(null)
+    // le modifiche scartate non restano segnate: chiudendo l'app non si chiede di salvarle
+    setDirty(new Set())
+    setDirtySheets(new Set())
+    setTrashedSheets(new Set())
+    setTrashedTemplates([])
+    setRestored([])
+    setFileDirty(false)
     setError(null)
     setSelected({ kind: 'set', index: 0 })
     setArea('project')
@@ -2911,7 +2922,9 @@ function App(): React.JSX.Element {
       try {
         const choice = await askChoice({
           title: t('app.closeUnsaved.title'),
-          message: t('app.closeUnsaved'),
+          message: t('app.closeUnsaved', {
+            name: project?.file.name || project?.folder.split(/[\\/]/).pop() || ''
+          }),
           ok: t('app.closeUnsaved.ok'),
           alt: t('app.closeUnsaved.alt'),
           altDanger: true
@@ -2994,16 +3007,18 @@ function App(): React.JSX.Element {
     const tpl = fresh ?? project.templates.find((x) => x.name === template) ?? null
     // un foglio non collegato si riprende dal file con le sue righe; si rilegge al salvataggio
     // un foglio già usato da un altro set si condivide: stessi dati, template diverso
-    const data: Sheet = sheetName
+    const found = sheetName
       ? (project.sets.find((x) => x.data?.name === sheetName)?.data ??
-        project.unusedData?.find((x) => x.name === sheetName) ??
-        newSheet(sheetName, tpl))
-      : dieSheet(newSheet(name, tpl), tpl)
+        project.unusedData?.find((x) => x.name === sheetName))
+      : undefined
+    // un foglio nuovo ha la colonna delle copie dei set nuovi (`copies`), scritta nel set
+    const data: Sheet = found ?? dieSheet(newSheet(sheetName ?? name, tpl), tpl)
+    const column = found ? copies : NEW_COPIES
     const def = {
       name,
       template,
       ...(data.name !== name ? { sheet: data.name } : {}),
-      ...(copies ? { copies } : {})
+      ...(column ? { copies: column } : {})
     }
     setHistory((h) => ({
       past: [...h.past, { sets: project.sets, file: project.file }],
@@ -3113,7 +3128,7 @@ function App(): React.JSX.Element {
     }
     const data: Sheet = src.data
       ? { ...src.data, name, rows: src.data.rows.map((r) => [...r]) }
-      : { name, headers: ['amount'], rows: [] }
+      : { name, headers: [copiesColumn(src)], rows: [] }
     const def = { name, template: src.template, ...(src.copies ? { copies: src.copies } : {}) }
     setHistory((h) => ({
       past: [...h.past, { sets: project.sets, file: project.file }],

@@ -12,10 +12,13 @@ import { softOf } from './outlineFilter'
 export function TextOutline({
   r,
   color,
-  soft = softOf(r)
+  soft = softOf(r),
+  paint
 }: {
   r: number
   color: string
+  /** Contorno sfumato: il rettangolo con la sfumatura (vedi OutlinePaint in CardSvg) e dove sta */
+  paint?: { id: string; x: number; y: number; w: number; h: number }
   /** la sfocatura che toglie i gradini, nelle unità del filtro (il testo è ingrandito, l'immagine in mm) */
   soft?: number
 }): React.JSX.Element {
@@ -36,7 +39,18 @@ export function TextOutline({
       <feComponentTransfer result="smooth">
         <feFuncA type="linear" slope={8} intercept={-3.5} />
       </feComponentTransfer>
-      <feFlood floodColor={color} />
+      {paint ? (
+        <feImage
+          href={`#${paint.id}`}
+          x={paint.x}
+          y={paint.y}
+          width={paint.w}
+          height={paint.h}
+          preserveAspectRatio="none"
+        />
+      ) : (
+        <feFlood floodColor={color} />
+      )}
       <feComposite in2="smooth" operator="in" />
       <feMerge>
         <feMergeNode />

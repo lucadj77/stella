@@ -1,4 +1,5 @@
 import type { Sheet } from '../project'
+import { isCopiesName } from './copies'
 
 // Importare in un set un foglio preso da un altro file: anteprima di cosa cambia, poi le righe
 // nuove al posto di quelle del set. Le righe si riconoscono da una colonna chiave (la prima con
@@ -31,7 +32,7 @@ const uniqueValues = (s: Sheet, col: number): boolean => {
 /** La colonna chiave: comune ai due fogli, con valori pieni e tutti diversi in entrambi */
 export function importKey(old: Sheet, next: Sheet): string | null {
   for (const h of next.headers) {
-    if (h === 'amount') continue
+    if (isCopiesName(h)) continue
     const i = old.headers.indexOf(h)
     if (i >= 0 && uniqueValues(old, i) && uniqueValues(next, next.headers.indexOf(h))) return h
   }

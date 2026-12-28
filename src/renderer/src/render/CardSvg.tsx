@@ -15,7 +15,7 @@ import {
 } from 'react'
 import { arrangeGroup } from '../../../shared/model/arrange'
 import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model/combine'
-import { smoothStops } from './smoothGradient'
+import { smoothCss, smoothStops } from './smoothGradient'
 import { isRemoteImage, resolveAsset } from '../../../shared/model/assets'
 import DocTextLayer from './DocTextLayer'
 import { wrapObstacles, type WrapObstacle } from '../../../shared/model/textWrap'
@@ -538,7 +538,7 @@ function LayerEffects({ id, layer: l }: { id: string; layer: LayerBase }): React
           <feMergeNode key={k} in={k} />
         ))}
       </feMerge>
-      {l.shadow && (
+      {l.shadow && (l.shadow.strength ?? 1) === 1 && (
         <feDropShadow
           in="fx-all"
           dx={l.shadow.dx}
@@ -546,6 +546,22 @@ function LayerEffects({ id, layer: l }: { id: string; layer: LayerBase }): React
           stdDeviation={l.shadow.blur / 2}
           floodColor={l.shadow.color}
         />
+      )}
+      {/* con l'intensità la sagoma sfocata si moltiplica: più scura senza allargarsi */}
+      {l.shadow && (l.shadow.strength ?? 1) !== 1 && (
+        <>
+          <feGaussianBlur in="fx-all" stdDeviation={l.shadow.blur / 2} />
+          <feOffset dx={l.shadow.dx} dy={l.shadow.dy} />
+          <feComponentTransfer result="fx-sd-a">
+            <feFuncA type="linear" slope={l.shadow.strength} />
+          </feComponentTransfer>
+          <feFlood floodColor={l.shadow.color} />
+          <feComposite in2="fx-sd-a" operator="in" />
+          <feMerge>
+            <feMergeNode />
+            <feMergeNode in="fx-all" />
+          </feMerge>
+        </>
       )}
     </filter>
   )
@@ -696,22 +712,100 @@ function ShapeView({ layer: l, id }: { layer: ShapeLayer; id: string }): React.J
     />
   )
   const fill = gradient ? `url(#${id}-fill)` : (l.fill ?? 'none')
+  // il contorno sfumato, nello stesso spazio del riempimento
+  const line = strokePaint(
+    l.stroke,
+    `${id}-stroke`,
+    l.shape === 'path' && !l.combined && !roundedD(l) ? { x: 0, y: 0, w: 1, h: 1 } : l
+  )
   return (
     <>
       {def}
-      <ShapeBody layer={l} fill={fill} />
+      {line.def}
+      <ShapeBody layer={l} fill={fill} stroke={line.stroke} />
     </>
   )
 }
 
+/**
+ * Il contorno sfumato di un testo o di un'immagine: il filtro allarga la sagoma e la riempie con
+ * un rettangolo sfumato (feImage). La sfumatura va sul riquadro `box`; il rettangolo lo supera di
+ * `pad`, dove il contorno esce dal riquadro, con i colori dei due capi
+ */
+function outlinePaint(
+  color: string,
+  id: string,
+  box: { x: number; y: number; w: number; h: number },
+  pad: number
+): {
+  def: React.JSX.Element | null
+  paint?: { id: string; x: number; y: number; w: number; h: number }
+} {
+  const g = isGradient(color) ? parseGradient(color) : null
+  if (!g) return { def: null }
+  const rect = { x: box.x - pad, y: box.y - pad, w: box.w + 2 * pad, h: box.h + 2 * pad }
+  return {
+    paint: { id: `${id}-r`, ...rect },
+    def: (
+      <>
+        <GradientDef id={`${id}-g`} gradient={g} box={box} />
+        <defs>
+          <rect
+            id={`${id}-r`}
+            x={rect.x}
+            y={rect.y}
+            width={rect.w}
+            height={rect.h}
+            fill={`url(#${id}-g)`}
+          />
+        </defs>
+      </>
+    )
+  }
+}
+
+/** Il primo colore di una sfumatura, o il colore com'è */
+function solidOf(color: string): string {
+  const g = isGradient(color) ? parseGradient(color) : null
+  return g ? g.stops[0].color : color
+}
+
+/** Il colore di un testo sfumato in CSS: le lettere mostrano la sfumatura del riquadro */
+function textPaint(color: string): React.CSSProperties {
+  const g = isGradient(color) ? parseGradient(color) : null
+  if (!g) return { color }
+  return {
+    // icone e segni che usano il colore del testo prendono il primo colore
+    color: g.stops[0].color,
+    backgroundImage: smoothCss(g.kind, g.angle, g.stops),
+    WebkitBackgroundClip: 'text',
+    backgroundClip: 'text',
+    WebkitTextFillColor: 'transparent'
+  }
+}
+
+/** Il colore del contorno: a tinta unita resta com'è, sfumato diventa un url() con la sua sfumatura */
+function strokePaint(
+  s: Stroke | null,
+  id: string,
+  box: { x: number; y: number; w: number; h: number }
+): { stroke?: string; def: React.JSX.Element | null } {
+  if (!s || !isGradient(s.color)) return { def: null }
+  const { fill, def } = paintOf(s.color, id, box)
+  return { stroke: fill, def }
+}
+
 export function ShapeBody({
   layer: l,
-  fill
+  fill,
+  stroke
 }: {
   layer: ShapeLayer
   fill: string
+  /** Il contorno sfumato (url della sfumatura), al posto del colore del contorno */
+  stroke?: string
 }): React.JSX.Element {
-  const paint = { fill, ...strokeProps(l.stroke) }
+  const paint = { fill, ...strokeProps(l.stroke), ...(stroke && { stroke }) }
   switch (l.shape) {
     case 'ellipse':
       return <ellipse cx={l.x + l.w / 2} cy={l.y + l.h / 2} rx={l.w / 2} ry={l.h / 2} {...paint} />
@@ -725,9 +819,12 @@ export function ShapeBody({
         />
       )
     case 'line': {
-      const ink = strokeProps(
-        l.stroke ?? { color: isGradient(l.fill) ? '#000' : (l.fill ?? '#000'), width: 0.3 }
-      )
+      const ink = {
+        ...strokeProps(
+          l.stroke ?? { color: isGradient(l.fill) ? '#000' : (l.fill ?? '#000'), width: 0.3 }
+        ),
+        ...(stroke && { stroke })
+      }
       const cy = l.y + l.h / 2
       // curva: una quadratica con il centro a `bend` mm dalla retta
       const { from, control: c, to } = lineCurve(l)
@@ -751,7 +848,7 @@ export function ShapeBody({
           d={l.path}
           transform={`translate(${l.x} ${l.y}) scale(${l.w} ${l.h})`}
           fill={fill}
-          stroke={l.stroke?.color}
+          stroke={stroke ?? l.stroke?.color}
           strokeWidth={typeof sw === 'number' ? sw / k : undefined}
           {...(l.stroke ? roundEnds(l.stroke) : {})}
           {...(l.stroke && typeof sw === 'number' ? dash(l.stroke, sw / k) : {})}
@@ -821,9 +918,16 @@ function GridView({
   const r = Math.max(0, Math.min(l.backgroundRadius, b.w / 2, b.h / 2))
   const groups = cellGroups(l, cells)
   const paints = groups.map((g, k) => paintOf(g.look.fill, `${id}-fill${k || ''}`, box))
+  // i contorni sfumati: il bordo della griglia e quello delle caselle, sul riquadro del livello
+  const border = strokePaint(l.border, `${id}-border`, box)
+  const lines = groups.map((g, k) => strokePaint(g.look.stroke, `${id}-stroke${k || ''}`, box))
   return (
     <>
       {back.def}
+      {border.def}
+      {lines.map((p, k) => (
+        <Fragment key={k}>{p.def}</Fragment>
+      ))}
       {paints.map((p, k) => (
         <Fragment key={k}>{p.def}</Fragment>
       ))}
@@ -845,6 +949,7 @@ function GridView({
               rx={r || undefined}
               fill={back.fill}
               {...strokeProps(l.border)}
+              {...(border.stroke && { stroke: border.stroke })}
             />
           )}
           {groups.map(
@@ -856,6 +961,7 @@ function GridView({
                   fill={paints[k].fill}
                   strokeLinejoin="round"
                   {...strokeProps(look.stroke)}
+                  {...(lines[k].stroke && { stroke: lines[k].stroke })}
                 />
               )
           )}
@@ -1071,6 +1177,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
   const filter = adjusted ? `url(#${id}-adj)` : undefined
   const tile = l.fit === 'tile' && size
   const outline = l.stroke ? strokeWidth(l.stroke) : 0
+  const ring = l.stroke ? outlinePaint(l.stroke.color, `${id}-ring`, l, outline) : { def: null }
   // ogni piastrella è la variabile intera, come nel testo: lo sfondo riempie la piastrella e
   // l'immagine si restringe del margine dello sfondo, intorno al centro
   const tileBackdrop = tile ? l.backdrop : undefined
@@ -1089,6 +1196,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
     !!origins &&
     !!filter &&
     !!l.tint &&
+    !isGradient(l.tint) &&
     !crop &&
     !l.grayscale &&
     l.brightness === 1 &&
@@ -1182,6 +1290,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
       </defs>
       {/* il contorno segue la sagoma di ciò che si vede (la trasparenza della PNG o della SVG),
           come quello del testo; su un'immagine opaca la sagoma è il rettangolo dell'immagine */}
+      {ring.def}
       {outline > 0 && l.stroke && (
         <defs>
           <filter
@@ -1192,7 +1301,12 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
             width={2 * l.w + 2 * outline}
             height={2 * l.h + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} soft={outline * 0.3} />
+            <TextOutline
+              r={outline}
+              color={l.stroke.color}
+              soft={outline * 0.3}
+              paint={ring.paint}
+            />
           </filter>
         </defs>
       )}
@@ -1294,31 +1408,69 @@ function TileImages({
  * si stende sopra l'immagine: piena la ricolora del tutto, semitrasparente (#00000033) la
  * scurisce o la colora solo in parte, e l'immagine resta opaca.
  */
+/** Una sfumatura come immagine SVG (data URL) quadrata, da stendere su un riquadro */
+function gradientImage(color: string): string | null {
+  const g = parseGradient(color)
+  if (!g) return null
+  const stops = smoothStops(g.stops)
+    .map((x) => `<stop offset="${x.at}" stop-color="${x.color}" stop-opacity="${x.opacity}"/>`)
+    .join('')
+  const e = linearEnds(g.angle, { x: 0, y: 0, w: 100, h: 100 })
+  const def =
+    g.kind === 'linear'
+      ? `<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}">${stops}</linearGradient>`
+      : `<radialGradient id="g" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="${Math.hypot(100, 100) / 2}">${stops}</radialGradient>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="none"><defs>${def}</defs><rect width="100" height="100" fill="url(#g)"/></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
 function ImageFilter({ id, layer: l }: { id: string; layer: ImageLayer }): React.JSX.Element {
   const sat = l.grayscale ? 0 : l.saturation
   const slope = l.brightness * l.contrast
   const intercept = 0.5 - 0.5 * l.contrast
+  // una tinta sfumata: un'immagine della sfumatura stesa sull'immagine, in unità del suo
+  // riquadro (l'immagine può stare in un svg annidato con unità sue)
+  const tintImage = l.tint && isGradient(l.tint) ? gradientImage(l.tint) : null
   return (
-    <filter id={id} colorInterpolationFilters="sRGB">
-      {sat !== 1 && <feColorMatrix type="saturate" values={String(sat)} result="adjusted" />}
-      {(l.brightness !== 1 || l.contrast !== 1) && (
-        <feComponentTransfer result="adjusted">
-          <feFuncR type="linear" slope={slope} intercept={intercept} />
-          <feFuncG type="linear" slope={slope} intercept={intercept} />
-          <feFuncB type="linear" slope={slope} intercept={intercept} />
-        </feComponentTransfer>
-      )}
-      {l.tint && (
-        <>
-          <feFlood floodColor={l.tint} />
-          <feComposite in2="SourceAlpha" operator="in" />
-          <feComposite
-            in2={sat !== 1 || l.brightness !== 1 || l.contrast !== 1 ? 'adjusted' : 'SourceGraphic'}
-            operator="over"
-          />
-        </>
-      )}
-    </filter>
+    <>
+      <filter
+        id={id}
+        colorInterpolationFilters="sRGB"
+        primitiveUnits={tintImage ? 'objectBoundingBox' : undefined}
+      >
+        {sat !== 1 && <feColorMatrix type="saturate" values={String(sat)} result="adjusted" />}
+        {(l.brightness !== 1 || l.contrast !== 1) && (
+          <feComponentTransfer result="adjusted">
+            <feFuncR type="linear" slope={slope} intercept={intercept} />
+            <feFuncG type="linear" slope={slope} intercept={intercept} />
+            <feFuncB type="linear" slope={slope} intercept={intercept} />
+          </feComponentTransfer>
+        )}
+        {l.tint && (
+          <>
+            {tintImage ? (
+              <feImage
+                href={tintImage}
+                x={0}
+                y={0}
+                width={1}
+                height={1}
+                preserveAspectRatio="none"
+              />
+            ) : (
+              <feFlood floodColor={l.tint} />
+            )}
+            <feComposite in2="SourceAlpha" operator="in" />
+            <feComposite
+              in2={
+                sat !== 1 || l.brightness !== 1 || l.contrast !== 1 ? 'adjusted' : 'SourceGraphic'
+              }
+              operator="over"
+            />
+          </>
+        )}
+      </filter>
+    </>
   )
 }
 
@@ -1475,6 +1627,10 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
   }, [key, base, arc.length, l.fit, l.minSize, l.maxSize, fitted, empty, s])
   const over = !!(fitted && fitted.key === key && fitted.over)
   const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const fill = paintOf(l.color, `${id}-fill`, { x: 0, y: 0, w: l.w * s, h: l.h * s })
+  const ring = l.stroke
+    ? outlinePaint(l.stroke.color, `${id}-ring`, { x: 0, y: 0, w: l.w * s, h: l.h * s }, outline)
+    : { def: null }
   const pathId = `${id}-curve`
   const anchor =
     l.align === 'center' || l.align === 'justify' ? 'middle' : l.align === 'right' ? 'end' : 'start'
@@ -1490,6 +1646,8 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
     >
       <defs>
         <path id={pathId} d={arc.d} />
+        {fill.def}
+        {ring.def}
         {outline > 0 && l.stroke && (
           <filter
             id={`${id}-outline`}
@@ -1499,7 +1657,7 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
             width={2 * l.w * s + 2 * outline}
             height={2 * l.h * s + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} />
+            <TextOutline r={outline} color={l.stroke.color} paint={ring.paint} />
           </filter>
         )}
       </defs>
@@ -1518,7 +1676,7 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
               }
             : undefined
         }
-        fill={l.color}
+        fill={fill.fill}
         opacity={empty ? 0.35 : undefined}
         textDecoration={
           [l.underline && 'underline', l.strike && 'line-through'].filter(Boolean).join(' ') ||
@@ -1626,6 +1784,9 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
         ? arc.length / 2 - usedW
         : -arc.length / 2
   const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const ring = l.stroke
+    ? outlinePaint(l.stroke.color, `${id}-ring`, { x: 0, y: 0, w: l.w * s, h: l.h * s }, outline)
+    : { def: null }
   const font: React.CSSProperties = {
     fontFamily: `'${l.font}', sans-serif`,
     fontWeight: l.weight,
@@ -1636,7 +1797,9 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
     ...featureStyle(l.features),
     ...(l.transform === 'smallcaps' ? { fontVariantCaps: 'small-caps' as const } : {}),
     ['--gc-ls' as string]: `${(l.letterSpacing / 1000) * baseMm * s}px`,
-    color: l.color,
+    // sull'arco ogni pezzo è un riquadro a sé: una sfumatura ripartirebbe a ogni pezzo, quindi
+    // la scritta prende il primo colore
+    color: solidOf(l.color),
     textDecorationLine:
       [l.underline && 'underline', l.strike && 'line-through'].filter(Boolean).join(' ') ||
       undefined,
@@ -1668,6 +1831,7 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
       data-overflow-fixed={over && l.fit !== 'shrink' && l.fit !== 'grow' ? '' : undefined}
       filter={outline > 0 ? `url(#${id}-outline)` : undefined}
     >
+      {ring.def}
       {outline > 0 && l.stroke && (
         <defs>
           <filter
@@ -1678,7 +1842,7 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
             width={2 * w + 2 * outline}
             height={2 * h + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} />
+            <TextOutline r={outline} color={l.stroke.color} paint={ring.paint} />
           </filter>
         </defs>
       )}
@@ -1909,6 +2073,9 @@ function TextView({
   // spesso, viene tagliato dal bordo del riquadro. Il filtro disegna attorno al testo già
   // disegnato, anche fuori dal riquadro, con gli angoli arrotondati.
   const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const ring = l.stroke
+    ? outlinePaint(l.stroke.color, `${id}-ring`, { x: 0, y: 0, w: l.w * s, h: l.h * s }, outline)
+    : { def: null }
   const w = l.w * s
   const h = l.h * s
   return (
@@ -1920,6 +2087,7 @@ function TextView({
       data-overflow-fixed={over && l.fit !== 'shrink' && l.fit !== 'grow' ? '' : undefined}
       filter={outline > 0 ? `url(#${id}-outline)` : undefined}
     >
+      {ring.def}
       {outline > 0 && l.stroke && (
         <defs>
           <filter
@@ -1930,7 +2098,7 @@ function TextView({
             width={2 * w + 2 * outline}
             height={2 * h + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} />
+            <TextOutline r={outline} color={l.stroke.color} paint={ring.paint} />
           </filter>
         </defs>
       )}
@@ -1965,7 +2133,7 @@ function TextView({
             ...(l.transform === 'smallcaps' ? { fontVariantCaps: 'small-caps' as const } : {}),
             // le immagini nel testo non seguono letter-spacing: la ricevono come margine
             ['--gc-ls' as string]: `${(l.letterSpacing / 1000) * sizeMm * s}px`,
-            color: l.color,
+            ...textPaint(l.color),
             textAlign: l.align,
             textTransform:
               l.transform === 'upper'

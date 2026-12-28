@@ -24,7 +24,7 @@ await annotate(win, [
   [win.locator('.editor-toolbar button').first(), 1, { dx: -14, dy: -14 }],
   [win.locator('aside.layers h2').first(), 2, { dx: 70 }],
   [win.locator('.editor-center').first(), 3, 'tl'],
-  [props.locator('h3, h2').first(), 4, { dx: 120 }],
+  [props.locator('.prop-tabs').first(), 4, { dx: 120 }],
   [win.getByRole('button', { name: T['editor.zoomFit'], exact: true }), 5, 'after'],
   [win.locator('.preview-data').first(), 6, 'before']
 ])
@@ -37,6 +37,12 @@ const panel = async (h) => {
 await clearAnnotations(win)
 // pannello del testo: le essenziali in alto, aperto il pannello Tipografia
 await shot(win, `${lang}/proprieta-testo`, await panel(904))
+// la scheda Livello del testo: nome, posizione, visibilità, poi trasformazioni ed effetti
+await props.getByRole('tab', { name: T['editor.layerTab'] }).click()
+await win.waitForTimeout(400)
+await shot(win, `${lang}/proprieta-livello`, await panel(600))
+await props.getByRole('tab', { name: T['layerType.text'] }).click()
+await win.waitForTimeout(300)
 // formula: livello rango
 await layer(it ? 'rango' : 'rank').click()
 await win.waitForTimeout(500)
@@ -53,7 +59,7 @@ await shot(win, `${lang}/proprieta-forma`, await panel(904))
 await layer(it ? 'forza' : 'strength').click()
 await layer(it ? 'rango' : 'rank').click({ modifiers: ['Shift'] })
 await win.waitForTimeout(500)
-// i pulsanti sono la prima riga di posizione e dimensioni: il riquadro arriva fin sotto di loro
+// i pulsanti stanno in cima alla scheda Livello: il riquadro arriva fin sotto di loro
 const al = await props.locator('.align-section').first().boundingBox()
 await shot(win, `${lang}/allinea`, await panel(Math.round(al.y + al.height + 12 - 96)))
 // retro

@@ -115,7 +115,8 @@ describe('Tabletop Creator project', () => {
     const sheet = r.sheets[0]
     expect(sheet.name).toBe('nemici')
     const row = Object.fromEntries(sheet.headers.map((h, i) => [h, sheet.rows[0][i]]))
-    expect(row).toMatchObject({ amount: '2', nome: 'GOBLIN {spada}', fondo: '#A62BA0' })
+    expect(row).toMatchObject({ copies: '2', nome: 'GOBLIN {spada}', fondo: '#A62BA0' })
+    expect(r.file.sets[0]).toMatchObject({ name: 'nemici', copies: 'copies' })
   })
 
   it('converts variables, library icons and reserved names', () => {

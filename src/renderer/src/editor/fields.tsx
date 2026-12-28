@@ -3,7 +3,7 @@ import NumInput from '../components/NumInput'
 import HelpTip from '../components/HelpTip'
 import { useContext, useId, useMemo, useState } from 'react'
 import { smoothCss } from '../render/smoothGradient'
-import { palette, resolveFont } from '../../../shared/model/variables'
+import { palette, resolveColor, resolveFont } from '../../../shared/model/variables'
 import { VariablesContext } from '../render/assets'
 import { ColorFieldsContext } from './colorFields'
 import type { Bevel, Fade, Shadow, Slice, Stroke } from '../../../shared/model/template'
@@ -22,7 +22,7 @@ import { badFeatures } from '../../../shared/model/fontFeatures'
 import MarkupTextarea from '../components/MarkupTextarea'
 import { APP_FONTS, useProjectFonts } from '../render/fonts'
 import FontPicker from '../components/FontPicker'
-import { ColorSwatch } from '../components/ColorPicker'
+import { ColorPopover, ColorSwatch } from '../components/ColorPicker'
 
 // Campi del pannello proprietà. Ogni modifica si applica subito, mentre si scrive: cambiare
 // selezione o fare clic sulla carta non la perde. Annulla (⌘Z) torna indietro.
@@ -317,8 +317,15 @@ export function FontField({
   hint,
   value,
   placeholder,
-  onChange
-}: Base & { value: string; placeholder?: string; onChange(v: string): void }): React.JSX.Element {
+  onChange,
+  extra
+}: Base & {
+  value: string
+  placeholder?: string
+  onChange(v: string): void
+  /** Dopo il tasto Aa: il tasto che apre il pannello Carattere */
+  extra?: React.ReactNode
+}): React.JSX.Element {
   const { t } = useI18n()
   const fonts = useProjectFonts()
   const listId = useId()
@@ -340,13 +347,16 @@ export function FontField({
         placeholder={placeholder}
         onChange={onChange}
         action={
-          <button
-            className="pick-btn"
-            title={t('fonts.openPicker')}
-            onClick={() => setPicking(true)}
-          >
-            Aa
-          </button>
+          <>
+            <button
+              className="pick-btn"
+              title={t('fonts.openPicker')}
+              onClick={() => setPicking(true)}
+            >
+              Aa
+            </button>
+            {extra}
+          </>
         }
       />
       {picking && <FontPicker value={value} onPick={onChange} onClose={() => setPicking(false)} />}
@@ -495,6 +505,94 @@ export function AlignIcon({
   )
 }
 
+type TextH = 'left' | 'center' | 'right'
+type TextV = 'top' | 'middle' | 'bottom'
+
+/**
+ * Allineamento di un testo: nove tasti (orizzontale per colonna, verticale per riga) e la spunta
+ * Giustificato, che allinea le righe ai due lati e tiene la riga scelta. Un tasto toglie la spunta
+ */
+export function TextAlignField({
+  label,
+  hint,
+  disabled,
+  align,
+  valign,
+  names,
+  justifyLabel,
+  onChange
+}: Base & {
+  align: TextH | 'justify'
+  valign: TextV
+  /** I nomi delle posizioni, per i suggerimenti dei tasti */
+  names: { h: Record<TextH, string>; v: Record<TextV, string> }
+  justifyLabel: string
+  onChange(align: TextH | 'justify', valign: TextV): void
+}): React.JSX.Element {
+  const H: TextH[] = ['left', 'center', 'right']
+  const V: TextV[] = ['top', 'middle', 'bottom']
+  const justify = align === 'justify'
+  return (
+    <Row label={label} hint={hint} disabled={disabled}>
+      <span className="text-align-field">
+        <span className="text-align-grid" role="group" aria-label={label}>
+          {V.map((v) =>
+            H.map((h) => {
+              const on = valign === v && (justify || align === h)
+              const name = `${names.v[v]}, ${names.h[h]}`
+              return (
+                <button
+                  key={`${v}-${h}`}
+                  type="button"
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={on}
+                  className={on ? 'active' : ''}
+                  disabled={disabled}
+                  onClick={() => onChange(justify ? 'justify' : h, v)}
+                >
+                  <TextAlignIcon h={justify ? 'justify' : h} v={v} />
+                </button>
+              )
+            })
+          )}
+        </span>
+        <label className="text-align-justify">
+          <input
+            type="checkbox"
+            checked={justify}
+            disabled={disabled}
+            onChange={(e) => onChange(e.target.checked ? 'justify' : 'left', valign)}
+          />
+          {justifyLabel}
+        </label>
+      </span>
+    </Row>
+  )
+}
+
+/** Tre righe nel riquadro, nella posizione del tasto */
+function TextAlignIcon({ h, v }: { h: TextH | 'justify'; v: TextV }): React.JSX.Element {
+  const top = v === 'top' ? 2.5 : v === 'middle' ? 5.5 : 8.5
+  const widths = h === 'justify' ? [11, 11, 11] : [11, 7, 9]
+  const x = (w: number): number => (h === 'right' ? 13.5 - w : h === 'center' ? 8 - w / 2 : 2.5)
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+      {widths.map((w, i) => (
+        <rect
+          key={i}
+          x={x(w)}
+          y={top + i * 2.5}
+          width={w}
+          height="1.4"
+          rx="0.6"
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  )
+}
+
 export function CheckField({
   label,
   hint,
@@ -526,11 +624,14 @@ const isColor = (t: string): boolean =>
 function ColorInput({
   value,
   onChange,
-  disabled
+  disabled,
+  swatch
 }: {
   value: string
   onChange(v: string): void
   disabled?: boolean
+  /** false: senza campione (lo mette chi lo usa) */
+  swatch?: false
 }): React.JSX.Element {
   const live = useLive(value, (t) => t.trim() !== value && onChange(t.trim()), isColor)
   // i colori del progetto si scrivono per nome: il campione mostra il colore che indicano
@@ -540,7 +641,7 @@ function ColorInput({
   const fields = useContext(ColorFieldsContext)
   return (
     <>
-      <ColorSwatch value={value} disabled={disabled} onChange={onChange} />
+      {swatch !== false && <ColorSwatch value={value} disabled={disabled} onChange={onChange} />}
       <input
         className="color-text"
         disabled={disabled}
@@ -603,10 +704,13 @@ export function StrokeField({
   onChange,
   allowPercent,
   dashable,
-  widthTitle
+  widthTitle,
+  gradient: canGradient
 }: Base & {
   value: Stroke | null
   onChange(v: Stroke | null): void
+  /** Il contorno può essere sfumato */
+  gradient?: boolean
   /** Il testo accetta lo spessore in % della dimensione */
   allowPercent?: boolean
   /** Linea continua, tratteggiata o a punti (non per il contorno del testo) */
@@ -625,43 +729,62 @@ export function StrokeField({
     },
     (s) => isPercent(s) || (parseNumber(s) ?? -1) >= 0
   )
+  const setColor = (color: string): void => {
+    if (value) onChange({ ...value, color })
+  }
   return (
-    <Row label={label} hint={hint}>
-      <input
-        type="checkbox"
-        checked={value !== null}
-        title={t('field.enabled')}
-        onChange={(e) => onChange(e.target.checked ? { color: '#000000', width: 0.3 } : null)}
-      />
-      {value ? (
-        <>
-          <ColorInput value={value.color} onChange={(color) => onChange({ ...value, color })} />
-          <input
-            className="num narrow"
-            title={
-              widthTitle ?? (allowPercent ? t('field.strokeWidthPercent') : t('field.strokeWidth'))
-            }
-            {...width.bind}
-            onKeyDown={blurOnEnter}
-          />
-          {dashable && (
-            <select
-              className="narrow-select"
-              title={t('field.dash')}
-              value={value.dash ?? 'solid'}
-              onChange={(e) => {
-                const { dash: _old, ...rest } = value
-                void _old
-                const d = e.target.value
-                onChange(d === 'dashed' || d === 'dotted' ? { ...rest, dash: d } : rest)
-              }}
-            >
-              <option value="solid">{t('dash.solid')}</option>
-              <option value="dashed">{t('dash.dashed')}</option>
-              <option value="dotted">{t('dash.dotted')}</option>
-            </select>
-          )}
-          {dashable && (
+    <>
+      <Row label={label} hint={hint}>
+        <input
+          type="checkbox"
+          checked={value !== null}
+          title={t('field.enabled')}
+          onChange={(e) => onChange(e.target.checked ? { color: '#000000', width: 0.3 } : null)}
+        />
+        {value ? (
+          <>
+            {canGradient ? (
+              <PaintInput value={value.color} onChange={setColor} />
+            ) : (
+              <ColorInput value={value.color} onChange={setColor} />
+            )}
+            <input
+              className="num narrow"
+              title={
+                widthTitle ??
+                (allowPercent ? t('field.strokeWidthPercent') : t('field.strokeWidth'))
+              }
+              {...width.bind}
+              onKeyDown={blurOnEnter}
+            />
+          </>
+        ) : (
+          <span className="muted">{t('field.none')}</span>
+        )}
+      </Row>
+      {/* tipo di linea e capi tondi: sotto il contorno, solo quando c'è */}
+      {value && dashable && (
+        <div className="field-group">
+          <Row label={t('field.dash')}>
+            <span className="segmented icon-choice" role="group" aria-label={t('field.dash')}>
+              {(['solid', 'dashed', 'dotted'] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={(value.dash ?? 'solid') === d ? 'active' : ''}
+                  title={t(`dash.${d}`)}
+                  aria-label={t(`dash.${d}`)}
+                  aria-pressed={(value.dash ?? 'solid') === d}
+                  onClick={() => {
+                    const { dash: _old, ...rest } = value
+                    void _old
+                    onChange(d === 'solid' ? rest : { ...rest, dash: d })
+                  }}
+                >
+                  <DashIcon dash={d} />
+                </button>
+              ))}
+            </span>
             <label className="check" title={t('field.strokeRoundHint')}>
               <input
                 type="checkbox"
@@ -674,12 +797,28 @@ export function StrokeField({
               />
               {t('field.strokeRound')}
             </label>
-          )}
-        </>
-      ) : (
-        <span className="muted">{t('field.none')}</span>
+          </Row>
+        </div>
       )}
-    </Row>
+    </>
+  )
+}
+
+/** Linea continua, tratteggiata o a punti */
+function DashIcon({ dash }: { dash: 'solid' | 'dashed' | 'dotted' }): React.JSX.Element {
+  return (
+    <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+      <line
+        x1="2"
+        y1="6"
+        x2="20"
+        y2="6"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap={dash === 'dotted' ? 'round' : 'butt'}
+        strokeDasharray={dash === 'dashed' ? '5 3' : dash === 'dotted' ? '0.1 4' : undefined}
+      />
+    </svg>
   )
 }
 
@@ -687,13 +826,16 @@ export function ShadowFields({
   value,
   onChange,
   hint,
-  label
+  label,
+  strength
 }: {
   value: Shadow | null
   onChange(v: Shadow | null): void
   hint?: string
   /** Etichetta del colore: per l'ombra interna */
   label?: string
+  /** Mostra l'intensità (solo l'ombra esterna) */
+  strength?: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
   return (
@@ -703,9 +845,15 @@ export function ShadowFields({
         hint={hint}
         value={value?.color ?? null}
         nullable
-        fallback="#00000080"
+        fallback={strength ? '#000000B3' : '#00000080'}
         onChange={(color) =>
-          onChange(color === null ? null : { blur: 0.5, dx: 0.3, dy: 0.3, ...value, color })
+          onChange(
+            color === null
+              ? null
+              : strength
+                ? { blur: 1, dx: 0.6, dy: 0.6, ...value, color }
+                : { blur: 0.5, dx: 0.3, dy: 0.3, ...value, color }
+          )
         }
       />
       {value && (
@@ -732,6 +880,21 @@ export function ShadowFields({
             unit="mm"
             onChange={(dy) => onChange({ ...value, dy })}
           />
+          {strength && (
+            <NumberField
+              label={t('prop.shadowStrength')}
+              hint={t('prop.shadowStrengthHint')}
+              value={value.strength ?? 1}
+              min={1}
+              max={5}
+              step={0.5}
+              onChange={(k) => {
+                const { strength: _drop, ...rest } = value
+                void _drop
+                onChange(k > 1 ? { ...rest, strength: Math.min(5, k) } : rest)
+              }}
+            />
+          )}
         </div>
       )}
     </>
@@ -1017,6 +1180,134 @@ export function SizeFields({
 }
 
 /**
+ * Campione di un colore che può essere sfumato: il clic apre la finestrella con la scelta tra
+ * colore e sfumatura, e sotto il selettore del colore o i colori della sfumatura
+ */
+function PaintSwatch({
+  value,
+  onChange
+}: {
+  value: string
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const pal = useMemo(() => palette(variables), [variables])
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const g = isGradient(value) ? parseGradient(value) : null
+  const solid = g ? g.stops[0].color : value
+  // i colori del progetto si scrivono per nome: nel campione vale il colore che indicano
+  const shown = g
+    ? smoothCss(
+        g.kind,
+        g.angle,
+        g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
+      )
+    : gradientCss(resolveColor(value, pal), pal)
+  // un colore del progetto che è una sfumatura
+  const namedGradient = !g && isGradient(resolveColor(value, pal))
+  const tabs = (
+    <div className="segmented paint-mode" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!g}
+        className={!g ? 'active' : ''}
+        onClick={() => g && onChange(solid)}
+      >
+        {t('fill.color')}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!!g}
+        className={g ? 'active' : ''}
+        onClick={() => {
+          if (g) return
+          // un colore del progetto che è già una sfumatura si stacca e si modifica qui
+          const named = resolveColor(value, pal)
+          onChange(namedGradient ? named : serializeGradient(gradientFrom(value)))
+        }}
+      >
+        {t('fill.gradient')}
+      </button>
+    </div>
+  )
+  return (
+    <>
+      <button
+        type="button"
+        className="color-swatch"
+        title={t('color.open')}
+        onClick={(e) => {
+          e.preventDefault()
+          setAnchor(anchor ? null : e.currentTarget)
+        }}
+      >
+        <span
+          style={{
+            background: g || namedGradient || cssColorOk(shown) ? shown : 'transparent'
+          }}
+        />
+      </button>
+      {anchor && (
+        <ColorPopover
+          anchor={anchor}
+          value={solid}
+          palette={pal}
+          onChange={onChange}
+          onClose={() => setAnchor(null)}
+          header={tabs}
+          wide={!!g}
+          saveValue={g ? value : undefined}
+          body={
+            g ? (
+              <GradientEditor g={g} onChange={(next) => onChange(serializeGradient(next))} />
+            ) : undefined
+          }
+        />
+      )}
+    </>
+  )
+}
+
+/** Un colore del progetto che è una sfumatura, in CSS per un campione; altrimenti com'è */
+function gradientCss(c: string, pal: Record<string, string>): string {
+  const g = isGradient(c) ? parseGradient(c) : null
+  return g
+    ? smoothCss(
+        g.kind,
+        g.angle,
+        g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
+      )
+    : c
+}
+
+const cssColorOk = (c: string): boolean => typeof CSS === 'undefined' || CSS.supports('color', c)
+
+/** Colore o sfumatura: campione con la finestrella; il codice si scrive solo per un colore */
+function PaintInput({
+  value,
+  onChange
+}: {
+  value: string
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  // il campione resta lo stesso elemento: passando a sfumatura la finestrella resta aperta
+  return (
+    <>
+      <PaintSwatch value={value} onChange={onChange} />
+      {isGradient(value) ? (
+        <span className="muted paint-gradient-label">{t('fill.gradient')}</span>
+      ) : (
+        <ColorInput value={value} onChange={onChange} swatch={false} />
+      )}
+    </>
+  )
+}
+
+/**
  * Riempimento di una forma: nessuno, un colore o una sfumatura. La sfumatura ha tipo, angolo
  * (lineare) e almeno due colori, ciascuno con la sua posizione.
  */
@@ -1025,126 +1316,182 @@ export function FillField({
   hint,
   value,
   fallback,
-  onChange
+  onChange,
+  required
 }: Base & {
   value: string | null
   fallback: string
   onChange(v: string | null): void
+  /** Senza «Nessuno»: il colore del testo c'è sempre */
+  required?: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
-  const g = isGradient(value) ? parseGradient(value) : null
-  const mode = value === null ? 'none' : g ? 'gradient' : 'color'
-  const setG = (next: Gradient): void => onChange(serializeGradient(next))
   return (
-    <>
-      <Row label={label} hint={hint}>
-        <select
-          className="fill-mode"
-          value={mode}
-          onChange={(e) => {
-            const m = e.target.value
-            if (m === 'none') onChange(null)
-            else if (m === 'color') onChange(g ? g.stops[0].color : fallback)
-            else
-              setG({
-                kind: 'linear',
-                angle: 180,
-                stops: [
-                  { color: value ?? fallback, at: 0 },
-                  { color: '#FFFFFF', at: 1 }
-                ]
-              })
-          }}
-        >
-          <option value="none">{t('fill.none')}</option>
-          <option value="color">{t('fill.color')}</option>
-          <option value="gradient">{t('fill.gradient')}</option>
-        </select>
-        {mode === 'color' && value !== null && <ColorInput value={value} onChange={onChange} />}
-      </Row>
-      {g && (
-        <div className="gradient-field">
-          <div
-            className="gradient-preview"
-            style={{ background: smoothCss(g.kind, g.angle, g.stops) }}
-          />
-          <Row label={t('fill.kind')}>
-            <select
-              value={g.kind}
-              onChange={(e) => setG({ ...g, kind: e.target.value as Gradient['kind'] })}
-            >
-              <option value="linear">{t('fill.linear')}</option>
-              <option value="radial">{t('fill.radial')}</option>
-            </select>
-            {g.kind === 'linear' && (
-              <>
-                <NumInput
-                  className="num narrow"
-                  step={15}
-                  title={t('fill.angle')}
-                  value={g.angle}
-                  onChange={(e) => {
-                    const a = parseNumber(e.target.value)
-                    if (a !== null) setG({ ...g, angle: a })
-                  }}
-                />
-                <span className="unit">°</span>
-              </>
-            )}
-          </Row>
-          {g.stops.map((s, i) => (
-            <Row key={i} label={t('fill.stop', { n: i + 1 })}>
-              <ColorInput
-                value={s.color}
-                onChange={(color) =>
-                  setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, color } : x)) })
-                }
-              />
-              <NumInput
-                className="num narrow"
-                min={0}
-                max={100}
-                title={t('fill.position')}
-                value={Math.round(s.at * 100)}
-                onChange={(e) => {
-                  const p = parseNumber(e.target.value)
-                  if (p === null) return
-                  const at = Math.max(0, Math.min(1, p / 100))
-                  setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, at } : x)) })
-                }}
-              />
-              <span className="unit">%</span>
-              {g.stops.length > 2 && (
-                <button
-                  type="button"
-                  className="icon-btn"
-                  title={t('fill.removeStop')}
-                  onClick={() => setG({ ...g, stops: g.stops.filter((_, k) => k !== i) })}
-                >
-                  ×
-                </button>
-              )}
-            </Row>
-          ))}
-          <button
-            type="button"
-            className="small-btn"
-            onClick={() => {
-              // il nuovo colore va a metà tra gli ultimi due
-              const a = g.stops[g.stops.length - 2]
-              const b = g.stops[g.stops.length - 1]
-              const stops = [...g.stops]
-              stops.splice(stops.length - 1, 0, { color: b.color, at: (a.at + b.at) / 2 })
-              setG({ ...g, stops })
-            }}
-          >
-            {t('fill.addStop')}
-          </button>
-        </div>
+    <Row label={label} hint={hint}>
+      {!required && (
+        <input
+          type="checkbox"
+          checked={value !== null}
+          title={t('field.enabled')}
+          onChange={(e) => onChange(e.target.checked ? fallback : null)}
+        />
       )}
-    </>
+      {value !== null ? (
+        <PaintInput value={value} onChange={onChange} />
+      ) : (
+        <span className="muted">{t('field.none')}</span>
+      )}
+    </Row>
   )
 }
+
+/** Tipo, angolo e colori di una sfumatura: per il riempimento e per il contorno */
+function GradientEditor({
+  g,
+  onChange: setG
+}: {
+  g: Gradient
+  onChange(g: Gradient): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const pal = useMemo(() => palette(variables), [variables])
+  const shown = g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
+  // trascinando un colore sopra un altro i colori cambiano ordine; le posizioni (%) restano
+  const [drag, setDrag] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+  const move = (from: number, to: number): void => {
+    if (from === to) return
+    const colors = g.stops.map((x) => x.color)
+    const [c] = colors.splice(from, 1)
+    colors.splice(to, 0, c)
+    setG({ ...g, stops: g.stops.map((x, k) => ({ ...x, color: colors[k] })) })
+  }
+  return (
+    <div className="gradient-field">
+      <div className="gradient-preview" style={{ background: smoothCss(g.kind, g.angle, shown) }} />
+      <Row label={t('fill.kind')}>
+        <select
+          value={g.kind}
+          onChange={(e) => setG({ ...g, kind: e.target.value as Gradient['kind'] })}
+        >
+          <option value="linear">{t('fill.linear')}</option>
+          <option value="radial">{t('fill.radial')}</option>
+        </select>
+        {g.kind === 'linear' && (
+          <>
+            <NumInput
+              className="num narrow"
+              step={15}
+              title={t('fill.angle')}
+              value={g.angle}
+              onChange={(e) => {
+                const a = parseNumber(e.target.value)
+                if (a !== null) setG({ ...g, angle: a })
+              }}
+            />
+            <span className="unit">°</span>
+          </>
+        )}
+      </Row>
+      {g.stops.map((s, i) => (
+        <div
+          key={i}
+          className={
+            'gradient-stop' + (drag !== null && over === i && drag !== i ? ' drop-target' : '')
+          }
+          onDragOver={(e) => {
+            if (drag === null) return
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'move'
+            setOver(i)
+          }}
+          onDragLeave={() => setOver((o) => (o === i ? null : o))}
+          onDrop={(e) => {
+            e.preventDefault()
+            if (drag !== null) move(drag, i)
+            setDrag(null)
+            setOver(null)
+          }}
+        >
+          <span
+            className="drag-handle"
+            draggable
+            title={t('fill.dragStop')}
+            aria-label={t('fill.dragStop')}
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = 'move'
+              e.dataTransfer.setData('text/plain', String(i))
+              setDrag(i)
+            }}
+            onDragEnd={() => {
+              setDrag(null)
+              setOver(null)
+            }}
+          >
+            ⠿
+          </span>
+          <Row label={t('fill.stop', { n: i + 1 })}>
+            <ColorInput
+              value={s.color}
+              onChange={(color) =>
+                setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, color } : x)) })
+              }
+            />
+            <NumInput
+              className="num narrow"
+              min={0}
+              max={100}
+              title={t('fill.position')}
+              value={Math.round(s.at * 100)}
+              onChange={(e) => {
+                const p = parseNumber(e.target.value)
+                if (p === null) return
+                const at = Math.max(0, Math.min(1, p / 100))
+                setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, at } : x)) })
+              }}
+            />
+            <span className="unit">%</span>
+            {g.stops.length > 2 && (
+              <button
+                type="button"
+                className="icon-btn"
+                title={t('fill.removeStop')}
+                onClick={() => setG({ ...g, stops: g.stops.filter((_, k) => k !== i) })}
+              >
+                ×
+              </button>
+            )}
+          </Row>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="small-btn"
+        onClick={() => {
+          // il nuovo colore va a metà tra gli ultimi due
+          const a = g.stops[g.stops.length - 2]
+          const b = g.stops[g.stops.length - 1]
+          const stops = [...g.stops]
+          stops.splice(stops.length - 1, 0, { color: b.color, at: (a.at + b.at) / 2 })
+          setG({ ...g, stops })
+        }}
+      >
+        {t('fill.addStop')}
+      </button>
+    </div>
+  )
+}
+
+/** Una sfumatura nuova che parte dal colore dato */
+const gradientFrom = (color: string): Gradient => ({
+  kind: 'linear',
+  angle: 180,
+  stops: [
+    { color, at: 0 },
+    { color: '#FFFFFF', at: 1 }
+  ]
+})
 
 /** Dissolvenza dell'opacità del livello */
 type FadeDirection = 'down' | 'up' | 'right' | 'left' | 'angle' | 'out' | 'in'

@@ -91,6 +91,8 @@ export interface RecentProject {
   thumbnail?: string
   /** Il progetto è collegato a StellaSync (ha il registro della sincronizzazione) */
   synced?: boolean
+  /** Ci sono modifiche non salvate da recuperare (Stella si è chiusa senza salvarle) */
+  unsaved?: boolean
 }
 
 /** API esposta dal preload al renderer come window.api */

@@ -54,6 +54,7 @@ import { useI18n } from '../i18n/context'
 import { useLengthUnit } from '../units'
 import { UNIT_LABEL, fromUnit, toUnit, unitStep } from '../../../shared/model/units'
 import type { MessageKey } from '../i18n/en'
+import { isCopiesName } from '../../../shared/model/copies'
 
 // La finestra Esporta, in quattro strati: cosa vuoi fare (gli obiettivi), le scelte che contano
 // (con i disegni), le sezioni chiuse con il riassunto dei valori e la frase che dice cosa
@@ -259,7 +260,7 @@ function ExportDialogFull({
         for (const l of walkLayers([...tpl.front, ...tpl.back]))
           if (l.type === 'text' || l.type === 'value') names.add(l.name)
       for (const h of s.data?.headers ?? [])
-        if (h && !h.includes('.') && h !== 'amount') names.add(h)
+        if (h && !h.includes('.') && !isCopiesName(h)) names.add(h)
     }
     return [...names]
   }, [project, selected])

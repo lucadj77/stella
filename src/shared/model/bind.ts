@@ -1205,7 +1205,9 @@ export function paintColor(
     const v = fields[name].trim()
     return v ? resolveColor(v, pal) : 'transparent'
   }
-  return resolveColor(color, pal)
+  const c = resolveColor(color, pal)
+  // un colore del progetto può essere una sfumatura, con altri colori del progetto dentro
+  return c !== color && isGradient(c) ? mapGradientColors(c, (x) => resolveColor(x, pal)) : c
 }
 
 /** Colori del livello con campi e nomi della tavolozza del progetto sostituiti dal loro valore */
@@ -1216,14 +1218,22 @@ function paintLayer(
 ): Layer {
   if (!Object.keys(pal).length && !Object.keys(fields).length) return l
   const paint = (c: string): string => paintColor(c, pal, fields)
-  const stroke = (s: Stroke | null): Stroke | null => s && { ...s, color: paint(s.color) }
+  // il contorno può essere sfumato come il riempimento
+  const stroke = (s: Stroke | null): Stroke | null =>
+    s && { ...s, color: isGradient(s.color) ? mapGradientColors(s.color, paint) : paint(s.color) }
   const shadow = l.shadow && { ...l.shadow, color: paint(l.shadow.color) }
   // l'ombra interna segue la tavolozza come l'ombra
   if (l.innerShadow)
     l = { ...l, innerShadow: { ...l.innerShadow, color: paint(l.innerShadow.color) } }
   switch (l.type) {
     case 'text':
-      return { ...l, shadow, color: paint(l.color), stroke: stroke(l.stroke) }
+      return {
+        ...l,
+        shadow,
+        // il colore del testo può essere sfumato
+        color: isGradient(l.color) ? mapGradientColors(l.color, paint) : paint(l.color),
+        stroke: stroke(l.stroke)
+      }
     case 'shape':
       return {
         ...l,
@@ -1235,7 +1245,7 @@ function paintLayer(
       return {
         ...l,
         shadow,
-        tint: l.tint && paint(l.tint),
+        tint: l.tint && (isGradient(l.tint) ? mapGradientColors(l.tint, paint) : paint(l.tint)),
         stroke: stroke(l.stroke),
         ...(l.backdrop
           ? { backdrop: { ...l.backdrop, color: l.backdrop.color && paint(l.backdrop.color) } }
@@ -1326,12 +1336,15 @@ function parseStroke(v: string): Stroke | undefined {
   return Number.isFinite(n) ? { color, width: n, ...dash } : undefined
 }
 
-/** "colore/sfocatura/dx/dy" in mm */
+/** "colore/sfocatura/dx/dy/intensità" in mm; l'intensità (1-5) si può omettere */
 function parseShadow(v: string): Shadow | undefined {
   const [color, ...nums] = v.split('/').map((p) => p.trim())
-  const [blur = 0.5, dx = 0.3, dy = 0.3] = nums.map((n) => Number(n.replace(',', '.')))
-  if (!color || [blur, dx, dy].some((n) => !Number.isFinite(n))) return undefined
-  return { color, blur, dx, dy }
+  const [blur = 0.5, dx = 0.3, dy = 0.3, strength = 1] = nums.map((n) =>
+    Number(n.replace(',', '.'))
+  )
+  if (!color || [blur, dx, dy, strength].some((n) => !Number.isFinite(n))) return undefined
+  const k = Math.max(1, Math.min(5, strength))
+  return { color, blur, dx, dy, ...(k !== 1 ? { strength: k } : {}) }
 }
 
 /** "dimensione/angolo/intensità": 1/120/0.6; mancano angolo e intensità = 120 e 0.6 */

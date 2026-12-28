@@ -40,7 +40,15 @@ import Segmented from '../components/Segmented'
 import { ImageIcon, SetsIcon } from '../components/icons'
 import InsertCardDialog from '../components/InsertCardDialog'
 import { isCardSource } from '../../../shared/model/document'
-import { Essentials, P, Section } from './advanced'
+import { P, PropTabs, Section, type PropTab } from './advanced'
+import { usePanelOpener } from './propArea'
+import {
+  flipSelection,
+  rotateSelection,
+  selectionBounds,
+  transformSelection
+} from '../../../shared/model/selection'
+import type { Bounds } from '../../../shared/model/edit'
 import {
   attachGridGroup,
   detachGridGroup,
@@ -158,7 +166,6 @@ import { filterProperties } from './propSearch'
 import { ColorFieldsContext } from './colorFields'
 import {
   CheckField,
-  ColorField,
   FontField,
   NumberField,
   SizeFields,
@@ -166,8 +173,8 @@ import {
   FadeFields,
   Row,
   SelectField,
+  TextAlignField,
   IconChoiceField,
-  AlignIcon,
   ShadowFields,
   BevelFields,
   FeaturesField,
@@ -185,6 +192,7 @@ import CellContentDialog, { type CellContentChoice } from './CellContentDialog'
 import type { PanelSide } from '../components/usePanelWidth'
 import { useRatioLock, type LockKind } from './ratioLock'
 import TranslationFields from '../components/TranslationFields'
+import { isCopiesName } from '../../../shared/model/copies'
 
 // l'assistente formule si carica la prima volta che si apre
 const FormulaDialog = lazy(() => import('../components/FormulaDialog'))
@@ -275,41 +283,29 @@ export default function PropertiesPanel({
         <p ref={emptyRef} className="muted small prop-search-empty" hidden>
           {t('editor.searchPropertiesNone')}
         </p>
-        <div ref={bodyRef} className="props-body">
+        <div ref={bodyRef} className={query.trim() ? 'props-body searching' : 'props-body'}>
           {selection.length > 1 ? (
             <>
               <h2>{t('editor.multiSelectionTitle', { n: selection.length })}</h2>
-              <p className="muted small">{t('editor.multiSelection')}</p>
-              <div className="selection-actions">
-                <button disabled={!cmd.canGroup} onClick={cmd.group} title={t('tip.group')}>
-                  {t('layers.group')}
-                </button>
-                <button onClick={cmd.duplicate} title={t('tip.duplicate')}>
-                  {t('layers.duplicate')}
-                </button>
-                <button className="danger" onClick={cmd.remove} title={t('tip.delete')}>
-                  {t('layers.delete')}
-                </button>
-              </div>
-              {cmd.canCombine && (
-                <>
-                  <h3>{t('combine.title')}</h3>
-                  <p className="muted small">{t('combine.selectionHint')}</p>
-                  <CombineButtons value={null} onPick={cmd.combine} />
-                </>
-              )}
-              {first && (
-                <>
-                  <p className="muted small">{t('editor.multiEdit', { name: first.name })}</p>
-                  <LayerProperties
-                    key={selection.join(',')}
-                    layer={first}
-                    targets={selection}
-                    state={state}
-                    dispatch={dispatch}
-                    sheets={sheets}
-                  />
-                </>
+              {first ? (
+                <LayerProperties
+                  key={selection.join(',')}
+                  layer={first}
+                  targets={selection}
+                  state={state}
+                  dispatch={dispatch}
+                  cmd={cmd}
+                  sheets={sheets}
+                />
+              ) : (
+                <div className="selection-actions">
+                  <button onClick={cmd.duplicate} title={t('tip.duplicate')}>
+                    {t('layers.duplicate')}
+                  </button>
+                  <button className="danger" onClick={cmd.remove} title={t('tip.delete')}>
+                    {t('layers.delete')}
+                  </button>
+                </div>
               )}
             </>
           ) : layer ? (
@@ -327,24 +323,13 @@ export default function PropertiesPanel({
                   layer={layer}
                   state={state}
                   dispatch={dispatch}
+                  cmd={cmd}
                   sheets={sheets}
                   base={base}
                   fxFor={fxFor}
                   setFxFor={setFxFor}
                 />
               </PointsContext.Provider>
-              {layer.type === 'group' && (
-                <div className="selection-actions">
-                  <button onClick={cmd.ungroup} title={t('tip.ungroup')}>
-                    {t('layers.ungroup')}
-                  </button>
-                  {layer.combine !== 'none' && (
-                    <button onClick={cmd.convertToPath} title={t('combine.convertHint')}>
-                      {t('combine.convert')}
-                    </button>
-                  )}
-                </div>
-              )}
             </>
           ) : (
             <TemplateProperties
@@ -618,7 +603,9 @@ function TemplateProperties({
 
 /** Campi che possono dare il nome alle carte: colonne dei fogli e livelli del template */
 function labelChoices(tpl: Template, sheets: Props['sheets']): string[] {
-  const headers = sheets.flatMap((s) => s.headers).filter((h) => h !== 'amount' && !h.includes('.'))
+  const headers = sheets
+    .flatMap((s) => s.headers)
+    .filter((h) => !isCopiesName(h) && !h.includes('.'))
   const layers = walkLayers([...tpl.front, ...tpl.back])
     .filter((l) => l.type !== 'group')
     .map((l) => l.name)
@@ -632,12 +619,15 @@ function LayerProperties({
   targets,
   state,
   dispatch,
+  cmd,
   sheets,
   base = null,
   fxFor = null,
   setFxFor
 }: {
   layer: Layer
+  /** Comandi della selezione: raggruppa, duplica, elimina, separa */
+  cmd?: Commands
   /** Livelli selezionati quando sono più di uno: le modifiche valgono per tutti */
   targets?: string[]
   state: EditorState
@@ -751,176 +741,285 @@ function LayerProperties({
       )
   }
 
+  const siblings = ((): Layer[] => {
+    const parent = findParent(tpl[side], l.id)
+    return parent?.type === 'group' ? parent.children : tpl[side]
+  })()
+  const fitText = same &&
+    !multi &&
+    (l.type === 'image' || (l.type === 'shape' && l.shape !== 'line')) && (
+      <FitTextProperties l={l} siblings={siblings} set={set} />
+    )
+  const drawn = layers.every((x) => x.type !== 'value')
+  // più livelli si spostano, si ridimensionano, si ruotano e si specchiano come in un gruppo
+  const group: SelectionOps | undefined = multi
+    ? {
+        box: selectionBounds(tpl, side, ids),
+        template: tpl,
+        side,
+        ids,
+        change: (template, what) =>
+          dispatch({ type: 'change', template, key: `${ids.join('+')}.selection.${what}` })
+      }
+    : undefined
+
+  /** La scheda «Livello»: uguale per tutti i tipi */
+  const layerTop = (
+    <>
+      {multi && cmd && (
+        <>
+          <div className="selection-actions">
+            <button disabled={!cmd.canGroup} onClick={cmd.group} title={t('tip.group')}>
+              {t('layers.group')}
+            </button>
+            <button onClick={cmd.duplicate} title={t('tip.duplicate')}>
+              {t('layers.duplicate')}
+            </button>
+            <button className="danger" onClick={cmd.remove} title={t('tip.delete')}>
+              {t('layers.delete')}
+            </button>
+          </div>
+          {cmd.canCombine && (
+            <>
+              <h3>{t('combine.title')}</h3>
+              <p className="muted small">{t('combine.selectionHint')}</p>
+              <CombineButtons value={null} onPick={cmd.combine} />
+            </>
+          )}
+        </>
+      )}
+      {!multi && (
+        <>
+          <TextField
+            label={t('prop.name')}
+            // il nome di un livello ereditato è la sua colonna: si cambia nel base
+            hint={from ? t('inherit.nameFromBase') : t('editor.nameHint')}
+            disabled={!!from}
+            value={l.name}
+            validate={validateName}
+            // si applica uscendo dal campo: i richiami {nome} e la colonna seguono il nome finito
+            deferred
+            onChange={(name) => set({ name })}
+          />
+          {base && !from && <p className="muted small">{t('inherit.addedLayer')}</p>}
+        </>
+      )}
+      {drawn && <AlignSection state={state} dispatch={dispatch} />}
+      {drawn && (
+        <DrawnProperties l={l} set={set} col={col} multi={multi} group={group} part="box" />
+      )}
+      <Inherit keys={['visible']}>
+        <VisibleField l={l} set={set} col={col} multi={multi} />
+      </Inherit>
+      <Inherit keys={['locked']}>
+        <CheckField
+          label={t('prop.locked')}
+          hint={t('editor.lockedHint')}
+          value={l.locked}
+          onChange={(locked) => set({ locked })}
+        />
+      </Inherit>
+      {multi && <p className="muted small">{t('editor.multiEdit', { name: l.name })}</p>}
+    </>
+  )
+  const layerPanels = drawn && (
+    <>
+      <DrawnProperties l={l} set={set} col={col} multi={multi} group={group} part="transform" />
+      <DrawnProperties l={l} set={set} col={col} multi={multi} part="effects" />
+      {!multi && l.type !== 'snap' && <SnapProperties l={l} set={set} />}
+    </>
+  )
+
+  /** La scheda del tipo: fonte, valore e le proprietà proprie del tipo */
+  const typeTop = (
+    <>
+      {!multi && l.type === 'value' && (
+        <TextField
+          label={t('prop.name')}
+          hint={from ? t('inherit.nameFromBase') : t('editor.nameHint')}
+          disabled={!!from}
+          value={l.name}
+          validate={validateName}
+          deferred
+          onChange={(name) => set({ name })}
+        />
+      )}
+      {!multi && l.type === 'group' && (
+        <SaveGroupIcon
+          group={l}
+          template={tpl}
+          side={side}
+          onDone={(next, selection) => dispatch({ type: 'change', template: next, selection })}
+        />
+      )}
+      {!multi && l.type === 'image' && !from && (
+        <ExplodeImage
+          key={l.id}
+          layer={l}
+          template={tpl}
+          side={side}
+          sheets={sheets}
+          onDone={(next, selection) => dispatch({ type: 'change', template: next, selection })}
+        />
+      )}
+      {!multi && (
+        <Inherit keys={['source']}>
+          <ValueSource
+            key={l.id}
+            layer={l}
+            template={tpl}
+            sheets={sheets}
+            set={set}
+            autoOpen={fxFor === l.id}
+            onAutoOpened={() => setFxFor?.(null)}
+            onVaryCells={l.type === 'grid' ? () => setContentFor('content') : undefined}
+          />
+        </Inherit>
+      )}
+      {/* il valore che la fonte decide, subito sotto la fonte */}
+      {same && l.type === 'text' && (
+        <TextProperties
+          l={l}
+          set={set}
+          col={col}
+          computed={computed}
+          fields={labelChoices(tpl, sheets)}
+          part="value"
+        />
+      )}
+      {same && l.type === 'image' && (
+        <ImageProperties l={l} set={set} col={col} computed={computed} part="value" />
+      )}
+      {same && l.type === 'shape' && (
+        <ShapeProperties l={l} set={set} col={col} computed={computed} part="value" />
+      )}
+      {same && !multi && l.type === 'value' && (
+        <ValueProperties l={l} set={set} col={col} computed={computed} />
+      )}
+      {same && !multi && l.type === 'snap' && <SnapProperties l={l} set={set} />}
+      {!multi && l.type === 'group' && cmd && (
+        <div className="selection-actions">
+          <button onClick={cmd.ungroup} title={t('tip.ungroup')}>
+            {t('layers.ungroup')}
+          </button>
+          {l.combine !== 'none' && (
+            <button onClick={cmd.convertToPath} title={t('combine.convertHint')}>
+              {t('combine.convert')}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+  const typePanels = (
+    <>
+      {same && l.type === 'text' && (
+        <TextProperties
+          l={l}
+          set={set}
+          col={col}
+          computed={computed}
+          fields={labelChoices(tpl, sheets)}
+          part="rest"
+          readingCm={readingOf(tpl).cm}
+        />
+      )}
+      {same && l.type === 'image' && (
+        <ImageProperties
+          l={l}
+          set={set}
+          col={col}
+          computed={computed}
+          part="rest"
+          fitText={fitText}
+        />
+      )}
+      {same && l.type === 'shape' && (
+        <ShapeProperties
+          l={l}
+          set={set}
+          col={col}
+          computed={computed}
+          part="rest"
+          fitText={fitText}
+        />
+      )}
+      {same && l.type === 'grid' && (
+        <GridProperties
+          l={l}
+          set={set}
+          col={col}
+          computed={computed}
+          onInsert={() => setContentFor('content')}
+          onSelect={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
+          onRemove={() =>
+            dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, 'content') })
+          }
+          rules={
+            !multi && (
+              <CellRules
+                l={l}
+                template={tpl}
+                sheets={sheets}
+                onChange={(cellRules) => set({ cellRules } as Partial<Layer>)}
+                onContent={(k) => setContentFor(k)}
+                onSelectGroup={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
+                onRemoveContent={(k) =>
+                  dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, k) })
+                }
+              />
+            )
+          }
+        />
+      )}
+      {same && l.type === 'group' && <GroupProperties l={l as GroupLayer} set={set} col={col} />}
+    </>
+  )
+
+  // le schede: quella del tipo (se i livelli sono dello stesso tipo) e «Livello»; un valore non
+  // ha posizione né aspetto, e ha solo la sua
+  const typeTitle = t(`layerType.${l.type}` as MessageKey)
+  const typeTab: PropTab = {
+    id: 'type',
+    title: typeTitle,
+    kind: l.type,
+    top: typeTop,
+    children: typePanels
+  }
+  const layerTab: PropTab = {
+    id: 'layer',
+    title: t('editor.layerTab'),
+    kind: 'layer',
+    top: layerTop,
+    children: layerPanels
+  }
+  // Livello sta sempre a sinistra; si apre la scheda del tipo, tranne con più livelli, che la
+  // scheda Livello tratta come un gruppo
+  const tabs: PropTab[] = !drawn
+    ? same
+      ? [typeTab]
+      : [layerTab]
+    : !same
+      ? [layerTab]
+      : [layerTab, typeTab]
+  const initial = multi ? 'layer' : 'type'
+
   return (
     <FormulaScopeContext.Provider value={{ template: tpl, sheets }}>
       <InheritContext.Provider value={inherit}>
-        {!multi && (
-          <>
-            <h2>
-              {t(`layerType.${l.type}` as MessageKey)}
-              {l.type === 'shape' && ` · ${t(`shape.${l.shape}` as MessageKey)}`}
-            </h2>
-            {l.type === 'group' && (
-              <SaveGroupIcon
-                group={l}
-                template={tpl}
-                side={side}
-                onDone={(next, selection) =>
-                  dispatch({ type: 'change', template: next, selection })
-                }
-              />
-            )}
-            {l.type === 'image' && !from && (
-              <ExplodeImage
-                key={l.id}
-                layer={l}
-                template={tpl}
-                side={side}
-                sheets={sheets}
-                onDone={(next, selection) =>
-                  dispatch({ type: 'change', template: next, selection })
-                }
-              />
-            )}
-            <TextField
-              label={t('prop.name')}
-              // il nome di un livello ereditato è la sua colonna: si cambia nel base
-              hint={from ? t('inherit.nameFromBase') : t('editor.nameHint')}
-              disabled={!!from}
-              value={l.name}
-              validate={validateName}
-              // si applica uscendo dal campo: i richiami {nome} e la colonna seguono il nome finito
-              deferred
-              onChange={(name) => set({ name })}
-            />
-            {base && !from && <p className="muted small">{t('inherit.addedLayer')}</p>}
-            <Inherit keys={['source']}>
-              <ValueSource
-                key={l.id}
-                layer={l}
-                template={tpl}
-                sheets={sheets}
-                set={set}
-                autoOpen={fxFor === l.id}
-                onAutoOpened={() => setFxFor?.(null)}
-                onVaryCells={l.type === 'grid' ? () => setContentFor('content') : undefined}
-              />
-            </Inherit>
-          </>
-        )}
-
-        {/* il valore che la fonte decide, subito sotto la fonte; poi posizione e allineamento */}
-        {same && l.type === 'text' && (
-          <TextProperties
-            l={l}
-            set={set}
-            col={col}
-            computed={computed}
-            fields={labelChoices(tpl, sheets)}
-            part="value"
+        <PropTabs layerType={multi ? 'multi' : l.type} tabs={tabs} initial={initial} />
+        {contentFor !== null && l.type === 'grid' && (
+          <CellContentDialog
+            title={
+              contentFor === 'content'
+                ? t('cellContent.title')
+                : t('cellContent.ruleTitle', { n: contentFor + 1 })
+            }
+            groups={freeGroups()}
+            onPick={(c) => insertCellContent(contentFor, c)}
+            onClose={() => setContentFor(null)}
           />
         )}
-        {same && l.type === 'image' && (
-          <ImageProperties l={l} set={set} col={col} computed={computed} part="value" />
-        )}
-        {same && l.type === 'shape' && (
-          <ShapeProperties l={l} set={set} col={col} computed={computed} part="value" />
-        )}
-        {/* in alto le essenziali del tipo di livello, sotto i pannelli: uno aperto alla volta */}
-        <Essentials
-          kind={same ? l.type : 'multi'}
-          title={t('editor.essentials', {
-            what: same ? t(`layerType.${l.type}` as MessageKey) : t('editor.essentialsMany'),
-            name: multi ? '' : `«${l.name}»`
-          })}
-        >
-          {layers.every((x) => x.type !== 'value') && (
-            <DrawnProperties
-              l={l}
-              set={set}
-              col={col}
-              multi={multi}
-              part="geometry"
-              align={<AlignSection state={state} dispatch={dispatch} />}
-            />
-          )}
-          {same && l.type === 'text' && (
-            <TextProperties
-              l={l}
-              set={set}
-              col={col}
-              computed={computed}
-              fields={labelChoices(tpl, sheets)}
-              part="rest"
-              readingCm={readingOf(tpl).cm}
-            />
-          )}
-          {same && l.type === 'image' && (
-            <ImageProperties l={l} set={set} col={col} computed={computed} part="rest" />
-          )}
-          {same && l.type === 'shape' && (
-            <ShapeProperties l={l} set={set} col={col} computed={computed} part="rest" />
-          )}
-          {same && !multi && (l.type === 'image' || (l.type === 'shape' && l.shape !== 'line')) && (
-            <FitTextProperties
-              l={l}
-              siblings={((): Layer[] => {
-                const parent = findParent(tpl[side], l.id)
-                return parent?.type === 'group' ? parent.children : tpl[side]
-              })()}
-              set={set}
-            />
-          )}
-          {same && l.type === 'grid' && (
-            <GridProperties
-              l={l}
-              set={set}
-              col={col}
-              computed={computed}
-              onInsert={() => setContentFor('content')}
-              onSelect={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
-              onRemove={() =>
-                dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, 'content') })
-              }
-            />
-          )}
-          {same && !multi && l.type === 'grid' && (
-            <CellRules
-              l={l}
-              template={tpl}
-              sheets={sheets}
-              onChange={(cellRules) => set({ cellRules } as Partial<Layer>)}
-              onContent={(k) => setContentFor(k)}
-              onSelectGroup={(id) => dispatch({ type: 'select', ids: [id], scope: l.id })}
-              onRemoveContent={(k) =>
-                dispatch({ type: 'change', template: detachGridGroup(tpl, side, l.id, k) })
-              }
-            />
-          )}
-          {contentFor !== null && l.type === 'grid' && (
-            <CellContentDialog
-              title={
-                contentFor === 'content'
-                  ? t('cellContent.title')
-                  : t('cellContent.ruleTitle', { n: contentFor + 1 })
-              }
-              groups={freeGroups()}
-              onPick={(c) => insertCellContent(contentFor, c)}
-              onClose={() => setContentFor(null)}
-            />
-          )}
-          {same && !multi && l.type === 'value' && (
-            <ValueProperties l={l} set={set} col={col} computed={computed} />
-          )}
-          {same && l.type === 'group' && (
-            <GroupProperties l={l as GroupLayer} set={set} col={col} />
-          )}
-
-          {layers.every((x) => x.type !== 'value') && (
-            <DrawnProperties l={l} set={set} col={col} multi={multi} part="appearance" />
-          )}
-          {!multi && l.type !== 'value' && <SnapProperties l={l} set={set} />}
-        </Essentials>
       </InheritContext.Provider>
     </FormulaScopeContext.Provider>
   )
@@ -1135,109 +1234,110 @@ function GroupProperties({
   const arranged = l.layout !== 'none' || l.repeat.trim() !== '1'
   return (
     <>
-      <h3>{t('combine.title')}</h3>
-      <p className="muted small">
-        {t(l.combine === 'none' ? 'combine.groupHint' : 'combine.activeHint')}
-      </p>
-      <Inherit keys={['combine']}>
-        <CombineButtons
-          value={l.combine}
-          onPick={(op) => set({ combine: op === l.combine ? 'none' : op })}
-        />
-      </Inherit>
-      {l.combine !== 'none' && (
-        <Inherit keys={['radius']}>
-          <NumberField
-            label={t('prop.radius')}
-            hint={t('editor.pathRadiusHint')}
-            value={l.radius}
-            min={0}
-            step={0.5}
-            unit="mm"
-            onChange={(radius) => set({ radius })}
+      <Section scope="combine" title={t('combine.title')}>
+        <p className="muted small">
+          {t(l.combine === 'none' ? 'combine.groupHint' : 'combine.activeHint')}
+        </p>
+        <Inherit keys={['combine']}>
+          <CombineButtons
+            value={l.combine}
+            onPick={(op) => set({ combine: op === l.combine ? 'none' : op })}
           />
         </Inherit>
-      )}
-      {l.combine === 'none' && (
-        <Inherit keys={['clip']}>
-          <CheckField
-            label={t('prop.clip')}
-            hint={t('editor.clipHint')}
-            value={l.clip}
-            onChange={(clip) => set({ clip })}
-          />
-        </Inherit>
-      )}
-      <h3>{t('editor.layout')}</h3>
-      <Inherit keys={['layout']}>
-        <SelectField<GroupLayout>
-          label={t('prop.layout')}
-          hint={t('editor.layoutHint')}
-          value={l.layout}
-          options={options(t, 'layout', ['none', 'row', 'column', 'grid'] as const)}
-          onChange={(layout) => set({ layout })}
-        />
-      </Inherit>
-      <Inherit keys={['repeat']}>
-        <TextField
-          label={t('prop.repeat')}
-          hint={`${t('editor.repeatHint')} ${col('repeat')}`}
-          value={l.repeat}
-          placeholder="1"
-          validate={(v) =>
-            !v.trim() || /^\s*\d+\s*$/.test(v) || /\{[^}]+\}/.test(v)
-              ? null
-              : t('editor.repeatInvalid')
-          }
-          onChange={(repeat) => set({ repeat: repeat.trim() || '1' })}
-        />
-      </Inherit>
-      {arranged && (
-        <>
-          <Inherit keys={['gap']}>
+        {l.combine !== 'none' && (
+          <Inherit keys={['radius']}>
             <NumberField
-              label={t('prop.gap')}
-              value={l.gap}
-              unit="mm"
+              label={t('prop.radius')}
+              hint={t('editor.pathRadiusHint')}
+              value={l.radius}
+              min={0}
               step={0.5}
-              onChange={(gap) => set({ gap })}
+              unit="mm"
+              onChange={(radius) => set({ radius })}
             />
           </Inherit>
-          {l.layout === 'grid' && (
-            <NumberField
-              label={t('prop.columns')}
-              value={l.columns}
-              step={1}
-              min={1}
-              onChange={(columns) => set({ columns: Math.max(1, Math.round(columns)) })}
-            />
-          )}
-          <Inherit keys={['justify']}>
-            <SelectField<LayoutAlign>
-              label={t('prop.justify')}
-              value={l.justify}
-              options={options(t, l.layout === 'column' ? 'justifyV' : 'justifyH', ALIGNS)}
-              onChange={(justify) => set({ justify })}
+        )}
+        {l.combine === 'none' && (
+          <Inherit keys={['clip']}>
+            <CheckField
+              label={t('prop.clip')}
+              hint={t('editor.clipHint')}
+              value={l.clip}
+              onChange={(clip) => set({ clip })}
             />
           </Inherit>
-          <Inherit keys={['alignItems']}>
-            <SelectField<LayoutAlign>
-              label={t('prop.alignItems')}
-              value={l.alignItems}
-              options={options(t, l.layout === 'column' ? 'justifyH' : 'justifyV', ALIGNS)}
-              onChange={(alignItems) => set({ alignItems })}
-            />
-          </Inherit>
-          <p className="muted small">{t('editor.arrangedHint')}</p>
-        </>
-      )}
+        )}
+      </Section>
+      <Section scope="layout" title={t('editor.layout')}>
+        <Inherit keys={['layout']}>
+          <SelectField<GroupLayout>
+            label={t('prop.layout')}
+            hint={t('editor.layoutHint')}
+            value={l.layout}
+            options={options(t, 'layout', ['none', 'row', 'column', 'grid'] as const)}
+            onChange={(layout) => set({ layout })}
+          />
+        </Inherit>
+        <Inherit keys={['repeat']}>
+          <TextField
+            label={t('prop.repeat')}
+            hint={`${t('editor.repeatHint')} ${col('repeat')}`}
+            value={l.repeat}
+            placeholder="1"
+            validate={(v) =>
+              !v.trim() || /^\s*\d+\s*$/.test(v) || /\{[^}]+\}/.test(v)
+                ? null
+                : t('editor.repeatInvalid')
+            }
+            onChange={(repeat) => set({ repeat: repeat.trim() || '1' })}
+          />
+        </Inherit>
+        {arranged && (
+          <>
+            <Inherit keys={['gap']}>
+              <NumberField
+                label={t('prop.gap')}
+                value={l.gap}
+                unit="mm"
+                step={0.5}
+                onChange={(gap) => set({ gap })}
+              />
+            </Inherit>
+            {l.layout === 'grid' && (
+              <NumberField
+                label={t('prop.columns')}
+                value={l.columns}
+                step={1}
+                min={1}
+                onChange={(columns) => set({ columns: Math.max(1, Math.round(columns)) })}
+              />
+            )}
+            <Inherit keys={['justify']}>
+              <SelectField<LayoutAlign>
+                label={t('prop.justify')}
+                value={l.justify}
+                options={options(t, l.layout === 'column' ? 'justifyV' : 'justifyH', ALIGNS)}
+                onChange={(justify) => set({ justify })}
+              />
+            </Inherit>
+            <Inherit keys={['alignItems']}>
+              <SelectField<LayoutAlign>
+                label={t('prop.alignItems')}
+                value={l.alignItems}
+                options={options(t, l.layout === 'column' ? 'justifyH' : 'justifyV', ALIGNS)}
+                onChange={(alignItems) => set({ alignItems })}
+              />
+            </Inherit>
+            <p className="muted small">{t('editor.arrangedHint')}</p>
+          </>
+        )}
+      </Section>
     </>
   )
 }
 
 const ALIGNS = ['start', 'center', 'end'] as const
 
-/** Geometria e aspetto: i livelli valore non li hanno */
 /**
  * Una proprietà numerica che accetta anche {campo} o =formula, con un solo livello scelto: il
  * valore sulle carte viene dai campi. Scrivere un numero toglie il campo (unbind).
@@ -1270,135 +1370,276 @@ function bindable(
   }
 }
 
+/** Ogni riflessione della selezione è una modifica a sé per l'annulla */
+let flips = 0
+const nextFlip = (): number => ++flips
+
+/** Le due frecce opposte della riflessione, orizzontale o verticale */
+function FlipIcon({ axis }: { axis: 'h' | 'v' }): React.JSX.Element {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+      <g transform={axis === 'v' ? 'rotate(90 8 8)' : undefined}>
+        <path d="M8 1.5V14.5" stroke="currentColor" strokeWidth="1" strokeDasharray="1.5 1.5" />
+        <path d="M6.5 3.5L1.5 12.5H6.5Z" fill="currentColor" />
+        <path d="M9.5 3.5L14.5 12.5H9.5Z" fill="none" stroke="currentColor" strokeWidth="1.1" />
+      </g>
+    </svg>
+  )
+}
+
+/** Righe di testo davanti al livello, intorno al riquadro o intorno alla forma */
+function TextAroundIcon({ kind }: { kind: '' | 'box' | 'shape' }): React.JSX.Element {
+  const line = (y: number, x1: number, x2: number): React.JSX.Element => (
+    <rect
+      key={`${y}-${x1}`}
+      x={x1}
+      y={y}
+      width={x2 - x1}
+      height="1.4"
+      rx="0.6"
+      fill="currentColor"
+    />
+  )
+  const rows = [2, 5, 8, 11, 14]
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+      {kind === 'shape' ? (
+        <circle cx="8" cy="8.7" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.1" />
+      ) : (
+        <rect
+          x="4.5"
+          y="5"
+          width="7"
+          height="7.4"
+          fill={kind === '' ? 'currentColor' : 'none'}
+          opacity={kind === '' ? 0.35 : 1}
+          stroke="currentColor"
+          strokeWidth="1.1"
+        />
+      )}
+      {rows.map((y) =>
+        kind === '' || y < 4 || y > 13
+          ? line(y, 1, 15)
+          : kind === 'box'
+            ? [line(y, 1, 3.2), line(y, 12.8, 15)]
+            : (() => {
+                const d = Math.abs(y + 0.7 - 8.7)
+                const half = d < 3.6 ? Math.sqrt(3.6 * 3.6 - d * d) + 1.2 : 0
+                return half ? [line(y, 1, 8 - half), line(y, 8 + half, 15)] : line(y, 1, 15)
+              })()
+      )}
+    </svg>
+  )
+}
+
+/** Più livelli scelti trattati come un gruppo: il loro ingombro e come cambiarlo */
+interface SelectionOps {
+  box: Bounds | null
+  template: Template
+  side: 'front' | 'back'
+  ids: string[]
+  /** `what` distingue le modifiche per l'annulla: scrivere in un campo è una modifica sola */
+  change(template: Template, what: string): void
+}
+
 function DrawnProperties({
   l,
   set,
   col,
   multi = false,
-  part,
-  align
+  group,
+  part
 }: Omit<TypeProps<Layer>, 'computed' | 'part'> & {
-  /** Più livelli: posizione e dimensioni restano di ciascuno (per quelle c'è Allinea) */
+  /** Più livelli: con `group` si spostano e si ridimensionano insieme */
   multi?: boolean
-  /** Posizione e dimensioni stanno dopo il valore del livello, l'aspetto in fondo */
-  part: 'geometry' | 'appearance'
-  /** Allinea e distribuisci: la prima riga di posizione e dimensioni */
-  align?: React.ReactNode
-}): React.JSX.Element {
+  group?: SelectionOps
+  /** Posizione e dimensioni in cima alla scheda Livello, poi i pannelli */
+  part: 'box' | 'transform' | 'effects'
+}): React.JSX.Element | null {
   const { t } = useI18n()
-  const [locked, setLocked] = useRatioLock(l.type as LockKind)
+  const [locked, setLocked] = useRatioLock(multi ? 'group' : (l.type as LockKind))
   const line = l.type === 'shape' && l.shape === 'line'
   const [a, b] = lineEnds(l)
   const ends = (p: Point, q: Point): void => set(lineFromEnds(l, p, q))
   const r = (v: number): number => Math.round(v * 100) / 100
   const bf = bindable(l, set, multi, t)
-  if (part === 'appearance') return <AppearanceProperties l={l} set={set} col={col} multi={multi} />
+  if (part === 'effects') return <AppearanceProperties l={l} set={set} col={col} multi={multi} />
+  // più livelli: il riquadro che li contiene, come quello di un gruppo
+  const sel = multi && group?.box ? group.box : null
+  const toSel = (next: Bounds, what: string): void => {
+    if (!sel || !group) return
+    group.change(transformSelection(group.template, group.side, group.ids, sel, next), what)
+  }
+  if (part === 'box') {
+    if (multi)
+      return sel ? (
+        <div className="field-grid">
+          <NumberField
+            label="X"
+            value={r(sel.x)}
+            unit="mm"
+            onChange={(x) => toSel({ ...sel, x }, 'x')}
+          />
+          <NumberField
+            label="Y"
+            value={r(sel.y)}
+            unit="mm"
+            onChange={(y) => toSel({ ...sel, y }, 'y')}
+          />
+          <SizeFields
+            labels={[t('prop.w'), t('prop.h')]}
+            w={r(sel.w)}
+            h={r(sel.h)}
+            min={0.5}
+            unit="mm"
+            locked={locked}
+            onLock={setLocked}
+            onChange={(w, h, which) => toSel({ ...sel, w, h }, which)}
+          />
+        </div>
+      ) : null
+    return (
+      <>
+        {line ? (
+          <Inherit keys={['x', 'y', 'w', 'rotation']}>
+            <div className="field-grid">
+              <NumberField
+                label="Ax"
+                value={r(a.x)}
+                unit="mm"
+                onChange={(x) => ends({ ...a, x }, b)}
+              />
+              <NumberField
+                label="Ay"
+                value={r(a.y)}
+                unit="mm"
+                onChange={(y) => ends({ ...a, y }, b)}
+              />
+              <NumberField
+                label="Bx"
+                value={r(b.x)}
+                unit="mm"
+                onChange={(x) => ends(a, { ...b, x })}
+              />
+              <NumberField
+                label="By"
+                value={r(b.y)}
+                unit="mm"
+                onChange={(y) => ends(a, { ...b, y })}
+              />
+              <NumberField
+                label="L"
+                hint={t('prop.length')}
+                value={r(l.w)}
+                min={0}
+                unit="mm"
+                onChange={(w) => set({ w })}
+              />
+            </div>
+          </Inherit>
+        ) : (
+          <Inherit keys={['x', 'y', 'w', 'h']}>
+            <div className="field-grid">
+              <NumberField
+                label="X"
+                {...bf.field('x')}
+                value={l.x}
+                unit="mm"
+                onChange={(x) => set(bf.unbind({ x }, ['x']))}
+              />
+              <NumberField
+                label="Y"
+                {...bf.field('y')}
+                value={l.y}
+                unit="mm"
+                onChange={(y) => set(bf.unbind({ y }, ['y']))}
+              />
+              <SizeFields
+                labels={[t('prop.w'), t('prop.h')]}
+                hints={[bf.field('w').hint, bf.field('h').hint]}
+                bounds={[bf.field('w').bound, bf.field('h').bound]}
+                onBound={multi ? undefined : (which, text) => bf.field(which).onBound?.(text)}
+                w={l.w}
+                h={l.h}
+                min={0.5}
+                unit="mm"
+                locked={locked}
+                onLock={setLocked}
+                // la misura di una griglia con la casella fissa viene dalle caselle
+                disabled={l.type === 'grid' && !!l.cellSize}
+                onChange={(w, h, which) => set(bf.unbind(anchoredResize(l, w, h), [which]))}
+              />
+            </div>
+          </Inherit>
+        )}
+        {line && <p className="muted small">{t('editor.lineHint')}</p>}
+      </>
+    )
+  }
+  const rotate = (rotation: number): void => {
+    if (!sel || !group) return
+    const delta = rotation - l.rotation
+    group.change(rotateSelection(group.template, group.side, group.ids, delta), 'rotation')
+  }
+  const flip = (axis: 'h' | 'v'): void => {
+    if (!sel || !group) return
+    group.change(
+      flipSelection(group.template, group.side, group.ids, axis),
+      `flip${axis}${nextFlip()}`
+    )
+  }
   return (
-    <Section scope="geometry" title={t('editor.geometry')}>
-      {align}
-      {multi ? null : line ? (
-        <Inherit keys={['x', 'y', 'w', 'rotation']}>
-          <div className="field-grid">
-            <NumberField
-              label="Ax"
-              value={r(a.x)}
-              unit="mm"
-              onChange={(x) => ends({ ...a, x }, b)}
-            />
-            <NumberField
-              label="Ay"
-              value={r(a.y)}
-              unit="mm"
-              onChange={(y) => ends({ ...a, y }, b)}
-            />
-            <NumberField
-              label="Bx"
-              value={r(b.x)}
-              unit="mm"
-              onChange={(x) => ends(a, { ...b, x })}
-            />
-            <NumberField
-              label="By"
-              value={r(b.y)}
-              unit="mm"
-              onChange={(y) => ends(a, { ...b, y })}
-            />
-            <NumberField
-              label="L"
-              hint={t('prop.length')}
-              value={r(l.w)}
-              min={0}
-              unit="mm"
-              onChange={(w) => set({ w })}
-            />
-          </div>
-        </Inherit>
-      ) : (
-        <Inherit keys={['x', 'y', 'w', 'h']}>
-          <div className="field-grid">
-            <NumberField
-              label="X"
-              {...bf.field('x')}
-              value={l.x}
-              unit="mm"
-              onChange={(x) => set(bf.unbind({ x }, ['x']))}
-            />
-            <NumberField
-              label="Y"
-              {...bf.field('y')}
-              value={l.y}
-              unit="mm"
-              onChange={(y) => set(bf.unbind({ y }, ['y']))}
-            />
-            <SizeFields
-              labels={[t('prop.w'), t('prop.h')]}
-              hints={[bf.field('w').hint, bf.field('h').hint]}
-              bounds={[bf.field('w').bound, bf.field('h').bound]}
-              onBound={multi ? undefined : (which, text) => bf.field(which).onBound?.(text)}
-              w={l.w}
-              h={l.h}
-              min={0.5}
-              unit="mm"
-              locked={locked}
-              onLock={setLocked}
-              // la misura di una griglia con la casella fissa viene dalle caselle
-              disabled={l.type === 'grid' && !!l.cellSize}
-              onChange={(w, h, which) => set(bf.unbind(anchoredResize(l, w, h), [which]))}
-            />
-          </div>
-        </Inherit>
-      )}
-      {line && !multi && <p className="muted small">{t('editor.lineHint')}</p>}
+    <Section scope="transform" title={t('editor.transform')}>
       <P id="rotation">
         <NumberField
           label={t('prop.rotation')}
           {...bf.field('rotation')}
+          hint={sel ? t('editor.selectionRotationHint') : bf.field('rotation').hint}
           value={l.rotation}
           step={1}
           min={-360}
           max={360}
           unit="°"
-          onChange={(rotation) => set(bf.unbind({ rotation }, ['rotation']))}
+          onChange={(rotation) =>
+            sel ? rotate(rotation) : set(bf.unbind({ rotation }, ['rotation']))
+          }
         />
       </P>
-      {/* specchia tutto il livello intorno al centro del riquadro (un'immagine dentro il riquadro) */}
-      <P id="flipH">
-        <CheckField
-          label={t('prop.flipH')}
-          hint={col('flipH')}
-          value={l.flipH}
-          onChange={(flipH) => set({ flipH })}
-        />
+      {/* specchia tutto il livello intorno al centro del riquadro (un'immagine dentro il riquadro);
+          più livelli si specchiano insieme intorno al centro della selezione */}
+      <P id="flip">
+        <Row
+          label={t('editor.flipSelection')}
+          hint={sel ? t('editor.flipSelectionHint') : `${t('editor.flipHint')} ${col('flipH')}`}
+        >
+          <span
+            className="segmented icon-choice"
+            role="group"
+            aria-label={t('editor.flipSelection')}
+          >
+            {(['h', 'v'] as const).map((axis) => {
+              const on = !sel && (axis === 'h' ? l.flipH : l.flipV)
+              const name = t(axis === 'h' ? 'prop.flipH' : 'prop.flipV')
+              return (
+                <button
+                  key={axis}
+                  type="button"
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={sel ? undefined : on}
+                  className={on ? 'active' : ''}
+                  onClick={() =>
+                    sel ? flip(axis) : set(axis === 'h' ? { flipH: !l.flipH } : { flipV: !l.flipV })
+                  }
+                >
+                  <FlipIcon axis={axis} />
+                </button>
+              )
+            })}
+          </span>
+        </Row>
       </P>
-      <P id="flipV">
-        <CheckField
-          label={t('prop.flipV')}
-          hint={col('flipV')}
-          value={l.flipV}
-          onChange={(flipV) => set({ flipV })}
-        />
-      </P>
-      <P id="anchor" adv>
+      <P id="anchor">
         <SelectField<Anchor>
           label={t('prop.anchor')}
           hint={t('editor.anchorHint')}
@@ -1407,7 +1648,7 @@ function DrawnProperties({
           onChange={(anchor) => set({ anchor })}
         />
       </P>
-      <P id="constraintH" adv>
+      <P id="constraintH">
         <SelectField<Constraints['h']>
           label={t('prop.constraintH')}
           hint={t('editor.constraintsHint')}
@@ -1416,7 +1657,7 @@ function DrawnProperties({
           onChange={(h) => set({ constraints: { ...l.constraints, h } })}
         />
       </P>
-      <P id="constraintV" adv>
+      <P id="constraintV">
         <SelectField<Constraints['v']>
           label={t('prop.constraintV')}
           hint={t('editor.constraintsHint')}
@@ -1425,54 +1666,20 @@ function DrawnProperties({
           onChange={(v) => set({ constraints: { ...l.constraints, v } })}
         />
       </P>
-    </Section>
-  )
-}
-
-function AppearanceProperties({
-  l,
-  set,
-  col,
-  multi = false
-}: Omit<TypeProps<Layer>, 'computed'> & { multi?: boolean }): React.JSX.Element {
-  const { t } = useI18n()
-  const b = bindable(l, set, multi, t)
-  return (
-    <Section scope="appearance" title={t('editor.appearance')}>
-      <P id="opacity">
-        <NumberField
-          label={t('prop.opacity')}
-          {...b.field('opacity')}
-          value={l.opacity}
-          factor={100}
-          step={5}
-          min={0}
-          max={1}
-          unit="%"
-          onChange={(opacity) => set(b.unbind({ opacity }, ['opacity']))}
-        />
-      </P>
-      <P id="blend" adv>
-        <SelectField<BlendMode>
-          label={t('prop.blend')}
-          hint={col('blend')}
-          value={l.blend}
-          options={options(t, 'blend', BLEND_MODES)}
-          onChange={(blend) => set({ blend })}
-        />
-      </P>
       {/* il testo con le funzioni avanzate che sta sotto gira intorno al livello (model/textWrap.ts) */}
       {!(l.type === 'text' && l.blocks) && (
         <P id="textAround">
-          <SelectField<'' | 'box' | 'shape'>
+          <IconChoiceField<'' | 'box' | 'shape'>
             label={t('prop.textAround')}
-            help={t('prop.textAroundHint')}
+            hint={t('prop.textAroundHint')}
             value={l.textAround ?? ''}
-            options={[
-              ['', t('prop.textAroundNone')],
-              ['box', t('prop.textAroundBox')],
-              ['shape', t('prop.textAroundShape')]
-            ]}
+            options={(
+              [
+                ['', t('prop.textAroundNone')],
+                ['box', t('prop.textAroundBox')],
+                ['shape', t('prop.textAroundShape')]
+              ] as const
+            ).map(([v, name]) => [v, <TextAroundIcon key={v} kind={v} />, name])}
             onChange={(v) => set({ textAround: v || undefined } as Partial<Layer>)}
           />
           {l.textAround && (
@@ -1487,17 +1694,54 @@ function AppearanceProperties({
           )}
         </P>
       )}
-      <P id="fade" adv>
+    </Section>
+  )
+}
+
+function AppearanceProperties({
+  l,
+  set,
+  col,
+  multi = false
+}: Omit<TypeProps<Layer>, 'computed'> & { multi?: boolean }): React.JSX.Element {
+  const { t } = useI18n()
+  const b = bindable(l, set, multi, t)
+  return (
+    <Section scope="effects" title={t('editor.effects')}>
+      <P id="opacity">
+        <NumberField
+          label={t('prop.opacity')}
+          {...b.field('opacity')}
+          value={l.opacity}
+          factor={100}
+          step={5}
+          min={0}
+          max={1}
+          unit="%"
+          onChange={(opacity) => set(b.unbind({ opacity }, ['opacity']))}
+        />
+      </P>
+      <P id="blend">
+        <SelectField<BlendMode>
+          label={t('prop.blend')}
+          hint={col('blend')}
+          value={l.blend}
+          options={options(t, 'blend', BLEND_MODES)}
+          onChange={(blend) => set({ blend })}
+        />
+      </P>
+      <P id="fade">
         <FadeFields value={l.fade} hint={t('editor.fadeHint')} onChange={(fade) => set({ fade })} />
       </P>
-      <P id="shadow" adv>
+      <P id="shadow">
         <ShadowFields
           value={l.shadow}
+          strength
           hint={col('shadow')}
           onChange={(shadow) => set({ shadow })}
         />
       </P>
-      <P id="innerShadow" adv>
+      <P id="innerShadow">
         <ShadowFields
           label={t('prop.innerShadow')}
           value={l.innerShadow ?? null}
@@ -1505,24 +1749,14 @@ function AppearanceProperties({
           onChange={(innerShadow) => set({ innerShadow })}
         />
       </P>
-      <P id="bevel" adv>
+      <P id="bevel">
         <BevelFields
           value={l.bevel ?? null}
           hint={col('bevel')}
           onChange={(bevel) => set({ bevel })}
         />
       </P>
-      <P id="visible">
-        <VisibleField l={l} set={set} col={col} multi={multi} />
-      </P>
-      <P id="locked" adv>
-        <CheckField
-          label={t('prop.locked')}
-          hint={t('editor.lockedHint')}
-          value={l.locked}
-          onChange={(locked) => set({ locked })}
-        />
-      </P>
+      {multi && <p className="muted small">{t('editor.effectsEachHint')}</p>}
     </Section>
   )
 }
@@ -1580,7 +1814,7 @@ function VisibleField({
     if (!open || !scope) return null
     const { template, sheets } = scope
     const headers = [...new Set(sheets.flatMap((s) => s.headers))].filter(
-      (h) => h !== 'amount' && !h.includes('.')
+      (h) => !isCopiesName(h) && !h.includes('.')
     )
     const sample = sheets.find((s) => s.rows.length)
     const fields = cardFields(
@@ -1645,23 +1879,27 @@ function VisibleField({
     )
   return (
     <>
-      <CheckField
-        label={t('prop.visible')}
-        hint={l.type === 'group' ? col() : col('visible')}
-        disabled={groupFormula}
-        value={l.visible}
-        onChange={(visible) => set({ visible })}
-      />
-      {canCondition && (
-        <button
-          type="button"
-          className="visible-condition-add link small"
-          title={t('prop.visibleCondition.addHint')}
-          onClick={() => setOpen(true)}
-        >
-          {t('prop.visibleCondition.add')}
-        </button>
-      )}
+      {/* la condizione si aggiunge dal tasto accanto alla casella */}
+      <Row label={t('prop.visible')} hint={l.type === 'group' ? col() : col('visible')}>
+        <span className="visible-check">
+          <input
+            type="checkbox"
+            checked={l.visible}
+            disabled={groupFormula}
+            onChange={(e) => set({ visible: e.target.checked })}
+          />
+          {canCondition && (
+            <button
+              type="button"
+              className="visible-condition-add"
+              title={t('prop.visibleCondition.addHint')}
+              onClick={() => setOpen(true)}
+            >
+              {t('prop.visibleCondition.add')}
+            </button>
+          )}
+        </span>
+      </Row>
       {dialog()}
     </>
   )
@@ -1757,6 +1995,7 @@ function TextProperties({
   const set = setLayer as SetFn<TextLayer>
   const translatable = useContext(ProjectLanguagesContext).length > 1
   const writeLayer = useContext(WriteLayerContext)
+  const openPanel = usePanelOpener()
   if (part === 'value')
     return (
       <>
@@ -1792,28 +2031,6 @@ function TextProperties({
             )}
           </Inherit>
         )}
-        {/* i blocchi del documento: riquadri, tabelle, immagini, carte, anatomie, schemi */}
-        {!l.curve && (
-          <Inherit keys={['blocks']}>
-            <CheckField
-              label={t('prop.blocks')}
-              hint={t('prop.blocksHint')}
-              value={!!l.blocks}
-              onChange={(blocks) => set({ blocks: blocks || undefined })}
-            />
-          </Inherit>
-        )}
-        {/* testo che continua nelle pagine dopo con la cella vuota (model/textFlow.ts) */}
-        {!l.curve && l.blocks && (
-          <Inherit keys={['flow']}>
-            <CheckField
-              label={t('prop.flow')}
-              hint={t('prop.flowHint')}
-              value={!!l.flow}
-              onChange={(flow) => set({ flow: flow || undefined })}
-            />
-          </Inherit>
-        )}
         {/* le traduzioni valgono solo per un testo fisso: una colonna si traduce con nome@lingua */}
         {l.source.kind === 'fixed' && translatable && (
           <Inherit keys={['texts']}>
@@ -1830,75 +2047,48 @@ function TextProperties({
     )
   return (
     <>
-      <Section scope="text" title={t('editor.typography')}>
-        <P id="font">
-          <FontField
-            label={t('prop.font')}
-            hint={col('font')}
-            value={l.font}
-            onChange={(font) => set({ font })}
-          />
-        </P>
-        <P id="weight">
-          <SelectField<number>
-            label={t('prop.weight')}
-            hint={col('weight')}
-            value={l.weight}
-            options={WEIGHTS.map((w) => [w, `${w} · ${t(`weight.${w}` as MessageKey)}`])}
-            onChange={(weight) => set({ weight })}
-          />
-        </P>
-        <P id="italic">
-          <CheckField
-            label={t('prop.italic')}
-            hint={col('italic')}
-            value={l.italic}
-            onChange={(italic) => set({ italic })}
-          />
-        </P>
-        <P id="size">
-          <NumberField
-            label={t('prop.size')}
-            hint={col('size')}
-            value={l.size}
-            min={1}
-            unit="pt"
-            onChange={(size) => set({ size })}
-            extra={<LegibilityTip l={l} cm={readingCm} />}
-          />
-        </P>
-        <P id="color">
-          <ColorField
-            label={t('prop.color')}
-            hint={col('color')}
-            value={l.color}
-            onChange={(color) => color && set({ color })}
-          />
-        </P>
-        <P id="align">
-          <IconChoiceField
+      <Section scope="align" title={t('editor.textAlign')}>
+        <P id="textAlign">
+          <TextAlignField
             label={t('prop.align')}
             hint={col('align')}
-            value={l.align}
-            options={options(t, 'align', ['left', 'center', 'right', 'justify'] as const).map(
-              ([v, name]) => [v, <AlignIcon key={v} kind={v} />, name]
-            )}
-            onChange={(align) => set({ align })}
+            align={l.align}
+            valign={l.valign}
+            names={{
+              h: {
+                left: t('align.left'),
+                center: t('align.center'),
+                right: t('align.right')
+              },
+              v: {
+                top: t('valign.top'),
+                middle: t('valign.middle'),
+                bottom: t('valign.bottom')
+              }
+            }}
+            justifyLabel={t('align.justify')}
+            onChange={(align, valign) => set({ align, valign })}
           />
         </P>
-        <P id="valign">
-          <IconChoiceField
-            label={t('prop.valign')}
-            hint={col('valign')}
-            value={l.valign}
-            options={options(t, 'valign', ['top', 'middle', 'bottom'] as const).map(([v, name]) => [
-              v,
-              <AlignIcon key={v} kind={v} />,
-              name
-            ])}
-            onChange={(valign) => set({ valign })}
+        <P id="wrap" adv>
+          <CheckField
+            label={t('prop.wrap')}
+            hint={col('wrap')}
+            value={l.wrap}
+            onChange={(wrap) => set({ wrap })}
           />
         </P>
+        <P id="balance" adv>
+          <CheckField
+            label={t('prop.balance')}
+            hint={col('balance')}
+            value={l.balance}
+            disabled={!l.wrap}
+            onChange={(balance) => set({ balance })}
+          />
+        </P>
+      </Section>
+      <Section scope="paragraph" title={t('editor.paragraph')}>
         <P id="lineHeight">
           <NumberField
             label={t('prop.lineHeight')}
@@ -1937,6 +2127,41 @@ function TextProperties({
             onChange={(indent) => set({ indent })}
           />
         </P>
+      </Section>
+      <Section scope="fit" title={t('editor.textFit')}>
+        <P id="fit">
+          <SelectField
+            label={t('prop.fit')}
+            hint={col('fit')}
+            value={l.fit}
+            options={options(t, 'textFit', ['none', 'shrink', 'grow', 'truncate'] as const)}
+            onChange={(fit) => set({ fit })}
+          />
+        </P>
+        {(l.fit === 'shrink' || l.fit === 'grow') && (
+          <P id="minSize">
+            <NumberField
+              label={t('prop.minSize')}
+              hint={col('minSize')}
+              value={l.minSize}
+              min={1}
+              unit="pt"
+              onChange={(minSize) => set({ minSize })}
+            />
+          </P>
+        )}
+        {l.fit === 'grow' && (
+          <P id="maxSize">
+            <NumberField
+              label={t('prop.maxSize')}
+              hint={col('maxSize')}
+              value={l.maxSize}
+              min={1}
+              unit="pt"
+              onChange={(maxSize) => set({ maxSize })}
+            />
+          </P>
+        )}
         <P id="padding" adv>
           <NumberField
             label={t('prop.padding')}
@@ -1976,27 +2201,90 @@ function TextProperties({
             </div>
           )}
         </P>
-        <P id="features" adv>
-          <FeaturesField
-            label={t('prop.features')}
-            hint={`${t('prop.featuresHint')} ${col('features')}`}
-            value={l.features ?? ''}
-            onChange={(features) => set({ features })}
+      </Section>
+      <Section scope="char" title={t('editor.character')}>
+        <P id="font">
+          <FontField
+            label={t('prop.font')}
+            hint={col('font')}
+            value={l.font}
+            onChange={(font) => set({ font })}
+            extra={
+              openPanel && (
+                <button
+                  type="button"
+                  className="icon-btn prop-detail"
+                  title={t('editor.charDetail')}
+                  aria-label={t('editor.charDetail')}
+                  onClick={() => openPanel('char')}
+                >
+                  ⋯
+                </button>
+              )
+            }
           />
         </P>
-        <P id="transform" adv>
-          <SelectField
-            label={t('prop.transform')}
-            hint={col('transform')}
-            value={l.transform}
-            options={options(t, 'transform', [
-              'none',
-              'upper',
-              'lower',
-              'capitalize',
-              'smallcaps'
-            ] as const)}
-            onChange={(transform) => set({ transform })}
+        <P id="size">
+          <NumberField
+            label={t('prop.size')}
+            hint={col('size')}
+            value={l.size}
+            min={1}
+            unit="pt"
+            onChange={(size) => set({ size })}
+            extra={
+              <>
+                <LegibilityTip l={l} cm={readingCm} />
+                {openPanel && (
+                  <button
+                    type="button"
+                    className="icon-btn prop-detail"
+                    title={t('editor.fitDetail')}
+                    aria-label={t('editor.fitDetail')}
+                    onClick={() => openPanel('fit')}
+                  >
+                    ⋯
+                  </button>
+                )}
+              </>
+            }
+          />
+        </P>
+        <P id="color">
+          <FillField
+            label={t('prop.color')}
+            hint={col('color')}
+            value={l.color}
+            fallback="#000000"
+            required
+            onChange={(color) => color && set({ color })}
+          />
+        </P>
+        <P id="stroke" adv>
+          <StrokeField
+            label={t('prop.stroke')}
+            hint={col('stroke')}
+            value={l.stroke}
+            allowPercent
+            gradient
+            onChange={(stroke) => set({ stroke })}
+          />
+        </P>
+        <P id="weight">
+          <SelectField<number>
+            label={t('prop.weight')}
+            hint={col('weight')}
+            value={l.weight}
+            options={WEIGHTS.map((w) => [w, `${w} · ${t(`weight.${w}` as MessageKey)}`])}
+            onChange={(weight) => set({ weight })}
+          />
+        </P>
+        <P id="italic">
+          <CheckField
+            label={t('prop.italic')}
+            hint={col('italic')}
+            value={l.italic}
+            onChange={(italic) => set({ italic })}
           />
         </P>
         <P id="underline" adv>
@@ -2015,21 +2303,19 @@ function TextProperties({
             onChange={(strike) => set({ strike })}
           />
         </P>
-        <P id="wrap" adv>
-          <CheckField
-            label={t('prop.wrap')}
-            hint={col('wrap')}
-            value={l.wrap}
-            onChange={(wrap) => set({ wrap })}
-          />
-        </P>
-        <P id="balance" adv>
-          <CheckField
-            label={t('prop.balance')}
-            hint={col('balance')}
-            value={l.balance}
-            disabled={!l.wrap}
-            onChange={(balance) => set({ balance })}
+        <P id="transform" adv>
+          <SelectField
+            label={t('prop.transform')}
+            hint={col('transform')}
+            value={l.transform}
+            options={options(t, 'transform', [
+              'none',
+              'upper',
+              'lower',
+              'capitalize',
+              'smallcaps'
+            ] as const)}
+            onChange={(transform) => set({ transform })}
           />
         </P>
         <P id="curve">
@@ -2044,48 +2330,40 @@ function TextProperties({
             onChange={(curve) => set({ curve: Math.max(-100, Math.min(100, curve)) })}
           />
         </P>
-        <P id="stroke" adv>
-          <StrokeField
-            label={t('prop.stroke')}
-            hint={col('stroke')}
-            value={l.stroke}
-            allowPercent
-            onChange={(stroke) => set({ stroke })}
+        <P id="features" adv>
+          <FeaturesField
+            label={t('prop.features')}
+            hint={`${t('prop.featuresHint')} ${col('features')}`}
+            value={l.features ?? ''}
+            onChange={(features) => set({ features })}
           />
         </P>
-        <P id="fit">
-          <SelectField
-            label={t('prop.fit')}
-            hint={col('fit')}
-            value={l.fit}
-            options={options(t, 'textFit', ['none', 'shrink', 'grow', 'truncate'] as const)}
-            onChange={(fit) => set({ fit })}
-          />
+      </Section>
+      <Section scope="advanced" title={t('editor.textAdvanced')}>
+        {/* i blocchi del documento: riquadri, tabelle, immagini, carte, anatomie, schemi */}
+        <P id="blocks">
+          {!l.curve && (
+            <Inherit keys={['blocks']}>
+              <CheckField
+                label={t('prop.blocks')}
+                hint={t('prop.blocksHint')}
+                value={!!l.blocks}
+                onChange={(blocks) => set({ blocks: blocks || undefined })}
+              />
+            </Inherit>
+          )}
+          {/* testo che continua nelle pagine dopo con la cella vuota (model/textFlow.ts) */}
+          {!l.curve && l.blocks && (
+            <Inherit keys={['flow']}>
+              <CheckField
+                label={t('prop.flow')}
+                hint={t('prop.flowHint')}
+                value={!!l.flow}
+                onChange={(flow) => set({ flow: flow || undefined })}
+              />
+            </Inherit>
+          )}
         </P>
-        {(l.fit === 'shrink' || l.fit === 'grow') && (
-          <P id="minSize">
-            <NumberField
-              label={t('prop.minSize')}
-              hint={col('minSize')}
-              value={l.minSize}
-              min={1}
-              unit="pt"
-              onChange={(minSize) => set({ minSize })}
-            />
-          </P>
-        )}
-        {l.fit === 'grow' && (
-          <P id="maxSize">
-            <NumberField
-              label={t('prop.maxSize')}
-              hint={col('maxSize')}
-              value={l.maxSize}
-              min={1}
-              unit="pt"
-              onChange={(maxSize) => set({ maxSize })}
-            />
-          </P>
-        )}
       </Section>
     </>
   )
@@ -2105,8 +2383,12 @@ function ImageProperties({
   set: setLayer,
   col,
   computed,
-  part
-}: TypeProps<ImageLayer>): React.JSX.Element {
+  part,
+  fitText
+}: TypeProps<ImageLayer> & {
+  /** Adatta al testo: sta in «Bordi e angoli» */
+  fitText?: React.ReactNode
+}): React.JSX.Element {
   const { t } = useI18n()
   const set = setLayer as SetFn<ImageLayer>
   const names = useAssetNames()
@@ -2262,23 +2544,7 @@ function ImageProperties({
           onClose={() => setSlicing(false)}
         />
       )}
-      <Section scope="image" title={t('editor.imageSection')}>
-        <P id="fit">
-          <SelectField
-            label={t('prop.fit')}
-            hint={col('fit')}
-            value={l.fit}
-            options={options(t, 'imageFit', [
-              'cover',
-              'overflow',
-              'contain',
-              'stretch',
-              'original',
-              'tile'
-            ] as const)}
-            onChange={(fit) => set({ fit })}
-          />
-        </P>
+      <Section scope="frame" title={t('editor.imageFrame')}>
         <P id="crop">
           <Row label={t('prop.crop')} hint={`${t('editor.cropHint')} ${col('crop')}`}>
             <span className="crop-summary">
@@ -2298,13 +2564,29 @@ function ImageProperties({
             )}
           </Row>
         </P>
-        <P id="slice" adv>
-          <SliceFields
-            value={l.slice ?? null}
-            hint={`${t('prop.sliceHint')} ${col('slice')}`}
-            defaultBorder={Math.round(Math.min(l.w, l.h) * 0.15 * 10) / 10}
-            onChange={(slice) => set({ slice })}
-            onGuides={cropSrc ? () => setSlicing(true) : undefined}
+        <P id="missing" adv>
+          <SelectField
+            label={t('prop.missing')}
+            hint={col('missing')}
+            value={l.missing}
+            options={options(t, 'missing', ['placeholder', 'hide'] as const)}
+            onChange={(missing) => set({ missing })}
+          />
+        </P>
+        <P id="fit">
+          <SelectField
+            label={t('prop.fit')}
+            hint={col('fit')}
+            value={l.fit}
+            options={options(t, 'imageFit', [
+              'cover',
+              'overflow',
+              'contain',
+              'stretch',
+              'original',
+              'tile'
+            ] as const)}
+            onChange={(fit) => set({ fit })}
           />
         </P>
         {l.fit !== 'stretch' && (
@@ -2360,12 +2642,14 @@ function ImageProperties({
             onChange={(offsetY) => set({ offsetY })}
           />
         </P>
+      </Section>
+      <Section scope="colors" title={t('editor.imageColors')}>
         <P id="tint">
-          <ColorField
+          <FillField
             label={t('prop.tint')}
             hint={col('tint')}
             value={l.tint}
-            nullable
+            fallback="#000000"
             onChange={(tint) => set({ tint })}
           />
         </P>
@@ -2415,6 +2699,8 @@ function ImageProperties({
             />
           </P>
         )}
+      </Section>
+      <Section scope="edges" title={t('editor.edges')}>
         <P id="radius" adv>
           <NumberField
             label={t('prop.radius')}
@@ -2430,18 +2716,20 @@ function ImageProperties({
             label={t('prop.stroke')}
             hint={col('stroke')}
             value={l.stroke}
+            gradient
             onChange={(stroke) => set({ stroke })}
           />
         </P>
-        <P id="missing" adv>
-          <SelectField
-            label={t('prop.missing')}
-            hint={col('missing')}
-            value={l.missing}
-            options={options(t, 'missing', ['placeholder', 'hide'] as const)}
-            onChange={(missing) => set({ missing })}
+        <P id="slice" adv>
+          <SliceFields
+            value={l.slice ?? null}
+            hint={`${t('prop.sliceHint')} ${col('slice')}`}
+            defaultBorder={Math.round(Math.min(l.w, l.h) * 0.15 * 10) / 10}
+            onChange={(slice) => set({ slice })}
+            onGuides={cropSrc ? () => setSlicing(true) : undefined}
           />
         </P>
+        {fitText}
       </Section>
     </>
   )
@@ -2610,28 +2898,19 @@ function ShapeProperties({
   set: setLayer,
   col,
   computed,
-  part
-}: TypeProps<ShapeLayer>): React.JSX.Element {
+  part,
+  fitText
+}: TypeProps<ShapeLayer> & {
+  /** Adatta al testo: sta con angoli, lati e punti */
+  fitText?: React.ReactNode
+}): React.JSX.Element {
   const { t } = useI18n()
   const set = setLayer as SetFn<ShapeLayer>
   // il riempimento è il valore che la fonte decide: sta sotto la fonte
+  // in cima: prima la forma, poi il riempimento (il valore che la fonte decide)
   if (part === 'value')
-    return computed ? (
-      <></>
-    ) : (
-      <P id="fill">
-        <FillField
-          label={t(l.source.kind === 'column' ? 'prop.fillDefault' : 'prop.fill')}
-          hint={col()}
-          value={l.fill}
-          fallback="#CCCCCC"
-          onChange={(fill) => set({ fill })}
-        />
-      </P>
-    )
-  return (
-    <>
-      <Section scope="shape" title={t('editor.shapeSection')}>
+    return (
+      <>
         <P id="shape">
           <SelectField<ShapeKind>
             label={t('prop.shape')}
@@ -2641,38 +2920,32 @@ function ShapeProperties({
             onChange={(shape) => set({ shape })}
           />
         </P>
-        {l.shape !== 'line' && !l.locked && <EditPointsButton />}
-        {l.shape !== 'line' && !l.locked && <PointPositionFields l={l} set={set} />}
-        {l.shape !== 'line' && !l.locked && <PointCornerField l={l} set={set} />}
+        {!computed && (
+          <P id="fill">
+            <FillField
+              label={t(l.source.kind === 'column' ? 'prop.fillDefault' : 'prop.fill')}
+              hint={col()}
+              value={l.fill}
+              fallback="#CCCCCC"
+              onChange={(fill) => set({ fill })}
+            />
+          </P>
+        )}
+      </>
+    )
+  return (
+    <>
+      <Section scope="shape" title={t('editor.shapeDetails')}>
         <P id="stroke">
           <StrokeField
             label={t('prop.stroke')}
             hint={col('stroke')}
             value={l.stroke}
             dashable
+            gradient
             onChange={(stroke) => set({ stroke })}
           />
         </P>
-        {l.shape === 'line' && (
-          <P id="bend">
-            <NumberField
-              label={t('prop.bend')}
-              hint={`${t('editor.bendHint')} ${col('bend')}`}
-              value={l.bend}
-              unit="mm"
-              onChange={(bend) => set({ bend })}
-            />
-            {l.bend !== 0 && (
-              <NumberField
-                label={t('prop.bendShift')}
-                hint={`${t('editor.bendShiftHint')} ${col('bendShift')}`}
-                value={l.bendShift}
-                unit="mm"
-                onChange={(bendShift) => set({ bendShift })}
-              />
-            )}
-          </P>
-        )}
         {(l.shape === 'rect' ||
           l.shape === 'polygon' ||
           l.shape === 'star' ||
@@ -2733,6 +3006,29 @@ function ShapeProperties({
             />
           </P>
         )}
+        {l.shape === 'line' && (
+          <P id="bend">
+            <NumberField
+              label={t('prop.bend')}
+              hint={`${t('editor.bendHint')} ${col('bend')}`}
+              value={l.bend}
+              unit="mm"
+              onChange={(bend) => set({ bend })}
+            />
+            {l.bend !== 0 && (
+              <NumberField
+                label={t('prop.bendShift')}
+                hint={`${t('editor.bendShiftHint')} ${col('bendShift')}`}
+                value={l.bendShift}
+                unit="mm"
+                onChange={(bendShift) => set({ bendShift })}
+              />
+            )}
+          </P>
+        )}
+        {l.shape !== 'line' && !l.locked && <EditPointsButton />}
+        {l.shape !== 'line' && !l.locked && <PointPositionFields l={l} set={set} />}
+        {l.shape !== 'line' && !l.locked && <PointCornerField l={l} set={set} />}
         {l.shape === 'path' && (
           <Inherit keys={['path']}>
             <OutlineField
@@ -2745,6 +3041,7 @@ function ShapeProperties({
             />
           </Inherit>
         )}
+        {fitText}
       </Section>
     </>
   )
@@ -2796,79 +3093,77 @@ function FitTextProperties({
   }
   const sides = ['top', 'right', 'bottom', 'left'] as const
   return (
-    <Section scope="fitText" title={t('editor.fitTextSection')}>
-      <P id="fitText">
-        <CheckField
-          label={t('prop.fitText')}
-          hint={t('prop.fitTextHint')}
-          value={!!f}
-          disabled={!f && !texts.length}
-          onChange={(on) => (on ? turnOn() : set({ fitText: null } as Partial<Layer>))}
-        />
-        {!f && !texts.length && <p className="field-note">{t('prop.fitTextNone')}</p>}
-        {f && (
-          <div className="field-group">
-            <SelectField
-              label={t('prop.fitTextLayer')}
-              value={f.textLayer}
-              options={[
-                ...texts.map((x): [string, string] => [x.name, x.name]),
-                // un nome che non c'è più resta visibile, per sceglierne un altro
-                ...(texts.some((x) => x.name === f.textLayer)
-                  ? []
-                  : [[f.textLayer, `${f.textLayer} ✕`] as [string, string]])
-              ]}
-              onChange={(name) => {
-                const x = texts.find((y) => y.name === name)
-                change({ textLayer: name, ...(x ? { pad: padFor(x) } : {}) })
-              }}
-            />
-            <SelectField<FitText['grow']>
-              label={t('prop.fitTextGrow')}
-              hint={t('prop.fitTextGrowHint')}
-              value={f.grow}
-              options={options(t, 'fitTextGrow', ['up', 'down', 'both'] as const)}
-              onChange={(grow) => change({ grow })}
-            />
-            <Row label={t('prop.fitTextPad')} hint={t('prop.fitTextPadHint')}>
-              <span />
-            </Row>
-            <div className="field-grid sides-grid">
-              {sides.map((side, i) => (
-                <NumberField
-                  key={side}
-                  label={t(`side.${side}` as MessageKey)}
-                  value={f.pad[i]}
-                  min={0}
-                  unit="mm"
-                  onChange={(v) => {
-                    const pad = [...f.pad] as FitText['pad']
-                    pad[i] = v
-                    change({ pad })
-                  }}
-                />
-              ))}
-            </div>
-            <NumberField
-              label={t('prop.fitTextMin')}
-              hint={t('prop.fitTextMinHint')}
-              value={f.min ?? fitTextMin(l)}
-              min={0}
-              unit="mm"
-              onChange={(min) => change({ min })}
-            />
-            <NumberField
-              label={t('prop.fitTextMax')}
-              hint={t('prop.fitTextMaxHint')}
-              value={f.max ?? 0}
-              min={0}
-              unit="mm"
-              onChange={(max) => change({ max: max > 0 ? max : null })}
-            />
+    <P id="fitText">
+      <CheckField
+        label={t('prop.fitText')}
+        hint={t('prop.fitTextHint')}
+        value={!!f}
+        disabled={!f && !texts.length}
+        onChange={(on) => (on ? turnOn() : set({ fitText: null } as Partial<Layer>))}
+      />
+      {!f && !texts.length && <p className="field-note">{t('prop.fitTextNone')}</p>}
+      {f && (
+        <div className="field-group">
+          <SelectField
+            label={t('prop.fitTextLayer')}
+            value={f.textLayer}
+            options={[
+              ...texts.map((x): [string, string] => [x.name, x.name]),
+              // un nome che non c'è più resta visibile, per sceglierne un altro
+              ...(texts.some((x) => x.name === f.textLayer)
+                ? []
+                : [[f.textLayer, `${f.textLayer} ✕`] as [string, string]])
+            ]}
+            onChange={(name) => {
+              const x = texts.find((y) => y.name === name)
+              change({ textLayer: name, ...(x ? { pad: padFor(x) } : {}) })
+            }}
+          />
+          <SelectField<FitText['grow']>
+            label={t('prop.fitTextGrow')}
+            hint={t('prop.fitTextGrowHint')}
+            value={f.grow}
+            options={options(t, 'fitTextGrow', ['up', 'down', 'both'] as const)}
+            onChange={(grow) => change({ grow })}
+          />
+          <Row label={t('prop.fitTextPad')} hint={t('prop.fitTextPadHint')}>
+            <span />
+          </Row>
+          <div className="field-grid sides-grid">
+            {sides.map((side, i) => (
+              <NumberField
+                key={side}
+                label={t(`side.${side}` as MessageKey)}
+                value={f.pad[i]}
+                min={0}
+                unit="mm"
+                onChange={(v) => {
+                  const pad = [...f.pad] as FitText['pad']
+                  pad[i] = v
+                  change({ pad })
+                }}
+              />
+            ))}
           </div>
-        )}
-      </P>
-    </Section>
+          <NumberField
+            label={t('prop.fitTextMin')}
+            hint={t('prop.fitTextMinHint')}
+            value={f.min ?? fitTextMin(l)}
+            min={0}
+            unit="mm"
+            onChange={(min) => change({ min })}
+          />
+          <NumberField
+            label={t('prop.fitTextMax')}
+            hint={t('prop.fitTextMaxHint')}
+            value={f.max ?? 0}
+            min={0}
+            unit="mm"
+            onChange={(max) => change({ max: max > 0 ? max : null })}
+          />
+        </div>
+      )}
+    </P>
   )
 }
 
@@ -2882,7 +3177,8 @@ function GridProperties({
   computed,
   onInsert,
   onSelect,
-  onRemove
+  onRemove,
+  rules
 }: TypeProps<GridLayer> & {
   /** Apre la finestra «Inserisci un contenuto» */
   onInsert(): void
@@ -2890,6 +3186,8 @@ function GridProperties({
   onSelect(id: string): void
   /** Il gruppo esce dalla griglia */
   onRemove(): void
+  /** Le regole delle caselle, nel loro pannello */
+  rules?: React.ReactNode
 }): React.JSX.Element {
   const { t } = useI18n()
   const set = setLayer as SetFn<GridLayer>
@@ -2900,7 +3198,7 @@ function GridProperties({
     l.cell === 'square' || l.cell === 'circle' || l.cell === 'diamond' || l.cell === 'path'
   return (
     <>
-      <Section scope="grid" title={t('editor.gridSection')}>
+      <Section scope="grid" title={t('editor.gridCells')}>
         <P id="cell">
           <SelectField<GridCell>
             label={t('prop.cell')}
@@ -3043,79 +3341,6 @@ function GridProperties({
             />
           )}
         </P>
-        {!computed && (
-          <P id="fill">
-            <FillField
-              label={t('prop.cellFill')}
-              hint={col()}
-              value={l.fill}
-              fallback="#FFFFFF"
-              onChange={(fill) => set({ fill })}
-            />
-          </P>
-        )}
-        <P id="stroke">
-          <StrokeField
-            label={t('prop.cellStroke')}
-            hint={col('stroke')}
-            value={l.stroke}
-            dashable
-            onChange={(stroke) => set({ stroke })}
-          />
-        </P>
-        {l.cell !== 'circle' && l.cell !== 'path' && (
-          <P id="radius">
-            <NumberField
-              label={t('prop.radius')}
-              hint={col('radius')}
-              value={l.radius}
-              min={0}
-              step={0.5}
-              unit="mm"
-              onChange={(radius) => set({ radius })}
-            />
-          </P>
-        )}
-        <P id="background">
-          <FillField
-            label={t('prop.gridBackground')}
-            hint={`${t('editor.gridBackgroundHint')} ${col('background')}`}
-            value={l.background}
-            fallback="#EEEEEE"
-            onChange={(background) => set({ background })}
-          />
-        </P>
-        <P id="border">
-          <StrokeField
-            label={t('prop.gridBorder')}
-            hint={col('border')}
-            value={l.border}
-            dashable
-            onChange={(border) => set({ border })}
-          />
-        </P>
-        <P id="padding" adv>
-          <NumberField
-            label={t('prop.padding')}
-            hint={`${t('editor.gridPaddingHint')} ${col('padding')}`}
-            value={l.padding}
-            min={0}
-            step={0.5}
-            unit="mm"
-            onChange={(padding) => set({ padding })}
-          />
-        </P>
-        <P id="backgroundRadius" adv>
-          <NumberField
-            label={t('prop.backgroundRadius')}
-            hint={col('backgroundRadius')}
-            value={l.backgroundRadius}
-            min={0}
-            step={0.5}
-            unit="mm"
-            onChange={(backgroundRadius) => set({ backgroundRadius })}
-          />
-        </P>
         {ratio && !l.cellSize && (
           <P id="cellRatio" adv>
             <NumberField
@@ -3162,6 +3387,49 @@ function GridProperties({
             </P>
           </>
         )}
+      </Section>
+      <Section scope="gridFrame" title={t('editor.gridFrame')}>
+        <P id="background">
+          <FillField
+            label={t('prop.gridBackground')}
+            hint={`${t('editor.gridBackgroundHint')} ${col('background')}`}
+            value={l.background}
+            fallback="#EEEEEE"
+            onChange={(background) => set({ background })}
+          />
+        </P>
+        <P id="border">
+          <StrokeField
+            label={t('prop.gridBorder')}
+            hint={col('border')}
+            value={l.border}
+            dashable
+            gradient
+            onChange={(border) => set({ border })}
+          />
+        </P>
+        <P id="padding" adv>
+          <NumberField
+            label={t('prop.padding')}
+            hint={`${t('editor.gridPaddingHint')} ${col('padding')}`}
+            value={l.padding}
+            min={0}
+            step={0.5}
+            unit="mm"
+            onChange={(padding) => set({ padding })}
+          />
+        </P>
+        <P id="backgroundRadius" adv>
+          <NumberField
+            label={t('prop.backgroundRadius')}
+            hint={col('backgroundRadius')}
+            value={l.backgroundRadius}
+            min={0}
+            step={0.5}
+            unit="mm"
+            onChange={(backgroundRadius) => set({ backgroundRadius })}
+          />
+        </P>
         <P id="clip" adv>
           <CheckField
             label={t('prop.gridClip')}
@@ -3171,52 +3439,96 @@ function GridProperties({
           />
         </P>
       </Section>
-      <CheckField
-        label={t('prop.writable')}
-        hint={t('editor.writableHint')}
-        value={!!l.writable}
-        onChange={(on) => set({ writable: on || undefined })}
-      />
-      <h3>{t('editor.gridContent')}</h3>
-      {content ? (
-        <div className="grid-content">
-          <div className="grid-content-head">
-            <span className="grid-content-name">{content.name}</span>
-            <button type="button" onClick={() => onSelect(content.id)}>
-              {t('editor.gridContentSelect')}
-            </button>
-            <button type="button" onClick={onInsert}>
-              {t('editor.gridContentChange')}
-            </button>
-            <button type="button" title={t('editor.gridContentRemoveHint')} onClick={onRemove}>
-              {t('editor.gridContentRemove')}
-            </button>
+      <Section scope="cellLook" title={t('editor.cellLook')}>
+        {!computed && (
+          <P id="fill">
+            <FillField
+              label={t('prop.cellFill')}
+              hint={col()}
+              value={l.fill}
+              fallback="#FFFFFF"
+              onChange={(fill) => set({ fill })}
+            />
+          </P>
+        )}
+        <P id="stroke">
+          <StrokeField
+            label={t('prop.cellStroke')}
+            hint={col('stroke')}
+            value={l.stroke}
+            dashable
+            gradient
+            onChange={(stroke) => set({ stroke })}
+          />
+        </P>
+        {l.cell !== 'circle' && l.cell !== 'path' && (
+          <P id="radius">
+            <NumberField
+              label={t('prop.radius')}
+              hint={col('radius')}
+              value={l.radius}
+              min={0}
+              step={0.5}
+              unit="mm"
+              onChange={(radius) => set({ radius })}
+            />
+          </P>
+        )}
+      </Section>
+      <Section scope="content" title={t('editor.gridContent')}>
+        <P id="writable">
+          <CheckField
+            label={t('prop.writable')}
+            hint={t('editor.writableHint')}
+            value={!!l.writable}
+            onChange={(on) => set({ writable: on || undefined })}
+          />
+        </P>
+        {content ? (
+          <div className="grid-content">
+            <div className="grid-content-head">
+              <span className="grid-content-name">{content.name}</span>
+              <button type="button" onClick={() => onSelect(content.id)}>
+                {t('editor.gridContentSelect')}
+              </button>
+              <button type="button" onClick={onInsert}>
+                {t('editor.gridContentChange')}
+              </button>
+              <button type="button" title={t('editor.gridContentRemoveHint')} onClick={onRemove}>
+                {t('editor.gridContentRemove')}
+              </button>
+            </div>
+            <p className="muted small">{t('editor.gridContentRepeat')}</p>
+            <CheckField
+              label={t('prop.centered')}
+              hint={t('editor.centeredHint')}
+              value={l.centered}
+              onChange={(centered) => set({ centered })}
+            />
+            <CheckField
+              label={t('prop.clipCells')}
+              hint={t('editor.clipCellsHint')}
+              value={l.clipCells}
+              onChange={(clipCells) => set({ clipCells })}
+            />
           </div>
-          <p className="muted small">{t('editor.gridContentRepeat')}</p>
-          <CheckField
-            label={t('prop.centered')}
-            hint={t('editor.centeredHint')}
-            value={l.centered}
-            onChange={(centered) => set({ centered })}
-          />
-          <CheckField
-            label={t('prop.clipCells')}
-            hint={t('editor.clipCellsHint')}
-            value={l.clipCells}
-            onChange={(clipCells) => set({ clipCells })}
-          />
-        </div>
-      ) : (
-        <>
-          {l.content.trim() && (
-            <p className="field-error">
-              {t('editor.gridContentMissing', { name: l.content.trim() })}
-            </p>
-          )}
-          <button type="button" className="primary wide" onClick={onInsert}>
-            {t('editor.gridContentInsert')}
-          </button>
-        </>
+        ) : (
+          <>
+            {l.content.trim() && (
+              <p className="field-error">
+                {t('editor.gridContentMissing', { name: l.content.trim() })}
+              </p>
+            )}
+            <button type="button" className="primary wide" onClick={onInsert}>
+              {t('editor.gridContentInsert')}
+            </button>
+          </>
+        )}
+      </Section>
+      {rules && (
+        <Section scope="rules" title={t('editor.cellRules')}>
+          {rules}
+        </Section>
       )}
     </>
   )
@@ -3251,7 +3563,7 @@ function ValueSource({
     ...new Set(sheets.flatMap((s) => s.headers.filter((h) => h.startsWith(column + '.'))))
   ]
   const headers = [...new Set(sheets.flatMap((s) => s.headers))].filter(
-    (h) => h !== 'amount' && !h.includes('.')
+    (h) => !isCopiesName(h) && !h.includes('.')
   )
   // anteprima della formula sulla prima riga disponibile, o con i soli valori del template
   const sample = sheets.find((s) => s.rows.length)

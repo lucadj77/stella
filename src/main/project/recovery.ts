@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { createHash } from 'crypto'
 import { mkdir, readFile, rm, stat } from 'fs/promises'
 import { join } from 'path'
-import { writeFileSafe } from '../fs'
+import { exists, writeFileSafe } from '../fs'
 
 // File di recupero: mentre ci sono modifiche non salvate, il renderer ne manda una copia ogni
 // pochi secondi, che si scrive nella cartella dell'app (non in quella del progetto). Se l'app si
@@ -30,6 +30,11 @@ export async function readRecovery(folder: string): Promise<{ at: number; json: 
   } catch {
     return null
   }
+}
+
+/** Vero se del progetto c'è una copia delle modifiche non salvate */
+export async function hasRecovery(folder: string): Promise<boolean> {
+  return exists(recoveryFile(folder))
 }
 
 export async function clearRecovery(folder: string): Promise<void> {

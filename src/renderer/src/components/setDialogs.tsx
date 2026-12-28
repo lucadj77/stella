@@ -7,7 +7,13 @@ import type { Template } from '../../../shared/model/template'
 import { Dialog, type NewTemplate } from '../editor/dialogs'
 import { useTemplateFields } from '../editor/templateFields'
 import { sheetColumns } from '../../../shared/model/columnTemplate'
-import { AMOUNT, copiesCandidates, guessCopiesColumn } from '../../../shared/model/copies'
+import {
+  AMOUNT,
+  copiesCandidates,
+  guessCopiesColumn,
+  isCopiesName,
+  NEW_COPIES
+} from '../../../shared/model/copies'
 import ReadyTemplates, { ReadyModeTabs } from '../editor/ReadyTemplates'
 import { useI18n } from '../i18n/context'
 import { freeTemplateName } from '../../../shared/model/names'
@@ -291,7 +297,7 @@ export function NewComponentDialog({
                 {sheetSelect}
                 {!sheet && tpl && (
                   <p className="muted small">
-                    {t('newSet.columns', { columns: templateColumns(tpl).join(', ') })}
+                    {t('newSet.columns', { columns: templateColumns(tpl, NEW_COPIES).join(', ') })}
                   </p>
                 )}
               </>
@@ -327,7 +333,10 @@ export function AddColumnDialog({
   const [name, setName] = useState('')
   const [layer, setLayer] = useState('')
   const missing = template
-    ? templateColumns(template).filter((c) => !sheet.headers.includes(c))
+    ? templateColumns(template).filter(
+        // la colonna delle copie si propone solo se il foglio non ne ha una (amount o copies)
+        (c) => !sheet.headers.includes(c) && !(isCopiesName(c) && sheet.headers.some(isCopiesName))
+      )
     : []
   const layers = template
     ? walkLayers([...template.front, ...template.back]).map((l) => l.name)
@@ -491,7 +500,7 @@ export function ChangeSheetDialog({
 }): React.JSX.Element {
   const { t } = useI18n()
   const [sheet, setSheet] = useState(unused[0] ?? used[0]?.sheet ?? '')
-  const columns = template ? templateColumns(template).filter((c) => c !== 'amount') : []
+  const columns = template ? templateColumns(template).filter((c) => !isCopiesName(c)) : []
   const headers = sheets.find((x) => x.name === sheet)
   const missing = sheet && headers ? columns.filter((c) => !headers.headers.includes(c)) : []
   const shared = used.some((x) => x.sheet === sheet)

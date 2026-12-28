@@ -24,6 +24,7 @@ import {
   type SkippedLine
 } from './interp'
 import { functionCall, unquote } from './script'
+import { NEW_COPIES } from '../../model/copies'
 
 /** Millimetri per punto tipografico */
 const PT = 25.4 / 72
@@ -1523,10 +1524,15 @@ export function convertNandeck(inputs: ScriptInput[]): NandeckProject {
       }
       sheets.push({
         name: sheetName,
-        headers: ['amount', ...headers],
+        headers: [NEW_COPIES, ...headers],
         rows: sheetRows.map((r, i) => [String(amounts[i]), ...r])
       })
-      sets.push({ name, template: name, ...(sheetName !== name ? { sheet: sheetName } : {}) })
+      sets.push({
+        name,
+        template: name,
+        ...(sheetName !== name ? { sheet: sheetName } : {}),
+        copies: NEW_COPIES
+      })
     })
 
     for (const [key, what] of ctx.notes)

@@ -4,7 +4,7 @@ import { join } from 'path'
 import ExcelJS from 'exceljs'
 import { describe, expect, it } from 'vitest'
 import { saveData } from '../save'
-import { readSpreadsheet, writeSpreadsheet, xlsxLosses } from '../spreadsheet'
+import { keepEmptyCards, readSpreadsheet, writeSpreadsheet, xlsxLosses } from '../spreadsheet'
 
 async function workbook(path: string): Promise<void> {
   const wb = new ExcelJS.Workbook()
@@ -332,5 +332,14 @@ describe('dates of the file', () => {
     await writeSpreadsheet(path, [sheet])
     const back = await readSpreadsheet(path)
     expect(back.map((s) => s.name)).toContain('Nuovo')
+  })
+})
+
+describe('keepEmptyCards', () => {
+  it('scrive 1 nella colonna delle copie, amount o copies', () => {
+    const empty = { name: 'S', headers: ['copies', 'nome'], rows: [['', '']] }
+    expect(keepEmptyCards(empty).rows).toEqual([['1', '']])
+    const old = { name: 'S', headers: ['nome', 'amount'], rows: [['', '']] }
+    expect(keepEmptyCards(old).rows).toEqual([['', '1']])
   })
 })

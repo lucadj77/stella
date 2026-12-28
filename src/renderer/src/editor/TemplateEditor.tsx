@@ -1,4 +1,4 @@
-import { copiesColumn } from '../../../shared/model/copies'
+import { copiesColumn, isCopiesName } from '../../../shared/model/copies'
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
 import type { Layer, TextLayer } from '../../../shared/model/template'
@@ -745,7 +745,7 @@ const SHAPE_ICONS: Record<string, string> = {
 
 /** Etichetta di una riga: il primo campo non vuoto oltre a amount */
 function rowLabel(headers: string[], row: string[], i: number): string {
-  const idx = headers.findIndex((h, j) => h !== 'amount' && !h.includes('.') && row[j]?.trim())
+  const idx = headers.findIndex((h, j) => !isCopiesName(h) && !h.includes('.') && row[j]?.trim())
   return `${i + 1}. ${idx >= 0 ? row[idx].slice(0, 30) : ''}`
 }
 

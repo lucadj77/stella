@@ -327,21 +327,21 @@ Il contorno (`stroke` della variabile o `stroke=` nel testo) è lo stesso dei li
 
 Valori che Stella conosce da sé, scritti come i campi nei testi e nelle formule. Il punto nel nome li distingue dalle variabili del progetto, che non lo ammettono; un campo o una variabile con lo stesso nome ha comunque la precedenza.
 
-| Variabile           | Valore                                                                                    |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `{project.name}`    | nome del progetto (nella lingua delle carte, se tradotto)                                 |
-| `{project.author}`  | autore del progetto (`author` in stella.json, da Informazioni progetto)                   |
-| `{project.version}` | versione del progetto (`version` in stella.json)                                          |
-| `{set.name}`        | nome del set (nella lingua delle carte, se tradotto)                                      |
-| `{set.seed}`        | seed dei numeri a caso del set (vuoto se non c'è)                                         |
-| `{template.name}`   | nome del template della carta (anche quello scelto nella colonna `template`)              |
-| `{card.number}`     | riga della carta nel set, da 1                                                            |
-| `{set.rows}`        | righe del set                                                                             |
-| `{set.cards}`       | carte del set con le copie: somma di `amount` (vuoto vale 1)                              |
-| `{card.copies}`     | `amount` della carta                                                                      |
-| `{card.copy}`       | copia disegnata, da 1; diversa per ogni copia solo esportando PDF e immagini con le copie |
-| `{card.side}`       | `front` o `back`                                                                          |
-| `{date}`            | data di oggi, AAAA-MM-GG                                                                  |
+| Variabile           | Valore                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `{project.name}`    | nome del progetto (nella lingua delle carte, se tradotto)                                                                       |
+| `{project.author}`  | autore del progetto (`author` in stella.json, da Informazioni progetto)                                                         |
+| `{project.version}` | versione del progetto (`version` in stella.json)                                                                                |
+| `{set.name}`        | nome del set (nella lingua delle carte, se tradotto)                                                                            |
+| `{set.seed}`        | seed dei numeri a caso del set (vuoto se non c'è)                                                                               |
+| `{template.name}`   | nome del template della carta (anche quello scelto nella colonna `template`)                                                    |
+| `{card.number}`     | riga della carta nel set, da 1                                                                                                  |
+| `{set.rows}`        | righe del set                                                                                                                   |
+| `{set.cards}`       | carte del set con le copie: somma della colonna delle copie (`copies` nei set nuovi, `amount` in quelli di prima; vuoto vale 1) |
+| `{card.copies}`     | la colonna delle copie della carta                                                                                              |
+| `{card.copy}`       | copia disegnata, da 1; diversa per ogni copia solo esportando PDF e immagini con le copie                                       |
+| `{card.side}`       | `front` o `back`                                                                                                                |
+| `{date}`            | data di oggi, AAAA-MM-GG                                                                                                        |
 
 Dove manca il contesto (l'editor senza carta in anteprima, la miniatura di un template senza set) i valori del set e della carta sono vuoti. In Tabletop Simulator tutte le copie mostrano `{card.copy}` = 1, perché il mazzo ripete la stessa immagine.
 
@@ -428,7 +428,7 @@ Nei campi numerici del pannello delle proprietà, trascinare l'etichetta a destr
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | template             | uno per set                                                                                                                     |
 | foglio               | foglio del file dati                                                                                                            |
-| copie                | colonna `amount` (1 se vuota)                                                                                                   |
+| copie                | colonna delle copie del set (1 se vuota)                                                                                        |
 | viste                | tabella con anteprima; griglia di anteprime (zoom, fronte/retro, filtro, selezione multipla per modifiche in blocco)            |
 | ordine delle carte   | manuale, trascinando righe in tabella o carte nella griglia; è l'ordine delle righe nel foglio e quello di esportazione         |
 | ordinamento e filtro | per qualsiasi colonna, solo nella vista, senza cambiare l'ordine salvato; si può rendere definitivo con "Applica questo ordine" |
@@ -455,7 +455,7 @@ Nei campi numerici del pannello delle proprietà, trascinare l'etichetta a destr
 - **Come icona.** Se attivo, ogni valore si scrive come `{valore}`, così il testo mostra l'icona o la variabile con quel nome; i numeri e i valori già tra graffe restano come sono. Per le colonne che alimentano un livello immagine è spento di base, perché lì serve il nome del file.
 - **Colonne con le voci.** La colonna `template` (se il template del set ha varianti o ci sono altri template con le stesse misure: il base e le varianti, poi gli altri) e le colonne dei livelli con la fonte «Elenco» compaiono sempre tra le colonne e i loro valori si scelgono a spunte (`ChoicePicker`), con miniature e campioni come nei campi della carta. La spunta riscrive il testo dei valori nell'ordine delle voci (`choiceText`), con la quantità come `voce*N`, mostrata solo in sequenza e a caso; i valori scritti a mano fuori dalle voci restano in fondo e si segnalano (`outsideOptions`: per i template esatti, per gli elenchi senza badare alle maiuscole), anche nelle celle dell'anteprima. Per queste colonne **Come icona** è spento e i valori per carta sono sempre 1. Il testo resta modificabile in **Scrivi i valori a mano**. Rinominare un template aggiorna i valori della colonna `template` in `generator` e `generations` (`renameInSpec`). Il formato non cambia.
 - **Filtro.** Un'espressione come quelle dei campi calcolati (sezione 7, senza `=`) che tiene solo le carte per cui è vera. Usa `{colonna}` per il contenuto della cella e `{colonna_1}`, `{colonna_2}`… per i singoli valori scelti, oltre a `COUNTIN`. Esempio: `COUNTIN({costo}; "oro") + COUNTIN({costo}; "gemma") <= 1`.
-- **Copie.** Valore della colonna `amount` per ogni carta generata.
+- **Copie.** Valore della colonna delle copie del set per ogni carta generata.
 - **A caso.** **Come** sceglie tra **Tutte le combinazioni** e **A caso**. A caso si chiede il numero di carte; ogni insieme può riempire più colonne (**+ Colonna**, campo `more` del modello) e per ogni carta estrae `pick` valori per colonna. Con le ripetizioni ogni estrazione è indipendente; senza, lo stesso valore non torna in nessuna colonna dell'insieme. I limiti per valore contano le presenze in tutte le colonne dell'insieme: l'estrazione sceglie solo tra i valori ancora sotto il massimo e, quando i posti rimasti bastano appena per i minimi, tra quelli sotto il minimo; poi i valori si mescolano tra le colonne. Se i limiti non si possono rispettare la finestra lo segnala. Le carte scartate dal filtro, o già uscite con **Tutte diverse**, si estraggono di nuovo, fino a 200 tentativi per carta chiesta (al massimo 50000). Il **seed** (mulberry32) rende l'estrazione ripetibile; **Rimescola** ne sceglie uno nuovo.
 - **Quantità.** Nell'elenco `valore*N` vale il valore N volte (`parseWeighted`): a caso è un peso (campo `weights`, l'estrazione sceglie con probabilità proporzionale), in sequenza N presenze di seguito nel giro (campo `sequence`, che tiene anche i doppi). Con tutte le combinazioni conta solo il valore.
 - **In sequenza.** Terza scelta di **Come** (`spec.sequence`: `count`, `shuffle`, `seed`). Ogni insieme scrive la sua `sequence` nell'ordine, `pick` valori per carta, e ricomincia quando finisce; gli insiemi girano ognuno per conto suo. **Quanti**: tutti i componenti del set (count = righe del set, modo **Aggiorna**) o un numero di giri (count = giri × la sequenza più lunga in carte, `sequenceRound`). `shuffle`: `none` come scritto; `block` mescola ogni giro; `distinct` mescola ogni giro con un ordine non ancora usato, fino a n!/(k1!·k2!…) ordini (`countOrders`), poi ricomincia; `all` mescola i valori di tutti i giri insieme. Seed mulberry32 come a caso; nessun filtro.

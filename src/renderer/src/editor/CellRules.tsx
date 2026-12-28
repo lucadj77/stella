@@ -20,6 +20,7 @@ import { CheckField, FillField, NumberField, StrokeField, TextField } from './fi
 import CellPicker, { type PickerCell } from './CellPicker'
 import { cellsCondition, pickedCells } from '../../../shared/model/cellRules'
 import { Inherit } from './inheritance'
+import { isCopiesName } from '../../../shared/model/copies'
 
 // l'assistente formule si carica la prima volta che si apre
 const FormulaDialog = lazy(() => import('../components/FormulaDialog'))
@@ -78,7 +79,7 @@ export default function CellRules({
   // i campi di ogni casella, con i valori del contenuto e le caselle nascoste
   const perCell = ruleCellFields(l, fields, numbers && { decimalComma: numbers.decimalComma })
   const headers = [...new Set(sheets.flatMap((s) => s.headers))].filter(
-    (h) => h !== 'amount' && !h.includes('.')
+    (h) => !isCopiesName(h) && !h.includes('.')
   )
   const condition = (when: string): string => {
     const w = when.trim()
@@ -166,9 +167,9 @@ export default function CellRules({
 
   return (
     <Inherit keys={['cellRules']}>
-      <h3>
-        {t('editor.cellRules')} <HelpTip text={t('editor.cellRulesHelp')} />
-      </h3>
+      <p className="muted small">
+        {t('editor.cellRulesIntro')} <HelpTip text={t('editor.cellRulesHelp')} />
+      </p>
       {!rules.length && <p className="muted small">{t('editor.cellRulesNone')}</p>}
       {rules.map((rule, i) => {
         const m = matches(rule)

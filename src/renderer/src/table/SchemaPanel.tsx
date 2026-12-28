@@ -1,4 +1,4 @@
-import { copiesColumn } from '../../../shared/model/copies'
+import { copiesColumn, isCopiesName } from '../../../shared/model/copies'
 import { useState } from 'react'
 import { useScreenVideos } from '../videoScreen'
 import type { VideoSpot } from '../../../shared/videoSpots'
@@ -2839,7 +2839,7 @@ export default function SchemaPanel({
               ...Object.values(fields).flat(),
               ...sets.flatMap((x) =>
                 (x.data?.headers ?? []).filter(
-                  (h) => h.trim() && h !== 'amount' && h !== copiesColumn(x)
+                  (h) => h.trim() && !isCopiesName(h) && h !== copiesColumn(x)
                 )
               )
             ])
@@ -2860,7 +2860,7 @@ export default function SchemaPanel({
             columns: [
               ...new Set([
                 ...(x.data?.headers ?? []).filter(
-                  (h) => h.trim() && h !== 'amount' && h !== copiesColumn(x)
+                  (h) => h.trim() && !isCopiesName(h) && h !== copiesColumn(x)
                 ),
                 ...(fields[x.name] ?? [])
               ])

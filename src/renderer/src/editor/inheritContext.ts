@@ -13,7 +13,9 @@ export const InheritContext = createContext<InheritCtx | null>(null)
 const KEYS: Record<string, string[]> = {
   constraintH: ['constraints'],
   constraintV: ['constraints'],
-  gridAlign: ['alignX', 'alignY']
+  gridAlign: ['alignX', 'alignY'],
+  textAlign: ['align', 'valign'],
+  flip: ['flipH', 'flipV']
 }
 
 export const propKeys = (id: string): string[] => KEYS[id] ?? [id]

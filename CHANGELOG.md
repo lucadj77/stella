@@ -4,6 +4,50 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.0-beta.1
+
+### English
+
+#### New
+
+- **Properties in two tabs.** The properties panel has a **Layer** tab with what every layer has (name, alignment, position and size, **Visible** with **Condition…** next to it, **Locked**, then the **Transform and constraints** and **Effects** panels) and a tab for the layer type (**Text**, **Image**, **Shape**, **Grid**, **Group**…). The type tab opens first; the app remembers the last tab used for each type. The search looks in both tabs.
+- **Panels regrouped.** Text: **Alignment**, **Paragraph**, **Fit and margins**, **Character**, **Advanced features**. Image: **Framing**, **Colours**, **Edges and corners**. Shape: **Corners, sides and points**. Grid: **Cells**, **Grid background and border**, **Cell appearance**, **Cell content**, **Cell rules**. Essentials chosen before this version go back to the default ones.
+- **Text alignment with nine buttons.** One grid sets horizontal and vertical alignment together; **Justify** is a tick next to it. The **⋯** button next to the size opens the minimum and maximum size.
+- **Several layers like a group.** With several layers selected, X, Y, width and height are those of the whole selection: changing them moves or resizes all the layers in proportion. Rotation turns them around the centre of the selection, and **Flip** mirrors them around it.
+- **Gradient strokes.** The stroke of shapes, lines and grids (cells and border) can be a linear or radial gradient, like the fill.
+- **Gradient text and tint.** The color of a text, the outline of texts and images and the tint of images can be a gradient. The colors of a gradient can be reordered by dragging them, and a gradient can be saved as a project color.
+- **Color fields.** A click on the swatch of a fill, text or stroke color opens a small window with Color and Gradient; line style (three icons) and Round appear under the stroke only when it is on.
+- **Stronger shadows.** New shadows start darker and wider, and the shadow has a Strength from 1 to 5 that darkens it without widening it (`color/blur/x/y/strength` in a column).
+- **Panel details.** Flip is two icon buttons, text wrap around has three icons, ⋯ next to the font opens the Character panel, and the Shape tab starts with the shape.
+- **`copies` column.** New and imported sets count copies from a column called `copies` (the set has `"copies": "copies"`); existing sets keep using `amount`.
+
+#### Fixed
+
+- **Close warning names the project.** When you close with unsaved changes, the warning says which project they belong to.
+- **No phantom unsaved changes.** After going back to the start screen and discarding the changes, closing the app no longer warns about unsaved changes.
+- **Unsaved projects in the recent list.** A recent project with changes not yet saved shows an **Unsaved changes** label.
+
+### Italiano
+
+#### Nuovo
+
+- **Proprietà in due schede.** Il pannello delle proprietà ha una scheda **Livello** con quello che hanno tutti i livelli (nome, allineamento, posizione e dimensioni, **Visibile** con **Condizione…** accanto, **Bloccato**, poi i pannelli **Trasforma e vincoli** ed **Effetti**) e una scheda per il tipo di livello (**Testo**, **Immagine**, **Forma**, **Griglia**, **Gruppo**…). Si apre prima la scheda del tipo; l'app ricorda l'ultima scheda usata per ogni tipo. La ricerca guarda in tutte e due le schede.
+- **Pannelli raggruppati di nuovo.** Testo: **Allineamento**, **Paragrafo**, **Adattamento e margini**, **Carattere**, **Funzioni avanzate**. Immagine: **Inquadratura**, **Colori**, **Bordi e angoli**. Forma: **Angoli, lati e punti**. Griglia: **Caselle**, **Sfondo e bordo della griglia**, **Aspetto delle caselle**, **Contenuto delle caselle**, **Regole delle caselle**. Le essenziali scelte prima di questa versione tornano a quelle di base.
+- **Allineamento del testo con nove tasti.** Una griglia sceglie insieme l'allineamento orizzontale e quello verticale; **Giustificato** è una spunta accanto. Il tasto **⋯** accanto alla dimensione apre la dimensione minima e massima.
+- **Più livelli come un gruppo.** Con più livelli selezionati X, Y, larghezza e altezza sono quelle della selezione intera: cambiandole tutti i livelli si spostano o si ridimensionano in proporzione. La rotazione li gira intorno al centro della selezione, e **Rifletti** li specchia intorno allo stesso centro.
+- **Contorni sfumati.** Il contorno di forme, linee e griglie (caselle e bordo) può essere una sfumatura lineare o radiale, come il riempimento.
+- **Testo e colorazione sfumati.** Il colore di un testo, il contorno di testi e immagini e la colorazione delle immagini possono essere sfumati. I colori di una sfumatura si riordinano trascinandoli, e una sfumatura si può salvare come colore del progetto.
+- **Campi colore.** Un clic sul campione del riempimento, del colore del testo o del contorno apre una finestrella con Colore e Sfumatura; tipo di linea (tre icone) e Tondo compaiono sotto il contorno solo quando c'è.
+- **Ombre più forti.** Le ombre nuove partono più scure e più ampie, e l'ombra ha un'Intensità da 1 a 5 che la scurisce senza allargarla (`colore/sfocatura/x/y/intensità` in una colonna).
+- **Dettagli del pannello.** Rifletti ha due tasti a icona, Il testo gira intorno tre icone, ⋯ accanto al font apre il pannello Carattere e la scheda Forma comincia dalla forma.
+- **Colonna `copies`.** I set nuovi e quelli importati contano le copie da una colonna `copies` (nel set c'è `"copies": "copies"`); i set che esistono già continuano a usare `amount`.
+
+#### Corretto
+
+- **L'avviso di chiusura dice il nome del progetto.** Chiudendo con modifiche non salvate, l'avviso dice di quale progetto sono.
+- **Niente modifiche non salvate fantasma.** Dopo essere tornati alla schermata iniziale e aver scartato le modifiche, chiudendo l'app non compare più l'avviso.
+- **Progetti non salvati nei recenti.** Un progetto recente con modifiche non ancora salvate ha l'etichetta **Modifiche non salvate**.
+
 ## 1.21.1
 
 ### English

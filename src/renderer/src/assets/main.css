@@ -1222,6 +1222,12 @@ textarea.invalid {
   min-width: 0;
 }
 
+/* tinta unita o sfumatura del contorno, in fondo alla riga */
+.field-control select.stroke-mode {
+  flex: 0 0 auto;
+  width: auto;
+}
+
 /* larghezza, lucchetto, altezza */
 .size-fields.row {
   grid-column: 1 / -1;
@@ -4160,6 +4166,15 @@ button.big {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.recent-unsaved {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--warning-bg);
+  font-weight: 600;
 }
 
 .recent-remove {
@@ -17374,6 +17389,112 @@ button.home-next-item {
   margin-left: 10px;
 }
 
+/* Le schede del pannello proprietà: quella del tipo di livello e «Livello» */
+.prop-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.prop-tabs button {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+
+.prop-tabs button:hover {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.prop-tabs button.active {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--border);
+}
+
+.properties .prop-tab-title {
+  display: none;
+}
+
+/* cercando si vedono tutte e due le schede, ognuna con il suo titolo */
+.props-body.searching .prop-tabs {
+  display: none;
+}
+
+.props-body.searching .prop-tab[hidden] {
+  display: block;
+}
+
+.props-body.searching .prop-tab-title {
+  display: block;
+}
+
+/* Visibile: la casella e subito accanto il tasto della condizione */
+.visible-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Allineamento del testo: nove tasti e la spunta Giustificato */
+.text-align-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.text-align-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 28px);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.text-align-grid button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+}
+
+.text-align-grid button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.text-align-grid button.active {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.text-align-justify {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* il tasto accanto alla dimensione del testo apre l'adattamento */
+.prop-detail {
+  margin-left: 4px;
+}
+
 /* Campo di ricerca delle carte con i tastini filtro e ordine dentro, a destra */
 .row-search {
   position: relative;
@@ -18394,8 +18515,7 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   padding: 0 6px;
 }
 .visible-condition-add {
-  display: block;
-  margin: 2px 0 6px auto;
+  padding: 2px 10px;
 }
 
 /* «Nuovo template»: da zero o un template pronto (editor/ReadyTemplates.tsx) */
@@ -18841,4 +18961,59 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .table-flow-laps > label > :last-child {
   min-width: 0;
   max-width: 100%;
+}
+
+/* colore o sfumatura nella finestrella del campione */
+.color-popover.wide {
+  width: 320px;
+}
+
+.segmented.paint-mode {
+  display: flex;
+  align-self: stretch;
+}
+
+.segmented.paint-mode button {
+  flex: 1;
+}
+
+.color-popover .gradient-field {
+  margin: 0;
+}
+
+.color-popover .gradient-field .field {
+  margin-bottom: 4px;
+}
+
+.paint-gradient-label {
+  font-size: 12px;
+}
+
+.color-popover .color-actions:only-child,
+.color-popover .gradient-field + .color-actions {
+  justify-content: flex-end;
+}
+
+/* i colori di una sfumatura si riordinano trascinando la maniglia */
+.gradient-stop {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+}
+
+.gradient-stop > .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.gradient-stop .drag-handle {
+  cursor: grab;
+  color: var(--muted);
+  padding: 0 2px;
+  user-select: none;
+}
+
+.gradient-stop.drop-target {
+  outline: 2px solid var(--accent);
 }

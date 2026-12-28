@@ -225,13 +225,13 @@ describe('Dextrous', () => {
       Object.fromEntries(sheet.headers.map((h, i) => [h, row[i]]))
     )
     expect(rows[0]).toMatchObject({
-      amount: '2',
+      copies: '2',
       name: 'Drago',
       ritratto: 'drago',
       testo: 'Sputa [fuoco]{.fuoco} {fiamma}',
       testo_back: 'retro'
     })
-    expect(rows[1]).toMatchObject({ amount: '1', ritratto: 'orco', 'testo.visible': 'false' })
+    expect(rows[1]).toMatchObject({ copies: '1', ritratto: 'orco', 'testo.visible': 'false' })
     expect(r.file.styles).toEqual({ fuoco: 'size=150% color=#C80000' })
     expect(r.file.variables).toEqual({ fiamma: { type: 'image', src: 'fiamma', tint: null } })
     expect(r.templates[0].labelField).toBe('name')

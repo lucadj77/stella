@@ -12,6 +12,7 @@ import type { Variable, Variables } from '../model/variables'
 import { FORMAT_VERSION, type ProjectFile, type Sheet } from '../project'
 import { resolveAsset } from '../model/assets'
 import { MM_TO_PT, convertRichText } from './richText'
+import { NEW_COPIES } from '../model/copies'
 
 type Json = Record<string, unknown>
 
@@ -504,7 +505,7 @@ function convertBlueprint(bp: Json, ctx: Context, takenFiles: Set<string>): Conv
 // ——— set → foglio ———
 
 function convertSet(set: Json, tpl: ConvertedTemplate, sheetName: string, ctx: Context): Sheet {
-  const headers: string[] = ['amount']
+  const headers: string[] = [NEW_COPIES]
   const rows: Record<string, string>[] = []
   const unsupported = new Set<string>()
   const add = (row: Record<string, string>, header: string, value: string): void => {
@@ -512,7 +513,7 @@ function convertSet(set: Json, tpl: ConvertedTemplate, sheetName: string, ctx: C
     row[header] = value
   }
   for (const item of (set.items as Json[] | undefined) ?? []) {
-    const row: Record<string, string> = { amount: String(num(item.amount) ?? 1) }
+    const row: Record<string, string> = { [NEW_COPIES]: String(num(item.amount) ?? 1) }
     for (const det of (item.details as Json[] | undefined) ?? []) {
       const panel = tpl.panels.get(str(det.name) ?? '')
       if (!panel) continue
@@ -533,7 +534,7 @@ function convertSet(set: Json, tpl: ConvertedTemplate, sheetName: string, ctx: C
         fields: [...unsupported].join(', ')
       })
     )
-  // ordine delle colonne: amount, poi i livelli nell'ordine del template
+  // ordine delle colonne: le copie, poi i livelli nell'ordine del template
   const order = [...tpl.panels.values()].map((p) => p.layer)
   const rank = (h: string): number => {
     const i = order.indexOf(h.split('.')[0])
@@ -673,7 +674,8 @@ export function convertTtcProject(files: TtcFiles, assets: string[]): TtcImport 
     setDefs.push({
       name,
       template: tpl.raw.name,
-      ...(sheetName !== name ? { sheet: sheetName } : {})
+      ...(sheetName !== name ? { sheet: sheetName } : {}),
+      copies: NEW_COPIES
     })
   }
   if (ctx.unsupportedTags.size)

@@ -42,6 +42,7 @@ import { palette, resolveColor } from '../../../shared/model/variables'
 import MarkupText from '../render/MarkupText'
 import Segmented from './Segmented'
 import FormulaDialog from './FormulaDialog'
+import { isCopiesName } from '../../../shared/model/copies'
 
 // Generatore di carte: insiemi di valori → tutte le combinazioni, carte estratte a caso o valori
 // in sequenza, come righe del set.
@@ -134,7 +135,7 @@ function GenerateForm({
           ...choices.keys(),
           ...sheet.headers.filter((h) => h && !h.includes('.'))
         ])
-      ].filter((c) => c !== 'amount' && c !== copiesCol),
+      ].filter((c) => !isCopiesName(c) && c !== copiesCol),
     [template, choices, sheet.headers, copiesCol]
   )
   /** Le voci come si scrivono tra i valori: «Vuoto» (uno spazio) diventa "" */
@@ -1010,7 +1011,7 @@ function FilterAssistant({
     [list]
   )
   const sample: Record<string, string> = {}
-  first.headers.forEach((h, i) => h !== 'amount' && (sample[h] = first.rows[0]?.[i] ?? ''))
+  first.headers.forEach((h, i) => !isCopiesName(h) && (sample[h] = first.rows[0]?.[i] ?? ''))
   const f = filter.trim()
   return (
     <FormulaDialog
@@ -1018,7 +1019,7 @@ function FilterAssistant({
       value={f && !f.startsWith('=') ? '=' + f : f}
       expect="bool"
       condition
-      columns={first.headers.filter((h) => h !== 'amount')}
+      columns={first.headers.filter((h) => !isCopiesName(h))}
       layers={[]}
       sample={sample}
       sampleLabel={first.rows.length ? t('fx.firstGenerated') : undefined}
