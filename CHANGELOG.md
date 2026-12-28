@@ -10,7 +10,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Fixed
 
-- **Components in documents.** Opening a component in a document again and confirming it no longer turns it into an image with the message “The image … is not in the assets”. A component already changed this way needs `card:` back in front of its reference, or can be inserted again.
+- **Components in documents.** Opening a component in a document again and confirming it no longer turns it into an image with the message “The image … is not in assets”. A component already changed this way needs `card:` back in front of its reference, or can be inserted again.
 
 ### Italiano
 
