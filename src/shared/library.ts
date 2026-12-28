@@ -16,6 +16,8 @@ export interface SourceEntry {
   /** Identificativo SPDX: CC-BY-3.0, CC0-1.0, OFL-1.1, Apache-2.0... */
   license: string
   url?: string
+  /** Pagina d'origine dell'immagine trovata con Cerca immagini, citata nei crediti */
+  page?: string
   /** Data dell'importazione, AAAA-MM-GG */
   imported: string
 }

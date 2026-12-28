@@ -16,7 +16,7 @@ import { assetsUpdate, readSources, updateSources } from './sources'
 const MAX_BYTES = 50 * 1024 * 1024
 const TIMEOUT = 30_000
 
-async function fetchImage(url: string): Promise<{ data: Uint8Array; ext: string }> {
+export async function fetchImage(url: string): Promise<{ data: Uint8Array; ext: string }> {
   if (!isRemoteImage(url)) throw new MessageError(msg('urlImage.badUrl', { url }))
   let res: Response
   try {

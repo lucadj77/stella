@@ -889,6 +889,18 @@ Ogni collezione di Iconify ha la sua licenza, indicata da un pallino: verde per 
 
 ![Le collezioni di Iconify](img/iconify.png)
 
+### 8.2.1 Cercare immagini
+
+**Cerca immagini…**, nella scelta delle immagini e nella scheda **Immagini** di **Gestisci il progetto**, cerca immagini libere su internet in tre archivi:
+
+- **Openverse**: foto e illustrazioni con licenza libera da Flickr, Wikimedia e altri siti. Senza chiave Openverse concede solo una decina di ricerche al giorno: **Crea una chiave gratuita…** spiega come averne una. Si scrive la propria email e si preme **Registra**; Openverse manda un'email con un collegamento da aprire; poi si torna in Stella e si preme **Controlla**. La chiave resta sul computer, non nel progetto.
+- **Texture (Poly Haven)**: circa 900 texture CC0 (legno, pietra, metallo, tessuti) che si ripetono senza giunture. Le anteprime mostrano la texture su una sfera, ma il file è piatto. Si sceglie la risoluzione: 1k, 2k (circa 17 cm a 300 dpi) o 4k.
+- **Arte antica (Met)**: opere di pubblico dominio del Metropolitan Museum of Art. La ricerca guarda anche i nomi degli artisti.
+
+I tre archivi capiscono solo l'inglese: si cerca *castle*, *dragon*, *wood*, non *castello*. Lo stesso vale per la scheda Iconify delle icone, mentre game-icons.net e Kenney si cercano anche in italiano.
+
+Ogni risultato ha il pallino della licenza come in Iconify. Le immagini CC BY-SA (condivisione allo stesso modo) hanno il pallino arancione e **Nascondi le licenze restrittive** le toglie. A destra si vedono autore, licenza, dimensione di stampa e il collegamento alla pagina d'origine; **Scarica nel progetto** salva il file in `assets/images/` con il nome scelto. Autore, licenza e pagina d'origine finiscono nei crediti ([capitolo 11.8](#118-crediti)).
+
 ### 8.3 Font
 
 Il pulsante **Aa** accanto al campo del font apre la scelta dei font, con tre schede:

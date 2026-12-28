@@ -148,6 +148,21 @@ import {
 } from './library/iconify'
 import { importIcons } from './library/icons'
 import { downloadImage, forgetRemoteImages, redownloadImage } from './library/urlImages'
+import {
+  imageThumb,
+  importSearchedImage,
+  openverseForget,
+  openverseKeyStatus,
+  openverseRegister,
+  polyHavenCategoryList,
+  searchImages
+} from './library/imageSearch'
+import type {
+  ImageHit,
+  ImageSearchOptions,
+  ImageSource,
+  PolyHavenSize
+} from '../shared/imageSearch'
 import { copyImages, copySharedToProject, writeImages } from './library/images'
 import { assetFilePath, setProjectShared } from './project/sharedFolders'
 import { loadSharedSettings, saveSharedFolder } from './project/sharedSettings'
@@ -1011,6 +1026,24 @@ function registerIpc(): void {
     if (!folder) throw new MessageError(msg('template.noProject'))
     return redownloadImage(folder, path)
   })
+  ipcMain.handle(
+    'images:search',
+    (_, source: ImageSource, query: string, opts?: ImageSearchOptions) =>
+      searchImages(source, query, opts)
+  )
+  ipcMain.handle('images:polyhaven-categories', () => polyHavenCategoryList())
+  ipcMain.handle('images:thumb', (_, hit: ImageHit) => imageThumb(hit))
+  ipcMain.handle(
+    'images:import',
+    async (_, hit: ImageHit, name: string, to?: string, size?: PolyHavenSize) => {
+      const folder = getProjectFolder()
+      if (!folder) throw new MessageError(msg('template.noProject'))
+      return importSearchedImage(folder, hit, name, to, size)
+    }
+  )
+  ipcMain.handle('images:openverse-status', () => openverseKeyStatus())
+  ipcMain.handle('images:openverse-register', (_, email: string) => openverseRegister(email))
+  ipcMain.handle('images:openverse-forget', () => openverseForget())
   ipcMain.handle('library:forget-remote-images', (_, urls: string[]) => forgetRemoteImages(urls))
 
   ipcMain.handle('library:add-images', async (_, to?: string) => {

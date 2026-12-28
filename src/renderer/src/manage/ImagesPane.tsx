@@ -25,6 +25,7 @@ import { useContextMenu } from '../components/useContextMenu'
 import ThumbBackgroundSwitch from '../components/ThumbBackgroundSwitch'
 import { thumbClass, useThumbBackground } from '../components/thumbBackground'
 import IconBrowser from '../components/IconBrowser'
+import ImageSearchDialog from '../components/ImageSearchDialog'
 import { dragHasFiles, hasDroppedImages, importDropped } from '../components/dropImages'
 import SharedFoldersPanel from '../components/SharedFoldersPanel'
 import { isSharedPath, splitSharedPath } from '../../../shared/model/sharedFolders'
@@ -96,6 +97,7 @@ export default function ImagesPane({
   const tiles = useRef(new Map<string, { el: HTMLElement; path: string }>())
   const [rect, setRect] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
   const [importingIcons, setImportingIcons] = useState(false)
+  const [searchingImages, setSearchingImages] = useState(false)
   const [dropping, setDropping] = useState(false)
   // gruppo di una cartella su cui si sta per lasciare delle immagini
   const [dropFolder, setDropFolder] = useState<string | null>(null)
@@ -475,6 +477,15 @@ export default function ImagesPane({
           >
             {t('assetPicker.importIcons')}
           </button>
+          <button
+            title={t('assetPicker.searchImagesHint')}
+            onClick={() => {
+              before.current = new Set(images)
+              setSearchingImages(true)
+            }}
+          >
+            {t('assetPicker.searchImages')}
+          </button>
         </div>
         {error && <div className="banner error">{t(error)}</div>}
         <div
@@ -639,6 +650,14 @@ export default function ImagesPane({
         </p>
       </div>
       {menu.node}
+      {searchingImages && (
+        <ImageSearchDialog
+          onClose={() => {
+            setSearchingImages(false)
+            if (before.current && images.every((p) => before.current!.has(p))) before.current = null
+          }}
+        />
+      )}
       {importingIcons && (
         <IconBrowser
           onClose={() => {
