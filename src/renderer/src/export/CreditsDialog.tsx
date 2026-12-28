@@ -67,6 +67,7 @@ export default function CreditsDialog({
           icons: (source, license) => t('credits.icons', { source, license }),
           font: (family, license) => t('credits.font', { family, license }),
           images: () => t('credits.images'),
+          searchedImages: (source, license) => t('credits.searchedImages', { source, license }),
           licenseName: (spdx) => {
             const k = `license.${spdx}` as MessageKey
             const name = t(k)

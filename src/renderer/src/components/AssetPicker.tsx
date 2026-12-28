@@ -23,6 +23,7 @@ import {
 import MarkupText from '../render/MarkupText'
 import { dragHasFiles, hasDroppedImages, importDropped } from './dropImages'
 import IconBrowser from './IconBrowser'
+import ImageSearchDialog from './ImageSearchDialog'
 import UrlImageDialog from './UrlImageDialog'
 import QrDialog from './QrDialog'
 import ThumbBackgroundSwitch from './ThumbBackgroundSwitch'
@@ -85,6 +86,7 @@ export default function AssetPicker({
   const [importing, setImporting] = useState(false)
   const [dropping, setDropping] = useState(false)
   const [fromUrl, setFromUrl] = useState(false)
+  const [searching, setSearching] = useState(false)
   const [qr, setQr] = useState(false)
   const [busy, setBusy] = useState(false)
   const sources = useContext(SourcesContext)
@@ -265,6 +267,9 @@ export default function AssetPicker({
             {t('assetPicker.addImages')}
           </button>
           <button onClick={() => setImporting(true)}>{t('assetPicker.importIcons')}</button>
+          <button onClick={() => setSearching(true)} title={t('assetPicker.searchImagesHint')}>
+            {t('assetPicker.searchImages')}
+          </button>
           <button onClick={() => setFromUrl(true)} title={t('assetPicker.fromUrlHint')}>
             {t('assetPicker.fromUrl')}
           </button>
@@ -420,6 +425,15 @@ export default function AssetPicker({
             onClose()
           }}
           onClose={() => setFromUrl(false)}
+        />
+      )}
+      {searching && (
+        <ImageSearchDialog
+          onImported={(name) => {
+            onPick(name)
+            onClose()
+          }}
+          onClose={() => setSearching(false)}
         />
       )}
       {importing && (

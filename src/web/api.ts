@@ -44,6 +44,15 @@ import { fontCatalog, iconCatalog } from '../main/library/catalogs'
 import { importIcons } from '../main/library/icons'
 import { downloadImage, redownloadImage } from '../main/library/urlImages'
 import {
+  imageThumb,
+  importSearchedImage,
+  openverseForget,
+  openverseKeyStatus,
+  openverseRegister,
+  polyHavenCategoryList,
+  searchImages
+} from '../main/library/imageSearch'
+import {
   iconifyCollection,
   iconifyCollections,
   iconifySearch,
@@ -391,6 +400,14 @@ export const webApi: Api = {
   // nel browser l'immagine si scarica solo dai siti che lo permettono (CORS)
   downloadImage: (url, name, to) => downloadImage(projectFolder(), url, name, to),
   redownloadImage: (path) => redownloadImage(projectFolder(), path),
+  searchImages: (source, query, opts) => searchImages(source, query, opts),
+  polyHavenCategories: () => polyHavenCategoryList(),
+  imageThumb: (hit, flat) => imageThumb(hit, flat === true),
+  importSearchedImage: (hit, name, to, size) =>
+    importSearchedImage(projectFolder(), hit, name, to, size),
+  openverseKeyStatus: () => openverseKeyStatus(),
+  openverseRegister: (email) => openverseRegister(email),
+  openverseForget: () => openverseForget(),
   // le immagini collegate le tiene la cache del browser
   forgetRemoteImages: async () => {},
   dropImages: (files, to) => dropImages(projectFolder(), files, to),

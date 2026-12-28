@@ -67,6 +67,14 @@ import type {
 } from './export'
 import type { IconifySet } from './iconify'
 import type {
+  ImageHit,
+  ImageSearchOptions,
+  ImageSearchResult,
+  ImageSource,
+  OpenverseKeyStatus,
+  PolyHavenSize
+} from './imageSearch'
+import type {
   AssetsUpdate,
   Sources,
   CatalogUpdate,
@@ -629,6 +637,30 @@ export interface Api {
     name: string,
     to?: string
   ): Promise<{ update: AssetsUpdate; path: string }>
+  /** Cerca immagini libere in Openverse, Poly Haven o al Met (serve la rete) */
+  searchImages(
+    source: ImageSource,
+    query: string,
+    opts?: ImageSearchOptions
+  ): Promise<ImageSearchResult>
+  /** Categorie delle texture di Poly Haven, con il loro numero */
+  polyHavenCategories(): Promise<[string, number][]>
+  /** Anteprima di un'immagine trovata, come data URL (null se non si riesce) */
+  /** Anteprima come data URL; flat: per Poly Haven il file piatto a 1k invece della sfera */
+  imageThumb(hit: ImageHit, flat?: boolean): Promise<string | null>
+  /** Scarica un'immagine trovata in assets/<cartella>/ e ne registra autore e licenza */
+  importSearchedImage(
+    hit: ImageHit,
+    name: string,
+    to?: string,
+    size?: PolyHavenSize
+  ): Promise<{ update: AssetsUpdate; path: string }>
+  /** Chiave di Openverse di questo computer */
+  openverseKeyStatus(): Promise<OpenverseKeyStatus>
+  /** Registra una chiave di Openverse con l'email dell'utente */
+  openverseRegister(email: string): Promise<OpenverseKeyStatus>
+  /** Dimentica la chiave di Openverse su questo computer */
+  openverseForget(): Promise<void>
   /** Riscarica dallo stesso indirizzo un'immagine scaricata con downloadImage */
   redownloadImage(path: string): Promise<AssetsUpdate>
   /** Toglie dalla cache le immagini collegate (https://...), che si riscaricano al bisogno */

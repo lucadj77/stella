@@ -11,6 +11,8 @@ export interface CreditsLabels {
   licenseName(spdx: string): string
   /** "Immagini da internet" */
   images?(): string
+  /** "Immagini da {source}, licenza {license}": quelle trovate con Cerca immagini */
+  searchedImages?(source: string, license: string): string
 }
 
 const LICENSE_URLS: Record<string, string> = {
@@ -60,9 +62,29 @@ export function creditsText(
   for (const e of [...fonts.values()].sort((a, b) => a.id.localeCompare(b.id)))
     lines.push(`${labels.font(e.id, labels.licenseName(e.license), e.author)}${urlOf(e.license)}`)
 
+  // immagini trovate con Cerca immagini: per fonte e licenza, con autore e pagina d'origine
+  const searched = new Map<string, Set<string>>()
+  for (const [, e] of entries) {
+    if (e.kind !== 'image' || !e.license || !labels.searchedImages) continue
+    const group = `${e.source}\n${e.license}`
+    if (!searched.has(group)) searched.set(group, new Set())
+    const who = e.author ? `, ${e.author}` : ''
+    const where = e.page ?? e.url
+    searched.get(group)!.add(`- ${e.title}${who}${where ? ` (${where})` : ''}`)
+  }
+  for (const [group, items] of [...searched].sort(([a], [b]) => a.localeCompare(b))) {
+    const [source, license] = group.split('\n')
+    if (lines.length && lines[lines.length - 1] !== '') lines.push('')
+    lines.push(`${labels.searchedImages!(source, labels.licenseName(license))}${urlOf(license)}`)
+    lines.push(...[...items].sort())
+    lines.push('')
+  }
+
   // immagini scaricate da un indirizzo e immagini collegate: si cita da dove vengono
   const images = new Set<string>()
-  for (const [, e] of entries) if (e.kind === 'image' && e.url) images.add(`${e.title}: ${e.url}`)
+  for (const [, e] of entries)
+    if (e.kind === 'image' && e.url && !(e.license && labels.searchedImages))
+      images.add(`${e.title}: ${e.url}`)
   for (const url of links) images.add(url)
   if (images.size && labels.images) {
     if (lines.length && lines[lines.length - 1] !== '') lines.push('')
@@ -73,7 +95,15 @@ export function creditsText(
   return lines.join('\n').trim() + '\n'
 }
 
+/** Pagina della licenza: quelle note, e le Creative Commons dal nome (CC-BY-SA-2.0) */
+export function licenseUrl(spdx: string): string | null {
+  if (LICENSE_URLS[spdx]) return LICENSE_URLS[spdx]
+  if (spdx === 'PDM-1.0') return 'https://creativecommons.org/publicdomain/mark/1.0/'
+  const m = /^CC-(BY(?:-(?:SA|NC|ND))*)-(\d\.\d)$/.exec(spdx)
+  return m ? `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/` : null
+}
+
 function urlOf(spdx: string): string {
-  const url = LICENSE_URLS[spdx]
+  const url = licenseUrl(spdx)
   return url ? ` (${url})` : ''
 }
