@@ -4162,6 +4162,15 @@ button.big {
   white-space: nowrap;
 }
 
+.recent-unsaved {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--warning-bg);
+  font-weight: 600;
+}
+
 .recent-remove {
   position: absolute;
   top: 6px;

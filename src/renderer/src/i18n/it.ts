@@ -396,7 +396,8 @@ export const it: Record<MessageKey, string> = {
     "Le modifiche non salvate ci sono ancora: puoi salvarle con Salva in alto, o aprire un'altra schermata dalla barra laterale. Se succede di nuovo, copia i dettagli e mandali su Discord.",
   'crash.copy': 'Copia i dettagli',
   'crash.retry': 'Riprova',
-  'app.closeUnsaved': 'Ci sono modifiche non salvate nel progetto. Se non le salvi vanno perse.',
+  'app.closeUnsaved':
+    'Ci sono modifiche non salvate nel progetto «{name}». Se non le salvi vanno perse.',
   'app.closeUnsaved.title': 'Salvare le modifiche prima di chiudere?',
   'app.closeUnsaved.ok': 'Salva',
   'app.closeUnsaved.alt': 'Non salvare',
@@ -3140,6 +3141,8 @@ export const it: Record<MessageKey, string> = {
     'Meraviglie, il progetto dei video: la versione semplice è in Stella, quella completa si scarica dal sito. Tutte e due si copiano in Documenti/Stella la prima volta',
   'start.recent': 'Progetti recenti',
   'start.missing': 'Cartella non trovata',
+  'start.unsaved': 'Modifiche non salvate',
+  'start.unsavedTip': 'Stella si è chiusa senza salvarle: aprendo il progetto puoi recuperarle.',
   'start.remove': "Togli dall'elenco (la cartella non viene cancellata)",
   'web.desktopLink': 'Cosa ha in più la versione desktop',
   'web.desktopTitle': 'Cosa ha in più la versione desktop',

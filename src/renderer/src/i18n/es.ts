@@ -394,7 +394,8 @@ export const es: Record<MessageKey, string> = {
     'Tus cambios sin guardar siguen ahí: puedes guardarlos con Guardar, arriba, o abrir otra pantalla desde la barra lateral. Si vuelve a ocurrir, copia los detalles y envíalos por Discord.',
   'crash.copy': 'Copiar los detalles',
   'crash.retry': 'Reintentar',
-  'app.closeUnsaved': 'Hay cambios sin guardar en el proyecto. Si no los guardas, se perderán.',
+  'app.closeUnsaved':
+    'Hay cambios sin guardar en el proyecto «{name}». Si no los guardas, se perderán.',
   'app.closeUnsaved.title': '¿Guardar los cambios antes de cerrar?',
   'app.closeUnsaved.ok': 'Guardar',
   'app.closeUnsaved.alt': 'No guardar',
@@ -3152,6 +3153,8 @@ export const es: Record<MessageKey, string> = {
     'Maravillas, el proyecto de los vídeos: la versión sencilla está en Stella, la completa se descarga del sitio. Las dos se copian en Documentos/Stella la primera vez',
   'start.recent': 'Proyectos recientes',
   'start.missing': 'Carpeta no encontrada',
+  'start.unsaved': 'Cambios sin guardar',
+  'start.unsavedTip': 'Stella se cerró sin guardarlos: abre el proyecto para recuperarlos.',
   'start.remove': 'Quitar de la lista (la carpeta no se elimina)',
   'web.desktopLink': 'Qué añade la app de escritorio',
   'web.desktopTitle': 'Qué añade la app de escritorio',

@@ -404,7 +404,7 @@ export const fr: Record<MessageKey, string> = {
   'crash.copy': 'Copier les détails',
   'crash.retry': 'Réessayer',
   'app.closeUnsaved':
-    'Des modifications du projet ne sont pas enregistrées. Si vous ne les enregistrez pas, elles seront perdues.',
+    'Des modifications du projet « {name} » ne sont pas enregistrées. Si vous ne les enregistrez pas, elles seront perdues.',
   'app.closeUnsaved.title': 'Enregistrer les modifications avant de fermer ?',
   'app.closeUnsaved.ok': 'Enregistrer',
   'app.closeUnsaved.alt': 'Ne pas enregistrer',
@@ -3186,6 +3186,9 @@ export const fr: Record<MessageKey, string> = {
     'Merveilles, le projet des vidéos : la version simple est dans Stella, la complète se télécharge depuis le site. Les deux sont copiées dans Documents/Stella la première fois',
   'start.recent': 'Projets récents',
   'start.missing': 'Dossier introuvable',
+  'start.unsaved': 'Modifications non enregistrées',
+  'start.unsavedTip':
+    "Stella s'est fermé sans les enregistrer : ouvrez le projet pour les récupérer.",
   'start.remove': 'Retirer de la liste (le dossier n’est pas supprimé)',
   'web.desktopLink': 'Ce qu’ajoute l’application de bureau',
   'web.desktopTitle': 'Ce qu’ajoute l’application de bureau',

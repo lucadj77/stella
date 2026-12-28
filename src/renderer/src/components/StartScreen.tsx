@@ -258,6 +258,11 @@ export default function StartScreen({
                   {p.missing ? t('start.missing') : date(p.openedAt)}
                 </span>
                 <span className="recent-path muted small">{p.folder}</span>
+                {p.unsaved && (
+                  <span className="recent-unsaved small" title={t('start.unsavedTip')}>
+                    {t('start.unsaved')}
+                  </span>
+                )}
               </button>
               <button
                 className="icon-btn recent-remove"
