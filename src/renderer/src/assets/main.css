@@ -18341,10 +18341,6 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   margin: 6px 0 0;
 }
 
-.sync-keychain {
-  flex-basis: 100%;
-  margin: 0;
-}
 .sync-copy {
   display: block;
 }

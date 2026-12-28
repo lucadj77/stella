@@ -1,13 +1,18 @@
 import { app, safeStorage, shell } from 'electron'
 import { createHash, randomBytes } from 'crypto'
 import { createServer } from 'http'
-import { readFile, rm } from 'fs/promises'
+import { chmod, readFile, rm } from 'fs/promises'
 import { join } from 'path'
 import { writeFileSafe } from '../fs'
 
 // Accesso a Google per StellaSync sul computer: browser del sistema, ritorno su 127.0.0.1 con PKCE
 // (il metodo di Google per le app installate). Il token di aggiornamento resta cifrato con
-// safeStorage (Portachiavi su Mac, DPAPI su Windows, portachiavi del desktop su Linux).
+// safeStorage (DPAPI su Windows, portachiavi del desktop su Linux). Sul Mac no: senza firma Apple
+// (team ID) il Portachiavi lega la voce «Stella Safe Storage» all'impronta (cdhash) di ogni singola
+// versione e a ogni aggiornamento richiede la password, anche dopo «Sempre» e anche con un
+// certificato fisso (provato il 28/12/2026). Lì il token va in un file leggibile solo dall'utente,
+// come fanno gh e gcloud senza portachiavi; l'accesso vale solo per i file creati da Stella
+// (drive.file). Con la firma Apple si potrà tornare al Portachiavi.
 
 const CLIENT_ID = '84144842847-o54tp524mmlckordn93g3iqgr51sg26h.apps.googleusercontent.com'
 /** per Google non è un segreto nelle app installate, ma resta fuori dal repo pubblico */
@@ -46,12 +51,28 @@ export async function readStoredToken(): Promise<Stored | null> {
   } catch {
     return null
   }
-  const text = safeStorage.isEncryptionAvailable()
-    ? safeStorage.decryptString(raw)
-    : raw.toString('utf8')
+  // in chiaro (Mac, o sistema senza cifratura) il file è JSON; cifrato comincia con "v10"/"v11"
+  const plain = raw[0] === 0x7b
+  const text = plain ? raw.toString('utf8') : safeStorage.decryptString(raw)
   const s = JSON.parse(text) as Stored
   if (typeof s?.refresh !== 'string') throw new Error('StellaSync: token file not valid')
+  // Mac: il token delle versioni precedenti era nel Portachiavi; letto un'ultima volta, passa al file
+  if (!plain && !encryptToken()) await writeToken(s)
   return s
+}
+
+/** Il token si cifra con safeStorage? Non sul Mac (vedi sopra) */
+const encryptToken = (): boolean =>
+  process.platform !== 'darwin' && safeStorage.isEncryptionAvailable()
+
+async function writeToken(s: Stored): Promise<void> {
+  const text = JSON.stringify(s)
+  if (encryptToken()) {
+    await writeFileSafe(tokenFile(), safeStorage.encryptString(text))
+    return
+  }
+  await writeFileSafe(tokenFile(), text)
+  await chmod(tokenFile(), 0o600)
 }
 
 /** Il comando stella legge il token in un processo a parte e lo passa qui */
@@ -75,11 +96,7 @@ async function save(s: Stored | null): Promise<void> {
     await rm(tokenFile(), { force: true })
     return
   }
-  const text = JSON.stringify(s)
-  await writeFileSafe(
-    tokenFile(),
-    safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(text) : Buffer.from(text)
-  )
+  await writeToken(s)
 }
 
 /** Google non accetta più il collegamento (revocato o scaduto): va rifatto nell'app */
