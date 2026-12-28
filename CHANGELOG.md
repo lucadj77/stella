@@ -4,12 +4,13 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.22.0-beta.6
 
 ### English
 
 #### Improved
 
+- **No more Keychain request on Mac.** StellaSync no longer keeps the Google sign-in in the Mac Keychain: without an Apple signature macOS asked for your Mac password at every Stella update, even after **Always Allow** (the certificate of 1.22.0-beta.3 did not solve it). Now it is in a file in Stella's data folder that only your user can read; the sign-in only works on the files Stella created on Drive and you can revoke it from your Google account. If you had already connected Google Drive, macOS asks one last time at the first start, to move the sign-in. Windows and Linux do not change.
 - **Code while writing: styles and page references.** With ⚙ › **Code while writing** on, `[text]{.style}` (or other attributes, like `[text]{color=red}`) typed on the page or in the writing panel becomes a part with that style, and after `]{` the list offers the project styles. In the text of an advanced document `{page:Title}` becomes the page reference. Before, both stayed plain text.
 
 #### Fixed
@@ -21,6 +22,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Migliorato
 
+- **Niente più richiesta del Portachiavi sul Mac.** StellaSync non tiene più l'accesso a Google nel Portachiavi del Mac: senza una firma Apple macOS chiedeva la password del Mac a ogni aggiornamento di Stella, anche dopo **Sempre** (il certificato della 1.22.0-beta.3 non lo risolveva). Ora sta in un file nella cartella dati di Stella che solo il tuo utente può leggere; l'accesso vale solo per i file creati da Stella su Drive e puoi revocarlo dal tuo account Google. Se avevi già collegato Google Drive, al primo avvio macOS chiede la password un'ultima volta, per spostare l'accesso. Su Windows e Linux non cambia niente.
 - **Codice mentre scrivi: stili e rimandi alle pagine.** Con ⚙ › **Codice mentre scrivi** acceso, `[testo]{.stile}` (o altri attributi, come `[testo]{color=red}`) scritto sulla pagina o nel pannello di scrittura diventa la porzione con quello stile, e dopo `]{` l'elenco propone gli stili del progetto. Nel testo di un documento avanzato `{page:Titolo}` diventa il rimando alla pagina. Prima restavano testo.
 
 #### Corretto
@@ -64,13 +66,13 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 #### Improved
 
-- **Keychain request on Mac.** Stella for Mac is now signed with its own certificate, always the same one. After you enter your password and press **Always Allow** for “Stella Safe Storage” (StellaSync's Google sign-in), macOS no longer asks again at every Stella update. With this version it asks one last time. The security notice on first launch stays until Stella has an Apple signature.
+- **Keychain request on Mac.** Stella for Mac is now signed with its own certificate, always the same one. After you enter your password and press **Always Allow** for “Stella Safe Storage” (StellaSync's Google sign-in), macOS no longer asks again at every Stella update. With this version it asks one last time. The security notice on first launch stays until Stella has an Apple signature. *Correction: it did not work, macOS kept asking at every update; see the next versions.*
 
 ### Italiano
 
 #### Migliorato
 
-- **Richiesta del Portachiavi sul Mac.** Stella per Mac ora è firmata con un suo certificato, sempre lo stesso. Dopo che hai inserito la password e premuto **Sempre** per «Stella Safe Storage» (l'accesso a Google di StellaSync), macOS non la chiede più a ogni aggiornamento di Stella. Con questa versione la chiede un'ultima volta. L'avviso di sicurezza al primo avvio resta finché Stella non avrà una firma Apple.
+- **Richiesta del Portachiavi sul Mac.** Stella per Mac ora è firmata con un suo certificato, sempre lo stesso. Dopo che hai inserito la password e premuto **Sempre** per «Stella Safe Storage» (l'accesso a Google di StellaSync), macOS non la chiede più a ogni aggiornamento di Stella. Con questa versione la chiede un'ultima volta. L'avviso di sicurezza al primo avvio resta finché Stella non avrà una firma Apple. *Correzione: non ha funzionato, macOS ha continuato a chiederla a ogni aggiornamento; vedi le versioni successive.*
 
 ## 1.22.0-beta.2
 
