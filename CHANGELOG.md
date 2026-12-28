@@ -4,7 +4,7 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.22.0-beta.1
 
 ### English
 
@@ -47,6 +47,54 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **L'avviso di chiusura dice il nome del progetto.** Chiudendo con modifiche non salvate, l'avviso dice di quale progetto sono.
 - **Niente modifiche non salvate fantasma.** Dopo essere tornati alla schermata iniziale e aver scartato le modifiche, chiudendo l'app non compare più l'avviso.
 - **Progetti non salvati nei recenti.** Un progetto recente con modifiche non ancora salvate ha l'etichetta **Modifiche non salvate**.
+
+## 1.21.1
+
+### English
+
+This version lets images and shapes follow the height of a text, prints the booklet PDF on the sheet you choose, and fixes font variables in styles, 9-slice frames in the app and the cover of recent projects. It includes the 1.21.1 betas.
+
+#### New
+
+- **Fit to text.** An image or a shape can follow the height of a text in the same group: a rules box grows when the rule is long and shrinks to one line, leaving more room for the artwork. In the **Fit to text** panel you choose the text, which edge stays still (**Upward**, **Downward**, **Both ways**), the space around the text and a minimum and maximum height. With a 9-slice frame the minimum keeps the corners whole.
+- **Guides for the 9-slice frame.** **Guides…**, next to **Image edges**, opens the image with four red lines to drag around the corners, and two tests of the stretched frame.
+
+#### Improved
+
+- **Booklet PDF on the sheet you choose.** **Booklet PDF** asks for the sheet you print on (A5, A4, A3, Letter, Legal, Tabloid): two pages per side when the sheet holds one pair, four when it holds two, with crop marks for smaller pages and the steps to fold and trim after the export. `export-doc --booklet --sheet A4` does the same.
+- **Blank pages in the middle of the booklet**, so the last page stays the back cover.
+- **Fades and macOS Preview.** When a PDF exported on a Mac has fades, which Preview does not draw, Stella says to open it with a browser or Adobe Acrobat.
+- **Open project… starts in Documents/Stella** when the folder exists.
+
+#### Fixed
+
+- **Font variables in styles.** A style with `font={font_titoli}` now takes the font of the variable, on screen, in exports and in `check`.
+- **Paragraph attributes with a variable** such as `{font={titles} center}` apply to the paragraph in documents instead of showing as text.
+- **9-slice frames drawn crooked in the app** (card grid, preview, play table); exports were already right.
+- **Cover picture in recent projects** that stayed old after changing it.
+
+### Italiano
+
+Questa versione fa seguire a immagini e forme l'altezza di un testo, stampa il PDF a libretto sul foglio che scegli e corregge le variabili di font negli stili, le cornici a 9 sezioni nell'app e la copertina dei progetti recenti. Comprende le beta 1.21.1.
+
+#### Nuovo
+
+- **Adatta al testo.** Un'immagine o una forma può seguire l'altezza di un testo dello stesso gruppo: un riquadro delle regole si allunga quando la regola è lunga e si accorcia a una riga, lasciando più spazio all'illustrazione. Nel pannello **Adatta al testo** si sceglie il testo, quale lato resta fermo (**Verso l'alto**, **Verso il basso**, **Da entrambi i lati**), lo spazio intorno al testo e un'altezza minima e massima. Con una cornice a 9 sezioni la minima tiene interi gli angoli.
+- **Guide per la cornice a 9 sezioni.** **Guide…**, accanto a **Bordi immagine**, apre l'immagine con quattro linee rosse da trascinare intorno agli angoli, e due prove della cornice allungata.
+
+#### Migliorato
+
+- **PDF a libretto sul foglio che scegli.** **PDF a libretto** chiede il foglio su cui stampi (A5, A4, A3, Letter, Legal, Tabloid): due pagine per facciata se il foglio tiene una coppia, quattro se ne tiene due, con i segni di taglio per le pagine più piccole e i passi per piegare e rifilare dopo l'esportazione. `export-doc --booklet --sheet A4` fa lo stesso.
+- **Pagine bianche al centro del libretto**, così l'ultima pagina resta la quarta di copertina.
+- **Dissolvenze e Anteprima del Mac.** Quando un PDF esportato su Mac ha delle dissolvenze, che Anteprima non disegna, Stella dice di aprirlo con un browser o con Adobe Acrobat.
+- **Apri progetto… parte da Documenti/Stella** se la cartella esiste.
+
+#### Corretto
+
+- **Variabili di font negli stili.** Uno stile con `font={font_titoli}` ora prende il font della variabile, a schermo, nelle esportazioni e in `check`.
+- **Attributi del paragrafo con una variabile** come `{font={titoli} center}` valgono per il paragrafo nei documenti invece di comparire come testo.
+- **Cornici a 9 sezioni storte nell'app** (griglia delle carte, anteprima, tavolo); le esportazioni erano già giuste.
+- **Immagine di copertina nei progetti recenti** che restava quella vecchia dopo averla cambiata.
 
 ## 1.21.1-beta.3
 
