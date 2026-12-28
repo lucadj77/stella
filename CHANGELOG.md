@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.0-beta.3
+
+### English
+
+#### Improved
+
+- **Keychain request on Mac.** Stella for Mac is now signed with its own certificate, always the same one. After you enter your password and press **Always Allow** for “Stella Safe Storage” (StellaSync's Google sign-in), macOS no longer asks again at every Stella update. With this version it asks one last time. The security notice on first launch stays until Stella has an Apple signature.
+
+### Italiano
+
+#### Migliorato
+
+- **Richiesta del Portachiavi sul Mac.** Stella per Mac ora è firmata con un suo certificato, sempre lo stesso. Dopo che hai inserito la password e premuto **Sempre** per «Stella Safe Storage» (l'accesso a Google di StellaSync), macOS non la chiede più a ogni aggiornamento di Stella. Con questa versione la chiede un'ultima volta. L'avviso di sicurezza al primo avvio resta finché Stella non avrà una firma Apple.
+
 ## 1.22.0-beta.2
 
 ### English
