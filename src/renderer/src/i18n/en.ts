@@ -409,6 +409,8 @@ export const en = {
   'editor.noSelectionHint':
     'Select a layer on the component or in the layers panel to edit it. Alt+click picks the layer underneath.',
   'editor.layerTab': 'Layer',
+  'editor.flipHint': 'Mirrors the layer around the centre of its box.',
+  'editor.charDetail': 'Character: weight, italic, underline, case, curve',
   'editor.transform': 'Transform and constraints',
   'editor.selectionRotationHint':
     'Rotates all the selected layers around the centre of the selection.',

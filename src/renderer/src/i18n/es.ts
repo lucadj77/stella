@@ -411,6 +411,8 @@ export const es: Record<MessageKey, string> = {
   'editor.noSelectionHint':
     'Selecciona una capa en el componente o en el panel de capas para editarla. Alt+clic elige la capa de debajo.',
   'editor.layerTab': 'Capa',
+  'editor.flipHint': 'Refleja la capa alrededor del centro de su recuadro.',
+  'editor.charDetail': 'Carácter: peso, cursiva, subrayado, mayúsculas, curva',
   'editor.transform': 'Transformación y restricciones',
   'editor.selectionRotationHint':
     'Gira todas las capas seleccionadas alrededor del centro de la selección.',

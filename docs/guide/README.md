@@ -436,7 +436,7 @@ In the **Effects** panel, **opacity** makes the layer transparent; the **blend**
 
 The alignment buttons are at the top of the **Layer** tab. With two or more layers selected they align them to each other, to the component or to the safe area, and distribute them with equal spacing. **Arrange in a grid** places them in rows and columns.
 
-In **Transform and constraints**, under **Rotation**, **Flip horizontally** and **Flip vertically** mirror any layer around the centre of its box: a shape, a text (which then reads backwards), a grid, a group with everything inside it. The box stays where it is; shadow and fade are not mirrored. On an image the picture is mirrored inside its frame. Like other properties, they can change per component with a `layer.flipH` or `layer.flipV` column (yes/no).
+In **Transform and constraints**, under **Rotation**, the two **Flip** buttons (horizontal and vertical, highlighted when on) mirror any layer around the centre of its box: a shape, a text (which then reads backwards), a grid, a group with everything inside it. The box stays where it is; shadow and fade are not mirrored. On an image the picture is mirrored inside its frame. Like other properties, they can change per component with a `layer.flipH` or `layer.flipV` column (yes/no).
 
 ![Aligning two selected layers](img/allinea.png)
 

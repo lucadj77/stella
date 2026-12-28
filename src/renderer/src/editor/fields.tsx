@@ -317,8 +317,15 @@ export function FontField({
   hint,
   value,
   placeholder,
-  onChange
-}: Base & { value: string; placeholder?: string; onChange(v: string): void }): React.JSX.Element {
+  onChange,
+  extra
+}: Base & {
+  value: string
+  placeholder?: string
+  onChange(v: string): void
+  /** Dopo il tasto Aa: il tasto che apre il pannello Carattere */
+  extra?: React.ReactNode
+}): React.JSX.Element {
   const { t } = useI18n()
   const fonts = useProjectFonts()
   const listId = useId()
@@ -340,13 +347,16 @@ export function FontField({
         placeholder={placeholder}
         onChange={onChange}
         action={
-          <button
-            className="pick-btn"
-            title={t('fonts.openPicker')}
-            onClick={() => setPicking(true)}
-          >
-            Aa
-          </button>
+          <>
+            <button
+              className="pick-btn"
+              title={t('fonts.openPicker')}
+              onClick={() => setPicking(true)}
+            >
+              Aa
+            </button>
+            {extra}
+          </>
         }
       />
       {picking && <FontPicker value={value} onPick={onChange} onClose={() => setPicking(false)} />}

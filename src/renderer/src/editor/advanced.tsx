@@ -64,7 +64,7 @@ function useStore(): { prefs: Prefs } {
 const DEFAULT_ESSENTIALS: Record<string, string[]> = {
   text: ['char.font', 'char.size', 'char.color', 'char.stroke'],
   image: ['frame.crop', 'frame.missing'],
-  shape: ['shape.shape', 'shape.stroke'],
+  shape: ['shape.stroke'],
   grid: ['grid.rows', 'grid.columns', 'grid.cellSize', 'grid.cell']
 }
 /** Le voci che restano sempre fra le essenziali: font e dimensione di un testo */

@@ -418,6 +418,8 @@ export const de: Record<MessageKey, string> = {
   'editor.noSelectionHint':
     'Wähle eine Ebene auf der Komponente oder im Ebenenpanel aus, um sie zu bearbeiten. Alt+Klick wählt die darunterliegende Ebene.',
   'editor.layerTab': 'Ebene',
+  'editor.flipHint': 'Spiegelt die Ebene um die Mitte ihres Rahmens.',
+  'editor.charDetail': 'Zeichen: Stärke, kursiv, unterstrichen, Großschreibung, Kurve',
   'editor.transform': 'Transformieren und Einschränkungen',
   'editor.selectionRotationHint': 'Dreht alle ausgewählten Ebenen um die Mitte der Auswahl.',
   'editor.flipSelection': 'Spiegeln',

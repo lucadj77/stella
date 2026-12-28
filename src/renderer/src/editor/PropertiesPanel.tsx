@@ -175,6 +175,7 @@ import {
   Row,
   SelectField,
   TextAlignField,
+  IconChoiceField,
   ShadowFields,
   BevelFields,
   FeaturesField,
@@ -1367,6 +1368,64 @@ function bindable(
   }
 }
 
+/** Le due frecce opposte della riflessione, orizzontale o verticale */
+function FlipIcon({ axis }: { axis: 'h' | 'v' }): React.JSX.Element {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+      <g transform={axis === 'v' ? 'rotate(90 8 8)' : undefined}>
+        <path d="M8 1.5V14.5" stroke="currentColor" strokeWidth="1" strokeDasharray="1.5 1.5" />
+        <path d="M6.5 3.5L1.5 12.5H6.5Z" fill="currentColor" />
+        <path d="M9.5 3.5L14.5 12.5H9.5Z" fill="none" stroke="currentColor" strokeWidth="1.1" />
+      </g>
+    </svg>
+  )
+}
+
+/** Righe di testo davanti al livello, intorno al riquadro o intorno alla forma */
+function TextAroundIcon({ kind }: { kind: '' | 'box' | 'shape' }): React.JSX.Element {
+  const line = (y: number, x1: number, x2: number): React.JSX.Element => (
+    <rect
+      key={`${y}-${x1}`}
+      x={x1}
+      y={y}
+      width={x2 - x1}
+      height="1.4"
+      rx="0.6"
+      fill="currentColor"
+    />
+  )
+  const rows = [2, 5, 8, 11, 14]
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+      {kind === 'shape' ? (
+        <circle cx="8" cy="8.7" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.1" />
+      ) : (
+        <rect
+          x="4.5"
+          y="5"
+          width="7"
+          height="7.4"
+          fill={kind === '' ? 'currentColor' : 'none'}
+          opacity={kind === '' ? 0.35 : 1}
+          stroke="currentColor"
+          strokeWidth="1.1"
+        />
+      )}
+      {rows.map((y) =>
+        kind === '' || y < 4 || y > 13
+          ? line(y, 1, 15)
+          : kind === 'box'
+            ? [line(y, 1, 3.2), line(y, 12.8, 15)]
+            : (() => {
+                const d = Math.abs(y + 0.7 - 8.7)
+                const half = d < 3.6 ? Math.sqrt(3.6 * 3.6 - d * d) + 1.2 : 0
+                return half ? [line(y, 1, 8 - half), line(y, 8 + half, 15)] : line(y, 1, 15)
+              })()
+      )}
+    </svg>
+  )
+}
+
 /** Più livelli scelti trattati come un gruppo: il loro ingombro e come cambiarlo */
 interface SelectionOps {
   box: Bounds | null
@@ -1542,39 +1601,38 @@ function DrawnProperties({
       </P>
       {/* specchia tutto il livello intorno al centro del riquadro (un'immagine dentro il riquadro);
           più livelli si specchiano insieme intorno al centro della selezione */}
-      {sel ? (
-        <P id="flip">
-          <Row label={t('editor.flipSelection')} hint={t('editor.flipSelectionHint')}>
-            <span className="segmented">
-              <button type="button" onClick={() => flip('h')}>
-                {t('editor.flipH')}
-              </button>
-              <button type="button" onClick={() => flip('v')}>
-                {t('editor.flipV')}
-              </button>
-            </span>
-          </Row>
-        </P>
-      ) : (
-        <>
-          <P id="flipH">
-            <CheckField
-              label={t('prop.flipH')}
-              hint={col('flipH')}
-              value={l.flipH}
-              onChange={(flipH) => set({ flipH })}
-            />
-          </P>
-          <P id="flipV">
-            <CheckField
-              label={t('prop.flipV')}
-              hint={col('flipV')}
-              value={l.flipV}
-              onChange={(flipV) => set({ flipV })}
-            />
-          </P>
-        </>
-      )}
+      <P id="flip">
+        <Row
+          label={t('editor.flipSelection')}
+          hint={sel ? t('editor.flipSelectionHint') : `${t('editor.flipHint')} ${col('flipH')}`}
+        >
+          <span
+            className="segmented icon-choice"
+            role="group"
+            aria-label={t('editor.flipSelection')}
+          >
+            {(['h', 'v'] as const).map((axis) => {
+              const on = !sel && (axis === 'h' ? l.flipH : l.flipV)
+              const name = t(axis === 'h' ? 'prop.flipH' : 'prop.flipV')
+              return (
+                <button
+                  key={axis}
+                  type="button"
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={sel ? undefined : on}
+                  className={on ? 'active' : ''}
+                  onClick={() =>
+                    sel ? flip(axis) : set(axis === 'h' ? { flipH: !l.flipH } : { flipV: !l.flipV })
+                  }
+                >
+                  <FlipIcon axis={axis} />
+                </button>
+              )
+            })}
+          </span>
+        </Row>
+      </P>
       <P id="anchor">
         <SelectField<Anchor>
           label={t('prop.anchor')}
@@ -1605,15 +1663,17 @@ function DrawnProperties({
       {/* il testo con le funzioni avanzate che sta sotto gira intorno al livello (model/textWrap.ts) */}
       {!(l.type === 'text' && l.blocks) && (
         <P id="textAround">
-          <SelectField<'' | 'box' | 'shape'>
+          <IconChoiceField<'' | 'box' | 'shape'>
             label={t('prop.textAround')}
-            help={t('prop.textAroundHint')}
+            hint={t('prop.textAroundHint')}
             value={l.textAround ?? ''}
-            options={[
-              ['', t('prop.textAroundNone')],
-              ['box', t('prop.textAroundBox')],
-              ['shape', t('prop.textAroundShape')]
-            ]}
+            options={(
+              [
+                ['', t('prop.textAroundNone')],
+                ['box', t('prop.textAroundBox')],
+                ['shape', t('prop.textAroundShape')]
+              ] as const
+            ).map(([v, name]) => [v, <TextAroundIcon key={v} kind={v} />, name])}
             onChange={(v) => set({ textAround: v || undefined } as Partial<Layer>)}
           />
           {l.textAround && (
@@ -2142,6 +2202,19 @@ function TextProperties({
             hint={col('font')}
             value={l.font}
             onChange={(font) => set({ font })}
+            extra={
+              openPanel && (
+                <button
+                  type="button"
+                  className="icon-btn prop-detail"
+                  title={t('editor.charDetail')}
+                  aria-label={t('editor.charDetail')}
+                  onClick={() => openPanel('char')}
+                >
+                  ⋯
+                </button>
+              )
+            }
           />
         </P>
         <P id="size">
@@ -2823,23 +2896,10 @@ function ShapeProperties({
   const { t } = useI18n()
   const set = setLayer as SetFn<ShapeLayer>
   // il riempimento è il valore che la fonte decide: sta sotto la fonte
+  // in cima: prima la forma, poi il riempimento (il valore che la fonte decide)
   if (part === 'value')
-    return computed ? (
-      <></>
-    ) : (
-      <P id="fill">
-        <FillField
-          label={t(l.source.kind === 'column' ? 'prop.fillDefault' : 'prop.fill')}
-          hint={col()}
-          value={l.fill}
-          fallback="#CCCCCC"
-          onChange={(fill) => set({ fill })}
-        />
-      </P>
-    )
-  return (
-    <>
-      <Section scope="shape" title={t('editor.shapeDetails')}>
+    return (
+      <>
         <P id="shape">
           <SelectField<ShapeKind>
             label={t('prop.shape')}
@@ -2849,6 +2909,22 @@ function ShapeProperties({
             onChange={(shape) => set({ shape })}
           />
         </P>
+        {!computed && (
+          <P id="fill">
+            <FillField
+              label={t(l.source.kind === 'column' ? 'prop.fillDefault' : 'prop.fill')}
+              hint={col()}
+              value={l.fill}
+              fallback="#CCCCCC"
+              onChange={(fill) => set({ fill })}
+            />
+          </P>
+        )}
+      </>
+    )
+  return (
+    <>
+      <Section scope="shape" title={t('editor.shapeDetails')}>
         <P id="stroke">
           <StrokeField
             label={t('prop.stroke')}

@@ -413,6 +413,8 @@ export const it: Record<MessageKey, string> = {
   'editor.noSelectionHint':
     'Seleziona un livello sul componente o nel pannello livelli per modificarlo. Alt+clic prende il livello che sta sotto.',
   'editor.layerTab': 'Livello',
+  'editor.flipHint': 'Specchia il livello intorno al centro del suo riquadro.',
+  'editor.charDetail': 'Carattere: peso, corsivo, sottolineato, maiuscole, curva',
   'editor.transform': 'Trasforma e vincoli',
   'editor.selectionRotationHint': 'Ruota tutti i livelli scelti intorno al centro della selezione.',
   'editor.flipSelection': 'Rifletti',

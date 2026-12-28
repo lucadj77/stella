@@ -436,7 +436,7 @@ Nel pannello **Effetti** l'**opacità** rende il livello trasparente; la **fusio
 
 I pulsanti di allineamento sono in cima alla scheda **Livello**. Con due o più livelli selezionati li allineano tra loro, al componente o all'area sicura, e li distribuiscono con spaziatura uguale. **Disponi a griglia** li mette in righe e colonne.
 
-In **Trasforma e vincoli**, sotto **Rotazione**, **Rifletti in orizzontale** e **Rifletti in verticale** specchiano qualsiasi livello attorno al centro del suo riquadro: una forma, un testo (che si legge al contrario), una griglia, un gruppo con tutto quello che contiene. Il riquadro resta dov'è; ombra e dissolvenza non si specchiano. In un'immagine si specchia l'immagine dentro il riquadro. Come le altre proprietà, si possono cambiare per ogni componente con una colonna `livello.flipH` o `livello.flipV` (sì/no).
+In **Trasforma e vincoli**, sotto **Rotazione**, i due tasti di **Rifletti** (in orizzontale e in verticale, evidenziati quando sono attivi) specchiano qualsiasi livello attorno al centro del suo riquadro: una forma, un testo (che si legge al contrario), una griglia, un gruppo con tutto quello che contiene. Il riquadro resta dov'è; ombra e dissolvenza non si specchiano. In un'immagine si specchia l'immagine dentro il riquadro. Come le altre proprietà, si possono cambiare per ogni componente con una colonna `livello.flipH` o `livello.flipV` (sì/no).
 
 ![Allineamento di due livelli selezionati](img/allinea.png)
 

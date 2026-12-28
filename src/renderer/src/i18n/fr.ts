@@ -420,6 +420,8 @@ export const fr: Record<MessageKey, string> = {
   'editor.noSelectionHint':
     'Sélectionnez un calque sur le composant ou dans le panneau des calques pour le modifier. Alt+clic choisit le calque en dessous.',
   'editor.layerTab': 'Calque',
+  'editor.flipHint': 'Retourne le calque autour du centre de son cadre.',
+  'editor.charDetail': 'Caractère : graisse, italique, soulignement, casse, courbe',
   'editor.transform': 'Transformation et contraintes',
   'editor.selectionRotationHint':
     'Fait pivoter tous les calques sélectionnés autour du centre de la sélection.',
