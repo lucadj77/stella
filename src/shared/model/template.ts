@@ -80,6 +80,8 @@ export interface Shadow {
   blur: number
   dx: number
   dy: number
+  /** Intensità da 1 (di serie) a 5: scurisce l'ombra senza allargarla */
+  strength?: number
 }
 
 /**

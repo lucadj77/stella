@@ -1313,6 +1313,9 @@ export const fr: Record<MessageKey, string> = {
   'prop.shadowBlur': 'Flou',
   'prop.shadowDx': 'Décalage X',
   'prop.shadowDy': 'Décalage Y',
+  'prop.shadowStrength': 'Intensité',
+  'prop.shadowStrengthHint':
+    "1 est l'ombre habituelle ; plus haut, elle est plus sombre sans s'élargir",
   'prop.textFxHint':
     "Pour un texte qui change avec les données, comme une icône répétée autant de fois qu'un champ l'indique, utilisez l'assistant fx en haut.",
   'prop.text': 'Texte',

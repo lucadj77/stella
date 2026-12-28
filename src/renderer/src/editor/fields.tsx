@@ -706,7 +706,7 @@ export function StrokeField({
 }: Base & {
   value: Stroke | null
   onChange(v: Stroke | null): void
-  /** Il contorno può essere sfumato (forme e griglie; non testi e immagini) */
+  /** Il contorno può essere sfumato */
   gradient?: boolean
   /** Il testo accetta lo spessore in % della dimensione */
   allowPercent?: boolean
@@ -819,13 +819,16 @@ export function ShadowFields({
   value,
   onChange,
   hint,
-  label
+  label,
+  strength
 }: {
   value: Shadow | null
   onChange(v: Shadow | null): void
   hint?: string
   /** Etichetta del colore: per l'ombra interna */
   label?: string
+  /** Mostra l'intensità (solo l'ombra esterna) */
+  strength?: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
   return (
@@ -835,9 +838,15 @@ export function ShadowFields({
         hint={hint}
         value={value?.color ?? null}
         nullable
-        fallback="#00000080"
+        fallback={strength ? '#000000B3' : '#00000080'}
         onChange={(color) =>
-          onChange(color === null ? null : { blur: 0.5, dx: 0.3, dy: 0.3, ...value, color })
+          onChange(
+            color === null
+              ? null
+              : strength
+                ? { blur: 1, dx: 0.6, dy: 0.6, ...value, color }
+                : { blur: 0.5, dx: 0.3, dy: 0.3, ...value, color }
+          )
         }
       />
       {value && (
@@ -864,6 +873,21 @@ export function ShadowFields({
             unit="mm"
             onChange={(dy) => onChange({ ...value, dy })}
           />
+          {strength && (
+            <NumberField
+              label={t('prop.shadowStrength')}
+              hint={t('prop.shadowStrengthHint')}
+              value={value.strength ?? 1}
+              min={1}
+              max={5}
+              step={0.5}
+              onChange={(k) => {
+                const { strength: _drop, ...rest } = value
+                void _drop
+                onChange(k > 1 ? { ...rest, strength: Math.min(5, k) } : rest)
+              }}
+            />
+          )}
         </div>
       )}
     </>
@@ -1157,11 +1181,14 @@ export function FillField({
   hint,
   value,
   fallback,
-  onChange
+  onChange,
+  required
 }: Base & {
   value: string | null
   fallback: string
   onChange(v: string | null): void
+  /** Senza «Nessuno»: il colore del testo c'è sempre */
+  required?: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
   const g = isGradient(value) ? parseGradient(value) : null
@@ -1180,7 +1207,7 @@ export function FillField({
             else setG(gradientFrom(value ?? fallback))
           }}
         >
-          <option value="none">{t('fill.none')}</option>
+          {!required && <option value="none">{t('fill.none')}</option>}
           <option value="color">{t('fill.color')}</option>
           <option value="gradient">{t('fill.gradient')}</option>
         </select>

@@ -15,7 +15,7 @@ import {
 } from 'react'
 import { arrangeGroup } from '../../../shared/model/arrange'
 import { combinedShape, isCombinable, roundedPathD } from '../../../shared/model/combine'
-import { smoothStops } from './smoothGradient'
+import { smoothCss, smoothStops } from './smoothGradient'
 import { isRemoteImage, resolveAsset } from '../../../shared/model/assets'
 import DocTextLayer from './DocTextLayer'
 import { wrapObstacles, type WrapObstacle } from '../../../shared/model/textWrap'
@@ -538,7 +538,7 @@ function LayerEffects({ id, layer: l }: { id: string; layer: LayerBase }): React
           <feMergeNode key={k} in={k} />
         ))}
       </feMerge>
-      {l.shadow && (
+      {l.shadow && (l.shadow.strength ?? 1) === 1 && (
         <feDropShadow
           in="fx-all"
           dx={l.shadow.dx}
@@ -546,6 +546,22 @@ function LayerEffects({ id, layer: l }: { id: string; layer: LayerBase }): React
           stdDeviation={l.shadow.blur / 2}
           floodColor={l.shadow.color}
         />
+      )}
+      {/* con l'intensità la sagoma sfocata si moltiplica: più scura senza allargarsi */}
+      {l.shadow && (l.shadow.strength ?? 1) !== 1 && (
+        <>
+          <feGaussianBlur in="fx-all" stdDeviation={l.shadow.blur / 2} />
+          <feOffset dx={l.shadow.dx} dy={l.shadow.dy} />
+          <feComponentTransfer result="fx-sd-a">
+            <feFuncA type="linear" slope={l.shadow.strength} />
+          </feComponentTransfer>
+          <feFlood floodColor={l.shadow.color} />
+          <feComposite in2="fx-sd-a" operator="in" />
+          <feMerge>
+            <feMergeNode />
+            <feMergeNode in="fx-all" />
+          </feMerge>
+        </>
       )}
     </filter>
   )
@@ -709,6 +725,63 @@ function ShapeView({ layer: l, id }: { layer: ShapeLayer; id: string }): React.J
       <ShapeBody layer={l} fill={fill} stroke={line.stroke} />
     </>
   )
+}
+
+/**
+ * Il contorno sfumato di un testo o di un'immagine: il filtro allarga la sagoma e la riempie con
+ * un rettangolo sfumato (feImage). La sfumatura va sul riquadro `box`; il rettangolo lo supera di
+ * `pad`, dove il contorno esce dal riquadro, con i colori dei due capi
+ */
+function outlinePaint(
+  color: string,
+  id: string,
+  box: { x: number; y: number; w: number; h: number },
+  pad: number
+): {
+  def: React.JSX.Element | null
+  paint?: { id: string; x: number; y: number; w: number; h: number }
+} {
+  const g = isGradient(color) ? parseGradient(color) : null
+  if (!g) return { def: null }
+  const rect = { x: box.x - pad, y: box.y - pad, w: box.w + 2 * pad, h: box.h + 2 * pad }
+  return {
+    paint: { id: `${id}-r`, ...rect },
+    def: (
+      <>
+        <GradientDef id={`${id}-g`} gradient={g} box={box} />
+        <defs>
+          <rect
+            id={`${id}-r`}
+            x={rect.x}
+            y={rect.y}
+            width={rect.w}
+            height={rect.h}
+            fill={`url(#${id}-g)`}
+          />
+        </defs>
+      </>
+    )
+  }
+}
+
+/** Il primo colore di una sfumatura, o il colore com'è */
+function solidOf(color: string): string {
+  const g = isGradient(color) ? parseGradient(color) : null
+  return g ? g.stops[0].color : color
+}
+
+/** Il colore di un testo sfumato in CSS: le lettere mostrano la sfumatura del riquadro */
+function textPaint(color: string): React.CSSProperties {
+  const g = isGradient(color) ? parseGradient(color) : null
+  if (!g) return { color }
+  return {
+    // icone e segni che usano il colore del testo prendono il primo colore
+    color: g.stops[0].color,
+    backgroundImage: smoothCss(g.kind, g.angle, g.stops),
+    WebkitBackgroundClip: 'text',
+    backgroundClip: 'text',
+    WebkitTextFillColor: 'transparent'
+  }
 }
 
 /** Il colore del contorno: a tinta unita resta com'è, sfumato diventa un url() con la sua sfumatura */
@@ -1104,6 +1177,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
   const filter = adjusted ? `url(#${id}-adj)` : undefined
   const tile = l.fit === 'tile' && size
   const outline = l.stroke ? strokeWidth(l.stroke) : 0
+  const ring = l.stroke ? outlinePaint(l.stroke.color, `${id}-ring`, l, outline) : { def: null }
   // ogni piastrella è la variabile intera, come nel testo: lo sfondo riempie la piastrella e
   // l'immagine si restringe del margine dello sfondo, intorno al centro
   const tileBackdrop = tile ? l.backdrop : undefined
@@ -1215,6 +1289,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
       </defs>
       {/* il contorno segue la sagoma di ciò che si vede (la trasparenza della PNG o della SVG),
           come quello del testo; su un'immagine opaca la sagoma è il rettangolo dell'immagine */}
+      {ring.def}
       {outline > 0 && l.stroke && (
         <defs>
           <filter
@@ -1225,7 +1300,12 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
             width={2 * l.w + 2 * outline}
             height={2 * l.h + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} soft={outline * 0.3} />
+            <TextOutline
+              r={outline}
+              color={l.stroke.color}
+              soft={outline * 0.3}
+              paint={ring.paint}
+            />
           </filter>
         </defs>
       )}
@@ -1508,6 +1588,10 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
   }, [key, base, arc.length, l.fit, l.minSize, l.maxSize, fitted, empty, s])
   const over = !!(fitted && fitted.key === key && fitted.over)
   const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const fill = paintOf(l.color, `${id}-fill`, { x: 0, y: 0, w: l.w * s, h: l.h * s })
+  const ring = l.stroke
+    ? outlinePaint(l.stroke.color, `${id}-ring`, { x: 0, y: 0, w: l.w * s, h: l.h * s }, outline)
+    : { def: null }
   const pathId = `${id}-curve`
   const anchor =
     l.align === 'center' || l.align === 'justify' ? 'middle' : l.align === 'right' ? 'end' : 'start'
@@ -1523,6 +1607,8 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
     >
       <defs>
         <path id={pathId} d={arc.d} />
+        {fill.def}
+        {ring.def}
         {outline > 0 && l.stroke && (
           <filter
             id={`${id}-outline`}
@@ -1532,7 +1618,7 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
             width={2 * l.w * s + 2 * outline}
             height={2 * l.h * s + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} />
+            <TextOutline r={outline} color={l.stroke.color} paint={ring.paint} />
           </filter>
         )}
       </defs>
@@ -1551,7 +1637,7 @@ function CurvedTextView({ layer: l, id }: { layer: TextLayer; id: string }): Rea
               }
             : undefined
         }
-        fill={l.color}
+        fill={fill.fill}
         opacity={empty ? 0.35 : undefined}
         textDecoration={
           [l.underline && 'underline', l.strike && 'line-through'].filter(Boolean).join(' ') ||
@@ -1659,6 +1745,9 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
         ? arc.length / 2 - usedW
         : -arc.length / 2
   const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const ring = l.stroke
+    ? outlinePaint(l.stroke.color, `${id}-ring`, { x: 0, y: 0, w: l.w * s, h: l.h * s }, outline)
+    : { def: null }
   const font: React.CSSProperties = {
     fontFamily: `'${l.font}', sans-serif`,
     fontWeight: l.weight,
@@ -1669,7 +1758,9 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
     ...featureStyle(l.features),
     ...(l.transform === 'smallcaps' ? { fontVariantCaps: 'small-caps' as const } : {}),
     ['--gc-ls' as string]: `${(l.letterSpacing / 1000) * baseMm * s}px`,
-    color: l.color,
+    // sull'arco ogni pezzo è un riquadro a sé: una sfumatura ripartirebbe a ogni pezzo, quindi
+    // la scritta prende il primo colore
+    color: solidOf(l.color),
     textDecorationLine:
       [l.underline && 'underline', l.strike && 'line-through'].filter(Boolean).join(' ') ||
       undefined,
@@ -1701,6 +1792,7 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
       data-overflow-fixed={over && l.fit !== 'shrink' && l.fit !== 'grow' ? '' : undefined}
       filter={outline > 0 ? `url(#${id}-outline)` : undefined}
     >
+      {ring.def}
       {outline > 0 && l.stroke && (
         <defs>
           <filter
@@ -1711,7 +1803,7 @@ function CurvedMarkupView({ layer: l, id }: { layer: TextLayer; id: string }): R
             width={2 * w + 2 * outline}
             height={2 * h + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} />
+            <TextOutline r={outline} color={l.stroke.color} paint={ring.paint} />
           </filter>
         </defs>
       )}
@@ -1942,6 +2034,9 @@ function TextView({
   // spesso, viene tagliato dal bordo del riquadro. Il filtro disegna attorno al testo già
   // disegnato, anche fuori dal riquadro, con gli angoli arrotondati.
   const outline = l.stroke ? strokeWidth(l.stroke, sizeMm) * s : 0
+  const ring = l.stroke
+    ? outlinePaint(l.stroke.color, `${id}-ring`, { x: 0, y: 0, w: l.w * s, h: l.h * s }, outline)
+    : { def: null }
   const w = l.w * s
   const h = l.h * s
   return (
@@ -1953,6 +2048,7 @@ function TextView({
       data-overflow-fixed={over && l.fit !== 'shrink' && l.fit !== 'grow' ? '' : undefined}
       filter={outline > 0 ? `url(#${id}-outline)` : undefined}
     >
+      {ring.def}
       {outline > 0 && l.stroke && (
         <defs>
           <filter
@@ -1963,7 +2059,7 @@ function TextView({
             width={2 * w + 2 * outline}
             height={2 * h + 2 * outline}
           >
-            <TextOutline r={outline} color={l.stroke.color} />
+            <TextOutline r={outline} color={l.stroke.color} paint={ring.paint} />
           </filter>
         </defs>
       )}
@@ -1998,7 +2094,7 @@ function TextView({
             ...(l.transform === 'smallcaps' ? { fontVariantCaps: 'small-caps' as const } : {}),
             // le immagini nel testo non seguono letter-spacing: la ricevono come margine
             ['--gc-ls' as string]: `${(l.letterSpacing / 1000) * sizeMm * s}px`,
-            color: l.color,
+            ...textPaint(l.color),
             textAlign: l.align,
             textTransform:
               l.transform === 'upper'

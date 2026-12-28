@@ -1225,7 +1225,13 @@ function paintLayer(
     l = { ...l, innerShadow: { ...l.innerShadow, color: paint(l.innerShadow.color) } }
   switch (l.type) {
     case 'text':
-      return { ...l, shadow, color: paint(l.color), stroke: stroke(l.stroke) }
+      return {
+        ...l,
+        shadow,
+        // il colore del testo può essere sfumato
+        color: isGradient(l.color) ? mapGradientColors(l.color, paint) : paint(l.color),
+        stroke: stroke(l.stroke)
+      }
     case 'shape':
       return {
         ...l,
@@ -1328,12 +1334,15 @@ function parseStroke(v: string): Stroke | undefined {
   return Number.isFinite(n) ? { color, width: n, ...dash } : undefined
 }
 
-/** "colore/sfocatura/dx/dy" in mm */
+/** "colore/sfocatura/dx/dy/intensità" in mm; l'intensità (1-5) si può omettere */
 function parseShadow(v: string): Shadow | undefined {
   const [color, ...nums] = v.split('/').map((p) => p.trim())
-  const [blur = 0.5, dx = 0.3, dy = 0.3] = nums.map((n) => Number(n.replace(',', '.')))
-  if (!color || [blur, dx, dy].some((n) => !Number.isFinite(n))) return undefined
-  return { color, blur, dx, dy }
+  const [blur = 0.5, dx = 0.3, dy = 0.3, strength = 1] = nums.map((n) =>
+    Number(n.replace(',', '.'))
+  )
+  if (!color || [blur, dx, dy, strength].some((n) => !Number.isFinite(n))) return undefined
+  const k = Math.max(1, Math.min(5, strength))
+  return { color, blur, dx, dy, ...(k !== 1 ? { strength: k } : {}) }
 }
 
 /** "dimensione/angolo/intensità": 1/120/0.6; mancano angolo e intensità = 120 e 0.6 */

@@ -1276,6 +1276,9 @@ export const en = {
   'prop.shadowBlur': 'Blur',
   'prop.shadowDx': 'Offset X',
   'prop.shadowDy': 'Offset Y',
+  'prop.shadowStrength': 'Strength',
+  'prop.shadowStrengthHint':
+    '1 is the usual shadow; higher values make it darker without making it wider',
   'prop.textFxHint':
     'For a text that changes with the data, such as an icon repeated as many times as a field says, use the fx assistant at the top.',
   'prop.text': 'Text',

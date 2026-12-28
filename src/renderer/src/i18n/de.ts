@@ -1314,6 +1314,9 @@ export const de: Record<MessageKey, string> = {
   'prop.shadowBlur': 'Unschärfe',
   'prop.shadowDx': 'Versatz X',
   'prop.shadowDy': 'Versatz Y',
+  'prop.shadowStrength': 'Stärke',
+  'prop.shadowStrengthHint':
+    '1 ist der übliche Schatten; höhere Werte machen ihn dunkler, ohne ihn zu verbreitern',
   'prop.textFxHint':
     'Für einen Text, der sich mit den Daten ändert, etwa ein Icon, das so oft wiederholt wird, wie ein Feld angibt, nutze den fx-Assistenten oben.',
   'prop.text': 'Text',

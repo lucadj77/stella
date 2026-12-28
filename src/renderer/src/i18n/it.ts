@@ -1291,6 +1291,9 @@ export const it: Record<MessageKey, string> = {
   'prop.shadowBlur': 'Sfocatura',
   'prop.shadowDx': 'Scostamento X',
   'prop.shadowDy': 'Scostamento Y',
+  'prop.shadowStrength': 'Intensità',
+  'prop.shadowStrengthHint':
+    "1 è l'ombra di sempre; valori più alti la scuriscono senza allargarla",
   'prop.textFxHint':
     "Per un testo che cambia secondo i dati, come un'icona ripetuta quante volte dice un campo, c'è l'assistente fx in cima.",
   'prop.text': 'Testo',

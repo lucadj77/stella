@@ -37,7 +37,11 @@ export function headingTextStyle(
 export function textStyle(a: Attrs, k: Scale): CSSProperties {
   const pt = PT_TO_MM * k.unit
   const s: CSSProperties = {}
-  if (a.color) s.color = resolveColor(a.color, k.pal)
+  if (a.color) {
+    s.color = resolveColor(a.color, k.pal)
+    // dentro un testo sfumato le lettere sono trasparenti: un colore scelto le ridipinge
+    s.WebkitTextFillColor = s.color
+  }
   if (a.highlight) {
     s.backgroundColor = resolveColor(a.highlight, k.pal)
     s.boxDecorationBreak = 'clone'

@@ -1734,6 +1734,7 @@ function AppearanceProperties({
       <P id="shadow">
         <ShadowFields
           value={l.shadow}
+          strength
           hint={col('shadow')}
           onChange={(shadow) => set({ shadow })}
         />
@@ -2248,10 +2249,12 @@ function TextProperties({
           />
         </P>
         <P id="color">
-          <ColorField
+          <FillField
             label={t('prop.color')}
             hint={col('color')}
             value={l.color}
+            fallback="#000000"
+            required
             onChange={(color) => color && set({ color })}
           />
         </P>
@@ -2261,6 +2264,7 @@ function TextProperties({
             hint={col('stroke')}
             value={l.stroke}
             allowPercent
+            gradient
             onChange={(stroke) => set({ stroke })}
           />
         </P>
@@ -2710,6 +2714,7 @@ function ImageProperties({
             label={t('prop.stroke')}
             hint={col('stroke')}
             value={l.stroke}
+            gradient
             onChange={(stroke) => set({ stroke })}
           />
         </P>
