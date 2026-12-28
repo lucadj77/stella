@@ -431,13 +431,10 @@ export function addElement(
     a.snaps.push({ x: x + 5, y: y + 5, rotate: 0, rule: anyRule(), label: '' })
     return { schema: next, ref: { area, kind: 'snap', index: a.snaps.length - 1 } }
   }
-  // una mano: solo nelle aree dei giocatori; se si è in un'area comune va nella prima del
-  // giocatore, che si crea se non c'è
-  let pi = a.kind === 'player' ? area : next.areas.findIndex((x) => x.kind === 'player')
-  if (pi < 0) {
-    next.areas.push(emptyArea('player', ''))
-    pi = next.areas.length - 1
-  }
+  // una mano: nell'area scelta se è di un giocatore; da un'area comune va nella prima del
+  // giocatore, se c'è, se no resta lì (ogni posto ha comunque la sua)
+  let pi = a.kind !== 'common' ? area : next.areas.findIndex((x) => x.kind !== 'common')
+  if (pi < 0) pi = area
   const pa = next.areas[pi]
   pa.hands.push({
     name: freeName(

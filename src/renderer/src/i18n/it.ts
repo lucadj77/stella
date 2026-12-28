@@ -6874,8 +6874,7 @@ export const it: Record<MessageKey, string> = {
   'table.edit.perPlayer.column': 'Colonna con il numero',
   'table.edit.perPlayer.nothing': '(niente)',
   'table.edit.handFrom': 'Carte iniziali: dal mazzo',
-  'table.edit.handsNoPlayer':
-    "Aggiungi un'area del giocatore per dare ai giocatori una mano o altre aree nascoste.",
+  'table.edit.handsEach': "Ogni giocatore ha le sue, anche senza un'area del giocatore.",
   'table.edit.addHand': '+ Area nascosta',
   'table.edit.newHand': 'Mano',
   'table.edit.othersSee': 'Gli altri vedono',
@@ -6886,6 +6885,10 @@ export const it: Record<MessageKey, string> = {
   'table.edit.handNoDeck': 'Niente (togli)',
   'table.noteHint': 'Scheda testo: doppio clic per scriverci',
   'table.covered': 'Nascosta',
+  'table.revealHandHint':
+    "Fa vedere agli altri giocatori le carte di quest'area nascosta, o le nasconde di nuovo",
+  'table.eyeClosedTip': '{area} la vedi solo tu: clic per mostrarla a tutti',
+  'table.eyeOpenTip': '{area} la vedono tutti: clic per nasconderla di nuovo',
   'table.revealHint': 'Fa vedere la tua area privata agli altri giocatori, o la nasconde di nuovo',
   'table.revealButton': 'Mostra {area} agli altri',
   'table.unrevealButton': 'Nascondi {area}',

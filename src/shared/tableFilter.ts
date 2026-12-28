@@ -57,9 +57,11 @@ const handSeat = (p: TablePiece): number | null => {
 }
 
 /** Il ruolo vede la faccia nascosta di un pezzo che sta in mano a qualcuno */
-function handShows(p: TablePiece, role: NetRole, info: ViewInfo): boolean {
+function handShows(p: TablePiece, role: NetRole, info: ViewInfo, state: TableState): boolean {
   const seat = handSeat(p)
   if (seat === null || role === seat) return true
+  // chi la tiene l'ha mostrata agli altri
+  if (p.zone && state.revealed?.includes(p.zone)) return true
   const others = info.hands.find((h) => h.zone === p.zone)?.others ?? 'back'
   // gli altri vedono: niente, il retro, il fronte, o la faccia opposta a quella di chi la tiene
   if (others === 'front') return true
@@ -85,7 +87,7 @@ export function viewState(state: TableState, role: NetRole, info: ViewInfo): Tab
       continue
     }
     if (p.zone) {
-      if (handShows(p, role, info)) pieces.push(p)
+      if (handShows(p, role, info, state)) pieces.push(p)
       else pieces.push({ ...p, cards: p.cards.map(back) })
       continue
     }

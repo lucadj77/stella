@@ -138,7 +138,9 @@ hand "Hand" others=back
 
 - `{seat}` becomes the seat number: player 1 gets `Halls/1`, player 2 `Halls/2` and so on. `{color}` becomes their colour;
 - `counter 0,110 value=8 name=purse "Florins"` is a **counter**: a number that starts at 8 and that players change with + and −;
-- `hand "Hand" others=back` is a **hidden area**: the hand. `others=back` says the other players see the backs. With `none` they only see how many cards there are, with `front` they see them face up.
+- `hand "Hand" others=back` is a **hidden area**: the hand. `others=back` says the other players see the backs. With `none` they only see how many cards there are, with `front` they see them face up. During the game its owner can show it to everyone with the button **Show Hand to the others**, above the table.
+
+A hand does not need a player area: `hand "Hand"` written in a common area, or before any `area`, still gives every player a hand. If the game only uses the cards in hand that line is enough, and no empty box appears on the table.
 
 The secret patron is dealt from a hidden deck. Add **in the common area** (below the discard zone):
 
@@ -154,7 +156,7 @@ hand "Patron" others=back from=@patrons count=1
 
 `hidden` takes the deck off the table: it exists, but nobody sees it. `from=@patrons count=1` gives each player one card from that deck at the start.
 
-There is also `area private`: an area repeated like the player's one, which the other players see covered until its owner shows it.
+There is also `area private`: an area repeated like the player's one, which the other players see covered until its owner shows it: with the eye in the top right corner of the area (crossed out only you see it, open everyone does) or with the button **Show … to the others** above the table.
 
 ### 4. Pieces, dice and supplies
 
@@ -553,7 +555,7 @@ Deck options:
 | `supply <card> on=@<grid> each [count=<n>]` | a supply in every cell of the grid |
 | `bag <x>,<y> <piece>[*<n>] … [color=<colour>] [shuffle=no] ["<label>"]` | a bag you draw from at random |
 | `note <x>,<y> [size=<W>x<H>] [color=<colour>] ["<text>"] [label "<label>"]` | a card to write on |
-| `hand ["<name>"] [others=none\|back\|front\|flip] [from=@<deck> count=<n>]` | in a player area, a hidden area (hand, goals) with the starting cards |
+| `hand ["<name>"] [others=none\|back\|front\|flip] [from=@<deck> count=<n>]` | a hidden area of every player (hand, goals) with the starting cards, in any area |
 | `button <x>,<y> ["<label>"] run "<automation>" [options]` | a button (see [Buttons](#buttons)) |
 
 ### Turns

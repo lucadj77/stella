@@ -13009,6 +13009,34 @@ textarea.table-writer.bubble {
   opacity: 0.45;
 }
 
+/* l'occhio sulla propria area privata: barrato = la vedo solo io, aperto = la vedono tutti */
+.table-private-eye {
+  cursor: pointer;
+}
+.table-private-eye rect {
+  fill: #fff;
+  stroke: rgb(0 0 0 / 35%);
+  stroke-width: 0.4;
+}
+.table-private-eye path,
+.table-private-eye circle {
+  fill: none;
+  stroke: #3a3a3c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.table-private-eye.open rect {
+  fill: var(--accent);
+  stroke: none;
+}
+.table-private-eye.open path,
+.table-private-eye.open circle {
+  stroke: #fff;
+}
+.table-private-eye:hover rect {
+  filter: brightness(0.95);
+}
+
 /* riassunto di un playtest del tavolo: la mossa nel colore di chi l'ha fatta */
 .playtest-moves li.playtest-seat {
   border-left: 3px solid var(--seat);

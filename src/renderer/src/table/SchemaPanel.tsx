@@ -1236,6 +1236,10 @@ export default function SchemaPanel({
     </section>
   )
 
+  /** Le aree che mostrano le loro mani: quelle dei giocatori e ogni altra che ne ha */
+  const handAreas = schema.areas.flatMap((x, i) =>
+    x.kind !== 'common' || x.hands.length ? [i] : []
+  )
   const areasPart = (
     <section className="table-edit-section">
       <h4>{t('table.edit.areas')}</h4>
@@ -1249,7 +1253,6 @@ export default function SchemaPanel({
             onChange={(e) =>
               edit((d) => {
                 d.areas[i].kind = e.target.value as TableArea['kind']
-                if (d.areas[i].kind !== 'player') d.areas[i].hands = []
               })
             }
           >
@@ -1372,14 +1375,21 @@ export default function SchemaPanel({
         />
       )}
       <h5>{t('table.edit.hands')}</h5>
-      {schema.areas.every((x) => x.kind !== 'player') && (
-        <p className="muted">{t('table.edit.handsNoPlayer')}</p>
-      )}
+      <p className="muted">{t('table.edit.handsEach')}</p>
       {schema.areas.map((pa, ai) =>
-        pa.kind !== 'player' ? null : (
+        !handAreas.includes(ai) ? null : (
           <div key={ai} className="table-edit-hands">
-            {schema.areas.filter((x) => x.kind === 'player').length > 1 && (
-              <div className="muted">{pa.label || t('table.edit.player')}</div>
+            {handAreas.length > 1 && (
+              <div className="muted">
+                {pa.label ||
+                  t(
+                    pa.kind === 'player'
+                      ? 'table.edit.player'
+                      : pa.kind === 'private'
+                        ? 'table.edit.private'
+                        : 'table.edit.common'
+                  )}
+              </div>
             )}
             {pa.hands.map((h, k) => {
               const deals = h.deals ?? []
@@ -1496,6 +1506,19 @@ export default function SchemaPanel({
             </button>
           </div>
         )
+      )}
+      {!handAreas.length && (
+        <button
+          onClick={() =>
+            edit((d) => {
+              // senza aree del giocatore la mano sta nella prima area comune, o in una nuova
+              if (!d.areas.length) d.areas.push(emptyArea('common', ''))
+              d.areas[0].hands.push({ name: t('table.edit.newHand'), others: 'back' })
+            })
+          }
+        >
+          {t('table.edit.addHand')}
+        </button>
       )}
     </section>
   )

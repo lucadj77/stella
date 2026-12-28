@@ -6963,8 +6963,7 @@ export const de: Record<MessageKey, string> = {
   'table.edit.perPlayer.column': 'Spalte mit der Nummer',
   'table.edit.perPlayer.nothing': '(nichts)',
   'table.edit.handFrom': 'Startkarten: aus dem Stapel',
-  'table.edit.handsNoPlayer':
-    'Füge einen Spielerbereich hinzu, um den Spielern eine Hand oder andere verdeckte Bereiche zu geben.',
+  'table.edit.handsEach': 'Jeder Spieler bekommt eigene, auch ohne Spielerbereich.',
   'table.edit.addHand': '+ Verdeckter Bereich',
   'table.edit.newHand': 'Hand',
   'table.edit.othersSee': 'Andere sehen',
@@ -6975,6 +6974,10 @@ export const de: Record<MessageKey, string> = {
   'table.edit.handNoDeck': 'Nichts (entfernen)',
   'table.noteHint': 'Textmarker: Doppelklick zum Schreiben',
   'table.covered': 'Verdeckt',
+  'table.revealHandHint':
+    'Zeigt den anderen Spielern die Karten dieses verdeckten Bereichs oder verdeckt sie wieder',
+  'table.eyeClosedTip': 'Nur du siehst {area}: klicken, um es allen zu zeigen',
+  'table.eyeOpenTip': 'Alle sehen {area}: klicken, um es wieder zu verdecken',
   'table.revealHint':
     'Lässt die anderen Spieler deinen privaten Bereich sehen oder blendet ihn wieder aus',
   'table.revealButton': '{area} den anderen zeigen',
