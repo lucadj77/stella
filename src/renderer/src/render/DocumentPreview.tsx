@@ -49,6 +49,7 @@ import {
 } from '../../../shared/model/document'
 import { useI18n } from '../i18n/context'
 import CardSvg from './CardSvg'
+import Edged from './Edged'
 import {
   ICON_EM,
   inlineImageIndex,
@@ -943,8 +944,22 @@ function CardImage({
   const card = useBoundCard(src, sets, templates, project)
   if (!card) return null
   const tpl = card.template
-  const scale = ((card.ref.width ?? tpl.width) / tpl.width) * DOC_UNIT
-  return <CardSvg template={tpl} side={card.ref.side} scale={scale} />
+  // disegnata in mm come nell'anatomia e nello schema del tavolo, con lo stesso filo attorno
+  const w = card.ref.width ?? tpl.width
+  const h = (w * tpl.height) / tpl.width
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={w * DOC_UNIT}
+      height={h * DOC_UNIT}
+      viewBox={`0 0 ${w} ${h}`}
+      style={{ display: 'block', overflow: 'visible' }}
+    >
+      <Edged>
+        <CardSvg template={tpl} side={card.ref.side} scale={w / tpl.width} />
+      </Edged>
+    </svg>
+  )
 }
 
 function AssetImage({ src, ctx }: { src: string; ctx: DocumentContext }): React.JSX.Element {

@@ -2787,6 +2787,8 @@ export const it: Record<MessageKey, string> = {
     "Un componente con le etichette che ne spiegano le parti; con il cursore in un'anatomia, la modifica",
   'documents.insertAnatomy': 'Anatomia',
   'documents.editAnatomy': "Modifica l'anatomia",
+  'documents.editCard': 'Modifica il componente',
+  'documents.saveCard': 'Salva',
   'documents.anatomyHint':
     "Spunta le parti del componente da spiegare e scrivi le etichette. Ogni etichetta va dal lato più vicino alla sua parte. Trascina un punto sul disegno per spostare dove arriva la sua linea (un doppio clic lo rimette a posto); trascina un'etichetta in su o in giù per sceglierne l'altezza (togli `label` dal codice per tornare automatica); fai doppio clic su un'etichetta per cambiarne il testo. Puoi anche modificare il codice qui sotto.",
   'documents.anatomy.pickLayer': 'Clic su un elemento della carta per aggiungere la sua etichetta',
