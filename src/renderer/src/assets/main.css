@@ -18962,3 +18962,34 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   min-width: 0;
   max-width: 100%;
 }
+
+/* colore o sfumatura nella finestrella del campione */
+.color-popover.wide {
+  width: 320px;
+}
+
+.segmented.paint-mode {
+  display: flex;
+  align-self: stretch;
+}
+
+.segmented.paint-mode button {
+  flex: 1;
+}
+
+.color-popover .gradient-field {
+  margin: 0;
+}
+
+.color-popover .gradient-field .field {
+  margin-bottom: 4px;
+}
+
+.paint-gradient-label {
+  font-size: 12px;
+}
+
+.color-popover .color-actions:only-child,
+.color-popover .gradient-field + .color-actions {
+  justify-content: flex-end;
+}

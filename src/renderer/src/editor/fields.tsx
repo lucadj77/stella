@@ -3,7 +3,7 @@ import NumInput from '../components/NumInput'
 import HelpTip from '../components/HelpTip'
 import { useContext, useId, useMemo, useState } from 'react'
 import { smoothCss } from '../render/smoothGradient'
-import { palette, resolveFont } from '../../../shared/model/variables'
+import { palette, resolveColor, resolveFont } from '../../../shared/model/variables'
 import { VariablesContext } from '../render/assets'
 import { ColorFieldsContext } from './colorFields'
 import type { Bevel, Fade, Shadow, Slice, Stroke } from '../../../shared/model/template'
@@ -22,7 +22,7 @@ import { badFeatures } from '../../../shared/model/fontFeatures'
 import MarkupTextarea from '../components/MarkupTextarea'
 import { APP_FONTS, useProjectFonts } from '../render/fonts'
 import FontPicker from '../components/FontPicker'
-import { ColorSwatch } from '../components/ColorPicker'
+import { ColorPopover, ColorSwatch } from '../components/ColorPicker'
 
 // Campi del pannello proprietà. Ogni modifica si applica subito, mentre si scrive: cambiare
 // selezione o fare clic sulla carta non la perde. Annulla (⌘Z) torna indietro.
@@ -624,11 +624,14 @@ const isColor = (t: string): boolean =>
 function ColorInput({
   value,
   onChange,
-  disabled
+  disabled,
+  swatch
 }: {
   value: string
   onChange(v: string): void
   disabled?: boolean
+  /** false: senza campione (lo mette chi lo usa) */
+  swatch?: false
 }): React.JSX.Element {
   const live = useLive(value, (t) => t.trim() !== value && onChange(t.trim()), isColor)
   // i colori del progetto si scrivono per nome: il campione mostra il colore che indicano
@@ -638,7 +641,7 @@ function ColorInput({
   const fields = useContext(ColorFieldsContext)
   return (
     <>
-      <ColorSwatch value={value} disabled={disabled} onChange={onChange} />
+      {swatch !== false && <ColorSwatch value={value} disabled={disabled} onChange={onChange} />}
       <input
         className="color-text"
         disabled={disabled}
@@ -716,7 +719,6 @@ export function StrokeField({
   widthTitle?: string
 }): React.JSX.Element {
   const { t } = useI18n()
-  const g = canGradient && value && isGradient(value.color) ? parseGradient(value.color) : null
   const isPercent = (s: string): boolean => !!allowPercent && /^\d+([.,]\d+)?%$/.test(s.trim())
   const width = useLive(
     String(value?.width ?? ''),
@@ -727,6 +729,9 @@ export function StrokeField({
     },
     (s) => isPercent(s) || (parseNumber(s) ?? -1) >= 0
   )
+  const setColor = (color: string): void => {
+    if (value) onChange({ ...value, color })
+  }
   return (
     <>
       <Row label={label} hint={hint}>
@@ -738,8 +743,10 @@ export function StrokeField({
         />
         {value ? (
           <>
-            {!g && (
-              <ColorInput value={value.color} onChange={(color) => onChange({ ...value, color })} />
+            {canGradient ? (
+              <PaintInput value={value.color} onChange={setColor} />
+            ) : (
+              <ColorInput value={value.color} onChange={setColor} />
             )}
             <input
               className="num narrow"
@@ -750,68 +757,68 @@ export function StrokeField({
               {...width.bind}
               onKeyDown={blurOnEnter}
             />
-            {dashable && (
-              <select
-                className="narrow-select"
-                title={t('field.dash')}
-                value={value.dash ?? 'solid'}
-                onChange={(e) => {
-                  const { dash: _old, ...rest } = value
-                  void _old
-                  const d = e.target.value
-                  onChange(d === 'dashed' || d === 'dotted' ? { ...rest, dash: d } : rest)
-                }}
-              >
-                <option value="solid">{t('dash.solid')}</option>
-                <option value="dashed">{t('dash.dashed')}</option>
-                <option value="dotted">{t('dash.dotted')}</option>
-              </select>
-            )}
-            {dashable && (
-              <label className="check" title={t('field.strokeRoundHint')}>
-                <input
-                  type="checkbox"
-                  checked={!!value.round}
-                  onChange={(e) => {
-                    const { round: _old, ...rest } = value
-                    void _old
-                    onChange(e.target.checked ? { ...rest, round: true } : rest)
-                  }}
-                />
-                {t('field.strokeRound')}
-              </label>
-            )}
-            {canGradient && (
-              <select
-                className="narrow-select stroke-mode"
-                title={t('fill.kind')}
-                value={g ? 'gradient' : 'color'}
-                onChange={(e) =>
-                  onChange({
-                    ...value,
-                    color:
-                      e.target.value === 'gradient'
-                        ? serializeGradient(gradientFrom(value.color))
-                        : (g?.stops[0].color ?? value.color)
-                  })
-                }
-              >
-                <option value="color">{t('fill.color')}</option>
-                <option value="gradient">{t('fill.gradient')}</option>
-              </select>
-            )}
           </>
         ) : (
           <span className="muted">{t('field.none')}</span>
         )}
       </Row>
-      {value && g && (
-        <GradientEditor
-          g={g}
-          onChange={(next) => onChange({ ...value, color: serializeGradient(next) })}
-        />
+      {/* tipo di linea e capi tondi: sotto il contorno, solo quando c'è */}
+      {value && dashable && (
+        <div className="field-group">
+          <Row label={t('field.dash')}>
+            <span className="segmented icon-choice" role="group" aria-label={t('field.dash')}>
+              {(['solid', 'dashed', 'dotted'] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={(value.dash ?? 'solid') === d ? 'active' : ''}
+                  title={t(`dash.${d}`)}
+                  aria-label={t(`dash.${d}`)}
+                  aria-pressed={(value.dash ?? 'solid') === d}
+                  onClick={() => {
+                    const { dash: _old, ...rest } = value
+                    void _old
+                    onChange(d === 'solid' ? rest : { ...rest, dash: d })
+                  }}
+                >
+                  <DashIcon dash={d} />
+                </button>
+              ))}
+            </span>
+            <label className="check" title={t('field.strokeRoundHint')}>
+              <input
+                type="checkbox"
+                checked={!!value.round}
+                onChange={(e) => {
+                  const { round: _old, ...rest } = value
+                  void _old
+                  onChange(e.target.checked ? { ...rest, round: true } : rest)
+                }}
+              />
+              {t('field.strokeRound')}
+            </label>
+          </Row>
+        </div>
       )}
     </>
+  )
+}
+
+/** Linea continua, tratteggiata o a punti */
+function DashIcon({ dash }: { dash: 'solid' | 'dashed' | 'dotted' }): React.JSX.Element {
+  return (
+    <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+      <line
+        x1="2"
+        y1="6"
+        x2="20"
+        y2="6"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap={dash === 'dotted' ? 'round' : 'butt'}
+        strokeDasharray={dash === 'dashed' ? '5 3' : dash === 'dotted' ? '0.1 4' : undefined}
+      />
+    </svg>
   )
 }
 
@@ -1173,6 +1180,110 @@ export function SizeFields({
 }
 
 /**
+ * Campione di un colore che può essere sfumato: il clic apre la finestrella con la scelta tra
+ * colore e sfumatura, e sotto il selettore del colore o i colori della sfumatura
+ */
+function PaintSwatch({
+  value,
+  onChange
+}: {
+  value: string
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const pal = useMemo(() => palette(variables), [variables])
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const g = isGradient(value) ? parseGradient(value) : null
+  const solid = g ? g.stops[0].color : value
+  // i colori del progetto si scrivono per nome: nel campione vale il colore che indicano
+  const shown = g
+    ? smoothCss(
+        g.kind,
+        g.angle,
+        g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
+      )
+    : resolveColor(value, pal)
+  const tabs = (
+    <div className="segmented paint-mode" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!g}
+        className={!g ? 'active' : ''}
+        onClick={() => g && onChange(solid)}
+      >
+        {t('fill.color')}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!!g}
+        className={g ? 'active' : ''}
+        onClick={() => !g && onChange(serializeGradient(gradientFrom(value)))}
+      >
+        {t('fill.gradient')}
+      </button>
+    </div>
+  )
+  return (
+    <>
+      <button
+        type="button"
+        className="color-swatch"
+        title={t('color.open')}
+        onClick={(e) => {
+          e.preventDefault()
+          setAnchor(anchor ? null : e.currentTarget)
+        }}
+      >
+        <span style={{ background: g || cssColorOk(shown) ? shown : 'transparent' }} />
+      </button>
+      {anchor && (
+        <ColorPopover
+          anchor={anchor}
+          value={solid}
+          palette={pal}
+          onChange={onChange}
+          onClose={() => setAnchor(null)}
+          header={tabs}
+          wide={!!g}
+          body={
+            g ? (
+              <GradientEditor g={g} onChange={(next) => onChange(serializeGradient(next))} />
+            ) : undefined
+          }
+        />
+      )}
+    </>
+  )
+}
+
+const cssColorOk = (c: string): boolean => typeof CSS === 'undefined' || CSS.supports('color', c)
+
+/** Colore o sfumatura: campione con la finestrella; il codice si scrive solo per un colore */
+function PaintInput({
+  value,
+  onChange
+}: {
+  value: string
+  onChange(v: string): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  // il campione resta lo stesso elemento: passando a sfumatura la finestrella resta aperta
+  return (
+    <>
+      <PaintSwatch value={value} onChange={onChange} />
+      {isGradient(value) ? (
+        <span className="muted paint-gradient-label">{t('fill.gradient')}</span>
+      ) : (
+        <ColorInput value={value} onChange={onChange} swatch={false} />
+      )}
+    </>
+  )
+}
+
+/**
  * Riempimento di una forma: nessuno, un colore o una sfumatura. La sfumatura ha tipo, angolo
  * (lineare) e almeno due colori, ciascuno con la sua posizione.
  */
@@ -1191,30 +1302,22 @@ export function FillField({
   required?: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
-  const g = isGradient(value) ? parseGradient(value) : null
-  const mode = value === null ? 'none' : g ? 'gradient' : 'color'
-  const setG = (next: Gradient): void => onChange(serializeGradient(next))
   return (
-    <>
-      <Row label={label} hint={hint}>
-        <select
-          className="fill-mode"
-          value={mode}
-          onChange={(e) => {
-            const m = e.target.value
-            if (m === 'none') onChange(null)
-            else if (m === 'color') onChange(g ? g.stops[0].color : fallback)
-            else setG(gradientFrom(value ?? fallback))
-          }}
-        >
-          {!required && <option value="none">{t('fill.none')}</option>}
-          <option value="color">{t('fill.color')}</option>
-          <option value="gradient">{t('fill.gradient')}</option>
-        </select>
-        {mode === 'color' && value !== null && <ColorInput value={value} onChange={onChange} />}
-      </Row>
-      {g && <GradientEditor g={g} onChange={setG} />}
-    </>
+    <Row label={label} hint={hint}>
+      {!required && (
+        <input
+          type="checkbox"
+          checked={value !== null}
+          title={t('field.enabled')}
+          onChange={(e) => onChange(e.target.checked ? fallback : null)}
+        />
+      )}
+      {value !== null ? (
+        <PaintInput value={value} onChange={onChange} />
+      ) : (
+        <span className="muted">{t('field.none')}</span>
+      )}
+    </Row>
   )
 }
 
@@ -1227,12 +1330,12 @@ function GradientEditor({
   onChange(g: Gradient): void
 }): React.JSX.Element {
   const { t } = useI18n()
+  const variables = useContext(VariablesContext)
+  const pal = useMemo(() => palette(variables), [variables])
+  const shown = g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
   return (
     <div className="gradient-field">
-      <div
-        className="gradient-preview"
-        style={{ background: smoothCss(g.kind, g.angle, g.stops) }}
-      />
+      <div className="gradient-preview" style={{ background: smoothCss(g.kind, g.angle, shown) }} />
       <Row label={t('fill.kind')}>
         <select
           value={g.kind}

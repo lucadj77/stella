@@ -1,4 +1,5 @@
 import {
+  createContext,
   useContext,
   useEffect,
   useEffectEvent,
@@ -30,6 +31,10 @@ import { SaveVariableContext, useVariableName } from './writing'
 // di un colore del progetto. Vedi docs/specifica.md, sezione 6.
 
 const MODE_KEY = 'colorPickerMode'
+
+/** Selettori aperti uno dentro l'altro (i colori di una sfumatura): un clic in quello interno
+ * non chiude quello esterno */
+const DepthContext = createContext(0)
 
 /**
  * Campione di colore: un clic apre il selettore sotto di sé. `value` può essere un codice, un
@@ -85,15 +90,24 @@ export function ColorPopover({
   value,
   palette: pal,
   onChange,
-  onClose
+  onClose,
+  header,
+  body,
+  wide
 }: {
   anchor: HTMLElement
   value: string
   palette: Record<string, string>
   onChange(v: string): void
   onClose(): void
+  /** In cima, sopra il selettore: per esempio la scelta tra colore e sfumatura */
+  header?: React.ReactNode
+  /** Al posto del selettore (per esempio la sfumatura) */
+  body?: React.ReactNode
+  wide?: boolean
 }): React.JSX.Element {
   const { t } = useI18n()
+  const depth = useContext(DepthContext)
   const recent = useRecent()
   const used = useContext(ProjectColorsContext)
   const save = useContext(SaveVariableContext)
@@ -178,12 +192,15 @@ export function ColorPopover({
     const below = r.bottom + 4
     const top = below + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 4) : below
     setPos({ left, top })
-  }, [anchor])
+  }, [anchor, wide])
 
   useEffect(() => {
     const onDown = (e: MouseEvent): void => {
       const target = e.target as Node
       if (boxRef.current?.contains(target) || anchor.contains(target)) return
+      // un clic in un selettore aperto da questo (più interno) non lo chiude
+      const inner = (target as Element).closest?.('.color-popover') as HTMLElement | null
+      if (inner && Number(inner.dataset.depth ?? 0) > depth) return
       close()
     }
     const onKey = (e: KeyboardEvent): void => {
@@ -197,7 +214,7 @@ export function ColorPopover({
       window.removeEventListener('mousedown', onDown, true)
       window.removeEventListener('keydown', onKey, true)
     }
-  }, [anchor])
+  }, [anchor, depth])
 
   const dropper = typeof window !== 'undefined' && 'EyeDropper' in window
   const pick = async (): Promise<void> => {
@@ -236,167 +253,195 @@ export function ColorPopover({
   const current = value.trim().toUpperCase()
   const opaque = toHex({ ...rgb, a: 1 })
 
+  const ok = (
+    <div className="color-row color-actions">
+      <button type="button" className="primary color-ok" onClick={finish}>
+        {t('color.ok')}
+      </button>
+    </div>
+  )
   return createPortal(
-    <div
-      ref={boxRef}
-      className="color-popover"
-      role="dialog"
-      aria-label={t('color.title')}
-      style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
-      onMouseDown={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <Area
-        className="color-sv"
-        style={{ backgroundColor: `hsl(${hsv.h} 100% 50%)` }}
-        x={hsv.s / 100}
-        y={1 - hsv.v / 100}
-        onMove={(x, y) => apply({ ...hsv, s: x * 100, v: (1 - y) * 100 })}
-      />
-      <Area
-        className="color-hue"
-        x={hsv.h / 360}
-        onMove={(x) => apply({ ...hsv, h: Math.min(359.9, x * 360) })}
-      />
-      <Area
-        className="color-alpha"
-        style={{ ['--opaque' as string]: opaque }}
-        x={alpha}
-        onMove={(x) => apply(hsv, Math.round(x * 100) / 100)}
-      />
-      <div className="color-row">
-        {dropper && (
-          <button
-            type="button"
-            className="color-dropper"
-            title={t('color.eyedropper')}
-            onClick={pick}
-          >
-            <DropperIcon />
-          </button>
+    <DepthContext.Provider value={depth + 1}>
+      <div
+        ref={boxRef}
+        className={'color-popover' + (wide ? ' wide' : '')}
+        data-depth={depth}
+        role="dialog"
+        aria-label={t('color.title')}
+        style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {header}
+        {body !== undefined ? (
+          <>
+            {body}
+            {ok}
+          </>
+        ) : (
+          pickerBody()
         )}
-        <span className="color-preview">
-          <span style={{ background: hex }} />
-        </span>
-        <HexInput value={hex} onChange={(c) => applyRgb(c)} />
-        {/* nessun colore: si scrive none, che altrimenti andrebbe digitato a mano */}
-        <button
-          type="button"
-          className={'color-none' + (value.trim().toLowerCase() === 'none' ? ' on' : '')}
-          title={t('color.noneHint')}
-          onClick={() => {
-            setColor({ ...color, value: 'none' })
-            onChange('none')
-          }}
-        >
-          {t('color.none')}
-        </button>
       </div>
-      <div className="color-row">
-        <span className="color-mode">
-          {(['rgb', 'hsl'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={mode === m ? 'on' : ''}
-              onClick={() => setMode(m)}
-            >
-              {m.toUpperCase()}
-            </button>
-          ))}
-        </span>
-        {fields.map(([label, v, max, set]) => (
-          <NumberBox key={label} label={label} value={v} max={max} onChange={set} />
-        ))}
-        <NumberBox
-          label="A"
-          value={alpha * 100}
-          max={100}
-          unit="%"
-          onChange={(n) => apply(hsv, n / 100)}
-        />
-      </div>
-      {names.length + others.length > 0 && (
-        <>
-          <h4>{t('color.project')}</h4>
-          <div className="color-swatches">
-            {names.map((n) => (
-              <button
-                key={n}
-                type="button"
-                title={t('color.variable', { name: n, color: pal[n] })}
-                className={'named' + (value.trim().replace(/^\{(.*)\}$/, '$1') === n ? ' on' : '')}
-                onClick={() => choose(n)}
-              >
-                <span style={{ background: pal[n] }} />
-              </button>
-            ))}
-            {others.map((c) => (
-              <button
-                key={c}
-                type="button"
-                title={c}
-                className={current === c ? 'on' : ''}
-                onClick={() => choose(c)}
-              >
-                <span style={{ background: c }} />
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      <h4>{t('color.recent')}</h4>
-      {recent.length ? (
-        <div className="color-swatches">
-          {recent.map((c) => {
-            const shown = resolveColor(c, pal)
-            return (
-              <button key={c} type="button" title={c} onClick={() => choose(c)}>
-                <span style={{ background: cssColor(shown) ? shown : 'transparent' }} />
-              </button>
-            )
-          })}
-        </div>
-      ) : (
-        <p className="muted small">{t('color.noRecent')}</p>
-      )}
-      {naming && save && (
-        <div className="color-row color-save">
-          <input
-            autoFocus
-            className={nameError ? 'invalid' : undefined}
-            placeholder={t('color.saveName')}
-            aria-label={t('color.saveName')}
-            value={name}
-            onChange={(e) => setName(e.target.value.trim())}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') saveColor()
-            }}
-          />
-          <button
-            type="button"
-            className="primary"
-            disabled={!name || !!nameError}
-            onClick={saveColor}
-          >
-            {t('color.saveOk')}
-          </button>
-          {nameError && <span className="field-error">{nameError}</span>}
-        </div>
-      )}
-      <div className="color-row color-actions">
-        {save && !naming && (
-          <button type="button" onClick={() => setNaming(true)} title={t('color.saveHint')}>
-            {t('color.save')}
-          </button>
-        )}
-        <button type="button" className="primary color-ok" onClick={finish}>
-          {t('color.ok')}
-        </button>
-      </div>
-    </div>,
+    </DepthContext.Provider>,
     document.body
   )
+
+  function pickerBody(): React.JSX.Element {
+    return (
+      <>
+        <Area
+          className="color-sv"
+          style={{ backgroundColor: `hsl(${hsv.h} 100% 50%)` }}
+          x={hsv.s / 100}
+          y={1 - hsv.v / 100}
+          onMove={(x, y) => apply({ ...hsv, s: x * 100, v: (1 - y) * 100 })}
+        />
+        <Area
+          className="color-hue"
+          x={hsv.h / 360}
+          onMove={(x) => apply({ ...hsv, h: Math.min(359.9, x * 360) })}
+        />
+        <Area
+          className="color-alpha"
+          style={{ ['--opaque' as string]: opaque }}
+          x={alpha}
+          onMove={(x) => apply(hsv, Math.round(x * 100) / 100)}
+        />
+        <div className="color-row">
+          {dropper && (
+            <button
+              type="button"
+              className="color-dropper"
+              title={t('color.eyedropper')}
+              onClick={pick}
+            >
+              <DropperIcon />
+            </button>
+          )}
+          <span className="color-preview">
+            <span style={{ background: hex }} />
+          </span>
+          <HexInput value={hex} onChange={(c) => applyRgb(c)} />
+          {/* nessun colore: si scrive none, che altrimenti andrebbe digitato a mano */}
+          <button
+            type="button"
+            className={'color-none' + (value.trim().toLowerCase() === 'none' ? ' on' : '')}
+            title={t('color.noneHint')}
+            onClick={() => {
+              setColor({ ...color, value: 'none' })
+              onChange('none')
+            }}
+          >
+            {t('color.none')}
+          </button>
+        </div>
+        <div className="color-row">
+          <span className="color-mode">
+            {(['rgb', 'hsl'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                className={mode === m ? 'on' : ''}
+                onClick={() => setMode(m)}
+              >
+                {m.toUpperCase()}
+              </button>
+            ))}
+          </span>
+          {fields.map(([label, v, max, set]) => (
+            <NumberBox key={label} label={label} value={v} max={max} onChange={set} />
+          ))}
+          <NumberBox
+            label="A"
+            value={alpha * 100}
+            max={100}
+            unit="%"
+            onChange={(n) => apply(hsv, n / 100)}
+          />
+        </div>
+        {names.length + others.length > 0 && (
+          <>
+            <h4>{t('color.project')}</h4>
+            <div className="color-swatches">
+              {names.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  title={t('color.variable', { name: n, color: pal[n] })}
+                  className={
+                    'named' + (value.trim().replace(/^\{(.*)\}$/, '$1') === n ? ' on' : '')
+                  }
+                  onClick={() => choose(n)}
+                >
+                  <span style={{ background: pal[n] }} />
+                </button>
+              ))}
+              {others.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  title={c}
+                  className={current === c ? 'on' : ''}
+                  onClick={() => choose(c)}
+                >
+                  <span style={{ background: c }} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <h4>{t('color.recent')}</h4>
+        {recent.length ? (
+          <div className="color-swatches">
+            {recent.map((c) => {
+              const shown = resolveColor(c, pal)
+              return (
+                <button key={c} type="button" title={c} onClick={() => choose(c)}>
+                  <span style={{ background: cssColor(shown) ? shown : 'transparent' }} />
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="muted small">{t('color.noRecent')}</p>
+        )}
+        {naming && save && (
+          <div className="color-row color-save">
+            <input
+              autoFocus
+              className={nameError ? 'invalid' : undefined}
+              placeholder={t('color.saveName')}
+              aria-label={t('color.saveName')}
+              value={name}
+              onChange={(e) => setName(e.target.value.trim())}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') saveColor()
+              }}
+            />
+            <button
+              type="button"
+              className="primary"
+              disabled={!name || !!nameError}
+              onClick={saveColor}
+            >
+              {t('color.saveOk')}
+            </button>
+            {nameError && <span className="field-error">{nameError}</span>}
+          </div>
+        )}
+        <div className="color-row color-actions">
+          {save && !naming && (
+            <button type="button" onClick={() => setNaming(true)} title={t('color.saveHint')}>
+              {t('color.save')}
+            </button>
+          )}
+          <button type="button" className="primary color-ok" onClick={finish}>
+            {t('color.ok')}
+          </button>
+        </div>
+      </>
+    )
+  }
 }
 
 /** Area in cui si trascina: restituisce la posizione tra 0 e 1 */
