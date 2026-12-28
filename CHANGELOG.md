@@ -16,6 +16,12 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Several layers like a group.** With several layers selected, X, Y, width and height are those of the whole selection: changing them moves or resizes all the layers in proportion. Rotation turns them around the centre of the selection, and **Flip** mirrors them around it.
 - **Gradient strokes.** The stroke of shapes, lines and grids (cells and border) can be a linear or radial gradient, like the fill.
 
+#### Fixed
+
+- **Close warning names the project.** When you close with unsaved changes, the warning says which project they belong to.
+- **No phantom unsaved changes.** After going back to the start screen and discarding the changes, closing the app no longer warns about unsaved changes.
+- **Unsaved projects in the recent list.** A recent project with changes not yet saved shows an **Unsaved changes** label.
+
 ### Italiano
 
 #### Nuovo
@@ -25,6 +31,12 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Allineamento del testo con nove tasti.** Una griglia sceglie insieme l'allineamento orizzontale e quello verticale; **Giustificato** è una spunta accanto. Il tasto **⋯** accanto alla dimensione apre la dimensione minima e massima.
 - **Più livelli come un gruppo.** Con più livelli selezionati X, Y, larghezza e altezza sono quelle della selezione intera: cambiandole tutti i livelli si spostano o si ridimensionano in proporzione. La rotazione li gira intorno al centro della selezione, e **Rifletti** li specchia intorno allo stesso centro.
 - **Contorni sfumati.** Il contorno di forme, linee e griglie (caselle e bordo) può essere una sfumatura lineare o radiale, come il riempimento.
+
+#### Corretto
+
+- **L'avviso di chiusura dice il nome del progetto.** Chiudendo con modifiche non salvate, l'avviso dice di quale progetto sono.
+- **Niente modifiche non salvate fantasma.** Dopo essere tornati alla schermata iniziale e aver scartato le modifiche, chiudendo l'app non compare più l'avviso.
+- **Progetti non salvati nei recenti.** Un progetto recente con modifiche non ancora salvate ha l'etichetta **Modifiche non salvate**.
 
 ## 1.21.1-beta.3
 
