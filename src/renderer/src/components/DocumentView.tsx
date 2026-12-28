@@ -1666,7 +1666,8 @@ export default function DocumentView({
               const old = new URLSearchParams(edit.src.split('?')[1] ?? '')
               const keep: Record<string, string | null> = {}
               for (const k of ['align', 'wrap', 'caption']) if (old.get(k)) keep[k] = old.get(k)
-              const src = withSourceOptions(ref, keep)
+              // la finestra dà il riferimento senza card:, che qui serve per restare un componente
+              const src = withSourceOptions(`card:${ref.replace(/^card:/i, '')}`, keep)
               putBlock(`![${edit.alt}](${src})`, edit.from, edit.to)
             }}
             onClose={() => setCardEdit(null)}
