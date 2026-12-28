@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.0-beta.4
+
+### English
+
+#### Fixed
+
+- **Components in documents.** Opening a component in a document again and confirming it no longer turns it into an image with the message “The image … is not in the assets”. A component already changed this way needs `card:` back in front of its reference, or can be inserted again.
+
+### Italiano
+
+#### Corretto
+
+- **Componenti nei documenti.** Riaprire un componente in un documento e confermarlo non lo trasforma più in un'immagine con il messaggio «L'immagine … non è negli asset». Un componente già cambiato così va corretto rimettendo `card:` davanti al riferimento, oppure inserito di nuovo.
+
 ## 1.22.0-beta.3
 
 ### English
