@@ -56,8 +56,11 @@ mac:
       arch: [arm64, x64]
     - target: zip
       arch: [arm64, x64]
-  # senza certificato Apple: firma ad hoc, necessaria perché l'app si avvii sui Mac con chip Apple
+  # senza certificato Apple: firma ad hoc, necessaria perché l'app si avvii sui Mac con chip Apple;
+  # con il segreto MAC_SIGNING_CERT build/mac-sign.cjs firma invece con il certificato autofirmato
+  # di Stella, sempre lo stesso, così il Portachiavi non richiede la password a ogni aggiornamento
   identity: '-'
+  sign: build/mac-sign.cjs
   hardenedRuntime: false
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
