@@ -402,7 +402,7 @@ export const de: Record<MessageKey, string> = {
   'crash.copy': 'Details kopieren',
   'crash.retry': 'Erneut versuchen',
   'app.closeUnsaved':
-    'Im Projekt gibt es nicht gespeicherte Änderungen. Wenn du sie nicht speicherst, gehen sie verloren.',
+    'Im Projekt „{name}“ gibt es nicht gespeicherte Änderungen. Wenn du sie nicht speicherst, gehen sie verloren.',
   'app.closeUnsaved.title': 'Änderungen vor dem Schließen speichern?',
   'app.closeUnsaved.ok': 'Speichern',
   'app.closeUnsaved.alt': 'Nicht speichern',
@@ -3207,6 +3207,9 @@ export const de: Record<MessageKey, string> = {
     'Wunder, das Projekt der Videos: die einfache Fassung ist in Stella, die vollständige wird von der Website geladen. Beide werden beim ersten Mal nach Dokumente/Stella kopiert',
   'start.recent': 'Zuletzt geöffnete Projekte',
   'start.missing': 'Ordner nicht gefunden',
+  'start.unsaved': 'Nicht gespeicherte Änderungen',
+  'start.unsavedTip':
+    'Stella wurde geschlossen, ohne sie zu speichern: Öffne das Projekt, um sie wiederherzustellen.',
   'start.remove': 'Aus der Liste entfernen (der Ordner wird nicht gelöscht)',
   'web.desktopLink': 'Was die Desktop-App bietet',
   'web.desktopTitle': 'Was die Desktop-App bietet',

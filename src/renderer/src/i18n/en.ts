@@ -393,7 +393,7 @@ export const en = {
   'crash.copy': 'Copy the details',
   'crash.retry': 'Try again',
   'app.closeUnsaved':
-    "There are unsaved changes in the project. If you don't save them, they are lost.",
+    "There are unsaved changes in the project “{name}”. If you don't save them, they are lost.",
   'app.closeUnsaved.title': 'Save the changes before closing?',
   'app.closeUnsaved.ok': 'Save',
   'app.closeUnsaved.alt': "Don't save",
@@ -3107,6 +3107,8 @@ export const en = {
     'Marvels, the project of the videos: the simple version is in Stella, the complete one is downloaded from the site. Both are copied into Documents/Stella the first time',
   'start.recent': 'Recent projects',
   'start.missing': 'Folder not found',
+  'start.unsaved': 'Unsaved changes',
+  'start.unsavedTip': 'Stella closed without saving them: open the project to recover them.',
   'start.remove': 'Remove from the list (the folder is not deleted)',
   'web.desktopLink': 'What the desktop app adds',
   'web.desktopTitle': 'What the desktop app adds',
