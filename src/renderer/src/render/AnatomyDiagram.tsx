@@ -175,8 +175,9 @@ export default function AnatomyDiagram({
   const room = (): number => (maxWidth - gaps - columns * (labelW + GAP)) / faces.length
   const shrinkLabels = (): void => {
     if (width > room())
+      // si stringono e basta: una larghezza scelta più piccola del minimo resta quella scelta
       labelW = Math.max(
-        LABEL_MIN,
+        Math.min(LABEL_MIN, labelW),
         (maxWidth - gaps - width * faces.length) / Math.max(1, columns) - GAP
       )
   }

@@ -5,14 +5,17 @@ import { SYSTEM_VARIABLES } from '../../../shared/model/system'
 import type { Variables } from '../../../shared/model/variables'
 import { useI18n } from '../i18n/context'
 import type { MessageKey } from '../i18n/en'
-import { AssetsContext, VariablesContext } from '../render/assets'
-import { atomNode } from './editDom'
+import { AssetsContext, StylesContext, VariablesContext } from '../render/assets'
+import { parseAttrs } from '../../../shared/model/markup'
+import { atomNode, type SpanLook } from './editDom'
 import { usePanelCompact } from './usePanelWidth'
 
 // ⚙ › Codice mentre scrivi: nei campi che si scrivono già formattati (pannello di scrittura,
 // pagina del documento) il codice scritto a mano diventa subito ciò che vuol dire. **testo**
 // diventa grassetto, *testo* corsivo e così via; scrivendo { si apre l'elenco dei campi e delle
-// variabili, e {nome} chiuso con un nome che esiste diventa un gettone. Spenta (di base), si
+// variabili, e {nome} chiuso con un nome che esiste diventa un gettone; [testo]{.stile} diventa
+// la porzione con lo stile, come con Stile ›, e nel testo di un documento avanzato {page:Titolo}
+// diventa il rimando alla pagina. Spenta (di base), si
 // scrive solo testo: grassetto, campi e variabili si mettono con i pulsanti.
 
 /** L'impostazione dell'app; la chiave è quella del vecchio «Markdown mentre scrivi» */
@@ -43,7 +46,7 @@ const FINAL_MARKS = MARK_SOURCES.map(([re, tag]) => [new RegExp(re + '()$'), tag
  * **testo**, *testo*, ~~testo~~, ++testo++ e _testo_ appena chiusi prima del cursore diventano
  * formattati; il cursore resta dopo, fuori dalla formattazione. Vero se è cambiato qualcosa
  */
-export function markdownInline(root: HTMLElement, final = false): boolean {
+export function markdownInline(root: HTMLElement, final = false, spanLook?: SpanLook): boolean {
   const sel = window.getSelection()
   if (!sel?.isCollapsed || !sel.rangeCount) return false
   const node = sel.anchorNode
@@ -51,6 +54,7 @@ export function markdownInline(root: HTMLElement, final = false): boolean {
   if (!node || node.nodeType !== Node.TEXT_NODE || !root.contains(node)) return false
   const text = node as Text
   const before = text.data.slice(0, at).replace(/\u00a0/g, ' ')
+  if (closeSpan(text, before, at, final, spanLook)) return true
   for (const [re, tag] of final ? FINAL_MARKS : INLINE_MARKS) {
     const m = re.exec(before)
     if (!m) continue
@@ -76,6 +80,43 @@ export function markdownInline(root: HTMLElement, final = false): boolean {
   return false
 }
 
+/** [testo]{attributi} chiuso, seguito da uno spazio o da un segno (o alla fine del blocco) */
+const SPAN = new RegExp('\\[([^[\\]{}\\n]+)\\]\\{([^{}\\n]+)\\}' + AFTER)
+const FINAL_SPAN = /\[([^[\]{}\n]+)\]\{([^{}\n]+)\}()$/
+
+/**
+ * [testo]{.stile} o [testo]{color=red …} appena chiuso prima del cursore diventa la porzione con
+ * gli attributi, come con Stile › o Formatta…; con attributi sbagliati resta testo. Come per il
+ * Markdown, si applica allo spazio o al segno che segue, così si continua a scrivere fuori
+ */
+function closeSpan(
+  text: Text,
+  before: string,
+  at: number,
+  final: boolean,
+  spanLook?: SpanLook
+): boolean {
+  const m = (final ? FINAL_SPAN : SPAN).exec(before)
+  if (!m) return false
+  const attrs = m[2].trim()
+  if (!attrs || parseAttrs(attrs).problems.length) return false
+  const trail = m[3] ?? ''
+  const mid = text.splitText(at - m[0].length)
+  const rest = mid.splitText(m[0].length)
+  mid.data = m[1]
+  rest.insertData(0, trail === ' ' ? '\u00a0' : trail)
+  const el = document.createElement('span')
+  el.className = 'page-edit-span'
+  el.dataset.attrs = attrs
+  el.title = `{${attrs}}`
+  const look = spanLook?.(attrs)
+  if (look) Object.assign(el.style, look)
+  mid.replaceWith(el)
+  el.appendChild(mid)
+  window.getSelection()?.collapse(rest, trail.length)
+  return true
+}
+
 // ——— campi e variabili tra graffe ———
 
 export interface CodeNames {
@@ -83,6 +124,8 @@ export interface CodeNames {
   fields: string[]
   assets: string[]
   variables: Variables
+  /** Si scrivono rimandi alle pagine, {page:Titolo} (il testo di un documento avanzato) */
+  pages?: boolean
 }
 
 /** Nome di un'immagine come si scrive: senza cartella né estensione */
@@ -94,6 +137,7 @@ const imageName = (path: string): string => {
 
 /** Il nome di {nome}, {nome:2}, {nome*3}, {nome tint=red}, se esiste nel progetto */
 export function knownName(inner: string, names: CodeNames): boolean {
+  if (names.pages && /^page:\S/.test(inner)) return true
   const name = inner.split(/[\s:*]/)[0]
   if (!name) return false
   if (names.fields.includes(name)) return true
@@ -168,12 +212,15 @@ export function useBraceHelp({
   enabled,
   root,
   fields,
+  pages = false,
   atomHtml,
   onChange
 }: {
   enabled: boolean
   root: React.RefObject<HTMLElement | null>
   fields: string[]
+  /** Si scrivono rimandi alle pagine, {page:Titolo} */
+  pages?: boolean
   atomHtml(raw: string): string
   /** Il contenuto del campo è cambiato */
   onChange(): void
@@ -187,24 +234,30 @@ export function useBraceHelp({
   const { t } = useI18n()
   const assets = useContext(AssetsContext)
   const variables = useContext(VariablesContext)
+  const styles = useContext(StylesContext)
   const [help, setHelp] = useState<Help | null>(null)
   // dopo Esc non si ripropone nulla finché non si scrive di nuovo
   const dismissed = useRef(false)
-  const names: CodeNames = { fields, assets, variables }
-  const latest = useRef({ names, atomHtml, onChange, enabled })
+  const names: CodeNames = { fields, assets, variables, pages }
+  const styleNames = Object.keys(styles)
+  const latest = useRef({ names, styleNames, atomHtml, onChange, enabled })
   useEffect(() => {
-    latest.current = { names, atomHtml, onChange, enabled }
+    latest.current = { names, styleNames, atomHtml, onChange, enabled }
   })
 
   const refresh = (): void => {
     const el = root.current
-    const { names, enabled } = latest.current
+    const { names, styleNames, enabled } = latest.current
     if (!enabled || !el || dismissed.current) return setHelp(null)
     const b = openBrace(el)
     if (!b) return setHelp(null)
     const typed = b.text.data.slice(b.open + 1, b.caret).replace(/\u00a0/g, ' ')
-    // solo campi, variabili e immagini: davanti c'è sempre del testo, mai attributi
-    const r = suggestAt(` {${typed}`, typed.length + 2, { ...names, styles: [] })
+    // campi, variabili e immagini; dopo [testo] gli stili e gli attributi della porzione
+    const attrs = b.text.data[b.open - 1] === ']'
+    const r = suggestAt(`${attrs ? ']' : ' '}{${typed}`, typed.length + 2, {
+      ...names,
+      styles: attrs ? styleNames : []
+    })
     if (!r?.items.length) return setHelp(null)
     const range = document.createRange()
     range.setStart(b.text, b.open)

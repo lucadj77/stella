@@ -4,6 +4,30 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **Code while writing: styles and page references.** With ⚙ › **Code while writing** on, `[text]{.style}` (or other attributes, like `[text]{color=red}`) typed on the page or in the writing panel becomes a part with that style, and after `]{` the list offers the project styles. In the text of an advanced document `{page:Title}` becomes the page reference. Before, both stayed plain text.
+
+#### Fixed
+
+- **Text of an advanced document.** **Style ▾ › Format…** now opens its window, and the list that opens when you type `{` shows up: both were hidden behind the page.
+- **Label width in card anatomies.** With text beside the anatomy, or a narrow width, a label width under 26 mm was ignored and the labels stayed 26 mm wide. Now they keep the width you choose.
+
+### Italiano
+
+#### Migliorato
+
+- **Codice mentre scrivi: stili e rimandi alle pagine.** Con ⚙ › **Codice mentre scrivi** acceso, `[testo]{.stile}` (o altri attributi, come `[testo]{color=red}`) scritto sulla pagina o nel pannello di scrittura diventa la porzione con quello stile, e dopo `]{` l'elenco propone gli stili del progetto. Nel testo di un documento avanzato `{page:Titolo}` diventa il rimando alla pagina. Prima restavano testo.
+
+#### Corretto
+
+- **Testo di un documento avanzato.** **Stile ▾ › Formatta…** ora apre la sua finestra, e l'elenco che si apre scrivendo `{` si vede: tutti e due restavano nascosti dietro la pagina.
+- **Larghezza delle etichette nell'anatomia della carta.** Con il testo accanto all'anatomia, o una larghezza stretta, una larghezza delle etichette sotto i 26 mm non contava e le etichette restavano larghe 26 mm. Ora restano larghe quanto scegli.
+
 ## 1.22.0-beta.5
 
 ### English
