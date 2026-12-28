@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- script CommonJS di electron-builder */
 // Firma dell'app per Mac (electron-builder.yml, mac.sign).
 //
 // Senza certificato Apple l'app è firmata ad hoc, e la firma ad hoc cambia a ogni versione: il
@@ -34,17 +35,36 @@ exports.default = async function sign(opts) {
     fs.writeFileSync(path.join(dir, 'cert.pem'), pem, { mode: 0o600 })
     // LibreSSL del sistema: il .p12 che produce è quello che `security import` legge sempre
     run('/usr/bin/openssl', [
-      'pkcs12', '-export', '-in', path.join(dir, 'cert.pem'), '-out', path.join(dir, 'cert.p12'),
-      '-passout', `pass:${pass}`
+      'pkcs12',
+      '-export',
+      '-in',
+      path.join(dir, 'cert.pem'),
+      '-out',
+      path.join(dir, 'cert.p12'),
+      '-passout',
+      `pass:${pass}`
     ])
     run('/usr/bin/security', ['create-keychain', '-p', pass, keychain])
     run('/usr/bin/security', ['unlock-keychain', '-p', pass, keychain])
     run('/usr/bin/security', ['set-keychain-settings', keychain])
     run('/usr/bin/security', [
-      'import', path.join(dir, 'cert.p12'), '-k', keychain, '-P', pass, '-T', '/usr/bin/codesign'
+      'import',
+      path.join(dir, 'cert.p12'),
+      '-k',
+      keychain,
+      '-P',
+      pass,
+      '-T',
+      '/usr/bin/codesign'
     ])
     run('/usr/bin/security', [
-      'set-key-partition-list', '-S', 'apple-tool:,apple:', '-s', '-k', pass, keychain
+      'set-key-partition-list',
+      '-S',
+      'apple-tool:,apple:',
+      '-s',
+      '-k',
+      pass,
+      keychain
     ])
     // il certificato non è di Apple: per macOS non è "valido" (CSSMERR_TP_NOT_TRUSTED), ma
     // codesign firma lo stesso se lo si indica con l'impronta
