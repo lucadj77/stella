@@ -6909,8 +6909,7 @@ export const es: Record<MessageKey, string> = {
   'table.edit.perPlayer.column': 'Columna con el número',
   'table.edit.perPlayer.nothing': '(nada)',
   'table.edit.handFrom': 'Cartas iniciales: del mazo',
-  'table.edit.handsNoPlayer':
-    'Añade una zona de jugador para dar a los jugadores una mano u otras zonas ocultas.',
+  'table.edit.handsEach': 'Cada jugador tiene las suyas, incluso sin zona de jugador.',
   'table.edit.addHand': '+ Zona oculta',
   'table.edit.newHand': 'Mano',
   'table.edit.othersSee': 'Los demás ven',
@@ -6921,6 +6920,10 @@ export const es: Record<MessageKey, string> = {
   'table.edit.handNoDeck': 'Ninguna (quitar)',
   'table.noteHint': 'Marcador de texto: haz doble clic para escribir',
   'table.covered': 'Oculto',
+  'table.revealHandHint':
+    'Muestra a los demás jugadores las cartas de esta zona oculta, o las oculta de nuevo',
+  'table.eyeClosedTip': 'Solo tú ves {area}: haz clic para mostrarla a todos',
+  'table.eyeOpenTip': 'Todos ven {area}: haz clic para ocultarla de nuevo',
   'table.revealHint': 'Permite que los demás jugadores vean tu zona privada, o la oculta de nuevo',
   'table.revealButton': 'Mostrar {area} a los demás',
   'table.unrevealButton': 'Ocultar {area}',

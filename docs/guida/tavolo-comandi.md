@@ -138,7 +138,9 @@ hand "Mano" others=back
 
 - `{seat}` diventa il numero del posto: il giocatore 1 prende `Sale/1`, il 2 `Sale/2` e così via. `{color}` diventa il suo colore;
 - `counter 0,110 value=8 name=borsa "Fiorini"` è un **contatore**: un numero che parte da 8 e che i giocatori cambiano con + e −;
-- `hand "Mano" others=back` è un'**area nascosta**: la mano. `others=back` dice che gli altri ne vedono i retri. Con `none` vedono solo quante carte ci sono, con `front` le vedono scoperte.
+- `hand "Mano" others=back` è un'**area nascosta**: la mano. `others=back` dice che gli altri ne vedono i retri. Con `none` vedono solo quante carte ci sono, con `front` le vedono scoperte. Durante la partita chi la tiene la può mostrare a tutti con il pulsante **Mostra Mano agli altri**, sopra il tavolo.
+
+Una mano non ha bisogno di un'area del giocatore: `hand "Mano"` scritto in un'area comune, o prima di ogni `area`, dà comunque una mano a ogni giocatore. Se il gioco usa solo le carte in mano basta quella riga, e sul tavolo non compare nessun riquadro vuoto.
 
 Il mecenate segreto si distribuisce da un mazzo nascosto. Aggiungi **nell'area comune** (sotto la zona degli scarti):
 
@@ -154,7 +156,7 @@ hand "Mecenate" others=back from=@mecenati count=1
 
 `hidden` toglie il mazzo dal tavolo: esiste, ma nessuno lo vede. `from=@mecenati count=1` dà a ogni giocatore una carta da quel mazzo all'inizio.
 
-C'è anche `area private`: un'area che si ripete come quella del giocatore, ma che gli altri vedono coperta finché il proprietario non la mostra.
+C'è anche `area private`: un'area che si ripete come quella del giocatore, ma che gli altri vedono coperta finché il proprietario non la mostra: con l'occhio nell'angolo in alto a destra dell'area (barrato la vedi solo tu, aperto la vedono tutti) o con il pulsante **Mostra … agli altri** sopra il tavolo.
 
 ### 4. Pezzi, dadi e riserve
 
@@ -553,7 +555,7 @@ Opzioni di `cell`: `accepts=any|none|<set>,<set>` (che cosa accetta), `face=up|d
 | `supply <carta> on=@<griglia> each [count=<n>]` | una riserva in ogni casella della griglia |
 | `bag <x>,<y> <pezzo>[*<n>] … [color=<colore>] [shuffle=no] ["<etichetta>"]` | un sacchetto da cui si pesca a caso |
 | `note <x>,<y> [size=<L>x<A>] [color=<colore>] ["<testo>"] [label "<etichetta>"]` | una scheda su cui scrivere |
-| `hand ["<nome>"] [others=none\|back\|front\|flip] [from=@<mazzo> count=<n>]` | in un'area del giocatore, un'area nascosta (mano, obiettivi) con le carte iniziali |
+| `hand ["<nome>"] [others=none\|back\|front\|flip] [from=@<mazzo> count=<n>]` | un'area nascosta di ogni giocatore (mano, obiettivi) con le carte iniziali, in qualunque area |
 | `button <x>,<y> ["<etichetta>"] run "<automazione>" [opzioni]` | un pulsante (vedi [Pulsanti](#pulsanti)) |
 
 ### Turni

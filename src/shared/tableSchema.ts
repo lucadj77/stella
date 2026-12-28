@@ -203,7 +203,10 @@ export interface TableArea {
   snaps: TableSnap[]
   tokens: TableToken[]
   bags: TableBag[]
-  /** Aree nascoste del giocatore (mano, obiettivi…), con quello che ne vedono gli altri */
+  /**
+   * Aree nascoste del giocatore (mano, obiettivi…), con quello che ne vedono gli altri; in
+   * qualunque area, ogni posto ha la sua
+   */
   hands: TableHand[]
   /** Pulsanti che eseguono un'automazione */
   buttons?: TableButton[]
@@ -758,9 +761,10 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       out.areas.push(area)
       return
     }
+    // una mano sta in qualunque area: ogni posto ha la sua anche se è scritta fuori dalle aree
+    // del giocatore (in quella comune, o prima di ogni `area`)
     if (head === 'hand') {
       const a = current()
-      if (a.kind !== 'player') return bad()
       let others: HandOthers = 'back'
       // più mazzi: `from=@a count=3 from=@b count=1`, ogni count vale per il from prima
       const deals: { from: string; count: number }[] = []

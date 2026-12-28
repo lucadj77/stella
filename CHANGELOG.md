@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.0-beta.7
+
+### English
+
+#### New
+
+- **Hands without a player area.** A hand (`hand "Hand"`, or **+ Hidden area** in **Prepare the table**) now works in any area, even with no player area: every player still gets their own. An area that holds only hands draws no empty box on the table, and the hands of the other players sit below the table, with their names.
+- **Show your hand to the others.** A hand that the others don't already see face up has a **Show … to the others** button above the table, like private areas: everyone sees the cards as you see them, until **Hide …**.
+- **Eye on private areas.** Your private area has an eye in its top right corner: crossed out only you see it, open everyone does. One click switches it.
+
+### Italiano
+
+#### Novità
+
+- **Mani senza area del giocatore.** Una mano (`hand "Mano"`, o **+ Area nascosta** in **Prepara il tavolo**) ora funziona in qualunque area, anche senza un'area del giocatore: ogni giocatore ha comunque la sua. Un'area con solo mani non disegna un riquadro vuoto sul tavolo, e le mani degli altri giocatori stanno sotto il tavolo, con il loro nome.
+- **Mostra la mano agli altri.** Una mano che gli altri non vedono già scoperta ha sopra il tavolo il pulsante **Mostra … agli altri**, come le aree private: tutti vedono le carte come le vedi tu, fino a **Nascondi …**.
+- **Occhio sulle aree private.** La tua area privata ha un occhio nell'angolo in alto a destra: barrato la vedi solo tu, aperto la vedono tutti. Un clic lo cambia.
+
 ## 1.22.0-beta.6
 
 ### English

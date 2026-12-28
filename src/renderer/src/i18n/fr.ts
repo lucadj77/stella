@@ -6971,8 +6971,7 @@ export const fr: Record<MessageKey, string> = {
   'table.edit.perPlayer.column': 'Colonne avec le numéro',
   'table.edit.perPlayer.nothing': '(rien)',
   'table.edit.handFrom': 'Cartes de départ : depuis la pioche',
-  'table.edit.handsNoPlayer':
-    "Ajoutez une zone de joueur pour donner aux joueurs une main ou d'autres zones cachées.",
+  'table.edit.handsEach': 'Chaque joueur a les siennes, même sans zone de joueur.',
   'table.edit.addHand': '+ Zone cachée',
   'table.edit.newHand': 'Main',
   'table.edit.othersSee': 'Les autres voient',
@@ -6983,6 +6982,10 @@ export const fr: Record<MessageKey, string> = {
   'table.edit.handNoDeck': 'Rien (retirer)',
   'table.noteHint': 'Marqueur de texte : double-cliquez pour écrire',
   'table.covered': 'Cachée',
+  'table.revealHandHint':
+    'Montre aux autres joueurs les cartes de cette zone cachée, ou les cache à nouveau',
+  'table.eyeClosedTip': 'Vous seul voyez {area} : cliquez pour la montrer à tous',
+  'table.eyeOpenTip': 'Tout le monde voit {area} : cliquez pour la cacher à nouveau',
   'table.revealHint': 'Permet aux autres joueurs de voir votre zone privée, ou la cache à nouveau',
   'table.revealButton': 'Montrer {area} aux autres',
   'table.unrevealButton': 'Cacher {area}',

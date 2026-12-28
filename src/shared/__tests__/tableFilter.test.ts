@@ -85,6 +85,12 @@ describe('il tavolo come lo vede un posto', () => {
     expect(ids(viewState(shown, 'observer', info))).toContain('privata1')
   })
 
+  it('una mano mostrata agli altri si vede', () => {
+    const shown = { ...state, revealed: ['hand:1:Mano'] }
+    expect(card(viewState(shown, 0, info), 'mano1')).toEqual([{ set: 'Carte', row: 3 }])
+    expect(card(viewState(shown, 'observer', info), 'mano1')).toEqual([{ set: 'Carte', row: 3 }])
+  })
+
   it('l’osservatore completo vede come l’amministratore', () => {
     expect(viewState(state, 'watcher', info)).toBe(state)
     expect(viewKey('watcher')).toBe('admin')

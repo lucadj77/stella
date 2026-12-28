@@ -45,6 +45,7 @@ import {
   type ItemExtra,
   type TableArea,
   type TableButton,
+  type TableHand,
   type TableToken,
   type TableQuestion,
   type TableSchema,
@@ -665,25 +666,28 @@ export function layoutTable(
     }
     // la misura minima dell'area (size=LxA), dal suo angolo
     if (a.size) boxes.push({ x: 0, y: 0, w: a.size.w, h: a.size.h })
-    const u = union(boxes) ?? { x: 0, y: 0, w: 60, h: 40 }
-    return { x: u.x - AREA_PAD, y: u.y - AREA_PAD, w: u.w + AREA_PAD * 2, h: u.h + AREA_PAD * 2 }
+    const u = union(boxes)
+    // un'area con solo mani (e senza misura, griglia o grow) non ha niente da mostrare sul tavolo
+    if (!u && a.hands.length && !a.grow && !a.snapGrid) return null
+    const b = u ?? { x: 0, y: 0, w: 60, h: 40 }
+    return { x: b.x - AREA_PAD, y: b.y - AREA_PAD, w: b.w + AREA_PAD * 2, h: b.h + AREA_PAD * 2 }
   })
   // dove va ogni copia di un'area: le comuni una sotto l'altra, poi una fila per i giocatori;
   // tutto centrato sulla fila più larga, così l'area comune resta in mezzo
   const placed: { area: TableArea; seat: number | null; dx: number; dy: number; box: Box }[] = []
   const rowW = (a: TableArea, b: Box): number =>
     a.kind !== 'common' ? players * b.w + (players - 1) * AREA_GAP : b.w
-  const W = Math.max(0, ...schema.areas.map((a, i) => rowW(a, bounds[i])))
+  const W = Math.max(0, ...schema.areas.map((a, i) => (bounds[i] ? rowW(a, bounds[i]) : 0)))
   let y = 0
   schema.areas.forEach((a, i) => {
-    if (a.kind !== 'common') return
     const b = bounds[i]
+    if (a.kind !== 'common' || !b) return
     placed.push({ area: a, seat: null, dx: (W - b.w) / 2 - b.x, dy: y - b.y, box: b })
     y += b.h + AREA_GAP
   })
   schema.areas.forEach((a, i) => {
-    if (a.kind === 'common') return
     const b = bounds[i]
+    if (a.kind === 'common' || !b) return
     const x0 = (W - rowW(a, b)) / 2
     for (let seat = 0; seat < players; seat++)
       placed.push({ area: a, seat, dx: x0 + seat * (b.w + AREA_GAP) - b.x, dy: y - b.y, box: b })
@@ -696,6 +700,49 @@ export function layoutTable(
     dx: p.dx,
     dy: p.dy
   }))
+  /**
+   * Le mani di un'area: in un'area del giocatore quelle del suo posto, in un'area comune (o in
+   * una che non si disegna) una per ogni posto
+   */
+  const handSeats = (seat: number | null): number[] =>
+    seat !== null ? [seat] : Array.from({ length: players }, (_, k) => k)
+  const handsOf = (area: TableArea, raw: TableArea, s: number): TableHand[] =>
+    area === raw && raw.kind !== 'common'
+      ? seatArea(raw, s, seatColor?.(s) ?? '').hands
+      : area.hands
+  const addHands = (area: TableArea, raw: TableArea, seat: number | null): void => {
+    for (const s of handSeats(seat))
+      for (const { name, others } of handsOf(area, raw, s))
+        if (!out.hands.some((h) => h.seat === s && h.name === name))
+          out.hands.push({ seat: s, name, zone: handZone(s, name), others })
+  }
+  const dealHands = (
+    area: TableArea,
+    raw: TableArea,
+    seat: number | null,
+    inits: PieceInit[]
+  ): void => {
+    for (const s of handSeats(seat))
+      for (const h of handsOf(area, raw, s)) {
+        const zone = handZone(s, h.name)
+        for (const d of h.deals ?? []) {
+          if (!d.count) continue
+          // prima il mazzo del posto, se c'è nell'area, se no quello comune
+          const deck =
+            seat !== null && inits.some((p) => p.name === d.from) ? `${d.from}#${seat}` : d.from
+          out.deals.push({
+            deck,
+            spots: Array.from({ length: d.count }, () => ({
+              x: 0,
+              y: 0,
+              rotate: 0,
+              faceUp: true,
+              zone
+            }))
+          })
+        }
+      }
+  }
   for (const { area: raw, seat, dx, dy, box } of placed) {
     // in un'area del giocatore {seat} è il suo numero (da 1) e {color} il suo colore
     const area = seat === null ? raw : seatArea(raw, seat, seatColor?.(seat) ?? '')
@@ -718,10 +765,7 @@ export function layoutTable(
       row: schema.areas.indexOf(raw)
     })
     out.layers.push({ setup: area.setup, dx, dy })
-    if (seat !== null)
-      for (const { name, others } of area.hands)
-        if (!out.hands.some((h) => h.seat === seat && h.name === name))
-          out.hands.push({ seat, name, zone: handZone(seat, name), others })
+    addHands(area, raw, seat)
     // carte e mazzi dello schema
     const inits = tableInits(area.setup, sets, templates)
     const items = area.setup.items
@@ -880,25 +924,7 @@ export function layoutTable(
       out.deals.push({ deck, spots })
     }
     // le carte in mano all'inizio, dopo le caselle
-    if (seat !== null)
-      for (const h of area.hands) {
-        const zone = handZone(seat, h.name)
-        for (const d of h.deals ?? []) {
-          if (!d.count) continue
-          const own = nameOf(d.from)
-          const deck = inits.some((p) => p.name === d.from) ? own : d.from
-          out.deals.push({
-            deck,
-            spots: Array.from({ length: d.count }, () => ({
-              x: 0,
-              y: 0,
-              rotate: 0,
-              faceUp: true,
-              zone
-            }))
-          })
-        }
-      }
+    dealHands(area, raw, seat, inits)
     for (const b of area.buttons ?? [])
       (out.buttons ??= []).push({
         ...b,
@@ -984,6 +1010,12 @@ export function layoutTable(
         })
     }
   }
+  // le aree con solo mani: nessun riquadro, ma ogni posto ha le sue
+  schema.areas.forEach((raw, i) => {
+    if (bounds[i]) return
+    addHands(raw, raw, null)
+    dealHands(raw, raw, null, [])
+  })
   out.area = union(out.frames) ?? out.area
   return out
 }

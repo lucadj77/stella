@@ -165,6 +165,15 @@ grid magazzino 12.5,20 2x3 cell=18x18 gap=2 snap on=@plancia`
       'hand "Mano" others=none from=@produzioni count=3 from=@premi count=1'
     )
   })
+  it('reads a hand outside the player areas', () => {
+    const h = parse(
+      'hand "Mano" from=@carte count=5\narea common "Centro"\nhand "Obiettivi" others=front'
+    )
+    expect(h.bad).toEqual([])
+    expect(h.areas.map((a) => a.hands.map((x) => x.name))).toEqual([['Mano'], ['Obiettivi']])
+    expect(schemaSource(h)).toContain('hand "Mano" from=@carte count=5')
+    expect(schemaSource(h)).toContain('hand "Obiettivi" others=front')
+  })
   it('reads supplies', () => {
     const c = s.areas[0]
     expect(c.supplies).toEqual([
@@ -228,7 +237,7 @@ grid magazzino 12.5,20 2x3 cell=18x18 gap=2 snap on=@plancia`
   })
   it('marks the lines it cannot read', () => {
     const b = parse(
-      'players 0\ngrid g 0,0 2x2\ncell nogrid all\nhand "x"\nfill g all\ndeck x/1 0,0 leftover=table'
+      'players 0\ngrid g 0,0 2x2\ncell nogrid all\nhand "x" others=all\nfill g all\ndeck x/1 0,0 leftover=table'
     )
     expect(b.bad).toHaveLength(6)
   })

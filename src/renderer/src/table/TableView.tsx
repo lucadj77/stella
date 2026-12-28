@@ -3222,21 +3222,44 @@ export default function TableView({
       y: number
       w: number
       h: number
+      /** Il posto non ha un'area sul tavolo: l'etichetta dice di chi è la mano */
+      alone?: boolean
     }[] = []
     // una riga per mano, una sotto l'altra, alta quanto le sue carte rimpicciolite
     const next = new Map<number, number>()
     // in Prepara il tavolo la barra della mano non c'è: si vedono in miniatura anche le proprie
-    for (const h of layout.hands.filter((x) => x.seat !== viewSeat || !!editing)) {
-      const below = layout.frames.filter((f) => f.seat === h.seat)
-      if (!below.length) continue
-      const f = below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
-      const y = next.get(h.seat) ?? f.y + f.h + 4
+    const shown = layout.hands.filter((x) => x.seat !== viewSeat || !!editing)
+    // i posti senza un'area del giocatore: le loro mani sotto il tavolo, una colonna per posto
+    const alone = [
+      ...new Set(shown.map((h) => h.seat).filter((n) => !layout.frames.some((f) => f.seat === n)))
+    ]
+    const measure = (h: (typeof layout.hands)[number]): { w: number; ch: number } => {
       const sizes = state.pieces
         .filter((p) => p.zone === h.zone)
         .map((p) => pieceSize(topCard(p), sets, templates))
-      const w = sizes.reduce((n, z) => n + z.w * OTHER_HAND_SCALE + 1.5, 0)
-      const ch = Math.max(8, ...sizes.map((z) => z.h * OTHER_HAND_SCALE))
-      out.push({ hand: h, x: f.x, y, w: Math.max(w, 40), h: ch + 6 })
+      return {
+        w: Math.max(
+          40,
+          sizes.reduce((n, z) => n + z.w * OTHER_HAND_SCALE + 1.5, 0)
+        ),
+        ch: Math.max(8, ...sizes.map((z) => z.h * OTHER_HAND_SCALE))
+      }
+    }
+    // ogni colonna larga quanto la mano più larga del suo posto
+    const colX = new Map<number, number>()
+    let cx = layout.area.x
+    for (const n of alone) {
+      colX.set(n, cx)
+      cx += Math.max(...shown.filter((h) => h.seat === n).map((h) => measure(h).w)) + 8
+    }
+    for (const h of shown) {
+      const below = layout.frames.filter((f) => f.seat === h.seat)
+      const f = below.length
+        ? below.reduce((a, b) => (b.y + b.h > a.y + a.h ? b : a))
+        : { x: colX.get(h.seat)!, y: layout.area.y, h: layout.area.h }
+      const y = next.get(h.seat) ?? f.y + f.h + 4
+      const { w, ch } = measure(h)
+      out.push({ hand: h, x: f.x, y, w, h: ch + 6, alone: !below.length })
       next.set(h.seat, y + ch + 8)
     }
     return out
@@ -3421,7 +3444,9 @@ export default function TableView({
     const cellOf = (key: string): TableTarget | undefined =>
       layout?.targets.find((tg) => tg.key === key)
     const frameName = (hidden: string): string =>
-      layout?.frames.find((f) => f.hidden === hidden)?.label ?? ''
+      layout?.frames.find((f) => f.hidden === hidden)?.label ??
+      layout?.hands.find((h) => h.zone === hidden)?.name ??
+      ''
     // un'automazione: una riga col suo nome, poi le sue mosse come quelle di un giocatore
     const flat = actions.flatMap((a) =>
       // un bot: le sue mosse come quelle di un giocatore, senza dire perché (la regola va nel .jsonl)
@@ -4149,6 +4174,10 @@ export default function TableView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summaryLive, summaryAt, actions.length])
 
+  // le mani dei posti senza un'area possono andare oltre il bordo destro del tavolo
+  const handRoomW = layout
+    ? Math.max(0, ...otherHandBoxes.map((b) => b.x + b.w - (layout.area.x + layout.area.w)))
+    : 0
   const handRoom = layout
     ? Math.max(0, ...otherHandBoxes.map((b) => b.y + b.h + 4 - (layout.area.y + layout.area.h)))
     : 0
@@ -4157,7 +4186,8 @@ export default function TableView({
     // un giocatore guarda le aree comuni e la sua
     const mine = layout.frames.filter((f) => f.seat === null || f.seat === player)
     const own = layout.frames.filter((f) => f.seat === player)
-    if (player === null || !own.length) return { ...layout.area, h: layout.area.h + handRoom }
+    if (player === null || !own.length)
+      return { ...layout.area, w: layout.area.w + handRoomW, h: layout.area.h + handRoom }
     // centrata sulla propria area: quella comune le sta sopra
     const b = unionBox(mine)
     const o = unionBox(own)
@@ -4182,7 +4212,7 @@ export default function TableView({
     const a =
       // in Prepara il tavolo «Adatta» mostra sempre tutto il tavolo, con tutte le aree
       ((whole && split === 'single') || editing) && layout
-        ? { ...layout.area, h: layout.area.h + handRoom }
+        ? { ...layout.area, w: layout.area.w + handRoomW, h: layout.area.h + handRoom }
         : paneArea(Math.min(i, panes.length - 1))
     const r = rooms[Math.min(i, panes.length - 1)]
     return a
@@ -4843,7 +4873,8 @@ export default function TableView({
       const f = { x: box.x }
       const cards = state.pieces.filter((p) => p.zone === h.zone)
       const y = box.y
-      const show = role === 'admin' ? 'owner' : h.others
+      // una mano mostrata agli altri si vede come la vede chi la tiene
+      const show = role === 'admin' || state.revealed?.includes(h.zone) ? 'owner' : h.others
       let x = f.x
       return (
         <g key={h.zone} className="table-other-hand">
@@ -4864,6 +4895,7 @@ export default function TableView({
             className="table-piece-name"
             style={{ pointerEvents: 'none', fontSize: labelFont(4) }}
           >
+            {box.alone ? `${seatName(h.seat)} · ` : ''}
             {h.name} · {cards.length}
           </text>
           {show !== 'none' &&
@@ -7587,6 +7619,24 @@ export default function TableView({
                     </button>
                   )
                 })}
+            {/* le mani di chi guarda che gli altri non vedono già scoperte */}
+            {!observer &&
+              !editing &&
+              (layout?.hands ?? [])
+                .filter((h) => h.seat === viewSeat && h.others !== 'front')
+                .map((h) => {
+                  const shown = !!state?.revealed?.includes(h.zone)
+                  return (
+                    <button
+                      key={h.zone}
+                      aria-pressed={shown}
+                      title={t('table.revealHandHint')}
+                      onClick={() => act({ type: 'reveal', id: h.zone, shown: !shown })}
+                    >
+                      {t(shown ? 'table.unrevealButton' : 'table.revealButton', { area: h.name })}
+                    </button>
+                  )
+                })}
             {!editing && !observer && (
               <span className="tool-group">
                 <button
@@ -9070,6 +9120,50 @@ export default function TableView({
                               </text>
                             </g>
                           ))}
+                          {/* l'occhio sulla propria area privata: chiuso la vedo solo io, aperto tutti */}
+                          {!observer &&
+                            !editing &&
+                            (layout?.frames ?? [])
+                              .filter((f) => f.hidden && f.seat === viewSeat)
+                              .map((f) => {
+                                const open = !!state?.revealed?.includes(f.hidden!)
+                                const s = 8
+                                const x = f.x + f.w - s - 1
+                                const y = f.y - s - 1.5
+                                return (
+                                  <g
+                                    key={`eye-${f.hidden}`}
+                                    className={`table-private-eye${open ? ' open' : ''}`}
+                                    role="button"
+                                    aria-pressed={open}
+                                    aria-label={t(
+                                      open ? 'table.unrevealButton' : 'table.revealButton',
+                                      { area: f.label }
+                                    )}
+                                    onPointerDown={(e) => e.stopPropagation()}
+                                    onClick={() =>
+                                      act({ type: 'reveal', id: f.hidden!, shown: !open })
+                                    }
+                                  >
+                                    <title>
+                                      {t(open ? 'table.eyeOpenTip' : 'table.eyeClosedTip', {
+                                        area: f.label
+                                      })}
+                                    </title>
+                                    <rect x={x} y={y} width={s} height={s} rx={s / 2} />
+                                    <g
+                                      transform={`translate(${x + s * 0.12} ${y + s * 0.12}) scale(${(s * 0.76) / 16})`}
+                                    >
+                                      <path d="M1.5 8c1.6-3 3.8-4.5 6.5-4.5s4.9 1.5 6.5 4.5c-1.6 3-3.8 4.5-6.5 4.5S3.1 11 1.5 8z" />
+                                      {open ? (
+                                        <circle cx="8" cy="8" r="2" />
+                                      ) : (
+                                        <path d="M2.5 13.5l11-11" />
+                                      )}
+                                    </g>
+                                  </g>
+                                )
+                              })}
                           {writing && (
                             <TableWriter
                               key={writing.id}
