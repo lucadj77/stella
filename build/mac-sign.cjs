@@ -31,6 +31,7 @@ exports.default = async function sign(opts) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stella-sign-'))
   const keychain = path.join(dir, 'stella.keychain-db')
   const pass = crypto.randomBytes(24).toString('hex')
+  let searchList = null
   try {
     fs.writeFileSync(path.join(dir, 'cert.pem'), pem, { mode: 0o600 })
     // LibreSSL del sistema: il .p12 che produce è quello che `security import` legge sempre
@@ -47,6 +48,12 @@ exports.default = async function sign(opts) {
     run('/usr/bin/security', ['create-keychain', '-p', pass, keychain])
     run('/usr/bin/security', ['unlock-keychain', '-p', pass, keychain])
     run('/usr/bin/security', ['set-keychain-settings', keychain])
+    // sui runner di GitHub codesign trova l'identità solo nei portachiavi della lista di ricerca
+    searchList = run('/usr/bin/security', ['list-keychains', '-d', 'user'])
+      .split('\n')
+      .map((l) => l.trim().replace(/^"|"$/g, ''))
+      .filter((k) => k && !k.includes('stella-sign-'))
+    run('/usr/bin/security', ['list-keychains', '-d', 'user', '-s', keychain, ...searchList])
     run('/usr/bin/security', [
       'import',
       path.join(dir, 'cert.p12'),
@@ -76,6 +83,7 @@ exports.default = async function sign(opts) {
     run('/usr/bin/codesign', ['--verify', '--deep', '--strict', opts.app])
     console.log(`  • Mac: ${run('/usr/bin/codesign', ['-d', '-r-', opts.app]).trim()}`)
   } finally {
+    if (searchList) run('/usr/bin/security', ['list-keychains', '-d', 'user', '-s', ...searchList])
     try {
       run('/usr/bin/security', ['delete-keychain', keychain])
     } catch {
