@@ -1368,6 +1368,10 @@ function bindable(
   }
 }
 
+/** Ogni riflessione della selezione è una modifica a sé per l'annulla */
+let flips = 0
+const nextFlip = (): number => ++flips
+
 /** Le due frecce opposte della riflessione, orizzontale o verticale */
 function FlipIcon({ axis }: { axis: 'h' | 'v' }): React.JSX.Element {
   return (
@@ -1579,7 +1583,7 @@ function DrawnProperties({
     if (!sel || !group) return
     group.change(
       flipSelection(group.template, group.side, group.ids, axis),
-      `flip${axis}${Date.now()}`
+      `flip${axis}${nextFlip()}`
     )
   }
   return (
