@@ -77,6 +77,8 @@ interface Props {
   markdown?: boolean
   /** Campi proposti scrivendo { (nei documenti di solito nessuno: le variabili ci sono sempre) */
   fields?: string[]
+  /** Si scrivono rimandi alle pagine, {page:Titolo} (il testo di un documento avanzato) */
+  pageRefs?: boolean
   /** Il campo diventa un titolo, un elenco o una nota: chi lo usa cambia il blocco */
   onKind?(kind: TextKind, empty: boolean): void
 }
@@ -101,6 +103,7 @@ export default function PageTextEditor({
   ref,
   markdown = false,
   fields = NO_FIELDS,
+  pageRefs = false,
   onKind
 }: Props): React.JSX.Element {
   const root = useRef<HTMLElement>(null)
@@ -287,6 +290,7 @@ export default function PageTextEditor({
     enabled: markdown,
     root,
     fields,
+    pages: pageRefs,
     atomHtml,
     onChange: () => {
       dirty.current = true
@@ -377,6 +381,8 @@ export default function PageTextEditor({
         onDrop={(e) => e.preventDefault()}
         onBlur={() => {
           if (holding.current) return
+          // il codice chiuso proprio alla fine, prima di uscire dal campo, vale come con Invio
+          if (markdown) markdownInput(true)
           finish({ kind: 'done', body: current(), select: false })
         }}
         onClick={(e) => e.stopPropagation()}

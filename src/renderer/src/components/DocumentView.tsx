@@ -1025,6 +1025,7 @@ export default function DocumentView({
                 placeholder={t('page.placeholder')}
                 onEnd={onEditEnd}
                 markdown={markdownTyping}
+                pageRefs={!!pageRefs}
                 onKind={(kind, empty) => {
                   const from = editing.from
                   pageTextKind(kind)
