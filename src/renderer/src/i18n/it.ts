@@ -755,7 +755,7 @@ export const it: Record<MessageKey, string> = {
   'imageSearch.english': "Cerca in inglese: questi archivi non capiscono l'italiano.",
   'imageSearch.about.openverse': 'Immagini con licenza libera da Flickr, Wikimedia e altri siti.',
   'imageSearch.about.polyhaven':
-    'Texture CC0 che si ripetono senza giunture (legno, pietra, metallo, tessuti): le anteprime sono in 3D, il file è piatto.',
+    "Texture CC0 che si ripetono senza giunture (legno, pietra, metallo, tessuti). Nell'elenco si vedono su una sfera: un clic mostra il file vero, piatto.",
   'imageSearch.about.met':
     'Opere di pubblico dominio del Metropolitan Museum of Art; la ricerca guarda anche i nomi degli artisti.',
   'imageSearch.kind': 'Tipo',
@@ -769,6 +769,7 @@ export const it: Record<MessageKey, string> = {
   'imageSearch.none': "Nessun risultato. Prova un'altra parola in inglese.",
   'imageSearch.count': '{n} risultati',
   'imageSearch.countMet': '{n} opere trovate: qui solo quelle di pubblico dominio',
+  'imageSearch.tiled': 'La texture ripetuta 2×2: così si vede che non ha giunture',
   'imageSearch.more': 'Altri risultati',
   'imageSearch.print': '{w} × {h} px: si stampa fino a {cw} × {ch} cm a 300 dpi',
   'imageSearch.size': 'Risoluzione',

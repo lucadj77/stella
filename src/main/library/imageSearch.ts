@@ -267,7 +267,7 @@ export async function searchImages(
  * Anteprima come data URL: l'interfaccia non può caricare immagini da altri siti. Se Openverse
  * non sa fare l'anteprima (gli SVG di Wikimedia), si usa il file stesso quando è un SVG.
  */
-export async function imageThumb(hit: ImageHit): Promise<string | null> {
+export async function imageThumb(hit: ImageHit, flat = false): Promise<string | null> {
   const load = async (url: string): Promise<string | null> => {
     try {
       const res = await request(url)
@@ -282,6 +282,12 @@ export async function imageThumb(hit: ImageHit): Promise<string | null> {
     } catch {
       return null
     }
+  }
+  // le anteprime di Poly Haven sono sfere: per il dettaglio il file piatto più piccolo (1k)
+  if (flat && hit.source === 'polyhaven') {
+    const url = await fileUrl(hit, '1k').catch(() => null)
+    const image = url ? await load(url) : null
+    if (image) return image
   }
   return (
     (await load(hit.thumb)) ??

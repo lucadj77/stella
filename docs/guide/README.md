@@ -894,7 +894,7 @@ Each Iconify collection has its own license, shown by a dot: green for free lice
 **Search images…**, in the image chooser and in the **Images** tab of **Manage the project**, searches three archives of free images on the internet:
 
 - **Openverse**: photos and illustrations with free licenses from Flickr, Wikimedia and other sites. Without a key Openverse allows only about ten searches a day: **Get a free key…** explains how to get one. Type your email and press **Register**; Openverse sends an email with a link to open; then come back to Stella and press **Check**. The key stays on the computer, not in the project.
-- **Textures (Poly Haven)**: about 900 CC0 textures (wood, stone, metal, fabric) that tile without seams. The previews show the texture on a sphere, but the file is flat. Choose the resolution: 1k, 2k (about 17 cm at 300 dpi) or 4k.
+- **Textures (Poly Haven)**: about 900 CC0 textures (wood, stone, metal, fabric) that tile without seams. In the list the previews show the texture on a sphere; on the right you see the real flat file, repeated 2×2 to check that it has no seams. Choose the resolution: 1k, 2k (about 17 cm at 300 dpi) or 4k.
 - **Old art (The Met)**: public domain works from the Metropolitan Museum of Art. The search also looks at artist names.
 
 The three archives only understand English: search for *castle*, *dragon*, *wood*.

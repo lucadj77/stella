@@ -772,7 +772,7 @@ export const fr: Record<MessageKey, string> = {
   'imageSearch.about.openverse':
     "Images sous licence libre de Flickr, Wikimedia et d'autres sites.",
   'imageSearch.about.polyhaven':
-    'Textures CC0 qui se répètent sans raccord (bois, pierre, métal, tissus) : les aperçus sont en 3D, le fichier est plat.',
+    'Textures CC0 sans raccords (bois, pierre, métal, tissus). La liste les montre sur une sphère : un clic affiche le vrai fichier, plat.',
   'imageSearch.about.met':
     'Œuvres du domaine public du Metropolitan Museum of Art ; la recherche porte aussi sur les noms des artistes.',
   'imageSearch.kind': 'Type',
@@ -786,6 +786,7 @@ export const fr: Record<MessageKey, string> = {
   'imageSearch.none': 'Aucun résultat. Essayez un autre mot en anglais.',
   'imageSearch.count': '{n} résultats',
   'imageSearch.countMet': '{n} œuvres trouvées : seules celles du domaine public sont affichées',
+  'imageSearch.tiled': "La texture répétée 2×2, pour montrer qu'elle n'a pas de raccords",
   'imageSearch.more': 'Plus de résultats',
   'imageSearch.print': "{w} × {h} px : s'imprime jusqu'à {cw} × {ch} cm à 300 dpi",
   'imageSearch.size': 'Résolution',

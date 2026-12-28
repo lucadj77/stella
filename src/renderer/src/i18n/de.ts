@@ -768,7 +768,7 @@ export const de: Record<MessageKey, string> = {
   'imageSearch.about.openverse':
     'Frei lizenzierte Bilder von Flickr, Wikimedia und anderen Seiten.',
   'imageSearch.about.polyhaven':
-    'Nahtlos kachelbare CC0-Texturen (Holz, Stein, Metall, Stoff): Die Vorschauen sind 3D, die Datei ist flach.',
+    'Nahtlose CC0-Texturen (Holz, Stein, Metall, Stoffe). Die Liste zeigt sie auf einer Kugel: ein Klick zeigt die echte, flache Datei.',
   'imageSearch.about.met':
     'Gemeinfreie Werke des Metropolitan Museum of Art; die Suche berücksichtigt auch Künstlernamen.',
   'imageSearch.kind': 'Art',
@@ -782,6 +782,7 @@ export const de: Record<MessageKey, string> = {
   'imageSearch.none': 'Nichts gefunden. Versuch ein anderes englisches Wort.',
   'imageSearch.count': '{n} Ergebnisse',
   'imageSearch.countMet': '{n} Werke gefunden: nur gemeinfreie werden angezeigt',
+  'imageSearch.tiled': 'Die Textur 2×2 wiederholt, um zu zeigen, dass sie keine Nähte hat',
   'imageSearch.more': 'Weitere Ergebnisse',
   'imageSearch.print': '{w} × {h} px: druckbar bis {cw} × {ch} cm bei 300 dpi',
   'imageSearch.size': 'Auflösung',

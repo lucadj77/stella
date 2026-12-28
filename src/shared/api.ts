@@ -646,7 +646,8 @@ export interface Api {
   /** Categorie delle texture di Poly Haven, con il loro numero */
   polyHavenCategories(): Promise<[string, number][]>
   /** Anteprima di un'immagine trovata, come data URL (null se non si riesce) */
-  imageThumb(hit: ImageHit): Promise<string | null>
+  /** Anteprima come data URL; flat: per Poly Haven il file piatto a 1k invece della sfera */
+  imageThumb(hit: ImageHit, flat?: boolean): Promise<string | null>
   /** Scarica un'immagine trovata in assets/<cartella>/ e ne registra autore e licenza */
   importSearchedImage(
     hit: ImageHit,

@@ -894,7 +894,7 @@ Ogni collezione di Iconify ha la sua licenza, indicata da un pallino: verde per 
 **Cerca immagini…**, nella scelta delle immagini e nella scheda **Immagini** di **Gestisci il progetto**, cerca immagini libere su internet in tre archivi:
 
 - **Openverse**: foto e illustrazioni con licenza libera da Flickr, Wikimedia e altri siti. Senza chiave Openverse concede solo una decina di ricerche al giorno: **Crea una chiave gratuita…** spiega come averne una. Si scrive la propria email e si preme **Registra**; Openverse manda un'email con un collegamento da aprire; poi si torna in Stella e si preme **Controlla**. La chiave resta sul computer, non nel progetto.
-- **Texture (Poly Haven)**: circa 900 texture CC0 (legno, pietra, metallo, tessuti) che si ripetono senza giunture. Le anteprime mostrano la texture su una sfera, ma il file è piatto. Si sceglie la risoluzione: 1k, 2k (circa 17 cm a 300 dpi) o 4k.
+- **Texture (Poly Haven)**: circa 900 texture CC0 (legno, pietra, metallo, tessuti) che si ripetono senza giunture. Nell'elenco le anteprime mostrano la texture su una sfera; a destra si vede il file vero, piatto, ripetuto 2×2 per controllare che non abbia giunture. Si sceglie la risoluzione: 1k, 2k (circa 17 cm a 300 dpi) o 4k.
 - **Arte antica (Met)**: opere di pubblico dominio del Metropolitan Museum of Art. La ricerca guarda anche i nomi degli artisti.
 
 I tre archivi capiscono solo l'inglese: si cerca *castle*, *dragon*, *wood*, non *castello*. Lo stesso vale per la scheda Iconify delle icone, mentre game-icons.net e Kenney si cercano anche in italiano.

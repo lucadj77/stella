@@ -1032,7 +1032,9 @@ function registerIpc(): void {
       searchImages(source, query, opts)
   )
   ipcMain.handle('images:polyhaven-categories', () => polyHavenCategoryList())
-  ipcMain.handle('images:thumb', (_, hit: ImageHit) => imageThumb(hit))
+  ipcMain.handle('images:thumb', (_, hit: ImageHit, flat?: boolean) =>
+    imageThumb(hit, flat === true)
+  )
   ipcMain.handle(
     'images:import',
     async (_, hit: ImageHit, name: string, to?: string, size?: PolyHavenSize) => {

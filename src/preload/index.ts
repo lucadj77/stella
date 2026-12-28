@@ -165,7 +165,7 @@ const api: Api = {
   redownloadImage: (path) => ipcRenderer.invoke('library:redownload-image', path),
   searchImages: (source, query, opts) => ipcRenderer.invoke('images:search', source, query, opts),
   polyHavenCategories: () => ipcRenderer.invoke('images:polyhaven-categories'),
-  imageThumb: (hit) => ipcRenderer.invoke('images:thumb', hit),
+  imageThumb: (hit, flat) => ipcRenderer.invoke('images:thumb', hit, flat),
   importSearchedImage: (hit, name, to, size) =>
     ipcRenderer.invoke('images:import', hit, name, to, size),
   openverseKeyStatus: () => ipcRenderer.invoke('images:openverse-status'),

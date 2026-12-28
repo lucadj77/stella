@@ -3323,6 +3323,15 @@ button.danger:hover:not(:disabled) {
   max-height: 100%;
 }
 
+/* texture piatta ripetuta 2×2: si vede che non ha giunture */
+.image-search-tiled {
+  width: 200px;
+  height: 200px;
+  background-size: 50% 50%;
+  background-repeat: repeat;
+  border-radius: 4px;
+}
+
 .image-search-detail .url-image-field input {
   width: 100%;
 }

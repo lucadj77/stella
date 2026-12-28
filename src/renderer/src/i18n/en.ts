@@ -746,7 +746,7 @@ export const en = {
   'imageSearch.english': 'Search in English: these archives do not understand other languages.',
   'imageSearch.about.openverse': 'Openly licensed images from Flickr, Wikimedia and other sites.',
   'imageSearch.about.polyhaven':
-    'Seamless CC0 textures (wood, stone, metal, fabric): the previews are 3D, the file is flat.',
+    'Seamless CC0 textures (wood, stone, metal, fabric). The list shows them on a sphere: click one to see the real flat file.',
   'imageSearch.about.met':
     'Public domain works of the Metropolitan Museum of Art; the search also matches artist names.',
   'imageSearch.kind': 'Kind',
@@ -760,6 +760,7 @@ export const en = {
   'imageSearch.none': 'Nothing found. Try another word in English.',
   'imageSearch.count': '{n} results',
   'imageSearch.countMet': '{n} works found: only public domain ones are shown',
+  'imageSearch.tiled': 'The texture repeated 2×2, to show that it has no seams',
   'imageSearch.more': 'More results',
   'imageSearch.print': '{w} × {h} px: prints up to {cw} × {ch} cm at 300 dpi',
   'imageSearch.size': 'Resolution',

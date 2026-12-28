@@ -55,14 +55,14 @@ function save(key: string, value: string): void {
  * Anteprima ridotta a 256 px: quelle del Met sono grandi (fino a mezzo MB) e restano in memoria
  * finché l'app è aperta. Gli SVG restano come sono.
  */
-async function shrink(src: string): Promise<string> {
+async function shrink(src: string, max = 256): Promise<string> {
   if (src.startsWith('data:image/svg')) return src
   try {
     // un'immagine e non fetch: la Content-Security-Policy non ammette fetch di data:
     const bitmap = new Image()
     bitmap.src = src
     await bitmap.decode()
-    const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height))
     if (scale === 1) return src
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(bitmap.width * scale)
@@ -74,15 +74,25 @@ async function shrink(src: string): Promise<string> {
   }
 }
 
-function Thumb({ hit, size }: { hit: ImageHit; size?: number }): React.JSX.Element {
-  const key = thumbKey(hit)
+function Thumb({
+  hit,
+  size,
+  flat
+}: {
+  hit: ImageHit
+  size?: number
+  /** texture di Poly Haven: il file piatto, ripetuto 2×2 per far vedere che non ha giunture */
+  flat?: boolean
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const key = thumbKey(hit) + (flat ? ':flat' : '')
   const [, setLoaded] = useState(0)
   useEffect(() => {
     if (thumbs.has(key)) return
     let live = true
     window.api
-      .imageThumb(hit)
-      .then((s) => (s ? shrink(s) : null))
+      .imageThumb(hit, flat)
+      .then((s) => (s ? shrink(s, flat ? 512 : 256) : null))
       .catch(() => null)
       .then((s) => {
         thumbs.set(key, s)
@@ -95,6 +105,14 @@ function Thumb({ hit, size }: { hit: ImageHit; size?: number }): React.JSX.Eleme
   }, [key])
   const src = thumbs.get(key)
   if (!src) return <span className="image-search-thumb-empty" />
+  if (flat)
+    return (
+      <span
+        className="image-search-tiled"
+        title={t('imageSearch.tiled')}
+        style={{ backgroundImage: `url("${src}")` }}
+      />
+    )
   return (
     <img
       src={src}
@@ -459,7 +477,7 @@ export default function ImageSearchDialog({
           {chosen && (
             <aside className="image-search-detail">
               <div className="image-search-big">
-                <Thumb hit={chosen} />
+                <Thumb hit={chosen} flat={chosen.source === 'polyhaven'} />
               </div>
               <strong>{chosen.title}</strong>
               <span className="muted small">

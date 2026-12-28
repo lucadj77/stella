@@ -402,7 +402,7 @@ export const webApi: Api = {
   redownloadImage: (path) => redownloadImage(projectFolder(), path),
   searchImages: (source, query, opts) => searchImages(source, query, opts),
   polyHavenCategories: () => polyHavenCategoryList(),
-  imageThumb: (hit) => imageThumb(hit),
+  imageThumb: (hit, flat) => imageThumb(hit, flat === true),
   importSearchedImage: (hit, name, to, size) =>
     importSearchedImage(projectFolder(), hit, name, to, size),
   openverseKeyStatus: () => openverseKeyStatus(),
