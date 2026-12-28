@@ -97,6 +97,7 @@ export default function InsertCardDialog({
   anatomy,
   initial,
   pick,
+  edit,
   multiple = false,
   bare = false,
   pageWidth = 174,
@@ -113,6 +114,8 @@ export default function InsertCardDialog({
   initial?: Anatomy
   /** Sceglie solo la carta: il riferimento scritto ora, o '' per una nuova */
   pick?: string
+  /** Il componente del documento da modificare, come è scritto: ![didascalia](card:…) */
+  edit?: { alt: string; src: string }
   /**
    * Con pick: si scelgono più carte dello stesso set (Maiuscolo e ⌘/Ctrl + clic, «Tutte»);
    * onInsert riceve i riferimenti separati da virgole
@@ -138,7 +141,7 @@ export default function InsertCardDialog({
   const { t } = useI18n()
   // la carta dell'anatomia da modificare, se si trova ancora
   const start = (() => {
-    const card = initial?.card ?? pick
+    const card = initial?.card ?? edit?.src ?? pick
     if (!card) return null
     const ref = parseCardRef(anatomyCardSource(card))
     if (isMessage(ref)) return null
@@ -258,9 +261,13 @@ export default function InsertCardDialog({
         ) ?? []
       )
   )
-  const [caption, setCaption] = useState<string | null>(initial ? initial.caption : null)
+  const [caption, setCaption] = useState<string | null>(
+    initial ? initial.caption : edit ? edit.alt : null
+  )
   /** Didascalia sopra il disegno invece che sotto */
-  const [captionTop, setCaptionTop] = useState(initial?.captionTop ?? false)
+  const [captionTop, setCaptionTop] = useState(
+    initial?.captionTop ?? start?.ref.captionTop ?? false
+  )
   /** Testo che scorre accanto, con la carta o l'anatomia a sinistra o a destra */
   /** La carta va in linea con il testo, alta quanto `inlineHeight` (vuota: come un'icona) */
   const [inline, setInline] = useState(false)
@@ -322,6 +329,8 @@ export default function InsertCardDialog({
         ...(byField ? { field: key, value } : { row: current + 1 }),
         side: anatomy && both ? 'front' : side,
         ...(Number(width) > 0 ? { width: Number(width) } : {}),
+        // l'allineamento non ha un campo qui: un componente modificato tiene quello di prima
+        ...(edit && start?.ref.align ? { align: start.ref.align } : {}),
         ...(!anatomy && pick === undefined && !inline && captionTop ? { captionTop: true } : {}),
         ...(!anatomy && pick === undefined && !inline && wrap ? { wrap } : {}),
         ...(!anatomy && pick === undefined && inline && parseInlineHeight(inlineHeight)
@@ -804,11 +813,13 @@ export default function InsertCardDialog({
       title={t(
         pick !== undefined
           ? 'documents.pickCard'
-          : anatomy
-            ? initial
-              ? 'documents.editAnatomy'
-              : 'documents.insertAnatomy'
-            : 'documents.insertCard'
+          : edit
+            ? 'documents.editCard'
+            : anatomy
+              ? initial
+                ? 'documents.editAnatomy'
+                : 'documents.insertAnatomy'
+              : 'documents.insertCard'
       )}
       onClose={onClose}
       videos={anatomy ? 'anatomy' : 'insertCard'}
@@ -870,12 +881,14 @@ export default function InsertCardDialog({
             {options}
             {pick !== undefined ? null : (
               <>
-                <InlineField
-                  inline={inline}
-                  height={inlineHeight}
-                  onInline={setInline}
-                  onHeight={setInlineHeight}
-                />
+                {!edit && (
+                  <InlineField
+                    inline={inline}
+                    height={inlineHeight}
+                    onInline={setInline}
+                    onHeight={setInlineHeight}
+                  />
+                )}
                 {!inline && (
                   <>
                     <CaptionField
@@ -906,9 +919,11 @@ export default function InsertCardDialog({
               : t(
                   pick !== undefined
                     ? 'documents.pick'
-                    : initial
-                      ? 'documents.saveAnatomy'
-                      : 'documents.insert'
+                    : edit
+                      ? 'documents.saveCard'
+                      : initial
+                        ? 'documents.saveAnatomy'
+                        : 'documents.insert'
                 )}
           </button>
         </div>

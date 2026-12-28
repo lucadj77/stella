@@ -85,7 +85,6 @@ import {
   setFenceOption,
   setFigureLayout,
   setFigureOptions,
-  withSourceOptions,
   type DocItem
 } from '../../../shared/model/docBlocks'
 import {
@@ -1655,20 +1654,14 @@ export default function DocumentView({
         )}
         {cardEdit && (
           <InsertCardDialog
-            pick={cardEdit.src}
+            edit={{ alt: cardEdit.alt, src: cardEdit.src }}
             sets={sets}
             templates={templates}
             project={meta}
-            onInsert={(ref) => {
+            onInsert={(md) => {
               const edit = cardEdit
               setCardEdit(null)
-              // il componente nuovo tiene allineamento, testo accanto e didascalia di prima
-              const old = new URLSearchParams(edit.src.split('?')[1] ?? '')
-              const keep: Record<string, string | null> = {}
-              for (const k of ['align', 'wrap', 'caption']) if (old.get(k)) keep[k] = old.get(k)
-              // la finestra dà il riferimento senza card:, che qui serve per restare un componente
-              const src = withSourceOptions(`card:${ref.replace(/^card:/i, '')}`, keep)
-              putBlock(`![${edit.alt}](${src})`, edit.from, edit.to)
+              putBlock(md, edit.from, edit.to)
             }}
             onClose={() => setCardEdit(null)}
           />

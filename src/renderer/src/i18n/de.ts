@@ -2834,6 +2834,8 @@ export const de: Record<MessageKey, string> = {
     'Eine Komponente mit Beschriftungen, die ihre Teile erklären; mit dem Cursor in einer Anatomie wird sie bearbeitet',
   'documents.insertAnatomy': 'Anatomie',
   'documents.editAnatomy': 'Anatomie bearbeiten',
+  'documents.editCard': 'Komponente bearbeiten',
+  'documents.saveCard': 'Speichern',
   'documents.anatomyHint':
     'Hake die Teile der Komponente an, die erklärt werden sollen, und schreibe ihre Beschriftungen. Die Beschriftungen stehen auf der Seite, die dem jeweiligen Teil am nächsten ist. Ziehe einen Punkt in der Zeichnung, um zu verschieben, wo seine Linie endet (Doppelklick setzt ihn zurück); ziehe eine Beschriftung nach oben oder unten, um ihre Höhe zu wählen (entferne `label` aus dem Code, um sie wieder automatisch zu machen); doppelklicke auf eine Beschriftung, um ihren Text zu ändern. Du kannst auch den Code unten bearbeiten.',
   'documents.anatomy.pickLayer':
