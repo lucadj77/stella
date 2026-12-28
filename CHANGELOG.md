@@ -15,6 +15,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Fixed
 
 - **Text of an advanced document.** **Style ▾ › Format…** now opens its window, and the list that opens when you type `{` shows up: both were hidden behind the page.
+- **Label width in card anatomies.** With text beside the anatomy, or a narrow width, a label width under 26 mm was ignored and the labels stayed 26 mm wide. Now they keep the width you choose.
 
 ### Italiano
 
@@ -25,6 +26,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Corretto
 
 - **Testo di un documento avanzato.** **Stile ▾ › Formatta…** ora apre la sua finestra, e l'elenco che si apre scrivendo `{` si vede: tutti e due restavano nascosti dietro la pagina.
+- **Larghezza delle etichette nell'anatomia della carta.** Con il testo accanto all'anatomia, o una larghezza stretta, una larghezza delle etichette sotto i 26 mm non contava e le etichette restavano larghe 26 mm. Ora restano larghe quanto scegli.
 
 ## 1.22.0-beta.5
 
