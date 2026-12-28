@@ -1205,7 +1205,9 @@ export function paintColor(
     const v = fields[name].trim()
     return v ? resolveColor(v, pal) : 'transparent'
   }
-  return resolveColor(color, pal)
+  const c = resolveColor(color, pal)
+  // un colore del progetto può essere una sfumatura, con altri colori del progetto dentro
+  return c !== color && isGradient(c) ? mapGradientColors(c, (x) => resolveColor(x, pal)) : c
 }
 
 /** Colori del livello con campi e nomi della tavolozza del progetto sostituiti dal loro valore */
@@ -1243,7 +1245,7 @@ function paintLayer(
       return {
         ...l,
         shadow,
-        tint: l.tint && paint(l.tint),
+        tint: l.tint && (isGradient(l.tint) ? mapGradientColors(l.tint, paint) : paint(l.tint)),
         stroke: stroke(l.stroke),
         ...(l.backdrop
           ? { backdrop: { ...l.backdrop, color: l.backdrop.color && paint(l.backdrop.color) } }

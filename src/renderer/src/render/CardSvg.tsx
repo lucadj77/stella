@@ -1196,6 +1196,7 @@ function ImageBody({ layer: l, id }: { layer: ImageLayer; id: string }): React.J
     !!origins &&
     !!filter &&
     !!l.tint &&
+    !isGradient(l.tint) &&
     !crop &&
     !l.grayscale &&
     l.brightness === 1 &&
@@ -1407,31 +1408,69 @@ function TileImages({
  * si stende sopra l'immagine: piena la ricolora del tutto, semitrasparente (#00000033) la
  * scurisce o la colora solo in parte, e l'immagine resta opaca.
  */
+/** Una sfumatura come immagine SVG (data URL) quadrata, da stendere su un riquadro */
+function gradientImage(color: string): string | null {
+  const g = parseGradient(color)
+  if (!g) return null
+  const stops = smoothStops(g.stops)
+    .map((x) => `<stop offset="${x.at}" stop-color="${x.color}" stop-opacity="${x.opacity}"/>`)
+    .join('')
+  const e = linearEnds(g.angle, { x: 0, y: 0, w: 100, h: 100 })
+  const def =
+    g.kind === 'linear'
+      ? `<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}">${stops}</linearGradient>`
+      : `<radialGradient id="g" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="${Math.hypot(100, 100) / 2}">${stops}</radialGradient>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" preserveAspectRatio="none"><defs>${def}</defs><rect width="100" height="100" fill="url(#g)"/></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
 function ImageFilter({ id, layer: l }: { id: string; layer: ImageLayer }): React.JSX.Element {
   const sat = l.grayscale ? 0 : l.saturation
   const slope = l.brightness * l.contrast
   const intercept = 0.5 - 0.5 * l.contrast
+  // una tinta sfumata: un'immagine della sfumatura stesa sull'immagine, in unità del suo
+  // riquadro (l'immagine può stare in un svg annidato con unità sue)
+  const tintImage = l.tint && isGradient(l.tint) ? gradientImage(l.tint) : null
   return (
-    <filter id={id} colorInterpolationFilters="sRGB">
-      {sat !== 1 && <feColorMatrix type="saturate" values={String(sat)} result="adjusted" />}
-      {(l.brightness !== 1 || l.contrast !== 1) && (
-        <feComponentTransfer result="adjusted">
-          <feFuncR type="linear" slope={slope} intercept={intercept} />
-          <feFuncG type="linear" slope={slope} intercept={intercept} />
-          <feFuncB type="linear" slope={slope} intercept={intercept} />
-        </feComponentTransfer>
-      )}
-      {l.tint && (
-        <>
-          <feFlood floodColor={l.tint} />
-          <feComposite in2="SourceAlpha" operator="in" />
-          <feComposite
-            in2={sat !== 1 || l.brightness !== 1 || l.contrast !== 1 ? 'adjusted' : 'SourceGraphic'}
-            operator="over"
-          />
-        </>
-      )}
-    </filter>
+    <>
+      <filter
+        id={id}
+        colorInterpolationFilters="sRGB"
+        primitiveUnits={tintImage ? 'objectBoundingBox' : undefined}
+      >
+        {sat !== 1 && <feColorMatrix type="saturate" values={String(sat)} result="adjusted" />}
+        {(l.brightness !== 1 || l.contrast !== 1) && (
+          <feComponentTransfer result="adjusted">
+            <feFuncR type="linear" slope={slope} intercept={intercept} />
+            <feFuncG type="linear" slope={slope} intercept={intercept} />
+            <feFuncB type="linear" slope={slope} intercept={intercept} />
+          </feComponentTransfer>
+        )}
+        {l.tint && (
+          <>
+            {tintImage ? (
+              <feImage
+                href={tintImage}
+                x={0}
+                y={0}
+                width={1}
+                height={1}
+                preserveAspectRatio="none"
+              />
+            ) : (
+              <feFlood floodColor={l.tint} />
+            )}
+            <feComposite in2="SourceAlpha" operator="in" />
+            <feComposite
+              in2={
+                sat !== 1 || l.brightness !== 1 || l.contrast !== 1 ? 'adjusted' : 'SourceGraphic'
+              }
+              operator="over"
+            />
+          </>
+        )}
+      </filter>
+    </>
   )
 }
 

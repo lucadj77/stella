@@ -15,7 +15,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Text alignment with nine buttons.** One grid sets horizontal and vertical alignment together; **Justify** is a tick next to it. The **⋯** button next to the size opens the minimum and maximum size.
 - **Several layers like a group.** With several layers selected, X, Y, width and height are those of the whole selection: changing them moves or resizes all the layers in proportion. Rotation turns them around the centre of the selection, and **Flip** mirrors them around it.
 - **Gradient strokes.** The stroke of shapes, lines and grids (cells and border) can be a linear or radial gradient, like the fill.
-- **Gradient text.** The color of a text and the outline of texts and images can be a gradient.
+- **Gradient text and tint.** The color of a text, the outline of texts and images and the tint of images can be a gradient. The colors of a gradient can be reordered by dragging them, and a gradient can be saved as a project color.
 - **Color fields.** A click on the swatch of a fill, text or stroke color opens a small window with Color and Gradient; line style (three icons) and Round appear under the stroke only when it is on.
 - **Stronger shadows.** New shadows start darker and wider, and the shadow has a Strength from 1 to 5 that darkens it without widening it (`color/blur/x/y/strength` in a column).
 - **Panel details.** Flip is two icon buttons, text wrap around has three icons, ⋯ next to the font opens the Character panel, and the Shape tab starts with the shape.
@@ -36,7 +36,7 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Allineamento del testo con nove tasti.** Una griglia sceglie insieme l'allineamento orizzontale e quello verticale; **Giustificato** è una spunta accanto. Il tasto **⋯** accanto alla dimensione apre la dimensione minima e massima.
 - **Più livelli come un gruppo.** Con più livelli selezionati X, Y, larghezza e altezza sono quelle della selezione intera: cambiandole tutti i livelli si spostano o si ridimensionano in proporzione. La rotazione li gira intorno al centro della selezione, e **Rifletti** li specchia intorno allo stesso centro.
 - **Contorni sfumati.** Il contorno di forme, linee e griglie (caselle e bordo) può essere una sfumatura lineare o radiale, come il riempimento.
-- **Testo sfumato.** Il colore di un testo e il contorno di testi e immagini possono essere sfumati.
+- **Testo e colorazione sfumati.** Il colore di un testo, il contorno di testi e immagini e la colorazione delle immagini possono essere sfumati. I colori di una sfumatura si riordinano trascinandoli, e una sfumatura si può salvare come colore del progetto.
 - **Campi colore.** Un clic sul campione del riempimento, del colore del testo o del contorno apre una finestrella con Colore e Sfumatura; tipo di linea (tre icone) e Tondo compaiono sotto il contorno solo quando c'è.
 - **Ombre più forti.** Le ombre nuove partono più scure e più ampie, e l'ombra ha un'Intensità da 1 a 5 che la scurisce senza allargarla (`colore/sfocatura/x/y/intensità` in una colonna).
 - **Dettagli del pannello.** Rifletti ha due tasti a icona, Il testo gira intorno tre icone, ⋯ accanto al font apre il pannello Carattere e la scheda Forma comincia dalla forma.

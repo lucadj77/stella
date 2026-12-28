@@ -1242,6 +1242,7 @@ export const de: Record<MessageKey, string> = {
   'fill.position': 'Position in %',
   'fill.removeStop': 'Diese Farbe entfernen',
   'fill.addStop': '+ Farbe',
+  'fill.dragStop': 'Ziehen, um die Reihenfolge der Farben zu ändern',
   'prop.fade': 'Ausblenden',
   'fade.dir.down': 'Blendet nach unten aus',
   'fade.dir.up': 'Blendet nach oben aus',

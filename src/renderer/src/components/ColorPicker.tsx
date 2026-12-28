@@ -93,7 +93,8 @@ export function ColorPopover({
   onClose,
   header,
   body,
-  wide
+  wide,
+  saveValue
 }: {
   anchor: HTMLElement
   value: string
@@ -105,6 +106,9 @@ export function ColorPopover({
   /** Al posto del selettore (per esempio la sfumatura) */
   body?: React.ReactNode
   wide?: boolean
+  /** Il valore che «Salva come colore del progetto» salva, se non è il colore scelto qui (una
+   * sfumatura) */
+  saveValue?: string
 }): React.JSX.Element {
   const { t } = useI18n()
   const depth = useContext(DepthContext)
@@ -170,7 +174,7 @@ export function ColorPopover({
   /** Il colore scelto entra nel progetto con un nome e da qui in poi si usa per nome */
   const saveColor = (): void => {
     if (!save || !name || nameError) return
-    save(name, { type: 'color', color: hex })
+    save(name, { type: 'color', color: saveValue ?? hex })
     setNaming(false)
     setColor({ ...color, value: name })
     onChange(name)
@@ -253,13 +257,47 @@ export function ColorPopover({
   const current = value.trim().toUpperCase()
   const opaque = toHex({ ...rgb, a: 1 })
 
-  const ok = (
-    <div className="color-row color-actions">
-      <button type="button" className="primary color-ok" onClick={finish}>
-        {t('color.ok')}
-      </button>
-    </div>
-  )
+  /** «Salva come colore del progetto» e OK, in fondo al selettore o alla sfumatura */
+  function actions(): React.JSX.Element {
+    return (
+      <>
+        {naming && save && (
+          <div className="color-row color-save">
+            <input
+              autoFocus
+              className={nameError ? 'invalid' : undefined}
+              placeholder={t('color.saveName')}
+              aria-label={t('color.saveName')}
+              value={name}
+              onChange={(e) => setName(e.target.value.trim())}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') saveColor()
+              }}
+            />
+            <button
+              type="button"
+              className="primary"
+              disabled={!name || !!nameError}
+              onClick={saveColor}
+            >
+              {t('color.saveOk')}
+            </button>
+            {nameError && <span className="field-error">{nameError}</span>}
+          </div>
+        )}
+        <div className="color-row color-actions">
+          {save && !naming && (
+            <button type="button" onClick={() => setNaming(true)} title={t('color.saveHint')}>
+              {t('color.save')}
+            </button>
+          )}
+          <button type="button" className="primary color-ok" onClick={finish}>
+            {t('color.ok')}
+          </button>
+        </div>
+      </>
+    )
+  }
   return createPortal(
     <DepthContext.Provider value={depth + 1}>
       <div
@@ -276,7 +314,7 @@ export function ColorPopover({
         {body !== undefined ? (
           <>
             {body}
-            {ok}
+            {actions()}
           </>
         ) : (
           pickerBody()
@@ -405,40 +443,7 @@ export function ColorPopover({
         ) : (
           <p className="muted small">{t('color.noRecent')}</p>
         )}
-        {naming && save && (
-          <div className="color-row color-save">
-            <input
-              autoFocus
-              className={nameError ? 'invalid' : undefined}
-              placeholder={t('color.saveName')}
-              aria-label={t('color.saveName')}
-              value={name}
-              onChange={(e) => setName(e.target.value.trim())}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') saveColor()
-              }}
-            />
-            <button
-              type="button"
-              className="primary"
-              disabled={!name || !!nameError}
-              onClick={saveColor}
-            >
-              {t('color.saveOk')}
-            </button>
-            {nameError && <span className="field-error">{nameError}</span>}
-          </div>
-        )}
-        <div className="color-row color-actions">
-          {save && !naming && (
-            <button type="button" onClick={() => setNaming(true)} title={t('color.saveHint')}>
-              {t('color.save')}
-            </button>
-          )}
-          <button type="button" className="primary color-ok" onClick={finish}>
-            {t('color.ok')}
-          </button>
-        </div>
+        {actions()}
       </>
     )
   }

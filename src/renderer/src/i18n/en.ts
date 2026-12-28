@@ -1204,6 +1204,7 @@ export const en = {
   'fill.position': 'Position in %',
   'fill.removeStop': 'Remove this color',
   'fill.addStop': '+ Color',
+  'fill.dragStop': 'Drag to change the order of the colors',
   'prop.fade': 'Fade',
   'fade.dir.down': 'Fades out downwards',
   'fade.dir.up': 'Fades out upwards',

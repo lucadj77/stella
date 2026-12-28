@@ -1203,7 +1203,9 @@ function PaintSwatch({
         g.angle,
         g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
       )
-    : resolveColor(value, pal)
+    : gradientCss(resolveColor(value, pal), pal)
+  // un colore del progetto che è una sfumatura
+  const namedGradient = !g && isGradient(resolveColor(value, pal))
   const tabs = (
     <div className="segmented paint-mode" role="tablist">
       <button
@@ -1220,7 +1222,12 @@ function PaintSwatch({
         role="tab"
         aria-selected={!!g}
         className={g ? 'active' : ''}
-        onClick={() => !g && onChange(serializeGradient(gradientFrom(value)))}
+        onClick={() => {
+          if (g) return
+          // un colore del progetto che è già una sfumatura si stacca e si modifica qui
+          const named = resolveColor(value, pal)
+          onChange(namedGradient ? named : serializeGradient(gradientFrom(value)))
+        }}
       >
         {t('fill.gradient')}
       </button>
@@ -1237,7 +1244,11 @@ function PaintSwatch({
           setAnchor(anchor ? null : e.currentTarget)
         }}
       >
-        <span style={{ background: g || cssColorOk(shown) ? shown : 'transparent' }} />
+        <span
+          style={{
+            background: g || namedGradient || cssColorOk(shown) ? shown : 'transparent'
+          }}
+        />
       </button>
       {anchor && (
         <ColorPopover
@@ -1248,6 +1259,7 @@ function PaintSwatch({
           onClose={() => setAnchor(null)}
           header={tabs}
           wide={!!g}
+          saveValue={g ? value : undefined}
           body={
             g ? (
               <GradientEditor g={g} onChange={(next) => onChange(serializeGradient(next))} />
@@ -1257,6 +1269,18 @@ function PaintSwatch({
       )}
     </>
   )
+}
+
+/** Un colore del progetto che è una sfumatura, in CSS per un campione; altrimenti com'è */
+function gradientCss(c: string, pal: Record<string, string>): string {
+  const g = isGradient(c) ? parseGradient(c) : null
+  return g
+    ? smoothCss(
+        g.kind,
+        g.angle,
+        g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
+      )
+    : c
 }
 
 const cssColorOk = (c: string): boolean => typeof CSS === 'undefined' || CSS.supports('color', c)
@@ -1333,6 +1357,16 @@ function GradientEditor({
   const variables = useContext(VariablesContext)
   const pal = useMemo(() => palette(variables), [variables])
   const shown = g.stops.map((x) => ({ ...x, color: resolveColor(x.color, pal) }))
+  // trascinando un colore sopra un altro i colori cambiano ordine; le posizioni (%) restano
+  const [drag, setDrag] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+  const move = (from: number, to: number): void => {
+    if (from === to) return
+    const colors = g.stops.map((x) => x.color)
+    const [c] = colors.splice(from, 1)
+    colors.splice(to, 0, c)
+    setG({ ...g, stops: g.stops.map((x, k) => ({ ...x, color: colors[k] })) })
+  }
   return (
     <div className="gradient-field">
       <div className="gradient-preview" style={{ background: smoothCss(g.kind, g.angle, shown) }} />
@@ -1361,38 +1395,75 @@ function GradientEditor({
         )}
       </Row>
       {g.stops.map((s, i) => (
-        <Row key={i} label={t('fill.stop', { n: i + 1 })}>
-          <ColorInput
-            value={s.color}
-            onChange={(color) =>
-              setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, color } : x)) })
-            }
-          />
-          <NumInput
-            className="num narrow"
-            min={0}
-            max={100}
-            title={t('fill.position')}
-            value={Math.round(s.at * 100)}
-            onChange={(e) => {
-              const p = parseNumber(e.target.value)
-              if (p === null) return
-              const at = Math.max(0, Math.min(1, p / 100))
-              setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, at } : x)) })
+        <div
+          key={i}
+          className={
+            'gradient-stop' + (drag !== null && over === i && drag !== i ? ' drop-target' : '')
+          }
+          onDragOver={(e) => {
+            if (drag === null) return
+            e.preventDefault()
+            e.dataTransfer.dropEffect = 'move'
+            setOver(i)
+          }}
+          onDragLeave={() => setOver((o) => (o === i ? null : o))}
+          onDrop={(e) => {
+            e.preventDefault()
+            if (drag !== null) move(drag, i)
+            setDrag(null)
+            setOver(null)
+          }}
+        >
+          <span
+            className="drag-handle"
+            draggable
+            title={t('fill.dragStop')}
+            aria-label={t('fill.dragStop')}
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = 'move'
+              e.dataTransfer.setData('text/plain', String(i))
+              setDrag(i)
             }}
-          />
-          <span className="unit">%</span>
-          {g.stops.length > 2 && (
-            <button
-              type="button"
-              className="icon-btn"
-              title={t('fill.removeStop')}
-              onClick={() => setG({ ...g, stops: g.stops.filter((_, k) => k !== i) })}
-            >
-              ×
-            </button>
-          )}
-        </Row>
+            onDragEnd={() => {
+              setDrag(null)
+              setOver(null)
+            }}
+          >
+            ⠿
+          </span>
+          <Row label={t('fill.stop', { n: i + 1 })}>
+            <ColorInput
+              value={s.color}
+              onChange={(color) =>
+                setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, color } : x)) })
+              }
+            />
+            <NumInput
+              className="num narrow"
+              min={0}
+              max={100}
+              title={t('fill.position')}
+              value={Math.round(s.at * 100)}
+              onChange={(e) => {
+                const p = parseNumber(e.target.value)
+                if (p === null) return
+                const at = Math.max(0, Math.min(1, p / 100))
+                setG({ ...g, stops: g.stops.map((x, k) => (k === i ? { ...x, at } : x)) })
+              }}
+            />
+            <span className="unit">%</span>
+            {g.stops.length > 2 && (
+              <button
+                type="button"
+                className="icon-btn"
+                title={t('fill.removeStop')}
+                onClick={() => setG({ ...g, stops: g.stops.filter((_, k) => k !== i) })}
+              >
+                ×
+              </button>
+            )}
+          </Row>
+        </div>
       ))}
       <button
         type="button"

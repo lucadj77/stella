@@ -18993,3 +18993,27 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .color-popover .gradient-field + .color-actions {
   justify-content: flex-end;
 }
+
+/* i colori di una sfumatura si riordinano trascinando la maniglia */
+.gradient-stop {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+}
+
+.gradient-stop > .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.gradient-stop .drag-handle {
+  cursor: grab;
+  color: var(--muted);
+  padding: 0 2px;
+  user-select: none;
+}
+
+.gradient-stop.drop-target {
+  outline: 2px solid var(--accent);
+}

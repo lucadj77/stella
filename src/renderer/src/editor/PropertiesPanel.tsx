@@ -166,7 +166,6 @@ import { filterProperties } from './propSearch'
 import { ColorFieldsContext } from './colorFields'
 import {
   CheckField,
-  ColorField,
   FontField,
   NumberField,
   SizeFields,
@@ -2646,11 +2645,11 @@ function ImageProperties({
       </Section>
       <Section scope="colors" title={t('editor.imageColors')}>
         <P id="tint">
-          <ColorField
+          <FillField
             label={t('prop.tint')}
             hint={col('tint')}
             value={l.tint}
-            nullable
+            fallback="#000000"
             onChange={(tint) => set({ tint })}
           />
         </P>

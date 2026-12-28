@@ -23,7 +23,8 @@ import { isLayeredIcon, renameIconParameter, starterIcon } from '../../../shared
 import IconLayersEditor from './IconLayersEditor'
 import { BACKDROP_PAD } from '../../../shared/model/shapes'
 import { Dialog } from '../editor/dialogs'
-import { ColorField, TextField } from '../editor/fields'
+import { isGradient } from '../../../shared/model/gradient'
+import { FillField, TextField } from '../editor/fields'
 import { useI18n } from '../i18n/context'
 import MarkupText from '../render/MarkupText'
 import { VariablesContext } from '../render/assets'
@@ -300,15 +301,25 @@ export default function VariableDialog({
                 <IconFields v={v} onChange={setV} />
               </>
             )}
-            {v.type === 'color' && (
-              <Row label={t('variable.color')}>
-                <Dots
+            {v.type === 'color' &&
+              (isGradient(v.color) ? (
+                // una sfumatura salvata come colore del progetto
+                <FillField
+                  label={t('variable.color')}
                   value={v.color}
-                  exclude={initialName}
+                  fallback="#000000"
+                  required
                   onChange={(color) => color && setV({ ...v, color })}
                 />
-              </Row>
-            )}
+              ) : (
+                <Row label={t('variable.color')}>
+                  <Dots
+                    value={v.color}
+                    exclude={initialName}
+                    onChange={(color) => color && setV({ ...v, color })}
+                  />
+                </Row>
+              ))}
             {v.type === 'value' && (
               <TextField
                 label={t('variable.value')}
@@ -415,9 +426,11 @@ export default function VariableDialog({
                 </>
               )}
               {v.type === 'color' && (
-                <ColorField
+                <FillField
                   label={t('variable.color')}
                   value={v.color}
+                  fallback="#000000"
+                  required
                   onChange={(color) => setV({ ...v, color: color ?? '#000000' })}
                 />
               )}

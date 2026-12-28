@@ -1223,6 +1223,7 @@ export const es: Record<MessageKey, string> = {
   'fill.position': 'Posición en %',
   'fill.removeStop': 'Quitar este color',
   'fill.addStop': '+ Color',
+  'fill.dragStop': 'Arrastra para cambiar el orden de los colores',
   'prop.fade': 'Desvanecido',
   'fade.dir.down': 'Se desvanece hacia abajo',
   'fade.dir.up': 'Se desvanece hacia arriba',
