@@ -29,6 +29,7 @@ import {
   unique,
   type Context
 } from './ttc'
+import { NEW_COPIES } from '../model/copies'
 
 type Json = Record<string, unknown>
 
@@ -475,7 +476,7 @@ function overriddenPanels(cardsets: Json[]): Map<string, Set<string>> {
 }
 
 function convertSet(set: Json, tpl: ConvertedTemplate, sheetName: string, ctx: Context): Sheet {
-  const headers: string[] = ['amount']
+  const headers: string[] = [NEW_COPIES]
   const rows: Record<string, string>[] = []
   const unsupported = new Set<string>()
   const add = (row: Record<string, string>, header: string, value: string): void => {
@@ -483,7 +484,7 @@ function convertSet(set: Json, tpl: ConvertedTemplate, sheetName: string, ctx: C
     row[header] = value
   }
   for (const card of (set.cards as Json[] | undefined) ?? []) {
-    const row: Record<string, string> = { amount: String(num(card.amount) ?? 1) }
+    const row: Record<string, string> = { [NEW_COPIES]: String(num(card.amount) ?? 1) }
     for (const side of ['front_layers', 'back_layers'])
       for (const l of (card[side] as Json[] | undefined) ?? [])
         for (const cp of (l.panels as Json[] | undefined) ?? []) {
@@ -517,7 +518,7 @@ function convertSet(set: Json, tpl: ConvertedTemplate, sheetName: string, ctx: C
         fields: [...unsupported].join(', ')
       })
     )
-  // ordine delle colonne: amount, poi i livelli nell'ordine del template
+  // ordine delle colonne: le copie, poi i livelli nell'ordine del template
   const order = [...tpl.panels.values()].map((p) => p.layer)
   const rank = (h: string): number => {
     const i = order.indexOf(h.split('.')[0])
@@ -674,7 +675,8 @@ export function convertCardCreatorProject(
     setDefs.push({
       name,
       template: tpl.raw.name,
-      ...(sheetName !== name ? { sheet: sheetName } : {})
+      ...(sheetName !== name ? { sheet: sheetName } : {}),
+      copies: NEW_COPIES
     })
   }
   if (ctx.unsupportedTags.size)

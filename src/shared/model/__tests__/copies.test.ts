@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { copiesColumn, guessCopiesColumn } from '../copies'
+import { copiesColumn, guessCopiesColumn, isCopiesName } from '../copies'
 import { rowToCard } from '../bind'
 import { countCards } from '../overview'
 import { systemOfSet } from '../system'
 import { addGenerated } from '../generate'
-import { setColumns, templateColumns } from '../sheet'
+import { newSheet, setColumns, templateColumns } from '../sheet'
+import { dieSheet } from '../dice'
 import { sheetColumns } from '../columnTemplate'
 import type { Template } from '../template'
 
@@ -40,6 +41,11 @@ describe('colonna delle copie', () => {
     expect(guessCopiesColumn(['nome', 'Qty', 'amount'])).toBe('amount')
     expect(guessCopiesColumn(['nome', 'Quantità'])).toBe('Quantità')
     expect(guessCopiesColumn(['nome', 'copie.color', 'costo'])).toBeNull()
+    expect(guessCopiesColumn(['nome', 'Qty', 'copies'])).toBe('copies')
+  })
+  it('i fogli nuovi hanno la colonna copies', () => {
+    expect(newSheet('S', null).headers).toEqual(['copies', 'name'])
+    expect(isCopiesName('copies') && isCopiesName('amount') && !isCopiesName('nome')).toBe(true)
   })
   it('il generatore scrive le copie nella colonna scelta', () => {
     const out = addGenerated(
@@ -57,5 +63,21 @@ describe('colonna delle copie', () => {
     const s = { name: 'S', headers: ['nome', 'quantità'], rows: [] }
     expect(setColumns(s, t, [], 'quantità').map((c) => c.header)).toEqual(['nome', 'quantità'])
     expect(sheetColumns(s, [], 'quantità').map((c) => c.column)).toEqual(['nome'])
+  })
+})
+
+describe('dadi nuovi', () => {
+  it('una copia per faccia nella colonna copies', () => {
+    const t = {
+      name: 'd',
+      kind: 'die',
+      width: 16,
+      height: 16,
+      bleed: 0,
+      front: [],
+      back: []
+    } as unknown as Template
+    const s = dieSheet({ headers: ['copies', 'value'], rows: [] as string[][] }, t)
+    expect(s.rows[0]).toEqual(['1', '1'])
   })
 })

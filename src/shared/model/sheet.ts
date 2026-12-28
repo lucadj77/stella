@@ -1,4 +1,4 @@
-import { AMOUNT } from './copies'
+import { AMOUNT, NEW_COPIES } from './copies'
 import type { Sheet } from '../project'
 import { splitLanguage } from './language'
 import { plainText } from './markup'
@@ -181,7 +181,7 @@ export function renameColumn(s: Sheet, col: number, header: string): Sheet {
 }
 
 /**
- * Colonne che il template legge: amount, poi una per ogni testo, immagine o valore che prende il
+ * Colonne che il template legge: la colonna delle copie, poi una per ogni testo, immagine o valore che prende il
  * valore da una colonna (con il nome del livello o quello indicato). Per un set nuovo sono le
  * intestazioni.
  */
@@ -260,9 +260,9 @@ export function propertyColumns(t: Template, layerName: string): string[] {
     .map((k) => `${layerName}.${k}`)
 }
 
-/** Un foglio nuovo per un set */
-export function newSheet(name: string, t: Template | null): Sheet {
-  return { name, headers: t ? templateColumns(t) : ['amount', 'name'], rows: [] }
+/** Un foglio nuovo per un set, con la colonna delle copie dei set nuovi (`copies`) */
+export function newSheet(name: string, t: Template | null, copies: string = NEW_COPIES): Sheet {
+  return { name, headers: t ? templateColumns(t, copies) : [copies, 'name'], rows: [] }
 }
 
 /** Nome di un set o di un foglio: niente caratteri che Excel non accetta nei fogli */

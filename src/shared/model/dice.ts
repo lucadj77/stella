@@ -1,3 +1,4 @@
+import { isCopiesName } from './copies'
 import type { KindPreset } from './kinds'
 import type { CardShape, Template } from './template'
 
@@ -455,7 +456,7 @@ export function dieSheet<S extends { headers: string[]; rows: string[][] }>(
   const field = t?.labelField && sheet.headers.includes(t.labelField) ? t.labelField : 'value'
   const col = sheet.headers.indexOf(field)
   if (col < 0) return sheet
-  const amount = sheet.headers.indexOf('amount')
+  const amount = sheet.headers.findIndex(isCopiesName)
   const rows = Array.from({ length: DIE_ROWS[d] }, (_, k) =>
     sheet.headers.map((_, j) => (j === col ? String(k + 1) : j === amount ? '1' : ''))
   )

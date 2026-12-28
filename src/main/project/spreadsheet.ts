@@ -12,6 +12,7 @@ import { deletedPath } from './deleted'
 import { placeRows } from './rowSlots'
 import { readNumber } from '../../shared/model/number'
 import { patchXlsx, type CellEdit } from './xlsxPatch'
+import { isCopiesName } from '../../shared/model/copies'
 
 /**
  * exceljs è grande (quasi 1 MB nella versione web): si carica la prima volta che serve, così la
@@ -133,10 +134,10 @@ function toSheet(name: string, table: string[][]): Sheet {
 /**
  * Una carta senza alcun dato (appena aggiunta, con il template che non legge niente) sarebbe
  * una riga vuota, che in lettura si salta: la carta sparirebbe riaprendo il progetto. Si salva
- * con amount 1, che è il valore che ha già.
+ * con 1 nella colonna delle copie (`amount` o `copies`), che è il valore che ha già.
  */
 export function keepEmptyCards(sheet: Sheet): Sheet {
-  const col = sheet.headers.indexOf('amount')
+  const col = sheet.headers.findIndex(isCopiesName)
   if (col < 0 || !sheet.rows.some(isEmptyRow)) return sheet
   return {
     ...sheet,

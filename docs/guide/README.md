@@ -541,7 +541,7 @@ The **table** shows the text of the cells as it looks on the component: bold, co
 
 **+ Card** (or **+ Token**, **+ Tile**… depending on the kind) adds a component after the selected ones. In the grid every card has a **⋯** menu, which shows up when you hover it or on the chosen card (always, on a tablet), and the same menu opens with a right click: **Duplicate**, **Copy**, **Paste after**, **Copies…** (goes to the copies field), **Use another template…** (goes to the card's template field) and **Delete**. The text says how many cards it acts on: "this card only", or "3 cards" when the card is part of a selection (Shift or ⌘ / Ctrl to select more than one). In the table **Duplicate** and **Delete** are in the top row. With several components selected the form on the right edits them in bulk: what you type in a field goes into all of them, while fields with different values stay empty and do not change until you touch them.
 
-The **Copies** field (the `amount` column of the sheet, headed **Copies amount** in the table) says how many copies of each component to print; empty means 1. If your sheet keeps the copies in another column, such as `Quantity`, choose it with **Copies column…** in the set's ⋯ menu: from then on that column counts the copies in the table, in exports, in statistics, on the game table and in `{card.copies}`, and the table heads it **Copies Quantity**. When you link a sheet in **New component** the window already suggests one: `amount` if it is there, otherwise a column called copies, quantity, qty or similar.
+The **Copies** field (the `copies` column of the sheet, headed **Copies copies** in the table; `amount` in sets created by earlier versions) says how many copies of each component to print; empty means 1. If your sheet keeps the copies in another column, such as `Quantity`, choose it with **Copies column…** in the set's ⋯ menu: from then on that column counts the copies in the table, in exports, in statistics, on the game table and in `{card.copies}`, and the table heads it **Copies Quantity**. When you link a sheet in **New component** the window already suggests one: `amount` or `copies` if it is there, otherwise a column called copies, quantity, qty or similar.
 
 An image file dragged from the computer onto a cell of the table, or onto an image field of the form, is copied into the folder for new images (by default `assets/images`) and its name goes into the cell.
 
@@ -1732,7 +1732,7 @@ Each component becomes a template and a set with the same name:
 - the zones of the layout become layers: images, texts and, below them, a shape for the background (color or gradient), the border and the clip shape (circles and polygons); sizes, in pixels at 96 DPI, become millimeters;
 - the card background becomes the `background` shape, with the gradient and rounded corners; a card clipped to a circle becomes a round template, tokens become tokens;
 - flex containers become groups with a row or column layout, with gap and alignment; items that do not fit shrink as in Dextrous;
-- data columns take the name of the zone; copies go into the `amount` column, the card name into a value layer `name`, which names the cards;
+- data columns take the name of the zone; copies go into the `copies` column, the card name into a value layer `name`, which names the cards;
 - HTML text becomes Stella markup, Dextrous text styles become project styles and icons in the text (`{tree.png}`) image variables;
 - a back the same as the front stays so; backs different for each card get their own layers (with `_back` in the name) and their values in the same row as the front;
 - static zones keep the content of the layout; in the others the layout content is only a preview of the Dextrous editor and is not imported.
@@ -1868,7 +1868,7 @@ In 1.19 the **Sheet** menu lists the sheets of the file only with **Existing tem
 
 ### The copies of each card are in a column that is not called amount
 
-When you link a sheet in **New component**, the **Copies column** menu already suggests the right column: `amount` if there is one, otherwise a column called copies, quantity, qty or similar. For a set that already exists, choose it with **Copies column…** in the set's **⋯** menu. Table, export, statistics and the game table count with it ([5.2](#52-table-and-grid)).
+When you link a sheet in **New component**, the **Copies column** menu already suggests the right column: `amount` or `copies` if there is one, otherwise a column called copies, quantity, qty or similar. For a set that already exists, choose it with **Copies column…** in the set's **⋯** menu. Table, export, statistics and the game table count with it ([5.2](#52-table-and-grid)).
 
 In 1.19 copies are read only from the `amount` column: rename the column heading in the sheet.
 

@@ -541,7 +541,7 @@ La **tabella** mostra il testo delle celle come appare sul componente: grassetto
 
 **+ Carta** (o **+ Segnalino**, **+ Tessera**… secondo il tipo) aggiunge un componente dopo quelli selezionati. Nella griglia ogni carta ha un menu **⋯**, che compare passandoci sopra o sulla carta scelta (sempre, su un tablet), e lo stesso menu si apre con il tasto destro: **Duplica**, **Copia**, **Incolla dopo**, **Copie…** (porta al campo delle copie), **Usa un altro template…** (porta al campo del template della carta) ed **Elimina**. Il testo dice su quante carte agisce: «solo questa carta», oppure «3 carte» se la carta fa parte di una selezione (Maiuscolo o ⌘ / Ctrl per selezionarne più di una). Nella tabella **Duplica** ed **Elimina** sono nella riga in alto. Con più componenti selezionati il modulo a destra li modifica in blocco: ciò che si scrive in un campo va in tutte, mentre i campi con valori diversi restano vuoti e non cambiano finché non li si tocca.
 
-Il campo **Copie** (la colonna `amount` del foglio, che nella tabella ha per titolo **Copie amount**) indica quante copie stampare di ogni componente; vuoto vale 1. Se nel tuo foglio le copie stanno in un'altra colonna, per esempio `Quantità`, scegli quella con **Colonna delle copie…** nel menu ⋯ del set: da allora quella colonna conta le copie in tabella, nell'esportazione, nelle statistiche, sul tavolo di gioco e in `{card.copies}`, e nella tabella ha per titolo **Copie Quantità**. Quando colleghi un foglio in **Nuovo componente** la finestra la propone già: `amount` se c'è, se no una colonna che si chiama copie, quantità, qty o simili.
+Il campo **Copie** (la colonna `copies` del foglio, che nella tabella ha per titolo **Copie copies**; nei set creati con le versioni precedenti è `amount`) indica quante copie stampare di ogni componente; vuoto vale 1. Se nel tuo foglio le copie stanno in un'altra colonna, per esempio `Quantità`, scegli quella con **Colonna delle copie…** nel menu ⋯ del set: da allora quella colonna conta le copie in tabella, nell'esportazione, nelle statistiche, sul tavolo di gioco e in `{card.copies}`, e nella tabella ha per titolo **Copie Quantità**. Quando colleghi un foglio in **Nuovo componente** la finestra la propone già: `amount` o `copies` se c'è, se no una colonna che si chiama copie, quantità, qty o simili.
 
 Un file immagine trascinato dal computer su una cella della tabella, o su un campo immagine del modulo, si copia nella cartella delle immagini nuove (di base `assets/images`) e il suo nome va nella cella.
 
@@ -1732,7 +1732,7 @@ Ogni componente diventa un template e un set con lo stesso nome:
 - le zone del layout diventano livelli: immagini, testi e, sotto, una forma per lo sfondo (colore o sfumatura), il bordo e la forma di ritaglio (cerchi e poligoni); le misure, in pixel a 96 DPI, diventano millimetri;
 - il fondo della carta diventa la forma `background`, con la sfumatura e gli angoli arrotondati; una carta ritagliata a cerchio diventa un template rotondo, i token diventano segnalini;
 - i contenitori flex diventano gruppi con la disposizione in riga o in colonna, con la spaziatura e l'allineamento; gli elementi che non ci stanno si stringono come in Dextrous;
-- le colonne dei dati prendono il nome della zona; le copie vanno nella colonna `amount`, il nome della carta in un livello valore `name`, che dà il nome alle carte;
+- le colonne dei dati prendono il nome della zona; le copie vanno nella colonna `copies`, il nome della carta in un livello valore `name`, che dà il nome alle carte;
 - il testo HTML diventa il markup di Stella, gli stili di testo di Dextrous diventano stili del progetto e le icone nel testo (`{albero.png}`) variabili immagine;
 - un retro uguale al fronte resta tale; i retri diversi per ogni carta hanno i loro livelli (con `_back` nel nome) e i loro valori nella stessa riga del fronte;
 - le zone fisse tengono il contenuto del layout; nelle altre il contenuto del layout è solo un'anteprima dell'editor di Dextrous e non si importa.
@@ -1868,7 +1868,7 @@ Nella 1.19 il menu **Foglio** elenca i fogli del file solo con **Template esiste
 
 ### Le copie di ogni carta sono in una colonna che non si chiama amount
 
-Quando colleghi un foglio in **Nuovo componente**, il menu **Colonna delle copie** propone già la colonna giusta: `amount` se c'è, se no una colonna che si chiama copie, quantità, qty o simili. Per un set che esiste già, la scegli con **Colonna delle copie…** nel menu **⋯** del set. Tabella, esportazione, statistiche e tavolo di gioco contano con quella ([5.2](#52-tabella-e-griglia)).
+Quando colleghi un foglio in **Nuovo componente**, il menu **Colonna delle copie** propone già la colonna giusta: `amount` o `copies` se c'è, se no una colonna che si chiama copie, quantità, qty o simili. Per un set che esiste già, la scegli con **Colonna delle copie…** nel menu **⋯** del set. Tabella, esportazione, statistiche e tavolo di gioco contano con quella ([5.2](#52-tabella-e-griglia)).
 
 Nella 1.19 le copie si leggono solo dalla colonna `amount`: rinomina l'intestazione della colonna nel foglio.
 

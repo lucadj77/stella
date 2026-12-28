@@ -9,7 +9,7 @@
 // - componente (cardTypeArray) → template e set con lo stesso nome; token → segnalino
 // - zona del layout → livello: immagine, testo, e sotto una forma per sfondo e bordo
 // - colonne iN (immagine), tN (testo) della zona N → colonna del livello; sN (stile) → visibilità
-// - _copies → amount, _nickname → livello valore "name" (il nome delle carte)
+// - _copies → copies, _nickname → livello valore "name" (il nome delle carte)
 // - retro "same as front" → retro uguale al fronte; "unique cards" → livelli del retro con le
 //   righe dei retri nella stessa riga; un retro solo → valori del template
 // - inlineClasses → stili del progetto; {file.png} nel testo → variabile immagine
@@ -25,6 +25,7 @@ import { mapGradientColors, parseGradient } from '../model/gradient'
 import type { ComponentKind } from '../model/template'
 import { FORMAT_VERSION, type ProjectFile, type Sheet } from '../project'
 import { htmlToMarkup } from './nandeck/html'
+import { NEW_COPIES } from '../model/copies'
 
 type Json = Record<string, unknown>
 
@@ -1106,7 +1107,7 @@ export function convertDextrous(
       notes.push(msg(key, { template: raw.name, layers: [...layers].join(', ') }))
 
     // righe
-    const headers = ['amount', ...(nickname ? ['name'] : [])]
+    const headers = [NEW_COPIES, ...(nickname ? ['name'] : [])]
     const rows: Record<string, string>[] = []
     const styleCells = new Set<string>()
     const ttsCells = { value: false }
@@ -1146,7 +1147,7 @@ export function convertDextrous(
       const data = c.rows[i] ?? {}
       const copies = Number(data._copies)
       const row: Record<string, string> = {
-        amount: String(Number.isFinite(copies) && data._copies !== '' ? copies : 1)
+        [NEW_COPIES]: String(Number.isFinite(copies) && data._copies !== '' ? copies : 1)
       }
       if (nickname) row.name = str(data._nickname) ?? ''
       fill(row, data, f, false)
@@ -1171,9 +1172,9 @@ export function convertDextrous(
       return i < 0 ? order.length : i
     }
     const sorted = [
-      ...headers.filter((h) => h === 'amount' || h === 'name'),
+      ...headers.filter((h) => h === NEW_COPIES || h === 'name'),
       ...headers
-        .filter((h) => h !== 'amount' && h !== 'name')
+        .filter((h) => h !== NEW_COPIES && h !== 'name')
         .sort((a, b) => rank(a) - rank(b) || a.length - b.length)
     ]
     const sheetName = unique(sheetNameFor(c.name), sheetNames)
@@ -1185,7 +1186,8 @@ export function convertDextrous(
     sets.push({
       name: c.name,
       template: raw.name,
-      ...(sheetName !== c.name ? { sheet: sheetName } : {})
+      ...(sheetName !== c.name ? { sheet: sheetName } : {}),
+      copies: NEW_COPIES
     })
   }
 

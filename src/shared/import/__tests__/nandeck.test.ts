@@ -238,7 +238,7 @@ describe('conversion', () => {
     expect(rect).toMatchObject({ fill: '#FFFFFF', stroke: { color: '#000000', width: 1 }, x: 0 })
     // la carta 4, da sola dopo le altre, è il retro
     expect(flat(tpl.back)).toHaveLength(2)
-    expect(p.sheets[0].headers).toEqual(['amount', 'name', 'color', 'pic'])
+    expect(p.sheets[0].headers).toEqual(['copies', 'name', 'color', 'pic'])
     expect(p.sheets[0].rows.map((r) => r[1])).toEqual(['Ann', 'Bob', 'Cid'])
     expect(p.images.sort()).toEqual(['img/a.png', 'img/b.png'])
     expect(p.reports[0]).toMatchObject({ cards: 3, printLines: 1, skipped: [] })

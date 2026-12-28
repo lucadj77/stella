@@ -192,8 +192,8 @@ describe('Card Creator import', () => {
     expect(r.file).toMatchObject({ name: 'Prova', sets: [{ name: 'Mostri', template: 'Mostro' }] })
     const sheet = r.sheets[0]
     const cell = (row: number, h: string): string => sheet.rows[row][sheet.headers.indexOf(h)]
-    expect(sheet.headers[0]).toBe('amount')
-    expect(cell(0, 'amount')).toBe('2')
+    expect(sheet.headers[0]).toBe('copies')
+    expect(cell(0, 'copies')).toBe('2')
     expect(cell(0, 'text')).toBe('')
     expect(cell(1, 'image')).toBe('#00FF00')
     expect(cell(1, 'text')).toBe('**Troll**')

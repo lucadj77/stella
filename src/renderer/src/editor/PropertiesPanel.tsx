@@ -193,6 +193,7 @@ import CellContentDialog, { type CellContentChoice } from './CellContentDialog'
 import type { PanelSide } from '../components/usePanelWidth'
 import { useRatioLock, type LockKind } from './ratioLock'
 import TranslationFields from '../components/TranslationFields'
+import { isCopiesName } from '../../../shared/model/copies'
 
 // l'assistente formule si carica la prima volta che si apre
 const FormulaDialog = lazy(() => import('../components/FormulaDialog'))
@@ -603,7 +604,9 @@ function TemplateProperties({
 
 /** Campi che possono dare il nome alle carte: colonne dei fogli e livelli del template */
 function labelChoices(tpl: Template, sheets: Props['sheets']): string[] {
-  const headers = sheets.flatMap((s) => s.headers).filter((h) => h !== 'amount' && !h.includes('.'))
+  const headers = sheets
+    .flatMap((s) => s.headers)
+    .filter((h) => !isCopiesName(h) && !h.includes('.'))
   const layers = walkLayers([...tpl.front, ...tpl.back])
     .filter((l) => l.type !== 'group')
     .map((l) => l.name)
@@ -1812,7 +1815,7 @@ function VisibleField({
     if (!open || !scope) return null
     const { template, sheets } = scope
     const headers = [...new Set(sheets.flatMap((s) => s.headers))].filter(
-      (h) => h !== 'amount' && !h.includes('.')
+      (h) => !isCopiesName(h) && !h.includes('.')
     )
     const sample = sheets.find((s) => s.rows.length)
     const fields = cardFields(
@@ -3561,7 +3564,7 @@ function ValueSource({
     ...new Set(sheets.flatMap((s) => s.headers.filter((h) => h.startsWith(column + '.'))))
   ]
   const headers = [...new Set(sheets.flatMap((s) => s.headers))].filter(
-    (h) => h !== 'amount' && !h.includes('.')
+    (h) => !isCopiesName(h) && !h.includes('.')
   )
   // anteprima della formula sulla prima riga disponibile, o con i soli valori del template
   const sample = sheets.find((s) => s.rows.length)

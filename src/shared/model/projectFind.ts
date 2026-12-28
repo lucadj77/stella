@@ -98,7 +98,7 @@ function setIn(v: unknown, path: (string | number)[], value: unknown): unknown {
 }
 
 /** Le colonne che non sono testo da cercare: il nome del template e le copie */
-const SKIPPED_COLUMNS = new Set(['template', 'amount'])
+const SKIPPED_COLUMNS = new Set(['template', 'amount', 'copies'])
 
 /** Il testo cercabile di un livello: il testo, il valore fisso o la formula */
 function layerTexts(l: Layer): { prop: 'text' | 'value' | 'formula'; text: string }[] {
