@@ -3267,6 +3267,91 @@ button.danger:hover:not(:disabled) {
 }
 
 /* importazione di icone e font */
+/* Cerca immagini (ImageSearchDialog) */
+.image-search-hint {
+  margin: 0;
+}
+
+.image-search-grid .asset-thumb {
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.image-search-grid .asset-thumb img {
+  object-fit: contain;
+}
+
+.image-search-grid .asset-name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.image-search-thumb-empty {
+  display: block;
+  width: 60%;
+  height: 60%;
+  border-radius: 6px;
+  background: var(--border);
+}
+
+.image-search-detail {
+  flex: 0 0 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
+}
+
+.image-search-big {
+  width: 100%;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-search-big img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* texture piatta ripetuta 2×2: si vede che non ha giunture */
+.image-search-tiled {
+  width: 200px;
+  height: 200px;
+  background-size: 50% 50%;
+  background-repeat: repeat;
+  border-radius: 4px;
+}
+
+.image-search-detail .url-image-field input {
+  width: 100%;
+}
+
+.openverse-key ol {
+  padding-left: 1.3em;
+}
+
+@media (max-width: 700px) {
+  .image-search .icon-browser-body {
+    flex-direction: column;
+    height: auto;
+  }
+  .image-search-detail {
+    flex: none;
+    border-left: none;
+    padding-left: 0;
+  }
+}
+
 .dialog:has(> .dialog-body > .icon-browser),
 .dialog:has(> .dialog-body > .font-picker) {
   max-width: min(980px, 94vw);

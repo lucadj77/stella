@@ -68,3 +68,57 @@ describe('creditsText', () => {
     expect(text).not.toContain('Cinzel')
   })
 })
+
+describe('immagini trovate con Cerca immagini', () => {
+  const searched: Sources = {
+    'images/castello.jpg': {
+      kind: 'image',
+      source: 'Openverse (flickr)',
+      id: 'openverse:abc',
+      title: 'Bodiam Castle',
+      author: 'laszlo-photo',
+      license: 'CC-BY-2.0',
+      url: 'https://live.staticflickr.com/1/1_b.jpg',
+      page: 'https://www.flickr.com/photos/x/1',
+      imported: '2026-12-28'
+    },
+    'images/legno.jpg': {
+      kind: 'image',
+      source: 'Poly Haven',
+      id: 'polyhaven:rough_wood',
+      title: 'Rough Wood',
+      author: 'Rob Tuytel',
+      license: 'CC0-1.0',
+      url: 'https://dl.polyhaven.org/x.jpg',
+      page: 'https://polyhaven.com/a/rough_wood',
+      imported: '2026-12-28'
+    },
+    'images/foto.png': {
+      kind: 'image',
+      source: 'example.com',
+      id: 'https://example.com/foto.png',
+      title: 'foto',
+      license: '',
+      url: 'https://example.com/foto.png',
+      imported: '2026-12-28'
+    }
+  }
+  const withSearched: CreditsLabels = {
+    ...labels,
+    images: () => 'From the internet:',
+    searchedImages: (source, license) => `Images from ${source}, ${license}`
+  }
+
+  it('le raggruppa per fonte e licenza, con autore e pagina d\u2019origine', () => {
+    const text = creditsText(searched, withSearched)
+    expect(text).toContain(
+      'Images from Openverse (flickr), CC-BY-2.0 (https://creativecommons.org/licenses/by/2.0/)\n' +
+        '- Bodiam Castle, laszlo-photo (https://www.flickr.com/photos/x/1)'
+    )
+    expect(text).toContain('Images from Poly Haven, CC0-1.0')
+    expect(text).toContain('- Rough Wood, Rob Tuytel (https://polyhaven.com/a/rough_wood)')
+    // le altre immagini da internet restano nell'elenco di prima, solo una volta
+    expect(text).toContain('From the internet:\n- foto: https://example.com/foto.png')
+    expect(text).not.toContain('Bodiam Castle: ')
+  })
+})

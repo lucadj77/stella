@@ -4,6 +4,24 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.0-beta.2
+
+### English
+
+#### New
+
+- **Search images.** **Search images…**, in the image chooser and in the Images tab of Manage the project, finds free images in three archives: **Openverse** (photos and illustrations with free licenses from Flickr, Wikimedia and other sites), **Textures (Poly Haven)** (about 900 seamless CC0 textures, downloaded at 1k, 2k or 4k; the selected texture is shown flat, repeated 2×2) and **Old art (The Met)** (public domain works). The file goes into the project and its author, license and origin page go into the credits. CC BY-SA images have the orange license dot and can be hidden.
+- **Openverse key.** Without a key Openverse allows about ten searches a day. **Get a free key…** registers one with your email: open the link Openverse sends you and press **Check**. The key stays on this computer.
+- **Search language.** The search fields of images and icons say which language to use: the archives on the internet only understand English, while game-icons.net and Kenney also find Italian words.
+
+### Italiano
+
+#### Nuovo
+
+- **Cerca immagini.** **Cerca immagini…**, nella scelta delle immagini e nella scheda Immagini di Gestisci il progetto, trova immagini libere in tre archivi: **Openverse** (foto e illustrazioni con licenza libera da Flickr, Wikimedia e altri siti), **Texture (Poly Haven)** (circa 900 texture CC0 che si ripetono senza giunture, da scaricare a 1k, 2k o 4k; la texture scelta si vede piatta, ripetuta 2×2) e **Arte antica (Met)** (opere di pubblico dominio). Il file va nel progetto e autore, licenza e pagina d'origine vanno nei crediti. Le immagini CC BY-SA hanno il pallino arancione e si possono nascondere.
+- **Chiave di Openverse.** Senza chiave Openverse concede una decina di ricerche al giorno. **Crea una chiave gratuita…** ne registra una con la tua email: apri il collegamento che Openverse ti manda e premi **Controlla**. La chiave resta su questo computer.
+- **Lingua della ricerca.** I campi di ricerca di immagini e icone dicono in che lingua cercare: gli archivi su internet capiscono solo l'inglese, mentre game-icons.net e Kenney trovano anche le parole italiane.
+
 ## 1.22.0-beta.1
 
 ### English

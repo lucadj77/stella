@@ -334,7 +334,10 @@ export default function IconBrowser({
             autoFocus
             type="search"
             value={query}
-            placeholder={t('icons.search')}
+            placeholder={
+              // Iconify capisce solo l'inglese; i cataloghi inclusi hanno i tag anche in italiano
+              collection === 'iconify' ? t('icons.searchEnglish') : t('icons.searchGameIcons')
+            }
             onChange={(e) => setQuery(e.target.value)}
           />
           {!imageCatalog && (

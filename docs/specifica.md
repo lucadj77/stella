@@ -645,6 +645,16 @@ L'ultima scheda della finestra, **Iconify (online)**, usa l'API pubblica di Icon
 
 Il catalogo aggiornato si salva nella cartella dei dati dell'app (`catalogs/`), non nell'app, e vale finché ha almeno tante voci quanto quello incluso: una versione nuova di Stella con un catalogo più grande torna a usare il proprio. Un catalogo scaricato con meno della metà delle voci di quello in uso viene scartato.
 
+### 10.1.4 Cercare immagini
+
+**Cerca immagini…** (`ImageSearchDialog`, nella scelta delle immagini e nella scheda Immagini di Gestisci il progetto) cerca in tre archivi online. Le richieste partono dal processo principale (`src/main/library/imageSearch.ts`) con un User-Agent che nomina l'app; le anteprime tornano come data URL, ridotte a 256 px nel renderer. Nessuna traduzione: il suggerimento accanto al campo dice di cercare in inglese.
+
+- **Openverse** (`api.openverse.org/v1/images`): solo licenze che permettono uso commerciale e modifica (CC0, PDM, BY, BY-SA), 20 risultati a pagina, filtro foto/illustrazioni. Senza chiave il limite è di circa 10 ricerche al giorno per indirizzo. Ogni utente registra la sua chiave dalla finestra **Chiave di Openverse**: `POST /v1/auth_tokens/register/` con nome univoco, descrizione ed email; client id e secret in `openverse.json` nella cartella dei dati dell'app; il token (`/v1/auth_tokens/token/`, scade) si chiede quando serve. Finché l'email non è confermata la chiave non alza i limiti (`/v1/rate_limit/`). L'app dice che Openverse non la sostiene, come chiedono i termini d'uso.
+- **Poly Haven** (`api.polyhaven.com`): l'elenco delle texture si scarica una volta per sessione e si filtra nell'app (tutte le parole, nome e tag); categorie dall'elenco. All'importazione `/files/<id>` dà il file Diffuse alla risoluzione scelta (1k, 2k, 4k; la più vicina se manca).
+- **Met** (`/public/collection/v1.1/search`, 40 oggetti a pagina): un oggetto per richiesta, otto alla volta; restano solo quelli con `isPublicDomain` e un'immagine. Il totale è quello della ricerca, quindi comprende le opere non di pubblico dominio.
+
+Le licenze usano la classificazione di Iconify (BY-SA arancione, nascondibile). Il file va in `assets/<cartella>/<nome><ext>` e in `assets/sources.json` con fonte "Openverse (<provider>)", "Poly Haven" o "The Metropolitan Museum of Art", id `<archivio>:<id>`, titolo, autore, licenza SPDX, `url` del file (per riscaricarlo) e `page`, la pagina d'origine. Un nome già usato da un altro file non si sovrascrive.
+
 ### 10.2 Font di Google Fonts
 
 Il pulsante **Aa** accanto al campo del font apre una finestra con tre schede:
@@ -657,7 +667,7 @@ Si scaricano file TTF statici, uno per peso: nel PDF si incorporano come TrueTyp
 
 ### 10.3 Crediti
 
-Nella finestra di esportazione, **Crediti…** compone il testo da mettere nel regolamento o sulla scatola a partire da `assets/sources.json`: le icone raggruppate per fonte, licenza e autore, poi i font con la loro licenza. Di base si citano solo i file usati dalle carte; togliendo la spunta si citano tutti quelli importati. Il testo si copia o si salva in `export/credits.txt`. Le immagini copiate a mano in `assets/` non sono elencate.
+Nella finestra di esportazione, **Crediti…** compone il testo da mettere nel regolamento o sulla scatola a partire da `assets/sources.json`: le icone raggruppate per fonte, licenza e autore, poi i font con la loro licenza. Di base si citano solo i file usati dalle carte; togliendo la spunta si citano tutti quelli importati. Il testo si copia o si salva in `export/credits.txt`. Le immagini trovate con Cerca immagini sono raggruppate per archivio e licenza, ognuna con titolo, autore e pagina d'origine. Le immagini copiate a mano in `assets/` non sono elencate.
 
 ## 11. Schermata di ingresso
 
