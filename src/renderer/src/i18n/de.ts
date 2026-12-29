@@ -4253,6 +4253,7 @@ export const de: Record<MessageKey, string> = {
     'Die Grenzen pro Wert lassen sich mit diesen Spalten nicht einhalten: Prüfe Minimum und Maximum.',
   'newProject.title': 'Neues Projekt',
   'newProject.location': 'Ort',
+  'newProject.computerFolder': 'Ein Ordner auf diesem Computer…',
   'newProject.folder': 'Das Projekt wird in {folder} angelegt',
   'newProject.hint': 'Gib einen Namen ein: Das Projekt bekommt einen Ordner mit demselben Namen.',
   'newProject.invalidName': 'Gib einen Namen ein und wähle, wo das Projekt angelegt werden soll.',

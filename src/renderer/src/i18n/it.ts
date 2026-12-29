@@ -4187,6 +4187,7 @@ export const it: Record<MessageKey, string> = {
     'I limiti per valore non si possono rispettare con queste colonne: controlla minimi e massimi.',
   'newProject.title': 'Nuovo progetto',
   'newProject.location': 'Posizione',
+  'newProject.computerFolder': 'Una cartella del computer…',
   'newProject.folder': 'Il progetto sarà creato in {folder}',
   'newProject.hint': 'Scrivi un nome: il progetto avrà una cartella con lo stesso nome.',
   'newProject.invalidName': 'Scrivi un nome e scegli dove creare il progetto.',

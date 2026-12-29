@@ -1788,7 +1788,7 @@ All the details, the options and how to launch the command on each system are in
 
 Stella also runs in the browser, with nothing to install, at <https://stella.lucadj.eu/app/> (the beta version in `/beta/`). It is for places where a program cannot be installed, for example work computers that block unsigned programs. It works on the project folders of your computer: the projects are the same files as the app's, and you can open them with one or the other.
 
-With Chrome, Edge or Opera (Brave only after turning on `brave://flags/#file-system-access-api`) Stella opens folders on your computer, and in every session the browser asks for permission on the project folder when you open it. Firefox and Safari do not open folders: there projects are kept in the site's private space, and it is best to keep them on Drive with StellaSync (section 14.1).
+With Chrome, Edge or Opera (Brave only after turning on `brave://flags/#file-system-access-api`) Stella opens folders on your computer, and in every session the browser asks for permission on the project folder when you open it. In the **New project** window, under **Location**, choose **A folder on this computer…** or **Stella's space in this browser**: the second asks for no folder and suits you if you only work with StellaSync, but the browser can empty that space, so connect the project to Drive. Firefox and Safari do not open folders: there projects are kept in the site's private space, and it is best to keep them on Drive with StellaSync (section 14.1).
 
 What differs from the desktop app (the list is also at the bottom of the start screen, under **What the desktop app adds**):
 

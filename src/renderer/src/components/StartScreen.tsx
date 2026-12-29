@@ -24,6 +24,12 @@ import { restoreBackupFromFile } from './restoreBackupFile'
 /** Browser che non apre le cartelle (Safari, Firefox): i progetti stanno nello spazio del sito */
 const BROWSER_SPACE_ONLY =
   window.api.isWeb && !window.api.mobileApp && !('showDirectoryPicker' in window)
+/** Browser che apre le cartelle (Chrome, Edge, Opera): si sceglie fra una cartella e lo spazio del sito */
+const BROWSER_WITH_FOLDERS =
+  window.api.isWeb && !window.api.mobileApp && 'showDirectoryPicker' in window
+/** Lo spazio privato del sito, dove stanno anche i progetti scaricati da Drive (APP_ROOT del web) */
+const BROWSER_SPACE = '/Stella'
+const CHOOSE_FOLDER = '\u0000choose'
 
 // Schermata di ingresso: progetti recenti con miniatura, nuovo progetto, apertura e importazione.
 
@@ -549,8 +555,13 @@ function NewProjectDialog({
 
   useEffect(() => {
     if (parent) return
-    window.api.defaultProjectsFolder().then((f) => setParent((p) => p || f))
+    // Chrome, Edge, Opera: senza una cartella scelta prima, lo spazio del sito, come per i progetti
+    // scaricati da Drive; si può sempre scegliere una cartella del computer
+    window.api
+      .defaultProjectsFolder()
+      .then((f) => setParent((p) => p || f || (BROWSER_WITH_FOLDERS ? BROWSER_SPACE : '')))
   }, [parent])
+  const inBrowserSpace = window.api.isWeb && parent === BROWSER_SPACE
 
   const folderName = projectFolderName(name)
   const sep = parent.includes('\\') && !parent.includes('/') ? '\\' : '/'
@@ -586,7 +597,28 @@ function NewProjectDialog({
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         {/* Safari e Firefox: il progetto va nello spazio del sito, non c'è altro da scegliere */}
-        {!BROWSER_SPACE_ONLY && (
+        {BROWSER_WITH_FOLDERS && (
+          <label>
+            {t('newProject.location')}
+            <select
+              value={parent}
+              title={inBrowserSpace ? t('sync.browserSpace') : parent}
+              onChange={async (e) => {
+                const v = e.target.value
+                if (v !== CHOOSE_FOLDER) return setParent(v)
+                const f = await window.api.chooseFolder(
+                  parent && parent !== BROWSER_SPACE ? parent : undefined
+                )
+                if (f) setParent(f)
+              }}
+            >
+              <option value={BROWSER_SPACE}>{t('sync.browserSpace')}</option>
+              {parent && parent !== BROWSER_SPACE && <option value={parent}>{parent}</option>}
+              <option value={CHOOSE_FOLDER}>{t('newProject.computerFolder')}</option>
+            </select>
+          </label>
+        )}
+        {!BROWSER_SPACE_ONLY && !BROWSER_WITH_FOLDERS && (
           <label>
             {t('newProject.location')}
             <span className="field-control">
@@ -641,7 +673,11 @@ function NewProjectDialog({
           {data === 'existing' && <p className="field-note">{t('newProject.existingNote')}</p>}
         </details>
         <p className="field-note">
-          {target ? t('newProject.folder', { folder: target }) : t('newProject.hint')}
+          {!target
+            ? t('newProject.hint')
+            : inBrowserSpace
+              ? t('sync.browserSpaceNote')
+              : t('newProject.folder', { folder: target })}
         </p>
         {error && <p className="field-error">{t(error)}</p>}
         <div className="dialog-buttons">
