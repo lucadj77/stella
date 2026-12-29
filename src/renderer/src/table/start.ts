@@ -79,7 +79,7 @@ export type TableSource = {
 /** Corpo delle didascalie in mm, come in un documento a 11 pt */
 export const TABLE_FONT = 3.4
 
-export { tableBadLines, tableFileSchema } from '../../../shared/tableCheck'
+export { tableBadLines, tableCardProblems, tableFileSchema } from '../../../shared/tableCheck'
 import { tableFileSchema } from '../../../shared/tableCheck'
 
 /** I tavoli del progetto, poi gli schemi della preparazione dei documenti, poi il tavolo libero */

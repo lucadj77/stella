@@ -6100,6 +6100,13 @@ export const de: Record<MessageKey, string> = {
   'table.badLinesHint':
     '{n:Die Zeile|Die Zeilen} {lines} des Tisches {n:wird|werden} nicht verstanden und übersprungen. Klicke, um den Code zu öffnen und sie zu korrigieren.',
   'table.code.bad': 'Nicht verstandene Zeilen: {lines}',
+  'table.missingCards': '{n} {n:Karte|Karten} zu korrigieren',
+  'table.missingCardsHint':
+    'Einige Karten des Tisches sind nicht in ihrem Set oder werden öfter gelegt, als es Kopien gibt. Klicke, um den Code zu öffnen und sie zu korrigieren.',
+  'table.missingCardsLine': 'Zeile {line}, {ref}: {problem}',
+  'table.card.tooMany':
+    'Der Tisch legt sie {n}-mal bei {players} {players:Spieler|Spielern}, aber das Set hat {copies} {copies:Kopie|Kopien}',
+  'table.card.badRef': '„{ref}“ ist keine Karte: schreibe Set/Nummer oder Set/Spalte=Wert',
   'table.code.unsavedTitle': 'Ohne Speichern schließen?',
   'table.code.unsavedMessage': 'Die Änderungen am Text des Tisches gehen verloren.',
   'table.code.discard': 'Ohne Speichern schließen',

@@ -6044,6 +6044,13 @@ export const es: Record<MessageKey, string> = {
   'table.badLinesHint':
     '{n:La línea|Las líneas} {lines} de la mesa {n:no se entiende y se omite|no se entienden y se omiten}. Haz clic para abrir el código y corregirlas.',
   'table.code.bad': 'Líneas no entendidas: {lines}',
+  'table.missingCards': '{n} {n:carta por corregir|cartas por corregir}',
+  'table.missingCardsHint':
+    'Algunas cartas de la mesa no están en su set, o se colocan más veces que sus copias. Haz clic para abrir el código y corregirlas.',
+  'table.missingCardsLine': 'Línea {line}, {ref}: {problem}',
+  'table.card.tooMany':
+    'La mesa la coloca {n} veces con {players} {players:jugador|jugadores}, pero el set tiene {copies} {copies:copia|copias}',
+  'table.card.badRef': '«{ref}» no es una carta: escribe Set/número o Set/columna=valor',
   'table.code.unsavedTitle': '¿Cerrar sin guardar?',
   'table.code.unsavedMessage': 'Se perderán los cambios en el texto de la mesa.',
   'table.code.discard': 'Cerrar sin guardar',

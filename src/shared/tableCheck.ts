@@ -1,7 +1,19 @@
 // Lo schema di un file tables/<nome>.table e il suo controllo: righe che non si capiscono e set che
 // il progetto non ha. Lo usano l'app (avviso nella barra del tavolo) e `stella check`.
 import { evaluateFormula } from './model/formula'
-import { parseTableSchema, seatChoices, type TableSchema } from './tableSchema'
+import { rowToCard } from './model/bind'
+import { copiesColumn } from './model/copies'
+import { anatomyCardSource, findCard, isMessage, parseCardRef } from './model/document'
+import { msg, type Message } from './messages'
+import type { LoadedSet } from './project'
+import {
+  parseTableSchema,
+  seatChoices,
+  seatPick,
+  withRow,
+  type TableArea,
+  type TableSchema
+} from './tableSchema'
 import { pickDist } from './tableAuto'
 import {
   defaultPicks,
@@ -258,4 +270,127 @@ function pickProblems(s: TableSchema, lines: string[]): TableProblem[] {
     }
   }
   return out
+}
+
+/** Una carta dello schema che il tavolo non riesce a mettere, o che chiede più copie di quante ce ne sono */
+export interface TableCardProblem {
+  line: number
+  /** Il riferimento com'è scritto (con {seat} già sostituito) */
+  ref: string
+  message: Message
+}
+
+/** I riferimenti alle carte di un'area per un posto (da 0; null = area comune), con la riga */
+function areaCardRefs(
+  a: TableArea,
+  seat: number | null,
+  lineOf: (from: number) => number,
+  lines: string[]
+): { ref: string; line: number; placed: boolean }[] {
+  const out: { ref: string; line: number; placed: boolean }[] = []
+  const fix = (ref: string): string =>
+    seat === null ? ref : seatPick(ref, seat).replaceAll('{seat}', String(seat + 1))
+  const findLine = (ref: string): number =>
+    lines.findIndex((l) => !/^\s*\/\//.test(l) && l.includes(ref)) + 1
+  for (const it of a.setup.items) {
+    // i mazzi prendono tutto il set: il set lo controlla tableProblems
+    const refs = it.kind === 'card' ? [it.card] : 'cards' in it ? it.cards : []
+    for (const r of refs) out.push({ ref: fix(r), line: lineOf(it.from), placed: true })
+  }
+  // riserve e sacchetti non tolgono carte ai mazzi: si controlla solo che la carta ci sia
+  for (const s of a.supplies) out.push({ ref: fix(s.card), line: findLine(s.card), placed: false })
+  for (const b of a.bags)
+    for (const i of b.items) out.push({ ref: fix(i.card), line: findLine(i.card), placed: false })
+  // un set mancante e un posto senza voce in {seat:A|B} li dice già tableProblems
+  return out.filter((x) => x.ref && !x.ref.startsWith('@') && !x.ref.startsWith('/'))
+}
+
+/**
+ * Le carte dello schema del tavolo che non si trovano nel loro set (`card Set/5` con un set di 3
+ * righe, `card Set/Nome=X` senza X) e quelle messe più volte delle copie del set. Con `choice`
+ * per quella partita (giocatori e varianti), se no per tutti i numeri di giocatori.
+ */
+export function tableCardProblems(
+  text: string,
+  sets: LoadedSet[],
+  choice?: VariantChoice
+): TableCardProblem[] {
+  const lineOf = (from: number): number => text.slice(0, from).split('\n').length
+  const lines = text.split('\n')
+  // un set che non c'è lo segnala già tableProblems
+  const known = (ref: string): boolean => {
+    const name = refSetName(ref)?.trim().toLowerCase()
+    return sets.some((s) => s.name.trim().toLowerCase() === name)
+  }
+  const out: TableCardProblem[] = []
+  const seen = new Set<string>()
+  const add = (p: TableCardProblem): void => {
+    const key = `${p.line}|${p.ref}|${p.message.key}`
+    if (seen.has(key)) return
+    seen.add(key)
+    out.push(p)
+  }
+  const variants = hasVariants(text) ? variantsOf(text) : []
+  const all = tableFileSchema(text, variants.length ? 'all' : undefined)
+  // la partita in corso: solo il suo numero di giocatori e le sue varianti
+  const passes: { n: number; count: boolean; s: TableSchema }[] = []
+  if (choice)
+    passes.push({
+      n: choice.players,
+      count: true,
+      s: variants.length ? tableFileSchema(text, choice) : all
+    })
+  else {
+    const { min, max } = all.players
+    for (let n = min; n <= Math.min(max, min + 12); n++)
+      passes.push({
+        n,
+        count: true,
+        s: variants.length
+          ? tableFileSchema(text, { players: n, picks: defaultPicks(variants) })
+          : all
+      })
+    // con le varianti le copie si contano per la scelta di base, le righe si leggono tutte
+    if (variants.length) passes.push({ n: Math.min(max, min + 12), count: false, s: all })
+  }
+  for (const { n, count, s } of passes) {
+    // quante volte lo schema mette ogni carta sul tavolo
+    const used = new Map<string, { n: number; ref: string; line: number; copies: number }>()
+    for (const a of s.areas)
+      for (const seat of a.kind === 'common' ? [null] : Array.from({ length: n }, (_, k) => k))
+        for (const r of areaCardRefs(a, seat, lineOf, lines)) {
+          if (!known(r.ref)) continue
+          const ref = parseCardRef(anatomyCardSource(withRow(r.ref)))
+          if (isMessage(ref)) {
+            add({ line: r.line, ref: r.ref, message: msg('table.card.badRef', { ref: r.ref }) })
+            continue
+          }
+          const found = findCard(ref, sets)
+          if (isMessage(found)) {
+            add({ line: r.line, ref: r.ref, message: found })
+            continue
+          }
+          if (!r.placed || !count) continue
+          const key = `${found.set.name}\u0000${found.row}`
+          const u = used.get(key)
+          if (u) u.n++
+          else {
+            const data = found.set.data!
+            const copies = rowToCard(
+              data.headers,
+              data.rows[found.row],
+              copiesColumn(found.set)
+            ).amount
+            used.set(key, { n: 1, ref: r.ref, line: r.line, copies })
+          }
+        }
+    for (const u of used.values())
+      if (u.n > u.copies)
+        add({
+          line: u.line,
+          ref: u.ref,
+          message: msg('table.card.tooMany', { ref: u.ref, n: u.n, players: n, copies: u.copies })
+        })
+  }
+  return out.sort((x, y) => x.line - y.line)
 }

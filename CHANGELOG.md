@@ -4,6 +4,19 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixed
+
+- **Cards the table cannot place.** A `card` line of a game table that asks for a row the set doesn't have (`card Set/2` in a set with one row) or a value no row has (`card Set/Name=X`) used to be skipped without a word. Now `stella check` reports it, and the bar above the table shows **⚠ N cards to fix**: the button opens the code, which lists them at the top and colors their lines. Both also report a card placed more times than the copies of its set.
+
+### Italiano
+
+#### Correzioni
+
+- **Carte che il tavolo non riesce a mettere.** Una riga `card` di un tavolo di gioco che chiede una riga che il set non ha (`card Set/2` in un set con una riga) o un valore che nessuna riga ha (`card Set/Nome=X`) veniva saltata senza dire niente. Ora `stella check` la segnala, e la barra sopra il tavolo mostra **⚠ N carte da sistemare**: il pulsante apre il codice, che le elenca in alto e ne colora le righe. Tutti e due segnalano anche una carta messa più volte delle copie del suo set.
 ## 1.22.0-beta.8
 
 ### English

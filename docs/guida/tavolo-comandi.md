@@ -58,7 +58,7 @@ Il blocco finisce alla prima riga che torna al margine. Usa sempre lo stesso num
 
 ### Quando qualcosa non va
 
-Se il tavolo non capisce una riga, non si blocca: la salta. In **Codice** le righe non capite vengono elencate, e la barra sopra il tavolo dice quante sono, con un pulsante che apre il codice. Controlla prima di tutto:
+Se il tavolo non capisce una riga, non si blocca: la salta. In **Codice** le righe non capite vengono elencate, e la barra sopra il tavolo dice quante sono, con un pulsante che apre il codice. Allo stesso modo la barra avvisa delle carte che non può mettere (`card Set/5` quando il set ha solo tre righe, `card Set/Nome=X` quando nessuna riga ha quel valore) e di quelle messe più volte delle copie del set, con il numero di giocatori della partita: il pulsante **⚠ N carte da sistemare** apre il codice, che le elenca in alto e ne colora le righe. Controlla prima di tutto:
 
 - le virgolette: ogni `"` deve avere la sua compagna;
 - gli spazi: `name=reperti` va bene, `name = reperti` no;
@@ -459,7 +459,7 @@ Quando una riga non funziona:
 3. per un'automazione, aggiungi una riga `log "arrivo qui"` in cima: se nel registro non compare, il problema è in `on` o in `if`;
 4. riduci: commenta con `//` metà delle righe e vedi quale metà dà il problema.
 
-Dal terminale, `stella check <cartella del progetto>` controlla tutto il progetto, tavoli e bot compresi: righe non capite (in ogni variante e numero di giocatori), set che il progetto non ha, calcoli che mancano, formule sbagliate, posti che il tavolo non ha e, nei bot, passi e pulsanti che non esistono. Come lanciarlo è spiegato in [cli.md](../cli.md).
+Dal terminale, `stella check <cartella del progetto>` controlla tutto il progetto, tavoli e bot compresi: righe non capite (in ogni variante e numero di giocatori), set che il progetto non ha, carte che il set non ha o messe più volte delle sue copie, calcoli che mancano, formule sbagliate, posti che il tavolo non ha e, nei bot, passi e pulsanti che non esistono. Come lanciarlo è spiegato in [cli.md](../cli.md).
 
 ## Parte 2 — Riferimento
 

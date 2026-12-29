@@ -58,7 +58,7 @@ The block ends at the first line that goes back to the margin. Always use the sa
 
 ### When something goes wrong
 
-If the table doesn't understand a line, it doesn't stop: it skips it. In **Code** the lines it doesn't understand are listed, and the bar above the table says how many there are, with a button that opens the code. Check first of all:
+If the table doesn't understand a line, it doesn't stop: it skips it. In **Code** the lines it doesn't understand are listed, and the bar above the table says how many there are, with a button that opens the code. In the same way the bar warns about cards it cannot place (`card Set/5` when the set has only three rows, `card Set/Name=X` when no row has that value) and about cards placed more times than the copies of the set, with the number of players of the game: the **⚠ N cards to fix** button opens the code, which lists them at the top and colors their lines. Check first of all:
 
 - quotes: every `"` needs its partner;
 - spaces: `name=specimens` is fine, `name = specimens` is not;
@@ -459,7 +459,7 @@ When a line doesn't work:
 3. for an automation, add a `log "got here"` line at the top: if it doesn't appear in the log, the problem is in `on` or `if`;
 4. narrow it down: comment out half of the lines with `//` and see which half causes the problem.
 
-From the terminal, `stella check <project folder>` checks the whole project, tables and bots included: lines it doesn't understand (in every variant and player count), sets the project doesn't have, missing calculations, wrong formulas, places the table doesn't have and, in bots, steps and buttons that don't exist. How to run it is explained in [cli.en.md](../cli.en.md).
+From the terminal, `stella check <project folder>` checks the whole project, tables and bots included: lines it doesn't understand (in every variant and player count), sets the project doesn't have, cards the set doesn't have or placed more times than its copies, missing calculations, wrong formulas, places the table doesn't have and, in bots, steps and buttons that don't exist. How to run it is explained in [cli.en.md](../cli.en.md).
 
 ## Part 2 — Reference
 

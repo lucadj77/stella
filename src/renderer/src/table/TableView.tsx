@@ -231,6 +231,7 @@ import {
   tableLayer,
   tableSources,
   tableBadLines,
+  tableCardProblems,
   tableFileSchema,
   seatArea,
   type GameLayout,
@@ -2804,11 +2805,24 @@ export default function TableView({
       ? (project.tables ?? []).find((f) => f.name === source.doc)?.text
       : undefined
   const tableBad = useMemo(() => (sourceText ? tableBadLines(sourceText) : []), [sourceText])
+  /**
+   * Le carte dello schema che il tavolo non riesce a mettere (riga o valore che il set non ha) o
+   * che chiede più volte delle copie, per i giocatori e le varianti di questa partita
+   */
+  const cardBad = useMemo(
+    () => (sourceText ? tableCardProblems(sourceText, sets, choice) : []),
+    [sourceText, sets, choice]
+  )
   /** Le righe che il tavolo non capisce, da 1 */
   const codeBad = useMemo(() => {
     if (!code) return []
     return tableBadLines(code.text)
   }, [code])
+  /** Le carte del codice che si sta scrivendo che il tavolo non riesce a mettere */
+  const codeCards = useMemo(
+    () => (code ? tableCardProblems(code.text, sets, choice) : []),
+    [code, sets, choice]
+  )
   const saveCode = (): void => {
     if (!code) return
     onSaveTable(code.doc, code.text.endsWith('\n') ? code.text : code.text + '\n')
@@ -7911,6 +7925,21 @@ export default function TableView({
                 ⚠ {t('table.badLines', { n: tableBad.length })}
               </button>
             )}
+            {!observer && !guest && cardBad.length > 0 && !code && (
+              <button
+                className="table-bad-lines"
+                data-phone="hide"
+                onClick={openCode}
+                title={[
+                  t('table.missingCardsHint'),
+                  ...cardBad.map((p) =>
+                    t('table.missingCardsLine', { line: p.line, ref: p.ref, problem: t(p.message) })
+                  )
+                ].join('\n')}
+              >
+                ⚠ {t('table.missingCards', { n: cardBad.length })}
+              </button>
+            )}
             {!observer && !editing && !guest && (
               <button
                 className="table-iconable table-btn-prepare"
@@ -8773,9 +8802,23 @@ export default function TableView({
                           : t('table.edit.unsaved')}
                     </span>
                   </div>
+                  {codeCards.length > 0 && (
+                    <ul className="table-code-cards">
+                      {codeCards.map((p, k) => (
+                        <li key={k}>
+                          ⚠{' '}
+                          {t('table.missingCardsLine', {
+                            line: p.line,
+                            ref: p.ref,
+                            problem: t(p.message)
+                          })}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <CodeText
                     value={code.text}
-                    bad={codeBad}
+                    bad={[...new Set([...codeBad, ...codeCards.map((p) => p.line)])]}
                     onChange={(text) => setCode({ ...code, text })}
                     onKeyDown={(e) => {
                       e.stopPropagation()
