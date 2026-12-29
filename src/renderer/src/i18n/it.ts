@@ -6160,9 +6160,11 @@ export const it: Record<MessageKey, string> = {
   'table.net.unpublished':
     'Dopo 30 minuti Cloudflare non ha ancora attivato i link: chi li apre non troverebbe la partita. È un problema di Cloudflare, non della partita. Riprova più tardi, oppure scegli «Sulla mia rete Wi-Fi» se giocate nella stessa rete.',
   'table.net.tunnelClosed':
-    'Il link pubblico si è chiuso (cloudflared si è fermato): gli ospiti non possono più entrare da lì. Premi di nuovo «Link pubblico» per averne uno nuovo.',
+    'Il link pubblico si è chiuso (il collegamento si è interrotto): gli ospiti non possono più entrare da lì. Premi di nuovo «Link pubblico» per averne uno nuovo.',
   'table.net.noCloudflared':
     'Stella non è riuscita a scaricare cloudflared, il programma gratuito di Cloudflare che fa il link pubblico (controlla la connessione). Puoi anche installarlo tu — macOS: brew install cloudflared; Windows: winget install Cloudflare.cloudflared — poi premi di nuovo il pulsante.',
+  'table.net.oldVersion':
+    "La tua versione di Stella non è più sul sito: gli ospiti aprono la versione web più recente e potrebbero non riuscire a entrare. Aggiorna Stella all'ultima versione.",
   'table.net.noPage':
     'I link aprono la versione web di Stella (beta) e la collegano a questo computer.',
   'table.net.people': 'Al tavolo',
@@ -6480,12 +6482,12 @@ export const it: Record<MessageKey, string> = {
   'table.net.pinIs': 'Codice per entrare (dillo a chi gioca):',
   'table.net.publicWarn.title': 'Aprire la partita a Internet?',
   'table.net.publicWarn.what':
-    'Stella avvia cloudflared, un programma gratuito di Cloudflare: dà un link pubblico (https://….trycloudflare.com) che porta solo a questa partita, non al resto del computer. Il link è casuale, non compare in nessun elenco e smette di funzionare quando chiudi la partita.',
+    'Stella apre una stanza sul ripetitore di Stella e ti dà un link pubblico che porta solo a questa partita, non al resto del computer. Il link è casuale, non compare in nessun elenco e smette di funzionare quando chiudi la partita.',
   'table.net.publicWarn.pin': 'Si siede al tavolo solo chi conosce il codice per entrare.',
   'table.net.publicWarn.noPin':
     "Non c'è un codice per entrare: chiunque riceva il link può entrare, almeno a guardare. Dallo solo a chi gioca, oppure imposta un codice in una partita nuova in rete.",
   'table.net.publicWarn.cloudflare':
-    'Le mosse e i file del gioco passano dai server di Cloudflare, cifrati lungo la strada; Cloudflare potrebbe tecnicamente leggerli, come per ogni sito che serve. I link rapidi di Cloudflare sono pensati per le prove: non hanno garanzie di funzionamento.',
+    'Le mosse e i file del gioco passano dal ripetitore di Stella, che gira sui server di Cloudflare, cifrati lungo la strada: il ripetitore non salva niente, ma Cloudflare potrebbe tecnicamente leggerli, come per ogni sito che serve. Se il ripetitore non risponde, Stella usa un link rapido di Cloudflare (cloudflared).',
   'table.net.publicWarn.files':
     'Chi gioca riceve solo i file del gioco (dati, template, immagini, font e questo tavolo), non note, documenti, playtest, partite salvate o altri tavoli. Altre cose tenute nella cartella del progetto arrivano anche a loro.',
   'table.net.publicWarn.download':

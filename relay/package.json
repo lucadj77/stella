@@ -1,0 +1,16 @@
+{
+  "name": "stella-relay",
+  "private": true,
+  "description": "Stella table relay: links a host's Stella app and its guests' browsers through a Cloudflare Durable Object, one room per table",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "wrangler": "^4.50.0"
+  }
+}

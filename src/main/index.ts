@@ -66,6 +66,7 @@ import { createProject } from './project/create'
 import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project/projectZip'
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openPublicTunnel, type Tunnel } from './table/tunnel'
+import { guestPage, openRelay, relayUrl } from './table/relay'
 import { networkInterfaces } from 'os'
 import type {
   NetAsk,
@@ -833,6 +834,8 @@ function registerIpc(): void {
   // ——— il tavolo di gioco in rete: questo computer fa da host ———
   let tableHost: TableHost | null = null
   let tunnel: Tunnel | null = null
+  /** La pagina degli ospiti del link pubblico, quando passa dal ripetitore */
+  let tunnelPage: { page: string; outdated: boolean } | null = null
   /** Cresce a ogni chiusura del tavolo: un link che si sta ancora aprendo non serve più */
   let tunnelRun = 0
   const sendNet = (e: NetHostEvent): void => {
@@ -877,6 +880,8 @@ function registerIpc(): void {
       lan,
       servesPage: !!tableWebDir(),
       tunnel: tunnel?.url ?? null,
+      tunnelPage: tunnelPage?.page ?? null,
+      tunnelOutdated: tunnelPage?.outdated ?? false,
       people: tableHost.people()
     }
   })
@@ -892,7 +897,18 @@ function registerIpc(): void {
         tunnel = null
         sendNet({ type: 'tunnel', closed: true })
       }
-      opened = await openPublicTunnel(port, own, {
+      // prima il ripetitore di Stella (link subito); se non risponde, il tunnel di Cloudflare
+      const relay = relayUrl()
+      if (relay)
+        opened = await openRelay(port, relay, { onExit }).catch((e: Error) => {
+          console.warn('Stella relay:', e.message)
+          return null
+        })
+      if (run !== tunnelRun) {
+        opened?.close()
+        throw new Error('not hosting')
+      }
+      opened ??= await openPublicTunnel(port, own, {
         cancelled: () => run !== tunnelRun,
         onStatus: (attempt, slow) => sendNet({ type: 'tunnel', attempt, slow }),
         onExit
@@ -902,13 +918,26 @@ function registerIpc(): void {
         throw new Error('not hosting')
       }
       tunnel = opened
+      tunnelPage = null
+      if (relay && opened.url.startsWith(relay)) {
+        const local = tableWebDir() ? `http://localhost:${port}/` : null
+        tunnelPage = await guestPage(app.getVersion(), app.isPackaged, local)
+      }
     }
-    return tunnel.url
+    return {
+      url: tunnel.url,
+      page: tunnelPage?.page ?? null,
+      outdated: tunnelPage?.outdated ?? false
+    }
   })
   ipcMain.handle('tableNet:tunnelCancel', () => {
     if (!tunnel) tunnelRun++
   })
-  ipcMain.handle('tableNet:hasTunnel', () => hasCloudflared(join(app.getPath('userData'), 'bin')))
+  // con il ripetitore non serve scaricare niente (cloudflared resta la riserva)
+  ipcMain.handle(
+    'tableNet:hasTunnel',
+    async () => !!relayUrl() || hasCloudflared(join(app.getPath('userData'), 'bin'))
+  )
   ipcMain.handle('tableNet:stop', () => stopTableHost())
   ipcMain.on('tableNet:publish', (_, game: NetGame, views: Record<string, NetView>) =>
     tableHost?.publish(game, views)

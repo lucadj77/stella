@@ -6245,9 +6245,11 @@ export const de: Record<MessageKey, string> = {
   'table.net.unpublished':
     'Nach 30 Minuten hat Cloudflare die Links noch nicht aktiviert: Wer sie öffnet, fände die Partie nicht. Das ist ein Problem von Cloudflare, nicht der Partie. Versuche es später erneut oder wähle „In meinem WLAN“, wenn ihr im selben Netz spielt.',
   'table.net.tunnelClosed':
-    'Der öffentliche Link wurde geschlossen (cloudflared hat sich beendet): Gäste können darüber nicht mehr beitreten. Drücke erneut auf „Öffentlicher Link“, um einen neuen zu erhalten.',
+    'Der öffentliche Link wurde geschlossen (die Verbindung ist abgebrochen): Gäste können darüber nicht mehr beitreten. Drücke erneut auf „Öffentlicher Link“, um einen neuen zu erhalten.',
   'table.net.noCloudflared':
     'Stella konnte cloudflared nicht herunterladen, das kostenlose Cloudflare-Programm hinter dem öffentlichen Link (prüfe die Verbindung). Du kannst es auch selbst installieren — macOS: brew install cloudflared; Windows: winget install Cloudflare.cloudflared — und dann erneut auf die Schaltfläche klicken.',
+  'table.net.oldVersion':
+    'Deine Stella-Version ist nicht mehr auf der Website: Gäste öffnen die neueste Webversion und können eventuell nicht beitreten. Aktualisiere Stella auf die neueste Version.',
   'table.net.noPage':
     'Die Links öffnen die Stella-Web-App (Beta) und verbinden sie mit diesem Computer.',
   'table.net.people': 'Am Tisch',
@@ -6567,12 +6569,12 @@ export const de: Record<MessageKey, string> = {
   'table.net.pinIs': 'Beitrittscode (nenne ihn den Spielern):',
   'table.net.publicWarn.title': 'Das Spiel für das Internet öffnen?',
   'table.net.publicWarn.what':
-    'Stella startet cloudflared, ein kostenloses Cloudflare-Programm: Es erzeugt einen öffentlichen Link (https://….trycloudflare.com), der nur zu dieser Partie führt, nicht zum Rest deines Computers. Der Link ist zufällig, nirgends aufgelistet und funktioniert nicht mehr, wenn du die Partie beendest.',
+    'Stella öffnet einen Raum auf dem Stella-Relay und gibt dir einen öffentlichen Link, der nur zu dieser Partie führt, nicht zum Rest deines Computers. Der Link ist zufällig, nirgends aufgelistet und funktioniert nicht mehr, wenn du die Partie beendest.',
   'table.net.publicWarn.pin': 'Nur wer den Beitrittscode kennt, kann sich an den Tisch setzen.',
   'table.net.publicWarn.noPin':
     'Es gibt keinen Beitrittscode: Jeder, der den Link bekommt, kann hineinkommen, zumindest um zuzuschauen. Teile ihn nur mit den Spielern oder lege in einer neuen Online-Partie einen Code fest.',
   'table.net.publicWarn.cloudflare':
-    'Die Aktionen und die Spieldateien laufen über die Server von Cloudflare, unterwegs verschlüsselt; Cloudflare könnte sie technisch lesen, wie bei jeder Seite, die es ausliefert. Die Quick-Links von Cloudflare sind für Tests gedacht: Sie haben keine Verfügbarkeitsgarantie.',
+    'Die Aktionen und die Spieldateien laufen über das Stella-Relay, das auf den Servern von Cloudflare läuft, unterwegs verschlüsselt: Das Relay speichert nichts, aber Cloudflare könnte sie technisch lesen, wie bei jeder Seite, die es ausliefert. Antwortet das Relay nicht, nutzt Stella einen Quick-Link von Cloudflare (cloudflared).',
   'table.net.publicWarn.files':
     'Die Spieler erhalten nur die Spieldateien (Daten, Vorlagen, Bilder, Schriften und diesen Tisch), keine Notizen, Dokumente, Testspiele, gespeicherten Partien oder anderen Tische. Alles andere, was im Projektordner liegt, geht ebenfalls an sie.',
   'table.net.publicWarn.download':

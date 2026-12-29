@@ -6250,9 +6250,11 @@ export const fr: Record<MessageKey, string> = {
   'table.net.unpublished':
     "Après 30 minutes, Cloudflare n'a toujours pas activé les liens : qui les ouvre ne trouverait pas la partie. C'est un problème de Cloudflare, pas de la partie. Réessayez plus tard, ou choisissez « Sur mon réseau Wi-Fi » si vous jouez sur le même réseau.",
   'table.net.tunnelClosed':
-    "Le lien public s'est fermé (cloudflared s'est arrêté) : les invités ne peuvent plus entrer par là. Appuyez de nouveau sur « Lien public » pour en avoir un nouveau.",
+    "Le lien public s'est fermé (la connexion s'est interrompue) : les invités ne peuvent plus entrer par là. Appuyez de nouveau sur « Lien public » pour en avoir un nouveau.",
   'table.net.noCloudflared':
     "Stella n'a pas pu télécharger cloudflared, le programme gratuit de Cloudflare derrière le lien public (vérifiez la connexion). Vous pouvez aussi l'installer vous-même — macOS : brew install cloudflared ; Windows : winget install Cloudflare.cloudflared — puis appuyez à nouveau sur le bouton.",
+  'table.net.oldVersion':
+    "Votre version de Stella n'est plus sur le site : les invités ouvrent la version web la plus récente et risquent de ne pas pouvoir entrer. Mettez Stella à jour avec la dernière version.",
   'table.net.noPage':
     "Les liens ouvrent l'application web Stella (bêta) et la connectent à cet ordinateur.",
   'table.net.people': 'À la table',
@@ -6573,13 +6575,13 @@ export const fr: Record<MessageKey, string> = {
   'table.net.pinIs': 'Code pour rejoindre (communiquez-le aux joueurs) :',
   'table.net.publicWarn.title': 'Ouvrir la partie à Internet ?',
   'table.net.publicWarn.what':
-    "Stella lance cloudflared, un programme gratuit de Cloudflare : il fournit un lien public (https://….trycloudflare.com) qui mène seulement à cette partie, pas au reste de votre ordinateur. Le lien est aléatoire, n'est répertorié nulle part et cesse de fonctionner quand vous arrêtez la partie.",
+    "Stella ouvre une salle sur le relais de Stella et vous donne un lien public qui mène seulement à cette partie, pas au reste de votre ordinateur. Le lien est aléatoire, n'est répertorié nulle part et cesse de fonctionner quand vous arrêtez la partie.",
   'table.net.publicWarn.pin':
     "Seuls ceux qui connaissent le code pour rejoindre peuvent s'asseoir à la table.",
   'table.net.publicWarn.noPin':
     "Il n'y a pas de code pour rejoindre : toute personne qui obtient le lien peut entrer, au moins pour regarder. Ne le partagez qu'avec les joueurs, ou définissez un code dans une nouvelle partie en ligne.",
   'table.net.publicWarn.cloudflare':
-    "Les coups et les fichiers de la partie passent par les serveurs de Cloudflare, chiffrés en route ; Cloudflare pourrait techniquement les lire, comme pour n'importe quel site qu'il dessert. Les liens rapides de Cloudflare sont conçus pour les tests : ils n'offrent aucune garantie de disponibilité.",
+    "Les coups et les fichiers de la partie passent par le relais de Stella, qui tourne sur les serveurs de Cloudflare, chiffrés en route : le relais ne garde rien, mais Cloudflare pourrait techniquement les lire, comme pour n'importe quel site qu'il dessert. Si le relais ne répond pas, Stella utilise un lien rapide de Cloudflare (cloudflared).",
   'table.net.publicWarn.files':
     "Les joueurs reçoivent seulement les fichiers de la partie (données, modèles, images, polices et cette table), pas les notes, documents, playtests, parties enregistrées ni autres tables. Tout ce qui est rangé d'autre dans le dossier du projet leur est aussi envoyé.",
   'table.net.publicWarn.download':
