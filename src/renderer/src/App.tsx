@@ -5483,10 +5483,13 @@ function App(): React.JSX.Element {
                                             )
                                         }}
                                         onOpenSet={(index) => setSelected({ kind: 'set', index })}
+                                        // nella scheda Template il ⋯ agisce sul template aperto
                                         menu={
-                                          componentSet
-                                            ? setMenu(project.sets.indexOf(componentSet))
-                                            : undefined
+                                          editing
+                                            ? templateMenu(editing.name)
+                                            : componentSet
+                                              ? setMenu(project.sets.indexOf(componentSet))
+                                              : undefined
                                         }
                                       />
                                       <div className="component-body">
@@ -5535,7 +5538,10 @@ function App(): React.JSX.Element {
                                               const fam = variantFamily(project.templates, editing)
                                               if (fam.length) setVariantsFor(fam[0].name)
                                             }}
-                                            menu={templateMenu(editing.name)}
+                                            // con un set l'intestazione ha già il ⋯ del template
+                                            menu={
+                                              componentSet ? undefined : templateMenu(editing.name)
+                                            }
                                             restore={editorRestore}
                                             onRestored={clearEditorRestore}
                                             onOpenSet={(i, row) => {

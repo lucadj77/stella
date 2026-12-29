@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Fixed
+
+- **⋯ next to the name, in the Template tab.** It now acts on the template you are editing: **Duplicate** copies the template, not the set, and the menu also has **Derive**, **Variants…** and **Export package…** of the template. The set's menu is in the items tab, as before. The second ⋯ in the editor toolbar is gone, since it repeated the same menu.
+
+### Italiano
+
+#### Corretto
+
+- **⋯ accanto al nome, nella scheda Template.** Ora agisce sul template che stai modificando: **Duplica** copia il template, non il set, e nel menu ci sono anche **Deriva**, **Varianti…** ed **Esporta pacchetto…** del template. Il menu del set resta nella scheda degli elementi, come prima. Il secondo ⋯ nella barra dell'editor non c'è più, perché ripeteva lo stesso menu.
+
 ## 1.22.2-beta.1
 
 ### English
