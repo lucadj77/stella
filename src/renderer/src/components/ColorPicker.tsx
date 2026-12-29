@@ -32,6 +32,18 @@ import { SaveVariableContext, useVariableName } from './writing'
 
 const MODE_KEY = 'colorPickerMode'
 
+/** Il selettore sta in fondo alla pagina: sopra la finestra da cui si apre, anche quando questa
+ * sta più in alto delle altre (il testo avanzato di un documento, le finestre aperte da lì, il
+ * tavolo di gioco). Di base 1000, come prima. */
+function layerAbove(anchor: HTMLElement): number {
+  let top = 999
+  for (let el: HTMLElement | null = anchor; el; el = el.parentElement) {
+    const z = Number.parseInt(getComputedStyle(el).zIndex, 10)
+    if (Number.isFinite(z) && z > top) top = z
+  }
+  return top + 1
+}
+
 /** Selettori aperti uno dentro l'altro (i colori di una sfumatura): un clic in quello interno
  * non chiude quello esterno */
 const DepthContext = createContext(0)
@@ -119,7 +131,7 @@ export function ColorPopover({
   const [naming, setNaming] = useState(false)
   const [name, setName, nameError] = useVariableName()
   const boxRef = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
+  const [pos, setPos] = useState<{ left: number; top: number; z: number } | null>(null)
   const [start] = useState(value)
   const [mode, setModeState] = useState<'rgb' | 'hsl'>(() => {
     try {
@@ -195,7 +207,7 @@ export function ColorPopover({
     const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8))
     const below = r.bottom + 4
     const top = below + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 4) : below
-    setPos({ left, top })
+    setPos({ left, top, z: layerAbove(anchor) })
   }, [anchor, wide])
 
   useEffect(() => {
@@ -306,7 +318,7 @@ export function ColorPopover({
         data-depth={depth}
         role="dialog"
         aria-label={t('color.title')}
-        style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
+        style={pos ? { left: pos.left, top: pos.top, zIndex: pos.z } : { visibility: 'hidden' }}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >

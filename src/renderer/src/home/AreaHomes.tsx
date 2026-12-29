@@ -87,71 +87,51 @@ function Empty({
   )
 }
 
-const NEXT_KEY = 'home.next.closed'
+const PATHS_KEY = 'home.paths.open'
 
-/** «Che cosa vuoi fare adesso?»: quattro strade, in un riquadro che si chiude e resta chiuso */
-function Next({
-  started,
-  actions,
-  onPath
-}: {
-  /** Il progetto ha già dei componenti: il riquadro parte chiuso */
-  started: boolean
-  actions: [title: string, hint: string, run: () => void][]
-  onPath(id: PathId): void
-}): React.JSX.Element {
+/** I percorsi guidati, in un riquadro chiuso finché non lo si apre; la scelta resta */
+function GuidedPaths({ onPath }: { onPath(id: PathId): void }): React.JSX.Element {
   const { t } = useI18n()
   const [open, setOpen] = useState(() => {
     try {
-      const saved = localStorage.getItem(NEXT_KEY)
-      return saved === null ? !started : saved !== '1'
+      return localStorage.getItem(PATHS_KEY) === '1'
     } catch {
-      return !started
+      return false
     }
   })
   const toggle = (): void => {
     setOpen(!open)
     try {
-      localStorage.setItem(NEXT_KEY, open ? '1' : '0')
+      localStorage.setItem(PATHS_KEY, open ? '0' : '1')
     } catch {
-      // senza memoria locale il riquadro torna com'era alla prossima apertura
+      // senza memoria locale il riquadro torna chiuso alla prossima apertura
     }
   }
   return (
     <section className={open ? 'home-next' : 'home-next closed'}>
       <div className="home-next-head">
-        <h2>{t('home.next')}</h2>
+        <div>
+          <h2>{t('path.list')}</h2>
+          {!open && <div className="home-tile-detail">{t('home.pathsHint')}</div>}
+        </div>
         <button aria-expanded={open} onClick={toggle}>
           {open ? t('home.hide') : t('home.show')}
         </button>
       </div>
       {open && (
-        <div className="home-next-list">
-          {actions.map(([title, hint, run]) => (
-            <button key={title} className="home-next-item" onClick={run}>
-              <span className="home-tile-title">{title}</span>
-              <span className="home-tile-detail">{hint}</span>
+        <div className="home-next-list home-paths">
+          {GUIDED_PATHS.map((p) => (
+            <button key={p.id} className="home-next-item home-path" onClick={() => onPath(p.id)}>
+              <span className="home-tile-title">
+                <span className="home-path-icon" aria-hidden>
+                  ▶
+                </span>{' '}
+                {t(`path.${p.id}.title` as MessageKey)}
+              </span>
+              <span className="home-tile-detail">{t(`path.${p.id}.hint` as MessageKey)}</span>
             </button>
           ))}
         </div>
-      )}
-      {open && (
-        <>
-          <h3 className="home-paths-head">{t('path.list')}</h3>
-          <div className="home-next-list home-paths">
-            {GUIDED_PATHS.map((p) => (
-              <button key={p.id} className="home-next-item home-path" onClick={() => onPath(p.id)}>
-                <span className="home-tile-title">
-                  <span className="home-path-icon" aria-hidden>
-                    ▶
-                  </span>{' '}
-                  {t(`path.${p.id}.title` as MessageKey)}
-                </span>
-                <span className="home-tile-detail">{t(`path.${p.id}.hint` as MessageKey)}</span>
-              </button>
-            ))}
-          </div>
-        </>
       )}
     </section>
   )
@@ -179,7 +159,6 @@ export interface HomeActions {
   pasteReplies(): void
   manage(): void
   images(): void
-  exportAll(): void
   /** Fa partire un percorso guidato */
   startPath(id: PathId): void
   goArea(area: Area): void
@@ -579,7 +558,6 @@ function SummaryRow({
 export function ProjectHome({ project, actions, sync }: Props): React.JSX.Element {
   const { t } = useI18n()
   const count = (label: string, n: number): string => `${label}: ${n}`
-  const started = project.sets.some((s) => (s.data?.rows.length ?? 0) > 0)
   const order = project.file.order
   const [docs] = ordered(project.documents ?? [], order?.documents, 'documents', actions)
   const [notes] = ordered(project.notes ?? [], order?.notes, 'notes', actions)
@@ -609,16 +587,7 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
         </button>
       </div>
       {sync}
-      <Next
-        started={started}
-        onPath={actions.startPath}
-        actions={[
-          [t('home.next.component'), t('home.next.componentHint'), actions.newSet],
-          [t('home.next.document'), t('home.next.documentHint'), actions.newDocument],
-          [t('home.next.table'), t('home.next.tableHint'), () => actions.openTable(null)],
-          [t('home.next.export'), t('home.next.exportHint'), actions.exportAll]
-        ]}
-      />
+      <GuidedPaths onPath={actions.startPath} />
       <SummaryRow
         title={t('area.components')}
         items={project.sets.flatMap((s, i) => {

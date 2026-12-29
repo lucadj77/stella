@@ -117,6 +117,30 @@ describe('file, mani, caselle e frecce agganciate', () => {
     expect(v.boxes[0]).toMatchObject({ x: 0, y: 0 })
   })
 
+  it('ruota tutta la fila e tutta la mano, e scrive rotate=', () => {
+    const s = setup('row Carte/1-3 10,10 gap=5 rotate=90\nhand Carte/1-3 0,0 spread=60 rotate=180')
+    expect(s.items[0]).toMatchObject({ kind: 'row', rotate: 90 })
+    expect(s.items[1]).toMatchObject({ kind: 'hand', rotate: 180 })
+    expect(setupSource(s)).toContain('row Carte/1-3 10,10 gap=5 rotate=90')
+    expect(setupSource(s)).toContain('rotate=180')
+    // la fila girata di 90°: il riquadro scambia le misure, le carte girano su sé stesse e vanno
+    // dall'alto in basso
+    const v = setupView(s, sets, templates, 1000, 3)
+    expect(v.boxes[0].x).toBeCloseTo(10)
+    expect(v.boxes[0].y).toBeCloseTo(10)
+    expect(v.boxes[0].w).toBeCloseTo(30)
+    expect(v.boxes[0].h).toBeCloseTo(3 * 20 + 2 * 5)
+    const row = s.items[0]
+    if (row.kind !== 'row') throw new Error('not a row')
+    const cards = spreadCards(row, sets, templates).cards
+    expect(cards.map((c) => c.rotate)).toEqual([90, 90, 90])
+    expect(cards[0].cy).toBeLessThan(cards[2].cy)
+    // la mano capovolta occupa lo stesso riquadro di quella dritta
+    const straight = setupView(setup('hand Carte/1-3 0,0 spread=60'), sets, templates, 1000, 3)
+    expect(v.boxes[1].w).toBeCloseTo(straight.boxes[0].w)
+    expect(v.boxes[1].h).toBeCloseTo(straight.boxes[0].h)
+  })
+
   it('mette il segnalino al centro della casella, anche con la plancia girata', () => {
     const s = setup('card Plance/1 10,10 name=p\ncard Carte/1 on=@p cell=2,1')
     const v = setupView(s, sets, templates, 1000, 3)

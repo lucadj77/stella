@@ -108,6 +108,8 @@ export type SetupItem = Common &
         gap?: number
         /** In fila verso destra (di base) o in colonna verso il basso */
         direction?: 'right' | 'down'
+        /** Rotazione di tutte le carte attorno al loro centro, in gradi; assente = 0 */
+        rotate?: number
         label: string
         /** Sopra le caselle di una plancia: i centri delle carte, calcolati (non si scrivono) */
         cellCenters?: { x: number; y: number }[]
@@ -119,6 +121,8 @@ export type SetupItem = Common &
         y: number
         /** Apertura del ventaglio in gradi; assente = 30 */
         spread?: number
+        /** Rotazione di tutte le carte attorno al loro centro, in gradi; assente = 0 */
+        rotate?: number
         label: string
         /** Sopra le caselle di una plancia: i centri delle carte, calcolati (non si scrivono) */
         cellCenters?: { x: number; y: number }[]
@@ -644,6 +648,7 @@ function parseItem(line: string, from: number): SetupItem | null {
             label: label ?? '',
             ...(n('gap') !== undefined && n('gap') !== SETUP_ROW_GAP ? { gap: n('gap') } : {}),
             ...(s('direction') === 'down' ? { direction: 'down' as const } : {}),
+            ...(rotate ? { rotate } : {}),
             ...cards,
             ...common
           }
@@ -656,6 +661,7 @@ function parseItem(line: string, from: number): SetupItem | null {
             ...(n('spread') !== undefined && n('spread') !== SETUP_HAND_SPREAD
               ? { spread: Math.max(0, Math.min(180, n('spread')!)) }
               : {}),
+            ...(rotate ? { rotate } : {}),
             ...cards,
             ...common
           }
@@ -855,9 +861,9 @@ export function setupLine(it: SetupItem): string {
     case 'deck':
       return `deck ${ref(it.card)} ${at(it)} count=${it.count}${rot(it.rotate)}${cardOpts(it)}${end(it.label)}`
     case 'row':
-      return `row ${cardListSource(it.cards)} ${at(it)}${it.gap !== undefined ? ` gap=${r(it.gap)}` : ''}${it.direction === 'down' ? ' direction=down' : ''}${cardOpts(it)}${end(it.label)}`
+      return `row ${cardListSource(it.cards)} ${at(it)}${it.gap !== undefined ? ` gap=${r(it.gap)}` : ''}${it.direction === 'down' ? ' direction=down' : ''}${rot(it.rotate)}${cardOpts(it)}${end(it.label)}`
     case 'hand':
-      return `hand ${cardListSource(it.cards)} ${at(it)}${it.spread !== undefined ? ` spread=${r(it.spread)}` : ''}${cardOpts(it)}${end(it.label)}`
+      return `hand ${cardListSource(it.cards)} ${at(it)}${it.spread !== undefined ? ` spread=${r(it.spread)}` : ''}${rot(it.rotate)}${cardOpts(it)}${end(it.label)}`
     case 'zone':
       return `zone ${at(it)} ${r(it.w)}x${r(it.h)}${rot(it.rotate)}${paintOpts(it)}${end(it.label)}`
     case 'shape':
