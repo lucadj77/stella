@@ -511,8 +511,8 @@ export interface Api {
   /** Il tavolo di gioco in rete: questo computer fa da host (solo app desktop) */
   /** pin: il codice che chi entra deve dare ('' o assente = nessuno) */
   tableNetStart(projectName: string, pin?: string): Promise<TableNetInfo>
-  /** Apre il collegamento pubblico (cloudflared); dà l'indirizzo https */
-  tableNetTunnel(): Promise<string>
+  /** Apre il collegamento pubblico (ripetitore di Stella, o cloudflared se non risponde) */
+  tableNetTunnel(): Promise<TableNetPublic>
   /** cloudflared c'è già (installato o scaricato da Stella): se no il link pubblico lo scarica */
   tableNetHasTunnel(): Promise<boolean>
   /** Smette di aspettare il link pubblico che Cloudflare non attiva */
@@ -909,5 +909,17 @@ export interface TableNetInfo {
   /** Il server dà anche la pagina del tavolo (la versione web è nell'app) */
   servesPage: boolean
   tunnel: string | null
+  /** La pagina per gli ospiti del link pubblico, se non è quella del server (ripetitore) */
+  tunnelPage?: string | null
+  /** La versione di chi ospita non è più sul sito: gli ospiti ricevono una pagina più nuova */
+  tunnelOutdated?: boolean
   people: NetPerson[]
+}
+
+/** Il link pubblico aperto: l'indirizzo per gli ospiti e la pagina da cui lo aprono */
+export interface TableNetPublic {
+  url: string
+  /** null = la pagina la dà il server del tavolo (tunnel) */
+  page: string | null
+  outdated: boolean
 }

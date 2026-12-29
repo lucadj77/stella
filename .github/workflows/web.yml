@@ -1,5 +1,6 @@
 # Sito e versione web su GitHub Pages: all'indirizzo principale il sito di presentazione (site/,
-# costruito da site/build.mjs), in app/ la versione web stabile e in beta/ la beta
+# costruito da site/build.mjs), in app/ la versione web stabile, in beta/ la beta e in v/<versione>/
+# quelle per gli ospiti dei link del ripetitore
 # (scripts/web-versions.mjs sceglie i tag; src/web, docs/web.md). Si costruisce sulle PR che toccano
 # il codice o il sito e si pubblica a ogni tag v*, insieme alla release dell'app, oppure a mano
 # (Actions → Web → Run workflow). Serve una volta Settings → Pages → Source: GitHub Actions.
@@ -73,6 +74,28 @@ jobs:
           mkdir -p pages/beta && cp -R "build-$BETA/out/web/." pages/beta/
           # la beta è un doppione della versione web: fuori dai risultati di ricerca
           sed -i 's#<head>#<head>\n    <meta name="robots" content="noindex" />#' pages/beta/index.html
+      # una versione web per ognuna delle ultime versioni con il ripetitore (3 ufficiali e 6 beta):
+      # gli ospiti di un link pubblico aprono quella di chi ospita, in v/<versione>/
+      - name: Versioni per gli ospiti
+        if: github.event_name != 'pull_request'
+        run: |
+          build() {
+            if [ -f "build-$1/out/web/index.html" ]; then return; fi
+            rm -rf "build-$1"
+            git worktree add --detach "build-$1" "$1"
+            (cd "build-$1" && npm ci --ignore-scripts && npx vite build -c vite.web.config.mts)
+          }
+          echo "Per gli ospiti: $GUEST"
+          for tag in $GUEST; do
+            build "$tag"
+            dir="pages/v/${tag#v}"
+            mkdir -p "$dir" && cp -R "build-$tag/out/web/." "$dir/"
+            sed -i 's#<head>#<head>\n    <meta name="robots" content="noindex" />#' "$dir/index.html"
+            # finita la copia, i file della versione non servono più: lo spazio del runner è poco
+            if [ "$tag" != "$STABLE" ] && [ "$tag" != "$BETA" ]; then
+              git worktree remove --force "build-$tag"
+            fi
+          done
       # le versioni pubblicate prima della 1.3 cercano la beta in app/beta/ e la stabile alla radice
       - name: Rimandi per le versioni vecchie
         if: github.event_name != 'pull_request'

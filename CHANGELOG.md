@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.0-beta.8
+
+### English
+
+#### Improved
+
+- **Public links without waiting.** An online game over the Internet now goes through the Stella relay, a small service that passes the moves between you and your guests without storing them: the link is ready in a few seconds, instead of waiting for Cloudflare to activate it (sometimes many minutes). Guests open the Stella web version that matches yours, from the website; if your version is no longer there, Stella tells you to update. If the relay doesn't answer, Stella uses a Cloudflare quick link as before.
+
+### Italiano
+
+#### Migliorato
+
+- **Link pubblici senza attese.** Una partita in rete via Internet ora passa dal ripetitore di Stella, un piccolo servizio che passa le mosse fra te e gli ospiti senza salvarle: il link è pronto in pochi secondi, invece di aspettare che Cloudflare lo attivi (a volte molti minuti). Gli ospiti aprono dal sito la versione web di Stella uguale alla tua; se la tua non c'è più, Stella ti invita ad aggiornare. Se il ripetitore non risponde, Stella usa come prima un link rapido di Cloudflare.
+
 ## 1.22.0-beta.7
 
 ### English

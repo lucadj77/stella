@@ -3,6 +3,8 @@
 // i tag v* del repository (serve un checkout con i tag) e stampa per GITHUB_ENV
 //   STABLE=v1.2.0   l'ultima ufficiale che ha la versione web, altrimenti la beta
 //   BETA=v1.3.0-beta.2   la più recente in assoluto, ufficiale o beta
+//   GUEST=v1.24.0 v1.24.0-beta.3 …   le versioni web per gli ospiti dei link del ripetitore, in
+//     v/<versione>/: le ultime 3 ufficiali e le ultime 6 beta che usano il ripetitore
 // Uso: node scripts/web-versions.mjs >> "$GITHUB_ENV"
 import { execFileSync } from 'child_process'
 import { existsSync, readFileSync } from 'fs'
@@ -44,6 +46,16 @@ function hasWeb(tag) {
   }
 }
 
+/** Il ripetitore c'è dalla versione che ha src/main/table/relay.ts: prima i link erano tunnel */
+function hasRelay(tag) {
+  try {
+    git('cat-file', '-e', `${tag}:src/main/table/relay.ts`)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * Tag con una release su GitHub, da RELEASED_FILE (uno per riga): un tag senza release, fatto per
  * sbaglio o la cui release è stata eliminata, non va sul sito. Il tag che ha avviato il lavoro
@@ -79,3 +91,9 @@ if (!beta) {
 const stable = tags.find((t) => !t.includes('-') && hasWeb(t)) ?? beta
 console.log(`STABLE=${stable}`)
 console.log(`BETA=${beta}`)
+const relayTags = tags.filter(hasRelay)
+const guest = [
+  ...relayTags.filter((t) => !t.includes('-')).slice(0, 3),
+  ...relayTags.filter((t) => t.includes('-')).slice(0, 6)
+]
+console.log(`GUEST=${guest.join(' ')}`)

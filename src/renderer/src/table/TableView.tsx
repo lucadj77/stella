@@ -2134,8 +2134,10 @@ export default function TableView({
     setTunnelAttempt(null)
     setTunnelSlow(false)
     try {
-      const url = await window.api.tableNetTunnel()
-      setHosting((h) => h && { ...h, tunnel: url })
+      const open = await window.api.tableNetTunnel()
+      setHosting(
+        (h) => h && { ...h, tunnel: open.url, tunnelPage: open.page, tunnelOutdated: open.outdated }
+      )
       return true
     } catch (e) {
       const m = String((e as Error)?.message ?? e)
@@ -7203,7 +7205,7 @@ export default function TableView({
     }
     if (e.type === 'tunnel') {
       if (e.closed) {
-        setHosting((h) => h && { ...h, tunnel: null })
+        setHosting((h) => h && { ...h, tunnel: null, tunnelPage: null, tunnelOutdated: false })
         setNetError(t('table.net.tunnelClosed'))
       } else if (e.attempt) {
         setTunnelAttempt(e.attempt)
@@ -8202,7 +8204,11 @@ export default function TableView({
                         ? hosting.lan
                         : [hosting.local]
                     ).map((addr) => {
-                      const link = guestLink(addr, hosting.servesPage)
+                      const link = guestLink(
+                        addr,
+                        hosting.servesPage,
+                        netWhere === 'internet' ? hosting.tunnelPage : null
+                      )
                       return (
                         <li key={addr}>
                           <code>{link}</code>
@@ -8247,6 +8253,9 @@ export default function TableView({
                         {t('table.net.stopWaiting')}
                       </button>
                     </p>
+                  )}
+                  {netWhere === 'internet' && hosting.tunnel && hosting.tunnelOutdated && (
+                    <p className="field-warning">{t('table.net.oldVersion')}</p>
                   )}
                   {!hosting.servesPage && <p className="muted">{t('table.net.noPage')}</p>}
                   <h4>{t('table.net.seats')}</h4>

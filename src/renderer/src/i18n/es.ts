@@ -6190,9 +6190,11 @@ export const es: Record<MessageKey, string> = {
   'table.net.unpublished':
     'Tras 30 minutos Cloudflare aún no ha activado los enlaces: quien los abra no encontraría la partida. Es un problema de Cloudflare, no de la partida. Vuelve a intentarlo más tarde o elige «En mi red Wi-Fi» si jugáis en la misma red.',
   'table.net.tunnelClosed':
-    'El enlace público se ha cerrado (cloudflared se detuvo): los invitados ya no pueden entrar por ahí. Pulsa de nuevo «Enlace público» para obtener uno nuevo.',
+    'El enlace público se ha cerrado (la conexión se ha interrumpido): los invitados ya no pueden entrar por ahí. Pulsa de nuevo «Enlace público» para obtener uno nuevo.',
   'table.net.noCloudflared':
     'Stella no pudo descargar cloudflared, el programa gratuito de Cloudflare que hay detrás del enlace público (comprueba la conexión). También puedes instalarlo tú — macOS: brew install cloudflared; Windows: winget install Cloudflare.cloudflared — y pulsar de nuevo el botón.',
+  'table.net.oldVersion':
+    'Tu versión de Stella ya no está en el sitio web: los invitados abren la versión web más reciente y puede que no consigan entrar. Actualiza Stella a la última versión.',
   'table.net.noPage':
     'Los enlaces abren la aplicación web de Stella (beta) y la conectan con este ordenador.',
   'table.net.people': 'En la mesa',
@@ -6512,13 +6514,13 @@ export const es: Record<MessageKey, string> = {
   'table.net.pinIs': 'Código para unirse (díselo a los jugadores):',
   'table.net.publicWarn.title': '¿Abrir la partida a Internet?',
   'table.net.publicWarn.what':
-    'Stella inicia cloudflared, un programa gratuito de Cloudflare: da un enlace público (https://….trycloudflare.com) que lleva solo a esta partida, no al resto de tu ordenador. El enlace es aleatorio, no aparece listado en ningún sitio y deja de funcionar cuando detienes la partida.',
+    'Stella abre una sala en el repetidor de Stella y te da un enlace público que lleva solo a esta partida, no al resto de tu ordenador. El enlace es aleatorio, no aparece listado en ningún sitio y deja de funcionar cuando detienes la partida.',
   'table.net.publicWarn.pin':
     'Solo quienes conozcan el código para unirse pueden sentarse a la mesa.',
   'table.net.publicWarn.noPin':
     'No hay código para unirse: cualquiera que obtenga el enlace puede entrar, al menos para mirar. Compártelo solo con los jugadores, o pon un código en una nueva partida en línea.',
   'table.net.publicWarn.cloudflare':
-    'Los movimientos y los archivos de la partida pasan por los servidores de Cloudflare, cifrados por el camino; Cloudflare podría técnicamente leerlos, como en cualquier sitio al que da servicio. Los enlaces rápidos de Cloudflare están pensados para pruebas: no tienen garantía de disponibilidad.',
+    'Los movimientos y los archivos de la partida pasan por el repetidor de Stella, que funciona en los servidores de Cloudflare, cifrados por el camino: el repetidor no guarda nada, pero Cloudflare podría técnicamente leerlos, como en cualquier sitio al que da servicio. Si el repetidor no responde, Stella usa un enlace rápido de Cloudflare (cloudflared).',
   'table.net.publicWarn.files':
     'Los jugadores reciben solo los archivos de la partida (datos, plantillas, imágenes, fuentes y esta mesa), no las notas, documentos, playtests, partidas guardadas ni otras mesas. Cualquier otra cosa guardada en la carpeta del proyecto también les llega.',
   'table.net.publicWarn.download':

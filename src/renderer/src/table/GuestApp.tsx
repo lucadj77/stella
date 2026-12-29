@@ -19,6 +19,7 @@ import TableView from './TableView'
 import { PIECE_COLORS, SEAT_COLORS, type TableCard } from '../../../shared/table'
 import type { LoadedProject } from '../../../shared/project'
 import { showPointer } from './pointers'
+import { hostCaller } from './net'
 import type { NetAsk, NetEvent, NetGame, NetPerson, NetRequest } from '../../../shared/tableNet'
 
 /** Quello che il disegno delle carte prende dal progetto (come in App) */
@@ -68,6 +69,15 @@ function ProjectContexts({
   )
 }
 
+/** La risposta di /api/hello: il tavolo prima di entrare */
+interface Hello {
+  project?: unknown
+  pin?: unknown
+  palette?: unknown
+  taken?: unknown
+  seats?: unknown
+}
+
 interface Saved {
   id?: string
   name: string
@@ -112,10 +122,12 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
   const [needPin, setNeedPin] = useState(false)
   const [pin, setPin] = useState('')
   const source = useRef<{ done: boolean } | null>(null)
+  /** Le richieste all'host: dirette o attraverso il ripetitore */
+  const call = useMemo(() => hostCaller(host), [host])
 
   useEffect(() => {
-    void fetch(`${host}/api/hello`)
-      .then((r) => r.json())
+    void call('/api/hello')
+      .then((r) => r.json() as Promise<Hello>)
       .then((h) => {
         setProjectName(String(h.project ?? ''))
         setNeedPin(!!h.pin)
@@ -135,15 +147,14 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
     return () => {
       if (source.current) source.current.done = true
     }
-  }, [host])
+  }, [call])
 
   const join = async (): Promise<void> => {
     setError(null)
     setPhase('loading')
     try {
-      const r = await fetch(`${host}/api/join`, {
+      const r = await call('/api/join', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...me, pin, ...(want !== null ? { role: want } : {}) })
       })
       if (!r.ok) {
@@ -160,13 +171,13 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
         )
         return
       }
-      const person: NetPerson = (await r.json()).person
+      const person = ((await r.json()) as { person: NetPerson }).person
       const saved = { id: person.id, name: person.name, color: person.color }
       setMe(saved)
       localStorage.setItem(key, JSON.stringify(saved))
       setYou(person)
       // il progetto dell'host, aperto in memoria
-      const zip = new Uint8Array(await (await fetch(`${host}/api/project.zip`)).arrayBuffer())
+      const zip = new Uint8Array(await (await call('/api/project.zip')).arrayBuffer())
       const folder = await window.api.extractProjectZip(zip, '/.guest', `table-${Date.now()}`)
       setProject(await window.api.loadProject(folder))
       // gli aggiornamenti: si chiede «cosa c'è dopo l'ultimo»; la risposta arriva appena c'è
@@ -198,10 +209,7 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
         let last = -1
         while (!stop.done) {
           try {
-            const r = await fetch(
-              `${host}/api/poll?id=${encodeURIComponent(person.id)}&after=${last}`,
-              { cache: 'no-store' }
-            )
+            const r = await call(`/api/poll?id=${encodeURIComponent(person.id)}&after=${last}`)
             if (!r.ok) throw new Error(`HTTP ${r.status}`)
             const got = (await r.json()) as { events: NetEvent[]; last: number }
             setLost(false)
@@ -229,9 +237,8 @@ export default function GuestApp({ host }: { host: string }): React.JSX.Element 
 
   const request = (r: NetRequest): void => {
     if (!you) return
-    void fetch(`${host}/api/request`, {
+    void call('/api/request', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: you.id, ...r })
     }).catch(() => setLost(true))
   }

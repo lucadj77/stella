@@ -6085,9 +6085,11 @@ export const en = {
   'table.net.unpublished':
     "After 30 minutes Cloudflare still hasn't activated the links: whoever opens them wouldn't find the game. It's a Cloudflare problem, not the game's. Try again later, or choose “On my Wi-Fi network” if you play on the same network.",
   'table.net.tunnelClosed':
-    'The public link closed (cloudflared stopped): guests can no longer join from it. Press “Public link” again to get a new one.',
+    'The public link has closed (the connection dropped): guests can no longer join from there. Press “Public link” again to get a new one.',
   'table.net.noCloudflared':
     'Stella could not download cloudflared, the free Cloudflare program behind the public link (check the connection). You can also install it yourself — macOS: brew install cloudflared; Windows: winget install Cloudflare.cloudflared — then press the button again.',
+  'table.net.oldVersion':
+    'Your version of Stella is no longer on the website: guests open the latest web version and may not be able to join. Update Stella to the latest version.',
   'table.net.noPage': 'The links open the Stella web app (beta) and connect it to this computer.',
   'table.net.people': 'At the table',
   'table.net.nobody': 'Nobody has joined yet.',
@@ -6405,12 +6407,12 @@ export const en = {
   'table.net.pinIs': 'Code to join (tell it to the players):',
   'table.net.publicWarn.title': 'Open the game to the Internet?',
   'table.net.publicWarn.what':
-    "Stella starts cloudflared, a free Cloudflare program: it gives a public link (https://….trycloudflare.com) that leads only to this game, not to the rest of your computer. The link is random, isn't listed anywhere and stops working when you stop the game.",
+    "Stella opens a room on the Stella relay and gives you a public link that leads only to this game, not to the rest of your computer. The link is random, isn't listed anywhere and stops working when you stop the game.",
   'table.net.publicWarn.pin': 'Only those who know the code to join can sit at the table.',
   'table.net.publicWarn.noPin':
     'There is no code to join: anyone who gets the link can come in, at least to watch. Share it only with the players, or set a code in a new online game.',
   'table.net.publicWarn.cloudflare':
-    "The moves and the game files go through Cloudflare's servers, encrypted on the way; Cloudflare could technically read them, as for any site it serves. Cloudflare's quick links are meant for tests: they have no uptime guarantee.",
+    "The moves and the game files go through the Stella relay, which runs on Cloudflare's servers, encrypted on the way: the relay stores nothing, but Cloudflare could technically read them, as for any site it serves. If the relay doesn't answer, Stella uses a Cloudflare quick link (cloudflared).",
   'table.net.publicWarn.files':
     'The players receive only the game files (data, templates, images, fonts and this table), not notes, documents, playtests, saved games or other tables. Anything else kept in the project folder goes to them too.',
   'table.net.publicWarn.download':
