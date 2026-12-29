@@ -4,35 +4,84 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
-## Next version
+## 1.22.0
 
 ### English
 
+This version reorganizes the properties panel in two tabs with gradients for strokes, text and tint, finds free images on the internet, makes online games over the Internet start in seconds through the Stella relay, and brings many improvements to the play table: hands anywhere, hands and private areas shown to the others, private areas hidden from their owner, and writing that works for every player. It includes the 1.22.0 betas.
+
 #### New
 
-- **Private areas hidden from their owner.** A private area can now be seen by everyone except the player who owns it: `area private "Gang" hide=owner`, or **Private: everyone but the player sees it** in **Prepare the table**. Moves made there show in the **Moves** panel only to those who see the area.
-- **Writable cells on the back.** The writable cells of a card work on the face that shows, front or back.
+- **Properties in two tabs.** The properties panel has a **Layer** tab with what every layer has (name, alignment, position and size, **Visible** with **Condition…**, **Locked**, **Transform and constraints**, **Effects**) and a tab for the layer type (**Text**, **Image**, **Shape**, **Grid**, **Group**…), with the panels regrouped. The app remembers the last tab used for each type, and the search looks in both. Essentials chosen before this version go back to the default ones.
+- **Text alignment with nine buttons**, with **Justify** as a tick next to them; **⋯** next to the size opens the minimum and maximum size.
+- **Several layers like a group.** With several layers selected, position, size, rotation and **Flip** act on the whole selection.
+- **Gradients everywhere.** The stroke of shapes, lines and grids, the color of a text, the outline of texts and images and the tint of images can be gradients. Their colors can be reordered by dragging, and a gradient can be saved as a project color. A click on a color swatch opens a small window with Color and Gradient.
+- **Stronger shadows**, with a Strength from 1 to 5 (`color/blur/x/y/strength` in a column).
+- **`copies` column.** New and imported sets count copies from a column called `copies`; existing sets keep using `amount`.
+- **Search images.** **Search images…**, in the image chooser and in the Images tab of Manage the project, finds free images in **Openverse** (photos and illustrations with free licenses), **Textures (Poly Haven)** (seamless CC0 textures at 1k, 2k or 4k) and **Old art (The Met)** (public domain works). The file goes into the project, with author, license and origin page in the credits. A free Openverse key, registered with your email, lifts the limit of about ten searches a day. The search fields say which language to use.
+- **Hands without a player area.** A hand works in any area, and every player still gets their own; an area that holds only hands draws no empty box, and the hands of the other players sit below the table with their names.
+- **Show your hand to the others** with the **Show … to the others** button above the table, until **Hide …**.
+- **Eye on private areas.** Your private area has an eye in its top right corner: crossed out only you see it, open everyone does.
+- **Private areas hidden from their owner.** `area private "Gang" hide=owner`, or **Private: everyone but the player sees it** in **Prepare the table**: everyone sees the area except its owner. Moves made in a private area show in the **Moves** panel only to those who see it.
+- **Writable cells on the back** of a card, on the face that shows.
+
+#### Improved
+
+- **Public links without waiting.** An online game over the Internet goes through the Stella relay, which passes the moves between you and your guests without storing them: the link is ready in a few seconds instead of waiting for Cloudflare. Guests open the Stella web version that matches yours from the website; if your version is no longer there, Stella tells you to update. If the relay doesn't answer, Stella uses a Cloudflare quick link as before.
+- **No more Keychain request on Mac.** StellaSync keeps the Google sign-in in a file in Stella's data folder that only your user can read, instead of the Mac Keychain, which asked for your password at every update. If you had already connected Google Drive, macOS asks one last time.
+- **Code while writing: styles and page references.** `[text]{.style}` becomes a part with that style, with the project styles offered after `]{`, and `{page:Title}` becomes the page reference in advanced documents.
+- **Edit a component in a document.** Opening a component in a document again also shows its caption, the caption position and the text beside, with their current values.
+- **Edge around components** in documents, so a light card doesn't get lost on the white page.
+- **Where you can write on the table.** Over text markers and writable cells the pointer turns into the text one, with the hint "Double-click to write".
 
 #### Fixed
 
-- **Writing on a network table.** What a player wrote in a writable cell was seen only on their own computer, and was lost when the project reloaded during a game. Now everyone sees it, also after a reload.
-- **Writing with a split view.** With the view split in two, a double-click selected the piece and did not open writing.
-- **Where you can write.** Over text markers and writable cells the pointer turns into the text one, with the hint "Double-click to write".
-- **Cards the table cannot place.** A `card` line of a game table that asks for a row the set doesn't have (`card Set/2` in a set with one row) or a value no row has (`card Set/Name=X`) used to be skipped without a word. Now `stella check` reports it, and the bar above the table shows **⚠ N cards to fix**: the button opens the code, which lists them at the top and colors their lines. Both also report a card placed more times than the copies of its set.
+- **Writing on a network table.** What a player wrote in a writable cell was seen only on their own computer, and was lost when the project reloaded during a game.
+- **Writing with a split view.** A double-click selected the piece and did not open writing.
+- **Cards the table cannot place.** A `card` line asking for a row or value the set doesn't have used to be skipped without a word. Now `stella check` and a **⚠ N cards to fix** button above the table report it, and also a card placed more times than its copies.
+- **Components in documents** no longer turn into an image when opened again and confirmed.
+- **Format… and the `{` list** in the text of an advanced document were hidden behind the page.
+- **Label width in card anatomies** under 26 mm is now kept.
+- **Close warning** names the project, no longer appears after discarding the changes, and unsaved recent projects show **Unsaved changes**.
 
 ### Italiano
 
+Questa versione riordina il pannello delle proprietà in due schede con sfumature per contorni, testo e colorazione, trova immagini libere su internet, fa partire in pochi secondi le partite in rete via Internet grazie al ripetitore di Stella e porta molte migliorie al tavolo di gioco: mani ovunque, mani e aree private mostrate agli altri, aree private nascoste a chi le possiede e una scrittura che funziona per tutti i giocatori. Comprende le beta 1.22.0.
+
 #### Novità
 
-- **Aree private nascoste a chi le possiede.** Un'area privata ora può vederla chiunque tranne il giocatore a cui appartiene: `area private "Banda" hide=owner`, o **Privata: la vedono tutti tranne il giocatore** in **Prepara il tavolo**. Le mosse fatte lì compaiono nel pannello **Mosse** solo a chi vede l'area.
-- **Caselle scrivibili sul retro.** Le caselle scrivibili di una carta funzionano sulla faccia che si vede, fronte o retro.
+- **Proprietà in due schede.** Il pannello delle proprietà ha una scheda **Livello** con quello che hanno tutti i livelli (nome, allineamento, posizione e dimensioni, **Visibile** con **Condizione…**, **Bloccato**, **Trasforma e vincoli**, **Effetti**) e una scheda per il tipo di livello (**Testo**, **Immagine**, **Forma**, **Griglia**, **Gruppo**…), con i pannelli raggruppati di nuovo. L'app ricorda l'ultima scheda usata per ogni tipo e la ricerca guarda in tutte e due. Le essenziali scelte prima di questa versione tornano a quelle di base.
+- **Allineamento del testo con nove tasti**, con **Giustificato** come spunta accanto; **⋯** accanto alla dimensione apre la dimensione minima e massima.
+- **Più livelli come un gruppo.** Con più livelli selezionati posizione, dimensioni, rotazione e **Rifletti** valgono per la selezione intera.
+- **Sfumature ovunque.** Il contorno di forme, linee e griglie, il colore di un testo, il contorno di testi e immagini e la colorazione delle immagini possono essere sfumati. I colori si riordinano trascinandoli e una sfumatura si può salvare come colore del progetto. Un clic sul campione di un colore apre una finestrella con Colore e Sfumatura.
+- **Ombre più forti**, con un'Intensità da 1 a 5 (`colore/sfocatura/x/y/intensità` in una colonna).
+- **Colonna `copies`.** I set nuovi e quelli importati contano le copie da una colonna `copies`; i set che esistono già continuano a usare `amount`.
+- **Cerca immagini.** **Cerca immagini…**, nella scelta delle immagini e nella scheda Immagini di Gestisci il progetto, trova immagini libere in **Openverse** (foto e illustrazioni con licenza libera), **Texture (Poly Haven)** (texture CC0 che si ripetono senza giunture, a 1k, 2k o 4k) e **Arte antica (Met)** (opere di pubblico dominio). Il file va nel progetto, con autore, licenza e pagina d'origine nei crediti. Una chiave gratuita di Openverse, registrata con la tua email, toglie il limite di una decina di ricerche al giorno. I campi di ricerca dicono in che lingua cercare.
+- **Mani senza area del giocatore.** Una mano funziona in qualunque area e ogni giocatore ha comunque la sua; un'area con solo mani non disegna un riquadro vuoto, e le mani degli altri stanno sotto il tavolo con il loro nome.
+- **Mostra la mano agli altri** con il pulsante **Mostra … agli altri** sopra il tavolo, fino a **Nascondi …**.
+- **Occhio sulle aree private.** La tua area privata ha un occhio nell'angolo in alto a destra: barrato la vedi solo tu, aperto la vedono tutti.
+- **Aree private nascoste a chi le possiede.** `area private "Banda" hide=owner`, o **Privata: la vedono tutti tranne il giocatore** in **Prepara il tavolo**: l'area la vedono tutti tranne chi la possiede. Le mosse fatte in un'area privata compaiono nel pannello **Mosse** solo a chi la vede.
+- **Caselle scrivibili sul retro** della carta, sulla faccia che si vede.
 
-#### Correzioni
+#### Migliorato
 
-- **Scrivere sul tavolo in rete.** Quello che un giocatore scriveva in una casella scrivibile si vedeva solo sul suo computer, e si perdeva se il progetto si ricaricava durante la partita. Ora lo vedono tutti, anche dopo un nuovo caricamento.
-- **Scrivere con la vista divisa.** Con la vista divisa in due, il doppio clic selezionava il pezzo e non apriva la scrittura.
-- **Dove si scrive.** Sopra schede testo e caselle scrivibili il puntatore diventa quello del testo, con il suggerimento «Doppio clic per scrivere».
-- **Carte che il tavolo non riesce a mettere.** Una riga `card` di un tavolo di gioco che chiede una riga che il set non ha (`card Set/2` in un set con una riga) o un valore che nessuna riga ha (`card Set/Nome=X`) veniva saltata senza dire niente. Ora `stella check` la segnala, e la barra sopra il tavolo mostra **⚠ N carte da sistemare**: il pulsante apre il codice, che le elenca in alto e ne colora le righe. Tutti e due segnalano anche una carta messa più volte delle copie del suo set.
+- **Link pubblici senza attese.** Una partita in rete via Internet passa dal ripetitore di Stella, che passa le mosse fra te e gli ospiti senza salvarle: il link è pronto in pochi secondi invece di aspettare Cloudflare. Gli ospiti aprono dal sito la versione web di Stella uguale alla tua; se la tua non c'è più, Stella ti invita ad aggiornare. Se il ripetitore non risponde, Stella usa come prima un link rapido di Cloudflare.
+- **Niente più richiesta del Portachiavi sul Mac.** StellaSync tiene l'accesso a Google in un file nella cartella dati di Stella che solo il tuo utente può leggere, invece che nel Portachiavi, che chiedeva la password a ogni aggiornamento. Se avevi già collegato Google Drive, macOS la chiede un'ultima volta.
+- **Codice mentre scrivi: stili e rimandi alle pagine.** `[testo]{.stile}` diventa una porzione con quello stile, con gli stili del progetto proposti dopo `]{`, e `{page:Titolo}` diventa il rimando alla pagina nei documenti avanzati.
+- **Modificare un componente nel documento.** Riaprendo un componente in un documento compaiono anche la didascalia, la sua posizione e il testo accanto, con i valori attuali.
+- **Filo attorno ai componenti** nei documenti, così una carta chiara non si perde sulla pagina bianca.
+- **Dove si scrive sul tavolo.** Sopra schede testo e caselle scrivibili il puntatore diventa quello del testo, con il suggerimento «Doppio clic per scrivere».
+
+#### Corretto
+
+- **Scrivere sul tavolo in rete.** Quello che un giocatore scriveva in una casella scrivibile si vedeva solo sul suo computer, e si perdeva se il progetto si ricaricava durante la partita.
+- **Scrivere con la vista divisa.** Il doppio clic selezionava il pezzo e non apriva la scrittura.
+- **Carte che il tavolo non riesce a mettere.** Una riga `card` che chiede una riga o un valore che il set non ha veniva saltata senza dire niente. Ora la segnalano `stella check` e il pulsante **⚠ N carte da sistemare** sopra il tavolo, insieme alle carte messe più volte delle loro copie.
+- **Componenti nei documenti** non diventano più un'immagine quando li riapri e confermi.
+- **Formatta… e l'elenco di `{`** nel testo di un documento avanzato restavano nascosti dietro la pagina.
+- **Larghezza delle etichette nell'anatomia della carta** sotto i 26 mm ora resta quella scelta.
+- **Avviso di chiusura** con il nome del progetto, che non compare più dopo aver scartato le modifiche; i progetti recenti non salvati hanno l'etichetta **Modifiche non salvate**.
+
 
 ## 1.22.0-beta.8
 
