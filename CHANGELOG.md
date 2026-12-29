@@ -12,11 +12,21 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **A simpler Overview.** The four big buttons at the top (**Add a component**, **Write the rules**, **Try the game on the table**, **Print or export**) are gone: the same things are already on the screen, in the rows of the Overview, in the **Playtest** area and in **Export** at the top. Only the **Guided paths** remain, in a box that is closed until you open it with **Show**, and it stays as you leave it.
 
+#### Fixed
+
+- **Color picker in advanced documents.** In the text of an advanced document (and in the windows opened from there, such as the table setup diagram or **Style › Format…**) the color square opened the picker behind the window, so a color could only be typed as a code. Now the picker opens on top.
+- **Rows and hands of the setup diagram rotate.** Like components and decks, a row or a hand now has the round handle above it and the **Rotation** field with **+90°** on the right; it turns as a whole (`rotate=` in the code).
+
 ### Italiano
 
 #### Migliorato
 
 - **Panoramica più semplice.** Spariscono i quattro tasti grandi in alto (**Aggiungere un componente**, **Scrivere il regolamento**, **Provare il gioco sul tavolo**, **Stampare o esportare**): le stesse cose sono già sulla schermata, nelle righe della Panoramica, nell'area **Playtest** e in **Esporta** in alto. Restano solo i **Percorsi guidati**, in un riquadro chiuso finché non lo apri con **Mostra**, che resta come lo lasci.
+
+#### Corretto
+
+- **Selettore colori nei documenti avanzati.** Nel testo di un documento avanzato (e nelle finestre che si aprono da lì, come lo schema del tavolo o **Stile › Formatta…**) il quadratino del colore apriva il selettore dietro la finestra, e il colore si poteva solo scrivere col codice. Ora il selettore si apre sopra.
+- **File e mani dello schema si ruotano.** Come componenti e mazzi, una fila o una mano ha ora sopra la maniglia tonda e a destra il campo **Rotazione** con **+90°**; gira tutta insieme (`rotate=` nel codice).
 
 ## 1.22.1
 

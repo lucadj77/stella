@@ -495,10 +495,12 @@ export default function SetupDialog({
   const rotateTo = (deg: number, index = single, from: Item | null = null): void => {
     if (index === null) return
     const o = from ?? items[index]
-    if (o.kind === 'arrow' || o.kind === 'row' || o.kind === 'hand') return
+    if (o.kind === 'arrow') return
     const rotate = ((Math.round(deg) % 360) + 360) % 360
     // zone, forme e testi ruotano attorno al centro del loro rettangolo, che resta fermo
-    if (o.kind !== 'card' && o.kind !== 'deck') return change({ rotate }, index)
+    if (o.kind === 'zone' || o.kind === 'shape' || o.kind === 'text' || o.kind === 'image')
+      return change({ rotate }, index)
+    // carte, mazzi, file e mani: il riquadro dritto che le contiene resta centrato dov'era
     const before = itemBox(o, sets, templates)
     const after = itemBox({ ...o, rotate }, sets, templates)
     const tenth = (n: number): number => Math.round(n * 10) / 10
@@ -1080,7 +1082,7 @@ export default function SetupDialog({
               : sel.kind === 'image' || sel.kind === 'text'
                 ? handle('size', box.x + box.w, box.y + box.h)
                 : null}
-          {sel.kind !== 'arrow' && sel.kind !== 'row' && sel.kind !== 'hand' && rotateHandle(box)}
+          {sel.kind !== 'arrow' && rotateHandle(box)}
         </>
       )}
       {marquee && (
@@ -1795,7 +1797,7 @@ export default function SetupDialog({
                       {labelWidthField(sel.labelWidth)}
                     </>
                   )}
-                {sel.kind !== 'arrow' && sel.kind !== 'row' && sel.kind !== 'hand' && (
+                {sel.kind !== 'arrow' && (
                   <div className="dialog-row">
                     {num(t('documents.setupRotation'), sel.rotate ?? 0, (n) => rotateTo(n))}
                     <button onClick={() => rotateTo((sel.rotate ?? 0) + 90)}>

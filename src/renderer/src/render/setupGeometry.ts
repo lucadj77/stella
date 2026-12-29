@@ -131,54 +131,74 @@ export function spreadCards(
       cy: at[i].y,
       w: sizes[i].w,
       h: sizes[i].h,
-      rotate: 0
+      rotate: it.rotate ?? 0
     }))
-    const x0 = Math.min(...cards.map((c) => c.cx - c.w / 2))
-    const y0 = Math.min(...cards.map((c) => c.cy - c.h / 2))
-    const x1 = Math.max(...cards.map((c) => c.cx + c.w / 2))
-    const y1 = Math.max(...cards.map((c) => c.cy + c.h / 2))
+    // girate ciascuna sulla sua casella
+    const half = cards.map((c) => turnedSize(c.w / 2, c.h / 2, c.rotate))
+    const x0 = Math.min(...cards.map((c, i) => c.cx - half[i].w))
+    const y0 = Math.min(...cards.map((c, i) => c.cy - half[i].h))
+    const x1 = Math.max(...cards.map((c, i) => c.cx + half[i].w))
+    const y1 = Math.max(...cards.map((c, i) => c.cy + half[i].h))
     return { cards, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } }
   }
+  const turn = (deg: number): number => (((Math.round(deg * 10) / 10) % 360) + 360) % 360
+  let raw: PlacedCard[]
   if (it.kind === 'row') {
     const gap = it.gap ?? SETUP_ROW_GAP
     const down = it.direction === 'down'
+    // allineate in alto (in colonna a sinistra): l'altra misura è quella della carta più grande
+    const across = Math.max(0, ...sizes.map((s) => (down ? s.w : s.h)))
     let at = 0
-    const cards = it.cards.map((card, i) => {
+    raw = it.cards.map((card, i) => {
       const s = sizes[i]
-      const p = down
-        ? { cx: it.x + s.w / 2, cy: it.y + at + s.h / 2 }
-        : { cx: it.x + at + s.w / 2, cy: it.y + s.h / 2 }
+      const p = down ? { cx: s.w / 2, cy: at + s.h / 2 } : { cx: at + s.w / 2, cy: s.h / 2 }
       at += (down ? s.h : s.w) + gap
       return { card, ...p, w: s.w, h: s.h, rotate: 0 }
     })
+    // il riquadro della fila dritta, anche se le carte non sono tutte alte uguali
     const total = Math.max(0, at - gap)
-    const across = Math.max(0, ...sizes.map((s) => (down ? s.w : s.h)))
-    return {
-      cards,
-      box: { x: it.x, y: it.y, w: down ? across : total, h: down ? total : across }
-    }
+    const layout = down ? { w: across, h: total } : { w: total, h: across }
+    if (!it.rotate)
+      return {
+        cards: raw.map((c) => ({ ...c, cx: c.cx + it.x, cy: c.cy + it.y })),
+        box: { x: it.x, y: it.y, ...layout }
+      }
+    // ruotata: attorno al centro della fila dritta
+    raw = raw.map((c) => ({ ...c, cx: c.cx - layout.w / 2, cy: c.cy - layout.h / 2 }))
+  } else {
+    // la mano: le carte girano attorno a un perno lontano due altezze sotto il loro centro
+    const n = it.cards.length
+    const spread = it.spread ?? SETUP_HAND_SPREAD
+    const hmax = Math.max(1, ...sizes.map((s) => s.h))
+    const R = hmax * 2
+    raw = it.cards.map((card, i) => {
+      const deg = n > 1 ? -spread / 2 + (i * spread) / (n - 1) : 0
+      const a = (deg * Math.PI) / 180
+      const s = sizes[i]
+      // il fondo delle carte sta sullo stesso arco: carte più basse scendono meno
+      return {
+        card,
+        cx: Math.sin(a) * R,
+        cy: R - Math.cos(a) * R + (hmax - s.h) / 2,
+        w: s.w,
+        h: s.h,
+        rotate: turn(deg)
+      }
+    })
   }
-  // la mano: le carte girano attorno a un perno lontano due altezze sotto il loro centro
-  const n = it.cards.length
-  const spread = it.spread ?? SETUP_HAND_SPREAD
-  const hmax = Math.max(1, ...sizes.map((s) => s.h))
-  const R = hmax * 2
-  const raw = it.cards.map((card, i) => {
-    const deg = n > 1 ? -spread / 2 + (i * spread) / (n - 1) : 0
-    const a = (deg * Math.PI) / 180
-    const s = sizes[i]
-    // il fondo delle carte sta sullo stesso arco: carte più basse scendono meno
-    const cx = Math.sin(a) * R
-    const cy = R - Math.cos(a) * R + (hmax - s.h) / 2
-    return {
-      card,
-      cx,
-      cy,
-      w: s.w,
-      h: s.h,
-      rotate: (((Math.round(deg * 10) / 10) % 360) + 360) % 360
-    }
-  })
+  // la rotazione di tutta la fila o la mano: le carte girano attorno al centro, ciascuna anche su
+  // sé stessa; come per una carta, x e y sono l'angolo del riquadro dritto che le contiene
+  if (it.rotate) {
+    const a = (it.rotate * Math.PI) / 180
+    const cos = Math.cos(a)
+    const sin = Math.sin(a)
+    raw = raw.map((c) => ({
+      ...c,
+      cx: c.cx * cos - c.cy * sin,
+      cy: c.cx * sin + c.cy * cos,
+      rotate: turn(c.rotate + it.rotate!)
+    }))
+  }
   const corners = raw.flatMap((c) => {
     const a = (c.rotate * Math.PI) / 180
     const cos = Math.cos(a)
