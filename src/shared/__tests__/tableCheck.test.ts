@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { refSetName, tableProblems } from '../tableCheck'
+import { refSetName, tableCardProblems, tableProblems } from '../tableCheck'
+import type { LoadedSet } from '../project'
+import type { VariantChoice } from '../tableVariants'
 
 const SETS = ['Artigiani', 'Botteghe', 'Eventi', 'Carte rare']
 
@@ -90,5 +92,73 @@ automation "Muovi"
     expect(tableProblems(table('pick @mappa dist=2'), SETS)).toEqual([
       { line: 6, problem: 'pick in "Muovi": dist= and diag= need near=@piece' }
     ])
+  })
+})
+
+describe('tableCardProblems', () => {
+  const set = (name: string, headers: string[], rows: string[][]): LoadedSet => ({
+    name,
+    template: name,
+    data: { name, headers, rows }
+  })
+  const SETS2: LoadedSet[] = [
+    set('soffiate', ['Nome', 'amount'], [['Ladro', '2']]),
+    set('Boards', ['Nome'], [['Rosso'], ['Blu']])
+  ]
+  const problems = (text: string, choice?: VariantChoice): string[] =>
+    tableCardProblems(text, SETS2, choice).map(
+      (p) => `${p.line} ${p.ref} ${p.message.key} ${JSON.stringify(p.message.params)}`
+    )
+
+  it('finds a card row that the set does not have', () => {
+    const text = `players 2
+area common "Centro"
+card soffiate/1 0,0
+card soffiate/2 599,6`
+    expect(problems(text)).toEqual(['4 soffiate/2 doc.card.noRow {"set":"soffiate","n":2}'])
+  })
+  it('finds a card asked by a value that no row has, and a column that is not there', () => {
+    const text = `players 2
+area common "Centro"
+card soffiate/Nome=Ladro 0,0
+card soffiate/Nome=Spia 70,0
+card soffiate/Ruolo=Spia 140,0`
+    expect(problems(text).map((p) => p.split(' ').slice(0, 3).join(' '))).toEqual([
+      '4 soffiate/Nome=Spia doc.card.noValue',
+      '5 soffiate/Ruolo=Spia doc.card.noField'
+    ])
+  })
+  it('reads {seat} for every seat of the players area', () => {
+    const text = `players 2-3
+area player "Plancia"
+card Boards/{seat} 0,0`
+    expect(problems(text)).toEqual(['3 Boards/3 doc.card.noRow {"set":"Boards","n":3}'])
+    expect(problems(text, { players: 2, picks: {} })).toEqual([])
+  })
+  it('finds a card placed more times than its copies', () => {
+    const text = `players 1-3
+area player "Mano"
+card soffiate/1 0,0`
+    expect(problems(text)).toEqual([
+      '3 soffiate/1 table.card.tooMany {"ref":"soffiate/1","n":3,"players":3,"copies":2}'
+    ])
+    expect(problems(text, { players: 2, picks: {} })).toEqual([])
+  })
+  it('leaves unknown sets and generic pieces to the other checks', () => {
+    const text = `players 2
+area common "Centro"
+card Mancante/4 0,0
+supply @cube 0,40
+supply soffiate 50,40`
+    expect(problems(text)).toEqual([])
+  })
+  it('checks supplies without counting them as cards on the table', () => {
+    const text = `players 2
+area common "Centro"
+card soffiate/1 0,0
+card soffiate/1 70,0
+supply soffiate/1 0,100
+supply Boards/5 70,100`
+    expect(problems(text)).toEqual(['6 Boards/5 doc.card.noRow {"set":"Boards","n":5}'])
   })
 })

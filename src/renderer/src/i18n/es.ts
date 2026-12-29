@@ -6044,6 +6044,13 @@ export const es: Record<MessageKey, string> = {
   'table.badLinesHint':
     '{n:La línea|Las líneas} {lines} de la mesa {n:no se entiende y se omite|no se entienden y se omiten}. Haz clic para abrir el código y corregirlas.',
   'table.code.bad': 'Líneas no entendidas: {lines}',
+  'table.missingCards': '{n} {n:carta por corregir|cartas por corregir}',
+  'table.missingCardsHint':
+    'Algunas cartas de la mesa no están en su set, o se colocan más veces que sus copias. Haz clic para abrir el código y corregirlas.',
+  'table.missingCardsLine': 'Línea {line}, {ref}: {problem}',
+  'table.card.tooMany':
+    'La mesa la coloca {n} veces con {players} {players:jugador|jugadores}, pero el set tiene {copies} {copies:copia|copias}',
+  'table.card.badRef': '«{ref}» no es una carta: escribe Set/número o Set/columna=valor',
   'table.code.unsavedTitle': '¿Cerrar sin guardar?',
   'table.code.unsavedMessage': 'Se perderán los cambios en el texto de la mesa.',
   'table.code.discard': 'Cerrar sin guardar',
@@ -6937,6 +6944,8 @@ export const es: Record<MessageKey, string> = {
   'table.move.writeNote': '{who} escribe «{text}» en un marcador de texto',
   'table.edit.kind.note': 'Marcador de texto',
   'table.edit.private': 'Privado',
+  'table.edit.privateOwner': 'Privada: solo la ve el jugador',
+  'table.edit.privateOthers': 'Privada: la ven todos menos el jugador',
   'table.edit.write': 'Escribible',
   'table.edit.writeHint':
     'Los jugadores escriben un texto breve en estas celdas con doble clic, para tomar notas',
@@ -7049,6 +7058,7 @@ export const es: Record<MessageKey, string> = {
   'table.undo': 'Deshacer (⌘Z / Ctrl+Z)',
   'table.undoHint': 'Deshace el último movimiento (⌘Z / Ctrl+Z)',
   'table.move.remove': '{who} quita {what} de la mesa',
+  'table.writeHint': 'Doble clic para escribir',
   'table.where.cardCell': '{card}, celda {n}',
   'table.move.move': '{who} mueve {what}',
   'table.move.flip': '{who} voltea {what}',

@@ -99,7 +99,7 @@ import { isValidTemplateName, walkLayers } from '../shared/model/normalize'
 import { setProjectFolder } from './protocol'
 import { systemFonts } from './library/systemFonts'
 import { createBackup, pruneBackups } from './project/backup'
-import { tableProblems } from '../shared/tableCheck'
+import { tableCardProblems, tableProblems } from '../shared/tableCheck'
 import { botProblems } from '../shared/botCheck'
 import { backupDirFor } from './project/backupPaths'
 import {
@@ -497,7 +497,16 @@ async function check(p: Parsed): Promise<number> {
   const tables = only
     ? []
     : (project.tables ?? []).flatMap((tb) =>
-        tableProblems(tb.text, setNames).map((pr) => ({ table: tb.name, ...pr }))
+        [
+          ...tableProblems(tb.text, setNames),
+          // le carte che il tavolo non riesce a mettere, o messe più volte delle copie
+          ...tableCardProblems(tb.text, project.sets).map((pr) => ({
+            line: pr.line,
+            problem: `card "${pr.ref}": ${messageText(pr.message)}`
+          }))
+        ]
+          .sort((x, y) => x.line - y.line)
+          .map((pr) => ({ table: tb.name, ...pr }))
       )
   // i profili dei bot: righe, tavoli, passi, posti e pulsanti che non ci sono
   const bots = only

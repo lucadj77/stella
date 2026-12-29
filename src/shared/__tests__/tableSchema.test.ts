@@ -108,6 +108,14 @@ grid magazzino 12.5,20 2x3 cell=18x18 gap=2 snap on=@plancia`
     expect(back).toContain('note 0,40 color=#fff "Sospetti"')
     expect(parse(back).areas[0].grids[0].rules[0][0].write).toBe(true)
   })
+  it('reads and writes a private area hidden from its owner', () => {
+    const h = parse('area private "Banda" hide=owner\nnote 0,0 "Segreto"')
+    expect(h.bad).toEqual([])
+    expect(h.areas[0].hideOwner).toBe(true)
+    expect(schemaSource(h)).toContain('area private "Banda" hide=owner')
+    expect(parse('area private "Banda" hide=others').areas[0].hideOwner).toBeUndefined()
+    expect(parse('area player "Sala" hide=owner').bad).toHaveLength(1)
+  })
   it('reads and writes the size and the label of a text marker', () => {
     const h = parse('note 0,0 size=50x30 "Punti" label "Totale"\nnote 0,40 label "Solo etichetta"')
     expect(h.bad).toEqual([])

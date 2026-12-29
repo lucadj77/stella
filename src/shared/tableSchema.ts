@@ -214,6 +214,11 @@ export interface TableArea {
   snapGrid?: SnapGrid
   /** L'area si allarga attorno ai pezzi lasciati sul suo bordo e sposta le altre (`grow`) */
   grow?: boolean
+  /**
+   * Area privata che vedono tutti tranne chi la possiede (`hide=owner`); senza, la vede solo lui
+   * finché non la mostra
+   */
+  hideOwner?: boolean
   /** La misura minima dell'area in mm, dal suo angolo (`size=LxA`) */
   size?: { w: number; h: number }
 }
@@ -752,11 +757,17 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
       if (
         (kind !== 'common' && kind !== 'player' && kind !== 'private') ||
         (size && !sz) ||
-        opts.some((o) => o !== 'grow' && !o.startsWith('size='))
+        opts.some(
+          (o) =>
+            o !== 'grow' &&
+            !o.startsWith('size=') &&
+            !(kind === 'private' && (o === 'hide=owner' || o === 'hide=others'))
+        )
       )
         return bad()
       area = newArea(kind, label)
       if (opts.includes('grow')) area.grow = true
+      if (opts.includes('hide=owner')) area.hideOwner = true
       if (sz) area.size = { w: num(sz[1]), h: num(sz[2]) }
       out.areas.push(area)
       return
@@ -1547,7 +1558,7 @@ export function schemaSource(schema: TableSchema): string {
   for (const a of schema.areas) {
     lines.push(
       '',
-      `area ${a.kind}${quoted(a.label)}${a.size ? ` size=${mm(a.size.w)}x${mm(a.size.h)}` : ''}${a.grow ? ' grow' : ''}`,
+      `area ${a.kind}${quoted(a.label)}${a.size ? ` size=${mm(a.size.w)}x${mm(a.size.h)}` : ''}${a.grow ? ' grow' : ''}${a.kind === 'private' && a.hideOwner ? ' hide=owner' : ''}`,
       ...areaLines(a)
     )
   }

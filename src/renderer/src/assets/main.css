@@ -12238,6 +12238,12 @@ button.wide {
   cursor: move;
 }
 
+/* dove il doppio clic apre la scrittura: segnalini di testo e caselle scrivibili */
+.table-stage .table-piece-note,
+.table-stage .table-write-cell {
+  cursor: text;
+}
+
 .table-empty {
   max-width: 420px;
   margin: 80px auto;
@@ -12282,6 +12288,17 @@ button.wide {
 }
 .table-code-bad {
   color: var(--danger, #c62828);
+}
+/* le carte che il tavolo non riesce a mettere, sopra il codice */
+.table-code-cards {
+  margin: 0;
+  padding: 6px 12px;
+  list-style: none;
+  max-height: 120px;
+  overflow: auto;
+  font-size: 13px;
+  color: var(--danger, #c62828);
+  border-bottom: 1px solid var(--border);
 }
 .table-code-edit {
   position: relative;

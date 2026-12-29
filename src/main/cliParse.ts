@@ -9,7 +9,12 @@ export class CliError extends Error {}
 
 /** Testo inglese di un messaggio dell'app */
 export function messageText(m: Message): string {
-  const text = (en as Record<string, string>)[m.key] ?? m.key
+  const raw = (en as Record<string, string>)[m.key] ?? m.key
+  // {n:card|cards}: singolare se n è 1
+  const text = raw.replace(/\{(\w+):([^|{}]*)\|([^{}]*)\}/g, (s, name: string, one, many) => {
+    const p = m.params?.[name]
+    return p === undefined ? s : Number(p) === 1 ? one : many
+  })
   return text.replace(/\{(\w+)\}/g, (s, name: string) => {
     const p = m.params?.[name]
     return p === undefined ? s : typeof p === 'object' ? messageText(p) : String(p)

@@ -20,6 +20,10 @@ export type TableWriting = {
   note?: { fill: string; ink: string }
   /** Quanti pixel dello schermo fa un mm del tavolo, quando si è cominciato a scrivere */
   px: number
+  /** Il riquadro della vista divisa in cui si scrive: il campo compare solo lì */
+  pane: number
+  /** Una casella scritta con la chiave di prima (id del livello): la scritta passa alla nuova */
+  was?: string
 }
 
 /** Il testo più piccolo che si scrive comodo, in pixel dello schermo */

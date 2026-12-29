@@ -7,8 +7,13 @@ import type { Layer } from './template'
 // una regola rende scrivibili. Il tavolo di gioco ci fa scrivere con un doppio clic.
 
 export interface WriteCell {
-  /** Chiave della casella sulla carta: id del livello e indice della casella (da 0) */
+  /**
+   * Chiave della casella sulla carta: nome del livello e indice della casella (da 0). Il nome è
+   * unico nel template e resta uguale a ogni caricamento e su ogni computer del tavolo in rete
+   */
   key: string
+  /** La chiave di prima, con l'id del livello: le partite salvate prima della 1.22 la usano */
+  legacy: string
   /** Centro in mm dall'angolo in alto a sinistra della carta */
   x: number
   y: number
@@ -39,7 +44,8 @@ export function writeCells(layers: Layer[]): WriteCell[] {
         if (!writable(i)) return
         const p = place({ x: l.x + c.x, y: l.y + c.y })
         out.push({
-          key: `${l.id}:${i}`,
+          key: `${l.name}:${i}`,
+          legacy: `${l.id}:${i}`,
           x: p.x,
           y: p.y,
           w: g.cell.w,

@@ -5940,6 +5940,13 @@ export const en = {
   'table.badLinesHint':
     '{n:Line|Lines} {lines} of the table {n:is|are} not understood and skipped. Click to open the code and fix them.',
   'table.code.bad': 'Lines not understood: {lines}',
+  'table.missingCards': '{n} {n:card|cards} to fix',
+  'table.missingCardsHint':
+    'Some cards of the table are not in their set, or are placed more times than their copies. Click to open the code and fix them.',
+  'table.missingCardsLine': 'Line {line}, {ref}: {problem}',
+  'table.card.tooMany':
+    'The table places it {n} times with {players} {players:player|players}, but the set has {copies} {copies:copy|copies}',
+  'table.card.badRef': '"{ref}" is not a card: write Set/number or Set/column=value',
   'table.code.unsavedTitle': 'Close without saving?',
   'table.code.unsavedMessage': 'The changes to the text of the table will be lost.',
   'table.code.discard': 'Close without saving',
@@ -6821,6 +6828,8 @@ export const en = {
   'table.move.writeNote': '{who} writes “{text}” on a text marker',
   'table.edit.kind.note': 'Text marker',
   'table.edit.private': 'Private',
+  'table.edit.privateOwner': 'Private: only the player sees it',
+  'table.edit.privateOthers': 'Private: everyone but the player sees it',
   'table.edit.write': 'Writable',
   'table.edit.writeHint':
     'Players write a short text in these cells with a double-click, to take notes',
@@ -6931,6 +6940,7 @@ export const en = {
   'table.undo': 'Undo (⌘Z / Ctrl+Z)',
   'table.undoHint': 'Undoes the last move (⌘Z / Ctrl+Z)',
   'table.move.remove': '{who} takes {what} off the table',
+  'table.writeHint': 'Double-click to write',
   'table.where.cardCell': '{card}, cell {n}',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',

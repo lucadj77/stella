@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { backRows, viewKey, viewState, type ViewInfo } from '../tableFilter'
+import {
+  backRows,
+  coveredFrames,
+  hiddenFrom,
+  viewKey,
+  viewState,
+  type ViewInfo
+} from '../tableFilter'
 import type { TablePiece, TableState } from '../table'
 import type { Template } from '../model/template'
 
@@ -56,6 +63,24 @@ const card = (s: TableState, id: string): { set: string; row: number }[] =>
   s.pieces.find((p) => p.id === id)!.cards
 
 describe('il tavolo come lo vede un posto', () => {
+  it("un'area privata con hide=owner la vedono tutti tranne chi la possiede", () => {
+    const own = { seat: 1, hidden: 'private:2:1' }
+    const owner = { ...own, hideOwner: true }
+    expect([hiddenFrom(own, 1), hiddenFrom(own, 0), hiddenFrom(own, 'observer')]).toEqual([
+      false,
+      true,
+      true
+    ])
+    expect([hiddenFrom(owner, 1), hiddenFrom(owner, 0), hiddenFrom(owner, 'observer')]).toEqual([
+      true,
+      false,
+      false
+    ])
+    const f = { x: 0, y: 0, w: 10, h: 10, ...owner }
+    expect(coveredFrames({ pieces: [], nextId: 1 } as never, 1, { frames: [f] })).toEqual([f])
+    expect(coveredFrames({ pieces: [], nextId: 1 } as never, 0, { frames: [f] })).toEqual([])
+    expect(coveredFrames({ pieces: [], nextId: 1 } as never, 'admin', { frames: [f] })).toEqual([])
+  })
   it("l'amministratore vede tutto", () => {
     expect(viewState(state, 'admin', info)).toBe(state)
   })

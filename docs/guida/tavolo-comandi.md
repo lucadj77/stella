@@ -58,7 +58,7 @@ Il blocco finisce alla prima riga che torna al margine. Usa sempre lo stesso num
 
 ### Quando qualcosa non va
 
-Se il tavolo non capisce una riga, non si blocca: la salta. In **Codice** le righe non capite vengono elencate, e la barra sopra il tavolo dice quante sono, con un pulsante che apre il codice. Controlla prima di tutto:
+Se il tavolo non capisce una riga, non si blocca: la salta. In **Codice** le righe non capite vengono elencate, e la barra sopra il tavolo dice quante sono, con un pulsante che apre il codice. Allo stesso modo la barra avvisa delle carte che non può mettere (`card Set/5` quando il set ha solo tre righe, `card Set/Nome=X` quando nessuna riga ha quel valore) e di quelle messe più volte delle copie del set, con il numero di giocatori della partita: il pulsante **⚠ N carte da sistemare** apre il codice, che le elenca in alto e ne colora le righe. Controlla prima di tutto:
 
 - le virgolette: ogni `"` deve avere la sua compagna;
 - gli spazi: `name=reperti` va bene, `name = reperti` no;
@@ -156,7 +156,7 @@ hand "Mecenate" others=back from=@mecenati count=1
 
 `hidden` toglie il mazzo dal tavolo: esiste, ma nessuno lo vede. `from=@mecenati count=1` dà a ogni giocatore una carta da quel mazzo all'inizio.
 
-C'è anche `area private`: un'area che si ripete come quella del giocatore, ma che gli altri vedono coperta finché il proprietario non la mostra: con l'occhio nell'angolo in alto a destra dell'area (barrato la vedi solo tu, aperto la vedono tutti) o con il pulsante **Mostra … agli altri** sopra il tavolo.
+C'è anche `area private`: un'area che si ripete come quella del giocatore, ma che gli altri vedono coperta finché il proprietario non la mostra: con l'occhio nell'angolo in alto a destra dell'area (barrato la vedi solo tu, aperto la vedono tutti) o con il pulsante **Mostra … agli altri** sopra il tavolo. Con `area private "Banda" hide=owner` è il contrario: la vedono tutti tranne chi la possiede (in **Prepara il tavolo**: **Privata: la vedono tutti tranne il giocatore**). Le mosse fatte in un'area privata compaiono nel pannello **Mosse** solo a chi la vede; l'amministratore vede tutto.
 
 ### 4. Pezzi, dadi e riserve
 
@@ -459,7 +459,7 @@ Quando una riga non funziona:
 3. per un'automazione, aggiungi una riga `log "arrivo qui"` in cima: se nel registro non compare, il problema è in `on` o in `if`;
 4. riduci: commenta con `//` metà delle righe e vedi quale metà dà il problema.
 
-Dal terminale, `stella check <cartella del progetto>` controlla tutto il progetto, tavoli e bot compresi: righe non capite (in ogni variante e numero di giocatori), set che il progetto non ha, calcoli che mancano, formule sbagliate, posti che il tavolo non ha e, nei bot, passi e pulsanti che non esistono. Come lanciarlo è spiegato in [cli.md](../cli.md).
+Dal terminale, `stella check <cartella del progetto>` controlla tutto il progetto, tavoli e bot compresi: righe non capite (in ogni variante e numero di giocatori), set che il progetto non ha, carte che il set non ha o messe più volte delle sue copie, calcoli che mancano, formule sbagliate, posti che il tavolo non ha e, nei bot, passi e pulsanti che non esistono. Come lanciarlo è spiegato in [cli.md](../cli.md).
 
 ## Parte 2 — Riferimento
 
@@ -483,7 +483,7 @@ Nelle descrizioni: `<nome>` è un valore da scrivere al posto della parola fra p
 | --- | --- |
 | `area common ["<etichetta>"]` | un'area comune; le comuni stanno una sotto l'altra, centrate |
 | `area player ["<etichetta>"]` | l'area del giocatore, ripetuta per ogni posto |
-| `area private ["<etichetta>"]` | come `player`, ma gli altri la vedono coperta finché il proprietario non la mostra |
+| `area private ["<etichetta>"] [hide=owner]` | come `player`, ma gli altri la vedono coperta finché il proprietario non la mostra; con `hide=owner` la vedono tutti tranne il proprietario |
 
 Opzioni di `area`: `size=<L>x<A>` (misura minima), `grow` (l'area si allarga quando si lascia un pezzo sul suo bordo, e le aree vicine si spostano). Le righe scritte prima della prima `area` vanno in un'area comune.
 
