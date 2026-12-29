@@ -19164,3 +19164,23 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .prop-subhead:first-child {
   margin-top: 0;
 }
+
+/* Prepara il tavolo: il testo di un elemento Testo e i pulsanti grassetto/corsivo */
+.table-edit-text {
+  width: 100%;
+  resize: vertical;
+}
+
+.table-edit-styles {
+  display: flex;
+  gap: 4px;
+}
+
+.table-edit-styles button {
+  min-width: 32px;
+}
+
+.table-edit-styles button.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}

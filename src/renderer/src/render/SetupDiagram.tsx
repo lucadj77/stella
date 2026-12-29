@@ -175,7 +175,10 @@ function Label({
   align = 'center',
   background,
   color,
-  outline
+  outline,
+  bold,
+  italic,
+  minimum = true
 }: {
   x: number
   y: number
@@ -187,6 +190,13 @@ function Label({
   color?: string
   /** Contorno delle lettere: colore e spessore in mm */
   outline?: { color: string; width: number }
+  bold?: boolean
+  italic?: boolean
+  /**
+   * Un'etichetta (di zone, forme, frecce, carte): sul tavolo di gioco non scende sotto la
+   * dimensione minima delle preferenze (--table-label-min, in mm del tavolo). No per i testi
+   */
+  minimum?: boolean
 }): React.JSX.Element {
   // la posizione sta nel gruppo: l'esportazione in SVG converte il foreignObject da sé
   return (
@@ -201,12 +211,16 @@ function Label({
       >
         <div
           style={{
-            fontSize: font * ZOOM,
+            fontSize: minimum
+              ? `max(${font * ZOOM}px, calc(var(--table-label-min, 0px) * ${ZOOM}))`
+              : font * ZOOM,
             lineHeight: LINE,
             textAlign: align,
             // testi su più righe di lunghezza simile (la proprietà passa anche ai figli)
             ...({ textWrap: 'balance' } as React.CSSProperties),
             ...(color ? { color } : {}),
+            ...(bold ? { fontWeight: 700 } : {}),
+            ...(italic ? { fontStyle: 'italic' } : {}),
             // allineato a destra, una parola troppo lunga esce a sinistra, non sopra ciò che ha
             // accanto
             ...(align === 'right'
@@ -508,7 +522,8 @@ function Item({
     case 'shape':
       return <PaintedItem i={i} it={it} font={font} />
     case 'text': {
-      const h = textHeight(it.text, it.w, font)
+      const size = font * (it.size ?? 1)
+      const h = textHeight(it.text, it.w, size)
       return (
         <g
           data-item={i}
@@ -522,9 +537,12 @@ function Item({
             x={it.x}
             y={it.y}
             w={it.w}
-            font={font}
+            font={size}
+            minimum={false}
             text={it.text}
             align={it.align}
+            bold={it.bold}
+            italic={it.italic}
             color={it.color ? color(it.color, INK) : undefined}
             outline={
               it.stroke

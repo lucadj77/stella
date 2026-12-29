@@ -11,9 +11,13 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### New
 
 - **Write in shapes and texts on the game table.** Besides grid cells, a shape or a text of the card can now be **Writable on the table**: double-click it on the table to write. A shape works like a single cell; in a text, what you write replaces the card's text, in the same style, and clearing it brings the original back. The option, for grids too, is in the new **Game table** section of the **Layer** tab, which also holds the Tabletop Simulator snap point.
+- **Texts on the game table.** In **Prepare the table**, **Add › Text** places a text that stays on the table during the game, under the pieces, to find your way between the sections. It has size, bold, italic and colour; in the file: `text … size=200% bold italic visible`. Texts without **Always visible on the table** still show only with **Show texts**.
+- **Zone colour in Prepare the table.** A selected zone now has **Colour** and **Border**, as `fill=` and `stroke=` already allowed in the file.
+- **Zones off the table.** **Hidden (off the table)** on a zone (`zone … hidden`) works like a hidden counter: during the game the zone and the pieces on it are not shown and do not widen the area; automations move pieces there and take them back (discards, for example).
 
 #### Fixed
 
+- **Minimum label size** in the table preferences now applies to the labels of zones, shapes and arrows too.
 - **⋯ next to the name, in the Template tab.** It now acts on the template you are editing: **Duplicate** copies the template, not the set, and the menu also has **Derive**, **Variants…** and **Export package…** of the template. The set's menu is in the items tab, as before. The second ⋯ in the editor toolbar is gone, since it repeated the same menu.
 
 ### Italiano
@@ -21,9 +25,13 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 #### Nuovo
 
 - **Scrivere in forme e testi sul tavolo di gioco.** Oltre alle caselle delle griglie, ora anche una forma o un testo della carta possono essere **Scrivibili sul tavolo**: un doppio clic sul tavolo e si scrive. Una forma si comporta come una casella sola; in un testo ciò che scrivi prende il posto del testo della carta, con lo stesso stile, e cancellando tutto torna quello di partenza. La voce, anche per le griglie, è nella nuova sezione **Tavolo da gioco** della scheda **Livello**, che contiene anche lo snap point di Tabletop Simulator.
+- **Testi sul tavolo di gioco.** In **Prepara il tavolo**, **Aggiungi › Testo** mette un testo che resta sul tavolo durante la partita, sotto i pezzi, per orientarsi fra le sezioni. Ha grandezza, grassetto, corsivo e colore; nel file: `text … size=200% bold italic visible`. I testi senza **Sempre visibile sul tavolo** compaiono ancora solo con **Mostra testi**.
+- **Colore delle zone in Prepara il tavolo.** Una zona scelta ora ha **Colore** e **Bordo**, come già permettevano `fill=` e `stroke=` nel file.
+- **Zone fuori dal tavolo.** **Nascosta (fuori dal tavolo)** su una zona (`zone … hidden`) funziona come un contatore nascosto: durante la partita la zona e i pezzi che ci stanno sopra non si vedono e non allargano l'area; le automazioni ci portano i pezzi e li riprendono (per esempio gli scarti).
 
 #### Corretto
 
+- **Dimensione minima delle etichette** nelle preferenze del tavolo ora vale anche per le etichette di zone, forme e frecce.
 - **⋯ accanto al nome, nella scheda Template.** Ora agisce sul template che stai modificando: **Duplica** copia il template, non il set, e nel menu ci sono anche **Deriva**, **Varianti…** ed **Esporta pacchetto…** del template. Il menu del set resta nella scheda degli elementi, come prima. Il secondo ⋯ nella barra dell'editor non c'è più, perché ripeteva lo stesso menu.
 
 ## 1.22.2-beta.1

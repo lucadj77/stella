@@ -514,6 +514,8 @@ Common options:
 - `rotate=0|90|180|270`; `scale=<n>%` (cards); `label=top|bottom|left|right` (where the label goes);
 - `lock`: it can't be moved by hand;
 - zones and shapes: `fill=`, `stroke=`, `thickness=`, `line=solid|dash|dot`, `radius=`, `opacity=`;
+- zones: `hidden` takes it off the table, like a `counter … hidden`: during the game the zone and the pieces on it are not shown and do not widen the area, while setting up the table they are. Automations move pieces there and take them back with `@<name>` (for example discards, with `name=discards`);
+- texts: `size=200%` (the size compared with the default), `bold`, `italic`, `color=`, `stroke=`; `visible` keeps it on the table during the game, under the pieces (without it, texts show only with **Show texts**);
 - `"<label>"` in quotes at the end.
 
 Deck options:

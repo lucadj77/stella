@@ -514,6 +514,8 @@ Opzioni comuni:
 - `rotate=0|90|180|270`; `scale=<n>%` (carte); `label=top|bottom|left|right` (dove sta l'etichetta);
 - `lock`: non si sposta a mano;
 - zone e forme: `fill=`, `stroke=`, `thickness=`, `line=solid|dash|dot`, `radius=`, `opacity=`;
+- zone: `hidden` la toglie dal tavolo, come un `counter … hidden`: durante la partita la zona e i pezzi che ci stanno sopra non si vedono e non allargano l'area, mentre si prepara il tavolo sì. Le automazioni ci portano i pezzi e li riprendono con `@<nome>` (per esempio gli scarti, con `name=scarti`);
+- testi: `size=200%` (la grandezza rispetto a quella di base), `bold`, `italic`, `color=`, `stroke=`; `visible` lo lascia sul tavolo durante la partita, sotto i pezzi (senza, i testi compaiono solo con **Mostra testi**);
 - `"<etichetta>"` fra virgolette in fondo.
 
 Opzioni dei mazzi:

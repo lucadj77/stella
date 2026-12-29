@@ -136,6 +136,11 @@ export type SetupItem = Common &
         label: string
         /** Rotazione attorno al centro, in gradi; assente = 0 */
         rotate?: number
+        /**
+         * Sul tavolo di gioco la zona e i pezzi che ci stanno sopra non si vedono, finché chi guarda
+         * non mostra le zone nascoste (scarti, riserve che non devono distrarre)
+         */
+        offTable?: boolean
       } & Paint)
     | ({
         kind: 'shape'
@@ -164,6 +169,12 @@ export type SetupItem = Common &
         /** Contorno delle lettere: colore e spessore in mm */
         stroke?: string
         thickness?: number
+        /** Grandezza rispetto al testo di base (1 = 100%) */
+        size?: number
+        bold?: boolean
+        italic?: boolean
+        /** Sul tavolo di gioco resta sempre visibile, sotto i pezzi, invece di comparire a richiesta */
+        visible?: boolean
       }
     | {
         kind: 'arrow'
@@ -482,7 +493,12 @@ const OPTIONS: Record<string, { type: OptKind; kinds: SetupKind[]; words?: strin
   inner: { type: 'pct', kinds: ['shape'] },
   align: { type: 'word', kinds: ['text'], words: ['left', 'center', 'right'] },
   heads: { type: 'word', kinds: ['arrow'], words: ['end', 'start', 'both', 'none'] },
-  size: { type: 'pct', kinds: ['arrow'] },
+  size: { type: 'pct', kinds: ['arrow', 'text'] },
+  bold: { type: 'flag', kinds: ['text'] },
+  italic: { type: 'flag', kinds: ['text'] },
+  // sul tavolo di gioco: un testo che resta sempre visibile, una zona nascosta finché non la si mostra
+  visible: { type: 'flag', kinds: ['text'] },
+  hidden: { type: 'flag', kinds: ['zone'] },
   shift: { type: 'num', kinds: ['arrow'] },
   // queste le leggevano tutti gli elementi anche prima: dove non servono non contano
   rotate: { type: 'num', kinds: KINDS_ALL() },
@@ -676,6 +692,7 @@ function parseItem(line: string, from: number): SetupItem | null {
         h: size[1],
         label: label ?? '',
         ...(rotate ? { rotate } : {}),
+        ...(opts.hidden ? { offTable: true } : {}),
         ...paint,
         ...common
       }
@@ -713,6 +730,10 @@ function parseItem(line: string, from: number): SetupItem | null {
         ...(s('stroke') && n('thickness') !== undefined && n('thickness')! > 0
           ? { thickness: n('thickness') }
           : {}),
+        ...(n('size') && n('size') !== 1 ? { size: Math.max(0.2, Math.min(10, n('size')!)) } : {}),
+        ...(opts.bold ? { bold: true } : {}),
+        ...(opts.italic ? { italic: true } : {}),
+        ...(opts.visible ? { visible: true } : {}),
         ...common
       }
     case 'arrow': {
@@ -865,11 +886,11 @@ export function setupLine(it: SetupItem): string {
     case 'hand':
       return `hand ${cardListSource(it.cards)} ${at(it)}${it.spread !== undefined ? ` spread=${r(it.spread)}` : ''}${rot(it.rotate)}${cardOpts(it)}${end(it.label)}`
     case 'zone':
-      return `zone ${at(it)} ${r(it.w)}x${r(it.h)}${rot(it.rotate)}${paintOpts(it)}${end(it.label)}`
+      return `zone ${at(it)} ${r(it.w)}x${r(it.h)}${rot(it.rotate)}${paintOpts(it)}${it.offTable ? ' hidden' : ''}${end(it.label)}`
     case 'shape':
       return `shape ${it.shape} ${at(it)} ${r(it.w)}x${r(it.h)}${rot(it.rotate)}${it.sides !== undefined ? ` sides=${it.sides}` : ''}${it.inner !== undefined ? ` inner=${pct(it.inner)}` : ''}${paintOpts(it)}${end(it.label)}`
     case 'text':
-      return `text ${at(it)} width=${r(it.w)}${it.align && it.align !== 'center' ? ` align=${it.align}` : ''}${it.color ? ` color=${it.color}` : ''}${it.stroke ? ` stroke=${it.stroke}${it.thickness ? ` thickness=${r(it.thickness)}` : ''}` : ''}${rot(it.rotate)}${commonOpts(it)} ${quote(it.text.replace(/\n/g, ' '))}`
+      return `text ${at(it)} width=${r(it.w)}${it.align && it.align !== 'center' ? ` align=${it.align}` : ''}${it.color ? ` color=${it.color}` : ''}${it.stroke ? ` stroke=${it.stroke}${it.thickness ? ` thickness=${r(it.thickness)}` : ''}` : ''}${it.size && it.size !== 1 ? ` size=${pct(it.size)}` : ''}${it.bold ? ' bold' : ''}${it.italic ? ' italic' : ''}${it.visible ? ' visible' : ''}${rot(it.rotate)}${commonOpts(it)} ${quote(it.text.replace(/\n/g, ' '))}`
     case 'arrow': {
       const where = (at?: { x: number; y: number }): string =>
         at ? `:${Math.round(at.x * 100)}%,${Math.round(at.y * 100)}%` : ''

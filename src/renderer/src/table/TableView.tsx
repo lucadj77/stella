@@ -267,6 +267,7 @@ const ADD_ICONS = {
   deck: 'addDeck',
   card: 'addCard',
   zone: 'addZone',
+  text: 'notes',
   supply: 'addSupply',
   bag: 'addBag',
   piece: 'addPiece',
@@ -2687,9 +2688,9 @@ export default function TableView({
     return out
   })()
   /** Tutte le caselle: quelle dello schema e quelle degli snap point dei componenti */
-  const allTargets = boardTargets.length
-    ? [...(layout?.targets ?? []), ...boardTargets]
-    : (layout?.targets ?? [])
+  // le zone nascoste non prendono i pezzi lasciati a mano (solo mentre si prepara il tavolo)
+  const layoutTargets = (layout?.targets ?? []).filter((tg) => !tg.hidden || !!editing)
+  const allTargets = boardTargets.length ? [...layoutTargets, ...boardTargets] : layoutTargets
 
   // ——— vista: zoom e spostamento ———
   // la vista può essere unica o divisa in due riquadri (aree comuni e aree dei giocatori), ognuno
@@ -3315,6 +3316,18 @@ export default function TableView({
   const coveredAt = (x: number, y: number): TableFrame | undefined =>
     covered.find((f) => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h)
   const inCovered = (p: TablePiece): boolean => !p.zone && !!coveredAt(p.x, p.y)
+  /**
+   * Le zone nascoste (`zone … hidden`): fuori dal gioco, come i segnalini nascosti. Si vedono solo
+   * mentre si prepara il tavolo; i pezzi che ci finiscono (le automazioni li portano lì e li
+   * riprendono) non si vedono
+   */
+  const hiddenBoxes = useMemo(
+    () => (editing ? [] : (layout?.targets ?? []).filter((tg) => tg.hidden)),
+    [layout, editing]
+  )
+  const inHiddenZone = (p: TablePiece): boolean =>
+    !p.zone &&
+    hiddenBoxes.some((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h)
   /** Il testo che si sta scrivendo: in una casella scrivibile (la sua chiave) o su un segnalino */
   const [writing, setWriting] = useState<TableWriting | null>(null)
   /** Doppio clic: si scrive nel segnalino di testo o nella casella scrivibile sotto il puntatore */
@@ -5461,6 +5474,7 @@ export default function TableView({
           (p) =>
             !p.zone &&
             !inCovered(p) &&
+            !inHiddenZone(p) &&
             (!p.hidden || !!editing) &&
             p.x >= x0 &&
             p.x <= x1 &&
@@ -5828,7 +5842,16 @@ export default function TableView({
     const set = newSet || tableSets[0]?.name || null
     // al centro della vista, nelle coordinate dell'area
     const at = { x: view.cx - pl.dx - 15, y: view.cy - pl.dy - 15 }
-    const r = addElement(editing, area, kind, at, set, PIECE_COLORS[0], t('table.edit.newHand'))
+    const r = addElement(
+      editing,
+      area,
+      kind,
+      at,
+      set,
+      PIECE_COLORS[0],
+      t('table.edit.newHand'),
+      t('table.edit.newText')
+    )
     if (r.schema === editing) return
     changeSchema(r.schema)
     if (r.area !== undefined) setEditArea(r.area)
@@ -6804,7 +6827,7 @@ export default function TableView({
       e.preventDefault()
       setSelected(
         state.pieces
-          .filter((p) => !p.zone && !inCovered(p) && (!p.hidden || !!editing))
+          .filter((p) => !p.zone && !inCovered(p) && !inHiddenZone(p) && (!p.hidden || !!editing))
           .map((p) => p.id)
       )
       return
@@ -7032,12 +7055,14 @@ export default function TableView({
   const drawOrder = useMemo(() => {
     if (!state) return []
     // i segnalini nascosti (`counter … hidden`) si vedono solo mentre si prepara il tavolo
-    const onTable = state.pieces.filter((p) => !p.zone && !inCovered(p) && (!p.hidden || !!editing))
+    const onTable = state.pieces.filter(
+      (p) => !p.zone && !inCovered(p) && !inHiddenZone(p) && (!p.hidden || !!editing)
+    )
     if (gesture?.kind !== 'drag' || !gesture.moved) return onTable
     const moving = new Set(gesture.moving)
     return [...onTable.filter((p) => !moving.has(p.id)), ...onTable.filter((p) => moving.has(p.id))]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, gesture, covered, editing])
+  }, [state, gesture, covered, editing, hiddenBoxes])
   /** I punti dei componenti (righe `card score`) nello stato mostrato */
   const points = useMemo(
     () => (state ? pointsOf(state) : new Map<string, CardPoints>()),
@@ -7131,7 +7156,7 @@ export default function TableView({
   const layers = useMemo(() => {
     const make = (which: 'background' | 'notes'): Layer[] =>
       (layout?.layers ?? []).flatMap((l) => {
-        const setup = tableLayer(l.setup, which)
+        const setup = tableLayer(l.setup, which, !!editing)
         return setup.items.length
           ? [
               {
@@ -7144,7 +7169,7 @@ export default function TableView({
           : []
       })
     return { bg: make('background'), notes: make('notes') }
-  }, [layout, sets, templates])
+  }, [layout, sets, templates, editing])
   const drawLayer = (l: Layer, key: number): React.JSX.Element => (
     <g
       key={key}
@@ -8683,6 +8708,7 @@ export default function TableView({
                     'deck',
                     'card',
                     'zone',
+                    'text',
                     'supply',
                     'bag',
                     'piece',

@@ -220,6 +220,7 @@ export type NewKind =
   | 'deck'
   | 'card'
   | 'zone'
+  | 'text'
   | 'supply'
   | 'bag'
   | 'piece'
@@ -329,7 +330,9 @@ export function addElement(
   set: string | null,
   color: string,
   /** Il nome di una mano nuova, nella lingua dell'interfaccia */
-  handName = 'Hand'
+  handName = 'Hand',
+  /** Il testo di un testo nuovo, nella lingua dell'interfaccia */
+  textLabel = 'Text'
 ): { schema: TableSchema; ref: ElementRef | null; area?: number } {
   const next = draft(s)
   const a = next.areas[area]
@@ -360,6 +363,12 @@ export function addElement(
       )
     })
     return { schema: next, ref: { area, kind: 'grid', index: a.grids.length - 1 } }
+  }
+  if (kind === 'text') {
+    const it = setupItem(`text ${x},${y} width=60 size=150% visible ${JSON.stringify(textLabel)}`)
+    if (!it) return { schema: s, ref: null }
+    a.setup.items.push(it)
+    return { schema: next, ref: { area, kind: 'item', index: a.setup.items.length - 1 } }
   }
   if (kind === 'deck' || kind === 'card' || kind === 'zone') {
     if (kind !== 'zone' && !ref) return { schema: s, ref: null }

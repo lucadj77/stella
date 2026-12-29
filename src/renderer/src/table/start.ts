@@ -205,18 +205,35 @@ const PIECE_KINDS = new Set(['card', 'deck', 'row', 'hand'])
 const NOTE_KINDS = new Set(['text', 'arrow'])
 
 /** Lo schema ha testi o frecce da mostrare a richiesta? */
-export const hasNotes = (setup: Setup): boolean => setup.items.some((it) => NOTE_KINDS.has(it.kind))
+export const hasNotes = (setup: Setup): boolean =>
+  setup.items.some((it) => NOTE_KINDS.has(it.kind) && !(it.kind === 'text' && it.visible))
 
 /**
  * Lo schema senza carte, mazzi, file e mani. `background`: zone, forme e immagini, lo sfondo fisso
  * sotto i pezzi; `notes`: testi e frecce, sopra i pezzi quando si chiede di vederli.
  */
-export const tableLayer = (setup: Setup, layer: 'background' | 'notes'): Setup => ({
+export const tableLayer = (
+  setup: Setup,
+  layer: 'background' | 'notes',
+  /** Mostra anche le zone nascoste (`zone … hidden`) */
+  showHidden = false
+): Setup => ({
   ...setup,
-  items: setup.items.filter(
-    (it) => !PIECE_KINDS.has(it.kind) && NOTE_KINDS.has(it.kind) === (layer === 'notes')
-  )
+  items: setup.items.filter((it) => {
+    if (PIECE_KINDS.has(it.kind)) return false
+    if (it.kind === 'zone' && it.offTable && !showHidden) return false
+    // un testo `visible` resta sul tavolo, con lo sfondo
+    const note = NOTE_KINDS.has(it.kind) && !(it.kind === 'text' && it.visible)
+    return note === (layer === 'notes')
+  })
 })
+
+/** Le zone nascoste di uno schema (`zone … hidden`), nel riquadro della zona */
+export const hiddenZones = (setup: Setup): Extract<Setup['items'][number], { kind: 'zone' }>[] =>
+  setup.items.filter(
+    (it): it is Extract<Setup['items'][number], { kind: 'zone' }> =>
+      it.kind === 'zone' && !!it.offTable
+  )
 
 /** Le carte di un set con le copie (colonna delle copie, di base amount), una voce per copia */
 export function setCopies(sets: LoadedSet[]): (set: string) => TableCard[] {
@@ -447,6 +464,8 @@ export interface TableTarget extends Box {
   owner?: Box
   /** L'area del tavolo (indice in frames) dove sta: si sposta con lei */
   frame?: number
+  /** Zona nascosta (`zone … hidden`): fuori dal gioco, la usano le automazioni */
+  hidden?: boolean
 }
 
 /** Una parte dello schema disegnata fissa, spostata dove sta la sua area */
@@ -644,7 +663,17 @@ export function layoutTable(
     const a = raw.kind === 'common' ? raw : seatArea(raw, 0, '')
     const boxes: Box[] = []
     // i mazzi che escono dal tavolo non contano
-    const shown = a.setup.items.filter((_, k) => !a.extras[k]?.toBox)
+    // nemmeno le zone nascoste, fuori dal gioco come i segnalini nascosti, né ciò che ci sta sopra
+    const off = hiddenZones(a.setup)
+    const all = off.length ? setupView(a.setup, sets, templates, 100000, TABLE_FONT).boxes : []
+    const shown = a.setup.items.filter((it, k) => {
+      if (a.extras[k]?.toBox || (it.kind === 'zone' && it.offTable)) return false
+      const b = all[k]
+      if (!b) return true
+      const cx = b.x + b.w / 2
+      const cy = b.y + b.h / 2
+      return !off.some((z) => cx >= z.x && cx <= z.x + z.w && cy >= z.y && cy <= z.y + z.h)
+    })
     if (shown.length)
       boxes.push(setupView({ ...a.setup, items: shown }, sets, templates, 100000, TABLE_FONT).area)
     for (const g of a.grids) {
@@ -830,10 +859,11 @@ export function layoutTable(
       })
     }
     items.forEach((it, k) => {
+      const hidden = it.kind === 'zone' && !!it.offTable
       const extra = area.extras[k]
-      if (!extra) return
-      if (extra.toBox && it.name) out.toBox.push(nameOf(it.name))
-      if (extra.rule || extra.snap) {
+      if (!extra && !hidden) return
+      if (extra?.toBox && it.name) out.toBox.push(nameOf(it.name))
+      if (extra?.rule || extra?.snap || hidden) {
         const view = setupView({ ...area.setup, items: [it] }, sets, templates, 100000, TABLE_FONT)
         const b = view.boxes[0]
         if (!b) return
@@ -846,11 +876,12 @@ export function layoutTable(
           cx: b.x + b.w / 2 + dx,
           cy: b.y + b.h / 2 + dy,
           rotate: 0,
-          rule: extra.rule ?? { accepts: 'any', face: 'any', locked: false, tags: [] },
-          snap: !!extra.snap,
+          rule: extra?.rule ?? { accepts: 'any', face: 'any', locked: false, tags: [] },
+          snap: !!extra?.snap,
           cell: false,
           ...('label' in it && it.label ? { name: it.label } : {}),
           ...(it.name ? { ref: it.name } : {}),
+          ...(hidden ? { hidden: true } : {}),
           seat
         })
       }

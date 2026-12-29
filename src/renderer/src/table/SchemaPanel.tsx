@@ -122,6 +122,32 @@ function Field({
   )
 }
 
+/**
+ * Un colore di zone e testi: il selettore e, se il colore è scelto, il pulsante che torna a quello
+ * predefinito
+ */
+function PaintColor({
+  label,
+  value,
+  fallback,
+  onChange
+}: {
+  label: string
+  value: string | undefined
+  fallback: string
+  onChange(v: string | undefined): void
+}): React.JSX.Element {
+  const { t } = useI18n()
+  const hex = value && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
+  return (
+    <label className="table-color">
+      {label}
+      <input type="color" value={hex} onChange={(e) => onChange(e.target.value)} />
+      {value && <button onClick={() => onChange(undefined)}>{t('table.colorDefault')}</button>}
+    </label>
+  )
+}
+
 const SHAPES = ['pawn', 'meeple', 'cube', 'disc'] as const
 const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as const
 /** Il colore del giocatore dell'area, sostituito per ogni posto */
@@ -1581,7 +1607,7 @@ export default function SchemaPanel({
         <>
           <h4>
             {t(
-              `table.edit.kind.${it.kind === 'deck' || it.kind === 'card' || it.kind === 'zone' ? it.kind : 'item'}`
+              `table.edit.kind.${it.kind === 'deck' || it.kind === 'card' || it.kind === 'zone' || it.kind === 'text' ? it.kind : 'item'}`
             )}
           </h4>
           {position(it, (x, y) =>
@@ -1639,6 +1665,157 @@ export default function SchemaPanel({
                   }
                 />
               )}
+            </>
+          )}
+          {it.kind === 'text' && (
+            <>
+              <label>
+                {t('table.edit.text')}
+                <textarea
+                  key={it.text}
+                  className="table-edit-text"
+                  defaultValue={it.text}
+                  rows={2}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  onBlur={(e) => {
+                    const v = e.currentTarget.value.replace(/\n/g, ' ').trim()
+                    if (v && v !== it.text)
+                      edit((d) => {
+                        const z = d.areas[ai].setup.items[i]
+                        if (z.kind === 'text') z.text = v
+                      })
+                  }}
+                />
+              </label>
+              <label>
+                {t('table.edit.textWidth')}
+                <Field
+                  type="number"
+                  width={64}
+                  value={String(it.w)}
+                  onCommit={(v) =>
+                    Number(v) > 0 &&
+                    edit((d) => {
+                      const z = d.areas[ai].setup.items[i]
+                      if (z.kind === 'text') z.w = Number(v)
+                    })
+                  }
+                />
+              </label>
+              <label>
+                {t('table.edit.textSize')}
+                <Field
+                  type="number"
+                  width={64}
+                  value={String(Math.round((it.size ?? 1) * 100))}
+                  onCommit={(v) =>
+                    Number(v) > 0 &&
+                    edit((d) => {
+                      const z = d.areas[ai].setup.items[i]
+                      if (z.kind !== 'text') return
+                      const k = Math.max(0.2, Math.min(10, Number(v) / 100))
+                      if (k === 1) delete z.size
+                      else z.size = k
+                    })
+                  }
+                />
+                %
+              </label>
+              <div className="table-edit-styles">
+                {(['bold', 'italic'] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={!!it[k]}
+                    className={it[k] ? 'active' : undefined}
+                    title={t(`table.edit.${k}`)}
+                    style={k === 'bold' ? { fontWeight: 700 } : { fontStyle: 'italic' }}
+                    onClick={() =>
+                      edit((d) => {
+                        const z = d.areas[ai].setup.items[i]
+                        if (z.kind !== 'text') return
+                        if (z[k]) delete z[k]
+                        else z[k] = true
+                      })
+                    }
+                  >
+                    {k === 'bold' ? 'B' : 'I'}
+                  </button>
+                ))}
+              </div>
+              <PaintColor
+                label={t('table.edit.textColor')}
+                value={it.color}
+                fallback="#3a3a3c"
+                onChange={(v) =>
+                  edit((d) => {
+                    const z = d.areas[ai].setup.items[i]
+                    if (z.kind !== 'text') return
+                    if (v) z.color = v
+                    else delete z.color
+                  })
+                }
+              />
+              <label className="table-edit-check" title={t('table.edit.textVisibleHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!it.visible}
+                  onChange={(e) =>
+                    edit((d) => {
+                      const z = d.areas[ai].setup.items[i]
+                      if (z.kind !== 'text') return
+                      if (e.target.checked) z.visible = true
+                      else delete z.visible
+                    })
+                  }
+                />
+                {t('table.edit.textVisible')}
+              </label>
+            </>
+          )}
+          {it.kind === 'zone' && (
+            <>
+              <PaintColor
+                label={t('table.edit.zoneFill')}
+                value={it.fill}
+                fallback="#ffffff"
+                onChange={(v) =>
+                  edit((d) => {
+                    const z = d.areas[ai].setup.items[i]
+                    if (z.kind !== 'zone') return
+                    if (v) z.fill = v
+                    else delete z.fill
+                  })
+                }
+              />
+              <PaintColor
+                label={t('table.edit.zoneStroke')}
+                value={it.stroke}
+                fallback="#8e8e93"
+                onChange={(v) =>
+                  edit((d) => {
+                    const z = d.areas[ai].setup.items[i]
+                    if (z.kind !== 'zone') return
+                    if (v) z.stroke = v
+                    else delete z.stroke
+                  })
+                }
+              />
+              <label className="table-edit-check" title={t('table.edit.zoneHiddenHint')}>
+                <input
+                  type="checkbox"
+                  checked={!!it.offTable}
+                  onChange={(e) =>
+                    edit((d) => {
+                      const z = d.areas[ai].setup.items[i]
+                      if (z.kind !== 'zone') return
+                      if (e.target.checked) z.offTable = true
+                      else delete z.offTable
+                    })
+                  }
+                />
+                {t('table.edit.zoneHidden')}
+              </label>
             </>
           )}
           {it.kind === 'zone' && (
