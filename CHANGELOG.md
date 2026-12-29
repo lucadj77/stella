@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **A simpler Overview.** The four big buttons at the top (**Add a component**, **Write the rules**, **Try the game on the table**, **Print or export**) are gone: the same things are already on the screen, in the rows of the Overview, in the **Playtest** area and in **Export** at the top. Only the **Guided paths** remain, in a box that is closed until you open it with **Show**, and it stays as you leave it.
+
+### Italiano
+
+#### Migliorato
+
+- **Panoramica più semplice.** Spariscono i quattro tasti grandi in alto (**Aggiungere un componente**, **Scrivere il regolamento**, **Provare il gioco sul tavolo**, **Stampare o esportare**): le stesse cose sono già sulla schermata, nelle righe della Panoramica, nell'area **Playtest** e in **Esporta** in alto. Restano solo i **Percorsi guidati**, in un riquadro chiuso finché non lo apri con **Mostra**, che resta come lo lasci.
+
 ## 1.22.1
 
 ### English

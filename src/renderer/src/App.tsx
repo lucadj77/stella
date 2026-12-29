@@ -4384,7 +4384,6 @@ function App(): React.JSX.Element {
     pasteReplies: () => setPasteReplies(true),
     manage: () => openManage(),
     images: () => openManage('images'),
-    exportAll: () => openExport(),
     goArea: setArea,
     startPath: (id) => setGuiding(id),
     styles: () => setStylesOpen(true),
