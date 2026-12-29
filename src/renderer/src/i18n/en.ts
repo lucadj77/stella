@@ -4129,6 +4129,7 @@ export const en = {
     "The limits per value can't be met with these columns: check minimums and maximums.",
   'newProject.title': 'New project',
   'newProject.location': 'Location',
+  'newProject.computerFolder': 'A folder on this computer…',
   'newProject.folder': 'The project will be created in {folder}',
   'newProject.hint': 'Type a name: the project gets a folder with the same name.',
   'newProject.invalidName': 'Write a name and choose where to create the project.',

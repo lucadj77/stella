@@ -12,7 +12,9 @@ condividono ciò che il browser ricorda (progetti recenti, impostazioni).
 
 Con la File System Access API (Chrome, Edge, Opera; Brave dopo `brave://flags/#file-system-access-api`)
 Stella apre le cartelle del computer. Il permesso sulla cartella del progetto si chiede a ogni
-sessione: il browser lo domanda quando si apre il progetto.
+sessione: il browser lo domanda quando si apre il progetto. Anche qui un progetto nuovo può stare
+nello spazio privato del sito (Posizione «Spazio di Stella in questo browser», la scelta di base se
+non si è mai scelta una cartella), come quelli scaricati da Drive: serve a chi usa solo StellaSync.
 
 Dove manca (Firefox, Safari, Brave senza l'impostazione) i progetti stanno nello spazio privato del
 sito (Origin Private File System, cartella `/Stella`): nuovi, importati o scaricati da Drive con

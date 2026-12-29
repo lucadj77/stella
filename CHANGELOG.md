@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.1
+
+### English
+
+#### Improved
+
+- **New project in the browser's space with Chrome, Edge and Opera.** In the web version, **Location** in the **New project** window offers **Stella's space in this browser**, already chosen if you never picked a folder, the last folder used and **A folder on this computer…**. Those who only work with StellaSync no longer need a folder on the computer, as with projects downloaded from Drive. Below, a note reminds you that the browser can empty that space and suggests keeping the project on Drive.
+
+### Italiano
+
+#### Migliorato
+
+- **Nuovo progetto nello spazio del browser con Chrome, Edge e Opera.** Nella versione web, **Posizione** nella finestra **Nuovo progetto** offre **Spazio di Stella in questo browser**, già scelto se non hai mai scelto una cartella, l'ultima cartella usata e **Una cartella del computer…**. Chi lavora solo con StellaSync non ha più bisogno di una cartella del computer, come per i progetti scaricati da Drive. Sotto, una nota ricorda che il browser può svuotare quello spazio e consiglia di tenere il progetto su Drive.
+
 ## 1.22.0
 
 ### English

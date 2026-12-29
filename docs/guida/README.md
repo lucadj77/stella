@@ -1788,7 +1788,7 @@ Tutti i dettagli, le opzioni e come lanciare il comando su ogni sistema sono in 
 
 Stella funziona anche nel browser, senza installare nulla, all'indirizzo <https://stella.lucadj.eu/app/> (la versione beta in `/beta/`). Serve dove un programma non si può installare, per esempio sui computer di lavoro che bloccano i programmi non firmati. Lavora sulle cartelle dei progetti del tuo computer: i progetti sono gli stessi file dell'app, e si possono aprire ora con l'una ora con l'altra.
 
-Con Chrome, Edge o Opera (Brave solo dopo aver attivato `brave://flags/#file-system-access-api`) Stella apre le cartelle del computer, e a ogni sessione il browser chiede il permesso sulla cartella del progetto, quando lo apri. Firefox e Safari non aprono le cartelle: lì i progetti stanno nello spazio privato del sito, e conviene tenerli su Drive con StellaSync (capitolo 14.1).
+Con Chrome, Edge o Opera (Brave solo dopo aver attivato `brave://flags/#file-system-access-api`) Stella apre le cartelle del computer, e a ogni sessione il browser chiede il permesso sulla cartella del progetto, quando lo apri. Nella finestra **Nuovo progetto**, alla voce **Posizione**, scegli **Una cartella del computer…** oppure **Spazio di Stella in questo browser**: la seconda non chiede cartelle ed è comoda se lavori solo con StellaSync, ma il browser può svuotare quello spazio, quindi collega il progetto a Drive. Firefox e Safari non aprono le cartelle: lì i progetti stanno nello spazio privato del sito, e conviene tenerli su Drive con StellaSync (capitolo 14.1).
 
 Cosa cambia rispetto all'app per computer (l'elenco è anche in fondo alla schermata di ingresso, in **Cosa ha in più la versione desktop**):
 
