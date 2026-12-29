@@ -453,6 +453,7 @@ export function cellAt(
  */
 export function inkBox(it: SetupItem, box: Box, font?: number): Box {
   if (it.kind !== 'text' || font === undefined) return box
+  font *= it.size ?? 1
   const e = textExtent(it.text, it.w, font)
   const w = Math.min(it.w, Math.max(e.w, font))
   const h = Math.max(1, e.lines) * font * SETUP_LINE
@@ -508,7 +509,10 @@ export function resolveItems(
     // un testo si centra con le sue righe, se si sa il corpo
     const own =
       it.kind === 'text' && font !== undefined
-        ? turnedBox({ x: it.x, y: it.y, w: it.w, h: textHeight(it.text, it.w, font) }, it.rotate)
+        ? turnedBox(
+            { x: it.x, y: it.y, w: it.w, h: textHeight(it.text, it.w, font * (it.size ?? 1)) },
+            it.rotate
+          )
         : boxes[i]
     const tenth = (n: number): number => Math.round(n * 100) / 100
     const dx = c.x - (own.x + own.w / 2)
@@ -704,11 +708,12 @@ export function textBoxes(setup: Setup, boxes: Box[], font: number): Box[] {
       return [{ x: cx - e.w / 2, y: cy, w: e.w, h: e.lines * font * SETUP_LINE }]
     }
     if (it.kind === 'text' && !it.rotate) {
-      const e = textExtent(it.text, it.w, font)
+      const k = font * (it.size ?? 1)
+      const e = textExtent(it.text, it.w, k)
       const w = Math.max(it.w, e.w)
       const x =
         it.align === 'right' ? it.x + it.w - w : it.align === 'left' ? it.x : it.x + (it.w - w) / 2
-      return [{ x, y: it.y, w, h: e.lines * font * SETUP_LINE }]
+      return [{ x, y: it.y, w, h: e.lines * k * SETUP_LINE }]
     }
     return []
   })
@@ -760,7 +765,10 @@ export function setupView(
   const sizedWith = (f: number): Box[] =>
     s.items.map((it, i) =>
       it.kind === 'text'
-        ? turnedBox({ x: it.x, y: it.y, w: it.w, h: textHeight(it.text, it.w, f) }, it.rotate)
+        ? turnedBox(
+            { x: it.x, y: it.y, w: it.w, h: textHeight(it.text, it.w, f * (it.size ?? 1)) },
+            it.rotate
+          )
         : boxes[i]
     )
   let f = font / Math.min(1, maxWidth / Math.max(1, setupArea(s, boxes).w))

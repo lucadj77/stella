@@ -1077,6 +1077,8 @@ export function parseTableSchema(lines: string[], starts: number[]): TableSchema
     let ok = true
     const rest = parts.filter((p, i) => {
       if (p.quoted || i === 0 || !TABLE_OPTS.test(p.text)) return true
+      // una zona nascosta: la legge lo schema (model/setup.ts)
+      if (head === 'zone' && p.text.toLowerCase() === 'hidden') return true
       const eq = p.text.indexOf('=')
       const key = eq < 0 ? p.text : p.text.slice(0, eq)
       const value = eq < 0 ? '' : p.text.slice(eq + 1)

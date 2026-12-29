@@ -5,11 +5,15 @@ import type { Template } from '../../../shared/model/template'
 import type { ProjectMeta } from '../../../shared/model/system'
 import { CardFace } from '../render/SetupDiagram'
 import { cardSource } from './start'
-import { useContext } from 'react'
+import { useContext, useMemo } from 'react'
 import { FaceImageContext } from './faceImage'
 import { SHARP_FACTOR, useBakedFace } from './faceBitmaps'
 import Edged from '../render/Edged'
 import { inkOn } from './ink'
+import { useBoundCard } from '../render/useBoundCard'
+import { anatomyCardSource } from '../../../shared/model/document'
+import { applyWrites } from '../../../shared/model/writeCells'
+import CardSvg from '../render/CardSvg'
 
 // I pezzi generici del tavolo, quelli che non stanno nel progetto: pedine, meeple, cubetti,
 // dischetti, dadi con i numeri e segnalini con un contatore. Si disegnano qui, in un riquadro
@@ -254,7 +258,57 @@ export function GenericFace({
  * faceBitmaps); `sharp` sono i pixel per mm che servono sullo schermo: se l'immagine non basta, o
  * non c'è ancora, la carta si disegna dal vivo
  */
-export function TableFace({
+export function TableFace(
+  props: Parameters<typeof PlainFace>[0] & {
+    /** I testi scritti sul tavolo in questa carta, con chiave `card:<id>:<casella>` */
+    writes?: Record<string, string>
+    /** L'id del pezzo, che apre le chiavi di `writes` */
+    id?: string
+  }
+): React.JSX.Element | null {
+  const { writes, id, ...rest } = props
+  if (!writes || !id || genericOf(rest.card)) return <PlainFace {...rest} />
+  return <WrittenFace {...rest} writes={writes} id={id} />
+}
+
+/**
+ * Una carta con testi scritti sul tavolo: se uno prende il posto di un testo della carta, la carta
+ * si disegna dal vivo con il testo nuovo; altrimenti è la carta di sempre
+ */
+function WrittenFace({
+  writes,
+  id,
+  ...rest
+}: Parameters<typeof PlainFace>[0] & {
+  writes: Record<string, string>
+  id: string
+}): React.JSX.Element | null {
+  const bound = useBoundCard(
+    anatomyCardSource(cardSource(rest.card, rest.faceUp)),
+    rest.sets,
+    rest.templates,
+    rest.project
+  )
+  const edited = useMemo(() => {
+    const t = bound?.template
+    if (!t) return null
+    const head = `card:${id}:`
+    const written: Record<string, string> = {}
+    for (const [k, v] of Object.entries(writes))
+      if (k.startsWith(head)) written[k.slice(head.length)] = v
+    const front = applyWrites(t.front, written)
+    const back = applyWrites(t.back, written)
+    return front === t.front && back === t.back ? null : { ...t, front, back }
+  }, [bound, writes, id])
+  if (!edited || !bound) return <PlainFace {...rest} />
+  return (
+    <Edged unit={1}>
+      <CardSvg template={edited} side={bound.ref.side} scale={rest.w / edited.width} />
+    </Edged>
+  )
+}
+
+function PlainFace({
   card,
   faceUp,
   w,

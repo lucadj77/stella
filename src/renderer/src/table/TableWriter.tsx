@@ -24,6 +24,8 @@ export type TableWriting = {
   pane: number
   /** Una casella scritta con la chiave di prima (id del livello): la scritta passa alla nuova */
   was?: string
+  /** Un testo della carta: il testo di partenza, che lasciato com'è non diventa una scritta */
+  base?: string
 }
 
 /** Il testo più piccolo che si scrive comodo, in pixel dello schermo */
