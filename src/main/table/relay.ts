@@ -7,7 +7,7 @@ import { request } from 'http'
 import { randomBytes } from 'crypto'
 
 /** Il ripetitore pubblico di Stella; STELLA_RELAY lo cambia (per esempio wrangler dev in locale) */
-export const RELAY_URL = 'https://stella-relay.lucadj77.workers.dev'
+export const RELAY_URL = 'https://stella-relay.stellagc.workers.dev'
 
 export const relayUrl = (): string | null => {
   const env = process.env.STELLA_RELAY?.trim()
