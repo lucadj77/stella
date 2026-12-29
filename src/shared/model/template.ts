@@ -206,6 +206,8 @@ export interface LayerSnap {
 export interface TextLayer extends LayerBase {
   type: 'text'
   text: string
+  /** Sul tavolo di gioco di Stella i giocatori ci scrivono: ciò che scrivono prende il posto del testo */
+  writable?: boolean
   style: string | null
   font: string
   weight: number
@@ -381,6 +383,8 @@ export type ShapeKind = 'rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'path
 export interface ShapeLayer extends LayerBase {
   type: 'shape'
   shape: ShapeKind
+  /** Sul tavolo di gioco di Stella i giocatori ci scrivono (doppio clic), come in una casella */
+  writable?: boolean
   /** Colore, variabile colore o sfumatura (linear-gradient(...), radial-gradient(...)) */
   fill: string | null
   stroke: Stroke | null

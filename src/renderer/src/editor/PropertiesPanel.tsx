@@ -826,7 +826,12 @@ function LayerProperties({
     <>
       <DrawnProperties l={l} set={set} col={col} multi={multi} group={group} part="transform" />
       <DrawnProperties l={l} set={set} col={col} multi={multi} part="effects" />
-      {!multi && l.type !== 'snap' && <SnapProperties l={l} set={set} />}
+      <TableProperties
+        l={l}
+        set={set}
+        snap={!multi && l.type !== 'snap'}
+        writable={layers.every((x) => x.type === 'grid' || x.type === 'shape' || x.type === 'text')}
+      />
     </>
   )
 
@@ -1082,12 +1087,61 @@ function SnapProperties({ l, set }: { l: Layer; set: SetFn<Layer> }): React.JSX.
       )}
     </Inherit>
   )
-  // sui livelli che non sono snap point è un pannello che si apre a richiesta, come gli altri
-  return own ? (
-    content
-  ) : (
-    <Section scope="tts" title={snap ? `${t('editor.ttsSnap')} ✓` : t('editor.ttsSnap')}>
-      {content}
+  // sui livelli che non sono snap point sta nella sezione Tavolo da gioco (TableProperties)
+  return content
+}
+
+/**
+ * Tavolo da gioco: nel tavolo di Stella i giocatori scrivono nelle caselle di una griglia, in una
+ * forma o al posto di un testo; per Tabletop Simulator gli snap point. Sta nella scheda Livello,
+ * nello stesso posto per tutti i tipi
+ */
+function TableProperties({
+  l,
+  set,
+  snap,
+  writable
+}: {
+  l: Layer
+  set: SetFn<Layer>
+  /** Mostra lo snap point di Tabletop Simulator */
+  snap: boolean
+  /** Mostra "Scrivibile sul tavolo" (griglie, forme e testi) */
+  writable: boolean
+}): React.JSX.Element | null {
+  const { t } = useI18n()
+  if (!snap && !writable) return null
+  const on = 'writable' in l && !!l.writable
+  const title = t('editor.tableSection')
+  return (
+    <Section scope="tts" title={on || (snap && l.snap) ? `${title} ✓` : title}>
+      {writable && (
+        <>
+          <h4 className="prop-subhead">{t('editor.tableStella')}</h4>
+          <P id="writable">
+            <Inherit keys={['writable']}>
+              <CheckField
+                label={t('prop.writable')}
+                hint={
+                  l.type === 'grid'
+                    ? t('editor.writableHint')
+                    : l.type === 'text'
+                      ? t('editor.writableTextHint')
+                      : t('editor.writableShapeHint')
+                }
+                value={on}
+                onChange={(v) => set({ writable: v || undefined } as Partial<Layer>)}
+              />
+            </Inherit>
+          </P>
+        </>
+      )}
+      {snap && (
+        <>
+          {writable && <h4 className="prop-subhead">{t('editor.tableTts')}</h4>}
+          <SnapProperties l={l} set={set} />
+        </>
+      )}
     </Section>
   )
 }
@@ -3476,14 +3530,6 @@ function GridProperties({
         )}
       </Section>
       <Section scope="content" title={t('editor.gridContent')}>
-        <P id="writable">
-          <CheckField
-            label={t('prop.writable')}
-            hint={t('editor.writableHint')}
-            value={!!l.writable}
-            onChange={(on) => set({ writable: on || undefined })}
-          />
-        </P>
         {content ? (
           <div className="grid-content">
             <div className="grid-content-head">

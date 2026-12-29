@@ -19150,3 +19150,17 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .gradient-stop.drop-target {
   outline: 2px solid var(--accent);
 }
+
+/* Le parti di una sezione delle proprietà (Tavolo da gioco: Tavolo Stella e TTS) */
+.prop-subhead {
+  margin: 10px 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.prop-subhead:first-child {
+  margin-top: 0;
+}

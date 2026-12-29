@@ -8,11 +8,19 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### New
+
+- **Write in shapes and texts on the game table.** Besides grid cells, a shape or a text of the card can now be **Writable on the table**: double-click it on the table to write. A shape works like a single cell; in a text, what you write replaces the card's text, in the same style, and clearing it brings the original back. The option, for grids too, is in the new **Game table** section of the **Layer** tab, which also holds the Tabletop Simulator snap point.
+
 #### Fixed
 
 - **⋯ next to the name, in the Template tab.** It now acts on the template you are editing: **Duplicate** copies the template, not the set, and the menu also has **Derive**, **Variants…** and **Export package…** of the template. The set's menu is in the items tab, as before. The second ⋯ in the editor toolbar is gone, since it repeated the same menu.
 
 ### Italiano
+
+#### Nuovo
+
+- **Scrivere in forme e testi sul tavolo di gioco.** Oltre alle caselle delle griglie, ora anche una forma o un testo della carta possono essere **Scrivibili sul tavolo**: un doppio clic sul tavolo e si scrive. Una forma si comporta come una casella sola; in un testo ciò che scrivi prende il posto del testo della carta, con lo stesso stile, e cancellando tutto torna quello di partenza. La voce, anche per le griglie, è nella nuova sezione **Tavolo da gioco** della scheda **Livello**, che contiene anche lo snap point di Tabletop Simulator.
 
 #### Corretto
 

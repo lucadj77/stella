@@ -7111,6 +7111,13 @@ export const fr: Record<MessageKey, string> = {
   'table.edit.with': 'Mélanger aussi :',
   'table.edit.withHint': 'Les cartes de ces sets vont dans la même pioche',
   'prop.writable': 'Modifiable sur la table',
+  'editor.tableSection': 'Table de jeu',
+  'editor.tableStella': 'Table Stella',
+  'editor.tableTts': 'Tabletop Simulator',
+  'editor.writableTextHint':
+    "Sur la table de jeu de Stella, les joueurs double-cliquent sur le texte pour le modifier : ce qu'ils écrivent remplace le texte de la carte, avec le même style. En effaçant tout, le texte d'origine revient.",
+  'editor.writableShapeHint':
+    'Sur la table de jeu de Stella, les joueurs double-cliquent sur la forme pour y écrire une courte note, comme dans une cellule de grille.',
   'editor.writableHint':
     'Sur la table de jeu de Stella, les joueurs double-cliquent sur une cellule de cette grille pour y écrire une courte note. Pour choisir seulement certaines cellules, laissez cette option désactivée et utilisez une règle de cellule.',
   'editor.cellRuleWritable': 'Modifiable sur la table',
@@ -7122,6 +7129,7 @@ export const fr: Record<MessageKey, string> = {
   'table.undoHint': 'Annule le dernier coup (⌘Z / Ctrl+Z)',
   'table.move.remove': '{who} retire {what} de la table',
   'table.writeHint': 'Double-clic pour écrire',
+  'table.where.cardLayer': '{card}, {layer}',
   'table.where.cardCell': '{card}, cellule {n}',
   'table.move.move': '{who} déplace {what}',
   'table.move.flip': '{who} retourne {what}',

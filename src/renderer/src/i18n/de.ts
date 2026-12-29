@@ -7107,6 +7107,13 @@ export const de: Record<MessageKey, string> = {
   'table.edit.with': 'Auch mischen in:',
   'table.edit.withHint': 'Die Karten dieser Sets kommen in denselben Stapel',
   'prop.writable': 'Auf dem Tisch beschreibbar',
+  'editor.tableSection': 'Spieltisch',
+  'editor.tableStella': 'Stella-Tisch',
+  'editor.tableTts': 'Tabletop Simulator',
+  'editor.writableTextHint':
+    'Am Spieltisch von Stella ändern die Spieler den Text per Doppelklick: Was sie schreiben, ersetzt den Text der Karte im selben Stil. Wird alles gelöscht, kehrt der ursprüngliche Text zurück.',
+  'editor.writableShapeHint':
+    'Am Spieltisch von Stella schreiben die Spieler per Doppelklick eine kurze Notiz in die Form, wie in eine Rasterzelle.',
   'editor.writableHint':
     'Am Spieltisch von Stella schreiben die Spieler per Doppelklick auf eine Zelle dieses Rasters eine kurze Notiz hinein. Um nur einige Zellen zu wählen, lass dies aus und verwende eine Zellenregel.',
   'editor.cellRuleWritable': 'Auf dem Tisch beschreibbar',
@@ -7118,6 +7125,7 @@ export const de: Record<MessageKey, string> = {
   'table.undoHint': 'Macht die letzte Aktion rückgängig (⌘Z / Ctrl+Z)',
   'table.move.remove': '{who} nimmt {what} vom Tisch',
   'table.writeHint': 'Doppelklick zum Schreiben',
+  'table.where.cardLayer': '{card}, {layer}',
   'table.where.cardCell': '{card}, Zelle {n}',
   'table.move.move': '{who} bewegt {what}',
   'table.move.flip': '{who} dreht {what} um',

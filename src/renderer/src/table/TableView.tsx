@@ -592,6 +592,7 @@ function CardWrites({
               className="table-write-cell"
               data-write={key}
               data-was={writes?.[legacy] !== undefined ? legacy : undefined}
+              data-base={c.replace ? (c.base ?? '') : undefined}
               x={-c.w / 2}
               y={-c.h / 2}
               width={c.w}
@@ -600,7 +601,8 @@ function CardWrites({
             >
               <title>{tr('table.writeHint')}</title>
             </rect>
-            {text && (
+            {/* in un testo della carta lo scritto si disegna nella carta stessa (TableFace) */}
+            {text && !c.replace && (
               <WrapText
                 className="table-write"
                 text={text}
@@ -749,6 +751,8 @@ const Piece = memo(function Piece({
             // guardata da vicino, la carta torna al disegno dal vivo
             sharp={sharpNeed(sharp, x, y, Math.max(w, h))}
             value={piece.value}
+            writes={piece.kind === 'card' || piece.kind === 'supply' ? writes : undefined}
+            id={piece.id}
             label={
               piece.kind === 'counter'
                 ? piece.label
@@ -3359,16 +3363,18 @@ export default function TableView({
       const b = toTable(r.right, r.bottom)
       const key = cellEl.dataset.write!
       const was = cellEl.dataset.was
+      const base = cellEl.dataset.base
       setWriting({
         id: key,
         x: a.x,
         y: a.y,
         w: b.x - a.x,
         h: b.y - a.y,
-        text: state.writes?.[key] ?? (was ? state.writes?.[was] : undefined) ?? '',
+        text: state.writes?.[key] ?? (was ? state.writes?.[was] : undefined) ?? base ?? '',
         px,
         pane,
-        was
+        was,
+        base
       })
       return
     }
@@ -3395,6 +3401,11 @@ export default function TableView({
       state.writes?.[writing.id] ??
       (was ? state.writes?.[was] : undefined) ??
       ''
+    // un testo della carta lasciato com'era non diventa una scritta
+    if (writing.base !== undefined && now === '' && text.trim() === writing.base.trim()) {
+      setWriting(null)
+      return
+    }
     // una scritta con la chiave di prima passa alla nuova anche se il testo non cambia
     if (text.trim() !== now || (was && state.writes?.[was] !== undefined))
       act({ type: 'write', id: writing.id, text: text.trim(), ...(was ? { was } : {}) })
@@ -3565,7 +3576,16 @@ export default function TableView({
           s = after
           continue
         }
-        const where = t('table.where.cardCell', { card: what(q), n: Number(cell) + 1 })
+        // una forma o un testo scrivibile (una casella sola): il nome del livello
+        const name = a.id.slice(`card:${id}:`.length, a.id.lastIndexOf(':'))
+        const top = topCard(q)
+        const set = top && sets.find((x) => x.name === top.set)
+        const tpl = set && templates.find((x) => x.name === set.template)
+        const layer = tpl && walkLayers([...tpl.front, ...tpl.back]).find((l) => l.name === name)
+        const where =
+          layer && layer.type !== 'grid'
+            ? t('table.where.cardLayer', { card: what(q), layer: name })
+            : t('table.where.cardCell', { card: what(q), n: Number(cell) + 1 })
         push(
           a.text
             ? t('table.move.write', { who: a.by, text: a.text, where })
@@ -9920,6 +9940,9 @@ export default function TableView({
                       project={meta}
                       sharp={Infinity}
                       value={peek.value}
+                      // i testi scritti sul tavolo al posto di quelli della carta
+                      writes={peek.kind === 'card' ? cardWrites.get(peek.id) : undefined}
+                      id={peek.id}
                       label={
                         peek.kind === 'counter'
                           ? peek.label

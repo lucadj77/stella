@@ -7012,6 +7012,13 @@ export const it: Record<MessageKey, string> = {
   'table.edit.with': 'Mescola anche:',
   'table.edit.withHint': 'Le carte di questi set vanno nello stesso mazzo',
   'prop.writable': 'Scrivibile sul tavolo',
+  'editor.tableSection': 'Tavolo da gioco',
+  'editor.tableStella': 'Tavolo Stella',
+  'editor.tableTts': 'Tabletop Simulator',
+  'editor.writableTextHint':
+    'Sul tavolo di gioco di Stella i giocatori fanno doppio clic sul testo per cambiarlo: ciò che scrivono prende il posto del testo della carta, con lo stesso stile. Cancellando tutto torna il testo di partenza.',
+  'editor.writableShapeHint':
+    'Sul tavolo di gioco di Stella i giocatori fanno doppio clic sulla forma per scriverci un appunto, come in una casella di una griglia.',
   'editor.writableHint':
     'Sul tavolo di gioco di Stella i giocatori fanno doppio clic su una casella di questa griglia per scriverci un appunto. Per sceglierne solo alcune lasciala spenta e usa una regola delle caselle.',
   'editor.cellRuleWritable': 'Scrivibile sul tavolo',
@@ -7023,6 +7030,7 @@ export const it: Record<MessageKey, string> = {
   'table.undoHint': "Annulla l'ultima mossa (⌘Z / Ctrl+Z)",
   'table.move.remove': '{who} toglie {what} dal tavolo',
   'table.writeHint': 'Doppio clic per scrivere',
+  'table.where.cardLayer': '{card}, {layer}',
   'table.where.cardCell': '{card}, casella {n}',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',

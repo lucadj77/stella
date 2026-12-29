@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeLayer } from '../model/normalize'
-import { writeCells } from '../model/writeCells'
-import type { GridLayer } from '../model/template'
+import { applyWrites, writeCells } from '../model/writeCells'
+import type { GridLayer, Layer, ShapeLayer, TextLayer } from '../model/template'
 
 const grid = (extra: Partial<GridLayer>): GridLayer =>
   ({
@@ -52,5 +52,43 @@ describe('writeCells', () => {
     expect(b.map((c) => c.key)).toEqual(a.map((c) => c.key))
     expect(a[0].legacy).toBe(`${a[0].legacy.split(':')[0]}:0`)
     expect(a[0].legacy).not.toBe(b[0].legacy)
+  })
+  it('gives one cell for a writable shape or text, centred on the layer', () => {
+    const shape = normalizeLayer(
+      { type: 'shape', name: 's', x: 10, y: 20, w: 30, h: 10, writable: true } as never,
+      0
+    ) as ShapeLayer
+    const text = normalizeLayer(
+      {
+        type: 'text',
+        name: 'Nome',
+        text: 'Anna',
+        x: 0,
+        y: 0,
+        w: 20,
+        h: 8,
+        writable: true
+      } as never,
+      1
+    ) as TextLayer
+    const cells = writeCells([shape, text, { ...shape, name: 'off', writable: undefined }])
+    expect(cells.map((c) => c.key)).toEqual(['s:0', 'Nome:0'])
+    expect(cells[0]).toMatchObject({ x: 25, y: 25, w: 30, h: 10, angle: 0 })
+    expect(cells[0].replace).toBeUndefined()
+    expect(cells[1]).toMatchObject({ x: 10, y: 4, replace: true, base: 'Anna' })
+  })
+  it('puts what is written in place of a writable text, also inside groups', () => {
+    const text = normalizeLayer(
+      { type: 'text', name: 'Nome', text: 'Anna', writable: true } as never,
+      0
+    ) as TextLayer
+    const group = normalizeLayer({ type: 'group', name: 'gr', children: [text] } as never, 1)
+    const layers: Layer[] = [group as Layer]
+    const out = applyWrites(layers, { 'Nome:0': 'Bruno' })
+    expect(((out[0] as { children: Layer[] }).children[0] as TextLayer).text).toBe('Bruno')
+    expect(applyWrites(layers, { 'Nome:0': '' })).toBe(layers)
+    expect(applyWrites(layers, { 'altro:0': 'x' })).toBe(layers)
+    const fixed = [{ ...text, writable: undefined }]
+    expect(applyWrites(fixed, { 'Nome:0': 'Bruno' })).toBe(fixed)
   })
 })

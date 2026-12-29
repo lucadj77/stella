@@ -6931,6 +6931,13 @@ export const en = {
   'table.edit.with': 'Also shuffle in:',
   'table.edit.withHint': 'The cards of these sets go in the same deck',
   'prop.writable': 'Writable on the table',
+  'editor.tableSection': 'Game table',
+  'editor.tableStella': 'Stella table',
+  'editor.tableTts': 'Tabletop Simulator',
+  'editor.writableTextHint':
+    "On Stella's game table the players double-click the text to change it: what they write replaces the card's text, in the same style. Clearing it brings back the original text.",
+  'editor.writableShapeHint':
+    "On Stella's game table the players double-click the shape to write a short note in it, like in a grid cell.",
   'editor.writableHint':
     "On Stella's game table the players double-click a cell of this grid to write a short note in it. To choose only some cells, leave this off and use a cell rule.",
   'editor.cellRuleWritable': 'Writable on the table',
@@ -6942,6 +6949,7 @@ export const en = {
   'table.undoHint': 'Undoes the last move (⌘Z / Ctrl+Z)',
   'table.move.remove': '{who} takes {what} off the table',
   'table.writeHint': 'Double-click to write',
+  'table.where.cardLayer': '{card}, {layer}',
   'table.where.cardCell': '{card}, cell {n}',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',
