@@ -156,7 +156,7 @@ hand "Patron" others=back from=@patrons count=1
 
 `hidden` takes the deck off the table: it exists, but nobody sees it. `from=@patrons count=1` gives each player one card from that deck at the start.
 
-There is also `area private`: an area repeated like the player's one, which the other players see covered until its owner shows it: with the eye in the top right corner of the area (crossed out only you see it, open everyone does) or with the button **Show … to the others** above the table.
+There is also `area private`: an area repeated like the player's one, which the other players see covered until its owner shows it: with the eye in the top right corner of the area (crossed out only you see it, open everyone does) or with the button **Show … to the others** above the table. With `area private "Gang" hide=owner` it is the other way round: everyone sees it except its owner (in **Prepare the table**: **Private: everyone but the player sees it**). Moves made in a private area show in the **Moves** panel only to those who see it; the admin sees everything.
 
 ### 4. Pieces, dice and supplies
 
@@ -483,7 +483,7 @@ In the descriptions: `<name>` is a value to write in place of the word in angle 
 | --- | --- |
 | `area common ["<label>"]` | a common area; common areas sit one below the other, centred |
 | `area player ["<label>"]` | the player area, repeated for every seat |
-| `area private ["<label>"]` | like `player`, but the others see it covered until the owner shows it |
+| `area private ["<label>"] [hide=owner]` | like `player`, but the others see it covered until the owner shows it; with `hide=owner` everyone sees it except the owner |
 
 `area` options: `size=<W>x<H>` (minimum size), `grow` (the area grows when a piece is left on its edge, and the areas around it move). Lines written before the first `area` go into a common area.
 

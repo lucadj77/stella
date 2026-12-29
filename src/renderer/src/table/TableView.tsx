@@ -89,6 +89,7 @@ import {
 import {
   backRows,
   coveredFrames,
+  hiddenFrom,
   personKey,
   viewState,
   type ViewInfo
@@ -549,11 +550,14 @@ function EyeMark({
 }
 
 /**
- * Le caselle scrivibili della faccia di una carta scoperta (griglie del template con "Scrivibile
- * sul tavolo"): il testo scritto e, sotto, il posto dove il doppio clic apre la scrittura
+ * Le caselle scrivibili della faccia visibile di una carta, fronte o retro (griglie del template con
+ * "Scrivibile sul tavolo"): il testo scritto e, sotto, il posto dove il doppio clic apre la
+ * scrittura. La chiave usa il nome del livello, uguale su ogni computer del tavolo in rete; le
+ * partite salvate prima usavano l'id del livello e si leggono ancora
  */
 function CardWrites({
   card,
+  faceUp,
   id,
   w,
   writes,
@@ -562,6 +566,7 @@ function CardWrites({
   project
 }: {
   card: TableCard
+  faceUp: boolean
   id: string
   w: number
   writes: Record<string, string> | undefined
@@ -569,26 +574,32 @@ function CardWrites({
   templates: Template[]
   project: ProjectMeta
 }): React.JSX.Element | null {
+  const { t: tr } = useI18n()
   const bound = useBoundCard(anatomyCardSource(cardSource(card, true)), sets, templates, project)
   const t = bound?.template
-  const cells = useMemo(() => (t ? writeCells(t.front) : []), [t])
+  const cells = useMemo(() => (t ? writeCells(faceUp ? t.front : t.back) : []), [t, faceUp])
   if (!t || !cells.length) return null
   const k = w / t.width
   return (
     <g transform={`scale(${k})`}>
       {cells.map((c) => {
         const key = `card:${id}:${c.key}`
-        const text = writes?.[key]
+        const legacy = `card:${id}:${c.legacy}`
+        const text = writes?.[key] ?? writes?.[legacy]
         return (
           <g key={c.key} transform={`translate(${c.x} ${c.y}) rotate(${c.angle})`}>
             <rect
+              className="table-write-cell"
               data-write={key}
+              data-was={writes?.[legacy] !== undefined ? legacy : undefined}
               x={-c.w / 2}
               y={-c.h / 2}
               width={c.w}
               height={c.h}
               fill="transparent"
-            />
+            >
+              <title>{tr('table.writeHint')}</title>
+            </rect>
             {text && (
               <WrapText
                 className="table-write"
@@ -670,6 +681,7 @@ const Piece = memo(function Piece({
   /** Quanto si guarda da vicino il riquadro del tavolo in cui sta il pezzo */
   sharp?: FaceSharp | null
 }): React.JSX.Element {
+  const { t } = useI18n()
   const top = topCard(piece)
   // un segnalino di testo ha la sua misura, che si cambia
   const { w, h } =
@@ -702,12 +714,13 @@ const Piece = memo(function Piece({
   return (
     <g
       ref={node}
-      className="table-piece"
+      className={piece.kind === 'note' ? 'table-piece table-piece-note' : 'table-piece'}
       data-piece={piece.id}
       // il pezzo trascinato sta su un livello grafico suo: spostandolo il browser non ridisegna i
       // pezzi che ha sotto (con 40 carte impilate un fotogramma passava da 17 a 250-400 ms)
       style={glide === false ? { transform, willChange: 'transform' } : { transform }}
     >
+      {piece.kind === 'note' && <title>{t('table.writeHint')}</title>}
       {/* un dado appena tirato si scuote e si illumina */}
       <g className={rolled ? 'table-rolled' : undefined}>
         <g transform={`translate(${-w / 2} ${-h / 2})`}>
@@ -764,10 +777,10 @@ const Piece = memo(function Piece({
             </text>
           )}
           {(piece.kind === 'card' || (piece.kind === 'supply' && piece.count !== 0)) &&
-            piece.faceUp &&
             !genericOf(top) && (
               <CardWrites
                 card={top}
+                faceUp={piece.faceUp}
                 id={piece.id}
                 w={w}
                 writes={writes}
@@ -3289,10 +3302,9 @@ export default function TableView({
     () =>
       (layout?.frames ?? []).filter(
         (f) =>
-          f.hidden &&
           role !== 'admin' &&
-          (observer || f.seat !== viewSeat) &&
-          !state?.revealed?.includes(f.hidden)
+          hiddenFrom(f, observer ? 'observer' : viewSeat) &&
+          !state?.revealed?.includes(f.hidden!)
       ),
     [layout, role, observer, viewSeat, state?.revealed]
   )
@@ -3308,7 +3320,8 @@ export default function TableView({
     if ((e.target as Element).closest('[data-step]')) return
     const at = toTable(e.clientX, e.clientY)
     // quanti pixel fa un mm qui: il campo resta leggibile a ogni ingrandimento
-    const m = svgs.current[paneAt(e.clientX, e.clientY)]?.getScreenCTM()
+    const pane = paneAt(e.clientX, e.clientY)
+    const m = svgs.current[pane]?.getScreenCTM()
     const px = m ? Math.hypot(m.a, m.b) : 4
     // il segnalino di testo più in alto sotto il puntatore
     const p = [...state.pieces]
@@ -3330,7 +3343,8 @@ export default function TableView({
         h: p.h,
         text: p.text ?? '',
         note: { fill, ink: inkOn(fill) },
-        px
+        px,
+        pane
       })
       return
     }
@@ -3344,14 +3358,17 @@ export default function TableView({
       const a = toTable(r.left, r.top)
       const b = toTable(r.right, r.bottom)
       const key = cellEl.dataset.write!
+      const was = cellEl.dataset.was
       setWriting({
         id: key,
         x: a.x,
         y: a.y,
         w: b.x - a.x,
         h: b.y - a.y,
-        text: state.writes?.[key] ?? '',
-        px
+        text: state.writes?.[key] ?? (was ? state.writes?.[was] : undefined) ?? '',
+        px,
+        pane,
+        was
       })
       return
     }
@@ -3366,13 +3383,21 @@ export default function TableView({
         w: c.w,
         h: c.h,
         text: state.writes?.[c.key] ?? '',
-        px
+        px,
+        pane
       })
   }
   const commitWriting = (text: string): void => {
     if (!writing || !state) return
-    const now = pieceById(state, writing.id)?.text ?? state.writes?.[writing.id] ?? ''
-    if (text.trim() !== now) act({ type: 'write', id: writing.id, text: text.trim() })
+    const was = writing.was
+    const now =
+      pieceById(state, writing.id)?.text ??
+      state.writes?.[writing.id] ??
+      (was ? state.writes?.[was] : undefined) ??
+      ''
+    // una scritta con la chiave di prima passa alla nuova anche se il testo non cambia
+    if (text.trim() !== now || (was && state.writes?.[was] !== undefined))
+      act({ type: 'write', id: writing.id, text: text.trim(), ...(was ? { was } : {}) })
     setWriting(null)
   }
   /** Le righe del log per un'azione dei turni: chi ha fatto cosa, poi dove si è arrivati */
@@ -3533,7 +3558,8 @@ export default function TableView({
         )
       } else if (a.type === 'write' && a.id.startsWith('card:')) {
         // una casella di una carta: la carta e il numero della casella
-        const [, id, , cell] = a.id.split(':')
+        const id = a.id.split(':')[1]
+        const cell = a.id.slice(a.id.lastIndexOf(':') + 1)
         const q = pieceById(s, id)
         if (!q || inCov(q)) {
           s = after
@@ -7621,7 +7647,7 @@ export default function TableView({
             {(!state?.flow || editing || barStacked) && <span className="spacer" />}
             {!observer &&
               (layout?.frames ?? [])
-                .filter((f) => f.hidden && f.seat === viewSeat)
+                .filter((f) => f.hidden && !f.hideOwner && f.seat === viewSeat)
                 .map((f) => {
                   const shown = !!state?.revealed?.includes(f.hidden!)
                   return (
@@ -9176,7 +9202,7 @@ export default function TableView({
                           {!observer &&
                             !editing &&
                             (layout?.frames ?? [])
-                              .filter((f) => f.hidden && f.seat === viewSeat)
+                              .filter((f) => f.hidden && !f.hideOwner && f.seat === viewSeat)
                               .map((f) => {
                                 const open = !!state?.revealed?.includes(f.hidden!)
                                 const s = 8
@@ -9216,7 +9242,7 @@ export default function TableView({
                                   </g>
                                 )
                               })}
-                          {writing && (
+                          {writing?.pane === i && (
                             <TableWriter
                               key={writing.id}
                               writing={writing}

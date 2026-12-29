@@ -45,4 +45,12 @@ describe('writeCells', () => {
     ])
     expect(cells.map((c) => c.key.split(':')[1])).toEqual(['0', '3'])
   })
+  it('keys cells by layer name, the same on every load, and keeps the old id key', () => {
+    const a = writeCells([grid({ writable: true })])
+    const b = writeCells([grid({ writable: true })])
+    expect(a.map((c) => c.key)).toEqual(['g:0', 'g:1', 'g:2', 'g:3'])
+    expect(b.map((c) => c.key)).toEqual(a.map((c) => c.key))
+    expect(a[0].legacy).toBe(`${a[0].legacy.split(':')[0]}:0`)
+    expect(a[0].legacy).not.toBe(b[0].legacy)
+  })
 })

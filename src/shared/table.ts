@@ -298,7 +298,13 @@ export type TableAction = ActionHead &
      */
     | { type: 'feedback'; id: string; seat: number; answers: FeedbackAnswer[]; contact?: string }
     /** Il testo di un segnalino di testo (`id` del pezzo) o di una casella scrivibile (la sua chiave) */
-    | { type: 'write'; id: string; text: string }
+    | {
+        type: 'write'
+        id: string
+        text: string
+        /** La chiave di prima della stessa casella (id del livello): la scritta passa alla nuova */
+        was?: string
+      }
     /** Un punteggio scritto a mano: `id` = `<etichetta>:<posto>`; null lo cancella */
     | { type: 'score'; id: string; value: number | null }
     /** Turni e fasi: inizio, passo, fine turno, passo, fatto, correzione; `id` vuoto */
@@ -840,6 +846,7 @@ function applyOne(s: TableState, a: TableAction): TableState {
     const writes = { ...s.writes }
     if (text) writes[a.id] = text
     else delete writes[a.id]
+    if (a.was && a.was !== a.id) delete writes[a.was]
     return { ...s, writes }
   }
   const moved = applyPieceAction(s, a)

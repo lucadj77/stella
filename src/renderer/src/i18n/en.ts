@@ -6828,6 +6828,8 @@ export const en = {
   'table.move.writeNote': '{who} writes “{text}” on a text marker',
   'table.edit.kind.note': 'Text marker',
   'table.edit.private': 'Private',
+  'table.edit.privateOwner': 'Private: only the player sees it',
+  'table.edit.privateOthers': 'Private: everyone but the player sees it',
   'table.edit.write': 'Writable',
   'table.edit.writeHint':
     'Players write a short text in these cells with a double-click, to take notes',
@@ -6938,6 +6940,7 @@ export const en = {
   'table.undo': 'Undo (⌘Z / Ctrl+Z)',
   'table.undoHint': 'Undoes the last move (⌘Z / Ctrl+Z)',
   'table.move.remove': '{who} takes {what} off the table',
+  'table.writeHint': 'Double-click to write',
   'table.where.cardCell': '{card}, cell {n}',
   'table.move.move': '{who} moves {what}',
   'table.move.flip': '{who} flips {what}',

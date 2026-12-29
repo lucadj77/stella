@@ -556,6 +556,17 @@ describe('private areas and writing', () => {
     s = applyAction(s, { ...head, type: 'take', id: 'p1', x: 5, y: 5 })
     expect(s.writes).toEqual({ [`card:${nid}:grid:4`]: 'A' })
   })
+  it('moves a cell written with the old layer-id key to the new layer-name key', () => {
+    let s = applyAction(s0, { ...head, type: 'write', id: 'card:p1:lmy7w8:0', text: 'A' })
+    s = applyAction(s, {
+      ...head,
+      type: 'write',
+      id: 'card:p1:righe:0',
+      text: 'A',
+      was: 'card:p1:lmy7w8:0'
+    })
+    expect(s.writes).toEqual({ 'card:p1:righe:0': 'A' })
+  })
 })
 
 describe('hands', () => {

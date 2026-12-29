@@ -14,7 +14,15 @@ import { TEMPLATE_COLUMN } from './model/inherit'
 
 /** Quello che serve a filtrare: le aree e le mani del tavolo, e come si disegna un retro */
 export interface ViewInfo {
-  frames: { x: number; y: number; w: number; h: number; seat: number | null; hidden?: string }[]
+  frames: {
+    x: number
+    y: number
+    w: number
+    h: number
+    seat: number | null
+    hidden?: string
+    hideOwner?: boolean
+  }[]
   hands: { seat: number; zone: string; others: HandOthers }[]
   /** Una carta qualsiasi con lo stesso retro (la prima del set che lo ha) */
   backOf(c: TableCard): TableCard
@@ -34,6 +42,15 @@ export const viewKey = (role: NetRole): string =>
 export const personKey = (p: { role: NetRole; name: string }): string =>
   p.role === 'observer' ? `observer@${p.name}` : viewKey(p.role)
 
+/**
+ * Un'area privata è nascosta a chi guarda (un posto o un osservatore)? Di base la vede solo chi
+ * la possiede; con `hide=owner` la vedono tutti tranne lui. Non conta se è stata mostrata
+ */
+export const hiddenFrom = (
+  f: { seat: number | null; hidden?: string; hideOwner?: boolean },
+  who: number | 'observer'
+): boolean => !!f.hidden && (f.hideOwner ? who === f.seat : who === 'observer' || who !== f.seat)
+
 /** Le aree private che il ruolo non vede (non mostrate da chi le possiede) */
 export function coveredFrames(
   state: TableState,
@@ -41,10 +58,7 @@ export function coveredFrames(
   info: Pick<ViewInfo, 'frames'>
 ): ViewInfo['frames'] {
   if (role === 'admin' || role === 'watcher') return []
-  return info.frames.filter(
-    (f) =>
-      f.hidden && (role === 'observer' || f.seat !== role) && !state.revealed?.includes(f.hidden)
-  )
+  return info.frames.filter((f) => hiddenFrom(f, role) && !state.revealed?.includes(f.hidden!))
 }
 
 const inside = (f: ViewInfo['frames'][number], x: number, y: number): boolean =>

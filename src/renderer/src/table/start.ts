@@ -465,6 +465,8 @@ export interface TableFrame extends Box {
   seat: number | null
   /** Area privata: la chiave per mostrarla (`private:<area>:<posto>`) */
   hidden?: string
+  /** Area privata che vedono tutti tranne chi la possiede (`hide=owner`) */
+  hideOwner?: boolean
   /** La griglia dell'area, e dove sta l'origine dell'area sul tavolo */
   grid?: SnapGrid
   origin?: { x: number; y: number }
@@ -757,7 +759,10 @@ export function layoutTable(
       label: seat === null ? area.label : [area.label, seatLabel(seat)].filter(Boolean).join(' · '),
       area: area.label,
       ...(area.kind === 'private' && seat !== null
-        ? { hidden: privateKey(schema.areas.indexOf(raw), seat) }
+        ? {
+            hidden: privateKey(schema.areas.indexOf(raw), seat),
+            ...(area.hideOwner ? { hideOwner: true } : {})
+          }
         : {}),
       ...(area.snapGrid ? { grid: area.snapGrid } : {}),
       origin: { x: dx, y: dy },

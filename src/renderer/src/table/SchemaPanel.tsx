@@ -1249,16 +1249,20 @@ export default function SchemaPanel({
             {i === area ? '●' : '○'}
           </button>
           <select
-            value={x.kind}
+            value={x.kind === 'private' && x.hideOwner ? 'private-owner' : x.kind}
             onChange={(e) =>
               edit((d) => {
-                d.areas[i].kind = e.target.value as TableArea['kind']
+                const v = e.target.value
+                d.areas[i].kind = (v === 'private-owner' ? 'private' : v) as TableArea['kind']
+                if (v === 'private-owner') d.areas[i].hideOwner = true
+                else delete d.areas[i].hideOwner
               })
             }
           >
             <option value="common">{t('table.edit.common')}</option>
             <option value="player">{t('table.edit.player')}</option>
-            <option value="private">{t('table.edit.private')}</option>
+            <option value="private">{t('table.edit.privateOwner')}</option>
+            <option value="private-owner">{t('table.edit.privateOthers')}</option>
           </select>
           <Field
             value={x.label}

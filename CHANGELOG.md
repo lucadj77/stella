@@ -8,15 +8,32 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### New
+
+- **Private areas hidden from their owner.** A private area can now be seen by everyone except the player who owns it: `area private "Gang" hide=owner`, or **Private: everyone but the player sees it** in **Prepare the table**. Moves made there show in the **Moves** panel only to those who see the area.
+- **Writable cells on the back.** The writable cells of a card work on the face that shows, front or back.
+
 #### Fixed
 
+- **Writing on a network table.** What a player wrote in a writable cell was seen only on their own computer, and was lost when the project reloaded during a game. Now everyone sees it, also after a reload.
+- **Writing with a split view.** With the view split in two, a double-click selected the piece and did not open writing.
+- **Where you can write.** Over text markers and writable cells the pointer turns into the text one, with the hint "Double-click to write".
 - **Cards the table cannot place.** A `card` line of a game table that asks for a row the set doesn't have (`card Set/2` in a set with one row) or a value no row has (`card Set/Name=X`) used to be skipped without a word. Now `stella check` reports it, and the bar above the table shows **⚠ N cards to fix**: the button opens the code, which lists them at the top and colors their lines. Both also report a card placed more times than the copies of its set.
 
 ### Italiano
 
+#### Novità
+
+- **Aree private nascoste a chi le possiede.** Un'area privata ora può vederla chiunque tranne il giocatore a cui appartiene: `area private "Banda" hide=owner`, o **Privata: la vedono tutti tranne il giocatore** in **Prepara il tavolo**. Le mosse fatte lì compaiono nel pannello **Mosse** solo a chi vede l'area.
+- **Caselle scrivibili sul retro.** Le caselle scrivibili di una carta funzionano sulla faccia che si vede, fronte o retro.
+
 #### Correzioni
 
+- **Scrivere sul tavolo in rete.** Quello che un giocatore scriveva in una casella scrivibile si vedeva solo sul suo computer, e si perdeva se il progetto si ricaricava durante la partita. Ora lo vedono tutti, anche dopo un nuovo caricamento.
+- **Scrivere con la vista divisa.** Con la vista divisa in due, il doppio clic selezionava il pezzo e non apriva la scrittura.
+- **Dove si scrive.** Sopra schede testo e caselle scrivibili il puntatore diventa quello del testo, con il suggerimento «Doppio clic per scrivere».
 - **Carte che il tavolo non riesce a mettere.** Una riga `card` di un tavolo di gioco che chiede una riga che il set non ha (`card Set/2` in un set con una riga) o un valore che nessuna riga ha (`card Set/Nome=X`) veniva saltata senza dire niente. Ora `stella check` la segnala, e la barra sopra il tavolo mostra **⚠ N carte da sistemare**: il pulsante apre il codice, che le elenca in alto e ne colora le righe. Tutti e due segnalano anche una carta messa più volte delle copie del suo set.
+
 ## 1.22.0-beta.8
 
 ### English

@@ -6909,6 +6909,8 @@ export const it: Record<MessageKey, string> = {
   'table.move.writeNote': '{who} scrive «{text}» su una scheda testo',
   'table.edit.kind.note': 'Scheda testo',
   'table.edit.private': 'Privata',
+  'table.edit.privateOwner': 'Privata: la vede solo il giocatore',
+  'table.edit.privateOthers': 'Privata: la vedono tutti tranne il giocatore',
   'table.edit.write': 'Scrivibile',
   'table.edit.writeHint':
     'I giocatori ci scrivono un testo breve con un doppio clic, per prendere appunti',
@@ -7019,6 +7021,7 @@ export const it: Record<MessageKey, string> = {
   'table.undo': 'Annulla (⌘Z / Ctrl+Z)',
   'table.undoHint': "Annulla l'ultima mossa (⌘Z / Ctrl+Z)",
   'table.move.remove': '{who} toglie {what} dal tavolo',
+  'table.writeHint': 'Doppio clic per scrivere',
   'table.where.cardCell': '{card}, casella {n}',
   'table.move.move': '{who} sposta {what}',
   'table.move.flip': '{who} gira {what}',

@@ -6944,6 +6944,8 @@ export const es: Record<MessageKey, string> = {
   'table.move.writeNote': '{who} escribe «{text}» en un marcador de texto',
   'table.edit.kind.note': 'Marcador de texto',
   'table.edit.private': 'Privado',
+  'table.edit.privateOwner': 'Privada: solo la ve el jugador',
+  'table.edit.privateOthers': 'Privada: la ven todos menos el jugador',
   'table.edit.write': 'Escribible',
   'table.edit.writeHint':
     'Los jugadores escriben un texto breve en estas celdas con doble clic, para tomar notas',
@@ -7056,6 +7058,7 @@ export const es: Record<MessageKey, string> = {
   'table.undo': 'Deshacer (⌘Z / Ctrl+Z)',
   'table.undoHint': 'Deshace el último movimiento (⌘Z / Ctrl+Z)',
   'table.move.remove': '{who} quita {what} de la mesa',
+  'table.writeHint': 'Doble clic para escribir',
   'table.where.cardCell': '{card}, celda {n}',
   'table.move.move': '{who} mueve {what}',
   'table.move.flip': '{who} voltea {what}',

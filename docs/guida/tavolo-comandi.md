@@ -156,7 +156,7 @@ hand "Mecenate" others=back from=@mecenati count=1
 
 `hidden` toglie il mazzo dal tavolo: esiste, ma nessuno lo vede. `from=@mecenati count=1` dà a ogni giocatore una carta da quel mazzo all'inizio.
 
-C'è anche `area private`: un'area che si ripete come quella del giocatore, ma che gli altri vedono coperta finché il proprietario non la mostra: con l'occhio nell'angolo in alto a destra dell'area (barrato la vedi solo tu, aperto la vedono tutti) o con il pulsante **Mostra … agli altri** sopra il tavolo.
+C'è anche `area private`: un'area che si ripete come quella del giocatore, ma che gli altri vedono coperta finché il proprietario non la mostra: con l'occhio nell'angolo in alto a destra dell'area (barrato la vedi solo tu, aperto la vedono tutti) o con il pulsante **Mostra … agli altri** sopra il tavolo. Con `area private "Banda" hide=owner` è il contrario: la vedono tutti tranne chi la possiede (in **Prepara il tavolo**: **Privata: la vedono tutti tranne il giocatore**). Le mosse fatte in un'area privata compaiono nel pannello **Mosse** solo a chi la vede; l'amministratore vede tutto.
 
 ### 4. Pezzi, dadi e riserve
 
@@ -483,7 +483,7 @@ Nelle descrizioni: `<nome>` è un valore da scrivere al posto della parola fra p
 | --- | --- |
 | `area common ["<etichetta>"]` | un'area comune; le comuni stanno una sotto l'altra, centrate |
 | `area player ["<etichetta>"]` | l'area del giocatore, ripetuta per ogni posto |
-| `area private ["<etichetta>"]` | come `player`, ma gli altri la vedono coperta finché il proprietario non la mostra |
+| `area private ["<etichetta>"] [hide=owner]` | come `player`, ma gli altri la vedono coperta finché il proprietario non la mostra; con `hide=owner` la vedono tutti tranne il proprietario |
 
 Opzioni di `area`: `size=<L>x<A>` (misura minima), `grow` (l'area si allarga quando si lascia un pezzo sul suo bordo, e le aree vicine si spostano). Le righe scritte prima della prima `area` vanno in un'area comune.
 
