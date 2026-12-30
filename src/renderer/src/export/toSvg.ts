@@ -1,6 +1,7 @@
 import type { ProjectFont } from '../../../shared/project'
 import { assetUrl } from '../render/assets'
 import { outlineFilterElement } from '../render/outlineFilter'
+import { flattenFades } from './flattenFades'
 
 // Esportazione in SVG di una carta disegnata nella finestra nascosta. I testi sono HTML dentro
 // <foreignObject>, che i programmi di grafica non leggono: si misurano come li ha impaginati il
@@ -21,11 +22,12 @@ interface Box {
 export async function cardToSvg(
   root: HTMLElement,
   fonts: ProjectFont[],
-  background: string | null
+  background: string | null,
+  flatten = false
 ): Promise<string> {
   const live = root.querySelector<SVGSVGElement>('svg[xmlns]')
   if (!live) throw new Error('No card to export')
-  return svgOfCard(live, fonts, background)
+  return svgOfCard(live, fonts, background, undefined, flatten)
 }
 
 /** SVG autonomo di una carta disegnata (il suo elemento svg) */
@@ -34,7 +36,9 @@ export async function svgOfCard(
   fonts: ProjectFont[],
   background: string | null,
   /** Font e immagini già letti: chi converte molte carte di fila (il tavolo) li passa a ogni carta */
-  seen?: Map<string, Promise<string>>
+  seen?: Map<string, Promise<string>>,
+  /** Per il PDF: le dissolvenze già applicate ai pixel (flattenFades) */
+  flatten = false
 ): Promise<string> {
   const clone = live.cloneNode(true) as SVGSVGElement
   const liveFos = [...live.querySelectorAll('foreignObject')]
@@ -80,6 +84,10 @@ export async function svgOfCard(
     clone.insertBefore(defs, clone.firstChild)
 
   await inlineImages(clone, seen)
+  if (flatten)
+    await flattenFades(live, clone, (mask, image) =>
+      clone.querySelector(`g[mask="${CSS.escape(mask)}"]`)?.replaceWith(image)
+    )
   const css = await fontFaces(fonts, families, seen)
   if (css) {
     const style = document.createElementNS(SVG_NS, 'style')
@@ -421,7 +429,7 @@ function image(href: string, b: Box): SVGImageElement {
 }
 
 /** Le immagini del progetto entrano nel file come data URI */
-async function inlineImages(
+export async function inlineImages(
   svg: SVGSVGElement,
   seen?: Map<string, Promise<string>>
 ): Promise<void> {

@@ -131,15 +131,17 @@ export class ExportWindow {
   }
 
   /** SVG autonomo della carta mostrata, con immagini e font del progetto dentro il file */
-  async toSvg(background: string | null): Promise<Buffer> {
+  async toSvg(background: string | null, flattenFades = false): Promise<Buffer> {
     const svg: string = await this.win.webContents.executeJavaScript(
-      `window.stellaCardSvg(${JSON.stringify(background)})`
+      `window.stellaCardSvg(${JSON.stringify(background)}, ${flattenFades})`
     )
     return Buffer.from(svg, 'utf8')
   }
 
   /** PDF delle pagine della scena, con il formato dato da @page */
-  printToPdf(): Promise<Buffer> {
+  async printToPdf(): Promise<Buffer> {
+    // le dissolvenze già applicate ai pixel: Anteprima e la stampa del Mac non le disegnerebbero
+    await this.win.webContents.executeJavaScript('window.stellaFlattenFades?.()')
     return this.win.webContents.printToPDF({
       printBackground: true,
       preferCSSPageSize: true,

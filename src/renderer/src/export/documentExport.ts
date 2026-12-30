@@ -70,7 +70,7 @@ export async function documentHtml(
   const copies = cardsIn(clone)
   for (let i = 0; i < live.length; i++) {
     const svg = new DOMParser().parseFromString(
-      await svgOfCard(live[i], fonts, null),
+      await svgOfCard(live[i], fonts, null, undefined, paged),
       'image/svg+xml'
     ).documentElement
     svg.setAttribute('width', live[i].getAttribute('width') ?? '')

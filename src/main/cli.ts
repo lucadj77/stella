@@ -1436,7 +1436,15 @@ async function exportPageDoc(
       project: project.file.name,
       sets,
       ...(language ? { language } : {}),
-      options: { ...DEFAULT_IMAGE, folder, format, dpi: 300, sides: 'front', pattern: '%n' }
+      options: {
+        ...DEFAULT_IMAGE,
+        folder,
+        format,
+        dpi: 300,
+        sides: 'front',
+        pattern: '%n',
+        flattenFades: kind === 'pdf'
+      }
     })
     await exportJob(project, job(kind === 'png' ? 'png' : 'svg', dir), true)
     const order = (f: string): number => Number(/\d+/.exec(f)?.[0] ?? 0)

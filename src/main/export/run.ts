@@ -79,7 +79,7 @@ export interface RenderWindow {
   show(scene: Scene, width: number, height: number): Promise<void>
   capture(width: number, height: number): Promise<CapturedImage>
   toWebp(png: Buffer, quality: number): Promise<Buffer>
-  toSvg(background: string | null): Promise<Buffer>
+  toSvg(background: string | null, flattenFades?: boolean): Promise<Buffer>
   /** PDF delle pagine; null se le pagine sono andate alla stampa del browser e non c'è un file */
   printToPdf(): Promise<Buffer | null>
   close(): void
@@ -263,7 +263,7 @@ async function exportImages(ctx: Ctx, o: ImageOptions, sets: ExportSet[]): Promi
           page.width * scale,
           page.height * scale
         )
-        const data = await ctx.win.toSvg(o.transparent ? null : '#FFFFFF')
+        const data = await ctx.win.toSvg(o.transparent ? null : '#FFFFFF', o.flattenFades)
         for (const name of f.names) await write(ctx, join(folder, `${name}.svg`), data)
       } else if (f.names.length) {
         const img = await (next ?? render(f))
