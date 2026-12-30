@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.2-beta.3
+
+### English
+
+#### Fixed
+
+- **Fades in PDFs printed or opened on a Mac.** macOS Preview and the Mac print system ignored layer fades, so on paper the faded image came out whole. In PDFs a faded layer without text now becomes an image with the fade already applied, which every program shows and prints the same way. It uses the resolution of the original image, up to 300 dpi, so a PDF with large faded pictures is somewhat heavier. Layers with text keep the fade as before.
+
+### Italiano
+
+#### Corretto
+
+- **Dissolvenze nei PDF stampati o aperti su Mac.** Anteprima e la stampa del Mac ignoravano la dissolvenza dei livelli: sulla carta l'immagine sfumata usciva intera. Nei PDF un livello sfumato senza testo diventa ora un'immagine con la dissolvenza già applicata, che tutti i programmi mostrano e stampano allo stesso modo. Usa la risoluzione dell'immagine originale, fino a 300 dpi, quindi un PDF con grandi immagini sfumate pesa un po' di più. I livelli con testo mantengono la dissolvenza come prima.
+
 ## 1.22.2-beta.2
 
 ### English

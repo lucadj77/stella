@@ -32,6 +32,11 @@ export interface ImageOptions extends CommonOptions {
   transparent: boolean
   /** Nome dei file: %set, %n, %copy, %side, {campo}; / crea sottocartelle */
   pattern: string
+  /**
+   * SVG per un PDF (documenti a pagine dalla riga di comando): le dissolvenze già applicate ai
+   * pixel, come nel PDF dell'app (flattenFades)
+   */
+  flattenFades?: boolean
 }
 
 export type PageSize = 'A4' | 'A3' | 'Letter' | 'custom'

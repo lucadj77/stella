@@ -118,11 +118,12 @@ export class FrameWindow implements RenderWindow {
     await done
   }
 
-  private async svg(background: string | null): Promise<string> {
+  private async svg(background: string | null, flattenFades = false): Promise<string> {
     const page = this.frame.contentWindow as
-      (Window & { stellaCardSvg?: (bg: string | null) => Promise<string> }) | null
+      | (Window & { stellaCardSvg?: (bg: string | null, flatten?: boolean) => Promise<string> })
+      | null
     if (!page?.stellaCardSvg) throw new Error('the export page is not ready')
-    return page.stellaCardSvg(background)
+    return page.stellaCardSvg(background, flattenFades)
   }
 
   /**
@@ -178,12 +179,16 @@ export class FrameWindow implements RenderWindow {
     return Buffer.from(await blob.arrayBuffer())
   }
 
-  async toSvg(background: string | null): Promise<Buffer> {
-    return Buffer.from(await this.svg(background), 'utf8')
+  async toSvg(background: string | null, flattenFades = false): Promise<Buffer> {
+    return Buffer.from(await this.svg(background, flattenFades), 'utf8')
   }
 
   /** Le pagine vanno alla finestra di stampa, da cui si sceglie "Salva come PDF" */
   async printToPdf(): Promise<null> {
+    // le dissolvenze già applicate ai pixel, come nel PDF dell'app (flattenFades)
+    const page = this.frame.contentWindow as
+      (Window & { stellaFlattenFades?: () => Promise<void> }) | null
+    await page?.stellaFlattenFades?.()
     this.frame.contentWindow?.focus()
     this.frame.contentWindow?.print()
     return null

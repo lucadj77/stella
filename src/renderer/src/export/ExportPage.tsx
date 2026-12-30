@@ -4,7 +4,8 @@ import type { ProjectFont } from '../../../shared/project'
 import ScenePageView from '../render/SceneView'
 import { AssetsContext, StylesContext, VariablesContext } from '../render/assets'
 import { useRegisterFonts } from '../render/fonts'
-import { cardToSvg, svgOfCard } from './toSvg'
+import { cardToSvg, inlineImages, svgOfCard } from './toSvg'
+import { flattenFades, hasFlattenableFades } from './flattenFades'
 import { settle } from './settle'
 
 // Pagina della finestra nascosta di esportazione: disegna le scene che arrivano dal processo
@@ -22,12 +23,15 @@ export default function ExportPage(): React.JSX.Element {
   // il processo principale chiede l'SVG della carta disegnata (esportazione in SVG)
   useEffect(() => {
     const w = window as unknown as {
-      stellaCardSvg?: (bg: string | null) => Promise<string>
+      stellaCardSvg?: (bg: string | null, flatten?: boolean) => Promise<string>
       stellaPageCards?: () => Promise<PageCard[]>
+      stellaFlattenFades?: () => Promise<void>
     }
-    w.stellaCardSvg = (bg) => cardToSvg(rootRef.current!, context.fonts, bg)
+    w.stellaCardSvg = (bg, flatten) => cardToSvg(rootRef.current!, context.fonts, bg, flatten)
     // versione web: ogni carta della pagina con la sua posizione, per disegnarle su un canvas
     w.stellaPageCards = () => pageCards(rootRef.current!, context.fonts)
+    // prima di stampare il PDF: le dissolvenze già applicate ai pixel (flattenFades)
+    w.stellaFlattenFades = () => flattenPageFades(rootRef.current!)
   }, [context.fonts])
 
   useEffect(() => {
@@ -105,6 +109,39 @@ async function pageCards(root: HTMLElement, fonts: ProjectFont[]): Promise<PageC
     })
   }
   return out
+}
+
+/**
+ * Le dissolvenze delle carte della pagina come immagini, nella pagina stessa: il gruppo sfumato
+ * si nasconde e l'immagine gli va accanto (React non sa dell'immagine; la pagina si ridisegna da
+ * capo con la scena successiva)
+ */
+async function flattenPageFades(root: HTMLElement): Promise<void> {
+  const cards = [...root.querySelectorAll<SVGSVGElement>('svg[xmlns]')].filter(
+    (el) => !el.parentElement?.closest('svg[xmlns]') && hasFlattenableFades(el)
+  )
+  const seen = new Map<string, Promise<string>>()
+  const added: string[] = []
+  for (const card of cards) {
+    const source = card.cloneNode(true) as SVGSVGElement
+    await inlineImages(source, seen)
+    await flattenFades(card, source, (mask, image) => {
+      const g = card.querySelector(`g[mask="${CSS.escape(mask)}"]`)
+      if (!g) return
+      g.setAttribute('display', 'none')
+      g.removeAttribute('mask')
+      g.before(image)
+      added.push(image.getAttribute('href')!)
+    })
+  }
+  // l'immagine nuova deve essere decodificata prima della stampa
+  await Promise.all(
+    added.map((href) => {
+      const img = new Image()
+      img.src = href
+      return img.decode().catch(() => undefined)
+    })
+  )
 }
 
 const HEARTBEAT = 5000

@@ -62,7 +62,8 @@ export default function PageDocumentExport({
       return { folder: await window.api.exportDocumentFiles(files) }
     }
     const texts: string[] = []
-    for (const s of live) texts.push(await svgOfCard(s, project.fonts, null))
+    for (const s of live)
+      texts.push(await svgOfCard(s, project.fonts, null, undefined, kind === 'pdf'))
     const html = pagesHtml(texts, first.width, first.height, set)
     if (kind === 'pdf' && window.api.isWeb) {
       await printHtml(html, set)
