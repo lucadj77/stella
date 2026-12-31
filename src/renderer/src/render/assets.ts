@@ -127,6 +127,10 @@ export function useBindContext(): BindContext {
   const settings = useContext(NumberSettingsContext)
   const cards = useContext(ProjectCardsContext)
   const { has: hasFont } = useProjectFonts()
+  // a parte: resta lo stesso oggetto quando cambia solo `cards` (un template ritoccato), così chi
+  // confronta i contesti di due disegni vede che i numeri non sono cambiati
+  const language = localization?.language
+  const numbers = useMemo(() => numberFormatting(settings, language), [settings, language])
   return useMemo(
     () => ({
       assets,
@@ -134,10 +138,10 @@ export function useBindContext(): BindContext {
       variables,
       hasFont,
       localization,
-      numbers: numberFormatting(settings, localization?.language),
+      numbers,
       ...(cards ? { cards } : {})
     }),
-    [assets, styles, variables, hasFont, localization, settings, cards]
+    [assets, styles, variables, hasFont, localization, numbers, cards]
   )
 }
 
