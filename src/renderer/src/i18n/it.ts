@@ -7879,5 +7879,35 @@ export const it: Record<MessageKey, string> = {
   'promo.save': "Salva l'immagine",
   'promo.saved': 'Salvata come {file}.',
   'promo.show': 'Aprila',
-  'promo.waiting': 'Disegno i componenti…'
+  'promo.waiting': 'Disegno i componenti…',
+  'docContents.title': 'Contenuto della scatola',
+  'docContents.linesHint':
+    "Una riga per set. Le frecce cambiano l'ordine, la spunta mostra o nasconde la riga, il testo sostituisce il nome del set dopo il numero.",
+  'docContents.up': 'Sposta su',
+  'docContents.down': 'Sposta giù',
+  'docContents.show': 'Mostra questo set',
+  'docContents.labelHint': 'Testo dopo il numero; vuoto = il nome del set',
+  'docContents.row': 'Riga',
+  'docContents.rowHint': 'Quale componente del set mostra la figura',
+  'docContents.kinds': 'Aggiungi il tipo ai nomi',
+  'docContents.kindsHint':
+    'Scrive «carte Personaggi», «segnalini Monete»… nelle righe con il testo ancora vuoto; poi lo puoi cambiare',
+  'docContents.pictures': 'Con figure',
+  'docContents.size': 'Pezzo più grande (mm)',
+  'docContents.sizeHint':
+    'Il lato lungo del componente più grande; gli altri seguono alla stessa scala',
+  'docContents.sizeSame': 'Altezza delle figure (mm)',
+  'docContents.sizeSameHint': "L'altezza di ogni figura",
+  'docContents.same': 'Tutte alte uguali',
+  'docContents.sameHint': 'Non tiene conto delle proporzioni vere fra i componenti',
+  'docContents.sizes': 'Scrivi le misure in mm',
+  'docContents.width': 'Larghezza (% della riga)',
+  'docContents.widthHint': 'Vuoto = tutta la riga, o metà con il testo accanto',
+  'docContents.wrap': 'Testo accanto',
+  'docContents.wrapHint': 'Il blocco va su un lato e il testo che segue gli scorre accanto',
+  'docContents.wrap.none': 'No',
+  'docContents.wrap.left': 'Blocco a sinistra',
+  'docContents.wrap.right': 'Blocco a destra',
+  'docContents.die.one': 'dado',
+  'docContents.die.many': 'dadi'
 }

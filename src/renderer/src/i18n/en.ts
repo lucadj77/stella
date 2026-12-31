@@ -7786,7 +7786,37 @@ export const en = {
   'promo.save': 'Save the picture',
   'promo.saved': 'Saved as {file}.',
   'promo.show': 'Open it',
-  'promo.waiting': 'Drawing the components…'
+  'promo.waiting': 'Drawing the components…',
+  'docContents.title': 'Contents of the box',
+  'docContents.linesHint':
+    'One line per set. The arrows change the order, the tick shows or hides the line, the text replaces the name of the set after the number.',
+  'docContents.up': 'Move up',
+  'docContents.down': 'Move down',
+  'docContents.show': 'Show this set',
+  'docContents.labelHint': 'Text after the number; empty = the name of the set',
+  'docContents.row': 'Row',
+  'docContents.rowHint': 'Which component of the set the picture shows',
+  'docContents.kinds': 'Add the type to the names',
+  'docContents.kindsHint':
+    'Writes “cards Characters”, “tokens Coins”… in the lines whose text is still empty; then you can change it',
+  'docContents.pictures': 'With pictures',
+  'docContents.size': 'Biggest piece (mm)',
+  'docContents.sizeHint':
+    'The longer side of the biggest component; the others follow at the same scale',
+  'docContents.sizeSame': 'Height of the pictures (mm)',
+  'docContents.sizeSameHint': 'The height of every picture',
+  'docContents.same': 'All the same height',
+  'docContents.sameHint': 'Ignores the real proportions between the components',
+  'docContents.sizes': 'Write the sizes in mm',
+  'docContents.width': 'Width (% of the line)',
+  'docContents.widthHint': 'Empty = the whole line, or half of it with text beside',
+  'docContents.wrap': 'Text beside',
+  'docContents.wrapHint': 'The block goes to one side and the text that follows flows beside it',
+  'docContents.wrap.none': 'No',
+  'docContents.wrap.left': 'Block on the left',
+  'docContents.wrap.right': 'Block on the right',
+  'docContents.die.one': 'die',
+  'docContents.die.many': 'dice'
 }
 
 export type MessageKey = keyof typeof en

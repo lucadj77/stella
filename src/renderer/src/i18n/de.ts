@@ -7984,5 +7984,35 @@ export const de: Record<MessageKey, string> = {
   'promo.save': 'Bild speichern',
   'promo.saved': 'Gespeichert als {file}.',
   'promo.show': 'Öffnen',
-  'promo.waiting': 'Komponenten werden gezeichnet…'
+  'promo.waiting': 'Komponenten werden gezeichnet…',
+  'docContents.title': 'Inhalt der Schachtel',
+  'docContents.linesHint':
+    'Eine Zeile pro Set. Die Pfeile ändern die Reihenfolge, das Häkchen zeigt oder verbirgt die Zeile, der Text ersetzt den Namen des Sets nach der Zahl.',
+  'docContents.up': 'Nach oben',
+  'docContents.down': 'Nach unten',
+  'docContents.show': 'Dieses Set zeigen',
+  'docContents.labelHint': 'Text nach der Zahl; leer = der Name des Sets',
+  'docContents.row': 'Zeile',
+  'docContents.rowHint': 'Welche Komponente des Sets das Bild zeigt',
+  'docContents.kinds': 'Typ zu den Namen hinzufügen',
+  'docContents.kindsHint':
+    'Schreibt „Karten Charaktere“, „Marker Münzen“ … in die Zeilen, deren Text noch leer ist; danach können Sie ihn ändern',
+  'docContents.pictures': 'Mit Bildern',
+  'docContents.size': 'Größtes Teil (mm)',
+  'docContents.sizeHint':
+    'Die längere Seite der größten Komponente; die anderen folgen im selben Maßstab',
+  'docContents.sizeSame': 'Höhe der Bilder (mm)',
+  'docContents.sizeSameHint': 'Die Höhe jedes Bildes',
+  'docContents.same': 'Alle gleich hoch',
+  'docContents.sameHint': 'Ignoriert die echten Größenverhältnisse der Komponenten',
+  'docContents.sizes': 'Maße in mm angeben',
+  'docContents.width': 'Breite (% der Zeile)',
+  'docContents.widthHint': 'Leer = die ganze Zeile, oder die Hälfte mit Text daneben',
+  'docContents.wrap': 'Text daneben',
+  'docContents.wrapHint': 'Der Block steht an einer Seite und der folgende Text fließt daneben',
+  'docContents.wrap.none': 'Nein',
+  'docContents.wrap.left': 'Block links',
+  'docContents.wrap.right': 'Block rechts',
+  'docContents.die.one': 'Würfel',
+  'docContents.die.many': 'Würfel'
 }

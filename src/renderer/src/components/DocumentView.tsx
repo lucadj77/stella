@@ -106,6 +106,8 @@ import { MarkupInline } from '../render/MarkupText'
 import type { PageEdit } from '../render/DocumentPreview'
 import Menu, { type MenuEntry } from './Menu'
 import IndexDialog from './IndexDialog'
+import ContentsDialog from './ContentsDialog'
+import type { ContentsOptions } from '../../../shared/model/boxContents'
 import SpaceDialog from './SpaceDialog'
 import { indexBlock, resolvePageRefs, type IndexOptions } from '../../../shared/model/pageIndex'
 import { runEdit } from './editRun'
@@ -279,6 +281,11 @@ export default function DocumentView({
   } | null>(null)
   const [indexEdit, setIndexEdit] = useState<{
     options: IndexOptions
+    from: number
+    to: number
+  } | null>(null)
+  const [contentsEdit, setContentsEdit] = useState<{
+    options: ContentsOptions
     from: number
     to: number
   } | null>(null)
@@ -887,6 +894,8 @@ export default function DocumentView({
       setSpaceEdit({ height: it.block.height, from: it.from, to: it.to })
     else if (it.block?.kind === 'index')
       setIndexEdit({ options: it.block.options, from: it.from, to: it.to })
+    else if (it.block?.kind === 'components')
+      setContentsEdit({ options: it.block.options, from: it.from, to: it.to })
     else if (it.kind === 'box' && it.box)
       setBoxEdit({ box: it.box, from: it.box.from, to: it.box.from })
     else if (it.block?.kind === 'table')
@@ -1554,6 +1563,19 @@ export default function DocumentView({
               const { from, to } = spaceEdit
               setSpaceEdit(null)
               rewrite(text.slice(0, from) + spaceBlock(height) + text.slice(to), from)
+            }}
+          />
+        )}
+        {contentsEdit && (
+          <ContentsDialog
+            initial={contentsEdit.options}
+            sets={sets}
+            templates={templates}
+            onClose={() => setContentsEdit(null)}
+            onSave={(options) => {
+              const { from, to } = contentsEdit
+              setContentsEdit(null)
+              rewrite(text.slice(0, from) + contentsBlock(options) + text.slice(to), from)
             }}
           />
         )}

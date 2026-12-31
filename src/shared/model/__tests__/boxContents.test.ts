@@ -121,4 +121,26 @@ describe('contents of the box', () => {
     expect(far[0].picture!.row).toBe(sets[0].data!.rows.length)
     expect(boxContents(sets, templates, parseContents([]).options)[0].picture).toBeUndefined()
   })
+  it('orders the lines, narrows the block and puts text beside it', () => {
+    const { options, bad } = parseContents([
+      'order: Die',
+      'order: Specimens',
+      'width: 60%',
+      'wrap: right',
+      'Florins = {token|tokens} Florins'
+    ])
+    expect(bad).toEqual([])
+    expect(options).toMatchObject({ order: ['Die', 'Specimens'], width: 0.6, wrap: 'right' })
+    const e = boxContents(sets, templates, options)
+    // prima i set nominati, poi gli altri com'è nel progetto
+    expect(e.map((x) => x.set)).toEqual(['Die', 'Specimens', 'Florins'])
+    expect(e.map((x) => x.kind)).toEqual(['die', 'card', 'token'])
+    // il plurale segue il conteggio
+    expect(contentsText(e[2])).toBe('28 tokens Florins')
+    expect(contentsText({ ...e[2], count: 1 })).toBe('1 token Florins')
+    // quello che si scrive si rilegge uguale
+    expect(parseContents(contentsBlock(options).split('\n').slice(1, -1)).options).toEqual(options)
+    expect(parseContents(['wrap: up', 'width: 300%']).bad).toEqual(['wrap: up', 'width: 300%'])
+    expect(contentsUnknown(sets, parseContents(['order: Nope']).options)).toEqual(['Nope'])
+  })
 })

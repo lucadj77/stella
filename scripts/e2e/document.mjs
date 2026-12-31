@@ -54,6 +54,46 @@ await run(async ({ win, project }) => {
     await until(() => readFileSync(file, 'utf8').includes('pictures: yes')),
     'the option is in the file'
   )
+
+  step('edit the block: order, type, width and text beside')
+  await win.getByRole('button', { name: 'Edit…' }).click()
+  const dialog = win.locator('.contents-dialog')
+  await dialog.waitFor()
+  const line = (set) => dialog.locator(`.contents-line[data-set="${set}"]`)
+  for (let i = 0; i < 6 && (await line('Die').locator('button').first().isEnabled()); i++)
+    await line('Die').locator('button').first().click()
+  await dialog.locator('[data-contents=kinds]').click()
+  check(
+    (await line('Specimens').locator('.contents-label').inputValue()) === 'cards Specimens',
+    'the type is written before the name'
+  )
+  await line('Tokens').locator('.contents-label').fill('{coin|coins} of the realm')
+  await dialog.locator('[data-contents=width]').fill('60')
+  await dialog.locator('[data-contents=wrap]').selectOption('right')
+  await dialog.locator('[data-contents=save]').click()
+  check(
+    await until(async () => /1 die Die/.test(await tiles.first().innerText())),
+    'the die comes first, with its type'
+  )
+  check(
+    /40 coins of the realm/.test(await page.locator('.doc-contents-pictures').innerText()),
+    'the words follow the count'
+  )
+  const boxOf = await page.locator('.doc-contents-pictures').boundingBox()
+  const pageBox = await page.boundingBox()
+  check(boxOf.width < pageBox.width * 0.6, 'the block is narrower than the line')
+  if (process.env.E2E_SHOTS)
+    await win.screenshot({ path: process.env.E2E_SHOTS + '/contents-edited.png' })
+  await win.keyboard.press(`${MOD}+S`)
+  check(
+    await until(() => {
+      const now = readFileSync(file, 'utf8')
+      return ['order: Die', 'width: 60%', 'wrap: right', 'Specimens = cards Specimens'].every((x) =>
+        now.includes(x)
+      )
+    }),
+    'order, width and wrap are in the file'
+  )
   before.splice(0, before.length, ...readFileSync(file, 'utf8').split('\n'))
 
   step('write in the first paragraph')

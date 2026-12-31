@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bindCard, rowToCard, usesComponents, type ProjectCards } from '../bind'
+import { bindCard, docCards, rowToCard, usesComponents, type ProjectCards } from '../bind'
 import { normalizeTemplate } from '../normalize'
 import type { ImageLayer, TextLayer } from '../template'
 import type { LoadedSet } from '../../project'
@@ -84,5 +84,15 @@ describe('componenti nei livelli immagine', () => {
     expect(usesComponents([], [hero])).toBe(false)
     expect(usesComponents([], [page])).toBe(true)
     expect(usesComponents([set('S', 'Eroi', ['carta'], [['card:Eroi/1']])], [hero])).toBe(true)
+  })
+
+  it('gives a page text only the sets it names, all of them for the contents of the box', () => {
+    const cards = {
+      sets: [{ name: 'Heroes' }, { name: 'Coins' }],
+      templates: []
+    } as unknown as ProjectCards
+    expect(docCards('![](card:Heroes/1)', cards).sets.map((s) => s.name)).toEqual(['Heroes'])
+    expect(docCards('Rules', cards).sets).toEqual([])
+    expect(docCards('Rules\n\n```components\n```\n', cards).sets).toHaveLength(2)
   })
 })

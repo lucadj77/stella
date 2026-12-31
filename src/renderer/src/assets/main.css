@@ -19483,3 +19483,63 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .dialog:has(.promo-dialog) {
   max-width: none;
 }
+
+/* La finestra del contenuto della scatola: una riga per set, da ordinare e rinominare */
+.contents-dialog {
+  width: min(560px, 86vw);
+}
+.dialog:has(.contents-dialog) {
+  max-width: none;
+}
+.contents-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.contents-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.contents-line.off .contents-label,
+.contents-line.off .contents-count {
+  opacity: 0.45;
+}
+.contents-line > button {
+  padding: 2px 7px;
+}
+.contents-count {
+  min-width: 2.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.contents-label {
+  flex: 1;
+  min-width: 0;
+}
+.contents-dialog label.contents-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+.contents-row input {
+  width: 4.5em;
+}
+.contents-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-end;
+}
+.contents-options input[type='number'] {
+  width: 6em;
+}
+.contents-dialog label.contents-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}

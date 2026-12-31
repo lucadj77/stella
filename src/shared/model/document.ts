@@ -1250,6 +1250,7 @@ export function figureWrap(images: { src: string }[]): BlockWrap | null {
 /** Il lato del blocco quando il testo che segue gli scorre accanto; null se occupa la riga */
 export function blockWrap(b: DocBlock): BlockWrap | null {
   if (b.kind === 'anatomy' || b.kind === 'setup') return b.wrap ?? null
+  if (b.kind === 'components') return b.options.wrap ?? null
   if (b.kind === 'figure') return figureWrap(b.images)
   return null
 }

@@ -7985,5 +7985,35 @@ export const fr: Record<MessageKey, string> = {
   'promo.save': "Enregistrer l'image",
   'promo.saved': 'Enregistrée sous {file}.',
   'promo.show': "L'ouvrir",
-  'promo.waiting': 'Dessin des composants…'
+  'promo.waiting': 'Dessin des composants…',
+  'docContents.title': 'Contenu de la boîte',
+  'docContents.linesHint':
+    "Une ligne par set. Les flèches changent l'ordre, la coche montre ou cache la ligne, le texte remplace le nom du set après le nombre.",
+  'docContents.up': 'Monter',
+  'docContents.down': 'Descendre',
+  'docContents.show': 'Montrer ce set',
+  'docContents.labelHint': 'Texte après le nombre ; vide = le nom du set',
+  'docContents.row': 'Ligne',
+  'docContents.rowHint': 'Quel composant du set la figure montre',
+  'docContents.kinds': 'Ajouter le type aux noms',
+  'docContents.kindsHint':
+    'Écrit « cartes Personnages », « jetons Pièces »… dans les lignes dont le texte est encore vide ; vous pouvez ensuite le modifier',
+  'docContents.pictures': 'Avec figures',
+  'docContents.size': 'Plus grande pièce (mm)',
+  'docContents.sizeHint':
+    'Le grand côté du plus grand composant ; les autres suivent à la même échelle',
+  'docContents.sizeSame': 'Hauteur des figures (mm)',
+  'docContents.sizeSameHint': 'La hauteur de chaque figure',
+  'docContents.same': 'Toutes de la même hauteur',
+  'docContents.sameHint': 'Ignore les vraies proportions entre les composants',
+  'docContents.sizes': 'Écrire les dimensions en mm',
+  'docContents.width': 'Largeur (% de la ligne)',
+  'docContents.widthHint': 'Vide = toute la ligne, ou la moitié avec le texte à côté',
+  'docContents.wrap': 'Texte à côté',
+  'docContents.wrapHint': "Le bloc se place d'un côté et le texte qui suit s'écoule à côté",
+  'docContents.wrap.none': 'Non',
+  'docContents.wrap.left': 'Bloc à gauche',
+  'docContents.wrap.right': 'Bloc à droite',
+  'docContents.die.one': 'dé',
+  'docContents.die.many': 'dés'
 }
