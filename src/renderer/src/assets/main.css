@@ -19724,3 +19724,116 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .promo-lit {
   pointer-events: none;
 }
+/* I punti aperti del progetto */
+.points-dialog {
+  width: min(680px, 88vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dialog:has(.points-dialog) {
+  max-width: none;
+}
+.points-new textarea {
+  width: 100%;
+  resize: vertical;
+}
+.points-about,
+.points-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.points-about label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.points-about select {
+  max-width: 220px;
+}
+.points-about button {
+  margin-left: auto;
+}
+.points-filter {
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.points-filter > button:last-child {
+  margin-left: auto;
+}
+.points-dialog label.points-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.points-list {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.points-list h3 {
+  margin: 10px 0 4px;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.points-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 5px 0;
+}
+.points-row.done .points-text {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.points-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+.points-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.points-card {
+  font-weight: 600;
+}
+.points-lost {
+  font-style: italic;
+  opacity: 0.7;
+}
+.points-delete {
+  border: none;
+  background: none;
+  cursor: pointer;
+  opacity: 0.5;
+  padding: 2px 6px;
+}
+.points-delete:hover {
+  opacity: 1;
+}
+.points-dot {
+  display: inline-block;
+  min-width: 1.3em;
+  padding: 0 0.3em;
+  margin-right: 4px;
+  border-radius: 1em;
+  background: #e08a1e;
+  color: #fff;
+  font-size: 0.75em;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+.home-points {
+  margin-right: 8px;
+}

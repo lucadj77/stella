@@ -8071,5 +8071,35 @@ export const de: Record<MessageKey, string> = {
   'changes.pair.added': 'neu',
   'changes.pair.removed': 'entfernt',
   'changes.pair.template': 'Vorlage {template} · {set}',
-  'changes.pair.layers': 'Geänderte oder neue Ebenen: {layers}'
+  'changes.pair.layers': 'Geänderte oder neue Ebenen: {layers}',
+  'points.menu': 'Offene Punkte…',
+  'points.menuHint':
+    'Was noch zu entscheiden oder zu beheben ist: an einer Komponente, einem Set oder dem ganzen Projekt',
+  'points.button': 'Offene Punkte ({n})',
+  'points.cardMenu': 'Offenen Punkt hinzufügen…',
+  'points.dot': '{n} {n:offener Punkt|offene Punkte}',
+  'points.title': 'Offene Punkte',
+  'points.intro':
+    'Kurze Notizen zu dem, was noch zu entscheiden oder zu beheben ist. Sie bleiben beim Projekt (notes/points.json) und sind auch für alle sichtbar, die es aus einem geteilten Ordner öffnen.',
+  'points.placeholder': 'Zum Beispiel: zu stark bei zwei Spielern?',
+  'points.about': 'Betrifft',
+  'points.project': 'Das ganze Projekt',
+  'points.component': 'Komponente',
+  'points.wholeSet': 'Das ganze Set',
+  'points.add': 'Punkt hinzufügen',
+  'points.count': '{n} {n:offen|offen}',
+  'points.showClosed': 'Auch erledigte zeigen',
+  'points.showAll': 'Die des ganzen Projekts zeigen',
+  'points.copy': 'Als Text kopieren',
+  'points.copied': 'Kopiert',
+  'points.none': 'Noch keine offenen Punkte.',
+  'points.noneShown': 'Mit dieser Auswahl gibt es nichts zu zeigen.',
+  'points.close': 'Punkt erledigen',
+  'points.reopen': 'Punkt wieder öffnen',
+  'points.done': 'erledigt',
+  'points.go': 'Diese Komponente öffnen',
+  'points.lost': 'Komponente nicht gefunden',
+  'points.lostHint':
+    'Die Komponente oder das Set dieses Punkts gibt es nicht mehr, oder zwei Komponenten tragen jetzt diesen Namen',
+  'points.delete': 'Punkt löschen'
 }

@@ -8072,5 +8072,35 @@ export const fr: Record<MessageKey, string> = {
   'changes.pair.added': 'nouvelle',
   'changes.pair.removed': 'retirée',
   'changes.pair.template': 'Modèle {template} · {set}',
-  'changes.pair.layers': 'Calques modifiés ou nouveaux : {layers}'
+  'changes.pair.layers': 'Calques modifiés ou nouveaux : {layers}',
+  'points.menu': 'Points ouverts…',
+  'points.menuHint':
+    "Ce qu'il reste à décider ou à corriger, sur un composant, un set ou tout le projet",
+  'points.button': 'Points ouverts ({n})',
+  'points.cardMenu': 'Ajouter un point ouvert…',
+  'points.dot': '{n} {n:point ouvert|points ouverts}',
+  'points.title': 'Points ouverts',
+  'points.intro':
+    "De courtes notes sur ce qu'il reste à décider ou à corriger. Elles restent avec le projet (notes/points.json) : ceux qui l'ouvrent depuis un dossier partagé les voient aussi.",
+  'points.placeholder': 'Par exemple : trop fort à deux joueurs ?',
+  'points.about': 'Concerne',
+  'points.project': 'Tout le projet',
+  'points.component': 'Composant',
+  'points.wholeSet': 'Tout le set',
+  'points.add': 'Ajouter le point',
+  'points.count': '{n} {n:ouvert|ouverts}',
+  'points.showClosed': 'Montrer aussi les points fermés',
+  'points.showAll': 'Montrer ceux de tout le projet',
+  'points.copy': 'Copier comme texte',
+  'points.copied': 'Copié',
+  'points.none': "Aucun point ouvert pour l'instant.",
+  'points.noneShown': 'Rien à montrer avec ces choix.',
+  'points.close': 'Fermer le point',
+  'points.reopen': 'Rouvrir le point',
+  'points.done': 'fermé',
+  'points.go': 'Ouvrir ce composant',
+  'points.lost': 'Composant introuvable',
+  'points.lostHint':
+    "Le composant ou le set de ce point n'existe plus, ou deux composants portent maintenant ce nom",
+  'points.delete': 'Supprimer le point'
 }

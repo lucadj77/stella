@@ -1,5 +1,6 @@
 // Formato di progetto Stella: vedi docs/formato.md
 
+import type { OpenPoint } from './model/openPoints'
 import type { Template } from './model/template'
 import type { Message } from './messages'
 import type { ExportProfiles } from './export'
@@ -175,6 +176,8 @@ export interface LoadedProject {
   tables?: ProjectNote[]
   /** I profili dei bot del tavolo (tables/bot/*.bot): le regole con cui gioca un posto */
   bots?: ProjectNote[]
+  /** I punti aperti, da notes/points.json (si veda model/openPoints) */
+  points?: OpenPoint[]
   /** Riassunti dei playtest registrati, da playtest/*.md, dal più recente */
   playtests?: ProjectNote[]
   /** Cosa toglie dal file dati il primo salvataggio dei dati (solo .xlsx) */

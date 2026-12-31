@@ -124,6 +124,7 @@ project/
   data/cards.xlsx        # one sheet per set (.xlsx, .ods, or .csv for a single set)
   templates/<name>.json  # one file per template
   notes/<name>.md        # project notes in Markdown, written by the user in the app
+  notes/points.json      # open points: what is still to decide or fix, see below
   playtest/<name>.md     # summary of a playtest recorded on Tabletop Simulator or played on Stella's game table (End game), or noted by hand after a game at a real table (+ .jsonl full log)
   docs/<name>.md         # documents of the game (rules, sell sheet…) in Markdown, see below
   tables/<name>.table    # game tables (experimental): table schema lines, see below
@@ -136,6 +137,8 @@ project/
 ```
 
 Older projects have `naibi.json` or `gamecreator.json` instead of `stella.json`; the format is the same.
+
+**Open points** (`notes/points.json`) are the designer's to-do notes on the game, shown in the app as a dot on each component and in Overview › Open points. Read them before reviewing or changing a project, and add one instead of silently deciding a design question. Format: `{ "version": 1, "points": [ { "id": "p20270104101500", "set": "Specimens", "row": 3, "card": "Rose siphonophore", "text": "Too strong with two players?", "by": "agent", "at": "2027-01-04T10:15:00.000Z" } ] }`. `set` missing = the whole project; `row` (from 1) and `card` (the component's name, only when the template has a name field) missing = the whole set; `done` (an ISO date) closes the point: close it, do not delete it, when you have dealt with it. Keep the other points as they are and give a new one an `id` no other point has.
 
 ### stella.json
 

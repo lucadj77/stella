@@ -238,8 +238,14 @@ export default function SetView({
   compare,
   onCompare,
   onEndCompare,
-  initialRow
+  initialRow,
+  points,
+  onPoints
 }: {
+  /** Quanti punti aperti ha ogni riga (da 1) */
+  points?: Map<number, number>
+  /** Apre i punti aperti su un componente (riga da 1) */
+  onPoints?(row: number): void
   set: LoadedSet
   /** Carta da selezionare all'apertura (dall'editor del template), invece della prima */
   initialRow?: number
@@ -667,6 +673,12 @@ export default function SetView({
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  /** I punti aperti per riga della griglia (da 0) */
+  const gridPoints = useMemo(
+    () => (points?.size ? new Map([...points].map(([row, n]) => [row - 1, n])) : undefined),
+    [points]
+  )
+
   if (!set.data) {
     return (
       <section className="content">
@@ -773,6 +785,16 @@ export default function SetView({
         disabled: !!readOnly || many || sameSize.length < 2,
         onClick: field(TEMPLATE_COLUMN)
       },
+      ...(onPoints && !many
+        ? [
+            'sep' as const,
+            {
+              label: t('points.cardMenu'),
+              title: t('points.menuHint'),
+              onClick: () => onPoints(rows[0] + 1)
+            }
+          ]
+        : []),
       'sep',
       {
         label: t('cardMenu.delete', { what }),
@@ -1551,6 +1573,7 @@ export default function SetView({
             scale={thumb}
             order={order}
             marked={compare ? new Set(compare.rows) : undefined}
+            points={gridPoints}
           />
         )}
         {writingPanel && <div className="set-write">{writingPanel}</div>}

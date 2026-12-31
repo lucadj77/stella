@@ -253,6 +253,8 @@ import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
 import PhysicalPlaytestDialog from './components/PhysicalPlaytestDialog'
 import PromoDialog from './promo/PromoDialog'
+import OpenPointsDialog, { type PointsTarget } from './components/OpenPointsDialog'
+import { openByRow, openCount, type OpenPoint } from '../../shared/model/openPoints'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
 import { playtestMarkdown, tableRecordFromJsonl, type PlaytestRecord } from '../../shared/playtest'
@@ -1889,6 +1891,8 @@ function App(): React.JSX.Element {
   /** «Annota una partita al tavolo vero» è aperta */
   const [physicalOpen, setPhysicalOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
+  /** I punti aperti: la finestra, con il set o il componente da cui è stata aperta */
+  const [pointsOpen, setPointsOpen] = useState<{ target?: PointsTarget } | null>(null)
   const openSendQuestions = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -4476,6 +4480,8 @@ function App(): React.JSX.Element {
     recordTts: window.api.isWeb ? null : () => setPlaytestDialog(true),
     pasteReplies: () => setPasteReplies(true),
     notePhysical: () => setPhysicalOpen(true),
+    points: () => setPointsOpen({}),
+    openPoints: openCount(project?.points ?? []),
     manage: () => openManage(),
     images: () => openManage('images'),
     goArea: setArea,
@@ -4620,6 +4626,7 @@ function App(): React.JSX.Element {
       onClick: () => setInfoOpen(true)
     },
     { label: t('manage.menu'), title: t('manage.menuHint'), onClick: () => openManage() },
+    { label: t('points.menu'), title: t('points.menuHint'), onClick: () => setPointsOpen({}) },
     {
       label: t('findAll.menu'),
       title: t('findAll.menuHint'),
@@ -4872,6 +4879,13 @@ function App(): React.JSX.Element {
         t('playtest.button'),
         () => setGamesCompare(true),
         t('games.compare.menuHint')
+      ),
+      fn(
+        'openPoints',
+        t('points.menu'),
+        t('app.projectMenu'),
+        () => setPointsOpen({}),
+        t('points.menuHint')
       ),
       fn(
         'promoImage',
@@ -5274,6 +5288,25 @@ function App(): React.JSX.Element {
                               <SendQuestionsDialog
                                 link={sendQuestions}
                                 onClose={() => setSendQuestions(null)}
+                              />
+                            )}
+                            {pointsOpen && project && (
+                              <OpenPointsDialog
+                                project={project}
+                                target={pointsOpen.target}
+                                onSave={async (points: OpenPoint[]) => {
+                                  const saved = await window.api.savePoints(points)
+                                  setProject((p) => p && { ...p, points: saved })
+                                }}
+                                onGo={(name, row) => {
+                                  const index = project.sets.findIndex((s) => s.name === name)
+                                  if (index < 0) return
+                                  const sel: Selected = { kind: 'set', index }
+                                  setOpenRow(row === undefined ? null : { for: sel, row: row - 1 })
+                                  setSelected(sel)
+                                  setPointsOpen(null)
+                                }}
+                                onClose={() => setPointsOpen(null)}
                               />
                             )}
                             {promoOpen && project && (
@@ -5746,6 +5779,15 @@ function App(): React.JSX.Element {
                                           <SetView
                                             key={project.sets.indexOf(current)}
                                             set={current}
+                                            points={openByRow(
+                                              project.points ?? [],
+                                              current,
+                                              project.sets,
+                                              project.templates
+                                            )}
+                                            onPoints={(row) =>
+                                              setPointsOpen({ target: { set: current.name, row } })
+                                            }
                                             sets={project.sets}
                                             initialRow={
                                               openRow?.for === selected ? openRow.row : undefined

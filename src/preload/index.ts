@@ -189,6 +189,7 @@ const api: Api = {
   openverseRegister: (email) => ipcRenderer.invoke('images:openverse-register', email),
   openverseForget: () => ipcRenderer.invoke('images:openverse-forget'),
   forgetRemoteImages: (urls) => ipcRenderer.invoke('library:forget-remote-images', urls),
+  savePoints: (points) => ipcRenderer.invoke('points:save', points),
   savePromoImage: (data) => ipcRenderer.invoke('promo:save', data),
   saveCredits: (text) => ipcRenderer.invoke('library:save-credits', text),
   chooseFolder: (current) => ipcRenderer.invoke('folder:choose', current),

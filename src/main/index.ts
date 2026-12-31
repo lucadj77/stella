@@ -1,3 +1,5 @@
+import { writePoints } from './project/points'
+import type { OpenPoint } from '../shared/model/openPoints'
 import {
   app,
   shell,
@@ -1328,6 +1330,17 @@ function registerIpc(): void {
     if (file) shell.showItemInFolder(file)
   })
 
+  ipcMain.handle('points:save', async (_, points: OpenPoint[]) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    let by: string | undefined
+    try {
+      by = userInfo().username
+    } catch {
+      // senza un utente del sistema i punti restano senza autore
+    }
+    return writePoints(folder, points, by)
+  })
   ipcMain.handle('promo:save', async (_, data: Uint8Array) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))

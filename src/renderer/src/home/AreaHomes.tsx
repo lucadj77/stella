@@ -159,6 +159,10 @@ export interface HomeActions {
   pasteReplies(): void
   /** Annota una partita giocata a un tavolo vero */
   notePhysical(): void
+  /** Apre i punti aperti del progetto */
+  points(): void
+  /** Quanti punti sono ancora aperti */
+  openPoints: number
   manage(): void
   images(): void
   /** Fa partire un percorso guidato */
@@ -580,6 +584,9 @@ export function ProjectHome({ project, actions, sync }: Props): React.JSX.Elemen
             ].join(' · ')}
           </div>
         </div>
+        <button className="home-points" title={t('points.menuHint')} onClick={actions.points}>
+          {t('points.button', { n: actions.openPoints })}
+        </button>
         <button
           className="primary home-manage"
           title={t('manage.buttonHint')}

@@ -7966,5 +7966,35 @@ export const it: Record<MessageKey, string> = {
   'changes.pair.added': 'nuova',
   'changes.pair.removed': 'tolta',
   'changes.pair.template': 'Template {template} · {set}',
-  'changes.pair.layers': 'Livelli cambiati o nuovi: {layers}'
+  'changes.pair.layers': 'Livelli cambiati o nuovi: {layers}',
+  'points.menu': 'Punti aperti…',
+  'points.menuHint':
+    'Quello che resta da decidere o sistemare, su un componente, un set o tutto il progetto',
+  'points.button': 'Punti aperti ({n})',
+  'points.cardMenu': 'Aggiungi un punto aperto…',
+  'points.dot': '{n} {n:punto aperto|punti aperti}',
+  'points.title': 'Punti aperti',
+  'points.intro':
+    'Appunti brevi su quello che resta da decidere o sistemare. Restano con il progetto (notes/points.json), quindi li vede anche chi lo apre da una cartella condivisa.',
+  'points.placeholder': 'Per esempio: troppo forte in due giocatori?',
+  'points.about': 'Riguarda',
+  'points.project': 'Tutto il progetto',
+  'points.component': 'Componente',
+  'points.wholeSet': 'Tutto il set',
+  'points.add': 'Aggiungi il punto',
+  'points.count': '{n} {n:aperto|aperti}',
+  'points.showClosed': 'Mostra anche i chiusi',
+  'points.showAll': 'Mostra quelli di tutto il progetto',
+  'points.copy': 'Copia come testo',
+  'points.copied': 'Copiato',
+  'points.none': 'Ancora nessun punto aperto.',
+  'points.noneShown': 'Niente da mostrare con queste scelte.',
+  'points.close': 'Chiudi il punto',
+  'points.reopen': 'Riapri il punto',
+  'points.done': 'chiuso',
+  'points.go': 'Apri questo componente',
+  'points.lost': 'Componente non trovato',
+  'points.lostHint':
+    "Il componente o il set di questo punto non c'è più, oppure due componenti ora hanno questo nome",
+  'points.delete': 'Elimina il punto'
 }

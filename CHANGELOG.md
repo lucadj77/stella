@@ -8,6 +8,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 ### English
 
+#### New
+
+- **Open points.** Short notes on what is still to decide or fix, on a component, a set or the whole project: **Add an open point…** in the menu of a component, or **Open points (N)** in the Overview. A component with open points shows an orange dot; in the window you close them with a checkbox, see the closed ones again and copy the list as text. They are saved in `notes/points.json` with the name of who wrote them, so they travel with the project on a shared folder, and an agent can read and write them.
+
 #### Improved
 
 - **Changes since a backup, card by card.** **Compare… › List the changes…** now opens on **Before and after**: every changed card is drawn as it was in the backup and as it is now, side by side, with the changed fields outlined on the card and their old and new values beside it. New and removed cards and the templates that changed (with the first card of each set that uses them) are there too. **List** keeps the list in words, to copy as text.
@@ -15,6 +19,10 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 - **Long rulebooks, quicker to write.** In an advanced document with a lot of text that continues over many pages, every letter typed in the code and every paragraph changed made Stella read the whole text again several times for each page. Now it reads it once, and the paragraphs you did not touch are not redrawn. On a 52,000-character rulebook of 17 pages a letter in the code went from about 0.38 to 0.14 seconds, a changed paragraph from 0.5 to 0.15.
 
 ### Italiano
+
+#### Nuovo
+
+- **Punti aperti.** Appunti brevi su ciò che resta da decidere o sistemare, su un componente, un set o tutto il progetto: **Aggiungi un punto aperto…** nel menu di un componente, oppure **Punti aperti (N)** nella Panoramica. Un componente con punti aperti mostra un pallino arancione; nella finestra si chiudono con una spunta, si rivedono i chiusi e si copia l'elenco come testo. Sono salvati in `notes/points.json` con il nome di chi li ha scritti, quindi viaggiano con il progetto su una cartella condivisa, e li può leggere e scrivere anche un agente.
 
 #### Migliorato
 

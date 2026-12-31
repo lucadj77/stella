@@ -30,6 +30,8 @@ interface Props {
   order?: number[]
   /** Carte segnate dal confronto con un'altra versione: nuove o cambiate */
   marked?: Set<number>
+  /** Quanti punti aperti ha ogni riga (da 0) */
+  points?: Map<number, number>
 }
 
 /** Sopra questo numero di carte la griglia si monta a blocchi */
@@ -58,7 +60,8 @@ function CardGrid({
   onMove,
   scale,
   order,
-  marked
+  marked,
+  points
 }: Props): React.JSX.Element {
   const { t } = useI18n()
   const [dragging, setDragging] = useState<number | null>(null)
@@ -273,6 +276,11 @@ function CardGrid({
             )}
             <span className="card-caption" title={`${i + 1}`}>
               {marked?.has(i) && <span className="compare-dot" title={t('compare.changedCard')} />}
+              {points?.get(i) ? (
+                <span className="points-dot" title={t('points.dot', { n: points.get(i)! })}>
+                  {points.get(i)}
+                </span>
+              ) : null}
               <span className="card-label">{c.label || rowLetters(i)}</span>
               {c.amount !== 1 && <span className="muted"> {t('set.copies', { n: c.amount })}</span>}
               {c.problems.length > 0 && <span className="problem-dot" aria-label="!" />}

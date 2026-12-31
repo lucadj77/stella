@@ -7873,7 +7873,36 @@ export const en = {
   'changes.pair.added': 'new',
   'changes.pair.removed': 'removed',
   'changes.pair.template': 'Template {template} · {set}',
-  'changes.pair.layers': 'Layers changed or new: {layers}'
+  'changes.pair.layers': 'Layers changed or new: {layers}',
+  'points.menu': 'Open points…',
+  'points.menuHint': 'What is still to decide or fix, on a component, a set or the whole project',
+  'points.button': 'Open points ({n})',
+  'points.cardMenu': 'Add an open point…',
+  'points.dot': '{n} open {n:point|points}',
+  'points.title': 'Open points',
+  'points.intro':
+    'Short notes on what is still to decide or fix. They stay with the project (notes/points.json), so whoever opens it from a shared folder sees them too.',
+  'points.placeholder': 'For example: too strong with two players?',
+  'points.about': 'About',
+  'points.project': 'The whole project',
+  'points.component': 'Component',
+  'points.wholeSet': 'The whole set',
+  'points.add': 'Add the point',
+  'points.count': '{n} {n:open|open}',
+  'points.showClosed': 'Show the closed ones',
+  'points.showAll': 'Show those of the whole project',
+  'points.copy': 'Copy as text',
+  'points.copied': 'Copied',
+  'points.none': 'No open points yet.',
+  'points.noneShown': 'Nothing to show with these choices.',
+  'points.close': 'Close the point',
+  'points.reopen': 'Reopen the point',
+  'points.done': 'closed',
+  'points.go': 'Open this component',
+  'points.lost': 'Component not found',
+  'points.lostHint':
+    'The component or the set this point was about is no longer there, or two components now have this name',
+  'points.delete': 'Delete the point'
 }
 
 export type MessageKey = keyof typeof en

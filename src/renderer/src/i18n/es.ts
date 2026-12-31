@@ -8005,5 +8005,35 @@ export const es: Record<MessageKey, string> = {
   'changes.pair.added': 'nueva',
   'changes.pair.removed': 'quitada',
   'changes.pair.template': 'Plantilla {template} · {set}',
-  'changes.pair.layers': 'Capas cambiadas o nuevas: {layers}'
+  'changes.pair.layers': 'Capas cambiadas o nuevas: {layers}',
+  'points.menu': 'Puntos abiertos…',
+  'points.menuHint':
+    'Lo que queda por decidir o arreglar, en un componente, un set o todo el proyecto',
+  'points.button': 'Puntos abiertos ({n})',
+  'points.cardMenu': 'Añadir un punto abierto…',
+  'points.dot': '{n} {n:punto abierto|puntos abiertos}',
+  'points.title': 'Puntos abiertos',
+  'points.intro':
+    'Notas breves sobre lo que queda por decidir o arreglar. Se quedan con el proyecto (notes/points.json), así que también las ve quien lo abre desde una carpeta compartida.',
+  'points.placeholder': 'Por ejemplo: ¿demasiado fuerte con dos jugadores?',
+  'points.about': 'Sobre',
+  'points.project': 'Todo el proyecto',
+  'points.component': 'Componente',
+  'points.wholeSet': 'Todo el set',
+  'points.add': 'Añadir el punto',
+  'points.count': '{n} {n:abierto|abiertos}',
+  'points.showClosed': 'Mostrar también los cerrados',
+  'points.showAll': 'Mostrar los de todo el proyecto',
+  'points.copy': 'Copiar como texto',
+  'points.copied': 'Copiado',
+  'points.none': 'Todavía no hay puntos abiertos.',
+  'points.noneShown': 'Nada que mostrar con estas opciones.',
+  'points.close': 'Cerrar el punto',
+  'points.reopen': 'Reabrir el punto',
+  'points.done': 'cerrado',
+  'points.go': 'Abrir este componente',
+  'points.lost': 'Componente no encontrado',
+  'points.lostHint':
+    'El componente o el set de este punto ya no existe, o dos componentes tienen ahora este nombre',
+  'points.delete': 'Eliminar el punto'
 }

@@ -59,6 +59,8 @@ jobs:
         run: xvfb-run -a node scripts/e2e/promoCli.mjs
       - name: Prova dell'elenco dei cambi da un backup
         run: xvfb-run -a node scripts/e2e/versions.mjs
+      - name: Prova dei punti aperti
+        run: xvfb-run -a node scripts/e2e/points.mjs
       - name: Prova del lavoro su una cartella condivisa
         run: xvfb-run -a node scripts/e2e/shared.mjs
       - name: Prova del tavolo di gioco
