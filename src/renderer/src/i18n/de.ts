@@ -7976,7 +7976,7 @@ export const de: Record<MessageKey, string> = {
   'promo.piece.copy': 'Duplizieren',
   'promo.piece.remove': 'Entfernen',
   'promo.pieceHint':
-    'Ziehen Sie ein Teil, um es zu verschieben. Klicken Sie es an, um es zu drehen, umzudrehen, zu duplizieren oder zu entfernen.',
+    'Ziehen Sie ein Teil, um es zu verschieben. Klicken Sie es an, um es zu drehen, umzudrehen, zu duplizieren oder zu entfernen. Umschalt+Klick oder ein auf der Fläche gezogener Rahmen wählt mehrere Teile: Sie bewegen sich zusammen.',
   'promo.width': 'Größe',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': 'Bild kopieren',
@@ -8036,9 +8036,15 @@ export const de: Record<MessageKey, string> = {
   'promo.turn': 'Drehung',
   'promo.zoom': 'Nähe',
   'promo.fromAbove': 'Von oben',
-  'promo.shotHint': 'Ziehen, um um den Tisch zu gehen und die Ansicht zu neigen',
+  'promo.shotHint':
+    'Ziehen, um um den Tisch zu gehen und die Ansicht zu neigen oder den Ausschnitt zu verschieben; das Mausrad zoomt',
   'promo.surface.marble': 'Marmor',
   'promo.surface.concrete': 'Beton',
   'promo.surface.linen': 'Leinentuch',
-  'promo.surface.cork': 'Kork'
+  'promo.surface.cork': 'Kork',
+  'promo.dragShot': 'Ziehen',
+  'promo.dragShot.turn': 'dreht',
+  'promo.dragShot.move': 'verschiebt',
+  'promo.dragShot.moveHint':
+    'Verschiebt den Ausschnitt über den Tisch. Mit Umschalt macht das Ziehen das andere'
 }

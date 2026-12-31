@@ -97,17 +97,28 @@ describe('promotional image', () => {
           value: 2,
           cards: [1, 2, 3].map((row) => ({ set: 'Die', row }))
         }),
-        piece({ id: 'loose', rotate: 90 })
+        piece({ id: 'loose', rotate: 90 }),
+        piece({ id: 'pawn', cards: [{ set: '@pawn:#c00', row: 0 }], w: 13, h: 20 }),
+        piece({ id: 'cube', cards: [{ set: '@cube:#00c', row: 0 }], w: 10, h: 10 })
       ],
       nextId: 1
     } as unknown as TableState
-    const items = tableItems(state, 5)
-    expect(items.map((i) => i.id)).toEqual(['board', 'deck', 'die', 'loose'])
+    const kinds: Record<string, 'board' | 'die'> = { Board: 'board', Die: 'die' }
+    const items = tableItems(state, 5, (set) => kinds[set] ?? 'card')
+    expect(items.map((i) => i.id)).toEqual(['board', 'deck', 'die', 'loose', 'pawn', 'cube'])
     const by = Object.fromEntries(items.map((i) => [i.id, i]))
     // il tabellone bloccato resta dritto, il mazzo coperto mostra la carta in cima e ha spessore
     expect(by.board.rotate).toBe(0)
     expect(by.deck).toMatchObject({ faceUp: false, card: { set: 'Cards', row: 9 }, under: 6 })
     expect(by.die.card.row).toBe(3)
+    // ognuno ha il suo volume: il mazzo le sue carte, il cartone 2 mm, il dado il lato; la pedina
+    // sta in piedi
+    expect(by.deck).toMatchObject({ thick: 9 * 0.3, side: 'cards' })
+    expect(by.board.thick).toBe(2)
+    expect(by.die).toMatchObject({ thick: by.die.w, side: 'body' })
+    expect(by.loose.thick).toBe(0.3)
+    expect(by.pawn.upright).toBe(true)
+    expect(by.cube).toMatchObject({ thick: 10, side: 'body' })
     // i pezzi liberi sono appena storti, come posati a mano
     expect(Math.abs(by.loose.rotate - 90)).toBeLessThanOrEqual(2.5)
   })

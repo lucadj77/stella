@@ -6,8 +6,8 @@ import type { LoadedSet } from './project'
 import { rowToCard } from './model/bind'
 import { copiesColumn } from './model/copies'
 import { dieOf } from './model/dice'
-import { isPageSet, type Template } from './model/template'
-import { seededRandom, type TableCard, type TableState } from './table'
+import { isPageSet, kindOf, type ComponentKind, type Template } from './model/template'
+import { genericOf, seededRandom, type TableCard, type TableState } from './table'
 
 /** Un pezzo della scena: una faccia di un componente, con il centro in mm sul piano */
 export interface PromoItem {
@@ -23,6 +23,45 @@ export interface PromoItem {
   rotate: number
   /** Quanti pezzi stanno sotto (un mazzo, una pila): si disegnano come spessore */
   under?: number
+  /** Quanto è alto sul piano, in mm: una carta quasi niente, un mazzo le sue carte, un dado il lato */
+  thick?: number
+  /** Sta in piedi (pedine, sagome): nell'inquadratura inclinata si vede dritto, alto `h` */
+  upright?: boolean
+  /** Il fianco: il taglio di carte impilate, o il colore del corpo del pezzo (un dado); se no cartone */
+  side?: 'cards' | 'body'
+}
+
+/** Spessore di una carta e di un pezzo di cartone, in mm */
+export const CARD_THICK = 0.3
+export const BOARD_THICK = 2
+/** Oltre questa altezza una pila non cresce più nella foto */
+const PILE_MAX = 30
+
+/**
+ * Il volume di un pezzo nella foto: quanto è alto e se sta in piedi. `count` è quanti ne stanno
+ * impilati (un mazzo, una riserva); i pezzi generici (pedine, cubetti, dadi) si riconoscono da soli
+ */
+export function volumeOf(
+  card: TableCard,
+  kind: ComponentKind,
+  w: number,
+  count = 1
+): Pick<PromoItem, 'thick' | 'upright' | 'side'> {
+  const g = genericOf(card)
+  if (g) {
+    if (g.shape === 'pawn' || g.shape === 'meeple') return { thick: BOARD_THICK, upright: true }
+    if (g.shape === 'cube') return { thick: w, side: 'body' }
+    if (g.shape === 'disc') return { thick: Math.min(PILE_MAX, 4 * count), side: 'body' }
+    if (/^d\d+$/.test(g.shape)) return { thick: w * 0.9, side: 'body' }
+    return { thick: BOARD_THICK, side: 'body' }
+  }
+  if (kind === 'die') return { thick: w, side: 'body' }
+  if (kind === 'standee') return { thick: BOARD_THICK, upright: true }
+  const paper = kind === 'card' || kind === 'page'
+  return {
+    thick: Math.min(PILE_MAX, (paper ? CARD_THICK : BOARD_THICK) * Math.max(1, count)),
+    ...(paper ? { side: 'cards' as const } : {})
+  }
 }
 
 export type PromoSurface =
@@ -39,10 +78,14 @@ export interface PromoCamera {
   turn: number
   /** Quanto ci si avvicina: 1 inquadra tutta la scena */
   zoom: number
+  /** Di quanto è spostato il punto guardato dal centro della scena, in mm sul piano */
+  panX?: number
+  panY?: number
 }
 
 export const FLAT_CAMERA: PromoCamera = { tilt: 0, turn: 0, zoom: 1 }
-export const isFlat = (c: PromoCamera): boolean => !c.tilt && !c.turn && c.zoom === 1
+export const isFlat = (c: PromoCamera): boolean =>
+  !c.tilt && !c.turn && c.zoom === 1 && !c.panX && !c.panY
 
 export interface PromoScene {
   /** Misure del piano inquadrato, in mm */
@@ -159,7 +202,7 @@ function pose(set: LoadedSet, tpl: Template, n: number, random: () => number): P
       Math.min(live.length - 1, Math.floor((k * live.length) / Math.max(1, count))) % live.length
     ].row
   const items: Omit<PromoItem, 'id'>[] = []
-  const base = { faceUp: true, w, h }
+  const base = { faceUp: true, w, h, ...volumeOf({ set: set.name, row: 1 }, kindOf(tpl), w) }
   if (big || count === 1) {
     items.push({ ...base, card: { set: set.name, row: pick(0) }, x: 0, y: 0, rotate: 0 })
   } else if (small || die) {
@@ -254,10 +297,14 @@ export function componentsItems(
 
 /**
  * I pezzi di un tavolo di gioco come scena: restano le carte, i mazzi (con il loro spessore), le
- * riserve e i dadi che stanno sul tavolo; contatori, note, sacchetti e i pezzi nelle mani dei
+ * riserve, i dadi e i pezzi generici (pedine, cubetti, dischetti) che stanno sul tavolo; contatori, note, sacchetti e i pezzi nelle mani dei
  * giocatori no. I pezzi liberi prendono una piccola rotazione, come posati a mano
  */
-export function tableItems(state: TableState, seed: number): PromoItem[] {
+export function tableItems(
+  state: TableState,
+  seed: number,
+  kind: (set: string) => ComponentKind = () => 'card'
+): PromoItem[] {
   const random = seededRandom(seed)
   const out: PromoItem[] = []
   for (const p of state.pieces) {
@@ -265,7 +312,16 @@ export function tableItems(state: TableState, seed: number): PromoItem[] {
     if (p.kind === 'counter' || p.kind === 'note' || p.kind === 'bag') continue
     const top =
       p.kind === 'die' ? (p.cards[p.value ?? 0] ?? p.cards[0]) : p.cards[p.cards.length - 1]
-    if (top.set.startsWith('@')) continue
+    const g = genericOf(top)
+    // un segnalino numerico o un cartellino del tavolo non è un pezzo del gioco
+    if (g && (g.shape === 'counter' || g.shape === 'note' || g.shape === 'bag')) continue
+    const pile = p.kind === 'deck' || p.kind === 'supply'
+    // una riserva senza fine si mostra come una piccola pila
+    const count = pile
+      ? p.kind === 'supply' && p.count == null
+        ? 5
+        : (p.count ?? p.cards.length)
+      : 1
     const loose = !p.locked && Math.max(p.w, p.h) < 180
     out.push({
       id: p.id,
@@ -276,9 +332,8 @@ export function tableItems(state: TableState, seed: number): PromoItem[] {
       w: p.w,
       h: p.h,
       rotate: p.rotate + (loose ? Math.round((random() - 0.5) * 5 * 10) / 10 : 0),
-      ...(p.kind === 'deck' || p.kind === 'supply'
-        ? { under: Math.min(6, Math.max(0, (p.count ?? p.cards.length) - 1)) }
-        : {})
+      ...(pile ? { under: Math.min(6, Math.max(0, count - 1)) } : {}),
+      ...volumeOf(top, kind(top.set), p.w, count)
     })
   }
   return out

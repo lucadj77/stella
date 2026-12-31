@@ -87,7 +87,10 @@ export function shotView(w: number, h: number, ratio: number, camera: PromoCamer
     if (fits(mid)) far = mid
     else near = mid
   }
-  return at(far / Math.min(2.5, Math.max(0.5, camera.zoom || 1)))
+  const view = at(far / Math.min(2.5, Math.max(0.5, camera.zoom || 1)))
+  // spostarsi sul piano: la macchina si muove di lato, senza cambiare direzione
+  view.pos = [view.pos[0] + (camera.panX ?? 0), view.pos[1] + (camera.panY ?? 0), view.pos[2]]
+  return view
 }
 
 /** L'angolo della luce com'è sulla foto, quando la scena è girata */
@@ -104,7 +107,7 @@ interface Pyramid {
   levels: { data: Uint8ClampedArray; w: number; h: number }[]
 }
 
-function pyramid(source: HTMLCanvasElement): Pyramid {
+function pyramid(source: HTMLCanvasElement, most = 8): Pyramid {
   const levels: Pyramid['levels'] = []
   let from: HTMLCanvasElement = source
   for (;;) {
@@ -115,7 +118,7 @@ function pyramid(source: HTMLCanvasElement): Pyramid {
       w: from.width,
       h: from.height
     })
-    if (from.width <= 8 || from.height <= 8 || levels.length >= 8) break
+    if (from.width <= 8 || from.height <= 8 || levels.length >= most) break
     const half = document.createElement('canvas')
     half.width = Math.max(1, from.width >> 1)
     half.height = Math.max(1, from.height >> 1)
@@ -126,6 +129,28 @@ function pyramid(source: HTMLCanvasElement): Pyramid {
     from = half
   }
   return { levels }
+}
+
+/** Un pezzo con il suo volume: un solido alto quanto il pezzo, o una sagoma in piedi */
+export interface ShotSolid {
+  /** Il pezzo da solo, senza ombra: il suo contorno (la trasparenza) è la base del solido */
+  canvas: HTMLCanvasElement
+  /** Centro, misure (mm) e margine trasparente attorno al pezzo nel canvas */
+  x: number
+  y: number
+  w: number
+  h: number
+  m: number
+  /** Gradi in senso orario */
+  rotate: number
+  /** Da che altezza a che altezza sta, in mm */
+  z0: number
+  z1: number
+  /** I fianchi: carte impilate, cartone, o il colore del pezzo */
+  side: 'cards' | 'board' | 'color'
+  color: [number, number, number]
+  /** In piedi: la figura si alza da z0 per `h`, girata verso chi guarda */
+  upright?: boolean
 }
 
 /**
@@ -139,7 +164,9 @@ export function renderShot(
   view: ShotView,
   width: number,
   height: number,
-  fog: [number, number, number]
+  fog: [number, number, number],
+  solids: ShotSolid[] = [],
+  lightFrom = 0
 ): HTMLCanvasElement {
   const out = document.createElement('canvas')
   out.width = width
@@ -241,6 +268,191 @@ export function renderShot(
       px[o] = r
       px[o + 1] = gg
       px[o + 2] = b
+    }
+  }
+  // i pezzi con un volume, dal più lontano al più vicino; `depth` tiene il più vicino per pixel
+  if (solids.length) {
+    const depth = new Float32Array(width * height).fill(Infinity)
+    const la = (lightFrom * Math.PI) / 180
+    const lx = Math.sin(la)
+    const ly = -Math.cos(la)
+    const fl = Math.hypot(forward[0], forward[1]) || 1
+    const fhx = forward[0] / fl
+    const fhy = forward[1] / fl
+    const far = (s: ShotSolid): number => Math.hypot(s.x - pos[0], s.y - pos[1])
+    const toPixel = (x: number, y: number, z: number): [number, number] => {
+      const qx = x - pos[0]
+      const qy = y - pos[1]
+      const qz = z - pos[2]
+      const zz = qx * forward[0] + qy * forward[1] + qz * forward[2]
+      const sx = (qx * right[0] + qy * right[1] + qz * right[2]) / (zz * tx)
+      const sy = (qx * up[0] + qy * up[1] + qz * up[2]) / (zz * ty) - shift
+      return [((sx + 1) / 2) * width, ((1 - sy) / 2) * height]
+    }
+    const SUB = [0.25, 0.75]
+    for (const s of [...solids].sort((a, b) => far(b) - far(a))) {
+      const tex = pyramid(s.canvas, s.upright ? 8 : 1)
+      const L = tex.levels[0]
+      const tw = s.w + 2 * s.m
+      const th = s.h + 2 * s.m
+      const rot = (s.rotate * Math.PI) / 180
+      const cos = Math.cos(rot)
+      const sin = Math.sin(rot)
+      // il riquadro della foto che il pezzo può toccare
+      const corners: [number, number][] = []
+      if (s.upright) {
+        for (const a of [-1, 1])
+          for (const z of [s.z0, s.z0 + s.h + s.m])
+            corners.push(toPixel(s.x + (a * tw * right[0]) / 2, s.y + (a * tw * right[1]) / 2, z))
+      } else {
+        for (const a of [-1, 1])
+          for (const b of [-1, 1])
+            for (const z of [s.z0, s.z1]) {
+              const ax = (a * tw) / 2
+              const by = (b * th) / 2
+              corners.push(toPixel(s.x + ax * cos - by * sin, s.y + ax * sin + by * cos, z))
+            }
+      }
+      const x0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[0])) - 1))
+      const x1 = Math.min(width - 1, Math.ceil(Math.max(...corners.map((c) => c[0])) + 1))
+      const y0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[1])) - 1))
+      const y1 = Math.min(height - 1, Math.ceil(Math.max(...corners.map((c) => c[1])) + 1))
+      /** Quanto è pieno il pezzo in un punto del piano, da 0 a 255 */
+      const alphaAt = (wx: number, wy: number): number => {
+        const ddx = wx - s.x
+        const ddy = wy - s.y
+        const u = ((ddx * cos + ddy * sin) / tw + 0.5) * L.w - 0.5
+        const v = ((-ddx * sin + ddy * cos) / th + 0.5) * L.h - 0.5
+        if (u < -1 || v < -1 || u > L.w || v > L.h) return 0
+        const u0 = Math.floor(u)
+        const v0 = Math.floor(v)
+        const au = u - u0
+        const av = v - v0
+        const at = (i: number, j: number): number =>
+          i < 0 || j < 0 || i >= L.w || j >= L.h ? 0 : L.data[(j * L.w + i) * 4 + 3]
+        return (
+          (at(u0, v0) * (1 - au) + at(u0 + 1, v0) * au) * (1 - av) +
+          (at(u0, v0 + 1) * (1 - au) + at(u0 + 1, v0 + 1) * au) * av
+        )
+      }
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          let hits = 0
+          let r = 0
+          let gg = 0
+          let b = 0
+          let near = Infinity
+          for (const oy of SUB) {
+            const ny = (1 - ((y + oy) / height) * 2 + shift) * ty
+            for (const ox of SUB) {
+              const nx = (((x + ox) / width) * 2 - 1) * tx
+              const dx = forward[0] + right[0] * nx + up[0] * ny
+              const dy = forward[1] + right[1] * nx + up[1] * ny
+              const dz = forward[2] + right[2] * nx + up[2] * ny
+              if (dz > -1e-4) continue
+              const len = Math.sqrt(dx * dx + dy * dy + dz * dz)
+              if (s.upright) {
+                // una figura dritta, girata verso chi guarda
+                const den = dx * fhx + dy * fhy
+                if (den < 1e-6) continue
+                const t = ((s.x - pos[0]) * fhx + (s.y - pos[1]) * fhy) / den
+                const pz = pos[2] + t * dz
+                if (pz < s.z0 || pz > s.z0 + s.h + s.m) continue
+                const along =
+                  (pos[0] + t * dx - s.x) * right[0] + (pos[1] + t * dy - s.y) * right[1]
+                const u = along / tw + 0.5
+                const v = (s.h + s.m - (pz - s.z0)) / th
+                if (u <= 0 || u >= 1 || v <= 0 || v >= 1) continue
+                read(tex, u, v, ((t * spread) / tw) * L.w)
+                const a = sample[3] / 255
+                if (a < 0.02) continue
+                hits += a
+                r += sample[0] * a
+                gg += sample[1] * a
+                b += sample[2] * a
+                if (a > 0.5 && t < near) near = t
+                continue
+              }
+              const tTop = (s.z1 - pos[2]) / dz
+              const tBot = (s.z0 - pos[2]) / dz
+              let px0 = pos[0] + tTop * dx
+              let py0 = pos[1] + tTop * dy
+              if (alphaAt(px0, py0) > 127) {
+                // la faccia in alto: è quella della scena, con le ombre di ciò che ha sopra
+                const cover = tTop * spread * Math.sqrt(len / -dz)
+                read(it, (px0 - ix) / iw, (py0 - iy) / ih, cover * iScale)
+                const a = sample[3] / 255
+                hits++
+                r += sample[0] * a + s.color[0] * (1 - a)
+                gg += sample[1] * a + s.color[1] * (1 - a)
+                b += sample[2] * a + s.color[2] * (1 - a)
+                if (tTop < near) near = tTop
+                continue
+              }
+              // un fianco: si scende lungo il raggio finché non si entra nel pezzo
+              const run = Math.hypot(dx, dy) * (tBot - tTop)
+              const steps = Math.max(1, Math.min(96, Math.ceil(run / 0.2)))
+              let before = tTop
+              let hit = -1
+              for (let k = 1; k <= steps; k++) {
+                const t = tTop + ((tBot - tTop) * k) / steps
+                if (alphaAt(pos[0] + t * dx, pos[1] + t * dy) > 127) {
+                  let lo = before
+                  let hi = t
+                  for (let i = 0; i < 5; i++) {
+                    const mid = (lo + hi) / 2
+                    if (alphaAt(pos[0] + mid * dx, pos[1] + mid * dy) > 127) hi = mid
+                    else lo = mid
+                  }
+                  hit = hi
+                  break
+                }
+                before = t
+              }
+              if (hit < 0) continue
+              px0 = pos[0] + hit * dx
+              py0 = pos[1] + hit * dy
+              const pz = pos[2] + hit * dz
+              // da che parte guarda il fianco: verso dove il pezzo finisce
+              const e = 0.5
+              let gx2 = alphaAt(px0 - e, py0) - alphaAt(px0 + e, py0)
+              let gy2 = alphaAt(px0, py0 - e) - alphaAt(px0, py0 + e)
+              const gl = Math.hypot(gx2, gy2) || 1
+              gx2 /= gl
+              gy2 /= gl
+              const up01 = (pz - s.z0) / Math.max(0.01, s.z1 - s.z0)
+              let shade = (0.56 + 0.36 * Math.max(0, gx2 * lx + gy2 * ly)) * (0.86 + 0.14 * up01)
+              let cr = s.color[0]
+              let cg = s.color[1]
+              let cb = s.color[2]
+              if (s.side === 'cards') {
+                // il taglio delle carte: righe sottili, una per carta
+                const f = (pz - s.z0) / 0.3
+                shade *= 0.95 + 0.05 * Math.cos(f * Math.PI * 2)
+              } else if (s.side === 'board' && s.z1 - pz < 0.3) {
+                // la carta stampata incollata sul cartone
+                cr = 236
+                cg = 232
+                cb = 222
+              }
+              hits++
+              r += cr * shade
+              gg += cg * shade
+              b += cb * shade
+              if (hit < near) near = hit
+            }
+          }
+          if (!hits) continue
+          const at = y * width + x
+          if (near > depth[at]) continue
+          const c = Math.min(1, hits / 4)
+          const o = at * 4
+          px[o] += (r / hits - px[o]) * c
+          px[o + 1] += (gg / hits - px[o + 1]) * c
+          px[o + 2] += (b / hits - px[o + 2]) * c
+          if (c >= 0.5 && near < Infinity) depth[at] = near
+        }
+      }
     }
   }
   ctx.putImageData(image, 0, 0)

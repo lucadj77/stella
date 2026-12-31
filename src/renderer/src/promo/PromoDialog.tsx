@@ -4,27 +4,30 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { LoadedProject } from '../../../shared/project'
 import type { ProjectMeta } from '../../../shared/model/system'
-import { isPageSet } from '../../../shared/model/template'
+import { isPageSet, kindOf, type ComponentKind } from '../../../shared/model/template'
 import { messageFromError, type Message } from '../../../shared/messages'
 import {
   componentsItems,
   frameScene,
   PROMO_FORMATS,
+  sceneBounds,
   SURFACE_COLOR,
   tableItems,
+  volumeOf,
   type PromoFormat,
   type PromoItem,
   type PromoLight,
   type PromoScene,
   type PromoSurface
 } from '../../../shared/promo'
-import { SEAT_COLORS, type TableState } from '../../../shared/table'
+import { genericOf, SEAT_COLORS, type TableState } from '../../../shared/table'
 import { backRows } from '../../../shared/tableFilter'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import { useBindContext } from '../render/assets'
 import FaceBitmapBaker from '../table/FaceBitmapBaker'
 import { faceBitmapsFor, type BakedFace } from '../table/faceBitmaps'
+import { GenericFace } from '../table/GenericFace'
 import { layoutTable, startTable, tableSources } from '../table/start'
 import { drawScene, UNDER_STEP } from './draw'
 import { isPale, paintGround, paintLight, shadowOf } from './surface'
@@ -46,6 +49,8 @@ interface Options {
   tilt: number
   turn: number
   zoom: number
+  panX: number
+  panY: number
   width: number
 }
 
@@ -69,7 +74,15 @@ const LIGHTS: PromoLight[] = ['day', 'warm', 'cool', 'spot', 'flat']
 /** Da dove viene la luce: gradi in senso orario da «in alto» */
 const LIGHT_FROM = [-45, 0, 45, -90, 90, -135, 135]
 /** Le scelte che le disposizioni salvate prima non avevano */
-const LATER = { light: 'day' as PromoLight, lightFrom: -45, tilt: 0, turn: 0, zoom: 1 }
+const LATER = {
+  light: 'day' as PromoLight,
+  lightFrom: -45,
+  tilt: 0,
+  turn: 0,
+  zoom: 1,
+  panX: 0,
+  panY: 0
+}
 const WIDTHS = [1600, 2400, 3840]
 
 const storeKey = (project: LoadedProject): string => `stella.promo.${project.file.name}`
@@ -154,11 +167,14 @@ export default function PromoDialog({
     [sets, templates]
   )
 
+  const kindOfSet = (name: string): ComponentKind =>
+    kindOf(templates.find((x) => x.name === sets.find((s) => s.name === name)?.template))
+
   /** La posa fatta da Stella per queste scelte */
   const compose = (o: Options): { size: { width: number; height: number }; items: PromoItem[] } => {
     const ratio = PROMO_FORMATS[o.format]
     let items: PromoItem[] = []
-    if (o.mode === 'position' && position) items = tableItems(position, o.seed)
+    if (o.mode === 'position' && position) items = tableItems(position, o.seed, kindOfSet)
     else if (o.mode === 'table') {
       const source = tables.find((s) => s.doc === o.table) ?? tables[0]
       if (source?.kind === 'table') {
@@ -171,7 +187,7 @@ export default function PromoDialog({
           (n) => SEAT_COLORS[n % SEAT_COLORS.length],
           project.file.variables
         )
-        items = tableItems(startTable(layout, sets, o.seed), o.seed)
+        items = tableItems(startTable(layout, sets, o.seed), o.seed, kindOfSet)
       }
     } else items = componentsItems(sets, templates, { perSet: o.perSet, seed: o.seed, ratio })
     const f = frameScene(items, ratio)
@@ -203,7 +219,10 @@ export default function PromoDialog({
   const [opt, setOpt] = useState<Options>(start)
   const [size, setSize] = useState(start.size)
   const [items, setItems] = useState<PromoItem[]>(start.items)
-  const [selected, setSelected] = useState<string | null>(null)
+  /** I pezzi scelti: l'ultimo è quello a cui si riferiscono i comandi sotto l'immagine */
+  const [picked, setPicked] = useState<string[]>([])
+  const selected = picked[picked.length - 1] ?? null
+  const setSelected = (id: string | null): void => setPicked(id ? [id] : [])
   const [addFrom, setAddFrom] = useState('')
   const [saved, setSaved] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -241,34 +260,41 @@ export default function PromoDialog({
     setSize({ width: f.width, height: f.height })
     setItems(f.items)
   }
-  const edit = (id: string, fn: (it: PromoItem) => PromoItem): void => {
-    setItems((list) => list.map((it) => (it.id === id ? fn(it) : it)))
-    setSaved(null)
-    setCopied(false)
-  }
   const current = items.find((it) => it.id === selected) ?? null
   const freeId = (): string => {
     let n = items.length + 1
     while (items.some((it) => it.id === `m${n}`)) n++
     return `m${n}`
   }
+  const chosen = (it: PromoItem): boolean => picked.includes(it.id)
+  /** Cambia tutti i pezzi scelti */
+  const editPicked = (fn: (it: PromoItem) => PromoItem): void => {
+    setItems((list) => list.map((it) => (picked.includes(it.id) ? fn(it) : it)))
+    setSaved(null)
+    setCopied(false)
+  }
   const act = {
     turn: (by: number) =>
-      current &&
-      edit(current.id, (it) => ({ ...it, rotate: (((it.rotate + by) % 360) + 360) % 360 })),
-    flip: () => current && edit(current.id, (it) => ({ ...it, faceUp: !it.faceUp })),
-    front: () => current && setItems((l) => [...l.filter((it) => it.id !== current.id), current]),
-    back: () => current && setItems((l) => [current, ...l.filter((it) => it.id !== current.id)]),
+      current && editPicked((it) => ({ ...it, rotate: (((it.rotate + by) % 360) + 360) % 360 })),
+    flip: () => current && editPicked((it) => ({ ...it, faceUp: !it.faceUp })),
+    front: () =>
+      current && setItems((l) => [...l.filter((it) => !chosen(it)), ...l.filter(chosen)]),
+    back: () => current && setItems((l) => [...l.filter(chosen), ...l.filter((it) => !chosen(it))]),
     copy: () => {
       if (!current) return
-      const id = freeId()
-      setItems((l) => [...l, { ...current, id, x: current.x + 8, y: current.y + 8 }])
-      setSelected(id)
+      let n = items.length
+      const copies = items.filter(chosen).map((it) => {
+        do n++
+        while (items.some((x) => x.id === `m${n}`))
+        return { ...it, id: `m${n}`, x: it.x + 8, y: it.y + 8 }
+      })
+      setItems((l) => [...l, ...copies])
+      setPicked(copies.map((c) => c.id))
     },
     remove: () => {
       if (!current) return
-      setItems((l) => l.filter((it) => it.id !== current.id))
-      setSelected(null)
+      setItems((l) => l.filter((it) => !chosen(it)))
+      setPicked([])
     }
   }
   const add = (): void => {
@@ -299,14 +325,18 @@ export default function PromoDialog({
 
   // le facce che servono: si chiedono al negozio delle immagini, che le disegna una alla volta
   const keys = useMemo(
-    () => [...new Set(items.map((it) => store.keyOf(it.card, it.faceUp)))],
+    () => [
+      ...new Set(
+        items.filter((it) => !genericOf(it.card)).map((it) => store.keyOf(it.card, it.faceUp))
+      )
+    ],
     [items, store]
   )
   useEffect(() => {
     for (const k of keys) store.want(k)
   }, [keys, store])
   const faceOf = (it: PromoItem): BakedFace | null =>
-    store.get(store.keyOf(it.card, it.faceUp)) ?? null
+    genericOf(it.card) ? null : (store.get(store.keyOf(it.card, it.faceUp)) ?? null)
   const ready = !waiting && items.length > 0
 
   // il piano dell'anteprima: lo stesso dell'immagine salvata, a una misura da schermo
@@ -335,13 +365,31 @@ export default function PromoDialog({
   const svg = useRef<SVGSVGElement>(null)
   /** Sistemare i pezzi dall'alto, o guardare la foto con la sua inquadratura */
   const [view, setView] = useState<'arrange' | 'shot'>(
-    start.tilt || start.turn || start.zoom !== 1 ? 'shot' : 'arrange'
+    start.tilt || start.turn || start.zoom !== 1 || start.panX || start.panY ? 'shot' : 'arrange'
   )
   const shot = useRef<HTMLCanvasElement>(null)
-  const orbit = useRef<{ x: number; y: number; tilt: number; turn: number } | null>(null)
+  const orbit = useRef<{
+    x: number
+    y: number
+    tilt: number
+    turn: number
+    panX: number
+    panY: number
+    pan: boolean
+  } | null>(null)
+  /** Che cosa fa il trascinamento sulla foto: gira attorno al tavolo, o sposta l'inquadratura */
+  const [dragShot, setDragShot] = useState<'turn' | 'move'>('turn')
   /** Quante volte la foto è stata ridisegnata: lo leggono le prove */
   const [drawn, setDrawn] = useState(0)
-  const drag = useRef<{ id: string; dx: number; dy: number } | null>(null)
+  /** Il trascinamento in corso: dei pezzi scelti (da dove sono partiti) o di un riquadro di scelta */
+  const drag = useRef<{
+    from: { x: number; y: number }
+    origin?: Map<string, { x: number; y: number }>
+    add?: string[]
+  } | null>(null)
+  const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(
+    null
+  )
   const point = (e: React.PointerEvent): { x: number; y: number } => {
     const el = svg.current
     const m = el?.getScreenCTM()
@@ -351,28 +399,78 @@ export default function PromoDialog({
   }
   const down = (e: React.PointerEvent, it: PromoItem): void => {
     e.stopPropagation()
-    const p = point(e)
-    drag.current = { id: it.id, dx: it.x - p.x, dy: it.y - p.y }
-    setSelected(it.id)
+    const more = e.shiftKey || e.metaKey || e.ctrlKey
+    let next = picked
+    if (more) next = chosen(it) ? picked.filter((id) => id !== it.id) : [...picked, it.id]
+    else if (!chosen(it)) next = [it.id]
+    // il pezzo toccato diventa l'ultimo: è quello dei comandi
+    else next = [...picked.filter((id) => id !== it.id), it.id]
+    setPicked(next)
+    drag.current = {
+      from: point(e),
+      origin: new Map(
+        items.filter((x) => next.includes(x.id)).map((x) => [x.id, { x: x.x, y: x.y }])
+      )
+    }
+    svg.current?.setPointerCapture(e.pointerId)
+  }
+  /** Sul piano vuoto: si tira un riquadro che sceglie i pezzi che tocca */
+  const downEmpty = (e: React.PointerEvent): void => {
+    const more = e.shiftKey || e.metaKey || e.ctrlKey
+    if (!more) setPicked([])
+    drag.current = { from: point(e), add: more ? picked : [] }
     svg.current?.setPointerCapture(e.pointerId)
   }
   const move = (e: React.PointerEvent): void => {
     const d = drag.current
     if (!d) return
     const p = point(e)
-    edit(d.id, (it) => ({ ...it, x: p.x + d.dx, y: p.y + d.dy }))
+    const origin = d.origin
+    if (origin) {
+      setItems((list) =>
+        list.map((it) => {
+          const o = origin.get(it.id)
+          return o ? { ...it, x: o.x + p.x - d.from.x, y: o.y + p.y - d.from.y } : it
+        })
+      )
+      setSaved(null)
+      setCopied(false)
+      return
+    }
+    const box = {
+      x: Math.min(p.x, d.from.x),
+      y: Math.min(p.y, d.from.y),
+      w: Math.abs(p.x - d.from.x),
+      h: Math.abs(p.y - d.from.y)
+    }
+    setMarquee(box)
+    const inBox = items
+      .filter((it) => {
+        const b = sceneBounds([it])
+        return b.x < box.x + box.w && b.x + b.w > box.x && b.y < box.y + box.h && b.y + b.h > box.y
+      })
+      .map((it) => it.id)
+    setPicked([...(d.add ?? []).filter((id) => !inBox.includes(id)), ...inBox])
   }
   const up = (): void => {
     drag.current = null
+    setMarquee(null)
   }
   const key = (e: React.KeyboardEvent): void => {
-    if (!current) return
     const k = e.key.toLowerCase()
-    if (k === 'q') act.turn(-15)
+    if (k === 'a' && (e.metaKey || e.ctrlKey)) setPicked(items.map((it) => it.id))
+    else if (!current) return
+    else if (k === 'q') act.turn(-15)
     else if (k === 'e') act.turn(15)
     else if (k === 'f') act.flip()
     else if (k === 'delete' || k === 'backspace') act.remove()
-    else return
+    else if (k === 'escape' && picked.length > 1) setPicked([])
+    else if (k.startsWith('arrow')) {
+      const step = e.shiftKey ? 5 : 1
+      const dx = k === 'arrowleft' ? -step : k === 'arrowright' ? step : 0
+      const dy = k === 'arrowup' ? -step : k === 'arrowdown' ? step : 0
+      editPicked((it) => ({ ...it, x: it.x + dx, y: it.y + dy }))
+    } else return
     e.preventDefault()
     e.stopPropagation()
   }
@@ -385,8 +483,13 @@ export default function PromoDialog({
     shadow: opt.shadow,
     light: opt.light,
     lightFrom: opt.lightFrom,
-    camera: { tilt: opt.tilt, turn: opt.turn, zoom: opt.zoom },
-    items
+    camera: { tilt: opt.tilt, turn: opt.turn, zoom: opt.zoom, panX: opt.panX, panY: opt.panY },
+    // una disposizione salvata prima che i pezzi avessero un volume lo prende qui
+    items: items.map((it) =>
+      it.thick != null
+        ? it
+        : { ...it, ...volumeOf(it.card, kindOfSet(it.card.set), it.w, (it.under ?? 0) + 1) }
+    )
   }
   // la foto con la sua inquadratura si ridisegna quando cambia qualcosa, a una misura da schermo
   const sceneKey = JSON.stringify(scene) + opt.format + opt.seed + (waiting ? 'w' : '')
@@ -671,11 +774,29 @@ export default function PromoDialog({
                   />
                 </label>
                 <button
-                  disabled={!opt.tilt && !opt.turn && opt.zoom === 1}
-                  onClick={() => change({ tilt: 0, turn: 0, zoom: 1 })}
+                  disabled={!opt.tilt && !opt.turn && opt.zoom === 1 && !opt.panX && !opt.panY}
+                  onClick={() => change({ tilt: 0, turn: 0, zoom: 1, panX: 0, panY: 0 })}
                 >
                   {t('promo.fromAbove')}
                 </button>
+                <span className="promo-inline">
+                  {t('promo.dragShot')}
+                  <button
+                    className={dragShot === 'turn' ? 'active' : undefined}
+                    data-promo="drag-turn"
+                    onClick={() => setDragShot('turn')}
+                  >
+                    {t('promo.dragShot.turn')}
+                  </button>
+                  <button
+                    className={dragShot === 'move' ? 'active' : undefined}
+                    data-promo="drag-move"
+                    title={t('promo.dragShot.moveHint')}
+                    onClick={() => setDragShot('move')}
+                  >
+                    {t('promo.dragShot.move')}
+                  </button>
+                </span>
               </>
             )}
           </div>
@@ -687,12 +808,41 @@ export default function PromoDialog({
               style={{ aspectRatio: String(PROMO_FORMATS[opt.format]) }}
               title={t('promo.shotHint')}
               onPointerDown={(e) => {
-                orbit.current = { x: e.clientX, y: e.clientY, tilt: opt.tilt, turn: opt.turn }
+                orbit.current = {
+                  x: e.clientX,
+                  y: e.clientY,
+                  tilt: opt.tilt,
+                  turn: opt.turn,
+                  panX: opt.panX,
+                  panY: opt.panY,
+                  pan: (dragShot === 'move') !== e.shiftKey
+                }
                 e.currentTarget.setPointerCapture(e.pointerId)
               }}
+              onWheel={(e) =>
+                change({
+                  zoom: Math.max(
+                    0.6,
+                    Math.min(2, Math.round((opt.zoom - e.deltaY * 0.002) * 100) / 100)
+                  )
+                })
+              }
               onPointerMove={(e) => {
                 const o = orbit.current
                 if (!o) return
+                if (o.pan) {
+                  // la scena segue il puntatore: il punto guardato va dalla parte opposta
+                  const mm = size.width / e.currentTarget.clientWidth / opt.zoom
+                  const a = (opt.turn * Math.PI) / 180
+                  const dx = (e.clientX - o.x) * mm
+                  const dy =
+                    ((e.clientY - o.y) * mm) / Math.max(0.5, Math.cos((opt.tilt * Math.PI) / 180))
+                  change({
+                    panX: Math.round(o.panX - dx * Math.cos(a) + dy * Math.sin(a)),
+                    panY: Math.round(o.panY + dx * Math.sin(a) + dy * Math.cos(a))
+                  })
+                  return
+                }
                 change({
                   turn: Math.max(-180, Math.min(180, Math.round(o.turn + (e.clientX - o.x) * 0.4))),
                   tilt: Math.max(0, Math.min(60, Math.round(o.tilt + (o.y - e.clientY) * 0.3)))
@@ -713,7 +863,7 @@ export default function PromoDialog({
               viewBox={`0 0 ${size.width} ${size.height}`}
               style={{ aspectRatio: `${size.width} / ${size.height}` }}
               tabIndex={0}
-              onPointerDown={() => setSelected(null)}
+              onPointerDown={downEmpty}
               onPointerMove={move}
               onPointerUp={up}
               onPointerCancel={up}
@@ -755,7 +905,14 @@ export default function PromoDialog({
                 const big = Math.max(it.w, it.h)
                 const filter = `url(#promo-shadow-${big <= 30 ? 20 : big < 60 ? 60 : 200})`
                 const face = (k: number): React.JSX.Element =>
-                  f ? (
+                  genericOf(it.card) ? (
+                    <g
+                      key={k}
+                      transform={`translate(${-it.w / 2 + k * UNDER_STEP} ${-it.h / 2 + k * UNDER_STEP})`}
+                    >
+                      <GenericFace card={it.card} w={it.w} h={it.h} />
+                    </g>
+                  ) : f ? (
                     <image
                       key={k}
                       href={f.url}
@@ -780,7 +937,7 @@ export default function PromoDialog({
                   <g
                     key={it.id}
                     data-promo-item={`${it.card.set}:${it.card.row}`}
-                    className={it.id === selected ? 'promo-item selected' : 'promo-item'}
+                    className={chosen(it) ? 'promo-item selected' : 'promo-item'}
                     transform={`translate(${it.x} ${it.y})`}
                     filter={opt.shadow ? filter : undefined}
                     onPointerDown={(e) => down(e, it)}
@@ -789,7 +946,7 @@ export default function PromoDialog({
                       {Array.from({ length: (it.under ?? 0) + 1 }, (_, i) =>
                         face((it.under ?? 0) - i)
                       )}
-                      {it.id === selected && (
+                      {chosen(it) && (
                         <rect
                           className="promo-outline"
                           x={-it.w / 2 - 1}
@@ -803,6 +960,15 @@ export default function PromoDialog({
                   </g>
                 )
               })}
+              {marquee && (
+                <rect
+                  className="promo-marquee"
+                  x={marquee.x}
+                  y={marquee.y}
+                  width={marquee.w}
+                  height={marquee.h}
+                />
+              )}
               {lit && (
                 <image
                   className="promo-lit"

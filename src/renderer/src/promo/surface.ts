@@ -284,16 +284,19 @@ export const isPale = (surface: PromoSurface): boolean =>
 export function shadowOf(
   amount: number,
   size: number,
-  from: number
+  from: number,
+  tall = 0
 ): { dx: number; dy: number; blur: number; alpha: number } {
   // un pezzo grande (un tabellone) non è più alto di una carta: l'ombra non cresce con la misura
   const k = Math.min(1, Math.max(0.5, size / 60))
   const a = (from * Math.PI) / 180
-  const d = (0.3 + 3.4 * amount) * k
+  // un pezzo alto (un mazzo, un dado) getta un'ombra più lunga e più sfumata
+  const high = Math.min(30, tall)
+  const d = (0.3 + 3.4 * amount) * k + high * 0.45 * amount
   return {
     dx: -Math.sin(a) * d,
     dy: Math.cos(a) * d,
-    blur: (0.8 + 5.2 * amount) * k,
+    blur: (0.8 + 5.2 * amount) * k + high * 0.25 * amount,
     alpha: amount ? 0.2 + 0.5 * amount : 0
   }
 }

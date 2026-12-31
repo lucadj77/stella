@@ -7912,7 +7912,7 @@ export const es: Record<MessageKey, string> = {
   'promo.piece.copy': 'Duplicar',
   'promo.piece.remove': 'Quitar',
   'promo.pieceHint':
-    'Arrastra una pieza para moverla. Haz clic para girarla, voltearla, duplicarla o quitarla.',
+    'Arrastra una pieza para moverla. Haz clic para girarla, voltearla, duplicarla o quitarla. Mayús+clic, o un recuadro trazado sobre la superficie, elige varias piezas: se mueven juntas.',
   'promo.width': 'Tamaño',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': 'Copiar la imagen',
@@ -7971,9 +7971,14 @@ export const es: Record<MessageKey, string> = {
   'promo.turn': 'Giro',
   'promo.zoom': 'Cercanía',
   'promo.fromAbove': 'Desde arriba',
-  'promo.shotHint': 'Arrastra para girar alrededor de la mesa e inclinar la vista',
+  'promo.shotHint':
+    'Arrastra para girar alrededor de la mesa e inclinar la vista, o para mover el encuadre; la rueda acerca',
   'promo.surface.marble': 'Mármol',
   'promo.surface.concrete': 'Hormigón',
   'promo.surface.linen': 'Mantel de lino',
-  'promo.surface.cork': 'Corcho'
+  'promo.surface.cork': 'Corcho',
+  'promo.dragShot': 'Al arrastrar',
+  'promo.dragShot.turn': 'gira',
+  'promo.dragShot.move': 'mueve',
+  'promo.dragShot.moveHint': 'Mueve el encuadre sobre la mesa. Con Mayús el arrastre hace lo otro'
 }

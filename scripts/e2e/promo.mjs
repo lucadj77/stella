@@ -2,9 +2,9 @@
 // componenti, sposta e toglie un pezzo, passa alla disposizione di un tavolo di gioco, salva il
 // PNG e ne controlla misura e contenuto; poi la apre dal tavolo, con i pezzi come stanno.
 //   npx electron-vite build && xvfb-run -a node scripts/e2e/promo.mjs
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { REPO, check, run, step, until } from './lib.mjs'
+import { MOD, REPO, check, run, step, until } from './lib.mjs'
 
 const FIX = join(REPO, 'scripts/e2e/fixtures')
 
@@ -56,6 +56,24 @@ await run(
     await dialog.locator('[data-promo=add]').click()
     check((await items.count()) === count, 'and one can be added')
 
+    step('several pieces together')
+    const places = () => items.evaluateAll((els) => els.map((el) => el.getAttribute('transform')))
+    const was = await places()
+    await dialog.locator('.promo-preview').focus()
+    await win.keyboard.press(`${MOD}+a`)
+    check(
+      (await dialog.locator('.promo-item.selected').count()) === was.length,
+      'all the pieces can be chosen at once'
+    )
+    await win.keyboard.press('Shift+ArrowRight')
+    const now = await places()
+    check(
+      now.every((p, i) => p !== was[i]),
+      'and they move together'
+    )
+    await win.keyboard.press('Shift+ArrowLeft')
+    await win.keyboard.press('Escape')
+
     step('the arrangement of a game table')
     await dialog.locator('[data-promo=mode]').selectOption('table')
     check(await until(async () => (await items.count()) >= 5), 'the pieces of the table are shown')
@@ -101,6 +119,18 @@ await run(
     const tilted = await photo.evaluate((c) => c.toDataURL('image/jpeg', 0.3).length)
     check(tilted !== flat && tilted > 20000, 'the tilted shot is another picture')
     await shot('promo-shot')
+    await dialog.locator('[data-promo=drag-move]').click()
+    const box = await photo.boundingBox()
+    const panned = await drawn()
+    await win.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await win.mouse.down()
+    await win.mouse.move(box.x + box.width / 2 - 50, box.y + box.height / 2 - 20, { steps: 4 })
+    await win.mouse.up()
+    check(await until(async () => (await drawn()) > panned, 30000), 'the view can be moved')
+    await win.waitForTimeout(600)
+    const moved = await photo.evaluate((c) => c.toDataURL('image/jpeg', 0.3).length)
+    check(moved !== tilted, 'and the picture follows')
+    await shot('promo-shot-moved')
     await dialog.locator('[data-promo=save]').click()
     const third = join(project, 'export', 'promo-3.png')
     check(await until(() => existsSync(third)), 'the shot is saved')
@@ -139,6 +169,14 @@ await run(
   },
   (project) => {
     mkdirSync(join(project, 'tables'), { recursive: true })
-    copyFileSync(join(FIX, 'Marvels.table'), join(project, 'tables/Marvels.table'))
+    // il tavolo delle prove, con in più pedine, un meeple, un cubetto e un dischetto sul tabellone
+    writeFileSync(
+      join(project, 'tables/Marvels.table'),
+      readFileSync(join(FIX, 'Marvels.table'), 'utf8').replace(
+        /^die Die .*$/m,
+        (line) =>
+          `${line}\npiece pawn:#c0392b 60,250\npiece pawn:#2f6fde 250,40\npiece meeple:#27ae60 330,250\npiece cube:#f1c40f 20,120\npiece disc:#8e44ad 395,150`
+      )
+    )
   }
 )

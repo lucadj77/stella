@@ -7871,7 +7871,7 @@ export const it: Record<MessageKey, string> = {
   'promo.piece.copy': 'Duplica',
   'promo.piece.remove': 'Togli',
   'promo.pieceHint':
-    'Trascina un pezzo per spostarlo. Fai clic per girarlo, voltarlo, duplicarlo o toglierlo.',
+    'Trascina un pezzo per spostarlo. Fai clic per girarlo, voltarlo, duplicarlo o toglierlo. Maiusc+clic, o un riquadro tirato sul piano, sceglie più pezzi: si spostano insieme.',
   'promo.width': 'Misura',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': "Copia l'immagine",
@@ -7931,9 +7931,15 @@ export const it: Record<MessageKey, string> = {
   'promo.turn': 'Giro',
   'promo.zoom': 'Vicinanza',
   'promo.fromAbove': "Dall'alto",
-  'promo.shotHint': 'Trascina per girare attorno al tavolo e inclinare la vista',
+  'promo.shotHint':
+    "Trascina per girare attorno al tavolo e inclinare la vista, o per spostare l'inquadratura; la rotella avvicina",
   'promo.surface.marble': 'Marmo',
   'promo.surface.concrete': 'Cemento',
   'promo.surface.linen': 'Tovaglia di lino',
-  'promo.surface.cork': 'Sughero'
+  'promo.surface.cork': 'Sughero',
+  'promo.dragShot': 'Trascinando',
+  'promo.dragShot.turn': 'gira',
+  'promo.dragShot.move': 'sposta',
+  'promo.dragShot.moveHint':
+    "Sposta l'inquadratura sul tavolo. Con Maiusc il trascinamento fa l'altra cosa"
 }

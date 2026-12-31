@@ -7977,7 +7977,7 @@ export const fr: Record<MessageKey, string> = {
   'promo.piece.copy': 'Dupliquer',
   'promo.piece.remove': 'Retirer',
   'promo.pieceHint':
-    'Faites glisser une pièce pour la déplacer. Cliquez dessus pour la tourner, la retourner, la dupliquer ou la retirer.',
+    'Faites glisser une pièce pour la déplacer. Cliquez dessus pour la tourner, la retourner, la dupliquer ou la retirer. Maj+clic, ou un cadre tracé sur la surface, choisit plusieurs pièces : elles se déplacent ensemble.',
   'promo.width': 'Taille',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': "Copier l'image",
@@ -8037,9 +8037,15 @@ export const fr: Record<MessageKey, string> = {
   'promo.turn': 'Rotation',
   'promo.zoom': 'Rapprochement',
   'promo.fromAbove': 'Vu du dessus',
-  'promo.shotHint': 'Faites glisser pour tourner autour de la table et incliner la vue',
+  'promo.shotHint':
+    'Faites glisser pour tourner autour de la table et incliner la vue, ou pour déplacer le cadrage ; la molette rapproche',
   'promo.surface.marble': 'Marbre',
   'promo.surface.concrete': 'Béton',
   'promo.surface.linen': 'Nappe en lin',
-  'promo.surface.cork': 'Liège'
+  'promo.surface.cork': 'Liège',
+  'promo.dragShot': 'En glissant',
+  'promo.dragShot.turn': 'tourne',
+  'promo.dragShot.move': 'déplace',
+  'promo.dragShot.moveHint':
+    "Déplace le cadrage sur la table. Avec Maj, le glissement fait l'autre action"
 }

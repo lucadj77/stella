@@ -8,8 +8,10 @@ import {
   type PromoItem,
   type PromoScene
 } from '../../../shared/promo'
+import { genericOf } from '../../../shared/table'
 import type { BakedFace } from '../table/faceBitmaps'
-import { lightOnShot, renderShot, shotView } from './shot'
+import { drawGeneric, genericColor } from './generic'
+import { lightOnShot, renderShot, shotView, type ShotSolid } from './shot'
 import { isPale, paintGround, paintLight, shadowOf } from './surface'
 
 const loadImage = (url: string): Promise<HTMLImageElement | null> =>
@@ -37,7 +39,47 @@ async function loadFaces(
   return images
 }
 
-/** I pezzi con le loro ombre; `mm` pixel per millimetro, (ox, oy) l'angolo del canvas sul piano */
+/** Sotto questa inclinazione i pezzi in piedi si mostrano sdraiati, come dall'alto */
+const UPRIGHT_FROM = 8
+/** Sotto questa altezza un pezzo resta piatto sul piano: una carta non ha un fianco che si veda */
+const FLAT_BELOW = 0.6
+
+const standing = (it: PromoItem, scene: PromoScene): boolean =>
+  !!it.upright && scene.camera.tilt >= UPRIGHT_FROM
+
+/** Il pezzo da solo nel riquadro corrente: l'immagine della faccia, o il disegno di un pezzo generico */
+function paintItem(
+  ctx: CanvasRenderingContext2D,
+  it: PromoItem,
+  f: BakedFace | null,
+  img: HTMLImageElement | null | undefined,
+  mm: number,
+  solid = false
+): boolean {
+  if (genericOf(it.card)) {
+    ctx.save()
+    ctx.scale(mm, mm)
+    ctx.translate(-it.w / 2, -it.h / 2)
+    drawGeneric(ctx, it.card, it.w, it.h, solid)
+    ctx.restore()
+    return true
+  }
+  if (!f || !img) return false
+  ctx.drawImage(
+    img,
+    (-it.w / 2 - f.m) * mm,
+    (-it.h / 2 - f.m) * mm,
+    (it.w + 2 * f.m) * mm,
+    (it.h + 2 * f.m) * mm
+  )
+  return true
+}
+
+/**
+ * I pezzi con le loro ombre; `mm` pixel per millimetro, (ox, oy) l'angolo del canvas sul piano.
+ * `shot` è il disegno per l'inquadratura inclinata: i mazzi non si allargano a scaletta (il loro
+ * spessore lo fa il solido) e dei pezzi in piedi resta solo l'ombra, lunga, sul piano
+ */
 function drawItems(
   ctx: CanvasRenderingContext2D,
   scene: PromoScene,
@@ -45,15 +87,34 @@ function drawItems(
   images: Map<string, HTMLImageElement | null>,
   mm: number,
   ox = 0,
-  oy = 0
+  oy = 0,
+  shot = false
 ): void {
   ctx.imageSmoothingQuality = 'high'
   for (const it of scene.items) {
     const f = face(it)
     const img = f ? images.get(f.url) : null
-    if (!f || !img) continue
-    const sh = shadowOf(scene.shadow, Math.max(it.w, it.h), scene.lightFrom)
-    const under = it.under ?? 0
+    if (!genericOf(it.card) && (!f || !img)) continue
+    const tall = it.thick ?? 0
+    const sh = shadowOf(scene.shadow, Math.max(it.w, it.h), scene.lightFrom, shot ? tall : 0)
+    if (shot && standing(it, scene)) {
+      if (!sh.alpha) continue
+      // l'ombra di un pezzo in piedi: la sua sagoma stesa sul piano, dalla parte opposta alla luce.
+      // Si disegna il pezzo fuori dal canvas e se ne tiene solo l'ombra
+      const away = 20000
+      ctx.save()
+      ctx.shadowColor = `rgba(0,0,0,${sh.alpha * 0.8})`
+      ctx.shadowBlur = (1.2 + 2 * scene.shadow) * mm
+      ctx.shadowOffsetX = away
+      ctx.translate((it.x - ox) * mm - away, (it.y - oy) * mm)
+      ctx.rotate(((scene.lightFrom + 180) * Math.PI) / 180)
+      ctx.scale(1, 0.35 + 0.6 * scene.shadow)
+      ctx.translate(0, (-it.h / 2) * mm)
+      paintItem(ctx, it, f, img, mm)
+      ctx.restore()
+      continue
+    }
+    const under = shot ? 0 : (it.under ?? 0)
     for (let k = under; k >= 0; k--) {
       ctx.save()
       // l'ombra non segue la rotazione del pezzo: la luce viene sempre dalla stessa parte
@@ -65,16 +126,95 @@ function drawItems(
         ctx.shadowOffsetY = sh.dy * mm
       }
       ctx.rotate((it.rotate * Math.PI) / 180)
-      ctx.drawImage(
-        img,
-        (-it.w / 2 - f.m) * mm,
-        (-it.h / 2 - f.m) * mm,
-        (it.w + 2 * f.m) * mm,
-        (it.h + 2 * f.m) * mm
-      )
+      paintItem(ctx, it, f, img, mm)
       ctx.restore()
     }
   }
+}
+
+const hexRgb = (color: string): [number, number, number] => {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color)
+  if (m) return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)]
+  const s = /^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(color)
+  return s
+    ? [parseInt(s[1], 16) * 17, parseInt(s[2], 16) * 17, parseInt(s[3], 16) * 17]
+    : [200, 200, 200]
+}
+
+/** Sta dentro il rettangolo girato di un pezzo? */
+function inside(it: PromoItem, x: number, y: number): boolean {
+  const a = (it.rotate * Math.PI) / 180
+  const dx = x - it.x
+  const dy = y - it.y
+  const lx = dx * Math.cos(a) + dy * Math.sin(a)
+  const ly = -dx * Math.sin(a) + dy * Math.cos(a)
+  return Math.abs(lx) <= it.w / 2 && Math.abs(ly) <= it.h / 2
+}
+
+/**
+ * I pezzi che nell'inquadratura inclinata hanno un volume: ognuno poggia su ciò che ha sotto (un
+ * dado sul tabellone sta sopra il tabellone) ed è alto quanto dice il suo spessore
+ */
+function solidsOf(
+  scene: PromoScene,
+  face: Face,
+  images: Map<string, HTMLImageElement | null>
+): ShotSolid[] {
+  const out: ShotSolid[] = []
+  const tops: { it: PromoItem; z: number }[] = []
+  for (const it of scene.items) {
+    const f = face(it)
+    const img = f ? images.get(f.url) : null
+    const generic = genericOf(it.card)
+    if (!generic && (!f || !img)) continue
+    const up = standing(it, scene)
+    const thick = it.thick ?? 0
+    // poggia sul più alto dei pezzi che ha sotto il suo centro
+    let z0 = 0
+    for (const t of tops) if (t.z > z0 && inside(t.it, it.x, it.y)) z0 = t.z
+    if (!up) tops.push({ it, z: z0 + thick })
+    if (!up && thick < FLAT_BELOW) continue
+    const m = generic ? 0 : (f?.m ?? 0)
+    const px = Math.min(up ? 14 : 6, 1400 / Math.max(it.w, it.h))
+    const [canvas, ctx] = canvasOf((it.w + 2 * m) * px, (it.h + 2 * m) * px)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.translate(canvas.width / 2, canvas.height / 2)
+    paintItem(ctx, it, f, img, px, up)
+    let side: ShotSolid['side'] = 'board'
+    let color: [number, number, number] = [184, 173, 154]
+    if (generic) {
+      side = 'color'
+      color = hexRgb(genericColor(it.card))
+    } else if (it.side === 'body') {
+      // i fianchi hanno il colore del corpo del pezzo, preso vicino a un angolo della faccia
+      side = 'color'
+      const at = ctx.getImageData(
+        Math.round(canvas.width * 0.14),
+        Math.round(canvas.height * 0.14),
+        1,
+        1
+      ).data
+      color = at[3] > 127 ? [at[0], at[1], at[2]] : [235, 235, 235]
+    } else if (it.side === 'cards') {
+      side = 'cards'
+      color = [240, 237, 229]
+    }
+    out.push({
+      canvas,
+      x: it.x,
+      y: it.y,
+      w: it.w,
+      h: it.h,
+      m,
+      rotate: it.rotate,
+      z0,
+      z1: z0 + thick,
+      side,
+      color,
+      ...(up ? { upright: true } : {})
+    })
+  }
+  return out
 }
 
 const canvasOf = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
@@ -132,7 +272,7 @@ export async function drawScene(
   ]
   const mm = Math.min((width > 2000 ? 4096 : 2048) / Math.max(rect[2], rect[3]), 12)
   const [items, ictx] = canvasOf(rect[2] * mm, rect[3] * mm)
-  drawItems(ictx, scene, face, images, mm, rect[0], rect[1])
+  drawItems(ictx, scene, face, images, mm, rect[0], rect[1], true)
   const view = shotView(scene.width, scene.height, ratio, scene.camera)
   const shot = renderShot(
     { canvas: ground, rect: [scene.width / 2 - tile / 2, scene.height / 2 - tile / 2, tile, tile] },
@@ -141,7 +281,9 @@ export async function drawScene(
     view,
     Math.round(width),
     height,
-    fogOf(scene.color)
+    fogOf(scene.color),
+    solidsOf(scene, face, images),
+    scene.lightFrom
   )
   const ctx = shot.getContext('2d')
   if (ctx)

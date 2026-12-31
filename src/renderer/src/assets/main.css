@@ -19462,6 +19462,14 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+
+.promo-marquee {
+  fill: rgba(47, 111, 222, 0.12);
+  stroke: #2f6fde;
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1.5;
+  pointer-events: none;
+}
 .promo-wait {
   fill: rgba(255, 255, 255, 0.25);
 }
@@ -19550,7 +19558,8 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   gap: 6px 10px;
   align-items: center;
 }
-.promo-tabs > button.active {
+.promo-tabs > button.active,
+.promo-tabs .promo-inline > button.active {
   background: var(--accent, #2f6fdd);
   color: #fff;
   border-color: transparent;

@@ -7778,7 +7778,7 @@ export const en = {
   'promo.piece.copy': 'Duplicate',
   'promo.piece.remove': 'Remove',
   'promo.pieceHint':
-    'Drag a piece to move it. Click it to turn it, flip it, duplicate it or remove it.',
+    'Drag a piece to move it. Click it to turn it, flip it, duplicate it or remove it. Shift+click, or drag on the surface, chooses several pieces: they move together.',
   'promo.width': 'Size',
   'promo.pixels': '{w} × {h} px',
   'promo.copy': 'Copy the picture',
@@ -7838,11 +7838,17 @@ export const en = {
   'promo.turn': 'Turn',
   'promo.zoom': 'Closer',
   'promo.fromAbove': 'From above',
-  'promo.shotHint': 'Drag to turn around the table and to tilt the view',
+  'promo.shotHint':
+    'Drag to turn around the table and tilt the view, or to move the view; the wheel moves closer',
   'promo.surface.marble': 'Marble',
   'promo.surface.concrete': 'Concrete',
   'promo.surface.linen': 'Linen cloth',
-  'promo.surface.cork': 'Cork'
+  'promo.surface.cork': 'Cork',
+  'promo.dragShot': 'Dragging',
+  'promo.dragShot.turn': 'turns',
+  'promo.dragShot.move': 'moves',
+  'promo.dragShot.moveHint':
+    'Moves the view over the table. With Shift the drag does the other thing'
 }
 
 export type MessageKey = keyof typeof en
