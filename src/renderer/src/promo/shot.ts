@@ -118,7 +118,20 @@ interface Pyramid {
   levels: { data: Uint8ClampedArray; w: number; h: number }[]
 }
 
+/** Le misure già calcolate di un'immagine: muovendo l'inquadratura le immagini restano le stesse */
+const pyramids = new WeakMap<HTMLCanvasElement, Map<number, Pyramid>>()
+
 function pyramid(source: HTMLCanvasElement, most = 8): Pyramid {
+  const known = pyramids.get(source)?.get(most)
+  if (known) return known
+  const made = buildPyramid(source, most)
+  const byMost = pyramids.get(source) ?? new Map<number, Pyramid>()
+  byMost.set(most, made)
+  pyramids.set(source, byMost)
+  return made
+}
+
+function buildPyramid(source: HTMLCanvasElement, most: number): Pyramid {
   const levels: Pyramid['levels'] = []
   let from: HTMLCanvasElement = source
   for (;;) {
@@ -198,7 +211,7 @@ function pawnRadius(w: number, h: number, z: number): number {
  * Disegna la foto: `ground` è una piastrella del piano (si ripete a specchio), `items` i pezzi con
  * le ombre su fondo trasparente. Restituisce il canvas con l'immagine, senza la luce
  */
-export function renderShot(
+export async function renderShot(
   ground: ShotLayer,
   items: ShotLayer,
   scene: { width: number; height: number },
@@ -207,8 +220,15 @@ export function renderShot(
   height: number,
   fog: [number, number, number],
   solids: ShotSolid[] = [],
-  lightFrom = 0
-): HTMLCanvasElement {
+  lightFrom = 0,
+  /** Un disegno svelto mentre l'inquadratura si muove: un campione per pixel sui pezzi con volume */
+  fast = false,
+  /**
+   * Chiamata ogni tanto fra una riga e l'altra: lascia respirare la finestra, e con `false` ferma
+   * il disegno (l'immagine resta a metà: chi l'ha fermato non la usa)
+   */
+  pause?: () => Promise<boolean>
+): Promise<HTMLCanvasElement> {
   const out = document.createElement('canvas')
   out.width = width
   out.height = height
@@ -262,6 +282,7 @@ export function renderShot(
     return m > 1 ? 2 - m : m
   }
   for (let y = 0; y < height; y++) {
+    if (pause && y % 24 === 0 && !(await pause())) return out
     const ny = (1 - ((y + 0.5) / height) * 2 + shift) * ty
     for (let x = 0; x < width; x++) {
       const nx = (((x + 0.5) / width) * 2 - 1) * tx
@@ -330,7 +351,8 @@ export function renderShot(
       const sy = (qx * up[0] + qy * up[1] + qz * up[2]) / (zz * ty) - shift
       return [((sx + 1) / 2) * width, ((1 - sy) / 2) * height]
     }
-    const SUB = [0.25, 0.75]
+    const SUB = fast ? [0.5] : [0.25, 0.75]
+    const full = SUB.length * SUB.length
     for (const s of [...solids].sort((a, b) => far(b) - far(a))) {
       const tex = pyramid(s.canvas, s.upright ? 8 : 1)
       const L = tex.levels[0]
@@ -383,6 +405,7 @@ export function renderShot(
         )
       }
       for (let y = y0; y <= y1; y++) {
+        if (pause && y % 24 === 0 && !(await pause())) return out
         for (let x = x0; x <= x1; x++) {
           let hits = 0
           let r = 0
@@ -678,7 +701,7 @@ export function renderShot(
           if (!hits) continue
           const at = y * width + x
           if (near > depth[at]) continue
-          const c = Math.min(1, hits / 4)
+          const c = Math.min(1, hits / full)
           const o = at * 4
           px[o] += (r / hits - px[o]) * c
           px[o + 1] += (gg / hits - px[o + 1]) * c

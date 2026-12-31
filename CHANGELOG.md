@@ -12,11 +12,14 @@ nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con u
 
 - **Changes since a backup, card by card.** **Compare… › List the changes…** now opens on **Before and after**: every changed card is drawn as it was in the backup and as it is now, side by side, with the changed fields outlined on the card and their old and new values beside it. New and removed cards and the templates that changed (with the first card of each set that uses them) are there too. **List** keeps the list in words, to copy as text.
 
+- **Promotional image, smoother.** Moving the shot no longer rebuilds the whole scene at every step: while you drag or move a slider a quick draft follows the movement, and the fine picture is drawn when you stop, in slices, without freezing the window. Dragging pieces redraws once per frame.
+
 ### Italiano
 
 #### Migliorato
 
 - **I cambi da un backup, carta per carta.** **Confronta… › Elenca i cambi…** ora si apre su **Prima e dopo**: ogni carta cambiata è disegnata com'era nel backup e com'è adesso, una accanto all'altra, con i campi cambiati contornati sulla carta e i valori di prima e di adesso a fianco. Ci sono anche le carte nuove, quelle tolte e i template cambiati (con la prima carta di ogni set che li usa). **Elenco** tiene l'elenco a parole, da copiare come testo.
+- **Immagine promozionale più fluida.** Muovere l'inquadratura non ricostruisce più tutta la scena a ogni passo: mentre trascini o sposti un cursore una bozza svelta segue il movimento, e l'immagine fine si disegna quando ti fermi, a pezzi, senza bloccare la finestra. Trascinare i pezzi ridisegna una volta per fotogramma.
 
 ## 1.23.0-beta.1
 

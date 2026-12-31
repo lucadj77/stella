@@ -18,13 +18,38 @@ import { drawGeneric, genericColor } from './generic'
 import { lightOnShot, renderShot, shotView, type ShotMeshFace, type ShotSolid } from './shot'
 import { isPale, paintGround, paintLight, shadowOf } from './surface'
 
-const loadImage = (url: string): Promise<HTMLImageElement | null> =>
-  new Promise((ok) => {
+/** Le immagini già aperte: la stessa faccia serve a ogni ridisegno */
+const opened = new Map<string, Promise<HTMLImageElement | null>>()
+
+const loadImage = (url: string): Promise<HTMLImageElement | null> => {
+  const known = opened.get(url)
+  if (known) return known
+  const made = new Promise<HTMLImageElement | null>((ok) => {
     const img = new Image()
     img.onload = () => ok(img)
-    img.onerror = () => ok(null)
+    img.onerror = () => {
+      opened.delete(url)
+      ok(null)
+    }
     img.src = url
   })
+  if (opened.size > 600) opened.clear()
+  opened.set(url, made)
+  return made
+}
+
+/** Ciò che dell'inquadratura inclinata non cambia quando si muove solo la macchina */
+interface ShotStage {
+  key: string
+  scene: PromoScene
+  ground: HTMLCanvasElement
+  tile: number
+  items: HTMLCanvasElement
+  rect: [number, number, number, number]
+  bounds: { x: number; y: number; w: number; h: number }
+  solids: ShotSolid[]
+}
+let stage: ShotStage | null = null
 
 /** Di quanto si sposta ogni pezzo sotto la cima di un mazzo, in mm */
 export const UNDER_STEP = 0.45
@@ -493,7 +518,11 @@ export async function drawScene(
   face: Face,
   width: number,
   seed: number,
-  format: keyof typeof PROMO_FORMATS
+  format: keyof typeof PROMO_FORMATS,
+  /** Un disegno svelto, per mostrare l'inquadratura mentre si muove */
+  fast = false,
+  /** Per un disegno lungo: finché dice di sì si va avanti, a pezzi, senza fermare la finestra */
+  alive?: () => boolean
 ): Promise<HTMLCanvasElement> {
   const images = await loadFaces(scene, face)
   const pale = isPale(scene.surface)
@@ -505,26 +534,52 @@ export async function drawScene(
     paintLight(ctx, canvas.width, canvas.height, scene.light, scene.lightFrom, pale)
     return canvas
   }
-  scene = shaped(scene, face, images)
+  const started = performance.now()
   const ratio = PROMO_FORMATS[format]
   const height = Math.round(width / ratio)
-  // il piano: una piastrella abbastanza grande perché la ripetizione a specchio non si noti
-  const tile = Math.max(600, Math.max(scene.width, scene.height) * 1.5)
-  const groundPx = width > 2000 ? 4096 : 2048
-  const [ground, gctx] = canvasOf(groundPx, groundPx)
-  paintGround(gctx, groundPx, groundPx, scene.surface, scene.color, groundPx / tile, seed)
-  // i pezzi: solo il rettangolo che occupano, con un margine per le ombre
-  const b = sceneBounds(scene.items)
-  const pad = 20
-  const rect: [number, number, number, number] = [
-    b.x - pad,
-    b.y - pad,
-    b.w + 2 * pad,
-    b.h + 2 * pad
-  ]
-  const mm = Math.min((width > 2000 ? 4096 : 2048) / Math.max(rect[2], rect[3]), 12)
-  const [items, ictx] = canvasOf(rect[2] * mm, rect[3] * mm)
-  drawItems(ictx, scene, face, images, mm, rect[0], rect[1], true)
+  const big = width > 2000
+  // il piano, i pezzi stesi e i solidi restano gli stessi finché si muove solo la macchina
+  const key = [
+    JSON.stringify({ ...scene, camera: scene.camera.tilt >= UPRIGHT_FROM }),
+    seed,
+    big,
+    [...images].map(([url, img]) => (img ? `${url.length}${url.slice(-32)}` : '')).join(',')
+  ].join('|')
+  const fresh = stage?.key !== key
+  let st = stage
+  if (fresh || !st) {
+    const posed = shaped(scene, face, images)
+    // il piano: una piastrella abbastanza grande perché la ripetizione a specchio non si noti
+    const tile = Math.max(600, Math.max(posed.width, posed.height) * 1.5)
+    const groundPx = big ? 4096 : 2048
+    const [ground, gctx] = canvasOf(groundPx, groundPx)
+    paintGround(gctx, groundPx, groundPx, posed.surface, posed.color, groundPx / tile, seed)
+    // i pezzi: solo il rettangolo che occupano, con un margine per le ombre
+    const bounds = sceneBounds(posed.items)
+    const pad = 20
+    const rect: [number, number, number, number] = [
+      bounds.x - pad,
+      bounds.y - pad,
+      bounds.w + 2 * pad,
+      bounds.h + 2 * pad
+    ]
+    const mm = Math.min((big ? 4096 : 2048) / Math.max(rect[2], rect[3]), 12)
+    const [items, ictx] = canvasOf(rect[2] * mm, rect[3] * mm)
+    drawItems(ictx, posed, face, images, mm, rect[0], rect[1], true)
+    st = {
+      key,
+      scene: posed,
+      ground,
+      tile,
+      items,
+      rect,
+      bounds,
+      solids: solidsOf(posed, face, images)
+    }
+    stage = st
+  }
+  const { ground, tile, items, rect, bounds: b, solids } = st
+  scene = { ...st.scene, camera: scene.camera }
   // si inquadrano i pezzi, con un po' d'aria: il piano attorno c'è comunque
   const air = Math.max(10, Math.min(b.w, b.h) * 0.06)
   const view = shotView(
@@ -547,7 +602,17 @@ export async function drawScene(
         (standing(it, scene) ? it.h : (it.thick ?? 0)) + air
       ])
   )
-  const shot = renderShot(
+  // un disegno lungo si fa a pezzi: la finestra resta viva, e un'inquadratura più nuova lo ferma
+  let breath = performance.now()
+  const pause = alive
+    ? async (): Promise<boolean> => {
+        if (performance.now() - breath < 20) return true
+        await new Promise((ok) => setTimeout(ok, 0))
+        breath = performance.now()
+        return alive()
+      }
+    : undefined
+  const shot = await renderShot(
     { canvas: ground, rect: [scene.width / 2 - tile / 2, scene.height / 2 - tile / 2, tile, tile] },
     { canvas: items, rect },
     scene,
@@ -555,8 +620,10 @@ export async function drawScene(
     Math.round(width),
     height,
     fogOf(scene.color),
-    solidsOf(scene, face, images),
-    scene.lightFrom
+    solids,
+    scene.lightFrom,
+    fast,
+    pause
   )
   const ctx = shot.getContext('2d')
   if (ctx)
@@ -568,5 +635,9 @@ export async function drawScene(
       lightOnShot(scene.lightFrom, scene.camera),
       pale
     )
+  // quanto ci ha messo: lo leggono le prove di velocità
+  performance.mark('promo-shot', {
+    detail: { ms: Math.round(performance.now() - started), width: shot.width, fast, fresh }
+  })
   return shot
 }

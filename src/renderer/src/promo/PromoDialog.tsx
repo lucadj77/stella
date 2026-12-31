@@ -197,17 +197,26 @@ export default function PromoDialog({
   const [error, setError] = useState<Message | null>(null)
 
   // la disposizione resta per la prossima volta (non quella presa dal tavolo aperto)
+  // si scrive quando ci si ferma, non a ogni passo di un trascinamento; chiudendo, subito
+  const unsaved = useRef<(() => void) | null>(null)
   useEffect(() => {
     if (position) return
-    try {
-      localStorage.setItem(
-        storeKey(project),
-        JSON.stringify({ ...opt, size, items } satisfies Saved)
-      )
-    } catch {
-      // senza memoria locale la disposizione non si ricorda: non è un errore da mostrare
+    const write = (): void => {
+      unsaved.current = null
+      try {
+        localStorage.setItem(
+          storeKey(project),
+          JSON.stringify({ ...opt, size, items } satisfies Saved)
+        )
+      } catch {
+        // senza memoria locale la disposizione non si ricorda: non è un errore da mostrare
+      }
     }
+    unsaved.current = write
+    const timer = setTimeout(write, 300)
+    return () => clearTimeout(timer)
   }, [opt, size, items, position, project])
+  useEffect(() => () => unsaved.current?.(), [])
 
   /** Cambia una scelta; quelle che decidono la posa la rifanno */
   const change = (patch: Partial<Options>, redo = false): void => {
@@ -411,20 +420,30 @@ export default function PromoDialog({
     drag.current = { from: point(e), add: more ? picked : [] }
     svg.current?.setPointerCapture(e.pointerId)
   }
+  const moveTo = useRef<{ x: number; y: number } | null>(null)
+  const moveFrame = useRef<number | null>(null)
   const move = (e: React.PointerEvent): void => {
     const d = drag.current
     if (!d) return
     const p = point(e)
     const origin = d.origin
     if (origin) {
-      setItems((list) =>
-        list.map((it) => {
-          const o = origin.get(it.id)
-          return o ? { ...it, x: o.x + p.x - d.from.x, y: o.y + p.y - d.from.y } : it
+      // un ridisegno per fotogramma: il puntatore manda più posizioni di quante se ne vedano
+      moveTo.current = p
+      if (moveFrame.current === null)
+        moveFrame.current = requestAnimationFrame(() => {
+          moveFrame.current = null
+          const q = moveTo.current
+          if (!q) return
+          setItems((list) =>
+            list.map((it) => {
+              const o = origin.get(it.id)
+              return o ? { ...it, x: o.x + q.x - d.from.x, y: o.y + q.y - d.from.y } : it
+            })
+          )
+          setSaved(null)
+          setCopied(false)
         })
-      )
-      setSaved(null)
-      setCopied(false)
       return
     }
     const box = {
@@ -489,20 +508,23 @@ export default function PromoDialog({
   useEffect(() => {
     if (view !== 'shot') return
     let off = false
-    const timer = setTimeout(() => {
-      void drawScene(scene, faceOf, 1200, opt.seed, opt.format)
+    const show = (width: number, fast: boolean): Promise<void> =>
+      drawScene(scene, faceOf, width, opt.seed, opt.format, fast, fast ? undefined : () => !off)
         .then((canvas) => {
           const el = shot.current
           if (off || !el) return
           el.width = canvas.width
           el.height = canvas.height
           el.getContext('2d')?.drawImage(canvas, 0, 0)
-          setDrawn((n) => n + 1)
+          if (!fast) setDrawn((n) => n + 1)
         })
         .catch((e) => setError(messageFromError(e)))
-    }, 60)
+    // subito una bozza piccola, che segue il movimento; quando ci si ferma, l'immagine fine
+    const draft = requestAnimationFrame(() => void show(520, true))
+    const timer = setTimeout(() => void show(1200, false), 220)
     return () => {
       off = true
+      cancelAnimationFrame(draft)
       clearTimeout(timer)
     }
     // la scena è nella chiave: l'oggetto rinasce a ogni disegno

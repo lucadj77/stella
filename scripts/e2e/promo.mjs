@@ -155,6 +155,17 @@ await run(
     const moved = await photo.evaluate((c) => c.toDataURL('image/jpeg', 0.3).length)
     check(moved !== tilted, 'and the picture follows')
     await shot('promo-shot-moved')
+    const timings = await win.evaluate(() =>
+      performance.getEntriesByName('promo-shot').map((e) => e.detail)
+    )
+    console.log(
+      '  shot timings (ms): ' +
+        timings.map((m) => `${m.fast ? 'draft' : 'fine'}${m.fresh ? '*' : ''} ${m.ms}`).join(', ')
+    )
+    check(
+      timings.some((m) => m.fast && !m.fresh),
+      'while the view moves a quick draft is drawn, from what is already prepared'
+    )
     await dialog.locator('[data-promo=save]').click()
     const third = join(project, 'export', 'promo-3.png')
     check(await until(() => existsSync(third)), 'the shot is saved')
