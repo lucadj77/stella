@@ -8211,5 +8211,28 @@ export const fr: Record<MessageKey, string> = {
   'table.game.split':
     'Cette partie a été jouée sur deux ordinateurs en même temps. La vôtre continue sous «{mine}» ; l’autre reste «{name}».',
   'table.game.turnOf': 'au tour de {name}',
-  'table.game.moves': '{n} {n:coup|coups}'
+  'table.game.moves': '{n} {n:coup|coups}',
+  'tool.short.pieces': 'Bibliothèque',
+  'tool.pieces':
+    'Pièces de la bibliothèque partagée : envoyer les calques sélectionnés, ou insérer une pièce prête',
+  'pieces.title': 'Pièces de la bibliothèque',
+  'pieces.intro':
+    'Une pièce est un groupe de calques à réutiliser : une pastille de coût, un cadre, une barre de titre. Elle se trouve dans le dossier partagé, donc tout projet qui utilise ce dossier la trouve. L’insérer en met une copie dans ce modèle : modifier la copie ne change pas la bibliothèque.',
+  'pieces.noFolders':
+    'Ce projet n’a pas encore de dossier partagé. Ajoutez-en un dans Gérer le projet › Images › Dossiers partagés, puis revenez ici.',
+  'pieces.none': 'La bibliothèque de ce dossier n’a pas encore de pièces.',
+  'pieces.layers': '{n} {n:calque|calques}',
+  'pieces.insert': 'Insérer',
+  'pieces.remove': 'Retirer',
+  'pieces.removeHint':
+    'Retire la pièce de la bibliothèque ; les copies déjà dans les modèles restent',
+  'pieces.send': 'Envoyer les calques sélectionnés',
+  'pieces.sendNone':
+    'Sélectionnez un ou plusieurs calques dans le modèle (un groupe part avec tout son contenu), puis rouvrez cette fenêtre.',
+  'pieces.readOnly':
+    'Ce dossier partagé n’est pas sur cet ordinateur : vous pouvez insérer ses pièces, pas en ajouter.',
+  'pieces.name': 'Nom de la pièce',
+  'pieces.sendButton': 'Envoyer {n} {n:calque|calques}',
+  'pieces.replace': 'Remplacer la pièce',
+  'pieces.sent': '«{name}» est dans la bibliothèque de {folder}'
 }

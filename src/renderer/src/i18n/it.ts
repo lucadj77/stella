@@ -8106,5 +8106,27 @@ export const it: Record<MessageKey, string> = {
   'table.game.split':
     'Questa partita è stata giocata su due computer nello stesso momento. La tua prosegue come «{mine}»; l’altra resta «{name}».',
   'table.game.turnOf': 'tocca a {name}',
-  'table.game.moves': '{n} {n:mossa|mosse}'
+  'table.game.moves': '{n} {n:mossa|mosse}',
+  'tool.short.pieces': 'Libreria',
+  'tool.pieces':
+    'Pezzi della libreria condivisa: manda i livelli selezionati, o inserisci un pezzo pronto',
+  'pieces.title': 'Pezzi della libreria',
+  'pieces.intro':
+    'Un pezzo è un gruppo di livelli che vuoi riusare: un bollino del costo, una cornice, una barra del titolo. Sta nella cartella condivisa, quindi lo trova ogni progetto che usa quella cartella. Inserirlo ne mette una copia in questo template: cambiare la copia non cambia la libreria.',
+  'pieces.noFolders':
+    'Questo progetto non ha ancora una cartella condivisa. Aggiungine una in Gestisci il progetto › Immagini › Cartelle condivise, poi torna qui.',
+  'pieces.none': 'La libreria di questa cartella non ha ancora pezzi.',
+  'pieces.layers': '{n} {n:livello|livelli}',
+  'pieces.insert': 'Inserisci',
+  'pieces.remove': 'Togli',
+  'pieces.removeHint': 'Toglie il pezzo dalla libreria; le copie già nei template restano',
+  'pieces.send': 'Manda i livelli selezionati',
+  'pieces.sendNone':
+    'Seleziona uno o più livelli nel template (un gruppo va con tutto quello che contiene), poi riapri questa finestra.',
+  'pieces.readOnly':
+    'Questa cartella condivisa non è su questo computer: puoi inserire i suoi pezzi, non aggiungerne.',
+  'pieces.name': 'Nome del pezzo',
+  'pieces.sendButton': 'Manda {n} {n:livello|livelli}',
+  'pieces.replace': 'Sostituisci il pezzo',
+  'pieces.sent': '«{name}» è nella libreria di {folder}'
 }

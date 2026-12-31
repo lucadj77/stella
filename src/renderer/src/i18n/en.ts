@@ -8008,7 +8008,29 @@ export const en = {
   'table.game.split':
     'This game was played on two computers at the same time. Yours goes on as «{mine}»; the other one is still «{name}».',
   'table.game.turnOf': 'turn of {name}',
-  'table.game.moves': '{n} {n:move|moves}'
+  'table.game.moves': '{n} {n:move|moves}',
+  'tool.short.pieces': 'Library',
+  'tool.pieces': 'Pieces of the shared library: send the selected layers, or insert a ready piece',
+  'pieces.title': 'Pieces of the library',
+  'pieces.intro':
+    'A piece is a group of layers you want to use again: a cost badge, a frame, a title bar. It lives in the shared folder, so every project that uses that folder finds it. Inserting it puts a copy in this template: changing the copy does not change the library.',
+  'pieces.noFolders':
+    'This project has no shared folder yet. Add one in Manage the project › Images › Shared folders, then come back here.',
+  'pieces.none': 'The library of this folder has no pieces yet.',
+  'pieces.layers': '{n} {n:layer|layers}',
+  'pieces.insert': 'Insert',
+  'pieces.remove': 'Remove',
+  'pieces.removeHint':
+    'Removes the piece from the library; the copies already in the templates stay',
+  'pieces.send': 'Send the selected layers',
+  'pieces.sendNone':
+    'Select one or more layers in the template (a group goes with everything inside), then open this window again.',
+  'pieces.readOnly':
+    'This shared folder is not on this computer: you can insert its pieces, not add new ones.',
+  'pieces.name': 'Name of the piece',
+  'pieces.sendButton': 'Send {n} {n:layer|layers}',
+  'pieces.replace': 'Replace the piece',
+  'pieces.sent': '«{name}» is in the library of {folder}'
 }
 
 export type MessageKey = keyof typeof en

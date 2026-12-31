@@ -19916,3 +19916,62 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
 .table-goal input {
   font-weight: 400;
 }
+
+/* I pezzi della libreria condivisa, nell'editor dei template */
+.pieces-dialog {
+  width: min(560px, 88vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pieces-intro {
+  margin: 0;
+  font-size: 13px;
+}
+.pieces-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pieces-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.pieces-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.pieces-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pieces-send {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.pieces-send p {
+  margin: 0;
+}
+.pieces-row {
+  display: flex;
+  gap: 8px;
+}
+.pieces-row input {
+  flex: 1;
+  min-width: 0;
+}

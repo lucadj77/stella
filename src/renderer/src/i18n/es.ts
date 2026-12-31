@@ -8142,5 +8142,28 @@ export const es: Record<MessageKey, string> = {
   'table.game.split':
     'Esta partida se jugó en dos ordenadores a la vez. La tuya sigue como «{mine}»; la otra sigue siendo «{name}».',
   'table.game.turnOf': 'turno de {name}',
-  'table.game.moves': '{n} {n:jugada|jugadas}'
+  'table.game.moves': '{n} {n:jugada|jugadas}',
+  'tool.short.pieces': 'Biblioteca',
+  'tool.pieces':
+    'Piezas de la biblioteca compartida: envía las capas seleccionadas, o inserta una pieza lista',
+  'pieces.title': 'Piezas de la biblioteca',
+  'pieces.intro':
+    'Una pieza es un grupo de capas que quieres reutilizar: una insignia de coste, un marco, una barra de título. Está en la carpeta compartida, así que la encuentra cada proyecto que usa esa carpeta. Insertarla pone una copia en esta plantilla: cambiar la copia no cambia la biblioteca.',
+  'pieces.noFolders':
+    'Este proyecto aún no tiene una carpeta compartida. Añade una en Gestionar el proyecto › Imágenes › Carpetas compartidas y vuelve aquí.',
+  'pieces.none': 'La biblioteca de esta carpeta aún no tiene piezas.',
+  'pieces.layers': '{n} {n:capa|capas}',
+  'pieces.insert': 'Insertar',
+  'pieces.remove': 'Quitar',
+  'pieces.removeHint':
+    'Quita la pieza de la biblioteca; las copias que ya están en las plantillas se quedan',
+  'pieces.send': 'Enviar las capas seleccionadas',
+  'pieces.sendNone':
+    'Selecciona una o más capas en la plantilla (un grupo va con todo lo que contiene) y vuelve a abrir esta ventana.',
+  'pieces.readOnly':
+    'Esta carpeta compartida no está en este ordenador: puedes insertar sus piezas, no añadir nuevas.',
+  'pieces.name': 'Nombre de la pieza',
+  'pieces.sendButton': 'Enviar {n} {n:capa|capas}',
+  'pieces.replace': 'Sustituir la pieza',
+  'pieces.sent': '«{name}» está en la biblioteca de {folder}'
 }

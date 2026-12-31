@@ -69,6 +69,8 @@ jobs:
         run: xvfb-run -a node scripts/e2e/prototype.mjs
       - name: Prova della partita seguita da un altro computer
         run: xvfb-run -a node scripts/e2e/tableFollow.mjs
+      - name: Prova dei pezzi della libreria condivisa
+        run: xvfb-run -a node scripts/e2e/pieces.mjs
       - name: Prova del lavoro su una cartella condivisa
         run: xvfb-run -a node scripts/e2e/shared.mjs
       - name: Prova del tavolo di gioco

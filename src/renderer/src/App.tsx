@@ -5840,6 +5840,7 @@ function App(): React.JSX.Element {
                                               )
                                             }
                                             projectName={project.file}
+                                            sharedFolders={project.file.sharedFolders ?? []}
                                             onChange={updateTemplate}
                                             base={baseOf(project.templates, editing)}
                                             onOpen={(name) =>

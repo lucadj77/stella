@@ -8210,5 +8210,27 @@ export const de: Record<MessageKey, string> = {
   'table.game.split':
     'Diese Partie wurde auf zwei Computern gleichzeitig gespielt. Deine geht als «{mine}» weiter; die andere bleibt «{name}».',
   'table.game.turnOf': '{name} ist am Zug',
-  'table.game.moves': '{n} {n:Zug|Züge}'
+  'table.game.moves': '{n} {n:Zug|Züge}',
+  'tool.short.pieces': 'Bibliothek',
+  'tool.pieces':
+    'Teile der geteilten Bibliothek: ausgewählte Ebenen senden oder ein fertiges Teil einfügen',
+  'pieces.title': 'Teile der Bibliothek',
+  'pieces.intro':
+    'Ein Teil ist eine Gruppe von Ebenen zum Wiederverwenden: ein Kostenabzeichen, ein Rahmen, eine Titelleiste. Es liegt im geteilten Ordner, also findet es jedes Projekt, das diesen Ordner nutzt. Beim Einfügen kommt eine Kopie in diese Vorlage: Änderungen an der Kopie ändern die Bibliothek nicht.',
+  'pieces.noFolders':
+    'Dieses Projekt hat noch keinen geteilten Ordner. Füge einen unter Projekt verwalten › Bilder › Geteilte Ordner hinzu und komm dann zurück.',
+  'pieces.none': 'Die Bibliothek dieses Ordners hat noch keine Teile.',
+  'pieces.layers': '{n} {n:Ebene|Ebenen}',
+  'pieces.insert': 'Einfügen',
+  'pieces.remove': 'Entfernen',
+  'pieces.removeHint': 'Entfernt das Teil aus der Bibliothek; die Kopien in den Vorlagen bleiben',
+  'pieces.send': 'Ausgewählte Ebenen senden',
+  'pieces.sendNone':
+    'Wähle eine oder mehrere Ebenen in der Vorlage (eine Gruppe geht mit allem darin), dann öffne dieses Fenster erneut.',
+  'pieces.readOnly':
+    'Dieser geteilte Ordner ist nicht auf diesem Computer: du kannst seine Teile einfügen, aber keine hinzufügen.',
+  'pieces.name': 'Name des Teils',
+  'pieces.sendButton': '{n} {n:Ebene|Ebenen} senden',
+  'pieces.replace': 'Teil ersetzen',
+  'pieces.sent': '«{name}» ist in der Bibliothek von {folder}'
 }

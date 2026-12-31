@@ -1,3 +1,4 @@
+import LibraryPiecesDialog from './LibraryPiecesDialog'
 import { copiesColumn, isCopiesName } from '../../../shared/model/copies'
 import WritingPanel from '../components/WritingPanel'
 import { WriteLayerContext } from '../components/writing'
@@ -62,6 +63,8 @@ interface Props {
   sets: LoadedSet[]
   /** Nome, autore e versione del progetto, per {project.name} e simili */
   projectName?: string | ProjectMeta
+  /** Le cartelle condivise del progetto: da lì i pezzi della libreria; senza, il tasto non c'è */
+  sharedFolders?: string[]
   /** Ogni modifica, con i dati per la cronologia del progetto (vedi EditorChange) */
   onChange(template: Template, change?: EditorChange): void
   /** Template base già risolto, se questo è derivato; null se il base manca */
@@ -106,6 +109,7 @@ export default function TemplateEditor({
   template,
   sets,
   projectName = '',
+  sharedFolders,
   onChange,
   base = null,
   onOpen,
@@ -347,6 +351,7 @@ export default function TemplateEditor({
     if (frontOnly && state.side === 'back') dispatch({ type: 'side', side: 'front' })
   }, [frontOnly, state.side, dispatch])
   const [moreTools, setMoreTools] = useOpenArea('editorTools')
+  const [piecesOpen, setPiecesOpen] = useState(false)
   const usedKinds = new Set(
     walkLayers([...state.template.front, ...state.template.back]).map((l) => l.type)
   )
@@ -378,6 +383,9 @@ export default function TemplateEditor({
         )}
       {(moreTools || usedKinds.has('snap')) &&
         tool(<SnapIcon />, t('tool.short.snap'), t('tool.snap'), () => cmd.add('snap'))}
+      {sharedFolders &&
+        moreTools &&
+        tool('⧉', t('tool.short.pieces'), t('tool.pieces'), () => setPiecesOpen(true))}
       <button
         className="tool area-toggle"
         aria-expanded={moreTools}
@@ -692,6 +700,19 @@ export default function TemplateEditor({
             } as Partial<Layer>)
           }}
           onClose={() => setPickingCard(false)}
+        />
+      )}
+      {piecesOpen && sharedFolders && (
+        <LibraryPiecesDialog
+          folders={sharedFolders}
+          selection={cmd.copy()}
+          suggested={
+            state.selection.length === 1
+              ? (findLayer(state.template[state.side], state.selection[0])?.name ?? '')
+              : ''
+          }
+          onInsert={(text) => cmd.paste(text)}
+          onClose={() => setPiecesOpen(false)}
         />
       )}
       {pickingImage && (
