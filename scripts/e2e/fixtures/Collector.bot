@@ -1,0 +1,7 @@
+bot "Collector" table="Marvels" wait=0
+
+rule "Roll the die" step "Expedition"
+  roll @expedition
+
+rule "Take a specimen" step "Buy or trade"
+  move 1 from=@market random to=@cabinet cell=empty

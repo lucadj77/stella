@@ -6,7 +6,7 @@ import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 
 import { basename, dirname, extname, join, relative, resolve, sep } from 'path'
 import { exists, writeFileSafe } from '../fs'
 import type { BackupItem, BackupSettings } from '../../shared/api'
-import { LEGACY_PROJECT_FILES, PROJECT_FILE } from '../../shared/project'
+import { LEGACY_PROJECT_FILES, PROJECT_FILE, type BackupAuthor } from '../../shared/project'
 
 // Copie di sicurezza del progetto: un file zip con la cartella del progetto, tranne export/ e i
 // file nascosti, in una cartella fuori dal progetto (così non finisce nei backup successivi e
@@ -133,6 +133,14 @@ export const isManifest = (name: string): boolean => name === MANIFEST || name =
 interface Manifest {
   version: 1
   assets: Record<string, string>
+  /** Chi ha fatto il backup: serve quando il progetto sta in una cartella condivisa */
+  by?: BackupAuthor
+}
+
+let author: BackupAuthor | undefined
+/** Chi firma i backup fatti da qui in poi (l'app lo dice all'avvio; il web non firma) */
+export const setBackupAuthor = (by: BackupAuthor | undefined): void => {
+  author = by
 }
 
 const NAME_RE = /^(.*) (\d{4})-(\d\d)-(\d\d) (\d\d)\.(\d\d)\.(\d\d)( auto)?(?: - (.+))?\.zip$/
@@ -204,7 +212,7 @@ export async function createBackup(
   const root = resolve(folder)
   const files = await projectFiles(root, [join(root, 'export'), resolve(dir)])
   const zip = new JSZip()
-  const manifest: Manifest = { version: 1, assets: {} }
+  const manifest: Manifest = { version: 1, assets: {}, ...(author ? { by: author } : {}) }
   await mkdir(join(dir, STORE), { recursive: true })
   if (!(await exists(join(dir, OWNER))))
     await writeFile(join(dir, OWNER), JSON.stringify({ folder: root }) + '\n')
@@ -274,11 +282,22 @@ export async function labelBackup(file: string, label: string): Promise<BackupIt
   return item
 }
 
-async function readManifest(zip: JSZip): Promise<Manifest> {
+export async function readManifest(zip: JSZip): Promise<Manifest> {
   const entry = zip.file(MANIFEST) ?? zip.file(OLD_MANIFEST)
   if (!entry) return { version: 1, assets: {} }
   const m = JSON.parse(await entry.async('string'))
-  return { version: 1, assets: m && typeof m.assets === 'object' ? m.assets : {} }
+  const by =
+    m?.by && typeof m.by === 'object'
+      ? {
+          ...(typeof m.by.user === 'string' ? { user: m.by.user } : {}),
+          ...(typeof m.by.host === 'string' ? { host: m.by.host } : {})
+        }
+      : undefined
+  return {
+    version: 1,
+    assets: m && typeof m.assets === 'object' ? m.assets : {},
+    ...(by ? { by } : {})
+  }
 }
 
 /**

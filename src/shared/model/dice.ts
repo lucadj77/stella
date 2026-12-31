@@ -69,8 +69,6 @@ export function dieRatio(d: DieType): number | null {
 /** Il d10 sta tra 1 e 2 volte la larghezza: oltre l'aquilone è troppo piatto o troppo lungo */
 export const KITE_MIN = 1
 export const KITE_MAX = 2
-/** Proporzione proposta del d10: simile ai d10 in commercio */
-export const KITE_DEFAULT = 1.25
 
 /** Altezza della faccia data la larghezza: fissa per tutti tranne il d10, che resta nei limiti */
 export function dieHeight(d: DieType, width: number, height: number): number {
@@ -296,14 +294,6 @@ export function d4Wedge(
     points: [[w / 2, 0], [(3 * w) / 4, h / 2], center, [w / 4, h / 2]],
     center
   }
-}
-
-/** Raggruppa le righe di un set in dadi del tipo indicato */
-export function dieGroups<T>(rows: T[], d: DieType): T[][] {
-  const n = DIE_ROWS[d]
-  const out: T[][] = []
-  for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n))
-  return out
 }
 
 // ——— Poligoni ———

@@ -19184,3 +19184,430 @@ html.keyboard-open .app[data-width='narrow'] .workspace {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
+
+/* «Annota una partita al tavolo vero» (PhysicalPlaytestDialog) */
+.physical-backdrop .dialog {
+  max-width: min(680px, 94vw);
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.physical-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.physical-form label > span,
+.physical-players legend {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.physical-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.physical-wide input[type='text'],
+.physical-wide textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.physical-wide textarea {
+  resize: vertical;
+  font: inherit;
+}
+.physical-num {
+  width: 76px;
+}
+.physical-players {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.physical-player {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.physical-player input[type='text'] {
+  width: 220px;
+}
+.physical-first {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+.physical-form input[type='number'],
+.physical-form input[type='datetime-local'],
+.physical-form select,
+.physical-form textarea {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Elenco dei cambi da un backup */
+.changes-backdrop .dialog {
+  max-width: min(720px, 94vw);
+}
+.changes-list {
+  max-height: 56vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 14px;
+}
+.changes-list h4 {
+  margin: 12px 0 4px;
+}
+.changes-list ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+.changes-list li {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+/* Libreria di stili e variabili di una cartella condivisa */
+.library-backdrop .dialog {
+  max-width: min(680px, 94vw);
+}
+.library-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.library-list {
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 14px 10px;
+}
+.library-list h4 {
+  margin: 12px 0 4px;
+}
+.library-dialog label.library-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: inherit;
+  color: inherit;
+}
+.library-dialog label.library-row input {
+  width: auto;
+  margin: 0;
+  flex: none;
+}
+.library-row .library-name {
+  font-weight: 600;
+}
+.library-row .library-state {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.library-row.state-updated .library-state {
+  color: var(--accent);
+}
+.library-row.state-same {
+  opacity: 0.6;
+}
+.library-done {
+  color: var(--accent);
+}
+
+/* Contenuto della scatola con le figure: una tessera per set */
+.doc-contents-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9em 1.2em;
+  align-items: flex-end;
+  margin: 0.6em 0;
+}
+.doc-contents-tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  break-inside: avoid;
+}
+.doc-contents-tile figcaption {
+  font-size: 0.9em;
+  text-align: center;
+  max-width: 14em;
+}
+
+.library-dialog div.library-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+}
+.library-row .library-template-action {
+  margin-left: auto;
+  padding: 2px 10px;
+}
+
+/* Partite fra bot: le singole partite e la storia di una */
+.table-sim-games {
+  margin-top: 10px;
+}
+.table-sim-games > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.table-sim-games-list {
+  max-height: 220px;
+  overflow: auto;
+  margin: 6px 0;
+}
+.table-sim-games-list tr.stopped td {
+  color: var(--danger, #b3261e);
+}
+.table-sim-story {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  max-height: 260px;
+  overflow: auto;
+}
+.table-sim-story ol {
+  margin: 4px 0;
+  padding-left: 30px;
+}
+.table-sim-story li {
+  margin: 2px 0;
+}
+.table-sim-games-list td,
+.table-sim-games-list th {
+  white-space: nowrap;
+}
+
+/* L'immagine promozionale: le scelte a sinistra, l'anteprima che si sistema a mano a destra */
+.promo-dialog {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 18px;
+  /* quasi tutto lo schermo: l'immagine è ciò che conta */
+  width: min(2200px, 95vw);
+  align-items: start;
+}
+.promo-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* le scelte scorrono da sole: l'immagine e i pulsanti restano in vista */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.promo-side label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.promo-dialog label.promo-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.promo-add {
+  display: flex;
+  gap: 6px;
+}
+.promo-add select {
+  flex: 1;
+  min-width: 0;
+}
+.promo-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.promo-preview {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 235px);
+  margin: 0 auto;
+  border-radius: 6px;
+  background: #222;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.promo-item {
+  cursor: grab;
+}
+.promo-item:active {
+  cursor: grabbing;
+}
+.promo-outline {
+  fill: none;
+  stroke: #4da3ff;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.promo-marquee {
+  fill: rgba(47, 111, 222, 0.12);
+  stroke: #2f6fde;
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1.5;
+  pointer-events: none;
+}
+
+.promo-sets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 120px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border, #d0d0d0);
+  border-radius: 6px;
+}
+.promo-sets legend {
+  padding: 0 4px;
+  font-size: 12px;
+}
+.promo-sets .promo-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.promo-wait {
+  fill: rgba(255, 255, 255, 0.25);
+}
+.promo-piece,
+.promo-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+}
+.promo-out {
+  justify-content: flex-end;
+}
+.promo-empty {
+  padding: 60px 20px;
+  text-align: center;
+}
+.dialog:has(.promo-dialog) {
+  max-width: none;
+}
+
+/* La finestra del contenuto della scatola: una riga per set, da ordinare e rinominare */
+.contents-dialog {
+  width: min(560px, 86vw);
+}
+.dialog:has(.contents-dialog) {
+  max-width: none;
+}
+.contents-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.contents-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.contents-line.off .contents-label,
+.contents-line.off .contents-count {
+  opacity: 0.45;
+}
+.contents-line > button {
+  padding: 2px 7px;
+}
+.contents-count {
+  min-width: 2.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.contents-label {
+  flex: 1;
+  min-width: 0;
+}
+.contents-dialog label.contents-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+.contents-row input {
+  width: 4.5em;
+}
+.contents-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-end;
+}
+.contents-options input[type='number'] {
+  width: 6em;
+}
+.contents-dialog label.contents-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.promo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+}
+.promo-tabs > button.active,
+.promo-tabs .promo-inline > button.active {
+  background: var(--accent, #2f6fdd);
+  color: #fff;
+  border-color: transparent;
+}
+.promo-tabs input[type='range'] {
+  width: 110px;
+}
+.promo-shot {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 235px);
+  margin: 0 auto;
+  border-radius: 6px;
+  background: #222;
+  object-fit: contain;
+  cursor: grab;
+  touch-action: none;
+}
+.promo-shot:active {
+  cursor: grabbing;
+}
+.promo-lit {
+  pointer-events: none;
+}

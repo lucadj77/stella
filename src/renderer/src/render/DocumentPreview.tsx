@@ -1,3 +1,4 @@
+import { boxContents, contentsText } from '../../../shared/model/boxContents'
 import { projectMeta, type ProjectMeta } from '../../../shared/model/system'
 import {
   Fragment,
@@ -39,6 +40,7 @@ import {
   blockWrap,
   imageProblem,
   captionOnTop,
+  cardRefSource,
   isCardSource,
   parseDocument,
   splitImageSource,
@@ -659,6 +661,54 @@ function Block({
           }}
         />
       )
+    case 'components': {
+      // il contenuto della scatola, contato adesso dai set del progetto
+      const entries = boxContents(ctx.sets ?? [], templates, b.options)
+      // width: e wrap: stringono il blocco; con il testo accanto vale metà riga, se non si dice altro
+      const narrow =
+        b.options.width || b.options.wrap
+          ? { width: `${width * blockWidth(b.options)}mm`, maxWidth: '100%' }
+          : undefined
+      if (!entries.length) return <p className="doc-index-empty muted">{t('docContents.empty')}</p>
+      // con le figure: una tessera per set, il componente sopra e la voce sotto
+      if (entries.some((e) => e.picture)) {
+        // nessuna figura più larga del blocco: se serve rimpiccioliscono tutte insieme
+        const room = width * blockWidth(b.options)
+        const fit = Math.min(1, room / Math.max(1, ...entries.map((e) => e.picture?.width ?? 0)))
+        return (
+          <div className="doc-contents-pictures" style={narrow}>
+            {entries.map((e) => (
+              <figure key={e.set} className="doc-contents-tile">
+                {e.picture && (
+                  <CardImage
+                    src={cardRefSource({
+                      set: e.set,
+                      side: 'front',
+                      row: e.picture.row,
+                      width: Math.round(e.picture.width * fit * 10) / 10
+                    })}
+                    sets={ctx.sets ?? []}
+                    templates={templates}
+                    project={cardProject(ctx)}
+                  />
+                )}
+                <figcaption>{inline(contentsText(e))}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )
+      }
+      return (
+        <div className="doc-list doc-contents" style={narrow}>
+          {entries.map((e) => (
+            <div key={e.set} className="doc-item">
+              <span className="doc-marker">•</span>
+              <span>{inline(contentsText(e))}</span>
+            </div>
+          ))}
+        </div>
+      )
+    }
     case 'index': {
       // le voci arrivano dalle pagine del documento (PageIndexContext); fuori dalle pagine
       // (nell'editor del testo) c'è solo il segnaposto

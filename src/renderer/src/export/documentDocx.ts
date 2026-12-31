@@ -1,3 +1,4 @@
+import { boxContents, contentsText } from '../../../shared/model/boxContents'
 import JSZip from 'jszip'
 import type { DocExportFile } from '../../../shared/api'
 import type { ProjectFont } from '../../../shared/project'
@@ -359,6 +360,15 @@ export async function documentDocx(
             '<w:pStyle w:val="Code"/>'
           )
         )
+        break
+      case 'components':
+        for (const e of boxContents(ctx.sets ?? [], ctx.templates ?? [], b.options))
+          body.push(
+            para(
+              await inline(contentsText(e), {}),
+              '<w:pStyle w:val="ListParagraph"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+            )
+          )
         break
       case 'list': {
         let num = 0

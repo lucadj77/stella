@@ -41,6 +41,7 @@ import TrashDialog from './components/TrashDialog'
 import ManageDialog from './manage/ManageDialog'
 import ImportPackageDialog from './package/ImportPackageDialog'
 import { exportPackage, readPackage, type OpenedPackage } from './package/packageZip'
+import { linkTemplate } from '../../shared/model/sharedLibrary'
 import ImportProjectZipDialog, { type OpenedProjectZip } from './package/ImportProjectZipDialog'
 import { planImport, type ConflictChoice } from '../../shared/model/package'
 import {
@@ -53,6 +54,8 @@ import {
 } from './manage/manageTypes'
 import { movedRefs, retargetImageRefs } from '../../shared/model/imageUsage'
 import CompareDialog, { type CompareBase } from './components/CompareDialog'
+import SharedLibraryDialog from './components/SharedLibraryDialog'
+import LibraryUpdatesBanner from './components/LibraryUpdatesBanner'
 import {
   isRandomSpec,
   regenerateSheet,
@@ -248,6 +251,8 @@ import SidebarPreview from './components/SidebarPreview'
 import { useSidebarPreview } from './components/useSidebarPreview'
 import NotePanel from './components/NotePanel'
 import PlaytestDialog from './components/PlaytestDialog'
+import PhysicalPlaytestDialog from './components/PhysicalPlaytestDialog'
+import PromoDialog from './promo/PromoDialog'
 import PlaytestView from './components/PlaytestView'
 import FeedbackDialog from './table/FeedbackDialog'
 import { playtestMarkdown, tableRecordFromJsonl, type PlaytestRecord } from '../../shared/playtest'
@@ -288,7 +293,7 @@ import { menuEntries, type CommandEntry } from './shell/searchEntries'
 import CommandSearch from './components/CommandSearch'
 import type { EditorChange } from './editor/TemplateEditor'
 import { LENGTH_UNITS, type LengthUnit } from '../../shared/model/units'
-import type { AgentLock, Theme } from '../../shared/api'
+import type { AgentLock, OpenElsewhere, Theme } from '../../shared/api'
 import SetView from './set/SetView'
 
 // finestre usate di rado: si caricano la prima volta che si aprono (la versione web parte prima)
@@ -597,6 +602,8 @@ function App(): React.JSX.Element {
   /** Confronto con un backup o con l'ultima esportazione: le carte cambiate da allora */
   const [comparing, setComparing] = useState(false)
   const [compareBase, setCompareBase] = useState<CompareBase | null>(null)
+  /** La finestra della libreria di una cartella condivisa: aperta, e da quale cartella partire */
+  const [libraryOpen, setLibraryOpen] = useState<{ folder?: string } | null>(null)
   /** Elementi ripristinati dal cestino: escono da deleted/ quando il progetto si salva */
   const [restored, setRestored] = useState<
     { file: string; kind: 'template' | 'set'; name: string }[]
@@ -787,6 +794,26 @@ function App(): React.JSX.Element {
   const [fileDirty, setFileDirty] = useState(false)
   /** Il file dati è cambiato fuori da Stella e non si è ancora riletto */
   const [dataChanged, setDataChanged] = useState(false)
+  /** File del progetto cambiati fuori da Stella (un'altra persona sulla cartella condivisa) */
+  const [filesChanged, setFilesChanged] = useState<string[]>([])
+  /** Un'altra Stella ha lo stesso progetto aperto */
+  const [elsewhere, setElsewhere] = useState<OpenElsewhere | null>(null)
+  const [elsewhereClosed, setElsewhereClosed] = useState(false)
+  useEffect(
+    () =>
+      window.api.onProjectFilesChanged((files) =>
+        setFilesChanged((old) => [...new Set([...old, ...files])].sort())
+      ),
+    []
+  )
+  useEffect(
+    () =>
+      window.api.onOpenElsewhere((other) => {
+        setElsewhere(other)
+        if (!other) setElsewhereClosed(false)
+      }),
+    []
+  )
   // avvisi del caricamento chiusi con ×: valgono finché il progetto non si ricarica, che dà
   // un elenco di avvisi nuovo
   const [closedWarnings, setClosedWarnings] = useState<{ of: unknown; idx: number[] }>({
@@ -1859,6 +1886,9 @@ function App(): React.JSX.Element {
     (Omit<QuestionnaireLink, 'to' | 'lang'> & { to?: string; contacts: [string, string][] }) | null
   >(null)
   const [pasteReplies, setPasteReplies] = useState(false)
+  /** «Annota una partita al tavolo vero» è aperta */
+  const [physicalOpen, setPhysicalOpen] = useState(false)
+  const [promoOpen, setPromoOpen] = useState(false)
   const openSendQuestions = async (name: string): Promise<void> => {
     if (!project) return
     try {
@@ -2485,6 +2515,34 @@ function App(): React.JSX.Element {
    * Mette nel progetto il contenuto del pacchetto, con le scelte per quello che c'era già: prima
    * un backup; file subito su disco, template, set, variabili e stili come modifiche da salvare
    */
+  /** Il template della libreria che si sta importando: finita l'importazione lo si collega */
+  const libraryTake = useRef<{
+    opened: OpenedPackage
+    folder: string
+    name: string
+    print: string
+  } | null>(null)
+  /** Un template della libreria: si importa come un pacchetto, con la stessa finestra di scelta */
+  const takeLibraryTemplate = async (
+    folder: string,
+    name: string,
+    print: string
+  ): Promise<void> => {
+    if (!project) return
+    try {
+      const picked = await window.api.readLibraryTemplate(folder, name)
+      if (!picked) {
+        setError({ key: 'sharedLibrary.templateMissing', params: { name, folder } })
+        return
+      }
+      const opened = await readPackage(project, picked)
+      libraryTake.current = { opened, folder, name, print }
+      setLibraryOpen(null)
+      setImportingPackage(opened)
+    } catch (e) {
+      setError(messageFromError(e))
+    }
+  }
   const importPackage = async (
     opened: OpenedPackage,
     choices: Record<string, ConflictChoice>
@@ -2598,6 +2656,15 @@ function App(): React.JSX.Element {
     }
     if (plan.sets.length)
       setDirtySheets((d) => new Set([...d, ...plan.sets.map((x) => x.set.definition.name)]))
+    // preso dalla libreria di una cartella condivisa: il progetto ricorda com'era
+    const taken = libraryTake.current
+    if (taken && taken.opened === opened) {
+      libraryTake.current = null
+      setProject(
+        (p) => p && { ...p, file: linkTemplate(p.file, taken.folder, taken.name, taken.print) }
+      )
+      setFileDirty(true)
+    }
     if (fileChanged) setFileDirty(true)
     if (plan.sets.length) {
       const first = plan.sets[0].set.definition.name
@@ -3619,6 +3686,17 @@ function App(): React.JSX.Element {
     const k = e.key.toLowerCase()
     if (k === 's') {
       e.preventDefault()
+      // un paragrafo del documento in scrittura passa il testo solo quando si esce dal campo: senza
+      // uscire, ⌘S salvava il documento di prima e il testo nuovo restava fuori dal file
+      const editing = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(
+        '.page-edit'
+      )
+      if (editing && e.isTrusted) {
+        editing.blur()
+        // il salvataggio riparte quando il testo è entrato nel documento
+        setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', e)), 60)
+        return
+      }
       saveAll()
       return
     }
@@ -4153,6 +4231,19 @@ function App(): React.JSX.Element {
     }
   ]
 
+  /** Stili e variabili presi dalla libreria (o collegati dopo averli mandati): un passo che ⌘Z annulla */
+  const applyLibrary = (file: ProjectFile): void => {
+    setProject((p) => {
+      if (!p || p.file === file) return p
+      setHistory((h) => ({
+        past: [...h.past.slice(-99), { sets: p.sets, file: p.file }],
+        future: [],
+        at: 0
+      }))
+      return { ...p, file }
+    })
+    setFileDirty(true)
+  }
   /** Elimina più variabili o stili in un passo solo, che ⌘Z annulla */
   const deleteDefinitions = (kind: RefKind, names: string[]): void => {
     const key = kind === 'variable' ? 'variables' : 'styles'
@@ -4279,6 +4370,7 @@ function App(): React.JSX.Element {
     },
     duplicateDefinition,
     deleteDefinitions,
+    openLibrary: () => setLibraryOpen({}),
     imagesMoved: retargetImages
   }
 
@@ -4316,6 +4408,7 @@ function App(): React.JSX.Element {
       : []),
     // gli altri oggetti che si esportano, ognuno con il suo nome
     'sep',
+    { label: t('promo.menu'), title: t('promo.menuHint'), onClick: () => setPromoOpen(true) },
     ...(openDocument
       ? [
           {
@@ -4382,6 +4475,7 @@ function App(): React.JSX.Element {
     compareGames: () => setGamesCompare(true),
     recordTts: window.api.isWeb ? null : () => setPlaytestDialog(true),
     pasteReplies: () => setPasteReplies(true),
+    notePhysical: () => setPhysicalOpen(true),
     manage: () => openManage(),
     images: () => openManage('images'),
     goArea: setArea,
@@ -4779,6 +4873,20 @@ function App(): React.JSX.Element {
         () => setGamesCompare(true),
         t('games.compare.menuHint')
       ),
+      fn(
+        'promoImage',
+        t('promo.menu'),
+        t('app.projectMenu'),
+        () => setPromoOpen(true),
+        t('promo.menuHint')
+      ),
+      fn(
+        'notePhysical',
+        t('physical.menu'),
+        t('playtest.button'),
+        () => setPhysicalOpen(true),
+        t('physical.menuHint')
+      ),
       ...menuEntries('project', t('app.projectMenu'), projectMenu, (l) => synonyms.get(l)),
       fn(
         'help',
@@ -5168,6 +5276,29 @@ function App(): React.JSX.Element {
                                 onClose={() => setSendQuestions(null)}
                               />
                             )}
+                            {promoOpen && project && (
+                              <PromoDialog project={project} onClose={() => setPromoOpen(false)} />
+                            )}
+                            {physicalOpen && project && (
+                              <PhysicalPlaytestDialog
+                                project={project}
+                                onSaved={(name, text) => {
+                                  setProject(
+                                    (p) =>
+                                      p && {
+                                        ...p,
+                                        playtests: [
+                                          { name, text },
+                                          ...(p.playtests ?? []).filter((x) => x.name !== name)
+                                        ]
+                                      }
+                                  )
+                                  setPhysicalOpen(false)
+                                  setViewingPlaytest(name)
+                                }}
+                                onClose={() => setPhysicalOpen(false)}
+                              />
+                            )}
                             {pasteReplies && (
                               <PasteRepliesDialog
                                 onAdd={addPastedReplies}
@@ -5289,7 +5420,64 @@ function App(): React.JSX.Element {
                                 </button>
                               </div>
                             )}
+                            {project && filesChanged.length > 0 && (
+                              <div className="banner warning data-changed">
+                                <span>
+                                  {t('files.changedOutside', {
+                                    n: filesChanged.length,
+                                    files:
+                                      filesChanged.slice(0, 4).join(', ') +
+                                      (filesChanged.length > 4 ? '…' : '')
+                                  })}{' '}
+                                  {t(anyDirty ? 'files.changedDirty' : 'files.changedClean')}
+                                </span>
+                                <button
+                                  onClick={async () => {
+                                    if (!(await discardOk())) return
+                                    setFilesChanged([])
+                                    void load(project.folder)
+                                  }}
+                                >
+                                  {t('app.reload')}
+                                </button>
+                                <button onClick={() => setFilesChanged([])}>
+                                  {t('data.ignore')}
+                                </button>
+                              </div>
+                            )}
+                            {project && elsewhere && !elsewhereClosed && (
+                              <div className="banner warning closable open-elsewhere">
+                                <span>
+                                  {t(
+                                    elsewhere.host
+                                      ? elsewhere.dirty
+                                        ? 'elsewhere.hostDirty'
+                                        : 'elsewhere.host'
+                                      : 'elsewhere.window',
+                                    {
+                                      host: elsewhere.host,
+                                      user: elsewhere.user ? ` (${elsewhere.user})` : ''
+                                    }
+                                  )}
+                                </span>
+                                <button
+                                  className="banner-close"
+                                  title={t('dialog.close')}
+                                  aria-label={t('dialog.close')}
+                                  onClick={() => setElsewhereClosed(true)}
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            )}
                             {project && <SharedMissingBanner />}
+                            {project && (
+                              <LibraryUpdatesBanner
+                                file={project.file}
+                                templates={project.templates.map((x) => x.name)}
+                                onReview={(folder) => setLibraryOpen({ folder })}
+                              />
+                            )}
                             {project?.warnings.map((w, i) =>
                               (closedWarnings.of === project.warnings &&
                                 closedWarnings.idx.includes(i)) ||
@@ -5721,6 +5909,17 @@ function App(): React.JSX.Element {
                                 templateNames={templateList.map((x) => x.name)}
                                 actions={manageActions}
                                 onClose={() => setManaging(null)}
+                              />
+                            )}
+                            {libraryOpen && project && (
+                              <SharedLibraryDialog
+                                project={project}
+                                folder={libraryOpen.folder}
+                                onApply={applyLibrary}
+                                onTakeTemplate={(folder, name, print) =>
+                                  void takeLibraryTemplate(folder, name, print)
+                                }
+                                onClose={() => setLibraryOpen(null)}
                               />
                             )}
                             {renamingItem && project && (

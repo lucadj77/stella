@@ -13,11 +13,11 @@ import {
 // Lo ZIP dei pacchetti di template e set: stella-package.json e i file sotto assets/. Vedi
 // shared/model/package.ts e docs/specifica.md, sezione 8.4.
 
-/** Crea il pacchetto di un template o di un set e lo fa salvare; restituisce dove, o null */
-export async function exportPackage(
+/** Il pacchetto di un template o di un set: il manifest e lo ZIP con i file che usa */
+export async function buildPackage(
   project: LoadedProject,
   what: { kind: 'template' | 'set'; name: string }
-): Promise<{ path: string; manifest: PackageManifest } | null> {
+): Promise<{ manifest: PackageManifest; data: Uint8Array }> {
   const manifest = collectPackage(
     {
       templates: project.templates,
@@ -35,7 +35,15 @@ export async function exportPackage(
   zip.file(PACKAGE_MANIFEST, JSON.stringify(manifest, null, 2) + '\n')
   for (const f of await window.api.readAssetFiles(manifest.assets))
     zip.file(`assets/${f.path}`, f.data)
-  const data = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
+  return { manifest, data: await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }) }
+}
+
+/** Crea il pacchetto di un template o di un set e lo fa salvare; restituisce dove, o null */
+export async function exportPackage(
+  project: LoadedProject,
+  what: { kind: 'template' | 'set'; name: string }
+): Promise<{ path: string; manifest: PackageManifest } | null> {
+  const { manifest, data } = await buildPackage(project, what)
   const path = await window.api.savePackage(what.kind, what.name, data)
   return path ? { path, manifest } : null
 }

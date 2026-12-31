@@ -67,6 +67,8 @@ export interface ManageActions {
   /** Restituisce il nome della copia */
   duplicateDefinition(kind: RefKind, name: string): string | null
   deleteDefinitions(kind: RefKind, names: string[]): void
+  /** Apre sopra questa la libreria di stili e variabili delle cartelle condivise */
+  openLibrary(): void
   /** Dopo uno spostamento di immagini: riscrive i riferimenti con la cartella */
   imagesMoved(moves: { from: string; to: string }[]): void
 }

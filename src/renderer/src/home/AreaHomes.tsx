@@ -157,6 +157,8 @@ export interface HomeActions {
   /** Registra una partita su Tabletop Simulator; null nella versione web */
   recordTts: (() => void) | null
   pasteReplies(): void
+  /** Annota una partita giocata a un tavolo vero */
+  notePhysical(): void
   manage(): void
   images(): void
   /** Fa partire un percorso guidato */
@@ -718,6 +720,9 @@ export function PlaytestHome({
             {t('playtest.menu.tts')}
           </button>
         )}
+        <button title={t('physical.menuHint')} onClick={actions.notePhysical}>
+          {t('physical.menu')}
+        </button>
         <button title={t('questionnaire.pasteMenuHint')} onClick={actions.pasteReplies}>
           {t('questionnaire.pasteMenu')}
         </button>

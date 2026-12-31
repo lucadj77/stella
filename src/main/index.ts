@@ -67,7 +67,7 @@ import { buildProjectZip, extractProjectZip, inspectProjectZip } from './project
 import { startTableHost, type TableHost } from './table/hostServer'
 import { hasCloudflared, openPublicTunnel, type Tunnel } from './table/tunnel'
 import { guestPage, openRelay, relayUrl } from './table/relay'
-import { networkInterfaces } from 'os'
+import { hostname, networkInterfaces, userInfo } from 'os'
 import type {
   NetAsk,
   NetGame,
@@ -97,6 +97,12 @@ import { prepareExample } from './project/example'
 import type { ExampleKind } from '../shared/example'
 import { saveData, type DataChanges } from './project/save'
 import { markDataWritten, stopWatchingData, watchDataFile } from './project/watchData'
+import {
+  ownWrite,
+  stopWatchingProject,
+  watchProjectFiles,
+  writesProject
+} from './project/watchProject'
 import { copyProject, moveProject } from './project/relocate'
 import { inspectDataFile } from './project/inspect'
 import { closeGuideWindow, isGuideWindow, openGuideWindow } from './guideWindow'
@@ -114,6 +120,13 @@ import { releaseHeldSyncLocks } from './sync/lock'
 import { clearRecovery, readRecovery, writeRecovery } from './project/recovery'
 import { downloadSkill, type SkillKind } from '../shared/skill'
 import { MessageError, msg } from '../shared/messages'
+import {
+  readLibraryTemplate,
+  readSharedLibrary,
+  sendLibraryTemplate,
+  writeSharedLibrary
+} from './project/sharedLibrary'
+import type { SharedLibrary } from '../shared/model/sharedLibrary'
 import { packageExt, projectFolderName, PROJECT_ZIP_EXT } from '../shared/model/projectName'
 import { exists } from './fs'
 import type { Template } from '../shared/model/template'
@@ -126,7 +139,8 @@ import type {
   Theme,
   TtcImportOptions,
   NandeckImportOptions,
-  DextrousImportOptions
+  DextrousImportOptions,
+  OpenElsewhere
 } from '../shared/api'
 import type { PrintedState } from '../shared/project'
 import { defaultTarget, importTtc } from './import/ttc'
@@ -185,13 +199,15 @@ import {
   restoreBackup,
   isBackupZip,
   setBackupOwner,
-  writeBackupSettings
+  writeBackupSettings,
+  setBackupAuthor
 } from './project/backup'
 import { copySystemFont, systemFonts } from './library/systemFonts'
 import {
   APP_STATE_HEARTBEAT,
   clearAppState,
   endAgent,
+  otherApp,
   readAgentLock,
   writeAppState
 } from './project/agentLock'
@@ -216,7 +232,34 @@ let stateDirty = false
  * condiviso) il processo non si può controllare e conta solo quanto è recente il file
  */
 async function touchAppState(): Promise<void> {
-  if (stateFolder) await writeAppState(stateFolder, stateDirty)
+  if (!stateFolder) return
+  // prima di riscrivere il proprio stato: se il file è di un'altra Stella, il progetto è aperto
+  // anche lì (le due si alternano nello scriverlo, quindi ognuna vede l'altra)
+  await tellOpenElsewhere(stateFolder)
+  await writeAppState(stateFolder, stateDirty)
+}
+
+/** Ultimo avviso «aperto anche altrove» mandato alla finestra, per mandare solo i cambiamenti */
+let elsewhereJson = 'null'
+/** Quando si è vista l'ultima volta l'altra Stella: sparisce se non riscrive il file per un po' */
+let elsewhereSeen = 0
+
+async function tellOpenElsewhere(folder: string): Promise<void> {
+  const other = await otherApp(folder).catch(() => null)
+  if (other) elsewhereSeen = Date.now()
+  // l'altra può aver scritto subito prima di noi o subito dopo: vale per due giri
+  else if (Date.now() - elsewhereSeen < APP_STATE_HEARTBEAT * 2.5) return
+  const told: OpenElsewhere | null = other
+    ? {
+        host: other.host && other.host !== hostname() ? other.host : '',
+        ...(other.user ? { user: other.user } : {}),
+        dirty: other.dirty
+      }
+    : null
+  const json = JSON.stringify(told)
+  if (json === elsewhereJson) return
+  elsewhereJson = json
+  for (const w of BrowserWindow.getAllWindows()) w.webContents.send('project:open-elsewhere', told)
 }
 
 async function pollAgentLock(): Promise<void> {
@@ -415,6 +458,19 @@ async function backupState(): Promise<BackupState> {
 }
 
 function registerIpc(): void {
+  // i backup dicono chi li ha fatti: in una cartella condivisa è la sola traccia dell'autore
+  try {
+    setBackupAuthor({ user: userInfo().username, host: hostname() })
+  } catch {
+    setBackupAuthor({ host: hostname() })
+  }
+  // i comandi che scrivono nel progetto: i loro cambi ai file non sono di qualcun altro
+  const handle = ipcMain.handle.bind(ipcMain)
+  ipcMain.handle = (channel, listener) =>
+    handle(
+      channel,
+      writesProject(channel) ? (...args) => ownWrite(() => listener(...args)) : listener
+    )
   ipcMain.handle('project:choose-folder', async () => {
     // si parte dalla cartella dei progetti nuovi (Documenti/Stella), se c'è
     const projects = join(app.getPath('documents'), 'Stella')
@@ -440,6 +496,14 @@ function registerIpc(): void {
     await watchDataFile(join(folder, project.file.dataFile), () => {
       if (!sender.isDestroyed()) sender.send('project:data-changed')
     })
+    // lo stesso per template, documenti, note, tavoli e file del progetto
+    await watchProjectFiles(folder, (files) => {
+      if (!sender.isDestroyed()) sender.send('project:files-changed', files)
+    })
+    // qualcun altro ha già questo progetto aperto? (prima che lo stato di questa app copra il suo)
+    elsewhereJson = ''
+    elsewhereSeen = 0
+    await tellOpenElsewhere(folder)
     // il backup automatico non ritarda l'apertura, e un errore non la impedisce
     readBackupSettings(backupSettingsFile())
       .then(async (settings) => {
@@ -457,6 +521,7 @@ function registerIpc(): void {
   const moveOpenProject = async (from: string, to: string, sameFolder = false): Promise<void> => {
     // la cartella si libera: niente sorveglianza del file dati e niente file di stato
     stopWatchingData()
+    stopWatchingProject()
     if (stateFolder === from) clearAppState(from)
     if (sameFolder) {
       // cambiano solo maiuscole e minuscole: un passaggio per un nome provvisorio
@@ -1230,12 +1295,50 @@ function registerIpc(): void {
     const out = await copySharedToProject(folder, paths, to)
     return { update: await assetsUpdate(folder), paths: out }
   })
+  ipcMain.handle('shared:library-read', (_, name: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    return readSharedLibrary(folder, name)
+  })
+  ipcMain.handle(
+    'shared:library-send',
+    async (_, name: string, library: SharedLibrary, images: string[]) => {
+      const folder = getProjectFolder()
+      if (!folder) throw new MessageError(msg('template.noProject'))
+      const copied = await writeSharedLibrary(folder, name, library, images)
+      return { copied, update: await assetsUpdate(folder) }
+    }
+  )
+  ipcMain.handle(
+    'shared:library-template-send',
+    (_, name: string, template: string, data: Uint8Array, print: string) => {
+      const folder = getProjectFolder()
+      if (!folder) throw new MessageError(msg('template.noProject'))
+      return sendLibraryTemplate(folder, name, template, data, print)
+    }
+  )
+  ipcMain.handle('shared:library-template-read', (_, name: string, template: string) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    return readLibraryTemplate(folder, name, template)
+  })
   ipcMain.handle('shared:reveal', async (_, path: string) => {
     const folder = getProjectFolder()
     const file = folder ? await assetFilePath(folder, path) : null
     if (file) shell.showItemInFolder(file)
   })
 
+  ipcMain.handle('promo:save', async (_, data: Uint8Array) => {
+    const folder = getProjectFolder()
+    if (!folder) throw new MessageError(msg('template.noProject'))
+    const dir = join(folder, 'export')
+    await mkdir(dir, { recursive: true })
+    // un nome libero: le immagini fatte prima restano
+    let file = join(dir, 'promo.png')
+    for (let n = 2; existsSync(file); n++) file = join(dir, `promo-${n}.png`)
+    await writeFile(file, data)
+    return file
+  })
   ipcMain.handle('library:save-credits', async (_, text: string) => {
     const folder = getProjectFolder()
     if (!folder) throw new MessageError(msg('template.noProject'))

@@ -1,0 +1,28 @@
+// Tavolo delle prove (scripts/e2e/table.mjs): il tavolo delle lezioni, ridotto ai set dell'esempio
+players 2
+color #2E3B40
+
+area common "Exhibition"
+card Board/1 0,0
+grid market 74.8,97.9 1x4 cell=Specimens gap=6 snap
+fill market all from=@specimens face=up
+deck Specimens/1?side=back 440,0 name=specimens "Specimens"
+zone 510,0 63x88 name=discards "Discards"
+die Die 450,110 name=expedition "Expedition die"
+
+area player "Hall"
+grid cabinet 0,0 3x3 cell=Specimens gap=4 snap
+counter 220,0 value=8 name=purse "Florins"
+counter 220,30 score "Points"
+hand "Hand" others=back
+
+turns first=1
+round "Round" max=6
+step "Expedition"
+step "Buy or trade"
+
+score "Specimens" =COUNT(cabinet)
+
+automation "Refill the market"
+  on step.end "Buy or trade"
+  refill @market from=@specimens face=up reshuffle=@discards

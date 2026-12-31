@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import type { Api } from '../shared/api'
+import type { Api, OpenElsewhere } from '../shared/api'
 
 const api: Api = {
   isWeb: false,
@@ -84,6 +84,16 @@ const api: Api = {
     ipcRenderer.on('project:data-changed', listener)
     return () => ipcRenderer.removeListener('project:data-changed', listener)
   },
+  onProjectFilesChanged: (cb) => {
+    const listener = (_: unknown, files: string[]): void => cb(files)
+    ipcRenderer.on('project:files-changed', listener)
+    return () => ipcRenderer.removeListener('project:files-changed', listener)
+  },
+  onOpenElsewhere: (cb) => {
+    const listener = (_: unknown, other: OpenElsewhere | null): void => cb(other)
+    ipcRenderer.on('project:open-elsewhere', listener)
+    return () => ipcRenderer.removeListener('project:open-elsewhere', listener)
+  },
   setUiZoom: (factor) => webFrame.setZoomFactor(factor),
   setTheme: (theme) => ipcRenderer.send('theme:set', theme),
   runExport: (job, context) => ipcRenderer.invoke('export:run', job, context),
@@ -161,6 +171,13 @@ const api: Api = {
   setProjectSharedFolders: (names) => ipcRenderer.invoke('shared:project', names),
   copySharedToProject: (paths, to) => ipcRenderer.invoke('shared:copy-to-project', paths, to),
   revealAsset: (path) => ipcRenderer.invoke('shared:reveal', path),
+  readSharedLibrary: (name) => ipcRenderer.invoke('shared:library-read', name),
+  sendLibraryTemplate: (name, template, data, print) =>
+    ipcRenderer.invoke('shared:library-template-send', name, template, data, print),
+  readLibraryTemplate: (name, template) =>
+    ipcRenderer.invoke('shared:library-template-read', name, template),
+  writeSharedLibrary: (name, library, images) =>
+    ipcRenderer.invoke('shared:library-send', name, library, images),
   downloadImage: (url, name, to) => ipcRenderer.invoke('library:download-image', url, name, to),
   redownloadImage: (path) => ipcRenderer.invoke('library:redownload-image', path),
   searchImages: (source, query, opts) => ipcRenderer.invoke('images:search', source, query, opts),
@@ -172,6 +189,7 @@ const api: Api = {
   openverseRegister: (email) => ipcRenderer.invoke('images:openverse-register', email),
   openverseForget: () => ipcRenderer.invoke('images:openverse-forget'),
   forgetRemoteImages: (urls) => ipcRenderer.invoke('library:forget-remote-images', urls),
+  savePromoImage: (data) => ipcRenderer.invoke('promo:save', data),
   saveCredits: (text) => ipcRenderer.invoke('library:save-credits', text),
   chooseFolder: (current) => ipcRenderer.invoke('folder:choose', current),
   backups: () => ipcRenderer.invoke('backup:list'),

@@ -56,6 +56,22 @@ import {
 } from '../shared/booklet'
 import { pageOverflows, pagePngNames, pagesHtml } from '../shared/pagesExport'
 import { ExportWindow } from './export/window'
+import { promoFaceKey, renderPromo, type PromoFaceRef } from './export/promoWindow'
+import {
+  DEFAULT_PROMO,
+  PROMO_AS,
+  PROMO_FORMATS,
+  PROMO_LIGHTS,
+  PROMO_SURFACES,
+  SURFACE_COLOR,
+  type PromoAs,
+  type PromoFormat,
+  type PromoLight,
+  type PromoMode,
+  type PromoOptions,
+  type PromoSurface
+} from '../shared/promo'
+import { existsSync } from 'fs'
 import { toCmyk } from './export/cmyk'
 import { loadProject } from './project/load'
 import {
@@ -158,6 +174,19 @@ Commands:
   render <project> [--set S] [--card N[,M,A-B]] [--side front|back|both]
          [--dpi 150] [--out folder] [--lang L]
                                        Draw cards as PNG files (default folder: export/stella-render)
+  promo <project> [--mode components|spread|table] [--sets A,B] [--table NAME]
+        [--players 2] [--per-set 4] [--seed 1] [--format wide|square|tall]
+        [--surface wood|felt|slate|marble|concrete|linen|cork|paper|plain] [--color #rrggbb]
+        [--light day|warm|cool|spot|flat] [--light-from -45] [--shadow 0.6]
+        [--tilt 0] [--turn 0] [--zoom 1] [--pan X,Y] [--width 2400] [--dpi 200] [--out file.png]
+        [--as SET=pawn|meeple|cube|disc|stand[,SET=…]]
+                                       Promotional image: the components on a surface, posed
+                                       (components), laid out in aligned rows (spread) or as a
+                                       game table at the start of a game (table); --tilt above 0
+                                       gives a perspective shot (default: export/promo.png, then
+                                       promo-2.png…); --as shows the pieces of a set, in a
+                                       tilted shot, as pawns, meeples, cubes or thick discs of
+                                       their color, or standing upright
   export <project> --profile NAME [--lang L|all]
          [--tts-cloud [--tts-cloud-keep] [--tts-table add|update]]
                                        Run a named export profile saved in the project;
@@ -872,6 +901,150 @@ async function render(p: Parsed): Promise<number> {
       pattern: side === 'both' ? '%set/%n_%side' : '%set/%n'
     }
   })
+}
+
+/** Un numero dato con un flag, fra due limiti; senza il flag vale `base` */
+function numberFlag(p: Parsed, name: string, base: number, min: number, max: number): number {
+  const v = p.flags[name]
+  if (v === undefined) return base
+  const n = Number(v)
+  if (typeof v !== 'string' || !Number.isFinite(n) || n < min || n > max)
+    throw new CliError(`--${name}: a number between ${min} and ${max}`)
+  return n
+}
+
+/** Una scelta data con un flag, fra quelle ammesse; senza il flag vale `base` */
+function choiceFlag<T extends string>(p: Parsed, name: string, base: T, all: readonly T[]): T {
+  const v = p.flags[name]
+  if (v === undefined) return base
+  if (typeof v !== 'string' || !all.includes(v as T))
+    throw new CliError(`--${name}: ${all.join(', ')}`)
+  return v as T
+}
+
+/**
+ * L'immagine di presentazione: la compone e la disegna una finestra nascosta, con le facce dei
+ * pezzi disegnate dall'esportazione delle carte
+ */
+async function promo(p: Parsed): Promise<number> {
+  const project = await open(p.positional[0])
+  const tables = (project.tables ?? []).map((t) => t.name)
+  const wantTable = typeof p.flags.table === 'string' ? p.flags.table : ''
+  if (wantTable && !tables.includes(wantTable))
+    throw new CliError(`no table named "${wantTable}" (tables: ${tables.join(', ') || 'none'})`)
+  const mode = choiceFlag<PromoMode>(p, 'mode', wantTable ? 'table' : 'components', [
+    'components',
+    'spread',
+    'table'
+  ])
+  if (mode === 'table' && !tables.length) throw new CliError('--mode table: no tables in tables/')
+  const sets =
+    typeof p.flags.sets === 'string'
+      ? p.flags.sets
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : []
+  for (const s of sets) findSet(project, s)
+  const surface = choiceFlag<PromoSurface>(p, 'surface', DEFAULT_PROMO.surface, PROMO_SURFACES)
+  const color = typeof p.flags.color === 'string' ? p.flags.color : SURFACE_COLOR[surface]
+  if (!/^#[0-9a-f]{6}$/i.test(color)) throw new CliError('--color: a color like #8a5a33')
+  let panX = 0
+  let panY = 0
+  if (p.flags.pan !== undefined) {
+    const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(String(p.flags.pan))
+    if (!m) throw new CliError('--pan: two numbers in mm, like 40,-20')
+    panX = Number(m[1])
+    panY = Number(m[2])
+  }
+  const options: PromoOptions = {
+    ...DEFAULT_PROMO,
+    mode,
+    table: wantTable || tables[0] || '',
+    sets,
+    players: numberFlag(p, 'players', DEFAULT_PROMO.players, 1, 12),
+    perSet: numberFlag(p, 'per-set', DEFAULT_PROMO.perSet, 1, 9),
+    seed: numberFlag(p, 'seed', DEFAULT_PROMO.seed, 0, 1e9),
+    format: choiceFlag<PromoFormat>(
+      p,
+      'format',
+      DEFAULT_PROMO.format,
+      Object.keys(PROMO_FORMATS) as PromoFormat[]
+    ),
+    surface,
+    color,
+    light: choiceFlag<PromoLight>(p, 'light', DEFAULT_PROMO.light, PROMO_LIGHTS),
+    lightFrom: numberFlag(p, 'light-from', DEFAULT_PROMO.lightFrom, -180, 180),
+    shadow: numberFlag(p, 'shadow', DEFAULT_PROMO.shadow, 0, 1),
+    tilt: numberFlag(p, 'tilt', 0, 0, 60),
+    turn: numberFlag(p, 'turn', 0, -180, 180),
+    zoom: numberFlag(p, 'zoom', 1, 0.6, 2),
+    panX,
+    panY,
+    width: numberFlag(p, 'width', DEFAULT_PROMO.width, 400, 6000)
+  }
+  if (typeof p.flags.as === 'string') {
+    const shapes: Record<string, PromoAs> = {}
+    for (const part of p.flags.as.split(',')) {
+      const m = /^(.+)=(\w+)$/.exec(part.trim())
+      if (!m || !PROMO_AS.includes(m[2] as PromoAs))
+        throw new CliError(`--as: SET=${PROMO_AS.join('|')}, separated by commas`)
+      findSet(project, m[1].trim())
+      shapes[m[1].trim()] = m[2] as PromoAs
+    }
+    options.shapes = shapes
+  }
+  const dpi = numberFlag(p, 'dpi', 200, 50, 600)
+  const dir = await mkdtemp(join(tmpdir(), 'stella-promo-'))
+  try {
+    /** Le facce che servono, disegnate come PNG una cartella per set e lette come indirizzi data: */
+    const faces = async (refs: PromoFaceRef[]): Promise<Record<string, string>> => {
+      const out: Record<string, string> = {}
+      const names = [...new Set(refs.map((r) => r.set))]
+      for (const [i, name] of names.entries()) {
+        const rows = new Set(refs.filter((r) => r.set === name).map((r) => r.row))
+        const built = buildSets(project, [name]).map((s) => ({
+          ...s,
+          cards: s.cards.filter((c) => rows.has(c.n))
+        }))
+        if (!built.some((s) => s.cards.length)) continue
+        const folder = join(dir, String(i))
+        await exportJob(
+          project,
+          {
+            kind: 'images',
+            project: project.file.name,
+            sets: built,
+            options: { ...DEFAULT_IMAGE, folder, dpi, sides: 'both', pattern: '%n_%side' }
+          },
+          true
+        )
+        for (const f of await readdir(folder)) {
+          const m = /^(\d+)_(front|back)\.png$/.exec(f)
+          if (!m) continue
+          const data = await readFile(join(folder, f))
+          out[promoFaceKey({ set: name, row: Number(m[1]), faceUp: m[2] === 'front' })] =
+            `data:image/png;base64,${data.toString('base64')}`
+        }
+      }
+      return out
+    }
+    const { png, pieces } = await renderPromo(project, options, faces)
+    if (!pieces) throw new CliError('nothing to show: no components with data for these choices')
+    let file: string
+    if (typeof p.flags.out === 'string') file = resolve(p.flags.out)
+    else {
+      // un nome libero, come dall'app: le immagini fatte prima restano
+      file = join(project.folder, 'export', 'promo.png')
+      for (let n = 2; existsSync(file); n++) file = join(project.folder, 'export', `promo-${n}.png`)
+    }
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(file, png)
+    print(`${pieces} pieces, ${options.width} px wide: ${file}`)
+    return 0
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
 }
 
 /** Plotter da taglio: le istruzioni in inglese, come il resto della riga di comando */
@@ -1787,6 +1960,7 @@ const COMMANDS: Record<string, (p: Parsed) => Promise<number>> = {
   'rename-set': renameSetCommand,
   'rename-template': renameTemplateCommand,
   render,
+  promo,
   export: exportProfile,
   new: create,
   'add-template': addTemplate,

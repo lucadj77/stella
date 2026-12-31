@@ -2,22 +2,6 @@
  * Caratteristiche OpenType dei caratteri: "lnum smcp" (cifre allineate, maiuscoletto), "-liga"
  * per spegnerne una, "ss01=2" per scegliere una variante. Separate da spazi, virgole o +.
  */
-export const COMMON_FEATURES = [
-  'lnum',
-  'onum',
-  'tnum',
-  'pnum',
-  'smcp',
-  'c2sc',
-  'swsh',
-  'dlig',
-  'frac',
-  'ordn',
-  'zero',
-  '-liga',
-  'ss01'
-] as const
-
 interface Feature {
   tag: string
   value: number

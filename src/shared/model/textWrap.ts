@@ -1,12 +1,9 @@
-import type { Layer, TextLayer } from './template'
-import { anchorPoint, flipPoint, polygonVertices, rotateAround, type Point } from './geometry'
-
 // Testo che gira intorno a un livello sovrapposto (LayerBase.textAround), solo nei testi con le
 // funzioni avanzate (TextLayer.blocks): lì il testo è HTML, e il livello sopra diventa uno spazio
 // che le righe evitano, con un float CSS e il suo shape-outside.
 
-/** Come il testo evita il livello: il suo riquadro, o la sua forma (immagine trasparente, ellisse) */
-export type WrapMode = 'box' | 'shape'
+import type { Layer, TextLayer } from './template'
+import { anchorPoint, flipPoint, polygonVertices, rotateAround, type Point } from './geometry'
 
 /** Margine di base fra il testo e il livello, in mm */
 export const WRAP_MARGIN = 2

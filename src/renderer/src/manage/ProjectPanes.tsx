@@ -133,6 +133,9 @@ export function TemplatesPane({
         tools={
           <>
             <ThumbBackgroundSwitch value={bg} onChange={setBg} />
+            <button title={t('sharedLibrary.openHint')} onClick={() => actions.openLibrary()}>
+              {t('sharedLibrary.open')}
+            </button>
             <button className="primary" onClick={actions.newTemplate}>
               {t('manage.templates.new')}
             </button>

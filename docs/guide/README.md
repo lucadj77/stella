@@ -621,6 +621,8 @@ A layer with the **Spill out of the box** fit is marked _fixed size_: its text i
 
 **Compare…** marks the components that are new or changed since the last export or a backup, so you can reprint only those. Pick the version, and in the sets the different components get a blue dot; **Show only these** hides the others. While comparing, the **Export…** window offers **Changed components**. The comparison looks at what the components show (data, template, and the variables and styles they use), not at the content of image and font files; a component that only moved does not count as changed, unless it shows its number. Every export made in the app remembers the exported components in the project's hidden file `.stella-printed.json`.
 
+**List the changes…**, in the same window, says in words what changed since the chosen backup: for each component the fields with the value before and after, the components added and removed, the templates with their new, removed and changed layers, and the variables, styles, documents and game tables that changed. **Copy as text** puts the list on the clipboard, for example to tell playtesters what is new or to keep it in a note. A backup with a name (section 13) works as a version of the game: name one before each playtest and the list tells you what you changed in between. The list also says who made the backup and on which computer, which helps when the project is in a shared folder.
+
 **Color blindness preview** shows the components of the set, in the grid, in the preview and in the large view, as people with color blindness see them: **Deuteranopia** (reds and greens look alike, the most common kind), **Protanopia** (reds look dark, close to greens), **Tritanopia** (blues and greens look alike, rare) and **Grayscale** (only lightness, as in a black and white print). Use it to check that colors carrying meaning, such as suits or factions, stay distinct; when they do not, add a symbol or change the lightness. The view stays on while you move between sets, until **Close preview**, and it changes neither the components nor the export.
 
 ### 5.4 Property columns
@@ -872,6 +874,17 @@ Images you use in several games (frames, icons, symbols) can live in a **shared 
 - When the project leaves the computer it takes the shared images it uses along, in the project's `shared` folder: in the **project ZIP**, in the project sent to the guests of an **online game**, in **backups** and in template and set **packages**. Whoever gets it has nothing to connect.
 - The web app uses only these copies inside the project.
 
+#### Library of styles, variables and templates
+
+A shared folder can also hold **styles, variables and templates** to reuse in several games: your set of colors, the icons you always call the same way, the text styles of your rulebooks, the card frame you start every prototype from. Styles and variables live in one file of the shared folder (`stella-library.json`), next to the images; each template is a package in its `stella-templates` folder.
+
+- In **Manage the project**, tabs **Templates**, **Styles** and **Variables**, **Library…** opens the library of a shared folder of the project.
+- **Take from the library** lists what the library has and how it compares with the project: not in the project, same, different, or changed in the library. Tick what you want and press **Take**: the entries are copied into the project. The project keeps its own copy, so it works on a computer that does not have the folder, and one Undo takes them back out.
+- **Send to the library** does the opposite with the styles and variables of the project. The images of the project that the chosen variables use are copied to the shared folder too, at the same path, so the other projects find them.
+- **Templates** have their own button on each line. **Send** puts the template in the library with everything it needs (the templates it derives from, images, fonts, variables and styles), like **Export package…** in the menu of a template. **Take…** opens the same window as importing a package, where you choose what to do with what the project already has.
+- When the library changes an entry that this project took from it, a notice at the top of the project says which ones. **Review…** opens the library with those entries already ticked: you decide whether to update. An entry you changed in the project and the library did not touch is never proposed.
+- A style or variable taken from the library is a normal one of the project: you can change it, rename it or delete it. Sending it again updates the library for everyone.
+
 ### 8.2 Importing icons
 
 **Import icons…**, in the image chooser and in the window of an icon variable, opens three collections included in the app, which work offline, and an online one:
@@ -897,7 +910,7 @@ Each Iconify collection has its own license, shown by a dot: green for free lice
 - **Textures (Poly Haven)**: about 900 CC0 textures (wood, stone, metal, fabric) that tile without seams. In the list the previews show the texture on a sphere; on the right you see the real flat file, repeated 2×2 to check that it has no seams. Choose the resolution: 1k, 2k (about 17 cm at 300 dpi) or 4k.
 - **Old art (The Met)**: public domain works from the Metropolitan Museum of Art. The search also looks at artist names.
 
-The three archives only understand English: search for *castle*, *dragon*, *wood*.
+The three archives only understand English: search for _castle_, _dragon_, _wood_.
 
 Every result has the license dot as in Iconify. CC BY-SA (share-alike) images have the orange dot and **Hide restrictive licenses** removes them. On the right you see author, license, print size and the link to the original page; **Download into the project** saves the file in `assets/images/` with the chosen name. Author, license and original page go into the credits ([chapter 11.8](#118-credits)).
 
@@ -1241,6 +1254,18 @@ To reprint only some components, below the sets there is **Choose components…*
 
 ![Credits of the icons used](img/crediti.png)
 
+### 11.9 Promotional image
+
+**Export ▾ › Promotional image…** composes a picture of the game to show around: the components lying on a surface, seen from above, in their real proportions (a token stays small next to a card, a card next to a board), each with its shadow. Nothing of Stella appears in it.
+
+**Show** chooses the starting arrangement. **Only the components, posed** puts some pieces of every set on the surface: cards in a fan, small pieces scattered, a board on its own behind; **Pieces per set** says how many. **The components laid out, aligned** puts one piece for every row of the sheet in straight rows, one set under the other: it is the view to show a whole set. In both, **Sets** chooses which sets take part. **A game table, as a game being played** takes the arrangement of one of the game tables of the project (section 13) as it is at the start of a game: only the pieces stay, without areas, buttons, counters, names or the cards in hand. To start from a game in progress, open the table, play up to the moment you want and choose **Game ▾ › Promotional image…** there. **Another arrangement** tries a different one.
+
+Then arrange by hand: drag a piece to move it; click it and use the buttons under the picture (or **Q** and **E** to turn it, **F** to flip it, **Delete** to remove it), bring it to the front or send it to the back, duplicate it. To work on several pieces at once, Shift+click them, or drag a box on the empty surface, or press ⌘A / Ctrl+A for all of them: they move together, also with the arrow keys (Shift for bigger steps), and the buttons act on all of them. **Align in rows**, with several pieces chosen, puts them straight side by side where they are; a double click on a piece chooses all the pieces of its set. **In the shot** says how the chosen pieces look in the tilted shot: as they are, standing, or as a pawn, a meeple, a cube or a thick disc of their color, for a token that stands for a pawn. **Add** puts on the surface another piece of the chosen set. **Reframe** fits the picture around the pieces as they are now.
+
+**Shape** is wide (16:9), square or portrait (4:5); **Surface** is wood, felt, slate, marble, concrete, a linen cloth, cork, paper or a plain color, and **Color** tints it. **Light** chooses the mood (soft daylight, a warm lamp, cool, a spotlight that leaves the edges dark, or none) and **Light from** the side it comes from: the shadows fall on the other side, and **Shadows** makes them shorter and lighter or longer and darker.
+
+**The shot**, above the picture, shows the result as a camera sees it. **Tilt** goes from straight above (0) to a view from the side of the table, **Turn** walks around the table and **Closer** moves the camera in; you can also drag on the picture. The surface continues beyond the scene and fades in the distance. In the tilted shot the pieces have their volume: a deck is as thick as its cards, tokens, tiles and boards are cardboard, a die of the project is its real solid, from the d4 to the d20, with every face in its place and the rolled one on top (a generic die of the table is a cube of its color), standees stand upright and are a centimetre thick, with their sides in their own color, the pawns of the table are round solids and the meeples thick wooden figures, and a piece lying on a board lies on top of it. **Dragging** chooses what a drag on the picture does: **turns** goes around the table and tilts, **moves** slides the view over the table (with Shift the drag does the other thing); the wheel moves closer. **From above** goes back to the flat view, and **Arrange the pieces** returns to the view where pieces are moved. **Save the picture** writes a PNG in the `export` folder of the project (`promo.png`, then `promo-2.png`… the earlier ones are kept) at the chosen size; **Copy the picture** puts it on the clipboard. The arrangement is remembered on this computer for the next time.
+
 ## 12. Documents
 
 The **Documents** area holds the texts that go with the game: the rules, a sell sheet, an appendix, a FAQ. There are two kinds of documents. A **simple document** is text that flows from page to page, with headings, components, tables and boxes: it is the one this chapter describes, and the **New simple document** card creates one. An **advanced document** is made of pages drawn with the template editor, one per row of the sheet: the **New advanced document** card creates one ([12.9](#129-advanced-documents)). **Open** opens a document of either kind.
@@ -1308,6 +1333,22 @@ References follow renames. If you change the name of a set, of a column, or the 
 **Image** opens a window where you choose the file from the assets (with a preview), the width in millimetres (empty for the image's own size, reduced if it does not fit the page), the alignment (left, center, right) and the caption. With the cursor on an image already written, the same button opens it for editing. In the text the options go after a `?`, as for components: `![Map](icons/map.png?width=40&align=right)`. Components accept `align=left` or `align=right` too. The alignment applies to the whole line: with several images side by side, the first one that sets it counts.
 
 The caption sits below the picture by default. **Caption position** (**Below** or **Above**), in the image, component, anatomy and table setup windows, moves it above. In the text it is `caption=top` after the `?` of an image or a component (`![Map](icons/map.png?caption=top)`) and, in the anatomy and the table setup, the line `caption: text` with `caption-position: top`.
+
+**Contents of the box.** **+ Add › Contents of the box** puts in the document the list of the components, counted from the sets of the project: one line per set with the sum of its copies (a set of die faces counts the dice). The list updates by itself when you add rows or change the copies, so the rulebook does not fall behind the prototype. In the code it is a block:
+
+````
+```components
+Specimens = Specimen cards
+hide: Halls
+sizes: yes
+```
+````
+
+Every line is optional: `Set = text` changes the words after the number (by default the name of the set), `hide: Set` leaves a set out and `sizes: yes` adds the size in millimetres. In Word and Markdown exports it becomes a normal list.
+
+**+ Add › Contents of the box, with pictures** writes the same block with `pictures: yes`: each set becomes a tile with one of its components drawn above the count, as in the components page of a rulebook. The pictures keep the proportions of the real components: a token stays smaller than a card, and a card smaller than a board. `pictures: 90` sets the longer side of the biggest component in millimetres (70 by default) and the others follow at the same scale; a very small piece is never drawn with a side under 5 mm, so that it can still be recognised. `scale: same` gives every picture the same height instead (then the number of `pictures` is that height, 28 by default). `picture: Set = 3` shows the component of row 3 instead of the first. In Word and Markdown the block stays a list.
+
+**Edit…**, with the block selected, opens its window, so you do not have to write the code. Each set has a line: the arrows change the order (otherwise the sets follow the order of the project), the tick hides a set, and the text replaces the name of the set after the number. **Add the type to the names** writes the type before the name in the lines still empty, as in “25 cards Characters, 4 boards Player board, 2 tokens Coins”, and you can then change the words; written as `{card|cards}`, a word follows the count. Below you choose list or pictures, the size of the pictures, the **Width** of the block in percent of the line and **Text beside**, which puts the block on the left or on the right with the following text flowing next to it. Pictures never come out wider than the block: if needed they all shrink together. In the code these are the lines `order: Set` (one per set, in the order wanted), `width: 60%` and `wrap: left`.
 
 ### 12.3 Tables and boxes
 
@@ -1619,6 +1660,8 @@ The **Game** menu has **New game**, **Open game…**, **Save game** (⌘S / Ctrl
 
 **Data changes.** Every playtest of the table saves in its log the rows of the sets used, as they were during the game. The summary has the **Data changes since the previous game** section: it compares with the latest playtest of the same table and lists the cards changed (column by column, with the old and the new value), added or removed, even if you moved the rows in the sheet. This shows which change came before which game.
 
+**A game at a real table.** **Note a game at a real table…**, on the page of the **Playtest** area, is for the games played with the printed prototype. Write the date, how long it lasted, the players in seating order with their points, who went first and, above all, the **goal of the session** (what you wanted to find out) and what you saw: what worked, what did not, the changes to try. Only one player's name is required. The game becomes a playtest like the others: its summary has the same **Data changes since the previous game** section, and if you choose the Stella game table of the game it joins **Compare games** with the games played there.
+
 **Compare games.** **Compare games…**, on the page of the **Playtest** area when there are at least two games, opens a window with all the games of a table, both played ones and bot-only ones, oldest first. For each one you see date, players, minutes, rounds, points per seat (the winner in bold) and the data changes since the game before. Minutes are playing time: a game saved and resumed later leaves out the pause. Untick a game to leave it out of the figures; the date opens its summary. Below, **In short** gives wins and mean points per seat (a tie counts as half a win each), how often the first player won, the means of the answers to the end-of-game questions and, for each set, the cards never moved by players or bots and those moved in every game.
 
 ### 13.8 Playing online
@@ -1651,6 +1694,10 @@ To play against a bot, press **Players and bots…** next to **Start the game** 
 You can also write or change a profile yourself in **Prepare the table**, **Bots** tab. Start by deciding what the bot should do in each step of the turn: a new profile (**New profile**) already has one rule for each step, with no moves, and each rule shows in a sentence what it does. Choose the profile; under **Profile** set its name, whether it plays only on this table, which rule plays when several can (**When several rules can play**), **Show the move and wait for Confirm** and the seconds between moves. Under **Rules** each rule is a box with its name, the step of the turn and **Repeat while it can**; inside it **+ Ready move…** offers the most common moves (take the card with the highest or lowest value of a field, take one at random, play from hand the highest or lowest, discard down to a number of cards, flip, press a button, pass), asking only what each needs; **+ Condition** adds an `if` line, **+ Move** a move (what to do, how many, from where with filters and criteria such as highest or lowest of a field, to where, and where to go otherwise), **+ Alternatives** a group of moves of which the bot makes one at random or one after the other. **Code** shows the profile as text, with line numbers and lines not understood in red. Every change is saved at once in the file. To check balance, **Game › Bot-only games…** plays many games between bots in a few seconds, in memory, with the profile you choose for each seat; who starts changes from game to game. At the end it shows the wins of each seat (ties are shared), the average, lowest and highest score, the wins by turn order, the rounds, the games that stopped (with the reason, for example a block the bot cannot get past) and how often each rule was used; **Save the report in Playtests** keeps it with the other playtests. Profiles with `pick=choose` or `confirm` play on their own here. **Manage the project › Bots** lists the project's profiles: double-click opens one on the first table that uses it; from there you also create, duplicate and delete them.
 
 **Try values.** In the same window, **Try values** tests a change before you make it in the sheet. Choose the set, the column, one card or all the cards of the set, and write up to 8 values separated by commas: a value replaces the cell (`5`), `+1` or `-1` changes its first number, `x1.5` multiplies it. The bots play the chosen number of games once with the sheet as it is now, then once for each value, with the same profiles; the **Comparison** table lists the series one under the other with the wins and mean points of each seat, the rounds and the stopped games. The sheet does not change. The saved report has the comparison and the details of each series. It also changes the columns that decide how many copies of a card there are, but not those used by `where=` to split decks, which are read when the table is prepared.
+
+**Seed.** All the chance of a series (shuffles, dice, random choices of the bots) comes from the **Seed**. Leave it empty and each series takes a new one, shown in the field afterwards; **keep this seed** writes it there, and the next series plays exactly the same games, as long as data and profiles are the same. The series of **Try values** always play the same games, so the difference between them comes from the value you changed and not from luck.
+
+**The single games.** Under the results, **The single games** lists every game with its seed, who started, the rounds, the points and who won, or why it stopped. **Story** replays that game and lists what each bot did, move by move: the round and the phase, the rule of the profile it used, the components it touched and the points after the move. **Copy as text** takes the story elsewhere. A game that stops says why: a block of the table gives its own text; without a limit of rounds or an automation that ends the game the bots go on up to 5,000 moves; with no bot on the seat that has to move, or with bots that only pass, the game stands still.
 
 ## 14. Backup
 
@@ -1830,6 +1877,15 @@ Example/
 ```
 
 A project is self-contained: copying the folder to another computer gives the same result, except for fonts installed only on the first one. The format is described in [docs/format.md](../format.md).
+
+### 18.1 Working with others on a shared folder
+
+A project is a folder: kept in a shared folder (Google Drive, Dropbox, a network disk) it can be opened by more than one person. Stella does not merge the work of two people on the same file, so take turns, or agree on who works on what. Two notices help:
+
+- **The project is open elsewhere.** When another Stella has the same project open, on another computer or in another window, a notice says on which computer and whether it has unsaved changes. It disappears a minute or two after the other one closes the project.
+- **Files changed outside Stella.** When a template, a document, a note, a game table or the project file changes on the disk while you have the project open (the other person saved, and the shared folder brought the file to you), a notice lists the files and offers **Reload**. Until you reload, saving here writes over those changes. The data file has its own notice, described in [Chapter 5](#5-data-and-sets).
+
+Both notices depend on how quickly the shared folder copies the files between the computers: with a slow connection they arrive late.
 
 ## 19. Keyboard shortcuts
 

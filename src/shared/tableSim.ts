@@ -6,6 +6,7 @@ import {
   topCard,
   type TableAction,
   type TableActionBody,
+  type TableCard,
   type TableState
 } from './table'
 import {
@@ -48,6 +49,24 @@ export interface SimSetup {
   bots: BotProfile[]
   /** Quante azioni al massimo in una partita, prima di dichiararla bloccata */
   maxActions?: number
+  /** Riceve la storia della partita, mossa per mossa: solo quando la si vuole leggere */
+  trace?(e: SimEvent): void
+}
+
+/** Un passo della storia di una partita fra bot */
+export interface SimEvent {
+  round: number
+  /** Il nome della fase, vuoto se il tavolo non ne ha */
+  phase: string
+  seat: number
+  /** Una regola del profilo, un pulsante premuto o lo stop della partita */
+  kind: 'rule' | 'press' | 'stuck'
+  /** La regola usata, il pulsante premuto o il motivo dello stop */
+  text: string
+  /** Le carte dei pezzi toccati dalla mossa, com'erano prima */
+  cards: TableCard[]
+  /** I totali dei punti dopo il passo */
+  totals: number[]
 }
 
 export interface SimGame {
@@ -62,7 +81,12 @@ export interface SimGame {
   /** Quante volte ogni posto ha usato ogni regola */
   rules: Record<string, number>[]
   actions: number
+  /** Il seme dei numeri a caso della partita: con lo stesso seme e gli stessi dati si rigioca uguale */
+  seed?: number
 }
+
+/** I motivi di stop che decide la simulazione (gli altri sono i testi dei blocchi del tavolo) */
+export const SIM_STOPS = ['too many moves', 'no bot to move', 'stalled'] as const
 
 /** Il posto del bot che deve muovere, o null */
 function seatToMove(s: TableState, players: number): number | null {
@@ -178,6 +202,28 @@ export function simulateGame(start: TableState, setup: SimSetup, first: number):
     count
   ).st
   let idle = 0
+  const tell = (
+    was: TableState,
+    seat: number,
+    kind: SimEvent['kind'],
+    text: string,
+    steps: TableActionBody[] = []
+  ): void => {
+    if (!setup.trace) return
+    const ids = new Set(steps.map((x) => ('id' in x ? x.id : '')).filter(Boolean))
+    const cards = was.pieces
+      .filter((p) => ids.has(p.id) && p.cards.length)
+      .map((p) => p.cards[p.cards.length - 1])
+    setup.trace({
+      round: was.turn?.round ?? 0,
+      phase: (was.flow && was.turn ? flowPhases(was.flow)[was.turn.phase]?.name : '') ?? '',
+      seat,
+      kind,
+      text,
+      cards,
+      totals: setup.sheet(st)?.totals ?? []
+    })
+  }
   while (!st.turn?.ended) {
     if (count.n > max) {
       stuck = 'too many moves'
@@ -212,6 +258,10 @@ export function simulateGame(start: TableState, setup: SimSetup, first: number):
         (a) => a.name === b?.run || a.name.toLowerCase() === label
       )
       res = auto ? chain(st, setup, seat, { pressed: auto }, count) : { st }
+      if (!res.blocked) {
+        st = res.st
+        tell(before, seat, 'press', queued.press)
+      }
     } else {
       const play =
         done.n > 0 && (!done.again || done.n >= 20)
@@ -224,6 +274,10 @@ export function simulateGame(start: TableState, setup: SimSetup, first: number):
         if (play.press) done.queue.push({ press: play.press })
         if (play.turn) done.queue.push({ op: play.turn })
         res = play.steps.length ? chain(st, setup, seat, { bot: play }, count) : { st }
+        if (!res.blocked) {
+          st = res.st
+          tell(before, seat, 'rule', play.rule, play.steps)
+        }
       } else if (ph?.mode === 'simultaneous') {
         res = chain(st, setup, seat, { body: { type: 'turn', id: '', op: 'done', seat } }, count)
       } else {
@@ -251,6 +305,7 @@ export function simulateGame(start: TableState, setup: SimSetup, first: number):
       break
     }
   }
+  if (stuck) tell(st, seatToMove(st, players) ?? 0, 'stuck', stuck)
   const sheet = setup.sheet(st)
   return {
     ended: !!st.turn?.ended,

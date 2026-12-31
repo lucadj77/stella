@@ -1,6 +1,7 @@
 import { assetsUpdate } from '../main/library/sources'
 import { downloadSkill } from '../shared/skill'
 import { setProjectShared } from '../main/project/sharedFolders'
+import { readLibraryTemplate, readSharedLibrary } from '../main/project/sharedLibrary'
 import { copySharedToProject } from '../main/library/images'
 import { mkdir, onFileChange, readFile, writeFile } from './shims/fs'
 import { basename, dirname, join } from './shims/path'
@@ -329,6 +330,8 @@ export const webApi: Api = {
     return inspectDataFile(join(projectFolder(), project.file.dataFile))
   },
   onDataFileChanged: () => () => undefined,
+  onProjectFilesChanged: () => () => undefined,
+  onOpenElsewhere: () => () => undefined,
   // l'ingrandimento è quello del browser (Ctrl + e Ctrl −)
   setUiZoom: () => undefined,
   setTheme: () => undefined,
@@ -417,9 +420,25 @@ export const webApi: Api = {
     await openAssets(projectFolder())
     return assetsUpdate(projectFolder())
   },
+  // la libreria si legge dalla copia dentro il progetto; scriverla si fa dall'app per computer
+  readSharedLibrary: (name) => readSharedLibrary(projectFolder(), name),
+  writeSharedLibrary: async () => {
+    throw new MessageError(msg('web.desktopOnly'))
+  },
+  sendLibraryTemplate: async () => {
+    throw new MessageError(msg('web.desktopOnly'))
+  },
+  readLibraryTemplate: (name, template) => readLibraryTemplate(projectFolder(), name, template),
   copySharedToProject: async (paths, to) => {
     const out = await copySharedToProject(projectFolder(), paths, to)
     return { update: await assetsUpdate(projectFolder()), paths: out }
+  },
+  savePromoImage: async (data) => {
+    const dir = join(projectFolder(), 'export')
+    await mkdir(dir, { recursive: true })
+    const file = join(dir, 'promo.png')
+    await writeFile(file, data)
+    return file
   },
   saveCredits: async (text) => {
     const dir = join(projectFolder(), 'export')

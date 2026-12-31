@@ -340,8 +340,6 @@ export type TableAction = ActionHead &
       }
   )
 
-export type TableActionType = TableAction['type']
-
 /** Un'azione senza numero, ora e autore: quello che chiede chi gioca */
 /** Una risposta del modulo di fine partita: un numero della scala, una scelta, un testo, o niente */
 export type FeedbackAnswer = number | string | null

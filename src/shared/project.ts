@@ -115,7 +115,23 @@ export interface ProjectFile {
    * stanno lo dicono le impostazioni di ogni computer
    */
   sharedFolders?: string[]
+  /**
+   * Stili e variabili presi dalla libreria di una cartella condivisa o mandati lì (3.5): per
+   * cartella e per nome, l'impronta della definizione com'era nella libreria in quel momento.
+   * Serve solo a dire quando la libreria è andata avanti: il progetto tiene la sua copia
+   */
+  library?: LibraryLinks
 }
+
+/** Cartella condivisa → i nomi collegati alla sua libreria, con l'impronta di allora */
+export type LibraryLinks = Record<
+  string,
+  {
+    styles?: Record<string, string>
+    variables?: Record<string, string>
+    templates?: Record<string, string>
+  }
+>
 
 export interface Sheet {
   name: string
@@ -170,7 +186,18 @@ export interface LoadedProject {
 export type DataFileLoss = 'charts' | 'pivotTables' | 'slicers' | 'macros' | 'externalLinks'
 
 /** Una versione del progetto da confrontare con quella di adesso */
-export type ProjectVersion = Pick<LoadedProject, 'file' | 'sets' | 'templates'>
+export type ProjectVersion = Pick<LoadedProject, 'file' | 'sets' | 'templates'> & {
+  documents?: ProjectNote[]
+  tables?: ProjectNote[]
+  /** Chi ha fatto il backup e su quale computer, se il backup lo dice */
+  by?: BackupAuthor
+}
+
+/** Chi ha fatto un backup: l'utente del computer e il nome del computer */
+export interface BackupAuthor {
+  user?: string
+  host?: string
+}
 
 /** Impronte delle carte esportate, per set (vedi model/compare.ts); date in millisecondi */
 export interface PrintedState {

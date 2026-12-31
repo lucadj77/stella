@@ -5,7 +5,15 @@ import { createPortal } from 'react-dom'
 import { Dialog } from '../editor/dialogs'
 import { useI18n } from '../i18n/context'
 import type { BotProfile } from '../../../shared/tableBot'
-import { summarize, type SimGame, type SimSummary } from '../../../shared/tableSim'
+import {
+  SIM_STOPS,
+  summarize,
+  type SimEvent,
+  type SimGame,
+  type SimSummary
+} from '../../../shared/tableSim'
+import { randomSeed } from '../../../shared/model/random'
+import type { MessageKey } from '../i18n/en'
 import { parseValues, type BalanceChange } from '../../../shared/balance'
 
 const fmt = (n: number): string => (Math.round(n * 10) / 10).toString()
@@ -32,6 +40,7 @@ export default function SimDialog({
   table,
   sets,
   play,
+  cardName,
   onSave,
   onClose
 }: {
@@ -45,7 +54,19 @@ export default function SimDialog({
   /** I set del tavolo, per gli esperimenti di bilanciamento */
   sets: SimSet[]
   /** Gioca una partita con questi profili; `first` è chi comincia; `change` cambia un valore */
-  play(bots: BotProfile[], first: number, change: BalanceChange | null): SimGame
+  /**
+   * `seed` dà tutti i numeri a caso della partita: con lo stesso seme la partita si rigioca uguale.
+   * `trace` riceve la storia della partita, mossa per mossa
+   */
+  play(
+    bots: BotProfile[],
+    first: number,
+    change: BalanceChange | null,
+    seed: number,
+    trace?: (e: SimEvent) => void
+  ): SimGame
+  /** Il nome di una carta, per la storia di una partita */
+  cardName(card: { set: string; row: number }): string
   onSave(markdown: string, data: object): Promise<void>
   onClose(): void
 }): React.JSX.Element {
@@ -56,6 +77,13 @@ export default function SimDialog({
   // il campo tiene quello che si scrive (anche vuoto, mentre si cancella); si limita fra 1 e 1000
   const [countText, setCountText] = useState('20')
   const count = Math.max(1, Math.min(1000, Math.round(Number(countText)) || 1))
+  // il seme della serie: vuoto = uno nuovo a ogni serie; la partita n usa seme + n, in ogni serie
+  const [seedText, setSeedText] = useState('')
+  const [usedSeed, setUsedSeed] = useState<number | null>(null)
+  /** La storia di una partita rigiocata: quale, e i suoi passi */
+  const [story, setStory] = useState<{ game: SimGame; n: number; events: SimEvent[] } | null>(null)
+  const [onlyStopped, setOnlyStopped] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [series, setSeries] = useState<Series[]>([])
   const [running, setRunning] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -82,6 +110,10 @@ export default function SimDialog({
     stop.current = false
     setSaved(false)
     const all: Series[] = changes.map((change) => ({ change, games: [] }))
+    const typed = Math.round(Number(seedText))
+    const base = seedText.trim() && Number.isFinite(typed) ? Math.abs(typed) : randomSeed()
+    setUsedSeed(base)
+    setStory(null)
     setSeries([])
     setRunning(true)
     let k = 0
@@ -91,7 +123,8 @@ export default function SimDialog({
       while (k < all.length && performance.now() < until && !stop.current) {
         const { games, change } = all[k]
         try {
-          games.push(play(bots, games.length % players, change))
+          // le serie di un esperimento giocano le stesse partite: stesso seme, stesso primo giocatore
+          games.push(play(bots, games.length % players, change, base + games.length))
         } catch (e) {
           games.push({
             ended: false,
@@ -101,7 +134,8 @@ export default function SimDialog({
             totals: [],
             rows: [],
             rules: [],
-            actions: 0
+            actions: 0,
+            seed: base + games.length
           })
         }
         if (games.length >= count) k++
@@ -126,6 +160,36 @@ export default function SimDialog({
           value
         })
   }
+  /** Il motivo di uno stop a parole: quelli della simulazione si traducono, i blocchi del tavolo no */
+  const stopText = (reason: string): string =>
+    (SIM_STOPS as readonly string[]).includes(reason)
+      ? t(
+          `table.sim.stop.${reason.replace(/ (\w)/g, (_, c: string) => c.toUpperCase())}` as MessageKey
+        )
+      : reason
+  /** Rigioca una partita con il suo seme e ne raccoglie la storia */
+  const tell = (game: SimGame, n: number): void => {
+    const events: SimEvent[] = []
+    try {
+      play(bots, game.first, null, game.seed ?? 0, (e) => events.push(e))
+    } catch {
+      // la partita che non si gioca ha già il suo motivo nell'elenco
+    }
+    setCopied(false)
+    setStory({ game, n, events })
+  }
+  const storyLines = (events: SimEvent[]): string[] =>
+    events.map((e) => {
+      const where = `${t('table.sim.story.round', { n: e.round })}${e.phase ? ` · ${e.phase}` : ''}`
+      const what =
+        e.kind === 'rule'
+          ? e.text
+          : e.kind === 'press'
+            ? t('table.sim.story.press', { button: e.text })
+            : t('table.sim.story.stop', { reason: stopText(e.text) })
+      const cards = [...new Set(e.cards.map(cardName))]
+      return `${where} · ${seatName(e.seat)}: ${what}${cards.length ? ` (${cards.slice(0, 4).join(', ')}${cards.length > 4 ? '…' : ''})` : ''}${e.totals.length ? ` → ${e.totals.join(' - ')}` : ''}`
+    })
   const done = series[0]?.games ?? []
   const sums = series.map((x) => ({ change: x.change, sum: summarize(x.games, players) }))
   const played = series.reduce((n, x) => n + x.games.length, 0)
@@ -169,6 +233,7 @@ export default function SimDialog({
     out.push(title, '')
     out.push(
       t('table.sim.reportHead', { games: sum.games, ended: sum.ended }),
+      ...(usedSeed !== null ? ['', t('table.sim.seedLine', { seed: usedSeed })] : []),
       '',
       `| ${t('table.sim.seat')} | ${t('table.sim.wins')} | ${t('table.sim.mean')} | ${t('table.sim.min')} | ${t('table.sim.max')} |`,
       '|---|---|---|---|---|',
@@ -203,7 +268,7 @@ export default function SimDialog({
       out.push(
         `${h} ${t('table.sim.stuck')}`,
         '',
-        ...sum.stuck.map((s) => `- ${s.count}× ${s.reason}`),
+        ...sum.stuck.map((s) => `- ${s.count}× ${stopText(s.reason)}`),
         ''
       )
     out.push(`${h} ${t('table.sim.rules')}`, '')
@@ -218,6 +283,7 @@ export default function SimDialog({
   /** Che cosa va nel log: la prima serie com'è ora, e le altre come esperimento */
   const saveData = (): object => ({
     summary: sum,
+    ...(usedSeed !== null ? { seed: usedSeed } : {}),
     profiles: chosen,
     games: done,
     ...(sums.length > 1
@@ -266,6 +332,28 @@ export default function SimDialog({
             onChange={(e) => setCountText(e.target.value)}
             onBlur={() => setCountText(String(count))}
           />
+        </label>
+        <label className="table-sim-seat" title={t('table.sim.seedHint')}>
+          {t('table.sim.seed')}
+          <input
+            type="text"
+            inputMode="numeric"
+            className="table-sim-count"
+            value={seedText}
+            disabled={running}
+            placeholder={usedSeed !== null ? String(usedSeed) : t('table.sim.seedAuto')}
+            onChange={(e) => setSeedText(e.target.value.replace(/[^0-9]/g, ''))}
+          />
+          {usedSeed !== null && !seedText && (
+            <button
+              type="button"
+              className="link"
+              disabled={running}
+              onClick={() => setSeedText(String(usedSeed))}
+            >
+              {t('table.sim.seedKeep')}
+            </button>
+          )}
         </label>
         {sets.length > 0 && (
           <fieldset className="table-sim-try">
@@ -438,11 +526,108 @@ export default function SimDialog({
                 {t('table.sim.stuck')}:{' '}
                 {sum.stuck
                   .slice(0, 3)
-                  .map((s) => `${s.count}× ${s.reason}`)
+                  .map((s) => `${s.count}× ${stopText(s.reason)}`)
                   .join(' · ')}
               </p>
             )}
           </>
+        )}
+        {done.length > 0 && !running && (
+          <details className="table-sim-games">
+            <summary>{t('table.sim.games', { n: done.length })}</summary>
+            <p className="muted">{t('table.sim.gamesHint')}</p>
+            {done.some((g) => !g.ended) && (
+              <label className="table-sim-try-on">
+                <input
+                  type="checkbox"
+                  checked={onlyStopped}
+                  onChange={(e) => setOnlyStopped(e.target.checked)}
+                />
+                {t('table.sim.onlyStopped')}
+              </label>
+            )}
+            <div className="table-sim-games-list">
+              <table className="table-sim-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>{t('table.sim.seed')}</th>
+                    <th>{t('table.sim.first')}</th>
+                    <th>{t('table.sim.rounds')}</th>
+                    <th>{t('table.sim.points')}</th>
+                    <th>{t('table.sim.result')}</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {done.map((g, i) => {
+                    if (onlyStopped && g.ended) return null
+                    const top = g.totals.length ? Math.max(...g.totals) : 0
+                    const winners = g.totals.flatMap((v, k) => (v === top ? [seatName(k)] : []))
+                    return (
+                      <tr key={i} className={g.ended ? undefined : 'stopped'}>
+                        <td>{i + 1}</td>
+                        <td>{g.seed ?? '—'}</td>
+                        <td>{seatName(g.first)}</td>
+                        <td>{g.rounds}</td>
+                        <td>{g.totals.join(' - ') || '—'}</td>
+                        <td>
+                          {g.ended
+                            ? t('table.sim.wonBy', { names: winners.join(', ') })
+                            : t('table.sim.story.stop', { reason: stopText(g.stuck ?? '') })}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            aria-label={`${t('table.sim.story')} ${i + 1}`}
+                            onClick={() => tell(g, i + 1)}
+                          >
+                            {t('table.sim.story')}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {story && (
+              <div className="table-sim-story">
+                <p>
+                  <strong>
+                    {t('table.sim.storyTitle', { n: story.n, seed: story.game.seed ?? 0 })}
+                  </strong>
+                </p>
+                <ol>
+                  {storyLines(story.events).map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ol>
+                {!story.events.length && <p className="muted">{t('table.sim.storyEmpty')}</p>}
+                <div className="dialog-buttons">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void navigator.clipboard
+                        .writeText(
+                          [
+                            t('table.sim.storyTitle', {
+                              n: story.n,
+                              seed: story.game.seed ?? 0
+                            }),
+                            '',
+                            ...storyLines(story.events).map((l, i) => `${i + 1}. ${l}`)
+                          ].join('\n') + '\n'
+                        )
+                        .then(() => setCopied(true))
+                    }
+                  >
+                    {copied ? t('changes.copied') : t('changes.copy')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </details>
         )}
         {sum && !running && (
           <div className="dialog-buttons">

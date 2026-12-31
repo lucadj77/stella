@@ -193,6 +193,8 @@ export function projectCards(project: {
  * carta, un'anatomia o uno schema), con tutti i template
  */
 export function docCards(text: string, cards: ProjectCards): ProjectCards {
+  // il contenuto della scatola conta tutti i set, anche se il testo non ne nomina nessuno
+  if (/^\s*(```|~~~)\s*components\b/m.test(text)) return cards
   const sets = cards.sets.filter(
     (s) => s.name && (text.includes(s.name) || text.includes(encodeURIComponent(s.name)))
   )

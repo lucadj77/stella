@@ -7,6 +7,7 @@ import type {
   NetRole,
   NetView
 } from './tableNet'
+import type { SharedLibrary } from './model/sharedLibrary'
 import type { TableCard } from './table'
 import type { UpdateChannel, UpdateInfo, UpdateMode } from './update'
 import type { UsageState } from './usage'
@@ -55,6 +56,14 @@ export interface PlaytestStatus {
 export interface AgentLock {
   since: string
   note?: string
+}
+/** Un'altra Stella che ha aperto lo stesso progetto */
+export interface OpenElsewhere {
+  /** Il nome del computer; vuoto se è un'altra finestra su questo */
+  host: string
+  user?: string
+  /** Ha modifiche non salvate */
+  dirty: boolean
 }
 import type {
   ExportContext,
@@ -484,6 +493,14 @@ export interface Api {
   chooseImportFile(): Promise<{ file: string; sheets: Sheet[] } | null>
   /** Chiamato quando il file dati cambia fuori da Stella; nel browser non arriva mai */
   onDataFileChanged(cb: () => void): () => void
+  /**
+   * Chiamato quando template, documenti, note, tavoli o il file del progetto cambiano fuori da
+   * Stella (un'altra persona sulla stessa cartella condivisa): i percorsi cambiati, dalla cartella
+   * del progetto. Nel browser non arriva mai
+   */
+  onProjectFilesChanged(cb: (files: string[]) => void): () => void
+  /** Chiamato quando un'altra Stella ha lo stesso progetto aperto, o quando non lo ha più (null) */
+  onOpenElsewhere(cb: (other: OpenElsewhere | null) => void): () => void
   /** Ingrandimento di tutta l'interfaccia, 1 = 100% */
   setUiZoom(factor: number): void
   /** Tema chiaro, scuro o quello del sistema: vale anche per menu e controlli nativi */
@@ -601,6 +618,32 @@ export interface Api {
     paths: string[],
     to?: string
   ): Promise<{ update: AssetsUpdate; paths: string[] }>
+  /**
+   * La libreria di stili e variabili di una cartella condivisa del progetto (3.5); null se la
+   * cartella non si trova. `writable` è false quando si vede solo la copia dentro il progetto
+   */
+  readSharedLibrary(name: string): Promise<{ library: SharedLibrary; writable: boolean } | null>
+  /**
+   * Scrive la libreria di una cartella condivisa e vi copia le immagini del progetto che le sue
+   * variabili usano (percorsi sotto assets/); restituisce quelle copiate e l'elenco degli asset
+   */
+  writeSharedLibrary(
+    name: string,
+    library: SharedLibrary,
+    images: string[]
+  ): Promise<{ copied: string[]; update: AssetsUpdate }>
+  /** Mette nella libreria il pacchetto di un template, con la sua impronta; restituisce la libreria */
+  sendLibraryTemplate(
+    name: string,
+    template: string,
+    data: Uint8Array,
+    print: string
+  ): Promise<SharedLibrary>
+  /** Il pacchetto di un template della libreria, da importare; null se non c'è */
+  readLibraryTemplate(
+    name: string,
+    template: string
+  ): Promise<{ name: string; data: Uint8Array } | null>
   /** Mostra un'immagine del progetto o di una cartella condivisa nel Finder / in Esplora file */
   revealAsset?(path: string): Promise<void>
   /** I byte di file sotto assets/, per i pacchetti di template e set */
@@ -665,6 +708,8 @@ export interface Api {
   redownloadImage(path: string): Promise<AssetsUpdate>
   /** Toglie dalla cache le immagini collegate (https://...), che si riscaricano al bisogno */
   forgetRemoteImages(urls: string[]): Promise<void>
+  /** Scrive l'immagine di presentazione (PNG) in export/, con un nome libero, e dà il percorso */
+  savePromoImage(data: Uint8Array): Promise<string>
   /** Scrive i crediti in export/credits.txt e restituisce il percorso */
   saveCredits(text: string): Promise<string>
   /** Sceglie una cartella qualsiasi, partendo da current */

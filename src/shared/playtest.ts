@@ -797,6 +797,22 @@ export interface PlaytestRecord {
   contacts?: Record<string, string>
   /** Le pause di una partita salvata e ripresa più tardi: da quando a quando */
   breaks?: { from: string; to: string }[]
+  /** Che cosa si voleva capire con questa partita, scritto da chi l'ha organizzata */
+  goal?: string
+  /** Una partita giocata a un tavolo vero e annotata a mano: non ha mosse registrate */
+  physical?: PlaytestPhysical
+}
+
+/** Gli appunti di una partita al tavolo vero */
+export interface PlaytestPhysical {
+  /** Quanto è durata, in minuti (non ci sono mosse da cui ricavarlo) */
+  minutes: number
+  /** Che cosa ha funzionato */
+  worked?: string
+  /** Che cosa non ha funzionato */
+  problems?: string
+  /** Le modifiche da provare la prossima volta */
+  changes?: string
 }
 
 /** Una domanda di fine partita, come nel tavolo (`question`) */
@@ -933,6 +949,8 @@ export function playtestJsonl(r: PlaytestRecord, recorder: string): string {
     ...(r.played ? { played: r.played } : {}),
     ...(r.breaks?.length ? { breaks: r.breaks } : {}),
     ...(r.contacts && Object.keys(r.contacts).length ? { contacts: r.contacts } : {}),
+    ...(r.goal ? { goal: r.goal } : {}),
+    ...(r.physical ? { physical: r.physical } : {}),
     ...(r.data ? { data: r.data } : {})
   }
   const end = { n: r.actions.length + 1, action: 'end', time: r.ended }
@@ -979,6 +997,10 @@ export function tableRecordFromJsonl(text: string): PlaytestRecord | null {
       : {}),
     ...(head.contacts && typeof head.contacts === 'object'
       ? { contacts: head.contacts as Record<string, string> }
+      : {}),
+    ...(typeof head.goal === 'string' && head.goal ? { goal: head.goal } : {}),
+    ...(head.physical && typeof head.physical === 'object'
+      ? { physical: head.physical as PlaytestPhysical }
       : {})
   }
 }
@@ -991,6 +1013,7 @@ const IDLE_MS = 30 * 60000
  * e i silenzi di oltre mezz'ora fra due mosse (le partite registrate prima delle pause)
  */
 export function playedMinutes(r: PlaytestRecord): number {
+  if (r.physical) return Math.max(0, Math.round(r.physical.minutes))
   const times = [r.started, ...r.actions.map((a) => a.time), r.ended]
     .map((x) => Date.parse(x))
     .filter((x) => !Number.isNaN(x))
@@ -1047,6 +1070,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   // i colori dei giocatori, per i chip del riassunto (un commento: non si vede altrove)
   if (r.colors && Object.keys(r.colors).length)
     L.push(`<!-- colors ${JSON.stringify(r.colors)} -->`, '')
+  if (r.physical) return [...L, ...physicalLines(r, minutes, lang)].join('\n')
   L.push(
     T.info(
       clock(r.started, false),
@@ -1058,6 +1082,7 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
     ),
     ''
   )
+  if (r.goal) L.push(`## ${T.goal}`, '', escapeMd(r.goal), '')
   L.push(`## ${T.inShort}`, '')
   const cols = [
     T.colPlayer,
@@ -1154,6 +1179,57 @@ export function playtestMarkdown(r: PlaytestRecord, logFile: string, lang: Playt
   }
   return L.join('\n')
 }
+
+/** Il riassunto di una partita al tavolo vero, dopo il titolo: appunti e punteggi, niente mosse */
+function physicalLines(r: PlaytestRecord, minutes: number, lang: PlaytestLang): string[] {
+  const T = TEXT[lang]
+  const ph = r.physical!
+  const players = r.scores?.players ?? Object.values(r.names)
+  const L: string[] = []
+  L.push(
+    T.physicalInfo(clock(r.started, false), minutes, players.map(escapeMd).join(', ') || '—'),
+    ''
+  )
+  const first = r.firstSeat !== undefined ? players[r.firstSeat] : undefined
+  const facts = [
+    ...(first ? [T.firstPlayer(escapeMd(first))] : []),
+    ...(r.rounds !== undefined ? [T.roundsPlayed(r.rounds)] : [])
+  ]
+  if (facts.length) L.push(facts.join(' '), '')
+  const section = (title: string, text?: string): void => {
+    if (text?.trim()) L.push(`## ${title}`, '', ...paragraphs(text), '')
+  }
+  section(T.goal, r.goal)
+  if (r.scores?.rows.length) {
+    const sc = r.scores
+    L.push(`## ${T.scores}`, '')
+    L.push(
+      `|  | ${sc.players.map(escapeMd).join(' | ')} |`,
+      `| --- | ${sc.players.map(() => '---:').join(' | ')} |`
+    )
+    for (const row of sc.rows)
+      L.push(
+        `| ${escapeMd(row.label)} | ${row.values.map((v) => (v === null ? '–' : v)).join(' | ')} |`
+      )
+    if (sc.rows.length > 1) L.push(`| ${T.total} | ${sc.totals.join(' | ')} |`)
+    L.push('')
+  }
+  section(T.worked, ph.worked)
+  section(T.problems, ph.problems)
+  section(T.changes, ph.changes)
+  if (r.dataChanges) L.push(...changesMarkdown(r.dataChanges, lang))
+  return L
+}
+
+/** Un testo scritto a mano, riga per riga: le righe che cominciano con - o * restano un elenco */
+const paragraphs = (text: string): string[] =>
+  text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l)
+    .map((l) => (/^[-*•]\s+/.test(l) ? `- ${escapeMd(l.replace(/^[-*•]\s+/, ''))}` : escapeMd(l)))
+    .flatMap((l, i, all) => (l.startsWith('- ') && all[i + 1]?.startsWith('- ') ? [l] : [l, '']))
+    .slice(0, -1)
 
 /** Media delle risposte numeriche, a un decimale; null se nessuno ha risposto */
 export function feedbackMean(values: (number | string | null)[]): number | null {
@@ -1273,6 +1349,14 @@ const TEXT = {
       `${game}, playtest del ${d.getDate()} ${IT_MONTHS[d.getMonth()]} ${d.getFullYear()}`,
     info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
       `Registrato da Stella ${table ? `sul tavolo di gioco «${table}»` : 'su Tabletop Simulator'}, dalle ${from} alle ${to} (${min < 1 ? 'meno di un minuto' : min === 1 ? '1 minuto' : `${min} minuti`}). Giocatori: ${players}. Log completo: \`${file}\`.`,
+    physicalInfo: (at: string, min: number, players: string) =>
+      `Partita giocata a un tavolo vero e annotata a mano, alle ${at}${min ? ` (${min === 1 ? '1 minuto' : `${min} minuti`})` : ''}. Giocatori: ${players}.`,
+    firstPlayer: (p: string) => `Ha cominciato ${p}.`,
+    roundsPlayed: (n: number) => (n === 1 ? '1 round giocato.' : `${n} round giocati.`),
+    goal: 'Obiettivo della sessione',
+    worked: 'Che cosa ha funzionato',
+    problems: 'Che cosa non ha funzionato',
+    changes: 'Modifiche da provare',
     inShort: 'In breve',
     autos: 'Automazioni',
     colAuto: 'Automazione',
@@ -1381,6 +1465,14 @@ const TEXT = {
       `${game}, playtest of ${EN_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,
     info: (from: string, to: string, min: number, players: string, file: string, table?: string) =>
       `Recorded by Stella ${table ? `on the game table «${table}»` : 'on Tabletop Simulator'}, from ${from} to ${to} (${min < 1 ? 'less than a minute' : min === 1 ? '1 minute' : `${min} minutes`}). Players: ${players}. Full log: \`${file}\`.`,
+    physicalInfo: (at: string, min: number, players: string) =>
+      `Game played at a real table and noted by hand, at ${at}${min ? ` (${min === 1 ? '1 minute' : `${min} minutes`})` : ''}. Players: ${players}.`,
+    firstPlayer: (p: string) => `${p} went first.`,
+    roundsPlayed: (n: number) => (n === 1 ? '1 round played.' : `${n} rounds played.`),
+    goal: 'Goal of the session',
+    worked: 'What worked',
+    problems: 'What did not work',
+    changes: 'Changes to try',
     inShort: 'At a glance',
     autos: 'Automations',
     colAuto: 'Automation',
