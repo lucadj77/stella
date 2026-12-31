@@ -8060,5 +8060,17 @@ export const fr: Record<MessageKey, string> = {
   'promo.piece.as.pawn': 'un pion',
   'promo.piece.as.meeple': 'un meeple',
   'promo.piece.as.cube': 'un cube',
-  'promo.piece.as.disc': 'un disque épais'
+  'promo.piece.as.disc': 'un disque épais',
+  'changes.tab.pairs': 'Avant et après ({n})',
+  'changes.tab.list': 'Liste',
+  'changes.before': 'Avant',
+  'changes.now': 'Maintenant',
+  'changes.notThere': "Elle n'existait pas",
+  'changes.empty': 'vide',
+  'changes.more': '…et {n} autres : ils sont tous dans la liste.',
+  'changes.pair.changed': 'modifiée',
+  'changes.pair.added': 'nouvelle',
+  'changes.pair.removed': 'retirée',
+  'changes.pair.template': 'Modèle {template} · {set}',
+  'changes.pair.layers': 'Calques modifiés ou nouveaux : {layers}'
 }

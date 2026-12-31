@@ -4,6 +4,20 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## Next version
+
+### English
+
+#### Improved
+
+- **Changes since a backup, card by card.** **Compare… › List the changes…** now opens on **Before and after**: every changed card is drawn as it was in the backup and as it is now, side by side, with the changed fields outlined on the card and their old and new values beside it. New and removed cards and the templates that changed (with the first card of each set that uses them) are there too. **List** keeps the list in words, to copy as text.
+
+### Italiano
+
+#### Migliorato
+
+- **I cambi da un backup, carta per carta.** **Confronta… › Elenca i cambi…** ora si apre su **Prima e dopo**: ogni carta cambiata è disegnata com'era nel backup e com'è adesso, una accanto all'altra, con i campi cambiati contornati sulla carta e i valori di prima e di adesso a fianco. Ci sono anche le carte nuove, quelle tolte e i template cambiati (con la prima carta di ogni set che li usa). **Elenco** tiene l'elenco a parole, da copiare come testo.
+
 ## 1.23.0-beta.1
 
 ### English

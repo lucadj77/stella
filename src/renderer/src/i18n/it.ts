@@ -7954,5 +7954,17 @@ export const it: Record<MessageKey, string> = {
   'promo.piece.as.pawn': 'una pedina',
   'promo.piece.as.meeple': 'un meeple',
   'promo.piece.as.cube': 'un cubetto',
-  'promo.piece.as.disc': 'un dischetto spesso'
+  'promo.piece.as.disc': 'un dischetto spesso',
+  'changes.tab.pairs': 'Prima e dopo ({n})',
+  'changes.tab.list': 'Elenco',
+  'changes.before': 'Prima',
+  'changes.now': 'Adesso',
+  'changes.notThere': "Non c'era",
+  'changes.empty': 'vuoto',
+  'changes.more': "…e altri {n}: sono tutti nell'elenco.",
+  'changes.pair.changed': 'cambiata',
+  'changes.pair.added': 'nuova',
+  'changes.pair.removed': 'tolta',
+  'changes.pair.template': 'Template {template} · {set}',
+  'changes.pair.layers': 'Livelli cambiati o nuovi: {layers}'
 }

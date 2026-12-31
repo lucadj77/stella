@@ -8059,5 +8059,17 @@ export const de: Record<MessageKey, string> = {
   'promo.piece.as.pawn': 'eine Spielfigur',
   'promo.piece.as.meeple': 'ein Meeple',
   'promo.piece.as.cube': 'ein Würfelchen',
-  'promo.piece.as.disc': 'eine dicke Scheibe'
+  'promo.piece.as.disc': 'eine dicke Scheibe',
+  'changes.tab.pairs': 'Vorher und nachher ({n})',
+  'changes.tab.list': 'Liste',
+  'changes.before': 'Vorher',
+  'changes.now': 'Jetzt',
+  'changes.notThere': 'Gab es nicht',
+  'changes.empty': 'leer',
+  'changes.more': '…und {n} weitere: alle stehen in der Liste.',
+  'changes.pair.changed': 'geändert',
+  'changes.pair.added': 'neu',
+  'changes.pair.removed': 'entfernt',
+  'changes.pair.template': 'Vorlage {template} · {set}',
+  'changes.pair.layers': 'Geänderte oder neue Ebenen: {layers}'
 }

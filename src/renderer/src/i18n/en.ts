@@ -7861,7 +7861,19 @@ export const en = {
   'promo.piece.as.pawn': 'a pawn',
   'promo.piece.as.meeple': 'a meeple',
   'promo.piece.as.cube': 'a cube',
-  'promo.piece.as.disc': 'a thick disc'
+  'promo.piece.as.disc': 'a thick disc',
+  'changes.tab.pairs': 'Before and after ({n})',
+  'changes.tab.list': 'List',
+  'changes.before': 'Before',
+  'changes.now': 'Now',
+  'changes.notThere': 'It was not there',
+  'changes.empty': 'empty',
+  'changes.more': '…and {n} more: they are all in the list.',
+  'changes.pair.changed': 'changed',
+  'changes.pair.added': 'new',
+  'changes.pair.removed': 'removed',
+  'changes.pair.template': 'Template {template} · {set}',
+  'changes.pair.layers': 'Layers changed or new: {layers}'
 }
 
 export type MessageKey = keyof typeof en

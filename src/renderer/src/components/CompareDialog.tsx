@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
+  cardPairs,
+  type CardPair,
   versionChangeSections,
   versionChangeText,
   versionChanges,
@@ -7,7 +9,8 @@ import {
 } from '../../../shared/model/versionChanges'
 import type { BackupItem } from '../../../shared/api'
 import { messageFromError, type Message } from '../../../shared/messages'
-import type { LoadedProject, PrintedState } from '../../../shared/project'
+import type { LoadedProject, PrintedState, ProjectVersion } from '../../../shared/project'
+import ChangePairs from './ChangePairs'
 import { readCompareBase, readCompareSources, type CompareBase } from './compareBase'
 
 export type { CompareBase }
@@ -51,7 +54,11 @@ export default function CompareDialog({
     by: string
     sections: ChangeSection[]
     text: string
+    pairs: CardPair[]
+    version: ProjectVersion
   } | null>(null)
+  /** Come si guardano i cambi: le carte prima e dopo, o l'elenco a parole */
+  const [show, setShow] = useState<'pairs' | 'list'>('pairs')
   const [copied, setCopied] = useState(false)
 
   const listChanges = async (): Promise<void> => {
@@ -69,8 +76,11 @@ export default function CompareDialog({
         title,
         by: [version.by?.user, version.by?.host].filter(Boolean).join(' · '),
         sections: versionChangeSections(changes, l),
-        text: versionChangeText(changes, l, title)
+        text: versionChangeText(changes, l, title),
+        pairs: cardPairs(changes, version, project),
+        version
       })
+      setShow('pairs')
       setCopied(false)
     } catch (e) {
       setError(messageFromError(e))
@@ -85,7 +95,28 @@ export default function CompareDialog({
         <div className="dialog-form changes-dialog">
           {list.by && <p className="muted small">{t('changes.by', { who: list.by })}</p>}
           {!list.sections.length && <p>{t('changes.none')}</p>}
-          <div className="changes-list">
+          {!!list.pairs.length && (
+            <div className="changes-tabs">
+              <button
+                className={show === 'pairs' ? 'active' : ''}
+                data-changes="tab-pairs"
+                onClick={() => setShow('pairs')}
+              >
+                {t('changes.tab.pairs', { n: list.pairs.length })}
+              </button>
+              <button
+                className={show === 'list' ? 'active' : ''}
+                data-changes="tab-list"
+                onClick={() => setShow('list')}
+              >
+                {t('changes.tab.list')}
+              </button>
+            </div>
+          )}
+          {!!list.pairs.length && show === 'pairs' && (
+            <ChangePairs pairs={list.pairs} before={list.version} now={project} />
+          )}
+          <div className="changes-list" hidden={!!list.pairs.length && show === 'pairs'}>
             {list.sections.map((s) => (
               <section key={s.title}>
                 <h4>

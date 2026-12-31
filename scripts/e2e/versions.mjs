@@ -30,6 +30,27 @@ await run(async ({ win }) => {
   await dialog.getByRole('button', { name: 'List the changes…' }).click()
   const list = win.locator('.changes-dialog')
   check(await until(() => list.isVisible(), 20000), 'the list opens')
+  step('the changed card, before and after')
+  const pairs = list.locator('[data-changes="pairs"]')
+  check(await until(() => pairs.isVisible()), 'the changed cards are shown side by side')
+  check((await pairs.locator('[data-pair="changed"]').count()) === 1, 'one changed card')
+  check(
+    await until(async () => (await pairs.locator('.pair-card > svg').count()) === 2, 20000),
+    'drawn as it was and as it is now'
+  )
+  check(
+    (await pairs.locator('.pair-mark').count()) >= 1,
+    'the changed field is outlined on the cards'
+  )
+  const pairText = await pairs.innerText()
+  check(
+    pairText.includes(before) && pairText.includes(`${before} II`),
+    'with the old and new value'
+  )
+  await win.waitForTimeout(800)
+  if (process.env.E2E_SHOTS)
+    await win.screenshot({ path: process.env.E2E_SHOTS + '/changes-pairs.png' })
+  await list.locator('[data-changes="tab-list"]').click()
   const text = await list.innerText()
   check(text.includes('Components (1)'), 'one component changed')
   check(text.includes(`${before} → ${before} II`), 'with the value before and after')
