@@ -4,6 +4,54 @@ Ogni versione ha una parte in inglese e una in italiano, in quest'ordine: Stella
 nella lingua dell'interfaccia quando segnala un aggiornamento. Le versioni con un suffisso, come
 `1.2.0-beta.1`, sono beta.
 
+## 1.22.2
+
+### English
+
+This version lets you write in shapes and texts on the game table, adds texts, zone colours and zones off the table in Prepare the table, simplifies the Overview and fixes fades in PDFs printed or opened on a Mac. It includes the 1.22.2 betas.
+
+#### New
+
+- **Write in shapes and texts on the game table.** Besides grid cells, a shape or a text of the card can now be **Writable on the table**: double-click it on the table to write. A shape works like a single cell; in a text, what you write replaces the card's text, in the same style, and clearing it brings the original back. The option, for grids too, is in the new **Game table** section of the **Layer** tab, which also holds the Tabletop Simulator snap point.
+- **Texts on the game table.** In **Prepare the table**, **Add › Text** places a text that stays on the table during the game, under the pieces, to find your way between the sections. It has size, bold, italic and colour; in the file: `text … size=200% bold italic visible`. Texts without **Always visible on the table** still show only with **Show texts**.
+- **Zone colour in Prepare the table.** A selected zone now has **Colour** and **Border**, as `fill=` and `stroke=` already allowed in the file.
+- **Zones off the table.** **Hidden (off the table)** on a zone (`zone … hidden`) works like a hidden counter: during the game the zone and the pieces on it are not shown and do not widen the area; automations move pieces there and take them back (discards, for example).
+
+#### Improved
+
+- **A simpler Overview.** The four big buttons at the top (**Add a component**, **Write the rules**, **Try the game on the table**, **Print or export**) are gone: the same things are already on the screen, in the rows of the Overview, in the **Playtest** area and in **Export** at the top. Only the **Guided paths** remain, in a box that is closed until you open it with **Show**, and it stays as you leave it.
+
+#### Fixed
+
+- **Color picker in advanced documents.** In the text of an advanced document (and in the windows opened from there, such as the table setup diagram or **Style › Format…**) the color square opened the picker behind the window, so a color could only be typed as a code. Now the picker opens on top.
+- **Rows and hands of the setup diagram rotate.** Like components and decks, a row or a hand now has the round handle above it and the **Rotation** field with **+90°** on the right; it turns as a whole (`rotate=` in the code).
+- **Minimum label size** in the table preferences now applies to the labels of zones, shapes and arrows too.
+- **⋯ next to the name, in the Template tab.** It now acts on the template you are editing: **Duplicate** copies the template, not the set, and the menu also has **Derive**, **Variants…** and **Export package…** of the template. The set's menu is in the items tab, as before. The second ⋯ in the editor toolbar is gone, since it repeated the same menu.
+- **Fades in PDFs printed or opened on a Mac.** macOS Preview and the Mac print system ignored layer fades, so on paper the faded image came out whole. In PDFs a faded layer without text now becomes an image with the fade already applied, which every program shows and prints the same way. It uses the resolution of the original image, up to 300 dpi, so a PDF with large faded pictures is somewhat heavier. Layers with text keep the fade as before.
+
+### Italiano
+
+Questa versione permette di scrivere in forme e testi sul tavolo di gioco, aggiunge testi, colori delle zone e zone fuori dal tavolo in Prepara il tavolo, semplifica la Panoramica e corregge le dissolvenze nei PDF stampati o aperti su Mac. Comprende le beta 1.22.2.
+
+#### Nuovo
+
+- **Scrivere in forme e testi sul tavolo di gioco.** Oltre alle caselle delle griglie, ora anche una forma o un testo della carta possono essere **Scrivibili sul tavolo**: un doppio clic sul tavolo e si scrive. Una forma si comporta come una casella sola; in un testo ciò che scrivi prende il posto del testo della carta, con lo stesso stile, e cancellando tutto torna quello di partenza. La voce, anche per le griglie, è nella nuova sezione **Tavolo da gioco** della scheda **Livello**, che contiene anche lo snap point di Tabletop Simulator.
+- **Testi sul tavolo di gioco.** In **Prepara il tavolo**, **Aggiungi › Testo** mette un testo che resta sul tavolo durante la partita, sotto i pezzi, per orientarsi fra le sezioni. Ha grandezza, grassetto, corsivo e colore; nel file: `text … size=200% bold italic visible`. I testi senza **Sempre visibile sul tavolo** compaiono ancora solo con **Mostra testi**.
+- **Colore delle zone in Prepara il tavolo.** Una zona scelta ora ha **Colore** e **Bordo**, come già permettevano `fill=` e `stroke=` nel file.
+- **Zone fuori dal tavolo.** **Nascosta (fuori dal tavolo)** su una zona (`zone … hidden`) funziona come un contatore nascosto: durante la partita la zona e i pezzi che ci stanno sopra non si vedono e non allargano l'area; le automazioni ci portano i pezzi e li riprendono (per esempio gli scarti).
+
+#### Migliorato
+
+- **Panoramica più semplice.** Spariscono i quattro tasti grandi in alto (**Aggiungere un componente**, **Scrivere il regolamento**, **Provare il gioco sul tavolo**, **Stampare o esportare**): le stesse cose sono già sulla schermata, nelle righe della Panoramica, nell'area **Playtest** e in **Esporta** in alto. Restano solo i **Percorsi guidati**, in un riquadro chiuso finché non lo apri con **Mostra**, che resta come lo lasci.
+
+#### Corretto
+
+- **Selettore colori nei documenti avanzati.** Nel testo di un documento avanzato (e nelle finestre che si aprono da lì, come lo schema del tavolo o **Stile › Formatta…**) il quadratino del colore apriva il selettore dietro la finestra, e il colore si poteva solo scrivere col codice. Ora il selettore si apre sopra.
+- **File e mani dello schema si ruotano.** Come componenti e mazzi, una fila o una mano ha ora sopra la maniglia tonda e a destra il campo **Rotazione** con **+90°**; gira tutta insieme (`rotate=` nel codice).
+- **Dimensione minima delle etichette** nelle preferenze del tavolo ora vale anche per le etichette di zone, forme e frecce.
+- **⋯ accanto al nome, nella scheda Template.** Ora agisce sul template che stai modificando: **Duplica** copia il template, non il set, e nel menu ci sono anche **Deriva**, **Varianti…** ed **Esporta pacchetto…** del template. Il menu del set resta nella scheda degli elementi, come prima. Il secondo ⋯ nella barra dell'editor non c'è più, perché ripeteva lo stesso menu.
+- **Dissolvenze nei PDF stampati o aperti su Mac.** Anteprima e la stampa del Mac ignoravano la dissolvenza dei livelli: sulla carta l'immagine sfumata usciva intera. Nei PDF un livello sfumato senza testo diventa ora un'immagine con la dissolvenza già applicata, che tutti i programmi mostrano e stampano allo stesso modo. Usa la risoluzione dell'immagine originale, fino a 300 dpi, quindi un PDF con grandi immagini sfumate pesa un po' di più. I livelli con testo mantengono la dissolvenza come prima.
+
 ## 1.22.2-beta.3
 
 ### English
