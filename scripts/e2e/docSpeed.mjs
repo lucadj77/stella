@@ -14,7 +14,8 @@ await run(
   async ({ win }) => {
     const shot = async (name) => SHOTS && win.screenshot({ path: join(SHOTS, name + '.png') })
     step('open the advanced document')
-    await win.getByRole('button', { name: 'Documents', exact: true }).first().click()
+    if (!process.env.DOC_NAME)
+      await win.getByRole('button', { name: 'Documents', exact: true }).first().click()
     await win.evaluate(() => {
       window.__long = []
       new PerformanceObserver((list) => {
@@ -26,7 +27,9 @@ await run(
       return `${list.length} long tasks, ${list.reduce((a, b) => a + b, 0)} ms blocked, longest ${Math.max(0, ...list)} ms`
     }
     const t0 = Date.now()
-    await win.getByRole('button', { name: 'Open', exact: true }).nth(1).click()
+    if (process.env.DOC_NAME)
+      await win.locator(`.home-chip[title="${process.env.DOC_NAME}"]`).first().click()
+    else await win.getByRole('button', { name: 'Open', exact: true }).nth(1).click()
     await until(async () => (await win.locator('.card-cell svg').count()) >= 3, 90000)
     console.log(`  first pages shown after ${Date.now() - t0} ms`)
     await win.waitForTimeout(6000)
@@ -68,6 +71,19 @@ await run(
     await win.waitForTimeout(2500)
     console.log(`  typing 24 letters (${Date.now() - t1} ms with the pauses): ` + (await busy()))
     await shot('doc-5')
+    // a capo e una riga nuova: il gesto di chi scrive un regolamento
+    for (let i = 0; i < 3; i++) {
+      await win.keyboard.press('Enter')
+      await win.waitForTimeout(700)
+      const e = await busy()
+      for (const ch of 'New line. ') {
+        await win.keyboard.type(ch)
+        await win.waitForTimeout(120)
+      }
+      await win.waitForTimeout(1500)
+      console.log(`  new line ${i + 1}: Enter = ${e}; ten letters = ` + (await busy()))
+    }
+    await shot('doc-5b')
     step('leave the paragraph (the text is saved), then write in the code')
     await win.mouse.click(700, 520)
     await win.waitForTimeout(4000)
@@ -79,7 +95,9 @@ await run(
     await win.getByRole('button', { name: 'Show code', exact: true }).click()
     await win.waitForTimeout(3000)
     console.log('  showing the code: ' + (await busy()))
-    const code = win.locator('textarea').filter({ hasText: 'Section 1' }).last()
+    const code = process.env.DOC_NAME
+      ? win.locator('textarea').last()
+      : win.locator('textarea').filter({ hasText: 'Section 1' }).last()
     await code.click()
     await win.waitForTimeout(1000)
     await busy()

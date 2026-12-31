@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { TextLayer } from '../../../shared/model/template'
 import { docLayerBox } from '../../../shared/model/document'
@@ -29,6 +29,13 @@ interface Props {
 const NO_NAMES: string[] = []
 const nothing = (): void => undefined
 
+/**
+ * Quanto si aspetta, dopo l'ultimo tasto, prima di passare il testo al progetto. Dietro questa
+ * finestra ci sono tutte le pagine del documento, che a ogni cambio del testo si reimpaginano:
+ * farlo a ogni lettera ferma la scrittura, farlo quando ci si ferma no.
+ */
+const WRITE_PAUSE = 2000
+
 export default function LayerDocumentDialog({
   layer,
   title,
@@ -49,28 +56,83 @@ export default function LayerDocumentDialog({
     }),
     [languages, meta.author, meta.version]
   )
-  const doc = useMemo(() => ({ title, box, onClose }), [title, box, onClose])
+  // il testo che si sta scrivendo vive qui e arriva al progetto dopo una pausa (WRITE_PAUSE),
+  // alla chiusura e prima di un salvataggio: `from` è l'ultimo testo arrivato dal progetto
+  const [draft, setDraft] = useState({ text, from: text, dirty: false })
+  if (text !== draft.from)
+    // un cambio arrivato da fuori (annulla, ricarica) vale solo se qui non c'è testo in attesa
+    setDraft({ text: draft.dirty ? draft.text : text, from: text, dirty: draft.dirty })
+  const waiting = useRef<{ timer: number; text: string } | null>(null)
+  const send = useRef(onChange)
+  useEffect(() => {
+    send.current = onChange
+  }, [onChange])
+  const flush = useCallback((): boolean => {
+    const w = waiting.current
+    if (!w) return false
+    window.clearTimeout(w.timer)
+    waiting.current = null
+    send.current(w.text)
+    return true
+  }, [])
+  const write = useCallback(
+    (v: string): void => {
+      if (waiting.current) window.clearTimeout(waiting.current.timer)
+      waiting.current = {
+        text: v,
+        timer: window.setTimeout(() => {
+          flush()
+          setDraft((d) => ({ ...d, dirty: false }))
+        }, WRITE_PAUSE)
+      }
+      setDraft((d) => ({ ...d, text: v, dirty: true }))
+    },
+    [flush]
+  )
+  // ⌘S / Ctrl+S con del testo in attesa: prima il testo va al progetto, poi il tasto riparte.
+  // Si ascolta sulla finestra, prima di tutti: il tasto può arrivare anche rilanciato dall'app,
+  // che per salvare esce dal paragrafo in scrittura (e uscendo lascia qui il suo testo)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 's' || !waiting.current) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      flush()
+      setDraft((d) => ({ ...d, dirty: false }))
+      const again = new KeyboardEvent('keydown', e)
+      window.setTimeout(() => window.dispatchEvent(again), 60)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [flush])
+  // chiudendo la finestra, in qualunque modo, il testo in attesa non si perde
+  useEffect(() => () => void flush(), [flush])
+  const close = useCallback((): void => {
+    flush()
+    onClose()
+  }, [flush, onClose])
+  const doc = useMemo(() => ({ title, box, onClose: close }), [title, box, close])
   return createPortal(
     <div
       className="layer-document"
       role="dialog"
       aria-label={title}
       onKeyDown={(e) => {
-        if (e.key === 'Escape' && !e.defaultPrevented && e.target === e.currentTarget) onClose()
+        if (e.key === 'Escape' && !e.defaultPrevented && e.target === e.currentTarget) close()
       }}
     >
       <PageIndexInsertContext.Provider value={!!pages}>
         <PageIndexContext.Provider value={pages ?? null}>
           <DocumentView
             name={layer.name}
-            text={text}
+            text={draft.text}
             others={NO_NAMES}
             project={meta.name}
             file={file}
             sets={cards?.sets ?? []}
             templates={cards?.templates ?? []}
             fonts={[]}
-            onChange={onChange}
+            onChange={write}
             onRename={nothing}
             onDelete={nothing}
             onDuplicate={nothing}

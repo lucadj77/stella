@@ -69,7 +69,11 @@ export async function run(body, prepare) {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] })
     }, project)
     await win.getByText('Open project…').click()
-    await win.locator('.home-chip[title="Specimens"]').waitFor({ timeout: 30000 })
+    // E2E_READY: un altro progetto al posto dell'esempio si riconosce da un suo componente
+    await win
+      .locator(`.home-chip[title="${process.env.E2E_READY ?? 'Specimens'}"]`)
+      .first()
+      .waitFor({ timeout: 30000 })
     await body({ app, win, project, work })
     check(errors.length === 0, 'no errors in the page' + (errors.length ? ': ' + errors[0] : ''))
   } catch (e) {

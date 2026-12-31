@@ -224,6 +224,37 @@ interface BoundRow {
   card: BoundCard
 }
 
+/** Quanto testo di un documento si disegna in una miniatura alta pochi millimetri */
+const THUMB_TEXT = 700
+
+/**
+ * Il template di una miniatura: un testo lungo con i blocchi del documento (un regolamento
+ * intero, con schemi e anatomie) si ferma ai primi paragrafi. Nella miniatura non si leggerebbe
+ * comunque, e disegnarlo tutto in ogni variante ferma la finestra a ogni clic su una pagina.
+ */
+function thumbTemplate(template: Template): Template {
+  const cut = (text: string): string => {
+    if (text.length <= THUMB_TEXT) return text
+    const end = text.indexOf('\n\n', THUMB_TEXT)
+    let head = end < 0 ? text : text.slice(0, end)
+    // non si taglia dentro un blocco di codice (schema, anatomia) né dentro un riquadro
+    const fences = head.split('\n```')
+    if (fences.length % 2 === 0) head = fences.slice(0, -1).join('\n```')
+    const box = head.lastIndexOf('<!-- box')
+    if (box >= 0 && head.indexOf('<!-- /box', box) < 0) head = head.slice(0, box)
+    return head
+  }
+  const short = (layers: Layer[]): Layer[] =>
+    layers.map((l) =>
+      l.type === 'text' && l.blocks && l.text.length > THUMB_TEXT
+        ? { ...l, text: cut(l.text) }
+        : l.type === 'group'
+          ? { ...l, children: short(l.children) }
+          : l
+    )
+  return { ...template, front: short(template.front), back: short(template.back) }
+}
+
 export default function SetView({
   set,
   sets,
@@ -548,7 +579,9 @@ export default function SetView({
       variantRow && set.data
         ? family.map((x) => ({
             name: x.name,
-            template: bindCard(x, rowToCard(set.data!.headers, variantRow), bindCtx).template
+            template: thumbTemplate(
+              bindCard(x, rowToCard(set.data!.headers, variantRow), bindCtx).template
+            )
           }))
         : [],
     [family, variantRow, set.data, bindCtx]
